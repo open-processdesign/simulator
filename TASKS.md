@@ -48,7 +48,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 ## After the demo — DWSIM engine (needs a host, see D012; IDs T90+ so they never clash with new tasks)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T90 | **DWSIM headless spike.** Docker image running DWSIM automation on Linux; solve the flash example from a script. Try a free container host. Record findings in DECISIONS.md. | – | todo |
+| T90 | **DWSIM headless spike.** Fork DWSIM pinned to v9.0.5 (upstream archived, D036; run unmodified). Docker image running DWSIM automation on Linux; solve the flash example from a script. Try a free container host. Record findings in DECISIONS.md. | – | todo |
 | T91 | **DWSIM adapter + engine service.** OPD → DWSIM translation, run, map results back; separate service behind the adapter interface. Shadow-compare with `reference`. | T90 | todo |
 
 ## M2 / M3 — later (to be detailed after the demo)

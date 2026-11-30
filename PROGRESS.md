@@ -217,3 +217,9 @@ Template:
 - Tests: CI on this PR (engine, web, pages build).
 - PR: agent/v0.1.2-maintenance.
 - Next / blockers: T90 DWSIM needs a host.
+
+## 2026-11-30 — Claude (maintainer-requested session) — D036
+- Done: D036 — DWSIM stays a frozen, unmodified reference engine (fork pinned to v9.0.5, separate service); own modules from textbooks and permissive libraries, switched per unit after shadow comparison. T90 text updated.
+- Tests: docs only.
+- PR: agent/d036-dwsim-reference.
+- Next / blockers: server via GitHub Student Pack (maintainer); T90 needs a host.

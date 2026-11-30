@@ -42,6 +42,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T27 | **HDA template from the literature base case** (swap to CHEMCAD numbers when available, Q8). | – | done |
 | T28 | **v0.1 release:** demo video, CHANGELOG, final docs check. | T23–T27 | done — tagged `v0.1.0` |
 | T29 | **HDA vs. maintainer's CHEMCAD case (Q8).** Rebuild the CHEMCAD flowsheet, test against its stream table; shortcut-column condenser temperature and pressure drop. | T27 | done |
+| T31 | **HDA: one reactor as in the design drawing;** CHEMCAD dialog values (recording) into the validation. | T29 | done |
 | T30 | **v0.1.1:** user guide for the new column options, versions, CHANGELOG, tag; delete merged `agent/*` branches. | T29 | done |
 
 ## After the demo — DWSIM engine (needs a host, see D012; IDs T90+ so they never clash with new tasks)

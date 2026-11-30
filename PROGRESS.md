@@ -193,3 +193,9 @@ Template:
 - Tests: no engine logic changes.
 - PR: agent/T30-guide-v0.1.1.
 - Next / blockers: Q9 (CHEMCAD column settings; maintainer will send a screen recording); T90 DWSIM needs a host.
+
+## 2026-11-30 — Claude (maintainer-requested session) — housekeeping
+- Done: TASKS.md no longer lists night sessions; D034 records that work happens only in manual sessions (the nightly scheduled task stays off).
+- Tests: docs only.
+- PR: agent/schedule-manual-sessions.
+- Next / blockers: review open PR #33 (T31); Q9 (CHEMCAD column settings); T90 DWSIM needs a host.

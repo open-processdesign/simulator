@@ -53,5 +53,5 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 
 ## M2 / M3 — later (to be detailed after the demo)
 - Done in M2: rigorous column (T14), kinetic reactors (T17), equilibrium reactor (T18), HX rating (T20), unit sets, CSV export, docs (T19), UNIQUAC (T21), zoned HX (T22).
-- Validation: HDA vs. CHEMCAD done (T29); cumene and DME done (T25, T26). Optional: rigorous HDA columns once the CHEMCAD column settings arrive (Q9).
+- Validation: HDA vs. CHEMCAD done (T29); cumene and DME done (T25, T26). HDA columns stay FUG shortcut columns (Q9 closed: CHEMCAD column specs not available).
 - Demo video.

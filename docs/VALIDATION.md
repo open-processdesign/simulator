@@ -156,6 +156,6 @@ numbers as native CPython (flash-drum S2 x_benzene 0.6211 in both).
 
 ## Next (M3)
 
-1. Done: HDA vs. the maintainer's CHEMCAD case (`hda-chemcad-validation`, above). Open: the benzene column's *Specifications* tab (reflux or distillate spec) and the toluene column's settings, to compare rigorous columns and their duties (QUESTIONS Q9).
+1. Done: HDA vs. the maintainer's CHEMCAD case (`hda-chemcad-validation`, above). The columns stay FUG shortcut columns: the benzene column's *Specifications* tab and the toluene column's settings are not available, so rigorous column duties are not compared (QUESTIONS Q9, closed).
 2. Done: cumene (Unit 800) and DME (Unit 200) from Turton's published CHEMCAD tables (above).
 3. Record agreed ε values here and keep them as test tolerances.

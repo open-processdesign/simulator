@@ -4,11 +4,14 @@ Answer under each question (or in an issue). Agents: if unanswered, use the stat
 
 ## Open
 
+(none)
+
+## Answered
+
 **Q9 · HDA column specifications (optional).** The CHEMCAD stream table does not include the column settings. If you send stages, feed stage, reflux ratio and condenser/reboiler duties of columns 15 and 16 (and the thermo method, to confirm SRK), the HDA case can use rigorous columns and compare their duties.
 Default: FUG shortcut columns with the key recoveries from the stream table (docs/VALIDATION.md).
 Answer (2026-11-27, Berkay): screen recording received. It shows column 15 (SCDS, partial condenser, 25 stages, feed stage 12, top 2 bar, column ΔP 0.1 bar) but not its *Specifications* tab (reflux / product specs), and column 16 is not opened. Still needed: those two. The reactor is one unit in the design drawing (CHEMCAD uses two in series) → the example now has one reactor with both reactions.
-
-## Answered
+Answer (2026-11-30, Berkay): closed — the missing settings are not available (not in the recording or the stream table). The default stays: FUG shortcut columns.
 
 **Q8 · HDA CHEMCAD case.** Stream table received 2026-11-27 (CHEMCAD 8.1, 25 streams). → `examples/hda-chemcad-validation.opd.json`, `engine/tests/test_hda_chemcad.py`, D033.
 

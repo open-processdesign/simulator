@@ -205,3 +205,9 @@ Template:
 - Tests: docs only.
 - PR: agent/schedule-manual-sessions.
 - Next / blockers: review open PR #33 (T31); Q9 (CHEMCAD column settings); T90 DWSIM needs a host.
+
+## 2026-11-30 — Claude (maintainer-requested session) — Q9 closed
+- Done: Q9 closed by the maintainer (CHEMCAD column specs not available); HDA columns stay FUG shortcut; TASKS, VALIDATION updated. Merged #33 and #34 earlier today; the T31 decision is D035.
+- Tests: docs only.
+- PR: agent/close-q9.
+- Next / blockers: T90 DWSIM needs a host; no other unblocked todo.

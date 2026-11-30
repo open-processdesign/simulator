@@ -195,7 +195,13 @@ Template:
 - Next / blockers: Q9 (CHEMCAD column settings; maintainer will send a screen recording); T90 DWSIM needs a host.
 
 ## 2026-11-27 — Claude (maintainer-requested session) — T31
-- Done: HDA example with one reactor (two reactions) as in the design drawing; values from the maintainer's CHEMCAD screen recording (reactor specs, efficiencies, compressor powers, column 15 layout) in VALIDATION; D034; Q9 narrowed (column 15 specifications tab and column 16 still missing).
+- Done: HDA example with one reactor (two reactions) as in the design drawing; values from the maintainer's CHEMCAD screen recording (reactor specs, efficiencies, compressor powers, column 15 layout) in VALIDATION; D035; Q9 narrowed (column 15 specifications tab and column 16 still missing).
 - Tests: engine `test_hda_chemcad.py` 40 passed (K-2 and K-11 power vs dialog values within 0.2 %).
 - PR: agent/T31-hda-single-reactor.
 - Next / blockers: Q9 rest; T90 DWSIM needs a host.
+
+## 2026-11-30 — Claude (maintainer-requested session) — housekeeping
+- Done: TASKS.md no longer lists night sessions; D034 records that work happens only in manual sessions (the nightly scheduled task stays off).
+- Tests: docs only.
+- PR: agent/schedule-manual-sessions.
+- Next / blockers: review open PR #33 (T31); Q9 (CHEMCAD column settings); T90 DWSIM needs a host.

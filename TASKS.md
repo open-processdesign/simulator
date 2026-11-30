@@ -48,8 +48,8 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 ## After the demo — DWSIM engine (needs a host, see D012; IDs T90+ so they never clash with new tasks)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T90 | **DWSIM headless spike.** Fork DWSIM pinned to v9.0.5 (upstream archived, D036; run unmodified). Docker image running DWSIM automation on Linux; solve the flash example from a script. Try a free container host. Record findings in DECISIONS.md. | – | todo |
-| T91 | **DWSIM adapter + engine service.** OPD → DWSIM translation, run, map results back; separate service behind the adapter interface. Shadow-compare with `reference`. | T90 | todo |
+| T90 | **DWSIM MCP Server spike.** Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. | – | todo |
+| T91 | **DWSIM adapter + engine service.** OPD → DWSIM MCP calls, run, map results back; behind the adapter interface (no DWSIM objects in OPD/API/UI). Shadow-compare with `reference`. | T90 | todo |
 
 ## M2 / M3 — later (to be detailed after the demo)
 - Done in M2: rigorous column (T14), kinetic reactors (T17), equilibrium reactor (T18), HX rating (T20), unit sets, CSV export, docs (T19), UNIQUAC (T21), zoned HX (T22).

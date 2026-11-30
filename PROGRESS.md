@@ -219,7 +219,7 @@ Template:
 - Next / blockers: T90 DWSIM needs a host.
 
 ## 2026-11-30 — Claude (maintainer-requested session) — D036
-- Done: D036 — DWSIM stays a frozen, unmodified reference engine (fork pinned to v9.0.5, separate service); own modules from textbooks and permissive libraries, switched per unit after shadow comparison. T90 text updated.
+- Done: D036 — DWSIM 10 (active, dwsim10) runs as an unmodified, pinned DWSIM MCP Server in Docker, used as reference/answer key; own modules from textbooks and permissive libraries, switched per unit after shadow comparison. Host: Oracle Always Free A1 first. T90/T91 rewritten for the MCP server.
 - Tests: docs only.
 - PR: agent/d036-dwsim-reference.
-- Next / blockers: server via GitHub Student Pack (maintainer); T90 needs a host.
+- Next / blockers: maintainer creates the Oracle A1 instance; then T90.

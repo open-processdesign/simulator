@@ -4,9 +4,15 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
 
 ## [Unreleased]
 
+## [0.1.2] — 2026-11-30
+
 ### Changed
 - HDA CHEMCAD example: one reactor with both reactions, as in the design drawing (CHEMCAD uses
   two in series); compressor powers checked against the CHEMCAD dialogs (within 0.2 %).
+- HDA columns stay FUG shortcut columns: the CHEMCAD column specifications are not available
+  (Q9 closed).
+- CI: GitHub Actions moved to Node 24 versions (checkout v5, setup-node v5, setup-python v6,
+  Pages actions v5/v6); removes the Node 20 deprecation warning.
 
 ## [0.1.1] — 2026-11-27
 

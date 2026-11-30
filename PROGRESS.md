@@ -211,3 +211,9 @@ Template:
 - Tests: docs only.
 - PR: agent/close-q9.
 - Next / blockers: T90 DWSIM needs a host; no other unblocked todo.
+
+## 2026-11-30 — Claude (maintainer-requested session) — v0.1.2 maintenance
+- Done: GitHub Actions bumped to Node 24 versions; CHANGELOG 0.1.2; versions 0.1.2 (web, engine); merged branches deleted; tag `v0.1.2` after merge.
+- Tests: CI on this PR (engine, web, pages build).
+- PR: agent/v0.1.2-maintenance.
+- Next / blockers: T90 DWSIM needs a host.

@@ -3,7 +3,7 @@
 Status: `todo` · `wip` · `review` · `done` · `blocked`. Tag `[handoff-ok]` = ChatGPT may take it.
 Agents take the **first unblocked `todo`** from top to bottom (see `AGENTS.md`).
 
-Night sessions until the demo (Mon/Wed/Sat): 21, 23, 25, 28, 30 Nov · 2, 5, 7, 9, 12, 14 Dec → 11 sessions, about one task each. No server: the demo runs fully in the browser (D011).
+Work happens in manual sessions that Berkay starts; there are no scheduled night sessions (D034). No server: the demo runs fully in the browser (D011).
 
 ## M0 — Foundations
 | ID | Task | Status |

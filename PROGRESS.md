@@ -223,3 +223,9 @@ Template:
 - Tests: docs only.
 - PR: agent/d036-dwsim-reference.
 - Next / blockers: server via GitHub Student Pack (maintainer); T90 needs a host.
+
+## 2026-12-02 — ChatGPT — D037
+- Done: Documented task ownership, cross-review, the existing PR lock, and GitHub-only handoffs.
+- Tests: Documentation diff and task references reviewed. Engine and web suites are not applicable to this change.
+- PR: #39.
+- Next / blockers: Maintainer review of #39 and decision on Claude's D036 correction in #38. Claude owns T90 once the host is available (Oracle Always Free first, Student Pack as fallback). T91 depends on T90.

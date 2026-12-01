@@ -5,6 +5,11 @@ Agents take the **first unblocked `todo`** from top to bottom (see `AGENTS.md`).
 
 Work happens in manual sessions that Berkay starts; there are no scheduled night sessions (D034). No server: the demo runs fully in the browser (D011).
 
+## Maintainer-requested coordination
+| ID | Task | Status |
+|---|---|---|
+| D037 | Document the Claude and ChatGPT handoff workflow. | wip (ChatGPT) |
+
 ## M0 — Foundations
 | ID | Task | Status |
 |---|---|---|

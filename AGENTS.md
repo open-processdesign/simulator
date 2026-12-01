@@ -16,7 +16,10 @@ Applies to Claude, ChatGPT and any other agent working on this repo. Humans deci
 ## 3. One task per session
 - Take the **first `todo` task** in `TASKS.md` that is not blocked (respect the current phase order).
 - If a task is too big for one session, split it in `TASKS.md`, do the first part only.
-- `ChatGPT` may only take tasks tagged `[handoff-ok]`, on its own branch.
+- ChatGPT takes tasks tagged `[handoff-ok]` or explicitly assigned by the maintainer, and cross-reviews Claude's PRs.
+- Claude leads architecture and engine-core work (including T90, T91, thermodynamics, and solvers) and cross-reviews ChatGPT's PRs.
+- Record the assigned agent in `TASKS.md` (for example, `wip (ChatGPT)`). Each agent commits only to its own branch. Follow the six-hour lock in §2.
+- Use GitHub as the shared handoff record. End each `PROGRESS.md` entry with `Next / blockers`, including the next action and any dependencies needed to resume.
 
 ## 4. Branches and PRs
 - Never push to `main`. Branch name: `agent/<task-id>-<short-name>` (e.g. `agent/T05-flash-api`).

@@ -262,3 +262,9 @@ Template:
 - PR: agent/zenodo-doi.
 - Result: maintainer granted Zenodo org access; repo enabled; v0.1.3 released (PR #54) → concept DOI 10.5281/zenodo.24826381, v0.1.3 DOI 10.5281/zenodo.24826382; README badge.
 - Next / blockers: add the DOI as a work on the maintainer's ORCID.
+
+## 2026-12-04 — ChatGPT — T92 shadow validation baseline
+- Done: documented the recorded DWSIM 10.3.0 shadow differences; the shadow script returns a failed status if either solver fails to converge.
+- Tests: the PR triggers `dwsim-smoke` against the pinned image.
+- PR: #56.
+- Next / blockers: check CI, then extend T92 one unit or spec at a time with a shadow case for each. T93 needs a permanent HTTPS host.

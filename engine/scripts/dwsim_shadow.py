@@ -4,7 +4,7 @@ the differences (D036). Needs a running DWSIM MCP server:
     export DWSIM_MCP_URL=http://<host>:5901 DWSIM_MCP_TOKEN=<token>
     python engine/scripts/dwsim_shadow.py
 
-Exit code 1 if DWSIM does not solve a case; differences are reported, not judged here
+Exit code 1 if either engine does not solve a case; differences are reported, not judged here
 (acceptance limits per quantity belong in docs/VALIDATION.md).
 """
 
@@ -92,6 +92,7 @@ def main() -> int:
             print("DWSIM failed:", [(i.code, i.params) for i in a.issues])
             continue
         if not b.converged:
+            failed = True
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]

@@ -159,3 +159,17 @@ numbers as native CPython (flash-drum S2 x_benzene 0.6211 in both).
 1. Done: HDA vs. the maintainer's CHEMCAD case (`hda-chemcad-validation`, above). The columns stay FUG shortcut columns: the benzene column's *Specifications* tab and the toluene column's settings are not available, so rigorous column duties are not compared (QUESTIONS Q9, closed).
 2. Done: cumene (Unit 800) and DME (Unit 200) from Turton's published CHEMCAD tables (above).
 3. Record agreed ε values here and keep them as test tolerances.
+
+## DWSIM shadow comparison baseline
+
+DWSIM MCP 10.3.0 and the OPD `reference` engine solved these PR cases on a GitHub Actions runner (D039–D040):
+
+| Case | Observed difference |
+|---|---|
+| Mixer → pump → splitter | Relative temperature difference up to 1.5e-5; pump power 0.15% |
+| Heater → valve → flash | Heater duty 0.3%; vapour flow 11% near the bubble point (vapour fractions 0.111 and 0.100, respectively) |
+| Flash drum example | Vapour flow 2.8%; benzene vapour and liquid mole fractions 0.4% and 0.7%, respectively |
+
+These observations are a baseline for T92. Before switching any unit's engine, establish acceptance limits per quantity using independent reference data. For flash comparisons, include both a near-bubble-point case and a case farther from the phase boundary. Report an absolute vapour-fraction difference alongside the relative vapour-flow difference.
+
+The `dwsim-smoke` workflow runs `engine/scripts/dwsim_shadow.py`. It fails when either engine fails to solve a case.

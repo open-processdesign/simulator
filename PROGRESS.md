@@ -268,3 +268,9 @@ Template:
 - Tests: the PR triggers `dwsim-smoke` against the pinned image.
 - PR: #56.
 - Next / blockers: T92 starts with compressor support and a shadow comparison after this baseline PR is reviewed. T93 needs a permanent HTTPS host.
+
+## 2026-12-04 — ChatGPT — T92B compressor
+- Done: mapped absolute and differential pressure specifications and adiabatic efficiency to the DWSIM compressor; calculated shaft power from solved stream enthalpies.
+- Tests: adapter regression tests and a gas compressor shadow case in `dwsim-smoke`.
+- PR: #57, stacked on #56.
+- Next / blockers: verify GitHub Actions on the pinned DWSIM image, then review T92B and continue the remaining T92 units.

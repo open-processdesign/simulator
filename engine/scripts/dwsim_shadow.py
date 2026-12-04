@@ -48,6 +48,15 @@ LIQ2 = {"temperature": q(320.0, "K"), "pressure": q(2e5, "Pa"), "molar_flow": q(
 
 CASES = {
     "flash drum (example)": FLASH,
+    "gas compressor": case(
+        "gas-compressor",
+        [{"id": "FEED", "type": "feed"},
+         {"id": "C-1", "type": "compressor", "specs": {"pressure": q(3e5, "Pa"),
+                                                        "efficiency": q(0.8, "1")}},
+         {"id": "PROD", "type": "product"}],
+        [s("S1", "FEED", "out", "C-1", "in",
+           {**LIQ, "temperature": q(460.0, "K"), "pressure": q(1e5, "Pa")}),
+         s("S2", "C-1", "out", "PROD", "in")]),
     "heater → valve → flash": case(
         "heater-valve-flash",
         [{"id": "FEED", "type": "feed"},

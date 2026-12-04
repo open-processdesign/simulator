@@ -8,10 +8,10 @@ DWSIM source is copied here (AGENTS.md §5).
 
 Part 1 covers acyclic flowsheets with: feed, product, mixer, splitter (≤ 3 outlets), heater
 (temperature or vapour-fraction spec, optional pressure drop), valve, flash (temperature and
-pressure) and pump. Anything else is reported as `unsupported_unit` /
+pressure), pump, and compressor. Anything else is reported as `unsupported_unit` /
 `unsupported_spec` before a solve, so the caller can fall back to `reference`.
 
-Unit duties and pump power are energy balances over DWSIM's own stream enthalpies
+Unit duties and shaft power are energy balances over DWSIM's own stream enthalpies
 (mass flow × specific enthalpy of the overall phase), so every number still comes from DWSIM.
 """
 
@@ -29,7 +29,7 @@ from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResu
 from ..models import Flowsheet, Unit, check_references, load
 from .dwsim_mcp_client import DwsimMcpClient, DwsimMcpError, http_transport
 
-UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump"})
+UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump", "compressor"})
 
 # OPD package → DWSIM property package name, as `dwsim_thermo_list_property_packages` lists it.
 PACKAGES = {
@@ -47,6 +47,7 @@ _SPECS: dict[str, frozenset[str]] = {
     "valve": frozenset({"pressure", "pressure_drop"}),
     "flash": frozenset({"temperature", "pressure"}),
     "pump": frozenset({"pressure", "pressure_increase", "efficiency"}),
+    "compressor": frozenset({"pressure", "pressure_increase", "efficiency"}),
 }
 
 # Standard atomic weights (IUPAC 2021, abridged), g/mol: only to convert OPD mole fractions to
@@ -208,7 +209,7 @@ class DwsimAdapter:
         if u.type == "valve" and not ({"pressure", "pressure_drop"} & set(u.specs)):
             issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
                                  spec="pressure", type=u.type))
-        if u.type == "pump" and not ({"pressure", "pressure_increase"} & set(u.specs)):
+        if u.type in ("pump", "compressor") and not ({"pressure", "pressure_increase"} & set(u.specs)):
             issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
                                  spec="pressure", type=u.type))
         return issues
@@ -355,13 +356,16 @@ def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
         energy("energy_feed")  # a vessel at a fixed T needs an energy stream for its duty
         setp(OverrideT=True, FlashTemperature=spec["temperature"],
              OverrideP=True, FlashPressure=spec["pressure"])
-    elif t == "pump":
-        add("Pump")
+    elif t in ("pump", "compressor"):
+        add("Pump" if t == "pump" else "Compressor")
         connect(feed_stream=ins["in"], feed_port=0, product_stream=outs["out"], product_port=0)
         energy("energy_feed")
-        props = {"Eficiencia": 100.0 * spec.get("efficiency", 0.75)}
+        efficiency_property = "Eficiencia" if t == "pump" else "AdiabaticEfficiency"
+        props = {efficiency_property: 100.0 * spec.get("efficiency", 0.75)}
         if "pressure" in spec:
-            props.update(CalcMode="OutletPressure", Pout=spec["pressure"])
+            outlet_property = "Pout" if t == "pump" else "POut"
+            props.update(CalcMode="OutletPressure")
+            props[outlet_property] = spec["pressure"]
         else:
             props.update(CalcMode="Delta_P", DeltaP=spec["pressure_increase"])
         setp(**props)
@@ -405,13 +409,13 @@ def _unit_results(fs: Flowsheet, raw: dict[str, dict[str, Any]],
     results: dict[str, dict[str, Any]] = {}
     for u in fs.units:
         i, o = ins.get(u.id, {}), outs.get(u.id, {})
-        if u.type in ("heater", "flash", "pump"):
+        if u.type in ("heater", "flash", "pump", "compressor"):
             dh = (sum(_enthalpy_flow(raw[s]) for s in o.values())
                   - sum(_enthalpy_flow(raw[s]) for s in i.values()))
             first = streams[next(iter(o.values()))]
             r: dict[str, Any] = {"temperature": first["temperature"],
                                  "pressure": first["pressure"]}
-            if u.type == "pump":
+            if u.type in ("pump", "compressor"):
                 r["power"] = _q(dh, "W")
                 r["pressure_increase"] = _q(first["pressure"]["value"]
                                             - streams[i["in"]]["pressure"]["value"], "Pa")

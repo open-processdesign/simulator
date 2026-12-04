@@ -101,6 +101,11 @@ parameters, translate, report bugs. Start with an issue labelled
 [`good first issue`](https://github.com/open-processdesign/simulator/labels/good%20first%20issue). Code contributions go through pull requests; `main` is protected
 and nothing merges without review and passing tests.
 
+## Cite
+
+If you use the simulator in coursework, teaching or a paper, please cite it. GitHub's **Cite this repository** button
+(from [CITATION.cff](CITATION.cff)) gives APA and BibTeX. Each release is archived on Zenodo with a DOI.
+
 ## License
 
 Code: [GNU GPL v3](LICENSE). Data contributions: open data license (CC BY 4.0, planned).

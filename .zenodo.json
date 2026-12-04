@@ -1,0 +1,31 @@
+{
+  "title": "Open Process Design — Simulator",
+  "description": "An open-source, web-based, general-purpose chemical process simulator for education and preliminary design. Build a flowsheet in the browser, run it and read the results, with no installation or license fee.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Hepgülsün, Berkay"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Hepgülsün, Berkay",
+      "type": "ContactPerson"
+    }
+  ],
+  "license": "GPL-3.0-only",
+  "keywords": [
+    "chemical engineering",
+    "process simulation",
+    "education",
+    "flowsheet",
+    "thermodynamics"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/open-processdesign/simulator",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

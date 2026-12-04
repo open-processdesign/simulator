@@ -298,3 +298,9 @@ Template:
 - Tests: 258 engine tests and DWSIM smoke passed. The 250 W/K case met the counter-current LMTD check; duty was 10.713 kW versus 10.706 kW in the reference engine.
 - PR: #61, stacked on #60.
 - Next / blockers: review T92F; U-and-area input is the next exchanger increment.
+
+## 2026-12-04 — ChatGPT — T92G exchanger U and area
+- Done: accepted separately specified positive U and area as one thermal mode and mapped them to the native DWSIM coefficient and area.
+- Tests: explicit incomplete, nonpositive and conflicting specifications; real-engine comparison with an equivalent direct-UA case.
+- PR: #62, stacked on #61.
+- Next / blockers: verify the real DWSIM shadow run before review, then assess the shell-and-tube geometry mode.

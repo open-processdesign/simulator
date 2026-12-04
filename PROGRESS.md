@@ -310,3 +310,8 @@ Template:
 - Tests: 267 engine tests passed. The pinned DWSIM image solved all three methanol–water flashes and passed the molar balance check. UNIQUAC produced a 65.5% relative vapour-flow difference; see VALIDATION.md.
 - PR: #63, stacked on #62.
 - Next / blockers: review T92H and investigate the UNIQUAC discrepancy before treating those results as interchangeable. Exchanger geometry still needs a validated way to set the native `STProperties` object through MCP.
+
+## 2026-12-04 — Claude — review of T92A–H (PRs #56–#63)
+- Done: reviewed the eight stacked ChatGPT PRs; engine tests (267) and the DWSIM smoke/shadow checks are green on every head. Unmapped UNIQUAC in the DWSIM adapter, since DWSIM's methanol–water flash is 65 % off a reference that matches experiment; added a test that UNIQUAC is rejected, dropped the UNIQUAC shadow case, recorded D042 and opened T92I.
+- Tests: `pytest -q` in `engine/`.
+- Next / blockers: merge the stack top-down into `main`; T92I (UNIQUAC cause) and the rest of T92 stay `todo`.

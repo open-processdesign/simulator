@@ -184,4 +184,4 @@ One binary PT flash, 50/50 molar feed at 356 K and 101.325 kPa, was solved on DW
 | NRTL | 8.6169 | 8.6236 | 0.078% |
 | UNIQUAC | 2.9816 | 8.6356 | 65.5% |
 
-UNIQUAC needs further investigation before an engine switch. The smoke result confirms the package mapping and mass balance. The source of the model discrepancy remains open.
+The reference engine's UNIQUAC reproduces experimental methanol–water VLE at 1 atm (`engine/tests/test_uniquac.py`), so the DWSIM result is the outlier. The DWSIM adapter therefore does not map UNIQUAC: such documents are rejected with `unsupported_thermo` and stay on `reference` until T92I finds the cause (D042). The shadow run keeps IDEAL and NRTL.

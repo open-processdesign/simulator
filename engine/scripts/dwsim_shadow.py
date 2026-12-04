@@ -49,6 +49,16 @@ LIQ2 = {"temperature": q(320.0, "K"), "pressure": q(2e5, "Pa"), "molar_flow": q(
 
 CASES = {
     "flash drum (example)": FLASH,
+    "specified-duty heat exchanger": case(
+        "specified-duty-heat-exchanger",
+        [{"id": "H", "type": "feed"}, {"id": "C", "type": "feed"},
+         {"id": "HX", "type": "heat_exchanger", "specs": {
+             "duty": q(3000.0, "W"), "hot_pressure_drop": q(1e4, "Pa"),
+             "cold_pressure_drop": q(5e3, "Pa")}},
+         {"id": "HP", "type": "product"}, {"id": "CP", "type": "product"}],
+        [s("H1", "H", "out", "HX", "hot_in", {**LIQ, "temperature": q(335.0, "K")}),
+         s("C1", "C", "out", "HX", "cold_in", LIQ2 | {"temperature": q(290.0, "K")}),
+         s("H2", "HX", "hot_out", "HP", "in"), s("C2", "HX", "cold_out", "CP", "in")]),
     "mixer–splitter recycle": case(
         "mixer-splitter-recycle",
         [{"id": "FEED", "type": "feed"}, {"id": "M", "type": "mixer"},
@@ -92,6 +102,61 @@ CASES = {
 }
 
 
+# Exercise the same inlet conditions and pressure drops in all three exchanger modes.
+hx_case = CASES["specified-duty heat exchanger"]
+for side, temperature in (("hot", 330.0), ("cold", 295.0)):
+    title = f"specified-{side}-outlet heat exchanger"
+    units = [
+        {**unit, "specs": {**{key: value for key, value in unit["specs"].items()
+                             if key != "duty"},
+                           f"{side}_outlet_temperature": q(temperature, "K")}}
+        if unit["id"] == "HX" else unit
+        for unit in hx_case["units"]
+    ]
+    CASES[title] = {**hx_case, "name": title, "units": units}
+
+
+title = "specified-UA heat exchanger"
+units = [
+    {**unit, "specs": {**{key: value for key, value in unit["specs"].items() if key != "duty"},
+                       "ua": q(250.0, "W/K")}}
+    if unit["id"] == "HX" else unit
+    for unit in hx_case["units"]
+]
+CASES[title] = {**hx_case, "name": title, "units": units}
+
+
+title = "specified-U-and-area heat exchanger"
+units = [
+    {**unit, "specs": {**{key: value for key, value in unit["specs"].items() if key != "duty"},
+                       "u_overall": q(125.0, "W/m2/K"), "area": q(2.0, "m2")}}
+    if unit["id"] == "HX" else unit
+    for unit in hx_case["units"]
+]
+CASES[title] = {**hx_case, "name": title, "units": units}
+
+
+for package in ("IDEAL", "NRTL"):  # UNIQUAC: not mapped until T92I
+    title = f"methanol–water flash ({package})"
+    flash = case(
+        title,
+        [{"id": "FEED", "type": "feed"},
+         {"id": "F", "type": "flash", "specs": {"temperature": q(356.0, "K"),
+                                                     "pressure": q(101325.0, "Pa")}},
+         {"id": "VAP", "type": "product"}, {"id": "LIQ", "type": "product"}],
+        [s("F1", "FEED", "out", "F", "in",
+           {"temperature": q(350.0, "K"), "pressure": q(101325.0, "Pa"),
+            "molar_flow": q(10.0, "mol/s"), "mole_fractions": {"methanol": 0.5, "water": 0.5}}),
+         s("V1", "F", "vapor", "VAP", "in"), s("L1", "F", "liquid", "LIQ", "in")],
+    )
+    flash["components"] = [
+        {"id": "methanol", "name": "Methanol", "cas": "67-56-1", "formula": "CH4O"},
+        {"id": "water", "name": "Water", "cas": "7732-18-5", "formula": "H2O"},
+    ]
+    flash["thermo"] = {"package": package}
+    CASES[title] = flash
+
+
 def rel(a: float, b: float) -> float:
     return abs(a - b) / max(abs(b), 1e-12)
 
@@ -100,6 +165,7 @@ def main() -> int:
     dw, ref = DwsimAdapter(), ReferenceAdapter()
     print("engines:", dw.version(), "|", ref.version())
     failed = False
+    direct_ua_duties: dict[str, float] = {}
     for title, d in CASES.items():
         t0 = time.perf_counter()
         a = dw.simulate(d)
@@ -115,6 +181,55 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
+        if title.endswith("heat exchanger"):
+            specs = next(u["specs"] for u in d["units"] if u["id"] == "HX")
+            for label, results in (("DWSIM", A), ("reference", B)):
+                hx = results["units"]["HX"]
+                streams = results["streams"]
+                for key in ("duty", "hot_outlet_temperature", "cold_outlet_temperature"):
+                    if key not in specs:
+                        continue
+                    observed = hx[key]["value"]
+                    requested = specs[key]["value"]
+                    tolerance = {"rel_tol": 1e-3} if key == "duty" else {"rel_tol": 0.0, "abs_tol": 0.05}
+                    if not math.isclose(observed, requested, **tolerance):
+                        failed = True
+                        print(f"{label} heat exchanger {key} mismatch: {observed} vs {requested}")
+                for side, inlet, outlet in (("hot", "H1", "H2"), ("cold", "C1", "C2")):
+                    drop = streams[inlet]["pressure"]["value"] - streams[outlet]["pressure"]["value"]
+                    if not math.isclose(drop, specs[f"{side}_pressure_drop"]["value"], abs_tol=1.0):
+                        failed = True
+                        print(f"{label} heat exchanger {side} pressure drop mismatch: {drop}")
+                requested_ua = specs["ua"]["value"] if "ua" in specs else None
+                if "u_overall" in specs:
+                    requested_ua = specs["u_overall"]["value"] * specs["area"]["value"]
+                    prior_duty = direct_ua_duties.get(label)
+                    if prior_duty is None or not math.isclose(hx["duty"]["value"], prior_duty, rel_tol=1e-3):
+                        failed = True
+                        print(f"{label} U-and-area duty differs from the equivalent direct-UA case")
+                if "ua" in specs:
+                    direct_ua_duties[label] = hx["duty"]["value"]
+                if requested_ua is not None:
+                    hot_in, hot_out = (streams[s]["temperature"]["value"] for s in ("H1", "H2"))
+                    cold_in, cold_out = (streams[s]["temperature"]["value"] for s in ("C1", "C2"))
+                    first, second = hot_in - cold_out, hot_out - cold_in
+                    if min(first, second) <= 0:
+                        failed = True
+                        print(f"{label} heat exchanger crossed temperatures")
+                    else:
+                        lmtd = (first if math.isclose(first, second)
+                                else (first - second) / math.log(first / second))
+                        actual_ua = hx["duty"]["value"] / lmtd
+                        if not math.isclose(actual_ua, requested_ua, rel_tol=0.01):
+                            failed = True
+                            print(f"{label} liquid exchanger UA mismatch: {actual_ua}")
+        if title.startswith("methanol–water flash"):
+            for label, results in (("DWSIM", A), ("reference", B)):
+                flows = results["streams"]
+                feed, vapour, liquid = (flows[s]["molar_flow"]["value"] for s in ("F1", "V1", "L1"))
+                if min(vapour, liquid) <= 0 or not math.isclose(feed, vapour + liquid, rel_tol=1e-3):
+                    failed = True
+                    print(f"{label} two-phase flash balance failed: {feed}, {vapour}, {liquid}")
         if title == "mixer–splitter recycle":
             for label, results in (("DWSIM", A), ("reference", B)):
                 feed = results["streams"]["F1"]["molar_flow"]["value"]

@@ -28,6 +28,32 @@ DWSIM engine service on a free/cheap host (T90–T91), shadow-compared with `ref
 - Validated HDA template shipped in the app.
 - 2-minute demo video, user guide, contributor guide.
 
+## Design guidance (requested 4 Dec 2026; not scheduled yet)
+Help users who know their design goal set up each unit correctly. The engine still computes; guidance only suggests inputs and never fills in results.
+- **Unit input hints:** when a unit is selected (flash, condenser, column, heat exchanger, …), the side panel explains which specifications define it (e.g. flash: T and P, or P and duty), typical ranges, and common mistakes.
+- **Property-method suggestion:** from the selected components and conditions, a rule-based suggestion (e.g. PR/SRK for hydrocarbons and light gases, NRTL/UNIQUAC for polar liquids, a warning for electrolytes or missing binary parameters), with the reason shown; the user decides.
+- **Suggested design goals:** a section of ready design goals and templates (e.g. "benzene from toluene (HDA)", "separate a binary mixture by distillation") that open a validated example with its goal, key specifications and what to check.
+- **Canvas-first layout:** the site opens straight on the flowsheet canvas as the main view; components, property method, run, results and files move to a top bar; clicking a unit opens its specifications in a right-side panel or a small pop-up next to it (to be decided with a mock-up).
+- **Equipment symbols:** an own SVG line-art set in the familiar engineering shapes (ISO 10628 / P&ID style, as users know from other simulators but drawn by us), so a condenser looks like a condenser: flash drum, column with condenser and reboiler, heat exchanger, pump, compressor, valve, mixer/splitter, CSTR/PFR. Soft-black 1.5–2 px strokes, orange outline when selected, status dot, nodes about 64–96 px, ports where the pipes connect physically, variants per type (e.g. total/partial condenser, kettle/thermosiphon reboiler).
+
+## Calculation coverage (requested 4 Dec 2026; not scheduled yet)
+Goal: the calculations users expect from commercial simulators, built from permissively licensed libraries where they exist (licences checked 4 Dec 2026; the repo is GPL-3, but permissive sources keep the open-core option of D036 open):
+
+| Library | Licence | Use |
+|---|---|---|
+| `thermo`, `chemicals` (in use) | MIT | UNIFAC / Dortmund UNIFAC / PSRK, IAPWS-95/97 steam, three-phase (VLLE) flash, more property data |
+| `fluids` | MIT | pipe and fitting pressure drop, two-phase flow, control valve sizing (IEC 60534), pump/compressor helpers, vessel geometry |
+| `ht` | MIT | heat-exchanger correlations (Bell–Delaware, air coolers, boiling/condensing coefficients) |
+| BioSTEAM / Thermosteam | NCSA / MIT | equipment sizing and purchase/installed cost (Seider, Turton correlations, CEPCI), TEA (CAPEX, OPEX, NPV) — server side (needs `numba`, not Pyodide) |
+| Cantera | BSD-3 | Gibbs minimisation, detailed kinetics, combustion |
+| CoolProp | MIT | high-accuracy pure fluids and refrigerants |
+| Pyomo / IDAES | BSD-3 | equation-oriented optimisation and design specs (later) |
+| SciPy | BSD-3 | solvers (in use) |
+
+Not used: `iapws` (GPL-3; `chemicals` already has IAPWS), Reaktoro (LGPL, conda only) unless electrolytes become a goal.
+
+Missing today, grouped: activity models (UNIFAC family), steam tables, three-phase flash and decanter, Gibbs reactor, flowsheet specs (Adjust, Set, design specs, sensitivity), column family (absorber, stripper, extractive, liquid–liquid extraction; partial condenser, side draws, pumparounds, several feeds, condenser/reboiler types; rate-based optional), pressure equipment (expander, polytropic compressor, pipe), equipment sizing and costing, heat integration (pinch), petroleum pseudo-components.
+
 ## Phase 2 — after March 2027
 User accounts, MCP server (users' own Claude operates the site), process template library, parameter library with provenance, VLE regression wizard, first own engine modules in shadow mode.
 

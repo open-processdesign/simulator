@@ -100,7 +100,7 @@ def test_unconfigured_adapter_reports_unavailable():
 def test_unsupported_unit_thermo_and_spec_are_reported_before_a_solve():
     ad, server = engine()
     assert "unsupported_thermo" in errors(ad.validate({**FLASH, "thermo": {"package": "NRTL"}}))
-    hx = chain({"id": "C-1", "type": "compressor", "specs": {"pressure": q(3e5, "Pa")}})
+    hx = chain({"id": "R-1", "type": "conversion_reactor"})
     assert "unsupported_unit" in errors(ad.validate(hx))
     heater = chain({"id": "E-1", "type": "heater", "specs": {"duty": q(1e4, "W")}})
     codes = errors(ad.validate(heater))
@@ -175,3 +175,28 @@ def test_splitter_puts_the_open_outlet_last():
     conns = [a for a in server.tool("dwsim_unitop_connect") if "product_stream" in a]
     assert [(a["product_stream"], a["product_port"]) for a in conns] == [("S3", 0), ("S2", 1)]
     assert server.tool("dwsim_unitop_set")[0]["properties"] == {"SR1": 0.3}
+
+
+@pytest.mark.parametrize(
+    ("specs", "expected"),
+    [
+        ({"pressure": q(3e5, "Pa")},
+         {"CalcMode": "OutletPressure", "POut": 3e5, "AdiabaticEfficiency": 75.0}),
+        ({"pressure_increase": q(2e5, "Pa"), "efficiency": q(0.8, "1")},
+         {"CalcMode": "Delta_P", "DeltaP": 2e5, "AdiabaticEfficiency": 80.0}),
+    ],
+)
+def test_compressor_specs_and_power(specs, expected):
+    ad, server = engine()
+    result = ad.simulate(chain({"id": "C-1", "type": "compressor", "specs": specs}))
+    assert result.converged, result.issues
+    assert server.tool("dwsim_unitop_add")[0]["type"] == "Compressor"
+    assert server.tool("dwsim_unitop_set")[0]["properties"] == expected
+    assert result.document["results"]["units"]["C-1"]["power"] ["value"] == pytest.approx(43_000.0)
+
+
+def test_compressor_requires_pressure_spec():
+    ad, server = engine()
+    result = ad.simulate(chain({"id": "C-1", "type": "compressor"}))
+    assert "missing_spec" in errors(result.issues)
+    assert server.calls == []

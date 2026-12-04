@@ -274,3 +274,9 @@ Template:
 - Tests: 249 engine tests passed. The gas compression shadow case on DWSIM 10.3.0 solved at the specified pressure, with a relative shaft-power difference of 6.80e-5.
 - PR: #57, stacked on #56.
 - Next / blockers: review T92B, then add native DWSIM recycle blocks for tear streams.
+
+## 2026-12-04 — ChatGPT — T92C material recycle
+- Done: inserted DWSIM recycle units on tear streams selected by the shared solve planner. The downstream tear keeps the original OPD stream ID.
+- Tests: adapter wiring regression and mixer–splitter shadow comparison with an analytical flow balance.
+- PR: #58, stacked on #57.
+- Next / blockers: verify the pinned DWSIM runner converges the loop, then review T92C and take the heat exchanger task.

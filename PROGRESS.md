@@ -262,3 +262,8 @@ Template:
 - PR: agent/zenodo-doi.
 - Result: maintainer granted Zenodo org access; repo enabled; v0.1.3 released (PR #54) → concept DOI 10.5281/zenodo.24826381, v0.1.3 DOI 10.5281/zenodo.24826382; README badge.
 - Next / blockers: add the DOI as a work on the maintainer's ORCID.
+
+## 2026-12-04 — Claude — T103 equipment symbols
+- Done: own SVG symbol for every unit type in the catalogue (ISO 10628 / P&ID shapes), handles at the physical nozzles, labels beside symbols with a bottom port, palette uses the same symbols in category colours (D043). Lucide unit icons removed.
+- Tests: `npm test` in `web/` (61 tests incl. new `symbols.test.tsx`), `npm run build`; checked the HDA recycle and shell-and-tube examples in a headless browser, light and dark.
+- Next / blockers: T104 canvas-first layout; symbol variants are T103b.

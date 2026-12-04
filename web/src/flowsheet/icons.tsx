@@ -1,29 +1,214 @@
-import {
-  ArrowLeftRight, ArrowRightFromLine, Columns4, ArrowRightToLine, Columns3, Cylinder, Fan, Flame,
-  FlaskConical, FlaskRound, Gauge, MoveRight, Scale, Merge, Split, Waves, type LucideIcon,
-} from "lucide-react";
+/**
+ * Equipment symbols (T103): our own line art in the familiar ISO 10628 / P&ID shapes, drawn
+ * for this project (no artwork copied from other products). Each symbol sits in a 64 × 64 box;
+ * every port has a nozzle point on the outline, and a short pipe stub runs from the nozzle to the
+ * edge of the box, where the canvas handle sits. Strokes use `currentColor` so the caller picks
+ * the colour from design tokens (soft black on the canvas, category colour in the palette,
+ * accent when selected); fills use the panel token, so light and dark themes both work.
+ */
+import type { ReactNode } from "react";
 import type { Category } from "./catalog";
 
-export const UNIT_ICONS: Record<string, LucideIcon> = {
-  feed: ArrowRightFromLine,
-  product: ArrowRightToLine,
-  mixer: Merge,
-  splitter: Split,
-  flash: Cylinder,
-  heater: Flame,
-  valve: Gauge,
-  heat_exchanger: ArrowLeftRight,
-  pump: Waves,
-  compressor: Fan,
-  conversion_reactor: FlaskConical,
-  cstr: FlaskRound,
-  pfr: MoveRight,
-  equilibrium_reactor: Scale,
-  shortcut_column: Columns3,
-  distillation_column: Columns4,
+export type Side = "left" | "right" | "top" | "bottom";
+/** Port side and nozzle point (x, y) in the 64 × 64 symbol box. */
+export type PortPos = readonly [Side, number, number];
+
+export const SYMBOL_SIZE = 64;
+
+interface SymbolDef {
+  body: ReactNode;
+  ports: Record<string, PortPos>;
+}
+
+/** Vertical vessel with elliptical heads, x 22–42, y 10–54 (tangent lines at 16 and 48). */
+const VESSEL = "M22 16 A10 6 0 0 1 42 16 V48 A10 6 0 0 1 22 48 Z";
+/** Tall column, x 25–39, y 4–60. */
+const COLUMN = "M25 10 A7 6 0 0 1 39 10 V54 A7 6 0 0 1 25 54 Z";
+
+const TRAYS = [16, 22, 28, 34, 40, 46].map((y, i) =>
+  i % 2 === 0 ? `M25 ${y} H35` : `M29 ${y} H39`,
+).join(" ");
+
+export const SYMBOLS: Record<string, SymbolDef> = {
+  feed: {
+    body: <polygon points="10,22 42,22 54,32 42,42 10,42" />,
+    ports: { out: ["right", 54, 32] },
+  },
+  product: {
+    body: <polygon points="10,22 46,22 54,32 46,42 10,42 18,32" />,
+    ports: { in: ["left", 18, 32] },
+  },
+  mixer: {
+    body: <polygon points="14,12 50,32 14,52" />,
+    ports: { in1: ["left", 14, 16], in2: ["left", 14, 32], in3: ["left", 14, 48], out: ["right", 50, 32] },
+  },
+  splitter: {
+    body: <polygon points="14,32 50,12 50,52" />,
+    ports: { in: ["left", 14, 32], out1: ["right", 50, 16], out2: ["right", 50, 32], out3: ["right", 50, 48] },
+  },
+  flash: {
+    body: (
+      <>
+        <path d={VESSEL} />
+        <path d="M22 38 H42" strokeDasharray="3 2" fill="none" />
+      </>
+    ),
+    ports: { in: ["left", 22, 30], vapor: ["top", 32, 10], liquid: ["bottom", 32, 54] },
+  },
+  heater: {
+    body: (
+      <>
+        <circle cx="32" cy="32" r="16" />
+        <path d="M22 38 L27 26 L32 38 L37 26 L42 38" fill="none" />
+      </>
+    ),
+    ports: { in: ["left", 16, 32], out: ["right", 48, 32] },
+  },
+  heat_exchanger: {
+    // Shell side (hot) top to bottom, tube side (cold) left to right.
+    body: (
+      <>
+        <circle cx="32" cy="32" r="18" />
+        <path d="M14 32 H20 L26 22 L32 42 L38 22 L44 32 H50" fill="none" />
+      </>
+    ),
+    ports: { hot_in: ["top", 32, 14], cold_in: ["left", 14, 32], hot_out: ["bottom", 32, 50], cold_out: ["right", 50, 32] },
+  },
+  valve: {
+    body: (
+      <>
+        <polygon points="14,22 32,32 14,42" />
+        <polygon points="50,22 32,32 50,42" />
+        <path d="M32 32 V20 M26 20 H38" fill="none" />
+      </>
+    ),
+    ports: { in: ["left", 14, 32], out: ["right", 50, 32] },
+  },
+  pump: {
+    // Centrifugal pump: casing, tangential discharge at the top, base.
+    body: (
+      <>
+        <path d="M24 50 L20 56 H44 L40 50" fill="none" />
+        <circle cx="32" cy="38" r="14" />
+        <path d="M32 24 H50" fill="none" />
+      </>
+    ),
+    ports: { in: ["left", 18, 38], out: ["right", 50, 24] },
+  },
+  compressor: {
+    body: <polygon points="16,14 48,24 48,40 16,50" />,
+    ports: { in: ["left", 16, 32], out: ["right", 48, 32] },
+  },
+  conversion_reactor: {
+    // Vessel with a fixed bed (crossed lines).
+    body: (
+      <>
+        <path d={VESSEL} />
+        <path d="M22 24 H42 M22 40 H42 M22 24 L42 40 M42 24 L22 40" fill="none" />
+      </>
+    ),
+    ports: { in: ["left", 22, 18], out: ["right", 42, 46] },
+  },
+  equilibrium_reactor: {
+    // Vessel with an equilibrium sign.
+    body: (
+      <>
+        <path d={VESSEL} />
+        <path d="M26 29 H38 L34 25 M38 35 H26 L30 39" fill="none" />
+      </>
+    ),
+    ports: { in: ["left", 22, 18], out: ["right", 42, 46] },
+  },
+  cstr: {
+    // Stirred tank: vessel, shaft and impeller.
+    body: (
+      <>
+        <path d={VESSEL} />
+        <path d="M32 4 V40 M25 40 H39 M25 37 V43 M39 37 V43" fill="none" />
+      </>
+    ),
+    ports: { in: ["left", 22, 22], out: ["right", 42, 46] },
+  },
+  pfr: {
+    // Horizontal tube with packing.
+    body: (
+      <>
+        <rect x="10" y="24" width="44" height="16" rx="6" />
+        <path d="M20 24 L26 40 M30 24 L36 40 M40 24 L46 40" fill="none" />
+      </>
+    ),
+    ports: { in: ["left", 10, 32], out: ["right", 54, 32] },
+  },
+  shortcut_column: {
+    // Column without trays drawn (shortcut model): dashed centre line.
+    body: (
+      <>
+        <path d={COLUMN} />
+        <path d="M32 12 V52" strokeDasharray="3 3" fill="none" />
+      </>
+    ),
+    ports: { in: ["left", 25, 32], distillate: ["right", 39, 12], bottoms: ["right", 39, 52] },
+  },
+  distillation_column: {
+    body: (
+      <>
+        <path d={COLUMN} />
+        <path d={TRAYS} fill="none" />
+      </>
+    ),
+    ports: { in: ["left", 25, 32], distillate: ["right", 39, 12], bottoms: ["right", 39, 52] },
+  },
 };
 
-/** Category colours are used for palette and node icons only (DESIGN_SYSTEM.md). */
+/** Where the handle sits on the box edge, as CSS percentages. */
+export function handleOffset([side, x, y]: PortPos): { top?: string; left?: string } {
+  const pct = (v: number) => `${(v / SYMBOL_SIZE) * 100}%`;
+  return side === "left" || side === "right" ? { top: pct(y) } : { left: pct(x) };
+}
+
+/** Pipe stub from the nozzle to the box edge. */
+function stub([side, x, y]: PortPos): string {
+  switch (side) {
+    case "left": return `M0 ${y} H${x}`;
+    case "right": return `M${x} ${y} H${SYMBOL_SIZE}`;
+    case "top": return `M${x} 0 V${y}`;
+    case "bottom": return `M${x} ${y} V${SYMBOL_SIZE}`;
+  }
+}
+
+interface UnitSymbolProps {
+  type: string;
+  className?: string;
+  /** Draw the pipe stubs to the box edge (canvas), or not (palette). */
+  stubs?: boolean;
+  strokeWidth?: number;
+}
+
+// Small sizes (palette) keep a readable stroke with the `opd-symbol-small` class (index.css).
+
+/** One equipment symbol; stroke colour comes from the CSS `color` of the caller. */
+export function UnitSymbol({ type, className, stubs = false, strokeWidth = 1.75 }: UnitSymbolProps) {
+  const def = SYMBOLS[type];
+  if (!def) return null;
+  return (
+    <svg
+      viewBox={`0 0 ${SYMBOL_SIZE} ${SYMBOL_SIZE}`}
+      aria-hidden
+      className={className}
+      data-symbol={type}
+      fill="var(--opd-surface)"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      {stubs && <path d={Object.values(def.ports).map(stub).join(" ")} fill="none" />}
+      {def.body}
+    </svg>
+  );
+}
+
+/** Category colours are used for palette icons only (DESIGN_SYSTEM.md). */
 export const CATEGORY_COLOR: Record<Category, string> = {
   io: "var(--opd-text-muted)",
   mixing: "var(--opd-cat-mixing)",

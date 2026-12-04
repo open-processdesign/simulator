@@ -119,3 +119,8 @@
   border: none;
   background: transparent;
 }
+
+/* Equipment symbols drawn small (palette): keep the stroke width in screen pixels. */
+.opd-symbol-small * {
+  vector-effect: non-scaling-stroke;
+}

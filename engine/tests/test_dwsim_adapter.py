@@ -235,11 +235,24 @@ def test_compressor_requires_pressure_spec():
     assert server.calls == []
 
 
-def test_specified_duty_heat_exchanger():
+@pytest.mark.parametrize(
+    ("thermal_specs", "expected_thermal"),
+    [
+        ({"duty": q(8600.0, "W")}, {"CalcMode": "CalcBothTemp", "HeatDuty": 8.6}),
+        ({"hot_outlet_temperature": q(350.0, "K")},
+         {"CalcMode": "CalcTempColdOut", "HotSideOutletTemperature": 350.0}),
+        ({"cold_outlet_temperature": q(300.0, "K")},
+         {"CalcMode": "CalcTempHotOut", "ColdSideOutletTemperature": 300.0}),
+        ({"duty": q(8600.0, "W"), "hot_outlet_temperature": q(350.0, "K")}, None),
+        ({"hot_outlet_temperature": q(350.0, "K"),
+          "cold_outlet_temperature": q(300.0, "K")}, None),
+    ],
+)
+def test_heat_exchanger_thermal_specifications(thermal_specs, expected_thermal):
     ad, server = engine()
     units = [{"id": "H", "type": "feed"}, {"id": "C", "type": "feed"},
              {"id": "HX", "type": "heat_exchanger",
-              "specs": {"duty": q(8600.0, "W"), "hot_pressure_drop": q(2000.0, "Pa")}},
+              "specs": {**thermal_specs, "hot_pressure_drop": q(2000.0, "Pa")}},
              {"id": "HP", "type": "product"}, {"id": "CP", "type": "product"}]
     streams = [
         {"id": sid, "from": {"unit": source, "port": out},
@@ -254,9 +267,13 @@ def test_specified_duty_heat_exchanger():
     streams[0]["state"] = {**FEED_STATE, "temperature": q(360.0, "K")}
     streams[1]["state"] = {**FEED_STATE, "temperature": q(290.0, "K")}
     result = ad.simulate(doc(units, streams))
+    if expected_thermal is None:
+        assert "conflicting_specs" in errors(result.issues)
+        assert server.calls == []
+        return
     assert result.converged, result.issues
     assert server.tool("dwsim_unitop_set")[0]["properties"] == {
-        "CalcMode": "CalcBothTemp", "HeatDuty": 8.6,
+        **expected_thermal,
         "HotSidePressureDrop": 2000.0, "ColdSidePressureDrop": 0.0,
     }
     assert [(call["feed_port"], call["feed_stream"], call["product_stream"])

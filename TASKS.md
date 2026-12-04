@@ -60,7 +60,11 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T92C | **DWSIM material recycle loops.** Use the existing tear-stream plan to insert native DWSIM recycle units and shadow-compare a mixer–splitter loop. | T92B | review (ChatGPT), PR #58 |
 | T92D | **DWSIM heat exchanger, specified duty.** Map the two sides, duty and pressure drops, and shadow-compare the outlet states and balance. | T92C | review (ChatGPT), PR #59 |
 | T92E | **DWSIM heat exchanger, outlet temperature.** Support a specified hot or cold outlet temperature and check both modes on DWSIM. | T92D | review (ChatGPT), PR #60 |
-| T92 | **DWSIM adapter, part 2.** Add exchanger UA and rating modes, reactors, columns, flash duty and vapour-fraction specs, NRTL/UNIQUAC/ideal package names and user binary parameters. Shadow-compare each. | T92E | todo |
+| T92F | **DWSIM heat exchanger, specified UA.** Solve both outlet temperatures and duty from a specified overall conductance. | T92E | review (ChatGPT), PR #61 |
+| T92G | **DWSIM heat exchanger, specified U and area.** Accept both inputs together, validate them, and compare with direct UA and the reference engine. | T92F | review (ChatGPT), PR #62 |
+| T92H | **DWSIM property packages.** Map IDEAL, NRTL and UNIQUAC and shadow-compare flash cases. | T92G | review (ChatGPT), PR #63 |
+| T92I | **DWSIM UNIQUAC discrepancy.** DWSIM 10.3.0 gives 65 % less vapour than `reference` (which matches experiment) on a methanol–water flash. Find the cause (interaction-parameter source or units, r/q values), then re-enable the mapping and shadow case (D042). | T92H | todo |
+| T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, reactors, columns, flash duty and vapour-fraction specs and user binary parameters. Shadow-compare each. | T92H | todo |
 | T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 
 ## Design guidance (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)

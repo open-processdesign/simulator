@@ -292,3 +292,26 @@ Template:
 - Tests: 254 engine tests and DWSIM smoke passed. Both modes hit the specified outlets. Duty differed from the reference by 0.42% for the hot outlet and 0.69% for the cold outlet.
 - PR: #60, stacked on #59.
 - Next / blockers: review T92E, then add UA rating.
+
+## 2026-12-04 — ChatGPT — T92F exchanger UA
+- Done: mapped positive OPD UA to a unity area and equivalent coefficient in DWSIM's UA mode; rejected nonpositive conductance and conflicting specifications.
+- Tests: 258 engine tests and DWSIM smoke passed. The 250 W/K case met the counter-current LMTD check; duty was 10.713 kW versus 10.706 kW in the reference engine.
+- PR: #61, stacked on #60.
+- Next / blockers: review T92F; U-and-area input is the next exchanger increment.
+
+## 2026-12-04 — ChatGPT — T92G exchanger U and area
+- Done: accepted separately specified positive U and area as one thermal mode and mapped them to the native DWSIM coefficient and area.
+- Tests: 264 engine tests and DWSIM smoke passed. The U-and-area case matched the equivalent direct-UA case on both engines, including its 10.713 kW DWSIM duty.
+- PR: #62, stacked on #61.
+- Next / blockers: review T92G, then assess the shell-and-tube geometry mode.
+
+## 2026-12-04 — ChatGPT — T92H property packages
+- Done: added IDEAL (Raoult's Law), NRTL and UNIQUAC to the DWSIM adapter.
+- Tests: 267 engine tests passed. The pinned DWSIM image solved all three methanol–water flashes and passed the molar balance check. UNIQUAC produced a 65.5% relative vapour-flow difference; see VALIDATION.md.
+- PR: #63, stacked on #62.
+- Next / blockers: review T92H and investigate the UNIQUAC discrepancy before treating those results as interchangeable. Exchanger geometry still needs a validated way to set the native `STProperties` object through MCP.
+
+## 2026-12-04 — Claude — review of T92A–H (PRs #56–#63)
+- Done: reviewed the eight stacked ChatGPT PRs; engine tests (267) and the DWSIM smoke/shadow checks are green on every head. Unmapped UNIQUAC in the DWSIM adapter, since DWSIM's methanol–water flash is 65 % off a reference that matches experiment; added a test that UNIQUAC is rejected, dropped the UNIQUAC shadow case, recorded D042 and opened T92I.
+- Tests: `pytest -q` in `engine/`.
+- Next / blockers: merge the stack top-down into `main`; T92I (UNIQUAC cause) and the rest of T92 stay `todo`.

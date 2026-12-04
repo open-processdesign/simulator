@@ -100,9 +100,8 @@ def test_unconfigured_adapter_reports_unavailable():
     assert "engine_unavailable" in errors(DwsimAdapter().validate(FLASH))
 
 
-def test_unsupported_unit_thermo_and_spec_are_reported_before_a_solve():
+def test_unsupported_unit_and_spec_are_reported_before_a_solve():
     ad, server = engine()
-    assert "unsupported_thermo" in errors(ad.validate({**FLASH, "thermo": {"package": "NRTL"}}))
     hx = chain({"id": "R-1", "type": "conversion_reactor"})
     assert "unsupported_unit" in errors(ad.validate(hx))
     heater = chain({"id": "E-1", "type": "heater", "specs": {"duty": q(1e4, "W")}})
@@ -243,9 +242,22 @@ def test_compressor_requires_pressure_spec():
          {"CalcMode": "CalcTempColdOut", "HotSideOutletTemperature": 350.0}),
         ({"cold_outlet_temperature": q(300.0, "K")},
          {"CalcMode": "CalcTempHotOut", "ColdSideOutletTemperature": 300.0}),
-        ({"duty": q(8600.0, "W"), "hot_outlet_temperature": q(350.0, "K")}, None),
+        ({"ua": q(250.0, "W/K")},
+         {"CalcMode": "CalcBothTemp_UA", "OverallCoefficient": 250.0, "Area1": 1.0}),
+        ({"u_overall": q(125.0, "W/m2/K"), "area": q(2.0, "m2")},
+         {"CalcMode": "CalcBothTemp_UA", "OverallCoefficient": 125.0, "Area1": 2.0}),
+        ({"u_overall": q(125.0, "W/m2/K")}, "missing_spec"),
+        ({"area": q(2.0, "m2")}, "missing_spec"),
+        ({"u_overall": q(0.0, "W/m2/K"), "area": q(2.0, "m2")}, "out_of_range"),
+        ({"u_overall": q(125.0, "W/m2/K"), "area": q(-2.0, "m2")}, "out_of_range"),
+        ({"ua": q(250.0, "W/K"), "u_overall": q(125.0, "W/m2/K"),
+          "area": q(2.0, "m2")}, "conflicting_specs"),
+        ({"ua": q(0.0, "W/K")}, "out_of_range"),
+        ({"ua": q(-5.0, "W/K")}, "out_of_range"),
+        ({"duty": q(8600.0, "W"), "ua": q(250.0, "W/K")}, "conflicting_specs"),
+        ({"duty": q(8600.0, "W"), "hot_outlet_temperature": q(350.0, "K")}, "conflicting_specs"),
         ({"hot_outlet_temperature": q(350.0, "K"),
-          "cold_outlet_temperature": q(300.0, "K")}, None),
+          "cold_outlet_temperature": q(300.0, "K")}, "conflicting_specs"),
     ],
 )
 def test_heat_exchanger_thermal_specifications(thermal_specs, expected_thermal):
@@ -267,8 +279,8 @@ def test_heat_exchanger_thermal_specifications(thermal_specs, expected_thermal):
     streams[0]["state"] = {**FEED_STATE, "temperature": q(360.0, "K")}
     streams[1]["state"] = {**FEED_STATE, "temperature": q(290.0, "K")}
     result = ad.simulate(doc(units, streams))
-    if expected_thermal is None:
-        assert "conflicting_specs" in errors(result.issues)
+    if isinstance(expected_thermal, str):
+        assert expected_thermal in errors(result.issues)
         assert server.calls == []
         return
     assert result.converged, result.issues
@@ -284,3 +296,26 @@ def test_heat_exchanger_thermal_specifications(thermal_specs, expected_thermal):
     assert results["duty"]["value"] == pytest.approx(8600.0)
     assert results["hot_outlet_temperature"] == q(350.0, "K")
     assert results["cold_outlet_temperature"] == q(300.0, "K")
+
+
+@pytest.mark.parametrize(
+    ("package", "server_name"),
+    [("IDEAL", "Raoult's Law"), ("NRTL", "NRTL")],
+)
+def test_additional_property_packages(package, server_name):
+    ad, server = engine()
+    assert package in ad.capabilities().thermo_packages
+    result = ad.simulate({**FLASH, "thermo": {"package": package}})
+    assert result.converged, result.issues
+    assert server.tool("dwsim_thermo_set_property_package") == [
+        {"flowsheet_id": "f", "name": server_name},
+    ]
+
+
+def test_uniquac_is_rejected_until_the_dwsim_discrepancy_is_resolved():
+    ad, server = engine()
+    assert "UNIQUAC" not in ad.capabilities().thermo_packages
+    result = ad.simulate({**FLASH, "thermo": {"package": "UNIQUAC"}})
+    assert not result.converged
+    assert "unsupported_thermo" in [i.code for i in result.issues]
+    assert not server.tool("dwsim_thermo_set_property_package")

@@ -17,7 +17,7 @@ Answer (2026-11-30, Berkay): closed — the missing settings are not available (
 
 **Q3 · Product name.** Answer (2026-11-27, Berkay): keep "Open Process Design".
 
-**Q2 · Branch protection on `main`.** Answer (2026-11-27, Berkay): enable it. A classic branch protection rule for `main` (pull request, 1 approval, `test` check passing) was filled in by Claude in the browser; Berkay confirms it with his password (GitHub sudo mode). Admins may bypass, because agent PRs are opened under the maintainer's account and GitHub does not let an author approve his own PR.
+**Q2 · Branch protection on `main`.** Answer (2026-11-27, Berkay): enable it. A classic branch protection rule for `main` (pull request, 1 approval, `test` check passing) was filled in by Claude in the browser; Berkay confirms it with his password (GitHub sudo mode). Admins may bypass, because agent PRs are opened under the maintainer's account and GitHub does not let an author approve his own PR. Update (2026-12-04, Berkay): approvals set to 0 so agents can merge their own PRs once the `test` check passes; a pull request is still required.
 
 **Q6 · GitHub Pages.** Done 2026-11-21 (Source: GitHub Actions); the demo is live at https://open-processdesign.github.io/simulator/.
 

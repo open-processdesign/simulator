@@ -9,6 +9,8 @@ abstract: >-
 authors:
   - family-names: "Hepgülsün"
     given-names: "Berkay"
+    affiliation: "Marmara University"
+    orcid: "https://orcid.org/0009-0001-3685-1531"
 repository-code: "https://github.com/open-processdesign/simulator"
 url: "https://open-processdesign.github.io/simulator/"
 license: GPL-3.0-only

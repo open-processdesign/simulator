@@ -4,13 +4,17 @@
   "upload_type": "software",
   "creators": [
     {
-      "name": "Hepgülsün, Berkay"
+      "name": "Hepgülsün, Berkay",
+      "affiliation": "Marmara University",
+      "orcid": "0009-0001-3685-1531"
     }
   ],
   "contributors": [
     {
       "name": "Hepgülsün, Berkay",
-      "type": "ContactPerson"
+      "type": "ContactPerson",
+      "affiliation": "Marmara University",
+      "orcid": "0009-0001-3685-1531"
     }
   ],
   "license": "GPL-3.0-only",

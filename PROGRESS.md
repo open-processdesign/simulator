@@ -292,3 +292,9 @@ Template:
 - Tests: 254 engine tests and DWSIM smoke passed. Both modes hit the specified outlets. Duty differed from the reference by 0.42% for the hot outlet and 0.69% for the cold outlet.
 - PR: #60, stacked on #59.
 - Next / blockers: review T92E, then add UA rating.
+
+## 2026-12-04 — ChatGPT — T92F exchanger UA
+- Done: mapped positive OPD UA to a unity area and equivalent coefficient in DWSIM's UA mode; rejected nonpositive conductance and conflicting specifications.
+- Tests: adapter regression and single-phase shadow case with a counter-current LMTD check.
+- PR: #61, stacked on #60.
+- Next / blockers: verify CI on the pinned DWSIM image before reviewing T92F.

@@ -245,12 +245,20 @@ def test_compressor_requires_pressure_spec():
          {"CalcMode": "CalcTempHotOut", "ColdSideOutletTemperature": 300.0}),
         ({"ua": q(250.0, "W/K")},
          {"CalcMode": "CalcBothTemp_UA", "OverallCoefficient": 250.0, "Area1": 1.0}),
-        ({"ua": q(0.0, "W/K")}, None),
-        ({"ua": q(-5.0, "W/K")}, None),
-        ({"duty": q(8600.0, "W"), "ua": q(250.0, "W/K")}, None),
-        ({"duty": q(8600.0, "W"), "hot_outlet_temperature": q(350.0, "K")}, None),
+        ({"u_overall": q(125.0, "W/m2/K"), "area": q(2.0, "m2")},
+         {"CalcMode": "CalcBothTemp_UA", "OverallCoefficient": 125.0, "Area1": 2.0}),
+        ({"u_overall": q(125.0, "W/m2/K")}, "missing_spec"),
+        ({"area": q(2.0, "m2")}, "missing_spec"),
+        ({"u_overall": q(0.0, "W/m2/K"), "area": q(2.0, "m2")}, "out_of_range"),
+        ({"u_overall": q(125.0, "W/m2/K"), "area": q(-2.0, "m2")}, "out_of_range"),
+        ({"ua": q(250.0, "W/K"), "u_overall": q(125.0, "W/m2/K"),
+          "area": q(2.0, "m2")}, "conflicting_specs"),
+        ({"ua": q(0.0, "W/K")}, "out_of_range"),
+        ({"ua": q(-5.0, "W/K")}, "out_of_range"),
+        ({"duty": q(8600.0, "W"), "ua": q(250.0, "W/K")}, "conflicting_specs"),
+        ({"duty": q(8600.0, "W"), "hot_outlet_temperature": q(350.0, "K")}, "conflicting_specs"),
         ({"hot_outlet_temperature": q(350.0, "K"),
-          "cold_outlet_temperature": q(300.0, "K")}, None),
+          "cold_outlet_temperature": q(300.0, "K")}, "conflicting_specs"),
     ],
 )
 def test_heat_exchanger_thermal_specifications(thermal_specs, expected_thermal):
@@ -272,9 +280,8 @@ def test_heat_exchanger_thermal_specifications(thermal_specs, expected_thermal):
     streams[0]["state"] = {**FEED_STATE, "temperature": q(360.0, "K")}
     streams[1]["state"] = {**FEED_STATE, "temperature": q(290.0, "K")}
     result = ad.simulate(doc(units, streams))
-    if expected_thermal is None:
-        expected_error = "out_of_range" if thermal_specs.get("ua", {}).get("value", 1) <= 0 else "conflicting_specs"
-        assert expected_error in errors(result.issues)
+    if isinstance(expected_thermal, str):
+        assert expected_thermal in errors(result.issues)
         assert server.calls == []
         return
     assert result.converged, result.issues

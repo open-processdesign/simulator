@@ -2,6 +2,12 @@
 
 Thank you for helping. You do not need to write code to contribute.
 
+## Start here
+
+- Try the [live demo](https://open-processdesign.github.io/simulator/) and tell us what confused you.
+- Pick an issue labelled [`good first issue`](https://github.com/open-processdesign/simulator/labels/good%20first%20issue) or [`help wanted`](https://github.com/open-processdesign/simulator/labels/help%20wanted); most need no coding.
+- Questions and ideas go to [Discussions](https://github.com/open-processdesign/simulator/discussions).
+
 ## Ways to help
 
 - **Validate results.** Build a process you know (from a course, a textbook or a commercial simulator) and compare. Report differences with your reference values and their source.

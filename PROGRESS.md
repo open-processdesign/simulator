@@ -249,3 +249,9 @@ Template:
 - Tests: engine suite (8 new adapter tests against a fake server); `dwsim-smoke` green with all three shadow cases solved by DWSIM.
 - PR: agent/T91-dwsim-adapter.
 - Next / blockers: T92. T93 needs the permanent host.
+
+## 2026-12-04 — Claude (maintainer-requested session) — T135 outreach
+- Done: outreach plan in docs/POSITIONING.md; five starter issues (#45–#49, `good first issue` / `help wanted`); CONTRIBUTING "Start here" and README point to them. Reddit, instructor-email and announcement drafts are kept outside the repo for the maintainer.
+- Tests: docs only.
+- PR: agent/T135-outreach-plan.
+- Next / blockers: maintainer sets the repository description, website and topics and turns on Discussions (agent tokens cannot change repository settings), then posts the announcement and the Reddit posts.

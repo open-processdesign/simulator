@@ -116,6 +116,16 @@ for side, temperature in (("hot", 330.0), ("cold", 295.0)):
     CASES[title] = {**hx_case, "name": title, "units": units}
 
 
+title = "specified-UA heat exchanger"
+units = [
+    {**unit, "specs": {**{key: value for key, value in unit["specs"].items() if key != "duty"},
+                       "ua": q(250.0, "W/K")}}
+    if unit["id"] == "HX" else unit
+    for unit in hx_case["units"]
+]
+CASES[title] = {**hx_case, "name": title, "units": units}
+
+
 def rel(a: float, b: float) -> float:
     return abs(a - b) / max(abs(b), 1e-12)
 
@@ -158,6 +168,20 @@ def main() -> int:
                     if not math.isclose(drop, specs[f"{side}_pressure_drop"]["value"], abs_tol=1.0):
                         failed = True
                         print(f"{label} heat exchanger {side} pressure drop mismatch: {drop}")
+                if "ua" in specs:
+                    hot_in, hot_out = (streams[s]["temperature"]["value"] for s in ("H1", "H2"))
+                    cold_in, cold_out = (streams[s]["temperature"]["value"] for s in ("C1", "C2"))
+                    first, second = hot_in - cold_out, hot_out - cold_in
+                    if min(first, second) <= 0:
+                        failed = True
+                        print(f"{label} heat exchanger crossed temperatures")
+                    else:
+                        lmtd = (first if math.isclose(first, second)
+                                else (first - second) / math.log(first / second))
+                        actual_ua = hx["duty"]["value"] / lmtd
+                        if not math.isclose(actual_ua, specs["ua"]["value"], rel_tol=0.01):
+                            failed = True
+                            print(f"{label} liquid exchanger UA mismatch: {actual_ua}")
         if title == "mixer–splitter recycle":
             for label, results in (("DWSIM", A), ("reference", B)):
                 feed = results["streams"]["F1"]["molar_flow"]["value"]

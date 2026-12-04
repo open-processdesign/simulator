@@ -57,7 +57,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T91 | **DWSIM adapter, part 1.** Owner: Claude. OPD → DWSIM MCP calls for acyclic flowsheets (feed, product, mixer, splitter, heater, valve, flash, pump; PR/SRK), results mapped back, shadow comparison in `dwsim-smoke` (D040). | T90 | done |
 | T92A | **DWSIM shadow validation baseline.** Owner: ChatGPT. Record the observed differences and fail the comparison when either solver fails. | T91 | review (ChatGPT), PR #56 |
 | T92B | **DWSIM compressor.** Add pressure specifications and efficiency, map power back to OPD results, and shadow-compare a gas compression case. | T92A | review (ChatGPT), PR #57 |
-| T92C | **DWSIM material recycle loops.** Use the existing tear-stream plan to insert native DWSIM recycle units and shadow-compare a mixer–splitter loop. | T92B | wip (ChatGPT) |
+| T92C | **DWSIM material recycle loops.** Use the existing tear-stream plan to insert native DWSIM recycle units and shadow-compare a mixer–splitter loop. | T92B | review (ChatGPT), PR #58 |
 | T92 | **DWSIM adapter, part 2.** Add heat exchanger, reactors, columns, flash duty and vapour-fraction specs, NRTL/UNIQUAC/ideal package names and user binary parameters. Shadow-compare each. | T92C | todo |
 | T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 

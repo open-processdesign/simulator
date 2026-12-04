@@ -53,9 +53,9 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 ## After the demo — DWSIM engine (needs a host, see D012; IDs T90+ so they never clash with new tasks)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T90 | **DWSIM MCP Server spike.** Owner: Claude. Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. Server files: `deploy/dwsim-mcp/`; check: `engine/scripts/dwsim_smoke.py`. | – | done — runs on a GitHub runner (`dwsim-smoke` workflow, D039); a permanent host is still needed for T91 |
+| T90 | **DWSIM MCP Server spike.** Owner: Claude. Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. Server files: `deploy/dwsim-mcp/`; check: `engine/scripts/dwsim_smoke.py`. | – | done — runs on a GitHub runner (`dwsim-smoke` workflow, D039); a permanent host is needed for T93 |
 | T91 | **DWSIM adapter, part 1.** Owner: Claude. OPD → DWSIM MCP calls for acyclic flowsheets (feed, product, mixer, splitter, heater, valve, flash, pump; PR/SRK), results mapped back, shadow comparison in `dwsim-smoke` (D040). | T90 | done |
-| T92 | **DWSIM adapter, part 2.** Owner: Claude. Recycle loops, compressor, heat exchanger, reactors, columns; duty and vapour-fraction specs on flash; NRTL/UNIQUAC/ideal package names; user binary parameters. Shadow-compare each. | T91 | todo |
+| T92 | **DWSIM adapter, part 2.** Owner: Claude. Recycle loops, compressor, heat exchanger, reactors, columns; duty and vapour-fraction specs on flash; NRTL/UNIQUAC/ideal package names; user binary parameters. Shadow-compare each. | T91 | wip (ChatGPT) |
 | T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 
 ## Design guidance (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)

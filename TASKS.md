@@ -83,6 +83,17 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T120 | **Heat integration.** Pinch analysis and composite curves from the flowsheet's heat duties. | – | blocked — waiting for the maintainer |
 | T121 | **Petroleum fractions.** Pseudo-components from assay curves (TBP/ASTM D86). | – | blocked — waiting for the maintainer |
 
+## Education and reach (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)
+| ID | Task | Depends | Status |
+|---|---|---|---|
+| T130 | **Show the calculation.** Engine records a solution trace per unit (equations, inputs, iterations, result, reference); Results step shows it step by step (EN/TR). Start with flash, heater, mixer, splitter. | – | blocked — waiting for the maintainer |
+| T131 | **Instructor mode.** Assignment file: hidden/locked inputs, target results with tolerances; student view checks results within tolerance without showing the answer. | T133 | blocked — waiting for the maintainer |
+| T132 | **Report export.** PDF and Word report: flowsheet image, stream table, unit results, property method, engine and version, issues. | – | blocked — waiting for the maintainer |
+| T133 | **Share by link.** Compressed OPD document in the URL (small cases) or a stored file; opens read-only or as a copy; no accounts. | – | blocked — waiting for the maintainer |
+| T134 | **First-run tour.** Guided tour on an example process, skippable, remembered per browser, EN/TR. | T104 | blocked — waiting for the maintainer |
+| T135 | **Outreach plan.** Fill `docs/POSITIONING.md` with the maintainer's plan (universities, instructors, paper/conference, GitHub). | – | blocked — waiting for the maintainer |
+| T136 | **Sustainability.** GitHub Sponsors page, a note for department support, host cost estimate; core stays serverless. | – | blocked — waiting for the maintainer |
+
 ## M2 / M3 — later (to be detailed after the demo)
 - Done in M2: rigorous column (T14), kinetic reactors (T17), equilibrium reactor (T18), HX rating (T20), unit sets, CSV export, docs (T19), UNIQUAC (T21), zoned HX (T22).
 - Validation: HDA vs. CHEMCAD done (T29); cumene and DME done (T25, T26). HDA columns stay FUG shortcut columns (Q9 closed: CHEMCAD column specs not available).

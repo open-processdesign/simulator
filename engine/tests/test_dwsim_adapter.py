@@ -109,10 +109,40 @@ def test_unsupported_unit_thermo_and_spec_are_reported_before_a_solve():
     assert server.calls == []
 
 
-def test_recycle_is_reported():
-    ad, _ = engine()
-    loop = json.loads((ROOT / "examples" / "hda-recycle-loop.opd.json").read_text(encoding="utf-8"))
-    assert "unsupported_recycle" in errors(ad.validate(loop)) or "unsupported_unit" in errors(ad.validate(loop))
+def test_recycle_stream_is_split_and_reported_at_the_outlet():
+    ad, server = engine()
+    units = [
+        {"id": "FEED", "type": "feed"}, {"id": "M", "type": "mixer"},
+        {"id": "S", "type": "splitter", "specs": {"split_out1": q(0.25, "1")}},
+        {"id": "PROD", "type": "product"},
+    ]
+    streams = [
+        {"id": sid, "from": {"unit": source, "port": out},
+         "to": {"unit": target, "port": inlet}}
+        for sid, source, out, target, inlet in [
+            ("F1", "FEED", "out", "M", "in1"),
+            ("S1", "M", "out", "S", "in"),
+            ("OPD_RECYCLE_1", "S", "out1", "M", "in2"),
+            ("P1", "S", "out2", "PROD", "in"),
+        ]
+    ]
+    streams[0]["state"] = FEED_STATE
+    result = ad.simulate(doc(units, streams))
+
+    assert ad.capabilities().supports_recycle
+    assert result.converged, result.issues
+    recycle = next(call["name"] for call in server.tool("dwsim_unitop_add")
+                   if call["type"] == "Recycle")
+    connections = server.tool("dwsim_unitop_connect")
+    recycle_connection = next(call for call in connections if call["unitop"] == recycle)
+    assert recycle_connection["product_stream"] == "OPD_RECYCLE_1"
+    upstream = recycle_connection["feed_stream"]
+    assert upstream != recycle_connection["product_stream"]
+    assert any(call["unitop"] == "S" and call.get("product_stream") == upstream
+               for call in connections)
+    assert any(call["unitop"] == "M" and call.get("feed_stream") == "OPD_RECYCLE_1"
+               for call in connections)
+    assert set(result.document["results"]["streams"]) == {stream["id"] for stream in streams}
 
 
 def test_flash_drum_translation_and_results():

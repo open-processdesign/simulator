@@ -6,7 +6,7 @@ DWSIM runs unmodified as a separate GPL service, the DWSIM headless MCP server
 stream results back into OPD `results`. No DWSIM code or objects cross this boundary, and no
 DWSIM source is copied here (AGENTS.md §5).
 
-Part 1 covers acyclic flowsheets with: feed, product, mixer, splitter (≤ 3 outlets), heater
+The adapter supports material recycle loops and these units: feed, product, mixer, splitter (≤ 3 outlets), heater
 (temperature or vapour-fraction spec, optional pressure drop), valve, flash (temperature and
 pressure), pump, and compressor. Anything else is reported as `unsupported_unit` /
 `unsupported_spec` before a solve, so the caller can fall back to `reference`.
@@ -18,6 +18,7 @@ Unit duties and shaft power are energy balances over DWSIM's own stream enthalpi
 from __future__ import annotations
 
 import copy
+import itertools
 import os
 import re
 from datetime import datetime, timezone
@@ -28,6 +29,7 @@ from pydantic import ValidationError
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Unit, check_references, load
 from .dwsim_mcp_client import DwsimMcpClient, DwsimMcpError, http_transport
+from .recycle import Edge, solve_plan
 
 UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump", "compressor"})
 
@@ -109,7 +111,8 @@ class DwsimAdapter:
         return self._version
 
     def capabilities(self) -> Capabilities:
-        return Capabilities(unit_types=UNIT_TYPES, thermo_packages=frozenset(PACKAGES))
+        return Capabilities(unit_types=UNIT_TYPES, thermo_packages=frozenset(PACKAGES),
+                            supports_recycle=True)
 
     def validate(self, doc: OPDDocument) -> list[Issue]:
         issues: list[Issue] = []
@@ -141,8 +144,6 @@ class DwsimAdapter:
         ins, outs = _connections(fs)
         for u in fs.units:
             issues += self._check_unit(u, ins.get(u.id, {}), outs.get(u.id, {}))
-        if _has_cycle(fs):
-            issues.append(_issue("unsupported_recycle", "thermo", None, engine=self.name))
         return issues
 
     def simulate(self, doc: OPDDocument) -> SimulationResult:
@@ -243,6 +244,7 @@ class DwsimAdapter:
                 c.call("dwsim_stream_add_material", **args)
 
             ins, outs = _connections(fs)
+            _add_recycles(c, fid, fs, outs)
             for u in fs.units:
                 _build_unit(c, fid, u, ins.get(u.id, {}), outs.get(u.id, {}))
 
@@ -269,21 +271,37 @@ def _connections(fs: Flowsheet) -> tuple[dict[str, dict[str, str]], dict[str, di
     return ins, outs
 
 
-def _has_cycle(fs: Flowsheet) -> bool:
-    graph: dict[str, set[str]] = {u.id: set() for u in fs.units}
-    for s in fs.streams:
-        graph.setdefault(s.from_.unit, set()).add(s.to.unit)
-    state: dict[str, int] = {}
+def _add_recycles(c: DwsimMcpClient, fid: str, fs: Flowsheet,
+                  outs: dict[str, dict[str, str]]) -> None:
+    """Split OPD tear streams at native DWSIM recycle units.
 
-    def visit(n: str) -> bool:
-        state[n] = 1
-        for m in graph.get(n, ()):
-            if state.get(m) == 1 or (state.get(m) is None and visit(m)):
-                return True
-        state[n] = 2
-        return False
+    The downstream side keeps the OPD stream ID so reporting uses the converged stream.
+    """
+    edges = [Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]
+    blocks = solve_plan([u.id for u in fs.units], edges)
+    if not any(block.tears for block in blocks):
+        return
 
-    return any(state.get(n) is None and visit(n) for n in graph)
+    streams = {s.id: s for s in fs.streams}
+    used = {s.id.casefold() for s in fs.streams}
+    used.update(u.id.casefold() for u in fs.units)
+    used.update(f"E_{u.id}".casefold() for u in fs.units)
+    tags = (f"OPD_RECYCLE_{i}" for i in itertools.count(1))
+
+    def tag() -> str:
+        name = next(name for name in tags if name.casefold() not in used)
+        used.add(name.casefold())
+        return name
+
+    for block in blocks:
+        for stream_id in block.tears:
+            stream = streams[stream_id]
+            upstream, recycle = tag(), tag()
+            c.call("dwsim_stream_add_material", flowsheet_id=fid, name=upstream)
+            c.call("dwsim_unitop_add", flowsheet_id=fid, type="Recycle", name=recycle)
+            c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=recycle,
+                   feed_stream=upstream, feed_port=0, product_stream=stream_id, product_port=0)
+            outs[stream.from_.unit][stream.from_.port] = upstream
 
 
 def _port_order(ports: dict[str, str]) -> list[str]:

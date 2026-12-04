@@ -173,3 +173,15 @@ DWSIM MCP 10.3.0 and the OPD `reference` engine solved these PR cases on a GitHu
 These observations are a baseline for T92. Before switching any unit's engine, establish acceptance limits per quantity using independent reference data. For flash comparisons, include both a near-bubble-point case and a case farther from the phase boundary. Report an absolute vapour-fraction difference alongside the relative vapour-flow difference.
 
 The `dwsim-smoke` workflow runs `engine/scripts/dwsim_shadow.py`. It fails when either engine fails to solve a case.
+
+### Methanol–water flash by property package
+
+One binary PT flash, 50/50 molar feed at 356 K and 101.325 kPa, was solved on DWSIM 10.3.0 and OPD's reference engine. Both engines produced two phases and passed the molar-flow balance in each run.
+
+| Package | DWSIM vapour flow (mol/s) | Reference vapour flow (mol/s) | Relative difference |
+|---|---:|---:|---:|
+| IDEAL | 5.3492 | 5.3975 | 0.90% |
+| NRTL | 8.6169 | 8.6236 | 0.078% |
+| UNIQUAC | 2.9816 | 8.6356 | 65.5% |
+
+The reference engine's UNIQUAC reproduces experimental methanol–water VLE at 1 atm (`engine/tests/test_uniquac.py`), so the DWSIM result is the outlier. The DWSIM adapter therefore does not map UNIQUAC: such documents are rejected with `unsupported_thermo` and stay on `reference` until T92I finds the cause (D042). The shadow run keeps IDEAL and NRTL.

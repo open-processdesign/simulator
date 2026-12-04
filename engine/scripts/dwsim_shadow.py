@@ -136,6 +136,27 @@ units = [
 CASES[title] = {**hx_case, "name": title, "units": units}
 
 
+for package in ("IDEAL", "NRTL"):  # UNIQUAC: not mapped until T92I
+    title = f"methanol–water flash ({package})"
+    flash = case(
+        title,
+        [{"id": "FEED", "type": "feed"},
+         {"id": "F", "type": "flash", "specs": {"temperature": q(356.0, "K"),
+                                                     "pressure": q(101325.0, "Pa")}},
+         {"id": "VAP", "type": "product"}, {"id": "LIQ", "type": "product"}],
+        [s("F1", "FEED", "out", "F", "in",
+           {"temperature": q(350.0, "K"), "pressure": q(101325.0, "Pa"),
+            "molar_flow": q(10.0, "mol/s"), "mole_fractions": {"methanol": 0.5, "water": 0.5}}),
+         s("V1", "F", "vapor", "VAP", "in"), s("L1", "F", "liquid", "LIQ", "in")],
+    )
+    flash["components"] = [
+        {"id": "methanol", "name": "Methanol", "cas": "67-56-1", "formula": "CH4O"},
+        {"id": "water", "name": "Water", "cas": "7732-18-5", "formula": "H2O"},
+    ]
+    flash["thermo"] = {"package": package}
+    CASES[title] = flash
+
+
 def rel(a: float, b: float) -> float:
     return abs(a - b) / max(abs(b), 1e-12)
 
@@ -202,6 +223,13 @@ def main() -> int:
                         if not math.isclose(actual_ua, requested_ua, rel_tol=0.01):
                             failed = True
                             print(f"{label} liquid exchanger UA mismatch: {actual_ua}")
+        if title.startswith("methanol–water flash"):
+            for label, results in (("DWSIM", A), ("reference", B)):
+                flows = results["streams"]
+                feed, vapour, liquid = (flows[s]["molar_flow"]["value"] for s in ("F1", "V1", "L1"))
+                if min(vapour, liquid) <= 0 or not math.isclose(feed, vapour + liquid, rel_tol=1e-3):
+                    failed = True
+                    print(f"{label} two-phase flash balance failed: {feed}, {vapour}, {liquid}")
         if title == "mixer–splitter recycle":
             for label, results in (("DWSIM", A), ("reference", B)):
                 feed = results["streams"]["F1"]["molar_flow"]["value"]

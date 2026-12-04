@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Open Process Design — Simulator"
+abstract: >-
+  An open-source, web-based, general-purpose chemical process simulator for
+  education and preliminary design. Build a flowsheet in the browser, run it
+  and read the results, with no installation or license fee.
+authors:
+  - family-names: "Hepgülsün"
+    given-names: "Berkay"
+repository-code: "https://github.com/open-processdesign/simulator"
+url: "https://open-processdesign.github.io/simulator/"
+license: GPL-3.0-only
+version: "0.1.2"
+date-released: "2026-11-30"
+keywords:
+  - chemical engineering
+  - process simulation
+  - education
+  - flowsheet
+  - thermodynamics

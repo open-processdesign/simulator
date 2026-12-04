@@ -255,3 +255,9 @@ Template:
 - Tests: docs only.
 - PR: agent/T135-outreach-plan.
 - Next / blockers: maintainer sets the repository description, website and topics and turns on Discussions (agent tokens cannot change repository settings), then posts the announcement and the Reddit posts.
+
+## 2026-12-04 — Claude (maintainer-requested session) — Zenodo DOI
+- Done: `CITATION.cff`, `.zenodo.json`, README "Cite" section, D041.
+- Tests: metadata only; JSON parsed; no code change.
+- PR: agent/zenodo-doi.
+- Next / blockers: maintainer grants Zenodo access to the open-processdesign org and turns the repo on in Zenodo; then release v0.1.3 → DOI → README badge.

@@ -4,6 +4,9 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
 
 ## [Unreleased]
 
+### Added
+- `CITATION.cff` and `.zenodo.json`: citation metadata; releases are archived on Zenodo with a DOI.
+
 ## [0.1.2] — 2026-11-30
 
 ### Changed

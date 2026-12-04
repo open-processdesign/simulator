@@ -352,6 +352,7 @@ def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
         add("Vessel")
         connect(feed_stream=ins["in"], feed_port=0, product_stream=outs["vapor"], product_port=0)
         connect(product_stream=outs["liquid"], product_port=1)
+        energy("energy_feed")  # a vessel at a fixed T needs an energy stream for its duty
         setp(OverrideT=True, FlashTemperature=spec["temperature"],
              OverrideP=True, FlashPressure=spec["pressure"])
     elif t == "pump":

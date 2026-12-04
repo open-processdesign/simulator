@@ -127,6 +127,7 @@ def test_flash_drum_translation_and_results():
     props = server.tool("dwsim_unitop_set")[0]["properties"]
     assert props == {"OverrideT": True, "FlashTemperature": 368.15,
                      "OverrideP": True, "FlashPressure": 101325}
+    assert server.tool("dwsim_stream_add_energy") == [{"flowsheet_id": "f", "name": "E_F-101"}]
     out = res.document["results"]
     assert out["engine"] == "dwsim" and out["engine_version"] == "dwsim-mcp-server 1.0.0"
     s2 = out["streams"]["S2"]

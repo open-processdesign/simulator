@@ -304,3 +304,9 @@ Template:
 - Tests: 264 engine tests and DWSIM smoke passed. The U-and-area case matched the equivalent direct-UA case on both engines, including its 10.713 kW DWSIM duty.
 - PR: #62, stacked on #61.
 - Next / blockers: review T92G, then assess the shell-and-tube geometry mode.
+
+## 2026-12-04 — ChatGPT — T92H property packages
+- Done: added IDEAL (Raoult's Law), NRTL and UNIQUAC to the DWSIM adapter.
+- Tests: package mapping tests and three methanol–water flashes on the shadow workflow.
+- PR: #63, stacked on #62.
+- Next / blockers: verify the pinned image. Exchanger geometry still needs a validated way to set the native `STProperties` object through MCP.

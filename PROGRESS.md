@@ -280,3 +280,9 @@ Template:
 - Tests: engine suite and DWSIM smoke passed. The mixer–splitter recycle and product flows both agreed with the reference to 1.8e-5 relative and passed the analytical balance.
 - PR: #58, stacked on #57.
 - Next / blockers: review T92C and take the heat exchanger task.
+
+## 2026-12-04 — ChatGPT — T92D specified-duty heat exchanger
+- Done: mapped both sides, duty, and pressure drops to the DWSIM exchanger and reported solved outlet temperatures and duty.
+- Tests: adapter regression and two-stream DWSIM shadow case with checks for specified duty and pressure drops.
+- PR: #59, stacked on #58.
+- Next / blockers: verify CI on the pinned DWSIM image and review the specified-duty mode before extending exchanger specifications.

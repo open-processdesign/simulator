@@ -283,6 +283,6 @@ Template:
 
 ## 2026-12-04 — ChatGPT — T92D specified-duty heat exchanger
 - Done: mapped both sides, duty, and pressure drops to the DWSIM exchanger and reported solved outlet temperatures and duty.
-- Tests: adapter regression and two-stream DWSIM shadow case with checks for specified duty and pressure drops.
+- Tests: 250 engine tests and DWSIM smoke passed. On the 3 kW case, both pressure drops matched specifications and the duty agreed with the reference to 1.30e-6 relative.
 - PR: #59, stacked on #58.
-- Next / blockers: verify CI on the pinned DWSIM image and review the specified-duty mode before extending exchanger specifications.
+- Next / blockers: review T92D, then add specified outlet temperature modes.

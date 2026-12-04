@@ -100,9 +100,8 @@ def test_unconfigured_adapter_reports_unavailable():
     assert "engine_unavailable" in errors(DwsimAdapter().validate(FLASH))
 
 
-def test_unsupported_unit_thermo_and_spec_are_reported_before_a_solve():
+def test_unsupported_unit_and_spec_are_reported_before_a_solve():
     ad, server = engine()
-    assert "unsupported_thermo" in errors(ad.validate({**FLASH, "thermo": {"package": "NRTL"}}))
     hx = chain({"id": "R-1", "type": "conversion_reactor"})
     assert "unsupported_unit" in errors(ad.validate(hx))
     heater = chain({"id": "E-1", "type": "heater", "specs": {"duty": q(1e4, "W")}})
@@ -297,3 +296,17 @@ def test_heat_exchanger_thermal_specifications(thermal_specs, expected_thermal):
     assert results["duty"]["value"] == pytest.approx(8600.0)
     assert results["hot_outlet_temperature"] == q(350.0, "K")
     assert results["cold_outlet_temperature"] == q(300.0, "K")
+
+
+@pytest.mark.parametrize(
+    ("package", "server_name"),
+    [("IDEAL", "Raoult's Law"), ("NRTL", "NRTL"), ("UNIQUAC", "UNIQUAC")],
+)
+def test_additional_property_packages(package, server_name):
+    ad, server = engine()
+    assert package in ad.capabilities().thermo_packages
+    result = ad.simulate({**FLASH, "thermo": {"package": package}})
+    assert result.converged, result.issues
+    assert server.tool("dwsim_thermo_set_property_package") == [
+        {"flowsheet_id": "f", "name": server_name},
+    ]

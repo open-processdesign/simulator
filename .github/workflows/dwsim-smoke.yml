@@ -9,6 +9,8 @@ on:
       - "deploy/dwsim-mcp/**"
       - "engine/opd_engine/adapters/dwsim_mcp_client.py"
       - "engine/scripts/dwsim_smoke.py"
+      - "engine/scripts/dwsim_shadow.py"
+      - "engine/opd_engine/adapters/dwsim.py"
       - ".github/workflows/dwsim-smoke.yml"
 
 permissions:
@@ -40,6 +42,8 @@ jobs:
           echo "startup seconds: $(( $(date +%s) - start ))"
       - name: Flash drum on DWSIM vs. reference
         run: python engine/scripts/dwsim_smoke.py
+      - name: Shadow comparison, DWSIM adapter vs. reference (T91)
+        run: python engine/scripts/dwsim_shadow.py
       - name: Server memory and logs
         if: always()
         run: |

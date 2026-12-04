@@ -1,31 +1,442 @@
-"""DWSIM adapter (placeholder).
+"""DWSIM adapter (T91, D036, D039).
 
-DWSIM runs as a separate service (GPL boundary, crash isolation). This adapter will
-call that service, translating OPD documents to DWSIM flowsheets and mapping results back.
-Implementation: tasks T08 (headless spike) and T09 (adapter). Do not copy DWSIM source here.
+DWSIM runs unmodified as a separate GPL service, the DWSIM headless MCP server
+(`deploy/dwsim-mcp/`). This adapter only speaks that server's public JSON-RPC tools through
+`dwsim_mcp_client`: it translates an OPD document into server calls, solves, and maps the
+stream results back into OPD `results`. No DWSIM code or objects cross this boundary, and no
+DWSIM source is copied here (AGENTS.md §5).
+
+Part 1 covers acyclic flowsheets with: feed, product, mixer, splitter (≤ 3 outlets), heater
+(temperature or vapour-fraction spec, optional pressure drop), valve, flash (temperature and
+pressure) and pump. Anything else is reported as `unsupported_unit` /
+`unsupported_spec` before a solve, so the caller can fall back to `reference`.
+
+Unit duties and pump power are energy balances over DWSIM's own stream enthalpies
+(mass flow × specific enthalpy of the overall phase), so every number still comes from DWSIM.
 """
 
 from __future__ import annotations
 
+import copy
+import os
+import re
+from datetime import datetime, timezone
+from typing import Any
+
+from pydantic import ValidationError
+
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
+from ..models import Flowsheet, Unit, check_references, load
+from .dwsim_mcp_client import DwsimMcpClient, DwsimMcpError, http_transport
+
+UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump"})
+
+# OPD package → DWSIM property package name, as `dwsim_thermo_list_property_packages` lists it.
+PACKAGES = {
+    "PR": "Peng-Robinson (PR)",
+    "SRK": "Soave-Redlich-Kwong (SRK)",
+}
+
+# Specs each unit type accepts in part 1 (the reference engine accepts more).
+_SPECS: dict[str, frozenset[str]] = {
+    "feed": frozenset(),
+    "product": frozenset(),
+    "mixer": frozenset(),
+    "splitter": frozenset(),  # split_<port> names are checked separately
+    "heater": frozenset({"temperature", "vapor_fraction", "pressure_drop"}),
+    "valve": frozenset({"pressure", "pressure_drop"}),
+    "flash": frozenset({"temperature", "pressure"}),
+    "pump": frozenset({"pressure", "pressure_increase", "efficiency"}),
+}
+
+# Standard atomic weights (IUPAC 2021, abridged), g/mol: only to convert OPD mole fractions to
+# the mass fractions the server's stream tools take.
+_ATOMIC_WEIGHT = {
+    "H": 1.008, "He": 4.0026, "C": 12.011, "N": 14.007, "O": 15.999, "F": 18.998,
+    "Ne": 20.180, "Na": 22.990, "Mg": 24.305, "Al": 26.982, "Si": 28.085, "P": 30.974,
+    "S": 32.06, "Cl": 35.45, "Ar": 39.95, "K": 39.098, "Ca": 40.078, "Br": 79.904,
+    "Kr": 83.798, "I": 126.90, "Xe": 131.29,
+}
+
+_ZERO_FLOW = 1e-12
+
+
+def molar_mass(formula: str) -> float:
+    """Molar mass in g/mol from a Hill-style formula such as 'C7H8' (no brackets)."""
+    total = 0.0
+    for symbol, count in re.findall(r"([A-Z][a-z]?)(\d*)", formula):
+        if symbol not in _ATOMIC_WEIGHT:
+            raise ValueError(f"unknown element '{symbol}' in formula '{formula}'")
+        total += _ATOMIC_WEIGHT[symbol] * (int(count) if count else 1)
+    if total <= 0:
+        raise ValueError(f"empty formula '{formula}'")
+    return total
+
+
+def _issue(code: str, kind: str, id_: str | None, severity: Severity = Severity.ERROR,
+           **params: Any) -> Issue:
+    return Issue(severity, code, f"issues.{code}", Target(kind, id_), params)
+
+
+def _q(value: float, unit: str) -> dict[str, Any]:
+    return {"value": value, "unit": unit}
 
 
 class DwsimAdapter:
     name = "dwsim"
 
-    def __init__(self, service_url: str | None = None) -> None:
-        self.service_url = service_url
+    def __init__(self, client: DwsimMcpClient | None = None, service_url: str | None = None,
+                 token: str | None = None) -> None:
+        if client is None:
+            url = service_url or os.environ.get("DWSIM_MCP_URL")
+            if url:
+                client = DwsimMcpClient(http_transport(url, token or os.environ.get("DWSIM_MCP_TOKEN")))
+        self.client = client
+        self._version: str | None = None
+
+    # ------------------------------------------------------------------ interface
 
     def version(self) -> str:
-        return "unconfigured"
+        if self.client is None:
+            return "unconfigured"
+        if self._version is None:
+            try:
+                info = self.client.initialize().get("serverInfo", {})
+                self._version = f"{info.get('name', 'dwsim-mcp-server')} {info.get('version', '?')}"
+            except (DwsimMcpError, OSError):
+                return "unreachable"
+        return self._version
 
     def capabilities(self) -> Capabilities:
-        return Capabilities(unit_types=frozenset(), thermo_packages=frozenset())
+        return Capabilities(unit_types=UNIT_TYPES, thermo_packages=frozenset(PACKAGES))
 
     def validate(self, doc: OPDDocument) -> list[Issue]:
-        return [Issue(Severity.ERROR, "engine_unavailable", "issues.engine_unavailable",
-                      Target("thermo"), {"engine": self.name})]
+        issues: list[Issue] = []
+        if self.client is None:
+            issues.append(_issue("engine_unavailable", "thermo", None, engine=self.name))
+        try:
+            fs = load(doc)
+        except ValidationError as exc:
+            first = exc.errors()[0]
+            return issues + [_issue("invalid_document", "thermo", None,
+                                    where=".".join(str(p) for p in first["loc"]),
+                                    detail=first["msg"])]
+        issues += check_references(fs)
+        if fs.thermo.package not in PACKAGES:
+            issues.append(_issue("unsupported_thermo", "thermo", None,
+                                 package=fs.thermo.package, engine=self.name))
+        if fs.thermo.binary_parameters:
+            issues.append(_issue("engine_ignores_binary_parameters", "thermo", None,
+                                 Severity.WARNING, engine=self.name))
+        for c in fs.components:
+            if not c.formula:
+                issues.append(_issue("missing_formula", "component", c.id, engine=self.name))
+            else:
+                try:
+                    molar_mass(c.formula)
+                except ValueError as exc:
+                    issues.append(_issue("unknown_component_data", "component", c.id,
+                                         detail=str(exc)))
+        ins, outs = _connections(fs)
+        for u in fs.units:
+            issues += self._check_unit(u, ins.get(u.id, {}), outs.get(u.id, {}))
+        if _has_cycle(fs):
+            issues.append(_issue("unsupported_recycle", "thermo", None, engine=self.name))
+        return issues
 
     def simulate(self, doc: OPDDocument) -> SimulationResult:
-        return SimulationResult(converged=False, document=doc, issues=self.validate(doc),
-                                engine=self.name, engine_version=self.version())
+        issues = self.validate(doc)
+        if any(i.severity is Severity.ERROR for i in issues):
+            return self._result(doc, False, issues)
+        fs = load(doc)
+        assert self.client is not None
+        try:
+            streams = self._run(fs)
+        except DwsimMcpError as exc:
+            issues.append(_issue("calculation_failed", "thermo", None, detail=str(exc)))
+            return self._result(doc, False, issues)
+        except OSError as exc:
+            issues.append(_issue("engine_unavailable", "thermo", None, engine=self.name,
+                                 detail=str(exc)))
+            return self._result(doc, False, issues)
+
+        ids = {c.name.lower(): c.id for c in fs.components}
+        results = {sid: _stream_out(raw, ids) for sid, raw in streams.items()}
+        out = copy.deepcopy(doc)
+        out["results"] = {
+            "engine": self.name,
+            "engine_version": self.version(),
+            "converged": True,
+            "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "streams": results,
+            "units": _unit_results(fs, streams, results),
+        }
+        return SimulationResult(True, out, issues, self.name, self.version())
+
+    # ------------------------------------------------------------------ helpers
+
+    def _result(self, doc: OPDDocument, ok: bool, issues: list[Issue]) -> SimulationResult:
+        return SimulationResult(ok, doc, issues, self.name, self.version())
+
+    def _check_unit(self, u: Unit, ins: dict[str, str], outs: dict[str, str]) -> list[Issue]:
+        if u.type not in UNIT_TYPES:
+            return [_issue("unsupported_unit", "unit", u.id, target=u.id, type=u.type,
+                           engine=self.name)]
+        issues: list[Issue] = []
+        allowed = _SPECS[u.type]
+        for name in u.specs:
+            ok = name in allowed or (u.type == "splitter" and name.startswith("split_")
+                                     and name[6:] in outs)
+            if not ok:
+                issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id, spec=name,
+                                     type=u.type, engine=self.name))
+        if u.type == "splitter":
+            if len(outs) > 3:
+                issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id,
+                                     spec="outlets", type=u.type, engine=self.name))
+            given = [p for p in outs if f"split_{p}" in u.specs]
+            if len(given) != len(outs) - 1:
+                issues.append(_issue("split_needs_one_open_outlet", "unit", u.id, target=u.id))
+        if u.type == "heater" and not ({"temperature", "vapor_fraction"} & set(u.specs)):
+            issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
+                                 spec="temperature", type=u.type))
+        if u.type == "flash":
+            for need in ("temperature", "pressure"):
+                if need not in u.specs:
+                    issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
+                                         spec=need, type=u.type))
+        if u.type == "valve" and not ({"pressure", "pressure_drop"} & set(u.specs)):
+            issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
+                                 spec="pressure", type=u.type))
+        if u.type == "pump" and not ({"pressure", "pressure_increase"} & set(u.specs)):
+            issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
+                                 spec="pressure", type=u.type))
+        return issues
+
+    def _run(self, fs: Flowsheet) -> dict[str, dict[str, Any]]:
+        c = self.client
+        assert c is not None
+        fid = c.call("dwsim_flowsheet_create", name=fs.name[:60])["flowsheet_id"]
+        try:
+            c.call("dwsim_thermo_add_compounds", flowsheet_id=fid,
+                   names=[comp.name for comp in fs.components])
+            c.call("dwsim_thermo_set_property_package", flowsheet_id=fid,
+                   name=PACKAGES[fs.thermo.package])
+            mw = {comp.id: molar_mass(comp.formula or "") for comp in fs.components}
+            names = {comp.id: comp.name for comp in fs.components}
+            feeds = {s.id for s in fs.streams
+                     if (src := fs.unit(s.from_.unit)) is not None and src.type == "feed"}
+            for s in fs.streams:
+                args: dict[str, Any] = {"flowsheet_id": fid, "name": s.id}
+                if s.id in feeds and s.state is not None:
+                    st = s.state
+                    z = {k: float(v) for k, v in (st.mole_fractions or {}).items()}
+                    total = sum(z[k] * mw[k] for k in z)
+                    args["composition"] = {names[k]: z[k] * mw[k] / total for k in z if z[k] > 0}
+                    args["pressure_Pa"] = st.pressure.value if st.pressure else 101325.0
+                    args["molar_flow_mol_s"] = st.molar_flow.value if st.molar_flow else 0.0
+                    if st.temperature is not None:
+                        args["temperature_K"] = st.temperature.value
+                    elif st.vapor_fraction is not None:
+                        args["vapor_fraction"] = st.vapor_fraction.value
+                c.call("dwsim_stream_add_material", **args)
+
+            ins, outs = _connections(fs)
+            for u in fs.units:
+                _build_unit(c, fid, u, ins.get(u.id, {}), outs.get(u.id, {}))
+
+            solve = c.call("dwsim_solve_run", flowsheet_id=fid)
+            if not solve.get("ok", True) or solve.get("error_count", 0):
+                raise DwsimMcpError(f"solve failed: {solve.get('errors')}")
+            return {s.id: c.call("dwsim_stream_get_results", flowsheet_id=fid, name=s.id)
+                    for s in fs.streams}
+        finally:
+            try:
+                c.call("dwsim_flowsheet_close", flowsheet_id=fid)
+            except (DwsimMcpError, OSError):
+                pass
+
+
+# ---------------------------------------------------------------------- translation
+
+def _connections(fs: Flowsheet) -> tuple[dict[str, dict[str, str]], dict[str, dict[str, str]]]:
+    ins: dict[str, dict[str, str]] = {}
+    outs: dict[str, dict[str, str]] = {}
+    for s in fs.streams:
+        outs.setdefault(s.from_.unit, {})[s.from_.port] = s.id
+        ins.setdefault(s.to.unit, {})[s.to.port] = s.id
+    return ins, outs
+
+
+def _has_cycle(fs: Flowsheet) -> bool:
+    graph: dict[str, set[str]] = {u.id: set() for u in fs.units}
+    for s in fs.streams:
+        graph.setdefault(s.from_.unit, set()).add(s.to.unit)
+    state: dict[str, int] = {}
+
+    def visit(n: str) -> bool:
+        state[n] = 1
+        for m in graph.get(n, ()):
+            if state.get(m) == 1 or (state.get(m) is None and visit(m)):
+                return True
+        state[n] = 2
+        return False
+
+    return any(state.get(n) is None and visit(n) for n in graph)
+
+
+def _port_order(ports: dict[str, str]) -> list[str]:
+    """Mixer inlets 'in', 'in1', 'in2', … and splitter outlets in a stable order."""
+    def key(p: str) -> tuple[int, str]:
+        m = re.search(r"(\d+)$", p)
+        return (int(m.group(1)) if m else 0, p)
+    return sorted(ports, key=key)
+
+
+def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
+                outs: dict[str, str]) -> None:
+    t, spec = u.type, {k: q.value for k, q in u.specs.items()}
+    if t in ("feed", "product"):
+        return
+
+    def add(kind: str) -> None:
+        c.call("dwsim_unitop_add", flowsheet_id=fid, type=kind, name=u.id)
+
+    def connect(**kw: Any) -> None:
+        c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=u.id, **kw)
+
+    def setp(**props: Any) -> None:
+        c.call("dwsim_unitop_set", flowsheet_id=fid, name=u.id, properties=props)
+
+    def energy(port_kw: str) -> None:
+        name = f"E_{u.id}"
+        c.call("dwsim_stream_add_energy", flowsheet_id=fid, name=name)
+        connect(**{port_kw: name})
+
+    if t == "mixer":
+        add("Mixer")
+        for i, port in enumerate(_port_order(ins)):
+            connect(feed_stream=ins[port], feed_port=i)
+        connect(product_stream=outs["out"], product_port=0)
+    elif t == "splitter":
+        add("Splitter")
+        connect(feed_stream=ins["in"], feed_port=0)
+        # DWSIM's split ratios are positional (SR1, SR2) and the last outlet takes the rest,
+        # so the OPD outlet without a split_ spec is connected last.
+        ordered = _port_order(outs)
+        open_port = next(p for p in ordered if f"split_{p}" not in spec)
+        ordered = [p for p in ordered if p != open_port] + [open_port]
+        for i, port in enumerate(ordered):
+            connect(product_stream=outs[port], product_port=i)
+        props = {f"SR{i + 1}": spec[f"split_{p}"] for i, p in enumerate(ordered[:-1])}
+        if props:
+            setp(**props)
+    elif t == "heater":
+        add("Heater")
+        connect(feed_stream=ins["in"], feed_port=0, product_stream=outs["out"], product_port=0)
+        energy("energy_feed")
+        props: dict[str, Any] = {"DeltaP": spec.get("pressure_drop", 0.0)}
+        if "temperature" in spec:
+            props.update(CalcMode="OutletTemperature", OutletTemperature=spec["temperature"])
+        else:
+            props.update(CalcMode="OutletVaporFraction", OutletVaporFraction=spec["vapor_fraction"])
+        setp(**props)
+    elif t == "valve":
+        add("Valve")
+        connect(feed_stream=ins["in"], feed_port=0, product_stream=outs["out"], product_port=0)
+        if "pressure" in spec:
+            setp(CalcMode="OutletPressure", OutletPressure=spec["pressure"])
+        else:
+            setp(CalcMode="DeltaP", DeltaP=spec["pressure_drop"])
+    elif t == "flash":
+        add("Vessel")
+        connect(feed_stream=ins["in"], feed_port=0, product_stream=outs["vapor"], product_port=0)
+        connect(product_stream=outs["liquid"], product_port=1)
+        setp(OverrideT=True, FlashTemperature=spec["temperature"],
+             OverrideP=True, FlashPressure=spec["pressure"])
+    elif t == "pump":
+        add("Pump")
+        connect(feed_stream=ins["in"], feed_port=0, product_stream=outs["out"], product_port=0)
+        energy("energy_feed")
+        props = {"Eficiencia": 100.0 * spec.get("efficiency", 0.75)}
+        if "pressure" in spec:
+            props.update(CalcMode="OutletPressure", Pout=spec["pressure"])
+        else:
+            props.update(CalcMode="Delta_P", DeltaP=spec["pressure_increase"])
+        setp(**props)
+
+
+# ---------------------------------------------------------------------- results
+
+def _phase(raw: dict[str, Any], name: str) -> dict[str, Any] | None:
+    return next((p for p in raw.get("phases", []) if p.get("name", "").lower() == name), None)
+
+
+def _stream_out(raw: dict[str, Any], ids: dict[str, str]) -> dict[str, Any]:
+    F = float(raw.get("molar_flow_mol_s", 0.0))
+    out: dict[str, Any] = {
+        "temperature": _q(float(raw["temperature_K"]), "K"),
+        "pressure": _q(float(raw["pressure_Pa"]), "Pa"),
+        "molar_flow": _q(F, "mol/s"),
+    }
+    mix = _phase(raw, "mixture")
+    if F > _ZERO_FLOW and mix is not None:
+        vap = _phase(raw, "vapor")
+        out["vapor_fraction"] = _q(float(vap["fraction"]) if vap else 0.0, "1")
+        out["mole_fractions"] = {
+            ids[name.lower()]: float(v["mole_fraction"])
+            for name, v in mix.get("compounds", {}).items() if name.lower() in ids
+        }
+    return out
+
+
+def _enthalpy_flow(raw: dict[str, Any]) -> float:
+    """W, from DWSIM's overall specific enthalpy (kJ/kg) and mass flow (kg/s)."""
+    mix = _phase(raw, "mixture")
+    if mix is None or float(raw.get("mass_flow_kg_s", 0.0)) <= 0:
+        return 0.0
+    return 1000.0 * float(mix["enthalpy_kJ_kg"]) * float(raw["mass_flow_kg_s"])
+
+
+def _unit_results(fs: Flowsheet, raw: dict[str, dict[str, Any]],
+                  streams: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    ins, outs = _connections(fs)
+    results: dict[str, dict[str, Any]] = {}
+    for u in fs.units:
+        i, o = ins.get(u.id, {}), outs.get(u.id, {})
+        if u.type in ("heater", "flash", "pump"):
+            dh = (sum(_enthalpy_flow(raw[s]) for s in o.values())
+                  - sum(_enthalpy_flow(raw[s]) for s in i.values()))
+            first = streams[next(iter(o.values()))]
+            r: dict[str, Any] = {"temperature": first["temperature"],
+                                 "pressure": first["pressure"]}
+            if u.type == "pump":
+                r["power"] = _q(dh, "W")
+                r["pressure_increase"] = _q(first["pressure"]["value"]
+                                            - streams[i["in"]]["pressure"]["value"], "Pa")
+            else:
+                r["duty"] = _q(dh, "W")
+            if u.type == "flash":
+                F = streams[i["in"]]["molar_flow"]["value"]
+                r["vapor_fraction"] = _q(streams[o["vapor"]]["molar_flow"]["value"] / F
+                                         if F > _ZERO_FLOW else 0.0, "1")
+            elif "vapor_fraction" in first:
+                r["vapor_fraction"] = first["vapor_fraction"]
+            results[u.id] = r
+        elif u.type == "valve":
+            out_s, in_s = streams[o["out"]], streams[i["in"]]
+            results[u.id] = {
+                "temperature": out_s["temperature"],
+                "pressure": out_s["pressure"],
+                "pressure_drop": _q(in_s["pressure"]["value"] - out_s["pressure"]["value"], "Pa"),
+                **({"vapor_fraction": out_s["vapor_fraction"]} if "vapor_fraction" in out_s else {}),
+            }
+        elif u.type == "mixer":
+            out_s = streams[o["out"]]
+            results[u.id] = {"temperature": out_s["temperature"], "pressure": out_s["pressure"]}
+        elif u.type == "splitter":
+            F = streams[i["in"]]["molar_flow"]["value"]
+            if F > _ZERO_FLOW:
+                results[u.id] = {f"split_{p}": _q(streams[s]["molar_flow"]["value"] / F, "1")
+                                 for p, s in o.items()}
+    return results

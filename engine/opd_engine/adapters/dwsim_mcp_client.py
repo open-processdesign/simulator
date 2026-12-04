@@ -93,7 +93,7 @@ def solve_flash_drum(
     temperature_K: float,
     pressure_Pa: float,
     molar_flow_mol_s: float,
-    package: str = "Peng-Robinson",
+    package: str = "Peng-Robinson (PR)",
 ) -> dict[str, Any]:
     """Solve one isothermal flash (feed at drum conditions) and return feed/vapour/liquid results.
 

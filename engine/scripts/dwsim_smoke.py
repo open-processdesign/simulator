@@ -25,7 +25,7 @@ from opd_engine.adapters.dwsim_mcp_client import (  # noqa: E402
     solve_flash_drum,
 )
 
-PACKAGES = {"PR": "Peng-Robinson", "SRK": "Soave-Redlich-Kwong"}
+PACKAGES = {"PR": "Peng-Robinson (PR)", "SRK": "Soave-Redlich-Kwong (SRK)"}  # DWSIM names
 
 
 def main() -> int:

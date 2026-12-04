@@ -38,14 +38,14 @@ Scale: 12 / 13 / 14 / 16 / 20 / 26 px. Weights: 400, 500, 600.
 
 ## Layout
 ```
-┌──────────────────── top bar (48) : logo · project name · workflow steps · Run · language ────┐
+┌──────── top bar (48) : logo · File · process name · Flowsheet · Components · Thermo · Results · Run · language ────┐
 ├ palette (220) ┬──────────── canvas ───────────────┬──────── side panel (340) ─────────┤
 │ by category   │ units, streams, status dots       │ selected unit / stream settings    │
 │               ├───────────────────────────────────┤                                    │
-│               │ stream table / issues (resizable) │                                    │
+│               │ missing inputs / stream table      │                                    │
 └───────────────┴───────────────────────────────────┴────────────────────────────────────┘
 ```
-Workflow steps: **Components → Thermodynamics → Flowsheet → Run → Results**. Current step in accent; completed steps with a check.
+Canvas first (T104, D044): the app opens on the flowsheet canvas. **Flowsheet · Components · Thermodynamics · Results** are views in the top bar (current view in accent; Components shows the count, Thermodynamics the property method), and **Run** is the primary button there. Before a run, the strip under the canvas lists the missing inputs; after a run it shows the stream table.
 
 ## Components (shadcn/ui, themed with tokens)
 Button (primary = accent, secondary = outline, ghost), Input with unit suffix, Select, Tabs, Table (sticky header, zebra off), Badge, Status dot, Tooltip, Toast, Side panel, Command palette (search units/components).

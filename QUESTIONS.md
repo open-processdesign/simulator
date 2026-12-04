@@ -32,3 +32,6 @@ Answer (2026-11-21, Berkay): checked — keep.
 **Q7 · Methanol–water VLE check (T12 test).** The NRTL test compares with methanol–water data at 1 atm: (x, y, T °C) = (0.10, 0.418, 87.7), (0.30, 0.665, 78.0), (0.50, 0.779, 73.1), (0.80, 0.915, 67.6), cited as Perry's Handbook. Please confirm against your copy (or a lab-course table).
 Default: keep; tolerances are 0.7 K and 0.02 in y.
 Answer (2026-11-21, Berkay): checked — keep.
+
+**Q10 · Unit specs: side panel or pop-up at the unit (T104).** The canvas is now the home view. Unit specifications stay in the right-side panel, as DESIGN_SYSTEM.md asks (no pop-up windows); a small pop-up next to the unit is the alternative from the roadmap.
+Default: keep the side panel; a pop-up mock-up can follow if you want to compare.

@@ -307,6 +307,6 @@ Template:
 
 ## 2026-12-04 — ChatGPT — T92H property packages
 - Done: added IDEAL (Raoult's Law), NRTL and UNIQUAC to the DWSIM adapter.
-- Tests: package mapping tests and three methanol–water flashes on the shadow workflow.
+- Tests: 267 engine tests passed. The pinned DWSIM image solved all three methanol–water flashes and passed the molar balance check. UNIQUAC produced a 65.5% relative vapour-flow difference; see VALIDATION.md.
 - PR: #63, stacked on #62.
-- Next / blockers: verify the pinned image. Exchanger geometry still needs a validated way to set the native `STProperties` object through MCP.
+- Next / blockers: review T92H and investigate the UNIQUAC discrepancy before treating those results as interchangeable. Exchanger geometry still needs a validated way to set the native `STProperties` object through MCP.

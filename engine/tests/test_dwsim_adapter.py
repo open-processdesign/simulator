@@ -243,6 +243,11 @@ def test_compressor_requires_pressure_spec():
          {"CalcMode": "CalcTempColdOut", "HotSideOutletTemperature": 350.0}),
         ({"cold_outlet_temperature": q(300.0, "K")},
          {"CalcMode": "CalcTempHotOut", "ColdSideOutletTemperature": 300.0}),
+        ({"ua": q(250.0, "W/K")},
+         {"CalcMode": "CalcBothTemp_UA", "OverallCoefficient": 250.0, "Area1": 1.0}),
+        ({"ua": q(0.0, "W/K")}, None),
+        ({"ua": q(-5.0, "W/K")}, None),
+        ({"duty": q(8600.0, "W"), "ua": q(250.0, "W/K")}, None),
         ({"duty": q(8600.0, "W"), "hot_outlet_temperature": q(350.0, "K")}, None),
         ({"hot_outlet_temperature": q(350.0, "K"),
           "cold_outlet_temperature": q(300.0, "K")}, None),
@@ -268,7 +273,8 @@ def test_heat_exchanger_thermal_specifications(thermal_specs, expected_thermal):
     streams[1]["state"] = {**FEED_STATE, "temperature": q(290.0, "K")}
     result = ad.simulate(doc(units, streams))
     if expected_thermal is None:
-        assert "conflicting_specs" in errors(result.issues)
+        expected_error = "out_of_range" if thermal_specs.get("ua", {}).get("value", 1) <= 0 else "conflicting_specs"
+        assert expected_error in errors(result.issues)
         assert server.calls == []
         return
     assert result.converged, result.issues

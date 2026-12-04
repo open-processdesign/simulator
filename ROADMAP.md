@@ -28,6 +28,12 @@ DWSIM engine service on a free/cheap host (T90–T91), shadow-compared with `ref
 - Validated HDA template shipped in the app.
 - 2-minute demo video, user guide, contributor guide.
 
+## Design guidance (requested 4 Dec 2026; not scheduled yet)
+Help users who know their design goal set up each unit correctly. The engine still computes; guidance only suggests inputs and never fills in results.
+- **Unit input hints:** when a unit is selected (flash, condenser, column, heat exchanger, …), the side panel explains which specifications define it (e.g. flash: T and P, or P and duty), typical ranges, and common mistakes.
+- **Property-method suggestion:** from the selected components and conditions, a rule-based suggestion (e.g. PR/SRK for hydrocarbons and light gases, NRTL/UNIQUAC for polar liquids, a warning for electrolytes or missing binary parameters), with the reason shown; the user decides.
+- **Suggested design goals:** a section of ready design goals and templates (e.g. "benzene from toluene (HDA)", "separate a binary mixture by distillation") that open a validated example with its goal, key specifications and what to check.
+
 ## Phase 2 — after March 2027
 User accounts, MCP server (users' own Claude operates the site), process template library, parameter library with provenance, VLE regression wizard, first own engine modules in shadow mode.
 

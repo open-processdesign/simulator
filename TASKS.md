@@ -58,6 +58,13 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T92 | **DWSIM adapter, part 2.** Owner: Claude. Recycle loops, compressor, heat exchanger, reactors, columns; duty and vapour-fraction specs on flash; NRTL/UNIQUAC/ideal package names; user binary parameters. Shadow-compare each. | T91 | todo |
 | T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 
+## Design guidance (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)
+| ID | Task | Depends | Status |
+|---|---|---|---|
+| T100 | **Unit input hints.** Per unit type: which spec combinations define it, typical ranges, common mistakes; shown in the side panel (EN/TR), with sources. | – | blocked — waiting for the maintainer |
+| T101 | **Property-method suggestion.** Rule-based suggestion from component families and conditions, with the reason and a link to the user guide; never changes the choice by itself. | – | blocked — waiting for the maintainer |
+| T102 | **Suggested design goals.** A gallery of design goals that open validated templates (HDA, cumene, DME, binary distillation) with the goal, key specs and checks. | T100 | blocked — waiting for the maintainer |
+
 ## M2 / M3 — later (to be detailed after the demo)
 - Done in M2: rigorous column (T14), kinetic reactors (T17), equilibrium reactor (T18), HX rating (T20), unit sets, CSV export, docs (T19), UNIQUAC (T21), zoned HX (T22).
 - Validation: HDA vs. CHEMCAD done (T29); cumene and DME done (T25, T26). HDA columns stay FUG shortcut columns (Q9 closed: CHEMCAD column specs not available).

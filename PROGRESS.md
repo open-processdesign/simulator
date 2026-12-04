@@ -277,6 +277,6 @@ Template:
 
 ## 2026-12-04 — ChatGPT — T92C material recycle
 - Done: inserted DWSIM recycle units on tear streams selected by the shared solve planner. The downstream tear keeps the original OPD stream ID.
-- Tests: adapter wiring regression and mixer–splitter shadow comparison with an analytical flow balance.
+- Tests: engine suite and DWSIM smoke passed. The mixer–splitter recycle and product flows both agreed with the reference to 1.8e-5 relative and passed the analytical balance.
 - PR: #58, stacked on #57.
-- Next / blockers: verify the pinned DWSIM runner converges the loop, then review T92C and take the heat exchanger task.
+- Next / blockers: review T92C and take the heat exchanger task.

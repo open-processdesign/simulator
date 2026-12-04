@@ -8,7 +8,7 @@ DWSIM source is copied here (AGENTS.md §5).
 
 The adapter supports material recycle loops and these units: feed, product, mixer, splitter (≤ 3 outlets), heater
 (temperature or vapour-fraction spec, optional pressure drop), valve, flash (temperature and
-pressure), pump, and compressor. Anything else is reported as `unsupported_unit` /
+pressure), pump, compressor, and specified-duty heat exchangers. Anything else is reported as `unsupported_unit` /
 `unsupported_spec` before a solve, so the caller can fall back to `reference`.
 
 Unit duties and shaft power are energy balances over DWSIM's own stream enthalpies
@@ -31,7 +31,7 @@ from ..models import Flowsheet, Unit, check_references, load
 from .dwsim_mcp_client import DwsimMcpClient, DwsimMcpError, http_transport
 from .recycle import Edge, solve_plan
 
-UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump", "compressor"})
+UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump", "compressor", "heat_exchanger"})
 
 # OPD package → DWSIM property package name, as `dwsim_thermo_list_property_packages` lists it.
 PACKAGES = {
@@ -50,6 +50,7 @@ _SPECS: dict[str, frozenset[str]] = {
     "flash": frozenset({"temperature", "pressure"}),
     "pump": frozenset({"pressure", "pressure_increase", "efficiency"}),
     "compressor": frozenset({"pressure", "pressure_increase", "efficiency"}),
+    "heat_exchanger": frozenset({"duty", "hot_pressure_drop", "cold_pressure_drop"}),
 }
 
 # Standard atomic weights (IUPAC 2021, abridged), g/mol: only to convert OPD mole fractions to
@@ -213,6 +214,13 @@ class DwsimAdapter:
         if u.type in ("pump", "compressor") and not ({"pressure", "pressure_increase"} & set(u.specs)):
             issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
                                  spec="pressure", type=u.type))
+        if u.type == "heat_exchanger":
+            if "duty" not in u.specs:
+                issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
+                                     spec="duty", type=u.type))
+            for option in u.options.keys() & {"geometry", "zones"}:
+                issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id,
+                                     spec=option, type=u.type, engine=self.name))
         return issues
 
     def _run(self, fs: Flowsheet) -> dict[str, dict[str, Any]]:
@@ -251,8 +259,16 @@ class DwsimAdapter:
             solve = c.call("dwsim_solve_run", flowsheet_id=fid)
             if not solve.get("ok", True) or solve.get("error_count", 0):
                 raise DwsimMcpError(f"solve failed: {solve.get('errors')}")
-            return {s.id: c.call("dwsim_stream_get_results", flowsheet_id=fid, name=s.id)
-                    for s in fs.streams}
+            results = {s.id: c.call("dwsim_stream_get_results", flowsheet_id=fid, name=s.id)
+                       for s in fs.streams}
+            # DWSIM identifies the hot side from the solved inlet temperatures.
+            for u in fs.units:
+                if u.type == "heat_exchanger":
+                    hot = results[ins[u.id]["hot_in"]]["temperature_K"]
+                    cold = results[ins[u.id]["cold_in"]]["temperature_K"]
+                    if hot <= cold:
+                        raise DwsimMcpError(f"{u.id}: hot inlet is not warmer than cold inlet")
+            return results
         finally:
             try:
                 c.call("dwsim_flowsheet_close", flowsheet_id=fid)
@@ -374,6 +390,14 @@ def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
         energy("energy_feed")  # a vessel at a fixed T needs an energy stream for its duty
         setp(OverrideT=True, FlashTemperature=spec["temperature"],
              OverrideP=True, FlashPressure=spec["pressure"])
+    elif t == "heat_exchanger":
+        add("HeatExchanger")
+        for port, side in enumerate(("cold", "hot")):
+            connect(feed_stream=ins[f"{side}_in"], feed_port=port,
+                    product_stream=outs[f"{side}_out"], product_port=port)
+        setp(CalcMode="CalcBothTemp", HeatDuty=spec["duty"] / 1000.0,
+             HotSidePressureDrop=spec.get("hot_pressure_drop", 0.0),
+             ColdSidePressureDrop=spec.get("cold_pressure_drop", 0.0))
     elif t in ("pump", "compressor"):
         add("Pump" if t == "pump" else "Compressor")
         connect(feed_stream=ins["in"], feed_port=0, product_stream=outs["out"], product_port=0)
@@ -446,6 +470,17 @@ def _unit_results(fs: Flowsheet, raw: dict[str, dict[str, Any]],
             elif "vapor_fraction" in first:
                 r["vapor_fraction"] = first["vapor_fraction"]
             results[u.id] = r
+        elif u.type == "heat_exchanger":
+            cold_duty = _enthalpy_flow(raw[o["cold_out"]]) - _enthalpy_flow(raw[i["cold_in"]])
+            results[u.id] = {
+                "duty": _q(cold_duty, "W"),
+                "hot_outlet_temperature": streams[o["hot_out"]]["temperature"],
+                "cold_outlet_temperature": streams[o["cold_out"]]["temperature"],
+                "hot_pressure_drop": _q(streams[i["hot_in"]]["pressure"]["value"]
+                                        - streams[o["hot_out"]]["pressure"]["value"], "Pa"),
+                "cold_pressure_drop": _q(streams[i["cold_in"]]["pressure"]["value"]
+                                         - streams[o["cold_out"]]["pressure"]["value"], "Pa"),
+            }
         elif u.type == "valve":
             out_s, in_s = streams[o["out"]], streams[i["in"]]
             results[u.id] = {

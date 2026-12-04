@@ -102,6 +102,20 @@ CASES = {
 }
 
 
+# Exercise the same inlet conditions and pressure drops in all three exchanger modes.
+hx_case = CASES["specified-duty heat exchanger"]
+for side, temperature in (("hot", 330.0), ("cold", 295.0)):
+    title = f"specified-{side}-outlet heat exchanger"
+    units = [
+        {**unit, "specs": {**{key: value for key, value in unit["specs"].items()
+                             if key != "duty"},
+                           f"{side}_outlet_temperature": q(temperature, "K")}}
+        if unit["id"] == "HX" else unit
+        for unit in hx_case["units"]
+    ]
+    CASES[title] = {**hx_case, "name": title, "units": units}
+
+
 def rel(a: float, b: float) -> float:
     return abs(a - b) / max(abs(b), 1e-12)
 
@@ -125,14 +139,20 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
-        if title == "specified-duty heat exchanger":
+        if title.endswith("heat exchanger"):
             specs = next(u["specs"] for u in d["units"] if u["id"] == "HX")
             for label, results in (("DWSIM", A), ("reference", B)):
                 hx = results["units"]["HX"]
                 streams = results["streams"]
-                if not math.isclose(hx["duty"]["value"], specs["duty"]["value"], rel_tol=1e-3):
-                    failed = True
-                    print(f"{label} heat exchanger duty mismatch: {hx['duty']}")
+                for key in ("duty", "hot_outlet_temperature", "cold_outlet_temperature"):
+                    if key not in specs:
+                        continue
+                    observed = hx[key]["value"]
+                    requested = specs[key]["value"]
+                    tolerance = {"rel_tol": 1e-3} if key == "duty" else {"rel_tol": 0.0, "abs_tol": 0.05}
+                    if not math.isclose(observed, requested, **tolerance):
+                        failed = True
+                        print(f"{label} heat exchanger {key} mismatch: {observed} vs {requested}")
                 for side, inlet, outlet in (("hot", "H1", "H2"), ("cold", "C1", "C2")):
                     drop = streams[inlet]["pressure"]["value"] - streams[outlet]["pressure"]["value"]
                     if not math.isclose(drop, specs[f"{side}_pressure_drop"]["value"], abs_tol=1.0):

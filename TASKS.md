@@ -54,7 +54,9 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | ID | Task | Depends | Status |
 |---|---|---|---|
 | T90 | **DWSIM MCP Server spike.** Owner: Claude. Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. Server files: `deploy/dwsim-mcp/`; check: `engine/scripts/dwsim_smoke.py`. | – | done — runs on a GitHub runner (`dwsim-smoke` workflow, D039); a permanent host is still needed for T91 |
-| T91 | **DWSIM adapter + engine service.** Owner: Claude. OPD → DWSIM MCP calls, run, map results back; behind the adapter interface (no DWSIM objects in OPD/API/UI). Shadow-compare with `reference`. | T90 | todo |
+| T91 | **DWSIM adapter, part 1.** Owner: Claude. OPD → DWSIM MCP calls for acyclic flowsheets (feed, product, mixer, splitter, heater, valve, flash, pump; PR/SRK), results mapped back, shadow comparison in `dwsim-smoke` (D040). | T90 | done |
+| T92 | **DWSIM adapter, part 2.** Owner: Claude. Recycle loops, compressor, heat exchanger, reactors, columns; duty and vapour-fraction specs on flash; NRTL/UNIQUAC/ideal package names; user binary parameters. Shadow-compare each. | T91 | todo |
+| T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 
 ## M2 / M3 — later (to be detailed after the demo)
 - Done in M2: rigorous column (T14), kinetic reactors (T17), equilibrium reactor (T18), HX rating (T20), unit sets, CSV export, docs (T19), UNIQUAC (T21), zoned HX (T22).

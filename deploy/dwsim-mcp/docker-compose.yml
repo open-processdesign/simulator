@@ -1,0 +1,19 @@
+# DWSIM headless MCP server as a reference engine (D036, T90).
+#
+# Runs the upstream image unmodified (GPL-3, github.com/DanWBR/dwsim10, packaging/docker).
+# Pinned by tag and digest; upgrade only after the validation suite passes on the new version.
+#
+#   cp .env.example .env   # then put a long random token in .env (setup-ubuntu.sh does this)
+#   docker compose up -d
+#   curl http://localhost:5901/health
+
+services:
+  dwsim-mcp:
+    image: ghcr.io/danwbr/dwsim-mcp:10.3.0@sha256:030ee517149216401831cabc6f9d5dcbebbada88a48ddcddfa9817b530478df2
+    container_name: dwsim-mcp
+    restart: unless-stopped
+    ports:
+      - "5901:5901"
+    # Always require a token: the server is on the public internet.
+    command: ["--token", "${DWSIM_MCP_TOKEN:?set DWSIM_MCP_TOKEN in .env}"]
+    mem_limit: 6g

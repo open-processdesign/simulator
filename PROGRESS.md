@@ -236,3 +236,10 @@ Template:
 - Tests: docs and agent skills only, no code change.
 - PR: agent/superpowers-skills.
 - Next / blockers: T90 needs the Oracle A1 host (maintainer creates the account).
+
+## 2026-12-04 — Claude (maintainer-requested session) — T90 server prep
+- Done: merged #39, #38, #40 (conflicts fixed). T90 prep: `deploy/dwsim-mcp/` (compose file pinned to `ghcr.io/danwbr/dwsim-mcp:10.3.0` by digest, token required; setup script for Ubuntu on Oracle A1; step-by-step README), `opd_engine/adapters/dwsim_mcp_client.py` (stdlib JSON-RPC client for the server's MCP tools) and `engine/scripts/dwsim_smoke.py` (flash drum on DWSIM vs. reference).
+- Tests: engine suite (238 passed, 6 new for the client against a fake server). The image itself was not run here (the cloud sandbox could not run it); the first real run is on the VM.
+- PR: agent/T90-dwsim-mcp-spike (draft).
+- Next / blockers: maintainer creates the Oracle A1 VM and runs the setup script; then run the smoke script and record version, memory use and solve time in DECISIONS.md.
+- Update (same day): at the maintainer's request tried GitHub first: the `dwsim-smoke` workflow runs the server on a GitHub runner and solves the flash drum (D039). T90 done. Next: T91 (adapter), and the Oracle VM only for the web app.

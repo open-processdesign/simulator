@@ -1,0 +1,48 @@
+name: dwsim-smoke
+
+# T90: run the pinned DWSIM MCP server image (unmodified, D036) on a GitHub runner and solve
+# the flash-drum example on it and on the reference engine. Manual, or on changes to its files.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "deploy/dwsim-mcp/**"
+      - "engine/opd_engine/adapters/dwsim_mcp_client.py"
+      - "engine/scripts/dwsim_smoke.py"
+      - ".github/workflows/dwsim-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DWSIM_MCP_URL: http://localhost:5901
+      DWSIM_MCP_TOKEN: ci-only-token
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e "engine[reference]"
+      - name: Start DWSIM MCP server (image from deploy/dwsim-mcp/docker-compose.yml)
+        run: |
+          image=$(grep -oE 'ghcr.io/danwbr/dwsim-mcp:[^ ]+' deploy/dwsim-mcp/docker-compose.yml)
+          start=$(date +%s)
+          docker run -d --name dwsim-mcp -p 5901:5901 "$image" --token "$DWSIM_MCP_TOKEN"
+          for i in $(seq 1 90); do
+            if curl -fs http://localhost:5901/health; then break; fi
+            sleep 2
+          done
+          echo
+          echo "startup seconds: $(( $(date +%s) - start ))"
+      - name: Flash drum on DWSIM vs. reference
+        run: python engine/scripts/dwsim_smoke.py
+      - name: Server memory and logs
+        if: always()
+        run: |
+          docker stats --no-stream --format 'memory: {{.MemUsage}}' dwsim-mcp || true
+          docker image inspect --format 'image size: {{.Size}}' $(docker inspect -f '{{.Image}}' dwsim-mcp) || true
+          docker logs --tail 80 dwsim-mcp || true

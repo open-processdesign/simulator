@@ -54,6 +54,16 @@ Not used: `iapws` (GPL-3; `chemicals` already has IAPWS), Reaktoro (LGPL, conda 
 
 Missing today, grouped: activity models (UNIFAC family), steam tables, three-phase flash and decanter, Gibbs reactor, flowsheet specs (Adjust, Set, design specs, sensitivity), column family (absorber, stripper, extractive, liquid–liquid extraction; partial condenser, side draws, pumparounds, several feeds, condenser/reboiler types; rate-based optional), pressure equipment (expander, polytropic compressor, pipe), equipment sizing and costing, heat integration (pinch), petroleum pseudo-components.
 
+## Education and reach (requested 4 Dec 2026; not scheduled yet)
+Main audience: chemical engineering students and their instructors. Positioning and the outreach plan are in `docs/POSITIONING.md`.
+- **Show the calculation:** for any unit, a step-by-step view of what the engine solved: the equations (e.g. the flash's Rachford–Rice equation and K-values), the numbers put into them, iterations and the result, with textbook references. Commercial simulators hide this; for students it is the main reason to use ours.
+- **Instructor mode:** assignment templates (a flowsheet with some inputs hidden or locked), a target and tolerance per result, and a check that tells a student which results are within tolerance, without revealing the answer.
+- **Report export:** PDF and Word report with the flowsheet drawing, stream table, unit results, property method and engine version, ready for a lab or design report.
+- **Share by link:** a simulation encoded in a link (or stored file) that opens read-only or as a copy, so students and instructors can exchange work without accounts.
+- **First-run tour:** a short guided tour on an example process (components → property method → flowsheet → run → results), skippable, in English and Turkish.
+- **Outreach (placeholder):** universities and instructors, a paper or conference talk, GitHub visibility. The maintainer will give the details.
+- **Sustainability:** department or university support, GitHub Sponsors, and the cost of the permanent DWSIM host; keep the core usable without a server.
+
 ## Phase 2 — after March 2027
 User accounts, MCP server (users' own Claude operates the site), process template library, parameter library with provenance, VLE regression wizard, first own engine modules in shadow mode.
 

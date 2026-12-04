@@ -19,45 +19,48 @@ describe("app shell", () => {
     await i18n.changeLanguage("en");
   });
 
-  it("shows the five workflow steps with the first one current", () => {
+  it("opens on the flowsheet canvas with the views in the top bar", () => {
+    window.location.hash = "";
     renderWithApp(<App />);
-    const nav = screen.getByRole("navigation", { name: "Workflow steps" });
+    const nav = screen.getByRole("navigation", { name: "Main views" });
     const links = nav.querySelectorAll("a");
     expect([...links].map((a) => a.textContent)).toEqual([
-      "1Components",
-      "2Thermodynamics",
-      "3Flowsheet",
-      "4Run",
-      "5Results",
+      "Flowsheet",
+      "Components0",
+      "ThermodynamicsPR",
+      "Results",
     ]);
-    expect(screen.getByRole("link", { current: "step" })).toHaveTextContent("Components");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Components");
+    expect(screen.getByRole("link", { current: "page" })).toHaveTextContent("Flowsheet");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Flowsheet");
+    expect(screen.getByRole("link", { name: /Start by adding the components/ })).toHaveAttribute("href", "#/components");
   });
 
-  it("navigates between steps", async () => {
+  it("switches views", async () => {
     const user = userEvent.setup();
     renderWithApp(<App />);
-    await user.click(screen.getByRole("link", { name: /Flowsheet/ }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Flowsheet");
-    expect(screen.getByRole("link", { current: "step" })).toHaveTextContent("Flowsheet");
+    await user.click(screen.getByRole("link", { name: /Components/ }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Components");
+    expect(screen.getByRole("link", { current: "page" })).toHaveTextContent("Components");
   });
 
   it("switches the interface to Turkish", async () => {
     const user = userEvent.setup();
     renderWithApp(<App />);
     await user.selectOptions(screen.getByRole("combobox", { name: "Language" }), "tr");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Bileşenler");
-    expect(screen.getByRole("navigation", { name: "İş akışı adımları" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Akış şeması");
+    expect(screen.getByRole("navigation", { name: "Ana görünümler" })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("tr");
   });
 });
 
-describe("steps", () => {
-  it("reads the step from the URL hash and falls back to the first step", () => {
-    expect(stepFromHash("#/run")).toBe("run");
+describe("views", () => {
+  it("reads the view from the URL hash and falls back to the canvas", () => {
+    expect(STEPS[0]).toBe("flowsheet");
     expect(stepFromHash("#results")).toBe("results");
-    expect(stepFromHash("#/nope")).toBe(STEPS[0]);
-    expect(stepFromHash("")).toBe(STEPS[0]);
+    expect(stepFromHash("#/components")).toBe("components");
+    expect(stepFromHash("#/run")).toBe("flowsheet"); // old links to the removed Run page
+    expect(stepFromHash("#/nope")).toBe("flowsheet");
+    expect(stepFromHash("")).toBe("flowsheet");
   });
 });
 

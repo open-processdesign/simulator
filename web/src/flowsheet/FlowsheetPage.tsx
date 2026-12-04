@@ -12,6 +12,7 @@ import { SidePanel } from "./SidePanel";
 import { useSelection } from "@/state/SelectionProvider";
 import { useRun } from "@/state/RunProvider";
 import { StreamTable } from "@/results/StreamTable";
+import { MissingInputs } from "@/results/MissingInputs";
 import { UnitNode, type UnitNodeType } from "./UnitNode";
 import { unitStatus, useIssues } from "./useIssues";
 
@@ -112,7 +113,7 @@ function FlowsheetEditor() {
         const rect = wrapper.current?.getBoundingClientRect();
         const center = rect ? flow.screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }) : { x: 200, y: 150 };
         const n = doc.units.length % 6;
-        pos = { x: center.x - 56 + n * 24, y: center.y - 32 + n * 24 };
+        pos = { x: center.x - 48 + n * 24, y: center.y - 32 + n * 24 };
       }
       dispatch({ type: "add_unit", unitType, x: Math.round(pos.x), y: Math.round(pos.y) });
     },
@@ -124,7 +125,7 @@ function FlowsheetEditor() {
     if (!unitType) return;
     e.preventDefault();
     const p = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
-    addUnit(unitType, { x: p.x - 56, y: p.y - 32 });
+    addUnit(unitType, { x: p.x - 48, y: p.y - 32 });
   };
 
   const empty = useMemo(() => doc.units.length === 0, [doc.units.length]);
@@ -171,14 +172,23 @@ function FlowsheetEditor() {
           <Controls showInteractive={false} />
         </ReactFlow>
         {empty && (
-          <p className="pointer-events-none absolute inset-x-0 top-1/3 mx-auto max-w-sm text-center text-sm text-muted">
-            {t("flowsheet.empty_canvas")}
-          </p>
+          <div className="pointer-events-none absolute inset-x-0 top-1/3 mx-auto flex max-w-sm flex-col items-center gap-2 text-center text-sm text-muted">
+            {doc.components.length === 0 && (
+              <a href="#/components" className="pointer-events-auto font-medium text-accent hover:underline">
+                {t("flowsheet.start_components")}
+              </a>
+            )}
+            <p>{t("flowsheet.empty_canvas")}</p>
+          </div>
         )}
       </div>
-      {results && (
+      {results ? (
         <div className="max-h-[38%] shrink-0 overflow-auto border-t border-border bg-surface">
           <StreamTable results={results} doc={doc} compact />
+        </div>
+      ) : !empty && (
+        <div className="max-h-[38%] shrink-0 overflow-auto border-t border-border bg-surface">
+          <MissingInputs doc={doc} />
         </div>
       )}
       </div>

@@ -56,7 +56,8 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T90 | **DWSIM MCP Server spike.** Owner: Claude. Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. Server files: `deploy/dwsim-mcp/`; check: `engine/scripts/dwsim_smoke.py`. | – | done — runs on a GitHub runner (`dwsim-smoke` workflow, D039); a permanent host is needed for T93 |
 | T91 | **DWSIM adapter, part 1.** Owner: Claude. OPD → DWSIM MCP calls for acyclic flowsheets (feed, product, mixer, splitter, heater, valve, flash, pump; PR/SRK), results mapped back, shadow comparison in `dwsim-smoke` (D040). | T90 | done |
 | T92A | **DWSIM shadow validation baseline.** Owner: ChatGPT. Record the observed differences and fail the comparison when either solver fails. | T91 | review (ChatGPT), PR #56 |
-| T92 | **DWSIM adapter, part 2.** Start with the compressor and a shadow case, then add recycle loops, heat exchanger, reactors, columns, flash duty and vapour-fraction specs, NRTL/UNIQUAC/ideal package names and user binary parameters. Shadow-compare each. | T92A | todo |
+| T92B | **DWSIM compressor.** Add pressure specifications and efficiency, map power back to OPD results, and shadow-compare a gas compression case. | T92A | wip (ChatGPT) |
+| T92 | **DWSIM adapter, part 2.** Add recycle loops, heat exchanger, reactors, columns, flash duty and vapour-fraction specs, NRTL/UNIQUAC/ideal package names and user binary parameters. Shadow-compare each. | T92B | todo |
 | T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 
 ## Design guidance (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)

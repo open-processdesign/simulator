@@ -136,7 +136,7 @@ units = [
 CASES[title] = {**hx_case, "name": title, "units": units}
 
 
-for package in ("IDEAL", "NRTL", "UNIQUAC"):
+for package in ("IDEAL", "NRTL"):  # UNIQUAC: not mapped until T92I
     title = f"methanol–water flash ({package})"
     flash = case(
         title,

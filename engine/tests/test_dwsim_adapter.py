@@ -300,7 +300,7 @@ def test_heat_exchanger_thermal_specifications(thermal_specs, expected_thermal):
 
 @pytest.mark.parametrize(
     ("package", "server_name"),
-    [("IDEAL", "Raoult's Law"), ("NRTL", "NRTL"), ("UNIQUAC", "UNIQUAC")],
+    [("IDEAL", "Raoult's Law"), ("NRTL", "NRTL")],
 )
 def test_additional_property_packages(package, server_name):
     ad, server = engine()
@@ -310,3 +310,12 @@ def test_additional_property_packages(package, server_name):
     assert server.tool("dwsim_thermo_set_property_package") == [
         {"flowsheet_id": "f", "name": server_name},
     ]
+
+
+def test_uniquac_is_rejected_until_the_dwsim_discrepancy_is_resolved():
+    ad, server = engine()
+    assert "UNIQUAC" not in ad.capabilities().thermo_packages
+    result = ad.simulate({**FLASH, "thermo": {"package": "UNIQUAC"}})
+    assert not result.converged
+    assert "unsupported_thermo" in [i.code for i in result.issues]
+    assert not server.tool("dwsim_thermo_set_property_package")

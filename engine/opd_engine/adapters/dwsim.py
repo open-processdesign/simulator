@@ -39,8 +39,10 @@ PACKAGES = {
     "SRK": "Soave-Redlich-Kwong (SRK)",
     "IDEAL": "Raoult's Law",
     "NRTL": "NRTL",
-    "UNIQUAC": "UNIQUAC",
 }
+# UNIQUAC is deliberately not mapped: on a methanol–water flash DWSIM 10.3.0 gave a vapour flow
+# 65 % below `reference`, whose UNIQUAC matches experimental VLE (test_uniquac.py). Until the cause
+# is found (T92I), a UNIQUAC document is rejected with `unsupported_thermo` and stays on `reference`.
 
 # DWSIM names these modes for the outlet it calculates, not the one it specifies.
 _HX_THERMAL_SPECS = frozenset({"duty", "hot_outlet_temperature", "cold_outlet_temperature", "ua"})

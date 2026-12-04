@@ -219,13 +219,20 @@ Template:
 - Next / blockers: T90 DWSIM needs a host.
 
 ## 2026-11-30 — Claude (maintainer-requested session) — D036
-- Done: D036 — DWSIM stays a frozen, unmodified reference engine (fork pinned to v9.0.5, separate service); own modules from textbooks and permissive libraries, switched per unit after shadow comparison. T90 text updated.
+- Done: D036 — DWSIM 10 (active, dwsim10) runs as an unmodified, pinned DWSIM MCP Server in Docker, used as reference/answer key; own modules from textbooks and permissive libraries, switched per unit after shadow comparison. Host: Oracle Always Free A1 first. T90/T91 rewritten for the MCP server.
 - Tests: docs only.
 - PR: agent/d036-dwsim-reference.
+- Next / blockers: maintainer creates the Oracle A1 instance; then T90.
+
+## 2026-12-02 — ChatGPT — D037
+- Done: Documented task ownership, cross-review, the existing PR lock, and GitHub-only handoffs.
+- Tests: Documentation diff and task references reviewed. Engine and web suites are not applicable to this change.
+- PR: #39.
+- Next / blockers: Maintainer review of #39 and decision on Claude's D036 correction in #38. Claude owns T90 once the host is available (Oracle Always Free first, Student Pack as fallback). T91 depends on T90.
 - Next / blockers: server via GitHub Student Pack (maintainer); T90 needs a host.
 
 ## 2026-12-04 — Claude (maintainer-requested session) — Superpowers skills
 - Done: evaluated obra/superpowers; copied three skills (systematic-debugging, test-driven-development, verification-before-completion) to `.claude/skills/` with MIT licence and provenance; D038.
 - Tests: docs and agent skills only, no code change.
 - PR: agent/superpowers-skills.
-- Next / blockers: review open PRs #38 and #39; T90 needs a host.
+- Next / blockers: T90 needs the Oracle A1 host (maintainer creates the account).

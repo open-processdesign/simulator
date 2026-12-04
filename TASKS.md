@@ -61,7 +61,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T92D | **DWSIM heat exchanger, specified duty.** Map the two sides, duty and pressure drops, and shadow-compare the outlet states and balance. | T92C | review (ChatGPT), PR #59 |
 | T92E | **DWSIM heat exchanger, outlet temperature.** Support a specified hot or cold outlet temperature and check both modes on DWSIM. | T92D | review (ChatGPT), PR #60 |
 | T92F | **DWSIM heat exchanger, specified UA.** Solve both outlet temperatures and duty from a specified overall conductance. | T92E | review (ChatGPT), PR #61 |
-| T92G | **DWSIM heat exchanger, specified U and area.** Accept both inputs together, validate them, and compare with direct UA and the reference engine. | T92F | wip (ChatGPT) |
+| T92G | **DWSIM heat exchanger, specified U and area.** Accept both inputs together, validate them, and compare with direct UA and the reference engine. | T92F | review (ChatGPT), PR #62 |
 | T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, reactors, columns, flash duty and vapour-fraction specs, NRTL/UNIQUAC/ideal package names and user binary parameters. Shadow-compare each. | T92G | todo |
 | T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 

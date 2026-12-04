@@ -271,6 +271,6 @@ Template:
 
 ## 2026-12-04 — ChatGPT — T92B compressor
 - Done: mapped absolute and differential pressure specifications and adiabatic efficiency to the DWSIM compressor; calculated shaft power from solved stream enthalpies.
-- Tests: adapter regression tests and a gas compressor shadow case in `dwsim-smoke`.
+- Tests: 249 engine tests passed. The gas compression shadow case on DWSIM 10.3.0 solved at the specified pressure, with a relative shaft-power difference of 6.80e-5.
 - PR: #57, stacked on #56.
-- Next / blockers: verify GitHub Actions on the pinned DWSIM image, then review T92B and continue the remaining T92 units.
+- Next / blockers: review T92B, then add native DWSIM recycle blocks for tear streams.

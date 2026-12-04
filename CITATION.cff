@@ -9,11 +9,13 @@ abstract: >-
 authors:
   - family-names: "Hepgülsün"
     given-names: "Berkay"
+    affiliation: "Marmara University"
+    orcid: "https://orcid.org/0009-0001-3685-1531"
 repository-code: "https://github.com/open-processdesign/simulator"
 url: "https://open-processdesign.github.io/simulator/"
 license: GPL-3.0-only
-version: "0.1.2"
-date-released: "2026-11-30"
+version: "0.1.3"
+date-released: "2026-12-04"
 keywords:
   - chemical engineering
   - process simulation

@@ -4,8 +4,14 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
 
 ## [Unreleased]
 
+## [0.1.3] — 2026-12-04
+
 ### Added
-- `CITATION.cff` and `.zenodo.json`: citation metadata; releases are archived on Zenodo with a DOI.
+- Citation: `CITATION.cff` and `.zenodo.json` (author ORCID iD); releases are archived on Zenodo with a DOI.
+- DWSIM reference engine, part 1 (developer-facing): the pinned DWSIM MCP server runs on a GitHub runner
+  (T90) and a `DwsimAdapter` solves acyclic flowsheets for shadow comparison (T91). The web app still
+  uses the built-in engine.
+- Roadmap for education features (T100–T136) and an outreach plan (`docs/POSITIONING.md`).
 
 ## [0.1.2] — 2026-11-30
 

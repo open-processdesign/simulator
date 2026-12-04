@@ -295,6 +295,6 @@ Template:
 
 ## 2026-12-04 — ChatGPT — T92F exchanger UA
 - Done: mapped positive OPD UA to a unity area and equivalent coefficient in DWSIM's UA mode; rejected nonpositive conductance and conflicting specifications.
-- Tests: adapter regression and single-phase shadow case with a counter-current LMTD check.
+- Tests: 258 engine tests and DWSIM smoke passed. The 250 W/K case met the counter-current LMTD check; duty was 10.713 kW versus 10.706 kW in the reference engine.
 - PR: #61, stacked on #60.
-- Next / blockers: verify CI on the pinned DWSIM image before reviewing T92F.
+- Next / blockers: review T92F; U-and-area input is the next exchanger increment.

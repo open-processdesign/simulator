@@ -223,3 +223,9 @@ Template:
 - Tests: docs only.
 - PR: agent/d036-dwsim-reference.
 - Next / blockers: server via GitHub Student Pack (maintainer); T90 needs a host.
+
+## 2026-12-04 — Claude (maintainer-requested session) — Superpowers skills
+- Done: evaluated obra/superpowers; copied three skills (systematic-debugging, test-driven-development, verification-before-completion) to `.claude/skills/` with MIT licence and provenance; D038.
+- Tests: docs and agent skills only, no code change.
+- PR: agent/superpowers-skills.
+- Next / blockers: review open PRs #38 and #39; T90 needs a host.

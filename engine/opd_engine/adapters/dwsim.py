@@ -37,6 +37,9 @@ UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve
 PACKAGES = {
     "PR": "Peng-Robinson (PR)",
     "SRK": "Soave-Redlich-Kwong (SRK)",
+    "IDEAL": "Raoult's Law",
+    "NRTL": "NRTL",
+    "UNIQUAC": "UNIQUAC",
 }
 
 # DWSIM names these modes for the outlet it calculates, not the one it specifies.

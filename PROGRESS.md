@@ -289,6 +289,6 @@ Template:
 
 ## 2026-12-04 — ChatGPT — T92E exchanger outlet temperature
 - Done: mapped specified hot or cold outlet temperatures to the corresponding DWSIM modes and rejected conflicting thermal specifications.
-- Tests: isolated adapter regression cases and both outlet-temperature cases in DWSIM shadow CI.
+- Tests: 254 engine tests and DWSIM smoke passed. Both modes hit the specified outlets. Duty differed from the reference by 0.42% for the hot outlet and 0.69% for the cold outlet.
 - PR: #60, stacked on #59.
-- Next / blockers: verify DWSIM results in CI before reviewing T92E and adding UA rating.
+- Next / blockers: review T92E, then add UA rating.

@@ -53,9 +53,18 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 ## After the demo — DWSIM engine (needs a host, see D012; IDs T90+ so they never clash with new tasks)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T90 | **DWSIM MCP Server spike.** Owner: Claude. Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. Server files: `deploy/dwsim-mcp/`; check: `engine/scripts/dwsim_smoke.py`. | – | done — runs on a GitHub runner (`dwsim-smoke` workflow, D039); a permanent host is still needed for T91 |
+| T90 | **DWSIM MCP Server spike.** Owner: Claude. Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. Server files: `deploy/dwsim-mcp/`; check: `engine/scripts/dwsim_smoke.py`. | – | done — runs on a GitHub runner (`dwsim-smoke` workflow, D039); a permanent host is needed for T93 |
 | T91 | **DWSIM adapter, part 1.** Owner: Claude. OPD → DWSIM MCP calls for acyclic flowsheets (feed, product, mixer, splitter, heater, valve, flash, pump; PR/SRK), results mapped back, shadow comparison in `dwsim-smoke` (D040). | T90 | done |
-| T92 | **DWSIM adapter, part 2.** Owner: Claude. Recycle loops, compressor, heat exchanger, reactors, columns; duty and vapour-fraction specs on flash; NRTL/UNIQUAC/ideal package names; user binary parameters. Shadow-compare each. | T91 | todo |
+| T92A | **DWSIM shadow validation baseline.** Owner: ChatGPT. Record the observed differences and fail the comparison when either solver fails. | T91 | review (ChatGPT), PR #56 |
+| T92B | **DWSIM compressor.** Add pressure specifications and efficiency, map power back to OPD results, and shadow-compare a gas compression case. | T92A | review (ChatGPT), PR #57 |
+| T92C | **DWSIM material recycle loops.** Use the existing tear-stream plan to insert native DWSIM recycle units and shadow-compare a mixer–splitter loop. | T92B | review (ChatGPT), PR #58 |
+| T92D | **DWSIM heat exchanger, specified duty.** Map the two sides, duty and pressure drops, and shadow-compare the outlet states and balance. | T92C | review (ChatGPT), PR #59 |
+| T92E | **DWSIM heat exchanger, outlet temperature.** Support a specified hot or cold outlet temperature and check both modes on DWSIM. | T92D | review (ChatGPT), PR #60 |
+| T92F | **DWSIM heat exchanger, specified UA.** Solve both outlet temperatures and duty from a specified overall conductance. | T92E | review (ChatGPT), PR #61 |
+| T92G | **DWSIM heat exchanger, specified U and area.** Accept both inputs together, validate them, and compare with direct UA and the reference engine. | T92F | review (ChatGPT), PR #62 |
+| T92H | **DWSIM property packages.** Map IDEAL, NRTL and UNIQUAC and shadow-compare flash cases. | T92G | review (ChatGPT), PR #63 |
+| T92I | **DWSIM UNIQUAC discrepancy.** DWSIM 10.3.0 gives 65 % less vapour than `reference` (which matches experiment) on a methanol–water flash. Find the cause (interaction-parameter source or units, r/q values), then re-enable the mapping and shadow case (D042). | T92H | todo |
+| T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, reactors, columns, flash duty and vapour-fraction specs and user binary parameters. Shadow-compare each. | T92H | todo |
 | T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 
 ## Design guidance (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)

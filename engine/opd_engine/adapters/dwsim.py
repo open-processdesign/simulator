@@ -6,18 +6,19 @@ DWSIM runs unmodified as a separate GPL service, the DWSIM headless MCP server
 stream results back into OPD `results`. No DWSIM code or objects cross this boundary, and no
 DWSIM source is copied here (AGENTS.md §5).
 
-Part 1 covers acyclic flowsheets with: feed, product, mixer, splitter (≤ 3 outlets), heater
+The adapter supports material recycle loops and these units: feed, product, mixer, splitter (≤ 3 outlets), heater
 (temperature or vapour-fraction spec, optional pressure drop), valve, flash (temperature and
-pressure) and pump. Anything else is reported as `unsupported_unit` /
+pressure), pump, compressor, and specified-duty, specified-UA or outlet-temperature heat exchangers. Anything else is reported as `unsupported_unit` /
 `unsupported_spec` before a solve, so the caller can fall back to `reference`.
 
-Unit duties and pump power are energy balances over DWSIM's own stream enthalpies
+Unit duties and shaft power are energy balances over DWSIM's own stream enthalpies
 (mass flow × specific enthalpy of the overall phase), so every number still comes from DWSIM.
 """
 
 from __future__ import annotations
 
 import copy
+import itertools
 import os
 import re
 from datetime import datetime, timezone
@@ -28,14 +29,23 @@ from pydantic import ValidationError
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Unit, check_references, load
 from .dwsim_mcp_client import DwsimMcpClient, DwsimMcpError, http_transport
+from .recycle import Edge, solve_plan
 
-UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump"})
+UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump", "compressor", "heat_exchanger"})
 
 # OPD package → DWSIM property package name, as `dwsim_thermo_list_property_packages` lists it.
 PACKAGES = {
     "PR": "Peng-Robinson (PR)",
     "SRK": "Soave-Redlich-Kwong (SRK)",
+    "IDEAL": "Raoult's Law",
+    "NRTL": "NRTL",
 }
+# UNIQUAC is deliberately not mapped: on a methanol–water flash DWSIM 10.3.0 gave a vapour flow
+# 65 % below `reference`, whose UNIQUAC matches experimental VLE (test_uniquac.py). Until the cause
+# is found (T92I), a UNIQUAC document is rejected with `unsupported_thermo` and stays on `reference`.
+
+# DWSIM names these modes for the outlet it calculates, not the one it specifies.
+_HX_THERMAL_SPECS = frozenset({"duty", "hot_outlet_temperature", "cold_outlet_temperature", "ua"})
 
 # Specs each unit type accepts in part 1 (the reference engine accepts more).
 _SPECS: dict[str, frozenset[str]] = {
@@ -47,6 +57,9 @@ _SPECS: dict[str, frozenset[str]] = {
     "valve": frozenset({"pressure", "pressure_drop"}),
     "flash": frozenset({"temperature", "pressure"}),
     "pump": frozenset({"pressure", "pressure_increase", "efficiency"}),
+    "compressor": frozenset({"pressure", "pressure_increase", "efficiency"}),
+    "heat_exchanger": (_HX_THERMAL_SPECS
+                       | {"hot_pressure_drop", "cold_pressure_drop", "u_overall", "area"}),
 }
 
 # Standard atomic weights (IUPAC 2021, abridged), g/mol: only to convert OPD mole fractions to
@@ -108,7 +121,8 @@ class DwsimAdapter:
         return self._version
 
     def capabilities(self) -> Capabilities:
-        return Capabilities(unit_types=UNIT_TYPES, thermo_packages=frozenset(PACKAGES))
+        return Capabilities(unit_types=UNIT_TYPES, thermo_packages=frozenset(PACKAGES),
+                            supports_recycle=True)
 
     def validate(self, doc: OPDDocument) -> list[Issue]:
         issues: list[Issue] = []
@@ -140,8 +154,6 @@ class DwsimAdapter:
         ins, outs = _connections(fs)
         for u in fs.units:
             issues += self._check_unit(u, ins.get(u.id, {}), outs.get(u.id, {}))
-        if _has_cycle(fs):
-            issues.append(_issue("unsupported_recycle", "thermo", None, engine=self.name))
         return issues
 
     def simulate(self, doc: OPDDocument) -> SimulationResult:
@@ -208,9 +220,30 @@ class DwsimAdapter:
         if u.type == "valve" and not ({"pressure", "pressure_drop"} & set(u.specs)):
             issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
                                  spec="pressure", type=u.type))
-        if u.type == "pump" and not ({"pressure", "pressure_increase"} & set(u.specs)):
+        if u.type in ("pump", "compressor") and not ({"pressure", "pressure_increase"} & set(u.specs)):
             issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
                                  spec="pressure", type=u.type))
+        if u.type == "heat_exchanger":
+            thermal_specs = sorted(_HX_THERMAL_SPECS & u.specs.keys())
+            rating_specs = {"u_overall", "area"}
+            if rating_specs & u.specs.keys():
+                thermal_specs.append("u_overall · area")
+                for missing in sorted(rating_specs - u.specs.keys()):
+                    issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
+                                         spec=missing, type=u.type))
+            if not thermal_specs:
+                issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
+                                     spec="duty", type=u.type))
+            elif len(thermal_specs) > 1:
+                issues.append(_issue("conflicting_specs", "unit", u.id, target=u.id,
+                                     specs=thermal_specs))
+            for name in ("ua", "u_overall", "area"):
+                if name in u.specs and u.specs[name].value <= 0:
+                    issues.append(_issue("out_of_range", "unit", u.id, target=u.id,
+                                         spec=name, min=0, max=None))
+            for option in u.options.keys() & {"geometry", "zones"}:
+                issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id,
+                                     spec=option, type=u.type, engine=self.name))
         return issues
 
     def _run(self, fs: Flowsheet) -> dict[str, dict[str, Any]]:
@@ -242,14 +275,23 @@ class DwsimAdapter:
                 c.call("dwsim_stream_add_material", **args)
 
             ins, outs = _connections(fs)
+            _add_recycles(c, fid, fs, outs)
             for u in fs.units:
                 _build_unit(c, fid, u, ins.get(u.id, {}), outs.get(u.id, {}))
 
             solve = c.call("dwsim_solve_run", flowsheet_id=fid)
             if not solve.get("ok", True) or solve.get("error_count", 0):
                 raise DwsimMcpError(f"solve failed: {solve.get('errors')}")
-            return {s.id: c.call("dwsim_stream_get_results", flowsheet_id=fid, name=s.id)
-                    for s in fs.streams}
+            results = {s.id: c.call("dwsim_stream_get_results", flowsheet_id=fid, name=s.id)
+                       for s in fs.streams}
+            # DWSIM identifies the hot side from the solved inlet temperatures.
+            for u in fs.units:
+                if u.type == "heat_exchanger":
+                    hot = results[ins[u.id]["hot_in"]]["temperature_K"]
+                    cold = results[ins[u.id]["cold_in"]]["temperature_K"]
+                    if hot <= cold:
+                        raise DwsimMcpError(f"{u.id}: hot inlet is not warmer than cold inlet")
+            return results
         finally:
             try:
                 c.call("dwsim_flowsheet_close", flowsheet_id=fid)
@@ -268,21 +310,37 @@ def _connections(fs: Flowsheet) -> tuple[dict[str, dict[str, str]], dict[str, di
     return ins, outs
 
 
-def _has_cycle(fs: Flowsheet) -> bool:
-    graph: dict[str, set[str]] = {u.id: set() for u in fs.units}
-    for s in fs.streams:
-        graph.setdefault(s.from_.unit, set()).add(s.to.unit)
-    state: dict[str, int] = {}
+def _add_recycles(c: DwsimMcpClient, fid: str, fs: Flowsheet,
+                  outs: dict[str, dict[str, str]]) -> None:
+    """Split OPD tear streams at native DWSIM recycle units.
 
-    def visit(n: str) -> bool:
-        state[n] = 1
-        for m in graph.get(n, ()):
-            if state.get(m) == 1 or (state.get(m) is None and visit(m)):
-                return True
-        state[n] = 2
-        return False
+    The downstream side keeps the OPD stream ID so reporting uses the converged stream.
+    """
+    edges = [Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]
+    blocks = solve_plan([u.id for u in fs.units], edges)
+    if not any(block.tears for block in blocks):
+        return
 
-    return any(state.get(n) is None and visit(n) for n in graph)
+    streams = {s.id: s for s in fs.streams}
+    used = {s.id.casefold() for s in fs.streams}
+    used.update(u.id.casefold() for u in fs.units)
+    used.update(f"E_{u.id}".casefold() for u in fs.units)
+    tags = (f"OPD_RECYCLE_{i}" for i in itertools.count(1))
+
+    def tag() -> str:
+        name = next(name for name in tags if name.casefold() not in used)
+        used.add(name.casefold())
+        return name
+
+    for block in blocks:
+        for stream_id in block.tears:
+            stream = streams[stream_id]
+            upstream, recycle = tag(), tag()
+            c.call("dwsim_stream_add_material", flowsheet_id=fid, name=upstream)
+            c.call("dwsim_unitop_add", flowsheet_id=fid, type="Recycle", name=recycle)
+            c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=recycle,
+                   feed_stream=upstream, feed_port=0, product_stream=stream_id, product_port=0)
+            outs[stream.from_.unit][stream.from_.port] = upstream
 
 
 def _port_order(ports: dict[str, str]) -> list[str]:
@@ -355,13 +413,37 @@ def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
         energy("energy_feed")  # a vessel at a fixed T needs an energy stream for its duty
         setp(OverrideT=True, FlashTemperature=spec["temperature"],
              OverrideP=True, FlashPressure=spec["pressure"])
-    elif t == "pump":
-        add("Pump")
+    elif t == "heat_exchanger":
+        add("HeatExchanger")
+        for port, side in enumerate(("cold", "hot")):
+            connect(feed_stream=ins[f"{side}_in"], feed_port=port,
+                    product_stream=outs[f"{side}_out"], product_port=port)
+        if "hot_outlet_temperature" in spec:
+            thermal = {"CalcMode": "CalcTempColdOut",
+                       "HotSideOutletTemperature": spec["hot_outlet_temperature"]}
+        elif "cold_outlet_temperature" in spec:
+            thermal = {"CalcMode": "CalcTempHotOut",
+                       "ColdSideOutletTemperature": spec["cold_outlet_temperature"]}
+        elif "ua" in spec:
+            # DWSIM takes U and A separately; OPD supplies their product.
+            thermal = {"CalcMode": "CalcBothTemp_UA", "OverallCoefficient": spec["ua"], "Area1": 1.0}
+        elif "u_overall" in spec:
+            thermal = {"CalcMode": "CalcBothTemp_UA",
+                       "OverallCoefficient": spec["u_overall"], "Area1": spec["area"]}
+        else:
+            thermal = {"CalcMode": "CalcBothTemp", "HeatDuty": spec["duty"] / 1000.0}
+        setp(**thermal, HotSidePressureDrop=spec.get("hot_pressure_drop", 0.0),
+             ColdSidePressureDrop=spec.get("cold_pressure_drop", 0.0))
+    elif t in ("pump", "compressor"):
+        add("Pump" if t == "pump" else "Compressor")
         connect(feed_stream=ins["in"], feed_port=0, product_stream=outs["out"], product_port=0)
         energy("energy_feed")
-        props = {"Eficiencia": 100.0 * spec.get("efficiency", 0.75)}
+        efficiency_property = "Eficiencia" if t == "pump" else "AdiabaticEfficiency"
+        props = {efficiency_property: 100.0 * spec.get("efficiency", 0.75)}
         if "pressure" in spec:
-            props.update(CalcMode="OutletPressure", Pout=spec["pressure"])
+            outlet_property = "Pout" if t == "pump" else "POut"
+            props.update(CalcMode="OutletPressure")
+            props[outlet_property] = spec["pressure"]
         else:
             props.update(CalcMode="Delta_P", DeltaP=spec["pressure_increase"])
         setp(**props)
@@ -405,13 +487,13 @@ def _unit_results(fs: Flowsheet, raw: dict[str, dict[str, Any]],
     results: dict[str, dict[str, Any]] = {}
     for u in fs.units:
         i, o = ins.get(u.id, {}), outs.get(u.id, {})
-        if u.type in ("heater", "flash", "pump"):
+        if u.type in ("heater", "flash", "pump", "compressor"):
             dh = (sum(_enthalpy_flow(raw[s]) for s in o.values())
                   - sum(_enthalpy_flow(raw[s]) for s in i.values()))
             first = streams[next(iter(o.values()))]
             r: dict[str, Any] = {"temperature": first["temperature"],
                                  "pressure": first["pressure"]}
-            if u.type == "pump":
+            if u.type in ("pump", "compressor"):
                 r["power"] = _q(dh, "W")
                 r["pressure_increase"] = _q(first["pressure"]["value"]
                                             - streams[i["in"]]["pressure"]["value"], "Pa")
@@ -424,6 +506,17 @@ def _unit_results(fs: Flowsheet, raw: dict[str, dict[str, Any]],
             elif "vapor_fraction" in first:
                 r["vapor_fraction"] = first["vapor_fraction"]
             results[u.id] = r
+        elif u.type == "heat_exchanger":
+            cold_duty = _enthalpy_flow(raw[o["cold_out"]]) - _enthalpy_flow(raw[i["cold_in"]])
+            results[u.id] = {
+                "duty": _q(cold_duty, "W"),
+                "hot_outlet_temperature": streams[o["hot_out"]]["temperature"],
+                "cold_outlet_temperature": streams[o["cold_out"]]["temperature"],
+                "hot_pressure_drop": _q(streams[i["hot_in"]]["pressure"]["value"]
+                                        - streams[o["hot_out"]]["pressure"]["value"], "Pa"),
+                "cold_pressure_drop": _q(streams[i["cold_in"]]["pressure"]["value"]
+                                         - streams[o["cold_out"]]["pressure"]["value"], "Pa"),
+            }
         elif u.type == "valve":
             out_s, in_s = streams[o["out"]], streams[i["in"]]
             results[u.id] = {

@@ -8,7 +8,7 @@ DWSIM source is copied here (AGENTS.md §5).
 
 The adapter supports material recycle loops and these units: feed, product, mixer, splitter (≤ 3 outlets), heater
 (temperature or vapour-fraction spec, optional pressure drop), valve, flash (temperature and
-pressure), pump, compressor, and specified-duty heat exchangers. Anything else is reported as `unsupported_unit` /
+pressure), pump, compressor, and specified-duty or outlet-temperature heat exchangers. Anything else is reported as `unsupported_unit` /
 `unsupported_spec` before a solve, so the caller can fall back to `reference`.
 
 Unit duties and shaft power are energy balances over DWSIM's own stream enthalpies
@@ -39,6 +39,9 @@ PACKAGES = {
     "SRK": "Soave-Redlich-Kwong (SRK)",
 }
 
+# DWSIM names these modes for the outlet it calculates, not the one it specifies.
+_HX_THERMAL_SPECS = frozenset({"duty", "hot_outlet_temperature", "cold_outlet_temperature"})
+
 # Specs each unit type accepts in part 1 (the reference engine accepts more).
 _SPECS: dict[str, frozenset[str]] = {
     "feed": frozenset(),
@@ -50,7 +53,7 @@ _SPECS: dict[str, frozenset[str]] = {
     "flash": frozenset({"temperature", "pressure"}),
     "pump": frozenset({"pressure", "pressure_increase", "efficiency"}),
     "compressor": frozenset({"pressure", "pressure_increase", "efficiency"}),
-    "heat_exchanger": frozenset({"duty", "hot_pressure_drop", "cold_pressure_drop"}),
+    "heat_exchanger": frozenset({"hot_pressure_drop", "cold_pressure_drop"}) | _HX_THERMAL_SPECS,
 }
 
 # Standard atomic weights (IUPAC 2021, abridged), g/mol: only to convert OPD mole fractions to
@@ -215,9 +218,13 @@ class DwsimAdapter:
             issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
                                  spec="pressure", type=u.type))
         if u.type == "heat_exchanger":
-            if "duty" not in u.specs:
+            thermal_specs = sorted(_HX_THERMAL_SPECS & u.specs.keys())
+            if not thermal_specs:
                 issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
                                      spec="duty", type=u.type))
+            elif len(thermal_specs) > 1:
+                issues.append(_issue("conflicting_specs", "unit", u.id, target=u.id,
+                                     specs=thermal_specs))
             for option in u.options.keys() & {"geometry", "zones"}:
                 issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id,
                                      spec=option, type=u.type, engine=self.name))
@@ -395,8 +402,15 @@ def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
         for port, side in enumerate(("cold", "hot")):
             connect(feed_stream=ins[f"{side}_in"], feed_port=port,
                     product_stream=outs[f"{side}_out"], product_port=port)
-        setp(CalcMode="CalcBothTemp", HeatDuty=spec["duty"] / 1000.0,
-             HotSidePressureDrop=spec.get("hot_pressure_drop", 0.0),
+        if "hot_outlet_temperature" in spec:
+            thermal = {"CalcMode": "CalcTempColdOut",
+                       "HotSideOutletTemperature": spec["hot_outlet_temperature"]}
+        elif "cold_outlet_temperature" in spec:
+            thermal = {"CalcMode": "CalcTempHotOut",
+                       "ColdSideOutletTemperature": spec["cold_outlet_temperature"]}
+        else:
+            thermal = {"CalcMode": "CalcBothTemp", "HeatDuty": spec["duty"] / 1000.0}
+        setp(**thermal, HotSidePressureDrop=spec.get("hot_pressure_drop", 0.0),
              ColdSidePressureDrop=spec.get("cold_pressure_drop", 0.0))
     elif t in ("pump", "compressor"):
         add("Pump" if t == "pump" else "Compressor")

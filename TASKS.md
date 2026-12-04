@@ -91,7 +91,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T132 | **Report export.** PDF and Word report: flowsheet image, stream table, unit results, property method, engine and version, issues. | – | blocked — waiting for the maintainer |
 | T133 | **Share by link.** Compressed OPD document in the URL (small cases) or a stored file; opens read-only or as a copy; no accounts. | – | blocked — waiting for the maintainer |
 | T134 | **First-run tour.** Guided tour on an example process, skippable, remembered per browser, EN/TR. | T104 | blocked — waiting for the maintainer |
-| T135 | **Outreach plan.** Fill `docs/POSITIONING.md` with the maintainer's plan (universities, instructors, paper/conference, GitHub). | – | blocked — waiting for the maintainer |
+| T135 | **Outreach plan.** Fill `docs/POSITIONING.md` with the maintainer's plan (universities, instructors, paper/conference, GitHub). | – | done (maintainer-requested 4 Dec 2026) |
 | T136 | **Sustainability.** GitHub Sponsors page, a note for department support, host cost estimate; core stays serverless. | – | blocked — waiting for the maintainer |
 
 ## M2 / M3 — later (to be detailed after the demo)

@@ -97,7 +97,8 @@ DWSIM is used as a separate service and credited as such; this project does not 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md).
 
 You do not need to code to help: validate results, build process templates, collect literature
-parameters, translate, report bugs. Code contributions go through pull requests; `main` is protected
+parameters, translate, report bugs. Start with an issue labelled
+[`good first issue`](https://github.com/open-processdesign/simulator/labels/good%20first%20issue). Code contributions go through pull requests; `main` is protected
 and nothing merges without review and passing tests.
 
 ## License

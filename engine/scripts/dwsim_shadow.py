@@ -49,6 +49,16 @@ LIQ2 = {"temperature": q(320.0, "K"), "pressure": q(2e5, "Pa"), "molar_flow": q(
 
 CASES = {
     "flash drum (example)": FLASH,
+    "specified-duty heat exchanger": case(
+        "specified-duty-heat-exchanger",
+        [{"id": "H", "type": "feed"}, {"id": "C", "type": "feed"},
+         {"id": "HX", "type": "heat_exchanger", "specs": {
+             "duty": q(3000.0, "W"), "hot_pressure_drop": q(1e4, "Pa"),
+             "cold_pressure_drop": q(5e3, "Pa")}},
+         {"id": "HP", "type": "product"}, {"id": "CP", "type": "product"}],
+        [s("H1", "H", "out", "HX", "hot_in", {**LIQ, "temperature": q(335.0, "K")}),
+         s("C1", "C", "out", "HX", "cold_in", LIQ2 | {"temperature": q(290.0, "K")}),
+         s("H2", "HX", "hot_out", "HP", "in"), s("C2", "HX", "cold_out", "CP", "in")]),
     "mixer–splitter recycle": case(
         "mixer-splitter-recycle",
         [{"id": "FEED", "type": "feed"}, {"id": "M", "type": "mixer"},
@@ -115,6 +125,19 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
+        if title == "specified-duty heat exchanger":
+            specs = next(u["specs"] for u in d["units"] if u["id"] == "HX")
+            for label, results in (("DWSIM", A), ("reference", B)):
+                hx = results["units"]["HX"]
+                streams = results["streams"]
+                if not math.isclose(hx["duty"]["value"], specs["duty"]["value"], rel_tol=1e-3):
+                    failed = True
+                    print(f"{label} heat exchanger duty mismatch: {hx['duty']}")
+                for side, inlet, outlet in (("hot", "H1", "H2"), ("cold", "C1", "C2")):
+                    drop = streams[inlet]["pressure"]["value"] - streams[outlet]["pressure"]["value"]
+                    if not math.isclose(drop, specs[f"{side}_pressure_drop"]["value"], abs_tol=1.0):
+                        failed = True
+                        print(f"{label} heat exchanger {side} pressure drop mismatch: {drop}")
         if title == "mixer–splitter recycle":
             for label, results in (("DWSIM", A), ("reference", B)):
                 feed = results["streams"]["F1"]["molar_flow"]["value"]

@@ -64,7 +64,10 @@ class FakeServer:
             h = {"S1": 100.0, "S2": 150.0}.get(args["name"], 120.0)
             comps = {"Benzene": {"mole_fraction": 0.4, "mass_fraction": 0.36},
                      "Toluene": {"mole_fraction": 0.6, "mass_fraction": 0.64}}
-            payload = {"name": args["name"], "temperature_K": 350.0, "pressure_Pa": 1e5,
+            temperature = {"HOT_IN": 360.0, "HOT_OUT": 350.0,
+                           "COLD_IN": 290.0, "COLD_OUT": 300.0}.get(args["name"], 350.0)
+            h = {"COLD_IN": 100.0, "COLD_OUT": 110.0}.get(args["name"], h)
+            payload = {"name": args["name"], "temperature_K": temperature, "pressure_Pa": 1e5,
                        "mass_flow_kg_s": 0.86, "molar_flow_mol_s": 10.0,
                        "phases": [{"name": "Mixture", "fraction": 1.0, "enthalpy_kJ_kg": h,
                                    "compounds": comps},
@@ -230,3 +233,37 @@ def test_compressor_requires_pressure_spec():
     result = ad.simulate(chain({"id": "C-1", "type": "compressor"}))
     assert "missing_spec" in errors(result.issues)
     assert server.calls == []
+
+
+def test_specified_duty_heat_exchanger():
+    ad, server = engine()
+    units = [{"id": "H", "type": "feed"}, {"id": "C", "type": "feed"},
+             {"id": "HX", "type": "heat_exchanger",
+              "specs": {"duty": q(8600.0, "W"), "hot_pressure_drop": q(2000.0, "Pa")}},
+             {"id": "HP", "type": "product"}, {"id": "CP", "type": "product"}]
+    streams = [
+        {"id": sid, "from": {"unit": source, "port": out},
+         "to": {"unit": target, "port": inlet}}
+        for sid, source, out, target, inlet in [
+            ("HOT_IN", "H", "out", "HX", "hot_in"),
+            ("COLD_IN", "C", "out", "HX", "cold_in"),
+            ("HOT_OUT", "HX", "hot_out", "HP", "in"),
+            ("COLD_OUT", "HX", "cold_out", "CP", "in"),
+        ]
+    ]
+    streams[0]["state"] = {**FEED_STATE, "temperature": q(360.0, "K")}
+    streams[1]["state"] = {**FEED_STATE, "temperature": q(290.0, "K")}
+    result = ad.simulate(doc(units, streams))
+    assert result.converged, result.issues
+    assert server.tool("dwsim_unitop_set")[0]["properties"] == {
+        "CalcMode": "CalcBothTemp", "HeatDuty": 8.6,
+        "HotSidePressureDrop": 2000.0, "ColdSidePressureDrop": 0.0,
+    }
+    assert [(call["feed_port"], call["feed_stream"], call["product_stream"])
+            for call in server.tool("dwsim_unitop_connect")] == [
+        (0, "COLD_IN", "COLD_OUT"), (1, "HOT_IN", "HOT_OUT"),
+    ]
+    results = result.document["results"]["units"]["HX"]
+    assert results["duty"]["value"] == pytest.approx(8600.0)
+    assert results["hot_outlet_temperature"] == q(350.0, "K")
+    assert results["cold_outlet_temperature"] == q(300.0, "K")

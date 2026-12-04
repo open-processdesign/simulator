@@ -11,6 +11,7 @@ Exit code 1 if either engine does not solve a case; differences are reported, no
 from __future__ import annotations
 
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -48,6 +49,15 @@ LIQ2 = {"temperature": q(320.0, "K"), "pressure": q(2e5, "Pa"), "molar_flow": q(
 
 CASES = {
     "flash drum (example)": FLASH,
+    "mixer–splitter recycle": case(
+        "mixer-splitter-recycle",
+        [{"id": "FEED", "type": "feed"}, {"id": "M", "type": "mixer"},
+         {"id": "S", "type": "splitter", "specs": {"split_out1": q(0.25, "1")}},
+         {"id": "PROD", "type": "product"}],
+        [s("F1", "FEED", "out", "M", "in1", LIQ),
+         s("S1", "M", "out", "S", "in"),
+         s("R1", "S", "out1", "M", "in2"),
+         s("P1", "S", "out2", "PROD", "in")]),
     "gas compressor": case(
         "gas-compressor",
         [{"id": "FEED", "type": "feed"},
@@ -105,6 +115,17 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
+        if title == "mixer–splitter recycle":
+            for label, results in (("DWSIM", A), ("reference", B)):
+                feed = results["streams"]["F1"]["molar_flow"]["value"]
+                recycle = results["streams"]["R1"]["molar_flow"]["value"]
+                product = results["streams"]["P1"]["molar_flow"]["value"]
+                # For a split fraction of 1/4, R = (F + R)/4 and P = F.
+                if not (math.isclose(recycle, feed / 3, rel_tol=1e-3)
+                        and math.isclose(product, feed, rel_tol=1e-3)):
+                    failed = True
+                    print(f"{label} recycle mass balance failed: feed={feed}, "
+                          f"recycle={recycle}, product={product}")
         print(f"{'stream':<8}{'quantity':<16}{'DWSIM':>14}{'reference':>14}{'rel. diff':>11}")
         worst = 0.0
         for sid, sa in A["streams"].items():

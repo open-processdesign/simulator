@@ -242,3 +242,4 @@ Template:
 - Tests: engine suite (238 passed, 6 new for the client against a fake server). The image itself was not run here (the cloud sandbox could not run it); the first real run is on the VM.
 - PR: agent/T90-dwsim-mcp-spike (draft).
 - Next / blockers: maintainer creates the Oracle A1 VM and runs the setup script; then run the smoke script and record version, memory use and solve time in DECISIONS.md.
+- Update (same day): at the maintainer's request tried GitHub first: the `dwsim-smoke` workflow runs the server on a GitHub runner and solves the flash drum (D039). T90 done. Next: T91 (adapter), and the Oracle VM only for the web app.

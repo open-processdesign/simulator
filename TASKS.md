@@ -53,7 +53,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 ## After the demo — DWSIM engine (needs a host, see D012; IDs T90+ so they never clash with new tasks)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T90 | **DWSIM MCP Server spike.** Owner: Claude. Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. Server files: `deploy/dwsim-mcp/`; check: `engine/scripts/dwsim_smoke.py`. | – | wip — waiting for the Oracle A1 VM (maintainer) |
+| T90 | **DWSIM MCP Server spike.** Owner: Claude. Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. Server files: `deploy/dwsim-mcp/`; check: `engine/scripts/dwsim_smoke.py`. | – | done — runs on a GitHub runner (`dwsim-smoke` workflow, D039); a permanent host is still needed for T91 |
 | T91 | **DWSIM adapter + engine service.** Owner: Claude. OPD → DWSIM MCP calls, run, map results back; behind the adapter interface (no DWSIM objects in OPD/API/UI). Shadow-compare with `reference`. | T90 | todo |
 
 ## M2 / M3 — later (to be detailed after the demo)

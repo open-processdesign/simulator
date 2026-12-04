@@ -301,6 +301,6 @@ Template:
 
 ## 2026-12-04 — ChatGPT — T92G exchanger U and area
 - Done: accepted separately specified positive U and area as one thermal mode and mapped them to the native DWSIM coefficient and area.
-- Tests: explicit incomplete, nonpositive and conflicting specifications; real-engine comparison with an equivalent direct-UA case.
+- Tests: 264 engine tests and DWSIM smoke passed. The U-and-area case matched the equivalent direct-UA case on both engines, including its 10.713 kW DWSIM duty.
 - PR: #62, stacked on #61.
-- Next / blockers: verify the real DWSIM shadow run before review, then assess the shell-and-tube geometry mode.
+- Next / blockers: review T92G, then assess the shell-and-tube geometry mode.

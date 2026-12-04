@@ -320,3 +320,8 @@ Template:
 - Done: own SVG symbol for every unit type in the catalogue (ISO 10628 / P&ID shapes), handles at the physical nozzles, labels beside symbols with a bottom port, palette uses the same symbols in category colours (D043). Lucide unit icons removed.
 - Tests: `npm test` in `web/` (61 tests incl. new `symbols.test.tsx`), `npm run build`; checked the HDA recycle and shell-and-tube examples in a headless browser, light and dark.
 - Next / blockers: T104 canvas-first layout; symbol variants are T103b.
+
+## 2026-12-04 — Claude — T104 canvas-first layout
+- Done: canvas is the home view; Flowsheet · Components · Thermodynamics · Results in the top bar with badges; Run page folded into a missing-inputs strip under the canvas; empty-canvas link to Components; EN/TR strings updated (D044, Q10).
+- Tests: `npm test` and `npm run build` in `web/`; checked the empty start and the HDA example in headless Chrome.
+- Next / blockers: Q10 (side panel vs. pop-up) waits for the maintainer; T134 first-run tour can build on this.

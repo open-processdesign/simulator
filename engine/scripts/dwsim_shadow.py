@@ -126,6 +126,16 @@ units = [
 CASES[title] = {**hx_case, "name": title, "units": units}
 
 
+title = "specified-U-and-area heat exchanger"
+units = [
+    {**unit, "specs": {**{key: value for key, value in unit["specs"].items() if key != "duty"},
+                       "u_overall": q(125.0, "W/m2/K"), "area": q(2.0, "m2")}}
+    if unit["id"] == "HX" else unit
+    for unit in hx_case["units"]
+]
+CASES[title] = {**hx_case, "name": title, "units": units}
+
+
 def rel(a: float, b: float) -> float:
     return abs(a - b) / max(abs(b), 1e-12)
 
@@ -134,6 +144,7 @@ def main() -> int:
     dw, ref = DwsimAdapter(), ReferenceAdapter()
     print("engines:", dw.version(), "|", ref.version())
     failed = False
+    direct_ua_duties: dict[str, float] = {}
     for title, d in CASES.items():
         t0 = time.perf_counter()
         a = dw.simulate(d)
@@ -168,7 +179,16 @@ def main() -> int:
                     if not math.isclose(drop, specs[f"{side}_pressure_drop"]["value"], abs_tol=1.0):
                         failed = True
                         print(f"{label} heat exchanger {side} pressure drop mismatch: {drop}")
+                requested_ua = specs["ua"]["value"] if "ua" in specs else None
+                if "u_overall" in specs:
+                    requested_ua = specs["u_overall"]["value"] * specs["area"]["value"]
+                    prior_duty = direct_ua_duties.get(label)
+                    if prior_duty is None or not math.isclose(hx["duty"]["value"], prior_duty, rel_tol=1e-3):
+                        failed = True
+                        print(f"{label} U-and-area duty differs from the equivalent direct-UA case")
                 if "ua" in specs:
+                    direct_ua_duties[label] = hx["duty"]["value"]
+                if requested_ua is not None:
                     hot_in, hot_out = (streams[s]["temperature"]["value"] for s in ("H1", "H2"))
                     cold_in, cold_out = (streams[s]["temperature"]["value"] for s in ("C1", "C2"))
                     first, second = hot_in - cold_out, hot_out - cold_in
@@ -179,7 +199,7 @@ def main() -> int:
                         lmtd = (first if math.isclose(first, second)
                                 else (first - second) / math.log(first / second))
                         actual_ua = hx["duty"]["value"] / lmtd
-                        if not math.isclose(actual_ua, specs["ua"]["value"], rel_tol=0.01):
+                        if not math.isclose(actual_ua, requested_ua, rel_tol=0.01):
                             failed = True
                             print(f"{label} liquid exchanger UA mismatch: {actual_ua}")
         if title == "mixer–splitter recycle":

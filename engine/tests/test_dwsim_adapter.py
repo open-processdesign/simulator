@@ -1,0 +1,177 @@
+"""DWSIM adapter (T91 part 1): validation, translation to server calls and result mapping,
+against a fake server. The real server runs in the `dwsim-smoke` workflow."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from opd_engine.adapter import Severity
+from opd_engine.adapters.dwsim import DwsimAdapter, molar_mass
+from opd_engine.adapters.dwsim_mcp_client import DwsimMcpClient
+
+ROOT = Path(__file__).resolve().parents[2]
+FLASH = json.loads((ROOT / "examples" / "flash-drum.opd.json").read_text(encoding="utf-8"))
+
+
+def q(v: float, u: str) -> dict:
+    return {"value": v, "unit": u}
+
+
+def doc(units: list[dict], streams: list[dict], package: str = "PR") -> dict:
+    return {"format": "opd-flowsheet", "version": "0.1", "name": "t",
+            "components": FLASH["components"], "thermo": {"package": package},
+            "units": units, "streams": streams}
+
+
+FEED_STATE = {"temperature": q(300.0, "K"), "pressure": q(2e5, "Pa"),
+              "molar_flow": q(10.0, "mol/s"), "mole_fractions": {"benzene": 0.4, "toluene": 0.6}}
+
+
+def chain(unit: dict) -> dict:
+    """FEED → unit → PROD."""
+    return doc(
+        [{"id": "FEED", "type": "feed"}, unit, {"id": "PROD", "type": "product"}],
+        [{"id": "S1", "from": {"unit": "FEED", "port": "out"}, "to": {"unit": unit["id"], "port": "in"},
+          "state": FEED_STATE},
+         {"id": "S2", "from": {"unit": unit["id"], "port": "out"}, "to": {"unit": "PROD", "port": "in"}}],
+    )
+
+
+class FakeServer:
+    """Records tool calls; every stream comes back at 350 K, 1 bar, 10 mol/s, half vapour."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, dict]] = []
+
+    def __call__(self, method: str, path: str, body: dict | None) -> dict:
+        if path == "/health":
+            return {"status": "ok"}
+        rid, m = body["id"], body["method"]
+        if m == "initialize":
+            return {"jsonrpc": "2.0", "id": rid,
+                    "result": {"serverInfo": {"name": "dwsim-mcp-server", "version": "1.0.0"}}}
+        name, args = body["params"]["name"], body["params"]["arguments"]
+        self.calls.append((name, args))
+        payload: dict = {}
+        if name == "dwsim_flowsheet_create":
+            payload = {"flowsheet_id": "f"}
+        elif name == "dwsim_solve_run":
+            payload = {"ok": True, "error_count": 0, "errors": []}
+        elif name == "dwsim_stream_get_results":
+            h = {"S1": 100.0, "S2": 150.0}.get(args["name"], 120.0)
+            comps = {"Benzene": {"mole_fraction": 0.4, "mass_fraction": 0.36},
+                     "Toluene": {"mole_fraction": 0.6, "mass_fraction": 0.64}}
+            payload = {"name": args["name"], "temperature_K": 350.0, "pressure_Pa": 1e5,
+                       "mass_flow_kg_s": 0.86, "molar_flow_mol_s": 10.0,
+                       "phases": [{"name": "Mixture", "fraction": 1.0, "enthalpy_kJ_kg": h,
+                                   "compounds": comps},
+                                  {"name": "Vapor", "fraction": 0.5, "enthalpy_kJ_kg": 0,
+                                   "compounds": comps}]}
+        text = json.dumps(payload)
+        return {"jsonrpc": "2.0", "id": rid, "result": {"content": [{"type": "text", "text": text}]}}
+
+    def tool(self, name: str) -> list[dict]:
+        return [a for n, a in self.calls if n == name]
+
+
+def engine() -> tuple[DwsimAdapter, FakeServer]:
+    server = FakeServer()
+    return DwsimAdapter(client=DwsimMcpClient(server)), server
+
+
+def errors(issues) -> list[str]:
+    return [i.code for i in issues if i.severity is Severity.ERROR]
+
+
+def test_molar_mass():
+    assert molar_mass("C7H8") == pytest.approx(92.14, abs=0.01)
+    assert molar_mass("H2O") == pytest.approx(18.015, abs=0.01)
+    with pytest.raises(ValueError):
+        molar_mass("Xx2")
+
+
+def test_unconfigured_adapter_reports_unavailable():
+    assert "engine_unavailable" in errors(DwsimAdapter().validate(FLASH))
+
+
+def test_unsupported_unit_thermo_and_spec_are_reported_before_a_solve():
+    ad, server = engine()
+    assert "unsupported_thermo" in errors(ad.validate({**FLASH, "thermo": {"package": "NRTL"}}))
+    hx = chain({"id": "C-1", "type": "compressor", "specs": {"pressure": q(3e5, "Pa")}})
+    assert "unsupported_unit" in errors(ad.validate(hx))
+    heater = chain({"id": "E-1", "type": "heater", "specs": {"duty": q(1e4, "W")}})
+    codes = errors(ad.validate(heater))
+    assert "unsupported_spec" in codes and "missing_spec" in codes
+    assert not ad.simulate(heater).converged
+    assert server.calls == []
+
+
+def test_recycle_is_reported():
+    ad, _ = engine()
+    loop = json.loads((ROOT / "examples" / "hda-recycle-loop.opd.json").read_text(encoding="utf-8"))
+    assert "unsupported_recycle" in errors(ad.validate(loop)) or "unsupported_unit" in errors(ad.validate(loop))
+
+
+def test_flash_drum_translation_and_results():
+    ad, server = engine()
+    res = ad.simulate(FLASH)
+    assert res.converged, res.issues
+    feed = next(a for a in server.tool("dwsim_stream_add_material") if a["name"] == "S1")
+    assert feed["temperature_K"] == 350.0 and feed["molar_flow_mol_s"] == 100.0
+    w_b = 0.5 * molar_mass("C6H6") / (0.5 * molar_mass("C6H6") + 0.5 * molar_mass("C7H8"))
+    assert feed["composition"]["Benzene"] == pytest.approx(w_b)
+    assert server.tool("dwsim_unitop_add") == [{"flowsheet_id": "f", "type": "Vessel", "name": "F-101"}]
+    props = server.tool("dwsim_unitop_set")[0]["properties"]
+    assert props == {"OverrideT": True, "FlashTemperature": 368.15,
+                     "OverrideP": True, "FlashPressure": 101325}
+    assert server.tool("dwsim_stream_add_energy") == [{"flowsheet_id": "f", "name": "E_F-101"}]
+    out = res.document["results"]
+    assert out["engine"] == "dwsim" and out["engine_version"] == "dwsim-mcp-server 1.0.0"
+    s2 = out["streams"]["S2"]
+    assert s2["vapor_fraction"]["value"] == 0.5
+    assert s2["mole_fractions"] == {"benzene": 0.4, "toluene": 0.6}
+    # duty = Σ out − Σ in of mass flow × specific enthalpy (kJ/kg → W)
+    assert out["units"]["F-101"]["duty"]["value"] == pytest.approx(1000 * 0.86 * (150 + 120 - 100))
+    assert server.calls[-1][0] == "dwsim_flowsheet_close"
+
+
+def test_heater_gets_energy_stream_and_outlet_temperature():
+    ad, server = engine()
+    res = ad.simulate(chain({"id": "E-1", "type": "heater",
+                             "specs": {"temperature": q(400.0, "K"), "pressure_drop": q(1e4, "Pa")}}))
+    assert res.converged, res.issues
+    assert server.tool("dwsim_stream_add_energy") == [{"flowsheet_id": "f", "name": "E_E-1"}]
+    assert {"flowsheet_id": "f", "unitop": "E-1", "energy_feed": "E_E-1"} in server.tool("dwsim_unitop_connect")
+    assert server.tool("dwsim_unitop_set")[0]["properties"] == {
+        "DeltaP": 1e4, "CalcMode": "OutletTemperature", "OutletTemperature": 400.0}
+    assert res.document["results"]["units"]["E-1"]["duty"]["value"] == pytest.approx(1000 * 0.86 * 50)
+
+
+def test_valve_and_pump_specs():
+    ad, server = engine()
+    ad.simulate(chain({"id": "V-1", "type": "valve", "specs": {"pressure": q(1e5, "Pa")}}))
+    ad.simulate(chain({"id": "P-1", "type": "pump",
+                       "specs": {"pressure_increase": q(5e5, "Pa"), "efficiency": q(0.6, "1")}}))
+    sets = [a["properties"] for a in server.tool("dwsim_unitop_set")]
+    assert {"CalcMode": "OutletPressure", "OutletPressure": 1e5} in sets
+    assert {"Eficiencia": 60.0, "CalcMode": "Delta_P", "DeltaP": 5e5} in sets
+
+
+def test_splitter_puts_the_open_outlet_last():
+    ad, server = engine()
+    d = doc(
+        [{"id": "FEED", "type": "feed"},
+         {"id": "T-1", "type": "splitter", "specs": {"split_out2": q(0.3, "1")}},
+         {"id": "A", "type": "product"}, {"id": "B", "type": "product"}],
+        [{"id": "S1", "from": {"unit": "FEED", "port": "out"}, "to": {"unit": "T-1", "port": "in"},
+          "state": FEED_STATE},
+         {"id": "S2", "from": {"unit": "T-1", "port": "out1"}, "to": {"unit": "A", "port": "in"}},
+         {"id": "S3", "from": {"unit": "T-1", "port": "out2"}, "to": {"unit": "B", "port": "in"}}],
+    )
+    assert ad.simulate(d).converged
+    conns = [a for a in server.tool("dwsim_unitop_connect") if "product_stream" in a]
+    assert [(a["product_stream"], a["product_port"]) for a in conns] == [("S3", 0), ("S2", 1)]
+    assert server.tool("dwsim_unitop_set")[0]["properties"] == {"SR1": 0.3}

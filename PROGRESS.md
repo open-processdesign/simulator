@@ -243,3 +243,9 @@ Template:
 - PR: agent/T90-dwsim-mcp-spike (draft).
 - Next / blockers: maintainer creates the Oracle A1 VM and runs the setup script; then run the smoke script and record version, memory use and solve time in DECISIONS.md.
 - Update (same day): at the maintainer's request tried GitHub first: the `dwsim-smoke` workflow runs the server on a GitHub runner and solves the flash drum (D039). T90 done. Next: T91 (adapter), and the Oracle VM only for the web app.
+
+## 2026-12-04 — Claude (maintainer-requested session) — T91 part 1
+- Done: DWSIM adapter for acyclic flowsheets (feed, product, mixer, splitter, heater, valve, flash, pump; PR/SRK), shadow comparison script, run in `dwsim-smoke`; new issue texts (EN/TR); D040. T91 split: T92 (more units, recycle), T93 (web app).
+- Tests: engine suite (8 new adapter tests against a fake server); `dwsim-smoke` green with all three shadow cases solved by DWSIM.
+- PR: agent/T91-dwsim-adapter.
+- Next / blockers: T92. T93 needs the permanent host.

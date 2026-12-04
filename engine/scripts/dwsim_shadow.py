@@ -1,0 +1,123 @@
+"""T91 shadow comparison: solve the same OPD documents on DWSIM and on `reference` and print
+the differences (D036). Needs a running DWSIM MCP server:
+
+    export DWSIM_MCP_URL=http://<host>:5901 DWSIM_MCP_TOKEN=<token>
+    python engine/scripts/dwsim_shadow.py
+
+Exit code 1 if DWSIM does not solve a case; differences are reported, not judged here
+(acceptance limits per quantity belong in docs/VALIDATION.md).
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "engine"))
+
+from opd_engine.adapters.dwsim import DwsimAdapter  # noqa: E402
+from opd_engine.adapters.reference import ReferenceAdapter  # noqa: E402
+
+FLASH = json.loads((ROOT / "examples" / "flash-drum.opd.json").read_text(encoding="utf-8"))
+
+
+def q(v: float, u: str) -> dict:
+    return {"value": v, "unit": u}
+
+
+def s(sid: str, a: str, ap: str, b: str, bp: str, state: dict | None = None) -> dict:
+    out = {"id": sid, "from": {"unit": a, "port": ap}, "to": {"unit": b, "port": bp}}
+    if state:
+        out["state"] = state
+    return out
+
+
+def case(name: str, units: list[dict], streams: list[dict]) -> dict:
+    return {"format": "opd-flowsheet", "version": "0.1", "name": name,
+            "components": FLASH["components"], "thermo": {"package": "PR"},
+            "units": units, "streams": streams}
+
+
+LIQ = {"temperature": q(300.0, "K"), "pressure": q(3e5, "Pa"), "molar_flow": q(50.0, "mol/s"),
+       "mole_fractions": {"benzene": 0.4, "toluene": 0.6}}
+LIQ2 = {"temperature": q(320.0, "K"), "pressure": q(2e5, "Pa"), "molar_flow": q(30.0, "mol/s"),
+        "mole_fractions": {"benzene": 0.7, "toluene": 0.3}}
+
+CASES = {
+    "flash drum (example)": FLASH,
+    "heater → valve → flash": case(
+        "heater-valve-flash",
+        [{"id": "FEED", "type": "feed"},
+         {"id": "E-1", "type": "heater", "specs": {"temperature": q(390.0, "K"),
+                                                    "pressure_drop": q(2e4, "Pa")}},
+         {"id": "V-1", "type": "valve", "specs": {"pressure": q(1.2e5, "Pa")}},
+         {"id": "F-1", "type": "flash", "specs": {"temperature": q(375.0, "K"), "pressure": q(1.2e5, "Pa")}},
+         {"id": "VAP", "type": "product"}, {"id": "LIQ", "type": "product"}],
+        [s("S1", "FEED", "out", "E-1", "in", LIQ), s("S2", "E-1", "out", "V-1", "in"),
+         s("S3", "V-1", "out", "F-1", "in"), s("S4", "F-1", "vapor", "VAP", "in"),
+         s("S5", "F-1", "liquid", "LIQ", "in")]),
+    "mixer → pump → splitter": case(
+        "mixer-pump-splitter",
+        [{"id": "F1", "type": "feed"}, {"id": "F2", "type": "feed"},
+         {"id": "M-1", "type": "mixer"},
+         {"id": "P-1", "type": "pump", "specs": {"pressure": q(8e5, "Pa"),
+                                                  "efficiency": q(0.7, "1")}},
+         {"id": "T-1", "type": "splitter", "specs": {"split_out1": q(0.25, "1")}},
+         {"id": "A", "type": "product"}, {"id": "B", "type": "product"}],
+        [s("S1", "F1", "out", "M-1", "in1", LIQ), s("S2", "F2", "out", "M-1", "in2", LIQ2),
+         s("S3", "M-1", "out", "P-1", "in"), s("S4", "P-1", "out", "T-1", "in"),
+         s("S5", "T-1", "out1", "A", "in"), s("S6", "T-1", "out2", "B", "in")]),
+}
+
+
+def rel(a: float, b: float) -> float:
+    return abs(a - b) / max(abs(b), 1e-12)
+
+
+def main() -> int:
+    dw, ref = DwsimAdapter(), ReferenceAdapter()
+    print("engines:", dw.version(), "|", ref.version())
+    failed = False
+    for title, d in CASES.items():
+        t0 = time.perf_counter()
+        a = dw.simulate(d)
+        t_dw = time.perf_counter() - t0
+        b = ref.simulate(d)
+        print(f"\n## {title}  (DWSIM {t_dw:.2f} s)")
+        if not a.converged:
+            failed = True
+            print("DWSIM failed:", [(i.code, i.params) for i in a.issues])
+            continue
+        if not b.converged:
+            print("reference failed:", [(i.code, i.params) for i in b.issues])
+            continue
+        A, B = a.document["results"], b.document["results"]
+        print(f"{'stream':<8}{'quantity':<16}{'DWSIM':>14}{'reference':>14}{'rel. diff':>11}")
+        worst = 0.0
+        for sid, sa in A["streams"].items():
+            sb = B["streams"][sid]
+            rows = [(k, sa[k]["value"], sb[k]["value"])
+                    for k in ("temperature", "pressure", "molar_flow", "vapor_fraction")
+                    if k in sa and k in sb]
+            rows += [(f"x {c}", sa["mole_fractions"][c], sb["mole_fractions"][c])
+                     for c in sa.get("mole_fractions", {}) if c in sb.get("mole_fractions", {})]
+            for k, va, vb in rows:
+                r = rel(va, vb) if k not in ("vapor_fraction",) else abs(va - vb)
+                worst = max(worst, r if k != "vapor_fraction" else 0.0)
+                print(f"{sid:<8}{k:<16}{va:>14.5g}{vb:>14.5g}{r:>11.2e}")
+        for uid, ua in A["units"].items():
+            for k, qa in ua.items():
+                qb = B["units"].get(uid, {}).get(k)
+                if qb is None or k in ("temperature", "pressure"):
+                    continue
+                print(f"{uid:<8}{k:<16}{qa['value']:>14.5g}{qb['value']:>14.5g}"
+                      f"{rel(qa['value'], qb['value']):>11.2e}")
+        print(f"largest relative stream difference (T, P, F, x): {worst:.2e}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

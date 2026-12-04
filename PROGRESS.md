@@ -260,4 +260,5 @@ Template:
 - Done: `CITATION.cff`, `.zenodo.json`, README "Cite" section, D041.
 - Tests: metadata only; JSON parsed; no code change.
 - PR: agent/zenodo-doi.
-- Next / blockers: maintainer grants Zenodo access to the open-processdesign org and turns the repo on in Zenodo; then release v0.1.3 → DOI → README badge.
+- Result: maintainer granted Zenodo org access; repo enabled; v0.1.3 released (PR #54) → concept DOI 10.5281/zenodo.24826381, v0.1.3 DOI 10.5281/zenodo.24826382; README badge.
+- Next / blockers: add the DOI as a work on the maintainer's ORCID.

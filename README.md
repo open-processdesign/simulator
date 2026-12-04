@@ -1,5 +1,7 @@
 # Open Process Design — Simulator
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24826381.svg)](https://doi.org/10.5281/zenodo.24826381)
+
 An open-source, web-based, general-purpose chemical process simulator.
 Open a link, build any flowsheet, run it, read the results — no installation, no license fee.
 
@@ -104,7 +106,8 @@ and nothing merges without review and passing tests.
 ## Cite
 
 If you use the simulator in coursework, teaching or a paper, please cite it. GitHub's **Cite this repository** button
-(from [CITATION.cff](CITATION.cff)) gives APA and BibTeX. Each release is archived on Zenodo with a DOI.
+(from [CITATION.cff](CITATION.cff)) gives APA and BibTeX. Each release is archived on Zenodo: [10.5281/zenodo.24826381](https://doi.org/10.5281/zenodo.24826381)
+(all versions; v0.1.3 is [10.5281/zenodo.24826382](https://doi.org/10.5281/zenodo.24826382)).
 
 ## License
 

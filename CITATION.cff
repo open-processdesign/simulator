@@ -14,6 +14,7 @@ authors:
 repository-code: "https://github.com/open-processdesign/simulator"
 url: "https://open-processdesign.github.io/simulator/"
 license: GPL-3.0-only
+doi: "10.5281/zenodo.24826381"
 version: "0.1.3"
 date-released: "2026-12-04"
 keywords:

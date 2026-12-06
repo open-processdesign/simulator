@@ -6,10 +6,13 @@ import { ThermoPage } from "@/pages/ThermoPage";
 import { FlowsheetPage } from "@/flowsheet/FlowsheetPage";
 import { ResultsPage } from "@/results/ResultsPage";
 import { stepFromHash, type Step } from "@/steps";
+import { ShareBanner } from "@/components/ShareBanner";
+import { useFlowsheet } from "@/state/FlowsheetProvider";
 
 export function App() {
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
+  const { readOnly } = useFlowsheet();
 
   useEffect(() => {
     const onHashChange = () => setStep(stepFromHash(window.location.hash));
@@ -20,9 +23,10 @@ export function App() {
   return (
     <div className="flex h-full flex-col">
       <TopBar step={step} onStepChange={setStep} />
+      <ShareBanner />
       <main className="flex-1 overflow-auto">
-        {step === "components" ? <ComponentsPage />
-          : step === "thermo" ? <ThermoPage />
+        {step === "components" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ComponentsPage /></fieldset>
+          : step === "thermo" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ThermoPage /></fieldset>
           : step === "results" ? <ResultsPage />
           : <FlowsheetPage />}
       </main>

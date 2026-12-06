@@ -90,6 +90,7 @@ from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResu
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnError, solve_column
 from . import hx_geometry
+from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
@@ -135,6 +136,8 @@ _KIJ_TABLE = {"PR": "ChemSep PR"}
 _PROFILE = "__profile__"
 # Key a unit solver may add with a list of warning issues (the last solve of a unit wins).
 _WARNINGS = "__warnings__"
+# Key a unit solver may add with its solution trace (moved to results.traces, T130).
+_TRACE = "__trace__"
 
 # Flow below this is treated as an empty stream (mol/s).
 _ZERO_FLOW = 1e-12
@@ -683,6 +686,7 @@ class ReferenceAdapter:
         states: dict[str, _State] = {}
         unit_results: dict[str, dict[str, dict[str, Any]]] = {}
         profiles: dict[str, dict[str, Any]] = {}
+        traces: dict[str, dict[str, Any]] = {}
         unit_warnings: dict[str, list[Issue]] = {}
 
         def solve_unit(uid: str) -> Issue | None:
@@ -703,6 +707,9 @@ class ReferenceAdapter:
             if profile is not None:
                 profiles[uid] = profile
             unit_warnings[uid] = results.pop(_WARNINGS, [])
+            found = results.pop(_TRACE, None)
+            if found is not None:
+                traces[uid] = found
             if results:
                 unit_results[uid] = results
             return None
@@ -727,6 +734,7 @@ class ReferenceAdapter:
             "streams": {sid: _state_out(st, th.ids) for sid, st in states.items()},
             "units": unit_results,
             **({"profiles": profiles} if profiles else {}),
+            **({"traces": traces} if traces else {}),
         }
         return SimulationResult(True, out, issues, self.name, self.version())
 
@@ -1207,9 +1215,26 @@ def _solve_mixer(u, inlets, outs, th, fs):
     zs = [sum(s.F * s.zs[k] for s in flowing) / F for k in range(n)]  # type: ignore[index]
     H = sum(s.F * s.H for s in flowing) / F  # type: ignore[operator]
     state = th.flash(zs, P=P, H=H)
+    names = _inlet_names(u, fs)
+    rows = [(names.get(port, port), st) for port, st in inlets.items()]
+    steps = [
+        _tr.step("mixer.material_balance", {"molar_flow": _tr.q(F, "mol/s")},
+                 _tr.table([("molar_flow", "mol/s")], [(sid, [st.F]) for sid, st in rows])),
+        _tr.step("mixer.composition", None,
+                 _tr.table([("mole_fraction", "1")], [(cid, [z]) for cid, z in zip(th.ids, zs)])),
+        _tr.step("mixer.energy_balance", {"enthalpy_out": _tr.q(H, "J/mol")},
+                 _tr.table([("molar_flow", "mol/s"), ("enthalpy", "J/mol")],
+                           [(sid, [st.F, st.H if st.H is not None else 0.0]) for sid, st in rows])),
+        _tr.step("mixer.pressure_spec" if "pressure" in u.specs else "mixer.pressure_lowest",
+                 {"pressure": _tr.q(P, "Pa")}),
+        _tr.step("common.flash_ph", {"pressure": _tr.q(P, "Pa"), "enthalpy_out": _tr.q(H, "J/mol"),
+                                     "temperature": _tr.q(state.T, "K"),
+                                     "vapor_fraction": _tr.q(state.VF or 0.0, "1")}),
+    ]
     return {"out": _scaled(state, F)}, {
         "temperature": _q(state.T, "K"),
         "pressure": _q(P, "Pa"),
+        _TRACE: _tr.trace(steps, ["felder"]),
     }
 
 
@@ -1218,8 +1243,17 @@ def _solve_splitter(u, inlets, outs, th, fs):
     fractions = {p: u.specs[f"split_{p}"].value for p in outs if f"split_{p}" in u.specs}
     rest = [p for p in outs if p not in fractions][0]
     fractions[rest] = max(0.0, 1.0 - sum(fractions.values()))
+    steps = [
+        _tr.step("splitter.fractions", {"molar_flow": _tr.q(feed.F, "mol/s")},
+                 _tr.table([("fraction", "1"), ("molar_flow", "mol/s")],
+                           [(outs[p], [f, feed.F * f]) for p, f in fractions.items()])),
+        _tr.step("splitter.rest", {"fraction": _tr.q(fractions[rest], "1")}),
+        _tr.step("splitter.same_state", {"temperature": _tr.q(feed.T, "K"),
+                                         "pressure": _tr.q(feed.P, "Pa")}),
+    ]
     return {p: _scaled(feed, feed.F * f) for p, f in fractions.items()}, {
-        f"split_{p}": _q(f, "1") for p, f in fractions.items()
+        **{f"split_{p}": _q(f, "1") for p, f in fractions.items()},
+        _TRACE: _tr.trace(steps, ["felder"]),
     }
 
 
@@ -1241,13 +1275,17 @@ def _solve_heater(u, inlets, outs, th, fs):
     if feed.F <= _ZERO_FLOW:
         T = u.specs["temperature"].value if "temperature" in u.specs else feed.T
         return {"out": _empty(T, P)}, {"duty": _q(0.0, "W")}
-    out = _scaled(th.flash(feed.zs, **_thermal_spec(u, feed, P)), feed.F)  # type: ignore[arg-type]
+    spec = _thermal_spec(u, feed, P)
+    out = _scaled(th.flash(feed.zs, **spec), feed.F)  # type: ignore[arg-type]
     duty = feed.F * (out.H - feed.H)  # type: ignore[operator]
+    steps = [_pressure_step(u, feed.P, P), _spec_step(spec, feed, out.T, out.VF, out.H),
+             _energy_step(feed, out.H, duty)]  # type: ignore[arg-type]
     return {"out": out}, {
         "duty": _q(duty, "W"),
         "temperature": _q(out.T, "K"),
         "pressure": _q(P, "Pa"),
         "vapor_fraction": _q(out.VF, "1"),
+        _TRACE: _tr.trace(steps, ["felder"]),
     }
 
 
@@ -1273,7 +1311,8 @@ def _solve_flash(u, inlets, outs, th, fs):
     if feed.F <= _ZERO_FLOW:
         T = u.specs["temperature"].value if "temperature" in u.specs else feed.T
         return {"vapor": _empty(T, P), "liquid": _empty(T, P)}, {"duty": _q(0.0, "W")}
-    res = th.flash_raw(feed.zs, **_thermal_spec(u, feed, P))  # type: ignore[arg-type]
+    spec = _thermal_spec(u, feed, P)
+    res = th.flash_raw(feed.zs, **spec)  # type: ignore[arg-type]
     overall = _State(res.T, res.P, 1.0, feed.zs, res.H(), _vapor_fraction(res))
     vap, liq = th.split_phases(res)
     outlets = {
@@ -1286,7 +1325,71 @@ def _solve_flash(u, inlets, outs, th, fs):
         "temperature": _q(overall.T, "K"),
         "pressure": _q(P, "Pa"),
         "vapor_fraction": _q(overall.VF, "1"),
+        _TRACE: _flash_trace(u, feed, P, spec, overall, vap, liq, duty, th),
     }
+
+
+def _inlet_names(u: Unit, fs: Flowsheet) -> dict[str, str]:
+    """Inlet port → stream id, for traces."""
+    return {s.to.port: s.id for s in fs.streams if s.to.unit == u.id}
+
+
+def _pressure_step(u: Unit, P_in: float, P: float) -> dict[str, Any]:
+    key = ("common.pressure_spec" if "pressure" in u.specs
+           else "common.pressure_drop" if "pressure_drop" in u.specs else "common.pressure_same")
+    return _tr.step(key, {"pressure_in": _tr.q(P_in, "Pa"), "pressure_drop": _tr.q(P_in - P, "Pa"),
+                          "pressure": _tr.q(P, "Pa")})
+
+
+def _spec_step(spec: dict[str, float], feed: _State, T: float, VF: float | None,
+               H: float) -> dict[str, Any]:
+    """The P–T, P–H or P–VF flash that fixes the outlet state of a heater or flash."""
+    result = {"temperature": _tr.q(T, "K"), "vapor_fraction": _tr.q(VF or 0.0, "1"),
+              "enthalpy_out": _tr.q(H, "J/mol")}
+    if "T" in spec:
+        return _tr.step("common.flash_pt", {"pressure": _tr.q(spec["P"], "Pa"), **result})
+    if "VF" in spec:
+        return _tr.step("common.flash_pvf", {"pressure": _tr.q(spec["P"], "Pa"), **result})
+    return _tr.step("common.flash_duty", {
+        "duty": _tr.q(feed.F * (spec["H"] - feed.H), "W"),  # type: ignore[operator]
+        "molar_flow": _tr.q(feed.F, "mol/s"), "enthalpy_in": _tr.q(feed.H or 0.0, "J/mol"),
+        "pressure": _tr.q(spec["P"], "Pa"), **result})
+
+
+def _energy_step(feed: _State, H_out: float, duty: float) -> dict[str, Any]:
+    return _tr.step("common.energy_balance", {
+        "molar_flow": _tr.q(feed.F, "mol/s"), "enthalpy_in": _tr.q(feed.H or 0.0, "J/mol"),
+        "enthalpy_out": _tr.q(H_out, "J/mol"), "duty": _tr.q(duty, "W")})
+
+
+def _flash_trace(u: Unit, feed: _State, P: float, spec: dict[str, float], overall: _State,
+                 vap: _State | None, liq: _State | None, duty: float, th: _Thermo) -> dict[str, Any]:
+    """Pressure, phase-equilibrium state, K-values, Rachford–Rice, balances (T130)."""
+    steps = [_pressure_step(u, feed.P, P),
+             _spec_step(spec, feed, overall.T, overall.VF, overall.H)]  # type: ignore[arg-type]
+    family = _tr.k_value_family(th.package)
+    VF = overall.VF or 0.0
+    if vap is not None and liq is not None:
+        idx = [k for k, z in enumerate(feed.zs or []) if z > 0 and liq.zs[k] > 0 and vap.zs[k] > 0]  # type: ignore[index]
+        ks = [vap.zs[k] / liq.zs[k] for k in idx]  # type: ignore[index]
+        zs = [feed.zs[k] for k in idx]  # type: ignore[index]
+        steps.append(_tr.step(f"flash.k_values_{family}", None, _tr.table(
+            [("z", "1"), ("x", "1"), ("y", "1"), ("K", "1")],
+            [(th.ids[k], [feed.zs[k], liq.zs[k], vap.zs[k], K])  # type: ignore[index]
+             for k, K in zip(idx, ks)])))
+        rows, beta = _tr.rachford_rice(zs, ks)
+        if beta is not None:
+            steps.append(_tr.step("flash.rachford_rice", {"vapor_fraction": _tr.q(beta, "1")},
+                                  _tr.table([("beta", "1"), ("f", "1"), ("df", "1")], rows)))
+    else:
+        steps.append(_tr.step("flash.single_phase_vapor" if VF >= 1 else "flash.single_phase_liquid",
+                              {"vapor_fraction": _tr.q(VF, "1")}))
+    steps.append(_tr.step("flash.material_balance", {
+        "molar_flow": _tr.q(feed.F, "mol/s"), "vapor_fraction": _tr.q(VF, "1"),
+        "vapor_flow": _tr.q(feed.F * VF, "mol/s"), "liquid_flow": _tr.q(feed.F * (1 - VF), "mol/s")}))
+    steps.append(_energy_step(feed, overall.H, duty))  # type: ignore[arg-type]
+    refs = ["felder", "seader_flash", "rachford_rice", _tr.PACKAGE_REFERENCES.get(th.package, "")]
+    return _tr.trace(steps, [r for r in refs if r])
 
 
 def _pressure_up(u: Unit, P_in: float) -> float:

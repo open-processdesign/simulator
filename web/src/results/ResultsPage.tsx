@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { fileName } from "@/state/persistence";
 import { downloadText, resultsCsv } from "./csv";
 import { ProfileCharts } from "./ProfileChart";
+import { TraceSection } from "./TraceView";
 
 /** Step 5: stream table, unit results and messages of the last run. */
 export function ResultsPage() {
@@ -102,6 +103,10 @@ export function ResultsPage() {
                   ))}
                 </div>
               </section>
+
+              {run.results.traces && Object.keys(run.results.traces).length > 0 && (
+                <TraceSection traces={run.results.traces} doc={doc} />
+              )}
 
               {run.results.profiles && Object.keys(run.results.profiles).length > 0 && (
                 <section className="flex flex-col gap-3">

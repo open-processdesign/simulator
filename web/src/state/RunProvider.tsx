@@ -13,6 +13,19 @@ export interface RunResults {
   units: Record<string, Record<string, Quantity>>;
   /** Values along a unit, e.g. per column stage (optional). */
   profiles?: Record<string, Profile>;
+  /** How the engine solved each unit, step by step (optional, T130). */
+  traces?: Record<string, Trace>;
+}
+
+export interface TraceStep {
+  key: string;
+  values?: Record<string, Quantity>;
+  table?: { columns: { name: string; unit: string }[]; rows: { label: string; values: number[] }[] };
+}
+
+export interface Trace {
+  references?: string[];
+  steps: TraceStep[];
 }
 
 export interface Profile {

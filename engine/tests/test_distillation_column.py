@@ -109,6 +109,29 @@ def test_rigorous_column_reproduces_the_shortcut_design():
     assert rig["units"]["T-1"]["condenser_duty"]["value"] == pytest.approx(c["condenser_duty"]["value"], rel=0.05)
 
 
+def test_partial_condenser_balances_vapour_distillate_and_liquid_reflux():
+    doc = column_doc(options={"condenser_type": "partial"})
+    th = _Thermo(load(doc))
+    z, F, P = [0.4, 0.6], 100, 150000
+    H_feed = th.flash(z, P=P, VF=0.0).H
+    stages = solve_column(th, z, F, H_feed, P, 20, 10, 2.4, 40, partial_condenser=True)
+    assert stages.V[0] == pytest.approx(40)
+    assert stages.L[0] == pytest.approx(2.4 * 40)
+    for i in range(2):
+        assert stages.V[1] * stages.y[1][i] == pytest.approx(
+            stages.L[0] * stages.x[0][i] + stages.V[0] * stages.y[0][i], abs=1e-5)
+        assert F * z[i] == pytest.approx(stages.D * stages.y[0][i] + stages.B * stages.x[-1][i], abs=1e-5)
+    assert stages.Qc < 0
+    assert stages.V[1] * stages.HV[1] + stages.Qc == pytest.approx(
+        stages.L[0] * stages.HL[0] + stages.D * stages.HV[0], abs=0.1)
+    assert F * H_feed + stages.Qc + stages.Qr == pytest.approx(
+        stages.D * stages.HV[0] + stages.B * stages.HL[-1], abs=0.1)
+    distillate = solve(doc)["streams"]["S2"]
+    assert distillate["vapor_fraction"]["value"] == 1
+    assert distillate["mole_fractions"]["benzene"] == pytest.approx(stages.y[0][0], abs=1e-6)
+    assert stages.y[0][0] > stages.x[0][0]
+
+
 def test_more_reflux_gives_purer_distillate():
     lo = solve(column_doc(R=1.8))["streams"]["S2"]["mole_fractions"]["benzene"]
     hi = solve(column_doc(R=4.0))["streams"]["S2"]["mole_fractions"]["benzene"]

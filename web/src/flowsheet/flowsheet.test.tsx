@@ -52,6 +52,15 @@ describe("side panel", () => {
     await i18n.changeLanguage("en");
   });
 
+  it("selects a partial condenser on the rigorous column", async () => {
+    const doc = { ...emptyFlowsheet("column"), units: [{ id: "COL", type: "distillation_column" }] };
+    renderWithApp(<><SidePanel selection={{ kind: "unit", id: "COL" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);
+    const condenser = screen.getByRole("combobox", { name: "Condenser type" });
+    expect(condenser).toHaveValue("total");
+    await userEvent.setup().selectOptions(condenser, "partial");
+    expect(currentDoc().units[0].options?.condenser_type).toBe("partial");
+  });
+
   it("edits flash specs as exclusive choices", async () => {
     const user = userEvent.setup();
     renderWithApp(<><SidePanel selection={{ kind: "unit", id: "F-1" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, flashDrum());

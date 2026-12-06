@@ -419,6 +419,12 @@ Template:
 - Tests: `npm test` (86, incl. new `assignment.test.tsx`: tolerance window, near-zero absolute tolerance, no value in the file, student file build, lock rules, builder link, student pass/fail view) and `npm run build` in `web/`; `pytest -q` in `engine/` (303, incl. the schema/model test).
 - Next / blockers: T132 report export.
 
+## 2026-12-07 — ChatGPT — T115A
+
+- Added an equilibrium partial condenser with vapour distillate and liquid reflux to the rigorous column.
+- Verified condenser and full-column material and energy balances in the benzene–toluene example.
+- **Next / blockers:** Review #96. Multiple feeds, side draws, pumparounds, reboiler variants and purity or recovery constraints remain under T115.
+
 ## 2026-12-06 — Claude — T132 report export
 - Done: *Report (PDF)* and *Report (Word)* on the Results view: process, date, property method, engine and version, status, disclaimer, components, flowsheet drawing (static SVG from the canvas symbols), stream table, unit results and messages, in the current language and unit set (D053). New dependency `docx` 9.16.2 (MIT), lazy-loaded.
 - Tests: `npm test` (89, incl. new `report.test.ts`: unit-set and Turkish formatting, figure contents and escaping, HTML and .docx output) and `npm run build` in `web/`. Checked the HDA loop example: printed to PDF with headless Chrome and opened the .docx with python-docx.

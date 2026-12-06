@@ -105,7 +105,8 @@
           "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } }
         },
         "profiles": { "type": "object", "additionalProperties": { "$ref": "#/$defs/profile" } },
-        "study": { "type": "object" }
+        "study": { "type": "object" },
+        "traces": { "type": "object", "additionalProperties": { "$ref": "#/$defs/trace" } }
       }
     },
     "layout": {
@@ -141,6 +142,20 @@
         "axis": { "type": "object", "additionalProperties": false, "required": ["name", "unit", "values"],
           "properties": { "name": { "type": "string" }, "unit": { "type": "string" }, "values": { "type": "array", "items": { "type": "number" } } } },
         "series": { "type": "object", "additionalProperties": { "$ref": "#/$defs/series" } } } },
+    "trace": { "type": "object", "additionalProperties": false, "required": ["steps"],
+      "description": "How the engine solved a unit (T130): ordered steps, each a key for the equation and text in the app, the numbers used and an optional table (per component or per iteration).",
+      "properties": {
+        "references": { "type": "array", "items": { "type": "string" } },
+        "steps": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["key"],
+          "properties": {
+            "key": { "type": "string" },
+            "values": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },
+            "table": { "type": "object", "additionalProperties": false, "required": ["columns", "rows"],
+              "properties": {
+                "columns": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "unit"],
+                  "properties": { "name": { "type": "string" }, "unit": { "type": "string" } } } },
+                "rows": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["label", "values"],
+                  "properties": { "label": { "type": "string" }, "values": { "type": "array", "items": { "type": "number" } } } } } } } } } } } },
     "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" },
     "port": {
       "type": "object",

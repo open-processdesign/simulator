@@ -152,6 +152,34 @@ class Study(_Strict):
     sensitivity: SensitivitySpec | None = None
 
 
+class TraceColumn(_Strict):
+    name: str
+    unit: str
+
+
+class TraceRow(_Strict):
+    label: str
+    values: list[float]
+
+
+class TraceTable(_Strict):
+    columns: list[TraceColumn]
+    rows: list[TraceRow]
+
+
+class TraceStep(_Strict):
+    key: str
+    values: dict[str, Quantity] = Field(default_factory=dict)
+    table: TraceTable | None = None
+
+
+class Trace(_Strict):
+    """How the engine solved a unit (T130): ordered steps with the numbers it used."""
+
+    references: list[str] = Field(default_factory=list)
+    steps: list[TraceStep]
+
+
 class Results(_Strict):
     engine: str | None = None
     engine_version: str | None = None
@@ -161,6 +189,7 @@ class Results(_Strict):
     units: dict[str, dict[str, Quantity]] = Field(default_factory=dict)
     profiles: dict[str, Profile] = Field(default_factory=dict)
     study: dict[str, Any] | None = None
+    traces: dict[str, Trace] = Field(default_factory=dict)
 
 
 class Position(BaseModel):

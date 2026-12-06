@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { UNITS } from "./catalog";
-import { SYMBOLS, SYMBOL_SIZE, UnitSymbol, handleOffset } from "./icons";
+import { SYMBOLS, SYMBOL_SIZE, UnitSymbol, VARIANTS, handleOffset, symbolKey } from "./icons";
 
 describe("equipment symbols (T103)", () => {
   it("has a symbol for every unit type in the catalogue", () => {
@@ -43,5 +43,33 @@ describe("equipment symbols (T103)", () => {
   it("renders nothing for an unknown type", () => {
     const { container } = render(<UnitSymbol type="nope" />);
     expect(container.innerHTML).toBe("");
+  });
+
+  it("has variants with the same ports as their base type (T103b)", () => {
+    for (const [key, def] of Object.entries(VARIANTS)) {
+      const base = SYMBOLS[key.split(".")[0]];
+      expect(base, key).toBeDefined();
+      expect(def.ports, key).toEqual(base.ports);
+    }
+  });
+
+  it("draws a heater that removes heat as a cooler", () => {
+    const q = (value: number) => ({ value, unit: "W" });
+    expect(symbolKey({ type: "heater", specs: { duty: q(-5e4) } })).toBe("heater.cooler");
+    expect(symbolKey({ type: "heater", specs: { temperature: { value: 300, unit: "K" } } }, { duty: q(-1) })).toBe("heater.cooler");
+    expect(symbolKey({ type: "heater", specs: { duty: q(5e4) } })).toBe("heater");
+    expect(symbolKey({ type: "heater" })).toBe("heater");
+    expect(symbolKey({ type: "flash" }, { duty: q(-1) })).toBe("flash");
+    const { container } = render(<UnitSymbol type="heater.cooler" stubs />);
+    expect(container.querySelector("svg")?.getAttribute("data-symbol")).toBe("heater.cooler");
+  });
+
+  it("draws columns with condenser, reflux drum and reboiler; distillate above bottoms", () => {
+    for (const type of ["shortcut_column", "distillation_column"]) {
+      const { ports } = SYMBOLS[type];
+      expect(ports.distillate[2]).toBeLessThan(ports.bottoms[2]);
+      const { container } = render(<UnitSymbol type={type} />);
+      expect(container.querySelectorAll("circle")).toHaveLength(2); // condenser and reboiler
+    }
   });
 });

@@ -1,3 +1,4 @@
+import { symbolKey } from "./icons";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import {
   Background, Controls, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow,
@@ -64,6 +65,7 @@ function FlowsheetEditor() {
           selected: selection?.kind === "unit" && selection.id === u.id,
           data: {
             unitType: u.type,
+            symbol: symbolKey(u, results?.units[u.id]),
             label: u.label,
             status: results && unitStatus(u.id, doc, issues) === "ok" ? "solved" : unitStatus(u.id, doc, issues),
           },

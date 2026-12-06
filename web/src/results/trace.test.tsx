@@ -1,0 +1,85 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import i18n from "@/i18n";
+import en from "../../locales/en.json";
+import tr from "../../locales/tr.json";
+import type { EngineClient } from "@/engine/client";
+import type { EngineResult } from "@/engine/bootstrap";
+import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
+import { fakeEngine, renderWithApp } from "@/test/render";
+import { ResultsPage } from "./ResultsPage";
+import { TRACE_STEPS } from "./traceCatalog";
+
+const doc: Flowsheet = {
+  ...emptyFlowsheet("t"),
+  components: [{ id: "benzene", name: "benzene", cas: "71-43-2" }, { id: "toluene", name: "toluene", cas: "108-88-3" }],
+  units: [{ id: "FEED-1", type: "feed" }, { id: "F-1", type: "flash" }, { id: "H-1", type: "heater" }],
+  streams: [],
+};
+
+const q = (value: number, unit: string) => ({ value, unit });
+// Numbers below only exercise the display; real numbers always come from the engine.
+const solved: EngineResult = {
+  converged: true, engine: "reference", engine_version: "opd-reference 0.1",
+  document: { results: {
+    engine: "reference", engine_version: "opd-reference 0.1", converged: true, streams: {},
+    units: { "F-1": { duty: q(1653369, "W") } },
+    traces: {
+      "F-1": { references: ["rachford_rice"], steps: [
+        { key: "common.pressure_spec", values: { pressure_in: q(101325, "Pa"), pressure_drop: q(0, "Pa"), pressure: q(101325, "Pa") } },
+        { key: "flash.k_values_eos", table: { columns: [{ name: "z", unit: "1" }, { name: "K", unit: "1" }],
+          rows: [{ label: "benzene", values: [0.5, 1.5308] }, { label: "toluene", values: [0.5, 0.6376] }] } },
+        { key: "flash.rachford_rice", values: { vapor_fraction: q(0.4376, "1") }, table: {
+          columns: [{ name: "beta", unit: "1" }, { name: "f", unit: "1" }],
+          rows: [{ label: "1", values: [0.5, -0.01158] }, { label: "2", values: [0.4377, -1.67e-5] }] } },
+      ] },
+      "H-1": { steps: [{ key: "common.energy_balance", values: { duty: q(5000, "W") } }] },
+    },
+  } },
+  issues: [],
+};
+
+const engine = (): EngineClient => ({ ...fakeEngine(), simulate: async () => ({ result: solved, ms: 5 }) });
+
+describe("show the calculation (T130)", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
+    window.location.hash = "";
+  });
+
+  it("shows each step with its equation, values, tables and sources, per unit", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<ResultsPage />, doc, engine);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    expect(await screen.findByRole("heading", { name: "Show the calculation" })).toBeInTheDocument();
+
+    const panel = screen.getByRole("tabpanel", { name: "Calculation of F-1" });
+    expect(within(panel).getByRole("heading", { name: "3. Rachford–Rice equation" })).toBeInTheDocument();
+    expect(within(panel).getByText(/f\(β\) = Σ_i z_i \(K_i − 1\)/)).toBeInTheDocument();
+    const kTable = within(panel).getByRole("table", { name: "K-values (equation of state)" });
+    expect(within(within(kTable).getByRole("row", { name: /benzene/ })).getAllByRole("cell").map((c) => c.textContent))
+      .toEqual(["0.5000", "1.5308"]);
+    const rr = within(panel).getByRole("table", { name: "Rachford–Rice equation" });
+    expect(within(rr).getByText("-1.670e-5")).toBeInTheDocument(); // small residuals in scientific notation
+    expect(within(panel).getByText("Rachford & Rice, J. Pet. Technol. 4 (1952) 19")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: /H-1/ }));
+    const heater = screen.getByRole("tabpanel", { name: "Calculation of H-1" });
+    expect(within(heater).getByText("Q = F · (h_out − h_in)")).toBeInTheDocument();
+    expect(within(heater).getByText("5,000")).toBeInTheDocument();
+  });
+
+  it("has a title and text in both languages for every step in the catalog", () => {
+    type Steps = Record<string, Record<string, { title: string; text: string }>>;
+    for (const locale of [en, tr]) {
+      const steps = (locale as unknown as { trace: { steps: Steps } }).trace.steps;
+      for (const key of Object.keys(TRACE_STEPS)) {
+        const [group, name] = key.split(".");
+        expect(steps[group]?.[name]?.title, `${key}`).toBeTruthy();
+        expect(steps[group]?.[name]?.text, `${key}`).toBeTruthy();
+      }
+    }
+  });
+});

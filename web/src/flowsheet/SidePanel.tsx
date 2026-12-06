@@ -10,6 +10,9 @@ import type { Flowsheet, Stream, Unit } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { specUnit, unitDef, type SpecGroup } from "./catalog";
 import { issuesForUnit } from "./useIssues";
+import { UnitHints } from "./UnitHints";
+import { GoalCard } from "@/goals/DesignGoals";
+import { goalFor } from "@/goals/goals";
 
 import type { Selection } from "@/state/SelectionProvider";
 
@@ -23,6 +26,7 @@ export function SidePanel({ selection, issues, onDeleted }: {
   const { doc } = useFlowsheet();
   const unit = selection?.kind === "unit" ? doc.units.find((u) => u.id === selection.id) : undefined;
   const stream = selection?.kind === "stream" ? doc.streams.find((s) => s.id === selection.id) : undefined;
+  const goal = goalFor(doc);
 
   return (
     <aside
@@ -34,7 +38,10 @@ export function SidePanel({ selection, issues, onDeleted }: {
       ) : stream ? (
         <StreamPanel stream={stream} onDeleted={onDeleted} />
       ) : (
-        <p className="text-sm text-muted">{t("flowsheet.panel_empty")}</p>
+        <>
+          {goal && <GoalCard goal={goal} doc={doc} />}
+          <p className="text-sm text-muted">{t("flowsheet.panel_empty")}</p>
+        </>
       )}
     </aside>
   );
@@ -68,6 +75,8 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
           className="h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text"
         />
       </label>
+
+      <UnitHints type={unit.type} />
 
       {def?.groups.map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}`} unit={unit} group={g} />)}
       {unit.type === "splitter" && <SplitterEditor unit={unit} />}

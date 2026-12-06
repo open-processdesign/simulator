@@ -1,0 +1,67 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import i18n from "@/i18n";
+import { EXAMPLES } from "@/examples";
+import { emptyFlowsheet, type Component, type Flowsheet } from "@/opd/types";
+import { renderWithApp } from "@/test/render";
+import { ThermoPage } from "@/pages/ThermoPage";
+import { classify, elements, maxPressure, suggestPackage } from "./suggest";
+
+const c = (name: string, cas: string, formula?: string): Component => ({ id: name, name, cas, formula });
+const methanol = c("methanol", "67-56-1", "CH4O");
+const water = c("water", "7732-18-5", "H2O");
+const benzene = c("benzene", "71-43-2", "C6H6");
+const toluene = c("toluene", "108-88-3", "C7H8");
+const hydrogen = c("hydrogen", "1333-74-0", "H2");
+
+describe("property-method suggestion rules (T101)", () => {
+  it("parses formulas and classifies component families", () => {
+    expect(elements("C2H6O")).toEqual({ C: 2, H: 6, O: 1 });
+    expect(classify(benzene)).toBe("hydrocarbon");
+    expect(classify(methanol)).toBe("polar");
+    expect(classify(water)).toBe("water");
+    expect(classify(hydrogen)).toBe("light_gas");
+    expect(classify(c("sodium chloride", "7647-14-5", "ClNa"))).toBe("electrolyte");
+    // Formula looked up in the component index by CAS when the document has none.
+    expect(classify(c("toluene", "108-88-3"))).toBe("hydrocarbon");
+  });
+
+  it("suggests an equation of state for hydrocarbons and an activity model for polar liquids", () => {
+    expect(suggestPackage([benzene, toluene])).toMatchObject({ package: "PR", reason: "nonpolar", warnings: [] });
+    expect(suggestPackage([methanol, water], 101325)).toMatchObject({ package: "NRTL", reason: "polar_liquid", warnings: [] });
+    expect(suggestPackage([methanol, water], 15e5)?.warnings).toContain("high_pressure_activity");
+    expect(suggestPackage([water, hydrogen, c("carbon dioxide", "124-38-9", "CO2")])).toMatchObject({ package: "PR", reason: "polar_gases" });
+    expect(suggestPackage([water, toluene])?.warnings).toContain("water_hydrocarbon");
+    expect(suggestPackage([water, c("sodium chloride", "7647-14-5", "ClNa")])?.warnings).toContain("electrolyte");
+    expect(suggestPackage([])).toBeNull();
+  });
+
+  it("agrees with the activity-model / equation-of-state family of the validated examples", () => {
+    const family = (p: string) => (p === "NRTL" || p === "UNIQUAC" ? "activity" : "eos");
+    for (const { file, doc } of EXAMPLES) {
+      if (doc.thermo.package === "IDEAL") continue; // utility-side water; any method is acceptable there
+      const s = suggestPackage(doc.components, maxPressure(doc))!;
+      expect(family(s.package), file).toBe(family(doc.thermo.package));
+    }
+  });
+});
+
+describe("suggestion on the Thermodynamics page", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
+  it("shows the suggestion with its reason and applies it only when asked", async () => {
+    const user = userEvent.setup();
+    const doc: Flowsheet = { ...emptyFlowsheet("t"), components: [methanol, water] };
+    renderWithApp(<ThermoPage />, doc);
+    const card = screen.getByRole("region", { name: "Suggested" });
+    expect(card).toHaveTextContent("Suggested: NRTL");
+    expect(card).toHaveTextContent("Polar components (methanol, water)");
+    expect(screen.getByRole("radio", { name: /^Peng–Robinson/ })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Use NRTL" }));
+    expect(screen.getByRole("radio", { name: /^NRTL/ })).toBeChecked();
+    expect(card).toHaveTextContent("In use");
+  });
+});

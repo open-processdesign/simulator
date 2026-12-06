@@ -8,6 +8,8 @@ import { useEngine } from "@/engine/EngineProvider";
 import type { BinaryParameterRow } from "@/engine/bootstrap";
 import type { ThermoPackage } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { suggestPackage, maxPressure } from "@/thermo/suggest";
+import { ThermoSuggestion } from "@/thermo/ThermoSuggestion";
 
 /** Property methods offered in the demo; must match the reference engine's capabilities. */
 const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
@@ -32,10 +34,17 @@ export function ThermoPage() {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
   const pkg = doc.thermo.package;
+  const rows = useBinaryRows();
+  const suggestion = suggestPackage(doc.components, maxPressure(doc));
+  const columns = COLUMNS[pkg];
+  const missingPairs = rows && columns ? pairs(rows, columns).filter((p) => p.source === "missing").length : 0;
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8">
       <h1 className="font-display text-2xl font-medium">{t("pages.thermo.title")}</h1>
+
+      {suggestion && <ThermoSuggestion suggestion={suggestion} current={pkg} missingPairs={missingPairs}
+        onUse={(id) => dispatch({ type: "set_package", package: id })} />}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{t("thermo.package_label")}</legend>
@@ -62,6 +71,9 @@ export function ThermoPage() {
                 <span className="text-sm font-medium">
                   {t(`thermo.packages.${id}.name`)}
                   {!available && <span className="ml-2 text-xs font-normal text-muted">{t("thermo.coming_later")}</span>}
+                  {suggestion?.package === id && (
+                    <span className="ml-2 rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-normal text-accent">{t("thermo.suggest.badge")}</span>
+                  )}
                 </span>
                 <span className="text-xs text-muted">{t(`thermo.packages.${id}.hint`)}</span>
               </span>
@@ -70,7 +82,7 @@ export function ThermoPage() {
         </div>
       </fieldset>
 
-      <BinaryParameters />
+      <BinaryParameters rows={rows} />
     </div>
   );
 }
@@ -116,14 +128,13 @@ function pairs(rows: BinaryParameterRow[], columns: Column[]): Pair[] {
   return out;
 }
 
-function BinaryParameters() {
-  const { t, i18n } = useTranslation();
-  const { doc, dispatch } = useFlowsheet();
+/** Binary-parameter rows of the current property method from the engine (null while loading). */
+function useBinaryRows(): BinaryParameterRow[] | null {
+  const { doc } = useFlowsheet();
   const { status, client } = useEngine();
   const [rows, setRows] = useState<BinaryParameterRow[] | null>(null);
-  const pkg = doc.thermo.package;
   const n = doc.components.length;
-  const columns = COLUMNS[pkg];
+  const columns = COLUMNS[doc.thermo.package];
 
   useEffect(() => {
     if (!columns || n < 2 || status.state !== "ready" || !client) {
@@ -139,6 +150,16 @@ function BinaryParameters() {
       alive = false;
     };
   }, [client, status.state, columns, n, doc.components, doc.thermo]);
+  return rows;
+}
+
+function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
+  const { t, i18n } = useTranslation();
+  const { doc, dispatch } = useFlowsheet();
+  const { status } = useEngine();
+  const pkg = doc.thermo.package;
+  const n = doc.components.length;
+  const columns = COLUMNS[pkg];
 
   const name = (id: string) => doc.components.find((c) => c.id === id)?.name ?? id;
   const grouped = rows && columns ? pairs(rows, columns) : null;

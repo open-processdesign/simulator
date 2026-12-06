@@ -109,7 +109,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T133 | **Share by link.** Compressed OPD document in the URL (small cases) or a stored file; opens read-only or as a copy; no accounts. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T134 | **First-run tour.** Guided tour on an example process, skippable, remembered per browser, EN/TR. | T104 | done (Claude, maintainer-approved 6 Dec 2026) |
 | T135 | **Outreach plan.** Fill `docs/POSITIONING.md` with the maintainer's plan (universities, instructors, paper/conference, GitHub). | – | done (maintainer-requested 4 Dec 2026) |
-| T136 | **Sustainability.** GitHub Sponsors page, a note for department support, host cost estimate; core stays serverless. | – | blocked — waiting for the maintainer |
+| T136 | **Sustainability.** GitHub Sponsors page, a note for department support, host cost estimate; core stays serverless. | – | done (Claude, docs; the Sponsors profile itself needs the maintainer, see `docs/SUSTAINABILITY.md`) |
 
 ## M2 / M3 — later (to be detailed after the demo)
 - Done in M2: rigorous column (T14), kinetic reactors (T17), equilibrium reactor (T18), HX rating (T20), unit sets, CSV export, docs (T19), UNIQUAC (T21), zoned HX (T22).

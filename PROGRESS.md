@@ -428,3 +428,8 @@ Template:
 - Done: first-visit card offers a five-step tour on the flash-drum example (canvas, Components, Thermodynamics, Run, Results), each step opening its view and outlining its element; skippable, remembered per browser, restartable from the File menu, EN/TR (D054).
 - Tests: `npm test` (92, incl. new `tour.test.tsx`: offered once, skip remembered, steps and highlights, finish, restart in Turkish) and `npm run build` in `web/`.
 - Next / blockers: T136 sustainability notes, then T103b symbol variants.
+
+## 2026-12-06 — Claude — T136 sustainability
+- Done: `docs/SUSTAINABILITY.md`: principles (serverless core, optional paid add-ons), running-cost table and estimate (€0 with Oracle Always Free, about €72–126 a year with Hetzner CAX11–CAX21 before VAT and IPv4), funding sources, GitHub Sponsors setup steps and tiers for the maintainer, a `FUNDING.yml` to add after approval, and a department request template in English and Turkish (D055).
+- Tests: docs only.
+- Next / blockers: the maintainer sets up the Sponsors profile; then add `.github/FUNDING.yml` and a README section. Next task: T103b symbol variants.

@@ -409,6 +409,12 @@ Template:
 - Tests: `pytest -q` in `engine/` (302, incl. new `test_trace.py`: K = y/x against the outlet streams, Rachford–Rice root = engine vapour fraction, balances = unit results, schema and model, single-phase case, closed-form binary root, every step key has an equation); `npm test` (72, incl. new `trace.test.tsx`) and `npm run build` in `web/`. A live screenshot was not possible here (the Pyodide CDN is blocked in this sandbox).
 - Next / blockers: traces for valve, pump, compressor, heat exchanger, reactors and columns can follow with the same format. Next task: T133 share by link, because T131 instructor mode depends on it; then T131.
 
+## 2026-12-06 — ChatGPT — T120
+
+- Added heat-cascade targets and composite curves to Results using solved heaters, coolers and heat-exchanger sides.
+- Tested two hand cascades, isothermal loads, extraction from solved streams and interaction with the utility targets.
+- **Next / blockers:** Review #85. The calculation uses endpoint temperatures and constant heat-capacity flow per non-isothermal duty.
+
 ## 2026-12-06 — ChatGPT — T113
 
 - Implemented an isothermal, ideal-gas Gibbs reactor using the selected species and elemental balances.

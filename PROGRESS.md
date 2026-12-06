@@ -433,3 +433,8 @@ Template:
 - Done: `docs/SUSTAINABILITY.md`: principles (serverless core, optional paid add-ons), running-cost table and estimate (€0 with Oracle Always Free, about €72–126 a year with Hetzner CAX11–CAX21 before VAT and IPv4), funding sources, GitHub Sponsors setup steps and tiers for the maintainer, a `FUNDING.yml` to add after approval, and a department request template in English and Turkish (D055).
 - Tests: docs only.
 - Next / blockers: the maintainer sets up the Sponsors profile; then add `.github/FUNDING.yml` and a README section. Next task: T103b symbol variants.
+
+## 2026-12-06 — Claude — T103b symbol variants
+- Done: columns (shortcut and rigorous) are drawn with condenser, reflux drum and reboiler, with the distillate and bottoms ports at the drum and reboiler; a heater with a negative duty (spec or last run) is drawn as a cooler. Variants come from `symbolKey` and are used on the canvas and in the report figure (D056).
+- Tests: `npm test` (95, incl. new variant tests in `symbols.test.tsx`) and `npm run build` in `web/`; rendered the symbols with headless Chrome.
+- Next / blockers: partial condenser, reboiler types and fired heater need unit options first. The approved queue (T103/T104, T130–T134, T136, T103b) is finished.

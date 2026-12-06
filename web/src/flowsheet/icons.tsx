@@ -22,12 +22,27 @@ interface SymbolDef {
 
 /** Vertical vessel with elliptical heads, x 22–42, y 10–54 (tangent lines at 16 and 48). */
 const VESSEL = "M22 16 A10 6 0 0 1 42 16 V48 A10 6 0 0 1 22 48 Z";
-/** Tall column, x 25–39, y 4–60. */
-const COLUMN = "M25 10 A7 6 0 0 1 39 10 V54 A7 6 0 0 1 25 54 Z";
-
-const TRAYS = [16, 22, 28, 34, 40, 46].map((y, i) =>
-  i % 2 === 0 ? `M25 ${y} H35` : `M29 ${y} H39`,
-).join(" ");
+/**
+ * Column drawn with its condenser and reboiler (T103b): shell x 16–28, y 9–55; overhead vapour to
+ * the condenser (circle at 44,10), reflux drum (x 38–54, y 18–26) with reflux back at y 22 and the
+ * distillate leaving its right end; bottoms liquid to the reboiler (circle at 44,52), vapour back
+ * at y 44 and the bottoms product leaving the reboiler. Every column the engines solve has both.
+ */
+const COLUMN_FULL = "M16 14 A6 5 0 0 1 28 14 V50 A6 5 0 0 1 16 50 Z";
+const TRAYS_FULL = [18, 24, 30, 36, 42, 48].map((y, i) => (i % 2 === 0 ? `M16 ${y} H24` : `M20 ${y} H28`)).join(" ");
+const OVERHEAD_AND_REBOILER = (
+  <>
+    <path d="M22 9 V4 H44 V6 M44 14 V18 M38 22 H28 M22 55 V60 H44 V56 M44 48 V44 H28" fill="none" />
+    <circle cx="44" cy="10" r="4" />
+    <path d="M41 13 L47 7" fill="none" />
+    <path d="M41 18 H51 A3 4 0 0 1 51 26 H41 A3 4 0 0 1 41 18 Z" />
+    <circle cx="44" cy="52" r="4" />
+    <path d="M41 55 L47 49" fill="none" />
+  </>
+);
+const COLUMN_PORTS: Record<string, PortPos> = {
+  in: ["left", 16, 32], distillate: ["right", 54, 22], bottoms: ["right", 48, 52],
+};
 
 export const SYMBOLS: Record<string, SymbolDef> = {
   feed: {
@@ -140,25 +155,60 @@ export const SYMBOLS: Record<string, SymbolDef> = {
     ports: { in: ["left", 10, 32], out: ["right", 54, 32] },
   },
   shortcut_column: {
-    // Column without trays drawn (shortcut model): dashed centre line.
+    // Shortcut model: no trays drawn (dashed centre line); condenser, reflux drum and reboiler.
     body: (
       <>
-        <path d={COLUMN} />
-        <path d="M32 12 V52" strokeDasharray="3 3" fill="none" />
+        <path d={COLUMN_FULL} />
+        <path d="M22 13 V51" strokeDasharray="3 3" fill="none" />
+        {OVERHEAD_AND_REBOILER}
       </>
     ),
-    ports: { in: ["left", 25, 32], distillate: ["right", 39, 12], bottoms: ["right", 39, 52] },
+    ports: COLUMN_PORTS,
   },
   distillation_column: {
     body: (
       <>
-        <path d={COLUMN} />
-        <path d={TRAYS} fill="none" />
+        <path d={COLUMN_FULL} />
+        <path d={TRAYS_FULL} fill="none" />
+        {OVERHEAD_AND_REBOILER}
       </>
     ),
-    ports: { in: ["left", 25, 32], distillate: ["right", 39, 12], bottoms: ["right", 39, 52] },
+    ports: COLUMN_PORTS,
   },
 };
+
+/**
+ * Symbol variants (T103b), keyed `type.variant`, chosen from the unit's own data by
+ * `symbolKey`. More follow when units get the options (partial condenser, kettle or
+ * thermosiphon reboiler, fired heater).
+ */
+export const VARIANTS: Record<string, SymbolDef> = {
+  // A heater that removes heat: the same exchanger circle with the heat arrow leaving it.
+  "heater.cooler": {
+    body: (
+      <>
+        <circle cx="32" cy="32" r="16" />
+        <path d="M22 38 L27 26 L32 38 L37 26 L42 38" fill="none" />
+        <path d="M32 16 V4 M28 8 L32 4 L36 8" fill="none" />
+      </>
+    ),
+    ports: { in: ["left", 16, 32], out: ["right", 48, 32] },
+  },
+};
+
+/** The symbol to draw for a unit: a variant when its specs or last results call for one. */
+export function symbolKey(unit: { type: string; specs?: Record<string, { value: number; unit?: string }> },
+  results?: Record<string, { value: number }>): string {
+  if (unit.type === "heater") {
+    const duty = unit.specs?.duty?.value ?? results?.duty?.value;
+    if (duty !== undefined && duty < 0) return "heater.cooler";
+  }
+  return unit.type;
+}
+
+export function symbolDef(key: string): SymbolDef | undefined {
+  return SYMBOLS[key] ?? VARIANTS[key];
+}
 
 /** Where the handle sits on the box edge, as CSS percentages. */
 export function handleOffset([side, x, y]: PortPos): { top?: string; left?: string } {
@@ -188,7 +238,7 @@ interface UnitSymbolProps {
 
 /** One equipment symbol; stroke colour comes from the CSS `color` of the caller. */
 export function UnitSymbol({ type, className, stubs = false, strokeWidth = 1.75 }: UnitSymbolProps) {
-  const def = SYMBOLS[type];
+  const def = symbolDef(type);
   if (!def) return null;
   return (
     <svg

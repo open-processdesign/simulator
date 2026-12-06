@@ -5,7 +5,8 @@
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Flowsheet } from "@/opd/types";
-import { SYMBOLS, SYMBOL_SIZE, type PortPos } from "@/flowsheet/icons";
+import { SYMBOL_SIZE, symbolDef, symbolKey, type PortPos } from "@/flowsheet/icons";
+import type { RunResults } from "@/state/RunProvider";
 
 const INK = "#1F1D1A";
 const MUTED = "#6B655C";
@@ -27,12 +28,13 @@ function edge([side, x, y]: PortPos): Point {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** SVG markup (standalone, with width and height in px) of the flowsheet. */
-export function flowsheetSvg(doc: Flowsheet): { svg: string; width: number; height: number } {
+export function flowsheetSvg(doc: Flowsheet, results?: RunResults): { svg: string; width: number; height: number } {
+  const def = (u: Flowsheet["units"][number]) => symbolDef(symbolKey(u, results?.units[u.id]));
   const pos = new Map(doc.units.map((u, i) => [u.id, doc.layout?.[u.id] ?? { x: (i % 5) * 160, y: Math.floor(i / 5) * 140 }]));
   const origin = (id: string): Point => { const p = pos.get(id)!; return { x: p.x + (NODE_W - SYMBOL_SIZE) / 2, y: p.y }; };
   const portPoint = (unit: string, port: string): Point | null => {
     const u = doc.units.find((x) => x.id === unit);
-    const pp = u && SYMBOLS[u.type]?.ports[port];
+    const pp = u && def(u)?.ports[port];
     if (!u || !pp) return null;
     const o = origin(unit);
     const e = edge(pp);
@@ -60,10 +62,10 @@ export function flowsheetSvg(doc: Flowsheet): { svg: string; width: number; heig
   }).join("");
 
   const nodes = doc.units.map((u) => {
-    const def = SYMBOLS[u.type];
+    const sym = def(u);
     const o = origin(u.id);
-    const body = def ? renderToStaticMarkup(<>{def.body}</>) : "";
-    const stubs = def ? Object.values(def.ports).map((p) => {
+    const body = sym ? renderToStaticMarkup(<>{sym.body}</>) : "";
+    const stubs = sym ? Object.values(sym.ports).map((p) => {
       const e = edge(p);
       return `M${e.x} ${e.y} L${p[1]} ${p[2]}`;
     }).join(" ") : "";

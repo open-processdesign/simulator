@@ -23,7 +23,7 @@ export function SidePanel({ selection, issues, onDeleted }: {
   onDeleted: () => void;
 }) {
   const { t } = useTranslation();
-  const { doc } = useFlowsheet();
+  const { doc, readOnly } = useFlowsheet();
   const unit = selection?.kind === "unit" ? doc.units.find((u) => u.id === selection.id) : undefined;
   const stream = selection?.kind === "stream" ? doc.streams.find((s) => s.id === selection.id) : undefined;
   const goal = goalFor(doc);
@@ -33,6 +33,7 @@ export function SidePanel({ selection, issues, onDeleted }: {
       aria-label={unit ? `${t("flowsheet.unit")} ${unit.id}` : stream ? `${t("flowsheet.stream")} ${stream.id}` : t("flowsheet.unit")}
       className="flex w-[var(--opd-sidepanel-w)] shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-surface-muted p-4"
     >
+      <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
       {unit ? (
         <UnitPanel unit={unit} issues={issues} onDeleted={onDeleted} />
       ) : stream ? (
@@ -43,6 +44,7 @@ export function SidePanel({ selection, issues, onDeleted }: {
           <p className="text-sm text-muted">{t("flowsheet.panel_empty")}</p>
         </>
       )}
+      </fieldset>
     </aside>
   );
 }

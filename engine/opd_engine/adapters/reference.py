@@ -44,10 +44,10 @@ shortcut_  in, distillate,        options.light_key, options.heavy_key; specs
 column     bottoms                lk_recovery (to distillate), hk_recovery (to bottoms),
                                   reflux_ratio_factor (R/Rmin); optional pressure;
                                   total condenser
-distill-   in, distillate,        number_of_stages (incl. condenser and reboiler),
-ation_     bottoms                feed_stage (counted from the top), reflux_ratio,
-column                            distillate_rate; optional pressure; total condenser,
-                                  partial reboiler; rigorous MESH (column.py, T15)
+distill-   in, in2*, in3*,        number_of_stages (incl. condenser and reboiler),
+ation_     distillate, bottoms   feed_stage (from the top), feed_stage_in2 / feed_stage_in3
+column                            for connected optional inlets; reflux_ratio, distillate_rate;
+                                  optional pressure; rigorous MESH (column.py, T15)
 cstr, pfr  in, out                volume (m³); exactly one of temperature, duty;
                                   optional pressure *or* pressure_drop; options.phase
                                   ("gas" | "liquid"), options.reactions = [{stoichiometry,
@@ -91,7 +91,7 @@ from thermo.interaction_parameters import IPDB
 from .. import adapter as _adapter
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
-from .column import ColumnError, solve_column
+from .column import ColumnError, ColumnFeed, solve_column
 from . import hx_geometry
 from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
@@ -133,7 +133,6 @@ _SI = {
     "hk_recovery": {"1", "-", ""},
     "reflux_ratio_factor": {"1", "-", ""},
     "number_of_stages": {"1", "-", ""},
-    "feed_stage": {"1", "-", ""},
     "reflux_ratio": {"1", "-", ""},
     "distillate_rate": {"mol/s"},
     "volume": {"m3", "m³"},
@@ -146,6 +145,7 @@ _SI = {
     "area": {"m2", "m²"},
 }
 _FRACTION_UNITS = {"1", "-", ""}
+_COLUMN_FEED_SPECS = {"in": "feed_stage", "in2": "feed_stage_in2", "in3": "feed_stage_in3"}
 
 # Interaction-parameter tables shipped with `thermo` (ChemSep, public domain data).
 _KIJ_TABLE = {"PR": "ChemSep PR"}
@@ -958,7 +958,9 @@ def _check_si(fs: Flowsheet) -> list[Issue]:
     issues: list[Issue] = []
 
     def check(kind: str, id_: str, name: str, unit: str) -> None:
-        allowed = _SI.get(name, _FRACTION_UNITS if name.startswith("split_") else None)
+        allowed = _SI.get(name)
+        if name.startswith("split_") or name in _COLUMN_FEED_SPECS.values():
+            allowed = _FRACTION_UNITS
         if allowed is not None and unit not in allowed:
             issues.append(_error("non_si_unit", kind, id_, target=id_, spec=name, unit=unit,
                                  expected=sorted(allowed)[0] if allowed else ""))
@@ -1208,21 +1210,26 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         need("in", ins)
         for p in ("distillate", "bottoms"):
             need(p, outs)
-        no_extra({"in"}, ins)
+        no_extra(set(_COLUMN_FEED_SPECS), ins)
         no_extra({"distillate", "bottoms"}, outs)
         if u.options.get("condenser_type", "total") not in ("total", "partial"):
             issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="condenser_type"))
-        for name in ("number_of_stages", "feed_stage", "reflux_ratio", "distillate_rate"):
+        for name in ("number_of_stages", "reflux_ratio", "distillate_rate"):
             if name not in u.specs:
                 issues.append(_missing("unit", u.id, name))
         n = u.specs["number_of_stages"].value if "number_of_stages" in u.specs else None
         if n is not None and (n != int(n) or n < 3):
             issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec="number_of_stages",
                                  min=3, max=None))
-        if "feed_stage" in u.specs:
-            fs_ = u.specs["feed_stage"].value
-            if fs_ != int(fs_) or fs_ < 2 or (n is not None and fs_ > n - 1):
-                issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec="feed_stage",
+        for port, name in _COLUMN_FEED_SPECS.items():
+            if port != "in" and port not in ins:
+                continue
+            if name not in u.specs:
+                issues.append(_missing("unit", u.id, name))
+                continue
+            stage = u.specs[name].value
+            if stage != int(stage) or stage < 2 or (n is not None and stage > n - 1):
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name,
                                      min=2, max=(int(n) - 1) if n else None))
         for name in ("reflux_ratio", "distillate_rate"):
             if name in u.specs and u.specs[name].value <= 0:
@@ -2328,26 +2335,34 @@ def _solve_gibbs_reactor(u, inlets, outs, th, fs):
 
 def _solve_distillation_column(u, inlets, outs, th, fs):
     """Rigorous column by the bubble-point method (see column.py)."""
-    feed = inlets["in"]
-    P = u.specs["pressure"].value if "pressure" in u.specs else feed.P
+    P = u.specs["pressure"].value if "pressure" in u.specs else inlets["in"].P
     _require_positive_pressure(u, P)
-    if feed.F <= _ZERO_FLOW:
+    feeds = []
+    for port, name in _COLUMN_FEED_SPECS.items():
+        feed = inlets.get(port)
+        if feed is not None and feed.F > _ZERO_FLOW:
+            assert feed.zs is not None and feed.H is not None
+            feeds.append(ColumnFeed(int(u.specs[name].value), feed.F, feed.zs, feed.H))
+    if not feeds:
         raise _InputError(_error("column_empty_feed", "unit", u.id, target=u.id))
     if len(th.ids) < 2:
         raise _InputError(_error("column_needs_two_components", "unit", u.id, target=u.id))
     D = u.specs["distillate_rate"].value
     warnings: list[Issue] = []
-    if th.in_loop and D >= 0.99 * feed.F:  # type: ignore[operator]
+    total_feed = sum(feed.flow for feed in feeds)
+    if th.in_loop and D >= 0.99 * total_feed:
         # Inside a recycle loop the feed passes through low values while the loop converges:
         # limit D for this pass; if it is still limited at convergence, the warning stays.
         warnings.append(_issue(Severity.WARNING, "column_distillate_limited", "unit", u.id, target=u.id,
-                               D=round(D, 4), F=round(feed.F, 4)))  # type: ignore[arg-type]
-        D = 0.95 * feed.F  # type: ignore[operator]
+                               D=round(D, 4), F=round(total_feed, 4)))
+        D = 0.95 * total_feed
     partial = u.options.get("condenser_type", "total") == "partial"
+    first, *extra = feeds
     try:
-        r = solve_column(th, list(feed.zs), feed.F, feed.H, P,  # type: ignore[arg-type]
-                         int(u.specs["number_of_stages"].value), int(u.specs["feed_stage"].value),
-                         u.specs["reflux_ratio"].value, D, partial_condenser=partial)
+        r = solve_column(th, first.composition, first.flow, first.enthalpy, P,
+                         int(u.specs["number_of_stages"].value), first.stage,
+                         u.specs["reflux_ratio"].value, D, partial_condenser=partial,
+                         extra_feeds=tuple(extra))
     except ColumnError as exc:
         raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
     N = len(r.T)

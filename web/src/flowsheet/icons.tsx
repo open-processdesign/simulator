@@ -53,6 +53,11 @@ const COLUMN_PORTS: Record<string, PortPos> = {
   in: ["left", 16, 32], distillate: ["right", 54, 22], bottoms: ["right", 48, 52],
 };
 
+/** The rigorous column also takes two extra feeds (T115B), above and below the main one. */
+const RIGOROUS_COLUMN_PORTS: Record<string, PortPos> = {
+  ...COLUMN_PORTS, in2: ["left", 16, 22], in3: ["left", 16, 42],
+};
+
 export const SYMBOLS: Record<string, SymbolDef> = {
   feed: {
     body: <polygon points="10,22 42,22 54,32 42,42 10,42" />,
@@ -189,7 +194,7 @@ export const SYMBOLS: Record<string, SymbolDef> = {
         {OVERHEAD_AND_REBOILER}
       </>
     ),
-    ports: COLUMN_PORTS,
+    ports: RIGOROUS_COLUMN_PORTS,
   },
 };
 

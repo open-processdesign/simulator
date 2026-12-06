@@ -494,3 +494,10 @@ Template:
 - Done: columns (shortcut and rigorous) are drawn with condenser, reflux drum and reboiler, with the distillate and bottoms ports at the drum and reboiler; a heater with a negative duty (spec or last run) is drawn as a cooler. Variants come from `symbolKey` and are used on the canvas and in the report figure (D056).
 - Tests: `npm test` (95, incl. new variant tests in `symbols.test.tsx`) and `npm run build` in `web/`; rendered the symbols with headless Chrome.
 - Next / blockers: partial condenser, reboiler types and fired heater need unit options first. The approved queue (T103/T104, T130–T134, T136, T103b) is finished.
+
+## 2026-12-07 — ChatGPT — T115B
+
+- Done: The rigorous column accepts up to three feeds, each assigned to an interior stage. Verified stage and overall balances for two liquid feeds and one vapour feed with both condenser types.
+- Tests: Local engine suite with Python UTF-8 mode. The local sandbox could not fetch the web dependencies, so web verification is via CI.
+- PR: #97, stacked on #96.
+- Next / blockers: T115 side draws, pumparounds, reboiler variants and purity/recovery specs. T116, T118 and T119 are still open. The pinned thermo 0.6.1 PSRK implementation still lacks mixture fugacities (T110b).

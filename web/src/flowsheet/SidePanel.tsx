@@ -85,6 +85,15 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
 
       {def?.groups.map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}`} unit={unit} group={g}
         locked={assigned && !g.options.some((o) => isOpen(doc, "unit", unit.id, o))} />)}
+      {unit.type === "distillation_column" && ["in2", "in3"]
+        .filter((port) => doc.streams.some((stream) => stream.to.unit === unit.id && stream.to.port === port))
+        .map((port) => {
+          const name = `feed_stage_${port}`;
+          return <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)} name="feed_stage"
+            value={unit.specs?.[name]?.value} disabled={assigned && !isOpen(doc, "unit", unit.id, name)}
+            onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
+              quantity: value === null ? null : { value, unit: "1" } })} />;
+        })}
       {unit.type === "splitter" && <SplitterEditor unit={unit} />}
       {unit.type === "feed" && <FeedEditor unit={unit} />}
       <fieldset disabled={assigned} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">

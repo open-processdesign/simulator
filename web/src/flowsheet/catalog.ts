@@ -77,7 +77,7 @@ export const UNITS: UnitDef[] = [
     groups: [{ key: "reactor_thermal", options: ["temperature", "duty"] }, PRESSURE_OPTIONAL], available: true },
   { type: "gibbs_reactor", category: "reaction", prefix: "RG", inlets: ["in"], outlets: ["out"],
     groups: [{ key: "reactor_thermal", options: ["temperature"] }, PRESSURE_OPTIONAL], available: true },
-  { type: "distillation_column", category: "separation", prefix: "T", inlets: ["in"], outlets: ["distillate", "bottoms"],
+  { type: "distillation_column", category: "separation", prefix: "T", inlets: ["in", "in2", "in3"], outlets: ["distillate", "bottoms"],
     groups: [
       { key: "number_of_stages", options: ["number_of_stages"] },
       { key: "feed_stage", options: ["feed_stage"] },

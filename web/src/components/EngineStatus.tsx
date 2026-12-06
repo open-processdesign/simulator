@@ -23,7 +23,7 @@ export function EngineStatus() {
           status.state === "ready" ? "bg-ok" : status.state === "failed" ? "bg-error" : "animate-pulse bg-warn",
         )}
       />
-      <span className="truncate">{text}</span>
+      <span className="sr-only truncate xl:not-sr-only">{text}</span>
     </span>
   );
 }

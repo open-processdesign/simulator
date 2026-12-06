@@ -378,3 +378,8 @@ Template:
 - Done: reviewed the eight ChatGPT PRs; engine tests (292) and the DWSIM smoke/shadow runs are green on every head. Re-derived the T92I UNIQUAC numbers: the consistent Kojima–Kato pair (8.64 mol/s) and the alternate pair (8.01 mol/s) reproduce exactly; mixing the two records gives a low vapour flow (about 3–4 mol/s depending on how they are combined), which supports the diagnosis. Recorded the flash/reactor mapping choices as D046.
 - Tests: `pytest -q` in `engine/`; shadow log of the `dwsim-smoke` run on #74.
 - Next / blockers: none from the review; UNIQUAC stays off (D045).
+
+## 2026-12-06 — Claude — top bar on narrow windows
+- Done: at about 850 px the top bar overflowed and hid Run. The app name, engine-status text and view badges now appear only on wider windows, the process name and views shrink first, and Run, units and language stay visible.
+- Tests: `npm test`, `npm run build`; headless Chrome at 850, 1100 and 1440 px.
+- Next / blockers: none.

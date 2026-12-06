@@ -46,6 +46,7 @@ class FakeServer:
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict]] = []
+        self.energy_kw = -1.25
 
     def __call__(self, method: str, path: str, body: dict | None) -> dict:
         if path == "/health":
@@ -62,7 +63,7 @@ class FakeServer:
         elif name == "dwsim_solve_run":
             payload = {"ok": True, "error_count": 0, "errors": []}
         elif name == "dwsim_unitop_get_results":
-            payload = {"properties": {"Power": {"value": "-1.25", "units": "kW"}}}
+            payload = {"properties": {"Power": {"value": str(self.energy_kw), "units": "kW"}}}
         elif name == "dwsim_stream_get_results":
             h = {"S1": 100.0, "S2": 150.0}.get(args["name"], 120.0)
             comps = {"Benzene": {"mole_fraction": 0.4, "mass_fraction": 0.36},
@@ -139,15 +140,43 @@ def test_adiabatic_conversion_reactor_builds_ordered_reactions_and_combines_prod
     assert set(result.document["results"]["streams"]) == {"S1", "S2"}
 
 
-@pytest.mark.parametrize(("duty", "error"), [(800, "unsupported_spec"), (0, "calculation_failed")])
-def test_conversion_reactor_rejects_nonadiabatic_duty_or_incorrect_product(duty, error):
+def test_conversion_reactor_rejects_incorrect_product():
     ad, _ = engine()
     reaction = {"key": "toluene", "conversion": 0.25, "stoichiometry": {"toluene": -1, "benzene": 1}}
-    case = chain({"id": "R-1", "type": "conversion_reactor", "specs": {"duty": q(duty, "W")},
+    case = chain({"id": "R-1", "type": "conversion_reactor", "specs": {"duty": q(0, "W")},
                   "options": {"reactions": [reaction]}})
     result = ad.simulate(case)
     assert not result.converged
-    assert error in errors(result.issues)
+    assert "calculation_failed" in errors(result.issues)
+
+
+@pytest.mark.parametrize(("duty", "kind", "mode", "energy_port"), [
+    (1800.0, "Heater", "HeatAdded", "energy_feed"),
+    (-1800.0, "Cooler", "HeatRemoved", "energy_product"),
+])
+def test_conversion_reactor_applies_specified_duty_once_after_recombining(duty, kind, mode, energy_port):
+    ad, server = engine()
+    server.energy_kw = 1.8
+    reaction = {"key": "toluene", "conversion": 0.0, "stoichiometry": {"toluene": -1, "benzene": 1}}
+    case = chain({"id": "R-1", "type": "conversion_reactor", "specs": {"duty": q(duty, "W")},
+                  "options": {"reactions": [reaction, reaction]}})
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    units = server.tool("dwsim_unitop_add")
+    assert [u["type"] for u in units] == ["ConversionReactor", "Mixer", kind]
+    settings = server.tool("dwsim_unitop_set")
+    assert settings[0]["properties"]["ReactorOperationMode"] == "Adiabatic"
+    assert settings[1]["properties"] == {"CalcMode": mode, "DeltaQ": 1.8, "DeltaP": 0.0, "Eficiencia": 100.0}
+    connections = server.tool("dwsim_unitop_connect")
+    assert connections[2]["product_stream"] == connections[4]["feed_stream"]
+    assert connections[4]["product_stream"] == "S2"
+    assert energy_port in connections[5] and connections[5]["unitop"] == units[2]["name"]
+    assert result.document["results"]["units"]["R-1"]["duty"] == q(duty, "W")
+    assert set(result.document["results"]["streams"]) == {"S1", "S2"}
+    server.energy_kw = 3.6
+    wrong_duty = ad.simulate(case)
+    assert not wrong_duty.converged
+    assert "calculation_failed" in errors(wrong_duty.issues)
 
 
 def test_conversion_reactor_reads_the_signed_duty_at_specified_temperature():

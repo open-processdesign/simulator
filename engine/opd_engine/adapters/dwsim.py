@@ -9,7 +9,7 @@ DWSIM source is copied here (AGENTS.md §5).
 The adapter supports material recycle loops and these units: feed, product, mixer, splitter (≤ 3 outlets), heater
 (temperature or vapour-fraction spec, optional pressure drop), valve, flash (pressure or
 pressure drop with temperature, duty or vapour fraction), pump, compressor, conversion reactor
-(adiabatic or specified outlet temperature), and specified-duty,
+(adiabatic, specified outlet temperature or specified duty), and specified-duty,
 specified-UA or outlet-temperature heat exchangers. Anything else is reported as `unsupported_unit` /
 `unsupported_spec` before a solve, so the caller can fall back to `reference`.
 
@@ -327,7 +327,8 @@ class DwsimAdapter:
                     cold = results[ins[u.id]["cold_in"]]["temperature_K"]
                     if hot <= cold:
                         raise DwsimMcpError(f"{u.id}: hot inlet is not warmer than cold inlet")
-            reactor_duties = {uid: _read_energy_duty(c, fid, name) for uid, name in reactor_energies.items()}
+            reactor_duties = {uid: sign * _read_energy_duty(c, fid, name)
+                              for uid, (name, sign) in reactor_energies.items()}
             return results, reactor_duties
         finally:
             try:
@@ -366,9 +367,6 @@ def _check_conversion_reactor(u: Unit, components: set[str]) -> list[Issue]:
         issues.append(_issue("missing_spec", "unit", u.id, target=u.id, spec="temperature / duty", type=u.type))
     elif len(thermal) > 1:
         issues.append(_issue("conflicting_specs", "unit", u.id, target=u.id, specs=thermal))
-    elif "duty" in u.specs and u.specs["duty"].value != 0.0:
-        issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id, spec="duty",
-                             type=u.type, engine="dwsim"))
     reactions = u.options.get("reactions")
     if not isinstance(reactions, list) or not reactions:
         return issues + [_issue("missing_spec", "unit", u.id, target=u.id, spec="reactions", type=u.type)]
@@ -393,7 +391,7 @@ def _check_conversion_reactor(u: Unit, components: set[str]) -> list[Issue]:
 
 
 def _build_conversion_reactor(c: DwsimMcpClient, fid: str, u: Unit, inlet: str, outlet: str,
-                              names: dict[str, str], tag: Callable[[], str]) -> str | None:
+                              names: dict[str, str], tag: Callable[[], str]) -> tuple[str, int] | None:
     reaction_set, mixer, vapour, liquid = (tag() for _ in range(4))
     c.call("dwsim_reactionset_create", flowsheet_id=fid, name=reaction_set)
     for rank, reaction in enumerate(u.options["reactions"]):
@@ -412,20 +410,29 @@ def _build_conversion_reactor(c: DwsimMcpClient, fid: str, u: Unit, inlet: str, 
                   "DeltaP": drop.value if drop else 0.0}
     energy = None
     if "temperature" in u.specs:
-        energy = tag()
-        c.call("dwsim_stream_add_energy", flowsheet_id=fid, name=energy)
-        c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=u.id, energy_feed=energy)
+        energy_name = tag()
+        c.call("dwsim_stream_add_energy", flowsheet_id=fid, name=energy_name)
+        c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=u.id, energy_feed=energy_name)
+        energy = (energy_name, 1)
         properties.update(ReactorOperationMode="OutletTemperature", OutletTemperature=u.specs["temperature"].value)
     c.call("dwsim_unitop_set", flowsheet_id=fid, name=u.id, properties=properties)
     c.call("dwsim_unitop_add", flowsheet_id=fid, type="Mixer", name=mixer)
+    duty = u.specs["duty"].value if "duty" in u.specs else 0.0
+    mixed = outlet
+    if duty != 0.0:
+        # DWSIM's reactor would apply heat at each reaction rank. Apply it once to the combined products.
+        mixed = tag()
+        c.call("dwsim_stream_add_material", flowsheet_id=fid, name=mixed)
     c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=mixer,
-           feed_stream=vapour, feed_port=0, product_stream=outlet, product_port=0)
+           feed_stream=vapour, feed_port=0, product_stream=mixed, product_port=0)
     c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=mixer, feed_stream=liquid, feed_port=1)
+    if duty != 0.0:
+        energy = _add_duty_conditioner(c, fid, mixed, outlet, duty, 0.0, tag)
     return energy
 
 
 def _read_energy_duty(c: DwsimMcpClient, fid: str, name: str) -> float:
-    """Read signed power from the native energy stream attached as heat input."""
+    """Read power in W from a native energy stream."""
     result = c.call("dwsim_unitop_get_results", flowsheet_id=fid, name=name)
     scale = {"w": 1.0, "kw": 1000.0}
     for entry in result.get("properties", {}).values():
@@ -580,34 +587,56 @@ def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
 def _condition_flash_feed(c: DwsimMcpClient, fid: str, inlet: str, spec: dict[str, float],
                           new_tag: Callable[[], str]) -> str:
     """Apply the flash specs before the vessel splits the phases at inlet pressure and enthalpy."""
-    def insert(kind: str, feed: str, properties: dict[str, Any], energy_port: str | None = None) -> str:
-        outlet, unit = new_tag(), new_tag()
-        c.call("dwsim_stream_add_material", flowsheet_id=fid, name=outlet)
-        c.call("dwsim_unitop_add", flowsheet_id=fid, type=kind, name=unit)
-        c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=unit, feed_stream=feed, feed_port=0,
-               product_stream=outlet, product_port=0)
-        if energy_port is not None:
-            energy = new_tag()
-            c.call("dwsim_stream_add_energy", flowsheet_id=fid, name=energy)
-            c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=unit, **{energy_port: energy})
-        c.call("dwsim_unitop_set", flowsheet_id=fid, name=unit, properties=properties)
-        return outlet
-
     if "pressure" in spec:
-        inlet = insert("Valve", inlet, {"CalcMode": "OutletPressure", "OutletPressure": spec["pressure"]})
+        adjusted = new_tag()
+        c.call("dwsim_stream_add_material", flowsheet_id=fid, name=adjusted)
+        _add_conditioning_unit(c, fid, "Valve", inlet, adjusted,
+                               {"CalcMode": "OutletPressure", "OutletPressure": spec["pressure"]}, new_tag)
+        inlet = adjusted
 
-    properties: dict[str, Any] = {"DeltaP": spec.get("pressure_drop", 0.0), "Eficiencia": 100.0}
+    outlet = new_tag()
+    c.call("dwsim_stream_add_material", flowsheet_id=fid, name=outlet)
+    drop = spec.get("pressure_drop", 0.0)
+    if "duty" in spec:
+        _add_duty_conditioner(c, fid, inlet, outlet, spec["duty"], drop, new_tag)
+        return outlet
+    properties: dict[str, Any] = {"DeltaP": drop, "Eficiencia": 100.0}
     if "temperature" in spec:
         properties.update(CalcMode="OutletTemperature", OutletTemperature=spec["temperature"])
-    elif "vapor_fraction" in spec:
+    else:
         properties.update(CalcMode="OutletVaporFraction", OutletVaporFraction=spec["vapor_fraction"],
                           OutletVaporFractionMassBasis=False)
-    elif spec["duty"] < 0.0:
-        properties.update(CalcMode="HeatRemoved", DeltaQ=-spec["duty"] / 1000.0)
-        return insert("Cooler", inlet, properties, "energy_product")
+    _add_conditioning_unit(c, fid, "Heater", inlet, outlet, properties, new_tag, "energy_feed")
+    return outlet
+
+
+def _add_duty_conditioner(c: DwsimMcpClient, fid: str, inlet: str, outlet: str, duty: float,
+                          drop: float, tag: Callable[[], str]) -> tuple[str, int]:
+    if duty < 0.0:
+        kind, mode, port, sign = "Cooler", "HeatRemoved", "energy_product", -1
     else:
-        properties.update(CalcMode="HeatAdded", DeltaQ=spec["duty"] / 1000.0)
-    return insert("Heater", inlet, properties, "energy_feed")
+        kind, mode, port, sign = "Heater", "HeatAdded", "energy_feed", 1
+    energy = _add_conditioning_unit(c, fid, kind, inlet, outlet,
+                                    {"CalcMode": mode, "DeltaQ": abs(duty) / 1000.0,
+                                     "DeltaP": drop, "Eficiencia": 100.0}, tag, port)
+    assert energy is not None
+    return energy, sign
+
+
+def _add_conditioning_unit(c: DwsimMcpClient, fid: str, kind: str, inlet: str, outlet: str,
+                           properties: dict[str, Any], tag: Callable[[], str],
+                           energy_port: str | None = None) -> str | None:
+    unit = tag()
+    c.call("dwsim_unitop_add", flowsheet_id=fid, type=kind, name=unit)
+    c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=unit, feed_stream=inlet, feed_port=0,
+           product_stream=outlet, product_port=0)
+    energy = None
+    if energy_port is not None:
+        energy = tag()
+        c.call("dwsim_stream_add_energy", flowsheet_id=fid, name=energy)
+        c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=unit, **{energy_port: energy})
+    c.call("dwsim_unitop_set", flowsheet_id=fid, name=unit, properties=properties)
+    return energy
 
 
 # ---------------------------------------------------------------------- results
@@ -693,8 +722,11 @@ def _unit_results(fs: Flowsheet, raw: dict[str, dict[str, Any]],
             results[u.id] = r
         elif u.type == "conversion_reactor":
             out = streams[o["out"]]
+            duty = reactor_duties.get(u.id, 0.0)
+            if "duty" in u.specs and not math.isclose(duty, u.specs["duty"].value, rel_tol=1e-3, abs_tol=1e-5):
+                raise DwsimMcpError(f"{u.id}: solved heat duty differs from specification")
             results[u.id] = {key: out[key] for key in ("temperature", "pressure", "vapor_fraction") if key in out}
-            results[u.id]["duty"] = _q(reactor_duties.get(u.id, 0.0), "W")
+            results[u.id]["duty"] = _q(duty, "W")
             results[u.id].update(_conversion_extents(u, streams[i["in"]], out))
         elif u.type == "heat_exchanger":
             cold_duty = _enthalpy_flow(raw[o["cold_out"]]) - _enthalpy_flow(raw[i["cold_in"]])

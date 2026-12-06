@@ -337,3 +337,9 @@ Template:
 - Tests: fake-server coverage checks the native translation and checks the energy output and rejects unsupported input duties and incorrect product compositions. Two-reaction cases check the adiabatic and specified-temperature modes in the pinned-image shadow workflow.
 - PR: #69, stacked on #68.
 - Next / blockers: validate externally imposed nonzero duty separately, including cases with more than one reaction. Other T92 modes can be scoped separately. T93 remains on hold.
+
+## 2026-12-06 — ChatGPT — T92L specified conversion-reactor duty
+- Done: a fixed-conversion reactor applies signed heat once after its adiabatic reaction set and product recombination. The adapter uses the native heater or cooler at zero pressure drop, reads its energy stream in watts, and checks it against the requested duty. This preserves OPD's fixed conversion and overall energy balance when DWSIM calculates multiple reaction ranks.
+- Tests: adapter tests exercise both signs, the order and number of native stages, and rejection when the solved duty differs. The pinned shadow workflow compares heating and cooling cases with two sequential reactions against the reference engine.
+- PR: #70, stacked on #69.
+- Next / blockers: take the next T92 adapter mode, such as a gas-phase equilibrium reactor. T93 remains on hold.

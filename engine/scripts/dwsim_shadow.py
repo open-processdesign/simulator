@@ -205,6 +205,11 @@ CASES[title] = {**conversion, "name": title, "units": [
     {**u, "specs": {"temperature": q(475, "K"), "pressure_drop": q(10000, "Pa")}}
     if u["id"] == "R" else u for u in conversion["units"]
 ]}
+for name, duty in (("heated conversion reactor", 15000.0), ("cooled conversion reactor", -15000.0)):
+    CASES[name] = {**conversion, "name": name, "units": [
+        {**u, "specs": {**u["specs"], "duty": q(duty, "W")}} if u["id"] == "R" else u
+        for u in conversion["units"]
+    ]}
 
 
 def check_conversion_reactor(client: DwsimMcpClient) -> bool:
@@ -284,12 +289,14 @@ def main() -> int:
             continue
         A, B = a.document["results"], b.document["results"]
         if title.endswith("conversion reactor"):
+            specs = next(u["specs"] for u in d["units"] if u["id"] == "R")
             for label, results in (("DWSIM", A), ("reference", B)):
                 outlet = results["streams"]["S2"]
                 reactor = results["units"]["R"]
                 matches_thermal_spec = (
-                    reactor["duty"]["value"] == 0.0 if title.startswith("adiabatic")
-                    else math.isclose(outlet["temperature"]["value"], 475.0, rel_tol=0, abs_tol=0.05)
+                    math.isclose(reactor["duty"]["value"], specs["duty"]["value"], rel_tol=1e-3, abs_tol=0.01)
+                    if "duty" in specs else math.isclose(outlet["temperature"]["value"],
+                                                        specs["temperature"]["value"], rel_tol=0, abs_tol=0.05)
                 )
                 if not (math.isclose(outlet["molar_flow"]["value"], 9.855, rel_tol=1e-3)
                         and math.isclose(outlet["pressure"]["value"], 190000, rel_tol=0, abs_tol=1)
@@ -303,6 +310,12 @@ def main() -> int:
             ):
                 failed = True
                 print("Specified-temperature reactor duties differ by more than 2%")
+            if title.startswith(("heated", "cooled")) and not math.isclose(
+                A["streams"]["S2"]["temperature"]["value"], B["streams"]["S2"]["temperature"]["value"],
+                rel_tol=0, abs_tol=1.0,
+            ):
+                failed = True
+                print(f"{title} outlet temperatures differ by more than 1 K")
         if title.startswith("flash drum (") and title != "flash drum (example)":
             specs = next(u["specs"] for u in d["units"] if u["id"] == "F-101")
             for label, results in (("DWSIM", A), ("reference", B)):

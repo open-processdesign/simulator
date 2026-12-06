@@ -103,7 +103,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 ## Education and reach (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T130 | **Show the calculation.** Engine records a solution trace per unit (equations, inputs, iterations, result, reference); Results step shows it step by step (EN/TR). Start with flash, heater, mixer, splitter. | – | blocked — waiting for the maintainer |
+| T130 | **Show the calculation.** Engine records a solution trace per unit (equations, inputs, iterations, result, reference); Results step shows it step by step (EN/TR). Start with flash, heater, mixer, splitter. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T131 | **Instructor mode.** Assignment file: hidden/locked inputs, target results with tolerances; student view checks results within tolerance without showing the answer. | T133 | blocked — waiting for the maintainer |
 | T132 | **Report export.** PDF and Word report: flowsheet image, stream table, unit results, property method, engine and version, issues. | – | blocked — waiting for the maintainer |
 | T133 | **Share by link.** Compressed OPD document in the URL (small cases) or a stored file; opens read-only or as a copy; no accounts. | – | blocked — waiting for the maintainer |

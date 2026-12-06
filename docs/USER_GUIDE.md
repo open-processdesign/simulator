@@ -31,6 +31,7 @@ Shows what is still missing, with a link to each place. Press **Run**.
 ## 5. Results
 - Stream table, unit results and messages; click a stream or message to jump to it on the canvas.
 - Columns and plug-flow reactors also show profiles (charts and a table).
+- **Show the calculation** walks through how the engine solved a unit, step by step: the equation, the numbers it used and the result, with textbook sources. For a flash you see the K-values and the Rachford–Rice iterations. Available for flash, heater/cooler, mixer and splitter (reference engine).
 - **Export CSV** saves the results for Excel.
 
 ## Units and language

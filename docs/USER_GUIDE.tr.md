@@ -17,7 +17,7 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 
 ## 3. Akış şeması
 - Paletten üniteleri sürükleyin (veya tıklayın). Akım için bir **çıkışı (sağ)** bir **girişe (sol)** bağlayın.
-- Üniteye tıklayınca yan panelde ayarları görünür. Beslemeye tıklayıp sıcaklık (veya buhar kesri), basınç, debi ve bileşim girin.
+- Üniteye tıklayınca yan panelde ayarları görünür. Üstteki **Nasıl tanımlanır** kutusu üniteyi hangi girdilerin tanımladığını söyler; açınca tipik değerler, sık yapılan hatalar ve ders kitabı kaynakları görünür. Beslemeye tıklayıp sıcaklık (veya buhar kesri), basınç, debi ve bileşim girin.
 - Durum noktası: gri = henüz kontrol edilmedi, içi boş yeşil = girdiler tamam, turuncu = eksik var, kırmızı = hata, dolu yeşil = çözüldü.
 - Delete veya Backspace seçili ünite ya da akımı siler.
 

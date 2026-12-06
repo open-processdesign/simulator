@@ -53,3 +53,4 @@ Goal: students try it and report problems; a few instructors give feedback; cont
 ## Sustainability (T136)
 - Core stays serverless, so running costs stay near zero.
 - The DWSIM host and later accounts need money: department support, GitHub Sponsors, grants.
+- Costs, the Sponsors setup steps and a department request template (EN/TR): `docs/SUSTAINABILITY.md`.

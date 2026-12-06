@@ -30,7 +30,7 @@
       "required": ["package"],
       "additionalProperties": false,
       "properties": {
-        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC"] },
+        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"] },
         "binary_parameters": {
           "type": "array",
           "items": {
@@ -58,8 +58,8 @@
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "type": {
-            "enum": ["feed", "product", "mixer", "splitter", "flash", "heater", "heat_exchanger",
-                     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "cstr", "pfr", "equilibrium_reactor"]
+            "enum": ["feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
+                     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "cstr", "pfr", "equilibrium_reactor", "gibbs_reactor"]
           },
           "label": { "type": "string" },
           "specs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },

@@ -29,6 +29,7 @@ export function WorkflowNav({ current, onChange }: WorkflowNavProps) {
             <li key={step}>
               <a
                 href={`#/${step}`}
+                data-tour={step}
                 aria-current={active ? "page" : undefined}
                 onClick={() => onChange(step)}
                 className={cn(

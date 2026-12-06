@@ -415,6 +415,32 @@ Template:
 - Tested two hand cascades, isothermal loads, extraction from solved streams and interaction with the utility targets.
 - **Next / blockers:** Review #85. The calculation uses endpoint temperatures and constant heat-capacity flow per non-isothermal duty.
 
+## 2026-12-06 — ChatGPT — T113
+
+- Implemented an isothermal, ideal-gas Gibbs reactor using the selected species and elemental balances.
+- Compared one- and two-reaction systems with the reaction-extent solver. The full local engine suite passed (296 tests).
+- **Next / blockers:** Review #84. This initial implementation covers gaseous ideal mixtures with a specified temperature.
+
+## 2026-12-06 — ChatGPT — T110 UNIFAC and Dortmund UNIFAC
+- Done: enabled original UNIFAC and Dortmund UNIFAC in the reference engine, OPD schema and bilingual property-method selector. Both models use database component-group assignments. Unsupported groups fail with the missing component named.
+- Tests: experimental methanol–water VLE and the ethanol–water azeotrope, group-assignment errors, and selection in the web application.
+- PR: #78.
+- Next / blockers: T111 can proceed independently. PSRK is tracked as T110b because the pinned library class lacks the mixture fugacities needed to validate a flash. T112 can use the activity models from T110.
+
+
+
+## 2026-12-06 — ChatGPT — T111
+
+- Added IAPWS-IF97 pure-water flashes for utility streams and exposed the method in the editor.
+- Verified four IAPWS reference regions, the saturation curve, and duty-to-quality calculations. The full local engine suite passed (316 tests).
+- **Next / blockers:** Review #80 after #78. T112 still needs LLE parameter validation; the 298.15 K butanol–water tie line is a candidate benchmark.
+
+## 2026-12-06 — ChatGPT — T112
+
+- Added a decanter and three-phase flash using the reference engine's candidate-liquid stability search.
+- Tested the regressed butanol/water tie line, single-liquid and vapour cases, and compound-by-compound balances for a three-phase ternary example.
+- **Next / blockers:** Review #82 after #78. Validate LLE parameter sets for each application. T116 can now use the phase-split implementation once this change is merged.
+
 ## 2026-12-06 — Claude — T133 share by link
 - Done: *File → Share by link…* builds a link with the compressed process in the URL fragment, read-only or as an editable copy, with a copy button and a long-link note (`web/src/state/share.ts`, `SharePanel`, `ShareBanner`). Opening a link: read-only view with a banner and *Make an editable copy*, or an editable copy; a damaged link shows an error. The draft in the browser is never overwritten without asking (D051). Done before T131 because instructor mode depends on it.
 - Tests: `npm test` (80, incl. new `share.test.tsx`: round trip without results, damaged and unknown-version payloads, fragment parsing, read-only opening keeps the draft, editable copy, disabled inputs, share panel links) and `npm run build` in `web/`.
@@ -424,3 +450,23 @@ Template:
 - Done: *Make an assignment* on the Results view (after a converged run): title, instructions, inputs the student must find, results to check, tolerance; saves an assignment file or copies an assignment link. Student view: banner with title and instructions, locked inputs (only the open ones editable), and a check on Results that says *within / not within tolerance* per result without showing expected values (salted hashed bins, D052). Schema `assignment` block; the engine model accepts it.
 - Tests: `npm test` (86, incl. new `assignment.test.tsx`: tolerance window, near-zero absolute tolerance, no value in the file, student file build, lock rules, builder link, student pass/fail view) and `npm run build` in `web/`; `pytest -q` in `engine/` (303, incl. the schema/model test).
 - Next / blockers: T132 report export.
+
+## 2026-12-06 — Claude — T132 report export
+- Done: *Report (PDF)* and *Report (Word)* on the Results view: process, date, property method, engine and version, status, disclaimer, components, flowsheet drawing (static SVG from the canvas symbols), stream table, unit results and messages, in the current language and unit set (D053). New dependency `docx` 9.16.2 (MIT), lazy-loaded.
+- Tests: `npm test` (89, incl. new `report.test.ts`: unit-set and Turkish formatting, figure contents and escaping, HTML and .docx output) and `npm run build` in `web/`. Checked the HDA loop example: printed to PDF with headless Chrome and opened the .docx with python-docx.
+- Next / blockers: T134 first-run tour.
+
+## 2026-12-06 — Claude — T134 first-run tour
+- Done: first-visit card offers a five-step tour on the flash-drum example (canvas, Components, Thermodynamics, Run, Results), each step opening its view and outlining its element; skippable, remembered per browser, restartable from the File menu, EN/TR (D054).
+- Tests: `npm test` (92, incl. new `tour.test.tsx`: offered once, skip remembered, steps and highlights, finish, restart in Turkish) and `npm run build` in `web/`.
+- Next / blockers: T136 sustainability notes, then T103b symbol variants.
+
+## 2026-12-06 — Claude — T136 sustainability
+- Done: `docs/SUSTAINABILITY.md`: principles (serverless core, optional paid add-ons), running-cost table and estimate (€0 with Oracle Always Free, about €72–126 a year with Hetzner CAX11–CAX21 before VAT and IPv4), funding sources, GitHub Sponsors setup steps and tiers for the maintainer, a `FUNDING.yml` to add after approval, and a department request template in English and Turkish (D055).
+- Tests: docs only.
+- Next / blockers: the maintainer sets up the Sponsors profile; then add `.github/FUNDING.yml` and a README section. Next task: T103b symbol variants.
+
+## 2026-12-06 — Claude — T103b symbol variants
+- Done: columns (shortcut and rigorous) are drawn with condenser, reflux drum and reboiler, with the distillate and bottoms ports at the drum and reboiler; a heater with a negative duty (spec or last run) is drawn as a cooler. Variants come from `symbolKey` and are used on the canvas and in the report figure (D056).
+- Tests: `npm test` (95, incl. new variant tests in `symbols.test.tsx`) and `npm run build` in `web/`; rendered the symbols with headless Chrome.
+- Next / blockers: partial condenser, reboiler types and fired heater need unit options first. The approved queue (T103/T104, T130–T134, T136, T103b) is finished.

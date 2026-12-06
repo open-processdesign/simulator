@@ -501,3 +501,9 @@ Template:
 - Tests: Local engine suite with Python UTF-8 mode. The local sandbox could not fetch the web dependencies, so web verification is via CI.
 - PR: #97, stacked on #96.
 - Next / blockers: T115 side draws, pumparounds, reboiler variants and purity/recovery specs. T116, T118 and T119 are still open. The pinned thermo 0.6.1 PSRK implementation still lacks mixture fugacities (T110b).
+
+## 2026-12-06 — Claude — review of ChatGPT's T110–T121 work
+- Done: reviewed and merged ChatGPT's PRs #78 (T110), #80 (T111), #82 (T112), #84 (T113), #85 (T120), #86 (T114), #89 (T117), #93 (T121), #96 (T115A) and #97 (T115B), each after merging the current `main` into it; fixed merge breakage on the way (duplicate condenser checks and arguments, column ports at the new symbol geometry). TASKS statuses brought up to date (T92A–P, D037 and the merged tasks are `done`); the unnumbered T110 decision became D058; merged decisions D037–D049 and D057 marked accepted.
+- Tests: `pytest -q` in `engine/` (358) and `npm test` (104) plus `tsc` in `web/` on each merged head; CI `test` green on every PR.
+- PR: this docs PR.
+- Next / blockers: T115C side draws was only claimed (draft #98, no code). Still open: T115 pumparounds, reboiler types and purity/recovery specs; T116, T118, T119 (waiting for the maintainer); T110b PSRK (thermo 0.6.1 lacks mixture fugacities).

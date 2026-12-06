@@ -8,7 +8,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 ## Maintainer-requested coordination
 | ID | Task | Status |
 |---|---|---|
-| D037 | Document the Claude and ChatGPT handoff workflow. | review (ChatGPT) |
+| D037 | Document the Claude and ChatGPT handoff workflow. | done (PR #39) |
 
 ## M0 — Foundations
 | ID | Task | Status |
@@ -55,22 +55,22 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 |---|---|---|---|
 | T90 | **DWSIM MCP Server spike.** Owner: Claude. Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. Server files: `deploy/dwsim-mcp/`; check: `engine/scripts/dwsim_smoke.py`. | – | done — runs on a GitHub runner (`dwsim-smoke` workflow, D039); a permanent host is needed for T93 |
 | T91 | **DWSIM adapter, part 1.** Owner: Claude. OPD → DWSIM MCP calls for acyclic flowsheets (feed, product, mixer, splitter, heater, valve, flash, pump; PR/SRK), results mapped back, shadow comparison in `dwsim-smoke` (D040). | T90 | done |
-| T92A | **DWSIM shadow validation baseline.** Owner: ChatGPT. Record the observed differences and fail the comparison when either solver fails. | T91 | review (ChatGPT), PR #56 |
-| T92B | **DWSIM compressor.** Add pressure specifications and efficiency, map power back to OPD results, and shadow-compare a gas compression case. | T92A | review (ChatGPT), PR #57 |
-| T92C | **DWSIM material recycle loops.** Use the existing tear-stream plan to insert native DWSIM recycle units and shadow-compare a mixer–splitter loop. | T92B | review (ChatGPT), PR #58 |
-| T92D | **DWSIM heat exchanger, specified duty.** Map the two sides, duty and pressure drops, and shadow-compare the outlet states and balance. | T92C | review (ChatGPT), PR #59 |
-| T92E | **DWSIM heat exchanger, outlet temperature.** Support a specified hot or cold outlet temperature and check both modes on DWSIM. | T92D | review (ChatGPT), PR #60 |
-| T92F | **DWSIM heat exchanger, specified UA.** Solve both outlet temperatures and duty from a specified overall conductance. | T92E | review (ChatGPT), PR #61 |
-| T92G | **DWSIM heat exchanger, specified U and area.** Accept both inputs together, validate them, and compare with direct UA and the reference engine. | T92F | review (ChatGPT), PR #62 |
-| T92H | **DWSIM property packages.** Map IDEAL, NRTL and UNIQUAC and shadow-compare flash cases. | T92G | review (ChatGPT), PR #63 |
+| T92A | **DWSIM shadow validation baseline.** Owner: ChatGPT. Record the observed differences and fail the comparison when either solver fails. | T91 | done (ChatGPT, PR #56, reviewed by Claude) |
+| T92B | **DWSIM compressor.** Add pressure specifications and efficiency, map power back to OPD results, and shadow-compare a gas compression case. | T92A | done (ChatGPT, PR #57, reviewed by Claude) |
+| T92C | **DWSIM material recycle loops.** Use the existing tear-stream plan to insert native DWSIM recycle units and shadow-compare a mixer–splitter loop. | T92B | done (ChatGPT, PR #58, reviewed by Claude) |
+| T92D | **DWSIM heat exchanger, specified duty.** Map the two sides, duty and pressure drops, and shadow-compare the outlet states and balance. | T92C | done (ChatGPT, PR #59, reviewed by Claude) |
+| T92E | **DWSIM heat exchanger, outlet temperature.** Support a specified hot or cold outlet temperature and check both modes on DWSIM. | T92D | done (ChatGPT, PR #60, reviewed by Claude) |
+| T92F | **DWSIM heat exchanger, specified UA.** Solve both outlet temperatures and duty from a specified overall conductance. | T92E | done (ChatGPT, PR #61, reviewed by Claude) |
+| T92G | **DWSIM heat exchanger, specified U and area.** Accept both inputs together, validate them, and compare with direct UA and the reference engine. | T92F | done (ChatGPT, PR #62, reviewed by Claude) |
+| T92H | **DWSIM property packages.** Map IDEAL, NRTL and UNIQUAC and shadow-compare flash cases. | T92G | done (ChatGPT, PR #63, reviewed by Claude) |
 | T92I | **DWSIM UNIQUAC discrepancy.** Diagnose the methanol–water flash and restore the package mapping and shadow case once the directional interaction data are fixed (D045). | T92H | blocked — pinned DWSIM 10.3.0 uses inconsistent forward and reverse records; needs a verified upstream fix |
-| T92J | **DWSIM flash specifications.** Map a specified duty or molar vapour fraction, plus temperature with pressure drop. Verify the imposed conditions and molar balance in the shadow runner. | T92H | review (ChatGPT), PR #68 |
-| T92K | **DWSIM fixed-conversion reactor.** Map adiabatic and specified-temperature modes using an ordered reaction set, and recombine the native vapour and liquid products into the OPD outlet. Check component balances against the solved streams. | T92H | review (ChatGPT), PR #69 |
-| T92L | **DWSIM conversion reactor with specified duty.** Apply the signed heat duty once to the combined products and verify both heating and cooling with sequential reactions. | T92K | review (ChatGPT), PR #70 |
-| T92M | **DWSIM gas-phase equilibrium reactor.** Map a single formation-data reaction at a specified temperature and verify the water-gas shift equilibrium. | T92L | review (ChatGPT), PR #71 |
-| T92N | **DWSIM adiabatic gas-phase equilibrium reactor.** Support a single formation-data reaction with zero heat duty and validate the solved water-gas shift outlet. | T92M | review (ChatGPT), PR #72 |
-| T92O | **DWSIM gas-phase equilibrium with specified duty.** Supply signed native heat input and verify the coupled equilibrium and energy balance for heating and cooling. | T92N | review (ChatGPT), PR #73 |
-| T92P | **DWSIM gas equilibrium correlations.** Translate numeric OPD `ln_k` coefficients and reconcile gas standard pressures. Verify a reaction with a nonzero change in gas moles. | T92O | review (ChatGPT), PR #74 |
+| T92J | **DWSIM flash specifications.** Map a specified duty or molar vapour fraction, plus temperature with pressure drop. Verify the imposed conditions and molar balance in the shadow runner. | T92H | done (ChatGPT, PR #68, reviewed by Claude) |
+| T92K | **DWSIM fixed-conversion reactor.** Map adiabatic and specified-temperature modes using an ordered reaction set, and recombine the native vapour and liquid products into the OPD outlet. Check component balances against the solved streams. | T92H | done (ChatGPT, PR #69, reviewed by Claude) |
+| T92L | **DWSIM conversion reactor with specified duty.** Apply the signed heat duty once to the combined products and verify both heating and cooling with sequential reactions. | T92K | done (ChatGPT, PR #70, reviewed by Claude) |
+| T92M | **DWSIM gas-phase equilibrium reactor.** Map a single formation-data reaction at a specified temperature and verify the water-gas shift equilibrium. | T92L | done (ChatGPT, PR #71, reviewed by Claude) |
+| T92N | **DWSIM adiabatic gas-phase equilibrium reactor.** Support a single formation-data reaction with zero heat duty and validate the solved water-gas shift outlet. | T92M | done (ChatGPT, PR #72, reviewed by Claude) |
+| T92O | **DWSIM gas-phase equilibrium with specified duty.** Supply signed native heat input and verify the coupled equilibrium and energy balance for heating and cooling. | T92N | done (ChatGPT, PR #73, reviewed by Claude) |
+| T92P | **DWSIM gas equilibrium correlations.** Translate numeric OPD `ln_k` coefficients and reconcile gas standard pressures. Verify a reaction with a nonzero change in gas moles. | T92O | done (ChatGPT, PR #74, reviewed by Claude) |
 | T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, other reactor types, columns and user binary parameters. Shadow-compare each. | T92H | todo |
 | T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 
@@ -87,21 +87,22 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 ## Calculation coverage (T110–T121 assigned to ChatGPT by the maintainer)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T110 | **UNIFAC family.** UNIFAC, Dortmund UNIFAC and PSRK from `thermo` (MIT) as property methods; group assignment from the database; validation vs. VLE data. | – | blocked — waiting for the maintainer |
+| T110 | **UNIFAC family.** UNIFAC, Dortmund UNIFAC and PSRK from `thermo` (MIT) as property methods; group assignment from the database; validation vs. VLE data. | – | done (ChatGPT, PR #78, reviewed by Claude): UNIFAC and Dortmund UNIFAC; PSRK moved to T110b |
 | T110b | **PSRK.** Verify a complete predictive SRK fugacity implementation against VLE before exposing the method. | – | blocked — thermo 0.6.1 PSRK lacks mixture fugacities |
-| T111 | **Steam tables.** IAPWS-97 water/steam package from `chemicals` (MIT) for utilities and pure-water streams. | – | blocked — waiting for the maintainer |
-| T112 | **Three-phase flash and decanter.** VLLE flash from `thermo`; `decanter` and three-outlet flash units; validation vs. LLE data. | T110 | blocked — waiting for the maintainer |
-| T113 | **Gibbs reactor.** Equilibrium by Gibbs minimisation without stoichiometry (Cantera, BSD-3, or own from textbook). | – | review (ChatGPT), PR #84 |
-| T114 | **Flowsheet specs.** Adjust (vary X to meet Y), Set, design specs, sensitivity tables; solved in the sequential loop. | – | review (ChatGPT), PR #86 |
-| T115 | **Column family 1.** Partial and total condensers with options, several feeds, side draws, pumparounds, reboiler types; specs on purity or recovery. | T114 | blocked — waiting for the maintainer |
-| T115A | **Partial condenser.** Model an equilibrium vapour distillate and liquid reflux in the rigorous column. | – | review (ChatGPT), PR #96 |
-| T115B | **Multiple feeds.** Accept feeds on independently specified stages of the rigorous column. | T115A | review (ChatGPT), PR #97 |
+| T111 | **Steam tables.** IAPWS-97 water/steam package from `chemicals` (MIT) for utilities and pure-water streams. | – | done (ChatGPT, PR #80, reviewed by Claude) |
+| T112 | **Three-phase flash and decanter.** VLLE flash from `thermo`; `decanter` and three-outlet flash units; validation vs. LLE data. | T110 | done (ChatGPT, PR #82, reviewed by Claude) |
+| T113 | **Gibbs reactor.** Equilibrium by Gibbs minimisation without stoichiometry (Cantera, BSD-3, or own from textbook). | – | done (ChatGPT, PR #84, reviewed by Claude) |
+| T114 | **Flowsheet specs.** Adjust (vary X to meet Y), Set, design specs, sensitivity tables; solved in the sequential loop. | – | done (ChatGPT, PR #86, reviewed by Claude) |
+| T115 | **Column family 1.** Partial and total condensers with options, several feeds, side draws, pumparounds, reboiler types; specs on purity or recovery. | T114 | wip — T115A and T115B done; side draws (T115C), pumparounds, reboiler types and purity/recovery specs open |
+| T115A | **Partial condenser.** Model an equilibrium vapour distillate and liquid reflux in the rigorous column. | – | done (ChatGPT, PR #96, reviewed by Claude) |
+| T115B | **Multiple feeds.** Accept feeds on independently specified stages of the rigorous column. | T115A | done (ChatGPT, PR #97, reviewed by Claude) |
+| T115C | **Side draws.** Support specified liquid and vapour withdrawals on interior column stages. | T115B | todo — ChatGPT claimed it in draft PR #98 but left no code |
 | T116 | **Column family 2.** Absorber, stripper, extractive distillation, liquid–liquid extraction column; rate-based model optional later. | T112, T115 | blocked — waiting for the maintainer |
-| T117 | **Pressure equipment.** Expander, polytropic compressor, multistage compressor with intercooling, pipe segment with `fluids` (MIT) pressure drop. | – | review (ChatGPT), PR #89 |
+| T117 | **Pressure equipment.** Expander, polytropic compressor, multistage compressor with intercooling, pipe segment with `fluids` (MIT) pressure drop. | – | done (ChatGPT, PR #89, reviewed by Claude) |
 | T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | blocked — waiting for the maintainer |
 | T119 | **Costing and economics.** Purchase/installed cost (Turton, Seider; CEPCI year), CAPEX/OPEX, NPV; BioSTEAM (NCSA) correlations as a server-side service or re-implemented from the textbooks. | T118 | blocked — waiting for the maintainer |
-| T120 | **Heat integration.** Pinch analysis and composite curves from the flowsheet's heat duties. | – | review (ChatGPT), PR #85 |
-| T121 | **Petroleum fractions.** Pseudo-components from assay curves (TBP/ASTM D86). | – | review (ChatGPT), PR #93 |
+| T120 | **Heat integration.** Pinch analysis and composite curves from the flowsheet's heat duties. | – | done (ChatGPT, PR #85, reviewed by Claude) |
+| T121 | **Petroleum fractions.** Pseudo-components from assay curves (TBP/ASTM D86). | – | done (ChatGPT, PR #93, reviewed by Claude) |
 
 ## Education and reach (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)
 | ID | Task | Depends | Status |

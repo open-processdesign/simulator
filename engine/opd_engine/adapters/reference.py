@@ -96,13 +96,14 @@ from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
+from .steam import SteamFlasher
 
 UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash",
                         "pump", "compressor", "heat_exchanger", "conversion_reactor",
                         "shortcut_column", "distillation_column", "cstr", "pfr",
                         "equilibrium_reactor"})
 _GROUP_ACTIVITY_PACKAGES = frozenset({"UNIFAC", "UNIFAC_DORTMUND"})
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC"}) | _GROUP_ACTIVITY_PACKAGES
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "IAPWS97"}) | _GROUP_ACTIVITY_PACKAGES
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -187,6 +188,10 @@ class _Thermo:
         self._pure: dict[int, _Thermo] = {}
         self.constants, self.props = ChemicalConstantsPackage.from_IDs(self.cas)
         n = len(self.cas)
+
+        if self.package == "IAPWS97":
+            self.flasher = SteamFlasher()
+            return
 
         if self.package == "IDEAL":
             # Raoult's law: ideal gas + ideal liquid with pure-component vapour pressures.
@@ -283,8 +288,13 @@ class _Thermo:
         """Σ z_i ΔHf_i (ideal gas, 298.15 K), J/mol: shifts thermo's H to a reaction basis."""
         return sum(z * hf for z, hf in zip(zs, self.constants.Hfgs))
 
-    def liquid_volume(self, zs: list[float], T: float) -> float:
-        """Liquid molar volume, m³/mol, from pure-component correlations (Amagat mixing)."""
+    def liquid_volume(self, zs: list[float], T: float, P: float) -> float:
+        """Liquid molar volume, m³/mol."""
+        if self.package == "IAPWS97":
+            liquid = self.flasher.flash(T=T, P=P).liquid0
+            if liquid is None:
+                raise ValueError("IF97 liquid volume requires liquid water")
+            return liquid.V()
         return sum(z * vl.T_dependent_property(T) for z, vl in zip(zs, self.props.VolumeLiquids) if z > 0)
 
     def _activity_liquid(self, model: Any) -> GibbsExcessLiquid:
@@ -660,6 +670,10 @@ class ReferenceAdapter:
 
     def _check(self, fs: Flowsheet) -> list[Issue]:
         issues: list[Issue] = []
+        steam = fs.thermo.package == "IAPWS97"
+        if steam and [c.cas for c in fs.components] != ["7732-18-5"]:
+            issues.append(_error("unknown_component_data", "component", None,
+                                 detail="IAPWS-IF97 requires exactly one water component (7732-18-5)"))
         if fs.thermo.package not in THERMO_PACKAGES:
             issues.append(_error("unsupported_thermo", "thermo", None,
                                  package=fs.thermo.package, engine=self.name))
@@ -667,6 +681,10 @@ class ReferenceAdapter:
             if u.type not in UNIT_TYPES:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine=self.name))
+            elif steam and u.type in {"shortcut_column", "distillation_column", "conversion_reactor",
+                                        "equilibrium_reactor", "cstr", "pfr"}:
+                issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
+                                     type=u.type, engine="IAPWS-IF97"))
         issues += _check_si(fs)
         if any(i.severity is Severity.ERROR for i in issues):
             return issues
@@ -1384,7 +1402,7 @@ def _flash_trace(u: Unit, feed: _State, P: float, spec: dict[str, float], overal
              _spec_step(spec, feed, overall.T, overall.VF, overall.H)]  # type: ignore[arg-type]
     family = _tr.k_value_family(th.package)
     VF = overall.VF or 0.0
-    if vap is not None and liq is not None:
+    if vap is not None and liq is not None and th.package != "IAPWS97":
         idx = [k for k, z in enumerate(feed.zs or []) if z > 0 and liq.zs[k] > 0 and vap.zs[k] > 0]  # type: ignore[index]
         ks = [vap.zs[k] / liq.zs[k] for k in idx]  # type: ignore[index]
         zs = [feed.zs[k] for k in idx]  # type: ignore[index]
@@ -1396,7 +1414,7 @@ def _flash_trace(u: Unit, feed: _State, P: float, spec: dict[str, float], overal
         if beta is not None:
             steps.append(_tr.step("flash.rachford_rice", {"vapor_fraction": _tr.q(beta, "1")},
                                   _tr.table([("beta", "1"), ("f", "1"), ("df", "1")], rows)))
-    else:
+    elif vap is None or liq is None:
         steps.append(_tr.step("flash.single_phase_vapor" if VF >= 1 else "flash.single_phase_liquid",
                               {"vapor_fraction": _tr.q(VF, "1")}))
     steps.append(_tr.step("flash.material_balance", {
@@ -1426,7 +1444,7 @@ def _solve_pump(u, inlets, outs, th, fs):
     if (feed.VF or 0.0) > 1e-9:
         raise _InputError(_error("pump_vapor_inlet", "unit", u.id, target=u.id,
                                  vapor_fraction=round(feed.VF or 0.0, 4)))
-    V = th.liquid_volume(feed.zs, feed.T)  # type: ignore[arg-type]
+    V = th.liquid_volume(feed.zs, feed.T, feed.P)  # type: ignore[arg-type]
     power = feed.F * V * (P - feed.P) / eta
     out = _scaled(th.flash(feed.zs, P=P, H=feed.H + power / feed.F), feed.F)  # type: ignore[arg-type, operator]
     del issues
@@ -1663,8 +1681,9 @@ def _side_fluid(th, side: _State, T: float, P: float) -> tuple[hx_geometry.Fluid
         mu = props.ViscosityGasMixture.mixture_property(T, P, zs, ws)
         k = props.ThermalConductivityGasMixture.mixture_property(T, P, zs, ws)
     else:
-        rho = mw / 1000 / th.liquid_volume(zs, T)
-        cp = props.HeatCapacityLiquidMixture.mixture_property(T, P, zs, ws) / mw * 1000
+        rho = mw / 1000 / th.liquid_volume(zs, T, P)
+        cp = (res.liquid0.Cp_mass() if th.package == "IAPWS97"
+              else props.HeatCapacityLiquidMixture.mixture_property(T, P, zs, ws) / mw * 1000)
         mu = props.ViscosityLiquidMixture.mixture_property(T, P, zs, ws)
         k = props.ThermalConductivityLiquidMixture.mixture_property(T, P, zs, ws)
     if not all(isinstance(v, (int, float)) and v > 0 for v in (rho, cp, mu, k)):

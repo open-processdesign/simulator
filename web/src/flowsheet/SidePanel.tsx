@@ -90,6 +90,17 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
       <fieldset disabled={assigned} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
       {unit.type === "conversion_reactor" && <ReactionsEditor unit={unit} />}
       {unit.type === "shortcut_column" && <KeysEditor unit={unit} />}
+      {unit.type === "distillation_column" && (
+        <label className="flex items-center justify-between gap-2 text-sm text-muted">
+          {t("flowsheet.condenser_type.label")}
+          <select value={unit.options?.condenser_type === "partial" ? "partial" : "total"}
+            onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { condenser_type: e.target.value } })}
+            className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
+            <option value="total">{t("flowsheet.condenser_type.total")}</option>
+            <option value="partial">{t("flowsheet.condenser_type.partial")}</option>
+          </select>
+        </label>
+      )}
       {(unit.type === "cstr" || unit.type === "pfr") && <KineticsEditor unit={unit} />}
       {unit.type === "equilibrium_reactor" && <EquilibriumEditor unit={unit} />}
       {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}

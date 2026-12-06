@@ -1210,6 +1210,8 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
             need(p, outs)
         no_extra({"in"}, ins)
         no_extra({"distillate", "bottoms"}, outs)
+        if u.options.get("condenser_type", "total") not in ("total", "partial"):
+            issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="condenser_type"))
         for name in ("number_of_stages", "feed_stage", "reflux_ratio", "distillate_rate"):
             if name not in u.specs:
                 issues.append(_missing("unit", u.id, name))
@@ -2341,14 +2343,16 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
         warnings.append(_issue(Severity.WARNING, "column_distillate_limited", "unit", u.id, target=u.id,
                                D=round(D, 4), F=round(feed.F, 4)))  # type: ignore[arg-type]
         D = 0.95 * feed.F  # type: ignore[operator]
+    partial = u.options.get("condenser_type", "total") == "partial"
     try:
         r = solve_column(th, list(feed.zs), feed.F, feed.H, P,  # type: ignore[arg-type]
                          int(u.specs["number_of_stages"].value), int(u.specs["feed_stage"].value),
-                         u.specs["reflux_ratio"].value, D)
+                         u.specs["reflux_ratio"].value, D, partial_condenser=partial)
     except ColumnError as exc:
         raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
     N = len(r.T)
-    dist = _State(r.T[0], P, r.D, r.x[0], r.HL[0], 0.0)
+    dist = (_State(r.T[0], P, r.D, r.y[0], r.HV[0], 1.0)
+            if partial else _State(r.T[0], P, r.D, r.x[0], r.HL[0], 0.0))
     bott = _State(r.T[N - 1], P, r.B, r.x[N - 1], r.HL[N - 1], 0.0)
     return {"distillate": dist, "bottoms": bott}, {
         **({_WARNINGS: warnings} if warnings else {}),

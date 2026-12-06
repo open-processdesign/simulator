@@ -463,6 +463,12 @@ Template:
 - Tests: `npm test` (86, incl. new `assignment.test.tsx`: tolerance window, near-zero absolute tolerance, no value in the file, student file build, lock rules, builder link, student pass/fail view) and `npm run build` in `web/`; `pytest -q` in `engine/` (303, incl. the schema/model test).
 - Next / blockers: T132 report export.
 
+## 2026-12-07 — ChatGPT — T115A
+
+- Added an equilibrium partial condenser with vapour distillate and liquid reflux to the rigorous column.
+- Verified condenser and full-column material and energy balances in the benzene–toluene example.
+- **Next / blockers:** Review #96. Multiple feeds, side draws, pumparounds, reboiler variants and purity or recovery constraints remain under T115.
+
 ## 2026-12-07 — ChatGPT — T121
 
 - Added a TBP and ASTM D86 assay command and reference-engine flash support for CAS-free petroleum cuts in PR and SRK.

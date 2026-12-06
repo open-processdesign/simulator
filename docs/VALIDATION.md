@@ -191,6 +191,7 @@ all three outlets and checks closure for every component.
 | Shortcut column | Closed-form binary Fenske and Underwood | N_min, R_min | 1e-9, 1e-4 rel. | `test_shortcut_column_binary…` |
 | Shortcut column options | Condenser temperature (two-phase distillate, component balances), pressure drop (bottoms at P + ΔP), absent components | balances, P | 1e-9 rel. | `test_column_options.py` |
 | Rigorous column | MESH equations on every stage; FUG design | residuals; recovery, x_D, Q_c | 1e-6; 0.03, 0.02, 5 % | `test_distillation_column.py` |
+| Rigorous partial condenser | Benzene–toluene stage and full-column balances | distillate composition and phase, component and energy residuals | 1e-5 mol/s; 0.1 W | `test_partial_condenser_balances_vapour_distillate_and_liquid_reflux` |
 | CSTR / PFR | First-order X = kτ/(1+kτ), X = 1 − e^(−kτ); second-order CSTR | conversion | 1e-6 rel. | `test_kinetic_reactors.py` |
 | Adiabatic PFR | Same outlet T as an adiabatic conversion reactor at equal conversion | T | 1e-3 K | `test_adiabatic_pfr…` |
 | Equilibrium reactor | K condition, element balances, Le Chatelier | composition | 1e-7 rel. | `test_equilibrium_reactor.py` |

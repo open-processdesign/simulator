@@ -355,3 +355,9 @@ Template:
 - Tests: unit tests cover zero duty, conflicting thermal specifications and unsupported nonzero duty. The pinned-image workflow compares the adiabatic water-gas shift against the reference solver at the same outlet pressure and checks both engines' overall molar balance.
 - PR: #72, stacked on #71.
 - Next / blockers: validate additional reactions, nonzero duties and liquid-phase models separately. Other reactor types, columns, exchanger geometry and binary parameters remain in T92.
+
+## 2026-12-06 — ChatGPT — T92O specified gas equilibrium duty
+- Done: supplies a signed native energy input for one gas-phase formation-data reaction. The equilibrium reactor solves the outlet temperature and extent together at the specified duty. The adapter reads the energy stream back in watts and checks the reported duty against the requested value.
+- Tests: unit coverage checks positive and negative input and the use of the native equilibrium unit. The pinned-image workflow compares both supplied-duty water-gas shift cases against the reference temperature, extent and molar balance.
+- PR: #73, stacked on #72.
+- Next / blockers: verify liquid-phase or additional-reaction equilibrium cases as separate increments. Other reactor types, columns, exchanger geometry and user binary parameters remain in T92.

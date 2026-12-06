@@ -10,7 +10,7 @@ The adapter supports material recycle loops and these units: feed, product, mixe
 (temperature or vapour-fraction spec, optional pressure drop), valve, flash (pressure or
 pressure drop with temperature, duty or vapour fraction), pump, compressor, conversion reactor
 (adiabatic, specified outlet temperature or specified duty), a single gas-phase equilibrium reaction
-(adiabatic or specified outlet temperature), and specified-duty,
+(adiabatic, specified outlet temperature or specified duty), and specified-duty,
 specified-UA or outlet-temperature heat exchangers. Anything else is reported as `unsupported_unit` /
 `unsupported_spec` before a solve, so the caller can fall back to `reference`.
 
@@ -403,9 +403,6 @@ def _check_equilibrium_reactor(u: Unit, components: set[str]) -> list[Issue]:
         issues.append(_issue("missing_spec", "unit", u.id, target=u.id, spec="temperature / duty", type=u.type))
     elif len(thermal) > 1:
         issues.append(_issue("conflicting_specs", "unit", u.id, target=u.id, specs=thermal))
-    elif "duty" in u.specs and u.specs["duty"].value != 0.0:
-        issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id, spec="duty",
-                             type=u.type, engine="dwsim"))
     if u.options.get("phase", "gas") != "gas":
         issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id, spec="phase",
                              type=u.type, engine="dwsim"))
@@ -457,25 +454,31 @@ def _build_reactor(c: DwsimMcpClient, fid: str, u: Unit, inlet: str, outlet: str
     drop = u.specs.get("pressure_drop")
     properties = {"ReactionSetID": reaction_set, "ReactorOperationMode": "Adiabatic",
                   "DeltaP": drop.value if drop else 0.0}
+    duty = u.specs["duty"].value if "duty" in u.specs else 0.0
+    specified_temperature = u.specs.get("temperature")
     energy = None
-    if "temperature" in u.specs:
+    if specified_temperature is not None or (equilibrium and duty != 0.0):
         energy_name = tag()
         c.call("dwsim_stream_add_energy", flowsheet_id=fid, name=energy_name)
         c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=u.id, energy_feed=energy_name)
         energy = (energy_name, 1)
-        properties.update(ReactorOperationMode="OutletTemperature", OutletTemperature=u.specs["temperature"].value)
+        if specified_temperature is not None:
+            properties.update(ReactorOperationMode="OutletTemperature", OutletTemperature=specified_temperature.value)
+        else:
+            # The equilibrium solver uses the signed input while finding the temperature and extent together.
+            c.call("dwsim_unitop_set", flowsheet_id=fid, name=energy_name, properties={"EnergyFlow": duty / 1000.0})
     c.call("dwsim_unitop_set", flowsheet_id=fid, name=u.id, properties=properties)
     c.call("dwsim_unitop_add", flowsheet_id=fid, type="Mixer", name=mixer)
-    duty = u.specs["duty"].value if "duty" in u.specs else 0.0
+    condition_products = not equilibrium and duty != 0.0
     mixed = outlet
-    if duty != 0.0:
+    if condition_products:
         # DWSIM's reactor would apply heat at each reaction rank. Apply it once to the combined products.
         mixed = tag()
         c.call("dwsim_stream_add_material", flowsheet_id=fid, name=mixed)
     c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=mixer,
            feed_stream=vapour, feed_port=0, product_stream=mixed, product_port=0)
     c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=mixer, feed_stream=liquid, feed_port=1)
-    if duty != 0.0:
+    if condition_products:
         energy = _add_duty_conditioner(c, fid, mixed, outlet, duty, 0.0, tag)
     return energy
 

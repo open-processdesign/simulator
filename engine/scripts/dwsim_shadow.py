@@ -212,10 +212,14 @@ for name, duty in (("heated conversion reactor", 15000.0), ("cooled conversion r
     ]}
 
 WATER_GAS_SHIFT = "specified-temperature water-gas shift"
-ADIABATIC_WATER_GAS_SHIFT = "adiabatic water-gas shift"
 shift = json.loads((ROOT / "examples" / "water-gas-shift-equilibrium.opd.json").read_text(encoding="utf-8"))
-for name, thermal in ((WATER_GAS_SHIFT, {"temperature": q(623.15, "K")}),
-                      (ADIABATIC_WATER_GAS_SHIFT, {"duty": q(0, "W")})):
+shift_thermal_specs = {
+    WATER_GAS_SHIFT: {"temperature": q(623.15, "K")},
+    "adiabatic water-gas shift": {"duty": q(0, "W")},
+    "heated water-gas shift": {"duty": q(75000, "W")},
+    "cooled water-gas shift": {"duty": q(-75000, "W")},
+}
+for name, thermal in shift_thermal_specs.items():
     shift_reactor = {**shift["units"][1], "specs": {**thermal, "pressure_drop": q(1e5, "Pa")}}
     CASES[name] = {
         "format": shift["format"], "version": shift["version"], "name": name,
@@ -301,11 +305,12 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
-        if title in (WATER_GAS_SHIFT, ADIABATIC_WATER_GAS_SHIFT):
-            adiabatic = title == ADIABATIC_WATER_GAS_SHIFT
+        if title in shift_thermal_specs:
+            duty = shift_thermal_specs[title].get("duty")
             for label, results in (("DWSIM", A), ("reference", B)):
                 outlet = results["streams"]["S2"]
-                thermal_ok = (math.isclose(results["units"]["R-1"]["duty"]["value"], 0, abs_tol=1e-4) if adiabatic
+                thermal_ok = (math.isclose(results["units"]["R-1"]["duty"]["value"], duty["value"],
+                                           rel_tol=1e-3, abs_tol=1e-4) if duty is not None
                               else math.isclose(outlet["temperature"]["value"], 623.15, rel_tol=0, abs_tol=0.05))
                 if not (thermal_ok
                         and math.isclose(outlet["pressure"]["value"], 2.4e6, rel_tol=0, abs_tol=1)
@@ -313,15 +318,15 @@ def main() -> int:
                         and outlet["vapor_fraction"]["value"] >= 0.99):
                     failed = True
                     print(f"{label} water-gas shift failed the outlet specification or overall molar balance")
-            for key in ("extent_1",) if adiabatic else ("extent_1", "duty"):
+            for key in ("extent_1",) if duty is not None else ("extent_1", "duty"):
                 actual, reference = (result["units"]["R-1"][key]["value"] for result in (A, B))
                 if not math.isclose(actual, reference, rel_tol=0.05):
                     failed = True
                     print(f"water-gas shift {key} differs by more than 5%: {actual} vs {reference}")
-            if adiabatic and not math.isclose(A["streams"]["S2"]["temperature"]["value"],
-                                              B["streams"]["S2"]["temperature"]["value"], rel_tol=0, abs_tol=3.0):
+            if duty is not None and not math.isclose(A["streams"]["S2"]["temperature"]["value"],
+                                                     B["streams"]["S2"]["temperature"]["value"], rel_tol=0, abs_tol=3.0):
                 failed = True
-                print("Adiabatic water-gas shift outlet temperatures differ by more than 3 K")
+                print(f"{title} outlet temperatures differ by more than 3 K")
         if title.endswith("conversion reactor"):
             specs = next(u["specs"] for u in d["units"] if u["id"] == "R")
             for label, results in (("DWSIM", A), ("reference", B)):

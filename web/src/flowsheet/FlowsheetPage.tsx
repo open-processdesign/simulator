@@ -140,6 +140,7 @@ function FlowsheetEditor() {
       <div
         ref={wrapper}
         aria-label={t("flowsheet.canvas_label")}
+        data-tour="canvas"
         className="relative min-w-0 flex-1"
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes(DRAG_TYPE)) {

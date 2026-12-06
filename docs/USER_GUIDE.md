@@ -33,6 +33,7 @@ Shows what is still missing, with a link to each place. Press **Run**.
 - Columns and plug-flow reactors also show profiles (charts and a table).
 - **Show the calculation** walks through how the engine solved a unit, step by step: the equation, the numbers it used and the result, with textbook sources. For a flash you see the K-values and the Rachford–Rice iterations. Available for flash, heater/cooler, mixer and splitter (reference engine).
 - **Export CSV** saves the results for Excel.
+- **Report (PDF)** opens the print dialog with a report (process, property method, engine and version, flowsheet drawing, stream table, unit results, messages); choose *Save as PDF*. **Report (Word)** downloads the same report as a `.docx` file to edit for a lab or design report. Both use the current language and unit set.
 
 ### Assignments (instructor mode)
 - **Instructors:** solve the process, then open **Make an assignment** at the bottom of Results. Tick the inputs students must find (they are left empty in the student file; every other input is locked), tick the results to check, set a tolerance (default 2 %) and save the assignment file or copy its link. Keep your own file: the assignment file holds no expected values.

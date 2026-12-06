@@ -319,13 +319,13 @@ def test_unconnected_port_and_missing_feed_data():
     assert codes(doc) == ["missing_spec"]
 
 
-def test_unsupported_package_and_wrong_ports():
+def test_invalid_package_and_wrong_ports():
     doc = copy.deepcopy(FLASH_DRUM)
     doc["units"][1]["type"] = "pump"  # a pump has ports in/out, not vapor/liquid
     assert set(codes(doc)) == {"unconnected_port", "unknown_port"}
     doc = copy.deepcopy(FLASH_DRUM)
-    doc["thermo"]["package"] = "UNIFAC"
-    assert codes(doc) == ["unsupported_thermo"]
+    doc["thermo"]["package"] = "unknown-thermo"
+    assert codes(doc) == ["invalid_document"]
 
 
 def test_invalid_split_and_bad_document():

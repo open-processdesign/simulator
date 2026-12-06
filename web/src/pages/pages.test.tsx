@@ -121,7 +121,7 @@ describe("Thermodynamics page", () => {
   it("selects either UNIFAC model and explains its parameter source", async () => {
     const user = userEvent.setup();
     renderWithApp(<ThermoPage />, withComponents(["methanol", "methanol", "67-56-1"], ["water", "water", "7732-18-5"]));
-    for (const name of [/^UNIFAC Group-contribution/, /^Dortmund UNIFAC/]) {
+    for (const name of [/^UNIFAC\b/, /^Dortmund UNIFAC/]) {
       const option = screen.getByRole("radio", { name });
       await user.click(option);
       expect(option).toBeChecked();

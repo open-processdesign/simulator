@@ -84,21 +84,22 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T104 | **Canvas-first layout.** Open on the flowsheet canvas; steps (components, thermo, run, results, files) in the top bar; unit specs in a right-side panel or a pop-up at the unit (choose with a mock-up); keep keyboard access and EN/TR. | – | review (Claude) |
 | T102 | **Suggested design goals.** A gallery of design goals that open validated templates (HDA, cumene, DME, binary distillation) with the goal, key specs and checks. | T100 | blocked — waiting for the maintainer |
 
-## Calculation coverage (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)
+## Calculation coverage (T110–T121 assigned to ChatGPT by the maintainer)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T110 | **UNIFAC family.** UNIFAC, Dortmund UNIFAC and PSRK from `thermo` (MIT) as property methods; group assignment from the database; validation vs. VLE data. | – | blocked — waiting for the maintainer |
-| T111 | **Steam tables.** IAPWS-97 water/steam package from `chemicals` (MIT) for utilities and pure-water streams. | – | blocked — waiting for the maintainer |
-| T112 | **Three-phase flash and decanter.** VLLE flash from `thermo`; `decanter` and three-outlet flash units; validation vs. LLE data. | T110 | blocked — waiting for the maintainer |
-| T113 | **Gibbs reactor.** Equilibrium by Gibbs minimisation without stoichiometry (Cantera, BSD-3, or own from textbook). | – | blocked — waiting for the maintainer |
-| T114 | **Flowsheet specs.** Adjust (vary X to meet Y), Set, design specs, sensitivity tables; solved in the sequential loop. | – | blocked — waiting for the maintainer |
-| T115 | **Column family 1.** Partial and total condensers with options, several feeds, side draws, pumparounds, reboiler types; specs on purity or recovery. | T114 | blocked — waiting for the maintainer |
-| T116 | **Column family 2.** Absorber, stripper, extractive distillation, liquid–liquid extraction column; rate-based model optional later. | T112, T115 | blocked — waiting for the maintainer |
-| T117 | **Pressure equipment.** Expander, polytropic compressor, multistage compressor with intercooling, pipe segment with `fluids` (MIT) pressure drop. | – | blocked — waiting for the maintainer |
-| T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | blocked — waiting for the maintainer |
-| T119 | **Costing and economics.** Purchase/installed cost (Turton, Seider; CEPCI year), CAPEX/OPEX, NPV; BioSTEAM (NCSA) correlations as a server-side service or re-implemented from the textbooks. | T118 | blocked — waiting for the maintainer |
-| T120 | **Heat integration.** Pinch analysis and composite curves from the flowsheet's heat duties. | – | blocked — waiting for the maintainer |
-| T121 | **Petroleum fractions.** Pseudo-components from assay curves (TBP/ASTM D86). | – | blocked — waiting for the maintainer |
+| T110 | **UNIFAC and Dortmund UNIFAC.** Database group assignment and VLE validation for the two liquid activity models. | – | wip (ChatGPT) |
+| T110b | **PSRK.** Verify a complete predictive SRK fugacity implementation against VLE before exposing the method. | – | todo (ChatGPT) |
+| T111 | **Steam tables.** IAPWS-97 water/steam package from `chemicals` (MIT) for utilities and pure-water streams. | – | todo (ChatGPT) |
+| T112 | **Three-phase flash and decanter.** VLLE flash from `thermo`; `decanter` and three-outlet flash units; validation vs. LLE data. | T110 | todo (ChatGPT) |
+| T113 | **Gibbs reactor.** Equilibrium by Gibbs minimisation without stoichiometry (Cantera, BSD-3, or own from textbook). | – | todo (ChatGPT) |
+| T114 | **Flowsheet specs.** Adjust (vary X to meet Y), Set, design specs, sensitivity tables; solved in the sequential loop. | – | todo (ChatGPT) |
+| T115 | **Column family 1.** Partial and total condensers with options, several feeds, side draws, pumparounds, reboiler types; specs on purity or recovery. | T114 | todo (ChatGPT) |
+| T116 | **Column family 2.** Absorber, stripper, extractive distillation, liquid–liquid extraction column; rate-based model optional later. | T112, T115 | todo (ChatGPT) |
+| T117 | **Pressure equipment.** Expander, polytropic compressor, multistage compressor with intercooling, pipe segment with `fluids` (MIT) pressure drop. | – | todo (ChatGPT) |
+| T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | todo (ChatGPT) |
+| T119 | **Costing and economics.** Purchase/installed cost (Turton, Seider; CEPCI year), CAPEX/OPEX, NPV; BioSTEAM (NCSA) correlations as a server-side service or re-implemented from the textbooks. | T118 | todo (ChatGPT) |
+| T120 | **Heat integration.** Pinch analysis and composite curves from the flowsheet's heat duties. | – | todo (ChatGPT) |
+| T121 | **Petroleum fractions.** Pseudo-components from assay curves (TBP/ASTM D86). | – | todo (ChatGPT) |
 
 ## Education and reach (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)
 | ID | Task | Depends | Status |

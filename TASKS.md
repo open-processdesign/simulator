@@ -82,7 +82,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T103 | **Equipment symbols.** Own SVG set in ISO 10628 / P&ID shapes for every unit type; design tokens from `docs/DESIGN_SYSTEM.md` (soft-black strokes, orange selection, status dot); ports at physical positions; light and dark themes. No copied artwork from other products. | – | review (Claude) |
 | T103b | **Equipment symbol variants.** Variants per type once the units have the options (total/partial condenser, kettle/thermosiphon reboiler, column with condenser and reboiler drawn, fired heater vs. utility heater). | T103 | blocked — waiting for the maintainer |
 | T104 | **Canvas-first layout.** Open on the flowsheet canvas; steps (components, thermo, run, results, files) in the top bar; unit specs in a right-side panel or a pop-up at the unit (choose with a mock-up); keep keyboard access and EN/TR. | – | review (Claude) |
-| T102 | **Suggested design goals.** A gallery of design goals that open validated templates (HDA, cumene, DME, binary distillation) with the goal, key specs and checks. | T100 | blocked — waiting for the maintainer |
+| T102 | **Suggested design goals.** A gallery of design goals that open validated templates (HDA, cumene, DME, binary distillation) with the goal, key specs and checks. | T100 | done (Claude, maintainer-approved 6 Dec 2026) |
 
 ## Calculation coverage (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)
 | ID | Task | Depends | Status |

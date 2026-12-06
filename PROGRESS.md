@@ -393,3 +393,8 @@ Template:
 - Done: the Thermodynamics view shows a suggested method with its reason and warnings (electrolytes, water with hydrocarbons, NRTL above 10 bar, polar components with an equation of state, missing binary parameters), a "Suggested" badge on the option and a link to the user guide; *Use …* applies it, nothing changes by itself. Rules in `web/src/thermo/suggest.ts` after Carlson (1996) (D048).
 - Tests: `npm test` (68, incl. new `suggest.test.tsx`: rules, agreement with the examples' EOS/activity family, page behaviour) and `npm run build` in `web/`.
 - Next / blockers: T102 design goals.
+
+## 2026-12-06 — Claude — T102 design goals
+- Done: the empty canvas shows a gallery of four design goals (binary distillation, HDA, cumene, DME) that open their checked examples; with nothing selected, the side panel shows the goal, its key specifications read live from the document and what to check after Run, with reference values from VALIDATION.md (D049).
+- Tests: `npm test` (70, incl. new `goals.test.tsx`) and `npm run build` in `web/`; checked the empty canvas and an opened goal in headless Chrome.
+- Next / blockers: none; more goals can be added in `web/src/goals/goals.ts` with an example and locale text.

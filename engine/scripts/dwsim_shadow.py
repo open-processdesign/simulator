@@ -19,7 +19,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "engine"))
 
-from opd_engine.adapters.dwsim import DwsimAdapter  # noqa: E402
+from opd_engine.adapters.dwsim import DwsimAdapter, molar_mass  # noqa: E402
+from opd_engine.adapters.dwsim_mcp_client import (  # noqa: E402
+    DwsimMcpClient, DwsimMcpError, mole_to_mass_fractions,
+)
 from opd_engine.adapters.reference import ReferenceAdapter  # noqa: E402
 
 FLASH = json.loads((ROOT / "examples" / "flash-drum.opd.json").read_text(encoding="utf-8"))
@@ -179,6 +182,62 @@ def rel(a: float, b: float) -> float:
     return abs(a - b) / max(abs(b), 1e-12)
 
 
+def check_conversion_reactor(client: DwsimMcpClient) -> bool:
+    """Verify sequential native conversion and phase recombination before mapping the OPD unit."""
+    print("\n## Native DWSIM conversion reactor probe")
+    handle = client.call("dwsim_flowsheet_create", name="conversion-reactor-check")["flowsheet_id"]
+
+    def call(tool: str, **args):
+        return client.call(tool, flowsheet_id=handle, **args)
+
+    try:
+        formula = {"Carbon monoxide": "CO", "Oxygen": "O2", "Carbon dioxide": "CO2"}
+        call("dwsim_thermo_add_compounds", names=list(formula))
+        call("dwsim_thermo_set_property_package", name="Peng-Robinson (PR)")
+        feed = {"Carbon monoxide": 0.2, "Oxygen": 0.2, "Carbon dioxide": 0.6}
+        mass = mole_to_mass_fractions(feed, {name: molar_mass(f) for name, f in formula.items()})
+        call("dwsim_stream_add_material", name="feed", temperature_K=450.0, pressure_Pa=200000.0,
+             molar_flow_mol_s=10.0, composition=mass)
+        for name in ("vapour", "liquid", "product"):
+            call("dwsim_stream_add_material", name=name)
+        call("dwsim_stream_add_energy", name="heat")
+        call("dwsim_reactionset_create", name="reactor-set")
+        coefficients = {"Carbon monoxide": -1.0, "Oxygen": -0.5, "Carbon dioxide": 1.0}
+        for rank in (0, 1):
+            call("dwsim_reaction_add_conversion", name=f"oxidation-{rank}", stoichiometry=coefficients,
+                 base_compound="Carbon monoxide", conversion="50", phase="Mixture",
+                 reaction_set="reactor-set", rank=rank)
+        call("dwsim_unitop_add", type="ConversionReactor", name="reactor")
+        call("dwsim_unitop_connect", unitop="reactor", feed_stream="feed", feed_port=0,
+             product_stream="vapour", product_port=0)
+        call("dwsim_unitop_connect", unitop="reactor", product_stream="liquid", product_port=1,
+             energy_feed="heat")
+        call("dwsim_unitop_set", name="reactor", properties={"ReactionSetID": "reactor-set",
+             "ReactorOperationMode": "OutletTemperature", "OutletTemperature": 475.0, "DeltaP": 10000.0})
+        call("dwsim_unitop_add", type="Mixer", name="recombine")
+        call("dwsim_unitop_connect", unitop="recombine", feed_stream="vapour", feed_port=0,
+             product_stream="product", product_port=0)
+        call("dwsim_unitop_connect", unitop="recombine", feed_stream="liquid", feed_port=1)
+        solve = call("dwsim_solve_run")
+        if not solve.get("ok", True) or solve.get("error_count", 0):
+            print("DWSIM conversion failed:", solve.get("errors"))
+            return False
+        product = call("dwsim_stream_get_results", name="product")
+        total = product["molar_flow_mol_s"]
+        temperature = product["temperature_K"]
+        pressure = product["pressure_Pa"]
+        print(f"DWSIM product: {total:.6f} mol/s, {temperature:.4f} K, {pressure:.1f} Pa")
+        # 2 mol/s CO undergoes 50% conversion twice. The 1.5 mol/s of reacted CO consumes 0.75 mol/s O2.
+        return (math.isclose(total, 9.25, rel_tol=1e-3)
+                and math.isclose(temperature, 475.0, rel_tol=0.0, abs_tol=0.05)
+                and math.isclose(pressure, 190000.0, rel_tol=0.0, abs_tol=1.0))
+    except DwsimMcpError as exc:
+        print("DWSIM conversion failed:", exc)
+        return False
+    finally:
+        call("dwsim_flowsheet_close")
+
+
 def main() -> int:
     dw, ref = DwsimAdapter(), ReferenceAdapter()
     print("engines:", dw.version(), "|", ref.version())
@@ -301,6 +360,8 @@ def main() -> int:
                 print(f"{uid:<8}{k:<16}{qa['value']:>14.5g}{qb['value']:>14.5g}"
                       f"{rel(qa['value'], qb['value']):>11.2e}")
         print(f"largest relative stream difference (T, P, F, x): {worst:.2e}")
+    if dw.client is not None:
+        failed = not check_conversion_reactor(dw.client) or failed
     return 1 if failed else 0
 
 

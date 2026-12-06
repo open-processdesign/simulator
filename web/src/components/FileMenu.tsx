@@ -8,6 +8,7 @@ import { downloadDocument, parseDocument } from "@/state/persistence";
 import { useSelection } from "@/state/SelectionProvider";
 import { cn } from "@/lib/utils";
 import { SharePanel } from "./SharePanel";
+import { START_TOUR } from "@/tour/Tour";
 
 /** File menu: new, open, save, and the example gallery. Files are OPD JSON (`.opd.json`). */
 export function FileMenu() {
@@ -76,6 +77,7 @@ export function FileMenu() {
           <button role="menuitem" type="button" className={item} onClick={() => fileInput.current?.click()}>{t("file.open")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { downloadDocument(doc); setOpen(false); }}>{t("file.save")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); setSharing(true); }}>{t("share.menu")}</button>
+          <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); window.dispatchEvent(new Event(START_TOUR)); }}>{t("tour.menu")}</button>
           <div className="my-1 border-t border-border" />
           <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-subtle">{t("file.examples")}</p>
           {EXAMPLES.map((ex) => (

@@ -33,9 +33,18 @@ Shows what is still missing, with a link to each place. Press **Run**.
 - Columns and plug-flow reactors also show profiles (charts and a table).
 - **Show the calculation** walks through how the engine solved a unit, step by step: the equation, the numbers it used and the result, with textbook sources. For a flash you see the K-values and the Rachford–Rice iterations. Available for flash, heater/cooler, mixer and splitter (reference engine).
 - **Export CSV** saves the results for Excel.
+- **Report (PDF)** opens the print dialog with a report (process, property method, engine and version, flowsheet drawing, stream table, unit results, messages); choose *Save as PDF*. **Report (Word)** downloads the same report as a `.docx` file to edit for a lab or design report. Both use the current language and unit set.
+
+### Assignments (instructor mode)
+- **Instructors:** solve the process, then open **Make an assignment** at the bottom of Results. Tick the inputs students must find (they are left empty in the student file; every other input is locked), tick the results to check, set a tolerance (default 2 %) and save the assignment file or copy its link. Keep your own file: the assignment file holds no expected values.
+- **Students:** an assignment shows its title and instructions under the top bar. Only the open inputs can be changed. After Run, Results lists each checked result as *within tolerance* or *not within tolerance*, never the expected value.
+- The answers are hidden from someone reading the file (only a salted hash is stored), but this is not a secure exam tool.
 
 ## Units and language
 Top right: unit set (SI, Metric, English) and language (English, Türkçe). Files are always stored in SI.
+
+## Tour
+On your first visit, a short tour offers to walk you through a flash-drum example: flowsheet, components, property method, Run and results. **File → Take the tour** starts it again.
 
 ## Files
 **File → Save as file** keeps your process as `.opd.json`; **File → Open…** loads it again. **File → Examples** has ready-made processes. Your last process is also kept in this browser.

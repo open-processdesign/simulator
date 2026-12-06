@@ -30,7 +30,7 @@
       "required": ["package"],
       "additionalProperties": false,
       "properties": {
-        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC"] },
+        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"] },
         "binary_parameters": {
           "type": "array",
           "items": {
@@ -58,9 +58,9 @@
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "type": {
-            "enum": ["feed", "product", "mixer", "splitter", "flash", "heater", "heat_exchanger",
+            "enum": ["feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
                      "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "cstr", "pfr", "equilibrium_reactor",
-                     "expander", "polytropic_compressor", "multistage_compressor", "pipe"]
+                     "expander", "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor"]
           },
           "label": { "type": "string" },
           "specs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },
@@ -83,6 +83,15 @@
         }
       }
     },
+    "study": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sets": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/setSpec" } },
+        "adjust": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/adjustSpec" } },
+        "sensitivity": { "$ref": "#/$defs/sensitivitySpec" }
+      }
+    },
     "results": {
       "type": "object",
       "additionalProperties": false,
@@ -97,7 +106,28 @@
           "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } }
         },
         "profiles": { "type": "object", "additionalProperties": { "$ref": "#/$defs/profile" } },
+        "study": { "type": "object" },
         "traces": { "type": "object", "additionalProperties": { "$ref": "#/$defs/trace" } }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "description": "Instructor mode (T131): inputs the student enters (all others locked) and results checked within a tolerance. Expected values are never stored, only a salted hash of their bin (see web/src/assignment/assignment.ts).",
+      "additionalProperties": false,
+      "required": ["title", "inputs", "targets"],
+      "properties": {
+        "title": { "type": "string" },
+        "instructions": { "type": "string" },
+        "inputs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["kind", "id", "name"],
+          "properties": { "kind": { "enum": ["unit", "stream"] }, "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } } },
+        "targets": { "type": "array", "items": { "type": "object", "additionalProperties": false,
+          "required": ["kind", "id", "name", "tolerance", "scale", "salt", "hash"],
+          "properties": {
+            "kind": { "enum": ["unit", "stream"] }, "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" },
+            "component": { "$ref": "#/$defs/id" },
+            "tolerance": { "type": "number", "exclusiveMinimum": 0 },
+            "scale": { "type": "number", "exclusiveMinimum": 0 },
+            "salt": { "type": "string" }, "hash": { "type": "string" } } } }
       }
     },
     "layout": {
@@ -111,6 +141,20 @@
     }
   },
   "$defs": {
+    "studyVariable": { "type": "object", "additionalProperties": false, "required": ["kind", "id", "field"],
+      "properties": { "kind": { "enum": ["unit", "stream"] }, "id": { "$ref": "#/$defs/id" },
+        "field": { "type": "string", "minLength": 1 } } },
+    "setSpec": { "type": "object", "additionalProperties": false, "required": ["source", "destination"],
+      "properties": { "source": { "$ref": "#/$defs/studyVariable" }, "destination": { "$ref": "#/$defs/studyVariable" },
+        "factor": { "type": "number", "default": 1 }, "offset": { "type": "number", "default": 0 } } },
+    "adjustSpec": { "type": "object", "additionalProperties": false,
+      "required": ["variable", "observe", "target", "lower", "upper"],
+      "properties": { "variable": { "$ref": "#/$defs/studyVariable" }, "observe": { "$ref": "#/$defs/studyVariable" },
+        "target": { "$ref": "#/$defs/quantity" }, "lower": { "type": "number" }, "upper": { "type": "number" } } },
+    "sensitivitySpec": { "type": "object", "additionalProperties": false, "required": ["variable", "values", "observe"],
+      "properties": { "variable": { "$ref": "#/$defs/studyVariable" },
+        "values": { "type": "array", "minItems": 1, "maxItems": 101, "items": { "type": "number" } },
+        "observe": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/studyVariable" } } } },
     "series": { "type": "object", "additionalProperties": false, "required": ["unit", "values"],
       "properties": { "unit": { "type": "string" }, "values": { "type": "array", "items": { "type": "number" } } } },
     "profile": { "type": "object", "additionalProperties": false, "required": ["axis", "series"],

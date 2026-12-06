@@ -15,19 +15,19 @@ import json
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 from .adapter import Issue, Severity, Target
 
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 
-ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC"]
+ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"]
 UnitType = Literal[
-    "feed", "product", "mixer", "splitter", "flash", "heater", "heat_exchanger",
+    "feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column",
     "distillation_column", "cstr", "pfr", "equilibrium_reactor", "expander",
-    "polytropic_compressor", "multistage_compressor", "pipe",
+    "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]
 
@@ -111,6 +111,48 @@ class Profile(_Strict):
     series: dict[str, Series] = Field(default_factory=dict)
 
 
+class StudyVariable(_Strict):
+    kind: Literal["unit", "stream"]
+    id: Id
+    field: str = Field(min_length=1)
+
+    def key(self) -> tuple[str, str, str]:
+        return self.kind, self.id, self.field
+
+
+class SetSpec(_Strict):
+    source: StudyVariable
+    destination: StudyVariable
+    factor: FiniteFloat = 1
+    offset: FiniteFloat = 0
+
+
+class AdjustSpec(_Strict):
+    variable: StudyVariable
+    observe: StudyVariable
+    target: Quantity
+    lower: FiniteFloat
+    upper: FiniteFloat
+
+    @model_validator(mode="after")
+    def bounds_in_order(self):
+        if self.lower >= self.upper:
+            raise ValueError("adjust lower bound must be below its upper bound")
+        return self
+
+
+class SensitivitySpec(_Strict):
+    variable: StudyVariable
+    values: list[FiniteFloat] = Field(min_length=1, max_length=101)
+    observe: list[StudyVariable] = Field(min_length=1, max_length=20)
+
+
+class Study(_Strict):
+    sets: list[SetSpec] = Field(default_factory=list, max_length=20)
+    adjust: list[AdjustSpec] = Field(default_factory=list, max_length=10)
+    sensitivity: SensitivitySpec | None = None
+
+
 class TraceColumn(_Strict):
     name: str
     unit: str
@@ -147,6 +189,7 @@ class Results(_Strict):
     streams: dict[str, StreamState] = Field(default_factory=dict)
     units: dict[str, dict[str, Quantity]] = Field(default_factory=dict)
     profiles: dict[str, Profile] = Field(default_factory=dict)
+    study: dict[str, Any] | None = None
     traces: dict[str, Trace] = Field(default_factory=dict)
 
 
@@ -165,7 +208,10 @@ class Flowsheet(_Strict):
     thermo: Thermo
     units: list[Unit]
     streams: list[Stream]
+    study: Study | None = None
     results: Results | None = None
+    # Instructor mode (T131): read by the web app only; engines ignore it.
+    assignment: dict[str, Any] | None = None
     layout: dict[str, Position] = Field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

@@ -1,9 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useReducer, useState, type Dispatch, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import i18n from "@/i18n";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { flowsheetReducer, type FlowsheetAction } from "./flowsheet";
 import { loadDraft, saveDraft } from "./persistence";
 import { decodeShare, readShareHash } from "./share";
+import { allowedInAssignment } from "@/assignment/assignment";
 
 interface FlowsheetContextValue {
   doc: Flowsheet;
@@ -38,11 +39,13 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
   const [readOnly, setReadOnly] = useState(startReadOnly);
   const [shareError, setShareError] = useState(false);
 
+  const docRef = useRef(doc);
+  docRef.current = doc;
   const dispatch = useCallback<Dispatch<FlowsheetAction>>((action) => {
     if (action.type === "replace") {
       setReadOnly(false); // opening another process (file, example, new) leaves the shared view
       rawDispatch(action);
-    } else if (!readOnly) {
+    } else if (!readOnly && allowedInAssignment(docRef.current, action)) {
       rawDispatch(action);
     }
   }, [readOnly]);

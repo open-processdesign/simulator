@@ -14,7 +14,7 @@ export interface Component {
   formula?: string;
 }
 
-export type ThermoPackage = "IDEAL" | "PR" | "SRK" | "NRTL" | "UNIQUAC" | "UNIFAC";
+export type ThermoPackage = "IDEAL" | "PR" | "SRK" | "NRTL" | "UNIQUAC" | "UNIFAC" | "UNIFAC_DORTMUND" | "IAPWS97";
 export type ParameterSource = "database" | "user" | "literature" | "regression" | "default";
 
 export interface BinaryParameter {
@@ -65,6 +65,8 @@ export interface Flowsheet {
   units: Unit[];
   streams: Stream[];
   results?: Record<string, unknown>;
+  /** Instructor mode (T131): inputs the student enters and results checked within a tolerance. */
+  assignment?: import("@/assignment/assignment").Assignment;
   layout?: Record<string, { x: number; y: number }>;
 }
 

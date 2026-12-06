@@ -470,6 +470,9 @@ def _build_reactor(c: DwsimMcpClient, fid: str, u: Unit, inlet: str, outlet: str
     drop = u.specs.get("pressure_drop")
     properties = {"ReactionSetID": reaction_set, "ReactorOperationMode": "Adiabatic",
                   "DeltaP": drop.value if drop else 0.0}
+    if equilibrium and u.options["reactions"][0].get("ln_k") is not None:
+        # DWSIM compares a squared residual with this tolerance. Limit |ln(Q/K)| to about 1e-4.
+        properties["InternalLoopTolerance"] = 1e-8
     duty = u.specs["duty"].value if "duty" in u.specs else 0.0
     specified_temperature = u.specs.get("temperature")
     energy = None

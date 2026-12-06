@@ -252,6 +252,7 @@ def test_dwsim_equilibrium_translates_and_reports_a_custom_gas_correlation():
     a, rest = expression.split(" + ", 1)
     assert float(a[1:-1]) == pytest.approx(-2 + math.log(101325 / 100000))
     assert rest == "(1200.0) / T + (-0.25) * Log(T)"
+    assert server.tool("dwsim_unitop_set")[0]["properties"]["InternalLoopTolerance"] == 1e-8
     k = result.document["results"]["units"]["R-1"]["equilibrium_constant_1"]
     assert k["unit"] == "1"
     assert k["value"] == pytest.approx(math.exp(-2 + 1200 / 350 - 0.25 * math.log(350)))

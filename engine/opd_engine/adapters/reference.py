@@ -94,6 +94,7 @@ from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
+from .petroleum import petroleum_packages
 
 UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash",
                         "pump", "compressor", "heat_exchanger", "conversion_reactor",
@@ -182,7 +183,10 @@ class _Thermo:
         self.in_loop = False  # set while a recycle loop iterates (see ReferenceAdapter._converge)
         self._fs = fs
         self._pure: dict[int, _Thermo] = {}
-        self.constants, self.props = ChemicalConstantsPackage.from_IDs(self.cas)
+        if any(c.petroleum is not None for c in fs.components):
+            self.constants, self.props = petroleum_packages(fs.components)
+        else:
+            self.constants, self.props = ChemicalConstantsPackage.from_IDs(self.cas)
         n = len(self.cas)
 
         if self.package == "IDEAL":
@@ -522,6 +526,8 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
     Order of precedence: a value in the document (its own `source`: user, literature, …),
     then the database, else a neutral value with source "missing". Empty for IDEAL.
     """
+    if fs.thermo.package in ("NRTL", "UNIQUAC") and any(c.petroleum is not None for c in fs.components):
+        return []
     if fs.thermo.package == "NRTL":
         return _nrtl_rows(fs)
     if fs.thermo.package == "UNIQUAC":
@@ -540,7 +546,7 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
             if frozenset((ci.id, cj.id)) in given:
                 value, source = given[frozenset((ci.id, cj.id))]
             else:
-                db = database_kij(fs.thermo.package, ci.cas, cj.cas)
+                db = database_kij(fs.thermo.package, ci.cas, cj.cas) if ci.cas and cj.cas else None
                 value, source = (db, "database") if db is not None else (0.0, "missing")
             rows.append({"i": ci.id, "j": cj.id, "name": "kij", "value": value, "source": source})
     return rows
@@ -645,6 +651,9 @@ class ReferenceAdapter:
 
     def _check(self, fs: Flowsheet) -> list[Issue]:
         issues: list[Issue] = []
+        petroleum = any(c.petroleum is not None for c in fs.components)
+        if petroleum and fs.thermo.package not in {"PR", "SRK"}:
+            issues.append(_error("petroleum_package", "thermo", None))
         if fs.thermo.package not in THERMO_PACKAGES:
             issues.append(_error("unsupported_thermo", "thermo", None,
                                  package=fs.thermo.package, engine=self.name))
@@ -652,6 +661,8 @@ class ReferenceAdapter:
             if u.type not in UNIT_TYPES:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine=self.name))
+            elif petroleum and u.type not in {"feed", "product", "mixer", "splitter", "flash", "heater", "valve"}:
+                issues.append(_error("petroleum_unit", "unit", u.id, target=u.id))
         issues += _check_si(fs)
         if any(i.severity is Severity.ERROR for i in issues):
             return issues

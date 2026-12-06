@@ -7,10 +7,20 @@ export interface Quantity {
   unit: string;
 }
 
+export interface PetroleumProperties {
+  mean_boiling_point_K: number;
+  molar_mass_kg_mol: number;
+  critical_temperature_K: number;
+  critical_pressure_Pa: number;
+  critical_volume_m3_mol: number;
+  acentric_factor: number;
+}
+
 export interface Component {
   id: string;
   name: string;
-  cas: string;
+  cas?: string;
+  petroleum?: PetroleumProperties;
   formula?: string;
 }
 

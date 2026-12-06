@@ -399,6 +399,16 @@ Template:
 - Tests: `npm test` (70, incl. new `goals.test.tsx`) and `npm run build` in `web/`; checked the empty canvas and an opened goal in headless Chrome.
 - Next / blockers: none; more goals can be added in `web/src/goals/goals.ts` with an example and locale text.
 
+## 2026-12-06 — Claude — T103 / T104 closed
+- Done: PRs #65 (symbols) and #66 (canvas-first layout) were already merged on 4 Dec; marked T103 and T104 done and D043/D044 accepted after the maintainer approved the remaining queue. Q10 (pop-up at the unit) stays open; the side panel remains the default.
+- Tests: docs only.
+- Next / blockers: T130 show the calculation.
+
+## 2026-12-06 — Claude — T130 show the calculation
+- Done: the reference engine records a solution trace for flash, heater/cooler, mixer and splitter (`adapters/trace.py`, `results.traces`, schema `$defs/trace`, model `Trace`). The Results view has a **Show the calculation** section: one tab per unit, numbered steps with title, explanation, equation, values in the current unit set, per-component and iteration tables, and sources (EN/TR). Flash shows outlet pressure, the P–T / P–h / P–VF state, K-values by property-method family, Rachford–Rice Newton iterations, phase flows and the energy balance (D050).
+- Tests: `pytest -q` in `engine/` (302, incl. new `test_trace.py`: K = y/x against the outlet streams, Rachford–Rice root = engine vapour fraction, balances = unit results, schema and model, single-phase case, closed-form binary root, every step key has an equation); `npm test` (72, incl. new `trace.test.tsx`) and `npm run build` in `web/`. A live screenshot was not possible here (the Pyodide CDN is blocked in this sandbox).
+- Next / blockers: traces for valve, pump, compressor, heat exchanger, reactors and columns can follow with the same format. Next task: T133 share by link, because T131 instructor mode depends on it; then T131.
+
 ## 2026-12-06 — ChatGPT — T110 UNIFAC and Dortmund UNIFAC
 - Done: enabled original UNIFAC and Dortmund UNIFAC in the reference engine, OPD schema and bilingual property-method selector. Both models use database component-group assignments. Unsupported groups fail with the missing component named.
 - Tests: experimental methanol–water VLE and the ethanol–water azeotrope, group-assignment errors, and selection in the web application.

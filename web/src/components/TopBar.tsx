@@ -19,22 +19,25 @@ export function TopBar({ step, onStepChange }: TopBarProps) {
   const units = useUnits();
 
   return (
-    <header className="flex h-topbar shrink-0 items-center gap-4 border-b border-border bg-surface px-4">
-      <div className="flex items-center gap-2">
-        <img src="./favicon.svg" alt="" className="size-5" />
-        <span className="whitespace-nowrap text-base font-semibold">{t("app.name")}</span>
+    <header className="flex h-topbar min-w-0 shrink-0 items-center gap-2 border-b border-border bg-surface px-3 lg:gap-3 lg:px-4">
+      <div className="flex min-w-0 items-center gap-2">
+        <img src="./favicon.svg" alt="" className="size-5 shrink-0" />
+        {/* Narrow windows keep the logo; the name returns from 1280 px (Run must stay visible). */}
+        <span className="hidden whitespace-nowrap text-base font-semibold xl:inline">{t("app.name")}</span>
         <FileMenu />
         <ProcessName />
       </div>
 
-      <WorkflowNav current={step} onChange={onStepChange} />
+      <div className="min-w-0 overflow-x-auto [scrollbar-width:none]">
+        <WorkflowNav current={step} onChange={onStepChange} />
+      </div>
 
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex shrink-0 items-center gap-3">
         <EngineStatus />
         <RunButton size="sm" />
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-muted">
+      <label className="flex shrink-0 items-center gap-2 text-sm text-muted">
         <span className="sr-only">{t("shell.units")}</span>
         <select
           title={t(`shell.unit_sets_long.${units.set}`)}
@@ -48,7 +51,7 @@ export function TopBar({ step, onStepChange }: TopBarProps) {
         </select>
       </label>
 
-      <label className="flex items-center gap-2 text-sm text-muted">
+      <label className="flex shrink-0 items-center gap-2 text-sm text-muted">
         <span className="sr-only">{t("shell.language")}</span>
         <select
           className="h-7 rounded-sm border border-border-strong bg-surface px-2 text-sm text-text"

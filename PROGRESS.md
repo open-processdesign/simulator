@@ -331,3 +331,8 @@ Template:
 - Tests: 267 engine tests passed with Python UTF-8 mode. The interaction-factor comparison used the reference vapour-pressure correlations and DWSIM's published pure-component r/q values. The recorded DWSIM run was the comparison point.
 - PR: #67.
 - Next / blockers: obtain a pinned upstream image with consistent directional records, then rerun the DWSIM flash against experiment before restoring UNIQUAC. T92 flash-mode source review started: a vessel pressure override selects its temperature–pressure flash, and the MCP energy-stream creation tool accepts no duty. Verify a pressure-setting valve and a heater/cooler ahead of the vessel for specified duty and vapour fraction on the pinned runner. T93 still needs a permanent HTTPS host.
+
+## 2026-12-06 — Claude — top bar on narrow windows
+- Done: at about 850 px the top bar overflowed and hid Run. The app name, engine-status text and view badges now appear only on wider windows, the process name and views shrink first, and Run, units and language stay visible.
+- Tests: `npm test`, `npm run build`; headless Chrome at 850, 1100 and 1440 px.
+- Next / blockers: none.

@@ -32,7 +32,7 @@ export function WorkflowNav({ current, onChange }: WorkflowNavProps) {
                 aria-current={active ? "page" : undefined}
                 onClick={() => onChange(step)}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-sm px-2 py-1 text-sm no-underline transition-colors",
+                  "flex items-center gap-1.5 whitespace-nowrap rounded-sm px-1.5 py-1 text-sm lg:px-2 no-underline transition-colors",
                   active
                     ? "bg-accent-soft font-medium text-accent"
                     : "text-muted hover:bg-surface-muted hover:text-text",
@@ -40,7 +40,7 @@ export function WorkflowNav({ current, onChange }: WorkflowNavProps) {
               >
                 {t(`steps.${step}`)}
                 {badge[step] && (
-                  <span className="num rounded-sm bg-surface-muted px-1 text-[11px] text-muted">{badge[step]}</span>
+                  <span className="num hidden rounded-sm bg-surface-muted px-1 text-[11px] text-muted lg:inline">{badge[step]}</span>
                 )}
               </a>
             </li>

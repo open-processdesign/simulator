@@ -23,6 +23,8 @@ The table shows the binary parameters and where they come from (database, your v
 - Status dot: grey = not checked yet, hollow green = inputs complete, amber = something missing, red = error, filled green = solved.
 - Delete or Backspace removes the selected unit or stream.
 
+**Design goals.** An empty canvas offers ready design goals (binary distillation, HDA, cumene, DME). *Open* loads a checked example; with nothing selected, the side panel then shows the goal, its key specifications (current values) and what to check after Run.
+
 ## 4. Run
 Shows what is still missing, with a link to each place. Press **Run**.
 

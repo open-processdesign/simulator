@@ -23,6 +23,8 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 - Durum noktası: gri = henüz kontrol edilmedi, içi boş yeşil = girdiler tamam, turuncu = eksik var, kırmızı = hata, dolu yeşil = çözüldü.
 - Delete veya Backspace seçili ünite ya da akımı siler.
 
+**Tasarım hedefleri.** Boş tuval hazır tasarım hedefleri sunar (ikili damıtma, HDA, kümen, DME). *Aç* doğrulanmış bir örnek yükler; hiçbir şey seçili değilken yan panel hedefi, temel spesifikasyonlarını (güncel değerleriyle) ve çalıştırdıktan sonra nelerin kontrol edileceğini gösterir.
+
 ## 4. Çalıştır
 Eksik kalanları, her birine bağlantıyla gösterir. **Çalıştır**'a basın.
 

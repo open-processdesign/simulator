@@ -22,7 +22,7 @@ from .adapter import Issue, Severity, Target
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 
-ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"]
+ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"]
 UnitType = Literal[
     "feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column",

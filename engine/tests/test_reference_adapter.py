@@ -87,7 +87,7 @@ def test_registered_and_capabilities():
     assert "reference" in adapter.available()
     caps = ENGINE.capabilities()
     assert {"feed", "product", "mixer", "splitter", "heater", "valve", "flash"} <= caps.unit_types
-    assert caps.thermo_packages == {"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"}
+    assert caps.thermo_packages == {"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"}
     assert caps.supports_recycle
     assert "thermo" in ENGINE.version()
 

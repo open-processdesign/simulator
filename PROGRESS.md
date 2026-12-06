@@ -415,6 +415,14 @@ Template:
 - PR: #78.
 - Next / blockers: T111 can proceed independently. PSRK is tracked as T110b because the pinned library class lacks the mixture fugacities needed to validate a flash. T112 can use the activity models from T110.
 
+
+
+## 2026-12-06 — ChatGPT — T111
+
+- Added IAPWS-IF97 pure-water flashes for utility streams and exposed the method in the editor.
+- Verified four IAPWS reference regions, the saturation curve, and duty-to-quality calculations. The full local engine suite passed (316 tests).
+- **Next / blockers:** Review #80 after #78. T112 still needs LLE parameter validation; the 298.15 K butanol–water tie line is a candidate benchmark.
+
 ## 2026-12-06 — ChatGPT — T112
 
 - Added a decanter and three-phase flash using the reference engine's candidate-liquid stability search.

@@ -20,6 +20,7 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
   { id: "UNIQUAC", available: true },
   { id: "UNIFAC", available: true },
   { id: "UNIFAC_DORTMUND", available: true },
+  { id: "IAPWS97", available: true },
 ];
 
 const SOURCE_STYLE: Record<string, string> = {
@@ -168,7 +169,8 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
       <h2 className="text-base font-semibold">{t(keyFor("thermo.binary_title", pkg))}</h2>
       {!columns ? (
         <p className="text-sm text-muted">
-          {t(pkg === "IDEAL" ? "thermo.binary_not_needed" : "thermo.group_parameters")}
+          {t(pkg === "IDEAL" ? "thermo.binary_not_needed"
+            : pkg === "IAPWS97" ? "thermo.water_parameters" : "thermo.group_parameters")}
         </p>
       ) : n < 2 ? (
         <p className="text-sm text-muted">{t("thermo.binary_need_two")}</p>

@@ -27,6 +27,21 @@ DME) — all below.
 | Methanol–water, original and Dortmund UNIFAC, 1 atm | Experimental VLE (Perry's Handbook), same four compositions as NRTL | T, y | 0.7 K, 0.02 | `test_unifac.py::test_unifac_methanol_water_vle` |
 | Ethanol–water, original and Dortmund UNIFAC | Azeotrope 78.15 °C at x = 0.894 (CRC); engine 78.15 and 78.25 °C | T | 0.6 K | `test_unifac.py::test_unifac_ethanol_water_azeotrope_temperature` |
 
+
+
+## IAPWS-IF97 water and steam
+
+`IAPWS97` uses the industrial [IAPWS R7-97](https://iapws.org/technical-guidance/release/IF97-Rev)
+formulation from `chemicals`. It requires a single water component (CAS 7732-18-5).
+The tests compare enthalpy, entropy, density and heat capacity to the IAPWS numerical
+verification points in Regions 1, 2, 3 and 5. Region 3 density uses the IAPWS backward equations.
+Saturation quality is exercised at 1 and 20 MPa, including P–H and P–S inversions.
+
+The package covers T–P, P–quality, P–H and P–S. A T–P state on the coexistence curve
+returns saturated liquid. Specify quality to obtain saturated vapour or wet steam.
+Columns and reactors require a mixture package. Geometry calculations still use the
+existing transport-property correlations for viscosity and thermal conductivity.
+
 ## Liquid–liquid and three-phase separation
 
 The reference engine uses [thermo FlashVLN](https://thermo.readthedocs.io/thermo.flash.html#thermo.flash.FlashVLN)

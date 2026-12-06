@@ -4,6 +4,8 @@ against a fake server. The real server runs in the `dwsim-smoke` workflow."""
 from __future__ import annotations
 
 import json
+import math
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -45,6 +47,8 @@ class FakeServer:
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict]] = []
+        self.energy_kw = -1.25
+        self.vapour_fraction = 0.5
 
     def __call__(self, method: str, path: str, body: dict | None) -> dict:
         if path == "/health":
@@ -58,8 +62,12 @@ class FakeServer:
         payload: dict = {}
         if name == "dwsim_flowsheet_create":
             payload = {"flowsheet_id": "f"}
+        elif name == "dwsim_thermo_add_compounds":
+            payload = {"added": [item.title() for item in args["names"]]}
         elif name == "dwsim_solve_run":
             payload = {"ok": True, "error_count": 0, "errors": []}
+        elif name == "dwsim_unitop_get_results":
+            payload = {"properties": {"Power": {"value": str(self.energy_kw), "units": "kW"}}}
         elif name == "dwsim_stream_get_results":
             h = {"S1": 100.0, "S2": 150.0}.get(args["name"], 120.0)
             comps = {"Benzene": {"mole_fraction": 0.4, "mass_fraction": 0.36},
@@ -71,7 +79,7 @@ class FakeServer:
                        "mass_flow_kg_s": 0.86, "molar_flow_mol_s": 10.0,
                        "phases": [{"name": "Mixture", "fraction": 1.0, "enthalpy_kJ_kg": h,
                                    "compounds": comps},
-                                  {"name": "Vapor", "fraction": 0.5, "enthalpy_kJ_kg": 0,
+                                  {"name": "Vapor", "fraction": self.vapour_fraction, "enthalpy_kJ_kg": 0,
                                    "compounds": comps}]}
         text = json.dumps(payload)
         return {"jsonrpc": "2.0", "id": rid, "result": {"content": [{"type": "text", "text": text}]}}
@@ -102,12 +110,256 @@ def test_unconfigured_adapter_reports_unavailable():
 
 def test_unsupported_unit_and_spec_are_reported_before_a_solve():
     ad, server = engine()
-    hx = chain({"id": "R-1", "type": "conversion_reactor"})
+    hx = chain({"id": "R-1", "type": "cstr"})
     assert "unsupported_unit" in errors(ad.validate(hx))
     heater = chain({"id": "E-1", "type": "heater", "specs": {"duty": q(1e4, "W")}})
     codes = errors(ad.validate(heater))
     assert "unsupported_spec" in codes and "missing_spec" in codes
     assert not ad.simulate(heater).converged
+    assert server.calls == []
+
+
+def test_adiabatic_conversion_reactor_builds_ordered_reactions_and_combines_products():
+    ad, server = engine()
+    # FakeServer reports unchanged component flows, so use zero conversion to test topology.
+    reaction = {"key": "toluene", "conversion": 0.0, "stoichiometry": {"toluene": -1, "benzene": 1}}
+    case = chain({"id": "R-1", "type": "conversion_reactor", "specs": {"duty": q(0, "W"),
+                  "pressure_drop": q(1e4, "Pa")}, "options": {"reactions": [reaction, reaction]}})
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    reactions = server.tool("dwsim_reaction_add_conversion")
+    assert [r["rank"] for r in reactions] == [0, 1]
+    assert [r["conversion"] for r in reactions] == ["0.0", "0.0"]
+    assert all(r["base_compound"] == "Toluene" and r["phase"] == "Mixture" for r in reactions)
+    settings = server.tool("dwsim_unitop_set")[0]["properties"]
+    assert settings == {"ReactionSetID": reactions[0]["reaction_set"],
+                        "ReactorOperationMode": "Adiabatic", "DeltaP": 1e4}
+    connections = server.tool("dwsim_unitop_connect")
+    assert connections[0]["product_stream"] == connections[2]["feed_stream"]
+    assert connections[1]["product_stream"] == connections[3]["feed_stream"]
+    assert connections[2]["product_stream"] == "S2"
+    units = result.document["results"]["units"]
+    assert units["R-1"]["extent_2"] == q(0, "mol/s")
+    assert units["R-1"]["duty"] == q(0, "W")
+    assert set(result.document["results"]["streams"]) == {"S1", "S2"}
+
+
+def test_conversion_reactor_rejects_incorrect_product():
+    ad, _ = engine()
+    reaction = {"key": "toluene", "conversion": 0.25, "stoichiometry": {"toluene": -1, "benzene": 1}}
+    case = chain({"id": "R-1", "type": "conversion_reactor", "specs": {"duty": q(0, "W")},
+                  "options": {"reactions": [reaction]}})
+    result = ad.simulate(case)
+    assert not result.converged
+    assert "calculation_failed" in errors(result.issues)
+
+
+@pytest.mark.parametrize(("duty", "kind", "mode", "energy_port"), [
+    (1800.0, "Heater", "HeatAdded", "energy_feed"),
+    (-1800.0, "Cooler", "HeatRemoved", "energy_product"),
+])
+def test_conversion_reactor_applies_specified_duty_once_after_recombining(duty, kind, mode, energy_port):
+    ad, server = engine()
+    server.energy_kw = 1.8
+    reaction = {"key": "toluene", "conversion": 0.0, "stoichiometry": {"toluene": -1, "benzene": 1}}
+    case = chain({"id": "R-1", "type": "conversion_reactor", "specs": {"duty": q(duty, "W")},
+                  "options": {"reactions": [reaction, reaction]}})
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    units = server.tool("dwsim_unitop_add")
+    assert [u["type"] for u in units] == ["ConversionReactor", "Mixer", kind]
+    settings = server.tool("dwsim_unitop_set")
+    assert settings[0]["properties"]["ReactorOperationMode"] == "Adiabatic"
+    assert settings[1]["properties"] == {"CalcMode": mode, "DeltaQ": 1.8, "DeltaP": 0.0, "Eficiencia": 100.0}
+    connections = server.tool("dwsim_unitop_connect")
+    assert connections[2]["product_stream"] == connections[4]["feed_stream"]
+    assert connections[4]["product_stream"] == "S2"
+    assert energy_port in connections[5] and connections[5]["unitop"] == units[2]["name"]
+    assert result.document["results"]["units"]["R-1"]["duty"] == q(duty, "W")
+    assert set(result.document["results"]["streams"]) == {"S1", "S2"}
+    server.energy_kw = 3.6
+    wrong_duty = ad.simulate(case)
+    assert not wrong_duty.converged
+    assert "calculation_failed" in errors(wrong_duty.issues)
+
+
+def test_conversion_reactor_reads_the_signed_duty_at_specified_temperature():
+    ad, server = engine()
+    reaction = {"key": "toluene", "conversion": 0.0, "stoichiometry": {"toluene": -1, "benzene": 1}}
+    case = chain({"id": "R-1", "type": "conversion_reactor", "specs": {"temperature": q(350, "K")},
+                  "options": {"reactions": [reaction]}})
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    settings = server.tool("dwsim_unitop_set")[0]["properties"]
+    assert settings["ReactorOperationMode"] == "OutletTemperature"
+    assert settings["OutletTemperature"] == 350
+    energy = server.tool("dwsim_stream_add_energy")[0]["name"]
+    assert any(c.get("energy_feed") == energy for c in server.tool("dwsim_unitop_connect"))
+    assert server.tool("dwsim_unitop_get_results")[0]["name"] == energy
+    assert result.document["results"]["units"]["R-1"]["duty"] == q(-1250, "W")
+
+
+def test_dwsim_gas_equilibrium_reactor_uses_formation_data_and_native_duty():
+    ad, server = engine()
+    server.vapour_fraction = 1.0
+    reaction = {"stoichiometry": {"toluene": -1, "benzene": 1}}
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"temperature": q(350, "K")},
+                  "options": {"reactions": [reaction]}})
+    case["components"] = [{**component, "name": component["name"].lower()}
+                          for component in case["components"]]
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    kinds = [unit["type"] for unit in server.tool("dwsim_unitop_add")]
+    assert kinds == ["EquilibriumReactor", "Mixer"]
+    native = server.tool("dwsim_reaction_add_equilibrium")[0]
+    assert native["phase"] == "Vapor" and native["basis"] == "fugacity"
+    assert native["base_compound"] == "Toluene" and "lnkeq_expression" not in native
+    assert set(server.tool("dwsim_stream_add_material")[0]["composition"]) == {"Benzene", "Toluene"}
+    assert server.tool("dwsim_unitop_set")[0]["properties"]["OutletTemperature"] == 350
+    assert result.document["results"]["units"]["R-1"]["duty"] == q(-1250, "W")
+    assert result.document["results"]["units"]["R-1"]["extent_1"] == q(0, "mol/s")
+    server.vapour_fraction = 0.5
+    failure = ad.simulate(case)
+    assert not failure.converged
+    assert "calculation_failed" in errors(failure.issues)
+
+
+@pytest.mark.parametrize("option", ["liquid", "multiple reactions"])
+def test_dwsim_equilibrium_reactor_rejects_modes_outside_its_capabilities(option):
+    ad, server = engine()
+    reaction = {"stoichiometry": {"toluene": -1, "benzene": 1}}
+    options = {"reactions": [reaction]}
+    if option == "liquid":
+        options["phase"] = "liquid"
+    else:
+        options["reactions"].append(reaction)
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"temperature": q(350, "K")},
+                  "options": options})
+    assert "unsupported_spec" in errors(ad.validate(case))
+    assert not ad.simulate(case).converged
+    assert server.calls == []
+
+
+def test_dwsim_equilibrium_translates_and_reports_a_custom_gas_correlation():
+    ad, server = engine()
+    server.vapour_fraction = 1.0
+    reaction = {"stoichiometry": {"toluene": -2, "benzene": 1}, "ln_k": {"a": -2, "b": 1200, "c": -0.25}}
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"temperature": q(350, "K")},
+                  "options": {"reactions": [reaction]}})
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    expression = server.tool("dwsim_reaction_add_equilibrium")[0]["lnkeq_expression"]
+    a, rest = expression.split(" + ", 1)
+    assert float(a[1:-1]) == pytest.approx(-2 + math.log(101325 / 100000))
+    assert rest == "(1200.0) / T + (-0.25) * Log(T)"
+    assert server.tool("dwsim_unitop_set")[0]["properties"]["InternalLoopTolerance"] == 1e-8
+    k = result.document["results"]["units"]["R-1"]["equilibrium_constant_1"]
+    assert k["unit"] == "1"
+    assert k["value"] == pytest.approx(math.exp(-2 + 1200 / 350 - 0.25 * math.log(350)))
+
+
+@pytest.mark.parametrize("coefficients", [{}, {"d": 1.0}, {"a": "Log(T)"}, {"b": True}, {"c": float("inf")}])
+def test_dwsim_equilibrium_rejects_invalid_correlation_coefficients(coefficients):
+    ad, server = engine()
+    reaction = {"stoichiometry": {"toluene": -1, "benzene": 1}, "ln_k": coefficients}
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"temperature": q(350, "K")},
+                  "options": {"reactions": [reaction]}})
+    result = ad.simulate(case)
+    assert not result.converged
+    assert "invalid_option" in errors(result.issues)
+    assert server.calls == []
+
+
+@pytest.mark.parametrize(("specs", "error"), [
+    ({"duty": q(0, "W")}, None),
+    ({"temperature": q(350, "K"), "duty": q(0, "W")}, "conflicting_specs"),
+    ({}, "missing_spec"),
+])
+def test_dwsim_equilibrium_reactor_adiabatic_specification(specs, error):
+    ad, server = engine()
+    server.vapour_fraction = 1.0
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": specs,
+                  "options": {"reactions": [{"stoichiometry": {"toluene": -1, "benzene": 1}}]}})
+    result = ad.simulate(case)
+    if error is not None:
+        assert not result.converged
+        assert error in errors(result.issues)
+        assert server.calls == []
+        return
+    assert result.converged, result.issues
+    assert server.tool("dwsim_unitop_set")[0]["properties"]["ReactorOperationMode"] == "Adiabatic"
+    assert not server.tool("dwsim_stream_add_energy")
+    assert not server.tool("dwsim_unitop_get_results")
+    reactor = result.document["results"]["units"]["R-1"]
+    assert reactor["duty"] == q(0, "W") and reactor["temperature"] == q(350, "K")
+
+
+@pytest.mark.parametrize("duty", [1500.0, -1500.0])
+def test_dwsim_equilibrium_reactor_sets_a_signed_native_heat_input(duty):
+    ad, server = engine()
+    server.vapour_fraction = 1.0
+    server.energy_kw = duty / 1000.0
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"duty": q(duty, "W")},
+                  "options": {"reactions": [{"stoichiometry": {"toluene": -1, "benzene": 1}}]}})
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    assert [unit["type"] for unit in server.tool("dwsim_unitop_add")] == ["EquilibriumReactor", "Mixer"]
+    energy = server.tool("dwsim_stream_add_energy")[0]["name"]
+    assert any(c.get("energy_feed") == energy and c["unitop"] == "R-1"
+               for c in server.tool("dwsim_unitop_connect"))
+    settings = {a["name"]: a["properties"] for a in server.tool("dwsim_unitop_set")}
+    assert settings[energy] == {"EnergyFlow": duty / 1000.0}
+    assert settings["R-1"]["ReactorOperationMode"] == "Adiabatic"
+    assert result.document["results"]["units"]["R-1"]["duty"] == q(duty, "W")
+
+
+@pytest.mark.parametrize(("thermal", "kind", "props", "energy_port"), [
+    ({"duty": q(2500.0, "W")}, "Heater", {"CalcMode": "HeatAdded", "DeltaQ": 2.5}, "energy_feed"),
+    ({"duty": q(-2500.0, "W")}, "Cooler", {"CalcMode": "HeatRemoved", "DeltaQ": 2.5}, "energy_product"),
+    ({"vapor_fraction": q(0.4, "1")}, "Heater", {"CalcMode": "OutletVaporFraction",
+     "OutletVaporFraction": 0.4, "OutletVaporFractionMassBasis": False}, "energy_feed"),
+    ({"temperature": q(368.15, "K")}, "Heater", {"CalcMode": "OutletTemperature",
+     "OutletTemperature": 368.15}, "energy_feed"),
+])
+def test_flash_conditions_feed_at_specified_pressure_drop(thermal, kind, props, energy_port):
+    ad, server = engine()
+    case = deepcopy(FLASH)
+    case["units"][1]["specs"] = {**thermal, "pressure_drop": q(20000.0, "Pa")}
+    case["streams"][0]["id"] = "opd_flash_1"  # Reserve the first synthetic tag, ignoring case.
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    assert [a["type"] for a in server.tool("dwsim_unitop_add")] == ["Vessel", kind]
+    assert [a["properties"] for a in server.tool("dwsim_unitop_set")] == [
+        {**props, "DeltaP": 20000.0, "Eficiencia": 100.0}]
+    connections = server.tool("dwsim_unitop_connect")
+    assert connections[0]["feed_stream"] == "opd_flash_1"
+    assert connections[0]["product_stream"] == connections[2]["feed_stream"] == "OPD_FLASH_2"
+    assert energy_port in connections[1]
+    assert set(result.document["results"]["streams"]) == {"opd_flash_1", "S2", "S3"}
+    assert set(result.document["results"]["units"]) == {"F-101"}
+
+
+def test_flash_sets_absolute_pressure_before_vapour_fraction():
+    ad, server = engine()
+    case = deepcopy(FLASH)
+    case["units"][1]["specs"] = {"pressure": q(95000.0, "Pa"), "vapor_fraction": q(0.4, "1")}
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    assert [a["type"] for a in server.tool("dwsim_unitop_add")] == ["Vessel", "Valve", "Heater"]
+    assert server.tool("dwsim_unitop_set")[0]["properties"] == {
+        "CalcMode": "OutletPressure", "OutletPressure": 95000.0}
+    connections = server.tool("dwsim_unitop_connect")
+    assert connections[0]["product_stream"] == connections[1]["feed_stream"]
+    assert connections[1]["product_stream"] == connections[3]["feed_stream"]
+
+
+def test_flash_rejects_conflicting_specs_and_out_of_range_fraction():
+    ad, server = engine()
+    case = deepcopy(FLASH)
+    case["units"][1]["specs"].update(pressure_drop=q(20000.0, "Pa"), vapor_fraction=q(1.1, "1"))
+    result = ad.simulate(case)
+    assert not result.converged
+    assert errors(result.issues) == ["conflicting_specs", "conflicting_specs", "out_of_range"]
     assert server.calls == []
 
 

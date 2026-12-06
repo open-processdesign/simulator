@@ -343,3 +343,9 @@ Template:
 - Tests: adapter tests exercise both signs, the order and number of native stages, and rejection when the solved duty differs. The pinned shadow workflow compares heating and cooling cases with two sequential reactions against the reference engine.
 - PR: #70, stacked on #69.
 - Next / blockers: take the next T92 adapter mode, such as a gas-phase equilibrium reactor. T93 remains on hold.
+
+## 2026-12-06 — ChatGPT — T92M gas-phase equilibrium reactor
+- Done: maps one gas-phase reaction at specified outlet temperature to a native DWSIM equilibrium reactor and a dedicated reaction set. Uses vapour fugacity and formation data, reads the signed duty from the energy stream, and reconstructs the reaction extent from the solved component flows with a balance check.
+- Tests: fake-server coverage checks the reaction basis, duty mapping, gas-phase outlet requirement, and rejection of unsupported modes. The pinned-image workflow checks the water-gas shift against the reference engine.
+- PR: #71, stacked on #70.
+- Next / blockers: extend equilibrium support to additional reaction sets, temperature modes and phases only after corresponding shadow checks. Other reactor types, columns, exchanger geometry and binary parameters remain in T92.

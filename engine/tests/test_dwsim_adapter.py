@@ -47,6 +47,7 @@ class FakeServer:
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict]] = []
         self.energy_kw = -1.25
+        self.vapour_fraction = 0.5
 
     def __call__(self, method: str, path: str, body: dict | None) -> dict:
         if path == "/health":
@@ -75,7 +76,7 @@ class FakeServer:
                        "mass_flow_kg_s": 0.86, "molar_flow_mol_s": 10.0,
                        "phases": [{"name": "Mixture", "fraction": 1.0, "enthalpy_kJ_kg": h,
                                    "compounds": comps},
-                                  {"name": "Vapor", "fraction": 0.5, "enthalpy_kJ_kg": 0,
+                                  {"name": "Vapor", "fraction": self.vapour_fraction, "enthalpy_kJ_kg": 0,
                                    "compounds": comps}]}
         text = json.dumps(payload)
         return {"jsonrpc": "2.0", "id": rid, "result": {"content": [{"type": "text", "text": text}]}}
@@ -193,6 +194,46 @@ def test_conversion_reactor_reads_the_signed_duty_at_specified_temperature():
     assert any(c.get("energy_feed") == energy for c in server.tool("dwsim_unitop_connect"))
     assert server.tool("dwsim_unitop_get_results")[0]["name"] == energy
     assert result.document["results"]["units"]["R-1"]["duty"] == q(-1250, "W")
+
+
+def test_dwsim_gas_equilibrium_reactor_uses_formation_data_and_native_duty():
+    ad, server = engine()
+    server.vapour_fraction = 1.0
+    reaction = {"stoichiometry": {"toluene": -1, "benzene": 1}}
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"temperature": q(350, "K")},
+                  "options": {"reactions": [reaction]}})
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    kinds = [unit["type"] for unit in server.tool("dwsim_unitop_add")]
+    assert kinds == ["EquilibriumReactor", "Mixer"]
+    native = server.tool("dwsim_reaction_add_equilibrium")[0]
+    assert native["phase"] == "Vapor" and native["basis"] == "fugacity"
+    assert native["base_compound"] == "Toluene" and "lnkeq_expression" not in native
+    assert server.tool("dwsim_unitop_set")[0]["properties"]["OutletTemperature"] == 350
+    assert result.document["results"]["units"]["R-1"]["duty"] == q(-1250, "W")
+    assert result.document["results"]["units"]["R-1"]["extent_1"] == q(0, "mol/s")
+    server.vapour_fraction = 0.5
+    failure = ad.simulate(case)
+    assert not failure.converged
+    assert "calculation_failed" in errors(failure.issues)
+
+
+@pytest.mark.parametrize("option", ["liquid", "custom K", "multiple reactions"])
+def test_dwsim_equilibrium_reactor_rejects_modes_outside_its_capabilities(option):
+    ad, server = engine()
+    reaction = {"stoichiometry": {"toluene": -1, "benzene": 1}}
+    options = {"reactions": [reaction]}
+    if option == "liquid":
+        options["phase"] = "liquid"
+    elif option == "custom K":
+        reaction["ln_k"] = {"a": 1.0}
+    else:
+        options["reactions"].append(reaction)
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"temperature": q(350, "K")},
+                  "options": options})
+    assert "unsupported_spec" in errors(ad.validate(case))
+    assert not ad.simulate(case).converged
+    assert server.calls == []
 
 
 @pytest.mark.parametrize(("thermal", "kind", "props", "energy_port"), [

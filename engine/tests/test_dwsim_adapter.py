@@ -4,6 +4,7 @@ against a fake server. The real server runs in the `dwsim-smoke` workflow."""
 from __future__ import annotations
 
 import json
+import math
 from copy import deepcopy
 from pathlib import Path
 
@@ -223,21 +224,48 @@ def test_dwsim_gas_equilibrium_reactor_uses_formation_data_and_native_duty():
     assert "calculation_failed" in errors(failure.issues)
 
 
-@pytest.mark.parametrize("option", ["liquid", "custom K", "multiple reactions"])
+@pytest.mark.parametrize("option", ["liquid", "multiple reactions"])
 def test_dwsim_equilibrium_reactor_rejects_modes_outside_its_capabilities(option):
     ad, server = engine()
     reaction = {"stoichiometry": {"toluene": -1, "benzene": 1}}
     options = {"reactions": [reaction]}
     if option == "liquid":
         options["phase"] = "liquid"
-    elif option == "custom K":
-        reaction["ln_k"] = {"a": 1.0}
     else:
         options["reactions"].append(reaction)
     case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"temperature": q(350, "K")},
                   "options": options})
     assert "unsupported_spec" in errors(ad.validate(case))
     assert not ad.simulate(case).converged
+    assert server.calls == []
+
+
+def test_dwsim_equilibrium_translates_and_reports_a_custom_gas_correlation():
+    ad, server = engine()
+    server.vapour_fraction = 1.0
+    reaction = {"stoichiometry": {"toluene": -2, "benzene": 1}, "ln_k": {"a": -2, "b": 1200, "c": -0.25}}
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"temperature": q(350, "K")},
+                  "options": {"reactions": [reaction]}})
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    expression = server.tool("dwsim_reaction_add_equilibrium")[0]["lnkeq_expression"]
+    a, rest = expression.split(" + ", 1)
+    assert float(a[1:-1]) == pytest.approx(-2 + math.log(101325 / 100000))
+    assert rest == "(1200.0) / T + (-0.25) * Log(T)"
+    k = result.document["results"]["units"]["R-1"]["equilibrium_constant_1"]
+    assert k["unit"] == "1"
+    assert k["value"] == pytest.approx(math.exp(-2 + 1200 / 350 - 0.25 * math.log(350)))
+
+
+@pytest.mark.parametrize("coefficients", [{}, {"d": 1.0}, {"a": "Log(T)"}, {"b": True}, {"c": float("inf")}])
+def test_dwsim_equilibrium_rejects_invalid_correlation_coefficients(coefficients):
+    ad, server = engine()
+    reaction = {"stoichiometry": {"toluene": -1, "benzene": 1}, "ln_k": coefficients}
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"temperature": q(350, "K")},
+                  "options": {"reactions": [reaction]}})
+    result = ad.simulate(case)
+    assert not result.converged
+    assert "invalid_option" in errors(result.issues)
     assert server.calls == []
 
 

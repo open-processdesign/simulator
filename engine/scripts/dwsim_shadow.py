@@ -228,6 +228,19 @@ for name, thermal in shift_thermal_specs.items():
         "streams": [shift["streams"][0], s("S2", "R-1", "out", "PROD-1", "in")],
     }
 
+CORRELATED_GAS_EQUILIBRIUM = "gas equilibrium with a user correlation"
+# CO + 1/2 O2 ⇌ CO2 changes the total gas moles. Use deliberately artificial coefficients to exercise all terms.
+correlated_reactor = {
+    "id": "R", "type": "equilibrium_reactor",
+    "specs": {"temperature": q(475, "K"), "pressure_drop": q(10000, "Pa")},
+    "options": {"reactions": [{"stoichiometry": {"co": -1.0, "o2": -0.5, "co2": 1.0},
+                               "ln_k": {"a": 0.1, "b": 1800.0, "c": -0.27}}]},
+}
+CASES[CORRELATED_GAS_EQUILIBRIUM] = {
+    **conversion, "name": CORRELATED_GAS_EQUILIBRIUM,
+    "units": [conversion["units"][0], correlated_reactor, conversion["units"][2]],
+}
+
 
 def check_conversion_reactor(client: DwsimMcpClient) -> bool:
     """Verify sequential native conversion and phase recombination before mapping the OPD unit."""
@@ -305,6 +318,21 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
+        if title == CORRELATED_GAS_EQUILIBRIUM:
+            for key, tolerance in (("extent_1", 0.02), ("equilibrium_constant_1", 1e-6)):
+                actual, reference = (result["units"]["R"][key]["value"] for result in (A, B))
+                if not math.isclose(actual, reference, rel_tol=tolerance):
+                    failed = True
+                    print(f"user gas correlation {key} differs from reference: {actual} vs {reference}")
+            for label, results in (("DWSIM", A), ("reference", B)):
+                outlet = results["streams"]["S2"]
+                extent = results["units"]["R"]["extent_1"]["value"]
+                if not (math.isclose(outlet["temperature"]["value"], 475, rel_tol=0, abs_tol=0.05)
+                        and math.isclose(outlet["pressure"]["value"], 190000, rel_tol=0, abs_tol=1)
+                        and math.isclose(outlet["molar_flow"]["value"], 10 - 0.5 * extent, rel_tol=1e-3)
+                        and 0 < extent < 2):
+                    failed = True
+                    print(f"{label} custom equilibrium case failed its outlet specification or molar balance")
         if title in shift_thermal_specs:
             duty = shift_thermal_specs[title].get("duty")
             for label, results in (("DWSIM", A), ("reference", B)):

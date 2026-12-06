@@ -325,3 +325,9 @@ Template:
 - Done: canvas is the home view; Flowsheet · Components · Thermodynamics · Results in the top bar with badges; Run page folded into a missing-inputs strip under the canvas; empty-canvas link to Components; EN/TR strings updated (D044, Q10).
 - Tests: `npm test` and `npm run build` in `web/`; checked the empty start and the HDA example in headless Chrome.
 - Next / blockers: Q10 (side panel vs. pop-up) waits for the maintainer; T134 first-run tour can build on this.
+
+## 2026-12-06 — ChatGPT — T92I UNIQUAC diagnosis
+- Done: identified conflicting directional methanol–water records in the pinned DWSIM 10.3.0 data and traced the exact-key preference in the activity calculation. Evaluating the resulting inconsistent interaction factors at the shadow conditions predicts 3.05 mol/s vapour, close to the recorded DWSIM 2.98 mol/s. A consistent pair gives 8.64 mol/s.
+- Tests: 267 engine tests passed with Python UTF-8 mode. The interaction-factor comparison used the reference vapour-pressure correlations and DWSIM's published pure-component r/q values. The recorded DWSIM run was the comparison point.
+- PR: #67.
+- Next / blockers: obtain a pinned upstream image with consistent directional records, then rerun the DWSIM flash against experiment before restoring UNIQUAC. The other T92 adapter modes can proceed independently. T93 still needs a permanent HTTPS host.

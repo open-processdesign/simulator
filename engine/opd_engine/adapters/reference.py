@@ -80,6 +80,7 @@ from thermo import (
     ChemicalConstantsPackage,
     FlashPureVLS,
     FlashVL,
+    FlashVLN,
     GibbsExcessLiquid,
     IdealGas,
     PRMIX,
@@ -103,6 +104,10 @@ UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve
                         "shortcut_column", "distillation_column", "cstr", "pfr",
                         "equilibrium_reactor"})
 _GROUP_ACTIVITY_PACKAGES = frozenset({"UNIFAC", "UNIFAC_DORTMUND"})
+_MULTIPHASE_PACKAGES = _GROUP_ACTIVITY_PACKAGES | {"NRTL", "UNIQUAC"}
+_MULTIPHASE_PORTS = {"decanter": ("light_liquid", "heavy_liquid"),
+                     "three_phase_flash": ("vapor", "light_liquid", "heavy_liquid")}
+UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS)
 THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "IAPWS97"}) | _GROUP_ACTIVITY_PACKAGES
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
@@ -186,6 +191,7 @@ class _Thermo:
         self.in_loop = False  # set while a recycle loop iterates (see ReferenceAdapter._converge)
         self._fs = fs
         self._pure: dict[int, _Thermo] = {}
+        self._vln: FlashVLN | None = None
         self.constants, self.props = ChemicalConstantsPackage.from_IDs(self.cas)
         n = len(self.cas)
 
@@ -449,6 +455,16 @@ class _Thermo:
         res = self.flash_raw(zs, **spec)
         return _State(T=res.T, P=res.P, F=1.0, zs=list(zs), H=res.H(), VF=_vapor_fraction(res))
 
+    def multiphase_flash(self, zs: list[float], T: float, P: float) -> Any:
+        if sum(z > 0 for z in zs) == 1:
+            return self.flash_raw(zs, T=T, P=P)
+        if self._vln is None:
+            liquid = self.flasher.liquid
+            self._vln = FlashVLN(self.constants, self.props, gas=self.flasher.gas,
+                                 liquids=[liquid, liquid])
+            self._vln.FULL_STABILITY_TEST = True
+        return self._vln.flash(T=T, P=P, zs=zs)
+
     @staticmethod
     def split_phases(res: Any) -> tuple[_State | None, _State | None]:
         """(vapour, liquid) states per mole of feed from a flash result; None if absent."""
@@ -685,6 +701,8 @@ class ReferenceAdapter:
                                         "equilibrium_reactor", "cstr", "pfr"}:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine="IAPWS-IF97"))
+            elif u.type in _MULTIPHASE_PORTS and fs.thermo.package not in _MULTIPHASE_PACKAGES:
+                issues.append(_error("multiphase_package", "unit", u.id, target=u.id))
         issues += _check_si(fs)
         if any(i.severity is Severity.ERROR for i in issues):
             return issues
@@ -971,6 +989,18 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         total = sum(q.value for n, q in u.specs.items() if n.startswith("split_"))
         if any(q.value < 0 for n, q in u.specs.items() if n.startswith("split_")) or total > 1 + 1e-9:
             issues.append(_error("invalid_split", "unit", u.id, target=u.id, sum=round(total, 6)))
+    elif t in _MULTIPHASE_PORTS:
+        need("in", ins)
+        no_extra({"in"}, ins)
+        outlets = set(_MULTIPHASE_PORTS[t])
+        for p in sorted(outlets):
+            need(p, outs)
+        no_extra(outlets, outs)
+        issues += _one_of(u, ("pressure", "pressure_drop"), required=t == "three_phase_flash")
+        if t == "three_phase_flash" and "temperature" not in u.specs:
+            issues.append(_missing("unit", u.id, "temperature"))
+        for name in sorted(set(u.specs) - {"temperature", "pressure", "pressure_drop"}):
+            issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
     elif t in ("heater", "valve", "flash"):
         need("in", ins)
         outlets = {"vapor", "liquid"} if t == "flash" else {"out"}
@@ -1360,6 +1390,33 @@ def _solve_flash(u, inlets, outs, th, fs):
         "vapor_fraction": _q(overall.VF, "1"),
         _TRACE: _flash_trace(u, feed, P, spec, overall, vap, liq, duty, th),
     }
+
+
+def _solve_multiphase(u, inlets, outs, th, fs):
+    feed = inlets["in"]
+    T = u.specs["temperature"].value if "temperature" in u.specs else feed.T
+    P = _outlet_pressure(u, feed.P)
+    _require_positive_pressure(u, P)
+    outlets = {port: _empty(T, P) for port in _MULTIPHASE_PORTS[u.type]}
+    if feed.F <= _ZERO_FLOW:
+        return outlets, {"duty": _q(0.0, "W")}
+
+    res = th.multiphase_flash(feed.zs, T, P)
+    vf = _vapor_fraction(res)
+    if vf > _ZERO_FLOW and "vapor" not in outlets:
+        raise _InputError(_error("decanter_vapour", "unit", u.id, target=u.id))
+    if res.gas is not None and "vapor" in outlets:
+        outlets["vapor"] = _State(T, P, feed.F * vf, list(res.gas.zs), res.gas.H(), 1.0)
+
+    liquid_fractions = res.betas[int(res.gas is not None):]
+    liquids = sorted(zip(res.liquids, liquid_fractions), key=lambda pair: pair[0].rho_mass())
+    # A single liquid is sent to the heavy outlet. With two liquids the order is by density.
+    ports = ["light_liquid", "heavy_liquid"] if len(liquids) == 2 else ["heavy_liquid"]
+    for port, (phase, fraction) in zip(ports, liquids):
+        outlets[port] = _State(T, P, feed.F * fraction, list(phase.zs), phase.H(), 0.0)
+    return outlets, {"duty": _q(feed.F * (res.H() - feed.H), "W"),
+                     "temperature": _q(T, "K"), "pressure": _q(P, "Pa"),
+                     "vapor_fraction": _q(vf, "1")}
 
 
 def _inlet_names(u: Unit, fs: Flowsheet) -> dict[str, str]:
@@ -2133,6 +2190,8 @@ _SOLVERS: dict[str, Solver] = {
     "heater": _solve_heater,
     "valve": _solve_valve,
     "flash": _solve_flash,
+    "decanter": _solve_multiphase,
+    "three_phase_flash": _solve_multiphase,
 }
 
 _adapter.register(ReferenceAdapter())

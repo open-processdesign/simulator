@@ -58,7 +58,7 @@
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "type": {
-            "enum": ["feed", "product", "mixer", "splitter", "flash", "heater", "heat_exchanger",
+            "enum": ["feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
                      "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "cstr", "pfr", "equilibrium_reactor"]
           },
           "label": { "type": "string" },

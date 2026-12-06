@@ -22,6 +22,15 @@ interface SymbolDef {
 
 /** Vertical vessel with elliptical heads, x 22–42, y 10–54 (tangent lines at 16 and 48). */
 const VESSEL = "M22 16 A10 6 0 0 1 42 16 V48 A10 6 0 0 1 22 48 Z";
+const SEPARATOR_BODY = (
+  <>
+    <path d={VESSEL} />
+    <path d="M22 38 H42" strokeDasharray="3 2" fill="none" />
+  </>
+);
+
+const LIQUID_OUTLETS = { light_liquid: ["right", 42, 37], heavy_liquid: ["bottom", 32, 54] } as const;
+
 /**
  * Column drawn with its condenser and reboiler (T103b): shell x 16–28, y 9–55; overhead vapour to
  * the condenser (circle at 44,10), reflux drum (x 38–54, y 18–26) with reflux back at y 22 and the
@@ -62,13 +71,16 @@ export const SYMBOLS: Record<string, SymbolDef> = {
     ports: { in: ["left", 14, 32], out1: ["right", 50, 16], out2: ["right", 50, 32], out3: ["right", 50, 48] },
   },
   flash: {
-    body: (
-      <>
-        <path d={VESSEL} />
-        <path d="M22 38 H42" strokeDasharray="3 2" fill="none" />
-      </>
-    ),
+    body: SEPARATOR_BODY,
     ports: { in: ["left", 22, 30], vapor: ["top", 32, 10], liquid: ["bottom", 32, 54] },
+  },
+  decanter: {
+    body: SEPARATOR_BODY,
+    ports: { in: ["left", 22, 30], ...LIQUID_OUTLETS },
+  },
+  three_phase_flash: {
+    body: SEPARATOR_BODY,
+    ports: { in: ["left", 22, 30], vapor: ["top", 32, 10], ...LIQUID_OUTLETS },
   },
   heater: {
     body: (

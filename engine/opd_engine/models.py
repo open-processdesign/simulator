@@ -24,7 +24,7 @@ Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 
 ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"]
 UnitType = Literal[
-    "feed", "product", "mixer", "splitter", "flash", "heater", "heat_exchanger",
+    "feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column",
     "distillation_column", "cstr", "pfr", "equilibrium_reactor",
 ]

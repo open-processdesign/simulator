@@ -423,6 +423,12 @@ Template:
 - Verified four IAPWS reference regions, the saturation curve, and duty-to-quality calculations. The full local engine suite passed (316 tests).
 - **Next / blockers:** Review #80 after #78. T112 still needs LLE parameter validation; the 298.15 K butanol–water tie line is a candidate benchmark.
 
+## 2026-12-06 — ChatGPT — T112
+
+- Added a decanter and three-phase flash using the reference engine's candidate-liquid stability search.
+- Tested the regressed butanol/water tie line, single-liquid and vapour cases, and compound-by-compound balances for a three-phase ternary example.
+- **Next / blockers:** Review #82 after #78. Validate LLE parameter sets for each application. T116 can now use the phase-split implementation once this change is merged.
+
 ## 2026-12-06 — Claude — T133 share by link
 - Done: *File → Share by link…* builds a link with the compressed process in the URL fragment, read-only or as an editable copy, with a copy button and a long-link note (`web/src/state/share.ts`, `SharePanel`, `ShareBanner`). Opening a link: read-only view with a banner and *Make an editable copy*, or an editable copy; a damaged link shows an error. The draft in the browser is never overwritten without asking (D051). Done before T131 because instructor mode depends on it.
 - Tests: `npm test` (80, incl. new `share.test.tsx`: round trip without results, damaged and unknown-version payloads, fragment parsing, read-only opening keeps the draft, editable copy, disabled inputs, share panel links) and `npm run build` in `web/`.

@@ -45,6 +45,15 @@ describe("flowsheet page", () => {
     expect(within(palette).getByRole("button", { name: /Pump/ })).toBeEnabled();
     await waitFor(() => expect(screen.getByText("F-1")).toBeInTheDocument());
   });
+
+  it("adds a decanter and a three-phase flash from the palette", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<><FlowsheetPage /><DocProbe /></>);
+    const palette = within(screen.getByRole("complementary", { name: "Units" }));
+    await user.click(palette.getByRole("button", { name: "Decanter" }));
+    await user.click(palette.getByRole("button", { name: "Three-phase flash" }));
+    expect(currentDoc().units.map((u) => u.type)).toEqual(["decanter", "three_phase_flash"]);
+  });
 });
 
 describe("side panel", () => {

@@ -24,6 +24,7 @@ export interface UnitDef {
 const PRESSURE_REQUIRED: SpecGroup = { key: "outlet_pressure", options: ["pressure", "pressure_drop"] };
 const PRESSURE_OPTIONAL: SpecGroup = { ...PRESSURE_REQUIRED, optional: true };
 const THERMAL: SpecGroup = { key: "thermal", options: ["temperature", "duty", "vapor_fraction"] };
+const TEMPERATURE: SpecGroup = { key: "thermal", options: ["temperature"] };
 const PRESSURE_UP: SpecGroup = { key: "pressure_up", options: ["pressure", "pressure_increase"] };
 const EFFICIENCY: SpecGroup = { key: "efficiency", options: ["efficiency"], optional: true };
 
@@ -34,6 +35,10 @@ export const UNITS: UnitDef[] = [
     groups: [{ key: "mixer_pressure", options: ["pressure"], optional: true }], available: true },
   { type: "splitter", category: "mixing", prefix: "SP", inlets: ["in"], outlets: ["out1", "out2", "out3"], groups: [], available: true },
   { type: "flash", category: "separation", prefix: "F", inlets: ["in"], outlets: ["vapor", "liquid"], groups: [PRESSURE_REQUIRED, THERMAL], available: true },
+  { type: "decanter", category: "separation", prefix: "D", inlets: ["in"], outlets: ["light_liquid", "heavy_liquid"],
+    groups: [PRESSURE_OPTIONAL, { ...TEMPERATURE, optional: true }], available: true },
+  { type: "three_phase_flash", category: "separation", prefix: "F3", inlets: ["in"],
+    outlets: ["vapor", "light_liquid", "heavy_liquid"], groups: [PRESSURE_REQUIRED, TEMPERATURE], available: true },
   { type: "heater", category: "heat", prefix: "H", inlets: ["in"], outlets: ["out"], groups: [THERMAL, PRESSURE_OPTIONAL], available: true },
   { type: "valve", category: "pressure", prefix: "V", inlets: ["in"], outlets: ["out"], groups: [PRESSURE_REQUIRED], available: true },
   { type: "heat_exchanger", category: "heat", prefix: "E", inlets: ["hot_in", "cold_in"], outlets: ["hot_out", "cold_out"],
@@ -44,6 +49,15 @@ export const UNITS: UnitDef[] = [
     ], available: true },
   { type: "pump", category: "pressure", prefix: "P", inlets: ["in"], outlets: ["out"], groups: [PRESSURE_UP, EFFICIENCY], available: true },
   { type: "compressor", category: "pressure", prefix: "C", inlets: ["in"], outlets: ["out"], groups: [PRESSURE_UP, EFFICIENCY], available: true },
+  { type: "expander", category: "pressure", prefix: "X", inlets: ["in"], outlets: ["out"], groups: [PRESSURE_REQUIRED, EFFICIENCY], available: true },
+  { type: "polytropic_compressor", category: "pressure", prefix: "CP", inlets: ["in"], outlets: ["out"],
+    groups: [PRESSURE_UP, EFFICIENCY], available: true },
+  { type: "multistage_compressor", category: "pressure", prefix: "CM", inlets: ["in"], outlets: ["out"],
+    groups: [PRESSURE_UP, EFFICIENCY, { key: "number_of_stages", options: ["number_of_stages"] },
+      { key: "intercool_temperature", options: ["intercool_temperature"] }], available: true },
+  { type: "pipe", category: "pressure", prefix: "L", inlets: ["in"], outlets: ["out"],
+    groups: [{ key: "pipe_length", options: ["pipe_length"] }, { key: "pipe_diameter", options: ["pipe_diameter"] },
+      { key: "pipe_roughness", options: ["pipe_roughness"], optional: true }], available: true },
   { type: "conversion_reactor", category: "reaction", prefix: "R", inlets: ["in"], outlets: ["out"],
     groups: [{ key: "reactor_thermal", options: ["temperature", "duty"] }, PRESSURE_OPTIONAL], available: true },
   { type: "shortcut_column", category: "separation", prefix: "T", inlets: ["in"], outlets: ["distillate", "bottoms"],
@@ -61,6 +75,8 @@ export const UNITS: UnitDef[] = [
     groups: [{ key: "volume", options: ["volume"] }, { key: "reactor_thermal", options: ["temperature", "duty"] }, PRESSURE_OPTIONAL], available: true },
   { type: "equilibrium_reactor", category: "reaction", prefix: "R", inlets: ["in"], outlets: ["out"],
     groups: [{ key: "reactor_thermal", options: ["temperature", "duty"] }, PRESSURE_OPTIONAL], available: true },
+  { type: "gibbs_reactor", category: "reaction", prefix: "RG", inlets: ["in"], outlets: ["out"],
+    groups: [{ key: "reactor_thermal", options: ["temperature"] }, PRESSURE_OPTIONAL], available: true },
   { type: "distillation_column", category: "separation", prefix: "T", inlets: ["in"], outlets: ["distillate", "bottoms"],
     groups: [
       { key: "number_of_stages", options: ["number_of_stages"] },
@@ -100,6 +116,10 @@ export const SPEC_UNITS: Record<string, string> = {
   reflux_ratio: "1",
   distillate_rate: "mol/s",
   volume: "m3",
+  intercool_temperature: "K",
+  pipe_length: "m",
+  pipe_diameter: "m",
+  pipe_roughness: "m",
   ua: "W/K",
 };
 

@@ -43,6 +43,9 @@ Shows what is still missing, with a link to each place. Press **Run**.
 ## Units and language
 Top right: unit set (SI, Metric, English) and language (English, Türkçe). Files are always stored in SI.
 
+## Tour
+On your first visit, a short tour offers to walk you through a flash-drum example: flowsheet, components, property method, Run and results. **File → Take the tour** starts it again.
+
 ## Files
 **File → Save as file** keeps your process as `.opd.json`; **File → Open…** loads it again. **File → Examples** has ready-made processes. Your last process is also kept in this browser.
 

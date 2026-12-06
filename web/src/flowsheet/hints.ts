@@ -19,6 +19,7 @@ export const HINT_SOURCES: Record<string, HintSource[]> = {
   compressor: ["turton", "towler"],
   conversion_reactor: ["felder"],
   equilibrium_reactor: ["seider", "fogler"],
+  gibbs_reactor: ["seider"],
   cstr: ["fogler"],
   pfr: ["fogler"],
   shortcut_column: ["turton", "wankat"],

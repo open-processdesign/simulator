@@ -91,13 +91,14 @@ from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnError, solve_column
 from . import hx_geometry
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
+from .gibbs import equilibrium_flows
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
 
 UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash",
                         "pump", "compressor", "heat_exchanger", "conversion_reactor",
                         "shortcut_column", "distillation_column", "cstr", "pfr",
-                        "equilibrium_reactor"})
+                        "equilibrium_reactor", "gibbs_reactor"})
 THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC"})
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
@@ -649,6 +650,8 @@ class ReferenceAdapter:
             if u.type not in UNIT_TYPES:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine=self.name))
+            elif u.type == "gibbs_reactor" and fs.thermo.package != "IDEAL":
+                issues.append(_error("gibbs_requires_ideal", "unit", u.id, target=u.id))
         issues += _check_si(fs)
         if any(i.severity is Severity.ERROR for i in issues):
             return issues
@@ -1029,6 +1032,16 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         if u.options.get("phase", "gas") not in ("gas", "liquid"):
             issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="phase"))
         issues += _check_kinetics(u, comp_ids or [])
+    elif t == "gibbs_reactor":
+        need("in", ins)
+        need("out", outs)
+        no_extra({"in"}, ins)
+        no_extra({"out"}, outs)
+        if "temperature" not in u.specs:
+            issues.append(_missing("unit", u.id, "temperature"))
+        issues += _one_of(u, ("pressure", "pressure_drop"), required=False)
+        for name in sorted(set(u.specs) - {"temperature", "pressure", "pressure_drop"}):
+            issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
     elif t == "equilibrium_reactor":
         need("in", ins)
         need("out", outs)
@@ -1928,6 +1941,35 @@ def _solve_equilibrium_reactor(u, inlets, outs, th, fs):
     return {"out": out}, results
 
 
+def _solve_gibbs_reactor(u, inlets, outs, th, fs):
+    feed = inlets["in"]
+    T = u.specs["temperature"].value
+    P = _outlet_pressure(u, feed.P)
+    _require_positive_pressure(u, P)
+    if feed.F <= _ZERO_FLOW:
+        return {"out": _empty(T, P)}, {"duty": _q(0.0, "W")}
+
+    def formation_enthalpy(zs):
+        active = [(z, hf) for z, hf in zip(zs, th.constants.Hfgs) if z > 0]
+        if any(hf is None for _, hf in active):
+            raise EquilibriumError("missing_formation_data")
+        return sum(z * hf for z, hf in active)
+
+    try:
+        outlet_flows = equilibrium_flows(th, [feed.F * z for z in feed.zs], T, P)
+        total = sum(outlet_flows)
+        zs = [flow / total for flow in outlet_flows]
+        outlet = _scaled(th.flash(zs, T=T, P=P), total)
+        if outlet.VF < 1.0 - 1e-7:
+            raise EquilibriumError("gibbs_gas_only")
+        duty = (total * (outlet.H + formation_enthalpy(zs))
+                - feed.F * (feed.H + formation_enthalpy(feed.zs)))
+    except EquilibriumError as exc:
+        raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
+    return {"out": outlet}, {"duty": _q(duty, "W"), "temperature": _q(T, "K"),
+                             "pressure": _q(P, "Pa"), "vapor_fraction": _q(outlet.VF, "1")}
+
+
 def _solve_distillation_column(u, inlets, outs, th, fs):
     """Rigorous column by the bubble-point method (see column.py)."""
     feed = inlets["in"]
@@ -1983,6 +2025,7 @@ _SOLVERS: dict[str, Solver] = {
     "distillation_column": _solve_distillation_column,
     "cstr": _solve_kinetic_reactor,
     "equilibrium_reactor": _solve_equilibrium_reactor,
+    "gibbs_reactor": _solve_gibbs_reactor,
     "pfr": _solve_kinetic_reactor,
     "pump": _solve_pump,
     "compressor": _solve_compressor,

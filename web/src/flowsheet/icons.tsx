@@ -161,6 +161,8 @@ export const SYMBOLS: Record<string, SymbolDef> = {
 };
 
 /** Where the handle sits on the box edge, as CSS percentages. */
+SYMBOLS.gibbs_reactor = SYMBOLS.equilibrium_reactor;
+
 export function handleOffset([side, x, y]: PortPos): { top?: string; left?: string } {
   const pct = (v: number) => `${(v / SYMBOL_SIZE) * 100}%`;
   return side === "left" || side === "right" ? { top: pct(y) } : { left: pct(x) };

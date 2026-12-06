@@ -403,3 +403,9 @@ Template:
 - Done: PRs #65 (symbols) and #66 (canvas-first layout) were already merged on 4 Dec; marked T103 and T104 done and D043/D044 accepted after the maintainer approved the remaining queue. Q10 (pop-up at the unit) stays open; the side panel remains the default.
 - Tests: docs only.
 - Next / blockers: T130 show the calculation.
+
+## 2026-12-06 — ChatGPT — T113
+
+- Implemented an isothermal, ideal-gas Gibbs reactor using the selected species and elemental balances.
+- Compared one- and two-reaction systems with the reaction-extent solver. The full local engine suite passed (296 tests).
+- **Next / blockers:** Review #84. This initial implementation covers gaseous ideal mixtures with a specified temperature.

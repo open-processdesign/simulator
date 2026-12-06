@@ -20,6 +20,43 @@ DME) — all below.
 | Ethanol–water, UNIQUAC | Azeotrope 78.15 °C at x = 0.894 (CRC); engine 78.82 °C | T | 0.8 K | `test_ethanol_water_azeotrope_uniquac` |
 | Water–gas shift K(T) | Moe (1962) correlation, 600–800 K | K | 6 % | `test_equilibrium_reactor.py` |
 
+## Flowsheet design studies
+
+Import an OPD document with an optional `study` object and run it with the Reference
+engine. Each variable has `kind` (`unit` or `stream`), `id`, and `field`. Inputs refer
+to existing unit specifications or feed stream state quantities. Observed values
+refer to calculated scalar unit or stream results.
+
+- `sets` links inputs using `destination = source × factor + offset`. The factor
+  defaults to one and the offset to zero. Both quantities use the same SI unit.
+- `adjust` varies an existing input between `lower` and `upper` and matches an
+  observed quantity to its `target`. One target uses a bracketed root search.
+  Several targets use bounded least squares and must all meet the residual tolerance.
+- `sensitivity` repeats the study at the requested input `values` and displays the
+  quantities in `observe`. Failed points leave the other rows available.
+
+For example, an Adjust that uses a heater's duty in W to match its outlet temperature
+in K can be written as follows:
+
+```json
+{
+  "study": {
+    "adjust": [{
+      "variable": {"kind": "unit", "id": "H-1", "field": "duty"},
+      "observe": {"kind": "stream", "id": "S2", "field": "temperature"},
+      "target": {"value": 325, "unit": "K"},
+      "lower": 0,
+      "upper": 1000000
+    }]
+  }
+}
+```
+
+Each trial solves the complete sequential-modular flowsheet, including recycle loops.
+The tests verify simultaneous pressure and temperature targets, Set ordering and
+cycle detection, bound failures and sensitivity row isolation. Inputs are preserved
+and the calculated adjustment and sensitivity table appear in Results.
+
 ## Heat integration
 
 The Results page targets minimum hot and cold utility with the shifted-temperature

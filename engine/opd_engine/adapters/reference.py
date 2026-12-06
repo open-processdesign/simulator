@@ -98,6 +98,7 @@ from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, so
 from .gibbs import equilibrium_flows
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
+from .study import StudyError, StudyRunner
 from .steam import SteamFlasher
 
 UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash",
@@ -673,6 +674,11 @@ class ReferenceAdapter:
         fs, issues = self._parse(doc)
         if fs is None:
             return issues
+        if fs.study is not None:
+            try:
+                StudyRunner(doc, fs.study)
+            except StudyError as exc:
+                issues.append(_error("invalid_study", "thermo", None, detail=str(exc)))
         return issues + self._check(fs)
 
     def _parse(self, doc: OPDDocument) -> tuple[Flowsheet | None, list[Issue]]:
@@ -723,6 +729,22 @@ class ReferenceAdapter:
     # ------------------------------------------------------------------ simulation
 
     def simulate(self, doc: OPDDocument) -> SimulationResult:
+        if doc.get("study") is None:
+            return self._simulate(doc)
+        issues = self.validate(doc)
+        if any(i.severity is Severity.ERROR for i in issues):
+            return self._result(doc, False, issues)
+        try:
+            result, details = StudyRunner(doc, load(doc).study).run(self._simulate)
+        except StudyError as exc:
+            return self._result(doc, False, issues + [_error("invalid_study", "thermo", None, detail=str(exc))])
+        if not result.converged:
+            return self._result(doc, False, result.issues)
+        solved = copy.deepcopy(doc)
+        solved["results"] = {**result.document["results"], "study": details}
+        return SimulationResult(True, solved, result.issues, self.name, self.version())
+
+    def _simulate(self, doc: OPDDocument) -> SimulationResult:
         issues = self.validate(doc)
         if any(i.severity is Severity.ERROR for i in issues):
             return self._result(doc, False, issues)

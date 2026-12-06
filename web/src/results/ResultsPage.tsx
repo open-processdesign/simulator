@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { fileName } from "@/state/persistence";
 import { downloadText, resultsCsv } from "./csv";
 import { ProfileCharts } from "./ProfileChart";
+import { StudyTables } from "./StudyTables";
 import { PinchSection } from "./PinchSection";
 import { processHeatLoads } from "./pinch";
 import { TraceSection } from "./TraceView";
@@ -75,6 +76,8 @@ export function ResultsPage() {
               : t("results.not_converged")}
           </p>
           {stale && <p className="rounded-md border border-warn bg-surface px-3 py-2 text-sm text-warn">{t("results.stale")}</p>}
+
+          {run.results?.study && <StudyTables study={run.results.study} />}
 
           {run.issues.length > 0 && (
             <section className="flex flex-col gap-2">

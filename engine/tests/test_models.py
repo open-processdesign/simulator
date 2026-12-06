@@ -118,3 +118,25 @@ def test_built_in_code_document_serializes_with_format_and_version():
     d = doc.to_dict()
     assert d["format"] == "opd-flowsheet" and d["version"] == "0.1"
     jsonschema.validate(d, SCHEMA)
+
+
+def test_assignment_block_is_accepted_and_ignored_by_the_engine():
+    """Instructor mode (T131): the web app's `assignment` block passes schema and model."""
+    import copy as _copy
+    import json as _json
+    from pathlib import Path as _Path
+
+    import jsonschema as _jsonschema
+
+    from opd_engine.models import load as _load
+
+    root = _Path(__file__).resolve().parents[2]
+    schema = _json.loads((root / "schema" / "flowsheet.schema.json").read_text(encoding="utf-8"))
+    doc = _copy.deepcopy(_json.loads((root / "examples" / "flash-drum.opd.json").read_text(encoding="utf-8")))
+    doc["assignment"] = {
+        "title": "Flash drum", "inputs": [{"kind": "unit", "id": "F-101", "name": "temperature"}],
+        "targets": [{"kind": "stream", "id": "S2", "name": "mole_fraction", "component": "benzene",
+                     "tolerance": 0.02, "scale": 0.001, "salt": "00ff", "hash": "0123456789abcdef"}],
+    }
+    _jsonschema.validate(doc, schema)
+    assert _load(doc).to_dict()["assignment"]["title"] == "Flash drum"

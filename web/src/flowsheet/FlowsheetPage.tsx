@@ -1,3 +1,4 @@
+import { symbolKey } from "./icons";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import {
   Background, Controls, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow,
@@ -38,7 +39,8 @@ export function FlowsheetPage() {
 
 function FlowsheetEditor() {
   const { t } = useTranslation();
-  const { doc, dispatch, readOnly } = useFlowsheet();
+  const { doc, dispatch, readOnly: shared } = useFlowsheet();
+  const readOnly = shared || !!doc.assignment; // structure is fixed in a shared view and in an assignment
   const issues = useIssues(doc);
   const flow = useReactFlow();
   const wrapper = useRef<HTMLDivElement>(null);
@@ -63,6 +65,7 @@ function FlowsheetEditor() {
           selected: selection?.kind === "unit" && selection.id === u.id,
           data: {
             unitType: u.type,
+            symbol: symbolKey(u, results?.units[u.id]),
             label: u.label,
             status: results && unitStatus(u.id, doc, issues) === "ok" ? "solved" : unitStatus(u.id, doc, issues),
           },
@@ -139,6 +142,7 @@ function FlowsheetEditor() {
       <div
         ref={wrapper}
         aria-label={t("flowsheet.canvas_label")}
+        data-tour="canvas"
         className="relative min-w-0 flex-1"
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes(DRAG_TYPE)) {
@@ -163,7 +167,7 @@ function FlowsheetEditor() {
           onEdgeClick={(_, edge) => setSelection({ kind: "stream", id: edge.id })}
           onPaneClick={() => setSelection(null)}
           deleteKeyCode={readOnly ? null : ["Delete", "Backspace"]}
-          nodesDraggable={!readOnly}
+          nodesDraggable={!shared}
           nodesConnectable={!readOnly}
           fitView
           fitViewOptions={{ maxZoom: 1, padding: 0.3 }}

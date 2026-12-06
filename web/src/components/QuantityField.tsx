@@ -10,12 +10,13 @@ import { useUnits } from "@/units/UnitSetProvider";
  * and is shown and typed in the user's unit set. Accepts a decimal comma; commits on blur or
  * Enter; empty clears the value.
  */
-export function QuantityField({ label, name, value, onCommit, compact = false }: {
+export function QuantityField({ label, name, value, onCommit, compact = false, disabled = false }: {
   label: string;
   name: string;
   value: number | undefined;
   onCommit: (value: number | null) => void;
   compact?: boolean;
+  disabled?: boolean;
 }) {
   const { i18n } = useTranslation();
   const units = useUnits();
@@ -50,6 +51,7 @@ export function QuantityField({ label, name, value, onCommit, compact = false }:
         <input
           id={id}
           inputMode="decimal"
+          disabled={disabled}
           aria-invalid={invalid}
           value={text}
           onChange={(e) => setText(e.target.value)}

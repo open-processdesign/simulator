@@ -182,6 +182,26 @@ def rel(a: float, b: float) -> float:
     return abs(a - b) / max(abs(b), 1e-12)
 
 
+conversion = case(
+    "adiabatic conversion reactor",
+    [{"id": "FEED", "type": "feed"},
+     {"id": "R", "type": "conversion_reactor", "specs": {"duty": q(0, "W"), "pressure_drop": q(10000, "Pa")},
+      "options": {"reactions": [
+          {"stoichiometry": {"co": -1.0, "o2": -0.5, "co2": 1.0}, "key": "co", "conversion": fraction}
+          for fraction in (0.05, 0.10)
+      ]}}, {"id": "PROD", "type": "product"}],
+    [s("S1", "FEED", "out", "R", "in", {"temperature": q(450, "K"), "pressure": q(200000, "Pa"),
+        "molar_flow": q(10, "mol/s"), "mole_fractions": {"co": 0.2, "o2": 0.2, "co2": 0.6}}),
+     s("S2", "R", "out", "PROD", "in")],
+)
+conversion["components"] = [
+    {"id": "co", "name": "Carbon monoxide", "cas": "630-08-0", "formula": "CO"},
+    {"id": "o2", "name": "Oxygen", "cas": "7782-44-7", "formula": "O2"},
+    {"id": "co2", "name": "Carbon dioxide", "cas": "124-38-9", "formula": "CO2"},
+]
+CASES[conversion["name"]] = conversion
+
+
 def check_conversion_reactor(client: DwsimMcpClient) -> bool:
     """Verify sequential native conversion and phase recombination before mapping the OPD unit."""
     print("\n## Native DWSIM conversion reactor probe")
@@ -258,6 +278,17 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
+        if title == "adiabatic conversion reactor":
+            for label, results in (("DWSIM", A), ("reference", B)):
+                outlet = results["streams"]["S2"]
+                reactor = results["units"]["R"]
+                if not (math.isclose(outlet["molar_flow"]["value"], 9.855, rel_tol=1e-3)
+                        and math.isclose(outlet["pressure"]["value"], 190000, rel_tol=0, abs_tol=1)
+                        and math.isclose(reactor["extent_1"]["value"], 0.1, rel_tol=1e-3)
+                        and math.isclose(reactor["extent_2"]["value"], 0.19, rel_tol=1e-3)
+                        and reactor["duty"]["value"] == 0.0):
+                    failed = True
+                    print(f"{label} adiabatic reactor failed its specifications or molar balance")
         if title.startswith("flash drum (") and title != "flash drum (example)":
             specs = next(u["specs"] for u in d["units"] if u["id"] == "F-101")
             for label, results in (("DWSIM", A), ("reference", B)):

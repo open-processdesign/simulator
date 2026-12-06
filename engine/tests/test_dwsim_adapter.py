@@ -103,13 +103,49 @@ def test_unconfigured_adapter_reports_unavailable():
 
 def test_unsupported_unit_and_spec_are_reported_before_a_solve():
     ad, server = engine()
-    hx = chain({"id": "R-1", "type": "conversion_reactor"})
+    hx = chain({"id": "R-1", "type": "cstr"})
     assert "unsupported_unit" in errors(ad.validate(hx))
     heater = chain({"id": "E-1", "type": "heater", "specs": {"duty": q(1e4, "W")}})
     codes = errors(ad.validate(heater))
     assert "unsupported_spec" in codes and "missing_spec" in codes
     assert not ad.simulate(heater).converged
     assert server.calls == []
+
+
+def test_adiabatic_conversion_reactor_builds_ordered_reactions_and_combines_products():
+    ad, server = engine()
+    # FakeServer reports unchanged component flows, so use zero conversion to test topology.
+    reaction = {"key": "toluene", "conversion": 0.0, "stoichiometry": {"toluene": -1, "benzene": 1}}
+    case = chain({"id": "R-1", "type": "conversion_reactor", "specs": {"duty": q(0, "W"),
+                  "pressure_drop": q(1e4, "Pa")}, "options": {"reactions": [reaction, reaction]}})
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    reactions = server.tool("dwsim_reaction_add_conversion")
+    assert [r["rank"] for r in reactions] == [0, 1]
+    assert [r["conversion"] for r in reactions] == ["0.0", "0.0"]
+    assert all(r["base_compound"] == "Toluene" and r["phase"] == "Mixture" for r in reactions)
+    settings = server.tool("dwsim_unitop_set")[0]["properties"]
+    assert settings == {"ReactionSetID": reactions[0]["reaction_set"],
+                        "ReactorOperationMode": "Adiabatic", "DeltaP": 1e4}
+    connections = server.tool("dwsim_unitop_connect")
+    assert connections[0]["product_stream"] == connections[2]["feed_stream"]
+    assert connections[1]["product_stream"] == connections[3]["feed_stream"]
+    assert connections[2]["product_stream"] == "S2"
+    units = result.document["results"]["units"]
+    assert units["R-1"]["extent_2"] == q(0, "mol/s")
+    assert units["R-1"]["duty"] == q(0, "W")
+    assert set(result.document["results"]["streams"]) == {"S1", "S2"}
+
+
+@pytest.mark.parametrize(("duty", "error"), [(800, "unsupported_spec"), (0, "calculation_failed")])
+def test_conversion_reactor_rejects_nonadiabatic_duty_or_incorrect_product(duty, error):
+    ad, _ = engine()
+    reaction = {"key": "toluene", "conversion": 0.25, "stoichiometry": {"toluene": -1, "benzene": 1}}
+    case = chain({"id": "R-1", "type": "conversion_reactor", "specs": {"duty": q(duty, "W")},
+                  "options": {"reactions": [reaction]}})
+    result = ad.simulate(case)
+    assert not result.converged
+    assert error in errors(result.issues)
 
 
 @pytest.mark.parametrize(("thermal", "kind", "props", "energy_port"), [

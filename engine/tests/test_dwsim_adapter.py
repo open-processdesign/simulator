@@ -61,6 +61,8 @@ class FakeServer:
             payload = {"flowsheet_id": "f"}
         elif name == "dwsim_solve_run":
             payload = {"ok": True, "error_count": 0, "errors": []}
+        elif name == "dwsim_unitop_get_results":
+            payload = {"properties": {"Power": {"value": "-1.25", "units": "kW"}}}
         elif name == "dwsim_stream_get_results":
             h = {"S1": 100.0, "S2": 150.0}.get(args["name"], 120.0)
             comps = {"Benzene": {"mole_fraction": 0.4, "mass_fraction": 0.36},
@@ -146,6 +148,22 @@ def test_conversion_reactor_rejects_nonadiabatic_duty_or_incorrect_product(duty,
     result = ad.simulate(case)
     assert not result.converged
     assert error in errors(result.issues)
+
+
+def test_conversion_reactor_reads_the_signed_duty_at_specified_temperature():
+    ad, server = engine()
+    reaction = {"key": "toluene", "conversion": 0.0, "stoichiometry": {"toluene": -1, "benzene": 1}}
+    case = chain({"id": "R-1", "type": "conversion_reactor", "specs": {"temperature": q(350, "K")},
+                  "options": {"reactions": [reaction]}})
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    settings = server.tool("dwsim_unitop_set")[0]["properties"]
+    assert settings["ReactorOperationMode"] == "OutletTemperature"
+    assert settings["OutletTemperature"] == 350
+    energy = server.tool("dwsim_stream_add_energy")[0]["name"]
+    assert any(c.get("energy_feed") == energy for c in server.tool("dwsim_unitop_connect"))
+    assert server.tool("dwsim_unitop_get_results")[0]["name"] == energy
+    assert result.document["results"]["units"]["R-1"]["duty"] == q(-1250, "W")
 
 
 @pytest.mark.parametrize(("thermal", "kind", "props", "energy_port"), [

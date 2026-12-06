@@ -200,6 +200,11 @@ conversion["components"] = [
     {"id": "co2", "name": "Carbon dioxide", "cas": "124-38-9", "formula": "CO2"},
 ]
 CASES[conversion["name"]] = conversion
+title = "specified-temperature conversion reactor"
+CASES[title] = {**conversion, "name": title, "units": [
+    {**u, "specs": {"temperature": q(475, "K"), "pressure_drop": q(10000, "Pa")}}
+    if u["id"] == "R" else u for u in conversion["units"]
+]}
 
 
 def check_conversion_reactor(client: DwsimMcpClient) -> bool:
@@ -278,17 +283,26 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
-        if title == "adiabatic conversion reactor":
+        if title.endswith("conversion reactor"):
             for label, results in (("DWSIM", A), ("reference", B)):
                 outlet = results["streams"]["S2"]
                 reactor = results["units"]["R"]
+                matches_thermal_spec = (
+                    reactor["duty"]["value"] == 0.0 if title.startswith("adiabatic")
+                    else math.isclose(outlet["temperature"]["value"], 475.0, rel_tol=0, abs_tol=0.05)
+                )
                 if not (math.isclose(outlet["molar_flow"]["value"], 9.855, rel_tol=1e-3)
                         and math.isclose(outlet["pressure"]["value"], 190000, rel_tol=0, abs_tol=1)
                         and math.isclose(reactor["extent_1"]["value"], 0.1, rel_tol=1e-3)
                         and math.isclose(reactor["extent_2"]["value"], 0.19, rel_tol=1e-3)
-                        and reactor["duty"]["value"] == 0.0):
+                        and matches_thermal_spec):
                     failed = True
-                    print(f"{label} adiabatic reactor failed its specifications or molar balance")
+                    print(f"{label} {title} failed its specifications or molar balance")
+            if title.startswith("specified-temperature") and not math.isclose(
+                A["units"]["R"]["duty"]["value"], B["units"]["R"]["duty"]["value"], rel_tol=0.02
+            ):
+                failed = True
+                print("Specified-temperature reactor duties differ by more than 2%")
         if title.startswith("flash drum (") and title != "flash drum (example)":
             specs = next(u["specs"] for u in d["units"] if u["id"] == "F-101")
             for label, results in (("DWSIM", A), ("reference", B)):

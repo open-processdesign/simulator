@@ -332,8 +332,8 @@ Template:
 - PR: #68.
 - Next / blockers: verify the corrected shadow run, then take the other T92 adapter modes. The published MCP interface supports conversion and equilibrium reaction definitions and per-reactor reaction sets. A live check of reactor port and mode mappings is the next increment. T93 requires an HTTPS host.
 
-## 2026-12-06 — ChatGPT — T92K adiabatic conversion reactor
-- Done: maps ordered fixed conversions to a dedicated native DWSIM reaction set per unit, uses an adiabatic vessel and recombines its vapour and liquid outlets. The adapter checks the component balances against the solved DWSIM streams before reporting reaction extents.
-- Tests: fake-server coverage checks the native translation and rejects unsupported duties and incorrect product compositions. A two-reaction adiabatic case checks the OPD adapter in the pinned-image shadow workflow.
+## 2026-12-06 — ChatGPT — T92K fixed-conversion reactor
+- Done: maps ordered fixed conversions to a dedicated native DWSIM reaction set per unit, supports adiabatic and specified-temperature operation and recombines the native vapour and liquid outlets. It reads the signed duty from the DWSIM energy stream when temperature is specified. The adapter checks the component balances against the solved DWSIM streams before reporting reaction extents.
+- Tests: fake-server coverage checks the native translation and checks the energy output and rejects unsupported input duties and incorrect product compositions. Two-reaction cases check the adiabatic and specified-temperature modes in the pinned-image shadow workflow.
 - PR: #69, stacked on #68.
-- Next / blockers: extend conversion-reactor support after verifying how the pinned MCP interface exposes native duty for the specified-temperature mode. Other T92 modes can be scoped separately. T93 remains on hold.
+- Next / blockers: validate externally imposed nonzero duty separately, including cases with more than one reaction. Other T92 modes can be scoped separately. T93 remains on hold.

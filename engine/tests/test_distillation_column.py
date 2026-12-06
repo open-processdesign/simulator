@@ -17,7 +17,7 @@ import pytest
 pytest.importorskip("thermo")
 
 from opd_engine import adapter  # noqa: E402
-from opd_engine.adapters.column import solve_column  # noqa: E402
+from opd_engine.adapters.column import ColumnFeed, solve_column  # noqa: E402
 from opd_engine.adapters.reference import ReferenceAdapter, _Thermo  # noqa: E402
 from opd_engine.models import load  # noqa: E402
 
@@ -130,6 +130,68 @@ def test_partial_condenser_balances_vapour_distillate_and_liquid_reflux():
     assert distillate["vapor_fraction"]["value"] == 1
     assert distillate["mole_fractions"]["benzene"] == pytest.approx(stages.y[0][0], abs=1e-6)
     assert stages.y[0][0] > stages.x[0][0]
+
+
+@pytest.mark.parametrize("condenser", ["total", "partial"])
+def test_column_balances_three_distinct_feeds(condenser):
+    P = 150000.0
+    doc = column_doc(feed_stage=6, options={"condenser_type": condenser})
+    col = doc["units"][1]
+    th = _Thermo(load(doc))
+    feed_data = [(6, 100, 0.4, 0.0), (12, 8, 0.2, 0.0), (15, 6, 0.7, 1.0)]
+    stage_feeds = {}
+    for index, (stage, rate, benzene, vf) in enumerate(feed_data, start=1):
+        composition = [benzene, 1 - benzene]
+        enthalpy = th.flash(composition, P=P, VF=vf).H
+        stage_feeds[stage - 1] = ColumnFeed(stage, rate, composition, enthalpy)
+        if index == 1:
+            continue
+        port = f"in{index}"
+        unit_id = f"FEED-{index}"
+        doc["units"].append({"id": unit_id, "type": "feed"})
+        col["specs"][f"feed_stage_{port}"] = q(stage, "1")
+        doc["streams"].append({
+            "id": f"S-FEED-{index}", "from": {"unit": unit_id, "port": "out"},
+            "to": {"unit": "T-1", "port": port},
+            "state": {"vapor_fraction": q(vf, "1"), "pressure": q(P, "Pa"),
+                      "molar_flow": q(rate, "mol/s"),
+                      "mole_fractions": dict(zip(("benzene", "toluene"), composition))},
+        })
+
+    result = solve(doc)
+    primary, *extra = stage_feeds.values()
+    partial = condenser == "partial"
+    r = solve_column(th, primary.composition, primary.flow, primary.enthalpy, P, 20, primary.stage,
+                     2.4, 40, partial_condenser=partial, extra_feeds=tuple(extra))
+    for j in range(1, 19):
+        feed = stage_feeds.get(j)
+        for i in range(2):
+            added = feed.flow * feed.composition[i] if feed else 0.0
+            inflow = r.L[j - 1] * r.x[j - 1][i] + r.V[j + 1] * r.y[j + 1][i] + added
+            outflow = r.L[j] * r.x[j][i] + r.V[j] * r.y[j][i]
+            assert inflow == pytest.approx(outflow, abs=1e-5)
+        energy_in = r.L[j - 1] * r.HL[j - 1] + r.V[j + 1] * r.HV[j + 1]
+        energy_in += feed.flow * feed.enthalpy if feed else 0.0
+        assert energy_in == pytest.approx(r.L[j] * r.HL[j] + r.V[j] * r.HV[j], abs=0.1)
+
+    top, bottom = (result["streams"][s] for s in ("S2", "S3"))
+    assert bottom["molar_flow"]["value"] == pytest.approx(74.0)
+    for i, name in enumerate(("benzene", "toluene")):
+        amount = sum(f.flow * f.composition[i] for f in stage_feeds.values())
+        assert amount == pytest.approx(40 * top["mole_fractions"][name]
+                                       + 74 * bottom["mole_fractions"][name], abs=1e-5)
+    duties = result["units"]["T-1"]
+    feed_energy = sum(f.flow * f.enthalpy for f in stage_feeds.values())
+    heat = duties["condenser_duty"]["value"] + duties["reboiler_duty"]["value"]
+    top_enthalpy = r.HV[0] if partial else r.HL[0]
+    assert feed_energy + heat == pytest.approx(40 * top_enthalpy + 74 * r.HL[-1], abs=0.1)
+
+    del col["specs"]["feed_stage_in3"]
+    issues = ENGINE.validate(doc)
+    assert any(i.code == "missing_spec" and i.params.get("spec") == "feed_stage_in3" for i in issues)
+    col["specs"]["feed_stage_in3"] = q(20, "1")
+    issues = ENGINE.validate(doc)
+    assert any(i.code == "out_of_range" and i.params.get("spec") == "feed_stage_in3" for i in issues)
 
 
 def test_more_reflux_gives_purer_distillate():

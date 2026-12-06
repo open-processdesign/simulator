@@ -429,3 +429,10 @@ Template:
 - Done: *Report (PDF)* and *Report (Word)* on the Results view: process, date, property method, engine and version, status, disclaimer, components, flowsheet drawing (static SVG from the canvas symbols), stream table, unit results and messages, in the current language and unit set (D053). New dependency `docx` 9.16.2 (MIT), lazy-loaded.
 - Tests: `npm test` (89, incl. new `report.test.ts`: unit-set and Turkish formatting, figure contents and escaping, HTML and .docx output) and `npm run build` in `web/`. Checked the HDA loop example: printed to PDF with headless Chrome and opened the .docx with python-docx.
 - Next / blockers: T134 first-run tour.
+
+## 2026-12-07 — ChatGPT — T115B
+
+- Done: The rigorous column accepts up to three feeds, each assigned to an interior stage. Verified stage and overall balances for two liquid feeds and one vapour feed with both condenser types.
+- Tests: Local engine suite with Python UTF-8 mode. The local sandbox could not fetch the web dependencies, so web verification is via CI.
+- PR: #97, stacked on #96.
+- Next / blockers: T115 side draws, pumparounds, reboiler variants and purity/recovery specs. T116, T118 and T119 are still open. The pinned thermo 0.6.1 PSRK implementation still lacks mixture fugacities (T110b).

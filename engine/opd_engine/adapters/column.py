@@ -2,8 +2,8 @@
 
 Bubble-point (BP) method of Wang and Henke, *Hydrocarbon Processing* 45(8):155 (1966), as
 presented in Seader, Henley & Roper, *Separation Process Principles*, 3rd ed., Wiley (2011),
-§10.3. Stage 1 is a total or partial condenser, stage N a partial reboiler; one feed; uniform pressure;
-specifications: number of stages, feed stage, reflux ratio L₁/D and distillate rate D.
+§10.3. Stage 1 is a total or partial condenser, stage N a partial reboiler; uniform pressure.
+Specifications: number of stages, a stage for each feed, reflux ratio L₁/D and distillate rate D.
 
 Each iteration:
 
@@ -14,8 +14,8 @@ Each iteration:
 3. New stage temperatures from bubble points of the normalised x_j; y_j at the same time.
 4. Condenser and reboiler duties and a new vapour profile from the stage energy balances.
 
-A θ-method correction (Holland, *Fundamentals and Modeling of Separation Processes*,
-Prentice-Hall, 1975) makes the computed distillate match its specification each iteration.
+For a single feed stage, a θ-method correction (Holland, *Fundamentals and Modeling of Separation
+Processes*, Prentice-Hall, 1975) makes the computed distillate match its specification each iteration.
 Converged when the stage temperatures and vapour flows stop changing. (Element-wise
 Wegstein acceleration was tried and rejected: it diverged on a non-ideal NRTL column; the
 θ-method alone brings high-reflux columns from ~350 to ~15 iterations.)
@@ -35,6 +35,14 @@ class ColumnError(Exception):
         super().__init__(code)
         self.code = code
         self.params = params
+
+
+@dataclass
+class ColumnFeed:
+    stage: int  # 1-based from the condenser
+    flow: float  # mol/s
+    composition: list[float]
+    enthalpy: float  # J/mol
 
 
 @dataclass
@@ -71,14 +79,28 @@ def _thomas(a: list[float], b: list[float], c: list[float], d: list[float]) -> l
 
 def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_stages: int,
                  feed_stage: int, reflux_ratio: float, D: float, max_iterations: int = 300,
-                 tol_T: float = 1e-5, tol_V: float = 1e-7, *, partial_condenser: bool = False) -> ColumnResult:
+                 tol_T: float = 1e-5, tol_V: float = 1e-7, *, partial_condenser: bool = False,
+                 extra_feeds: tuple[ColumnFeed, ...] = ()) -> ColumnResult:
     """Solve the column. `th` provides `flasher.liquid`, `flasher.gas` and `flash_raw`."""
-    N, f = n_stages, feed_stage - 1  # f: 0-based feed stage
+    N = n_stages
     nc = len(z)
+    feed = [0.0] * N
+    feed_energy = [0.0] * N
+    feed_components = [[0.0] * nc for _ in range(N)]
+    for inlet in (ColumnFeed(feed_stage, F, z, H_feed), *extra_feeds):
+        j = inlet.stage - 1
+        feed[j] += inlet.flow
+        feed_energy[j] += inlet.flow * inlet.enthalpy
+        for i, zi in enumerate(inlet.composition):
+            feed_components[j][i] += inlet.flow * zi
+    F = sum(feed)
     B = F - D
     if not 0 < D < F:
         raise ColumnError("column_distillate_rate", D=D, F=F)
     liquid, gas = th.flasher.liquid, th.flasher.gas
+    component_totals = [sum(rates) for rates in zip(*feed_components)]
+    z = [rate / F for rate in component_totals]
+    single_feed_stage = sum(rate > 0 for rate in feed) == 1
 
     # Initial guess: temperatures between the feed's bubble and dew points, constant molal overflow.
     Tb = th.flash_raw(z, P=P, VF=0.0).T
@@ -90,8 +112,6 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
     V = [D_v] + [Lr + D] * (N - 1)
     x = [list(z) for _ in range(N)]
     y = [list(z) for _ in range(N)]
-    feed = [0.0] * N
-    feed[f] = F
 
     def totals(V: list[float]) -> list[float]:
         """Liquid flows from the vapour profile and the overall balance above each stage."""
@@ -119,7 +139,7 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
             a = [L[j - 1] if j > 0 else 0.0 for j in range(N)]
             b = [-((L[j] + (D_l if j == 0 else 0.0)) + V[j] * K[j][i]) for j in range(N)]
             c = [V[j + 1] * K[j + 1][i] if j + 1 < N else 0.0 for j in range(N)]
-            d = [-feed[j] * z[i] for j in range(N)]
+            d = [-rates[i] for rates in feed_components]
             col = _thomas(a, b, c, d)
             for j in range(N):
                 xs_new[j][i] = max(col[j], 0.0)
@@ -127,11 +147,11 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
         # distillate flows satisfy the distillate-rate specification exactly.
         d_ca = [(D_l + D_v * K[0][i]) * xs_new[0][i] for i in range(nc)]
         b_ca = [L[N - 1] * xs_new[N - 1][i] for i in range(nc)]
-        if all(dv > 0 for dv in d_ca):
+        if single_feed_stage and all(dv > 0 for dv in d_ca):
             ratio = [b_ca[i] / d_ca[i] for i in range(nc)]
 
             def excess(theta: float) -> float:
-                return sum(F * z[i] / (1 + theta * ratio[i]) for i in range(nc)) - D
+                return sum(component_totals[i] / (1 + theta * ratio[i]) for i in range(nc)) - D
 
             lo_t, hi_t = 1e-10, 1e10
             if excess(lo_t) > 0 > excess(hi_t):
@@ -143,7 +163,7 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
                         hi_t = mid
                 theta = math.sqrt(lo_t * hi_t)
                 for i in range(nc):
-                    factor = (F * z[i] / (1 + theta * ratio[i])) / d_ca[i]
+                    factor = (component_totals[i] / (1 + theta * ratio[i])) / d_ca[i]
                     for j in range(N):
                         xs_new[j][i] *= factor
         # 3. Bubble points of the normalised compositions → T_j, y_j.
@@ -168,7 +188,7 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
             cum += feed[j - 1] - (D_l if j - 1 == 0 else 0.0)
             alpha = HL[j - 1] - HV[j]
             beta = HV[j + 1] - HL[j]
-            gamma = cum * (HL[j] - HL[j - 1]) + feed[j] * (HL[j] - H_feed)
+            gamma = cum * (HL[j] - HL[j - 1]) + feed[j] * HL[j] - feed_energy[j]
             V_new[j + 1] = (gamma - alpha * V_new[j]) / beta
         dV = max(abs(a - b) / max(abs(b), 1e-12) for a, b in zip(V_new[1:], V[1:]))
         V = V_new
@@ -176,6 +196,6 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
             L = totals(V)
             distillate_energy = D_l * HL[0] + D_v * HV[0]
             Qc = -V[1] * HV[1] + L[0] * HL[0] + distillate_energy
-            Qr = distillate_energy + B * HL[N - 1] - F * H_feed - Qc
+            Qr = distillate_energy + B * HL[N - 1] - sum(feed_energy) - Qc
             return ColumnResult(T, L, V, x, y, HL, HV, D, B, Qc, Qr, it)
     raise ColumnError("column_not_converged", iterations=max_iterations, reason="iteration limit")

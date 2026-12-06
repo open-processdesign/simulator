@@ -61,6 +61,18 @@ describe("side panel", () => {
     expect(currentDoc().units[0].options?.condenser_type).toBe("partial");
   });
 
+  it("sets the stage of a connected secondary column feed", async () => {
+    const doc = { ...emptyFlowsheet("column"),
+      units: [{ id: "F", type: "feed" }, { id: "COL", type: "distillation_column" }],
+      streams: [{ id: "S1", from: { unit: "F", port: "out" }, to: { unit: "COL", port: "in2" } }],
+    };
+    renderWithApp(<><SidePanel selection={{ kind: "unit", id: "COL" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);
+    const stage = screen.getByRole("textbox", { name: "Feed stage (inlet 2)" });
+    expect(screen.queryByRole("textbox", { name: "Feed stage (inlet 3)" })).toBeNull();
+    await userEvent.setup().type(stage, "12{Enter}");
+    expect(currentDoc().units[1].specs?.feed_stage_in2).toEqual({ value: 12, unit: "1" });
+  });
+
   it("edits flash specs as exclusive choices", async () => {
     const user = userEvent.setup();
     renderWithApp(<><SidePanel selection={{ kind: "unit", id: "F-1" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, flashDrum());

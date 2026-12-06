@@ -156,7 +156,8 @@ export const SYMBOLS: Record<string, SymbolDef> = {
         <path d={TRAYS} fill="none" />
       </>
     ),
-    ports: { in: ["left", 25, 32], distillate: ["right", 39, 12], bottoms: ["right", 39, 52] },
+    ports: { in: ["left", 25, 32], in2: ["left", 25, 22], in3: ["left", 25, 42],
+      distillate: ["right", 39, 12], bottoms: ["right", 39, 52] },
   },
 };
 

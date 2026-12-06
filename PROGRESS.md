@@ -403,3 +403,9 @@ Template:
 - Done: PRs #65 (symbols) and #66 (canvas-first layout) were already merged on 4 Dec; marked T103 and T104 done and D043/D044 accepted after the maintainer approved the remaining queue. Q10 (pop-up at the unit) stays open; the side panel remains the default.
 - Tests: docs only.
 - Next / blockers: T130 show the calculation.
+
+## 2026-12-06 — ChatGPT — T120
+
+- Added heat-cascade targets and composite curves to Results using solved heaters, coolers and heat-exchanger sides.
+- Tested two hand cascades, isothermal loads, extraction from solved streams and interaction with the utility targets.
+- **Next / blockers:** Review #85. The calculation uses endpoint temperatures and constant heat-capacity flow per non-isothermal duty.

@@ -9,7 +9,8 @@
     "components": { "title": "Components", "empty": "Add the chemical components of your process. Component search arrives in a later step." },
     "thermo": { "title": "Thermodynamics", "empty": "Choose a property method (for example Peng–Robinson) for the components you added." },
     "flowsheet": { "title": "Flowsheet", "empty": "Draw your process here: units from the palette, connected by streams." },
-    "results": { "title": "Results", "empty": "Stream tables and unit results appear here after a run." }
+    "pinch": {"title": "Heat integration", "approach": "Minimum temperature approach", "included": "Included process duties", "hot": "Hot", "cold": "Cold", "heating": "Minimum hot utility", "cooling": "Minimum cold utility", "temperatures": "Pinch temperatures (hot / cold)", "duty_axis": "Cumulative heat duty", "curves": "Hot and cold composite curves", "invalid_approach": "Enter a non-negative temperature approach.", "both_sides": "Select at least one hot and one cold duty.", "assumptions": "Targets use a constant heat-capacity flow per duty. Isothermal loads keep their full duty. Clear any utility streams to target process-to-process heat recovery."},
+  "results": { "title": "Results", "empty": "Stream tables and unit results appear here after a run." }
   },
   "engine_test": {"title": "Engine test", "intro": "Loads the Python engine in your browser and solves the flash-drum example. The first visit downloads about 70 MB; later visits use the browser cache.", "run": "Solve example", "loading": "Loading: {{step}}", "ready": "Engine ready", "failed": "The engine could not be loaded: {{error}}", "step": "Step", "time": "Time", "stream": "Stream", "solve_time": "Solved in {{ms}} ms"},
   "engine": {"loading": "Engine loading…", "loading_step": "Engine loading: {{step}}", "ready": "Engine ready", "failed": "Engine unavailable", "failed_detail": "The calculation engine could not be loaded: {{error}}"},

@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { fileName } from "@/state/persistence";
 import { downloadText, resultsCsv } from "./csv";
 import { ProfileCharts } from "./ProfileChart";
+import { PinchSection } from "./PinchSection";
+import { processHeatLoads } from "./pinch";
 
 /** Step 5: stream table, unit results and messages of the last run. */
 export function ResultsPage() {
@@ -102,6 +104,8 @@ export function ResultsPage() {
                   ))}
                 </div>
               </section>
+
+              {run.converged && !stale && <PinchSection loads={processHeatLoads(doc, run.results)} />}
 
               {run.results.profiles && Object.keys(run.results.profiles).length > 0 && (
                 <section className="flex flex-col gap-3">

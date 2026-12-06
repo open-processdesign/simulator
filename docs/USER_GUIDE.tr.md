@@ -43,6 +43,9 @@ Eksik kalanları, her birine bağlantıyla gösterir. **Çalıştır**'a basın.
 ## Birimler ve dil
 Sağ üstte birim seti (SI, Metrik, İngiliz) ve dil (English, Türkçe) seçilir. Dosyalar her zaman SI birimiyle saklanır.
 
+## Tanıtım turu
+İlk ziyaretinizde kısa bir tur, bir flaş tamburu örneğinde akış şeması, bileşenler, özellik yöntemi, Çalıştır ve sonuçları gösterir. **Dosya → Tanıtım turunu başlat** turu yeniden açar.
+
 ## Dosyalar
 **Dosya → Dosya olarak kaydet** prosesinizi `.opd.json` olarak saklar; **Dosya → Aç…** geri yükler. **Dosya → Örnekler** hazır prosesler içerir. Son prosesiniz bu tarayıcıda da tutulur.
 

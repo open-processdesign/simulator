@@ -423,3 +423,8 @@ Template:
 - Done: *Report (PDF)* and *Report (Word)* on the Results view: process, date, property method, engine and version, status, disclaimer, components, flowsheet drawing (static SVG from the canvas symbols), stream table, unit results and messages, in the current language and unit set (D053). New dependency `docx` 9.16.2 (MIT), lazy-loaded.
 - Tests: `npm test` (89, incl. new `report.test.ts`: unit-set and Turkish formatting, figure contents and escaping, HTML and .docx output) and `npm run build` in `web/`. Checked the HDA loop example: printed to PDF with headless Chrome and opened the .docx with python-docx.
 - Next / blockers: T134 first-run tour.
+
+## 2026-12-06 — Claude — T134 first-run tour
+- Done: first-visit card offers a five-step tour on the flash-drum example (canvas, Components, Thermodynamics, Run, Results), each step opening its view and outlining its element; skippable, remembered per browser, restartable from the File menu, EN/TR (D054).
+- Tests: `npm test` (92, incl. new `tour.test.tsx`: offered once, skip remembered, steps and highlights, finish, restart in Turkish) and `npm run build` in `web/`.
+- Next / blockers: T136 sustainability notes, then T103b symbol variants.

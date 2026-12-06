@@ -13,6 +13,8 @@ Choose a property method:
 - **NRTL** — polar, non-ideal liquids at low pressure (alcohol–water).
 - **UNIQUAC** — like NRTL, with molecular size and surface (r, q) from UNIFAC groups and two parameters per pair.
 
+**Suggested method.** Above the list, the app suggests a method from your components and pressures, with the reason and any warnings (e.g. electrolytes, water with hydrocarbons, missing binary parameters). Rules of thumb: hydrocarbons and light gases → Peng–Robinson; polar liquids such as alcohol–water at low pressure → NRTL; polar components together with light gases (H₂, CO, CO₂) → Peng–Robinson. It never changes your choice; press *Use …* to apply it.
+
 The table shows the binary parameters and where they come from (database, your value, or missing → neutral value). You can type your own value; "use database value" undoes it.
 
 ## 3. Flowsheet

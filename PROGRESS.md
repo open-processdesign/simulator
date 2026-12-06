@@ -388,3 +388,8 @@ Template:
 - Done: every unit type has a "How to specify it" box at the top of the side panel: the inputs that define the unit, plus typical values, common mistakes and textbook sources (Turton, Seider, Towler & Sinnott, Fogler, Felder, Wankat) in a fold-out; EN/TR strings under `hints` (D047).
 - Tests: `npm test` (64, incl. new `hints.test.tsx`) and `npm run build` in `web/`.
 - Next / blockers: T101 property-method suggestion, then T102 design goals.
+
+## 2026-12-06 — Claude — T101 property-method suggestion
+- Done: the Thermodynamics view shows a suggested method with its reason and warnings (electrolytes, water with hydrocarbons, NRTL above 10 bar, polar components with an equation of state, missing binary parameters), a "Suggested" badge on the option and a link to the user guide; *Use …* applies it, nothing changes by itself. Rules in `web/src/thermo/suggest.ts` after Carlson (1996) (D048).
+- Tests: `npm test` (68, incl. new `suggest.test.tsx`: rules, agreement with the examples' EOS/activity family, page behaviour) and `npm run build` in `web/`.
+- Next / blockers: T102 design goals.

@@ -99,7 +99,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | blocked — waiting for the maintainer |
 | T119 | **Costing and economics.** Purchase/installed cost (Turton, Seider; CEPCI year), CAPEX/OPEX, NPV; BioSTEAM (NCSA) correlations as a server-side service or re-implemented from the textbooks. | T118 | blocked — waiting for the maintainer |
 | T120 | **Heat integration.** Pinch analysis and composite curves from the flowsheet's heat duties. | – | review (ChatGPT), PR #85 |
-| T121 | **Petroleum fractions.** Pseudo-components from assay curves (TBP/ASTM D86). | – | blocked — waiting for the maintainer |
+| T121 | **Petroleum fractions.** Pseudo-components from assay curves (TBP/ASTM D86). | – | review (ChatGPT), PR #93 |
 
 ## Education and reach (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)
 | ID | Task | Depends | Status |

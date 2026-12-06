@@ -157,7 +157,9 @@ class DwsimAdapter:
             issues.append(_issue("engine_ignores_binary_parameters", "thermo", None,
                                  Severity.WARNING, engine=self.name))
         for c in fs.components:
-            if not c.formula:
+            if c.petroleum is not None:
+                issues.append(_issue("petroleum_engine", "component", c.id, engine=self.name))
+            elif not c.formula:
                 issues.append(_issue("missing_formula", "component", c.id, engine=self.name))
             else:
                 try:

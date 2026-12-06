@@ -98,6 +98,7 @@ from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, so
 from .gibbs import equilibrium_flows
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
+from .petroleum import petroleum_packages
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
 from .steam import SteamFlasher
@@ -200,7 +201,10 @@ class _Thermo:
         self._fs = fs
         self._pure: dict[int, _Thermo] = {}
         self._vln: FlashVLN | None = None
-        self.constants, self.props = ChemicalConstantsPackage.from_IDs(self.cas)
+        if any(c.petroleum is not None for c in fs.components):
+            self.constants, self.props = petroleum_packages(fs.components)
+        else:
+            self.constants, self.props = ChemicalConstantsPackage.from_IDs(self.cas)
         n = len(self.cas)
 
         if self.package == "IAPWS97":
@@ -571,6 +575,8 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
     Order of precedence: a value in the document (its own `source`: user, literature, …),
     then the database, else a neutral value with source "missing". Empty for IDEAL.
     """
+    if fs.thermo.package in ("NRTL", "UNIQUAC") and any(c.petroleum is not None for c in fs.components):
+        return []
     if fs.thermo.package == "NRTL":
         return _nrtl_rows(fs)
     if fs.thermo.package == "UNIQUAC":
@@ -589,7 +595,7 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
             if frozenset((ci.id, cj.id)) in given:
                 value, source = given[frozenset((ci.id, cj.id))]
             else:
-                db = database_kij(fs.thermo.package, ci.cas, cj.cas)
+                db = database_kij(fs.thermo.package, ci.cas, cj.cas) if ci.cas and cj.cas else None
                 value, source = (db, "database") if db is not None else (0.0, "missing")
             rows.append({"i": ci.id, "j": cj.id, "name": "kij", "value": value, "source": source})
     return rows
@@ -699,6 +705,9 @@ class ReferenceAdapter:
 
     def _check(self, fs: Flowsheet) -> list[Issue]:
         issues: list[Issue] = []
+        petroleum = any(c.petroleum is not None for c in fs.components)
+        if petroleum and fs.thermo.package not in {"PR", "SRK"}:
+            issues.append(_error("petroleum_package", "thermo", None))
         steam = fs.thermo.package == "IAPWS97"
         if steam and [c.cas for c in fs.components] != ["7732-18-5"]:
             issues.append(_error("unknown_component_data", "component", None,
@@ -710,6 +719,8 @@ class ReferenceAdapter:
             if u.type not in UNIT_TYPES:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine=self.name))
+            elif petroleum and u.type not in {"feed", "product", "mixer", "splitter", "flash", "heater", "valve"}:
+                issues.append(_error("petroleum_unit", "unit", u.id, target=u.id))
             elif u.type == "gibbs_reactor" and fs.thermo.package != "IDEAL":
                 issues.append(_error("gibbs_requires_ideal", "unit", u.id, target=u.id))
             elif steam and u.type in {"shortcut_column", "distillation_column", "conversion_reactor",

@@ -20,6 +20,37 @@ DME) — all below.
 | Ethanol–water, UNIQUAC | Azeotrope 78.15 °C at x = 0.894 (CRC); engine 78.82 °C | T | 0.8 K | `test_ethanol_water_azeotrope_uniquac` |
 | Water–gas shift K(T) | Moe (1962) correlation, 600–800 K | K | 6 % | `test_equilibrium_reactor.py` |
 
+## Petroleum assay cuts
+
+Run `python -m opd_engine.assay assay.json` with the Reference dependencies installed.
+The input has a `basis` of `TBP` or `ASTM_D86`, a `curve` of pairs of cumulative
+liquid volume fraction and temperature in K, a list of `cut_boundaries` and
+`specific_gravity` as a bulk value or one 60 °F value per cut. For example:
+
+```json
+{
+  "basis": "TBP",
+  "curve": [[0, 350], [0.5, 425], [1, 510]],
+  "cut_boundaries": [0, 0.5, 1],
+  "specific_gravity": [0.7, 0.8]
+}
+```
+
+Copy the generated `components` into the flowsheet and the generated
+`mole_fractions` into the feed stream's state. Use the reference PR or SRK package.
+These components support separators, heaters, valves, mixers and splitters.
+
+ASTM D86 uses the Daubert conversion in Riazi (2005), §3.2.2.2, with linear interpolation
+only within the measured range. Each cut uses a volume-weighted mean of its TBP interval.
+The physical property estimates use the Riazi–Daubert coefficients tabulated by
+[Whitson (1983)](https://doi.org/10.2118/12233-PA), with Lee–Kesler acentric factors.
+A paraffin-equivalent similarity variable supplies estimated gas heat capacity. These
+are lumped pseudo-components and the correlation applies to cut averages of 310–730 K.
+
+Tests reproduce the kerosene example in Riazi (2005), Table 3.8, and check an n-decane
+property scale. Flash tests close individual cut balances for both cubic packages
+and for an assay mixed with a database compound.
+
 ## Pressure equipment
 
 The expander reports positive shaft power recovered from the isentropic enthalpy

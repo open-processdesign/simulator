@@ -43,11 +43,33 @@ class Quantity(_Strict):
     unit: str
 
 
+class PetroleumProperties(_Strict):
+    mean_boiling_point_K: FiniteFloat = Field(gt=0)
+    molar_mass_kg_mol: FiniteFloat = Field(gt=0)
+    critical_temperature_K: FiniteFloat = Field(gt=0)
+    critical_pressure_Pa: FiniteFloat = Field(gt=101325)
+    critical_volume_m3_mol: FiniteFloat = Field(gt=0)
+    acentric_factor: FiniteFloat
+
+    @model_validator(mode="after")
+    def critical_above_boiling(self):
+        if self.critical_temperature_K <= self.mean_boiling_point_K:
+            raise ValueError("critical temperature must exceed normal boiling temperature")
+        return self
+
+
 class Component(_Strict):
     id: Id
     name: str
-    cas: Annotated[str, Field(pattern=r"^[0-9]{2,7}-[0-9]{2}-[0-9]$")]
+    cas: Annotated[str, Field(pattern=r"^[0-9]{2,7}-[0-9]{2}-[0-9]$")] | None = None
     formula: str | None = None
+    petroleum: PetroleumProperties | None = None
+
+    @model_validator(mode="after")
+    def chemical_or_petroleum(self):
+        if (self.cas is None) == (self.petroleum is None):
+            raise ValueError("component requires either a CAS number or petroleum properties")
+        return self
 
 
 class BinaryParameter(_Strict):

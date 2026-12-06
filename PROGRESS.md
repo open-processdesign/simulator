@@ -419,3 +419,8 @@ Template:
 - Done: *File → Share by link…* builds a link with the compressed process in the URL fragment, read-only or as an editable copy, with a copy button and a long-link note (`web/src/state/share.ts`, `SharePanel`, `ShareBanner`). Opening a link: read-only view with a banner and *Make an editable copy*, or an editable copy; a damaged link shows an error. The draft in the browser is never overwritten without asking (D051). Done before T131 because instructor mode depends on it.
 - Tests: `npm test` (80, incl. new `share.test.tsx`: round trip without results, damaged and unknown-version payloads, fragment parsing, read-only opening keeps the draft, editable copy, disabled inputs, share panel links) and `npm run build` in `web/`.
 - Next / blockers: T131 instructor mode (assignment links can reuse this encoding).
+
+## 2026-12-06 — Claude — T131 instructor mode
+- Done: *Make an assignment* on the Results view (after a converged run): title, instructions, inputs the student must find, results to check, tolerance; saves an assignment file or copies an assignment link. Student view: banner with title and instructions, locked inputs (only the open ones editable), and a check on Results that says *within / not within tolerance* per result without showing expected values (salted hashed bins, D052). Schema `assignment` block; the engine model accepts it.
+- Tests: `npm test` (86, incl. new `assignment.test.tsx`: tolerance window, near-zero absolute tolerance, no value in the file, student file build, lock rules, builder link, student pass/fail view) and `npm run build` in `web/`; `pytest -q` in `engine/` (303, incl. the schema/model test).
+- Next / blockers: T132 report export.

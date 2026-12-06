@@ -14,6 +14,7 @@ import { ProfileCharts } from "./ProfileChart";
 import { PinchSection } from "./PinchSection";
 import { processHeatLoads } from "./pinch";
 import { TraceSection } from "./TraceView";
+import { AssignmentBuilder, AssignmentCheck } from "@/assignment/AssignmentViews";
 
 /** Step 5: stream table, unit results and messages of the last run. */
 export function ResultsPage() {
@@ -52,6 +53,8 @@ export function ResultsPage() {
         </div>
       </div>
 
+      {doc.assignment && <AssignmentCheck doc={doc} results={run.state === "done" && !stale ? run.results : null} />}
+
       {run.state === "idle" && <p className="text-muted">{t("pages.results.empty")}</p>}
       {run.state === "running" && <p className="text-muted">{t("run.running")}</p>}
       {run.state === "failed" && <p role="alert" className="text-error">{t("results.engine_error", { error: run.error })}</p>}
@@ -74,6 +77,8 @@ export function ResultsPage() {
 
           {run.results && (
             <>
+              {run.converged && !stale && <PinchSection loads={processHeatLoads(doc, run.results)} />}
+
               <section className="flex flex-col gap-2">
                 <h2 className="text-base font-semibold">{t("results.stream_table")}</h2>
                 <div className="overflow-x-auto rounded-md border border-border bg-surface">
@@ -106,7 +111,8 @@ export function ResultsPage() {
                 </div>
               </section>
 
-              {run.converged && !stale && <PinchSection loads={processHeatLoads(doc, run.results)} />}
+              {!doc.assignment && !stale && run.converged && <AssignmentBuilder doc={doc} results={run.results} />}
+
               {run.results.traces && Object.keys(run.results.traces).length > 0 && (
                 <TraceSection traces={run.results.traces} doc={doc} />
               )}

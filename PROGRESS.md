@@ -383,3 +383,8 @@ Template:
 - Done: at about 850 px the top bar overflowed and hid Run. The app name, engine-status text and view badges now appear only on wider windows, the process name and views shrink first, and Run, units and language stay visible.
 - Tests: `npm test`, `npm run build`; headless Chrome at 850, 1100 and 1440 px.
 - Next / blockers: none.
+
+## 2026-12-06 — Claude — T100 unit input hints
+- Done: every unit type has a "How to specify it" box at the top of the side panel: the inputs that define the unit, plus typical values, common mistakes and textbook sources (Turton, Seider, Towler & Sinnott, Fogler, Felder, Wankat) in a fold-out; EN/TR strings under `hints` (D047).
+- Tests: `npm test` (64, incl. new `hints.test.tsx`) and `npm run build` in `web/`.
+- Next / blockers: T101 property-method suggestion, then T102 design goals.

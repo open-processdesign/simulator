@@ -10,6 +10,7 @@ import type { Flowsheet, Stream, Unit } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { specUnit, unitDef, type SpecGroup } from "./catalog";
 import { issuesForUnit } from "./useIssues";
+import { UnitHints } from "./UnitHints";
 
 import type { Selection } from "@/state/SelectionProvider";
 
@@ -68,6 +69,8 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
           className="h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text"
         />
       </label>
+
+      <UnitHints type={unit.type} />
 
       {def?.groups.map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}`} unit={unit} group={g} />)}
       {unit.type === "splitter" && <SplitterEditor unit={unit} />}

@@ -283,12 +283,14 @@ class DwsimAdapter:
         assert c is not None
         fid = c.call("dwsim_flowsheet_create", name=fs.name[:60])["flowsheet_id"]
         try:
-            c.call("dwsim_thermo_add_compounds", flowsheet_id=fid,
-                   names=[comp.name for comp in fs.components])
+            added = c.call("dwsim_thermo_add_compounds", flowsheet_id=fid,
+                           names=[comp.name for comp in fs.components]).get("added", [])
+            if len(added) != len(fs.components):
+                raise DwsimMcpError("DWSIM did not return a name for each requested compound")
+            names = {comp.id: name for comp, name in zip(fs.components, added)}
             c.call("dwsim_thermo_set_property_package", flowsheet_id=fid,
                    name=PACKAGES[fs.thermo.package])
             mw = {comp.id: molar_mass(comp.formula or "") for comp in fs.components}
-            names = {comp.id: comp.name for comp in fs.components}
             feeds = {s.id for s in fs.streams
                      if (src := fs.unit(s.from_.unit)) is not None and src.type == "feed"}
             for s in fs.streams:

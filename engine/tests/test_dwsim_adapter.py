@@ -61,6 +61,8 @@ class FakeServer:
         payload: dict = {}
         if name == "dwsim_flowsheet_create":
             payload = {"flowsheet_id": "f"}
+        elif name == "dwsim_thermo_add_compounds":
+            payload = {"added": [item.title() for item in args["names"]]}
         elif name == "dwsim_solve_run":
             payload = {"ok": True, "error_count": 0, "errors": []}
         elif name == "dwsim_unitop_get_results":
@@ -202,6 +204,8 @@ def test_dwsim_gas_equilibrium_reactor_uses_formation_data_and_native_duty():
     reaction = {"stoichiometry": {"toluene": -1, "benzene": 1}}
     case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"temperature": q(350, "K")},
                   "options": {"reactions": [reaction]}})
+    case["components"] = [{**component, "name": component["name"].lower()}
+                          for component in case["components"]]
     result = ad.simulate(case)
     assert result.converged, result.issues
     kinds = [unit["type"] for unit in server.tool("dwsim_unitop_add")]
@@ -209,6 +213,7 @@ def test_dwsim_gas_equilibrium_reactor_uses_formation_data_and_native_duty():
     native = server.tool("dwsim_reaction_add_equilibrium")[0]
     assert native["phase"] == "Vapor" and native["basis"] == "fugacity"
     assert native["base_compound"] == "Toluene" and "lnkeq_expression" not in native
+    assert set(server.tool("dwsim_stream_add_material")[0]["composition"]) == {"Benzene", "Toluene"}
     assert server.tool("dwsim_unitop_set")[0]["properties"]["OutletTemperature"] == 350
     assert result.document["results"]["units"]["R-1"]["duty"] == q(-1250, "W")
     assert result.document["results"]["units"]["R-1"]["extent_1"] == q(0, "mol/s")

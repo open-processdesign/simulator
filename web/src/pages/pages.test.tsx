@@ -129,4 +129,13 @@ describe("Thermodynamics page", () => {
       expect(screen.queryByRole("table")).not.toBeInTheDocument();
     }
   });
+
+  it("selects IAPWS-IF97 and explains the pure-water restriction", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<ThermoPage />, withComponents(["water", "water", "7732-18-5"]));
+    const option = screen.getByRole("radio", { name: /^IAPWS-IF97/ });
+    await user.click(option);
+    expect(option).toBeChecked();
+    expect(screen.getByText(/requires a single water component/)).toBeInTheDocument();
+  });
 });

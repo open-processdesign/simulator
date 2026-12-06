@@ -66,7 +66,7 @@ def k_value_family(package: str) -> str:
     """Which K-value expression the package uses: ideal, activity or eos."""
     if package == "IDEAL":
         return "ideal"
-    if package in ("NRTL", "UNIQUAC"):
+    if package in ("NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"):
         return "activity"
     return "eos"
 

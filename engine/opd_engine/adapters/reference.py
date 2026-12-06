@@ -69,15 +69,18 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 import thermo
+from thermo import unifac as unifac_data
 from pydantic import ValidationError
 from thermo import (
     NRTL,
+    UNIFAC,
     UNIQUAC,
     CEOSGas,
     CEOSLiquid,
     ChemicalConstantsPackage,
     FlashPureVLS,
     FlashVL,
+    FlashVLN,
     GibbsExcessLiquid,
     IdealGas,
     PRMIX,
@@ -92,15 +95,22 @@ from .column import ColumnError, solve_column
 from . import hx_geometry
 from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
+from .gibbs import equilibrium_flows
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
 from .study import StudyError, StudyRunner
+from .steam import SteamFlasher
 
 UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash",
                         "pump", "compressor", "heat_exchanger", "conversion_reactor",
                         "shortcut_column", "distillation_column", "cstr", "pfr",
-                        "equilibrium_reactor"})
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC"})
+                        "equilibrium_reactor", "gibbs_reactor"})
+_GROUP_ACTIVITY_PACKAGES = frozenset({"UNIFAC", "UNIFAC_DORTMUND"})
+_MULTIPHASE_PACKAGES = _GROUP_ACTIVITY_PACKAGES | {"NRTL", "UNIQUAC"}
+_MULTIPHASE_PORTS = {"decanter": ("light_liquid", "heavy_liquid"),
+                     "three_phase_flash": ("vapor", "light_liquid", "heavy_liquid")}
+UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS)
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "IAPWS97"}) | _GROUP_ACTIVITY_PACKAGES
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -183,8 +193,13 @@ class _Thermo:
         self.in_loop = False  # set while a recycle loop iterates (see ReferenceAdapter._converge)
         self._fs = fs
         self._pure: dict[int, _Thermo] = {}
+        self._vln: FlashVLN | None = None
         self.constants, self.props = ChemicalConstantsPackage.from_IDs(self.cas)
         n = len(self.cas)
+
+        if self.package == "IAPWS97":
+            self.flasher = SteamFlasher()
+            return
 
         if self.package == "IDEAL":
             # Raoult's law: ideal gas + ideal liquid with pure-component vapour pressures.
@@ -201,13 +216,7 @@ class _Thermo:
             tau_bs, alphas = self._nrtl(fs, n)
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             model = NRTL(T=298.15, xs=[1.0 / n] * n, tau_bs=tau_bs, alpha_cs=alphas)
-            liquid = GibbsExcessLiquid(
-                VaporPressures=self.props.VaporPressures,
-                HeatCapacityGases=self.props.HeatCapacityGases,
-                VolumeLiquids=self.props.VolumeLiquids,
-                GibbsExcessModel=model,
-                equilibrium_basis="Psat",  # K_i = γ_i Psat_i / P
-            )
+            liquid = self._activity_liquid(model)
         elif self.package == "UNIQUAC":
             # Modified Raoult with UNIQUAC (Abrams & Prausnitz, AIChE J. 21 (1975) 116),
             # τ_ij = exp(b_ij / T) in thermo's sign convention (checked against methanol–water
@@ -219,13 +228,10 @@ class _Thermo:
             tau_bs = self._activity_b(fs, n)
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             model = UNIQUAC(T=298.15, xs=[1.0 / n] * n, rs=list(rs), qs=list(qs), tau_bs=tau_bs)
-            liquid = GibbsExcessLiquid(
-                VaporPressures=self.props.VaporPressures,
-                HeatCapacityGases=self.props.HeatCapacityGases,
-                VolumeLiquids=self.props.VolumeLiquids,
-                GibbsExcessModel=model,
-                equilibrium_basis="Psat",
-            )
+            liquid = self._activity_liquid(model)
+        elif self.package in _GROUP_ACTIVITY_PACKAGES:
+            gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
+            liquid = self._activity_liquid(self._unifac_model())
         else:
             kijs = self._kijs(fs, n)
             eos = PRMIX if self.package == "PR" else SRKMIX
@@ -290,9 +296,35 @@ class _Thermo:
         """Σ z_i ΔHf_i (ideal gas, 298.15 K), J/mol: shifts thermo's H to a reaction basis."""
         return sum(z * hf for z, hf in zip(zs, self.constants.Hfgs))
 
-    def liquid_volume(self, zs: list[float], T: float) -> float:
-        """Liquid molar volume, m³/mol, from pure-component correlations (Amagat mixing)."""
+    def liquid_volume(self, zs: list[float], T: float, P: float) -> float:
+        """Liquid molar volume, m³/mol."""
+        if self.package == "IAPWS97":
+            liquid = self.flasher.flash(T=T, P=P).liquid0
+            if liquid is None:
+                raise ValueError("IF97 liquid volume requires liquid water")
+            return liquid.V()
         return sum(z * vl.T_dependent_property(T) for z, vl in zip(zs, self.props.VolumeLiquids) if z > 0)
+
+    def _activity_liquid(self, model: Any) -> GibbsExcessLiquid:
+        return GibbsExcessLiquid(
+            VaporPressures=self.props.VaporPressures,
+            HeatCapacityGases=self.props.HeatCapacityGases,
+            VolumeLiquids=self.props.VolumeLiquids,
+            GibbsExcessModel=model,
+            equilibrium_basis="Psat",  # K_i = γ_i Psat_i / P
+        )
+
+    def _unifac_model(self) -> UNIFAC:
+        """Original UNIFAC (Fredenslund et al., 1975) or modified Dortmund (Weidlich and Gmehling, 1987)."""
+        dortmund = self.package == "UNIFAC_DORTMUND"
+        groups = self.constants.UNIFAC_Dortmund_groups if dortmund else self.constants.UNIFAC_groups
+        missing = [cid for cid, assignment in zip(self.ids, groups) if not assignment]
+        if missing:
+            raise ValueError(f"no {self.package} group assignment for {', '.join(missing)}")
+        subgroups = unifac_data.DOUFSG if dortmund else unifac_data.UFSG
+        interactions = unifac_data.DOUFIP2016 if dortmund else unifac_data.UFIP
+        return UNIFAC.from_subgroups(T=298.15, xs=[1.0 / len(groups)] * len(groups), chemgroups=groups,
+                                    subgroups=subgroups, interaction_data=interactions, version=int(dortmund))
 
     def entropy(self, zs: list[float], T: float, P: float) -> float:
         return self.flash_raw(zs, T=T, P=P).S()
@@ -424,6 +456,16 @@ class _Thermo:
         """Overall state per mole (F = 1); the caller rescales F."""
         res = self.flash_raw(zs, **spec)
         return _State(T=res.T, P=res.P, F=1.0, zs=list(zs), H=res.H(), VF=_vapor_fraction(res))
+
+    def multiphase_flash(self, zs: list[float], T: float, P: float) -> Any:
+        if sum(z > 0 for z in zs) == 1:
+            return self.flash_raw(zs, T=T, P=P)
+        if self._vln is None:
+            liquid = self.flasher.liquid
+            self._vln = FlashVLN(self.constants, self.props, gas=self.flasher.gas,
+                                 liquids=[liquid, liquid])
+            self._vln.FULL_STABILITY_TEST = True
+        return self._vln.flash(T=T, P=P, zs=zs)
 
     @staticmethod
     def split_phases(res: Any) -> tuple[_State | None, _State | None]:
@@ -651,6 +693,10 @@ class ReferenceAdapter:
 
     def _check(self, fs: Flowsheet) -> list[Issue]:
         issues: list[Issue] = []
+        steam = fs.thermo.package == "IAPWS97"
+        if steam and [c.cas for c in fs.components] != ["7732-18-5"]:
+            issues.append(_error("unknown_component_data", "component", None,
+                                 detail="IAPWS-IF97 requires exactly one water component (7732-18-5)"))
         if fs.thermo.package not in THERMO_PACKAGES:
             issues.append(_error("unsupported_thermo", "thermo", None,
                                  package=fs.thermo.package, engine=self.name))
@@ -658,6 +704,14 @@ class ReferenceAdapter:
             if u.type not in UNIT_TYPES:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine=self.name))
+            elif u.type == "gibbs_reactor" and fs.thermo.package != "IDEAL":
+                issues.append(_error("gibbs_requires_ideal", "unit", u.id, target=u.id))
+            elif steam and u.type in {"shortcut_column", "distillation_column", "conversion_reactor",
+                                        "equilibrium_reactor", "cstr", "pfr"}:
+                issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
+                                     type=u.type, engine="IAPWS-IF97"))
+            elif u.type in _MULTIPHASE_PORTS and fs.thermo.package not in _MULTIPHASE_PACKAGES:
+                issues.append(_error("multiphase_package", "unit", u.id, target=u.id))
         issues += _check_si(fs)
         if any(i.severity is Severity.ERROR for i in issues):
             return issues
@@ -960,6 +1014,18 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         total = sum(q.value for n, q in u.specs.items() if n.startswith("split_"))
         if any(q.value < 0 for n, q in u.specs.items() if n.startswith("split_")) or total > 1 + 1e-9:
             issues.append(_error("invalid_split", "unit", u.id, target=u.id, sum=round(total, 6)))
+    elif t in _MULTIPHASE_PORTS:
+        need("in", ins)
+        no_extra({"in"}, ins)
+        outlets = set(_MULTIPHASE_PORTS[t])
+        for p in sorted(outlets):
+            need(p, outs)
+        no_extra(outlets, outs)
+        issues += _one_of(u, ("pressure", "pressure_drop"), required=t == "three_phase_flash")
+        if t == "three_phase_flash" and "temperature" not in u.specs:
+            issues.append(_missing("unit", u.id, "temperature"))
+        for name in sorted(set(u.specs) - {"temperature", "pressure", "pressure_drop"}):
+            issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
     elif t in ("heater", "valve", "flash"):
         need("in", ins)
         outlets = {"vapor", "liquid"} if t == "flash" else {"out"}
@@ -1059,6 +1125,16 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         if u.options.get("phase", "gas") not in ("gas", "liquid"):
             issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="phase"))
         issues += _check_kinetics(u, comp_ids or [])
+    elif t == "gibbs_reactor":
+        need("in", ins)
+        need("out", outs)
+        no_extra({"in"}, ins)
+        no_extra({"out"}, outs)
+        if "temperature" not in u.specs:
+            issues.append(_missing("unit", u.id, "temperature"))
+        issues += _one_of(u, ("pressure", "pressure_drop"), required=False)
+        for name in sorted(set(u.specs) - {"temperature", "pressure", "pressure_drop"}):
+            issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
     elif t == "equilibrium_reactor":
         need("in", ins)
         need("out", outs)
@@ -1351,6 +1427,33 @@ def _solve_flash(u, inlets, outs, th, fs):
     }
 
 
+def _solve_multiphase(u, inlets, outs, th, fs):
+    feed = inlets["in"]
+    T = u.specs["temperature"].value if "temperature" in u.specs else feed.T
+    P = _outlet_pressure(u, feed.P)
+    _require_positive_pressure(u, P)
+    outlets = {port: _empty(T, P) for port in _MULTIPHASE_PORTS[u.type]}
+    if feed.F <= _ZERO_FLOW:
+        return outlets, {"duty": _q(0.0, "W")}
+
+    res = th.multiphase_flash(feed.zs, T, P)
+    vf = _vapor_fraction(res)
+    if vf > _ZERO_FLOW and "vapor" not in outlets:
+        raise _InputError(_error("decanter_vapour", "unit", u.id, target=u.id))
+    if res.gas is not None and "vapor" in outlets:
+        outlets["vapor"] = _State(T, P, feed.F * vf, list(res.gas.zs), res.gas.H(), 1.0)
+
+    liquid_fractions = res.betas[int(res.gas is not None):]
+    liquids = sorted(zip(res.liquids, liquid_fractions), key=lambda pair: pair[0].rho_mass())
+    # A single liquid is sent to the heavy outlet. With two liquids the order is by density.
+    ports = ["light_liquid", "heavy_liquid"] if len(liquids) == 2 else ["heavy_liquid"]
+    for port, (phase, fraction) in zip(ports, liquids):
+        outlets[port] = _State(T, P, feed.F * fraction, list(phase.zs), phase.H(), 0.0)
+    return outlets, {"duty": _q(feed.F * (res.H() - feed.H), "W"),
+                     "temperature": _q(T, "K"), "pressure": _q(P, "Pa"),
+                     "vapor_fraction": _q(vf, "1")}
+
+
 def _inlet_names(u: Unit, fs: Flowsheet) -> dict[str, str]:
     """Inlet port → stream id, for traces."""
     return {s.to.port: s.id for s in fs.streams if s.to.unit == u.id}
@@ -1391,7 +1494,7 @@ def _flash_trace(u: Unit, feed: _State, P: float, spec: dict[str, float], overal
              _spec_step(spec, feed, overall.T, overall.VF, overall.H)]  # type: ignore[arg-type]
     family = _tr.k_value_family(th.package)
     VF = overall.VF or 0.0
-    if vap is not None and liq is not None:
+    if vap is not None and liq is not None and th.package != "IAPWS97":
         idx = [k for k, z in enumerate(feed.zs or []) if z > 0 and liq.zs[k] > 0 and vap.zs[k] > 0]  # type: ignore[index]
         ks = [vap.zs[k] / liq.zs[k] for k in idx]  # type: ignore[index]
         zs = [feed.zs[k] for k in idx]  # type: ignore[index]
@@ -1403,7 +1506,7 @@ def _flash_trace(u: Unit, feed: _State, P: float, spec: dict[str, float], overal
         if beta is not None:
             steps.append(_tr.step("flash.rachford_rice", {"vapor_fraction": _tr.q(beta, "1")},
                                   _tr.table([("beta", "1"), ("f", "1"), ("df", "1")], rows)))
-    else:
+    elif vap is None or liq is None:
         steps.append(_tr.step("flash.single_phase_vapor" if VF >= 1 else "flash.single_phase_liquid",
                               {"vapor_fraction": _tr.q(VF, "1")}))
     steps.append(_tr.step("flash.material_balance", {
@@ -1433,7 +1536,7 @@ def _solve_pump(u, inlets, outs, th, fs):
     if (feed.VF or 0.0) > 1e-9:
         raise _InputError(_error("pump_vapor_inlet", "unit", u.id, target=u.id,
                                  vapor_fraction=round(feed.VF or 0.0, 4)))
-    V = th.liquid_volume(feed.zs, feed.T)  # type: ignore[arg-type]
+    V = th.liquid_volume(feed.zs, feed.T, feed.P)  # type: ignore[arg-type]
     power = feed.F * V * (P - feed.P) / eta
     out = _scaled(th.flash(feed.zs, P=P, H=feed.H + power / feed.F), feed.F)  # type: ignore[arg-type, operator]
     del issues
@@ -1670,8 +1773,9 @@ def _side_fluid(th, side: _State, T: float, P: float) -> tuple[hx_geometry.Fluid
         mu = props.ViscosityGasMixture.mixture_property(T, P, zs, ws)
         k = props.ThermalConductivityGasMixture.mixture_property(T, P, zs, ws)
     else:
-        rho = mw / 1000 / th.liquid_volume(zs, T)
-        cp = props.HeatCapacityLiquidMixture.mixture_property(T, P, zs, ws) / mw * 1000
+        rho = mw / 1000 / th.liquid_volume(zs, T, P)
+        cp = (res.liquid0.Cp_mass() if th.package == "IAPWS97"
+              else props.HeatCapacityLiquidMixture.mixture_property(T, P, zs, ws) / mw * 1000)
         mu = props.ViscosityLiquidMixture.mixture_property(T, P, zs, ws)
         k = props.ThermalConductivityLiquidMixture.mixture_property(T, P, zs, ws)
     if not all(isinstance(v, (int, float)) and v > 0 for v in (rho, cp, mu, k)):
@@ -2053,6 +2157,35 @@ def _solve_equilibrium_reactor(u, inlets, outs, th, fs):
     return {"out": out}, results
 
 
+def _solve_gibbs_reactor(u, inlets, outs, th, fs):
+    feed = inlets["in"]
+    T = u.specs["temperature"].value
+    P = _outlet_pressure(u, feed.P)
+    _require_positive_pressure(u, P)
+    if feed.F <= _ZERO_FLOW:
+        return {"out": _empty(T, P)}, {"duty": _q(0.0, "W")}
+
+    def formation_enthalpy(zs):
+        active = [(z, hf) for z, hf in zip(zs, th.constants.Hfgs) if z > 0]
+        if any(hf is None for _, hf in active):
+            raise EquilibriumError("missing_formation_data")
+        return sum(z * hf for z, hf in active)
+
+    try:
+        outlet_flows = equilibrium_flows(th, [feed.F * z for z in feed.zs], T, P)
+        total = sum(outlet_flows)
+        zs = [flow / total for flow in outlet_flows]
+        outlet = _scaled(th.flash(zs, T=T, P=P), total)
+        if outlet.VF < 1.0 - 1e-7:
+            raise EquilibriumError("gibbs_gas_only")
+        duty = (total * (outlet.H + formation_enthalpy(zs))
+                - feed.F * (feed.H + formation_enthalpy(feed.zs)))
+    except EquilibriumError as exc:
+        raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
+    return {"out": outlet}, {"duty": _q(duty, "W"), "temperature": _q(T, "K"),
+                             "pressure": _q(P, "Pa"), "vapor_fraction": _q(outlet.VF, "1")}
+
+
 def _solve_distillation_column(u, inlets, outs, th, fs):
     """Rigorous column by the bubble-point method (see column.py)."""
     feed = inlets["in"]
@@ -2108,6 +2241,7 @@ _SOLVERS: dict[str, Solver] = {
     "distillation_column": _solve_distillation_column,
     "cstr": _solve_kinetic_reactor,
     "equilibrium_reactor": _solve_equilibrium_reactor,
+    "gibbs_reactor": _solve_gibbs_reactor,
     "pfr": _solve_kinetic_reactor,
     "pump": _solve_pump,
     "compressor": _solve_compressor,
@@ -2121,6 +2255,8 @@ _SOLVERS: dict[str, Solver] = {
     "heater": _solve_heater,
     "valve": _solve_valve,
     "flash": _solve_flash,
+    "decanter": _solve_multiphase,
+    "three_phase_flash": _solve_multiphase,
 }
 
 _adapter.register(ReferenceAdapter())

@@ -124,3 +124,10 @@
 .opd-symbol-small * {
   vector-effect: non-scaling-stroke;
 }
+
+/* First-run tour (T134): the element the current step talks about. */
+[data-tour-active] {
+  outline: 2px solid var(--opd-accent);
+  outline-offset: 2px;
+  border-radius: var(--opd-radius-sm, 4px);
+}

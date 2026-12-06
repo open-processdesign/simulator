@@ -20,6 +20,7 @@
     "@xyflow/react": "^13.0.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "docx": "^9.16.2",
     "i18next": "^27.2.2",
     "lucide-react": "^1.77.0",
     "pyodide": "^314.0.8",

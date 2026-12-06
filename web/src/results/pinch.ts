@@ -61,7 +61,8 @@ function composite(loads: HeatLoad[], start: number): Point[] {
   let previous: number | undefined;
   for (const temperature of temperatureLevels(loads)) {
     if (previous !== undefined) {
-      duty += loads.reduce((sum, load) => sum + intervalDuty(load, previous, temperature), 0);
+      const lower = previous;
+      duty += loads.reduce((sum, load) => sum + intervalDuty(load, lower, temperature), 0);
     }
     points.push({ duty, temperature });
     const latent = loads.reduce((sum, load) => sum + (load.low === temperature && load.high === temperature ? load.duty : 0), 0);
@@ -86,8 +87,9 @@ export function pinchAnalysis(loads: HeatLoad[], approach: number) {
   let previous: number | undefined;
   for (const temperature of temperatureLevels(shifted).reverse()) {
     if (previous !== undefined) {
+      const higher = previous;
       residual += shifted.reduce((sum, load) => sum + (load.side === "hot" ? 1 : -1)
-        * intervalDuty(load, temperature, previous), 0);
+        * intervalDuty(load, temperature, higher), 0);
     }
     cascade.push({ duty: residual, temperature });
     const latent = shifted.reduce((sum, load) => sum + (load.low === temperature && load.high === temperature

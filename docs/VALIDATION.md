@@ -20,6 +20,18 @@ DME) — all below.
 | Ethanol–water, UNIQUAC | Azeotrope 78.15 °C at x = 0.894 (CRC); engine 78.82 °C | T | 0.8 K | `test_ethanol_water_azeotrope_uniquac` |
 | Water–gas shift K(T) | Moe (1962) correlation, 600–800 K | K | 6 % | `test_equilibrium_reactor.py` |
 
+## Ideal-gas Gibbs reactor
+
+The Gibbs reactor minimizes ideal-gas Gibbs energy over the flowsheet's selected
+species under non-negative flow and elemental balances. It requires a fixed outlet
+temperature and the Ideal property method. It calculates the heat duty from
+formation enthalpies and reports an error if the outlet contains liquid. The
+formulation follows [Gordon and McBride, NASA RP-1311](https://ntrs.nasa.gov/citations/19950013764).
+
+The tests compare one water–gas shift equilibrium and a simultaneous reforming and
+shift equilibrium with the existing reaction-extent solver. They also check the
+single-reaction heat duty and suppression of species containing elements absent from the feed.
+
 ## Group-contribution activity methods
 
 | Case | Reference | Quantity | Tolerance | Test |

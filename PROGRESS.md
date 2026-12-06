@@ -409,6 +409,12 @@ Template:
 - Tests: `pytest -q` in `engine/` (302, incl. new `test_trace.py`: K = y/x against the outlet streams, Rachford–Rice root = engine vapour fraction, balances = unit results, schema and model, single-phase case, closed-form binary root, every step key has an equation); `npm test` (72, incl. new `trace.test.tsx`) and `npm run build` in `web/`. A live screenshot was not possible here (the Pyodide CDN is blocked in this sandbox).
 - Next / blockers: traces for valve, pump, compressor, heat exchanger, reactors and columns can follow with the same format. Next task: T133 share by link, because T131 instructor mode depends on it; then T131.
 
+## 2026-12-06 — ChatGPT — T113
+
+- Implemented an isothermal, ideal-gas Gibbs reactor using the selected species and elemental balances.
+- Compared one- and two-reaction systems with the reaction-extent solver. The full local engine suite passed (296 tests).
+- **Next / blockers:** Review #84. This initial implementation covers gaseous ideal mixtures with a specified temperature.
+
 ## 2026-12-06 — ChatGPT — T110 UNIFAC and Dortmund UNIFAC
 - Done: enabled original UNIFAC and Dortmund UNIFAC in the reference engine, OPD schema and bilingual property-method selector. Both models use database component-group assignments. Unsupported groups fail with the missing component named.
 - Tests: experimental methanol–water VLE and the ethanol–water azeotrope, group-assignment errors, and selection in the web application.

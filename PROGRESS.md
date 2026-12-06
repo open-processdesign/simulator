@@ -337,3 +337,38 @@ Template:
 - Tests: fake-server coverage checks the native translation and checks the energy output and rejects unsupported input duties and incorrect product compositions. Two-reaction cases check the adiabatic and specified-temperature modes in the pinned-image shadow workflow.
 - PR: #69, stacked on #68.
 - Next / blockers: validate externally imposed nonzero duty separately, including cases with more than one reaction. Other T92 modes can be scoped separately. T93 remains on hold.
+
+## 2026-12-06 — ChatGPT — T92L specified conversion-reactor duty
+- Done: a fixed-conversion reactor applies signed heat once after its adiabatic reaction set and product recombination. The adapter uses the native heater or cooler at zero pressure drop, reads its energy stream in watts, and checks it against the requested duty. This preserves OPD's fixed conversion and overall energy balance when DWSIM calculates multiple reaction ranks.
+- Tests: adapter tests exercise both signs, the order and number of native stages, and rejection when the solved duty differs. The pinned shadow workflow compares heating and cooling cases with two sequential reactions against the reference engine.
+- PR: #70, stacked on #69.
+- Next / blockers: take the next T92 adapter mode, such as a gas-phase equilibrium reactor. T93 remains on hold.
+
+## 2026-12-06 — ChatGPT — T92M gas-phase equilibrium reactor
+- Done: maps one gas-phase reaction at specified outlet temperature to a native DWSIM equilibrium reactor and a dedicated reaction set. Uses vapour fugacity and formation data, reads the signed duty from the energy stream, and reconstructs the reaction extent from the solved component flows with a balance check.
+- Tests: fake-server coverage checks the reaction basis, duty mapping, gas-phase outlet requirement, and rejection of unsupported modes. The pinned-image workflow checks the water-gas shift against the reference engine.
+- PR: #71, stacked on #70.
+- Next / blockers: extend equilibrium support to additional reaction sets, temperature modes and phases only after corresponding shadow checks. Other reactor types, columns, exchanger geometry and binary parameters remain in T92.
+
+## 2026-12-06 — ChatGPT — T92N adiabatic gas-phase equilibrium reactor
+- Done: accepts a zero-duty gas-phase equilibrium specification and uses the native adiabatic mode. It reports the solved outlet temperature and checks the component balance before reporting the single reaction extent.
+- Tests: unit tests cover zero duty, conflicting thermal specifications and unsupported nonzero duty. The pinned-image workflow compares the adiabatic water-gas shift against the reference solver at the same outlet pressure and checks both engines' overall molar balance.
+- PR: #72, stacked on #71.
+- Next / blockers: validate additional reactions, nonzero duties and liquid-phase models separately. Other reactor types, columns, exchanger geometry and binary parameters remain in T92.
+
+## 2026-12-06 — ChatGPT — T92O specified gas equilibrium duty
+- Done: supplies a signed native energy input for one gas-phase formation-data reaction. The equilibrium reactor solves the outlet temperature and extent together at the specified duty. The adapter reads the energy stream back in watts and checks the reported duty against the requested value.
+- Tests: unit coverage checks positive and negative input and the use of the native equilibrium unit. The pinned-image workflow compares both supplied-duty water-gas shift cases against the reference temperature, extent and molar balance.
+- PR: #73, stacked on #72.
+- Next / blockers: verify liquid-phase or additional-reaction equilibrium cases as separate increments. Other reactor types, columns, exchanger geometry and user binary parameters remain in T92.
+
+## 2026-12-06 — ChatGPT — T92P gas-phase equilibrium correlations
+- Done: accepts the existing finite numeric OPD coefficients for ln K = a + b/T + c ln(T). Translates the constant term by Δν ln(100000/101325) because the pinned DWSIM gas-phase fugacity quotient uses 1 atm and OPD uses 1 bar. Reports the correlation-derived constant in the OPD standard state at the solved temperature.
+- Tests: checks coefficient validation, expression construction, pressure normalization and the reported constant. The pinned workflow checks reaction extent and material balance for an artificial CO oxidation equilibrium whose gas mole count changes.
+- PR: #74, stacked on #73.
+- Next / blockers: verify liquid-phase standard states and multiple simultaneous reactions separately. Other reactor types, columns, exchanger geometry and user binary parameters remain in T92.
+
+## 2026-12-06 — Claude — review of T92I–P (PRs #67–#74)
+- Done: reviewed the eight ChatGPT PRs; engine tests (292) and the DWSIM smoke/shadow runs are green on every head. Re-derived the T92I UNIQUAC numbers: the consistent Kojima–Kato pair (8.64 mol/s) and the alternate pair (8.01 mol/s) reproduce exactly; mixing the two records gives a low vapour flow (about 3–4 mol/s depending on how they are combined), which supports the diagnosis. Recorded the flash/reactor mapping choices as D046.
+- Tests: `pytest -q` in `engine/`; shadow log of the `dwsim-smoke` run on #74.
+- Next / blockers: none from the review; UNIQUAC stays off (D045).

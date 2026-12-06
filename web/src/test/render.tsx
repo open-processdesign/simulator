@@ -75,10 +75,11 @@ export function fakeEngine(validate: (doc: Flowsheet) => EngineIssue[] = () => [
   };
 }
 
-export function renderWithApp(ui: ReactNode, initial?: Flowsheet, engine: () => EngineClient = fakeEngine) {
+export function renderWithApp(ui: ReactNode, initial?: Flowsheet, engine: () => EngineClient = fakeEngine,
+  options: { persist?: boolean; readOnly?: boolean } = {}) {
   return render(
     <EngineProvider create={engine}>
-      <FlowsheetProvider initial={initial}>
+      <FlowsheetProvider initial={initial} persist={options.persist} readOnly={options.readOnly}>
         <RunProvider>
           <SelectionProvider>{ui}</SelectionProvider>
         </RunProvider>

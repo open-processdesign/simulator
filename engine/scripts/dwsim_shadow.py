@@ -213,13 +213,36 @@ for name, duty in (("heated conversion reactor", 15000.0), ("cooled conversion r
 
 WATER_GAS_SHIFT = "specified-temperature water-gas shift"
 shift = json.loads((ROOT / "examples" / "water-gas-shift-equilibrium.opd.json").read_text(encoding="utf-8"))
-shift_reactor = {**shift["units"][1], "specs": {"temperature": q(623.15, "K"), "pressure_drop": q(1e5, "Pa")}}
-CASES[WATER_GAS_SHIFT] = {
-    "format": shift["format"], "version": shift["version"], "name": WATER_GAS_SHIFT,
-    "components": shift["components"], "thermo": shift["thermo"],
-    "units": [shift["units"][0], shift_reactor, {"id": "PROD-1", "type": "product"}],
-    "streams": [shift["streams"][0], s("S2", "R-1", "out", "PROD-1", "in")],
+shift_thermal_specs = {
+    WATER_GAS_SHIFT: {"temperature": q(623.15, "K")},
+    "adiabatic water-gas shift": {"duty": q(0, "W")},
+    "heated water-gas shift": {"duty": q(75000, "W")},
+    "cooled water-gas shift": {"duty": q(-75000, "W")},
 }
+for name, thermal in shift_thermal_specs.items():
+    shift_reactor = {**shift["units"][1], "specs": {**thermal, "pressure_drop": q(1e5, "Pa")}}
+    CASES[name] = {
+        "format": shift["format"], "version": shift["version"], "name": name,
+        "components": shift["components"], "thermo": shift["thermo"],
+        "units": [shift["units"][0], shift_reactor, {"id": "PROD-1", "type": "product"}],
+        "streams": [shift["streams"][0], s("S2", "R-1", "out", "PROD-1", "in")],
+    }
+
+CORRELATED_GAS_EQUILIBRIUM = "gas equilibrium with a user correlation"
+CORRELATED_IDEAL_EQUILIBRIUM = "ideal gas equilibrium with a user correlation"
+# CO + 1/2 O2 ⇌ CO2 changes the total gas moles. Use deliberately artificial coefficients to exercise all terms.
+correlated_reactor = {
+    "id": "R", "type": "equilibrium_reactor",
+    "specs": {"temperature": q(475, "K"), "pressure_drop": q(10000, "Pa")},
+    "options": {"reactions": [{"stoichiometry": {"co": -1.0, "o2": -0.5, "co2": 1.0},
+                               "ln_k": {"a": 0.1, "b": 1800.0, "c": -0.27}}]},
+}
+CASES[CORRELATED_GAS_EQUILIBRIUM] = {
+    **conversion, "name": CORRELATED_GAS_EQUILIBRIUM,
+    "units": [conversion["units"][0], correlated_reactor, conversion["units"][2]],
+}
+CASES[CORRELATED_IDEAL_EQUILIBRIUM] = {**CASES[CORRELATED_GAS_EQUILIBRIUM],
+                                    "name": CORRELATED_IDEAL_EQUILIBRIUM, "thermo": {"package": "IDEAL"}}
 
 
 def check_conversion_reactor(client: DwsimMcpClient) -> bool:
@@ -298,20 +321,50 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
-        if title == WATER_GAS_SHIFT:
+        if title in (CORRELATED_GAS_EQUILIBRIUM, CORRELATED_IDEAL_EQUILIBRIUM):
+            for key, tolerance in (("extent_1", 0.02), ("equilibrium_constant_1", 1e-6)):
+                actual, reference = (result["units"]["R"][key]["value"] for result in (A, B))
+                if not math.isclose(actual, reference, rel_tol=tolerance):
+                    failed = True
+                    print(f"user gas correlation {key} differs from reference: {actual} vs {reference}")
             for label, results in (("DWSIM", A), ("reference", B)):
                 outlet = results["streams"]["S2"]
-                if not (math.isclose(outlet["temperature"]["value"], 623.15, abs_tol=0.05)
+                extent = results["units"]["R"]["extent_1"]["value"]
+                if not (math.isclose(outlet["temperature"]["value"], 475, rel_tol=0, abs_tol=0.05)
+                        and math.isclose(outlet["pressure"]["value"], 190000, rel_tol=0, abs_tol=1)
+                        and math.isclose(outlet["molar_flow"]["value"], 10 - 0.5 * extent, rel_tol=1e-3)
+                        and 0 < extent < 2):
+                    failed = True
+                    print(f"{label} custom equilibrium case failed its outlet specification or molar balance")
+                if title == CORRELATED_IDEAL_EQUILIBRIUM:
+                    co, o2, co2 = (outlet["mole_fractions"][key] for key in ("co", "o2", "co2"))
+                    quotient = co2 / (co * math.sqrt(o2 * outlet["pressure"]["value"] / 100000.0))
+                    k = results["units"]["R"]["equilibrium_constant_1"]["value"]
+                    if not math.isclose(quotient, k, rel_tol=1e-3):
+                        failed = True
+                        print(f"{label} ideal gas equilibrium quotient {quotient} differs from K {k}")
+        if title in shift_thermal_specs:
+            duty = shift_thermal_specs[title].get("duty")
+            for label, results in (("DWSIM", A), ("reference", B)):
+                outlet = results["streams"]["S2"]
+                thermal_ok = (math.isclose(results["units"]["R-1"]["duty"]["value"], duty["value"],
+                                           rel_tol=1e-3, abs_tol=1e-4) if duty is not None
+                              else math.isclose(outlet["temperature"]["value"], 623.15, rel_tol=0, abs_tol=0.05))
+                if not (thermal_ok
                         and math.isclose(outlet["pressure"]["value"], 2.4e6, rel_tol=0, abs_tol=1)
                         and math.isclose(outlet["molar_flow"]["value"], 100, rel_tol=1e-3)
                         and outlet["vapor_fraction"]["value"] >= 0.99):
                     failed = True
                     print(f"{label} water-gas shift failed the outlet specification or overall molar balance")
-            for key in ("extent_1", "duty"):
+            for key in ("extent_1",) if duty is not None else ("extent_1", "duty"):
                 actual, reference = (result["units"]["R-1"][key]["value"] for result in (A, B))
                 if not math.isclose(actual, reference, rel_tol=0.05):
                     failed = True
                     print(f"water-gas shift {key} differs by more than 5%: {actual} vs {reference}")
+            if duty is not None and not math.isclose(A["streams"]["S2"]["temperature"]["value"],
+                                                     B["streams"]["S2"]["temperature"]["value"], rel_tol=0, abs_tol=3.0):
+                failed = True
+                print(f"{title} outlet temperatures differ by more than 3 K")
         if title.endswith("conversion reactor"):
             specs = next(u["specs"] for u in d["units"] if u["id"] == "R")
             for label, results in (("DWSIM", A), ("reference", B)):

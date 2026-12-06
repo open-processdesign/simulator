@@ -367,3 +367,8 @@ Template:
 - Tests: checks coefficient validation, expression construction, pressure normalization and the reported constant. The pinned workflow checks reaction extent and material balance for an artificial CO oxidation equilibrium whose gas mole count changes.
 - PR: #74, stacked on #73.
 - Next / blockers: verify liquid-phase standard states and multiple simultaneous reactions separately. Other reactor types, columns, exchanger geometry and user binary parameters remain in T92.
+
+## 2026-12-06 — Claude — review of T92I–P (PRs #67–#74)
+- Done: reviewed the eight ChatGPT PRs; engine tests (292) and the DWSIM smoke/shadow runs are green on every head. Re-derived the T92I UNIQUAC numbers: the consistent Kojima–Kato pair (8.64 mol/s) and the alternate pair (8.01 mol/s) reproduce exactly; mixing the two records gives a low vapour flow (about 3–4 mol/s depending on how they are combined), which supports the diagnosis. Recorded the flash/reactor mapping choices as D046.
+- Tests: `pytest -q` in `engine/`; shadow log of the `dwsim-smoke` run on #74.
+- Next / blockers: none from the review; UNIQUAC stays off (D045).

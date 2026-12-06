@@ -7,14 +7,24 @@ export interface Quantity {
   unit: string;
 }
 
+export interface PetroleumProperties {
+  mean_boiling_point_K: number;
+  molar_mass_kg_mol: number;
+  critical_temperature_K: number;
+  critical_pressure_Pa: number;
+  critical_volume_m3_mol: number;
+  acentric_factor: number;
+}
+
 export interface Component {
   id: string;
   name: string;
-  cas: string;
+  cas?: string;
+  petroleum?: PetroleumProperties;
   formula?: string;
 }
 
-export type ThermoPackage = "IDEAL" | "PR" | "SRK" | "NRTL" | "UNIQUAC" | "UNIFAC";
+export type ThermoPackage = "IDEAL" | "PR" | "SRK" | "NRTL" | "UNIQUAC" | "UNIFAC" | "UNIFAC_DORTMUND" | "IAPWS97";
 export type ParameterSource = "database" | "user" | "literature" | "regression" | "default";
 
 export interface BinaryParameter {
@@ -55,6 +65,18 @@ export interface Stream {
   state?: StreamState;
 }
 
+export interface StudyVariable {
+  kind: "unit" | "stream";
+  id: string;
+  field: string;
+}
+
+export interface FlowsheetStudy {
+  sets?: { source: StudyVariable; destination: StudyVariable; factor?: number; offset?: number }[];
+  adjust?: { variable: StudyVariable; observe: StudyVariable; target: Quantity; lower: number; upper: number }[];
+  sensitivity?: { variable: StudyVariable; values: number[]; observe: StudyVariable[] };
+}
+
 export interface Flowsheet {
   format: "opd-flowsheet";
   version: "0.1";
@@ -64,6 +86,7 @@ export interface Flowsheet {
   thermo: Thermo;
   units: Unit[];
   streams: Stream[];
+  study?: FlowsheetStudy;
   results?: Record<string, unknown>;
   /** Instructor mode (T131): inputs the student enters and results checked within a tolerance. */
   assignment?: import("@/assignment/assignment").Assignment;

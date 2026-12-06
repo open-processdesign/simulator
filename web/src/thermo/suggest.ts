@@ -29,6 +29,7 @@ function formulaOf(c: Component): string | undefined {
 }
 
 export function classify(c: Component): Family | undefined {
+  if (c.petroleum) return "hydrocarbon";
   const f = formulaOf(c);
   if (!f) return undefined;
   if (/[+-]/.test(f)) return "electrolyte";
@@ -49,7 +50,7 @@ export function maxPressure(doc: Flowsheet): number | undefined {
   return ps.length ? Math.max(...ps) : undefined;
 }
 
-export type Reason = "nonpolar" | "polar_liquid" | "polar_gases";
+export type Reason = "nonpolar" | "polar_liquid" | "polar_gases" | "petroleum";
 export type Warning = "electrolyte" | "high_pressure_activity" | "polar_eos" | "water_hydrocarbon" | "unknown";
 
 export interface Suggestion {
@@ -79,6 +80,9 @@ export function suggestPackage(components: Component[], pressure?: number): Sugg
   const hydrocarbons = !!families.hydrocarbon;
   if (water && hydrocarbons) warnings.push("water_hydrocarbon");
 
+  if (components.some((c) => c.petroleum)) {
+    return { package: "PR", reason: "petroleum", warnings, families };
+  }
   if ((polar || water) && gases) {
     warnings.push("polar_eos");
     return { package: "PR", reason: "polar_gases", warnings, families };

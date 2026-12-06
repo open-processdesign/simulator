@@ -1,0 +1,76 @@
+import math
+
+import pytest
+
+from test_reference_adapter import ENGINE, q
+
+
+def pressure_case(unit, specs, *, component="nitrogen", pressure=100000, temperature=300, flow=10):
+    cas = {"nitrogen": "7727-37-9", "water": "7732-18-5"}[component]
+    return {
+        "format": "opd-flowsheet", "version": "0.1", "name": unit,
+        "components": [{"id": component, "name": component, "cas": cas}], "thermo": {"package": "IDEAL"},
+        "units": [{"id": "F", "type": "feed"}, {"id": "E", "type": unit, "specs": specs},
+                  {"id": "P", "type": "product"}],
+        "streams": [
+            {"id": "in", "from": {"unit": "F", "port": "out"}, "to": {"unit": "E", "port": "in"},
+             "state": {"temperature": q(temperature, "K"), "pressure": q(pressure, "Pa"),
+                       "molar_flow": q(flow, "mol/s"), "mole_fractions": {component: 1}}},
+            {"id": "out", "from": {"unit": "E", "port": "out"}, "to": {"unit": "P", "port": "in"}},
+        ],
+    }
+
+
+def simulate(doc):
+    result = ENGINE.simulate(doc)
+    assert result.converged, result.issues
+    return result.document["results"]
+
+
+def test_nitrogen_expansion_recovers_power_and_decreases_temperature():
+    doc = pressure_case("expander", {"pressure": q(100000, "Pa"), "efficiency": q(0.8, "1")},
+                        pressure=300000, temperature=350)
+    result = simulate(doc)
+    expected_Ts = 350 * (1 / 3)**(0.4 / 1.4)
+    outlet_T = result["streams"]["out"]["temperature"]["value"]
+    assert outlet_T == pytest.approx(350 - 0.8 * (350 - expected_Ts), abs=0.6)
+    assert result["units"]["E"]["power"]["value"] == pytest.approx(10 * 29.1 * (350 - outlet_T), rel=0.02)
+
+
+def test_polytropic_compression_matches_ideal_gas_temperature():
+    doc = pressure_case("polytropic_compressor", {"pressure": q(400000, "Pa"), "efficiency": q(0.8, "1")})
+    result = simulate(doc)
+    expected = 300 * 4**(0.4 / (1.4 * 0.8))
+    assert result["streams"]["out"]["temperature"]["value"] == pytest.approx(expected, rel=0.008)
+
+
+def test_intercooled_stages_consume_less_power_and_close_energy_balance():
+    specs = {"pressure": q(600000, "Pa"), "efficiency": q(0.85, "1")}
+    single = simulate(pressure_case("compressor", specs))
+    multi = simulate(pressure_case("multistage_compressor", {**specs, "number_of_stages": q(2, "1"),
+                                                            "intercool_temperature": q(300, "K")}))
+    a, b = single["units"]["E"], multi["units"]["E"]
+    assert 0 < b["power"]["value"] < a["power"]["value"]
+    assert b["intercooling_duty"]["value"] > 0
+    T = multi["streams"]["out"]["temperature"]["value"]
+    assert b["power"]["value"] - b["intercooling_duty"]["value"] == pytest.approx(10 * 29.1 * (T - 300), rel=0.01)
+
+
+def test_laminar_liquid_pipe_matches_hagen_poiseuille():
+    flow, diameter, length = 0.03, 0.01, 10
+    doc = pressure_case("pipe", {"pipe_diameter": q(diameter, "m"), "pipe_length": q(length, "m")},
+                        component="water", flow=flow, temperature=298.15, pressure=200000)
+    result = simulate(doc)
+    volume_flow = flow * 0.01801528 / 997
+    expected = 128 * 0.000890 * length * volume_flow / (math.pi * diameter**4)
+    pipe = result["units"]["E"]
+    assert pipe["pressure_drop"]["value"] == pytest.approx(expected, rel=0.04)
+    assert pipe["darcy_factor"]["value"] == pytest.approx(64 / pipe["reynolds"]["value"])
+    assert result["streams"]["out"]["pressure"]["value"] == pytest.approx(200000 - expected, abs=0.2)
+
+
+def test_pipe_rejects_gas_conditions():
+    doc = pressure_case("pipe", {"pipe_diameter": q(0.01, "m"), "pipe_length": q(10, "m")})
+    result = ENGINE.simulate(doc)
+    assert not result.converged
+    assert any(issue.code == "pipe_liquid_required" for issue in result.issues)

@@ -4,6 +4,7 @@ against a fake server. The real server runs in the `dwsim-smoke` workflow."""
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -108,6 +109,56 @@ def test_unsupported_unit_and_spec_are_reported_before_a_solve():
     codes = errors(ad.validate(heater))
     assert "unsupported_spec" in codes and "missing_spec" in codes
     assert not ad.simulate(heater).converged
+    assert server.calls == []
+
+
+@pytest.mark.parametrize(("thermal", "kind", "props", "energy_port"), [
+    ({"duty": q(2500.0, "W")}, "Heater", {"CalcMode": "HeatAdded", "DeltaQ": 2.5}, "energy_feed"),
+    ({"duty": q(-2500.0, "W")}, "Cooler", {"CalcMode": "HeatRemoved", "DeltaQ": 2.5}, "energy_product"),
+    ({"vapor_fraction": q(0.4, "1")}, "Heater", {"CalcMode": "OutletVaporFraction",
+     "OutletVaporFraction": 0.4, "OutletVaporFractionMassBasis": False}, "energy_feed"),
+    ({"temperature": q(368.15, "K")}, "Heater", {"CalcMode": "OutletTemperature",
+     "OutletTemperature": 368.15}, "energy_feed"),
+])
+def test_flash_conditions_feed_at_specified_pressure_drop(thermal, kind, props, energy_port):
+    ad, server = engine()
+    case = deepcopy(FLASH)
+    case["units"][1]["specs"] = {**thermal, "pressure_drop": q(20000.0, "Pa")}
+    case["streams"][0]["id"] = "opd_flash_1"  # Reserve the first synthetic tag, ignoring case.
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    assert [a["type"] for a in server.tool("dwsim_unitop_add")] == ["Vessel", kind]
+    assert [a["properties"] for a in server.tool("dwsim_unitop_set")] == [
+        {**props, "DeltaP": 20000.0, "Eficiencia": 100.0}, {"CalculationMode": "Legacy"}]
+    connections = server.tool("dwsim_unitop_connect")
+    assert connections[0]["feed_stream"] == "opd_flash_1"
+    assert connections[0]["product_stream"] == connections[2]["feed_stream"] == "OPD_FLASH_2"
+    assert energy_port in connections[1]
+    assert set(result.document["results"]["streams"]) == {"opd_flash_1", "S2", "S3"}
+    assert set(result.document["results"]["units"]) == {"F-101"}
+
+
+def test_flash_sets_absolute_pressure_before_vapour_fraction():
+    ad, server = engine()
+    case = deepcopy(FLASH)
+    case["units"][1]["specs"] = {"pressure": q(95000.0, "Pa"), "vapor_fraction": q(0.4, "1")}
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    assert [a["type"] for a in server.tool("dwsim_unitop_add")] == ["Vessel", "Valve", "Heater"]
+    assert server.tool("dwsim_unitop_set")[0]["properties"] == {
+        "CalcMode": "OutletPressure", "OutletPressure": 95000.0}
+    connections = server.tool("dwsim_unitop_connect")
+    assert connections[0]["product_stream"] == connections[1]["feed_stream"]
+    assert connections[1]["product_stream"] == connections[3]["feed_stream"]
+
+
+def test_flash_rejects_conflicting_specs_and_out_of_range_fraction():
+    ad, server = engine()
+    case = deepcopy(FLASH)
+    case["units"][1]["specs"].update(pressure_drop=q(20000.0, "Pa"), vapor_fraction=q(1.1, "1"))
+    result = ad.simulate(case)
+    assert not result.converged
+    assert errors(result.issues) == ["conflicting_specs", "conflicting_specs", "out_of_range"]
     assert server.calls == []
 
 

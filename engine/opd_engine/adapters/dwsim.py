@@ -7,8 +7,9 @@ stream results back into OPD `results`. No DWSIM code or objects cross this boun
 DWSIM source is copied here (AGENTS.md §5).
 
 The adapter supports material recycle loops and these units: feed, product, mixer, splitter (≤ 3 outlets), heater
-(temperature or vapour-fraction spec, optional pressure drop), valve, flash (temperature and
-pressure), pump, compressor, and specified-duty, specified-UA or outlet-temperature heat exchangers. Anything else is reported as `unsupported_unit` /
+(temperature or vapour-fraction spec, optional pressure drop), valve, flash (pressure or
+pressure drop with temperature, duty or vapour fraction), pump, compressor, and specified-duty,
+specified-UA or outlet-temperature heat exchangers. Anything else is reported as `unsupported_unit` /
 `unsupported_spec` before a solve, so the caller can fall back to `reference`.
 
 Unit duties and shaft power are energy balances over DWSIM's own stream enthalpies
@@ -22,7 +23,7 @@ import itertools
 import os
 import re
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Callable
 
 from pydantic import ValidationError
 
@@ -46,6 +47,8 @@ PACKAGES = {
 
 # DWSIM names these modes for the outlet it calculates, not the one it specifies.
 _HX_THERMAL_SPECS = frozenset({"duty", "hot_outlet_temperature", "cold_outlet_temperature", "ua"})
+_FLASH_THERMAL_SPECS = frozenset({"temperature", "duty", "vapor_fraction"})
+_FLASH_PRESSURE_SPECS = frozenset({"pressure", "pressure_drop"})
 
 # Specs each unit type accepts in part 1 (the reference engine accepts more).
 _SPECS: dict[str, frozenset[str]] = {
@@ -55,7 +58,7 @@ _SPECS: dict[str, frozenset[str]] = {
     "splitter": frozenset(),  # split_<port> names are checked separately
     "heater": frozenset({"temperature", "vapor_fraction", "pressure_drop"}),
     "valve": frozenset({"pressure", "pressure_drop"}),
-    "flash": frozenset({"temperature", "pressure"}),
+    "flash": _FLASH_THERMAL_SPECS | _FLASH_PRESSURE_SPECS,
     "pump": frozenset({"pressure", "pressure_increase", "efficiency"}),
     "compressor": frozenset({"pressure", "pressure_increase", "efficiency"}),
     "heat_exchanger": (_HX_THERMAL_SPECS
@@ -213,10 +216,23 @@ class DwsimAdapter:
             issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
                                  spec="temperature", type=u.type))
         if u.type == "flash":
-            for need in ("temperature", "pressure"):
-                if need not in u.specs:
-                    issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
-                                         spec=need, type=u.type))
+            thermal = sorted(u.specs.keys() & _FLASH_THERMAL_SPECS)
+            pressure = sorted(u.specs.keys() & _FLASH_PRESSURE_SPECS)
+            if not thermal:
+                issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
+                                     spec="temperature / duty / vapor_fraction", type=u.type))
+            if not pressure:
+                issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
+                                     spec="pressure / pressure_drop", type=u.type))
+            for group in (thermal, pressure):
+                if len(group) > 1:
+                    issues.append(_issue("conflicting_specs", "unit", u.id, target=u.id, specs=group))
+            for name, low, high in (("pressure", 0.0, None), ("vapor_fraction", 0.0, 1.0)):
+                if name in u.specs:
+                    value = u.specs[name].value
+                    if value < low or (high is None and value == low) or (high is not None and value > high):
+                        issues.append(_issue("out_of_range", "unit", u.id, target=u.id,
+                                             spec=name, min=low, max=high))
         if u.type == "valve" and not ({"pressure", "pressure_drop"} & set(u.specs)):
             issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
                                  spec="pressure", type=u.type))
@@ -276,8 +292,9 @@ class DwsimAdapter:
 
             ins, outs = _connections(fs)
             _add_recycles(c, fid, fs, outs)
+            flash_tag = _internal_tags(fs, "OPD_FLASH")
             for u in fs.units:
-                _build_unit(c, fid, u, ins.get(u.id, {}), outs.get(u.id, {}))
+                _build_unit(c, fid, u, ins.get(u.id, {}), outs.get(u.id, {}), flash_tag)
 
             solve = c.call("dwsim_solve_run", flowsheet_id=fid)
             if not solve.get("ok", True) or solve.get("error_count", 0):
@@ -310,6 +327,18 @@ def _connections(fs: Flowsheet) -> tuple[dict[str, dict[str, str]], dict[str, di
     return ins, outs
 
 
+def _internal_tags(fs: Flowsheet, prefix: str) -> Callable[[], str]:
+    used = {s.id.casefold() for s in fs.streams}
+    used.update(u.id.casefold() for u in fs.units)
+    used.update(f"E_{u.id}".casefold() for u in fs.units)
+    tags = (f"{prefix}_{i}" for i in itertools.count(1))
+
+    def tag() -> str:
+        return next(name for name in tags if name.casefold() not in used)
+
+    return tag
+
+
 def _add_recycles(c: DwsimMcpClient, fid: str, fs: Flowsheet,
                   outs: dict[str, dict[str, str]]) -> None:
     """Split OPD tear streams at native DWSIM recycle units.
@@ -322,15 +351,7 @@ def _add_recycles(c: DwsimMcpClient, fid: str, fs: Flowsheet,
         return
 
     streams = {s.id: s for s in fs.streams}
-    used = {s.id.casefold() for s in fs.streams}
-    used.update(u.id.casefold() for u in fs.units)
-    used.update(f"E_{u.id}".casefold() for u in fs.units)
-    tags = (f"OPD_RECYCLE_{i}" for i in itertools.count(1))
-
-    def tag() -> str:
-        name = next(name for name in tags if name.casefold() not in used)
-        used.add(name.casefold())
-        return name
+    tag = _internal_tags(fs, "OPD_RECYCLE")
 
     for block in blocks:
         for stream_id in block.tears:
@@ -352,7 +373,7 @@ def _port_order(ports: dict[str, str]) -> list[str]:
 
 
 def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
-                outs: dict[str, str]) -> None:
+                outs: dict[str, str], flash_tag: Callable[[], str]) -> None:
     t, spec = u.type, {k: q.value for k, q in u.specs.items()}
     if t in ("feed", "product"):
         return
@@ -408,11 +429,18 @@ def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
             setp(CalcMode="DeltaP", DeltaP=spec["pressure_drop"])
     elif t == "flash":
         add("Vessel")
-        connect(feed_stream=ins["in"], feed_port=0, product_stream=outs["vapor"], product_port=0)
+        inlet = ins["in"]
+        if "temperature" in spec and "pressure" in spec:
+            props = {"OverrideT": True, "FlashTemperature": spec["temperature"],
+                     "OverrideP": True, "FlashPressure": spec["pressure"]}
+        else:
+            inlet = _condition_flash_feed(c, fid, inlet, spec, flash_tag)
+            props = {"CalculationMode": "Legacy"}
+        connect(feed_stream=inlet, feed_port=0, product_stream=outs["vapor"], product_port=0)
         connect(product_stream=outs["liquid"], product_port=1)
-        energy("energy_feed")  # a vessel at a fixed T needs an energy stream for its duty
-        setp(OverrideT=True, FlashTemperature=spec["temperature"],
-             OverrideP=True, FlashPressure=spec["pressure"])
+        if "OverrideT" in props:
+            energy("energy_feed")
+        setp(**props)
     elif t == "heat_exchanger":
         add("HeatExchanger")
         for port, side in enumerate(("cold", "hot")):
@@ -447,6 +475,39 @@ def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
         else:
             props.update(CalcMode="Delta_P", DeltaP=spec["pressure_increase"])
         setp(**props)
+
+
+def _condition_flash_feed(c: DwsimMcpClient, fid: str, inlet: str, spec: dict[str, float],
+                          new_tag: Callable[[], str]) -> str:
+    """Apply the flash specs before the vessel splits the phases at inlet pressure and enthalpy."""
+    def insert(kind: str, feed: str, properties: dict[str, Any], energy_port: str | None = None) -> str:
+        outlet, unit = new_tag(), new_tag()
+        c.call("dwsim_stream_add_material", flowsheet_id=fid, name=outlet)
+        c.call("dwsim_unitop_add", flowsheet_id=fid, type=kind, name=unit)
+        c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=unit, feed_stream=feed, feed_port=0,
+               product_stream=outlet, product_port=0)
+        if energy_port is not None:
+            energy = new_tag()
+            c.call("dwsim_stream_add_energy", flowsheet_id=fid, name=energy)
+            c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=unit, **{energy_port: energy})
+        c.call("dwsim_unitop_set", flowsheet_id=fid, name=unit, properties=properties)
+        return outlet
+
+    if "pressure" in spec:
+        inlet = insert("Valve", inlet, {"CalcMode": "OutletPressure", "OutletPressure": spec["pressure"]})
+
+    properties: dict[str, Any] = {"DeltaP": spec.get("pressure_drop", 0.0), "Eficiencia": 100.0}
+    if "temperature" in spec:
+        properties.update(CalcMode="OutletTemperature", OutletTemperature=spec["temperature"])
+    elif "vapor_fraction" in spec:
+        properties.update(CalcMode="OutletVaporFraction", OutletVaporFraction=spec["vapor_fraction"],
+                          OutletVaporFractionMassBasis=False)
+    elif spec["duty"] < 0.0:
+        properties.update(CalcMode="HeatRemoved", DeltaQ=-spec["duty"] / 1000.0)
+        return insert("Cooler", inlet, properties, "energy_product")
+    else:
+        properties.update(CalcMode="HeatAdded", DeltaQ=spec["duty"] / 1000.0)
+    return insert("Heater", inlet, properties, "energy_feed")
 
 
 # ---------------------------------------------------------------------- results

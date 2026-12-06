@@ -136,6 +136,24 @@ units = [
 CASES[title] = {**hx_case, "name": title, "units": units}
 
 
+for mode, thermal, pressure, feed_temperature in (
+    ("heating", {"duty": q(1.5e6, "W")}, {"pressure_drop": q(48675.0, "Pa")}, 350.0),
+    ("cooling", {"duty": q(-1.4e6, "W")}, {"pressure_drop": q(48675.0, "Pa")}, 390.0),
+    ("molar vapour fraction", {"vapor_fraction": q(0.4, "1")}, {"pressure": q(101325.0, "Pa")}, 350.0),
+    ("temperature with pressure drop", {"temperature": q(368.15, "K")},
+     {"pressure_drop": q(48675.0, "Pa")}, 350.0),
+):
+    title = f"flash drum ({mode})"
+    CASES[title] = {
+        **FLASH, "name": title,
+        "units": [{**u, "specs": {**thermal, **pressure}} if u["id"] == "F-101" else u for u in FLASH["units"]],
+        "streams": [
+            {**v, "state": {**v["state"], "temperature": q(feed_temperature, "K"), "pressure": q(150000.0, "Pa")}}
+            if v["id"] == "S1" else v for v in FLASH["streams"]
+        ],
+    }
+
+
 for package in ("IDEAL", "NRTL"):  # UNIQUAC: not mapped until T92I
     title = f"methanol–water flash ({package})"
     flash = case(
@@ -181,6 +199,27 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
+        if title.startswith("flash drum (") and title != "flash drum (example)":
+            specs = next(u["specs"] for u in d["units"] if u["id"] == "F-101")
+            for label, results in (("DWSIM", A), ("reference", B)):
+                streams = results["streams"]
+                flash = results["units"]["F-101"]
+                feed, vapour, liquid = (streams[s]["molar_flow"]["value"] for s in ("S1", "S2", "S3"))
+                if not math.isclose(feed, vapour + liquid, rel_tol=1e-3):
+                    failed = True
+                    print(f"{label} flash balance failed: {feed}, {vapour}, {liquid}")
+                pressure = streams["S2"]["pressure"]["value"]
+                if "pressure_drop" in specs:
+                    pressure = streams["S1"]["pressure"]["value"] - pressure
+                pressure_key = "pressure_drop" if "pressure_drop" in specs else "pressure"
+                if not math.isclose(pressure, specs[pressure_key]["value"], rel_tol=0.0, abs_tol=1.0):
+                    failed = True
+                    print(f"{label} flash {pressure_key} mismatch: {pressure}")
+                for key, tolerance in (("temperature", 0.05), ("duty", 1500.0), ("vapor_fraction", 0.002)):
+                    if key in specs and not math.isclose(flash[key]["value"], specs[key]["value"],
+                                                         rel_tol=0.0, abs_tol=tolerance):
+                        failed = True
+                        print(f"{label} flash {key} mismatch: {flash[key]['value']} vs {specs[key]['value']}")
         if title.endswith("heat exchanger"):
             specs = next(u["specs"] for u in d["units"] if u["id"] == "HX")
             for label, results in (("DWSIM", A), ("reference", B)):

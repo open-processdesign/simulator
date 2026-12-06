@@ -20,6 +20,24 @@ DME) — all below.
 | Ethanol–water, UNIQUAC | Azeotrope 78.15 °C at x = 0.894 (CRC); engine 78.82 °C | T | 0.8 K | `test_ethanol_water_azeotrope_uniquac` |
 | Water–gas shift K(T) | Moe (1962) correlation, 600–800 K | K | 6 % | `test_equilibrium_reactor.py` |
 
+## Pressure equipment
+
+The expander reports positive shaft power recovered from the isentropic enthalpy
+drop and a specified efficiency. The polytropic compressor integrates
+[the differential efficiency relation](https://doi.org/10.3390/en17133260) with
+the selected property method. The multistage compressor uses equal pressure ratios
+and isentropic stage efficiency. Intercooling is applied between stages and its duty
+is reported as positive heat removed.
+
+A horizontal pipe uses [Darcy–Weisbach friction](https://fluids.readthedocs.io/fluids.friction.html)
+and `fluids.friction.friction_factor` at the inlet liquid density and viscosity.
+It requires single-phase liquid and omits elevation and fitting losses. It flashes
+the outlet at the resulting pressure and the inlet enthalpy.
+
+Verification cases include ideal-gas nitrogen expansion and polytropic compression,
+the intercooled stage energy balance, and a laminar water line compared with the
+Hagen–Poiseuille equation.
+
 ## Units
 
 | Unit | Reference | Quantity | ε | Test |

@@ -26,7 +26,8 @@ ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC"]
 UnitType = Literal[
     "feed", "product", "mixer", "splitter", "flash", "heater", "heat_exchanger",
     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column",
-    "distillation_column", "cstr", "pfr", "equilibrium_reactor",
+    "distillation_column", "cstr", "pfr", "equilibrium_reactor", "expander",
+    "polytropic_compressor", "multistage_compressor", "pipe",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]
 

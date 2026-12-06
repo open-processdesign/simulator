@@ -38,7 +38,7 @@ export function FlowsheetPage() {
 
 function FlowsheetEditor() {
   const { t } = useTranslation();
-  const { doc, dispatch } = useFlowsheet();
+  const { doc, dispatch, readOnly } = useFlowsheet();
   const issues = useIssues(doc);
   const flow = useReactFlow();
   const wrapper = useRef<HTMLDivElement>(null);
@@ -134,7 +134,7 @@ function FlowsheetEditor() {
   return (
     <div className="flex h-full min-h-0">
       <h1 className="sr-only">{t("pages.flowsheet.title")}</h1>
-      <Palette onAdd={(type) => addUnit(type)} />
+      {!readOnly && <Palette onAdd={(type) => addUnit(type)} />}
       <div className="flex min-w-0 flex-1 flex-col">
       <div
         ref={wrapper}
@@ -162,7 +162,9 @@ function FlowsheetEditor() {
           onNodeClick={(_, node) => setSelection({ kind: "unit", id: node.id })}
           onEdgeClick={(_, edge) => setSelection({ kind: "stream", id: edge.id })}
           onPaneClick={() => setSelection(null)}
-          deleteKeyCode={["Delete", "Backspace"]}
+          deleteKeyCode={readOnly ? null : ["Delete", "Backspace"]}
+          nodesDraggable={!readOnly}
+          nodesConnectable={!readOnly}
           fitView
           fitViewOptions={{ maxZoom: 1, padding: 0.3 }}
           minZoom={0.3}

@@ -94,7 +94,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T114 | **Flowsheet specs.** Adjust (vary X to meet Y), Set, design specs, sensitivity tables; solved in the sequential loop. | – | blocked — waiting for the maintainer |
 | T115 | **Column family 1.** Partial and total condensers with options, several feeds, side draws, pumparounds, reboiler types; specs on purity or recovery. | T114 | blocked — waiting for the maintainer |
 | T116 | **Column family 2.** Absorber, stripper, extractive distillation, liquid–liquid extraction column; rate-based model optional later. | T112, T115 | blocked — waiting for the maintainer |
-| T117 | **Pressure equipment.** Expander, polytropic compressor, multistage compressor with intercooling, pipe segment with `fluids` (MIT) pressure drop. | – | wip (ChatGPT) |
+| T117 | **Pressure equipment.** Expander, polytropic compressor, multistage compressor with intercooling, pipe segment with `fluids` (MIT) pressure drop. | – | review (ChatGPT), PR #89 |
 | T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | blocked — waiting for the maintainer |
 | T119 | **Costing and economics.** Purchase/installed cost (Turton, Seider; CEPCI year), CAPEX/OPEX, NPV; BioSTEAM (NCSA) correlations as a server-side service or re-implemented from the textbooks. | T118 | blocked — waiting for the maintainer |
 | T120 | **Heat integration.** Pinch analysis and composite curves from the flowsheet's heat duties. | – | blocked — waiting for the maintainer |
@@ -106,7 +106,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T130 | **Show the calculation.** Engine records a solution trace per unit (equations, inputs, iterations, result, reference); Results step shows it step by step (EN/TR). Start with flash, heater, mixer, splitter. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T131 | **Instructor mode.** Assignment file: hidden/locked inputs, target results with tolerances; student view checks results within tolerance without showing the answer. | T133 | blocked — waiting for the maintainer |
 | T132 | **Report export.** PDF and Word report: flowsheet image, stream table, unit results, property method, engine and version, issues. | – | blocked — waiting for the maintainer |
-| T133 | **Share by link.** Compressed OPD document in the URL (small cases) or a stored file; opens read-only or as a copy; no accounts. | – | blocked — waiting for the maintainer |
+| T133 | **Share by link.** Compressed OPD document in the URL (small cases) or a stored file; opens read-only or as a copy; no accounts. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T134 | **First-run tour.** Guided tour on an example process, skippable, remembered per browser, EN/TR. | T104 | blocked — waiting for the maintainer |
 | T135 | **Outreach plan.** Fill `docs/POSITIONING.md` with the maintainer's plan (universities, instructors, paper/conference, GitHub). | – | done (maintainer-requested 4 Dec 2026) |
 | T136 | **Sustainability.** GitHub Sponsors page, a note for department support, host cost estimate; core stays serverless. | – | blocked — waiting for the maintainer |

@@ -99,6 +99,10 @@ export const SYMBOLS: Record<string, SymbolDef> = {
     body: <polygon points="16,14 48,24 48,40 16,50" />,
     ports: { in: ["left", 16, 32], out: ["right", 48, 32] },
   },
+  pipe: {
+    body: <rect x="11" y="28" width="42" height="8" />,
+    ports: { in: ["left", 11, 32], out: ["right", 53, 32] },
+  },
   conversion_reactor: {
     // Vessel with a fixed bed (crossed lines).
     body: (
@@ -161,6 +165,10 @@ export const SYMBOLS: Record<string, SymbolDef> = {
 };
 
 /** Where the handle sits on the box edge, as CSS percentages. */
+SYMBOLS.expander = SYMBOLS.compressor;
+SYMBOLS.polytropic_compressor = SYMBOLS.compressor;
+SYMBOLS.multistage_compressor = SYMBOLS.compressor;
+
 export function handleOffset([side, x, y]: PortPos): { top?: string; left?: string } {
   const pct = (v: number) => `${(v / SYMBOL_SIZE) * 100}%`;
   return side === "left" || side === "right" ? { top: pct(y) } : { left: pct(x) };

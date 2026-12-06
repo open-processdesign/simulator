@@ -20,6 +20,13 @@ DME) — all below.
 | Ethanol–water, UNIQUAC | Azeotrope 78.15 °C at x = 0.894 (CRC); engine 78.82 °C | T | 0.8 K | `test_ethanol_water_azeotrope_uniquac` |
 | Water–gas shift K(T) | Moe (1962) correlation, 600–800 K | K | 6 % | `test_equilibrium_reactor.py` |
 
+## Group-contribution activity methods
+
+| Case | Reference | Quantity | Tolerance | Test |
+|---|---|---|---|---|
+| Methanol–water, original and Dortmund UNIFAC, 1 atm | Experimental VLE (Perry's Handbook), same four compositions as NRTL | T, y | 0.7 K, 0.02 | `test_unifac.py::test_unifac_methanol_water_vle` |
+| Ethanol–water, original and Dortmund UNIFAC | Azeotrope 78.15 °C at x = 0.894 (CRC); engine 78.15 and 78.25 °C | T | 0.6 K | `test_unifac.py::test_unifac_ethanol_water_azeotrope_temperature` |
+
 ## Units
 
 | Unit | Reference | Quantity | ε | Test |

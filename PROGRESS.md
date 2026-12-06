@@ -409,6 +409,12 @@ Template:
 - Tests: `pytest -q` in `engine/` (302, incl. new `test_trace.py`: K = y/x against the outlet streams, Rachford–Rice root = engine vapour fraction, balances = unit results, schema and model, single-phase case, closed-form binary root, every step key has an equation); `npm test` (72, incl. new `trace.test.tsx`) and `npm run build` in `web/`. A live screenshot was not possible here (the Pyodide CDN is blocked in this sandbox).
 - Next / blockers: traces for valve, pump, compressor, heat exchanger, reactors and columns can follow with the same format. Next task: T133 share by link, because T131 instructor mode depends on it; then T131.
 
+## 2026-12-06 — ChatGPT — T110 UNIFAC and Dortmund UNIFAC
+- Done: enabled original UNIFAC and Dortmund UNIFAC in the reference engine, OPD schema and bilingual property-method selector. Both models use database component-group assignments. Unsupported groups fail with the missing component named.
+- Tests: experimental methanol–water VLE and the ethanol–water azeotrope, group-assignment errors, and selection in the web application.
+- PR: #78.
+- Next / blockers: T111 can proceed independently. PSRK is tracked as T110b because the pinned library class lacks the mixture fugacities needed to validate a flash. T112 can use the activity models from T110.
+
 ## 2026-12-06 — Claude — T133 share by link
 - Done: *File → Share by link…* builds a link with the compressed process in the URL fragment, read-only or as an editable copy, with a copy button and a long-link note (`web/src/state/share.ts`, `SharePanel`, `ShareBanner`). Opening a link: read-only view with a banner and *Make an editable copy*, or an editable copy; a damaged link shows an error. The draft in the browser is never overwritten without asking (D051). Done before T131 because instructor mode depends on it.
 - Tests: `npm test` (80, incl. new `share.test.tsx`: round trip without results, damaged and unknown-version payloads, fragment parsing, read-only opening keeps the draft, editable copy, disabled inputs, share panel links) and `npm run build` in `web/`.

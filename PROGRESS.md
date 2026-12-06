@@ -326,6 +326,12 @@ Template:
 - Tests: `npm test` and `npm run build` in `web/`; checked the empty start and the HDA example in headless Chrome.
 - Next / blockers: Q10 (side panel vs. pop-up) waits for the maintainer; T134 first-run tour can build on this.
 
+## 2026-12-06 — ChatGPT — T92I UNIQUAC diagnosis
+- Done: identified conflicting directional methanol–water records in the pinned DWSIM 10.3.0 data and traced the exact-key preference in the activity calculation. Evaluating the resulting inconsistent interaction factors at the shadow conditions predicts 3.05 mol/s vapour, close to the recorded DWSIM 2.98 mol/s. A consistent pair gives 8.64 mol/s.
+- Tests: 267 engine tests passed with Python UTF-8 mode. The interaction-factor comparison used the reference vapour-pressure correlations and DWSIM's published pure-component r/q values. The recorded DWSIM run was the comparison point.
+- PR: #67.
+- Next / blockers: obtain a pinned upstream image with consistent directional records, then rerun the DWSIM flash against experiment before restoring UNIQUAC. T92 flash-mode source review started: a vessel pressure override selects its temperature–pressure flash, and the MCP energy-stream creation tool accepts no duty. Verify a pressure-setting valve and a heater/cooler ahead of the vessel for specified duty and vapour fraction on the pinned runner. T93 still needs a permanent HTTPS host.
+
 ## 2026-12-06 — ChatGPT — T92J flash specifications
 - Done: the adapter conditions the vessel feed at the requested pressure and thermal specification with native DWSIM operations. The original temperature–pressure flash retains its direct vessel path. The adapter reports duty across the original OPD flash boundary and keeps synthetic objects outside the OPD results.
 - Tests: fake-server cases cover signed duties, molar vapour fraction, pressure-drop mapping, internal names, and conflicting inputs. The pinned DWSIM shadow workflow checks outlet pressure, the specified quantity, and total molar balance against `reference`. The first runner rejected an explicit setting of the vessel calculation mode, so the adapter now uses the new vessel's built-in pressure–enthalpy split.

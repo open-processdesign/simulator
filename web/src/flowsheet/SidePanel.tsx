@@ -13,6 +13,7 @@ import { issuesForUnit } from "./useIssues";
 import { UnitHints } from "./UnitHints";
 import { GoalCard } from "@/goals/DesignGoals";
 import { goalFor } from "@/goals/goals";
+import { isOpen } from "@/assignment/assignment";
 
 import type { Selection } from "@/state/SelectionProvider";
 
@@ -54,6 +55,7 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
   const { doc, dispatch } = useFlowsheet();
   const def = unitDef(unit.type);
   const own = issues ? issuesForUnit(unit.id, doc, issues) : null;
+  const assigned = !!doc.assignment;
 
   return (
     <>
@@ -62,7 +64,7 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
           <p className="text-xs text-muted">{t(`units.${unit.type}`)}</p>
           <h2 className="num text-lg font-semibold">{unit.id}</h2>
         </div>
-        <Button variant="ghost" size="sm" aria-label={t("flowsheet.delete_unit")} title={t("flowsheet.delete_unit")}
+        <Button variant="ghost" size="sm" aria-label={t("flowsheet.delete_unit")} title={t("flowsheet.delete_unit")} disabled={assigned}
           onClick={() => { dispatch({ type: "remove_unit", id: unit.id }); onDeleted(); }}>
           <Trash2 aria-hidden />
         </Button>
@@ -79,16 +81,20 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
       </label>
 
       <UnitHints type={unit.type} />
+      {assigned && <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">{t("assignment.panel_note")}</p>}
 
-      {def?.groups.map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}`} unit={unit} group={g} />)}
+      {def?.groups.map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}`} unit={unit} group={g}
+        locked={assigned && !g.options.some((o) => isOpen(doc, "unit", unit.id, o))} />)}
       {unit.type === "splitter" && <SplitterEditor unit={unit} />}
       {unit.type === "feed" && <FeedEditor unit={unit} />}
+      <fieldset disabled={assigned} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
       {unit.type === "conversion_reactor" && <ReactionsEditor unit={unit} />}
       {unit.type === "shortcut_column" && <KeysEditor unit={unit} />}
       {(unit.type === "cstr" || unit.type === "pfr") && <KineticsEditor unit={unit} />}
       {unit.type === "equilibrium_reactor" && <EquilibriumEditor unit={unit} />}
       {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}
       {unit.type === "heat_exchanger" && <ZonesEditor unit={unit} />}
+      </fieldset>
 
       {own && (
         <section className="flex flex-col gap-1">
@@ -123,7 +129,7 @@ export function issueText(t: TFunction, issue: EngineIssue): string {
   return t(issue.message_key, params as Record<string, string>);
 }
 
-function SpecGroupEditor({ unit, group }: { unit: Unit; group: SpecGroup }) {
+function SpecGroupEditor({ unit, group, locked }: { unit: Unit; group: SpecGroup; locked: boolean }) {
   const { t } = useTranslation();
   const { dispatch } = useFlowsheet();
   const given = group.options.find((o) => unit.specs?.[o] !== undefined);
@@ -132,7 +138,7 @@ function SpecGroupEditor({ unit, group }: { unit: Unit; group: SpecGroup }) {
   const single = group.options.length === 1;
 
   return (
-    <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
+    <fieldset disabled={locked} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
       <legend className="px-1 text-sm font-semibold">{t(`flowsheet.groups.${group.key}`)}</legend>
       {!(single && !group.optional) && (
         <div role="radiogroup" className="flex flex-wrap gap-x-3 gap-y-1">
@@ -187,6 +193,7 @@ function SplitterEditor({ unit }: { unit: Unit }) {
           label={t("flowsheet.split_to", { port: t(`flowsheet.ports.${port}`) })}
           name="fraction"
           value={unit.specs?.[`split_${port}`]?.value}
+          disabled={!isOpen(doc, "unit", unit.id, `split_${port}`)}
           onCommit={(v) => dispatch({ type: "set_spec", id: unit.id, name: `split_${port}`, quantity: v === null ? null : { value: v, unit: "1" } })}
         />
       ))}
@@ -210,6 +217,7 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
   const [thermal, setThermal] = useState<"temperature" | "vapor_fraction">(st.vapor_fraction ? "vapor_fraction" : "temperature");
   const fractions = st.mole_fractions ?? {};
   const sum = Object.values(fractions).reduce((a, b) => a + b, 0);
+  const open = (name: string) => isOpen(doc, "stream", stream.id, name);
 
   const setField = (field: "temperature" | "pressure" | "molar_flow" | "vapor_fraction", v: number | null, exclusive?: ("temperature" | "vapor_fraction")[]) =>
     dispatch({ type: "set_stream_state", id: stream.id, field, quantity: v === null ? null : { value: v, unit: specUnit(field) }, exclusive });
@@ -220,16 +228,16 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
       <div role="radiogroup" aria-label={t("flowsheet.thermal_state")} className="flex gap-3">
         {(["temperature", "vapor_fraction"] as const).map((o) => (
           <label key={o} className="flex items-center gap-1 text-sm">
-            <input type="radio" checked={thermal === o} className="accent-[var(--opd-accent)]"
+            <input type="radio" checked={thermal === o} className="accent-[var(--opd-accent)]" disabled={!!doc.assignment}
               onChange={() => { setThermal(o); const other = o === "temperature" ? "vapor_fraction" : "temperature"; if (st[other]) setField(other, null); }} />
             {t(`flowsheet.specs.${o}`)}
           </label>
         ))}
       </div>
-      <QuantityField label={t(`flowsheet.specs.${thermal}`)} name={thermal} value={st[thermal]?.value}
+      <QuantityField label={t(`flowsheet.specs.${thermal}`)} name={thermal} value={st[thermal]?.value} disabled={!open(thermal)}
         onCommit={(v) => setField(thermal, v, [thermal === "temperature" ? "vapor_fraction" : "temperature"])} />
-      <QuantityField label={t("flowsheet.specs.pressure")} name="pressure" value={st.pressure?.value} onCommit={(v) => setField("pressure", v)} />
-      <QuantityField label={t("flowsheet.specs.molar_flow")} name="molar_flow" value={st.molar_flow?.value} onCommit={(v) => setField("molar_flow", v)} />
+      <QuantityField label={t("flowsheet.specs.pressure")} name="pressure" value={st.pressure?.value} disabled={!open("pressure")} onCommit={(v) => setField("pressure", v)} />
+      <QuantityField label={t("flowsheet.specs.molar_flow")} name="molar_flow" value={st.molar_flow?.value} disabled={!open("molar_flow")} onCommit={(v) => setField("molar_flow", v)} />
 
       <h4 className="mt-2 text-sm font-semibold">{t("flowsheet.composition")}</h4>
       {doc.components.length === 0 ? (
@@ -237,7 +245,7 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
       ) : (
         <>
           {doc.components.map((c) => (
-            <QuantityField key={c.id} label={c.name} name="fraction" value={fractions[c.id]}
+            <QuantityField key={c.id} label={c.name} name="fraction" value={fractions[c.id]} disabled={!open("mole_fractions")}
               onCommit={(v) => {
                 const next = { ...fractions };
                 if (v === null) delete next[c.id];
@@ -249,7 +257,7 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
             <span className={Math.abs(sum - 1) > 1e-6 ? "num text-sm text-warn" : "num text-sm text-muted"}>
               {t("flowsheet.sum", { sum: formatNumber(sum, i18n.resolvedLanguage, 4) })}
             </span>
-            <Button variant="secondary" size="sm" disabled={sum <= 0 || Math.abs(sum - 1) < 1e-12}
+            <Button variant="secondary" size="sm" disabled={!open("mole_fractions") || sum <= 0 || Math.abs(sum - 1) < 1e-12}
               onClick={() => dispatch({ type: "set_composition", id: stream.id,
                 fractions: Object.fromEntries(Object.entries(fractions).map(([k, x]) => [k, x / sum])) })}>
               {t("flowsheet.normalize")}
@@ -275,7 +283,7 @@ function StreamPanel({ stream, onDeleted }: { stream: Stream; onDeleted: () => v
             {t("flowsheet.from_to", { from: `${stream.from.unit}.${stream.from.port}`, to: `${stream.to.unit}.${stream.to.port}` })}
           </p>
         </div>
-        <Button variant="ghost" size="sm" aria-label={t("flowsheet.delete_stream")} title={t("flowsheet.delete_stream")}
+        <Button variant="ghost" size="sm" aria-label={t("flowsheet.delete_stream")} title={t("flowsheet.delete_stream")} disabled={!!doc.assignment}
           onClick={() => { dispatch({ type: "remove_stream", id: stream.id }); onDeleted(); }}>
           <Trash2 aria-hidden />
         </Button>

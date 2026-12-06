@@ -65,6 +65,8 @@ export interface Flowsheet {
   units: Unit[];
   streams: Stream[];
   results?: Record<string, unknown>;
+  /** Instructor mode (T131): inputs the student enters and results checked within a tolerance. */
+  assignment?: import("@/assignment/assignment").Assignment;
   layout?: Record<string, { x: number; y: number }>;
 }
 

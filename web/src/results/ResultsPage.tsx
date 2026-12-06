@@ -6,7 +6,8 @@ import { IssueList } from "./IssueList";
 import { RunButton } from "./RunButton";
 import { StreamTable } from "./StreamTable";
 import { useUnits } from "@/units/UnitSetProvider";
-import { Download } from "lucide-react";
+import { Download, FileText } from "lucide-react";
+import { exportReport } from "@/report/export";
 import { Button } from "@/components/ui/button";
 import { fileName } from "@/state/persistence";
 import { downloadText, resultsCsv } from "./csv";
@@ -47,6 +48,13 @@ export function ResultsPage() {
               {t("csv.export")}
             </Button>
           )}
+          {run.state === "done" && run.results && !stale && (["pdf", "docx"] as const).map((kind) => (
+            <Button key={kind} variant="secondary" size="sm"
+              onClick={() => void exportReport(kind, doc, run.results!, run.issues, t, units, lang)}>
+              <FileText aria-hidden />
+              {t(`report.${kind}`)}
+            </Button>
+          ))}
           <RunButton size="sm" />
         </div>
       </div>

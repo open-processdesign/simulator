@@ -430,17 +430,16 @@ def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
     elif t == "flash":
         add("Vessel")
         inlet = ins["in"]
-        if "temperature" in spec and "pressure" in spec:
-            props = {"OverrideT": True, "FlashTemperature": spec["temperature"],
-                     "OverrideP": True, "FlashPressure": spec["pressure"]}
-        else:
+        override_tp = "temperature" in spec and "pressure" in spec
+        if not override_tp:
+            # The new vessel's default mode flashes at the conditioned feed's pressure and enthalpy.
             inlet = _condition_flash_feed(c, fid, inlet, spec, flash_tag)
-            props = {"CalculationMode": "Legacy"}
         connect(feed_stream=inlet, feed_port=0, product_stream=outs["vapor"], product_port=0)
         connect(product_stream=outs["liquid"], product_port=1)
-        if "OverrideT" in props:
+        if override_tp:
             energy("energy_feed")
-        setp(**props)
+            setp(OverrideT=True, FlashTemperature=spec["temperature"],
+                 OverrideP=True, FlashPressure=spec["pressure"])
     elif t == "heat_exchanger":
         add("HeatExchanger")
         for port, side in enumerate(("cold", "hot")):

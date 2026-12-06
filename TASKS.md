@@ -64,7 +64,8 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T92G | **DWSIM heat exchanger, specified U and area.** Accept both inputs together, validate them, and compare with direct UA and the reference engine. | T92F | review (ChatGPT), PR #62 |
 | T92H | **DWSIM property packages.** Map IDEAL, NRTL and UNIQUAC and shadow-compare flash cases. | T92G | review (ChatGPT), PR #63 |
 | T92I | **DWSIM UNIQUAC discrepancy.** DWSIM 10.3.0 gives 65 % less vapour than `reference` (which matches experiment) on a methanol–water flash. Find the cause (interaction-parameter source or units, r/q values), then re-enable the mapping and shadow case (D042). | T92H | todo |
-| T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, reactors, columns, flash duty and vapour-fraction specs and user binary parameters. Shadow-compare each. | T92H | wip (ChatGPT: flash modes) |
+| T92J | **DWSIM flash specifications.** Map a specified duty or molar vapour fraction, plus temperature with pressure drop. Verify the imposed conditions and molar balance in the shadow runner. | T92H | review (ChatGPT), PR #68 |
+| T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, reactors, columns and user binary parameters. Shadow-compare each. | T92H | todo |
 | T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 
 ## Design guidance (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)

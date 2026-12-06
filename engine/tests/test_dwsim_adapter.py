@@ -129,7 +129,7 @@ def test_flash_conditions_feed_at_specified_pressure_drop(thermal, kind, props, 
     assert result.converged, result.issues
     assert [a["type"] for a in server.tool("dwsim_unitop_add")] == ["Vessel", kind]
     assert [a["properties"] for a in server.tool("dwsim_unitop_set")] == [
-        {**props, "DeltaP": 20000.0, "Eficiencia": 100.0}, {"CalculationMode": "Legacy"}]
+        {**props, "DeltaP": 20000.0, "Eficiencia": 100.0}]
     connections = server.tool("dwsim_unitop_connect")
     assert connections[0]["feed_stream"] == "opd_flash_1"
     assert connections[0]["product_stream"] == connections[2]["feed_stream"] == "OPD_FLASH_2"

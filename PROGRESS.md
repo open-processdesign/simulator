@@ -325,3 +325,9 @@ Template:
 - Done: canvas is the home view; Flowsheet · Components · Thermodynamics · Results in the top bar with badges; Run page folded into a missing-inputs strip under the canvas; empty-canvas link to Components; EN/TR strings updated (D044, Q10).
 - Tests: `npm test` and `npm run build` in `web/`; checked the empty start and the HDA example in headless Chrome.
 - Next / blockers: Q10 (side panel vs. pop-up) waits for the maintainer; T134 first-run tour can build on this.
+
+## 2026-12-06 — ChatGPT — T92J flash specifications
+- Done: the adapter conditions the vessel feed at the requested pressure and thermal specification with native DWSIM operations. The original temperature–pressure flash retains its direct vessel path. The adapter reports duty across the original OPD flash boundary and keeps synthetic objects outside the OPD results.
+- Tests: fake-server cases cover signed duties, molar vapour fraction, pressure-drop mapping, internal names, and conflicting inputs. The pinned DWSIM shadow workflow checks outlet pressure, the specified quantity, and total molar balance against `reference`. The first runner rejected an explicit setting of the vessel calculation mode, so the adapter now uses the new vessel's built-in pressure–enthalpy split.
+- PR: #68.
+- Next / blockers: verify the corrected shadow run, then take the other T92 adapter modes. The published MCP interface supports conversion and equilibrium reaction definitions and per-reactor reaction sets. A live check of reactor port and mode mappings is the next increment. T93 requires an HTTPS host.

@@ -40,6 +40,8 @@ Top right: unit set (SI, Metric, English) and language (English, Türkçe). File
 ## Files
 **File → Save as file** keeps your process as `.opd.json`; **File → Open…** loads it again. **File → Examples** has ready-made processes. Your last process is also kept in this browser.
 
+**File → Share by link…** puts the whole process into a link, with no account and nothing uploaded. Choose *Read-only* (the receiver can look and run it) or *Editable copy*. Results are not in the link; the receiver presses Run. Opening a read-only link keeps your own draft; **Make an editable copy** turns the shared process into your draft. Very large processes make long links: send the file instead.
+
 ## Units available
 Feed, product, mixer, splitter, flash, heater/cooler, heat exchanger, valve, pump, compressor, conversion reactor, CSTR, PFR, equilibrium reactor, shortcut column (FUG), distillation column (rigorous). Recycle loops are solved automatically.
 

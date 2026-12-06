@@ -398,3 +398,8 @@ Template:
 - Done: the empty canvas shows a gallery of four design goals (binary distillation, HDA, cumene, DME) that open their checked examples; with nothing selected, the side panel shows the goal, its key specifications read live from the document and what to check after Run, with reference values from VALIDATION.md (D049).
 - Tests: `npm test` (70, incl. new `goals.test.tsx`) and `npm run build` in `web/`; checked the empty canvas and an opened goal in headless Chrome.
 - Next / blockers: none; more goals can be added in `web/src/goals/goals.ts` with an example and locale text.
+
+## 2026-12-06 — Claude — T103 / T104 closed
+- Done: PRs #65 (symbols) and #66 (canvas-first layout) were already merged on 4 Dec; marked T103 and T104 done and D043/D044 accepted after the maintainer approved the remaining queue. Q10 (pop-up at the unit) stays open; the side panel remains the default.
+- Tests: docs only.
+- Next / blockers: T130 show the calculation.

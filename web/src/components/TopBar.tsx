@@ -34,7 +34,7 @@ export function TopBar({ step, onStepChange }: TopBarProps) {
 
       <div className="ml-auto flex shrink-0 items-center gap-3">
         <EngineStatus />
-        <RunButton size="sm" />
+        <RunButton size="sm" tour="run" />
       </div>
 
       <label className="flex shrink-0 items-center gap-2 text-sm text-muted">

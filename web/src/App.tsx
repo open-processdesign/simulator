@@ -8,6 +8,7 @@ import { ResultsPage } from "@/results/ResultsPage";
 import { stepFromHash, type Step } from "@/steps";
 import { ShareBanner } from "@/components/ShareBanner";
 import { AssignmentBanner } from "@/assignment/AssignmentViews";
+import { Tour } from "@/tour/Tour";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 
 export function App() {
@@ -33,6 +34,7 @@ export function App() {
           : step === "results" ? <ResultsPage />
           : <FlowsheetPage />}
       </main>
+      <Tour />
       <footer className="border-t border-border bg-surface-muted px-4 py-1.5 text-xs text-muted">
         {t("app.disclaimer")}
       </footer>

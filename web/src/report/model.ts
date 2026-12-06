@@ -65,7 +65,7 @@ export function buildReport(doc: Flowsheet, results: RunResults, issues: EngineI
     disclaimer: t("app.disclaimer"),
     components: {
       head: [t("components.name"), t("components.cas"), t("components.formula")],
-      rows: doc.components.map((c) => [c.name, c.cas, c.formula ?? "–"]),
+      rows: doc.components.map((c) => [c.name, c.cas ?? t("components.assay_cut"), c.formula ?? "–"]),
     },
     streams: { head: [t("flowsheet.stream"), t("results.unit_col"), ...ids], rows: streamRows },
     units: Object.entries(results.units).map(([id, values]) => ({

@@ -87,14 +87,16 @@ export function ComponentsPage() {
             </thead>
             <tbody>
               {doc.components.map((c) => {
-                const data = componentByCas(c.cas);
+                const data = c.cas ? componentByCas(c.cas) : undefined;
+                const mw = c.petroleum ? c.petroleum.molar_mass_kg_mol * 1000 : data?.mw;
+                const tb = c.petroleum?.mean_boiling_point_K ?? data?.tb;
                 return (
                   <tr key={c.id} className="border-t border-border">
                     <td className="px-3 py-1.5">{c.name}</td>
                     <td className="num px-3 py-1.5">{c.formula ?? data?.formula ?? "–"}</td>
-                    <td className="num px-3 py-1.5">{c.cas}</td>
-                    <td className="num px-3 py-1.5 text-right">{data ? formatNumber(data.mw, lang, 2) : "–"}</td>
-                    <td className="num px-3 py-1.5 text-right">{data ? formatNumber(units.toDisplay("temperature", data.tb), lang, 2) : "–"}</td>
+                    <td className="num px-3 py-1.5">{c.cas ?? t("components.assay_cut")}</td>
+                    <td className="num px-3 py-1.5 text-right">{mw !== undefined ? formatNumber(mw, lang, 2) : "–"}</td>
+                    <td className="num px-3 py-1.5 text-right">{tb !== undefined ? formatNumber(units.toDisplay("temperature", tb), lang, 2) : "–"}</td>
                     <td className="px-1 text-right">
                       <Button
                         variant="ghost"

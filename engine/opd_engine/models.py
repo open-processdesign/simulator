@@ -15,18 +15,19 @@ import json
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 from .adapter import Issue, Severity, Target
 
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 
-ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC"]
+ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"]
 UnitType = Literal[
-    "feed", "product", "mixer", "splitter", "flash", "heater", "heat_exchanger",
+    "feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column",
-    "distillation_column", "cstr", "pfr", "equilibrium_reactor",
+    "distillation_column", "cstr", "pfr", "equilibrium_reactor", "expander",
+    "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]
 
@@ -42,11 +43,33 @@ class Quantity(_Strict):
     unit: str
 
 
+class PetroleumProperties(_Strict):
+    mean_boiling_point_K: FiniteFloat = Field(gt=0)
+    molar_mass_kg_mol: FiniteFloat = Field(gt=0)
+    critical_temperature_K: FiniteFloat = Field(gt=0)
+    critical_pressure_Pa: FiniteFloat = Field(gt=101325)
+    critical_volume_m3_mol: FiniteFloat = Field(gt=0)
+    acentric_factor: FiniteFloat
+
+    @model_validator(mode="after")
+    def critical_above_boiling(self):
+        if self.critical_temperature_K <= self.mean_boiling_point_K:
+            raise ValueError("critical temperature must exceed normal boiling temperature")
+        return self
+
+
 class Component(_Strict):
     id: Id
     name: str
-    cas: Annotated[str, Field(pattern=r"^[0-9]{2,7}-[0-9]{2}-[0-9]$")]
+    cas: Annotated[str, Field(pattern=r"^[0-9]{2,7}-[0-9]{2}-[0-9]$")] | None = None
     formula: str | None = None
+    petroleum: PetroleumProperties | None = None
+
+    @model_validator(mode="after")
+    def chemical_or_petroleum(self):
+        if (self.cas is None) == (self.petroleum is None):
+            raise ValueError("component requires either a CAS number or petroleum properties")
+        return self
 
 
 class BinaryParameter(_Strict):
@@ -110,6 +133,48 @@ class Profile(_Strict):
     series: dict[str, Series] = Field(default_factory=dict)
 
 
+class StudyVariable(_Strict):
+    kind: Literal["unit", "stream"]
+    id: Id
+    field: str = Field(min_length=1)
+
+    def key(self) -> tuple[str, str, str]:
+        return self.kind, self.id, self.field
+
+
+class SetSpec(_Strict):
+    source: StudyVariable
+    destination: StudyVariable
+    factor: FiniteFloat = 1
+    offset: FiniteFloat = 0
+
+
+class AdjustSpec(_Strict):
+    variable: StudyVariable
+    observe: StudyVariable
+    target: Quantity
+    lower: FiniteFloat
+    upper: FiniteFloat
+
+    @model_validator(mode="after")
+    def bounds_in_order(self):
+        if self.lower >= self.upper:
+            raise ValueError("adjust lower bound must be below its upper bound")
+        return self
+
+
+class SensitivitySpec(_Strict):
+    variable: StudyVariable
+    values: list[FiniteFloat] = Field(min_length=1, max_length=101)
+    observe: list[StudyVariable] = Field(min_length=1, max_length=20)
+
+
+class Study(_Strict):
+    sets: list[SetSpec] = Field(default_factory=list, max_length=20)
+    adjust: list[AdjustSpec] = Field(default_factory=list, max_length=10)
+    sensitivity: SensitivitySpec | None = None
+
+
 class TraceColumn(_Strict):
     name: str
     unit: str
@@ -146,6 +211,7 @@ class Results(_Strict):
     streams: dict[str, StreamState] = Field(default_factory=dict)
     units: dict[str, dict[str, Quantity]] = Field(default_factory=dict)
     profiles: dict[str, Profile] = Field(default_factory=dict)
+    study: dict[str, Any] | None = None
     traces: dict[str, Trace] = Field(default_factory=dict)
 
 
@@ -164,6 +230,7 @@ class Flowsheet(_Strict):
     thermo: Thermo
     units: list[Unit]
     streams: list[Stream]
+    study: Study | None = None
     results: Results | None = None
     # Instructor mode (T131): read by the web app only; engines ignore it.
     assignment: dict[str, Any] | None = None

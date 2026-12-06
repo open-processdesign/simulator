@@ -15,13 +15,15 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "cas"],
+        "required": ["id", "name"],
+        "oneOf": [{ "required": ["cas"] }, { "required": ["petroleum"] }],
         "additionalProperties": false,
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "name": { "type": "string" },
           "cas": { "type": "string", "pattern": "^[0-9]{2,7}-[0-9]{2}-[0-9]$" },
-          "formula": { "type": "string" }
+          "formula": { "type": "string" },
+          "petroleum": { "$ref": "#/$defs/petroleumProperties" }
         }
       }
     },
@@ -30,7 +32,7 @@
       "required": ["package"],
       "additionalProperties": false,
       "properties": {
-        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC"] },
+        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"] },
         "binary_parameters": {
           "type": "array",
           "items": {
@@ -58,8 +60,9 @@
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "type": {
-            "enum": ["feed", "product", "mixer", "splitter", "flash", "heater", "heat_exchanger",
-                     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "cstr", "pfr", "equilibrium_reactor"]
+            "enum": ["feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
+                     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "cstr", "pfr", "equilibrium_reactor",
+                     "expander", "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor"]
           },
           "label": { "type": "string" },
           "specs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },
@@ -82,6 +85,15 @@
         }
       }
     },
+    "study": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sets": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/setSpec" } },
+        "adjust": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/adjustSpec" } },
+        "sensitivity": { "$ref": "#/$defs/sensitivitySpec" }
+      }
+    },
     "results": {
       "type": "object",
       "additionalProperties": false,
@@ -96,6 +108,7 @@
           "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } }
         },
         "profiles": { "type": "object", "additionalProperties": { "$ref": "#/$defs/profile" } },
+        "study": { "type": "object" },
         "traces": { "type": "object", "additionalProperties": { "$ref": "#/$defs/trace" } }
       }
     },
@@ -130,6 +143,33 @@
     }
   },
   "$defs": {
+    "petroleumProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mean_boiling_point_K", "molar_mass_kg_mol", "critical_temperature_K", "critical_pressure_Pa", "critical_volume_m3_mol", "acentric_factor"],
+      "properties": {
+        "mean_boiling_point_K": { "type": "number", "exclusiveMinimum": 0 },
+        "molar_mass_kg_mol": { "type": "number", "exclusiveMinimum": 0 },
+        "critical_temperature_K": { "type": "number", "exclusiveMinimum": 0 },
+        "critical_pressure_Pa": { "type": "number", "exclusiveMinimum": 101325 },
+        "critical_volume_m3_mol": { "type": "number", "exclusiveMinimum": 0 },
+        "acentric_factor": { "type": "number" }
+      }
+    },
+    "studyVariable": { "type": "object", "additionalProperties": false, "required": ["kind", "id", "field"],
+      "properties": { "kind": { "enum": ["unit", "stream"] }, "id": { "$ref": "#/$defs/id" },
+        "field": { "type": "string", "minLength": 1 } } },
+    "setSpec": { "type": "object", "additionalProperties": false, "required": ["source", "destination"],
+      "properties": { "source": { "$ref": "#/$defs/studyVariable" }, "destination": { "$ref": "#/$defs/studyVariable" },
+        "factor": { "type": "number", "default": 1 }, "offset": { "type": "number", "default": 0 } } },
+    "adjustSpec": { "type": "object", "additionalProperties": false,
+      "required": ["variable", "observe", "target", "lower", "upper"],
+      "properties": { "variable": { "$ref": "#/$defs/studyVariable" }, "observe": { "$ref": "#/$defs/studyVariable" },
+        "target": { "$ref": "#/$defs/quantity" }, "lower": { "type": "number" }, "upper": { "type": "number" } } },
+    "sensitivitySpec": { "type": "object", "additionalProperties": false, "required": ["variable", "values", "observe"],
+      "properties": { "variable": { "$ref": "#/$defs/studyVariable" },
+        "values": { "type": "array", "minItems": 1, "maxItems": 101, "items": { "type": "number" } },
+        "observe": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/studyVariable" } } } },
     "series": { "type": "object", "additionalProperties": false, "required": ["unit", "values"],
       "properties": { "unit": { "type": "string" }, "values": { "type": "array", "items": { "type": "number" } } } },
     "profile": { "type": "object", "additionalProperties": false, "required": ["axis", "series"],

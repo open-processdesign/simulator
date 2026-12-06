@@ -40,17 +40,20 @@ class EquilibriumError(Exception):
         self.params = params
 
 
+def standard_gibbs(th: Any, i: int, T: float) -> float:
+    """Ideal-gas standard-state molar Gibbs energy on the formation reference basis."""
+    hf, sf = th.constants.Hfgs[i], th.constants.Sfgs[i]
+    if hf is None or sf is None:
+        raise EquilibriumError("missing_formation_data")
+    cp = th.props.HeatCapacityGases[i]
+    dH = cp.T_dependent_property_integral(298.15, T)
+    dS = cp.T_dependent_property_integral_over_T(298.15, T)
+    return (hf + dH) - T * (sf + dS)
+
+
 def ln_k(th: Any, nu: list[float], T: float) -> float:
     """ln K(T) from ideal-gas formation enthalpy/entropy and Cp integrals (`thermo` data)."""
-    dG = 0.0
-    for n, hf, sf, cp in zip(nu, th.constants.Hfgs, th.constants.Sfgs, th.props.HeatCapacityGases):
-        if not n:
-            continue
-        if hf is None or sf is None:
-            raise EquilibriumError("missing_formation_data")
-        dH = cp.T_dependent_property_integral(298.15, T)
-        dS = cp.T_dependent_property_integral_over_T(298.15, T)
-        dG += n * ((hf + dH) - T * (sf + dS))
+    dG = sum(n * standard_gibbs(th, i, T) for i, n in enumerate(nu) if n)
     return -dG / (R_GAS * T)
 
 

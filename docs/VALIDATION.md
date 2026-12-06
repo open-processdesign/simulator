@@ -20,6 +20,158 @@ DME) — all below.
 | Ethanol–water, UNIQUAC | Azeotrope 78.15 °C at x = 0.894 (CRC); engine 78.82 °C | T | 0.8 K | `test_ethanol_water_azeotrope_uniquac` |
 | Water–gas shift K(T) | Moe (1962) correlation, 600–800 K | K | 6 % | `test_equilibrium_reactor.py` |
 
+## Petroleum assay cuts
+
+Run `python -m opd_engine.assay assay.json` with the Reference dependencies installed.
+The input has a `basis` of `TBP` or `ASTM_D86`, a `curve` of pairs of cumulative
+liquid volume fraction and temperature in K, a list of `cut_boundaries` and
+`specific_gravity` as a bulk value or one 60 °F value per cut. For example:
+
+```json
+{
+  "basis": "TBP",
+  "curve": [[0, 350], [0.5, 425], [1, 510]],
+  "cut_boundaries": [0, 0.5, 1],
+  "specific_gravity": [0.7, 0.8]
+}
+```
+
+Copy the generated `components` into the flowsheet and the generated
+`mole_fractions` into the feed stream's state. Use the reference PR or SRK package.
+These components support separators, heaters, valves, mixers and splitters.
+
+ASTM D86 uses the Daubert conversion in Riazi (2005), §3.2.2.2, with linear interpolation
+only within the measured range. Each cut uses a volume-weighted mean of its TBP interval.
+The physical property estimates use the Riazi–Daubert coefficients tabulated by
+[Whitson (1983)](https://doi.org/10.2118/12233-PA), with Lee–Kesler acentric factors.
+A paraffin-equivalent similarity variable supplies estimated gas heat capacity. These
+are lumped pseudo-components and the correlation applies to cut averages of 310–730 K.
+
+Tests reproduce the kerosene example in Riazi (2005), Table 3.8, and check an n-decane
+property scale. Flash tests close individual cut balances for both cubic packages
+and for an assay mixed with a database compound.
+
+## Pressure equipment
+
+The expander reports positive shaft power recovered from the isentropic enthalpy
+drop and a specified efficiency. The polytropic compressor integrates
+[the differential efficiency relation](https://doi.org/10.3390/en17133260) with
+the selected property method. The multistage compressor uses equal pressure ratios
+and isentropic stage efficiency. Intercooling is applied between stages and its duty
+is reported as positive heat removed.
+
+A horizontal pipe uses [Darcy–Weisbach friction](https://fluids.readthedocs.io/fluids.friction.html)
+and `fluids.friction.friction_factor` at the inlet liquid density and viscosity.
+It requires single-phase liquid and omits elevation and fitting losses. It flashes
+the outlet at the resulting pressure and the inlet enthalpy.
+
+Verification cases include ideal-gas nitrogen expansion and polytropic compression,
+the intercooled stage energy balance, and a laminar water line compared with the
+Hagen–Poiseuille equation.
+
+## Flowsheet design studies
+
+Import an OPD document with an optional `study` object and run it with the Reference
+engine. Each variable has `kind` (`unit` or `stream`), `id`, and `field`. Inputs refer
+to existing unit specifications or feed stream state quantities. Observed values
+refer to calculated scalar unit or stream results.
+
+- `sets` links inputs using `destination = source × factor + offset`. The factor
+  defaults to one and the offset to zero. Both quantities use the same SI unit.
+- `adjust` varies an existing input between `lower` and `upper` and matches an
+  observed quantity to its `target`. One target uses a bracketed root search.
+  Several targets use bounded least squares and must all meet the residual tolerance.
+- `sensitivity` repeats the study at the requested input `values` and displays the
+  quantities in `observe`. Failed points leave the other rows available.
+
+For example, an Adjust that uses a heater's duty in W to match its outlet temperature
+in K can be written as follows:
+
+```json
+{
+  "study": {
+    "adjust": [{
+      "variable": {"kind": "unit", "id": "H-1", "field": "duty"},
+      "observe": {"kind": "stream", "id": "S2", "field": "temperature"},
+      "target": {"value": 325, "unit": "K"},
+      "lower": 0,
+      "upper": 1000000
+    }]
+  }
+}
+```
+
+Each trial solves the complete sequential-modular flowsheet, including recycle loops.
+The tests verify simultaneous pressure and temperature targets, Set ordering and
+cycle detection, bound failures and sensitivity row isolation. Inputs are preserved
+and the calculated adjustment and sensitivity table appear in Results.
+
+## Heat integration
+
+The Results page targets minimum hot and cold utility with the shifted-temperature
+heat cascade of [Linnhoff and Flower (1978)](https://doi.org/10.1002/aic.690240411).
+The input is the converged duty and two endpoint temperatures of each heater, cooler
+or heat-exchanger side. Review the selected duties and exclude any external utility
+streams. Duties with temperature trends opposite to their heat flow are omitted.
+
+The endpoint model uses constant heat-capacity flow for a non-isothermal duty
+and accounts for an isothermal duty at its single temperature. For exchangers that
+mix sensible and latent heat in one duty, the composite curve is an approximation.
+The tests cover a hand cascade at two temperature approaches, latent loads and
+the enthalpy shift between composite curves.
+
+## Ideal-gas Gibbs reactor
+
+The Gibbs reactor minimizes ideal-gas Gibbs energy over the flowsheet's selected
+species under non-negative flow and elemental balances. It requires a fixed outlet
+temperature and the Ideal property method. It calculates the heat duty from
+formation enthalpies and reports an error if the outlet contains liquid. The
+formulation follows [Gordon and McBride, NASA RP-1311](https://ntrs.nasa.gov/citations/19950013764).
+
+The tests compare one water–gas shift equilibrium and a simultaneous reforming and
+shift equilibrium with the existing reaction-extent solver. They also check the
+single-reaction heat duty and suppression of species containing elements absent from the feed.
+
+## Group-contribution activity methods
+
+| Case | Reference | Quantity | Tolerance | Test |
+|---|---|---|---|---|
+| Methanol–water, original and Dortmund UNIFAC, 1 atm | Experimental VLE (Perry's Handbook), same four compositions as NRTL | T, y | 0.7 K, 0.02 | `test_unifac.py::test_unifac_methanol_water_vle` |
+| Ethanol–water, original and Dortmund UNIFAC | Azeotrope 78.15 °C at x = 0.894 (CRC); engine 78.15 and 78.25 °C | T | 0.6 K | `test_unifac.py::test_unifac_ethanol_water_azeotrope_temperature` |
+
+
+
+## IAPWS-IF97 water and steam
+
+`IAPWS97` uses the industrial [IAPWS R7-97](https://iapws.org/technical-guidance/release/IF97-Rev)
+formulation from `chemicals`. It requires a single water component (CAS 7732-18-5).
+The tests compare enthalpy, entropy, density and heat capacity to the IAPWS numerical
+verification points in Regions 1, 2, 3 and 5. Region 3 density uses the IAPWS backward equations.
+Saturation quality is exercised at 1 and 20 MPa, including P–H and P–S inversions.
+
+The package covers T–P, P–quality, P–H and P–S. A T–P state on the coexistence curve
+returns saturated liquid. Specify quality to obtain saturated vapour or wet steam.
+Columns and reactors require a mixture package. Geometry calculations still use the
+existing transport-property correlations for viscosity and thermal conductivity.
+
+## Liquid–liquid and three-phase separation
+
+The reference engine uses [thermo FlashVLN](https://thermo.readthedocs.io/thermo.flash.html#thermo.flash.FlashVLN)
+with both liquid candidates in the stability search. The three-phase flash specifies
+outlet temperature and pressure. The decanter defaults to feed conditions and reports
+an error if vapour is stable. The light and heavy liquid outlets use density ordering,
+and a single liquid goes to the heavy outlet. Either unit reports its calculated heat duty.
+
+At 298.15 K, the [IUPAC–NIST 1-butanol/water tie line](https://srdata.nist.gov/solubility/sol_detail.aspx?sysID=69_221)
+has 1-butanol mole fractions of 0.0191 and 0.488. NRTL parameters regressed to that point
+reproduce both endpoints and the lever-rule flow split. This is a regression check
+at one temperature. The original UNIFAC returned one liquid and Dortmund predicted
+0.0292 and 0.6445 in a separate check of this system. Verify the selected parameter
+set for mixtures in which liquid–liquid equilibrium matters.
+
+The synthetic UNIFAC 1-butanol/water/ethanol example at 361 K and 86.25 kPa exercises
+all three outlets and checks closure for every component.
+
 ## Units
 
 | Unit | Reference | Quantity | ε | Test |

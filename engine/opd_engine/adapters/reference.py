@@ -98,13 +98,15 @@ from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, so
 from .gibbs import equilibrium_flows
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
+from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
 from .steam import SteamFlasher
 
 UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash",
                         "pump", "compressor", "heat_exchanger", "conversion_reactor",
                         "shortcut_column", "distillation_column", "cstr", "pfr",
-                        "equilibrium_reactor", "gibbs_reactor"})
+                        "equilibrium_reactor", "expander", "polytropic_compressor",
+                        "multistage_compressor", "pipe", "gibbs_reactor"})
 _GROUP_ACTIVITY_PACKAGES = frozenset({"UNIFAC", "UNIFAC_DORTMUND"})
 _MULTIPHASE_PACKAGES = _GROUP_ACTIVITY_PACKAGES | {"NRTL", "UNIQUAC"}
 _MULTIPHASE_PORTS = {"decanter": ("light_liquid", "heavy_liquid"),
@@ -134,6 +136,10 @@ _SI = {
     "reflux_ratio": {"1", "-", ""},
     "distillate_rate": {"mol/s"},
     "volume": {"m3", "m³"},
+    "intercool_temperature": {"K"},
+    "pipe_length": {"m"},
+    "pipe_diameter": {"m"},
+    "pipe_roughness": {"m"},
     "ua": {"W/K"},
     "u_overall": {"W/m2/K", "W/(m2·K)", "W/m²K"},
     "area": {"m2", "m²"},
@@ -1036,7 +1042,21 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         issues += _one_of(u, ("pressure", "pressure_drop"), required=t != "heater")
         if t in ("heater", "flash"):
             issues += _one_of(u, ("temperature", "duty", "vapor_fraction"), required=True)
-    elif t in ("pump", "compressor"):
+    elif t in ("expander", "pipe"):
+        need("in", ins)
+        need("out", outs)
+        no_extra({"in"}, ins)
+        no_extra({"out"}, outs)
+        if t == "expander":
+            issues += _one_of(u, ("pressure", "pressure_drop"), required=True)
+        else:
+            for name in ("pipe_length", "pipe_diameter", "pipe_roughness"):
+                if name not in u.specs and name != "pipe_roughness":
+                    issues.append(_missing("unit", u.id, name))
+                elif name in u.specs and (u.specs[name].value < 0
+                                         or (name != "pipe_roughness" and u.specs[name].value == 0)):
+                    issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name, min=0, max=None))
+    elif t in ("pump", "compressor", "polytropic_compressor", "multistage_compressor"):
         need("in", ins)
         need("out", outs)
         no_extra({"in"}, ins)
@@ -1045,6 +1065,18 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         if "pressure_increase" in u.specs and u.specs["pressure_increase"].value < 0:
             issues.append(_error("out_of_range", "unit", u.id, target=u.id,
                                  spec="pressure_increase", min=0, max=None))
+        if t == "multistage_compressor":
+            for name in ("number_of_stages", "intercool_temperature"):
+                if name not in u.specs:
+                    issues.append(_missing("unit", u.id, name))
+            stages = u.specs.get("number_of_stages")
+            if stages is not None and (stages.value < 2 or not stages.value.is_integer()):
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id,
+                                     spec="number_of_stages", min=2, max=None))
+            intercool = u.specs.get("intercool_temperature")
+            if intercool is not None and intercool.value <= 0:
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id,
+                                     spec="intercool_temperature", min=0, max=None))
     elif t == "heat_exchanger":
         for p in ("hot_in", "cold_in"):
             need(p, ins)
@@ -1559,17 +1591,112 @@ def _solve_compressor(u, inlets, outs, th, fs):
     if (feed.VF if feed.VF is not None else 1.0) < 1 - 1e-9:
         raise _InputError(_error("compressor_liquid_inlet", "unit", u.id, target=u.id,
                                  vapor_fraction=round(feed.VF or 0.0, 4)))
-    S_in = th.entropy(feed.zs, feed.T, feed.P)  # type: ignore[arg-type]
-    iso = th.flash_raw(feed.zs, P=P, S=S_in)  # type: ignore[arg-type]
-    dH = (iso.H() - feed.H) / eta  # type: ignore[operator]
-    out = _scaled(th.flash(feed.zs, P=P, H=feed.H + dH), feed.F)  # type: ignore[arg-type, operator]
+    out, power, T_iso = _isentropic_machine(th, feed, P, 1 / eta)
     return {"out": out}, {
-        "power": _q(feed.F * dH, "W"),
+        "power": _q(power, "W"),
         "temperature": _q(out.T, "K"),
-        "isentropic_temperature": _q(iso.T, "K"),
+        "isentropic_temperature": _q(T_iso, "K"),
         "pressure_increase": _q(P - feed.P, "Pa"),
         "efficiency": _q(eta, "1"),
     }
+
+
+def _isentropic_machine(th, feed, P, enthalpy_factor):
+    S_in = th.entropy(feed.zs, feed.T, feed.P)
+    iso = th.flash_raw(feed.zs, P=P, S=S_in)  # type: ignore[arg-type]
+    dH = (iso.H() - feed.H) * enthalpy_factor
+    out = _scaled(th.flash(feed.zs, P=P, H=feed.H + dH), feed.F)  # type: ignore[arg-type, operator]
+    return out, feed.F * dH, iso.T
+
+
+def _gas_machine_inlet(u, feed):
+    if (feed.VF or 0.0) < 1 - 1e-8:
+        raise _InputError(_error("pressure_gas_required", "unit", u.id, target=u.id))
+
+
+def _solve_expander(u, inlets, outs, th, fs):
+    feed = inlets["in"]
+    P = _outlet_pressure(u, feed.P)
+    _require_positive_pressure(u, P)
+    if P > feed.P:
+        raise _InputError(_error("expander_pressure", "unit", u.id, target=u.id))
+    if feed.F <= _ZERO_FLOW:
+        return {"out": _empty(feed.T, P)}, {"power": _q(0.0, "W")}
+    _gas_machine_inlet(u, feed)
+    eta = u.specs["efficiency"].value if "efficiency" in u.specs else 0.75
+    out, power, T_iso = _isentropic_machine(th, feed, P, eta)
+    return {"out": out}, {"power": _q(-power, "W"), "pressure_drop": _q(feed.P - P, "Pa"),
+                         "temperature": _q(out.T, "K"), "isentropic_temperature": _q(T_iso, "K"),
+                         "efficiency": _q(eta, "1")}
+
+
+def _solve_advanced_compressor(u, inlets, outs, th, fs):
+    feed = inlets["in"]
+    P = _pressure_up(u, feed.P)
+    if P < feed.P:
+        raise _InputError(_error("compressor_pressure", "unit", u.id, target=u.id))
+    if feed.F <= _ZERO_FLOW:
+        return {"out": _empty(feed.T, P)}, {"power": _q(0.0, "W")}
+    _gas_machine_inlet(u, feed)
+    eta = u.specs["efficiency"].value if "efficiency" in u.specs else 0.75
+    if u.type == "polytropic_compressor":
+        def gas_volume(pressure, enthalpy):
+            state = th.flash_raw(feed.zs, P=pressure, H=enthalpy)
+            gas = state.liquid0 if _supercritical(state) else state.gas
+            if gas is None or _vapor_fraction(state) < 1 - 1e-8:
+                raise _InputError(_error("pressure_gas_required", "unit", u.id, target=u.id))
+            return gas.V()
+
+        H = polytropic_enthalpy(feed.H, feed.P, P, eta, gas_volume)
+        out = _scaled(th.flash(feed.zs, P=P, H=H), feed.F)
+        power = feed.F * (H - feed.H)
+        results = {}
+    else:
+        stages = int(u.specs["number_of_stages"].value)
+        target = u.specs["intercool_temperature"].value
+        out, power, cooling = feed, 0.0, 0.0
+        for stage in range(1, stages + 1):
+            stage_pressure = feed.P * (P / feed.P)**(stage / stages) if stage < stages else P
+            out, stage_power, _ = _isentropic_machine(th, out, stage_pressure, 1 / eta)
+            power += stage_power
+            if stage < stages and out.T > target:
+                cooled = _scaled(th.flash(feed.zs, P=stage_pressure, T=target), feed.F)
+                _gas_machine_inlet(u, cooled)
+                cooling += feed.F * (out.H - cooled.H)
+                out = cooled
+        results = {"intercooling_duty": _q(cooling, "W"), "number_of_stages": _q(stages, "1")}
+    return {"out": out}, {**results, "power": _q(power, "W"), "temperature": _q(out.T, "K"),
+                         "pressure_increase": _q(P - feed.P, "Pa"), "efficiency": _q(eta, "1")}
+
+
+def _solve_pipe(u, inlets, outs, th, fs):
+    feed = inlets["in"]
+    if feed.F <= _ZERO_FLOW:
+        return {"out": _empty(feed.T, feed.P)}, {"pressure_drop": _q(0.0, "Pa")}
+    if (feed.VF or 0.0) > 1e-8:
+        raise _InputError(_error("pipe_liquid_required", "unit", u.id, target=u.id))
+    spec = u.specs
+    diameter = spec["pipe_diameter"].value
+    roughness = spec["pipe_roughness"].value if "pipe_roughness" in spec else 0.0
+    if roughness >= diameter:
+        raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
+                                 spec="pipe_roughness", min=0, max=diameter))
+    phase = th.flash_raw(feed.zs, T=feed.T, P=feed.P).liquid0
+    masses = [z * mw for z, mw in zip(feed.zs, th.constants.MWs)]
+    mw = sum(masses)
+    viscosity = th.props.ViscosityLiquidMixture.mixture_property(feed.T, feed.P, feed.zs, [m / mw for m in masses])
+    density = phase.rho_mass()
+    if not viscosity or not math.isfinite(viscosity) or viscosity < 0 or not math.isfinite(density) or density <= 0:
+        raise _InputError(_error("pipe_missing_properties", "unit", u.id, target=u.id))
+    drop, velocity, reynolds, factor = pipe_friction(feed.F * mw / 1000, density, viscosity,
+                                                    spec["pipe_length"].value, diameter, roughness)
+    P = feed.P - drop
+    _require_positive_pressure(u, P)
+    out = _scaled(th.flash(feed.zs, P=P, H=feed.H), feed.F)
+    if (out.VF or 0.0) > 1e-8:
+        raise _InputError(_error("pipe_liquid_required", "unit", u.id, target=u.id))
+    return {"out": out}, {"pressure_drop": _q(drop, "Pa"), "velocity": _q(velocity, "m/s"),
+                         "reynolds": _q(reynolds, "1"), "darcy_factor": _q(factor, "1")}
 
 
 _HX_ZONES = 10  # default number of equal-duty zones (options.zones)
@@ -2245,6 +2372,10 @@ _SOLVERS: dict[str, Solver] = {
     "pfr": _solve_kinetic_reactor,
     "pump": _solve_pump,
     "compressor": _solve_compressor,
+    "expander": _solve_expander,
+    "polytropic_compressor": _solve_advanced_compressor,
+    "multistage_compressor": _solve_advanced_compressor,
+    "pipe": _solve_pipe,
     "heat_exchanger": _solve_heat_exchanger,
     "conversion_reactor": _solve_conversion_reactor,
     "shortcut_column": _solve_shortcut_column,

@@ -409,6 +409,12 @@ Template:
 - Tests: `pytest -q` in `engine/` (302, incl. new `test_trace.py`: K = y/x against the outlet streams, Rachford–Rice root = engine vapour fraction, balances = unit results, schema and model, single-phase case, closed-form binary root, every step key has an equation); `npm test` (72, incl. new `trace.test.tsx`) and `npm run build` in `web/`. A live screenshot was not possible here (the Pyodide CDN is blocked in this sandbox).
 - Next / blockers: traces for valve, pump, compressor, heat exchanger, reactors and columns can follow with the same format. Next task: T133 share by link, because T131 instructor mode depends on it; then T131.
 
+## 2026-12-07 — ChatGPT — T117
+
+- Added expander, polytropic and intercooled multistage compressors, and a horizontal liquid pipe.
+- Verified shaft power, polytropic temperature, the intercooled energy balance and laminar pressure drop. Full local engine suite: 307 passed.
+- **Next / blockers:** Review #89. The pipe model covers single-phase liquid and horizontal friction only.
+
 ## 2026-12-07 — ChatGPT — T114
 
 - Added imported flowsheet studies with Set, bounded Adjust, simultaneous design targets and a sensitivity table. Each trial uses the reference sequential solver, including recycles.

@@ -184,4 +184,16 @@ One binary PT flash, 50/50 molar feed at 356 K and 101.325 kPa, was solved on DW
 | NRTL | 8.6169 | 8.6236 | 0.078% |
 | UNIQUAC | 2.9816 | 8.6356 | 65.5% |
 
-The reference engine's UNIQUAC reproduces experimental methanol–water VLE at 1 atm (`engine/tests/test_uniquac.py`), so the DWSIM result is the outlier. The DWSIM adapter therefore does not map UNIQUAC: such documents are rejected with `unsupported_thermo` and stay on `reference` until T92I finds the cause (D042). The shadow run keeps IDEAL and NRTL.
+The reference engine's UNIQUAC reproduces experimental methanol–water VLE at 1 atm (`engine/tests/test_uniquac.py`). DWSIM 10.3.0 ships conflicting ordered entries in [`uniquac.dat`](https://github.com/DanWBR/dwsim10/blob/3bcb25bf2fc798619b4e7510aaa62026098c6287/engine/DWSIM.Thermodynamics/Assets/uniquac.dat#L43): methanol → water uses the Kojima–Kato pair (−337.1298, 549.2958 cal/mol), while the [water → methanol entry](https://github.com/DanWBR/dwsim10/blob/3bcb25bf2fc798619b4e7510aaa62026098c6287/engine/DWSIM.Thermodynamics/Assets/uniquac.dat#L368) uses (−6.359072, −1.192326 cal/mol). For each ordered pair, the [activity model](https://github.com/DanWBR/dwsim10/blob/3bcb25bf2fc798619b4e7510aaa62026098c6287/engine/DWSIM.Thermodynamics/PropertyPackages/Models/UNIQUAC.vb#L350-L395) prefers the direct entry and swaps the other entry's coefficients only when the direct entry is absent. As a result, the two residual sums use different interaction factors for the same direction.
+
+At 356 K and 101,325 Pa, a separate binary modified-Raoult calculation using the published DWSIM r/q values (methanol 1.43/1.43 and water 0.92/1.4) and the reference saturation pressures (200,264 Pa and 53,158 Pa) gives:
+
+| Interaction factors | Liquid methanol mole fraction | Vapour methanol mole fraction | Vapour flow (mol/s) |
+|---|---:|---:|---:|
+| Consistent Kojima–Kato pair | 0.1731 | 0.5514 | 8.6403 |
+| Both DWSIM entries, selected by direction | 0.3972 | 0.7346 | 3.0472 |
+| Consistent alternate pair | 0.2097 | 0.5723 | 8.0059 |
+
+For reproduction, use `tau = exp(-A/(1.98721 T))` for each stored coefficient. In the UNIQUAC residual term, form each component's column sum from its ordered record's second coefficient and its cross term from its first coefficient. Solve `sum(x_i gamma_i Psat_i / P) = 1` for the liquid composition and use the binary lever rule with the equimolar 10 mol/s feed. For the consistent cases, use the same parameter pair in both directions with the coefficients exchanged in the reversed order. The mixed records explain most of the 5.65 mol/s gap. The calculation uses reference vapour pressures and the original DWSIM result as its comparison point.
+
+The pinned MCP server [exposes package selection](https://github.com/DanWBR/dwsim10/blob/3bcb25bf2fc798619b4e7510aaa62026098c6287/tools/DWSIM.MCPServer/Tools/Thermo/ThermoTools.cs#L52-L72). A verified image with consistent directional parameters and a flash check against experiment are required to restore the UNIQUAC mapping. The shadow run keeps IDEAL and NRTL (D045).

@@ -67,6 +67,10 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T92J | **DWSIM flash specifications.** Map a specified duty or molar vapour fraction, plus temperature with pressure drop. Verify the imposed conditions and molar balance in the shadow runner. | T92H | review (ChatGPT), PR #68 |
 | T92K | **DWSIM fixed-conversion reactor.** Map adiabatic and specified-temperature modes using an ordered reaction set, and recombine the native vapour and liquid products into the OPD outlet. Check component balances against the solved streams. | T92H | review (ChatGPT), PR #69 |
 | T92L | **DWSIM conversion reactor with specified duty.** Apply the signed heat duty once to the combined products and verify both heating and cooling with sequential reactions. | T92K | review (ChatGPT), PR #70 |
+| T92M | **DWSIM gas-phase equilibrium reactor.** Map a single formation-data reaction at a specified temperature and verify the water-gas shift equilibrium. | T92L | review (ChatGPT), PR #71 |
+| T92N | **DWSIM adiabatic gas-phase equilibrium reactor.** Support a single formation-data reaction with zero heat duty and validate the solved water-gas shift outlet. | T92M | review (ChatGPT), PR #72 |
+| T92O | **DWSIM gas-phase equilibrium with specified duty.** Supply signed native heat input and verify the coupled equilibrium and energy balance for heating and cooling. | T92N | review (ChatGPT), PR #73 |
+| T92P | **DWSIM gas equilibrium correlations.** Translate numeric OPD `ln_k` coefficients and reconcile gas standard pressures. Verify a reaction with a nonzero change in gas moles. | T92O | review (ChatGPT), PR #74 |
 | T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, other reactor types, columns and user binary parameters. Shadow-compare each. | T92H | todo |
 | T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 

@@ -24,6 +24,14 @@ interface SymbolDef {
 const VESSEL = "M22 16 A10 6 0 0 1 42 16 V48 A10 6 0 0 1 22 48 Z";
 /** Tall column, x 25–39, y 4–60. */
 const COLUMN = "M25 10 A7 6 0 0 1 39 10 V54 A7 6 0 0 1 25 54 Z";
+const SEPARATOR_BODY = (
+  <>
+    <path d={VESSEL} />
+    <path d="M22 38 H42" strokeDasharray="3 2" fill="none" />
+  </>
+);
+
+const LIQUID_OUTLETS = { light_liquid: ["right", 42, 37], heavy_liquid: ["bottom", 32, 54] } as const;
 
 const TRAYS = [16, 22, 28, 34, 40, 46].map((y, i) =>
   i % 2 === 0 ? `M25 ${y} H35` : `M29 ${y} H39`,
@@ -47,13 +55,16 @@ export const SYMBOLS: Record<string, SymbolDef> = {
     ports: { in: ["left", 14, 32], out1: ["right", 50, 16], out2: ["right", 50, 32], out3: ["right", 50, 48] },
   },
   flash: {
-    body: (
-      <>
-        <path d={VESSEL} />
-        <path d="M22 38 H42" strokeDasharray="3 2" fill="none" />
-      </>
-    ),
+    body: SEPARATOR_BODY,
     ports: { in: ["left", 22, 30], vapor: ["top", 32, 10], liquid: ["bottom", 32, 54] },
+  },
+  decanter: {
+    body: SEPARATOR_BODY,
+    ports: { in: ["left", 22, 30], ...LIQUID_OUTLETS },
+  },
+  three_phase_flash: {
+    body: SEPARATOR_BODY,
+    ports: { in: ["left", 22, 30], vapor: ["top", 32, 10], ...LIQUID_OUTLETS },
   },
   heater: {
     body: (

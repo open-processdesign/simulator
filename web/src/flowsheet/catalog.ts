@@ -24,6 +24,7 @@ export interface UnitDef {
 const PRESSURE_REQUIRED: SpecGroup = { key: "outlet_pressure", options: ["pressure", "pressure_drop"] };
 const PRESSURE_OPTIONAL: SpecGroup = { ...PRESSURE_REQUIRED, optional: true };
 const THERMAL: SpecGroup = { key: "thermal", options: ["temperature", "duty", "vapor_fraction"] };
+const TEMPERATURE: SpecGroup = { key: "thermal", options: ["temperature"] };
 const PRESSURE_UP: SpecGroup = { key: "pressure_up", options: ["pressure", "pressure_increase"] };
 const EFFICIENCY: SpecGroup = { key: "efficiency", options: ["efficiency"], optional: true };
 
@@ -34,6 +35,10 @@ export const UNITS: UnitDef[] = [
     groups: [{ key: "mixer_pressure", options: ["pressure"], optional: true }], available: true },
   { type: "splitter", category: "mixing", prefix: "SP", inlets: ["in"], outlets: ["out1", "out2", "out3"], groups: [], available: true },
   { type: "flash", category: "separation", prefix: "F", inlets: ["in"], outlets: ["vapor", "liquid"], groups: [PRESSURE_REQUIRED, THERMAL], available: true },
+  { type: "decanter", category: "separation", prefix: "D", inlets: ["in"], outlets: ["light_liquid", "heavy_liquid"],
+    groups: [PRESSURE_OPTIONAL, { ...TEMPERATURE, optional: true }], available: true },
+  { type: "three_phase_flash", category: "separation", prefix: "F3", inlets: ["in"],
+    outlets: ["vapor", "light_liquid", "heavy_liquid"], groups: [PRESSURE_REQUIRED, TEMPERATURE], available: true },
   { type: "heater", category: "heat", prefix: "H", inlets: ["in"], outlets: ["out"], groups: [THERMAL, PRESSURE_OPTIONAL], available: true },
   { type: "valve", category: "pressure", prefix: "V", inlets: ["in"], outlets: ["out"], groups: [PRESSURE_REQUIRED], available: true },
   { type: "heat_exchanger", category: "heat", prefix: "E", inlets: ["hot_in", "cold_in"], outlets: ["hot_out", "cold_out"],

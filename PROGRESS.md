@@ -404,3 +404,9 @@ Template:
 - Tests: experimental methanol–water VLE and the ethanol–water azeotrope, group-assignment errors, and selection in the web application.
 - PR: #78.
 - Next / blockers: T111 can proceed independently. PSRK is tracked as T110b because the pinned library class lacks the mixture fugacities needed to validate a flash. T112 can use the activity models from T110.
+
+## 2026-12-06 — ChatGPT — T112
+
+- Added a decanter and three-phase flash using the reference engine's candidate-liquid stability search.
+- Tested the regressed butanol/water tie line, single-liquid and vapour cases, and compound-by-compound balances for a three-phase ternary example.
+- **Next / blockers:** Review #82 after #78. Validate LLE parameter sets for each application. T116 can now use the phase-split implementation once this change is merged.

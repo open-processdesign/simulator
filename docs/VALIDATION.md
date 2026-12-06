@@ -27,6 +27,24 @@ DME) — all below.
 | Methanol–water, original and Dortmund UNIFAC, 1 atm | Experimental VLE (Perry's Handbook), same four compositions as NRTL | T, y | 0.7 K, 0.02 | `test_unifac.py::test_unifac_methanol_water_vle` |
 | Ethanol–water, original and Dortmund UNIFAC | Azeotrope 78.15 °C at x = 0.894 (CRC); engine 78.15 and 78.25 °C | T | 0.6 K | `test_unifac.py::test_unifac_ethanol_water_azeotrope_temperature` |
 
+## Liquid–liquid and three-phase separation
+
+The reference engine uses [thermo FlashVLN](https://thermo.readthedocs.io/thermo.flash.html#thermo.flash.FlashVLN)
+with both liquid candidates in the stability search. The three-phase flash specifies
+outlet temperature and pressure. The decanter defaults to feed conditions and reports
+an error if vapour is stable. The light and heavy liquid outlets use density ordering,
+and a single liquid goes to the heavy outlet. Either unit reports its calculated heat duty.
+
+At 298.15 K, the [IUPAC–NIST 1-butanol/water tie line](https://srdata.nist.gov/solubility/sol_detail.aspx?sysID=69_221)
+has 1-butanol mole fractions of 0.0191 and 0.488. NRTL parameters regressed to that point
+reproduce both endpoints and the lever-rule flow split. This is a regression check
+at one temperature. The original UNIFAC returned one liquid and Dortmund predicted
+0.0292 and 0.6445 in a separate check of this system. Verify the selected parameter
+set for mixtures in which liquid–liquid equilibrium matters.
+
+The synthetic UNIFAC 1-butanol/water/ethanol example at 361 K and 86.25 kPa exercises
+all three outlets and checks closure for every component.
+
 ## Units
 
 | Unit | Reference | Quantity | ε | Test |

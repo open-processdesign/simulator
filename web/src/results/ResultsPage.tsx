@@ -13,6 +13,7 @@ import { downloadText, resultsCsv } from "./csv";
 import { ProfileCharts } from "./ProfileChart";
 import { StudyTables } from "./StudyTables";
 import { TraceSection } from "./TraceView";
+import { AssignmentBuilder, AssignmentCheck } from "@/assignment/AssignmentViews";
 
 /** Step 5: stream table, unit results and messages of the last run. */
 export function ResultsPage() {
@@ -51,6 +52,8 @@ export function ResultsPage() {
         </div>
       </div>
 
+      {doc.assignment && <AssignmentCheck doc={doc} results={run.state === "done" && !stale ? run.results : null} />}
+
       {run.state === "idle" && <p className="text-muted">{t("pages.results.empty")}</p>}
       {run.state === "running" && <p className="text-muted">{t("run.running")}</p>}
       {run.state === "failed" && <p role="alert" className="text-error">{t("results.engine_error", { error: run.error })}</p>}
@@ -63,6 +66,8 @@ export function ResultsPage() {
               : t("results.not_converged")}
           </p>
           {stale && <p className="rounded-md border border-warn bg-surface px-3 py-2 text-sm text-warn">{t("results.stale")}</p>}
+
+          {run.results?.study && <StudyTables study={run.results.study} />}
 
           {run.issues.length > 0 && (
             <section className="flex flex-col gap-2">
@@ -105,7 +110,8 @@ export function ResultsPage() {
                 </div>
               </section>
 
-              {run.results.study && <StudyTables study={run.results.study} />}
+              {!doc.assignment && !stale && run.converged && <AssignmentBuilder doc={doc} results={run.results} />}
+
               {run.results.traces && Object.keys(run.results.traces).length > 0 && (
                 <TraceSection traces={run.results.traces} doc={doc} />
               )}

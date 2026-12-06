@@ -209,6 +209,8 @@ class Flowsheet(_Strict):
     streams: list[Stream]
     study: Study | None = None
     results: Results | None = None
+    # Instructor mode (T131): read by the web app only; engines ignore it.
+    assignment: dict[str, Any] | None = None
     layout: dict[str, Position] = Field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

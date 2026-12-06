@@ -109,6 +109,26 @@
         "traces": { "type": "object", "additionalProperties": { "$ref": "#/$defs/trace" } }
       }
     },
+    "assignment": {
+      "type": "object",
+      "description": "Instructor mode (T131): inputs the student enters (all others locked) and results checked within a tolerance. Expected values are never stored, only a salted hash of their bin (see web/src/assignment/assignment.ts).",
+      "additionalProperties": false,
+      "required": ["title", "inputs", "targets"],
+      "properties": {
+        "title": { "type": "string" },
+        "instructions": { "type": "string" },
+        "inputs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["kind", "id", "name"],
+          "properties": { "kind": { "enum": ["unit", "stream"] }, "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } } },
+        "targets": { "type": "array", "items": { "type": "object", "additionalProperties": false,
+          "required": ["kind", "id", "name", "tolerance", "scale", "salt", "hash"],
+          "properties": {
+            "kind": { "enum": ["unit", "stream"] }, "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" },
+            "component": { "$ref": "#/$defs/id" },
+            "tolerance": { "type": "number", "exclusiveMinimum": 0 },
+            "scale": { "type": "number", "exclusiveMinimum": 0 },
+            "salt": { "type": "string" }, "hash": { "type": "string" } } } }
+      }
+    },
     "layout": {
       "type": "object",
       "description": "Canvas positions only; never process data.",

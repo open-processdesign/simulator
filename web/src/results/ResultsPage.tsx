@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { fileName } from "@/state/persistence";
 import { downloadText, resultsCsv } from "./csv";
 import { ProfileCharts } from "./ProfileChart";
+import { StudyTables } from "./StudyTables";
 
 /** Step 5: stream table, unit results and messages of the last run. */
 export function ResultsPage() {
@@ -102,6 +103,8 @@ export function ResultsPage() {
                   ))}
                 </div>
               </section>
+
+              {run.results.study && <StudyTables study={run.results.study} />}
 
               {run.results.profiles && Object.keys(run.results.profiles).length > 0 && (
                 <section className="flex flex-col gap-3">

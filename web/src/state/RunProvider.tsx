@@ -1,7 +1,16 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
-import type { Flowsheet, StreamState, Quantity } from "@/opd/types";
+import type { Flowsheet, StreamState, Quantity, StudyVariable } from "@/opd/types";
+
+export interface StudyResults {
+  adjustments: { input: StudyVariable; output: StudyVariable; value: Quantity; observed: Quantity }[];
+  sensitivity?: {
+    input: StudyVariable;
+    outputs: StudyVariable[];
+    rows: ({ input: Quantity; outputs: Quantity[] } | { input: Quantity; error: string })[];
+  };
+}
 import { useFlowsheet } from "./FlowsheetProvider";
 
 export interface RunResults {
@@ -13,6 +22,7 @@ export interface RunResults {
   units: Record<string, Record<string, Quantity>>;
   /** Values along a unit, e.g. per column stage (optional). */
   profiles?: Record<string, Profile>;
+  study?: StudyResults;
 }
 
 export interface Profile {

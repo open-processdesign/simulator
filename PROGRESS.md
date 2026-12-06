@@ -403,3 +403,9 @@ Template:
 - Done: PRs #65 (symbols) and #66 (canvas-first layout) were already merged on 4 Dec; marked T103 and T104 done and D043/D044 accepted after the maintainer approved the remaining queue. Q10 (pop-up at the unit) stays open; the side panel remains the default.
 - Tests: docs only.
 - Next / blockers: T130 show the calculation.
+
+## 2026-12-07 — ChatGPT — T114
+
+- Added imported flowsheet studies with Set, bounded Adjust, simultaneous design targets and a sensitivity table. Each trial uses the reference sequential solver, including recycles.
+- Verified Set cycle detection, valid and unreachable targets, simultaneous targets and failed sensitivity rows.
+- **Next / blockers:** Review #86 before starting T115. Study definitions are entered in the OPD document. Results appear in the web UI.

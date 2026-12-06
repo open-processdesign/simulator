@@ -55,6 +55,18 @@ export interface Stream {
   state?: StreamState;
 }
 
+export interface StudyVariable {
+  kind: "unit" | "stream";
+  id: string;
+  field: string;
+}
+
+export interface FlowsheetStudy {
+  sets?: { source: StudyVariable; destination: StudyVariable; factor?: number; offset?: number }[];
+  adjust?: { variable: StudyVariable; observe: StudyVariable; target: Quantity; lower: number; upper: number }[];
+  sensitivity?: { variable: StudyVariable; values: number[]; observe: StudyVariable[] };
+}
+
 export interface Flowsheet {
   format: "opd-flowsheet";
   version: "0.1";
@@ -64,6 +76,7 @@ export interface Flowsheet {
   thermo: Thermo;
   units: Unit[];
   streams: Stream[];
+  study?: FlowsheetStudy;
   results?: Record<string, unknown>;
   layout?: Record<string, { x: number; y: number }>;
 }

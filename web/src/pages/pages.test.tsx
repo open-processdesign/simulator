@@ -117,4 +117,16 @@ describe("Thermodynamics page", () => {
     expect(within(rows[1]).getByText("Missing → 0")).toBeInTheDocument();
     expect(screen.getByText(/ChemSep UNIQUAC table/)).toBeInTheDocument();
   });
+
+  it("selects either UNIFAC model and explains its parameter source", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<ThermoPage />, withComponents(["methanol", "methanol", "67-56-1"], ["water", "water", "7732-18-5"]));
+    for (const name of [/^UNIFAC Group-contribution/, /^Dortmund UNIFAC/]) {
+      const option = screen.getByRole("radio", { name });
+      await user.click(option);
+      expect(option).toBeChecked();
+      expect(screen.getByText("This method uses database group interactions.")).toBeInTheDocument();
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    }
+  });
 });

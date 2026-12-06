@@ -30,7 +30,7 @@
       "required": ["package"],
       "additionalProperties": false,
       "properties": {
-        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC"] },
+        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"] },
         "binary_parameters": {
           "type": "array",
           "items": {

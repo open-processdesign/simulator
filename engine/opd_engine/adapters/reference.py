@@ -69,9 +69,11 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 import thermo
+from thermo import unifac as unifac_data
 from pydantic import ValidationError
 from thermo import (
     NRTL,
+    UNIFAC,
     UNIQUAC,
     CEOSGas,
     CEOSLiquid,
@@ -98,7 +100,8 @@ UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve
                         "pump", "compressor", "heat_exchanger", "conversion_reactor",
                         "shortcut_column", "distillation_column", "cstr", "pfr",
                         "equilibrium_reactor"})
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC"})
+_GROUP_ACTIVITY_PACKAGES = frozenset({"UNIFAC", "UNIFAC_DORTMUND"})
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC"}) | _GROUP_ACTIVITY_PACKAGES
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -197,13 +200,7 @@ class _Thermo:
             tau_bs, alphas = self._nrtl(fs, n)
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             model = NRTL(T=298.15, xs=[1.0 / n] * n, tau_bs=tau_bs, alpha_cs=alphas)
-            liquid = GibbsExcessLiquid(
-                VaporPressures=self.props.VaporPressures,
-                HeatCapacityGases=self.props.HeatCapacityGases,
-                VolumeLiquids=self.props.VolumeLiquids,
-                GibbsExcessModel=model,
-                equilibrium_basis="Psat",  # K_i = γ_i Psat_i / P
-            )
+            liquid = self._activity_liquid(model)
         elif self.package == "UNIQUAC":
             # Modified Raoult with UNIQUAC (Abrams & Prausnitz, AIChE J. 21 (1975) 116),
             # τ_ij = exp(b_ij / T) in thermo's sign convention (checked against methanol–water
@@ -215,13 +212,10 @@ class _Thermo:
             tau_bs = self._activity_b(fs, n)
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             model = UNIQUAC(T=298.15, xs=[1.0 / n] * n, rs=list(rs), qs=list(qs), tau_bs=tau_bs)
-            liquid = GibbsExcessLiquid(
-                VaporPressures=self.props.VaporPressures,
-                HeatCapacityGases=self.props.HeatCapacityGases,
-                VolumeLiquids=self.props.VolumeLiquids,
-                GibbsExcessModel=model,
-                equilibrium_basis="Psat",
-            )
+            liquid = self._activity_liquid(model)
+        elif self.package in _GROUP_ACTIVITY_PACKAGES:
+            gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
+            liquid = self._activity_liquid(self._unifac_model())
         else:
             kijs = self._kijs(fs, n)
             eos = PRMIX if self.package == "PR" else SRKMIX
@@ -289,6 +283,27 @@ class _Thermo:
     def liquid_volume(self, zs: list[float], T: float) -> float:
         """Liquid molar volume, m³/mol, from pure-component correlations (Amagat mixing)."""
         return sum(z * vl.T_dependent_property(T) for z, vl in zip(zs, self.props.VolumeLiquids) if z > 0)
+
+    def _activity_liquid(self, model: Any) -> GibbsExcessLiquid:
+        return GibbsExcessLiquid(
+            VaporPressures=self.props.VaporPressures,
+            HeatCapacityGases=self.props.HeatCapacityGases,
+            VolumeLiquids=self.props.VolumeLiquids,
+            GibbsExcessModel=model,
+            equilibrium_basis="Psat",  # K_i = γ_i Psat_i / P
+        )
+
+    def _unifac_model(self) -> UNIFAC:
+        """Original UNIFAC (Fredenslund et al., 1975) or modified Dortmund (Weidlich and Gmehling, 1987)."""
+        dortmund = self.package == "UNIFAC_DORTMUND"
+        groups = self.constants.UNIFAC_Dortmund_groups if dortmund else self.constants.UNIFAC_groups
+        missing = [cid for cid, assignment in zip(self.ids, groups) if not assignment]
+        if missing:
+            raise ValueError(f"no {self.package} group assignment for {', '.join(missing)}")
+        subgroups = unifac_data.DOUFSG if dortmund else unifac_data.UFSG
+        interactions = unifac_data.DOUFIP2016 if dortmund else unifac_data.UFIP
+        return UNIFAC.from_subgroups(T=298.15, xs=[1.0 / len(groups)] * len(groups), chemgroups=groups,
+                                    subgroups=subgroups, interaction_data=interactions, version=int(dortmund))
 
     def entropy(self, zs: list[float], T: float, P: float) -> float:
         return self.flash_raw(zs, T=T, P=P).S()

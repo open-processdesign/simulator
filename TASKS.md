@@ -87,8 +87,8 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 ## Calculation coverage (T110–T121 assigned to ChatGPT by the maintainer)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T110 | **UNIFAC and Dortmund UNIFAC.** Database group assignment and VLE validation for the two liquid activity models. | – | wip (ChatGPT) |
-| T110b | **PSRK.** Verify a complete predictive SRK fugacity implementation against VLE before exposing the method. | – | todo (ChatGPT) |
+| T110 | **UNIFAC and Dortmund UNIFAC.** Database group assignment and VLE validation for the two liquid activity models. | – | review (ChatGPT), PR #78 |
+| T110b | **PSRK.** Verify a complete predictive SRK fugacity implementation against VLE before exposing the method. | – | blocked — thermo 0.6.1 PSRK lacks mixture fugacities |
 | T111 | **Steam tables.** IAPWS-97 water/steam package from `chemicals` (MIT) for utilities and pure-water streams. | – | todo (ChatGPT) |
 | T112 | **Three-phase flash and decanter.** VLLE flash from `thermo`; `decanter` and three-outlet flash units; validation vs. LLE data. | T110 | todo (ChatGPT) |
 | T113 | **Gibbs reactor.** Equilibrium by Gibbs minimisation without stoichiometry (Cantera, BSD-3, or own from textbook). | – | todo (ChatGPT) |

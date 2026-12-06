@@ -378,3 +378,9 @@ Template:
 - Done: reviewed the eight ChatGPT PRs; engine tests (292) and the DWSIM smoke/shadow runs are green on every head. Re-derived the T92I UNIQUAC numbers: the consistent Kojima–Kato pair (8.64 mol/s) and the alternate pair (8.01 mol/s) reproduce exactly; mixing the two records gives a low vapour flow (about 3–4 mol/s depending on how they are combined), which supports the diagnosis. Recorded the flash/reactor mapping choices as D046.
 - Tests: `pytest -q` in `engine/`; shadow log of the `dwsim-smoke` run on #74.
 - Next / blockers: none from the review; UNIQUAC stays off (D045).
+
+## 2026-12-06 — ChatGPT — T110 UNIFAC and Dortmund UNIFAC
+- Done: enabled original UNIFAC and Dortmund UNIFAC in the reference engine, OPD schema and bilingual property-method selector. Both models use database component-group assignments. Unsupported groups fail with the missing component named.
+- Tests: experimental methanol–water VLE and the ethanol–water azeotrope, group-assignment errors, and selection in the web application.
+- PR: #78.
+- Next / blockers: T111 can proceed independently. PSRK is tracked as T110b because the pinned library class lacks the mixture fugacities needed to validate a flash. T112 can use the activity models from T110.

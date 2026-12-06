@@ -13,13 +13,17 @@ Choose a property method:
 - **NRTL** — polar, non-ideal liquids at low pressure (alcohol–water).
 - **UNIQUAC** — like NRTL, with molecular size and surface (r, q) from UNIFAC groups and two parameters per pair.
 
+**Suggested method.** Above the list, the app suggests a method from your components and pressures, with the reason and any warnings (e.g. electrolytes, water with hydrocarbons, missing binary parameters). Rules of thumb: hydrocarbons and light gases → Peng–Robinson; polar liquids such as alcohol–water at low pressure → NRTL; polar components together with light gases (H₂, CO, CO₂) → Peng–Robinson. It never changes your choice; press *Use …* to apply it.
+
 The table shows the binary parameters and where they come from (database, your value, or missing → neutral value). You can type your own value; "use database value" undoes it.
 
 ## 3. Flowsheet
 - Drag units from the palette (or click them). Connect an **outlet (right)** to an **inlet (left)** to make a stream.
-- Click a unit to set it up in the side panel. Click a feed to enter temperature (or vapour fraction), pressure, flow and composition.
+- Click a unit to set it up in the side panel. **How to specify it** at the top says which inputs define the unit; unfold it for typical values, common mistakes and textbook sources. Click a feed to enter temperature (or vapour fraction), pressure, flow and composition.
 - Status dot: grey = not checked yet, hollow green = inputs complete, amber = something missing, red = error, filled green = solved.
 - Delete or Backspace removes the selected unit or stream.
+
+**Design goals.** An empty canvas offers ready design goals (binary distillation, HDA, cumene, DME). *Open* loads a checked example; with nothing selected, the side panel then shows the goal, its key specifications (current values) and what to check after Run.
 
 ## 4. Run
 Shows what is still missing, with a link to each place. Press **Run**.

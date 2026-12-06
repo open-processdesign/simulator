@@ -379,6 +379,26 @@ Template:
 - Tests: `pytest -q` in `engine/`; shadow log of the `dwsim-smoke` run on #74.
 - Next / blockers: none from the review; UNIQUAC stays off (D045).
 
+## 2026-12-06 — Claude — top bar on narrow windows
+- Done: at about 850 px the top bar overflowed and hid Run. The app name, engine-status text and view badges now appear only on wider windows, the process name and views shrink first, and Run, units and language stay visible.
+- Tests: `npm test`, `npm run build`; headless Chrome at 850, 1100 and 1440 px.
+- Next / blockers: none.
+
+## 2026-12-06 — Claude — T100 unit input hints
+- Done: every unit type has a "How to specify it" box at the top of the side panel: the inputs that define the unit, plus typical values, common mistakes and textbook sources (Turton, Seider, Towler & Sinnott, Fogler, Felder, Wankat) in a fold-out; EN/TR strings under `hints` (D047).
+- Tests: `npm test` (64, incl. new `hints.test.tsx`) and `npm run build` in `web/`.
+- Next / blockers: T101 property-method suggestion, then T102 design goals.
+
+## 2026-12-06 — Claude — T101 property-method suggestion
+- Done: the Thermodynamics view shows a suggested method with its reason and warnings (electrolytes, water with hydrocarbons, NRTL above 10 bar, polar components with an equation of state, missing binary parameters), a "Suggested" badge on the option and a link to the user guide; *Use …* applies it, nothing changes by itself. Rules in `web/src/thermo/suggest.ts` after Carlson (1996) (D048).
+- Tests: `npm test` (68, incl. new `suggest.test.tsx`: rules, agreement with the examples' EOS/activity family, page behaviour) and `npm run build` in `web/`.
+- Next / blockers: T102 design goals.
+
+## 2026-12-06 — Claude — T102 design goals
+- Done: the empty canvas shows a gallery of four design goals (binary distillation, HDA, cumene, DME) that open their checked examples; with nothing selected, the side panel shows the goal, its key specifications read live from the document and what to check after Run, with reference values from VALIDATION.md (D049).
+- Tests: `npm test` (70, incl. new `goals.test.tsx`) and `npm run build` in `web/`; checked the empty canvas and an opened goal in headless Chrome.
+- Next / blockers: none; more goals can be added in `web/src/goals/goals.ts` with an example and locale text.
+
 ## 2026-12-06 — ChatGPT — T110 UNIFAC and Dortmund UNIFAC
 - Done: enabled original UNIFAC and Dortmund UNIFAC in the reference engine, OPD schema and bilingual property-method selector. Both models use database component-group assignments. Unsupported groups fail with the missing component named.
 - Tests: experimental methanol–water VLE and the ethanol–water azeotrope, group-assignment errors, and selection in the web application.

@@ -13,13 +13,17 @@ Bir özellik yöntemi seçin:
 - **NRTL**: düşük basınçta polar, ideal olmayan sıvılar (alkol–su).
 - **UNIQUAC**: NRTL gibi; molekül boyutu ve yüzeyi (r, q) UNIFAC gruplarından, çift başına iki parametre.
 
+**Önerilen yöntem.** Listenin üstünde uygulama, bileşenlerinize ve basınçlarınıza göre bir yöntem önerir; nedeni ve uyarıları (ör. elektrolitler, su ile hidrokarbonlar, eksik ikili parametreler) gösterilir. Pratik kurallar: hidrokarbonlar ve hafif gazlar → Peng–Robinson; düşük basınçta alkol–su gibi polar sıvılar → NRTL; hafif gazlarla (H₂, CO, CO₂) birlikte polar bileşenler → Peng–Robinson. Seçiminizi asla kendisi değiştirmez; uygulamak için *… kullan* düğmesine basın.
+
 Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değeriniz veya yok → nötr değer). Kendi değerinizi yazabilirsiniz; "veritabanı değerini kullan" geri alır.
 
 ## 3. Akış şeması
 - Paletten üniteleri sürükleyin (veya tıklayın). Akım için bir **çıkışı (sağ)** bir **girişe (sol)** bağlayın.
-- Üniteye tıklayınca yan panelde ayarları görünür. Beslemeye tıklayıp sıcaklık (veya buhar kesri), basınç, debi ve bileşim girin.
+- Üniteye tıklayınca yan panelde ayarları görünür. Üstteki **Nasıl tanımlanır** kutusu üniteyi hangi girdilerin tanımladığını söyler; açınca tipik değerler, sık yapılan hatalar ve ders kitabı kaynakları görünür. Beslemeye tıklayıp sıcaklık (veya buhar kesri), basınç, debi ve bileşim girin.
 - Durum noktası: gri = henüz kontrol edilmedi, içi boş yeşil = girdiler tamam, turuncu = eksik var, kırmızı = hata, dolu yeşil = çözüldü.
 - Delete veya Backspace seçili ünite ya da akımı siler.
+
+**Tasarım hedefleri.** Boş tuval hazır tasarım hedefleri sunar (ikili damıtma, HDA, kümen, DME). *Aç* doğrulanmış bir örnek yükler; hiçbir şey seçili değilken yan panel hedefi, temel spesifikasyonlarını (güncel değerleriyle) ve çalıştırdıktan sonra nelerin kontrol edileceğini gösterir.
 
 ## 4. Çalıştır
 Eksik kalanları, her birine bağlantıyla gösterir. **Çalıştır**'a basın.

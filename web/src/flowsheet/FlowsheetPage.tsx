@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { canConnect } from "@/state/flowsheet";
 import { Palette, DRAG_TYPE } from "./Palette";
+import { GoalGallery } from "@/goals/DesignGoals";
 import { SidePanel } from "./SidePanel";
 import { useSelection } from "@/state/SelectionProvider";
 import { useRun } from "@/state/RunProvider";
@@ -172,13 +173,14 @@ function FlowsheetEditor() {
           <Controls showInteractive={false} />
         </ReactFlow>
         {empty && (
-          <div className="pointer-events-none absolute inset-x-0 top-1/3 mx-auto flex max-w-sm flex-col items-center gap-2 text-center text-sm text-muted">
+          <div className="pointer-events-none absolute inset-x-0 top-[12%] mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted">
             {doc.components.length === 0 && (
               <a href="#/components" className="pointer-events-auto font-medium text-accent hover:underline">
                 {t("flowsheet.start_components")}
               </a>
             )}
             <p>{t("flowsheet.empty_canvas")}</p>
+            <GoalGallery />
           </div>
         )}
       </div>

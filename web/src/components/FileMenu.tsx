@@ -105,7 +105,7 @@ export function ProcessName() {
       defaultValue={doc.name}
       onBlur={(e) => dispatch({ type: "set_name", name: e.target.value })}
       onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-      className="w-44 truncate rounded-sm border border-transparent bg-transparent px-1.5 py-0.5 text-sm text-muted hover:border-border focus:border-border-strong focus:text-text"
+      className="w-24 min-w-0 truncate rounded-sm lg:w-44 border border-transparent bg-transparent px-1.5 py-0.5 text-sm text-muted hover:border-border focus:border-border-strong focus:text-text"
     />
   );
 }

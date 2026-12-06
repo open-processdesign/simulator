@@ -12,6 +12,7 @@ import { fileName } from "@/state/persistence";
 import { downloadText, resultsCsv } from "./csv";
 import { ProfileCharts } from "./ProfileChart";
 import { TraceSection } from "./TraceView";
+import { AssignmentBuilder, AssignmentCheck } from "@/assignment/AssignmentViews";
 
 /** Step 5: stream table, unit results and messages of the last run. */
 export function ResultsPage() {
@@ -49,6 +50,8 @@ export function ResultsPage() {
           <RunButton size="sm" />
         </div>
       </div>
+
+      {doc.assignment && <AssignmentCheck doc={doc} results={run.state === "done" && !stale ? run.results : null} />}
 
       {run.state === "idle" && <p className="text-muted">{t("pages.results.empty")}</p>}
       {run.state === "running" && <p className="text-muted">{t("run.running")}</p>}
@@ -103,6 +106,8 @@ export function ResultsPage() {
                   ))}
                 </div>
               </section>
+
+              {!doc.assignment && !stale && run.converged && <AssignmentBuilder doc={doc} results={run.results} />}
 
               {run.results.traces && Object.keys(run.results.traces).length > 0 && (
                 <TraceSection traces={run.results.traces} doc={doc} />

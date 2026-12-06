@@ -38,7 +38,8 @@ export function FlowsheetPage() {
 
 function FlowsheetEditor() {
   const { t } = useTranslation();
-  const { doc, dispatch, readOnly } = useFlowsheet();
+  const { doc, dispatch, readOnly: shared } = useFlowsheet();
+  const readOnly = shared || !!doc.assignment; // structure is fixed in a shared view and in an assignment
   const issues = useIssues(doc);
   const flow = useReactFlow();
   const wrapper = useRef<HTMLDivElement>(null);
@@ -163,7 +164,7 @@ function FlowsheetEditor() {
           onEdgeClick={(_, edge) => setSelection({ kind: "stream", id: edge.id })}
           onPaneClick={() => setSelection(null)}
           deleteKeyCode={readOnly ? null : ["Delete", "Backspace"]}
-          nodesDraggable={!readOnly}
+          nodesDraggable={!shared}
           nodesConnectable={!readOnly}
           fitView
           fitViewOptions={{ maxZoom: 1, padding: 0.3 }}

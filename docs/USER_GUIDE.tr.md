@@ -40,6 +40,8 @@ Sağ üstte birim seti (SI, Metrik, İngiliz) ve dil (English, Türkçe) seçili
 ## Dosyalar
 **Dosya → Dosya olarak kaydet** prosesinizi `.opd.json` olarak saklar; **Dosya → Aç…** geri yükler. **Dosya → Örnekler** hazır prosesler içerir. Son prosesiniz bu tarayıcıda da tutulur.
 
+**Dosya → Linkle paylaş…** prosesin tamamını bir linke koyar; hesap gerekmez, hiçbir şey yüklenmez. *Salt okunur* (alan kişi inceleyip çalıştırabilir) veya *Düzenlenebilir kopya* seçin. Sonuçlar linkte yoktur; alan kişi Çalıştır'a basar. Salt okunur link açılınca kendi taslağınız korunur; **Düzenlenebilir kopya yap** paylaşılan prosesi taslağınız yapar. Çok büyük proseslerin linki uzun olur: bunun yerine dosyayı gönderin.
+
 ## Mevcut üniteler
 Besleme, ürün, karıştırıcı, ayırıcı, flaş, ısıtıcı/soğutucu, ısı değiştirici, vana, pompa, kompresör, dönüşüm reaktörü, CSTR, PFR, denge reaktörü, kısa yol kolonu (FUG), distilasyon kolonu (rigorous). Geri döngüler otomatik çözülür.
 

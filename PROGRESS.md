@@ -414,3 +414,8 @@ Template:
 - Added imported flowsheet studies with Set, bounded Adjust, simultaneous design targets and a sensitivity table. Each trial uses the reference sequential solver, including recycles.
 - Verified Set cycle detection, valid and unreachable targets, simultaneous targets and failed sensitivity rows.
 - **Next / blockers:** Review #86 before starting T115. Study definitions are entered in the OPD document. Results appear in the web UI.
+
+## 2026-12-06 — Claude — T133 share by link
+- Done: *File → Share by link…* builds a link with the compressed process in the URL fragment, read-only or as an editable copy, with a copy button and a long-link note (`web/src/state/share.ts`, `SharePanel`, `ShareBanner`). Opening a link: read-only view with a banner and *Make an editable copy*, or an editable copy; a damaged link shows an error. The draft in the browser is never overwritten without asking (D051). Done before T131 because instructor mode depends on it.
+- Tests: `npm test` (80, incl. new `share.test.tsx`: round trip without results, damaged and unknown-version payloads, fragment parsing, read-only opening keeps the draft, editable copy, disabled inputs, share panel links) and `npm run build` in `web/`.
+- Next / blockers: T131 instructor mode (assignment links can reuse this encoding).

@@ -7,6 +7,7 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { downloadDocument, parseDocument } from "@/state/persistence";
 import { useSelection } from "@/state/SelectionProvider";
 import { cn } from "@/lib/utils";
+import { SharePanel } from "./SharePanel";
 
 /** File menu: new, open, save, and the example gallery. Files are OPD JSON (`.opd.json`). */
 export function FileMenu() {
@@ -14,6 +15,7 @@ export function FileMenu() {
   const { doc, dispatch } = useFlowsheet();
   const { setSelection } = useSelection();
   const [open, setOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -73,6 +75,7 @@ export function FileMenu() {
           <button role="menuitem" type="button" className={item} onClick={() => replace(emptyFlowsheet(t("file.untitled")))}>{t("file.new")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => fileInput.current?.click()}>{t("file.open")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { downloadDocument(doc); setOpen(false); }}>{t("file.save")}</button>
+          <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); setSharing(true); }}>{t("share.menu")}</button>
           <div className="my-1 border-t border-border" />
           <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-subtle">{t("file.examples")}</p>
           {EXAMPLES.map((ex) => (
@@ -83,6 +86,7 @@ export function FileMenu() {
           ))}
         </div>
       )}
+      {sharing && <SharePanel onClose={() => setSharing(false)} />}
       <input ref={fileInput} type="file" accept=".json,application/json" className="hidden" aria-label={t("file.open")} onChange={onFile} />
       {error && (
         <p role="alert" className="absolute left-0 top-9 z-50 w-72 rounded-md border border-error bg-surface p-2 text-xs text-error">
@@ -97,9 +101,10 @@ export function FileMenu() {
 /** Process name, editable in place (top bar). */
 export function ProcessName() {
   const { t } = useTranslation();
-  const { doc, dispatch } = useFlowsheet();
+  const { doc, dispatch, readOnly } = useFlowsheet();
   return (
     <input
+      readOnly={readOnly}
       key={doc.name}
       aria-label={t("file.process_name")}
       defaultValue={doc.name}

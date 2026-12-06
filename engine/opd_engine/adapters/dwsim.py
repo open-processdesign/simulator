@@ -10,7 +10,7 @@ The adapter supports material recycle loops and these units: feed, product, mixe
 (temperature or vapour-fraction spec, optional pressure drop), valve, flash (pressure or
 pressure drop with temperature, duty or vapour fraction), pump, compressor, conversion reactor
 (adiabatic, specified outlet temperature or specified duty), a single gas-phase equilibrium reaction
-at specified outlet temperature, and specified-duty,
+(adiabatic or specified outlet temperature), and specified-duty,
 specified-UA or outlet-temperature heat exchangers. Anything else is reported as `unsupported_unit` /
 `unsupported_spec` before a solve, so the caller can fall back to `reference`.
 
@@ -65,7 +65,7 @@ _SPECS: dict[str, frozenset[str]] = {
     "valve": frozenset({"pressure", "pressure_drop"}),
     "flash": _FLASH_THERMAL_SPECS | _FLASH_PRESSURE_SPECS,
     "conversion_reactor": frozenset({"duty", "temperature", "pressure_drop"}),
-    "equilibrium_reactor": frozenset({"temperature", "pressure_drop"}),
+    "equilibrium_reactor": frozenset({"duty", "temperature", "pressure_drop"}),
     "pump": frozenset({"pressure", "pressure_increase", "efficiency"}),
     "compressor": frozenset({"pressure", "pressure_increase", "efficiency"}),
     "heat_exchanger": (_HX_THERMAL_SPECS
@@ -398,8 +398,14 @@ def _check_conversion_reactor(u: Unit, components: set[str]) -> list[Issue]:
 
 def _check_equilibrium_reactor(u: Unit, components: set[str]) -> list[Issue]:
     issues = []
-    if "temperature" not in u.specs:
-        issues.append(_issue("missing_spec", "unit", u.id, target=u.id, spec="temperature", type=u.type))
+    thermal = sorted(u.specs.keys() & {"duty", "temperature"})
+    if not thermal:
+        issues.append(_issue("missing_spec", "unit", u.id, target=u.id, spec="temperature / duty", type=u.type))
+    elif len(thermal) > 1:
+        issues.append(_issue("conflicting_specs", "unit", u.id, target=u.id, specs=thermal))
+    elif "duty" in u.specs and u.specs["duty"].value != 0.0:
+        issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id, spec="duty",
+                             type=u.type, engine="dwsim"))
     if u.options.get("phase", "gas") != "gas":
         issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id, spec="phase",
                              type=u.type, engine="dwsim"))

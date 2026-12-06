@@ -349,3 +349,9 @@ Template:
 - Tests: fake-server coverage checks the reaction basis, duty mapping, gas-phase outlet requirement, and rejection of unsupported modes. The pinned-image workflow checks the water-gas shift against the reference engine.
 - PR: #71, stacked on #70.
 - Next / blockers: extend equilibrium support to additional reaction sets, temperature modes and phases only after corresponding shadow checks. Other reactor types, columns, exchanger geometry and binary parameters remain in T92.
+
+## 2026-12-06 — ChatGPT — T92N adiabatic gas-phase equilibrium reactor
+- Done: accepts a zero-duty gas-phase equilibrium specification and uses the native adiabatic mode. It reports the solved outlet temperature and checks the component balance before reporting the single reaction extent.
+- Tests: unit tests cover zero duty, conflicting thermal specifications and unsupported nonzero duty. The pinned-image workflow compares the adiabatic water-gas shift against the reference solver at the same outlet pressure and checks both engines' overall molar balance.
+- PR: #72, stacked on #71.
+- Next / blockers: validate additional reactions, nonzero duties and liquid-phase models separately. Other reactor types, columns, exchanger geometry and binary parameters remain in T92.

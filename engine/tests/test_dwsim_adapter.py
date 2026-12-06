@@ -241,6 +241,31 @@ def test_dwsim_equilibrium_reactor_rejects_modes_outside_its_capabilities(option
     assert server.calls == []
 
 
+@pytest.mark.parametrize(("specs", "error"), [
+    ({"duty": q(0, "W")}, None),
+    ({"duty": q(150, "W")}, "unsupported_spec"),
+    ({"temperature": q(350, "K"), "duty": q(0, "W")}, "conflicting_specs"),
+    ({}, "missing_spec"),
+])
+def test_dwsim_equilibrium_reactor_adiabatic_specification(specs, error):
+    ad, server = engine()
+    server.vapour_fraction = 1.0
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": specs,
+                  "options": {"reactions": [{"stoichiometry": {"toluene": -1, "benzene": 1}}]}})
+    result = ad.simulate(case)
+    if error is not None:
+        assert not result.converged
+        assert error in errors(result.issues)
+        assert server.calls == []
+        return
+    assert result.converged, result.issues
+    assert server.tool("dwsim_unitop_set")[0]["properties"]["ReactorOperationMode"] == "Adiabatic"
+    assert not server.tool("dwsim_stream_add_energy")
+    assert not server.tool("dwsim_unitop_get_results")
+    reactor = result.document["results"]["units"]["R-1"]
+    assert reactor["duty"] == q(0, "W") and reactor["temperature"] == q(350, "K")
+
+
 @pytest.mark.parametrize(("thermal", "kind", "props", "energy_port"), [
     ({"duty": q(2500.0, "W")}, "Heater", {"CalcMode": "HeatAdded", "DeltaQ": 2.5}, "energy_feed"),
     ({"duty": q(-2500.0, "W")}, "Cooler", {"CalcMode": "HeatRemoved", "DeltaQ": 2.5}, "energy_product"),

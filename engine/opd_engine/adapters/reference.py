@@ -142,6 +142,10 @@ _SI = {
     "efficiency": {"1", "-", ""},
     "shaft_design_factor": {"1", "-", ""},
     "driver_efficiency": {"1", "-", ""},
+    "valve_diameter": {"m"},
+    "valve_fl": {"1", "-", ""},
+    "valve_fd": {"1", "-", ""},
+    "valve_xt": {"1", "-", ""},
     "hot_outlet_temperature": {"K"},
     "cold_outlet_temperature": {"K"},
     "hot_pressure_drop": {"Pa"},
@@ -179,6 +183,7 @@ _COLUMN_SIZING = {"trays": ("column_vapor_velocity", "column_tray_spacing", "col
                   "packing": ("column_vapor_velocity", "column_hetp")}
 _DRIVER_UNITS = ("pump", "compressor", "polytropic_compressor", "multistage_compressor")
 _DRIVER_SPECS = ("shaft_design_factor", "driver_efficiency")
+_VALVE_SPECS = ("valve_diameter", "valve_fl", "valve_fd")
 
 # Interaction-parameter tables shipped with `thermo` (ChemSep, public domain data).
 _KIJ_TABLE = {"PR": "ChemSep PR"}
@@ -1096,6 +1101,21 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         issues += _one_of(u, ("pressure", "pressure_drop"), required=t != "heater")
         if t in ("heater", "flash"):
             issues += _one_of(u, ("temperature", "duty", "vapor_fraction"), required=True)
+        if t == "valve":
+            mode = u.options.get("valve_sizing", "none")
+            if mode in ("liquid", "gas"):
+                fields = (*_VALVE_SPECS, "valve_xt") if mode == "gas" else _VALVE_SPECS
+                for name in fields:
+                    spec = u.specs.get(name)
+                    maximum = None if name == "valve_diameter" else 1
+                    if spec is None:
+                        issues.append(_missing("unit", u.id, name))
+                    elif not (math.isfinite(spec.value) and spec.value > 0
+                              and (maximum is None or spec.value <= maximum)):
+                        issues.append(_error("out_of_range", "unit", u.id, target=u.id,
+                                             spec=name, min=0, max=maximum))
+            elif mode != "none":
+                issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="valve_sizing"))
         if t == "flash" and u.options.get("vessel_sizing") is True:
             for name in _VESSEL_SIZING:
                 spec = u.specs.get(name)
@@ -1577,11 +1597,68 @@ def _solve_valve(u, inlets, outs, th, fs):
         return {"out": _empty(feed.T, P)}, {}
     out = _scaled(th.flash(feed.zs, P=P, H=feed.H), feed.F)  # type: ignore[arg-type]
     return {"out": out}, {
+        **_valve_rating(u, feed, out, th),
         "temperature": _q(out.T, "K"),
         "pressure": _q(P, "Pa"),
         "pressure_drop": _q(feed.P - P, "Pa"),
         "vapor_fraction": _q(out.VF, "1"),
     }
+
+
+def _valve_rating(u: Unit, feed: _State, out: _State, th: _Thermo) -> dict[str, Any]:
+    """IEC 60534 line-size control valve, with positive pressure drop and a single-phase inlet."""
+    mode = u.options.get("valve_sizing", "none")
+    if mode == "none":
+        return {}
+    from fluids.constants import R
+    from fluids.control_valve import size_control_valve_g, size_control_valve_l
+
+    def unavailable(code: str) -> dict[str, Any]:
+        return {_WARNINGS: [_issue(Severity.WARNING, code, "unit", u.id, target=u.id)]}
+
+    if feed.P <= out.P:
+        return unavailable("valve_sizing_pressure")
+    if feed.VF is None or (mode == "gas" and feed.VF < 1 - 1e-8) or (mode == "liquid" and feed.VF > 1e-8):
+        return unavailable("valve_sizing_phase")
+
+    diameter, fl, fd = (u.specs[name].value for name in _VALVE_SPECS)
+    args = dict(P1=feed.P, P2=out.P, D1=diameter, D2=diameter, d=diameter, FL=fl, Fd=fd, full_output=True)
+    try:
+        state = th.flash_raw(feed.zs, T=feed.T, P=feed.P)
+        if mode == "gas":
+            gas = state.liquid0 if _supercritical(state) else state.gas
+            q_standard = feed.F * R * 273.15 / 101325
+            gamma, compressibility, viscosity = gas.Cp() / gas.Cv(), gas.Z(), gas.mu()
+            if not all(math.isfinite(v) and v > 0 for v in (gamma, compressibility, viscosity)):
+                return unavailable("valve_sizing_properties")
+            result = size_control_valve_g(
+                T=feed.T, MW=gas.MW(), mu=viscosity, gamma=gamma, Z=compressibility, Q=q_standard,
+                xT=u.specs["valve_xt"].value, **args,
+            )
+        else:
+            active = [i for i, z in enumerate(feed.zs) if z > 1e-12]
+            if len(active) != 1:
+                return unavailable("valve_sizing_pure_liquid")
+            i = active[0]
+            liquid = state.liquid0
+            psat = th.props.VaporPressures[i](feed.T)
+            pc = th.constants.Pcs[i]
+            viscosity = liquid.mu()
+            volume = liquid.V()
+            if not all(math.isfinite(v) and v > 0 for v in (psat, pc, viscosity, volume)) or psat >= pc:
+                return unavailable("valve_sizing_properties")
+            result = size_control_valve_l(
+                rho=liquid.rho_mass(), Psat=psat, Pc=pc, mu=viscosity, Q=feed.F * volume, **args,
+            )
+        kv = float(result["Kv"])
+    except (AttributeError, ArithmeticError, KeyError, TypeError, ValueError):
+        return unavailable("valve_sizing_properties")
+    if result.get("warning") or not math.isfinite(kv) or kv <= 0:
+        return unavailable("valve_sizing_properties")
+    rating = {"valve_kv": _q(kv / 3600, "m3/s")}
+    if result["choked"]:
+        rating.update(unavailable("valve_sizing_choked"))
+    return rating
 
 
 def _solve_flash(u, inlets, outs, th, fs):

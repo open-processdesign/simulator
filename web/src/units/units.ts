@@ -8,7 +8,7 @@ export const UNIT_SETS: UnitSet[] = ["SI", "METRIC", "ENGLISH"];
 export type Kind =
   | "temperature" | "temperature_difference" | "pressure" | "pressure_difference"
   | "molar_flow" | "power" | "ua" | "fraction" | "number" | "volume" | "time" | "molar_energy"
-  | "length" | "diameter" | "area" | "htc" | "fouling" | "velocity" | "conductivity";
+  | "length" | "diameter" | "area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient";
 
 type Conversion = { unit: string; toDisplay: (si: number) => number; fromDisplay: (v: number) => number; digits: number };
 
@@ -44,6 +44,7 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   velocity: { SI: id("m/s", 3), METRIC: id("m/s", 3), ENGLISH: scale("ft/s", 3.280839895, 3) },
   conductivity: { SI: id("W/(m·K)", 2), METRIC: id("W/(m·K)", 2), ENGLISH: scale("Btu/(h·ft·°F)", 0.5777893165, 2) },
   number: { SI: id("–", 2), METRIC: id("–", 2), ENGLISH: id("–", 2) },
+  valve_flow_coefficient: { SI: scale("m³/h", 3600, 3), METRIC: scale("m³/h", 3600, 3), ENGLISH: scale("m³/h", 3600, 3) },
 };
 
 const KIND_BY_NAME: Record<string, Kind> = {
@@ -87,6 +88,11 @@ const KIND_BY_NAME: Record<string, Kind> = {
   driver_efficiency: "fraction",
   rated_shaft_power: "power",
   rated_driver_input_power: "power",
+  valve_diameter: "diameter",
+  valve_fl: "fraction",
+  valve_fd: "fraction",
+  valve_xt: "fraction",
+  valve_kv: "valve_flow_coefficient",
   vessel_retention_time: "time",
   vessel_height_ratio: "number",
   vessel_liquid_level: "fraction",

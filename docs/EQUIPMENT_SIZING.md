@@ -20,6 +20,6 @@ For a single-phase E-shell with equal segmental baffle spacing, the optional she
 
 To estimate driver load, enter a shaft design factor of at least 1 and a driver efficiency greater than 0 and at most 1. Rated shaft power is the solved equipment shaft power multiplied by the design factor. Rated driver input power is the rated shaft power divided by the driver efficiency. This applies to pumps and isentropic, polytropic and intercooled compressors. The calculation uses the specified operating point. Motor nameplate selection and the operating envelope require equipment data.
 
-## Control valve sizing (T118E)
+## Control valve flow coefficient (T118E)
 
-In progress.
+Choose pure liquid or gas service and enter the valve and line diameter, the liquid pressure recovery factor FL, the valve style modifier Fd and, for gas, the pressure drop ratio factor xT. Use factors supplied for the intended trim and travel. The IEC 60534 calculation uses one diameter for the valve and the adjacent pipe. Gas volumetric flow is referred to 273.15 K and 101325 Pa. The result is the required metric Kv as m³/h of reference water. The simulator flags a choked regime and retains the isenthalpic valve balance. Multiphase inlet service, liquid mixtures, reducers and vendor trim selection are outside the model. [fluids control valve documentation and IEC examples](https://fluids.readthedocs.io/fluids.control_valve.html)

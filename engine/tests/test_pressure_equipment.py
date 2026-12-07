@@ -105,3 +105,45 @@ def test_driver_sizing_requires_two_valid_design_parameters(factor, efficiency, 
     result = ENGINE.simulate(pressure_case("compressor", specs))
     assert not result.converged
     assert any(issue.code == issue_code for issue in result.issues)
+
+
+def valve_case(mode, diameter, fl, fd, p_out, xt=None, **feed):
+    specs = {"pressure": q(p_out, "Pa"), "valve_diameter": q(diameter, "m"),
+             "valve_fl": q(fl, "1"), "valve_fd": q(fd, "1")}
+    if xt is not None:
+        specs["valve_xt"] = q(xt, "1")
+    doc = pressure_case("valve", specs, **feed)
+    doc["units"][1]["options"] = {"valve_sizing": mode}
+    return doc
+
+
+def test_water_valve_matches_iec_globe_valve_example():
+    # IEC 60534-2-1 example 1: water at 90 °C, 0.1 m³/s, 680 to 220 kPa.
+    doc = valve_case("liquid", 0.15, 0.9, 0.46, 220000, component="water",
+                     pressure=680000, temperature=363.15, flow=0.1 * 965.4 / 0.01801528)
+    result = simulate(doc)
+    assert result["units"]["E"]["valve_kv"]["value"] * 3600 == pytest.approx(164.9955, rel=0.015)
+    doc["units"][1]["options"] = {}
+    plain = simulate(doc)
+    assert result["streams"]["out"] == plain["streams"]["out"]
+    assert "valve_kv" not in plain["units"]["E"]
+
+
+def test_gas_valve_matches_choked_nitrogen_flow_equation():
+    p1, temperature, flow, xt = 400000, 300.0, 10.0, 0.7
+    doc = valve_case("gas", 0.05, 0.9, 0.46, 50000, xt=xt, pressure=p1, temperature=temperature, flow=flow)
+    result = ENGINE.simulate(doc)
+    assert result.converged, result.issues
+    # IEC turbulent choked gas coefficient with ideal nitrogen, gamma ≈ 1.4 and Y = 2/3.
+    q_std_h = flow * 8.314462618 * 273.15 / 101325 * 3600
+    expected = q_std_h / (24.6 * p1 / 1000 * (2 / 3)) * math.sqrt(28.0134 * temperature / xt)
+    assert result.document["results"]["units"]["E"]["valve_kv"]["value"] * 3600 == pytest.approx(expected, rel=0.01)
+    assert any(issue.code == "valve_sizing_choked" for issue in result.issues)
+
+
+def test_valve_phase_mismatch_only_skips_sizing():
+    doc = valve_case("liquid", 0.05, 0.9, 0.46, 50000)
+    result = ENGINE.simulate(doc)
+    assert result.converged
+    assert "valve_kv" not in result.document["results"]["units"]["E"]
+    assert any(issue.code == "valve_sizing_phase" for issue in result.issues)

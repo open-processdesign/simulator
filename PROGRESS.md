@@ -572,3 +572,9 @@ Template:
 - Tests: The binary stage matches the fitted experimental tie line. The three-stage ethanol case closes component balances and increases transfer to the lighter phase.
 - PR: #108.
 - Next / blockers: Review T116A–C. Start T118 with vertical separator sizing.
+
+## 2026-12-07 — Claude — T116 review
+
+- Done: Reviewed and merged Codex's T116A–C (#106, #107, #108). Stacked branches were updated by merging main (no force-push); merged trees matched the reviewed heads. Marked T116 done and accepted D063, D064.
+- Tests: 378 engine tests and 109 web tests passed locally on the T116C head; CI green on each PR.
+- Next / blockers: T118A (Codex, draft #109), then T119.

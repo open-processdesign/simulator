@@ -149,6 +149,7 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
       {unit.type === "equilibrium_reactor" && <EquilibriumEditor unit={unit} />}
       {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}
       {unit.type === "heat_exchanger" && <ZonesEditor unit={unit} />}
+      {unit.type === "flash" && <VesselSizingEditor unit={unit} />}
       </fieldset>
 
       {own && (
@@ -608,6 +609,29 @@ function EquilibriumEditor({ unit }: { unit: Unit }) {
 }
 
 /** Number of equal-duty zones of a heat exchanger (engine default 10; phase changes add zones). */
+function VesselSizingEditor({ unit }: { unit: Unit }) {
+  const { t } = useTranslation();
+  const { dispatch } = useFlowsheet();
+  const enabled = unit.options?.vessel_sizing === true;
+  const fields = ["vessel_k_factor", "vessel_retention_time", "vessel_height_ratio", "vessel_liquid_level"];
+  return (
+    <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
+      <legend className="px-1 text-sm font-semibold">{t("flowsheet.vessel_sizing.label")}</legend>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={enabled} className="accent-[var(--opd-accent)]"
+          onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { vessel_sizing: e.target.checked } })} />
+        {t("flowsheet.vessel_sizing.enable")}
+      </label>
+      {enabled && fields.map((name) => (
+        <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)} name={name}
+          value={unit.specs?.[name]?.value}
+          onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
+            quantity: value === null ? null : { value, unit: specUnit(name) || "1" } })} />
+      ))}
+    </fieldset>
+  );
+}
+
 function ZonesEditor({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
   const { dispatch } = useFlowsheet();

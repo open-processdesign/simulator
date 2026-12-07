@@ -77,6 +77,19 @@ export interface FlowsheetStudy {
   sensitivity?: { variable: StudyVariable; values: number[]; observe: StudyVariable[] };
 }
 
+export interface EconomicsInputs {
+  currency?: string;
+  reference_purchase_cost?: number;
+  reference_cepci?: number;
+  estimate_cepci?: number;
+  installation_factor?: number;
+  other_capex?: number;
+  annual_opex?: number;
+  annual_revenue?: number;
+  operating_years?: number;
+  discount_rate?: number;
+}
+
 export interface Flowsheet {
   format: "opd-flowsheet";
   version: "0.1";
@@ -87,6 +100,7 @@ export interface Flowsheet {
   units: Unit[];
   streams: Stream[];
   study?: FlowsheetStudy;
+  economics?: EconomicsInputs;
   results?: Record<string, unknown>;
   /** Instructor mode (T131): inputs the student enters and results checked within a tolerance. */
   assignment?: import("@/assignment/assignment").Assignment;

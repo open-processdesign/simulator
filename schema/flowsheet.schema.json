@@ -94,6 +94,22 @@
         "sensitivity": { "$ref": "#/$defs/sensitivitySpec" }
       }
     },
+    "economics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "currency": { "type": "string" },
+        "reference_purchase_cost": { "type": "number" },
+        "reference_cepci": { "type": "number" },
+        "estimate_cepci": { "type": "number" },
+        "installation_factor": { "type": "number" },
+        "other_capex": { "type": "number" },
+        "annual_opex": { "type": "number" },
+        "annual_revenue": { "type": "number" },
+        "operating_years": { "type": "number" },
+        "discount_rate": { "type": "number" }
+      }
+    },
     "results": {
       "type": "object",
       "additionalProperties": false,

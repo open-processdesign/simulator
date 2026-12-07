@@ -49,9 +49,9 @@ export type RunState =
   | { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; input: string }
   | { state: "failed"; error: string };
 
-/** What a run depends on: the process data, not the canvas layout or old results. */
+/** Process data used to identify the input to a simulation run. */
 export function runInput(doc: Flowsheet): string {
-  const { results: _r, layout: _l, ...rest } = doc;
+  const { results: _r, layout: _l, economics: _e, ...rest } = doc;
   return JSON.stringify(rest);
 }
 

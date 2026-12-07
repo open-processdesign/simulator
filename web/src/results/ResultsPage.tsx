@@ -14,6 +14,7 @@ import { downloadText, resultsCsv } from "./csv";
 import { ProfileCharts } from "./ProfileChart";
 import { StudyTables } from "./StudyTables";
 import { PinchSection } from "./PinchSection";
+import { EconomicsSection } from "./EconomicsSection";
 import { processHeatLoads } from "./pinch";
 import { TraceSection } from "./TraceView";
 import { AssignmentBuilder, AssignmentCheck } from "@/assignment/AssignmentViews";
@@ -67,6 +68,8 @@ export function ResultsPage() {
       {run.state === "idle" && <p className="text-muted">{t("pages.results.empty")}</p>}
       {run.state === "running" && <p className="text-muted">{t("run.running")}</p>}
       {run.state === "failed" && <p role="alert" className="text-error">{t("results.engine_error", { error: run.error })}</p>}
+
+      {!doc.assignment && <EconomicsSection />}
 
       {run.state === "done" && (
         <>

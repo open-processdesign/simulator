@@ -36,6 +36,15 @@ def test_load_accepts_json_string():
     assert load(FLASH.read_text()).name == "Benzene-toluene flash drum"
 
 
+def test_optional_economics_assumptions_round_trip_as_a_draft():
+    raw = flash_dict()
+    raw["economics"] = {"currency": "USD", "reference_purchase_cost": 100000, "discount_rate": 0.08}
+    doc = load(raw)
+    assert doc.to_dict() == raw
+    assert check_references(doc) == []
+    jsonschema.validate(doc.to_dict(), SCHEMA)
+
+
 def test_lookup_helpers():
     doc = load(FLASH)
     assert doc.unit("F-101").type == "flash"

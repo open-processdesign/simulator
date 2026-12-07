@@ -592,3 +592,18 @@ def test_uniquac_is_rejected_until_the_dwsim_discrepancy_is_resolved():
     assert not result.converged
     assert "unsupported_thermo" in [i.code for i in result.issues]
     assert not server.tool("dwsim_thermo_set_property_package")
+
+
+def test_custom_binary_parameters_are_rejected_before_solving():
+    ad, server = engine()
+    doc = deepcopy(FLASH)
+    doc["thermo"]["binary_parameters"] = [
+        {"i": "benzene", "j": "toluene", "name": "kij", "value": 0.1, "source": "user"}
+    ]
+
+    result = ad.simulate(doc)
+
+    assert not result.converged
+    assert any(issue.code == "engine_ignores_binary_parameters" and issue.severity is Severity.ERROR
+               for issue in result.issues)
+    assert not server.tool("dwsim_flowsheet_create")

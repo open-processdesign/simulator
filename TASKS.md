@@ -80,7 +80,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T100 | **Unit input hints.** Per unit type: which spec combinations define it, typical ranges, common mistakes; shown in the side panel (EN/TR), with sources. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T101 | **Property-method suggestion.** Rule-based suggestion from component families and conditions, with the reason and a link to the user guide; never changes the choice by itself. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T103 | **Equipment symbols.** Own SVG set in ISO 10628 / P&ID shapes for every unit type; design tokens from `docs/DESIGN_SYSTEM.md` (soft-black strokes, orange selection, status dot); ports at physical positions; light and dark themes. No copied artwork from other products. | – | done (Claude, PR #65) |
-| T103b | **Equipment symbol variants.** Variants per type once the units have the options (total/partial condenser, kettle/thermosiphon reboiler, column with condenser and reboiler drawn, fired heater vs. utility heater). | T103 | done for the options that exist (Claude, maintainer-approved 6 Dec 2026): columns with condenser and reboiler, cooler; partial condenser, reboiler types and fired heater wait for those unit options |
+| T103b | **Equipment symbol variants.** Variants per type once the units have the options (total/partial condenser, kettle/thermosiphon reboiler, column with condenser and reboiler drawn, fired heater vs. utility heater). | T103 | column variants in review (ChatGPT); cooler done; fired heater waits for a fired-heater unit option |
 | T104 | **Canvas-first layout.** Open on the flowsheet canvas; steps (components, thermo, run, results, files) in the top bar; unit specs in a right-side panel or a pop-up at the unit (choose with a mock-up); keep keyboard access and EN/TR. | – | done (Claude, PR #66) |
 | T102 | **Suggested design goals.** A gallery of design goals that open validated templates (HDA, cumene, DME, binary distillation) with the goal, key specs and checks. | T100 | done (Claude, maintainer-approved 6 Dec 2026) |
 
@@ -97,9 +97,9 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T115A | **Partial condenser.** Model an equilibrium vapour distillate and liquid reflux in the rigorous column. | – | done (ChatGPT, PR #96, reviewed by Claude) |
 | T115B | **Multiple feeds.** Accept feeds on independently specified stages of the rigorous column. | T115A | done (ChatGPT, PR #97, reviewed by Claude) |
 | T115C | **Side draws.** Support specified liquid and vapour withdrawals on interior column stages. | T115B | review (ChatGPT), PR #98 |
-| T115D | **Pumparounds.** Verify a controlled liquid side draw, cooler, and return to a separately specified interior stage. | T115C | review (ChatGPT) |
-| T115E | **Reboiler types.** Add reboiler options with explicit equilibrium and hydraulic assumptions. | T115D | review (ChatGPT) |
-| T115F | **Column purity and recovery specs.** Solve a selected column operating variable against a component purity or recovery target. | T115E | review (ChatGPT) |
+| T115D | **Pumparounds.** Verify a controlled liquid side draw, cooler, and return to a separately specified interior stage. | T115C | review (ChatGPT), PR #101 |
+| T115E | **Reboiler types.** Add reboiler options with explicit equilibrium and hydraulic assumptions. | T115D | review (ChatGPT), PR #102 |
+| T115F | **Column purity and recovery specs.** Solve a selected column operating variable against a component purity or recovery target. | T115E | review (ChatGPT), PR #103 |
 | T116 | **Column family 2.** Absorber, stripper, extractive distillation, liquid–liquid extraction column; rate-based model optional later. | T112, T115 | blocked — waiting for the maintainer |
 | T117 | **Pressure equipment.** Expander, polytropic compressor, multistage compressor with intercooling, pipe segment with `fluids` (MIT) pressure drop. | – | done (ChatGPT, PR #89, reviewed by Claude) |
 | T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | blocked — waiting for the maintainer |

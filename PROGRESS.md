@@ -514,3 +514,40 @@ Template:
 - Tests: 359 local engine tests passed. GitHub Actions passed the water-gas-shift shadow run against the pinned DWSIM image.
 - PR: #100.
 - Next / blockers: The pinned MCP does not expose kinetic reaction creation, binary interaction setters, shell-and-tube geometry fields, shortcut-column key fields or rigorous-column stage setters.
+
+## 2026-12-07 — ChatGPT — T115C
+
+- Done: The rigorous column accepts specified liquid and vapour side draws on interior stages. The editor displays the stage and molar rate fields for connected draws.
+- Tests: 359 engine tests and 105 web tests passed locally, including stage and overall material and energy balances. TypeScript check passed.
+- PR: #98.
+- Next / blockers: Verify a cooler pumparound with the existing recycle solver (T115D).
+
+## 2026-12-07 — ChatGPT — T115D
+
+- Done: Verified a liquid pumparound using the rigorous column side draw, a cooler and an interior return feed. Documented how to build it in both guides.
+- Tests: The benzene–toluene regression verifies the recirculation rate, cooler temperature drop, and overall component and energy balances.
+- Next / blockers: T115E reboiler options.
+
+## 2026-12-07 — ChatGPT — T115E
+
+- Done: Added kettle and thermosiphon reboiler choices. The thermosiphon reports circulation and liquid return from a specified equilibrium outlet vapour fraction.
+- Tests: Verified the circulation balance, agreement with the base equilibrium limit, validation of the fraction, and editing in the flowsheet.
+- Next / blockers: T115F purity and recovery specifications. Natural-circulation hydraulic sizing requires the geometry and elevation of the circuit.
+
+## 2026-12-07 — ChatGPT — T115F
+
+- Done: Added a rigorous column design target. Purity solves for reflux at fixed distillate rate. Recovery solves for distillate rate at fixed reflux. Both support a chosen component and either main product.
+- Tests: Both design modes recover known operating points. The engine rejects an unbracketed target and the editor can save the specification.
+- Next / blockers: Review T115C–F in order. T116 still depends on T115 review and the scheduled scope for column family 2.
+
+## 2026-12-07 — ChatGPT — T103b
+
+- Done: Added rigorous-column symbol variants for a partial condenser, a thermosiphon reboiler, and both together. The canvas and report figure select the same variant and preserve the existing stream handle positions.
+- Tests: Symbol variant selection, rendered SVG, and port geometry tests.
+- Next / blockers: A fired-heater variant requires a fired-heater unit option.
+
+## 2026-12-07 — Claude — review of ChatGPT's T92Q, T115C–F and T103b work
+- Done: reviewed and merged #98 (T115C side draws), #101 (T115D pumparound), #102 (T115E reboiler types), #103 (T115F purity/recovery targets), #105 (T103b column symbol variants) and #100 (T92Q DWSIM Gibbs reactor). Checked the side-draw component and energy balances in `column.py` by hand. D059–D062 accepted; T115 is done.
+- Tests: `pytest -q` in `engine/` (363) and `npm test` (108) plus `tsc` in `web/` on the stack head; CI `test` and DWSIM `smoke` green.
+- PR: #100 (this entry rides on its merge of `main`).
+- Next / blockers: draft #104 (T92R ideal-liquid DWSIM reaction duty) stays open: DWSIM duty −87.0 kW vs reference −37.3 kW, traced to liquid enthalpies; needs an independent caloric benchmark. Open: T116, T118, T119 (waiting for the maintainer), T110b PSRK, T92 rest.

@@ -82,6 +82,47 @@ describe("side panel", () => {
     expect(currentDoc().units[1].specs?.feed_stage_in2).toEqual({ value: 12, unit: "1" });
   });
 
+  it("sets the outlet vapour fraction for a thermosiphon reboiler", async () => {
+    const user = userEvent.setup();
+    const doc = { ...emptyFlowsheet("column"), units: [{ id: "COL", type: "distillation_column" }] };
+    renderWithApp(<><SidePanel selection={{ kind: "unit", id: "COL" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);
+    const reboiler = screen.getByRole("combobox", { name: "Reboiler type" });
+    expect(reboiler).toHaveValue("kettle");
+    await user.selectOptions(reboiler, "thermosiphon");
+    await user.type(screen.getByRole("textbox", { name: "Reboiler outlet vapour fraction" }), "0.2{Enter}");
+    expect(currentDoc().units[0].options?.reboiler_type).toBe("thermosiphon");
+    expect(currentDoc().units[0].specs?.reboiler_vapor_fraction).toEqual({ value: 0.2, unit: "1" });
+  });
+
+  it("sets a column purity target in place of a fixed reflux ratio", async () => {
+    const user = userEvent.setup();
+    const doc = { ...emptyFlowsheet("column"), units: [{ id: "COL", type: "distillation_column" }],
+      components: [{ id: "benzene", name: "Benzene", cas: "71-43-2" }] };
+    renderWithApp(<><SidePanel selection={{ kind: "unit", id: "COL" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);
+    await user.selectOptions(screen.getByRole("combobox", { name: "Specification mode" }), "purity");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Target component" }), "benzene");
+    await user.type(screen.getByRole("textbox", { name: "Target fraction" }), "0.9{Enter}");
+    expect(screen.queryByRole("textbox", { name: "Reflux ratio" })).toBeNull();
+    expect(currentDoc().units[0].options).toMatchObject({ column_target_metric: "purity", column_target_component: "benzene" });
+    expect(currentDoc().units[0].specs?.column_target_fraction).toEqual({ value: 0.9, unit: "1" });
+  });
+
+  it("sets the stage and rate for a connected side draw", async () => {
+    const user = userEvent.setup();
+    const doc = { ...emptyFlowsheet("column"),
+      units: [{ id: "COL", type: "distillation_column" }, { id: "P", type: "product" }],
+      streams: [{ id: "S1", from: { unit: "COL", port: "liquid_side_draw" }, to: { unit: "P", port: "in" } }],
+    };
+    renderWithApp(<><SidePanel selection={{ kind: "unit", id: "COL" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);
+    await user.type(screen.getByRole("textbox", { name: "Liquid draw stage" }), "14{Enter}");
+    await user.type(screen.getByRole("textbox", { name: "Liquid draw rate" }), "7{Enter}");
+    expect(currentDoc().units[0].specs).toMatchObject({
+      liquid_side_draw_stage: { value: 14, unit: "1" },
+      liquid_side_draw_rate: { value: 7, unit: "mol/s" },
+    });
+    expect(screen.queryByRole("textbox", { name: "Vapour draw rate" })).toBeNull();
+  });
+
   it("edits flash specs as exclusive choices", async () => {
     const user = userEvent.setup();
     renderWithApp(<><SidePanel selection={{ kind: "unit", id: "F-1" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, flashDrum());

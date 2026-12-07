@@ -17,7 +17,7 @@ import pytest
 pytest.importorskip("thermo")
 
 from opd_engine import adapter  # noqa: E402
-from opd_engine.adapters.column import ColumnFeed, solve_column  # noqa: E402
+from opd_engine.adapters.column import ColumnDraw, ColumnFeed, solve_column  # noqa: E402
 from opd_engine.adapters.reference import ReferenceAdapter, _Thermo  # noqa: E402
 from opd_engine.models import load  # noqa: E402
 
@@ -235,3 +235,132 @@ def test_stage_profiles_are_stored_in_the_results():
     schema = json.loads((ROOT / "schema" / "flowsheet.schema.json").read_text(encoding="utf-8"))
     jsonschema.validate(result.document, schema)
     assert load(result.document).results.profiles["T-1"].axis.name == "stage"
+
+
+def test_column_with_liquid_and_vapour_side_draws_closes_material_and_energy_balances():
+    doc = column_doc(options={"condenser_type": "partial"})
+    side_products = {"liquid_side_draw": ColumnDraw(14, 7, False),
+                     "vapor_side_draw": ColumnDraw(5, 5, True)}
+    for port, draw in side_products.items():
+        product = f"P-{port}"
+        doc["units"].append({"id": product, "type": "product"})
+        doc["streams"].append({"id": port, "from": {"unit": "T-1", "port": port},
+                               "to": {"unit": product, "port": "in"}})
+        doc["units"][1]["specs"][f"{port}_stage"] = q(draw.stage, "1")
+        doc["units"][1]["specs"][f"{port}_rate"] = q(draw.flow, "mol/s")
+
+    result = solve(doc)
+    th = _Thermo(load(doc))
+    z, F, P = [0.4, 0.6], 100.0, 150000.0
+    feed_enthalpy = th.flash(z, P=P, VF=0.0).H
+    r = solve_column(th, z, F, feed_enthalpy, P, 20, 10, 2.4, 40,
+                     partial_condenser=True, side_draws=tuple(side_products.values()))
+    products = {"S2": (r.HV[0], 40.0), "S3": (r.HL[-1], 48.0)}
+    for port, draw in side_products.items():
+        j = draw.stage - 1
+        outlet = result["streams"][port]
+        assert outlet["vapor_fraction"]["value"] == float(draw.vapor)
+        assert outlet["temperature"]["value"] == pytest.approx(r.T[j])
+        composition = r.y[j] if draw.vapor else r.x[j]
+        enthalpy = r.HV[j] if draw.vapor else r.HL[j]
+        assert outlet["mole_fractions"]["benzene"] == pytest.approx(composition[0])
+        products[port] = (enthalpy, draw.flow)
+        for i in range(2):
+            incoming = r.L[j - 1] * r.x[j - 1][i] + r.V[j + 1] * r.y[j + 1][i]
+            outgoing = r.L[j] * r.x[j][i] + r.V[j] * r.y[j][i] + draw.flow * composition[i]
+            assert incoming == pytest.approx(outgoing, abs=1e-5)
+        incoming_energy = r.L[j - 1] * r.HL[j - 1] + r.V[j + 1] * r.HV[j + 1]
+        outgoing_energy = r.L[j] * r.HL[j] + r.V[j] * r.HV[j] + draw.flow * enthalpy
+        assert incoming_energy == pytest.approx(outgoing_energy, abs=0.1)
+
+    for stream_id, (_, rate) in products.items():
+        assert result["streams"][stream_id]["molar_flow"]["value"] == pytest.approx(rate)
+    for i, component in enumerate(("benzene", "toluene")):
+        rate = sum(flow * result["streams"][stream_id]["mole_fractions"][component]
+                   for stream_id, (_, flow) in products.items())
+        assert F * z[i] == pytest.approx(rate, abs=1e-5)
+    duties = result["units"]["T-1"]
+    heat = duties["condenser_duty"]["value"] + duties["reboiler_duty"]["value"]
+    assert F * feed_enthalpy + heat == pytest.approx(sum(h * f for h, f in products.values()), abs=0.1)
+
+    doc["units"][1]["specs"]["liquid_side_draw_rate"] = q(56, "mol/s")
+    run = ENGINE.simulate(doc)
+    assert not run.converged
+    assert any(issue.code == "column_side_draw_rate" for issue in run.issues)
+
+
+def test_column_pumparound_closes_the_cooler_recycle():
+    doc = column_doc()
+    doc["units"][1]["specs"].update({
+        "liquid_side_draw_stage": q(12, "1"),
+        "liquid_side_draw_rate": q(12, "mol/s"),
+        "feed_stage_in2": q(8, "1"),
+    })
+    doc["units"].append({"id": "COOL", "type": "heater", "specs": {"duty": q(-12000, "W")}})
+    doc["streams"].extend([
+        {"id": "DRAW", "from": {"unit": "T-1", "port": "liquid_side_draw"},
+         "to": {"unit": "COOL", "port": "in"}},
+        {"id": "RETURN", "from": {"unit": "COOL", "port": "out"},
+         "to": {"unit": "T-1", "port": "in2"}},
+    ])
+    result = solve(doc)
+    streams = result["streams"]
+    assert streams["DRAW"]["molar_flow"]["value"] == pytest.approx(12)
+    assert streams["RETURN"]["molar_flow"]["value"] == pytest.approx(12)
+    assert streams["RETURN"]["temperature"]["value"] < streams["DRAW"]["temperature"]["value"]
+    assert streams["S3"]["molar_flow"]["value"] == pytest.approx(60, abs=1e-5)
+    for component, amount in (("benzene", 40), ("toluene", 60)):
+        outlet = sum(streams[port]["molar_flow"]["value"] * streams[port]["mole_fractions"][component]
+                     for port in ("S2", "S3"))
+        assert outlet == pytest.approx(amount, abs=5e-5)
+    th = _Thermo(load(doc))
+    feed_energy = 100 * th.flash([0.4, 0.6], P=150000, VF=0.0).H
+    product_energy = 0.0
+    for port in ("S2", "S3"):
+        stream = streams[port]
+        composition = [stream["mole_fractions"][component] for component in ("benzene", "toluene")]
+        product_energy += stream["molar_flow"]["value"] * th.flash(composition, P=150000, VF=0.0).H
+    units = result["units"]
+    net_duty = sum(units["T-1"][key]["value"] for key in ("condenser_duty", "reboiler_duty"))
+    assert feed_energy + net_duty + units["COOL"]["duty"]["value"] == pytest.approx(product_energy, abs=2)
+
+
+def test_thermosiphon_reboiler_reports_circulation_from_boilup_and_vapor_fraction():
+    kettle = solve(column_doc())
+    doc = column_doc()
+    column = doc["units"][1]
+    column["options"] = {"reboiler_type": "thermosiphon"}
+    column["specs"]["reboiler_vapor_fraction"] = q(0.2, "1")
+    thermo = solve(doc)
+    results = thermo["units"]["T-1"]
+    boilup = results["boilup_rate"]["value"]
+    assert results["reboiler_circulation_rate"]["value"] == pytest.approx(5 * boilup)
+    assert results["reboiler_liquid_return_rate"]["value"] == pytest.approx(4 * boilup)
+    assert results["reboiler_duty"] == kettle["units"]["T-1"]["reboiler_duty"]
+    assert thermo["streams"] == kettle["streams"]
+    column["specs"]["reboiler_vapor_fraction"] = q(1.0, "1")
+    assert any(issue.code == "out_of_range" and issue.params["spec"] == "reboiler_vapor_fraction"
+               for issue in ENGINE.validate(doc))
+
+
+@pytest.mark.parametrize(("metric", "product", "stream", "adjusted", "bound_name", "bounds", "unit", "expected"), [
+    ("purity", "distillate", "S2", "reflux_ratio", "target_reflux", (1.8, 3.4), "1", 2.4),
+    ("recovery", "bottoms", "S3", "distillate_rate", "target_distillate", (35, 45), "mol/s", 40),
+])
+def test_column_solves_for_product_purity_or_recovery(metric, product, stream, adjusted, bound_name, bounds, unit, expected):
+    component = "benzene" if metric == "purity" else "toluene"
+    state = solve(column_doc())["streams"][stream]
+    target = state["mole_fractions"][component]
+    if metric == "recovery":
+        target *= state["molar_flow"]["value"] / 60.0
+    doc = column_doc(options={"column_target_metric": metric, "column_target_product": product,
+                              "column_target_component": component})
+    specs = doc["units"][1]["specs"]
+    specs.pop(adjusted)
+    specs.update({"column_target_fraction": q(target, "1"), f"{bound_name}_min": q(bounds[0], unit),
+                  f"{bound_name}_max": q(bounds[1], unit)})
+    result = solve(doc)["units"]["T-1"]
+    assert result[adjusted]["value"] == pytest.approx(expected, abs=1e-5)
+    assert result["column_target_achieved"]["value"] == pytest.approx(target, abs=1e-6)
+    specs["column_target_fraction"] = q(0.001, "1")
+    assert any(issue.code == "column_target_unreachable" for issue in ENGINE.simulate(doc).issues)

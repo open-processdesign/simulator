@@ -46,6 +46,13 @@ class ColumnFeed:
 
 
 @dataclass
+class ColumnDraw:
+    stage: int  # 1-based from the condenser
+    flow: float  # mol/s
+    vapor: bool
+
+
+@dataclass
 class ColumnResult:
     T: list[float]  # stage temperatures, K (stage 1 = condenser)
     L: list[float]  # liquid leaving each stage, mol/s (L[0] = reflux, L[-1] = bottoms)
@@ -80,7 +87,8 @@ def _thomas(a: list[float], b: list[float], c: list[float], d: list[float]) -> l
 def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_stages: int,
                  feed_stage: int, reflux_ratio: float, D: float, max_iterations: int = 300,
                  tol_T: float = 1e-5, tol_V: float = 1e-7, *, partial_condenser: bool = False,
-                 extra_feeds: tuple[ColumnFeed, ...] = ()) -> ColumnResult:
+                 extra_feeds: tuple[ColumnFeed, ...] = (),
+                 side_draws: tuple[ColumnDraw, ...] = ()) -> ColumnResult:
     """Solve the column. `th` provides `flasher.liquid`, `flasher.gas` and `flash_raw`."""
     N = n_stages
     nc = len(z)
@@ -94,13 +102,21 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
         for i, zi in enumerate(inlet.composition):
             feed_components[j][i] += inlet.flow * zi
     F = sum(feed)
-    B = F - D
     if not 0 < D < F:
         raise ColumnError("column_distillate_rate", D=D, F=F)
+    liquid_draw, vapor_draw = [0.0] * N, [0.0] * N
+    for draw in side_draws:
+        phase_draw = vapor_draw if draw.vapor else liquid_draw
+        phase_draw[draw.stage - 1] += draw.flow
+    total_draw = sum(liquid_draw) + sum(vapor_draw)
+    B = F - D - total_draw
+    if B <= 0:
+        raise ColumnError("column_side_draw_rate", draws=total_draw, available=F - D)
     liquid, gas = th.flasher.liquid, th.flasher.gas
     component_totals = [sum(rates) for rates in zip(*feed_components)]
     z = [rate / F for rate in component_totals]
-    single_feed_stage = sum(rate > 0 for rate in feed) == 1
+    use_theta = not side_draws and sum(rate > 0 for rate in feed) == 1
+    net_feed = [rate - liquid - vapor for rate, liquid, vapor in zip(feed, liquid_draw, vapor_draw)]
 
     # Initial guess: temperatures between the feed's bubble and dew points, constant molal overflow.
     Tb = th.flash_raw(z, P=P, VF=0.0).T
@@ -117,7 +133,7 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
         """Liquid flows from the vapour profile and the overall balance above each stage."""
         L, cum = [0.0] * N, 0.0
         for j in range(N):
-            cum += feed[j] - (D_l if j == 0 else 0.0)
+            cum += net_feed[j] - (D_l if j == 0 else 0.0)
             L[j] = (V[j + 1] if j + 1 < N else 0.0) + cum - V[0]
         return L
 
@@ -137,7 +153,8 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
         xs_new = [[0.0] * nc for _ in range(N)]
         for i in range(nc):
             a = [L[j - 1] if j > 0 else 0.0 for j in range(N)]
-            b = [-((L[j] + (D_l if j == 0 else 0.0)) + V[j] * K[j][i]) for j in range(N)]
+            b = [-(L[j] + liquid_draw[j] + (D_l if j == 0 else 0.0)
+                   + (V[j] + vapor_draw[j]) * K[j][i]) for j in range(N)]
             c = [V[j + 1] * K[j + 1][i] if j + 1 < N else 0.0 for j in range(N)]
             d = [-rates[i] for rates in feed_components]
             col = _thomas(a, b, c, d)
@@ -147,7 +164,7 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
         # distillate flows satisfy the distillate-rate specification exactly.
         d_ca = [(D_l + D_v * K[0][i]) * xs_new[0][i] for i in range(nc)]
         b_ca = [L[N - 1] * xs_new[N - 1][i] for i in range(nc)]
-        if single_feed_stage and all(dv > 0 for dv in d_ca):
+        if use_theta and all(dv > 0 for dv in d_ca):
             ratio = [b_ca[i] / d_ca[i] for i in range(nc)]
 
             def excess(theta: float) -> float:
@@ -185,10 +202,11 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
         V_new[1] = Lr + D
         cum = -D_v  # Σ_{m<j}(F_m − U_m) − V[0]
         for j in range(1, N - 1):  # balance of stage j (0-based) gives V_{j+1}
-            cum += feed[j - 1] - (D_l if j - 1 == 0 else 0.0)
+            cum += net_feed[j - 1] - (D_l if j - 1 == 0 else 0.0)
             alpha = HL[j - 1] - HV[j]
             beta = HV[j + 1] - HL[j]
             gamma = cum * (HL[j] - HL[j - 1]) + feed[j] * HL[j] - feed_energy[j]
+            gamma += vapor_draw[j] * (HV[j] - HL[j])
             V_new[j + 1] = (gamma - alpha * V_new[j]) / beta
         dV = max(abs(a - b) / max(abs(b), 1e-12) for a, b in zip(V_new[1:], V[1:]))
         V = V_new
@@ -196,6 +214,7 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
             L = totals(V)
             distillate_energy = D_l * HL[0] + D_v * HV[0]
             Qc = -V[1] * HV[1] + L[0] * HL[0] + distillate_energy
-            Qr = distillate_energy + B * HL[N - 1] - sum(feed_energy) - Qc
+            draw_energy = sum(ul * hl + uv * hv for ul, uv, hl, hv in zip(liquid_draw, vapor_draw, HL, HV))
+            Qr = distillate_energy + B * HL[N - 1] + draw_energy - sum(feed_energy) - Qc
             return ColumnResult(T, L, V, x, y, HL, HV, D, B, Qc, Qr, it)
     raise ColumnError("column_not_converged", iterations=max_iterations, reason="iteration limit")

@@ -39,16 +39,34 @@ const LIQUID_OUTLETS = { light_liquid: ["right", 42, 37], heavy_liquid: ["bottom
  */
 const COLUMN_FULL = "M16 14 A6 5 0 0 1 28 14 V50 A6 5 0 0 1 16 50 Z";
 const TRAYS_FULL = [18, 24, 30, 36, 42, 48].map((y, i) => (i % 2 === 0 ? `M16 ${y} H24` : `M20 ${y} H28`)).join(" ");
-const OVERHEAD_AND_REBOILER = (
-  <>
-    <path d="M22 9 V4 H44 V6 M44 14 V18 M38 22 H28 M22 55 V60 H44 V56 M44 48 V44 H28" fill="none" />
-    <circle cx="44" cy="10" r="4" />
-    <path d="M41 13 L47 7" fill="none" />
-    <path d="M41 18 H51 A3 4 0 0 1 51 26 H41 A3 4 0 0 1 41 18 Z" />
-    <circle cx="44" cy="52" r="4" />
-    <path d="M41 55 L47 49" fill="none" />
-  </>
-);
+function ColumnEnds({ partial = false, thermosiphon = false }) {
+  return (
+    <>
+      <path d="M22 9 V4 H44 V6 M44 14 V18 M38 22 H28" fill="none" />
+      <circle cx="44" cy="10" r="4" />
+      <path d="M41 13 L47 7" fill="none" />
+      {partial ? (
+        <>
+          <path d="M41 18 H47 A3 4 0 0 1 47 26 H41 A3 4 0 0 1 41 18 Z" />
+          <path d="M47 18 V15 H54 V22 M39 23 H49" fill="none" />
+        </>
+      ) : <path d="M41 18 H51 A3 4 0 0 1 51 26 H41 A3 4 0 0 1 41 18 Z" />}
+      {thermosiphon ? (
+        <>
+          <path d="M22 55 V60 H44 V58 M44 46 V44 H28 M28 49 H36 V52 H48" fill="none" />
+          <rect x="41" y="46" width="6" height="12" rx="2" />
+          <path d="M44 56 V48 M42.5 50 L44 48 L45.5 50" fill="none" />
+        </>
+      ) : (
+        <>
+          <path d="M22 55 V60 H44 V56 M44 48 V44 H28" fill="none" />
+          <circle cx="44" cy="52" r="4" />
+          <path d="M41 55 L47 49" fill="none" />
+        </>
+      )}
+    </>
+  );
+}
 const COLUMN_PORTS: Record<string, PortPos> = {
   in: ["left", 16, 32], distillate: ["right", 54, 22], bottoms: ["right", 48, 52],
 };
@@ -56,7 +74,22 @@ const COLUMN_PORTS: Record<string, PortPos> = {
 /** The rigorous column also takes two extra feeds (T115B), above and below the main one. */
 const RIGOROUS_COLUMN_PORTS: Record<string, PortPos> = {
   ...COLUMN_PORTS, in2: ["left", 16, 22], in3: ["left", 16, 42],
+  liquid_side_draw: ["right", 35, 40], vapor_side_draw: ["right", 35, 24],
 };
+
+function rigorousColumn(partial: boolean, thermosiphon: boolean): SymbolDef {
+  return {
+    body: (
+      <>
+        <path d={COLUMN_FULL} />
+        <path d={TRAYS_FULL} fill="none" />
+        <path d="M28 24 H35 M28 40 H35" fill="none" />
+        <ColumnEnds partial={partial} thermosiphon={thermosiphon} />
+      </>
+    ),
+    ports: RIGOROUS_COLUMN_PORTS,
+  };
+}
 
 export const SYMBOLS: Record<string, SymbolDef> = {
   feed: {
@@ -181,29 +214,22 @@ export const SYMBOLS: Record<string, SymbolDef> = {
       <>
         <path d={COLUMN_FULL} />
         <path d="M22 13 V51" strokeDasharray="3 3" fill="none" />
-        {OVERHEAD_AND_REBOILER}
+        <ColumnEnds />
       </>
     ),
     ports: COLUMN_PORTS,
   },
-  distillation_column: {
-    body: (
-      <>
-        <path d={COLUMN_FULL} />
-        <path d={TRAYS_FULL} fill="none" />
-        {OVERHEAD_AND_REBOILER}
-      </>
-    ),
-    ports: RIGOROUS_COLUMN_PORTS,
-  },
+  distillation_column: rigorousColumn(false, false),
 };
 
 /**
  * Symbol variants (T103b), keyed `type.variant`, chosen from the unit's own data by
- * `symbolKey`. More follow when units get the options (partial condenser, kettle or
- * thermosiphon reboiler, fired heater).
+ * `symbolKey`. Keep port coordinates stable when a unit changes variant.
  */
 export const VARIANTS: Record<string, SymbolDef> = {
+  "distillation_column.partial": rigorousColumn(true, false),
+  "distillation_column.thermosiphon": rigorousColumn(false, true),
+  "distillation_column.partial_thermosiphon": rigorousColumn(true, true),
   // A heater that removes heat: the same exchanger circle with the heat arrow leaving it.
   "heater.cooler": {
     body: (
@@ -218,11 +244,19 @@ export const VARIANTS: Record<string, SymbolDef> = {
 };
 
 /** The symbol to draw for a unit: a variant when its specs or last results call for one. */
-export function symbolKey(unit: { type: string; specs?: Record<string, { value: number; unit?: string }> },
+export function symbolKey(unit: { type: string; specs?: Record<string, { value: number; unit?: string }>;
+  options?: Record<string, unknown> },
   results?: Record<string, { value: number }>): string {
   if (unit.type === "heater") {
     const duty = unit.specs?.duty?.value ?? results?.duty?.value;
     if (duty !== undefined && duty < 0) return "heater.cooler";
+  }
+  if (unit.type === "distillation_column") {
+    const partial = unit.options?.condenser_type === "partial";
+    const thermosiphon = unit.options?.reboiler_type === "thermosiphon";
+    if (partial && thermosiphon) return "distillation_column.partial_thermosiphon";
+    if (partial) return "distillation_column.partial";
+    if (thermosiphon) return "distillation_column.thermosiphon";
   }
   return unit.type;
 }

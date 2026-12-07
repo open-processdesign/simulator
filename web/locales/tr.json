@@ -61,7 +61,7 @@
     "unsupported_spec": "{{target}}: \"{{spec}}\" {{engine}} motorunda {{type}} için henüz yok.",
     "unsupported_recycle": "Geri döngüler {{engine}} motorunda henüz yok.",
     "missing_formula": "{{target}}: {{engine}} motoru bileşenin formülüne ihtiyaç duyuyor.",
-    "engine_ignores_binary_parameters": "{{engine}} motoru kendi ikili parametrelerini kullanır; burada girilen değerler kullanılmaz.",
+    "engine_ignores_binary_parameters": "{{engine}} motoru elle girilen ikili parametreleri henüz kullanamıyor. Bunları kaldırın ya da yerleşik motorla çözün.",
     "non_si_unit": "{{target}}: {{spec}} \"{{unit}}\" biriminde verilmiş; {{expected}} kullanın.",
     "conflicting_specs": "{{target}}: {{specs}} değerlerinden yalnızca birini girin.",
     "unknown_port": "{{target}}: {{type}} ünitesinde \"{{port}}\" bağlantı noktası yok.",

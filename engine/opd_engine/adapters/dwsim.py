@@ -157,7 +157,7 @@ class DwsimAdapter:
                                  package=fs.thermo.package, engine=self.name))
         if fs.thermo.binary_parameters:
             issues.append(_issue("engine_ignores_binary_parameters", "thermo", None,
-                                 Severity.WARNING, engine=self.name))
+                                 engine=self.name))
         for c in fs.components:
             if c.petroleum is not None:
                 issues.append(_issue("petroleum_engine", "component", c.id, engine=self.name))

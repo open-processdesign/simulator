@@ -584,3 +584,9 @@ Template:
 - Removed T93 from the active plan at the maintainer's request. Kept the DWSIM adapter and CI comparisons available for validation.
 - Confirmed PRs #109 and #111–#116 are merged. Updated T118 and T119 to reflect the preliminary sizing and browser economics delivered by those PRs.
 - Next / blockers: Review this planning update. Continue DWSIM validation in CI as needed. Revisit a hosted solver when there is a concrete user requirement.
+
+## 2026-12-07 — ChatGPT — T92S
+
+- Reject explicit DWSIM binary parameter overrides before solving. Added a regression test and EN/TR messages.
+- Validation: 56 DWSIM adapter tests passed locally.
+- Next / blockers: Review #118. Native binary parameter mapping remains open under T92.

@@ -10,7 +10,8 @@ The adapter supports material recycle loops and these units: feed, product, mixe
 (temperature or vapour-fraction spec, optional pressure drop), valve, flash (pressure or
 pressure drop with temperature, duty or vapour fraction), pump, compressor, conversion reactor
 (adiabatic, specified outlet temperature or specified duty), a single gas-phase equilibrium reaction
-(adiabatic, specified outlet temperature or specified duty, with formation data or a user correlation), and specified-duty,
+(adiabatic, specified outlet temperature or specified duty, with formation data or a user correlation),
+an isothermal ideal-gas Gibbs reactor with a directly specified feed, and specified-duty,
 specified-UA or outlet-temperature heat exchangers. Anything else is reported as `unsupported_unit` /
 `unsupported_spec` before a solve, so the caller can fall back to `reference`.
 
@@ -36,9 +37,9 @@ from .dwsim_mcp_client import DwsimMcpClient, DwsimMcpError, http_transport
 from .equilibrium import P_REF, correlation_ln_k
 from .recycle import Edge, solve_plan
 
-UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump",
-                        "compressor", "heat_exchanger", "conversion_reactor", "equilibrium_reactor"})
-_REACTORS = frozenset({"conversion_reactor", "equilibrium_reactor"})
+_REACTORS = frozenset({"conversion_reactor", "equilibrium_reactor", "gibbs_reactor"})
+UNIT_TYPES = _REACTORS | {"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump",
+                          "compressor", "heat_exchanger"}
 
 # OPD package → DWSIM property package name, as `dwsim_thermo_list_property_packages` lists it.
 PACKAGES = {
@@ -67,6 +68,7 @@ _SPECS: dict[str, frozenset[str]] = {
     "flash": _FLASH_THERMAL_SPECS | _FLASH_PRESSURE_SPECS,
     "conversion_reactor": frozenset({"duty", "temperature", "pressure_drop"}),
     "equilibrium_reactor": frozenset({"duty", "temperature", "pressure_drop"}),
+    "gibbs_reactor": frozenset({"temperature", "pressure_drop"}),
     "pump": frozenset({"pressure", "pressure_increase", "efficiency"}),
     "compressor": frozenset({"pressure", "pressure_increase", "efficiency"}),
     "heat_exchanger": (_HX_THERMAL_SPECS
@@ -174,6 +176,23 @@ class DwsimAdapter:
                 issues += _check_conversion_reactor(u, {c.id for c in fs.components})
             elif u.type == "equilibrium_reactor":
                 issues += _check_equilibrium_reactor(u, {c.id for c in fs.components})
+            elif u.type == "gibbs_reactor":
+                if fs.thermo.package != "IDEAL":
+                    issues.append(_issue("gibbs_requires_ideal", "unit", u.id, target=u.id))
+                inlet = next((s for s in fs.streams if s.id == ins.get(u.id, {}).get("in")), None)
+                source = fs.unit(inlet.from_.unit) if inlet else None
+                if (source is None or source.type != "feed" or inlet.state is None
+                        or inlet.state.molar_flow is None or inlet.state.molar_flow.value <= _ZERO_FLOW):
+                    issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id,
+                                         spec="in", type=u.type, engine=self.name))
+                else:
+                    temperature = u.specs.get("temperature")
+                    if temperature is None:
+                        issues.append(_issue("missing_spec", "unit", u.id, target=u.id,
+                                             spec="temperature", type=u.type))
+                    elif temperature.value <= 0:
+                        issues.append(_issue("out_of_range", "unit", u.id, target=u.id,
+                                             spec="temperature", min=0, max=None))
         return issues
 
     def simulate(self, doc: OPDDocument) -> SimulationResult:
@@ -319,8 +338,18 @@ class DwsimAdapter:
             flash_tag = _internal_tags(fs, "OPD_FLASH")
             reactor_tag = _internal_tags(fs, "OPD_REACTOR")
             reactor_energies = {}
+            formulas = {comp.id: comp.formula or "" for comp in fs.components}
+            feed_compositions = {s.id: s.state.mole_fractions or {} for s in fs.streams
+                                 if s.id in feeds and s.state is not None}
             for u in fs.units:
-                if u.type in _REACTORS:
+                if u.type == "gibbs_reactor":
+                    inlet = ins[u.id]["in"]
+                    elements = {el for key, fraction in feed_compositions[inlet].items() if fraction > 0
+                                for el in re.findall(r"[A-Z][a-z]?", formulas[key])}
+                    compounds = [name for key, name in names.items()
+                                 if set(re.findall(r"[A-Z][a-z]?", formulas[key])) <= elements]
+                    reactor_energies[u.id] = _build_gibbs(c, fid, u, inlet, outs[u.id]["out"], compounds, reactor_tag)
+                elif u.type in _REACTORS:
                     energy = _build_reactor(c, fid, u, ins[u.id]["in"], outs[u.id]["out"], names, reactor_tag)
                     if energy is not None:
                         reactor_energies[u.id] = energy
@@ -504,6 +533,29 @@ def _build_reactor(c: DwsimMcpClient, fid: str, u: Unit, inlet: str, outlet: str
     if condition_products:
         energy = _add_duty_conditioner(c, fid, mixed, outlet, duty, 0.0, tag)
     return energy
+
+
+def _build_gibbs(c: DwsimMcpClient, fid: str, u: Unit, inlet: str, outlet: str,
+                 compounds: list[str], tag: Callable[[], str]) -> tuple[str, int]:
+    vapour, liquid, energy, mixer = (tag() for _ in range(4))
+    for stream in (vapour, liquid):
+        c.call("dwsim_stream_add_material", flowsheet_id=fid, name=stream)
+    c.call("dwsim_stream_add_energy", flowsheet_id=fid, name=energy)
+    c.call("dwsim_unitop_add", flowsheet_id=fid, type="GibbsReactor", name=u.id)
+    c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=u.id, feed_stream=inlet, feed_port=0,
+           product_stream=vapour, product_port=0, energy_feed=energy)
+    c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=u.id, product_stream=liquid, product_port=1)
+    c.call("dwsim_reactor_set_compounds", flowsheet_id=fid, name=u.id, compounds=compounds)
+    drop = u.specs.get("pressure_drop")
+    c.call("dwsim_unitop_set", flowsheet_id=fid, name=u.id, properties={
+        "ReactivePhaseBehavior": "Vapor", "ReactorOperationMode": "OutletTemperature",
+        "OutletTemperature": u.specs["temperature"].value, "DeltaP": drop.value if drop else 0.0,
+    })
+    c.call("dwsim_unitop_add", flowsheet_id=fid, type="Mixer", name=mixer)
+    c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=mixer, feed_stream=vapour, feed_port=0,
+           product_stream=outlet, product_port=0)
+    c.call("dwsim_unitop_connect", flowsheet_id=fid, unitop=mixer, feed_stream=liquid, feed_port=1)
+    return energy, 1
 
 
 def _read_energy_duty(c: DwsimMcpClient, fid: str, name: str) -> float:
@@ -802,7 +854,7 @@ def _unit_results(fs: Flowsheet, raw: dict[str, dict[str, Any]],
             results[u.id] = r
         elif u.type in _REACTORS:
             out = streams[o["out"]]
-            if u.type == "equilibrium_reactor" and out["molar_flow"]["value"] > _ZERO_FLOW:
+            if u.type in ("equilibrium_reactor", "gibbs_reactor") and out["molar_flow"]["value"] > _ZERO_FLOW:
                 if out.get("vapor_fraction", {}).get("value", 0.0) < 0.99:
                     raise DwsimMcpError(f"{u.id}: expected a gas-phase equilibrium product")
             duty = reactor_duties.get(u.id, 0.0)
@@ -810,7 +862,8 @@ def _unit_results(fs: Flowsheet, raw: dict[str, dict[str, Any]],
                 raise DwsimMcpError(f"{u.id}: solved heat duty differs from specification")
             results[u.id] = {key: out[key] for key in ("temperature", "pressure", "vapor_fraction") if key in out}
             results[u.id]["duty"] = _q(duty, "W")
-            results[u.id].update(_reaction_extents(u, streams[i["in"]], out))
+            if u.type != "gibbs_reactor":
+                results[u.id].update(_reaction_extents(u, streams[i["in"]], out))
             if u.type == "equilibrium_reactor":
                 coefficients = u.options["reactions"][0].get("ln_k")
                 if coefficients is not None:

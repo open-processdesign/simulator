@@ -507,3 +507,10 @@ Template:
 - Tests: `pytest -q` in `engine/` (358) and `npm test` (104) plus `tsc` in `web/` on each merged head; CI `test` green on every PR.
 - PR: this docs PR.
 - Next / blockers: T115C side draws was only claimed (draft #98, no code). Still open: T115 pumparounds, reboiler types and purity/recovery specs; T116, T118, T119 (waiting for the maintainer); T110b PSRK (thermo 0.6.1 lacks mixture fugacities).
+
+## 2026-12-07 — ChatGPT — T92Q
+
+- Done: Added isothermal ideal-gas Gibbs translation and a water-gas-shift shadow case. A direct positive-flow feed supplies the element inventory before the solve.
+- Tests: Local engine suite and a pinned DWSIM shadow run in GitHub Actions.
+- PR: #100.
+- Next / blockers: Confirm the DWSIM shadow run. The pinned MCP does not expose kinetic reaction creation, binary interaction setters, shell-and-tube geometry fields, shortcut-column key fields or rigorous-column stage setters.

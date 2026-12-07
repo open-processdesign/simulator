@@ -63,7 +63,6 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T92F | **DWSIM heat exchanger, specified UA.** Solve both outlet temperatures and duty from a specified overall conductance. | T92E | done (ChatGPT, PR #61, reviewed by Claude) |
 | T92G | **DWSIM heat exchanger, specified U and area.** Accept both inputs together, validate them, and compare with direct UA and the reference engine. | T92F | done (ChatGPT, PR #62, reviewed by Claude) |
 | T92H | **DWSIM property packages.** Map IDEAL, NRTL and UNIQUAC and shadow-compare flash cases. | T92G | done (ChatGPT, PR #63, reviewed by Claude) |
-| T92I | **DWSIM UNIQUAC discrepancy.** Diagnose the methanol–water flash and restore the package mapping and shadow case once the directional interaction data are fixed (D045). | T92H | blocked — pinned DWSIM 10.3.0 uses inconsistent forward and reverse records; needs a verified upstream fix |
 | T92J | **DWSIM flash specifications.** Map a specified duty or molar vapour fraction, plus temperature with pressure drop. Verify the imposed conditions and molar balance in the shadow runner. | T92H | done (ChatGPT, PR #68, reviewed by Claude) |
 | T92K | **DWSIM fixed-conversion reactor.** Map adiabatic and specified-temperature modes using an ordered reaction set, and recombine the native vapour and liquid products into the OPD outlet. Check component balances against the solved streams. | T92H | done (ChatGPT, PR #69, reviewed by Claude) |
 | T92L | **DWSIM conversion reactor with specified duty.** Apply the signed heat duty once to the combined products and verify both heating and cooling with sequential reactions. | T92K | done (ChatGPT, PR #70, reviewed by Claude) |
@@ -73,7 +72,6 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T92P | **DWSIM gas equilibrium correlations.** Translate numeric OPD `ln_k` coefficients and reconcile gas standard pressures. Verify a reaction with a nonzero change in gas moles. | T92O | done (ChatGPT, PR #74, reviewed by Claude) |
 | T92Q | **DWSIM Gibbs reactor.** Map fixed-temperature gas-phase Gibbs minimization and shadow-check elemental balances and duty. | T92P, T113 | done (ChatGPT, PR #100, reviewed by Claude) |
 | T92S | **DWSIM custom binary-parameter validation.** Reject unsupported overrides before solving so CI comparisons use equivalent inputs. | T92H | done (ChatGPT, PR #118, reviewed by Claude; D065) |
-| T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, other reactor types, columns and user binary parameters. Shadow-compare each. | T92H | todo |
 
 ## Design guidance (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)
 | ID | Task | Depends | Status |
@@ -89,7 +87,6 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | ID | Task | Depends | Status |
 |---|---|---|---|
 | T110 | **UNIFAC family.** UNIFAC, Dortmund UNIFAC and PSRK from `thermo` (MIT) as property methods; group assignment from the database; validation vs. VLE data. | – | done (ChatGPT, PR #78, reviewed by Claude): UNIFAC and Dortmund UNIFAC; PSRK moved to T110b |
-| T110b | **PSRK.** Verify a complete predictive SRK fugacity implementation against VLE before exposing the method. | – | blocked — thermo 0.6.1 PSRK lacks mixture fugacities |
 | T111 | **Steam tables.** IAPWS-97 water/steam package from `chemicals` (MIT) for utilities and pure-water streams. | – | done (ChatGPT, PR #80, reviewed by Claude) |
 | T112 | **Three-phase flash and decanter.** VLLE flash from `thermo`; `decanter` and three-outlet flash units; validation vs. LLE data. | T110 | done (ChatGPT, PR #82, reviewed by Claude) |
 | T113 | **Gibbs reactor.** Equilibrium by Gibbs minimisation without stoichiometry (Cantera, BSD-3, or own from textbook). | – | done (ChatGPT, PR #84, reviewed by Claude) |
@@ -127,3 +124,12 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 - Done in M2: rigorous column (T14), kinetic reactors (T17), equilibrium reactor (T18), HX rating (T20), unit sets, CSV export, docs (T19), UNIQUAC (T21), zoned HX (T22).
 - Validation: HDA vs. CHEMCAD done (T29); cumene and DME done (T25, T26). HDA columns stay FUG shortcut columns (Q9 closed: CHEMCAD column specs not available).
 - Demo video.
+
+## Closed without implementation
+
+| ID | Scope | Reason and reopening condition |
+|---|---|---|
+| T92 | Remaining DWSIM adapter extensions | Closed at the maintainer's request. The pinned MCP has no binary override or kinetic-reaction setter. Geometry and column mappings were unfinished. Reopen a specific mapping when its API and an independent regression case are available. Existing CI comparisons remain in use. |
+| T92I | DWSIM UNIQUAC comparison | The pinned image contains inconsistent directional methanol–water parameters. Reopen after an upstream correction passes the existing comparison. |
+| T92R | DWSIM ideal-liquid reaction duty | PR #104 closed without merge. Reopen when independent caloric data at the fixture conditions resolve the liquid-enthalpy discrepancy. |
+| T110b | PSRK | `thermo` 0.6.1 mixture fugacity evaluation reaches an unimplemented composition derivative. Reopen when an implementation is available and passes VLE validation. |

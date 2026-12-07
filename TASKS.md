@@ -73,7 +73,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T92P | **DWSIM gas equilibrium correlations.** Translate numeric OPD `ln_k` coefficients and reconcile gas standard pressures. Verify a reaction with a nonzero change in gas moles. | T92O | done (ChatGPT, PR #74, reviewed by Claude) |
 | T92Q | **DWSIM Gibbs reactor.** Map fixed-temperature gas-phase Gibbs minimization and shadow-check elemental balances and duty. | T92P, T113 | done (ChatGPT, PR #100, reviewed by Claude) |
 | T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, other reactor types, columns and user binary parameters. Shadow-compare each. | T92H | todo |
-| T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
+| T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | wip (ChatGPT) — remove hosted integration from the active plan |
 
 ## Design guidance (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)
 | ID | Task | Depends | Status |

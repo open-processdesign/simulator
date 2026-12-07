@@ -11,3 +11,7 @@ Select trays or packing on a rigorous column and provide an allowable superficia
 For trays, supply an overall tray efficiency and spacing. The actual tray count is rounded up from the internal equilibrium stage count divided by efficiency. Active height allocates one spacing per actual tray. For packing, supply HETP, which the engine multiplies by the internal equilibrium stage count. The end stages represent the external condenser and reboiler. Mechanical allowances and hydraulic checks are separate. [Smith, Chemical Process Design and Integration](https://elmoukrie.com/wp-content/uploads/2022/06/robinm.smith-chemicalprocessdesignandintegration-wiley2005.pdf#page=198)
 
 The regression compares tray and packing heights, checks the diameter against the solved stage profile, and validates the required design inputs. Next in T118 are shell-and-tube, driver, and valve sizing.
+
+## Shell-side heat-transfer corrections (T118C)
+
+The first increment applies Bell–Delaware corrections to shell-side heat transfer.

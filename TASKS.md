@@ -106,7 +106,8 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T116B | **Extractive distillation.** Verify a solvent-fed rigorous distillation column with an independent separation benchmark. | T116A | review (ChatGPT), PR #107 |
 | T116C | **Liquid–liquid extraction column.** Solve countercurrent stages with two distinct liquid phases. | T112, T116B | review (ChatGPT), PR #108 |
 | T117 | **Pressure equipment.** Expander, polytropic compressor, multistage compressor with intercooling, pipe segment with `fluids` (MIT) pressure drop. | – | done (ChatGPT, PR #89, reviewed by Claude) |
-| T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | blocked — waiting for the maintainer |
+| T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | wip (ChatGPT) — T118A first |
+| T118A | **Vertical gas–liquid separator sizing.** Rate cylindrical diameter and straight-side height using gas capacity and liquid holdup. | T118 | wip (ChatGPT) |
 | T119 | **Costing and economics.** Purchase/installed cost (Turton, Seider; CEPCI year), CAPEX/OPEX, NPV; BioSTEAM (NCSA) correlations as a server-side service or re-implemented from the textbooks. | T118 | blocked — waiting for the maintainer |
 | T120 | **Heat integration.** Pinch analysis and composite curves from the flowsheet's heat duties. | – | done (ChatGPT, PR #85, reviewed by Claude) |
 | T121 | **Petroleum fractions.** Pseudo-components from assay curves (TBP/ASTM D86). | – | done (ChatGPT, PR #93, reviewed by Claude) |

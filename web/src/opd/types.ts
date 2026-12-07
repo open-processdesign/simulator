@@ -79,6 +79,8 @@ export interface FlowsheetStudy {
 
 export interface EconomicsInputs {
   currency?: string;
+  equipment_cost_source?: "quoted" | "turton";
+  costed_unit_ids?: string[];
   reference_purchase_cost?: number;
   reference_cepci?: number;
   estimate_cepci?: number;

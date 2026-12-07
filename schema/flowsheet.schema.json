@@ -99,6 +99,8 @@
       "additionalProperties": false,
       "properties": {
         "currency": { "type": "string" },
+        "equipment_cost_source": { "enum": ["quoted", "turton"] },
+        "costed_unit_ids": { "type": "array", "items": { "$ref": "#/$defs/id" } },
         "reference_purchase_cost": { "type": "number" },
         "reference_cepci": { "type": "number" },
         "estimate_cepci": { "type": "number" },

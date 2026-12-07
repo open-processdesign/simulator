@@ -45,6 +45,14 @@ def test_optional_economics_assumptions_round_trip_as_a_draft():
     jsonschema.validate(doc.to_dict(), SCHEMA)
 
 
+def test_costed_equipment_assumptions_round_trip():
+    raw = flash_dict()
+    raw["economics"] = {"equipment_cost_source": "turton", "costed_unit_ids": ["P-1", "HX-2"]}
+    doc = load(raw)
+    assert doc.to_dict() == raw
+    jsonschema.validate(doc.to_dict(), SCHEMA)
+
+
 def test_lookup_helpers():
     doc = load(FLASH)
     assert doc.unit("F-101").type == "flash"

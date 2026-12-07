@@ -691,12 +691,17 @@ const DEFAULT_GEOMETRY = {
 const GEOMETRY_FIELDS = ["tube_outer_diameter", "tube_inner_diameter", "tube_length", "tube_count", "pitch",
   "shell_inner_diameter", "baffle_spacing", "wall_conductivity", "fouling_tube", "fouling_shell"] as const;
 
-/** Optional shell-and-tube geometry (Kern's method in the engine). */
+const BELL_FIELDS = ["crossflow_area", "crossflow_tube_fraction", "shell_leakage_area", "tube_leakage_area",
+  "bundle_bypass_fraction", "seal_strips", "crossflow_rows", "total_rows"] as const;
+type ExchangerGeometry = Record<string, number | string | Record<string, number>>;
+
+/** Optional shell-and-tube geometry. */
 function GeometryEditor({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
   const { dispatch } = useFlowsheet();
-  const geometry = unit.options?.geometry as Record<string, number | string> | undefined;
-  const set = (next: Record<string, number | string> | undefined) =>
+  const geometry = unit.options?.geometry as ExchangerGeometry | undefined;
+  const bell = geometry?.bell as Record<string, number> | undefined;
+  const set = (next: ExchangerGeometry | undefined) =>
     dispatch({ type: "set_options", id: unit.id, options: { geometry: next } });
   const select = "h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text";
   return (
@@ -742,6 +747,30 @@ function GeometryEditor({ unit }: { unit: Unit }) {
                 set(next);
               }} />
           ))}
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={!!bell} onChange={(e) => {
+              const next = { ...geometry };
+              if (e.target.checked) next.bell = { shell_leakage_area: 0, tube_leakage_area: 0,
+                bundle_bypass_fraction: 0, seal_strips: 0 };
+              else delete next.bell;
+              set(next);
+            }} />
+            {t("flowsheet.bell.label")}
+          </label>
+          {bell && (
+            <>
+              <p className="text-xs text-muted">{t("flowsheet.bell.hint")}</p>
+              {BELL_FIELDS.map((name) => (
+                <QuantityField key={name} label={t(`flowsheet.bell.${name}`)} name={name}
+                  value={bell[name]} onCommit={(v) => {
+                    const next = { ...bell };
+                    if (v === null) delete next[name];
+                    else next[name] = v;
+                    set({ ...geometry, bell: next });
+                  }} />
+              ))}
+            </>
+          )}
         </>
       )}
     </fieldset>

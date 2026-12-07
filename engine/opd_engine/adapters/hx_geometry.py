@@ -28,6 +28,17 @@ FIELDS = ("tube_outer_diameter", "tube_inner_diameter", "tube_length", "tube_cou
           "pitch", "shell_inner_diameter", "baffle_spacing")
 OPTIONAL = {"layout": "triangular", "tube_side": "cold", "wall_conductivity": 45.0,
             "fouling_tube": 0.0, "fouling_shell": 0.0}
+BELL_FIELDS = {
+    "crossflow_area": (0.0, math.inf),
+    "crossflow_tube_fraction": (0.0, 1.0),
+    "shell_leakage_area": (0.0, math.inf),
+    "tube_leakage_area": (0.0, math.inf),
+    "bundle_bypass_fraction": (0.0, 1.0),
+    "seal_strips": (0, math.inf),
+    "crossflow_rows": (1, math.inf),
+    "total_rows": (1, math.inf),
+}
+OPTIONAL["bell"] = None
 
 
 @dataclass
@@ -60,6 +71,7 @@ class Geometry:
     wall_conductivity: float = 45.0
     fouling_tube: float = 0.0
     fouling_shell: float = 0.0
+    bell: dict[str, float] | None = None
 
     @property
     def area(self) -> float:
@@ -78,7 +90,7 @@ def check(geom: object) -> list[str]:
     bad = []
     for name in FIELDS:
         v = geom.get(name)
-        if not isinstance(v, (int, float)) or isinstance(v, bool) or not v > 0:
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or v <= 0:
             bad.append(name)
     for name in ("tube_count", "tube_passes"):
         v = geom.get(name)
@@ -106,7 +118,29 @@ def check(geom: object) -> list[str]:
         if not isinstance(v, (int, float)) or isinstance(v, bool) or v < 0:
             bad.append(name)
     unknown = sorted(set(geom) - set(FIELDS) - set(OPTIONAL))
+    if geom.get("bell") is not None:
+        bad.extend(_check_bell(geom["bell"]))
     return bad + unknown
+
+
+def _check_bell(bell: object) -> list[str]:
+    if not isinstance(bell, dict):
+        return ["bell"]
+    bad = sorted(set(bell) - set(BELL_FIELDS))
+    for name, (low, high) in BELL_FIELDS.items():
+        value = bell.get(name)
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value) or not low <= value <= high):
+            bad.append(name)
+        elif name in ("seal_strips", "crossflow_rows", "total_rows") and value != int(value):
+            bad.append(name)
+    if not bad:
+        area = bell["crossflow_area"]
+        if area <= 0 or bell["shell_leakage_area"] + bell["tube_leakage_area"] > 0.8 * area:
+            bad.append("crossflow_area")
+        if bell["total_rows"] < bell["crossflow_rows"]:
+            bad.append("total_rows")
+    return [f"bell.{name}" for name in bad]
 
 
 def parse(geom: dict) -> Geometry:
@@ -138,7 +172,7 @@ def tube_side(fl: Fluid, g: Geometry, heating: bool) -> dict[str, float]:
 
 
 def shell_side(fl: Fluid, g: Geometry) -> dict[str, float]:
-    """Kern: cross-flow area at the shell centre line, equivalent diameter, h and ΔP."""
+    """Evaluate Kern hydraulic loss and the selected shell-side film correlation."""
     do, pt = g.tube_outer_diameter, g.pitch
     flow_area = g.shell_inner_diameter * (1 - do / pt) * g.baffle_spacing
     # Kern's equivalent diameter: 4 × free area / wetted perimeter of the unit cell.
@@ -151,7 +185,38 @@ def shell_side(fl: Fluid, g: Geometry) -> dict[str, float]:
     h = 0.36 * re ** 0.55 * fl.pr ** (1 / 3) * fl.k / de
     friction = 1.728 * re ** -0.188
     dp = friction * g.shell_inner_diameter * (g.baffles + 1) / de * fl.rho * v ** 2 / 2
-    return {"velocity": v, "reynolds": re, "h": h, "pressure_drop": dp, "equivalent_diameter": de}
+    result = {"velocity": v, "reynolds": re, "h": h, "pressure_drop": dp, "equivalent_diameter": de}
+    if g.bell is not None:
+        result["h"] = _bell_shell_film(fl, g, g.bell)
+    return result
+
+
+def _bell_shell_film(fl: Fluid, g: Geometry, bell: dict[str, float]) -> float:
+    """Žukauskas ideal bank with Bell–Delaware film corrections for equal baffle spacing."""
+    from ht.conv_tube_bank import (
+        Nu_Zukauskas_Bejan,
+        baffle_correction_Bell,
+        baffle_leakage_Bell,
+        bundle_bypassing_Bell,
+        laminar_correction_Bell,
+    )
+
+    area = bell["crossflow_area"]
+    re = fl.m * g.tube_outer_diameter / (area * fl.mu)
+    rows = int(bell["crossflow_rows"])
+    parallel_pitch = g.pitch * 3 ** 0.5 / 2 if g.layout == "triangular" else g.pitch
+    nu = Nu_Zukauskas_Bejan(re, fl.pr, rows, parallel_pitch, g.pitch)
+    leakage = 1.0
+    if bell["shell_leakage_area"] or bell["tube_leakage_area"]:
+        leakage = baffle_leakage_Bell(bell["shell_leakage_area"], bell["tube_leakage_area"], area)
+    bypass = 1.0
+    if bell["bundle_bypass_fraction"]:
+        bypass = bundle_bypassing_Bell(
+            bell["bundle_bypass_fraction"], int(bell["seal_strips"]), rows, laminar=re < 100,
+        )
+    window = baffle_correction_Bell(bell["crossflow_tube_fraction"])
+    laminar = laminar_correction_Bell(re, int(bell["total_rows"]))
+    return nu * fl.k / g.tube_outer_diameter * window * leakage * bypass * laminar
 
 
 def overall_u(g: Geometry, h_tube: float, h_shell: float) -> float:

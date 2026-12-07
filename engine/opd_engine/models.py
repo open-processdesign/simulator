@@ -226,6 +226,8 @@ class EconomicsInputs(_Strict):
     """Optional cost and cash flow assumptions for the browser economics calculation."""
 
     currency: str | None = None
+    equipment_cost_source: Literal["quoted", "turton"] | None = None
+    costed_unit_ids: list[Id] | None = None
     reference_purchase_cost: FiniteFloat | None = None
     reference_cepci: FiniteFloat | None = None
     estimate_cepci: FiniteFloat | None = None

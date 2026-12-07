@@ -8,6 +8,7 @@ import { runInput } from "@/state/RunProvider";
 import { renderWithApp } from "@/test/render";
 import { calculateEconomics } from "./economics";
 import { EconomicsSection } from "./EconomicsSection";
+import { equipmentPurchaseCost, TURTON_BASE_CEPCI } from "./equipmentCost";
 
 const input = {
   currency: "USD", reference_purchase_cost: 100_000, reference_cepci: 500, estimate_cepci: 600,
@@ -32,6 +33,20 @@ it("requires valid assumptions and allows zero optional CAPEX", () => {
   expect(calculateEconomics({ ...input, annual_opex: undefined })).toBeNull();
 });
 
+it("matches the base purchase equations at known powers and areas", () => {
+  const pump = equipmentPurchaseCost("pump", {
+    power: { value: 80_000, unit: "W" }, rated_shaft_power: { value: 100_000, unit: "W" },
+  });
+  const exchanger = equipmentPurchaseCost("heat_exchanger", { area: { value: 100, unit: "m2" } });
+  expect(pump).toEqual({ status: "ready", cost: expect.closeTo(12930.04, 2) });
+  expect(exchanger).toEqual({ status: "ready", cost: expect.closeTo(23566.77, 2) });
+  expect(equipmentPurchaseCost("pump", { power: { value: 1_000, unit: "W" } }).status).toBe("ready");
+  expect(equipmentPurchaseCost("pump", { power: { value: 300_000, unit: "W" } }).status).toBe("ready");
+  expect(equipmentPurchaseCost("pump", { power: { value: 300_001, unit: "W" } }).status).toBe("range");
+  expect(equipmentPurchaseCost("heat_exchanger", { area: { value: 9, unit: "m2" } }).status).toBe("range");
+  expect(equipmentPurchaseCost("heat_exchanger", { ua: { value: 100, unit: "W/K" } }).status).toBe("missing");
+});
+
 function DocProbe() {
   const { doc } = useFlowsheet();
   return <pre data-testid="economics-doc">{JSON.stringify(doc)}</pre>;
@@ -49,4 +64,31 @@ it("saves assumptions and calculates economics without starting or invalidating 
   const after = JSON.parse(screen.getByTestId("economics-doc").textContent!);
   expect(after.economics).toEqual(input);
   expect(runInput(after)).toBe(runInput(doc));
+});
+
+it("costs the selected equipment in USD and stops when a selected size is outside the range", async () => {
+  await i18n.changeLanguage("en");
+  const user = userEvent.setup();
+  const doc = {
+    ...emptyFlowsheet("Equipment estimate"),
+    units: [{ id: "P-1", type: "pump" }, { id: "E-1", type: "heat_exchanger" }],
+    economics: { ...input, currency: "TRY", estimate_cepci: 2 * TURTON_BASE_CEPCI },
+  };
+  const unitResults = {
+    "P-1": { power: { value: 100_000, unit: "W" } },
+    "E-1": { area: { value: 1_001, unit: "m2" } },
+  };
+  renderWithApp(<><EconomicsSection unitResults={unitResults} /><DocProbe /></>, doc);
+  await user.click(screen.getByText("Preliminary project economics"));
+  await user.selectOptions(screen.getByRole("combobox", { name: "Equipment cost source" }), "turton");
+  expect(screen.queryByText("Net present value")).toBeNull();
+  await user.click(screen.getByRole("checkbox", { name: /P-1/ }));
+  expect(screen.getByText(/USD\s+25,860\.09/)).toBeVisible();
+  expect(screen.getByText("Net present value")).toBeVisible();
+  const saved = JSON.parse(screen.getByTestId("economics-doc").textContent!);
+  expect(saved.economics.costed_unit_ids).toEqual(["P-1"]);
+  expect(saved.economics.currency).toBe("TRY");
+  await user.click(screen.getByRole("checkbox", { name: /E-1/ }));
+  expect(screen.getByText("Outside the correlation range")).toBeVisible();
+  expect(screen.queryByText("Net present value")).toBeNull();
 });

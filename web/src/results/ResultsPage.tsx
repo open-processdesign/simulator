@@ -69,7 +69,9 @@ export function ResultsPage() {
       {run.state === "running" && <p className="text-muted">{t("run.running")}</p>}
       {run.state === "failed" && <p role="alert" className="text-error">{t("results.engine_error", { error: run.error })}</p>}
 
-      {!doc.assignment && <EconomicsSection />}
+      {!doc.assignment && (
+        <EconomicsSection unitResults={run.state === "done" && run.converged && !stale ? run.results?.units : undefined} />
+      )}
 
       {run.state === "done" && (
         <>

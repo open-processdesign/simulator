@@ -526,3 +526,9 @@ Template:
 - Done: Added kettle and thermosiphon reboiler choices. The thermosiphon reports circulation and liquid return from a specified equilibrium outlet vapour fraction.
 - Tests: Verified the circulation balance, agreement with the base equilibrium limit, validation of the fraction, and editing in the flowsheet.
 - Next / blockers: T115F purity and recovery specifications. Natural-circulation hydraulic sizing requires the geometry and elevation of the circuit.
+
+## 2026-12-07 — ChatGPT — T115F
+
+- Done: Added a rigorous column design target. Purity solves for reflux at fixed distillate rate. Recovery solves for distillate rate at fixed reflux. Both support a chosen component and either main product.
+- Tests: Both design modes recover known operating points. The engine rejects an unbracketed target and the editor can save the specification.
+- Next / blockers: Review T115C–F in order. T116 still depends on T115 review and the scheduled scope for column family 2.

@@ -93,13 +93,13 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T112 | **Three-phase flash and decanter.** VLLE flash from `thermo`; `decanter` and three-outlet flash units; validation vs. LLE data. | T110 | done (ChatGPT, PR #82, reviewed by Claude) |
 | T113 | **Gibbs reactor.** Equilibrium by Gibbs minimisation without stoichiometry (Cantera, BSD-3, or own from textbook). | – | done (ChatGPT, PR #84, reviewed by Claude) |
 | T114 | **Flowsheet specs.** Adjust (vary X to meet Y), Set, design specs, sensitivity tables; solved in the sequential loop. | – | done (ChatGPT, PR #86, reviewed by Claude) |
-| T115 | **Column family 1.** Partial and total condensers with options, several feeds, side draws, pumparounds, reboiler types; specs on purity or recovery. | T114 | wip — T115A and T115B done; side draws (T115C), pumparounds, reboiler types and purity/recovery specs open |
+| T115 | **Column family 1.** Partial and total condensers with options, several feeds, side draws, pumparounds, reboiler types; specs on purity or recovery. | T114 | review (ChatGPT) — T115A and T115B merged; T115C–F under review |
 | T115A | **Partial condenser.** Model an equilibrium vapour distillate and liquid reflux in the rigorous column. | – | done (ChatGPT, PR #96, reviewed by Claude) |
 | T115B | **Multiple feeds.** Accept feeds on independently specified stages of the rigorous column. | T115A | done (ChatGPT, PR #97, reviewed by Claude) |
 | T115C | **Side draws.** Support specified liquid and vapour withdrawals on interior column stages. | T115B | review (ChatGPT), PR #98 |
 | T115D | **Pumparounds.** Verify a controlled liquid side draw, cooler, and return to a separately specified interior stage. | T115C | review (ChatGPT) |
 | T115E | **Reboiler types.** Add reboiler options with explicit equilibrium and hydraulic assumptions. | T115D | review (ChatGPT) |
-| T115F | **Column purity and recovery specs.** Solve a selected column operating variable against a component purity or recovery target. | T115E | todo |
+| T115F | **Column purity and recovery specs.** Solve a selected column operating variable against a component purity or recovery target. | T115E | review (ChatGPT) |
 | T116 | **Column family 2.** Absorber, stripper, extractive distillation, liquid–liquid extraction column; rate-based model optional later. | T112, T115 | blocked — waiting for the maintainer |
 | T117 | **Pressure equipment.** Expander, polytropic compressor, multistage compressor with intercooling, pipe segment with `fluids` (MIT) pressure drop. | – | done (ChatGPT, PR #89, reviewed by Claude) |
 | T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | blocked — waiting for the maintainer |

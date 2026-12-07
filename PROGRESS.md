@@ -578,3 +578,9 @@ Template:
 - Done: Reviewed and merged Codex's T116A–C (#106, #107, #108). Stacked branches were updated by merging main (no force-push); merged trees matched the reviewed heads. Marked T116 done and accepted D063, D064.
 - Tests: 378 engine tests and 109 web tests passed locally on the T116C head; CI green on each PR.
 - Next / blockers: T118A (Codex, draft #109), then T119.
+
+## 2026-12-07 — ChatGPT — Hosted DWSIM scope and task reconciliation
+
+- Removed T93 from the active plan at the maintainer's request. Kept the DWSIM adapter and CI comparisons available for validation.
+- Confirmed PRs #109 and #111–#116 are merged. Updated T118 and T119 to reflect the preliminary sizing and browser economics delivered by those PRs.
+- Next / blockers: Review this planning update. Continue DWSIM validation in CI as needed. Revisit a hosted solver when there is a concrete user requirement.

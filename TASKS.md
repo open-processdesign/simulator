@@ -50,10 +50,10 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T31 | **HDA: one reactor as in the design drawing;** CHEMCAD dialog values (recording) into the validation. | T29 | done |
 | T30 | **v0.1.1:** user guide for the new column options, versions, CHANGELOG, tag; delete merged `agent/*` branches. | T29 | done |
 
-## After the demo — DWSIM engine (needs a host, see D012; IDs T90+ so they never clash with new tasks)
+## DWSIM reference validation (GitHub Actions)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T90 | **DWSIM MCP Server spike.** Owner: Claude. Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. Server files: `deploy/dwsim-mcp/`; check: `engine/scripts/dwsim_smoke.py`. | – | done — runs on a GitHub runner (`dwsim-smoke` workflow, D039); a permanent host is needed for T93 |
+| T90 | **DWSIM MCP Server spike.** Owner: Claude. Run the DWSIM 10 MCP Server (headless, GPL-3, multi-arch Docker image) unmodified on the host (Oracle Always Free A1 first, D036), pinned version; solve `examples/flash-drum.opd.json` through it from a script and compare with `reference`. Record version, memory use and solve time in DECISIONS.md. Server files: `deploy/dwsim-mcp/`; check: `engine/scripts/dwsim_smoke.py`. | – | done — runs on a GitHub runner (`dwsim-smoke` workflow, D039); available in CI without a permanent host |
 | T91 | **DWSIM adapter, part 1.** Owner: Claude. OPD → DWSIM MCP calls for acyclic flowsheets (feed, product, mixer, splitter, heater, valve, flash, pump; PR/SRK), results mapped back, shadow comparison in `dwsim-smoke` (D040). | T90 | done |
 | T92A | **DWSIM shadow validation baseline.** Owner: ChatGPT. Record the observed differences and fail the comparison when either solver fails. | T91 | done (ChatGPT, PR #56, reviewed by Claude) |
 | T92B | **DWSIM compressor.** Add pressure specifications and efficiency, map power back to OPD results, and shadow-compare a gas compression case. | T92A | done (ChatGPT, PR #57, reviewed by Claude) |
@@ -73,7 +73,6 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T92P | **DWSIM gas equilibrium correlations.** Translate numeric OPD `ln_k` coefficients and reconcile gas standard pressures. Verify a reaction with a nonzero change in gas moles. | T92O | done (ChatGPT, PR #74, reviewed by Claude) |
 | T92Q | **DWSIM Gibbs reactor.** Map fixed-temperature gas-phase Gibbs minimization and shadow-check elemental balances and duty. | T92P, T113 | done (ChatGPT, PR #100, reviewed by Claude) |
 | T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, other reactor types, columns and user binary parameters. Shadow-compare each. | T92H | todo |
-| T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 
 ## Design guidance (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)
 | ID | Task | Depends | Status |
@@ -106,8 +105,8 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T116B | **Extractive distillation.** Verify a solvent-fed rigorous distillation column with an independent separation benchmark. | T116A | done (ChatGPT, PR #107, reviewed by Claude) |
 | T116C | **Liquid–liquid extraction column.** Solve countercurrent stages with two distinct liquid phases. | T112, T116B | done (ChatGPT, PR #108, reviewed by Claude) |
 | T117 | **Pressure equipment.** Expander, polytropic compressor, multistage compressor with intercooling, pipe segment with `fluids` (MIT) pressure drop. | – | done (ChatGPT, PR #89, reviewed by Claude) |
-| T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | blocked — waiting for the maintainer |
-| T119 | **Costing and economics.** Purchase/installed cost (Turton, Seider; CEPCI year), CAPEX/OPEX, NPV; BioSTEAM (NCSA) correlations as a server-side service or re-implemented from the textbooks. | T118 | blocked — waiting for the maintainer |
+| T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | done — preliminary sizing (PRs #109, #111–#114) |
+| T119 | **Browser costing and economics.** CEPCI scaling, installation factor, CAPEX, annual OPEX and revenue, NPV, and Turton purchase-cost correlations for centrifugal pumps and fixed-tube-sheet exchangers. Broader equipment correlations and material/pressure adjustments are future scope. | T118 | done for this scope (PRs #115–#116) |
 | T120 | **Heat integration.** Pinch analysis and composite curves from the flowsheet's heat duties. | – | done (ChatGPT, PR #85, reviewed by Claude) |
 | T121 | **Petroleum fractions.** Pseudo-components from assay curves (TBP/ASTM D86). | – | done (ChatGPT, PR #93, reviewed by Claude) |
 

@@ -19,11 +19,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "engine"))
 
-from opd_engine.adapters.dwsim import DwsimAdapter, molar_mass  # noqa: E402
+from opd_engine.adapters.dwsim import DwsimAdapter, _enthalpy_flow, molar_mass  # noqa: E402
 from opd_engine.adapters.dwsim_mcp_client import (  # noqa: E402
     DwsimMcpClient, DwsimMcpError, mole_to_mass_fractions,
 )
 from opd_engine.adapters.reference import ReferenceAdapter  # noqa: E402
+from opd_engine.models import load  # noqa: E402
 
 FLASH = json.loads((ROOT / "examples" / "flash-drum.opd.json").read_text(encoding="utf-8"))
 
@@ -361,6 +362,17 @@ def main() -> int:
                         and outlet["vapor_fraction"]["value"] <= 0.01):
                     failed = True
                     print(f"{label} liquid equilibrium case failed: Q={quotient}; outlet={outlet}")
+            native, reference = (result["units"]["R"]["duty"]["value"] for result in (A, B))
+            if not math.isclose(native, reference, rel_tol=0.05):
+                failed = True
+                print(f"Liquid equilibrium duty differs by more than 5%: {native:.1f} W vs {reference:.1f} W")
+                try:
+                    raw, _ = dw._run(load(d))
+                    delta_h = _enthalpy_flow(raw["S2"]) - _enthalpy_flow(raw["S1"])
+                    print(f"DWSIM liquid equilibrium: stream enthalpy change {delta_h:.1f} W, "
+                          f"reaction contribution {native - delta_h:.1f} W")
+                except (DwsimMcpError, OSError) as exc:
+                    print(f"DWSIM liquid equilibrium enthalpy diagnosis failed: {exc}")
         if title == GIBBS_WATER_GAS_SHIFT:
             inlet, outlet = (A["streams"][key] for key in ("S1", "S2"))
             for element in ("C", "H", "O"):

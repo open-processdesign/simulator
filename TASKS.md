@@ -72,8 +72,8 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T92O | **DWSIM gas-phase equilibrium with specified duty.** Supply signed native heat input and verify the coupled equilibrium and energy balance for heating and cooling. | T92N | done (ChatGPT, PR #73, reviewed by Claude) |
 | T92P | **DWSIM gas equilibrium correlations.** Translate numeric OPD `ln_k` coefficients and reconcile gas standard pressures. Verify a reaction with a nonzero change in gas moles. | T92O | done (ChatGPT, PR #74, reviewed by Claude) |
 | T92Q | **DWSIM Gibbs reactor.** Map fixed-temperature gas-phase Gibbs minimization and shadow-check elemental balances and duty. | T92P, T113 | review (ChatGPT), PR #100 |
-| T92R | **DWSIM liquid-phase equilibrium.** Map one ideal-liquid reaction at specified temperature with a supplied equilibrium correlation. | T92P | wip (ChatGPT) |
-| T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, other reactor types, columns and user binary parameters. Shadow-compare each. | T92H | todo |
+| T92R | **DWSIM liquid-phase equilibrium.** Map one ideal-liquid reaction at specified temperature with a supplied equilibrium correlation. | T92P | blocked — composition passes; native duty differs from `reference` (draft PR #104) |
+| T92 | **DWSIM adapter, part 2.** Add exchanger geometry modes, other reactor types, columns and user binary parameters. Shadow-compare each. | T92H | blocked in DWSIM MCP 10.3.0 — shell-and-tube fields, kinetic-reaction creation, column key/stage setters and user binary parameters need upstream API support; T92R remains experimental |
 | T93 | **DWSIM in the web app.** Engine choice in the Run step, calling the server through HTTPS (needs the permanent host, `deploy/dwsim-mcp/`). | T92 | todo |
 
 ## Design guidance (see ROADMAP; status `blocked` until the maintainer schedules it — do not start)

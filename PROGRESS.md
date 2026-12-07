@@ -520,3 +520,9 @@ Template:
 - Done: Added an ideal-liquid equilibrium mapping for one reaction with specified temperature and a supplied equilibrium constant correlation. DWSIM uses the mole-fraction basis and the same dimensionless constant as OPD.
 - Tests: Local adapter coverage and a pinned-image shadow check for ideal esterification.
 - Next / blockers: Validate the native result. Non-ideal liquid reactions require matching the pure-liquid activity standard state. Kinetic reaction creation, user binary parameters and column / exchanger geometry setters are unavailable in the pinned MCP interface.
+
+## 2026-12-07 — ChatGPT — T92R verification
+
+- Done: Confirmed the pinned DWSIM image reproduces the ideal-liquid esterification equilibrium, liquid outlet and molar balance. The native and reference heat duties differ by 49.74 kW.
+- Tests: Added a duty acceptance check and a native caloric diagnostic. Kept the mapping in draft PR #104.
+- Next / blockers: Resolve the native energy balance before review. The remaining T92 configuration paths require upstream MCP support.

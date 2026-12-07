@@ -10,4 +10,8 @@ Select trays or packing on a rigorous column and provide an allowable superficia
 
 For trays, supply an overall tray efficiency and spacing. The actual tray count is rounded up from the internal equilibrium stage count divided by efficiency. Active height allocates one spacing per actual tray. For packing, supply HETP, which the engine multiplies by the internal equilibrium stage count. The end stages represent the external condenser and reboiler. Mechanical allowances and hydraulic checks are separate. [Smith, Chemical Process Design and Integration](https://elmoukrie.com/wp-content/uploads/2022/06/robinm.smith-chemicalprocessdesignandintegration-wiley2005.pdf#page=198)
 
-The regression compares tray and packing heights, checks the diameter against the solved stage profile, and validates the required design inputs. Next in T118 are shell-and-tube, driver, and valve sizing.
+The regression compares tray and packing heights, checks the diameter against the solved stage profile, and validates the required design inputs.
+
+## Shell-and-tube exchanger film (T118C)
+
+For a single-phase E-shell with equal segmental baffle spacing, the optional shell film model combines an ideal Žukauskas tube bank with Bell–Delaware window, leakage, bypass and low-Reynolds-number corrections. Enter the minimum crossflow area, fraction of tubes in crossflow, shell-to-baffle and tube-to-baffle leakage areas, bundle bypass area divided by minimum crossflow area, sealing-strip pairs per side, central crossflow tube rows and total rows crossed across all baffle spaces. Use the actual exchanger geometry or a mechanical layout to determine these values. The film updates overall U and rating duty. The hydraulic pressure drop and associated velocity and Reynolds number use Kern. The calculation uses bulk properties and equal end spacing. [ht tube-bank correlations](https://ht.readthedocs.io/en/latest/ht.conv_tube_bank.html)

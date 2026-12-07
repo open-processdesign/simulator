@@ -10,7 +10,7 @@ import type { PyodideAPI } from "pyodide";
 export const PYODIDE_PACKAGES = ["micropip", "numpy", "scipy", "pandas", "pydantic"];
 
 /** Pure-Python wheels installed from PyPI with micropip (pinned; MIT licensed). */
-export const PYPI_WHEELS = ["fluids==1.3.1", "chemicals==1.5.2", "thermo==0.6.1"];
+export const PYPI_WHEELS = ["fluids==1.3.1", "chemicals==1.5.2", "thermo==0.6.1", "ht==1.2.0"];
 
 /** Version of the Pyodide distribution; must match the `pyodide` npm package. */
 export const PYODIDE_VERSION = "314.0.8";

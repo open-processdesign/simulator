@@ -1945,8 +1945,8 @@ def _zone_ua(qs: list[float], t_hot: list[float], t_cold: list[float]) -> tuple[
 def _solve_heat_exchanger(u, inlets, outs, th, fs):
     """Two-stream exchanger, energy balance Q = ΔH_hot = −ΔH_cold (see _hx_core).
 
-    With `options.geometry` (T24, D030) the exchanger is a shell-and-tube unit: U from Kern's
-    method at the mean temperatures, A from the tubes, F for 1 shell / 2N tube passes. Without
+    With `options.geometry` (T24, D030) the exchanger is a shell-and-tube unit: U from film
+    coefficients at the mean temperatures, A from the tubes, F for 1 shell / 2N tube passes. Without
     a thermal specification it is rated (U·A·F = zoned UA); with one, the over-design is
     reported. Pressure drops from the geometry apply where none is specified (re-solved
     until they settle)."""

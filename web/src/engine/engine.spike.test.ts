@@ -4,7 +4,7 @@
  *
  * Skipped unless PYODIDE_DIST points at an unpacked Pyodide distribution
  * (github.com/pyodide/pyodide/releases, version PYODIDE_VERSION) and WHEEL_DIR holds the
- * thermo / chemicals / fluids wheels (`pip download --no-deps <PYPI_WHEELS> -d $WHEEL_DIR`).
+ * engine dependency wheels (`pip download --no-deps <PYPI_WHEELS> -d $WHEEL_DIR`).
  * Run: PYODIDE_DIST=… WHEEL_DIR=… npm run spike:engine
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";

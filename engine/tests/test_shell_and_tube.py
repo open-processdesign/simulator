@@ -16,7 +16,7 @@ import pytest
 pytest.importorskip("thermo")
 
 from opd_engine import adapter  # noqa: E402
-from opd_engine.adapters.hx_geometry import f_correction  # noqa: E402
+from opd_engine.adapters.hx_geometry import Fluid, f_correction, parse, shell_side  # noqa: E402
 
 from test_units_t09 import ENGINE, WATER, one_unit, q, solve, st  # noqa: E402
 
@@ -27,6 +27,9 @@ GEOM = {"tube_outer_diameter": 0.019, "tube_inner_diameter": 0.0148, "tube_lengt
         "shell_inner_diameter": 0.489, "baffle_spacing": 0.2}
 # Cold water 298 → 302 K (mean 300 K) against hot water 344 K, equal flows.
 F_COLD = 800.0  # mol/s ≈ 14.4 kg/s
+BELL = {"crossflow_area": 0.025, "crossflow_tube_fraction": 0.8, "shell_leakage_area": 0.001,
+        "tube_leakage_area": 0.002, "bundle_bypass_fraction": 0.12, "seal_strips": 1,
+        "crossflow_rows": 8, "total_rows": 200}
 
 
 def hx(specs, geometry, hot_T=344.0, P=3e5, F_hot=F_COLD):
@@ -84,6 +87,37 @@ def test_overall_coefficient_and_area():
     # Over-design: U·A·F against the zoned UA the duty needs.
     assert e["overdesign"]["value"] == pytest.approx(
         e["u_overall"]["value"] * e["area"]["value"] * e["f_correction"]["value"] / e["ua"]["value"] - 1)
+
+
+def test_bell_shell_film_changes_the_overall_coefficient():
+    specs = {"cold_outlet_temperature": q(302.0, "K")}
+    tight = {**BELL, "shell_leakage_area": 0.0, "tube_leakage_area": 0.0, "bundle_bypass_fraction": 0.0}
+    clean, _ = solve(hx(specs, {**GEOM, "bell": tight}))
+    leaky, _ = solve(hx(specs, {**GEOM, "bell": BELL}))
+    a, b = clean["units"]["E-1"], leaky["units"]["E-1"]
+    assert b["h_shell"]["value"] < a["h_shell"]["value"]
+    assert b["u_overall"]["value"] < a["u_overall"]["value"]
+    assert b["pressure_drop_shell"]["value"] == pytest.approx(a["pressure_drop_shell"]["value"])
+
+
+def test_bell_shell_film_matches_reference_factors():
+    fl = Fluid(m=14.4, rho=RHO, cp=CP, mu=MU, k=K)
+    film = shell_side(fl, parse({**GEOM, "bell": BELL}))
+    re = fl.m * GEOM["tube_outer_diameter"] / (BELL["crossflow_area"] * MU)
+    nu = 0.35 * 0.96 * re ** 0.6 * fl.pr ** 0.36 * (2 / math.sqrt(3)) ** 0.2
+    # Hand comparison with the HEDH equations. The engine uses the Bell chart splines.
+    window = 0.55 + 0.72 * 0.8
+    leakage = 0.44 * (2 / 3) + (1 - 0.44 * (2 / 3)) * math.exp(-2.2 * 0.12)
+    bypass = math.exp(-1.25 * 0.12 * (1 - (2 / 8) ** (1 / 3)))
+    expected = nu * K / GEOM["tube_outer_diameter"] * window * leakage * bypass
+    assert film["h"] == pytest.approx(expected, rel=0.07)
+
+
+@pytest.mark.parametrize("field, value", [("crossflow_area", 0), ("seal_strips", 0.5),
+                                           ("total_rows", 3), ("bundle_bypass_fraction", 1.1)])
+def test_invalid_bell_geometry(field, value):
+    issues = ENGINE.validate(hx({}, {**GEOM, "bell": {**BELL, field: value}}))
+    assert any(i.code == "invalid_option" and i.params["option"] == f"geometry.bell.{field}" for i in issues)
 
 
 def test_f_correction_reference_values():

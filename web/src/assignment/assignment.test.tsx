@@ -1,3 +1,4 @@
+import classroomAssignment from "../../../docs/assignments/flash-drum.opd.json";
 import { beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -127,5 +128,30 @@ describe("instructor and student views", () => {
     expect(screen.getByText("within tolerance")).toBeInTheDocument();
     expect(screen.getByText("not within tolerance")).toBeInTheDocument();
     expect(screen.queryByText(/43[.,]76/)).not.toBeInTheDocument();
+  });
+
+  it("opens the shipped assignment and checks its targets through Results", async () => {
+    const user = userEvent.setup();
+    // Known outputs from the reference solve, independently checked by the engine suite.
+    const fixtureResults: RunResults = {
+      ...results, units: {}, streams: {
+        S2: { molar_flow: q(43.76355541428799, "mol/s"), mole_fractions: { benzene: 0.6211145151214208 } },
+      },
+    };
+    const fixtureEngine = (): EngineClient => ({
+      ...fakeEngine(),
+      simulate: async () => ({ result: { ...solved, document: { results: fixtureResults } }, ms: 3 }),
+    });
+    renderWithApp(<App />, emptyFlowsheet("Untitled"), fixtureEngine);
+    await user.upload(
+      screen.getByLabelText("Open…", { selector: "input" }),
+      new File([JSON.stringify(classroomAssignment)], "flash-drum.opd.json", { type: "application/json" }),
+    );
+    expect(await screen.findByText("Assignment: Benzene-toluene flash drum", { selector: "span" })).toBeInTheDocument();
+    await waitFor(() => expect(window.location.hash).toBe("#/flowsheet"));
+    await user.click(screen.getByRole("link", { name: "Check answers" }));
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Run" })[0]).toBeEnabled());
+    await user.click(screen.getAllByRole("button", { name: "Run" })[0]);
+    expect(await screen.findByText("2 of 2 results within tolerance.")).toBeInTheDocument();
   });
 });

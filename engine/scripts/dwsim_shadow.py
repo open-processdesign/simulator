@@ -252,6 +252,27 @@ CASES[CORRELATED_GAS_EQUILIBRIUM] = {
 CASES[CORRELATED_IDEAL_EQUILIBRIUM] = {**CASES[CORRELATED_GAS_EQUILIBRIUM],
                                     "name": CORRELATED_IDEAL_EQUILIBRIUM, "thermo": {"package": "IDEAL"}}
 
+IDEAL_LIQUID_EQUILIBRIUM = "ideal liquid esterification equilibrium"
+esterification = case(IDEAL_LIQUID_EQUILIBRIUM, [
+    {"id": "FEED", "type": "feed"},
+    {"id": "R", "type": "equilibrium_reactor", "specs": {"temperature": q(330, "K")},
+     "options": {"phase": "liquid", "reactions": [{
+         "stoichiometry": {"ethanol": -1, "acid": -1, "ester": 1, "water": 1},
+         "ln_k": {"a": math.log(4)},
+     }]}},
+    {"id": "PROD", "type": "product"},
+], [s("S1", "FEED", "out", "R", "in", {"temperature": q(330, "K"), "pressure": q(2e5, "Pa"),
+    "molar_flow": q(10, "mol/s"), "mole_fractions": {"ethanol": 0.45, "acid": 0.45, "ester": 0.05, "water": 0.05}}),
+    s("S2", "R", "out", "PROD", "in")])
+esterification["components"] = [
+    {"id": "ethanol", "name": "Ethanol", "cas": "64-17-5", "formula": "C2H6O"},
+    {"id": "acid", "name": "Acetic acid", "cas": "64-19-7", "formula": "C2H4O2"},
+    {"id": "ester", "name": "Ethyl acetate", "cas": "141-78-6", "formula": "C4H8O2"},
+    {"id": "water", "name": "Water", "cas": "7732-18-5", "formula": "H2O"},
+]
+esterification["thermo"] = {"package": "IDEAL"}
+CASES[IDEAL_LIQUID_EQUILIBRIUM] = esterification
+
 
 def check_conversion_reactor(client: DwsimMcpClient) -> bool:
     """Verify sequential native conversion and phase recombination before mapping the OPD unit."""
@@ -329,6 +350,17 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
+        if title == IDEAL_LIQUID_EQUILIBRIUM:
+            for label, result in (("DWSIM", A), ("reference", B)):
+                outlet = result["streams"]["S2"]
+                x = outlet["mole_fractions"]
+                quotient = x["ester"] * x["water"] / (x["ethanol"] * x["acid"])
+                if not (math.isclose(quotient, 4, rel_tol=1e-3)
+                        and math.isclose(outlet["molar_flow"]["value"], 10, rel_tol=1e-3)
+                        and math.isclose(outlet["temperature"]["value"], 330, abs_tol=0.05, rel_tol=0)
+                        and outlet["vapor_fraction"]["value"] <= 0.01):
+                    failed = True
+                    print(f"{label} liquid equilibrium case failed: Q={quotient}; outlet={outlet}")
         if title == GIBBS_WATER_GAS_SHIFT:
             inlet, outlet = (A["streams"][key] for key in ("S1", "S2"))
             for element in ("C", "H", "O"):

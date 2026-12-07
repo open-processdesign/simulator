@@ -261,6 +261,24 @@ def test_dwsim_equilibrium_reactor_rejects_modes_outside_its_capabilities(option
     assert server.calls == []
 
 
+def test_dwsim_ideal_liquid_equilibrium_uses_molar_fractions_without_a_gas_pressure_offset():
+    ad, server = engine()
+    server.vapour_fraction = 0.0
+    reaction = {"stoichiometry": {"benzene": -1, "toluene": 2}, "ln_k": {"a": 0.1, "b": 200}}
+    case = chain({"id": "R-1", "type": "equilibrium_reactor", "specs": {"temperature": q(350, "K")},
+                  "options": {"phase": "liquid", "reactions": [reaction]}})
+    case["thermo"]["package"] = "IDEAL"
+    assert ad.simulate(case).converged
+    native = server.tool("dwsim_reaction_add_equilibrium")[0]
+    assert native["phase"] == "Liquid"
+    assert native["basis"] == "molar fraction"
+    assert native["lnkeq_expression"] == "(0.1) + (200.0) / T + (0.0) * Log(T)"
+    server.vapour_fraction = 1.0
+    assert not ad.simulate(case).converged
+    case["thermo"]["package"] = "NRTL"
+    assert "unsupported_spec" in errors(ad.validate(case))
+
+
 def test_dwsim_equilibrium_translates_and_reports_a_custom_gas_correlation():
     ad, server = engine()
     server.vapour_fraction = 1.0

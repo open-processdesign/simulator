@@ -514,3 +514,9 @@ Template:
 - Tests: 359 local engine tests passed. GitHub Actions passed the water-gas-shift shadow run against the pinned DWSIM image.
 - PR: #100.
 - Next / blockers: The pinned MCP does not expose kinetic reaction creation, binary interaction setters, shell-and-tube geometry fields, shortcut-column key fields or rigorous-column stage setters.
+
+## 2026-12-07 — ChatGPT — T92R
+
+- Done: Added an ideal-liquid equilibrium mapping for one reaction with specified temperature and a supplied equilibrium constant correlation. DWSIM uses the mole-fraction basis and the same dimensionless constant as OPD.
+- Tests: Local adapter coverage and a pinned-image shadow check for ideal esterification.
+- Next / blockers: Validate the native result. Non-ideal liquid reactions require matching the pure-liquid activity standard state. Kinetic reaction creation, user binary parameters and column / exchanger geometry setters are unavailable in the pinned MCP interface.

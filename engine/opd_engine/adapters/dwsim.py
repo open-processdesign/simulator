@@ -11,6 +11,7 @@ The adapter supports material recycle loops and these units: feed, product, mixe
 pressure drop with temperature, duty or vapour fraction), pump, compressor, conversion reactor
 (adiabatic, specified outlet temperature or specified duty), a single gas-phase equilibrium reaction
 (adiabatic, specified outlet temperature or specified duty, with formation data or a user correlation),
+a single isothermal ideal-liquid equilibrium reaction with a supplied correlation,
 an isothermal ideal-gas Gibbs reactor with a directly specified feed, and specified-duty,
 specified-UA or outlet-temperature heat exchangers. Anything else is reported as `unsupported_unit` /
 `unsupported_spec` before a solve, so the caller can fall back to `reference`.
@@ -175,7 +176,7 @@ class DwsimAdapter:
             if u.type == "conversion_reactor":
                 issues += _check_conversion_reactor(u, {c.id for c in fs.components})
             elif u.type == "equilibrium_reactor":
-                issues += _check_equilibrium_reactor(u, {c.id for c in fs.components})
+                issues += _check_equilibrium_reactor(u, {c.id for c in fs.components}, fs.thermo.package)
             elif u.type == "gibbs_reactor":
                 if fs.thermo.package != "IDEAL":
                     issues.append(_issue("gibbs_requires_ideal", "unit", u.id, target=u.id))
@@ -431,14 +432,15 @@ def _check_conversion_reactor(u: Unit, components: set[str]) -> list[Issue]:
     return issues
 
 
-def _check_equilibrium_reactor(u: Unit, components: set[str]) -> list[Issue]:
+def _check_equilibrium_reactor(u: Unit, components: set[str], package: str) -> list[Issue]:
     issues = []
     thermal = sorted(u.specs.keys() & {"duty", "temperature"})
     if not thermal:
         issues.append(_issue("missing_spec", "unit", u.id, target=u.id, spec="temperature / duty", type=u.type))
     elif len(thermal) > 1:
         issues.append(_issue("conflicting_specs", "unit", u.id, target=u.id, specs=thermal))
-    if u.options.get("phase", "gas") != "gas":
+    phase = u.options.get("phase", "gas")
+    if phase not in ("gas", "liquid") or (phase == "liquid" and package != "IDEAL"):
         issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id, spec="phase",
                              type=u.type, engine="dwsim"))
     reactions = u.options.get("reactions")
@@ -458,6 +460,9 @@ def _check_equilibrium_reactor(u: Unit, components: set[str]) -> list[Issue]:
     if unknown:
         issues.append(_issue("unknown_component", "unit", u.id, target=u.id, components=unknown))
     ln_k = reaction.get("ln_k")
+    if phase == "liquid" and (thermal != ["temperature"] or ln_k is None):
+        issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id, spec="temperature / ln_k",
+                             type=u.type, engine="dwsim"))
     if ln_k is not None and not (
         isinstance(ln_k, dict) and ln_k and ln_k.keys() <= {"a", "b", "c"}
         and all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in ln_k.values())
@@ -469,7 +474,11 @@ def _check_equilibrium_reactor(u: Unit, components: set[str]) -> list[Issue]:
 def _gas_ln_k_expression(coefficients: dict[str, float], stoich: dict[str, float]) -> str:
     """Translate a validated OPD gas correlation from the 1 bar to the 1 atm standard state."""
     delta_n = math.fsum(stoich.values())
-    a = float(coefficients.get("a", 0.0)) + delta_n * math.log(P_REF / _DWSIM_GAS_REFERENCE_PRESSURE)
+    return _ln_k_expression(coefficients, delta_n * math.log(P_REF / _DWSIM_GAS_REFERENCE_PRESSURE))
+
+
+def _ln_k_expression(coefficients: dict[str, float], offset: float = 0.0) -> str:
+    a = float(coefficients.get("a", 0.0)) + offset
     b = float(coefficients.get("b", 0.0))
     c = float(coefficients.get("c", 0.0))
     return f"({a!r}) + ({b!r}) / T + ({c!r}) * Log(T)"
@@ -478,6 +487,7 @@ def _gas_ln_k_expression(coefficients: dict[str, float], stoich: dict[str, float
 def _build_reactor(c: DwsimMcpClient, fid: str, u: Unit, inlet: str, outlet: str,
                    names: dict[str, str], tag: Callable[[], str]) -> tuple[str, int] | None:
     equilibrium = u.type == "equilibrium_reactor"
+    liquid_phase = equilibrium and u.options.get("phase") == "liquid"
     reaction_set, mixer, vapour, liquid = (tag() for _ in range(4))
     c.call("dwsim_reactionset_create", flowsheet_id=fid, name=reaction_set)
     for rank, reaction in enumerate(u.options["reactions"]):
@@ -487,8 +497,10 @@ def _build_reactor(c: DwsimMcpClient, fid: str, u: Unit, inlet: str, outlet: str
         if equilibrium:
             base = min(stoich, key=stoich.__getitem__)
             if reaction.get("ln_k") is not None:
-                args["lnkeq_expression"] = _gas_ln_k_expression(reaction["ln_k"], stoich)
-            c.call("dwsim_reaction_add_equilibrium", **args, phase="Vapor", basis="fugacity",
+                args["lnkeq_expression"] = (_ln_k_expression(reaction["ln_k"]) if liquid_phase
+                                            else _gas_ln_k_expression(reaction["ln_k"], stoich))
+            phase, basis = ("Liquid", "molar fraction") if liquid_phase else ("Vapor", "fugacity")
+            c.call("dwsim_reaction_add_equilibrium", **args, phase=phase, basis=basis,
                    base_compound=names[base])
         else:
             c.call("dwsim_reaction_add_conversion", **args, phase="Mixture", base_compound=names[reaction["key"]],
@@ -855,8 +867,10 @@ def _unit_results(fs: Flowsheet, raw: dict[str, dict[str, Any]],
         elif u.type in _REACTORS:
             out = streams[o["out"]]
             if u.type in ("equilibrium_reactor", "gibbs_reactor") and out["molar_flow"]["value"] > _ZERO_FLOW:
-                if out.get("vapor_fraction", {}).get("value", 0.0) < 0.99:
-                    raise DwsimMcpError(f"{u.id}: expected a gas-phase equilibrium product")
+                phase = u.options.get("phase", "gas") if u.type == "equilibrium_reactor" else "gas"
+                vapour_fraction = out.get("vapor_fraction", {}).get("value", 0.0)
+                if (phase == "liquid" and vapour_fraction > 0.01) or (phase == "gas" and vapour_fraction < 0.99):
+                    raise DwsimMcpError(f"{u.id}: expected a {phase}-phase equilibrium product")
             duty = reactor_duties.get(u.id, 0.0)
             if "duty" in u.specs and not math.isclose(duty, u.specs["duty"].value, rel_tol=1e-3, abs_tol=1e-5):
                 raise DwsimMcpError(f"{u.id}: solved heat duty differs from specification")

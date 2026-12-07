@@ -124,6 +124,10 @@ THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "IAPWS97"}
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
+    "column_vapor_velocity": {"m/s"},
+    "column_tray_spacing": {"m"},
+    "column_tray_efficiency": {"1", "-", ""},
+    "column_hetp": {"m"},
     "vessel_k_factor": {"m/s"},
     "vessel_retention_time": {"s"},
     "vessel_height_ratio": {"1", "-", ""},
@@ -169,6 +173,8 @@ _COLUMN_DRAW_STAGES = tuple(f"{port}_stage" for port in _COLUMN_DRAW_PORTS)
 _COLUMN_TARGET_BOUNDS = {"purity": ("target_reflux_min", "target_reflux_max"),
                          "recovery": ("target_distillate_min", "target_distillate_max")}
 _VESSEL_SIZING = ("vessel_k_factor", "vessel_retention_time", "vessel_height_ratio", "vessel_liquid_level")
+_COLUMN_SIZING = {"trays": ("column_vapor_velocity", "column_tray_spacing", "column_tray_efficiency"),
+                  "packing": ("column_vapor_velocity", "column_hetp")}
 
 # Interaction-parameter tables shipped with `thermo` (ChemSep, public domain data).
 _KIJ_TABLE = {"PR": "ChemSep PR"}
@@ -1264,6 +1270,17 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
             need(p, outs)
         no_extra(set(_COLUMN_FEED_SPECS), ins)
         no_extra({"distillate", "bottoms", *_COLUMN_DRAW_PORTS}, outs)
+        internals = u.options.get("column_internals", "none")
+        if internals in ("trays", "packing"):
+            for name in _COLUMN_SIZING[internals]:
+                spec = u.specs.get(name)
+                maximum = 1 if name == "column_tray_efficiency" else None
+                if spec is None:
+                    issues.append(_missing("unit", u.id, name))
+                elif not (math.isfinite(spec.value) and spec.value > 0 and (maximum is None or spec.value <= maximum)):
+                    issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name, min=0, max=maximum))
+        elif internals != "none":
+            issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="column_internals"))
         if u.options.get("condenser_type", "total") not in ("total", "partial"):
             issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="condenser_type"))
         reboiler = u.options.get("reboiler_type", "kettle")
@@ -2621,6 +2638,7 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
         **({_WARNINGS: warnings} if warnings else {}),
         **reboiler_results,
         **target_results,
+        **_column_rating(u, th, r, P),
         "condenser_duty": _q(r.Qc, "W"),
         "reboiler_duty": _q(r.Qr, "W"),
         "top_temperature": _q(r.T[0], "K"),
@@ -2642,6 +2660,31 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
             },
         },
     }
+
+
+def _column_rating(u, th, profile, pressure):
+    """Active internals, after Smith, Chemical Process Design and Integration (2005), Ch. 11.
+
+    A uniform diameter uses the largest vapour volume rate entering the column
+    from below any stage. Condenser and reboiler lie outside the active internals.
+    """
+    internals = u.options.get("column_internals", "none")
+    if internals == "none":
+        return {}
+    volumetric_flow = max(rate * th.flasher.gas.to(T=temperature, P=pressure, zs=composition).V()
+                         for rate, temperature, composition in zip(profile.V[1:], profile.T[1:], profile.y[1:]))
+    design_velocity = u.specs["column_vapor_velocity"].value
+    diameter = math.sqrt(4 * volumetric_flow / (math.pi * design_velocity))
+    stages = len(profile.T) - 2
+    result = {"column_diameter": _q(diameter, "m"), "column_internal_stages": _q(stages, "1")}
+    if internals == "trays":
+        trays = math.ceil(stages / u.specs["column_tray_efficiency"].value)
+        result["column_actual_trays"] = _q(trays, "1")
+        height = trays * u.specs["column_tray_spacing"].value
+    else:
+        height = stages * u.specs["column_hetp"].value
+    result["column_active_height"] = _q(height, "m")
+    return result
 
 
 _SOLVERS: dict[str, Solver] = {

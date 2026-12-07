@@ -595,3 +595,8 @@ Template:
 
 - Added a flash-drum classroom file with solver-generated result checks, linked from both user guides. Regression coverage verifies that the document validates, requires the student input, and checks the solved flow and composition.
 - Next / blockers: Review PR #119. No host is needed for the assignment.
+
+## 2026-12-07 — ChatGPT — Close unfinished validation work
+
+- Closed draft PR #104 without merging. Archived T92, T92I, T92R and T110b at the maintainer's request. TASKS.md records the limits and conditions for reopening each item.
+- Next / blockers: The browser engine and existing DWSIM comparisons remain available. New work in the archived areas requires the specific API, data or thermodynamic implementation recorded in TASKS.md.

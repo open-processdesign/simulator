@@ -27,6 +27,10 @@ const THERMAL: SpecGroup = { key: "thermal", options: ["temperature", "duty", "v
 const TEMPERATURE: SpecGroup = { key: "thermal", options: ["temperature"] };
 const PRESSURE_UP: SpecGroup = { key: "pressure_up", options: ["pressure", "pressure_increase"] };
 const EFFICIENCY: SpecGroup = { key: "efficiency", options: ["efficiency"], optional: true };
+const CONTACT_COLUMN_GROUPS: SpecGroup[] = [
+  { key: "number_of_stages", options: ["number_of_stages"] }, TEMPERATURE,
+  { key: "contact_pressure", options: ["pressure"], optional: true },
+];
 
 export const UNITS: UnitDef[] = [
   { type: "feed", category: "io", prefix: "FEED", inlets: [], outlets: ["out"], groups: [], available: true },
@@ -39,6 +43,10 @@ export const UNITS: UnitDef[] = [
     groups: [PRESSURE_OPTIONAL, { ...TEMPERATURE, optional: true }], available: true },
   { type: "three_phase_flash", category: "separation", prefix: "F3", inlets: ["in"],
     outlets: ["vapor", "light_liquid", "heavy_liquid"], groups: [PRESSURE_REQUIRED, TEMPERATURE], available: true },
+  { type: "absorber", category: "separation", prefix: "ABS", inlets: ["liquid_in", "gas_in"],
+    outlets: ["vapor", "liquid"], groups: CONTACT_COLUMN_GROUPS, available: true },
+  { type: "stripper", category: "separation", prefix: "STR", inlets: ["liquid_in", "gas_in"],
+    outlets: ["vapor", "liquid"], groups: CONTACT_COLUMN_GROUPS, available: true },
   { type: "heater", category: "heat", prefix: "H", inlets: ["in"], outlets: ["out"], groups: [THERMAL, PRESSURE_OPTIONAL], available: true },
   { type: "valve", category: "pressure", prefix: "V", inlets: ["in"], outlets: ["out"], groups: [PRESSURE_REQUIRED], available: true },
   { type: "heat_exchanger", category: "heat", prefix: "E", inlets: ["hot_in", "cold_in"], outlets: ["hot_out", "cold_out"],

@@ -28,6 +28,7 @@ UnitType = Literal[
     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column",
     "distillation_column", "cstr", "pfr", "equilibrium_reactor", "expander",
     "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor",
+    "absorber", "stripper",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]
 

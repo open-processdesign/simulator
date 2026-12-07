@@ -29,6 +29,12 @@ const SEPARATOR_BODY = (
   </>
 );
 
+const CONTACT_COLUMN: SymbolDef = {
+  body: <><path d={VESSEL} /><path d="M22 22 H36 M28 28 H42 M22 34 H36 M28 40 H42" fill="none" /></>,
+  ports: { liquid_in: ["left", 22, 18], gas_in: ["left", 22, 45],
+    vapor: ["top", 32, 10], liquid: ["bottom", 32, 54] },
+};
+
 const LIQUID_OUTLETS = { light_liquid: ["right", 42, 37], heavy_liquid: ["bottom", 32, 54] } as const;
 
 /**
@@ -92,6 +98,8 @@ function rigorousColumn(partial: boolean, thermosiphon: boolean): SymbolDef {
 }
 
 export const SYMBOLS: Record<string, SymbolDef> = {
+  absorber: CONTACT_COLUMN,
+  stripper: CONTACT_COLUMN,
   feed: {
     body: <polygon points="10,22 42,22 54,32 42,42 10,42" />,
     ports: { out: ["right", 54, 32] },

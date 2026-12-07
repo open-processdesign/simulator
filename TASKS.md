@@ -102,7 +102,9 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T115E | **Reboiler types.** Add reboiler options with explicit equilibrium and hydraulic assumptions. | T115D | done (ChatGPT, PR #102, reviewed by Claude) |
 | T115F | **Column purity and recovery specs.** Solve a selected column operating variable against a component purity or recovery target. | T115E | done (ChatGPT, PR #103, reviewed by Claude) |
 | T116 | **Column family 2.** Absorber, stripper, extractive distillation, liquid–liquid extraction column; rate-based model optional later. | T112, T115 | wip (ChatGPT) — T116A first |
-| T116A | **Isothermal absorber and stripper.** Countercurrent equilibrium stages with separate gas and liquid feeds and products. Report the heat to maintain the common stage temperature. | T112, T115 | wip (ChatGPT) |
+| T116A | **Isothermal absorber and stripper.** Countercurrent equilibrium stages with separate gas and liquid feeds and products. Report the heat to maintain the common stage temperature. | T112, T115 | review (ChatGPT), PR #106 |
+| T116B | **Extractive distillation.** Verify a solvent-fed rigorous distillation column with an independent separation benchmark. | T116A | todo |
+| T116C | **Liquid–liquid extraction column.** Solve countercurrent stages with two distinct liquid phases. | T112, T116B | todo |
 | T117 | **Pressure equipment.** Expander, polytropic compressor, multistage compressor with intercooling, pipe segment with `fluids` (MIT) pressure drop. | – | done (ChatGPT, PR #89, reviewed by Claude) |
 | T118 | **Equipment sizing.** Vessels, columns (diameter, height, trays/packing), exchangers (area, Bell–Delaware with `ht`), pumps/compressors, valves (`fluids` IEC 60534). | T115 | blocked — waiting for the maintainer |
 | T119 | **Costing and economics.** Purchase/installed cost (Turton, Seider; CEPCI year), CAPEX/OPEX, NPV; BioSTEAM (NCSA) correlations as a server-side service or re-implemented from the textbooks. | T118 | blocked — waiting for the maintainer |

@@ -100,6 +100,11 @@ function rigorousColumn(partial: boolean, thermosiphon: boolean): SymbolDef {
 export const SYMBOLS: Record<string, SymbolDef> = {
   absorber: CONTACT_COLUMN,
   stripper: CONTACT_COLUMN,
+  liquid_liquid_extractor: {
+    body: CONTACT_COLUMN.body,
+    ports: { heavy_liquid_in: ["left", 22, 18], light_liquid_in: ["left", 22, 45],
+      light_liquid: ["top", 32, 10], heavy_liquid: ["bottom", 32, 54] },
+  },
   feed: {
     body: <polygon points="10,22 42,22 54,32 42,42 10,42" />,
     ports: { out: ["right", 54, 32] },

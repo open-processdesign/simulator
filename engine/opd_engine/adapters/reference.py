@@ -112,7 +112,12 @@ _GROUP_ACTIVITY_PACKAGES = frozenset({"UNIFAC", "UNIFAC_DORTMUND"})
 _MULTIPHASE_PACKAGES = _GROUP_ACTIVITY_PACKAGES | {"NRTL", "UNIQUAC"}
 _MULTIPHASE_PORTS = {"decanter": ("light_liquid", "heavy_liquid"),
                      "three_phase_flash": ("vapor", "light_liquid", "heavy_liquid")}
-_CONTACT_COLUMNS = {"absorber", "stripper"}
+_GAS_LIQUID_PORTS = (("gas_in", "liquid_in"), ("vapor", "liquid"))
+_CONTACT_COLUMNS = {
+    "absorber": _GAS_LIQUID_PORTS,
+    "stripper": _GAS_LIQUID_PORTS,
+    "liquid_liquid_extractor": (("light_liquid_in", "heavy_liquid_in"), ("light_liquid", "heavy_liquid")),
+}
 UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS)
 THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "IAPWS97"}) | _GROUP_ACTIVITY_PACKAGES
 
@@ -739,7 +744,9 @@ class ReferenceAdapter:
                                       "equilibrium_reactor", "cstr", "pfr", *_CONTACT_COLUMNS}:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine="IAPWS-IF97"))
-            elif u.type in _MULTIPHASE_PORTS and fs.thermo.package not in _MULTIPHASE_PACKAGES:
+            elif (u.type in _MULTIPHASE_PORTS or u.type == "liquid_liquid_extractor") and (
+                fs.thermo.package not in _MULTIPHASE_PACKAGES
+            ):
                 issues.append(_error("multiphase_package", "unit", u.id, target=u.id))
         issues += _check_si(fs)
         if any(i.severity is Severity.ERROR for i in issues):
@@ -1220,12 +1227,13 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         if u.options.get("phase", "gas") not in ("gas", "liquid"):
             issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="phase"))
     elif t in _CONTACT_COLUMNS:
-        for port in ("gas_in", "liquid_in"):
+        contact_inlets, contact_outlets = _CONTACT_COLUMNS[t]
+        for port in contact_inlets:
             need(port, ins)
-        for port in ("vapor", "liquid"):
+        for port in contact_outlets:
             need(port, outs)
-        no_extra({"gas_in", "liquid_in"}, ins)
-        no_extra({"vapor", "liquid"}, outs)
+        no_extra(set(contact_inlets), ins)
+        no_extra(set(contact_outlets), outs)
         for name in ("temperature", "number_of_stages"):
             spec = u.specs.get(name)
             if spec is None:
@@ -1579,51 +1587,70 @@ def _solve_multiphase(u, inlets, outs, th, fs):
 
 def _solve_contact_column(u, inlets, outs, th, fs):
     """Countercurrent equilibrium stages at fixed T and P (Seader, Henley & Roper, 3rd ed., Ch. 10)."""
-    gas_feed, liquid_feed = inlets["gas_in"], inlets["liquid_in"]
+    inlet_ports, outlet_ports = _CONTACT_COLUMNS[u.type]
+    lower_in, upper_in = inlet_ports
+    lower_feed, upper_feed = inlets[lower_in], inlets[upper_in]
+    extraction = u.type == "liquid_liquid_extractor"
     T = u.specs["temperature"].value
-    P = u.specs["pressure"].value if "pressure" in u.specs else min(gas_feed.P, liquid_feed.P)
+    P = u.specs["pressure"].value if "pressure" in u.specs else min(lower_feed.P, upper_feed.P)
     _require_positive_pressure(u, P)
-    for port, feed, phase in (("gas_in", gas_feed, 1.0), ("liquid_in", liquid_feed, 0.0)):
+    for port, feed, phase in ((lower_in, lower_feed, 0.0 if extraction else 1.0), (upper_in, upper_feed, 0.0)):
         if feed.F > _ZERO_FLOW and (feed.VF is None or abs(feed.VF - phase) > 1e-7):
-            raise _InputError(_error("column_contact_phase", "unit", u.id, target=u.id, port=port))
-    total = gas_feed.F + liquid_feed.F
+            code = "column_extraction_feed" if extraction else "column_contact_phase"
+            raise _InputError(_error(code, "unit", u.id, target=u.id, port=port))
+    if extraction and min(lower_feed.F, upper_feed.F) > _ZERO_FLOW:
+        lower_density, upper_density = (
+            sum(z * mw for z, mw in zip(feed.zs, th.constants.MWs)) / th.liquid_volume(feed.zs, T, P)
+            for feed in (lower_feed, upper_feed)
+        )
+        if lower_density >= upper_density:
+            raise _InputError(_error("column_extraction_density", "unit", u.id, target=u.id))
+    total = lower_feed.F + upper_feed.F
     n = int(u.specs["number_of_stages"].value)
     zero = [0.0] * len(th.ids)
 
     def rates(state):
         return [state.F * z for z in state.zs] if state.zs is not None else zero
 
-    top_feed, bottom_feed = rates(liquid_feed), rates(gas_feed)
-    # Vapor from the preceding iterate enters each stage from below. A top-down sweep
-    # updates the liquid immediately and then replaces the vapor profile.
+    def split(mixed, flow, stage):
+        composition = [rate / flow for rate in mixed]
+        if not extraction:
+            return th.split_phases(th.flash_raw(composition, T=T, P=P))
+        result = th.multiphase_flash(composition, T, P)
+        if _vapor_fraction(result) > _ZERO_FLOW or len(result.liquids) != 2:
+            raise _InputError(_error("column_extraction_split", "unit", u.id, target=u.id, stage=stage))
+        fractions = result.betas[int(result.gas is not None):]
+        phases = sorted(zip(result.liquids, fractions), key=lambda pair: pair[0].rho_mass())
+        return tuple(_State(T, P, fraction, list(phase.zs), phase.H(), 0.0) for phase, fraction in phases)
+
+    top_feed, bottom_feed = rates(upper_feed), rates(lower_feed)
+    # The upward phase from the preceding iterate enters each stage from below.
+    # A top-down sweep updates the downward phase immediately.
     upward = [bottom_feed] * n
     tolerance = 1e-9 * max(total, _ZERO_FLOW)
     for iteration in range(1, 301):
-        liquid_in = top_feed
-        vapours, liquids = [], []
-        for gas_in in (*upward[1:], bottom_feed):
-            mixed = [g + l for g, l in zip(gas_in, liquid_in)]
+        down_in = top_feed
+        rising, falling = [], []
+        for stage, up_in in enumerate((*upward[1:], bottom_feed), 1):
+            mixed = [g + l for g, l in zip(up_in, down_in)]
             flow = math.fsum(mixed)
-            vapour, liquid = (None, None)
-            if flow > 0:
-                flash = th.flash_raw([rate / flow for rate in mixed], T=T, P=P)
-                vapour, liquid = th.split_phases(flash)
-            vapours.append(_scaled(vapour, flow * vapour.F) if vapour else _empty(T, P))
-            liquids.append(_scaled(liquid, flow * liquid.F) if liquid else _empty(T, P))
-            liquid_in = rates(liquids[-1])
-        updated = [rates(stream) for stream in vapours]
+            rise, fall = split(mixed, flow, stage) if flow > 0 else (None, None)
+            rising.append(_scaled(rise, flow * rise.F) if rise else _empty(T, P))
+            falling.append(_scaled(fall, flow * fall.F) if fall else _empty(T, P))
+            down_in = rates(falling[-1])
+        updated = [rates(stream) for stream in rising]
         error = max(abs(a - b) for stage, old in zip(updated, upward) for a, b in zip(stage, old))
-        vapour, liquid = vapours[0], liquids[-1]
-        balance = max(abs(a + b - c - d) for a, b, c, d in zip(top_feed, bottom_feed, rates(vapour), rates(liquid)))
+        top, bottom = rising[0], falling[-1]
+        balance = max(abs(a + b - c - d) for a, b, c, d in zip(top_feed, bottom_feed, rates(top), rates(bottom)))
         if error <= tolerance and balance <= tolerance:
-            duty = sum(s.F * (s.H or 0) for s in (vapour, liquid)) - sum(
-                s.F * (s.H or 0) for s in (gas_feed, liquid_feed))
-            return {"vapor": vapour, "liquid": liquid}, {
+            duty = sum(s.F * (s.H or 0) for s in (top, bottom)) - sum(
+                s.F * (s.H or 0) for s in (upper_feed, lower_feed))
+            return dict(zip(outlet_ports, (top, bottom))), {
                 "duty": _q(duty, "W"), "temperature": _q(T, "K"), "pressure": _q(P, "Pa"),
                 "iterations": _q(iteration, "1"),
                 _PROFILE: {"axis": {"name": "stage", "unit": "1", "values": list(range(1, n + 1))},
-                           "series": {"vapor_flow": {"unit": "mol/s", "values": [s.F for s in vapours]},
-                                      "liquid_flow": {"unit": "mol/s", "values": [s.F for s in liquids]}}},
+                           "series": {f"{port}_flow": {"unit": "mol/s", "values": [s.F for s in values]}
+                                      for port, values in zip(outlet_ports, (rising, falling))}},
             }
         upward = updated
     raise _InputError(_error("column_not_converged", "unit", u.id, target=u.id,
@@ -2584,6 +2611,7 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
 _SOLVERS: dict[str, Solver] = {
     "absorber": _solve_contact_column,
     "stripper": _solve_contact_column,
+    "liquid_liquid_extractor": _solve_contact_column,
     "distillation_column": _solve_distillation_column,
     "cstr": _solve_kinetic_reactor,
     "equilibrium_reactor": _solve_equilibrium_reactor,

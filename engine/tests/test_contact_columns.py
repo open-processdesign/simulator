@@ -6,6 +6,7 @@ import pytest
 
 from opd_engine.adapters.reference import ReferenceAdapter, _Thermo
 from opd_engine.models import load
+from test_multiphase import BUTANOL, ETHANOL, WATER
 
 
 def q(value, unit):
@@ -81,3 +82,59 @@ def test_rejects_feeds_on_the_wrong_ports():
     result = ReferenceAdapter().simulate(doc)
     assert not result.converged
     assert any(issue.code == "column_contact_phase" for issue in result.issues)
+
+
+def extractor(stages, ternary=False):
+    doc = contactor("absorber", stages=stages)
+    doc["units"][2]["type"] = "liquid_liquid_extractor"
+    doc["units"][2]["specs"]["temperature"] = q(298.15, "K")
+    doc["components"] = [BUTANOL, WATER, *([ETHANOL] if ternary else [])]
+    doc["thermo"] = {"package": "UNIFAC_DORTMUND"} if ternary else {"package": "NRTL", "binary_parameters": [
+        {"i": "butanol", "j": "water", "name": "nrtl_b", "value": -56.13948499, "source": "regression"},
+        {"i": "water", "j": "butanol", "name": "nrtl_b", "value": 1224.10866077, "source": "regression"},
+        {"i": "butanol", "j": "water", "name": "nrtl_alpha", "value": 0.3, "source": "regression"},
+    ]}
+    for stream, port, composition in zip(doc["streams"][:2], ("light_liquid_in", "heavy_liquid_in"),
+                                          ({"butanol": 1}, {"water": .95, "ethanol": .05} if ternary else {"water": 1})):
+        stream["to"]["port"] = port
+        stream["state"].update(temperature=q(298.15, "K"), pressure=q(1e5, "Pa"), mole_fractions=composition)
+    for stream, port in zip(doc["streams"][2:], ("light_liquid", "heavy_liquid")):
+        stream["id"] = port
+        stream["from"]["port"] = port
+    return doc
+
+
+def test_one_extraction_stage_matches_the_measured_binary_tie_line():
+    result = solve(extractor(1))["streams"]
+    for port, endpoint in (("light_liquid", 0.488), ("heavy_liquid", 0.0191)):
+        assert result[port]["mole_fractions"]["butanol"] == pytest.approx(endpoint, abs=1e-6)
+        assert result[port]["vapor_fraction"]["value"] == 0
+
+
+def test_countercurrent_extractor_increases_solute_recovery_and_conserves_components():
+    single = solve(extractor(1, ternary=True))["streams"]
+    result = solve(extractor(3, ternary=True))
+    streams = result["streams"]
+
+    def rate(stream, cid):
+        return stream["molar_flow"]["value"] * stream["mole_fractions"].get(cid, 0)
+
+    assert rate(streams["light_liquid"], "ethanol") > rate(single["light_liquid"], "ethanol")
+    for cid in ("butanol", "water", "ethanol"):
+        assert sum(rate(streams[k], cid) for k in ("light_liquid", "heavy_liquid")) == pytest.approx(
+            sum(rate(streams[k], cid) for k in ("gas", "solvent")), abs=4e-8)
+    assert result["profiles"]["tower"]["axis"]["values"] == [1, 2, 3]
+
+
+def test_extractor_detects_reversed_feeds_and_requires_two_liquid_phases():
+    doc = extractor(1)
+    a, b = doc["streams"][:2]
+    a["to"]["port"], b["to"]["port"] = b["to"]["port"], a["to"]["port"]
+    result = ReferenceAdapter().simulate(doc)
+    assert not result.converged
+    assert any(issue.code == "column_extraction_density" for issue in result.issues)
+    doc = extractor(1)
+    doc["streams"][0]["state"]["molar_flow"] = q(0.1, "mol/s")
+    result = ReferenceAdapter().simulate(doc)
+    assert not result.converged
+    assert any(issue.code == "column_extraction_split" for issue in result.issues)

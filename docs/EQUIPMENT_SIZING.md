@@ -23,3 +23,7 @@ To estimate driver load, enter a shaft design factor of at least 1 and a driver 
 ## Control valve flow coefficient (T118E)
 
 Choose pure liquid or gas service and enter the valve and line diameter, the liquid pressure recovery factor FL, the valve style modifier Fd and, for gas, the pressure drop ratio factor xT. Use factors supplied for the intended trim and travel. The IEC 60534 calculation uses one diameter for the valve and the adjacent pipe. Gas volumetric flow is referred to 273.15 K and 101325 Pa. The result is the required metric Kv as m³/h of reference water. The simulator flags a choked regime and retains the isenthalpic valve balance. Multiphase inlet service, liquid mixtures, reducers and vendor trim selection are outside the model. [fluids control valve documentation and IEC examples](https://fluids.readthedocs.io/fluids.control_valve.html)
+
+## Preliminary project economics (T119A)
+
+In progress.

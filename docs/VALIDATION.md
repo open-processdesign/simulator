@@ -355,3 +355,7 @@ At 356 K and 101,325 Pa, a separate binary modified-Raoult calculation using the
 For reproduction, use `tau = exp(-A/(1.98721 T))` for each stored coefficient. In the UNIQUAC residual term, form each component's column sum from its ordered record's second coefficient and its cross term from its first coefficient. Solve `sum(x_i gamma_i Psat_i / P) = 1` for the liquid composition and use the binary lever rule with the equimolar 10 mol/s feed. For the consistent cases, use the same parameter pair in both directions with the coefficients exchanged in the reversed order. The mixed records explain most of the 5.65 mol/s gap. The calculation uses reference vapour pressures and the original DWSIM result as its comparison point.
 
 The pinned MCP server [exposes package selection](https://github.com/DanWBR/dwsim10/blob/3bcb25bf2fc798619b4e7510aaa62026098c6287/tools/DWSIM.MCPServer/Tools/Thermo/ThermoTools.cs#L52-L72). A verified image with consistent directional parameters and a flash check against experiment are required to restore the UNIQUAC mapping. The shadow run keeps IDEAL and NRTL (D045).
+
+### Isothermal absorber and gas stripper (T116A)
+
+Nitrogen, methanol and water at 310 K and 150 kPa exercise both arrangements. A one-stage tower agrees with a direct T–P flash of the combined feed, including duty (0.01 W absolute tolerance). Four stages increase methanol transfer over one stage in both directions and match each overall component flow within 4e-8 mol/s in these cases. See `engine/tests/test_contact_columns.py`.

@@ -551,3 +551,10 @@ Template:
 - Tests: `pytest -q` in `engine/` (363) and `npm test` (108) plus `tsc` in `web/` on the stack head; CI `test` and DWSIM `smoke` green.
 - PR: #100 (this entry rides on its merge of `main`).
 - Next / blockers: draft #104 (T92R ideal-liquid DWSIM reaction duty) stays open: DWSIM duty −87.0 kW vs reference −37.3 kW, traced to liquid enthalpies; needs an independent caloric benchmark. Open: T116, T118, T119 (waiting for the maintainer), T110b PSRK, T92 rest.
+
+## 2026-12-07 — ChatGPT — T116A
+
+- Done: Added absorber and stripper units with countercurrent equilibrium stages at a common temperature and pressure. Both expose stage flow profiles and report total isothermal duty.
+- Tests: One-stage equivalence to a mixed-feed flash, four-stage component conservation and transfer, and validation of the two feed phases.
+- PR: #106.
+- Next / blockers: Validate solvent-assisted rigorous distillation (T116B), then add a liquid–liquid extractor (T116C).

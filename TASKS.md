@@ -117,7 +117,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T130 | **Show the calculation.** Engine records a solution trace per unit (equations, inputs, iterations, result, reference); Results step shows it step by step (EN/TR). Start with flash, heater, mixer, splitter. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T131 | **Instructor mode.** Assignment file: hidden/locked inputs, target results with tolerances; student view checks results within tolerance without showing the answer. | T133 | done (Claude, maintainer-approved 6 Dec 2026) |
 | T137 | **Flash drum classroom assignment.** Publish a student OPD file and verify the answer against the browser engine's reference solver. | T131 | done (PR #119) |
-| T138 | **Classroom file import regression.** Exercise the published assignment through the ordinary Open file and Results workflow. | T137 | wip (ChatGPT) |
+| T138 | **Classroom file import regression.** Exercise the published assignment through the ordinary Open file and Results workflow. | T137 | review (ChatGPT), PR #120 |
 | T132 | **Report export.** PDF and Word report: flowsheet image, stream table, unit results, property method, engine and version, issues. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T133 | **Share by link.** Compressed OPD document in the URL (small cases) or a stored file; opens read-only or as a copy; no accounts. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T134 | **First-run tour.** Guided tour on an example process, skippable, remembered per browser, EN/TR. | T104 | done (Claude, maintainer-approved 6 Dec 2026) |

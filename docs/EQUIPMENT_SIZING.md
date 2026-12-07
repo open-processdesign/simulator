@@ -15,3 +15,7 @@ The regression compares tray and packing heights, checks the diameter against th
 ## Shell-and-tube exchanger film (T118C)
 
 For a single-phase E-shell with equal segmental baffle spacing, the optional shell film model combines an ideal Žukauskas tube bank with Bell–Delaware window, leakage, bypass and low-Reynolds-number corrections. Enter the minimum crossflow area, fraction of tubes in crossflow, shell-to-baffle and tube-to-baffle leakage areas, bundle bypass area divided by minimum crossflow area, sealing-strip pairs per side, central crossflow tube rows and total rows crossed across all baffle spaces. Use the actual exchanger geometry or a mechanical layout to determine these values. The film updates overall U and rating duty. The hydraulic pressure drop and associated velocity and Reynolds number use Kern. The calculation uses bulk properties and equal end spacing. [ht tube-bank correlations](https://ht.readthedocs.io/en/latest/ht.conv_tube_bank.html)
+
+## Pump and compressor driver sizing (T118D)
+
+To estimate driver load, enter a shaft design factor of at least 1 and a driver efficiency greater than 0 and at most 1. Rated shaft power is the solved equipment shaft power multiplied by the design factor. Rated driver input power is the rated shaft power divided by the driver efficiency. This applies to pumps and isentropic, polytropic and intercooled compressors. The calculation uses the specified operating point. Motor nameplate selection and the operating envelope require equipment data.

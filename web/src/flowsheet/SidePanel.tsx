@@ -151,6 +151,8 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
       {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}
       {unit.type === "heat_exchanger" && <ZonesEditor unit={unit} />}
       {unit.type === "flash" && <VesselSizingEditor unit={unit} />}
+      {["pump", "compressor", "polytropic_compressor", "multistage_compressor"].includes(unit.type)
+        && <DriverSizingEditor unit={unit} />}
       </fieldset>
 
       {own && (
@@ -656,6 +658,22 @@ function VesselSizingEditor({ unit }: { unit: Unit }) {
           value={unit.specs?.[name]?.value}
           onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
             quantity: value === null ? null : { value, unit: specUnit(name) || "1" } })} />
+      ))}
+    </fieldset>
+  );
+}
+
+function DriverSizingEditor({ unit }: { unit: Unit }) {
+  const { t } = useTranslation();
+  const { dispatch } = useFlowsheet();
+  return (
+    <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
+      <legend className="px-1 text-sm font-semibold">{t("flowsheet.driver_sizing")}</legend>
+      {["shaft_design_factor", "driver_efficiency"].map((name) => (
+        <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)} name={name}
+          value={unit.specs?.[name]?.value}
+          onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
+            quantity: value === null ? null : { value, unit: specUnit(name) } })} />
       ))}
     </fieldset>
   );

@@ -74,3 +74,34 @@ def test_pipe_rejects_gas_conditions():
     result = ENGINE.simulate(doc)
     assert not result.converged
     assert any(issue.code == "pipe_liquid_required" for issue in result.issues)
+
+
+@pytest.mark.parametrize("unit, component", [("pump", "water"), ("compressor", "nitrogen"),
+                                             ("polytropic_compressor", "nitrogen"),
+                                             ("multistage_compressor", "nitrogen")])
+def test_driver_sizing_preserves_the_operating_point(unit, component):
+    specs = {"pressure": q(4e5, "Pa")}
+    if unit == "multistage_compressor":
+        specs.update({"number_of_stages": q(2, "1"), "intercool_temperature": q(300, "K")})
+    base = simulate(pressure_case(unit, specs, component=component))
+    design = simulate(pressure_case(unit, {**specs, "shaft_design_factor": q(1.25, "1"),
+                                          "driver_efficiency": q(0.8, "1")}, component=component))
+    normal, rated = base["units"]["E"], design["units"]["E"]
+    assert design["streams"]["out"] == base["streams"]["out"]
+    assert "rated_shaft_power" not in normal
+    assert rated["power"] == normal["power"]
+    assert rated["rated_shaft_power"]["value"] == pytest.approx(normal["power"]["value"] * 1.25)
+    assert rated["rated_driver_input_power"]["value"] == pytest.approx(normal["power"]["value"] * 1.25 / 0.8)
+
+
+@pytest.mark.parametrize("factor, efficiency, issue_code", [
+    (None, 0.8, "missing_spec"), (0.9, 0.8, "out_of_range"), (1.0, 0.0, "out_of_range"),
+    (1.0, 1.1, "out_of_range"),
+])
+def test_driver_sizing_requires_two_valid_design_parameters(factor, efficiency, issue_code):
+    specs = {"pressure": q(4e5, "Pa"), "driver_efficiency": q(efficiency, "1")}
+    if factor is not None:
+        specs["shaft_design_factor"] = q(factor, "1")
+    result = ENGINE.simulate(pressure_case("compressor", specs))
+    assert not result.converged
+    assert any(issue.code == issue_code for issue in result.issues)

@@ -1,5 +1,5 @@
 import { unitDef } from "@/flowsheet/catalog";
-import { makeId, type BinaryParameter, type Flowsheet, type Quantity, type StreamState, type ThermoPackage } from "@/opd/types";
+import { makeId, type BinaryParameter, type EconomicsInputs, type Flowsheet, type Quantity, type StreamState, type ThermoPackage } from "@/opd/types";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
 type Endpoint = { unit: string; port: string };
@@ -20,6 +20,7 @@ export type FlowsheetAction =
   | { type: "move_unit"; id: string; x: number; y: number }
   | { type: "set_label"; id: string; label: string }
   | { type: "set_name"; name: string }
+  | { type: "set_economics"; input: Partial<EconomicsInputs> }
   | { type: "set_options"; id: string; options: Record<string, unknown> }
   | { type: "set_spec"; id: string; name: string; quantity: Quantity | null; exclusive?: string[] }
   | { type: "connect"; from: Endpoint; to: Endpoint }
@@ -120,6 +121,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       };
     case "replace":
       return action.doc;
+    case "set_economics":
+      return { ...doc, economics: { ...doc.economics, ...action.input } };
     case "add_unit": {
       const def = unitDef(action.unitType);
       if (!def) return doc;

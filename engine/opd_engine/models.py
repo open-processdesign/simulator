@@ -222,6 +222,21 @@ class Position(BaseModel):
     y: float
 
 
+class EconomicsInputs(_Strict):
+    """Optional cost and cash flow assumptions for the browser economics calculation."""
+
+    currency: str | None = None
+    reference_purchase_cost: FiniteFloat | None = None
+    reference_cepci: FiniteFloat | None = None
+    estimate_cepci: FiniteFloat | None = None
+    installation_factor: FiniteFloat | None = None
+    other_capex: FiniteFloat | None = None
+    annual_opex: FiniteFloat | None = None
+    annual_revenue: FiniteFloat | None = None
+    operating_years: FiniteFloat | None = None
+    discount_rate: FiniteFloat | None = None
+
+
 class Flowsheet(_Strict):
     format: Literal["opd-flowsheet"] = "opd-flowsheet"
     version: Literal["0.1"] = "0.1"
@@ -232,6 +247,7 @@ class Flowsheet(_Strict):
     units: list[Unit]
     streams: list[Stream]
     study: Study | None = None
+    economics: EconomicsInputs | None = None
     results: Results | None = None
     # Instructor mode (T131): read by the web app only; engines ignore it.
     assignment: dict[str, Any] | None = None

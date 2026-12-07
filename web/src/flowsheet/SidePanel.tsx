@@ -145,6 +145,7 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
         </>
       )}
       {unit.type === "distillation_column" && <ColumnTargetEditor unit={unit} />}
+      {unit.type === "distillation_column" && <ColumnSizingEditor unit={unit} />}
       {(unit.type === "cstr" || unit.type === "pfr") && <KineticsEditor unit={unit} />}
       {unit.type === "equilibrium_reactor" && <EquilibriumEditor unit={unit} />}
       {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}
@@ -609,6 +610,34 @@ function EquilibriumEditor({ unit }: { unit: Unit }) {
 }
 
 /** Number of equal-duty zones of a heat exchanger (engine default 10; phase changes add zones). */
+function ColumnSizingEditor({ unit }: { unit: Unit }) {
+  const { t } = useTranslation();
+  const { dispatch } = useFlowsheet();
+  const internals = unit.options?.column_internals ?? "none";
+  const fields = internals === "trays" ? ["column_vapor_velocity", "column_tray_spacing", "column_tray_efficiency"]
+    : internals === "packing" ? ["column_vapor_velocity", "column_hetp"] : [];
+  return (
+    <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
+      <legend className="px-1 text-sm font-semibold">{t("flowsheet.column_sizing.label")}</legend>
+      <label className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+        {t("flowsheet.column_sizing.internals")}
+        <select value={String(internals)} className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text"
+          onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { column_internals: e.target.value } })}>
+          {(["none", "trays", "packing"] as const).map((mode) => (
+            <option key={mode} value={mode}>{t(`flowsheet.column_sizing.${mode}`)}</option>
+          ))}
+        </select>
+      </label>
+      {fields.map((name) => (
+        <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)} name={name}
+          value={unit.specs?.[name]?.value}
+          onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
+            quantity: value === null ? null : { value, unit: specUnit(name) } })} />
+      ))}
+    </fieldset>
+  );
+}
+
 function VesselSizingEditor({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
   const { dispatch } = useFlowsheet();

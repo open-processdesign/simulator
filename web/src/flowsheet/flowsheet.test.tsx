@@ -80,6 +80,16 @@ describe("side panel", () => {
     expect(currentDoc().units[1].specs?.vessel_k_factor).toEqual({ value: 0.12, unit: "m/s" });
   });
 
+  it("saves packing HETP in metres when column sizing is enabled", async () => {
+    const user = userEvent.setup();
+    const doc = { ...emptyFlowsheet("column"), units: [{ id: "COL", type: "distillation_column" }] };
+    renderWithApp(<><SidePanel selection={{ kind: "unit", id: "COL" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);
+    await user.selectOptions(screen.getByRole("combobox", { name: "Internals" }), "packing");
+    await user.type(screen.getByRole("textbox", { name: /Height equivalent/ }), "0.5{Enter}");
+    expect(currentDoc().units[0].options?.column_internals).toBe("packing");
+    expect(currentDoc().units[0].specs?.column_hetp).toEqual({ value: 0.5, unit: "m" });
+  });
+
   it("selects a partial condenser on the rigorous column", async () => {
     const doc = { ...emptyFlowsheet("column"), units: [{ id: "COL", type: "distillation_column" }] };
     renderWithApp(<><SidePanel selection={{ kind: "unit", id: "COL" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);

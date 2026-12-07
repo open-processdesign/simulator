@@ -520,3 +520,21 @@ Template:
 - Done: Verified a liquid pumparound using the rigorous column side draw, a cooler and an interior return feed. Documented how to build it in both guides.
 - Tests: The benzene–toluene regression verifies the recirculation rate, cooler temperature drop, and overall component and energy balances.
 - Next / blockers: T115E reboiler options.
+
+## 2026-12-07 — ChatGPT — T115E
+
+- Done: Added kettle and thermosiphon reboiler choices. The thermosiphon reports circulation and liquid return from a specified equilibrium outlet vapour fraction.
+- Tests: Verified the circulation balance, agreement with the base equilibrium limit, validation of the fraction, and editing in the flowsheet.
+- Next / blockers: T115F purity and recovery specifications. Natural-circulation hydraulic sizing requires the geometry and elevation of the circuit.
+
+## 2026-12-07 — ChatGPT — T115F
+
+- Done: Added a rigorous column design target. Purity solves for reflux at fixed distillate rate. Recovery solves for distillate rate at fixed reflux. Both support a chosen component and either main product.
+- Tests: Both design modes recover known operating points. The engine rejects an unbracketed target and the editor can save the specification.
+- Next / blockers: Review T115C–F in order. T116 still depends on T115 review and the scheduled scope for column family 2.
+
+## 2026-12-07 — ChatGPT — T103b
+
+- Done: Added rigorous-column symbol variants for a partial condenser, a thermosiphon reboiler, and both together. The canvas and report figure select the same variant and preserve the existing stream handle positions.
+- Tests: Symbol variant selection, rendered SVG, and port geometry tests.
+- Next / blockers: A fired-heater variant requires a fired-heater unit option.

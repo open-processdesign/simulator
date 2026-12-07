@@ -94,6 +94,21 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
             onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
               quantity: value === null ? null : { value, unit: "1" } })} />;
         })}
+      {unit.type === "distillation_column" && ["liquid_side_draw", "vapor_side_draw"]
+        .filter((port) => doc.streams.some((stream) => stream.from.unit === unit.id && stream.from.port === port))
+        .map((port) => (
+          <fieldset key={port} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
+            <legend className="px-1 text-sm font-semibold">{t(`flowsheet.ports.${port}`)}</legend>
+            {(["stage", "rate"] as const).map((field) => {
+              const name = `${port}_${field}`;
+              return <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)}
+                name={field === "stage" ? "feed_stage" : "molar_flow"}
+                value={unit.specs?.[name]?.value} disabled={assigned && !isOpen(doc, "unit", unit.id, name)}
+                onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
+                  quantity: value === null ? null : { value, unit: field === "stage" ? "1" : "mol/s" } })} />;
+            })}
+          </fieldset>
+        ))}
       {unit.type === "splitter" && <SplitterEditor unit={unit} />}
       {unit.type === "feed" && <FeedEditor unit={unit} />}
       <fieldset disabled={assigned} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">

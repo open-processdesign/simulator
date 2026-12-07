@@ -5,7 +5,7 @@ import { useEngine } from "@/engine/EngineProvider";
 import { useRun } from "@/state/RunProvider";
 
 /** Primary action: run the flowsheet and open the results. */
-export function RunButton({ size = "md" }: { size?: "sm" | "md" }) {
+export function RunButton({ size = "md", tour }: { size?: "sm" | "md"; tour?: string }) {
   const { t } = useTranslation();
   const { status } = useEngine();
   const { run, start } = useRun();
@@ -13,6 +13,7 @@ export function RunButton({ size = "md" }: { size?: "sm" | "md" }) {
   return (
     <Button
       size={size}
+      data-tour={tour}
       disabled={status.state !== "ready" || busy}
       onClick={async () => {
         await start();

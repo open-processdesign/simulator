@@ -45,6 +45,15 @@ describe("flowsheet page", () => {
     expect(within(palette).getByRole("button", { name: /Pump/ })).toBeEnabled();
     await waitFor(() => expect(screen.getByText("F-1")).toBeInTheDocument());
   });
+
+  it("adds a decanter and a three-phase flash from the palette", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<><FlowsheetPage /><DocProbe /></>);
+    const palette = within(screen.getByRole("complementary", { name: "Units" }));
+    await user.click(palette.getByRole("button", { name: "Decanter" }));
+    await user.click(palette.getByRole("button", { name: "Three-phase flash" }));
+    expect(currentDoc().units.map((u) => u.type)).toEqual(["decanter", "three_phase_flash"]);
+  });
 });
 
 describe("side panel", () => {
@@ -71,6 +80,22 @@ describe("side panel", () => {
     expect(screen.queryByRole("textbox", { name: "Feed stage (inlet 3)" })).toBeNull();
     await userEvent.setup().type(stage, "12{Enter}");
     expect(currentDoc().units[1].specs?.feed_stage_in2).toEqual({ value: 12, unit: "1" });
+  });
+
+  it("sets the stage and rate for a connected side draw", async () => {
+    const user = userEvent.setup();
+    const doc = { ...emptyFlowsheet("column"),
+      units: [{ id: "COL", type: "distillation_column" }, { id: "P", type: "product" }],
+      streams: [{ id: "S1", from: { unit: "COL", port: "liquid_side_draw" }, to: { unit: "P", port: "in" } }],
+    };
+    renderWithApp(<><SidePanel selection={{ kind: "unit", id: "COL" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);
+    await user.type(screen.getByRole("textbox", { name: "Liquid draw stage" }), "14{Enter}");
+    await user.type(screen.getByRole("textbox", { name: "Liquid draw rate" }), "7{Enter}");
+    expect(currentDoc().units[0].specs).toMatchObject({
+      liquid_side_draw_stage: { value: 14, unit: "1" },
+      liquid_side_draw_rate: { value: 7, unit: "mol/s" },
+    });
+    expect(screen.queryByRole("textbox", { name: "Vapour draw rate" })).toBeNull();
   });
 
   it("edits flash specs as exclusive choices", async () => {

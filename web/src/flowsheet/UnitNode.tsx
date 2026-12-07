@@ -3,11 +3,11 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { unitDef } from "./catalog";
-import { SYMBOLS, UnitSymbol, handleOffset, type Side } from "./icons";
+import { UnitSymbol, handleOffset, symbolDef, type Side } from "./icons";
 import type { UnitStatus } from "./useIssues";
 
 export type NodeStatus = UnitStatus | "solved";
-export type UnitNodeData = { unitType: string; label?: string; status: NodeStatus };
+export type UnitNodeData = { unitType: string; label?: string; status: NodeStatus; symbol?: string };
 export type UnitNodeType = Node<UnitNodeData, "unit">;
 
 const STATUS_DOT: Record<NodeStatus, string> = {
@@ -28,7 +28,7 @@ const offset = (index: number, count: number) => `${((index + 1) / (count + 1)) 
 function UnitNodeView({ id, data, selected }: NodeProps<UnitNodeType>) {
   const { t } = useTranslation();
   const def = unitDef(data.unitType);
-  const symbol = SYMBOLS[data.unitType];
+  const symbol = symbolDef(data.symbol ?? data.unitType);
   const inlets = def?.inlets ?? [];
   const outlets = def?.outlets ?? [];
   const statusText = t(`flowsheet.status.${data.status}`);
@@ -59,7 +59,7 @@ function UnitNodeView({ id, data, selected }: NodeProps<UnitNodeType>) {
           selected ? "text-accent ring-1 ring-accent/40" : "text-text",
         )}
       >
-        <UnitSymbol type={data.unitType} stubs className="size-16" />
+        <UnitSymbol type={data.symbol ?? data.unitType} stubs className="size-16" />
         <span
           role="img"
           aria-label={statusText}

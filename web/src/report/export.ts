@@ -10,7 +10,7 @@ export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results
   t: TFunction, units: Units, lang: string | undefined): Promise<void> {
   const [{ flowsheetSvg, svgToPng }, render] = await Promise.all([import("./figure"), import("./render")]);
   const model = buildReport(doc, results, issues, t, units, lang);
-  const figure = flowsheetSvg(doc);
+  const figure = flowsheetSvg(doc, results);
   if (kind === "pdf") {
     render.printHtml(render.reportHtml(model, figure.svg, lang ?? "en"));
     return;

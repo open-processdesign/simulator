@@ -12,6 +12,9 @@ import { Button } from "@/components/ui/button";
 import { fileName } from "@/state/persistence";
 import { downloadText, resultsCsv } from "./csv";
 import { ProfileCharts } from "./ProfileChart";
+import { StudyTables } from "./StudyTables";
+import { PinchSection } from "./PinchSection";
+import { processHeatLoads } from "./pinch";
 import { TraceSection } from "./TraceView";
 import { AssignmentBuilder, AssignmentCheck } from "@/assignment/AssignmentViews";
 
@@ -74,6 +77,8 @@ export function ResultsPage() {
           </p>
           {stale && <p className="rounded-md border border-warn bg-surface px-3 py-2 text-sm text-warn">{t("results.stale")}</p>}
 
+          {run.results?.study && <StudyTables study={run.results.study} />}
+
           {run.issues.length > 0 && (
             <section className="flex flex-col gap-2">
               <h2 className="text-base font-semibold">{t("results.messages")}</h2>
@@ -83,6 +88,8 @@ export function ResultsPage() {
 
           {run.results && (
             <>
+              {run.converged && !stale && <PinchSection loads={processHeatLoads(doc, run.results)} />}
+
               <section className="flex flex-col gap-2">
                 <h2 className="text-base font-semibold">{t("results.stream_table")}</h2>
                 <div className="overflow-x-auto rounded-md border border-border bg-surface">

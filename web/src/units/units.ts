@@ -101,6 +101,8 @@ const KIND_BY_NAME: Record<string, Kind> = {
   reboiler_vapor_fraction: "fraction",
   reboiler_circulation_rate: "molar_flow",
   reboiler_liquid_return_rate: "molar_flow",
+  target_distillate_min: "molar_flow",
+  target_distillate_max: "molar_flow",
   ua: "ua",
   minimum_stages: "number",
   stages: "number",

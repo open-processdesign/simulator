@@ -31,13 +31,14 @@ function DocProbe() {
 const currentDoc = () => JSON.parse(screen.getByTestId("doc").textContent ?? "{}") as Flowsheet;
 
 describe("flowsheet page", () => {
-  it("adds an absorber and a gas stripper from the equipment palette", async () => {
+  it("adds an absorber, gas stripper and extractor from the equipment palette", async () => {
     const user = userEvent.setup();
     renderWithApp(<><FlowsheetPage /><DocProbe /></>);
     const palette = screen.getByRole("complementary", { name: "Units" });
     await user.click(within(palette).getByRole("button", { name: "Absorber" }));
     await user.click(within(palette).getByRole("button", { name: "Stripper" }));
-    expect(currentDoc().units.map((unit) => unit.type)).toEqual(["absorber", "stripper"]);
+    await user.click(within(palette).getByRole("button", { name: "Liquid–liquid extractor" }));
+    expect(currentDoc().units.map((unit) => unit.type)).toEqual(["absorber", "stripper", "liquid_liquid_extractor"]);
   });
   beforeEach(async () => {
     await i18n.changeLanguage("en");

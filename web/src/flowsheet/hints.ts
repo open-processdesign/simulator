@@ -16,6 +16,7 @@ export const HINT_SOURCES: Record<string, HintSource[]> = {
   three_phase_flash: ["seider", "wankat"],
   absorber: ["wankat"],
   stripper: ["wankat"],
+  liquid_liquid_extractor: ["wankat"],
   heater: ["turton"],
   heat_exchanger: ["turton", "towler"],
   valve: ["seider"],

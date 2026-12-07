@@ -363,3 +363,7 @@ Nitrogen, methanol and water at 310 K and 150 kPa exercise both arrangements. A 
 ### Ethanol extractive distillation (T116B)
 
 At 101.3 kPa, Dortmund UNIFAC predicts the selected bubble points at glycol mass fractions 0.2005 and 0.4021 within 2.5 K and 0.025 ethanol mole fraction in the vapour. At the separate solvent-rich point (glycol mass fraction 0.8035), it underestimates the measured vapour ethanol fraction by 0.062. For the ten-stage illustrative column, glycol is added two stages above the ethanol–water feed. The predicted distillate exceeds the atmospheric binary azeotropic composition, over 99.9% of the glycol is recovered in the bottoms, and the overall balances close. The column concentrations and heat duties are model predictions. [Zhang et al., NIST ThermoML](https://trc.nist.gov/ThermoML/10.1021/acs.jced.6b00264.html)
+
+### Countercurrent liquid–liquid extraction (T116C)
+
+At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL tie line as the decanter. In a separate Dortmund UNIFAC 1-butanol/water/ethanol case the light-liquid ethanol flow rises from 1.064 to 1.421 mol/s when three stages replace one. Component balances close within 4e-8 mol/s. The transfer is a model comparison. [IUPAC–NIST binary tie-line data](https://srdata.nist.gov/solubility/sol_detail.aspx?sysID=69_221)

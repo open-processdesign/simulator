@@ -565,3 +565,10 @@ Template:
 - Tests: Checked two published ternary bubble points and vapour fractions with Dortmund UNIFAC. Compared the column with and without solvent and verified the overall component and energy balances.
 - PR: #107.
 - Next / blockers: Implement the countercurrent liquid–liquid extractor (T116C).
+
+## 2026-12-07 — ChatGPT — T116C
+
+- Done: Added a countercurrent liquid–liquid extractor with two feed and product ports ordered by density. Every active stage requires two stable liquid phases.
+- Tests: The binary stage matches the fitted experimental tie line. The three-stage ethanol case closes component balances and increases transfer to the lighter phase.
+- PR: #108.
+- Next / blockers: Review T116A–C. Start T118 with vertical separator sizing.

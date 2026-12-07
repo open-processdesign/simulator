@@ -36,6 +36,8 @@ Eksik kalanları, her birine bağlantıyla gösterir. **Çalıştır**'a basın.
 - **Rapor (PDF)** yazdırma penceresini bir raporla açar (proses, özellik yöntemi, motor ve sürümü, akış şeması çizimi, akım tablosu, ünite sonuçları, mesajlar); *PDF olarak kaydet*i seçin. **Rapor (Word)** aynı raporu lab veya tasarım raporunda düzenlemek için `.docx` olarak indirir. İkisi de geçerli dili ve birim setini kullanır.
 
 ### Ödevler (hoca modu)
+
+**Deneyin:** [flaş tamburu ödevini](assignments/flash-drum.opd.json) indirip **Dosya → Aç…** ile yükleyin ve istenen tambur sıcaklığını girin. Sonuçlar, buhar debisini ve benzen mol kesrini kontrol eder.
 - **Hocalar:** prosesi çözün, sonra Sonuçlar'ın altındaki **Ödev hazırla** bölümünü açın. Öğrencilerin bulması gereken girdileri işaretleyin (öğrenci dosyasında boş kalır; diğer tüm girdiler kilitlenir), kontrol edilecek sonuçları işaretleyin, toleransı girin (varsayılan %2) ve ödev dosyasını kaydedin ya da linkini kopyalayın. Kendi dosyanızı saklayın: ödev dosyasında beklenen değerler yoktur.
 - **Öğrenciler:** ödev, başlığı ve açıklamasıyla üst çubuğun altında görünür. Yalnızca açık girdiler değiştirilebilir. Çalıştır'dan sonra Sonuçlar her kontrol edilen sonucu *tolerans içinde* veya *tolerans dışında* olarak listeler, beklenen değeri asla göstermez.
 - Cevaplar dosyayı okuyan birinden gizlenir (yalnızca tuzlanmış bir karma saklanır), ama bu güvenli bir sınav aracı değildir.

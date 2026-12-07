@@ -590,3 +590,8 @@ Template:
 - Reject explicit DWSIM binary parameter overrides before solving. Added a regression test and EN/TR messages.
 - Validation: 56 DWSIM adapter tests passed locally.
 - Next / blockers: Review #118. Native binary parameter mapping remains open under T92.
+
+## 2026-12-07 — ChatGPT — T137
+
+- Added a flash-drum classroom file with solver-generated result checks, linked from both user guides. Regression coverage verifies that the document validates, requires the student input, and checks the solved flow and composition.
+- Next / blockers: Review PR #119. No host is needed for the assignment.

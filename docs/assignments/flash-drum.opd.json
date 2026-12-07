@@ -1,0 +1,153 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Flash drum classroom assignment",
+  "components": [
+    {
+      "id": "benzene",
+      "name": "Benzene",
+      "cas": "71-43-2",
+      "formula": "C6H6"
+    },
+    {
+      "id": "toluene",
+      "name": "Toluene",
+      "cas": "108-88-3",
+      "formula": "C7H8"
+    }
+  ],
+  "thermo": {
+    "package": "PR"
+  },
+  "units": [
+    {
+      "id": "FEED",
+      "type": "feed",
+      "label": "Feed"
+    },
+    {
+      "id": "F-101",
+      "type": "flash",
+      "label": "Flash drum",
+      "specs": {
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        }
+      }
+    },
+    {
+      "id": "VAP",
+      "type": "product",
+      "label": "Vapour product"
+    },
+    {
+      "id": "LIQ",
+      "type": "product",
+      "label": "Liquid product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "S1",
+      "from": {
+        "unit": "FEED",
+        "port": "out"
+      },
+      "to": {
+        "unit": "F-101",
+        "port": "in"
+      },
+      "state": {
+        "temperature": {
+          "value": 350,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 100,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "benzene": 0.5,
+          "toluene": 0.5
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "from": {
+        "unit": "F-101",
+        "port": "vapor"
+      },
+      "to": {
+        "unit": "VAP",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S3",
+      "from": {
+        "unit": "F-101",
+        "port": "liquid"
+      },
+      "to": {
+        "unit": "LIQ",
+        "port": "in"
+      }
+    }
+  ],
+  "layout": {
+    "FEED": {
+      "x": 0,
+      "y": 120
+    },
+    "F-101": {
+      "x": 220,
+      "y": 100
+    },
+    "VAP": {
+      "x": 440,
+      "y": 20
+    },
+    "LIQ": {
+      "x": 440,
+      "y": 220
+    }
+  },
+  "assignment": {
+    "title": "Benzene-toluene flash drum",
+    "instructions": "Set the flash drum to 95 deg C (368.15 K) and run the simulation. Record the vapour molar flow and benzene mole fraction in S2. Use S1, S2 and S3 to check the total and benzene molar balances. Explain why the vapour product is enriched in benzene.",
+    "inputs": [
+      {
+        "kind": "unit",
+        "id": "F-101",
+        "name": "temperature"
+      }
+    ],
+    "targets": [
+      {
+        "kind": "stream",
+        "id": "S2",
+        "name": "molar_flow",
+        "tolerance": 0.02,
+        "scale": 0.000001,
+        "salt": "f6dd7ae7a7e7bbc8",
+        "hash": "6850d3ada878c35c"
+      },
+      {
+        "kind": "stream",
+        "id": "S2",
+        "name": "mole_fraction",
+        "tolerance": 0.02,
+        "scale": 0.001,
+        "salt": "3366e3c55dfefd28",
+        "hash": "fef4f4615189047e",
+        "component": "benzene"
+      }
+    ]
+  }
+}

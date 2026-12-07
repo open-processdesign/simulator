@@ -29,3 +29,7 @@ Choose pure liquid or gas service and enter the valve and line diameter, the liq
 Open **Preliminary project economics** on the Results page. Enter the total purchased-equipment estimate from quotes or a separate cost model. Use CEPCI values from the same index series for the reference and estimate dates. The model multiplies the purchase cost by the estimate-to-reference index ratio and then applies the installation multiplier. Other CAPEX is added at the estimate date. [NETL capital cost scaling methodology](https://www.osti.gov/servlets/purl/2570959)
 
 Enter annual revenue, OPEX and any other CAPEX at the estimate-date price level in the same currency as the reference cost. Enter the discount rate as a fraction. The scenario treats annual net cash flow as a constant year-end amount and CAPEX as a year-zero outlay. NPV is the pre-tax present value of those cash flows. Exchange rates, taxes, financing and terminal value are outside this model. Equipment-specific purchase cost correlations and automatic index data are separate work. The assumptions are saved in the OPD file. [NIST Handbook 135, present-value factors](https://nvlpubs.nist.gov/nistpubs/hb/2025/NIST.HB.135e2025.pdf#page=56)
+
+## Equipment purchase correlations (T119B)
+
+In progress.

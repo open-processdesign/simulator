@@ -38,7 +38,7 @@ describe("property-method suggestion rules (T101)", () => {
   });
 
   it("agrees with the activity-model / equation-of-state family of the validated examples", () => {
-    const family = (p: string) => (p === "NRTL" || p === "UNIQUAC" ? "activity" : "eos");
+    const family = (p: string) => (["NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"].includes(p) ? "activity" : "eos");
     for (const { file, doc } of EXAMPLES) {
       if (doc.thermo.package === "IDEAL") continue; // utility-side water; any method is acceptable there
       const s = suggestPackage(doc.components, maxPressure(doc))!;

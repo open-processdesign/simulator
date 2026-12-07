@@ -359,3 +359,7 @@ The pinned MCP server [exposes package selection](https://github.com/DanWBR/dwsi
 ### Isothermal absorber and gas stripper (T116A)
 
 Nitrogen, methanol and water at 310 K and 150 kPa exercise both arrangements. A one-stage tower agrees with a direct T–P flash of the combined feed, including duty (0.01 W absolute tolerance). Four stages increase methanol transfer over one stage in both directions and match each overall component flow within 4e-8 mol/s in these cases. See `engine/tests/test_contact_columns.py`.
+
+### Ethanol extractive distillation (T116B)
+
+At 101.3 kPa, Dortmund UNIFAC predicts the selected bubble points at glycol mass fractions 0.2005 and 0.4021 within 2.5 K and 0.025 ethanol mole fraction in the vapour. At the separate solvent-rich point (glycol mass fraction 0.8035), it underestimates the measured vapour ethanol fraction by 0.062. For the ten-stage illustrative column, glycol is added two stages above the ethanol–water feed. The predicted distillate exceeds the atmospheric binary azeotropic composition, over 99.9% of the glycol is recovered in the bottoms, and the overall balances close. The column concentrations and heat duties are model predictions. [Zhang et al., NIST ThermoML](https://trc.nist.gov/ThermoML/10.1021/acs.jced.6b00264.html)

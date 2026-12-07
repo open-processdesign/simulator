@@ -56,6 +56,8 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
   const def = unitDef(unit.type);
   const own = issues ? issuesForUnit(unit.id, doc, issues) : null;
   const assigned = !!doc.assignment;
+  const columnMetric = unit.type === "distillation_column" ? unit.options?.column_target_metric : undefined;
+  const adjusted = columnMetric === "purity" ? "reflux_ratio" : columnMetric === "recovery" ? "distillate_rate" : undefined;
 
   return (
     <>
@@ -83,7 +85,7 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
       <UnitHints type={unit.type} />
       {assigned && <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">{t("assignment.panel_note")}</p>}
 
-      {def?.groups.map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}`} unit={unit} group={g}
+      {def?.groups.filter((g) => g.key !== adjusted).map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}`} unit={unit} group={g}
         locked={assigned && !g.options.some((o) => isOpen(doc, "unit", unit.id, o))} />)}
       {unit.type === "distillation_column" && ["in2", "in3"]
         .filter((port) => doc.streams.some((stream) => stream.to.unit === unit.id && stream.to.port === port))
@@ -115,16 +117,34 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
       {unit.type === "conversion_reactor" && <ReactionsEditor unit={unit} />}
       {unit.type === "shortcut_column" && <KeysEditor unit={unit} />}
       {unit.type === "distillation_column" && (
-        <label className="flex items-center justify-between gap-2 text-sm text-muted">
-          {t("flowsheet.condenser_type.label")}
-          <select value={unit.options?.condenser_type === "partial" ? "partial" : "total"}
-            onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { condenser_type: e.target.value } })}
-            className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
-            <option value="total">{t("flowsheet.condenser_type.total")}</option>
-            <option value="partial">{t("flowsheet.condenser_type.partial")}</option>
-          </select>
-        </label>
+        <>
+          <label className="flex items-center justify-between gap-2 text-sm text-muted">
+            {t("flowsheet.condenser_type.label")}
+            <select value={unit.options?.condenser_type === "partial" ? "partial" : "total"}
+              onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { condenser_type: e.target.value } })}
+              className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
+              <option value="total">{t("flowsheet.condenser_type.total")}</option>
+              <option value="partial">{t("flowsheet.condenser_type.partial")}</option>
+            </select>
+          </label>
+          <label className="flex items-center justify-between gap-2 text-sm text-muted">
+            {t("flowsheet.reboiler_type.label")}
+            <select value={unit.options?.reboiler_type === "thermosiphon" ? "thermosiphon" : "kettle"}
+              onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { reboiler_type: e.target.value } })}
+              className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
+              <option value="kettle">{t("flowsheet.reboiler_type.kettle")}</option>
+              <option value="thermosiphon">{t("flowsheet.reboiler_type.thermosiphon")}</option>
+            </select>
+          </label>
+          {unit.options?.reboiler_type === "thermosiphon" && (
+            <QuantityField label={t("flowsheet.specs.reboiler_vapor_fraction")} name="vapor_fraction"
+              value={unit.specs?.reboiler_vapor_fraction?.value}
+              onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name: "reboiler_vapor_fraction",
+                quantity: value === null ? null : { value, unit: "1" } })} />
+          )}
+        </>
       )}
+      {unit.type === "distillation_column" && <ColumnTargetEditor unit={unit} />}
       {(unit.type === "cstr" || unit.type === "pfr") && <KineticsEditor unit={unit} />}
       {unit.type === "equilibrium_reactor" && <EquilibriumEditor unit={unit} />}
       {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}
@@ -162,6 +182,58 @@ export function issueText(t: TFunction, issue: EngineIssue): string {
       .join(" / ");
   }
   return t(issue.message_key, params as Record<string, string>);
+}
+
+function ColumnTargetEditor({ unit }: { unit: Unit }) {
+  const { t } = useTranslation();
+  const { doc, dispatch } = useFlowsheet();
+  const metric = unit.options?.column_target_metric ?? "fixed";
+  const config = (key: string, value: string) => {
+    dispatch({ type: "set_options", id: unit.id, options: { [key]: value } });
+  };
+  const selectClass = "rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text";
+  const bounds = metric === "purity" ? ["target_reflux_min", "target_reflux_max"]
+    : ["target_distillate_min", "target_distillate_max"];
+  return (
+    <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
+      <legend className="px-1 text-sm font-semibold">{t("flowsheet.column_target.label")}</legend>
+      <label className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+        {t("flowsheet.column_target.metric")}
+        <select value={String(metric)} className={selectClass}
+          onChange={(e) => config("column_target_metric", e.target.value)}>
+          {(["fixed", "purity", "recovery"] as const).map((mode) => (
+            <option key={mode} value={mode}>{t(`flowsheet.column_target.${mode}`)}</option>
+          ))}
+        </select>
+      </label>
+      {(metric === "purity" || metric === "recovery") && (
+        <>
+          <label className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+            {t("flowsheet.column_target.component")}
+            <select value={String(unit.options?.column_target_component ?? "")} className={selectClass}
+              onChange={(e) => config("column_target_component", e.target.value)}>
+              <option value="">{t("flowsheet.column_target.choose")}</option>
+              {doc.components.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+            {t("flowsheet.column_target.product")}
+            <select value={String(unit.options?.column_target_product ?? "distillate")} className={selectClass}
+              onChange={(e) => config("column_target_product", e.target.value)}>
+              <option value="distillate">{t("flowsheet.ports.distillate")}</option>
+              <option value="bottoms">{t("flowsheet.ports.bottoms")}</option>
+            </select>
+          </label>
+          {["column_target_fraction", ...bounds].map((name) => (
+            <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)} name={name}
+              value={unit.specs?.[name]?.value}
+              onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
+                quantity: value === null ? null : { value, unit: specUnit(name) || "1" } })} />
+          ))}
+        </>
+      )}
+    </fieldset>
+  );
 }
 
 function SpecGroupEditor({ unit, group, locked }: { unit: Unit; group: SpecGroup; locked: boolean }) {

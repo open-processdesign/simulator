@@ -287,3 +287,80 @@ def test_column_with_liquid_and_vapour_side_draws_closes_material_and_energy_bal
     run = ENGINE.simulate(doc)
     assert not run.converged
     assert any(issue.code == "column_side_draw_rate" for issue in run.issues)
+
+
+def test_column_pumparound_closes_the_cooler_recycle():
+    doc = column_doc()
+    doc["units"][1]["specs"].update({
+        "liquid_side_draw_stage": q(12, "1"),
+        "liquid_side_draw_rate": q(12, "mol/s"),
+        "feed_stage_in2": q(8, "1"),
+    })
+    doc["units"].append({"id": "COOL", "type": "heater", "specs": {"duty": q(-12000, "W")}})
+    doc["streams"].extend([
+        {"id": "DRAW", "from": {"unit": "T-1", "port": "liquid_side_draw"},
+         "to": {"unit": "COOL", "port": "in"}},
+        {"id": "RETURN", "from": {"unit": "COOL", "port": "out"},
+         "to": {"unit": "T-1", "port": "in2"}},
+    ])
+    result = solve(doc)
+    streams = result["streams"]
+    assert streams["DRAW"]["molar_flow"]["value"] == pytest.approx(12)
+    assert streams["RETURN"]["molar_flow"]["value"] == pytest.approx(12)
+    assert streams["RETURN"]["temperature"]["value"] < streams["DRAW"]["temperature"]["value"]
+    assert streams["S3"]["molar_flow"]["value"] == pytest.approx(60, abs=1e-5)
+    for component, amount in (("benzene", 40), ("toluene", 60)):
+        outlet = sum(streams[port]["molar_flow"]["value"] * streams[port]["mole_fractions"][component]
+                     for port in ("S2", "S3"))
+        assert outlet == pytest.approx(amount, abs=5e-5)
+    th = _Thermo(load(doc))
+    feed_energy = 100 * th.flash([0.4, 0.6], P=150000, VF=0.0).H
+    product_energy = 0.0
+    for port in ("S2", "S3"):
+        stream = streams[port]
+        composition = [stream["mole_fractions"][component] for component in ("benzene", "toluene")]
+        product_energy += stream["molar_flow"]["value"] * th.flash(composition, P=150000, VF=0.0).H
+    units = result["units"]
+    net_duty = sum(units["T-1"][key]["value"] for key in ("condenser_duty", "reboiler_duty"))
+    assert feed_energy + net_duty + units["COOL"]["duty"]["value"] == pytest.approx(product_energy, abs=2)
+
+
+def test_thermosiphon_reboiler_reports_circulation_from_boilup_and_vapor_fraction():
+    kettle = solve(column_doc())
+    doc = column_doc()
+    column = doc["units"][1]
+    column["options"] = {"reboiler_type": "thermosiphon"}
+    column["specs"]["reboiler_vapor_fraction"] = q(0.2, "1")
+    thermo = solve(doc)
+    results = thermo["units"]["T-1"]
+    boilup = results["boilup_rate"]["value"]
+    assert results["reboiler_circulation_rate"]["value"] == pytest.approx(5 * boilup)
+    assert results["reboiler_liquid_return_rate"]["value"] == pytest.approx(4 * boilup)
+    assert results["reboiler_duty"] == kettle["units"]["T-1"]["reboiler_duty"]
+    assert thermo["streams"] == kettle["streams"]
+    column["specs"]["reboiler_vapor_fraction"] = q(1.0, "1")
+    assert any(issue.code == "out_of_range" and issue.params["spec"] == "reboiler_vapor_fraction"
+               for issue in ENGINE.validate(doc))
+
+
+@pytest.mark.parametrize(("metric", "product", "stream", "adjusted", "bound_name", "bounds", "unit", "expected"), [
+    ("purity", "distillate", "S2", "reflux_ratio", "target_reflux", (1.8, 3.4), "1", 2.4),
+    ("recovery", "bottoms", "S3", "distillate_rate", "target_distillate", (35, 45), "mol/s", 40),
+])
+def test_column_solves_for_product_purity_or_recovery(metric, product, stream, adjusted, bound_name, bounds, unit, expected):
+    component = "benzene" if metric == "purity" else "toluene"
+    state = solve(column_doc())["streams"][stream]
+    target = state["mole_fractions"][component]
+    if metric == "recovery":
+        target *= state["molar_flow"]["value"] / 60.0
+    doc = column_doc(options={"column_target_metric": metric, "column_target_product": product,
+                              "column_target_component": component})
+    specs = doc["units"][1]["specs"]
+    specs.pop(adjusted)
+    specs.update({"column_target_fraction": q(target, "1"), f"{bound_name}_min": q(bounds[0], unit),
+                  f"{bound_name}_max": q(bounds[1], unit)})
+    result = solve(doc)["units"]["T-1"]
+    assert result[adjusted]["value"] == pytest.approx(expected, abs=1e-5)
+    assert result["column_target_achieved"]["value"] == pytest.approx(target, abs=1e-6)
+    specs["column_target_fraction"] = q(0.001, "1")
+    assert any(issue.code == "column_target_unreachable" for issue in ENGINE.simulate(doc).issues)

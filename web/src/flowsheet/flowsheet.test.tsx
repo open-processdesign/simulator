@@ -90,6 +90,16 @@ describe("side panel", () => {
     expect(currentDoc().units[0].specs?.column_hetp).toEqual({ value: 0.5, unit: "m" });
   });
 
+  it("saves pump driver efficiency and the shaft design factor as dimensionless specs", async () => {
+    const user = userEvent.setup();
+    const doc = { ...emptyFlowsheet("pump"), units: [{ id: "P", type: "pump" }] };
+    renderWithApp(<><SidePanel selection={{ kind: "unit", id: "P" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);
+    await user.type(screen.getByRole("textbox", { name: "Shaft design factor" }), "1.25{Enter}");
+    await user.type(screen.getByRole("textbox", { name: "Driver efficiency" }), "0.8{Enter}");
+    expect(currentDoc().units[0].specs?.shaft_design_factor).toEqual({ value: 1.25, unit: "1" });
+    expect(currentDoc().units[0].specs?.driver_efficiency).toEqual({ value: 0.8, unit: "1" });
+  });
+
   it("selects a partial condenser on the rigorous column", async () => {
     const doc = { ...emptyFlowsheet("column"), units: [{ id: "COL", type: "distillation_column" }] };
     renderWithApp(<><SidePanel selection={{ kind: "unit", id: "COL" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);

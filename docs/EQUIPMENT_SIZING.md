@@ -18,4 +18,4 @@ For a single-phase E-shell with equal segmental baffle spacing, the optional she
 
 ## Pump and compressor driver sizing (T118D)
 
-In progress.
+To estimate driver load, enter a shaft design factor of at least 1 and a driver efficiency greater than 0 and at most 1. Rated shaft power is the solved equipment shaft power multiplied by the design factor. Rated driver input power is the rated shaft power divided by the driver efficiency. This applies to pumps and isentropic, polytropic and intercooled compressors. The calculation uses the specified operating point. Motor nameplate selection and the operating envelope require equipment data.

@@ -140,6 +140,8 @@ _SI = {
     "vapor_fraction": {"1", "-", ""},
     "pressure_increase": {"Pa"},
     "efficiency": {"1", "-", ""},
+    "shaft_design_factor": {"1", "-", ""},
+    "driver_efficiency": {"1", "-", ""},
     "hot_outlet_temperature": {"K"},
     "cold_outlet_temperature": {"K"},
     "hot_pressure_drop": {"Pa"},
@@ -175,6 +177,8 @@ _COLUMN_TARGET_BOUNDS = {"purity": ("target_reflux_min", "target_reflux_max"),
 _VESSEL_SIZING = ("vessel_k_factor", "vessel_retention_time", "vessel_height_ratio", "vessel_liquid_level")
 _COLUMN_SIZING = {"trays": ("column_vapor_velocity", "column_tray_spacing", "column_tray_efficiency"),
                   "packing": ("column_vapor_velocity", "column_hetp")}
+_DRIVER_UNITS = ("pump", "compressor", "polytropic_compressor", "multistage_compressor")
+_DRIVER_SPECS = ("shaft_design_factor", "driver_efficiency")
 
 # Interaction-parameter tables shipped with `thermo` (ChemSep, public domain data).
 _KIJ_TABLE = {"PR": "ChemSep PR"}
@@ -819,6 +823,11 @@ class ReferenceAdapter:
             inlets = {port: states[sid] for port, sid in ins.get(uid, {}).items()}
             try:
                 outlets, results = _SOLVERS[u.type](u, inlets, outs.get(uid, {}), th, fs)
+                if u.type in _DRIVER_UNITS and "shaft_design_factor" in u.specs:
+                    if outlets["out"].P < inlets["in"].P:
+                        raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
+                                                 spec="pressure", min=inlets["in"].P, max=None))
+                    _add_driver_rating(u, results)
             except _InputError as exc:
                 return exc.issue
             except Exception as exc:  # thermo did not converge or rejected the input
@@ -1109,7 +1118,7 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
                 elif name in u.specs and (u.specs[name].value < 0
                                          or (name != "pipe_roughness" and u.specs[name].value == 0)):
                     issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name, min=0, max=None))
-    elif t in ("pump", "compressor", "polytropic_compressor", "multistage_compressor"):
+    elif t in _DRIVER_UNITS:
         need("in", ins)
         need("out", outs)
         no_extra({"in"}, ins)
@@ -1118,6 +1127,17 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         if "pressure_increase" in u.specs and u.specs["pressure_increase"].value < 0:
             issues.append(_error("out_of_range", "unit", u.id, target=u.id,
                                  spec="pressure_increase", min=0, max=None))
+        if any(name in u.specs for name in _DRIVER_SPECS):
+            for name in _DRIVER_SPECS:
+                if name not in u.specs:
+                    issues.append(_missing("unit", u.id, name))
+            factor, efficiency = (u.specs.get(name) for name in _DRIVER_SPECS)
+            if factor is not None and (not math.isfinite(factor.value) or factor.value < 1):
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id,
+                                     spec="shaft_design_factor", min=1, max=None))
+            if efficiency is not None and not 0 < efficiency.value <= 1:
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id,
+                                     spec="driver_efficiency", min=0, max=1))
         if t == "multistage_compressor":
             for name in ("number_of_stages", "intercool_temperature"):
                 if name not in u.specs:
@@ -1777,6 +1797,13 @@ def _pressure_up(u: Unit, P_in: float) -> float:
     if "pressure" in u.specs:
         return u.specs["pressure"].value
     return P_in + u.specs["pressure_increase"].value
+
+
+def _add_driver_rating(u: Unit, results: dict) -> None:
+    """Apply the design factor to shaft load, then account for driver losses."""
+    shaft = max(0.0, results["power"]["value"]) * u.specs["shaft_design_factor"].value
+    results["rated_shaft_power"] = _q(shaft, "W")
+    results["rated_driver_input_power"] = _q(shaft / u.specs["driver_efficiency"].value, "W")
 
 
 def _solve_pump(u, inlets, outs, th, fs):

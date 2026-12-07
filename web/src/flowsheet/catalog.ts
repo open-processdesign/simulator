@@ -114,6 +114,8 @@ export const SPEC_UNITS: Record<string, string> = {
   molar_flow: "mol/s",
   pressure_increase: "Pa",
   efficiency: "1",
+  shaft_design_factor: "1",
+  driver_efficiency: "1",
   hot_outlet_temperature: "K",
   cold_outlet_temperature: "K",
   hot_pressure_drop: "Pa",

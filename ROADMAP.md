@@ -13,14 +13,14 @@ Repo, agent rules, design system, engine-independent data format, adapter interf
 - Flowsheet canvas with unit palette: Feed, Product, Mixer, Splitter, Flash, Heater/Cooler, Heat exchanger, Pump, Compressor, Valve, Conversion reactor, Shortcut column.
 - Side panel for unit settings; stream table; status dots (solved / missing input / error).
 - Thermo: Peng–Robinson, SRK, NRTL, ideal (Raoult).
-- Engine: in-house `reference` adapter (MIT `thermo`) running in the browser (Pyodide). No server needed (D011). DWSIM follows after the demo (D012).
+- Engine: in-house `reference` adapter (MIT `thermo`) running in the browser (Pyodide). No server needed (D011). DWSIM is used for reference validation in GitHub Actions.
 - Recycle loops: own tear-stream solver (Wegstein / direct substitution).
 - Clear error messages for missing inputs.
 - English + Turkish UI. Save/load OPD JSON files (no accounts yet).
 - Deployed on GitHub Pages (free) with the "education and preliminary design" notice.
 
 ### Milestone M2 — Rigorous units + DWSIM (Jan 2027)
-DWSIM engine service on a free/cheap host (T90–T91), shadow-compared with `reference`. Rigorous distillation column, equilibrium/PFR/CSTR reactors, shell-and-tube exchanger, component database search, unit sets (SI / metric / English), result export (CSV).
+DWSIM shadow comparisons against `reference` in GitHub Actions (T90–T92). Rigorous distillation column, equilibrium/PFR/CSTR reactors, shell-and-tube exchanger, component database search, unit sets (SI / metric / English), result export (CSV).
 
 ### Milestone M3 — Validated release v0.1 (target: 15 Mar 2027)
 - Validation suite: HDA (vs. maintainer's CHEMCAD case — done, T29), plus 2–3 literature cases (cumene, DME — done).
@@ -62,7 +62,7 @@ Main audience: chemical engineering students and their instructors. Positioning 
 - **Share by link:** a simulation encoded in a link (or stored file) that opens read-only or as a copy, so students and instructors can exchange work without accounts.
 - **First-run tour:** a short guided tour on an example process (components → property method → flowsheet → run → results), skippable, in English and Turkish.
 - **Outreach (placeholder):** universities and instructors, a paper or conference talk, GitHub visibility. The maintainer will give the details.
-- **Sustainability:** department or university support, GitHub Sponsors, and the cost of the permanent DWSIM host; keep the core usable without a server.
+- **Sustainability:** department or university support, GitHub Sponsors, and hosting costs if hosted solving is requested; keep the core usable without a server.
 
 ## Phase 2 — after March 2027
 User accounts, MCP server (users' own Claude operates the site), process template library, parameter library with provenance, VLE regression wizard, first own engine modules in shadow mode.

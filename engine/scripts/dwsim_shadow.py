@@ -229,6 +229,14 @@ for name, thermal in shift_thermal_specs.items():
     }
 
 CORRELATED_GAS_EQUILIBRIUM = "gas equilibrium with a user correlation"
+GIBBS_WATER_GAS_SHIFT = "ideal Gibbs reactor (water-gas shift)"
+gibbs_case = CASES[WATER_GAS_SHIFT]
+CASES[GIBBS_WATER_GAS_SHIFT] = {
+    **gibbs_case, "name": GIBBS_WATER_GAS_SHIFT, "thermo": {"package": "IDEAL"},
+    "units": [gibbs_case["units"][0], {"id": "R-1", "type": "gibbs_reactor",
+              "specs": gibbs_case["units"][1]["specs"]}, gibbs_case["units"][2]],
+}
+
 CORRELATED_IDEAL_EQUILIBRIUM = "ideal gas equilibrium with a user correlation"
 # CO + 1/2 O2 ⇌ CO2 changes the total gas moles. Use deliberately artificial coefficients to exercise all terms.
 correlated_reactor = {
@@ -321,6 +329,24 @@ def main() -> int:
             print("reference failed:", [(i.code, i.params) for i in b.issues])
             continue
         A, B = a.document["results"], b.document["results"]
+        if title == GIBBS_WATER_GAS_SHIFT:
+            inlet, outlet = (A["streams"][key] for key in ("S1", "S2"))
+            for element in ("C", "H", "O"):
+                rates = [stream["molar_flow"]["value"] * sum(
+                    fraction * {"co": {"C": 1, "O": 1}, "h2o": {"H": 2, "O": 1},
+                                "co2": {"C": 1, "O": 2}, "h2": {"H": 2}}[key].get(element, 0)
+                    for key, fraction in stream["mole_fractions"].items()
+                ) for stream in (inlet, outlet)]
+                if not math.isclose(*rates, rel_tol=1e-3):
+                    failed = True
+                    print(f"Gibbs reactor did not conserve {element}: {rates}")
+            for key, reference in B["streams"]["S2"]["mole_fractions"].items():
+                if not math.isclose(outlet["mole_fractions"].get(key, 0), reference, abs_tol=0.01):
+                    failed = True
+                    print(f"Gibbs reactor outlet fraction for {key} differs from the reference")
+            if not math.isclose(A["units"]["R-1"]["duty"]["value"], B["units"]["R-1"]["duty"]["value"], rel_tol=0.05):
+                failed = True
+                print("Gibbs reactor duty differs from the reference by more than 5%")
         if title in (CORRELATED_GAS_EQUILIBRIUM, CORRELATED_IDEAL_EQUILIBRIUM):
             for key, tolerance in (("extent_1", 0.02), ("equilibrium_constant_1", 1e-6)):
                 actual, reference = (result["units"]["R"][key]["value"] for result in (A, B))

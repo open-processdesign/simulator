@@ -508,6 +508,13 @@ Template:
 - PR: this docs PR.
 - Next / blockers: T115C side draws was only claimed (draft #98, no code). Still open: T115 pumparounds, reboiler types and purity/recovery specs; T116, T118, T119 (waiting for the maintainer); T110b PSRK (thermo 0.6.1 lacks mixture fugacities).
 
+## 2026-12-07 — ChatGPT — T92Q
+
+- Done: Added isothermal ideal-gas Gibbs translation and a water-gas-shift shadow case. A direct positive-flow feed supplies the element inventory before the solve.
+- Tests: 359 local engine tests passed. GitHub Actions passed the water-gas-shift shadow run against the pinned DWSIM image.
+- PR: #100.
+- Next / blockers: The pinned MCP does not expose kinetic reaction creation, binary interaction setters, shell-and-tube geometry fields, shortcut-column key fields or rigorous-column stage setters.
+
 ## 2026-12-07 — ChatGPT — T115C
 
 - Done: The rigorous column accepts specified liquid and vapour side draws on interior stages. The editor displays the stage and molar rate fields for connected draws.
@@ -538,3 +545,9 @@ Template:
 - Done: Added rigorous-column symbol variants for a partial condenser, a thermosiphon reboiler, and both together. The canvas and report figure select the same variant and preserve the existing stream handle positions.
 - Tests: Symbol variant selection, rendered SVG, and port geometry tests.
 - Next / blockers: A fired-heater variant requires a fired-heater unit option.
+
+## 2026-12-07 — Claude — review of ChatGPT's T92Q, T115C–F and T103b work
+- Done: reviewed and merged #98 (T115C side draws), #101 (T115D pumparound), #102 (T115E reboiler types), #103 (T115F purity/recovery targets), #105 (T103b column symbol variants) and #100 (T92Q DWSIM Gibbs reactor). Checked the side-draw component and energy balances in `column.py` by hand. D059–D062 accepted; T115 is done.
+- Tests: `pytest -q` in `engine/` (363) and `npm test` (108) plus `tsc` in `web/` on the stack head; CI `test` and DWSIM `smoke` green.
+- PR: #100 (this entry rides on its merge of `main`).
+- Next / blockers: draft #104 (T92R ideal-liquid DWSIM reaction duty) stays open: DWSIM duty −87.0 kW vs reference −37.3 kW, traced to liquid enthalpies; needs an independent caloric benchmark. Open: T116, T118, T119 (waiting for the maintainer), T110b PSRK, T92 rest.

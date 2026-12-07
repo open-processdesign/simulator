@@ -108,6 +108,27 @@ def test_unconfigured_adapter_reports_unavailable():
     assert "engine_unavailable" in errors(DwsimAdapter().validate(FLASH))
 
 
+def test_gibbs_reactor_sets_direct_feed_compounds_and_reads_native_duty():
+    ad, server = engine()
+    server.vapour_fraction = 1.0
+    case = chain({"id": "R-1", "type": "gibbs_reactor", "specs": {"temperature": q(350, "K")}})
+    case["thermo"]["package"] = "IDEAL"
+    case["components"] = [*case["components"],
+                          {"id": "n2", "name": "Nitrogen", "formula": "N2", "cas": "7727-37-9"}]
+    result = ad.simulate(case)
+    assert result.converged, result.issues
+    assert server.tool("dwsim_reactor_set_compounds") == [
+        {"flowsheet_id": "f", "name": "R-1", "compounds": ["Benzene", "Toluene"]},
+    ]
+    assert server.tool("dwsim_unitop_set")[0]["properties"] == {
+        "ReactivePhaseBehavior": "Vapor", "ReactorOperationMode": "OutletTemperature",
+        "OutletTemperature": 350, "DeltaP": 0,
+    }
+    assert result.document["results"]["units"]["R-1"]["duty"] == q(-1250, "W")
+    case["thermo"]["package"] = "PR"
+    assert "gibbs_requires_ideal" in errors(ad.validate(case))
+
+
 def test_unsupported_unit_and_spec_are_reported_before_a_solve():
     ad, server = engine()
     hx = chain({"id": "R-1", "type": "cstr"})

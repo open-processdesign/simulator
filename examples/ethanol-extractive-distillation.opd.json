@@ -1,0 +1,42 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Ethanol dehydration with ethylene glycol",
+  "description": "Illustrative extractive distillation at 101.3 kPa. Ethylene glycol enters above the ethanol-water feed and leaves mostly in the bottoms. Dortmund UNIFAC predicts the liquid and vapour equilibrium.",
+  "components": [
+    { "id": "ethanol", "name": "Ethanol", "cas": "64-17-5", "formula": "C2H6O" },
+    { "id": "water", "name": "Water", "cas": "7732-18-5", "formula": "H2O" },
+    { "id": "eg", "name": "Ethylene glycol", "cas": "107-21-1", "formula": "C2H6O2" }
+  ],
+  "thermo": { "package": "UNIFAC_DORTMUND" },
+  "units": [
+    { "id": "FEED", "type": "feed", "label": "Ethanol and water" },
+    { "id": "SOLVENT", "type": "feed", "label": "Ethylene glycol" },
+    { "id": "T-1", "type": "distillation_column", "specs": {
+      "number_of_stages": { "value": 10, "unit": "1" },
+      "feed_stage": { "value": 5, "unit": "1" },
+      "feed_stage_in2": { "value": 3, "unit": "1" },
+      "reflux_ratio": { "value": 2, "unit": "1" },
+      "distillate_rate": { "value": 32, "unit": "mol/s" },
+      "pressure": { "value": 101300, "unit": "Pa" }
+    } },
+    { "id": "DIST", "type": "product", "label": "Ethanol-rich distillate" },
+    { "id": "BOTTOM", "type": "product", "label": "Solvent-rich bottoms" }
+  ],
+  "streams": [
+    { "id": "S1", "from": { "unit": "FEED", "port": "out" }, "to": { "unit": "T-1", "port": "in" }, "state": {
+      "vapor_fraction": { "value": 0, "unit": "1" }, "pressure": { "value": 101300, "unit": "Pa" },
+      "molar_flow": { "value": 100, "unit": "mol/s" }, "mole_fractions": { "ethanol": 0.5, "water": 0.5 }
+    } },
+    { "id": "S2", "from": { "unit": "SOLVENT", "port": "out" }, "to": { "unit": "T-1", "port": "in2" }, "state": {
+      "temperature": { "value": 350, "unit": "K" }, "pressure": { "value": 101300, "unit": "Pa" },
+      "molar_flow": { "value": 150, "unit": "mol/s" }, "mole_fractions": { "eg": 1 }
+    } },
+    { "id": "S3", "from": { "unit": "T-1", "port": "distillate" }, "to": { "unit": "DIST", "port": "in" } },
+    { "id": "S4", "from": { "unit": "T-1", "port": "bottoms" }, "to": { "unit": "BOTTOM", "port": "in" } }
+  ],
+  "layout": {
+    "FEED": { "x": 30, "y": 155 }, "SOLVENT": { "x": 30, "y": 35 }, "T-1": { "x": 245, "y": 100 },
+    "DIST": { "x": 445, "y": 30 }, "BOTTOM": { "x": 445, "y": 175 }
+  }
+}

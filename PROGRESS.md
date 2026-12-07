@@ -558,3 +558,10 @@ Template:
 - Tests: One-stage equivalence to a mixed-feed flash, four-stage component conservation and transfer, and validation of the two feed phases.
 - PR: #106.
 - Next / blockers: Validate solvent-assisted rigorous distillation (T116B), then add a liquid–liquid extractor (T116C).
+
+## 2026-12-07 — ChatGPT — T116B
+
+- Done: Added the ethanol dehydration example using ethylene glycol in the existing rigorous column. The solvent feed enters above the main feed.
+- Tests: Checked two published ternary bubble points and vapour fractions with Dortmund UNIFAC. Compared the column with and without solvent and verified the overall component and energy balances.
+- PR: #107.
+- Next / blockers: Implement the countercurrent liquid–liquid extractor (T116C).

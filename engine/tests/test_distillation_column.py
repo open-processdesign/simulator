@@ -287,3 +287,39 @@ def test_column_with_liquid_and_vapour_side_draws_closes_material_and_energy_bal
     run = ENGINE.simulate(doc)
     assert not run.converged
     assert any(issue.code == "column_side_draw_rate" for issue in run.issues)
+
+
+def test_column_pumparound_closes_the_cooler_recycle():
+    doc = column_doc()
+    doc["units"][1]["specs"].update({
+        "liquid_side_draw_stage": q(12, "1"),
+        "liquid_side_draw_rate": q(12, "mol/s"),
+        "feed_stage_in2": q(8, "1"),
+    })
+    doc["units"].append({"id": "COOL", "type": "heater", "specs": {"duty": q(-12000, "W")}})
+    doc["streams"].extend([
+        {"id": "DRAW", "from": {"unit": "T-1", "port": "liquid_side_draw"},
+         "to": {"unit": "COOL", "port": "in"}},
+        {"id": "RETURN", "from": {"unit": "COOL", "port": "out"},
+         "to": {"unit": "T-1", "port": "in2"}},
+    ])
+    result = solve(doc)
+    streams = result["streams"]
+    assert streams["DRAW"]["molar_flow"]["value"] == pytest.approx(12)
+    assert streams["RETURN"]["molar_flow"]["value"] == pytest.approx(12)
+    assert streams["RETURN"]["temperature"]["value"] < streams["DRAW"]["temperature"]["value"]
+    assert streams["S3"]["molar_flow"]["value"] == pytest.approx(60, abs=1e-5)
+    for component, amount in (("benzene", 40), ("toluene", 60)):
+        outlet = sum(streams[port]["molar_flow"]["value"] * streams[port]["mole_fractions"][component]
+                     for port in ("S2", "S3"))
+        assert outlet == pytest.approx(amount, abs=5e-5)
+    th = _Thermo(load(doc))
+    feed_energy = 100 * th.flash([0.4, 0.6], P=150000, VF=0.0).H
+    product_energy = 0.0
+    for port in ("S2", "S3"):
+        stream = streams[port]
+        composition = [stream["mole_fractions"][component] for component in ("benzene", "toluene")]
+        product_energy += stream["molar_flow"]["value"] * th.flash(composition, P=150000, VF=0.0).H
+    units = result["units"]
+    net_duty = sum(units["T-1"][key]["value"] for key in ("condenser_duty", "reboiler_duty"))
+    assert feed_energy + net_duty + units["COOL"]["duty"]["value"] == pytest.approx(product_energy, abs=2)

@@ -514,3 +514,9 @@ Template:
 - Tests: 359 engine tests and 105 web tests passed locally, including stage and overall material and energy balances. TypeScript check passed.
 - PR: #98.
 - Next / blockers: Verify a cooler pumparound with the existing recycle solver (T115D).
+
+## 2026-12-07 — ChatGPT — T115D
+
+- Done: Verified a liquid pumparound using the rigorous column side draw, a cooler and an interior return feed. Documented how to build it in both guides.
+- Tests: The benzene–toluene regression verifies the recirculation rate, cooler temperature drop, and overall component and energy balances.
+- Next / blockers: T115E reboiler options.

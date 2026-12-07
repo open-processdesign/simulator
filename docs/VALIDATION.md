@@ -194,6 +194,7 @@ all three outlets and checks closure for every component.
 | Rigorous partial condenser | Benzene–toluene stage and full-column balances | distillate composition and phase, component and energy residuals | 1e-5 mol/s; 0.1 W | `test_partial_condenser_balances_vapour_distillate_and_liquid_reflux` |
 | Rigorous column with three feeds | Benzene–toluene, two liquid and one vapour feed on different stages, both condenser types | stage and whole-column component and energy residuals | 1e-5 mol/s; 0.1 W | `test_column_balances_three_distinct_feeds` |
 | Rigorous column with side draws | Benzene–toluene with liquid and vapour withdrawals from different stages | stage and whole-column component and energy residuals | 1e-5 mol/s; 0.1 W | `test_column_with_liquid_and_vapour_side_draws_closes_material_and_energy_balances` |
+| Rigorous column pumparound | Benzene–toluene liquid draw cooled by 12 kW and returned to a different interior stage | return flow, component rates, overall energy balance | 5e-5 mol/s; 2 W | `test_column_pumparound_closes_the_cooler_recycle` |
 | CSTR / PFR | First-order X = kτ/(1+kτ), X = 1 − e^(−kτ); second-order CSTR | conversion | 1e-6 rel. | `test_kinetic_reactors.py` |
 | Adiabatic PFR | Same outlet T as an adiabatic conversion reactor at equal conversion | T | 1e-3 K | `test_adiabatic_pfr…` |
 | Equilibrium reactor | K condition, element balances, Le Chatelier | composition | 1e-7 rel. | `test_equilibrium_reactor.py` |

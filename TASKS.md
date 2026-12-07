@@ -97,7 +97,7 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T115A | **Partial condenser.** Model an equilibrium vapour distillate and liquid reflux in the rigorous column. | – | done (ChatGPT, PR #96, reviewed by Claude) |
 | T115B | **Multiple feeds.** Accept feeds on independently specified stages of the rigorous column. | T115A | done (ChatGPT, PR #97, reviewed by Claude) |
 | T115C | **Side draws.** Support specified liquid and vapour withdrawals on interior column stages. | T115B | review (ChatGPT), PR #98 |
-| T115D | **Pumparounds.** Verify a controlled liquid side draw, cooler, and return to a separately specified interior stage. | T115C | todo |
+| T115D | **Pumparounds.** Verify a controlled liquid side draw, cooler, and return to a separately specified interior stage. | T115C | review (ChatGPT) |
 | T115E | **Reboiler types.** Add reboiler options with explicit equilibrium and hydraulic assumptions. | T115D | todo |
 | T115F | **Column purity and recovery specs.** Solve a selected column operating variable against a component purity or recovery target. | T115E | todo |
 | T116 | **Column family 2.** Absorber, stripper, extractive distillation, liquid–liquid extraction column; rate-based model optional later. | T112, T115 | blocked — waiting for the maintainer |

@@ -151,6 +151,7 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
       {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}
       {unit.type === "heat_exchanger" && <ZonesEditor unit={unit} />}
       {unit.type === "flash" && <VesselSizingEditor unit={unit} />}
+      {unit.type === "valve" && <ValveSizingEditor unit={unit} />}
       {["pump", "compressor", "polytropic_compressor", "multistage_compressor"].includes(unit.type)
         && <DriverSizingEditor unit={unit} />}
       </fieldset>
@@ -658,6 +659,34 @@ function VesselSizingEditor({ unit }: { unit: Unit }) {
           value={unit.specs?.[name]?.value}
           onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
             quantity: value === null ? null : { value, unit: specUnit(name) || "1" } })} />
+      ))}
+    </fieldset>
+  );
+}
+
+function ValveSizingEditor({ unit }: { unit: Unit }) {
+  const { t } = useTranslation();
+  const { dispatch } = useFlowsheet();
+  const mode = unit.options?.valve_sizing ?? "none";
+  const fields = ["valve_diameter", "valve_fl", "valve_fd"];
+  if (mode === "gas") fields.push("valve_xt");
+  return (
+    <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
+      <legend className="px-1 text-sm font-semibold">{t("flowsheet.valve_sizing.label")}</legend>
+      <label className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+        {t("flowsheet.valve_sizing.service")}
+        <select value={String(mode)} className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text"
+          onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { valve_sizing: e.target.value } })}>
+          {["none", "liquid", "gas"].map((service) => (
+            <option key={service} value={service}>{t(`flowsheet.valve_sizing.${service}`)}</option>
+          ))}
+        </select>
+      </label>
+      {mode !== "none" && fields.map((name) => (
+        <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)} name={name}
+          value={unit.specs?.[name]?.value}
+          onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
+            quantity: value === null ? null : { value, unit: specUnit(name) } })} />
       ))}
     </fieldset>
   );

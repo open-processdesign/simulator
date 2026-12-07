@@ -511,6 +511,6 @@ Template:
 ## 2026-12-07 — ChatGPT — T92Q
 
 - Done: Added isothermal ideal-gas Gibbs translation and a water-gas-shift shadow case. A direct positive-flow feed supplies the element inventory before the solve.
-- Tests: Local engine suite and a pinned DWSIM shadow run in GitHub Actions.
+- Tests: 359 local engine tests passed. GitHub Actions passed the water-gas-shift shadow run against the pinned DWSIM image.
 - PR: #100.
-- Next / blockers: Confirm the DWSIM shadow run. The pinned MCP does not expose kinetic reaction creation, binary interaction setters, shell-and-tube geometry fields, shortcut-column key fields or rigorous-column stage setters.
+- Next / blockers: The pinned MCP does not expose kinetic reaction creation, binary interaction setters, shell-and-tube geometry fields, shortcut-column key fields or rigorous-column stage setters.

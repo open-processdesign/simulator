@@ -91,7 +91,7 @@ from thermo.interaction_parameters import IPDB
 from .. import adapter as _adapter
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
-from .column import ColumnError, ColumnFeed, solve_column
+from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
 from . import hx_geometry
 from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
@@ -135,6 +135,13 @@ _SI = {
     "number_of_stages": {"1", "-", ""},
     "reflux_ratio": {"1", "-", ""},
     "distillate_rate": {"mol/s"},
+    "target_distillate_min": {"mol/s"},
+    "target_distillate_max": {"mol/s"},
+    "column_target_fraction": {"1", "-", ""},
+    "target_reflux_min": {"1", "-", ""},
+    "target_reflux_max": {"1", "-", ""},
+    "liquid_side_draw_rate": {"mol/s"},
+    "vapor_side_draw_rate": {"mol/s"},
     "volume": {"m3", "m³"},
     "intercool_temperature": {"K"},
     "pipe_length": {"m"},
@@ -146,6 +153,10 @@ _SI = {
 }
 _FRACTION_UNITS = {"1", "-", ""}
 _COLUMN_FEED_SPECS = {"in": "feed_stage", "in2": "feed_stage_in2", "in3": "feed_stage_in3"}
+_COLUMN_DRAW_PORTS = ("liquid_side_draw", "vapor_side_draw")
+_COLUMN_DRAW_STAGES = tuple(f"{port}_stage" for port in _COLUMN_DRAW_PORTS)
+_COLUMN_TARGET_BOUNDS = {"purity": ("target_reflux_min", "target_reflux_max"),
+                         "recovery": ("target_distillate_min", "target_distillate_max")}
 
 # Interaction-parameter tables shipped with `thermo` (ChemSep, public domain data).
 _KIJ_TABLE = {"PR": "ChemSep PR"}
@@ -959,7 +970,8 @@ def _check_si(fs: Flowsheet) -> list[Issue]:
 
     def check(kind: str, id_: str, name: str, unit: str) -> None:
         allowed = _SI.get(name)
-        if name.startswith("split_") or name in _COLUMN_FEED_SPECS.values():
+        if (name.startswith("split_") or name in _COLUMN_FEED_SPECS.values()
+                or name in _COLUMN_DRAW_STAGES or name == "reboiler_vapor_fraction"):
             allowed = _FRACTION_UNITS
         if allowed is not None and unit not in allowed:
             issues.append(_error("non_si_unit", kind, id_, target=id_, spec=name, unit=unit,
@@ -1211,19 +1223,54 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         for p in ("distillate", "bottoms"):
             need(p, outs)
         no_extra(set(_COLUMN_FEED_SPECS), ins)
-        no_extra({"distillate", "bottoms"}, outs)
+        no_extra({"distillate", "bottoms", *_COLUMN_DRAW_PORTS}, outs)
         if u.options.get("condenser_type", "total") not in ("total", "partial"):
             issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="condenser_type"))
-        for name in ("number_of_stages", "reflux_ratio", "distillate_rate"):
+        reboiler = u.options.get("reboiler_type", "kettle")
+        if reboiler not in ("kettle", "thermosiphon"):
+            issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="reboiler_type"))
+        if reboiler == "thermosiphon":
+            fraction = u.specs.get("reboiler_vapor_fraction")
+            if fraction is None:
+                issues.append(_missing("unit", u.id, "reboiler_vapor_fraction"))
+            elif not 0 < fraction.value < 1:
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id,
+                                     spec="reboiler_vapor_fraction", min=0, max=1))
+        metric = u.options.get("column_target_metric", "fixed")
+        names = ["number_of_stages"]
+        if metric != "purity":
+            names.append("reflux_ratio")
+        if metric != "recovery":
+            names.append("distillate_rate")
+        if metric in ("purity", "recovery"):
+            bounds = _COLUMN_TARGET_BOUNDS[metric]
+            names.extend(("column_target_fraction", *bounds))
+            if u.options.get("column_target_component") not in (comp_ids or []):
+                issues.append(_error("invalid_option", "unit", u.id, target=u.id,
+                                     option="column_target_component"))
+            if u.options.get("column_target_product", "distillate") not in ("distillate", "bottoms"):
+                issues.append(_error("invalid_option", "unit", u.id, target=u.id,
+                                     option="column_target_product"))
+            fraction = u.specs.get("column_target_fraction")
+            if fraction is not None and not 0 < fraction.value < 1:
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id,
+                                     spec="column_target_fraction", min=0, max=1))
+            lower, upper = (u.specs.get(key) for key in bounds)
+            if lower is not None and upper is not None and not 0 < lower.value < upper.value:
+                issues.append(_error("column_target_bounds", "unit", u.id, target=u.id))
+        elif metric != "fixed":
+            issues.append(_error("invalid_option", "unit", u.id, target=u.id,
+                                 option="column_target_metric"))
+        for name in names:
             if name not in u.specs:
                 issues.append(_missing("unit", u.id, name))
         n = u.specs["number_of_stages"].value if "number_of_stages" in u.specs else None
         if n is not None and (n != int(n) or n < 3):
             issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec="number_of_stages",
                                  min=3, max=None))
-        for port, name in _COLUMN_FEED_SPECS.items():
-            if port != "in" and port not in ins:
-                continue
+        stage_specs = [_COLUMN_FEED_SPECS[port] for port in _COLUMN_FEED_SPECS if port == "in" or port in ins]
+        stage_specs.extend(f"{port}_stage" for port in _COLUMN_DRAW_PORTS if port in outs)
+        for name in stage_specs:
             if name not in u.specs:
                 issues.append(_missing("unit", u.id, name))
                 continue
@@ -1231,7 +1278,13 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
             if stage != int(stage) or stage < 2 or (n is not None and stage > n - 1):
                 issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name,
                                      min=2, max=(int(n) - 1) if n else None))
-        for name in ("reflux_ratio", "distillate_rate"):
+        rate_specs = [f"{port}_rate" for port in _COLUMN_DRAW_PORTS if port in outs]
+        for name in rate_specs:
+            if name not in u.specs:
+                issues.append(_missing("unit", u.id, name))
+        for name in ("reflux_ratio", "distillate_rate", *rate_specs):
+            if name not in names and name not in rate_specs:
+                continue
             if name in u.specs and u.specs[name].value <= 0:
                 issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name,
                                      min=0, max=None))
@@ -2347,30 +2400,93 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
         raise _InputError(_error("column_empty_feed", "unit", u.id, target=u.id))
     if len(th.ids) < 2:
         raise _InputError(_error("column_needs_two_components", "unit", u.id, target=u.id))
-    D = u.specs["distillate_rate"].value
+    metric = u.options.get("column_target_metric", "fixed")
+    D = u.specs["distillate_rate"].value if metric != "recovery" else 0.0
+    R = u.specs["reflux_ratio"].value if metric != "purity" else 0.0
     warnings: list[Issue] = []
     total_feed = sum(feed.flow for feed in feeds)
-    if th.in_loop and D >= 0.99 * total_feed:
+    draws = {
+        port: ColumnDraw(int(u.specs[f"{port}_stage"].value), u.specs[f"{port}_rate"].value,
+                         port == "vapor_side_draw")
+        for port in _COLUMN_DRAW_PORTS if port in outs
+    }
+    available = total_feed - sum(draw.flow for draw in draws.values())
+    if th.in_loop and available > 0 and D >= 0.99 * available:
         # Inside a recycle loop the feed passes through low values while the loop converges:
         # limit D for this pass; if it is still limited at convergence, the warning stays.
         warnings.append(_issue(Severity.WARNING, "column_distillate_limited", "unit", u.id, target=u.id,
-                               D=round(D, 4), F=round(total_feed, 4)))
-        D = 0.95 * total_feed
+                               D=round(D, 4), F=round(available, 4)))
+        D = 0.95 * available
     partial = u.options.get("condenser_type", "total") == "partial"
     first, *extra = feeds
-    try:
-        r = solve_column(th, first.composition, first.flow, first.enthalpy, P,
-                         int(u.specs["number_of_stages"].value), first.stage,
-                         u.specs["reflux_ratio"].value, D, partial_condenser=partial,
-                         extra_feeds=tuple(extra))
-    except ColumnError as exc:
-        raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
+
+    def calculate(reflux, distillate):
+        try:
+            return solve_column(th, first.composition, first.flow, first.enthalpy, P,
+                                int(u.specs["number_of_stages"].value), first.stage, reflux,
+                                distillate, partial_condenser=partial, extra_feeds=tuple(extra),
+                                side_draws=tuple(draws.values()))
+        except ColumnError as exc:
+            raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
+
+    target_results = {}
+    if metric == "fixed":
+        r = calculate(R, D)
+    else:
+        from scipy.optimize import brentq
+
+        key = th.ids.index(u.options["column_target_component"])
+        to_distillate = u.options.get("column_target_product", "distillate") == "distillate"
+        component_feed = sum(feed.flow * feed.composition[key] for feed in feeds)
+        target = u.specs["column_target_fraction"].value
+        lower, upper = (u.specs[k].value for k in _COLUMN_TARGET_BOUNDS[metric])
+        if metric == "recovery" and upper >= available:
+            raise _InputError(_error("column_target_bounds", "unit", u.id, target=u.id))
+        if component_feed <= _ZERO_FLOW:
+            raise _InputError(_error("column_target_no_component", "unit", u.id, target=u.id))
+
+        def trial(value):
+            profile = calculate(value, D) if metric == "purity" else calculate(R, value)
+            if to_distillate:
+                fraction = (profile.y if partial else profile.x)[0][key]
+                rate = profile.D
+            else:
+                fraction, rate = profile.x[-1][key], profile.B
+            return profile, fraction if metric == "purity" else fraction * rate / component_feed
+
+        if (trial(lower)[1] - target) * (trial(upper)[1] - target) > 0.0:
+            raise _InputError(_error("column_target_unreachable", "unit", u.id, target=u.id))
+        found = brentq(lambda value: trial(value)[1] - target, lower, upper)
+        r, achieved = trial(found)
+        if not math.isclose(target, achieved, abs_tol=1e-6, rel_tol=0):
+            raise _InputError(_error("column_target_unreachable", "unit", u.id, target=u.id))
+        name, unit = ("reflux_ratio", "1") if metric == "purity" else ("distillate_rate", "mol/s")
+        target_results = {name: _q(found, unit), "column_target_achieved": _q(achieved, "1")}
     N = len(r.T)
     dist = (_State(r.T[0], P, r.D, r.y[0], r.HV[0], 1.0)
             if partial else _State(r.T[0], P, r.D, r.x[0], r.HL[0], 0.0))
     bott = _State(r.T[N - 1], P, r.B, r.x[N - 1], r.HL[N - 1], 0.0)
-    return {"distillate": dist, "bottoms": bott}, {
+    products = {"distillate": dist, "bottoms": bott}
+    for port, draw in draws.items():
+        j = draw.stage - 1
+        if draw.vapor:
+            products[port] = _State(r.T[j], P, draw.flow, r.y[j], r.HV[j], 1.0)
+        else:
+            products[port] = _State(r.T[j], P, draw.flow, r.x[j], r.HL[j], 0.0)
+    reboiler_results = {}
+    if u.options.get("reboiler_type") == "thermosiphon":
+        fraction = u.specs["reboiler_vapor_fraction"].value
+        boilup = r.V[-1]
+        circulation = boilup / fraction
+        if not math.isfinite(circulation):
+            raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
+                                     spec="reboiler_vapor_fraction", min=0, max=1))
+        reboiler_results = {"reboiler_circulation_rate": _q(circulation, "mol/s"),
+                            "reboiler_liquid_return_rate": _q(circulation - boilup, "mol/s")}
+    return products, {
         **({_WARNINGS: warnings} if warnings else {}),
+        **reboiler_results,
+        **target_results,
         "condenser_duty": _q(r.Qc, "W"),
         "reboiler_duty": _q(r.Qr, "W"),
         "top_temperature": _q(r.T[0], "K"),

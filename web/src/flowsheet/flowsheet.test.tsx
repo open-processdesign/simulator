@@ -70,6 +70,16 @@ describe("side panel", () => {
     await i18n.changeLanguage("en");
   });
 
+  it("enables and saves vertical separator sizing inputs on a flash unit", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<><SidePanel selection={{ kind: "unit", id: "F-1" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, flashDrum());
+    expect(screen.queryByRole("textbox", { name: "Gas-capacity K factor" })).toBeNull();
+    await user.click(screen.getByRole("checkbox", { name: "Estimate the vertical separator size" }));
+    await user.type(screen.getByRole("textbox", { name: "Gas-capacity K factor" }), "0.12{Enter}");
+    expect(currentDoc().units[1].options?.vessel_sizing).toBe(true);
+    expect(currentDoc().units[1].specs?.vessel_k_factor).toEqual({ value: 0.12, unit: "m/s" });
+  });
+
   it("selects a partial condenser on the rigorous column", async () => {
     const doc = { ...emptyFlowsheet("column"), units: [{ id: "COL", type: "distillation_column" }] };
     renderWithApp(<><SidePanel selection={{ kind: "unit", id: "COL" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);
@@ -114,6 +124,9 @@ describe("side panel", () => {
     expect(screen.queryByRole("textbox", { name: "Reflux ratio" })).toBeNull();
     expect(currentDoc().units[0].options).toMatchObject({ column_target_metric: "purity", column_target_component: "benzene" });
     expect(currentDoc().units[0].specs?.column_target_fraction).toEqual({ value: 0.9, unit: "1" });
+    await user.selectOptions(screen.getByRole("combobox", { name: "Specification mode" }), "recovery");
+    await user.type(screen.getByRole("textbox", { name: "Lower distillate rate" }), "40{Enter}");
+    expect(currentDoc().units[0].specs?.target_distillate_min).toEqual({ value: 40, unit: "mol/s" });
   });
 
   it("sets the stage and rate for a connected side draw", async () => {

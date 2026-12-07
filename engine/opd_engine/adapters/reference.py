@@ -102,6 +102,7 @@ from .petroleum import petroleum_packages
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
 from .steam import SteamFlasher
+from .vessel_sizing import vertical_separator
 
 UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash",
                         "pump", "compressor", "heat_exchanger", "conversion_reactor",
@@ -123,6 +124,10 @@ THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "IAPWS97"}
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
+    "vessel_k_factor": {"m/s"},
+    "vessel_retention_time": {"s"},
+    "vessel_height_ratio": {"1", "-", ""},
+    "vessel_liquid_level": {"1", "-", ""},
     "temperature": {"K"},
     "pressure": {"Pa"},
     "pressure_drop": {"Pa"},
@@ -163,6 +168,7 @@ _COLUMN_DRAW_PORTS = ("liquid_side_draw", "vapor_side_draw")
 _COLUMN_DRAW_STAGES = tuple(f"{port}_stage" for port in _COLUMN_DRAW_PORTS)
 _COLUMN_TARGET_BOUNDS = {"purity": ("target_reflux_min", "target_reflux_max"),
                          "recovery": ("target_distillate_min", "target_distillate_max")}
+_VESSEL_SIZING = ("vessel_k_factor", "vessel_retention_time", "vessel_height_ratio", "vessel_liquid_level")
 
 # Interaction-parameter tables shipped with `thermo` (ChemSep, public domain data).
 _KIJ_TABLE = {"PR": "ChemSep PR"}
@@ -1075,6 +1081,14 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         issues += _one_of(u, ("pressure", "pressure_drop"), required=t != "heater")
         if t in ("heater", "flash"):
             issues += _one_of(u, ("temperature", "duty", "vapor_fraction"), required=True)
+        if t == "flash" and u.options.get("vessel_sizing") is True:
+            for name in _VESSEL_SIZING:
+                spec = u.specs.get(name)
+                maximum = 1 if name == "vessel_liquid_level" else None
+                if spec is None:
+                    issues.append(_missing("unit", u.id, name))
+                elif not (math.isfinite(spec.value) and spec.value > 0 and (maximum is None or spec.value < maximum)):
+                    issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name, min=0, max=maximum))
     elif t in ("expander", "pipe"):
         need("in", ins)
         need("out", outs)
@@ -1539,7 +1553,9 @@ def _solve_flash(u, inlets, outs, th, fs):
     _require_positive_pressure(u, P)
     if feed.F <= _ZERO_FLOW:
         T = u.specs["temperature"].value if "temperature" in u.specs else feed.T
-        return {"vapor": _empty(T, P), "liquid": _empty(T, P)}, {"duty": _q(0.0, "W")}
+        return {"vapor": _empty(T, P), "liquid": _empty(T, P)}, {
+            "duty": _q(0.0, "W"), **_vessel_rating(u, None, None),
+        }
     spec = _thermal_spec(u, feed, P)
     res = th.flash_raw(feed.zs, **spec)  # type: ignore[arg-type]
     overall = _State(res.T, res.P, 1.0, feed.zs, res.H(), _vapor_fraction(res))
@@ -1550,12 +1566,32 @@ def _solve_flash(u, inlets, outs, th, fs):
     }
     duty = feed.F * (overall.H - feed.H)  # type: ignore[operator]
     return outlets, {
+        **_vessel_rating(u, res, outlets),
         "duty": _q(duty, "W"),
         "temperature": _q(overall.T, "K"),
         "pressure": _q(P, "Pa"),
         "vapor_fraction": _q(overall.VF, "1"),
         _TRACE: _flash_trace(u, feed, P, spec, overall, vap, liq, duty, th),
     }
+
+
+def _vessel_rating(u, res, outlets):
+    if u.options.get("vessel_sizing") is not True:
+        return {}
+    if res is not None and res.gas is not None and res.liquid0 is not None:
+        gas, liquid = res.gas, res.liquid0
+        gas_flow = outlets["vapor"].F * gas.V()
+        liquid_flow = outlets["liquid"].F * liquid.V()
+        try:
+            diameter, height, volume, velocity = vertical_separator(
+                gas_flow, liquid_flow, gas.rho_mass(), liquid.rho_mass(),
+                *(u.specs[name].value for name in _VESSEL_SIZING),
+            )
+            return {"vessel_diameter": _q(diameter, "m"), "vessel_height": _q(height, "m"),
+                    "vessel_liquid_volume": _q(volume, "m3"), "vessel_gas_velocity_limit": _q(velocity, "m/s")}
+        except ValueError:
+            pass
+    return {_WARNINGS: [_issue(Severity.WARNING, "vessel_sizing_phases", "unit", u.id, target=u.id)]}
 
 
 def _solve_multiphase(u, inlets, outs, th, fs):

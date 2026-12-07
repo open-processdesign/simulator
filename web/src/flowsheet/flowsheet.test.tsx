@@ -82,6 +82,18 @@ describe("side panel", () => {
     expect(currentDoc().units[1].specs?.feed_stage_in2).toEqual({ value: 12, unit: "1" });
   });
 
+  it("sets the outlet vapour fraction for a thermosiphon reboiler", async () => {
+    const user = userEvent.setup();
+    const doc = { ...emptyFlowsheet("column"), units: [{ id: "COL", type: "distillation_column" }] };
+    renderWithApp(<><SidePanel selection={{ kind: "unit", id: "COL" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, doc);
+    const reboiler = screen.getByRole("combobox", { name: "Reboiler type" });
+    expect(reboiler).toHaveValue("kettle");
+    await user.selectOptions(reboiler, "thermosiphon");
+    await user.type(screen.getByRole("textbox", { name: "Reboiler outlet vapour fraction" }), "0.2{Enter}");
+    expect(currentDoc().units[0].options?.reboiler_type).toBe("thermosiphon");
+    expect(currentDoc().units[0].specs?.reboiler_vapor_fraction).toEqual({ value: 0.2, unit: "1" });
+  });
+
   it("sets the stage and rate for a connected side draw", async () => {
     const user = userEvent.setup();
     const doc = { ...emptyFlowsheet("column"),

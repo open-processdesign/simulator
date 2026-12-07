@@ -323,3 +323,21 @@ def test_column_pumparound_closes_the_cooler_recycle():
     units = result["units"]
     net_duty = sum(units["T-1"][key]["value"] for key in ("condenser_duty", "reboiler_duty"))
     assert feed_energy + net_duty + units["COOL"]["duty"]["value"] == pytest.approx(product_energy, abs=2)
+
+
+def test_thermosiphon_reboiler_reports_circulation_from_boilup_and_vapor_fraction():
+    kettle = solve(column_doc())
+    doc = column_doc()
+    column = doc["units"][1]
+    column["options"] = {"reboiler_type": "thermosiphon"}
+    column["specs"]["reboiler_vapor_fraction"] = q(0.2, "1")
+    thermo = solve(doc)
+    results = thermo["units"]["T-1"]
+    boilup = results["boilup_rate"]["value"]
+    assert results["reboiler_circulation_rate"]["value"] == pytest.approx(5 * boilup)
+    assert results["reboiler_liquid_return_rate"]["value"] == pytest.approx(4 * boilup)
+    assert results["reboiler_duty"] == kettle["units"]["T-1"]["reboiler_duty"]
+    assert thermo["streams"] == kettle["streams"]
+    column["specs"]["reboiler_vapor_fraction"] = q(1.0, "1")
+    assert any(issue.code == "out_of_range" and issue.params["spec"] == "reboiler_vapor_fraction"
+               for issue in ENGINE.validate(doc))

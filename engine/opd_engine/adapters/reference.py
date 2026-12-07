@@ -963,7 +963,8 @@ def _check_si(fs: Flowsheet) -> list[Issue]:
 
     def check(kind: str, id_: str, name: str, unit: str) -> None:
         allowed = _SI.get(name)
-        if name.startswith("split_") or name in _COLUMN_FEED_SPECS.values() or name in _COLUMN_DRAW_STAGES:
+        if (name.startswith("split_") or name in _COLUMN_FEED_SPECS.values()
+                or name in _COLUMN_DRAW_STAGES or name == "reboiler_vapor_fraction"):
             allowed = _FRACTION_UNITS
         if allowed is not None and unit not in allowed:
             issues.append(_error("non_si_unit", kind, id_, target=id_, spec=name, unit=unit,
@@ -1218,6 +1219,16 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         no_extra({"distillate", "bottoms", *_COLUMN_DRAW_PORTS}, outs)
         if u.options.get("condenser_type", "total") not in ("total", "partial"):
             issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="condenser_type"))
+        reboiler = u.options.get("reboiler_type", "kettle")
+        if reboiler not in ("kettle", "thermosiphon"):
+            issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="reboiler_type"))
+        if reboiler == "thermosiphon":
+            fraction = u.specs.get("reboiler_vapor_fraction")
+            if fraction is None:
+                issues.append(_missing("unit", u.id, "reboiler_vapor_fraction"))
+            elif not 0 < fraction.value < 1:
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id,
+                                     spec="reboiler_vapor_fraction", min=0, max=1))
         for name in ("number_of_stages", "reflux_ratio", "distillate_rate"):
             if name not in u.specs:
                 issues.append(_missing("unit", u.id, name))
@@ -2390,8 +2401,19 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
             products[port] = _State(r.T[j], P, draw.flow, r.y[j], r.HV[j], 1.0)
         else:
             products[port] = _State(r.T[j], P, draw.flow, r.x[j], r.HL[j], 0.0)
+    reboiler_results = {}
+    if u.options.get("reboiler_type") == "thermosiphon":
+        fraction = u.specs["reboiler_vapor_fraction"].value
+        boilup = r.V[-1]
+        circulation = boilup / fraction
+        if not math.isfinite(circulation):
+            raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
+                                     spec="reboiler_vapor_fraction", min=0, max=1))
+        reboiler_results = {"reboiler_circulation_rate": _q(circulation, "mol/s"),
+                            "reboiler_liquid_return_rate": _q(circulation - boilup, "mol/s")}
     return products, {
         **({_WARNINGS: warnings} if warnings else {}),
+        **reboiler_results,
         "condenser_duty": _q(r.Qc, "W"),
         "reboiler_duty": _q(r.Qr, "W"),
         "top_temperature": _q(r.T[0], "K"),

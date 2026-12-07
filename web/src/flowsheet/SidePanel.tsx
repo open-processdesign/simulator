@@ -115,15 +115,32 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
       {unit.type === "conversion_reactor" && <ReactionsEditor unit={unit} />}
       {unit.type === "shortcut_column" && <KeysEditor unit={unit} />}
       {unit.type === "distillation_column" && (
-        <label className="flex items-center justify-between gap-2 text-sm text-muted">
-          {t("flowsheet.condenser_type.label")}
-          <select value={unit.options?.condenser_type === "partial" ? "partial" : "total"}
-            onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { condenser_type: e.target.value } })}
-            className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
-            <option value="total">{t("flowsheet.condenser_type.total")}</option>
-            <option value="partial">{t("flowsheet.condenser_type.partial")}</option>
-          </select>
-        </label>
+        <>
+          <label className="flex items-center justify-between gap-2 text-sm text-muted">
+            {t("flowsheet.condenser_type.label")}
+            <select value={unit.options?.condenser_type === "partial" ? "partial" : "total"}
+              onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { condenser_type: e.target.value } })}
+              className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
+              <option value="total">{t("flowsheet.condenser_type.total")}</option>
+              <option value="partial">{t("flowsheet.condenser_type.partial")}</option>
+            </select>
+          </label>
+          <label className="flex items-center justify-between gap-2 text-sm text-muted">
+            {t("flowsheet.reboiler_type.label")}
+            <select value={unit.options?.reboiler_type === "thermosiphon" ? "thermosiphon" : "kettle"}
+              onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { reboiler_type: e.target.value } })}
+              className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
+              <option value="kettle">{t("flowsheet.reboiler_type.kettle")}</option>
+              <option value="thermosiphon">{t("flowsheet.reboiler_type.thermosiphon")}</option>
+            </select>
+          </label>
+          {unit.options?.reboiler_type === "thermosiphon" && (
+            <QuantityField label={t("flowsheet.specs.reboiler_vapor_fraction")} name="vapor_fraction"
+              value={unit.specs?.reboiler_vapor_fraction?.value}
+              onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name: "reboiler_vapor_fraction",
+                quantity: value === null ? null : { value, unit: "1" } })} />
+          )}
+        </>
       )}
       {(unit.type === "cstr" || unit.type === "pfr") && <KineticsEditor unit={unit} />}
       {unit.type === "equilibrium_reactor" && <EquilibriumEditor unit={unit} />}

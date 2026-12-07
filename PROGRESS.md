@@ -520,3 +520,9 @@ Template:
 - Done: Verified a liquid pumparound using the rigorous column side draw, a cooler and an interior return feed. Documented how to build it in both guides.
 - Tests: The benzene–toluene regression verifies the recirculation rate, cooler temperature drop, and overall component and energy balances.
 - Next / blockers: T115E reboiler options.
+
+## 2026-12-07 — ChatGPT — T115E
+
+- Done: Added kettle and thermosiphon reboiler choices. The thermosiphon reports circulation and liquid return from a specified equilibrium outlet vapour fraction.
+- Tests: Verified the circulation balance, agreement with the base equilibrium limit, validation of the fraction, and editing in the flowsheet.
+- Next / blockers: T115F purity and recovery specifications. Natural-circulation hydraulic sizing requires the geometry and elevation of the circuit.

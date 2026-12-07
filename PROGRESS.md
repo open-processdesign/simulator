@@ -591,12 +591,12 @@ Template:
 - Validation: 56 DWSIM adapter tests passed locally.
 - Next / blockers: Review #118. Native binary parameter mapping remains open under T92.
 
-## 2026-12-07 — ChatGPT — T137
-
-- Added a flash-drum classroom file with solver-generated result checks, linked from both user guides. Regression coverage verifies that the document validates, requires the student input, and checks the solved flow and composition.
-- Next / blockers: Review PR #119. No host is needed for the assignment.
-
 ## 2026-12-07 — ChatGPT — T138
 
 - Added a browser UI regression that imports the shipped flash assignment through File → Open and checks its two results using a stub with reference-solver outputs. Seven assignment UI tests passed locally.
 - Next / blockers: Review #120. The reference solver is checked separately by the classroom assignment engine test.
+
+## 2026-12-07 — ChatGPT — T137
+
+- Added a flash-drum classroom file with solver-generated result checks, linked from both user guides. Regression coverage verifies that the document validates, requires the student input, and checks the solved flow and composition.
+- Next / blockers: Review PR #119. No host is needed for the assignment.

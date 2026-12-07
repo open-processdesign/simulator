@@ -72,4 +72,16 @@ describe("equipment symbols (T103)", () => {
       expect(container.querySelectorAll("circle")).toHaveLength(2); // condenser and reboiler
     }
   });
+
+  it("combines the partial-condenser and thermosiphon symbols without moving ports", () => {
+    const type = "distillation_column";
+    expect(symbolKey({ type, options: { condenser_type: "partial" } })).toBe(`${type}.partial`);
+    expect(symbolKey({ type, options: { reboiler_type: "thermosiphon" } })).toBe(`${type}.thermosiphon`);
+    const variant = symbolKey({ type, options: { condenser_type: "partial", reboiler_type: "thermosiphon" } });
+    expect(variant).toBe(`${type}.partial_thermosiphon`);
+    const { container } = render(<UnitSymbol type={variant} stubs />);
+    expect(container.querySelector('path[d^="M47 18 V15"]')).toBeTruthy();
+    expect(container.querySelector('rect[x="41"][y="46"]')).toBeTruthy();
+    expect(VARIANTS[variant].ports).toEqual(SYMBOLS[type].ports);
+  });
 });

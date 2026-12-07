@@ -532,3 +532,9 @@ Template:
 - Done: Added a rigorous column design target. Purity solves for reflux at fixed distillate rate. Recovery solves for distillate rate at fixed reflux. Both support a chosen component and either main product.
 - Tests: Both design modes recover known operating points. The engine rejects an unbracketed target and the editor can save the specification.
 - Next / blockers: Review T115C–F in order. T116 still depends on T115 review and the scheduled scope for column family 2.
+
+## 2026-12-07 — ChatGPT — T103b
+
+- Done: Added rigorous-column symbol variants for a partial condenser, a thermosiphon reboiler, and both together. The canvas and report figure select the same variant and preserve the existing stream handle positions.
+- Tests: Symbol variant selection, rendered SVG, and port geometry tests.
+- Next / blockers: A fired-heater variant requires a fired-heater unit option.

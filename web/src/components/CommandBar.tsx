@@ -1,23 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-<<<<<<< ours
-import { ChevronLeft, ChevronRight, ClipboardList, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Droplets, Download, FileText, FileType, Gauge, Grid3x3, StepForward, Tag, Thermometer, Waves, type LucideIcon } from "lucide-react";
-||||||| base
-import { ChevronLeft, ChevronRight, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Droplets, Download, FileText, FileType, Gauge, Grid3x3, StepForward, Tag, Thermometer, Waves, type LucideIcon } from "lucide-react";
-=======
-import { ChevronLeft, ChevronRight, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Download, FileText, FileType, Grid3x3, StepForward, Tag, Waves, type LucideIcon } from "lucide-react";
->>>>>>> theirs
+import { ChevronLeft, ChevronRight, ClipboardList, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Download, FileText, FileType, Grid3x3, StepForward, Tag, Waves, type LucideIcon } from "lucide-react";
 import { SymbolMenu } from "@/flowsheet/SymbolMenu";
 import { useIssues } from "@/flowsheet/useIssues";
 import { cn } from "@/lib/utils";
-<<<<<<< ours
-import { exportDatasheets, exportReport } from "@/report/export";
-import { downloadCsv } from "@/results/csv";
-||||||| base
-import { exportReport } from "@/report/export";
-import { downloadCsv } from "@/results/csv";
-=======
->>>>>>> theirs
 import { RunButton } from "@/results/RunButton";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useSelection } from "@/state/SelectionProvider";
@@ -192,27 +178,10 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
         )}
         {tab === "home" && (
           <Group label={t("command.report")}>
-<<<<<<< ours
-            <Tool icon={Download} label="CSV" title={t("csv.export")} disabled={!results}
-              onClick={() => results && downloadCsv(doc, results, t, units, lang)} />
-            <Tool icon={FileText} label="PDF" title={t("report.pdf")} disabled={!results}
-              onClick={() => results && run.state === "done" && void exportReport("pdf", doc, results, run.issues, t, units, lang)} />
-            <Tool icon={FileType} label="Word" title={t("report.docx")} disabled={!results}
-              onClick={() => results && run.state === "done" && void exportReport("docx", doc, results, run.issues, t, units, lang)} />
-            <Tool icon={ClipboardList} label={t("datasheet.button")} title={t("datasheet.all")} disabled={!results}
-              onClick={() => results && run.state === "done" && void exportDatasheets(doc, results, run.issues, t, units, lang)} />
-||||||| base
-            <Tool icon={Download} label="CSV" title={t("csv.export")} disabled={!results}
-              onClick={() => results && downloadCsv(doc, results, t, units, lang)} />
-            <Tool icon={FileText} label="PDF" title={t("report.pdf")} disabled={!results}
-              onClick={() => results && run.state === "done" && void exportReport("pdf", doc, results, run.issues, t, units, lang)} />
-            <Tool icon={FileType} label="Word" title={t("report.docx")} disabled={!results}
-              onClick={() => results && run.state === "done" && void exportReport("docx", doc, results, run.issues, t, units, lang)} />
-=======
             <Tool icon={Download} label="CSV" title={t("csv.export")} disabled={!exports} onClick={() => exports?.csv()} />
             <Tool icon={FileText} label="PDF" title={t("report.pdf")} disabled={!exports} onClick={() => exports?.report("pdf")} />
             <Tool icon={FileType} label="Word" title={t("report.docx")} disabled={!exports} onClick={() => exports?.report("docx")} />
->>>>>>> theirs
+            <Tool icon={ClipboardList} label={t("datasheet.button")} title={t("datasheet.all")} disabled={!exports} onClick={() => exports?.datasheets()} />
           </Group>
         )}
         {overflow && <button type="button" className="ribbon-more" aria-label={t("studio.scroll")}

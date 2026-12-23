@@ -51,6 +51,8 @@ function Probe() {
   );
 }
 
+const section = (name: string) => within(screen.getByRole("navigation", { name: "Result sections" })).getByRole("button", { name });
+
 describe("run and results", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("en");
@@ -67,12 +69,15 @@ describe("run and results", () => {
 
     expect(await screen.findByText("Solved in 12 ms with opd-reference 0.1 (thermo 0.6.1).")).toBeInTheDocument();
     expect(window.location.hash).toBe("#/results");
+    expect(screen.getByText("No binary parameter for benzene–toluene; using k_ij = 0.")).toBeInTheDocument();
+    await user.click(section("Unit results"));
+    expect(screen.getByText("1,653,369")).toBeInTheDocument(); // flash duty in W
+    await user.click(section("Stream table"));
+    expect(window.location.hash).toBe("#/results/streams");
     const table = screen.getByRole("table", { name: "Stream table" });
     const row = (label: string) => within(table).getByRole("row", { name: new RegExp(`^${label}`) });
     expect(within(row("Temperature")).getAllByRole("cell").map((c) => c.textContent)).toEqual(["K", "350.00", "368.15"]);
     expect(within(row("x benzene")).getAllByRole("cell").map((c) => c.textContent)).toEqual(["–", "0.5000", "0.6211"]);
-    expect(screen.getByText("No binary parameter for benzene–toluene; using k_ij = 0.")).toBeInTheDocument();
-    expect(screen.getByText("1,653,369")).toBeInTheDocument(); // flash duty in W
 
     await user.click(screen.getByRole("button", { name: "edit" }));
     expect(screen.getByText(/The flowsheet changed after this run/)).toBeInTheDocument();
@@ -80,6 +85,18 @@ describe("run and results", () => {
     await user.click(within(table).getByRole("button", { name: "S2" }));
     expect(screen.getByTestId("selection")).toHaveTextContent("stream:S2");
     expect(window.location.hash).toBe("#/flowsheet");
+  });
+
+  it("opens the section of the link, keeps it over a run and leaves out empty sections", async () => {
+    const user = userEvent.setup();
+    window.location.hash = "#/results/streams";
+    renderWithApp(<><RunButton /><ResultsPage /></>, doc, engineWith(solved));
+    expect(screen.getByRole("heading", { level: 1, name: "Summary" })).toBeInTheDocument(); // nothing to list yet
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    expect(await screen.findByRole("table", { name: "Stream table" })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/results/streams");
+    expect(screen.queryByRole("button", { name: "Profiles" })).not.toBeInTheDocument();
   });
 
   it("shows errors of a failed run with links to the canvas", async () => {

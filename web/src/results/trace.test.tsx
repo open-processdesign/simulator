@@ -54,7 +54,7 @@ describe("show the calculation (T130)", () => {
     renderWithApp(<><RunButton /><ResultsPage /></>, doc, engine);
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
-    expect(await screen.findByRole("heading", { name: "Show the calculation" })).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Calculation steps" }));
 
     const panel = screen.getByRole("tabpanel", { name: "Calculation of F-1" });
     expect(within(panel).getByRole("heading", { name: "3. Rachford–Rice equation" })).toBeInTheDocument();

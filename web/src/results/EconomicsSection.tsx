@@ -36,9 +36,8 @@ export function EconomicsSection({ unitResults }: { unitResults?: RunResults["un
   });
 
   return (
-    <details className="rounded-md border border-border bg-surface p-4">
-      <summary className="cursor-pointer font-semibold">{t("economics.title")}</summary>
-      <p className="my-3 text-sm text-muted">{t(useCorrelations ? "economics.correlation_basis" : "economics.basis")}</p>
+    <section aria-label={t("economics.title")} className="rounded-md border border-border bg-surface p-4">
+      <p className="mb-3 text-sm text-muted">{t(useCorrelations ? "economics.correlation_basis" : "economics.basis")}</p>
       <label className="mb-3 flex items-center justify-between gap-2 text-sm text-muted">
         {t("economics.cost_source")}
         <select className="h-7 rounded-sm border border-border-strong bg-surface px-2" disabled={readOnly}
@@ -110,6 +109,6 @@ export function EconomicsSection({ unitResults }: { unitResults?: RunResults["un
       ) : <p className="mt-3 text-sm text-muted">
         {t(useCorrelations ? "economics.correlation_requirements" : "economics.requirements")}
       </p>}
-    </details>
+    </section>
   );
 }

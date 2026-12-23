@@ -189,7 +189,7 @@ Visual redesign tasks are kept separately, from T160.
 ### Priority 3 — specialised (split before starting)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T159A | **Petroleum cuts in the app.** Assay entry screen for the T121 method. | T121 | todo |
+| T159A | **Petroleum cuts in the app.** Assay entry screen for the T121 method. | T121 | done |
 | T159B | **Solids.** Solid phase in the format, then crystalliser, filter, dryer and cyclone. | – | todo |
 | T159C | **Membranes and adsorption.** | – | todo |
 | T159D | **More heat equipment.** Fired heater, air cooler, co-current exchanger option. | – | todo |

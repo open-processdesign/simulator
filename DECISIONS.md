@@ -537,3 +537,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **D163 · 2026-12-23 · Water pinch (T256).** A Water pinch tool in the costs group (`water_pinch.py`): the limiting composite curve of Wang and Smith (1994) for fixed-load operations with one contaminant. The fresh water target is the largest cumulative load over (C − C_w) at the curve's concentrations, which also gives the pinch; waste water equals fresh water with no losses. The tool starts from their first example (90 t/h against 112.5 t/h, pinch 100 ppm), which the tests reproduce. Inputs are in kg/h and ppm on screen and SI in the engine. Regeneration, several contaminants and fixed-flow operations (water cascade analysis) are left for later.
 
 — Claude, 23 Dec 2026
+
+**D164 · 2026-12-23 · Binary diffusion coefficients (T198).** A Diffusion coefficients tool in the Mixture group (`diffusion.py`), from correlations only (measured data are T309):
+- Gas: Fuller with the diffusion volumes already used for rate-based packing, and Chapman–Enskog with Neufeld's collision integral; Lennard-Jones parameters from Poling's table B-1 when listed (the other set in `chemicals`, Magalhães et al., gives very different values for CO2 and water and is not used), else from the critical point (Bird, Stewart and Lightfoot).
+- Liquid: Wilke–Chang at infinite dilution both ways and Vignes' mean at the chosen fraction, with the pure solvent's viscosity at T; no liquid values above a critical temperature.
+- Each method is shown with its range; warnings above 10 bar, for viscous solvents and outside the liquid range.
+- Tests compare the gas values with measured air–water and CO2–N2 coefficients at 298 K (Cussler).
+
+— Claude, 23 Dec 2026

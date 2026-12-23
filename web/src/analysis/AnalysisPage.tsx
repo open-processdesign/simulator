@@ -47,10 +47,11 @@ import { ShellTube } from "./ShellTube";
 import { VacuumTool } from "./VacuumTool";
 import { Reconcile } from "./Reconcile";
 import { WaterPinch } from "./WaterPinch";
+import { DiffusionTool } from "./DiffusionTool";
 
 /** Calculations beside the flowsheet (T141 and later): a list of tools, inputs, then the result. */
 const GROUPS = [
-  { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, assay: AssayTool } },
+  { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, assay: AssayTool, diffusion: DiffusionTool } },
   { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, pipeline: PipeLine, pump: PumpCurve, network: PipeNetwork, economic_pipe: EconomicDiameter, plate: PlateExchanger, cooling_tower: CoolingTower, vessel: PressureVessel, shell_tube: ShellTube, vacuum: VacuumTool } },
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },

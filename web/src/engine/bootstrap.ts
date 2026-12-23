@@ -78,6 +78,7 @@ export type Calculation =
   | "vacuum"
   | "reconcile"
   | "water_pinch"
+  | "diffusion"
   | "dynamics"
   | "heat_equipment"
   | "plate_exchanger"
@@ -362,6 +363,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       vacuum: runtime.vacuum_json as (request: string) => string,
       reconcile: runtime.reconcile_json as (doc: string, request: string) => string,
       water_pinch: runtime.water_pinch_json as (request: string) => string,
+      diffusion: runtime.diffusion_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,

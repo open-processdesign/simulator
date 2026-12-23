@@ -1227,3 +1227,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_water_pinch.py` (Wang and Smith's example 1), `web/src/analysis/waterPinch.test.tsx`.
 - PR: agent/T256-water-pinch.
 - Next / blockers: water cascade analysis for fixed-flow sources and sinks.
+## 2026-12-23 — Claude — T198
+- Done: `diffusion.py` and the Diffusion coefficients tool: Fuller, Chapman–Enskog, Wilke–Chang, Vignes, with ranges and warnings (D164).
+- Tests: `engine/tests/test_diffusion.py` (measured gas pairs, Chapman–Enskog by hand, Wilke–Chang and Vignes, warnings), `web/src/analysis/diffusion.test.tsx`.
+- PR: agent/T198-diffusion.
+- Next / blockers: measured diffusion data (T309).

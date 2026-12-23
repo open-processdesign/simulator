@@ -14,7 +14,7 @@ export function Bubble({ letters, number, place, shared, size = BUBBLE }: {
       <circle r={19} />
       {place !== "field" && <line x1={-19} x2={19} y1={0} y2={0} strokeDasharray={place === "behind" ? "4 3" : undefined} />}
       <g fill="currentColor" stroke="none" textAnchor="middle" fontSize={11} fontWeight={600}>
-        <text y={-4}>{letters}</text>
+        <text y={number === "" && place === "field" ? 4 : -4}>{letters}</text>
         <text y={12} fontSize={10} fontWeight={500}>{number}</text>
       </g>
     </svg>

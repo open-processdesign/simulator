@@ -22,8 +22,11 @@ The Python engine (`engine/opd_engine` + MIT `thermo`) runs in a Web Worker on P
 flash-drum example once during boot so the first real run is fast.
 
 - Developer page: `engine-test.html` (`npm run dev`, then open `/engine-test.html`).
-- Pyodide comes from jsDelivr (version pinned in `src/engine/bootstrap.ts`, must match the `pyodide` npm package);
-  `thermo`, `chemicals`, `fluids` come from PyPI via micropip.
+- Pyodide comes from jsDelivr, and `thermo`, `chemicals`, `fluids`, `ht` as wheels from PyPI. Versions and addresses are pinned in
+  `src/engine/versions.ts`; the Pyodide version must match the `pyodide` npm package.
+- Offline use (T173): the build writes `sw.js` from `src/sw/worker.js`. It keeps the app's files and the engine, named after their
+  versions. The compiled Python is kept as well (`src/engine/bytecode.ts`), which shortens later starts. `npm run dev` has no
+  service worker; use `npm run build` and `npm run preview`.
 - Self-hosting / offline: build with `VITE_PYODIDE_URL=/pyodide/` (absolute URL or root-relative path to an unpacked
   Pyodide release) and `VITE_WHEELS=/wheels/thermo-….whl,…` (comma-separated wheel URLs).
 - Load measurement under Node: `PYODIDE_DIST=<unpacked release> WHEEL_DIR=<wheels> npm run spike:engine`.

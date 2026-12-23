@@ -1,11 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Redo2, Save, Undo2, type LucideIcon } from "lucide-react";
-import { LANGUAGES, rememberLanguage, type Language } from "@/i18n";
+import { LanguageSelect, UnitSetSelect } from "@/components/Preferences";
 import { ProcessName } from "@/components/FileMenu";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { downloadDocument } from "@/state/persistence";
-import { useUnits } from "@/units/UnitSetProvider";
-import { UNIT_SETS } from "@/units/units";
 
 function Quick({ icon: Icon, label, keys, disabled, onClick }: { icon: LucideIcon; label: string; keys?: string; disabled?: boolean; onClick: () => void }) {
   return (
@@ -18,8 +16,7 @@ function Quick({ icon: Icon, label, keys, disabled, onClick }: { icon: LucideIco
 
 /** Title strip (T170): logo · quick access (save, undo, redo) · process name · unit set · language. */
 export function TopBar() {
-  const { t, i18n } = useTranslation();
-  const units = useUnits();
+  const { t } = useTranslation();
   const { doc, undo, redo, canUndo, canRedo, readOnly } = useFlowsheet();
 
   return (
@@ -35,35 +32,12 @@ export function TopBar() {
 
       <label className="flex shrink-0 items-center">
         <span className="sr-only">{t("shell.units")}</span>
-        <select
-          title={t(`shell.unit_sets_long.${units.set}`)}
-          className="h-7 rounded-sm border border-chrome-raised bg-chrome px-1.5 text-xs text-chrome-text hover:bg-chrome-raised"
-          value={units.set}
-          onChange={(event) => units.setSet(event.target.value as (typeof UNIT_SETS)[number])}
-        >
-          {UNIT_SETS.map((u) => (
-            <option key={u} value={u}>{t(`shell.unit_sets.${u}`)}</option>
-          ))}
-        </select>
+        <UnitSetSelect className="h-7 rounded-sm border border-chrome-raised bg-chrome px-1.5 text-xs text-chrome-text hover:bg-chrome-raised" />
       </label>
 
       <label className="flex shrink-0 items-center">
         <span className="sr-only">{t("shell.language")}</span>
-        <select
-          className="h-7 rounded-sm border border-chrome-raised bg-chrome px-1.5 text-xs text-chrome-text hover:bg-chrome-raised"
-          value={i18n.resolvedLanguage}
-          onChange={(event) => {
-            const lng = event.target.value as Language;
-            rememberLanguage(lng);
-            void i18n.changeLanguage(lng);
-          }}
-        >
-          {LANGUAGES.map((lng) => (
-            <option key={lng} value={lng}>
-              {t(`languages.${lng}`)}
-            </option>
-          ))}
-        </select>
+        <LanguageSelect className="h-7 rounded-sm border border-chrome-raised bg-chrome px-1.5 text-xs text-chrome-text hover:bg-chrome-raised" />
       </label>
     </header>
   );

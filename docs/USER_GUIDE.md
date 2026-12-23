@@ -32,6 +32,10 @@ The table shows the binary parameters and where they come from (database, your v
 - Status dot: grey = not checked yet, hollow green = inputs complete, amber = something missing, red = error, filled green = solved.
 - Delete or Backspace removes the selected unit or stream.
 
+**Phone and tablet.** The site works by touch. On a phone the views are at the foot of the screen and the drawing tools above them. Tap **Add** to place a unit and drag from an outlet to an inlet to connect. Tap a unit for its settings, results and menu. **More** (⋮) has the values on the drawing, reports, units and language.
+
+**Without internet.** After the first visit has loaded the engine, the site also opens and calculates offline on that device. The File menu, or More on a phone, says when it is ready and offers **Install as an app** where the browser supports it. On an iPhone or iPad use Share, then Add to Home Screen; Safari may delete the files of a site that is not installed after some weeks without a visit.
+
 **Several processes.** Files, examples and share links open in a tab of their own above the drawing. Each tab keeps its undo history and results while the app is open; copied units can be pasted into another tab. The book symbol opens the example library. Open processes are kept in this browser and come back after a reload, without their results; save a file for a permanent copy.
 
 **Design goals.** An empty canvas offers ready design goals (binary distillation, HDA, cumene, DME). *Open* loads a checked example; with nothing selected, the side panel then shows the goal, its key specifications (current values) and what to check after Run.
@@ -53,7 +57,7 @@ The table shows the binary parameters and where they come from (database, your v
 
 **Try it:** download the [flash drum classroom assignment](assignments/flash-drum.opd.json), open it with **File → Open…**, and enter the requested drum temperature. Results checks the vapour flow and benzene mole fraction.
 - **Instructors:** solve the process, then open **Assignment** in Results. Tick the inputs students must find (they are left empty in the student file; every other input is locked), tick the results to check, set a tolerance (default 2 %) and save the assignment file or copy its link. Keep your own file: the assignment file holds no expected values.
-- **P&ID:** the *PFD | P&ID* switch above the drawing shows the same process with instruments and valves. Select a unit or a stream and add them from the right pane; drag an instrument to move it. A controller can move a control valve, and after a run instruments on a stream show the solved value. It is a teaching drawing, not for construction.
+- **P&ID:** the *PFD | P&ID* switch above the drawing shows the same process with instruments and valves. Select a unit or a stream and add them from the right pane; drag an instrument to move it. A controller can move a control valve, and after a run instruments on a stream show the solved value. On a phone, *Find* opens the P&ID and *More* on a selected unit adds instruments. It is a teaching drawing, not for construction.
 - **Several assignments and a class:** *Analysis → Class check* puts several assignment files into one file, which opens as one tab for each. It also checks the files your students saved, all at once, and gives a table with a CSV file. The files stay on your computer. Only the open inputs of a student file count; changes to locked inputs are reported.
 - **Students:** an assignment shows its title and instructions under the top bar. Only the open inputs can be changed. After Run, Results lists each checked result as *within tolerance* or *not within tolerance*, never the expected value.
 - The answers are hidden from someone reading the file (only a salted hash is stored), but this is not a secure exam tool.

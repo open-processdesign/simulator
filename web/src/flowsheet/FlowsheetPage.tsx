@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import { PanelLeft, PanelRight, Maximize2, Network, X } from "lucide-react";
+import { PhoneTools } from "./PhoneTools";
 import { PanelGrip } from "./PanelGrip";
 import { QuickFind } from "./QuickFind";
 import { arrange } from "./arrange";
@@ -10,7 +11,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useTranslation } from "react-i18next";
-import { ClipboardPaste, Copy, CopyPlus, Grid3x3, ListChecks, Maximize, Plus, Redo2, Settings2, Shapes, SquareDashedMousePointer, Trash2, Undo2 } from "lucide-react";
+import { ClipboardPaste, Copy, CopyPlus, Gauge, Grid3x3, ListChecks, Maximize, Plus, Redo2, Settings2, Shapes, SquareDashedMousePointer, Trash2, Undo2 } from "lucide-react";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { canConnect, defaultPosition } from "@/state/flowsheet";
 import { copyUnits, pasteUnits, type Clip } from "@/state/clipboard";
@@ -23,7 +24,7 @@ import { ContextMenu, type MenuItem, type MenuState } from "./ContextMenu";
 import { Explorer } from "./Explorer";
 import { RightPanel, type RightTab } from "./RightPanel";
 import { setCanvas, useCanvas, type CanvasActions } from "@/state/canvas";
-import { useCompact } from "@/lib/useCompact";
+import { useCompact, usePhone } from "@/lib/useCompact";
 import { SettingsWindow } from "./SettingsWindow";
 import { symbolDef, symbolKey } from "./icons";
 import { StreamEdge, type StreamEdgeType } from "./StreamEdge";
@@ -75,11 +76,12 @@ export function FlowsheetPage() {
 
 function FlowsheetEditor() {
   const { t, i18n } = useTranslation();
-  const { overlays, grid, snap, map, rightWidth, navOpen, drawing } = useWorkspace();
+  const { overlays, grid, snap, map, rightWidth, navOpen, dockOpen, drawing } = useWorkspace();
   const pidMode = drawing === "pid";
   // The instrument or valve picked in the P&ID mode; a unit or stream is picked through `selection`.
   const [picked, setPicked] = useState<string | null>(null);
   const compact = useCompact();
+  const phone = usePhone();
   const { focus: zen } = useCanvas();
   const setZen = (focus: boolean) => setCanvas({ focus });
   // The left pane belongs to the whole app; here it is only the drawer of a narrow window.
@@ -88,7 +90,8 @@ function FlowsheetEditor() {
   const [tab, setTab] = useState<RightTab>("palette");
   const [zoom, setZoom] = useState(1);
   const dismiss = () => { showLeft(false); showRight(false); };
-  const reveal = () => { setZen(false); showRight(true); showLeft(false); };
+  // A phone has no room for the properties beside the drawing; its tools show what is selected.
+  const reveal = () => { if (phone) return; setZen(false); showRight(true); showLeft(false); };
   useEffect(() => { showLeft(false); showRight(!compact); }, [compact]);
   useEffect(() => {
     const escape = (event: KeyboardEvent) => {
@@ -209,8 +212,8 @@ function FlowsheetEditor() {
   }, [doc, pidMode, picked, results, units.set, lang]);
   const pick = useCallback((id: string | null) => {
     setPicked(id);
-    if (id) { setGroup([]); setSelection(null); }
-  }, [setSelection]);
+    if (id) { setGroup([]); setSelection(null); if (phone) showRight(true); }
+  }, [setSelection, phone]);
   useEffect(() => { if (selection || !pidMode) setPicked(null); }, [selection, pidMode]);
 
   const pidEdges = useMemo(() => {
@@ -358,6 +361,8 @@ function FlowsheetEditor() {
     select([addUnit(type, freeSpot({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }), { into: stream.id })]);
   };
 
+  /** The pane with the instruments; a phone has it closed until it is asked for. */
+  const instruments: MenuItem[] = pidMode ? [{ label: t("pid.panel"), icon: Gauge, onSelect: () => { setZen(false); showRight(true); } }] : [];
   const unitMenu = (e: MouseEvent, id: string) => {
     const unit = doc.units.find((u) => u.id === id);
     if (!unit) return;
@@ -392,6 +397,7 @@ function FlowsheetEditor() {
       { label: t("menu.settings"), icon: Settings2, keys: t("menu.double_click"), onSelect: () => open("unit", id) },
       { label: t("menu.results"), icon: ListChecks, disabled: !Object.keys(results?.units[id] ?? {}).length, onSelect: () => open("unit", id, "results") },
       { label: t("menu.drawing"), icon: Shapes, onSelect: () => open("unit", id, "drawing") },
+      ...instruments,
       "separator",
       ...(after.length ? [...after, "separator" as const] : []),
       ...edit,
@@ -405,6 +411,7 @@ function FlowsheetEditor() {
     show(e, `${id} · ${stream.from.unit} → ${stream.to.unit}`, [
       { label: t("menu.settings"), icon: Settings2, keys: t("menu.double_click"), onSelect: () => open("stream", id) },
       { label: t("menu.results"), icon: ListChecks, disabled: !results?.streams[id], onSelect: () => open("stream", id, "results") },
+      ...instruments,
       "separator",
       {
         label: t("menu.insert"), icon: Plus, disabled: readOnly, filter: "through",
@@ -427,6 +434,7 @@ function FlowsheetEditor() {
       { label: t("menu.redo"), icon: Redo2, keys: "Ctrl+Y", disabled: shared, onSelect: redo },
       "separator",
       { label: t("menu.fit"), icon: Maximize, onSelect: () => void flow.fitView({ maxZoom: 1, padding: 0.12 }) },
+      { label: t(pidMode ? "pid.pfd_long" : "pid.pid_long"), icon: Gauge, onSelect: () => setWorkspace({ drawing: pidMode ? "pfd" : "pid" }) },
       { label: grid ? t("menu.grid_off") : t("menu.grid_on"), icon: Grid3x3, onSelect: () => setWorkspace({ grid: !grid }) },
     ]);
   };
@@ -444,15 +452,27 @@ function FlowsheetEditor() {
     select([id]);
   };
 
-  const fit = () => { void flow.fitView({ padding: 0.16, maxZoom: 1.3 }); };
+  const moved = useRef(false);
+  const margin = phone ? 0.24 : 0.12;
+  const fit = () => { moved.current = false; void flow.fitView({ padding: phone ? margin : 0.16, maxZoom: 1.3 }); };
   // Another process, or a return to this view, is shown whole once its units have been measured.
   const measured = nodes.length === doc.units.length && nodes.every((n, i) => n.id === doc.units[i].id && n.measured?.width);
   const fitted = useRef<string | null>(null);
   useEffect(() => {
     if (!measured || fitted.current === doc.name || !nodes.length) return;
     fitted.current = doc.name;
-    void flow.fitView({ maxZoom: 1, padding: 0.12 });
+    void flow.fitView({ maxZoom: 1, padding: margin });
   }, [measured, nodes.length, doc.name, flow]);
+  // A phone starts with the drawing alone. Opening the table refits it, unless the user has moved it.
+  const cleared = useRef(false);
+  useEffect(() => {
+    if (!phone) return;
+    if (!cleared.current && dockOpen) return setWorkspace({ dockOpen: false });
+    cleared.current = true;
+    if (moved.current) return;
+    const timer = setTimeout(() => void flow.fitView({ maxZoom: 1, padding: margin }), 60);
+    return () => clearTimeout(timer);
+  }, [phone, dockOpen]);
   const autoLayout = () => {
     if (readOnly) return;
     const points = arrange(doc);
@@ -493,6 +513,30 @@ function FlowsheetEditor() {
   useEffect(publish, [selected.join(), right]);
   useEffect(() => () => setCanvas({ actions: null, focus: false }), []);
 
+  const switchDrawing = () => setWorkspace({ drawing: pidMode ? "pfd" : "pid" });
+  const find = (label?: string) => (
+    <QuickFind label={label} commands={[
+      { label: t("studio.fit"), run: fit },
+      { label: t("studio.focus"), run: () => setZen(!zen) },
+      { label: t(pidMode ? "pid.pfd_long" : "pid.pid_long"), run: switchDrawing },
+      ...(phone ? [] : [{ label: t("studio.left"), run: toggleLeft }]),
+      { label: t("studio.right"), run: toggleRight },
+      ...(!readOnly && !empty ? [{ label: t("studio.arrange"), run: autoLayout }] : []),
+      { label: t("studio.reset"), run: () => {
+        const { colors, symbolStyle, ...layout } = DEFAULT_WORKSPACE;
+        setWorkspace(layout); setZen(false); showLeft(false); showRight(!compact);
+      } },
+      ...STEPS.map(step => ({ label: t(`steps.${step}`), run: () => { location.hash = "/" + step; } })),
+      ...doc.units.map(u => ({ label: [u.id, u.label, t(`units.${u.type}`)].filter(Boolean).join(" · "), run: () => {
+        inspect(u.id);
+        void flow.fitView({ nodes: [{ id: u.id }], maxZoom: 1 });
+      } })),
+      ...doc.streams.map(s => ({ label: s.id + " · " + s.from.unit + " → " + s.to.unit, run: () => {
+        reveal(); setSelection({ kind: "stream", id: s.id });
+      } })),
+    ]} />
+  );
+
   return (
     <div className="studio flex h-full min-h-0" data-focus={zen}
       style={{ "--opd-sidepanel-w": rightWidth + "px" } as React.CSSProperties}>
@@ -504,27 +548,9 @@ function FlowsheetEditor() {
         <aside aria-label={t("explorer.title")} className="nav-drawer overflow-y-auto bg-surface"><Explorer issues={issues} /></aside>
       )}
       <div className="relative flex min-w-0 flex-1 flex-col">
-      <div className="drawing-bar" role="group" aria-label={t("studio.tools")}>
+      {!phone && <div className="drawing-bar" role="group" aria-label={t("studio.tools")}>
         {compact && <button aria-label={t("studio.left")} title={t("studio.left")} aria-pressed={left && !zen} onClick={toggleLeft}><PanelLeft size={16} /></button>}
-        <QuickFind commands={[
-          { label: t("studio.fit"), run: fit },
-          { label: t("studio.focus"), run: () => setZen(!zen) },
-          { label: t("studio.left"), run: toggleLeft },
-          { label: t("studio.right"), run: toggleRight },
-          ...(!readOnly && !empty ? [{ label: t("studio.arrange"), run: autoLayout }] : []),
-          { label: t("studio.reset"), run: () => {
-            const { colors, symbolStyle, ...layout } = DEFAULT_WORKSPACE;
-            setWorkspace(layout); setZen(false); showLeft(false); showRight(!compact);
-          } },
-          ...STEPS.map(step => ({ label: t(`steps.${step}`), run: () => { location.hash = "/" + step; } })),
-          ...doc.units.map(u => ({ label: [u.id, u.label, t(`units.${u.type}`)].filter(Boolean).join(" · "), run: () => {
-            inspect(u.id);
-            void flow.fitView({ nodes: [{ id: u.id }], maxZoom: 1 });
-          } })),
-          ...doc.streams.map(s => ({ label: s.id + " · " + s.from.unit + " → " + s.to.unit, run: () => {
-            reveal(); setSelection({ kind: "stream", id: s.id });
-          } })),
-        ]} />
+        {find()}
         <div role="group" aria-label={t("pid.mode")} style={{ containerType: "normal" }} className="ml-1 flex shrink-0 overflow-hidden rounded-[5px] border border-border">
           {(["pfd", "pid"] as const).map((mode) => (
             <button key={mode} type="button" aria-pressed={drawing === mode} title={t(`pid.${mode}_long`)} onClick={() => setWorkspace({ drawing: mode })}
@@ -540,7 +566,7 @@ function FlowsheetEditor() {
           {zen ? <X size={16} /> : <Maximize2 size={16} />}
         </button>
         <button title={t("studio.right")} aria-label={t("studio.right")} aria-pressed={right && !zen} onClick={toggleRight}><PanelRight size={16} /></button>
-      </div>
+      </div>}
       <div
         ref={wrapper}
         aria-label={t("flowsheet.canvas_label")}
@@ -594,17 +620,19 @@ function FlowsheetEditor() {
             const ids = flow.getNodes().filter(n => n.selected && n.type !== "instrument").map(n => n.id);
             select(ids);
           }}
+          onMoveStart={(event) => { if (event) moved.current = true; }}
           onViewportChange={viewport => setZoom(viewport.zoom)}
           onPaneClick={() => { select([]); setPicked(null); }}
           deleteKeyCode={readOnly ? null : DELETE_KEYS}
           nodesDraggable={!shared}
           nodesConnectable={!readOnly}
+          connectionRadius={phone ? 40 : 20}
           minZoom={0.05}
           maxZoom={2}
           proOptions={{ hideAttribution: false }}
         >
           {grid && <Background gap={16} size={1} color="var(--opd-border-strong)" />}
-          <Controls showInteractive={false} />
+          {!phone && <Controls showInteractive={false} />}
           {unitTaps.length > 0 && <ViewportPortal>
             <svg className="pointer-events-none absolute left-0 top-0 overflow-visible" width={1} height={1}>
               {unitTaps.map(({ id, d }) => <path key={id} data-tap={id} d={d} fill="none" stroke="var(--opd-text)" strokeWidth={1} />)}
@@ -612,7 +640,7 @@ function FlowsheetEditor() {
           </ViewportPortal>}
           {map && !empty && <MiniMap pannable zoomable ariaLabel={t("studio.map")} nodeColor="var(--opd-accent)" />}
         </ReactFlow>
-        {!empty && <TitleBlock solved={!!results} pid={pidMode} />}
+        {!empty && !phone && <TitleBlock solved={!!results} pid={pidMode} />}
         {empty && (
           <div className="absolute inset-x-0 top-0 bottom-0 overflow-auto pt-[6%] pb-12 mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted">
             {doc.components.length === 0 && (
@@ -620,12 +648,20 @@ function FlowsheetEditor() {
                 {t("flowsheet.start_components")}
               </a>
             )}
-            <p>{t("flowsheet.empty_canvas")}</p>
+            <p>{t(phone ? "phone.empty" : "flowsheet.empty_canvas")}</p>
             <GoalGallery />
           </div>
         )}
       </div>
-      {!zen && !empty && <Dock issues={issues} />}
+      {!zen && !empty && (!phone || dockOpen) && <Dock issues={issues} />}
+      {phone && <PhoneTools selection={selection} actions={() => latest.current} readOnly={readOnly} focus={zen}
+        results={!!selection && !!results?.[selection.kind === "unit" ? "units" : "streams"][selection.id]}
+        table={dockOpen} goal={!!goal} find={find(t("phone.find"))}
+        onAdd={() => { setTab("palette"); showRight(true); }}
+        onTable={() => setWorkspace({ dockOpen: !dockOpen })}
+        onGoal={() => { setTab("properties"); showRight(true); }}
+        onMenu={(e) => selection && (selection.kind === "unit" ? unitMenu : streamMenu)(e, selection.id)}
+        onClear={() => select([])} />}
       </div>
       {right && !zen && <>
         {!compact && <PanelGrip side="right" />}

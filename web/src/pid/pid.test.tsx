@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { App } from "@/App";
 import i18n from "@/i18n";
 import { EXAMPLES } from "@/examples";
@@ -112,5 +112,19 @@ describe("P&ID mode (T271)", () => {
     fireEvent.click(screen.getByRole("button", { name: "PFD" }));
     expect(screen.queryByLabelText("Instruments and valves")).toBeNull();
     expect(container.querySelector("[data-instrument]")).toBeNull();
+  });
+
+  it("is reached by touch on a phone", async () => {
+    window.innerWidth = 390;
+    try {
+      setWorkspace({ drawing: "pid" });
+      const { container } = renderWithApp(<><Spy /><App /></>, structuredClone(flash), () => fakeEngine());
+      await waitFor(() => expect(container.querySelector(`[data-id="${drum}"]`)).toBeTruthy());
+      fireEvent.click(container.querySelector(`[data-id="${drum}"]`)!);
+      fireEvent.click(within(screen.getByRole("group", { name: drum })).getByRole("button", { name: "More" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Instruments and valves" }));
+      fireEvent.click(screen.getByRole("button", { name: /Indicator/ }));
+      expect(saved!.instruments[0].id).toBe("TI-101");
+    } finally { window.innerWidth = 1440; }
   });
 });

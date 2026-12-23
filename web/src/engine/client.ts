@@ -1,4 +1,5 @@
 import type { AnalysisResult, BinaryParameterRow, OwnComponentRow, Calculation, EngineIssue, EngineResult, Timing } from "./bootstrap";
+import { engineKept } from "@/sw/offline";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 
 export interface EngineInfo {
@@ -52,6 +53,9 @@ export function startEngine(): EngineClient {
         break;
       case "ready":
         resolveReady({ version: msg.version, timings: msg.timings });
+        break;
+      case "kept":
+        engineKept();
         break;
       case "failed":
         rejectReady(new Error(msg.error));

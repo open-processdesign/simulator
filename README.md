@@ -6,7 +6,7 @@ An open-source, web-based, general-purpose chemical process simulator.
 Open a link, build any flowsheet, run it, read the results — no installation, no license fee.
 
 **Live demo: https://open-processdesign.github.io/simulator/** — runs entirely in your browser
-(the first visit downloads about 70 MB for the calculation engine; later visits use the browser cache).
+(the first visit downloads about 70 MB for the calculation engine; after that it also works without internet, on a phone, a tablet or a computer).
 
 > **Status:** v0.1.0 released (2026-11-22) — see [CHANGELOG.md](CHANGELOG.md). Demo video: [docs/media/demo.mp4](docs/media/demo.mp4) (98 s).
 > Results are for **education and preliminary design only**. Verify them before use.

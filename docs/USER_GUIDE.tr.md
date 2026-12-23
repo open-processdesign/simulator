@@ -32,6 +32,10 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 - Durum noktası: gri = henüz kontrol edilmedi, içi boş yeşil = girdiler tamam, turuncu = eksik var, kırmızı = hata, dolu yeşil = çözüldü.
 - Delete veya Backspace seçili ünite ya da akımı siler.
 
+**Telefon ve tablet.** Site dokunarak kullanılabilir. Telefonda görünümler ekranın altında, çizim araçları onların üstündedir. Ünite koymak için **Ekle**'ye dokunun, bağlamak için bir çıkıştan bir girişe sürükleyin. Ayarları, sonuçları ve menüsü için üniteye dokunun. Şemada gösterilen değerler, raporlar, birimler ve dil **Diğer** (⋮) altındadır.
+
+**İnternetsiz kullanım.** İlk ziyarette motor yüklendikten sonra site o cihazda internet olmadan da açılır ve hesap yapar. Dosya menüsü, telefonda Diğer, hazır olduğunu söyler ve tarayıcı destekliyorsa **Uygulama olarak kur** seçeneğini sunar. iPhone ve iPad'de Paylaş, sonra Ana Ekrana Ekle'yi kullanın; Safari, kurulmamış bir sitenin dosyalarını haftalarca açılmazsa silebilir.
+
 **Birden çok proses.** Dosyalar, örnekler ve paylaşım bağlantıları çizimin üstünde kendi sekmesinde açılır. Uygulama açık kaldıkça her sekme kendi geri alma geçmişini ve sonuçlarını korur; kopyalanan üniteler başka sekmeye yapıştırılabilir. Kitap simgesi örnek kütüphanesini açar. Açık prosesler bu tarayıcıda saklanır ve sayfa yenilenince sonuçları olmadan geri gelir; kalıcı kopya için dosya olarak kaydedin.
 
 **Tasarım hedefleri.** Boş tuval hazır tasarım hedefleri sunar (ikili damıtma, HDA, kümen, DME). *Aç* doğrulanmış bir örnek yükler; hiçbir şey seçili değilken yan panel hedefi, temel spesifikasyonlarını (güncel değerleriyle) ve çalıştırdıktan sonra nelerin kontrol edileceğini gösterir.
@@ -53,7 +57,7 @@ Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; 
 
 **Deneyin:** [flaş tamburu ödevini](assignments/flash-drum.opd.json) indirip **Dosya → Aç…** ile yükleyin ve istenen tambur sıcaklığını girin. Sonuçlar, buhar debisini ve benzen mol kesrini kontrol eder.
 - **Hocalar:** prosesi çözün, sonra Sonuçlar'daki **Ödev** bölümünü açın. Öğrencilerin bulması gereken girdileri işaretleyin (öğrenci dosyasında boş kalır; diğer tüm girdiler kilitlenir), kontrol edilecek sonuçları işaretleyin, toleransı girin (varsayılan %2) ve ödev dosyasını kaydedin ya da linkini kopyalayın. Kendi dosyanızı saklayın: ödev dosyasında beklenen değerler yoktur.
-- **P&ID:** Çizimin üstündeki *PFD | P&ID* düğmesi aynı prosesi ölçü aletleri ve vanalarla gösterir. Bir ünite veya akım seçin, sağdaki panelden ekleyin; ölçü aletini sürükleyerek taşıyın. Kontrolör bir kontrol vanasını hareket ettirebilir; çözümden sonra akımdaki aletler hesaplanan değeri gösterir. Bu bir eğitim çizimidir, yapım için kullanılmaz.
+- **P&ID:** Çizimin üstündeki *PFD | P&ID* düğmesi aynı prosesi ölçü aletleri ve vanalarla gösterir. Bir ünite veya akım seçin, sağdaki panelden ekleyin; ölçü aletini sürükleyerek taşıyın. Kontrolör bir kontrol vanasını hareket ettirebilir; çözümden sonra akımdaki aletler hesaplanan değeri gösterir. Telefonda P&ID, *Ara* ile açılır; seçili ünitenin *Diğer* düğmesinden ölçü aleti eklenir. Bu bir eğitim çizimidir, yapım için kullanılmaz.
 - **Birden çok ödev ve sınıf:** *Analiz → Sınıf kontrolü* birkaç ödev dosyasını tek dosyada toplar; bu dosya her ödevi ayrı sekmede açar. Öğrencilerinizin kaydettiği dosyaları da bir kerede kontrol eder, tablo ve CSV verir. Dosyalar bilgisayarınızda kalır. Öğrenci dosyasından yalnızca açık girdiler sayılır; kilitli girdilerdeki değişiklikler bildirilir.
 - **Öğrenciler:** ödev, başlığı ve açıklamasıyla üst çubuğun altında görünür. Yalnızca açık girdiler değiştirilebilir. Çalıştır'dan sonra Sonuçlar her kontrol edilen sonucu *tolerans içinde* veya *tolerans dışında* olarak listeler, beklenen değeri asla göstermez.
 - Cevaplar dosyayı okuyan birinden gizlenir (yalnızca tuzlanmış bir karma saklanır), ama bu güvenli bir sınav aracı değildir.

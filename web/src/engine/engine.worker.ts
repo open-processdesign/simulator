@@ -4,7 +4,10 @@
  * Pyodide and its packages come from the jsDelivr CDN; thermo/chemicals/fluids from PyPI.
  */
 import { loadPyodide } from "pyodide";
-import { bootEngine, PYODIDE_CDN, type Engine } from "./bootstrap";
+import { bytecodeStore } from "@/sw/bytecodeStore";
+import { keepEngine } from "@/sw/engineCache";
+import { bootEngine, type Engine } from "./bootstrap";
+import { engineSource } from "./source";
 import { OPD_ENGINE_SOURCES } from "./sources";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 import warmup from "../../../examples/flash-drum.opd.json";
@@ -13,26 +16,32 @@ declare const self: DedicatedWorkerGlobalScope;
 
 const post = (message: WorkerResponse) => self.postMessage(message);
 
-// Build-time overrides for self-hosting or offline testing (see web/README.md):
-// VITE_PYODIDE_URL — Pyodide distribution base URL; VITE_WHEELS — comma-separated wheel URLs.
-const PYODIDE_URL: string = import.meta.env.VITE_PYODIDE_URL || PYODIDE_CDN;
-const WHEELS: string[] | undefined = import.meta.env.VITE_WHEELS
-  ? (import.meta.env.VITE_WHEELS as string).split(",").map((w) => new URL(w, self.location.href).href)
-  : undefined;
+const source = engineSource(import.meta.env);
+const absolute = (url: string) => new URL(url, self.location.href).href;
+const PYODIDE_URL = absolute(source.pyodide);
+const WHEELS = source.wheels.map(absolute);
 
 const ready: Promise<Engine> = (async () => {
   const start = performance.now();
   post({ type: "progress", step: "load Python runtime" });
-  const pyodide = await loadPyodide({ indexURL: new URL(PYODIDE_URL, self.location.href).href });
+  const pyodide = await loadPyodide({ indexURL: PYODIDE_URL });
   const runtimeMs = Math.round(performance.now() - start);
   const engine = await bootEngine(pyodide, {
     sources: OPD_ENGINE_SOURCES,
     wheels: WHEELS,
     warmup,
+    bytecode: import.meta.env.PROD ? await bytecodeStore(source.cache, OPD_ENGINE_SOURCES).catch(() => undefined) : undefined,
     onProgress: (step) => post({ type: "progress", step }),
   });
   engine.timings.unshift({ step: "load Python runtime", ms: runtimeMs });
   post({ type: "ready", version: engine.version, timings: engine.timings });
+  if (import.meta.env.PROD) {
+    // After the page has been told: none of this may delay the first calculation, or stop it.
+    setTimeout(() => void (async () => {
+      if (await keepEngine(source.cache, [PYODIDE_URL, ...WHEELS])) post({ type: "kept" });
+      await engine.keepBytecode();
+    })().catch(() => {}));
+  }
   return engine;
 })();
 

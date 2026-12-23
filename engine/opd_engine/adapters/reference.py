@@ -99,7 +99,7 @@ from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, so
 from .gibbs import equilibrium_flows
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
-from .petroleum import petroleum_packages
+from .petroleum import component_packages
 from .balance import balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
@@ -250,8 +250,8 @@ class _Thermo:
         solutes = henry_solutes(fs)
         self._henry = [c.id in solutes for c in fs.components]
         self._gases: _Thermo | None = None  # for streams of Henry solutes without any solvent
-        if any(c.petroleum is not None for c in fs.components):
-            self.constants, self.props = petroleum_packages(fs.components)
+        if any(c.cas is None for c in fs.components):
+            self.constants, self.props = component_packages(fs.components)
         else:
             self.constants, self.props = ChemicalConstantsPackage.from_IDs(self.cas)
         n = len(self.cas)
@@ -396,7 +396,9 @@ class _Thermo:
 
     def Hf(self, zs: list[float]) -> float:
         """Σ z_i ΔHf_i (ideal gas, 298.15 K), J/mol: shifts thermo's H to a reaction basis."""
-        return sum(z * hf for z, hf in zip(zs, self.constants.Hfgs))
+        if any(z > 0 and hf is None for z, hf in zip(zs, self.constants.Hfgs)):
+            raise EquilibriumError("missing_formation_data")
+        return sum(z * hf for z, hf in zip(zs, self.constants.Hfgs) if hf is not None)
 
     def liquid_volume(self, zs: list[float], T: float, P: float) -> float:
         """Liquid molar volume, m³/mol."""
@@ -605,6 +607,11 @@ _NRTL_TABLE = "ChemSep NRTL"
 _NRTL_DEFAULT_ALPHA = 0.3
 
 
+def _in_database(table: str, cas: list[str | None], key: str) -> bool:
+    """False for user components, which have no CAS number to look up."""
+    return all(cas) and IPDB.has_ip_specific(table, cas, key)
+
+
 def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
     """Per pair a < b: rows nrtl_b (a→b), nrtl_b (b→a) and nrtl_alpha, with sources.
 
@@ -624,7 +631,7 @@ def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
         for c in range(a + 1, len(comps)):
             ci, cj = comps[a], comps[c]
             pair = [ci.cas, cj.cas]
-            in_db = IPDB.has_ip_specific(_NRTL_TABLE, pair, "bij")
+            in_db = _in_database(_NRTL_TABLE, pair, "bij")
             db_b = IPDB.get_ip_asymmetric_matrix(_NRTL_TABLE, pair, "bij") if in_db else None
             db_alpha = IPDB.get_ip_specific(_NRTL_TABLE, pair, "alphaij") if in_db else None
             for (x, y, k, m) in ((ci, cj, 0, 1), (cj, ci, 1, 0)):
@@ -659,7 +666,7 @@ def _uniquac_rows(fs: Flowsheet) -> list[dict[str, Any]]:
             ci, cj = comps[a], comps[c]
             pair = [ci.cas, cj.cas]
             db = (IPDB.get_ip_asymmetric_matrix(_UNIQUAC_TABLE, pair, "bij")
-                  if IPDB.has_ip_specific(_UNIQUAC_TABLE, pair, "bij") else None)
+                  if _in_database(_UNIQUAC_TABLE, pair, "bij") else None)
             for x, y, k, m in ((ci, cj, 0, 1), (cj, ci, 1, 0)):
                 if (x.id, y.id) in given:
                     value, source = given[(x.id, y.id)]
@@ -685,7 +692,7 @@ def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
         for n in range(m + 1, len(comps)):
             pair = [comps[m], comps[n]]
             cas = [c.cas for c in pair]
-            in_db = IPDB.has_ip_specific(_WILSON_TABLE, cas, "bij")
+            in_db = _in_database(_WILSON_TABLE, cas, "bij")
             for name, key in (("wilson_a", "aij"), ("wilson_b", "bij")):
                 db = IPDB.get_ip_asymmetric_matrix(_WILSON_TABLE, cas, key) if in_db else None
                 for k, l in ((0, 1), (1, 0)):
@@ -712,7 +719,7 @@ _HENRY_AGREEMENT = 1.5
 def _database_henry(cas_i: str, cas_j: str) -> list[float] | None:
     """[a, b, c, d] of ln(H_ij / Pa) from the tables shipped with `thermo`, or None."""
     found = {t: [float(IPDB.get_ip_asymmetric_matrix(t, [cas_i, cas_j], key)[0][1]) for key in "ABCD"]
-             for t in _HENRY_TABLES if IPDB.has_ip_specific(t, [cas_i, cas_j], "A")}
+             for t in _HENRY_TABLES if _in_database(t, [cas_i, cas_j], "A")}
     if not found:
         return None
     tables = list(found)
@@ -996,6 +1003,8 @@ class ReferenceAdapter:
                     _add_driver_rating(u, results)
             except _InputError as exc:
                 return exc.issue
+            except EquilibriumError as exc:  # e.g. a component without formation data in a reactor
+                return _error(exc.code, "unit", u.id, target=u.id, **exc.params)
             except Exception as exc:  # thermo did not converge or rejected the input
                 return _error("calculation_failed", "unit", u.id, target=u.id,
                               detail=f"{type(exc).__name__}: {exc}")

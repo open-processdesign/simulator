@@ -16,11 +16,27 @@ export interface PetroleumProperties {
   acentric_factor: number;
 }
 
+/** A component the databases do not have; values left out are estimated by the engine. */
+export interface UserProperties {
+  molar_mass_kg_mol?: number;
+  boiling_point_K?: number;
+  critical_temperature_K?: number;
+  critical_pressure_Pa?: number;
+  critical_volume_m3_mol?: number;
+  acentric_factor?: number;
+  heat_of_formation_J_mol?: number;
+  gibbs_of_formation_J_mol?: number;
+  gas_heat_capacity?: { coefficients: number[]; T_min: number; T_max: number };
+  antoine?: { A: number; B: number; C: number; T_min: number; T_max: number };
+  joback_groups?: Record<string, number>;
+}
+
 export interface Component {
   id: string;
   name: string;
   cas?: string;
   petroleum?: PetroleumProperties;
+  user?: UserProperties;
   formula?: string;
 }
 

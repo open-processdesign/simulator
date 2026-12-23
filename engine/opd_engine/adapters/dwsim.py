@@ -164,6 +164,8 @@ class DwsimAdapter:
         for c in fs.components:
             if c.petroleum is not None:
                 issues.append(_issue("petroleum_engine", "component", c.id, engine=self.name))
+            elif c.user is not None:
+                issues.append(_issue("user_component_engine", "component", c.id, engine=self.name))
             elif not c.formula:
                 issues.append(_issue("missing_formula", "component", c.id, engine=self.name))
             else:

@@ -184,6 +184,7 @@ _SI = {
     "pipe_length": {"m"},
     "pipe_diameter": {"m"},
     "pipe_roughness": {"m"},
+    "pipe_elevation": {"m"},
     "ua": {"W/K"},
     "u_overall": {"W/m2/K", "W/(m2·K)", "W/m²K"},
     "area": {"m2", "m²"},
@@ -1612,6 +1613,7 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
                 elif name in u.specs and (u.specs[name].value < 0
                                          or (name != "pipe_roughness" and u.specs[name].value == 0)):
                     issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name, min=0, max=None))
+            issues += _check_pipe_options(u)
     elif t in _DRIVER_UNITS:
         need("in", ins)
         need("out", outs)
@@ -2555,34 +2557,74 @@ def _solve_advanced_compressor(u, inlets, outs, th, fs):
                          "pressure_increase": _q(P - feed.P, "Pa"), "efficiency": _q(eta, "1")}
 
 
+def _check_pipe_options(u: Unit) -> list[Issue]:
+    """Fittings (T206) by the names of the 2-K and 3-K tables, and the two-phase correlation."""
+    from fluids.fittings import Darby, Hooper
+
+    from ..piping import TWO_PHASE_METHODS
+
+    issues: list[Issue] = []
+    fittings = u.options.get("fittings")
+    if fittings is not None:
+        tables = {"2K": Hooper, "3K": Darby}
+        ok = isinstance(fittings, list) and all(
+            isinstance(f, dict) and f.get("method", "2K") in tables and f.get("name") in tables[f.get("method", "2K")]
+            and isinstance(f.get("count", 1), int) and not isinstance(f.get("count", 1), bool) and 0 <= f.get("count", 1) <= 1000
+            for f in fittings)
+        if not ok:
+            issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="fittings"))
+    method = u.options.get("two_phase_method")
+    if method is not None and method not in TWO_PHASE_METHODS:
+        issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="two_phase_method"))
+    return issues
+
+
 def _solve_pipe(u, inlets, outs, th, fs):
+    """Pressure drop of a line for liquid, gas or two-phase flow (T117, T204): `piping.line_drop`
+    with the optional rise `pipe_elevation` and fittings `options.fittings` (T206)."""
+    from ..diagrams import DiagramError
+    from ..piping import line_drop
+
     feed = inlets["in"]
     if feed.F <= _ZERO_FLOW:
         return {"out": _empty(feed.T, feed.P)}, {"pressure_drop": _q(0.0, "Pa")}
-    if (feed.VF or 0.0) > 1e-8:
-        raise _InputError(_error("pipe_liquid_required", "unit", u.id, target=u.id))
     spec = u.specs
     diameter = spec["pipe_diameter"].value
+    length = spec["pipe_length"].value
     roughness = spec["pipe_roughness"].value if "pipe_roughness" in spec else 0.0
+    rise = spec["pipe_elevation"].value if "pipe_elevation" in spec else 0.0
     if roughness >= diameter:
         raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
                                  spec="pipe_roughness", min=0, max=diameter))
-    phase = th.flash_raw(feed.zs, T=feed.T, P=feed.P).liquid0
-    masses = [z * mw for z, mw in zip(feed.zs, th.constants.MWs)]
-    mw = sum(masses)
-    viscosity = th.props.ViscosityLiquidMixture.mixture_property(feed.T, feed.P, feed.zs, [m / mw for m in masses])
-    density = phase.rho_mass()
-    if not viscosity or not math.isfinite(viscosity) or viscosity < 0 or not math.isfinite(density) or density <= 0:
-        raise _InputError(_error("pipe_missing_properties", "unit", u.id, target=u.id))
-    drop, velocity, reynolds, factor = pipe_friction(feed.F * mw / 1000, density, viscosity,
-                                                    spec["pipe_length"].value, diameter, roughness)
-    P = feed.P - drop
+    if abs(rise) > length:
+        raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
+                                 spec="pipe_elevation", min=-length, max=length))
+    fittings = [(str(f.get("method", "2K")), str(f.get("name")), int(f.get("count", 1)))
+                for f in u.options.get("fittings") or [] if isinstance(f, dict)]
+    mw = sum(z * m for z, m in zip(feed.zs, th.constants.MWs))
+    try:
+        r = line_drop(th, feed.zs, feed.T, feed.P, feed.F * mw / 1000, length=length, diameter=diameter,
+                      roughness=roughness, rise=rise, fittings=fittings, H=feed.H,
+                      method=str(u.options.get("two_phase_method", "Beggs-Brill")))
+    except DiagramError as exc:
+        if exc.code == "pipe_missing_properties":
+            raise _InputError(_error("pipe_missing_properties", "unit", u.id, target=u.id)) from exc
+        if exc.code in ("pipe_pressure", "pipe_fitting_unknown"):
+            raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
+        raise
+    P = feed.P - r["pressure_drop"]
     _require_positive_pressure(u, P)
     out = _scaled(th.flash(feed.zs, P=P, H=feed.H), feed.F)
-    if (out.VF or 0.0) > 1e-8:
-        raise _InputError(_error("pipe_liquid_required", "unit", u.id, target=u.id))
-    return {"out": out}, {"pressure_drop": _q(drop, "Pa"), "velocity": _q(velocity, "m/s"),
-                         "reynolds": _q(reynolds, "1"), "darcy_factor": _q(factor, "1")}
+    results = {"pressure_drop": _q(r["pressure_drop"], "Pa"), "velocity": _q(r["velocity_in"], "m/s")}
+    if r["reynolds"] is not None:
+        results.update(reynolds=_q(r["reynolds"], "1"), darcy_factor=_q(r["darcy_factor"], "1"))
+    if rise:
+        results["static_pressure_drop"] = _q(r["elevation"], "Pa")
+    if fittings:
+        results.update(fittings_pressure_drop=_q(r["fittings"], "Pa"), fittings_k=_q(r["fittings_k"], "1"))
+    if r["velocity_max"] > r["erosional_velocity"]:
+        results[_WARNINGS] = [_issue(Severity.WARNING, "pipe_erosional", "unit", u.id, target=u.id)]
+    return {"out": out}, results
 
 
 _HX_ZONES = 10  # default number of equal-duty zones (options.zones)

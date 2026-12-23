@@ -167,6 +167,21 @@ returns saturated liquid. Specify quality to obtain saturated vapour or wet stea
 Columns and reactors require a mixture package. Geometry calculations still use the
 existing transport-property correlations for viscosity and thermal conductivity.
 
+## Pipe lines (T204, T206, T302, T303; `engine/tests/test_piping.py`, `test_pressure_equipment.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| NPS 2 and 6, schedule 40 | ASME B36.10M-2004 | 1 µm |
+| 2-K and 3-K loss coefficients | Hooper (1981), Darby (2001) formulas by hand | exact |
+| Water line, friction | Darcy–Weisbach with Swamee–Jain (1976) | 2 % |
+| Static head | ρ g Δz | 1e-9 (tool), 0.3 % (unit, 25 °C water) |
+| Laminar liquid pipe | Hagen–Poiseuille | 4 % |
+| Ideal-gas line | isothermal line equation P₁² − P₂² = G²RTfL/(MD) | 0.2 % |
+| Flashing line | constant enthalpy, falling pressure | 1e-6 J/mol |
+| Two-phase segment | Beggs and Brill in `fluids` | exact |
+
+Not checked against measurements: two-phase pressure drop and flow regime depend on the correlation, which can differ by a factor of two.
+
 ## PC-SAFT and CPA (T188, `engine/tests/test_saft.py`)
 
 | Check | Reference | Tolerance |

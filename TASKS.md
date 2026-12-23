@@ -174,7 +174,9 @@ Visual redesign tasks are kept separately, from T160.
 | T155 | **Optimiser and formulas.** Split into T155A and T155B. | T141 | wip (Claude) |
 | T155A | **Optimiser and formula calculation.** Minimise or maximise a result, formula, or total cost over up to five inputs with bounds and constraints; formulas that calculate an input or an indicator. In the study block of the file. | T114, T153A, T154A | done (Claude) |
 | T155B | **Optimiser and formulas in the app.** Part of the study editor. New form, so it needs the maintainer's approval. | T141, T155A | todo |
-| T156 | **Column hydraulics.** Tray flooding and weeping, packing capacity and pressure drop for the solved stage flows. | T118 | todo |
+| T156 | **Column hydraulics.** Split into T156A and T156B. | T118 | wip (Claude) |
+| T156A | **Hydraulics calculation.** Sieve tray flooding, weeping, pressure drop and downcomer backup; packing flooding and pressure drop, for each solved stage; diameter from a flooding target. | T118 | done (Claude) |
+| T156B | **Hydraulics in the app.** New view, so it needs the maintainer's approval. | T156A | todo |
 | T157 | **Evaporators.** Single-effect, then multiple-effect with steam economy. | – | todo |
 | T158 | **Guided lessons.** Short lessons on the example files: predict, run, compare, explain (EN/TR), building on the tour and assignments. | T131, T134 | todo |
 
@@ -190,7 +192,7 @@ Visual redesign tasks are kept separately, from T160.
 | T159G | **Electrolytes.** | T147 | todo |
 | T159H | **More equations of state.** PC-SAFT, Lee–Kesler–Plöcker. | – | todo |
 | T159I | **Uncertainty and life-cycle assessment.** | T153, T155 | todo |
-| T159J | **Rate-based columns.** | T156 | todo |
+| T159J | **Rate-based columns.** | T156A | todo |
 | T159K | **Command line and Python package,** user-written unit operations. | – | todo |
 
 ## M2 / M3 — later (to be detailed after the demo)

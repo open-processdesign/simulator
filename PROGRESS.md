@@ -716,3 +716,9 @@ Template:
 - Done: Formulas and an optimiser in the study block.
 - Tests: Formula values and refusals, optimum against the direct specification, bounds, constraints with a known two-input solution, utility cost as objective, and invalid studies.
 - Next / blockers: T156 column hydraulics, engine side.
+
+## 2026-12-23 — Claude — T156A
+
+- Done: Tray and packing hydraulics of a solved column as an engine call.
+- Tests: Hand calculation of one stage, sizing to the flooding target, flooding and weeping at the two ends of the diameter range, the published packing example, and invalid input.
+- Next / blockers: Check the tray coefficients named in D083 with the books. Then T157 evaporators.

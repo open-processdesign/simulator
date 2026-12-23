@@ -144,6 +144,18 @@ def costing_json(doc_json: str, request_json: str) -> str:
     return json.dumps(costing(json.loads(doc_json), json.loads(request_json)))
 
 
+def hydraulics(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Tray or packing hydraulics of a solved column (see hydraulics.py)."""
+    from . import hydraulics as module
+
+    result = module.hydraulics(doc, request)
+    return {**result, "issues": [_issue_dict(issue) for issue in result["issues"]]}
+
+
+def hydraulics_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(hydraulics(json.loads(doc_json), json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

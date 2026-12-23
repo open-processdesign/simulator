@@ -612,3 +612,9 @@ Template:
 - Tests: documentation only.
 - PR: T160.
 - Next / blockers: T161 starts as a working mock-up for the maintainer to look at before merging. T167 and T168 wait for his example images. T140–T142 (survey, PR #122) touch the same screens and stay separate tasks.
+
+## 2026-12-23 — Claude (maintainer-requested session) — T161–T165, T167
+- Done: working mock-up of the new workspace (title, command and status bars, palette tiles, explorer, bottom panel, values and title block on the flowsheet, unit results in the side panel) and new shaded equipment symbols, also in reports. `MissingInputs` replaced by the Messages tab. One branch, because the tasks change the same files.
+- Tests: web 124 passed; type check and build pass; HDA and extractive distillation examples solved in Chrome with the browser engine.
+- PR: #124.
+- Next / blockers: the maintainer's answer on the mock-up; then T166 (Results view) and T168 (3D-looking pictures). Pipes in the report figure still cross units.

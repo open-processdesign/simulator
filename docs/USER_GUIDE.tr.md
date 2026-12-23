@@ -26,7 +26,7 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 **Tasarım hedefleri.** Boş tuval hazır tasarım hedefleri sunar (ikili damıtma, HDA, kümen, DME). *Aç* doğrulanmış bir örnek yükler; hiçbir şey seçili değilken yan panel hedefi, temel spesifikasyonlarını (güncel değerleriyle) ve çalıştırdıktan sonra nelerin kontrol edileceğini gösterir.
 
 ## 4. Çalıştır
-Eksik kalanları, her birine bağlantıyla gösterir. **Çalıştır**'a basın.
+Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; şemanın altındaki **Mesajlar** sekmesi hepsini listeler. **Çalıştır**'a basın: akış şeması açık kalır, sonuçlar altındaki panelde görünür. Akımların yanında hangi değerlerin yazacağını *Şemada göster* bölümünden seçin.
 
 ## 5. Sonuçlar
 - Akım tablosu, ünite sonuçları ve mesajlar; bir akıma veya mesaja tıklayınca tuvalde ilgili yere gider.

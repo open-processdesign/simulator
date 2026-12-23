@@ -26,7 +26,7 @@ The table shows the binary parameters and where they come from (database, your v
 **Design goals.** An empty canvas offers ready design goals (binary distillation, HDA, cumene, DME). *Open* loads a checked example; with nothing selected, the side panel then shows the goal, its key specifications (current values) and what to check after Run.
 
 ## 4. Run
-Shows what is still missing, with a link to each place. Press **Run**.
+**Next input** in the command bar takes you to the next missing input; the **Messages** tab under the flowsheet lists all of them. Press **Run**: the flowsheet stays open and the results appear in the panel below it. Choose under *Show on flowsheet* which values are written beside the streams.
 
 ## 5. Results
 - Stream table, unit results and messages; click a stream or message to jump to it on the canvas.

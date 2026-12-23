@@ -67,6 +67,16 @@ describe("workspace (T161–T165)", () => {
     expect(screen.getByRole("complementary", { name: "Unit F-1" })).toBeInTheDocument();
   });
 
+  it("lists the missing inputs under Messages before a run", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<App />, doc, engine([missing]));
+    const dock = screen.getByRole("region", { name: "Case data" });
+    await user.click(within(dock).getByRole("tab", { name: /Messages/ }));
+    expect(await within(dock).findByText("F-1: Pressure is missing.")).toBeInTheDocument();
+    await user.click(within(dock).getByRole("button", { name: "Show F-1" }));
+    expect(screen.getByRole("complementary", { name: "Unit F-1" })).toBeInTheDocument();
+  });
+
   it("asks for components first", () => {
     expect(nextInput(emptyFlowsheet("x"), null)).toEqual({ view: "components" });
     expect(nextInput(doc, [])).toBeNull();

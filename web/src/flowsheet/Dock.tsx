@@ -77,7 +77,7 @@ export function Dock({ issues }: { issues: EngineIssue[] | null }) {
               <div className="p-3">
                 {run.state === "failed" && <p role="alert" className="mb-2 text-sm text-error">{t("results.engine_error", { error: run.error })}</p>}
                 {messages.length > 0 ? <IssueList issues={messages} />
-                  : run.state !== "failed" && <p className="text-sm text-muted">{done ? t("dock.no_messages") : t("run.ready")}</p>}
+                  : run.state !== "failed" && <p className="text-sm text-muted">{done ? t("dock.no_messages") : issues ? t("run.ready") : t("flowsheet.status.unknown")}</p>}
               </div>
             )}
         </div>

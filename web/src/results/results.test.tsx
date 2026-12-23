@@ -10,7 +10,6 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useSelection } from "@/state/SelectionProvider";
 import { ResultsPage } from "./ResultsPage";
 import { RunButton } from "./RunButton";
-import { MissingInputs } from "./MissingInputs";
 
 const doc: Flowsheet = {
   ...emptyFlowsheet("t"),
@@ -95,14 +94,5 @@ describe("run and results", () => {
     expect(screen.getByText("F-1: the calculation did not converge (no convergence).")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Show F-1" }));
     expect(screen.getByTestId("selection")).toHaveTextContent("unit:F-1");
-  });
-
-  it("lists what is missing under the canvas", async () => {
-    const user = userEvent.setup();
-    const engine = () => fakeEngine(() => [{ severity: "error", code: "missing_spec", message_key: "issues.missing_spec",
-      target: { kind: "unit", id: "F-1" }, params: { target: "F-1", spec: "pressure / pressure_drop" } }]);
-    renderWithApp(<MissingInputs doc={doc} />, doc, engine);
-    await user.click(await screen.findByText("Complete these 1 inputs first:"));
-    expect(screen.getByText("F-1: Pressure / Pressure drop is missing.")).toBeInTheDocument();
   });
 });

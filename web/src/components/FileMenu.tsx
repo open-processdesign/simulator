@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
+import { useDocuments } from "@/state/Documents";
 import { EXAMPLES } from "@/examples";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
@@ -13,6 +14,7 @@ import { START_TOUR } from "@/tour/Tour";
 /** File menu: new, open, save, and the example gallery. Files are OPD JSON (`.opd.json`). */
 export function FileMenu() {
   const { t } = useTranslation();
+  const documents = useDocuments();
   const { doc, dispatch } = useFlowsheet();
   const { setSelection } = useSelection();
   const [open, setOpen] = useState(false);
@@ -35,6 +37,11 @@ export function FileMenu() {
   }, [open]);
 
   const replace = (next: Flowsheet) => {
+    if (documents) {
+      documents.open([next]);
+      setOpen(false);
+      return;
+    }
     const hasWork = doc.components.length > 0 || doc.units.length > 0;
     if (hasWork && !window.confirm(t("file.confirm_replace", { name: doc.name }))) return;
     dispatch({ type: "replace", doc: next });
@@ -44,6 +51,13 @@ export function FileMenu() {
   };
 
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    if (documents) {
+      const files = Array.from(e.target.files ?? []);
+      e.target.value = "";
+      setOpen(false);
+      await documents.importFiles(files);
+      return;
+    }
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
@@ -89,7 +103,7 @@ export function FileMenu() {
         </div>
       )}
       {sharing && <SharePanel onClose={() => setSharing(false)} />}
-      <input ref={fileInput} type="file" accept=".json,application/json" className="hidden" aria-label={t("file.open")} onChange={onFile} />
+      <input ref={fileInput} multiple={!!documents} type="file" accept=".json,application/json" className="hidden" aria-label={t("file.open")} onChange={onFile} />
       {error && (
         <p role="alert" className="absolute left-0 top-9 z-50 w-72 rounded-md border border-error bg-surface p-2 text-xs text-error">
           {error}

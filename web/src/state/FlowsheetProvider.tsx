@@ -97,11 +97,11 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
   }, [doc, persist, readOnly]);
 
   const makeCopy = useCallback(() => {
-    const draft = loadDraft();
+    const draft = persist ? loadDraft() : null;
     const hasWork = !!draft && (draft.components.length > 0 || draft.units.length > 0);
     if (hasWork && !window.confirm(i18n.t("file.confirm_replace", { name: draft!.name }))) return;
     setReadOnly(false);
-  }, []);
+  }, [persist]);
   const dismissShareError = useCallback(() => setShareError(false), []);
 
   return (

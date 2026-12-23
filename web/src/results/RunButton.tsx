@@ -1,3 +1,4 @@
+import { useRef, useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,11 @@ export function RunButton({ size = "md", tour }: { size?: "sm" | "md"; tour?: st
   const { status } = useEngine();
   const { run, start } = useRun();
   const { doc } = useFlowsheet();
+  const mounted = useRef(true);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const busy = run.state === "running";
   return (
     <Button
@@ -24,6 +30,7 @@ export function RunButton({ size = "md", tour }: { size?: "sm" | "md"; tour?: st
       disabled={status.state !== "ready" || busy}
       onClick={async () => {
         const outcome = await start();
+        if (!mounted.current) return;
         if (stepFromHash(window.location.hash) === "flowsheet" && !doc.assignment) {
           setWorkspace({ dockOpen: true, dockTab: outcome === "solved" ? "streams" : "messages" });
         } else window.location.hash = "#/results";

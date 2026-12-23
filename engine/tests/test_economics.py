@@ -904,10 +904,14 @@ def test_compare_bad_input(request_changes, scenario_changes, target, field):
     assert params["target"] == target
     assert params.get("spec", params.get("option")) == field
     json.dumps(result, allow_nan=False)
+
+
 def test_the_app_gets_taxes_depreciation_and_minimum_price_in_one_answer():
     """T243, T244, T248 in the app: the optional parts give the same numbers as the engine functions."""
     import json
+
     from opd_engine.runtime import cash_flow_json
+
     request = {"fixed_capital": 100, "annual_revenue": 40, "fixed_opex": 10, "operating_years": 10,
                "discount_rate": 0.1, "currency": "EUR"}
     taxes = {"tax_rate": 0.25, "depreciation": {"method": "sum_of_years", "life": 5},
@@ -930,11 +934,17 @@ def test_the_app_gets_taxes_depreciation_and_minimum_price_in_one_answer():
     annuity = (1 - 1.1 ** -10) / 0.1
     assert plain["minimum_price"]["annual_revenue"]["value"] == pytest.approx(10 + 100 / annuity, rel=1e-9)
     assert "after_tax" not in plain
+
+
 @pytest.mark.parametrize("part", [{"taxes": {"tax_rate": 2, "depreciation": {"life": 5}}},
                                   {"taxes": {"tax_rate": 0.2}},
                                   {"selling_price": {"quantity": 0, "target_rate": 0.1}},
                                   {"taxes": 3}])
 def test_the_app_reports_bad_tax_and_price_inputs(part):
+    import json
+
+    from opd_engine.runtime import cash_flow_json
+
     request = {"fixed_capital": 100, "annual_revenue": 40, "operating_years": 10, "discount_rate": 0.1, **part}
     answer = json.loads(cash_flow_json(json.dumps(request)))
     assert answer["ok"] is False

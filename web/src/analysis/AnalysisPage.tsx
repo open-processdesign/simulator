@@ -5,6 +5,7 @@ import { AlarmLimits } from "./AlarmLimits";
 import { AssayTool } from "./AssayTool";
 import { BatchDistillation, BatchReactor } from "./BatchTools";
 import { CashFlow } from "./CashFlow";
+import { ClassCheck } from "./ClassCheck";
 import { ColumnHydraulics } from "./ColumnHydraulics";
 import { RateColumn } from "./RateColumn";
 import { EvaporatorTool } from "./EvaporatorTool";
@@ -51,7 +52,7 @@ const GROUPS = [
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint } },
   { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, safety_report: SafetyReport } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter } },
-  { key: "learn", tools: { lessons: Lessons } },
+  { key: "learn", tools: { lessons: Lessons, class_check: ClassCheck } },
 ] as const;
 const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROUPS.map((g) => g.tools));
 

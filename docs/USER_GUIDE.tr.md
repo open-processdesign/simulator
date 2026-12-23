@@ -53,6 +53,7 @@ Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; 
 
 **Deneyin:** [flaş tamburu ödevini](assignments/flash-drum.opd.json) indirip **Dosya → Aç…** ile yükleyin ve istenen tambur sıcaklığını girin. Sonuçlar, buhar debisini ve benzen mol kesrini kontrol eder.
 - **Hocalar:** prosesi çözün, sonra Sonuçlar'daki **Ödev** bölümünü açın. Öğrencilerin bulması gereken girdileri işaretleyin (öğrenci dosyasında boş kalır; diğer tüm girdiler kilitlenir), kontrol edilecek sonuçları işaretleyin, toleransı girin (varsayılan %2) ve ödev dosyasını kaydedin ya da linkini kopyalayın. Kendi dosyanızı saklayın: ödev dosyasında beklenen değerler yoktur.
+- **Birden çok ödev ve sınıf:** *Analiz → Sınıf kontrolü* birkaç ödev dosyasını tek dosyada toplar; bu dosya her ödevi ayrı sekmede açar. Öğrencilerinizin kaydettiği dosyaları da bir kerede kontrol eder, tablo ve CSV verir. Dosyalar bilgisayarınızda kalır. Öğrenci dosyasından yalnızca açık girdiler sayılır; kilitli girdilerdeki değişiklikler bildirilir.
 - **Öğrenciler:** ödev, başlığı ve açıklamasıyla üst çubuğun altında görünür. Yalnızca açık girdiler değiştirilebilir. Çalıştır'dan sonra Sonuçlar her kontrol edilen sonucu *tolerans içinde* veya *tolerans dışında* olarak listeler, beklenen değeri asla göstermez.
 - Cevaplar dosyayı okuyan birinden gizlenir (yalnızca tuzlanmış bir karma saklanır), ama bu güvenli bir sınav aracı değildir.
 

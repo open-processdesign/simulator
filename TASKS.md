@@ -230,7 +230,7 @@ Open data only: every table states its source and licence. New panels need the m
 | ID | Task | Depends | Status |
 |---|---|---|---|
 | T180 | **k_ij of SRK and Peng–Robinson.** SRK database, more Peng–Robinson pairs, wrong entries replaced, source of each value shown. | – | done (Claude) |
-| T181 | **NRTL, Wilson and UNIQUAC gaps.** More pairs, each with its source; estimates clearly marked. | T180 | todo (Claude) |
+| T181 | **NRTL, Wilson and UNIQUAC gaps.** More pairs, each with its source; estimates clearly marked. | T180 | done (Claude) |
 | T182 | **Data files for the regression.** Read measured data from CSV files and check their consistency. The view exists (T150B). | T150B | todo (Claude) |
 | T183 | **Henry constants 2023.** Sander's 2023 compilation; the panel is T147B. | T147A | todo (Claude) |
 | T184 | **Formation data.** Missing enthalpies and Gibbs energies of formation, measured or estimated, with their source. | – | todo (Claude) |

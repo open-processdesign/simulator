@@ -66,6 +66,7 @@ import copy
 import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import lru_cache
 from typing import Any, Callable
 
 import thermo
@@ -88,16 +89,18 @@ from thermo import (
     Wilson,
 )
 from thermo.interaction_parameters import IPDB
+from thermo.unifac import UNIFAC_RQ
 
 from .. import adapter as _adapter
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import cubic_kij
+from . import activity_estimates, cubic_kij
 from . import hx_geometry
 from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .gibbs import equilibrium_flows
+from .group_models import groups
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
 from .petroleum import component_packages
@@ -308,11 +311,23 @@ class _Thermo:
             gas = CEOSGas(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = CEOSLiquid(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
 
+        if self.package in ("NRTL", "WILSON", "UNIQUAC"):
+            self._report_estimates(fs)
         if n == 1:
             self.flasher = FlashPureVLS(self.constants, self.props, gas=gas,
                                         liquids=[liquid], solids=[])
         else:
             self.flasher = FlashVL(self.constants, self.props, liquid=liquid, gas=gas)
+
+    def _report_estimates(self, fs: Flowsheet) -> None:
+        """One note that names the pairs whose activity-model parameters are estimates."""
+        order = {cid: k for k, cid in enumerate(self.ids)}
+        pairs = list(dict.fromkeys(tuple(sorted((r["i"], r["j"]), key=order.__getitem__))
+                                   for r in binary_parameter_table(fs) if r["source"] == "estimated"))
+        if pairs:
+            shown = ", ".join(f"{i}–{j}" for i, j in pairs[:5]) + (", …" if len(pairs) > 5 else "")
+            self.issues.append(_issue(Severity.INFO, "estimated_binary_parameters", "thermo", None,
+                                      count=len(pairs), pairs=shown))
 
     def _kijs(self, fs: Flowsheet, n: int) -> list[list[float]]:
         """k_ij matrix from `binary_parameter_table`; missing pairs get 0 and a warning."""
@@ -631,11 +646,49 @@ def _in_database(table: str, cas: list[str | None], key: str) -> bool:
     return all(cas) and IPDB.has_ip_specific(table, cas, key)
 
 
+def _estimate(model: str, ci: Any, cj: Any) -> activity_estimates.Estimate | None:
+    if not (ci.cas and cj.cas):
+        return None
+    size = volumes = None
+    if model == "UNIQUAC":
+        rq = [_uniquac_size(c.cas) for c in (ci, cj)]
+        if None in rq:
+            return None
+        size = tuple(zip(*rq))
+    elif model == "WILSON":
+        volumes = _liquid_volumes(ci.cas, cj.cas)
+    return activity_estimates.estimate({"WILSON": "Wilson"}.get(model, model), ci.cas, cj.cas, size, volumes)
+
+
+def _uniquac_size(cas: str) -> tuple[float, float] | None:
+    if cas in _UNIQUAC_ALCOHOLS:
+        return _UNIQUAC_ALCOHOLS[cas]
+    found = groups(cas, dortmund=False)
+    return UNIFAC_RQ(found) if found else None
+
+
+@lru_cache(maxsize=1024)
+def _liquid_volumes(*cas: str) -> tuple[float, ...] | None:
+    """Liquid molar volumes at 25 °C for Wilson's a_ij; None if one is unknown."""
+    _, props = ChemicalConstantsPackage.from_IDs(list(cas))
+    volumes = tuple(v.T_dependent_property(298.15) for v in props.VolumeLiquids)
+    return None if None in volumes else volumes
+
+
+def _row(i: str, j: str, name: str, value: float, source: str,
+         guess: activity_estimates.Estimate | None) -> dict[str, Any]:
+    row = {"i": i, "j": j, "name": name, "value": value, "source": source}
+    if source == "estimated" and guess:
+        row["reference"] = guess.reference
+    return row
+
+
 def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
     """Per pair a < b: rows nrtl_b (a→b), nrtl_b (b→a) and nrtl_alpha, with sources.
 
     A pair takes document values first; otherwise the ChemSep NRTL table (b_ij in K,
-    τ_ij = b_ij/T); otherwise b = 0 (ideal pair) and α = 0.3, marked "missing".
+    τ_ij = b_ij/T); otherwise an estimate (see `activity_estimates`); otherwise b = 0
+    (ideal pair) and α = 0.3, marked "missing".
     """
     given: dict[tuple[str, str, str], tuple[float, str]] = {}
     for p in fs.thermo.binary_parameters:
@@ -653,21 +706,26 @@ def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
             in_db = _in_database(_NRTL_TABLE, pair, "bij")
             db_b = IPDB.get_ip_asymmetric_matrix(_NRTL_TABLE, pair, "bij") if in_db else None
             db_alpha = IPDB.get_ip_specific(_NRTL_TABLE, pair, "alphaij") if in_db else None
+            guess = None if in_db else _estimate("NRTL", ci, cj)
             for (x, y, k, m) in ((ci, cj, 0, 1), (cj, ci, 1, 0)):
                 if ("nrtl_b", x.id, y.id) in given:
                     value, source = given[("nrtl_b", x.id, y.id)]
                 elif db_b is not None:
                     value, source = float(db_b[k][m]), "database"
+                elif guess:
+                    value, source = guess.b[k], "estimated"
                 else:
                     value, source = 0.0, "missing"
-                rows.append({"i": x.id, "j": y.id, "name": "nrtl_b", "value": value, "source": source})
+                rows.append(_row(x.id, y.id, "nrtl_b", value, source, guess))
             if ("nrtl_alpha", ci.id, cj.id) in given:
                 value, source = given[("nrtl_alpha", ci.id, cj.id)]
             elif db_alpha is not None:
                 value, source = float(db_alpha), "database"
+            elif guess:
+                value, source = guess.alpha, "estimated"
             else:
                 value, source = _NRTL_DEFAULT_ALPHA, "missing"
-            rows.append({"i": ci.id, "j": cj.id, "name": "nrtl_alpha", "value": value, "source": source})
+            rows.append(_row(ci.id, cj.id, "nrtl_alpha", value, source, guess))
     return rows
 
 
@@ -675,7 +733,7 @@ _UNIQUAC_TABLE = "ChemSep UNIQUAC"
 
 
 def _uniquac_rows(fs: Flowsheet) -> list[dict[str, Any]]:
-    """Per pair a < b: uniquac_b (a→b) and (b→a) in K; document → ChemSep → 0 ("missing")."""
+    """Per pair a < b: uniquac_b (a→b) and (b→a) in K; document → ChemSep → estimate → 0 ("missing")."""
     given = {(p.i, p.j): (p.value, p.source) for p in fs.thermo.binary_parameters
              if p.name.lower() == "uniquac_b"}
     rows = []
@@ -686,14 +744,17 @@ def _uniquac_rows(fs: Flowsheet) -> list[dict[str, Any]]:
             pair = [ci.cas, cj.cas]
             db = (IPDB.get_ip_asymmetric_matrix(_UNIQUAC_TABLE, pair, "bij")
                   if _in_database(_UNIQUAC_TABLE, pair, "bij") else None)
+            guess = _estimate("UNIQUAC", ci, cj) if db is None else None
             for x, y, k, m in ((ci, cj, 0, 1), (cj, ci, 1, 0)):
                 if (x.id, y.id) in given:
                     value, source = given[(x.id, y.id)]
                 elif db is not None:
                     value, source = float(db[k][m]), "database"
+                elif guess:
+                    value, source = guess.b[k], "estimated"
                 else:
                     value, source = 0.0, "missing"
-                rows.append({"i": x.id, "j": y.id, "name": "uniquac_b", "value": value, "source": source})
+                rows.append(_row(x.id, y.id, "uniquac_b", value, source, guess))
     return rows
 
 
@@ -716,7 +777,7 @@ _WILSON_TABLE = "ChemSep Wilson"
 
 def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
     """Per pair: wilson_a and wilson_b (K) in both directions, Λ_ij = exp(a_ij + b_ij / T);
-    document → ChemSep → 0 ("missing")."""
+    document → ChemSep → estimate → 0 ("missing")."""
     given = {(p.name.lower(), p.i, p.j): (p.value, p.source) for p in fs.thermo.binary_parameters
              if p.name.lower() in ("wilson_a", "wilson_b")}
     rows = []
@@ -726,6 +787,7 @@ def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
             pair = [comps[m], comps[n]]
             cas = [c.cas for c in pair]
             in_db = _in_database(_WILSON_TABLE, cas, "bij")
+            guess = None if in_db else _estimate("WILSON", *pair)
             for name, key in (("wilson_a", "aij"), ("wilson_b", "bij")):
                 db = IPDB.get_ip_asymmetric_matrix(_WILSON_TABLE, cas, key) if in_db else None
                 for k, l in ((0, 1), (1, 0)):
@@ -734,9 +796,11 @@ def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
                         value, source = given[(name, i, j)]
                     elif db is not None:
                         value, source = float(db[k][l]), "database"
+                    elif guess:
+                        value, source = (guess.a if key == "aij" else guess.b)[k], "estimated"
                     else:
                         value, source = 0.0, "missing"
-                    rows.append({"i": i, "j": j, "name": name, "value": value, "source": source})
+                    rows.append(_row(i, j, name, value, source, guess))
     return rows
 
 

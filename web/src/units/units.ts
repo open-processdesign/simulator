@@ -10,7 +10,7 @@ export type Kind =
   | "molar_flow" | "power" | "ua" | "fraction" | "number" | "volume" | "time" | "molar_energy"
   | "length" | "diameter" | "area" | "orifice_area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
   | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "viscosity" | "amount" | "energy" | "percent"
-  | "money" | "energy_price" | "emission" | "molar_volume";
+  | "money" | "energy_price" | "emission" | "molar_volume" | "permeance" | "loading" | "rate_constant";
 
 type Conversion = { unit: string; toDisplay: (si: number) => number; fromDisplay: (v: number) => number; digits: number };
 
@@ -63,6 +63,10 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   energy_price: { SI: scale("USD/GJ", 1e9, 2), METRIC: scale("USD/GJ", 1e9, 2), ENGLISH: scale("USD/MMBtu", 1055055852.62, 2) },
   emission: { SI: scale("t", 1e-3, 0), METRIC: scale("t", 1e-3, 0), ENGLISH: scale("t", 1e-3, 0) },
   number: { SI: id("–", 2), METRIC: id("–", 2), ENGLISH: id("–", 2) },
+  // 1 GPU = 1e-6 cm³(STP)/(cm²·s·cmHg)
+  permeance: { SI: scale("nmol/(m²·s·Pa)", 1e9, 4), METRIC: scale("GPU", 1 / 3.34643e-10, 2), ENGLISH: scale("GPU", 1 / 3.34643e-10, 2) },
+  loading: { SI: id("mol/kg", 3), METRIC: id("mol/kg", 3), ENGLISH: scale("lbmol/lb", 1e-3, 5) },
+  rate_constant: { SI: id("1/s", 5), METRIC: id("1/s", 5), ENGLISH: id("1/s", 5) },
   valve_flow_coefficient: { SI: scale("m³/h", 3600, 3), METRIC: scale("m³/h", 3600, 3), ENGLISH: scale("m³/h", 3600, 3) },
 };
 

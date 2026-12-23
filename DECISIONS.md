@@ -430,6 +430,15 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D200 · 2026-12-23 · Safety records live in the flowsheet file (T264, T265, T267, T270).** The document has an optional `safety` object with the HAZOP rows, the risk matrix, the alarm rows, the relief and tank requests and the notes of the report.
+- It is excluded from the run input, like `layout` and `economics`, so writing a cause does not make the results out of date.
+- The file schema fixes the parts, not the fields of a row. The rows are checked by `hazop.py` and `alarms.py`, which name what is wrong; a second copy of those rules in the schema would drift.
+- The app checks the record in the engine after every change. Dates are compared with the local date of the user.
+- The app never fills in causes, consequences, safeguards, ratings or limits. The matrix starts from the engine's rank-sum example and says so until the user changes it.
+- Every view and the printed record state that this is a check of the record, not a safety assessment.
+
+— Claude, 23 Dec 2026
+
 **D146 · 2026-12-23 · Pipe lines: data, fittings and two-phase flow (T302, T303, T204, T206).** One module, `piping.py`, serves the *Pipe* unit and the Pipe line tool of the Analysis view.
 - Data come through `fluids` (MIT) with the originals named: steel pipe sizes of ASME B36.10M-2004 and B36.19M-2004, roughness of Idel'chik's handbook (117 surfaces), fittings of Hooper's 2-K and Darby's 3-K tables. Plastic pipe tables of `fluids` are left out until someone needs them.
 - The line is marched in segments at constant enthalpy, with properties at the middle of each segment. A liquid that stays liquid needs one segment, so the earlier results of the *Pipe* unit do not change; a gas, a two-phase flow or a liquid that flashes uses 20.

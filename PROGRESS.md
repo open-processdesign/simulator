@@ -822,3 +822,9 @@ Template:
 - Done: k_ij for SRK and many more for Peng–Robinson (D120): ChemSep, then E-PPR78 group estimates for 334 components, converted for SRK. The Thermodynamics table marks estimates. Tasks T181–T188 added.
 - Tests: Nitrogen solubility in five solvents, SRK against Peng–Robinson, gaps in the parameter table, sources in the rows.
 - Next / blockers: T181.
+
+## 2026-12-23 — Claude — T181
+
+- Done: Estimated NRTL, Wilson and UNIQUAC parameters for pairs without a table entry (D121), from the other ChemSep tables, Dortmund UNIFAC or UNIFAC. Marked in the Thermodynamics table and in one run note.
+- Tests: Three published azeotropes with each model, our formulas against `thermo`, order of the sources, two liquids for benzene and water.
+- Next / blockers: T182.

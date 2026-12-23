@@ -248,3 +248,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The CHEMCAD cases (HDA, cumene) now state k_ij = 0 in the file, because that is what reproduces their stream tables.
 
 — accepted (maintainer requested the databases, 23 Dec 2026)
+
+**D121 · 2026-12-23 · Estimated parameters of NRTL, Wilson and UNIQUAC (T181).** A pair missing from the model's ChemSep table is no longer treated as ideal when something better is known. The parameters are fitted to ln γ of the pair from, in this order: another ChemSep table (NRTL, Wilson, UNIQUAC), modified UNIFAC (Dortmund), UNIFAC. All of it comes with `thermo`; nothing was copied from a proprietary bank. The three tables cover 738 pairs; about 396,000 pairs of the component index now have a value.
+- Every estimate carries the source `estimated` and names its origin, and the run adds one note that lists the pairs. Database, literature and fitted values always come first.
+- The fit uses one temperature, the mean of both boiling points, kept between 25 and 150 °C. b_ij is fitted, a_ij stays 0.
+- A table more than 1.0 (rms ln γ) away from UNIFAC is not used as a target. ChemSep's UNIQUAC entry for acetaldehyde and water is one.
+- A fit that misses its target by more than 0.5 (Wilson: 0.15) is dropped, so Wilson stays without parameters for pairs that form two liquids; it cannot describe them.
+- Permanent gases have no groups and stay missing: they need Henry's law.
+
+— accepted (maintainer requested the databases, 23 Dec 2026)

@@ -329,3 +329,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The tool stands beside the flowsheet. Streams with dissolved salts need a solid phase in the format first (T187B).
 
 — accepted (maintainer requested the data, 23 Dec 2026; the tool uses the approved Analysis layout)
+
+**D128 · 2026-12-23 · Conventions of the cash flow table (T241).** Cash flows fall at the end of each year, in constant money, before tax and financing. Construction takes years 0 to m−1 and operation the n years after it. Everything is discounted to year 0, the first year of construction.
+- With one year of construction the NPV equals that of the browser (T119).
+- Land is bought in year 0 and working capital is paid in the last year of construction. Both return in full in the last year of operation.
+
+— proposed (ChatGPT and Claude, 23 Dec 2026)

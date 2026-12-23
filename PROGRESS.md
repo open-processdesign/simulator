@@ -956,3 +956,9 @@ Template:
 - Done: Pitzer's model with speciation and precipitation, 77 ion pairs, 60 salts, data of 24 ions, Electrolyte solution tool (D127).
 - Tests: Activity coefficients of Robinson and Stokes, handbook solubilities, freezing and boiling points, a NIST pH buffer, the order of salts from evaporating seawater, Gibbs–Duhem, balances.
 - Next / blockers: T188.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T241
+
+- Done: `economics.cash_flow`: yearly table with construction shares, land, working capital, a production ramp and NPV (D128). Engine only; it is not in `runtime.py` or the app yet.
+- Tests: The NPV of the browser tests (T119), a five-year project worked out by hand, bad input.
+- Next / blockers: T242. Wire the module into `runtime.py` after T315, which is changing that file.

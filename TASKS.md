@@ -197,7 +197,9 @@ Visual redesign tasks are kept separately, from T160.
 | T159F | **Dynamic simulation** with hold-ups and PID control. | T151 | todo |
 | T159G | **Electrolytes.** Now T187. | T147 | moved |
 | T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo |
-| T159I | **Uncertainty and life-cycle assessment.** | T153, T155 | todo |
+| T159I | **Uncertainty and life-cycle assessment.** Split into T159I1 and T159I2. | T153, T155 | wip (Claude) |
+| T159I1 | **Uncertainty.** Monte Carlo with Latin hypercube sampling and rank correlation, in the Analysis view. | T155 | done |
+| T159I2 | **Life-cycle assessment.** Needs open emission data for feeds; utilities already report CO₂ (T153). | T153 | todo |
 | T159J | **Rate-based columns.** | T156A | todo |
 | T159K | **Command line and Python package,** user-written unit operations. Split into T159K1 and T159K2. | – | wip (Claude) |
 | T159K1 | **Command line.** `opd solve` and `opd check`, and installation with pip from the repository. | – | done |

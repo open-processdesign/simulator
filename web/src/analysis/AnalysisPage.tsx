@@ -15,13 +15,14 @@ import { RegressionTool } from "./RegressionTool";
 import { ResidueCurves } from "./ResidueCurves";
 import { ReliefValve, StorageTank } from "./SafetyTools";
 import { Formulas, Optimiser, Sensitivity, Targets } from "./StudyTools";
+import { Uncertainty } from "./Uncertainty";
 
-/** Calculations beside the flowsheet (T141, T143B, T144B, T150B–T154B, T155B–T158B, T159A, T159E): a list of tools, inputs, then the result. */
+/** Calculations beside the flowsheet (T141, T143B, T144B, T150B–T154B, T155B–T158B, T159A, T159E, T159I): a list of tools, inputs, then the result. */
 const GROUPS = [
   { key: "mixture", tools: { phase: PhaseDiagram, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, assay: AssayTool } },
   { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, evaporator: EvaporatorTool, relief: ReliefValve, tank: StorageTank } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
-  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser } },
+  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts } },
   { key: "learn", tools: { lessons: Lessons } },
 ] as const;

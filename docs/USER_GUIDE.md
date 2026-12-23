@@ -59,6 +59,7 @@ Calculations beside the flowsheet. Pick a tool on the left, fill in the form and
 - **Equipment:** McCabe–Thiele, tray and packing hydraulics (both need a solved column), evaporators, relief valves (flow or fire) and storage tanks.
 - **Batch:** batch reactor and simple batch distillation.
 - **Studies:** sensitivity, design targets, formulas and optimisation. They are saved in the flowsheet and calculated with every run. Run the flowsheet once first; its results can then be chosen.
+- **Uncertainty:** draws inputs from their uncertain ranges, solves the flowsheet for every sample and shows the spread of the results and which input matters. Your flowsheet is not changed.
 - **Utilities and cost:** steam, cooling and electricity for every duty with yearly cost and CO₂, and the cost of the equipment. A button copies the totals to the project economics in Results.
 - **Learn:** short lessons: predict, check, compare.
 

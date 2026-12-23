@@ -198,6 +198,18 @@ def safety_json(doc_json: str, request_json: str) -> str:
     return json.dumps(safety(json.loads(doc_json), json.loads(request_json)))
 
 
+def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
+    """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
+    from . import uncertainty as module
+
+    result = module.uncertainty(doc, request, _load_engine(engine))
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def uncertainty_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(uncertainty(json.loads(doc_json), json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

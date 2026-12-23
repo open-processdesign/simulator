@@ -1143,6 +1143,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: only versions with other inputs are offered, the chart follows unit and quantity, runs without the profile are named; live run of the ethane cracking reactor at three temperatures.
 - Next / blockers: T239 waits for the control extensions (T232–T238) in review.
 
+## 2026-12-23 — Claude — T320
+
+- Done: Class check in the Analysis view: several assignments in one file for the students, and all student files checked at once with a table and a CSV file (D201). Accounts are left out because they need a server.
+- Tests: only the open inputs count, a changed property method is reported, sets and damaged sets, a class of files in the view; live run on the flash drum assignment.
+- Next / blockers: T312 and T318 wait for the engine part of T312.
+
 ## 2026-12-23 — Claude — T264, T265, T267, T270 (app)
 
 - Done: Safety group in the Analysis view on the engine modules of the PC session: HAZOP worksheet with actions and review, editable risk matrix, limits and alarms beside the last run, safety report with its printed copy. The relief valve and tank tools can add their sizing to the report. The record is saved in the flowsheet file (D200).

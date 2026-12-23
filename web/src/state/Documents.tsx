@@ -7,6 +7,7 @@ import { FlowsheetProvider, useFlowsheet } from "./FlowsheetProvider";
 import { RunProvider, useRun } from "./RunProvider";
 import { SelectionProvider } from "./SelectionProvider";
 import { loadDraft, parseDocument, downloadDocument } from "./persistence";
+import { parseDocuments } from "@/assignment/classroom";
 import { keepRevision } from "./revisions";
 import { readShareHash, decodeShare } from "./share";
 import { stepFromHash, type Step } from "@/steps";
@@ -142,8 +143,8 @@ export function Documents({ children }: { children: ReactNode }) {
     const errors: string[] = [];
     for (const file of files) {
       try {
-        const parsed = parseDocument(await file.text());
-        if (parsed.ok) docs.push(parsed.doc);
+        const parsed = parseDocuments(await file.text());
+        if (parsed.ok) docs.push(...parsed.docs);
         else errors.push(t(`file.error_${parsed.reason}`, { file: file.name }));
       } catch { errors.push(t("documents.readError", { file: file.name })); }
     }

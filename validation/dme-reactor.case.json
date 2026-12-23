@@ -1,0 +1,23 @@
+{
+  "id": "dme-reactor",
+  "order": 53,
+  "group": "process",
+  "title": {"en": "Dimethyl ether, Unit 200: adiabatic reactor", "tr": "Dimetil eter, Ünite 200: adyabatik reaktör"},
+  "source": {
+    "kind": "simulator",
+    "text": "R. Turton, Production of Dimethyl Ether, stream tables (NRTL, SRK enthalpies)",
+    "url": "https://richardturton.faculty.wvu.edu/files/d/7cd9840b-ef1f-4995-9ebe-7d654abf91ea/dimethyl_ether.pdf"
+  },
+  "kind": "flowsheet",
+  "example": "dme-unit-200-validation.opd.json",
+  "package": "PR",
+  "checks": [
+    {
+      "label": {"en": "Stream 6, temperature", "tr": "Akım 6, sıcaklık"},
+      "path": "streams.S6.temperature",
+      "reference": 365.65,
+      "unit": "degC",
+      "tolerance": 3.0
+    }
+  ]
+}

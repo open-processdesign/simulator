@@ -600,3 +600,478 @@ Template:
 
 - Added a flash-drum classroom file with solver-generated result checks, linked from both user guides. Regression coverage verifies that the document validates, requires the student input, and checks the solved flow and composition.
 - Next / blockers: Review PR #119. No host is needed for the assignment.
+
+## 2026-12-07 — ChatGPT — Close unfinished validation work
+
+- Closed draft PR #104 without merging. Archived T92, T92I, T92R and T110b at the maintainer's request. TASKS.md records the limits and conditions for reopening each item.
+- Next / blockers: The browser engine and existing DWSIM comparisons remain available. New work in the archived areas requires the specific API, data or thermodynamic implementation recorded in TASKS.md.
+
+## 2026-12-23 — Claude — competitor gap survey (T140–T159 planned)
+
+- Done: Compared the app with Choupo, Fluxsheet, DWSIM, COCO, ChemSep, BioSTEAM, IDAES and the OpenModelica chemical simulator (`docs/COMPETITOR_GAPS.md`). Recorded the gaps as T140–T159, all `blocked`, in three priority groups for coursework.
+- Tests: Documentation only. Our side was checked in the code; the other side comes from the projects' own pages.
+- Next / blockers: The maintainer chooses which tasks to start. Suggested first: T140, T141, T146. Rasadarshi, tpt-process and NeqSim could not be read and are not covered.
+
+## 2026-12-23 — Claude (maintainer-requested session) — T160
+- Done: `docs/UI_STUDY.md` (workspace layout of CHEMCAD, Aspen Plus, HYSYS, DWSIM and ProMax, with sources, and the gaps in our app); tasks T161–T168.
+- Tests: documentation only.
+- PR: T160.
+- Next / blockers: T161 starts as a working mock-up for the maintainer to look at before merging. T167 and T168 wait for his example images. T140–T142 (survey, PR #122) touch the same screens and stay separate tasks.
+
+## 2026-12-23 — Claude (maintainer-requested session) — T161–T165, T167
+- Done: working mock-up of the new workspace (title, command and status bars, palette tiles, explorer, bottom panel, values and title block on the flowsheet, unit results in the side panel) and new shaded equipment symbols, also in reports. `MissingInputs` replaced by the Messages tab. One branch, because the tasks change the same files.
+- Tests: web 124 passed; type check and build pass; HDA and extractive distillation examples solved in Chrome with the browser engine.
+- PR: #124.
+- Next / blockers: the maintainer's answer on the mock-up; then T166 (Results view) and T168 (3D-looking pictures). Pipes in the report figure still cross units.
+
+## 2026-12-23 — Claude (maintainer-requested session) — T167 corrections
+- Done: symbols redrawn after the maintainer's corrections: sharper outlines, a separate drawing for each equipment subtype of every unit, five drawing styles, colours per family and per unit, subtype choice in the palette and the side panel, same look in the report.
+- Tests: web tests, type check and build pass; the five styles compared on the solved HDA example in Chrome.
+- PR: #124.
+- Next / blockers: the maintainer kept three of the five styles and approved the merge. Next: T166 (Results view), T168 (3D-looking pictures).
+
+## 2026-12-23 — Claude — T140A
+
+- Done: Derived stream properties from the reference engine, shown in the full stream table, CSV and report. The strip under the canvas is unchanged. The maintainer approved T140–T159; changes to the look still need his approval.
+- Tests: Water against the IF97 verification table, benzene liquid density, ideal-gas relations, saturated pure streams, flash duty from enthalpy flows, HDA. 417 engine and 121 web tests pass.
+- Next / blockers: T140B, T141 and T142 change panels that PR #124 redesigns, so they wait for it. Next: T146, T145, T147, T148 on the engine side.
+
+## 2026-12-23 — Claude — T146
+
+- Done: Balance check per unit, per component and for the whole flowsheet, in Results and the report, with a warning when a balance stays open.
+- Tests: All bundled examples close to better than 1e-6, work and intercooling signs, reaction generation, and an artificial leak that must be reported.
+- Next / blockers: T145 (component splitter and yield reactor), then T147 and T148.
+
+## 2026-12-23 — Claude — T145A
+
+- Done: Component splitter and yield reactor in the reference engine and the schema. They can be used in a flowsheet file; the app has no palette entry or editor for them yet (T145B).
+- Tests: Recoveries and closed balances, empty product, input errors, and ethane cracking yields against the conversion reactor at fixed temperature and fixed duty. 446 engine and 123 web tests pass.
+- Next / blockers: T145B waits for PR #124 and the maintainer's approval of the symbols. Next: T147 and T148.
+
+## 2026-12-23 — Claude — T147A
+
+- Done: Wilson property method in the engine and the app's method list. Henry's law for dissolved gases in the engine and the schema, without a control in the app yet (T147B).
+- Tests: Ethanol–water and acetone–chloroform azeotropes; O2, N2, CO2 and H2 solubility in water at 25 °C; heat of solution of CO2; a flash with dissolved oxygen.
+- Next / blockers: Next is T148. T147B, T145B, T140B, T141 and T142 change the look or the panels of PR #124.
+
+## 2026-12-23 — Claude — T148A
+
+- Done: Reversible, equilibrium-limited and Langmuir–Hinshelwood rate laws, partial-pressure basis and rates per catalyst mass in the CSTR and PFR. Usable from a flowsheet file; the editor is T148B.
+- Tests: Closed-form conversions, agreement of a large reactor with the equilibrium reactor, and invalid input.
+- Next / blockers: Engine calculations for T143 and T144. The plots need the maintainer's approval.
+
+## 2026-12-23 — Claude — T143A
+
+- Done: Calculations for binary T-x-y and P-x-y diagrams, P–T envelopes and pure-component property curves.
+- Tests: Benzene–toluene VLE and the ethanol–water azeotrope against published values; envelopes against separate bubble and dew flashes, retrograde behaviour and the pure-component limit; water properties.
+- Next / blockers: T143B shows them in the app and needs the maintainer's approval of the look. Next on the engine side is T144.
+
+## 2026-12-23 — Claude — T144A
+
+- Done: McCabe–Thiele construction for solved binary columns, as an engine call.
+- Tests: Minimum reflux and stages against constant-volatility formulas for four feed conditions, and the stage count against a rigorous benzene–toluene column.
+- Next / blockers: T143B and T144B show the diagrams and need the maintainer's approval. All first-priority engine work is done; next is priority 2.
+
+## 2026-12-23 — Claude — T149A
+
+- Done: User-defined components in the engine and the schema, with Joback estimates and a source for every value. The form in the app is T149B.
+- Tests: The published Joback example for acetone, a user copy of benzene against the database component, entered heat capacity and Antoine equation, missing data and invalid input.
+- Next / blockers: T150 regression, engine side.
+
+## 2026-12-23 — Claude — T150A
+
+- Done: Regression of binary parameters from vapour–liquid equilibrium data, as an engine call.
+- Tests: Recovery of known parameters for five methods, the published methyl ethyl ketone–toluene data at 50 °C against a separate Margules fit, and invalid input.
+- Next / blockers: T151 batch units and T153 utilities, engine side.
+
+## 2026-12-23 — Claude — T151A
+
+- Done: Batch reactor and simple batch distillation as an engine call.
+- Tests: Closed-form conversions, adiabatic temperature rise at constant pressure and volume against separate energy balances, the Rayleigh equation for benzene–toluene, material and heat balances, and invalid input.
+- Next / blockers: T153 utilities, engine side.
+
+## 2026-12-23 — Claude — T153A
+
+- Done: Utility selection by temperature level, consumption, annual cost and CO₂ from a solved flowsheet, as an engine call.
+- Tests: Level selection, both exchanger ends, hand calculations of steam and water flow, cost and CO₂, power and generation, a solved example, and invalid input.
+- Next / blockers: T152 ternary diagrams, engine side.
+
+## 2026-12-23 — Claude — T152A
+
+- Done: Ternary liquid–liquid diagrams, extraction stages and residue curve maps as engine calls.
+- Tests: Equal activities on every tie line, agreement with the three-phase flash, a two-stage cascade of flashes against the stage count, the acetone–chloroform–methanol azeotropes, and invalid input.
+- Found: UNIQUAC database parameters give a false liquid split for ethanol–benzene and wrong values for acetone–chloroform (T152D).
+- Next / blockers: T152D, then T154 equipment costs.
+
+## 2026-12-23 — Claude — T152D
+
+- Done: Correct UNIQUAC r and q for the C2–C4 alkanols; a warning where the UNIQUAC and NRTL database parameters disagree.
+- Results change: every UNIQUAC flowsheet with ethanol, propanol or butanol. Before, ethanol–benzene split into two liquids that do not exist.
+- Tests: Ethanol–benzene azeotrope against experiment, all ethanol pairs against NRTL, and the warning.
+- Next / blockers: T154 equipment costs.
+
+## 2026-12-23 — Claude — T154A
+
+- Done: Equipment cost of a solved flowsheet as an engine call.
+- Tests: Hand calculations of cost, pressure and material factors, range limits, sizes from utilities, column shell and internals, a solved example, and invalid input.
+- Next / blockers: Cross-check the four sets of coefficients named in D081 with the book. Then T156 column hydraulics.
+
+## 2026-12-23 — Claude — T155A
+
+- Done: Formulas and an optimiser in the study block.
+- Tests: Formula values and refusals, optimum against the direct specification, bounds, constraints with a known two-input solution, utility cost as objective, and invalid studies.
+- Next / blockers: T156 column hydraulics, engine side.
+
+## 2026-12-23 — Claude — T156A
+
+- Done: Tray and packing hydraulics of a solved column as an engine call.
+- Tests: Hand calculation of one stage, sizing to the flooding target, flooding and weeping at the two ends of the diameter range, the published packing example, and invalid input.
+- Next / blockers: Check the tray coefficients named in D083 with the books. Then T157 evaporators.
+
+## 2026-12-23 — Claude — T157A
+
+- Done: Single- and multiple-effect evaporators as an engine call.
+- Tests: Two textbook problems (Geankoplis, single and triple effect), overall mass and energy balances, rating as the inverse of sizing, effect of the number of effects, and invalid input.
+- Next / blockers: T158 guided lessons.
+
+## 2026-12-23 — Claude — T158A
+
+- Done: Six guided lessons as data files in English and Turkish.
+- Tests: Every step runs on the engine and its answer is compared; both languages complete.
+- Next / blockers: T158B needs the maintainer's approval of the look. T152C heteroazeotropes.
+
+## 2026-12-23 — Claude — T152C
+
+- Done: Residue curves and azeotropes with two boiling liquids.
+- Tests: The water–ethanol–benzene map against literature, three-phase states checked directly, a region between two edges, and temperature rising along every curve.
+- Next / blockers: The app screens (B tasks) need the maintainer's approval of the look.
+
+## 2026-12-23 — Claude — Analysis view
+
+- Done: New Analysis view with phase diagrams, residue curves, tray hydraulics and evaporators.
+- Tests: Requests sent to the engine, missing inputs, engine errors and effect table; all four tools also run in a browser with the live engine.
+- Next / blockers: The maintainer's approval of the look. Packing hydraulics and the other tools follow.
+
+## 2026-12-23 — Claude — T152D, T154A, T156A source check
+
+- Done: UNIQUAC, equipment cost and sieve tray coefficients compared with open sources (D088). Fixed the smallest sieve tray area; the weep constant, orifice coefficient and flooding limit now follow the tray geometry.
+- Tests: Cost table against an open transcription, tray constants against an open worked example.
+- Next / blockers: Module factors of trays, loose packing and stainless turbines need Turton's table A.6 and figure A.19.
+
+## 2026-12-23 — Claude — T142A
+
+- Done: Undo and redo (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) for every edit, copy, paste and duplicate (Ctrl+C, V, D) of units, selection of several units with Ctrl+click. Moving several units together now saves the position of each.
+- Tests: History and clipboard rules, the shortcuts in the app, and the same steps in Chromium.
+- Next / blockers: T142B needs the maintainer's approval of the look.
+
+## UI-EQUIPMENT (ChatGPT, PR #147)
+- Compared simulator workspace patterns and mapped the requested controls in docs/EQUIPMENT_UI.md.
+- Added a contextual strip, equipment menu and direct access to unit inputs. Tested with Vitest, TypeScript and Vite.
+- Next / blockers: Maintainer review of the workspace before merge.
+
+## Responsive workspace follow-up (ChatGPT, PR #147)
+- Added collapsible sidebars, splitters, a movable case panel, diagnostics, a command palette, an equipment filter, snap, minimap, automatic placement and compact layouts. Updated all five views using the existing tokens.
+- Tested the web source suite, TypeScript and Vite. Browser checks used a local build with external downloads blocked. The HDA example tested placement, not engine calculations.
+- Next / blockers: Review before merge. Independent multi-document editing remains future work. A single saved draft still owns a process.
+
+## 2026-12-23 — Claude — T169, T170
+
+- Done: Right-click menus, settings window on double click, ribbon tabs, explorer with the views in every view, palette and properties on the right (D095). Includes PR #147. The drawing is now fitted when another process is opened or the view is reopened.
+- Tests: Menu, window, ribbon and reducer tests; the solved HDA example in Chromium at 1440, 1280, 1024 and 390 px.
+- Next / blockers: Maintainer's approval of the look.
+
+## 2026-12-23 — Claude — T144B, T150B, T151B
+
+- Done: McCabe–Thiele, VLE regression, batch reactor and batch distillation in the Analysis view, in the layout the maintainer approved (D090). Fitted parameters can be stored in the flowsheet with source `regression`.
+- Tests: Reading pasted data, requests sent to the engine, stored parameters; all tools also run in Chromium with the live engine.
+- Next / blockers: Packing hydraulics, liquid–liquid triangle, table view and CSV.
+
+## 2026-12-23 — Claude — T143B, T152B, T156B
+
+- Done: Phase envelope, liquid–liquid triangle with extraction stages and packing hydraulics in the Analysis view. Every analysis answer has its numbers as a table with a CSV download in the chosen language and units.
+- Tests: Requests, table layout and CSV; the new tools also run in Chromium with the live engine.
+- Next / blockers: Utilities and equipment cost tables (T153B, T154B).
+
+## 2026-12-23 — Claude — T153B, T154B
+
+- Done: Utilities and equipment cost in the Analysis view, with editable prices, a choice of utility per load and of material per unit. Both can be handed to the project economics (D091). Duties under 1 W no longer count as loads.
+- Tests: Choice of utility, hand-over to the economics, mixed units in the CSV table; both tools also run in Chromium with the HDA example.
+- Next / blockers: Study editor (T141) and optimiser (T155B).
+
+## 2026-12-23 — Claude — T140B, T145B, T147B, T148B, T149B
+
+- Done: Feeds in mole or mass, choice of stream-table rows, component splitter and yield reactor (palette, six drawings, inputs, hints), rate-law terms (partial pressure, catalyst mass, reverse, equilibrium, adsorption), dissolved gases with Henry constants, and a form for own components (D110).
+- Fixed: Binary parameters of 1000 or more were shown with a thousands separator and marked as invalid.
+- Tests: Each editor writes the fields the engine reads; form problems have codes; the group list equals the engine's. All of them also run in Chromium with the live engine.
+- Next / blockers: The rest of T159; thermodynamic data (T159G, T159H) is in another thread.
+
+## 2026-12-23 — Claude — T141, T155B
+
+- Done: Sensitivity, design targets with linked inputs, formulas and optimisation can be set up in the Analysis view (D092), with charts, tables and CSV. The Thermodynamics warning about water and hydrocarbons now points to the three-phase flash.
+- Tests: Choices offered, names in formulas, a sensitivity and a formula run through the app; sensitivity and optimisation also run in Chromium with the live engine.
+- Next / blockers: Guided lessons in the app (T158B).
+
+## 2026-12-23 — Claude — T158B
+
+- Done: The six guided lessons run in the Analysis view: predict, check, compare, explain. They solve a copy of the example, so the open flowsheet is not touched.
+- Tests: Every lesson changes an input that its example has; one step through the app. All 19 steps also run in Chromium with the live engine.
+- Next / blockers: The unit and side-panel screens (T140B, T145B, T147B–T149B) wait for the workspace redesign.
+
+## 2026-12-23 — Claude — T159I1
+
+- Done: Uncertainty tool in the Analysis view and `opd_engine/uncertainty.py` (D113): spread, share of samples below each value, and which input matters.
+- Tests: Strata, limits, rank correlation by hand, a proportional result, failed samples; in Chromium with the live engine 100 samples of the flash took 1.4 s.
+- Next / blockers: T159I2 needs open emission data for feeds.
+
+## 2026-12-23 — Claude — T159A
+
+- Done: Petroleum cuts from an ASTM D86 or TBP curve in the Analysis view (D093), with chart, table, CSV and a button that adds the cuts and the feed composition to the flowsheet.
+- Tests: Equal cuts over the covered range, a message for each kind of bad input, free ids for added cuts, one run through the app. Also run in Chromium with the live engine, up to a solved flash with the four cuts.
+- Next / blockers: The unit and side-panel screens (T140B, T145B, T147B–T149B); the workspace redesign (#151) is merged.
+
+## 2026-12-23 — Claude — T159D
+
+- Done: `opd_engine/heat_equipment.py` with the tools Air cooler and Fired heater in the Analysis view (D114); `options.flow = "co_current"` for the heat exchanger. Rating near a pinch now brackets the root when the secant steps fail.
+- Tests: GPSA bare-area ratio, LMTD and series resistances, heating values, flame temperature of methane, ε–NTU for parallel flow; both tools tried with the live engine in Chromium.
+- Next / blockers: the app has no control for the flow direction yet (T159D2, needs look approval).
+
+## 2026-12-23 — Claude — T159E
+
+- Done: Relief valve and storage tank tools in the Analysis view, `opd_engine/safety.py` (D111).
+- Tests: Gas and liquid areas against the nozzle and orifice equations, fire heat input, tank geometry and shell by hand.
+- Next / blockers: T159B, C, D, F, I, J, K are open. Conventional valves only; two-phase relief is not calculated.
+
+## 2026-12-23 — Claude — T159C
+
+- Done: `opd_engine/separation.py` with the tools Membrane and Adsorption column in the Analysis view (D115).
+- Tests: Geankoplis example 13.4-1, Rayleigh limit of cross flow, the exact linear solution of Anzelius, mass balance of the bed; both tools tried with the live engine on the HDA purge gas.
+- Next / blockers: none; reverse osmosis would need osmotic pressure data.
+
+## 2026-12-23 — Claude — T159B
+
+- Done: `opd_engine/solids.py` with the tools Crystalliser, Filter, Dryer and Cyclone in a new group Solids of the Analysis view (D116).
+- Tests: Geankoplis examples for the hydrate balance, filtration time, wet bulb and constant drying rate; balances, MSMPR nuclei and Lapple cut size by hand; all four tried with the live engine.
+- Next / blockers: a solid phase in streams (T159B2) needs a format decision.
+
+## 2026-12-23 — Claude — T159K1
+
+- Done: Command line `opd solve` and `opd check` (D112), with changed inputs, results file and CSV; README section for the command line and Python.
+- Tests: Table and file against the results, changed inputs, standard input, exit codes and messages.
+- Next / blockers: T159K2, user-written units, needs a decision on running code from shared files.
+
+## 2026-12-23 — Claude — T171
+
+- Done: Process tabs, example library and restored drafts from PR #147 (ChatGPT), moved into the new layout (D094). An untouched blank tab is replaced and closes without a question.
+- Tests: Separate history and results, restore, closing and reopening, read-only shares, import; three processes in Chromium with the live engine, copying a unit from one to another.
+- Next / blockers: None.
+
+## 2026-12-23 — Claude — T159F
+
+- Done: `opd_engine/control.py` and the tool PID control loop in the Analysis view (D117): SIMC, Ziegler–Nichols (both), Cohen–Coon or own values; margins, overshoot, settling time, output limit without windup.
+- Tests: tuning tables by hand, exact proportional response, SIMC margins (π and 61°), stability limit against the simulation; tried with the live engine.
+- Next / blockers: T159F2 (dynamic flowsheet) is a large task of its own.
+
+## 2026-12-23 — Claude — T159D2
+
+- Done: The exchanger's settings have a choice for the flow direction (`options.flow`).
+- Tests: Choice in the side panel; tried in Chromium.
+- Next / blockers: None.
+
+## 2026-12-23 — Claude — T180
+
+- Done: k_ij for SRK and many more for Peng–Robinson (D120): ChemSep, then E-PPR78 group estimates for 334 components, converted for SRK. The Thermodynamics table marks estimates. Tasks T181–T188 added.
+- Tests: Nitrogen solubility in five solvents, SRK against Peng–Robinson, gaps in the parameter table, sources in the rows.
+- Next / blockers: T181.
+
+## 2026-12-23 — Claude — T159J
+
+- Done: `opd_engine/mass_transfer.py`; the hydraulics tool can take the height of a packing from mass transfer (D118).
+- Tests: Film coefficients by hand, diffusion coefficients against measured ones, measured HETP of methanol and ethanol, height of the example column.
+- Next / blockers: T159J2 (rate-based solver).
+
+## 2026-12-23 — Claude — T159I2
+
+- Done: `opd_engine/footprint.py` and the tool Carbon footprint in the Analysis view (D119).
+- Tests: Burned and vented gases by hand, sharing between products, utilities of the HDA example; tried with the live engine.
+- Next / blockers: None.
+
+## 2026-12-23 — Claude — exchanger rating fix
+
+- Done: Rating an exchanger with several tube passes could end at a duty of zero without a message, for some inputs. The root search is now bounded.
+- Tests: Five flows that failed; 720 cases over flow, temperature and passes give a smooth duty.
+- Next / blockers: None.
+
+## 2026-12-23 — Claude — T181
+
+- Done: Estimated NRTL, Wilson and UNIQUAC parameters for pairs without a table entry (D121), from the other ChemSep tables, Dortmund UNIFAC or UNIFAC. Marked in the Thermodynamics table and in one run note.
+- Tests: Three published azeotropes with each model, our formulas against `thermo`, order of the sources, two liquids for benzene and water.
+- Next / blockers: T182.
+
+## 2026-12-23 — Claude — T159F2
+
+- Done: `opd_engine/dynamics.py` and the tool Dynamic flowsheet in the Analysis view (D130).
+- Tests: One and two lags against the exact solution, second order in the step, new steady state of the HDA recycle, a controller that returns to its setpoint; tried with the live engine.
+- Next / blockers: None.
+
+## 2026-12-23 — Claude — T182
+
+- Done: CSV files for the regression view (columns by name, units, decimal commas) and the consistency test of Van Ness (D122).
+- Tests: Headings, units, missing y, messages for bad files, the form filled from a file; published and generated data get index 1, a shifted y is found.
+- Next / blockers: T183.
+
+## 2026-12-23 — Claude — T183
+
+- Done: Henry's law constants in water from Sander (2023), estimates for other solvents from Peng–Robinson (D123). Each value names its source.
+- Tests: Seven gases in water, nitrogen in five solvents, the estimate against a flash, wrong ChemSep entries, strong acids.
+- Next / blockers: T184. The panel that edits Henry components is T147B.
+
+## 2026-12-23 — Claude — T159K2
+
+- Done: Own unit operations as Python functions, from Python and with `opd solve --units` (D133), with `examples/own_units.py`.
+- Tests: A split by hand, the recycle mixer against the engine's own, mass and energy checks, wrong answers, the command line.
+- Next / blockers: None. T319 can link to it.
+
+## 2026-12-23 — Claude — T159J2
+
+- Done: `opd_engine/rate_column.py` and the tool Rate-based column in the Analysis view (D132).
+- Tests: The same heights through HETP, balances at every height, order of the segments, feeds of all phases, three components, methanol and water in a tall column.
+- Next / blockers: Trays and several feeds are not covered.
+
+## 2026-12-23 — Claude — Handoff of the backend to ChatGPT
+
+- Done: By the maintainer's decision of 23 Dec 2026, Claude works on the interface and ChatGPT on the backend. T159B2 (format and engine) and T159H are open for ChatGPT.
+- Tests: None, documentation only.
+- Next / blockers: T159B2 starts with a format decision: solids beside `mole_fractions` in a stream, with a size distribution for the cyclone and filter. The unit models exist in `solids.py`. Every new calculation needs `runtime.<name>_json`; a line here with its request and result is enough for Claude to build the screen.
+
+## 2026-12-23 — Claude — T241, screen
+
+- Done: The tool Cash flow by year in the Analysis view, on `economics.cash_flow`. It starts with the values of Project economics.
+- Tests: Request and table in the app, the shares of capital, the JSON entry point; tried with the live engine.
+- Next / blockers: Shows IRR, ROI and payback (T242) too. Tax and depreciation (T243, T244) can join the yearly table.
+
+## 2026-12-23 — Claude — T189–T321
+
+- Done: The maintainer's platform plan in TASKS.md and ROADMAP.md, from ChatGPT's PR #171. Rows that exist already are marked done or linked, and economics (T241–T250) is assigned to ChatGPT.
+- Tests: Documentation only; unique IDs, and every "exists" was looked up in the code or in TASKS.md.
+- PR #171 reconciliation: verified that #176 included all 133 IDs from T189 through T321 exactly once on main. Kept the reviewed statuses, dependencies and assignments.
+- Next / blockers: T315A (Claude); T241 (ChatGPT).
+
+## 2026-12-23 — Claude — T291, T296
+
+- Done: `opd_engine/diagnostics.py` and the Solution check in the Analysis view (D134): degrees of freedom per unit, balance errors, residual of every recycle pass, passes still needed, components that build up. The backlog is split: ChatGPT the engine side, Claude the interface.
+- Tests: Missing and surplus inputs, a closed purge, predicted against needed passes, rates by hand, a failing unit, the view.
+- Next / blockers: T199 and T314 (views).
+
+
+
+## 2026-12-23 — Claude — T199
+
+- Done: Model comparison in the Analysis view: diagrams of a pair laid over each other, azeotropes and the largest distance from the flowsheet's own model, or the whole flowsheet solved with each model (streams, duties, largest difference). Interface only; it uses the existing engine calls.
+- Tests: Differences by hand, a model without an answer, live runs of three examples.
+- Next / blockers: T314.
+
+## 2026-12-23 — Claude — T314
+
+- Done: Data quality in the Analysis view: source of every property and pair parameter, what is estimated or missing first, and properties used outside the range of their data in the solved streams. Dissolved gases are not counted as a gap. Interface only.
+- Tests: Weakest parameter of a pair, temperatures by phase, dissolved gas, the view, live run of the toluene loop.
+- Next / blockers: T315C.
+
+## 2026-12-23 — Claude — T315A, T315B
+
+- Done: Validation Center (D132): `validation/` with 19 cases and 313 values, `opd_engine/benchmark.py`, `opd benchmark`, summary in the `engine` workflow, and the tool in the Analysis view. Stale DME numbers in `docs/VALIDATION.md` corrected.
+- Tests: Deviations by hand, gaps that open and close, failing cases, command line, complete case files; all cases tried with the live engine in Chromium (6 s).
+- Next / blockers: T315C (cases for electrolytes, reactors, hydraulics, costing); then T314 and T199.
+
+## 2026-12-23 — Claude — T184
+
+- Done: Formation data compared between seven sources; 75 enthalpies and 17 entropies corrected, about 410 missing entropies estimated (D124). Reactors warn if they use estimates.
+- Tests: CH2 increments in homologous series, corrected entries against published values, untouched values, the warning.
+- Next / blockers: T185.
+
+## 2026-12-23 — Claude — T185
+
+- Done: Missing UNIFAC interactions come from UNIFAC 2.0 instead of zero, 140 more group assignments (D125).
+- Tests: Four cases with a gap against ChemSep's NRTL table, unchanged results without a gap, complete tables, groups by structure.
+- Next / blockers: T186.
+
+## 2026-12-23 — Claude — T166
+
+- Done: The Results view shows one section at a time from a list beside it, in the layout of the Analysis view; a summary comes first and messages follow the numbers. Sections have their own address (`#/results/streams`).
+- Tests: Sections from the list and from the address, a section kept over a new run, empty sections left out; the existing result tests go through the list.
+- Next / blockers: none.
+
+## 2026-12-23 — Claude — T186
+
+- Done: Checked correlation choices for every component, own equations per property, Property data tool (D126).
+- Tests: Vapour pressure at the boiling point, Perry's printed coefficients and values, unit factors, a flash with an entered equation, error messages, the tool.
+- Next / blockers: T187.
+
+## 2026-12-23 — Claude — T187
+
+- Done: Pitzer's model with speciation and precipitation, 77 ion pairs, 60 salts, data of 24 ions, Electrolyte solution tool (D127).
+- Tests: Activity coefficients of Robinson and Stokes, handbook solubilities, freezing and boiling points, a NIST pH buffer, the order of salts from evaporating seawater, Gibbs–Duhem, balances.
+- Next / blockers: T188.
+
+## 2026-12-23 — Claude → ChatGPT — T188 handoff
+
+The maintainer split the work today: Claude takes the interface, ChatGPT the engine. T180–T187 are merged. T188 stops here, unfinished.
+
+- State: PC-SAFT and CPA work as property packages on `agent/T188-saft-cpa`, draft PR #183. Its description lists what is left, the known limits and the checks. One test fails there: `test_registered_and_capabilities` needs the two new package names.
+- Files: `engine/opd_engine/adapters/association_eos.py` (equations), `adapters/saft.py` (parameters and their source), `adapters/reference.py` (`_flash_energy`, `_flash_pure`), `scripts/build_saft_parameters.py` → `data/saft.py`, `tests/test_saft.py`.
+- Open questions: whether to replace the published k_ij of water with hydrocarbons in PC-SAFT, which gives far too little hydrocarbon in water; whether browser speed is acceptable, which was not measured; the decision number (D128 and D129 are taken).
+- T187B (electrolytes on the flowsheet) has not been started. It needs a solid phase in the format (T159B2). The model is in `adapters/pitzer.py` and `electrolytes.py`; `equilibrate` solves reactions and precipitation at fixed T.
+- Data licences: the pyEQL database may not be redistributed. feos (MIT or Apache-2.0), Clapeyron.jl (MIT), PHREEQC `pitzer.dat` (public domain) and Sander 2023 (CC BY 4.0) may.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T241
+
+- Done: `economics.cash_flow`: yearly table with construction shares, land, working capital, a production ramp and NPV (D128). Engine only; it is not in `runtime.py` or the app yet.
+- Tests: The NPV of the browser tests (T119), a five-year project worked out by hand, bad input.
+- Next / blockers: T242. Wire the module into `runtime.py` after T315, which is changing that file.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T242
+
+- Done: `economics.profitability`: IRR, ROI, simple and discounted payback on the table of T241 (D129). Engine only.
+- Tests: Cases with a closed solution, two construction years by hand, several sign changes, extreme sizes. Checked once against numpy's polynomial roots on 3,000 random projects.
+- Next / blockers: T243.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T251
+
+- Done: Added stream physical, chemical and total exergy to the engine with a configurable reference atmosphere (D136). Missing chemical data preserve the physical result and identify the affected components.
+- Tests: 24 passed with the requested interpreter. Checked the dead state, pressure and heating, saturation, reference gases, methane combustion, a solved mixer, invalid inputs and strict JSON.
+- Next / blockers: T252 can use the per-stream exergy rates. Runtime and app integration are outside T251.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T252
+
+- Done: Added per-unit stream, work and heat exergy, destruction, and plant products, losses, efficiency and balance residual (D138).
+- Tests: 40 passed with the requested interpreter. Checked independent ideal-gas calculations, Gouy-Stodola, a solved benzene-toluene column, incomplete results, invalid input and strict JSON.
+- Next / blockers: Runtime and UI integration are outside T252. Nonzero duties without a utility match need an assignment or a boundary-temperature override.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T264
+
+- Done: Blank HAZOP prompts for selected flowsheet nodes, worksheet findings, node coverage, and review and action status (D142).
+- Tests: Hand-counted prompts, worksheet findings, coverage and completion, due-date boundaries, malformed input, and JSON output. 29 passed.
+- Next / blockers: T265 can link risk ratings to worksheet row IDs. Engine integration is outside T264's file scope.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T265
+
+- Done: HAZOP validates an organisation's risk matrix and classifies before and after ratings. The risk summary counts classes and cells and identifies missing ratings, ratings above tolerance, and worsening ratings (D143).
+- Tests: The HAZOP suite passed 51 tests, including hand counts for a 3 by 2 matrix, monotonicity, tolerance, legacy calls, malformed inputs, and JSON output.
+- Next / blockers: T270 can read the engine risk summary once its dependencies are ready. Runtime and UI integration are outside T265's scope.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T243
+
+- Done: `economics.depreciation`: straight line, declining balance with a switch, sum of the years' digits and MACRS from its rule. `salvage_value` in the cash flow table and in ROI. Engine only.
+- Tests: Each method by hand, MACRS against IRS Publication 946 table A-1 (5 and 7 years), balances of all methods, salvage by hand, bad input.
+- Next / blockers: T244.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T244
+
+- Done: `economics.after_tax`: tax with three loss rules, gain on sale and a loan, seen by the project and by the owners (D135). Engine only.
+- Tests: Every column by hand, loss rules, loans with equal principal and annuity, equity and project NPV equal at the after-tax interest rate, bad input.
+- Next / blockers: T248 and T249. T245 and T247 wait for T307.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T248
+
+- Done: `economics.minimum_price`: the constant price that reaches a target return, before tax, for the project or for the owners. Engine only.
+- Tests: By hand before and after tax with a carried loss, equity with a loan, agreement with the IRR of T242, prices that cannot be reached, bad input.
+- Next / blockers: T249. A screen is needed for T241–T248.

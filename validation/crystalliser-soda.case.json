@@ -1,0 +1,24 @@
+{
+  "id": "crystalliser-soda",
+  "order": 63,
+  "group": "units",
+  "title": {"en": "Crystalliser: washing soda", "tr": "Kristalizör: çamaşır sodası"},
+  "source": {"kind": "textbook", "text": "C. J. Geankoplis, Transport Processes and Unit Operations, example 12.11-1"},
+  "kind": "calculation",
+  "calculation": "solids",
+  "request": {
+    "type": "crystallizer",
+    "feed": 10000.0,
+    "solute_fraction": 0.3,
+    "solubility": 0.215,
+    "evaporated": 0,
+    "hydrate_ratio": 2.6996886498726296,
+    "growth_rate": 1e-08,
+    "residence_time": 3600.0,
+    "crystal_density": 1460.0
+  },
+  "checks": [
+    {"label": {"en": "Crystals", "tr": "Kristal"}, "path": "values.crystals", "reference": 6370, "unit": "kg", "tolerance": 0.005},
+    {"label": {"en": "Mother liquor", "tr": "Ana çözelti"}, "path": "values.liquor", "reference": 3630, "unit": "kg", "tolerance": 0.005}
+  ]
+}

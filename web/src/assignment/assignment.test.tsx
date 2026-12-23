@@ -11,6 +11,7 @@ import type { RunResults } from "@/state/RunProvider";
 import { decodeShare, readShareHash } from "@/state/share";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { ResultsPage } from "@/results/ResultsPage";
+import { RunButton } from "@/results/RunButton";
 import {
   allowedInAssignment, buildAssignment, checkTarget, listInputs, listTargets, makeTarget,
 } from "./assignment";
@@ -90,10 +91,10 @@ describe("instructor and student views", () => {
 
   it("instructor makes an assignment link from a solved process", async () => {
     const user = userEvent.setup();
-    renderWithApp(<ResultsPage />, base, engine);
+    renderWithApp(<><RunButton /><ResultsPage /></>, base, engine);
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
-    await user.click(await screen.findByText("Make an assignment (for instructors)"));
+    await user.click(await screen.findByRole("button", { name: "Assignment" }));
     expect(screen.getByRole("button", { name: "Copy assignment link" })).toBeDisabled();
     await user.click(screen.getByRole("checkbox", { name: "F-1 · Temperature" }));
     await user.click(screen.getByRole("checkbox", { name: "F-1 · Duty" }));

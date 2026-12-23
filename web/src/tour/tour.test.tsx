@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18n from "@/i18n";
 import { App } from "@/App";
 import { EXAMPLES } from "@/examples";
+import { emptyFlowsheet } from "@/opd/types";
+import { BOOK_KEY, Documents } from "@/state/Documents";
+import { UnitSetProvider } from "@/units/UnitSetProvider";
 import { renderWithApp } from "@/test/render";
-import { TOUR_KEY, TOUR_STEPS } from "./Tour";
+import { START_TOUR, TOUR_KEY, TOUR_STEPS } from "./Tour";
 
 const flashName = EXAMPLES.find((e) => e.file === "flash-drum.opd.json")!.doc.name;
 
@@ -64,5 +67,18 @@ describe("first-run tour (T134)", () => {
     await user.click(screen.getByRole("button", { name: "Dosya" }));
     await user.click(screen.getByRole("menuitem", { name: "Tanıtım turunu başlat" }));
     expect(screen.getByRole("dialog", { name: "Yeni misiniz?" })).toBeInTheDocument();
+  });
+
+  it("keeps the open process and shows the example in a tab of its own", async () => {
+    window.localStorage.setItem(TOUR_KEY, "done");
+    const mine = { ...emptyFlowsheet("Mine"), components: [{ id: "water", name: "water", cas: "7732-18-5" }] };
+    window.localStorage.setItem(BOOK_KEY, JSON.stringify({ docs: [mine], index: 0 }));
+    const user = userEvent.setup();
+    render(<UnitSetProvider><Documents><App /></Documents></UnitSetProvider>);
+    act(() => { window.dispatchEvent(new Event(START_TOUR)); });
+    await user.click(screen.getByRole("button", { name: "Start the tour" }));
+    expect(screen.getByText("Step 1 of 5")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Process name" })).toHaveValue(flashName);
+    expect(screen.getByRole("tab", { name: /Mine/ })).toBeInTheDocument();
   });
 });

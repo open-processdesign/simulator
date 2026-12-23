@@ -16,15 +16,46 @@ export interface PetroleumProperties {
   acentric_factor: number;
 }
 
+/** A component the databases do not have; values left out are estimated by the engine. */
+export interface UserProperties {
+  molar_mass_kg_mol?: number;
+  boiling_point_K?: number;
+  critical_temperature_K?: number;
+  critical_pressure_Pa?: number;
+  critical_volume_m3_mol?: number;
+  acentric_factor?: number;
+  heat_of_formation_J_mol?: number;
+  gibbs_of_formation_J_mol?: number;
+  gas_heat_capacity?: { coefficients: number[]; T_min: number; T_max: number };
+  antoine?: { A: number; B: number; C: number; T_min: number; T_max: number };
+  joback_groups?: Record<string, number>;
+}
+
+export type CorrelatedProperty = "vapor_pressure" | "heat_of_vaporization" | "gas_heat_capacity" | "liquid_heat_capacity" | "liquid_density"
+  | "liquid_viscosity" | "gas_viscosity" | "liquid_conductivity" | "gas_conductivity" | "surface_tension";
+
+/** An entered temperature equation: factor × equation(T in K) in SI units, molar basis (T186). */
+export interface PropertyCorrelation {
+  property: CorrelatedProperty;
+  equation: string;
+  coefficients: number[];
+  factor?: number;
+  T_min: number;
+  T_max: number;
+  reference?: string;
+}
+
 export interface Component {
   id: string;
   name: string;
   cas?: string;
   petroleum?: PetroleumProperties;
+  user?: UserProperties;
+  correlations?: PropertyCorrelation[];
   formula?: string;
 }
 
-export type ThermoPackage = "IDEAL" | "PR" | "SRK" | "NRTL" | "UNIQUAC" | "UNIFAC" | "UNIFAC_DORTMUND" | "IAPWS97";
+export type ThermoPackage = "IDEAL" | "PR" | "SRK" | "NRTL" | "WILSON" | "UNIQUAC" | "UNIFAC" | "UNIFAC_DORTMUND" | "IAPWS97";
 export type ParameterSource = "database" | "user" | "literature" | "regression" | "default";
 
 export interface BinaryParameter {
@@ -39,6 +70,8 @@ export interface BinaryParameter {
 export interface Thermo {
   package: ThermoPackage;
   binary_parameters?: BinaryParameter[];
+  /** Dissolved gases that follow Henry's law (NRTL and WILSON). */
+  henry_components?: string[];
 }
 
 export interface Unit {
@@ -57,6 +90,20 @@ export interface StreamState {
   mole_fractions?: Record<string, number>;
 }
 
+/** Solved stream (T140): the state plus derived properties; one the engine cannot give is absent. */
+export interface StreamResult extends StreamState {
+  mass_flow?: Quantity;
+  volumetric_flow?: Quantity;
+  molar_mass?: Quantity;
+  density?: Quantity;
+  molar_enthalpy?: Quantity;
+  enthalpy_flow?: Quantity;
+  molar_entropy?: Quantity;
+  molar_heat_capacity?: Quantity;
+  viscosity?: Quantity;
+  mass_fractions?: Record<string, number>;
+}
+
 export interface Stream {
   id: string;
   label?: string;
@@ -66,7 +113,7 @@ export interface Stream {
 }
 
 export interface StudyVariable {
-  kind: "unit" | "stream";
+  kind: "unit" | "stream" | "formula" | "plant";
   id: string;
   field: string;
 }
@@ -75,6 +122,12 @@ export interface FlowsheetStudy {
   sets?: { source: StudyVariable; destination: StudyVariable; factor?: number; offset?: number }[];
   adjust?: { variable: StudyVariable; observe: StudyVariable; target: Quantity; lower: number; upper: number }[];
   sensitivity?: { variable: StudyVariable; values: number[]; observe: StudyVariable[] };
+  formulas?: { id: string; expression: string; variables?: Record<string, StudyVariable>; unit?: string; destination?: StudyVariable }[];
+  optimize?: {
+    goal: "minimize" | "maximize"; objective: StudyVariable;
+    variables: { variable: StudyVariable; lower: number; upper: number }[];
+    constraints?: { observe: StudyVariable; lower?: number; upper?: number }[];
+  };
 }
 
 export interface EconomicsInputs {
@@ -92,6 +145,16 @@ export interface EconomicsInputs {
   discount_rate?: number;
 }
 
+/** Where a unit is drawn and how it looks; never process data. */
+export interface UnitLayout {
+  x: number;
+  y: number;
+  /** Equipment subtype drawn on the flowsheet (D067), e.g. "kettle". */
+  symbol?: string;
+  /** Colour picked for this unit, #rrggbb. */
+  color?: string;
+}
+
 export interface Flowsheet {
   format: "opd-flowsheet";
   version: "0.1";
@@ -106,7 +169,7 @@ export interface Flowsheet {
   results?: Record<string, unknown>;
   /** Instructor mode (T131): inputs the student enters and results checked within a tolerance. */
   assignment?: import("@/assignment/assignment").Assignment;
-  layout?: Record<string, { x: number; y: number }>;
+  layout?: Record<string, UnitLayout>;
 }
 
 export function emptyFlowsheet(name: string): Flowsheet {

@@ -16,14 +16,16 @@
       "items": {
         "type": "object",
         "required": ["id", "name"],
-        "oneOf": [{ "required": ["cas"] }, { "required": ["petroleum"] }],
+        "oneOf": [{ "required": ["cas"] }, { "required": ["petroleum"] }, { "required": ["user"] }],
         "additionalProperties": false,
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "name": { "type": "string" },
           "cas": { "type": "string", "pattern": "^[0-9]{2,7}-[0-9]{2}-[0-9]$" },
           "formula": { "type": "string" },
-          "petroleum": { "$ref": "#/$defs/petroleumProperties" }
+          "petroleum": { "$ref": "#/$defs/petroleumProperties" },
+          "user": { "$ref": "#/$defs/userProperties" },
+          "correlations": { "type": "array", "items": { "$ref": "#/$defs/propertyCorrelation" } }
         }
       }
     },
@@ -32,7 +34,13 @@
       "required": ["package"],
       "additionalProperties": false,
       "properties": {
-        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"] },
+        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"] },
+        "henry_components": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true,
+          "description": "Dissolved gases that follow Henry's law (NRTL and WILSON; ignored by the other packages)"
+        },
         "binary_parameters": {
           "type": "array",
           "items": {
@@ -62,7 +70,7 @@
           "type": {
             "enum": ["feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
                      "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "absorber", "stripper", "liquid_liquid_extractor", "cstr", "pfr", "equilibrium_reactor",
-                     "expander", "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor"]
+                     "expander", "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor", "component_splitter", "yield_reactor"]
           },
           "label": { "type": "string" },
           "specs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },
@@ -91,7 +99,9 @@
       "properties": {
         "sets": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/setSpec" } },
         "adjust": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/adjustSpec" } },
-        "sensitivity": { "$ref": "#/$defs/sensitivitySpec" }
+        "sensitivity": { "$ref": "#/$defs/sensitivitySpec" },
+        "formulas": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/formulaSpec" } },
+        "optimize": { "$ref": "#/$defs/optimizeSpec" }
       }
     },
     "economics": {
@@ -120,11 +130,12 @@
         "engine_version": { "type": "string" },
         "converged": { "type": "boolean" },
         "timestamp": { "type": "string", "format": "date-time" },
-        "streams": { "type": "object", "additionalProperties": { "$ref": "#/$defs/state" } },
+        "streams": { "type": "object", "additionalProperties": { "$ref": "#/$defs/streamResult" } },
         "units": {
           "type": "object",
           "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } }
         },
+        "balance": { "$ref": "#/$defs/balance" },
         "profiles": { "type": "object", "additionalProperties": { "$ref": "#/$defs/profile" } },
         "study": { "type": "object" },
         "traces": { "type": "object", "additionalProperties": { "$ref": "#/$defs/trace" } }
@@ -139,7 +150,8 @@
         "title": { "type": "string" },
         "instructions": { "type": "string" },
         "inputs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["kind", "id", "name"],
-          "properties": { "kind": { "enum": ["unit", "stream"] }, "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } } },
+          "description": "An input or result. kind formula: id of a study formula, field value. kind plant: id utilities (annual_cost, annual_co2) or equipment (purchase_cost, bare_module_cost, total_module_cost, grassroots_cost).",
+      "properties": { "kind": { "enum": ["unit", "stream", "formula", "plant"] }, "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } } },
         "targets": { "type": "array", "items": { "type": "object", "additionalProperties": false,
           "required": ["kind", "id", "name", "tolerance", "scale", "salt", "hash"],
           "properties": {
@@ -152,11 +164,13 @@
     },
     "layout": {
       "type": "object",
-      "description": "Canvas positions only; never process data.",
+      "description": "Canvas positions and how a unit is drawn; never process data.",
       "additionalProperties": {
         "type": "object",
         "required": ["x", "y"],
-        "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+        "properties": { "x": { "type": "number" }, "y": { "type": "number" },
+          "symbol": { "type": "string", "description": "Equipment subtype drawn, e.g. kettle" },
+          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } }
       }
     }
   },
@@ -174,6 +188,47 @@
         "acentric_factor": { "type": "number" }
       }
     },
+    "userProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A user-defined component. Values left out are estimated from the Joback groups or from the other constants.",
+      "properties": {
+        "molar_mass_kg_mol": { "type": "number", "exclusiveMinimum": 0 },
+        "boiling_point_K": { "type": "number", "exclusiveMinimum": 0 },
+        "critical_temperature_K": { "type": "number", "exclusiveMinimum": 0 },
+        "critical_pressure_Pa": { "type": "number", "exclusiveMinimum": 101325 },
+        "critical_volume_m3_mol": { "type": "number", "exclusiveMinimum": 0 },
+        "acentric_factor": { "type": "number" },
+        "heat_of_formation_J_mol": { "type": "number", "description": "Ideal gas at 298.15 K" },
+        "gibbs_of_formation_J_mol": { "type": "number", "description": "Ideal gas at 298.15 K" },
+        "gas_heat_capacity": {
+          "type": "object", "additionalProperties": false, "required": ["coefficients", "T_min", "T_max"],
+          "description": "Cp = c0 + c1 T + c2 T^2 + ... in J/(mol K)",
+          "properties": { "coefficients": { "type": "array", "items": { "type": "number" }, "minItems": 1, "maxItems": 5 }, "T_min": { "type": "number", "exclusiveMinimum": 0 }, "T_max": { "type": "number", "exclusiveMinimum": 0 } }
+        },
+        "antoine": {
+          "type": "object", "additionalProperties": false, "required": ["A", "B", "C", "T_min", "T_max"],
+          "description": "log10(P/Pa) = A - B / (T/K + C)",
+          "properties": { "A": { "type": "number" }, "B": { "type": "number" }, "C": { "type": "number" }, "T_min": { "type": "number", "exclusiveMinimum": 0 }, "T_max": { "type": "number", "exclusiveMinimum": 0 } }
+        },
+        "joback_groups": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "Joback group name to count, e.g. -CH3" }
+      }
+    },
+    "propertyCorrelation": {
+      "type": "object", "additionalProperties": false, "required": ["property", "equation", "coefficients", "T_min", "T_max"],
+      "description": "An equation for one property: factor * equation(T in K), in Pa, J/mol, J/(mol K), mol/m3, Pa s, W/(m K) or N/m",
+      "properties": {
+        "property": { "enum": ["vapor_pressure", "heat_of_vaporization", "gas_heat_capacity", "liquid_heat_capacity", "liquid_density",
+                               "liquid_viscosity", "gas_viscosity", "liquid_conductivity", "gas_conductivity", "surface_tension"] },
+        "equation": { "enum": ["DIPPR100", "DIPPR101", "DIPPR102", "DIPPR104", "DIPPR105", "DIPPR106", "DIPPR107", "DIPPR114",
+                               "DIPPR116", "DIPPR127", "ANTOINE", "WAGNER25", "WAGNER36"] },
+        "coefficients": { "type": "array", "items": { "type": "number" }, "minItems": 1, "maxItems": 7 },
+        "factor": { "type": "number", "exclusiveMinimum": 0, "default": 1 },
+        "T_min": { "type": "number", "exclusiveMinimum": 0 },
+        "T_max": { "type": "number", "exclusiveMinimum": 0 },
+        "reference": { "type": "string" }
+      }
+    },
     "studyVariable": { "type": "object", "additionalProperties": false, "required": ["kind", "id", "field"],
       "properties": { "kind": { "enum": ["unit", "stream"] }, "id": { "$ref": "#/$defs/id" },
         "field": { "type": "string", "minLength": 1 } } },
@@ -184,6 +239,19 @@
       "required": ["variable", "observe", "target", "lower", "upper"],
       "properties": { "variable": { "$ref": "#/$defs/studyVariable" }, "observe": { "$ref": "#/$defs/studyVariable" },
         "target": { "$ref": "#/$defs/quantity" }, "lower": { "type": "number" }, "upper": { "type": "number" } } },
+    "formulaSpec": { "type": "object", "additionalProperties": false, "required": ["id", "expression"],
+      "description": "A value calculated from others in SI units. With a destination it writes an input, from inputs only.",
+      "properties": { "id": { "$ref": "#/$defs/id" }, "expression": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "variables": { "type": "object", "maxProperties": 20, "additionalProperties": { "$ref": "#/$defs/studyVariable" } },
+        "unit": { "type": "string", "default": "1" }, "destination": { "$ref": "#/$defs/studyVariable" } } },
+    "optimizeSpec": { "type": "object", "additionalProperties": false, "required": ["goal", "objective", "variables"],
+      "properties": { "goal": { "enum": ["minimize", "maximize"] }, "objective": { "$ref": "#/$defs/studyVariable" },
+        "variables": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "object", "additionalProperties": false,
+          "required": ["variable", "lower", "upper"], "properties": { "variable": { "$ref": "#/$defs/studyVariable" },
+            "lower": { "type": "number" }, "upper": { "type": "number" } } } },
+        "constraints": { "type": "array", "maxItems": 10, "items": { "type": "object", "additionalProperties": false,
+          "required": ["observe"], "properties": { "observe": { "$ref": "#/$defs/studyVariable" },
+            "lower": { "type": "number" }, "upper": { "type": "number" } } } } } },
     "sensitivitySpec": { "type": "object", "additionalProperties": false, "required": ["variable", "values", "observe"],
       "properties": { "variable": { "$ref": "#/$defs/studyVariable" },
         "values": { "type": "array", "minItems": 1, "maxItems": 101, "items": { "type": "number" } },
@@ -222,6 +290,40 @@
       "required": ["value", "unit"],
       "additionalProperties": false,
       "properties": { "value": { "type": "number" }, "unit": { "type": "string" } }
+    },
+    "balance": {
+      "type": "object",
+      "description": "Material and energy balance check (T146): the whole flowsheet, each component and each unit. Heat and work are positive into the process; errors are relative, component errors are flows.",
+      "additionalProperties": false,
+      "required": ["overall", "components", "units"],
+      "properties": {
+        "overall": { "$ref": "#/$defs/balanceEntry" },
+        "components": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } } },
+        "units": { "type": "object", "additionalProperties": { "$ref": "#/$defs/balanceEntry" } }
+      }
+    },
+    "balanceEntry": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },
+    "streamResult": {
+      "type": "object",
+      "description": "Solved stream (T140): its state plus derived properties. A property the engine cannot give is absent.",
+      "additionalProperties": false,
+      "properties": {
+        "temperature": { "$ref": "#/$defs/quantity" },
+        "pressure": { "$ref": "#/$defs/quantity" },
+        "molar_flow": { "$ref": "#/$defs/quantity" },
+        "vapor_fraction": { "$ref": "#/$defs/quantity" },
+        "mass_flow": { "$ref": "#/$defs/quantity" },
+        "volumetric_flow": { "$ref": "#/$defs/quantity" },
+        "molar_mass": { "$ref": "#/$defs/quantity" },
+        "density": { "$ref": "#/$defs/quantity" },
+        "molar_enthalpy": { "$ref": "#/$defs/quantity" },
+        "enthalpy_flow": { "$ref": "#/$defs/quantity" },
+        "molar_entropy": { "$ref": "#/$defs/quantity" },
+        "molar_heat_capacity": { "$ref": "#/$defs/quantity" },
+        "viscosity": { "$ref": "#/$defs/quantity" },
+        "mole_fractions": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
+        "mass_fractions": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } }
+      }
     },
     "state": {
       "type": "object",

@@ -1,5 +1,8 @@
+import type { TFunction } from "i18next";
 import type { Flowsheet } from "@/opd/types";
+import { fileName } from "@/state/persistence";
 import type { RunResults } from "@/state/RunProvider";
+import { propertyRows } from "./streamProperties";
 
 export interface CsvOptions {
   /** Field separator: "," (English) or ";" (Turkish Excel, where "," is the decimal mark). */
@@ -50,6 +53,14 @@ export function resultsCsv(doc: Flowsheet, results: RunResults, o: CsvOptions): 
     lines.push(line([`x ${c.name}`, "–", ...ids.map((id) => num(results.streams[id].mole_fractions?.[c.id], o.decimal))]));
   }
 
+  for (const r of propertyRows(results.streams, doc.components)) {
+    const label = r.component ? `w ${r.component.name}` : o.label(`properties.${r.key}`);
+    lines.push(line([label, r.quantity ? o.unit(r.quantity) : "–", ...ids.map((id) => {
+      const v = r.value(id);
+      return num(v === undefined || !r.quantity ? v : o.toDisplay(r.quantity, v), o.decimal);
+    })]));
+  }
+
   lines.push("");
   lines.push(line([o.label("results.unit_results")]));
   lines.push(line([o.label("flowsheet.unit"), o.label("csv.quantity"), o.label("csv.value"), o.label("results.unit_col")]));
@@ -70,4 +81,21 @@ export function downloadText(text: string, fileName: string, type = "text/csv;ch
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+/** Tables below each other, with the separator and decimal mark of the language. */
+export function tableCsv(tables: { headers: string[]; rows: (number | string | null)[][] }[], lang: string | undefined): string {
+  const [sep, decimal] = lang === "tr" ? [";", ","] as const : [",", "."] as const;
+  const blocks = tables.map(({ headers, rows }) =>
+    [headers.map((h) => cell(h, sep)), ...rows.map((row) => row.map((v) => (typeof v === "string" ? cell(v, sep) : num(v ?? undefined, decimal))))].map((r) => r.join(sep)).join("\r\n"));
+  return "\ufeff" + blocks.join("\r\n\r\n") + "\r\n";
+}
+
+/** Download the last run as CSV in the current language and unit set. */
+export function downloadCsv(doc: Flowsheet, results: RunResults, t: TFunction,
+  units: Pick<CsvOptions, "unit" | "toDisplay">, lang: string | undefined): void {
+  const tr = lang === "tr";
+  const csv = resultsCsv(doc, results, { separator: tr ? ";" : ",", decimal: tr ? "," : ".", label: (k) => t(k),
+    unit: units.unit, toDisplay: units.toDisplay });
+  downloadText(csv, fileName(doc).replace(/\.opd\.json$/, "-results.csv"));
 }

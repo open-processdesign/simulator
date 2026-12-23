@@ -29,8 +29,17 @@ def _issue_dict(issue: adapter.Issue) -> dict[str, Any]:
     return data
 
 
-def simulate(doc: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
-    result = _load_engine(engine).simulate(doc)
+def simulate(doc: dict[str, Any], engine: str = "reference", own_units: dict[str, Any] | None = None) -> dict[str, Any]:
+    """`own_units`: functions that replace units of the flowsheet by id (see own_units.py)."""
+    if own_units:
+        from .adapters.reference import ReferenceAdapter
+
+        missing = sorted(set(own_units) - {u.get("id") for u in doc.get("units", []) if u.get("type") not in ("feed", "product")})
+        if missing:
+            raise ValueError(f"no such unit in the flowsheet: {', '.join(missing)}")
+        result = ReferenceAdapter(own_units=own_units).simulate(doc)
+    else:
+        result = _load_engine(engine).simulate(doc)
     return {
         "converged": result.converged,
         "engine": result.engine,
@@ -63,6 +72,287 @@ def binary_parameters_json(doc_json: str) -> str:
     return json.dumps(binary_parameters(json.loads(doc_json)))
 
 
+def component_properties(doc: dict[str, Any]) -> list[dict[str, Any]]:
+    """Constants of the user-defined components, entered or estimated, with their sources:
+    [{"id", "properties": [{"name", "value", "unit", "source"}],
+    "error": str | null, "code": str | null}]."""
+    from pydantic import ValidationError
+
+    from .adapters.user_component import UserComponentError, property_rows
+    from .models import Component
+
+    out = []
+    for data in doc.get("components", []):
+        if data.get("user") is None:
+            continue
+        try:
+            out.append({"id": data.get("id"), "properties": property_rows(Component.model_validate(data)),
+                        "error": None, "code": None})
+        except UserComponentError as exc:
+            out.append({"id": data.get("id"), "properties": [], "error": str(exc), "code": exc.code})
+        except ValidationError as exc:
+            out.append({"id": data.get("id"), "properties": [], "error": str(exc), "code": "invalid"})
+    return out
+
+
+def component_properties_json(doc_json: str) -> str:
+    return json.dumps(component_properties(json.loads(doc_json)))
+
+
+def diagram(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Phase diagram or property curve from `components` and `thermo` (see diagrams.py)."""
+    from . import diagrams
+
+    result = diagrams.diagram(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def diagram_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(diagram(json.loads(doc_json), json.loads(request_json)))
+
+
+def regress(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Binary parameters fitted to vapour–liquid equilibrium data (see regression.py)."""
+    from . import regression
+
+    result = regression.regress(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def regress_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(regress(json.loads(doc_json), json.loads(request_json)))
+
+
+def batch(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Batch reactor or simple batch distillation (see batch.py)."""
+    from . import batch as module
+
+    result = module.batch(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def batch_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(batch(json.loads(doc_json), json.loads(request_json)))
+
+
+def utilities(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Utility use, annual cost and CO2 of a solved document (see utilities.py)."""
+    from . import utilities as module
+
+    result = module.utilities(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def utilities_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(utilities(json.loads(doc_json), json.loads(request_json)))
+
+
+def costing(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Equipment cost of a solved document (see costing.py)."""
+    from . import costing as module
+
+    result = module.costing(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def costing_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(costing(json.loads(doc_json), json.loads(request_json)))
+
+
+def hydraulics(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Tray or packing hydraulics of a solved column (see hydraulics.py)."""
+    from . import hydraulics as module
+
+    result = module.hydraulics(doc, request)
+    return {**result, "issues": [_issue_dict(issue) for issue in result["issues"]]}
+
+
+def hydraulics_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(hydraulics(json.loads(doc_json), json.loads(request_json)))
+
+
+def rate_column(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Packed column with film equations instead of ideal stages (see rate_column.py)."""
+    from . import rate_column as module
+
+    result = module.rate_column(doc, request)
+    return {**result, "issues": [_issue_dict(issue) for issue in result["issues"]]}
+
+
+def rate_column_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(rate_column(json.loads(doc_json), json.loads(request_json)))
+
+
+def evaporator(request: dict[str, Any]) -> dict[str, Any]:
+    """Single- or multiple-effect evaporator (see evaporator.py)."""
+    from . import evaporator as module
+
+    result = module.evaporator(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def evaporator_json(request_json: str) -> str:
+    return json.dumps(evaporator(json.loads(request_json)))
+
+
+def assay(request: dict[str, Any]) -> dict[str, Any]:
+    """Petroleum cuts from a distillation curve (see assay.py)."""
+    from . import assay as module
+
+    result = module.calculate(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def assay_json(request_json: str) -> str:
+    return json.dumps(assay(json.loads(request_json)))
+
+
+def safety(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Relief valve or storage tank for a stream of a solved document (see safety.py)."""
+    from . import safety as module
+
+    result = module.safety(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def safety_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(safety(json.loads(doc_json), json.loads(request_json)))
+
+
+def heat_equipment(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Air cooler or fired heater for a heater of a solved document (see heat_equipment.py)."""
+    from . import heat_equipment as module
+
+    result = module.heat_equipment(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def heat_equipment_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(heat_equipment(json.loads(doc_json), json.loads(request_json)))
+
+
+def separation(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Membrane module or adsorber for a stream of a solved document (see separation.py)."""
+    from . import separation as module
+
+    result = module.separation(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def separation_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(separation(json.loads(doc_json), json.loads(request_json)))
+
+
+def solids(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Crystalliser, filter, dryer or cyclone (see solids.py)."""
+    from . import solids as module
+
+    result = module.solids(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def solids_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(solids(json.loads(doc_json), json.loads(request_json)))
+
+
+def control(request: dict[str, Any]) -> dict[str, Any]:
+    """Tuning, stability and response of a PID loop (see control.py)."""
+    from . import control as module
+
+    result = module.control(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def control_json(request_json: str) -> str:
+    return json.dumps(control(json.loads(request_json)))
+
+
+def cash_flow(request: dict[str, Any]) -> dict[str, Any]:
+    """Yearly cash flows of a project with its IRR, ROI and payback (see economics.py)."""
+    from . import economics as module
+
+    table = module.cash_flow(request)
+    if table["ok"]:
+        found = module.profitability(request)
+        table["measures"] = {k: found[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    return table
+
+
+def cash_flow_json(request_json: str) -> str:
+    return json.dumps(cash_flow(json.loads(request_json)))
+
+
+def footprint(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Greenhouse gases of a solved document, cradle to gate (see footprint.py)."""
+    from . import footprint as module
+
+    result = module.footprint(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def footprint_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(footprint(json.loads(doc_json), json.loads(request_json)))
+
+
+def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
+    """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
+    from . import uncertainty as module
+
+    result = module.uncertainty(doc, request, _load_engine(engine))
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def uncertainty_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(uncertainty(json.loads(doc_json), json.loads(request_json)))
+
+
+def dynamics(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
+    """Response over time with hold-up in streams and controllers (see dynamics.py)."""
+    from . import dynamics as module
+
+    result = module.dynamics(doc, request, _load_engine(engine))
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def dynamics_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(dynamics(json.loads(doc_json), json.loads(request_json)))
+
+
+def properties(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Property correlations of one component with their sources (see property_data.py)."""
+    from . import property_data
+
+    result = property_data.properties(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def properties_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(properties(json.loads(doc_json), json.loads(request_json)))
+
+
+def diagnose(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Degrees of freedom of every unit and the course of the recycle iteration (see diagnostics.py)."""
+    from . import diagnostics
+
+    result = diagnostics.diagnose(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def diagnose_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(diagnose(json.loads(doc_json), json.loads(request_json)))
+
+
+def benchmark(doc: dict[str, Any] | None, case: dict[str, Any]) -> dict[str, Any]:
+    """One case of the Validation Center, solved and compared (see benchmark.py)."""
+    from . import benchmark as module
+
+    return module.benchmark(doc, case)
+
+
+def benchmark_json(doc_json: str, case_json: str) -> str:
+    return json.dumps(benchmark(json.loads(doc_json), json.loads(case_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]
@@ -70,3 +360,15 @@ def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, A
 
 def validate_json(doc_json: str, engine: str = "reference") -> str:
     return json.dumps(validate(json.loads(doc_json), engine))
+
+
+def electrolytes(request: dict[str, Any]) -> dict[str, Any]:
+    """Salts, acids and bases in water: state and curves (see electrolytes.py)."""
+    from . import electrolytes as module
+
+    result = module.electrolytes(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def electrolytes_json(request_json: str) -> str:
+    return json.dumps(electrolytes(json.loads(request_json)))

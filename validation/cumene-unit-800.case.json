@@ -1,0 +1,89 @@
+{
+  "id": "cumene-unit-800",
+  "order": 51,
+  "group": "process",
+  "title": {"en": "Cumene, Unit 800: reactor section", "tr": "Kümen, Ünite 800: reaktör bölümü"},
+  "source": {
+    "kind": "simulator",
+    "text": "R. Turton, Cumene Production – Change in Reactor Conditions, Appendix 1 (CHEMCAD)",
+    "url": "https://richardturton.faculty.wvu.edu/files/d/3bcf319c-2670-4fae-926f-04045aa5f217/cumene2.pdf"
+  },
+  "kind": "flowsheet",
+  "example": "cumene-unit-800-validation.opd.json",
+  "checks": [
+    {"label": {"en": "E-801, duty", "tr": "E-801, ısı yükü"}, "path": "units.E-801.duty", "reference": 12800, "unit": "MJ/h", "tolerance": 0.04},
+    {"label": {"en": "H-801, duty", "tr": "H-801, ısı yükü"}, "path": "units.H-801.duty", "reference": 6334, "unit": "MJ/h", "tolerance": 0.04},
+    {"label": {"en": "R-801, duty", "tr": "R-801, ısı yükü"}, "path": "units.R-801.duty", "reference": -9840, "unit": "MJ/h", "tolerance": 0.04},
+    {"label": {"en": "E-802, duty", "tr": "E-802, ısı yükü"}, "path": "units.E-802.duty", "reference": -16257, "unit": "MJ/h", "tolerance": 0.04},
+    {
+      "label": {"en": "Stream 9, flow", "tr": "Akım 9, debi"},
+      "path": "streams.S9.molar_flow",
+      "reference": 19.89,
+      "unit": "kmol/h",
+      "tolerance": 0.03
+    },
+    {
+      "label": {"en": "Stream 10, flow", "tr": "Akım 10, debi"},
+      "path": "streams.S10.molar_flow",
+      "reference": 203.17,
+      "unit": "kmol/h",
+      "tolerance": 0.01
+    },
+    {
+      "label": {"en": "Stream 9, propylene", "tr": "Akım 9, propilen"},
+      "path": "streams.S9.molar_flow",
+      "times": "streams.S9.mole_fractions.propylene",
+      "reference": 5.97,
+      "unit": "kmol/h",
+      "tolerance": 0.1
+    },
+    {
+      "label": {"en": "Stream 9, propane", "tr": "Akım 9, propan"},
+      "path": "streams.S9.molar_flow",
+      "times": "streams.S9.mole_fractions.propane",
+      "reference": 5.27,
+      "unit": "kmol/h",
+      "tolerance": 0.1
+    },
+    {
+      "label": {"en": "Stream 9, benzene", "tr": "Akım 9, benzen"},
+      "path": "streams.S9.molar_flow",
+      "times": "streams.S9.mole_fractions.benzene",
+      "reference": 7.88,
+      "unit": "kmol/h",
+      "tolerance": 0.1
+    },
+    {
+      "label": {"en": "Stream 9, cumene", "tr": "Akım 9, kümen"},
+      "path": "streams.S9.molar_flow",
+      "times": "streams.S9.mole_fractions.cumene",
+      "reference": 0.77,
+      "unit": "kmol/h",
+      "tolerance": 0.1
+    },
+    {
+      "label": {"en": "Stream 10, benzene", "tr": "Akım 10, benzen"},
+      "path": "streams.S10.molar_flow",
+      "times": "streams.S10.mole_fractions.benzene",
+      "reference": 101.08,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 10, cumene", "tr": "Akım 10, kümen"},
+      "path": "streams.S10.molar_flow",
+      "times": "streams.S10.mole_fractions.cumene",
+      "reference": 93.62,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 10, p-DIPB", "tr": "Akım 10, p-DIPB"},
+      "path": "streams.S10.molar_flow",
+      "times": "streams.S10.mole_fractions.pdipb",
+      "reference": 2.79,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    }
+  ]
+}

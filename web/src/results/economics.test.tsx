@@ -57,7 +57,6 @@ it("saves assumptions and calculates economics without starting or invalidating 
   const user = userEvent.setup();
   const doc = { ...emptyFlowsheet("Study"), economics: { ...input, discount_rate: undefined } };
   renderWithApp(<><EconomicsSection /><DocProbe /></>, doc);
-  await user.click(screen.getByText("Preliminary project economics"));
   expect(screen.queryByText("Net present value")).toBeNull();
   await user.type(screen.getByRole("textbox", { name: "Annual discount rate (fraction)" }), "0.1{Enter}");
   expect(screen.getByText("Net present value")).toBeVisible();
@@ -72,15 +71,13 @@ it("costs the selected equipment in USD and stops when a selected size is outsid
   const doc = {
     ...emptyFlowsheet("Equipment estimate"),
     units: [{ id: "P-1", type: "pump" }, { id: "E-1", type: "heat_exchanger" }],
-    economics: { ...input, currency: "TRY", estimate_cepci: 2 * TURTON_BASE_CEPCI },
+    economics: { ...input, equipment_cost_source: "turton" as const, currency: "TRY", estimate_cepci: 2 * TURTON_BASE_CEPCI },
   };
   const unitResults = {
     "P-1": { power: { value: 100_000, unit: "W" } },
     "E-1": { area: { value: 1_001, unit: "m2" } },
   };
   renderWithApp(<><EconomicsSection unitResults={unitResults} /><DocProbe /></>, doc);
-  await user.click(screen.getByText("Preliminary project economics"));
-  await user.selectOptions(screen.getByRole("combobox", { name: "Equipment cost source" }), "turton");
   expect(screen.queryByText("Net present value")).toBeNull();
   await user.click(screen.getByRole("checkbox", { name: /P-1/ }));
   expect(screen.getByText(/USD\s+25,860\.09/)).toBeVisible();

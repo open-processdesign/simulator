@@ -1,37 +1,66 @@
 import { unitDef } from "@/flowsheet/catalog";
-import { makeId, type BinaryParameter, type EconomicsInputs, type Flowsheet, type Quantity, type StreamState, type ThermoPackage } from "@/opd/types";
+import { pasteUnits, type Clip } from "./clipboard";
+import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
 type Endpoint = { unit: string; port: string };
 
 export type FlowsheetAction =
   | { type: "add_component"; name: string; cas: string; formula?: string }
+  /** Petroleum cuts, and their mole fractions as the composition of a stream if one is named. */
+  | { type: "add_cuts"; components: Component[]; fractions: Record<string, number>; stream?: string }
+  /** A component with entered or estimated constants; an id replaces that component's data. */
+  | { type: "set_own_component"; id?: string; name: string; formula?: string; user: UserProperties }
+  /** The equation of one property; null returns to the database or estimate. */
+  | { type: "set_correlation"; id: string; property: CorrelatedProperty; correlation: PropertyCorrelation | null }
   | { type: "remove_component"; id: string }
-  | { type: "set_package"; package: ThermoPackage }
+  /** `henry` also sets the dissolved gases. */
+  | { type: "set_package"; package: ThermoPackage; henry?: string[] }
+  /** Dissolved gases that follow Henry's law. */
+  | { type: "set_henry"; components: string[] }
   | { type: "set_kij"; i: string; j: string; value: number }
   | { type: "clear_kij"; i: string; j: string }
   /** A user binary parameter. `directional` (e.g. NRTL b_ij) keeps i→j distinct from j→i. */
   | { type: "set_binary"; i: string; j: string; name: string; value: number; directional?: boolean }
+  /** Fitted parameters; each replaces the entries of the same name and pair. */
+  | { type: "set_parameters"; parameters: BinaryParameter[] }
   /** Remove every user binary parameter of a pair (back to database values). */
   | { type: "clear_pair"; i: string; j: string }
   | { type: "replace"; doc: Flowsheet }
-  | { type: "add_unit"; unitType: string; x: number; y: number }
+  | { type: "add_unit"; unitType: string; x: number; y: number; symbol?: string;
+    /** Connect the new unit to a free outlet, or put it into a stream. */
+    after?: Endpoint; into?: string }
   | { type: "remove_unit"; id: string }
+  /** Copies of units and the streams between them, moved by `offset` on the drawing. */
+  | { type: "paste"; clip: Clip; offset: number }
   | { type: "move_unit"; id: string; x: number; y: number }
+  /** Drawing only: equipment subtype and colour of a unit; null returns to the default. */
+  | { type: "set_look"; id: string; symbol?: string | null; color?: string | null }
   | { type: "set_label"; id: string; label: string }
   | { type: "set_name"; name: string }
+  /** The whole study block; undefined removes it. */
+  | { type: "set_study"; study: FlowsheetStudy | undefined }
   | { type: "set_economics"; input: Partial<EconomicsInputs> }
   | { type: "set_options"; id: string; options: Record<string, unknown> }
   | { type: "set_spec"; id: string; name: string; quantity: Quantity | null; exclusive?: string[] }
   | { type: "connect"; from: Endpoint; to: Endpoint }
   | { type: "remove_stream"; id: string }
   | { type: "set_stream_state"; id: string; field: StateField; quantity: Quantity | null; exclusive?: StateField[] }
-  | { type: "set_composition"; id: string; fractions: Record<string, number> | null };
+  | { type: "set_composition"; id: string; fractions: Record<string, number> | null; molar_flow?: Quantity };
 
 /** Next free id of the form `${prefix}-${n}` / `${prefix}${n}`. */
 export function nextId(prefix: string, taken: Iterable<string>, separator = "-"): string {
   const used = new Set(taken);
   for (let n = 1; ; n++) if (!used.has(`${prefix}${separator}${n}`)) return `${prefix}${separator}${n}`;
+}
+
+export function withCorrelation(doc: Flowsheet, id: string, property: CorrelatedProperty, correlation: PropertyCorrelation | null): Flowsheet {
+  return { ...doc, components: doc.components.map((c) => {
+    if (c.id !== id) return c;
+    const { correlations = [], ...rest } = c;
+    const next = [...correlations.filter((e) => e.property !== property), ...(correlation ? [correlation] : [])];
+    return next.length ? { ...rest, correlations: next } : rest;
+  }) };
 }
 
 /** Can a stream go from `from` to `to`? (outlet → inlet, both free, different units) */
@@ -57,6 +86,9 @@ function mapStreamState(doc: Flowsheet, id: string, f: (s: StreamState) => Strea
 const samePair = (p: BinaryParameter, i: string, j: string) =>
   (p.i === i && p.j === j) || (p.i === j && p.j === i);
 
+/** Where a unit without a saved position is drawn. */
+export const defaultPosition = (index: number) => ({ x: 80 + 160 * index, y: 120 });
+
 /** Pure reducer over the OPD document; the UI never edits the document any other way. */
 export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flowsheet {
   switch (action.type) {
@@ -66,6 +98,27 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       const component = { id, name: action.name, cas: action.cas, ...(action.formula ? { formula: action.formula } : {}) };
       return { ...doc, components: [...doc.components, component] };
     }
+    case "add_cuts": {
+      const taken = doc.components.map((c) => c.id);
+      const ids: Record<string, string> = {};
+      const cuts = action.components.map((c) => {
+        ids[c.id] = taken.includes(c.id) ? nextId("cut", taken) : c.id;
+        taken.push(ids[c.id]);
+        return { ...c, id: ids[c.id] };
+      });
+      const next = { ...doc, components: [...doc.components, ...cuts] };
+      if (!action.stream) return next;
+      const mole_fractions = Object.fromEntries(Object.entries(action.fractions).map(([id, x]) => [ids[id], x]));
+      return mapStreamState(next, action.stream, (st) => ({ ...st, mole_fractions }));
+    }
+    case "set_own_component": {
+      const { name, formula, user } = action;
+      const data = { name, ...(formula ? { formula } : {}), user };
+      if (action.id) return { ...doc, components: doc.components.map((c) => (c.id === action.id ? { id: c.id, ...data, ...(c.correlations ? { correlations: c.correlations } : {}) } : c)) };
+      return { ...doc, components: [...doc.components, { id: makeId(name, doc.components.map((c) => c.id)), ...data }] };
+    }
+    case "set_correlation":
+      return withCorrelation(doc, action.id, action.property, action.correlation);
     case "remove_component": {
       const { id } = action;
       return {
@@ -74,6 +127,7 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
         thermo: {
           ...doc.thermo,
           binary_parameters: (doc.thermo.binary_parameters ?? []).filter((p) => p.i !== id && p.j !== id),
+          ...(doc.thermo.henry_components ? { henry_components: doc.thermo.henry_components.filter((c) => c !== id) } : {}),
         },
         // Compositions that mention the component lose that entry; the engine then reports
         // fractions that no longer add up to 1 on the affected stream.
@@ -85,7 +139,9 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       };
     }
     case "set_package":
-      return { ...doc, thermo: { ...doc.thermo, package: action.package } };
+      return { ...doc, thermo: { ...doc.thermo, package: action.package, ...(action.henry ? { henry_components: action.henry } : {}) } };
+    case "set_henry":
+      return { ...doc, thermo: { ...doc.thermo, henry_components: action.components } };
     case "set_binary": {
       const matches = (p: BinaryParameter) =>
         p.name.toLowerCase() === action.name &&
@@ -93,6 +149,11 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       const others = (doc.thermo.binary_parameters ?? []).filter((p) => !matches(p));
       const param: BinaryParameter = { i: action.i, j: action.j, name: action.name, value: action.value, source: "user" };
       return { ...doc, thermo: { ...doc.thermo, binary_parameters: [...others, param] } };
+    }
+    case "set_parameters": {
+      const replaced = (p: BinaryParameter) => action.parameters.some((q) => q.name === p.name.toLowerCase() && samePair(p, q.i, q.j));
+      const others = (doc.thermo.binary_parameters ?? []).filter((p) => !replaced(p));
+      return { ...doc, thermo: { ...doc.thermo, binary_parameters: [...others, ...action.parameters] } };
     }
     case "clear_pair":
       return {
@@ -121,18 +182,38 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       };
     case "replace":
       return action.doc;
+    case "set_study": {
+      const { study: _old, ...rest } = doc;
+      return action.study ? { ...rest, study: action.study } : rest;
+    }
     case "set_economics":
       return { ...doc, economics: { ...doc.economics, ...action.input } };
     case "add_unit": {
       const def = unitDef(action.unitType);
       if (!def) return doc;
       const id = nextId(def.prefix, doc.units.map((u) => u.id));
-      return {
+      const added = {
         ...doc,
         units: [...doc.units, { id, type: action.unitType }],
-        layout: { ...doc.layout, [id]: { x: action.x, y: action.y } },
+        layout: { ...doc.layout, [id]: { x: action.x, y: action.y, ...(action.symbol ? { symbol: action.symbol } : {}) } },
       };
+      const line = nextId("S", doc.streams.map((s) => s.id), "");
+      const [inlet, outlet] = [def.inlets[0], def.outlets[0]];
+      if (action.after && inlet && canConnect(added, action.after, { unit: id, port: inlet })) {
+        return { ...added, streams: [...doc.streams, { id: line, from: action.after, to: { unit: id, port: inlet } }] };
+      }
+      const cut = doc.streams.find((s) => s.id === action.into);
+      if (cut && inlet && outlet) {
+        // The old stream keeps its number and its feed conditions and now ends at the new unit.
+        return { ...added, streams: [
+          ...doc.streams.map((s) => (s === cut ? { ...s, to: { unit: id, port: inlet } } : s)),
+          { id: line, from: { unit: id, port: outlet }, to: cut.to },
+        ] };
+      }
+      return added;
     }
+    case "paste":
+      return pasteUnits(doc, action.clip, action.offset).doc;
     case "remove_unit": {
       const { [action.id]: _gone, ...layout } = doc.layout ?? {};
       return {
@@ -143,7 +224,18 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       };
     }
     case "move_unit":
-      return { ...doc, layout: { ...doc.layout, [action.id]: { x: action.x, y: action.y } } };
+      return { ...doc, layout: { ...doc.layout, [action.id]: { ...doc.layout?.[action.id], x: action.x, y: action.y } } };
+    case "set_look": {
+      const index = doc.units.findIndex((u) => u.id === action.id);
+      if (index < 0) return doc;
+      const next: UnitLayout = { ...(doc.layout?.[action.id] ?? defaultPosition(index)) };
+      for (const name of ["symbol", "color"] as const) {
+        const value = action[name];
+        if (value === null) delete next[name];
+        else if (value !== undefined) next[name] = value;
+      }
+      return { ...doc, layout: { ...doc.layout, [action.id]: next } };
+    }
     case "set_label":
       return mapUnit(doc, action.id, (u) => {
         const { label: _old, ...rest } = u;
@@ -179,7 +271,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
     case "set_composition":
       return mapStreamState(doc, action.id, (st) => {
         const { mole_fractions: _old, ...rest } = st;
-        return action.fractions ? { ...rest, mole_fractions: action.fractions } : rest;
+        const flow = action.molar_flow ? { molar_flow: action.molar_flow } : {};
+        return action.fractions ? { ...rest, ...flow, mole_fractions: action.fractions } : rest;
       });
   }
 }

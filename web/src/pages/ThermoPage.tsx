@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useDraftText } from "@/components/useDraftText";
 import { cn } from "@/lib/utils";
-import { formatNumber, parseNumber } from "@/lib/format";
+import { parseNumber } from "@/lib/format";
 import { useEngine } from "@/engine/EngineProvider";
 import type { BinaryParameterRow } from "@/engine/bootstrap";
 import type { ThermoPackage } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { suggestPackage, maxPressure } from "@/thermo/suggest";
+import { HENRY_PACKAGES, HenryGases } from "@/thermo/HenryGases";
 import { ThermoSuggestion } from "@/thermo/ThermoSuggestion";
 
 /** Property methods offered in the demo; must match the reference engine's capabilities. */
@@ -17,6 +19,7 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
   { id: "PR", available: true },
   { id: "SRK", available: true },
   { id: "NRTL", available: true },
+  { id: "WILSON", available: true },
   { id: "UNIQUAC", available: true },
   { id: "UNIFAC", available: true },
   { id: "UNIFAC_DORTMUND", available: true },
@@ -25,6 +28,7 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
 
 const SOURCE_STYLE: Record<string, string> = {
   database: "bg-surface-muted text-muted",
+  estimated: "bg-surface-muted text-muted",
   user: "bg-accent-soft text-accent",
   missing: "bg-surface-muted text-warn",
 };
@@ -43,8 +47,8 @@ export function ThermoPage() {
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8">
       <h1 className="font-display text-2xl font-medium">{t("pages.thermo.title")}</h1>
 
-      {suggestion && <ThermoSuggestion suggestion={suggestion} current={pkg} missingPairs={missingPairs}
-        onUse={(id) => dispatch({ type: "set_package", package: id })} />}
+      {suggestion && <ThermoSuggestion suggestion={suggestion} current={pkg} henry={doc.thermo.henry_components ?? []} missingPairs={missingPairs}
+        onUse={(id, henry) => dispatch({ type: "set_package", package: id, ...(henry ? { henry } : {}) })} />}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{t("thermo.package_label")}</legend>
@@ -82,6 +86,7 @@ export function ThermoPage() {
         </div>
       </fieldset>
 
+      {HENRY_PACKAGES.includes(pkg) && doc.components.length > 1 && <HenryGases rows={rows} />}
       <BinaryParameters rows={rows} />
     </div>
   );
@@ -97,6 +102,12 @@ const COLUMNS: Partial<Record<ThermoPackage, Column[]>> = {
     { name: "nrtl_b", direction: "ji", label: "b_ji [K]", digits: 2 },
     { name: "nrtl_alpha", direction: "pair", label: "α_ij", digits: 4 },
   ],
+  WILSON: [
+    { name: "wilson_a", direction: "ij", label: "a_ij", digits: 4 },
+    { name: "wilson_a", direction: "ji", label: "a_ji", digits: 4 },
+    { name: "wilson_b", direction: "ij", label: "b_ij [K]", digits: 2 },
+    { name: "wilson_b", direction: "ji", label: "b_ji [K]", digits: 2 },
+  ],
   UNIQUAC: [
     { name: "uniquac_b", direction: "ij", label: "b_ij [K]", digits: 2 },
     { name: "uniquac_b", direction: "ji", label: "b_ji [K]", digits: 2 },
@@ -105,15 +116,16 @@ const COLUMNS: Partial<Record<ThermoPackage, Column[]>> = {
 
 /** Locale key with the package suffix for activity-coefficient methods (e.g. `_nrtl`). */
 function keyFor(base: string, pkg: ThermoPackage): string {
-  return pkg === "NRTL" || pkg === "UNIQUAC" ? `${base}_${pkg.toLowerCase()}` : base;
+  return pkg === "NRTL" || pkg === "WILSON" || pkg === "UNIQUAC" ? `${base}_${pkg.toLowerCase()}` : base;
 }
 
-type Pair = { a: string; b: string; cells: (BinaryParameterRow | undefined)[]; source: string };
+type Pair = { a: string; b: string; cells: (BinaryParameterRow | undefined)[]; source: string; reference?: string };
 
 /** Group engine rows by component pair; the pair's source is user > missing > database. */
 function pairs(rows: BinaryParameterRow[], columns: Column[]): Pair[] {
   const out: Pair[] = [];
   for (const row of rows) {
+    if (row.name.startsWith("henry_")) continue; // shown with the dissolved gases
     if (out.some((p) => (p.a === row.i && p.b === row.j) || (p.a === row.j && p.b === row.i))) continue;
     const [a, b] = [row.i, row.j];
     const cells = columns.map((c) =>
@@ -123,7 +135,7 @@ function pairs(rows: BinaryParameterRow[], columns: Column[]): Pair[] {
     );
     const sources = cells.map((c) => c?.source);
     const source = sources.includes("user") ? "user" : sources.includes("missing") ? "missing" : (sources[0] ?? "missing");
-    out.push({ a, b, cells, source });
+    out.push({ a, b, cells, source, reference: cells.find((c) => c?.reference)?.reference });
   }
   return out;
 }
@@ -176,6 +188,8 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
         <p className="text-sm text-muted">{t("thermo.binary_need_two")}</p>
       ) : !grouped ? (
         <p className="text-sm text-muted">{status.state === "failed" ? t("engine.failed") : t("thermo.binary_waiting")}</p>
+      ) : grouped.length === 0 ? (
+        <p className="text-sm text-muted">{t("thermo.henry.no_pairs")}</p>
       ) : (
         <>
           <table className="w-full overflow-hidden rounded-md border border-border bg-surface text-sm">
@@ -211,7 +225,7 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
                     );
                   })}
                   <td className="px-3 py-1">
-                    <span className={cn("rounded-sm px-1.5 py-0.5 text-xs", SOURCE_STYLE[p.source] ?? "bg-surface-muted text-muted")}>
+                    <span title={p.reference} className={cn("rounded-sm px-1.5 py-0.5 text-xs", SOURCE_STYLE[p.source] ?? "bg-surface-muted text-muted")}>
                       {t(`thermo.sources.${p.source}`)}
                     </span>
                   </td>
@@ -237,22 +251,23 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
   );
 }
 
-function ParamInput({ label, value, digits, lang, onSet }: {
+export function ParamInput({ label, value, digits, lang, onSet }: {
   label: string;
   value: number;
   digits: number;
   lang: string | undefined;
   onSet: (value: number) => void;
 }) {
-  const shown = formatNumber(value, lang, digits);
-  const [text, setText] = useState(shown);
-  useEffect(() => setText(shown), [shown]);
+  // Without thousands separators, which cannot be read back.
+  const show = (v: number) => v.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
+  const shown = show(value);
+  const [text, setText] = useDraftText(shown);
   const invalid = parseNumber(text) === null;
 
   const commit = () => {
     const parsed = parseNumber(text);
     if (parsed === null) return setText(shown);
-    if (formatNumber(parsed, lang, digits) !== shown) onSet(parsed);
+    if (show(parsed) !== shown) onSet(parsed);
   };
 
   return (

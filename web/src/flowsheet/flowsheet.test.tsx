@@ -51,7 +51,7 @@ describe("flowsheet page", () => {
     await user.click(within(palette).getByRole("button", { name: /^Feed$/ }));
     await user.click(within(palette).getByRole("button", { name: /^Flash$/ }));
     expect(currentDoc().units.map((u) => u.id)).toEqual(["FEED-1", "F-1"]);
-    expect(within(palette).getByRole("button", { name: /Pump/ })).toBeEnabled();
+    expect(within(palette).getByRole("button", { name: /^Pump$/ })).toBeEnabled();
     await waitFor(() => expect(screen.getByText("F-1")).toBeInTheDocument());
   });
 

@@ -2,12 +2,23 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type Selection = { kind: "unit" | "stream"; id: string } | null;
 
-const SelectionContext = createContext<{ selection: Selection; setSelection: (s: Selection) => void } | null>(null);
+/** Tabs of the settings window; without one the window opens on what is special to the unit. */
+export type SettingsTab = "inputs" | "specific" | "results" | "drawing";
+export type SettingsTarget = NonNullable<Selection> & { tab?: SettingsTab };
+
+const SelectionContext = createContext<{
+  selection: Selection;
+  setSelection: (s: Selection) => void;
+  /** The unit or stream whose settings window is open (T169). */
+  settings: SettingsTarget | null;
+  setSettings: (s: SettingsTarget | null) => void;
+} | null>(null);
 
 /** The selected unit or stream, shared so that results and issue lists can point at the canvas. */
 export function SelectionProvider({ children }: { children: ReactNode }) {
   const [selection, setSelection] = useState<Selection>(null);
-  return <SelectionContext.Provider value={{ selection, setSelection }}>{children}</SelectionContext.Provider>;
+  const [settings, setSettings] = useState<SettingsTarget | null>(null);
+  return <SelectionContext.Provider value={{ selection, setSelection, settings, setSettings }}>{children}</SelectionContext.Provider>;
 }
 
 export function useSelection() {

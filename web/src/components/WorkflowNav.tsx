@@ -1,29 +1,33 @@
 import { useTranslation } from "react-i18next";
+import { ChartSpline, FlaskConical, Network, TableProperties, Thermometer } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { STEPS, type Step } from "@/steps";
 
-interface WorkflowNavProps {
-  current: Step;
-  onChange: (step: Step) => void;
-}
+const ICON = { flowsheet: Network, components: FlaskConical, thermo: Thermometer, results: TableProperties, analysis: ChartSpline };
 
 /**
- * Flowsheet · Components · Thermodynamics · Results (T104). The canvas is home; the other
- * views are one click away. The current view is the only element in the accent colour.
+ * The views of a case (T104): the canvas is home, the others are one click away. A list or a strip of
+ * icons at the foot of the left pane (T170); a row in narrow windows, which have no left pane.
  */
-export function WorkflowNav({ current, onChange }: WorkflowNavProps) {
+export function WorkflowNav({ current, onChange, layout }: {
+  current: Step;
+  onChange: (step: Step) => void;
+  layout: "list" | "rail" | "row";
+}) {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
   const badge: Partial<Record<Step, string>> = {
     components: String(doc.components.length),
     thermo: doc.thermo.package,
   };
+  const row = layout === "row";
 
   return (
-    <nav aria-label={t("shell.steps_label")}>
-      <ol className="flex items-center gap-1">
+    <nav aria-label={t("shell.steps_label")} className={cn("shrink-0", row ? "h-full" : "border-t border-border-strong bg-surface-muted")}>
+      <ol className={cn("flex", row ? "h-full items-stretch" : "flex-col py-1")}>
         {STEPS.map((step) => {
+          const Icon = ICON[step];
           const active = step === current;
           return (
             <li key={step}>
@@ -31,18 +35,18 @@ export function WorkflowNav({ current, onChange }: WorkflowNavProps) {
                 href={`#/${step}`}
                 data-tour={step}
                 aria-current={active ? "page" : undefined}
+                aria-label={layout === "rail" ? t(`steps.${step}`) : undefined}
+                title={layout === "rail" ? t(`steps.${step}`) : undefined}
                 onClick={() => onChange(step)}
-                className={cn(
-                  "flex items-center gap-1.5 whitespace-nowrap rounded-sm px-1.5 py-1 text-sm lg:px-2 no-underline transition-colors",
-                  active
-                    ? "bg-accent-soft font-medium text-accent"
-                    : "text-muted hover:bg-surface-muted hover:text-text",
-                )}
+                className={cn("flex items-center gap-2 whitespace-nowrap text-sm no-underline",
+                  row ? "h-full border-b-2 px-2.5" : "h-8 border-l-[3px]", layout === "list" && "px-3", layout === "rail" && "justify-center pr-[3px]",
+                  row
+                    ? active ? "border-chrome-accent bg-chrome-raised font-medium text-chrome-text" : "border-transparent text-chrome-muted hover:text-chrome-text"
+                    : active ? "border-accent bg-accent-soft font-medium text-text" : "border-transparent text-text hover:bg-surface")}
               >
-                {t(`steps.${step}`)}
-                {badge[step] && (
-                  <span className="num hidden rounded-sm bg-surface-muted px-1 text-[11px] text-muted lg:inline">{badge[step]}</span>
-                )}
+                <Icon aria-hidden className={cn("size-4 shrink-0", !row && (active ? "text-accent" : "text-muted"))} />
+                {layout !== "rail" && t(`steps.${step}`)}
+                {layout === "list" && badge[step] && <span className="num ml-auto text-xs text-muted">{badge[step]}</span>}
               </a>
             </li>
           );

@@ -8,6 +8,8 @@ import type { EngineIssue } from "@/engine/bootstrap";
 import { issueText } from "@/flowsheet/SidePanel";
 import { formatNumber } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
+import { balanceTable } from "@/results/balance";
+import { propertyRows } from "@/results/streamProperties";
 import type { RunResults } from "@/state/RunProvider";
 
 export interface Units {
@@ -29,8 +31,9 @@ export interface ReportModel {
   components: Table;
   streams: Table;
   units: { id: string; type: string; table: Table }[];
+  balance?: Table;
   issues: string[];
-  labels: Record<"components" | "flowsheet" | "streams" | "units" | "issues" | "no_issues", string>;
+  labels: Record<"components" | "flowsheet" | "streams" | "units" | "balance" | "issues" | "no_issues", string>;
 }
 
 export function buildReport(doc: Flowsheet, results: RunResults, issues: EngineIssue[], t: TFunction,
@@ -45,6 +48,8 @@ export function buildReport(doc: Flowsheet, results: RunResults, issues: EngineI
       [t(`flowsheet.specs.${f}`), units.unit(f), ...ids.map((id) => q(f, results.streams[id][f]?.value))]),
     [t("flowsheet.specs.vapor_fraction"), "–", ...ids.map((id) => frac(results.streams[id].vapor_fraction?.value))],
     ...doc.components.map((c) => [`x ${c.name}`, "–", ...ids.map((id) => frac(results.streams[id].mole_fractions?.[c.id]))]),
+    ...propertyRows(results.streams, doc.components).map((r) => [t(`properties.${r.key}`, { name: r.component?.name }),
+      r.quantity ? units.unit(r.quantity) : "–", ...ids.map((id) => (r.quantity ? q(r.quantity, r.value(id)) : frac(r.value(id))))]),
   ];
 
   const unitName = (name: string) =>
@@ -65,7 +70,7 @@ export function buildReport(doc: Flowsheet, results: RunResults, issues: EngineI
     disclaimer: t("app.disclaimer"),
     components: {
       head: [t("components.name"), t("components.cas"), t("components.formula")],
-      rows: doc.components.map((c) => [c.name, c.cas ?? t("components.assay_cut"), c.formula ?? "–"]),
+      rows: doc.components.map((c) => [c.name, c.cas ?? t(c.user ? "components.user_defined" : "components.assay_cut"), c.formula ?? "–"]),
     },
     streams: { head: [t("flowsheet.stream"), t("results.unit_col"), ...ids], rows: streamRows },
     units: Object.entries(results.units).map(([id, values]) => ({
@@ -76,10 +81,11 @@ export function buildReport(doc: Flowsheet, results: RunResults, issues: EngineI
         rows: Object.entries(values).map(([name, v]) => [unitName(name), q(name, v.value), units.unit(name)]),
       },
     })),
+    balance: results.balance && balanceTable(results.balance, t, units, lang),
     issues: issues.map((i) => issueText(t, i)),
     labels: {
       components: t("report.components"), flowsheet: t("report.flowsheet"), streams: t("results.stream_table"),
-      units: t("results.unit_results"), issues: t("results.messages"), no_issues: t("report.no_issues"),
+      units: t("results.unit_results"), balance: t("balance.title"), issues: t("results.messages"), no_issues: t("report.no_issues"),
     },
   };
 }

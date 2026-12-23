@@ -8,12 +8,25 @@ Status: model-level validation done for the demo units. Process-level validation
 plant against the maintainer's CHEMCAD case, and two published CHEMCAD stream tables (cumene,
 DME) — all below.
 
+## Validation Center (T315)
+
+The cases with an independent published reference are data files in [`validation/`](../validation/README.md). They are solved in the tests, summarised in each pull request, and can be run in the app under **Analysis → Validation Center**, which shows the current error of every value. The first 19 cases compare 313 values: measured vapour–liquid equilibria (seven data sets, up to five property methods each), the IAPWS-IF97 verification values, a water–gas shift correlation, three plants from CHEMCAD and Turton, and six textbook examples. 14 values lie outside their limits and are explained as known gaps:
+
+- **Propane and n-butane, vapour composition (9 values).** The calculated pressures agree within 2.2 %. At 273.15 K the measured vapour is not consistent with the measured pressures of an almost ideal mixture, so the analysis is suspected and not the model.
+- **HDA plant, streams 17 and 25 (2 values).** Dissolved hydrogen and methane, see below.
+- **DME plant, streams 7 and 8 (3 values).** Estimated binary parameters, see below.
+
+The tables below also list checks that are not in the Validation Center, such as balances and exact solutions. Numbers in them were noted when each check was written; the Validation Center shows today's.
+
 ## Thermodynamics
 
 | Case | Reference | Quantity | ε | Test |
 |---|---|---|---|---|
 | Benzene–toluene flash, Ideal | Raoult + Antoine (Felder & Rousseau, Table B.4), Rachford–Rice | vapour fraction, y | 0.01, 0.003 abs. | `test_reference_adapter.py::test_ideal_flash_matches_raoult_hand_calculation` |
 | Pure benzene, toluene, PR and SRK | NIST WebBook normal boiling points | T_b | 1.5 K | `test_pure_component_boiling_point` |
+| Nitrogen in hexane, heptane, octane, benzene and toluene, 25 °C, PR and SRK | Battino, Rettich & Tominaga, J. Phys. Chem. Ref. Data 13 (1984) 563 | dissolved mole fraction | 35 % (up to 100 % off with k_ij = 0) | `test_cubic_kij.py::test_nitrogen_solubility_is_closer_than_with_zero` |
+| Azeotropes of acetone–hexane, ethyl acetate–cyclohexane and 2-propanol–hexane, 1 atm, estimated NRTL, Wilson and UNIQUAC parameters | CRC and Lange's Handbook, as listed in Wikipedia, "Azeotrope tables" | temperature; mole fraction | 1.3 K; 0.05 | `test_activity_estimates.py::test_azeotropes_of_pairs_without_data` |
+| Nitrogen in hexane, heptane, octane, benzene and toluene, 25 °C, estimated Henry's law constants | Battino, Rettich & Tominaga (1984) | dissolved mole fraction | 35 % | `test_henry.py::test_nitrogen_in_organic_solvents_is_estimated` |
 | Methanol–water, NRTL, 1 atm | Experimental VLE (Perry's Handbook) at x = 0.1, 0.3, 0.5, 0.8 | T, y | 0.7 K, 0.02 | `test_nrtl.py::test_methanol_water_matches_experiment` |
 | Ethanol–water, NRTL | Azeotrope 78.15 °C at x = 0.894 (CRC) | T, direction of y − x | 0.6 K | `test_ethanol_water_minimum_boiling_azeotrope` |
 | Methanol–water, UNIQUAC, 1 atm | Same data; engine 87.49 / 77.94 / 73.01 / 67.60 °C vs 87.7 / 78.0 / 73.1 / 67.6 °C | T, y | 0.7 K, 0.02 | `test_uniquac.py::test_methanol_water_uniquac_matches_experiment` |
@@ -22,7 +35,7 @@ DME) — all below.
 
 ## Petroleum assay cuts
 
-Run `python -m opd_engine.assay assay.json` with the Reference dependencies installed.
+In the app, use **Analysis → Petroleum cuts**. Outside it, run `python -m opd_engine.assay assay.json` with the Reference dependencies installed.
 The input has a `basis` of `TBP` or `ASTM_D86`, a `curve` of pairs of cumulative
 liquid volume fraction and temperature in K, a list of `cut_boundaries` and
 `specific_gravity` as a bulk value or one 60 °F value per cut. For example:
@@ -181,6 +194,14 @@ all three outlets and checks closure for every component.
 | Heat exchanger | Duty from both sides; LMTD and UA definitions | duty, LMTD | 1e-6 rel. | `test_heat_exchanger…` |
 | HX zones, isothermal condensing side | Classic LMTD is exact for a constant hot temperature | UA | 0.5 % | `test_heat_exchanger_zones.py::test_isothermal_condensing_side_matches_lmtd` |
 | HX zones, desuperheat–condense–subcool | Grid independence (1 zone + phase boundaries vs 100 zones) | UA | 0.2 % | `test_phase_change_zoned_ua_is_grid_independent…` |
+| HX, co-current | ε–NTU relation for parallel flow (Kays and London), nitrogen on both sides | effectiveness at NTU 0.5, 1.5, 4 | 0.003 abs. | `test_heat_exchanger_co_current.py` |
+| Packing, mass transfer | Onda et al. (1968) for SO₂, air and water on 38 mm saddles, by hand | wetted area, k_L, k_G | 0.1 % | `test_mass_transfer.py::test_onda` |
+| Packing, distillation | Rejl et al. (2006): methanol–ethanol, 25 mm Pall rings, HETP 0.39–0.47 m | HETP | calculated value is 40–60 % of the measured one | `test_mass_transfer.py::test_distillation_is_optimistic` |
+| Rate-based packed column | HETP from transfer units over the same heights (independent calculation); component balance at every height; halving the segments | product mole fractions | 0.002; 2e-5; error falls by 4 | `test_rate_column.py` |
+| Dynamic flowsheet | Exact first-order lags, one and two in series; steady solution of the changed HDA loop | outlet flow; recycle flow and temperature | 1e-9 and 1e-3; 2e-4 | `test_dynamics.py` |
+| Membrane, well mixed | Geankoplis, example 13.4-1 (oxygen from air, stage cut 0.2) | y, x; area | 5e-4; 0.5 % | `test_separation.py::test_mixed_module_matches_geankoplis` |
+| Adsorber, linear isotherm | Exact solution of Anzelius for N = 2, 20 and 150 | c/c₀ at the outlet | 0.002 abs. | `test_separation.py::test_linear_isotherm_matches_the_exact_solution` |
+| Crystalliser, filter, dryer | Geankoplis, examples 12.11-1, 14.2-2 and 9.6-3 | crystals; time; wet bulb and rate | 0.2 %; 1 %; 0.3 K and 1 % | `test_solids.py` |
 | HX internal pinch | Hand balance at the steam dew point, ideal-gas cp of steam and N2 (NIST Shomate) | minimum approach | 0.3 K | `test_internal_pinch_at_dew_point_matches_hand_balance` |
 | HX rating with phase change | Rated UA reproduces the design duty | duty | 1e-6 rel. | `test_rating_reproduces_phase_change_design` |
 | Shell-and-tube, tube side | Hand calculation, Dittus–Boelter + OU friction/return-loss model, NIST water at 300 K | v, Re, h_t, ΔP_t | 0.5 %, 1 %, 3 %, 1 % | `test_shell_and_tube.py::test_tube_side…` |
@@ -236,13 +257,13 @@ Example `dme-unit-200-validation` (NRTL). Test: `test_literature_cases.py`.
 | Same with NRTL (ideal-gas vapour enthalpy) | 365.65 °C | 376.0 °C | +10.4 K | not tested — use an EOS for gas-phase reactors |
 | Stream 11 (let-down to 6.91 atm) | 138.82 °C, VF 0.046 | 138.93 °C, VF 0.025 | +0.1 K | 0.3 K, 0.03 |
 | Stream 14 (let-down to 1.09 atm) | 80.93 °C, VF 0.14 | 80.66 °C, VF 0.10 | −0.3 K | 0.5 K, 0.05 |
-| Stream 7 VF (135.19 °C, 14.9 atm) | 0.50 | 0.41 | −0.09 | **known gap** |
-| Stream 8 (let-down to 10.26 atm) | 125.56 °C, VF 0.53 | 121.3 °C, VF 0.44 | −4.2 K | **known gap** |
+| Stream 7 VF (135.19 °C, 14.9 atm) | 0.50 | 0.55 | +0.05 | **known gap** |
+| Stream 8 (let-down to 10.26 atm) | 125.56 °C, VF 0.53 | 123.0 °C, VF 0.57 | −2.6 K | **known gap** |
 
 Known gap: the ChemSep NRTL table shipped with `thermo` has no DME–methanol and DME–water
-pairs, so the engine treats them as ideal (warning `missing_binary_parameter`). Streams 7–8
-contain 39 % DME, so their phase split is off; enter literature NRTL parameters for these pairs
-on the Thermodynamics page to close it.
+pairs, so the engine estimates them from UNIFAC (D121). That reduced the earlier deviation of
+the ideal assumption, but streams 7–8 contain 39 % DME and their phase split is still off; enter
+fitted NRTL parameters for these pairs on the Thermodynamics page to close it.
 
 ### HDA plant — maintainer's CHEMCAD 8.1 case (SRK)
 

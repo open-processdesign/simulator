@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { EXAMPLES } from "@/examples";
+import { useDocuments } from "@/state/Documents";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useSelection } from "@/state/SelectionProvider";
 
@@ -24,6 +25,9 @@ export const TOUR_STEPS: TourStep[] = [
   { key: "results", target: "results", view: "results" },
 ];
 
+// The example opens in a tab of its own when there is work, which mounts a new Tour; this hands the first step over.
+let handedOver = false;
+
 function remember(value: "done" | "skipped") {
   try { window.localStorage.setItem(TOUR_KEY, value); } catch { /* storage blocked */ }
 }
@@ -35,11 +39,13 @@ function seen(): boolean {
 export function Tour() {
   const { t } = useTranslation();
   const { doc, dispatch, readOnly } = useFlowsheet();
+  const documents = useDocuments();
   const { setSelection } = useSelection();
   // -1: welcome card; 0…n-1: steps; null: hidden.
-  const [step, setStep] = useState<number | null>(() =>
+  const [step, setStep] = useState<number | null>(() => handedOver ? 0 :
     !seen() && doc.units.length === 0 && !readOnly && !doc.assignment && !window.location.hash.includes("share=") ? -1 : null);
 
+  useEffect(() => { handedOver = false; }, []);
   useEffect(() => {
     const start = () => setStep(-1);
     window.addEventListener(START_TOUR, start);
@@ -65,6 +71,11 @@ export function Tour() {
   const begin = () => {
     const example = EXAMPLES.find((e) => e.file === EXAMPLE);
     const hasWork = doc.components.length > 0 || doc.units.length > 0;
+    if (example && hasWork && documents) {
+      handedOver = true;
+      documents.open([structuredClone(example.doc)]);
+      return;
+    }
     if (example && (!hasWork || window.confirm(t("file.confirm_replace", { name: doc.name })))) {
       dispatch({ type: "replace", doc: structuredClone(example.doc) });
       setSelection(null);
@@ -75,7 +86,7 @@ export function Tour() {
   if (step === null) return null;
   const last = step === TOUR_STEPS.length - 1;
   return (
-    <section role="dialog" aria-modal="false" aria-labelledby="tour-title"
+    <section data-welcome={step === -1 && doc.units.length > 0} role="dialog" aria-modal="false" aria-labelledby="tour-title"
       className="fixed bottom-12 right-4 z-50 flex w-80 flex-col gap-2 rounded-md border border-border bg-surface p-4 text-sm shadow-[var(--opd-shadow)]">
       {step === -1 ? (
         <>

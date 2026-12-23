@@ -1,0 +1,25 @@
+{
+  "id": "ethanol-water-1atm",
+  "order": 20,
+  "group": "vle",
+  "title": {"en": "Ethanol and water at 101.3 kPa", "tr": "101,3 kPa'da etanol ve su"},
+  "source": {
+    "kind": "experiment",
+    "text": "Lai, Lin and Tu, J. Chem. Thermodyn. 68 (2014) 13–19",
+    "url": "https://doi.org/10.1016/j.jct.2013.08.020",
+    "data": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2013.08.020.html"
+  },
+  "kind": "bubble",
+  "components": [{"id": "ethanol", "name": "Ethanol", "cas": "64-17-5"}, {"id": "water", "name": "Water", "cas": "7732-18-5"}],
+  "models": ["NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"],
+  "fixed": {"pressure": {"value": 101.3, "unit": "kPa"}},
+  "units": {"temperature": "K"},
+  "tolerances": {"temperature": 1.0, "y": 0.02},
+  "points": [
+    {"x": {"ethanol": 0.1, "water": 0.9}, "temperature": 359.79, "y": {"ethanol": 0.436}},
+    {"x": {"ethanol": 0.292, "water": 0.708}, "temperature": 354.88, "y": {"ethanol": 0.585}},
+    {"x": {"ethanol": 0.501, "water": 0.499}, "temperature": 353.06, "y": {"ethanol": 0.648}},
+    {"x": {"ethanol": 0.749, "water": 0.251}, "temperature": 351.67, "y": {"ethanol": 0.781}},
+    {"x": {"ethanol": 0.899, "water": 0.101}, "temperature": 351.33, "y": {"ethanol": 0.898}}
+  ]
+}

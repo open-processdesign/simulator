@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
+import { useDocuments } from "@/state/Documents";
 import { EXAMPLES } from "@/examples";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
@@ -13,6 +14,7 @@ import { START_TOUR } from "@/tour/Tour";
 /** File menu: new, open, save, and the example gallery. Files are OPD JSON (`.opd.json`). */
 export function FileMenu() {
   const { t } = useTranslation();
+  const documents = useDocuments();
   const { doc, dispatch } = useFlowsheet();
   const { setSelection } = useSelection();
   const [open, setOpen] = useState(false);
@@ -35,6 +37,11 @@ export function FileMenu() {
   }, [open]);
 
   const replace = (next: Flowsheet) => {
+    if (documents) {
+      documents.open([next]);
+      setOpen(false);
+      return;
+    }
     const hasWork = doc.components.length > 0 || doc.units.length > 0;
     if (hasWork && !window.confirm(t("file.confirm_replace", { name: doc.name }))) return;
     dispatch({ type: "replace", doc: next });
@@ -44,6 +51,13 @@ export function FileMenu() {
   };
 
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    if (documents) {
+      const files = Array.from(e.target.files ?? []);
+      e.target.value = "";
+      setOpen(false);
+      await documents.importFiles(files);
+      return;
+    }
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
@@ -60,19 +74,19 @@ export function FileMenu() {
   const item = "w-full rounded-sm px-3 py-1.5 text-left text-sm hover:bg-surface-muted";
 
   return (
-    <div ref={root} className="relative">
+    <div ref={root} className="relative shrink-0">
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1 rounded-sm px-2 py-1 text-sm text-muted hover:bg-surface-muted hover:text-text"
+        className="flex h-full items-center gap-1 bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover"
       >
         {t("file.menu")}
         <ChevronDown aria-hidden className="size-3.5" />
       </button>
       {open && (
-        <div role="menu" aria-label={t("file.menu")} className="absolute left-0 top-9 z-50 w-72 rounded-md border border-border bg-surface p-1 shadow-[var(--opd-shadow)]">
+        <div role="menu" aria-label={t("file.menu")} className="absolute left-0 top-full z-50 max-h-[80vh] w-72 overflow-y-auto rounded-md border border-border bg-surface p-1 text-text shadow-[var(--opd-shadow)]">
           <button role="menuitem" type="button" className={item} onClick={() => replace(emptyFlowsheet(t("file.untitled")))}>{t("file.new")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => fileInput.current?.click()}>{t("file.open")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { downloadDocument(doc); setOpen(false); }}>{t("file.save")}</button>
@@ -89,7 +103,7 @@ export function FileMenu() {
         </div>
       )}
       {sharing && <SharePanel onClose={() => setSharing(false)} />}
-      <input ref={fileInput} type="file" accept=".json,application/json" className="hidden" aria-label={t("file.open")} onChange={onFile} />
+      <input ref={fileInput} multiple={!!documents} type="file" accept=".json,application/json" className="hidden" aria-label={t("file.open")} onChange={onFile} />
       {error && (
         <p role="alert" className="absolute left-0 top-9 z-50 w-72 rounded-md border border-error bg-surface p-2 text-xs text-error">
           {error}
@@ -112,7 +126,7 @@ export function ProcessName() {
       defaultValue={doc.name}
       onBlur={(e) => dispatch({ type: "set_name", name: e.target.value })}
       onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-      className="w-24 min-w-0 truncate rounded-sm lg:w-44 border border-transparent bg-transparent px-1.5 py-0.5 text-sm text-muted hover:border-border focus:border-border-strong focus:text-text"
+      className="w-full min-w-0 max-w-sm truncate rounded-sm text-center border border-transparent bg-transparent px-1.5 py-0.5 text-sm text-chrome-muted hover:border-chrome-raised focus:border-chrome-muted focus:text-chrome-text"
     />
   );
 }

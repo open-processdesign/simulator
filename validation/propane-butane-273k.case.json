@@ -1,0 +1,43 @@
+{
+  "id": "propane-butane-273k",
+  "order": 10,
+  "group": "vle",
+  "title": {"en": "Propane and n-butane at 273.15 K", "tr": "273,15 K'de propan ve n-bütan"},
+  "source": {
+    "kind": "experiment",
+    "text": "Seong, Yoo and Lim, J. Chem. Eng. Data 53 (2008) 2783–2786",
+    "url": "https://doi.org/10.1021/je800377b",
+    "data": "https://trc.nist.gov/ThermoML/10.1021/je800377b.html"
+  },
+  "kind": "bubble",
+  "components": [{"id": "propane", "name": "Propane", "cas": "74-98-6"}, {"id": "butane", "name": "n-Butane", "cas": "106-97-8"}],
+  "models": ["PR", "SRK"],
+  "fixed": {"temperature": {"value": 273.15, "unit": "K"}},
+  "units": {"pressure": "kPa"},
+  "tolerances": {"pressure": 0.05, "y": 0.02},
+  "points": [
+    {"x": {"propane": 0.113, "butane": 0.887}, "pressure": 144, "y": {"propane": 0.3}},
+    {"x": {"propane": 0.27, "butane": 0.73}, "pressure": 203, "y": {"propane": 0.563}},
+    {"x": {"propane": 0.543, "butane": 0.457}, "pressure": 302, "y": {"propane": 0.773}},
+    {"x": {"propane": 0.727, "butane": 0.273}, "pressure": 370, "y": {"propane": 0.887}},
+    {"x": {"propane": 0.912, "butane": 0.088}, "pressure": 442, "y": {"propane": 0.97}}
+  ],
+  "gaps": [
+    {
+      "model": "PR",
+      "quantity": "y",
+      "note": {
+        "en": "Calculated pressures agree, but the measured vapour holds more butane than these pressures allow. At x = 0.543 its partial pressure would be 68.6 kPa, 46 % above Raoult's law, in a mixture that is almost ideal. The vapour analysis is the likely cause, not the model.",
+        "tr": "Hesaplanan basınçlar uyuyor, ama ölçülen buharda bu basınçların izin verdiğinden daha çok bütan var. x = 0,543'te bütanın kısmi basıncı 68,6 kPa olurdu; neredeyse ideal bir karışımda Raoult yasasının %46 üstü. Olası neden model değil, buhar analizidir."
+      }
+    },
+    {
+      "model": "SRK",
+      "quantity": "y",
+      "note": {
+        "en": "Calculated pressures agree, but the measured vapour holds more butane than these pressures allow. At x = 0.543 its partial pressure would be 68.6 kPa, 46 % above Raoult's law, in a mixture that is almost ideal. The vapour analysis is the likely cause, not the model.",
+        "tr": "Hesaplanan basınçlar uyuyor, ama ölçülen buharda bu basınçların izin verdiğinden daha çok bütan var. x = 0,543'te bütanın kısmi basıncı 68,6 kPa olurdu; neredeyse ideal bir karışımda Raoult yasasının %46 üstü. Olası neden model değil, buhar analizidir."
+      }
+    }
+  ]
+}

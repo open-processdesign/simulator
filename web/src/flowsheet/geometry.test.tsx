@@ -39,4 +39,17 @@ describe("shell-and-tube geometry editor", () => {
     await user.click(screen.getByRole("checkbox", { name: "Use a shell-and-tube geometry" }));
     expect(geometry()).toBeNull();
   });
+
+  it("sets the flow direction (T159D2)", async () => {
+    const user = userEvent.setup();
+    const doc: Flowsheet = { ...emptyFlowsheet("t"), units: [{ id: "E-1", type: "heat_exchanger", specs: {} }] };
+    function Flow() {
+      return <output data-testid="flow">{String(useFlowsheet().doc.units[0].options?.flow)}</output>;
+    }
+    renderWithApp(<><SidePanel selection={{ kind: "unit", id: "E-1" }} issues={null} onDeleted={() => {}} /><Flow /></>, doc);
+    const choice = screen.getByRole("combobox", { name: "Flow direction" });
+    expect(choice).toHaveValue("counter_current");
+    await user.selectOptions(choice, "Co-current");
+    expect(screen.getByTestId("flow")).toHaveTextContent("co_current");
+  });
 });

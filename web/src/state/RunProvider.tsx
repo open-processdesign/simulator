@@ -1,10 +1,16 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
-import type { Flowsheet, StreamState, Quantity, StudyVariable } from "@/opd/types";
+import type { Flowsheet, StreamResult, Quantity, StudyVariable } from "@/opd/types";
 
 export interface StudyResults {
   adjustments: { input: StudyVariable; output: StudyVariable; value: Quantity; observed: Quantity }[];
+  formulas?: { id: string; value: Quantity }[];
+  optimum?: {
+    goal: "minimize" | "maximize"; evaluations: number; failed: number; active_constraints: number;
+    variables: { input: StudyVariable; value: Quantity; at_bound: "lower" | "upper" | null }[];
+    objective: { output: StudyVariable; value: number };
+  };
   sensitivity?: {
     input: StudyVariable;
     outputs: StudyVariable[];
@@ -18,13 +24,21 @@ export interface RunResults {
   engine_version: string;
   converged: boolean;
   timestamp?: string;
-  streams: Record<string, StreamState>;
+  streams: Record<string, StreamResult>;
   units: Record<string, Record<string, Quantity>>;
+  /** Material and energy balance check (T146). */
+  balance?: Balance;
   /** Values along a unit, e.g. per column stage (optional). */
   profiles?: Record<string, Profile>;
   study?: StudyResults;
   /** How the engine solved each unit, step by step (optional, T130). */
   traces?: Record<string, Trace>;
+}
+
+export interface Balance {
+  overall: Record<string, Quantity>;
+  components: Record<string, Record<string, Quantity>>;
+  units: Record<string, Record<string, Quantity>>;
 }
 
 export interface TraceStep {
@@ -55,11 +69,13 @@ export function runInput(doc: Flowsheet): string {
   return JSON.stringify(rest);
 }
 
+export type RunOutcome = "solved" | "failed";
+
 interface RunContextValue {
   run: RunState;
   /** True when the document changed since the last run. */
   stale: boolean;
-  start: () => Promise<void>;
+  start: () => Promise<RunOutcome>;
 }
 
 const RunContext = createContext<RunContextValue | null>(null);
@@ -70,16 +86,18 @@ export function RunProvider({ children }: { children: ReactNode }) {
   const { client, status } = useEngine();
   const [run, setRun] = useState<RunState>({ state: "idle" });
 
-  const start = useCallback(async () => {
-    if (!client || status.state !== "ready") return;
+  const start = useCallback(async (): Promise<RunOutcome> => {
+    if (!client || status.state !== "ready") return "failed";
     const input = runInput(doc);
     setRun({ state: "running" });
     try {
       const { result, ms } = await client.simulate(doc);
       const results = result.converged ? (result.document.results as RunResults) : null;
       setRun({ state: "done", converged: result.converged, results, issues: result.issues, ms, input });
+      return result.converged ? "solved" : "failed";
     } catch (error) {
       setRun({ state: "failed", error: String(error) });
+      return "failed";
     }
   }, [client, status.state, doc]);
 

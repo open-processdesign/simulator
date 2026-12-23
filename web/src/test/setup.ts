@@ -1,6 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
+
+// Rendering the whole app takes longer than the default 1 s on a busy CI machine; the wait still
+// ends as soon as the element is there.
+configure({ asyncUtilTimeout: 4000 });
 
 afterEach(() => {
   cleanup();
@@ -9,6 +13,7 @@ afterEach(() => {
 
 // jsdom lacks the layout APIs React Flow uses; minimal stand-ins for tests.
 if (typeof window !== "undefined") {
+  window.innerWidth = 1440; // a desktop window; jsdom starts at 1024, which has no side panes
   class ResizeObserverStub {
     observe() {}
     unobserve() {}

@@ -19,6 +19,8 @@ export function fakeEngine(validate: (doc: Flowsheet) => EngineIssue[] = () => [
     onProgress: () => {},
     terminate: () => {},
     simulate: () => Promise.reject(new Error("not used")),
+    calculate: () => Promise.reject(new Error("not used")),
+    componentProperties: async () => [],
     binaryParameters: async (doc) => {
       const { components, thermo } = doc as Flowsheet;
       if (thermo.package === "NRTL") {

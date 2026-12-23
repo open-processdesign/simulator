@@ -1,0 +1,171 @@
+"""Validation Center: solve a benchmark case and compare it with its published values (T315).
+
+A case is a data file in `validation/` (the format is described in `validation/README.md`). Its
+reference values are written as printed in the source, in the source's units; the engine's
+answer is converted to them, so that a row can be checked against the publication directly.
+
+    {"kind": "bubble", "components": [...], "models": ["PR", ...], "fixed": {"temperature" | "pressure": quantity},
+     "points": [{"x": {id: fraction}, "temperature" | "pressure": number, "y": {id: fraction}}],
+     "units": {"temperature" | "pressure": unit}, "tolerances": {"temperature" | "pressure": number, "y": number}}
+    {"kind": "flowsheet", "example": file name | "document": {...}, "package": optional, "checks": [...]}
+    {"kind": "calculation", "calculation": name in runtime, "document": optional, "request": {...}, "checks": [...]}
+
+A check is {"label": {"en", "tr"}, "path": "streams.S9.molar_flow", "times" and "per": optional paths of
+a factor and a divisor, "reference", "unit", "tolerance", "relative": optional, "gap": optional {"en", "tr"}}.
+A tolerance is a difference in kelvin for temperatures, a difference for fractions (unit "1") unless
+`relative` is set, and relative for everything else.
+
+A `gap` explains a deviation that is known and larger than the tolerance. It is reported, never
+hidden; when the engine gets better and the row passes, the status says so and the note must go.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Any
+
+# Factor and offset to SI. Relative and absolute comparison do not need more than this.
+_UNITS: dict[str, tuple[float, float]] = {
+    "1": (1.0, 0.0), "K": (1.0, 0.0), "degC": (1.0, 273.15), "Pa": (1.0, 0.0), "kPa": (1e3, 0.0), "bar": (1e5, 0.0),
+    "mol/s": (1.0, 0.0), "kmol/h": (1 / 3.6, 0.0), "kg/s": (1.0, 0.0), "kg/h": (1 / 3600, 0.0), "kg": (1.0, 0.0),
+    "W": (1.0, 0.0), "kW": (1e3, 0.0), "MJ/h": (1e6 / 3600, 0.0), "hp": (745.69987, 0.0),
+    "MMBtu/h": (1055.05585262e6 / 3600, 0.0), "m2": (1.0, 0.0), "s": (1.0, 0.0),
+    "kg/(m2*h)": (1 / 3600, 0.0), "m3/kg": (1.0, 0.0), "kJ/kg": (1e3, 0.0), "kJ/(kg*K)": (1e3, 0.0),
+}
+_ABSOLUTE = {"1", "K", "degC"}
+_CALCULATIONS = {"evaporator": False, "separation": True, "solids": True}  # does it take a document?
+
+
+class CaseError(ValueError):
+    """The case cannot be solved or is not written correctly."""
+
+
+def _to_unit(si: float, unit: str) -> float:
+    factor, offset = _UNITS[unit]
+    return (si - offset) / factor
+
+
+def _row(label: dict[str, str], model: str | None, reference: float, si: float | None, unit: str, tolerance: float,
+         gap: dict[str, str] | None = None, quantity: str | None = None, relative: bool = False) -> dict[str, Any]:
+    absolute = unit in _ABSOLUTE and not relative
+    value = None if si is None or not math.isfinite(si) else _to_unit(si, unit)
+    deviation = None if value is None else value - reference if absolute else (value - reference) / abs(reference)
+    # The last digits of a difference are rounding; they must not decide.
+    inside = deviation is not None and abs(deviation) <= tolerance * (1 + 1e-9)
+    status = ("closed" if gap else "pass") if inside else "gap" if gap and value is not None else "fail"
+    return {"label": label, "model": model, "quantity": quantity, "reference": reference, "value": value, "unit": unit,
+            "deviation": deviation, "absolute": absolute, "tolerance": tolerance, "status": status, "gap": gap}
+
+
+def _look_up(tree: Any, path: str) -> float:
+    for part in path.split("."):
+        try:
+            tree = tree[int(part)] if isinstance(tree, list) else tree[part]
+        except (KeyError, IndexError, TypeError, ValueError):
+            raise CaseError(f"no result {path!r}") from None
+    value = tree.get("value") if isinstance(tree, dict) else tree
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise CaseError(f"{path!r} is not a number")
+    return float(value)
+
+
+def _check_rows(case: dict[str, Any], results: Any, model: str | None) -> list[dict[str, Any]]:
+    rows = []
+    for c in case["checks"]:
+        si = _look_up(results, c["path"]) * (_look_up(results, c["times"]) if "times" in c else 1.0)
+        si /= _look_up(results, c["per"]) if "per" in c else 1.0
+        rows.append(_row(c["label"], model, c["reference"], si, c["unit"], c["tolerance"], c.get("gap"),
+                         relative=c.get("relative", False)))
+    return rows
+
+
+def _errors(issues: list[dict[str, Any]]) -> str:
+    return "; ".join(f"{i['code']} {i['params']}" for i in issues if i["severity"] == "error") or "no result"
+
+
+def _flowsheet(case: dict[str, Any], doc: dict[str, Any]) -> list[dict[str, Any]]:
+    from .runtime import simulate
+
+    doc = {**doc, "thermo": {**doc["thermo"], "package": case.get("package", doc["thermo"]["package"])}}
+    answer = simulate(doc)
+    if not answer["converged"]:
+        raise CaseError(_errors(answer["issues"]))
+    return _check_rows(case, answer["document"]["results"], doc["thermo"]["package"])
+
+
+def _calculation(case: dict[str, Any], doc: dict[str, Any]) -> list[dict[str, Any]]:
+    from . import runtime
+
+    name = case["calculation"]
+    if name not in _CALCULATIONS:
+        raise CaseError(f"unknown calculation {name!r}")
+    arguments = (doc, case["request"]) if _CALCULATIONS[name] else (case["request"],)
+    answer = getattr(runtime, name)(*arguments)
+    if not answer["ok"]:
+        raise CaseError(_errors(answer["issues"]))
+    return _check_rows(case, answer, None)
+
+
+def _bubble(case: dict[str, Any], _doc: dict[str, Any]) -> list[dict[str, Any]]:
+    """Bubble points of the measured liquids: temperature at given pressure, or the reverse."""
+    from .adapters.reference import _Thermo
+    from .models import load
+
+    ids = [c["id"] for c in case["components"]]
+    names = {c["id"]: c["name"] for c in case["components"]}
+    (given, fixed), = case["fixed"].items()
+    solved = "pressure" if given == "temperature" else "temperature"
+    symbol = {"temperature": "T", "pressure": "P"}
+    unit, limits = case["units"][solved], case["tolerances"]
+    factor, offset = _UNITS[fixed["unit"]]
+    rows = []
+    for model in case["models"]:
+        gaps = {g["quantity"]: g["note"] for g in case.get("gaps", []) if g["model"] == model}
+        thermo = _Thermo(load({"format": "opd-flowsheet", "version": "0.1", "name": case["id"], "components": case["components"],
+                               "thermo": {"package": model}, "units": [], "streams": []}))
+        for point in case["points"]:
+            x = [point["x"][i] for i in ids]
+            where = f"x({names[ids[0]]}) = {x[0]:g}"
+            try:
+                state = thermo.flash_raw(x, **{symbol[given]: fixed["value"] * factor + offset, "VF": 0.0})
+                answer, vapour = float(getattr(state, symbol[solved])), dict(zip(ids, state.gas.zs))
+            except Exception:  # `thermo` raises many types; a point without an answer is a failed row
+                answer, vapour = None, {}
+            rows.append((solved, _row({"en": where, "tr": where}, model, point[solved], answer, unit, limits[solved],
+                                      quantity=solved)))
+            for i, reference in point["y"].items():
+                rows.append(("y", _row({"en": where, "tr": where}, model, reference, vapour.get(i), "1", limits["y"],
+                                       quantity="y")))
+        # A gap belongs to a whole series, because its points share the cause.
+        for name, note in gaps.items():
+            series = [r for q, r in rows if q == name and r["model"] == model]
+            outside = [r for r in series if r["status"] == "fail" and r["value"] is not None]
+            for r in outside or series:
+                r.update(status="gap" if outside else "closed", gap=note)
+    return [r for _, r in rows]
+
+
+def _summary(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Mean and largest deviation of every series of points."""
+    series: dict[tuple[Any, Any], list[dict[str, Any]]] = {}
+    for r in rows:
+        if r["quantity"] and r["deviation"] is not None:
+            series.setdefault((r["model"], r["quantity"]), []).append(r)
+    return [{"model": model, "quantity": quantity, "unit": rs[0]["unit"], "absolute": rs[0]["absolute"], "points": len(rs),
+             "mean": sum(abs(r["deviation"]) for r in rs) / len(rs), "largest": max(abs(r["deviation"]) for r in rs)}
+            for (model, quantity), rs in series.items()]
+
+
+def benchmark(doc: dict[str, Any] | None, case: dict[str, Any]) -> dict[str, Any]:
+    """Rows of one case and its status, the worst of its rows: `fail`, `closed` (a known gap that
+    is gone), `gap` or `pass`. `doc` is the example that the case names, if it names one."""
+    solve = {"bubble": _bubble, "flowsheet": _flowsheet, "calculation": _calculation}
+    try:
+        if case.get("kind") not in solve:
+            raise CaseError(f"unknown kind {case.get('kind')!r}")
+        rows = solve[case["kind"]](case, case.get("document") or doc or {})
+    except CaseError as exc:
+        return {"ok": False, "id": case.get("id"), "status": "fail", "rows": [], "summary": [], "error": str(exc), "issues": []}
+    found = {r["status"] for r in rows}
+    status = next(s for s in ("fail", "closed", "gap", "pass") if s in found)
+    return {"ok": True, "id": case["id"], "status": status, "rows": rows, "summary": _summary(rows), "error": None, "issues": []}

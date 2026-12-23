@@ -27,6 +27,7 @@ dl { display: grid; grid-template-columns: max-content auto; gap: 1pt 10pt; marg
 <h2>${esc(m.labels.flowsheet)}</h2><div class="fig">${figureSvg}</div>
 <h2>${esc(m.labels.streams)}</h2>${htmlTable(m.streams)}
 <h2>${esc(m.labels.units)}</h2>${m.units.map((u) => `<div class="unit"><h3>${esc(u.id)} ${u.type ? `<span class="note">${esc(u.type)}</span>` : ""}</h3>${htmlTable(u.table)}</div>`).join("")}
+${m.balance ? `<h2>${esc(m.labels.balance)}</h2>${htmlTable(m.balance)}` : ""}
 <h2>${esc(m.labels.issues)}</h2>${m.issues.length ? `<ul>${m.issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<p>${esc(m.labels.no_issues)}</p>`}
 </body></html>`;
 }
@@ -86,6 +87,7 @@ export async function reportDocx(m: ReportModel, png: Uint8Array | null, size: {
     h(m.labels.streams, d.HeadingLevel.HEADING_1), table(m.streams),
     h(m.labels.units, d.HeadingLevel.HEADING_1),
     ...m.units.flatMap((u) => [h(`${u.id}${u.type ? ` · ${u.type}` : ""}`, d.HeadingLevel.HEADING_2), table(u.table)]),
+    ...(m.balance ? [h(m.labels.balance, d.HeadingLevel.HEADING_1), table(m.balance)] : []),
     h(m.labels.issues, d.HeadingLevel.HEADING_1),
     ...(m.issues.length ? m.issues.map((i) => new d.Paragraph({ text: i, bullet: { level: 0 } })) : [p(m.labels.no_issues)]),
   ];

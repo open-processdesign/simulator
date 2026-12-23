@@ -1,4 +1,4 @@
-import type { BinaryParameterRow, EngineIssue, EngineResult, Timing } from "./bootstrap";
+import type { AnalysisResult, BinaryParameterRow, OwnComponentRow, Calculation, EngineIssue, EngineResult, Timing } from "./bootstrap";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 
 export interface EngineInfo {
@@ -11,11 +11,16 @@ export interface EngineClient {
   ready: Promise<EngineInfo>;
   simulate(doc: unknown): Promise<{ result: EngineResult; ms: number }>;
   binaryParameters(doc: unknown): Promise<BinaryParameterRow[]>;
+  /** Constants of the user-defined components, with where each comes from. */
+  componentProperties(doc: unknown): Promise<OwnComponentRow[]>;
   validate(doc: unknown): Promise<EngineIssue[]>;
+  /** One of the calculations next to the flowsheet, such as a phase diagram. */
+  calculate(name: Calculation, doc: unknown, request: unknown): Promise<AnalysisResult>;
   onProgress(listener: (step: string) => void): void;
   terminate(): void;
 }
 
+type WithoutId<T> = T extends unknown ? Omit<T, "id"> : never;
 type Pending = { resolve: (value: never) => void; reject: (error: Error) => void };
 
 /** Start the engine worker. Loading begins immediately and takes several seconds. */
@@ -57,7 +62,11 @@ export function startEngine(): EngineClient {
       case "validate":
         settle(msg.id, msg.issues);
         break;
+      case "calculate":
+        settle(msg.id, msg.result);
+        break;
       case "binary_parameters":
+      case "component_properties":
         settle(msg.id, msg.rows);
         break;
       case "error":
@@ -66,7 +75,7 @@ export function startEngine(): EngineClient {
     }
   };
 
-  function call<T>(request: Omit<WorkerRequest, "id">): Promise<T> {
+  function call<T>(request: WithoutId<WorkerRequest>): Promise<T> {
     const id = nextId++;
     return new Promise<T>((resolve, reject) => {
       pending.set(id, { resolve: resolve as (value: never) => void, reject });
@@ -79,7 +88,9 @@ export function startEngine(): EngineClient {
     onProgress: (listener) => listeners.push(listener),
     simulate: (doc) => call({ type: "simulate", doc }),
     binaryParameters: (doc) => call({ type: "binary_parameters", doc }),
+    componentProperties: (doc) => call({ type: "component_properties", doc }),
     validate: (doc) => call({ type: "validate", doc }),
+    calculate: (name, doc, request) => call({ type: "calculate", name, doc, request }),
     terminate: () => worker.terminate(),
   };
 }

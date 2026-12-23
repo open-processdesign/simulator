@@ -7,6 +7,7 @@ import pytest
 
 pytest.importorskip("chemicals")
 
+from opd_engine import runtime
 from opd_engine.assay import Assay, characterize
 from opd_engine.adapters.reference import ReferenceAdapter
 
@@ -105,3 +106,36 @@ def test_a_real_compound_and_assay_cuts_can_share_one_cubic_package():
     streams = result.document["results"]["streams"]
     assert sum(streams[name]["molar_flow"]["value"] * streams[name]["mole_fractions"]["hexane"]
                for name in ("vap", "liq")) == pytest.approx(0.05)
+
+
+def _request(**changes):
+    return {"basis": "ASTM_D86", "curve": [[0, 438.75], [0.1, 449.85], [0.3, 466.45], [0.5, 479.85], [0.7, 495.95],
+                                           [0.9, 515.95]], "cut_count": 3, "specific_gravity": 0.8, **changes}
+
+
+def test_app_request_makes_equal_cuts_over_the_covered_range():
+    result = runtime.assay(_request())
+    assert result["ok"], result["issues"]
+    columns = result["columns"]
+    assert columns["from_volume"]["values"] == pytest.approx([0, 0.3, 0.6])
+    assert columns["to_volume"]["values"] == pytest.approx([0.3, 0.6, 0.9])
+    assert result["values"]["covered_volume"]["value"] == pytest.approx(0.9)
+    assert columns["boiling_point"]["values"][0] < result["values"]["boiling_point"]["value"] < columns["boiling_point"]["values"][-1]
+    assert sum(result["mole_fractions"].values()) == pytest.approx(1)
+    assert [c["id"] for c in result["components"]] == list(result["mole_fractions"])
+    json.loads(runtime.assay_json(json.dumps(_request())))
+
+
+@pytest.mark.parametrize("changes, code", [
+    ({"curve": [[0, 450], [0.5, 440]]}, "assay_curve"),
+    ({"curve": [[0, 450]]}, "assay_curve"),
+    ({"curve": [[0, 450], [0.4, 470]]}, "assay_d86_points"),
+    ({"curve": [[0.3, 300], [0.5, 480]]}, "assay_d86_range"),
+    ({"basis": "TBP", "curve": [[0, 300], [1, 1000]]}, "assay_boiling_range"),
+    ({"specific_gravity": 0}, "assay_gravity"),
+    ({"cut_count": 0}, "assay_cuts"),
+])
+def test_app_request_names_what_is_wrong(changes, code):
+    result = runtime.assay(_request(**changes))
+    assert not result["ok"]
+    assert [i["code"] for i in result["issues"]] == [code]

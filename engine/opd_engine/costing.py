@@ -1,0 +1,255 @@
+"""Equipment cost of a solved flowsheet (T154), module costing method.
+
+`costing(doc, request)` reads the sizes in the `results` of a simulated document. Turton, Bailie,
+Whiting, Shaeiwitz & Bhattacharyya, *Analysis, Synthesis, and Design of Chemical Processes*,
+appendix A (base year 2001, CEPCI 397):
+
+    log10 Cp° = K1 + K2 log10 A + K3 (log10 A)²      carbon steel, ambient pressure
+    C_BM = Cp° (B1 + B2 F_M F_P)                     installed, "bare module"
+    C_TM = 1.18 Σ C_BM                               plus contingency and fee
+    C_GR = C_TM + 0.5 Σ C_BM,base                    plus auxiliary facilities (new site)
+
+Request, all optional: {"cepci": number (else economics.estimate_cepci, else 397),
+"materials": {unit: "CS" | "SS"}, "heat_transfer_coefficient": W/m²/K, "column_extra_height": m}
+
+A size above the range of a correlation is split into equal parallel items. Below the range the
+smallest item is scaled with the six-tenths rule and the row is marked `extrapolated`.
+
+Our assumptions: a heater, cooler, condenser or reboiler gets an area from the utility that
+`utilities` picks, the log-mean temperature difference and one heat transfer coefficient
+(500 W/m²/K); reactor vessels have a height of three diameters; a column has 4 m on top of its
+active height. Vessels stand upright.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Any
+
+from .adapter import Issue, Severity, Target
+from .diagrams import DiagramError, _issue, _number
+
+BASE_CEPCI = 397.0
+_VESSEL_MATERIAL = {"CS": 1.0, "SS": 3.1}
+_EXCHANGER_MATERIAL = {"CS": 1.0, "SS": 2.7}
+#: K1–K3, smallest and largest capacity, B1, B2 (or 0 and the module factor), material factors,
+#: C1–C3 of the pressure factor with the gauge pressure (bar) from which it counts.
+#: K1–K3 and ranges: compared with the table A.1 transcription in OpenPyTEA 3.2.3 (D088). Module
+#: factors of turbines (stainless), trays and loose packing are not confirmed by an open source.
+_DATA: dict[str, dict[str, Any]] = {
+    "centrifugal_pump": {"K": (3.3892, 0.0536, 0.1538), "range": (1, 300), "unit": "kW", "B": (1.89, 1.35),
+                         "materials": {"CS": 1.6, "SS": 2.3}, "C": (-0.3935, 0.3957, -0.00226), "from": 10, "to": 100},
+    "centrifugal_compressor": {"K": (2.2897, 1.3604, -0.1027), "range": (450, 3000), "unit": "kW", "B": (0.0, 1.0),
+                               "materials": {"CS": 2.8, "SS": 5.8}},
+    "electric_drive": {"K": (1.9560, 1.7142, -0.2282), "range": (75, 2600), "unit": "kW", "B": (0.0, 1.5),
+                       "materials": {"CS": 1.0, "SS": 1.0}},
+    "axial_gas_turbine": {"K": (2.7051, 1.4398, -0.1776), "range": (100, 4000), "unit": "kW", "B": (0.0, 1.0),
+                          "materials": {"CS": 3.5, "SS": 6.1}},
+    "fixed_tube_sheet": {"K": (4.3247, -0.3030, 0.1634), "range": (10, 1000), "unit": "m2", "B": (1.63, 1.66),
+                         "materials": _EXCHANGER_MATERIAL, "C": (0.03881, -0.11272, 0.08183), "from": 5, "to": 140},
+    "kettle_reboiler": {"K": (4.4646, -0.5277, 0.3955), "range": (10, 100), "unit": "m2", "B": (1.63, 1.66),
+                        "materials": _EXCHANGER_MATERIAL, "C": (0.03881, -0.11272, 0.08183), "from": 5, "to": 140},
+    "fired_heater": {"K": (7.3488, -1.1666, 0.2028), "range": (1000, 100000), "unit": "kW", "B": (0.0, 1.0),
+                     "materials": {"CS": 2.1, "SS": 2.8}, "C": (0.1347, -0.2368, 0.1021), "from": 10, "to": 200},
+    "vertical_vessel": {"K": (3.4974, 0.4485, 0.1074), "range": (0.3, 520), "unit": "m3", "B": (2.25, 1.82),
+                        "materials": _VESSEL_MATERIAL},
+    "sieve_trays": {"K": (2.9949, 0.4465, 0.3961), "range": (0.07, 12.3), "unit": "m2", "B": (0.0, 1.0),
+                    "materials": {"CS": 1.0, "SS": 1.8}},
+    "loose_packing": {"K": (2.4493, 0.9744, 0.0055), "range": (0.03, 628), "unit": "m3", "B": (0.0, 1.0),
+                      "materials": {"CS": 4.1, "SS": 7.1}},
+}
+_COMPRESSORS = {"compressor", "polytropic_compressor", "multistage_compressor"}
+_REACTORS = {"cstr", "pfr"}
+
+
+def _base_cost(data: dict[str, Any], size: float) -> float:
+    k1, k2, k3 = data["K"]
+    s = math.log10(size)
+    return 10 ** (k1 + k2 * s + k3 * s * s)
+
+
+def vessel_pressure_factor(gauge: float, diameter: float) -> float:
+    """Wall thickness against the 6.3 mm minimum (ASME, carbon steel); gauge pressure in bar."""
+    if gauge < -0.5:
+        return 1.25
+    if gauge + 1 >= 850 / 0.6:
+        raise DiagramError("cost_pressure", pressure=gauge)
+    thickness = (gauge + 1) * diameter / (2 * (850 - 0.6 * (gauge + 1))) + 0.00315
+    return max(1.0, thickness / 0.0063)
+
+
+def _tray_factor(trays: float) -> float:
+    """Few trays cost more each (below 20)."""
+    s = math.log10(trays)
+    return 10 ** (0.4771 + 0.08561 * s - 0.3473 * s * s) if trays < 20 else 1.0
+
+
+def _log_mean(a: float, b: float) -> float:
+    return a if abs(a - b) < 1e-9 * max(a, b) else (a - b) / math.log(a / b)
+
+
+def _q(value: float, unit: str) -> dict[str, Any]:
+    return {"value": value, "unit": unit}
+
+
+class _Costing:
+    def __init__(self, doc: dict[str, Any], request: dict[str, Any]) -> None:
+        from .utilities import _catalogue, utilities
+
+        self.doc = doc
+        results = doc.get("results") or {}
+        if not results.get("converged") or not results.get("units"):
+            raise DiagramError("costing_needs_results")
+        self.results = results["units"]
+        cepci = request.get("cepci") or (doc.get("economics") or {}).get("estimate_cepci") or BASE_CEPCI
+        self.cepci = _number({"cepci": cepci}, "cepci")
+        self.coefficient = _number({"heat_transfer_coefficient": 500.0, **request}, "heat_transfer_coefficient")
+        self.extra_height = _number({"column_extra_height": 4.0, **request}, "column_extra_height")
+        materials = request.get("materials") or {}
+        units = {u["id"] for u in doc.get("units", [])}
+        if not isinstance(materials, dict) or set(materials) - units or set(materials.values()) - {"CS", "SS"}:
+            raise DiagramError("cost_material")
+        self.materials = materials
+        self.pressures: dict[str, float] = {}
+        for s in doc.get("streams", []):
+            P = ((results.get("streams", {}).get(s["id"]) or {}).get("pressure") or {}).get("value")
+            if P is not None:
+                for end in (s["from"], s["to"]):
+                    self.pressures[end["unit"]] = max(self.pressures.get(end["unit"], 0.0), P)
+        plan = utilities(doc, {})
+        self.loads = {load["id"]: load for load in plan["loads"]}
+        self.catalogue = _catalogue({})
+        self.rows: list[dict[str, Any]] = []
+        self.issues: list[Issue] = []
+
+    def warn(self, code: str, unit: str, **params: Any) -> None:
+        self.issues.append(Issue(Severity.WARNING, code, f"issues.{code}", Target("unit", unit), {"target": unit, **params}))
+
+    def add(self, unit: str, kind: str, size: float, count: int = 1, pressure_factor: float | None = None,
+            quantity_factor: float = 1.0) -> None:
+        """One line of the estimate; `count` items of `size`."""
+        if size <= 0:
+            return
+        data = _DATA[kind]
+        smallest, largest = data["range"]
+        parallel = max(1, math.ceil(size / largest - 1e-9))
+        each, extrapolated = size / parallel, size < smallest
+        cost = _base_cost(data, max(each, smallest)) * (each / smallest) ** 0.6 if extrapolated else _base_cost(data, each)
+        items = count * parallel
+        gauge = self.pressures.get(unit, 0.0) / 1e5 - 1.01325
+        factor = pressure_factor or 1.0
+        if "C" in data and gauge > data["from"]:
+            if gauge > data["to"]:
+                self.warn("cost_pressure", unit, pressure=round(gauge, 1))
+                return
+            c1, c2, c3 = data["C"]
+            s = math.log10(gauge)
+            factor = max(1.0, 10 ** (c1 + c2 * s + c3 * s * s))
+        b1, b2 = data["B"]
+        material = self.materials.get(unit, "CS")
+        base_material = data["materials"]["CS"] if b1 == 0 else 1.0
+        index = self.cepci / BASE_CEPCI
+        purchase = cost * items * quantity_factor * index
+        self.rows.append({
+            "unit": unit, "equipment": kind, "items": items, "size": _q(each, data["unit"]), "material": material,
+            "extrapolated": extrapolated, "pressure_factor": _q(factor, "1"), "purchase_cost": _q(purchase, "USD"),
+            "bare_module_cost": _q(purchase * (b1 + b2 * data["materials"][material] * factor), "USD"),
+            "base_module_cost": _q(purchase * (b1 + b2 * base_material), "USD"),
+        })
+        if extrapolated:
+            self.warn("cost_extrapolated", unit, equipment=kind, size=float(f"{size:.3g}"), min=smallest,
+                      dimension=data["unit"])
+
+    def exchanger(self, unit: str, result: str, kind: str = "fixed_tube_sheet") -> None:
+        """Heater, cooler, condenser or reboiler, sized with its utility."""
+        load = self.loads.get(f"{unit}/{result}")
+        if load is None:  # no duty
+            return
+        name = load["utility"]
+        if name is None:
+            return self.warn("cost_size_missing", unit)
+        if name == "fired_heat":
+            return self.add(unit, "fired_heater", load["duty"]["value"] / 1000)
+        utility = self.catalogue[name]
+        low, high = load["low_temperature"]["value"], load["high_temperature"]["value"]
+        supply, back = utility["supply_temperature"], utility["return_temperature"]
+        ends = (abs(supply - high), abs(back - low)) if load["kind"] == "heating" else (abs(high - back), abs(low - supply))
+        self.add(unit, kind, load["duty"]["value"] / (self.coefficient * _log_mean(*ends)))
+
+    def vessel(self, unit: str, volume: float, diameter: float) -> None:
+        gauge = self.pressures.get(unit, 0.0) / 1e5 - 1.01325
+        parallel = max(1, math.ceil(volume / _DATA["vertical_vessel"]["range"][1] - 1e-9))
+        self.add(unit, "vertical_vessel", volume,
+                 pressure_factor=vessel_pressure_factor(gauge, diameter / parallel ** (1 / 3)))
+
+    def unit(self, u: dict[str, Any]) -> None:
+        uid, kind, res = u["id"], u["type"], self.results.get(u["id"], {})
+
+        def value(name: str) -> float | None:
+            return (res.get(name) or {}).get("value")
+
+        if kind == "pump":
+            self.add(uid, "centrifugal_pump", (value("rated_shaft_power") or value("power") or 0.0) / 1000)
+        elif kind in _COMPRESSORS:
+            power = (value("power") or 0.0) / 1000
+            self.add(uid, "centrifugal_compressor", power)
+            self.add(uid, "electric_drive", power)
+            self.exchanger(uid, "intercooling_duty")
+        elif kind == "expander":
+            self.add(uid, "axial_gas_turbine", abs(value("power") or 0.0) / 1000)
+        elif kind == "heat_exchanger":
+            if value("area"):
+                self.add(uid, "fixed_tube_sheet", value("area"))
+            elif value("ua"):
+                self.add(uid, "fixed_tube_sheet", value("ua") / self.coefficient)
+            else:
+                self.warn("cost_size_missing", uid)
+        elif kind == "heater":
+            self.exchanger(uid, "duty")
+        elif value("vessel_diameter"):
+            D = value("vessel_diameter")
+            self.vessel(uid, math.pi / 4 * D * D * value("vessel_height"), D)
+        elif kind in _REACTORS:
+            volume = value("volume") or ((u.get("specs") or {}).get("volume") or {}).get("value")
+            if volume:
+                self.vessel(uid, volume, (4 * volume / (3 * math.pi)) ** (1 / 3))
+            else:
+                self.warn("cost_size_missing", uid)
+        elif kind in ("distillation_column", "shortcut_column"):
+            self.exchanger(uid, "condenser_duty")
+            self.exchanger(uid, "reboiler_duty", "kettle_reboiler")
+            D = value("column_diameter")
+            if not D:
+                return self.warn("cost_size_missing", uid)
+            area, height = math.pi / 4 * D * D, value("column_active_height")
+            self.vessel(uid, area * (height + self.extra_height), D)
+            trays = value("column_actual_trays")
+            if trays:
+                self.add(uid, "sieve_trays", area, count=round(trays), quantity_factor=_tray_factor(trays))
+            else:
+                self.add(uid, "loose_packing", area * height)
+        elif kind not in ("feed", "product", "mixer", "splitter", "valve", "pipe"):
+            self.warn("cost_size_missing", uid)
+
+    def run(self) -> dict[str, Any]:
+        for u in self.doc.get("units", []):
+            self.unit(u)
+        total = lambda key: math.fsum(row[key]["value"] for row in self.rows)
+        installed = total("bare_module_cost")
+        module = 1.18 * installed
+        return {
+            "ok": True, "equipment": self.rows,
+            "totals": {"purchase_cost": _q(total("purchase_cost"), "USD"), "bare_module_cost": _q(installed, "USD"),
+                       "total_module_cost": _q(module, "USD"),
+                       "grassroots_cost": _q(module + 0.5 * total("base_module_cost"), "USD")},
+            "complete": not any(i.code in ("cost_size_missing", "cost_pressure") for i in self.issues),
+            "cepci": self.cepci, "issues": self.issues}
+
+
+def costing(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Cost per item and totals; never raises for bad input."""
+    try:
+        return _Costing(doc, request).run()
+    except DiagramError as exc:
+        return {"ok": False, "equipment": [], "totals": {}, "complete": False,
+                "issues": [_issue(Severity.ERROR, exc.code, **exc.params)]}

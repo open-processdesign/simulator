@@ -9,7 +9,7 @@ import { fakeEngine, renderWithApp } from "@/test/render";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useSelection } from "@/state/SelectionProvider";
 import { ResultsPage } from "./ResultsPage";
-import { MissingInputs } from "./MissingInputs";
+import { RunButton } from "./RunButton";
 
 const doc: Flowsheet = {
   ...emptyFlowsheet("t"),
@@ -51,6 +51,8 @@ function Probe() {
   );
 }
 
+const section = (name: string) => within(screen.getByRole("navigation", { name: "Result sections" })).getByRole("button", { name });
+
 describe("run and results", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("en");
@@ -59,19 +61,23 @@ describe("run and results", () => {
 
   it("runs, shows the stream table, unit results and messages; marks results stale after an edit", async () => {
     const user = userEvent.setup();
-    renderWithApp(<><ResultsPage /><Probe /></>, doc, engineWith(solved));
+    window.location.hash = "#/results"; // on the canvas, Run stays there (workspace.test.tsx)
+    renderWithApp(<><RunButton /><ResultsPage /><Probe /></>, doc, engineWith(solved));
     expect(screen.getByText(/Stream tables and unit results appear here/)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
 
     expect(await screen.findByText("Solved in 12 ms with opd-reference 0.1 (thermo 0.6.1).")).toBeInTheDocument();
     expect(window.location.hash).toBe("#/results");
+    expect(screen.getByText("No binary parameter for benzene–toluene; using k_ij = 0.")).toBeInTheDocument();
+    await user.click(section("Unit results"));
+    expect(screen.getByText("1,653,369")).toBeInTheDocument(); // flash duty in W
+    await user.click(section("Stream table"));
+    expect(window.location.hash).toBe("#/results/streams");
     const table = screen.getByRole("table", { name: "Stream table" });
     const row = (label: string) => within(table).getByRole("row", { name: new RegExp(`^${label}`) });
     expect(within(row("Temperature")).getAllByRole("cell").map((c) => c.textContent)).toEqual(["K", "350.00", "368.15"]);
     expect(within(row("x benzene")).getAllByRole("cell").map((c) => c.textContent)).toEqual(["–", "0.5000", "0.6211"]);
-    expect(screen.getByText("No binary parameter for benzene–toluene; using k_ij = 0.")).toBeInTheDocument();
-    expect(screen.getByText("1,653,369")).toBeInTheDocument(); // flash duty in W
 
     await user.click(screen.getByRole("button", { name: "edit" }));
     expect(screen.getByText(/The flowsheet changed after this run/)).toBeInTheDocument();
@@ -81,26 +87,29 @@ describe("run and results", () => {
     expect(window.location.hash).toBe("#/flowsheet");
   });
 
+  it("opens the section of the link, keeps it over a run and leaves out empty sections", async () => {
+    const user = userEvent.setup();
+    window.location.hash = "#/results/streams";
+    renderWithApp(<><RunButton /><ResultsPage /></>, doc, engineWith(solved));
+    expect(screen.getByRole("heading", { level: 1, name: "Summary" })).toBeInTheDocument(); // nothing to list yet
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    expect(await screen.findByRole("table", { name: "Stream table" })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/results/streams");
+    expect(screen.queryByRole("button", { name: "Profiles" })).not.toBeInTheDocument();
+  });
+
   it("shows errors of a failed run with links to the canvas", async () => {
     const user = userEvent.setup();
     const failed: EngineResult = { ...solved, converged: false, document: {}, issues: [
       { severity: "error", code: "calculation_failed", message_key: "issues.calculation_failed",
         target: { kind: "unit", id: "F-1" }, params: { target: "F-1", detail: "no convergence" } }] };
-    renderWithApp(<><ResultsPage /><Probe /></>, doc, engineWith(failed));
+    renderWithApp(<><RunButton /><ResultsPage /><Probe /></>, doc, engineWith(failed));
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
     expect(await screen.findByText(/could not be solved/)).toBeInTheDocument();
     expect(screen.getByText("F-1: the calculation did not converge (no convergence).")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Show F-1" }));
     expect(screen.getByTestId("selection")).toHaveTextContent("unit:F-1");
-  });
-
-  it("lists what is missing under the canvas", async () => {
-    const user = userEvent.setup();
-    const engine = () => fakeEngine(() => [{ severity: "error", code: "missing_spec", message_key: "issues.missing_spec",
-      target: { kind: "unit", id: "F-1" }, params: { target: "F-1", spec: "pressure / pressure_drop" } }]);
-    renderWithApp(<MissingInputs doc={doc} />, doc, engine);
-    await user.click(await screen.findByText("Complete these 1 inputs first:"));
-    expect(screen.getByText("F-1: Pressure / Pressure drop is missing.")).toBeInTheDocument();
   });
 });

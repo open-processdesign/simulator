@@ -1,0 +1,84 @@
+{
+  "id": "heat-exchanger",
+  "order": 6,
+  "example": "toluene-cooler-shell-and-tube.opd.json",
+  "title": {
+    "en": "Heat exchanger",
+    "tr": "Isı değiştirici"
+  },
+  "goal": {
+    "en": "What more cooling water does for a given shell-and-tube exchanger.",
+    "tr": "Verilen bir gövde borulu ısı değiştiricide daha çok soğutma suyu ne sağlar?"
+  },
+  "steps": [
+    {
+      "change": {
+        "kind": "stream",
+        "id": "S2",
+        "name": "molar_flow",
+        "value": 1000,
+        "unit": "mol/s"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "E-101",
+        "name": "hot_outlet_temperature"
+      },
+      "question": {
+        "en": "The cooling water flow rises from 700 to 1000 mol/s. What happens to the outlet temperature of the toluene?",
+        "tr": "Soğutma suyu debisi 700'den 1000 mol/s'ye çıkıyor. Toluenin çıkış sıcaklığı nasıl değişir?"
+      },
+      "answer": "decrease",
+      "explain": {
+        "en": "The water stays colder along the exchanger and its film coefficient rises, so more heat is transferred.",
+        "tr": "Su, değiştirici boyunca daha soğuk kalır ve film katsayısı artar; daha çok ısı aktarılır."
+      }
+    },
+    {
+      "change": {
+        "kind": "stream",
+        "id": "S2",
+        "name": "molar_flow",
+        "value": 1000,
+        "unit": "mol/s"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "E-101",
+        "name": "u_overall"
+      },
+      "question": {
+        "en": "What happens to the overall heat transfer coefficient?",
+        "tr": "Toplam ısı transfer katsayısı nasıl değişir?"
+      },
+      "answer": "increase",
+      "explain": {
+        "en": "It rises only a little: most of the resistance is on the toluene side, which has not changed.",
+        "tr": "Yalnızca biraz artar: direncin çoğu, değişmeyen toluen tarafındadır."
+      }
+    },
+    {
+      "change": {
+        "kind": "stream",
+        "id": "S2",
+        "name": "molar_flow",
+        "value": 1000,
+        "unit": "mol/s"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "E-101",
+        "name": "pressure_drop_tube"
+      },
+      "question": {
+        "en": "What happens to the pressure drop of the water?",
+        "tr": "Suyun basınç düşüşü nasıl değişir?"
+      },
+      "answer": "increase",
+      "explain": {
+        "en": "Pressure drop grows with almost the square of the velocity. This is the price of the extra cooling.",
+        "tr": "Basınç düşüşü hızın neredeyse karesiyle artar. Fazladan soğutmanın bedeli budur."
+      }
+    }
+  ]
+}

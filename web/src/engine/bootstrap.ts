@@ -5,6 +5,7 @@
  * (`engine.spike.test.ts`), so both measure the same steps. See DECISIONS.md D011, D014.
  */
 import type { PyodideAPI } from "pyodide";
+import type { BinaryParameter, Component, Quantity } from "@/opd/types";
 
 /** Packages built into the Pyodide distribution (compiled to WebAssembly). */
 export const PYODIDE_PACKAGES = ["micropip", "numpy", "scipy", "pandas", "pydantic"];
@@ -35,15 +36,149 @@ export interface BootOptions {
 export interface BinaryParameterRow {
   i: string;
   j: string;
-  name: "kij" | "nrtl_b" | "nrtl_alpha" | "uniquac_b";
+  name: "kij" | "nrtl_b" | "nrtl_alpha" | "wilson_a" | "wilson_b" | "henry_a" | "henry_b" | "henry_c" | "henry_d" | "uniquac_b";
   value: number;
-  source: "database" | "missing" | "user" | "literature" | "regression" | "default";
+  source: "database" | "estimated" | "missing" | "user" | "literature" | "regression" | "default";
+  /** Where the value comes from, e.g. "E-PPR78, PR → SRK". */
+  reference?: string;
+}
+
+/** Constants of a user-defined component, entered or estimated. */
+export interface OwnComponentRow {
+  id: string;
+  properties: { name: string; value: number | null; unit: string; source: "user" | "joback" | "correlation" | "missing" }[];
+  code: string | null;
+}
+
+/** Calculations of `opd_engine.runtime` that take a request beside the document. */
+export type Calculation =
+  | "diagram"
+  | "hydraulics"
+  | "rate_column"
+  | "evaporator"
+  | "batch"
+  | "regress"
+  | "utilities"
+  | "costing"
+  | "cash_flow"
+  | "assay"
+  | "safety"
+  | "uncertainty"
+  | "footprint"
+  | "dynamics"
+  | "heat_equipment"
+  | "separation"
+  | "solids"
+  | "control"
+  | "properties"
+  | "electrolytes"
+  | "benchmark"
+  | "diagnose";
+
+/** `label` is set for columns whose name is not one of the engine's own. */
+export interface Column { unit: string; values: (number | null)[]; label?: string }
+export type Values = Record<string, { value: number; unit: string }>;
+
+/** One duty or power with the utility that covers it. */
+export interface UtilityLoad {
+  id: string; unit: string; result: string; kind: "heating" | "cooling" | "power" | "generation"; utility: string | null;
+  duty: Quantity; low_temperature?: Quantity; high_temperature?: Quantity; mass_flow?: Quantity; annual_cost?: Quantity; annual_co2?: Quantity;
+}
+
+export interface EquipmentCost {
+  unit: string; equipment: string; items: number; size: Quantity; material: "CS" | "SS"; extrapolated: boolean;
+  purchase_cost: Quantity; bare_module_cost: Quantity;
+}
+
+/** Spread of one result over the samples; one rank correlation per uncertain input. */
+export interface SpreadStatistics {
+  unit: string; mean: number; deviation: number; low: number; median: number; high: number; correlation: (number | null)[];
+}
+
+export interface PropertySource {
+  property: string; kind: "user" | "data" | "estimate" | "missing"; source: string; T_min: number | null; T_max: number | null; value: number | null; unit: string;
+}
+
+/** One value of a Validation Center case, in the unit of its source. */
+export type BenchmarkStatus = "pass" | "gap" | "closed" | "fail";
+export interface BenchmarkRow {
+  label: { en: string; tr: string }; model: string | null; quantity: string | null; reference: number; value: number | null; unit: string;
+  /** A difference if `absolute`, else relative to the reference. */
+  deviation: number | null; absolute: boolean; tolerance: number; status: BenchmarkStatus; gap: { en: string; tr: string } | null;
+}
+
+/** Every calculation answers with `ok` and `issues`; the other parts depend on it. */
+export type CashFlowYear = { year: number; phase: "construction" | "operation" } & Record<"production" | "revenue" | "variable_opex" | "fixed_opex" | "fixed_capital"
+  | "land" | "working_capital" | "net_cash_flow" | "discount_factor" | "discounted_cash_flow" | "cumulative_cash_flow" | "cumulative_discounted_cash_flow", number>;
+
+export interface AnalysisResult {
+  ok: boolean;
+  issues: EngineIssue[];
+  columns?: Record<string, Column>;
+  values?: Values;
+  azeotropes?: Values[];
+  /** Membrane module: mole fractions and recovery to the permeate, in the order of `species`. */
+  species?: string[];
+  fractions?: Record<"feed" | "permeate" | "retentate" | "recovery", (number | null)[]>;
+  /** Rate-based column: product mole fractions beside those of the ideal stages, in the order of `species`. */
+  compositions?: Record<"distillate" | "bottoms", Record<"rate_based" | "ideal_stages", number[]>>;
+  statistics?: SpreadStatistics[];
+  /** Setpoints of the controllers of a response over time. */
+  setpoints?: number[];
+  /** Correlation in use for every property of a component. */
+  properties?: PropertySource[];
+  valve?: { letter: string; count: number; critical: boolean | null };
+  roof?: "fixed" | "floating" | "pressure";
+  /** Light component of a McCabe–Thiele diagram. */
+  light?: string;
+  parameters?: BinaryParameter[];
+  standard_errors?: { i: string; j: string; name: string; value: number | null }[];
+  pressure_deviation?: number;
+  vapor_deviation?: number | null;
+  /** Direct test of Van Ness on measured T, P, x, y: index 1 (best) to 10. */
+  consistency?: { rms: number; index: number } | null;
+  curves?: { kind: "curve" | "boundary"; columns: Record<string, Column> }[];
+  singular_points?: { composition: Values; temperature: { value: number; unit: string };
+    type: "stable_node" | "unstable_node" | "saddle"; azeotrope: boolean; liquid_phases: number }[];
+  /** Liquid–liquid triangle: null for a region that ends at an edge. */
+  plait_points?: (Values | null)[];
+  extraction?: Record<"stages" | "raffinate" | "extract" | "recovery", { value: number; unit: string }> & { whole_stages: number; columns: Record<string, Column> };
+  loads?: UtilityLoad[];
+  catalogue?: Record<string, { kind: "heating" | "cooling" | "power"; price: Quantity }>;
+  equipment?: EquipmentCost[];
+  totals?: Values;
+  /** Carbon footprint: where it comes from and how the products share it. */
+  sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
+  products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
+  /** Yearly cash flows of the project; income is positive, spending negative. */
+  years?: CashFlowYear[];
+  measures?: Record<"irr" | "roi" | "payback" | "discounted_payback", { value: number | null; unit: string; status: string }>;
+  currency?: string;
+  cepci?: number;
+  /** Phase envelope: first bubble point in the columns. */
+  bubble_from?: number;
+  critical?: Values | null;
+  cricondentherm?: Values | null;
+  cricondenbar?: Values | null;
+  boiling_tie_lines?: Record<string, Column>[];
+  /** Petroleum cuts, ready for the document. */
+  components?: Component[];
+  mole_fractions?: Record<string, number>;
+  /** Electrolyte solution: what is dissolved, and the salts with their saturation. */
+  species_table?: { species: string; molality: Quantity; activity_coefficient: number; enthalpy_of_formation: Quantity | null;
+    gibbs_energy_of_formation: Quantity | null; ionic_conductivity: Quantity | null }[];
+  minerals?: { solid: string; formula: string; saturation_index: number; amount: Quantity }[];
+  temperature?: number;
+  effects?: Record<string, number | { value: number; unit: string }>[];
 }
 
 export interface Engine {
+  calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult;
   simulate(doc: unknown): EngineResult;
   /** k_ij per component pair and its source (reads only `components` and `thermo`). */
   binaryParameters(doc: unknown): BinaryParameterRow[];
+  /** Constants of the user-defined components (reads only `components`). */
+  componentProperties(doc: unknown): OwnComponentRow[];
   /** Input checks only, no calculation. */
   validate(doc: unknown): EngineIssue[];
   timings: Timing[];
@@ -98,7 +233,30 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     return {
       simulate: runtime.simulate_json as (doc: string) => string,
       binaryParameters: runtime.binary_parameters_json as (doc: string) => string,
+      componentProperties: runtime.component_properties_json as (doc: string) => string,
       validate: runtime.validate_json as (doc: string) => string,
+      diagram: runtime.diagram_json as (doc: string, request: string) => string,
+      hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
+      rate_column: runtime.rate_column_json as (doc: string, request: string) => string,
+      utilities: runtime.utilities_json as (doc: string, request: string) => string,
+      costing: runtime.costing_json as (doc: string, request: string) => string,
+      solids: runtime.solids_json as (doc: string, request: string) => string,
+      separation: runtime.separation_json as (doc: string, request: string) => string,
+      heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
+      dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
+      footprint: runtime.footprint_json as (doc: string, request: string) => string,
+      uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
+      properties: runtime.properties_json as (doc: string, request: string) => string,
+      diagnose: runtime.diagnose_json as (doc: string, request: string) => string,
+      benchmark: runtime.benchmark_json as (doc: string, request: string) => string,
+      safety: runtime.safety_json as (doc: string, request: string) => string,
+      batch: runtime.batch_json as (doc: string, request: string) => string,
+      regress: runtime.regress_json as (doc: string, request: string) => string,
+      evaporator: runtime.evaporator_json as (request: string) => string,
+      control: runtime.control_json as (request: string) => string,
+      electrolytes: runtime.electrolytes_json as (request: string) => string,
+      cash_flow: runtime.cash_flow_json as (request: string) => string,
+      assay: runtime.assay_json as (request: string) => string,
     };
   });
   if (options.warmup !== undefined) {
@@ -116,6 +274,13 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     validate(doc: unknown): EngineIssue[] {
       return JSON.parse(api.validate(JSON.stringify(doc))) as EngineIssue[];
+    },
+    calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
+      const body = JSON.stringify(request);
+      return JSON.parse(name === "evaporator" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+    },
+    componentProperties(doc: unknown): OwnComponentRow[] {
+      return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];
     },
     binaryParameters(doc: unknown): BinaryParameterRow[] {
       return JSON.parse(api.binaryParameters(JSON.stringify(doc))) as BinaryParameterRow[];

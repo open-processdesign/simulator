@@ -64,6 +64,14 @@ Main audience: chemical engineering students and their instructors. Positioning 
 - **Outreach (placeholder):** universities and instructors, a paper or conference talk, GitHub visibility. The maintainer will give the details.
 - **Sustainability:** department or university support, GitHub Sponsors, and hosting costs if hosted solving is requested; keep the core usable without a server.
 
+## Professional platform (requested 23 Dec 2026)
+Goal: grow from a coursework simulator into a process simulation and engineering design platform, without losing the simple interface. Tasks and their order are in `TASKS.md` (T189–T321).
+- **Trust first.** The Validation Center (T315) comes before new equipment: every model is tested against independent literature or simulator values, the errors are published in the app, and each change to the code repeats the check. New models are not finished without a case there.
+- **Then the solver:** model comparison, degrees of freedom, convergence diagnostics; later a simultaneous (equation-oriented) solver.
+- **Then the breadth:** rate-based columns, piping and pumps, detailed equipment design, dynamics and control, exergy and heat exchanger networks, P&ID and engineering documents, extensions.
+- Mechanical design and process safety stay preliminary and educational; results need review against the applicable standards.
+- Students remain the first audience, and the core keeps running without a server.
+
 ## Phase 2 — after March 2027
 User accounts, MCP server (users' own Claude operates the site), process template library, parameter library with provenance, VLE regression wizard, first own engine modules in shadow mode.
 

@@ -1,0 +1,84 @@
+{
+  "id": "water-gas-shift",
+  "order": 3,
+  "example": "water-gas-shift-equilibrium.opd.json",
+  "title": {
+    "en": "Chemical equilibrium",
+    "tr": "Kimyasal denge"
+  },
+  "goal": {
+    "en": "Le Chatelier's principle on the water-gas shift reaction CO + H₂O ⇌ CO₂ + H₂.",
+    "tr": "Su-gazı değişim tepkimesi CO + H₂O ⇌ CO₂ + H₂ üzerinde Le Chatelier ilkesi."
+  },
+  "steps": [
+    {
+      "change": {
+        "kind": "stream",
+        "id": "S1",
+        "name": "temperature",
+        "value": 573.15,
+        "unit": "K"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "R-1",
+        "name": "extent_1"
+      },
+      "question": {
+        "en": "The feed enters the adiabatic reactor 50 K colder. What happens to the extent of reaction?",
+        "tr": "Besleme adyabatik reaktöre 50 K daha soğuk giriyor. Tepkime ilerlemesi nasıl değişir?"
+      },
+      "answer": "increase",
+      "explain": {
+        "en": "The reaction releases heat, so its equilibrium constant is larger at a lower temperature.",
+        "tr": "Tepkime ısı verir; bu yüzden denge sabiti düşük sıcaklıkta daha büyüktür."
+      }
+    },
+    {
+      "change": {
+        "kind": "stream",
+        "id": "S1",
+        "name": "temperature",
+        "value": 573.15,
+        "unit": "K"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "R-1",
+        "name": "temperature"
+      },
+      "question": {
+        "en": "What happens to the outlet temperature of the reactor?",
+        "tr": "Reaktörün çıkış sıcaklığı nasıl değişir?"
+      },
+      "answer": "decrease",
+      "explain": {
+        "en": "The gas warms up more than before because more CO reacts, but it also starts 50 K colder. The second effect is larger.",
+        "tr": "Daha çok CO tepkimeye girdiği için gaz öncekinden fazla ısınır, ama 50 K daha soğuk başlar. İkinci etki daha büyüktür."
+      }
+    },
+    {
+      "change": {
+        "kind": "stream",
+        "id": "S1",
+        "name": "pressure",
+        "value": 1500000,
+        "unit": "Pa"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "R-1",
+        "name": "extent_1"
+      },
+      "question": {
+        "en": "The feed pressure falls from 25 to 15 bar. What happens to the extent of reaction?",
+        "tr": "Besleme basıncı 25 bardan 15 bara düşüyor. Tepkime ilerlemesi nasıl değişir?"
+      },
+      "answer": "same",
+      "explain": {
+        "en": "Two moles of gas become two moles of gas, so pressure has almost no effect on the equilibrium. A real plant uses pressure to make the reactor smaller.",
+        "tr": "İki mol gazdan iki mol gaz oluşur; bu yüzden basınç dengeyi neredeyse etkilemez. Gerçek bir tesiste basınç, reaktörü küçültmek için kullanılır."
+      }
+    }
+  ]
+}

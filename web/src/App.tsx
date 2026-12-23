@@ -1,20 +1,28 @@
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { DocumentTabs } from "@/state/Documents";
+import { CommandBar } from "@/components/CommandBar";
+import { StatusBar } from "@/components/StatusBar";
+import { NavPane } from "@/components/NavPane";
 import { TopBar } from "@/components/TopBar";
 import { ComponentsPage } from "@/pages/ComponentsPage";
 import { ThermoPage } from "@/pages/ThermoPage";
 import { FlowsheetPage } from "@/flowsheet/FlowsheetPage";
+import { AnalysisPage } from "@/analysis/AnalysisPage";
 import { ResultsPage } from "@/results/ResultsPage";
 import { stepFromHash, type Step } from "@/steps";
 import { ShareBanner } from "@/components/ShareBanner";
 import { AssignmentBanner } from "@/assignment/AssignmentViews";
 import { Tour } from "@/tour/Tour";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { useCanvas } from "@/state/canvas";
+import { useCompact } from "@/lib/useCompact";
+import { commandKey } from "@/lib/shortcuts";
 
 export function App() {
-  const { t } = useTranslation();
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
-  const { readOnly: shared, doc } = useFlowsheet();
+  const { readOnly: shared, doc, undo, redo } = useFlowsheet();
+  const compact = useCompact();
+  const { focus } = useCanvas();
   const readOnly = shared || !!doc.assignment;
 
   useEffect(() => {
@@ -23,21 +31,39 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const key = commandKey(e);
+      const step = key === "y" || (key === "z" && e.shiftKey) ? redo : key === "z" ? undo : null;
+      if (!step) return;
+      e.preventDefault();
+      step();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
+
   return (
-    <div className="flex h-full flex-col">
-      <TopBar step={step} onStepChange={setStep} />
+    <div className="app-shell flex h-full flex-col" data-view={step}>
+      <TopBar />
+      <CommandBar step={step} onStepChange={setStep} />
       <ShareBanner />
       <AssignmentBanner />
-      <main className="flex-1 overflow-auto">
+      <div className="flex min-h-0 flex-1">
+      {!compact && !focus && <NavPane step={step} onStepChange={setStep} />}
+      <div className="flex min-w-0 flex-1 flex-col">
+      {!focus && <DocumentTabs />}
+      <main id="process-editor" className="min-h-0 flex-1 overflow-auto">
         {step === "components" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ComponentsPage /></fieldset>
           : step === "thermo" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ThermoPage /></fieldset>
           : step === "results" ? <ResultsPage />
+          : step === "analysis" ? <AnalysisPage />
           : <FlowsheetPage />}
       </main>
+      </div>
+      </div>
       <Tour />
-      <footer className="border-t border-border bg-surface-muted px-4 py-1.5 text-xs text-muted">
-        {t("app.disclaimer")}
-      </footer>
+      <StatusBar />
     </div>
   );
 }

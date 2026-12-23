@@ -22,12 +22,12 @@ from .adapter import Issue, Severity, Target
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 
-ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"]
+ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"]
 UnitType = Literal[
     "feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column",
     "distillation_column", "cstr", "pfr", "equilibrium_reactor", "expander",
-    "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor",
+    "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor", "component_splitter", "yield_reactor",
     "absorber", "stripper", "liquid_liquid_extractor",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]
@@ -59,17 +59,94 @@ class PetroleumProperties(_Strict):
         return self
 
 
+class GasHeatCapacity(_Strict):
+    """Cp = c0 + c1 T + c2 T² + … in J/(mol·K), T in K."""
+
+    coefficients: list[FiniteFloat] = Field(min_length=1, max_length=5)
+    T_min: FiniteFloat = Field(gt=0)
+    T_max: FiniteFloat = Field(gt=0)
+
+
+class AntoineEquation(_Strict):
+    """log10(P/Pa) = A − B / (T/K + C)."""
+
+    A: FiniteFloat
+    B: FiniteFloat
+    C: FiniteFloat
+    T_min: FiniteFloat = Field(gt=0)
+    T_max: FiniteFloat = Field(gt=0)
+
+
+class UserProperties(_Strict):
+    """A component the databases do not have (T149). Values left out are estimated."""
+
+    molar_mass_kg_mol: FiniteFloat | None = Field(default=None, gt=0)
+    boiling_point_K: FiniteFloat | None = Field(default=None, gt=0)
+    critical_temperature_K: FiniteFloat | None = Field(default=None, gt=0)
+    critical_pressure_Pa: FiniteFloat | None = Field(default=None, gt=101325)
+    critical_volume_m3_mol: FiniteFloat | None = Field(default=None, gt=0)
+    acentric_factor: FiniteFloat | None = None
+    heat_of_formation_J_mol: FiniteFloat | None = None  # ideal gas, 298.15 K
+    gibbs_of_formation_J_mol: FiniteFloat | None = None
+    gas_heat_capacity: GasHeatCapacity | None = None
+    antoine: AntoineEquation | None = None
+    joback_groups: dict[str, Annotated[int, Field(ge=0)]] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def ordered_ranges(self):
+        for part in (self.gas_heat_capacity, self.antoine):
+            if part is not None and part.T_max <= part.T_min:
+                raise ValueError("T_max must exceed T_min")
+        return self
+
+
+CorrelatedProperty = Literal[
+    "vapor_pressure", "heat_of_vaporization", "gas_heat_capacity", "liquid_heat_capacity", "liquid_density",
+    "liquid_viscosity", "gas_viscosity", "liquid_conductivity", "gas_conductivity", "surface_tension",
+]
+
+
+class PropertyCorrelation(_Strict):
+    """A temperature equation entered for one property (T186), see `adapters/correlations.py`.
+
+    factor × equation(T in K) is the property in SI units on a molar basis (Pa, J/mol, J/(mol·K),
+    mol/m³, Pa·s, W/(m·K), N/m). With coefficients for J/(kmol·K), factor is 0.001."""
+
+    property: CorrelatedProperty
+    equation: Literal["DIPPR100", "DIPPR101", "DIPPR102", "DIPPR104", "DIPPR105", "DIPPR106", "DIPPR107", "DIPPR114",
+                      "DIPPR116", "DIPPR127", "ANTOINE", "WAGNER25", "WAGNER36"]
+    coefficients: list[FiniteFloat] = Field(min_length=1, max_length=7)
+    factor: FiniteFloat = Field(default=1.0, gt=0)
+    T_min: FiniteFloat = Field(gt=0)
+    T_max: FiniteFloat = Field(gt=0)
+    reference: str | None = None
+
+    @model_validator(mode="after")
+    def ordered_range(self):
+        if self.T_max <= self.T_min:
+            raise ValueError("T_max must exceed T_min")
+        return self
+
+
 class Component(_Strict):
     id: Id
     name: str
     cas: Annotated[str, Field(pattern=r"^[0-9]{2,7}-[0-9]{2}-[0-9]$")] | None = None
     formula: str | None = None
     petroleum: PetroleumProperties | None = None
+    user: UserProperties | None = None
+    correlations: list[PropertyCorrelation] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def chemical_or_petroleum(self):
-        if (self.cas is None) == (self.petroleum is None):
-            raise ValueError("component requires either a CAS number or petroleum properties")
+    def one_equation_per_property(self):
+        if len({c.property for c in self.correlations}) != len(self.correlations):
+            raise ValueError("only one correlation per property")
+        return self
+
+    @model_validator(mode="after")
+    def one_kind(self):
+        if sum(v is not None for v in (self.cas, self.petroleum, self.user)) != 1:
+            raise ValueError("component requires exactly one of a CAS number, petroleum or user properties")
         return self
 
 
@@ -85,6 +162,7 @@ class BinaryParameter(_Strict):
 class Thermo(_Strict):
     package: ThermoPackage
     binary_parameters: list[BinaryParameter] = Field(default_factory=list)
+    henry_components: list[Id] = Field(default_factory=list)  # Henry's law solutes (NRTL, WILSON)
 
 
 class Unit(_Strict):
@@ -106,6 +184,21 @@ class StreamState(_Strict):
     molar_flow: Quantity | None = None
     vapor_fraction: Quantity | None = None
     mole_fractions: dict[str, Fraction] | None = None
+
+
+class StreamResult(StreamState):
+    """A solved stream: its state plus derived properties (T140); unavailable ones are None."""
+
+    mass_flow: Quantity | None = None
+    volumetric_flow: Quantity | None = None
+    molar_mass: Quantity | None = None
+    density: Quantity | None = None
+    molar_enthalpy: Quantity | None = None
+    enthalpy_flow: Quantity | None = None
+    molar_entropy: Quantity | None = None
+    molar_heat_capacity: Quantity | None = None
+    viscosity: Quantity | None = None
+    mass_fractions: dict[str, Fraction] | None = None
 
 
 class Stream(_Strict):
@@ -135,7 +228,9 @@ class Profile(_Strict):
 
 
 class StudyVariable(_Strict):
-    kind: Literal["unit", "stream"]
+    """An input or result; `formula` names a study formula, `plant` a total of utilities or equipment."""
+
+    kind: Literal["unit", "stream", "formula", "plant"]
     id: Id
     field: str = Field(min_length=1)
 
@@ -170,10 +265,55 @@ class SensitivitySpec(_Strict):
     observe: list[StudyVariable] = Field(min_length=1, max_length=20)
 
 
+class FormulaSpec(_Strict):
+    """A value calculated from others (SI). With `destination` it writes an input, from inputs only."""
+
+    id: Id
+    expression: str = Field(min_length=1, max_length=500)
+    variables: dict[str, StudyVariable] = Field(default_factory=dict, max_length=20)
+    unit: str = "1"
+    destination: StudyVariable | None = None
+
+
+class BoundedVariable(_Strict):
+    variable: StudyVariable
+    lower: FiniteFloat
+    upper: FiniteFloat
+
+    @model_validator(mode="after")
+    def bounds_in_order(self):
+        if self.lower >= self.upper:
+            raise ValueError("optimiser lower bound must be below its upper bound")
+        return self
+
+
+class ConstraintSpec(_Strict):
+    observe: StudyVariable
+    lower: FiniteFloat | None = None
+    upper: FiniteFloat | None = None
+
+    @model_validator(mode="after")
+    def has_a_limit(self):
+        if self.lower is None and self.upper is None:
+            raise ValueError("a constraint needs a lower or an upper limit")
+        if self.lower is not None and self.upper is not None and self.lower >= self.upper:
+            raise ValueError("a constraint's lower limit must be below its upper limit")
+        return self
+
+
+class OptimizeSpec(_Strict):
+    goal: Literal["minimize", "maximize"]
+    objective: StudyVariable
+    variables: list[BoundedVariable] = Field(min_length=1, max_length=5)
+    constraints: list[ConstraintSpec] = Field(default_factory=list, max_length=10)
+
+
 class Study(_Strict):
     sets: list[SetSpec] = Field(default_factory=list, max_length=20)
     adjust: list[AdjustSpec] = Field(default_factory=list, max_length=10)
     sensitivity: SensitivitySpec | None = None
+    formulas: list[FormulaSpec] = Field(default_factory=list, max_length=20)
+    optimize: OptimizeSpec | None = None
 
 
 class TraceColumn(_Strict):
@@ -204,13 +344,20 @@ class Trace(_Strict):
     steps: list[TraceStep]
 
 
+class Balance(_Strict):
+    overall: dict[str, Quantity]
+    components: dict[str, dict[str, Quantity]]
+    units: dict[str, dict[str, Quantity]]
+
+
 class Results(_Strict):
     engine: str | None = None
     engine_version: str | None = None
     converged: bool | None = None
     timestamp: str | None = None
-    streams: dict[str, StreamState] = Field(default_factory=dict)
+    streams: dict[str, StreamResult] = Field(default_factory=dict)
     units: dict[str, dict[str, Quantity]] = Field(default_factory=dict)
+    balance: Balance | None = None
     profiles: dict[str, Profile] = Field(default_factory=dict)
     study: dict[str, Any] | None = None
     traces: dict[str, Trace] = Field(default_factory=dict)
@@ -330,6 +477,10 @@ def check_references(doc: Flowsheet) -> list[Issue]:
         for cid in (p.i, p.j):
             if cid not in comp_ids:
                 err("unknown_component", "thermo", None, components=[cid])
+
+    for cid in doc.thermo.henry_components:
+        if cid not in comp_ids:
+            err("unknown_component", "thermo", None, components=[cid])
 
     for uid in doc.layout:
         if uid not in unit_ids:

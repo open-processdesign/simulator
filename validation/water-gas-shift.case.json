@@ -1,0 +1,110 @@
+{
+  "id": "water-gas-shift",
+  "order": 40,
+  "group": "reaction",
+  "title": {"en": "Water–gas shift equilibrium constant", "tr": "Su–gaz dönüşümü denge sabiti"},
+  "source": {"kind": "textbook", "text": "Moe (1962): K = exp(4577.8/T − 4.33), as quoted in Twigg, Catalyst Handbook"},
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "WGS",
+    "components": [
+      {"id": "co", "name": "Carbon monoxide", "cas": "630-08-0"},
+      {"id": "h2o", "name": "Water", "cas": "7732-18-5"},
+      {"id": "co2", "name": "Carbon dioxide", "cas": "124-38-9"},
+      {"id": "h2", "name": "Hydrogen", "cas": "1333-74-0"}
+    ],
+    "thermo": {"package": "IDEAL"},
+    "units": [
+      {"id": "F600", "type": "feed"},
+      {
+        "id": "R600",
+        "type": "equilibrium_reactor",
+        "specs": {"temperature": {"value": 600, "unit": "K"}},
+        "options": {"reactions": [{"stoichiometry": {"co": -1, "h2o": -1, "co2": 1, "h2": 1}}]}
+      },
+      {"id": "P600", "type": "product"},
+      {"id": "F700", "type": "feed"},
+      {
+        "id": "R700",
+        "type": "equilibrium_reactor",
+        "specs": {"temperature": {"value": 700, "unit": "K"}},
+        "options": {"reactions": [{"stoichiometry": {"co": -1, "h2o": -1, "co2": 1, "h2": 1}}]}
+      },
+      {"id": "P700", "type": "product"},
+      {"id": "F800", "type": "feed"},
+      {
+        "id": "R800",
+        "type": "equilibrium_reactor",
+        "specs": {"temperature": {"value": 800, "unit": "K"}},
+        "options": {"reactions": [{"stoichiometry": {"co": -1, "h2o": -1, "co2": 1, "h2": 1}}]}
+      },
+      {"id": "P800", "type": "product"}
+    ],
+    "streams": [
+      {
+        "id": "A600",
+        "from": {"unit": "F600", "port": "out"},
+        "to": {"unit": "R600", "port": "in"},
+        "state": {
+          "temperature": {"value": 600, "unit": "K"},
+          "pressure": {"value": 100000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"co": 0.5, "h2o": 0.5, "co2": 0, "h2": 0}
+        }
+      },
+      {"id": "B600", "from": {"unit": "R600", "port": "out"}, "to": {"unit": "P600", "port": "in"}},
+      {
+        "id": "A700",
+        "from": {"unit": "F700", "port": "out"},
+        "to": {"unit": "R700", "port": "in"},
+        "state": {
+          "temperature": {"value": 700, "unit": "K"},
+          "pressure": {"value": 100000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"co": 0.5, "h2o": 0.5, "co2": 0, "h2": 0}
+        }
+      },
+      {"id": "B700", "from": {"unit": "R700", "port": "out"}, "to": {"unit": "P700", "port": "in"}},
+      {
+        "id": "A800",
+        "from": {"unit": "F800", "port": "out"},
+        "to": {"unit": "R800", "port": "in"},
+        "state": {
+          "temperature": {"value": 800, "unit": "K"},
+          "pressure": {"value": 100000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"co": 0.5, "h2o": 0.5, "co2": 0, "h2": 0}
+        }
+      },
+      {"id": "B800", "from": {"unit": "R800", "port": "out"}, "to": {"unit": "P800", "port": "in"}}
+    ]
+  },
+  "checks": [
+    {
+      "label": {"en": "K at 600 K", "tr": "600 K'de K"},
+      "path": "units.R600.equilibrium_constant_1",
+      "reference": 27.104,
+      "unit": "1",
+      "tolerance": 0.06,
+      "relative": true
+    },
+    {
+      "label": {"en": "K at 700 K", "tr": "700 K'de K"},
+      "path": "units.R700.equilibrium_constant_1",
+      "reference": 9.1131,
+      "unit": "1",
+      "tolerance": 0.06,
+      "relative": true
+    },
+    {
+      "label": {"en": "K at 800 K", "tr": "800 K'de K"},
+      "path": "units.R800.equilibrium_constant_1",
+      "reference": 4.0239,
+      "unit": "1",
+      "tolerance": 0.06,
+      "relative": true
+    }
+  ]
+}

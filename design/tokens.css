@@ -15,6 +15,7 @@
   /* Accent — the only brand colour */
   --opd-accent: #D9733B;
   --opd-accent-hover: #C4632E;
+  --opd-accent-strong: #A84A1C; /* accent as small text (AA on muted panels) */
   --opd-accent-soft: #F8E6DA;  /* selected rows, focus halo */
   --opd-on-accent: #FFFFFF;
 
@@ -36,6 +37,42 @@
   --opd-cat-heat: #C97B4A;
   --opd-cat-pressure: #6F7FA8;
   --opd-cat-reaction: #A8697A;
+
+  /* Equipment families on the flowsheet (T167): shadow, body, highlight */
+  --opd-eq-column-1: #1D6A9E;
+  --opd-eq-column-2: #5AABDD;
+  --opd-eq-column-3: #E2F3FD;
+  --opd-eq-vessel-1: #B27C00;
+  --opd-eq-vessel-2: #F0C02E;
+  --opd-eq-vessel-3: #FFF5CC;
+  --opd-eq-reactor-1: #2F7D32;
+  --opd-eq-reactor-2: #66BB4C;
+  --opd-eq-reactor-3: #E6F8DA;
+  --opd-eq-heat-1: #8A4A1A;
+  --opd-eq-heat-2: #D08945;
+  --opd-eq-heat-3: #FCE6CC;
+  --opd-eq-rotating-1: #A2231C;
+  --opd-eq-rotating-2: #E2503F;
+  --opd-eq-rotating-3: #FDD8D0;
+  --opd-eq-mixing-1: #4C5D6C;
+  --opd-eq-mixing-2: #93A7B7;
+  --opd-eq-mixing-3: #EEF3F7;
+  --opd-eq-feed-1: #B4420F;
+  --opd-eq-feed-2: #EE7D37;
+  --opd-eq-feed-3: #FFDCC4;
+  --opd-eq-product-1: #1B7A76;
+  --opd-eq-product-2: #4DBFB5;
+  --opd-eq-product-3: #DAF6F2;
+  --opd-eq-hot: #C4260E;
+  --opd-eq-cold: #0F5C9C;
+  --opd-eq-liquid: #3E8FD0;
+
+  /* Title bar — soft black (T161) */
+  --opd-chrome: #2A2825;
+  --opd-chrome-raised: #3A3732;
+  --opd-chrome-text: #F3EFE8;
+  --opd-chrome-muted: #B8B1A7;
+  --opd-chrome-accent: #EF9C6A;
 
   /* Typography */
   --opd-font-ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -65,9 +102,11 @@
   --opd-focus: 0 0 0 3px var(--opd-accent-soft);
 
   /* Layout */
-  --opd-topbar-h: 48px;
-  --opd-sidepanel-w: 340px;
-  --opd-palette-w: 220px;
+  --opd-topbar-h: 40px;
+  --opd-commandbar-h: 60px;
+  --opd-statusbar-h: 26px;
+  --opd-sidepanel-w: 336px;
+  --opd-palette-w: 248px;
 }
 
 /* Dark theme (Phase 2; tokens reserved so components never hard-code colours) */

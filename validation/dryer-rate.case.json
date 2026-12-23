@@ -1,0 +1,31 @@
+{
+  "id": "dryer-rate",
+  "order": 65,
+  "group": "units",
+  "title": {"en": "Dryer: constant drying rate", "tr": "Kurutucu: sabit kuruma hızı"},
+  "source": {"kind": "textbook", "text": "C. J. Geankoplis, Transport Processes and Unit Operations, example 9.6-3"},
+  "kind": "calculation",
+  "calculation": "solids",
+  "request": {
+    "type": "dryer",
+    "dry_solid": 100.0,
+    "area": 5.0,
+    "air_temperature": 338.75,
+    "humidity": 0.01,
+    "coefficient": 62.45,
+    "moisture_start": 0.4,
+    "moisture_end": 0.05,
+    "moisture_critical": 0.2,
+    "moisture_equilibrium": 0.01
+  },
+  "checks": [
+    {"label": {"en": "Drying rate", "tr": "Kuruma hızı"}, "path": "values.rate", "reference": 3.39, "unit": "kg/(m2*h)", "tolerance": 0.01},
+    {
+      "label": {"en": "Wet-bulb temperature", "tr": "Yaş termometre sıcaklığı"},
+      "path": "values.surface_temperature",
+      "reference": 28.9,
+      "unit": "degC",
+      "tolerance": 0.5
+    }
+  ]
+}

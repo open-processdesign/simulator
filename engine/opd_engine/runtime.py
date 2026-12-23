@@ -303,6 +303,18 @@ def properties_json(doc_json: str, request_json: str) -> str:
     return json.dumps(properties(json.loads(doc_json), json.loads(request_json)))
 
 
+def diagnose(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Degrees of freedom of every unit and the course of the recycle iteration (see diagnostics.py)."""
+    from . import diagnostics
+
+    result = diagnostics.diagnose(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def diagnose_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(diagnose(json.loads(doc_json), json.loads(request_json)))
+
+
 def benchmark(doc: dict[str, Any] | None, case: dict[str, Any]) -> dict[str, Any]:
     """One case of the Validation Center, solved and compared (see benchmark.py)."""
     from . import benchmark as module

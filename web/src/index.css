@@ -124,11 +124,6 @@
   background: transparent;
 }
 
-/* Equipment symbols drawn small (palette): keep the stroke width in screen pixels. */
-.opd-symbol-small * {
-  vector-effect: non-scaling-stroke;
-}
-
 /* First-run tour (T134): the element the current step talks about. */
 [data-tour-active] {
   outline: 2px solid var(--opd-accent);

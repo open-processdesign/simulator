@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Droplets, Download, FileText, FileType, Gauge, Grid3x3, StepForward, Tag, Thermometer, Waves, type LucideIcon } from "lucide-react";
+import { SymbolMenu } from "@/flowsheet/SymbolMenu";
 import { useIssues } from "@/flowsheet/useIssues";
 import { cn } from "@/lib/utils";
 import { exportReport } from "@/report/export";
@@ -77,6 +78,7 @@ export function CommandBar({ step }: { step: Step }) {
           })}
           <Tool icon={Tag} label={t("command.names")} pressed={workspace.names} onClick={() => setWorkspace({ names: !workspace.names })} />
           <Tool icon={Grid3x3} label={t("command.grid")} pressed={workspace.grid} onClick={() => setWorkspace({ grid: !workspace.grid })} />
+          <SymbolMenu />
         </Group>
       )}
       <Group label={t("command.report")}>

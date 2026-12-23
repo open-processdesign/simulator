@@ -20,6 +20,7 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 ## 3. Akış şeması
 - Paletten üniteleri sürükleyin (veya tıklayın). Akım için bir **çıkışı (sağ)** bir **girişe (sol)** bağlayın.
 - Üniteye tıklayınca yan panelde ayarları görünür. Üstteki **Nasıl tanımlanır** kutusu üniteyi hangi girdilerin tanımladığını söyler; açınca tipik değerler, sık yapılan hatalar ve ders kitabı kaynakları görünür. Beslemeye tıklayıp sıcaklık (veya buhar kesri), basınç, debi ve bileşim girin.
+- Paletteki kutunun küçük oku ünitenin ekipman türlerini listeler (örneğin santrifüj, dişli veya pistonlu pompa). Yan paneldeki **Ekipman çizimi**, yerleştirilmiş bir ünitenin türünü ve rengini değiştirir. Komut çubuğundaki **Semboller** tüm ekipmanın çizim stilini ve renklerini ayarlar. Bu seçimler yalnızca çizimi değiştirir, hesabı değiştirmez.
 - Durum noktası: gri = henüz kontrol edilmedi, içi boş yeşil = girdiler tamam, turuncu = eksik var, kırmızı = hata, dolu yeşil = çözüldü.
 - Delete veya Backspace seçili ünite ya da akımı siler.
 

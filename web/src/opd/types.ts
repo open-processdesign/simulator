@@ -92,6 +92,16 @@ export interface EconomicsInputs {
   discount_rate?: number;
 }
 
+/** Where a unit is drawn and how it looks; never process data. */
+export interface UnitLayout {
+  x: number;
+  y: number;
+  /** Equipment subtype drawn on the flowsheet (D067), e.g. "kettle". */
+  symbol?: string;
+  /** Colour picked for this unit, #rrggbb. */
+  color?: string;
+}
+
 export interface Flowsheet {
   format: "opd-flowsheet";
   version: "0.1";
@@ -106,7 +116,7 @@ export interface Flowsheet {
   results?: Record<string, unknown>;
   /** Instructor mode (T131): inputs the student enters and results checked within a tolerance. */
   assignment?: import("@/assignment/assignment").Assignment;
-  layout?: Record<string, { x: number; y: number }>;
+  layout?: Record<string, UnitLayout>;
 }
 
 export function emptyFlowsheet(name: string): Flowsheet {

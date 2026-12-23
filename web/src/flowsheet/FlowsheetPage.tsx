@@ -7,7 +7,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import { useTranslation } from "react-i18next";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { canConnect } from "@/state/flowsheet";
+import { canConnect, defaultPosition } from "@/state/flowsheet";
 import { DRAG_TYPE } from "./Palette";
 import { Dock } from "./Dock";
 import { LeftPanel } from "./LeftPanel";
@@ -81,11 +81,12 @@ function FlowsheetEditor() {
           ...(old ?? {}),
           id: u.id,
           type: "unit",
-          position: doc.layout?.[u.id] ?? old?.position ?? { x: 80 + 160 * i, y: 120 },
+          position: doc.layout?.[u.id] ?? old?.position ?? defaultPosition(i),
           selected: selection?.kind === "unit" && selection.id === u.id,
           data: {
             unitType: u.type,
-            symbol: symbolKey(u, results?.units[u.id]),
+            symbol: symbolKey(u, results?.units[u.id], doc.layout?.[u.id]?.symbol),
+            color: doc.layout?.[u.id]?.color,
             label: u.label,
             connected: doc.streams.flatMap((s) => [...(s.from.unit === u.id ? [s.from.port] : []), ...(s.to.unit === u.id ? [s.to.port] : [])]),
             status: results && unitStatus(u.id, doc, issues) === "ok" ? "solved" : unitStatus(u.id, doc, issues),
@@ -141,7 +142,9 @@ function FlowsheetEditor() {
         const n = doc.units.length % 6;
         pos = { x: center.x - 48 + n * 24, y: center.y - 32 + n * 24 };
       }
-      dispatch({ type: "add_unit", unitType, x: Math.round(pos.x), y: Math.round(pos.y) });
+      // The palette names a subtype as `type.subtype`.
+      const [type, symbol] = unitType.split(".");
+      dispatch({ type: "add_unit", unitType: type, symbol, x: Math.round(pos.x), y: Math.round(pos.y) });
     },
     [dispatch, doc.units.length, flow],
   );

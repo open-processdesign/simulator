@@ -30,10 +30,12 @@ Phases: vapour, liquid, mixed, solid — see tokens. Status is never colour-only
 **Equipment families** (`--opd-eq-*`, each with shadow, body and highlight): columns blue, vessels yellow, reactors green, heat equipment copper, pumps, compressors and valves red, mixing and pipes grey, feeds orange, products light blue.
 
 ## Equipment symbols (T167)
-Own SVG drawings in `web/src/flowsheet/icons.tsx`; nothing is copied or traced from another product.
+Own SVG drawings: geometry in `web/src/flowsheet/equipment.tsx`, styles and colours in `icons.tsx`. Nothing is copied or traced from another product.
 - Box 64 wide and 64 high; contact columns 96 and distillation columns 112 high.
-- Outline 1.4 in soft black (accent when selected). Shading from three tones per family: upright cylinders are lit from the left, lying ones from above.
-- Variants keep the port positions of their base type. Unused ports are not drawn as pipes.
+- Every unit type has several equipment subtypes. Each must be recognisable by its shape or internals, not by its label.
+- Soft-black outline of 2 (accent when selected), internals 1.35 and fully opaque. Lines grow up to 1.7 times when the flowsheet is zoomed out.
+- Default style: hard-edged shading from three tones per family; upright cylinders are lit from the left, lying ones from above. The user can choose another style and other colours.
+- Subtypes keep each port on the same side and at the same height. Unused ports are not drawn as pipes.
 - Unit ids sit in a rounded tag with the status dot, stream numbers in a square one.
 
 ## Typography

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "@/App";
 import { nextInput } from "@/components/nextInput";
@@ -7,7 +7,7 @@ import i18n from "@/i18n";
 import type { EngineClient } from "@/engine/client";
 import type { EngineIssue, EngineResult } from "@/engine/bootstrap";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
-import { clampDock, DEFAULT_WORKSPACE, DOCK_MAX, DOCK_MIN, setWorkspace } from "@/state/workspace";
+import { clampDock, DEFAULT_WORKSPACE, DOCK_MAX, DOCK_MIN, getWorkspace, setWorkspace } from "@/state/workspace";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { tagScale } from "./StreamEdge";
 
@@ -100,6 +100,32 @@ describe("workspace (T161–T165)", () => {
     await user.type(palette.getByRole("searchbox", { name: "Search units" }), "compr");
     expect(palette.getByRole("button", { name: "Compressor" })).toBeInTheDocument();
     expect(palette.queryByRole("button", { name: "Pump" })).toBeNull();
+  });
+
+  it("adds an equipment subtype from the palette and changes it in the side panel", async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithApp(<App />, doc, engine());
+    const palette = within(screen.getByRole("complementary", { name: "Units" }));
+    await user.click(palette.getByRole("button", { name: "Pump: equipment types" }));
+    await user.click(palette.getByRole("button", { name: "Gear" }));
+    await waitFor(() => expect(container.querySelector('.react-flow [data-symbol="pump.gear"]')).toBeTruthy());
+    fireEvent.click(container.querySelector('.react-flow [data-symbol="pump.gear"]')!);
+    const panel = within(screen.getByRole("complementary", { name: /^Unit P-/ }));
+    expect(panel.getByRole("radio", { name: "Gear", hidden: true })).toBeChecked();
+    await user.click(panel.getByRole("radio", { name: "Screw", hidden: true }));
+    expect(container.querySelector('.react-flow [data-symbol="pump.screw"]')).toBeTruthy();
+  });
+
+  it("changes the drawing style and a family colour of all equipment", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<App />, doc, engine());
+    await user.click(screen.getByRole("button", { name: "Symbols" }));
+    const menu = within(screen.getByRole("dialog", { name: "Symbols" }));
+    await user.click(menu.getByRole("radio", { name: "Flat colour" }));
+    fireEvent.change(menu.getByLabelText("Reactors"), { target: { value: "#123456" } });
+    expect(getWorkspace()).toMatchObject({ symbolStyle: "flat", colors: { reactor: "#123456" } });
+    await user.click(menu.getByRole("button", { name: "Reactors: Standard colour" }));
+    expect(getWorkspace().colors).toEqual({});
   });
 
   it("keeps the panel height and the tag size within bounds", () => {

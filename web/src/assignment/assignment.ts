@@ -160,6 +160,7 @@ export function allowedInAssignment(doc: Flowsheet, action: FlowsheetAction): bo
   switch (action.type) {
     case "replace":
     case "move_unit":
+    case "set_look":
     case "set_label":
     case "set_name":
       return true;

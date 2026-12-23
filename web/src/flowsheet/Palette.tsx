@@ -1,14 +1,39 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { CATEGORIES, UNITS } from "./catalog";
-import { UnitSymbol } from "./icons";
+import { UnitSymbol, subtypesOf } from "./icons";
 
 export const DRAG_TYPE = "application/opd-unit";
 
-/** Unit palette by category (T162): searchable tiles. Drag onto the canvas, or click to add. */
+/** One tile: a unit type, or one of its equipment subtypes as `type.subtype`. */
+function Tile({ unit, label, disabled = false, onAdd }: { unit: string; label: string; disabled?: boolean; onAdd: (unitType: string) => void }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      draggable={!disabled}
+      title={label}
+      onDragStart={(e) => {
+        e.dataTransfer.setData(DRAG_TYPE, unit);
+        e.dataTransfer.effectAllowed = "move";
+      }}
+      onClick={() => onAdd(unit)}
+      className="flex w-full flex-col items-center gap-0.5 rounded-sm border border-transparent px-0.5 py-1 text-center text-[11px] leading-[13px] hover:border-border-strong hover:bg-bg disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      <UnitSymbol type={unit} scale={1.2} className="size-9 shrink-0" />
+      <span className="line-clamp-2">{label}</span>
+    </button>
+  );
+}
+
+/** Unit palette by category (T162): searchable tiles. Drag onto the canvas, or click to add. The arrow
+ * on a tile opens the equipment subtypes. */
 export function Palette({ onAdd }: { onAdd: (unitType: string) => void }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
   const lang = i18n.resolvedLanguage;
   const wanted = query.trim().toLocaleLowerCase(lang);
   const found = UNITS.filter((u) => t(`units.${u.type}`).toLocaleLowerCase(lang).includes(wanted));
@@ -28,24 +53,30 @@ export function Palette({ onAdd }: { onAdd: (unitType: string) => void }) {
             <section key={cat}>
               <h3 className="px-1 pb-0.5 text-[11px] font-medium text-muted">{t(`flowsheet.categories.${cat}`)}</h3>
               <div className="grid grid-cols-3 gap-0.5">
-                {units.map((u) => (
-                  <button
-                    key={u.type}
-                    type="button"
-                    disabled={!u.available}
-                    draggable={u.available}
-                    title={t(`units.${u.type}`)}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData(DRAG_TYPE, u.type);
-                      e.dataTransfer.effectAllowed = "move";
-                    }}
-                    onClick={() => onAdd(u.type)}
-                    className="flex flex-col items-center gap-0.5 rounded-sm border border-transparent px-0.5 py-1 text-center text-[11px] leading-[13px] hover:border-border-strong hover:bg-bg disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <UnitSymbol type={u.type} strokeWidth={1.1} className="opd-symbol-small size-9 shrink-0" />
-                    <span className="line-clamp-2">{t(`units.${u.type}`)}</span>
-                  </button>
-                ))}
+                {units.map((u) => {
+                  const subtypes = u.available ? subtypesOf(u.type) : [];
+                  const expanded = open === u.type;
+                  return (
+                    <Fragment key={u.type}>
+                      <div className="relative">
+                        <Tile unit={u.type} label={t(`units.${u.type}`)} disabled={!u.available} onAdd={onAdd} />
+                        {subtypes.length > 1 && (
+                          <button type="button" aria-expanded={expanded} aria-label={t("symbols.variants_of", { unit: t(`units.${u.type}`) })}
+                            title={t("symbols.variants_of", { unit: t(`units.${u.type}`) })} onClick={() => setOpen(expanded ? null : u.type)}
+                            className="absolute right-0 top-0 rounded-sm p-0.5 text-muted hover:bg-surface-muted hover:text-text">
+                            <ChevronDown aria-hidden className={cn("size-3", expanded && "rotate-180")} />
+                          </button>
+                        )}
+                      </div>
+                      {expanded && (
+                        <div role="group" aria-label={t(`units.${u.type}`)}
+                          className="col-span-3 grid grid-cols-3 gap-0.5 rounded-sm border border-border bg-surface-muted p-0.5">
+                          {subtypes.map((s) => <Tile key={s} unit={`${u.type}.${s}`} label={t(`symbols.${u.type}.${s}`)} onAdd={onAdd} />)}
+                        </div>
+                      )}
+                    </Fragment>
+                  );
+                })}
               </div>
             </section>
           );

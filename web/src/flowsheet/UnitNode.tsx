@@ -1,5 +1,5 @@
-import { memo } from "react";
-import { Handle, Position, useViewport, type Node, type NodeProps } from "@xyflow/react";
+import { memo, useEffect } from "react";
+import { Handle, Position, useUpdateNodeInternals, useViewport, type Node, type NodeProps } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { unitDef } from "./catalog";
@@ -9,7 +9,7 @@ import { useWorkspace } from "@/state/workspace";
 import { tagScale } from "./StreamEdge";
 
 export type NodeStatus = UnitStatus | "solved";
-export type UnitNodeData = { unitType: string; label?: string; status: NodeStatus; symbol?: string; connected?: string[] };
+export type UnitNodeData = { unitType: string; label?: string; status: NodeStatus; symbol?: string; color?: string; connected?: string[] };
 export type UnitNodeType = Node<UnitNodeData, "unit">;
 
 export const STATUS_DOT: Record<NodeStatus, string> = {
@@ -24,6 +24,9 @@ const POSITION: Record<Side, Position> = {
   left: Position.Left, right: Position.Right, top: Position.Top, bottom: Position.Bottom,
 };
 
+/** Lines grow a little as the flowsheet is zoomed out, so outlines stay sharp. */
+const lineScale = (zoom: number) => Math.min(1.7, Math.max(1, 0.85 / zoom));
+
 /** Spread handles evenly along one side (fallback for a unit type without a symbol). */
 const offset = (index: number, count: number) => `${((index + 1) / (count + 1)) * 100}%`;
 
@@ -37,6 +40,9 @@ function UnitNodeView({ id, data, selected }: NodeProps<UnitNodeType>) {
   const height = symbolHeight(key);
   const inlets = def?.inlets ?? [];
   const outlets = def?.outlets ?? [];
+  // Pipes follow when another drawing has its ports elsewhere.
+  const moved = useUpdateNodeInternals();
+  useEffect(() => moved(id), [id, key, moved]);
   const statusText = t(`flowsheet.status.${data.status}`);
   // A pipe leaving the bottom would run through a label below, so it goes beside the symbol.
   const labelBeside = Object.values(symbol?.ports ?? {}).some(([side]) => side === "bottom");
@@ -66,7 +72,7 @@ function UnitNodeView({ id, data, selected }: NodeProps<UnitNodeType>) {
         )}
         style={{ height: (height / SYMBOL_SIZE) * 64 }}
       >
-        <UnitSymbol type={key} stubs={data.connected ?? true} className="size-full" />
+        <UnitSymbol type={key} color={data.color} scale={lineScale(zoom)} stubs={data.connected ?? true} className="size-full" />
         {inlets.map((port, i) => handle(port, "target", i, inlets.length))}
         {outlets.map((port, i) => handle(port, "source", i, outlets.length))}
       </div>

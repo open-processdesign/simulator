@@ -15,6 +15,7 @@ import { UnitSymbol, symbolKey } from "./icons";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { specUnit, unitDef, type SpecGroup } from "./catalog";
 import { issuesForUnit } from "./useIssues";
+import { SymbolPicker } from "./SymbolPicker";
 import { UnitHints } from "./UnitHints";
 import { GoalCard } from "@/goals/DesignGoals";
 import { goalFor } from "@/goals/goals";
@@ -82,12 +83,12 @@ function PanelHeader({ unit, stream, onDeleted }: { unit?: Unit; stream?: Stream
   const { t } = useTranslation();
   const { doc, dispatch, readOnly } = useFlowsheet();
   const { run, stale } = useRun();
-  const key = unit && symbolKey(unit, run.state === "done" && !stale ? run.results?.units[unit.id] : undefined);
+  const key = unit && symbolKey(unit, run.state === "done" && !stale ? run.results?.units[unit.id] : undefined, doc.layout?.[unit.id]?.symbol);
   const text = unit ? t("flowsheet.delete_unit") : t("flowsheet.delete_stream");
   return (
     <header className="flex items-start gap-3">
       {key && <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md border border-border bg-surface p-1">
-        <UnitSymbol type={key} className="size-full" strokeWidth={1.4} />
+        <UnitSymbol type={key} color={doc.layout?.[unit!.id]?.color} className="size-full" />
       </span>}
       <div className="min-w-0 flex-1">
         <p className="text-xs text-muted">{unit ? t(`units.${unit.type}`) : t("flowsheet.stream")}</p>
@@ -149,6 +150,7 @@ function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null 
         />
       </label>
 
+      <SymbolPicker key={`${unit.id}-symbol`} unit={unit} />
       <UnitHints type={unit.type} />
       {assigned && <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">{t("assignment.panel_note")}</p>}
 

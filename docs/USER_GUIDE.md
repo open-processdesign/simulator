@@ -20,6 +20,7 @@ The table shows the binary parameters and where they come from (database, your v
 ## 3. Flowsheet
 - Drag units from the palette (or click them). Connect an **outlet (right)** to an **inlet (left)** to make a stream.
 - Click a unit to set it up in the side panel. **How to specify it** at the top says which inputs define the unit; unfold it for typical values, common mistakes and textbook sources. Click a feed to enter temperature (or vapour fraction), pressure, flow and composition.
+- The small arrow on a palette tile lists the equipment types of a unit (for example centrifugal, gear or piston pump). **Equipment drawing** in the side panel changes the type or the colour of a placed unit. **Symbols** in the command bar sets the drawing style and the colours of all equipment. These choices change the drawing only, not the calculation.
 - Status dot: grey = not checked yet, hollow green = inputs complete, amber = something missing, red = error, filled green = solved.
 - Delete or Backspace removes the selected unit or stream.
 

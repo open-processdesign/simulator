@@ -618,3 +618,9 @@ Template:
 - Tests: web 124 passed; type check and build pass; HDA and extractive distillation examples solved in Chrome with the browser engine.
 - PR: #124.
 - Next / blockers: the maintainer's answer on the mock-up; then T166 (Results view) and T168 (3D-looking pictures). Pipes in the report figure still cross units.
+
+## 2026-12-23 — Claude (maintainer-requested session) — T167 corrections
+- Done: symbols redrawn after the maintainer's corrections: sharper outlines, a separate drawing for each equipment subtype of every unit, five drawing styles, colours per family and per unit, subtype choice in the palette and the side panel, same look in the report.
+- Tests: web tests, type check and build pass; the five styles compared on the solved HDA example in Chrome.
+- PR: #124.
+- Next / blockers: the maintainer's choice of styles, then merge #124.

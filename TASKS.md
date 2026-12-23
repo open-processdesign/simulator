@@ -290,7 +290,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | todo (ChatGPT) |
 | T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | todo (ChatGPT) |
 | T198 | Binary diffusion coefficients with units and applicability ranges. | T309 | todo (ChatGPT) |
-| T199 | Compare property models on the same inputs with phase and duty differences. | T180, T181 | todo |
+| T199 | Compare property models on the same inputs with phase and duty differences. | T180, T181 | done (Claude) |
 
 ### Equipment and mechanical design
 
@@ -454,8 +454,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
 | T312 | Extend calculation traces from flash, heater, mixer and splitter (T130) to the other units. | T130 | todo |
-| T313 | Side-by-side PR, SRK, NRTL, Wilson and UNIQUAC comparisons. | T199 | linked |
-| T314 | Data quality indicators for measured, regressed, estimated and missing inputs. | T180, T181 | todo |
+| T313 | Side-by-side PR, SRK, NRTL, Wilson and UNIQUAC comparisons. | T199 | done |
+| T314 | Data quality indicators for measured, regressed, estimated and missing inputs. | T180, T181 | done |
 | T315 | Validation Center. Split into T315A–T315C. | T146 | wip (Claude) |
 | T315A | **Benchmark files and runner.** Cases with source, tolerance and known gaps as data files; `opd benchmark`; every case runs in the tests and is summarised in each pull request. | T315 | done (Claude) |
 | T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | done (Claude) |

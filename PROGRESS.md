@@ -957,6 +957,20 @@ Template:
 - Tests: Missing and surplus inputs, a closed purge, predicted against needed passes, rates by hand, a failing unit, the view.
 - Next / blockers: T199 and T314 (views).
 
+
+
+## 2026-12-23 — Claude — T199
+
+- Done: Model comparison in the Analysis view: diagrams of a pair laid over each other, azeotropes and the largest distance from the flowsheet's own model, or the whole flowsheet solved with each model (streams, duties, largest difference). Interface only; it uses the existing engine calls.
+- Tests: Differences by hand, a model without an answer, live runs of three examples.
+- Next / blockers: T314.
+
+## 2026-12-23 — Claude — T314
+
+- Done: Data quality in the Analysis view: source of every property and pair parameter, what is estimated or missing first, and properties used outside the range of their data in the solved streams. Dissolved gases are not counted as a gap. Interface only.
+- Tests: Weakest parameter of a pair, temperatures by phase, dissolved gas, the view, live run of the toluene loop.
+- Next / blockers: T315C.
+
 ## 2026-12-23 — Claude — T315A, T315B
 
 - Done: Validation Center (D132): `validation/` with 19 cases and 313 values, `opd_engine/benchmark.py`, `opd benchmark`, summary in the `engine` workflow, and the tool in the Analysis view. Stale DME numbers in `docs/VALIDATION.md` corrected.

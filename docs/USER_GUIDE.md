@@ -56,7 +56,7 @@ The table shows the binary parameters and where they come from (database, your v
 
 ## 6. Analysis
 Calculations beside the flowsheet. Pick a tool on the left, fill in the form and press **Calculate**. Every answer has its numbers under **Table and CSV**.
-- **Mixture:** phase diagrams of a pair, phase envelope, residue curves, liquid–liquid triangle with extraction stages, fitting binary parameters to measured VLE data, and petroleum cuts from an ASTM D86 or TBP curve, which can be added to the flowsheet with the feed composition.
+- **Mixture:** phase diagrams of a pair, comparison of property models (diagrams, azeotropes, or the whole flowsheet with its streams and duties), phase envelope, residue curves, liquid–liquid triangle with extraction stages, fitting binary parameters to measured VLE data, and petroleum cuts from an ASTM D86 or TBP curve, which can be added to the flowsheet with the feed composition.
 - **Equipment:** McCabe–Thiele, tray and packing hydraulics (both need a solved column; the packed height comes from your HETP or from mass transfer), evaporators, relief valves (flow or fire) and storage tanks.
 - **Rate-based column:** takes a solved rigorous column with one feed, replaces its ideal stages by a random packing and calculates the products from mass transfer. Enter the packed heights or leave them empty to use the ones that match the ideal stages. Real packings often need about twice the calculated height.
 - **Batch:** batch reactor and simple batch distillation.
@@ -69,7 +69,7 @@ Calculations beside the flowsheet. Pick a tool on the left, fill in the form and
 - **PID control loop:** describe a process by its gain, time constants and dead time, pick a tuning rule or type your own values, and read the stability margins and the response to a setpoint or load step.
 - **Dynamic flowsheet:** put vessels into streams, change an input at a chosen time and see how the results move; PI controllers can hold a result. The units themselves respond at once.
 - **Utilities and cost:** steam, cooling and electricity for every duty with yearly cost and CO₂, and the cost of the equipment. A button copies the totals to the project economics in Results. **Cash flow by year** follows construction, start-up, operation and closing, with the net present value. **Carbon footprint** adds what you enter for the feeds, the utilities and burned or vented outlets, per kilogram of product.
-- **Reliability:** the solution check shows which inputs of each unit are missing or given twice, and how a recycle loop approaches its solution, with a hint when it does not. The Validation Center solves published cases (measurements, CHEMCAD, textbooks, steam tables) in your browser and shows the error of every value. Known gaps are explained.
+- **Reliability:** the solution check shows which inputs of each unit are missing or given twice, and how a recycle loop approaches its solution, with a hint when it does not. Data quality lists which numbers are measured, entered, estimated or missing, and which are used outside the temperature range of their data. The Validation Center solves published cases (measurements, CHEMCAD, textbooks, steam tables) in your browser and shows the error of every value. Known gaps are explained.
 - **Learn:** short lessons: predict, check, compare.
 
 ## Units and language

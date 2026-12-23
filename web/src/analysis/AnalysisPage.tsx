@@ -11,6 +11,7 @@ import { EquipmentCosts, Utilities } from "./CostTools";
 import { DataQuality } from "./DataQuality";
 import { Diagnostics } from "./Diagnostics";
 import { Dynamics } from "./Dynamics";
+import { ExergyTool } from "./ExergyTool";
 import { Footprint } from "./Footprint";
 import { Lessons } from "./Lessons";
 import { LiquidLiquid } from "./LiquidLiquid";
@@ -40,7 +41,7 @@ const GROUPS = [
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty } },
-  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint } },
+  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, exergy: ExergyTool } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter } },
   { key: "learn", tools: { lessons: Lessons } },
 ] as const;

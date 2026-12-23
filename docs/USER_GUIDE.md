@@ -33,6 +33,10 @@ The table shows the binary parameters and where they come from (database, your v
 - Delete or Backspace removes the selected unit or stream.
 - **Tag** at the top of a unit's properties renames it; its streams, drawing, studies and costs follow. **Analysis → Equipment → Equipment tags** renumbers all units at once: a prefix per unit type, separator, first number (for example 101) and zero padding, numbered across the drawing; feeds and products can be kept.
 
+**Phone and tablet.** The site works by touch. On a phone the views are at the foot of the screen and the drawing tools above them. Tap **Add** to place a unit and drag from an outlet to an inlet to connect. Tap a unit for its settings, results and menu. **More** (⋮) has the values on the drawing, reports, units and language.
+
+**Without internet.** After the first visit has loaded the engine, the site also opens and calculates offline on that device. The File menu, or More on a phone, says when it is ready and offers **Install as an app** where the browser supports it. On an iPhone or iPad use Share, then Add to Home Screen; Safari may delete the files of a site that is not installed after some weeks without a visit.
+
 **Several processes.** Files, examples and share links open in a tab of their own above the drawing. Each tab keeps its undo history and results while the app is open; copied units can be pasted into another tab. The book symbol opens the example library. Open processes are kept in this browser and come back after a reload, without their results; save a file for a permanent copy.
 
 **Design goals.** An empty canvas offers ready design goals (binary distillation, HDA, cumene, DME). *Open* loads a checked example; with nothing selected, the side panel then shows the goal, its key specifications (current values) and what to check after Run.

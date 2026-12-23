@@ -33,6 +33,10 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 - Delete veya Backspace seçili ünite ya da akımı siler.
 - Ünite özelliklerinin üstündeki **Etiket** üniteyi yeniden adlandırır; akımları, çizimi, çalışmaları ve maliyetleri onu izler. **Analiz → Ekipman → Ekipman etiketleri** tüm üniteleri birlikte yeniden numaralandırır: ünite türüne göre ön ek, ayraç, ilk numara (örneğin 101) ve sıfır doldurma; numaralar çizim boyunca verilir, beslemeler ve ürünler korunabilir.
 
+**Telefon ve tablet.** Site dokunarak kullanılabilir. Telefonda görünümler ekranın altında, çizim araçları onların üstündedir. Ünite koymak için **Ekle**'ye dokunun, bağlamak için bir çıkıştan bir girişe sürükleyin. Ayarları, sonuçları ve menüsü için üniteye dokunun. Şemada gösterilen değerler, raporlar, birimler ve dil **Diğer** (⋮) altındadır.
+
+**İnternetsiz kullanım.** İlk ziyarette motor yüklendikten sonra site o cihazda internet olmadan da açılır ve hesap yapar. Dosya menüsü, telefonda Diğer, hazır olduğunu söyler ve tarayıcı destekliyorsa **Uygulama olarak kur** seçeneğini sunar. iPhone ve iPad'de Paylaş, sonra Ana Ekrana Ekle'yi kullanın; Safari, kurulmamış bir sitenin dosyalarını haftalarca açılmazsa silebilir.
+
 **Birden çok proses.** Dosyalar, örnekler ve paylaşım bağlantıları çizimin üstünde kendi sekmesinde açılır. Uygulama açık kaldıkça her sekme kendi geri alma geçmişini ve sonuçlarını korur; kopyalanan üniteler başka sekmeye yapıştırılabilir. Kitap simgesi örnek kütüphanesini açar. Açık prosesler bu tarayıcıda saklanır ve sayfa yenilenince sonuçları olmadan geri gelir; kalıcı kopya için dosya olarak kaydedin.
 
 **Tasarım hedefleri.** Boş tuval hazır tasarım hedefleri sunar (ikili damıtma, HDA, kümen, DME). *Aç* doğrulanmış bir örnek yükler; hiçbir şey seçili değilken yan panel hedefi, temel spesifikasyonlarını (güncel değerleriyle) ve çalıştırdıktan sonra nelerin kontrol edileceğini gösterir.

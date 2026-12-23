@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { cn } from "@/lib/utils";
+import { usePhone } from "@/lib/useCompact";
 import { UnitResultList } from "@/results/UnitResults";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
@@ -17,7 +18,7 @@ const WIDTH = 460;
 /**
  * Settings of one unit or stream in a window over the flowsheet (T169), opened with a double click
  * or from the right-click menu. It does not block the flowsheet and can be moved by its title.
- * Changes apply at once, as in the side panel, and can be undone.
+ * On a phone it fills the screen (T172). Changes apply at once, as in the side panel, and can be undone.
  */
 export function SettingsWindow({ target, issues, onClose, onTab }: {
   target: SettingsTarget;
@@ -28,6 +29,7 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
   const { t } = useTranslation();
   const { doc, readOnly } = useFlowsheet();
   const { run, stale } = useRun();
+  const phone = usePhone();
   const root = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(() => ({ left: Math.max(8, (window.innerWidth - WIDTH) / 2), top: Math.max(8, window.innerHeight * 0.14) }));
   const results = run.state === "done" && !stale ? run.results : null;
@@ -65,10 +67,11 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
 
   return createPortal(
     <div ref={root} role="dialog" aria-label={t("settings.title", { id: item.id })} tabIndex={-1}
-      style={{ ...at, width: `min(${WIDTH}px, calc(100vw - 16px))` }}
+      style={phone ? { inset: 0 } : { ...at, width: `min(${WIDTH}px, calc(100vw - 16px))` }}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
-      className="nokey fixed z-40 flex max-h-[72vh] flex-col overflow-hidden rounded-md border border-border-strong bg-surface-muted text-text shadow-[var(--opd-shadow)] outline-none">
-      <header onPointerDown={drag} className="flex shrink-0 cursor-move touch-none select-none items-center gap-3 bg-chrome px-3 py-2 text-chrome-text">
+      className={cn("nokey settings-window fixed z-40 flex flex-col overflow-hidden bg-surface-muted text-text outline-none",
+        !phone && "max-h-[72vh] rounded-md border border-border-strong shadow-[var(--opd-shadow)]")}>
+      <header onPointerDown={phone ? undefined : drag} className="flex shrink-0 cursor-move touch-none select-none items-center gap-3 bg-chrome px-3 py-2 text-chrome-text">
         {unit && <span className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-surface p-0.5 text-text">
           <UnitSymbol type={symbolKey(unit, unitValues ?? undefined, doc.layout?.[unit.id]?.symbol)} color={doc.layout?.[unit.id]?.color} className="size-full" />
         </span>}
@@ -104,7 +107,7 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
           )}
       </div>
       <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-border bg-surface px-3 py-2">
-        <span className="text-xs text-muted">{readOnly ? "" : t("settings.applied")}</span>
+        <span className="text-xs text-muted">{readOnly || phone ? "" : t("settings.applied")}</span>
         <button type="button" onClick={onClose} className="h-7 rounded-sm border border-border-strong bg-surface px-3 text-sm hover:bg-surface-muted">{t("settings.close")}</button>
       </footer>
     </div>,

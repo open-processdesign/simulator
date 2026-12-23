@@ -57,7 +57,7 @@ export function SymbolMenu() {
 
   const toggle = () => {
     const r = button.current!.getBoundingClientRect();
-    setAt(at ? null : { left: Math.max(8, Math.min(r.left, window.innerWidth - 328)), top: r.bottom + 4 });
+    setAt(at ? null : { left: Math.max(8, Math.min(r.left, window.innerWidth - 328)), top: Math.max(8, Math.min(r.bottom + 4, window.innerHeight - 500)) });
   };
 
   return (

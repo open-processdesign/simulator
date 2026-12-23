@@ -193,7 +193,7 @@ Visual redesign tasks are kept separately, from T160.
 | T159B | **Solids.** Solid phase in the format, then crystalliser, filter, dryer and cyclone. | – | todo |
 | T159C | **Membranes and adsorption.** | – | todo |
 | T159D | **More heat equipment.** Fired heater, air cooler, co-current exchanger option. | – | todo |
-| T159E | **Storage tanks and relief valve sizing.** | T118 | todo |
+| T159E | **Storage tanks and relief valve sizing.** Two tools of the Analysis view; the roof and orifice are chosen by rule. | T118 | done |
 | T159F | **Dynamic simulation** with hold-ups and PID control. | T151 | todo |
 | T159G | **Electrolytes.** Now T187. | T147 | moved |
 | T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo |

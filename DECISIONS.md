@@ -319,6 +319,13 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — accepted (maintainer requested the data, 23 Dec 2026; the tool uses the approved Analysis layout)
 
+**D131 · 2026-12-23 · User-written units run only from Python and the command line (T159K2).** A Python function replaces a unit of the flowsheet by its id: `simulate(doc, own_units=...)` or `opd solve --units FILE`. The caller names the code; an OPD file never holds or points to code, and the app cannot run it, so opening a shared file stays safe.
+- The unit keeps an ordinary type in the file, which gives its drawing and ports. The file still opens in the app, where the engine's own model of that type is used.
+- The engine flashes the outlets, checks the answer and warns when mass is not conserved. Without a duty or power from the function it reports the enthalpy difference as duty.
+- Running such code in the browser would need a separate safety decision.
+
+— accepted (maintainer approved T140–T159, 23 Dec 2026)
+
 **D127 · 2026-12-23 · Electrolytes: Pitzer's model with open parameters (T187).**
 - Activity coefficients come from Pitzer's ion-interaction model in the form of Harvie, Møller and Weare, with reactions (acids, bases, ion pairs) and precipitation solved together by Newton's method.
 - Parameters: PHREEQC's `pitzer.dat` (USGS, public domain) first, the Pitzer database of the Yucca Mountain Project (US Department of Energy) for ions that it lacks. The two are never averaged. The larger pyEQL collection was not used: its licence does not allow passing the data on.

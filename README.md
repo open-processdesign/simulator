@@ -70,8 +70,12 @@ The engine also runs without the app (Python 3.12+), for example to solve many c
 pip install "opd-engine[reference] @ git+https://github.com/open-processdesign/simulator#subdirectory=engine"
 opd solve examples/flash-drum.opd.json --set F-101.temperature=370 --csv streams.csv
 opd check examples/flash-drum.opd.json
+opd solve examples/flash-drum.opd.json --units examples/own_units.py   # your own unit operation
 opd benchmark validation      # engine against published values
 ```
+
+`--units` replaces units of the flowsheet by Python functions, see [examples/own_units.py](examples/own_units.py).
+It runs the code of that file, so use only files you trust. The app itself never runs such code.
 
 ```python
 import json

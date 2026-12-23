@@ -3,6 +3,7 @@
     opd solve flowsheet.opd.json                               stream table on the screen
     opd solve flowsheet.opd.json -o solved.opd.json --csv streams.csv
     opd solve flowsheet.opd.json --set F-101.temperature=370 --set S1.molar_flow=50
+    opd solve flowsheet.opd.json --units my_units.py           own Python functions for some units
     opd check flowsheet.opd.json                               inputs only
     opd benchmark validation                                   Validation Center: engine against published values
 
@@ -20,7 +21,7 @@ import sys
 from pathlib import Path
 from typing import Any, TextIO
 
-from . import __version__, runtime
+from . import __version__, own_units, runtime
 
 _FIRST = ("temperature", "pressure", "molar_flow", "vapor_fraction")
 
@@ -142,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
     solve.add_argument("-o", "--output", metavar="FILE", help="write the document with its results")
     solve.add_argument("--csv", metavar="FILE", help="write the stream table as CSV")
     solve.add_argument("-q", "--quiet", action="store_true", help="do not print the stream table")
+    solve.add_argument("--units", metavar="FILE.py", help="Python file with your own units; its code is run, so use only files you trust")
     bench = commands.add_parser("benchmark", help="compare the engine with the published values of the Validation Center")
     bench.add_argument("folder", nargs="?", default="validation", help="folder with the *.case.json files (default: validation)")
     args = parser.parse_args(argv)
@@ -157,7 +159,13 @@ def main(argv: list[str] | None = None) -> int:
             issues = runtime.validate(doc)
             _print_issues(issues)
             return int(any(i["severity"] == "error" for i in issues))
-        result = runtime.simulate(doc)
+        own = own_units.load_units(args.units) if args.units else None
+        try:
+            result = runtime.simulate(doc, own_units=own)
+        except ValueError as exc:
+            if own is None:
+                raise
+            raise CommandError(str(exc)) from exc
         _print_issues(result["issues"])
         if not result["converged"]:
             print("not converged", file=sys.stderr)
@@ -171,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.quiet:
             _print_table(rows, sys.stdout)
         return 0
-    except (CommandError, OSError) as exc:
+    except (CommandError, own_units.OwnUnitError, OSError) as exc:
         print(f"opd: {exc}", file=sys.stderr)
         return 2
 

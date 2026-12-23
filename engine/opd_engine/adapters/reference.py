@@ -91,7 +91,7 @@ from thermo import (
 from thermo.interaction_parameters import IPDB
 from thermo.unifac import UNIFAC_RQ
 
-from .. import adapter as _adapter
+from .. import adapter as _adapter, own_units
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
@@ -949,10 +949,11 @@ class ReferenceAdapter:
     name = "reference"
 
     def __init__(self, recycle_method: str = "wegstein", max_iterations: int = 200,
-                 tolerance: float = 1e-8) -> None:
+                 tolerance: float = 1e-8, own_units: dict[str, Any] | None = None) -> None:
         if recycle_method not in ("wegstein", "direct"):
             raise ValueError("recycle_method must be 'wegstein' or 'direct'")
         self.recycle_method = recycle_method
+        self.own_units = own_units or {}  # unit id -> function of the user (own_units.py)
         self.max_iterations = max_iterations
         self.tolerance = tolerance  # relative, on tear-stream component flows and pressure
 
@@ -1011,6 +1012,8 @@ class ReferenceAdapter:
             if len(fs.components) > 1 and all(r["source"] == "missing" for r in rows if r["i"] == cid):
                 issues.append(_error("no_henry_constant", "component", cid, component=cid))
         for u in fs.units:
+            if u.id in self.own_units:
+                continue
             if u.type not in UNIT_TYPES:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine=self.name))
@@ -1034,6 +1037,8 @@ class ReferenceAdapter:
         ins, outs = _connections(fs)
         comp_ids = [c.id for c in fs.components]
         for u in fs.units:
+            if u.id in self.own_units:
+                continue  # the function decides which ports and inputs it needs
             issues += _check_unit(u, ins.get(u.id, {}), outs.get(u.id, {}), comp_ids)
         for s in fs.streams:
             src = fs.unit(s.from_.unit)
@@ -1085,8 +1090,11 @@ class ReferenceAdapter:
             assert u is not None
             inlets = {port: states[sid] for port, sid in ins.get(uid, {}).items()}
             try:
-                outlets, results = _SOLVERS[u.type](u, inlets, outs.get(uid, {}), th, fs)
-                if u.type in _DRIVER_UNITS and "shaft_design_factor" in u.specs:
+                if uid in self.own_units:
+                    outlets, results = own_units.solve(self.own_units[uid], u, inlets, outs.get(uid, {}), th)
+                else:
+                    outlets, results = _SOLVERS[u.type](u, inlets, outs.get(uid, {}), th, fs)
+                if uid not in self.own_units and u.type in _DRIVER_UNITS and "shaft_design_factor" in u.specs:
                     if outlets["out"].P < inlets["in"].P:
                         raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
                                                  spec="pressure", min=inlets["in"].P, max=None))

@@ -205,9 +205,9 @@ Visual redesign tasks are kept separately, from T160.
 | T159I2 | **Carbon footprint.** Greenhouse gases of a solved flowsheet, cradle to gate, per kilogram of product. Footprints of the feeds are entered; other impact categories need inventory data. | T153 | done |
 | T159J | **Packed height from mass transfer.** HETP of every stage of a solved column from film coefficients, in the hydraulics tool. | T156A | done |
 | T159J2 | **Rate-based column solver** with film equations instead of ideal stages. | T159J | todo |
-| T159K | **Command line and Python package,** user-written unit operations. Split into T159K1 and T159K2. | – | wip (Claude) |
+| T159K | **Command line and Python package,** user-written unit operations. Split into T159K1 and T159K2. | – | done |
 | T159K1 | **Command line.** `opd solve` and `opd check`, and installation with pip from the repository. | – | done |
-| T159K2 | **User-written unit operations.** Python only at first: code in a shared file must not run in someone's browser without a decision on safety. | T159K1 | todo |
+| T159K2 | **User-written unit operations.** Python and the command line only: code in a shared file must not run in someone's browser without a decision on safety. | T159K1 | done |
 
 ## M2 / M3 — later (to be detailed after the demo)
 - Done in M2: rigorous column (T14), kinetic reactors (T17), equilibrium reactor (T18), HX rating (T20), unit sets, CSV export, docs (T19), UNIQUAC (T21), zoned HX (T22).

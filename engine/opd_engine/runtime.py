@@ -29,8 +29,17 @@ def _issue_dict(issue: adapter.Issue) -> dict[str, Any]:
     return data
 
 
-def simulate(doc: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
-    result = _load_engine(engine).simulate(doc)
+def simulate(doc: dict[str, Any], engine: str = "reference", own_units: dict[str, Any] | None = None) -> dict[str, Any]:
+    """`own_units`: functions that replace units of the flowsheet by id (see own_units.py)."""
+    if own_units:
+        from .adapters.reference import ReferenceAdapter
+
+        missing = sorted(set(own_units) - {u.get("id") for u in doc.get("units", []) if u.get("type") not in ("feed", "product")})
+        if missing:
+            raise ValueError(f"no such unit in the flowsheet: {', '.join(missing)}")
+        result = ReferenceAdapter(own_units=own_units).simulate(doc)
+    else:
+        result = _load_engine(engine).simulate(doc)
     return {
         "converged": result.converged,
         "engine": result.engine,

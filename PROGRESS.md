@@ -920,6 +920,12 @@ Template:
 - Tests: Seven gases in water, nitrogen in five solvents, the estimate against a flash, wrong ChemSep entries, strong acids.
 - Next / blockers: T184. The panel that edits Henry components is T147B.
 
+## 2026-12-23 — Claude — T159K2
+
+- Done: Own unit operations as Python functions, from Python and with `opd solve --units` (D131), with `examples/own_units.py`.
+- Tests: A split by hand, the recycle mixer against the engine's own, mass and energy checks, wrong answers, the command line.
+- Next / blockers: None. T319 can link to it.
+
 ## 2026-12-23 — Claude — T189–T321
 
 - Done: The maintainer's platform plan in TASKS.md and ROADMAP.md, from ChatGPT's PR #171. Rows that exist already are marked done or linked, and economics (T241–T250) is assigned to ChatGPT.

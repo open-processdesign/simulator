@@ -348,3 +348,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Both paybacks count from the start of operation and recover the fixed capital only, because land and working capital return at the end.
 
 — proposed (ChatGPT and Claude, 23 Dec 2026)
+
+**D160 · 2026-12-23 · Phone layout (T172).** Phones get their own bar, foot and tools instead of a squeezed ribbon, with the same views, actions and settings behind them. A tap selects a unit and offers its actions, because a finger has neither a double click nor a right button. Tablets keep the ribbon with larger targets. — proposed (needs the maintainer's approval of the look)
+
+**D161 · 2026-12-23 · Offline use with an own service worker (T173).** A short worker without a library keeps the app's files, Pyodide and the wheels. Pages come from the network first, so a new version shows at once; everything with a version or hash in its address comes from the device first. Wheels are pinned by full address, so PyPI's index is not asked. Compiled Python is kept under a hash of the engine's source, because the wheels hold only source text: a later start took 13 s instead of 20 s on the test machine. This uses about 80 MB on the device. — accepted

@@ -12,6 +12,8 @@ export type WorkerRequest =
 export type WorkerResponse =
   | { type: "progress"; step: string }
   | { type: "ready"; version: string; timings: Timing[] }
+  /** The engine is kept on this device for use without a network. */
+  | { type: "kept" }
   | { type: "failed"; error: string }
   | { id: number; type: "result"; result: EngineResult; ms: number }
   | { id: number; type: "binary_parameters"; rows: BinaryParameterRow[] }

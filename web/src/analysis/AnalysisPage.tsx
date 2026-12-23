@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { usePhone } from "@/lib/useCompact";
 import { cn } from "@/lib/utils";
 import { AssayTool } from "./AssayTool";
 import { BatchDistillation, BatchReactor } from "./BatchTools";
@@ -43,10 +44,22 @@ const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROU
 export function AnalysisPage() {
   const { t } = useTranslation();
   const [tool, setTool] = useState("phase");
+  const phone = usePhone();
   const Tool = TOOLS[tool];
   return (
     <div className="flex h-full min-h-0 flex-col md:flex-row">
-      <nav aria-label={t("analysis.tools_label")} className="flex shrink-0 gap-4 overflow-auto border-b border-border bg-surface p-3 md:w-56 md:flex-col md:border-b-0 md:border-r">
+      {phone ? (
+        <div className="shrink-0 border-b border-border bg-surface p-3">
+          <select aria-label={t("analysis.tools_label")} value={tool} onChange={(e) => setTool(e.target.value)}
+            className="h-11 w-full rounded-md border border-border-strong bg-surface px-2">
+            {GROUPS.map((g) => (
+              <optgroup key={g.key} label={t(`analysis.groups.${g.key}`)}>
+                {Object.keys(g.tools).map((key) => <option key={key} value={key}>{t(`analysis.${key}.title`)}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+      ) : <nav aria-label={t("analysis.tools_label")} className="flex shrink-0 gap-4 overflow-auto border-b border-border bg-surface p-3 md:w-56 md:flex-col md:border-b-0 md:border-r">
         {GROUPS.map((g) => (
           <div key={g.key} className="flex flex-col gap-0.5">
             <h2 className="px-2 pb-1 text-xs font-medium text-subtle">{t(`analysis.groups.${g.key}`)}</h2>
@@ -59,7 +72,7 @@ export function AnalysisPage() {
             ))}
           </div>
         ))}
-      </nav>
+      </nav>}
       <div className="min-w-0 flex-1 overflow-auto px-6 py-6">
         <h1 className="font-display text-2xl font-medium">{t(`analysis.${tool}.title`)}</h1>
         <p className="mb-5 mt-1 max-w-3xl text-sm text-muted">{t(`analysis.${tool}.intro`)}</p>

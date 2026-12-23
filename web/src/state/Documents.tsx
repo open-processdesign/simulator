@@ -175,7 +175,7 @@ export function DocumentTabs() {
     return s.doc.name + (same.length > 1 ? " (" + (same.indexOf(s) + 1) + ")" : "");
   };
   return <>
-    <div className="documents" data-dragging={dragging}
+    <div className="documents" data-dragging={dragging} data-single={book.sheets.length === 1 && !reopen}
       onDragOver={e => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragging(true); } }}
       onDragLeave={() => setDragging(false)}
       onDrop={e => { e.preventDefault(); setDragging(false); void importFiles([...e.dataTransfer.files]); }}>

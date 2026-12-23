@@ -12,7 +12,8 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadPyodide } from "pyodide";
-import { bootEngine, PYODIDE_PACKAGES, PYODIDE_VERSION } from "./bootstrap";
+import { bootEngine, PYODIDE_PACKAGES } from "./bootstrap";
+import { PYODIDE_VERSION } from "./versions";
 
 const DIST = process.env.PYODIDE_DIST;
 const WHEEL_DIR = process.env.WHEEL_DIR;
@@ -98,5 +99,33 @@ describe.skipIf(!DIST || !WHEEL_DIR)("engine in Pyodide (T03 spike)", () => {
       vapor_benzene: vapor.mole_fractions.benzene,
     };
     console.log(JSON.stringify(report, null, 2));
+  });
+
+  it("starts from kept compiled files with the same results (T173)", { timeout: 600_000 }, async () => {
+    const example = JSON.parse(readFileSync(join(ROOT, "examples", "flash-drum.opd.json"), "utf-8"));
+    let kept: Uint8Array | null = null;
+    const boot = async () => {
+      const pyodide = await loadPyodide({ indexURL: DIST, packageCacheDir: DIST });
+      const wheels = readdirSync(WHEEL_DIR!).filter((f) => f.endsWith(".whl"));
+      pyodide.FS.mkdirTree("/tmp/wheels");
+      for (const f of wheels) pyodide.FS.writeFile(`/tmp/wheels/${f}`, readFileSync(join(WHEEL_DIR!, f)));
+      const engine = await bootEngine(pyodide, {
+        sources: pythonSources(join(ROOT, "engine", "opd_engine")), wheels: wheels.map((f) => `emfs:/tmp/wheels/${f}`),
+        bytecode: { load: async () => kept, save: async (data) => { kept = new Uint8Array(data); } },
+      });
+      const result = engine.simulate(example);
+      await engine.keepBytecode();
+      expect(pyodide.runPython('import os; os.path.exists("/pyc") or os.path.exists("/pyc.tar")')).toBe(false);
+      return { result, ms: engine.timings.find((s) => s.step === "import engine")!.ms };
+    };
+    const first = await boot();
+    expect(kept).not.toBeNull();
+    const second = await boot();
+    const values = (r: typeof first) => ({ ...(r.result.document.results as object), timestamp: null });
+    expect(values(second)).toEqual(values(first));
+    expect(second.ms).toBeLessThan(first.ms);
+    kept = new Uint8Array([1, 2, 3]);
+    expect((await boot()).result.converged).toBe(true);
+    expect((kept as Uint8Array).length).toBeGreaterThan(1e6);
   });
 });

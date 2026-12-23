@@ -974,3 +974,9 @@ Template:
 - Done: `economics.profitability`: IRR, ROI, simple and discounted payback on the table of T241 (D129). Engine only.
 - Tests: Cases with a closed solution, two construction years by hand, several sign changes, extreme sizes. Checked once against numpy's polynomial roots on 3,000 random projects.
 - Next / blockers: T243.
+
+## 2026-12-23 — Claude — T172, T173
+
+- Done: Phone and tablet layout (D160); installable app that opens and calculates without internet (D161).
+- Tests: Phone layout by role, service worker on a stand-in for the browser's caches, results from kept compiled files in Pyodide. In Chromium: placing, moving and connecting units by touch, all views at 390 × 844, 844 × 390 and 820 × 1180; a run and a Word report with every server stopped. Not tried on a real iPhone or in Safari.
+- Next / blockers: Maintainer's approval of the look.

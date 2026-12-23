@@ -3,6 +3,7 @@ import { DocumentTabs } from "@/state/Documents";
 import { CommandBar } from "@/components/CommandBar";
 import { StatusBar } from "@/components/StatusBar";
 import { NavPane } from "@/components/NavPane";
+import { PhoneBar } from "@/components/PhoneBar";
 import { TopBar } from "@/components/TopBar";
 import { ComponentsPage } from "@/pages/ComponentsPage";
 import { ThermoPage } from "@/pages/ThermoPage";
@@ -15,13 +16,15 @@ import { AssignmentBanner } from "@/assignment/AssignmentViews";
 import { Tour } from "@/tour/Tour";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useCanvas } from "@/state/canvas";
-import { useCompact } from "@/lib/useCompact";
+import { WorkflowNav } from "@/components/WorkflowNav";
+import { useCompact, usePhone } from "@/lib/useCompact";
 import { commandKey } from "@/lib/shortcuts";
 
 export function App() {
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
   const { readOnly: shared, doc, undo, redo } = useFlowsheet();
   const compact = useCompact();
+  const phone = usePhone();
   const { focus } = useCanvas();
   const readOnly = shared || !!doc.assignment;
 
@@ -44,12 +47,11 @@ export function App() {
   }, [undo, redo]);
 
   return (
-    <div className="app-shell flex h-full flex-col" data-view={step}>
-      <TopBar />
-      <CommandBar step={step} onStepChange={setStep} />
+    <div className="app-shell flex h-full flex-col" data-view={step} data-phone={phone}>
+      {phone ? !focus && <PhoneBar step={step} /> : <><TopBar /><CommandBar step={step} onStepChange={setStep} /></>}
       <ShareBanner />
       <AssignmentBanner />
-      <div className="flex min-h-0 flex-1">
+      <div className="app-body flex min-h-0 flex-1">
       {!compact && !focus && <NavPane step={step} onStepChange={setStep} />}
       <div className="flex min-w-0 flex-1 flex-col">
       {!focus && <DocumentTabs />}
@@ -61,9 +63,10 @@ export function App() {
           : <FlowsheetPage />}
       </main>
       </div>
+      {phone && !focus && <WorkflowNav current={step} onChange={setStep} layout="phone" />}
       </div>
       <Tour />
-      <StatusBar />
+      {!phone && <StatusBar />}
     </div>
   );
 }

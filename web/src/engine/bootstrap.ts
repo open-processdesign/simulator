@@ -5,17 +5,12 @@
  * (`engine.spike.test.ts`), so both measure the same steps. See DECISIONS.md D011, D014.
  */
 import type { PyodideAPI } from "pyodide";
+import { finishBytecode, restoreBytecode, type BytecodeStore } from "./bytecode";
+import { PYPI_WHEELS } from "./versions";
 import type { BinaryParameter, Component, Quantity } from "@/opd/types";
 
 /** Packages built into the Pyodide distribution (compiled to WebAssembly). */
 export const PYODIDE_PACKAGES = ["micropip", "numpy", "scipy", "pandas", "pydantic"];
-
-/** Pure-Python wheels installed from PyPI with micropip (pinned; MIT licensed). */
-export const PYPI_WHEELS = ["fluids==1.3.1", "chemicals==1.5.2", "thermo==0.6.1", "ht==1.2.0"];
-
-/** Version of the Pyodide distribution; must match the `pyodide` npm package. */
-export const PYODIDE_VERSION = "314.0.8";
-export const PYODIDE_CDN = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 
 export interface Timing {
   step: string;
@@ -25,12 +20,14 @@ export interface Timing {
 export interface BootOptions {
   /** `opd_engine` sources: path relative to the package root (e.g. "adapters/reference.py") → text. */
   sources: Record<string, string>;
-  /** What to pass to micropip.install; defaults to PYPI_WHEELS (fetched from PyPI). */
+  /** What to pass to micropip.install; defaults to PYPI_WHEELS. */
   wheels?: string[];
   onProgress?: (step: string) => void;
   /** Optional flowsheet solved once during boot, so the user's first run is fast
    * (`thermo` loads property data lazily on first use). */
   warmup?: unknown;
+  /** Where compiled Python is kept between visits. */
+  bytecode?: BytecodeStore;
 }
 
 export interface BinaryParameterRow {
@@ -152,6 +149,8 @@ export interface Engine {
   validate(doc: unknown): EngineIssue[];
   timings: Timing[];
   version: string;
+  /** Call once after the start: keeps the compiled engine for the next visit. */
+  keepBytecode(): Promise<void>;
 }
 
 export interface EngineIssue {
@@ -195,6 +194,8 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       pyodide.FS.writeFile(full, text);
     }
   });
+  const store = options.bytecode;
+  const restored = store ? await step("load compiled engine", () => restoreBytecode(pyodide, store)) : false;
   const api = await step("import engine", () => {
     pyodide.runPython(`import sys\nif "/home/pyodide" not in sys.path: sys.path.insert(0, "/home/pyodide")`);
     const runtime = pyodide.pyimport("opd_engine.runtime");
@@ -235,6 +236,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
   return {
     timings,
     version,
+    keepBytecode: async () => { if (store) await finishBytecode(pyodide, store, restored); },
     simulate(doc: unknown): EngineResult {
       return JSON.parse(api.simulate(JSON.stringify(doc))) as EngineResult;
     },

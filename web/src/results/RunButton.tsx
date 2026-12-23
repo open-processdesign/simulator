@@ -12,7 +12,7 @@ import { stepFromHash } from "@/steps";
  * Primary action: run the flowsheet. On the canvas the results open in the bottom panel, so the
  * flowsheet stays in view (T161); from another view, and for assignments, the Results view opens.
  */
-export function RunButton({ size = "md", tour }: { size?: "sm" | "md"; tour?: string }) {
+export function RunButton({ size = "md", tour, iconOnly = false }: { size?: "sm" | "md"; tour?: string; iconOnly?: boolean }) {
   const { t } = useTranslation();
   const { status } = useEngine();
   const { run, start } = useRun();
@@ -27,6 +27,8 @@ export function RunButton({ size = "md", tour }: { size?: "sm" | "md"; tour?: st
     <Button
       size={size}
       data-tour={tour}
+      className={iconOnly ? "size-10 rounded-md p-0 [&_svg]:size-5" : undefined}
+      aria-label={iconOnly ? (busy ? t("run.running") : t("actions.run")) : undefined}
       disabled={status.state !== "ready" || busy}
       onClick={async () => {
         const outcome = await start();
@@ -37,7 +39,7 @@ export function RunButton({ size = "md", tour }: { size?: "sm" | "md"; tour?: st
       }}
     >
       {busy ? <Loader2 aria-hidden className="animate-spin" /> : <Play aria-hidden />}
-      {busy ? t("run.running") : t("actions.run")}
+      {!iconOnly && (busy ? t("run.running") : t("actions.run"))}
     </Button>
   );
 }

@@ -313,7 +313,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T211 | Detailed tray geometry. Flooding, weeping, pressure drop and downcomer backup exist (T156). | T156 | done (Claude; D157) |
 | T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | todo (ChatGPT) |
 | T213 | Rate-based distillation and absorption. | T159J2 | linked |
-| T214 | Agitator power and motor sizing. | – | todo (ChatGPT) |
+| T214 | Agitator power and motor sizing. | – | done (engine; 2026-12-24) |
 | T215 | Vacuum systems and ejector performance. Steam jet ejectors left out: they need vendor or HEI performance data. | – | done (Claude; D211) |
 | T216 | Cooling tower heat and water balances. | – | done (Claude; D152) |
 | T217 | Multiple-effect evaporators, one to ten effects, forward or backward feed. Vapour recompression would be a new task. | T157 | done |
@@ -326,9 +326,9 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T220 | Searchable reaction kinetic data and applicability ranges. | T297 | todo (ChatGPT) |
 | T221 | Langmuir–Hinshelwood rate laws (done in T148). What is left, benchmark parameter sets, is part of T220. | T148 | done |
-| T222 | Eley–Rideal kinetics with unit checks. | T148 | todo (ChatGPT) |
+| T222 | Eley–Rideal kinetics with unit checks. | T148 | done (engine; 2026-12-24) |
 | T223 | Catalyst activity decay over time. Decay laws only; catalyst data stay with T298. | T298 | done (Claude; D215) |
-| T224 | Detailed packed-bed model including pressure loss and heat transfer. | – | todo (ChatGPT) |
+| T224 | Detailed packed-bed model including pressure loss and heat transfer. | – | done (engine; 2026-12-24) |
 | T225 | Fluidised-bed reactor model. | – | todo (ChatGPT) |
 | T226 | Trickle-bed reactor with phase transfer. | – | todo (ChatGPT) |
 | T227 | Reactive distillation with coupled phase and reaction equilibrium. | T115 | todo (ChatGPT) |

@@ -103,7 +103,7 @@ from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, so
 from .gibbs import equilibrium_flows
 from .group_models import groups
 from .henry import NAMES as HENRY_NAMES, henry
-from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
+from .kinetics import KineticsError, _eley_rideal_terms, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, newton_step, solve_plan
 from .balance import balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
@@ -1928,7 +1928,7 @@ def _check_kinetics(u: Unit, comp_ids: list[str]) -> list[Issue]:
 
 def _check_rate_law_options(u: Unit, k: int, r: dict[str, Any], orders: dict[str, Any],
                             comp_ids: list[str]) -> list[Issue]:
-    """The optional parts of a rate law (T148): basis, per, reverse, equilibrium, adsorption."""
+    """The optional parts of a rate law (T148, T222): basis, per, reverse, equilibrium, adsorption, eley_rideal."""
     issues: list[Issue] = []
 
     def invalid(option: str) -> None:
@@ -1964,6 +1964,11 @@ def _check_rate_law_options(u: Unit, k: int, r: dict[str, Any], orders: dict[str
         if (not isinstance(terms, list) or not terms or not all(term(t, "K0", "dH", None) for t in terms)
                 or not number(adsorption.get("exponent", 1.0), 0)):
             invalid("adsorption")
+    if "eley_rideal" in r:
+        try:
+            _eley_rideal_terms(r, comp_ids)
+        except KineticsError as exc:
+            invalid(exc.params["option"])
     return issues
 
 

@@ -592,6 +592,21 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 23 Dec 2026)
 
+**D171 · 2026-12-24 · Impeller data and motor output ratings (T214).**
+- Use entered impeller power numbers or laminar constants. When both apply, use the entered Reynolds cutoff. Add impeller shaft loads, correct the design load for gearbox efficiency and reserve, and select the smallest entered mechanical motor rating that meets it. Report electrical demand separately using motor efficiency.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D181 · 2026-12-24 · Eley-Rideal rate constants and basis units (T222).**
+- Fold the numerator adsorption contribution into the apparent Arrhenius constants. Hold these constants fixed for the power-law limit as denominator adsorption goes to zero. Competitive adsorption terms are linear in the chosen basis and optional unit labels are checked against its SI dimensions.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D175 · 2026-12-24 · Packed-bed properties and pellet effectiveness (T224).**
+- Use constant entered mixture viscosity and molar heat capacity, with ideal-gas volumetric flow or constant-density liquid flow. Integrate normalized squared gas pressure to detect zero pressure. Use the analytical spherical factor only for the irreversible first-order concentration case with one consumed species; use a supplied factor for other rate laws.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D162 · 2026-12-23 · Material efficiency boundary and water accounting (T259).**
 - Use selected feed streams and outlet fates to define the material boundary. The water-inclusive E-factor counts water fates and waste streams. The water-excluding E-factor also deducts water from mixed waste. Gross PMI includes all feed mass, so recovered outlets and the signed balance residual reconcile it with the water-inclusive E-factor.
 - Report reaction mass efficiency for a single reaction when its designated product is absent from the feeds. Carbon efficiency uses carbon in the product outlets and all selected feeds.

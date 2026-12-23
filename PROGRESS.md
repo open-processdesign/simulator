@@ -1282,6 +1282,24 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: 12 passed with the requested interpreter. Checked the Wang and Smith example, contaminated fresh water, water and contaminant balances, fixed flows, invalid inputs and strict JSON.
 - Next / blockers: Runtime and app integration are outside T256.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T214
+
+- Done: Added agitator power, torque, tip speed, power density and motor sizing for several impellers on one shaft (D171).
+- Tests: Checked two impellers and motor sizing by hand, laminar scaling, invalid inputs and strict JSON.
+- Next / blockers: Impeller coefficients and motor ratings are supplied by the caller. Gassed power and app integration are outside this implementation.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T222
+
+- Done: Added irreversible Eley-Rideal kinetics to the existing rate evaluator with competitive inhibitors and concentration or partial pressure bases (D181).
+- Tests: Checked the rate and catalyst scaling by hand, a CSTR case, the power-law limit, invalid units and signs, and strict JSON. Existing T148 and kinetic-reactor tests passed.
+- Next / blockers: The flowsheet schema already allows rate-law options, and the flowsheet check names a wrong Eley-Rideal option before solving. The reactor form of the app has no fields for this law yet.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T224
+
+- Done: Added LSODA packed-bed profiles with Ergun pressure loss, reaction heat, wall exchange and pellet effectiveness (D175).
+- Tests: Checked closed-form conversion and pressure profiles, the zero-pressure event, adiabatic and wall heat balances, the interior hot spot, effectiveness, input errors and strict JSON.
+- Next / blockers: The model uses entered mixture properties, ideal-gas or incompressible-liquid flow, and a single phase. App integration is outside this implementation.
+
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T259
 
 - Done: Added atom economy, water-inclusive and water-excluding E-factors, gross PMI, boundary stream rates, the mass residual, and reaction mass and carbon efficiencies where available (D162).

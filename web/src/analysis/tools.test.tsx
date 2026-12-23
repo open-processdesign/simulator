@@ -5,8 +5,10 @@ import type { EngineClient } from "@/engine/client";
 import { EXAMPLES } from "@/examples";
 import type { Flowsheet } from "@/opd/types";
 import { flowsheetReducer } from "@/state/flowsheet";
+import { tableCsv } from "@/results/csv";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { AnalysisPage } from "./AnalysisPage";
+import { tablesOf } from "./DataTable";
 import { readData } from "./regressionData";
 
 const example = (file: string) => EXAMPLES.find((e) => e.file === file)!.doc;
@@ -93,5 +95,56 @@ describe("analysis tools (T144B, T150B, T151B)", () => {
     await press();
     await waitFor(() => expect(calculate).toHaveBeenCalledWith("batch", expect.anything(),
       { type: "distillation", charge: { benzene: 50, toluene: 50 }, pressure: 101325, stop: { component: "benzene", still_fraction: 0.5 } }));
+  });
+});
+
+describe("tables behind the charts (T143B)", () => {
+  it("numbers the curves of a map and turns effects into columns", () => {
+    const curve = (x: number[]) => ({ kind: "curve" as const, columns: { x_a: col("1", x) } });
+    const [curves, effects] = tablesOf({ ok: true, issues: [], curves: [curve([0.1, 0.2]), curve([0.3])], effects: [{ effect: 1, duty: { value: 5, unit: "W" } }] });
+    expect(curves.map((c) => c.column.values)).toEqual([[1, 1, 2], [0.1, 0.2, 0.3]]);
+    expect(effects).toEqual([{ key: "effect", column: col("1", [1]) }, { key: "duty", column: col("W", [5]) }]);
+  });
+
+  it("writes missing values as empty cells and follows the language", () => {
+    const tables = [{ headers: ["a", "b, c"], rows: [[1.5, null]] }];
+    expect(tableCsv(tables, "en")).toBe('\ufeffa,"b, c"\r\n1.5,\r\n');
+    expect(tableCsv(tables, "tr")).toBe("\ufeffa;b, c\r\n1,5;\r\n");
+  });
+
+  it("shows the table in the chosen units", async () => {
+    open(example("flash-drum.opd.json"), "Batch distillation", { ok: true, issues: [],
+      values: Object.fromEntries(["distillate", "residue", "heat"].map((k) => [k, { value: 1, unit: "1" }])),
+      columns: { distilled: col("1", [0, 0.5]), temperature: col("K", [360, 365]),
+        ...Object.fromEntries(["benzene", "toluene"].flatMap((c) => ["x", "distillate"].map((k) => [`${k}_${c}`, col("1", [0.5, 0.4])]))) } });
+    await press();
+    fireEvent.click(await screen.findByText("Table and CSV"));
+    expect(await screen.findByRole("columnheader", { name: "Temperature [K]" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: /Collected distillate, x Benzene/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download CSV" })).toBeEnabled();
+  });
+});
+
+describe("remaining diagrams (T143B, T152B, T156B)", () => {
+  it("asks for the envelope of the feed", async () => {
+    const calculate = open(example("flash-drum.opd.json"), "Phase envelope", { ok: true, issues: [], bubble_from: 2, critical: null, cricondentherm: null, cricondenbar: null,
+      columns: { temperature: col("K", [350, 400, 380, 340]), pressure: col("Pa", [1e5, 1e6, 1.2e6, 1e5]) } });
+    await press();
+    expect(await screen.findByRole("img", { name: "Phase envelope" })).toBeInTheDocument();
+    expect(calculate).toHaveBeenCalledWith("diagram", expect.anything(), { type: "envelope", mole_fractions: expect.objectContaining({ benzene: expect.any(Number) }) });
+  });
+
+  it("asks for extraction stages with a pure solvent", async () => {
+    const doc = structuredClone(example("flash-drum.opd.json"));
+    doc.components = ["s", "c", "e"].map((id) => ({ id, name: id.toUpperCase() })) as never;
+    const three = (p: string) => Object.fromEntries(["s", "c", "e"].map((id) => [`${p}_${id}`, col("1", [0.2, 0.3])]));
+    const q = (value: number) => ({ value, unit: "1" });
+    const calculate = open(doc, "Liquid–liquid triangle", { ok: true, issues: [], plait_points: [null], columns: { region: col("1", [1, 1]), ...three("x1"), ...three("x2") },
+      extraction: { stages: q(1.6), recovery: q(0.95), extract: q(0.6), raffinate: q(0.8), whole_stages: 2, columns: { stage: col("1", [1, 2]), ...three("raffinate"), ...three("extract") } } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Extraction stages" }), { target: { value: "yes" } });
+    await press();
+    expect(await screen.findByText("1.6")).toBeInTheDocument();
+    expect(calculate).toHaveBeenCalledWith("diagram", expect.anything(), { type: "ternary_lle", components: ["s", "c", "e"], temperature: 298.15, pressure: 101325,
+      extraction: { solute: "s", feed: { s: 0.15, c: 0.85 }, solvent: { e: 1 }, solvent_ratio: 0.5, raffinate_fraction: 0.01 } });
   });
 });

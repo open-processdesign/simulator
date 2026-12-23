@@ -115,7 +115,7 @@ export function XYChart({ title, xLabel, yLabel, lines, marks = [], xRange, yRan
   );
 }
 
-export interface TernaryPath { points: number[][]; kind: "curve" | "boundary" | "tie" }
+export interface TernaryPath { points: number[][]; kind: "curve" | "boundary" | "tie" | "binodal" | "stage" }
 export interface TernaryMark { x: number[]; kind: "stable_node" | "unstable_node" | "saddle"; label: string }
 
 /** Triangle with the first component at the top, the second at the lower left and the third at the lower right. */
@@ -132,6 +132,8 @@ export function TernaryChart({ title, names, region, paths, marks }: {
     curve: { stroke: "var(--opd-series-1)", strokeWidth: 1.4, opacity: 0.75 },
     boundary: { stroke: "var(--opd-text)", strokeWidth: 2.4 },
     tie: { stroke: "var(--opd-series-2)", strokeWidth: 1, opacity: 0.55 },
+    binodal: { stroke: "var(--opd-series-2)", strokeWidth: 2.2 },
+    stage: { stroke: "var(--opd-text)", strokeWidth: 1.3 },
   };
   // A small arrow in the middle of a curve points to the higher boiling temperature.
   const arrow = (points: number[][]) => {

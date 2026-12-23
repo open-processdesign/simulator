@@ -133,7 +133,7 @@ Visual redesign tasks are kept separately, from T160.
 | T142 | **Canvas editing.** Split into T142A and T142B. | T104 | wip (Claude) |
 | T142A | **Undo, redo, copy, paste, duplicate** with the usual shortcuts; Ctrl+click selects several units. | T104 | done (Claude) |
 | T142B | **Buttons and automatic layout.** The same commands in the command bar and an automatic layout. Visible change, so it needs the maintainer's approval. | T142A | todo |
-| T143 | **Phase diagrams.** Split into T143A and T143B. | – | wip (Claude) |
+| T143 | **Phase diagrams.** Split into T143A and T143B. | – | done (2026-12-23) |
 | T143A | **Diagram calculations.** T-x-y, P-x-y with azeotropes, P–T envelope with the critical point, and pure-component properties against temperature, as an engine call. | – | done (Claude) |
 | T143B | **Diagram view.** Plots, table view and CSV export in the app. New view, so it needs the maintainer's approval. | T143A | wip (Claude): T–x–y, P–x–y and x–y done; look approved 2026-12-23; table view and CSV left |
 | T144 | **McCabe–Thiele view.** Split into T144A and T144B. | T143 | done (2026-12-23) |
@@ -162,7 +162,7 @@ Visual redesign tasks are kept separately, from T160.
 | T151 | **Batch units.** Split into T151A and T151B. | – | done (2026-12-23) |
 | T151A | **Batch calculations.** Batch reactor (isothermal or with a duty, constant volume or pressure) and simple batch distillation, as an engine call. A batch rectifier can follow later. | T148A | done (Claude) |
 | T151B | **Batch view.** Inputs and time profiles in the app. New view, so it needs the maintainer's approval. | T143B, T151A | done (2026-12-23) |
-| T152 | **Ternary diagrams.** Split into T152A–T152D. | T143 | wip (Claude) |
+| T152 | **Ternary diagrams.** Split into T152A–T152D. | T143 | done (2026-12-23) |
 | T152A | **Ternary calculations.** Liquid–liquid tie lines with plait point, countercurrent extraction stages, residue curves with azeotropes and distillation boundaries, as engine calls. | T143A | done (Claude) |
 | T152B | **Ternary view.** Triangle in the app. New view, so it needs the maintainer's approval. | T143B, T152A | wip (Claude): residue curves done; liquid–liquid triangle left |
 | T152C | **Heteroazeotropes.** Residue curves with two boiling liquids (e.g. water–ethanol–benzene). | T152A | done (Claude) |
@@ -176,7 +176,7 @@ Visual redesign tasks are kept separately, from T160.
 | T155 | **Optimiser and formulas.** Split into T155A and T155B. | T141 | wip (Claude) |
 | T155A | **Optimiser and formula calculation.** Minimise or maximise a result, formula, or total cost over up to five inputs with bounds and constraints; formulas that calculate an input or an indicator. In the study block of the file. | T114, T153A, T154A | done (Claude) |
 | T155B | **Optimiser and formulas in the app.** Part of the study editor. New form, so it needs the maintainer's approval. | T141, T155A | todo |
-| T156 | **Column hydraulics.** Split into T156A and T156B. | T118 | wip (Claude) |
+| T156 | **Column hydraulics.** Split into T156A and T156B. | T118 | done (2026-12-23) |
 | T156A | **Hydraulics calculation.** Sieve tray flooding, weeping, pressure drop and downcomer backup; packing flooding and pressure drop, for each solved stage; diameter from a flooding target. | T118 | done (Claude) |
 | T156B | **Hydraulics in the app.** New view, so it needs the maintainer's approval. | T156A | wip (Claude): trays done; packings left |
 | T157 | **Evaporators.** Split into T157A and T157B. | – | done (2026-12-23) |

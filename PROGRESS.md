@@ -764,3 +764,9 @@ Template:
 - Done: McCabe–Thiele, VLE regression, batch reactor and batch distillation in the Analysis view, in the layout the maintainer approved (D090). Fitted parameters can be stored in the flowsheet with source `regression`.
 - Tests: Reading pasted data, requests sent to the engine, stored parameters; all tools also run in Chromium with the live engine.
 - Next / blockers: Packing hydraulics, liquid–liquid triangle, table view and CSV.
+
+## 2026-12-23 — Claude — T143B, T152B, T156B
+
+- Done: Phase envelope, liquid–liquid triangle with extraction stages and packing hydraulics in the Analysis view. Every analysis answer has its numbers as a table with a CSV download in the chosen language and units.
+- Tests: Requests, table layout and CSV; the new tools also run in Chromium with the live engine.
+- Next / blockers: Utilities and equipment cost tables (T153B, T154B).

@@ -63,6 +63,14 @@ export interface AnalysisResult {
   curves?: { kind: "curve" | "boundary"; columns: Record<string, Column> }[];
   singular_points?: { composition: Values; temperature: { value: number; unit: string };
     type: "stable_node" | "unstable_node" | "saddle"; azeotrope: boolean; liquid_phases: number }[];
+  /** Liquid–liquid triangle: null for a region that ends at an edge. */
+  plait_points?: (Values | null)[];
+  extraction?: Record<"stages" | "raffinate" | "extract" | "recovery", { value: number; unit: string }> & { whole_stages: number; columns: Record<string, Column> };
+  /** Phase envelope: first bubble point in the columns. */
+  bubble_from?: number;
+  critical?: Values | null;
+  cricondentherm?: Values | null;
+  cricondenbar?: Values | null;
   boiling_tie_lines?: Record<string, Column>[];
   effects?: Record<string, number | { value: number; unit: string }>[];
 }

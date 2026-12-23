@@ -468,7 +468,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D220 · 2026-12-23 · Finished work goes to the site without a further approval (T322).** The maintainer asked for this, with a skill that agents follow. It replaces the human approval of each merge in AGENTS.md §4 and the separate approval of visual changes.
 - The site was already published on every merge. What was done by hand was joining `DECISIONS.md` and `PROGRESS.md`, deciding whether a pull request may merge, and checking that the site was built. `.claude/skills/ship-to-site/ship.py` does these three the same way for every agent.
-- A pull request merges only with all checks green on a commit that contains the current code of `main`. This costs a new test run when `main` moves, and prevents two green pull requests from breaking `main` together.
+- A pull request merges only with all checks green. If `main` changed code in the same top folder (`web`, `engine`, …) since the last sync, it is synced and tested again first, so that two green pull requests do not break `main` together; changes in different folders do not wait for each other.
 - The agent that did the work merges it. A bot that merges by itself was not added: it would need write access for a workflow, and conflicts need an agent anyway.
 - The web tests now also run in pull requests that change the engine or the examples, because the site contains both.
 - Screenshots of visual changes are posted after the merge. A change that is not wanted is reverted.

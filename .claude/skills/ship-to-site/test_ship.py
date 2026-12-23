@@ -57,6 +57,12 @@ def test_code_that_main_changed_needs_a_sync():
     assert ship.verdict(pull(), GREEN, [], ["engine/opd_engine/flash.py"])[0] == ship.FAILED
 
 
+def test_only_changes_of_main_in_the_same_folders_need_a_sync():
+    moved = ["web/src/App.tsx", "engine/README.md", "TASKS.md"]
+    assert ship.same_area(["web/src/Other.tsx"], moved) == ["web/src/App.tsx"]
+    assert ship.same_area(["engine/opd_engine/flash.py", "TASKS.md"], moved) == []
+
+
 def test_only_the_last_review_of_a_person_counts():
     asked = {"user": {"login": "a"}, "state": "CHANGES_REQUESTED"}
     approved = {"user": {"login": "a"}, "state": "APPROVED"}

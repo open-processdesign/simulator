@@ -14,6 +14,8 @@ import sys
 import urllib.error
 import urllib.request
 from collections import Counter
+from datetime import datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 REPO = "open-processdesign/simulator"
@@ -48,6 +50,16 @@ def duplicate_decisions(text: str) -> list[str]:
     return sorted(name for name, count in ids.items() if count > 1)
 
 
+def same_area(files: list[str], moved: list[str]) -> list[str]:
+    """Code files that main changed in a top folder (web, engine, ...) that the pull request changes too."""
+
+    def code(names: list[str]) -> list[str]:
+        return [name for name in names if not name.endswith(".md")]
+
+    areas = {name.split("/")[0] for name in code(files)}
+    return [name for name in code(moved) if name.split("/")[0] in areas]
+
+
 def reaches_site(files: list[str]) -> bool:
     return any(name.startswith(SITE_PATHS) for name in files)
 
@@ -62,7 +74,7 @@ def changes_look(files: list[str]) -> bool:
 
 
 def verdict(pull: dict, runs: list[dict], reviews: list[dict], main_moved: list[str]) -> tuple[int, list[str]]:
-    """Whether a pull request may be merged now. `main_moved`: code files main changed since its base."""
+    """Whether a pull request may be merged now. `main_moved`: see same_area."""
     stop, wait = [], []
     if pull["state"] != "open":
         stop.append("the pull request is not open")
@@ -77,7 +89,7 @@ def verdict(pull: dict, runs: list[dict], reviews: list[dict], main_moved: list[
     elif not pull["mergeable"]:
         stop.append("it conflicts with main: run `sync` on its branch")
     elif main_moved:
-        stop.append(f"main changed {len(main_moved)} code files since its last sync: run `sync` on its branch")
+        stop.append(f"main changed {len(main_moved)} code files in the same folders since its last sync: run `sync` on its branch")
 
     latest: dict[str, str] = {}
     for review in reviews:
@@ -141,7 +153,7 @@ def inspect(number: int) -> tuple[dict, list[str], int, list[str]]:
     reviews = pages_of(f"pulls/{number}/reviews")
     # Three dots from the head to main: what main has and the branch does not.
     ahead = api(f"compare/{pull['head']['sha']}...main")
-    moved = [item["filename"] for item in ahead.get("files", []) if not item["filename"].endswith(".md")]
+    moved = same_area(files, [item["filename"] for item in ahead.get("files", [])])
     code, reasons = verdict(pull, runs, reviews, moved)
     return pull, files, code, reasons
 
@@ -204,7 +216,11 @@ def command_live(args: argparse.Namespace) -> int:
     if code == READY:
         try:
             with urllib.request.urlopen(SITE, timeout=20) as page:
-                print(f"{SITE} answers {page.status}")
+                built = parsedate_to_datetime(page.headers["Last-Modified"])
+            print(f"{SITE} opens; built {built:%Y-%m-%d %H:%M} UTC")
+            if built < datetime.fromisoformat(pull["merged_at"]):
+                print("that is still the page from before the merge; it is cached for up to 10 minutes")
+                return WAITING
         except urllib.error.HTTPError as error:
             print(f"{SITE} answers {error.code}")
             return FAILED

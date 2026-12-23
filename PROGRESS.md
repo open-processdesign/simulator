@@ -951,9 +951,15 @@ Template:
 - PR #171 reconciliation: verified that #176 included all 133 IDs from T189 through T321 exactly once on main. Kept the reviewed statuses, dependencies and assignments.
 - Next / blockers: T315A (Claude); T241 (ChatGPT).
 
+## 2026-12-23 — Claude — T291, T296
+
+- Done: `opd_engine/diagnostics.py` and the Solution check in the Analysis view (D134): degrees of freedom per unit, balance errors, residual of every recycle pass, passes still needed, components that build up. The backlog is split: ChatGPT the engine side, Claude the interface.
+- Tests: Missing and surplus inputs, a closed purge, predicted against needed passes, rates by hand, a failing unit, the view.
+- Next / blockers: T199 and T314 (views).
+
 ## 2026-12-23 — Claude — T315A, T315B
 
-- Done: Validation Center (D131): `validation/` with 19 cases and 313 values, `opd_engine/benchmark.py`, `opd benchmark`, summary in the `engine` workflow, and the tool in the Analysis view. Stale DME numbers in `docs/VALIDATION.md` corrected.
+- Done: Validation Center (D132): `validation/` with 19 cases and 313 values, `opd_engine/benchmark.py`, `opd benchmark`, summary in the `engine` workflow, and the tool in the Analysis view. Stale DME numbers in `docs/VALIDATION.md` corrected.
 - Tests: Deviations by hand, gaps that open and close, failing cases, command line, complete case files; all cases tried with the live engine in Chromium (6 s).
 - Next / blockers: T315C (cases for electrolytes, reactors, hydraulics, costing); then T314 and T199.
 
@@ -968,6 +974,12 @@ Template:
 - Done: Missing UNIFAC interactions come from UNIFAC 2.0 instead of zero, 140 more group assignments (D125).
 - Tests: Four cases with a gap against ChemSep's NRTL table, unchanged results without a gap, complete tables, groups by structure.
 - Next / blockers: T186.
+
+## 2026-12-23 — Claude — T166
+
+- Done: The Results view shows one section at a time from a list beside it, in the layout of the Analysis view; a summary comes first and messages follow the numbers. Sections have their own address (`#/results/streams`).
+- Tests: Sections from the list and from the address, a section kept over a new run, empty sections left out; the existing result tests go through the list.
+- Next / blockers: none.
 
 ## 2026-12-23 — Claude — T186
 
@@ -1003,18 +1015,6 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: Cases with a closed solution, two construction years by hand, several sign changes, extreme sizes. Checked once against numpy's polynomial roots on 3,000 random projects.
 - Next / blockers: T243.
 
-## 2026-12-23 — ChatGPT, reviewed by Claude — T264
-
-- Done: Blank HAZOP prompts for selected flowsheet nodes, worksheet findings, node coverage, and review and action status (D142).
-- Tests: Hand-counted prompts, worksheet findings, coverage and completion, due-date boundaries, malformed input, and JSON output. 29 passed.
-- Next / blockers: T265 can link risk ratings to worksheet row IDs. Engine integration is outside T264's file scope.
-
-## 2026-12-23 — ChatGPT, reviewed by Claude — T265
-
-- Done: HAZOP validates an organisation's risk matrix and classifies before and after ratings. The risk summary counts classes and cells and identifies missing ratings, ratings above tolerance, and worsening ratings (D143).
-- Tests: The HAZOP suite passed 51 tests, including hand counts for a 3 by 2 matrix, monotonicity, tolerance, legacy calls, malformed inputs, and JSON output.
-- Next / blockers: T270 can read the engine risk summary once its dependencies are ready. Runtime and UI integration are outside T265's scope.
-
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T251
 
 - Done: Added stream physical, chemical and total exergy to the engine with a configurable reference atmosphere (D136). Missing chemical data preserve the physical result and identify the affected components.
@@ -1026,3 +1026,15 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: Added per-unit stream, work and heat exergy, destruction, and plant products, losses, efficiency and balance residual (D138).
 - Tests: 40 passed with the requested interpreter. Checked independent ideal-gas calculations, Gouy-Stodola, a solved benzene-toluene column, incomplete results, invalid input and strict JSON.
 - Next / blockers: Runtime and UI integration are outside T252. Nonzero duties without a utility match need an assignment or a boundary-temperature override.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T264
+
+- Done: Blank HAZOP prompts for selected flowsheet nodes, worksheet findings, node coverage, and review and action status (D142).
+- Tests: Hand-counted prompts, worksheet findings, coverage and completion, due-date boundaries, malformed input, and JSON output. 29 passed.
+- Next / blockers: T265 can link risk ratings to worksheet row IDs. Engine integration is outside T264's file scope.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T265
+
+- Done: HAZOP validates an organisation's risk matrix and classifies before and after ratings. The risk summary counts classes and cells and identifies missing ratings, ratings above tolerance, and worsening ratings (D143).
+- Tests: The HAZOP suite passed 51 tests, including hand counts for a 3 by 2 matrix, monotonicity, tolerance, legacy calls, malformed inputs, and JSON output.
+- Next / blockers: T270 can read the engine risk summary once its dependencies are ready. Runtime and UI integration are outside T265's scope.

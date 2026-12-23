@@ -19,7 +19,6 @@ export function PinchSection({ loads }: { loads: HeatLoad[] }) {
 
   return (
     <section aria-label={t("pinch.title")} className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4">
-      <h2 className="text-base font-semibold">{t("pinch.title")}</h2>
       <label className="flex flex-wrap items-center gap-2 text-sm">
         {t("pinch.approach")} [{units.unit("temperature_difference")}]
         <input type="number" min="0" step="any" aria-invalid={!valid}

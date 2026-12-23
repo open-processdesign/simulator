@@ -269,7 +269,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D119 · 2026-12-23 · Life-cycle assessment is a carbon footprint without built-in feed data (T159I2).** Footprints of chemicals differ by route and country, and the largest database, ecoinvent, is licensed, so the user enters them and a feed without a value is named instead of counted as zero. Utilities use the CO₂ factors of the utilities tool (T153), burned streams the carbon they contain, vented CH₄ and N₂O the 100-year potentials of IPCC AR6. Products share the total by mass, or one product carries all. Heat from a burned stream is not credited, because the flowsheet does not say where it goes. — accepted
 
-**D131 · 2026-12-23 · Validation Center (T315).** Benchmarks are data files in `validation/`, apart from the test code, so that the tests, the pull request summary and the app solve the same cases. The app stores no results: the user's browser calculates them, so the page cannot show better numbers than the engine gives.
+**D134 · 2026-12-23 · Solution check (T291, T296).** The degrees of freedom are counted from the messages of the solver's own input checks, not from a second table of rules, so the count and the solver cannot disagree. Missing and surplus inputs of one unit are both shown and do not cancel. The recycle iteration is recorded as it runs; a build-up is reported when a component grows by nearly the same amount in each of the last five passes. Set and Adjust studies are left out, because they solve the flowsheet many times. — accepted (maintainer's backlog; approved Analysis layout)
+
+**D132 · 2026-12-23 · Validation Center (T315).** Benchmarks are data files in `validation/`, apart from the test code, so that the tests, the pull request summary and the app solve the same cases. The app stores no results: the user's browser calculates them, so the page cannot show better numbers than the engine gives.
 - References stay in the units and digits of the source. A deviation is a difference for temperatures and fractions and relative for the rest.
 - A value outside its limit fails the tests unless the case explains it as a known gap. An explained gap that closes fails too, so that the explanations stay true.
 - Measured points are chosen by composition (next to x = 0.1, 0.3, 0.5, 0.7, 0.9), before the engine is run.
@@ -356,21 +358,6 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT and Claude, 23 Dec 2026)
 
-**D142 · 2026-12-23 · HAZOP worksheet scope and review completion (T264).** Use the OPD object kind with its ID so streams and units can share an ID. The template uses a small guide-word table with equipment-specific prompts, and the worksheet accepts any combination of the supported parameters and guide words.
-
-- Review completion requires a nonempty flowsheet, coverage of every node, review details on reviewed and closed rows, and no findings. A reviewed row may have open actions. An action is overdue only when its due date precedes the supplied date.
-- Keep `risk_rating` available for T265 and use worksheet row IDs for the link.
-
-— proposed (ChatGPT, 23 Dec 2026)
-
-**D143 · 2026-12-23 · HAZOP risk matrix conventions (T265).** The lists define increasing severity, likelihood, and class rank. Every severity row contains one class ID per likelihood, and any adjacent decrease invalidates the matrix.
-
-- Count before and after ratings separately, with row IDs and indexes for missing stages and findings. Compare after ratings against the inclusive tolerance only when the caller supplies a class.
-- Flag a higher after class or a worsening coordinate with no improving coordinate at the same class. Report tolerance exceedances independently of worksheet review completion.
-- The illustrative 5 by 5 matrix groups the sums of ranks 1 through 5 into 2–4, 5–7, and 8–10. Each organisation supplies its own matrix for use.
-
-— proposed (ChatGPT, 23 Dec 2026)
-
 **D136 · 2026-12-23 · Stream exergy reference environment (T251).**
 - The defaults are 298.15 K, 101325 Pa, NASA's dry-air composition including Ar, and 50% relative humidity. Water partial pressure follows IAPWS-IF97.
 - A flash at the reference temperature and pressure supplies the enthalpy and entropy for physical exergy and fugacities for chemical exergy. The IDEAL liquid uses Raoult's law. IAPWS97 uses saturation pressure for liquid water, neglecting the pressure correction, and pressure for water vapour.
@@ -383,5 +370,20 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Use the utility selected by the utility analysis. Its logarithmic mean supply and return temperature assumes constant heat capacity for sensible heat. An override can set the temperature for a whole unit or for each duty.
 - Shaft work crosses the process boundary in full. Exported work counts as product and exported heat exergy as loss. Material outlets default to products and can be designated as losses. Efficiency is product exergy divided by incoming exergy.
 - Physical exergy gives destruction when a nonreacting unit preserves the molar rate of each distinct composition. Plant totals can use that basis when boundary chemical exergy is missing and every unit meets the same condition. Missing terms leave affected results unavailable.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D142 · 2026-12-23 · HAZOP worksheet scope and review completion (T264).** Use the OPD object kind with its ID so streams and units can share an ID. The template uses a small guide-word table with equipment-specific prompts, and the worksheet accepts any combination of the supported parameters and guide words.
+
+- Review completion requires a nonempty flowsheet, coverage of every node, review details on reviewed and closed rows, and no findings. A reviewed row may have open actions. An action is overdue only when its due date precedes the supplied date.
+- Keep `risk_rating` available for T265 and use worksheet row IDs for the link.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D143 · 2026-12-23 · HAZOP risk matrix conventions (T265).** The lists define increasing severity, likelihood, and class rank. Every severity row contains one class ID per likelihood, and any adjacent decrease invalidates the matrix.
+
+- Count before and after ratings separately, with row IDs and indexes for missing stages and findings. Compare after ratings against the inclusive tolerance only when the caller supplies a class.
+- Flag a higher after class or a worsening coordinate with no improving coordinate at the same class. Report tolerance exceedances independently of worksheet review completion.
+- The illustrative 5 by 5 matrix groups the sums of ranks 1 through 5 into 2–4, 5–7, and 8–10. Each organisation supplies its own matrix for use.
 
 — proposed (ChatGPT, 23 Dec 2026)

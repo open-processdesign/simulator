@@ -96,6 +96,18 @@ def diagram_json(doc_json: str, request_json: str) -> str:
     return json.dumps(diagram(json.loads(doc_json), json.loads(request_json)))
 
 
+def regress(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Binary parameters fitted to vapour–liquid equilibrium data (see regression.py)."""
+    from . import regression
+
+    result = regression.regress(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def regress_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(regress(json.loads(doc_json), json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

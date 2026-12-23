@@ -660,3 +660,9 @@ Template:
 - Done: User-defined components in the engine and the schema, with Joback estimates and a source for every value. The form in the app is T149B.
 - Tests: The published Joback example for acetone, a user copy of benzene against the database component, entered heat capacity and Antoine equation, missing data and invalid input.
 - Next / blockers: T150 regression, engine side.
+
+## 2026-12-23 — Claude — T150A
+
+- Done: Regression of binary parameters from vapour–liquid equilibrium data, as an engine call.
+- Tests: Recovery of known parameters for five methods, the published methyl ethyl ketone–toluene data at 50 °C against a separate Margules fit, and invalid input.
+- Next / blockers: T151 batch units and T153 utilities, engine side.

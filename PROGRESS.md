@@ -1170,3 +1170,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: `networks.py` with the Todini–Pilati network solver and the economic pipe diameter; Pipe network and Economic pipe diameter tools in the Analysis view (D148).
 - Tests: series and parallel pipes by hand, a five-node network with a loop against an independent solver (bisection per pipe and fsolve on the node balances), continuity at every node, errors; the economic diameter by hand; the tools' requests in the app.
 - Next / blockers: step 7 of the order of work (detailed equipment design, T208–T219) and the screens for the economics (T243–T248) and exergy (T251, T252) engine work.
+
+## 2026-12-23 — Claude — T322
+
+- Done: the `ship-to-site` skill with `ship.py` (`sync`, `check`, `list`, `merge`, `live`), AGENTS.md §4 and the decision behind it (D220). Web checks also run for engine and example changes.
+- Tests: `test_ship.py` covers the merge rules, the joined logs in a real repository, the publish states and the agreement of the site paths with the workflows; it runs in the engine workflow.
+- Next / blockers: none. The lock rule of AGENTS.md §2 was not applied, because the maintainer asked for this while other sessions were working.

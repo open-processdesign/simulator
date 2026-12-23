@@ -465,3 +465,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The economic diameter compares every steel size of one schedule: pumping energy plus the installed pipe cost C_ref·(D/D_ref)ⁿ annualized with the capital recovery factor. No cost values are built in, because they depend on material, place and year; the user enters them. If the cheapest size is at the end of the schedule, a warning says that the optimum may lie outside.
 
 — Claude, 23 Dec 2026
+
+**D220 · 2026-12-23 · Finished work goes to the site without a further approval (T322).** The maintainer asked for this, with a skill that agents follow. It replaces the human approval of each merge in AGENTS.md §4 and the separate approval of visual changes.
+- The site was already published on every merge. What was done by hand was joining `DECISIONS.md` and `PROGRESS.md`, deciding whether a pull request may merge, and checking that the site was built. `.claude/skills/ship-to-site/ship.py` does these three the same way for every agent.
+- A pull request merges only with all checks green on a commit that contains the current code of `main`. This costs a new test run when `main` moves, and prevents two green pull requests from breaking `main` together.
+- The agent that did the work merges it. A bot that merges by itself was not added: it would need write access for a workflow, and conflicts need an agent anyway.
+- The web tests now also run in pull requests that change the engine or the examples, because the site contains both.
+- Screenshots of visual changes are posted after the merge. A change that is not wanted is reverted.
+
+— Claude, 23 Dec 2026

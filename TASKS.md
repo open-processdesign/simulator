@@ -135,10 +135,10 @@ Visual redesign tasks are kept separately, from T160.
 | T142B | **Buttons and automatic layout.** The same commands in the command bar and an automatic layout. Visible change, so it needs the maintainer's approval. | T142A | todo |
 | T143 | **Phase diagrams.** Split into T143A and T143B. | – | wip (Claude) |
 | T143A | **Diagram calculations.** T-x-y, P-x-y with azeotropes, P–T envelope with the critical point, and pure-component properties against temperature, as an engine call. | – | done (Claude) |
-| T143B | **Diagram view.** Plots, table view and CSV export in the app. New view, so it needs the maintainer's approval. | T143A | wip (Claude): T–x–y, P–x–y and x–y done; waits for approval of the look |
-| T144 | **McCabe–Thiele view.** Split into T144A and T144B. | T143 | wip (Claude) |
+| T143B | **Diagram view.** Plots, table view and CSV export in the app. New view, so it needs the maintainer's approval. | T143A | wip (Claude): T–x–y, P–x–y and x–y done; look approved 2026-12-23; table view and CSV left |
+| T144 | **McCabe–Thiele view.** Split into T144A and T144B. | T143 | done (2026-12-23) |
 | T144A | **Construction in the engine.** Equilibrium curve, operating lines, q-line, stages, minimum reflux and minimum stages for a solved binary column. | T143A | done (Claude) |
-| T144B | **McCabe–Thiele plot in the app.** Together with T143B; needs the maintainer's approval. | T143B, T144A | todo |
+| T144B | **McCabe–Thiele plot in the app.** Together with T143B; needs the maintainer's approval. | T143B, T144A | done (2026-12-23) |
 | T145 | **Component splitter and yield reactor.** Split into T145A and T145B. | – | wip (Claude) |
 | T145A | **Engine models.** Splitter by component recovery; reactor by specified mass yields with an elemental balance check. | – | done (Claude) |
 | T145B | **App support.** Palette entries, symbols, and the recovery and yield tables in the side panel. After the workspace redesign; the look needs the maintainer's approval. | T145A | todo |
@@ -156,15 +156,15 @@ Visual redesign tasks are kept separately, from T160.
 | T149 | **User-defined components.** Split into T149A and T149B. | – | wip (Claude) |
 | T149A | **User components in the engine.** Entered constants, heat capacity and Antoine equation; missing values from Joback groups or correlations, each with its source. | – | done (Claude) |
 | T149B | **Component form.** Enter the constants or pick groups in the app and see the source of every value. New form, so it needs the maintainer's approval. | T149A | todo |
-| T150 | **VLE regression.** Split into T150A and T150B. | T143 | wip (Claude) |
+| T150 | **VLE regression.** Split into T150A and T150B. | T143 | done (2026-12-23) |
 | T150A | **Fit in the engine.** NRTL, Wilson, UNIQUAC or k_ij parameters from T-P-x-(y) data, with standard errors and deviations per point. | T143A | done (Claude) |
-| T150B | **Regression view.** Enter or paste data, see the fit plotted and save the parameters with source `regression`. New view, so it needs the maintainer's approval. | T143B, T150A | todo |
-| T151 | **Batch units.** Split into T151A and T151B. | – | wip (Claude) |
+| T150B | **Regression view.** Enter or paste data, see the fit plotted and save the parameters with source `regression`. New view, so it needs the maintainer's approval. | T143B, T150A | done (2026-12-23) |
+| T151 | **Batch units.** Split into T151A and T151B. | – | done (2026-12-23) |
 | T151A | **Batch calculations.** Batch reactor (isothermal or with a duty, constant volume or pressure) and simple batch distillation, as an engine call. A batch rectifier can follow later. | T148A | done (Claude) |
-| T151B | **Batch view.** Inputs and time profiles in the app. New view, so it needs the maintainer's approval. | T143B, T151A | todo |
+| T151B | **Batch view.** Inputs and time profiles in the app. New view, so it needs the maintainer's approval. | T143B, T151A | done (2026-12-23) |
 | T152 | **Ternary diagrams.** Split into T152A–T152D. | T143 | wip (Claude) |
 | T152A | **Ternary calculations.** Liquid–liquid tie lines with plait point, countercurrent extraction stages, residue curves with azeotropes and distillation boundaries, as engine calls. | T143A | done (Claude) |
-| T152B | **Ternary view.** Triangle in the app. New view, so it needs the maintainer's approval. | T143B, T152A | wip (Claude): residue curves done; waits for approval of the look |
+| T152B | **Ternary view.** Triangle in the app. New view, so it needs the maintainer's approval. | T143B, T152A | wip (Claude): residue curves done; liquid–liquid triangle left |
 | T152C | **Heteroazeotropes.** Residue curves with two boiling liquids (e.g. water–ethanol–benzene). | T152A | done (Claude) |
 | T152D | **UNIQUAC database pairs.** r and q of the C2–C4 alkanols now match the ones the shipped parameters were fitted with; pairs whose UNIQUAC and NRTL parameters still disagree carry a warning. | – | done (Claude) |
 | T153 | **Utilities.** Split into T153A and T153B. | – | wip (Claude) |
@@ -178,10 +178,10 @@ Visual redesign tasks are kept separately, from T160.
 | T155B | **Optimiser and formulas in the app.** Part of the study editor. New form, so it needs the maintainer's approval. | T141, T155A | todo |
 | T156 | **Column hydraulics.** Split into T156A and T156B. | T118 | wip (Claude) |
 | T156A | **Hydraulics calculation.** Sieve tray flooding, weeping, pressure drop and downcomer backup; packing flooding and pressure drop, for each solved stage; diameter from a flooding target. | T118 | done (Claude) |
-| T156B | **Hydraulics in the app.** New view, so it needs the maintainer's approval. | T156A | wip (Claude): trays done; waits for approval of the look |
-| T157 | **Evaporators.** Split into T157A and T157B. | – | wip (Claude) |
+| T156B | **Hydraulics in the app.** New view, so it needs the maintainer's approval. | T156A | wip (Claude): trays done; packings left |
+| T157 | **Evaporators.** Split into T157A and T157B. | – | done (2026-12-23) |
 | T157A | **Evaporator calculation.** One to ten effects, forward or backward feed, boiling-point rise; area for a product or product for an area; steam economy. | – | done (Claude) |
-| T157B | **Evaporators in the app.** New view, so it needs the maintainer's approval. | T157A | review (Claude), waits for approval of the look |
+| T157B | **Evaporators in the app.** New view, so it needs the maintainer's approval. | T157A | done (2026-12-23) |
 | T158 | **Guided lessons.** Split into T158A and T158B. | T131, T134 | wip (Claude) |
 | T158A | **Lesson files.** Six lessons on the example files (EN/TR): predict, run, compare, explain; every answer is checked against the engine in the tests. | T131, T134 | done (Claude) |
 | T158B | **Lessons in the app.** Lesson card and list. New view, so it needs the maintainer's approval. | T158A | todo |

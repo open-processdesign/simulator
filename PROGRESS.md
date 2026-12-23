@@ -758,3 +758,9 @@ Template:
 - Done: Undo and redo (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) for every edit, copy, paste and duplicate (Ctrl+C, V, D) of units, selection of several units with Ctrl+click. Moving several units together now saves the position of each.
 - Tests: History and clipboard rules, the shortcuts in the app, and the same steps in Chromium.
 - Next / blockers: T142B needs the maintainer's approval of the look.
+
+## 2026-12-23 — Claude — T144B, T150B, T151B
+
+- Done: McCabe–Thiele, VLE regression, batch reactor and batch distillation in the Analysis view, in the layout the maintainer approved (D090). Fitted parameters can be stored in the flowsheet with source `regression`.
+- Tests: Reading pasted data, requests sent to the engine, stored parameters; all tools also run in Chromium with the live engine.
+- Next / blockers: Packing hydraulics, liquid–liquid triangle, table view and CSV.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { CommandBar } from "@/components/CommandBar";
+import { StatusBar } from "@/components/StatusBar";
 import { TopBar } from "@/components/TopBar";
 import { ComponentsPage } from "@/pages/ComponentsPage";
 import { ThermoPage } from "@/pages/ThermoPage";
@@ -12,7 +13,6 @@ import { Tour } from "@/tour/Tour";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 
 export function App() {
-  const { t } = useTranslation();
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
   const { readOnly: shared, doc } = useFlowsheet();
   const readOnly = shared || !!doc.assignment;
@@ -26,18 +26,17 @@ export function App() {
   return (
     <div className="flex h-full flex-col">
       <TopBar step={step} onStepChange={setStep} />
+      <CommandBar step={step} />
       <ShareBanner />
       <AssignmentBanner />
-      <main className="flex-1 overflow-auto">
+      <main className="min-h-0 flex-1 overflow-auto">
         {step === "components" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ComponentsPage /></fieldset>
           : step === "thermo" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ThermoPage /></fieldset>
           : step === "results" ? <ResultsPage />
           : <FlowsheetPage />}
       </main>
       <Tour />
-      <footer className="border-t border-border bg-surface-muted px-4 py-1.5 text-xs text-muted">
-        {t("app.disclaimer")}
-      </footer>
+      <StatusBar />
     </div>
   );
 }

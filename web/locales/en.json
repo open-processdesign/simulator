@@ -21,7 +21,7 @@
   "study": {"title": "Design specifications", "sensitivity": "Sensitivity table", "failed_point": "Point did not converge"},
   "pinch": {"title": "Heat integration", "approach": "Minimum temperature approach", "included": "Included process duties", "hot": "Hot", "cold": "Cold", "heating": "Minimum hot utility", "cooling": "Minimum cold utility", "temperatures": "Pinch temperatures (hot / cold)", "duty_axis": "Cumulative heat duty", "curves": "Hot and cold composite curves", "invalid_approach": "Enter a non-negative temperature approach.", "both_sides": "Select at least one hot and one cold duty.", "assumptions": "Targets use a constant heat-capacity flow per duty. Isothermal loads keep their full duty. Clear any utility streams to target process-to-process heat recovery."},
   "results": {"stream_table": "Stream table", "unit_results": "Unit results", "messages": "Messages", "from_to": "From → to", "unit_col": "Unit", "converged": "Solved in {{ms}} ms with {{engine}}.", "not_converged": "The flowsheet could not be solved. Fix the messages below and run again.", "stale": "The flowsheet changed after this run. Run again to update the results.", "engine_error": "The engine stopped with an error: {{error}}", "show_on_canvas": "Show {{id}}", "severity": {"error": "Error", "warning": "Warning", "info": "Note"}},
-  "run": {"running": "Running…", "components": "Components", "units": "Units", "streams": "Streams", "package": "Property method: {{name}}", "fix_first": "Complete these {{count}} inputs first:", "ready": "All inputs are complete. Ready to run."},
+  "run": {"running": "Running…", "components": "Components", "units": "Units", "streams": "Streams", "package": "Property method: {{name}}", "ready": "All inputs are complete. Ready to run."},
   "file": {"menu": "File", "new": "New", "open": "Open…", "save": "Save as file", "examples": "Examples", "untitled": "Untitled process", "confirm_replace": "Replace \"{{name}}\"? Unsaved changes will be lost.", "error_json": "{{file}} is not a JSON file.", "error_format": "{{file}} is not an Open Process Design flowsheet (format opd-flowsheet 0.1).", "dismiss": "Close", "process_name": "Process name"},
   "csv": {"export": "Export CSV", "quantity": "Quantity", "value": "Value"},
   "profiles": {"heading": "Profiles", "title": "Profiles of {{id}}", "title_short": "stage profiles", "stage": "Stage", "liquid_composition": "Liquid mole fraction", "show_table": "Show table", "show_chart": "Show chart", "note": "Stage 1 is the condenser, the last stage the reboiler.", "title_length": "profile along the reactor", "composition": "Mole fraction", "title_heat": "heat curves (T–Q)", "heat_note": "Duty is counted from the cold end (hot outlet, cold inlet). The closest point of the two curves is the pinch.", "delta_t": "ΔT"},
@@ -178,5 +178,93 @@
   "share": {"menu": "Share by link…", "title": "Share by link", "mode": "How the link opens", "modes": {"view": "Read-only.", "copy": "Editable copy."}, "modes_help": {"view": "The receiver can look and run it, but not change it.", "copy": "The receiver gets their own copy to change."}, "link": "Share link", "copy": "Copy link", "copied": "Link copied.", "note": "The whole process is inside the link ({{n}} characters); nothing is uploaded and no account is needed. Results are not included: the receiver presses Run.", "long": "This link is long; some mail and chat apps cut long links. Send the file instead:", "read_only": "You are viewing a shared process (read-only). Your own draft in this browser is kept.", "make_copy": "Make an editable copy", "error": "This share link is damaged or incomplete, so the process could not be opened."},
   "assignment": {"banner_label": "Assignment", "banner": "Assignment: {{title}}", "banner_help": "Enter the {{n}} open inputs (the other inputs are locked), run, then check your answers.", "check_link": "Check answers", "panel_note": "Assignment: only the inputs you have to find can be changed; the rest are locked.", "check_title": "Assignment: {{title}}", "run_first": "Run the simulation, then your results are checked here.", "summary": "{{passed}} of {{total}} results within tolerance.", "ok": "within tolerance", "not_ok": "not within tolerance", "missing": "not calculated", "tolerance_note": "Only whether each result is within the instructor's tolerance is shown, never the expected value.", "make": "Make an assignment (for instructors)", "make_intro": "Choose the inputs students must find and the results to check. The student file leaves those inputs empty and locks the rest; the expected results are stored only as a hashed check, not as numbers.", "title_label": "Title", "instructions_label": "Instructions for students", "inputs_label": "Inputs the student enters", "inputs_help": "Ticked inputs are removed from the student file; all other inputs are locked.", "targets_label": "Results to check", "targets_help": "From this run.", "tolerance_label": "Tolerance", "save": "Save assignment file", "copy_link": "Copy assignment link", "link_label": "Assignment link", "pick_target": "Tick at least one result to check.", "privacy": "Keep your own file: the assignment file has no expected values. The check hides the answers from someone reading the file, but it is not a secure exam tool."},
   "report": {"pdf": "Report (PDF)", "docx": "Report (Word)", "date": "Date", "property_method": "Property method", "engine": "Engine", "status": "Status", "converged": "solved", "not_converged": "not solved", "components": "Components", "flowsheet": "Flowsheet", "no_issues": "No messages."},
-  "tour": {"menu": "Take the tour", "welcome_title": "New here?", "welcome_text": "Take a one-minute tour on a flash-drum example: components, property method, flowsheet, Run and results. You can skip it and start it again from the File menu.", "start": "Start the tour", "skip": "Skip", "back": "Back", "next": "Next", "finish": "Finish", "progress": "Step {{n}} of {{total}}", "steps": {"canvas": {"title": "The flowsheet", "text": "This is your process: a feed, a flash drum and two products. Add units from the palette on the left and connect an outlet to an inlet to make a stream. Click a unit to see its specifications on the right."}, "components": {"title": "Components", "text": "Search the database by name, formula or CAS number and add the chemicals of your process. This example uses benzene and toluene."}, "thermo": {"title": "Property method", "text": "Choose how phase equilibrium is calculated. The suggestion explains which method fits your components and why; you decide."}, "run": {"title": "Run", "text": "Run solves the whole process in your browser, no account or server needed. Press it now; the results open by themselves."}, "results": {"title": "Results", "text": "The stream table, unit results and messages. Show the calculation walks through each unit step by step, and you can export CSV, PDF or Word. That's it: build your own process or open a design goal."}}}
+  "tour": {"menu": "Take the tour", "welcome_title": "New here?", "welcome_text": "Take a one-minute tour on a flash-drum example: components, property method, flowsheet, Run and results. You can skip it and start it again from the File menu.", "start": "Start the tour", "skip": "Skip", "back": "Back", "next": "Next", "finish": "Finish", "progress": "Step {{n}} of {{total}}", "steps": {"canvas": {"title": "The flowsheet", "text": "This is your process: a feed, a flash drum and two products. Add units from the palette on the left and connect an outlet to an inlet to make a stream. Click a unit to see its specifications on the right."}, "components": {"title": "Components", "text": "Search the database by name, formula or CAS number and add the chemicals of your process. This example uses benzene and toluene."}, "thermo": {"title": "Property method", "text": "Choose how phase equilibrium is calculated. The suggestion explains which method fits your components and why; you decide."}, "run": {"title": "Run", "text": "Run solves the whole process in your browser, no account or server needed. Press it now; the results open under the flowsheet."}, "results": {"title": "Results", "text": "The stream table, unit results and messages. Show the calculation walks through each unit step by step, and you can export CSV, PDF or Word. That's it: build your own process or open a design goal."}}},
+  "command": {
+    "label": "Commands",
+    "solve": "Solve",
+    "next": "Next input",
+    "next_help": "Go to the next missing input",
+    "show": "Show on flowsheet",
+    "names": "Names",
+    "grid": "Grid",
+    "report": "Report"
+  },
+  "status_bar": {
+    "not_run": "Not run yet",
+    "converged": "Converged",
+    "not_converged": "Did not converge",
+    "stale": "Results out of date",
+    "failed": "Engine error",
+    "missing_one": "{{count}} missing input",
+    "missing_other": "{{count}} missing inputs",
+    "complete": "Inputs complete",
+    "size": "{{units}} units · {{streams}} streams"
+  },
+  "dock": {
+    "label": "Case data",
+    "streams": "Streams",
+    "units": "Unit results",
+    "messages": "Messages",
+    "open": "Open the panel",
+    "close": "Close the panel",
+    "resize": "Panel height",
+    "empty": "Results appear here after a run.",
+    "no_messages": "No messages."
+  },
+  "palette": {
+    "search": "Search units",
+    "none": "No unit has this name."
+  },
+  "explorer": {
+    "title": "Explorer"
+  },
+  "title_block": {
+    "label": "Title block",
+    "vapor": "Vapour",
+    "liquid": "Liquid",
+    "mixed": "Two-phase"
+  },
+  "panel": {
+    "tabs": "Inputs and results",
+    "inputs": "Inputs",
+    "results": "Results"
+  },
+  "symbols": {
+    "title": "Equipment drawing",
+    "menu": "Symbols",
+    "style": "Drawing style",
+    "colors": "Equipment colours",
+    "unit_color": "Colour of this unit",
+    "reset": "Standard colour",
+    "drawing_only": "Changes the drawing only, not the calculation.",
+    "variants_of": "{{unit}}: equipment types",
+    "styles": {"bands": "Sharp shading", "gloss": "Glossy", "flat": "Flat colour"},
+    "families": {"column": "Columns", "vessel": "Vessels", "reactor": "Reactors", "heat": "Heat equipment", "rotating": "Pumps, compressors, valves", "mixing": "Mixers and pipes", "feed": "Feeds", "product": "Products"},
+    "feed": {"arrow": "Arrow", "cone_tank": "Cone-roof tank", "floating_roof_tank": "Floating-roof tank", "sphere": "Sphere", "bullet": "Horizontal pressure tank", "gas_cylinders": "Gas cylinders"},
+    "mixer": {"triangle": "Mixer", "static": "Static mixer", "stirred": "Stirred tank", "box": "Mixing box"},
+    "splitter": {"triangle": "Splitter", "manifold": "Manifold", "box": "Splitter box"},
+    "flash": {"vertical": "Vertical drum", "demister": "Drum with demister", "horizontal": "Horizontal drum", "cyclone": "Cyclone"},
+    "decanter": {"boot": "Drum with boot", "weir": "Drum with weir", "plate_pack": "Plate pack", "vertical": "Vertical"},
+    "absorber": {"packed": "Random packing", "trays": "Trays", "structured": "Structured packing", "spray": "Spray column"},
+    "liquid_liquid_extractor": {"sieve_plates": "Sieve plates", "rotating_discs": "Rotating discs", "packed": "Packed"},
+    "heater": {"round": "General", "shell_tube": "Shell and tube", "fired": "Fired heater", "electric": "Electric heater", "air_cooler": "Air cooler"},
+    "heat_exchanger": {"fixed_tubes": "Fixed tube sheets", "u_tubes": "U-tube", "kettle": "Kettle", "plate": "Plate", "double_pipe": "Double pipe", "spiral": "Spiral", "air_cooled": "Air cooled"},
+    "valve": {"control": "Control valve", "gate": "Gate valve", "globe": "Globe valve", "ball": "Ball valve", "butterfly": "Butterfly valve", "check": "Check valve"},
+    "pump": {"centrifugal": "Centrifugal", "gear": "Gear", "piston": "Piston", "diaphragm": "Diaphragm", "screw": "Screw", "vertical_inline": "Vertical in-line"},
+    "compressor": {"centrifugal": "Centrifugal", "axial": "Axial", "reciprocating": "Reciprocating", "screw": "Screw", "blower": "Blower"},
+    "polytropic_compressor": {"staged": "Centrifugal", "axial": "Axial", "screw": "Screw"},
+    "multistage_compressor": {"two_stage": "Two casings", "three_stage": "Three casings", "reciprocating": "Reciprocating"},
+    "expander": {"turbine": "Turbine", "generator": "Turbine and generator", "radial": "Radial wheel"},
+    "pipe": {"straight": "Flanged pipe", "insulated": "Insulated pipe", "expansion_loop": "Expansion loop"},
+    "conversion_reactor": {"fixed_bed": "Fixed bed", "multi_bed": "Several beds", "multitubular": "Multitubular", "fluidised_bed": "Fluidised bed", "bubble_column": "Bubble column"},
+    "equilibrium_reactor": {"vessel": "Vessel", "fixed_bed": "Fixed bed", "jacketed": "Jacketed"},
+    "cstr": {"stirred": "Closed tank", "jacketed": "Jacketed", "coil": "Internal coil", "open_tank": "Open tank"},
+    "pfr": {"empty_tube": "Empty tube", "packed_tube": "Packed tube", "multitubular": "Multitubular", "jacketed": "Jacketed", "coil": "Coil"},
+    "shortcut_column": {"shortcut": "Shortcut", "trays": "Trays", "packed": "Random packing"},
+    "distillation_column": {"trays": "Trays", "packed": "Random packing", "structured": "Structured packing"},
+    "product": {"arrow": "Arrow", "cone_tank": "Cone-roof tank", "floating_roof_tank": "Floating-roof tank", "sphere": "Sphere", "bullet": "Horizontal pressure tank", "gas_cylinders": "Gas cylinders"},
+    "three_phase_flash": {"boot": "Drum with boot", "weir": "Drum with weir", "plate_pack": "Plate pack", "vertical": "Vertical"},
+    "stripper": {"packed": "Random packing", "trays": "Trays", "structured": "Structured packing", "spray": "Spray column"},
+    "gibbs_reactor": {"vessel": "Vessel", "fixed_bed": "Fixed bed", "jacketed": "Jacketed"}
+  }
 }

@@ -1,16 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
-import { formatNumber } from "@/lib/format";
 import { IssueList } from "./IssueList";
-import { RunButton } from "./RunButton";
 import { StreamTable } from "./StreamTable";
 import { useUnits } from "@/units/UnitSetProvider";
 import { Download, FileText } from "lucide-react";
 import { exportReport } from "@/report/export";
 import { Button } from "@/components/ui/button";
-import { fileName } from "@/state/persistence";
-import { downloadText, resultsCsv } from "./csv";
+import { downloadCsv } from "./csv";
+import { UnitResultCards } from "./UnitResults";
 import { ProfileCharts } from "./ProfileChart";
 import { BalanceSection } from "./BalanceSection";
 import { StudyTables } from "./StudyTables";
@@ -37,17 +35,7 @@ export function ResultsPage() {
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => {
-                const tr = lang === "tr";
-                const csv = resultsCsv(doc, run.results!, {
-                  separator: tr ? ";" : ",",
-                  decimal: tr ? "," : ".",
-                  label: (k) => t(k),
-                  unit: units.unit,
-                  toDisplay: units.toDisplay,
-                });
-                downloadText(csv, fileName(doc).replace(/\.opd\.json$/, "-results.csv"));
-              }}
+              onClick={() => downloadCsv(doc, run.results!, t, units, lang)}
             >
               <Download aria-hidden />
               {t("csv.export")}
@@ -60,7 +48,6 @@ export function ResultsPage() {
               {t(`report.${kind}`)}
             </Button>
           ))}
-          <RunButton size="sm" />
         </div>
       </div>
 
@@ -105,27 +92,7 @@ export function ResultsPage() {
 
               <section className="flex flex-col gap-2">
                 <h2 className="text-base font-semibold">{t("results.unit_results")}</h2>
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-                  {Object.entries(run.results.units).map(([id, values]) => (
-                    <div key={id} className="rounded-md border border-border bg-surface p-3">
-                      <h3 className="num mb-1 text-sm font-semibold">{id} <span className="font-sans font-normal text-muted">{t(`units.${doc.units.find((u) => u.id === id)?.type ?? ""}`, { defaultValue: "" })}</span></h3>
-                      <dl className="grid grid-cols-[1fr_auto_auto] gap-x-2 text-sm">
-                        {Object.entries(values).map(([name, q]) => (
-                          <div key={name} className="contents">
-                            <dt className="text-muted">
-                              {name.startsWith("split_") ? t("flowsheet.split_to", { port: t(`flowsheet.ports.${name.slice(6)}`) })
-                                : name.startsWith("extent_") ? t("flowsheet.extent_n", { n: name.slice(7) })
-                                : name.startsWith("equilibrium_constant_") ? `${t("flowsheet.specs.equilibrium_constant")} ${name.slice(21)}`
-                                : t(`flowsheet.specs.${name}`, { defaultValue: name })}
-                            </dt>
-                            <dd className="num text-right">{formatNumber(units.toDisplay(name, q.value), lang, units.digits(name))}</dd>
-                            <dd className="num text-xs leading-5 text-muted">{units.unit(name)}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </div>
-                  ))}
-                </div>
+                <UnitResultCards results={run.results} doc={doc} />
               </section>
 
               {run.results.balance && <BalanceSection balance={run.results.balance} doc={doc} />}

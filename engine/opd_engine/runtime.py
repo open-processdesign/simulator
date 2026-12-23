@@ -473,6 +473,18 @@ def shell_tube_json(request_json: str) -> str:
     return json.dumps(shell_tube(json.loads(request_json)))
 
 
+def vacuum(request: dict[str, Any]) -> dict[str, Any]:
+    """Vacuum system load, pump-down time or a liquid jet pump (see vacuum.py)."""
+    from . import vacuum as module
+
+    result = module.vacuum(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def vacuum_json(request_json: str) -> str:
+    return json.dumps(vacuum(json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

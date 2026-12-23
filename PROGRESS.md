@@ -1212,3 +1212,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_shell_tube.py` (geometry, corrections and pressure drop by hand on Sinnott's example 12.2 exchanger, vibration by hand, warnings, errors), `web/src/analysis/shellTube.test.tsx`.
 - PR: agent/T208-shell-tube-details.
 - Next / blockers: an open worked Bell–Delaware example with published h and ΔP would make a benchmark case (T315C).
+## 2026-12-23 — Claude — T215
+- Done: `vacuum.py` and the Vacuum system tool: air leakage by four estimates, process gas and water vapour load, pump-down time, liquid jet pumps (D161).
+- Tests: `engine/tests/test_vacuum.py` (Ryans and Croll and Seider by hand, Dalton, pump-down by hand, the jet pump example of `fluids`), `web/src/analysis/vacuum.test.tsx`.
+- PR: agent/T215-vacuum.
+- Next / blockers: steam jet ejectors need open performance data. T214 (agitators) waits for a power-number table from a source we can cite and check.

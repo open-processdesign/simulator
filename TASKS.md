@@ -312,7 +312,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | todo (ChatGPT) |
 | T213 | Rate-based distillation and absorption. | T159J2 | linked |
 | T214 | Agitator power and motor sizing. | – | todo (ChatGPT) |
-| T215 | Vacuum systems and ejector performance. | – | todo (ChatGPT) |
+| T215 | Vacuum systems and ejector performance. Steam jet ejectors left out: they need vendor or HEI performance data. | – | done (Claude; D161) |
 | T216 | Cooling tower heat and water balances. | – | done (Claude; D152) |
 | T217 | Multiple-effect evaporators, one to ten effects, forward or backward feed. Vapour recompression would be a new task. | T157 | done |
 | T218 | Preliminary pressure vessel mechanical sizing with independent review. | – | done (Claude; D153) |

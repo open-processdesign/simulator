@@ -8,12 +8,13 @@ const ICON = { flowsheet: Network, components: FlaskConical, thermo: Thermometer
 
 /**
  * The views of a case (T104): the canvas is home, the others are one click away. A list or a strip of
- * icons at the foot of the left pane (T170); a row in narrow windows, which have no left pane.
+ * icons at the foot of the left pane (T170); a row in narrow windows, which have no left pane; and the
+ * bar at the foot of a phone (T172).
  */
 export function WorkflowNav({ current, onChange, layout }: {
   current: Step;
   onChange: (step: Step) => void;
-  layout: "list" | "rail" | "row";
+  layout: "list" | "rail" | "row" | "phone";
 }) {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
@@ -22,6 +23,21 @@ export function WorkflowNav({ current, onChange, layout }: {
     thermo: doc.thermo.package,
   };
   const row = layout === "row";
+
+  if (layout === "phone") {
+    return (
+      <nav aria-label={t("shell.steps_label")} className="phone-nav">
+        {STEPS.map((step) => {
+          const Icon = ICON[step];
+          return (
+            <a key={step} href={`#/${step}`} data-tour={step} aria-current={step === current ? "page" : undefined} onClick={() => onChange(step)}>
+              <Icon aria-hidden className="size-5" /><span>{t(`steps.${step}`)}</span>
+            </a>
+          );
+        })}
+      </nav>
+    );
+  }
 
   return (
     <nav aria-label={t("shell.steps_label")} className={cn("shrink-0", row ? "h-full" : "border-t border-border-strong bg-surface-muted")}>

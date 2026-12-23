@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useIssues } from "@/flowsheet/useIssues";
 import { cn } from "@/lib/utils";
+import { useOffline } from "@/sw/offline";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { useRun } from "@/state/RunProvider";
 import { useSelection } from "@/state/SelectionProvider";
 import { EngineStatus } from "./EngineStatus";
+import { useRunState } from "./useRunState";
 import { goToNextInput, nextInput } from "./nextInput";
 
 function Cell({ children, className }: { children: ReactNode; className?: string }) {
@@ -16,22 +17,17 @@ function Cell({ children, className }: { children: ReactNode; className?: string
 export function StatusBar() {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
-  const { run, stale } = useRun();
+  const state = useRunState();
+  const { online } = useOffline();
   const { setSelection } = useSelection();
   const issues = useIssues(doc);
   const missing = issues?.filter((i) => i.severity === "error").length ?? 0;
   const next = nextInput(doc, issues);
 
-  const state = run.state === "running" ? { text: t("run.running"), dot: "animate-pulse bg-warn" }
-    : run.state === "failed" ? { text: t("status_bar.failed"), dot: "bg-error" }
-    : run.state === "idle" ? { text: t("status_bar.not_run"), dot: "bg-border-strong" }
-    : !run.converged ? { text: t("status_bar.not_converged"), dot: "bg-error" }
-    : stale ? { text: t("status_bar.stale"), dot: "bg-warn" }
-    : { text: t("status_bar.converged"), dot: "bg-ok" };
-
   return (
     <footer className="flex h-statusbar shrink-0 items-center overflow-hidden border-t border-border bg-surface-muted text-xs text-muted">
       <Cell><EngineStatus /></Cell>
+      {!online && <Cell>{t("offline.now")}</Cell>}
       <Cell>
         <span aria-hidden className={cn("size-2 rounded-full", state.dot)} />
         <span data-testid="run-state">{state.text}</span>

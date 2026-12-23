@@ -125,7 +125,7 @@
 }
 @media (max-width: 640px) {
   .app-shell > header { padding-inline: 6px; gap: 0 4px; }
-  .app-shell > header label select { max-width: 76px; padding-inline: 3px; }
+  .app-shell > header label select { max-width: 86px; padding-inline: 3px; }
   .app-shell main .px-6 { padding-inline: 12px; }
   .app-shell main .py-8 { padding-block: 14px; }
   .drawing-bar { gap: 0; padding-inline: 2px; }
@@ -139,4 +139,73 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .app-shell * { transition-duration: 0s !important; animation-duration: .01ms !important; }
+}
+
+/* Fingers need larger targets than a mouse (T172). */
+@media (pointer: coarse) {
+  .app-shell { --opd-topbar-h: 44px; }
+  .app-shell:not([data-phone=true]) > header button { min-width: 38px; min-height: 38px; display: grid; place-items: center; }
+  .app-shell > header select { height: 34px; }
+  .app-shell > .ribbon-tabs { height: 40px; }
+  .app-shell > [role=toolbar] { height: 52px; }
+  .app-shell > [role=toolbar] button { min-height: 40px; min-width: 40px; justify-content: center; }
+  .documents { height: 42px; }
+  .documents > button, .documents [role=tablist] button { min-width: 38px; }
+  .drawing-bar { height: 44px; }
+  .drawing-bar > button { height: 38px; min-width: 40px; }
+  .studio [role=tablist], .side-dock > [role=tablist] { height: 42px; }
+  .studio > div > section > div:has(> [role=tablist]) { height: 42px; }
+  .studio > div > section > div:has(> [role=tablist]) button { min-width: 40px; }
+  .studio [role=separator] { height: 16px; }
+  .studio .react-flow__controls button { width: 40px; height: 40px; }
+  .studio [data-inspector] :is(input:not([type=checkbox],[type=radio]),select), .studio [type=search],
+  .app-shell:not([data-view=flowsheet]) main :is(input:not([type=checkbox],[type=radio]),select) { min-height: 38px; }
+  .settings-window :is(input:not([type=checkbox],[type=radio]),select) { height: 38px; }
+  .settings-window [role=tablist] button { min-height: 42px; }
+  .settings-window :is(header,footer) button { min-height: 38px; min-width: 38px; display: grid; place-items: center; }
+  .settings-window div:has(> input + span) { height: auto; }
+  [role=menu] [role=menuitem] { min-height: 40px; }
+  .app-shell kbd, [role=menu] kbd { display: none; }
+  /* A port is a few pixels wide; the area that takes the finger is not. */
+  .react-flow__handle::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; }
+}
+
+/* Phone (T172): same limits as usePhone in lib/useCompact.ts. */
+.phone-bar { height: calc(48px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
+.app-shell[data-phone=true] > header { padding-inline: 0 4px; }
+.phone-bar input { padding-block: 0; height: 22px; color: var(--opd-chrome-text); font-weight: 550; }
+.app-shell[data-phone=true] .app-body { flex-direction: column; }
+.phone-nav { display: flex; flex: none; justify-content: space-around; background: var(--opd-surface); border-top: 1px solid var(--opd-border-strong); padding-bottom: env(safe-area-inset-bottom); }
+.phone-nav a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 54px; color: var(--opd-text-muted); font-size: 11px; text-decoration: none; border-top: 2px solid transparent; }
+.phone-nav a[aria-current] { color: var(--opd-accent-strong); border-top-color: var(--opd-accent); font-weight: 550; }
+.phone-nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-tools { display: flex; flex: none; align-items: center; justify-content: space-around; height: 54px; padding-inline: 4px; background: var(--opd-surface); border-top: 1px solid var(--opd-border); }
+.phone-tools > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 48px; height: 48px; padding-inline: 4px; border-radius: 8px; color: var(--opd-text); font-size: 11px; white-space: nowrap; }
+.phone-tools > button svg { color: var(--opd-text-muted); }
+.phone-tools > button[aria-pressed=true] { background: var(--opd-accent-soft); }
+.phone-tools > button:disabled { opacity: .4; }
+.phone-mask { position: fixed; inset: 0; z-index: 41; background: color-mix(in srgb,var(--opd-chrome) 45%,transparent); }
+.phone-sheet { position: fixed; inset: auto 0 0; z-index: 42; display: flex; flex-direction: column; max-height: 86dvh; padding-bottom: env(safe-area-inset-bottom); color: var(--opd-text); background: var(--opd-surface); border-radius: 14px 14px 0 0; box-shadow: var(--opd-shadow); outline: none; }
+.phone-sheet > header { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 16px; border-bottom: 1px solid var(--opd-border); font-weight: 600; }
+.phone-sheet > header button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--opd-text-muted); }
+.app-shell[data-phone=true] .documents[data-single=true] { display: none; }
+.app-shell[data-phone=true] .studio > div > section { height: 46% !important; max-height: 60%; order: 0 !important; }
+.app-shell[data-phone=true] .studio > div > section button[aria-label]:not([aria-expanded]) { display: none; }
+.app-shell[data-phone=true] .side-dock { width: 100%; max-width: 100%; inset-block: 44px 0; border-radius: 14px 14px 0 0; overflow: hidden; }
+.app-shell[data-phone=true] .drawer-mask svg { top: 7px; }
+.app-shell[data-phone=true] main section:has(> table), .app-shell[data-phone=true] main section > div:has(> table) { overflow-x: auto; }
+.app-shell[data-phone=true] [aria-labelledby=tour-title] { inset-inline: 12px; bottom: calc(118px + env(safe-area-inset-bottom)); width: auto; max-width: none; }
+.settings-window { padding-bottom: env(safe-area-inset-bottom); }
+@media (max-width: 639px) {
+  /* Safari zooms the page into a field with smaller text. */
+  :is(input:not([type=checkbox],[type=radio]),select,textarea) { font-size: 16px !important; }
+}
+@media (max-height: 479px) and (max-width: 959px) {
+  .app-shell[data-phone=true] .app-body { flex-direction: row-reverse; }
+  .phone-nav { flex-direction: column; border-top: none; border-right: 1px solid var(--opd-border-strong); padding: 0 0 0 env(safe-area-inset-left); width: 76px; }
+  .phone-nav a { border-top: none; border-left: 3px solid transparent; }
+  .phone-nav a[aria-current] { border-left-color: var(--opd-accent); }
+  .phone-tools { height: 46px; }
+  .phone-tools > button { flex-direction: row; gap: 6px; height: 40px; }
+  .phone-sheet .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

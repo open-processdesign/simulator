@@ -468,5 +468,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - `runtime.cash_flow` takes two optional parts: `taxes` (the fields of `after_tax`) and `selling_price` (quantity, unit, other revenue, target rate and view). The answer adds `after_tax`, `depreciation` and `minimum_price`; an error in either part makes the whole answer an error, so the app never shows a table that ignores what was entered.
 - The minimum price ignores the annual revenue and the discount rate of the table: it uses the target rate, and for the after-tax views the same taxes and loan. The equity discount rate is not part of it.
 - MACRS offers only the six IRS lives and no residual value; declining balance shows its factor. A loan appears only when a debt share is entered.
+**D150 · 2026-12-23 · Exergy analysis tool (T251, T252).** The stream exergy and exergy balance of `exergy.py` reach the app as one tool in the Utilities and cost group.
+- `runtime.exergy` runs the balance and the stream exergy in one call and returns them under `exergy`, so the names `units`, `streams` and `totals` of other tools keep their meaning. The per-component chemical values stay in the engine; the app shows physical, chemical and total exergy per stream.
+- The tool sends the environment (T₀, P₀, relative humidity), the utility approach, the fate of each outlet and only the boundary temperatures that were entered; every other duty uses the utility that the Utilities tool would choose.
+- Units are listed by destroyed exergy, largest first, with their share of the total, because that is the question the analysis answers.
 
 — Claude, 23 Dec 2026

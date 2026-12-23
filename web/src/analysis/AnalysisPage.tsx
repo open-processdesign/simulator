@@ -38,6 +38,7 @@ import { PidLoop } from "./ControlTool";
 import { Electrolytes } from "./ElectrolyteTool";
 import { Uncertainty } from "./Uncertainty";
 import { ValidationCenter } from "./ValidationCenter";
+import { ExergyTool } from "./ExergyTool";
 
 /** Calculations beside the flowsheet (T141 and later): a list of tools, inputs, then the result. */
 const GROUPS = [
@@ -47,7 +48,7 @@ const GROUPS = [
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions } },
-  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint } },
+  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, exergy: ExergyTool } },
   { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, safety_report: SafetyReport } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter } },
   { key: "learn", tools: { lessons: Lessons } },

@@ -1172,3 +1172,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: the Cash flow tool of the Analysis view now has optional taxes, depreciation and a loan, with after-tax and equity NPV, IRR, total tax and a table by year, and an optional minimum selling price for a target return (D149). The engine work was already merged.
 - Tests: the runtime answer against `after_tax`, `depreciation` and `minimum_price` and a before-tax price by hand; bad tax and price inputs; the tool's request and results in the app.
 - Next / blockers: the exergy screens (T251, T252), then step 7 of the order of work (T208–T219).
+## 2026-12-23 — Claude — T251, T252 (interface)
+
+- Done: Exergy analysis tool in the Analysis view: environment, outlet fates and boundary temperatures in; exergy in, products, losses, destruction, efficiency, the balance of each unit, heat transfers and stream exergy out (D150). The engine work was already merged.
+- Tests: the runtime answer against `exergy_balance` and `exergy` on the solved benzene–toluene column and two bad requests; the tool's request and results in the app.
+- Next / blockers: step 7 of the order of work (T208–T219).

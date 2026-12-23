@@ -72,6 +72,7 @@ export type Calculation =
   | "networks"
   | "uncertainty"
   | "footprint"
+  | "exergy"
   | "dynamics"
   | "heat_equipment"
   | "separation"
@@ -121,6 +122,16 @@ export interface PipeSize { nps: number; inner: number; outer: number; wall: num
 export type TaxView = { npv: { value: number; unit: string }; irr: { value: number | null; unit: string; status: string }; total_tax: { value: number; unit: string } };
 export type AfterTaxYear = { year: number; phase: "construction" | "operation" } & Record<"net_cash_flow" | "depreciation" | "gain_on_sale" | "project_taxable_income" | "project_tax"
   | "project_cash_flow" | "drawdown" | "interest" | "principal" | "loan_balance" | "equity_taxable_income" | "equity_tax" | "equity_cash_flow", number>;
+type Rate = { value: number; unit: string } | null;
+export type ExergyResult = {
+  complete: boolean;
+  environment: { T0: number; P0: number; relative_humidity: number };
+  units: Record<string, { basis: "total" | "physical"; complete: boolean; stream_in: Rate; stream_out: Rate; work: Rate; heat: Rate; destruction: Rate;
+    heat_transfers: { result: string; utility: string | null; duty: { value: number; unit: string }; temperature: Rate; exergy: Rate }[] }>;
+  outlets: Record<string, { unit: string; fate: "product" | "loss"; exergy: Rate }>;
+  totals: { basis: "total" | "physical"; exergy_in: Rate; products: Rate; losses: Rate; destruction: Rate; residual: Rate; efficiency: Rate };
+  streams: Record<string, { missing_components: string[] } & Record<"physical" | "chemical" | "total", { molar: Rate; flow: Rate }>>;
+};
 export type CashFlowYear = { year: number; phase: "construction" | "operation" } & Record<"production" | "revenue" | "variable_opex" | "fixed_opex" | "fixed_capital"
   | "land" | "working_capital" | "net_cash_flow" | "discount_factor" | "discounted_cash_flow" | "cumulative_cash_flow" | "cumulative_discounted_cash_flow", number>;
 
@@ -205,6 +216,8 @@ export interface AnalysisResult {
   catalogue?: Record<string, { kind: "heating" | "cooling" | "power"; price: Quantity }>;
   equipment?: EquipmentCost[];
   totals?: Values;
+  /** Exergy of the streams and balance of every unit (T251, T252); rates in W. */
+  exergy?: ExergyResult;
   /** Carbon footprint: where it comes from and how the products share it. */
   sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
   products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
@@ -308,6 +321,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
       dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
+      exergy: runtime.exergy_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,

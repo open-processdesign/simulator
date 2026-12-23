@@ -350,6 +350,29 @@ def cash_flow_json(request_json: str) -> str:
     return json.dumps(cash_flow(json.loads(request_json)))
 
 
+def exergy(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Stream exergy and the exergy balance of every unit of a solved document (T251, T252).
+
+    The answer keeps the calculation under ``exergy``: the environment, the
+    balance of each unit and outlet, the plant totals and the exergy of every
+    stream (see exergy.py).
+    """
+    from . import exergy as module
+
+    balance = module.exergy_balance(doc, request)
+    if not balance["ok"]:
+        return {"ok": False, "issues": balance["issues"]}
+    streams = module.exergy(doc, {k: v for k, v in request.items() if k in ("T0", "P0", "relative_humidity", "dry_air_mole_fractions")})
+    issues = balance["issues"]
+    return {"ok": True, "issues": issues, "exergy": {
+        **{k: balance[k] for k in ("complete", "environment", "units", "outlets", "totals")},
+        "streams": {sid: {k: v for k, v in s.items() if k != "chemical_components"} for sid, s in streams["streams"].items()}}}
+
+
+def exergy_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(exergy(json.loads(doc_json), json.loads(request_json)))
+
+
 def footprint(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Greenhouse gases of a solved document, cradle to gate (see footprint.py)."""
     from . import footprint as module

@@ -373,10 +373,30 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 23 Dec 2026)
 
+**D137 · 2026-12-23 · Break-even conventions (T249).** Yearly accounting break-even writes off the full fixed capital evenly over the operating life. The full-capacity margin of safety uses the same production basis as its threshold.
+- Project fixed-capital sensitivity holds the salvage and depreciation residual shares constant alongside the debt share. At zero initial capital, the input salvage stays fixed and depreciation residual is zero.
+- After tax the threshold is searched between zero and the input value first, then above it up to about a million times. If the NPV is zero throughout, the threshold is reported as indeterminate.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D139 · 2026-12-23 · Capital cost transfer with entered location factors (T246).**
+- World Bank ICP compares broad construction and machinery price baskets across countries. The survey scope differs from installed process-plant costs. [World Bank ICP price survey methodology](https://www.worldbank.org/en/brief/2025/02/27/icp2021-methodology-p)
+- Callers supply factors on a common reference basis. The engine applies the target/origin ratio to the total, or weights component ratios by the origin cost shares. Currency conversion uses the entered rate.
+- Duty and freight each apply to the adjusted imported value before either charge. The factors and estimate must exclude charges added by the calculation.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
 **D142 · 2026-12-23 · HAZOP worksheet scope and review completion (T264).** Use the OPD object kind with its ID so streams and units can share an ID. The template uses a small guide-word table with equipment-specific prompts, and the worksheet accepts any combination of the supported parameters and guide words.
 
 - Review completion requires a nonempty flowsheet, coverage of every node, review details on reviewed and closed rows, and no findings. A reviewed row may have open actions. An action is overdue only when its due date precedes the supplied date.
 - Keep `risk_rating` available for T265 and use worksheet row IDs for the link.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D160 · 2026-12-23 · Alarm limit and snapshot conventions (T267).** Compare entered values using explicit SI units and the exact converged result key. The flow unit selects the molar, mass, or volumetric flow result. An absent result is recorded as missing.
+
+- Allow equality at the design edges and between the normal endpoints. At a supplied alarm threshold the alarm trips. Design and normal boundaries are inclusive, and a negative margin marks an excursion past its threshold.
+- Check whether the alarm's reset point reaches the nearest normal boundary on the same side. Priorities use the organisation's own labels, and unassigned alarms are counted separately.
 
 — proposed (ChatGPT, 23 Dec 2026)
 
@@ -410,6 +430,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D160 · 2026-12-23 · Phone layout (T172).** Phones get their own bar, foot and tools instead of a squeezed ribbon, with the same views, actions and settings behind them. A tap selects a unit and offers its actions, because a finger has neither a double click nor a right button. Tablets keep the ribbon with larger targets. — proposed (needs the maintainer's approval of the look)
+
+**D161 · 2026-12-23 · Offline use with an own service worker (T173).** A short worker without a library keeps the app's files, Pyodide and the wheels. Pages come from the network first, so a new version shows at once; everything with a version or hash in its address comes from the device first. Wheels are pinned by full address, so PyPI's index is not asked. Compiled Python is kept under a hash of the engine's source, because the wheels hold only source text: a later start took 13 s instead of 20 s on the test machine. This uses about 80 MB on the device. — accepted
+
 **D146 · 2026-12-23 · Pipe lines: data, fittings and two-phase flow (T302, T303, T204, T206).** One module, `piping.py`, serves the *Pipe* unit and the Pipe line tool of the Analysis view.
 - Data come through `fluids` (MIT) with the originals named: steel pipe sizes of ASME B36.10M-2004 and B36.19M-2004, roughness of Idel'chik's handbook (117 surfaces), fittings of Hooper's 2-K and Darby's 3-K tables. Plastic pipe tables of `fluids` are left out until someone needs them.
 - The line is marched in segments at constant enthalpy, with properties at the middle of each segment. A liquid that stays liquid needs one segment, so the earlier results of the *Pipe* unit do not change; a gas, a two-phase flow or a liquid that flashes uses 20.
@@ -436,7 +460,3 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The economic diameter compares every steel size of one schedule: pumping energy plus the installed pipe cost C_ref·(D/D_ref)ⁿ annualized with the capital recovery factor. No cost values are built in, because they depend on material, place and year; the user enters them. If the cheapest size is at the end of the schedule, a warning says that the optimum may lie outside.
 
 — Claude, 23 Dec 2026
-
-**D160 · 2026-12-23 · Phone layout (T172).** Phones get their own bar, foot and tools instead of a squeezed ribbon, with the same views, actions and settings behind them. A tap selects a unit and offers its actions, because a finger has neither a double click nor a right button. Tablets keep the ribbon with larger targets. — proposed (needs the maintainer's approval of the look)
-
-**D161 · 2026-12-23 · Offline use with an own service worker (T173).** A short worker without a library keeps the app's files, Pyodide and the wheels. Pages come from the network first, so a new version shows at once; everything with a version or hash in its address comes from the device first. Wheels are pinned by full address, so PyPI's index is not asked. Compiled Python is kept under a hash of the engine's source, because the wheels hold only source text: a later start took 13 s instead of 20 s on the test machine. This uses about 80 MB on the device. — accepted

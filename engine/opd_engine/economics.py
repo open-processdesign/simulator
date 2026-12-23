@@ -14,15 +14,22 @@ Income is positive and spending negative.
 The year-0 discount factor for year t is (1 + rate)**(-t). With one construction
 year and level operation, the browser NPV is reproduced by capital in year 0
 and n equal net operating cash flows in years 1 to n.
+
+Break-even uses the contribution margin and discounted cash flow methods
+described by Turton et al., Analysis, Synthesis, and Design of Chemical
+Processes, chapter 10. See break_even for the input and output conventions.
+Scenario comparison uses a common discount rate and currency. NPV alone can
+mislead for unequal project lives, so compare also reports equivalent annual
+value. See compare for the price-basis and annualization conventions.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import asdict
 from fractions import Fraction
-from itertools import accumulate
+from itertools import accumulate, zip_longest
 from sys import float_info
 
 from .adapter import Issue, Severity, Target
@@ -50,6 +57,13 @@ def _number(value: object, field: str, low: float = 0, high: float | None = None
             or not low <= value <= (float_info.max if high is None else high)):
         raise _out_of_range(field, low, high)
     return float(value)
+
+
+def _positive(value: object, field: str) -> float:
+    number = _number(value, field)
+    if number == 0:
+        raise _out_of_range(field, 0)
+    return number
 
 
 def _sum(values: Iterable[float], field: str, low: float | None = None) -> float:
@@ -337,7 +351,10 @@ def profitability(request: dict) -> dict:
                 "roi": _measure(None, "1", "invalid_input"),
                 "payback": _measure(None, "a", "invalid_input"),
                 "discounted_payback": _measure(None, "a", "invalid_input"), "issues": table["issues"]}
+    return _profitability(table, request)
 
+
+def _profitability(table: dict, request: dict) -> dict:
     rows = table["years"]
     operating = [row for row in rows if row["phase"] == "operation"]
     # Other columns can overflow when combined even if every net flow is finite.
@@ -631,3 +648,348 @@ def minimum_price(request: dict) -> dict:
                 "annual_revenue": {"value": revenue, "unit": currency}, "npv": {"value": npv, "unit": currency}}
     except _InputError as exc:
         return {**result, "issues": [asdict(exc.issue)]}
+
+
+def _tax_break_even(npv: Callable[[float], float], base: float, step: float,
+                    limit: float) -> tuple[float | None, str]:
+    """Zero of the after-tax NPV: between zero and the base value, else above it by doubling."""
+    start, bottom = npv(base), npv(0.0)
+    if start == 0:
+        return (None, "indeterminate") if bottom == npv(min(step, limit)) == 0 else (base, "ok")
+    low, high, sign = 0.0, base, bottom < 0
+    if bottom == 0 or (bottom < 0) == (start < 0):
+        if bottom == 0:
+            return 0.0, "ok"
+        low, high = base, base
+        for _ in range(20):
+            if high >= limit:
+                return None, "not_reached"
+            low, high = high, min(limit, 2 * high or step)
+            value = npv(high)
+            if value == 0 or (value < 0) != sign:
+                break
+        else:
+            return None, "not_reached"
+    while high - low > 1e-11 * high:
+        middle = low + (high - low) / 2
+        if middle in (low, high):
+            break
+        value = npv(middle)
+        if value and (value < 0) == sign:
+            low = middle
+        else:
+            high = middle
+    return high, "ok"
+
+def break_even(request: dict) -> dict:
+    """Return yearly production thresholds and single-input zero-NPV values.
+
+    Inputs follow minimum_price, with a required nonnegative price and
+    discount_rate in place of target_rate. Yearly results are before tax at
+    steady operation, independent of the ramp. Product and by-product revenue
+    and variable costs scale with production. Divide fixed annual cost (plus
+    the full fixed capital divided by operating life for the write-off case)
+    by the full-rate contribution. Margin of safety is one minus the threshold,
+    so thresholds above full production give negative margins.
+
+    Project results vary one input at a time, holding the other inputs fixed.
+    Capital is in currency, and variable and fixed costs are yearly amounts at
+    full production, expressed in the same currency.
+    Production factor multiplies every operating year's ramp fraction and is
+    limited to [0, 1]. Price, capital and full-rate costs are nonnegative.
+    Fixed capital changes preserve the salvage and depreciation residual
+    fractions of capital. With zero base capital, salvage stays at its input
+    amount and residual remains zero. The loan's debt share stays fixed.
+    Relative change is (threshold / base) - 1, or null for a zero base.
+
+    Before tax, solve the affine NPV equation directly. After tax, bracket and
+    bisect NPV using the annual cash flows and loss rules of after_tax. A nonnegative
+    real discount rate is required after tax. Look between zero and the input value
+    first, then above it up to about a million times. A constant zero NPV is indeterminate. A positive NPV at
+    zero price alone does not make zero price a break-even point.
+    """
+    result = {"ok": False, "yearly": None, "project": None, "npv": None, "issues": []}
+    fields = {"quantity", "quantity_unit", "byproduct_revenue", "price", "view"}
+    try:
+        if not isinstance(request, dict):
+            raise _InputError("invalid_option", target="economics", option="request")
+        view = request.get("view", "before_tax")
+        if not isinstance(view, str) or view not in ("before_tax", "project", "equity"):
+            raise _InputError("invalid_option", target="economics", option="view")
+        allowed = fields | _DEFAULTS.keys() | {"fixed_capital", "operating_years", "discount_rate"}
+        if view != "before_tax":
+            allowed |= {"tax_rate", "losses", "depreciation", "financing"}
+        _check_fields(request, "request", allowed)
+        quantity = _number(request.get("quantity"), "quantity")
+        if quantity == 0:
+            raise _out_of_range("quantity", 0)
+        rate = _number(request.get("discount_rate"), "discount_rate", -1 if view == "before_tax" else 0)
+        unit = request.get("quantity_unit", "kg")
+        if not isinstance(unit, str) or not unit:
+            raise _InputError("invalid_option", target="economics", option="quantity_unit")
+        byproduct = _number(request.get("byproduct_revenue", 0), "byproduct_revenue")
+        price = _number(request.get("price"), "price")
+        revenue = _sum((price * quantity, byproduct), "annual_revenue", 0)
+        inputs = {key: value for key, value in request.items() if key not in fields}
+        inputs["annual_revenue"] = revenue
+
+        def evaluate(data: dict) -> dict:
+            if view == "before_tax":
+                return _calculate(data)
+            table = after_tax(data)
+            if not table["ok"]:
+                issue = table["issues"][0]
+                raise _InputError(issue["code"], **issue["params"])
+            return table
+
+        table = evaluate(inputs)
+        currency = table["currency"]
+        capital = float(inputs["fixed_capital"])
+        years = inputs["operating_years"]
+        variable, fixed, salvage = (float(inputs.get(key, 0))
+                                   for key in ("variable_opex", "fixed_opex", "salvage_value"))
+        ramp = inputs.get("production", [])
+        ramp = ramp + [1.0] * (years - len(ramp))
+        contribution = revenue - variable
+        yearly = {}
+        for key, charge in (("cash", 0.0), ("with_writeoff", capital / years)):
+            point = (fixed / contribution + charge / contribution) if contribution > 0 else None
+            status = "no_positive_contribution" if point is None else "ok"
+            if point is not None and not math.isfinite(point):
+                point, status = None, "out_of_range"
+            yearly[key] = {**_measure(point, "1", status),
+                           "margin_of_safety": None if point is None else 1 - point}
+
+        factors = [1.0 / (1.0 + rate) ** row["year"] for row in table["years"]]
+        base_npv = (table if view == "before_tax" else table[view])["npv"]
+        base_value = base_npv["value"]
+        if view == "before_tax":
+            operating = factors[-years:]
+            weighted_ramp = _sum((f * r for f, r in zip(operating, ramp)), "production")
+            capital_weight = _sum((f * s for f, s in zip(factors, inputs.get("construction", [1.0]))),
+                                  "fixed_capital")
+            salvage_weight = salvage / capital * factors[-1] if capital else 0.0
+            slopes = (contribution * weighted_ramp, quantity * weighted_ramp,
+                      salvage_weight - capital_weight, -weighted_ramp, -_sum(operating, "fixed_opex"))
+
+        project = {}
+        variables = (
+            ("production_factor", 1.0, "1"), ("price", price, f"{currency}/{unit}"),
+            ("fixed_capital", capital, currency), ("variable_opex", variable, currency),
+            ("fixed_opex", fixed, currency),
+        )
+        for index, (field, base, value_unit) in enumerate(variables):
+            value, status = None, "not_reached"
+            if view == "before_tax":
+                slope = slopes[index]
+                if slope:
+                    root = base - base_value / slope
+                    if not math.isfinite(slope) or not math.isfinite(root):
+                        status = "out_of_range"
+                    elif root >= 0 and (field != "production_factor" or root <= 1):
+                        value, status = root, "ok"
+                elif base_value == 0:
+                    status = "indeterminate"
+            else:
+                def at(value: float) -> dict:
+                    if value == base:
+                        return table
+                    data = inputs.copy()
+                    if field == "production_factor":
+                        data["production"] = [fraction * value for fraction in ramp]
+                    elif field == "price":
+                        data["annual_revenue"] = _sum((value * quantity, byproduct), "annual_revenue", 0)
+                    else:
+                        data[field] = value
+                        if field == "fixed_capital" and capital:
+                            dep = inputs["depreciation"]
+                            data["salvage_value"] = salvage / capital * value
+                            data["depreciation"] = {**dep, "residual_value":
+                                                    (dep.get("residual_value", 0) / capital) * value}
+                    return evaluate(data)
+
+                scale = max(revenue, variable, fixed, capital) or 1.0
+                step = base or (scale / quantity if field == "price" else scale)
+                limit = 1.0 if field == "production_factor" else math.inf
+                try:
+                    value, status = _tax_break_even(lambda x: at(x)[view]["npv"]["value"], base, step, limit)
+                except _InputError:
+                    status = "out_of_range"
+            relative = value / base - 1 if base and value is not None else None
+            project[field] = {**_measure(value, value_unit, status),
+                              "relative_change": relative if relative is None or math.isfinite(relative) else None}
+    except _InputError as exc:
+        return {**result, "issues": [asdict(exc.issue)]}
+    return {"ok": True, "yearly": yearly, "project": project, "npv": base_npv, "issues": []}
+
+
+def _comparison_scenario(scenario: dict, view: str, rate: float, currency: str,
+                         exchange_rates: dict, cost_index: float | None) -> tuple[dict, list[float]]:
+    _check_fields(scenario, "scenario", {"name", "request", "cost_index"})
+    original = scenario.get("request")
+    if not isinstance(original, dict):
+        raise _InputError("invalid_option", target="economics", option="request")
+    source = original.get("currency", _DEFAULTS["currency"])
+    if not isinstance(source, str) or not source.strip():
+        raise _InputError("invalid_option", target="economics", option="currency")
+    exchange = 1.0
+    if source != currency:
+        field = f"exchange_rates.{source}"
+        if source not in exchange_rates:
+            raise _InputError("missing_spec", target="economics", spec=field)
+        exchange = _positive(exchange_rates[source], field)
+
+    basis = 1.0
+    inputs = {**original, "discount_rate": rate}
+    if cost_index is not None:
+        if "cost_index" not in scenario:
+            raise _InputError("missing_spec", target="economics", spec="cost_index")
+        basis = _positive(cost_index / _positive(scenario["cost_index"], "cost_index"), "cost_index")
+        for field in ("fixed_capital", "salvage_value"):
+            if field in inputs:
+                inputs[field] = _number(inputs[field], field) * basis
+        dep = inputs.get("depreciation")
+        if view != "before_tax" and isinstance(dep, dict) and "residual_value" in dep:
+            residual = _number(dep["residual_value"], "residual_value") * basis
+            inputs["depreciation"] = {**dep, "residual_value": residual}
+    elif "cost_index" in scenario:
+        raise _InputError("invalid_option", target="economics", option="cost_index")
+
+    if view == "before_tax":
+        table = _calculate(inputs)
+        measures = _profitability(table, inputs)
+        flow_field = "net_cash_flow"
+    else:
+        table = after_tax({**inputs, "equity_discount_rate": rate})
+        if not table["ok"]:
+            issue = table["issues"][0]
+            raise _InputError(issue["code"], **issue["params"])
+        measures = table[view]
+        flow_field = f"{view}_cash_flow"
+
+    rows = table["years"]
+    life = rows[-1]["year"]
+    annuity = _sum(((1 + rate) ** -year for year in range(1, life + 1)), "equivalent_annual_value", 0)
+    flows = [_sum((row[flow_field] * exchange,), flow_field) for row in rows]
+    npv = _sum((measures["npv"]["value"] * exchange,), "npv")
+    annual = _sum((npv / annuity,), "equivalent_annual_value")
+    capital = _sum((inputs.get(key, 0) * exchange for key in ("fixed_capital", "land", "working_capital")),
+                   "capital")
+    if view == "equity":
+        capital = _sum((capital, *(-row["drawdown"] * exchange for row in rows)), "capital")
+    metrics = {"npv": _measure(npv, currency), "irr": measures["irr"],
+               "capital": _measure(capital, currency),
+               "equivalent_annual_value": _measure(annual, f"{currency}/a")}
+    for key in ("roi", "payback", "discounted_payback"):
+        if key in measures:
+            metrics[key] = measures[key]
+    return {"name": scenario["name"], "project_years": life, "operating_years": inputs["operating_years"],
+            "source_currency": source, "exchange_rate": exchange, "cost_index_factor": basis,
+            "metrics": metrics}, flows
+
+
+def compare(request: dict) -> dict:
+    """Compare 2–20 named scenario requests using the existing economics views.
+
+    The request has scenarios (each with name and request), discount_rate,
+    view (before_tax uses cash_flow inputs, project and equity use after_tax
+    inputs), currency (default USD) and optional base (scenario name, first
+    by default). The common rate overrides both
+    scenario rates. Exchange rates map source currencies to units of the common
+    currency per source unit. Each scenario needs an index when a common
+    cost_index is given. The common/source index ratio rebases fixed capital,
+    salvage and depreciation residual. All other amounts already have the
+    intended price basis. Exchange rates are constant for the whole project.
+
+    NPV by itself can mislead for unequal lives. Equivalent annual value is
+    NPV divided by the present value of a unit annuity from year 1 through the
+    last project year, including elapsed construction time. This is the
+    standard discounted cash flow annualization (Turton et al., Analysis,
+    Synthesis, and Design of Chemical Processes, chapter 10). An annualized
+    ranking assumes comparable service and repeatability where applicable.
+    Capital includes fixed capital, land and working capital, less loan
+    drawdowns in the equity view. Paybacks and ROI follow profitability and
+    are available in the before-tax view. Payback timing is unchanged.
+
+    Deltas are scenario minus base, in the original measure's unit. Incremental
+    IRR applies the profitability IRR rules to year-aligned common-currency
+    cash flow differences, using zeros beyond the shorter project's last year.
+    Rankings are descending with ties in input order. Conflicts name strict
+    reversals between defined IRRs and NPV.
+    """
+    result = {"ok": False, "scenarios": [], "rankings": {}, "irr_npv_conflicts": [], "issues": []}
+    target = None
+    try:
+        _check_fields(request, "request",
+                      {"scenarios", "discount_rate", "view", "currency", "base", "cost_index", "exchange_rates"})
+        scenarios = request.get("scenarios")
+        if not isinstance(scenarios, list) or not 2 <= len(scenarios) <= 20:
+            raise _out_of_range("scenarios", 2, 20)
+        view = request.get("view", "before_tax")
+        if view not in ("before_tax", "project", "equity"):
+            raise _InputError("invalid_option", target="economics", option="view")
+        rate = _number(request.get("discount_rate"), "discount_rate", -1)
+        if rate == -1:
+            raise _out_of_range("discount_rate", -1)
+        currency = request.get("currency", _DEFAULTS["currency"])
+        if not isinstance(currency, str) or not currency.strip():
+            raise _InputError("invalid_option", target="economics", option="currency")
+        exchanges = request.get("exchange_rates", {})
+        if not isinstance(exchanges, dict):
+            raise _InputError("invalid_option", target="economics", option="exchange_rates")
+        index = _positive(request["cost_index"], "cost_index") if "cost_index" in request else None
+
+        reports, cash_flows = {}, {}
+        for i, scenario in enumerate(scenarios, 1):
+            name = scenario.get("name") if isinstance(scenario, dict) else None
+            target = f"scenarios[{i}]"
+            if not isinstance(name, str) or not name.strip():
+                raise _InputError("invalid_option", target=target, option="name")
+            target = name
+            if name in reports:
+                raise _InputError("invalid_option", target=target, option="name")
+            reports[name], cash_flows[name] = _comparison_scenario(scenario, view, rate, currency, exchanges, index)
+
+        target = None
+        base = request.get("base", next(iter(reports)))
+        if not isinstance(base, str) or base not in reports:
+            raise _InputError("invalid_option", target="economics", option="base")
+        base_metrics = reports[base]["metrics"]
+        for name, report in reports.items():
+            target = name
+            deltas = {}
+            for key, metric in report["metrics"].items():
+                reference = base_metrics[key]
+                value, origin = metric["value"], reference["value"]
+                if value is None or origin is None:
+                    status = metric["status"] if value is None else reference["status"]
+                    deltas[key] = _measure(None, metric["unit"], status)
+                else:
+                    delta = _sum((value, -origin), key)
+                    deltas[key] = _measure(delta, metric["unit"])
+
+            differences = [_sum((a, -b), "incremental_cash_flow")
+                           for a, b in zip_longest(cash_flows[name], cash_flows[base], fillvalue=0.0)]
+            rows = [{"net_cash_flow": flow,
+                     "cumulative_cash_flow": _sum(differences[:i + 1], "incremental_cash_flow")}
+                    for i, flow in enumerate(differences)]
+            report.update(deltas=deltas, incremental_irr=_irr(rows))
+    except _InputError as exc:
+        issue = asdict(exc.issue)
+        if target is not None:
+            issue["params"]["target"] = target
+        return {**result, "issues": [issue]}
+
+    rankings = {key: sorted(reports, key=lambda name: reports[name]["metrics"][key]["value"], reverse=True)
+                for key in ("npv", "equivalent_annual_value")}
+    conflicts = []
+    npv_order = rankings["npv"]
+    for i, higher in enumerate(npv_order):
+        first = reports[higher]["metrics"]
+        for lower in npv_order[i + 1:]:
+            second = reports[lower]["metrics"]
+            a, b = first["irr"]["value"], second["irr"]["value"]
+            if a is not None and b is not None and a < b and first["npv"]["value"] > second["npv"]["value"]:
+                conflicts.append({"higher_npv": higher, "higher_irr": lower})
+    return {"ok": True, "base": base, "view": view, "currency": currency, "discount_rate": rate,
+            "scenarios": list(reports.values()), "rankings": rankings, "irr_npv_conflicts": conflicts, "issues": []}

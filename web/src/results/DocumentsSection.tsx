@@ -19,7 +19,7 @@ export function DocumentsSection({ doc, results, kind }: { doc: Flowsheet; resul
   const units = useUnits();
   const [margins, setMargins] = useState<Margins>(DEFAULT_MARGINS);
   const show = (k: string, v: number | undefined) => (v === undefined ? "–" : formatNumber(units.toDisplay(k, v), i18n.resolvedLanguage, units.digits(k)));
-  const label = (key: string, k?: string) => `${t(`documents.${key}`)}${k && units.unit(k) !== "–" ? ` [${units.unit(k)}]` : ""}`;
+  const label = (key: string, k?: string) => `${t(`engineering_lists.${key}`)}${k && units.unit(k) !== "–" ? ` [${units.unit(k)}]` : ""}`;
   const rows = kind === "equipment" ? equipmentList(doc, results, margins) : lineList(doc, results, margins);
   const columns: Column<Record<string, unknown>>[] = (kind === "equipment" ? [
     { key: "tag", label: label("tag") }, { key: "type", label: label("type"), text: (r) => t(`units.${r.type}`, { defaultValue: String(r.type) }) },
@@ -32,7 +32,7 @@ export function DocumentsSection({ doc, results, kind }: { doc: Flowsheet; resul
     { key: "duty", kind: "power", label: label("duty", "power") }, { key: "power", kind: "power", label: label("power", "power") },
   ] : [
     { key: "line", label: label("line") }, { key: "from", label: label("from") }, { key: "to", label: label("to") },
-    { key: "phase", label: label("phase"), text: (r) => t(`documents.phases.${r.phase}`) },
+    { key: "phase", label: label("phase"), text: (r) => t(`engineering_lists.phases.${r.phase}`) },
     { key: "temperature", kind: "temperature", label: label("temperature", "temperature") },
     { key: "pressure", kind: "pressure", label: label("pressure", "pressure") },
     { key: "mass_flow", kind: "mass_flow", label: label("mass_flow", "mass_flow") },
@@ -48,7 +48,7 @@ export function DocumentsSection({ doc, results, kind }: { doc: Flowsheet; resul
     rows: records.map((r) => columns.map((c) => (c.kind ? (r[c.key] === undefined ? null : units.toDisplay(c.kind, r[c.key] as number)) : cell(c, r)))) }],
   i18n.resolvedLanguage), fileName(doc).replace(/\.opd\.json$/, kind === "equipment" ? "-equipment-list.csv" : "-line-list.csv"));
   const margin = (key: keyof Margins, k: string) => (
-    <QuantityField label={t(`documents.margin_${key}`)} name={k} value={margins[key]} onCommit={(v) => v !== null && setMargins({ ...margins, [key]: v })} />
+    <QuantityField label={t(`engineering_lists.margin_${key}`)} name={k} value={margins[key]} onCommit={(v) => v !== null && setMargins({ ...margins, [key]: v })} />
   );
   return (
     <div className="flex flex-col gap-3">
@@ -57,9 +57,9 @@ export function DocumentsSection({ doc, results, kind }: { doc: Flowsheet; resul
         {margin("minimum_pressure", "pressure_difference")}
         {margin("temperature", "temperature_difference")}
       </div>
-      <p className="max-w-3xl text-xs text-subtle">{t("documents.margin_help")}</p>
+      <p className="max-w-3xl text-xs text-subtle">{t("engineering_lists.margin_help")}</p>
       <div className="flex justify-end">
-        <Button type="button" variant="secondary" size="sm" onClick={exportCsv}><Download aria-hidden />{t("documents.export")}</Button>
+        <Button type="button" variant="secondary" size="sm" onClick={exportCsv}><Download aria-hidden />{t("engineering_lists.export")}</Button>
       </div>
       <div className="overflow-x-auto rounded-md border border-border bg-surface">
         <table className="w-full text-sm" aria-label={t(`results.sections.${kind === "equipment" ? "equipment" : "lines"}.title`)}>

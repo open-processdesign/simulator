@@ -601,6 +601,12 @@ Template:
 - Closed draft PR #104 without merging. Archived T92, T92I, T92R and T110b at the maintainer's request. TASKS.md records the limits and conditions for reopening each item.
 - Next / blockers: The browser engine and existing DWSIM comparisons remain available. New work in the archived areas requires the specific API, data or thermodynamic implementation recorded in TASKS.md.
 
+## 2026-12-23 — Claude — competitor gap survey (T140–T159 planned)
+
+- Done: Compared the app with Choupo, Fluxsheet, DWSIM, COCO, ChemSep, BioSTEAM, IDAES and the OpenModelica chemical simulator (`docs/COMPETITOR_GAPS.md`). Recorded the gaps as T140–T159, all `blocked`, in three priority groups for coursework.
+- Tests: Documentation only. Our side was checked in the code; the other side comes from the projects' own pages.
+- Next / blockers: The maintainer chooses which tasks to start. Suggested first: T140, T141, T146. Rasadarshi, tpt-process and NeqSim could not be read and are not covered.
+
 ## 2026-12-23 — Claude (maintainer-requested session) — T160
 - Done: `docs/UI_STUDY.md` (workspace layout of CHEMCAD, Aspen Plus, HYSYS, DWSIM and ProMax, with sources, and the gaps in our app); tasks T161–T168.
 - Tests: documentation only.

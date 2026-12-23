@@ -25,6 +25,7 @@ import { PipeLine } from "./PipingTools";
 import { ReliefValve, StorageTank } from "./SafetyTools";
 import { Formulas, Optimiser, Sensitivity, Targets } from "./StudyTools";
 import { AirCooler, FiredHeater } from "./HeatTools";
+import { PressureVessel } from "./VesselTool";
 import { Adsorber, Membrane } from "./SeparationTools";
 import { Crystallizer, Cyclone, Dryer, Filter } from "./SolidsTools";
 import { PidLoop } from "./ControlTool";
@@ -35,7 +36,7 @@ import { ValidationCenter } from "./ValidationCenter";
 /** Calculations beside the flowsheet (T141 and later): a list of tools, inputs, then the result. */
 const GROUPS = [
   { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, assay: AssayTool } },
-  { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, pipeline: PipeLine } },
+  { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, vessel: PressureVessel, pipeline: PipeLine } },
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },

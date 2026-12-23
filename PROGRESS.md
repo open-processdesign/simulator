@@ -1094,3 +1094,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `test_saft.py` and `test_regression.py`; the full engine suite in CI.
 - Next / blockers: T187B (electrolytes on the flowsheet) needs the solid phase of T159B2. Browser speed of PC-SAFT was not measured.
 
+
+## 2026-12-23 — Claude — T218
+
+- Done: `pressure_vessel.py` and the Pressure vessel tool: shell and head thickness, allowed working pressure, test pressure, empty mass and volume (D153).
+- Tests: thicknesses by hand, the design pressure recovered by inverting the formulas for every head, head surfaces and volumes against handbook factors, minimum thickness, the radiography warning and refusals; the tool in the app.
+- Next / blockers: T214 (agitator power), T215 (vacuum systems), T219 (datasheets).

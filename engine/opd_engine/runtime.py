@@ -294,6 +294,18 @@ def cash_flow_json(request_json: str) -> str:
     return json.dumps(cash_flow(json.loads(request_json)))
 
 
+def pressure_vessel(request: dict[str, Any]) -> dict[str, Any]:
+    """Preliminary wall thickness and mass of a pressure vessel (see pressure_vessel.py)."""
+    from . import pressure_vessel as module
+
+    result = module.pressure_vessel(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def pressure_vessel_json(request_json: str) -> str:
+    return json.dumps(pressure_vessel(json.loads(request_json)))
+
+
 def footprint(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Greenhouse gases of a solved document, cradle to gate (see footprint.py)."""
     from . import footprint as module

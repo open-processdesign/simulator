@@ -369,10 +369,10 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T251 | Stream exergy and reference environment. | – | done (engine; 2026-12-23) |
 | T252 | Exergy destruction and losses by unit. | T251 | done (engine; 2026-12-23) |
-| T253 | Heat exchanger network synthesis from pinch targets. | T120 | todo |
-| T254 | Utility system optimisation. | T153, T155 | todo |
-| T255 | Steam header and condensate network balances. | T153 | todo |
-| T256 | Water pinch and reuse targets. | – | todo |
+| T253 | Heat exchanger network synthesis from pinch targets. | T120 | todo (ChatGPT) |
+| T254 | Utility system optimisation. | T153, T155 | todo (ChatGPT) |
+| T255 | Steam header and condensate network balances. | T153 | todo (ChatGPT) |
+| T256 | Water pinch and reuse targets. | – | todo (ChatGPT) |
 | T257 | Carbon footprint beyond utility emissions: feeds, burned and vented streams, sharing between products. | T159I2 | done |
 | T258 | Impact categories other than climate change. Needs an open inventory database; the carbon footprint is T159I2. | T159I2, T308 | blocked |
 | T259 | E-factor and atom economy with boundary definitions. | – | todo (ChatGPT) |

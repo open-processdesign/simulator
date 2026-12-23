@@ -141,6 +141,7 @@ export const SPEC_UNITS: Record<string, string> = {
   column_tray_efficiency: "1",
   column_hetp: "m",
   volume: "m3",
+  catalyst_mass: "kg",
   intercool_temperature: "K",
   pipe_length: "m",
   pipe_diameter: "m",

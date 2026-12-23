@@ -140,7 +140,9 @@ Visual redesign tasks are kept separately, from T160.
 | T147 | **Henry's law and Wilson.** Split into T147A and T147B. | – | wip (Claude) |
 | T147A | **Wilson and Henry's law in the engine.** Wilson as a property method; dissolved gases with NRTL and Wilson. Checked against azeotropes and published solubilities. | – | done (Claude) |
 | T147B | **Henry components in the app.** Choose the dissolved gases and see their constants on the Thermodynamics view; suggest NRTL with Henry's law for polar liquids with light gases (D048). New panel, so it needs the maintainer's approval. | T147A | todo |
-| T148 | **More rate laws.** Reversible reactions, Langmuir–Hinshelwood terms and rates per catalyst mass in the CSTR and PFR. | T17 | todo |
+| T148 | **More rate laws.** Split into T148A and T148B. | T17 | wip (Claude) |
+| T148A | **Rate laws in the engine.** Reversible reactions (own reverse rate or thermodynamic K), Langmuir–Hinshelwood terms, partial pressures and rates per catalyst mass in the CSTR and PFR. | T17 | done (Claude) |
+| T148B | **Rate-law editor.** The same options in the side panel. After the workspace redesign; the look needs the maintainer's approval. | T148A | todo |
 
 ### Priority 2 — design, separation and reaction courses
 | ID | Task | Depends | Status |

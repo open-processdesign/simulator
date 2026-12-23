@@ -171,6 +171,7 @@ _SI = {
     "liquid_side_draw_rate": {"mol/s"},
     "vapor_side_draw_rate": {"mol/s"},
     "volume": {"m3", "m³"},
+    "catalyst_mass": {"kg"},
     "intercool_temperature": {"K"},
     "pipe_length": {"m"},
     "pipe_diameter": {"m"},
@@ -1512,10 +1513,14 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         need("out", outs)
         no_extra({"in"}, ins)
         no_extra({"out"}, outs)
-        if "volume" not in u.specs:
+        per = [r.get("per") == "catalyst_mass" for r in u.options.get("reactions") or [] if isinstance(r, dict)]
+        if "volume" not in u.specs and not (per and all(per)):
             issues.append(_missing("unit", u.id, "volume"))
-        elif u.specs["volume"].value <= 0:
-            issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec="volume", min=0, max=None))
+        if "catalyst_mass" not in u.specs and any(per):
+            issues.append(_missing("unit", u.id, "catalyst_mass"))
+        for name in ("volume", "catalyst_mass"):
+            if name in u.specs and u.specs[name].value <= 0:
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name, min=0, max=None))
         issues += _one_of(u, ("temperature", "duty"), required=True)
         issues += _one_of(u, ("pressure", "pressure_drop"), required=False)
         if u.options.get("phase", "gas") not in ("gas", "liquid"):
@@ -1686,6 +1691,48 @@ def _check_kinetics(u: Unit, comp_ids: list[str]) -> list[Issue]:
             issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=f"Ea {k}", min=0, max=None))
         if any(not isinstance(v, (int, float)) or v < 0 for v in orders.values()):
             issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=f"orders {k}", min=0, max=None))
+        issues += _check_rate_law_options(u, k, r, orders, comp_ids)
+    return issues
+
+
+def _check_rate_law_options(u: Unit, k: int, r: dict[str, Any], orders: dict[str, Any],
+                            comp_ids: list[str]) -> list[Issue]:
+    """The optional parts of a rate law (T148): basis, per, reverse, equilibrium, adsorption."""
+    issues: list[Issue] = []
+
+    def invalid(option: str) -> None:
+        issues.append(_error("invalid_option", "unit", u.id, target=u.id, option=f"{option} {k}"))
+
+    def number(v: Any, low: float | None = None) -> bool:
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and (low is None or v >= low)
+
+    def term(t: Any, constant: str, energy: str, low: float | None) -> bool:
+        return (isinstance(t, dict) and number(t.get(constant), 0) and number(t.get(energy, 0.0), low)
+                and isinstance(t.get("orders") or {}, dict)
+                and all(c in comp_ids and number(v, 0) for c, v in (t.get("orders") or {}).items()))
+
+    if r.get("basis", "concentration") not in ("concentration", "partial_pressure"):
+        invalid("basis")
+    if r.get("per", "volume") not in ("volume", "catalyst_mass"):
+        invalid("per")
+    gas = u.options.get("phase", "gas") == "gas"
+    if r.get("basis") == "partial_pressure" and not gas:
+        invalid("basis")
+    if r.get("reverse") is not None and not term(r["reverse"], "k0", "Ea", 0):
+        invalid("reverse")
+    equilibrium = r.get("equilibrium")
+    if equilibrium is not None:
+        if not isinstance(equilibrium, dict) or not gas or r.get("reverse") is not None:
+            invalid("equilibrium")
+        elif any(nu < 0 and orders.get(c, 0) < -nu for c, nu in r["stoichiometry"].items()):
+            # Forward · Q/K would grow without limit as this reactant runs out.
+            issues.append(_error("equilibrium_orders", "unit", u.id, target=u.id, reaction=k))
+    adsorption = r.get("adsorption")
+    if adsorption is not None:
+        terms = adsorption.get("terms") if isinstance(adsorption, dict) else None
+        if (not isinstance(terms, list) or not terms or not all(term(t, "K0", "dH", None) for t in terms)
+                or not number(adsorption.get("exponent", 1.0), 0)):
+            invalid("adsorption")
     return issues
 
 
@@ -2838,7 +2885,8 @@ def _solve_shortcut_column(u, inlets, outs, th, fs):
 
 
 def _solve_kinetic_reactor(u, inlets, outs, th, fs):
-    """CSTR or PFR with power-law kinetics (see kinetics.py)."""
+    """CSTR or PFR with a kinetic rate law (see kinetics.py). Without a volume, the reactor is integrated
+    over the catalyst mass."""
     feed = inlets["in"]
     P = _outlet_pressure(u, feed.P)
     _require_positive_pressure(u, P)
@@ -2852,9 +2900,12 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
         if abs(mass) > 1e-3 * scale:
             raise _InputError(_error("unbalanced_reaction", "unit", u.id, target=u.id, reaction=k,
                                      imbalance=round(mass, 4)))
-    laws = parse_rate_laws(u.options["reactions"], th.ids)
+    laws = parse_rate_laws(u.options["reactions"], th.ids, th)
     phase = u.options.get("phase", "gas")
-    V = u.specs["volume"].value
+    has_volume = "volume" in u.specs
+    W = u.specs["catalyst_mass"].value if "catalyst_mass" in u.specs else 0.0
+    V = u.specs["volume"].value if has_volume else W
+    density = W / V  # 1 when the catalyst mass itself is the independent variable
     flows_in = [feed.F * z for z in feed.zs]  # type: ignore[union-attr]
     H_in = feed.F * (feed.H + th.Hf(feed.zs))  # type: ignore[arg-type, operator]
     T_fixed = u.specs["temperature"].value if "temperature" in u.specs else None
@@ -2868,12 +2919,12 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
     try:
         if u.type == "cstr":
             sol = solve_cstr(th, laws, flows_in, P, V, phase,
-                             (lambda fl: T_fixed) if T_fixed is not None else (lambda fl: T_energy(fl, H_in + Q)))
+                             (lambda fl: T_fixed) if T_fixed is not None else (lambda fl: T_energy(fl, H_in + Q)), density)
         else:
             sol = solve_pfr(th, laws, flows_in, P, V, phase,
                             (lambda fl, v: T_fixed) if T_fixed is not None
-                            else (lambda fl, v: T_energy(fl, H_in + Q * v / V)))
-    except KineticsError as exc:
+                            else (lambda fl, v: T_energy(fl, H_in + Q * v / V)), density)
+    except (KineticsError, EquilibriumError) as exc:
         raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
     F = sum(sol.flows)
     zs = [f / F for f in sol.flows]
@@ -2885,13 +2936,15 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
         "duty": _q(duty, "W"),
         "temperature": _q(out.T, "K"),
         "pressure": _q(P, "Pa"),
-        "space_time": _q(V / (feed.F * Vm_in.V()), "s"),
         "vapor_fraction": _q(out.VF, "1"),
     })
+    if has_volume:
+        results["space_time"] = _q(V / (feed.F * Vm_in.V()), "s")
     if sol.profile is not None:
         prof = sol.profile
         results[_PROFILE] = {
-            "axis": {"name": "volume", "unit": "m3", "values": prof["volume"]},
+            "axis": {"name": "volume" if has_volume else "catalyst_mass", "unit": "m3" if has_volume else "kg",
+                     "values": prof["volume"]},
             "series": {
                 "temperature": {"unit": "K", "values": prof["temperature"]},
                 **{f"x_{cid}": {"unit": "1", "values": [z[k] for z in prof["z"]]} for k, cid in enumerate(th.ids)},

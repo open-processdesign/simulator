@@ -294,6 +294,18 @@ def cash_flow_json(request_json: str) -> str:
     return json.dumps(cash_flow(json.loads(request_json)))
 
 
+def cooling_tower(request: dict[str, Any]) -> dict[str, Any]:
+    """Heat and water balances of a wet cooling tower (see cooling_tower.py)."""
+    from . import cooling_tower as module
+
+    result = module.cooling_tower(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def cooling_tower_json(request_json: str) -> str:
+    return json.dumps(cooling_tower(json.loads(request_json)))
+
+
 def footprint(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Greenhouse gases of a solved document, cradle to gate (see footprint.py)."""
     from . import footprint as module

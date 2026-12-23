@@ -11,12 +11,14 @@ import { PhaseDiagram } from "./PhaseDiagram";
 import { PhaseEnvelope } from "./PhaseEnvelope";
 import { RegressionTool } from "./RegressionTool";
 import { ResidueCurves } from "./ResidueCurves";
+import { Formulas, Optimiser, Sensitivity, Targets } from "./StudyTools";
 
-/** Calculations beside the flowsheet (T143B, T144B, T150B–T154B, T156B, T157B): a list of tools, inputs, then the result. */
+/** Calculations beside the flowsheet (T141, T143B, T144B, T150B–T154B, T155B–T157B): a list of tools, inputs, then the result. */
 const GROUPS = [
   { key: "mixture", tools: { phase: PhaseDiagram, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool } },
   { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, evaporator: EvaporatorTool } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
+  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts } },
 ] as const;
 const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROUPS.map((g) => g.tools));

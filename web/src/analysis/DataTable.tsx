@@ -13,7 +13,7 @@ const KIND: Record<string, string> = { K: "temperature", Pa: "pressure", "1": "n
   "W/(m2*K)": "htc", USD: "money", kg: "emission" };
 const DIFFERENCE: Record<string, string> = { driving_force: "temperature_difference", pressure_drop: "pressure_difference" };
 
-export type Table = { key: string; column: { unit: string; values: (number | string | null)[] } }[];
+export type Table = { key: string; column: { unit: string; values: (number | string | null)[]; label?: string } }[];
 
 /** Columns below each other: one block per curve, with its number in front. */
 function stack(blocks: Record<string, Column>[], key: string): Table {
@@ -71,7 +71,7 @@ export function DataTables({ result }: { result: AnalysisResult }) {
     const parts = table.map(({ key, column }) => {
       const kind = DIFFERENCE[key] ?? KIND[column.unit];
       const unit = kind ? units.unit(kind) : column.unit;
-      return { header: label(key) + (unit === "–" ? "" : ` [${unit}]`), values: column.values.map((v) => (typeof v === "string" ? word(key, v) : v === null || !kind ? v : units.toDisplay(kind, v))) };
+      return { header: (column.label ?? label(key)) + (unit === "–" ? "" : ` [${unit}]`), values: column.values.map((v) => (typeof v === "string" ? word(key, v) : v === null || !kind ? v : units.toDisplay(kind, v))) };
     });
     // Series of different length stand side by side; the shorter ones end earlier.
     const rows = Array.from({ length: Math.max(...parts.map((p) => p.values.length)) }, (_, k) => parts.map((p) => p.values[k] ?? null));

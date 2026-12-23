@@ -776,3 +776,9 @@ Template:
 - Done: Utilities and equipment cost in the Analysis view, with editable prices, a choice of utility per load and of material per unit. Both can be handed to the project economics (D091). Duties under 1 W no longer count as loads.
 - Tests: Choice of utility, hand-over to the economics, mixed units in the CSV table; both tools also run in Chromium with the HDA example.
 - Next / blockers: Study editor (T141) and optimiser (T155B).
+
+## 2026-12-23 — Claude — T141, T155B
+
+- Done: Sensitivity, design targets with linked inputs, formulas and optimisation can be set up in the Analysis view (D092), with charts, tables and CSV. The Thermodynamics warning about water and hydrocarbons now points to the three-phase flash.
+- Tests: Choices offered, names in formulas, a sensitivity and a formula run through the app; sensitivity and optimisation also run in Chromium with the live engine.
+- Next / blockers: Guided lessons in the app (T158B).

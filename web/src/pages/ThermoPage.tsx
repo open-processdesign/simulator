@@ -27,6 +27,7 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
 
 const SOURCE_STYLE: Record<string, string> = {
   database: "bg-surface-muted text-muted",
+  estimated: "bg-surface-muted text-muted",
   user: "bg-accent-soft text-accent",
   missing: "bg-surface-muted text-warn",
 };
@@ -116,7 +117,7 @@ function keyFor(base: string, pkg: ThermoPackage): string {
   return pkg === "NRTL" || pkg === "WILSON" || pkg === "UNIQUAC" ? `${base}_${pkg.toLowerCase()}` : base;
 }
 
-type Pair = { a: string; b: string; cells: (BinaryParameterRow | undefined)[]; source: string };
+type Pair = { a: string; b: string; cells: (BinaryParameterRow | undefined)[]; source: string; reference?: string };
 
 /** Group engine rows by component pair; the pair's source is user > missing > database. */
 function pairs(rows: BinaryParameterRow[], columns: Column[]): Pair[] {
@@ -131,7 +132,7 @@ function pairs(rows: BinaryParameterRow[], columns: Column[]): Pair[] {
     );
     const sources = cells.map((c) => c?.source);
     const source = sources.includes("user") ? "user" : sources.includes("missing") ? "missing" : (sources[0] ?? "missing");
-    out.push({ a, b, cells, source });
+    out.push({ a, b, cells, source, reference: cells.find((c) => c?.reference)?.reference });
   }
   return out;
 }
@@ -219,7 +220,7 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
                     );
                   })}
                   <td className="px-3 py-1">
-                    <span className={cn("rounded-sm px-1.5 py-0.5 text-xs", SOURCE_STYLE[p.source] ?? "bg-surface-muted text-muted")}>
+                    <span title={p.reference} className={cn("rounded-sm px-1.5 py-0.5 text-xs", SOURCE_STYLE[p.source] ?? "bg-surface-muted text-muted")}>
                       {t(`thermo.sources.${p.source}`)}
                     </span>
                   </td>

@@ -798,3 +798,9 @@ Template:
 - Done: Sensitivity, design targets with linked inputs, formulas and optimisation can be set up in the Analysis view (D092), with charts, tables and CSV. The Thermodynamics warning about water and hydrocarbons now points to the three-phase flash.
 - Tests: Choices offered, names in formulas, a sensitivity and a formula run through the app; sensitivity and optimisation also run in Chromium with the live engine.
 - Next / blockers: Guided lessons in the app (T158B).
+
+## 2026-12-23 — Claude — T180
+
+- Done: k_ij for SRK and many more for Peng–Robinson (D095): ChemSep, then E-PPR78 group estimates for 334 components, converted for SRK. The Thermodynamics table marks estimates. Tasks T181–T188 added.
+- Tests: Nitrogen solubility in five solvents, SRK against Peng–Robinson, gaps in the parameter table, sources in the rows.
+- Next / blockers: T181.

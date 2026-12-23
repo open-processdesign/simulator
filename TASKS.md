@@ -195,8 +195,8 @@ Visual redesign tasks are kept separately, from T160.
 | T159D | **More heat equipment.** Fired heater, air cooler, co-current exchanger option. | – | todo |
 | T159E | **Storage tanks and relief valve sizing.** | T118 | todo |
 | T159F | **Dynamic simulation** with hold-ups and PID control. | T151 | todo |
-| T159G | **Electrolytes.** | T147 | todo |
-| T159H | **More equations of state.** PC-SAFT, Lee–Kesler–Plöcker. | – | todo |
+| T159G | **Electrolytes.** Now T187. | T147 | moved |
+| T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo |
 | T159I | **Uncertainty and life-cycle assessment.** | T153, T155 | todo |
 | T159J | **Rate-based columns.** | T156A | todo |
 | T159K | **Command line and Python package,** user-written unit operations. | – | todo |
@@ -222,6 +222,21 @@ Layout patterns of commercial simulators in our own design system and artwork. O
 | T168 | **3D-looking equipment pictures.** Own renders of the real equipment, shown as 2D images in the unit panel. | T165, T167 | blocked: waiting for the maintainer's example images |
 | T169 | **Right-click menus and settings window.** Menus on units, streams and the empty flowsheet, with adding a connected unit or one inside a stream; double click opens a settings window that starts on what is special to the equipment. | T165 | done (Claude), awaiting approval |
 | T170 | **Layout after CHEMCAD and Aspen Plus.** Quick access and ribbon tabs, explorer with the views in every view, palette and properties on the right. Built on PR #147. | T169 | done (Claude), awaiting approval |
+
+## Thermodynamic databases and models (maintainer-requested 23 Dec 2026)
+Open data only: every table states its source and licence. New panels need the maintainer's approval of the look.
+
+| ID | Task | Depends | Status |
+|---|---|---|---|
+| T180 | **k_ij of SRK and Peng–Robinson.** SRK database, more Peng–Robinson pairs, wrong entries replaced, source of each value shown. | – | done (Claude) |
+| T181 | **NRTL, Wilson and UNIQUAC gaps.** More pairs, each with its source; estimates clearly marked. | T180 | todo (Claude) |
+| T182 | **Data files for the regression.** Read measured data from CSV files and check their consistency. The view exists (T150B). | T150B | todo (Claude) |
+| T183 | **Henry constants 2023.** Sander's 2023 compilation; the panel is T147B. | T147A | todo (Claude) |
+| T184 | **Formation data.** Missing enthalpies and Gibbs energies of formation, measured or estimated, with their source. | – | todo (Claude) |
+| T185 | **UNIFAC gaps.** Missing groups of components and missing interactions between groups, original and Dortmund. | – | todo (Claude) |
+| T186 | **Property correlations.** Equations of the DIPPR type for vapour pressure, heat capacity, density, viscosity and the rest, from open tables or entered. | T149A | todo (Claude) |
+| T187 | **Electrolytes.** Ion database and an activity model for salt solutions (was T159G). | – | todo (Claude) |
+| T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). | T180 | todo (Claude) |
 
 ## Closed without implementation
 

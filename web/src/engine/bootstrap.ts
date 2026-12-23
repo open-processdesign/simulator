@@ -38,7 +38,9 @@ export interface BinaryParameterRow {
   j: string;
   name: "kij" | "nrtl_b" | "nrtl_alpha" | "wilson_a" | "wilson_b" | "henry_a" | "henry_b" | "henry_c" | "henry_d" | "uniquac_b";
   value: number;
-  source: "database" | "missing" | "user" | "literature" | "regression" | "default";
+  source: "database" | "estimated" | "missing" | "user" | "literature" | "regression" | "default";
+  /** Where the value comes from, e.g. "E-PPR78, PR → SRK". */
+  reference?: string;
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */

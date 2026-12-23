@@ -36,7 +36,19 @@
   }
  ],
  "thermo": {
-  "package": "SRK"
+  "package": "SRK",
+   "binary_parameters": [
+    {"i": "hydrogen", "j": "methane", "name": "kij", "value": 0, "source": "user", "reference": "CHEMCAD case: its k_ij are not printed; 0 reproduces its stream table"},
+    {"i": "hydrogen", "j": "benzene", "name": "kij", "value": 0, "source": "user", "reference": "CHEMCAD case: its k_ij are not printed; 0 reproduces its stream table"},
+    {"i": "hydrogen", "j": "toluene", "name": "kij", "value": 0, "source": "user", "reference": "CHEMCAD case: its k_ij are not printed; 0 reproduces its stream table"},
+    {"i": "hydrogen", "j": "biphenyl", "name": "kij", "value": 0, "source": "user", "reference": "CHEMCAD case: its k_ij are not printed; 0 reproduces its stream table"},
+    {"i": "methane", "j": "benzene", "name": "kij", "value": 0, "source": "user", "reference": "CHEMCAD case: its k_ij are not printed; 0 reproduces its stream table"},
+    {"i": "methane", "j": "toluene", "name": "kij", "value": 0, "source": "user", "reference": "CHEMCAD case: its k_ij are not printed; 0 reproduces its stream table"},
+    {"i": "methane", "j": "biphenyl", "name": "kij", "value": 0, "source": "user", "reference": "CHEMCAD case: its k_ij are not printed; 0 reproduces its stream table"},
+    {"i": "benzene", "j": "toluene", "name": "kij", "value": 0, "source": "user", "reference": "CHEMCAD case: its k_ij are not printed; 0 reproduces its stream table"},
+    {"i": "benzene", "j": "biphenyl", "name": "kij", "value": 0, "source": "user", "reference": "CHEMCAD case: its k_ij are not printed; 0 reproduces its stream table"},
+    {"i": "toluene", "j": "biphenyl", "name": "kij", "value": 0, "source": "user", "reference": "CHEMCAD case: its k_ij are not printed; 0 reproduces its stream table"}
+   ]
  },
  "units": [
   {

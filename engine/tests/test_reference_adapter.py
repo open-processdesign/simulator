@@ -108,9 +108,8 @@ def test_flash_drum_example_solves_with_closed_balances():
         assert component_flows(res, ["S2", "S3"], comp) == pytest.approx(50.0, rel=1e-9)
     # Heating a subcooled feed into the two-phase region needs heat.
     assert res["units"]["F-101"]["duty"]["value"] > 0
-    # No database k_ij for benzene–toluene: k_ij = 0 is used and reported.
-    warnings = [i.code for i in result.issues if i.severity is adapter.Severity.WARNING]
-    assert warnings == ["missing_binary_parameter"]
+    # The k_ij of benzene–toluene is a group estimate (E-PPR78), so nothing is missing.
+    assert not [i.code for i in result.issues if i.severity is adapter.Severity.WARNING]
     # Input document is not modified; results are attached to a copy.
     assert "results" not in FLASH_DRUM
 

@@ -4,9 +4,10 @@ Groups: DDBST's published assignments, else the split by structure in `data/unif
 
 Interactions: the published tables of original UNIFAC and modified UNIFAC (Dortmund). They have
 gaps, and `thermo` computes a gap as "no interaction" without saying so. A mixture with a gap
-therefore takes all its interactions from UNIFAC 2.0 or modified UNIFAC 2.0 (Hayer, Hasse &
-Jirasek, Chem. Eng. J. 504 (2025) 158667), which complete the tables by matrix completion. The two
-sets are not mixed: a completed value fits the others of its own set.
+therefore takes all its interactions from UNIFAC 2.0 (Hayer et al., Chem. Eng. J. 504 (2025)
+158667) or modified UNIFAC 2.0 (Hayer, Hasse & Jirasek, Ind. Eng. Chem. Res. 64 (2025) 10304),
+which complete the tables by matrix completion. The two sets are not mixed: a completed value fits
+the others of its own set.
 """
 
 from __future__ import annotations

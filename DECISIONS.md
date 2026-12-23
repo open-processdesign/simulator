@@ -279,3 +279,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A reactor whose components rest on estimates gives a warning that names them. Inorganic compounds without data stay missing; nothing is guessed for them.
 
 — accepted (maintainer requested the data, 23 Dec 2026)
+
+**D125 · 2026-12-23 · Gaps of UNIFAC and Dortmund UNIFAC (T185).** The published interaction tables are incomplete, and `thermo` computed a missing interaction as zero without saying so. That touched 31 % of the component pairs of the index with groups. A mixture with a gap now takes all its interactions from UNIFAC 2.0 or modified UNIFAC 2.0 (Hayer et al., 2025, shipped with `thermo`), and a note names the groups.
+- The two tables are not mixed. Six cases have a gap and measurements (ChemSep's NRTL table). The complete new table beats published values with only the gaps filled in all six (median rms of ln γ 0.09 against 0.22) and zeros in five of six (median 0.46). N-methylformamide and benzene stay poorly described (0.39).
+- Mixtures without a gap keep the published table, so their results do not change.
+- 72 and 68 substances get groups from their structure, because DDBST publishes none. Epoxides and anhydrides are left out: no group describes them.
+- The estimates of D121 use the completed tables last.
+
+— accepted (maintainer requested the data, 23 Dec 2026)

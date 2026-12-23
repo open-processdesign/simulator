@@ -469,7 +469,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T317 | Compare two process documents including inputs, results and units. | T171 | done (Claude) |
 | T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | todo |
 | T319 | Python API and extension points for custom units. Needs the safety decision of T159K2. | T159K2 | linked |
-| T320 | Extend instructor tools (T131) with several assignments and class management; accounts would need a server (D011). | T131, T158 | todo |
+| T320 | Extend instructor tools (T131) with several assignments and class management; accounts would need a server (D011). | T131, T158 | done without accounts (2026-12-23) |
 | T321 | Digital twin pilot with read-only plant data mapping and timestamp handling. | – | todo (ChatGPT) |
 
 ## Closed without implementation

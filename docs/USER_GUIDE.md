@@ -53,6 +53,7 @@ The table shows the binary parameters and where they come from (database, your v
 
 **Try it:** download the [flash drum classroom assignment](assignments/flash-drum.opd.json), open it with **File → Open…**, and enter the requested drum temperature. Results checks the vapour flow and benzene mole fraction.
 - **Instructors:** solve the process, then open **Assignment** in Results. Tick the inputs students must find (they are left empty in the student file; every other input is locked), tick the results to check, set a tolerance (default 2 %) and save the assignment file or copy its link. Keep your own file: the assignment file holds no expected values.
+- **Several assignments and a class:** *Analysis → Class check* puts several assignment files into one file, which opens as one tab for each. It also checks the files your students saved, all at once, and gives a table with a CSV file. The files stay on your computer. Only the open inputs of a student file count; changes to locked inputs are reported.
 - **Students:** an assignment shows its title and instructions under the top bar. Only the open inputs can be changed. After Run, Results lists each checked result as *within tolerance* or *not within tolerance*, never the expected value.
 - The answers are hidden from someone reading the file (only a salted hash is stored), but this is not a secure exam tool.
 

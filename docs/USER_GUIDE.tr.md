@@ -55,7 +55,7 @@ Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; 
 
 ## 6. Analiz
 Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu doldurun ve **Hesapla**'ya basın. Her sonucun sayıları **Tablo ve CSV** altındadır.
-- **Karışım:** ikili faz diyagramları, faz zarfı, kalıntı eğrileri, ekstraksiyon kademeleriyle sıvı–sıvı üçgeni, ölçülmüş VLE verisine ikili parametre uydurma ve ASTM D86 veya TBP eğrisinden petrol kesimleri (besleme bileşimiyle birlikte akış şemasına eklenebilir).
+- **Karışım:** ikili faz diyagramları, özellik yöntemlerinin karşılaştırılması (diyagramlar, azeotroplar ya da akımları ve ısı yükleriyle akış şemasının tamamı), faz zarfı, kalıntı eğrileri, ekstraksiyon kademeleriyle sıvı–sıvı üçgeni, ölçülmüş VLE verisine ikili parametre uydurma ve ASTM D86 veya TBP eğrisinden petrol kesimleri (besleme bileşimiyle birlikte akış şemasına eklenebilir).
 - **Ekipman:** McCabe–Thiele, raf ve dolgu hidroliği (ikisi de çözülmüş kolon ister; dolgu yüksekliği girdiğiniz HETP'den veya kütle transferinden gelir), evaporatörler, emniyet vanaları (akış veya yangın) ve depolama tankları.
 - **Hız esaslı kolon:** tek beslemeli, çözülmüş bir ayrıntılı kolonun ideal kademeleri yerine rastgele dolgu koyar ve ürünleri kütle transferinden hesaplar. Dolgu yüksekliklerini girin veya ideal kademelere karşılık gelenleri kullanmak için boş bırakın. Gerçek dolgular çoğu zaman hesaplananın yaklaşık iki katı yükseklik ister.
 - **Kesikli işlem:** kesikli reaktör ve basit kesikli damıtma.

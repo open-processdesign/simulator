@@ -127,23 +127,32 @@ function Overlay({ type, name, answers }: { type: "txy" | "pxy"; name: string; a
   const show = (v: number) => units.toDisplay(kind, v);
   const model = (m: ThermoPackage) => t(`thermo.packages.${m}.name`);
   const lines: Line[] = answers.flatMap(([m, { columns: c }]) => [
-    { id: `${m}-bubble`, name: `${model(m)}, ${t("analysis.phase.bubble")}`, color: colorOf(m), points: pointsOf(c!.x, c!.bubble, undefined, show) },
-    { id: `${m}-dew`, name: `${model(m)}, ${t("analysis.phase.dew")}`, color: colorOf(m), dashed: true, points: pointsOf(c!.y, c!.dew, undefined, show) }]);
+    { id: `${m}-bubble`, name: model(m), color: colorOf(m), points: pointsOf(c!.x, c!.bubble, undefined, show) },
+    { id: `${m}-dew`, name: `${model(m)}, ${t("analysis.phase.dew")}`, color: colorOf(m), dashed: true, quiet: true, points: pointsOf(c!.y, c!.dew, undefined, show) }]);
+  const base = answers[0][1].columns!;
+  const [bubble, vapour] = [pointsOf(base.x, base.bubble), pointsOf(base.x, base.y)];
+  const apart = (r: AnalysisResult, column: "bubble" | "y") => largestGap(column === "y" ? vapour : bubble, pointsOf(r.columns!.x, r.columns![column]));
+  const gap = (r: AnalysisResult) => {
+    const v = apart(r, "bubble"), quantity = kind === "temperature" ? "temperature_difference" : "pressure_difference";
+    return v === null ? "–" : `${formatNumber(units.toDisplay(quantity, v), i18n.resolvedLanguage, units.digits(quantity))} ${units.unit(quantity)}`;
+  };
   const fraction = (v: number) => formatNumber(v, i18n.resolvedLanguage, 3);
   return (
     <>
-      <Card title={t("analysis.azeotrope")}>
-        <Grid headers={[t("analysis.compare.model"), t("analysis.phase.liquid", { name }), `${t(`flowsheet.specs.${kind}`)} [${units.unit(kind)}]`]}
+      <Card title={t("analysis.compare.models")}>
+        <Grid headers={[t("analysis.compare.model"), t("analysis.compare.azeotrope", { name }), `${t(`flowsheet.specs.${kind}`)} [${units.unit(kind)}]`, t("analysis.compare.bubble_gap"), t("analysis.compare.vapor_gap")]}
           rows={answers.map(([m, r]) => {
             const found = r.azeotropes ?? [];
             const list = (map: (a: (typeof found)[number]) => string) => found.map(map).join(" · ");
             return { key: m, cells: [model(m), found.length ? list((a) => fraction(a.x.value)) : t("analysis.compare.no_azeotrope"),
-              found.length ? list((a) => formatNumber(show(a[kind].value), i18n.resolvedLanguage, units.digits(kind))) : "–"] };
+              found.length ? list((a) => formatNumber(show(a[kind].value), i18n.resolvedLanguage, units.digits(kind))) : "–",
+              r === answers[0][1] ? "–" : gap(r), r === answers[0][1] || apart(r, "y") === null ? "–" : fraction(apart(r, "y")!)] };
           })} />
       </Card>
       <div className="grid gap-4 2xl:grid-cols-2">
         <Card title={t(`analysis.phase.${type}`)}>
           <XYChart title={t(`analysis.phase.${type}`)} lines={lines} xRange={[0, 1]} xLabel={t("analysis.phase.fraction", { name })} yLabel={`${t(`flowsheet.specs.${kind}`)} [${units.unit(kind)}]`} />
+          <p className="text-xs text-subtle">{t("analysis.compare.line_styles")}</p>
         </Card>
         <Card title={t("analysis.phase.xy")}>
           <XYChart title={t("analysis.phase.xy")} square xRange={[0, 1]} yRange={[0, 1]} xLabel={t("analysis.phase.liquid", { name })} yLabel={t("analysis.phase.vapor", { name })}
@@ -153,6 +162,21 @@ function Overlay({ type, name, answers }: { type: "txy" | "pxy"; name: string; a
       </div>
     </>
   );
+}
+
+/** Largest vertical distance between two curves, the second read between its points. */
+export function largestGap(first: [number, number][], second: [number, number][]): number | null {
+  const at = (x: number) => {
+    const k = second.findIndex(([v]) => v >= x - 1e-12);
+    if (k < 0) return null;
+    const [x1, y1] = second[k];
+    if (Math.abs(x1 - x) < 1e-12) return y1;
+    if (k === 0) return null;
+    const [x0, y0] = second[k - 1];
+    return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+  };
+  const gaps = first.flatMap(([x, y]) => { const v = at(x); return v === null ? [] : [Math.abs(v - y)]; });
+  return gaps.length ? Math.max(...gaps) : null;
 }
 
 const STREAM_FIELDS = ["temperature", "pressure", "vapor_fraction", "molar_flow", "mass_flow", "density"] as const;
@@ -165,18 +189,20 @@ function FlowsheetTables({ doc, answers }: { doc: Flowsheet; answers: [ThermoPac
   const model = (m: ThermoPackage) => t(`thermo.packages.${m}.name`);
   const isFraction = field.startsWith("x ") || field === "vapor_fraction";
   const read = (r: RunResults, id: string) => field.startsWith("x ") ? r.streams[id]?.mole_fractions?.[field.slice(2)] : r.streams[id]?.[field as (typeof STREAM_FIELDS)[number]]?.value;
+  const cell = (quantity: string, v: number | undefined, plain = false) =>
+    v === undefined ? "–" : plain ? formatNumber(v, lang, 4) : formatNumber(units.toDisplay(quantity, v), lang, units.digits(quantity));
   /** Largest distance from the first model: a difference for temperatures and fractions, else a share. */
   const distance = (values: (number | undefined)[], quantity: string, plain: boolean) => {
     const [base, ...others] = values;
     const gaps = others.flatMap((v) => (v === undefined || base === undefined ? [] : [Math.abs(v - base)]));
     if (!gaps.length || base === undefined) return "–";
     const most = Math.max(...gaps);
+    // Rounding errors around zero, such as the duty of an adiabatic drum, are no difference.
+    if (new Set(values.map((v) => cell(quantity, v, plain).replace(/^-/, ""))).size === 1) return "0";
     if (plain) return formatNumber(most, lang, 4);
     if (kindOf(quantity) === "temperature") return `${formatNumber(units.toDisplay("temperature_difference", most), lang, 2)} ${units.unit("temperature_difference")}`;
     return base === 0 ? (most === 0 ? "0" : "–") : `${formatNumber((100 * most) / Math.abs(base), lang, 1)} %`;
   };
-  const cell = (quantity: string, v: number | undefined, plain = false) =>
-    v === undefined ? "–" : plain ? formatNumber(v, lang, 4) : formatNumber(units.toDisplay(quantity, v), lang, units.digits(quantity));
   const duties = Object.entries(answers[0][1].units).flatMap(([id, values]) =>
     Object.keys(values).filter((k) => kindOf(k) === "power").map((k) => ({ id, k, values: answers.map(([, r]) => r.units[id]?.[k]?.value) })));
   const headers = [...answers.map(([m]) => model(m)), t("analysis.compare.largest")];

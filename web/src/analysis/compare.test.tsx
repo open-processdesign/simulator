@@ -5,7 +5,7 @@ import flash from "../../../examples/flash-drum.opd.json";
 import type { Flowsheet } from "@/opd/types";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { AnalysisPage } from "./AnalysisPage";
-import { usualModels } from "./ModelComparison";
+import { largestGap, usualModels } from "./ModelComparison";
 
 const doc = flash as unknown as Flowsheet;
 const open = async (engine: Partial<EngineClient>) => {
@@ -18,6 +18,11 @@ it("suggests models of the same family (T199)", () => {
   expect(usualModels("PR")).toEqual(["IDEAL", "PR", "SRK"]);
   expect(usualModels("NRTL")).toContain("UNIQUAC");
   expect(usualModels("UNIFAC")).toContain("UNIFAC");
+});
+
+it("measures the distance between two curves", () => {
+  expect(largestGap([[0, 0], [0.5, 2], [1, 0]], [[0, 0], [1, 1]])).toBeCloseTo(1.5);
+  expect(largestGap([[2, 0]], [[0, 0], [1, 1]])).toBeNull();
 });
 
 it("compares streams and duties of the whole flowsheet", async () => {
@@ -43,14 +48,14 @@ it("draws the diagrams of the models over each other and lists azeotropes", asyn
   const column = (values: number[], unit = "1") => ({ unit, values });
   const calculate = vi.fn(async (_n: string, variant: unknown) => ({ ok: true, issues: [],
     azeotropes: (variant as Flowsheet).thermo.package === "IDEAL" ? [] : [{ x: { value: 0.25, unit: "1" }, temperature: { value: 340, unit: "K" } }],
-    columns: { x: column([0, 0.5, 1]), y: column([0, 0.7, 1]), bubble: column([380, 360, 350], "K"), dew: column([380, 360, 350], "K") } }));
+    columns: { x: column([0, 0.5, 1]), y: column([0, (variant as Flowsheet).thermo.package === "IDEAL" ? 0.5 : 0.7, 1]), bubble: column([380, 360, 350], "K"), dew: column([380, 360, 350], "K") } }));
   await open({ calculate } as never);
   fireEvent.click(screen.getByRole("button", { name: "Compare" }));
   await waitFor(() => expect(calculate).toHaveBeenCalledTimes(3));
-  const table = await screen.findByRole("region", { name: "Azeotrope" });
+  const table = await screen.findByRole("region", { name: "Property models" });
   await waitFor(() => expect(within(table).getAllByRole("row")).toHaveLength(4));
-  expect(within(table).getByRole("row", { name: /Ideal/ })).toHaveTextContent("none–");
-  expect(within(table).getByRole("row", { name: /Peng/ })).toHaveTextContent("0.250340.00");
+  expect(within(table).getByRole("row", { name: /Ideal/ })).toHaveTextContent("none–0.00 K0.200");
+  expect(within(table).getByRole("row", { name: /Peng/ })).toHaveTextContent("0.250340.00––");
   expect(screen.getAllByRole("img")).toHaveLength(2);
   for (const box of screen.getAllByRole("checkbox", { checked: true }).slice(1)) fireEvent.click(box);
   expect(screen.getByText("Choose at least two models.")).toBeInTheDocument();

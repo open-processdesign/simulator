@@ -393,6 +393,13 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 23 Dec 2026)
 
+**D160 · 2026-12-23 · Alarm limit and snapshot conventions (T267).** Compare entered values using explicit SI units and the exact converged result key. The flow unit selects the molar, mass, or volumetric flow result. An absent result is recorded as missing.
+
+- Allow equality at the design edges and between the normal endpoints. At a supplied alarm threshold the alarm trips. Design and normal boundaries are inclusive, and a negative margin marks an excursion past its threshold.
+- Check whether the alarm's reset point reaches the nearest normal boundary on the same side. Priorities use the organisation's own labels, and unassigned alarms are counted separately.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
 **D143 · 2026-12-23 · HAZOP risk matrix conventions (T265).** The lists define increasing severity, likelihood, and class rank. Every severity row contains one class ID per likelihood, and any adjacent decrease invalidates the matrix.
 
 - Count before and after ratings separately, with row IDs and indexes for missing stages and findings. Compare after ratings against the inclusive tolerance only when the caller supplies a class.

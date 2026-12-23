@@ -1070,6 +1070,18 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: Hand-counted prompts, worksheet findings, coverage and completion, due-date boundaries, malformed input, and JSON output. 29 passed.
 - Next / blockers: T265 can link risk ratings to worksheet row IDs. Engine integration is outside T264's file scope.
 
+## 2026-12-23 — ChatGPT, reviewed by Claude — T267
+
+- Done: Check entered design limits and alarm settings, count priorities, and compare converged values with the supplied thresholds (D160).
+- Tests: Threshold equality, partial limits, signed margins, reset boundaries, unit and node checks, malformed input, and JSON output.
+- Next / blockers: Runtime and UI integration are outside T267's scope.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T270
+
+- Done: Assemble the HAZOP worksheet, risk matrix, alarms, and requested sizing into a structured review record with approval details and one list of open items.
+- Tests: Complete and incomplete records, a tank volume checked by hand, action deduplication, issue propagation, and JSON output. The four focused suites passed 120 tests.
+- Next / blockers: Runtime, screen, and export integration are outside T270's scope.
+
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T265
 
 - Done: HAZOP validates an organisation's risk matrix and classifies before and after ratings. The risk summary counts classes and cells and identifies missing ratings, ratings above tolerance, and worsening ratings (D143).

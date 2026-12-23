@@ -49,6 +49,7 @@ import { Reconcile } from "./Reconcile";
 import { WaterPinch } from "./WaterPinch";
 import { DiffusionTool } from "./DiffusionTool";
 import { CatalystLife } from "./CatalystLife";
+import { ProfileComparison } from "./ProfileComparison";
 
 /** Calculations beside the flowsheet (T141 and later): a list of tools, inputs, then the result. */
 const GROUPS = [
@@ -57,7 +58,7 @@ const GROUPS = [
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation, catalyst_life: CatalystLife } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
-  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions } },
+  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions, profiles: ProfileComparison } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, exergy: ExergyTool, green: GreenMetrics, water_pinch: WaterPinch } },
   { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, safety_report: SafetyReport } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter, reconcile: Reconcile } },

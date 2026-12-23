@@ -1137,6 +1137,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Next / blockers: T187B (electrolytes on the flowsheet) needs the solid phase of T159B2. Browser speed of PC-SAFT was not measured.
 
 
+## 2026-12-23 — Claude — T228
+
+- Done: Compare profiles in the Analysis view: kept versions of the process and other open processes are solved again and one quantity of one unit is drawn for up to five of them on common axes, with a CSV file.
+- Tests: only versions with other inputs are offered, the chart follows unit and quantity, runs without the profile are named; live run of the ethane cracking reactor at three temperatures.
+- Next / blockers: T239 waits for the control extensions (T232–T238) in review.
+
 ## 2026-12-23 — Claude — T264, T265, T267, T270 (app)
 
 - Done: Safety group in the Analysis view on the engine modules of the PC session: HAZOP worksheet with actions and review, editable risk matrix, limits and alarms beside the last run, safety report with its printed copy. The relief valve and tank tools can add their sizing to the report. The record is saved in the flowsheet file (D200).

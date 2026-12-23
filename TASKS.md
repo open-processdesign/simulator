@@ -330,7 +330,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T225 | Fluidised-bed reactor model. | – | todo (ChatGPT) |
 | T226 | Trickle-bed reactor with phase transfer. | – | todo (ChatGPT) |
 | T227 | Reactive distillation with coupled phase and reaction equilibrium. | T115 | todo (ChatGPT) |
-| T228 | Compare axial profiles across runs. Profiles of one PFR run exist (T17). | T17 | todo |
+| T228 | Compare axial profiles across runs. Profiles of one PFR run exist (T17). | T17 | done (2026-12-23) |
 | T229 | Catalyst replacement and lifetime economics. | T223 | done (Claude; D165) |
 
 ### Dynamics and control

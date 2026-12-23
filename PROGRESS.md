@@ -819,6 +819,6 @@ Template:
 
 ## 2026-12-23 — Claude — T180
 
-- Done: k_ij for SRK and many more for Peng–Robinson (D095): ChemSep, then E-PPR78 group estimates for 334 components, converted for SRK. The Thermodynamics table marks estimates. Tasks T181–T188 added.
+- Done: k_ij for SRK and many more for Peng–Robinson (D120): ChemSep, then E-PPR78 group estimates for 334 components, converted for SRK. The Thermodynamics table marks estimates. Tasks T181–T188 added.
 - Tests: Nitrogen solubility in five solvents, SRK against Peng–Robinson, gaps in the parameter table, sources in the rows.
 - Next / blockers: T181.

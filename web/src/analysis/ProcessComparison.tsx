@@ -90,7 +90,7 @@ export function ProcessComparison() {
       {!other && <p className="text-sm text-muted">{t("analysis.processes.need")}</p>}
       {other && (
         <Card title={t("analysis.processes.inputs")}>
-          {differences.length ? <Inputs a={doc} b={other} names={names} rows={differences} /> : <p className="text-sm">{t("analysis.processes.same")}</p>}
+          {differences.length ? <DifferenceTable a={doc} b={other} names={names} rows={differences} /> : <p className="text-sm">{t("analysis.processes.same")}</p>}
         </Card>
       )}
       {answer?.failed.map(([name, message]) => <p key={name} className="border-l-2 border-accent pl-3 text-sm">{t("analysis.processes.no_answer", { name })} {message}</p>)}
@@ -102,7 +102,8 @@ export function ProcessComparison() {
   );
 }
 
-function Inputs({ a, b, names, rows }: { a: Flowsheet; b: Flowsheet; names: [string, string]; rows: Difference[] }) {
+/** The inputs that differ, each side under its name. */
+export function DifferenceTable({ a, b, names, rows }: { a: Flowsheet; b: Flowsheet; names: [string, string]; rows: Difference[] }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   const component = (id: string) => [...a.components, ...b.components].find((c) => c.id === id)?.name ?? id;

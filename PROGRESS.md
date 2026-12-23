@@ -1118,6 +1118,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: ASME sizes, the 2-K and 3-K formulas by hand, a water line against Swamee–Jain and ρgΔz, an ideal-gas line against the isothermal line equation, an isenthalpic flashing line, Beggs–Brill against `fluids`, running out of pressure, the tool's request and answer in the app.
 - Next / blockers: T200 and T201 (pump curves); T300 has no open data source yet, so curves are entered by the user.
 
+## 2026-12-23 — Claude — T316
+
+- Done: Version history in the Analysis view. A converged run keeps a version (the last 20 per process), the user keeps named ones; each can be compared with the present state, opened in a tab or restored. A restore first keeps the present state. Stored in the browser under the name of the process, so a renamed process starts a new list.
+- Tests: Limits, full and damaged storage, a run kept and restored in the app, live run of the toluene loop.
+- Next / blockers: T312 (engine part first), then the drawing tasks T271 on, which need the maintainer's approval of the look.
+
 ## 2026-12-23 — Claude — T317
 
 - Done: Compare processes in the Analysis view: the open process beside another tab or a file. Lists every input that differs (components, property method, pair parameters, units, feeds, connections), then solves both and compares streams and unit results. Drawing and cost inputs are left out. Interface only.
@@ -1130,6 +1136,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `test_saft.py` and `test_regression.py`; the full engine suite in CI.
 - Next / blockers: T187B (electrolytes on the flowsheet) needs the solid phase of T159B2. Browser speed of PC-SAFT was not measured.
 
+
+## 2026-12-23 — Claude — T264, T265, T267, T270 (app)
+
+- Done: Safety group in the Analysis view on the engine modules of the PC session: HAZOP worksheet with actions and review, editable risk matrix, limits and alarms beside the last run, safety report with its printed copy. The relief valve and tank tools can add their sizing to the report. The record is saved in the flowsheet file (D200).
+- Tests: the example matrix equals the engine's, entries and ratings reach the document, limits in user units, the report's status and escaped print; a round trip of the record through the schema and the runtime; live run of the flash drum.
+- Next / blockers: none.
 
 ## 2026-12-23 — Claude — fix after T188
 

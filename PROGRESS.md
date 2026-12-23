@@ -741,6 +741,12 @@ Template:
 - Tests: The water–ethanol–benzene map against literature, three-phase states checked directly, a region between two edges, and temperature rising along every curve.
 - Next / blockers: The app screens (B tasks) need the maintainer's approval of the look.
 
+## 2026-12-23 — Claude — Analysis view
+
+- Done: New Analysis view with phase diagrams, residue curves, tray hydraulics and evaporators.
+- Tests: Requests sent to the engine, missing inputs, engine errors and effect table; all four tools also run in a browser with the live engine.
+- Next / blockers: The maintainer's approval of the look. Packing hydraulics and the other tools follow.
+
 ## 2026-12-23 — Claude — T152D, T154A, T156A source check
 
 - Done: UNIQUAC, equipment cost and sieve tray coefficients compared with open sources (D088). Fixed the smallest sieve tray area; the weep constant, orifice coefficient and flooding limit now follow the tray geometry.

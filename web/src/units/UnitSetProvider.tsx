@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { conversion, kindOf, UNIT_SETS, type Kind, type UnitSet } from "./units";
+import { conversion, KIND_NAMES, kindOf, UNIT_SETS, type Kind, type UnitSet } from "./units";
 
 const KEY = "opd.unitSet";
 
@@ -43,5 +43,4 @@ export function useUnits() {
   };
 }
 
-const KINDS = new Set<string>(["temperature", "temperature_difference", "pressure", "pressure_difference",
-  "molar_flow", "power", "ua", "fraction", "number", "volume", "time", "molar_energy"]);
+const KINDS = new Set<string>(KIND_NAMES);

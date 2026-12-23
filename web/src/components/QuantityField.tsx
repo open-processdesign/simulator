@@ -59,7 +59,7 @@ export function QuantityField({ label, name, value, onCommit, compact = false, d
           onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
           className="num w-28 bg-transparent px-2 text-right text-sm outline-none focus-visible:shadow-none"
         />
-        <span className="num w-12 border-l border-border px-1.5 text-xs text-muted">{unit}</span>
+        <span className="num min-w-12 whitespace-nowrap border-l border-border px-1.5 text-xs text-muted">{unit}</span>
       </div>
     </div>
   );

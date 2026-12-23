@@ -497,6 +497,18 @@ def reconcile_json(doc_json: str, request_json: str) -> str:
     return json.dumps(reconcile(json.loads(doc_json), json.loads(request_json)))
 
 
+def water_pinch(request: dict[str, Any]) -> dict[str, Any]:
+    """Fresh water target of fixed-load operations (see water_pinch.py)."""
+    from . import water_pinch as module
+
+    result = module.water_pinch(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def water_pinch_json(request_json: str) -> str:
+    return json.dumps(water_pinch(json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

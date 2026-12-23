@@ -1222,3 +1222,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_reconcile.py` (one balance by hand, gross error, unmeasured flows, an energy balance adding redundancy, duties, a solved HDA loop measured exactly), `web/src/analysis/reconcile.test.tsx`.
 - PR: agent/T292-reconciliation.
 - Next / blockers: component balances (bilinear) would need an iterative solver.
+## 2026-12-23 — Claude — T256
+- Done: `water_pinch.py` and the Water pinch tool: limiting composite curve, fresh water target, pinch, regions of each operation (D163).
+- Tests: `engine/tests/test_water_pinch.py` (Wang and Smith's example 1), `web/src/analysis/waterPinch.test.tsx`.
+- PR: agent/T256-water-pinch.
+- Next / blockers: water cascade analysis for fixed-flow sources and sinks.

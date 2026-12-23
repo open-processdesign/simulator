@@ -77,6 +77,7 @@ export type Calculation =
   | "shell_tube"
   | "vacuum"
   | "reconcile"
+  | "water_pinch"
   | "dynamics"
   | "heat_equipment"
   | "plate_exchanger"
@@ -246,6 +247,9 @@ export interface AnalysisResult {
   shell_tube?: { spans: ShellTubeSpan[]; bell: Record<string, number>; defaults: string[] };
   /** Reconciled measurements and estimates of the unmeasured flows and duties (T292). */
   reconciliation?: { measured: ReconciledValue[]; unmeasured: { kind: "stream" | "unit"; id: string; estimate: { value: number | null; unit: string }; observable: boolean }[] };
+  /** Water pinch: limiting composite curve, supply line and where each operation lies (T256). */
+  water_pinch?: { curve: { concentration: number; load: number }[]; supply: { concentration: number; load: number }[];
+    operations: { name: string; limiting_flow: number; region: "below" | "above" | "across" }[] };
   /** Carbon footprint: where it comes from and how the products share it. */
   sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
   products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
@@ -357,6 +361,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       shell_tube: runtime.shell_tube_json as (request: string) => string,
       vacuum: runtime.vacuum_json as (request: string) => string,
       reconcile: runtime.reconcile_json as (doc: string, request: string) => string,
+      water_pinch: runtime.water_pinch_json as (request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,
@@ -396,7 +401,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
       const body = JSON.stringify(request);
-      return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" || name === "vacuum" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" || name === "vacuum" || name === "water_pinch" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {
       return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];

@@ -866,6 +866,12 @@ Template:
 - Tests: tuning tables by hand, exact proportional response, SIMC margins (π and 61°), stability limit against the simulation; tried with the live engine.
 - Next / blockers: T159F2 (dynamic flowsheet) is a large task of its own.
 
+## 2026-12-23 — Claude — T159D2
+
+- Done: The exchanger's settings have a choice for the flow direction (`options.flow`).
+- Tests: Choice in the side panel; tried in Chromium.
+- Next / blockers: None.
+
 ## 2026-12-23 — Claude — T180
 
 - Done: k_ij for SRK and many more for Peng–Robinson (D120): ChemSep, then E-PPR78 group estimates for 334 components, converted for SRK. The Thermodynamics table marks estimates. Tasks T181–T188 added.

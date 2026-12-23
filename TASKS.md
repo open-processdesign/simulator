@@ -248,13 +248,33 @@ Open data only: every table states its source and licence. New panels need the m
 | T187B | **Electrolytes on the flowsheet.** A property method for streams with dissolved salts and solids (evaporators, crystallisers). | T187, T159B2 | todo |
 | T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). | T180 | todo (Claude) |
 
-## Engineering backlog requested by the maintainer (T189–T321)
+## Engineering platform backlog (maintainer-requested 23 Dec 2026, T189–T321)
 
-Planning entry by ChatGPT. IDs preserve the proposed numbering. Existing assignments and phase gates still apply. A **linked** row is an index entry only. Track implementation under the referenced task. T192 retains the reopening condition of T110b. Before implementation, check existing capabilities and scope each extension to the remaining gap.
+The maintainer's plan for a professional process simulation and design platform, recorded by ChatGPT (PR #171) and checked against the code by Claude. IDs T189–T285 are his; T286–T321 number his unnumbered items.
 
-Recommended sequence after T186–T188: model comparison (T199), validation and data quality (T315, T314), specification and convergence checks (T291, T296), rate-based columns (T159J2), piping and pumps, detailed equipment design, dynamics and control, energy integration and exergy, P&ID and reports, simultaneous solving, then extensions and the assistant. Take prerequisite work first.
+- **linked**: tracked under the task named beside it; do not start it here. **done**: existed already under that task.
+- Rules for all rows: data needs a source, licence, units and validity range, and says if it is measured or estimated. New models come with a benchmark case (T315). Changes to the look need the maintainer's approval, except tools in the existing Analysis layout.
+- Mechanical design and safety rows (T218, T261–T270) are for preliminary design and teaching. The app must say that they do not replace a review against the applicable standards.
+- Economics (T241–T250) belongs to ChatGPT; engine side first.
 
-For every reference dataset, record units, source, redistribution rights, version, validity range and measured or estimated status. Validate numerical additions against independent cases. Mechanical and safety outputs require review against applicable standards.
+Order of work:
+
+| Step | Work | Tasks |
+|---|---|---|
+| 1 | Electrolytes, PC-SAFT and CPA | T187, T188 (thermodynamics thread) |
+| 2 | Validation Center and data quality | T315, T314 |
+| 3 | Property model comparison | T199 (T313) |
+| 4 | Degrees of freedom and convergence diagnostics | T291, T296, T290 |
+| 5 | Rate-based columns | T159J2 |
+| 6 | Piping and pump networks | T302, T303, T200, T201, T204–T206 |
+| 7 | Detailed equipment design | T208–T219 |
+| 8 | Dynamics and control | T159F2, T232–T239 |
+| 9 | Energy integration and exergy | T251–T256 |
+| 10 | P&ID and engineering documents | T271–T285 |
+| 11 | Equation-oriented solver | T286–T289 |
+| 12 | Extensions and assistant | T319, T318 |
+
+The maintainer put the model comparison before the Validation Center in his list and named the Validation Center as his main recommendation; it goes first because the comparison needs its reference values.
 
 ### Thermodynamics and physical properties
 
@@ -265,10 +285,10 @@ For every reference dataset, record units, source, redistribution rights, versio
 | T191 | Hayden–O’Connell vapour association for polar systems. | – | todo |
 | T192 | PSRK mixture fugacity derivatives and independent VLE validation. | T110b | blocked |
 | T193 | Lee–Kesler–Plöcker mixture model. | T159H | linked |
-| T194 | Solid–liquid equilibria and solubility curves. | T159B2 | todo |
+| T194 | Solid–liquid equilibria and solubility curves of molecular solids (salts are in T187). | T187, T311 | todo |
 | T195 | Gas hydrate equilibrium boundary and validity limits. | – | todo |
-| T196 | Extend phase envelopes to critical loci and branch tracking. | T143 | todo |
-| T197 | Electrolyte NRTL and additional Pitzer speciation benchmarks. | T187 | todo |
+| T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | todo |
+| T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | todo |
 | T198 | Binary diffusion coefficients with units and applicability ranges. | T309 | todo |
 | T199 | Compare property models on the same inputs with phase and duty differences. | T180, T181 | todo |
 
@@ -280,20 +300,20 @@ For every reference dataset, record units, source, redistribution rights, versio
 | T201 | Find pump and system curve intersections. | T200 | todo |
 | T202 | Compressor performance maps with corrected flow and speed. | T301 | todo |
 | T203 | Display surge and choke boundaries within map limits. | T202 | todo |
-| T204 | Two-phase pipe pressure loss and regime checks. | – | todo |
+| T204 | Two-phase pipe pressure loss and flow regime. The pipe unit is single-phase liquid today (T117). | T117 | todo |
 | T205 | Solve connected pipe networks with pressure and flow constraints. | – | todo |
 | T206 | Fitting losses for elbows, valves and connectors. | T303 | todo |
 | T207 | Economic pipe diameter selection with energy and capital costs. | T205 | todo |
-| T208 | Extend shell-and-tube design with geometry and rating checks. | – | todo |
+| T208 | Extend shell-and-tube design. Kern (T24) and film corrections for the ideal tube bank (T118) exist; add leakage and bypass details and vibration checks. | T24, T118 | todo |
 | T209 | Plate heat exchanger sizing and pressure loss. | – | todo |
-| T210 | Extend air cooler analysis to flowsheet equipment. | T159D | todo |
-| T211 | Column internals and detailed tray geometry. | T156 | todo |
-| T212 | Packed column design with packing-specific correlations. | T299 | todo |
+| T210 | Bring the air cooler of the Analysis view into the flowsheet as a unit. | T159D | todo |
+| T211 | Detailed tray geometry. Flooding, weeping, pressure drop and downcomer backup exist (T156). | T156 | todo |
+| T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | todo |
 | T213 | Rate-based distillation and absorption. | T159J2 | linked |
 | T214 | Agitator power and motor sizing. | – | todo |
 | T215 | Vacuum systems and ejector performance. | – | todo |
 | T216 | Cooling tower heat and water balances. | – | todo |
-| T217 | Multiple-effect evaporators with inter-effect balances. | T157 | todo |
+| T217 | Multiple-effect evaporators, one to ten effects, forward or backward feed. Vapour recompression would be a new task. | T157 | done |
 | T218 | Preliminary pressure vessel mechanical sizing with independent review. | – | todo |
 | T219 | Generate equipment datasheets with assumptions and units. | – | todo |
 
@@ -302,14 +322,14 @@ For every reference dataset, record units, source, redistribution rights, versio
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
 | T220 | Searchable reaction kinetic data and applicability ranges. | T297 | todo |
-| T221 | Extend existing Langmuir–Hinshelwood laws with benchmark parameter sets. | T148 | todo |
+| T221 | Langmuir–Hinshelwood rate laws (done in T148). What is left, benchmark parameter sets, is part of T220. | T148 | done |
 | T222 | Eley–Rideal kinetics with unit checks. | T148 | todo |
 | T223 | Catalyst activity decay over time. | T298 | todo |
 | T224 | Detailed packed-bed model including pressure loss and heat transfer. | – | todo |
 | T225 | Fluidised-bed reactor model. | – | todo |
 | T226 | Trickle-bed reactor with phase transfer. | – | todo |
 | T227 | Reactive distillation with coupled phase and reaction equilibrium. | T115 | todo |
-| T228 | Compare axial temperature and concentration profiles across runs. | T17 | todo |
+| T228 | Compare axial profiles across runs. Profiles of one PFR run exist (T17). | T17 | todo |
 | T229 | Catalyst replacement and lifetime economics. | T223 | todo |
 
 ### Dynamics and control
@@ -317,7 +337,7 @@ For every reference dataset, record units, source, redistribution rights, versio
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
 | T230 | Dynamic flowsheet solver with material and energy inventories. | T159F2 | linked |
-| T231 | PID controllers and integration into the dynamic flowsheet. | T159F2 | linked |
+| T231 | PID controllers inside the dynamic flowsheet. The single control loop exists (T159F). | T159F2 | linked |
 | T232 | Cascade control with nested loops. | T231 | todo |
 | T233 | Feedforward control with measured disturbances. | T231 | todo |
 | T234 | Split-range control with actuator limits. | T231 | todo |
@@ -326,22 +346,22 @@ For every reference dataset, record units, source, redistribution rights, versio
 | T237 | Startup and shutdown scenario simulation. | T230 | todo |
 | T238 | Disturbance scenarios and response metrics. | T230 | todo |
 | T239 | Live time-series plots and trend export. | T230 | todo |
-| T240 | Controller tuning and comparative response plots. | T231 | todo |
+| T240 | Controller tuning: SIMC, Ziegler–Nichols, Cohen–Coon, margins and step response of one loop. | T159F | done |
 
 ### Economics
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T241 | Annual cash flow table with construction and operating periods. | T154 | todo |
-| T242 | NPV, IRR, ROI and payback with documented conventions. | T241 | todo |
-| T243 | Depreciation schedules and residual value. | T241 | todo |
-| T244 | Tax and financing scenarios. | T243 | todo |
-| T245 | Feed and product price records with currency and date. | T307 | todo |
-| T246 | Location factors by country and cost basis. | – | todo |
-| T247 | Historical CEPCI input and licensed index series. | T307 | todo |
-| T248 | Minimum selling price for a target return. | T242 | todo |
-| T249 | Break-even production and price analysis. | T241 | todo |
-| T250 | Compare economic scenarios on a common basis. | T241 | todo |
+| T241 | Annual cash flow table with construction and operating periods. | T154 | todo (ChatGPT) |
+| T242 | IRR, ROI and payback beside the existing NPV (T119), with documented conventions. | T241 | todo (ChatGPT) |
+| T243 | Depreciation schedules and residual value. | T241 | todo (ChatGPT) |
+| T244 | Tax and financing scenarios. | T243 | todo (ChatGPT) |
+| T245 | Feed and product price records with currency and date. | T307 | todo (ChatGPT) |
+| T246 | Location factors by country and cost basis. | – | todo (ChatGPT) |
+| T247 | Historical CEPCI input and licensed index series. | T307 | todo (ChatGPT) |
+| T248 | Minimum selling price for a target return. | T242 | todo (ChatGPT) |
+| T249 | Break-even production and price analysis. | T241 | todo (ChatGPT) |
+| T250 | Compare economic scenarios on a common basis. | T241 | todo (ChatGPT) |
 
 ### Energy and sustainability
 
@@ -353,8 +373,8 @@ For every reference dataset, record units, source, redistribution rights, versio
 | T254 | Utility system optimisation. | T153, T155 | todo |
 | T255 | Steam header and condensate network balances. | T153 | todo |
 | T256 | Water pinch and reuse targets. | – | todo |
-| T257 | Extend carbon accounting beyond utility emissions. | T153, T308 | todo |
-| T258 | Life-cycle assessment with feed emissions. | T159I2 | linked |
+| T257 | Carbon footprint beyond utility emissions: feeds, burned and vented streams, sharing between products. | T159I2 | done |
+| T258 | Impact categories other than climate change. Needs an open inventory database; the carbon footprint is T159I2. | T159I2, T308 | blocked |
 | T259 | E-factor and atom economy with boundary definitions. | – | todo |
 | T260 | Energy and material Sankey diagrams with balance residuals. | T146 | todo |
 
@@ -391,7 +411,7 @@ For every reference dataset, record units, source, redistribution rights, versio
 | T282 | Line list linked to streams and piping. | – | todo |
 | T283 | Instrument list linked to control devices. | T272 | todo |
 | T284 | Materials selection schedule with references. | T266 | todo |
-| T285 | Consolidated engineering design report with lists and calculations. | T132, T281, T282, T283, T284 | todo |
+| T285 | Consolidated engineering design report. The report export exists (T132); add lists and calculations. | T132, T281–T284 | todo |
 
 ### Solver and computation
 
@@ -401,11 +421,11 @@ For every reference dataset, record units, source, redistribution rights, versio
 | T287 | Sparse linear algebra backend and scaling benchmarks. | – | todo |
 | T288 | Automatic differentiation with numerical derivative checks. | – | todo |
 | T289 | Homotopy and continuation for difficult cases. | T286 | todo |
-| T290 | Compare Wegstein, Broyden and Newton recycle convergence on common cases. | – | todo |
+| T290 | Add Broyden and Newton to the recycle solver (Wegstein and direct substitution exist, T08) and compare all of them on common cases. | T08 | todo |
 | T291 | Degrees-of-freedom checks and inconsistent specification reporting. | – | todo |
 | T292 | Measurement reconciliation with uncertainty and mass and energy constraints. | T146 | todo |
-| T293 | Extend parameter estimation beyond binary VLE fits. | T150 | todo |
-| T294 | Multi-objective optimisation with Pareto plots. | T155 | todo |
+| T293 | Extend parameter estimation beyond binary VLE fits, first to kinetics. | T150 | todo |
+| T294 | Multi-objective optimisation with Pareto plots. The single-objective optimiser exists (T155). | T155 | todo |
 | T295 | Parallel execution of independent studies with deterministic results. | – | todo |
 | T296 | Convergence diagnostics by equation, unit and recycle residual. | T291 | todo |
 
@@ -433,15 +453,18 @@ For every reference dataset, record units, source, redistribution rights, versio
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T312 | Extend calculation traces with substituted values, equations and references. | T130 | todo |
+| T312 | Extend calculation traces from flash, heater, mixer and splitter (T130) to the other units. | T130 | todo |
 | T313 | Side-by-side PR, SRK, NRTL, Wilson and UNIQUAC comparisons. | T199 | linked |
 | T314 | Data quality indicators for measured, regressed, estimated and missing inputs. | T180, T181 | todo |
-| T315 | Validation Center with independent literature and authorised simulator benchmarks, tolerances, error summaries and automated regression checks. | T146 | todo |
+| T315 | Validation Center. Split into T315A–T315C. | T146 | wip (Claude) |
+| T315A | **Benchmark files and runner.** Cases with source, tolerance and known gaps as data files; `opd validate`; every case runs in the tests and is summarised in each pull request. | T315 | wip (Claude) |
+| T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | todo (Claude) |
+| T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | todo |
 | T316 | Persistent process revision history and restore. | T171 | todo |
 | T317 | Compare two process documents including inputs, results and units. | T171 | todo |
 | T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | todo |
-| T319 | Python API and extension points for custom units. | T159K2 | todo |
-| T320 | Extend instructor tools with assignment and class management. | T131, T158 | todo |
+| T319 | Python API and extension points for custom units. Needs the safety decision of T159K2. | T159K2 | linked |
+| T320 | Extend instructor tools (T131) with several assignments and class management; accounts would need a server (D011). | T131, T158 | todo |
 | T321 | Digital twin pilot with read-only plant data mapping and timestamp handling. | – | todo |
 
 ## Closed without implementation

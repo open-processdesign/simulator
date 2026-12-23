@@ -908,6 +908,13 @@ Template:
 - Tests: Seven gases in water, nitrogen in five solvents, the estimate against a flash, wrong ChemSep entries, strong acids.
 - Next / blockers: T184. The panel that edits Henry components is T147B.
 
+## 2026-12-23 — Claude — T189–T321
+
+- Done: The maintainer's platform plan in TASKS.md and ROADMAP.md, from ChatGPT's PR #171. Rows that exist already are marked done or linked, and economics (T241–T250) is assigned to ChatGPT.
+- Tests: Documentation only; unique IDs, and every "exists" was looked up in the code or in TASKS.md.
+- PR #171 reconciliation: verified that #176 included all 133 IDs from T189 through T321 exactly once on main. Kept the reviewed statuses, dependencies and assignments.
+- Next / blockers: T315A (Claude); T241 (ChatGPT).
+
 ## 2026-12-23 — Claude — T184
 
 - Done: Formation data compared between seven sources; 75 enthalpies and 17 entropies corrected, about 410 missing entropies estimated (D124). Reactors warn if they use estimates.
@@ -919,12 +926,6 @@ Template:
 - Done: Missing UNIFAC interactions come from UNIFAC 2.0 instead of zero, 140 more group assignments (D125).
 - Tests: Four cases with a gap against ChemSep's NRTL table, unchanged results without a gap, complete tables, groups by structure.
 - Next / blockers: T186.
-
-## Engineering backlog — ChatGPT
-
-- Done: Record the maintainer's engineering proposals in TASKS.md, preserving prior assignments and linking overlapping work.
-- Checks: Review task identifiers, dependencies and proposal coverage. Documentation only.
-- Next / blockers: Review priorities and merge the backlog. Implementation and external data rights remain separate tasks.
 
 ## 2026-12-23 — Claude — T186
 

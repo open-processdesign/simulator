@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import i18n from "@/i18n";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
-import { flowsheetReducer, type FlowsheetAction } from "./flowsheet";
+import type { FlowsheetAction } from "./flowsheet";
+import { historyReducer, startHistory } from "./history";
 import { loadDraft, saveDraft } from "./persistence";
 import { decodeShare, readShareHash } from "./share";
 import { allowedInAssignment } from "@/assignment/assignment";
@@ -9,6 +10,9 @@ import { allowedInAssignment } from "@/assignment/assignment";
 interface FlowsheetContextValue {
   doc: Flowsheet;
   dispatch: Dispatch<FlowsheetAction>;
+  /** Step back or forward through the edits since the process was opened. */
+  undo: () => void;
+  redo: () => void;
   /** A shared process opened read-only (T133): edits are ignored and the draft is not touched. */
   readOnly: boolean;
   /** Leave read-only mode: the shared process becomes the user's own editable draft. */
@@ -31,11 +35,20 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
   readOnly?: boolean;
   children: ReactNode;
 }) {
-  const [doc, rawDispatch] = useReducer(
-    flowsheetReducer,
+  const [{ doc }, change] = useReducer(
+    historyReducer,
     undefined,
-    () => initial ?? (persist ? loadDraft() : null) ?? emptyFlowsheet("Untitled process"),
+    () => startHistory(initial ?? (persist ? loadDraft() : null) ?? emptyFlowsheet("Untitled process")),
   );
+  // Edits sent by one event are one undo step.
+  const group = useRef({ id: 0, open: false });
+  const rawDispatch = useCallback((action: FlowsheetAction) => {
+    if (!group.current.open) {
+      group.current = { id: group.current.id + 1, open: true };
+      setTimeout(() => { group.current.open = false; }, 0);
+    }
+    change({ type: "edit", action, group: group.current.id });
+  }, []);
   const [readOnly, setReadOnly] = useState(startReadOnly);
   const [shareError, setShareError] = useState(false);
 
@@ -48,7 +61,9 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
     } else if (!readOnly && allowedInAssignment(docRef.current, action)) {
       rawDispatch(action);
     }
-  }, [readOnly]);
+  }, [readOnly, rawDispatch]);
+  const undo = useCallback(() => { if (!readOnly) change({ type: "undo" }); }, [readOnly]);
+  const redo = useCallback(() => { if (!readOnly) change({ type: "redo" }); }, [readOnly]);
 
   useEffect(() => {
     if (!persist) return;
@@ -71,7 +86,7 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
       setReadOnly(!copy);
     });
     return () => { cancelled = true; };
-  }, [persist]);
+  }, [persist, rawDispatch]);
 
   useEffect(() => {
     if (!persist || readOnly) return;
@@ -88,7 +103,7 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
   const dismissShareError = useCallback(() => setShareError(false), []);
 
   return (
-    <FlowsheetContext.Provider value={{ doc, dispatch, readOnly, makeCopy, shareError, dismissShareError }}>
+    <FlowsheetContext.Provider value={{ doc, dispatch, undo, redo, readOnly, makeCopy, shareError, dismissShareError }}>
       {children}
     </FlowsheetContext.Provider>
   );

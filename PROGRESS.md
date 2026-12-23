@@ -1100,3 +1100,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: main failed two tests on CI (Python 3.12) after the PC-SAFT merge. A pure-component P–H or P–S flash a round-off away from a saturated phase searched the single-phase branch, and the P–T flash at the boiling point returned the other phase. Values within 1e-9 of an edge now take that saturated phase, and a search that ends on the wrong phase falls back to it. The PC-SAFT and CPA k_ij recovery test, fitted to four points, now allows 1e-4.
 - Tests: a new test nudges saturated water by ±1e-12 in H and S for both packages; it failed before the fix.
 - Next / blockers: none.
+
+## 2026-12-23 — Claude — T232–T238, part of T239
+
+- Done: sensor lag and dead time, actuator lag and rate limit, feedforward, cascade and split range for the controllers of the dynamic flowsheet; ramped changes for start-up and shut-down; response measures; CSV export of the curves (D155).
+- Tests: the measured value against a hand-made dead time and filter, feedforward exactly, the rate limit, a cascade holding the outlet temperature, a split range that opens the second heater only after the first is full, a ramp into a vessel against the analytic response, settling time and IAE of a first-order lag; the request in SI units and the response table and export in the app.
+- Next / blockers: T239 live plots need progress events from the worker.

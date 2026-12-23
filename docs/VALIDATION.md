@@ -421,3 +421,13 @@ At 101.3 kPa, Dortmund UNIFAC predicts the selected bubble points at glycol mass
 ### Countercurrent liquid–liquid extraction (T116C)
 
 At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL tie line as the decanter. In a separate Dortmund UNIFAC 1-butanol/water/ethanol case the light-liquid ethanol flow rises from 1.064 to 1.421 mol/s when three stages replace one. Component balances close within 4e-8 mol/s. The transfer is a model comparison. [IUPAC–NIST binary tie-line data](https://srdata.nist.gov/solubility/sol_detail.aspx?sysID=69_221)
+
+## Controller extensions and ramps (T232–T238; `engine/tests/test_dynamics.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Measured value with 20 s dead time and 30 s sensor lag | delay and exact first-order filter by hand | 1e-12 |
+| Feedforward only | u = u₀ + K_ff (d − d₀) | 1e-12 |
+| Ramp of the inflow into one vessel | F₀ + a (t − τ (1 − e^(−t/τ))), then the free lag | 1e-9 |
+| Settling time and IAE of a first-order lag | τ ln 50 and 0.5 F₀ [τ (1 − e^(−T/τ)) − T e^(−T/τ)] | 10 s / 0.2 % |
+

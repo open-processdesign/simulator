@@ -418,3 +418,13 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - API RP 14E's erosional velocity with C = 100 is a warning, not a limit.
 
 — Claude, 23 Dec 2026
+
+**D155 · 2026-12-23 · Control extensions of the dynamic flowsheet (T232–T238, part of T239).** The dynamic flowsheet of T159F2 keeps one controller model and grows optional parts instead of new controller types:
+- Sensor (T236): dead time in whole steps, then a first-order filter; the controller sees the filtered, delayed value. Actuator (T235): a first-order lag and a rate limit between the controller's command and the input.
+- Feedforward (T233): u += K_ff (d − d₀), added before the limits so anti-windup still holds. Cascade (T232): an outer PI loop with its own limits sets the inner setpoint; the inner loop then has no setpoint of its own.
+- Split range (T234): the controller output becomes a signal from 0 to 1 and each input follows it linearly over its own share. The starting signal is the one that reproduces the starting inputs; inputs that match no single signal are refused.
+- Ramps (T237): an input moves linearly, and the step integration stays exact because the inflow slope is taken from the end of each step and recomputed where a ramp ends.
+- Response measures (T238): largest change, integral of the absolute error (from the setpoint where the result is controlled, otherwise from the end value), overshoot past the end value and settling within 2 % of the change after the last change ends.
+- T239: the curves can be saved as CSV; live plotting during the run is left open because the worker answers only at the end.
+
+— Claude, 23 Dec 2026

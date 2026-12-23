@@ -860,11 +860,35 @@ Template:
 - Tests: Separate history and results, restore, closing and reopening, read-only shares, import; three processes in Chromium with the live engine, copying a unit from one to another.
 - Next / blockers: None.
 
+## 2026-12-23 — Claude — T159F
+
+- Done: `opd_engine/control.py` and the tool PID control loop in the Analysis view (D117): SIMC, Ziegler–Nichols (both), Cohen–Coon or own values; margins, overshoot, settling time, output limit without windup.
+- Tests: tuning tables by hand, exact proportional response, SIMC margins (π and 61°), stability limit against the simulation; tried with the live engine.
+- Next / blockers: T159F2 (dynamic flowsheet) is a large task of its own.
+
+## 2026-12-23 — Claude — T159D2
+
+- Done: The exchanger's settings have a choice for the flow direction (`options.flow`).
+- Tests: Choice in the side panel; tried in Chromium.
+- Next / blockers: None.
+
 ## 2026-12-23 — Claude — T180
 
 - Done: k_ij for SRK and many more for Peng–Robinson (D120): ChemSep, then E-PPR78 group estimates for 334 components, converted for SRK. The Thermodynamics table marks estimates. Tasks T181–T188 added.
 - Tests: Nitrogen solubility in five solvents, SRK against Peng–Robinson, gaps in the parameter table, sources in the rows.
 - Next / blockers: T181.
+
+## 2026-12-23 — Claude — T159J
+
+- Done: `opd_engine/mass_transfer.py`; the hydraulics tool can take the height of a packing from mass transfer (D118).
+- Tests: Film coefficients by hand, diffusion coefficients against measured ones, measured HETP of methanol and ethanol, height of the example column.
+- Next / blockers: T159J2 (rate-based solver).
+
+## 2026-12-23 — Claude — T159I2
+
+- Done: `opd_engine/footprint.py` and the tool Carbon footprint in the Analysis view (D119).
+- Tests: Burned and vented gases by hand, sharing between products, utilities of the HDA example; tried with the live engine.
+- Next / blockers: None.
 
 ## 2026-12-23 — Claude — T181
 
@@ -895,6 +919,12 @@ Template:
 - Done: Missing UNIFAC interactions come from UNIFAC 2.0 instead of zero, 140 more group assignments (D125).
 - Tests: Four cases with a gap against ChemSep's NRTL table, unchanged results without a gap, complete tables, groups by structure.
 - Next / blockers: T186.
+
+## 2026-12-23 — Claude — T186
+
+- Done: Checked correlation choices for every component, own equations per property, Property data tool (D126).
+- Tests: Vapour pressure at the boiling point, Perry's printed coefficients and values, unit factors, a flash with an entered equation, error messages, the tool.
+- Next / blockers: T187.
 
 ## Engineering backlog — ChatGPT
 

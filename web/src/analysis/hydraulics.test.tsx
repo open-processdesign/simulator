@@ -1,0 +1,35 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+import type { AnalysisResult } from "@/engine/bootstrap";
+import type { EngineClient } from "@/engine/client";
+import { EXAMPLES } from "@/examples";
+import { RunButton } from "@/results/RunButton";
+import { fakeEngine, renderWithApp } from "@/test/render";
+import { AnalysisPage } from "./AnalysisPage";
+
+const column = EXAMPLES.find((e) => e.file === "benzene-toluene-rigorous-column.opd.json")!.doc;
+const col = (unit: string, values: number[]) => ({ unit, values });
+
+it("takes the packed height from mass transfer (T159J)", async () => {
+  const result: AnalysisResult = { ok: true, issues: [], values: { diameter: { value: 2, unit: "m" }, height: { value: 4.4, unit: "m" }, mean_hetp: { value: 0.23, unit: "m" }, pressure_drop: { value: 1600, unit: "Pa" } },
+    columns: { stage: col("1", [2, 3]), flooding: col("1", [0.5, 0.7]), pressure_gradient: col("Pa/m", [300, 400]), hetp: col("m", [0.2, 0.26]),
+      gas_height: col("m", [0.15, 0.16]), liquid_height: col("m", [0.05, 0.06]), wetted_share: col("1", [0.8, 0.9]) } };
+  const calculate = vi.fn(async (..._: unknown[]) => result);
+  const simulate = async () => ({ ms: 1, result: { converged: true, issues: [], document: { ...column, results: { converged: true, streams: {}, units: {} } } } });
+  renderWithApp(<><RunButton /><AnalysisPage /></>, structuredClone(column), (): EngineClient => ({ ...fakeEngine(), simulate, calculate }) as never);
+  fireEvent.click(screen.getByRole("button", { name: "Column hydraulics" }));
+  const run = screen.getByRole("button", { name: "Run" });
+  await waitFor(() => expect(run).toBeEnabled());
+  fireEvent.click(run);
+  fireEvent.change(screen.getByLabelText("Internals"), { target: { value: "packing" } });
+  fireEvent.change(screen.getByLabelText("Height per stage"), { target: { value: "rates" } });
+  expect(screen.queryByRole("textbox", { name: /HETP/ })).toBeNull();
+  fireEvent.change(screen.getByLabelText("Heavy component"), { target: { value: "toluene" } });
+  const button = screen.getByRole("button", { name: "Calculate" });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  expect(await screen.findByRole("img", { name: "Heights along the column" })).toBeInTheDocument();
+  const sent = calculate.mock.calls[0][2] as Record<string, unknown>;
+  expect(sent).toMatchObject({ internals: "packing", height_from: "rates", packing_size: 0.025, critical_tension: 0.061, heavy: "toluene" });
+  expect(sent).not.toHaveProperty("light");
+});

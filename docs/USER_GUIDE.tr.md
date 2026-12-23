@@ -56,14 +56,15 @@ Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; 
 ## 6. Analiz
 Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu doldurun ve **Hesapla**'ya basın. Her sonucun sayıları **Tablo ve CSV** altındadır.
 - **Karışım:** ikili faz diyagramları, faz zarfı, kalıntı eğrileri, ekstraksiyon kademeleriyle sıvı–sıvı üçgeni, ölçülmüş VLE verisine ikili parametre uydurma ve ASTM D86 veya TBP eğrisinden petrol kesimleri (besleme bileşimiyle birlikte akış şemasına eklenebilir).
-- **Ekipman:** McCabe–Thiele, raf ve dolgu hidroliği (ikisi de çözülmüş kolon ister), evaporatörler, emniyet vanaları (akış veya yangın) ve depolama tankları.
+- **Ekipman:** McCabe–Thiele, raf ve dolgu hidroliği (ikisi de çözülmüş kolon ister; dolgu yüksekliği girdiğiniz HETP'den veya kütle transferinden gelir), evaporatörler, emniyet vanaları (akış veya yangın) ve depolama tankları.
 - **Kesikli işlem:** kesikli reaktör ve basit kesikli damıtma.
 - **Çalışmalar:** duyarlılık, tasarım hedefleri, formüller ve optimizasyon. Akış şemasına kaydedilir ve her çalıştırmada hesaplanır. Önce akış şemasını bir kez çalıştırın; sonuçları ondan sonra seçilebilir.
 - **Belirsizlik:** girdileri belirsizlik aralıklarından seçer, akış şemasını her örnek için çözer, sonuçların yayılımını ve hangi girdinin etkili olduğunu gösterir. Akış şemanız değişmez.
 - **Havalı soğutucu ve fırın:** çözülmüş akış şemasından bir ısıtıcı/soğutucu seçin. Havalı soğutucu kanatlı boru alanını, hava debisini ve fan gücünü; fırın yakıtı, havayı, verimi, alev sıcaklığını ve CO₂ salımını verir.
 - **Membran ve adsorpsiyon kolonu:** bir gaz akımı seçin. Membran her bileşen için geçirgenlik ister; alanı, süzüntüyü ve kalıntıyı verir. Adsorpsiyon kolonu Langmuir izotermi ve kütle aktarım katsayısı ister; kaçış eğrisini ve süresini verir.
 - **Katılar:** kristalizör (verim ve kristal boyutu), filtre (alan veya süre), kesikli kurutucu (kuruma süresi) ve siklon (boyut, verim, basınç düşüşü). Yalnızca siklon çözülmüş bir gaz akımı ister; ötekiler girdiğiniz sayılarla çalışır.
-- **Yardımcı akışkan ve maliyet:** her ısı yükü için buhar, soğutma ve elektrik, yıllık maliyet ve CO₂ ile ekipman maliyeti. Bir düğme toplamları Sonuçlar'daki proje ekonomisine aktarır.
+- **PID kontrol döngüsü:** prosesi kazancı, zaman sabitleri ve ölü zamanıyla tanımlayın, bir ayar kuralı seçin veya kendi değerlerinizi girin; kararlılık paylarını ve ayar noktası ya da yük basamağına yanıtı görün.
+- **Yardımcı akışkan ve maliyet:** her ısı yükü için buhar, soğutma ve elektrik, yıllık maliyet ve CO₂ ile ekipman maliyeti. Bir düğme toplamları Sonuçlar'daki proje ekonomisine aktarır. **Karbon ayak izi**, beslemeler için girdiğiniz değerleri, yardımcı akışkanları ve yakılan veya salınan çıkışları toplar; ürünün kilogramı başına verir.
 - **Öğrenme:** kısa dersler: tahmin et, kontrol et, karşılaştır.
 
 ## Birimler ve dil
@@ -89,6 +90,8 @@ Besleme, ürün, karıştırıcı, ayırıcı, flaş, ısıtıcı/soğutucu, ıs
 **Denge reaktörü.** Tepkime fazını seçin (gaz veya sıvı). K oluşum verilerinden ya da kendi korelasyonunuzdan (ln K = a + b/T + c·ln T, ör. bir makaleden) gelir. Sıvı fazda aktiflikler saf sıvıya göre x·γ'dır; polar karışımlar için NRTL veya UNIQUAC kullanın. Örnek: *MTBE synthesis*.
 
 **Gövde-boru geometrisi.** Isı değiştiricinin yan panelinde *Gövde-boru geometrisi*ni açın; boru sayısı, geçiş, pitch, gövde çapı, şaşırtma aralığı ve kirlilik değerlerini girin. Kern yöntemi film katsayılarını, U'yu, alanı ve iki basınç düşümünü verir (siz vermediyseniz çıkışlara uygulanır). Değiştiriciyi değerlendirmek için ısıl spesifikasyonu boş bırakın; fazla tasarımı görmek için çıkış sıcaklığı veya görev verin. Örnek: *Toluene cooler*.
+
+**Akış yönü.** Isı değiştirici, ayarlarında *Paralel akım* seçilmedikçe ters akımlıdır. Paralel akım tek boru geçişi ister ve soğuk çıkış sıcak çıkıştan daha sıcak olamaz.
 
 **Isı değiştirici bölgeleri.** Değiştirici görevini bölgelere ayırır (varsayılan 10, yan panel → *Bölge analizi*) ve içindeki her kabarcık/çiğ noktasına bir bölge sınırı ekler. UA bölgelerin toplamıdır, *en küçük yaklaşma* iç pinch noktasıdır; Sonuçlar sayfası T–Q ısı eğrilerini çizer. Uçlar sorunsuz görünse bile değiştiricinin içindeki sıcaklık kesişmesi bildirilir. Örnek: *Steam-heated vaporizer*.
 

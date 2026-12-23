@@ -31,12 +31,27 @@ export interface UserProperties {
   joback_groups?: Record<string, number>;
 }
 
+export type CorrelatedProperty = "vapor_pressure" | "heat_of_vaporization" | "gas_heat_capacity" | "liquid_heat_capacity" | "liquid_density"
+  | "liquid_viscosity" | "gas_viscosity" | "liquid_conductivity" | "gas_conductivity" | "surface_tension";
+
+/** An entered temperature equation: factor × equation(T in K) in SI units, molar basis (T186). */
+export interface PropertyCorrelation {
+  property: CorrelatedProperty;
+  equation: string;
+  coefficients: number[];
+  factor?: number;
+  T_min: number;
+  T_max: number;
+  reference?: string;
+}
+
 export interface Component {
   id: string;
   name: string;
   cas?: string;
   petroleum?: PetroleumProperties;
   user?: UserProperties;
+  correlations?: PropertyCorrelation[];
   formula?: string;
 }
 

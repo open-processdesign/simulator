@@ -194,15 +194,17 @@ Visual redesign tasks are kept separately, from T160.
 | T159B2 | **Solid phase in the format.** Solids in streams, so that these units can stand in a flowsheet. Needs a format decision and new drawings (look approval). | T159B | todo |
 | T159C | **Membranes and adsorption.** Gas permeation module and fixed-bed breakthrough as tools of the Analysis view. Reverse osmosis and regeneration are not included. | – | done |
 | T159D | **More heat equipment.** Air cooler and fired heater as tools of the Analysis view; co-current flow in the heat exchanger (`options.flow`). | – | done |
-| T159D2 | **Flow direction in the app.** A choice for `options.flow` in the exchanger's properties; its look needs Berkay's approval. | T159D | todo |
+| T159D2 | **Flow direction in the app.** A choice for `options.flow` in the exchanger's properties; its look needs Berkay's approval. | T159D | done |
 | T159E | **Storage tanks and relief valve sizing.** Two tools of the Analysis view; the roof and orifice are chosen by rule. | T118 | done |
-| T159F | **Dynamic simulation** with hold-ups and PID control. | T151 | todo |
+| T159F | **PID control loop.** Tuning rules, stability margins and the step response as a tool of the Analysis view. | T151 | done |
+| T159F2 | **Dynamic flowsheet** with hold-ups and controllers between units. | T159F | todo |
 | T159G | **Electrolytes.** Now T187. | T147 | moved |
 | T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo |
-| T159I | **Uncertainty and life-cycle assessment.** Split into T159I1 and T159I2. | T153, T155 | wip (Claude) |
+| T159I | **Uncertainty and life-cycle assessment.** Split into T159I1 and T159I2. | T153, T155 | done |
 | T159I1 | **Uncertainty.** Monte Carlo with Latin hypercube sampling and rank correlation, in the Analysis view. | T155 | done |
-| T159I2 | **Life-cycle assessment.** Needs open emission data for feeds; utilities already report CO₂ (T153). | T153 | todo |
-| T159J | **Rate-based columns.** | T156A | todo |
+| T159I2 | **Carbon footprint.** Greenhouse gases of a solved flowsheet, cradle to gate, per kilogram of product. Footprints of the feeds are entered; other impact categories need inventory data. | T153 | done |
+| T159J | **Packed height from mass transfer.** HETP of every stage of a solved column from film coefficients, in the hydraulics tool. | T156A | done |
+| T159J2 | **Rate-based column solver** with film equations instead of ideal stages. | T159J | todo |
 | T159K | **Command line and Python package,** user-written unit operations. Split into T159K1 and T159K2. | – | wip (Claude) |
 | T159K1 | **Command line.** `opd solve` and `opd check`, and installation with pip from the repository. | – | done |
 | T159K2 | **User-written unit operations.** Python only at first: code in a shared file must not run in someone's browser without a decision on safety. | T159K1 | todo |
@@ -241,7 +243,7 @@ Open data only: every table states its source and licence. New panels need the m
 | T183 | **Henry constants 2023.** Sander's 2023 compilation; the panel is T147B. | T147A | done (Claude) |
 | T184 | **Formation data.** Missing enthalpies and Gibbs energies of formation, measured or estimated, with their source. | – | done (Claude) |
 | T185 | **UNIFAC gaps.** Missing groups of components and missing interactions between groups, original and Dortmund. | – | done (Claude) |
-| T186 | **Property correlations.** Equations of the DIPPR type for vapour pressure, heat capacity, density, viscosity and the rest, from open tables or entered. | T149A | todo (Claude) |
+| T186 | **Property correlations.** Equations of the DIPPR type for vapour pressure, heat capacity, density, viscosity and the rest, from open tables or entered. | T149A | done (Claude) |
 | T187 | **Electrolytes.** Ion database and an activity model for salt solutions (was T159G). | – | todo (Claude) |
 | T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). | T180 | todo (Claude) |
 
@@ -249,7 +251,7 @@ Open data only: every table states its source and licence. New panels need the m
 
 Planning entry by ChatGPT. IDs preserve the proposed numbering. Existing assignments and phase gates still apply. A **linked** row is an index entry only. Track implementation under the referenced task. T192 retains the reopening condition of T110b. Before implementation, check existing capabilities and scope each extension to the remaining gap.
 
-Recommended sequence after T186–T188: model comparison (T199), validation and data quality (T315, T314), specification and convergence checks (T291, T296), rate-based columns (T159J), piping and pumps, detailed equipment design, dynamics and control, energy integration and exergy, P&ID and reports, simultaneous solving, then extensions and the assistant. Take prerequisite work first.
+Recommended sequence after T186–T188: model comparison (T199), validation and data quality (T315, T314), specification and convergence checks (T291, T296), rate-based columns (T159J2), piping and pumps, detailed equipment design, dynamics and control, energy integration and exergy, P&ID and reports, simultaneous solving, then extensions and the assistant. Take prerequisite work first.
 
 For every reference dataset, record units, source, redistribution rights, version, validity range and measured or estimated status. Validate numerical additions against independent cases. Mechanical and safety outputs require review against applicable standards.
 
@@ -286,7 +288,7 @@ For every reference dataset, record units, source, redistribution rights, versio
 | T210 | Extend air cooler analysis to flowsheet equipment. | T159D | todo |
 | T211 | Column internals and detailed tray geometry. | T156 | todo |
 | T212 | Packed column design with packing-specific correlations. | T299 | todo |
-| T213 | Rate-based distillation and absorption. | T159J | linked |
+| T213 | Rate-based distillation and absorption. | T159J2 | linked |
 | T214 | Agitator power and motor sizing. | – | todo |
 | T215 | Vacuum systems and ejector performance. | – | todo |
 | T216 | Cooling tower heat and water balances. | – | todo |
@@ -313,8 +315,8 @@ For every reference dataset, record units, source, redistribution rights, versio
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T230 | Dynamic flowsheet solver with material and energy inventories. | T159F | linked |
-| T231 | PID controllers and integration into the dynamic flowsheet. | T159F | linked |
+| T230 | Dynamic flowsheet solver with material and energy inventories. | T159F2 | linked |
+| T231 | PID controllers and integration into the dynamic flowsheet. | T159F2 | linked |
 | T232 | Cascade control with nested loops. | T231 | todo |
 | T233 | Feedforward control with measured disturbances. | T231 | todo |
 | T234 | Split-range control with actuator limits. | T231 | todo |

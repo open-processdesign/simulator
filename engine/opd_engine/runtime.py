@@ -234,6 +234,30 @@ def solids_json(doc_json: str, request_json: str) -> str:
     return json.dumps(solids(json.loads(doc_json), json.loads(request_json)))
 
 
+def control(request: dict[str, Any]) -> dict[str, Any]:
+    """Tuning, stability and response of a PID loop (see control.py)."""
+    from . import control as module
+
+    result = module.control(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def control_json(request_json: str) -> str:
+    return json.dumps(control(json.loads(request_json)))
+
+
+def footprint(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Greenhouse gases of a solved document, cradle to gate (see footprint.py)."""
+    from . import footprint as module
+
+    result = module.footprint(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def footprint_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(footprint(json.loads(doc_json), json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module
@@ -244,6 +268,18 @@ def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "ref
 
 def uncertainty_json(doc_json: str, request_json: str) -> str:
     return json.dumps(uncertainty(json.loads(doc_json), json.loads(request_json)))
+
+
+def properties(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Property correlations of one component with their sources (see property_data.py)."""
+    from . import property_data
+
+    result = property_data.properties(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def properties_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(properties(json.loads(doc_json), json.loads(request_json)))
 
 
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:

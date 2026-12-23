@@ -162,6 +162,8 @@ class DwsimAdapter:
             issues.append(_issue("engine_ignores_binary_parameters", "thermo", None,
                                  engine=self.name))
         for c in fs.components:
+            if c.correlations:
+                issues.append(_issue("correlations_engine", "component", c.id, engine=self.name))
             if c.petroleum is not None:
                 issues.append(_issue("petroleum_engine", "component", c.id, engine=self.name))
             elif c.user is not None:

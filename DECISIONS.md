@@ -255,6 +255,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D094 · 2026-12-23 · Several open processes in tabs (T171, from PR #147).** Every tab keeps its own document, undo history, selection and run; only the visible one is on the page, and the engine is shared. The editable documents are kept in this browser under `opd.documents.v1`; the single draft of earlier versions is read once. Results, histories and read-only shares are not kept. Files, examples and share links open in a new tab, so nothing is replaced; an untouched blank tab makes way. Two browser windows do not coordinate: the last one to save wins. — accepted (maintainer, 23 Dec 2026)
 
+**D117 · 2026-12-23 · Dynamics start with one control loop (T159F).** A process control course works with a transfer function, so the tool takes a gain, one or two time constants and a dead time instead of a flowsheet. Stability comes from the frequency response, not from looking at the curve. Tuning rules for one time constant get Skogestad's half rule when there are two. A dynamic flowsheet needs hold-ups in every unit and stays open as T159F2. — accepted
+
 **D120 · 2026-12-23 · k_ij of the cubic equations of state (T180).** A pair without a value in the document takes ChemSep's Peng–Robinson entry, else an estimate from E-PPR78 groups at 298.15 K; what neither covers stays 0 with a warning. SRK had no table at all. It takes the same values, converted with the relation of Jaubert and Privat (2010), which makes both equations describe the same mixture.
 - A ChemSep entry that differs from E-PPR78 by more than 0.15 is replaced. For nitrogen in n-octane its −0.40 makes the gas four times too soluble; most hydrogen pairs are as far off. The limit keeps all entries that solubility data confirm.
 - `thermo` stores zeros where the authors of E-PPR78 published no parameter. Those pairs count as missing. Its parameters were compared with the table in Clapeyron.jl: at 298.15 K only the A values matter, and they agree for every group that has a single name there. For groups with several names (e.g. cyclic CH) that table holds A = 0, apparently a fault of its own, so these A values rest on `thermo` alone.
@@ -262,6 +264,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The CHEMCAD cases (HDA, cumene) now state k_ij = 0 in the file, because that is what reproduces their stream tables.
 
 — accepted (maintainer requested the databases, 23 Dec 2026)
+
+**D118 · 2026-12-23 · The packed height comes from mass transfer after the column is solved (T159J).** The column keeps its ideal stages; the hydraulics tool turns each into a height with Onda's film coefficients and the slope of the equilibrium line. A full rate-based solver needs film equations for every component and stage, and its answer would still rest on the same correlation, so it stays open as T159J2. Diffusion coefficients are estimated (Fuller; Wilke–Chang with Vignes) for a light and a heavy component, because Onda's correlation is for one pair. Published distillation tests with 25 mm Pall rings gave about twice the calculated height for methanol and ethanol, so the tool asks for a margin and applies no hidden factor. — accepted
+
+**D119 · 2026-12-23 · Life-cycle assessment is a carbon footprint without built-in feed data (T159I2).** Footprints of chemicals differ by route and country, and the largest database, ecoinvent, is licensed, so the user enters them and a feed without a value is named instead of counted as zero. Utilities use the CO₂ factors of the utilities tool (T153), burned streams the carbon they contain, vented CH₄ and N₂O the 100-year potentials of IPCC AR6. Products share the total by mass, or one product carries all. Heat from a burned stream is not credited, because the flowsheet does not say where it goes. — accepted
 
 **D121 · 2026-12-23 · Estimated parameters of NRTL, Wilson and UNIQUAC (T181).** A pair missing from the model's ChemSep table is no longer treated as ideal when something better is known. The parameters are fitted to ln γ of the pair from, in this order: another ChemSep table (NRTL, Wilson, UNIQUAC), modified UNIFAC (Dortmund), UNIFAC. All of it comes with `thermo`; nothing was copied from a proprietary bank. The three tables cover 738 pairs; about 396,000 pairs of the component index now have a value.
 - Every estimate carries the source `estimated` and names its origin, and the run adds one note that lists the pairs. Database, literature and fitted values always come first.
@@ -295,3 +301,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The estimates of D121 use the completed tables last.
 
 — accepted (maintainer requested the data, 23 Dec 2026)
+
+**D126 · 2026-12-23 · Property correlations (T186).** `thermo` takes the first correlation of a fixed list for each property. A check over the 1,347 components of the index showed which choices are wrong. The vapour pressure at the normal boiling point was more than 5 % off 1 atm for 335 components, and more than 20 % for 125.
+- Data that contradict the boiling point give way to other data that meet it (19 components). Estimated vapour pressures use Ambrose–Walton through the boiling point (286). Data that end below the boiling point are joined with it and the critical point by one DIPPR 101 equation (59). 104 components stay more than 5 % off, because neither their data nor their boiling point can be shown to be wrong.
+- Better estimates replace the default ones for organic compounds: Rowlinson–Poling for the liquid heat capacity (median error against data 2 % instead of 10 %), DIPPR 9B for the conductivity of gases (5 % instead of 11 %), Riedel for the heat of vaporization (1.6 % instead of 2.7 %).
+- The estimated liquid viscosity (Letsou–Stiel) can be off by a factor of two at room temperature. No other open method was better overall, so it stays and the table marks it as an estimate.
+- A document can carry its own equation per property (DIPPR 100–107, 114, 116, 127, Antoine, Wagner). The DIPPR database itself is proprietary and is not included.
+- The Property data tool in the Analysis view shows the equation, source and range of every property.
+
+— accepted (maintainer requested the data, 23 Dec 2026; the tool uses the approved Analysis layout)

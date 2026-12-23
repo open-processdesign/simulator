@@ -51,7 +51,7 @@ export interface OwnComponentRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty" | "heat_equipment" | "separation" | "solids";
+export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty" | "footprint" | "heat_equipment" | "separation" | "solids" | "control" | "properties";
 
 /** `label` is set for columns whose name is not one of the engine's own. */
 export interface Column { unit: string; values: (number | null)[]; label?: string }
@@ -73,6 +73,10 @@ export interface SpreadStatistics {
   unit: string; mean: number; deviation: number; low: number; median: number; high: number; correlation: (number | null)[];
 }
 
+export interface PropertySource {
+  property: string; kind: "user" | "data" | "estimate" | "missing"; source: string; T_min: number | null; T_max: number | null; value: number | null; unit: string;
+}
+
 /** Every calculation answers with `ok` and `issues`; the other parts depend on it. */
 export interface AnalysisResult {
   ok: boolean;
@@ -84,6 +88,8 @@ export interface AnalysisResult {
   species?: string[];
   fractions?: Record<"feed" | "permeate" | "retentate" | "recovery", (number | null)[]>;
   statistics?: SpreadStatistics[];
+  /** Correlation in use for every property of a component. */
+  properties?: PropertySource[];
   valve?: { letter: string; count: number; critical: boolean | null };
   roof?: "fixed" | "floating" | "pressure";
   /** Light component of a McCabe–Thiele diagram. */
@@ -104,6 +110,9 @@ export interface AnalysisResult {
   catalogue?: Record<string, { kind: "heating" | "cooling" | "power"; price: Quantity }>;
   equipment?: EquipmentCost[];
   totals?: Values;
+  /** Carbon footprint: where it comes from and how the products share it. */
+  sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
+  products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
   cepci?: number;
   /** Phase envelope: first bubble point in the columns. */
   bubble_from?: number;
@@ -187,11 +196,14 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       solids: runtime.solids_json as (doc: string, request: string) => string,
       separation: runtime.separation_json as (doc: string, request: string) => string,
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
+      footprint: runtime.footprint_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
+      properties: runtime.properties_json as (doc: string, request: string) => string,
       safety: runtime.safety_json as (doc: string, request: string) => string,
       batch: runtime.batch_json as (doc: string, request: string) => string,
       regress: runtime.regress_json as (doc: string, request: string) => string,
       evaporator: runtime.evaporator_json as (request: string) => string,
+      control: runtime.control_json as (request: string) => string,
       assay: runtime.assay_json as (request: string) => string,
     };
   });
@@ -213,7 +225,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
       const body = JSON.stringify(request);
-      return JSON.parse(name === "evaporator" || name === "assay" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "assay" || name === "control" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {
       return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];

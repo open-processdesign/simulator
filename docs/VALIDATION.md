@@ -185,6 +185,8 @@ all three outlets and checks closure for every component.
 | HX zones, isothermal condensing side | Classic LMTD is exact for a constant hot temperature | UA | 0.5 % | `test_heat_exchanger_zones.py::test_isothermal_condensing_side_matches_lmtd` |
 | HX zones, desuperheat–condense–subcool | Grid independence (1 zone + phase boundaries vs 100 zones) | UA | 0.2 % | `test_phase_change_zoned_ua_is_grid_independent…` |
 | HX, co-current | ε–NTU relation for parallel flow (Kays and London), nitrogen on both sides | effectiveness at NTU 0.5, 1.5, 4 | 0.003 abs. | `test_heat_exchanger_co_current.py` |
+| Packing, mass transfer | Onda et al. (1968) for SO₂, air and water on 38 mm saddles, by hand | wetted area, k_L, k_G | 0.1 % | `test_mass_transfer.py::test_onda` |
+| Packing, distillation | Rejl et al. (2006): methanol–ethanol, 25 mm Pall rings, HETP 0.39–0.47 m | HETP | calculated value is 40–60 % of the measured one | `test_mass_transfer.py::test_distillation_is_optimistic` |
 | Membrane, well mixed | Geankoplis, example 13.4-1 (oxygen from air, stage cut 0.2) | y, x; area | 5e-4; 0.5 % | `test_separation.py::test_mixed_module_matches_geankoplis` |
 | Adsorber, linear isotherm | Exact solution of Anzelius for N = 2, 20 and 150 | c/c₀ at the outlet | 0.002 abs. | `test_separation.py::test_linear_isotherm_matches_the_exact_solution` |
 | Crystalliser, filter, dryer | Geankoplis, examples 12.11-1, 14.2-2 and 9.6-3 | crystals; time; wet bulb and rate | 0.2 %; 1 %; 0.3 K and 1 % | `test_solids.py` |

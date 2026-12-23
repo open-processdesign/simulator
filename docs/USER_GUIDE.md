@@ -56,14 +56,15 @@ The table shows the binary parameters and where they come from (database, your v
 ## 6. Analysis
 Calculations beside the flowsheet. Pick a tool on the left, fill in the form and press **Calculate**. Every answer has its numbers under **Table and CSV**.
 - **Mixture:** phase diagrams of a pair, phase envelope, residue curves, liquid–liquid triangle with extraction stages, fitting binary parameters to measured VLE data, and petroleum cuts from an ASTM D86 or TBP curve, which can be added to the flowsheet with the feed composition.
-- **Equipment:** McCabe–Thiele, tray and packing hydraulics (both need a solved column), evaporators, relief valves (flow or fire) and storage tanks.
+- **Equipment:** McCabe–Thiele, tray and packing hydraulics (both need a solved column; the packed height comes from your HETP or from mass transfer), evaporators, relief valves (flow or fire) and storage tanks.
 - **Batch:** batch reactor and simple batch distillation.
 - **Studies:** sensitivity, design targets, formulas and optimisation. They are saved in the flowsheet and calculated with every run. Run the flowsheet once first; its results can then be chosen.
 - **Uncertainty:** draws inputs from their uncertain ranges, solves the flowsheet for every sample and shows the spread of the results and which input matters. Your flowsheet is not changed.
 - **Air cooler and fired heater:** choose a heater of the solved flowsheet. The air cooler gives the finned-tube area, air flow and fan power; the fired heater gives fuel, air, efficiency, flame temperature and CO₂.
 - **Membrane and adsorption column:** choose a gas stream. The membrane needs a permeance for every component and gives the area, permeate and retentate; the adsorption column needs a Langmuir isotherm and a mass transfer coefficient and gives the breakthrough curve and time.
 - **Solids:** a crystalliser (yield and crystal size), a filter (area or time), a batch dryer (drying time) and a cyclone (size, efficiency, pressure drop). Only the cyclone needs a solved gas stream; the others work with the numbers that you type.
-- **Utilities and cost:** steam, cooling and electricity for every duty with yearly cost and CO₂, and the cost of the equipment. A button copies the totals to the project economics in Results.
+- **PID control loop:** describe a process by its gain, time constants and dead time, pick a tuning rule or type your own values, and read the stability margins and the response to a setpoint or load step.
+- **Utilities and cost:** steam, cooling and electricity for every duty with yearly cost and CO₂, and the cost of the equipment. A button copies the totals to the project economics in Results. **Carbon footprint** adds what you enter for the feeds, the utilities and burned or vented outlets, per kilogram of product.
 - **Learn:** short lessons: predict, check, compare.
 
 ## Units and language
@@ -89,6 +90,8 @@ Feed, product, mixer, splitter, flash, heater/cooler, heat exchanger, valve, pum
 **Equilibrium reactor.** Choose the reacting phase (gas or liquid). K comes from formation data, or from your own correlation ln K = a + b/T + c·ln T (e.g. from a paper). In the liquid phase, activities are x·γ against the pure liquid; use NRTL or UNIQUAC for polar mixtures. Example: *MTBE synthesis*.
 
 **Shell-and-tube geometry.** In the heat exchanger's side panel, switch on *Shell-and-tube geometry* and enter tubes, passes, pitch, shell diameter, baffle spacing and fouling. Kern's method gives the film coefficients, U, area and both pressure drops (applied to the outlets unless you give them). Leave the thermal specification empty to rate the exchanger; give an outlet temperature or duty to see the over-design. Example: *Toluene cooler*.
+
+**Flow direction.** An exchanger is counter-current unless you choose *Co-current* in its settings. Co-current needs one tube pass, and the cold outlet cannot get hotter than the hot outlet.
 
 **Heat exchanger zones.** The exchanger splits its duty into zones (default 10, side panel → *Zone analysis*) and adds a zone boundary at every bubble or dew point inside it. UA is the sum over the zones, the *minimum approach* is the internal pinch, and the Results page draws the T–Q heat curves. A temperature cross inside the exchanger is reported even when both ends look fine. Example: *Steam-heated vaporizer*.
 

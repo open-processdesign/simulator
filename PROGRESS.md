@@ -594,7 +594,7 @@ Template:
 ## 2026-12-07 — ChatGPT — T138
 
 - Added a browser UI regression that imports the shipped flash assignment through File → Open and checks its two results using a stub with reference-solver outputs. Seven assignment UI tests passed locally.
-- Next / blockers: Review #120. The reference solver is checked separately by the classroom assignment engine test.
+- Next / blockers: none. Reviewed and merged by Claude on 23 Dec 2026 after updating the branch to the redesigned workspace; the test still passes.
 
 ## 2026-12-07 — ChatGPT — T137
 

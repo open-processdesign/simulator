@@ -510,7 +510,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
-**D160 · 2026-12-23 · Bell–Delaware details and tube vibration (T208).** A shell-and-tube tool in the Analysis view (`shell_tube.py`), separate from the flowsheet unit:
+**D210 · 2026-12-23 · Bell–Delaware details and tube vibration (T208).** A shell-and-tube tool in the Analysis view (`shell_tube.py`), separate from the flowsheet unit:
 - Leakage, bypass and window geometry from the shell, tube and baffle dimensions by Taborek's equations (HEDH §3.3.5). Defaults: shell–baffle clearance from TEMA RCB-4.3 and tube–baffle hole clearance from TEMA RCB-4.2 (both through `ht`), shell–bundle clearance 15 mm (fixed tubesheet).
 - Heat transfer: Žukauskas ideal bank with J_c, J_l, J_b, J_r from `ht` (Bell's charts), equal baffle spacing. Pressure drop: Žukauskas ideal bank, Taborek's R_l and R_b, window and end zones; nozzles excluded.
 - Vibration screening: pinned spans of one and two baffle spacings, hydrodynamic mass after Blevins, Connors' criterion (K = 3.0, damping ratio 1 % by default) with a warning above half the critical velocity, vortex shedding (St = 0.2) within 20 % of the natural frequency, and TEMA's maximum unsupported span. Gas acoustic resonance is not checked.
@@ -518,7 +518,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
-**D161 · 2026-12-23 · Vacuum systems (T215).** A Vacuum system tool in the Analysis view (`vacuum.py`):
+**D211 · 2026-12-23 · Vacuum systems (T215).** A Vacuum system tool in the Analysis view (`vacuum.py`):
 - Air leakage by the four estimates in `fluids` (HEI 2633, Seider, Ryans and Croll, Coker after Worthington), all shown because they differ widely; the chosen one sets the load. Seider's first constant reads 0.0298 in the printed equation and 0.0289 in `fluids`' code; the code is used.
 - Process gas is added; the gas can leave saturated with water at the suction temperature (IAPWS-95, Dalton's law).
 - Pump-down at a constant speed with the air leak throughput, t = (V/S) ln((P0 − Q/S)/(P − Q/S)) (O'Hanlon); a warning when the speed cannot hold the pressure.
@@ -527,18 +527,18 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
-**D162 · 2026-12-23 · Data reconciliation (T292).** A Data reconciliation tool in the Reliability group (`reconcile.py`):
+**D212 · 2026-12-23 · Data reconciliation (T292).** A Data reconciliation tool in the Reliability group (`reconcile.py`):
 - Variables are stream mass flows and the heat plus work each unit takes in. Every unit other than feeds and products gives a mass balance and, optionally, an energy balance with each stream's enthalpy per kg held at the last run, which keeps the problem linear. A unit with neither duty nor power in the run is adiabatic.
 - Weighted least squares with unmeasured variables by Crowe's projection; reconciled values, their standard deviations, the global χ² test and the measurement test (Narasimhan and Jordache, 2000). Redundancy of measurements and observability of unmeasured variables are reported.
 - Component balances and nonlinear (bilinear) reconciliation are not done.
 
 — Claude, 23 Dec 2026
 
-**D163 · 2026-12-23 · Water pinch (T256).** A Water pinch tool in the costs group (`water_pinch.py`): the limiting composite curve of Wang and Smith (1994) for fixed-load operations with one contaminant. The fresh water target is the largest cumulative load over (C − C_w) at the curve's concentrations, which also gives the pinch; waste water equals fresh water with no losses. The tool starts from their first example (90 t/h against 112.5 t/h, pinch 100 ppm), which the tests reproduce. Inputs are in kg/h and ppm on screen and SI in the engine. Regeneration, several contaminants and fixed-flow operations (water cascade analysis) are left for later.
+**D213 · 2026-12-23 · Water pinch (T256).** A Water pinch tool in the costs group (`water_pinch.py`): the limiting composite curve of Wang and Smith (1994) for fixed-load operations with one contaminant. The fresh water target is the largest cumulative load over (C − C_w) at the curve's concentrations, which also gives the pinch; waste water equals fresh water with no losses. The tool starts from their first example (90 t/h against 112.5 t/h, pinch 100 ppm), which the tests reproduce. Inputs are in kg/h and ppm on screen and SI in the engine. Regeneration, several contaminants and fixed-flow operations (water cascade analysis) are left for later.
 
 — Claude, 23 Dec 2026
 
-**D164 · 2026-12-23 · Binary diffusion coefficients (T198).** A Diffusion coefficients tool in the Mixture group (`diffusion.py`), from correlations only (measured data are T309):
+**D214 · 2026-12-23 · Binary diffusion coefficients (T198).** A Diffusion coefficients tool in the Mixture group (`diffusion.py`), from correlations only (measured data are T309):
 - Gas: Fuller with the diffusion volumes already used for rate-based packing, and Chapman–Enskog with Neufeld's collision integral; Lennard-Jones parameters from Poling's table B-1 when listed (the other set in `chemicals`, Magalhães et al., gives very different values for CO2 and water and is not used), else from the critical point (Bird, Stewart and Lightfoot).
 - Liquid: Wilke–Chang at infinite dilution both ways and Vignes' mean at the chosen fraction, with the pure solvent's viscosity at T; no liquid values above a critical temperature.
 - Each method is shown with its range; warnings above 10 bar, for viscous solvents and outside the liquid range.
@@ -546,7 +546,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
-**D165 · 2026-12-23 · Catalyst decay and replacement (T223, T229).** A Catalyst life tool in the Batch group (`catalyst.py`):
+**D215 · 2026-12-23 · Catalyst decay and replacement (T223, T229).** A Catalyst life tool in the Batch group (`catalyst.py`):
 - Separable decay da/dt = −k_d aⁿ with closed forms for every order (Levenspiel ch. 21, Fogler ch. 10); k_d given directly or in Arrhenius form.
 - Effect on the reactor: a first-order reaction in plug flow, X = 1 − exp(−a Da). The reactors of the flowsheet are not changed: activity is a property of the time on stream, which a steady-state run does not have.
 - Replacement: the cycle that maximises the renewal-reward gain per unit time, [v F ∫X dt − C_cat − C_stop]/(t_c + t_s), bounded by the life to a minimum conversion when one is given.

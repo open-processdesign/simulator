@@ -1,4 +1,4 @@
-"""HAZOP worksheet prompts and review tracking (T264).
+"""HAZOP worksheet prompts, review tracking and risk classification (T264–T265).
 
 The prompts follow the guide-word approach of IEC 61882. The module never invents
 causes, consequences or safeguards. The OPD table uses no/reverse where absence
@@ -18,7 +18,21 @@ Row IDs and action IDs are each unique across the worksheet. The summary counts
 all document nodes, keyed by `kind:id` in `rows_by_node`. Review is complete when
 there is at least one node, all nodes are covered, every row is reviewed or
 closed, and there are no findings. Reviewed rows may still have open actions.
-`risk_rating` is reserved for T265.
+
+An optional request `risk_matrix` has nonempty `severity`, `likelihood` and
+`classes` lists of {id, label} records, ordered from lowest to highest.
+Its `cells` array has one row per severity and one class ID per likelihood.
+IDs are unique within each list. Adjacent cells are checked in both directions
+of increasing rank, which suffices to check monotonicity on the whole grid.
+`example_risk_matrix()` uses an illustrative rank-sum rule devised for OPD.
+Each organisation must replace the example with its own approved matrix.
+
+With a matrix, each worksheet row can supply `risk_rating.before` and/or
+`risk_rating.after` as {severity, likelihood} IDs. Missing stages are counted
+separately. The optional request `highest_tolerable_class` is inclusive.
+An after rating is worse when its class rises or, within the same class,
+either coordinate rises while the other stays level or rises. The risk
+summary classifies entered ratings and uses ordinal ranks throughout.
 """
 
 from __future__ import annotations
@@ -103,6 +117,123 @@ def _failure(error: ValueError) -> dict[str, Any]:
         Severity.ERROR, "invalid_option", "issues.invalid_option",
         params={"target": "HAZOP", "option": str(error)},
     ))]}
+
+
+def example_risk_matrix() -> dict[str, Any]:
+    """Return a neutral example to replace before organisational use.
+
+    Sum the two ranks (1–5 each). Sums 2–4 give C1, 5–7 give C2, and 8–10 give C3.
+    """
+    return {
+        "example": True,
+        "severity": [{"id": f"S{rank}", "label": f"S{rank}"} for rank in range(1, 6)],
+        "likelihood": [{"id": f"L{rank}", "label": f"L{rank}"} for rank in range(1, 6)],
+        "classes": [{"id": f"C{rank}", "label": f"C{rank}"} for rank in range(1, 4)],
+        "cells": [[f"C{(severity + likelihood - 2) // 3 + 1}" for likelihood in range(1, 6)]
+                  for severity in range(1, 6)],
+    }
+
+
+def _ranks(matrix: dict[str, Any], field: str) -> dict[str, int]:
+    path = f"risk_matrix.{field}"
+    levels = _array(matrix.get(field), path)
+    if not levels:
+        raise ValueError(path)
+    ranks = {}
+    for index, level in enumerate(levels):
+        item_path = f"{path}[{index}]"
+        level = _record(level, item_path)
+        level_id = _text(level.get("id"), f"{item_path}.id")
+        _text(level.get("label"), f"{item_path}.label")
+        if level_id in ranks:
+            raise ValueError(f"{item_path}.id")
+        ranks[level_id] = index
+    return ranks
+
+
+def _risk_summary(request: dict[str, Any]) -> dict[str, Any]:
+    matrix = _record(request["risk_matrix"], "risk_matrix")
+    severity = _ranks(matrix, "severity")
+    likelihood = _ranks(matrix, "likelihood")
+    classes = _ranks(matrix, "classes")
+    cells = _array(matrix.get("cells"), "risk_matrix.cells")
+    if len(cells) != len(severity):
+        raise ValueError("risk_matrix.cells")
+    for i, line in enumerate(cells):
+        path = f"risk_matrix.cells[{i}]"
+        if len(_array(line, path)) != len(likelihood):
+            raise ValueError(path)
+        for j, value in enumerate(line):
+            cell_path = f"{path}[{j}]"
+            if _text(value, cell_path) not in classes:
+                raise ValueError(cell_path)
+
+    findings = []
+    severity_ids, likelihood_ids = list(severity), list(likelihood)
+    for i, severity_id in enumerate(severity_ids):
+        for j, likelihood_id in enumerate(likelihood_ids):
+            current = cells[i][j]
+            for axis, k, l in (("severity", i + 1, j), ("likelihood", i, j + 1)):
+                if k >= len(severity) or l >= len(likelihood):
+                    continue
+                higher = cells[k][l]
+                if classes[higher] < classes[current]:
+                    findings.append({
+                        "check": "non_monotonic_matrix", "axis": axis,
+                        "lower": {"severity": severity_id, "likelihood": likelihood_id, "class": current},
+                        "higher": {"severity": severity_ids[k], "likelihood": likelihood_ids[l], "class": higher},
+                    })
+    if findings:
+        return {**_failure(ValueError("risk_matrix.cells")), "findings": findings}
+
+    limit = None
+    if "highest_tolerable_class" in request:
+        limit = _text(request["highest_tolerable_class"], "highest_tolerable_class")
+        if limit not in classes:
+            raise ValueError("highest_tolerable_class")
+    stages = ("before", "after")
+    by_class = {stage: dict.fromkeys(classes, 0) for stage in stages}
+    by_cell = {stage: {s: dict.fromkeys(likelihood, 0) for s in severity} for stage in stages}
+    unrated = {stage: [] for stage in stages}
+    ratings, above_tolerance = [], []
+    for index, row in enumerate(request["rows"]):
+        ref = {"row_id": row["id"], "row_index": index}
+        path = f"rows[{index}].risk_rating"
+        value = row.get("risk_rating")
+        value = {} if value is None else _record(value, path)
+        rated = {}
+        for stage in stages:
+            stage_path = f"{path}.{stage}"
+            pair = value.get(stage)
+            if pair is None:
+                unrated[stage].append(ref)
+                rated[stage] = None
+                continue
+            pair = _record(pair, stage_path)
+            s = _text(pair.get("severity"), f"{stage_path}.severity")
+            l = _text(pair.get("likelihood"), f"{stage_path}.likelihood")
+            if s not in severity:
+                raise ValueError(f"{stage_path}.severity")
+            if l not in likelihood:
+                raise ValueError(f"{stage_path}.likelihood")
+            class_id = cells[severity[s]][likelihood[l]]
+            rated[stage] = {"severity": s, "likelihood": l, "class": class_id}
+            by_class[stage][class_id] += 1
+            by_cell[stage][s][l] += 1
+        ratings.append({**ref, **rated})
+        before, after = rated["before"], rated["after"]
+        if after is not None and limit is not None and classes[after["class"]] > classes[limit]:
+            above_tolerance.append({**ref, "class": after["class"]})
+        if before is not None and after is not None:
+            class_change = classes[after["class"]] - classes[before["class"]]
+            ds = severity[after["severity"]] - severity[before["severity"]]
+            dl = likelihood[after["likelihood"]] - likelihood[before["likelihood"]]
+            if class_change > 0 or (class_change == 0 and min(ds, dl) >= 0 and max(ds, dl) > 0):
+                findings.append({"check": "risk_worsened", **ref, "before": before, "after": after})
+    return {"ok": True, "findings": findings, "risk": {
+        "ratings": ratings, "counts_by_class": by_class, "counts_by_cell": by_cell,
+        "unrated_rows": unrated, "above_tolerance": above_tolerance, "highest_tolerable_class": limit,
+    }}
 
 
 def hazop_template(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
@@ -202,8 +333,15 @@ def hazop(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
                 elif completion is None:
                     findings.append({"check": "missing_completion_date", **action_ref})
 
+        risk = {}
+        if "risk_matrix" in request:
+            checked = _risk_summary(request)
+            if not checked["ok"]:
+                return checked
+            findings.extend(checked["findings"])
+            risk["risk"] = checked["risk"]
         uncovered = [{"kind": kind, "id": node_id} for (kind, node_id), count in by_node.items() if count == 0]
-        return {"ok": True, "issues": [], "findings": findings, "summary": {
+        return {"ok": True, "issues": [], "findings": findings, **risk, "summary": {
             "as_of": as_of.isoformat(), "rows_by_status": by_status,
             "rows_by_node": {f"{kind}:{node_id}": count for (kind, node_id), count in by_node.items()},
             "open_actions": open_actions, "overdue_actions": overdue_actions, "nodes_without_rows": uncovered,

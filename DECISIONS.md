@@ -363,6 +363,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 23 Dec 2026)
 
+**D143 · 2026-12-23 · HAZOP risk matrix conventions (T265).** The lists define increasing severity, likelihood, and class rank. Every severity row contains one class ID per likelihood, and any adjacent decrease invalidates the matrix.
+
+- Count before and after ratings separately, with row IDs and indexes for missing stages and findings. Compare after ratings against the inclusive tolerance only when the caller supplies a class.
+- Flag a higher after class or a worsening coordinate with no improving coordinate at the same class. Report tolerance exceedances independently of worksheet review completion.
+- The illustrative 5 by 5 matrix groups the sums of ranks 1 through 5 into 2–4, 5–7, and 8–10. Each organisation supplies its own matrix for use.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
 **D136 · 2026-12-23 · Stream exergy reference environment (T251).**
 - The defaults are 298.15 K, 101325 Pa, NASA's dry-air composition including Ar, and 50% relative humidity. Water partial pressure follows IAPWS-IF97.
 - A flash at the reference temperature and pressure supplies the enthalpy and entropy for physical exergy and fugacities for chemical exergy. The IDEAL liquid uses Raoult's law. IAPWS97 uses saturation pressure for liquid water, neglecting the pressure correction, and pressure for water vapour.

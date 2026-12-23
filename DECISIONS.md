@@ -472,5 +472,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - `runtime.exergy` runs the balance and the stream exergy in one call and returns them under `exergy`, so the names `units`, `streams` and `totals` of other tools keep their meaning. The per-component chemical values stay in the engine; the app shows physical, chemical and total exergy per stream.
 - The tool sends the environment (T₀, P₀, relative humidity), the utility approach, the fate of each outlet and only the boundary temperatures that were entered; every other duty uses the utility that the Utilities tool would choose.
 - Units are listed by destroyed exergy, largest first, with their share of the total, because that is the question the analysis answers.
+**D151 · 2026-12-23 · Plate heat exchanger (T209).** A tool of the Analysis view, not a flowsheet unit: it sizes a gasketed chevron-plate exchanger for a solved two-stream `heat_exchanger`, so the flowsheet keeps one exchanger model and the plate design can be compared with the shell-and-tube one.
+- Martin (1996, 1999 form) for friction and heat transfer as coded in `fluids` and `ht`; ports cost 1.4 velocity heads; one pass, counter-current, channels split as evenly as possible.
+- Sizing takes the fewest plates for which U·A reaches the zoned UA of the solved heat curves and both pressure drops stay under a limit (100 kPa by default). Without the limit the duty alone gives a few plates at absurd velocities and pressure drops.
+- Phase change on either side is refused rather than treated with single-phase correlations. Warnings outside Re 200–10 000 (Martin's data) and channel velocities 0.1–1 m/s.
+- Issue codes carry the side in their name (`…_hot`, `…_cold`) because issue parameters are shown untranslated.
 
 — Claude, 23 Dec 2026

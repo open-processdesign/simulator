@@ -39,11 +39,12 @@ import { Electrolytes } from "./ElectrolyteTool";
 import { Uncertainty } from "./Uncertainty";
 import { ValidationCenter } from "./ValidationCenter";
 import { ExergyTool } from "./ExergyTool";
+import { AirCooler, FiredHeater, PlateExchanger } from "./HeatTools";
 
 /** Calculations beside the flowsheet (T141 and later): a list of tools, inputs, then the result. */
 const GROUPS = [
   { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, assay: AssayTool } },
-  { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, pipeline: PipeLine, pump: PumpCurve, network: PipeNetwork, economic_pipe: EconomicDiameter } },
+  { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, pipeline: PipeLine, pump: PumpCurve, network: PipeNetwork, economic_pipe: EconomicDiameter, plate: PlateExchanger } },
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },

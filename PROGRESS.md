@@ -1177,3 +1177,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: Exergy analysis tool in the Analysis view: environment, outlet fates and boundary temperatures in; exergy in, products, losses, destruction, efficiency, the balance of each unit, heat transfers and stream exergy out (D150). The engine work was already merged.
 - Tests: the runtime answer against `exergy_balance` and `exergy` on the solved benzene–toluene column and two bad requests; the tool's request and results in the app.
 - Next / blockers: step 7 of the order of work (T208–T219).
+## 2026-12-23 — Claude — T209
+
+- Done: `plate_exchanger.py` and the Plate heat exchanger tool: number of chevron plates, area, U, over-design and the velocity, Reynolds number, film coefficient and pressure drops of both sides for a solved two-stream exchanger (D151).
+- Tests: Martin's friction factor against the Darcy form of the 1996 paper, film coefficient and pressure drops by hand, channel split, the toluene cooler (same zoned UA as the solver, fewest plates, one plate fewer fails, fouling and a stricter limit need more plates), phase change refused, bad requests; the tool in the app.
+- Next / blockers: T214 (agitator power), T215 (vacuum), T216 (cooling tower), T218 (pressure vessel).

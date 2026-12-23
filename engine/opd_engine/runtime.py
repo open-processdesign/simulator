@@ -373,6 +373,18 @@ def exergy_json(doc_json: str, request_json: str) -> str:
     return json.dumps(exergy(json.loads(doc_json), json.loads(request_json)))
 
 
+def plate_exchanger(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Plate heat exchanger for a solved two-stream exchanger (see plate_exchanger.py)."""
+    from . import plate_exchanger as module
+
+    result = module.plate_exchanger(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def plate_exchanger_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(plate_exchanger(json.loads(doc_json), json.loads(request_json)))
+
+
 def footprint(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Greenhouse gases of a solved document, cradle to gate (see footprint.py)."""
     from . import footprint as module

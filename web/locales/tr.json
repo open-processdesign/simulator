@@ -73,7 +73,6 @@
     "electrolyte_no_solid": "Bu sıcaklıklar arasında ve 40 mol/kg değerine kadar, çözünürlüğü bilinen bir katı bulunamadı.",
     "no_saft_parameters": "PC-SAFT'ta {{component}} için parametre yok. CPA veya Peng–Robinson gibi başka bir özellik yöntemi seçin.",
     "cpa_without_bonding": "CPA'da {{components}} için hidrojen bağı parametresi yok; bunlar Soave–Redlich–Kwong'daki gibi hesaplanır. Sıvılarında hata bekleyin; PC-SAFT'ta parametreleri olabilir.",
-
     "user_component_engine": "{{engine}} kullanıcı tanımlı bileşenleri desteklemiyor.",
     "petroleum_engine": "{{engine}} petrol kesitlerini desteklemiyor.",
     "pressure_gas_required": "{{target}} için giriş ve kompresör kademeleri arası akış tamamen gaz olmalıdır.",
@@ -81,13 +80,6 @@
     "compressor_pressure": "{{target}} için çıkış basıncı giriş basıncından düşük olamaz.",
     "pipe_liquid_required": "{{target}} için boru boyunca tek sıvı faz gereklidir.",
     "pipe_missing_properties": "{{target}} için her fazın geçerli yoğunluk ve viskozitesi gerekiyor.",
-
-
-    "pipe_pressure": "{{target}}: basınç girişten yaklaşık {{position}} m sonra sıfıra iniyor; hat bu debi için çok uzun ya da çok dar.",
-    "pipe_fitting_unknown": "“{{name}}” elemanı {{method}} tablosunda yok.",
-    "pipe_size_unknown": "Schedule {{schedule}} için {{nps}} nominal boyutunda boru yok.",
-    "pipe_geometry": "Uzunluk ve çap pozitif, pürüzlülük çaptan küçük ve yükseklik farkı hat uzunluğundan fazla olmamalı.",
-    "pipe_erosional": "{{target}}: hız, API RP 14E erozyon hızını aşıyor; aşınma ve gürültü olası.",
     "pump_curve_points": "Pompa eğrisi farklı debilerde en az üç nokta, pozitif basma yüksekliği, 0 ile 1 arasında verim ve negatif olmayan NPSH ister.",
     "pump_liquid_required": "Pompa akımı sıvı olmalı.",
     "pump_no_operating_point": "Pompa eğrisi sistem eğrisiyle kesişmiyor: sistem, eğrinin tamamında pompanın verdiğinden fazla basma yüksekliği istiyor.",

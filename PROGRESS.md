@@ -890,11 +890,23 @@ Template:
 - Tests: Burned and vented gases by hand, sharing between products, utilities of the HDA example; tried with the live engine.
 - Next / blockers: None.
 
+## 2026-12-23 — Claude — exchanger rating fix
+
+- Done: Rating an exchanger with several tube passes could end at a duty of zero without a message, for some inputs. The root search is now bounded.
+- Tests: Five flows that failed; 720 cases over flow, temperature and passes give a smooth duty.
+- Next / blockers: None.
+
 ## 2026-12-23 — Claude — T181
 
 - Done: Estimated NRTL, Wilson and UNIQUAC parameters for pairs without a table entry (D121), from the other ChemSep tables, Dortmund UNIFAC or UNIFAC. Marked in the Thermodynamics table and in one run note.
 - Tests: Three published azeotropes with each model, our formulas against `thermo`, order of the sources, two liquids for benzene and water.
 - Next / blockers: T182.
+
+## 2026-12-23 — Claude — T159F2
+
+- Done: `opd_engine/dynamics.py` and the tool Dynamic flowsheet in the Analysis view (D130).
+- Tests: One and two lags against the exact solution, second order in the step, new steady state of the HDA recycle, a controller that returns to its setpoint; tried with the live engine.
+- Next / blockers: None.
 
 ## 2026-12-23 — Claude — T182
 
@@ -912,6 +924,7 @@ Template:
 
 - Done: The maintainer's platform plan in TASKS.md and ROADMAP.md, from ChatGPT's PR #171. Rows that exist already are marked done or linked, and economics (T241–T250) is assigned to ChatGPT.
 - Tests: Documentation only; unique IDs, and every "exists" was looked up in the code or in TASKS.md.
+- PR #171 reconciliation: verified that #176 included all 133 IDs from T189 through T321 exactly once on main. Kept the reviewed statuses, dependencies and assignments.
 - Next / blockers: T315A (Claude); T241 (ChatGPT).
 
 ## 2026-12-23 — Claude — T315A, T315B

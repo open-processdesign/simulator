@@ -51,7 +51,7 @@ export interface OwnComponentRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty" | "footprint" | "heat_equipment" | "separation" | "solids" | "control" | "properties" | "electrolytes" | "benchmark";
+export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty" | "footprint" | "dynamics" | "heat_equipment" | "separation" | "solids" | "control" | "properties" | "electrolytes" | "benchmark";
 
 /** `label` is set for columns whose name is not one of the engine's own. */
 export interface Column { unit: string; values: (number | null)[]; label?: string }
@@ -96,6 +96,8 @@ export interface AnalysisResult {
   species?: string[];
   fractions?: Record<"feed" | "permeate" | "retentate" | "recovery", (number | null)[]>;
   statistics?: SpreadStatistics[];
+  /** Setpoints of the controllers of a response over time. */
+  setpoints?: number[];
   /** Correlation in use for every property of a component. */
   properties?: PropertySource[];
   valve?: { letter: string; count: number; critical: boolean | null };
@@ -209,6 +211,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       solids: runtime.solids_json as (doc: string, request: string) => string,
       separation: runtime.separation_json as (doc: string, request: string) => string,
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
+      dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,

@@ -197,7 +197,7 @@ Visual redesign tasks are kept separately, from T160.
 | T159D2 | **Flow direction in the app.** A choice for `options.flow` in the exchanger's properties; its look needs Berkay's approval. | T159D | done |
 | T159E | **Storage tanks and relief valve sizing.** Two tools of the Analysis view; the roof and orifice are chosen by rule. | T118 | done |
 | T159F | **PID control loop.** Tuning rules, stability margins and the step response as a tool of the Analysis view. | T151 | done |
-| T159F2 | **Dynamic flowsheet** with hold-ups and controllers between units. | T159F | todo |
+| T159F2 | **Dynamic flowsheet.** Response over time with hold-up in streams and PI controllers, in the Analysis view. Hold-up inside units (levels, trays) is not modelled. | T159F | done |
 | T159G | **Electrolytes.** Now T187. | T147 | moved |
 | T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo |
 | T159I | **Uncertainty and life-cycle assessment.** Split into T159I1 and T159I2. | T153, T155 | done |

@@ -6,6 +6,7 @@ import { BatchDistillation, BatchReactor } from "./BatchTools";
 import { ColumnHydraulics } from "./ColumnHydraulics";
 import { EvaporatorTool } from "./EvaporatorTool";
 import { EquipmentCosts, Utilities } from "./CostTools";
+import { Dynamics } from "./Dynamics";
 import { Footprint } from "./Footprint";
 import { Lessons } from "./Lessons";
 import { LiquidLiquid } from "./LiquidLiquid";
@@ -31,7 +32,7 @@ const GROUPS = [
   { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank } },
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
-  { key: "control", tools: { pid: PidLoop } },
+  { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, footprint: Footprint } },
   { key: "trust", tools: { validation: ValidationCenter } },

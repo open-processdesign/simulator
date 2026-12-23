@@ -672,3 +672,9 @@ Template:
 - Done: Batch reactor and simple batch distillation as an engine call.
 - Tests: Closed-form conversions, adiabatic temperature rise at constant pressure and volume against separate energy balances, the Rayleigh equation for benzene–toluene, material and heat balances, and invalid input.
 - Next / blockers: T153 utilities, engine side.
+
+## 2026-12-23 — Claude — T153A
+
+- Done: Utility selection by temperature level, consumption, annual cost and CO₂ from a solved flowsheet, as an engine call.
+- Tests: Level selection, both exchanger ends, hand calculations of steam and water flow, cost and CO₂, power and generation, a solved example, and invalid input.
+- Next / blockers: T152 ternary diagrams, engine side.

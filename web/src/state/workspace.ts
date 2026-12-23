@@ -29,6 +29,10 @@ export interface Workspace {
   dockOpen: boolean;
   dockHeight: number;
   symbolStyle: SymbolStyle;
+  /** Feeds are entered in moles or in mass; files always hold moles. */
+  feedBasis: "mole" | "mass";
+  /** Rows left out of the stream table in Results. */
+  hiddenRows: string[];
   /** Equipment family colours the user changed (#rrggbb). */
   colors: Partial<Record<Family, string>>;
 }
@@ -40,7 +44,7 @@ export const DEFAULT_WORKSPACE: Workspace = {
   dockTop: false, snap: false, map: false, leftWidth: 258, rightWidth: 336,
   overlays: ["temperature", "pressure"], names: true, grid: true,
   navOpen: true, sideTab: "inputs", dockTab: "streams", dockOpen: true, dockHeight: 210,
-  symbolStyle: DEFAULT_STYLE, colors: {},
+  symbolStyle: DEFAULT_STYLE, colors: {}, feedBasis: "mole", hiddenRows: [],
 };
 
 export function clampPanel(value: number, side: "left" | "right") {
@@ -60,6 +64,8 @@ function stored(): Workspace {
       dockTab: DOCK_TABS.includes(next.dockTab) ? next.dockTab : "streams",
       dockHeight: clampDock(Number(next.dockHeight)),
       symbolStyle: SYMBOL_STYLES.includes(next.symbolStyle) ? next.symbolStyle : DEFAULT_STYLE,
+      feedBasis: next.feedBasis === "mass" ? "mass" : "mole",
+      hiddenRows: Array.isArray(next.hiddenRows) ? next.hiddenRows : [],
       colors: next.colors && typeof next.colors === "object" ? next.colors : {},
     };
   } catch {

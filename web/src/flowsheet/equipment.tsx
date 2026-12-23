@@ -196,6 +196,8 @@ const SPLITTER_PORTS: Ports = { in: ["left", 12, 32], out1: ["right", 52, 16], o
 // ---- separators ---------------------------------------------------------------------------------
 
 const FLASH_PORTS: Ports = { in: ["left", 17, 28], vapor: ["top", 32, 4], liquid: ["bottom", 32, 57] };
+/** Component splitter: feed at mid-height, products above and below. */
+const SEPARATOR_PORTS = (left: number, top: number, bottom: number): Ports => ({ in: ["left", left, 32], top: ["top", 32, top], bottom: ["bottom", 32, bottom] });
 const DRUM_PORTS: Ports = { in: ["left", 6, 31], light_liquid: ["right", 58, 31], heavy_liquid: ["bottom", 32, 55] };
 const drumPorts = (depth: number, three: boolean, x1 = 6, top = 16): Ports => ({
   in: ["left", x1, 31], ...(three ? { vapor: ["top", 32, top] as const } : {}),
@@ -449,6 +451,8 @@ const gibbsMark: Body = (p) => (
     {dots([[32, 40.4]], 2.8)}
   </>
 );
+/** Bars of different length: product yields. */
+const yieldMark: Body = (p) => <path d="M22 21 V44 M22 26 H42 M22 33 H33 M22 40 H38" {...p.bold} />;
 /** Equilibrium-type reactors differ by what they are built like; the mark says how they are solved. */
 const markedReactors = (mark: Body): Record<string, Drawing> => ({
   vessel: reactor(mark),
@@ -558,6 +562,37 @@ export const EQUIPMENT: Record<string, Record<string, Drawing>> = {
         <>
           <rect x="12" y="9" width="40" height="46" rx="2" fill={p.paint("mixing", "flat")} />
           <path d="M17 32 H47 M28 32 L46 17 M28 32 L46 47 M39 17 H46 V24 M39 47 H46 V40" {...p.bold} />
+        </>
+      ),
+    },
+  },
+  component_splitter: {
+    block: {
+      ports: SEPARATOR_PORTS(8, 10, 54),
+      body: (p) => (
+        <>
+          <rect x="8" y="10" width="48" height="44" rx="3" fill={p.paint("vessel", "flat")} />
+          <path d="M8 32 H24 M24 32 L42 18 M24 32 L42 46 M35 17.5 H42.5 V25 M35 46.5 H42.5 V39" {...p.bold} />
+        </>
+      ),
+    },
+    membrane: {
+      ports: SEPARATOR_PORTS(4, 18, 46),
+      body: (p) => (
+        <>
+          {lie(p, "vessel", 4, 60, 18, 46, 7)}
+          <path d="M11 42 L53 22" {...p.bold} strokeDasharray="4 3" />
+        </>
+      ),
+    },
+    adsorber: {
+      ports: SEPARATOR_PORTS(17, 4, 57),
+      body: (p) => (
+        <>
+          {legs(p, 22, 42, 48)}
+          {up(p, "vessel", 17, 47, 4, 57, 8)}
+          <path d="M17 20 H47 M17 26 H47 M17 45 H47" {...p.bold} strokeWidth={p.thin.strokeWidth} />
+          {dots([[21, 30], [27, 30], [33, 30], [39, 30], [44, 30], [24, 35], [30, 35], [36, 35], [42, 35], [21, 40], [27, 40], [33, 40], [39, 40], [44, 40]], 1.6)}
         </>
       ),
     },
@@ -1018,6 +1053,7 @@ export const EQUIPMENT: Record<string, Record<string, Drawing>> = {
   },
   equilibrium_reactor: markedReactors(equilibriumMark),
   gibbs_reactor: markedReactors(gibbsMark),
+  yield_reactor: markedReactors(yieldMark),
   cstr: {
     stirred: {
       ports: CSTR_PORTS,

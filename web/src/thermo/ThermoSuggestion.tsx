@@ -7,17 +7,19 @@ import type { Suggestion } from "./suggest";
 const GUIDE = "https://github.com/open-processdesign/simulator/blob/main/docs/";
 
 /** Suggested property method with its reason (T101); the user applies it with the button. */
-export function ThermoSuggestion({ suggestion, current, missingPairs, onUse }: {
+export function ThermoSuggestion({ suggestion, current, henry, missingPairs, onUse }: {
   suggestion: Suggestion;
   current: ThermoPackage;
+  /** Dissolved gases set in the document. */
+  henry: string[];
   missingPairs: number;
-  onUse: (id: ThermoPackage) => void;
+  onUse: (id: ThermoPackage, henry?: string[]) => void;
 }) {
   const { t, i18n } = useTranslation();
   const name = t(`thermo.packages.${suggestion.package}.name`);
   const f = suggestion.families;
   const list = (xs?: string[]) => (xs ?? []).join(", ");
-  const inUse = current === suggestion.package;
+  const inUse = current === suggestion.package && (suggestion.henry ?? []).every((id) => henry.includes(id));
   const guide = i18n.resolvedLanguage === "tr" ? `${GUIDE}USER_GUIDE.tr.md#2-termodinamik` : `${GUIDE}USER_GUIDE.md#2-thermodynamics`;
   const warnings = [...suggestion.warnings.map((w) => t(`thermo.suggest.warnings.${w}`, { names: list(f.electrolyte) }))];
   if (inUse && missingPairs > 0) warnings.push(t("thermo.suggest.warnings.missing_pairs", { count: missingPairs }));
@@ -32,7 +34,7 @@ export function ThermoSuggestion({ suggestion, current, missingPairs, onUse }: {
         {inUse ? (
           <span className="rounded-sm bg-accent-soft px-2 py-0.5 text-xs text-accent">{t("thermo.suggest.in_use")}</span>
         ) : (
-          <Button size="sm" variant="secondary" onClick={() => onUse(suggestion.package)}>{t("thermo.suggest.use", { name })}</Button>
+          <Button size="sm" variant="secondary" onClick={() => onUse(suggestion.package, suggestion.henry)}>{t("thermo.suggest.use", { name })}</Button>
         )}
       </div>
       <p className="text-sm">

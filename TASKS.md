@@ -301,9 +301,9 @@ The maintainer put the model comparison before the Validation Center in his list
 | T201 | Find pump and system curve intersections. | T200 | todo (ChatGPT) |
 | T202 | Compressor performance maps with corrected flow and speed. | T301 | todo (ChatGPT) |
 | T203 | Display surge and choke boundaries within map limits. | T202 | todo (ChatGPT) |
-| T204 | Two-phase pipe pressure loss and flow regime. The pipe unit is single-phase liquid today (T117). | T117 | todo (ChatGPT) |
+| T204 | Two-phase pipe pressure loss and flow regime. The pipe unit is single-phase liquid today (T117). | T117 | done (Claude; D146) |
 | T205 | Solve connected pipe networks with pressure and flow constraints. | – | todo (ChatGPT) |
-| T206 | Fitting losses for elbows, valves and connectors. | T303 | todo (ChatGPT) |
+| T206 | Fitting losses for elbows, valves and connectors. | T303 | done (Claude; D146) |
 | T207 | Economic pipe diameter selection with energy and capital costs. | T205 | todo (ChatGPT) |
 | T208 | Extend shell-and-tube design. Kern (T24) and film corrections for the ideal tube bank (T118) exist; add leakage and bypass details and vibration checks. | T24, T118 | todo (ChatGPT) |
 | T209 | Plate heat exchanger sizing and pressure loss. | – | todo (ChatGPT) |
@@ -439,8 +439,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | T299 | Packing area, void fraction and packing factors. | – | todo (ChatGPT) |
 | T300 | Pump head, efficiency and NPSH data. | – | todo (ChatGPT) |
 | T301 | Compressor maps and operating envelopes. | – | todo (ChatGPT) |
-| T302 | Pipe sizes, schedules and roughness. | – | todo (ChatGPT) |
-| T303 | Fitting loss coefficients and equivalent lengths. | – | todo (ChatGPT) |
+| T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
+| T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |
 | T304 | Fouling resistances by service. | – | todo (ChatGPT) |
 | T305 | Tray geometries and hydraulic correlations. | – | todo (ChatGPT) |
 | T306 | Materials and mechanical property data by temperature. | – | todo (ChatGPT) |

@@ -69,11 +69,45 @@ def test_laminar_liquid_pipe_matches_hagen_poiseuille():
     assert result["streams"]["out"]["pressure"]["value"] == pytest.approx(200000 - expected, abs=0.2)
 
 
-def test_pipe_rejects_gas_conditions():
-    doc = pressure_case("pipe", {"pipe_diameter": q(0.01, "m"), "pipe_length": q(10, "m")})
-    result = ENGINE.simulate(doc)
-    assert not result.converged
-    assert any(issue.code == "pipe_liquid_required" for issue in result.issues)
+def test_ideal_gas_pipe_matches_the_isothermal_line_equation():
+    # T204: an ideal gas expands at constant enthalpy, so at constant T. With a constant friction
+    # factor and without the kinetic-energy term, P1² − P2² = G² R T f L / (M D).
+    diameter, length, flow = 0.05, 300.0, 10.0  # nitrogen, mol/s
+    doc = pressure_case("pipe", {"pipe_diameter": q(diameter, "m"), "pipe_length": q(length, "m")},
+                        pressure=500000, flow=flow)
+    result = simulate(doc)
+    pipe = result["units"]["E"]
+    M, R, T = 0.0280134, 8.314462618, 300.0
+    G = flow * M / (math.pi * diameter**2 / 4)
+    P2 = math.sqrt(500000**2 - G**2 * R * T * pipe["darcy_factor"]["value"] * length / (M * diameter))
+    assert result["streams"]["out"]["pressure"]["value"] == pytest.approx(P2, rel=2e-3)
+    assert result["streams"]["out"]["temperature"]["value"] == pytest.approx(300.0, abs=1e-6)
+
+
+def test_rising_liquid_pipe_adds_the_static_head_and_fittings():
+    flow, diameter, length, rise = 50.0, 0.05, 40.0, 12.0  # water, mol/s, m
+    base = {"pipe_diameter": q(diameter, "m"), "pipe_length": q(length, "m"), "pipe_roughness": q(4.6e-5, "m")}
+    plain = simulate(pressure_case("pipe", base, component="water", flow=flow, temperature=298.15, pressure=400000))
+    doc = pressure_case("pipe", {**base, "pipe_elevation": q(rise, "m")}, component="water", flow=flow,
+                        temperature=298.15, pressure=400000)
+    elbow = "Elbow, 90°, Standard (R/D = 1), Flanged/welded"
+    doc["units"][1]["options"] = {"fittings": [{"method": "2K", "name": elbow, "count": 3}]}
+    climb = simulate(doc)
+    a, b = plain["units"]["E"], climb["units"]["E"]
+    density = 997.05  # water at 25 °C
+    assert b["static_pressure_drop"]["value"] == pytest.approx(density * 9.80665 * rise, rel=3e-3)
+    # Hooper 2-K: K = 800/Re + 0.25 (1 + 1/D[in]) for a flanged standard elbow.
+    K = 800 / b["reynolds"]["value"] + 0.25 * (1 + 0.0254 / diameter)
+    assert b["fittings_k"]["value"] == pytest.approx(3 * K, rel=1e-9)
+    velocity = b["velocity"]["value"]
+    extra = b["static_pressure_drop"]["value"] + 3 * K * density * velocity**2 / 2
+    assert b["pressure_drop"]["value"] == pytest.approx(a["pressure_drop"]["value"] + extra, rel=3e-3)
+
+
+def test_unknown_fitting_is_refused():
+    doc = pressure_case("pipe", {"pipe_diameter": q(0.05, "m"), "pipe_length": q(10, "m")}, component="water")
+    doc["units"][1]["options"] = {"fittings": [{"method": "2K", "name": "Wormhole", "count": 1}]}
+    assert any(i.code == "invalid_option" for i in ENGINE.validate(doc))
 
 
 @pytest.mark.parametrize("unit, component", [("pump", "water"), ("compressor", "nitrogen"),

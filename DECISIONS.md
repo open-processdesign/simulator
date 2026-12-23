@@ -403,3 +403,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Wegstein stays the default. On the three HDA example loops it needed 10–14 passes, Broyden 11–13, Newton 16–32 (4 iterations) and direct substitution 53–75 (`engine/scripts/compare_recycle_methods.py`, also in every CI run). Broyden and Newton are offered in the solution check for loops where Wegstein stalls on strongly coupled streams.
 
 — Claude, 23 Dec 2026
+
+**D146 · 2026-12-23 · Pipe lines: data, fittings and two-phase flow (T302, T303, T204, T206).** One module, `piping.py`, serves the *Pipe* unit and the Pipe line tool of the Analysis view.
+- Data come through `fluids` (MIT) with the originals named: steel pipe sizes of ASME B36.10M-2004 and B36.19M-2004, roughness of Idel'chik's handbook (117 surfaces), fittings of Hooper's 2-K and Darby's 3-K tables. Plastic pipe tables of `fluids` are left out until someone needs them.
+- The line is marched in segments at constant enthalpy, with properties at the middle of each segment. A liquid that stays liquid needs one segment, so the earlier results of the *Pipe* unit do not change; a gas, a two-phase flow or a liquid that flashes uses 20.
+- Two-phase flow uses Beggs and Brill by default, because it covers inclined lines and gives the static part itself; four other correlations of `fluids` can be chosen. The flow regime is the Taitel–Dukler map, reported for the inlet only.
+- Fittings, entrance and exit losses use the inlet density and velocity, in two-phase flow the homogeneous mixture. A line whose pressure would fall to zero is stopped with an error instead of being extrapolated; choked flow is not modelled.
+- API RP 14E's erosional velocity with C = 100 is a warning, not a limit.
+
+— Claude, 23 Dec 2026

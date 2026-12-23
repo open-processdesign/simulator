@@ -130,10 +130,10 @@ export function AssignmentBuilder({ doc, results }: { doc: Flowsheet; results: R
   const ready = checked.size > 0 && tolerance > 0;
 
   return (
-    <details className="rounded-md border border-border bg-surface p-4">
-      <summary className="flex cursor-pointer items-center gap-2 text-base font-semibold">
+    <section aria-labelledby="assignment-make" className="rounded-md border border-border bg-surface p-4">
+      <h2 id="assignment-make" className="flex items-center gap-2 text-base font-semibold">
         <GraduationCap aria-hidden className="size-4 text-accent" />{t("assignment.make")}
-      </summary>
+      </h2>
       <div className="mt-3 flex flex-col gap-4 text-sm">
         <p className="text-muted">{t("assignment.make_intro")}</p>
         <label className="flex flex-col gap-1">
@@ -195,6 +195,6 @@ export function AssignmentBuilder({ doc, results }: { doc: Flowsheet; results: R
         )}
         <p className="text-xs text-subtle">{t("assignment.privacy")}</p>
       </div>
-    </details>
+    </section>
   );
 }

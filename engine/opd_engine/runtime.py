@@ -234,6 +234,18 @@ def solids_json(doc_json: str, request_json: str) -> str:
     return json.dumps(solids(json.loads(doc_json), json.loads(request_json)))
 
 
+def control(request: dict[str, Any]) -> dict[str, Any]:
+    """Tuning, stability and response of a PID loop (see control.py)."""
+    from . import control as module
+
+    result = module.control(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def control_json(request_json: str) -> str:
+    return json.dumps(control(json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

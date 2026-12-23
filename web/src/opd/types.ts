@@ -98,7 +98,7 @@ export interface Stream {
 }
 
 export interface StudyVariable {
-  kind: "unit" | "stream";
+  kind: "unit" | "stream" | "formula" | "plant";
   id: string;
   field: string;
 }
@@ -107,6 +107,12 @@ export interface FlowsheetStudy {
   sets?: { source: StudyVariable; destination: StudyVariable; factor?: number; offset?: number }[];
   adjust?: { variable: StudyVariable; observe: StudyVariable; target: Quantity; lower: number; upper: number }[];
   sensitivity?: { variable: StudyVariable; values: number[]; observe: StudyVariable[] };
+  formulas?: { id: string; expression: string; variables?: Record<string, StudyVariable>; unit?: string; destination?: StudyVariable }[];
+  optimize?: {
+    goal: "minimize" | "maximize"; objective: StudyVariable;
+    variables: { variable: StudyVariable; lower: number; upper: number }[];
+    constraints?: { observe: StudyVariable; lower?: number; upper?: number }[];
+  };
 }
 
 export interface EconomicsInputs {

@@ -1,17 +1,17 @@
 import type { ReportModel, Table } from "./model";
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function htmlTable(t: Table, numeric = true): string {
-  const head = `<tr>${t.head.map((h, i) => `<th${numeric && i > 1 ? ' class="n"' : ""}>${esc(h)}</th>`).join("")}</tr>`;
-  const rows = t.rows.map((r) => `<tr>${r.map((c, i) => `<td${numeric && i > 0 ? ' class="n"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("");
+  const head = `<tr>${t.head.map((h, i) => `<th${numeric && i > 1 ? ' class="n"' : ""}>${escapeHtml(h)}</th>`).join("")}</tr>`;
+  const rows = t.rows.map((r) => `<tr>${r.map((c, i) => `<td${numeric && i > 0 ? ' class="n"' : ""}>${escapeHtml(c)}</td>`).join("")}</tr>`).join("");
   return `<table><thead>${head}</thead><tbody>${rows}</tbody></table>`;
 }
 
-/** Self-contained, print-ready HTML (A4). The browser's print dialog saves it as PDF. */
-export function reportHtml(m: ReportModel, figureSvg: string, lang: string): string {
-  return `<!DOCTYPE html><html lang="${esc(lang)}"><head><meta charset="utf-8"><title>${esc(m.title)}</title><style>
-@page { size: A4; margin: 16mm; }
+/** Self-contained page for the print dialog, which saves it as PDF. */
+export function htmlPage(title: string, lang: string, body: string, size = "A4"): string {
+  return `<!DOCTYPE html><html lang="${escapeHtml(lang)}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
+@page { size: ${size}; margin: 16mm; }
 body { font: 10pt/1.4 Helvetica, Arial, sans-serif; color: #1F1D1A; }
 h1 { font-size: 18pt; margin: 0 0 4pt; } h2 { font-size: 12pt; margin: 14pt 0 4pt; border-bottom: 1px solid #D9733B; padding-bottom: 2pt; }
 h3 { font-size: 10pt; margin: 8pt 0 2pt; }
@@ -20,16 +20,21 @@ th { background: #F6F3EE; font-weight: 600; } .n { text-align: right; font-varia
 dl { display: grid; grid-template-columns: max-content auto; gap: 1pt 10pt; margin: 4pt 0; } dt { color: #6B655C; } dd { margin: 0; }
 .fig svg { max-width: 100%; height: auto; } .note { color: #6B655C; font-size: 8.5pt; } .unit { break-inside: avoid; }
 </style></head><body>
-<h1>${esc(m.title)}</h1>${m.description ? `<p>${esc(m.description)}</p>` : ""}
-<dl>${m.meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-<p class="note">${esc(m.disclaimer)}</p>
-<h2>${esc(m.labels.components)}</h2>${htmlTable(m.components, false)}
-<h2>${esc(m.labels.flowsheet)}</h2><div class="fig">${figureSvg}</div>
-<h2>${esc(m.labels.streams)}</h2>${htmlTable(m.streams)}
-<h2>${esc(m.labels.units)}</h2>${m.units.map((u) => `<div class="unit"><h3>${esc(u.id)} ${u.type ? `<span class="note">${esc(u.type)}</span>` : ""}</h3>${htmlTable(u.table)}</div>`).join("")}
-${m.balance ? `<h2>${esc(m.labels.balance)}</h2>${htmlTable(m.balance)}` : ""}
-<h2>${esc(m.labels.issues)}</h2>${m.issues.length ? `<ul>${m.issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<p>${esc(m.labels.no_issues)}</p>`}
+${body}
 </body></html>`;
+}
+
+/** Process report, print-ready (A4). */
+export function reportHtml(m: ReportModel, figureSvg: string, lang: string): string {
+  return htmlPage(m.title, lang, `<h1>${escapeHtml(m.title)}</h1>${m.description ? `<p>${escapeHtml(m.description)}</p>` : ""}
+<dl>${m.meta.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl>
+<p class="note">${escapeHtml(m.disclaimer)}</p>
+<h2>${escapeHtml(m.labels.components)}</h2>${htmlTable(m.components, false)}
+<h2>${escapeHtml(m.labels.flowsheet)}</h2><div class="fig">${figureSvg}</div>
+<h2>${escapeHtml(m.labels.streams)}</h2>${htmlTable(m.streams)}
+<h2>${escapeHtml(m.labels.units)}</h2>${m.units.map((u) => `<div class="unit"><h3>${escapeHtml(u.id)} ${u.type ? `<span class="note">${escapeHtml(u.type)}</span>` : ""}</h3>${htmlTable(u.table)}</div>`).join("")}
+${m.balance ? `<h2>${escapeHtml(m.labels.balance)}</h2>${htmlTable(m.balance)}` : ""}
+<h2>${escapeHtml(m.labels.issues)}</h2>${m.issues.length ? `<ul>${m.issues.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>` : `<p>${escapeHtml(m.labels.no_issues)}</p>`}`);
 }
 
 /** Print the report from a hidden frame; the user picks "Save as PDF" in the dialog. */

@@ -169,6 +169,8 @@ export interface Flowsheet {
   results?: Record<string, unknown>;
   /** Instructor mode (T131): inputs the student enters and results checked within a tolerance. */
   assignment?: import("@/assignment/assignment").Assignment;
+  /** HAZOP worksheet, alarm limits and the safety report record (T264–T270). */
+  safety?: import("@/safety/record").SafetyRecord;
   layout?: Record<string, UnitLayout>;
 }
 

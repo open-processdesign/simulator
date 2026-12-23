@@ -63,6 +63,10 @@ export type Calculation =
   | "cash_flow"
   | "assay"
   | "safety"
+  | "hazop_template"
+  | "hazop"
+  | "alarms"
+  | "safety_report"
   | "piping"
   | "pumps"
   | "networks"
@@ -117,9 +121,35 @@ export interface PipeSize { nps: number; inner: number; outer: number; wall: num
 export type CashFlowYear = { year: number; phase: "construction" | "operation" } & Record<"production" | "revenue" | "variable_opex" | "fixed_opex" | "fixed_capital"
   | "land" | "working_capital" | "net_cash_flow" | "discount_factor" | "discounted_cash_flow" | "cumulative_cash_flow" | "cumulative_discounted_cash_flow", number>;
 
+export interface SafetyFinding { check: string; row_id?: string; row_index?: number; action_id?: string; field?: string; lower?: unknown; upper?: unknown; unit?: string; expected?: string[] }
+export interface HazopSummary {
+  as_of: string; rows_by_status: Record<"open" | "reviewed" | "closed", number>; open_actions: { action_id: string }[]; overdue_actions: { action_id: string }[];
+  nodes_without_rows: { kind: string; id: string }[]; review_complete: boolean;
+}
+export interface RiskSummary { counts_by_cell: Record<"before" | "after", Record<string, Record<string, number>>>; above_tolerance: { row_id: string; row_index: number; class: string }[] }
+export type AlarmState = "missing" | "invalid" | "normal" | "outside_normal" | "outside_design" | "LL" | "L" | "H" | "HH";
+/** One row of the alarm table beside the result of the last run. */
+export interface CheckedAlarm { row_index: number; node: { kind: string; id: string }; variable: string; unit: string; value: number | null; state: AlarmState; margins: Record<string, number | null> }
+export type SafetySection = "hazop" | "risk_matrix" | "alarms" | "safety";
+export interface SafetyItem {
+  source: SafetySection; kind: "open_action" | "above_tolerance" | "outside_limits"; row_index: number; overdue?: boolean;
+  action_id?: string; due_date?: string; node?: { kind: string; id: string }; variable?: string; state?: AlarmState;
+}
+
 export interface AnalysisResult {
   ok: boolean;
   issues: EngineIssue[];
+  /** Safety records (T264–T270): checked rows, findings and the status of the report. */
+  rows?: CheckedAlarm[];
+  findings?: SafetyFinding[];
+  summary?: HazopSummary;
+  risk?: RiskSummary;
+  solved?: boolean;
+  priority_counts?: { total: { by_priority: Record<string, number>; unassigned: number } };
+  status?: "complete" | "incomplete";
+  reasons?: string[];
+  sections?: Record<SafetySection, { status: "complete" | "incomplete" | "not_supplied"; reasons: string[] }>;
+  items?: SafetyItem[];
   columns?: Record<string, Column>;
   values?: Values;
   azeotropes?: Values[];
@@ -275,6 +305,10 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,
       benchmark: runtime.benchmark_json as (doc: string, request: string) => string,
       safety: runtime.safety_json as (doc: string, request: string) => string,
+      hazop_template: runtime.hazop_template_json as (doc: string, request: string) => string,
+      hazop: runtime.hazop_json as (doc: string, request: string) => string,
+      alarms: runtime.alarms_json as (doc: string, request: string) => string,
+      safety_report: runtime.safety_report_json as (doc: string, request: string) => string,
       piping: runtime.piping_json as (doc: string, request: string) => string,
       pumps: runtime.pumps_json as (doc: string, request: string) => string,
       networks: runtime.networks_json as (doc: string, request: string) => string,

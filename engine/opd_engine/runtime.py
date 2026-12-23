@@ -330,6 +330,34 @@ def footprint_json(doc_json: str, request_json: str) -> str:
     return json.dumps(footprint(json.loads(doc_json), json.loads(request_json)))
 
 
+def hazop_template_json(doc_json: str, request_json: str) -> str:
+    """Blank HAZOP rows for the nodes of a document (see hazop.py)."""
+    from .hazop import hazop_template
+
+    return json.dumps(hazop_template(json.loads(doc_json), json.loads(request_json)))
+
+
+def hazop_json(doc_json: str, request_json: str) -> str:
+    """Checks of a HAZOP worksheet and its risk matrix (see hazop.py)."""
+    from .hazop import hazop
+
+    return json.dumps(hazop(json.loads(doc_json), json.loads(request_json)))
+
+
+def alarms_json(doc_json: str, request_json: str) -> str:
+    """Design limits and alarm settings beside the results (see alarms.py)."""
+    from .alarms import alarms
+
+    return json.dumps(alarms(json.loads(doc_json), json.loads(request_json)))
+
+
+def safety_report_json(doc_json: str, request_json: str) -> str:
+    """Status of the process safety record of a document (see safety_report.py)."""
+    from .safety_report import safety_report
+
+    return json.dumps(safety_report(json.loads(doc_json), json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

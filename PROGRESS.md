@@ -935,7 +935,7 @@ Template:
 
 ## 2026-12-23 — Claude — T291, T296
 
-- Done: `opd_engine/diagnostics.py` and the Solution check in the Analysis view (D133): degrees of freedom per unit, balance errors, residual of every recycle pass, passes still needed, components that build up. The backlog is split: ChatGPT the engine side, Claude the interface.
+- Done: `opd_engine/diagnostics.py` and the Solution check in the Analysis view (D134): degrees of freedom per unit, balance errors, residual of every recycle pass, passes still needed, components that build up. The backlog is split: ChatGPT the engine side, Claude the interface.
 - Tests: Missing and surplus inputs, a closed purge, predicted against needed passes, rates by hand, a failing unit, the view.
 - Next / blockers: T199 and T314 (views).
 

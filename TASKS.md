@@ -302,9 +302,9 @@ The maintainer put the model comparison before the Validation Center in his list
 | T202 | Compressor performance maps with corrected flow and speed. | T301 | todo (ChatGPT) |
 | T203 | Display surge and choke boundaries within map limits. | T202 | todo (ChatGPT) |
 | T204 | Two-phase pipe pressure loss and flow regime. The pipe unit is single-phase liquid today (T117). | T117 | done (Claude; D146) |
-| T205 | Solve connected pipe networks with pressure and flow constraints. | – | todo (ChatGPT) |
+| T205 | Solve connected pipe networks with pressure and flow constraints. | – | done (Claude; D148) |
 | T206 | Fitting losses for elbows, valves and connectors. | T303 | done (Claude; D146) |
-| T207 | Economic pipe diameter selection with energy and capital costs. | T205 | todo (ChatGPT) |
+| T207 | Economic pipe diameter selection with energy and capital costs. | T205 | done (Claude; D148) |
 | T208 | Extend shell-and-tube design. Kern (T24) and film corrections for the ideal tube bank (T118) exist; add leakage and bypass details and vibration checks. | T24, T118 | todo (ChatGPT) |
 | T209 | Plate heat exchanger sizing and pressure loss. | – | todo (ChatGPT) |
 | T210 | Bring the air cooler of the Analysis view into the flowsheet as a unit. | T159D | todo (ChatGPT) |
@@ -461,7 +461,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T315A | **Benchmark files and runner.** Cases with source, tolerance and known gaps as data files; `opd benchmark`; every case runs in the tests and is summarised in each pull request. | T315 | done (Claude) |
 | T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | done (Claude) |
 | T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | todo (ChatGPT) |
-| T316 | Persistent process revision history and restore. | T171 | todo |
+| T316 | Persistent process revision history and restore. | T171 | done (Claude) |
 | T317 | Compare two process documents including inputs, results and units. | T171 | done (Claude) |
 | T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | todo |
 | T319 | Python API and extension points for custom units. Needs the safety decision of T159K2. | T159K2 | linked |

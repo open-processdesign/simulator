@@ -1088,6 +1088,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: ASME sizes, the 2-K and 3-K formulas by hand, a water line against Swamee–Jain and ρgΔz, an ideal-gas line against the isothermal line equation, an isenthalpic flashing line, Beggs–Brill against `fluids`, running out of pressure, the tool's request and answer in the app.
 - Next / blockers: T200 and T201 (pump curves); T300 has no open data source yet, so curves are entered by the user.
 
+## 2026-12-23 — Claude — T316
+
+- Done: Version history in the Analysis view. A converged run keeps a version (the last 20 per process), the user keeps named ones; each can be compared with the present state, opened in a tab or restored. A restore first keeps the present state. Stored in the browser under the name of the process, so a renamed process starts a new list.
+- Tests: Limits, full and damaged storage, a run kept and restored in the app, live run of the toluene loop.
+- Next / blockers: T312 (engine part first), then the drawing tasks T271 on, which need the maintainer's approval of the look.
+
 ## 2026-12-23 — Claude — T317
 
 - Done: Compare processes in the Analysis view: the open process beside another tab or a file. Lists every input that differs (components, property method, pair parameters, units, feeds, connections), then solves both and compares streams and unit results. Drawing and cost inputs are left out. Interface only.
@@ -1108,9 +1114,18 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Next / blockers: none.
 
 
+
 ## 2026-12-23 — Claude — T200, T201
 
 - Done: `pumps.py` and the Pump and system curve tool: pump curves from entered points or a CSV file, affinity laws, system curve with static head, vessel pressures and a discharge line, the operating point, shaft power and NPSH (D147).
 - Tests: interpolation through the points without overshoot, affinity laws, a crossing at a data point, line friction by hand with Swamee–Jain, NPSH available by hand, two crossings and none, bad curves; the tool's request in the app.
 - Next / blockers: T205 (pipe networks), then T207. T300 needs an open source of pump curves.
+
+
+
+## 2026-12-23 — Claude — T205, T207
+
+- Done: `networks.py` with the Todini–Pilati network solver and the economic pipe diameter; Pipe network and Economic pipe diameter tools in the Analysis view (D148).
+- Tests: series and parallel pipes by hand, a five-node network with a loop against an independent solver (bisection per pipe and fsolve on the node balances), continuity at every node, errors; the economic diameter by hand; the tools' requests in the app.
+- Next / blockers: step 7 of the order of work (detailed equipment design, T208–T219) and the screens for the economics (T243–T248) and exergy (T251, T252) engine work.
 

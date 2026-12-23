@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import flash from "../../../examples/flash-drum.opd.json";
-import { EngineProvider } from "@/engine/EngineProvider";
+import { EngineProvider, useEngine } from "@/engine/EngineProvider";
 import type { Flowsheet } from "@/opd/types";
 import { Documents } from "@/state/Documents";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
@@ -56,10 +56,11 @@ it("ignores damaged storage", () => {
 function Editor() {
   const { doc: now, dispatch } = useFlowsheet();
   const { start } = useRun();
+  const { status } = useEngine();
   return <>
     <output data-testid="model">{now.thermo.package}</output>
     <button onClick={() => dispatch({ type: "set_package", package: "SRK" } as never)}>Use SRK</button>
-    <button onClick={() => void start()}>Run now</button>
+    <button disabled={status.state !== "ready"} onClick={() => void start()}>Run now</button>
     <Revisions />
   </>;
 }
@@ -69,7 +70,9 @@ it("keeps a converged run, shows what changed since and restores it", async () =
   render(<EngineProvider create={() => ({ ...fakeEngine(), simulate: async () => ({ result: { converged: true, engine: "t", engine_version: "t", issues: [], document: {} }, ms: 1 }) })}>
     <Documents><Editor /></Documents></EngineProvider>);
   expect(screen.getByText("No versions of this process yet.")).toBeInTheDocument();
-  await waitFor(() => { fireEvent.click(screen.getByText("Run now")); expect(screen.getByText("Converged run")).toBeInTheDocument(); });
+  await waitFor(() => expect(screen.getByText("Run now")).toBeEnabled());
+  fireEvent.click(screen.getByText("Run now"));
+  expect(await screen.findByText("Converged run")).toBeInTheDocument();
   fireEvent.click(screen.getByText("Use SRK"));
   await waitFor(() => expect(screen.getByTestId("model")).toHaveTextContent("SRK"));
   fireEvent.click(screen.getByRole("button", { name: "Differences" }));

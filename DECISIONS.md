@@ -436,3 +436,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The economic diameter compares every steel size of one schedule: pumping energy plus the installed pipe cost C_ref·(D/D_ref)ⁿ annualized with the capital recovery factor. No cost values are built in, because they depend on material, place and year; the user enters them. If the cheapest size is at the end of the schedule, a warning says that the optimum may lie outside.
 
 — Claude, 23 Dec 2026
+
+**D158 · 2026-12-23 · Green metrics (T259).** A new tool in the costs group, after `green.py`:
+- Boundary: the flowsheet, gate to gate. Feeds are input; each outlet is product, waste or recycled (default waste, so a product has to be chosen). Recycled leaves the drawing and is neither product nor waste.
+- E-factor (Sheldon 2007) is waste over product; the complete figure counts water, the simple one leaves it out (Roschangar, Sheldon and Senanayake 2015). Solvents are not told apart from other waste.
+- PMI (ACS GCI Pharmaceutical Roundtable) is input over product, with and without water.
+- With a product component, only that component of a product stream is product; the rest is waste.
+- Atom economy (Trost 1991) of each product of every reaction written in a reactor's options; a reaction that does not balance in mass is a warning. An open mass balance at the boundary is a warning too.
+
+— Claude, 23 Dec 2026

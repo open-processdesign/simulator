@@ -1054,7 +1054,7 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T267
 
-- Done: Check entered design limits and alarm settings, count priorities, and compare converged values with the supplied thresholds (D144).
+- Done: Check entered design limits and alarm settings, count priorities, and compare converged values with the supplied thresholds (D160).
 - Tests: Threshold equality, partial limits, signed margins, reset boundaries, unit and node checks, malformed input, and JSON output.
 - Next / blockers: Runtime and UI integration are outside T267's scope.
 

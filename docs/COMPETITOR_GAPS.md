@@ -72,7 +72,7 @@ Priority is for students doing coursework. **1** = met in the first hours of use
 | T159J | Rate-based (nonequilibrium) columns | ChemSep |
 | T159K | Command line and Python package, user-written unit operations | Fluxsheet (command line), DWSIM, BioSTEAM |
 
-Project memory asks to skip dynamics, electrolytes and petroleum unless requested, so T159A, T159F and T159G stay last. Heat exchanger network synthesis (BioSTEAM) would follow the pinch analysis (T120) and is not proposed yet. CAPE-OPEN needs native Windows components, so it does not fit a browser app.
+Dynamics, electrolytes and petroleum are outside the current student focus unless the maintainer asks for them, so T159A, T159F and T159G stay last. Heat exchanger network synthesis (BioSTEAM) would follow the pinch analysis (T120) and is not proposed yet. CAPE-OPEN needs native Windows components, so it does not fit a browser app.
 
 ## Where we are ahead or equal
 
@@ -83,4 +83,4 @@ Worth keeping in view when choosing tasks. Against Fluxsheet's stated roadmap we
 1. T140, T141, T146: mostly existing engine results made visible.
 2. T142, T143, T144: what a student notices next to Fluxsheet and Choupo.
 3. T145, T147, T148: missing building blocks for common assignments.
-4. Priority 2 by course need; T153 before T154 and T155, because both use utility costs.
+4. Priority 2 by course need; T153 before T155, because a cost optimisation needs operating costs.

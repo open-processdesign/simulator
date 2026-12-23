@@ -16,6 +16,7 @@ DME) — all below.
 | Pure benzene, toluene, PR and SRK | NIST WebBook normal boiling points | T_b | 1.5 K | `test_pure_component_boiling_point` |
 | Nitrogen in hexane, heptane, octane, benzene and toluene, 25 °C, PR and SRK | Battino, Rettich & Tominaga, J. Phys. Chem. Ref. Data 13 (1984) 563 | dissolved mole fraction | 35 % (up to 100 % off with k_ij = 0) | `test_cubic_kij.py::test_nitrogen_solubility_is_closer_than_with_zero` |
 | Azeotropes of acetone–hexane, ethyl acetate–cyclohexane and 2-propanol–hexane, 1 atm, estimated NRTL, Wilson and UNIQUAC parameters | CRC and Lange's Handbook, as listed in Wikipedia, "Azeotrope tables" | temperature; mole fraction | 1.3 K; 0.05 | `test_activity_estimates.py::test_azeotropes_of_pairs_without_data` |
+| Nitrogen in hexane, heptane, octane, benzene and toluene, 25 °C, estimated Henry's law constants | Battino, Rettich & Tominaga (1984) | dissolved mole fraction | 35 % | `test_henry.py::test_nitrogen_in_organic_solvents_is_estimated` |
 | Methanol–water, NRTL, 1 atm | Experimental VLE (Perry's Handbook) at x = 0.1, 0.3, 0.5, 0.8 | T, y | 0.7 K, 0.02 | `test_nrtl.py::test_methanol_water_matches_experiment` |
 | Ethanol–water, NRTL | Azeotrope 78.15 °C at x = 0.894 (CRC) | T, direction of y − x | 0.6 K | `test_ethanol_water_minimum_boiling_azeotrope` |
 | Methanol–water, UNIQUAC, 1 atm | Same data; engine 87.49 / 77.94 / 73.01 / 67.60 °C vs 87.7 / 78.0 / 73.1 / 67.6 °C | T, y | 0.7 K, 0.02 | `test_uniquac.py::test_methanol_water_uniquac_matches_experiment` |

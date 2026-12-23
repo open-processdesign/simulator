@@ -101,6 +101,7 @@ from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .gibbs import equilibrium_flows
 from .group_models import groups
+from .henry import NAMES as HENRY_NAMES, henry
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
 from .petroleum import component_packages
@@ -386,7 +387,7 @@ class _Thermo:
             return {}
         n = len(self.ids)
         index = {cid: k for k, cid in enumerate(self.ids)}
-        coeffs = {name: [[0.0] * n for _ in range(n)] for name in _HENRY_NAMES}
+        coeffs = {name: [[0.0] * n for _ in range(n)] for name in HENRY_NAMES}
         missing: dict[tuple[str, str], None] = {}
         for row in _henry_rows(self._fs):
             coeffs[row["name"]][index[row["i"]]][index[row["j"]]] = row["value"]
@@ -804,30 +805,6 @@ def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
     return rows
 
 
-_HENRY_NAMES = ("henry_a", "henry_b", "henry_c", "henry_d")
-# ChemSep's correlations cover the widest temperature range; Sander's compilation (Atmos. Chem.
-# Phys. 15 (2015) 4399) follows, with single values at 298.15 K last.
-_HENRY_TABLES = ("ChemSep Henry", "Sander T dep", "Sander Const")
-# Some ChemSep entries are wrong by orders of magnitude (N2, H2, Ne, I2 and isopentane in water),
-# so an entry counts only if it agrees with Sander within this factor at 298.15 K.
-_HENRY_AGREEMENT = 1.5
-
-
-def _database_henry(cas_i: str, cas_j: str) -> list[float] | None:
-    """[a, b, c, d] of ln(H_ij / Pa) from the tables shipped with `thermo`, or None."""
-    found = {t: [float(IPDB.get_ip_asymmetric_matrix(t, [cas_i, cas_j], key)[0][1]) for key in "ABCD"]
-             for t in _HENRY_TABLES if _in_database(t, [cas_i, cas_j], "A")}
-    if not found:
-        return None
-    tables = list(found)
-    if tables[0] == "ChemSep Henry" and len(tables) > 1:
-        T = 298.15
-        ln_h = [a + b / T + c * math.log(T) + d * T for a, b, c, d in (found[t] for t in tables[:2])]
-        if abs(ln_h[0] - ln_h[1]) > math.log(_HENRY_AGREEMENT):
-            return found[tables[1]]
-    return found[tables[0]]
-
-
 def henry_solutes(fs: Flowsheet) -> set[str]:
     return set(fs.thermo.henry_components) if fs.thermo.package in _HENRY_PACKAGES else set()
 
@@ -838,21 +815,20 @@ def _henry_rows(fs: Flowsheet) -> list[dict[str, Any]]:
     solutes = henry_solutes(fs)
     given: dict[tuple[str, str], dict[str, tuple[float, str]]] = {}
     for p in fs.thermo.binary_parameters:
-        if p.name.lower() in _HENRY_NAMES:
+        if p.name.lower() in HENRY_NAMES:
             given.setdefault((p.i, p.j), {})[p.name.lower()] = (p.value, p.source)
     rows = []
     for ci in (c for c in fs.components if c.id in solutes):
         for cj in (c for c in fs.components if c.id not in solutes):
-            db = _database_henry(ci.cas, cj.cas)
+            found = henry(ci.cas, cj.cas)
             user = given.get((ci.id, cj.id))
-            for k, name in enumerate(_HENRY_NAMES):
+            for k, name in enumerate(HENRY_NAMES):
+                row = {"i": ci.id, "j": cj.id, "name": name, "value": 0.0, "source": "missing"}
                 if user is not None:
-                    value, source = user.get(name, (0.0, next(iter(user.values()))[1]))
-                elif db is not None:
-                    value, source = db[k], "database"
-                else:
-                    value, source = 0.0, "missing"
-                rows.append({"i": ci.id, "j": cj.id, "name": name, "value": value, "source": source})
+                    row["value"], row["source"] = user.get(name, (0.0, next(iter(user.values()))[1]))
+                elif found is not None:
+                    row |= {"value": found.coefficients[k], "source": found.source, "reference": found.reference}
+                rows.append(row)
     return rows
 
 

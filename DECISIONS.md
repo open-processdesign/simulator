@@ -259,3 +259,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 — accepted (maintainer requested the databases, 23 Dec 2026)
 
 **D122 · 2026-12-23 · Data files and a consistency test for the regression (T182).** A CSV or text file with a heading row fills the paste field of the regression view in the user's display units, so there is one input to check and correct. Columns are found by name in any order, with their units; an unknown unit, weight fractions included, is refused instead of guessed. Measured P and y are checked with the direct test of Van Ness (Pure Appl. Chem. 67 (1995) 859) and its index from 1 to 10. It uses no activity model, so a poor index points to the data and not to the property method. From index 6 the result carries a warning; the fit is still shown. The heat of mixing is neglected for data at constant pressure. — accepted (maintainer requested the import, 23 Dec 2026)
+
+**D123 · 2026-12-23 · Henry's law constants (T183; extends D071).** Constants in water come from Sander's compilation of 2023 (version 5.0.0, CC BY 4.0) instead of the 2015 edition that `thermo` ships. The compilation recommends no value, so the table holds the median of the most reliable kind of value for each of 971 components; its predictions carry the source `estimated`.
+- ChemSep's correlations still come first where they agree with Sander within a factor of 1.5, because they cover a wider temperature range.
+- Strong acids (HCl, HBr, HI, HNO3) have no constant. They dissociate completely, so the constant of the molecule would mislead; they need an electrolyte model.
+- In solvents other than water nothing existed. The constant is now estimated with Peng–Robinson and the k_ij of D120, as the limit of infinite dilution. For nitrogen in five solvents it is within 35 % of the measured solubility.
+
+— accepted (maintainer requested the database, 23 Dec 2026)

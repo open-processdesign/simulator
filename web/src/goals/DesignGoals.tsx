@@ -3,6 +3,7 @@ import { Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
+import { useDocuments } from "@/state/Documents";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { GOALS, goalDocument, specValue, type DesignGoal, type GoalSpec } from "./goals";
@@ -18,8 +19,10 @@ function useGoalText() {
 export function GoalGallery() {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
+  const documents = useDocuments();
   const text = useGoalText();
   const open = (g: DesignGoal) => {
+    if (doc.components.length > 0 && documents) return documents.open([goalDocument(g)]);
     if (doc.components.length > 0 && !window.confirm(t("file.confirm_replace", { name: doc.name }))) return;
     dispatch({ type: "replace", doc: goalDocument(g) });
   };

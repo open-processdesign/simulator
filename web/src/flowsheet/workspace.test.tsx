@@ -61,6 +61,29 @@ describe("workspace (T161–T165)", () => {
     expect(screen.getByDisplayValue("Drum")).toBeInTheDocument();
   });
 
+  it("toggles panels and returns from focus mode without changing the document", async () => {
+    renderWithApp(<App />, doc, engine());
+    const left = screen.getByRole("button", { name: "Equipment and explorer" });
+    fireEvent.click(left);
+    expect(screen.queryByRole("complementary", { name: "Units" })).toBeNull();
+    fireEvent.click(left);
+    expect(screen.getByRole("complementary", { name: "Units" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Focus mode" }));
+    expect(screen.queryByRole("complementary", { name: "Units" })).toBeNull();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByRole("complementary", { name: "Units" })).toBeInTheDocument();
+  });
+
+  it("moves the case panel and provides diagnostic codes", async () => {
+    renderWithApp(<App />, doc, engine([missing]));
+    fireEvent.click(screen.getByRole("button", { name: "Dock above drawing" }));
+    expect(getWorkspace().dockTop).toBe(true);
+    fireEvent.click(screen.getByRole("tab", { name: "Diagnostics" }));
+    expect(await screen.findByText(/missing_spec/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Dock below drawing" }));
+    expect(getWorkspace().dockTop).toBe(false);
+  });
+
   it("keeps the flowsheet open on Run and shows the results in the bottom panel", async () => {
     const user = userEvent.setup();
     renderWithApp(<App />, doc, engine());

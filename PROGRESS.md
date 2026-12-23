@@ -763,3 +763,8 @@ Template:
 - Compared simulator workspace patterns and mapped the requested controls in docs/EQUIPMENT_UI.md.
 - Added a contextual strip, equipment menu and direct access to unit inputs. Tested with Vitest, TypeScript and Vite.
 - Next / blockers: Maintainer review of the workspace before merge.
+
+## Responsive workspace follow-up (ChatGPT, PR #147)
+- Added collapsible sidebars, splitters, a movable case panel, diagnostics, a command palette, an equipment filter, snap, minimap, automatic placement and compact layouts. Updated all five views using the existing tokens.
+- Tested the web source suite, TypeScript and Vite. Browser checks used a local build with external downloads blocked. The HDA example tested placement, not engine calculations.
+- Next / blockers: Review before merge. Independent multi-document editing remains future work. A single saved draft still owns a process.

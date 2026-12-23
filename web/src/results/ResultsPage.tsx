@@ -28,9 +28,9 @@ export function ResultsPage() {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5 px-6 py-8">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-2xl font-medium">{t("pages.results.title")}</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {run.state === "done" && run.results && !stale && (
             <Button
               variant="secondary"
@@ -51,6 +51,18 @@ export function ResultsPage() {
         </div>
       </div>
 
+      {run.state === "done" && run.results && (
+        <nav aria-label={t("pages.results.title")} className="result-links">
+          {["results.stream_table", "results.unit_results",
+            ...(run.results.profiles && Object.keys(run.results.profiles).length ? ["profiles.heading"] : []),
+            ...(run.issues.length ? ["results.messages"] : [])].map(key =>
+            <button key={key} onClick={() => {
+              const section = document.getElementById(key);
+              section?.focus({ preventScroll: true });
+              section?.scrollIntoView({ block: "start" });
+            }}>{t(key)}</button>)}
+        </nav>
+      )}
       {doc.assignment && <AssignmentCheck doc={doc} results={run.state === "done" && !stale ? run.results : null} />}
 
       {run.state === "idle" && <p className="text-muted">{t("pages.results.empty")}</p>}
@@ -74,7 +86,7 @@ export function ResultsPage() {
 
           {run.issues.length > 0 && (
             <section className="flex flex-col gap-2">
-              <h2 className="text-base font-semibold">{t("results.messages")}</h2>
+              <h2 tabIndex={-1} id="results.messages" className="text-base font-semibold">{t("results.messages")}</h2>
               <IssueList issues={run.issues} />
             </section>
           )}
@@ -84,14 +96,14 @@ export function ResultsPage() {
               {run.converged && !stale && <PinchSection loads={processHeatLoads(doc, run.results)} />}
 
               <section className="flex flex-col gap-2">
-                <h2 className="text-base font-semibold">{t("results.stream_table")}</h2>
+                <h2 tabIndex={-1} id="results.stream_table" className="text-base font-semibold">{t("results.stream_table")}</h2>
                 <div className="overflow-x-auto rounded-md border border-border bg-surface">
                   <StreamTable results={run.results} doc={doc} />
                 </div>
               </section>
 
               <section className="flex flex-col gap-2">
-                <h2 className="text-base font-semibold">{t("results.unit_results")}</h2>
+                <h2 tabIndex={-1} id="results.unit_results" className="text-base font-semibold">{t("results.unit_results")}</h2>
                 <UnitResultCards results={run.results} doc={doc} />
               </section>
 
@@ -105,7 +117,7 @@ export function ResultsPage() {
 
               {run.results.profiles && Object.keys(run.results.profiles).length > 0 && (
                 <section className="flex flex-col gap-3">
-                  <h2 className="text-base font-semibold">{t("profiles.heading")}</h2>
+                  <h2 tabIndex={-1} id="profiles.heading" className="text-base font-semibold">{t("profiles.heading")}</h2>
                   {Object.entries(run.results.profiles).map(([id, profile]) => (
                     <ProfileCharts key={id} unitId={id} profile={profile} doc={doc} />
                   ))}

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Network, FlaskConical, Thermometer, TableProperties, ChartSpline } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { STEPS, type Step } from "@/steps";
@@ -24,6 +25,7 @@ export function WorkflowNav({ current, onChange }: WorkflowNavProps) {
     <nav aria-label={t("shell.steps_label")} className="h-full">
       <ol className="flex h-full items-stretch">
         {STEPS.map((step) => {
+          const Icon = { flowsheet: Network, components: FlaskConical, thermo: Thermometer, results: TableProperties, analysis: ChartSpline }[step];
           const active = step === current;
           return (
             <li key={step}>
@@ -39,6 +41,7 @@ export function WorkflowNav({ current, onChange }: WorkflowNavProps) {
                     : "border-transparent text-chrome-muted hover:text-chrome-text",
                 )}
               >
+                <Icon size={15} aria-hidden />
                 {t(`steps.${step}`)}
                 {badge[step] && (
                   <span className="num hidden rounded-sm border border-chrome-raised px-1 text-[11px] text-chrome-muted lg:inline">{badge[step]}</span>

@@ -1,7 +1,13 @@
+import { PanelLeft, PanelRight, Maximize2, Network, X } from "lucide-react";
+import { PanelGrip } from "./PanelGrip";
+import { QuickFind } from "./QuickFind";
+import { arrange } from "./arrange";
+import { STEPS } from "@/steps";
+import { DEFAULT_WORKSPACE } from "@/state/workspace";
 import { symbolKey } from "./icons";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import {
-  Background, Controls, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow,
+  Background, MiniMap, Controls, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow,
   type Connection, type Edge, type NodeChangeset, type EdgeChangeset,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -54,7 +60,32 @@ export function FlowsheetPage() {
 
 function FlowsheetEditor() {
   const { t, i18n } = useTranslation();
-  const { overlays, grid } = useWorkspace();
+  const { overlays, grid, snap, map, leftWidth, rightWidth } = useWorkspace();
+  const [compact, setCompact] = useState(() => window.matchMedia?.("(max-width: 1079px)").matches ?? false);
+  const [left, showLeft] = useState(!compact);
+  const [right, showRight] = useState(!compact);
+  const [zen, setZen] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const dismiss = () => { showLeft(false); showRight(false); };
+  const reveal = () => { setZen(false); showRight(true); if (compact) showLeft(false); };
+  useEffect(() => {
+    const resize = () => {
+      const narrow = innerWidth < 1080;
+      if (narrow !== compact) { setCompact(narrow); showLeft(!narrow); showRight(!narrow); }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.querySelector("dialog[open]")) {
+        setZen(false);
+        if (compact) dismiss();
+      }
+    };
+    window.addEventListener("resize", resize);
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [compact]);
   const units = useUnits();
   const lang = i18n.resolvedLanguage;
   const { doc, dispatch, readOnly: shared } = useFlowsheet();
@@ -65,7 +96,9 @@ function FlowsheetEditor() {
   const { selection, setSelection } = useSelection();
   // Several units selected together, to copy, move or delete; the side panel shows one unit only.
   const [group, setGroup] = useState<string[]>([]);
+  const localPick = useRef<string | null>(null);
   const select = useCallback((ids: string[]) => {
+    localPick.current = ids.length === 1 ? ids[0] : null;
     setGroup(ids.length > 1 ? ids : []);
     setSelection(ids.length === 1 ? { kind: "unit", id: ids[0] } : null);
   }, [setSelection]);
@@ -160,9 +193,9 @@ function FlowsheetEditor() {
       }
       // The palette names a subtype as `type.subtype`.
       const [type, symbol] = unitType.split(".");
-      dispatch({ type: "add_unit", unitType: type, symbol, x: Math.round(pos.x), y: Math.round(pos.y) });
+      dispatch({ type: "add_unit", unitType: type, symbol, x: snap ? Math.round(pos.x / 16) * 16 : Math.round(pos.x), y: snap ? Math.round(pos.y / 16) * 16 : Math.round(pos.y) });
     },
-    [dispatch, doc.units.length, flow],
+    [dispatch, doc.units.length, flow, snap],
   );
 
   const onDrop = (e: DragEvent) => {
@@ -204,7 +237,12 @@ function FlowsheetEditor() {
   const [menu, setMenu] = useState<Anchor | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
   const active = selection?.kind === "unit" ? doc.units.find(u => u.id === selection.id) : undefined;
+  useEffect(() => {
+    if (selection && (selection.kind !== "unit" || selection.id !== localPick.current)) reveal();
+    localPick.current = null;
+  }, [selection]);
   const inspect = (id: string) => {
+    reveal();
     select([id]);
     setWorkspace({ sideTab: "inputs" });
     requestAnimationFrame(() => {
@@ -215,14 +253,53 @@ function FlowsheetEditor() {
     });
   };
 
+  const fit = () => { void flow.fitView({ padding: 0.16, maxZoom: 1.3 }); };
+  const autoLayout = () => {
+    if (readOnly) return;
+    const points = arrange(doc);
+    for (const point of points) dispatch({ type: "move_unit", ...point });
+    const width = Math.max(...points.map(p => p.x)) + 160;
+    const height = Math.max(...points.map(p => p.y)) + 160;
+    void flow.fitBounds({ x: 0, y: 0, width, height }, { padding: 0.08 });
+  };
+  const toggleLeft = () => { setZen(false); showLeft(!left || zen); if (compact) showRight(false); };
+  const toggleRight = () => { setZen(false); showRight(!right || zen); if (compact) showLeft(false); };
   const empty = useMemo(() => doc.units.length === 0, [doc.units.length]);
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="studio flex h-full min-h-0" data-focus={zen}
+      style={{ "--opd-palette-w": leftWidth + "px", "--opd-sidepanel-w": rightWidth + "px" } as React.CSSProperties}>
       <h1 className="sr-only">{t("pages.flowsheet.title")}</h1>
-      <LeftPanel issues={issues} onAdd={(type) => addUnit(type)} readOnly={readOnly} />
+      {compact && (left || right) && !zen && <button className="drawer-mask" aria-label={t("studio.close")} onClick={dismiss}>
+        <X size={21} className={left ? "absolute right-2 top-3" : "absolute left-2 top-3"} />
+      </button>}
+      {left && !zen && <>
+        <LeftPanel issues={issues} onAdd={type => { addUnit(type); if (compact) dismiss(); }} readOnly={readOnly} />
+        {!compact && <PanelGrip side="left" />}
+      </>}
       <div className="relative flex min-w-0 flex-1 flex-col">
-      <div className="flex h-10 shrink-0 items-center overflow-hidden border-b border-border bg-surface px-2">
+      <div className="drawing-bar" role="group" aria-label={t("studio.tools")}>
+        <button aria-label={t("studio.left")} title={t("studio.left")} aria-pressed={left && !zen} onClick={toggleLeft}><PanelLeft size={16} /></button>
+        <QuickFind commands={[
+          { label: t("studio.fit"), run: fit },
+          { label: t("studio.focus"), run: () => setZen(!zen) },
+          { label: t("studio.left"), run: toggleLeft },
+          { label: t("studio.right"), run: toggleRight },
+          ...(!readOnly && !empty ? [{ label: t("studio.arrange"), run: autoLayout }] : []),
+          { label: t("studio.reset"), run: () => {
+            const { colors, symbolStyle, ...layout } = DEFAULT_WORKSPACE;
+            setWorkspace(layout); setZen(false); showLeft(!compact); showRight(!compact);
+          } },
+          ...STEPS.map(step => ({ label: t(`steps.${step}`), run: () => { location.hash = "/" + step; } })),
+          ...doc.units.map(u => ({ label: [u.id, u.label, t(`units.${u.type}`)].filter(Boolean).join(" · "), run: () => {
+            inspect(u.id);
+            void flow.fitView({ nodes: [{ id: u.id }], maxZoom: 1 });
+          } })),
+          ...doc.streams.map(s => ({ label: s.id + " · " + s.from.unit + " → " + s.to.unit, run: () => {
+            reveal(); setSelection({ kind: "stream", id: s.id });
+          } })),
+        ]} />
+        <div className="min-w-0 flex-1 overflow-hidden">
       {(!active || menu) && <span className="truncate px-2 text-xs text-muted">{t("equipmentActions.hint")}</span>}
       {active && <UnitActions label={active.label ? active.id + " · " + active.label : active.id}
         anchor={menu?.id === active.id ? menu : null} close={closeMenu} readOnly={readOnly}
@@ -230,7 +307,10 @@ function FlowsheetEditor() {
         duplicate={() => {
           const clip = copyUnits(doc, [active.id]);
           if (!clip || readOnly) return;
-          const offset = 144;
+          let offset = 144;
+          const origin = nodes.find(n => n.id === active.id)?.position;
+          while (origin && nodes.some(n => Math.abs(n.position.x - origin.x - offset) < 112
+            && Math.abs(n.position.y - origin.y - offset) < 112)) offset += 144;
           dispatch({ type: "paste", clip, offset });
           select(pasteUnits(doc, clip, offset).ids);
         }}
@@ -239,6 +319,13 @@ function FlowsheetEditor() {
           dispatch({ type: "remove_unit", id: active.id });
           select([]);
         }} />}
+        </div>
+        {!readOnly && !empty && <button aria-label={t("studio.arrange")} title={t("studio.arrange")} onClick={autoLayout}><Network size={16} /></button>}
+        <button className="num" aria-label={t("studio.fit")} title={t("studio.fit")} onClick={fit}>{Math.round(zoom * 100)}%</button>
+        <button title={t("studio.focus")} aria-label={t("studio.focus")} aria-pressed={zen} onClick={() => setZen(!zen)}>
+          {zen ? <X size={16} /> : <Maximize2 size={16} />}
+        </button>
+        <button title={t("studio.right")} aria-label={t("studio.right")} aria-pressed={right && !zen} onClick={toggleRight}><PanelRight size={16} /></button>
       </div>
       <div
         ref={wrapper}
@@ -277,23 +364,31 @@ function FlowsheetEditor() {
             select(!(e.ctrlKey || e.metaKey) ? [node.id]
               : before.includes(node.id) ? before.filter((id) => id !== node.id) : [...before, node.id]);
           }}
-          onEdgeClick={(_, edge) => setSelection({ kind: "stream", id: edge.id })}
+          onEdgeClick={(_, edge) => { reveal(); setSelection({ kind: "stream", id: edge.id }); }}
+          snapToGrid={snap}
+          snapGrid={[16, 16]}
+          onSelectionEnd={() => {
+            const ids = flow.getNodes().filter(n => n.selected).map(n => n.id);
+            select(ids);
+          }}
+          onViewportChange={viewport => setZoom(viewport.zoom)}
           onPaneClick={() => select([])}
           deleteKeyCode={readOnly ? null : DELETE_KEYS}
           nodesDraggable={!shared}
           nodesConnectable={!readOnly}
           fitView
           fitViewOptions={{ maxZoom: 1, padding: 0.12 }}
-          minZoom={0.3}
+          minZoom={0.05}
           maxZoom={2}
           proOptions={{ hideAttribution: false }}
         >
           {grid && <Background gap={16} size={1} color="var(--opd-border-strong)" />}
           <Controls showInteractive={false} />
+          {map && !empty && <MiniMap pannable zoomable ariaLabel={t("studio.map")} nodeColor="var(--opd-accent)" />}
         </ReactFlow>
         {!empty && <TitleBlock solved={!!results} />}
         {empty && (
-          <div className="pointer-events-none absolute inset-x-0 top-[12%] mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted">
+          <div className="absolute inset-x-0 top-0 bottom-0 overflow-auto pt-[6%] pb-12 mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted">
             {doc.components.length === 0 && (
               <a href="#/components" className="pointer-events-auto font-medium text-accent hover:underline">
                 {t("flowsheet.start_components")}
@@ -304,9 +399,12 @@ function FlowsheetEditor() {
           </div>
         )}
       </div>
-      {!empty && <Dock issues={issues} />}
+      {!zen && !empty && <Dock issues={issues} />}
       </div>
-      <SidePanel selection={selection} issues={issues} onDeleted={() => select([])} />
+      {right && !zen && <>
+        {!compact && <PanelGrip side="right" />}
+        <SidePanel selection={selection} issues={issues} onDeleted={() => { select([]); if (compact) dismiss(); }} />
+      </>}
     </div>
   );
 }

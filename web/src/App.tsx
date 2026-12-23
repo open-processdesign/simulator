@@ -38,7 +38,7 @@ export function App() {
   }, [undo, redo]);
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="app-shell flex h-full flex-col" data-view={step}>
       <TopBar step={step} onStepChange={setStep} />
       <CommandBar step={step} />
       <ShareBanner />

@@ -68,7 +68,7 @@ export function UnitActions({ label, anchor, close, inspect, duplicate, remove, 
         aria-label={anchor ? name : name + " · " + label}
         onClick={() => { close(); run(); }}
         className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-xs hover:bg-surface-muted focus-visible:bg-surface-muted">
-        <Icon size={15} aria-hidden className={run === remove ? "text-danger" : "text-accent"} />{name}
+        <Icon size={15} aria-hidden className={run === remove ? "text-error" : "text-accent"} /><span>{name}</span>
       </button>)}
   </div>;
   return anchor ? createPortal(content, document.body) : content;

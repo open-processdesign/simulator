@@ -85,7 +85,7 @@ Design recommendations by term. These are not claims of feature availability in 
 | Breadcrumbs | Long reports only |
 | Mega Menu | Defer until needed |
 | Stepper | Defer until needed |
-| Command Palette | Defer until needed |
+| Command Palette | Ctrl+K to find commands, views, equipment and streams |
 | Sitemap | Defer until needed |
 
 ## Buttons
@@ -306,8 +306,8 @@ Design recommendations by term. These are not claims of feature availability in 
 | Output Console | Diagnose runs below canvas |
 | Error Log | Diagnose runs below canvas |
 | Message Log | Diagnose runs below canvas |
-| Dockable Panel | Future options |
-| Snap to Grid | Future options |
-| Minimap | Future options |
-| Debug Console | Future options |
+| Dockable Panel | Move case data above or below the canvas |
+| Snap to Grid | Optional 16-unit alignment |
+| Minimap | Pan and zoom large diagrams |
+| Debug Console | Inspect engine version, issues and available calculation traces in Diagnostics |
 | Document Tabs | Future options |

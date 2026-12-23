@@ -231,3 +231,5 @@ Layout patterns of commercial simulators in our own design system and artwork. O
 | T110b | PSRK | `thermo` 0.6.1 mixture fugacity evaluation reaches an unimplemented composition derivative. Reopen when an implementation is available and passes VLE validation. |
 
 - UI-EQUIPMENT (ChatGPT, done, PR #147) Equipment actions and workspace interaction review.
+
+- UI-WORKSPACE (ChatGPT, PR #147) Responsive application shell, drawing tools, panel controls, diagnostics and viewport checks. Covers the T142B command and layout work pending review.

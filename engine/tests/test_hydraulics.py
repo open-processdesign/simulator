@@ -1,0 +1,138 @@
+"""Tray and packing hydraulics of a solved column (T156A)."""
+
+import copy
+import json
+import math
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("thermo")
+
+from opd_engine import hydraulics as module
+from opd_engine.runtime import hydraulics, hydraulics_json, simulate
+
+EXAMPLE = Path(__file__).parents[2] / "examples" / "benzene-toluene-rigorous-column.opd.json"
+PACKING = {"unit": "T-1", "internals": "packing", "specific_area": 260.0, "voidage": 0.68, "c1": 32.0, "c2": 7.0, "c3": 1.0}
+
+
+@pytest.fixture(scope="module")
+def solved():
+    result = simulate(json.loads(EXAMPLE.read_text()))
+    assert result["document"]["results"]["converged"]
+    return result["document"]
+
+
+def ask(doc, **request):
+    result = hydraulics(doc, {"unit": "T-1", **request})
+    assert result["ok"], result["issues"]
+    return result
+
+
+def values(result, name):
+    return result["columns"][name]["values"]
+
+
+def codes(result):
+    return {issue["code"] for issue in result["issues"]}
+
+
+def test_flooding_coefficient_reads_like_the_chart():
+    # A published worked example (University of Trieste, staged columns) reads 0.36 ft/s from Fair's chart
+    # for 24 in spacing and a flow parameter of 0.055. The fitted equation is 7 % lower there.
+    fit = module.flooding_coefficient(0.6096, 0.055, 0.020)
+    assert 0.90 < fit / (0.36 * 0.3048) < 1.0
+    assert module.flooding_coefficient(0.6, 0.1, 0.040) == pytest.approx(2 ** 0.2 * module.flooding_coefficient(0.6, 0.1, 0.020))
+
+
+def test_weir_length():
+    # Sinnott: a downcomer of 12 % of the section has a weir of about 0.76–0.77 diameters.
+    assert module.weir_length(0.12) == pytest.approx(0.765, abs=0.01)
+    assert module.weir_length(0.5) == pytest.approx(1.0, abs=1e-6)
+
+
+def test_one_stage_by_hand():
+    stage = {"stage": 2.0, "liquid": 10.0, "vapor": 10.0, "rho_l": 800.0, "rho_v": 4.0, "sigma": 0.020, "mu_v": 1e-5}
+    settings = {name: default for name, (default, _, _) in module._TRAYS.items()}
+    diameter, columns, totals, warnings = module._trays([stage], settings, 2.0)
+    area = math.pi
+    hole_velocity = 2.5 / (0.1 * 0.76 * area)
+    crest = 0.75 * (10 / (800 * module.weir_length(0.12) * 2)) ** (2 / 3)
+    loss = 0.051 * (hole_velocity / 0.84) ** 2 * 4 / 800 + 0.05 + crest + 12.5 / 800
+    assert diameter == 2.0 and not warnings
+    assert columns["pressure_drop"]["values"][0] == pytest.approx(loss * 800 * 9.80665)
+    assert columns["weeping"]["values"][0] == pytest.approx((30.6 - 0.9 * 20.4) / 2 / hole_velocity)
+    parameter = math.sqrt(4 / 800)
+    limit = module.flooding_coefficient(0.6, parameter, 0.020) * math.sqrt(796 / 4)
+    assert columns["flooding"]["values"][0] == pytest.approx(2.5 / (0.88 * area) / limit)
+    assert totals["actual_trays"][0] == 2
+
+
+def test_diameter_meets_the_target(solved):
+    result = ask(solved)
+    assert result["sized"] and not result["issues"]
+    assert max(values(result, "flooding")) == pytest.approx(0.8)
+    # One row for each stage between condenser and reboiler.
+    stages = len(solved["results"]["profiles"]["T-1"]["series"]["temperature"]["values"])
+    assert values(result, "stage") == [float(n) for n in range(2, stages)]
+    again = ask(solved, diameter=result["values"]["diameter"]["value"])
+    assert values(again, "flooding") == pytest.approx(values(result, "flooding"))
+    assert 600 < min(values(result, "pressure_drop")) and max(values(result, "pressure_drop")) < 1500
+
+
+def test_small_columns_flood_and_large_ones_weep(solved):
+    assert "tray_flooding" in codes(ask(solved, diameter=1.6))
+    assert codes(ask(solved, diameter=3.2)) == {"tray_weeping"}
+    assert "downcomer_backup" in codes(ask(solved, tray_spacing=0.3, diameter=2.1))
+
+
+def test_stage_flows_balance(solved):
+    """Liquid and vapour flows on the rows are the solver's, converted to mass."""
+    from opd_engine.models import load
+
+    rows = module._stages(load({k: v for k, v in solved.items() if k != "results"}), solved["results"], "T-1")
+    top = [s for s in solved["streams"] if s["from"]["unit"] == "T-1"]
+    flows = [solved["results"]["streams"][s["id"]]["mass_flow"]["value"] for s in top]
+    # Above the feed, vapour minus liquid of the same envelope is the distillate: V(j+1) − L(j).
+    assert min(abs(rows[1]["vapor"] - rows[0]["liquid"] - f) for f in flows) < 1e-3 * max(flows)
+
+
+def test_packing(solved):
+    result = hydraulics(solved, PACKING)
+    assert result["ok"] and not result["issues"]
+    assert max(values(result, "flooding")) == pytest.approx(0.7, rel=1e-6)
+    gradient = values(result, "pressure_gradient")
+    assert all(100 < g < 1000 for g in gradient)
+    assert result["values"]["pressure_drop"]["value"] == pytest.approx(0.5 * sum(gradient))
+    flooded = hydraulics(solved, {**PACKING, "diameter": 1.5})
+    assert codes(flooded) == {"packing_flooding"}
+    assert values(flooded, "pressure_gradient")[-1] is None and "pressure_drop" not in flooded["values"]
+
+
+def test_packing_matches_the_published_example():
+    """Stichlmair et al. (1989): 0.4 m/s gas and 5 mm/s liquid give 540 Pa/m; flooding at 0.639 m/s."""
+    stage = {"stage": 2.0, "liquid": 6.0, "vapor": 2.0, "rho_l": 1200.0, "rho_v": 5.0, "sigma": 0.05, "mu_v": 5e-5}
+    settings = {"hetp": 1.0, "flooding_target": 0.7, **{k: PACKING[k] for k in ("specific_area", "voidage", "c1", "c2", "c3")}}
+    _, columns, totals, _ = module._packing([stage], settings, math.sqrt(4 / math.pi))
+    assert totals["pressure_drop"][0] == pytest.approx(539.8768, rel=1e-4)
+    assert columns["flooding"]["values"][0] == pytest.approx(0.4 / 0.6394323542746928, rel=1e-6)
+
+
+@pytest.mark.parametrize("request_, code", [
+    ({"unit": "nope"}, "hydraulics_column"), ({"internals": "bubble"}, "invalid_option"),
+    ({"tray_spacing": 0.01}, "out_of_range"), ({"weir_height": "x"}, None), ({"hole_area_fraction": 0}, None),
+    ({"diameter": -1}, None), ({"internals": "packing"}, None)])
+def test_invalid_requests(solved, request_, code):
+    result = hydraulics(solved, {"unit": "T-1", **request_})
+    assert not result["ok"] and codes(result)
+    if code:
+        assert codes(result) == {code}
+
+
+def test_needs_a_solved_column(solved):
+    draft = {k: v for k, v in copy.deepcopy(solved).items() if k != "results"}
+    assert codes(hydraulics(draft, {"unit": "T-1"})) == {"hydraulics_need_results"}
+
+
+def test_json_call(solved):
+    assert json.loads(hydraulics_json(json.dumps(solved), '{"unit": "T-1"}'))["ok"]

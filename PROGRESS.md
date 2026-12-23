@@ -648,3 +648,9 @@ Template:
 - Done: Calculations for binary T-x-y and P-x-y diagrams, P–T envelopes and pure-component property curves.
 - Tests: Benzene–toluene VLE and the ethanol–water azeotrope against published values; envelopes against separate bubble and dew flashes, retrograde behaviour and the pure-component limit; water properties.
 - Next / blockers: T143B shows them in the app and needs the maintainer's approval of the look. Next on the engine side is T144.
+
+## 2026-12-23 — Claude — T144A
+
+- Done: McCabe–Thiele construction for solved binary columns, as an engine call.
+- Tests: Minimum reflux and stages against constant-volatility formulas for four feed conditions, and the stage count against a rigorous benzene–toluene column.
+- Next / blockers: T143B and T144B show the diagrams and need the maintainer's approval. All first-priority engine work is done; next is priority 2.

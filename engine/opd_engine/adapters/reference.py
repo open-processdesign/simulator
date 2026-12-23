@@ -35,7 +35,8 @@ compressor in, out                pressure *or* pressure_increase; optional isen
 heat_      hot_in, hot_out,       exactly one of hot_outlet_temperature,
 exchanger  cold_in, cold_out      cold_outlet_temperature, duty, ua (W/K) or
                                   u_overall (W/m²K) + area (m²) for rating; optional
-                                  hot_pressure_drop, cold_pressure_drop; counter-current
+                                  hot_pressure_drop, cold_pressure_drop; options.flow =
+                                  counter_current (default) or co_current
 conversion in, out                options.reactions = [{stoichiometry: {component: ν},
 _reactor                          key: component, conversion: 0…1}, …] applied in order;
                                   exactly one of temperature, duty; optional pressure
@@ -1545,6 +1546,11 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
             issues.append(_error("conflicting_specs", "unit", u.id, target=u.id, specs=given))
         elif not given and geometry is None:
             issues.append(_missing("unit", u.id, "hot_outlet_temperature / cold_outlet_temperature / duty / ua"))
+        flow = u.options.get("flow", "counter_current")
+        if flow not in ("counter_current", "co_current"):
+            issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="flow"))
+        elif flow == "co_current" and isinstance(geometry, dict) and geometry.get("tube_passes", 1) != 1:
+            issues.append(_error("hx_co_current_passes", "unit", u.id, target=u.id))
         zones = u.options.get("zones", _HX_ZONES)
         if not isinstance(zones, int) or isinstance(zones, bool) or not 1 <= zones <= 100:
             issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec="zones", min=1, max=100))
@@ -2507,7 +2513,8 @@ def _solve_heat_exchanger(u, inlets, outs, th, fs):
 
 
 def _hx_core(u, hot, cold, th, dp_hot, dp_cold, geom):
-    """Counter-current exchanger, energy balance Q = ΔH_hot = −ΔH_cold.
+    """Two-stream exchanger, energy balance Q = ΔH_hot = −ΔH_cold. Counter-current, or
+    co-current with `options.flow` = "co_current" (T159D): then q runs from the common inlet end.
 
     Zone analysis (D028): the duty is split into `options.zones` equal parts, plus extra
     boundaries at each side's bubble and dew points; each side is flashed at the boundaries
@@ -2519,6 +2526,7 @@ def _hx_core(u, hot, cold, th, dp_hot, dp_cold, geom):
     Ph, Pc = hot.P - dp_hot, cold.P - dp_cold
     _require_positive_pressure(u, min(Ph, Pc))
     zones = int(u.options.get("zones", _HX_ZONES))
+    co_current = u.options.get("flow") == "co_current"
 
     def outlets(Q: float) -> tuple[_State, _State]:
         ho = _scaled(th.flash(hot.zs, P=Ph, H=hot.H - Q / hot.F), hot.F)  # type: ignore[arg-type, operator]
@@ -2539,23 +2547,26 @@ def _hx_core(u, hot, cold, th, dp_hot, dp_cold, geom):
 
     def curves(Q: float, ho: _State, co: _State) -> tuple[list[float], list[float], list[float]]:
         """Grid from the cold end (hot outlet / cold inlet, q = 0) to the hot end (q = Q):
-        N equal zones plus the bubble and dew points of either side that fall inside."""
+        N equal zones plus the bubble and dew points of either side that fall inside.
+        Co-current: from the inlet end to the outlet end."""
         qs = [Q * k / zones for k in range(zones + 1)]
-        extra = [hot.F * (h - (hot.H - Q / hot.F)) for h in hot_bounds]  # type: ignore[operator]
+        extra = [hot.F * (hot.H - h) if co_current else hot.F * (h - (hot.H - Q / hot.F))  # type: ignore[operator]
+                 for h in hot_bounds]
         extra += [cold.F * (h - cold.H) for h in cold_bounds]  # type: ignore[operator]
         tol = 1e-6 * Q
         for x in extra:
             if tol < x < Q - tol and all(abs(x - y) > tol for y in qs):
                 qs.append(x)
         qs.sort()
-        t_hot, t_cold = [ho.T], [cold.T]
+        t_hot, t_cold = [hot.T if co_current else ho.T], [cold.T]
         for qk in qs[1:-1]:
             f = qk / Q
-            t_hot.append(th.flash(hot.zs, P=Ph + (hot.P - Ph) * f,  # type: ignore[arg-type]
-                                  H=hot.H - Q / hot.F + qk / hot.F).T)  # type: ignore[operator]
+            left = qk if co_current else Q - qk  # heat the hot side has given off here
+            t_hot.append(th.flash(hot.zs, P=hot.P - (hot.P - Ph) * left / Q,  # type: ignore[arg-type]
+                                  H=hot.H - left / hot.F).T)  # type: ignore[operator]
             t_cold.append(th.flash(cold.zs, P=cold.P - (cold.P - Pc) * f,  # type: ignore[arg-type]
                                    H=cold.H + qk / cold.F).T)  # type: ignore[operator]
-        t_hot.append(hot.T)  # type: ignore[arg-type]
+        t_hot.append(ho.T if co_current else hot.T)  # type: ignore[arg-type]
         t_cold.append(co.T)  # type: ignore[arg-type]
         return qs, t_hot, t_cold  # type: ignore[return-value]
 
@@ -2590,8 +2601,13 @@ def _hx_core(u, hot, cold, th, dp_hot, dp_cold, geom):
             h_out, c_out = outlets(Q)
         else:
             raise _InputError(_error("hx_geometry_not_converged", "unit", u.id, target=u.id))
-    dT_hot_end = hot.T - c_out.T  # hot inlet against cold outlet
-    dT_cold_end = h_out.T - cold.T  # hot outlet against cold inlet
+    # Counter-current: hot inlet against cold outlet and hot outlet against cold inlet;
+    # co-current: the inlets and the outlets against each other.
+    dT_hot_end = hot.T - (cold.T if co_current else c_out.T)
+    dT_cold_end = h_out.T - (c_out.T if co_current else cold.T)
+    if co_current and (Q < 0 or min(dT_hot_end, dT_cold_end) <= 0):
+        raise _InputError(_error("co_current_cross", "unit", u.id, target=u.id,
+                                 inlet=round(dT_hot_end, 2), outlet=round(dT_cold_end, 2)))
     if Q < 0 or min(dT_hot_end, dT_cold_end) <= 0:
         raise _InputError(_error("temperature_cross", "unit", u.id, target=u.id,
                                  hot_end=round(dT_hot_end, 2), cold_end=round(dT_cold_end, 2)))
@@ -2604,8 +2620,8 @@ def _hx_core(u, hot, cold, th, dp_hot, dp_cold, geom):
         "duty": _q(Q, "W"),
         "hot_outlet_temperature": _q(h_out.T, "K"),
         "cold_outlet_temperature": _q(c_out.T, "K"),
-        "approach_hot_end": _q(dT_hot_end, "K"),
-        "approach_cold_end": _q(dT_cold_end, "K"),
+        "approach_inlet_end" if co_current else "approach_hot_end": _q(dT_hot_end, "K"),
+        "approach_outlet_end" if co_current else "approach_cold_end": _q(dT_cold_end, "K"),
         "minimum_approach": _q(dt_min, "K"),
         "lmtd": _q(_lmtd(dT_hot_end, dT_cold_end), "K"),
         "mean_temperature_difference": _q(Q / ua, "K"),
@@ -2704,6 +2720,7 @@ def _rate_heat_exchanger(u, UA, hot, cold, Ph, Pc, th, zones, outlets, curves,
     reported zoned UA equal the specification."""
     from scipy.optimize import brentq
 
+    co_current = u.options.get("flow") == "co_current"
     if hot.T <= cold.T:
         raise _InputError(_error("temperature_cross", "unit", u.id, target=u.id,
                                  hot_end=round(hot.T - cold.T, 2), cold_end=round(hot.T - cold.T, 2)))
@@ -2731,7 +2748,8 @@ def _rate_heat_exchanger(u, UA, hot, cold, Ph, Pc, th, zones, outlets, curves,
 
     def approx(Q: float) -> float:
         qs = [Q * k / zones for k in range(zones + 1)]
-        t_hot, t_cold = [interp(tab_hot, Q - q) for q in qs], [interp(tab_cold, q) for q in qs]
+        t_hot = [interp(tab_hot, q if co_current else Q - q) for q in qs]
+        t_cold = [interp(tab_cold, q) for q in qs]
         ua, _, _ = _zone_ua(qs, t_hot, t_cold)
         return min(required(ua, t_hot[0], t_cold[-1]), 1e300) - UA
 
@@ -2746,17 +2764,24 @@ def _rate_heat_exchanger(u, UA, hot, cold, Ph, Pc, th, zones, outlets, curves,
 
     # Secant refinement on the exact zoned UA (curve interpolation and pressure profile).
     q0, f0 = Q, exact(Q)
-    if not math.isfinite(f0):
-        return Q
-    q1 = Q * (1 - 1e-4)
-    f1 = exact(q1)
-    for _ in range(8):
-        if abs(f1) <= 1e-9 * UA or not math.isfinite(f1) or f1 == f0:
-            break
-        q0, f0, q1 = q1, f1, q1 - f1 * (q1 - q0) / (f1 - f0)
-        q1 = min(max(q1, lo), hi)
+    if math.isfinite(f0):
+        q1 = Q * (1 - 1e-4)
         f1 = exact(q1)
-    return q1 if math.isfinite(f1) and abs(f1) <= abs(f0) else q0
+        for _ in range(8):
+            if abs(f1) <= 1e-9 * UA or not math.isfinite(f1) or f1 == f0:
+                break
+            q0, f0, q1 = q1, f1, q1 - f1 * (q1 - q0) / (f1 - f0)
+            q1 = min(max(q1, lo), hi)
+            f1 = exact(q1)
+        best, error = (q1, f1) if math.isfinite(f1) and abs(f1) <= abs(f0) else (q0, f0)
+        if abs(error) <= 1e-6 * UA:
+            return best
+    # Near a pinch the UA rises too steeply for the secant: bracket the root and bisect.
+    for step in (1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2):
+        a, b = Q * (1 - step), min(Q * (1 + step), hi)
+        if exact(a) <= 0 <= exact(b):
+            return brentq(lambda x: max(min(exact(x) / UA, 1.0), -1.0), a, b, xtol=1e-13 * hi, rtol=1e-14)
+    return q0 if math.isfinite(f0) else Q
 
 
 def _solve_conversion_reactor(u, inlets, outs, th, fs):

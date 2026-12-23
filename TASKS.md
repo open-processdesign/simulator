@@ -192,7 +192,8 @@ Visual redesign tasks are kept separately, from T160.
 | T159A | **Petroleum cuts in the app.** Assay entry screen for the T121 method. | T121 | done |
 | T159B | **Solids.** Solid phase in the format, then crystalliser, filter, dryer and cyclone. | – | todo |
 | T159C | **Membranes and adsorption.** | – | todo |
-| T159D | **More heat equipment.** Fired heater, air cooler, co-current exchanger option. | – | todo |
+| T159D | **More heat equipment.** Air cooler and fired heater as tools of the Analysis view; co-current flow in the heat exchanger (`options.flow`). | – | done |
+| T159D2 | **Flow direction in the app.** A choice for `options.flow` in the exchanger's properties; its look needs Berkay's approval. | T159D | todo |
 | T159E | **Storage tanks and relief valve sizing.** Two tools of the Analysis view; the roof and orifice are chosen by rule. | T118 | done |
 | T159F | **Dynamic simulation** with hold-ups and PID control. | T151 | todo |
 | T159G | **Electrolytes.** Now T187. | T147 | moved |

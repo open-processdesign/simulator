@@ -316,7 +316,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T216 | Cooling tower heat and water balances. | – | todo (ChatGPT) |
 | T217 | Multiple-effect evaporators, one to ten effects, forward or backward feed. Vapour recompression would be a new task. | T157 | done |
 | T218 | Preliminary pressure vessel mechanical sizing with independent review. | – | todo (ChatGPT) |
-| T219 | Generate equipment datasheets with assumptions and units. | – | todo (ChatGPT) |
+| T219 | Generate equipment datasheets with assumptions and units. | – | done (Claude; D154) |
 
 ### Reactions and reactors
 

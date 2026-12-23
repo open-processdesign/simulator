@@ -1100,3 +1100,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: main failed two tests on CI (Python 3.12) after the PC-SAFT merge. A pure-component P–H or P–S flash a round-off away from a saturated phase searched the single-phase branch, and the P–T flash at the boiling point returned the other phase. Values within 1e-9 of an edge now take that saturated phase, and a search that ends on the wrong phase falls back to it. The PC-SAFT and CPA k_ij recovery test, fitted to four points, now allows 1e-4.
 - Tests: a new test nudges saturated water by ±1e-12 in H and S for both packages; it failed before the fix.
 - Next / blockers: none.
+
+## 2026-12-23 — Claude — T219
+
+- Done: equipment datasheets (D154): a Datasheets tool in the Report group prints one page per unit; each result card prints its own.
+- Tests: the content of a flash drum's datasheet in metric units, options, assumptions and messages, escaping, one page per unit, Turkish; the button on a result card.
+- Next / blockers: T214 (agitator power) and T215 (vacuum systems and ejectors) need sourced correlations; T208 and T211 extend existing models.

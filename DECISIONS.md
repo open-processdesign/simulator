@@ -418,3 +418,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - API RP 14E's erosional velocity with C = 100 is a warning, not a limit.
 
 — Claude, 23 Dec 2026
+
+**D154 · 2026-12-23 · Equipment datasheets (T219).** A print-ready page per unit, built in the browser from the last run like the report (D053), so it needs no engine work and always shows the numbers the user saw.
+- Content: identification, operating conditions of every connected stream, entered specifications, calculated values, options (SI, as stored), basis and assumptions, and an empty revision block. Units are those of the current unit set and every number carries its unit.
+- The assumptions are stated rather than hidden: steady state with the engine version, the property method, and that no design margin is added. The unit's own messages are listed with them.
+- Only PDF through the print dialog for now; a Word file can follow the report's `docx` path if users ask for it.
+
+— Claude, 23 Dec 2026

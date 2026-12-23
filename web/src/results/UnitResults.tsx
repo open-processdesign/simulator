@@ -2,8 +2,9 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { formatNumber } from "@/lib/format";
 import type { Flowsheet, Quantity } from "@/opd/types";
+import { exportDatasheets } from "@/report/export";
 import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
-import type { RunResults } from "@/state/RunProvider";
+import { useRun, type RunResults } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 
 /** Display name of a unit result. */
@@ -33,8 +34,11 @@ export function UnitResultList({ values }: { values: Record<string, Quantity> })
 
 /** All units with results as cards; the title selects the unit on the canvas. */
 export function UnitResultCards({ results, doc }: { results: RunResults; doc: Flowsheet }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { setSelection } = useSelection();
+  const { run } = useRun();
+  const units = useUnits();
+  const issues = run.state === "done" ? run.issues : [];
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
       {Object.entries(results.units).map(([id, values]) => (
@@ -42,6 +46,10 @@ export function UnitResultCards({ results, doc }: { results: RunResults; doc: Fl
           <h3 className="mb-1 text-sm font-semibold">
             <button type="button" className="num hover:text-accent" onClick={() => showOnCanvas(setSelection, { kind: "unit", id })}>{id}</button>{" "}
             <span className="font-normal text-muted">{t(`units.${doc.units.find((u) => u.id === id)?.type ?? ""}`, { defaultValue: "" })}</span>
+            {doc.units.some((u) => u.id === id) && (
+              <button type="button" className="float-right text-xs font-normal text-muted hover:text-accent" aria-label={t("datasheet.one_label", { id })}
+                onClick={() => void exportDatasheets(doc, results, issues, t, units, i18n.resolvedLanguage, id)}>{t("datasheet.one")}</button>
+            )}
           </h3>
           <UnitResultList values={values} />
         </div>

@@ -42,7 +42,7 @@ export function Diagnostics() {
       inputs={<>
         <p className="text-sm text-muted">{t("analysis.diagnostics.settings_help")}</p>
         <Choice label={t("analysis.diagnostics.method")} value={method} onChange={setMethod}
-          options={["wegstein", "direct"].map((value) => ({ value, label: t(`analysis.diagnostics.methods.${value}`) }))} />
+          options={["wegstein", "direct", "broyden", "newton"].map((value) => ({ value, label: t(`analysis.diagnostics.methods.${value}`) }))} />
         <Choice label={t("analysis.diagnostics.limit")} value={limit} onChange={setLimit} options={LIMITS.map((value) => ({ value, label: value }))} />
         <Choice label={t("analysis.diagnostics.tolerance")} value={tolerance} onChange={setTolerance}
           options={TOLERANCES.map((value) => ({ value, label: power(Number(value)) }))} />

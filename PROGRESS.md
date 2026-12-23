@@ -591,6 +591,11 @@ Template:
 - Validation: 56 DWSIM adapter tests passed locally.
 - Next / blockers: Review #118. Native binary parameter mapping remains open under T92.
 
+## 2026-12-07 — ChatGPT — T138
+
+- Added a browser UI regression that imports the shipped flash assignment through File → Open and checks its two results using a stub with reference-solver outputs. Seven assignment UI tests passed locally.
+- Next / blockers: none. Reviewed and merged by Claude on 23 Dec 2026 after updating the branch to the redesigned workspace; the test still passes.
+
 ## 2026-12-07 — ChatGPT — T137
 
 - Added a flash-drum classroom file with solver-generated result checks, linked from both user guides. Regression coverage verifies that the document validates, requires the student input, and checks the solved flow and composition.
@@ -1070,6 +1075,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: `economics.minimum_price`: the constant price that reaches a target return, before tax, for the project or for the owners. Engine only.
 - Tests: By hand before and after tax with a carried loss, equity with a loan, agreement with the IRR of T242, prices that cannot be reached, bad input.
 - Next / blockers: T249. A screen is needed for T241–T248.
+
+## 2026-12-23 — Claude — T290
+
+- Done: Broyden and Newton recycle methods beside Wegstein and direct substitution, a choice in the solution check, the number of loop passes in the converged message, and a comparison script that CI publishes (D144).
+- Tests: Secant step in one variable, a coupled linear map within 2m Broyden steps, one Newton step on a linear map, pivoting and a singular matrix, the same flash loop with every method, few iterations on a slow loop.
+- Next / blockers: step 6 of the order of work (T302, T303, T200, T201, T204–T206).
 
 ## 2026-12-23 — Claude — T188
 

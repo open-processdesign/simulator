@@ -23,6 +23,7 @@ import math
 from typing import Any
 
 from .adapter import Issue, Severity, Target
+from .adapters.recycle import METHODS as RECYCLE_METHODS
 from .adapters.reference import ReferenceAdapter, changes
 
 _STEPS = 5  # last steps that the rate and the build-up are taken from
@@ -114,13 +115,13 @@ def _advice(loop: dict[str, Any]) -> str:
 def diagnose(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Result with `ok`, `units`, `loops`, `converged`, `failed_unit` and `issues`.
 
-    `request` may set `method` ("wegstein" or "direct"), `max_iterations` (1 to 500) and
+    `request` may set `method` ("wegstein", "direct", "broyden" or "newton"), `max_iterations` (1 to 500) and
     `tolerance` (1e-12 to 1e-2). Set/Adjust studies are left out: they solve the flowsheet many
     times, and the question here is whether it solves at all."""
     method = request.get("method", "wegstein")
     limit, tolerance = request.get("max_iterations", 200), request.get("tolerance", 1e-8)
     empty: dict[str, Any] = {"ok": False, "units": [], "loops": [], "converged": False, "failed_unit": None}
-    if method not in ("wegstein", "direct"):
+    if method not in RECYCLE_METHODS:
         return {**empty, "issues": [_error("invalid_option", target="diagnostics", option="method")]}
     for name, value, low, high in (("max_iterations", limit, 1, 500), ("tolerance", tolerance, 1e-12, 1e-2)):
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high \

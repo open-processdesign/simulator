@@ -2,7 +2,8 @@
 
 Checks: the solve plan (strongly connected components, tear streams), an analytic
 mixer–splitter loop, a flash loop with liquid recycle (overall material and energy
-balances), Wegstein vs. successive substitution, and the non-convergence report.
+balances), Wegstein vs. successive substitution, Broyden and Newton (T290), and the
+non-convergence report.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ import pytest
 pytest.importorskip("thermo")
 
 from opd_engine import adapter  # noqa: E402
-from opd_engine.adapters.recycle import Accelerator, Edge, solve_plan  # noqa: E402
+from opd_engine.adapters.recycle import METHODS, Accelerator, Edge, newton_step, solve_linear, solve_plan  # noqa: E402
 from opd_engine.adapters.reference import ReferenceAdapter  # noqa: E402
 
 BT = [{"id": "benzene", "name": "Benzene", "cas": "71-43-2"},
@@ -182,3 +183,86 @@ def test_non_convergence_is_reported_on_the_tear_stream():
     err = [i for i in result.issues if i.severity is adapter.Severity.ERROR]
     assert [(i.code, i.target.id) for i in err] == [("recycle_not_converged", "S3")]
     assert err[0].params["iterations"] == 3 and err[0].params["residual"] > 0
+
+
+# ---------------------------------------------------------------- T290: Broyden and Newton
+
+A3 = [[0.5, 0.3, 0.1], [0.2, 0.6, 0.15], [0.05, 0.1, 0.8]]
+B3 = [10.0, 2e3, 1e5]  # sizes as different as flows, enthalpy flows and pressures
+
+
+def linear_map(x):
+    return [sum(a * v for a, v in zip(row, x)) + b for row, b in zip(A3, B3)]
+
+
+def fixed_point():
+    # (I − A) x = b
+    return solve_linear([[(1.0 if i == j else 0.0) - A3[i][j] for j in range(3)] for i in range(3)], B3)
+
+
+def test_broyden_is_a_secant_method_in_one_variable():
+    # First step substitution, then the secant through two points of a straight line hits x*.
+    acc, x = Accelerator("broyden"), [0.0]
+    x = acc.next(x, [0.9 * x[0] + 10])
+    assert x == [10.0]
+    x = acc.next(x, [0.9 * x[0] + 10])
+    assert x[0] == pytest.approx(100.0, rel=1e-12)
+
+
+def test_broyden_solves_a_coupled_linear_map_in_at_most_2m_steps():
+    # Gay (1979): Broyden's good method ends on a linear system after at most 2m steps.
+    acc, x = Accelerator("broyden"), [1.0, 1.0, 1.0]
+    for _ in range(2 * 3):
+        x = acc.next(x, linear_map(x))
+    assert x == pytest.approx(fixed_point(), rel=1e-9)
+
+
+def test_newton_hits_the_fixed_point_of_a_linear_map_in_one_step():
+    x = [1.0, 1.0, 1.0]
+    calls = []
+
+    def evaluate(v):
+        calls.append(v)
+        return linear_map(v)
+
+    new = newton_step(x, linear_map(x), evaluate)
+    assert len(calls) == 3  # one extra pass per tear variable
+    assert new == pytest.approx(fixed_point(), rel=1e-6)
+
+
+def test_linear_solver_and_a_singular_matrix():
+    assert solve_linear([[2.0, 1.0], [1.0, 3.0]], [3.0, 5.0]) == pytest.approx([0.8, 1.4])
+    assert solve_linear([[0.0, 1.0], [1.0, 0.0]], [2.0, 3.0]) == pytest.approx([3.0, 2.0])  # needs pivoting
+    assert solve_linear([[1.0, 2.0], [2.0, 4.0]], [1.0, 2.0]) is None
+
+
+def iterations(result):
+    info = next(i for i in result.issues if i.code == "recycle_converged")
+    return info.params["iterations"], info.params["passes"]
+
+
+@pytest.mark.parametrize("method", METHODS)
+def test_every_method_gives_the_same_flash_loop(method):
+    reference, _ = run(flash_loop(), recycle_method="direct", max_iterations=500, tolerance=1e-10)
+    res, result = run(flash_loop(), recycle_method=method, max_iterations=500, tolerance=1e-10)
+    for sid in ("S4", "S6", "S7"):
+        for comp in ("benzene", "toluene"):
+            assert flow(res, sid, comp) == pytest.approx(flow(reference, sid, comp), rel=1e-7)
+        assert res["streams"][sid]["temperature"]["value"] == pytest.approx(
+            reference["streams"][sid]["temperature"]["value"], abs=1e-5)
+    assert iterations(result)[0] <= iterations(result)[1]
+    assert next(i for i in result.issues if i.code == "recycle_converged").params["method"] == method
+
+
+@pytest.mark.parametrize("method", ["broyden", "newton"])
+def test_broyden_and_newton_need_few_iterations_on_a_slow_loop(method):
+    res, result = run(mixer_splitter_loop(0.95), recycle_method=method)
+    assert flow(res, "S3") == pytest.approx(0.95 * 100.0 / 0.05, rel=1e-6)
+    _, direct = run(mixer_splitter_loop(0.95), recycle_method="direct", max_iterations=1000)
+    its, passes = iterations(result)
+    assert its <= 10 and passes * 5 <= iterations(direct)[1]
+
+
+def test_unknown_recycle_method_is_refused():
+    with pytest.raises(ValueError):
+        ReferenceAdapter(recycle_method="secant")

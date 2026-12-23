@@ -938,6 +938,12 @@ Template:
 - Tests: None, documentation only.
 - Next / blockers: T159B2 starts with a format decision: solids beside `mole_fractions` in a stream, with a size distribution for the cyclone and filter. The unit models exist in `solids.py`. Every new calculation needs `runtime.<name>_json`; a line here with its request and result is enough for Claude to build the screen.
 
+## 2026-12-23 — Claude — T241, screen
+
+- Done: The tool Cash flow by year in the Analysis view, on `economics.cash_flow`. It starts with the values of Project economics.
+- Tests: Request and table in the app, the shares of capital, the JSON entry point; tried with the live engine.
+- Next / blockers: Shows IRR, ROI and payback (T242) too. Tax and depreciation (T243, T244) can join the yearly table.
+
 ## 2026-12-23 — Claude — T189–T321
 
 - Done: The maintainer's platform plan in TASKS.md and ROADMAP.md, from ChatGPT's PR #171. Rows that exist already are marked done or linked, and economics (T241–T250) is assigned to ChatGPT.

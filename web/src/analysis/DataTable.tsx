@@ -47,7 +47,7 @@ export function tablesOf(result: AnalysisResult): Table[] {
   add(result.extraction?.columns);
   if (result.curves?.length) tables.push(stack(result.curves.map((c) => c.columns), "curve"));
   if (result.boiling_tie_lines?.length) tables.push(stack(result.boiling_tie_lines, "region"));
-  for (const rows of [result.effects, result.loads, result.equipment] as (Record<string, unknown>[] | undefined)[]) if (rows?.length) tables.push(turn(rows));
+  for (const rows of [result.effects, result.loads, result.equipment, result.years] as (Record<string, unknown>[] | undefined)[]) if (rows?.length) tables.push(turn(rows));
   return tables;
 }
 
@@ -67,7 +67,7 @@ export function DataTables({ result }: { result: AnalysisResult }) {
   };
   /** Names the engine gives as codes. */
   const word = (key: string, v: string) => (({ result: () => t(`flowsheet.specs.${v}`), utility: () => t(`analysis.utilities.names.${v}`), kind: () => t(`analysis.utilities.${v}`),
-    equipment: () => t(`analysis.costs.names.${v}`), material: () => t(`analysis.costs.${v}`) } as Record<string, () => string>)[key]?.() ?? v);
+    equipment: () => t(`analysis.costs.names.${v}`), material: () => t(`analysis.costs.${v}`), phase: () => t(`analysis.cash_flow.${v}`) } as Record<string, () => string>)[key]?.() ?? v);
   const shown = tables.map((table) => {
     const parts = table.map(({ key, column }) => {
       const kind = DIFFERENCE[key] ?? KIND[column.unit];
@@ -94,7 +94,7 @@ export function DataTables({ result }: { result: AnalysisResult }) {
                 </thead>
                 <tbody>{rows.map((row, r) => (
                   <tr key={r} className="border-t border-border">
-                    {row.map((v, j) => <td key={j} className="num px-2 py-1 text-right">{typeof v === "number" ? v.toLocaleString(lang, { maximumSignificantDigits: 5 }) : v ?? "–"}</td>)}
+                    {row.map((v, j) => <td key={j} className="num px-2 py-1 text-right">{typeof v === "number" ? (v || 0).toLocaleString(lang, { maximumSignificantDigits: 5 }) : v ?? "–"}</td>)}
                   </tr>
                 ))}</tbody>
               </table>

@@ -5,6 +5,7 @@
  * (`engine.spike.test.ts`), so both measure the same steps. See DECISIONS.md D011, D014.
  */
 import type { PyodideAPI } from "pyodide";
+import type { BinaryParameter } from "@/opd/types";
 
 /** Packages built into the Pyodide distribution (compiled to WebAssembly). */
 export const PYODIDE_PACKAGES = ["micropip", "numpy", "scipy", "pandas", "pydantic"];
@@ -41,7 +42,7 @@ export interface BinaryParameterRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "evaporator";
+export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress";
 
 export interface Column { unit: string; values: (number | null)[] }
 export type Values = Record<string, { value: number; unit: string }>;
@@ -53,6 +54,12 @@ export interface AnalysisResult {
   columns?: Record<string, Column>;
   values?: Values;
   azeotropes?: Values[];
+  /** Light component of a McCabe–Thiele diagram. */
+  light?: string;
+  parameters?: BinaryParameter[];
+  standard_errors?: { i: string; j: string; name: string; value: number | null }[];
+  pressure_deviation?: number;
+  vapor_deviation?: number | null;
   curves?: { kind: "curve" | "boundary"; columns: Record<string, Column> }[];
   singular_points?: { composition: Values; temperature: { value: number; unit: string };
     type: "stable_node" | "unstable_node" | "saddle"; azeotrope: boolean; liquid_phases: number }[];
@@ -122,6 +129,8 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       validate: runtime.validate_json as (doc: string) => string,
       diagram: runtime.diagram_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
+      batch: runtime.batch_json as (doc: string, request: string) => string,
+      regress: runtime.regress_json as (doc: string, request: string) => string,
       evaporator: runtime.evaporator_json as (request: string) => string,
     };
   });

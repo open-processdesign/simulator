@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatNumber } from "@/lib/format";
 
-export interface Line { id: string; name: string; color: string; points: [number, number][]; dashed?: boolean }
+export interface Line { id: string; name: string; color: string; points: [number, number][]; dashed?: boolean; /** Separate points, e.g. measured data. */ dots?: boolean }
 export interface Mark { x: number; y: number; label: string }
 
 function niceTicks(min: number, max: number, count: number): number[] {
@@ -22,7 +22,8 @@ function Legend({ lines }: { lines: Line[] }) {
     <ul className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted" aria-hidden>
       {lines.map((l) => (
         <li key={l.id} className="flex items-center gap-1.5">
-          <svg width={18} height={4}><line x1={0} x2={18} y1={2} y2={2} stroke={l.color} strokeWidth={2} strokeDasharray={l.dashed ? "4 3" : undefined} /></svg>
+          {l.dots ? <svg width={18} height={8}><circle cx={9} cy={4} r={3} fill="var(--opd-surface)" stroke={l.color} strokeWidth={1.75} /></svg>
+            : <svg width={18} height={4}><line x1={0} x2={18} y1={2} y2={2} stroke={l.color} strokeWidth={2} strokeDasharray={l.dashed ? "4 3" : undefined} /></svg>}
           {l.name}
         </li>
       ))}
@@ -73,11 +74,14 @@ export function XYChart({ title, xLabel, yLabel, lines, marks = [], xRange, yRan
         <text x={(m.l + W - m.r) / 2} y={H - 6} textAnchor="middle" {...text}>{xLabel}</text>
         <text transform={`translate(12 ${(m.t + H - m.b) / 2}) rotate(-90)`} textAnchor="middle" {...text}>{yLabel}</text>
         <g clipPath={`url(#${clip})`}>
-          {lines.map((l) => (
+          {lines.filter((l) => !l.dots).map((l) => (
             <polyline key={l.id} fill="none" stroke={l.color} strokeWidth={2} strokeLinejoin="round" strokeDasharray={l.dashed ? "5 4" : undefined}
               points={l.points.map(([x, y]) => `${sx(x)},${sy(y)}`).join(" ")} />
           ))}
         </g>
+        {lines.filter((l) => l.dots).flatMap((l) => l.points.map(([x, y], k) => (
+          <circle key={`${l.id}-${k}`} cx={sx(x)} cy={sy(y)} r={3.5} fill="var(--opd-surface)" stroke={l.color} strokeWidth={1.75} />
+        )))}
         {marks.map((p, k) => (
           <g key={k}>
             <circle cx={sx(p.x)} cy={sy(p.y)} r={4.5} fill="var(--opd-surface)" stroke="var(--opd-text)" strokeWidth={1.5} />

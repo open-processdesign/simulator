@@ -804,3 +804,9 @@ Template:
 - Done: The six guided lessons run in the Analysis view: predict, check, compare, explain. They solve a copy of the example, so the open flowsheet is not touched.
 - Tests: Every lesson changes an input that its example has; one step through the app. All 19 steps also run in Chromium with the live engine.
 - Next / blockers: The unit and side-panel screens (T140B, T145B, T147B–T149B) wait for the workspace redesign.
+
+## 2026-12-23 — Claude — T159A
+
+- Done: Petroleum cuts from an ASTM D86 or TBP curve in the Analysis view (D093), with chart, table, CSV and a button that adds the cuts and the feed composition to the flowsheet.
+- Tests: Equal cuts over the covered range, a message for each kind of bad input, free ids for added cuts, one run through the app. Also run in Chromium with the live engine, up to a solved flash with the four cuts.
+- Next / blockers: The unit and side-panel screens (T140B, T145B, T147B–T149B); the workspace redesign (#151) is merged.

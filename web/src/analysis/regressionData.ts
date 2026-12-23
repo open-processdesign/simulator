@@ -4,7 +4,7 @@ export type Layout = "isothermal" | "isobaric" | "both";
 export interface DataPoint { temperature: number; pressure: number; x: number; y?: number }
 
 /** The numbers of one pasted line. Spreadsheets separate with tabs; a comma separates only when nothing else does. */
-function cells(line: string): string[] {
+export function cells(line: string): string[] {
   const parts = /[\t;]|\S\s+\S/.test(line) ? line.split(/[\t;]|\s+/) : line.split(",");
   return parts.map((p) => p.trim().replace(/,$/, "")).filter(Boolean);
 }

@@ -168,6 +168,18 @@ def evaporator_json(request_json: str) -> str:
     return json.dumps(evaporator(json.loads(request_json)))
 
 
+def assay(request: dict[str, Any]) -> dict[str, Any]:
+    """Petroleum cuts from a distillation curve (see assay.py)."""
+    from . import assay as module
+
+    result = module.calculate(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def assay_json(request_json: str) -> str:
+    return json.dumps(assay(json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

@@ -64,6 +64,13 @@ def cooler():
     return solved["document"]
 
 
+def test_zero_fouling_is_the_default(cooler):
+    """The app always sends both fouling resistances."""
+    given = plate_exchanger(cooler, {"unit": "E-101", "fouling_hot": 0, "fouling_cold": 0.0})
+    assert given["ok"], given["issues"]
+    assert given["values"] == plate_exchanger(cooler, {"unit": "E-101"})["values"]
+
+
 def test_sizing_takes_the_fewest_plates_that_meet_duty_and_pressure_drop(cooler):
     result = plate_exchanger(cooler, {"unit": "E-101"})
     assert result["ok"], result["issues"]

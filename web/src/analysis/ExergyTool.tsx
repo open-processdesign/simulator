@@ -78,6 +78,7 @@ function Balance({ result, name }: { result: AnalysisResult; name: (id: string) 
   const cell = (r: Rate | undefined) => (r ? show("power", r.value) : "–");
   const destroyed = value(totals.destruction);
   const units = Object.entries(data.units).sort(([, a], [, b]) => (value(b.destruction) ?? -Infinity) - (value(a.destruction) ?? -Infinity));
+  const mixed = units.some(([, u]) => u.basis !== "total"); // the column only says something when the bases differ
   return (
     <>
       <KeyFigures items={[
@@ -90,9 +91,9 @@ function Balance({ result, name }: { result: AnalysisResult; name: (id: string) 
       {!data.complete && <p className="text-sm text-muted">{t("analysis.exergy.incomplete")}</p>}
       {totals.basis === "physical" && <p className="text-sm text-muted">{t("analysis.exergy.physical_basis")}</p>}
       <Card title={t("analysis.exergy.by_unit")}>
-        <Grid headers={[t("analysis.exergy.unit"), t("analysis.exergy.basis"), t("analysis.exergy.stream_in"), t("analysis.exergy.stream_out"),
+        <Grid headers={[t("analysis.exergy.unit"), ...(mixed ? [t("analysis.exergy.basis")] : []), t("analysis.exergy.stream_in"), t("analysis.exergy.stream_out"),
           t("analysis.exergy.work"), t("analysis.exergy.heat_exergy"), t("analysis.exergy.destruction"), t("analysis.exergy.share")]}
-          rows={units.map(([id, u]) => ({ key: id, cells: [name(id), t(`analysis.exergy.bases.${u.basis}`), cell(u.stream_in), cell(u.stream_out),
+          rows={units.map(([id, u]) => ({ key: id, cells: [name(id), ...(mixed ? [t(`analysis.exergy.bases.${u.basis}`)] : []), cell(u.stream_in), cell(u.stream_out),
             u.work?.value ? cell(u.work) : "–", cell(u.heat), cell(u.destruction),
             u.destruction && destroyed ? show("number", (u.destruction.value / destroyed) * 100, 1) : "–"] }))} />
         <p className="text-xs text-subtle">{t("analysis.exergy.unit_help")}</p>

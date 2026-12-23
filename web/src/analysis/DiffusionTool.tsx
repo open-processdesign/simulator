@@ -44,7 +44,7 @@ export function DiffusionTool() {
               <tr key={key} className="border-b border-border last:border-b-0">
                 <td className="px-2 py-1">{name(`cases.${key}`, { a: label(a), b: label(b) })}</td>
                 <td className="px-2 py-1">{name(`methods.${method}`)}</td>
-                <td className="num px-2 py-1 text-right">{formatNumber(result.values![key].value * 1e4, i18n.resolvedLanguage, 4)}</td>
+                <td className="num px-2 py-1 text-right">{formatNumber(result.values![key].value * 1e4, i18n.resolvedLanguage, Math.max(4, 2 - Math.floor(Math.log10(result.values![key].value * 1e4))))}</td>
                 <td className="px-2 py-1 text-xs text-muted">{name(`ranges.${method}`)}</td>
               </tr>
             ))}</tbody>

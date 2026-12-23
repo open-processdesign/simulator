@@ -64,7 +64,7 @@ export function ShellTube() {
               <KeyFigures items={FACTORS.map((key) => figure(key, "number", 3))} />
             </Card>
             <Card title={name("areas")}>
-              <KeyFigures items={AREAS.map(([key, kind]) => figure(key, kind, kind === "number" ? 1 : undefined))} />
+              <KeyFigures items={AREAS.map(([key, kind]) => figure(key, kind, kind === "number" ? 1 : 4))} />
             </Card>
             <Card title={name("drops")}>
               <KeyFigures items={DROPS.map((key) => figure(key, "pressure_difference"))} />

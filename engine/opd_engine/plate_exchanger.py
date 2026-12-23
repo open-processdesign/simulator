@@ -96,7 +96,8 @@ def side(fluid: Any, count: int, s: dict[str, float]) -> dict[str, float]:
 
 
 def _settings(request: dict[str, Any]) -> dict[str, float]:
-    s = {name: _setting(request, name, *limits) for name, limits in _DEFAULTS.items()}
+    s = {name: 0.0 if name.startswith("fouling") and request.get(name) == 0 else _setting(request, name, *limits)
+         for name, limits in _DEFAULTS.items()}
     from fluids.geometry import PlateExchanger
 
     plate = PlateExchanger(amplitude=s["corrugation_depth"] / 2, wavelength=s["corrugation_pitch"],

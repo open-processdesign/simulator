@@ -1,0 +1,66 @@
+import type { MouseEvent, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { EllipsisVertical, ListChecks, Maximize, Maximize2, Plus, Settings2, TableProperties, Target, Trash2, X, type LucideIcon } from "lucide-react";
+import type { CanvasActions } from "@/state/canvas";
+import { useFlowsheet } from "@/state/FlowsheetProvider";
+import type { Selection } from "@/state/SelectionProvider";
+
+function Tool({ icon: Icon, label, pressed, disabled, onClick }: {
+  icon: LucideIcon; label: string; pressed?: boolean; disabled?: boolean; onClick: (e: MouseEvent) => void;
+}) {
+  return (
+    <button type="button" aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+      <Icon aria-hidden className="size-5" /><span>{label}</span>
+    </button>
+  );
+}
+
+/**
+ * Tools under the drawing on a phone (T172). While a unit or a stream is selected they are the ones for it,
+ * since a finger has neither a double click nor a right button.
+ */
+export function PhoneTools({ selection, actions, results, readOnly, table, goal, focus, find, onAdd, onTable, onGoal, onMenu, onClear }: {
+  selection: Selection;
+  actions: () => CanvasActions;
+  results: boolean;
+  readOnly: boolean;
+  table: boolean;
+  goal: boolean;
+  focus: boolean;
+  /** The search button with its dialog. */
+  find: ReactNode;
+  onAdd: () => void;
+  onTable: () => void;
+  onGoal: () => void;
+  onMenu: (e: MouseEvent) => void;
+  onClear: () => void;
+}) {
+  const { t } = useTranslation();
+  const { doc } = useFlowsheet();
+  const unit = selection?.kind === "unit" ? doc.units.find((u) => u.id === selection.id) : undefined;
+  if (selection && !focus) {
+    return (
+      <div className="phone-tools" role="group" aria-label={selection.id}>
+        <button type="button" aria-label={t("phone.clear")} onClick={onClear}><X aria-hidden className="size-5" /></button>
+        <p className="min-w-0 flex-1 pr-1">
+          <strong className="num block truncate text-sm">{selection.id}</strong>
+          <span className="block truncate text-[11px] text-muted">{unit ? unit.label || t(`units.${unit.type}`) : t("phone.stream")}</span>
+        </p>
+        <Tool icon={Settings2} label={t("phone.settings")} onClick={() => actions().settings()} />
+        <Tool icon={ListChecks} label={t("steps.results")} disabled={!results} onClick={() => actions().results()} />
+        <Tool icon={Trash2} label={t("menu.delete")} disabled={readOnly} onClick={() => actions().remove()} />
+        <Tool icon={EllipsisVertical} label={t("phone.more")} onClick={onMenu} />
+      </div>
+    );
+  }
+  return (
+    <div className="phone-tools" role="group" aria-label={t("studio.tools")}>
+      {!focus && !readOnly && <Tool icon={Plus} label={t("phone.add")} onClick={onAdd} />}
+      {!focus && goal && <Tool icon={Target} label={t("phone.goal")} onClick={onGoal} />}
+      {!focus && doc.units.length > 0 && <Tool icon={TableProperties} label={t("phone.table")} pressed={table} onClick={onTable} />}
+      {!focus && find}
+      <Tool icon={Maximize} label={t("phone.fit")} onClick={() => actions().fit()} />
+      <Tool icon={focus ? X : Maximize2} label={focus ? t("studio.close") : t("phone.focus")} pressed={focus} onClick={() => actions().toggleFocus()} />
+    </div>
+  );
+}

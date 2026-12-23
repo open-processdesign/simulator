@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import { PanelLeft, PanelRight, Maximize2, Network, X } from "lucide-react";
+import { PhoneTools } from "./PhoneTools";
 import { PanelGrip } from "./PanelGrip";
 import { QuickFind } from "./QuickFind";
 import { arrange } from "./arrange";
@@ -22,7 +23,7 @@ import { ContextMenu, type MenuItem, type MenuState } from "./ContextMenu";
 import { Explorer } from "./Explorer";
 import { RightPanel, type RightTab } from "./RightPanel";
 import { setCanvas, useCanvas, type CanvasActions } from "@/state/canvas";
-import { useCompact } from "@/lib/useCompact";
+import { useCompact, usePhone } from "@/lib/useCompact";
 import { SettingsWindow } from "./SettingsWindow";
 import { symbolDef, symbolKey } from "./icons";
 import { StreamEdge, type StreamEdgeType } from "./StreamEdge";
@@ -68,8 +69,9 @@ export function FlowsheetPage() {
 
 function FlowsheetEditor() {
   const { t, i18n } = useTranslation();
-  const { overlays, grid, snap, map, rightWidth, navOpen } = useWorkspace();
+  const { overlays, grid, snap, map, rightWidth, navOpen, dockOpen } = useWorkspace();
   const compact = useCompact();
+  const phone = usePhone();
   const { focus: zen } = useCanvas();
   const setZen = (focus: boolean) => setCanvas({ focus });
   // The left pane belongs to the whole app; here it is only the drawer of a narrow window.
@@ -78,7 +80,8 @@ function FlowsheetEditor() {
   const [tab, setTab] = useState<RightTab>("palette");
   const [zoom, setZoom] = useState(1);
   const dismiss = () => { showLeft(false); showRight(false); };
-  const reveal = () => { setZen(false); showRight(true); showLeft(false); };
+  // A phone has no room for the properties beside the drawing; its tools show what is selected.
+  const reveal = () => { if (phone) return; setZen(false); showRight(true); showLeft(false); };
   useEffect(() => { showLeft(false); showRight(!compact); }, [compact]);
   useEffect(() => {
     const escape = (event: KeyboardEvent) => {
@@ -364,15 +367,27 @@ function FlowsheetEditor() {
     select([id]);
   };
 
-  const fit = () => { void flow.fitView({ padding: 0.16, maxZoom: 1.3 }); };
+  const moved = useRef(false);
+  const margin = phone ? 0.24 : 0.12;
+  const fit = () => { moved.current = false; void flow.fitView({ padding: phone ? margin : 0.16, maxZoom: 1.3 }); };
   // Another process, or a return to this view, is shown whole once its units have been measured.
   const measured = nodes.length === doc.units.length && nodes.every((n, i) => n.id === doc.units[i].id && n.measured?.width);
   const fitted = useRef<string | null>(null);
   useEffect(() => {
     if (!measured || fitted.current === doc.name || !nodes.length) return;
     fitted.current = doc.name;
-    void flow.fitView({ maxZoom: 1, padding: 0.12 });
+    void flow.fitView({ maxZoom: 1, padding: margin });
   }, [measured, nodes.length, doc.name, flow]);
+  // A phone starts with the drawing alone. Opening the table refits it, unless the user has moved it.
+  const cleared = useRef(false);
+  useEffect(() => {
+    if (!phone) return;
+    if (!cleared.current && dockOpen) return setWorkspace({ dockOpen: false });
+    cleared.current = true;
+    if (moved.current) return;
+    const timer = setTimeout(() => void flow.fitView({ maxZoom: 1, padding: margin }), 60);
+    return () => clearTimeout(timer);
+  }, [phone, dockOpen]);
   const autoLayout = () => {
     if (readOnly) return;
     const points = arrange(doc);
@@ -413,6 +428,28 @@ function FlowsheetEditor() {
   useEffect(publish, [selected.join(), right]);
   useEffect(() => () => setCanvas({ actions: null, focus: false }), []);
 
+  const find = (label?: string) => (
+    <QuickFind label={label} commands={[
+      { label: t("studio.fit"), run: fit },
+      { label: t("studio.focus"), run: () => setZen(!zen) },
+      ...(phone ? [] : [{ label: t("studio.left"), run: toggleLeft }]),
+      { label: t("studio.right"), run: toggleRight },
+      ...(!readOnly && !empty ? [{ label: t("studio.arrange"), run: autoLayout }] : []),
+      { label: t("studio.reset"), run: () => {
+        const { colors, symbolStyle, ...layout } = DEFAULT_WORKSPACE;
+        setWorkspace(layout); setZen(false); showLeft(false); showRight(!compact);
+      } },
+      ...STEPS.map(step => ({ label: t(`steps.${step}`), run: () => { location.hash = "/" + step; } })),
+      ...doc.units.map(u => ({ label: [u.id, u.label, t(`units.${u.type}`)].filter(Boolean).join(" · "), run: () => {
+        inspect(u.id);
+        void flow.fitView({ nodes: [{ id: u.id }], maxZoom: 1 });
+      } })),
+      ...doc.streams.map(s => ({ label: s.id + " · " + s.from.unit + " → " + s.to.unit, run: () => {
+        reveal(); setSelection({ kind: "stream", id: s.id });
+      } })),
+    ]} />
+  );
+
   return (
     <div className="studio flex h-full min-h-0" data-focus={zen}
       style={{ "--opd-sidepanel-w": rightWidth + "px" } as React.CSSProperties}>
@@ -424,27 +461,9 @@ function FlowsheetEditor() {
         <aside aria-label={t("explorer.title")} className="nav-drawer overflow-y-auto bg-surface"><Explorer issues={issues} /></aside>
       )}
       <div className="relative flex min-w-0 flex-1 flex-col">
-      <div className="drawing-bar" role="group" aria-label={t("studio.tools")}>
+      {!phone && <div className="drawing-bar" role="group" aria-label={t("studio.tools")}>
         {compact && <button aria-label={t("studio.left")} title={t("studio.left")} aria-pressed={left && !zen} onClick={toggleLeft}><PanelLeft size={16} /></button>}
-        <QuickFind commands={[
-          { label: t("studio.fit"), run: fit },
-          { label: t("studio.focus"), run: () => setZen(!zen) },
-          { label: t("studio.left"), run: toggleLeft },
-          { label: t("studio.right"), run: toggleRight },
-          ...(!readOnly && !empty ? [{ label: t("studio.arrange"), run: autoLayout }] : []),
-          { label: t("studio.reset"), run: () => {
-            const { colors, symbolStyle, ...layout } = DEFAULT_WORKSPACE;
-            setWorkspace(layout); setZen(false); showLeft(false); showRight(!compact);
-          } },
-          ...STEPS.map(step => ({ label: t(`steps.${step}`), run: () => { location.hash = "/" + step; } })),
-          ...doc.units.map(u => ({ label: [u.id, u.label, t(`units.${u.type}`)].filter(Boolean).join(" · "), run: () => {
-            inspect(u.id);
-            void flow.fitView({ nodes: [{ id: u.id }], maxZoom: 1 });
-          } })),
-          ...doc.streams.map(s => ({ label: s.id + " · " + s.from.unit + " → " + s.to.unit, run: () => {
-            reveal(); setSelection({ kind: "stream", id: s.id });
-          } })),
-        ]} />
+        {find()}
         <div className="min-w-0 flex-1 overflow-hidden">
           <span className="truncate px-2 text-xs text-muted">{t("equipmentActions.hint")}</span>
         </div>
@@ -454,7 +473,7 @@ function FlowsheetEditor() {
           {zen ? <X size={16} /> : <Maximize2 size={16} />}
         </button>
         <button title={t("studio.right")} aria-label={t("studio.right")} aria-pressed={right && !zen} onClick={toggleRight}><PanelRight size={16} /></button>
-      </div>
+      </div>}
       <div
         ref={wrapper}
         aria-label={t("flowsheet.canvas_label")}
@@ -504,20 +523,22 @@ function FlowsheetEditor() {
             const ids = flow.getNodes().filter(n => n.selected).map(n => n.id);
             select(ids);
           }}
+          onMoveStart={(event) => { if (event) moved.current = true; }}
           onViewportChange={viewport => setZoom(viewport.zoom)}
           onPaneClick={() => select([])}
           deleteKeyCode={readOnly ? null : DELETE_KEYS}
           nodesDraggable={!shared}
           nodesConnectable={!readOnly}
+          connectionRadius={phone ? 40 : 20}
           minZoom={0.05}
           maxZoom={2}
           proOptions={{ hideAttribution: false }}
         >
           {grid && <Background gap={16} size={1} color="var(--opd-border-strong)" />}
-          <Controls showInteractive={false} />
+          {!phone && <Controls showInteractive={false} />}
           {map && !empty && <MiniMap pannable zoomable ariaLabel={t("studio.map")} nodeColor="var(--opd-accent)" />}
         </ReactFlow>
-        {!empty && <TitleBlock solved={!!results} />}
+        {!empty && !phone && <TitleBlock solved={!!results} />}
         {empty && (
           <div className="absolute inset-x-0 top-0 bottom-0 overflow-auto pt-[6%] pb-12 mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted">
             {doc.components.length === 0 && (
@@ -525,12 +546,20 @@ function FlowsheetEditor() {
                 {t("flowsheet.start_components")}
               </a>
             )}
-            <p>{t("flowsheet.empty_canvas")}</p>
+            <p>{t(phone ? "phone.empty" : "flowsheet.empty_canvas")}</p>
             <GoalGallery />
           </div>
         )}
       </div>
-      {!zen && !empty && <Dock issues={issues} />}
+      {!zen && !empty && (!phone || dockOpen) && <Dock issues={issues} />}
+      {phone && <PhoneTools selection={selection} actions={() => latest.current} readOnly={readOnly} focus={zen}
+        results={!!selection && !!results?.[selection.kind === "unit" ? "units" : "streams"][selection.id]}
+        table={dockOpen} goal={!!goal} find={find(t("phone.find"))}
+        onAdd={() => { setTab("palette"); showRight(true); }}
+        onTable={() => setWorkspace({ dockOpen: !dockOpen })}
+        onGoal={() => { setTab("properties"); showRight(true); }}
+        onMenu={(e) => selection && (selection.kind === "unit" ? unitMenu : streamMenu)(e, selection.id)}
+        onClear={() => select([])} />}
       </div>
       {right && !zen && <>
         {!compact && <PanelGrip side="right" />}

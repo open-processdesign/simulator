@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useDraftText } from "@/components/useDraftText";
 import { cn } from "@/lib/utils";
 import { parseNumber } from "@/lib/format";
+import { NUMBER_KEYPAD } from "@/lib/inputMode";
 import { useEngine } from "@/engine/EngineProvider";
 import type { BinaryParameterRow } from "@/engine/bootstrap";
 import type { ThermoPackage } from "@/opd/types";
@@ -278,7 +279,7 @@ export function ParamInput({ label, value, digits, lang, onSet }: {
     <input
       aria-label={label}
       aria-invalid={invalid}
-      inputMode="decimal"
+      inputMode={NUMBER_KEYPAD}
       value={text}
       onChange={(e) => setText(e.target.value)}
       onBlur={commit}

@@ -373,6 +373,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 23 Dec 2026)
 
+**D172 · 2026-12-23 · Phone layout (T172).** Phones get their own bar, foot and tools instead of a squeezed ribbon, with the same views, actions and settings behind them. A tap selects a unit and offers its actions, because a finger has neither a double click nor a right button. Tablets keep the ribbon with larger targets. — accepted (maintainer, 23 Dec 2026)
+
+**D173 · 2026-12-23 · Offline use with an own service worker (T173).** A short worker without a library keeps the app's files, Pyodide and the wheels. Pages come from the network first, so a new version shows at once; everything with a version or hash in its address comes from the device first. Wheels are pinned by full address, so PyPI's index is not asked. Compiled Python is kept under a hash of the engine's source, because the wheels hold only source text: a later start took 13 s instead of 20 s on the test machine. This uses about 80 MB on the device. — accepted
+
 **D137 · 2026-12-23 · Break-even conventions (T249).** Yearly accounting break-even writes off the full fixed capital evenly over the operating life. The full-capacity margin of safety uses the same production basis as its threshold.
 - Project fixed-capital sensitivity holds the salvage and depreciation residual shares constant alongside the debt share. At zero initial capital, the input salvage stays fixed and depreciation residual is zero.
 - After tax the threshold is searched between zero and the input value first, then above it up to about a million times. If the NPV is zero throughout, the threshold is reported as indeterminate.
@@ -560,3 +564,15 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Replacement: the cycle that maximises the renewal-reward gain per unit time, [v F ∫X dt − C_cat − C_stop]/(t_c + t_s), bounded by the life to a minimum conversion when one is given.
 
 — Claude, 23 Dec 2026
+
+**D161 · 2026-12-23 · Water targeting assumptions (T256).**
+- Use constant aqueous mass flows and a single contaminant. Fixed-flow sinks take water out of the balance. The once-through comparison feeds each demand separately with fresh water and discards the fixed sources.
+- Regeneration minimizes fresh flow first and treated flow second. In the fixed-flow cascade, treatment draws from declared sources. With fixed loads, regeneration uses a common pool and assumes unrestricted blending and zero reject-water flow.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D162 · 2026-12-23 · Material efficiency boundary and water accounting (T259).**
+- Use selected feed streams and outlet fates to define the material boundary. The water-inclusive E-factor counts water fates and waste streams. The water-excluding E-factor also deducts water from mixed waste. Gross PMI includes all feed mass, so recovered outlets and the signed balance residual reconcile it with the water-inclusive E-factor.
+- Report reaction mass efficiency for a single reaction when its designated product is absent from the feeds. Carbon efficiency uses carbon in the product outlets and all selected feeds.
+
+— proposed (ChatGPT, 23 Dec 2026)

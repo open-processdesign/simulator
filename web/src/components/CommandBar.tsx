@@ -1,27 +1,21 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Droplets, Download, FileText, FileType, Gauge, Grid3x3, StepForward, Tag, Thermometer, Waves, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Download, FileText, FileType, Grid3x3, StepForward, Tag, Waves, type LucideIcon } from "lucide-react";
 import { SymbolMenu } from "@/flowsheet/SymbolMenu";
 import { useIssues } from "@/flowsheet/useIssues";
 import { cn } from "@/lib/utils";
-import { exportReport } from "@/report/export";
-import { downloadCsv } from "@/results/csv";
 import { RunButton } from "@/results/RunButton";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { useRun } from "@/state/RunProvider";
 import { useSelection } from "@/state/SelectionProvider";
-import { OVERLAYS, type DockTab, setWorkspace, useWorkspace, type Overlay } from "@/state/workspace";
+import { OVERLAYS, type DockTab, setWorkspace, useWorkspace } from "@/state/workspace";
 import type { Step } from "@/steps";
 import { useCanvas } from "@/state/canvas";
 import { useCompact } from "@/lib/useCompact";
 import { FileMenu } from "./FileMenu";
 import { WorkflowNav } from "./WorkflowNav";
-import { useUnits } from "@/units/UnitSetProvider";
+import { OVERLAY_ICON } from "./overlayIcons";
+import { useExports } from "./useExports";
 import { goToNextInput, nextInput } from "./nextInput";
-
-const OVERLAY_ICON: Record<Overlay, LucideIcon> = {
-  temperature: Thermometer, pressure: Gauge, molar_flow: Waves, vapor_fraction: Droplets,
-};
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -63,9 +57,8 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
   const { t, i18n } = useTranslation();
   const { doc, readOnly: shared } = useFlowsheet();
   const readOnly = shared || !!doc.assignment;
-  const { run, stale } = useRun();
   const { selection, setSelection } = useSelection();
-  const units = useUnits();
+  const exports = useExports();
   const workspace = useWorkspace();
   const compact = useCompact();
   const { actions, focus } = useCanvas();
@@ -95,7 +88,6 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
   }, [step, tab, lang, readOnly, focus]);
 
   const next = nextInput(doc, useIssues(doc));
-  const results = run.state === "done" && !stale ? run.results : null;
   const dock = (dockTab: DockTab) => setWorkspace({ dockTab, dockOpen: true });
   if (focus) return null;
 
@@ -172,7 +164,7 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
           <>
             <Group label={t("ribbon.open")}>
               <Tool icon={Settings2} label={t("menu.settings")} onClick={canvas.settings} />
-              <Tool icon={ListChecks} label={t("menu.results")} disabled={!results} onClick={canvas.results} />
+              <Tool icon={ListChecks} label={t("menu.results")} disabled={!exports} onClick={canvas.results} />
               {selection?.kind === "unit" && <Tool icon={Shapes} label={t("menu.drawing")} onClick={canvas.drawing} />}
             </Group>
             <Group label={t("studio.edit")}>
@@ -186,12 +178,9 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
         )}
         {tab === "home" && (
           <Group label={t("command.report")}>
-            <Tool icon={Download} label="CSV" title={t("csv.export")} disabled={!results}
-              onClick={() => results && downloadCsv(doc, results, t, units, lang)} />
-            <Tool icon={FileText} label="PDF" title={t("report.pdf")} disabled={!results}
-              onClick={() => results && run.state === "done" && void exportReport("pdf", doc, results, run.issues, t, units, lang)} />
-            <Tool icon={FileType} label="Word" title={t("report.docx")} disabled={!results}
-              onClick={() => results && run.state === "done" && void exportReport("docx", doc, results, run.issues, t, units, lang)} />
+            <Tool icon={Download} label="CSV" title={t("csv.export")} disabled={!exports} onClick={() => exports?.csv()} />
+            <Tool icon={FileText} label="PDF" title={t("report.pdf")} disabled={!exports} onClick={() => exports?.report("pdf")} />
+            <Tool icon={FileType} label="Word" title={t("report.docx")} disabled={!exports} onClick={() => exports?.report("docx")} />
           </Group>
         )}
         {overflow && <button type="button" className="ribbon-more" aria-label={t("studio.scroll")}

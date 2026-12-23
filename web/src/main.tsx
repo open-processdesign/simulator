@@ -5,7 +5,10 @@ import "./i18n";
 import { App } from "./App";
 import { EngineProvider } from "./engine/EngineProvider";
 import { Documents } from "./state/Documents";
+import { registerServiceWorker } from "./sw/offline";
 import { UnitSetProvider } from "./units/UnitSetProvider";
+
+registerServiceWorker();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

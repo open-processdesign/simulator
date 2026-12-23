@@ -746,3 +746,9 @@ Template:
 - Done: UNIQUAC, equipment cost and sieve tray coefficients compared with open sources (D088). Fixed the smallest sieve tray area; the weep constant, orifice coefficient and flooding limit now follow the tray geometry.
 - Tests: Cost table against an open transcription, tray constants against an open worked example.
 - Next / blockers: Module factors of trays, loose packing and stainless turbines need Turton's table A.6 and figure A.19.
+
+## 2026-12-23 — Claude — T142A
+
+- Done: Undo and redo (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) for every edit, copy, paste and duplicate (Ctrl+C, V, D) of units, selection of several units with Ctrl+click. Moving several units together now saves the position of each.
+- Tests: History and clipboard rules, the shortcuts in the app, and the same steps in Chromium.
+- Next / blockers: T142B needs the maintainer's approval of the look.

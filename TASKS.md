@@ -130,7 +130,9 @@ Visual redesign tasks are kept separately, from T160.
 | T140A | **Stream property results.** Mass and volumetric flow, mass fractions, molar mass, density, enthalpy, entropy, heat capacity and viscosity from the engine, in Results, CSV and the report. | – | done (Claude) |
 | T140B | **Mass-basis feeds.** Enter mass flow and mass fractions in the feed panel; choose which stream table rows to show. After the T161–T165 workspace redesign, which changes the same panel. | T140A | todo |
 | T141 | **Study editor.** Set up Set, Adjust and sensitivity (T114) in the app instead of the file; sensitivity chart and CSV export. Also correct the outdated three-phase flash warning on the Thermodynamics view. | T114 | todo |
-| T142 | **Canvas editing.** Undo/redo, copy/paste/duplicate with the usual shortcuts, and automatic layout. | T104 | todo |
+| T142 | **Canvas editing.** Split into T142A and T142B. | T104 | wip (Claude) |
+| T142A | **Undo, redo, copy, paste, duplicate** with the usual shortcuts; Ctrl+click selects several units. | T104 | done (Claude) |
+| T142B | **Buttons and automatic layout.** The same commands in the command bar and an automatic layout. Visible change, so it needs the maintainer's approval. | T142A | todo |
 | T143 | **Phase diagrams.** Split into T143A and T143B. | – | wip (Claude) |
 | T143A | **Diagram calculations.** T-x-y, P-x-y with azeotropes, P–T envelope with the critical point, and pure-component properties against temperature, as an engine call. | – | done (Claude) |
 | T143B | **Diagram view.** Plots, table view and CSV export in the app. New view, so it needs the maintainer's approval. | T143A | todo |

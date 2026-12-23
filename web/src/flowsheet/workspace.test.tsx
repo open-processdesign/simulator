@@ -129,6 +129,36 @@ describe("workspace (T161–T165)", () => {
     expect(getWorkspace().colors).toEqual({});
   });
 
+  it("copies, pastes, undoes and redoes with the keyboard", async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithApp(<App />, doc, engine());
+    const drums = () => container.querySelectorAll('.react-flow [data-symbol^="flash"]').length;
+    await waitFor(() => expect(drums()).toBe(1));
+    fireEvent.click(container.querySelector('.react-flow [data-symbol^="flash"]')!);
+    await user.keyboard("{Control>}cv{/Control}");
+    expect(await screen.findByRole("complementary", { name: "Unit F-2" })).toBeInTheDocument();
+    await waitFor(() => expect(drums()).toBe(2));
+    await user.keyboard("{Control>}d{/Control}");
+    await waitFor(() => expect(drums()).toBe(3));
+    await user.keyboard("{Control>}z{/Control}");
+    await waitFor(() => expect(drums()).toBe(2));
+    await user.keyboard("{Control>}{Shift>}z{/Shift}{/Control}");
+    await waitFor(() => expect(drums()).toBe(3));
+    // Ctrl+click selects several units; they are copied with the stream between them.
+    fireEvent.click(container.querySelector('[data-id="FEED-1"]')!);
+    fireEvent.click(container.querySelector('[data-id="F-1"]')!, { ctrlKey: true });
+    await waitFor(() => expect(container.querySelectorAll(".react-flow__node.selected")).toHaveLength(2));
+    await user.keyboard("{Control>}d{/Control}");
+    await waitFor(() => expect(drums()).toBe(4));
+    expect(container.querySelector('[data-id="FEED-2"]')).toBeTruthy();
+    await user.keyboard("{Control>}z{/Control}");
+    await waitFor(() => expect(drums()).toBe(3));
+    // A text field keeps its own undo.
+    await user.click(screen.getByRole("searchbox", { name: "Search units" }));
+    await user.keyboard("{Control>}z{/Control}");
+    expect(drums()).toBe(3);
+  });
+
   it("keeps the panel height and the tag size within bounds", () => {
     expect(clampDock(5)).toBe(DOCK_MIN);
     expect(clampDock(5000)).toBe(DOCK_MAX);

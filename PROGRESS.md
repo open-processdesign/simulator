@@ -1176,3 +1176,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: `networks.py` with the Todini–Pilati network solver and the economic pipe diameter; Pipe network and Economic pipe diameter tools in the Analysis view (D148).
 - Tests: series and parallel pipes by hand, a five-node network with a loop against an independent solver (bisection per pipe and fsolve on the node balances), continuity at every node, errors; the economic diameter by hand; the tools' requests in the app.
 - Next / blockers: step 7 of the order of work (detailed equipment design, T208–T219) and the screens for the economics (T243–T248) and exergy (T251, T252) engine work.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T261, T262, T263
+
+- Done: Match versioned SDS records by CAS and report age and missing sheets. Validate GHS codes and show differences by jurisdiction. Build a symmetric compatibility matrix with source and review details (D166–D168).
+- Tests: The chemical safety suite passed 41 tests, including hand-checked CAS digits, leap-day ages, classification differences, pair counts, evidence conflicts, invalid input and JSON output.
+- Next / blockers: Runtime and UI integration are outside this engine work. GHS classification rows require a sourced dataset or user input.

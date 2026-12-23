@@ -473,3 +473,15 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The economic diameter compares every steel size of one schedule: pumping energy plus the installed pipe cost C_ref·(D/D_ref)ⁿ annualized with the capital recovery factor. No cost values are built in, because they depend on material, place and year; the user enters them. If the cheapest size is at the end of the schedule, a warning says that the optimum may lie outside.
 
 — Claude, 23 Dec 2026
+
+**D166 · 2026-12-23 · SDS revision identity and age (T261).** The caller supplies the reference date and age limit in calendar days. A sheet at the age limit is current for this report. The duplicate check uses CAS, supplier, product, language, jurisdiction, revision date and version. The link is metadata, so two links for the same revision are duplicates.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D167 · 2026-12-23 · GHS comparisons by jurisdiction (T262).** The module validates hazard statement and pictogram identifiers against the cited UN GHS and EU CLP references. Each jurisdiction keeps its entered records and sources. Differences are reported by hazard class. Combined statements are compared as their individual codes, and missing classes are flagged as differences in coverage. Classification records come from the caller.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D168 · 2026-12-23 · Compatibility evidence and review (T263).** Each distinct component pair appears in both orientations. Direct and group evidence is displayed together. Contradictory results are flagged without resolving the outcome. An outcome requires agreeing evidence with at least one reviewed record. Scoped checks use known positive mole fractions and report streams whose composition is missing.
+
+— proposed (ChatGPT, 23 Dec 2026)

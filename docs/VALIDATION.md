@@ -469,4 +469,12 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Shell and head thickness | ASME VIII-1 UG-27(c), UG-32(d) by hand | 1e-12 |
 | Allowed pressure of the unrounded thickness | equals the design pressure (inverse formulas) | 1e-6 |
 | Head surface and volume | 1.084 D², 0.931 D², 0.0809 D³, π D³/12, π D³/24 | 0.2 % |
+## Controller extensions and ramps (T232–T238; `engine/tests/test_dynamics.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Measured value with 20 s dead time and 30 s sensor lag | delay and exact first-order filter by hand | 1e-12 |
+| Feedforward only | u = u₀ + K_ff (d − d₀) | 1e-12 |
+| Ramp of the inflow into one vessel | F₀ + a (t − τ (1 − e^(−t/τ))), then the free lag | 1e-9 |
+| Settling time and IAE of a first-order lag | τ ln 50 and 0.5 F₀ [τ (1 − e^(−T/τ)) − T e^(−T/τ)] | 10 s / 0.2 % |
 

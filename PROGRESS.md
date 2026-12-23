@@ -1192,3 +1192,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: `pressure_vessel.py` and the Pressure vessel tool: shell and head thickness, allowed working pressure, test pressure, empty mass and volume (D153).
 - Tests: thicknesses by hand, the design pressure recovered by inverting the formulas for every head, head surfaces and volumes against handbook factors, minimum thickness, the radiography warning and refusals; the tool in the app.
 - Next / blockers: T214 (agitator power), T215 (vacuum systems), T219 (datasheets).
+## 2026-12-23 — Claude — T232–T238, part of T239
+
+- Done: sensor lag and dead time, actuator lag and rate limit, feedforward, cascade and split range for the controllers of the dynamic flowsheet; ramped changes for start-up and shut-down; response measures; CSV export of the curves (D155).
+- Tests: the measured value against a hand-made dead time and filter, feedforward exactly, the rate limit, a cascade holding the outlet temperature, a split range that opens the second heater only after the first is full, a ramp into a vessel against the analytic response, settling time and IAE of a first-order lag; the request in SI units and the response table and export in the app.
+- Next / blockers: T239 live plots need progress events from the worker.

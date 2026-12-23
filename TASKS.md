@@ -339,14 +339,14 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T230 | Dynamic flowsheet solver with material and energy inventories. | T159F2 | linked |
 | T231 | PID controllers inside the dynamic flowsheet. The single control loop exists (T159F). | T159F2 | linked |
-| T232 | Cascade control with nested loops. | T231 | todo (ChatGPT) |
-| T233 | Feedforward control with measured disturbances. | T231 | todo (ChatGPT) |
-| T234 | Split-range control with actuator limits. | T231 | todo (ChatGPT) |
-| T235 | Dynamic control valves and actuator response. | T230 | todo (ChatGPT) |
-| T236 | Sensor response and measurement delays. | T230 | todo (ChatGPT) |
-| T237 | Startup and shutdown scenario simulation. | T230 | todo (ChatGPT) |
-| T238 | Disturbance scenarios and response metrics. | T230 | todo (ChatGPT) |
-| T239 | Live time-series plots and trend export. | T230 | todo |
+| T232 | Cascade control with nested loops. | T231 | done (Claude; D155) |
+| T233 | Feedforward control with measured disturbances. | T231 | done (Claude; D155) |
+| T234 | Split-range control with actuator limits. | T231 | done (Claude; D155) |
+| T235 | Dynamic control valves and actuator response. | T230 | done (Claude; D155) |
+| T236 | Sensor response and measurement delays. | T230 | done (Claude; D155) |
+| T237 | Startup and shutdown scenario simulation. | T230 | done (Claude; D155) |
+| T238 | Disturbance scenarios and response metrics. | T230 | done (Claude; D155) |
+| T239 | Live time-series plots and trend export. Trend export (CSV) is done (D155); live plots need progress events from the engine worker. | T230 | todo |
 | T240 | Controller tuning: SIMC, Ziegler–Nichols, Cohen–Coon, margins and step response of one loop. | T159F | done |
 
 ### Economics

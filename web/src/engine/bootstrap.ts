@@ -182,6 +182,8 @@ export interface AnalysisResult {
   statistics?: SpreadStatistics[];
   /** Setpoints of the controllers of a response over time. */
   setpoints?: number[];
+  /** Dynamics (T238): response measures of each output. */
+  metrics?: Record<string, { value: number; unit: string } | null>[];
   /** Correlation in use for every property of a component. */
   properties?: PropertySource[];
   valve?: { letter: string; count: number; critical: boolean | null };

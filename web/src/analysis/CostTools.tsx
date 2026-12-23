@@ -13,7 +13,7 @@ import { Card, KeyFigures, ToolLayout, useCalculation } from "./shared";
 const HOUR = 3600;
 const select = "h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-sm text-text";
 
-function useSolved() {
+export function useSolved() {
   const { doc } = useFlowsheet();
   const { run, stale } = useRun();
   const { t } = useTranslation();
@@ -35,7 +35,7 @@ function UseInEconomics({ input, label }: { input: Partial<EconomicsInputs>; lab
   );
 }
 
-function Grid({ headers, rows }: { headers: string[]; rows: { key: string; cells: ReactNode[] }[] }) {
+export function Grid({ headers, rows }: { headers: string[]; rows: { key: string; cells: ReactNode[] }[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -52,7 +52,7 @@ function Grid({ headers, rows }: { headers: string[]; rows: { key: string; cells
   );
 }
 
-function useShow() {
+export function useShow() {
   const { i18n } = useTranslation();
   const units = useUnits();
   return (kind: string, value: number | undefined, digits?: number) =>

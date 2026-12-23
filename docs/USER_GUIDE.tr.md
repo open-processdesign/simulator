@@ -64,7 +64,7 @@ Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu d
 - **Membran ve adsorpsiyon kolonu:** bir gaz akımı seçin. Membran her bileşen için geçirgenlik ister; alanı, süzüntüyü ve kalıntıyı verir. Adsorpsiyon kolonu Langmuir izotermi ve kütle aktarım katsayısı ister; kaçış eğrisini ve süresini verir.
 - **Katılar:** kristalizör (verim ve kristal boyutu), filtre (alan veya süre), kesikli kurutucu (kuruma süresi) ve siklon (boyut, verim, basınç düşüşü). Yalnızca siklon çözülmüş bir gaz akımı ister; ötekiler girdiğiniz sayılarla çalışır.
 - **PID kontrol döngüsü:** prosesi kazancı, zaman sabitleri ve ölü zamanıyla tanımlayın, bir ayar kuralı seçin veya kendi değerlerinizi girin; kararlılık paylarını ve ayar noktası ya da yük basamağına yanıtı görün.
-- **Yardımcı akışkan ve maliyet:** her ısı yükü için buhar, soğutma ve elektrik, yıllık maliyet ve CO₂ ile ekipman maliyeti. Bir düğme toplamları Sonuçlar'daki proje ekonomisine aktarır.
+- **Yardımcı akışkan ve maliyet:** her ısı yükü için buhar, soğutma ve elektrik, yıllık maliyet ve CO₂ ile ekipman maliyeti. Bir düğme toplamları Sonuçlar'daki proje ekonomisine aktarır. **Karbon ayak izi**, beslemeler için girdiğiniz değerleri, yardımcı akışkanları ve yakılan veya salınan çıkışları toplar; ürünün kilogramı başına verir.
 - **Öğrenme:** kısa dersler: tahmin et, kontrol et, karşılaştır.
 
 ## Birimler ve dil

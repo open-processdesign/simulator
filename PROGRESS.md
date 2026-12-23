@@ -878,6 +878,12 @@ Template:
 - Tests: Film coefficients by hand, diffusion coefficients against measured ones, measured HETP of methanol and ethanol, height of the example column.
 - Next / blockers: T159J2 (rate-based solver).
 
+## 2026-12-23 — Claude — T159I2
+
+- Done: `opd_engine/footprint.py` and the tool Carbon footprint in the Analysis view (D119).
+- Tests: Burned and vented gases by hand, sharing between products, utilities of the HDA example; tried with the live engine.
+- Next / blockers: None.
+
 ## 2026-12-23 — Claude — T181
 
 - Done: Estimated NRTL, Wilson and UNIQUAC parameters for pairs without a table entry (D121), from the other ChemSep tables, Dortmund UNIFAC or UNIFAC. Marked in the Thermodynamics table and in one run note.

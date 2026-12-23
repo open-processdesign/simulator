@@ -809,4 +809,4 @@ Template:
 
 - Done: Process tabs, example library and restored drafts from PR #147 (ChatGPT), moved into the new layout (D094). An untouched blank tab is replaced and closes without a question.
 - Tests: Separate history and results, restore, closing and reopening, read-only shares, import; three processes in Chromium with the live engine, copying a unit from one to another.
-- Next / blockers: Maintainer's approval of the look.
+- Next / blockers: None.

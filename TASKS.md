@@ -222,7 +222,7 @@ Layout patterns of commercial simulators in our own design system and artwork. O
 | T168 | **3D-looking equipment pictures.** Own renders of the real equipment, shown as 2D images in the unit panel. | T165, T167 | blocked: waiting for the maintainer's example images |
 | T169 | **Right-click menus and settings window.** Menus on units, streams and the empty flowsheet, with adding a connected unit or one inside a stream; double click opens a settings window that starts on what is special to the equipment. | T165 | done (Claude), PR #151 |
 | T170 | **Layout after CHEMCAD and Aspen Plus.** Quick access and ribbon tabs, explorer with the views in every view, palette and properties on the right. Built on PR #147. | T169 | done (Claude), PR #151 |
-| T171 | **Process tabs.** Several processes open at once, each with its own history and results; example library; drafts restored after a reload. From PR #147. | T170 | done (ChatGPT, Claude), awaiting approval |
+| T171 | **Process tabs.** Several processes open at once, each with its own history and results; example library; drafts restored after a reload. From PR #147. | T170 | done (ChatGPT, Claude), PR #154 |
 
 ## Closed without implementation
 

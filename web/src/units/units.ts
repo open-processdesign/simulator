@@ -75,6 +75,8 @@ const KIND_BY_NAME: Record<string, Kind> = {
   isentropic_temperature: "temperature",
   approach_hot_end: "temperature_difference",
   approach_cold_end: "temperature_difference",
+  approach_inlet_end: "temperature_difference",
+  approach_outlet_end: "temperature_difference",
   lmtd: "temperature_difference",
   minimum_approach: "temperature_difference",
   mean_temperature_difference: "temperature_difference",

@@ -198,6 +198,18 @@ def safety_json(doc_json: str, request_json: str) -> str:
     return json.dumps(safety(json.loads(doc_json), json.loads(request_json)))
 
 
+def heat_equipment(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Air cooler or fired heater for a heater of a solved document (see heat_equipment.py)."""
+    from . import heat_equipment as module
+
+    result = module.heat_equipment(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def heat_equipment_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(heat_equipment(json.loads(doc_json), json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

@@ -10,6 +10,9 @@ dependencies = ["pydantic>=2.6"]
 dev = ["pytest>=8", "jsonschema>=4.21"]
 reference = ["thermo>=0.4", "chemicals>=1.2", "ht==1.2.0"]
 
+[project.scripts]
+opd = "opd_engine.__main__:main"
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

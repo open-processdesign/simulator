@@ -824,6 +824,12 @@ Template:
 - Tests: Gas and liquid areas against the nozzle and orifice equations, fire heat input, tank geometry and shell by hand.
 - Next / blockers: T159B, C, D, F, I, J, K are open. Conventional valves only; two-phase relief is not calculated.
 
+## 2026-12-23 — Claude — T159K1
+
+- Done: Command line `opd solve` and `opd check` (D112), with changed inputs, results file and CSV; README section for the command line and Python.
+- Tests: Table and file against the results, changed inputs, standard input, exit codes and messages.
+- Next / blockers: T159K2, user-written units, needs a decision on running code from shared files.
+
 ## 2026-12-23 — Claude — T171
 
 - Done: Process tabs, example library and restored drafts from PR #147 (ChatGPT), moved into the new layout (D094). An untouched blank tab is replaced and closes without a question.

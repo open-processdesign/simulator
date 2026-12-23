@@ -618,3 +618,9 @@ Template:
 - Done: Derived stream properties from the reference engine, shown in the full stream table, CSV and report. The strip under the canvas is unchanged. The maintainer approved T140–T159; changes to the look still need his approval.
 - Tests: Water against the IF97 verification table, benzene liquid density, ideal-gas relations, saturated pure streams, flash duty from enthalpy flows, HDA. 417 engine and 121 web tests pass.
 - Next / blockers: T140B, T141 and T142 change panels that PR #124 redesigns, so they wait for it. Next: T146, T145, T147, T148 on the engine side.
+
+## 2026-12-23 — Claude — T146
+
+- Done: Balance check per unit, per component and for the whole flowsheet, in Results and the report, with a warning when a balance stays open.
+- Tests: All bundled examples close to better than 1e-6, work and intercooling signs, reaction generation, and an artificial leak that must be reported.
+- Next / blockers: T145 (component splitter and yield reactor), then T147 and T148.

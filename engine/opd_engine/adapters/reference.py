@@ -99,6 +99,7 @@ from .gibbs import equilibrium_flows
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
 from .petroleum import petroleum_packages
+from .balance import balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
 from .steam import SteamFlasher
@@ -863,6 +864,8 @@ class ReferenceAdapter:
 
         for found in unit_warnings.values():
             issues += found
+        balance = flowsheet_balance(fs, th, states, unit_results)
+        issues += _balance_issues(balance)
         out = copy.deepcopy(doc)
         out["results"] = {
             "engine": self.name,
@@ -871,6 +874,7 @@ class ReferenceAdapter:
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "streams": {sid: {**_state_out(st, th.ids), **stream_properties(th, st)} for sid, st in states.items()},
             "units": unit_results,
+            "balance": balance,
             **({"profiles": profiles} if profiles else {}),
             **({"traces": traces} if traces else {}),
         }

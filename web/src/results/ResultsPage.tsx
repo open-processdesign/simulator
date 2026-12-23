@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { fileName } from "@/state/persistence";
 import { downloadText, resultsCsv } from "./csv";
 import { ProfileCharts } from "./ProfileChart";
+import { BalanceSection } from "./BalanceSection";
 import { StudyTables } from "./StudyTables";
 import { PinchSection } from "./PinchSection";
 import { EconomicsSection } from "./EconomicsSection";
@@ -126,6 +127,8 @@ export function ResultsPage() {
                   ))}
                 </div>
               </section>
+
+              {run.results.balance && <BalanceSection balance={run.results.balance} doc={doc} />}
 
               {!doc.assignment && !stale && run.converged && <AssignmentBuilder doc={doc} results={run.results} />}
 

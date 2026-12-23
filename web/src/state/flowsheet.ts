@@ -1,5 +1,6 @@
 import { unitDef } from "@/flowsheet/catalog";
 import type { SafetyRecord } from "@/safety/record";
+import { prunePid, type PidRecord } from "@/pid/model";
 import { pasteUnits, type Clip } from "./clipboard";
 import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
 
@@ -44,6 +45,8 @@ export type FlowsheetAction =
   | { type: "set_economics"; input: Partial<EconomicsInputs> }
   /** Parts of the safety record; undefined removes a part. */
   | { type: "set_safety"; input: Partial<SafetyRecord> }
+  /** Instruments and valves of the P&ID drawing. */
+  | { type: "set_pid"; pid: PidRecord }
   | { type: "set_options"; id: string; options: Record<string, unknown> }
   | { type: "set_spec"; id: string; name: string; quantity: Quantity | null; exclusive?: string[] }
   | { type: "connect"; from: Endpoint; to: Endpoint }
@@ -193,6 +196,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       return { ...doc, economics: { ...doc.economics, ...action.input } };
     case "set_safety":
       return { ...doc, safety: { ...doc.safety, ...action.input } };
+    case "set_pid":
+      return { ...doc, pid: action.pid };
     case "add_unit": {
       const def = unitDef(action.unitType);
       if (!def) return doc;
@@ -221,12 +226,12 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       return pasteUnits(doc, action.clip, action.offset).doc;
     case "remove_unit": {
       const { [action.id]: _gone, ...layout } = doc.layout ?? {};
-      return {
+      return prunePid({
         ...doc,
         units: doc.units.filter((u) => u.id !== action.id),
         streams: doc.streams.filter((s) => s.from.unit !== action.id && s.to.unit !== action.id),
         layout,
-      };
+      });
     }
     case "move_unit":
       return { ...doc, layout: { ...doc.layout, [action.id]: { ...doc.layout?.[action.id], x: action.x, y: action.y } } };
@@ -264,7 +269,7 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       return { ...doc, streams: [...doc.streams, { id, from: action.from, to: action.to }] };
     }
     case "remove_stream":
-      return { ...doc, streams: doc.streams.filter((s) => s.id !== action.id) };
+      return prunePid({ ...doc, streams: doc.streams.filter((s) => s.id !== action.id) });
     case "set_stream_state":
       return mapStreamState(doc, action.id, (st) => {
         const next = { ...st };

@@ -171,6 +171,8 @@ export interface Flowsheet {
   assignment?: import("@/assignment/assignment").Assignment;
   /** HAZOP worksheet, alarm limits and the safety report record (T264–T270). */
   safety?: import("@/safety/record").SafetyRecord;
+  /** Instruments and valves of the P&ID drawing (T271). */
+  pid?: import("@/pid/model").PidRecord;
   layout?: Record<string, UnitLayout>;
 }
 

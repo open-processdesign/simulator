@@ -1149,6 +1149,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: only the open inputs count, a changed property method is reported, sets and damaged sets, a class of files in the view; live run on the flash drum assignment.
 - Next / blockers: T312 and T318 wait for the engine part of T312.
 
+## 2026-12-23 — Claude — T271, T272
+
+- Done: P&ID mode on the flowsheet with instruments, controllers, alarms, relief valves and five kinds of valve, linked to units and streams (D202).
+- Tests: tags, loops and links, deletion with a unit or stream, unchanged run input, places on pipes, adding and deleting in the view; live run in Chromium with the real engine on the flash drum.
+- Next / blockers: the report and the drawing exports (T280) still show the PFD only; the instrument list is T283.
+
 ## 2026-12-23 — Claude — T264, T265, T267, T270 (app)
 
 - Done: Safety group in the Analysis view on the engine modules of the PC session: HAZOP worksheet with actions and review, editable risk matrix, limits and alarms beside the last run, safety report with its printed copy. The relief valve and tank tools can add their sizing to the report. The record is saved in the flowsheet file (D200).

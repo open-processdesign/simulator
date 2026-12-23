@@ -1,8 +1,9 @@
 import { memo } from "react";
 import { BaseEdge, EdgeLabelRenderer, Position, getSmoothStepPath, useViewport, type Edge, type EdgeProps } from "@xyflow/react";
 import { cn } from "@/lib/utils";
+import { PipeItems, type PipePid } from "@/pid/PipeItems";
 
-export type StreamEdgeData = { values: string[]; onSelect: () => void; onOpen: () => void };
+export type StreamEdgeData = { values: string[]; onSelect: () => void; onOpen: () => void; pid?: PipePid };
 export type StreamEdgeType = Edge<StreamEdgeData, "stream">;
 
 /** Tags grow against the zoom, so a large flowsheet that is zoomed out can still be read. */
@@ -18,6 +19,7 @@ function StreamEdgeView({ id, data, selected, style, markerEnd, ...ends }: EdgeP
   return (
     <>
       <BaseEdge id={id} path={path} style={style} markerEnd={markerEnd} />
+      {data?.pid && <PipeItems path={getSmoothStepPath({ ...ends, borderRadius: 0 })[0]} label={{ x, y }} pid={data.pid} />}
       <EdgeLabelRenderer>
         <div className="nodrag nopan pointer-events-auto absolute cursor-pointer"
           style={{ transform: `translate(${x}px, ${y}px) scale(${scale})`, zIndex: selected ? 2 : 1 }} onClick={data?.onSelect} onDoubleClick={data?.onOpen}

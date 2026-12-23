@@ -300,6 +300,21 @@
     "complete": "complete",
     "incomplete": "not complete yet"
   },
+  "pid": {
+    "pfd": "PFD", "pid": "P&ID", "mode": "Kind of drawing", "pfd_long": "Process flow diagram", "pid_long": "Piping and instrumentation diagram",
+    "hint": "P&ID: select a unit or a stream, then add instruments and valves on the right.",
+    "panel": "Instruments and valves", "pick": "Select a unit or a stream on the drawing to add instruments and valves.",
+    "add_to": "Add to {{id}}", "items": "On the drawing ({{n}})", "note": "Tags follow the letters of ISA-5.1. This is a teaching drawing, not for construction.",
+    "variable": "Measured variable", "function": "Function", "number": "Loop number", "place": "Place", "shared": "On the control system's display",
+    "moves": "Moves the valve", "no_valve": "None", "new_valve": "New control valve in {{id}}", "moved_by": "Moved by {{id}}", "clash": "The number is not valid or this tag is already used.",
+    "remove": "Delete {{id}}", "valve": "Valve", "fail": "Without air or power", "position": "Position along the pipe",
+    "variables": {"T": "Temperature", "P": "Pressure", "F": "Flow", "L": "Level", "A": "Composition", "PD": "Pressure difference"},
+    "functions": {"I": "Indicator", "T": "Transmitter", "IC": "Controller", "AH": "High alarm", "AL": "Low alarm", "SV": "Relief valve"},
+    "places": {"field": "In the field", "panel": "Control room", "behind": "Behind the panel"},
+    "valves": {"control": "Control valve", "gate": "Gate valve", "globe": "Globe valve", "ball": "Ball valve", "check": "Check valve"},
+    "fails": {"open": "Opens", "closed": "Closes", "last": "Stays"},
+    "lines": {"process": "Pipe", "signal": "Signal"}
+  },
   "title_block": {
     "label": "Title block",
     "vapor": "Vapour",

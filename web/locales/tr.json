@@ -300,6 +300,21 @@
     "complete": "tamam",
     "incomplete": "henüz tamam değil"
   },
+  "pid": {
+    "pfd": "PFD", "pid": "P&ID", "mode": "Çizim türü", "pfd_long": "Proses akış şeması", "pid_long": "Boru ve enstrümantasyon şeması",
+    "hint": "P&ID: bir ünite veya akım seçin, sonra sağdan ölçü aleti ve vana ekleyin.",
+    "panel": "Ölçü aletleri ve vanalar", "pick": "Ölçü aleti ve vana eklemek için çizimde bir ünite veya akım seçin.",
+    "add_to": "{{id}} üzerine ekle", "items": "Çizimdekiler ({{n}})", "note": "Etiketler ISA-5.1 harflerini izler. Bu bir eğitim çizimidir, yapım için kullanılmaz.",
+    "variable": "Ölçülen değişken", "function": "İşlev", "number": "Döngü numarası", "place": "Yeri", "shared": "Kontrol sistemi ekranında",
+    "moves": "Hareket ettirdiği vana", "no_valve": "Yok", "new_valve": "{{id}} üzerinde yeni kontrol vanası", "moved_by": "Hareket ettiren: {{id}}", "clash": "Numara geçerli değil veya bu etiket zaten kullanılıyor.",
+    "remove": "{{id}} sil", "valve": "Vana", "fail": "Hava veya enerji kesilince", "position": "Boru üzerindeki yeri",
+    "variables": {"T": "Sıcaklık", "P": "Basınç", "F": "Debi", "L": "Seviye", "A": "Bileşim", "PD": "Basınç farkı"},
+    "functions": {"I": "Gösterge", "T": "İletici", "IC": "Kontrolör", "AH": "Yüksek alarmı", "AL": "Düşük alarmı", "SV": "Emniyet vanası"},
+    "places": {"field": "Sahada", "panel": "Kontrol odası", "behind": "Pano arkası"},
+    "valves": {"control": "Kontrol vanası", "gate": "Sürgülü vana", "globe": "Glob vana", "ball": "Küresel vana", "check": "Çek vana"},
+    "fails": {"open": "Açılır", "closed": "Kapanır", "last": "Yerinde kalır"},
+    "lines": {"process": "Boru", "signal": "Sinyal"}
+  },
   "title_block": {
     "label": "Başlık bloğu",
     "vapor": "Buhar",

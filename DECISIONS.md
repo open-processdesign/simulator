@@ -447,6 +447,15 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D202 · 2026-12-23 · P&ID mode (T271, T272).** The flowsheet view switches between PFD and P&ID; both draw the same document, so there is no second drawing to keep in step.
+- Instruments and valves are stored in an optional `pid` block. Each belongs to a unit or a stream by its id and goes when that is deleted. The solver never reads the block, and a change in it does not make results stale.
+- A tag is the measured variable, the function and the loop number (ISA-5.1 letters), so it cannot disagree with the symbol. Tags are unique; a control valve added from its controller takes the loop's number.
+- Bubbles show the place (field, control room, behind the panel) and the shared display. Signals are drawn dashed, with no distinction between electric and pneumatic. All symbols are our own drawings.
+- The value beside an instrument on a stream is the solved temperature, pressure or molar flow. Level and composition, and instruments on units, show no value.
+- This is a teaching drawing without line numbers, pipe classes or interlocks; the panel says it is not for construction.
+
+— Claude, 23 Dec 2026
+
 **D146 · 2026-12-23 · Pipe lines: data, fittings and two-phase flow (T302, T303, T204, T206).** One module, `piping.py`, serves the *Pipe* unit and the Pipe line tool of the Analysis view.
 - Data come through `fluids` (MIT) with the originals named: steel pipe sizes of ASME B36.10M-2004 and B36.19M-2004, roughness of Idel'chik's handbook (117 surfaces), fittings of Hooper's 2-K and Darby's 3-K tables. Plastic pipe tables of `fluids` are left out until someone needs them.
 - The line is marched in segments at constant enthalpy, with properties at the middle of each segment. A liquid that stays liquid needs one segment, so the earlier results of the *Pipe* unit do not change; a gas, a two-phase flow or a liquid that flashes uses 20.

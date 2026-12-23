@@ -1143,6 +1143,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: only versions with other inputs are offered, the chart follows unit and quantity, runs without the profile are named; live run of the ethane cracking reactor at three temperatures.
 - Next / blockers: T239 waits for the control extensions (T232–T238) in review.
 
+## 2026-12-23 — Claude — T320
+
+- Done: Class check in the Analysis view: several assignments in one file for the students, and all student files checked at once with a table and a CSV file (D201). Accounts are left out because they need a server.
+- Tests: only the open inputs count, a changed property method is reported, sets and damaged sets, a class of files in the view; live run on the flash drum assignment.
+- Next / blockers: T312 and T318 wait for the engine part of T312.
+
 ## 2026-12-23 — Claude — T264, T265, T267, T270 (app)
 
 - Done: Safety group in the Analysis view on the engine modules of the PC session: HAZOP worksheet with actions and review, editable risk matrix, limits and alarms beside the last run, safety report with its printed copy. The relief valve and tank tools can add their sizing to the report. The record is saved in the flowsheet file (D200).
@@ -1182,3 +1188,14 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: Inventory annual air and water releases from selected streams, utility CO2 and user-sourced emission factors (D164).
 - Tests: 9 passed, including combustion products, water releases, utility and factor totals, physical CO2 agreement with footprint, missing data and JSON output. All 12 existing footprint tests passed.
 - Next / blockers: Runtime and UI integration are outside this task's file scope.
+## 2026-12-23 — ChatGPT, reviewed by Claude — T256
+
+- Done: Added single-contaminant direct and regeneration reuse targets, the interval table, limiting composite points and once-through flows (D161).
+- Tests: 12 passed with the requested interpreter. Checked the Wang and Smith example, contaminated fresh water, water and contaminant balances, fixed flows, invalid inputs and strict JSON.
+- Next / blockers: Runtime and app integration are outside T256.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T259
+
+- Done: Added atom economy, water-inclusive and water-excluding E-factors, gross PMI, boundary stream rates, the mass residual, and reaction mass and carbon efficiencies where available (D162).
+- Tests: 9 passed with the requested interpreter. Checked methanol dehydration, benzene hydrogenation, the PMI identity, an open boundary, invalid inputs and strict JSON.
+- Next / blockers: Runtime and app integration are outside T259.

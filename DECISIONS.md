@@ -439,6 +439,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D201 · 2026-12-23 · Class check without a server (T320).** Several assignments and a class are handled with files in the instructor's browser; there are no accounts and nothing is uploaded (D011).
+- An assignment set is a JSON file `opd-assignment-set` 0.1 {title, assignments[]} whose entries are ordinary assignment documents. Opening it opens one tab for each.
+- A student file belongs to the assignment with the same salted targets. The file name stands for the student, so no names are asked for or stored.
+- Only the open inputs are taken from the student file and solved in the instructor's copy. A changed locked input is reported but cannot help, and targets edited in the student file are not used.
+- The marks are the same checks within tolerance that the student sees; D052's limit stays: this is not a secure exam tool.
+
+— Claude, 23 Dec 2026
+
 **D146 · 2026-12-23 · Pipe lines: data, fittings and two-phase flow (T302, T303, T204, T206).** One module, `piping.py`, serves the *Pipe* unit and the Pipe line tool of the Analysis view.
 - Data come through `fluids` (MIT) with the originals named: steel pipe sizes of ASME B36.10M-2004 and B36.19M-2004, roughness of Idel'chik's handbook (117 surfaces), fittings of Hooper's 2-K and Darby's 3-K tables. Plastic pipe tables of `fluids` are left out until someone needs them.
 - The line is marched in segments at constant enthalpy, with properties at the middle of each segment. A liquid that stays liquid needs one segment, so the earlier results of the *Pipe* unit do not change; a gas, a two-phase flow or a liquid that flashes uses 20.
@@ -476,5 +484,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **D164 · 2026-12-23 · Emissions inventory scope and factor bases (T269).** Vents and water outlets release their solved composition. Burned outlets assign carbon to CO2, hydrogen to water and sulfur to SO2. Use the same physical stream CO2 calculation as footprint and include the utility module's annual CO2 with any generation credits.
 
 - User factors are additive. Each names its source reference and specifies a release rate or a factor per kilogram of stream throughput. Keep calculable releases in the totals and flag missing contributions.
+**D161 · 2026-12-23 · Water targeting assumptions (T256).**
+- Use constant aqueous mass flows and a single contaminant. Fixed-flow sinks take water out of the balance. The once-through comparison feeds each demand separately with fresh water and discards the fixed sources.
+- Regeneration minimizes fresh flow first and treated flow second. In the fixed-flow cascade, treatment draws from declared sources. With fixed loads, regeneration uses a common pool and assumes unrestricted blending and zero reject-water flow.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D162 · 2026-12-23 · Material efficiency boundary and water accounting (T259).**
+- Use selected feed streams and outlet fates to define the material boundary. The water-inclusive E-factor counts water fates and waste streams. The water-excluding E-factor also deducts water from mixed waste. Gross PMI includes all feed mass, so recovered outlets and the signed balance residual reconcile it with the water-inclusive E-factor.
+- Report reaction mass efficiency for a single reaction when its designated product is absent from the feeds. Carbon efficiency uses carbon in the product outlets and all selected feeds.
 
 — proposed (ChatGPT, 23 Dec 2026)

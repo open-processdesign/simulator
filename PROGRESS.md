@@ -624,3 +624,9 @@ Template:
 - Done: Balance check per unit, per component and for the whole flowsheet, in Results and the report, with a warning when a balance stays open.
 - Tests: All bundled examples close to better than 1e-6, work and intercooling signs, reaction generation, and an artificial leak that must be reported.
 - Next / blockers: T145 (component splitter and yield reactor), then T147 and T148.
+
+## 2026-12-23 — Claude — T145A
+
+- Done: Component splitter and yield reactor in the reference engine and the schema. They can be used in a flowsheet file; the app has no palette entry or editor for them yet (T145B).
+- Tests: Recoveries and closed balances, empty product, input errors, and ethane cracking yields against the conversion reactor at fixed temperature and fixed duty. 446 engine and 123 web tests pass.
+- Next / blockers: T145B waits for PR #124 and the maintainer's approval of the symbols. Next: T147 and T148.

@@ -109,7 +109,9 @@ UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve
                         "pump", "compressor", "heat_exchanger", "conversion_reactor",
                         "shortcut_column", "distillation_column", "cstr", "pfr",
                         "equilibrium_reactor", "expander", "polytropic_compressor",
-                        "multistage_compressor", "pipe", "gibbs_reactor"})
+                        "multistage_compressor", "pipe", "gibbs_reactor",
+                        "component_splitter", "yield_reactor"})
+_YIELD_TOLERANCE = 1e-4  # rounding allowed in the sum of mass yields
 _GROUP_ACTIVITY_PACKAGES = frozenset({"UNIFAC", "UNIFAC_DORTMUND"})
 _MULTIPHASE_PACKAGES = _GROUP_ACTIVITY_PACKAGES | {"NRTL", "UNIQUAC"}
 _MULTIPHASE_PORTS = {"decanter": ("light_liquid", "heavy_liquid"),
@@ -763,7 +765,8 @@ class ReferenceAdapter:
             elif u.type == "gibbs_reactor" and fs.thermo.package != "IDEAL":
                 issues.append(_error("gibbs_requires_ideal", "unit", u.id, target=u.id))
             elif steam and u.type in {"shortcut_column", "distillation_column", "conversion_reactor",
-                                      "equilibrium_reactor", "cstr", "pfr", *_CONTACT_COLUMNS}:
+                                      "equilibrium_reactor", "cstr", "pfr", "component_splitter",
+                                      "yield_reactor", *_CONTACT_COLUMNS}:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine="IAPWS-IF97"))
             elif (u.type in _MULTIPHASE_PORTS or u.type == "liquid_liquid_extractor") and (
@@ -1294,6 +1297,21 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         zones = u.options.get("zones", _HX_ZONES)
         if not isinstance(zones, int) or isinstance(zones, bool) or not 1 <= zones <= 100:
             issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec="zones", min=1, max=100))
+    elif t in ("component_splitter", "yield_reactor"):
+        splitter = t == "component_splitter"
+        outlets = {"top", "bottom"} if splitter else {"out"}
+        need("in", ins)
+        for p in sorted(outlets):
+            need(p, outs)
+        no_extra({"in"}, ins)
+        no_extra(outlets, outs)
+        issues += _one_of(u, ("pressure", "pressure_drop"), required=False)
+        if not splitter:
+            issues += _one_of(u, ("temperature", "duty"), required=True)
+        allowed = {"temperature", "pressure", "pressure_drop"} | (set() if splitter else {"duty"})
+        for name in sorted(set(u.specs) - allowed):
+            issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
+        issues += _check_fractions(u, "recoveries" if splitter else "yields", comp_ids or [])
     elif t == "conversion_reactor":
         need("in", ins)
         need("out", outs)
@@ -1534,6 +1552,24 @@ def _check_reactions(u: Unit, comp_ids: list[str]) -> list[Issue]:
         if not isinstance(conv, (int, float)) or not 0 <= conv <= 1:
             issues.append(_error("out_of_range", "unit", u.id, target=u.id,
                                  spec=f"conversion {k}", min=0, max=1))
+    return issues
+
+
+def _check_fractions(u: Unit, option: str, comp_ids: list[str]) -> list[Issue]:
+    """`options[option]` is {component: number between 0 and 1}; mass yields must add up to 1."""
+    values = u.options.get(option)
+    if not isinstance(values, dict) or not values:
+        return [_missing("unit", u.id, option)]
+    issues: list[Issue] = []
+    unknown = sorted(c for c in values if c not in comp_ids)
+    if unknown:
+        issues.append(_error("unknown_component", "unit", u.id, target=u.id, components=unknown))
+    bad = [c for c, v in values.items()
+           if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1]
+    for c in bad:
+        issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=f"{option} {c}", min=0, max=1))
+    if option == "yields" and not bad and abs(math.fsum(values.values()) - 1) > _YIELD_TOLERANCE:
+        issues.append(_error("yields_sum", "unit", u.id, target=u.id, sum=round(math.fsum(values.values()), 6)))
     return issues
 
 
@@ -2471,6 +2507,70 @@ def _solve_conversion_reactor(u, inlets, outs, th, fs):
     return {"out": out}, results
 
 
+def _solve_component_splitter(u, inlets, outs, th, fs):
+    """Specified split of each component: `recoveries` is the fraction of the component's feed
+    that leaves at the top (0 if not listed). A black-box separation for material balances
+    (e.g. Seider et al., *Product and Process Design Principles*); it does not check whether the
+    split is possible. Both products leave at the same T and P; the duty closes the energy balance."""
+    feed = inlets["in"]
+    P = _outlet_pressure(u, feed.P)
+    _require_positive_pressure(u, P)
+    T = u.specs["temperature"].value if "temperature" in u.specs else feed.T
+    outlets = {"top": _empty(T, P), "bottom": _empty(T, P)}
+    if feed.F <= _ZERO_FLOW:
+        return outlets, {"duty": _q(0.0, "W")}
+    recoveries = u.options["recoveries"]
+    rates = [feed.F * z for z in feed.zs]
+    top = [n * float(recoveries.get(cid, 0.0)) for n, cid in zip(rates, th.ids)]
+    H_out = 0.0
+    for port, flows in (("top", top), ("bottom", [n - m for n, m in zip(rates, top)])):
+        F = math.fsum(flows)
+        if F > _ZERO_FLOW:
+            outlets[port] = _scaled(th.flash([n / F for n in flows], T=T, P=P), F)
+            H_out += F * outlets[port].H
+    return outlets, {"duty": _q(H_out - feed.F * feed.H, "W"),
+                     "temperature": _q(T, "K"), "pressure": _q(P, "Pa")}
+
+
+def _solve_yield_reactor(u, inlets, outs, th, fs):
+    """Specified product yields, kg of component per kg of feed (e.g. cracking or pyrolysis data
+    without a known stoichiometry). The yields cover the whole outlet, unreacted feed included.
+    Mass is conserved by their sum; an element that does not balance is reported as a warning.
+    Energy balance on a formation-enthalpy basis, as in the conversion reactor."""
+    feed = inlets["in"]
+    P = _outlet_pressure(u, feed.P)
+    _require_positive_pressure(u, P)
+    if feed.F <= _ZERO_FLOW:
+        return {"out": _empty(feed.T, P)}, {"duty": _q(0.0, "W")}
+    mws = th.constants.MWs
+    mass = feed.F * sum(z * m for z, m in zip(feed.zs, mws))
+    yields = u.options["yields"]
+    total = math.fsum(yields.values())  # 1 within _YIELD_TOLERANCE, checked before the run
+    flows = [mass * float(yields.get(cid, 0.0)) / total / m for cid, m in zip(th.ids, mws)]
+    F = math.fsum(flows)
+    zs = [n / F for n in flows]
+    atoms = th.constants.atomss
+    warnings = []
+    if atoms is not None and all(atoms):
+        for element in sorted({e for formula in atoms for e in formula}):
+            entering = math.fsum(feed.F * z * a.get(element, 0) for z, a in zip(feed.zs, atoms))
+            leaving = math.fsum(n * a.get(element, 0) for n, a in zip(flows, atoms))
+            scale = max(entering, leaving)
+            if scale > _ZERO_FLOW and abs(leaving - entering) > 1e-2 * scale:
+                percent = 100 * (leaving - entering) / scale
+                warnings.append(_issue(Severity.WARNING, "yield_elements", "unit", u.id, target=u.id,
+                                       element=element, percent=float(f"{percent:.3g}")))
+    H_in = feed.F * (feed.H + th.Hf(feed.zs))
+    if "temperature" in u.specs:
+        out = _scaled(th.flash(zs, T=u.specs["temperature"].value, P=P), F)
+        duty = F * (out.H + th.Hf(zs)) - H_in
+    else:
+        duty = u.specs["duty"].value
+        out = _scaled(th.flash(zs, P=P, H=(H_in + duty) / F - th.Hf(zs)), F)
+    return {"out": out}, {"duty": _q(duty, "W"), "temperature": _q(out.T, "K"), "pressure": _q(P, "Pa"),
+                          "vapor_fraction": _q(out.VF, "1"), _WARNINGS: warnings}
+
+
 def _solve_shortcut_column(u, inlets, outs, th, fs):
     """Fenske–Underwood–Gilliland shortcut design with a total condenser.
 
@@ -2896,6 +2996,8 @@ _SOLVERS: dict[str, Solver] = {
     "cstr": _solve_kinetic_reactor,
     "equilibrium_reactor": _solve_equilibrium_reactor,
     "gibbs_reactor": _solve_gibbs_reactor,
+    "component_splitter": _solve_component_splitter,
+    "yield_reactor": _solve_yield_reactor,
     "pfr": _solve_kinetic_reactor,
     "pump": _solve_pump,
     "compressor": _solve_compressor,

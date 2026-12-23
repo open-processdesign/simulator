@@ -98,6 +98,8 @@
     "energy_balance_open": "{{target}}: the energy balance does not close ({{percent}} %). Do not use these results before finding the cause.",
     "mass_balance_open_overall": "The mass balance of the whole flowsheet does not close ({{percent}} %).",
     "energy_balance_open_overall": "The energy balance of the whole flowsheet does not close ({{percent}} %).",
+    "yields_sum": "{{target}}: the mass yields must add up to 1 (now {{sum}}). Include the unreacted feed.",
+    "yield_elements": "{{target}}: {{element}} does not balance with these yields ({{percent}} %). Check the yields or add the missing product.",
     "unbalanced_reaction": "{{target}}: reaction {{reaction}} does not conserve mass (Σ ν·M = {{imbalance}} g/mol). Check the coefficients.",
     "reaction_overconsumes": "{{target}}: reaction {{reaction}} needs more of a reactant than the stream contains.",
     "column_empty_feed": "{{target}}: the column feed has no flow.",

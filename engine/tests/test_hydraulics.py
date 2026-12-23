@@ -51,6 +51,20 @@ def test_weir_length():
     assert module.weir_length(0.5) == pytest.approx(1.0, abs=1e-6)
 
 
+def test_tray_constants_match_an_open_worked_example():
+    """NPTEL course 103103027, module 7: chart readings of an acetone–water sieve tray column."""
+    assert module.weep_constant(0.0615) == pytest.approx(30.3, abs=0.1)
+    assert module.weep_constant(0.0547) == pytest.approx(30.2, abs=0.1)
+    assert module.orifice_coefficient(0.489 / 3.26) == pytest.approx(0.88)
+    weep = (module.weep_constant(0.0615) - 0.9 * (25.4 - 12)) / math.sqrt(2.08)
+    assert weep == pytest.approx(12.6, abs=0.1)
+
+
+def test_few_holes_lower_the_flooding_limit(solved):
+    full, few = ask(solved, diameter=2.5), ask(solved, diameter=2.5, hole_area_fraction=0.08)
+    assert values(few, "flooding") == pytest.approx([f / 0.9 for f in values(full, "flooding")])
+
+
 def test_one_stage_by_hand():
     stage = {"stage": 2.0, "liquid": 10.0, "vapor": 10.0, "rho_l": 800.0, "rho_v": 4.0, "sigma": 0.020, "mu_v": 1e-5}
     settings = {name: default for name, (default, _, _) in module._TRAYS.items()}
@@ -58,10 +72,11 @@ def test_one_stage_by_hand():
     area = math.pi
     hole_velocity = 2.5 / (0.1 * 0.76 * area)
     crest = 0.75 * (10 / (800 * module.weir_length(0.12) * 2)) ** (2 / 3)
-    loss = 0.051 * (hole_velocity / 0.84) ** 2 * 4 / 800 + 0.05 + crest + 12.5 / 800
+    loss = 0.051 * (hole_velocity / 0.84115) ** 2 * 4 / 800 + 0.05 + crest + 12.5 / 800
     assert diameter == 2.0 and not warnings
     assert columns["pressure_drop"]["values"][0] == pytest.approx(loss * 800 * 9.80665)
-    assert columns["weeping"]["values"][0] == pytest.approx((30.6 - 0.9 * 20.4) / 2 / hole_velocity)
+    assert columns["weeping"]["values"][0] == pytest.approx(
+        (23.48 + 1.66 * math.log(1000 * (0.05 + crest)) - 0.9 * 20.4) / 2 / hole_velocity)
     parameter = math.sqrt(4 / 800)
     limit = module.flooding_coefficient(0.6, parameter, 0.020) * math.sqrt(796 / 4)
     assert columns["flooding"]["values"][0] == pytest.approx(2.5 / (0.88 * area) / limit)

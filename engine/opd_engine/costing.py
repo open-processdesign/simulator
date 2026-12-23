@@ -34,6 +34,8 @@ _VESSEL_MATERIAL = {"CS": 1.0, "SS": 3.1}
 _EXCHANGER_MATERIAL = {"CS": 1.0, "SS": 2.7}
 #: K1–K3, smallest and largest capacity, B1, B2 (or 0 and the module factor), material factors,
 #: C1–C3 of the pressure factor with the gauge pressure (bar) from which it counts.
+#: K1–K3 and ranges: compared with the table A.1 transcription in OpenPyTEA 3.2.3 (D088). Module
+#: factors of turbines (stainless), trays and loose packing are not confirmed by an open source.
 _DATA: dict[str, dict[str, Any]] = {
     "centrifugal_pump": {"K": (3.3892, 0.0536, 0.1538), "range": (1, 300), "unit": "kW", "B": (1.89, 1.35),
                          "materials": {"CS": 1.6, "SS": 2.3}, "C": (-0.3935, 0.3957, -0.00226), "from": 10, "to": 100},
@@ -51,7 +53,7 @@ _DATA: dict[str, dict[str, Any]] = {
                      "materials": {"CS": 2.1, "SS": 2.8}, "C": (0.1347, -0.2368, 0.1021), "from": 10, "to": 200},
     "vertical_vessel": {"K": (3.4974, 0.4485, 0.1074), "range": (0.3, 520), "unit": "m3", "B": (2.25, 1.82),
                         "materials": _VESSEL_MATERIAL},
-    "sieve_trays": {"K": (2.9949, 0.4465, 0.3961), "range": (0.7, 12.3), "unit": "m2", "B": (0.0, 1.0),
+    "sieve_trays": {"K": (2.9949, 0.4465, 0.3961), "range": (0.07, 12.3), "unit": "m2", "B": (0.0, 1.0),
                     "materials": {"CS": 1.0, "SS": 1.8}},
     "loose_packing": {"K": (2.4493, 0.9744, 0.0055), "range": (0.03, 628), "unit": "m3", "B": (0.0, 1.0),
                       "materials": {"CS": 4.1, "SS": 7.1}},

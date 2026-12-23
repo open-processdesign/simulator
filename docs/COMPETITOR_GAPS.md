@@ -24,7 +24,7 @@ Found but not reviewed, because their pages could not be read during the survey:
 These look like missing features to a user, and need little new calculation work.
 
 - **Set, Adjust and sensitivity (T114).** The engine solves them and Results shows a table, but there is no editor. A user has to write the `study` block into the file by hand. → T141
-- **Petroleum cuts from an assay (T121).** The engine has the method, but the app cannot create cuts. → T159A
+- **Petroleum cuts from an assay (T121).** The Analysis view creates cuts (T159A).
 - **Mass flow, density, enthalpy, viscosity.** The property methods calculate them, but the stream table shows only temperature, pressure, molar flow, vapour fraction and mole fractions. → T140
 
 Also found: the warning for water with hydrocarbons on the Thermodynamics view (`thermo.suggest.warnings.water_hydrocarbon`) still says that a three-phase flash is not available. It is (T112). → fix with T141

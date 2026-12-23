@@ -51,7 +51,7 @@ The table shows the binary parameters and where they come from (database, your v
 
 ## 6. Analysis
 Calculations beside the flowsheet. Pick a tool on the left, fill in the form and press **Calculate**. Every answer has its numbers under **Table and CSV**.
-- **Mixture:** phase diagrams of a pair, phase envelope, residue curves, liquid–liquid triangle with extraction stages, and fitting binary parameters to measured VLE data.
+- **Mixture:** phase diagrams of a pair, phase envelope, residue curves, liquid–liquid triangle with extraction stages, fitting binary parameters to measured VLE data, and petroleum cuts from an ASTM D86 or TBP curve, which can be added to the flowsheet with the feed composition.
 - **Equipment:** McCabe–Thiele, tray and packing hydraulics (both need a solved column), and evaporators.
 - **Batch:** batch reactor and simple batch distillation.
 - **Studies:** sensitivity, design targets, formulas and optimisation. They are saved in the flowsheet and calculated with every run. Run the flowsheet once first; its results can then be chosen.

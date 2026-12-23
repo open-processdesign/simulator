@@ -771,7 +771,7 @@ Template:
 
 ## 2026-12-23 — Claude — T169, T170
 
-- Done: Right-click menus, settings window on double click, ribbon tabs, explorer with the views in every view, palette and properties on the right (D093). Includes PR #147. The drawing is now fitted when another process is opened or the view is reopened.
+- Done: Right-click menus, settings window on double click, ribbon tabs, explorer with the views in every view, palette and properties on the right (D095). Includes PR #147. The drawing is now fitted when another process is opened or the view is reopened.
 - Tests: Menu, window, ribbon and reducer tests; the solved HDA example in Chromium at 1440, 1280, 1024 and 390 px.
 - Next / blockers: Maintainer's approval of the look.
 
@@ -804,6 +804,12 @@ Template:
 - Done: The six guided lessons run in the Analysis view: predict, check, compare, explain. They solve a copy of the example, so the open flowsheet is not touched.
 - Tests: Every lesson changes an input that its example has; one step through the app. All 19 steps also run in Chromium with the live engine.
 - Next / blockers: The unit and side-panel screens (T140B, T145B, T147B–T149B) wait for the workspace redesign.
+
+## 2026-12-23 — Claude — T159A
+
+- Done: Petroleum cuts from an ASTM D86 or TBP curve in the Analysis view (D093), with chart, table, CSV and a button that adds the cuts and the feed composition to the flowsheet.
+- Tests: Equal cuts over the covered range, a message for each kind of bad input, free ids for added cuts, one run through the app. Also run in Chromium with the live engine, up to a solved flash with the four cuts.
+- Next / blockers: The unit and side-panel screens (T140B, T145B, T147B–T149B); the workspace redesign (#151) is merged.
 
 ## 2026-12-23 — Claude — T171
 

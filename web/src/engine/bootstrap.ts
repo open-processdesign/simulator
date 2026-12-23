@@ -5,7 +5,7 @@
  * (`engine.spike.test.ts`), so both measure the same steps. See DECISIONS.md D011, D014.
  */
 import type { PyodideAPI } from "pyodide";
-import type { BinaryParameter, Quantity } from "@/opd/types";
+import type { BinaryParameter, Component, Quantity } from "@/opd/types";
 
 /** Packages built into the Pyodide distribution (compiled to WebAssembly). */
 export const PYODIDE_PACKAGES = ["micropip", "numpy", "scipy", "pandas", "pydantic"];
@@ -42,7 +42,7 @@ export interface BinaryParameterRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing";
+export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay";
 
 /** `label` is set for columns whose name is not one of the engine's own. */
 export interface Column { unit: string; values: (number | null)[]; label?: string }
@@ -89,6 +89,9 @@ export interface AnalysisResult {
   cricondentherm?: Values | null;
   cricondenbar?: Values | null;
   boiling_tie_lines?: Record<string, Column>[];
+  /** Petroleum cuts, ready for the document. */
+  components?: Component[];
+  mole_fractions?: Record<string, number>;
   effects?: Record<string, number | { value: number; unit: string }>[];
 }
 
@@ -159,6 +162,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       batch: runtime.batch_json as (doc: string, request: string) => string,
       regress: runtime.regress_json as (doc: string, request: string) => string,
       evaporator: runtime.evaporator_json as (request: string) => string,
+      assay: runtime.assay_json as (request: string) => string,
     };
   });
   if (options.warmup !== undefined) {
@@ -179,7 +183,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
       const body = JSON.stringify(request);
-      return JSON.parse(name === "evaporator" ? api.evaporator(body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "assay" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     binaryParameters(doc: unknown): BinaryParameterRow[] {
       return JSON.parse(api.binaryParameters(JSON.stringify(doc))) as BinaryParameterRow[];

@@ -473,3 +473,15 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The economic diameter compares every steel size of one schedule: pumping energy plus the installed pipe cost C_ref·(D/D_ref)ⁿ annualized with the capital recovery factor. No cost values are built in, because they depend on material, place and year; the user enters them. If the cheapest size is at the end of the schedule, a warning says that the optimum may lie outside.
 
 — Claude, 23 Dec 2026
+
+**D161 · 2026-12-23 · Water targeting assumptions (T256).**
+- Use constant aqueous mass flows and a single contaminant. Fixed-flow sinks take water out of the balance. The once-through comparison feeds each demand separately with fresh water and discards the fixed sources.
+- Regeneration minimizes fresh flow first and treated flow second. In the fixed-flow cascade, treatment draws from declared sources. With fixed loads, regeneration uses a common pool and assumes unrestricted blending and zero reject-water flow.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D162 · 2026-12-23 · Material efficiency boundary and water accounting (T259).**
+- Use selected feed streams and outlet fates to define the material boundary. The water-inclusive E-factor counts water fates and waste streams. The water-excluding E-factor also deducts water from mixed waste. Gross PMI includes all feed mass, so recovered outlets and the signed balance residual reconcile it with the water-inclusive E-factor.
+- Report reaction mass efficiency for a single reaction when its designated product is absent from the feeds. Carbon efficiency uses carbon in the product outlets and all selected feeds.
+
+— proposed (ChatGPT, 23 Dec 2026)

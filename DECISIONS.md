@@ -608,3 +608,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Between two lines, head/N² and efficiency are interpolated at equal relative distance between surge and choke. This meets fan-law lines exactly. Nothing is extrapolated: outside the speeds or beyond choke there is no result.
 - Below surge the machine is shown at the surge limit with the recycle it needs, taken as cooled to the inlet state.
 - The discharge state follows the real-gas polytropic path of the polytropic compressor unit; the tests hold the two together.
+
+**D241 · 2026-12-24 · Plant data pilot (T321).** A Plant data tool in the Reliability group (`plant_data.py`) that reads a file and compares it with the last run. It never writes to the document and contacts no plant system.
+- A stamp with its own offset keeps it. The others take one fixed UTC offset that the user picks, not a named time zone: Pyodide has no time-zone database, and a named zone would still leave the repeated hour of autumn open. Records that step back in time are reported.
+- Dates with slashes are never guessed: the order comes from a day above 12 or from the user.
+- Averages are time-weighted, linear or held; intervals above five times the median are gaps, and the covered share is shown.
+- A tag is not steady when its least-squares slope is significant (t test, 99 %) and the change over the window exceeds the scatter. Both are asked for, because long records make tiny slopes significant.
+- Plant and model agree within twice the scatter of the readings; meter bias is not known here.

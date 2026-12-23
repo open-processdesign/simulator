@@ -50,6 +50,7 @@ import { WaterPinch } from "./WaterPinch";
 import { DiffusionTool } from "./DiffusionTool";
 import { CatalystLife } from "./CatalystLife";
 import { CompressorMap } from "./CompressorMap";
+import { PlantData } from "./PlantData";
 import { ProfileComparison } from "./ProfileComparison";
 import { TagTool } from "./TagTool";
 
@@ -63,7 +64,7 @@ export const GROUPS = [
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions, profiles: ProfileComparison } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, exergy: ExergyTool, green: GreenMetrics, water_pinch: WaterPinch } },
   { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, safety_report: SafetyReport } },
-  { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter, reconcile: Reconcile } },
+  { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter, reconcile: Reconcile, plant_data: PlantData } },
   { key: "learn", tools: { lessons: Lessons, class_check: ClassCheck } },
 ] as const;
 const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROUPS.map((g) => g.tools));

@@ -623,3 +623,15 @@ def compressor_map(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, An
 
 def compressor_map_json(doc_json: str, request_json: str) -> str:
     return json.dumps(compressor_map(json.loads(doc_json), json.loads(request_json)))
+
+
+def plant_data(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Averages of mapped plant tags against the last run (see plant_data.py)."""
+    from . import plant_data as module
+
+    result = module.plant_data(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def plant_data_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(plant_data(json.loads(doc_json), json.loads(request_json)))

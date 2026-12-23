@@ -1294,3 +1294,10 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_compressor_map.py` (fan-law lines met between speeds, discharge state against the polytropic compressor unit for PR and IDEAL, inversion, corrected values by hand, surge, choke and map limits), `web/src/analysis/compressorMap.test.tsx`.
 - PR: agent/T202-T203-compressor-maps.
 - Next / blockers: the compressor units of the flowsheet do not read a map yet; reference maps are T301.
+
+## 2026-12-24 — Claude — T321
+
+- Done: `plant_data.py` and the Plant data tool: time stamps with offsets, tag mapping with plant units, time-weighted averages, bad readings, gaps, drift, and the comparison with the last run (D241).
+- Tests: `engine/tests/test_plant_data.py` (stamps and slashed dates, clocks set back, averages by hand, gaps and coverage, drift against scatter, units equal to the app's list, unchanged document), `web/src/analysis/plantData.test.tsx`.
+- PR: agent/T321-plant-data.
+- Next / blockers: hand the averages over to Data reconciliation; adjusting model inputs to plant data is not part of the pilot.

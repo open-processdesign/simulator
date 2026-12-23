@@ -63,6 +63,18 @@ def binary_parameters_json(doc_json: str) -> str:
     return json.dumps(binary_parameters(json.loads(doc_json)))
 
 
+def diagram(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Phase diagram or property curve from `components` and `thermo` (see diagrams.py)."""
+    from . import diagrams
+
+    result = diagrams.diagram(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def diagram_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(diagram(json.loads(doc_json), json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

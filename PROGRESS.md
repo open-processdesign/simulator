@@ -642,3 +642,9 @@ Template:
 - Done: Reversible, equilibrium-limited and Langmuir–Hinshelwood rate laws, partial-pressure basis and rates per catalyst mass in the CSTR and PFR. Usable from a flowsheet file; the editor is T148B.
 - Tests: Closed-form conversions, agreement of a large reactor with the equilibrium reactor, and invalid input.
 - Next / blockers: Engine calculations for T143 and T144. The plots need the maintainer's approval.
+
+## 2026-12-23 — Claude — T143A
+
+- Done: Calculations for binary T-x-y and P-x-y diagrams, P–T envelopes and pure-component property curves.
+- Tests: Benzene–toluene VLE and the ethanol–water azeotrope against published values; envelopes against separate bubble and dew flashes, retrograde behaviour and the pure-component limit; water properties.
+- Next / blockers: T143B shows them in the app and needs the maintainer's approval of the look. Next on the engine side is T144.

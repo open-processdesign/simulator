@@ -368,7 +368,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
 | T251 | Stream exergy and reference environment. | – | done (engine; 2026-12-23) |
-| T252 | Exergy destruction and losses by unit. | T251 | todo |
+| T252 | Exergy destruction and losses by unit. | T251 | done (engine; 2026-12-23) |
 | T253 | Heat exchanger network synthesis from pinch targets. | T120 | todo |
 | T254 | Utility system optimisation. | T153, T155 | todo |
 | T255 | Steam header and condensate network balances. | T153 | todo |

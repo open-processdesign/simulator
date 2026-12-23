@@ -1002,8 +1002,15 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: Blank HAZOP prompts for selected flowsheet nodes, worksheet findings, node coverage, and review and action status (D142).
 - Tests: Hand-counted prompts, worksheet findings, coverage and completion, due-date boundaries, malformed input, and JSON output. 29 passed.
 - Next / blockers: T265 can link risk ratings to worksheet row IDs. Engine integration is outside T264's file scope.
+
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T251
 
 - Done: Added stream physical, chemical and total exergy to the engine with a configurable reference atmosphere (D136). Missing chemical data preserve the physical result and identify the affected components.
-- Tests: 18 passed with the requested interpreter. Checked the dead state, pressure and heating, saturation, reference gases, methane combustion, a solved mixer, invalid inputs and strict JSON.
+- Tests: 24 passed with the requested interpreter. Checked the dead state, pressure and heating, saturation, reference gases, methane combustion, a solved mixer, invalid inputs and strict JSON.
 - Next / blockers: T252 can use the per-stream exergy rates. Runtime and app integration are outside T251.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T252
+
+- Done: Added per-unit stream, work and heat exergy, destruction, and plant products, losses, efficiency and balance residual (D138).
+- Tests: 40 passed with the requested interpreter. Checked independent ideal-gas calculations, Gouy-Stodola, a solved benzene-toluene column, incomplete results, invalid input and strict JSON.
+- Next / blockers: Runtime and UI integration are outside T252. Nonzero duties without a utility match need an assignment or a boundary-temperature override.

@@ -360,10 +360,20 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 - Review completion requires a nonempty flowsheet, coverage of every node, review details on reviewed and closed rows, and no findings. A reviewed row may have open actions. An action is overdue only when its due date precedes the supplied date.
 - Keep `risk_rating` available for T265 and use worksheet row IDs for the link.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
 **D136 · 2026-12-23 · Stream exergy reference environment (T251).**
 - The defaults are 298.15 K, 101325 Pa, NASA's dry-air composition including Ar, and 50% relative humidity. Water partial pressure follows IAPWS-IF97.
 - A flash at the reference temperature and pressure supplies the enthalpy and entropy for physical exergy and fugacities for chemical exergy. The IDEAL liquid uses Raoult's law. IAPWS97 uses saturation pressure for liquid water, neglecting the pressure correction, and pressure for water vapour.
 - Component chemical exergy uses those fugacities with the engine's 1 bar formation data and signed CHON balances against the reference gases. The stream value is the mole-fraction-weighted sum. T0 is limited to within 10 K of the 298.15 K formation data.
 - Missing formation data, a required reference gas or a component fugacity leave chemical and total values unavailable while preserving physical exergy.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D138 · 2026-12-23 · Exergy balance boundaries and missing data (T252).**
+- Use the utility selected by the utility analysis. Its logarithmic mean supply and return temperature assumes constant heat capacity for sensible heat. An override can set the temperature for a whole unit or for each duty.
+- Shaft work crosses the process boundary in full. Exported work counts as product and exported heat exergy as loss. Material outlets default to products and can be designated as losses. Efficiency is product exergy divided by incoming exergy.
+- Physical exergy gives destruction when a nonreacting unit preserves the molar rate of each distinct composition. Plant totals can use that basis when boundary chemical exergy is missing and every unit meets the same condition. Missing terms leave affected results unavailable.
 
 — proposed (ChatGPT, 23 Dec 2026)

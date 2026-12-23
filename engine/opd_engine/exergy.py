@@ -29,6 +29,30 @@ Kinetic and potential energy are omitted. Unknown elements (except the
 reference Ar), missing formation data, unavailable fugacities and required
 absent reference gases leave chemical and total values null. Empty streams
 have zero rates and undefined molar values.
+
+The steady-flow exergy balance (Moran et al., Fundamentals of Engineering
+Thermodynamics, ch. 7) uses stream exergy in minus out plus signed shaft work
+and sum(Q*(1 - T0/T)) to calculate destruction. Heat and work are positive
+into the process. Each duty crosses the boundary at its utility: use the
+logarithmic mean of its supply and return temperatures (constant heat
+capacity for sensible heat, saturation temperature for isothermal heat).
+Internal exchanger duties cancel. Negative destruction is reported as
+calculated, including when supplied states or temperatures are inconsistent.
+
+Additional request keys for exergy_balance: approach, utilities and
+assignments as in utilities.py; heat_temperatures maps unit IDs to K, or to
+maps of duty result names to K (e.g. separate condenser and reboiler values).
+outlets maps product unit IDs to "product" (default) or "loss". Exported
+shaft work counts as product, and exported heat exergy as loss. Efficiency
+is products / exergy_in for positive exergy_in. The residual is exergy_in
+minus products, losses and destruction. It uses independently summed plant
+boundary terms and unit destructions. Missing terms propagate as null.
+
+With missing chemical data, physical exergy suffices for destruction only
+if a nonreacting unit preserves the molar rate of each stream composition.
+Component balances alone would miss changes in the exergy of mixing. Plant
+totals use full boundary rates where available, or a physical basis when
+boundary chemical data are missing and every unit passes that same check.
 """
 
 from __future__ import annotations
@@ -42,18 +66,21 @@ from thermo import ChemicalConstantsPackage
 
 from .adapter import Issue, Severity, Target
 from .adapters import formation
+from .adapters.balance import _HEAT, _REACTORS
 from .adapters.equilibrium import P_REF, R_GAS
 from .adapters.reference import _ZERO_FLOW, _PureResult, _State, _stream_phases, _Thermo
 from .diagrams import DiagramError
-from .models import FRACTION_TOLERANCE, load
+from .models import FRACTION_TOLERANCE, check_references, load
 from .runtime import _issue_dict
 from .safety import _flash
-from .utilities import _q
+from .utilities import _NEGLIGIBLE, _calculate as _utilities, _q
 
 _DRY_AIR = {"N2": 0.7808, "O2": 0.2095, "CO2": 0.0004, "Ar": 0.0093}
 _CAS = {"N2": "7727-37-9", "O2": "7782-44-7", "CO2": "124-38-9",
         "H2O": "7732-18-5", "Ar": "7440-37-1"}
 _SPECIES = {cas: gas for gas, cas in _CAS.items()}
+_SHAFT_UNITS = {"pump", "compressor", "polytropic_compressor", "multistage_compressor", "expander"}
+_DISTILLATION = {"shortcut_column", "distillation_column"}
 
 
 def _number(value: Any, spec: str, low: float | None = None, high: float | None = None,
@@ -248,3 +275,210 @@ def exergy(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     target = Target("stream", stream_id) if stream_id is not None else None
     issue = Issue(Severity.ERROR, code, f"issues.{code}", target, params)
     return {"ok": False, "environment": None, "streams": {}, "issues": [_issue_dict(issue)]}
+
+
+def _sum_rates(values: Iterable[float | None]) -> float | None:
+    rates = list(values)
+    return None if None in rates else _number(math.fsum(rates), "exergy rate")
+
+
+def _rate(value: float | None) -> dict[str, Any] | None:
+    return None if value is None else _q(value, "W")
+
+
+def _preserves_composition(inlets: list[str], outlets: list[str], states: dict[str, Any]) -> bool:
+    # Group both sides by composition so mixing and separation cannot hide behind
+    # a component balance, and independent sides of an exchanger can both cancel.
+    groups: list[tuple[dict[str, float], list[float], list[float]]] = []
+    for side, sids in enumerate((inlets, outlets), start=1):
+        for sid in sids:
+            state = states[sid]
+            flow = state["molar_flow"]["value"]
+            if not flow or (flow <= _ZERO_FLOW and state.get("mole_fractions") is None):
+                continue
+            xs = state["mole_fractions"]
+            for group in groups:
+                ys = group[0]
+                if all(abs(xs.get(c, 0) - ys.get(c, 0)) <= 1e-12 for c in xs.keys() | ys.keys()):
+                    break
+            else:
+                group = (xs, [], [])
+                groups.append(group)
+            group[side].append(flow)
+    return all(math.isclose(math.fsum(a), math.fsum(b), rel_tol=1e-9) for _, a, b in groups)
+
+
+def _transfers(
+    doc: dict[str, Any], process: dict[str, Any], request: dict[str, Any], T0: float,
+) -> tuple[dict[str, list[dict[str, Any]]], dict[str, float], list[dict[str, Any]]]:
+    overrides = request.get("heat_temperatures", {})
+    if not isinstance(overrides, dict) or overrides.keys() - process.keys():
+        raise DiagramError("invalid_option", target="exergy", option="heat_temperatures")
+    temperatures = {}
+    for uid, entry in overrides.items():
+        specs = entry if isinstance(entry, dict) else dict.fromkeys(_HEAT, entry)
+        if specs.keys() - _HEAT.keys():
+            raise DiagramError("invalid_option", target=uid, option="heat_temperatures")
+        temperatures.update({(uid, name): _number(T, "heat_temperatures", 0, target=uid, positive=True)
+                             for name, T in specs.items()})
+
+    fields = ("approach", "utilities", "assignments")
+    options = {key: request[key] for key in fields if key in request}
+    for field in ("utilities", "assignments"):
+        entries = options.get(field, {})
+        if not isinstance(entries, dict) or any(not isinstance(key, str) for key in entries):
+            raise DiagramError("invalid_option", target="exergy", option=field)
+    if any(not isinstance(value, str) for value in options.get("assignments", {}).values()):
+        raise DiagramError("invalid_option", target="exergy", option="assignments")
+
+    results = doc["results"].get("units", {})
+    if not isinstance(results, dict):
+        raise DiagramError("invalid_document", where="results.units", detail="Expected unit results")
+    selection, duties, work = {}, {}, {}
+    for uid, u in process.items():
+        reported = results.get(uid, {})
+        if not isinstance(reported, dict):
+            raise DiagramError("invalid_document", where="results.units", detail=f"Expected results for {uid}")
+        names = _HEAT.keys() if u.type != "heat_exchanger" else ()
+        loads = {name: _quantity(reported, name, "W", uid) for name in (*names, "power") if name in reported}
+        required = ()
+        if u.type in _DISTILLATION:
+            required = ("condenser_duty", "reboiler_duty")
+        elif u.type in _SHAFT_UNITS:
+            required = ("power",)
+        elif u.type in ("heater", "flash"):
+            required = ("duty",)
+        for name in required:
+            if name not in loads:
+                raise DiagramError("missing_spec", target=uid, spec=name)
+        work[uid] = loads.get("power", 0.0) * (-1 if u.type == "expander" else 1)
+        # The adiabatic flash solver can report a small numerical duty residual.
+        spec = u.specs.get("duty")
+        if (u.type == "flash" and spec is not None and spec.value == 0
+                and abs(loads.get("duty", 0)) <= _NEGLIGIBLE):
+            loads.pop("duty", None)
+        if loads.get("intercooling_duty", 0) < 0:
+            raise DiagramError("out_of_range", target=uid, spec="intercooling_duty", min=0, max=None)
+        if loads.get("intercooling_duty") and "intercool_temperature" in u.specs:
+            _number(u.specs["intercool_temperature"].value, "intercool_temperature", 0, target=uid, positive=True)
+        duties[uid] = {name: value * _HEAT[name] for name, value in loads.items() if name in _HEAT and value}
+        # Selection depends on temperature and price per joule. Bypass the utility
+        # cost cutoff for small loads while keeping their actual rates in the balance.
+        selection[uid] = {name: _q(math.copysign(2 * _NEGLIGIBLE, value), "W")
+                          for name, value in loads.items() if value}
+
+    utility_doc = {**doc, "results": {**doc["results"], "units": selection or {u["id"]: {} for u in doc["units"]}}}
+    supply = _utilities(utility_doc, options)
+    choices = {(row["unit"], row["result"]): row["utility"] for row in supply["loads"]}
+    overridden = {f"{uid}/{name}" for uid, name in temperatures}
+    issues = [_issue_dict(i) for i in supply["issues"] if i.params.get("load") not in overridden]
+    heat: dict[str, list[dict[str, Any]]] = {}
+    for uid, unit_duties in duties.items():
+        heat[uid] = []
+        for name, duty in unit_duties.items():
+            T = temperatures.get((uid, name))
+            utility = choices.get((uid, name)) if T is None else None
+            if utility is not None:
+                entry = supply["catalogue"][utility]
+                low, high = sorted(entry[key]["value"] for key in ("supply_temperature", "return_temperature"))
+                T = low if low == high else (high - low) / math.log1p((high - low) / low)
+            rate = None if T is None else _number(duty * (1 - T0 / T), "heat", target=uid)
+            heat[uid].append({"result": name, "utility": utility, "duty": _q(duty, "W"),
+                              "temperature": None if T is None else _q(T, "K"), "exergy": _rate(rate)})
+    return heat, work, issues
+
+
+def exergy_balance(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Return the signed steady-flow exergy balance of each process unit and the plant."""
+    stream_exergy = exergy(doc, request)
+    issues = stream_exergy["issues"]
+    empty = {"ok": False, "complete": False, "environment": None, "units": {}, "outlets": {}, "totals": {}}
+    if not stream_exergy["ok"]:
+        return {**empty, "issues": issues}
+    try:
+        fs = load({key: value for key, value in doc.items() if key != "results"})
+        references = check_references(fs)
+        if references:
+            return {**empty, "issues": issues + [_issue_dict(i) for i in references]}
+        kinds = {u.id: u.type for u in fs.units}
+        process = {u.id: u for u in fs.units if u.type not in ("feed", "product")}
+        fates = request.get("outlets", {})
+        if not isinstance(fates, dict) or any(kinds.get(u) != "product" or fate not in ("product", "loss")
+                                             for u, fate in fates.items()):
+            raise DiagramError("invalid_option", target="exergy", option="outlets")
+        streams = stream_exergy["streams"]
+        states = doc["results"]["streams"]
+        incoming: dict[str, list[str]] = {uid: [] for uid in kinds}
+        outgoing: dict[str, list[str]] = {uid: [] for uid in kinds}
+        feeds, outlets = [], {}
+        for s in fs.streams:
+            start, end = s.from_.unit, s.to.unit
+            if s.id not in streams:
+                raise DiagramError("missing_spec", target=s.id, spec="stream results")
+            if states[s.id].get("temperature") is not None:
+                _quantity(states[s.id], "temperature", "K", s.id, low=0, positive=True)
+            if kinds[start] == "product" or kinds[end] == "feed":
+                raise DiagramError("invalid_document", where="streams", detail=f"Invalid boundary on {s.id}")
+            incoming[end].append(s.id)
+            outgoing[start].append(s.id)
+            if kinds[start] == "feed":
+                feeds.append(s.id)
+            if kinds[end] == "product":
+                outlets[s.id] = {"unit": end, "fate": fates.get(end, "product")}
+
+        def rate(sid: str, basis: str) -> float | None:
+            if states[sid]["molar_flow"]["value"] == 0:
+                return 0.0
+            value = streams[sid][basis]["flow"]
+            return None if value is None else value["value"]
+
+        environment = stream_exergy["environment"]
+        heat, work, utility_issues = _transfers(doc, process, request, environment["T0"])
+        issues += utility_issues
+        units, destruction, heat_rates = {}, [], []
+        preserves = True
+        for uid, unit in process.items():
+            ins, outs = incoming[uid], outgoing[uid]
+            unchanged = unit.type not in _REACTORS and _preserves_composition(ins, outs, states)
+            preserves = preserves and unchanged
+            basis = "total"
+            if any(rate(sid, basis) is None for sid in ins + outs) and unchanged:
+                basis = "physical"
+            stream_in = _sum_rates(rate(sid, basis) for sid in ins)
+            stream_out = _sum_rates(rate(sid, basis) for sid in outs)
+            transfers = [None if row["exergy"] is None else row["exergy"]["value"] for row in heat[uid]]
+            heat_rates.extend(transfers)
+            heat_in = _sum_rates(transfers)
+            destroyed = _sum_rates((stream_in, None if stream_out is None else -stream_out, work[uid], heat_in))
+            destruction.append(destroyed)
+            units[uid] = {"basis": basis, "complete": destroyed is not None, "stream_in": _rate(stream_in),
+                          "stream_out": _rate(stream_out), "work": _rate(work[uid]), "heat": _rate(heat_in),
+                          "heat_transfers": heat[uid], "destruction": _rate(destroyed)}
+
+        basis = "physical" if preserves and any(rate(s, "total") is None for s in [*feeds, *outlets]) else "total"
+        for sid, outlet in outlets.items():
+            outlet["exergy"] = _rate(rate(sid, basis))
+        heat_input = _sum_rates(None if x is None else max(0.0, x) for x in heat_rates)
+        heat_loss = _sum_rates(None if x is None else max(0.0, -x) for x in heat_rates)
+        exergy_in = _sum_rates([*(rate(s, basis) for s in feeds), heat_input, *(max(0.0, w) for w in work.values())])
+        products = _sum_rates([*(rate(s, basis) for s, o in outlets.items() if o["fate"] == "product"),
+                               *(max(0.0, -w) for w in work.values())])
+        losses = _sum_rates([*(rate(s, basis) for s, o in outlets.items() if o["fate"] == "loss"), heat_loss])
+        destroyed = _sum_rates(destruction)
+        residual = _sum_rates((exergy_in, *(-v if v is not None else None for v in (products, losses, destroyed))))
+        efficiency = (_number(products / exergy_in, "efficiency")
+                      if exergy_in is not None and exergy_in > 0 and products is not None else None)
+        return {"ok": True, "complete": residual is not None, "environment": environment, "units": units,
+                "outlets": outlets, "issues": issues,
+                "totals": {"basis": basis, "exergy_in": _rate(exergy_in), "products": _rate(products),
+                           "losses": _rate(losses), "destruction": _rate(destroyed), "residual": _rate(residual),
+                           "efficiency": None if efficiency is None else _q(efficiency, "1"),
+                           "efficiency_definition": "products / exergy_in"}}
+    except DiagramError as exc:
+        code, params = exc.code, exc.params
+    except ValueError as exc:
+        code, params = "invalid_document", {"where": "exergy balance", "detail": str(exc)}
+    except Exception as exc:
+        code, params = "calculation_failed", {"target": "exergy balance", "detail": str(exc)}
+    issue = Issue(Severity.ERROR, code, f"issues.{code}", None, params)
+    return {**empty, "issues": issues + [_issue_dict(issue)]}

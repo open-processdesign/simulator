@@ -94,7 +94,7 @@ from .. import adapter as _adapter
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, cubic_kij, formation, group_models
+from . import activity_estimates, correlations, cubic_kij, formation, group_models
 from . import hx_geometry
 from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
@@ -103,7 +103,6 @@ from .group_models import groups
 from .henry import NAMES as HENRY_NAMES, henry
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
-from .petroleum import component_packages
 from .balance import balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
@@ -251,10 +250,7 @@ class _Thermo:
         solutes = henry_solutes(fs)
         self._henry = [c.id in solutes for c in fs.components]
         self._gases: _Thermo | None = None  # for streams of Henry solutes without any solvent
-        if any(c.cas is None for c in fs.components):
-            self.constants, self.props = component_packages(fs.components)
-        else:
-            self.constants, self.props = ChemicalConstantsPackage.from_IDs(self.cas)
+        self.constants, self.props = correlations.property_data(fs.components)
         formation.correct(self.constants, self.cas)
         n = len(self.cas)
 
@@ -1001,6 +997,14 @@ class ReferenceAdapter:
         if fs.thermo.package not in THERMO_PACKAGES:
             issues.append(_error("unsupported_thermo", "thermo", None,
                                  package=fs.thermo.package, engine=self.name))
+        for c in fs.components:
+            if c.correlations:
+                try:
+                    correlations.property_data([c])
+                except correlations.CorrelationError as exc:
+                    issues.append(_error("invalid_correlation", "component", c.id, detail=str(exc)))
+                except ValueError:
+                    pass  # an unknown component is reported when the flowsheet is solved
         rows = _henry_rows(fs) if henry_solutes(fs) and not petroleum else []
         for cid in sorted(henry_solutes(fs)):
             if len(fs.components) > 1 and all(r["source"] == "missing" for r in rows if r["i"] == cid):

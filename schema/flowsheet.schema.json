@@ -24,7 +24,8 @@
           "cas": { "type": "string", "pattern": "^[0-9]{2,7}-[0-9]{2}-[0-9]$" },
           "formula": { "type": "string" },
           "petroleum": { "$ref": "#/$defs/petroleumProperties" },
-          "user": { "$ref": "#/$defs/userProperties" }
+          "user": { "$ref": "#/$defs/userProperties" },
+          "correlations": { "type": "array", "items": { "$ref": "#/$defs/propertyCorrelation" } }
         }
       }
     },
@@ -211,6 +212,21 @@
           "properties": { "A": { "type": "number" }, "B": { "type": "number" }, "C": { "type": "number" }, "T_min": { "type": "number", "exclusiveMinimum": 0 }, "T_max": { "type": "number", "exclusiveMinimum": 0 } }
         },
         "joback_groups": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "Joback group name to count, e.g. -CH3" }
+      }
+    },
+    "propertyCorrelation": {
+      "type": "object", "additionalProperties": false, "required": ["property", "equation", "coefficients", "T_min", "T_max"],
+      "description": "An equation for one property: factor * equation(T in K), in Pa, J/mol, J/(mol K), mol/m3, Pa s, W/(m K) or N/m",
+      "properties": {
+        "property": { "enum": ["vapor_pressure", "heat_of_vaporization", "gas_heat_capacity", "liquid_heat_capacity", "liquid_density",
+                               "liquid_viscosity", "gas_viscosity", "liquid_conductivity", "gas_conductivity", "surface_tension"] },
+        "equation": { "enum": ["DIPPR100", "DIPPR101", "DIPPR102", "DIPPR104", "DIPPR105", "DIPPR106", "DIPPR107", "DIPPR114",
+                               "DIPPR116", "DIPPR127", "ANTOINE", "WAGNER25", "WAGNER36"] },
+        "coefficients": { "type": "array", "items": { "type": "number" }, "minItems": 1, "maxItems": 7 },
+        "factor": { "type": "number", "exclusiveMinimum": 0, "default": 1 },
+        "T_min": { "type": "number", "exclusiveMinimum": 0 },
+        "T_max": { "type": "number", "exclusiveMinimum": 0 },
+        "reference": { "type": "string" }
       }
     },
     "studyVariable": { "type": "object", "additionalProperties": false, "required": ["kind", "id", "field"],

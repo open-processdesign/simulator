@@ -289,3 +289,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The estimates of D121 use the completed tables last.
 
 — accepted (maintainer requested the data, 23 Dec 2026)
+
+**D126 · 2026-12-23 · Property correlations (T186).** `thermo` takes the first correlation of a fixed list for each property. A check over the 1,347 components of the index showed which choices are wrong. The vapour pressure at the normal boiling point was more than 5 % off 1 atm for 335 components, and more than 20 % for 125.
+- Data that contradict the boiling point give way to other data that meet it (19 components). Estimated vapour pressures use Ambrose–Walton through the boiling point (286). Data that end below the boiling point are joined with it and the critical point by one DIPPR 101 equation (59). 104 components stay more than 5 % off, because neither their data nor their boiling point can be shown to be wrong.
+- Better estimates replace the default ones for organic compounds: Rowlinson–Poling for the liquid heat capacity (median error against data 2 % instead of 10 %), DIPPR 9B for the conductivity of gases (5 % instead of 11 %), Riedel for the heat of vaporization (1.6 % instead of 2.7 %).
+- The estimated liquid viscosity (Letsou–Stiel) can be off by a factor of two at room temperature. No other open method was better overall, so it stays and the table marks it as an estimate.
+- A document can carry its own equation per property (DIPPR 100–107, 114, 116, 127, Antoine, Wagner). The DIPPR database itself is proprietary and is not included.
+- The Property data tool in the Analysis view shows the equation, source and range of every property.
+
+— accepted (maintainer requested the data, 23 Dec 2026; the tool uses the approved Analysis layout)

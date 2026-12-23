@@ -9,7 +9,8 @@ import { useUnits } from "@/units/UnitSetProvider";
 
 /** Display kind of an SI unit; other units are shown as they are. */
 const KIND: Record<string, string> = { K: "temperature", Pa: "pressure", "1": "number", s: "time", m3: "volume", J: "energy", mol: "amount",
-  W: "power", "kg/s": "mass_flow", "kg/mol": "molar_mass", "kg/m3": "density", m: "length",
+  W: "power", "J/mol": "molar_energy", "J/(mol*K)": "molar_heat_capacity", "mol/m3": "molar_density", "Pa*s": "viscosity", "W/(m*K)": "conductivity", "N/m": "surface_tension",
+  "kg/s": "mass_flow", "kg/mol": "molar_mass", "kg/m3": "density", m: "length",
   "W/(m2*K)": "htc", USD: "money", kg: "emission" };
 const DIFFERENCE: Record<string, string> = { driving_force: "temperature_difference", pressure_drop: "pressure_difference" };
 

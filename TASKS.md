@@ -160,7 +160,11 @@ Visual redesign tasks are kept separately, from T160.
 | T151 | **Batch units.** Split into T151A and T151B. | – | wip (Claude) |
 | T151A | **Batch calculations.** Batch reactor (isothermal or with a duty, constant volume or pressure) and simple batch distillation, as an engine call. A batch rectifier can follow later. | T148A | done (Claude) |
 | T151B | **Batch view.** Inputs and time profiles in the app. New view, so it needs the maintainer's approval. | T143B, T151A | todo |
-| T152 | **Ternary diagrams.** Liquid–liquid binodal curve with tie lines and extraction stages; residue curve maps with azeotropes. | T143 | todo |
+| T152 | **Ternary diagrams.** Split into T152A–T152D. | T143 | wip (Claude) |
+| T152A | **Ternary calculations.** Liquid–liquid tie lines with plait point, countercurrent extraction stages, residue curves with azeotropes and distillation boundaries, as engine calls. | T143A | done (Claude) |
+| T152B | **Ternary view.** Triangle in the app. New view, so it needs the maintainer's approval. | T143B, T152A | todo |
+| T152C | **Heteroazeotropes.** Residue curves with two boiling liquids (e.g. water–ethanol–benzene). | T152A | todo |
+| T152D | **UNIQUAC database pairs.** With the shipped parameters some pairs are clearly wrong, e.g. ethanol–benzene splits into two liquids and acetone–chloroform has γ > 1. Check every pair against NRTL, Wilson and UNIFAC, find the cause, and correct or reject the bad ones. | – | todo |
 | T153 | **Utilities.** Split into T153A and T153B. | – | wip (Claude) |
 | T153A | **Utility calculation.** Steam, fired heat, cooling water, refrigeration and electricity for the unit duties by temperature level; consumption, annual cost and CO₂ with editable prices and factors, as an engine call. | – | done (Claude) |
 | T153B | **Utility table in the app.** Results section with editable prices. New section, so it needs the maintainer's approval. | T153A | todo |

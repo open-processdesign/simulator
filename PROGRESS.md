@@ -1117,3 +1117,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: series and parallel pipes by hand, a five-node network with a loop against an independent solver (bisection per pipe and fsolve on the node balances), continuity at every node, errors; the economic diameter by hand; the tools' requests in the app.
 - Next / blockers: step 7 of the order of work (detailed equipment design, T208–T219) and the screens for the economics (T243–T248) and exergy (T251, T252) engine work.
 
+## 2026-12-23 — Claude — T273
+- Done: tag field in unit properties; Equipment tags tool with scheme, preview and renumbering; `retag` reducer action (D159).
+- Tests: `web/src/state/tags.test.ts`, `web/src/state/tags.ui.test.tsx`.
+- PR: agent/T273-tag-renumbering.
+- Next / blockers: none.

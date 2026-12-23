@@ -31,6 +31,7 @@ The table shows the binary parameters and where they come from (database, your v
 - The small arrow on a palette tile lists the equipment types of a unit (for example centrifugal, gear or piston pump). **Equipment drawing** in the side panel changes the type or the colour of a placed unit. **Symbols** on the **View** tab sets the drawing style and the colours of all equipment. These choices change the drawing only, not the calculation.
 - Status dot: grey = not checked yet, hollow green = inputs complete, amber = something missing, red = error, filled green = solved.
 - Delete or Backspace removes the selected unit or stream.
+- **Tag** at the top of a unit's properties renames it; its streams, drawing, studies and costs follow. **Analysis → Equipment → Equipment tags** renumbers all units at once: a prefix per unit type, separator, first number (for example 101) and zero padding, numbered across the drawing; feeds and products can be kept.
 
 **Several processes.** Files, examples and share links open in a tab of their own above the drawing. Each tab keeps its undo history and results while the app is open; copied units can be pasted into another tab. The book symbol opens the example library. Open processes are kept in this browser and come back after a reload, without their results; save a file for a permanent copy.
 

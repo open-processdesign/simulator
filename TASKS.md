@@ -400,7 +400,7 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T271 | P&ID drawing mode linked to flowsheet objects. | – | todo |
 | T272 | ISA instrumentation symbols with original artwork. | T271 | todo |
-| T273 | Configurable equipment tags and collision-free renumbering. | – | todo |
+| T273 | Configurable equipment tags and collision-free renumbering. | – | done (Claude; D159) |
 | T274 | Automatic orthogonal stream routing around equipment and labels. | T142 | todo |
 | T275 | Nested subflowsheets with explicit boundary ports. | – | todo |
 | T276 | Reusable modular process blocks. | T275 | todo |

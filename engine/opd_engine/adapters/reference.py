@@ -956,6 +956,7 @@ class ReferenceAdapter:
         self.own_units = own_units or {}  # unit id -> function of the user (own_units.py)
         self.max_iterations = max_iterations
         self.tolerance = tolerance  # relative, on tear-stream component flows and pressure
+        self.recorder: Callable[..., None] | None = None  # sees every recycle pass (diagnostics.py)
 
     def version(self) -> str:
         return f"opd-reference 0.1 (thermo {thermo.__version__})"
@@ -1164,12 +1165,15 @@ class ReferenceAdapter:
     def _iterate(self, block, th, states, solve_unit, issues, acc, n, residual):
         for _ in range(self.max_iterations):
             x = {sid: states[sid] for sid in block.tears}
+            before = dict(states) if self.recorder else {}
             for uid in block.units:
                 problem = solve_unit(uid)
                 if problem is not None:
                     return problem
             g = {sid: states[sid] for sid in block.tears}
             residual = max(_residual(x[sid], g[sid], n) for sid in block.tears)
+            if self.recorder:
+                self.recorder(block, before, states, th.ids)
             if residual <= self.tolerance:
                 # The last pass started from x ≈ g, so every stream in the loop is consistent.
                 issues.append(_issue(Severity.INFO, "recycle_converged", "stream", block.tears[0],
@@ -1351,16 +1355,21 @@ def _from_vector(v: list[float], like: _State, th: "_Thermo") -> _State:
     return _scaled(th.flash(zs, P=P, H=Hdot / F), F)
 
 
-def _residual(x: _State, g: _State, n: int) -> float:
-    """Largest relative change of a tear stream: component flows, then pressure."""
+def changes(x: _State, g: _State, ids: list[str]) -> dict[str, float]:
+    """Relative changes between two states of a stream: component flows, pressure, temperature."""
+    n = len(ids)
     xv, gv = _to_vector(x, n), _to_vector(g, n)
     scale = max(sum(gv[:n]), sum(xv[:n]), _ZERO_FLOW)
-    flows = max((abs(a - b) / scale for a, b in zip(xv[:n], gv[:n])), default=0.0)
-    pressure = abs(xv[n + 1] - gv[n + 1]) / max(abs(gv[n + 1]), 1.0)
-    temperature = 0.0
+    out = {cid: abs(a - b) / scale for cid, a, b in zip(ids, xv, gv)}
+    out["pressure"] = abs(xv[n + 1] - gv[n + 1]) / max(abs(gv[n + 1]), 1.0)
     if x.F > _ZERO_FLOW and g.F > _ZERO_FLOW:
-        temperature = abs(x.T - g.T) / max(g.T, 1.0)
-    return max(flows, pressure, temperature)
+        out["temperature"] = abs(x.T - g.T) / max(g.T, 1.0)
+    return out
+
+
+def _residual(x: _State, g: _State, n: int) -> float:
+    """Largest relative change of a tear stream."""
+    return max(changes(x, g, [str(i) for i in range(n)]).values())
 
 
 def _check_si(fs: Flowsheet) -> list[Issue]:

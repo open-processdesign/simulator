@@ -167,12 +167,12 @@ Visual redesign tasks are kept separately, from T160.
 | T152B | **Ternary view.** Triangle in the app. New view, so it needs the maintainer's approval. | T143B, T152A | done (2026-12-23) |
 | T152C | **Heteroazeotropes.** Residue curves with two boiling liquids (e.g. water–ethanol–benzene). | T152A | done (Claude) |
 | T152D | **UNIQUAC database pairs.** r and q of the C2–C4 alkanols now match the ones the shipped parameters were fitted with; pairs whose UNIQUAC and NRTL parameters still disagree carry a warning. | – | done (Claude) |
-| T153 | **Utilities.** Split into T153A and T153B. | – | wip (Claude) |
+| T153 | **Utilities.** Split into T153A and T153B. | – | done (2026-12-23) |
 | T153A | **Utility calculation.** Steam, fired heat, cooling water, refrigeration and electricity for the unit duties by temperature level; consumption, annual cost and CO₂ with editable prices and factors, as an engine call. | – | done (Claude) |
-| T153B | **Utility table in the app.** Results section with editable prices. New section, so it needs the maintainer's approval. | T153A | todo |
-| T154 | **More equipment costs.** Split into T154A and T154B. | T118, T119 | wip (Claude) |
+| T153B | **Utility table in the app.** Results section with editable prices. New section, so it needs the maintainer's approval. | T153A | done (2026-12-23) |
+| T154 | **More equipment costs.** Split into T154A and T154B. | T118, T119 | done (2026-12-23) |
 | T154A | **Cost calculation.** Pumps, compressors with drives, expanders, exchangers, fired heaters, vessels, columns with trays or packing, and reactors, with material and pressure factors, bare module, total module and grassroots cost, as an engine call. | T153A | done (Claude) |
-| T154B | **Cost table in the app.** Replace the two correlations of T119 with the engine's estimate. Changes the economics section, so it needs the maintainer's approval. | T153B, T154A | todo |
+| T154B | **Cost table in the app.** Replace the two correlations of T119 with the engine's estimate. Changes the economics section, so it needs the maintainer's approval. | T153B, T154A | done (2026-12-23) |
 | T155 | **Optimiser and formulas.** Split into T155A and T155B. | T141 | wip (Claude) |
 | T155A | **Optimiser and formula calculation.** Minimise or maximise a result, formula, or total cost over up to five inputs with bounds and constraints; formulas that calculate an input or an indicator. In the study block of the file. | T114, T153A, T154A | done (Claude) |
 | T155B | **Optimiser and formulas in the app.** Part of the study editor. New form, so it needs the maintainer's approval. | T141, T155A | todo |

@@ -1,10 +1,11 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { AnalysisResult } from "@/engine/bootstrap";
 import type { EngineClient } from "@/engine/client";
 import { EXAMPLES } from "@/examples";
 import type { Flowsheet } from "@/opd/types";
 import { flowsheetReducer } from "@/state/flowsheet";
+import { RunButton } from "@/results/RunButton";
 import { tableCsv } from "@/results/csv";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { AnalysisPage } from "./AnalysisPage";
@@ -122,6 +123,47 @@ describe("tables behind the charts (T143B)", () => {
     expect(await screen.findByRole("columnheader", { name: "Temperature [K]" })).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: /Collected distillate, x Benzene/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download CSV" })).toBeEnabled();
+  });
+});
+
+describe("costs (T153B, T154B)", () => {
+  const q = (value: number, unit = "USD") => ({ value, unit });
+  const solve = async (tool: string, result: AnalysisResult) => {
+    const doc = example("benzene-toluene-rigorous-column.opd.json");
+    const calculate = vi.fn(async (..._: unknown[]) => result);
+    const solved = { ms: 1, result: { converged: true, issues: [], document: { ...doc, results: { converged: true, streams: {}, units: {} } } } };
+    renderWithApp(<><RunButton /><AnalysisPage /></>, doc, (): EngineClient => ({ ...fakeEngine(), simulate: async () => solved, calculate }) as never);
+    const start = screen.getByRole("button", { name: "Run" });
+    await waitFor(() => expect(start).toBeEnabled());
+    fireEvent.click(start);
+    fireEvent.click(screen.getByRole("button", { name: tool }));
+    await press();
+    return calculate;
+  };
+
+  it("recalculates when another utility is chosen", async () => {
+    const entry = (kind: string) => ({ kind, price: q(7.78e-9, "USD/J") }) as never;
+    const calculate = await solve("Utilities", { ok: true, issues: [], totals: { annual_cost: q(1000), annual_co2: q(2000, "kg") },
+      catalogue: { lp_steam: entry("heating"), hp_steam: entry("heating"), cooling_water: entry("cooling") },
+      loads: [{ id: "T-1/reboiler_duty", unit: "T-1", result: "reboiler_duty", kind: "heating", utility: "lp_steam", duty: q(1e6, "W") }] });
+    const choice = await screen.findByRole("combobox", { name: "Utility T-1/reboiler_duty" });
+    expect(choice).toHaveDisplayValue("Automatic: Low-pressure steam");
+    expect(within(choice).queryByText("Cooling water")).toBeNull();
+    fireEvent.change(choice, { target: { value: "hp_steam" } });
+    await waitFor(() => expect(calculate).toHaveBeenLastCalledWith("utilities", expect.anything(), expect.objectContaining({ assignments: { "T-1/reboiler_duty": "hp_steam" } })));
+  });
+
+  it("hands the estimate to the project economics", async () => {
+    await solve("Equipment cost", { ok: true, issues: [], cepci: 800, totals: { purchase_cost: q(1000), bare_module_cost: q(3000), total_module_cost: q(3540), grassroots_cost: q(5000) },
+      equipment: [{ unit: "P-1", equipment: "centrifugal_pump", items: 1, size: q(2, "kW"), material: "CS", extrapolated: false, purchase_cost: q(1000), bare_module_cost: q(3000) }] });
+    fireEvent.click(await screen.findByRole("button", { name: "Use in project economics" }));
+    expect(screen.getByText("Saved in the economics inputs.")).toBeInTheDocument();
+  });
+
+  it("puts mixed units in a column of their own", () => {
+    const row = (size: object) => ({ unit: "P-1", size }) as never;
+    const [table] = tablesOf({ ok: true, issues: [], equipment: [row(q(2, "kW")), row(q(9, "m2"))] });
+    expect(table.map((c) => [c.key, c.column.values])).toEqual([["unit", ["P-1", "P-1"]], ["size", [2, 9]], ["size_unit", ["kW", "m2"]]]);
   });
 });
 

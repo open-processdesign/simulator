@@ -18,7 +18,9 @@ export function useCalculation(name: Calculation) {
     if (!client) return;
     setOutcome({ state: "running" });
     try {
-      setOutcome({ state: "done", result: await client.calculate(name, doc, request) });
+      const result = await client.calculate(name, doc, request);
+      setOutcome({ state: "done", result });
+      return result;
     } catch (error) {
       setOutcome({ state: "failed", error: String(error) });
     }

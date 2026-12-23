@@ -9,7 +9,8 @@ export type Kind =
   | "temperature" | "temperature_difference" | "pressure" | "pressure_difference"
   | "molar_flow" | "power" | "ua" | "fraction" | "number" | "volume" | "time" | "molar_energy"
   | "length" | "diameter" | "area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
-  | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "viscosity" | "amount" | "energy" | "percent";
+  | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "viscosity" | "amount" | "energy" | "percent"
+  | "money" | "energy_price" | "emission";
 
 type Conversion = { unit: string; toDisplay: (si: number) => number; fromDisplay: (v: number) => number; digits: number };
 
@@ -56,6 +57,9 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   amount: { SI: id("mol", 2), METRIC: id("mol", 2), ENGLISH: scale("lbmol", 1 / LBMOL, 4) },
   energy: { SI: id("J", 0), METRIC: scale("kJ", 1e-3, 1), ENGLISH: scale("Btu", BTU_H / 3600, 1) },
   percent: { SI: id("%", 2), METRIC: id("%", 2), ENGLISH: id("%", 2) },
+  money: { SI: id("USD", 0), METRIC: id("USD", 0), ENGLISH: id("USD", 0) },
+  energy_price: { SI: scale("USD/GJ", 1e9, 2), METRIC: scale("USD/GJ", 1e9, 2), ENGLISH: scale("USD/MMBtu", 1055055852.62, 2) },
+  emission: { SI: scale("t", 1e-3, 0), METRIC: scale("t", 1e-3, 0), ENGLISH: scale("t", 1e-3, 0) },
   number: { SI: id("–", 2), METRIC: id("–", 2), ENGLISH: id("–", 2) },
   valve_flow_coefficient: { SI: scale("m³/h", 3600, 3), METRIC: scale("m³/h", 3600, 3), ENGLISH: scale("m³/h", 3600, 3) },
 };

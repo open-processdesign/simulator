@@ -99,6 +99,10 @@ def test_exchangers_and_intercoolers():
     assert {x["id"]: x["utility"] for x in r["loads"]} == {"K/intercooling_duty": "cooling_water", "K/power": "electricity"}
 
 
+def test_leftover_duty_of_an_adiabatic_unit_is_no_load():
+    assert utilities(heater(-0.02, 310, 310), {})["loads"] == []
+
+
 def test_assignment_that_does_not_fit_is_flagged():
     r = utilities(heater(1e6, 300, 500), {"assignments": {"H/duty": "lp_steam"}})
     assert only(r)["utility"] == "lp_steam" and [i["code"] for i in r["issues"]] == ["utility_temperature_cross"]
@@ -117,14 +121,14 @@ def test_solved_example():
 
 @pytest.mark.parametrize("doc,request_,code", [
     ({"units": [], "streams": []}, {}, "utilities_need_results"),
-    (heater(1, 300, 400), {"approach": -1}, "out_of_range"),
-    (heater(1, 300, 400), {"motor_efficiency": 1.2}, "out_of_range"),
-    (heater(1, 300, 400), {"operating_time": 4e7}, "out_of_range"),
-    (heater(1, 300, 400), {"utilities": {"coal": {}}}, "unknown_utility"),
-    (heater(1, 300, 400), {"utilities": {"lp_steam": {"price": -1}}}, "out_of_range"),
-    (heater(1, 300, 400), {"utilities": {"cooling_water": {"return_temperature": 290.0}}}, "utility_temperatures"),
-    (heater(1, 300, 400), {"assignments": {"H/duty": "cooling_water"}}, "unknown_utility"),
-    (heater(1, 300, 400), {"assignments": {"Z/duty": "lp_steam"}}, "unknown_utility_load"),
+    (heater(1e3, 300, 400), {"approach": -1}, "out_of_range"),
+    (heater(1e3, 300, 400), {"motor_efficiency": 1.2}, "out_of_range"),
+    (heater(1e3, 300, 400), {"operating_time": 4e7}, "out_of_range"),
+    (heater(1e3, 300, 400), {"utilities": {"coal": {}}}, "unknown_utility"),
+    (heater(1e3, 300, 400), {"utilities": {"lp_steam": {"price": -1}}}, "out_of_range"),
+    (heater(1e3, 300, 400), {"utilities": {"cooling_water": {"return_temperature": 290.0}}}, "utility_temperatures"),
+    (heater(1e3, 300, 400), {"assignments": {"H/duty": "cooling_water"}}, "unknown_utility"),
+    (heater(1e3, 300, 400), {"assignments": {"Z/duty": "lp_steam"}}, "unknown_utility_load"),
 ])
 def test_invalid_requests(doc, request_, code):
     r = utilities(doc, request_)

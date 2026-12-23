@@ -5,7 +5,7 @@
  * (`engine.spike.test.ts`), so both measure the same steps. See DECISIONS.md D011, D014.
  */
 import type { PyodideAPI } from "pyodide";
-import type { BinaryParameter } from "@/opd/types";
+import type { BinaryParameter, Quantity } from "@/opd/types";
 
 /** Packages built into the Pyodide distribution (compiled to WebAssembly). */
 export const PYODIDE_PACKAGES = ["micropip", "numpy", "scipy", "pandas", "pydantic"];
@@ -42,10 +42,21 @@ export interface BinaryParameterRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress";
+export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing";
 
 export interface Column { unit: string; values: (number | null)[] }
 export type Values = Record<string, { value: number; unit: string }>;
+
+/** One duty or power with the utility that covers it. */
+export interface UtilityLoad {
+  id: string; unit: string; result: string; kind: "heating" | "cooling" | "power" | "generation"; utility: string | null;
+  duty: Quantity; low_temperature?: Quantity; high_temperature?: Quantity; mass_flow?: Quantity; annual_cost?: Quantity; annual_co2?: Quantity;
+}
+
+export interface EquipmentCost {
+  unit: string; equipment: string; items: number; size: Quantity; material: "CS" | "SS"; extrapolated: boolean;
+  purchase_cost: Quantity; bare_module_cost: Quantity;
+}
 
 /** Every calculation answers with `ok` and `issues`; the other parts depend on it. */
 export interface AnalysisResult {
@@ -66,6 +77,11 @@ export interface AnalysisResult {
   /** Liquid–liquid triangle: null for a region that ends at an edge. */
   plait_points?: (Values | null)[];
   extraction?: Record<"stages" | "raffinate" | "extract" | "recovery", { value: number; unit: string }> & { whole_stages: number; columns: Record<string, Column> };
+  loads?: UtilityLoad[];
+  catalogue?: Record<string, { kind: "heating" | "cooling" | "power"; price: Quantity }>;
+  equipment?: EquipmentCost[];
+  totals?: Values;
+  cepci?: number;
   /** Phase envelope: first bubble point in the columns. */
   bubble_from?: number;
   critical?: Values | null;
@@ -137,6 +153,8 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       validate: runtime.validate_json as (doc: string) => string,
       diagram: runtime.diagram_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
+      utilities: runtime.utilities_json as (doc: string, request: string) => string,
+      costing: runtime.costing_json as (doc: string, request: string) => string,
       batch: runtime.batch_json as (doc: string, request: string) => string,
       regress: runtime.regress_json as (doc: string, request: string) => string,
       evaporator: runtime.evaporator_json as (request: string) => string,

@@ -951,9 +951,15 @@ Template:
 - PR #171 reconciliation: verified that #176 included all 133 IDs from T189 through T321 exactly once on main. Kept the reviewed statuses, dependencies and assignments.
 - Next / blockers: T315A (Claude); T241 (ChatGPT).
 
+## 2026-12-23 — Claude — T291, T296
+
+- Done: `opd_engine/diagnostics.py` and the Solution check in the Analysis view (D134): degrees of freedom per unit, balance errors, residual of every recycle pass, passes still needed, components that build up. The backlog is split: ChatGPT the engine side, Claude the interface.
+- Tests: Missing and surplus inputs, a closed purge, predicted against needed passes, rates by hand, a failing unit, the view.
+- Next / blockers: T199 and T314 (views).
+
 ## 2026-12-23 — Claude — T315A, T315B
 
-- Done: Validation Center (D131): `validation/` with 19 cases and 313 values, `opd_engine/benchmark.py`, `opd benchmark`, summary in the `engine` workflow, and the tool in the Analysis view. Stale DME numbers in `docs/VALIDATION.md` corrected.
+- Done: Validation Center (D132): `validation/` with 19 cases and 313 values, `opd_engine/benchmark.py`, `opd benchmark`, summary in the `engine` workflow, and the tool in the Analysis view. Stale DME numbers in `docs/VALIDATION.md` corrected.
 - Tests: Deviations by hand, gaps that open and close, failing cases, command line, complete case files; all cases tried with the live engine in Chromium (6 s).
 - Next / blockers: T315C (cases for electrolytes, reactors, hydraulics, costing); then T314 and T199.
 
@@ -968,6 +974,12 @@ Template:
 - Done: Missing UNIFAC interactions come from UNIFAC 2.0 instead of zero, 140 more group assignments (D125).
 - Tests: Four cases with a gap against ChemSep's NRTL table, unchanged results without a gap, complete tables, groups by structure.
 - Next / blockers: T186.
+
+## 2026-12-23 — Claude — T166
+
+- Done: The Results view shows one section at a time from a list beside it, in the layout of the Analysis view; a summary comes first and messages follow the numbers. Sections have their own address (`#/results/streams`).
+- Tests: Sections from the list and from the address, a section kept over a new run, empty sections left out; the existing result tests go through the list.
+- Next / blockers: none.
 
 ## 2026-12-23 — Claude — T186
 

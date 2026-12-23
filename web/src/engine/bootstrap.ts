@@ -51,7 +51,29 @@ export interface OwnComponentRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "rate_column" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "cash_flow" | "assay" | "safety" | "uncertainty" | "footprint" | "dynamics" | "heat_equipment" | "separation" | "solids" | "control" | "properties" | "electrolytes" | "benchmark";
+export type Calculation =
+  | "diagram"
+  | "hydraulics"
+  | "rate_column"
+  | "evaporator"
+  | "batch"
+  | "regress"
+  | "utilities"
+  | "costing"
+  | "cash_flow"
+  | "assay"
+  | "safety"
+  | "uncertainty"
+  | "footprint"
+  | "dynamics"
+  | "heat_equipment"
+  | "separation"
+  | "solids"
+  | "control"
+  | "properties"
+  | "electrolytes"
+  | "benchmark"
+  | "diagnose";
 
 /** `label` is set for columns whose name is not one of the engine's own. */
 export interface Column { unit: string; values: (number | null)[]; label?: string }
@@ -225,6 +247,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
+      diagnose: runtime.diagnose_json as (doc: string, request: string) => string,
       benchmark: runtime.benchmark_json as (doc: string, request: string) => string,
       safety: runtime.safety_json as (doc: string, request: string) => string,
       batch: runtime.batch_json as (doc: string, request: string) => string,

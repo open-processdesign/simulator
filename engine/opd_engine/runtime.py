@@ -449,6 +449,18 @@ def safety_report_json(doc_json: str, request_json: str) -> str:
     return json.dumps(safety_report(json.loads(doc_json), json.loads(request_json)))
 
 
+def green_metrics(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """E-factor, process mass intensity and atom economy of a solved document (see green.py)."""
+    from . import green as module
+
+    result = module.green_metrics(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def green_metrics_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(green_metrics(json.loads(doc_json), json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

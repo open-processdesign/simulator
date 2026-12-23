@@ -1202,3 +1202,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_hydraulics.py` (layout by hand and in the tray answer), `web/src/analysis/hydraulics.test.tsx`.
 - PR: agent/T211-tray-layout.
 - Next / blockers: none.
+## 2026-12-23 — Claude — T259
+- Done: green metrics tool: E-factor (complete and simple), PMI, mass yield, atom economy per reaction, boundary table (D158).
+- Tests: `engine/tests/test_green.py` (by hand on the water-gas shift example), `web/src/analysis/green.test.tsx`.
+- PR: agent/T259-green-metrics.
+- Next / blockers: solvents are not told apart from other waste; that needs a solvent flag on components.

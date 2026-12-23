@@ -73,6 +73,7 @@ export type Calculation =
   | "uncertainty"
   | "footprint"
   | "exergy"
+  | "green"
   | "dynamics"
   | "heat_equipment"
   | "plate_exchanger"
@@ -153,6 +154,9 @@ export interface SafetyItem {
   action_id?: string; due_date?: string; node?: { kind: string; id: string }; variable?: string; state?: AlarmState;
 }
 
+export type GreenStream = { id: string; unit: string; role: "input" | "product" | "waste" | "recycled"; mass_flow: Quantity; water: Quantity;
+  product?: Quantity; impurities?: Quantity };
+
 export interface AnalysisResult {
   ok: boolean;
   issues: EngineIssue[];
@@ -227,6 +231,8 @@ export interface AnalysisResult {
   totals?: Values;
   /** Exergy of the streams and balance of every unit (T251, T252); rates in W. */
   exergy?: ExergyResult;
+  /** Green chemistry metrics: the streams at the boundary and the atom economy of each reaction. */
+  green?: { streams: GreenStream[]; reactions: { unit: string; index: number; stoichiometry: Record<string, number>; atom_economy: Record<string, Quantity> }[] };
   /** Carbon footprint: where it comes from and how the products share it. */
   sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
   products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
@@ -334,6 +340,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       exergy: runtime.exergy_json as (doc: string, request: string) => string,
+      green: runtime.green_metrics_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,

@@ -199,7 +199,9 @@ Visual redesign tasks are kept separately, from T160.
 | T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo |
 | T159I | **Uncertainty and life-cycle assessment.** | T153, T155 | todo |
 | T159J | **Rate-based columns.** | T156A | todo |
-| T159K | **Command line and Python package,** user-written unit operations. | – | todo |
+| T159K | **Command line and Python package,** user-written unit operations. Split into T159K1 and T159K2. | – | wip (Claude) |
+| T159K1 | **Command line.** `opd solve` and `opd check`, and installation with pip from the repository. | – | done |
+| T159K2 | **User-written unit operations.** Python only at first: code in a shared file must not run in someone's browser without a decision on safety. | T159K1 | todo |
 
 ## M2 / M3 — later (to be detailed after the demo)
 - Done in M2: rigorous column (T14), kinetic reactors (T17), equilibrium reactor (T18), HX rating (T20), unit sets, CSV export, docs (T19), UNIQUAC (T21), zoned HX (T22).

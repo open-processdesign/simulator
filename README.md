@@ -62,6 +62,24 @@ For the demo there is no server: the engine layer (`engine/opd_engine`) runs in 
 service behind the same adapter interface, and engines are replaced module by module ("strangler fig").
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [DECISIONS.md](DECISIONS.md).
 
+## Command line and Python
+
+The engine also runs without the app (Python 3.12+), for example to solve many cases in a script:
+
+```bash
+pip install "opd-engine[reference] @ git+https://github.com/open-processdesign/simulator#subdirectory=engine"
+opd solve examples/flash-drum.opd.json --set F-101.temperature=370 --csv streams.csv
+opd check examples/flash-drum.opd.json
+```
+
+```python
+import json
+from opd_engine.runtime import simulate
+
+result = simulate(json.load(open("examples/flash-drum.opd.json")))   # a dict; values in SI units
+result["document"]["results"]["streams"]["S2"]["mole_fractions"]
+```
+
 ## Develop
 
 ```bash

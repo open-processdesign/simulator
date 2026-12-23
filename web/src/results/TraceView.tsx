@@ -19,11 +19,7 @@ export function TraceSection({ traces, doc }: { traces: Record<string, Trace>; d
   const typeOf = (id: string) => doc.units.find((u) => u.id === id)?.type ?? "";
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="trace-heading">
-      <div className="flex flex-col gap-1">
-        <h2 id="trace-heading" className="text-base font-semibold">{t("trace.title")}</h2>
-        <p className="text-sm text-muted">{t("trace.intro")}</p>
-      </div>
+    <section className="flex flex-col gap-3" aria-label={t("results.sections.steps.title")}>
       <div role="tablist" aria-label={t("trace.units")} className="flex flex-wrap gap-1">
         {ids.map((id) => (
           <button

@@ -225,7 +225,7 @@ Layout patterns of commercial simulators in our own design system and artwork. O
 | T163 | **Bottom panel.** Tabs for streams, units and messages; can be closed and resized. | T161 | done (Claude), PR #124 |
 | T164 | **Values on the flowsheet.** Stream numbers in tags; temperature, pressure, flow and vapour fraction shown beside them on request; title block with a phase legend. | T161 | done (Claude), PR #124 |
 | T165 | **Unit panel with results.** Inputs and Results tabs for the selected unit or stream, with the equipment symbol in the header. | T161 | done (Claude), PR #124 |
-| T166 | **Results view.** Section list (summary, streams, units, profiles, heat integration, economics, calculation), messages no longer first. | T163 | todo (Claude) |
+| T166 | **Results view.** Section list (summary, streams, units, profiles, heat integration, economics, calculation), messages no longer first. | T163 | done (Claude) |
 | T167 | **New 2D equipment symbols.** Redraw all symbols: simplified, better looking, one stroke system, own artwork; ports keep their names. A drawing per equipment subtype, drawing styles, colours the user can change. | – | done (Claude), PR #124 |
 | T168 | **3D-looking equipment pictures.** Own renders of the real equipment, shown as 2D images in the unit panel. | T165, T167 | blocked: waiting for the maintainer's example images |
 | T169 | **Right-click menus and settings window.** Menus on units, streams and the empty flowsheet, with adding a connected unit or one inside a stream; double click opens a settings window that starts on what is special to the equipment. | T165 | done (Claude), PR #151 |

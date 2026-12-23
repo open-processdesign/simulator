@@ -38,18 +38,19 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; şemanın altındaki **Mesajlar** sekmesi hepsini listeler. **Çalıştır**'a basın: akış şeması açık kalır, sonuçlar altındaki panelde görünür. Akımların yanında hangi değerlerin yazacağını **Görünüm** sekmesinin *Şemada göster* bölümünden seçin.
 
 ## 5. Sonuçlar
-- Akım tablosu, ünite sonuçları ve mesajlar; bir akıma veya mesaja tıklayınca tuvalde ilgili yere gider.
+- Soldaki listede bölümler var: özet, akım tablosu, ünite sonuçları, profiller, denklik kontrolü, hesap adımları, çalışmalar, ısı entegrasyonu, proje ekonomisi ve ödev. Bu çalıştırmada içeriği olmayan bölüm listede görünmez.
+- **Özet**, çözümün yakınsayıp yakınsamadığını, toplam beslemeyi, verilen ve çekilen ısıyı, işi, denklik hatalarını, tüm besleme ve ürünleri ve mesajları gösterir. Bir akıma veya mesaja tıklayınca tuvalde ilgili yere gider.
 - Akım tablosunda bileşimin altında kütle debisi, hacimsel debi, yoğunluk, entalpi, entropi, ısı kapasitesi, viskozite ve kütle kesirleri yer alır. Entalpi ve entropi, seçilen yöntemin kendi referans durumuna göredir; mutlak değerleri değil farkları karşılaştırın. Tire, özelliğin hesaplanamadığını gösterir; örneğin iki fazlı bir akımın viskozitesi.
 - **Denklik kontrolü**, tüm akım şeması ve her ünite için kütle, bileşen ve enerji denkliklerini gösterir. Hatalar sıfıra yakın olmalıdır; bir denklik kapanmazsa uyarı çıkar.
 - Kolonlar ve piston akışlı reaktörler profilleri de gösterir (grafik ve tablo).
-- **Hesabı göster**, motorun bir üniteyi nasıl çözdüğünü adım adım gösterir: denklem, kullanılan sayılar ve sonuç, ders kitabı kaynaklarıyla. Flaşta K değerlerini ve Rachford–Rice iterasyonlarını görürsünüz. Flaş, ısıtıcı/soğutucu, karıştırıcı ve ayırıcı için var (referans motor).
-- **CSV dışa aktar** sonuçları Excel için kaydeder (Türkçede `;` ve ondalık virgül).
-- **Rapor (PDF)** yazdırma penceresini bir raporla açar (proses, özellik yöntemi, motor ve sürümü, akış şeması çizimi, akım tablosu, ünite sonuçları, mesajlar); *PDF olarak kaydet*i seçin. **Rapor (Word)** aynı raporu lab veya tasarım raporunda düzenlemek için `.docx` olarak indirir. İkisi de geçerli dili ve birim setini kullanır.
+- **Hesap adımları**, motorun bir üniteyi nasıl çözdüğünü adım adım gösterir: denklem, kullanılan sayılar ve sonuç, ders kitabı kaynaklarıyla. Flaşta K değerlerini ve Rachford–Rice iterasyonlarını görürsünüz. Flaş, ısıtıcı/soğutucu, karıştırıcı ve ayırıcı için var (referans motor).
+- Komut çubuğundaki **CSV** sonuçları Excel için kaydeder (Türkçede `;` ve ondalık virgül).
+- **PDF** yazdırma penceresini bir raporla açar (proses, özellik yöntemi, motor ve sürümü, akış şeması çizimi, akım tablosu, ünite sonuçları, mesajlar); *PDF olarak kaydet*i seçin. **Word** aynı raporu lab veya tasarım raporunda düzenlemek için `.docx` olarak indirir. İkisi de geçerli dili ve birim setini kullanır.
 
 ### Ödevler (hoca modu)
 
 **Deneyin:** [flaş tamburu ödevini](assignments/flash-drum.opd.json) indirip **Dosya → Aç…** ile yükleyin ve istenen tambur sıcaklığını girin. Sonuçlar, buhar debisini ve benzen mol kesrini kontrol eder.
-- **Hocalar:** prosesi çözün, sonra Sonuçlar'ın altındaki **Ödev hazırla** bölümünü açın. Öğrencilerin bulması gereken girdileri işaretleyin (öğrenci dosyasında boş kalır; diğer tüm girdiler kilitlenir), kontrol edilecek sonuçları işaretleyin, toleransı girin (varsayılan %2) ve ödev dosyasını kaydedin ya da linkini kopyalayın. Kendi dosyanızı saklayın: ödev dosyasında beklenen değerler yoktur.
+- **Hocalar:** prosesi çözün, sonra Sonuçlar'daki **Ödev** bölümünü açın. Öğrencilerin bulması gereken girdileri işaretleyin (öğrenci dosyasında boş kalır; diğer tüm girdiler kilitlenir), kontrol edilecek sonuçları işaretleyin, toleransı girin (varsayılan %2) ve ödev dosyasını kaydedin ya da linkini kopyalayın. Kendi dosyanızı saklayın: ödev dosyasında beklenen değerler yoktur.
 - **Öğrenciler:** ödev, başlığı ve açıklamasıyla üst çubuğun altında görünür. Yalnızca açık girdiler değiştirilebilir. Çalıştır'dan sonra Sonuçlar her kontrol edilen sonucu *tolerans içinde* veya *tolerans dışında* olarak listeler, beklenen değeri asla göstermez.
 - Cevaplar dosyayı okuyan birinden gizlenir (yalnızca tuzlanmış bir karma saklanır), ama bu güvenli bir sınav aracı değildir.
 

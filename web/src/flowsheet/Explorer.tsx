@@ -73,8 +73,8 @@ export function Explorer({ issues }: { issues: EngineIssue[] | null }) {
         {doc.streams.map((s) => item({ kind: "stream", id: s.id }, `${s.from.unit} → ${s.to.unit}`))}
       </Branch>
       <Branch title={t("steps.results")} done={solved}>
-        <li><a href="#/results" className={cn(row, "no-underline")}>{t("results.stream_table")}</a></li>
-        <li><a href="#/results" className={cn(row, "no-underline")}>{t("results.unit_results")}</a></li>
+        <li><a href="#/results/streams" className={cn(row, "no-underline")}>{t("results.stream_table")}</a></li>
+        <li><a href="#/results/units" className={cn(row, "no-underline")}>{t("results.unit_results")}</a></li>
       </Branch>
     </div>
   );

@@ -129,3 +129,20 @@ def test_solved_example():
 def test_invalid_requests(doc, request_, code):
     r = costing(doc, request_)
     assert not r["ok"] and [i["code"] for i in r["issues"]] == [code]
+
+
+def test_table_a1_against_an_open_transcription():
+    """K1–K3 and size ranges as printed in OpenPyTEA 3.2.3, cost_correlations.csv, after Turton table A.1."""
+    table = {
+        "centrifugal_pump": ((3.3892, 0.0536, 0.1538), (1, 300)),
+        "centrifugal_compressor": ((2.2897, 1.3604, -0.1027), (450, 3000)),
+        "electric_drive": ((1.956, 1.7142, -0.2282), (75, 2600)),
+        "axial_gas_turbine": ((2.7051, 1.4398, -0.1776), (100, 4000)),
+        "fixed_tube_sheet": ((4.3247, -0.303, 0.1634), (10, 1000)),
+        "kettle_reboiler": ((4.4646, -0.5277, 0.3955), (10, 100)),
+        "fired_heater": ((7.3488, -1.1666, 0.2028), (1000, 100000)),
+        "vertical_vessel": ((3.4974, 0.4485, 0.1074), (0.3, 520)),
+        "sieve_trays": ((2.9949, 0.4465, 0.3961), (0.07, 12.3)),
+        "loose_packing": ((2.4493, 0.9744, 0.0055), (0.03, 628)),
+    }
+    assert {name: (row["K"], row["range"]) for name, row in _DATA.items()} == table

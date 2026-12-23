@@ -14,11 +14,15 @@ Without a diameter, the smallest one that keeps every stage at the flooding targ
 Sieve trays with one pass:
 - entrainment flooding: Fair's chart in the form of Lygeros and Magoulas (Hydrocarbon Process.
   65(12) (1986) 43): C = 0.0105 + 8.127e-4 S^0.755 exp(−1.463 F_LV^0.842), m/s with S in mm,
-  times (σ/20 mN/m)^0.2, on the net area (section less one downcomer);
+  times (σ/20 mN/m)^0.2, on the net area (section less one downcomer). Below 10 % holes the
+  coefficient falls by 5 φ + 0.5 (Perry). Same numbers in BioSTEAM, `column_design.py`, after Perry;
 - weeping, pressure drop and downcomer backup: Sinnott, *Chemical Engineering Design*, ch. 11,
-  with orifice coefficient 0.84 (10 % holes, plate as thick as the holes are wide).
-  The weep constant K2 is taken as 30.6 at every liquid depth; Sinnott's chart changes it by
-  about ±1 between 40 and 110 mm.
+  compared with NPTEL course 103103027, module 7 (eqs. 7.3–7.12) and Souza et al., "Globally
+  optimal distillation tray design" (2022), eqs. 66–72;
+- weep constant: K2 = 23.48 + 1.66 ln(depth in mm), the fit of Ogboja and Kuye (1990) in Souza et
+  al.; it gives the K2 that NPTEL reads from the chart;
+- orifice coefficient for a plate as thick as the holes are wide: 0.88 at 15 % holes (NPTEL),
+  changing by 0.777 per unit of hole share (Ogboja and Kuye).
 
 Packing: Stichlmair, Bravo and Fair (Gas Sep. Purif. 3 (1989) 19) as implemented in `fluids`.
 """
@@ -33,8 +37,6 @@ from .diagrams import DiagramError, _column, _issue, _number
 from .models import Flowsheet, load
 
 _G = 9.80665
-_WEEP_K2 = 30.6
-_ORIFICE = 0.84
 _TRAYS = {"tray_spacing": (0.6, 0.15, 1.5), "weir_height": (0.05, 0.0, 0.15), "hole_diameter": (0.005, 0.0, 0.0254),
           "hole_area_fraction": (0.10, 0.0, 0.2), "downcomer_area_fraction": (0.12, 0.0, 0.3), "tray_efficiency": (0.7, 0.0, 1.0),
           "foaming_factor": (1.0, 0.0, 1.0), "flooding_target": (0.8, 0.0, 1.0)}
@@ -46,6 +48,16 @@ def flooding_coefficient(spacing: float, flow_parameter: float, tension: float) 
     """Souders–Brown coefficient at entrainment flooding, m/s; spacing in m, surface tension in N/m."""
     chart = 0.0105 + 8.127e-4 * (1000 * spacing) ** 0.755 * math.exp(-1.463 * flow_parameter ** 0.842)
     return chart * (1000 * tension / 20) ** 0.2
+
+
+def weep_constant(depth: float) -> float:
+    """K2 of the weep-point equation for a depth of clear liquid (weir height plus crest) in m."""
+    return 23.48 + 1.66 * math.log(1000 * depth)
+
+
+def orifice_coefficient(hole_share: float) -> float:
+    """Of the dry tray, for a hole area as a share of the active area."""
+    return 0.88 + 0.777 * (hole_share - 0.15)
 
 
 def weir_length(downcomer: float) -> float:
@@ -110,7 +122,8 @@ def _trays(stages: list[dict[str, float]], s: dict[str, float], diameter: float 
         raise DiagramError("out_of_range", target="downcomer_area_fraction", spec="downcomer_area_fraction", min=0, max=0.5)
     # Vapour velocity at flooding on the net area; its share gives the diameter directly.
     parameter = [r["liquid"] / r["vapor"] * math.sqrt(r["rho_v"] / r["rho_l"]) for r in stages]
-    limit = [s["foaming_factor"] * flooding_coefficient(s["tray_spacing"], f, r["sigma"])
+    holes = min(1.0, 5 * s["hole_area_fraction"] + 0.5)
+    limit = [s["foaming_factor"] * holes * flooding_coefficient(s["tray_spacing"], f, r["sigma"])
              * math.sqrt((r["rho_l"] - r["rho_v"]) / r["rho_v"]) for f, r in zip(parameter, stages)]
     area_at_flood = [r["vapor"] / r["rho_v"] / u / net for r, u in zip(stages, limit)]
     if diameter is None:
@@ -121,10 +134,10 @@ def _trays(stages: list[dict[str, float]], s: dict[str, float], diameter: float 
     columns: dict[str, list[float]] = {k: [] for k in ("flooding", "weeping", "pressure_drop", "downcomer_backup")}
     for r, need in zip(stages, area_at_flood):
         hole_velocity = r["vapor"] / r["rho_v"] / hole_area
-        weep = (_WEEP_K2 - 0.90 * (25.4 - 1000 * s["hole_diameter"])) / math.sqrt(r["rho_v"])
         crest = 0.750 * (r["liquid"] / (r["rho_l"] * weir)) ** (2 / 3)  # Francis weir, m of liquid
         clear = s["weir_height"] + crest
-        dry = 0.051 * (hole_velocity / _ORIFICE) ** 2 * r["rho_v"] / r["rho_l"]
+        weep = (weep_constant(clear) - 0.90 * (25.4 - 1000 * s["hole_diameter"])) / math.sqrt(r["rho_v"])
+        dry = 0.051 * (hole_velocity / orifice_coefficient(s["hole_area_fraction"])) ** 2 * r["rho_v"] / r["rho_l"]
         total = dry + clear + 12.5 / r["rho_l"]
         # Clearance under the apron 10 mm below the weir's top edge.
         apron = max(s["weir_height"] - 0.010, 0.010) * weir

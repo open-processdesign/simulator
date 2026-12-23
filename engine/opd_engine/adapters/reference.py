@@ -710,7 +710,8 @@ def _uniquac_rows(fs: Flowsheet) -> list[dict[str, Any]]:
 
 #: r and q of the alkanols the ChemSep parameters were fitted with: the alcohol groups of the first
 #: UNIFAC paper (Fredenslund, Jones & Prausnitz, AIChE J. 21 (1975) 1086), e.g. ethanol 2.1055 and
-#: 1.972. The later OH group gives 2.5755 and 2.588, and a false liquid split with benzene (T152D).
+#: 1.972. ChemSep 8.32, shipped in `chemicals`, lists the same values, rounded for ethanol and the
+#: propanols (D088). The later OH group gives 2.5755 and 2.588, and a false liquid split with benzene (T152D).
 _UNIQUAC_ALCOHOLS = {
     "64-17-5": (2.1055, 1.972),  # ethanol
     "71-23-8": (2.7799, 2.512),  # 1-propanol

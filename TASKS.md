@@ -194,7 +194,7 @@ Visual redesign tasks are kept separately, from T160.
 | T159B2 | **Solid phase in the format.** Solids in streams, so that these units can stand in a flowsheet. Needs a format decision and new drawings (look approval). | T159B | todo |
 | T159C | **Membranes and adsorption.** Gas permeation module and fixed-bed breakthrough as tools of the Analysis view. Reverse osmosis and regeneration are not included. | – | done |
 | T159D | **More heat equipment.** Air cooler and fired heater as tools of the Analysis view; co-current flow in the heat exchanger (`options.flow`). | – | done |
-| T159D2 | **Flow direction in the app.** A choice for `options.flow` in the exchanger's properties; its look needs Berkay's approval. | T159D | todo |
+| T159D2 | **Flow direction in the app.** A choice for `options.flow` in the exchanger's properties; its look needs Berkay's approval. | T159D | done |
 | T159E | **Storage tanks and relief valve sizing.** Two tools of the Analysis view; the roof and orifice are chosen by rule. | T118 | done |
 | T159F | **PID control loop.** Tuning rules, stability margins and the step response as a tool of the Analysis view. | T151 | done |
 | T159F2 | **Dynamic flowsheet** with hold-ups and controllers between units. | T159F | todo |

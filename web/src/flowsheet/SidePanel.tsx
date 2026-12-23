@@ -263,6 +263,17 @@ export function UnitSpecific({ unit }: { unit: Unit }) {
     {unit.type === "distillation_column" && <ColumnSizingEditor unit={unit} />}
     {(unit.type === "cstr" || unit.type === "pfr") && <KineticsEditor unit={unit} />}
     {unit.type === "equilibrium_reactor" && <EquilibriumEditor unit={unit} />}
+    {unit.type === "heat_exchanger" && (
+      <label className="flex items-center justify-between gap-2 text-sm text-muted">
+        {t("flowsheet.flow_direction.label")}
+        <select value={unit.options?.flow === "co_current" ? "co_current" : "counter_current"}
+          onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { flow: e.target.value } })}
+          className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
+          <option value="counter_current">{t("flowsheet.flow_direction.counter_current")}</option>
+          <option value="co_current">{t("flowsheet.flow_direction.co_current")}</option>
+        </select>
+      </label>
+    )}
     {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}
     {unit.type === "heat_exchanger" && <ZonesEditor unit={unit} />}
     {unit.type === "flash" && <VesselSizingEditor unit={unit} />}

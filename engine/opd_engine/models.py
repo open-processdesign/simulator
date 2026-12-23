@@ -219,6 +219,12 @@ class Trace(_Strict):
     steps: list[TraceStep]
 
 
+class Balance(_Strict):
+    overall: dict[str, Quantity]
+    components: dict[str, dict[str, Quantity]]
+    units: dict[str, dict[str, Quantity]]
+
+
 class Results(_Strict):
     engine: str | None = None
     engine_version: str | None = None
@@ -226,6 +232,7 @@ class Results(_Strict):
     timestamp: str | None = None
     streams: dict[str, StreamResult] = Field(default_factory=dict)
     units: dict[str, dict[str, Quantity]] = Field(default_factory=dict)
+    balance: Balance | None = None
     profiles: dict[str, Profile] = Field(default_factory=dict)
     study: dict[str, Any] | None = None
     traces: dict[str, Trace] = Field(default_factory=dict)

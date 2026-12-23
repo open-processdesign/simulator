@@ -8,6 +8,7 @@ import type { EngineIssue } from "@/engine/bootstrap";
 import { issueText } from "@/flowsheet/SidePanel";
 import { formatNumber } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
+import { balanceTable } from "@/results/balance";
 import { propertyRows } from "@/results/streamProperties";
 import type { RunResults } from "@/state/RunProvider";
 
@@ -30,8 +31,9 @@ export interface ReportModel {
   components: Table;
   streams: Table;
   units: { id: string; type: string; table: Table }[];
+  balance?: Table;
   issues: string[];
-  labels: Record<"components" | "flowsheet" | "streams" | "units" | "issues" | "no_issues", string>;
+  labels: Record<"components" | "flowsheet" | "streams" | "units" | "balance" | "issues" | "no_issues", string>;
 }
 
 export function buildReport(doc: Flowsheet, results: RunResults, issues: EngineIssue[], t: TFunction,
@@ -79,10 +81,11 @@ export function buildReport(doc: Flowsheet, results: RunResults, issues: EngineI
         rows: Object.entries(values).map(([name, v]) => [unitName(name), q(name, v.value), units.unit(name)]),
       },
     })),
+    balance: results.balance && balanceTable(results.balance, t, units, lang),
     issues: issues.map((i) => issueText(t, i)),
     labels: {
       components: t("report.components"), flowsheet: t("report.flowsheet"), streams: t("results.stream_table"),
-      units: t("results.unit_results"), issues: t("results.messages"), no_issues: t("report.no_issues"),
+      units: t("results.unit_results"), balance: t("balance.title"), issues: t("results.messages"), no_issues: t("report.no_issues"),
     },
   };
 }

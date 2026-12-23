@@ -134,7 +134,7 @@ Visual redesign tasks are kept separately, from T160.
 | T143 | **Phase diagrams.** T-xy, P-xy and x-y for a pair, P–T envelope for a stream, and pure-component properties against temperature, with a table view. Check against published VLE data. | – | todo |
 | T144 | **McCabe–Thiele view.** Equilibrium curve, operating lines, q-line and stages for a solved binary column. | T143 | todo |
 | T145 | **Component splitter and yield reactor.** Splitter by component recovery; reactor by specified yields with an elemental balance check. | – | todo |
-| T146 | **Balance check.** Overall mass, component and energy balance of the flowsheet and of each unit, with the closure error, in Results and the report. | – | todo |
+| T146 | **Balance check.** Overall mass, component and energy balance of the flowsheet and of each unit, with the closure error, in Results and the report. | – | done (Claude) |
 | T147 | **Henry's law and Wilson.** Dissolved light gases in activity-coefficient methods, and the Wilson model; update the method suggestion (D048). Validate against published solubility and VLE data. | – | todo |
 | T148 | **More rate laws.** Reversible reactions, Langmuir–Hinshelwood terms and rates per catalyst mass in the CSTR and PFR. | T17 | todo |
 

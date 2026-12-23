@@ -358,8 +358,12 @@ The maintainer put the model comparison before the Validation Center in his list
 | T243 | Depreciation schedules and residual value. | T241 | done (2026-12-23) |
 | T244 | Tax and financing scenarios. | T243 | done (2026-12-23) |
 | T245 | Feed and product price records with currency and date. | T307 | todo (ChatGPT) |
-| T246 | Location factors by country and cost basis. | – | todo (ChatGPT) |
+| T246 | Location factors by country and cost basis. | – | done (engine; 2026-12-23) |
 | T247 | Historical CEPCI input and licensed index series. | T307 | todo (ChatGPT) |
+| T248 | Minimum selling price for a target return. | T242 | done (engine; 2026-12-23) |
+| T249 | Break-even production and price analysis. | T241 | done (engine; 2026-12-23) |
+| T250 | Compare economic scenarios on a common basis. | T241 | done (engine; 2026-12-23) |
+
 | T248 | Minimum selling price for a target return. | T242 | done (2026-12-23) |
 | T249 | Break-even production and price analysis. | T241 | todo (ChatGPT) |
 | T250 | Compare economic scenarios on a common basis. | T241 | todo (ChatGPT) |
@@ -389,10 +393,10 @@ The maintainer put the model comparison before the Validation Center in his list
 | T264 | HAZOP worksheet with review and action tracking. | – | done (engine; 2026-12-23) |
 | T265 | Configurable risk matrix linked to worksheet entries. | T264 | done (engine; 2026-12-23) |
 | T266 | Materials compatibility and corrosion data with service conditions. | T306 | todo (ChatGPT) |
-| T267 | Design limits and alarm management with units. | – | todo (ChatGPT) |
+| T267 | Design limits and alarm management with units. | – | done (engine; 2026-12-23) |
 | T268 | Waste stream characterisation and reporting. | – | todo (ChatGPT) |
 | T269 | Emissions inventory by stream and utility. | T257 | todo (ChatGPT) |
-| T270 | Process safety report with assumptions and review status. | T264, T265, T267 | todo (ChatGPT) |
+| T270 | Process safety report with assumptions and review status. | T264, T265, T267 | done (engine; 2026-12-23) |
 
 ### Drawings and engineering documents
 
@@ -462,7 +466,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | done (Claude) |
 | T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | todo (ChatGPT) |
 | T316 | Persistent process revision history and restore. | T171 | todo |
-| T317 | Compare two process documents including inputs, results and units. | T171 | todo |
+| T317 | Compare two process documents including inputs, results and units. | T171 | done (Claude) |
 | T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | todo |
 | T319 | Python API and extension points for custom units. Needs the safety decision of T159K2. | T159K2 | linked |
 | T320 | Extend instructor tools (T131) with several assignments and class management; accounts would need a server (D011). | T131, T158 | todo |

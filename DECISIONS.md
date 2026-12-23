@@ -373,10 +373,30 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 23 Dec 2026)
 
+**D137 · 2026-12-23 · Break-even conventions (T249).** Yearly accounting break-even writes off the full fixed capital evenly over the operating life. The full-capacity margin of safety uses the same production basis as its threshold.
+- Project fixed-capital sensitivity holds the salvage and depreciation residual shares constant alongside the debt share. At zero initial capital, the input salvage stays fixed and depreciation residual is zero.
+- After tax the threshold is searched between zero and the input value first, then above it up to about a million times. If the NPV is zero throughout, the threshold is reported as indeterminate.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D139 · 2026-12-23 · Capital cost transfer with entered location factors (T246).**
+- World Bank ICP compares broad construction and machinery price baskets across countries. The survey scope differs from installed process-plant costs. [World Bank ICP price survey methodology](https://www.worldbank.org/en/brief/2025/02/27/icp2021-methodology-p)
+- Callers supply factors on a common reference basis. The engine applies the target/origin ratio to the total, or weights component ratios by the origin cost shares. Currency conversion uses the entered rate.
+- Duty and freight each apply to the adjusted imported value before either charge. The factors and estimate must exclude charges added by the calculation.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
 **D142 · 2026-12-23 · HAZOP worksheet scope and review completion (T264).** Use the OPD object kind with its ID so streams and units can share an ID. The template uses a small guide-word table with equipment-specific prompts, and the worksheet accepts any combination of the supported parameters and guide words.
 
 - Review completion requires a nonempty flowsheet, coverage of every node, review details on reviewed and closed rows, and no findings. A reviewed row may have open actions. An action is overdue only when its due date precedes the supplied date.
 - Keep `risk_rating` available for T265 and use worksheet row IDs for the link.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D160 · 2026-12-23 · Alarm limit and snapshot conventions (T267).** Compare entered values using explicit SI units and the exact converged result key. The flow unit selects the molar, mass, or volumetric flow result. An absent result is recorded as missing.
+
+- Allow equality at the design edges and between the normal endpoints. At a supplied alarm threshold the alarm trips. Design and normal boundaries are inclusive, and a negative margin marks an excursion past its threshold.
+- Check whether the alarm's reset point reaches the nearest normal boundary on the same side. Priorities use the organisation's own labels, and unassigned alarms are counted separately.
 
 — proposed (ChatGPT, 23 Dec 2026)
 

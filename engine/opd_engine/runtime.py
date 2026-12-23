@@ -280,13 +280,45 @@ def control_json(request_json: str) -> str:
 
 
 def cash_flow(request: dict[str, Any]) -> dict[str, Any]:
-    """Yearly cash flows of a project with its IRR, ROI and payback (see economics.py)."""
+    """Yearly cash flows of a project with its IRR, ROI and payback (see economics.py).
+
+    Optional parts of the request (T243, T244, T248): ``taxes`` holds the tax
+    rate, loss rule, depreciation, financing and equity rate of ``after_tax``;
+    ``selling_price`` holds the quantity sold per year, its unit, by-product
+    revenue, the target rate and the view of ``minimum_price``. Their results
+    come back as ``after_tax``, ``depreciation`` and ``minimum_price``.
+    """
     from . import economics as module
 
+    request = dict(request)
+    taxes = request.pop("taxes", None)
+    selling = request.pop("selling_price", None)
     table = module.cash_flow(request)
-    if table["ok"]:
-        found = module.profitability(request)
-        table["measures"] = {k: found[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    if not table["ok"]:
+        return table
+    found = module.profitability(request)
+    table["measures"] = {k: found[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    if taxes is not None:
+        if not isinstance(taxes, dict):
+            taxes = {"taxes": taxes}  # let after_tax name the bad option
+        taxed = module.after_tax({**request, **taxes})
+        if not taxed["ok"]:
+            return {**table, "ok": False, "issues": taxed["issues"]}
+        table["after_tax"] = {k: taxed[k] for k in ("years", "project", "equity")}
+        dep = taxes.get("depreciation")
+        schedule = module.depreciation({**dep, "basis": request["fixed_capital"], "currency": table["currency"]})
+        table["depreciation"] = {k: schedule[k] for k in ("method", "years", "total")}
+    if selling is not None:
+        if not isinstance(selling, dict):
+            selling = {"selling_price": selling}
+        view = selling.get("view", "before_tax")
+        inputs = {k: v for k, v in request.items() if k not in ("annual_revenue", "discount_rate")}
+        if view != "before_tax" and taxes is not None:
+            inputs.update({k: v for k, v in taxes.items() if k != "equity_discount_rate"})
+        price = module.minimum_price({**inputs, **selling})
+        if not price["ok"]:
+            return {**table, "ok": False, "issues": price["issues"]}
+        table["minimum_price"] = {k: price[k] for k in ("price", "annual_revenue", "npv")}
     return table
 
 

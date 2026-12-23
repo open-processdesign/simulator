@@ -1094,3 +1094,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `test_saft.py` and `test_regression.py`; the full engine suite in CI.
 - Next / blockers: T187B (electrolytes on the flowsheet) needs the solid phase of T159B2. Browser speed of PC-SAFT was not measured.
 
+
+## 2026-12-23 — Claude — T243, T244, T248 (interface)
+
+- Done: the Cash flow tool of the Analysis view now has optional taxes, depreciation and a loan, with after-tax and equity NPV, IRR, total tax and a table by year, and an optional minimum selling price for a target return (D149). The engine work was already merged.
+- Tests: the runtime answer against `after_tax`, `depreciation` and `minimum_price` and a before-tax price by hand; bad tax and price inputs; the tool's request and results in the app.
+- Next / blockers: the exergy screens (T251, T252), then step 7 of the order of work (T208–T219).

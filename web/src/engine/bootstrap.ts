@@ -112,6 +112,9 @@ export interface BenchmarkRow {
 export interface PipeSize { nps: number; inner: number; outer: number; wall: number }
 
 /** Every calculation answers with `ok` and `issues`; the other parts depend on it. */
+export type TaxView = { npv: { value: number; unit: string }; irr: { value: number | null; unit: string; status: string }; total_tax: { value: number; unit: string } };
+export type AfterTaxYear = { year: number; phase: "construction" | "operation" } & Record<"net_cash_flow" | "depreciation" | "gain_on_sale" | "project_taxable_income" | "project_tax"
+  | "project_cash_flow" | "drawdown" | "interest" | "principal" | "loan_balance" | "equity_taxable_income" | "equity_tax" | "equity_cash_flow", number>;
 export type CashFlowYear = { year: number; phase: "construction" | "operation" } & Record<"production" | "revenue" | "variable_opex" | "fixed_opex" | "fixed_capital"
   | "land" | "working_capital" | "net_cash_flow" | "discount_factor" | "discounted_cash_flow" | "cumulative_cash_flow" | "cumulative_discounted_cash_flow", number>;
 
@@ -167,6 +170,11 @@ export interface AnalysisResult {
   /** Yearly cash flows of the project; income is positive, spending negative. */
   years?: CashFlowYear[];
   measures?: Record<"irr" | "roi" | "payback" | "discounted_payback", { value: number | null; unit: string; status: string }>;
+  /** After-tax cash flows of the project and of its equity (T243, T244). */
+  after_tax?: { years: AfterTaxYear[]; project: TaxView; equity: TaxView };
+  depreciation?: { method: string; total: number; years: { year: number; charge: number; book_value: number }[] };
+  /** Minimum selling price for a target return (T248). */
+  minimum_price?: { price: { value: number | null; unit: string; status: string }; annual_revenue: { value: number; unit: string } | null; npv: { value: number; unit: string } | null };
   currency?: string;
   cepci?: number;
   /** Phase envelope: first bubble point in the columns. */

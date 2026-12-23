@@ -418,3 +418,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - API RP 14E's erosional velocity with C = 100 is a warning, not a limit.
 
 — Claude, 23 Dec 2026
+
+**D149 · 2026-12-23 · Taxes, loan and minimum selling price in the Cash flow tool (T243, T244, T248).** The engine functions `depreciation`, `after_tax` and `minimum_price` (D-entries of the economics work) reach the app through the existing Cash flow tool, not through new tools, because they share every input of the cash flow table.
+- `runtime.cash_flow` takes two optional parts: `taxes` (the fields of `after_tax`) and `selling_price` (quantity, unit, other revenue, target rate and view). The answer adds `after_tax`, `depreciation` and `minimum_price`; an error in either part makes the whole answer an error, so the app never shows a table that ignores what was entered.
+- The minimum price ignores the annual revenue and the discount rate of the table: it uses the target rate, and for the after-tax views the same taxes and loan. The equity discount rate is not part of it.
+- MACRS offers only the six IRS lives and no residual value; declining balance shows its factor. A loan appears only when a debt share is entered.
+
+— Claude, 23 Dec 2026

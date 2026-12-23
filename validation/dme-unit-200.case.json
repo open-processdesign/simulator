@@ -1,0 +1,76 @@
+{
+  "id": "dme-unit-200",
+  "order": 52,
+  "group": "process",
+  "title": {"en": "Dimethyl ether, Unit 200: phase splits", "tr": "Dimetil eter, Ünite 200: faz ayrımları"},
+  "source": {
+    "kind": "simulator",
+    "text": "R. Turton, Production of Dimethyl Ether, stream tables (NRTL, SRK enthalpies)",
+    "url": "https://richardturton.faculty.wvu.edu/files/d/7cd9840b-ef1f-4995-9ebe-7d654abf91ea/dimethyl_ether.pdf"
+  },
+  "kind": "flowsheet",
+  "example": "dme-unit-200-validation.opd.json",
+  "checks": [
+    {
+      "label": {"en": "Stream 7, vapour fraction", "tr": "Akım 7, buhar oranı"},
+      "path": "streams.S7.vapor_fraction",
+      "reference": 0.5,
+      "unit": "1",
+      "tolerance": 0.03,
+      "gap": {
+        "en": "The methanol–DME and DME–water parameters are estimates from UNIFAC, because no open table has them. Enter fitted ones on the Thermodynamics page for better values.",
+        "tr": "Metanol–DME ve DME–su parametreleri UNIFAC'tan tahmin edilir, çünkü açık tablolarda yoktur. Daha iyi değerler için Termodinamik sayfasına ölçümlere uydurulmuş parametreler girin."
+      }
+    },
+    {
+      "label": {"en": "Stream 8, temperature", "tr": "Akım 8, sıcaklık"},
+      "path": "streams.S8.temperature",
+      "reference": 125.56,
+      "unit": "degC",
+      "tolerance": 1.0,
+      "gap": {
+        "en": "The methanol–DME and DME–water parameters are estimates from UNIFAC, because no open table has them. Enter fitted ones on the Thermodynamics page for better values.",
+        "tr": "Metanol–DME ve DME–su parametreleri UNIFAC'tan tahmin edilir, çünkü açık tablolarda yoktur. Daha iyi değerler için Termodinamik sayfasına ölçümlere uydurulmuş parametreler girin."
+      }
+    },
+    {
+      "label": {"en": "Stream 8, vapour fraction", "tr": "Akım 8, buhar oranı"},
+      "path": "streams.S8.vapor_fraction",
+      "reference": 0.53,
+      "unit": "1",
+      "tolerance": 0.03,
+      "gap": {
+        "en": "The methanol–DME and DME–water parameters are estimates from UNIFAC, because no open table has them. Enter fitted ones on the Thermodynamics page for better values.",
+        "tr": "Metanol–DME ve DME–su parametreleri UNIFAC'tan tahmin edilir, çünkü açık tablolarda yoktur. Daha iyi değerler için Termodinamik sayfasına ölçümlere uydurulmuş parametreler girin."
+      }
+    },
+    {
+      "label": {"en": "Stream 11, temperature", "tr": "Akım 11, sıcaklık"},
+      "path": "streams.S11.temperature",
+      "reference": 138.82,
+      "unit": "degC",
+      "tolerance": 0.5
+    },
+    {
+      "label": {"en": "Stream 11, vapour fraction", "tr": "Akım 11, buhar oranı"},
+      "path": "streams.S11.vapor_fraction",
+      "reference": 0.0459,
+      "unit": "1",
+      "tolerance": 0.03
+    },
+    {
+      "label": {"en": "Stream 14, temperature", "tr": "Akım 14, sıcaklık"},
+      "path": "streams.S14.temperature",
+      "reference": 80.93,
+      "unit": "degC",
+      "tolerance": 0.5
+    },
+    {
+      "label": {"en": "Stream 14, vapour fraction", "tr": "Akım 14, buhar oranı"},
+      "path": "streams.S14.vapor_fraction",
+      "reference": 0.14,
+      "unit": "1",
+      "tolerance": 0.05
+    }
+  ]
+}

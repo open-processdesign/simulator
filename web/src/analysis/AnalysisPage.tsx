@@ -23,8 +23,9 @@ import { Crystallizer, Cyclone, Dryer, Filter } from "./SolidsTools";
 import { PidLoop } from "./ControlTool";
 import { Electrolytes } from "./ElectrolyteTool";
 import { Uncertainty } from "./Uncertainty";
+import { ValidationCenter } from "./ValidationCenter";
 
-/** Calculations beside the flowsheet (T141, T143B, T144B, T150B–T154B, T155B–T158B, T159A, T159B–F, T159I, T186, T187): a list of tools, inputs, then the result. */
+/** Calculations beside the flowsheet (T141, T143B, T144B, T150B–T154B, T155B–T158B, T159A, T159B–F, T159I, T186, T187, T315): a list of tools, inputs, then the result. */
 const GROUPS = [
   { key: "mixture", tools: { phase: PhaseDiagram, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, assay: AssayTool } },
   { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank } },
@@ -33,6 +34,7 @@ const GROUPS = [
   { key: "control", tools: { pid: PidLoop } },
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, footprint: Footprint } },
+  { key: "trust", tools: { validation: ValidationCenter } },
   { key: "learn", tools: { lessons: Lessons } },
 ] as const;
 const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROUPS.map((g) => g.tools));

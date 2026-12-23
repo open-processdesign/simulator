@@ -66,6 +66,7 @@ Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu d
 - **Elektrolit çözeltisi:** suda tuzlar, asitler ve bazlar. pH, aktiflik katsayıları, kaynama ve donma noktası ile yoğunluğu, sıcaklığa göre çözünürlüğü ve soğutma ya da buharlaştırmada çöken katıları verir. Akım şemasını kullanmaz.
 - **PID kontrol döngüsü:** prosesi kazancı, zaman sabitleri ve ölü zamanıyla tanımlayın, bir ayar kuralı seçin veya kendi değerlerinizi girin; kararlılık paylarını ve ayar noktası ya da yük basamağına yanıtı görün.
 - **Yardımcı akışkan ve maliyet:** her ısı yükü için buhar, soğutma ve elektrik, yıllık maliyet ve CO₂ ile ekipman maliyeti. Bir düğme toplamları Sonuçlar'daki proje ekonomisine aktarır. **Karbon ayak izi**, beslemeler için girdiğiniz değerleri, yardımcı akışkanları ve yakılan veya salınan çıkışları toplar; ürünün kilogramı başına verir.
+- **Güvenilirlik:** Doğrulama Merkezi yayımlanmış örnekleri (ölçümler, CHEMCAD, ders kitapları, buhar tabloları) tarayıcınızda çözer ve her değerin hatasını gösterir. Bilinen farklar açıklanır.
 - **Öğrenme:** kısa dersler: tahmin et, kontrol et, karşılaştır.
 
 ## Birimler ve dil

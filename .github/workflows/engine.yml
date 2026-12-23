@@ -16,3 +16,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev,reference]"
       - run: pytest -q
+      # Validation Center (T315): the limits are enforced by the tests above; this publishes the errors.
+      - name: Benchmark summary
+        if: ${{ !cancelled() }}
+        run: |
+          echo "## Validation Center" >> "$GITHUB_STEP_SUMMARY"
+          opd benchmark ../validation | tee -a "$GITHUB_STEP_SUMMARY"

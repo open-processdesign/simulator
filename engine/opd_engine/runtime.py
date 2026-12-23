@@ -282,6 +282,17 @@ def properties_json(doc_json: str, request_json: str) -> str:
     return json.dumps(properties(json.loads(doc_json), json.loads(request_json)))
 
 
+def benchmark(doc: dict[str, Any] | None, case: dict[str, Any]) -> dict[str, Any]:
+    """One case of the Validation Center, solved and compared (see benchmark.py)."""
+    from . import benchmark as module
+
+    return module.benchmark(doc, case)
+
+
+def benchmark_json(doc_json: str, case_json: str) -> str:
+    return json.dumps(benchmark(json.loads(doc_json), json.loads(case_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

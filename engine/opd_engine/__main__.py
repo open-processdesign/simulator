@@ -4,9 +4,10 @@
     opd solve flowsheet.opd.json -o solved.opd.json --csv streams.csv
     opd solve flowsheet.opd.json --set F-101.temperature=370 --set S1.molar_flow=50
     opd check flowsheet.opd.json                               inputs only
+    opd benchmark validation                                   Validation Center: engine against published values
 
 Values are in SI units, as in the file. The exit code is 0 when the flowsheet converged (or the
-inputs are complete), 1 when not, and 2 when the command or the file cannot be read.
+inputs are complete, or every benchmark is within its limits or a known gap), 1 when not, and 2 when the command or the file cannot be read.
 """
 
 from __future__ import annotations
@@ -85,6 +86,38 @@ def _read(path: str) -> dict[str, Any]:
     return doc
 
 
+def run_benchmarks(folder: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """Every case of the folder with its answer, in the order of the Validation Center."""
+    cases = sorted((_read(str(path)) for path in Path(folder).glob("*.case.json")), key=lambda c: c["order"])
+    if not cases:
+        raise CommandError(f"no *.case.json in {folder}")
+    examples = Path(folder).resolve().parent / "examples"
+    return [(case, runtime.benchmark(_read(str(examples / case["example"])) if "example" in case else None, case)) for case in cases]
+
+
+def benchmark_markdown(answers: list[tuple[dict[str, Any], dict[str, Any]]]) -> str:
+    """Summary table, then every value outside its limit."""
+    def size(row: dict[str, Any], value: float) -> str:
+        return f"{value:.2g}{'' if row['unit'] == '1' else ' K'}" if row["absolute"] else f"{100 * value:.2g} %"
+
+    words = {"pass": "within limits", "gap": "known gap", "closed": "gap closed: remove the note", "fail": "**outside limits**"}
+    lines = ["| Case | Source | Values within limits | Largest share of the limit | Status |", "|---|---|---|---|---|"]
+    details = []
+    for case, answer in answers:
+        rows = answer["rows"]
+        inside = sum(r["status"] in ("pass", "closed") for r in rows)
+        used = max((abs(r["deviation"]) / r["tolerance"] for r in rows if r["deviation"] is not None), default=None)
+        lines.append(f"| {case['title']['en']} | {case['source']['kind']} | {inside} of {len(rows)} | "
+                     f"{'–' if used is None else f'{100 * used:.0f} %'} | {words[answer['status']]}{': ' + answer['error'] if answer['error'] else ''} |")
+        for r in rows:
+            if r["status"] != "pass":
+                unit = '' if r['unit'] == '1' else ' ' + r['unit']
+                name = " ".join(x for x in (r["model"], r["label"]["en"], r["quantity"]) if x)
+                value = "no answer" if r["value"] is None else f"{r['value']:.5g} instead of {r['reference']:.5g}{unit} ({size(r, r['deviation'])})"
+                details.append(f"- {case['title']['en']}, {name}: {value}, limit {size(r, r['tolerance'])}, {words[r['status']]}")
+    return "\n".join(lines + ([""] + details if details else []))
+
+
 def _change(text: str) -> tuple[str, float]:
     target, _, value = text.partition("=")
     try:
@@ -109,8 +142,14 @@ def main(argv: list[str] | None = None) -> int:
     solve.add_argument("-o", "--output", metavar="FILE", help="write the document with its results")
     solve.add_argument("--csv", metavar="FILE", help="write the stream table as CSV")
     solve.add_argument("-q", "--quiet", action="store_true", help="do not print the stream table")
+    bench = commands.add_parser("benchmark", help="compare the engine with the published values of the Validation Center")
+    bench.add_argument("folder", nargs="?", default="validation", help="folder with the *.case.json files (default: validation)")
     args = parser.parse_args(argv)
     try:
+        if args.command == "benchmark":
+            answers = run_benchmarks(args.folder)
+            print(benchmark_markdown(answers))
+            return int(any(answer["status"] == "fail" for _, answer in answers))
         doc = _read(args.file)
         for target, value in args.changes:
             set_input(doc, target, value)

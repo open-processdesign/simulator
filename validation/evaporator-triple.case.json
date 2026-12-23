@@ -1,0 +1,30 @@
+{
+  "id": "evaporator-triple",
+  "order": 62,
+  "group": "units",
+  "title": {"en": "Triple-effect evaporator for sugar", "tr": "Şeker çözeltisi için üç etkili buharlaştırıcı"},
+  "source": {"kind": "textbook", "text": "C. J. Geankoplis, Transport Processes and Unit Operations, example 8.5-1"},
+  "kind": "calculation",
+  "calculation": "evaporator",
+  "request": {
+    "feed": {"mass_flow": 6.3, "temperature": 299.85, "solute_fraction": 0.1},
+    "product_fraction": 0.5,
+    "steam_pressure": 205500.0,
+    "last_pressure": 13400.0,
+    "heat_transfer_coefficients": [3123.0, 1987.0, 1136.0],
+    "heat_capacity": [4190.0, -2350.0],
+    "boiling_point_rise": [1.78, 6.22]
+  },
+  "checks": [
+    {"label": {"en": "Area of each effect", "tr": "Her etkinin alanı"}, "path": "values.area", "reference": 105.0, "unit": "m2", "tolerance": 0.02},
+    {"label": {"en": "Steam", "tr": "Buhar"}, "path": "values.steam", "reference": 8936, "unit": "kg/h", "tolerance": 0.01},
+    {
+      "label": {"en": "Steam economy", "tr": "Buhar ekonomisi"},
+      "path": "values.steam_economy",
+      "reference": 2.03,
+      "unit": "1",
+      "tolerance": 0.01,
+      "relative": true
+    }
+  ]
+}

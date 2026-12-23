@@ -1,0 +1,201 @@
+{
+  "id": "iapws-if97",
+  "order": 30,
+  "group": "properties",
+  "title": {"en": "Steam tables: IAPWS-IF97 verification values", "tr": "Buhar tabloları: IAPWS-IF97 doğrulama değerleri"},
+  "source": {"kind": "standard", "text": "IAPWS R7-97(2012), Tables 5, 15, 33 and 42", "url": "https://iapws.org/technical-guidance/release/IF97-Rev"},
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "IF97",
+    "components": [{"id": "water", "name": "Water", "cas": "7732-18-5"}],
+    "thermo": {"package": "IAPWS97"},
+    "units": [
+      {"id": "F1", "type": "feed"},
+      {"id": "P1", "type": "product"},
+      {"id": "F2", "type": "feed"},
+      {"id": "P2", "type": "product"},
+      {"id": "F3", "type": "feed"},
+      {"id": "P3", "type": "product"},
+      {"id": "F4", "type": "feed"},
+      {"id": "P4", "type": "product"}
+    ],
+    "streams": [
+      {
+        "id": "S1",
+        "from": {"unit": "F1", "port": "out"},
+        "to": {"unit": "P1", "port": "in"},
+        "state": {
+          "temperature": {"value": 300, "unit": "K"},
+          "pressure": {"value": 3000000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"water": 1}
+        }
+      },
+      {
+        "id": "S2",
+        "from": {"unit": "F2", "port": "out"},
+        "to": {"unit": "P2", "port": "in"},
+        "state": {
+          "temperature": {"value": 700, "unit": "K"},
+          "pressure": {"value": 3500, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"water": 1}
+        }
+      },
+      {
+        "id": "S3",
+        "from": {"unit": "F3", "port": "out"},
+        "to": {"unit": "P3", "port": "in"},
+        "state": {
+          "temperature": {"value": 650, "unit": "K"},
+          "pressure": {"value": 25583701.8, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"water": 1}
+        }
+      },
+      {
+        "id": "S4",
+        "from": {"unit": "F4", "port": "out"},
+        "to": {"unit": "P4", "port": "in"},
+        "state": {
+          "temperature": {"value": 1500, "unit": "K"},
+          "pressure": {"value": 500000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"water": 1}
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {"en": "300 K, 3 MPa, enthalpy", "tr": "300 K, 3 MPa, entalpi"},
+      "path": "streams.S1.molar_enthalpy",
+      "per": "streams.S1.molar_mass",
+      "reference": 115.331273,
+      "unit": "kJ/kg",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "300 K, 3 MPa, entropy", "tr": "300 K, 3 MPa, entropi"},
+      "path": "streams.S1.molar_entropy",
+      "per": "streams.S1.molar_mass",
+      "reference": 0.392294792,
+      "unit": "kJ/(kg*K)",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "300 K, 3 MPa, specific volume", "tr": "300 K, 3 MPa, özgül hacim"},
+      "path": "streams.S1.volumetric_flow",
+      "per": "streams.S1.mass_flow",
+      "reference": 0.00100215168,
+      "unit": "m3/kg",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "300 K, 3 MPa, heat capacity", "tr": "300 K, 3 MPa, ısı kapasitesi"},
+      "path": "streams.S1.molar_heat_capacity",
+      "per": "streams.S1.molar_mass",
+      "reference": 4.17301218,
+      "unit": "kJ/(kg*K)",
+      "tolerance": 0.0005
+    },
+    {
+      "label": {"en": "700 K, 0.0035 MPa, enthalpy", "tr": "700 K, 0.0035 MPa, entalpi"},
+      "path": "streams.S2.molar_enthalpy",
+      "per": "streams.S2.molar_mass",
+      "reference": 3335.68375,
+      "unit": "kJ/kg",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "700 K, 0.0035 MPa, entropy", "tr": "700 K, 0.0035 MPa, entropi"},
+      "path": "streams.S2.molar_entropy",
+      "per": "streams.S2.molar_mass",
+      "reference": 10.1749996,
+      "unit": "kJ/(kg*K)",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "700 K, 0.0035 MPa, specific volume", "tr": "700 K, 0.0035 MPa, özgül hacim"},
+      "path": "streams.S2.volumetric_flow",
+      "per": "streams.S2.mass_flow",
+      "reference": 92.3015898,
+      "unit": "m3/kg",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "700 K, 0.0035 MPa, heat capacity", "tr": "700 K, 0.0035 MPa, ısı kapasitesi"},
+      "path": "streams.S2.molar_heat_capacity",
+      "per": "streams.S2.molar_mass",
+      "reference": 2.08141274,
+      "unit": "kJ/(kg*K)",
+      "tolerance": 0.0005
+    },
+    {
+      "label": {"en": "650 K, 25.5837 MPa, enthalpy", "tr": "650 K, 25.5837 MPa, entalpi"},
+      "path": "streams.S3.molar_enthalpy",
+      "per": "streams.S3.molar_mass",
+      "reference": 1863.43019,
+      "unit": "kJ/kg",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "650 K, 25.5837 MPa, entropy", "tr": "650 K, 25.5837 MPa, entropi"},
+      "path": "streams.S3.molar_entropy",
+      "per": "streams.S3.molar_mass",
+      "reference": 4.05427273,
+      "unit": "kJ/(kg*K)",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "650 K, 25.5837 MPa, specific volume", "tr": "650 K, 25.5837 MPa, özgül hacim"},
+      "path": "streams.S3.volumetric_flow",
+      "per": "streams.S3.mass_flow",
+      "reference": 0.002,
+      "unit": "m3/kg",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "650 K, 25.5837 MPa, heat capacity", "tr": "650 K, 25.5837 MPa, ısı kapasitesi"},
+      "path": "streams.S3.molar_heat_capacity",
+      "per": "streams.S3.molar_mass",
+      "reference": 13.8935717,
+      "unit": "kJ/(kg*K)",
+      "tolerance": 0.0005
+    },
+    {
+      "label": {"en": "1500 K, 0.5 MPa, enthalpy", "tr": "1500 K, 0.5 MPa, entalpi"},
+      "path": "streams.S4.molar_enthalpy",
+      "per": "streams.S4.molar_mass",
+      "reference": 5219.76855,
+      "unit": "kJ/kg",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "1500 K, 0.5 MPa, entropy", "tr": "1500 K, 0.5 MPa, entropi"},
+      "path": "streams.S4.molar_entropy",
+      "per": "streams.S4.molar_mass",
+      "reference": 9.65408875,
+      "unit": "kJ/(kg*K)",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "1500 K, 0.5 MPa, specific volume", "tr": "1500 K, 0.5 MPa, özgül hacim"},
+      "path": "streams.S4.volumetric_flow",
+      "per": "streams.S4.mass_flow",
+      "reference": 1.3845509,
+      "unit": "m3/kg",
+      "tolerance": 0.0001
+    },
+    {
+      "label": {"en": "1500 K, 0.5 MPa, heat capacity", "tr": "1500 K, 0.5 MPa, ısı kapasitesi"},
+      "path": "streams.S4.molar_heat_capacity",
+      "per": "streams.S4.molar_mass",
+      "reference": 2.61609445,
+      "unit": "kJ/(kg*K)",
+      "tolerance": 0.0005
+    }
+  ]
+}

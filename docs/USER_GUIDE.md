@@ -66,6 +66,7 @@ Calculations beside the flowsheet. Pick a tool on the left, fill in the form and
 - **Electrolyte solution:** salts, acids and bases in water. Gives pH, activity coefficients, boiling and freezing point and density, the solubility over temperature, and the solids that come out on cooling or evaporation. The flowsheet is not used.
 - **PID control loop:** describe a process by its gain, time constants and dead time, pick a tuning rule or type your own values, and read the stability margins and the response to a setpoint or load step.
 - **Utilities and cost:** steam, cooling and electricity for every duty with yearly cost and CO₂, and the cost of the equipment. A button copies the totals to the project economics in Results. **Carbon footprint** adds what you enter for the feeds, the utilities and burned or vented outlets, per kilogram of product.
+- **Reliability:** the Validation Center solves published cases (measurements, CHEMCAD, textbooks, steam tables) in your browser and shows the error of every value. Known gaps are explained.
 - **Learn:** short lessons: predict, check, compare.
 
 ## Units and language

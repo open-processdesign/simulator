@@ -8,6 +8,7 @@ import type { EngineIssue } from "@/engine/bootstrap";
 import { issueText } from "@/flowsheet/SidePanel";
 import { formatNumber } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
+import { propertyRows } from "@/results/streamProperties";
 import type { RunResults } from "@/state/RunProvider";
 
 export interface Units {
@@ -45,6 +46,8 @@ export function buildReport(doc: Flowsheet, results: RunResults, issues: EngineI
       [t(`flowsheet.specs.${f}`), units.unit(f), ...ids.map((id) => q(f, results.streams[id][f]?.value))]),
     [t("flowsheet.specs.vapor_fraction"), "–", ...ids.map((id) => frac(results.streams[id].vapor_fraction?.value))],
     ...doc.components.map((c) => [`x ${c.name}`, "–", ...ids.map((id) => frac(results.streams[id].mole_fractions?.[c.id]))]),
+    ...propertyRows(results.streams, doc.components).map((r) => [t(`properties.${r.key}`, { name: r.component?.name }),
+      r.quantity ? units.unit(r.quantity) : "–", ...ids.map((id) => (r.quantity ? q(r.quantity, r.value(id)) : frac(r.value(id))))]),
   ];
 
   const unitName = (name: string) =>

@@ -30,6 +30,7 @@ Eksik kalanları, her birine bağlantıyla gösterir. **Çalıştır**'a basın.
 
 ## 5. Sonuçlar
 - Akım tablosu, ünite sonuçları ve mesajlar; bir akıma veya mesaja tıklayınca tuvalde ilgili yere gider.
+- Akım tablosunda bileşimin altında kütle debisi, hacimsel debi, yoğunluk, entalpi, entropi, ısı kapasitesi, viskozite ve kütle kesirleri yer alır. Entalpi ve entropi, seçilen yöntemin kendi referans durumuna göredir; mutlak değerleri değil farkları karşılaştırın. Tire, özelliğin hesaplanamadığını gösterir; örneğin iki fazlı bir akımın viskozitesi.
 - Kolonlar ve piston akışlı reaktörler profilleri de gösterir (grafik ve tablo).
 - **Hesabı göster**, motorun bir üniteyi nasıl çözdüğünü adım adım gösterir: denklem, kullanılan sayılar ve sonuç, ders kitabı kaynaklarıyla. Flaşta K değerlerini ve Rachford–Rice iterasyonlarını görürsünüz. Flaş, ısıtıcı/soğutucu, karıştırıcı ve ayırıcı için var (referans motor).
 - **CSV dışa aktar** sonuçları Excel için kaydeder (Türkçede `;` ve ondalık virgül).

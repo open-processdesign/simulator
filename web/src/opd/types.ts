@@ -57,6 +57,20 @@ export interface StreamState {
   mole_fractions?: Record<string, number>;
 }
 
+/** Solved stream (T140): the state plus derived properties; one the engine cannot give is absent. */
+export interface StreamResult extends StreamState {
+  mass_flow?: Quantity;
+  volumetric_flow?: Quantity;
+  molar_mass?: Quantity;
+  density?: Quantity;
+  molar_enthalpy?: Quantity;
+  enthalpy_flow?: Quantity;
+  molar_entropy?: Quantity;
+  molar_heat_capacity?: Quantity;
+  viscosity?: Quantity;
+  mass_fractions?: Record<string, number>;
+}
+
 export interface Stream {
   id: string;
   label?: string;

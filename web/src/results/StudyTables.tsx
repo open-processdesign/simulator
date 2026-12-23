@@ -7,7 +7,7 @@ import { useUnits } from "@/units/UnitSetProvider";
 export function StudyTables({ study }: { study: StudyResults }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
-  const label = (v: StudyVariable) => `${v.id} · ${t(`flowsheet.specs.${v.field}`, { defaultValue: v.field })}`;
+  const label = (v: StudyVariable) => `${v.id} · ${t(`flowsheet.specs.${v.field}`, { defaultValue: t(`properties.${v.field}`, { defaultValue: v.field }) })}`;
   const quantity = (v: StudyVariable, q: Quantity) => {
     const unit = units.unit(v.field);
     return unit && unit !== "–"

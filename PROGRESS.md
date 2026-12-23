@@ -612,3 +612,9 @@ Template:
 - Tests: documentation only.
 - PR: T160.
 - Next / blockers: T161 starts as a working mock-up for the maintainer to look at before merging. T167 and T168 wait for his example images. T140–T142 (survey, PR #122) touch the same screens and stay separate tasks.
+
+## 2026-12-23 — Claude — T140A
+
+- Done: Derived stream properties from the reference engine, shown in the full stream table, CSV and report. The strip under the canvas is unchanged. The maintainer approved T140–T159; changes to the look still need his approval.
+- Tests: Water against the IF97 verification table, benzene liquid density, ideal-gas relations, saturated pure streams, flash duty from enthalpy flows, HDA. 417 engine and 121 web tests pass.
+- Next / blockers: T140B, T141 and T142 change panels that PR #124 redesigns, so they wait for it. Next: T146, T145, T147, T148 on the engine side.

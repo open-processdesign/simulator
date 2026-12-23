@@ -30,6 +30,7 @@ Shows what is still missing, with a link to each place. Press **Run**.
 
 ## 5. Results
 - Stream table, unit results and messages; click a stream or message to jump to it on the canvas.
+- Below the composition, the stream table lists mass flow, volumetric flow, density, enthalpy, entropy, heat capacity, viscosity and mass fractions. Enthalpy and entropy use the property method's own reference state, so compare differences, not absolute values. A dash means the property is not available, for example the viscosity of a two-phase stream.
 - Columns and plug-flow reactors also show profiles (charts and a table).
 - **Show the calculation** walks through how the engine solved a unit, step by step: the equation, the numbers it used and the result, with textbook sources. For a flash you see the K-values and the Rachford–Rice iterations. Available for flash, heater/cooler, mixer and splitter (reference engine).
 - **Export CSV** saves the results for Excel.

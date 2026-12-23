@@ -180,6 +180,18 @@ def assay_json(request_json: str) -> str:
     return json.dumps(assay(json.loads(request_json)))
 
 
+def safety(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Relief valve or storage tank for a stream of a solved document (see safety.py)."""
+    from . import safety as module
+
+    result = module.safety(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def safety_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(safety(json.loads(doc_json), json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

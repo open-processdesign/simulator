@@ -8,7 +8,7 @@ export const UNIT_SETS: UnitSet[] = ["SI", "METRIC", "ENGLISH"];
 export type Kind =
   | "temperature" | "temperature_difference" | "pressure" | "pressure_difference"
   | "molar_flow" | "power" | "ua" | "fraction" | "number" | "volume" | "time" | "molar_energy"
-  | "length" | "diameter" | "area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
+  | "length" | "diameter" | "area" | "orifice_area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
   | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "viscosity" | "amount" | "energy" | "percent"
   | "money" | "energy_price" | "emission";
 
@@ -43,6 +43,7 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   length: { SI: id("m", 3), METRIC: id("m", 3), ENGLISH: scale("ft", 3.280839895, 3) },
   diameter: { SI: id("m", 4), METRIC: scale("mm", 1e3, 2), ENGLISH: scale("in", 39.37007874, 3) },
   area: { SI: id("m²", 2), METRIC: id("m²", 2), ENGLISH: scale("ft²", 10.76391042, 1) },
+  orifice_area: { SI: id("m²", 6), METRIC: scale("mm²", 1e6, 0), ENGLISH: scale("in²", 1550.0031, 3) },
   htc: { SI: id("W/(m²·K)", 1), METRIC: id("W/(m²·K)", 1), ENGLISH: scale("Btu/(h·ft²·°F)", 0.1761101838, 2) },
   fouling: { SI: id("m²·K/W", 6), METRIC: id("m²·K/W", 6), ENGLISH: scale("h·ft²·°F/Btu", 5.678263341, 5) },
   velocity: { SI: id("m/s", 3), METRIC: id("m/s", 3), ENGLISH: scale("ft/s", 3.280839895, 3) },

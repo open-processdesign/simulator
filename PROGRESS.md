@@ -907,3 +907,9 @@ Template:
 - Done: Missing UNIFAC interactions come from UNIFAC 2.0 instead of zero, 140 more group assignments (D125).
 - Tests: Four cases with a gap against ChemSep's NRTL table, unchanged results without a gap, complete tables, groups by structure.
 - Next / blockers: T186.
+
+## 2026-12-23 — Claude — T186
+
+- Done: Checked correlation choices for every component, own equations per property, Property data tool (D126).
+- Tests: Vapour pressure at the boiling point, Perry's printed coefficients and values, unit factors, a flash with an entered equation, error messages, the tool.
+- Next / blockers: T187.

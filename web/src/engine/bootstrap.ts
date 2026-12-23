@@ -51,7 +51,7 @@ export interface OwnComponentRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty" | "heat_equipment" | "separation" | "solids" | "control";
+export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty" | "heat_equipment" | "separation" | "solids" | "control" | "properties";
 
 /** `label` is set for columns whose name is not one of the engine's own. */
 export interface Column { unit: string; values: (number | null)[]; label?: string }
@@ -73,6 +73,10 @@ export interface SpreadStatistics {
   unit: string; mean: number; deviation: number; low: number; median: number; high: number; correlation: (number | null)[];
 }
 
+export interface PropertySource {
+  property: string; kind: "user" | "data" | "estimate" | "missing"; source: string; T_min: number | null; T_max: number | null; value: number | null; unit: string;
+}
+
 /** Every calculation answers with `ok` and `issues`; the other parts depend on it. */
 export interface AnalysisResult {
   ok: boolean;
@@ -84,6 +88,8 @@ export interface AnalysisResult {
   species?: string[];
   fractions?: Record<"feed" | "permeate" | "retentate" | "recovery", (number | null)[]>;
   statistics?: SpreadStatistics[];
+  /** Correlation in use for every property of a component. */
+  properties?: PropertySource[];
   valve?: { letter: string; count: number; critical: boolean | null };
   roof?: "fixed" | "floating" | "pressure";
   /** Light component of a McCabe–Thiele diagram. */
@@ -188,6 +194,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       separation: runtime.separation_json as (doc: string, request: string) => string,
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
+      properties: runtime.properties_json as (doc: string, request: string) => string,
       safety: runtime.safety_json as (doc: string, request: string) => string,
       batch: runtime.batch_json as (doc: string, request: string) => string,
       regress: runtime.regress_json as (doc: string, request: string) => string,

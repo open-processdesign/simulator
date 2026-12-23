@@ -258,6 +258,18 @@ def uncertainty_json(doc_json: str, request_json: str) -> str:
     return json.dumps(uncertainty(json.loads(doc_json), json.loads(request_json)))
 
 
+def properties(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Property correlations of one component with their sources (see property_data.py)."""
+    from . import property_data
+
+    result = property_data.properties(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def properties_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(properties(json.loads(doc_json), json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

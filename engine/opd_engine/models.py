@@ -100,6 +100,34 @@ class UserProperties(_Strict):
         return self
 
 
+CorrelatedProperty = Literal[
+    "vapor_pressure", "heat_of_vaporization", "gas_heat_capacity", "liquid_heat_capacity", "liquid_density",
+    "liquid_viscosity", "gas_viscosity", "liquid_conductivity", "gas_conductivity", "surface_tension",
+]
+
+
+class PropertyCorrelation(_Strict):
+    """A temperature equation entered for one property (T186), see `adapters/correlations.py`.
+
+    factor × equation(T in K) is the property in SI units on a molar basis (Pa, J/mol, J/(mol·K),
+    mol/m³, Pa·s, W/(m·K), N/m). With coefficients for J/(kmol·K), factor is 0.001."""
+
+    property: CorrelatedProperty
+    equation: Literal["DIPPR100", "DIPPR101", "DIPPR102", "DIPPR104", "DIPPR105", "DIPPR106", "DIPPR107", "DIPPR114",
+                      "DIPPR116", "DIPPR127", "ANTOINE", "WAGNER25", "WAGNER36"]
+    coefficients: list[FiniteFloat] = Field(min_length=1, max_length=7)
+    factor: FiniteFloat = Field(default=1.0, gt=0)
+    T_min: FiniteFloat = Field(gt=0)
+    T_max: FiniteFloat = Field(gt=0)
+    reference: str | None = None
+
+    @model_validator(mode="after")
+    def ordered_range(self):
+        if self.T_max <= self.T_min:
+            raise ValueError("T_max must exceed T_min")
+        return self
+
+
 class Component(_Strict):
     id: Id
     name: str
@@ -107,6 +135,13 @@ class Component(_Strict):
     formula: str | None = None
     petroleum: PetroleumProperties | None = None
     user: UserProperties | None = None
+    correlations: list[PropertyCorrelation] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def one_equation_per_property(self):
+        if len({c.property for c in self.correlations}) != len(self.correlations):
+            raise ValueError("only one correlation per property")
+        return self
 
     @model_validator(mode="after")
     def one_kind(self):

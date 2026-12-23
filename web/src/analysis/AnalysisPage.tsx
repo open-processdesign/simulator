@@ -11,6 +11,7 @@ import { LiquidLiquid } from "./LiquidLiquid";
 import { McCabeThiele } from "./McCabeThiele";
 import { PhaseDiagram } from "./PhaseDiagram";
 import { PhaseEnvelope } from "./PhaseEnvelope";
+import { PropertyData } from "./PropertyData";
 import { RegressionTool } from "./RegressionTool";
 import { ResidueCurves } from "./ResidueCurves";
 import { ReliefValve, StorageTank } from "./SafetyTools";
@@ -21,9 +22,9 @@ import { Crystallizer, Cyclone, Dryer, Filter } from "./SolidsTools";
 import { PidLoop } from "./ControlTool";
 import { Uncertainty } from "./Uncertainty";
 
-/** Calculations beside the flowsheet (T141, T143B, T144B, T150B–T154B, T155B–T158B, T159A, T159B–F, T159I): a list of tools, inputs, then the result. */
+/** Calculations beside the flowsheet (T141, T143B, T144B, T150B–T154B, T155B–T158B, T159A, T159B–F, T159I, T186): a list of tools, inputs, then the result. */
 const GROUPS = [
-  { key: "mixture", tools: { phase: PhaseDiagram, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, assay: AssayTool } },
+  { key: "mixture", tools: { phase: PhaseDiagram, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, properties: PropertyData, assay: AssayTool } },
   { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank } },
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },

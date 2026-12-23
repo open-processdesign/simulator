@@ -1,6 +1,6 @@
 import { unitDef } from "@/flowsheet/catalog";
 import { pasteUnits, type Clip } from "./clipboard";
-import { makeId, type BinaryParameter, type Component, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type Quantity, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
+import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
 type Endpoint = { unit: string; port: string };
@@ -11,6 +11,8 @@ export type FlowsheetAction =
   | { type: "add_cuts"; components: Component[]; fractions: Record<string, number>; stream?: string }
   /** A component with entered or estimated constants; an id replaces that component's data. */
   | { type: "set_own_component"; id?: string; name: string; formula?: string; user: UserProperties }
+  /** The equation of one property; null returns to the database or estimate. */
+  | { type: "set_correlation"; id: string; property: CorrelatedProperty; correlation: PropertyCorrelation | null }
   | { type: "remove_component"; id: string }
   /** `henry` also sets the dissolved gases. */
   | { type: "set_package"; package: ThermoPackage; henry?: string[] }
@@ -50,6 +52,15 @@ export type FlowsheetAction =
 export function nextId(prefix: string, taken: Iterable<string>, separator = "-"): string {
   const used = new Set(taken);
   for (let n = 1; ; n++) if (!used.has(`${prefix}${separator}${n}`)) return `${prefix}${separator}${n}`;
+}
+
+export function withCorrelation(doc: Flowsheet, id: string, property: CorrelatedProperty, correlation: PropertyCorrelation | null): Flowsheet {
+  return { ...doc, components: doc.components.map((c) => {
+    if (c.id !== id) return c;
+    const { correlations = [], ...rest } = c;
+    const next = [...correlations.filter((e) => e.property !== property), ...(correlation ? [correlation] : [])];
+    return next.length ? { ...rest, correlations: next } : rest;
+  }) };
 }
 
 /** Can a stream go from `from` to `to`? (outlet → inlet, both free, different units) */
@@ -103,9 +114,11 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
     case "set_own_component": {
       const { name, formula, user } = action;
       const data = { name, ...(formula ? { formula } : {}), user };
-      if (action.id) return { ...doc, components: doc.components.map((c) => (c.id === action.id ? { id: c.id, ...data } : c)) };
+      if (action.id) return { ...doc, components: doc.components.map((c) => (c.id === action.id ? { id: c.id, ...data, ...(c.correlations ? { correlations: c.correlations } : {}) } : c)) };
       return { ...doc, components: [...doc.components, { id: makeId(name, doc.components.map((c) => c.id)), ...data }] };
     }
+    case "set_correlation":
+      return withCorrelation(doc, action.id, action.property, action.correlation);
     case "remove_component": {
       const { id } = action;
       return {

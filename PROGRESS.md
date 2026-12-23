@@ -828,3 +828,9 @@ Template:
 - Done: Estimated NRTL, Wilson and UNIQUAC parameters for pairs without a table entry (D121), from the other ChemSep tables, Dortmund UNIFAC or UNIFAC. Marked in the Thermodynamics table and in one run note.
 - Tests: Three published azeotropes with each model, our formulas against `thermo`, order of the sources, two liquids for benzene and water.
 - Next / blockers: T182.
+
+## 2026-12-23 — Claude — T182
+
+- Done: CSV files for the regression view (columns by name, units, decimal commas) and the consistency test of Van Ness (D122).
+- Tests: Headings, units, missing y, messages for bad files, the form filled from a file; published and generated data get index 1, a shifted y is found.
+- Next / blockers: T183.

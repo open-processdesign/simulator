@@ -16,6 +16,9 @@ enter the same way, through the total pressure, so no iteration on temperature i
 Fitted: NRTL b_ij, b_ji (α fixed); WILSON and UNIQUAC b_ij, b_ji; PR and SRK k_ij. The answer
 holds the parameters as document entries with source "regression", their standard errors and the
 deviations per point. The document is not changed.
+
+Measured y also allow the direct test of thermodynamic consistency (Van Ness, Pure Appl. Chem. 67
+(1995) 859, with the index of its Table 1). See `_consistency`.
 """
 
 from __future__ import annotations
@@ -38,6 +41,8 @@ _STARTS = {
     "kij": [(0.0,)],
 }
 _LIMITS = {"kij": 0.9}
+_TEST_POINTS = 6  # fewer points with y do not support a consistency test
+_POOR_INDEX = 6  # rms above 0.125
 
 
 def _points(data: Any) -> list[tuple[float, float, float, float | None]]:
@@ -73,6 +78,46 @@ def _bubble(th: _Thermo, T: float, x: float) -> tuple[float, float]:
     liquid = th.flasher.liquid.to(T=T, P=1e5, zs=[z, 1 - z])
     partial = [zi * g * p for zi, g, p in zip((z, 1 - z), liquid.gammas(), liquid.Psats())]
     return sum(partial), partial[0] / sum(partial)
+
+
+def _consistency(pair: Flowsheet, points: list[tuple[float, float, float, float | None]]) -> dict[str, float] | None:
+    """Direct test: root mean square of δln(γ1/γ2) and its index from 1 (best) to 10 (worst).
+
+    The activity coefficients follow from the data through modified Raoult's law. A polynomial fitted
+    to their excess Gibbs energy alone gives ln(γ1/γ2) by the Gibbs–Duhem equation; the measured ratio
+    must scatter about it. No activity model takes part. The heat of mixing is neglected for data at
+    constant pressure. Pure points of the data correct the vapour pressures.
+    """
+    import numpy as np
+
+    usable = [p for p in points if p[3] is not None and 0 < p[2] < 1 and 0 < p[3] < 1]
+    if len(usable) < _TEST_POINTS:
+        return None
+    ideal = _Thermo(pair.model_copy(update={"thermo": pair.thermo.model_copy(
+        update={"package": "IDEAL", "binary_parameters": []})}))
+
+    def saturation(T: float) -> Any:
+        return np.array(ideal.flasher.liquid.to(T=T, P=1e5, zs=[0.5, 0.5]).Psats())
+
+    correction = np.ones(2)
+    for k, pure in enumerate((1.0, 0.0)):
+        ratios = [P / saturation(T)[k] for T, P, x, _ in points if x == pure]
+        if ratios:
+            correction[k] = np.mean(ratios)
+    x = np.array([p[2] for p in usable])
+    logs = np.array([np.log([y * P / (x1 * Ps[0]), (1 - y) * P / ((1 - x1) * Ps[1])])
+                     for T, P, x1, y in usable for Ps in [saturation(T) * correction]])
+    if not np.all(np.isfinite(logs)):
+        return None
+    excess = x * logs[:, 0] + (1 - x) * logs[:, 1]
+    # Redlich–Kister: G/RT = x1 x2 Σ a_k (x1 − x2)^k
+    basis = np.polynomial.Polynomial([0, 1, -1])
+    terms = [basis * np.polynomial.Polynomial([-1, 2]) ** k for k in range(min(4, len(usable) // 3))]
+    # Divided by x1 x2 the fit would follow the noise at the ends, so the energy itself is fitted.
+    coefficients = np.linalg.lstsq(np.column_stack([t(x) for t in terms]), excess, rcond=None)[0]
+    ratio = sum(a * t.deriv()(x) for a, t in zip(coefficients, terms))
+    rms = float(np.sqrt(np.mean((logs[:, 0] - logs[:, 1] - ratio) ** 2)))
+    return {"rms": rms, "index": min(10, max(1, math.ceil(rms / 0.025)))}
 
 
 def _fit(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
@@ -145,6 +190,9 @@ def _fit(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
     y_dev = [abs(c[1] - p[3]) for c, p in zip(calculated, points) if p[3] is not None]
     if sum(P_dev) / len(P_dev) > 0.05:
         issues.append(_issue(Severity.WARNING, "regression_poor_fit", percent=round(100 * sum(P_dev) / len(P_dev), 1)))
+    consistency = _consistency(pair, points)
+    if consistency and consistency["index"] >= _POOR_INDEX:
+        issues.append(_issue(Severity.WARNING, "regression_inconsistent", index=consistency["index"]))
     pairs = [(i, j), (j, i)][:n_parameters]
     return {
         "parameters": [p.model_dump(exclude_none=True) for p in fixed]
@@ -152,6 +200,7 @@ def _fit(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
         "standard_errors": [{"i": a, "j": b, "name": name, "value": e} for (a, b), e in zip(pairs, errors)],
         "pressure_deviation": sum(P_dev) / len(P_dev),
         "vapor_deviation": sum(y_dev) / len(y_dev) if y_dev else None,
+        "consistency": consistency,
         "columns": {
             "temperature": {"unit": "K", "values": [p[0] for p in points]},
             "x": {"unit": "1", "values": [p[2] for p in points]},

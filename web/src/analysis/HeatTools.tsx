@@ -5,7 +5,9 @@ import type { AnalysisResult } from "@/engine/bootstrap";
 import type { Unit } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
-import { Choice, KeyFigures, ToolLayout, useCalculation } from "./shared";
+import { useUnits } from "@/units/UnitSetProvider";
+import { Grid, useShow } from "./CostTools";
+import { Card, Choice, KeyFigures, ToolLayout, useCalculation } from "./shared";
 
 const FUELS = ["methane", "ethane", "propane", "hydrogen"];
 
@@ -105,5 +107,65 @@ export function FiredHeater() {
         </>
       )}
     </ToolLayout>
+  );
+}
+
+const PLATE: [key: string, kind: string][] = [["chevron_angle", "number"], ["plate_width", "length"], ["plate_length", "length"],
+  ["corrugation_depth", "diameter"], ["corrugation_pitch", "diameter"], ["plate_thickness", "diameter"], ["wall_conductivity", "conductivity"],
+  ["port_diameter", "diameter"], ["fouling_hot", "fouling"], ["fouling_cold", "fouling"], ["max_pressure_drop", "pressure_difference"]];
+const SIDE: [key: string, kind: string, digits?: number][] = [["channels", "number", 0], ["mass_flow", "mass_flow"], ["velocity", "velocity"],
+  ["reynolds", "number", 0], ["coefficient", "htc"], ["port_velocity", "velocity"], ["channel_pressure_drop", "pressure_difference"],
+  ["port_pressure_drop", "pressure_difference"], ["pressure_drop", "pressure_difference"]];
+
+/** Chevron plates for a solved two-stream exchanger: number, area and pressure drops (T209). */
+export function PlateExchanger() {
+  const { t } = useTranslation();
+  const { doc } = useFlowsheet();
+  const { run: solve, stale } = useRun();
+  const { outcome, run, ready } = useCalculation("plate_exchanger");
+  const results = solve.state === "done" && !stale ? solve.results : null;
+  const units = doc.units.filter((u) => u.type === "heat_exchanger" && results?.units?.[u.id]?.duty);
+  const [chosen, setChosen] = useState("");
+  const unit = units.find((u) => u.id === chosen)?.id ?? units[0]?.id ?? "";
+  const [f, setF] = useState<Record<string, number>>({ chevron_angle: 45, plate_width: 0.5, plate_length: 1.5, corrugation_depth: 0.003,
+    corrugation_pitch: 0.01, plate_thickness: 0.0006, wall_conductivity: 16, port_diameter: 0.1, fouling_hot: 0, fouling_cold: 0, max_pressure_drop: 1e5 });
+  const [plates, setPlates] = useState<number | undefined>(undefined);
+  const blocked = !results ? t("analysis.hydraulics.need_run") : unit ? undefined : t("analysis.plate.no_exchanger");
+  return (
+    <ToolLayout outcome={outcome} ready={ready} blocked={blocked}
+      onRun={() => void run({ ...doc, results }, { unit, ...f, ...(plates === undefined ? {} : { plates }) })}
+      inputs={<>
+        <Choice label={t("analysis.plate.unit")} value={unit} onChange={setChosen} options={units.map((u) => ({ value: u.id, label: u.label ? `${u.id} · ${u.label}` : u.id }))} />
+        {PLATE.map(([key, kind]) => (
+          <QuantityField key={key} label={t(`analysis.plate.${key}`)} name={kind} value={f[key]} onCommit={(v) => v !== null && setF({ ...f, [key]: v })} />
+        ))}
+        <QuantityField label={t("analysis.plate.plates_given")} name="number" value={plates} onCommit={(v) => setPlates(v === null ? undefined : Math.round(v))} />
+        <p className="text-xs text-subtle">{t("analysis.plate.help")}</p>
+      </>}>
+      {(r) => (
+        <>
+          <KeyFigures items={figures(r, t, "plate", [
+            ["plates", "number", 0], ["area", "area", 1], ["u_overall", "htc", 0], ["duty", "power"], ["overdesign", "fraction", 2],
+            ["mean_temperature_difference", "temperature_difference", 1], ["minimum_approach", "temperature_difference", 1], ["hydraulic_diameter", "diameter", 2],
+          ])} />
+          <Card title={t("analysis.plate.sides")}>
+            <SideTable result={r} />
+          </Card>
+          <p className="text-xs text-subtle">{t("analysis.plate.note")}</p>
+        </>
+      )}
+    </ToolLayout>
+  );
+}
+
+function SideTable({ result }: { result: AnalysisResult }) {
+  const { t } = useTranslation();
+  const show = useShow();
+  const units = useUnits();
+  const sides = result.sides!;
+  return (
+    <Grid headers={["", "", t("analysis.plate.hot"), t("analysis.plate.cold")]}
+      rows={SIDE.map(([key, kind, digits]) => ({ key, cells: [t(`analysis.plate.${key}`), kind === "number" ? "" : units.unit(kind),
+        show(kind, sides.hot[key]?.value, digits), show(kind, sides.cold[key]?.value, digits)] }))} />
   );
 }

@@ -388,3 +388,27 @@ def test_balance_rejects_missing_stream_and_nonfinite_power():
     result = exergy_balance(doc, {})
     assert not result["ok"] and result["issues"][-1]["code"] == "missing_spec"
     json.dumps(result, allow_nan=False)
+
+
+def test_the_app_gets_the_balance_and_the_stream_exergy_in_one_answer():
+    """T251, T252 in the app: the runtime answer repeats the engine's balance and stream values."""
+    from opd_engine.runtime import exergy_json
+
+    path = Path(__file__).resolve().parents[2] / "examples" / "benzene-toluene-column.opd.json"
+    solved = simulate(json.loads(path.read_text(encoding="utf-8")))
+    doc = solved["document"]
+    request = {"outlets": {"PROD-2": "loss"}, "heat_temperatures": {"T-1": {"condenser_duty": 300, "reboiler_duty": 500}}}
+    answer = json.loads(exergy_json(json.dumps(doc), json.dumps(request)))
+    assert answer["ok"] is True
+    balance = exergy_balance(doc, request)
+    for key in ("complete", "units", "outlets", "totals"):
+        assert answer["exergy"][key] == json.loads(json.dumps(balance[key]))
+    streams = exergy(doc, {})["streams"]
+    assert set(answer["exergy"]["streams"]) == set(streams)
+    for sid, values in answer["exergy"]["streams"].items():
+        assert "chemical_components" not in values
+        assert values["total"] == streams[sid]["total"]
+    bad = json.loads(exergy_json(json.dumps(doc), json.dumps({"outlets": {"PROD-2": "vented"}})))
+    assert bad["ok"] is False and bad["issues"][-1]["code"] == "invalid_option"
+    unsolved = json.loads(exergy_json(json.dumps({**doc, "results": None}), "{}"))
+    assert unsolved["ok"] is False and unsolved["issues"][0]["code"] == "utilities_need_results"

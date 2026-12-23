@@ -142,7 +142,7 @@ def _control(request: dict[str, Any]) -> dict[str, Any]:
     step, load = _signed(request, "setpoint_step", 1.0), _signed(request, "load_step", 0.0)
     limit = _optional(request, "output_limit", math.inf, math.inf) or math.inf
     slow = max(t1 + t2 + dead, 0.0 if math.isinf(ti) else ti)
-    end = _optional(request, "duration", 0.0, math.inf) or 12 * slow * (2 if load else 1)
+    end = _optional(request, "duration", 0.0, math.inf) or (4 * slow + 15 * dead) * (2 if load else 1)
 
     fast = min(x for x in (t1, t2 or t1, dead or t1, td / 10 or t1, t1 / max(abs(kc * gain), 1e-9)) if x > 0)
     n = int(min(max(end / fast * 20, 2000), _STEPS_MAX))

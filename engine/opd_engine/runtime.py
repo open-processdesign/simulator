@@ -120,6 +120,18 @@ def batch_json(doc_json: str, request_json: str) -> str:
     return json.dumps(batch(json.loads(doc_json), json.loads(request_json)))
 
 
+def utilities(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Utility use, annual cost and CO2 of a solved document (see utilities.py)."""
+    from . import utilities as module
+
+    result = module.utilities(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def utilities_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(utilities(json.loads(doc_json), json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

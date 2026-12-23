@@ -161,7 +161,9 @@ Visual redesign tasks are kept separately, from T160.
 | T151A | **Batch calculations.** Batch reactor (isothermal or with a duty, constant volume or pressure) and simple batch distillation, as an engine call. A batch rectifier can follow later. | T148A | done (Claude) |
 | T151B | **Batch view.** Inputs and time profiles in the app. New view, so it needs the maintainer's approval. | T143B, T151A | todo |
 | T152 | **Ternary diagrams.** Liquid–liquid binodal curve with tie lines and extraction stages; residue curve maps with azeotropes. | T143 | todo |
-| T153 | **Utilities.** Assign steam, cooling water, refrigeration and power to unit duties by temperature level; consumption, annual cost and CO₂ with editable prices and factors. | – | todo |
+| T153 | **Utilities.** Split into T153A and T153B. | – | wip (Claude) |
+| T153A | **Utility calculation.** Steam, fired heat, cooling water, refrigeration and electricity for the unit duties by temperature level; consumption, annual cost and CO₂ with editable prices and factors, as an engine call. | – | done (Claude) |
+| T153B | **Utility table in the app.** Results section with editable prices. New section, so it needs the maintainer's approval. | T153A | todo |
 | T154 | **More equipment costs.** Vessels, columns with internals, compressors, heaters and reactors, with material and pressure factors, continuing T119. | T118, T119 | todo |
 | T155 | **Optimiser and formulas.** Minimise or maximise a result within bounds; formula blocks that calculate one input or indicator from others. | T141 | todo |
 | T156 | **Column hydraulics.** Tray flooding and weeping, packing capacity and pressure drop for the solved stage flows. | T118 | todo |

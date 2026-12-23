@@ -289,3 +289,15 @@ def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, A
 
 def validate_json(doc_json: str, engine: str = "reference") -> str:
     return json.dumps(validate(json.loads(doc_json), engine))
+
+
+def electrolytes(request: dict[str, Any]) -> dict[str, Any]:
+    """Salts, acids and bases in water: state and curves (see electrolytes.py)."""
+    from . import electrolytes as module
+
+    result = module.electrolytes(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def electrolytes_json(request_json: str) -> str:
+    return json.dumps(electrolytes(json.loads(request_json)))

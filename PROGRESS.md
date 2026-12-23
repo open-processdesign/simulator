@@ -920,14 +920,20 @@ Template:
 - Tests: Four cases with a gap against ChemSep's NRTL table, unchanged results without a gap, complete tables, groups by structure.
 - Next / blockers: T186.
 
+## Engineering backlog — ChatGPT
+
+- Done: Record the maintainer's engineering proposals in TASKS.md, preserving prior assignments and linking overlapping work.
+- Checks: Review task identifiers, dependencies and proposal coverage. Documentation only.
+- Next / blockers: Review priorities and merge the backlog. Implementation and external data rights remain separate tasks.
+
 ## 2026-12-23 — Claude — T186
 
 - Done: Checked correlation choices for every component, own equations per property, Property data tool (D126).
 - Tests: Vapour pressure at the boiling point, Perry's printed coefficients and values, unit factors, a flash with an entered equation, error messages, the tool.
 - Next / blockers: T187.
 
-## Engineering backlog — ChatGPT
+## 2026-12-23 — Claude — T187
 
-- Done: Record the maintainer's engineering proposals in TASKS.md, preserving prior assignments and linking overlapping work.
-- Checks: Review task identifiers, dependencies and proposal coverage. Documentation only.
-- Next / blockers: Review priorities and merge the backlog. Implementation and external data rights remain separate tasks.
+- Done: Pitzer's model with speciation and precipitation, 77 ion pairs, 60 salts, data of 24 ions, Electrolyte solution tool (D127).
+- Tests: Activity coefficients of Robinson and Stokes, handbook solubilities, freezing and boiling points, a NIST pH buffer, the order of salts from evaporating seawater, Gibbs–Duhem, balances.
+- Next / blockers: T188.

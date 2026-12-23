@@ -244,7 +244,8 @@ Open data only: every table states its source and licence. New panels need the m
 | T184 | **Formation data.** Missing enthalpies and Gibbs energies of formation, measured or estimated, with their source. | – | done (Claude) |
 | T185 | **UNIFAC gaps.** Missing groups of components and missing interactions between groups, original and Dortmund. | – | done (Claude) |
 | T186 | **Property correlations.** Equations of the DIPPR type for vapour pressure, heat capacity, density, viscosity and the rest, from open tables or entered. | T149A | done (Claude) |
-| T187 | **Electrolytes.** Ion database and an activity model for salt solutions (was T159G). | – | todo (Claude) |
+| T187 | **Electrolytes.** Ion database and an activity model for salt solutions (was T159G): pH, solubility, cooling, evaporation. | – | done (Claude) |
+| T187B | **Electrolytes on the flowsheet.** A property method for streams with dissolved salts and solids (evaporators, crystallisers). | T187, T159B2 | todo |
 | T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). | T180 | todo (Claude) |
 
 ## Engineering backlog requested by the maintainer (T189–T321)
@@ -267,7 +268,7 @@ For every reference dataset, record units, source, redistribution rights, versio
 | T194 | Solid–liquid equilibria and solubility curves. | T159B2 | todo |
 | T195 | Gas hydrate equilibrium boundary and validity limits. | – | todo |
 | T196 | Extend phase envelopes to critical loci and branch tracking. | T143 | todo |
-| T197 | Electrolyte NRTL and Pitzer extensions with speciation benchmarks. | T187 | todo |
+| T197 | Electrolyte NRTL and additional Pitzer speciation benchmarks. | T187 | todo |
 | T198 | Binary diffusion coefficients with units and applicability ranges. | T309 | todo |
 | T199 | Compare property models on the same inputs with phase and duty differences. | T180, T181 | todo |
 

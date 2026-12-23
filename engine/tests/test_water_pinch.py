@@ -31,7 +31,10 @@ def test_wang_and_smith_example_one():
 
 
 def test_fresh_water_with_a_contaminant():
-    r = water_pinch({"operations": EXAMPLE, "fresh_concentration": 20 * PPM})["values"]
+    result = water_pinch({"operations": EXAMPLE, "fresh_concentration": 20 * PPM})
+    r = result["values"]
+    # Operation 1 needs clean water at its inlet.
+    assert [(i["code"], i["target"]["id"]) for i in result["issues"]] == [("water_pinch_fresh_above_inlet", "1")]
     # Cumulative load at 100 ppm is 9 kg/h: f = 9 kg/h / 80 ppm.
     assert r["fresh_water"]["value"] == pytest.approx(9 / 3600 / (80 * PPM))
 

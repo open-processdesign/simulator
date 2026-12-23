@@ -37,7 +37,7 @@ Vibration (screening; TEMA section 6 and Pettigrew and Taylor, J. Fluids Struct.
 - Natural frequency of a pinned span, f_n = (π/2L²) √(EI/m); m holds the tube, the tube-side fluid
   and the hydrodynamic mass C_m ρ π d_o²/4, C_m = ((D_e/d)² + 1)/((D_e/d)² − 1) with
   D_e/d = (1 + P/2)P triangular and (1.07 + 0.56 P)P square, P = p/d_o (Blevins, *Flow-Induced
-  Vibration*, 2nd ed., 1990, table 2-?). Spans: the baffle spacing for tubes in crossflow, twice
+  Vibration*, 2nd ed., 1990). Spans: the baffle spacing for tubes in crossflow, twice
   it for tubes in the windows (supported at every second baffle).
 - Fluid-elastic instability (Connors): V_c = K f_n d_o √(2π ζ m / ρ d_o²); a warning when the
   crossflow gap velocity exceeds `instability_margin` × V_c.

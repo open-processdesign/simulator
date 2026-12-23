@@ -9,8 +9,11 @@
 Variables are the mass flow of every stream and the heat and work each unit takes in (duty plus
 power). Each unit other than feeds and products gives a mass balance, Σ in − Σ out = 0, and with
 `energy` an energy balance, Σ h m in − Σ h m out + q = 0, with the specific enthalpy h of each
-stream fixed at the value of the last run (so the balances stay linear). A unit whose run has
-neither duty nor power is adiabatic (q = 0).
+stream fixed at the value of the last run (so the balances stay linear). A unit is adiabatic (q = 0)
+when its run reports neither duty nor power and its enthalpies close; otherwise q is unknown. That
+covers columns, whose q is reboiler plus condenser, and reactors, whose q includes the heat of
+reaction because the enthalpies hold no formation part. A unit with a stream of unknown enthalpy
+has no energy balance.
 
 Linear reconciliation with unmeasured variables by the projection of Crowe, Garcia Campos and
 Hrymak, AIChE J. 29 (1983) 881; tests after Narasimhan and Jordache, *Data Reconciliation and Gross
@@ -68,8 +71,6 @@ def _calculate(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     measured = _measure(request.get("measurements"), set(streams), "measurements")
     nodes = [u for u, kind in kinds.items() if kind not in ("feed", "product")]
     unit_results = results.get("units") or {}
-    open_units = [u for u in nodes if any(k in (unit_results.get(u) or {}) for k in ("duty", "power"))]
-    duties = _measure(request.get("duties"), set(open_units), "duties")
     if len(measured) < 1:
         raise DiagramError("reconcile_need_measurements")
     energy = bool(request.get("energy", True))
@@ -83,20 +84,32 @@ def _calculate(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         mass, enthalpy = (state.get("mass_flow") or {}).get("value"), (state.get("enthalpy_flow") or {}).get("value")
         if mass is None:
             raise DiagramError("reconcile_need_results")
-        specific[sid] = enthalpy / mass if enthalpy is not None and mass else 0.0
+        specific[sid] = 0.0 if not mass else None if enthalpy is None else enthalpy / mass
+
+    def adiabatic(unit: str) -> bool:
+        if any(k in (unit_results.get(unit) or {}) for k in ("duty", "power")):
+            return False
+        heats = [(1 if s["to"]["unit"] == unit else -1) * specific[s["id"]] * flows[s["id"]]["mass_flow"]["value"]
+                 for s in doc["streams"] if unit in (s["to"]["unit"], s["from"]["unit"]) and specific[s["id"]] is not None]
+        return abs(math.fsum(heats)) <= 1e-5 * max(map(abs, heats), default=0.0)
+
+    open_units = [u for u in nodes if not adiabatic(u)]
+    duties = _measure(request.get("duties"), set(open_units), "duties")
     variables = [("stream", s) for s in streams] + ([("unit", u) for u in open_units] if energy else [])
     index = {v: k for k, v in enumerate(variables)}
     rows = []
     for u in nodes:
         mass_row, energy_row = np.zeros(len(variables)), np.zeros(len(variables))
+        known = True
         for s in doc["streams"]:
             sign = 1.0 if s["to"]["unit"] == u else -1.0 if s["from"]["unit"] == u else 0.0
             if sign:
+                known = known and specific[s["id"]] is not None
                 mass_row[index[("stream", s["id"])]] += sign
-                energy_row[index[("stream", s["id"])]] += sign * specific[s["id"]]
+                energy_row[index[("stream", s["id"])]] += sign * (specific[s["id"]] or 0.0)
         if np.any(mass_row):
             rows.append(mass_row)
-        if energy:
+        if energy and known:
             if u in open_units:
                 energy_row[index[("unit", u)]] = 1.0
             # Scale the energy rows by a typical specific enthalpy so both kinds weigh alike.

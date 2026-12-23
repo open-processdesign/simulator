@@ -105,6 +105,22 @@ def test_a_solved_plant_measured_exactly_needs_no_adjustment():
     assert out["ok"]
 
 
+@pytest.mark.parametrize("example", ["benzene-toluene-rigorous-column", "ethane-cracking-pfr", "hda-benzene-plant-template"])
+def test_columns_and_reactors_are_not_taken_as_adiabatic(example):
+    """The heat of a column or a reaction is unknown, not zero: exact measurements stay as they are."""
+    pytest.importorskip("thermo")
+    from opd_engine.runtime import simulate
+
+    doc = simulate(json.loads((Path(__file__).parents[2] / "examples" / f"{example}.opd.json").read_text()))["document"]
+    flows = {s: r["mass_flow"]["value"] for s, r in doc["results"]["streams"].items() if r["mass_flow"]["value"] > 0}
+    result = ok(doc, measurements={s: {"value": f, "sigma": 0.02 * f} for s, f in flows.items()})
+    assert result["values"]["global_test"]["value"] < 1e-3
+    if example.startswith("benzene"):
+        column = doc["results"]["units"]["T-1"]
+        heat = {e["id"]: e["estimate"]["value"] for e in result["reconciliation"]["unmeasured"]}["T-1"]
+        assert heat == pytest.approx(column["condenser_duty"]["value"] + column["reboiler_duty"]["value"], rel=1e-3)
+
+
 @pytest.mark.parametrize("request_, code", [
     ({}, "reconcile_need_measurements"),
     ({"measurements": {"S9": {"value": 1, "sigma": 1}}}, "invalid_option"),

@@ -139,8 +139,8 @@ def cooling_tower(request: dict[str, Any]) -> dict[str, Any]:
         G = L / lg
         heat = L * _CP * (T_hot - T_cold)  # kW
         h_out = h_in + heat / G
-        # Leaving air: saturated at the temperature whose saturated enthalpy is h_out.
-        T_out = brentq(lambda T: saturated_enthalpy(T, P) - h_out, 250.0, 373.0, xtol=1e-10)
+        # Leaving air: saturated at the temperature whose saturated enthalpy is h_out, always below the hot water.
+        T_out = brentq(lambda T: saturated_enthalpy(T, P) - h_out, 250.0, T_hot, xtol=1e-10)
         W_out = saturation_ratio(T_out, P)
         evaporation = G * (W_out - W_in)
         drift_loss = drift * L

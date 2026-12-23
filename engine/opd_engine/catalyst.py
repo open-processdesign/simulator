@@ -11,7 +11,8 @@
 
 Decay laws, separable, da/dt = −k_d a^n with a(0) = 1 (Levenspiel, *Chemical Reaction Engineering*,
 3rd ed., ch. 21; Fogler, *Elements of Chemical Reaction Engineering*, ch. 10):
-- n = 1: a = exp(−k_d t); n = 2: a = 1/(1 + k_d t); otherwise a = [1 + (n − 1) k_d t]^(1/(1−n)).
+- n = 1: a = exp(−k_d t); n = 2: a = 1/(1 + k_d t); otherwise a = [1 + (n − 1) k_d t]^(1/(1−n)),
+  which for n < 1 reaches zero at t = 1/((1 − n) k_d) and stays there.
 - k_d = A exp(−E/RT) when given in Arrhenius form.
 
 Reactor: a first-order reaction in plug flow with the rate scaled by the activity,
@@ -50,7 +51,8 @@ def _number(table: dict[str, Any], name: str, default: float | None = None, low:
 def activity(t: float, rate: float, order: float) -> float:
     if order == 1:
         return math.exp(-rate * t)
-    return (1 + (order - 1) * rate * t) ** (1 / (1 - order))
+    base = 1 + (order - 1) * rate * t
+    return base ** (1 / (1 - order)) if base > 0 else 0.0  # below first order the catalyst is dead in finite time
 
 
 def time_to_activity(a: float, rate: float, order: float) -> float:

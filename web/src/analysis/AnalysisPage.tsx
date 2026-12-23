@@ -31,7 +31,6 @@ import { EconomicDiameter, PipeNetwork } from "./NetworkTools";
 import { SafetyReport } from "./SafetyReport";
 import { ReliefValve, StorageTank } from "./SafetyTools";
 import { Formulas, Optimiser, Sensitivity, Targets } from "./StudyTools";
-import { AirCooler, FiredHeater } from "./HeatTools";
 import { Adsorber, Membrane } from "./SeparationTools";
 import { Crystallizer, Cyclone, Dryer, Filter } from "./SolidsTools";
 import { PidLoop } from "./ControlTool";

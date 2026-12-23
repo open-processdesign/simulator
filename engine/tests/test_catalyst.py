@@ -31,6 +31,14 @@ def test_activity_solves_the_decay_law(order):
     assert module.time_to_activity(a, k, order) == pytest.approx(t)
 
 
+@pytest.mark.parametrize("order, dead", [(0.0, 1e7), (0.5, 2e7)])
+def test_below_first_order_the_catalyst_dies_in_finite_time(order, dead):
+    assert module.activity(0.999 * dead, 1e-7, order) > 0
+    assert module.activity(1.001 * dead, 1e-7, order) == 0
+    result = ok(decay={"order": order, "rate": 1e-7}, damkohler=3.0)
+    assert result["catalyst"]["conversion"][-1] == 0
+
+
 def test_life_to_the_minimum_conversion_by_hand():
     """First order: X = 1 − exp(−a Da); with Da = 3 and X_min = 0.9, a = ln 10/3, t = −ln(a)/k_d."""
     r = ok(decay={"order": 1, "rate": 1e-7}, damkohler=3.0, minimum_conversion=0.9)

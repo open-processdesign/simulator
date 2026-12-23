@@ -23,7 +23,7 @@ import math
 from typing import Any
 
 from .diagrams import DiagramError, _issue
-from .adapter import Severity
+from .adapter import Issue, Severity, Target
 
 
 def _q(value: float, unit: str) -> dict[str, Any]:
@@ -68,6 +68,9 @@ def _calculate(request: dict[str, Any]) -> dict[str, Any]:
     fresh, pinch = max(candidates)
     no_reuse = math.fsum(o["load"] / (o["outlet_max"] - max(cw, 0.0)) for o in operations)
     load = curve[-1][1]
+    # Such an operation cannot be fed within its inlet limit, whatever the flow.
+    issues = [Issue(Severity.WARNING, "water_pinch_fresh_above_inlet", "issues.water_pinch_fresh_above_inlet", Target("unit", o["name"]),
+                    {"target": o["name"]}) for o in operations if o["inlet_max"] < cw]
     return {"ok": True, "values": {
         "fresh_water": _q(fresh, "kg/s"), "waste_water": _q(fresh, "kg/s"), "pinch": _q(pinch, "1"),
         "total_load": _q(load, "kg/s"), "no_reuse": _q(no_reuse, "kg/s"), "saving": _q(1 - fresh / no_reuse, "1"),
@@ -77,7 +80,7 @@ def _calculate(request: dict[str, Any]) -> dict[str, Any]:
                         "operations": [{"name": o["name"], "limiting_flow": o["load"] / (o["outlet_max"] - o["inlet_max"]),
                                         "region": "below" if o["outlet_max"] <= pinch else "above" if o["inlet_max"] >= pinch else "across"}
                                        for o in operations]},
-        "issues": []}
+        "issues": issues}
 
 
 def water_pinch(request: dict[str, Any]) -> dict[str, Any]:

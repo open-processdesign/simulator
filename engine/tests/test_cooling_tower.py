@@ -26,6 +26,14 @@ def test_wet_bulb_equal_to_dry_bulb_is_saturated():
     assert humidity_from_wet_bulb(305.15, 298.15, ATM) < saturation_ratio(298.15, ATM)
 
 
+def test_a_tower_at_altitude():
+    """At 85 kPa water boils below 100 °C; thinner air holds more water at the same temperature."""
+    high, low = cooling_tower({**BASE, "pressure": 85000.0}), cooling_tower(BASE)
+    assert high["ok"], high["issues"]
+    assert high["values"]["outlet_air_temperature"]["value"] < BASE["hot_water_temperature"]
+    assert high["values"]["outlet_humidity"]["value"] > low["values"]["outlet_humidity"]["value"]
+
+
 def chebyshev(T_cold, T_hot, h_in, lg):
     """CTI ATC-105 four-point Chebyshev estimate of KaV/L."""
     total = 0.0

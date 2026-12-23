@@ -1,0 +1,90 @@
+import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { QuantityField } from "@/components/QuantityField";
+import { Button } from "@/components/ui/button";
+import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { useUnits } from "@/units/UnitSetProvider";
+import { XYChart } from "./charts";
+import { Card, Choice, KeyFigures, ToolLayout, pointsOf, useCalculation } from "./shared";
+const color = (k) => `var(--opd-series-${(k % 8) + 1})`;
+const heading = "mt-1 border-t border-border pt-2.5 text-xs font-medium text-subtle";
+function Charge({ components, value, onChange }) {
+    const { t } = useTranslation();
+    return (_jsxs(_Fragment, { children: [_jsx("h3", { className: heading, children: t("analysis.batch.charge") }), components.map((c) => (_jsx(QuantityField, { label: c.name, name: "amount", value: value[c.id], onCommit: (v) => {
+                    const { [c.id]: _old, ...rest } = value;
+                    onChange(v === null ? rest : { ...rest, [c.id]: v });
+                } }, c.id)))] }));
+}
+/** Batch reactor with the rate laws of a reactor on the flowsheet, or its own (T151B). */
+export function BatchReactor() {
+    const { t } = useTranslation();
+    const { doc } = useFlowsheet();
+    const { outcome, run, ready } = useCalculation("batch");
+    const source = doc.units.find((u) => (u.type === "cstr" || u.type === "pfr") && Array.isArray(u.options?.reactions) && u.options.reactions.length);
+    const [laws, setLaws] = useState(() => structuredClone(source?.options?.reactions ?? [{ stoichiometry: {}, k0: 0.01, Ea: 0, orders: {} }]));
+    const [charge, setCharge] = useState(() => Object.fromEntries(Object.entries(laws[0].stoichiometry).filter(([, v]) => v < 0).map(([id, v]) => [id, -100 * v])));
+    const [choice, setChoice] = useState({ phase: source?.options?.phase ?? "gas", constant: "volume", energy: "isothermal" });
+    const [f, setF] = useState({ temperature: source?.specs?.temperature?.value ?? 400, pressure: source?.specs?.pressure?.value ?? 101325, time: source?.type === "pfr" ? 5 : 600, duty: 0, catalyst_mass: 1 });
+    const field = (key, name = key) => (_jsx(QuantityField, { label: t(`analysis.batch.${key}`), name: name, value: f[key], onCommit: (v) => v !== null && setF({ ...f, [key]: v }) }, key));
+    const select = (key, values) => (_jsx(Choice, { label: t(`analysis.batch.${key}`), value: choice[key], onChange: (v) => setChoice({ ...choice, [key]: v }), options: values.map((v) => ({ value: v, label: t(`analysis.batch.${key}_${v}`) })) }));
+    const update = (k, patch) => setLaws(laws.map((law, i) => (i === k ? { ...law, ...patch } : law)));
+    const catalyst = laws.some((law) => law.per === "catalyst_mass");
+    const setMap = (k, key, id, v) => {
+        const { [id]: _old, ...rest } = laws[k][key] ?? {};
+        update(k, { [key]: v ? { ...rest, [id]: v } : rest });
+    };
+    return (_jsx(ToolLayout, { outcome: outcome, ready: ready, blocked: doc.components.length ? undefined : t("analysis.need_components", { count: 1 }), onRun: () => void run(doc, { type: "reactor", charge, ...choice, temperature: f.temperature, pressure: f.pressure, time: f.time,
+            ...(choice.energy === "duty" ? { duty: f.duty } : {}), ...(catalyst ? { catalyst_mass: f.catalyst_mass } : {}), reactions: laws }), inputs: _jsxs(_Fragment, { children: [select("phase", ["gas", "liquid"]), choice.phase === "gas" && select("constant", ["volume", "pressure"]), select("energy", ["isothermal", "duty"]), choice.energy === "duty" && field("duty"), field("temperature"), field("pressure"), field("time"), catalyst && field("catalyst_mass"), _jsx(Charge, { components: doc.components, value: charge, onChange: setCharge }), _jsx("p", { className: "text-xs text-subtle", children: source ? t("analysis.batch.from_unit", { id: source.id }) : t("flowsheet.rate_hint") }), laws.map((law, k) => (_jsxs("fieldset", { className: "flex flex-col gap-2 border-t border-border pt-2.5", children: [_jsxs("div", { className: "flex items-center justify-between text-xs font-medium text-subtle", children: [t("flowsheet.reaction_n", { n: k + 1 }), laws.length > 1 && _jsx(Button, { type: "button", variant: "ghost", size: "sm", "aria-label": t("flowsheet.remove_reaction", { n: k + 1 }), onClick: () => setLaws(laws.filter((_, i) => i !== k)), children: _jsx(Trash2, { "aria-hidden": true }) })] }), _jsxs("table", { className: "text-sm", children: [_jsx("thead", { className: "text-xs text-muted", children: _jsxs("tr", { children: [_jsx("th", { className: "text-left font-medium", children: t("analysis.batch.component") }), _jsx("th", { className: "font-medium", children: "\u03BD" }), _jsx("th", { className: "font-medium", children: t("analysis.batch.order") })] }) }), _jsx("tbody", { children: doc.components.map((c) => (_jsxs("tr", { children: [_jsx("td", { className: "pr-2 text-muted", children: c.name }), ["stoichiometry", "orders"].map((key) => (_jsx("td", { className: "py-0.5 pl-1", children: _jsx("input", { type: "number", step: "any", value: law[key]?.[c.id] ?? "", "aria-label": key === "orders" ? t("flowsheet.order_of", { name: c.name }) : `ν ${c.name}`, onChange: (e) => setMap(k, key, c.id, Number.isFinite(e.target.valueAsNumber) ? e.target.valueAsNumber : null), className: "num h-7 w-20 rounded-sm border border-border-strong bg-surface px-2 text-right text-text" }) }, key)))] }, c.id))) })] }), _jsx(QuantityField, { label: t("flowsheet.k0"), name: "rate_constant", value: law.k0, onCommit: (v) => update(k, { k0: v ?? 0 }) }), _jsx(QuantityField, { label: t("flowsheet.Ea"), name: "activation_energy", value: law.Ea ?? 0, onCommit: (v) => update(k, { Ea: v ?? 0 }) })] }, k))), _jsx(Button, { type: "button", variant: "secondary", size: "sm", className: "self-start", onClick: () => setLaws([...laws, { stoichiometry: {}, k0: 0.01, Ea: 0, orders: {} }]), children: t("flowsheet.add_reaction") })] }), children: (result) => _jsx(ReactorResult, { result: result, components: doc.components }) }));
+}
+function ReactorResult({ result, components }) {
+    const { t } = useTranslation();
+    const units = useUnits();
+    const c = result.columns, v = result.values;
+    const time = (s) => units.toDisplay("time", s);
+    const axis = `${t("analysis.batch.time")} [${units.unit("time")}]`;
+    const chart = (kind, title, lines) => (_jsx(Card, { title: title, children: _jsx(XYChart, { title: title, xLabel: axis, yLabel: `${title} [${units.unit(kind)}]`, lines: lines, xRange: [0, time(c.time.values.at(-1))] }) }));
+    const amounts = components.filter((k) => c[`n_${k.id}`]?.values.some((n) => n > 0));
+    const end = (key) => c[key].values.at(-1) ?? null;
+    const single = (key, k) => [{ id: key, name: t(`flowsheet.specs.${key}`), color: color(k), points: pointsOf(c.time, c[key], time, (y) => units.toDisplay(key, y)) }];
+    return (_jsxs(_Fragment, { children: [_jsx(KeyFigures, { items: [
+                    ...components.filter((k) => (v[`conversion_${k.id}`]?.value ?? 0) > 1e-9).slice(0, 3)
+                        .map((k) => ({ label: t("analysis.batch.conversion", { name: k.name }), kind: "fraction", value: v[`conversion_${k.id}`].value })),
+                    { label: t("analysis.batch.final_temperature"), kind: "temperature", value: end("temperature"), digits: 1 },
+                    { label: t("analysis.batch.final_pressure"), kind: "pressure", value: end("pressure") },
+                    { label: t("analysis.batch.volume"), kind: "volume", value: end("volume") },
+                    { label: t("analysis.batch.heat"), kind: "energy", value: end("heat") }
+                ] }), _jsxs("div", { className: "grid gap-4 2xl:grid-cols-2", children: [chart("amount", t("analysis.batch.amounts"), amounts.map((k, n) => ({ id: k.id, name: k.name, color: color(n),
+                        points: pointsOf(c.time, c[`n_${k.id}`], time, (y) => units.toDisplay("amount", y)) }))), chart("temperature", t("flowsheet.specs.temperature"), single("temperature", 1)), chart("pressure", t("flowsheet.specs.pressure"), single("pressure", 2))] })] }));
+}
+/** Simple (Rayleigh) batch distillation (T151B). */
+export function BatchDistillation() {
+    const { t } = useTranslation();
+    const { doc } = useFlowsheet();
+    const { outcome, run, ready } = useCalculation("batch");
+    const [charge, setCharge] = useState(() => Object.fromEntries(doc.components.slice(0, 2).map((c) => [c.id, 50])));
+    const [pressure, setPressure] = useState(101325);
+    const [stop, setStop] = useState("distilled");
+    const [fraction, setFraction] = useState(0.5);
+    const [component, setComponent] = useState(doc.components[0]?.id ?? "");
+    return (_jsx(ToolLayout, { outcome: outcome, ready: ready, blocked: doc.components.length < 2 ? t("analysis.need_components", { count: 2 }) : undefined, onRun: () => void run(doc, { type: "distillation", charge, pressure,
+            stop: stop === "distilled" ? { distilled: fraction } : { component, still_fraction: fraction } }), inputs: _jsxs(_Fragment, { children: [_jsx(QuantityField, { label: t("analysis.batch.pressure"), name: "pressure", value: pressure, onCommit: (v) => v && setPressure(v) }), _jsx(Choice, { label: t("analysis.batch.stop"), value: stop, onChange: setStop, options: ["distilled", "still_fraction"].map((v) => ({ value: v, label: t(`analysis.batch.stop_${v}`) })) }), stop === "still_fraction" && _jsx(Choice, { label: t("analysis.batch.component"), value: component, onChange: setComponent, options: doc.components.map((c) => ({ value: c.id, label: c.name })) }), _jsx(QuantityField, { label: t(`analysis.batch.${stop}`), name: "fraction", value: fraction, onCommit: (v) => v !== null && setFraction(v) }), _jsx(Charge, { components: doc.components, value: charge, onChange: setCharge })] }), children: (result) => _jsx(DistillationResult, { result: result, components: doc.components }) }));
+}
+function DistillationResult({ result, components }) {
+    const { t } = useTranslation();
+    const units = useUnits();
+    const c = result.columns, v = result.values;
+    const present = components.filter((k) => c[`x_${k.id}`]?.values[0] > 0);
+    const range = [0, c.distilled.values.at(-1)];
+    const temperature = t("analysis.batch.still_temperature");
+    return (_jsxs(_Fragment, { children: [_jsx(KeyFigures, { items: [
+                    { label: t("analysis.batch.distillate"), kind: "amount", value: v.distillate.value },
+                    { label: t("analysis.batch.residue"), kind: "amount", value: v.residue.value },
+                    { label: t("analysis.batch.still_end"), kind: "temperature", value: c.temperature.values.at(-1), digits: 1 },
+                    { label: t("analysis.batch.heat"), kind: "energy", value: v.heat.value }
+                ] }), _jsxs("div", { className: "grid gap-4 2xl:grid-cols-2", children: [_jsx(Card, { title: t("analysis.batch.compositions"), children: _jsx(XYChart, { title: t("analysis.batch.compositions"), xLabel: t("analysis.batch.distilled"), yLabel: t("analysis.batch.mole_fraction"), xRange: range, yRange: [0, 1], lines: present.flatMap((k, n) => [
+                                { id: `x_${k.id}`, name: t("analysis.batch.in_still", { name: k.name }), color: color(n), points: pointsOf(c.distilled, c[`x_${k.id}`]) },
+                                { id: `d_${k.id}`, name: t("analysis.batch.in_distillate", { name: k.name }), color: color(n), dashed: true, points: pointsOf(c.distilled, c[`distillate_${k.id}`]) }
+                            ]) }) }), _jsx(Card, { title: temperature, children: _jsx(XYChart, { title: temperature, xLabel: t("analysis.batch.distilled"), yLabel: `${temperature} [${units.unit("temperature")}]`, xRange: range, lines: [{ id: "temperature", name: temperature, color: color(1), points: pointsOf(c.distilled, c.temperature, undefined, (y) => units.toDisplay("temperature", y)) }] }) })] })] }));
+}

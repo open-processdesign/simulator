@@ -89,7 +89,7 @@ def _settings(request: dict[str, Any], table: dict[str, tuple[float | None, floa
 
 def _stages(fs: Flowsheet, results: dict[str, Any], unit: str) -> list[dict[str, Any]]:
     """Mass flows and properties on each stage between condenser and reboiler."""
-    from .adapters.reference import _Thermo
+    from .adapters.reference import EOS_PACKAGES, _Thermo
 
     profile = (results.get("profiles") or {}).get(unit)
     P = ((results.get("units") or {}).get(unit) or {}).get("pressure", {}).get("value")
@@ -105,7 +105,7 @@ def _stages(fs: Flowsheet, results: dict[str, Any], unit: str) -> list[dict[str,
         x, y = [v / sum(x) for v in x], [v / sum(y) for v in y]
         mx, my = (sum(z * m for z, m in zip(zs, masses)) for zs in (x, y))
         try:
-            liquid = th.flasher.liquid.to(T=T, P=P, zs=x) if fs.thermo.package in ("PR", "SRK") else None
+            liquid = th.flasher.liquid.to(T=T, P=P, zs=x) if fs.thermo.package in EOS_PACKAGES else None
             density = mx / (liquid.V() if liquid is not None else th.liquid_volume(x, T, P))
             row = {"stage": j + 1.0, "liquid": series["liquid_flow"][j] * mx, "vapor": series["vapor_flow"][j] * my,
                    "rho_l": density, "rho_v": my / th.flasher.gas.to(T=T, P=P, zs=y).V(),

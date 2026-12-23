@@ -1,0 +1,452 @@
+import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PanelLeft, PanelRight, Maximize2, Network, X } from "lucide-react";
+import { PanelGrip } from "./PanelGrip";
+import { QuickFind } from "./QuickFind";
+import { arrange } from "./arrange";
+import { STEPS } from "@/steps";
+import { Background, MiniMap, Controls, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow, } from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
+import { useTranslation } from "react-i18next";
+import { ClipboardPaste, Copy, CopyPlus, Grid3x3, ListChecks, Maximize, Plus, Redo2, Settings2, Shapes, SquareDashedMousePointer, Trash2, Undo2 } from "lucide-react";
+import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { canConnect, defaultPosition } from "@/state/flowsheet";
+import { copyUnits, pasteUnits } from "@/state/clipboard";
+import { nextId } from "@/state/flowsheet";
+import { commandKey } from "@/lib/shortcuts";
+import { DRAG_TYPE } from "./Palette";
+import { Dock } from "./Dock";
+import { ContextMenu } from "./ContextMenu";
+import { Explorer } from "./Explorer";
+import { RightPanel } from "./RightPanel";
+import { setCanvas, useCanvas } from "@/state/canvas";
+import { useCompact } from "@/lib/useCompact";
+import { SettingsWindow } from "./SettingsWindow";
+import { symbolDef, symbolKey } from "./icons";
+import { StreamEdge } from "./StreamEdge";
+import { TitleBlock } from "./TitleBlock";
+import { goalFor } from "@/goals/goals";
+import { GoalGallery } from "@/goals/DesignGoals";
+import { SidePanel } from "./SidePanel";
+import { useSelection } from "@/state/SelectionProvider";
+import { useRun } from "@/state/RunProvider";
+import { DEFAULT_WORKSPACE, setWorkspace, useWorkspace } from "@/state/workspace";
+import { formatNumber } from "@/lib/format";
+import { useUnits } from "@/units/UnitSetProvider";
+import { unitDef } from "./catalog";
+import { UnitNode } from "./UnitNode";
+import { unitStatus, useIssues } from "./useIssues";
+const NODE_TYPES = { unit: UnitNode };
+const EDGE_TYPES = { stream: StreamEdge };
+/** Stream colour by phase after a run (DESIGN_SYSTEM.md: meaningful colour only). */
+function phaseColor(state) {
+    if (!state?.vapor_fraction || !state.molar_flow?.value)
+        return "var(--opd-text-muted)";
+    const vf = state.vapor_fraction.value;
+    return vf >= 1 - 1e-9 ? "var(--opd-phase-vapor)" : vf <= 1e-9 ? "var(--opd-phase-liquid)" : "var(--opd-phase-mixed)";
+}
+/** Copied units; kept outside the view, so they survive a change of view or process. */
+let clipboard = null;
+let pastes = 0;
+const PASTE_STEP = 40;
+/** One array for every render: with a new one React Flow loses track of the keys that are down. */
+const DELETE_KEYS = ["Delete", "Backspace"];
+/** Step 3: palette | canvas | side panel (DESIGN_SYSTEM.md → Layout). State = OPD document. */
+export function FlowsheetPage() {
+    return (_jsx(ReactFlowProvider, { children: _jsx(FlowsheetEditor, {}) }));
+}
+function FlowsheetEditor() {
+    const { t, i18n } = useTranslation();
+    const { overlays, grid, snap, map, rightWidth, navOpen } = useWorkspace();
+    const compact = useCompact();
+    const { focus: zen } = useCanvas();
+    const setZen = (focus) => setCanvas({ focus });
+    // The left pane belongs to the whole app; here it is only the drawer of a narrow window.
+    const [left, showLeft] = useState(false);
+    const [right, showRight] = useState(!compact);
+    const [tab, setTab] = useState("palette");
+    const [zoom, setZoom] = useState(1);
+    const dismiss = () => { showLeft(false); showRight(false); };
+    const reveal = () => { setZen(false); showRight(true); showLeft(false); };
+    useEffect(() => { showLeft(false); showRight(!compact); }, [compact]);
+    useEffect(() => {
+        const escape = (event) => {
+            if (event.key === "Escape" && !document.querySelector("dialog[open]")) {
+                setCanvas({ focus: false });
+                if (compact)
+                    dismiss();
+            }
+        };
+        window.addEventListener("keydown", escape);
+        return () => window.removeEventListener("keydown", escape);
+    }, [compact]);
+    const units = useUnits();
+    const lang = i18n.resolvedLanguage;
+    const { doc, dispatch, undo, redo, readOnly: shared } = useFlowsheet();
+    const readOnly = shared || !!doc.assignment; // structure is fixed in a shared view and in an assignment
+    const issues = useIssues(doc);
+    const flow = useReactFlow();
+    const wrapper = useRef(null);
+    const { selection, setSelection, settings, setSettings } = useSelection();
+    const [menu, setMenu] = useState(null);
+    const closeMenu = useCallback(() => setMenu(null), []);
+    const closeSettings = useCallback(() => setSettings(null), [setSettings]);
+    // Several units selected together, to copy, move or delete; the side panel shows one unit only.
+    const [group, setGroup] = useState([]);
+    const localPick = useRef(null);
+    const select = useCallback((ids) => {
+        localPick.current = ids.length === 1 ? ids[0] : null;
+        setGroup(ids.length > 1 ? ids : []);
+        setSelection(ids.length === 1 ? { kind: "unit", id: ids[0] } : null);
+    }, [setSelection]);
+    const { run, stale } = useRun();
+    const results = run.state === "done" && !stale ? run.results : null;
+    const open = useCallback((kind, id, tab) => {
+        setSelection({ kind, id });
+        setSettings({ kind, id, tab });
+    }, [setSelection, setSettings]);
+    // React Flow keeps its own node/edge arrays (drag positions, selection, sizes);
+    // they are rebuilt from the OPD document whenever the document changes.
+    const [nodes, setNodes] = useState([]);
+    const [edges, setEdges] = useState([]);
+    const overlayValues = (id) => {
+        const state = results?.streams[id];
+        if (!state)
+            return [];
+        return overlays.flatMap((name) => {
+            const q = state[name];
+            if (!q)
+                return [];
+            if (name === "vapor_fraction")
+                return [`VF ${formatNumber(q.value, lang, 2)}`];
+            const value = units.toDisplay(name, q.value);
+            return [`${formatNumber(value, lang, Math.abs(value) >= 1000 ? 0 : 1)} ${units.unit(name)}`];
+        });
+    };
+    useEffect(() => {
+        setNodes((prev) => doc.units.map((u, i) => {
+            const old = prev.find((n) => n.id === u.id);
+            return {
+                ...(old ?? {}),
+                id: u.id,
+                type: "unit",
+                position: doc.layout?.[u.id] ?? old?.position ?? defaultPosition(i),
+                selected: selection ? selection.kind === "unit" && selection.id === u.id : group.includes(u.id),
+                data: {
+                    unitType: u.type,
+                    symbol: symbolKey(u, results?.units[u.id], doc.layout?.[u.id]?.symbol),
+                    color: doc.layout?.[u.id]?.color,
+                    label: u.label,
+                    connected: doc.streams.flatMap((s) => [...(s.from.unit === u.id ? [s.from.port] : []), ...(s.to.unit === u.id ? [s.to.port] : [])]),
+                    status: results && unitStatus(u.id, doc, issues) === "ok" ? "solved" : unitStatus(u.id, doc, issues),
+                },
+            };
+        }));
+        setEdges((prev) => doc.streams.map((s) => {
+            const old = prev.find((e) => e.id === s.id);
+            const active = selection?.kind === "stream" && selection.id === s.id;
+            const stroke = active ? "var(--opd-accent)" : phaseColor(results?.streams[s.id]);
+            return {
+                ...(old ?? {}),
+                id: s.id,
+                source: s.from.unit,
+                sourceHandle: s.from.port,
+                target: s.to.unit,
+                targetHandle: s.to.port,
+                type: "stream",
+                data: { values: overlayValues(s.id), onSelect: () => setSelection({ kind: "stream", id: s.id }), onOpen: () => open("stream", s.id) },
+                selected: active,
+                style: { stroke, strokeWidth: active ? 2.5 : 1.75 },
+                markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: stroke },
+            };
+        }));
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `units` is rebuilt on each render; its set decides
+    }, [doc, issues, results, selection, group, overlays, units.set, lang]);
+    const onNodesChange = useCallback((changes) => setNodes((n) => changes.applyTo(n)), []);
+    const onEdgesChange = useCallback((changes) => setEdges((e) => changes.applyTo(e)), []);
+    const toEndpoints = (c) => ({
+        from: { unit: c.source, port: c.sourceHandle ?? "" },
+        to: { unit: c.target, port: c.targetHandle ?? "" },
+    });
+    const isValidConnection = useCallback((c) => {
+        const { from, to } = toEndpoints(c);
+        return canConnect(doc, from, to);
+    }, [doc]);
+    const addUnit = useCallback((unitType, position, link = {}) => {
+        let pos = position;
+        if (!pos) {
+            const rect = wrapper.current?.getBoundingClientRect();
+            const center = rect ? flow.screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }) : { x: 200, y: 150 };
+            const n = doc.units.length % 6;
+            pos = { x: center.x - 48 + n * 24, y: center.y - 32 + n * 24 };
+        }
+        // The palette names a subtype as `type.subtype`.
+        const [type, symbol] = unitType.split(".");
+        const at = (v) => (snap ? Math.round(v / 16) * 16 : Math.round(v));
+        dispatch({ type: "add_unit", unitType: type, symbol, x: at(pos.x), y: at(pos.y), ...link });
+        return nextId(unitDef(type)?.prefix ?? "U", doc.units.map((u) => u.id));
+    }, [dispatch, doc.units, flow, snap]);
+    const onDrop = (e) => {
+        const unitType = e.dataTransfer.getData(DRAG_TYPE);
+        if (!unitType)
+            return;
+        e.preventDefault();
+        const p = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
+        addUnit(unitType, { x: p.x - 48, y: p.y - 32 });
+    };
+    const copy = useCallback((ids) => {
+        const clip = copyUnits(doc, ids);
+        if (clip) {
+            clipboard = clip;
+            pastes = 0;
+        }
+        return !!clip;
+    }, [doc]);
+    const paste = useCallback((clip, offset) => {
+        if (!clip)
+            return;
+        const { ids } = pasteUnits(doc, clip, offset);
+        dispatch({ type: "paste", clip, offset });
+        select(ids);
+    }, [doc, dispatch, select]);
+    const duplicate = useCallback((ids) => paste(copyUnits(doc, ids), PASTE_STEP), [doc, paste]);
+    const pasteClipboard = useCallback(() => paste(clipboard, PASTE_STEP * ++pastes), [paste]);
+    useEffect(() => {
+        if (readOnly)
+            return;
+        const onKey = (e) => {
+            const key = commandKey(e);
+            if (e.shiftKey || (key !== "c" && key !== "v" && key !== "d"))
+                return;
+            const chosen = nodes.filter((n) => n.selected).map((n) => n.id);
+            if (key === "v" ? !clipboard : !chosen.length)
+                return;
+            if (key === "c" && window.getSelection()?.toString())
+                return; // text on the page is copied as usual
+            e.preventDefault();
+            if (key === "c")
+                copy(chosen);
+            else if (key === "d")
+                duplicate(chosen);
+            else
+                pasteClipboard();
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [readOnly, nodes, copy, duplicate, pasteClipboard]);
+    // ---- right-click menus (T169) ----
+    const place = (id) => doc.layout?.[id] ?? defaultPosition(doc.units.findIndex((u) => u.id === id));
+    /** The nearest spot at or below `at` that no other unit covers. */
+    const freeSpot = (at) => {
+        const spot = { ...at };
+        while (doc.units.some((u) => Math.abs(place(u.id).x - spot.x) < 90 && Math.abs(place(u.id).y - spot.y) < 90))
+            spot.y += 100;
+        return spot;
+    };
+    const show = (e, title, items) => {
+        e.preventDefault();
+        // Opened from the keyboard, the event has no position of its own.
+        const box = e.clientX || e.clientY ? null : e.target.getBoundingClientRect();
+        setMenu({ x: box ? box.left : e.clientX, y: box ? box.bottom : e.clientY, title, items });
+    };
+    const remove = (ids) => {
+        ids.forEach((id) => dispatch({ type: "remove_unit", id }));
+        select([]);
+    };
+    const insert = (type, stream) => {
+        const [a, b] = [place(stream.from.unit), place(stream.to.unit)];
+        select([addUnit(type, freeSpot({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }), { into: stream.id })]);
+    };
+    const unitMenu = (e, id) => {
+        const unit = doc.units.find((u) => u.id === id);
+        if (!unit)
+            return;
+        const chosen = nodes.filter((n) => n.selected).map((n) => n.id);
+        const ids = chosen.includes(id) ? chosen : [id];
+        if (ids.length === 1)
+            select(ids);
+        const edit = [
+            { label: t("menu.copy"), icon: Copy, keys: "Ctrl+C", disabled: readOnly, onSelect: () => copy(ids) },
+            { label: t("menu.duplicate"), icon: CopyPlus, keys: "Ctrl+D", disabled: readOnly, onSelect: () => duplicate(ids) },
+            "separator",
+            { label: t("menu.delete"), icon: Trash2, keys: "Delete", danger: true, disabled: readOnly, onSelect: () => remove(ids) },
+        ];
+        if (ids.length > 1)
+            return show(e, t("menu.units", { n: ids.length }), edit);
+        const outlets = unitDef(unit.type)?.outlets ?? [];
+        const ports = symbolDef(symbolKey(unit, undefined, doc.layout?.[id]?.symbol))?.ports;
+        const after = outlets.map((port) => {
+            // An outlet in use keeps its target: the new unit goes in between.
+            const used = doc.streams.find((s) => s.from.unit === id && s.from.port === port);
+            return {
+                label: outlets.length > 1 ? t("menu.add_to_port", { port: t(`flowsheet.ports.${port}`) }) : t("menu.add_after"),
+                icon: Plus, disabled: readOnly, filter: used ? "through" : "inlet",
+                onPick: (type) => {
+                    if (used)
+                        return insert(type, used);
+                    const side = ports?.[port]?.[0];
+                    const from = place(id);
+                    const at = freeSpot({ x: from.x + 160, y: from.y + (side === "top" ? -120 : side === "bottom" ? 120 : 0) });
+                    select([addUnit(type, at, { after: { unit: id, port } })]);
+                },
+            };
+        });
+        show(e, [id, unit.label || t(`units.${unit.type}`)].join(" · "), [
+            { label: t("menu.settings"), icon: Settings2, keys: t("menu.double_click"), onSelect: () => open("unit", id) },
+            { label: t("menu.results"), icon: ListChecks, disabled: !Object.keys(results?.units[id] ?? {}).length, onSelect: () => open("unit", id, "results") },
+            { label: t("menu.drawing"), icon: Shapes, onSelect: () => open("unit", id, "drawing") },
+            "separator",
+            ...(after.length ? [...after, "separator"] : []),
+            ...edit,
+        ]);
+    };
+    const streamMenu = (e, id) => {
+        const stream = doc.streams.find((s) => s.id === id);
+        if (!stream)
+            return;
+        setSelection({ kind: "stream", id });
+        show(e, `${id} · ${stream.from.unit} → ${stream.to.unit}`, [
+            { label: t("menu.settings"), icon: Settings2, keys: t("menu.double_click"), onSelect: () => open("stream", id) },
+            { label: t("menu.results"), icon: ListChecks, disabled: !results?.streams[id], onSelect: () => open("stream", id, "results") },
+            "separator",
+            {
+                label: t("menu.insert"), icon: Plus, disabled: readOnly, filter: "through",
+                onPick: (type) => insert(type, stream),
+            },
+            "separator",
+            { label: t("menu.delete_stream"), icon: Trash2, keys: "Delete", danger: true, disabled: readOnly,
+                onSelect: () => { dispatch({ type: "remove_stream", id }); setSelection(null); } },
+        ]);
+    };
+    const canvasMenu = (e) => {
+        const at = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
+        show(e, t("pages.flowsheet.title"), [
+            { label: t("menu.add"), icon: Plus, disabled: readOnly, onPick: (type) => select([addUnit(type, { x: at.x - 48, y: at.y - 32 })]) },
+            { label: t("menu.paste"), icon: ClipboardPaste, keys: "Ctrl+V", disabled: readOnly || !clipboard, onSelect: pasteClipboard },
+            { label: t("menu.select_all"), icon: SquareDashedMousePointer, disabled: !doc.units.length, onSelect: () => select(doc.units.map((u) => u.id)) },
+            "separator",
+            { label: t("menu.undo"), icon: Undo2, keys: "Ctrl+Z", disabled: shared, onSelect: undo },
+            { label: t("menu.redo"), icon: Redo2, keys: "Ctrl+Y", disabled: shared, onSelect: redo },
+            "separator",
+            { label: t("menu.fit"), icon: Maximize, onSelect: () => void flow.fitView({ maxZoom: 1, padding: 0.12 }) },
+            { label: grid ? t("menu.grid_off") : t("menu.grid_on"), icon: Grid3x3, onSelect: () => setWorkspace({ grid: !grid }) },
+        ]);
+    };
+    // An opened design goal shows its description, which is in the properties.
+    const goal = goalFor(doc)?.id;
+    useEffect(() => { if (goal)
+        setTab("properties"); }, [goal]);
+    useEffect(() => {
+        setTab(selection ? "properties" : "palette");
+        if (selection && (selection.kind !== "unit" || selection.id !== localPick.current))
+            reveal();
+        localPick.current = null;
+    }, [selection]);
+    const inspect = (id) => {
+        reveal();
+        select([id]);
+    };
+    const fit = () => { void flow.fitView({ padding: 0.16, maxZoom: 1.3 }); };
+    // Another process, or a return to this view, is shown whole once its units have been measured.
+    const measured = nodes.length === doc.units.length && nodes.every((n, i) => n.id === doc.units[i].id && n.measured?.width);
+    const fitted = useRef(null);
+    useEffect(() => {
+        if (!measured || fitted.current === doc.name || !nodes.length)
+            return;
+        fitted.current = doc.name;
+        void flow.fitView({ maxZoom: 1, padding: 0.12 });
+    }, [measured, nodes.length, doc.name, flow]);
+    const autoLayout = () => {
+        if (readOnly)
+            return;
+        const points = arrange(doc);
+        for (const point of points)
+            dispatch({ type: "move_unit", ...point });
+        const width = Math.max(...points.map(p => p.x)) + 160;
+        const height = Math.max(...points.map(p => p.y)) + 160;
+        void flow.fitBounds({ x: 0, y: 0, width, height }, { padding: 0.08 });
+    };
+    const toggleLeft = () => {
+        setZen(false);
+        if (compact) {
+            showLeft(!left);
+            showRight(false);
+        }
+        else
+            setWorkspace({ navOpen: zen || !navOpen });
+    };
+    const toggleRight = () => { setZen(false); showRight(!right || zen); showLeft(false); };
+    const empty = useMemo(() => doc.units.length === 0, [doc.units.length]);
+    // The ribbon sits above every view, so it reaches the drawing through this record.
+    const selected = selection?.kind === "unit" ? [selection.id] : group;
+    const openSelected = (tab) => { if (selection)
+        open(selection.kind, selection.id, tab); };
+    const latest = useRef(null);
+    latest.current = {
+        selected, canPaste: !!clipboard, sideOpen: right,
+        settings: () => openSelected(), results: () => openSelected("results"), drawing: () => openSelected("drawing"),
+        copy: () => { copy(selected); publish(); }, paste: pasteClipboard, duplicate: () => duplicate(selected),
+        remove: () => {
+            if (selection?.kind === "stream") {
+                dispatch({ type: "remove_stream", id: selection.id });
+                setSelection(null);
+            }
+            else
+                remove(selected);
+        },
+        arrange: autoLayout, fit, toggleSide: toggleRight, toggleFocus: () => setZen(!zen),
+    };
+    const publish = () => {
+        const call = (name) => () => latest.current[name]();
+        setCanvas({ actions: {
+                selected: latest.current.selected, canPaste: !!clipboard, sideOpen: latest.current.sideOpen,
+                settings: call("settings"), results: call("results"), drawing: call("drawing"), copy: call("copy"), paste: call("paste"),
+                duplicate: call("duplicate"), remove: call("remove"), arrange: call("arrange"), fit: call("fit"),
+                toggleSide: call("toggleSide"), toggleFocus: call("toggleFocus"),
+            } });
+    };
+    useEffect(publish, [selected.join(), right]);
+    useEffect(() => () => setCanvas({ actions: null, focus: false }), []);
+    return (_jsxs("div", { className: "studio flex h-full min-h-0", "data-focus": zen, style: { "--opd-sidepanel-w": rightWidth + "px" }, children: [_jsx("h1", { className: "sr-only", children: t("pages.flowsheet.title") }), compact && (left || right) && !zen && _jsx("button", { className: "drawer-mask", "aria-label": t("studio.close"), onClick: dismiss, children: _jsx(X, { size: 21, className: left ? "absolute right-2 top-3" : "absolute left-2 top-3" }) }), compact && left && !zen && (_jsx("aside", { "aria-label": t("explorer.title"), className: "nav-drawer overflow-y-auto bg-surface", children: _jsx(Explorer, { issues: issues }) })), _jsxs("div", { className: "relative flex min-w-0 flex-1 flex-col", children: [_jsxs("div", { className: "drawing-bar", role: "group", "aria-label": t("studio.tools"), children: [compact && _jsx("button", { "aria-label": t("studio.left"), title: t("studio.left"), "aria-pressed": left && !zen, onClick: toggleLeft, children: _jsx(PanelLeft, { size: 16 }) }), _jsx(QuickFind, { commands: [
+                                    { label: t("studio.fit"), run: fit },
+                                    { label: t("studio.focus"), run: () => setZen(!zen) },
+                                    { label: t("studio.left"), run: toggleLeft },
+                                    { label: t("studio.right"), run: toggleRight },
+                                    ...(!readOnly && !empty ? [{ label: t("studio.arrange"), run: autoLayout }] : []),
+                                    { label: t("studio.reset"), run: () => {
+                                            const { colors, symbolStyle, ...layout } = DEFAULT_WORKSPACE;
+                                            setWorkspace(layout);
+                                            setZen(false);
+                                            showLeft(false);
+                                            showRight(!compact);
+                                        } },
+                                    ...STEPS.map(step => ({ label: t(`steps.${step}`), run: () => { location.hash = "/" + step; } })),
+                                    ...doc.units.map(u => ({ label: [u.id, u.label, t(`units.${u.type}`)].filter(Boolean).join(" · "), run: () => {
+                                            inspect(u.id);
+                                            void flow.fitView({ nodes: [{ id: u.id }], maxZoom: 1 });
+                                        } })),
+                                    ...doc.streams.map(s => ({ label: s.id + " · " + s.from.unit + " → " + s.to.unit, run: () => {
+                                            reveal();
+                                            setSelection({ kind: "stream", id: s.id });
+                                        } })),
+                                ] }), _jsx("div", { className: "min-w-0 flex-1 overflow-hidden", children: _jsx("span", { className: "truncate px-2 text-xs text-muted", children: t("equipmentActions.hint") }) }), !readOnly && !empty && _jsx("button", { "aria-label": t("studio.arrange"), title: t("studio.arrange"), onClick: autoLayout, children: _jsx(Network, { size: 16 }) }), _jsxs("button", { className: "num", "aria-label": t("studio.fit"), title: t("studio.fit"), onClick: fit, children: [Math.round(zoom * 100), "%"] }), _jsx("button", { title: t("studio.focus"), "aria-label": t("studio.focus"), "aria-pressed": zen, onClick: () => setZen(!zen), children: zen ? _jsx(X, { size: 16 }) : _jsx(Maximize2, { size: 16 }) }), _jsx("button", { title: t("studio.right"), "aria-label": t("studio.right"), "aria-pressed": right && !zen, onClick: toggleRight, children: _jsx(PanelRight, { size: 16 }) })] }), _jsxs("div", { ref: wrapper, "aria-label": t("flowsheet.canvas_label"), "data-tour": "canvas", className: "relative min-w-0 flex-1", onDragOver: (e) => {
+                            if (e.dataTransfer.types.includes(DRAG_TYPE)) {
+                                e.preventDefault();
+                                e.dataTransfer.dropEffect = "move";
+                            }
+                        }, onDrop: onDrop, onContextMenu: (e) => {
+                            // Stream numbers are drawn outside React Flow's own lines.
+                            const tag = e.target.closest?.("[data-stream]")?.getAttribute("data-stream");
+                            if (tag)
+                                streamMenu(e, tag);
+                        }, children: [_jsxs(ReactFlow, { nodes: nodes, edges: edges, nodeTypes: NODE_TYPES, edgeTypes: EDGE_TYPES, onNodesChange: onNodesChange, onEdgesChange: onEdgesChange, onNodeDragStop: (_, node, moved) => (moved.length ? moved : [node]).forEach((n) => dispatch({ type: "move_unit", id: n.id, x: Math.round(n.position.x), y: Math.round(n.position.y) })), onConnect: (c) => dispatch({ type: "connect", ...toEndpoints(c) }), isValidConnection: isValidConnection, onNodesDelete: (deleted) => deleted.forEach((n) => dispatch({ type: "remove_unit", id: n.id })), onEdgesDelete: (deleted) => deleted.forEach((e) => dispatch({ type: "remove_stream", id: e.id })), onNodeClick: (e, node) => {
+                                    const before = selection?.kind === "unit" ? [selection.id] : group;
+                                    select(!(e.ctrlKey || e.metaKey) ? [node.id]
+                                        : before.includes(node.id) ? before.filter((id) => id !== node.id) : [...before, node.id]);
+                                }, onNodeDoubleClick: (_, node) => open("unit", node.id), onEdgeDoubleClick: (_, edge) => open("stream", edge.id), onNodeContextMenu: (e, node) => unitMenu(e, node.id), onEdgeContextMenu: (e, edge) => streamMenu(e, edge.id), onPaneContextMenu: (e) => canvasMenu(e), zoomOnDoubleClick: false, onEdgeClick: (_, edge) => { reveal(); setSelection({ kind: "stream", id: edge.id }); }, snapToGrid: snap, snapGrid: [16, 16], onSelectionEnd: () => {
+                                    const ids = flow.getNodes().filter(n => n.selected).map(n => n.id);
+                                    select(ids);
+                                }, onViewportChange: viewport => setZoom(viewport.zoom), onPaneClick: () => select([]), deleteKeyCode: readOnly ? null : DELETE_KEYS, nodesDraggable: !shared, nodesConnectable: !readOnly, minZoom: 0.05, maxZoom: 2, proOptions: { hideAttribution: false }, children: [grid && _jsx(Background, { gap: 16, size: 1, color: "var(--opd-border-strong)" }), _jsx(Controls, { showInteractive: false }), map && !empty && _jsx(MiniMap, { pannable: true, zoomable: true, ariaLabel: t("studio.map"), nodeColor: "var(--opd-accent)" })] }), !empty && _jsx(TitleBlock, { solved: !!results }), empty && (_jsxs("div", { className: "absolute inset-x-0 top-0 bottom-0 overflow-auto pt-[6%] pb-12 mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted", children: [doc.components.length === 0 && (_jsx("a", { href: "#/components", className: "pointer-events-auto font-medium text-accent hover:underline", children: t("flowsheet.start_components") })), _jsx("p", { children: t("flowsheet.empty_canvas") }), _jsx(GoalGallery, {})] }))] }), !zen && !empty && _jsx(Dock, { issues: issues })] }), right && !zen && _jsxs(_Fragment, { children: [!compact && _jsx(PanelGrip, { side: "right" }), _jsx(RightPanel, { tab: tab, onTab: setTab, readOnly: readOnly, onAdd: (type) => { addUnit(type); if (compact)
+                            dismiss(); }, children: _jsx(SidePanel, { selection: selection, issues: issues, onDeleted: () => { select([]); if (compact)
+                                dismiss(); } }) })] }), menu && _jsx(ContextMenu, { menu: menu, onClose: closeMenu }), settings && _jsx(SettingsWindow, { target: settings, issues: issues, onClose: closeSettings, onTab: (tab) => setSettings({ ...settings, tab }) })] }));
+}

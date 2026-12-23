@@ -15,10 +15,13 @@ truncation error. The fractions X of unbonded sites make Michelsen & Hendriks' f
 
 from __future__ import annotations
 
+import cmath
 import math
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
+from thermo import FlashVL
 from thermo.phases.phase import IdealGasDeparturePhase
 
 R = 8.31446261815324
@@ -46,7 +49,8 @@ class Sites:
 
     def __init__(self, donors: list[float], acceptors: list[float], dimers: list[float], pairs: dict[tuple[int, int], tuple[float, float]]) -> None:
         """`dimers` are the sites of acids: one site per molecule that bonds with any other (scheme 1A)."""
-        rows = [(i, kind, n) for kind, counts in enumerate((donors, acceptors, dimers)) for i, n in enumerate(counts) if n]
+        bonding = {i for pair in pairs for i in pair}  # the other sites would only cost time
+        rows = [(i, kind, n) for kind, counts in enumerate((donors, acceptors, dimers)) for i, n in enumerate(counts) if n and i in bonding]
         self.component = np.array([r[0] for r in rows], dtype=int)
         self.count = np.array([r[2] for r in rows], dtype=float)
         size = len(rows)
@@ -56,22 +60,26 @@ class Sites:
                 strength = pairs.get((min(i, j), max(i, j)))
                 if (kind_i != kind_j or kind_i == 2) and strength:
                     self.volume[s, t], self.energy[s, t] = strength
+        self.last: np.ndarray | None = None  # unbonded fractions found last
         self.active = bool(size) and bool((self.volume > 0).any())
 
     def unbonded(self, strength: np.ndarray) -> np.ndarray:
         """X of 1/X_s = 1 + Σ_t strength_st X_t (strength holds the amounts of t)."""
         real = strength.real
-        x = 2 / (1 + np.sqrt(1 + 4 * real.sum(axis=1)))
-        for _ in range(8):
-            x = 0.5 * x + 0.5 / (1 + real @ x)
+        x = self.last  # neighbouring states follow each other
+        if x is None or np.max(abs(x * (1 + real @ x) - 1)) > 0.3:
+            x = 2 / (1 + np.sqrt(1 + 4 * real.sum(axis=1)))
+            for _ in range(8):
+                x = 0.5 * x + 0.5 / (1 + real @ x)
         diagonal = np.arange(len(x))
         for _ in range(60):
             jacobian = -real.copy()
             jacobian[diagonal, diagonal] -= 1 / (x * x)
             step = np.linalg.solve(jacobian, -(1 / x - 1 - real @ x))
             x = np.clip(x + step, 0.1 * x, 1.0)
-            if np.max(abs(step) / x) < 1e-13:
+            if np.max(abs(step) / x) < 1e-8:  # the error left is about its square
                 break
+        self.last = x
         if np.iscomplexobj(strength):  # one exact Newton step carries the imaginary part over
             jacobian = -real.copy()
             jacobian[diagonal, diagonal] -= 1 / (x * x)
@@ -100,7 +108,6 @@ class PcSaft:
                     pairs[i, j] = (math.sqrt(kappa[i] * kappa[j]), (energy[i] + energy[j]) / 2)
         self.sites = Sites(list(donors), list(acceptors), [], {k: (v * (self.sigma[k[0]] * self.sigma[k[1]]) ** 1.5, e) for k, (v, e) in pairs.items()})
         self._dipoles(get("mu"))
-        self.start = float(1 / (_PI6 * 1.0))  # packing fraction 1 as a density scale, see `limit`
 
     def _dipoles(self, mu: np.ndarray) -> None:
         self.polar = np.flatnonzero(mu)
@@ -123,6 +130,7 @@ class PcSaft:
         d = self.sigma * (1 - 0.12 * np.exp(-3 * self.epsilon / T))
         return float(_PI6 * (n * self.m * d**3).sum()) * _NA * 1e-30
 
+    last_liquid: float | None = None  # reduced density of the last liquid found
     dense = 0.55  # packing fraction from which liquid densities are searched
 
     def terms(self, T: Any, volume: Any, n: np.ndarray, x: np.ndarray | None = None) -> tuple[Any, Any, np.ndarray, np.ndarray | None]:
@@ -220,10 +228,86 @@ class PcSaft:
         dn = dn + _PI6 / V * (gs @ weights)
         return F, dV * 1e30 / _NA, dn, x
 
+    def isotherm(self, T: float, n: np.ndarray) -> Callable[[complex], complex]:
+        """∂F/∂V as a function of V alone, for the density search: the same equations as in `terms`,
+        with everything that does not depend on V worked out before and plain numbers in the loop."""
+        m, N = self.m, float(n.sum())
+        d = self.sigma * (1 - 0.12 * np.exp(-3 * self.epsilon / T))
+        k0, k1, k2, k3 = (_PI6 * (np.stack([m, m * d, m * d * d, m * d**3]) @ n)).tolist()
+        chains = [(b, h) for b, h in zip((n * (m - 1)).tolist(), (d / 2).tolist()) if b]
+        mean = float(m @ n) / N
+        c1, c2 = (mean - 1) / mean, (mean - 1) * (mean - 2) / mean**2
+        a, b = (_A[0] + c1 * _A[1] + c2 * _A[2]).tolist(), (_B[0] + c1 * _B[1] + c2 * _B[2]).tolist()
+        s1, s2 = 2 * float(self.disp1 @ n @ n) / T, float(self.disp2 @ n @ n) / T**2 * mean
+        p, sites = self.polar, self.sites
+        polar = bool(len(p)) and bool((n[p] > 0).any())
+        if polar:
+            c = n[p]
+            pairs = (np.einsum("i,j,ij,kij->k", c, c, self.f2, self.j2a + self.j2b / T) / T**2).tolist()
+            triples = (np.einsum("i,j,l,ijl,kijl->k", c, c, c, self.f3, self.j3) / T**3).tolist()
+        if sites.active:
+            i = sites.component
+            dd = d[i][:, None] * d[i] / (d[i][:, None] + d[i])
+            base0, amount = sites.volume * np.expm1(sites.energy / T), sites.count * n[i]
+
+        def slope(volume: complex) -> complex:
+            V = volume * 1e30 / _NA
+            z0, z1, z2, z3 = k0 / V, k1 / V, k2 / V, k3 / V
+            u = 1 - z3
+            log_u = cmath.log(u)
+            w = z2 / z3
+            dV = (3 * z1 * z2 / u + w * z2 * z2 / (u * u) + (w * w * z2 - z0) * log_u) / _PI6
+            g0 = -V * log_u / _PI6
+            g1 = V * 3 * z2 / u / _PI6
+            g2 = V * (3 * z1 / u + 3 * w * z2 / (u * u) + 3 * w * w * log_u) / _PI6
+            g3 = V * (3 * z1 * z2 / u**2 + w * w * z2 * (3 * z3 - 1) / u**3 - 2 * w**3 * log_u - (w * w * z2 - z0) / u) / _PI6
+            for bond, h in chains:
+                y = h * z2 / u
+                g = 1 + 3 * y + 2 * y * y  # times 1/u
+                g2 -= bond * h * (3 + 4 * y) / u / g
+                g3 -= bond * (1 + 6 * y + 6 * y * y) / u / g
+            i1 = i2 = i1_z = i2_z = 0.0
+            for ak, bk in zip(reversed(a), reversed(b)):  # Horner's rule with the derivative
+                i1_z, i2_z = i1_z * z3 + i1, i2_z * z3 + i2
+                i1, i2 = i1 * z3 + ak, i2 * z3 + bk
+            v = (u * (2 - z3)) ** 2
+            p1, q1 = (8 * z3 - 2 * z3**2) / u**4, (20 * z3 - 27 * z3**2 + 12 * z3**3 - 2 * z3**4) / v
+            p1_z = (8 - 4 * z3) / u**4 + 4 * p1 / u
+            q1_z = (20 - 54 * z3 + 36 * z3**2 - 8 * z3**3) / v + 2 * q1 * (1 / u + 1 / (2 - z3))
+            c = 1 / (1 + mean * p1 + (1 - mean) * q1)
+            c_z = -c * c * (mean * p1_z + (1 - mean) * q1_z)
+            k = -math.pi / V
+            dV -= k * (s1 * i1 + s2 * c * i2) / V
+            g3 += k * (s1 * i1_z + s2 * (c_z * i2 + c * i2_z))
+            if polar:
+                t2 = t2_z = t3 = t3_z = 0.0
+                for tk in reversed(pairs):
+                    t2_z, t2 = t2_z * z3 + t2, t2 * z3 + tk
+                for tk in reversed(triples):
+                    t3_z, t3 = t3_z * z3 + t3, t3 * z3 + tk
+                k3_ = -4 * math.pi**2 / 3 / V**2
+                f2, f3 = k * t2, k3_ * t3
+                both = f2 * f2 / (f2 - f3)
+                w2, w3 = both * (2 / f2 - 1 / (f2 - f3)), both / (f2 - f3)
+                dV -= (w2 * f2 + 2 * w3 * f3) / V
+                g3 += w2 * k * t2_z + w3 * k3_ * t3_z
+            if sites.active:
+                e = dd * (z2 / u)
+                base = base0 / V
+                strength = base * (1 + 3 * e + 2 * e * e) / u
+                ax = amount * sites.unbonded(strength * amount)
+                dV += ax @ strength @ ax / 2 / V
+                g2 -= ax @ (base * dd * (3 + 4 * e)) @ ax / (2 * u * u)
+                g3 -= ax @ (base * (1 + 6 * e + 6 * e * e)) @ ax / (2 * u * u)
+            return (dV - (g0 * z0 + g1 * z1 + g2 * z2 + g3 * z3) / V) * 1e30 / _NA
+
+        return slope
+
 
 class Cpa:
     """`components`: dicts with a0 (Pa·m⁶/mol²), b (m³/mol), c1, Tc, donors, acceptors, dimers, beta, energy (K)."""
 
+    last_liquid: float | None = None  # as in PcSaft
     dense = 0.97  # of b/V
 
     def __init__(self, components: list[dict[str, float]], kij: np.ndarray, cross: dict[tuple[int, int], tuple[float, float]]) -> None:
@@ -271,6 +355,26 @@ class Cpa:
             dn = dn + bonded - whole / 2 * 0.475 / V * g * self.b
         return F, dV, dn, x
 
+    def isotherm(self, T: float, n: np.ndarray) -> Callable[[complex], complex]:
+        """∂F/∂V as a function of V alone, for the density search."""
+        N, B = float(n.sum()), float(self.b @ n)
+        root = np.sqrt(self.a0) * (1 + self.c1 * (1 - np.sqrt(T / self.Tc)))
+        attraction = float((root * n) @ self.k @ (root * n)) / (R * T)
+        sites = self.sites
+        if sites.active:
+            base0, amount = sites.volume * np.expm1(sites.energy / T), sites.count * n[sites.component]
+
+        def slope(V: complex) -> complex:
+            dV = -N * B / (V * (V - B)) + attraction / (V * (V + B))
+            if sites.active:
+                g = 1 / (1 - 0.475 * B / V)
+                strength = base0 * (g / V)
+                ax = amount * sites.unbonded(strength * amount)
+                dV += ax @ strength @ ax / 2 / V * (1 + 0.475 * B / V * g)
+            return dV
+
+        return slope
+
 
 class HelmholtzPhase(IdealGasDeparturePhase):
     """A phase of `thermo` whose departures come from one of the models above."""
@@ -306,57 +410,68 @@ class HelmholtzPhase(IdealGasDeparturePhase):
     def _volume(self, T: float, P: float, n: np.ndarray) -> float:
         """Molar volume of the liquid or gas root; of the other one where the wanted root does not exist."""
         limit = self.model.limit(T, n)
+        curve = self.model.isotherm(T, n)
+        near = self.model.last_liquid if self.liquid else None  # neighbouring states follow each other
+        if near is not None:
+            V = self._newton(T, P, n, limit, near, curve, safe=False)
+            if V is not None and limit / V > max(0.8 * near, 0.25 * self.model.dense):
+                self.model.last_liquid = limit / V
+                return V
         order = (self.model.dense, None) if self.liquid else (None, self.model.dense)
         for start in order:
-            V = self._newton(T, P, n, limit, start)
+            V = self._newton(T, P, n, limit, start, curve)
             if V is not None:
+                if self.liquid and start and limit / V > 0.25 * self.model.dense:
+                    self.model.last_liquid = limit / V
                 return V
-        return self._scan(T, P, n, limit)
+        return self._scan(T, P, n, limit, curve)
 
-    def _pressure(self, T: float, V: float, n: np.ndarray) -> tuple[float, float]:
-        """P and ∂P/∂ρ; ρ in mol/m³."""
+    def _pressure(self, T: float, V: float, n: np.ndarray, curve: Callable[[complex], complex] | None = None) -> tuple[float, float]:
+        """P and ∂P/∂ρ; ρ in mol/m³. `curve` is the isotherm, given where many points of one are needed."""
         h = V * _STEP
-        p = R * T * (1 / (V + 1j * h) - self.model.terms(T, V + 1j * h, n.astype(complex))[1])
-        return p.real, -p.imag / h * V * V
+        volume = complex(V, h)
+        p = R * T * (1 / volume - (curve or self.model.isotherm(T, n))(volume))
+        return float(p.real), float(-p.imag / h * V * V)
 
-    def _newton(self, T: float, P: float, n: np.ndarray, limit: float, start: float | None) -> float | None:
+    def _newton(self, T: float, P: float, n: np.ndarray, limit: float, start: float | None,
+                curve: Callable[[complex], complex], safe: bool = True) -> float | None:
         """Newton's method on the density, from dense or from the ideal gas; None past a spinodal."""
         top = 1 / limit
         rho = start * top if start else min(P / (R * T), 0.2 * top)
-        if start:  # P must lie above the target for a safe descent
+        if start and safe:  # P must lie above the target for a safe descent
             for _ in range(20):
-                if self._pressure(T, 1 / rho, n)[0] > P:
+                if self._pressure(T, 1 / rho, n, curve)[0] > P:
                     break
                 rho += 0.3 * (top - rho)
         for _ in range(80):
-            p, slope = self._pressure(T, 1 / rho, n)
+            p, slope = self._pressure(T, 1 / rho, n, curve)
             if not math.isfinite(p) or slope <= 0:
                 return None
             step = (P - p) / slope if start else (P - p) / max(slope, 1e-3 * R * T)
             if start:
-                step = max(step, -0.15 * rho)
+                step = max(step, -0.5 * rho)
             else:
                 step = min(step, 0.5 * rho + 0.02 * top)
             new = rho + step
             if not 0 < new < top:
                 return None
-            if abs(step) < 1e-12 * rho:
+            if abs(step) < 1e-7 * rho:  # the error left is about its square
                 return 1 / new
             rho = new
         return 1 / rho if abs(step) < 1e-8 * rho else None
 
-    def _scan(self, T: float, P: float, n: np.ndarray, limit: float) -> float:
+    def _scan(self, T: float, P: float, n: np.ndarray, limit: float, curve: Callable[[complex], complex]) -> float:
         """Roots of P(ρ) by brackets; for states near the critical point."""
         top = 1 / limit
         grid = np.concatenate([np.geomspace(1e-9, 0.05, 25), np.linspace(0.06, min(0.98, self.model.dense + 0.12), 60)]) * top
-        values = [self._pressure(T, 1 / r, n)[0] - P for r in grid]
+        values = [self._pressure(T, 1 / r, n, curve)[0] - P for r in grid]
         brackets = [(a, b) for a, b, fa, fb in zip(grid, grid[1:], values, values[1:]) if fa < 0 <= fb]
         if not brackets:
             raise ValueError("no density at this pressure")
         low, high = brackets[-1 if self.liquid else 0]
         for _ in range(100):
             middle = 0.5 * (low + high)
-            low, high = (middle, high) if self._pressure(T, 1 / middle, n)[0] < P else (low, middle)
+            low, high = (middle, high) if self._pressure(T, 1 / middle, n, curve)[0] < P else (low, middle)
             if high - low < 1e-13 * high:
                 break
         return 2 / (low + high)
@@ -438,15 +553,37 @@ class HelmholtzPhase(IdealGasDeparturePhase):
         return (high - 2 * middle + low) / h**2
 
     def dP_dT(self) -> float:
-        n, h = np.array(self.zs, dtype=float), 1e-4 * self.T
-        return (self._pressure(self.T + h, self._V, n)[0] - self._pressure(self.T - h, self._V, n)[0]) / (2 * h)
+        T = self.T + 1j * _STEP
+        return float((R * T * (1 / self._V - self.model.terms(T, self._V, np.array(self.zs, dtype=complex))[1])).imag / _STEP)
 
     def dlnphis_dT(self) -> list[float]:
-        h = 1e-4 * self.T
-        high, low = (self.to_TP_zs(self.T + s * h, self.P, self.zs).lnphis() for s in (1, -1))
-        return [(a - b) / (2 * h) for a, b in zip(high, low)]
+        n, h = np.array(self.zs, dtype=complex), _STEP
+        T = self.T + 1j * h
+        V = self._V - 1j * h * self.dP_dT() / self.dP_dV()  # follows T at constant P
+        dn = self.model.terms(T, V, n)[2]
+        return ((dn - np.log(self.P * V / (R * T))).imag / h).tolist()
 
     def dlnphis_dP(self) -> list[float]:
         h = 1e-4 * self.P
         high, low = (self.to_TP_zs(self.T, self.P + s * h, self.zs).lnphis() for s in (1, -1))
         return [(a - b) / (2 * h) for a, b in zip(high, low)]
+
+
+class BubbleDewFlash(FlashVL):
+    """`FlashVL` without the search for further phases at each bubble and dew point. That search takes
+    three quarters of the time with these equations. What it guards against, a "gas" that is the
+    liquid itself, shows in the two densities. P–T flashes keep the full test."""
+
+    _edge = False
+
+    def flash_PVF_2P(self, *args: Any, **kwargs: Any) -> Any:
+        self._edge = True
+        try:
+            return super().flash_PVF_2P(*args, **kwargs)
+        finally:
+            self._edge = False
+
+    def stability_test_Michelsen(self, T: float, P: float, zs: list[float], min_phase: Any, other_phase: Any, **kwargs: Any) -> Any:
+        if self._edge:
+            return abs(min_phase.V() / other_phase.V() - 1) > 1e-3, (None,) * 8
+        return super().stability_test_Michelsen(T, P, zs, min_phase, other_phase, **kwargs)

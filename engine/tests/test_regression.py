@@ -49,7 +49,8 @@ def codes(result):
 
 @pytest.mark.parametrize("package,name,true", [
     ("NRTL", "nrtl_b", (-50.0, 650.0)), ("WILSON", "wilson_b", (-190.0, -480.0)),
-    ("UNIQUAC", "uniquac_b", (-60.0, -110.0)), ("PR", "kij", (-0.08,)), ("SRK", "kij", (-0.06,))])
+    ("UNIQUAC", "uniquac_b", (-60.0, -110.0)), ("PR", "kij", (-0.08,)), ("SRK", "kij", (-0.06,)),
+    ("PCSAFT", "kij", (0.02,)), ("CPA", "kij", (-0.12,))])
 def test_known_parameters_are_recovered(package, name, true):
     doc = document(package, "ethanol", "water")
     fs = load({"format": "opd-flowsheet", "version": "0.1", "name": "t", "units": [], "streams": [], **doc})

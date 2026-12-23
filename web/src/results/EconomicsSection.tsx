@@ -47,7 +47,8 @@ export function EconomicsSection({ unitResults }: { unitResults?: RunResults["un
             equipment_cost_source: e.target.value === "turton" ? "turton" : "quoted",
           } })}>
           <option value="quoted">{t("economics.quoted")}</option>
-          <option value="turton">{t("economics.turton")}</option>
+          {/* Kept for saved files; the engine's estimate in the Analysis view covers every unit (D091). */}
+          {useCorrelations && <option value="turton">{t("economics.turton")}</option>}
         </select>
       </label>
       {useCorrelations && (

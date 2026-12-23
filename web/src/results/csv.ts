@@ -84,10 +84,10 @@ export function downloadText(text: string, fileName: string, type = "text/csv;ch
 }
 
 /** Tables below each other, with the separator and decimal mark of the language. */
-export function tableCsv(tables: { headers: string[]; rows: (number | null)[][] }[], lang: string | undefined): string {
+export function tableCsv(tables: { headers: string[]; rows: (number | string | null)[][] }[], lang: string | undefined): string {
   const [sep, decimal] = lang === "tr" ? [";", ","] as const : [",", "."] as const;
   const blocks = tables.map(({ headers, rows }) =>
-    [headers.map((h) => cell(h, sep)), ...rows.map((row) => row.map((v) => num(v ?? undefined, decimal)))].map((r) => r.join(sep)).join("\r\n"));
+    [headers.map((h) => cell(h, sep)), ...rows.map((row) => row.map((v) => (typeof v === "string" ? cell(v, sep) : num(v ?? undefined, decimal))))].map((r) => r.join(sep)).join("\r\n"));
   return "\ufeff" + blocks.join("\r\n\r\n") + "\r\n";
 }
 

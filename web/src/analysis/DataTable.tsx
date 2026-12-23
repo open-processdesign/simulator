@@ -10,10 +10,10 @@ import { useUnits } from "@/units/UnitSetProvider";
 /** Display kind of an SI unit; other units are shown as they are. */
 const KIND: Record<string, string> = { K: "temperature", Pa: "pressure", "1": "number", s: "time", m3: "volume", J: "energy", mol: "amount",
   W: "power", "kg/s": "mass_flow", "kg/m3": "density", m: "length",
-  "W/(m2*K)": "htc" };
+  "W/(m2*K)": "htc", USD: "money", kg: "emission" };
 const DIFFERENCE: Record<string, string> = { driving_force: "temperature_difference", pressure_drop: "pressure_difference" };
 
-export type Table = { key: string; column: Column }[];
+export type Table = { key: string; column: { unit: string; values: (number | string | null)[] } }[];
 
 /** Columns below each other: one block per curve, with its number in front. */
 function stack(blocks: Record<string, Column>[], key: string): Table {
@@ -21,6 +21,19 @@ function stack(blocks: Record<string, Column>[], key: string): Table {
   const sizes = blocks.map((b) => b[names[0]].values.length);
   return [{ key, column: { unit: "1", values: sizes.flatMap((n, k) => Array<number>(n).fill(k + 1)) } },
     ...names.map((name) => ({ key: name, column: { unit: blocks[0][name].unit, values: blocks.flatMap((b) => b[name].values) } }))];
+}
+
+/** Records with the same fields as columns; quantities give their unit. */
+function turn(rows: Record<string, unknown>[]): Table {
+  const isQuantity = (v: unknown): v is { value: number; unit: string } => typeof v === "object" && v !== null && "value" in v;
+  const keys = [...new Set(rows.flatMap((row) => Object.keys(row)))].filter((key) => key !== "id" && rows.every((row) => typeof row[key] !== "boolean"));
+  return keys.flatMap((key): Table => {
+    const cells = rows.map((row) => row[key]);
+    const units = cells.map((v) => (isQuantity(v) ? v.unit : null));
+    const mixed = new Set(units.filter(Boolean)).size > 1; // sizes in kW, m² and m³: the unit goes in a column of its own
+    const values = cells.map((v) => (isQuantity(v) ? v.value : typeof v === "number" || typeof v === "string" ? v : null));
+    return [{ key, column: { unit: mixed ? "1" : units.find(Boolean) ?? "1", values } }, ...(mixed ? [{ key: `${key}_unit`, column: { unit: "1", values: units } }] : [])];
+  });
 }
 
 /** Every series of an answer as tables. */
@@ -33,11 +46,7 @@ export function tablesOf(result: AnalysisResult): Table[] {
   add(result.extraction?.columns);
   if (result.curves?.length) tables.push(stack(result.curves.map((c) => c.columns), "curve"));
   if (result.boiling_tie_lines?.length) tables.push(stack(result.boiling_tie_lines, "region"));
-  if (result.effects?.length) {
-    const cell = (v: number | { value: number; unit: string }) => (typeof v === "number" ? { value: v, unit: "1" } : v);
-    add(Object.fromEntries(Object.keys(result.effects[0]).map((key) =>
-      [key, { unit: cell(result.effects![0][key]).unit, values: result.effects!.map((e) => cell(e[key]).value) }])));
-  }
+  for (const rows of [result.effects, result.loads, result.equipment] as (Record<string, unknown>[] | undefined)[]) if (rows?.length) tables.push(turn(rows));
   return tables;
 }
 
@@ -55,11 +64,14 @@ export function DataTables({ result }: { result: AnalysisResult }) {
     const component = doc.components.filter((c) => key.endsWith(`_${c.id}`)).sort((a, b) => b.id.length - a.id.length)[0];
     return component ? `${t(`analysis.columns.${key.slice(0, -component.id.length - 1)}`)} ${component.name}` : t(`analysis.columns.${key}`);
   };
+  /** Names the engine gives as codes. */
+  const word = (key: string, v: string) => (({ result: () => t(`flowsheet.specs.${v}`), utility: () => t(`analysis.utilities.names.${v}`), kind: () => t(`analysis.utilities.${v}`),
+    equipment: () => t(`analysis.costs.names.${v}`), material: () => t(`analysis.costs.${v}`) } as Record<string, () => string>)[key]?.() ?? v);
   const shown = tables.map((table) => {
     const parts = table.map(({ key, column }) => {
       const kind = DIFFERENCE[key] ?? KIND[column.unit];
       const unit = kind ? units.unit(kind) : column.unit;
-      return { header: label(key) + (unit === "–" ? "" : ` [${unit}]`), values: column.values.map((v) => (v === null || !kind ? v : units.toDisplay(kind, v))) };
+      return { header: label(key) + (unit === "–" ? "" : ` [${unit}]`), values: column.values.map((v) => (typeof v === "string" ? word(key, v) : v === null || !kind ? v : units.toDisplay(kind, v))) };
     });
     // Series of different length stand side by side; the shorter ones end earlier.
     const rows = Array.from({ length: Math.max(...parts.map((p) => p.values.length)) }, (_, k) => parts.map((p) => p.values[k] ?? null));
@@ -81,7 +93,7 @@ export function DataTables({ result }: { result: AnalysisResult }) {
                 </thead>
                 <tbody>{rows.map((row, r) => (
                   <tr key={r} className="border-t border-border">
-                    {row.map((v, j) => <td key={j} className="num px-2 py-1 text-right">{v?.toLocaleString(lang, { maximumSignificantDigits: 5 }) ?? "–"}</td>)}
+                    {row.map((v, j) => <td key={j} className="num px-2 py-1 text-right">{typeof v === "number" ? v.toLocaleString(lang, { maximumSignificantDigits: 5 }) : v ?? "–"}</td>)}
                   </tr>
                 ))}</tbody>
               </table>

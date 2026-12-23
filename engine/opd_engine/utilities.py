@@ -34,6 +34,7 @@ _BOILER, _FURNACE = 0.85, 0.90
 _POWER_CO2 = 0.473 / KWH
 _REJECT_T, _CARNOT = 313.15, 0.6
 _WATER_P = 516e3
+_NEGLIGIBLE = 1.0  # W; what is left of the duty of an adiabatic flash after convergence
 
 
 def _cold_co2(T: float) -> float:
@@ -115,7 +116,7 @@ def _loads(doc: dict[str, Any]) -> list[dict[str, Any]]:
     loads = []
 
     def add(unit: str, name: str, kind: str, amount: float, temperatures: list[float]) -> None:
-        if amount > 0:
+        if amount > _NEGLIGIBLE:
             loads.append({"id": f"{unit}/{name}", "unit": unit, "result": name, "kind": kind, "duty": amount,
                           "low": min(temperatures, default=None), "high": max(temperatures, default=None)})
 

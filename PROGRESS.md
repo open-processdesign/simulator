@@ -770,3 +770,9 @@ Template:
 - Done: Phase envelope, liquid–liquid triangle with extraction stages and packing hydraulics in the Analysis view. Every analysis answer has its numbers as a table with a CSV download in the chosen language and units.
 - Tests: Requests, table layout and CSV; the new tools also run in Chromium with the live engine.
 - Next / blockers: Utilities and equipment cost tables (T153B, T154B).
+
+## 2026-12-23 — Claude — T153B, T154B
+
+- Done: Utilities and equipment cost in the Analysis view, with editable prices, a choice of utility per load and of material per unit. Both can be handed to the project economics (D091). Duties under 1 W no longer count as loads.
+- Tests: Choice of utility, hand-over to the economics, mixed units in the CSV table; both tools also run in Chromium with the HDA example.
+- Next / blockers: Study editor (T141) and optimiser (T155B).

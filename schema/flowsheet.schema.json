@@ -120,7 +120,7 @@
         "engine_version": { "type": "string" },
         "converged": { "type": "boolean" },
         "timestamp": { "type": "string", "format": "date-time" },
-        "streams": { "type": "object", "additionalProperties": { "$ref": "#/$defs/state" } },
+        "streams": { "type": "object", "additionalProperties": { "$ref": "#/$defs/streamResult" } },
         "units": {
           "type": "object",
           "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } }
@@ -222,6 +222,28 @@
       "required": ["value", "unit"],
       "additionalProperties": false,
       "properties": { "value": { "type": "number" }, "unit": { "type": "string" } }
+    },
+    "streamResult": {
+      "type": "object",
+      "description": "Solved stream (T140): its state plus derived properties. A property the engine cannot give is absent.",
+      "additionalProperties": false,
+      "properties": {
+        "temperature": { "$ref": "#/$defs/quantity" },
+        "pressure": { "$ref": "#/$defs/quantity" },
+        "molar_flow": { "$ref": "#/$defs/quantity" },
+        "vapor_fraction": { "$ref": "#/$defs/quantity" },
+        "mass_flow": { "$ref": "#/$defs/quantity" },
+        "volumetric_flow": { "$ref": "#/$defs/quantity" },
+        "molar_mass": { "$ref": "#/$defs/quantity" },
+        "density": { "$ref": "#/$defs/quantity" },
+        "molar_enthalpy": { "$ref": "#/$defs/quantity" },
+        "enthalpy_flow": { "$ref": "#/$defs/quantity" },
+        "molar_entropy": { "$ref": "#/$defs/quantity" },
+        "molar_heat_capacity": { "$ref": "#/$defs/quantity" },
+        "viscosity": { "$ref": "#/$defs/quantity" },
+        "mole_fractions": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
+        "mass_fractions": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } }
+      }
     },
     "state": {
       "type": "object",

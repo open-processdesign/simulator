@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
-import type { Flowsheet, StreamState, Quantity, StudyVariable } from "@/opd/types";
+import type { Flowsheet, StreamResult, Quantity, StudyVariable } from "@/opd/types";
 
 export interface StudyResults {
   adjustments: { input: StudyVariable; output: StudyVariable; value: Quantity; observed: Quantity }[];
@@ -18,7 +18,7 @@ export interface RunResults {
   engine_version: string;
   converged: boolean;
   timestamp?: string;
-  streams: Record<string, StreamState>;
+  streams: Record<string, StreamResult>;
   units: Record<string, Record<string, Quantity>>;
   /** Values along a unit, e.g. per column stage (optional). */
   profiles?: Record<string, Profile>;

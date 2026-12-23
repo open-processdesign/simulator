@@ -3,6 +3,7 @@ import { formatNumber } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
 import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
+import { propertyRows } from "./streamProperties";
 import { cn } from "@/lib/utils";
 import { useUnits } from "@/units/UnitSetProvider";
 
@@ -30,6 +31,12 @@ export function StreamTable({ results, doc, compact = false }: { results: RunRes
       unit: "–",
       cell: (id: string) => fmt(results.streams[id].mole_fractions?.[c.id], 4),
     })),
+    // The strip under the canvas stays short; the Results view has every property.
+    ...(compact ? [] : propertyRows(results.streams, doc.components).map((r) => ({
+      label: t(`properties.${r.key}`, { name: r.component?.name }),
+      unit: r.quantity ? units.unit(r.quantity) : "–",
+      cell: (id: string) => (r.quantity ? q(r.quantity, r.value(id)) : fmt(r.value(id), 4)),
+    }))),
   ];
 
   return (

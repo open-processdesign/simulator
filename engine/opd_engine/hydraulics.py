@@ -7,7 +7,12 @@ surface tension and viscosity with the document's property method. Requests (SI,
      "hole_diameter": 0.005, "hole_area_fraction": 0.10, "downcomer_area_fraction": 0.12,
      "tray_efficiency": 0.7, "foaming_factor": 1.0, "flooding_target": 0.8}
     {"unit", "internals": "packing", "diameter"?, "hetp": 0.5, "specific_area", "voidage",
-     "c1", "c2", "c3", "flooding_target": 0.7}
+     "c1", "c2", "c3", "flooding_target": 0.7,
+     "height_from": "hetp" | "rates"; with rates "packing_size", "critical_tension", "light"?, "heavy"?}
+
+With `height_from` = "rates" the height of every ideal stage comes from mass transfer between a light
+and a heavy component (mass_transfer.py) instead of `hetp`. Without names they are the main component
+of the vapour at the top and of the liquid at the bottom.
 
 Without a diameter, the smallest one that keeps every stage at the flooding target is used.
 
@@ -82,7 +87,7 @@ def _settings(request: dict[str, Any], table: dict[str, tuple[float | None, floa
     return out
 
 
-def _stages(fs: Flowsheet, results: dict[str, Any], unit: str) -> list[dict[str, float]]:
+def _stages(fs: Flowsheet, results: dict[str, Any], unit: str) -> list[dict[str, Any]]:
     """Mass flows and properties on each stage between condenser and reboiler."""
     from .adapters.reference import _Thermo
 
@@ -106,11 +111,12 @@ def _stages(fs: Flowsheet, results: dict[str, Any], unit: str) -> list[dict[str,
                    "rho_l": density, "rho_v": my / th.flasher.gas.to(T=T, P=P, zs=y).V(),
                    "sigma": th.props.SurfaceTensionMixture.mixture_property(T, P, x, [z * m / mx for z, m in zip(x, masses)]),
                    "mu_v": th.props.ViscosityGasMixture.mixture_property(T, P, y, [z * m / my for z, m in zip(y, masses)])}
+            mu_l = th.props.ViscosityLiquidMixture.mixture_property(T, P, x, [z * m / mx for z, m in zip(x, masses)])
             if not all(math.isfinite(v) and v >= 0 for v in row.values()) or row["rho_l"] <= row["rho_v"] or not row["sigma"]:
                 raise ValueError("invalid property")
         except Exception as exc:  # noqa: BLE001 — any missing property stops the calculation
             raise DiagramError("hydraulics_properties", stage=j + 1) from exc
-        out.append(row)
+        out.append({**row, "T": T, "P": P, "x": x, "y": y, "mass_l": mx, "mass_v": my, "mu_l": mu_l})
     if not out:
         raise DiagramError("hydraulics_need_results", unit=unit)
     return out
@@ -155,6 +161,38 @@ def _trays(stages: list[dict[str, float]], s: dict[str, float], diameter: float 
     return diameter, {"flow_parameter": _column("1", parameter), **{k: _column(units.get(k, "1"), v) for k, v in columns.items()}}, {
         "actual_trays": (float(trays), "1"), "weir_length": (weir, "m"), "pressure_drop": (drop, "Pa"),
         "height": (trays * s["tray_spacing"], "m")}, warnings
+
+
+def _rate_heights(fs: Flowsheet, stages: list[dict[str, Any]], request: dict[str, Any], diameter: float,
+                  specific_area: float) -> tuple[dict[str, list[float]], tuple[str, str]]:
+    """Transfer unit heights and HETP of every stage."""
+    from .adapters.reference import _Thermo
+    from .mass_transfer import _ASSOCIATION, diffusion_volume, stage_height
+
+    size, critical = _number(request, "packing_size"), _number(request, "critical_tension")
+    th = _Thermo(fs)
+    light = request.get("light") or th.ids[max(range(len(th.ids)), key=lambda i: stages[0]["y"][i])]
+    heavy = request.get("heavy") or th.ids[max(range(len(th.ids)), key=lambda i: stages[-1]["x"][i])]
+    if light not in th.ids or heavy not in th.ids or light == heavy:
+        raise DiagramError("rate_pair")
+    pair = []
+    for cid in (light, heavy):
+        i = th.ids.index(cid)
+        volume = diffusion_volume(str(th.cas[i]), th.constants.atomss[i], th.constants.smiless[i])
+        if volume is None or not th.constants.Vcs[i]:
+            raise DiagramError("rate_diffusion", component=fs.components[i].name)
+        pair.append((i, {"mass": th.constants.MWs[i] / 1000, "volume": volume, "critical_volume": th.constants.Vcs[i],
+                         "association": _ASSOCIATION.get(str(th.cas[i]), 1.0)}))
+    out: dict[str, list[float]] = {}
+    for r in stages:
+        a, b = ({**data, "x": r["x"][i], "y": r["y"][i]} for i, data in pair)
+        if min(a["x"], a["y"], b["x"], b["y"]) <= 0 or not r["mu_l"]:
+            raise DiagramError("hydraulics_properties", stage=int(r["stage"]))
+        if a["y"] * b["x"] <= b["y"] * a["x"]:
+            raise DiagramError("rate_pair")
+        for key, value in stage_height(r, (a, b), math.pi / 4 * diameter**2, specific_area, size, critical).items():
+            out.setdefault(key, []).append(value)
+    return out, (light, heavy)
 
 
 def _packing(stages: list[dict[str, float]], s: dict[str, float], diameter: float | None) -> tuple[float, dict[str, Any], dict[str, Any], set[str]]:
@@ -207,14 +245,27 @@ def _calculate(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     internals = request.get("internals", "trays")
     if internals not in ("trays", "packing"):
         raise DiagramError("invalid_option", target=unit, option="internals")
+    source = request.get("height_from", "hetp")
+    if source not in ("hetp", "rates"):
+        raise DiagramError("invalid_option", target=unit, option="height_from")
     diameter = _number(request, "diameter") if request.get("diameter") is not None else None
     settings = _settings(request, _TRAYS if internals == "trays" else _PACKING)
     stages = _stages(fs, doc.get("results") or {}, str(unit))
     if min(r["vapor"] for r in stages) <= 0:
         raise DiagramError("hydraulics_need_results", unit=unit)
     size, columns, totals, warnings = (_trays if internals == "trays" else _packing)(stages, settings, diameter)
+    keys = {}
+    if internals == "packing" and source == "rates":
+        heights, pair = _rate_heights(fs, stages, request, size, settings["specific_area"])
+        columns.update({k: _column("m" if k.endswith("height") or k == "hetp" else "1", list(v)) for k, v in heights.items()})
+        height = sum(heights["hetp"])
+        totals["height"] = (height, "m")
+        totals["mean_hetp"] = (height / len(stages), "m")
+        if "pressure_drop" in totals:
+            totals["pressure_drop"] = (sum(g * h for g, h in zip(columns["pressure_gradient"]["values"], heights["hetp"])), "Pa")
+        keys = {"keys": list(pair)}
     return {
-        "ok": True, "unit": unit, "internals": internals, "sized": diameter is None,
+        "ok": True, "unit": unit, "internals": internals, **keys, "sized": diameter is None,
         "columns": {"stage": _column("1", [r["stage"] for r in stages]), **columns,
                     "liquid_density": _column("kg/m3", [r["rho_l"] for r in stages]),
                     "vapor_density": _column("kg/m3", [r["rho_v"] for r in stages]),

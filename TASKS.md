@@ -203,7 +203,8 @@ Visual redesign tasks are kept separately, from T160.
 | T159I | **Uncertainty and life-cycle assessment.** Split into T159I1 and T159I2. | T153, T155 | wip (Claude) |
 | T159I1 | **Uncertainty.** Monte Carlo with Latin hypercube sampling and rank correlation, in the Analysis view. | T155 | done |
 | T159I2 | **Life-cycle assessment.** Needs open emission data for feeds; utilities already report CO₂ (T153). | T153 | todo |
-| T159J | **Rate-based columns.** | T156A | todo |
+| T159J | **Packed height from mass transfer.** HETP of every stage of a solved column from film coefficients, in the hydraulics tool. | T156A | done |
+| T159J2 | **Rate-based column solver** with film equations instead of ideal stages. | T159J | todo |
 | T159K | **Command line and Python package,** user-written unit operations. Split into T159K1 and T159K2. | – | wip (Claude) |
 | T159K1 | **Command line.** `opd solve` and `opd check`, and installation with pip from the repository. | – | done |
 | T159K2 | **User-written unit operations.** Python only at first: code in a shared file must not run in someone's browser without a decision on safety. | T159K1 | todo |

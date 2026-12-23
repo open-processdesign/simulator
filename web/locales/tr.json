@@ -289,5 +289,7 @@
     "three_phase_flash": {"boot": "Su cepli tambur", "weir": "Savaklı tambur", "plate_pack": "Plaka paketli", "vertical": "Dikey"},
     "stripper": {"packed": "Rastgele dolgulu", "trays": "Tepsili", "structured": "Yapısal dolgulu", "spray": "Sprey kolon"},
     "gibbs_reactor": {"vessel": "Kap", "fixed_bed": "Sabit yataklı", "jacketed": "Ceketli"}
-  }
+  },
+  "menu": {"settings": "Ayarlar…", "double_click": "çift tık", "results": "Sonuçlar", "drawing": "Ekipman türü ve rengi…", "add": "Ünite ekle", "add_after": "Sonrasına ünite ekle", "add_to_port": "Ünite ekle: {{port}}", "insert": "Akımın arasına ünite ekle", "copy": "Kopyala", "duplicate": "Çoğalt", "paste": "Yapıştır", "delete": "Sil", "delete_stream": "Akımı sil", "units": "{{n}} ünite", "select_all": "Tüm üniteleri seç", "undo": "Geri al", "redo": "Yinele", "fit": "Pencereye sığdır", "grid_on": "Izgarayı göster", "grid_off": "Izgarayı gizle"},
+  "settings": {"title": "{{id}} ayarları", "tabs": "Ayarlar", "specific": "Özel ayarlar", "close": "Kapat", "applied": "Değişiklikler hemen uygulanır; Ctrl+Z geri alır.", "in_window": "Ayarlar açık pencerede gösteriliyor."}
 }

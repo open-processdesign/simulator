@@ -16,7 +16,9 @@ export type FlowsheetAction =
   /** Remove every user binary parameter of a pair (back to database values). */
   | { type: "clear_pair"; i: string; j: string }
   | { type: "replace"; doc: Flowsheet }
-  | { type: "add_unit"; unitType: string; x: number; y: number; symbol?: string }
+  | { type: "add_unit"; unitType: string; x: number; y: number; symbol?: string;
+    /** Connect the new unit to a free outlet, or put it into a stream. */
+    after?: Endpoint; into?: string }
   | { type: "remove_unit"; id: string }
   /** Copies of units and the streams between them, moved by `offset` on the drawing. */
   | { type: "paste"; clip: Clip; offset: number }
@@ -136,11 +138,25 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       const def = unitDef(action.unitType);
       if (!def) return doc;
       const id = nextId(def.prefix, doc.units.map((u) => u.id));
-      return {
+      const added = {
         ...doc,
         units: [...doc.units, { id, type: action.unitType }],
         layout: { ...doc.layout, [id]: { x: action.x, y: action.y, ...(action.symbol ? { symbol: action.symbol } : {}) } },
       };
+      const line = nextId("S", doc.streams.map((s) => s.id), "");
+      const [inlet, outlet] = [def.inlets[0], def.outlets[0]];
+      if (action.after && inlet && canConnect(added, action.after, { unit: id, port: inlet })) {
+        return { ...added, streams: [...doc.streams, { id: line, from: action.after, to: { unit: id, port: inlet } }] };
+      }
+      const cut = doc.streams.find((s) => s.id === action.into);
+      if (cut && inlet && outlet) {
+        // The old stream keeps its number and its feed conditions and now ends at the new unit.
+        return { ...added, streams: [
+          ...doc.streams.map((s) => (s === cut ? { ...s, to: { unit: id, port: inlet } } : s)),
+          { id: line, from: { unit: id, port: outlet }, to: cut.to },
+        ] };
+      }
+      return added;
     }
     case "paste":
       return pasteUnits(doc, action.clip, action.offset).doc;

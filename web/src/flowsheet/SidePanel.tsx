@@ -21,9 +21,9 @@ import { GoalCard } from "@/goals/DesignGoals";
 import { goalFor } from "@/goals/goals";
 import { isOpen } from "@/assignment/assignment";
 
-import type { Selection } from "@/state/SelectionProvider";
+import { useSelection, type Selection } from "@/state/SelectionProvider";
 
-/** Right-hand panel: settings of the selected unit or stream (no pop-up windows). */
+/** Right-hand panel: settings of the selected unit or stream. A double click opens them in a window (T169). */
 export function SidePanel({ selection, issues, onDeleted }: {
   selection: Selection;
   issues: EngineIssue[] | null;
@@ -34,6 +34,9 @@ export function SidePanel({ selection, issues, onDeleted }: {
   const unit = selection?.kind === "unit" ? doc.units.find((u) => u.id === selection.id) : undefined;
   const stream = selection?.kind === "stream" ? doc.streams.find((s) => s.id === selection.id) : undefined;
   const goal = goalFor(doc);
+  const { settings } = useSelection();
+  // One place to edit at a time: while its window is open, the panel only names the unit.
+  const inWindow = !!settings && settings.kind === selection?.kind && settings.id === selection.id;
   const { sideTab } = useWorkspace();
   const { run, stale } = useRun();
   const results = run.state === "done" && !stale ? run.results : null;
@@ -49,6 +52,7 @@ export function SidePanel({ selection, issues, onDeleted }: {
       className="flex w-[var(--opd-sidepanel-w)] shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-surface-muted p-4"
     >
       {(unit || stream) && <PanelHeader unit={unit} stream={stream} onDeleted={onDeleted} />}
+      {inWindow ? <p className="text-sm text-muted">{t("settings.in_window")}</p> : <>
       {tabbed && (
         <div role="tablist" aria-label={t("panel.tabs")} className="-mt-1 flex border-b border-border-strong">
           {(["inputs", "results"] as const).map((key) => (
@@ -66,7 +70,7 @@ export function SidePanel({ selection, issues, onDeleted }: {
       {unit ? (
         <UnitPanel unit={unit} issues={issues} />
       ) : stream ? (
-        <StreamPanel stream={stream} />
+        <StreamInputs stream={stream} />
       ) : (
         <>
           {goal && <GoalCard goal={goal} doc={doc} />}
@@ -74,6 +78,7 @@ export function SidePanel({ selection, issues, onDeleted }: {
         </>
       )}
       </fieldset>
+      </>}
     </aside>
   );
 }
@@ -109,7 +114,7 @@ function PanelHeader({ unit, stream, onDeleted }: { unit?: Unit; stream?: Stream
 }
 
 /** State and composition of a solved stream. */
-function StreamResults({ state, doc }: { state: StreamState; doc: Flowsheet }) {
+export function StreamResults({ state, doc }: { state: StreamState; doc: Flowsheet }) {
   const { i18n } = useTranslation();
   const quantities = Object.fromEntries((["temperature", "pressure", "molar_flow", "vapor_fraction"] as const)
     .flatMap((name) => (state[name] ? [[name, state[name]!]] : [])));
@@ -129,10 +134,21 @@ function StreamResults({ state, doc }: { state: StreamState; doc: Flowsheet }) {
 }
 
 function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null }) {
+  return (
+    <>
+      <SymbolPicker key={`${unit.id}-symbol`} unit={unit} />
+      <UnitInputs unit={unit} />
+      {hasSpecific(unit.type) && <UnitSpecific unit={unit} />}
+      <UnitIssues unit={unit} issues={issues} />
+    </>
+  );
+}
+
+/** Inputs every unit has: label, specifications, feed or split. */
+export function UnitInputs({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
   const def = unitDef(unit.type);
-  const own = issues ? issuesForUnit(unit.id, doc, issues) : null;
   const assigned = !!doc.assignment;
   const columnMetric = unit.type === "distillation_column" ? unit.options?.column_target_metric : undefined;
   const adjusted = columnMetric === "purity" ? "reflux_ratio" : columnMetric === "recovery" ? "distillate_rate" : undefined;
@@ -150,7 +166,6 @@ function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null 
         />
       </label>
 
-      <SymbolPicker key={`${unit.id}-symbol`} unit={unit} />
       <UnitHints type={unit.type} />
       {assigned && <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">{t("assignment.panel_note")}</p>}
 
@@ -182,66 +197,86 @@ function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null 
         ))}
       {unit.type === "splitter" && <SplitterEditor unit={unit} />}
       {unit.type === "feed" && <FeedEditor unit={unit} />}
-      <fieldset disabled={assigned} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-      {unit.type === "conversion_reactor" && <ReactionsEditor unit={unit} />}
-      {unit.type === "shortcut_column" && <KeysEditor unit={unit} />}
-      {unit.type === "distillation_column" && (
-        <>
-          <label className="flex items-center justify-between gap-2 text-sm text-muted">
-            {t("flowsheet.condenser_type.label")}
-            <select value={unit.options?.condenser_type === "partial" ? "partial" : "total"}
-              onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { condenser_type: e.target.value } })}
-              className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
-              <option value="total">{t("flowsheet.condenser_type.total")}</option>
-              <option value="partial">{t("flowsheet.condenser_type.partial")}</option>
-            </select>
-          </label>
-          <label className="flex items-center justify-between gap-2 text-sm text-muted">
-            {t("flowsheet.reboiler_type.label")}
-            <select value={unit.options?.reboiler_type === "thermosiphon" ? "thermosiphon" : "kettle"}
-              onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { reboiler_type: e.target.value } })}
-              className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
-              <option value="kettle">{t("flowsheet.reboiler_type.kettle")}</option>
-              <option value="thermosiphon">{t("flowsheet.reboiler_type.thermosiphon")}</option>
-            </select>
-          </label>
-          {unit.options?.reboiler_type === "thermosiphon" && (
-            <QuantityField label={t("flowsheet.specs.reboiler_vapor_fraction")} name="vapor_fraction"
-              value={unit.specs?.reboiler_vapor_fraction?.value}
-              onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name: "reboiler_vapor_fraction",
-                quantity: value === null ? null : { value, unit: "1" } })} />
-          )}
-        </>
-      )}
-      {unit.type === "distillation_column" && <ColumnTargetEditor unit={unit} />}
-      {unit.type === "distillation_column" && <ColumnSizingEditor unit={unit} />}
-      {(unit.type === "cstr" || unit.type === "pfr") && <KineticsEditor unit={unit} />}
-      {unit.type === "equilibrium_reactor" && <EquilibriumEditor unit={unit} />}
-      {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}
-      {unit.type === "heat_exchanger" && <ZonesEditor unit={unit} />}
-      {unit.type === "flash" && <VesselSizingEditor unit={unit} />}
-      {unit.type === "valve" && <ValveSizingEditor unit={unit} />}
-      {["pump", "compressor", "polytropic_compressor", "multistage_compressor"].includes(unit.type)
-        && <DriverSizingEditor unit={unit} />}
-      </fieldset>
-
-      {own && (
-        <section className="flex flex-col gap-1">
-          <h3 className="text-sm font-semibold">{t("flowsheet.issues")}</h3>
-          {own.length === 0 ? (
-            <p className="text-sm text-ok">{t("flowsheet.no_issues")}</p>
-          ) : (
-            <ul className="flex flex-col gap-1 text-sm">
-              {own.map((i, k) => (
-                <li key={k} className={i.severity === "error" ? "text-error" : "text-warn"}>
-                  {issueText(t, i)}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
     </>
+  );
+}
+
+/** Unit types with settings of their own: reactions, kinetics, geometry, sizing, column design. */
+const SPECIFIC = new Set(["conversion_reactor", "equilibrium_reactor", "cstr", "pfr", "shortcut_column", "distillation_column",
+  "heat_exchanger", "flash", "valve", "pump", "compressor", "polytropic_compressor", "multistage_compressor"]);
+export const hasSpecific = (type: string) => SPECIFIC.has(type);
+
+/** Settings only this kind of equipment has. */
+export function UnitSpecific({ unit }: { unit: Unit }) {
+  const { t } = useTranslation();
+  const { doc, dispatch } = useFlowsheet();
+  return (
+    <fieldset disabled={!!doc.assignment} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
+    {unit.type === "conversion_reactor" && <ReactionsEditor unit={unit} />}
+    {unit.type === "shortcut_column" && <KeysEditor unit={unit} />}
+    {unit.type === "distillation_column" && (
+      <>
+        <label className="flex items-center justify-between gap-2 text-sm text-muted">
+          {t("flowsheet.condenser_type.label")}
+          <select value={unit.options?.condenser_type === "partial" ? "partial" : "total"}
+            onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { condenser_type: e.target.value } })}
+            className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
+            <option value="total">{t("flowsheet.condenser_type.total")}</option>
+            <option value="partial">{t("flowsheet.condenser_type.partial")}</option>
+          </select>
+        </label>
+        <label className="flex items-center justify-between gap-2 text-sm text-muted">
+          {t("flowsheet.reboiler_type.label")}
+          <select value={unit.options?.reboiler_type === "thermosiphon" ? "thermosiphon" : "kettle"}
+            onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { reboiler_type: e.target.value } })}
+            className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
+            <option value="kettle">{t("flowsheet.reboiler_type.kettle")}</option>
+            <option value="thermosiphon">{t("flowsheet.reboiler_type.thermosiphon")}</option>
+          </select>
+        </label>
+        {unit.options?.reboiler_type === "thermosiphon" && (
+          <QuantityField label={t("flowsheet.specs.reboiler_vapor_fraction")} name="vapor_fraction"
+            value={unit.specs?.reboiler_vapor_fraction?.value}
+            onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name: "reboiler_vapor_fraction",
+              quantity: value === null ? null : { value, unit: "1" } })} />
+        )}
+      </>
+    )}
+    {unit.type === "distillation_column" && <ColumnTargetEditor unit={unit} />}
+    {unit.type === "distillation_column" && <ColumnSizingEditor unit={unit} />}
+    {(unit.type === "cstr" || unit.type === "pfr") && <KineticsEditor unit={unit} />}
+    {unit.type === "equilibrium_reactor" && <EquilibriumEditor unit={unit} />}
+    {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}
+    {unit.type === "heat_exchanger" && <ZonesEditor unit={unit} />}
+    {unit.type === "flash" && <VesselSizingEditor unit={unit} />}
+    {unit.type === "valve" && <ValveSizingEditor unit={unit} />}
+    {["pump", "compressor", "polytropic_compressor", "multistage_compressor"].includes(unit.type)
+      && <DriverSizingEditor unit={unit} />}
+    </fieldset>
+  );
+}
+
+/** What the engine still misses, or reports, about a unit. */
+export function UnitIssues({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null }) {
+  const { t } = useTranslation();
+  const { doc } = useFlowsheet();
+  const own = issues ? issuesForUnit(unit.id, doc, issues) : null;
+  if (!own) return null;
+  return (
+    <section className="flex flex-col gap-1">
+      <h3 className="text-sm font-semibold">{t("flowsheet.issues")}</h3>
+      {own.length === 0 ? (
+        <p className="text-sm text-ok">{t("flowsheet.no_issues")}</p>
+      ) : (
+        <ul className="flex flex-col gap-1 text-sm">
+          {own.map((i, k) => (
+            <li key={k} className={i.severity === "error" ? "text-error" : "text-warn"}>
+              {issueText(t, i)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -450,7 +485,7 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
   );
 }
 
-function StreamPanel({ stream }: { stream: Stream }) {
+export function StreamInputs({ stream }: { stream: Stream }) {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
   const source = doc.units.find((u) => u.id === stream.from.unit);

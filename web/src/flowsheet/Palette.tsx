@@ -8,7 +8,7 @@ import { UnitSymbol, subtypesOf } from "./icons";
 export const DRAG_TYPE = "application/opd-unit";
 
 /** One tile: a unit type, or one of its equipment subtypes as `type.subtype`. */
-function Tile({ unit, label, disabled = false, onAdd }: { unit: string; label: string; disabled?: boolean; onAdd: (unitType: string) => void }) {
+export function Tile({ unit, label, disabled = false, onAdd }: { unit: string; label: string; disabled?: boolean; onAdd: (unitType: string) => void }) {
   return (
     <button
       type="button"

@@ -289,5 +289,7 @@
     "three_phase_flash": {"boot": "Drum with boot", "weir": "Drum with weir", "plate_pack": "Plate pack", "vertical": "Vertical"},
     "stripper": {"packed": "Random packing", "trays": "Trays", "structured": "Structured packing", "spray": "Spray column"},
     "gibbs_reactor": {"vessel": "Vessel", "fixed_bed": "Fixed bed", "jacketed": "Jacketed"}
-  }
+  },
+  "menu": {"settings": "Settings…", "double_click": "double click", "results": "Results", "drawing": "Equipment type and colour…", "add": "Add unit", "add_after": "Add unit after it", "add_to_port": "Add unit at: {{port}}", "insert": "Insert unit into the stream", "copy": "Copy", "duplicate": "Duplicate", "paste": "Paste", "delete": "Delete", "delete_stream": "Delete stream", "units": "{{n}} units", "select_all": "Select all units", "undo": "Undo", "redo": "Redo", "fit": "Fit to window", "grid_on": "Show grid", "grid_off": "Hide grid"},
+  "settings": {"title": "Settings of {{id}}", "tabs": "Settings", "specific": "Special settings", "close": "Close", "applied": "Changes apply at once; Ctrl+Z undoes them.", "in_window": "The settings are open in the window."}
 }

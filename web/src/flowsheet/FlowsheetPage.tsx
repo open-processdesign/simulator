@@ -1,27 +1,33 @@
-import { symbolKey } from "./icons";
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import {
   Background, Controls, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow,
   type Connection, type Edge, type NodeChangeset, type EdgeChangeset,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useTranslation } from "react-i18next";
+import { ClipboardPaste, Copy, CopyPlus, Grid3x3, ListChecks, Maximize, Plus, Redo2, Settings2, Shapes, SquareDashedMousePointer, Trash2, Undo2 } from "lucide-react";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { canConnect, defaultPosition } from "@/state/flowsheet";
 import { copyUnits, pasteUnits, type Clip } from "@/state/clipboard";
+import { nextId } from "@/state/flowsheet";
 import { commandKey } from "@/lib/shortcuts";
 import { DRAG_TYPE } from "./Palette";
 import { Dock } from "./Dock";
+import { ContextMenu, type MenuItem, type MenuState } from "./ContextMenu";
 import { LeftPanel } from "./LeftPanel";
+import { SettingsWindow } from "./SettingsWindow";
+import { symbolDef, symbolKey } from "./icons";
 import { StreamEdge, type StreamEdgeType } from "./StreamEdge";
 import { TitleBlock } from "./TitleBlock";
 import { GoalGallery } from "@/goals/DesignGoals";
 import { SidePanel } from "./SidePanel";
-import { useSelection } from "@/state/SelectionProvider";
+import { useSelection, type SettingsTab } from "@/state/SelectionProvider";
 import { useRun } from "@/state/RunProvider";
-import { useWorkspace } from "@/state/workspace";
+import { setWorkspace, useWorkspace } from "@/state/workspace";
 import { formatNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
+import type { Stream } from "@/opd/types";
+import { unitDef } from "./catalog";
 import { UnitNode, type UnitNodeType } from "./UnitNode";
 import { unitStatus, useIssues } from "./useIssues";
 
@@ -56,12 +62,15 @@ function FlowsheetEditor() {
   const { overlays, grid } = useWorkspace();
   const units = useUnits();
   const lang = i18n.resolvedLanguage;
-  const { doc, dispatch, readOnly: shared } = useFlowsheet();
+  const { doc, dispatch, undo, redo, readOnly: shared } = useFlowsheet();
   const readOnly = shared || !!doc.assignment; // structure is fixed in a shared view and in an assignment
   const issues = useIssues(doc);
   const flow = useReactFlow();
   const wrapper = useRef<HTMLDivElement>(null);
-  const { selection, setSelection } = useSelection();
+  const { selection, setSelection, settings, setSettings } = useSelection();
+  const [menu, setMenu] = useState<MenuState | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const closeSettings = useCallback(() => setSettings(null), [setSettings]);
   // Several units selected together, to copy, move or delete; the side panel shows one unit only.
   const [group, setGroup] = useState<string[]>([]);
   const select = useCallback((ids: string[]) => {
@@ -70,6 +79,11 @@ function FlowsheetEditor() {
   }, [setSelection]);
   const { run, stale } = useRun();
   const results = run.state === "done" && !stale ? run.results : null;
+
+  const open = useCallback((kind: "unit" | "stream", id: string, tab?: SettingsTab) => {
+    setSelection({ kind, id });
+    setSettings({ kind, id, tab });
+  }, [setSelection, setSettings]);
 
   // React Flow keeps its own node/edge arrays (drag positions, selection, sizes);
   // they are rebuilt from the OPD document whenever the document changes.
@@ -122,7 +136,7 @@ function FlowsheetEditor() {
           target: s.to.unit,
           targetHandle: s.to.port,
           type: "stream",
-          data: { values: overlayValues(s.id), onSelect: () => setSelection({ kind: "stream", id: s.id }) },
+          data: { values: overlayValues(s.id), onSelect: () => setSelection({ kind: "stream", id: s.id }), onOpen: () => open("stream", s.id) },
           selected: active,
           style: { stroke, strokeWidth: active ? 2.5 : 1.75 },
           markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: stroke },
@@ -149,7 +163,7 @@ function FlowsheetEditor() {
   );
 
   const addUnit = useCallback(
-    (unitType: string, position?: { x: number; y: number }) => {
+    (unitType: string, position?: { x: number; y: number }, link: { after?: { unit: string; port: string }; into?: string } = {}) => {
       let pos = position;
       if (!pos) {
         const rect = wrapper.current?.getBoundingClientRect();
@@ -159,9 +173,10 @@ function FlowsheetEditor() {
       }
       // The palette names a subtype as `type.subtype`.
       const [type, symbol] = unitType.split(".");
-      dispatch({ type: "add_unit", unitType: type, symbol, x: Math.round(pos.x), y: Math.round(pos.y) });
+      dispatch({ type: "add_unit", unitType: type, symbol, x: Math.round(pos.x), y: Math.round(pos.y), ...link });
+      return nextId(unitDef(type)?.prefix ?? "U", doc.units.map((u) => u.id));
     },
-    [dispatch, doc.units.length, flow],
+    [dispatch, doc.units, flow],
   );
 
   const onDrop = (e: DragEvent) => {
@@ -172,33 +187,136 @@ function FlowsheetEditor() {
     addUnit(unitType, { x: p.x - 48, y: p.y - 32 });
   };
 
+  const copy = useCallback((ids: string[]) => {
+    const clip = copyUnits(doc, ids);
+    if (clip) {
+      clipboard = clip;
+      pastes = 0;
+    }
+    return !!clip;
+  }, [doc]);
+  const paste = useCallback((clip: Clip | null, offset: number) => {
+    if (!clip) return;
+    const { ids } = pasteUnits(doc, clip, offset);
+    dispatch({ type: "paste", clip, offset });
+    select(ids);
+  }, [doc, dispatch, select]);
+  const duplicate = useCallback((ids: string[]) => paste(copyUnits(doc, ids), PASTE_STEP), [doc, paste]);
+  const pasteClipboard = useCallback(() => paste(clipboard, PASTE_STEP * ++pastes), [paste]);
+
   useEffect(() => {
     if (readOnly) return;
     const onKey = (e: KeyboardEvent) => {
       const key = commandKey(e);
       if (e.shiftKey || (key !== "c" && key !== "v" && key !== "d")) return;
-      let clip = clipboard;
-      if (key !== "v") {
-        if (key === "c" && window.getSelection()?.toString()) return; // text on the page is copied as usual
-        const chosen = nodes.filter((n) => n.selected).map((n) => n.id);
-        clip = copyUnits(doc, chosen);
-        if (!clip) return;
-      }
-      if (!clip) return;
+      const chosen = nodes.filter((n) => n.selected).map((n) => n.id);
+      if (key === "v" ? !clipboard : !chosen.length) return;
+      if (key === "c" && window.getSelection()?.toString()) return; // text on the page is copied as usual
       e.preventDefault();
-      if (key === "c") {
-        clipboard = clip;
-        pastes = 0;
-        return;
-      }
-      const offset = PASTE_STEP * (key === "v" ? ++pastes : 1);
-      const { ids } = pasteUnits(doc, clip, offset);
-      dispatch({ type: "paste", clip, offset });
-      select(ids);
+      if (key === "c") copy(chosen);
+      else if (key === "d") duplicate(chosen);
+      else pasteClipboard();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [readOnly, nodes, doc, dispatch, select]);
+  }, [readOnly, nodes, copy, duplicate, pasteClipboard]);
+
+  // ---- right-click menus (T169) ----
+  const place = (id: string) => doc.layout?.[id] ?? defaultPosition(doc.units.findIndex((u) => u.id === id));
+  /** The nearest spot at or below `at` that no other unit covers. */
+  const freeSpot = (at: { x: number; y: number }) => {
+    const spot = { ...at };
+    while (doc.units.some((u) => Math.abs(place(u.id).x - spot.x) < 90 && Math.abs(place(u.id).y - spot.y) < 90)) spot.y += 100;
+    return spot;
+  };
+  const show = (e: MouseEvent, title: string, items: MenuItem[]) => {
+    e.preventDefault();
+    // Opened from the keyboard, the event has no position of its own.
+    const box = e.clientX || e.clientY ? null : (e.target as Element).getBoundingClientRect();
+    setMenu({ x: box ? box.left : e.clientX, y: box ? box.bottom : e.clientY, title, items });
+  };
+  const remove = (ids: string[]) => {
+    ids.forEach((id) => dispatch({ type: "remove_unit", id }));
+    select([]);
+  };
+
+  const insert = (type: string, stream: Stream) => {
+    const [a, b] = [place(stream.from.unit), place(stream.to.unit)];
+    select([addUnit(type, freeSpot({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }), { into: stream.id })]);
+  };
+
+  const unitMenu = (e: MouseEvent, id: string) => {
+    const unit = doc.units.find((u) => u.id === id);
+    if (!unit) return;
+    const chosen = nodes.filter((n) => n.selected).map((n) => n.id);
+    const ids = chosen.includes(id) ? chosen : [id];
+    if (ids.length === 1) select(ids);
+    const edit: MenuItem[] = [
+      { label: t("menu.copy"), icon: Copy, keys: "Ctrl+C", disabled: readOnly, onSelect: () => copy(ids) },
+      { label: t("menu.duplicate"), icon: CopyPlus, keys: "Ctrl+D", disabled: readOnly, onSelect: () => duplicate(ids) },
+      "separator",
+      { label: t("menu.delete"), icon: Trash2, keys: "Delete", danger: true, disabled: readOnly, onSelect: () => remove(ids) },
+    ];
+    if (ids.length > 1) return show(e, t("menu.units", { n: ids.length }), edit);
+    const outlets = unitDef(unit.type)?.outlets ?? [];
+    const ports = symbolDef(symbolKey(unit, undefined, doc.layout?.[id]?.symbol))?.ports;
+    const after = outlets.map((port): MenuItem => {
+      // An outlet in use keeps its target: the new unit goes in between.
+      const used = doc.streams.find((s) => s.from.unit === id && s.from.port === port);
+      return {
+        label: outlets.length > 1 ? t("menu.add_to_port", { port: t(`flowsheet.ports.${port}`) }) : t("menu.add_after"),
+        icon: Plus, disabled: readOnly, filter: used ? "through" : "inlet",
+        onPick: (type) => {
+          if (used) return insert(type, used);
+          const side = ports?.[port]?.[0];
+          const from = place(id);
+          const at = freeSpot({ x: from.x + 160, y: from.y + (side === "top" ? -120 : side === "bottom" ? 120 : 0) });
+          select([addUnit(type, at, { after: { unit: id, port } })]);
+        },
+      };
+    });
+    show(e, [id, unit.label || t(`units.${unit.type}`)].join(" · "), [
+      { label: t("menu.settings"), icon: Settings2, keys: t("menu.double_click"), onSelect: () => open("unit", id) },
+      { label: t("menu.results"), icon: ListChecks, disabled: !Object.keys(results?.units[id] ?? {}).length, onSelect: () => open("unit", id, "results") },
+      { label: t("menu.drawing"), icon: Shapes, onSelect: () => open("unit", id, "drawing") },
+      "separator",
+      ...(after.length ? [...after, "separator" as const] : []),
+      ...edit,
+    ]);
+  };
+
+  const streamMenu = (e: MouseEvent, id: string) => {
+    const stream = doc.streams.find((s) => s.id === id);
+    if (!stream) return;
+    setSelection({ kind: "stream", id });
+    show(e, `${id} · ${stream.from.unit} → ${stream.to.unit}`, [
+      { label: t("menu.settings"), icon: Settings2, keys: t("menu.double_click"), onSelect: () => open("stream", id) },
+      { label: t("menu.results"), icon: ListChecks, disabled: !results?.streams[id], onSelect: () => open("stream", id, "results") },
+      "separator",
+      {
+        label: t("menu.insert"), icon: Plus, disabled: readOnly, filter: "through",
+        onPick: (type) => insert(type, stream),
+      },
+      "separator",
+      { label: t("menu.delete_stream"), icon: Trash2, keys: "Delete", danger: true, disabled: readOnly,
+        onSelect: () => { dispatch({ type: "remove_stream", id }); setSelection(null); } },
+    ]);
+  };
+
+  const canvasMenu = (e: MouseEvent) => {
+    const at = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
+    show(e, t("pages.flowsheet.title"), [
+      { label: t("menu.add"), icon: Plus, disabled: readOnly, onPick: (type) => select([addUnit(type, { x: at.x - 48, y: at.y - 32 })]) },
+      { label: t("menu.paste"), icon: ClipboardPaste, keys: "Ctrl+V", disabled: readOnly || !clipboard, onSelect: pasteClipboard },
+      { label: t("menu.select_all"), icon: SquareDashedMousePointer, disabled: !doc.units.length, onSelect: () => select(doc.units.map((u) => u.id)) },
+      "separator",
+      { label: t("menu.undo"), icon: Undo2, keys: "Ctrl+Z", disabled: shared, onSelect: undo },
+      { label: t("menu.redo"), icon: Redo2, keys: "Ctrl+Y", disabled: shared, onSelect: redo },
+      "separator",
+      { label: t("menu.fit"), icon: Maximize, onSelect: () => void flow.fitView({ maxZoom: 1, padding: 0.12 }) },
+      { label: grid ? t("menu.grid_off") : t("menu.grid_on"), icon: Grid3x3, onSelect: () => setWorkspace({ grid: !grid }) },
+    ]);
+  };
 
   const empty = useMemo(() => doc.units.length === 0, [doc.units.length]);
 
@@ -219,6 +337,11 @@ function FlowsheetEditor() {
           }
         }}
         onDrop={onDrop}
+        onContextMenu={(e) => {
+          // Stream numbers are drawn outside React Flow's own lines.
+          const tag = (e.target as Element).closest?.("[data-stream]")?.getAttribute("data-stream");
+          if (tag) streamMenu(e, tag);
+        }}
       >
         <ReactFlow<UnitNodeType, StreamEdgeType>
           nodes={nodes}
@@ -239,6 +362,12 @@ function FlowsheetEditor() {
               : before.includes(node.id) ? before.filter((id) => id !== node.id) : [...before, node.id]);
           }}
           onEdgeClick={(_, edge) => setSelection({ kind: "stream", id: edge.id })}
+          onNodeDoubleClick={(_, node) => open("unit", node.id)}
+          onEdgeDoubleClick={(_, edge) => open("stream", edge.id)}
+          onNodeContextMenu={(e, node) => unitMenu(e, node.id)}
+          onEdgeContextMenu={(e, edge) => streamMenu(e, edge.id)}
+          onPaneContextMenu={(e) => canvasMenu(e as MouseEvent)}
+          zoomOnDoubleClick={false}
           onPaneClick={() => select([])}
           deleteKeyCode={readOnly ? null : DELETE_KEYS}
           nodesDraggable={!shared}
@@ -268,6 +397,8 @@ function FlowsheetEditor() {
       {!empty && <Dock issues={issues} />}
       </div>
       <SidePanel selection={selection} issues={issues} onDeleted={() => select([])} />
+      {menu && <ContextMenu menu={menu} onClose={closeMenu} />}
+      {settings && <SettingsWindow target={settings} issues={issues} onClose={closeSettings} onTab={(tab) => setSettings({ ...settings, tab })} />}
     </div>
   );
 }

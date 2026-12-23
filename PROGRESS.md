@@ -1182,3 +1182,14 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: Match versioned SDS records by CAS and report age and missing sheets. Validate GHS codes and show differences by jurisdiction. Build a symmetric compatibility matrix with source and review details (D166–D168).
 - Tests: The chemical safety suite passed 41 tests, including hand-checked CAS digits, leap-day ages, classification differences, pair counts, evidence conflicts, invalid input and JSON output.
 - Next / blockers: Runtime and UI integration are outside this engine work. GHS classification rows require a sourced dataset or user input.
+## 2026-12-23 — ChatGPT, reviewed by Claude — T256
+
+- Done: Added single-contaminant direct and regeneration reuse targets, the interval table, limiting composite points and once-through flows (D161).
+- Tests: 12 passed with the requested interpreter. Checked the Wang and Smith example, contaminated fresh water, water and contaminant balances, fixed flows, invalid inputs and strict JSON.
+- Next / blockers: Runtime and app integration are outside T256.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T259
+
+- Done: Added atom economy, water-inclusive and water-excluding E-factors, gross PMI, boundary stream rates, the mass residual, and reaction mass and carbon efficiencies where available (D162).
+- Tests: 9 passed with the requested interpreter. Checked methanol dehydration, benzene hydrogenation, the PMI identity, an open boundary, invalid inputs and strict JSON.
+- Next / blockers: Runtime and app integration are outside T259.

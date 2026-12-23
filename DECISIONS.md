@@ -483,5 +483,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 — proposed (ChatGPT, 23 Dec 2026)
 
 **D168 · 2026-12-23 · Compatibility evidence and review (T263).** Each distinct component pair appears in both orientations. Direct and group evidence is displayed together. Contradictory results are flagged without resolving the outcome. An outcome requires agreeing evidence with at least one reviewed record. Scoped checks use known positive mole fractions and report streams whose composition is missing.
+**D161 · 2026-12-23 · Water targeting assumptions (T256).**
+- Use constant aqueous mass flows and a single contaminant. Fixed-flow sinks take water out of the balance. The once-through comparison feeds each demand separately with fresh water and discards the fixed sources.
+- Regeneration minimizes fresh flow first and treated flow second. In the fixed-flow cascade, treatment draws from declared sources. With fixed loads, regeneration uses a common pool and assumes unrestricted blending and zero reject-water flow.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D162 · 2026-12-23 · Material efficiency boundary and water accounting (T259).**
+- Use selected feed streams and outlet fates to define the material boundary. The water-inclusive E-factor counts water fates and waste streams. The water-excluding E-factor also deducts water from mixed waste. Gross PMI includes all feed mass, so recovered outlets and the signed balance residual reconcile it with the water-inclusive E-factor.
+- Report reaction mass efficiency for a single reaction when its designated product is absent from the feeds. Carbon efficiency uses carbon in the product outlets and all selected feeds.
 
 — proposed (ChatGPT, 23 Dec 2026)

@@ -43,8 +43,8 @@ export const rowsOf = (columns: Record<string, Column>, names: string[]) =>
   columns[names[0]].values.map((_, k) => names.map((n) => columns[n].values[k] ?? 0));
 
 /** Inputs on the left, the answer on the right. */
-export function ToolLayout({ inputs, outcome, ready, onRun, blocked, children }: {
-  inputs: ReactNode; outcome: Outcome; ready: boolean; onRun: () => void; blocked?: string; children: (result: AnalysisResult) => ReactNode;
+export function ToolLayout({ inputs, outcome, ready, onRun, blocked, idle, action, children }: {
+  inputs: ReactNode; outcome: Outcome; ready: boolean; onRun: () => void; blocked?: string; /** Other words than "calculate". */ idle?: string; action?: string; children: (result: AnalysisResult) => ReactNode;
 }) {
   const { t } = useTranslation();
   return (
@@ -53,10 +53,10 @@ export function ToolLayout({ inputs, outcome, ready, onRun, blocked, children }:
         onSubmit={(e) => { e.preventDefault(); onRun(); }}>
         {inputs}
         {blocked && <p className="text-sm text-muted">{blocked}</p>}
-        <Button type="submit" className="mt-1 self-end" disabled={!ready || !!blocked}>{t("analysis.calculate")}</Button>
+        <Button type="submit" className="mt-1 self-end" disabled={!ready || !!blocked}>{action ?? t("analysis.calculate")}</Button>
       </form>
       <section aria-live="polite" className="flex w-full min-w-0 flex-1 flex-col gap-4">
-        {outcome.state === "idle" && <p className="text-sm text-muted">{t("analysis.idle")}</p>}
+        {outcome.state === "idle" && <p className="text-sm text-muted">{idle ?? t("analysis.idle")}</p>}
         {outcome.state === "running" && <p className="text-sm text-muted">{t("run.running")}</p>}
         {outcome.state === "failed" && <p role="alert" className="text-sm text-error">{t("results.engine_error", { error: outcome.error })}</p>}
         {outcome.state === "done" && (

@@ -37,6 +37,8 @@ PACKAGE_REFERENCES = {
     "NRTL": "nrtl",
     "WILSON": "wilson",
     "UNIQUAC": "uniquac",
+    "PCSAFT": "pcsaft",
+    "CPA": "cpa",
 }
 
 

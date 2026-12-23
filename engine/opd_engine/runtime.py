@@ -132,6 +132,18 @@ def utilities_json(doc_json: str, request_json: str) -> str:
     return json.dumps(utilities(json.loads(doc_json), json.loads(request_json)))
 
 
+def costing(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Equipment cost of a solved document (see costing.py)."""
+    from . import costing as module
+
+    result = module.costing(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def costing_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(costing(json.loads(doc_json), json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

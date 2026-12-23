@@ -163,7 +163,7 @@ Visual redesign tasks are kept separately, from T160.
 | T152 | **Ternary diagrams.** Split into T152A–T152D. | T143 | wip (Claude) |
 | T152A | **Ternary calculations.** Liquid–liquid tie lines with plait point, countercurrent extraction stages, residue curves with azeotropes and distillation boundaries, as engine calls. | T143A | done (Claude) |
 | T152B | **Ternary view.** Triangle in the app. New view, so it needs the maintainer's approval. | T143B, T152A | todo |
-| T152C | **Heteroazeotropes.** Residue curves with two boiling liquids (e.g. water–ethanol–benzene). | T152A | todo |
+| T152C | **Heteroazeotropes.** Residue curves with two boiling liquids (e.g. water–ethanol–benzene). | T152A | done (Claude) |
 | T152D | **UNIQUAC database pairs.** r and q of the C2–C4 alkanols now match the ones the shipped parameters were fitted with; pairs whose UNIQUAC and NRTL parameters still disagree carry a warning. | – | done (Claude) |
 | T153 | **Utilities.** Split into T153A and T153B. | – | wip (Claude) |
 | T153A | **Utility calculation.** Steam, fired heat, cooling water, refrigeration and electricity for the unit duties by temperature level; consumption, annual cost and CO₂ with editable prices and factors, as an engine call. | – | done (Claude) |

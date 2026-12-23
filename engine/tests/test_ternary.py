@@ -170,9 +170,65 @@ def test_acetone_chloroform_methanol_map():
     assert sum(c["kind"] == "boundary" for c in r["curves"]) == 4
 
 
-def test_liquid_split_is_flagged():
-    r = ok(run("UNIFAC", ("water", "ethanol", "benzene"), "residue_curves", pressure=ATM))
-    assert "diagram_two_liquids" in codes(r)
+WEB = ("water", "ethanol", "benzene")
+
+
+@pytest.fixture(scope="module")
+def dehydration():
+    return ok(run("UNIFAC", WEB, "residue_curves", pressure=ATM))
+
+
+def test_water_ethanol_benzene_map(dehydration):
+    """The classic entrainer map: ternary heteroazeotrope as the only unstable node, three stable corners.
+
+    Literature: water–benzene 69.25 °C with 70.3 mol% benzene in the vapour, ternary 64.9 °C.
+    """
+    p = points(dehydration, WEB)
+    found = {k: (v["type"], v["liquid_phases"]) for k, v in p.items()}
+    assert found == {("water",): ("stable_node", 1), ("ethanol",): ("stable_node", 1), ("benzene",): ("stable_node", 1),
+                     ("water", "ethanol"): ("saddle", 1), ("ethanol", "benzene"): ("saddle", 1),
+                     ("water", "benzene"): ("saddle", 2), WEB: ("unstable_node", 2)}
+    assert dehydration["consistent"] and codes(dehydration) == []
+    assert p[("water", "benzene")]["temperature"]["value"] == pytest.approx(273.15 + 69.25, abs=0.3)
+    assert p[("water", "benzene")]["composition"]["benzene"]["value"] == pytest.approx(0.703, abs=0.01)
+    assert p[WEB]["temperature"]["value"] == pytest.approx(273.15 + 64.9, abs=1.0)
+
+
+def test_boiling_tie_lines_are_three_phase_states(dehydration):
+    th = thermo("UNIFAC", *WEB)
+    c = dehydration["boiling_tie_lines"][0]
+    for k in range(0, len(c["temperature"]["values"]), 10):
+        T = c["temperature"]["values"][k]
+        psat = np.array([vp.T_dependent_property(T) for vp in th.props.VaporPressures])
+        partial = []
+        for phase in (1, 2):
+            x = np.array([c[f"x{phase}_{n}"]["values"][k] for n in WEB])
+            gammas = th.flasher.liquid.GibbsExcessModel.to_T_xs(T, [max(float(v), 1e-12) for v in x]).gammas()
+            partial.append(x * np.array(gammas) * psat)
+        assert partial[0] == pytest.approx(partial[1], rel=1e-6, abs=1e-3)
+        assert partial[0].sum() == pytest.approx(ATM, rel=1e-6)
+
+
+def test_curves_climb_in_temperature_through_the_split(dehydration):
+    crossed = 0
+    lines_ = dehydration["boiling_tie_lines"][0]
+    lowest = min(lines_["temperature"]["values"])
+    for curve in dehydration["curves"]:
+        T = np.array(curve["columns"]["temperature"]["values"])
+        assert np.diff(T).min() > -0.01
+        crossed += T[0] < lowest + 0.05
+    assert crossed > 5  # they start at the heteroazeotrope, inside the two-liquid region
+
+
+def test_split_between_two_edges():
+    # Water splits from both benzene and toluene, so the region is a band without a plait point.
+    names = ("water", "benzene", "toluene")
+    r = ok(run("UNIFAC", names, "residue_curves", pressure=ATM))
+    p = points(r, names)
+    assert len(r["boiling_tie_lines"]) == 1 and r["consistent"] and codes(r) == []
+    assert {k: v["liquid_phases"] for k, v in p.items() if v["azeotrope"]} == {("water", "benzene"): 2, ("water", "toluene"): 2}
+    # Water–toluene boils at 84–85 °C.
+    assert p[("water", "toluene")]["temperature"]["value"] == pytest.approx(273.15 + 84.5, abs=1.0)
 
 
 @pytest.mark.parametrize("package,request_,code", [

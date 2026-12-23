@@ -734,3 +734,9 @@ Template:
 - Done: Six guided lessons as data files in English and Turkish.
 - Tests: Every step runs on the engine and its answer is compared; both languages complete.
 - Next / blockers: T158B needs the maintainer's approval of the look. T152C heteroazeotropes.
+
+## 2026-12-23 — Claude — T152C
+
+- Done: Residue curves and azeotropes with two boiling liquids.
+- Tests: The water–ethanol–benzene map against literature, three-phase states checked directly, a region between two edges, and temperature rising along every curve.
+- Next / blockers: The app screens (B tasks) need the maintainer's approval of the look.

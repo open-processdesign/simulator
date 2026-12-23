@@ -1094,3 +1094,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `test_saft.py` and `test_regression.py`; the full engine suite in CI.
 - Next / blockers: T187B (electrolytes on the flowsheet) needs the solid phase of T159B2. Browser speed of PC-SAFT was not measured.
 
+
+## 2026-12-23 — Claude — T209
+
+- Done: `plate_exchanger.py` and the Plate heat exchanger tool: number of chevron plates, area, U, over-design and the velocity, Reynolds number, film coefficient and pressure drops of both sides for a solved two-stream exchanger (D151).
+- Tests: Martin's friction factor against the Darcy form of the 1996 paper, film coefficient and pressure drops by hand, channel split, the toluene cooler (same zoned UA as the solver, fewest plates, one plate fewer fails, fouling and a stricter limit need more plates), phase change refused, bad requests; the tool in the app.
+- Next / blockers: T214 (agitator power), T215 (vacuum), T216 (cooling tower), T218 (pressure vessel).

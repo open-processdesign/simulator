@@ -421,3 +421,13 @@ At 101.3 kPa, Dortmund UNIFAC predicts the selected bubble points at glycol mass
 ### Countercurrent liquid–liquid extraction (T116C)
 
 At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL tie line as the decanter. In a separate Dortmund UNIFAC 1-butanol/water/ethanol case the light-liquid ethanol flow rises from 1.064 to 1.421 mol/s when three stages replace one. Component balances close within 4e-8 mol/s. The transfer is a model comparison. [IUPAC–NIST binary tie-line data](https://srdata.nist.gov/solubility/sol_detail.aspx?sysID=69_221)
+
+## Plate heat exchanger (T209; `engine/tests/test_plate_exchanger.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Friction factor at Re 500–9000, 30–65° | Martin (1996), Darcy form with 0.18, 0.36, 3.8 and 597/Re + 3.85 | 0.2 % |
+| Film coefficient, channel and port pressure drops | Nu = 0.122 Pr^1/3 (ξ Re² sin 2φ)^0.374, ξ L/d_h ρu²/2, 1.4 ρu²/2 by hand | 1e-12 |
+| Required UA of the toluene cooler | zoned UA of the solved exchanger | 0.1 % |
+| Fewest plates | one plate fewer fails the duty or the pressure drop | exact |
+

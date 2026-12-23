@@ -68,6 +68,7 @@ export type Calculation =
   | "footprint"
   | "dynamics"
   | "heat_equipment"
+  | "plate_exchanger"
   | "separation"
   | "solids"
   | "control"
@@ -120,6 +121,8 @@ export interface AnalysisResult {
   issues: EngineIssue[];
   columns?: Record<string, Column>;
   values?: Values;
+  /** Plate heat exchanger: values of the hot and the cold side (T209). */
+  sides?: Record<"hot" | "cold", Values>;
   azeotropes?: Values[];
   /** Membrane module: mole fractions and recovery to the permeate, in the order of `species`. */
   species?: string[];
@@ -257,6 +260,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       solids: runtime.solids_json as (doc: string, request: string) => string,
       separation: runtime.separation_json as (doc: string, request: string) => string,
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
+      plate_exchanger: runtime.plate_exchanger_json as (doc: string, request: string) => string,
       dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,

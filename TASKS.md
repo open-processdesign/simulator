@@ -247,7 +247,7 @@ Open data only: every table states its source and licence. New panels need the m
 | T186 | **Property correlations.** Equations of the DIPPR type for vapour pressure, heat capacity, density, viscosity and the rest, from open tables or entered. | T149A | done (Claude) |
 | T187 | **Electrolytes.** Ion database and an activity model for salt solutions (was T159G): pH, solubility, cooling, evaporation. | – | done (Claude) |
 | T187B | **Electrolytes on the flowsheet.** A property method for streams with dissolved salts and solids (evaporators, crystallisers). | T187, T159B2 | todo (ChatGPT) |
-| T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). Working code in draft PR #183; see the handoff in `PROGRESS.md`. | T180 | todo (ChatGPT) |
+| T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). | T180 | done (Claude, PR #183; D145) |
 
 ## Engineering platform backlog (maintainer-requested 23 Dec 2026, T189–T321)
 

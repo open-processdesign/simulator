@@ -95,9 +95,10 @@ from .. import adapter as _adapter, own_units
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, correlations, cubic_kij, formation, group_models
+from . import activity_estimates, correlations, cubic_kij, formation, group_models, saft
 from . import hx_geometry
 from . import trace as _tr
+from .association_eos import BubbleDewFlash
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .gibbs import equilibrium_flows
 from .group_models import groups
@@ -131,7 +132,10 @@ _CONTACT_COLUMNS = {
     "liquid_liquid_extractor": (("light_liquid_in", "heavy_liquid_in"), ("light_liquid", "heavy_liquid")),
 }
 UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS)
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | _GROUP_ACTIVITY_PACKAGES
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | saft.PACKAGES | _GROUP_ACTIVITY_PACKAGES
+
+# Equations of state for both phases, with one k_ij per pair.
+EOS_PACKAGES = frozenset({"PR", "SRK"}) | saft.PACKAGES
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -245,6 +249,8 @@ class _Thermo:
         self.cas = [c.cas for c in fs.components]
         self.package = fs.thermo.package
         self.issues: list[Issue] = []
+        self._last_T = 300.0  # of the last P–H flash, see _flash_energy
+        self._boiling: dict[float, tuple[float, tuple[float, float], tuple[float, float]] | None] = {}  # see _flash_pure
         self.in_loop = False  # set while a recycle loop iterates (see ReferenceAdapter._converge)
         self._fs = fs
         self._pure: dict[int, _Thermo] = {}
@@ -300,6 +306,14 @@ class _Thermo:
         elif self.package in _GROUP_ACTIVITY_PACKAGES:
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = self._activity_liquid(self._unifac_model())
+        elif self.package in saft.PACKAGES:
+            unknown = _without_saft(fs)
+            if unknown:
+                raise ValueError(f"no PC-SAFT parameters for {', '.join(c.name for c in unknown)}")
+            plain = [c.name for c in fs.components if self.package == "CPA" and saft.lacks_bonding(c.cas)]
+            if plain:
+                self.issues.append(_issue(Severity.WARNING, "cpa_without_bonding", "thermo", None, components=", ".join(plain)))
+            gas, liquid = saft.phases(self.package, self.cas, self.constants, self.props.HeatCapacityGases, self._kijs(fs, n))
         else:
             kijs = self._kijs(fs, n)
             eos = PRMIX if self.package == "PR" else SRKMIX
@@ -314,7 +328,8 @@ class _Thermo:
             self.flasher = FlashPureVLS(self.constants, self.props, gas=gas,
                                         liquids=[liquid], solids=[])
         else:
-            self.flasher = FlashVL(self.constants, self.props, liquid=liquid, gas=gas)
+            flasher = BubbleDewFlash if self.package in saft.PACKAGES else FlashVL
+            self.flasher = flasher(self.constants, self.props, liquid=liquid, gas=gas)
 
     def _report_estimates(self, fs: Flowsheet) -> None:
         """One note that names the pairs whose activity-model parameters are estimates."""
@@ -497,17 +512,73 @@ class _Thermo:
                 zs = [max(z, 1e-12) for z in zs]
                 total = sum(zs)
                 zs = [z / total for z in zs]
+        if self.package in saft.PACKAGES and set(spec) in ({"P", "H"}, {"P", "S"}):
+            name = "H" if "H" in spec else "S"
+            return (self._flash_pure if len(zs) == 1 else self._flash_energy)(zs, spec["P"], name, float(spec[name]))
         kwargs = dict(spec) if len(zs) == 1 else dict(spec, zs=zs)
         try:
             return self.flasher.flash(**kwargs)
         except Exception:
             if set(spec) == {"P", "VF"} and 0 < spec["VF"] < 1 and len(zs) > 1:
+                if self.package in saft.PACKAGES:
+                    return self._flash_energy(zs, spec["P"], "VF", spec["VF"])
                 return self._flash_PVF_bisect(zs, spec["P"], spec["VF"])
             if set(spec) == {"P", "VF"} and spec["VF"] in (0.0, 1.0) and len(zs) > 1:
                 return self._flash_PVF_edge(zs, spec["P"], spec["VF"])
             if set(spec) == {"P", "H"} and len(zs) > 1:
                 return self._flash_PH_bisect(zs, spec["P"], spec["H"])
             raise
+
+    def _flash_energy(self, zs: list[float], P: float, name: str, value: float) -> Any:
+        """P–H, P–S or P–VF flash of a mixture for the slower equations of state: these rise with T without
+        a step, and the search starts at the temperature of the last such flash, which is often near."""
+        from scipy.optimize import brentq
+
+        def rest(T: float) -> float:
+            state = self.flasher.flash(T=T, P=P, zs=zs)
+            off = (_vapor_fraction(state) if name == "VF" else float(getattr(state, name)())) - value
+            return off if abs(off) > 1e-8 * max(1.0, abs(value)) else 0.0
+
+        low = high = self._last_T
+        f_low = f_high = rest(low)
+        factor = 1.02
+        while f_low > 0 or f_high < 0:
+            if f_low > 0:
+                high, f_high, low = low, f_low, low / factor
+                f_low = rest(low)
+            else:
+                low, f_low, high = high, f_high, high * factor
+                f_high = rest(high)
+            factor = min(factor**2, 1.5)
+            if not 30.0 < low < 5000.0:
+                raise ValueError(f"P–{name} flash: no temperature found")
+        T = low if f_low == 0 else high if f_high == 0 else float(brentq(rest, low, high, xtol=1e-9, rtol=1e-12))
+        self._last_T = T
+        return self.flasher.flash(T=T, P=P, zs=zs)
+
+    def _flash_pure(self, zs: list[float], P: float, name: str, value: float) -> Any:
+        """P–H or P–S flash of a pure component: `thermo` 0.6.1 does not find these for
+        equations of state other than its own. Both properties rise with T, with a step at the boiling point."""
+        from scipy.optimize import brentq
+
+        if P not in self._boiling:
+            try:
+                edges = [self.flasher.flash(P=P, VF=VF) for VF in (0.0, 1.0)]
+                self._boiling[P] = (edges[0].T, *((e.H(), e.S()) for e in edges))
+            except Exception:  # noqa: BLE001 — above the critical pressure
+                self._boiling[P] = None
+        low, high, phase = 0.3 * self.constants.Tcs[0], 3000.0, self.flasher.gas
+        if self._boiling[P]:
+            T, liquid, gas = self._boiling[P]
+            lower, upper = (x["HS".index(name)] for x in (liquid, gas))
+            if lower <= value <= upper:
+                return self.flasher.flash(P=P, VF=(value - lower) / (upper - lower))
+            low, high, phase = (low, T, self.flasher.liquids[0]) if value < lower else (T, high, phase)
+
+        def rest(T: float) -> float:
+            return float(getattr(phase.to_TP_zs(T, P, zs), name)()) - value
+
+        return self.flasher.flash(T=float(brentq(rest, low, high, xtol=1e-9, rtol=1e-12)), P=P)
 
     def _flash_PH_bisect(self, zs: list[float], P: float, H: float) -> Any:
         """P–H flash by bisection on T with P–T flashes (H rises with T at fixed P and z).
@@ -813,6 +884,11 @@ def _estimated_formation(fs: Flowsheet) -> list[Issue]:
     return [_issue(Severity.WARNING, "estimated_formation_data", "thermo", None, components=", ".join(names))] if names else []
 
 
+def _without_saft(fs: Flowsheet) -> list[Any]:
+    """Components that PC-SAFT has no parameters for."""
+    return [c for c in fs.components if saft.pcsaft_component(c.cas) is None] if fs.thermo.package == "PCSAFT" else []
+
+
 def henry_solutes(fs: Flowsheet) -> set[str]:
     return set(fs.thermo.henry_components) if fs.thermo.package in _HENRY_PACKAGES else set()
 
@@ -850,7 +926,7 @@ def _with_henry(fs: Flowsheet, rows: list[dict[str, Any]]) -> list[dict[str, Any
 def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
     """Binary parameters the engine will use, with where each comes from.
 
-    PR/SRK: one k_ij row per pair, "estimated" where it comes from groups (see `cubic_kij`);
+    PR/SRK/PCSAFT/CPA: one k_ij row per pair, "estimated" where it comes from groups (see `cubic_kij`, `saft`);
     NRTL: b_ij, b_ji and α_ij rows per pair (see `_nrtl_rows`);
     WILSON: a_ij and b_ij in both directions; Henry's law coefficients per solute and solvent.
     Order of precedence: a value in the document (its own `source`: user, literature, …),
@@ -864,7 +940,7 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
         return _with_henry(fs, _wilson_rows(fs))
     if fs.thermo.package == "UNIQUAC":
         return _uniquac_rows(fs)
-    if fs.thermo.package not in ("PR", "SRK"):
+    if fs.thermo.package not in EOS_PACKAGES:
         return []
     given = {}
     for p in fs.thermo.binary_parameters:
@@ -878,7 +954,8 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
             if frozenset((ci.id, cj.id)) in given:
                 value, source, reference = given[frozenset((ci.id, cj.id))]
             else:
-                found = cubic_kij.kij(fs.thermo.package, ci.cas, cj.cas) if ci.cas and cj.cas else None
+                lookup = saft.interaction if fs.thermo.package in saft.PACKAGES else cubic_kij.kij
+                found = lookup(fs.thermo.package, ci.cas, cj.cas) if ci.cas and cj.cas else None
                 value, source, reference = found or (0.0, "missing", None)
             rows.append({"i": ci.id, "j": cj.id, "name": "kij", "value": value, "source": source,
                          **({"reference": reference} if reference else {})})
@@ -1009,6 +1086,7 @@ class ReferenceAdapter:
                     issues.append(_error("invalid_correlation", "component", c.id, detail=str(exc)))
                 except ValueError:
                     pass  # an unknown component is reported when the flowsheet is solved
+        issues += [_error("no_saft_parameters", "component", c.id, component=c.name) for c in _without_saft(fs)]
         rows = _henry_rows(fs) if henry_solutes(fs) and not petroleum else []
         for cid in sorted(henry_solutes(fs)):
             if len(fs.components) > 1 and all(r["source"] == "missing" for r in rows if r["i"] == cid):

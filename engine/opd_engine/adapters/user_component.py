@@ -30,7 +30,11 @@ GROUPS = {g.group: number for number, g in JOBACK_GROUPS.items()}
 
 
 class UserComponentError(ValueError):
-    pass
+    """`code` names the message the app shows beside the form."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 def resolve(component: Component) -> dict[str, tuple[Any, str]]:
@@ -42,8 +46,11 @@ def resolve(component: Component) -> dict[str, tuple[Any, str]]:
     if atoms is None and component.formula:
         try:
             atoms = {k: float(v) for k, v in nested_formula_parser(component.formula).items()}
+            molecular_weight(atoms)  # raises for an unknown element
+            if not atoms:
+                raise ValueError("no elements")
         except Exception as exc:
-            raise UserComponentError(f"{component.name}: formula {component.formula!r} not understood") from exc
+            raise UserComponentError("formula", f"{component.name}: formula {component.formula!r} not understood") from exc
 
     def pick(name: str, value: Any, joback: Any = None, correlation: Any = None) -> Any:
         for candidate, source in ((value, "user"), (joback, "joback"), (correlation, "correlation")):
@@ -64,9 +71,9 @@ def resolve(component: Component) -> dict[str, tuple[Any, str]]:
     missing = [n for n, v in (("molar mass", M), ("boiling point", Tb), ("critical temperature", Tc),
                               ("critical pressure", Pc)) if v is None]
     if missing:
-        raise UserComponentError(f"{component.name}: enter the {', '.join(missing)} or the Joback groups")
+        raise UserComponentError("incomplete", f"{component.name}: enter the {', '.join(missing)} or the Joback groups")
     if Tc <= Tb:
-        raise UserComponentError(f"{component.name}: the critical temperature must be above the boiling point")
+        raise UserComponentError("critical", f"{component.name}: the critical temperature must be above the boiling point")
     omega = pick("acentric_factor", user.acentric_factor, correlation=lambda: float(LK_omega(Tb, Tc, Pc)))
     pick("critical_volume", user.critical_volume_m3_mol, estimate(lambda: Joback.Vc(counts)),
          lambda: (0.2905 - 0.085 * omega) * R * Tc / Pc)
@@ -90,7 +97,7 @@ def _groups(component: Component) -> tuple[dict[int, int] | None, dict[str, floa
         return None, None
     unknown = sorted(set(given) - set(GROUPS))
     if unknown:
-        raise UserComponentError(f"{component.name}: unknown Joback group {', '.join(unknown)}")
+        raise UserComponentError("group", f"{component.name}: unknown Joback group {', '.join(unknown)}")
     counts = {GROUPS[name]: n for name, n in given.items() if n > 0}
     atoms: dict[str, float] = {}
     for number, n in counts.items():

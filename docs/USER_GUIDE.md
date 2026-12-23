@@ -6,6 +6,8 @@ Results are for education and preliminary design. Verify them before use.
 ## 1. Components
 Search by name, formula or CAS number and add the components of your process. The table shows molar mass and normal boiling point.
 
+**Not in the database?** *Add your own component* takes the constants you know, or builds the molecule from Joback groups, and shows every value the engine will use with its source.
+
 ## 2. Thermodynamics
 Choose a property method:
 - **Ideal (Raoult)** — low pressure, similar molecules.
@@ -17,6 +19,8 @@ Choose a property method:
 **Suggested method.** Above the list, the app suggests a method from your components and pressures, with the reason and any warnings (e.g. electrolytes, water with hydrocarbons, missing binary parameters). Rules of thumb: hydrocarbons and light gases → Peng–Robinson; polar liquids such as alcohol–water at low pressure → NRTL; polar components together with light gases (H₂, CO, CO₂) → Peng–Robinson. It never changes your choice; press *Use …* to apply it.
 
 The table shows the binary parameters and where they come from (database, your value, or missing → neutral value). You can type your own value; "use database value" undoes it.
+
+**Dissolved gases.** With NRTL or Wilson, tick the gases that only dissolve in the liquid; they then follow Henry's law. Constants in water come from the database.
 
 ## 3. Flowsheet
 - Drag units from the palette (or click them). Connect an **outlet (right)** to an **inlet (left)** to make a stream.
@@ -70,7 +74,13 @@ On your first visit, a short tour offers to walk you through a flash-drum exampl
 **File → Share by link…** puts the whole process into a link, with no account and nothing uploaded. Choose *Read-only* (the receiver can look and run it) or *Editable copy*. Results are not in the link; the receiver presses Run. Opening a read-only link keeps your own draft; **Make an editable copy** lets you change the shared process in its tab. Very large processes make long links: send the file instead.
 
 ## Units available
-Feed, product, mixer, splitter, flash, heater/cooler, heat exchanger, valve, pump, compressor, conversion reactor, CSTR, PFR, equilibrium reactor, shortcut column (FUG), distillation column (rigorous). Recycle loops are solved automatically.
+Feed, product, mixer, splitter, flash, heater/cooler, heat exchanger, valve, pump, compressor, component splitter, conversion reactor, yield reactor, CSTR, PFR, equilibrium reactor, shortcut column (FUG), distillation column (rigorous). Recycle loops are solved automatically.
+
+**Feeds in mass.** Under *Composition* choose *Mass* to type mass fractions and a mass flow. The file keeps moles.
+
+**Component splitter and yield reactor.** The splitter takes the fraction of each component that leaves at the top; the yield reactor takes kg of each component per kg of feed. Both close the balances but do not check that the separation or reaction is possible.
+
+**More rate laws.** In a CSTR or PFR, open *Reversible, catalyst and adsorption terms* below a reaction for partial pressures, rates per kg of catalyst, reverse reactions, equilibrium and Langmuir–Hinshelwood adsorption.
 
 **Equilibrium reactor.** Choose the reacting phase (gas or liquid). K comes from formation data, or from your own correlation ln K = a + b/T + c·ln T (e.g. from a paper). In the liquid phase, activities are x·γ against the pure liquid; use NRTL or UNIQUAC for polar mixtures. Example: *MTBE synthesis*.
 

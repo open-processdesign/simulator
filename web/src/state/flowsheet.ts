@@ -1,6 +1,6 @@
 import { unitDef } from "@/flowsheet/catalog";
 import { pasteUnits, type Clip } from "./clipboard";
-import { makeId, type BinaryParameter, type Component, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type Quantity, type StreamState, type ThermoPackage, type UnitLayout } from "@/opd/types";
+import { makeId, type BinaryParameter, type Component, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type Quantity, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
 type Endpoint = { unit: string; port: string };
@@ -9,8 +9,13 @@ export type FlowsheetAction =
   | { type: "add_component"; name: string; cas: string; formula?: string }
   /** Petroleum cuts, and their mole fractions as the composition of a stream if one is named. */
   | { type: "add_cuts"; components: Component[]; fractions: Record<string, number>; stream?: string }
+  /** A component with entered or estimated constants; an id replaces that component's data. */
+  | { type: "set_own_component"; id?: string; name: string; formula?: string; user: UserProperties }
   | { type: "remove_component"; id: string }
-  | { type: "set_package"; package: ThermoPackage }
+  /** `henry` also sets the dissolved gases. */
+  | { type: "set_package"; package: ThermoPackage; henry?: string[] }
+  /** Dissolved gases that follow Henry's law. */
+  | { type: "set_henry"; components: string[] }
   | { type: "set_kij"; i: string; j: string; value: number }
   | { type: "clear_kij"; i: string; j: string }
   /** A user binary parameter. `directional` (e.g. NRTL b_ij) keeps i→j distinct from j→i. */
@@ -39,7 +44,7 @@ export type FlowsheetAction =
   | { type: "connect"; from: Endpoint; to: Endpoint }
   | { type: "remove_stream"; id: string }
   | { type: "set_stream_state"; id: string; field: StateField; quantity: Quantity | null; exclusive?: StateField[] }
-  | { type: "set_composition"; id: string; fractions: Record<string, number> | null };
+  | { type: "set_composition"; id: string; fractions: Record<string, number> | null; molar_flow?: Quantity };
 
 /** Next free id of the form `${prefix}-${n}` / `${prefix}${n}`. */
 export function nextId(prefix: string, taken: Iterable<string>, separator = "-"): string {
@@ -95,6 +100,12 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       const mole_fractions = Object.fromEntries(Object.entries(action.fractions).map(([id, x]) => [ids[id], x]));
       return mapStreamState(next, action.stream, (st) => ({ ...st, mole_fractions }));
     }
+    case "set_own_component": {
+      const { name, formula, user } = action;
+      const data = { name, ...(formula ? { formula } : {}), user };
+      if (action.id) return { ...doc, components: doc.components.map((c) => (c.id === action.id ? { id: c.id, ...data } : c)) };
+      return { ...doc, components: [...doc.components, { id: makeId(name, doc.components.map((c) => c.id)), ...data }] };
+    }
     case "remove_component": {
       const { id } = action;
       return {
@@ -115,7 +126,9 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       };
     }
     case "set_package":
-      return { ...doc, thermo: { ...doc.thermo, package: action.package } };
+      return { ...doc, thermo: { ...doc.thermo, package: action.package, ...(action.henry ? { henry_components: action.henry } : {}) } };
+    case "set_henry":
+      return { ...doc, thermo: { ...doc.thermo, henry_components: action.components } };
     case "set_binary": {
       const matches = (p: BinaryParameter) =>
         p.name.toLowerCase() === action.name &&
@@ -245,7 +258,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
     case "set_composition":
       return mapStreamState(doc, action.id, (st) => {
         const { mole_fractions: _old, ...rest } = st;
-        return action.fractions ? { ...rest, mole_fractions: action.fractions } : rest;
+        const flow = action.molar_flow ? { molar_flow: action.molar_flow } : {};
+        return action.fractions ? { ...rest, ...flow, mole_fractions: action.fractions } : rest;
       });
   }
 }

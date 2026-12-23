@@ -160,3 +160,28 @@ def test_bad_report_input(bad):
     result = safety_report({}, bad)
     assert not result["ok"] and result["issues"][0]["code"] == "invalid_option"
     json.dumps(result, allow_nan=False)
+
+
+def test_the_app_reaches_the_safety_modules_and_the_file_format_keeps_the_record():
+    import json
+    from pathlib import Path
+
+    from jsonschema import Draft202012Validator
+    from opd_engine import runtime
+    from opd_engine.models import load
+
+    root = Path(__file__).resolve().parents[2]
+    doc = json.loads((root / "examples" / "flash-drum.opd.json").read_text(encoding="utf-8"))
+    text = json.dumps(doc)
+    rows = json.loads(runtime.hazop_template_json(text, "{}"))["rows"]
+    alarm = {"node": {"kind": "stream", "id": doc["streams"][0]["id"]}, "variable": "temperature", "unit": "K", "limits": {"design_max": 500.0}}
+    worksheet = {"rows": rows, "as_of": "2026-12-23"}
+    assert json.loads(runtime.hazop_json(text, json.dumps(worksheet)))["ok"]
+    assert json.loads(runtime.alarms_json(text, json.dumps({"rows": [alarm]})))["rows"][0]["state"] == "missing"
+    report = json.loads(runtime.safety_report_json(text, json.dumps({"hazop": worksheet, "alarms": {"rows": [alarm]}, "approver": {"name": "", "date": None}})))
+    assert report["ok"] and report["status"] == "incomplete"
+
+    doc["safety"] = {"hazop": {"rows": rows}, "alarms": {"rows": [alarm]}, "assumptions": ["Fire case"], "approver": {"name": "Ada", "date": "2026-12-23"}}
+    schema = json.loads((root / "schema" / "flowsheet.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(doc)
+    assert load(doc).to_dict()["safety"] == doc["safety"]

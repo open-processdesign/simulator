@@ -1,4 +1,5 @@
 import { unitDef } from "@/flowsheet/catalog";
+import type { SafetyRecord } from "@/safety/record";
 import { pasteUnits, type Clip } from "./clipboard";
 import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
 
@@ -41,6 +42,8 @@ export type FlowsheetAction =
   /** The whole study block; undefined removes it. */
   | { type: "set_study"; study: FlowsheetStudy | undefined }
   | { type: "set_economics"; input: Partial<EconomicsInputs> }
+  /** Parts of the safety record; undefined removes a part. */
+  | { type: "set_safety"; input: Partial<SafetyRecord> }
   | { type: "set_options"; id: string; options: Record<string, unknown> }
   | { type: "set_spec"; id: string; name: string; quantity: Quantity | null; exclusive?: string[] }
   | { type: "connect"; from: Endpoint; to: Endpoint }
@@ -188,6 +191,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
     }
     case "set_economics":
       return { ...doc, economics: { ...doc.economics, ...action.input } };
+    case "set_safety":
+      return { ...doc, safety: { ...doc.safety, ...action.input } };
     case "add_unit": {
       const def = unitDef(action.unitType);
       if (!def) return doc;

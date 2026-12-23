@@ -386,13 +386,13 @@ The maintainer put the model comparison before the Validation Center in his list
 | T261 | Link chemicals to versioned safety data sheets by CAS. | – | todo (ChatGPT) |
 | T262 | GHS classifications with jurisdiction and source. | T261 | todo (ChatGPT) |
 | T263 | Chemical compatibility matrix with reviewed evidence. | – | todo (ChatGPT) |
-| T264 | HAZOP worksheet with review and action tracking. | – | done (engine; 2026-12-23) |
-| T265 | Configurable risk matrix linked to worksheet entries. | T264 | done (engine; 2026-12-23) |
+| T264 | HAZOP worksheet with review and action tracking. | – | done (engine and app; 2026-12-23) |
+| T265 | Configurable risk matrix linked to worksheet entries. | T264 | done (engine and app; 2026-12-23) |
 | T266 | Materials compatibility and corrosion data with service conditions. | T306 | todo (ChatGPT) |
-| T267 | Design limits and alarm management with units. | – | done (engine; 2026-12-23) |
+| T267 | Design limits and alarm management with units. | – | done (engine and app; 2026-12-23) |
 | T268 | Waste stream characterisation and reporting. | – | todo (ChatGPT) |
 | T269 | Emissions inventory by stream and utility. | T257 | todo (ChatGPT) |
-| T270 | Process safety report with assumptions and review status. | T264, T265, T267 | done (engine; 2026-12-23) |
+| T270 | Process safety report with assumptions and review status. | T264, T265, T267 | done (engine and app; 2026-12-23) |
 
 ### Drawings and engineering documents
 

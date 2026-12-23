@@ -162,6 +162,22 @@
             "salt": { "type": "string" }, "hash": { "type": "string" } } } }
       }
     },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Safety records entered by the user; never process data. Rows are checked by hazop.py and alarms.py.",
+      "properties": {
+        "hazop": { "type": "object", "additionalProperties": false, "required": ["rows"],
+          "properties": { "rows": { "type": "array", "items": { "type": "object" } }, "risk_matrix": { "type": "object" }, "highest_tolerable_class": { "type": "string" } } },
+        "alarms": { "type": "object", "additionalProperties": false, "required": ["rows"],
+          "properties": { "rows": { "type": "array", "items": { "type": "object" } } } },
+        "sizing": { "type": "array", "items": { "type": "object" }, "description": "Relief valve and tank requests (safety.py)" },
+        "assumptions": { "type": "array", "items": { "type": "string" } },
+        "documents": { "type": "array", "items": { "type": "string" } },
+        "reviewers": { "type": "array", "items": { "type": "string" } },
+        "approver": { "type": "object", "additionalProperties": false, "properties": { "name": { "type": "string" }, "date": { "type": "string" } } }
+      }
+    },
     "layout": {
       "type": "object",
       "description": "Canvas positions and how a unit is drawn; never process data.",

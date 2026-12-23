@@ -1137,6 +1137,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Next / blockers: T187B (electrolytes on the flowsheet) needs the solid phase of T159B2. Browser speed of PC-SAFT was not measured.
 
 
+## 2026-12-23 — Claude — T264, T265, T267, T270 (app)
+
+- Done: Safety group in the Analysis view on the engine modules of the PC session: HAZOP worksheet with actions and review, editable risk matrix, limits and alarms beside the last run, safety report with its printed copy. The relief valve and tank tools can add their sizing to the report. The record is saved in the flowsheet file (D200).
+- Tests: the example matrix equals the engine's, entries and ratings reach the document, limits in user units, the report's status and escaped print; a round trip of the record through the schema and the runtime; live run of the flash drum.
+- Next / blockers: none.
+
 ## 2026-12-23 — Claude — fix after T188
 
 - Done: main failed two tests on CI (Python 3.12) after the PC-SAFT merge. A pure-component P–H or P–S flash a round-off away from a saturated phase searched the single-phase branch, and the P–T flash at the boiling point returned the other phase. Values within 1e-9 of an edge now take that saturated phase, and a search that ends on the wrong phase falls back to it. The PC-SAFT and CPA k_ij recovery test, fitted to four points, now allows 1e-4.

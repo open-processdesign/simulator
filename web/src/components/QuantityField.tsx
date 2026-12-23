@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useDraftText } from "@/components/useDraftText";
 import { parseNumber } from "@/lib/format";
+import { NUMBER_KEYPAD } from "@/lib/inputMode";
 import { useUnits } from "@/units/UnitSetProvider";
 
 /**
@@ -50,7 +51,7 @@ export function QuantityField({ label, name, value, onCommit, compact = false, d
       >
         <input
           id={id}
-          inputMode="decimal"
+          inputMode={NUMBER_KEYPAD}
           disabled={disabled}
           aria-invalid={invalid}
           value={text}

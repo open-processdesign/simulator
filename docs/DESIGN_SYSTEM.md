@@ -66,6 +66,10 @@ Wide windows (from 1080 px), T170:
 - The ribbon tab of the selected unit or stream appears with the selection but does not open by itself.
 - **Run** keeps the flowsheet open and shows the results in the bottom panel (T161); in an assignment it opens Results, where the answers are checked.
 - Double click opens the settings window, right click a menu (T169). Both follow the soft-black header and orange accent. The window never blocks the flowsheet and applies changes at once.
+- Phones (below 640 px wide, or on their side below 480 px high; T172): one top bar (file, name and state, undo, run, More), the
+  views at the foot, and the drawing tools above them. A selected unit or stream replaces those tools with its own: settings,
+  results, delete, menu. Settings fill the screen; what the ribbon holds is in More. Limits: `usePhone` and `studio.css`.
+- Touch screens of any size get targets of about 40 px, and ports with a larger area than they show.
 - Narrow windows: the views join the ribbon tabs, and the explorer and the right pane open over the drawing, one at a time.
 - The arrangement of the panels is remembered per browser, not in the process file.
 

@@ -1,0 +1,84 @@
+{
+  "id": "plug-flow-reactor",
+  "order": 4,
+  "example": "ethane-cracking-pfr.opd.json",
+  "title": {
+    "en": "Plug-flow reactor",
+    "tr": "Borusal akışlı reaktör"
+  },
+  "goal": {
+    "en": "Temperature, volume and pressure in the cracking of ethane to ethylene.",
+    "tr": "Etanın etilene parçalanmasında sıcaklık, hacim ve basınç."
+  },
+  "steps": [
+    {
+      "change": {
+        "kind": "unit",
+        "id": "R-1",
+        "name": "temperature",
+        "value": 1050,
+        "unit": "K"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "R-1",
+        "name": "extent_1"
+      },
+      "question": {
+        "en": "The reactor runs 50 K colder. What happens to the extent of reaction?",
+        "tr": "Reaktör 50 K daha soğuk çalışıyor. Tepkime ilerlemesi nasıl değişir?"
+      },
+      "answer": "decrease",
+      "explain": {
+        "en": "The activation energy is high, so the rate constant falls sharply with temperature.",
+        "tr": "Aktivasyon enerjisi yüksektir; hız sabiti sıcaklıkla birlikte hızla düşer."
+      }
+    },
+    {
+      "change": {
+        "kind": "unit",
+        "id": "R-1",
+        "name": "volume",
+        "value": 0.08,
+        "unit": "m3"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "R-1",
+        "name": "extent_1"
+      },
+      "question": {
+        "en": "The volume doubles. What happens to the extent of reaction?",
+        "tr": "Hacim iki katına çıkıyor. Tepkime ilerlemesi nasıl değişir?"
+      },
+      "answer": "increase",
+      "explain": {
+        "en": "It increases but does not double: the second half of the reactor sees less ethane, so it reacts more slowly.",
+        "tr": "Artar ama iki katına çıkmaz: reaktörün ikinci yarısında daha az etan vardır ve tepkime yavaşlar."
+      }
+    },
+    {
+      "change": {
+        "kind": "stream",
+        "id": "S1",
+        "name": "pressure",
+        "value": 300000,
+        "unit": "Pa"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "R-1",
+        "name": "extent_1"
+      },
+      "question": {
+        "en": "The feed pressure is halved. What happens to the extent of reaction?",
+        "tr": "Besleme basıncı yarıya iniyor. Tepkime ilerlemesi nasıl değişir?"
+      },
+      "answer": "decrease",
+      "explain": {
+        "en": "At a lower pressure the gas takes more space and passes through the same reactor faster. It has less time to react.",
+        "tr": "Düşük basınçta gaz daha çok yer kaplar ve aynı reaktörden daha hızlı geçer. Tepkime için daha az zamanı olur."
+      }
+    }
+  ]
+}

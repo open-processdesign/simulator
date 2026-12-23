@@ -728,3 +728,9 @@ Template:
 - Done: Single- and multiple-effect evaporators as an engine call.
 - Tests: Two textbook problems (Geankoplis, single and triple effect), overall mass and energy balances, rating as the inverse of sizing, effect of the number of effects, and invalid input.
 - Next / blockers: T158 guided lessons.
+
+## 2026-12-23 — Claude — T158A
+
+- Done: Six guided lessons as data files in English and Turkish.
+- Tests: Every step runs on the engine and its answer is compared; both languages complete.
+- Next / blockers: T158B needs the maintainer's approval of the look. T152C heteroazeotropes.

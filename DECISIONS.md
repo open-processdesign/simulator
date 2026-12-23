@@ -462,6 +462,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 
 
+**D165 · 2026-12-23 · Build equipment traces from solver inputs and results (T312).** The reference adapter hands off exact SI quantities with `_TRACE` and builds each new equipment trace once after convergence, including in recycle flowsheets. Builders use the existing step, reference and table format. A builder exception or non-finite quantity discards that trace. Reactor energy summaries use formation enthalpies. The rigorous column reports converged stages and overall duties. — proposed (ChatGPT, 23 Dec 2026)
+
 **D147 · 2026-12-23 · Pump curves and the operating point (T200, T201).** The Pump and system curve tool of the Analysis view takes a pump curve that the user enters or reads from a CSV file; no curves of real pumps are shipped until an open source for them is found (T300).
 - Head, efficiency and NPSH required are interpolated with monotone cubic Hermite splines (Fritsch and Carlson 1980): the curve passes through every point and a falling curve does not wiggle. Nothing is extrapolated beyond the points, so a system that the curve cannot reach gives no operating point instead of a guessed one.
 - Speed changes follow the affinity laws (Q ∝ n, H and NPSHr ∝ n², efficiency unchanged).

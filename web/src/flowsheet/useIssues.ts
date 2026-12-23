@@ -3,6 +3,16 @@ import type { EngineIssue } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
 import type { Flowsheet } from "@/opd/types";
 
+/** One engine check per document and engine, shared by the canvas, command bar and status bar. */
+const checks = new WeakMap<object, { client: object; result: Promise<EngineIssue[]> }>();
+function check(client: { validate(doc: unknown): Promise<EngineIssue[]> }, doc: Flowsheet): Promise<EngineIssue[]> {
+  const known = checks.get(doc);
+  if (known?.client === client) return known.result;
+  const result = client.validate(doc);
+  checks.set(doc, { client, result });
+  return result;
+}
+
 /** Engine input checks for the current document, refreshed shortly after each edit. */
 export function useIssues(doc: Flowsheet, delayMs = 250): EngineIssue[] | null {
   const { status, client } = useEngine();
@@ -12,7 +22,7 @@ export function useIssues(doc: Flowsheet, delayMs = 250): EngineIssue[] | null {
     if (status.state !== "ready" || !client) return;
     let alive = true;
     const timer = setTimeout(() => {
-      client.validate(doc).then((r) => alive && setIssues(r)).catch(() => alive && setIssues(null));
+      check(client, doc).then((r) => alive && setIssues(r)).catch(() => alive && setIssues(null));
     }, delayMs);
     return () => {
       alive = false;

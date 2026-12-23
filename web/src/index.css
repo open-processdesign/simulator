@@ -53,6 +53,12 @@
   --color-warn: var(--opd-warn);
   --color-error: var(--opd-error);
   --color-info: var(--opd-info);
+  --color-accent-strong: var(--opd-accent-strong);
+  --color-chrome: var(--opd-chrome);
+  --color-chrome-raised: var(--opd-chrome-raised);
+  --color-chrome-text: var(--opd-chrome-text);
+  --color-chrome-muted: var(--opd-chrome-muted);
+  --color-chrome-accent: var(--opd-chrome-accent);
 
   --font-sans: var(--opd-font-ui);
   --font-mono: var(--opd-font-num);
@@ -70,6 +76,8 @@
   --radius-lg: var(--opd-radius-lg);
 
   --spacing-topbar: var(--opd-topbar-h);
+  --spacing-commandbar: var(--opd-commandbar-h);
+  --spacing-statusbar: var(--opd-statusbar-h);
 }
 
 @layer base {
@@ -110,10 +118,6 @@
   --xy-edge-label-color: var(--opd-text-muted);
   font-family: var(--opd-font-ui);
 }
-.react-flow__edge-text {
-  font-family: var(--opd-font-num);
-  font-size: 11px;
-}
 .react-flow__node-unit {
   padding: 0;
   border: none;
@@ -130,4 +134,10 @@
   outline: 2px solid var(--opd-accent);
   outline-offset: 2px;
   border-radius: var(--opd-radius-sm, 4px);
+}
+
+/* Stream tags stay above the pipes, also above those raised by a selection (T164). */
+.react-flow__edgelabel-renderer {
+  position: absolute;
+  z-index: 1001;
 }

@@ -124,5 +124,55 @@
   "share": {"menu": "Linkle paylaş…", "title": "Linkle paylaş", "mode": "Link nasıl açılsın", "modes": {"view": "Salt okunur.", "copy": "Düzenlenebilir kopya."}, "modes_help": {"view": "Alan kişi inceleyip çalıştırabilir ama değiştiremez.", "copy": "Alan kişi değiştirebileceği kendi kopyasını alır."}, "link": "Paylaşım linki", "copy": "Linki kopyala", "copied": "Link kopyalandı.", "note": "Prosesin tamamı linkin içindedir ({{n}} karakter); hiçbir şey yüklenmez, hesap gerekmez. Sonuçlar dahil değildir: alan kişi Çalıştır'a basar.", "long": "Bu link uzun; bazı e-posta ve sohbet uygulamaları uzun linkleri keser. Bunun yerine dosyayı gönderin:", "read_only": "Paylaşılan bir prosesi görüntülüyorsunuz (salt okunur). Bu tarayıcıdaki kendi taslağınız korunur.", "make_copy": "Düzenlenebilir kopya yap", "error": "Bu paylaşım linki bozuk veya eksik, proses açılamadı."},
   "assignment": {"banner_label": "Ödev", "banner": "Ödev: {{title}}", "banner_help": "Açık {{n}} girdiyi girin (diğer girdiler kilitli), çalıştırın, sonra cevaplarınızı kontrol edin.", "check_link": "Cevapları kontrol et", "panel_note": "Ödev: yalnızca bulmanız gereken girdiler değiştirilebilir; diğerleri kilitlidir.", "check_title": "Ödev: {{title}}", "run_first": "Simülasyonu çalıştırın; sonuçlarınız burada kontrol edilir.", "summary": "{{total}} sonucun {{passed}} tanesi tolerans içinde.", "ok": "tolerans içinde", "not_ok": "tolerans dışında", "missing": "hesaplanmadı", "tolerance_note": "Yalnızca her sonucun hocanın toleransı içinde olup olmadığı gösterilir, beklenen değer asla gösterilmez.", "make": "Ödev hazırla (hocalar için)", "make_intro": "Öğrencilerin bulması gereken girdileri ve kontrol edilecek sonuçları seçin. Öğrenci dosyasında bu girdiler boş kalır, diğerleri kilitlenir; beklenen sonuçlar sayı olarak değil, yalnızca karma (hash) kontrolü olarak saklanır.", "title_label": "Başlık", "instructions_label": "Öğrencilere açıklama", "inputs_label": "Öğrencinin gireceği girdiler", "inputs_help": "İşaretli girdiler öğrenci dosyasından çıkarılır; diğer tüm girdiler kilitlenir.", "targets_label": "Kontrol edilecek sonuçlar", "targets_help": "Bu çalıştırmadan.", "tolerance_label": "Tolerans", "save": "Ödev dosyasını kaydet", "copy_link": "Ödev linkini kopyala", "link_label": "Ödev linki", "pick_target": "Kontrol için en az bir sonuç işaretleyin.", "privacy": "Kendi dosyanızı saklayın: ödev dosyasında beklenen değerler yoktur. Kontrol, cevapları dosyayı okuyan birinden gizler ama güvenli bir sınav aracı değildir."},
   "report": {"pdf": "Rapor (PDF)", "docx": "Rapor (Word)", "date": "Tarih", "property_method": "Özellik yöntemi", "engine": "Motor", "status": "Durum", "converged": "çözüldü", "not_converged": "çözülemedi", "components": "Bileşenler", "flowsheet": "Akış şeması", "no_issues": "Mesaj yok."},
-  "tour": {"menu": "Tanıtım turunu başlat", "welcome_title": "Yeni misiniz?", "welcome_text": "Bir flaş tamburu örneğinde bir dakikalık tur: bileşenler, özellik yöntemi, akış şeması, Çalıştır ve sonuçlar. Atlayabilir, Dosya menüsünden yeniden başlatabilirsiniz.", "start": "Turu başlat", "skip": "Atla", "back": "Geri", "next": "İleri", "finish": "Bitir", "progress": "Adım {{n}} / {{total}}", "steps": {"canvas": {"title": "Akış şeması", "text": "Bu sizin prosesiniz: bir besleme, bir flaş tamburu ve iki ürün. Soldaki paletten ünite ekleyin, bir çıkışı bir girişe bağlayarak akım oluşturun. Bir üniteye tıklayınca sağda özellikleri görünür."}, "components": {"title": "Bileşenler", "text": "Veritabanında ad, formül veya CAS numarasıyla arayın ve prosesinizin kimyasallarını ekleyin. Bu örnek benzen ve toluen kullanır."}, "thermo": {"title": "Özellik yöntemi", "text": "Faz dengesinin nasıl hesaplanacağını seçin. Öneri, bileşenlerinize hangi yöntemin uyduğunu ve nedenini açıklar; karar sizindir."}, "run": {"title": "Çalıştır", "text": "Çalıştır tüm prosesi tarayıcınızda çözer; hesap veya sunucu gerekmez. Şimdi basın; sonuçlar kendiliğinden açılır."}, "results": {"title": "Sonuçlar", "text": "Akım tablosu, ünite sonuçları ve mesajlar. Hesabı göster her üniteyi adım adım anlatır; CSV, PDF veya Word olarak dışa aktarabilirsiniz. Hepsi bu: kendi prosesinizi kurun ya da bir tasarım hedefi açın."}}}
+  "tour": {"menu": "Tanıtım turunu başlat", "welcome_title": "Yeni misiniz?", "welcome_text": "Bir flaş tamburu örneğinde bir dakikalık tur: bileşenler, özellik yöntemi, akış şeması, Çalıştır ve sonuçlar. Atlayabilir, Dosya menüsünden yeniden başlatabilirsiniz.", "start": "Turu başlat", "skip": "Atla", "back": "Geri", "next": "İleri", "finish": "Bitir", "progress": "Adım {{n}} / {{total}}", "steps": {"canvas": {"title": "Akış şeması", "text": "Bu sizin prosesiniz: bir besleme, bir flaş tamburu ve iki ürün. Soldaki paletten ünite ekleyin, bir çıkışı bir girişe bağlayarak akım oluşturun. Bir üniteye tıklayınca sağda özellikleri görünür."}, "components": {"title": "Bileşenler", "text": "Veritabanında ad, formül veya CAS numarasıyla arayın ve prosesinizin kimyasallarını ekleyin. Bu örnek benzen ve toluen kullanır."}, "thermo": {"title": "Özellik yöntemi", "text": "Faz dengesinin nasıl hesaplanacağını seçin. Öneri, bileşenlerinize hangi yöntemin uyduğunu ve nedenini açıklar; karar sizindir."}, "run": {"title": "Çalıştır", "text": "Çalıştır tüm prosesi tarayıcınızda çözer; hesap veya sunucu gerekmez. Şimdi basın; sonuçlar şemanın altında açılır."}, "results": {"title": "Sonuçlar", "text": "Akım tablosu, ünite sonuçları ve mesajlar. Hesabı göster her üniteyi adım adım anlatır; CSV, PDF veya Word olarak dışa aktarabilirsiniz. Hepsi bu: kendi prosesinizi kurun ya da bir tasarım hedefi açın."}}},
+  "command": {
+    "label": "Komutlar",
+    "solve": "Çözüm",
+    "next": "Sonraki giriş",
+    "next_help": "Sıradaki eksik girişe git",
+    "show": "Şemada göster",
+    "names": "Adlar",
+    "grid": "Izgara",
+    "report": "Rapor"
+  },
+  "status_bar": {
+    "not_run": "Henüz çalıştırılmadı",
+    "converged": "Yakınsadı",
+    "not_converged": "Yakınsamadı",
+    "stale": "Sonuçlar güncel değil",
+    "failed": "Motor hatası",
+    "missing_one": "{{count}} eksik giriş",
+    "missing_other": "{{count}} eksik giriş",
+    "complete": "Girdiler tamam",
+    "size": "{{units}} ünite · {{streams}} akım"
+  },
+  "dock": {
+    "label": "Proses verileri",
+    "streams": "Akımlar",
+    "units": "Ünite sonuçları",
+    "messages": "Mesajlar",
+    "open": "Paneli aç",
+    "close": "Paneli kapat",
+    "resize": "Panel yüksekliği",
+    "empty": "Sonuçlar çalıştırmadan sonra burada görünür.",
+    "no_messages": "Mesaj yok."
+  },
+  "palette": {
+    "search": "Ünite ara",
+    "none": "Bu adda ünite yok."
+  },
+  "explorer": {
+    "title": "Gezgin"
+  },
+  "title_block": {
+    "label": "Başlık bloğu",
+    "vapor": "Buhar",
+    "liquid": "Sıvı",
+    "mixed": "İki fazlı"
+  },
+  "panel": {
+    "tabs": "Girdiler ve sonuçlar",
+    "inputs": "Girdiler",
+    "results": "Sonuçlar"
+  }
 }

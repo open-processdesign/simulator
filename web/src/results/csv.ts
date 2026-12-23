@@ -1,4 +1,6 @@
+import type { TFunction } from "i18next";
 import type { Flowsheet } from "@/opd/types";
+import { fileName } from "@/state/persistence";
 import type { RunResults } from "@/state/RunProvider";
 
 export interface CsvOptions {
@@ -70,4 +72,13 @@ export function downloadText(text: string, fileName: string, type = "text/csv;ch
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+/** Download the last run as CSV in the current language and unit set. */
+export function downloadCsv(doc: Flowsheet, results: RunResults, t: TFunction,
+  units: Pick<CsvOptions, "unit" | "toDisplay">, lang: string | undefined): void {
+  const tr = lang === "tr";
+  const csv = resultsCsv(doc, results, { separator: tr ? ";" : ",", decimal: tr ? "," : ".", label: (k) => t(k),
+    unit: units.unit, toDisplay: units.toDisplay });
+  downloadText(csv, fileName(doc).replace(/\.opd\.json$/, "-results.csv"));
 }

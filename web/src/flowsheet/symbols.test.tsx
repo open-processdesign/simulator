@@ -10,17 +10,17 @@ describe("equipment symbols (T103)", () => {
 
   it("places every catalogue port on the edge it names, inside the box", () => {
     for (const u of UNITS) {
-      const ports = SYMBOLS[u.type].ports;
+      const { ports, height = SYMBOL_SIZE } = SYMBOLS[u.type];
       expect(Object.keys(ports).sort(), u.type).toEqual([...u.inlets, ...u.outlets].sort());
       for (const [side, x, y] of Object.values(ports)) {
         expect(x).toBeGreaterThanOrEqual(0);
         expect(x).toBeLessThanOrEqual(SYMBOL_SIZE);
         expect(y).toBeGreaterThanOrEqual(0);
-        expect(y).toBeLessThanOrEqual(SYMBOL_SIZE);
+        expect(y).toBeLessThanOrEqual(height);
         if (side === "left") expect(x).toBeLessThan(SYMBOL_SIZE / 2);
         if (side === "right") expect(x).toBeGreaterThan(SYMBOL_SIZE / 2);
-        if (side === "top") expect(y).toBeLessThan(SYMBOL_SIZE / 2);
-        if (side === "bottom") expect(y).toBeGreaterThan(SYMBOL_SIZE / 2);
+        if (side === "top") expect(y).toBeLessThan(height / 2);
+        if (side === "bottom") expect(y).toBeGreaterThan(height / 2);
       }
     }
   });
@@ -80,8 +80,8 @@ describe("equipment symbols (T103)", () => {
     const variant = symbolKey({ type, options: { condenser_type: "partial", reboiler_type: "thermosiphon" } });
     expect(variant).toBe(`${type}.partial_thermosiphon`);
     const { container } = render(<UnitSymbol type={variant} stubs />);
-    expect(container.querySelector('path[d^="M47 18 V15"]')).toBeTruthy();
-    expect(container.querySelector('rect[x="41"][y="46"]')).toBeTruthy();
+    expect(container.querySelector('[data-part="vapour-outlet"]')).toBeTruthy();
+    expect(container.querySelector('[data-part="thermosiphon"]')).toBeTruthy();
     expect(VARIANTS[variant].ports).toEqual(SYMBOLS[type].ports);
   });
 });

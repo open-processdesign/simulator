@@ -1,238 +1,333 @@
 /**
- * Equipment symbols (T103): our own line art in the familiar ISO 10628 / P&ID shapes, drawn
- * for this project (no artwork copied from other products). Each symbol sits in a 64 × 64 box;
- * every port has a nozzle point on the outline, and a short pipe stub runs from the nozzle to the
- * edge of the box, where the canvas handle sits. Strokes use `currentColor` so the caller picks
- * the colour from design tokens (soft black on the canvas, category colour in the palette,
- * accent when selected); fills use the panel token, so light and dark themes both work.
+ * Equipment symbols (T167, D067): our own shaded drawings in the familiar equipment shapes, drawn
+ * for this project (no artwork copied or traced from other products). A symbol sits in a box 64
+ * wide and 64 high (columns are taller); every port has a nozzle point on the outline, and a short
+ * pipe stub runs from the nozzle to the edge of the box, where the canvas handle sits.
+ *
+ * Colour says the equipment family (column, vessel, reactor, heat, rotating, mixing). Outlines use
+ * `currentColor`, so the caller decides (soft black, or accent when selected). Shading comes from
+ * gradients built from a `Shades` table: design tokens in the app, fixed values in the report.
  */
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { Category } from "./catalog";
 
 export type Side = "left" | "right" | "top" | "bottom";
-/** Port side and nozzle point (x, y) in the 64 × 64 symbol box. */
+/** Port side and nozzle point (x, y) in the symbol box. */
 export type PortPos = readonly [Side, number, number];
 
 export const SYMBOL_SIZE = 64;
+export const COLUMN_HEIGHT = 112;
+
+export const FAMILIES = ["column", "vessel", "reactor", "heat", "rotating", "mixing", "feed", "product"] as const;
+export type Family = (typeof FAMILIES)[number];
+/** Shadow, body and highlight of each family. */
+export type Shades = Record<Family, readonly [string, string, string]>;
+
+/** Colours used in the app: design tokens. */
+export const TOKEN_SHADES = Object.fromEntries(FAMILIES.map((f) =>
+  [f, [1, 2, 3].map((n) => `var(--opd-eq-${f}-${n})`)])) as unknown as Shades;
+
+/** How a surface is lit: upright cylinder, lying cylinder, or ball. */
+type Form = "up" | "flat" | "ball";
+/** Returns the fill for a family and form; the gradients are defined once per drawing. */
+export type Paint = (family: Family, form?: Form) => string;
 
 interface SymbolDef {
-  body: ReactNode;
+  body: (paint: Paint) => ReactNode;
   ports: Record<string, PortPos>;
+  height?: number;
 }
 
-/** Vertical vessel with elliptical heads, x 22–42, y 10–54 (tangent lines at 16 and 48). */
-const VESSEL = "M22 16 A10 6 0 0 1 42 16 V48 A10 6 0 0 1 22 48 Z";
-const SEPARATOR_BODY = (
+const THIN = { strokeWidth: 0.9, strokeOpacity: 0.55, fill: "none" } as const;
+
+/** Upright vessel with dished heads; the arcs are the weld seams. */
+function upright(fill: string, x1: number, x2: number, y1: number, y2: number, head: number) {
+  const r = (x2 - x1) / 2;
+  return (
+    <>
+      <path d={`M${x1} ${y1 + head} A${r} ${head} 0 0 1 ${x2} ${y1 + head} V${y2 - head} A${r} ${head} 0 0 1 ${x1} ${y2 - head} Z`} fill={fill} />
+      <path d={`M${x1} ${y1 + head} A${r} 2.5 0 0 0 ${x2} ${y1 + head} M${x1} ${y2 - head} A${r} 2.5 0 0 0 ${x2} ${y2 - head}`} {...THIN} />
+    </>
+  );
+}
+
+/** Lying drum with dished heads. */
+function lying(fill: string, x1: number, x2: number, y1: number, y2: number, head: number) {
+  const r = (y2 - y1) / 2;
+  return (
+    <>
+      <path d={`M${x1 + head} ${y1} H${x2 - head} A${head} ${r} 0 0 1 ${x2 - head} ${y2} H${x1 + head} A${head} ${r} 0 0 1 ${x1 + head} ${y1} Z`} fill={fill} />
+      <path d={`M${x1 + head} ${y1} A2.5 ${r} 0 0 1 ${x1 + head} ${y2} M${x2 - head} ${y1} A2.5 ${r} 0 0 1 ${x2 - head} ${y2}`} {...THIN} />
+    </>
+  );
+}
+
+const level = (d: string) => <path d={d} strokeWidth={1} strokeOpacity={0.7} strokeDasharray="3 2" fill="none" />;
+
+/** Reactor vessel: x 16–48, y 5–59. */
+const reactorVessel = (paint: Paint) => upright(paint("reactor"), 16, 48, 5, 59, 8);
+const REACTOR_PORTS: Record<string, PortPos> = { in: ["left", 16, 18], out: ["right", 48, 46] };
+
+/** Drum for liquid–liquid splits: x 7–57, y 18–44. */
+const DRUM_PORTS = { in: ["left", 7, 31], light_liquid: ["right", 57, 31], heavy_liquid: ["bottom", 32, 52] } as const;
+function settler(paint: Paint) {
+  return (
+    <>
+      <path d="M27 42 H37 V49 A5 3 0 0 1 27 49 Z" fill={paint("vessel")} />
+      {lying(paint("vessel", "flat"), 7, 57, 18, 44, 7)}
+      <path d="M44 44 V29" fill="none" strokeWidth={1.2} />
+      {level("M9 36 H44")}
+    </>
+  );
+}
+
+/** Contact column: x 21–43, y 5–91, two packed beds. */
+const CONTACT_HEIGHT = 96;
+const contactColumn = (paint: Paint) => (
   <>
-    <path d={VESSEL} />
-    <path d="M22 38 H42" strokeDasharray="3 2" fill="none" />
+    {upright(paint("column"), 21, 43, 5, 91, 7)}
+    <path d="M21 26 H43 M21 44 H43 M21 52 H43 M21 70 H43" {...THIN} strokeOpacity={0.8} />
+    <path d="M21 26 L43 44 M43 26 L21 44 M21 52 L43 70 M43 52 L21 70" {...THIN} />
   </>
 );
 
-const CONTACT_COLUMN: SymbolDef = {
-  body: <><path d={VESSEL} /><path d="M22 22 H36 M28 28 H42 M22 34 H36 M28 40 H42" fill="none" /></>,
-  ports: { liquid_in: ["left", 22, 18], gas_in: ["left", 22, 45],
-    vapor: ["top", 32, 10], liquid: ["bottom", 32, 54] },
+/**
+ * Column with its condenser, reflux drum and reboiler (T103b): shell x 13–33, y 9–103. Every
+ * column the engines solve has a condenser and a reboiler, so they are part of the symbol.
+ */
+const COLUMN_PORTS: Record<string, PortPos> = {
+  in: ["left", 13, 56], distillate: ["right", 58, 30], bottoms: ["right", 53, 96],
+};
+/** The rigorous column also takes two extra feeds (T115B) and two side draws (T115C). */
+const RIGOROUS_COLUMN_PORTS: Record<string, PortPos> = {
+  ...COLUMN_PORTS, in2: ["left", 13, 38], in3: ["left", 13, 74],
+  liquid_side_draw: ["right", 33, 70], vapor_side_draw: ["right", 33, 48],
 };
 
-const LIQUID_OUTLETS = { light_liquid: ["right", 42, 37], heavy_liquid: ["bottom", 32, 54] } as const;
-
-/**
- * Column drawn with its condenser and reboiler (T103b): shell x 16–28, y 9–55; overhead vapour to
- * the condenser (circle at 44,10), reflux drum (x 38–54, y 18–26) with reflux back at y 22 and the
- * distillate leaving its right end; bottoms liquid to the reboiler (circle at 44,52), vapour back
- * at y 44 and the bottoms product leaving the reboiler. Every column the engines solve has both.
- */
-const COLUMN_FULL = "M16 14 A6 5 0 0 1 28 14 V50 A6 5 0 0 1 16 50 Z";
-const TRAYS_FULL = [18, 24, 30, 36, 42, 48].map((y, i) => (i % 2 === 0 ? `M16 ${y} H24` : `M20 ${y} H28`)).join(" ");
-function ColumnEnds({ partial = false, thermosiphon = false }) {
-  return (
+function column({ trays, partial = false, thermosiphon = false }: { trays: boolean; partial?: boolean; thermosiphon?: boolean }) {
+  return (paint: Paint) => (
     <>
-      <path d="M22 9 V4 H44 V6 M44 14 V18 M38 22 H28" fill="none" />
-      <circle cx="44" cy="10" r="4" />
-      <path d="M41 13 L47 7" fill="none" />
-      {partial ? (
-        <>
-          <path d="M41 18 H47 A3 4 0 0 1 47 26 H41 A3 4 0 0 1 41 18 Z" />
-          <path d="M47 18 V15 H54 V22 M39 23 H49" fill="none" />
-        </>
-      ) : <path d="M41 18 H51 A3 4 0 0 1 51 26 H41 A3 4 0 0 1 41 18 Z" />}
+      <path d="M23 9 V4 H46 V7 M46 19 V25 M39 30 H33" fill="none" strokeWidth={1.2} />
+      {upright(paint("column"), 13, 33, 9, 103, 6)}
+      {trays
+        ? <path d={Array.from({ length: 11 }, (_, i) => `M${i % 2 ? 18 : 13} ${23 + i * 6.6} H${i % 2 ? 33 : 28}`).join(" ")} {...THIN} strokeOpacity={0.75} />
+        : <path d="M23 20 V92" {...THIN} strokeDasharray="4 3" />}
+      <circle cx="46" cy="13" r="6" fill={paint("heat", "ball")} />
+      <path d="M41.5 17.5 L51 8 M47.5 8 H51 V11.5" fill="none" strokeWidth={1.2} />
+      {lying(paint("vessel", "flat"), 38, 58, 25, 35, 3)}
+      {partial && <path data-part="vapour-outlet" d="M51 25 V21 H61 V30" fill="none" strokeWidth={1.2} />}
       {thermosiphon ? (
-        <>
-          <path d="M22 55 V60 H44 V58 M44 46 V44 H28 M28 49 H36 V52 H48" fill="none" />
-          <rect x="41" y="46" width="6" height="12" rx="2" />
-          <path d="M44 56 V48 M42.5 50 L44 48 L45.5 50" fill="none" />
-        </>
+        <g data-part="thermosiphon">
+          <path d="M23 103 V109 H47 V106 M47 86 V82 H33 M33 92 H38 V96 H53" fill="none" strokeWidth={1.2} />
+          <rect x="43" y="86" width="8" height="20" rx="2" fill={paint("heat")} />
+          <path d="M47 102 V90 M45 92.5 L47 90 L49 92.5" fill="none" strokeWidth={1.1} />
+        </g>
       ) : (
         <>
-          <path d="M22 55 V60 H44 V56 M44 48 V44 H28" fill="none" />
-          <circle cx="44" cy="52" r="4" />
-          <path d="M41 55 L47 49" fill="none" />
+          <path d="M23 103 V109 H46 V103 M46 89 V84 H33" fill="none" strokeWidth={1.2} />
+          <circle cx="46" cy="96" r="7" fill={paint("heat", "ball")} />
+          <path d="M41 101 L51 91 M47.5 91 H51 V94.5" fill="none" strokeWidth={1.2} />
         </>
       )}
     </>
   );
 }
-const COLUMN_PORTS: Record<string, PortPos> = {
-  in: ["left", 16, 32], distillate: ["right", 54, 22], bottoms: ["right", 48, 52],
-};
 
-/** The rigorous column also takes two extra feeds (T115B), above and below the main one. */
-const RIGOROUS_COLUMN_PORTS: Record<string, PortPos> = {
-  ...COLUMN_PORTS, in2: ["left", 16, 22], in3: ["left", 16, 42],
-  liquid_side_draw: ["right", 35, 40], vapor_side_draw: ["right", 35, 24],
-};
+/** Round exchanger with the heat arrow through it: up and red for heating, down and blue for cooling. */
+const roundExchanger = (cooling: boolean) => (paint: Paint) => (
+  <>
+    <circle cx="32" cy="32" r="18" fill={paint("heat", "ball")} />
+    <path d="M21 36 L26 27 L32 37 L38 27 L43 36" fill="none" strokeWidth={1.3} />
+    <path data-part={cooling ? "heat-out" : "heat-in"} style={{ stroke: cooling ? "var(--opd-eq-cold, #2F6E9E)" : "var(--opd-eq-hot, #B4381F)" }}
+      d={cooling ? "M50 10 L13 51 M13 44 V51 H20" : "M14 54 L51 13 M44 13 H51 V20"} fill="none" strokeWidth={2} />
+  </>
+);
+const ROUND_PORTS: Record<string, PortPos> = { in: ["left", 14, 32], out: ["right", 50, 32] };
 
-function rigorousColumn(partial: boolean, thermosiphon: boolean): SymbolDef {
-  return {
-    body: (
-      <>
-        <path d={COLUMN_FULL} />
-        <path d={TRAYS_FULL} fill="none" />
-        <path d="M28 24 H35 M28 40 H35" fill="none" />
-        <ColumnEnds partial={partial} thermosiphon={thermosiphon} />
-      </>
-    ),
-    ports: RIGOROUS_COLUMN_PORTS,
-  };
-}
+const compressorBody = (paint: Paint) => (
+  <>
+    <path d="M8 32 H56" fill="none" strokeWidth={2.5} strokeOpacity={0.6} />
+    <polygon points="14,10 50,22 50,42 14,54" fill={paint("rotating", "flat")} />
+  </>
+);
+const ROTATING_PORTS: Record<string, PortPos> = { in: ["left", 14, 32], out: ["right", 50, 32] };
 
 export const SYMBOLS: Record<string, SymbolDef> = {
-  absorber: CONTACT_COLUMN,
-  stripper: CONTACT_COLUMN,
-  liquid_liquid_extractor: {
-    body: CONTACT_COLUMN.body,
-    ports: { heavy_liquid_in: ["left", 22, 18], light_liquid_in: ["left", 22, 45],
-      light_liquid: ["top", 32, 10], heavy_liquid: ["bottom", 32, 54] },
-  },
   feed: {
-    body: <polygon points="10,22 42,22 54,32 42,42 10,42" />,
-    ports: { out: ["right", 54, 32] },
+    body: (paint) => <polygon points="4,24 36,24 36,16 58,32 36,48 36,40 4,40" fill={paint("feed", "flat")} />,
+    ports: { out: ["right", 58, 32] },
   },
   product: {
-    body: <polygon points="10,22 46,22 54,32 46,42 10,42 18,32" />,
-    ports: { in: ["left", 18, 32] },
+    body: (paint) => <polygon points="6,24 38,24 38,16 60,32 38,48 38,40 6,40" fill={paint("product", "flat")} />,
+    ports: { in: ["left", 6, 32] },
   },
   mixer: {
-    body: <polygon points="14,12 50,32 14,52" />,
-    ports: { in1: ["left", 14, 16], in2: ["left", 14, 32], in3: ["left", 14, 48], out: ["right", 50, 32] },
+    body: (paint) => (
+      <>
+        <polygon points="12,8 52,32 12,56" fill={paint("mixing", "flat")} />
+        <path d="M18 20 L36 32 L18 44 M18 32 H36" {...THIN} />
+      </>
+    ),
+    ports: { in1: ["left", 12, 16], in2: ["left", 12, 32], in3: ["left", 12, 48], out: ["right", 52, 32] },
   },
   splitter: {
-    body: <polygon points="14,32 50,12 50,52" />,
-    ports: { in: ["left", 14, 32], out1: ["right", 50, 16], out2: ["right", 50, 32], out3: ["right", 50, 48] },
+    body: (paint) => (
+      <>
+        <polygon points="12,32 52,8 52,56" fill={paint("mixing", "flat")} />
+        <path d="M46 20 L28 32 L46 44 M28 32 H46" {...THIN} />
+      </>
+    ),
+    ports: { in: ["left", 12, 32], out1: ["right", 52, 16], out2: ["right", 52, 32], out3: ["right", 52, 48] },
   },
   flash: {
-    body: SEPARATOR_BODY,
-    ports: { in: ["left", 22, 30], vapor: ["top", 32, 10], liquid: ["bottom", 32, 54] },
+    body: (paint) => <>{upright(paint("vessel"), 17, 47, 5, 59, 8)}{level("M17 40 H47")}</>,
+    ports: { in: ["left", 17, 28], vapor: ["top", 32, 5], liquid: ["bottom", 32, 59] },
   },
-  decanter: {
-    body: SEPARATOR_BODY,
-    ports: { in: ["left", 22, 30], ...LIQUID_OUTLETS },
-  },
+  decanter: { body: settler, ports: DRUM_PORTS },
   three_phase_flash: {
-    body: SEPARATOR_BODY,
-    ports: { in: ["left", 22, 30], vapor: ["top", 32, 10], ...LIQUID_OUTLETS },
+    body: (paint) => <>{settler(paint)}{level("M9 28 H55")}</>,
+    ports: { ...DRUM_PORTS, vapor: ["top", 32, 18] },
   },
-  heater: {
-    body: (
+  absorber: {
+    body: contactColumn, height: CONTACT_HEIGHT,
+    ports: { liquid_in: ["left", 21, 18], gas_in: ["left", 21, 78], vapor: ["top", 32, 5], liquid: ["bottom", 32, 91] },
+  },
+  stripper: {
+    body: contactColumn, height: CONTACT_HEIGHT,
+    ports: { liquid_in: ["left", 21, 18], gas_in: ["left", 21, 78], vapor: ["top", 32, 5], liquid: ["bottom", 32, 91] },
+  },
+  liquid_liquid_extractor: {
+    // Two liquids: droplets between the plates instead of packing.
+    body: (paint) => (
       <>
-        <circle cx="32" cy="32" r="16" />
-        <path d="M22 38 L27 26 L32 38 L37 26 L42 38" fill="none" />
+        {upright(paint("column"), 21, 43, 5, 91, 7)}
+        <path d="M21 28 H37 M27 40 H43 M21 52 H37 M27 64 H43" {...THIN} strokeOpacity={0.8} />
+        {[[27, 34], [36, 34], [30, 46], [39, 46], [26, 58], [35, 58]].map(([x, y]) =>
+          <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="1.6" ry="1.6" {...THIN} strokeOpacity={0.8} />)}
       </>
     ),
-    ports: { in: ["left", 16, 32], out: ["right", 48, 32] },
+    height: CONTACT_HEIGHT,
+    ports: { heavy_liquid_in: ["left", 21, 18], light_liquid_in: ["left", 21, 78],
+      light_liquid: ["top", 32, 5], heavy_liquid: ["bottom", 32, 91] },
   },
+  heater: { body: roundExchanger(false), ports: ROUND_PORTS },
   heat_exchanger: {
-    // Shell side (hot) top to bottom, tube side (cold) left to right.
-    body: (
+    // Shell-and-tube: shell side (hot) top to bottom, tube side (cold) left to right.
+    body: (paint) => (
       <>
-        <circle cx="32" cy="32" r="18" />
-        <path d="M14 32 H20 L26 22 L32 42 L38 22 L44 32 H50" fill="none" />
+        {lying(paint("heat", "flat"), 6, 58, 20, 44, 6)}
+        <path d="M15 18 V46 M49 18 V46" strokeWidth={2.4} fill="none" />
+        <path d="M15 27 H49 M15 32 H49 M15 37 H49" {...THIN} strokeOpacity={0.8} />
+        <path d="M24 20 V34 M32 44 V30 M40 20 V34" {...THIN} strokeOpacity={0.8} />
       </>
     ),
-    ports: { hot_in: ["top", 32, 14], cold_in: ["left", 14, 32], hot_out: ["bottom", 32, 50], cold_out: ["right", 50, 32] },
+    ports: { hot_in: ["top", 21, 20], cold_in: ["left", 6, 32], hot_out: ["bottom", 43, 44], cold_out: ["right", 58, 32] },
   },
   valve: {
-    body: (
+    body: (paint) => (
       <>
-        <polygon points="14,22 32,32 14,42" />
-        <polygon points="50,22 32,32 50,42" />
-        <path d="M32 32 V20 M26 20 H38" fill="none" />
+        <path d="M32 32 V20" fill="none" strokeWidth={2} />
+        <path d="M22 20 A10 9 0 0 1 42 20 Z" fill={paint("rotating")} />
+        <polygon points="11,20 32,32 11,44" fill={paint("rotating", "flat")} />
+        <polygon points="53,20 32,32 53,44" fill={paint("rotating", "flat")} />
       </>
     ),
-    ports: { in: ["left", 14, 32], out: ["right", 50, 32] },
-  },
-  pump: {
-    // Centrifugal pump: casing, tangential discharge at the top, base.
-    body: (
-      <>
-        <path d="M24 50 L20 56 H44 L40 50" fill="none" />
-        <circle cx="32" cy="38" r="14" />
-        <path d="M32 24 H50" fill="none" />
-      </>
-    ),
-    ports: { in: ["left", 18, 38], out: ["right", 50, 24] },
-  },
-  compressor: {
-    body: <polygon points="16,14 48,24 48,40 16,50" />,
-    ports: { in: ["left", 16, 32], out: ["right", 48, 32] },
-  },
-  pipe: {
-    body: <rect x="11" y="28" width="42" height="8" />,
     ports: { in: ["left", 11, 32], out: ["right", 53, 32] },
   },
-  conversion_reactor: {
-    // Vessel with a fixed bed (crossed lines).
-    body: (
+  pump: {
+    // Centrifugal pump: base, tangential discharge at the top, casing with its suction eye.
+    body: (paint) => (
       <>
-        <path d={VESSEL} />
-        <path d="M22 24 H42 M22 40 H42 M22 24 L42 40 M42 24 L22 40" fill="none" />
+        <path d="M21 48 L14 59 H48 L41 48 Z" fill={paint("rotating", "flat")} />
+        <path d="M31 17 H54 V27 H38" fill={paint("rotating", "flat")} />
+        <circle cx="31" cy="35" r="18" fill={paint("rotating", "ball")} />
+        <circle cx="31" cy="35" r="6" {...THIN} strokeOpacity={0.9} />
       </>
     ),
-    ports: { in: ["left", 22, 18], out: ["right", 42, 46] },
+    ports: { in: ["left", 13, 35], out: ["right", 54, 22] },
   },
-  equilibrium_reactor: {
-    // Vessel with an equilibrium sign.
-    body: (
+  compressor: { body: compressorBody, ports: ROTATING_PORTS },
+  polytropic_compressor: {
+    body: (paint) => <>{compressorBody(paint)}<path d="M26 14 V50 M38 18 V46" {...THIN} strokeOpacity={0.85} /></>,
+    ports: ROTATING_PORTS,
+  },
+  expander: {
+    // Gas expands, so the casing opens towards the outlet.
+    body: (paint) => (
       <>
-        <path d={VESSEL} />
-        <path d="M26 29 H38 L34 25 M38 35 H26 L30 39" fill="none" />
+        <path d="M8 32 H56" fill="none" strokeWidth={2.5} strokeOpacity={0.6} />
+        <polygon points="14,22 50,10 50,54 14,42" fill={paint("rotating", "flat")} />
       </>
     ),
-    ports: { in: ["left", 22, 18], out: ["right", 42, 46] },
+    ports: ROTATING_PORTS,
   },
-  cstr: {
-    // Stirred tank: vessel, shaft and impeller.
-    body: (
+  multistage_compressor: {
+    // Two casings with the intercooler between them.
+    body: (paint) => (
       <>
-        <path d={VESSEL} />
-        <path d="M32 4 V40 M25 40 H39 M25 37 V43 M39 37 V43" fill="none" />
+        <path d="M8 38 H56 M23 27 V12 H26 M38 12 H41 V24" fill="none" strokeWidth={1.4} />
+        <polygon points="8,20 28,28 28,48 8,56" fill={paint("rotating", "flat")} />
+        <polygon points="36,22 56,28 56,48 36,54" fill={paint("rotating", "flat")} />
+        <circle cx="32" cy="12" r="6" fill={paint("heat", "ball")} />
       </>
     ),
-    ports: { in: ["left", 22, 22], out: ["right", 42, 46] },
+    ports: { in: ["left", 8, 38], out: ["right", 56, 38] },
   },
-  pfr: {
-    // Horizontal tube with packing.
-    body: (
+  pipe: {
+    body: (paint) => (
       <>
-        <rect x="10" y="24" width="44" height="16" rx="6" />
-        <path d="M20 24 L26 40 M30 24 L36 40 M40 24 L46 40" fill="none" />
+        <rect x="10" y="26" width="44" height="12" fill={paint("mixing", "flat")} />
+        <path d="M10 22 V42 M54 22 V42" strokeWidth={3} fill="none" />
       </>
     ),
     ports: { in: ["left", 10, 32], out: ["right", 54, 32] },
   },
-  shortcut_column: {
-    // Shortcut model: no trays drawn (dashed centre line); condenser, reflux drum and reboiler.
-    body: (
+  conversion_reactor: {
+    // Fixed bed (crossed lines).
+    body: (paint) => <>{reactorVessel(paint)}<path d="M16 21 H48 M16 43 H48 M16 21 L48 43 M48 21 L16 43" {...THIN} strokeOpacity={0.8} /></>,
+    ports: REACTOR_PORTS,
+  },
+  equilibrium_reactor: {
+    body: (paint) => <>{reactorVessel(paint)}<path d="M23 29 H41 L36 24 M41 35 H23 L28 40" fill="none" strokeWidth={1.7} /></>,
+    ports: REACTOR_PORTS,
+  },
+  gibbs_reactor: {
+    // Minimum of the Gibbs energy curve.
+    body: (paint) => (
       <>
-        <path d={COLUMN_FULL} />
-        <path d="M22 13 V51" strokeDasharray="3 3" fill="none" />
-        <ColumnEnds />
+        {reactorVessel(paint)}
+        <path d="M22 23 C26 46 38 46 42 23" fill="none" strokeWidth={1.7} />
+        <ellipse cx="32" cy="40" rx="2.2" ry="2.2" fill="currentColor" stroke="none" />
       </>
     ),
-    ports: COLUMN_PORTS,
+    ports: REACTOR_PORTS,
   },
-  distillation_column: rigorousColumn(false, false),
+  cstr: {
+    // Stirred tank: motor, shaft and impeller.
+    body: (paint) => (
+      <>
+        <rect x="26" y="1" width="12" height="7" rx="1.5" fill={paint("mixing")} />
+        {upright(paint("reactor"), 14, 50, 11, 59, 7)}
+        <path d="M32 8 V44" fill="none" strokeWidth={1.7} />
+        <path d="M22 41 L32 44 L42 41 V47 L32 44 L22 47 Z" fill={paint("mixing", "flat")} strokeWidth={1.1} />
+        {level("M14 26 H50")}
+      </>
+    ),
+    ports: { in: ["left", 14, 21], out: ["right", 50, 48] },
+  },
+  pfr: {
+    // Tube with packing.
+    body: (paint) => (
+      <>
+        {lying(paint("reactor", "flat"), 5, 59, 21, 43, 5)}
+        <path d="M16 21 L24 43 M24 21 L32 43 M32 21 L40 43 M40 21 L48 43" {...THIN} strokeOpacity={0.8} />
+      </>
+    ),
+    ports: { in: ["left", 5, 32], out: ["right", 59, 32] },
+  },
+  // The shortcut model has no trays to draw: a dashed centre line instead.
+  shortcut_column: { body: column({ trays: false }), ports: COLUMN_PORTS, height: COLUMN_HEIGHT },
+  distillation_column: { body: column({ trays: true }), ports: RIGOROUS_COLUMN_PORTS, height: COLUMN_HEIGHT },
 };
 
 /**
@@ -240,20 +335,11 @@ export const SYMBOLS: Record<string, SymbolDef> = {
  * `symbolKey`. Keep port coordinates stable when a unit changes variant.
  */
 export const VARIANTS: Record<string, SymbolDef> = {
-  "distillation_column.partial": rigorousColumn(true, false),
-  "distillation_column.thermosiphon": rigorousColumn(false, true),
-  "distillation_column.partial_thermosiphon": rigorousColumn(true, true),
-  // A heater that removes heat: the same exchanger circle with the heat arrow leaving it.
-  "heater.cooler": {
-    body: (
-      <>
-        <circle cx="32" cy="32" r="16" />
-        <path d="M22 38 L27 26 L32 38 L37 26 L42 38" fill="none" />
-        <path d="M32 16 V4 M28 8 L32 4 L36 8" fill="none" />
-      </>
-    ),
-    ports: { in: ["left", 16, 32], out: ["right", 48, 32] },
-  },
+  "distillation_column.partial": { ...SYMBOLS.distillation_column, body: column({ trays: true, partial: true }) },
+  "distillation_column.thermosiphon": { ...SYMBOLS.distillation_column, body: column({ trays: true, thermosiphon: true }) },
+  "distillation_column.partial_thermosiphon": { ...SYMBOLS.distillation_column, body: column({ trays: true, partial: true, thermosiphon: true }) },
+  // A heater that removes heat: the same exchanger with the heat arrow leaving it.
+  "heater.cooler": { body: roundExchanger(true), ports: ROUND_PORTS },
 };
 
 /** The symbol to draw for a unit: a variant when its specs or last results call for one. */
@@ -278,45 +364,78 @@ export function symbolDef(key: string): SymbolDef | undefined {
   return SYMBOLS[key] ?? VARIANTS[key];
 }
 
+/** Height of the symbol box; every symbol is `SYMBOL_SIZE` wide. */
+export const symbolHeight = (key: string) => symbolDef(key)?.height ?? SYMBOL_SIZE;
+
 /** Where the handle sits on the box edge, as CSS percentages. */
-SYMBOLS.expander = SYMBOLS.compressor;
-SYMBOLS.polytropic_compressor = SYMBOLS.compressor;
-SYMBOLS.multistage_compressor = SYMBOLS.compressor;
-
-SYMBOLS.gibbs_reactor = SYMBOLS.equilibrium_reactor;
-
-export function handleOffset([side, x, y]: PortPos): { top?: string; left?: string } {
-  const pct = (v: number) => `${(v / SYMBOL_SIZE) * 100}%`;
-  return side === "left" || side === "right" ? { top: pct(y) } : { left: pct(x) };
+export function handleOffset([side, x, y]: PortPos, height = SYMBOL_SIZE): { top?: string; left?: string } {
+  return side === "left" || side === "right" ? { top: `${(y / height) * 100}%` } : { left: `${(x / SYMBOL_SIZE) * 100}%` };
 }
 
 /** Pipe stub from the nozzle to the box edge. */
-function stub([side, x, y]: PortPos): string {
+function stub([side, x, y]: PortPos, height: number): string {
   switch (side) {
     case "left": return `M0 ${y} H${x}`;
     case "right": return `M${x} ${y} H${SYMBOL_SIZE}`;
     case "top": return `M${x} 0 V${y}`;
-    case "bottom": return `M${x} ${y} V${SYMBOL_SIZE}`;
+    case "bottom": return `M${x} ${y} V${height}`;
   }
+}
+
+/** Gradient geometry: upright cylinders are lit from the left, lying ones from above. */
+const FORMS: Record<Form, { x2: number; y2: number }> = { up: { x2: 1, y2: 0 }, flat: { x2: 0, y2: 1 }, ball: { x2: 0, y2: 0 } };
+
+/** The inside of a symbol with its gradients; `id` must be unique in the document. */
+export function SymbolBody({ type, id, shades = TOKEN_SHADES, stubs = false }: { type: string; id: string; shades?: Shades; stubs?: boolean | string[] }) {
+  const def = symbolDef(type);
+  if (!def) return null;
+  const used = new Map<string, [Family, Form]>();
+  const paint: Paint = (family, form = "up") => {
+    used.set(`${family}-${form}`, [family, form]);
+    return `url(#${id}-${family}-${form})`;
+  };
+  const body = def.body(paint);
+  const drawn = Object.entries(def.ports).filter(([port]) => (Array.isArray(stubs) ? stubs.includes(port) : stubs));
+  return (
+    <>
+      <defs>
+        {[...used].map(([key, [family, form]]) => {
+          const [dark, mid, light] = shades[family];
+          const stop = (offset: string, color: string) => <stop key={offset} offset={offset} style={{ stopColor: color }} />;
+          return form === "ball" ? (
+            <radialGradient key={key} id={`${id}-${key}`} cx="0.36" cy="0.32" r="0.75">
+              {stop("0", light)}{stop("0.45", mid)}{stop("1", dark)}
+            </radialGradient>
+          ) : (
+            <linearGradient key={key} id={`${id}-${key}`} x1="0" y1="0" {...FORMS[form]}>
+              {stop("0", mid)}{stop("0.3", light)}{stop("0.62", mid)}{stop("1", dark)}
+            </linearGradient>
+          );
+        })}
+      </defs>
+      {drawn.length > 0 && <path d={drawn.map(([, p]) => stub(p, def.height ?? SYMBOL_SIZE)).join(" ")} fill="none" />}
+      {body}
+    </>
+  );
 }
 
 interface UnitSymbolProps {
   type: string;
   className?: string;
-  /** Draw the pipe stubs to the box edge (canvas), or not (palette). */
-  stubs?: boolean;
+  /** Pipe stubs to the box edge: all, none (palette), or only the listed ports (canvas). */
+  stubs?: boolean | string[];
   strokeWidth?: number;
 }
 
 // Small sizes (palette) keep a readable stroke with the `opd-symbol-small` class (index.css).
 
-/** One equipment symbol; stroke colour comes from the CSS `color` of the caller. */
-export function UnitSymbol({ type, className, stubs = false, strokeWidth = 1.75 }: UnitSymbolProps) {
-  const def = symbolDef(type);
-  if (!def) return null;
+/** One equipment symbol; the outline colour comes from the CSS `color` of the caller. */
+export function UnitSymbol({ type, className, stubs = false, strokeWidth = 1.4 }: UnitSymbolProps) {
+  const id = `sym${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  if (!symbolDef(type)) return null;
   return (
     <svg
-      viewBox={`0 0 ${SYMBOL_SIZE} ${SYMBOL_SIZE}`}
+      viewBox={`0 0 ${SYMBOL_SIZE} ${symbolHeight(type)}`}
       aria-hidden
       className={className}
       data-symbol={type}
@@ -326,8 +445,7 @@ export function UnitSymbol({ type, className, stubs = false, strokeWidth = 1.75 
       strokeLinejoin="round"
       strokeLinecap="round"
     >
-      {stubs && <path d={Object.values(def.ports).map(stub).join(" ")} fill="none" />}
-      {def.body}
+      <SymbolBody type={type} id={id} stubs={stubs} />
     </svg>
   );
 }

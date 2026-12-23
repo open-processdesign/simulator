@@ -21,8 +21,8 @@ export function WorkflowNav({ current, onChange }: WorkflowNavProps) {
   };
 
   return (
-    <nav aria-label={t("shell.steps_label")}>
-      <ol className="flex items-center gap-1">
+    <nav aria-label={t("shell.steps_label")} className="h-full">
+      <ol className="flex h-full items-stretch">
         {STEPS.map((step) => {
           const active = step === current;
           return (
@@ -33,15 +33,15 @@ export function WorkflowNav({ current, onChange }: WorkflowNavProps) {
                 aria-current={active ? "page" : undefined}
                 onClick={() => onChange(step)}
                 className={cn(
-                  "flex items-center gap-1.5 whitespace-nowrap rounded-sm px-1.5 py-1 text-sm lg:px-2 no-underline transition-colors",
+                  "flex h-full items-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-sm no-underline transition-colors lg:px-3",
                   active
-                    ? "bg-accent-soft font-medium text-accent"
-                    : "text-muted hover:bg-surface-muted hover:text-text",
+                    ? "border-chrome-accent bg-chrome-raised font-medium text-chrome-text"
+                    : "border-transparent text-chrome-muted hover:text-chrome-text",
                 )}
               >
                 {t(`steps.${step}`)}
                 {badge[step] && (
-                  <span className="num hidden rounded-sm bg-surface-muted px-1 text-[11px] text-muted lg:inline">{badge[step]}</span>
+                  <span className="num hidden rounded-sm border border-chrome-raised px-1 text-[11px] text-chrome-muted lg:inline">{badge[step]}</span>
                 )}
               </a>
             </li>

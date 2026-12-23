@@ -9,6 +9,7 @@ import { fakeEngine, renderWithApp } from "@/test/render";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useSelection } from "@/state/SelectionProvider";
 import { ResultsPage } from "./ResultsPage";
+import { RunButton } from "./RunButton";
 import { MissingInputs } from "./MissingInputs";
 
 const doc: Flowsheet = {
@@ -59,7 +60,8 @@ describe("run and results", () => {
 
   it("runs, shows the stream table, unit results and messages; marks results stale after an edit", async () => {
     const user = userEvent.setup();
-    renderWithApp(<><ResultsPage /><Probe /></>, doc, engineWith(solved));
+    window.location.hash = "#/results"; // on the canvas, Run stays there (workspace.test.tsx)
+    renderWithApp(<><RunButton /><ResultsPage /><Probe /></>, doc, engineWith(solved));
     expect(screen.getByText(/Stream tables and unit results appear here/)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
@@ -86,7 +88,7 @@ describe("run and results", () => {
     const failed: EngineResult = { ...solved, converged: false, document: {}, issues: [
       { severity: "error", code: "calculation_failed", message_key: "issues.calculation_failed",
         target: { kind: "unit", id: "F-1" }, params: { target: "F-1", detail: "no convergence" } }] };
-    renderWithApp(<><ResultsPage /><Probe /></>, doc, engineWith(failed));
+    renderWithApp(<><RunButton /><ResultsPage /><Probe /></>, doc, engineWith(failed));
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
     expect(await screen.findByText(/could not be solved/)).toBeInTheDocument();

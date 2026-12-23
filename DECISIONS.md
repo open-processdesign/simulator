@@ -428,3 +428,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - NPSH available uses the bubble-point pressure of the stream as its vapour pressure. NPSHa below NPSHr is an error; a margin below 10 % or 0.6 m is a warning.
 
 — Claude, 23 Dec 2026
+
+**D157 · 2026-12-23 · Sieve tray layout (T211).** The tray answer of the hydraulics tool now gives the layout of one tray, after Sinnott, *Chemical Engineering Design*, ch. 11:
+- Segmental downcomers of the chosen share of the section. The weir is the chord of that segment, (θ − sin θ)/2π = A_d/A_c, and the downcomer width is the segment's height, (D/2)(1 − cos θ/2).
+- Active area A_c − 2A_d; a calming zone (default 50 mm) along each weir is not perforated. Holes sit on a triangular pitch, A_h/A_p = 0.907 (d_h/l_p)²; a pitch outside 2.5–5 hole diameters is a warning.
+- Downcomer residence time A_d h_bc ρ_L / L_w, with h_bc the clear liquid backup of each stage; below 3 s is a warning.
+- Hole count from the hole area and diameter, rounded down. Liquid load is the largest liquid volume flow per metre of weir.
+
+— Claude, 23 Dec 2026

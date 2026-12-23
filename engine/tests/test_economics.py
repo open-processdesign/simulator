@@ -627,3 +627,16 @@ def test_minimum_price_bad_input(data, code, field):
     assert result["ok"] is False
     assert result["price"] is result["annual_revenue"] is result["npv"] is None
     check_issue(result, code, field)
+
+
+def test_the_app_gets_the_same_table_as_json():
+    import json
+
+    from opd_engine.runtime import cash_flow_json
+
+    request = {"fixed_capital": 1e6, "annual_revenue": 5e5, "operating_years": 3, "discount_rate": 0.1}
+    answer = json.loads(cash_flow_json(json.dumps(request)))
+    measures = profitability(request)
+    assert answer.pop("measures") == {k: measures[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    assert answer == cash_flow(request)
+    assert json.loads(cash_flow_json("{}"))["issues"][0]["severity"] == "error"

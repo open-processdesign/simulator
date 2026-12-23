@@ -191,7 +191,7 @@ Visual redesign tasks are kept separately, from T160.
 |---|---|---|---|
 | T159A | **Petroleum cuts in the app.** Assay entry screen for the T121 method. | T121 | done |
 | T159B | **Solids tools.** Crystalliser, filter, dryer and cyclone as tools of the Analysis view. | – | done |
-| T159B2 | **Solid phase in the format.** Solids in streams, so that these units can stand in a flowsheet. Needs a format decision and new drawings (look approval). | T159B | todo |
+| T159B2 | **Solid phase in the format.** Solids in streams, so that these units can stand in a flowsheet. Format decision and engine: ChatGPT. Drawings and input screens: Claude, after that (look approval). | T159B | todo (ChatGPT) |
 | T159C | **Membranes and adsorption.** Gas permeation module and fixed-bed breakthrough as tools of the Analysis view. Reverse osmosis and regeneration are not included. | – | done |
 | T159D | **More heat equipment.** Air cooler and fired heater as tools of the Analysis view; co-current flow in the heat exchanger (`options.flow`). | – | done |
 | T159D2 | **Flow direction in the app.** A choice for `options.flow` in the exchanger's properties; its look needs Berkay's approval. | T159D | done |
@@ -199,12 +199,12 @@ Visual redesign tasks are kept separately, from T160.
 | T159F | **PID control loop.** Tuning rules, stability margins and the step response as a tool of the Analysis view. | T151 | done |
 | T159F2 | **Dynamic flowsheet.** Response over time with hold-up in streams and PI controllers, in the Analysis view. Hold-up inside units (levels, trays) is not modelled. | T159F | done |
 | T159G | **Electrolytes.** Now T187. | T147 | moved |
-| T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo |
+| T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo (ChatGPT) |
 | T159I | **Uncertainty and life-cycle assessment.** Split into T159I1 and T159I2. | T153, T155 | done |
 | T159I1 | **Uncertainty.** Monte Carlo with Latin hypercube sampling and rank correlation, in the Analysis view. | T155 | done |
 | T159I2 | **Carbon footprint.** Greenhouse gases of a solved flowsheet, cradle to gate, per kilogram of product. Footprints of the feeds are entered; other impact categories need inventory data. | T153 | done |
 | T159J | **Packed height from mass transfer.** HETP of every stage of a solved column from film coefficients, in the hydraulics tool. | T156A | done |
-| T159J2 | **Rate-based column solver** with film equations instead of ideal stages. | T159J | todo |
+| T159J2 | **Rate-based column solver** with film equations instead of ideal stages, for packed distillation columns with one feed. | T159J | done |
 | T159K | **Command line and Python package,** user-written unit operations. Split into T159K1 and T159K2. | – | done |
 | T159K1 | **Command line.** `opd solve` and `opd check`, and installation with pip from the repository. | – | done |
 | T159K2 | **User-written unit operations.** Python and the command line only: code in a shared file must not run in someone's browser without a decision on safety. | T159K1 | done |
@@ -245,8 +245,8 @@ Open data only: every table states its source and licence. New panels need the m
 | T185 | **UNIFAC gaps.** Missing groups of components and missing interactions between groups, original and Dortmund. | – | done (Claude) |
 | T186 | **Property correlations.** Equations of the DIPPR type for vapour pressure, heat capacity, density, viscosity and the rest, from open tables or entered. | T149A | done (Claude) |
 | T187 | **Electrolytes.** Ion database and an activity model for salt solutions (was T159G): pH, solubility, cooling, evaporation. | – | done (Claude) |
-| T187B | **Electrolytes on the flowsheet.** A property method for streams with dissolved salts and solids (evaporators, crystallisers). | T187, T159B2 | todo |
-| T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). | T180 | todo (Claude) |
+| T187B | **Electrolytes on the flowsheet.** A property method for streams with dissolved salts and solids (evaporators, crystallisers). | T187, T159B2 | todo (ChatGPT) |
+| T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). Working code in draft PR #183; see the handoff in `PROGRESS.md`. | T180 | todo (ChatGPT) |
 
 ## Engineering platform backlog (maintainer-requested 23 Dec 2026, T189–T321)
 
@@ -352,8 +352,8 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T241 | Annual cash flow table with construction and operating periods. | T154 | done (engine; 2026-12-23) |
-| T242 | IRR, ROI and payback beside the existing NPV (T119), with documented conventions. | T241 | done (engine; 2026-12-23) |
+| T241 | Annual cash flow table with construction and operating periods. | T154 | done (2026-12-23) |
+| T242 | IRR, ROI and payback beside the existing NPV (T119), with documented conventions. | T241 | done (2026-12-23) |
 | T243 | Depreciation schedules and residual value. | T241 | done (engine; 2026-12-23) |
 | T244 | Tax and financing scenarios. | T243 | done (engine; 2026-12-23) |
 | T245 | Feed and product price records with currency and date. | T307 | todo (ChatGPT) |
@@ -385,7 +385,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T261 | Link chemicals to versioned safety data sheets by CAS. | – | todo |
 | T262 | GHS classifications with jurisdiction and source. | T261 | todo |
 | T263 | Chemical compatibility matrix with reviewed evidence. | – | todo |
-| T264 | HAZOP worksheet with review and action tracking. | – | todo |
+| T264 | HAZOP worksheet with review and action tracking. | – | done (engine; 2026-12-23) |
 | T265 | Configurable risk matrix linked to worksheet entries. | T264 | todo |
 | T266 | Materials compatibility and corrosion data with service conditions. | T306 | todo |
 | T267 | Design limits and alarm management with units. | – | todo |

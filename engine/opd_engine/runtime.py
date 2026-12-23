@@ -171,6 +171,18 @@ def hydraulics_json(doc_json: str, request_json: str) -> str:
     return json.dumps(hydraulics(json.loads(doc_json), json.loads(request_json)))
 
 
+def rate_column(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Packed column with film equations instead of ideal stages (see rate_column.py)."""
+    from . import rate_column as module
+
+    result = module.rate_column(doc, request)
+    return {**result, "issues": [_issue_dict(issue) for issue in result["issues"]]}
+
+
+def rate_column_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(rate_column(json.loads(doc_json), json.loads(request_json)))
+
+
 def evaporator(request: dict[str, Any]) -> dict[str, Any]:
     """Single- or multiple-effect evaporator (see evaporator.py)."""
     from . import evaporator as module
@@ -253,6 +265,21 @@ def control(request: dict[str, Any]) -> dict[str, Any]:
 
 def control_json(request_json: str) -> str:
     return json.dumps(control(json.loads(request_json)))
+
+
+def cash_flow(request: dict[str, Any]) -> dict[str, Any]:
+    """Yearly cash flows of a project with its IRR, ROI and payback (see economics.py)."""
+    from . import economics as module
+
+    table = module.cash_flow(request)
+    if table["ok"]:
+        found = module.profitability(request)
+        table["measures"] = {k: found[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    return table
+
+
+def cash_flow_json(request_json: str) -> str:
+    return json.dumps(cash_flow(json.loads(request_json)))
 
 
 def footprint(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:

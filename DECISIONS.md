@@ -319,10 +319,17 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — accepted (maintainer requested the data, 23 Dec 2026; the tool uses the approved Analysis layout)
 
-**D131 · 2026-12-23 · User-written units run only from Python and the command line (T159K2).** A Python function replaces a unit of the flowsheet by its id: `simulate(doc, own_units=...)` or `opd solve --units FILE`. The caller names the code; an OPD file never holds or points to code, and the app cannot run it, so opening a shared file stays safe.
+**D133 · 2026-12-23 · User-written units run only from Python and the command line (T159K2).** A Python function replaces a unit of the flowsheet by its id: `simulate(doc, own_units=...)` or `opd solve --units FILE`. The caller names the code; an OPD file never holds or points to code, and the app cannot run it, so opening a shared file stays safe.
 - The unit keeps an ordinary type in the file, which gives its drawing and ports. The file still opens in the app, where the engine's own model of that type is used.
 - The engine flashes the outlets, checks the answer and warns when mass is not conserved. Without a duty or power from the function it reports the enthalpy difference as duty.
 - Running such code in the browser would need a separate safety decision.
+
+— accepted (maintainer approved T140–T159, 23 Dec 2026)
+
+**D132 · 2026-12-23 · The rate-based column recalculates a solved column (T159J2).** It is a tool in the Analysis view and does not replace the unit's ideal stages in the flowsheet, so results and files stay as they are. Feed, reflux ratio, distillate rate and pressure are kept; the packing and its two heights decide the products.
+- Transfer in both films follows Maxwell and Stefan with Onda's coefficients for every pair, as in Krishnamurthy and Taylor (1985). The unknowns are the compositions at the ends of the segments, second order in their length.
+- Simplified: one temperature at every height (the liquid's bubble point), ideal liquid films, ideal condenser and reboiler, one feed, no side draws, random packing only. Trays need interfacial areas of froths and are left out.
+- It rests on the same correlation as D118, so it is as optimistic: in distillation tests the measured height was about twice the calculated one. The tool says so.
 
 — accepted (maintainer approved T140–T159, 23 Dec 2026)
 
@@ -348,6 +355,13 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Both paybacks count from the start of operation and recover the fixed capital only, because land and working capital return at the end.
 
 — proposed (ChatGPT and Claude, 23 Dec 2026)
+
+**D142 · 2026-12-23 · HAZOP worksheet scope and review completion (T264).** Use the OPD object kind with its ID so streams and units can share an ID. The template uses a small guide-word table with equipment-specific prompts, and the worksheet accepts any combination of the supported parameters and guide words.
+
+- Review completion requires a nonempty flowsheet, coverage of every node, review details on reviewed and closed rows, and no findings. A reviewed row may have open actions. An action is overdue only when its due date precedes the supplied date.
+- Keep `risk_rating` available for T265 and use worksheet row IDs for the link.
+
+— proposed (ChatGPT, 23 Dec 2026)
 
 **D135 · 2026-12-23 · Conventions of tax and financing (T244).** The rules are generic and the user gives the tax rate; no country's law is built in.
 - Depreciation starts with operation. At the end the plant is sold, and the salvage value less the book value is taxed. Land and working capital return at cost, without tax.

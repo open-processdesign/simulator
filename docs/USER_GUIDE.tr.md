@@ -57,6 +57,7 @@ Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; 
 Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu doldurun ve **Hesapla**'ya basın. Her sonucun sayıları **Tablo ve CSV** altındadır.
 - **Karışım:** ikili faz diyagramları, faz zarfı, kalıntı eğrileri, ekstraksiyon kademeleriyle sıvı–sıvı üçgeni, ölçülmüş VLE verisine ikili parametre uydurma ve ASTM D86 veya TBP eğrisinden petrol kesimleri (besleme bileşimiyle birlikte akış şemasına eklenebilir).
 - **Ekipman:** McCabe–Thiele, raf ve dolgu hidroliği (ikisi de çözülmüş kolon ister; dolgu yüksekliği girdiğiniz HETP'den veya kütle transferinden gelir), evaporatörler, emniyet vanaları (akış veya yangın) ve depolama tankları.
+- **Hız esaslı kolon:** tek beslemeli, çözülmüş bir ayrıntılı kolonun ideal kademeleri yerine rastgele dolgu koyar ve ürünleri kütle transferinden hesaplar. Dolgu yüksekliklerini girin veya ideal kademelere karşılık gelenleri kullanmak için boş bırakın. Gerçek dolgular çoğu zaman hesaplananın yaklaşık iki katı yükseklik ister.
 - **Kesikli işlem:** kesikli reaktör ve basit kesikli damıtma.
 - **Çalışmalar:** duyarlılık, tasarım hedefleri, formüller ve optimizasyon. Akış şemasına kaydedilir ve her çalıştırmada hesaplanır. Önce akış şemasını bir kez çalıştırın; sonuçları ondan sonra seçilebilir.
 - **Belirsizlik:** girdileri belirsizlik aralıklarından seçer, akış şemasını her örnek için çözer, sonuçların yayılımını ve hangi girdinin etkili olduğunu gösterir. Akış şemanız değişmez.
@@ -66,7 +67,7 @@ Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu d
 - **Elektrolit çözeltisi:** suda tuzlar, asitler ve bazlar. pH, aktiflik katsayıları, kaynama ve donma noktası ile yoğunluğu, sıcaklığa göre çözünürlüğü ve soğutma ya da buharlaştırmada çöken katıları verir. Akım şemasını kullanmaz.
 - **PID kontrol döngüsü:** prosesi kazancı, zaman sabitleri ve ölü zamanıyla tanımlayın, bir ayar kuralı seçin veya kendi değerlerinizi girin; kararlılık paylarını ve ayar noktası ya da yük basamağına yanıtı görün.
 - **Dinamik akış şeması:** akımlara kap koyun, seçtiğiniz anda bir girdiyi değiştirin ve sonuçların nasıl değiştiğini görün; PI kontrolörler bir sonucu sabit tutabilir. Ünitelerin kendisi anında tepki verir.
-- **Yardımcı akışkan ve maliyet:** her ısı yükü için buhar, soğutma ve elektrik, yıllık maliyet ve CO₂ ile ekipman maliyeti. Bir düğme toplamları Sonuçlar'daki proje ekonomisine aktarır. **Karbon ayak izi**, beslemeler için girdiğiniz değerleri, yardımcı akışkanları ve yakılan veya salınan çıkışları toplar; ürünün kilogramı başına verir.
+- **Yardımcı akışkan ve maliyet:** her ısı yükü için buhar, soğutma ve elektrik, yıllık maliyet ve CO₂ ile ekipman maliyeti. Bir düğme toplamları Sonuçlar'daki proje ekonomisine aktarır. **Yıllık nakit akışı** inşaat, devreye alma, işletme ve kapanışı izler ve net bugünkü değeri verir. **Karbon ayak izi**, beslemeler için girdiğiniz değerleri, yardımcı akışkanları ve yakılan veya salınan çıkışları toplar; ürünün kilogramı başına verir.
 - **Güvenilirlik:** Doğrulama Merkezi yayımlanmış örnekleri (ölçümler, CHEMCAD, ders kitapları, buhar tabloları) tarayıcınızda çözer ve her değerin hatasını gösterir. Bilinen farklar açıklanır.
 - **Öğrenme:** kısa dersler: tahmin et, kontrol et, karşılaştır.
 

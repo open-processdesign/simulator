@@ -197,6 +197,7 @@ all three outlets and checks closure for every component.
 | HX, co-current | ε–NTU relation for parallel flow (Kays and London), nitrogen on both sides | effectiveness at NTU 0.5, 1.5, 4 | 0.003 abs. | `test_heat_exchanger_co_current.py` |
 | Packing, mass transfer | Onda et al. (1968) for SO₂, air and water on 38 mm saddles, by hand | wetted area, k_L, k_G | 0.1 % | `test_mass_transfer.py::test_onda` |
 | Packing, distillation | Rejl et al. (2006): methanol–ethanol, 25 mm Pall rings, HETP 0.39–0.47 m | HETP | calculated value is 40–60 % of the measured one | `test_mass_transfer.py::test_distillation_is_optimistic` |
+| Rate-based packed column | HETP from transfer units over the same heights (independent calculation); component balance at every height; halving the segments | product mole fractions | 0.002; 2e-5; error falls by 4 | `test_rate_column.py` |
 | Dynamic flowsheet | Exact first-order lags, one and two in series; steady solution of the changed HDA loop | outlet flow; recycle flow and temperature | 1e-9 and 1e-3; 2e-4 | `test_dynamics.py` |
 | Membrane, well mixed | Geankoplis, example 13.4-1 (oxygen from air, stage cut 0.2) | y, x; area | 5e-4; 0.5 % | `test_separation.py::test_mixed_module_matches_geankoplis` |
 | Adsorber, linear isotherm | Exact solution of Anzelius for N = 2, 20 and 150 | c/c₀ at the outlet | 0.002 abs. | `test_separation.py::test_linear_isotherm_matches_the_exact_solution` |

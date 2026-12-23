@@ -859,3 +859,9 @@ Template:
 - Done: CSV files for the regression view (columns by name, units, decimal commas) and the consistency test of Van Ness (D122).
 - Tests: Headings, units, missing y, messages for bad files, the form filled from a file; published and generated data get index 1, a shifted y is found.
 - Next / blockers: T183.
+
+## 2026-12-23 — Claude — T183
+
+- Done: Henry's law constants in water from Sander (2023), estimates for other solvents from Peng–Robinson (D123). Each value names its source.
+- Tests: Seven gases in water, nitrogen in five solvents, the estimate against a flash, wrong ChemSep entries, strong acids.
+- Next / blockers: T184. The panel that edits Henry components is T147B.

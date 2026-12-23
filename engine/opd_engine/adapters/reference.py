@@ -103,7 +103,7 @@ from .gibbs import equilibrium_flows
 from .group_models import groups
 from .henry import NAMES as HENRY_NAMES, henry
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
-from .recycle import Accelerator, Block, Edge, solve_plan
+from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, newton_step, solve_plan
 from .balance import balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
@@ -950,8 +950,8 @@ class ReferenceAdapter:
 
     def __init__(self, recycle_method: str = "wegstein", max_iterations: int = 200,
                  tolerance: float = 1e-8, own_units: dict[str, Any] | None = None) -> None:
-        if recycle_method not in ("wegstein", "direct"):
-            raise ValueError("recycle_method must be 'wegstein' or 'direct'")
+        if recycle_method not in RECYCLE_METHODS:
+            raise ValueError(f"recycle_method must be one of {', '.join(RECYCLE_METHODS)}")
         self.recycle_method = recycle_method
         self.own_units = own_units or {}  # unit id -> function of the user (own_units.py)
         self.max_iterations = max_iterations
@@ -1154,7 +1154,7 @@ class ReferenceAdapter:
         n = len(th.ids)
         for sid in block.tears:
             states[sid] = _initial_guess(fs.stream(sid), th)
-        acc = Accelerator(method=self.recycle_method)
+        acc = Accelerator(method="direct" if self.recycle_method == "newton" else self.recycle_method)
         residual = math.inf
         th.in_loop = True
         try:
@@ -1163,6 +1163,8 @@ class ReferenceAdapter:
             th.in_loop = False
 
     def _iterate(self, block, th, states, solve_unit, issues, acc, n, residual):
+        width = n + 2
+        passes = 0
         for _ in range(self.max_iterations):
             x = {sid: states[sid] for sid in block.tears}
             before = dict(states) if self.recorder else {}
@@ -1170,6 +1172,7 @@ class ReferenceAdapter:
                 problem = solve_unit(uid)
                 if problem is not None:
                     return problem
+            passes += 1
             g = {sid: states[sid] for sid in block.tears}
             residual = max(_residual(x[sid], g[sid], n) for sid in block.tears)
             if self.recorder:
@@ -1178,12 +1181,32 @@ class ReferenceAdapter:
                 # The last pass started from x ≈ g, so every stream in the loop is consistent.
                 issues.append(_issue(Severity.INFO, "recycle_converged", "stream", block.tears[0],
                                      streams=block.tears, iterations=acc.iterations + 1,
-                                     method=self.recycle_method))
+                                     method=self.recycle_method, passes=passes))
                 return None
             xv = [v for sid in block.tears for v in _to_vector(x[sid], n)]
             gv = [v for sid in block.tears for v in _to_vector(g[sid], n)]
-            new = acc.next(xv, gv)
-            width = n + 2
+            if self.recycle_method == "newton" and acc.iterations >= 1:
+                acc.iterations += 1
+                solved = dict(states)
+
+                def evaluate(v: list[float]) -> list[float]:
+                    nonlocal passes
+                    for k, sid in enumerate(block.tears):
+                        states[sid] = _from_vector(v[k * width:(k + 1) * width], g[sid], th)
+                    for uid in block.units:
+                        if solve_unit(uid) is not None:
+                            raise ValueError("loop pass failed")
+                    passes += 1
+                    return [val for sid in block.tears for val in _to_vector(states[sid], n)]
+
+                try:
+                    step = newton_step(xv, gv, evaluate)
+                except Exception:  # a perturbed pass failed: substitute this time
+                    step = None
+                states.update(solved)
+                new = step if step is not None else gv
+            else:
+                new = acc.next(xv, gv)
             if any(new[k * width + i] < 0.0 for k in range(len(block.tears)) for i in range(n)):
                 new = gv  # acceleration overshot to a negative flow: take a plain step instead
             if new == gv:

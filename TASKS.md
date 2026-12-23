@@ -422,7 +422,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T287 | Sparse linear algebra backend and scaling benchmarks. | – | todo (ChatGPT) |
 | T288 | Automatic differentiation with numerical derivative checks. | – | todo (ChatGPT) |
 | T289 | Homotopy and continuation for difficult cases. | T286 | todo (ChatGPT) |
-| T290 | Add Broyden and Newton to the recycle solver (Wegstein and direct substitution exist, T08) and compare all of them on common cases. | T08 | todo (ChatGPT) |
+| T290 | Add Broyden and Newton to the recycle solver (Wegstein and direct substitution exist, T08) and compare all of them on common cases. | T08 | done (Claude; D144) |
 | T291 | Degrees-of-freedom checks and inconsistent specification reporting. | – | done (Claude) |
 | T292 | Measurement reconciliation with uncertainty and mass and energy constraints. | T146 | todo (ChatGPT) |
 | T293 | Extend parameter estimation beyond binary VLE fits, first to kinetics. | T150 | todo (ChatGPT) |

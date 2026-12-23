@@ -395,3 +395,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - There is no inflation, so interest and discount rates are real rates.
 
 — proposed (ChatGPT and Claude, 23 Dec 2026)
+
+**D144 · 2026-12-23 · Broyden and Newton for recycle loops (T290).** Both solve g(x) − x = 0 on all tear variables at once, in variables scaled by their starting size, because flows, enthalpy flows and pressures differ by up to ten orders of magnitude.
+- Broyden uses the "good" update of the inverse Jacobian, starting from −I, so its first step is plain substitution and nothing has to be computed in advance. A step without new information starts again from −I.
+- Newton takes one substitution step first, then a forward-difference Jacobian (relative step 10⁻⁶): one extra pass through the loop per tear variable. A singular Jacobian or a failed pass gives a substitution step. Its cost is counted in passes, which the converged message now reports beside the iterations.
+- Any accelerated step that would make a flow negative is replaced by substitution, as with Wegstein.
+- Wegstein stays the default. On the three HDA example loops it needed 10–14 passes, Broyden 11–13, Newton 16–32 (4 iterations) and direct substitution 53–75 (`engine/scripts/compare_recycle_methods.py`, also in every CI run). Broyden and Newton are offered in the solution check for loops where Wegstein stalls on strongly coupled streams.
+
+— Claude, 23 Dec 2026

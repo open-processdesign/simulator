@@ -1075,3 +1075,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: `economics.minimum_price`: the constant price that reaches a target return, before tax, for the project or for the owners. Engine only.
 - Tests: By hand before and after tax with a carried loss, equity with a loan, agreement with the IRR of T242, prices that cannot be reached, bad input.
 - Next / blockers: T249. A screen is needed for T241–T248.
+
+## 2026-12-23 — Claude — T290
+
+- Done: Broyden and Newton recycle methods beside Wegstein and direct substitution, a choice in the solution check, the number of loop passes in the converged message, and a comparison script that CI publishes (D144).
+- Tests: Secant step in one variable, a coupled linear map within 2m Broyden steps, one Newton step on a linear map, pivoting and a singular matrix, the same flash loop with every method, few iterations on a slow loop.
+- Next / blockers: step 6 of the order of work (T302, T303, T200, T201, T204–T206).

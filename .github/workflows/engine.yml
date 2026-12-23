@@ -22,3 +22,9 @@ jobs:
         run: |
           echo "## Validation Center" >> "$GITHUB_STEP_SUMMARY"
           opd benchmark ../validation | tee -a "$GITHUB_STEP_SUMMARY"
+      # T290: iterations and loop passes of every recycle method on the example loops.
+      - name: Recycle method comparison
+        if: ${{ !cancelled() }}
+        run: |
+          echo "## Recycle methods" >> "$GITHUB_STEP_SUMMARY"
+          python scripts/compare_recycle_methods.py --markdown | tee -a "$GITHUB_STEP_SUMMARY"

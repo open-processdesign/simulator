@@ -20,6 +20,24 @@ Two parts, both engine-independent:
    with q_min = −5, q_max = 0 as commonly used in process simulators (Seider, Seader,
    Lewin and Widagdo, *Product and Process Design Principles*, 3rd ed., Wiley, 2009,
    §5.4). The first two iterations are plain substitution.
+
+   Two quasi-Newton and Newton methods solve f(x) = g(x) − x = 0 on all tear variables at
+   once (T290), so they also follow the coupling between components and streams:
+
+   - **Broyden** (C. G. Broyden, "A class of methods for solving nonlinear simultaneous
+     equations", *Mathematics of Computation* 19:577–593, 1965; the "good" update of the
+     inverse Jacobian H with the Sherman–Morrison formula, as in Westerberg et al. 1979,
+     ch. 4):
+
+         x_{k+1} = x_k − H_k f_k,   H_0 = −I (so the first step is substitution)
+         H_{k+1} = H_k + (Δx − H_k Δf) Δxᵀ H_k / (Δxᵀ H_k Δf)
+
+   - **Newton** with a forward-difference Jacobian J = ∂g/∂x − I: one extra pass through
+     the loop per tear variable and iteration, then J Δx = −f by Gaussian elimination
+     with partial pivoting.
+
+   Both work on variables scaled by their size at the start, since flows, enthalpy flows
+   and pressures differ by many orders of magnitude.
 """
 
 from __future__ import annotations
@@ -177,19 +195,77 @@ def _tear_streams(comp: list[str], internal: list[Edge], edges: list[Edge]) -> l
 
 # ---------------------------------------------------------------------- convergence
 
+METHODS = ("wegstein", "direct", "broyden", "newton")
+
+
+def scales(x: list[float], g: list[float]) -> list[float]:
+    """Size of each tear variable, never zero: its own size, else a tiny share of the largest."""
+    biggest = max([abs(v) for v in x + g] + [1.0])
+    return [max(abs(a), abs(b), 1e-9 * biggest) for a, b in zip(x, g)]
+
+
+def solve_linear(a: list[list[float]], b: list[float]) -> list[float] | None:
+    """Solve a·x = b by Gaussian elimination with partial pivoting; None if singular."""
+    m = len(b)
+    rows = [list(r) + [v] for r, v in zip(a, b)]
+    for col in range(m):
+        pivot = max(range(col, m), key=lambda r: abs(rows[r][col]))
+        if abs(rows[pivot][col]) < 1e-14:
+            return None
+        rows[col], rows[pivot] = rows[pivot], rows[col]
+        for r in range(col + 1, m):
+            factor = rows[r][col] / rows[col][col]
+            if factor:
+                for c in range(col, m + 1):
+                    rows[r][c] -= factor * rows[col][c]
+    out = [0.0] * m
+    for r in range(m - 1, -1, -1):
+        out[r] = (rows[r][m] - sum(rows[r][c] * out[c] for c in range(r + 1, m))) / rows[r][r]
+    return out
+
+
+def newton_step(x: list[float], g: list[float], evaluate) -> list[float] | None:
+    """One Newton step on f = g(x) − x with a forward-difference Jacobian.
+
+    `evaluate(x)` runs the loop once from tear values x and returns g(x). Returns None if the
+    Jacobian is singular, so the caller can take a substitution step instead."""
+    m = len(x)
+    s = scales(x, g)
+    f = [(gi - xi) / si for gi, xi, si in zip(g, x, s)]  # scaled residual
+    jac = [[0.0] * m for _ in range(m)]
+    for j in range(m):
+        h = 1e-6 * s[j]
+        xp = list(x)
+        xp[j] += h
+        gp = evaluate(xp)
+        for i in range(m):
+            # d f_i / d u_j in scaled variables u = x / s
+            jac[i][j] = ((gp[i] - g[i]) / h) * s[j] / s[i] - (1.0 if i == j else 0.0)
+    du = solve_linear(jac, [-v for v in f])
+    if du is None:
+        return None
+    return [xi + d * si for xi, d, si in zip(x, du, s)]
+
+
 @dataclass
 class Accelerator:
-    """Successive substitution with optional bounded Wegstein acceleration."""
+    """Successive substitution with optional bounded Wegstein or Broyden acceleration.
 
-    method: str = "wegstein"  # or "direct"
+    Newton needs extra passes through the loop, so the engine runs it with `newton_step`."""
+
+    method: str = "wegstein"  # or "direct", "broyden"
     q_min: float = -5.0
     q_max: float = 0.0
     _x_prev: list[float] | None = None
     _g_prev: list[float] | None = None
+    _h: list[list[float]] | None = None  # Broyden: inverse Jacobian in scaled variables
+    _s: list[float] | None = None
     iterations: int = 0
 
     def next(self, x: list[float], g: list[float]) -> list[float]:
         self.iterations += 1
+        if self.method == "broyden":
+            return self._broyden(x, g)
         if self.method != "wegstein" or self._x_prev is None or self.iterations <= 2:
             new = list(g)
         else:
@@ -205,3 +281,36 @@ class Accelerator:
                 new.append(q * xk + (1.0 - q) * gk)
         self._x_prev, self._g_prev = list(x), list(g)
         return new
+
+    def _broyden(self, x: list[float], g: list[float]) -> list[float]:
+        m = len(x)
+        if self._s is None or len(self._s) != m:
+            self._s, self._h = scales(x, g), None
+        s = self._s
+        u = [xi / si for xi, si in zip(x, s)]
+        f = [(gi - xi) / si for gi, xi, si in zip(g, x, s)]
+        if self._h is None or self._x_prev is None:
+            self._h = [[-1.0 if i == j else 0.0 for j in range(m)] for i in range(m)]
+            self._x_prev, self._g_prev = list(x), list(g)
+            return list(g)  # H_0 = −I: the first step is substitution
+        else:
+            up = [xi / si for xi, si in zip(self._x_prev, s)]
+            fp = [(gi - xi) / si for gi, xi, si in zip(self._g_prev, self._x_prev, s)]  # type: ignore[arg-type]
+            du = [a - b for a, b in zip(u, up)]
+            df = [a - b for a, b in zip(f, fp)]
+            h = self._h
+            h_df = [sum(h[i][k] * df[k] for k in range(m)) for i in range(m)]
+            du_h = [sum(du[k] * h[k][j] for k in range(m)) for j in range(m)]
+            denom = sum(a * b for a, b in zip(du, h_df))
+            if abs(denom) > 1e-14 * max(1.0, sum(a * a for a in du)):
+                for i in range(m):
+                    c = (du[i] - h_df[i]) / denom
+                    if c:
+                        for j in range(m):
+                            h[i][j] += c * du_h[j]
+            else:  # no new information along this step: start again from substitution
+                self._h = [[-1.0 if i == j else 0.0 for j in range(m)] for i in range(m)]
+        h = self._h
+        step = [-sum(h[i][k] * f[k] for k in range(m)) for i in range(m)]
+        self._x_prev, self._g_prev = list(x), list(g)
+        return [(ui + d) * si for ui, d, si in zip(u, step, s)]

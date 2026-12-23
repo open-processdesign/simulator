@@ -1070,3 +1070,10 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: `economics.minimum_price`: the constant price that reaches a target return, before tax, for the project or for the owners. Engine only.
 - Tests: By hand before and after tax with a carried loss, equity with a loan, agreement with the IRR of T242, prices that cannot be reached, bad input.
 - Next / blockers: T249. A screen is needed for T241–T248.
+
+## 2026-12-23 — Claude — T188
+
+- Done: Finished the PC-SAFT and CPA branch handed over earlier today: merged main, listed both packages in the capability test, shortened the slow regression test, documented the limits and sources (D145) and both user guides.
+- Tests: `test_saft.py` and `test_regression.py`; the full engine suite in CI.
+- Next / blockers: T187B (electrolytes on the flowsheet) needs the solid phase of T159B2. Browser speed of PC-SAFT was not measured.
+

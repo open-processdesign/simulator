@@ -57,7 +57,9 @@ def test_known_parameters_are_recovered(package, name, true):
     fixed = [BinaryParameter(i="ethanol", j="water", name="nrtl_alpha", value=0.3, source="user")] if name == "nrtl_b" else []
     th = _with_parameters(fs, name, true, fixed)
     data = []
-    for x in (0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 0.9):
+    # One k_ij: four points are enough and make the PC-SAFT fit faster.
+    points = (0.05, 0.2, 0.5, 0.9) if package in ("PCSAFT", "CPA") else (0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 0.9)
+    for x in points:
         P, y = _bubble(th, 343.15, x)
         data.append({"temperature": 343.15, "pressure": P, "x": x, "y": y})
     r = regress(doc, {"i": "ethanol", "j": "water", "data": data, "alpha": 0.3})

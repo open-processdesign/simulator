@@ -267,6 +267,21 @@ def control_json(request_json: str) -> str:
     return json.dumps(control(json.loads(request_json)))
 
 
+def cash_flow(request: dict[str, Any]) -> dict[str, Any]:
+    """Yearly cash flows of a project with its IRR, ROI and payback (see economics.py)."""
+    from . import economics as module
+
+    table = module.cash_flow(request)
+    if table["ok"]:
+        found = module.profitability(request)
+        table["measures"] = {k: found[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    return table
+
+
+def cash_flow_json(request_json: str) -> str:
+    return json.dumps(cash_flow(json.loads(request_json)))
+
+
 def footprint(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Greenhouse gases of a solved document, cradle to gate (see footprint.py)."""
     from . import footprint as module

@@ -60,6 +60,7 @@ export type Calculation =
   | "regress"
   | "utilities"
   | "costing"
+  | "cash_flow"
   | "assay"
   | "safety"
   | "uncertainty"
@@ -107,6 +108,9 @@ export interface BenchmarkRow {
 }
 
 /** Every calculation answers with `ok` and `issues`; the other parts depend on it. */
+export type CashFlowYear = { year: number; phase: "construction" | "operation" } & Record<"production" | "revenue" | "variable_opex" | "fixed_opex" | "fixed_capital"
+  | "land" | "working_capital" | "net_cash_flow" | "discount_factor" | "discounted_cash_flow" | "cumulative_cash_flow" | "cumulative_discounted_cash_flow", number>;
+
 export interface AnalysisResult {
   ok: boolean;
   issues: EngineIssue[];
@@ -146,6 +150,10 @@ export interface AnalysisResult {
   /** Carbon footprint: where it comes from and how the products share it. */
   sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
   products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
+  /** Yearly cash flows of the project; income is positive, spending negative. */
+  years?: CashFlowYear[];
+  measures?: Record<"irr" | "roi" | "payback" | "discounted_payback", { value: number | null; unit: string; status: string }>;
+  currency?: string;
   cepci?: number;
   /** Phase envelope: first bubble point in the columns. */
   bubble_from?: number;
@@ -247,6 +255,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       evaporator: runtime.evaporator_json as (request: string) => string,
       control: runtime.control_json as (request: string) => string,
       electrolytes: runtime.electrolytes_json as (request: string) => string,
+      cash_flow: runtime.cash_flow_json as (request: string) => string,
       assay: runtime.assay_json as (request: string) => string,
     };
   });
@@ -268,7 +277,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
       const body = JSON.stringify(request);
-      return JSON.parse(name === "evaporator" || name === "assay" || name === "control" || name === "electrolytes" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {
       return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];

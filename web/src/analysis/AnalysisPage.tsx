@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { AssayTool } from "./AssayTool";
 import { BatchDistillation, BatchReactor } from "./BatchTools";
+import { CashFlow } from "./CashFlow";
 import { ColumnHydraulics } from "./ColumnHydraulics";
 import { RateColumn } from "./RateColumn";
 import { EvaporatorTool } from "./EvaporatorTool";
@@ -38,7 +39,7 @@ const GROUPS = [
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty } },
-  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, footprint: Footprint } },
+  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter } },
   { key: "learn", tools: { lessons: Lessons } },
 ] as const;

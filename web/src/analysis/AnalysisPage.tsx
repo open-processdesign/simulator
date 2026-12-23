@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionNav } from "@/components/SectionNav";
+import { AlarmLimits } from "./AlarmLimits";
 import { AssayTool } from "./AssayTool";
 import { BatchDistillation, BatchReactor } from "./BatchTools";
 import { CashFlow } from "./CashFlow";
@@ -12,6 +13,7 @@ import { DataQuality } from "./DataQuality";
 import { Diagnostics } from "./Diagnostics";
 import { Dynamics } from "./Dynamics";
 import { Footprint } from "./Footprint";
+import { Hazop } from "./Hazop";
 import { Lessons } from "./Lessons";
 import { LiquidLiquid } from "./LiquidLiquid";
 import { McCabeThiele } from "./McCabeThiele";
@@ -24,7 +26,9 @@ import { RegressionTool } from "./RegressionTool";
 import { ResidueCurves } from "./ResidueCurves";
 import { PipeLine } from "./PipingTools";
 import { PumpCurve } from "./PumpTools";
+import { Revisions } from "./Revisions";
 import { EconomicDiameter, PipeNetwork } from "./NetworkTools";
+import { SafetyReport } from "./SafetyReport";
 import { ReliefValve, StorageTank } from "./SafetyTools";
 import { Formulas, Optimiser, Sensitivity, Targets } from "./StudyTools";
 import { AirCooler, FiredHeater } from "./HeatTools";
@@ -42,8 +46,9 @@ const GROUPS = [
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
-  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison } },
+  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint } },
+  { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, safety_report: SafetyReport } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter } },
   { key: "learn", tools: { lessons: Lessons } },
 ] as const;

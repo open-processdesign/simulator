@@ -7,6 +7,7 @@ import { FlowsheetProvider, useFlowsheet } from "./FlowsheetProvider";
 import { RunProvider, useRun } from "./RunProvider";
 import { SelectionProvider } from "./SelectionProvider";
 import { loadDraft, parseDocument, downloadDocument } from "./persistence";
+import { keepRevision } from "./revisions";
 import { readShareHash, decodeShare } from "./share";
 import { stepFromHash, type Step } from "@/steps";
 import i18n from "@/i18n";
@@ -59,6 +60,8 @@ function Session({ id, visible, update, children }: {
   const { run, stale } = useRun();
   const status = stale ? "stale" : run.state === "done" ? (run.converged ? "solved" : "failed") : run.state;
   useLayoutEffect(() => update({ id, doc, readOnly, status }), [id, doc, readOnly, status, update]);
+  // Every converged run leaves a version to go back to (T316).
+  useEffect(() => { if (status === "solved" && !readOnly) keepRevision(doc, "run"); }, [status, doc, readOnly]);
   return visible ? children : null;
 }
 

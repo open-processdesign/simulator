@@ -388,13 +388,13 @@ The maintainer put the model comparison before the Validation Center in his list
 | T261 | Link chemicals to versioned safety data sheets by CAS. | – | todo (ChatGPT) |
 | T262 | GHS classifications with jurisdiction and source. | T261 | todo (ChatGPT) |
 | T263 | Chemical compatibility matrix with reviewed evidence. | – | todo (ChatGPT) |
-| T264 | HAZOP worksheet with review and action tracking. | – | done (engine; 2026-12-23) |
-| T265 | Configurable risk matrix linked to worksheet entries. | T264 | done (engine; 2026-12-23) |
+| T264 | HAZOP worksheet with review and action tracking. | – | done (engine and app; 2026-12-23) |
+| T265 | Configurable risk matrix linked to worksheet entries. | T264 | done (engine and app; 2026-12-23) |
 | T266 | Materials compatibility and corrosion data with service conditions. | T306 | todo (ChatGPT) |
-| T267 | Design limits and alarm management with units. | – | done (engine; 2026-12-23) |
+| T267 | Design limits and alarm management with units. | – | done (engine and app; 2026-12-23) |
 | T268 | Waste stream characterisation and reporting. | – | todo (ChatGPT) |
 | T269 | Emissions inventory by stream and utility. | T257 | todo (ChatGPT) |
-| T270 | Process safety report with assumptions and review status. | T264, T265, T267 | done (engine; 2026-12-23) |
+| T270 | Process safety report with assumptions and review status. | T264, T265, T267 | done (engine and app; 2026-12-23) |
 
 ### Drawings and engineering documents
 
@@ -463,7 +463,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T315A | **Benchmark files and runner.** Cases with source, tolerance and known gaps as data files; `opd benchmark`; every case runs in the tests and is summarised in each pull request. | T315 | done (Claude) |
 | T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | done (Claude) |
 | T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | todo (ChatGPT) |
-| T316 | Persistent process revision history and restore. | T171 | todo |
+| T316 | Persistent process revision history and restore. | T171 | done (Claude) |
 | T317 | Compare two process documents including inputs, results and units. | T171 | done (Claude) |
 | T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | todo |
 | T319 | Python API and extension points for custom units. Needs the safety decision of T159K2. | T159K2 | linked |

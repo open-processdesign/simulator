@@ -4,6 +4,7 @@ import { QuantityField } from "@/components/QuantityField";
 import type { AnalysisResult } from "@/engine/bootstrap";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
+import { KeepForReport } from "./SafetyReport";
 import { Card, Choice, KeyFigures, ToolLayout, useCalculation } from "./shared";
 
 const ATM = 101325;
@@ -33,6 +34,7 @@ export function ReliefValve() {
   const { stream, solved, blocked, picker } = useSolvedStream();
   const [choice, setChoice] = useState({ case: "gas", drainage: "yes", rupture_disk: "no" });
   const [f, setF] = useState<Record<string, number | undefined>>({ set_pressure: 1e6, back_pressure: ATM, wetted_area: 50 });
+  const [asked, setAsked] = useState<Record<string, unknown>>({});
   const fire = choice.case === "fire";
   const field = (key: string, kind: string, value = f[key]) => (
     <QuantityField key={key} label={t(`analysis.relief.${key}`)} name={kind} value={value} onCommit={(v) => setF({ ...f, [key]: v ?? undefined })} />
@@ -41,11 +43,12 @@ export function ReliefValve() {
     <Choice label={t(`analysis.relief.${key}`)} value={choice[key]} options={values.map((v) => ({ value: v, label: t(`analysis.relief.${key}_${v}`) }))}
       onChange={(v) => setChoice({ ...choice, [key]: v })} />
   );
+  const request = { type: "relief", stream, case: choice.case, rupture_disk: choice.rupture_disk === "yes",
+    set_pressure: f.set_pressure, back_pressure: f.back_pressure, overpressure: f.overpressure ?? (fire ? 0.21 : 0.1),
+    ...(fire ? { wetted_area: f.wetted_area, drainage: choice.drainage === "yes" } : { mass_flow: f.mass_flow, temperature: f.temperature }) };
   return (
     <ToolLayout outcome={outcome} ready={ready} blocked={blocked}
-      onRun={() => void run(solved, { type: "relief", stream, case: choice.case, rupture_disk: choice.rupture_disk === "yes",
-        set_pressure: f.set_pressure, back_pressure: f.back_pressure, overpressure: f.overpressure ?? (fire ? 0.21 : 0.1),
-        ...(fire ? { wetted_area: f.wetted_area, drainage: choice.drainage === "yes" } : { mass_flow: f.mass_flow, temperature: f.temperature }) })}
+      onRun={() => { setAsked(request); void run(solved, request); }}
       inputs={<>
         {picker}
         {select("case", ["gas", "liquid", "fire"])}
@@ -74,6 +77,7 @@ export function ReliefValve() {
             ...(r.values!.heat_capacity_ratio ? [figure(r, t("analysis.relief.heat_capacity_ratio"), "heat_capacity_ratio", "number", 3)] : []),
             ...(r.values!.compressibility ? [figure(r, t("analysis.relief.compressibility"), "compressibility", "number", 3)] : []),
           ]} />
+          <KeepForReport request={asked} />
           <p className="text-xs text-subtle">{t("analysis.relief.note")}</p>
         </>
       )}
@@ -88,12 +92,13 @@ export function StorageTank() {
   const { stream, solved, blocked, picker } = useSolvedStream();
   const [count, setCount] = useState("1");
   const [f, setF] = useState<Record<string, number>>({ days: 7, fill_fraction: 0.9, height_ratio: 0.5, corrosion_allowance: 0.0015 });
+  const [asked, setAsked] = useState<Record<string, unknown>>({});
   const field = (key: string, kind: string) => (
     <QuantityField key={key} label={t(`analysis.tank.${key}`)} name={kind} value={f[key]} onCommit={(v) => v !== null && setF({ ...f, [key]: v })} />
   );
   return (
     <ToolLayout outcome={outcome} ready={ready} blocked={blocked}
-      onRun={() => { const { days, ...rest } = f; void run(solved, { type: "tank", stream, count: Number(count), time: days * DAY, ...rest }); }}
+      onRun={() => { const { days, ...rest } = f; const request = { type: "tank", stream, count: Number(count), time: days * DAY, ...rest }; setAsked(request); void run(solved, request); }}
       inputs={<>
         {picker}
         {field("days", "number")}
@@ -118,6 +123,7 @@ export function StorageTank() {
             figure(r, t("analysis.tank.stored_mass"), "stored_mass", "mass", 0),
             figure(r, t("analysis.tank.vapor_pressure"), "vapor_pressure", "pressure"),
           ]} />
+          <KeepForReport request={asked} />
         </>
       )}
     </ToolLayout>

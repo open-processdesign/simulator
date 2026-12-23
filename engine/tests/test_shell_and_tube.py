@@ -9,7 +9,9 @@ F factor: R = 1, P = 0.5 gives F = 0.802 (Bowman et al. 1940; read as ≈ 0.80 f
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 
 import pytest
 
@@ -17,6 +19,7 @@ pytest.importorskip("thermo")
 
 from opd_engine import adapter  # noqa: E402
 from opd_engine.adapters.hx_geometry import Fluid, f_correction, parse, shell_side  # noqa: E402
+from opd_engine.runtime import simulate  # noqa: E402
 
 from test_units_t09 import ENGINE, WATER, one_unit, q, solve, st  # noqa: E402
 
@@ -168,3 +171,14 @@ def test_invalid_geometry_is_reported(change):
 def test_ua_and_geometry_conflict():
     issues = ENGINE.validate(hx({"ua": q(1e4, "W/K")}, GEOM))
     assert "conflicting_specs" in [i.code for i in issues if i.severity is adapter.Severity.ERROR]
+
+
+@pytest.mark.parametrize("water", [706.0, 718.0, 720.0, 724.0, 726.0])
+def test_rating_with_passes_finds_the_duty(water):
+    """These flows once ended at a duty of zero: the root search met a huge value where F does not exist."""
+    doc = json.loads((Path(__file__).parents[2] / "examples" / "toluene-cooler-shell-and-tube.opd.json").read_text())
+    streams = {s["id"]: s for s in doc["streams"]}
+    streams["S1"]["state"]["temperature"]["value"] = 368.15
+    streams["S2"]["state"]["molar_flow"]["value"] = water
+    result = simulate(doc)["document"]["results"]["units"]["E-101"]
+    assert 7.8e5 < result["duty"]["value"] < 7.9e5

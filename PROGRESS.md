@@ -890,6 +890,12 @@ Template:
 - Tests: Burned and vented gases by hand, sharing between products, utilities of the HDA example; tried with the live engine.
 - Next / blockers: None.
 
+## 2026-12-23 — Claude — exchanger rating fix
+
+- Done: Rating an exchanger with several tube passes could end at a duty of zero without a message, for some inputs. The root search is now bounded.
+- Tests: Five flows that failed; 720 cases over flow, temperature and passes give a smooth duty.
+- Next / blockers: None.
+
 ## 2026-12-23 — Claude — T181
 
 - Done: Estimated NRTL, Wilson and UNIQUAC parameters for pairs without a table entry (D121), from the other ChemSep tables, Dortmund UNIFAC or UNIFAC. Marked in the Thermodynamics table and in one run note.

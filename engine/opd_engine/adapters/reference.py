@@ -2755,7 +2755,8 @@ def _rate_heat_exchanger(u, UA, hot, cold, Ph, Pc, th, zones, outlets, curves,
         t_hot = [interp(tab_hot, q if co_current else Q - q) for q in qs]
         t_cold = [interp(tab_cold, q) for q in qs]
         ua, _, _ = _zone_ua(qs, t_hot, t_cold)
-        return min(required(ua, t_hot[0], t_cold[-1]), 1e300) - UA
+        # Bounded: the interpolation of `brentq` can end at `lo` next to a huge value.
+        return min(required(ua, t_hot[0], t_cold[-1]) / UA - 1, 1.0)
 
     lo = hi * 1e-9
     Q = brentq(approx, lo, hi, xtol=1e-7 * hi) if approx(hi) > 0 else hi

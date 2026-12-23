@@ -4,22 +4,14 @@ import "./index.css";
 import "./i18n";
 import { App } from "./App";
 import { EngineProvider } from "./engine/EngineProvider";
-import { FlowsheetProvider } from "./state/FlowsheetProvider";
-import { RunProvider } from "./state/RunProvider";
-import { SelectionProvider } from "./state/SelectionProvider";
+import { Documents } from "./state/Documents";
 import { UnitSetProvider } from "./units/UnitSetProvider";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <UnitSetProvider>
     <EngineProvider>
-      <FlowsheetProvider persist>
-        <RunProvider>
-          <SelectionProvider>
-            <App />
-          </SelectionProvider>
-        </RunProvider>
-      </FlowsheetProvider>
+      <Documents><App /></Documents>
     </EngineProvider>
     </UnitSetProvider>
   </StrictMode>,

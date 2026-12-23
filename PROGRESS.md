@@ -771,7 +771,7 @@ Template:
 
 ## 2026-12-23 — Claude — T169, T170
 
-- Done: Right-click menus, settings window on double click, ribbon tabs, explorer with the views in every view, palette and properties on the right (D091). Includes PR #147. The drawing is now fitted when another process is opened or the view is reopened.
+- Done: Right-click menus, settings window on double click, ribbon tabs, explorer with the views in every view, palette and properties on the right (D093). Includes PR #147. The drawing is now fitted when another process is opened or the view is reopened.
 - Tests: Menu, window, ribbon and reducer tests; the solved HDA example in Chromium at 1440, 1280, 1024 and 390 px.
 - Next / blockers: Maintainer's approval of the look.
 
@@ -798,3 +798,9 @@ Template:
 - Done: Sensitivity, design targets with linked inputs, formulas and optimisation can be set up in the Analysis view (D092), with charts, tables and CSV. The Thermodynamics warning about water and hydrocarbons now points to the three-phase flash.
 - Tests: Choices offered, names in formulas, a sensitivity and a formula run through the app; sensitivity and optimisation also run in Chromium with the live engine.
 - Next / blockers: Guided lessons in the app (T158B).
+
+## 2026-12-23 — Claude — T171
+
+- Done: Process tabs, example library and restored drafts from PR #147 (ChatGPT), moved into the new layout (D094). An untouched blank tab is replaced and closes without a question.
+- Tests: Separate history and results, restore, closing and reopening, read-only shares, import; three processes in Chromium with the live engine, copying a unit from one to another.
+- Next / blockers: Maintainer's approval of the look.

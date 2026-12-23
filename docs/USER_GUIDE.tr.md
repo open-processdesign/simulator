@@ -26,6 +26,8 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 - Durum noktası: gri = henüz kontrol edilmedi, içi boş yeşil = girdiler tamam, turuncu = eksik var, kırmızı = hata, dolu yeşil = çözüldü.
 - Delete veya Backspace seçili ünite ya da akımı siler.
 
+**Birden çok proses.** Dosyalar, örnekler ve paylaşım bağlantıları çizimin üstünde kendi sekmesinde açılır. Uygulama açık kaldıkça her sekme kendi geri alma geçmişini ve sonuçlarını korur; kopyalanan üniteler başka sekmeye yapıştırılabilir. Kitap simgesi örnek kütüphanesini açar. Açık prosesler bu tarayıcıda saklanır ve sayfa yenilenince sonuçları olmadan geri gelir; kalıcı kopya için dosya olarak kaydedin.
+
 **Tasarım hedefleri.** Boş tuval hazır tasarım hedefleri sunar (ikili damıtma, HDA, kümen, DME). *Aç* doğrulanmış bir örnek yükler; hiçbir şey seçili değilken yan panel hedefi, temel spesifikasyonlarını (güncel değerleriyle) ve çalıştırdıktan sonra nelerin kontrol edileceğini gösterir.
 
 ## 4. Çalıştır

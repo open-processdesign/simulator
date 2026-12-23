@@ -26,6 +26,8 @@ The table shows the binary parameters and where they come from (database, your v
 - Status dot: grey = not checked yet, hollow green = inputs complete, amber = something missing, red = error, filled green = solved.
 - Delete or Backspace removes the selected unit or stream.
 
+**Several processes.** Files, examples and share links open in a tab of their own above the drawing. Each tab keeps its undo history and results while the app is open; copied units can be pasted into another tab. The book symbol opens the example library. Open processes are kept in this browser and come back after a reload, without their results; save a file for a permanent copy.
+
 **Design goals.** An empty canvas offers ready design goals (binary distillation, HDA, cumene, DME). *Open* loads a checked example; with nothing selected, the side panel then shows the goal, its key specifications (current values) and what to check after Run.
 
 ## 4. Run
@@ -56,7 +58,7 @@ On your first visit, a short tour offers to walk you through a flash-drum exampl
 ## Files
 **File → Save as file** keeps your process as `.opd.json`; **File → Open…** loads it again. **File → Examples** has ready-made processes. Your last process is also kept in this browser.
 
-**File → Share by link…** puts the whole process into a link, with no account and nothing uploaded. Choose *Read-only* (the receiver can look and run it) or *Editable copy*. Results are not in the link; the receiver presses Run. Opening a read-only link keeps your own draft; **Make an editable copy** turns the shared process into your draft. Very large processes make long links: send the file instead.
+**File → Share by link…** puts the whole process into a link, with no account and nothing uploaded. Choose *Read-only* (the receiver can look and run it) or *Editable copy*. Results are not in the link; the receiver presses Run. Opening a read-only link keeps your own draft; **Make an editable copy** lets you change the shared process in its tab. Very large processes make long links: send the file instead.
 
 ## Units available
 Feed, product, mixer, splitter, flash, heater/cooler, heat exchanger, valve, pump, compressor, conversion reactor, CSTR, PFR, equilibrium reactor, shortcut column (FUG), distillation column (rigorous). Recycle loops are solved automatically.

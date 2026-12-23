@@ -156,6 +156,18 @@ def hydraulics_json(doc_json: str, request_json: str) -> str:
     return json.dumps(hydraulics(json.loads(doc_json), json.loads(request_json)))
 
 
+def evaporator(request: dict[str, Any]) -> dict[str, Any]:
+    """Single- or multiple-effect evaporator (see evaporator.py)."""
+    from . import evaporator as module
+
+    result = module.evaporator(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def evaporator_json(request_json: str) -> str:
+    return json.dumps(evaporator(json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

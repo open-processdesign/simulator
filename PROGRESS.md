@@ -722,3 +722,9 @@ Template:
 - Done: Tray and packing hydraulics of a solved column as an engine call.
 - Tests: Hand calculation of one stage, sizing to the flooding target, flooding and weeping at the two ends of the diameter range, the published packing example, and invalid input.
 - Next / blockers: Check the tray coefficients named in D083 with the books. Then T157 evaporators.
+
+## 2026-12-23 — Claude — T157A
+
+- Done: Single- and multiple-effect evaporators as an engine call.
+- Tests: Two textbook problems (Geankoplis, single and triple effect), overall mass and energy balances, rating as the inverse of sizing, effect of the number of effects, and invalid input.
+- Next / blockers: T158 guided lessons.

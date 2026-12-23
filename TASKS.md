@@ -154,7 +154,9 @@ Visual redesign tasks are kept separately, from T160.
 | T149 | **User-defined components.** Split into T149A and T149B. | – | wip (Claude) |
 | T149A | **User components in the engine.** Entered constants, heat capacity and Antoine equation; missing values from Joback groups or correlations, each with its source. | – | done (Claude) |
 | T149B | **Component form.** Enter the constants or pick groups in the app and see the source of every value. New form, so it needs the maintainer's approval. | T149A | todo |
-| T150 | **VLE regression.** Fit NRTL, UNIQUAC or k_ij values to entered T-x-y or P-x-y data, with the fit plotted and the parameters saved with source `regression`. | T143 | todo |
+| T150 | **VLE regression.** Split into T150A and T150B. | T143 | wip (Claude) |
+| T150A | **Fit in the engine.** NRTL, Wilson, UNIQUAC or k_ij parameters from T-P-x-(y) data, with standard errors and deviations per point. | T143A | done (Claude) |
+| T150B | **Regression view.** Enter or paste data, see the fit plotted and save the parameters with source `regression`. New view, so it needs the maintainer's approval. | T143B, T150A | todo |
 | T151 | **Batch units.** Batch reactor and simple (Rayleigh) batch distillation with time profiles; rectifier later. | – | todo |
 | T152 | **Ternary diagrams.** Liquid–liquid binodal curve with tie lines and extraction stages; residue curve maps with azeotropes. | T143 | todo |
 | T153 | **Utilities.** Assign steam, cooling water, refrigeration and power to unit duties by temperature level; consumption, annual cost and CO₂ with editable prices and factors. | – | todo |

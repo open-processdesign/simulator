@@ -199,7 +199,7 @@ Visual redesign tasks are kept separately, from T160.
 | T159F | **PID control loop.** Tuning rules, stability margins and the step response as a tool of the Analysis view. | T151 | done |
 | T159F2 | **Dynamic flowsheet.** Response over time with hold-up in streams and PI controllers, in the Analysis view. Hold-up inside units (levels, trays) is not modelled. | T159F | done |
 | T159G | **Electrolytes.** Now T187. | T147 | moved |
-| T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo |
+| T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo (ChatGPT) |
 | T159I | **Uncertainty and life-cycle assessment.** Split into T159I1 and T159I2. | T153, T155 | done |
 | T159I1 | **Uncertainty.** Monte Carlo with Latin hypercube sampling and rank correlation, in the Analysis view. | T155 | done |
 | T159I2 | **Carbon footprint.** Greenhouse gases of a solved flowsheet, cradle to gate, per kilogram of product. Footprints of the feeds are entered; other impact categories need inventory data. | T153 | done |
@@ -245,8 +245,8 @@ Open data only: every table states its source and licence. New panels need the m
 | T185 | **UNIFAC gaps.** Missing groups of components and missing interactions between groups, original and Dortmund. | – | done (Claude) |
 | T186 | **Property correlations.** Equations of the DIPPR type for vapour pressure, heat capacity, density, viscosity and the rest, from open tables or entered. | T149A | done (Claude) |
 | T187 | **Electrolytes.** Ion database and an activity model for salt solutions (was T159G): pH, solubility, cooling, evaporation. | – | done (Claude) |
-| T187B | **Electrolytes on the flowsheet.** A property method for streams with dissolved salts and solids (evaporators, crystallisers). | T187, T159B2 | todo |
-| T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). | T180 | todo (Claude) |
+| T187B | **Electrolytes on the flowsheet.** A property method for streams with dissolved salts and solids (evaporators, crystallisers). | T187, T159B2 | todo (ChatGPT) |
+| T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). Working code in draft PR #183; see the handoff in `PROGRESS.md`. | T180 | todo (ChatGPT) |
 
 ## Engineering platform backlog (maintainer-requested 23 Dec 2026, T189–T321)
 

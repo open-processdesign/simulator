@@ -1,10 +1,11 @@
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, Search, X } from "lucide-react";
+import { Pencil, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { COMPONENT_SOURCE, componentByCas, searchComponents } from "@/components-db/search";
 import { formatNumber } from "@/lib/format";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { OwnComponentForm } from "./OwnComponentForm";
 import { useUnits } from "@/units/UnitSetProvider";
 
 /** Step 1: choose the chemical components of the process. */
@@ -14,6 +15,8 @@ export function ComponentsPage() {
   const [query, setQuery] = useState("");
   const results = useMemo(() => searchComponents(query, 12), [query]);
   const selectedCas = new Set(doc.components.map((c) => c.cas));
+  /** The form for an own component: null closed, "" a new one, otherwise the id being edited. */
+  const [form, setForm] = useState<string | null>(null);
   const inputId = useId();
   const lang = i18n.resolvedLanguage;
   const units = useUnits();
@@ -69,6 +72,10 @@ export function ComponentsPage() {
         )}
       </section>
 
+      {form === null
+        ? <Button variant="secondary" size="sm" className="self-start" onClick={() => setForm("")}><Plus aria-hidden />{t("components.own.new")}</Button>
+        : <OwnComponentForm key={form} component={doc.components.find((c) => c.id === form)} onClose={() => setForm(null)} />}
+
       <section className="flex flex-col gap-2">
         <h2 className="text-base font-semibold">{t("components.selected", { count: doc.components.length })}</h2>
         {doc.components.length === 0 ? (
@@ -82,7 +89,7 @@ export function ComponentsPage() {
                 <th className="px-3 py-1.5 font-medium">{t("components.cas")}</th>
                 <th className="px-3 py-1.5 text-right font-medium">{t("components.mw")} [g/mol]</th>
                 <th className="px-3 py-1.5 text-right font-medium">{t("components.tb")} [{units.unit("temperature")}]</th>
-                <th className="w-10" />
+                <th className="w-20" />
               </tr>
             </thead>
             <tbody>
@@ -97,7 +104,10 @@ export function ComponentsPage() {
                     <td className="num px-3 py-1.5">{c.cas ?? t(c.user ? "components.user_defined" : "components.assay_cut")}</td>
                     <td className="num px-3 py-1.5 text-right">{mw !== undefined ? formatNumber(mw, lang, 2) : "–"}</td>
                     <td className="num px-3 py-1.5 text-right">{tb !== undefined ? formatNumber(units.toDisplay("temperature", tb), lang, 2) : "–"}</td>
-                    <td className="px-1 text-right">
+                    <td className="whitespace-nowrap px-1 text-right">
+                      {c.user && (
+                        <Button variant="ghost" size="sm" aria-label={t("components.own.edit", { name: c.name })} onClick={() => setForm(c.id)}><Pencil aria-hidden /></Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="sm"

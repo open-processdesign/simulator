@@ -43,6 +43,13 @@ export interface BinaryParameterRow {
   reference?: string;
 }
 
+/** Constants of a user-defined component, entered or estimated. */
+export interface OwnComponentRow {
+  id: string;
+  properties: { name: string; value: number | null; unit: string; source: "user" | "joback" | "correlation" | "missing" }[];
+  code: string | null;
+}
+
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
 export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety";
 
@@ -104,6 +111,8 @@ export interface Engine {
   simulate(doc: unknown): EngineResult;
   /** k_ij per component pair and its source (reads only `components` and `thermo`). */
   binaryParameters(doc: unknown): BinaryParameterRow[];
+  /** Constants of the user-defined components (reads only `components`). */
+  componentProperties(doc: unknown): OwnComponentRow[];
   /** Input checks only, no calculation. */
   validate(doc: unknown): EngineIssue[];
   timings: Timing[];
@@ -158,6 +167,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     return {
       simulate: runtime.simulate_json as (doc: string) => string,
       binaryParameters: runtime.binary_parameters_json as (doc: string) => string,
+      componentProperties: runtime.component_properties_json as (doc: string) => string,
       validate: runtime.validate_json as (doc: string) => string,
       diagram: runtime.diagram_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
@@ -189,6 +199,9 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
       const body = JSON.stringify(request);
       return JSON.parse(name === "evaporator" || name === "assay" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+    },
+    componentProperties(doc: unknown): OwnComponentRow[] {
+      return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];
     },
     binaryParameters(doc: unknown): BinaryParameterRow[] {
       return JSON.parse(api.binaryParameters(JSON.stringify(doc))) as BinaryParameterRow[];

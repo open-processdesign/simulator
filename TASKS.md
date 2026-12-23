@@ -126,9 +126,9 @@ Visual redesign tasks are kept separately, from T160.
 ### Priority 1 — everyday coursework
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T140 | **Full stream properties.** Split into T140A and T140B. | – | wip (Claude) |
+| T140 | **Full stream properties.** Split into T140A and T140B. | – | done |
 | T140A | **Stream property results.** Mass and volumetric flow, mass fractions, molar mass, density, enthalpy, entropy, heat capacity and viscosity from the engine, in Results, CSV and the report. | – | done (Claude) |
-| T140B | **Mass-basis feeds.** Enter mass flow and mass fractions in the feed panel; choose which stream table rows to show. After the T161–T165 workspace redesign, which changes the same panel. | T140A | todo |
+| T140B | **Mass-basis feeds.** Enter mass flow and mass fractions in the feed panel; choose which stream table rows to show. After the T161–T165 workspace redesign, which changes the same panel. | T140A | done |
 | T141 | **Study editor.** Set up Set, Adjust and sensitivity (T114) in the app instead of the file; sensitivity chart and CSV export. Also correct the outdated three-phase flash warning on the Thermodynamics view. | T114 | done (2026-12-23) |
 | T142 | **Canvas editing.** Split into T142A and T142B. | T104 | wip (Claude) |
 | T142A | **Undo, redo, copy, paste, duplicate** with the usual shortcuts; Ctrl+click selects several units. | T104 | done (Claude) |
@@ -139,23 +139,23 @@ Visual redesign tasks are kept separately, from T160.
 | T144 | **McCabe–Thiele view.** Split into T144A and T144B. | T143 | done (2026-12-23) |
 | T144A | **Construction in the engine.** Equilibrium curve, operating lines, q-line, stages, minimum reflux and minimum stages for a solved binary column. | T143A | done (Claude) |
 | T144B | **McCabe–Thiele plot in the app.** Together with T143B; needs the maintainer's approval. | T143B, T144A | done (2026-12-23) |
-| T145 | **Component splitter and yield reactor.** Split into T145A and T145B. | – | wip (Claude) |
+| T145 | **Component splitter and yield reactor.** Split into T145A and T145B. | – | done |
 | T145A | **Engine models.** Splitter by component recovery; reactor by specified mass yields with an elemental balance check. | – | done (Claude) |
-| T145B | **App support.** Palette entries, symbols, and the recovery and yield tables in the side panel. After the workspace redesign; the look needs the maintainer's approval. | T145A | todo |
+| T145B | **App support.** Palette entries, symbols, and the recovery and yield tables in the side panel. After the workspace redesign; the look needs the maintainer's approval. | T145A | done |
 | T146 | **Balance check.** Overall mass, component and energy balance of the flowsheet and of each unit, with the closure error, in Results and the report. | – | done (Claude) |
-| T147 | **Henry's law and Wilson.** Split into T147A and T147B. | – | wip (Claude) |
+| T147 | **Henry's law and Wilson.** Split into T147A and T147B. | – | done |
 | T147A | **Wilson and Henry's law in the engine.** Wilson as a property method; dissolved gases with NRTL and Wilson. Checked against azeotropes and published solubilities. | – | done (Claude) |
-| T147B | **Henry components in the app.** Choose the dissolved gases and see their constants on the Thermodynamics view; suggest NRTL with Henry's law for polar liquids with light gases (D048). New panel, so it needs the maintainer's approval. | T147A | todo |
-| T148 | **More rate laws.** Split into T148A and T148B. | T17 | wip (Claude) |
+| T147B | **Henry components in the app.** Choose the dissolved gases and see their constants on the Thermodynamics view; suggest NRTL with Henry's law for polar liquids with light gases (D048). New panel, so it needs the maintainer's approval. | T147A | done |
+| T148 | **More rate laws.** Split into T148A and T148B. | T17 | done |
 | T148A | **Rate laws in the engine.** Reversible reactions (own reverse rate or thermodynamic K), Langmuir–Hinshelwood terms, partial pressures and rates per catalyst mass in the CSTR and PFR. | T17 | done (Claude) |
-| T148B | **Rate-law editor.** The same options in the side panel. After the workspace redesign; the look needs the maintainer's approval. | T148A | todo |
+| T148B | **Rate-law editor.** The same options in the side panel. After the workspace redesign; the look needs the maintainer's approval. | T148A | done |
 
 ### Priority 2 — design, separation and reaction courses
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T149 | **User-defined components.** Split into T149A and T149B. | – | wip (Claude) |
+| T149 | **User-defined components.** Split into T149A and T149B. | – | done |
 | T149A | **User components in the engine.** Entered constants, heat capacity and Antoine equation; missing values from Joback groups or correlations, each with its source. | – | done (Claude) |
-| T149B | **Component form.** Enter the constants or pick groups in the app and see the source of every value. New form, so it needs the maintainer's approval. | T149A | todo |
+| T149B | **Component form.** Enter the constants or pick groups in the app and see the source of every value. New form, so it needs the maintainer's approval. | T149A | done |
 | T150 | **VLE regression.** Split into T150A and T150B. | T143 | done (2026-12-23) |
 | T150A | **Fit in the engine.** NRTL, Wilson, UNIQUAC or k_ij parameters from T-P-x-(y) data, with standard errors and deviations per point. | T143A | done (Claude) |
 | T150B | **Regression view.** Enter or paste data, see the fit plotted and save the parameters with source `regression`. New view, so it needs the maintainer's approval. | T143B, T150A | done (2026-12-23) |

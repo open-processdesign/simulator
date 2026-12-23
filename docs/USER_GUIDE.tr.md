@@ -6,6 +6,8 @@ Sonuçlar eğitim ve ön tasarım içindir; kullanmadan önce doğrulayın.
 ## 1. Bileşenler
 Ad, formül veya CAS numarasıyla arayın ve prosesinizin bileşenlerini ekleyin. Tabloda mol kütlesi ve normal kaynama noktası görünür.
 
+**Veritabanında yok mu?** *Kendi bileşeninizi ekleyin* bölümü bildiğiniz sabitleri alır veya molekülü Joback gruplarından kurar; motorun kullanacağı her değeri kaynağıyla gösterir.
+
 ## 2. Termodinamik
 Bir özellik yöntemi seçin:
 - **İdeal (Raoult)**: düşük basınç, benzer moleküller.
@@ -17,6 +19,8 @@ Bir özellik yöntemi seçin:
 **Önerilen yöntem.** Listenin üstünde uygulama, bileşenlerinize ve basınçlarınıza göre bir yöntem önerir; nedeni ve uyarıları (ör. elektrolitler, su ile hidrokarbonlar, eksik ikili parametreler) gösterilir. Pratik kurallar: hidrokarbonlar ve hafif gazlar → Peng–Robinson; düşük basınçta alkol–su gibi polar sıvılar → NRTL; hafif gazlarla (H₂, CO, CO₂) birlikte polar bileşenler → Peng–Robinson. Seçiminizi asla kendisi değiştirmez; uygulamak için *… kullan* düğmesine basın.
 
 Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değeriniz veya yok → nötr değer). Kendi değerinizi yazabilirsiniz; "veritabanı değerini kullan" geri alır.
+
+**Çözünmüş gazlar.** NRTL veya Wilson ile, sıvıda yalnızca çözünen gazları işaretleyin; bunlar Henry yasasına uyar. Sudaki sabitler veritabanından gelir.
 
 ## 3. Akış şeması
 - Paletten üniteleri sürükleyin (veya tıklayın). Akım için bir **çıkışı (sağ)** bir **girişe (sol)** bağlayın.
@@ -70,7 +74,13 @@ Sağ üstte birim seti (SI, Metrik, İngiliz) ve dil (English, Türkçe) seçili
 **Dosya → Linkle paylaş…** prosesin tamamını bir linke koyar; hesap gerekmez, hiçbir şey yüklenmez. *Salt okunur* (alan kişi inceleyip çalıştırabilir) veya *Düzenlenebilir kopya* seçin. Sonuçlar linkte yoktur; alan kişi Çalıştır'a basar. Salt okunur link açılınca kendi taslağınız korunur; **Düzenlenebilir kopya yap** paylaşılan prosesi taslağınız yapar. Çok büyük proseslerin linki uzun olur: bunun yerine dosyayı gönderin.
 
 ## Mevcut üniteler
-Besleme, ürün, karıştırıcı, ayırıcı, flaş, ısıtıcı/soğutucu, ısı değiştirici, vana, pompa, kompresör, dönüşüm reaktörü, CSTR, PFR, denge reaktörü, kısa yol kolonu (FUG), distilasyon kolonu (rigorous). Geri döngüler otomatik çözülür.
+Besleme, ürün, karıştırıcı, ayırıcı, flaş, ısıtıcı/soğutucu, ısı değiştirici, vana, pompa, kompresör, bileşen ayırıcı, dönüşüm reaktörü, verim reaktörü, CSTR, PFR, denge reaktörü, kısa yol kolonu (FUG), distilasyon kolonu (rigorous). Geri döngüler otomatik çözülür.
+
+**Kütle bazlı besleme.** *Bileşim* altında *Kütle*yi seçerek kütle kesri ve kütle debisi girin. Dosyada mol değerleri saklanır.
+
+**Bileşen ayırıcı ve verim reaktörü.** Ayırıcıya her bileşenin üstten çıkan kesri, verim reaktörüne besleme kg'ı başına oluşan bileşen kg'ı girilir. İkisi de denklikleri kapatır ama ayırmanın veya tepkimenin mümkün olup olmadığını denetlemez.
+
+**Diğer hız denklemleri.** CSTR veya PFR'de tepkimenin altındaki tersinir, katalizör ve adsorpsiyon terimlerini açarak kısmi basınç, kg katalizör başına hız, ters tepkime, denge ve Langmuir–Hinshelwood adsorpsiyonu girin.
 
 **Denge reaktörü.** Tepkime fazını seçin (gaz veya sıvı). K oluşum verilerinden ya da kendi korelasyonunuzdan (ln K = a + b/T + c·ln T, ör. bir makaleden) gelir. Sıvı fazda aktiflikler saf sıvıya göre x·γ'dır; polar karışımlar için NRTL veya UNIQUAC kullanın. Örnek: *MTBE synthesis*.
 

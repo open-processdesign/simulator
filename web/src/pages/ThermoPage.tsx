@@ -4,12 +4,13 @@ import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDraftText } from "@/components/useDraftText";
 import { cn } from "@/lib/utils";
-import { formatNumber, parseNumber } from "@/lib/format";
+import { parseNumber } from "@/lib/format";
 import { useEngine } from "@/engine/EngineProvider";
 import type { BinaryParameterRow } from "@/engine/bootstrap";
 import type { ThermoPackage } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { suggestPackage, maxPressure } from "@/thermo/suggest";
+import { HENRY_PACKAGES, HenryGases } from "@/thermo/HenryGases";
 import { ThermoSuggestion } from "@/thermo/ThermoSuggestion";
 
 /** Property methods offered in the demo; must match the reference engine's capabilities. */
@@ -46,8 +47,8 @@ export function ThermoPage() {
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8">
       <h1 className="font-display text-2xl font-medium">{t("pages.thermo.title")}</h1>
 
-      {suggestion && <ThermoSuggestion suggestion={suggestion} current={pkg} missingPairs={missingPairs}
-        onUse={(id) => dispatch({ type: "set_package", package: id })} />}
+      {suggestion && <ThermoSuggestion suggestion={suggestion} current={pkg} henry={doc.thermo.henry_components ?? []} missingPairs={missingPairs}
+        onUse={(id, henry) => dispatch({ type: "set_package", package: id, ...(henry ? { henry } : {}) })} />}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{t("thermo.package_label")}</legend>
@@ -85,6 +86,7 @@ export function ThermoPage() {
         </div>
       </fieldset>
 
+      {HENRY_PACKAGES.includes(pkg) && doc.components.length > 1 && <HenryGases rows={rows} />}
       <BinaryParameters rows={rows} />
     </div>
   );
@@ -123,6 +125,7 @@ type Pair = { a: string; b: string; cells: (BinaryParameterRow | undefined)[]; s
 function pairs(rows: BinaryParameterRow[], columns: Column[]): Pair[] {
   const out: Pair[] = [];
   for (const row of rows) {
+    if (row.name.startsWith("henry_")) continue; // shown with the dissolved gases
     if (out.some((p) => (p.a === row.i && p.b === row.j) || (p.a === row.j && p.b === row.i))) continue;
     const [a, b] = [row.i, row.j];
     const cells = columns.map((c) =>
@@ -185,6 +188,8 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
         <p className="text-sm text-muted">{t("thermo.binary_need_two")}</p>
       ) : !grouped ? (
         <p className="text-sm text-muted">{status.state === "failed" ? t("engine.failed") : t("thermo.binary_waiting")}</p>
+      ) : grouped.length === 0 ? (
+        <p className="text-sm text-muted">{t("thermo.henry.no_pairs")}</p>
       ) : (
         <>
           <table className="w-full overflow-hidden rounded-md border border-border bg-surface text-sm">
@@ -246,21 +251,23 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
   );
 }
 
-function ParamInput({ label, value, digits, lang, onSet }: {
+export function ParamInput({ label, value, digits, lang, onSet }: {
   label: string;
   value: number;
   digits: number;
   lang: string | undefined;
   onSet: (value: number) => void;
 }) {
-  const shown = formatNumber(value, lang, digits);
+  // Without thousands separators, which cannot be read back.
+  const show = (v: number) => v.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
+  const shown = show(value);
   const [text, setText] = useDraftText(shown);
   const invalid = parseNumber(text) === null;
 
   const commit = () => {
     const parsed = parseNumber(text);
     if (parsed === null) return setText(shown);
-    if (formatNumber(parsed, lang, digits) !== shown) onSet(parsed);
+    if (show(parsed) !== shown) onSet(parsed);
   };
 
   return (

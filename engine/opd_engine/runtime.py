@@ -65,7 +65,10 @@ def binary_parameters_json(doc_json: str) -> str:
 
 def component_properties(doc: dict[str, Any]) -> list[dict[str, Any]]:
     """Constants of the user-defined components, entered or estimated, with their sources:
-    [{"id", "properties": [{"name", "value", "unit", "source"}], "error": str | null}]."""
+    [{"id", "properties": [{"name", "value", "unit", "source"}],
+    "error": str | null, "code": str | null}]."""
+    from pydantic import ValidationError
+
     from .adapters.user_component import UserComponentError, property_rows
     from .models import Component
 
@@ -74,9 +77,12 @@ def component_properties(doc: dict[str, Any]) -> list[dict[str, Any]]:
         if data.get("user") is None:
             continue
         try:
-            out.append({"id": data.get("id"), "properties": property_rows(Component.model_validate(data)), "error": None})
+            out.append({"id": data.get("id"), "properties": property_rows(Component.model_validate(data)),
+                        "error": None, "code": None})
         except UserComponentError as exc:
-            out.append({"id": data.get("id"), "properties": [], "error": str(exc)})
+            out.append({"id": data.get("id"), "properties": [], "error": str(exc), "code": exc.code})
+        except ValidationError as exc:
+            out.append({"id": data.get("id"), "properties": [], "error": str(exc), "code": "invalid"})
     return out
 
 

@@ -793,6 +793,13 @@ Template:
 - Tests: Choice of utility, hand-over to the economics, mixed units in the CSV table; both tools also run in Chromium with the HDA example.
 - Next / blockers: Study editor (T141) and optimiser (T155B).
 
+## 2026-12-23 — Claude — T140B, T145B, T147B, T148B, T149B
+
+- Done: Feeds in mole or mass, choice of stream-table rows, component splitter and yield reactor (palette, six drawings, inputs, hints), rate-law terms (partial pressure, catalyst mass, reverse, equilibrium, adsorption), dissolved gases with Henry constants, and a form for own components (D110).
+- Fixed: Binary parameters of 1000 or more were shown with a thousands separator and marked as invalid.
+- Tests: Each editor writes the fields the engine reads; form problems have codes; the group list equals the engine's. All of them also run in Chromium with the live engine.
+- Next / blockers: The rest of T159; thermodynamic data (T159G, T159H) is in another thread.
+
 ## 2026-12-23 — Claude — T141, T155B
 
 - Done: Sensitivity, design targets with linked inputs, formulas and optimisation can be set up in the Analysis view (D092), with charts, tables and CSV. The Thermodynamics warning about water and hydrocarbons now points to the three-phase flash.

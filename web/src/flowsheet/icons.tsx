@@ -45,12 +45,12 @@ export const withColors = (shades: Shades, colors: Partial<Record<Family, string
 /** The family that carries the colour of a unit; other parts (motor, base) keep theirs. */
 const MAIN_FAMILY: Record<string, Family> = {
   feed: "feed", product: "product", mixer: "mixing", splitter: "mixing", pipe: "mixing",
-  flash: "vessel", decanter: "vessel", three_phase_flash: "vessel",
+  flash: "vessel", decanter: "vessel", three_phase_flash: "vessel", component_splitter: "vessel",
   absorber: "column", stripper: "column", liquid_liquid_extractor: "column", shortcut_column: "column", distillation_column: "column",
   heater: "heat", heat_exchanger: "heat",
   valve: "rotating", pump: "rotating", compressor: "rotating", polytropic_compressor: "rotating",
   multistage_compressor: "rotating", expander: "rotating",
-  conversion_reactor: "reactor", equilibrium_reactor: "reactor", gibbs_reactor: "reactor", cstr: "reactor", pfr: "reactor",
+  conversion_reactor: "reactor", equilibrium_reactor: "reactor", gibbs_reactor: "reactor", yield_reactor: "reactor", cstr: "reactor", pfr: "reactor",
 };
 export const mainFamily = (key: string): Family => MAIN_FAMILY[key.split(".")[0]] ?? "mixing";
 

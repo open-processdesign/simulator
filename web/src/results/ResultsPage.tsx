@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import { IssueList } from "./IssueList";
+import { StreamRowChoice } from "./StreamRowChoice";
 import { StreamTable } from "./StreamTable";
 import { useUnits } from "@/units/UnitSetProvider";
 import { Download, FileText } from "lucide-react";
@@ -97,6 +98,7 @@ export function ResultsPage() {
 
               <section className="flex flex-col gap-2">
                 <h2 tabIndex={-1} id="results.stream_table" className="text-base font-semibold">{t("results.stream_table")}</h2>
+                <StreamRowChoice results={run.results} doc={doc} />
                 <div className="overflow-x-auto rounded-md border border-border bg-surface">
                   <StreamTable results={run.results} doc={doc} />
                 </div>

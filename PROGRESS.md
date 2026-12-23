@@ -916,7 +916,7 @@ Template:
 
 ## 2026-12-23 — Claude — T315A, T315B
 
-- Done: Validation Center (D130): `validation/` with 19 cases and 313 values, `opd_engine/benchmark.py`, `opd benchmark`, summary in the `engine` workflow, and the tool in the Analysis view. Stale DME numbers in `docs/VALIDATION.md` corrected.
+- Done: Validation Center (D131): `validation/` with 19 cases and 313 values, `opd_engine/benchmark.py`, `opd benchmark`, summary in the `engine` workflow, and the tool in the Analysis view. Stale DME numbers in `docs/VALIDATION.md` corrected.
 - Tests: Deviations by hand, gaps that open and close, failing cases, command line, complete case files; all cases tried with the live engine in Chromium (6 s).
 - Next / blockers: T315C (cases for electrolytes, reactors, hydraulics, costing); then T314 and T199.
 

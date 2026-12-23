@@ -157,7 +157,9 @@ Visual redesign tasks are kept separately, from T160.
 | T150 | **VLE regression.** Split into T150A and T150B. | T143 | wip (Claude) |
 | T150A | **Fit in the engine.** NRTL, Wilson, UNIQUAC or k_ij parameters from T-P-x-(y) data, with standard errors and deviations per point. | T143A | done (Claude) |
 | T150B | **Regression view.** Enter or paste data, see the fit plotted and save the parameters with source `regression`. New view, so it needs the maintainer's approval. | T143B, T150A | todo |
-| T151 | **Batch units.** Batch reactor and simple (Rayleigh) batch distillation with time profiles; rectifier later. | – | todo |
+| T151 | **Batch units.** Split into T151A and T151B. | – | wip (Claude) |
+| T151A | **Batch calculations.** Batch reactor (isothermal or with a duty, constant volume or pressure) and simple batch distillation, as an engine call. A batch rectifier can follow later. | T148A | done (Claude) |
+| T151B | **Batch view.** Inputs and time profiles in the app. New view, so it needs the maintainer's approval. | T143B, T151A | todo |
 | T152 | **Ternary diagrams.** Liquid–liquid binodal curve with tie lines and extraction stages; residue curve maps with azeotropes. | T143 | todo |
 | T153 | **Utilities.** Assign steam, cooling water, refrigeration and power to unit duties by temperature level; consumption, annual cost and CO₂ with editable prices and factors. | – | todo |
 | T154 | **More equipment costs.** Vessels, columns with internals, compressors, heaters and reactors, with material and pressure factors, continuing T119. | T118, T119 | todo |

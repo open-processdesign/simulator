@@ -108,6 +108,18 @@ def regress_json(doc_json: str, request_json: str) -> str:
     return json.dumps(regress(json.loads(doc_json), json.loads(request_json)))
 
 
+def batch(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Batch reactor or simple batch distillation (see batch.py)."""
+    from . import batch as module
+
+    result = module.batch(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def batch_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(batch(json.loads(doc_json), json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

@@ -666,3 +666,9 @@ Template:
 - Done: Regression of binary parameters from vapour–liquid equilibrium data, as an engine call.
 - Tests: Recovery of known parameters for five methods, the published methyl ethyl ketone–toluene data at 50 °C against a separate Margules fit, and invalid input.
 - Next / blockers: T151 batch units and T153 utilities, engine side.
+
+## 2026-12-23 — Claude — T151A
+
+- Done: Batch reactor and simple batch distillation as an engine call.
+- Tests: Closed-form conversions, adiabatic temperature rise at constant pressure and volume against separate energy balances, the Rayleigh equation for benzene–toluene, material and heat balances, and invalid input.
+- Next / blockers: T153 utilities, engine side.

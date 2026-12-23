@@ -420,3 +420,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - NPSH available uses the bubble-point pressure of the stream as its vapour pressure. NPSHa below NPSHr is an error; a margin below 10 % or 0.6 m is a warning.
 
 — Claude, 23 Dec 2026
+
+**D148 · 2026-12-23 · Pipe networks and the economic diameter (T205, T207).** Two tools of the Analysis view for the liquid of a solved stream, taken as incompressible and isothermal.
+- Networks are solved by the global gradient algorithm of Todini and Pilati (1988), Newton's method on pipe flows and free-node heads together, with the Colebrook friction factor and 2-K/3-K fittings at the current flow; the Jacobian treats f and K as constant, as in the original method. Nodes have an elevation and either a fixed pressure or a flow that leaves the network; a node that cannot reach a fixed pressure is an error. Pumps and valves inside the network are left for later.
+- The economic diameter compares every steel size of one schedule: pumping energy plus the installed pipe cost C_ref·(D/D_ref)ⁿ annualized with the capital recovery factor. No cost values are built in, because they depend on material, place and year; the user enters them. If the cheapest size is at the end of the schedule, a warning says that the optimum may lie outside.
+
+— Claude, 23 Dec 2026

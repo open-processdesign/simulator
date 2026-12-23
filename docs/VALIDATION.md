@@ -192,6 +192,15 @@ Not checked against measurements: two-phase pressure drop and flow regime depend
 | Operating point with line friction | Darcy–Weisbach with Swamee–Jain by hand | 0.5 % |
 | NPSH available | (P − P_vap)/(ρg) + z; water at 25 °C, P_vap ≈ 3.17 kPa | 1e-12 (formula), 1 % (P_vap) |
 
+## Pipe networks and economic diameter (T205, T207; `engine/tests/test_networks.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Two equal parallel pipes after one in series | equal split, losses add up to the pressure difference | 1e-8 |
+| Five-node network with a loop, a fitting and elevations | independent solver: bisection on each pipe's loss and `fsolve` on the node balances | 1e-6 m of head |
+| Continuity at every free node | demand | 1e-12 m³/s |
+| Economic diameter, energy and capital of one size | formulas by hand, capital recovery factor | 1e-12 |
+
 ## Liquid–liquid and three-phase separation
 
 The reference engine uses [thermo FlashVLN](https://thermo.readthedocs.io/thermo.flash.html#thermo.flash.FlashVLN)

@@ -1111,5 +1111,17 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T249
 
 - Done: `economics.break_even` calculates yearly production thresholds and margins of safety, and five project-life thresholds before or after tax (D137).
-- Tests: Yearly thresholds and all five before-tax thresholds by hand, zero NPV in both after-tax views, agreement with T248, two capital roots, statuses and invalid input. All 180 economics tests passed.
+- Tests: Yearly thresholds and all five before-tax thresholds by hand, zero NPV in both after-tax views, agreement with T248, statuses and invalid input. All 179 economics tests passed.
 - Next / blockers: Claude handles the PR. Runtime and UI integration remain separate.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T250
+
+- Done: `economics.compare` compares before-tax, project or equity scenarios at one discount rate and in one currency. It reports NPV and equivalent annual value rankings, differences from the base, incremental IRR and reversals between the IRR and NPV rankings.
+- Tests: Crossover, unequal lives, elapsed construction, incremental IRR ambiguity, currency conversion, after-tax index rebasing and bad input.
+- Next / blockers: Claude handles the PR. Runtime and UI integration remain separate.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T246
+
+- Done: `location.location` transfers a capital estimate by total or component location factors, then applies exchange, duty and freight (D139).
+- Tests: Hand calculations for aggregate and split factors, identity, reverse transfer, missing data and bad input. The economics and location suites passed all 208 tests.
+- Next / blockers: Claude handles the PR. Plant location factors come from the caller.

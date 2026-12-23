@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from opd_engine.economics import after_tax, break_even, cash_flow, depreciation, minimum_price, profitability
+from opd_engine.economics import after_tax, break_even, cash_flow, compare, depreciation, minimum_price, profitability
 
 
 _BROWSER = {"fixed_capital": 250_000, "annual_revenue": 120_000, "variable_opex": 20_000,
@@ -775,3 +775,132 @@ def test_break_even_bad_input(data, code, field):
     assert not result["ok"]
     assert result["yearly"] is result["project"] is result["npv"] is None
     check_issue(result, code, field)
+
+
+_SMALL = {"fixed_capital": 100, "annual_revenue": 140, "operating_years": 1, "discount_rate": 0.8}
+_LARGE = {**_SMALL, "fixed_capital": 300, "annual_revenue": 390}
+_COMPARISON = {"discount_rate": 0.1, "scenarios": [{"name": "Small", "request": _SMALL},
+                                                 {"name": "Large", "request": _LARGE}]}
+
+
+def test_compare_ranking_conflict_and_crossover():
+    result = compare(_COMPARISON)
+    assert result["ok"] and result["base"] == "Small"
+    small, large = result["scenarios"]
+    # IRRs are 140/100 - 1 and 390/300 - 1. Incremental flows are -200, +250,
+    # so the NPVs are equal at 250/200 - 1 = 25%. At 10%, Large has higher NPV.
+    assert small["metrics"]["irr"]["value"] == pytest.approx(0.4)
+    assert large["metrics"]["irr"]["value"] == pytest.approx(0.3)
+    assert small["incremental_irr"]["status"] == "no_sign_change"
+    assert large["incremental_irr"]["value"] == pytest.approx(0.25)
+    assert small["metrics"]["npv"]["value"] == pytest.approx(140 / 1.1 - 100)
+    assert large["deltas"]["npv"]["value"] == pytest.approx(250 / 1.1 - 200)
+    assert large["deltas"]["capital"]["value"] == 200
+    assert large["deltas"]["irr"]["value"] == pytest.approx(-0.1)
+    # One-year paybacks use capital / receipts, at face value and discounted.
+    payback_delta = 300 / 390 - 100 / 140
+    assert large["deltas"]["payback"]["value"] == pytest.approx(payback_delta)
+    assert large["deltas"]["discounted_payback"]["value"] == pytest.approx(1.1 * payback_delta)
+    assert large["deltas"]["roi"]["value"] == pytest.approx(90 / 300 - 40 / 100)
+    assert result["rankings"] == {"npv": ["Large", "Small"], "equivalent_annual_value": ["Large", "Small"]}
+    assert result["irr_npv_conflicts"] == [{"higher_npv": "Large", "higher_irr": "Small"}]
+    at_crossover = compare({**_COMPARISON, "discount_rate": 0.25, "base": "Large"})
+    assert at_crossover["scenarios"][0]["deltas"]["npv"]["value"] == pytest.approx(0)
+    assert at_crossover["scenarios"][0]["incremental_irr"]["value"] == pytest.approx(0.25)
+    json.dumps(result, allow_nan=False)
+
+
+def test_compare_unequal_lives_and_zero_padding():
+    result = compare({"discount_rate": 0, "scenarios": [
+        {"name": "Short", "request": {**_SMALL, "annual_revenue": 130}},
+        {"name": "Long", "request": {**_SMALL, "annual_revenue": 75, "operating_years": 2}},
+    ]})
+    assert result["ok"]
+    short, long = result["scenarios"]
+    # NPVs are 30 and 50, worth respectively 30/1 and 50/2 per year.
+    assert short["metrics"]["equivalent_annual_value"]["value"] == 30
+    assert long["metrics"]["equivalent_annual_value"]["value"] == 25
+    assert long["deltas"]["equivalent_annual_value"]["value"] == -5
+    assert result["rankings"] == {"npv": ["Long", "Short"], "equivalent_annual_value": ["Short", "Long"]}
+    # Incremental flows are 0, -55, +75, so the crossover is 75/55 - 1.
+    assert long["incremental_irr"]["value"] == pytest.approx(75 / 55 - 1)
+
+
+def test_compare_annualizes_elapsed_construction_time():
+    multi = {**_SMALL, "construction": [0.5, 0.5]}
+    result = compare({**_COMPARISON, "scenarios": [_COMPARISON["scenarios"][0],
+                                                   {"name": "Two construction years", "request": multi}]})
+    project = result["scenarios"][1]
+    # -50 at year 0, -50 at year 1 and +140 at year 2, annualized over years 1–2.
+    assert project["project_years"] == 2
+    assert project["metrics"]["equivalent_annual_value"]["value"] == pytest.approx(
+        (-50 - 50 / 1.1 + 140 / 1.21) / (1 / 1.1 + 1 / 1.21))
+
+
+def test_compare_incremental_irr_uses_ambiguity_rule():
+    base = {**_SMALL, "fixed_capital": 0, "annual_revenue": 132, "operating_years": 2, "production": [0, 1]}
+    data = {"discount_rate": 0, "scenarios": [
+        {"name": "Base", "request": base},
+        {"name": "Alternative", "request": {**_SMALL, "annual_revenue": 230,
+                                             "operating_years": 2, "production": [1, 0]}},
+    ]}
+    # Difference [-100, 230, -132] has roots 10% and 20%.
+    assert compare(data)["scenarios"][1]["incremental_irr"]["status"] == "ambiguous"
+
+
+def test_compare_converts_currency_and_requires_rate():
+    eur = {"name": "EUR plant", "request": {**_SMALL, "currency": "EUR"}}
+    request = {**_COMPARISON, "scenarios": [_COMPARISON["scenarios"][0], eur]}
+    missing = compare(request)
+    assert not missing["ok"]
+    assert missing["issues"][0]["code"] == "missing_spec"
+    assert missing["issues"][0]["params"] == {"target": "EUR plant", "spec": "exchange_rates.EUR"}
+    result = compare({**request, "exchange_rates": {"EUR": 2}})
+    scenario = result["scenarios"][1]
+    # USD cash flows are -200 and +280, versus -100 and +140 for the base.
+    assert scenario["metrics"]["capital"] == {"value": 200, "unit": "USD", "status": "ok"}
+    assert scenario["metrics"]["npv"]["value"] == pytest.approx(280 / 1.1 - 200)
+    assert scenario["deltas"]["roi"]["value"] == 0
+    assert scenario["incremental_irr"]["value"] == pytest.approx(0.4)
+    json.dumps(missing, allow_nan=False)
+
+
+@pytest.mark.parametrize("view,capital,receipt", [("project", 200, 192.5), ("equity", 100, 85)])
+def test_compare_tax_views_and_capital_cost_index(view, capital, receipt):
+    taxed = {**_SMALL, "annual_revenue": 150, "salvage_value": 20, "tax_rate": 0.25,
+             "equity_discount_rate": 0.6, "losses": "immediate",
+             "depreciation": {"life": 1, "residual_value": 20},
+             "financing": {"debt_share": 0.5, "term": 1, "interest_rate": 0.1}}
+    data = {**_COMPARISON, "view": view, "cost_index": 200, "scenarios": [
+        {"name": "Base", "request": taxed, "cost_index": 200},
+        {"name": "Rebased", "request": taxed, "cost_index": 100},
+    ]}
+    result = compare(data)
+    assert result["ok"]
+    metrics = result["scenarios"][1]["metrics"]
+    # Index doubles capital, salvage and residual. Depreciation is 160,
+    # book value and sale are both 40. Project tax refunds 2.5 on a loss of 10.
+    # Equity borrows 100, repays 100 + 10 interest and gets a refund of 5.
+    assert metrics["capital"]["value"] == capital
+    assert metrics["npv"]["value"] == pytest.approx(receipt / 1.1 - capital)
+    assert metrics["irr"]["value"] == pytest.approx(receipt / capital - 1)
+    assert set(metrics) == {"capital", "npv", "irr", "equivalent_annual_value"}
+    json.dumps(result, allow_nan=False)
+
+
+@pytest.mark.parametrize("request_changes,scenario_changes,target,field", [
+    ({}, {"request": {**_LARGE, "operating_years": 0}}, "Large", "operating_years"),
+    ({}, {"request": {**_LARGE, "fixed_capital": math.inf}}, "Large", "fixed_capital"),
+    ({}, {"name": "Small"}, "Small", "name"),
+    ({}, {"name": []}, "scenarios[2]", "name"),
+    ({"base": "Absent"}, {}, "economics", "base"),
+    ({"view": []}, {}, "economics", "view"),
+])
+def test_compare_bad_input(request_changes, scenario_changes, target, field):
+    first, second = _COMPARISON["scenarios"]
+    result = compare({**_COMPARISON, "scenarios": [first, {**second, **scenario_changes}], **request_changes})
+    assert not result["ok"] and result["scenarios"] == []
+    params = result["issues"][0]["params"]
+    assert params["target"] == target
+    assert params.get("spec", params.get("option")) == field
+    json.dumps(result, allow_nan=False)

@@ -428,8 +428,16 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - NPSH available uses the bubble-point pressure of the stream as its vapour pressure. NPSHa below NPSHr is an error; a margin below 10 % or 0.6 m is a warning.
 
 — Claude, 23 Dec 2026
+
 **D137 · 2026-12-23 · Break-even conventions (T249).** Yearly accounting break-even writes off the full fixed capital evenly over the operating life. The full-capacity margin of safety uses the same production basis as its threshold.
 - Project fixed-capital sensitivity holds the salvage and depreciation residual shares constant alongside the debt share. At zero initial capital, the input salvage stays fixed and depreciation residual is zero.
 - After tax the threshold is searched between zero and the input value first, then above it up to about a million times. If the NPV is zero throughout, the threshold is reported as indeterminate.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D139 · 2026-12-23 · Capital cost transfer with entered location factors (T246).**
+- World Bank ICP compares broad construction and machinery price baskets across countries. The survey scope differs from installed process-plant costs. [World Bank ICP price survey methodology](https://www.worldbank.org/en/brief/2025/02/27/icp2021-methodology-p)
+- Callers supply factors on a common reference basis. The engine applies the target/origin ratio to the total, or weights component ratios by the origin cost shares. Currency conversion uses the entered rate.
+- Duty and freight each apply to the adjusted imported value before either charge. The factors and estimate must exclude charges added by the calculation.
 
 — proposed (ChatGPT, 23 Dec 2026)

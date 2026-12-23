@@ -980,3 +980,9 @@ Template:
 - Done: `economics.depreciation`: straight line, declining balance with a switch, sum of the years' digits and MACRS from its rule. `salvage_value` in the cash flow table and in ROI. Engine only.
 - Tests: Each method by hand, MACRS against IRS Publication 946 table A-1 (5 and 7 years), balances of all methods, salvage by hand, bad input.
 - Next / blockers: T244.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T244
+
+- Done: `economics.after_tax`: tax with three loss rules, gain on sale and a loan, seen by the project and by the owners (D135). Engine only.
+- Tests: Every column by hand, loss rules, loans with equal principal and annuity, equity and project NPV equal at the after-tax interest rate, bad input.
+- Next / blockers: T248 and T249. T245 and T247 wait for T307.

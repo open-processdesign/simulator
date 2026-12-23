@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from opd_engine.economics import cash_flow, depreciation, profitability
+from opd_engine.economics import after_tax, cash_flow, depreciation, profitability
 
 
 _BROWSER = {"fixed_capital": 250_000, "annual_revenue": 120_000, "variable_opex": 20_000,
@@ -362,4 +362,159 @@ def test_depreciation_balances(method, lives, basis):
 def test_depreciation_bad_input(request_data, code, field):
     result = depreciation(request_data)
     assert result["ok"] is False and result["years"] == [] and result["total"] is None
+    check_issue(result, code, field)
+
+
+_TAX = {**_PROFIT, "tax_rate": 0.25, "depreciation": {"life": 2}}
+_LOAN = {"debt_share": 0.8, "interest_rate": 0.1, "term": 2}
+
+
+def test_after_tax_cash_flows_by_hand():
+    result = after_tax({**_TAX, "currency": "TRY", "annual_revenue": 90, "variable_opex": 20, "fixed_opex": 10,
+                        "land": 12, "working_capital": 8, "salvage_value": 35, "discount_rate": 0.25,
+                        "depreciation": {"life": 2, "residual_value": 20}})
+    # Spend 100 + 12 + 8 up front. Operations earn 90 - 20 - 10 each year.
+    # Charge (100 - 20) / 2 each year. Sale adds 35 - 20 to taxable income.
+    # Taxes are 20 / 4 and 35 / 4. The last cash flow also recovers 12 + 8 and receives 35.
+    columns = ("net_cash_flow", "depreciation", "gain_on_sale", "project_taxable_income", "project_tax",
+               "project_cash_flow", "drawdown", "interest", "principal", "loan_balance",
+               "equity_taxable_income", "equity_tax", "equity_cash_flow")
+    expected = [
+        (-120, 0, 0, 0, 0, -120, 0, 0, 0, 0, 0, 0, -120),
+        (60, 40, 0, 20, 5, 55, 0, 0, 0, 0, 20, 5, 55),
+        (115, 40, 15, 35, 8.75, 106.25, 0, 0, 0, 0, 35, 8.75, 106.25),
+    ]
+    assert result["ok"] and result["currency"] == "TRY" and result["issues"] == []
+    assert len(result["years"]) == len(expected)
+    for year, (row, values) in enumerate(zip(result["years"], expected)):
+        assert row == {"year": year, "phase": "operation" if year else "construction", **dict(zip(columns, values))}
+
+    # NPV = -120 + 55 / 1.25 + 106.25 / 1.25**2 = -8.
+    # IRR solves -120*q**2 + 55*q + 106.25 = 0 for q = 1 + IRR.
+    rate = (55 + math.sqrt(55**2 + 4 * 120 * 106.25)) / 240 - 1
+    assert result["project"] == result["equity"] == {
+        "npv": {"value": pytest.approx(-8), "unit": "TRY"},
+        "irr": {"value": pytest.approx(rate, rel=1e-11), "unit": "1", "status": "ok"},
+        "total_tax": {"value": 13.75, "unit": "TRY"},
+    }
+    assert json.loads(json.dumps(result, allow_nan=False)) == result
+
+
+@pytest.mark.parametrize("losses,taxes", [
+    ({}, [0, 0, 0]), ({"losses": "immediate"}, [0, -7.5, 7.5]), ({"losses": "none"}, [0, 0, 7.5]),
+])
+def test_after_tax_losses(losses, taxes):
+    # After fixed costs of 20 and depreciation of 50, receipts of 40 and 100
+    # yield -30 and +30. The first loss offsets the later profit, gives a refund
+    # of 30 / 4 immediately, or expires unused, depending on the rule.
+    result = after_tax({**_TAX, **losses, "annual_revenue": 100, "fixed_opex": 20, "production": [0.4]})
+    assert [row["project_taxable_income"] for row in result["years"]] == [0, -30, 30]
+    assert [row["project_tax"] for row in result["years"]] == taxes
+    assert result["project"]["total_tax"]["value"] == sum(taxes)
+
+
+@pytest.mark.parametrize("life,charges,gain,last_income", [(4, [20, 20], -25, 15), (1, [80, 0], 15, 75)])
+def test_after_tax_depreciation_life(life, charges, gain, last_income):
+    # At sale for 35 after two years, book is 100 - 2 * 20 = 60 for life 4,
+    # or 20 for life 1. Last taxable income is 60 less the last charge plus the gain.
+    result = after_tax({**_TAX, "salvage_value": 35, "depreciation": {"life": life, "residual_value": 20}})
+    assert [row["depreciation"] for row in result["years"]] == [0, *charges]
+    assert [row["gain_on_sale"] for row in result["years"]] == [0, 0, gain]
+    assert result["years"][-1]["project_taxable_income"] == last_income
+
+
+def test_after_tax_equal_principal_by_hand():
+    result = after_tax({**_TAX, "construction": [0.25, 0.75], "losses": "immediate",
+                        "financing": {**_LOAN, "repayment": "equal_principal"}})
+    # Borrow 80% of 25 and 75 at year end. Opening balances 0, 20, 80, 40
+    # cost 10% each year. Pay 80 / 2 in each operating year.
+    # Equity income is 0 - 0, 0 - 2, 60 - 50 - 8, 60 - 50 - 4.
+    # Subtract one quarter of that income in tax. Year 1 equity flow is
+    # -75 + 60 - 2 + 0.5. Year 2 is 60 - 8 - 40 - 0.5 and year 3 is 60 - 4 - 40 - 1.5.
+    columns = ("drawdown", "interest", "principal", "loan_balance", "equity_taxable_income", "equity_tax",
+               "equity_cash_flow")
+    assert [tuple(row[key] for key in columns) for row in result["years"]] == [
+        (20, 0, 0, 20, 0, 0, -5),
+        (60, 2, 0, 80, -2, -0.5, -16.5),
+        (0, 8, 40, 40, 2, 0.5, 11.5),
+        (0, 4, 40, 0, 6, 1.5, 14.5),
+    ]
+
+
+@pytest.mark.parametrize("rate,payment", [(0.1, 80 * 0.1 / (1 - 1.1**-2)), (0, 40)])
+def test_after_tax_annuity(rate, payment):
+    # Discount two equal payments back to the last construction year to get 80.
+    # First interest is 80*r. Second interest is r times the balance after the first payment.
+    result = after_tax({**_TAX, "financing": {**_LOAN, "interest_rate": rate}})
+    first_principal = payment - 80 * rate
+    balance = 80 - first_principal
+    first, second = result["years"][1:]
+    assert (first["interest"], first["principal"], first["loan_balance"]) == pytest.approx((80 * rate, first_principal, balance))
+    assert (second["interest"], second["principal"], second["loan_balance"]) == pytest.approx((balance * rate, balance, 0))
+
+
+@pytest.mark.parametrize("construction,rate,tax_rate,repayment", [
+    ([1], 0, 0.25, "annuity"), ([0.25, 0.75], 0.1, 0, "annuity"),
+    ([0.2, 0.3, 0.5], 0.08, 0.4, "equal_principal"), ([0.75, 0.25], 0.2, 1, "annuity"),
+])
+def test_after_tax_invariants(construction, rate, tax_rate, repayment):
+    base = {**_PROFIT, "construction": construction, "discount_rate": rate * (1 - tax_rate),
+            "land": 14, "working_capital": 12, "salvage_value": 24, "production": [0.25]}
+    before_tax = cash_flow(base)
+    # At zero tax, debt-free project and equity flows both reduce to the original cash flows.
+    unlevered = after_tax({**base, "tax_rate": 0, "depreciation": {"life": 3}})
+    zero_debt = after_tax({**base, "tax_rate": 0, "depreciation": {"life": 3}, "financing": {**_LOAN, "debt_share": 0}})
+    assert unlevered == zero_debt
+    assert unlevered["project"] == unlevered["equity"]
+    assert unlevered["project"]["npv"] == before_tax["npv"]
+
+    result = after_tax({**base, "tax_rate": tax_rate, "losses": "immediate", "depreciation": {"life": 3},
+                        "financing": {**_LOAN, "interest_rate": rate, "repayment": repayment}})
+    rows = result["years"]
+    assert rows[-1]["loan_balance"] == 0
+    assert math.fsum(row["drawdown"] for row in rows) == pytest.approx(80)
+    assert math.fsum(row["principal"] for row in rows) == pytest.approx(80)
+    # Draws less principal equal each balance increment. Less after-tax interest,
+    # that increment discounts to the change in discounted balance, which telescopes to zero.
+    assert result["equity"]["npv"]["value"] == pytest.approx(result["project"]["npv"]["value"], abs=1e-10)
+    # The project earns 15 + 60 + 24 - 100 over its life, with both recoveries cancelling their costs.
+    assert result["project"]["total_tax"]["value"] == pytest.approx(tax_rate * (15 + 60 + 24 - 100))
+    assert json.loads(json.dumps(result, allow_nan=False)) == result
+
+
+def test_after_tax_equity_discount_rate():
+    # Flows are -100 and two receipts of 60 - (60 - 50) / 4 = 57.5.
+    result = after_tax({**_TAX, "equity_discount_rate": 0.25})
+    assert result["project"]["npv"]["value"] == 15
+    assert result["equity"]["npv"]["value"] == pytest.approx(-100 + 57.5 / 1.25 + 57.5 / 1.25**2)
+    assert result["project"]["irr"] == result["equity"]["irr"]
+
+
+@pytest.mark.parametrize("changes,code,field", [
+    ({"extra": 1}, "invalid_option", "extra"),
+    ({"tax_rate": None}, "out_of_range", "tax_rate"),
+    ({"tax_rate": 1.1}, "out_of_range", "tax_rate"),
+    ({"losses": []}, "invalid_option", "losses"),
+    ({"depreciation": None}, "invalid_option", "depreciation"),
+    ({"depreciation": {"life": 2.0}}, "out_of_range", "life"),
+    ({"depreciation": {"life": 2, "method": []}}, "invalid_option", "method"),
+    ({"depreciation": {"life": 2, "basis": 100}}, "invalid_option", "basis"),
+    ({"depreciation": {"life": 2, "currency": "USD"}}, "invalid_option", "currency"),
+    ({"depreciation": {"life": 2, "residual_value": 101}}, "out_of_range", "residual_value"),
+    ({"depreciation": {"life": 2, "factor": 2}}, "invalid_option", "factor"),
+    ({"financing": []}, "invalid_option", "financing"),
+    ({"financing": {}}, "out_of_range", "debt_share"),
+    ({"financing": {**_LOAN, "interest_rate": float("inf")}}, "out_of_range", "interest_rate"),
+    ({"financing": {**_LOAN, "term": True}}, "out_of_range", "term"),
+    ({"financing": {**_LOAN, "term": 3}}, "out_of_range", "term"),
+    ({"financing": {**_LOAN, "repayment": []}}, "invalid_option", "repayment"),
+    ({"financing": {**_LOAN, "extra": 1}}, "invalid_option", "extra"),
+    ({"financing": {**_LOAN, "interest_rate": 1e308}}, "out_of_range", "equity_taxable_income"),
+    ({"equity_discount_rate": -1}, "out_of_range", "equity_discount_rate"),
+    ({"equity_discount_rate": 1e308}, "out_of_range", "equity_discount_rate"),
+])
+def test_after_tax_bad_input(changes, code, field):
+    result = after_tax({**_TAX, **changes})
+    assert result["ok"] is False and result["years"] == []
+    assert result["project"] is None and result["equity"] is None
     check_issue(result, code, field)

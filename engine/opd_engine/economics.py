@@ -358,3 +358,153 @@ def profitability(request: dict) -> dict:
     return {"ok": True, "npv": table["npv"], "irr": _irr(rows), "roi": roi,
             "payback": _payback(capital, ocf),
             "discounted_payback": _payback(discounted_capital, discounted_ocf), "issues": []}
+
+
+def _check_fields(value: object, field: str, allowed: set[str]) -> None:
+    if not isinstance(value, dict):
+        raise _InputError("invalid_option", target="economics", option=field)
+    for key in value:
+        if key not in allowed:
+            raise _InputError("invalid_option", target="economics", option=key if isinstance(key, str) else field)
+
+
+def _loan(financing: dict | None, capital: float, operating_years: int) -> tuple[float, float, list[float]]:
+    if financing is None:
+        return 0.0, 0.0, []
+    _check_fields(financing, "financing", {"debt_share", "interest_rate", "term", "repayment"})
+    debt = capital * _number(financing.get("debt_share"), "debt_share", 0, 1)
+    rate = _number(financing.get("interest_rate"), "interest_rate")
+    term = financing.get("term")
+    if isinstance(term, bool) or not isinstance(term, int) or not 1 <= term <= operating_years:
+        raise _out_of_range("term", 1, operating_years)
+    repayment = financing.get("repayment", "annuity")
+    if not isinstance(repayment, str) or repayment not in ("annuity", "equal_principal"):
+        raise _InputError("invalid_option", target="economics", option="repayment")
+
+    # In a level payment loan, principal grows by 1 + rate each year.
+    # Scale the installments relative to the last one before allocating the debt.
+    growth = 1 + rate if repayment == "annuity" else 1.0
+    weights = [growth ** -years_left for years_left in reversed(range(term))]
+    total = math.fsum(weights)
+    return debt, rate, [debt * (weight / total) for weight in weights]
+
+
+def _tax(income: float, carried: float, rate: float, losses: str) -> tuple[float, float]:
+    if losses == "immediate":
+        return income * rate, 0.0
+    available = _sum((income, -carried), "taxable_income")
+    return max(0.0, available) * rate, max(0.0, -available) if losses == "carry_forward" else 0.0
+
+
+def _tax_view(rows: list[dict], view: str, currency: str, factors: list[float], rate_field: str) -> dict:
+    field = f"{view}_cash_flow"
+    flows = [row[field] for row in rows]
+    irr_rows = [{"net_cash_flow": flow, "cumulative_cash_flow": _sum(flows[:i + 1], field)}
+                for i, flow in enumerate(flows)]
+    return {
+        "npv": {"value": _sum((flow * factor for flow, factor in zip(flows, factors)), rate_field, -1),
+                "unit": currency},
+        "irr": _irr(irr_rows),
+        "total_tax": {"value": _sum((row[f"{view}_tax"] for row in rows), f"{view}_tax"), "unit": currency},
+    }
+
+
+def after_tax(request: dict) -> dict:
+    """Return annual after-tax cash flows and project and equity measures.
+
+    The tax rules are generic and use the supplied rate. There is no inflation.
+    Interest and cash flows are on the same basis.
+
+    Depreciation starts in the first operating year and stops at sale in the
+    last operating year. Once the schedule ends, book value stays at residual
+    value. Sale adds salvage less the closing book value to taxable income,
+    including a loss if the difference is negative. Land and working capital
+    are recovered at cost and untaxed.
+
+    Taxable income is revenue plus signed operating costs, less depreciation,
+    plus any gain on sale, less interest for equity. Tax is paid as it arises.
+    Carry-forward losses offset later profits without expiry during the project.
+    Unused losses expire at the end. Immediate losses produce a same-year tax
+    credit against other company income. The 'none' rule discards losses.
+
+    Fixed-capital debt is drawn at construction year ends in proportion to
+    spending. Cash interest accrues on each year's opening balance and is
+    deductible, including during construction. Repayment starts in the first
+    operating year and clears the balance in term years. Annuities use level
+    total payments, or level principal at zero interest. Equal principal uses
+    level principal throughout.
+
+    Project cash flows exclude financing and use discount_rate. Equity cash
+    flows subtract taxes computed after interest deductions, add drawdowns,
+    subtract interest and principal, and use equity_discount_rate.
+    """
+    extra = {"tax_rate", "losses", "depreciation", "financing", "equity_discount_rate"}
+    try:
+        if not isinstance(request, dict):
+            raise _InputError("invalid_option", target="economics", option="request")
+        base = _calculate({key: value for key, value in request.items() if key not in extra})
+        currency = base["currency"]
+        tax_rate = _number(request.get("tax_rate"), "tax_rate", 0, 1)
+        losses = request.get("losses", "carry_forward")
+        if not isinstance(losses, str) or losses not in ("carry_forward", "immediate", "none"):
+            raise _InputError("invalid_option", target="economics", option="losses")
+        equity_rate = _number(request.get("equity_discount_rate", request["discount_rate"]),
+                              "equity_discount_rate", -1)
+        if equity_rate == -1:
+            raise _out_of_range("equity_discount_rate", -1)
+
+        capital = float(request["fixed_capital"])
+        dep = request.get("depreciation")
+        _check_fields(dep, "depreciation", {"method", "life", "residual_value", "factor"})
+        schedule = depreciation({**dep, "basis": capital, "currency": currency})
+        if not schedule["ok"]:
+            return {"ok": False, "years": [], "project": None, "equity": None, "issues": schedule["issues"]}
+
+        operating_years = request["operating_years"]
+        debt, rate, installments = _loan(request.get("financing"), capital, operating_years)
+        shares = request.get("construction", _DEFAULTS["construction"])
+        share_total = math.fsum(shares)
+        charges = schedule["years"]
+        sale_book = charges[min(operating_years, len(charges)) - 1]["book_value"]
+
+        years = []
+        balance = project_loss = equity_loss = 0.0
+        for row in base["years"]:
+            year = row["year"]
+            operating = year - len(shares)
+            charge = charges[operating]["charge"] if 0 <= operating < len(charges) else 0.0
+            gain = row["salvage"] - sale_book if operating == operating_years - 1 else 0.0
+            project_income = _sum((row["revenue"], row["variable_opex"], row["fixed_opex"], -charge, gain),
+                                  "project_taxable_income")
+            project_tax, project_loss = _tax(project_income, project_loss, tax_rate, losses)
+
+            drawdown = debt * (shares[year] / share_total) if operating < 0 else 0.0
+            interest = balance * rate
+            principal = 0.0
+            if 0 <= operating < len(installments):
+                principal = balance if operating == len(installments) - 1 else min(balance, installments[operating])
+            balance = _sum((balance, drawdown, -principal), "loan_balance")
+            equity_income = _sum((project_income, -interest), "equity_taxable_income")
+            equity_tax, equity_loss = _tax(equity_income, equity_loss, tax_rate, losses)
+            net = row["net_cash_flow"]
+            years.append({
+                "year": year, "phase": row["phase"], "net_cash_flow": net, "depreciation": charge,
+                "gain_on_sale": gain, "project_taxable_income": project_income, "project_tax": project_tax,
+                "project_cash_flow": _sum((net, -project_tax), "project_cash_flow"),
+                "drawdown": drawdown, "interest": interest, "principal": principal, "loan_balance": balance,
+                "equity_taxable_income": equity_income, "equity_tax": equity_tax,
+                "equity_cash_flow": _sum((net, -equity_tax, drawdown, -interest, -principal), "equity_cash_flow"),
+            })
+
+        factors = [row["discount_factor"] for row in base["years"]]
+        equity_factors = factors
+        if equity_rate != request["discount_rate"]:
+            try:
+                equity_factors = [1.0 / (1.0 + equity_rate) ** row["year"] for row in years]
+            except (OverflowError, ZeroDivisionError):
+                raise _out_of_range("equity_discount_rate", -1) from None
+        project = _tax_view(years, "project", currency, factors, "discount_rate")
+        equity = _tax_view(years, "equity", currency, equity_factors, "equity_discount_rate")
+    except _InputError as exc:
+        return {"ok": False, "years": [], "project": None, "equity": None, "issues": [asdict(exc.issue)]}
+    return {"ok": True, "currency": currency, "years": years, "project": project, "equity": equity, "issues": []}

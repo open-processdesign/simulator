@@ -348,3 +348,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Both paybacks count from the start of operation and recover the fixed capital only, because land and working capital return at the end.
 
 — proposed (ChatGPT and Claude, 23 Dec 2026)
+
+**D135 · 2026-12-23 · Conventions of tax and financing (T244).** The rules are generic and the user gives the tax rate; no country's law is built in.
+- Depreciation starts with operation. At the end the plant is sold, and the salvage value less the book value is taxed. Land and working capital return at cost, without tax.
+- Losses are carried forward without limit by default. They can also give a refund in the same year or be dropped.
+- The loan is a share of the fixed capital and is drawn with the spending. Interest is paid in cash, also during construction, and is deductible.
+- There is no inflation, so interest and discount rates are real rates.
+
+— proposed (ChatGPT and Claude, 23 Dec 2026)

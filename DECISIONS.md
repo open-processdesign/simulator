@@ -456,3 +456,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The economic diameter compares every steel size of one schedule: pumping energy plus the installed pipe cost C_ref·(D/D_ref)ⁿ annualized with the capital recovery factor. No cost values are built in, because they depend on material, place and year; the user enters them. If the cheapest size is at the end of the schedule, a warning says that the optimum may lie outside.
 
 — Claude, 23 Dec 2026
+
+**D161 · 2026-12-23 · Vacuum systems (T215).** A Vacuum system tool in the Analysis view (`vacuum.py`):
+- Air leakage by the four estimates in `fluids` (HEI 2633, Seider, Ryans and Croll, Coker after Worthington), all shown because they differ widely; the chosen one sets the load. Seider's first constant reads 0.0298 in the printed equation and 0.0289 in `fluids`' code; the code is used.
+- Process gas is added; the gas can leave saturated with water at the suction temperature (IAPWS-95, Dalton's law).
+- Pump-down at a constant speed with the air leak throughput, t = (V/S) ln((P0 − Q/S)/(P − Q/S)) (O'Hanlon); a warning when the speed cannot hold the pressure.
+- Liquid jet pumps by the one-dimensional model of `fluids` (Karassik; ESDU 85032).
+- Steam jet ejectors are not modelled: their motive steam needs vendor or HEI performance data, which are not open.
+
+— Claude, 23 Dec 2026

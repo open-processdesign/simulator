@@ -918,6 +918,7 @@ Template:
 
 - Done: The maintainer's platform plan in TASKS.md and ROADMAP.md, from ChatGPT's PR #171. Rows that exist already are marked done or linked, and economics (T241–T250) is assigned to ChatGPT.
 - Tests: Documentation only; unique IDs, and every "exists" was looked up in the code or in TASKS.md.
+- PR #171 reconciliation: verified that #176 included all 133 IDs from T189 through T321 exactly once on main. Kept the reviewed statuses, dependencies and assignments.
 - Next / blockers: T315A (Claude); T241 (ChatGPT).
 
 ## 2026-12-23 — Claude — T184

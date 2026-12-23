@@ -558,5 +558,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Separable decay da/dt = −k_d aⁿ with closed forms for every order (Levenspiel ch. 21, Fogler ch. 10); k_d given directly or in Arrhenius form.
 - Effect on the reactor: a first-order reaction in plug flow, X = 1 − exp(−a Da). The reactors of the flowsheet are not changed: activity is a property of the time on stream, which a steady-state run does not have.
 - Replacement: the cycle that maximises the renewal-reward gain per unit time, [v F ∫X dt − C_cat − C_stop]/(t_c + t_s), bounded by the life to a minimum conversion when one is given.
+**D154 · 2026-12-23 · Equipment datasheets (T219).** A print-ready page per unit, built in the browser from the last run like the report (D053), so it needs no engine work and always shows the numbers the user saw.
+- Content: identification, operating conditions of every connected stream, entered specifications, calculated values, options (SI, as stored), basis and assumptions, and an empty revision block. Units are those of the current unit set and every number carries its unit.
+- The assumptions are stated rather than hidden: steady state with the engine version, the property method, and that no design margin is added. The unit's own messages are listed with them.
+- Only PDF through the print dialog for now; a Word file can follow the report's `docx` path if users ask for it.
 
 — Claude, 23 Dec 2026

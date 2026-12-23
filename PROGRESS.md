@@ -1249,3 +1249,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_catalyst.py` (decay law checked numerically for four orders, life by hand, Arrhenius, the optimum against nearby cycles, Simpson against quad), `web/src/analysis/catalyst.test.tsx`.
 - PR: agent/T223-catalyst-life.
 - Next / blockers: catalyst data (T298); decay inside the flowsheet reactors would need time on stream.
+## 2026-12-23 — Claude — T219
+
+- Done: equipment datasheets (D154): a Datasheets tool in the Report group prints one page per unit; each result card prints its own.
+- Tests: the content of a flash drum's datasheet in metric units, options, assumptions and messages, escaping, one page per unit, Turkish; the button on a result card.
+- Next / blockers: T214 (agitator power) and T215 (vacuum systems and ejectors) need sourced correlations; T208 and T211 extend existing models.

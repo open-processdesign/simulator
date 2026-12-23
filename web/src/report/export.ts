@@ -27,3 +27,12 @@ export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
+
+/** Datasheets of every unit, or of one, through the print dialog (T219). */
+export async function exportDatasheets(doc: Flowsheet, results: RunResults, issues: EngineIssue[], t: TFunction, units: Units,
+  lang: string | undefined, only?: string): Promise<void> {
+  const [{ buildDatasheet, datasheetHtml, datasheetUnits }, render] = await Promise.all([import("./datasheet"), import("./render")]);
+  const ids = only ? [only] : datasheetUnits(doc, results);
+  const sheets = ids.map((id) => buildDatasheet(doc, results, issues, id, t, units, lang));
+  render.printHtml(datasheetHtml(sheets, t("datasheet.file", { name: doc.name }), t("app.disclaimer"), lang ?? "en"));
+}

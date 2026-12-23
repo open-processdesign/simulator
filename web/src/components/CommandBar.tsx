@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Droplets, Download, FileText, FileType, Gauge, Grid3x3, StepForward, Tag, Thermometer, Waves, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardList, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Droplets, Download, FileText, FileType, Gauge, Grid3x3, StepForward, Tag, Thermometer, Waves, type LucideIcon } from "lucide-react";
 import { SymbolMenu } from "@/flowsheet/SymbolMenu";
 import { useIssues } from "@/flowsheet/useIssues";
 import { cn } from "@/lib/utils";
-import { exportReport } from "@/report/export";
+import { exportDatasheets, exportReport } from "@/report/export";
 import { downloadCsv } from "@/results/csv";
 import { RunButton } from "@/results/RunButton";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
@@ -192,6 +192,8 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
               onClick={() => results && run.state === "done" && void exportReport("pdf", doc, results, run.issues, t, units, lang)} />
             <Tool icon={FileType} label="Word" title={t("report.docx")} disabled={!results}
               onClick={() => results && run.state === "done" && void exportReport("docx", doc, results, run.issues, t, units, lang)} />
+            <Tool icon={ClipboardList} label={t("datasheet.button")} title={t("datasheet.all")} disabled={!results}
+              onClick={() => results && run.state === "done" && void exportDatasheets(doc, results, run.issues, t, units, lang)} />
           </Group>
         )}
         {overflow && <button type="button" className="ribbon-more" aria-label={t("studio.scroll")}

@@ -902,6 +902,12 @@ Template:
 - Tests: Three published azeotropes with each model, our formulas against `thermo`, order of the sources, two liquids for benzene and water.
 - Next / blockers: T182.
 
+## 2026-12-23 — Claude — T159F2
+
+- Done: `opd_engine/dynamics.py` and the tool Dynamic flowsheet in the Analysis view (D130).
+- Tests: One and two lags against the exact solution, second order in the step, new steady state of the HDA recycle, a controller that returns to its setpoint; tried with the live engine.
+- Next / blockers: None.
+
 ## 2026-12-23 — Claude — T182
 
 - Done: CSV files for the regression view (columns by name, units, decimal commas) and the consistency test of Van Ness (D122).

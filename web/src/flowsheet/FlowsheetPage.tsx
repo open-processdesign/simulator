@@ -7,25 +7,30 @@ import {
 import "@xyflow/react/dist/style.css";
 import { useTranslation } from "react-i18next";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { canConnect } from "@/state/flowsheet";
-import { Palette, DRAG_TYPE } from "./Palette";
+import { canConnect, defaultPosition } from "@/state/flowsheet";
+import { DRAG_TYPE } from "./Palette";
+import { Dock } from "./Dock";
+import { LeftPanel } from "./LeftPanel";
+import { StreamEdge, type StreamEdgeType } from "./StreamEdge";
+import { TitleBlock } from "./TitleBlock";
 import { GoalGallery } from "@/goals/DesignGoals";
 import { SidePanel } from "./SidePanel";
 import { useSelection } from "@/state/SelectionProvider";
 import { useRun } from "@/state/RunProvider";
-import { StreamTable } from "@/results/StreamTable";
-import { MissingInputs } from "@/results/MissingInputs";
+import { useWorkspace } from "@/state/workspace";
+import { formatNumber } from "@/lib/format";
+import { useUnits } from "@/units/UnitSetProvider";
 import { UnitNode, type UnitNodeType } from "./UnitNode";
 import { unitStatus, useIssues } from "./useIssues";
 
 const NODE_TYPES = { unit: UnitNode };
+const EDGE_TYPES = { stream: StreamEdge };
 
 /** Stream colour by phase after a run (DESIGN_SYSTEM.md: meaningful colour only). */
-function phaseStyle(state: { vapor_fraction?: { value: number }; molar_flow?: { value: number } } | undefined) {
-  if (!state?.vapor_fraction || !state.molar_flow?.value) return undefined;
+function phaseColor(state: { vapor_fraction?: { value: number }; molar_flow?: { value: number } } | undefined): string {
+  if (!state?.vapor_fraction || !state.molar_flow?.value) return "var(--opd-text-muted)";
   const vf = state.vapor_fraction.value;
-  const color = vf >= 1 - 1e-9 ? "var(--opd-phase-vapor)" : vf <= 1e-9 ? "var(--opd-phase-liquid)" : "var(--opd-phase-mixed)";
-  return { stroke: color, strokeWidth: 2 };
+  return vf >= 1 - 1e-9 ? "var(--opd-phase-vapor)" : vf <= 1e-9 ? "var(--opd-phase-liquid)" : "var(--opd-phase-mixed)";
 }
 
 /** Step 3: palette | canvas | side panel (DESIGN_SYSTEM.md → Layout). State = OPD document. */
@@ -38,7 +43,10 @@ export function FlowsheetPage() {
 }
 
 function FlowsheetEditor() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { overlays, grid } = useWorkspace();
+  const units = useUnits();
+  const lang = i18n.resolvedLanguage;
   const { doc, dispatch, readOnly: shared } = useFlowsheet();
   const readOnly = shared || !!doc.assignment; // structure is fixed in a shared view and in an assignment
   const issues = useIssues(doc);
@@ -51,7 +59,19 @@ function FlowsheetEditor() {
   // React Flow keeps its own node/edge arrays (drag positions, selection, sizes);
   // they are rebuilt from the OPD document whenever the document changes.
   const [nodes, setNodes] = useState<UnitNodeType[]>([]);
-  const [edges, setEdges] = useState<Edge[]>([]);
+  const [edges, setEdges] = useState<StreamEdgeType[]>([]);
+
+  const overlayValues = (id: string): string[] => {
+    const state = results?.streams[id];
+    if (!state) return [];
+    return overlays.flatMap((name) => {
+      const q = state[name];
+      if (!q) return [];
+      if (name === "vapor_fraction") return [`VF ${formatNumber(q.value, lang, 2)}`];
+      const value = units.toDisplay(name, q.value);
+      return [`${formatNumber(value, lang, Math.abs(value) >= 1000 ? 0 : 1)} ${units.unit(name)}`];
+    });
+  };
 
   useEffect(() => {
     setNodes((prev) =>
@@ -61,12 +81,14 @@ function FlowsheetEditor() {
           ...(old ?? {}),
           id: u.id,
           type: "unit",
-          position: doc.layout?.[u.id] ?? old?.position ?? { x: 80 + 160 * i, y: 120 },
+          position: doc.layout?.[u.id] ?? old?.position ?? defaultPosition(i),
           selected: selection?.kind === "unit" && selection.id === u.id,
           data: {
             unitType: u.type,
-            symbol: symbolKey(u, results?.units[u.id]),
+            symbol: symbolKey(u, results?.units[u.id], doc.layout?.[u.id]?.symbol),
+            color: doc.layout?.[u.id]?.color,
             label: u.label,
+            connected: doc.streams.flatMap((s) => [...(s.from.unit === u.id ? [s.from.port] : []), ...(s.to.unit === u.id ? [s.to.port] : [])]),
             status: results && unitStatus(u.id, doc, issues) === "ok" ? "solved" : unitStatus(u.id, doc, issues),
           },
         } as UnitNodeType;
@@ -75,6 +97,8 @@ function FlowsheetEditor() {
     setEdges((prev) =>
       doc.streams.map((s) => {
         const old = prev.find((e) => e.id === s.id);
+        const active = selection?.kind === "stream" && selection.id === s.id;
+        const stroke = active ? "var(--opd-accent)" : phaseColor(results?.streams[s.id]);
         return {
           ...(old ?? {}),
           id: s.id,
@@ -82,20 +106,19 @@ function FlowsheetEditor() {
           sourceHandle: s.from.port,
           target: s.to.unit,
           targetHandle: s.to.port,
-          label: s.id,
-          type: "smoothstep",
-          selected: selection?.kind === "stream" && selection.id === s.id,
-          style: selection?.kind === "stream" && selection.id === s.id
-            ? { stroke: "var(--opd-accent)", strokeWidth: 2.5 }
-            : phaseStyle(results?.streams[s.id]),
-          markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
+          type: "stream",
+          data: { values: overlayValues(s.id), onSelect: () => setSelection({ kind: "stream", id: s.id }) },
+          selected: active,
+          style: { stroke, strokeWidth: active ? 2.5 : 1.75 },
+          markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: stroke },
         };
       }),
     );
-  }, [doc, issues, results, selection]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `units` is rebuilt on each render; its set decides
+  }, [doc, issues, results, selection, overlays, units.set, lang]);
 
   const onNodesChange = useCallback((changes: NodeChangeset<UnitNodeType>) => setNodes((n) => changes.applyTo(n)), []);
-  const onEdgesChange = useCallback((changes: EdgeChangeset<Edge>) => setEdges((e) => changes.applyTo(e)), []);
+  const onEdgesChange = useCallback((changes: EdgeChangeset<StreamEdgeType>) => setEdges((e) => changes.applyTo(e)), []);
 
   const toEndpoints = (c: Connection | Edge) => ({
     from: { unit: c.source, port: c.sourceHandle ?? "" },
@@ -119,7 +142,9 @@ function FlowsheetEditor() {
         const n = doc.units.length % 6;
         pos = { x: center.x - 48 + n * 24, y: center.y - 32 + n * 24 };
       }
-      dispatch({ type: "add_unit", unitType, x: Math.round(pos.x), y: Math.round(pos.y) });
+      // The palette names a subtype as `type.subtype`.
+      const [type, symbol] = unitType.split(".");
+      dispatch({ type: "add_unit", unitType: type, symbol, x: Math.round(pos.x), y: Math.round(pos.y) });
     },
     [dispatch, doc.units.length, flow],
   );
@@ -137,7 +162,7 @@ function FlowsheetEditor() {
   return (
     <div className="flex h-full min-h-0">
       <h1 className="sr-only">{t("pages.flowsheet.title")}</h1>
-      {!readOnly && <Palette onAdd={(type) => addUnit(type)} />}
+      <LeftPanel issues={issues} onAdd={(type) => addUnit(type)} readOnly={readOnly} />
       <div className="flex min-w-0 flex-1 flex-col">
       <div
         ref={wrapper}
@@ -152,10 +177,11 @@ function FlowsheetEditor() {
         }}
         onDrop={onDrop}
       >
-        <ReactFlow<UnitNodeType, Edge>
+        <ReactFlow<UnitNodeType, StreamEdgeType>
           nodes={nodes}
           edges={edges}
           nodeTypes={NODE_TYPES}
+          edgeTypes={EDGE_TYPES}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onNodeDragStop={(_, node) => dispatch({ type: "move_unit", id: node.id, x: Math.round(node.position.x), y: Math.round(node.position.y) })}
@@ -170,14 +196,15 @@ function FlowsheetEditor() {
           nodesDraggable={!shared}
           nodesConnectable={!readOnly}
           fitView
-          fitViewOptions={{ maxZoom: 1, padding: 0.3 }}
+          fitViewOptions={{ maxZoom: 1, padding: 0.12 }}
           minZoom={0.3}
           maxZoom={2}
           proOptions={{ hideAttribution: false }}
         >
-          <Background gap={16} size={1} color="var(--opd-border)" />
+          {grid && <Background gap={16} size={1} color="var(--opd-border-strong)" />}
           <Controls showInteractive={false} />
         </ReactFlow>
+        {!empty && <TitleBlock solved={!!results} />}
         {empty && (
           <div className="pointer-events-none absolute inset-x-0 top-[12%] mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted">
             {doc.components.length === 0 && (
@@ -190,15 +217,7 @@ function FlowsheetEditor() {
           </div>
         )}
       </div>
-      {results ? (
-        <div className="max-h-[38%] shrink-0 overflow-auto border-t border-border bg-surface">
-          <StreamTable results={results} doc={doc} compact />
-        </div>
-      ) : !empty && (
-        <div className="max-h-[38%] shrink-0 overflow-auto border-t border-border bg-surface">
-          <MissingInputs doc={doc} />
-        </div>
-      )}
+      {!empty && <Dock issues={issues} />}
       </div>
       <SidePanel selection={selection} issues={issues} onDeleted={() => setSelection(null)} />
     </div>

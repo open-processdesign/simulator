@@ -613,6 +613,18 @@ Template:
 - PR: T160.
 - Next / blockers: T161 starts as a working mock-up for the maintainer to look at before merging. T167 and T168 wait for his example images. T140–T142 (survey, PR #122) touch the same screens and stay separate tasks.
 
+## 2026-12-23 — Claude (maintainer-requested session) — T161–T165, T167
+- Done: working mock-up of the new workspace (title, command and status bars, palette tiles, explorer, bottom panel, values and title block on the flowsheet, unit results in the side panel) and new shaded equipment symbols, also in reports. `MissingInputs` replaced by the Messages tab. One branch, because the tasks change the same files.
+- Tests: web 124 passed; type check and build pass; HDA and extractive distillation examples solved in Chrome with the browser engine.
+- PR: #124.
+- Next / blockers: the maintainer's answer on the mock-up; then T166 (Results view) and T168 (3D-looking pictures). Pipes in the report figure still cross units.
+
+## 2026-12-23 — Claude (maintainer-requested session) — T167 corrections
+- Done: symbols redrawn after the maintainer's corrections: sharper outlines, a separate drawing for each equipment subtype of every unit, five drawing styles, colours per family and per unit, subtype choice in the palette and the side panel, same look in the report.
+- Tests: web tests, type check and build pass; the five styles compared on the solved HDA example in Chrome.
+- PR: #124.
+- Next / blockers: the maintainer kept three of the five styles and approved the merge. Next: T166 (Results view), T168 (3D-looking pictures).
+
 ## 2026-12-23 — Claude — T140A
 
 - Done: Derived stream properties from the reference engine, shown in the full stream table, CSV and report. The strip under the canvas is unchanged. The maintainer approved T140–T159; changes to the look still need his approval.

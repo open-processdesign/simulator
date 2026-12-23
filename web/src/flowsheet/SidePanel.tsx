@@ -6,10 +6,16 @@ import { Button } from "@/components/ui/button";
 import { QuantityField } from "@/components/QuantityField";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { formatNumber } from "@/lib/format";
-import type { Flowsheet, Stream, Unit } from "@/opd/types";
+import { cn } from "@/lib/utils";
+import type { Flowsheet, Stream, StreamState, Unit } from "@/opd/types";
+import { UnitResultList } from "@/results/UnitResults";
+import { useRun } from "@/state/RunProvider";
+import { setWorkspace, useWorkspace } from "@/state/workspace";
+import { UnitSymbol, symbolKey } from "./icons";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { specUnit, unitDef, type SpecGroup } from "./catalog";
 import { issuesForUnit } from "./useIssues";
+import { SymbolPicker } from "./SymbolPicker";
 import { UnitHints } from "./UnitHints";
 import { GoalCard } from "@/goals/DesignGoals";
 import { goalFor } from "@/goals/goals";
@@ -28,17 +34,39 @@ export function SidePanel({ selection, issues, onDeleted }: {
   const unit = selection?.kind === "unit" ? doc.units.find((u) => u.id === selection.id) : undefined;
   const stream = selection?.kind === "stream" ? doc.streams.find((s) => s.id === selection.id) : undefined;
   const goal = goalFor(doc);
+  const { sideTab } = useWorkspace();
+  const { run, stale } = useRun();
+  const results = run.state === "done" && !stale ? run.results : null;
+  const hasResults = !!(unit && Object.keys(results?.units[unit.id] ?? {}).length > 0) || !!(stream && results?.streams[stream.id]);
+  // A calculated stream has no inputs, so it goes straight to its results.
+  const calculated = !!stream && doc.units.find((u) => u.id === stream.from.unit)?.type !== "feed";
+  const tabbed = hasResults && !calculated;
+  const showResults = hasResults && (calculated || sideTab === "results");
 
   return (
     <aside
       aria-label={unit ? `${t("flowsheet.unit")} ${unit.id}` : stream ? `${t("flowsheet.stream")} ${stream.id}` : t("flowsheet.unit")}
       className="flex w-[var(--opd-sidepanel-w)] shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-surface-muted p-4"
     >
-      <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
+      {(unit || stream) && <PanelHeader unit={unit} stream={stream} onDeleted={onDeleted} />}
+      {tabbed && (
+        <div role="tablist" aria-label={t("panel.tabs")} className="-mt-1 flex border-b border-border-strong">
+          {(["inputs", "results"] as const).map((key) => (
+            <button key={key} type="button" role="tab" aria-selected={sideTab === key} onClick={() => setWorkspace({ sideTab: key })}
+              className={cn("-mb-px border-b-2 px-3 py-1 text-sm", sideTab === key ? "border-accent font-medium" : "border-transparent text-muted hover:text-text")}>
+              {t(`panel.${key}`)}
+            </button>
+          ))}
+        </div>
+      )}
+      {showResults && stream ? <StreamResults state={results!.streams[stream.id]} doc={doc} />
+        : showResults && unit ? <div className="rounded-md border border-border bg-surface p-3"><UnitResultList values={results!.units[unit.id]} /></div>
+        : null}
+      <fieldset disabled={readOnly} hidden={showResults} className={cn("m-0 min-w-0 flex-col gap-4 border-0 p-0", showResults ? "hidden" : "flex")}>
       {unit ? (
-        <UnitPanel unit={unit} issues={issues} onDeleted={onDeleted} />
+        <UnitPanel unit={unit} issues={issues} />
       ) : stream ? (
-        <StreamPanel stream={stream} onDeleted={onDeleted} />
+        <StreamPanel stream={stream} />
       ) : (
         <>
           {goal && <GoalCard goal={goal} doc={doc} />}
@@ -50,7 +78,57 @@ export function SidePanel({ selection, issues, onDeleted }: {
   );
 }
 
-function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssue[] | null; onDeleted: () => void }) {
+/** Drawing, name and id of the selected unit or stream, with the delete button. */
+function PanelHeader({ unit, stream, onDeleted }: { unit?: Unit; stream?: Stream; onDeleted: () => void }) {
+  const { t } = useTranslation();
+  const { doc, dispatch, readOnly } = useFlowsheet();
+  const { run, stale } = useRun();
+  const key = unit && symbolKey(unit, run.state === "done" && !stale ? run.results?.units[unit.id] : undefined, doc.layout?.[unit.id]?.symbol);
+  const text = unit ? t("flowsheet.delete_unit") : t("flowsheet.delete_stream");
+  return (
+    <header className="flex items-start gap-3">
+      {key && <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md border border-border bg-surface p-1">
+        <UnitSymbol type={key} color={doc.layout?.[unit!.id]?.color} className="size-full" />
+      </span>}
+      <div className="min-w-0 flex-1">
+        <p className="text-xs text-muted">{unit ? t(`units.${unit.type}`) : t("flowsheet.stream")}</p>
+        <h2 className="num text-lg font-semibold leading-6">{(unit ?? stream)!.id}</h2>
+        {unit?.label && <p className="truncate text-xs text-muted">{unit.label}</p>}
+        {stream && (
+          <p className="num text-xs text-muted">
+            {t("flowsheet.from_to", { from: `${stream.from.unit}.${stream.from.port}`, to: `${stream.to.unit}.${stream.to.port}` })}
+          </p>
+        )}
+      </div>
+      <Button variant="ghost" size="sm" aria-label={text} title={text} disabled={readOnly || !!doc.assignment}
+        onClick={() => { dispatch(unit ? { type: "remove_unit", id: unit.id } : { type: "remove_stream", id: stream!.id }); onDeleted(); }}>
+        <Trash2 aria-hidden />
+      </Button>
+    </header>
+  );
+}
+
+/** State and composition of a solved stream. */
+function StreamResults({ state, doc }: { state: StreamState; doc: Flowsheet }) {
+  const { i18n } = useTranslation();
+  const quantities = Object.fromEntries((["temperature", "pressure", "molar_flow", "vapor_fraction"] as const)
+    .flatMap((name) => (state[name] ? [[name, state[name]!]] : [])));
+  return (
+    <div className="flex flex-col gap-3 rounded-md border border-border bg-surface p-3">
+      <UnitResultList values={quantities} />
+      <dl className="grid grid-cols-[1fr_auto] gap-x-2 border-t border-border pt-2 text-sm">
+        {doc.components.map((c) => (
+          <div key={c.id} className="contents">
+            <dt className="text-muted">x {c.name}</dt>
+            <dd className="num text-right">{formatNumber(state.mole_fractions?.[c.id] ?? 0, i18n.resolvedLanguage, 4)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null }) {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
   const def = unitDef(unit.type);
@@ -61,16 +139,6 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
 
   return (
     <>
-      <header className="flex items-start justify-between gap-2">
-        <div>
-          <p className="text-xs text-muted">{t(`units.${unit.type}`)}</p>
-          <h2 className="num text-lg font-semibold">{unit.id}</h2>
-        </div>
-        <Button variant="ghost" size="sm" aria-label={t("flowsheet.delete_unit")} title={t("flowsheet.delete_unit")} disabled={assigned}
-          onClick={() => { dispatch({ type: "remove_unit", id: unit.id }); onDeleted(); }}>
-          <Trash2 aria-hidden />
-        </Button>
-      </header>
 
       <label className="flex items-center justify-between gap-2 text-sm text-muted">
         {t("flowsheet.label")}
@@ -82,6 +150,7 @@ function UnitPanel({ unit, issues, onDeleted }: { unit: Unit; issues: EngineIssu
         />
       </label>
 
+      <SymbolPicker key={`${unit.id}-symbol`} unit={unit} />
       <UnitHints type={unit.type} />
       {assigned && <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">{t("assignment.panel_note")}</p>}
 
@@ -381,25 +450,12 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
   );
 }
 
-function StreamPanel({ stream, onDeleted }: { stream: Stream; onDeleted: () => void }) {
+function StreamPanel({ stream }: { stream: Stream }) {
   const { t } = useTranslation();
-  const { doc, dispatch } = useFlowsheet();
+  const { doc } = useFlowsheet();
   const source = doc.units.find((u) => u.id === stream.from.unit);
   return (
     <>
-      <header className="flex items-start justify-between gap-2">
-        <div>
-          <p className="text-xs text-muted">{t("flowsheet.stream")}</p>
-          <h2 className="num text-lg font-semibold">{stream.id}</h2>
-          <p className="num text-xs text-muted">
-            {t("flowsheet.from_to", { from: `${stream.from.unit}.${stream.from.port}`, to: `${stream.to.unit}.${stream.to.port}` })}
-          </p>
-        </div>
-        <Button variant="ghost" size="sm" aria-label={t("flowsheet.delete_stream")} title={t("flowsheet.delete_stream")} disabled={!!doc.assignment}
-          onClick={() => { dispatch({ type: "remove_stream", id: stream.id }); onDeleted(); }}>
-          <Trash2 aria-hidden />
-        </Button>
-      </header>
       {source?.type === "feed" ? <FeedStreamEditor stream={stream} doc={doc} /> : <p className="text-sm text-muted">{t("flowsheet.calculated")}</p>}
     </>
   );

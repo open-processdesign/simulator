@@ -9,7 +9,7 @@ import { fakeEngine, renderWithApp } from "@/test/render";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useSelection } from "@/state/SelectionProvider";
 import { ResultsPage } from "./ResultsPage";
-import { MissingInputs } from "./MissingInputs";
+import { RunButton } from "./RunButton";
 
 const doc: Flowsheet = {
   ...emptyFlowsheet("t"),
@@ -59,7 +59,8 @@ describe("run and results", () => {
 
   it("runs, shows the stream table, unit results and messages; marks results stale after an edit", async () => {
     const user = userEvent.setup();
-    renderWithApp(<><ResultsPage /><Probe /></>, doc, engineWith(solved));
+    window.location.hash = "#/results"; // on the canvas, Run stays there (workspace.test.tsx)
+    renderWithApp(<><RunButton /><ResultsPage /><Probe /></>, doc, engineWith(solved));
     expect(screen.getByText(/Stream tables and unit results appear here/)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
@@ -86,21 +87,12 @@ describe("run and results", () => {
     const failed: EngineResult = { ...solved, converged: false, document: {}, issues: [
       { severity: "error", code: "calculation_failed", message_key: "issues.calculation_failed",
         target: { kind: "unit", id: "F-1" }, params: { target: "F-1", detail: "no convergence" } }] };
-    renderWithApp(<><ResultsPage /><Probe /></>, doc, engineWith(failed));
+    renderWithApp(<><RunButton /><ResultsPage /><Probe /></>, doc, engineWith(failed));
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
     expect(await screen.findByText(/could not be solved/)).toBeInTheDocument();
     expect(screen.getByText("F-1: the calculation did not converge (no convergence).")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Show F-1" }));
     expect(screen.getByTestId("selection")).toHaveTextContent("unit:F-1");
-  });
-
-  it("lists what is missing under the canvas", async () => {
-    const user = userEvent.setup();
-    const engine = () => fakeEngine(() => [{ severity: "error", code: "missing_spec", message_key: "issues.missing_spec",
-      target: { kind: "unit", id: "F-1" }, params: { target: "F-1", spec: "pressure / pressure_drop" } }]);
-    renderWithApp(<MissingInputs doc={doc} />, doc, engine);
-    await user.click(await screen.findByText("Complete these 1 inputs first:"));
-    expect(screen.getByText("F-1: Pressure / Pressure drop is missing.")).toBeInTheDocument();
   });
 });

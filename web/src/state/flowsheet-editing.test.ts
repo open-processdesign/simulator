@@ -41,6 +41,19 @@ describe("flowsheet editing", () => {
     expect(doc.layout?.["F-1"]).toBeUndefined();
   });
 
+  it("keeps the chosen symbol and colour when a unit moves, and clears them", () => {
+    let doc = r(build(), { type: "set_look", id: "F-1", symbol: "horizontal", color: "#8040c0" });
+    const at = doc.layout!["F-1"];
+    doc = r(doc, { type: "move_unit", id: "F-1", x: at.x + 5, y: at.y });
+    expect(doc.layout!["F-1"]).toEqual({ x: at.x + 5, y: at.y, symbol: "horizontal", color: "#8040c0" });
+    doc = r(doc, { type: "set_look", id: "F-1", symbol: null, color: null });
+    expect(doc.layout!["F-1"]).toEqual({ x: at.x + 5, y: at.y });
+    expect(r(doc, { type: "set_look", id: "nope", symbol: "x" })).toBe(doc);
+    // A unit that was never moved stays where it is drawn.
+    const { layout: _none, ...bare } = doc;
+    expect(r(bare, { type: "set_look", id: bare.units[1].id, symbol: "x" }).layout).toEqual({ [bare.units[1].id]: { x: 240, y: 120, symbol: "x" } });
+  });
+
   it("sets exclusive specs, labels and feed state", () => {
     let doc = build();
     doc = r(doc, { type: "set_spec", id: "F-1", name: "temperature", quantity: { value: 368.15, unit: "K" } });

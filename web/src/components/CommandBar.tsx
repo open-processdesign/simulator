@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Download, FileText, FileType, Grid3x3, StepForward, Tag, Waves, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardList, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Download, FileText, FileType, Grid3x3, StepForward, Tag, Waves, type LucideIcon } from "lucide-react";
 import { SymbolMenu } from "@/flowsheet/SymbolMenu";
 import { useIssues } from "@/flowsheet/useIssues";
 import { cn } from "@/lib/utils";
@@ -181,6 +181,7 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
             <Tool icon={Download} label="CSV" title={t("csv.export")} disabled={!exports} onClick={() => exports?.csv()} />
             <Tool icon={FileText} label="PDF" title={t("report.pdf")} disabled={!exports} onClick={() => exports?.report("pdf")} />
             <Tool icon={FileType} label="Word" title={t("report.docx")} disabled={!exports} onClick={() => exports?.report("docx")} />
+            <Tool icon={ClipboardList} label={t("datasheet.button")} title={t("datasheet.all")} disabled={!exports} onClick={() => exports?.datasheets()} />
           </Group>
         )}
         {overflow && <button type="button" className="ribbon-more" aria-label={t("studio.scroll")}

@@ -31,6 +31,7 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 - Paletteki kutunun küçük oku ünitenin ekipman türlerini listeler (örneğin santrifüj, dişli veya pistonlu pompa). Yan paneldeki **Ekipman çizimi**, yerleştirilmiş bir ünitenin türünü ve rengini değiştirir. **Görünüm** sekmesindeki **Semboller** tüm ekipmanın çizim stilini ve renklerini ayarlar. Bu seçimler yalnızca çizimi değiştirir, hesabı değiştirmez.
 - Durum noktası: gri = henüz kontrol edilmedi, içi boş yeşil = girdiler tamam, turuncu = eksik var, kırmızı = hata, dolu yeşil = çözüldü.
 - Delete veya Backspace seçili ünite ya da akımı siler.
+- Ünite özelliklerinin üstündeki **Etiket** üniteyi yeniden adlandırır; akımları, çizimi, çalışmaları ve maliyetleri onu izler. **Analiz → Ekipman → Ekipman etiketleri** tüm üniteleri birlikte yeniden numaralandırır: ünite türüne göre ön ek, ayraç, ilk numara (örneğin 101) ve sıfır doldurma; numaralar çizim boyunca verilir, beslemeler ve ürünler korunabilir.
 
 **Telefon ve tablet.** Site dokunarak kullanılabilir. Telefonda görünümler ekranın altında, çizim araçları onların üstündedir. Ünite koymak için **Ekle**'ye dokunun, bağlamak için bir çıkıştan bir girişe sürükleyin. Ayarları, sonuçları ve menüsü için üniteye dokunun. Şemada gösterilen değerler, raporlar, birimler ve dil **Diğer** (⋮) altındadır.
 
@@ -52,6 +53,8 @@ Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; 
 - **Hesap adımları**, motorun bir üniteyi nasıl çözdüğünü adım adım gösterir: denklem, kullanılan sayılar ve sonuç, ders kitabı kaynaklarıyla. Flaşta K değerlerini ve Rachford–Rice iterasyonlarını görürsünüz. Flaş, ısıtıcı/soğutucu, karıştırıcı ve ayırıcı için var (referans motor).
 - Komut çubuğundaki **CSV** sonuçları Excel için kaydeder (Türkçede `;` ve ondalık virgül).
 - **PDF** yazdırma penceresini bir raporla açar (proses, özellik yöntemi, motor ve sürümü, akış şeması çizimi, akım tablosu, ünite sonuçları, mesajlar); *PDF olarak kaydet*i seçin. **Word** aynı raporu lab veya tasarım raporunda düzenlemek için `.docx` olarak indirir. İkisi de geçerli dili ve birim setini kullanır.
+- **Föyler** her ünite için bir sayfa yazdırır: etiket, tür ve hizmet, giren ve çıkan her akımın koşulları, girdiğiniz şartnameler, hesaplanan değerler, SI birimlerinde seçenekler, esas ve varsayımlar (motor, özellik yöntemi, tasarım payı olmadığı, ünitenin mesajları) ve hazırlayan, kontrol eden, onaylayan için boş bir revizyon bloğu. Her sonuç kartında yalnızca o ünite için bir **Föy** düğmesi de vardır.
+- **Ekipman listesi** ve **Hat listesi** (Sonuçlar → Belgeler) her üniteyi ve her akımı işletme koşulları ile ve belirlediğiniz paylardan tasarım basıncı ve sıcaklığıyla listeler (varsayılan: gösterge basıncının %10'u ama en az 1 bar ve 25 K). Her liste CSV olarak kaydedilebilir.
 
 ### Ödevler (hoca modu)
 

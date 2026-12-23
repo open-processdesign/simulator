@@ -353,7 +353,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
 | T241 | Annual cash flow table with construction and operating periods. | T154 | done (engine; 2026-12-23) |
-| T242 | IRR, ROI and payback beside the existing NPV (T119), with documented conventions. | T241 | todo (ChatGPT) |
+| T242 | IRR, ROI and payback beside the existing NPV (T119), with documented conventions. | T241 | done (engine; 2026-12-23) |
 | T243 | Depreciation schedules and residual value. | T241 | todo (ChatGPT) |
 | T244 | Tax and financing scenarios. | T243 | todo (ChatGPT) |
 | T245 | Feed and product price records with currency and date. | T307 | todo (ChatGPT) |

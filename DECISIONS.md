@@ -465,3 +465,16 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The economic diameter compares every steel size of one schedule: pumping energy plus the installed pipe cost C_ref·(D/D_ref)ⁿ annualized with the capital recovery factor. No cost values are built in, because they depend on material, place and year; the user enters them. If the cheapest size is at the end of the schedule, a warning says that the optimum may lie outside.
 
 — Claude, 23 Dec 2026
+
+**D163 · 2026-12-23 · Waste analytical and reporting conventions (T268).** Use the solved bulk volume at stream conditions for concentrations and the caller's operating time for annual quantities. Compare caller-supplied maxima and retain the supplied waste type and classification text.
+
+- Balance theoretical oxygen demand to CO2, H2O and NH3 for CHON organics. Use a formula-based organic carbon screen with caller overrides. Name missing formulas, ambiguous classifications and unavailable results.
+- Report the mass-weighted higher heating value when the engine's component data cover the stream.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D164 · 2026-12-23 · Emissions inventory scope and factor bases (T269).** Vents and water outlets release their solved composition. Burned outlets assign carbon to CO2, hydrogen to water and sulfur to SO2. Use the same physical stream CO2 calculation as footprint and include the utility module's annual CO2 with any generation credits.
+
+- User factors are additive. Each names its source reference and specifies a release rate or a factor per kilogram of stream throughput. Keep calculable releases in the totals and flag missing contributions.
+
+— proposed (ChatGPT, 23 Dec 2026)

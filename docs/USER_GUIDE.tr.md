@@ -31,6 +31,7 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 - Paletteki kutunun küçük oku ünitenin ekipman türlerini listeler (örneğin santrifüj, dişli veya pistonlu pompa). Yan paneldeki **Ekipman çizimi**, yerleştirilmiş bir ünitenin türünü ve rengini değiştirir. **Görünüm** sekmesindeki **Semboller** tüm ekipmanın çizim stilini ve renklerini ayarlar. Bu seçimler yalnızca çizimi değiştirir, hesabı değiştirmez.
 - Durum noktası: gri = henüz kontrol edilmedi, içi boş yeşil = girdiler tamam, turuncu = eksik var, kırmızı = hata, dolu yeşil = çözüldü.
 - Delete veya Backspace seçili ünite ya da akımı siler.
+- Ünite özelliklerinin üstündeki **Etiket** üniteyi yeniden adlandırır; akımları, çizimi, çalışmaları ve maliyetleri onu izler. **Analiz → Ekipman → Ekipman etiketleri** tüm üniteleri birlikte yeniden numaralandırır: ünite türüne göre ön ek, ayraç, ilk numara (örneğin 101) ve sıfır doldurma; numaralar çizim boyunca verilir, beslemeler ve ürünler korunabilir.
 
 **Birden çok proses.** Dosyalar, örnekler ve paylaşım bağlantıları çizimin üstünde kendi sekmesinde açılır. Uygulama açık kaldıkça her sekme kendi geri alma geçmişini ve sonuçlarını korur; kopyalanan üniteler başka sekmeye yapıştırılabilir. Kitap simgesi örnek kütüphanesini açar. Açık prosesler bu tarayıcıda saklanır ve sayfa yenilenince sonuçları olmadan geri gelir; kalıcı kopya için dosya olarak kaydedin.
 

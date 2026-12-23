@@ -1259,3 +1259,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: Equipment list and Line list in Results → Documents, with design margins and CSV export (D156).
 - Tests: the design margins by hand, the rows of a flash drum and its three streams, both sections and the export in the app.
 - Next / blockers: T283 (instrument list) needs instrument symbols (T272); T285 can then add these lists to the report.
+## 2026-12-23 — Claude — T273
+- Done: tag field in unit properties; Equipment tags tool with scheme, preview and renumbering; `retag` reducer action (D159).
+- Tests: `web/src/state/tags.test.ts`, `web/src/state/tags.ui.test.tsx`.
+- PR: agent/T273-tag-renumbering.
+- Next / blockers: none.

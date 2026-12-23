@@ -31,6 +31,7 @@ The table shows the binary parameters and where they come from (database, your v
 - The small arrow on a palette tile lists the equipment types of a unit (for example centrifugal, gear or piston pump). **Equipment drawing** in the side panel changes the type or the colour of a placed unit. **Symbols** on the **View** tab sets the drawing style and the colours of all equipment. These choices change the drawing only, not the calculation.
 - Status dot: grey = not checked yet, hollow green = inputs complete, amber = something missing, red = error, filled green = solved.
 - Delete or Backspace removes the selected unit or stream.
+- **Tag** at the top of a unit's properties renames it; its streams, drawing, studies and costs follow. **Analysis → Equipment → Equipment tags** renumbers all units at once: a prefix per unit type, separator, first number (for example 101) and zero padding, numbered across the drawing; feeds and products can be kept.
 
 **Phone and tablet.** The site works by touch. On a phone the views are at the foot of the screen and the drawing tools above them. Tap **Add** to place a unit and drag from an outlet to an inlet to connect. Tap a unit for its settings, results and menu. **More** (⋮) has the values on the drawing, reports, units and language.
 
@@ -52,6 +53,8 @@ The table shows the binary parameters and where they come from (database, your v
 - **Calculation steps** walk through how the engine solved a unit, step by step: the equation, the numbers it used and the result, with textbook sources. For a flash you see the K-values and the Rachford–Rice iterations. Available for flash, heater/cooler, mixer and splitter (reference engine).
 - **CSV** in the command bar saves the results for Excel.
 - **PDF** opens the print dialog with a report (process, property method, engine and version, flowsheet drawing, stream table, unit results, messages); choose *Save as PDF*. **Word** downloads the same report as a `.docx` file to edit for a lab or design report. Both use the current language and unit set.
+- **Datasheets** prints one page per unit: tag, type and service, the conditions of every stream in and out, the specifications you entered, the calculated values, the options in SI units, the basis and assumptions (engine, property method, no design margin, the unit's messages) and an empty revision block for prepared, checked and approved. Each result card also has a **Datasheet** button for that unit alone.
+- **Equipment list** and **Line list** (Results → Documents) list every unit and every stream with its operating conditions and the design pressure and temperature from margins you set (by default 10 % of the gauge pressure but at least 1 bar, and 25 K). Each list can be saved as CSV.
 
 ### Assignments (instructor mode)
 

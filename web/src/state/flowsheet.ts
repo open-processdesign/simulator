@@ -3,6 +3,7 @@ import type { SafetyRecord } from "@/safety/record";
 import { prunePid, type PidRecord } from "@/pid/model";
 import { pasteUnits, type Clip } from "./clipboard";
 import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
+import { retag } from "./tags";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
 type Endpoint = { unit: string; port: string };
@@ -40,6 +41,8 @@ export type FlowsheetAction =
   | { type: "set_look"; id: string; symbol?: string | null; color?: string | null }
   | { type: "set_label"; id: string; label: string }
   | { type: "set_name"; name: string }
+  /** New tags for units, all at once (T273). */
+  | { type: "retag"; mapping: Record<string, string> }
   /** The whole study block; undefined removes it. */
   | { type: "set_study"; study: FlowsheetStudy | undefined }
   | { type: "set_economics"; input: Partial<EconomicsInputs> }
@@ -251,6 +254,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
         const { label: _old, ...rest } = u;
         return action.label.trim() ? { ...rest, label: action.label.trim() } : rest;
       });
+    case "retag":
+      return retag(doc, action.mapping);
     case "set_name":
       return action.name.trim() ? { ...doc, name: action.name.trim() } : doc;
     case "set_options":

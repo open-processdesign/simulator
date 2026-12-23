@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { NumberCell } from "@/components/NumberCell";
 import { QuantityField } from "@/components/QuantityField";
 import { XYChart } from "./charts";
 import { Grid, useShow } from "./CostTools";
@@ -24,8 +25,7 @@ export function WaterPinch() {
   const edit = (k: number, part: Partial<Row>) => setRows(rows.map((r, j) => (j === k ? { ...r, ...part } : r)));
   const cell = "h-7 w-full rounded-sm border border-border-strong bg-surface px-2 text-sm text-text";
   const number = (k: number, key: "load" | "inlet" | "outlet") => (
-    <input aria-label={`${rows[k].name} ${name(key)}`} inputMode="decimal" className={cell} value={String(rows[k][key])}
-      onChange={(e) => edit(k, { [key]: Number(e.target.value) || 0 })} />
+    <NumberCell label={`${rows[k].name} ${name(key)}`} value={rows[k][key]} onCommit={(v) => edit(k, { [key]: v ?? 0 })} />
   );
   return (
     <ToolLayout outcome={outcome} ready={ready}

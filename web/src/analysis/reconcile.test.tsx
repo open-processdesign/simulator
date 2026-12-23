@@ -26,7 +26,10 @@ it("fills measurements from the run, sends them and flags suspects (T292)", asyn
   const fill = screen.getByRole("button", { name: "Use the run's flows" });
   await waitFor(() => expect(fill).toBeEnabled());
   fireEvent.click(fill);
-  fireEvent.change(screen.getByLabelText("S2 value"), { target: { value: "" } });
+  const type = (label: string, value: string) => { fireEvent.change(screen.getByLabelText(label), { target: { value } }); fireEvent.blur(screen.getByLabelText(label)); };
+  type("S2 value", "");
+  type("S3 value", "2,25"); // decimal comma
+  type("S3 standard deviation", ""); // takes the default 2 %
   const button = screen.getByRole("button", { name: "Calculate" });
   await waitFor(() => expect(button).toBeEnabled());
   fireEvent.click(button);
@@ -35,6 +38,8 @@ it("fills measurements from the run, sends them and flags suspects (T292)", asyn
   const sent = calculate.mock.calls[0][2] as { measurements: Record<string, { value: number; sigma: number }>; energy: boolean };
   expect(sent.energy).toBe(true);
   expect(sent.measurements.S1).toEqual({ value: 1, sigma: 0.02 });
+  expect(sent.measurements.S3.value).toBeCloseTo(2.25, 9);
+  expect(sent.measurements.S3.sigma).toBeCloseTo(0.02 * 2.25, 9);
   expect(sent.measurements).not.toHaveProperty("S2");
   expect(Object.keys(sent.measurements)).toHaveLength(doc.streams.length - 1);
 });

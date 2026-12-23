@@ -48,3 +48,12 @@ export async function exportDrawing(format: DrawingFormat, doc: Flowsheet, resul
   else save(new Blob([await svgToPng(svg, width, height, Math.min(4, LONGEST / Math.max(width, height))) as BlobPart], { type: "image/png" }), name);
 }
 type DrawingValue = (name: "temperature" | "pressure" | "molar_flow", si: number) => string;
+
+/** Datasheets of every unit, or of one, through the print dialog (T219). */
+export async function exportDatasheets(doc: Flowsheet, results: RunResults, issues: EngineIssue[], t: TFunction, units: Units,
+  lang: string | undefined, only?: string): Promise<void> {
+  const [{ buildDatasheet, datasheetHtml, datasheetUnits }, render] = await Promise.all([import("./datasheet"), import("./render")]);
+  const ids = only ? [only] : datasheetUnits(doc, results);
+  const sheets = ids.map((id) => buildDatasheet(doc, results, issues, id, t, units, lang));
+  render.printHtml(datasheetHtml(sheets, t("datasheet.file", { name: doc.name }), t("app.disclaimer"), lang ?? "en"));
+}

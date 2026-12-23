@@ -6,6 +6,7 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import { sectionFromHash } from "@/steps";
 import { BalanceSection } from "./BalanceSection";
+import { DocumentsSection } from "./DocumentsSection";
 import { EconomicsSection } from "./EconomicsSection";
 import { PinchSection } from "./PinchSection";
 import { processHeatLoads } from "./pinch";
@@ -22,6 +23,7 @@ const GROUPS = [
   { key: "results", sections: ["summary", "streams", "units", "profiles"] },
   { key: "check", sections: ["balance", "steps"] },
   { key: "evaluation", sections: ["studies", "heat", "economics"] },
+  { key: "documents", sections: ["equipment", "lines"] },
   { key: "course", sections: ["assignment"] },
 ] as const;
 type Section = (typeof GROUPS)[number]["sections"][number];
@@ -64,6 +66,8 @@ export function ResultsPage() {
     if (some(results.traces)) views.steps = <TraceSection traces={results.traces!} doc={doc} />;
     if (results.study && (results.study.adjustments.length || results.study.sensitivity)) views.studies = <StudyTables study={results.study} />;
     if (loads.length) views.heat = <PinchSection loads={loads} />;
+    if (doc.units.some((u) => u.type !== "feed" && u.type !== "product")) views.equipment = <DocumentsSection doc={doc} results={results} kind="equipment" />;
+    if (some(results.streams)) views.lines = <DocumentsSection doc={doc} results={results} kind="lines" />;
   }
   if (!doc.assignment) {
     views.economics = <EconomicsSection unitResults={current?.units} />;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { ClipboardPaste, Download, EllipsisVertical, FileText, FileType, Grid3x3, Network, Redo2, StepForward, Tag, Undo2, X, type LucideIcon } from "lucide-react";
+import { ClipboardList, ClipboardPaste, Download, EllipsisVertical, FileText, FileType, Grid3x3, Network, Redo2, StepForward, Tag, Undo2, X, type LucideIcon } from "lucide-react";
 import { useEngine } from "@/engine/EngineProvider";
 import { SymbolMenu } from "@/flowsheet/SymbolMenu";
 import { useIssues } from "@/flowsheet/useIssues";
@@ -118,6 +118,7 @@ function MoreSheet({ step, onClose }: { step: Step; onClose: () => void }) {
           <Section title={t("command.report")}>
             <Row icon={FileText} label="PDF" disabled={!exports} onClick={act(() => exports?.report("pdf"))} />
             <Row icon={FileType} label="Word" disabled={!exports} onClick={act(() => exports?.report("docx"))} />
+            <Row icon={ClipboardList} label={t("datasheet.button")} disabled={!exports} onClick={act(() => exports?.datasheets())} />
             <Row icon={Download} label="CSV" disabled={!exports} onClick={act(() => exports?.csv())} />
           </Section>
           <Section title={t("phone.preferences")}>

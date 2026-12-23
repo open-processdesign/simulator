@@ -265,6 +265,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — accepted (maintainer requested the databases, 23 Dec 2026)
 
+**D118 · 2026-12-23 · The packed height comes from mass transfer after the column is solved (T159J).** The column keeps its ideal stages; the hydraulics tool turns each into a height with Onda's film coefficients and the slope of the equilibrium line. A full rate-based solver needs film equations for every component and stage, and its answer would still rest on the same correlation, so it stays open as T159J2. Diffusion coefficients are estimated (Fuller; Wilke–Chang with Vignes) for a light and a heavy component, because Onda's correlation is for one pair. Published distillation tests with 25 mm Pall rings gave about twice the calculated height for methanol and ethanol, so the tool asks for a margin and applies no hidden factor. — accepted
+
 **D121 · 2026-12-23 · Estimated parameters of NRTL, Wilson and UNIQUAC (T181).** A pair missing from the model's ChemSep table is no longer treated as ideal when something better is known. The parameters are fitted to ln γ of the pair from, in this order: another ChemSep table (NRTL, Wilson, UNIQUAC), modified UNIFAC (Dortmund), UNIFAC. All of it comes with `thermo`; nothing was copied from a proprietary bank. The three tables cover 738 pairs; about 396,000 pairs of the component index now have a value.
 - Every estimate carries the source `estimated` and names its origin, and the run adds one note that lists the pairs. Database, literature and fitted values always come first.
 - The fit uses one temperature, the mean of both boiling points, kept between 25 and 150 °C. b_ij is fitted, a_ij stays 0.

@@ -872,6 +872,12 @@ Template:
 - Tests: Nitrogen solubility in five solvents, SRK against Peng–Robinson, gaps in the parameter table, sources in the rows.
 - Next / blockers: T181.
 
+## 2026-12-23 — Claude — T159J
+
+- Done: `opd_engine/mass_transfer.py`; the hydraulics tool can take the height of a packing from mass transfer (D118).
+- Tests: Film coefficients by hand, diffusion coefficients against measured ones, measured HETP of methanol and ethanol, height of the example column.
+- Next / blockers: T159J2 (rate-based solver).
+
 ## 2026-12-23 — Claude — T181
 
 - Done: Estimated NRTL, Wilson and UNIQUAC parameters for pairs without a table entry (D121), from the other ChemSep tables, Dortmund UNIFAC or UNIFAC. Marked in the Thermodynamics table and in one run note.

@@ -493,5 +493,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Ramps (T237): an input moves linearly, and the step integration stays exact because the inflow slope is taken from the end of each step and recomputed where a ramp ends.
 - Response measures (T238): largest change, integral of the absolute error (from the setpoint where the result is controlled, otherwise from the end value), overshoot past the end value and settling within 2 % of the change after the last change ends.
 - T239: the curves can be saved as CSV; live plotting during the run is left open because the worker answers only at the end.
+**D157 · 2026-12-23 · Sieve tray layout (T211).** The tray answer of the hydraulics tool now gives the layout of one tray, after Sinnott, *Chemical Engineering Design*, ch. 11:
+- Segmental downcomers of the chosen share of the section. The weir is the chord of that segment, (θ − sin θ)/2π = A_d/A_c, and the downcomer width is the segment's height, (D/2)(1 − cos θ/2).
+- Active area A_c − 2A_d; a calming zone (default 50 mm) along each weir is not perforated. Holes sit on a triangular pitch, A_h/A_p = 0.907 (d_h/l_p)²; a pitch outside 2.5–5 hole diameters is a warning.
+- Downcomer residence time A_d h_bc ρ_L / L_w, with h_bc the clear liquid backup of each stage; below 3 s is a warning.
+- Hole count from the hole area and diameter, rounded down. Liquid load is the largest liquid volume flow per metre of weir.
 
 — Claude, 23 Dec 2026

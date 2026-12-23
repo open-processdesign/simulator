@@ -1197,3 +1197,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: sensor lag and dead time, actuator lag and rate limit, feedforward, cascade and split range for the controllers of the dynamic flowsheet; ramped changes for start-up and shut-down; response measures; CSV export of the curves (D155).
 - Tests: the measured value against a hand-made dead time and filter, feedforward exactly, the rate limit, a cascade holding the outlet temperature, a split range that opens the second heater only after the first is full, a ramp into a vessel against the analytic response, settling time and IAE of a first-order lag; the request in SI units and the response table and export in the app.
 - Next / blockers: T239 live plots need progress events from the worker.
+## 2026-12-23 — Claude — T211
+- Done: tray layout in the hydraulics tool (areas, weir and downcomer chord, calming zone, triangular hole pitch, hole count, downcomer residence); two new warnings (D157).
+- Tests: `engine/tests/test_hydraulics.py` (layout by hand and in the tray answer), `web/src/analysis/hydraulics.test.tsx`.
+- PR: agent/T211-tray-layout.
+- Next / blockers: none.

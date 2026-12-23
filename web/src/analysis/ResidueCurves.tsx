@@ -1,15 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
-import type { AnalysisResult, Column } from "@/engine/bootstrap";
+import type { AnalysisResult } from "@/engine/bootstrap";
 import { formatNumber } from "@/lib/format";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { TernaryChart, type TernaryPath } from "./charts";
-import { Card, Choice, ToolLayout, useCalculation } from "./shared";
-
-const rows = (columns: Record<string, Column>, names: string[]) =>
-  columns[names[0]].values.map((_, k) => names.map((n) => columns[n].values[k] ?? 0));
+import { Card, Choice, ToolLayout, rowsOf, useCalculation } from "./shared";
 
 /** Residue curve map of three components with azeotropes, boundaries and the two-liquid region. */
 export function ResidueCurves() {
@@ -41,7 +38,7 @@ function ResidueMap({ result, ids, names }: { result: AnalysisResult; ids: strin
   const units = useUnits();
   const lang = i18n.resolvedLanguage;
   const T = (v: number) => `${formatNumber(units.toDisplay("temperature", v), lang, 1)} ${units.unit("temperature")}`;
-  const phases = (result.boiling_tie_lines ?? []).map((c) => [1, 2].map((p) => rows(c, ids.map((id) => `x${p}_${id}`))));
+  const phases = (result.boiling_tie_lines ?? []).map((c) => [1, 2].map((p) => rowsOf(c, ids.map((id) => `x${p}_${id}`))));
   const ties: TernaryPath[] = phases.flatMap(([a, b]) => a.map((x, k) => ({ points: [x, b[k]], kind: "tie" as const })).filter((_, k) => k % 5 === 0));
   const points = result.singular_points ?? [];
   const x = (p: (typeof points)[number]) => ids.map((id) => p.composition[id].value);
@@ -49,7 +46,7 @@ function ResidueMap({ result, ids, names }: { result: AnalysisResult; ids: strin
     <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-start">
       <Card>
         <TernaryChart title={t("analysis.residue.title")} names={names} region={phases.map(([a, b]) => [...a, ...[...b].reverse()])}
-          paths={[...ties, ...(result.curves ?? []).map((c) => ({ kind: c.kind, points: rows(c.columns, ids.map((id) => `x_${id}`)) }))]}
+          paths={[...ties, ...(result.curves ?? []).map((c) => ({ kind: c.kind, points: rowsOf(c.columns, ids.map((id) => `x_${id}`)) }))]}
           marks={points.map((p) => ({ x: x(p), kind: p.type, label: T(p.temperature.value) }))} />
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           <li className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-[var(--opd-series-1)]" />{t("analysis.residue.curve")}</li>

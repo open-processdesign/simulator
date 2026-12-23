@@ -83,6 +83,14 @@ export function downloadText(text: string, fileName: string, type = "text/csv;ch
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
+/** Tables below each other, with the separator and decimal mark of the language. */
+export function tableCsv(tables: { headers: string[]; rows: (number | null)[][] }[], lang: string | undefined): string {
+  const [sep, decimal] = lang === "tr" ? [";", ","] as const : [",", "."] as const;
+  const blocks = tables.map(({ headers, rows }) =>
+    [headers.map((h) => cell(h, sep)), ...rows.map((row) => row.map((v) => num(v ?? undefined, decimal)))].map((r) => r.join(sep)).join("\r\n"));
+  return "\ufeff" + blocks.join("\r\n\r\n") + "\r\n";
+}
+
 /** Download the last run as CSV in the current language and unit set. */
 export function downloadCsv(doc: Flowsheet, results: RunResults, t: TFunction,
   units: Pick<CsvOptions, "unit" | "toDisplay">, lang: string | undefined): void {

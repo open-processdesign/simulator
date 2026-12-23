@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { AnalysisResult, Calculation, Column } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
 import { formatNumber } from "@/lib/format";
+import { DataTables } from "./DataTable";
 import { IssueList } from "@/results/IssueList";
 import { useUnits } from "@/units/UnitSetProvider";
 
@@ -35,6 +36,10 @@ export function pointsOf(x: Column, y: Column, showX = same, showY = same): [num
   });
 }
 
+/** Compositions, one row per point, from the named columns. */
+export const rowsOf = (columns: Record<string, Column>, names: string[]) =>
+  columns[names[0]].values.map((_, k) => names.map((n) => columns[n].values[k] ?? 0));
+
 /** Inputs on the left, the answer on the right. */
 export function ToolLayout({ inputs, outcome, ready, onRun, blocked, children }: {
   inputs: ReactNode; outcome: Outcome; ready: boolean; onRun: () => void; blocked?: string; children: (result: AnalysisResult) => ReactNode;
@@ -56,6 +61,7 @@ export function ToolLayout({ inputs, outcome, ready, onRun, blocked, children }:
           <>
             {outcome.result.issues.length > 0 && <IssueList issues={outcome.result.issues} />}
             {outcome.result.ok && children(outcome.result)}
+            {outcome.result.ok && <DataTables result={outcome.result} />}
           </>
         )}
       </section>

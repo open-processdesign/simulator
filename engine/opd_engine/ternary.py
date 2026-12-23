@@ -11,7 +11,9 @@ A region that touches no edge (an island) is not found. Extraction stages follow
 (countercurrent, equilibrium stages): balances with the constant net flow, tie lines for equilibrium.
 
 Residue curves (Doherty and Perkins, Chem. Eng. Sci. 33 (1978) 281): dx/dξ = x − y at the boiling
-point of one liquid with an ideal vapour. Azeotropes and pure components are classified from the
+point with an ideal vapour. Where the liquid splits, x is the overall liquid and y the vapour in
+equilibrium with both phases. At fixed pressure these boiling tie lines form one family, followed
+like the liquid–liquid ones with the temperature as a further unknown. Azeotropes and pure components are classified from the
 eigenvalues there; the count is checked with the topological relation 2N₃ − 2S₃ + N₂ − S₂ + N₁ = 2.
 """
 
@@ -27,6 +29,7 @@ from .adapters.reference import _Thermo
 from .diagrams import DiagramError, _column, _issue, _number, _subset
 from .models import Flowsheet
 
+_T_SCALE = 100.0  # K; makes a temperature step comparable with a composition step
 _SPLITTING = ("NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND")
 _TRACE = 1e-12
 _STEP, _MIN_STEP, _NEAR_PLAIT = 0.02, 1e-6, 0.02
@@ -55,13 +58,16 @@ class _Mixture:
         z = np.maximum(np.asarray(x, dtype=float), _TRACE)
         return np.array(self.model.to_T_xs(T, [float(v) for v in z / z.sum()]).gammas())
 
+    def saturation(self, T: float) -> np.ndarray:
+        return np.array([vp.T_dependent_property(T) for vp in self.vapor_pressures])
+
     def boil(self, x: Any, P: float, guess: float) -> tuple[float, np.ndarray]:
         """Bubble temperature and K values, K_i = γ_i Psat_i / P; Newton on ln ΣKx."""
         x = np.maximum(np.asarray(x, dtype=float), 0.0)
         x = x / x.sum()
 
         def K(T: float) -> np.ndarray:
-            return self.gammas(T, x) * np.array([vp.T_dependent_property(T) for vp in self.vapor_pressures]) / P
+            return self.gammas(T, x) * self.saturation(T) / P
 
         T = guess
         for _ in range(50):
@@ -107,17 +113,24 @@ def _binary_split(mix: _Mixture, T: float, i: int, j: int) -> tuple[float, float
     return (low, high) if status == 1 and high - low > 1e-3 else None
 
 
-def _trace(mix: _Mixture, T: float, i: int, j: int, split: tuple[float, float]) -> tuple[list[np.ndarray], list[float] | None, int | None]:
-    """Tie lines [x', x''] from the edge i–j, the plait point, and the component absent at the far edge."""
-    third = 3 - i - j
+def _trace(mix: _Mixture, T: float, i: int, j: int, split: tuple[float, float],
+           P: float | None = None) -> tuple[list[np.ndarray], list[float] | None, int | None]:
+    """Tie lines [x', x''] from the edge i–j, the plait point, and the component absent at the far edge.
+
+    At a given P the lines are those of the boiling liquid: `T` is then only the temperature of the
+    first line, and each line ends with its own T / _T_SCALE.
+    """
+    third, size = 3 - i - j, 6 if P is None else 7
 
     def residual(v: np.ndarray) -> np.ndarray:
-        a, b = v[:3], v[3:]
-        return np.concatenate([a * mix.gammas(T, a) - b * mix.gammas(T, b), [a.sum() - 1, b.sum() - 1]])
+        a, b, t = v[:3], v[3:6], T if P is None else v[6] * _T_SCALE
+        activity = a * mix.gammas(t, a)
+        equal = [activity - b * mix.gammas(t, b), [a.sum() - 1, b.sum() - 1]]
+        return np.concatenate(equal if P is None else [*equal, [activity @ mix.saturation(t) / P - 1]])
 
     def jacobian(v: np.ndarray) -> np.ndarray:
         columns = []
-        for k in range(6):
+        for k in range(size):
             h = 1e-7 * max(1e-2, abs(v[k]))
             up, down = v.copy(), v.copy()
             up[k] += h
@@ -146,11 +159,12 @@ def _trace(mix: _Mixture, T: float, i: int, j: int, split: tuple[float, float]) 
         return None
 
     def gap(v: np.ndarray) -> float:
-        return float(np.linalg.norm(v[:3] - v[3:]))
+        return float(np.linalg.norm(v[:3] - v[3:6]))
 
-    v = np.zeros(6)
+    v = np.zeros(size)
     v[[i, 3 + i]], v[[j, 3 + j]] = split, (1 - split[0], 1 - split[1])
-    direction = np.zeros(6)
+    v[6:] = T / _T_SCALE
+    direction = np.zeros(size)
     direction[[third, 3 + third]] = 1.0
     points, step = [v], _STEP
     direction = tangent(v, direction)
@@ -160,7 +174,7 @@ def _trace(mix: _Mixture, T: float, i: int, j: int, split: tuple[float, float]) 
             low = [k for k in range(3) if min(new[k], new[3 + k]) < 0]
             if low:  # crossed another edge: finish on it
                 k = min(low, key=lambda c: min(new[c], new[3 + c]))
-                row = np.zeros(6)
+                row = np.zeros(size)
                 row[k] = 1.0
                 share = v[k] / (v[k] - new[k]) if v[k] != new[k] else 0.0
                 last = correct(v + share * (new - v), row, 0.0)
@@ -168,7 +182,7 @@ def _trace(mix: _Mixture, T: float, i: int, j: int, split: tuple[float, float]) 
                     return points + [np.maximum(last, 0.0)], None, k
                 new = None
         # Close to the plait point Newton can fall on the trivial solution x' = x''.
-        if new is None or gap(new) < 0.5 * gap(v) or (new[:3] - new[3:]) @ (v[:3] - v[3:]) <= 0:
+        if new is None or gap(new) < 0.5 * gap(v) or (new[:3] - new[3:6]) @ (v[:3] - v[3:6]) <= 0:
             step /= 2
             if step < _MIN_STEP:
                 break
@@ -184,7 +198,7 @@ def _trace(mix: _Mixture, T: float, i: int, j: int, split: tuple[float, float]) 
     # The midpoint is linear in the squared tie-line length near a critical point.
     a, b = points[-2], points[-1]
     da, db = gap(a) ** 2, gap(b) ** 2
-    ma, mb = (a[:3] + a[3:]) / 2, (b[:3] + b[3:]) / 2
+    ma, mb = (a[:3] + a[3:6]) / 2, (b[:3] + b[3:6]) / 2
     return points, [float(c) for c in mb - (ma - mb) * db / (da - db)], None
 
 
@@ -208,7 +222,7 @@ def lle(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
         plaits.append(None if plait is None else {cid: {"value": x, "unit": "1"} for cid, x in zip(mix.ids, plait)})
     if request.get("pressure") is not None:
         P = _number(request, "pressure")
-        sat = np.array([vp.T_dependent_property(T) for vp in mix.vapor_pressures])
+        sat = mix.saturation(T)
         if any(float(v[:3] * mix.gammas(T, v[:3]) @ sat) > P for _, points in regions for v in points):
             issues.append(_issue(Severity.WARNING, "ternary_boiling"))
     rows = [(k, v) for k, (_, points) in enumerate(regions) for v in points]
@@ -321,6 +335,78 @@ def _extraction(ids: list[str], regions: list[tuple[int, list[np.ndarray]]], dat
 # --------------------------------------------------------------------- residue curves
 
 
+class _BoilingRegion:
+    """The overall compositions that boil as two liquids, as a smooth family of tie lines."""
+
+    def __init__(self, mix: _Mixture, P: float, i: int, j: int, middle: float) -> None:
+        from scipy.interpolate import CubicSpline
+
+        self.points: list[np.ndarray] = []
+        self.complete, self.absent = True, None
+        T = middle
+        for _ in range(50):
+            split = _binary_split(mix, T, i, j)
+            if split is None:
+                return
+            x = np.zeros(3)
+            x[i], x[j] = split[0], 1 - split[0]
+            new, _ = mix.boil(x, P, T)
+            if abs(new - T) < 1e-9 * T:
+                break
+            T = new
+        self.points, plait, self.absent = _trace(mix, new, i, j, split, P)
+        self.complete = (plait is not None or self.absent is not None) and len(self.points) > 3
+        v = np.array(self.points)
+        if len(v) < 4:
+            self.points = []
+            return
+        vapor = np.array([p[:3] * mix.gammas(p[6] * _T_SCALE, p[:3]) * mix.saturation(p[6] * _T_SCALE) / P for p in v])
+        self.length = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(v, axis=0), axis=1))])
+        self.knots = v
+        self.edges = [(3 - i - j, 0.0)] + ([(self.absent, self.length[-1])] if self.absent is not None else [])
+        self.line = CubicSpline(self.length, np.hstack([v, vapor]))  # x', x'', T, y
+
+    def _offset(self, x: np.ndarray, v: np.ndarray) -> np.ndarray:
+        """Signed distance measure of x from the tie line(s) v; zero on the line."""
+        a, d = v[..., :2], v[..., 3:5] - v[..., :2]
+        return d[..., 0] * (x[..., 1] - a[..., 1]) - d[..., 1] * (x[..., 0] - a[..., 0])
+
+    def boil(self, x: np.ndarray) -> tuple[float, np.ndarray] | None:
+        """Temperature and vapour if x lies on one of the tie lines."""
+        from scipy.optimize import brentq
+
+        if not self.points:
+            return None
+        side = self._offset(x, self.knots)
+        # A binary mixture lies on the line along its edge, whatever the rounding errors say.
+        candidates = [s for absent, s in self.edges if x[absent] < 1e-12]
+        for k in np.nonzero(side[:-1] * side[1:] <= 0)[0]:
+            f = lambda s: float(self._offset(x, self.line(s)))
+            low, high = self.length[k], self.length[k + 1]
+            candidates.append(brentq(f, low, high, xtol=1e-12) if f(low) * f(high) < 0 else low if abs(side[k]) < abs(side[k + 1]) else high)
+        for s in candidates:
+            v = self.line(s)
+            d = v[3:6] - v[:3]
+            if 0 <= (x - v[:3]) @ d / (d @ d) <= 1:
+                return float(v[6] * _T_SCALE), v[7:]
+        return None
+
+    def azeotropes(self) -> list[np.ndarray]:
+        """Vapour compositions that lie on their own tie line, strictly between the two liquids."""
+        def between(s: float) -> np.ndarray | None:
+            v = self.line(s)
+            d = v[3:6] - v[:3]
+            return v[7:] / v[7:].sum() if 0 < (v[7:] - v[:3]) @ d / (d @ d) < 1 else None
+
+        def offset(s: float) -> float:
+            v = self.line(s)
+            return float(self._offset(v[7:], v))
+
+        # On an edge of the triangle every composition is in line; inside, look for a change of side.
+        inside = _sign_changes(offset, np.linspace(self.length[1] * 1e-3, self.length[-1] * (1 - 1e-6), 200))
+        return [np.where(y > 1e-9, y, 0.0) for y in map(between, [*(s for _, s in self.edges), *inside]) if y is not None]
+
+
 def residue_curves(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
     from scipy.integrate import solve_ivp
 
@@ -347,23 +433,45 @@ def residue_curves(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
     def boil(x: Any) -> tuple[float, np.ndarray]:
         return mix.boil(x, P, middle)
 
+    regions: list[_BoilingRegion] = []
+    for i, j in ((0, 1), (0, 2), (1, 2)) if fs.thermo.package in _SPLITTING else ():
+        if any(region.absent == 3 - i - j for region in regions):
+            continue  # already reached from another edge
+        region = _BoilingRegion(mix, P, i, j, middle)
+        if region.points:
+            regions.append(region)
+        if not region.complete:
+            issues.append(_issue(Severity.WARNING, "ternary_incomplete"))
+
+    def equilibrium(x: np.ndarray) -> tuple[float, np.ndarray]:
+        """Boiling point and vapour of the overall liquid x, with one or two liquid phases."""
+        for region in regions:
+            found = region.boil(x)
+            if found is not None:
+                return found
+        T, K = boil(x)
+        return T, K * x
+
     def drift(x: np.ndarray) -> np.ndarray:
         x = np.maximum(x, 0.0)
-        return x * (1 - boil(x)[1])
+        total = x.sum()  # kept constant by this form, so that rounding errors do not grow
+        return x - total * equilibrium(x / total)[1]
+
+    def stable(x: np.ndarray) -> bool:
+        return all(region.boil(x) is None for region in regions)
 
     # Singular points: pure components, binary azeotropes, ternary azeotropes.
     points: list[dict[str, Any]] = []
 
-    def add(x: np.ndarray, T: float, eigenvalues: list[float]) -> None:
+    def add(x: np.ndarray, T: float, eigenvalues: list[float], liquids: int = 1) -> None:
         present = [k for k in range(3) if x[k] > 0]
         kind = ("stable_node" if max(eigenvalues) < 0 else "unstable_node" if min(eigenvalues) > 0 else "saddle")
-        points.append({"x": x, "T": T, "size": len(present), "kind": kind, "eigenvalues": eigenvalues})
+        points.append({"x": x, "T": T, "size": len(present), "kind": kind, "eigenvalues": eigenvalues, "liquids": liquids})
 
     for k in range(3):
         x = np.eye(3)[k]
         K = boil(x)[1]
         add(x, pure[k], [float(1 - K[o]) for o in range(3) if o != k])
-    two_liquids = False
     for i, j in ((0, 1), (0, 2), (1, 2)):
         def edge(w: float) -> np.ndarray:
             x = np.zeros(3)
@@ -374,25 +482,32 @@ def residue_curves(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
             K = boil(edge(w))[1]
             return math.log(K[i] / K[j])
 
-        split = _binary_split(mix, boil(edge(0.5))[0], i, j) if fs.thermo.package in _SPLITTING else None
-        two_liquids = two_liquids or split is not None
         for w in _sign_changes(difference, np.linspace(1e-6, 1 - 1e-6, 101)):
-            if split and split[0] < w < split[1]:
+            if not stable(edge(w)):
                 continue  # one liquid of this composition is not stable
             x, h = edge(w), 1e-5
             T, K = boil(x)
             along = (drift(edge(w + h))[i] - drift(edge(w - h))[i]) / (2 * h)
             add(x, T, [float(along), float(1 - K[3 - i - j])])
-    for x in _ternary_azeotropes(boil):
-        T, _ = boil(x)
-        h, basis = 1e-5, np.array([[1.0, 0.0, -1.0], [0.0, 1.0, -1.0]])
-        J = np.array([(drift(x + h * b) - drift(x - h * b))[:2] / (2 * h) for b in basis]).T
-        add(x, T, sorted(float(v.real) for v in np.linalg.eigvals(J)))
-    if two_liquids:
-        issues.append(_issue(Severity.WARNING, "diagram_two_liquids"))
+
+    basis = np.array([[1.0, 0.0, -1.0], [0.0, 1.0, -1.0]])
+
+    def jacobian(x: np.ndarray, h: float = 1e-5) -> np.ndarray:
+        return np.array([(drift(x + h * b) - drift(x - h * b))[:2] / (2 * h) for b in basis]).T
+
+    for x in filter(stable, _ternary_azeotropes(boil)):
+        add(x, boil(x)[0], sorted(float(v.real) for v in np.linalg.eigvals(jacobian(x))))
+    for region in regions:
+        for x in region.azeotropes():
+            T = equilibrium(x)[0]
+            if x.min() > 0:
+                add(x, T, sorted(float(v.real) for v in np.linalg.eigvals(jacobian(x))), 2)
+            else:  # the vapour does not change along the edge, so that eigenvalue is 1
+                h, third = 1e-5, np.eye(3)[int(np.argmin(x))]
+                add(x, T, [1.0, float(drift(x * (1 - h) + h * third) @ third) / h], 2)
     count = lambda size, kinds: sum(p["size"] == size and (p["kind"] != "saddle") == (kinds == "node") for p in points)
     consistent = 2 * (count(3, "node") - count(3, "saddle")) + count(2, "node") - count(2, "saddle") + count(1, "node") == 2
-    if not consistent and not two_liquids:
+    if not consistent:
         issues.append(_issue(Severity.WARNING, "ternary_topology"))
 
     def follow(x0: np.ndarray, sign: float) -> list[np.ndarray]:
@@ -412,7 +527,7 @@ def residue_curves(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
     def emit(kind: str, path: list[np.ndarray]) -> None:
         curves.append({"kind": kind, "columns": {
             **{f"x_{cid}": _column("1", [float(x[k]) for x in path]) for k, cid in enumerate(ids)},
-            "temperature": _column("K", [boil(x)[0] for x in path])}})
+            "temperature": _column("K", [equilibrium(x)[0] for x in path])}})
 
     for start in starts:
         x0 = np.array(start, dtype=float)
@@ -426,9 +541,7 @@ def residue_curves(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
             x0 = p["x"] * (1 - 1e-3) + 1e-3 * np.eye(3)[absent]
             directions = [(x0, 1.0 if p["eigenvalues"][1] > 0 else -1.0)]
         else:
-            h, basis = 1e-5, np.array([[1.0, 0.0, -1.0], [0.0, 1.0, -1.0]])
-            J = np.array([(drift(p["x"] + h * b) - drift(p["x"] - h * b))[:2] / (2 * h) for b in basis]).T
-            values, vectors = np.linalg.eig(J)
+            values, vectors = np.linalg.eig(jacobian(p["x"]))
             directions = [(p["x"] + s * 1e-3 * (vectors[:, k].real @ basis), 1.0 if values[k].real > 0 else -1.0)
                           for k in range(2) for s in (1, -1)]
         for x0, sign in directions:
@@ -436,7 +549,11 @@ def residue_curves(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
             emit("boundary", path if sign > 0 else path[::-1])
     return {"columns": {}, "curves": curves, "singular_points": [
         {"composition": {cid: {"value": float(v), "unit": "1"} for cid, v in zip(ids, p["x"])},
-         "temperature": {"value": p["T"], "unit": "K"}, "type": p["kind"], "azeotrope": p["size"] > 1} for p in points],
+         "temperature": {"value": p["T"], "unit": "K"}, "type": p["kind"], "azeotrope": p["size"] > 1,
+         "liquid_phases": p["liquids"]} for p in points],
+        "boiling_tie_lines": [{
+            **{f"x{phase + 1}_{cid}": _column("1", [float(v[3 * phase + c]) for v in region.points]) for phase in (0, 1) for c, cid in enumerate(ids)},
+            "temperature": _column("K", [float(v[6] * _T_SCALE) for v in region.points])} for region in regions],
         "consistent": consistent, "issues": issues}
 
 

@@ -182,6 +182,16 @@ existing transport-property correlations for viscosity and thermal conductivity.
 
 Not checked against measurements: two-phase pressure drop and flow regime depend on the correlation, which can differ by a factor of two.
 
+## Pumps (T200, T201; `engine/tests/test_pumps.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Curve passes through its points; a falling curve stays falling | Fritsch and Carlson (1980) | 1e-12 |
+| Affinity laws for speed | Q ∝ n, H ∝ n² | 1e-12 |
+| Operating point on a flat system at a data point | the data point | 1e-9 |
+| Operating point with line friction | Darcy–Weisbach with Swamee–Jain by hand | 0.5 % |
+| NPSH available | (P − P_vap)/(ρg) + z; water at 25 °C, P_vap ≈ 3.17 kPa | 1e-12 (formula), 1 % (P_vap) |
+
 ## Liquid–liquid and three-phase separation
 
 The reference engine uses [thermo FlashVLN](https://thermo.readthedocs.io/thermo.flash.html#thermo.flash.FlashVLN)

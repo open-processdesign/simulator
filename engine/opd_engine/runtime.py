@@ -231,6 +231,18 @@ def piping_json(doc_json: str, request_json: str) -> str:
     return json.dumps(piping(json.loads(doc_json), json.loads(request_json)))
 
 
+def pumps(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Operating point of a pump on a system curve for a solved liquid stream (see pumps.py)."""
+    from . import pumps as module
+
+    result = module.pumps(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def pumps_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(pumps(json.loads(doc_json), json.loads(request_json)))
+
+
 def heat_equipment(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Air cooler or fired heater for a heater of a solved document (see heat_equipment.py)."""
     from . import heat_equipment as module

@@ -412,3 +412,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - API RP 14E's erosional velocity with C = 100 is a warning, not a limit.
 
 — Claude, 23 Dec 2026
+
+**D147 · 2026-12-23 · Pump curves and the operating point (T200, T201).** The Pump and system curve tool of the Analysis view takes a pump curve that the user enters or reads from a CSV file; no curves of real pumps are shipped until an open source for them is found (T300).
+- Head, efficiency and NPSH required are interpolated with monotone cubic Hermite splines (Fritsch and Carlson 1980): the curve passes through every point and a falling curve does not wiggle. Nothing is extrapolated beyond the points, so a system that the curve cannot reach gives no operating point instead of a guessed one.
+- Speed changes follow the affinity laws (Q ∝ n, H and NPSHr ∝ n², efficiency unchanged).
+- The system curve is static head, the pressure difference of the two vessels and the friction of one discharge line (single-phase Darcy–Weisbach, `piping.py`). All crossings are searched; with more than one, the one at the highest flow is reported with a warning.
+- NPSH available uses the bubble-point pressure of the stream as its vapour pressure. NPSHa below NPSHr is an error; a margin below 10 % or 0.6 m is a warning.
+
+— Claude, 23 Dec 2026

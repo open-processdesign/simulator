@@ -85,6 +85,7 @@ from thermo import (
     IdealGas,
     PRMIX,
     SRKMIX,
+    Wilson,
 )
 from thermo.interaction_parameters import IPDB
 
@@ -113,6 +114,9 @@ UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve
                         "component_splitter", "yield_reactor"})
 _YIELD_TOLERANCE = 1e-4  # rounding allowed in the sum of mass yields
 _GROUP_ACTIVITY_PACKAGES = frozenset({"UNIFAC", "UNIFAC_DORTMUND"})
+# Packages in which dissolved gases can follow Henry's law (`thermo.henry_components`, T147).
+_HENRY_PACKAGES = frozenset({"NRTL", "WILSON"})
+# Wilson is left out: the equation cannot describe two liquid phases (Wilson, 1964).
 _MULTIPHASE_PACKAGES = _GROUP_ACTIVITY_PACKAGES | {"NRTL", "UNIQUAC"}
 _MULTIPHASE_PORTS = {"decanter": ("light_liquid", "heavy_liquid"),
                      "three_phase_flash": ("vapor", "light_liquid", "heavy_liquid")}
@@ -123,7 +127,7 @@ _CONTACT_COLUMNS = {
     "liquid_liquid_extractor": (("light_liquid_in", "heavy_liquid_in"), ("light_liquid", "heavy_liquid")),
 }
 UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS)
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "IAPWS97"}) | _GROUP_ACTIVITY_PACKAGES
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | _GROUP_ACTIVITY_PACKAGES
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -242,6 +246,9 @@ class _Thermo:
         self._fs = fs
         self._pure: dict[int, _Thermo] = {}
         self._vln: FlashVLN | None = None
+        solutes = henry_solutes(fs)
+        self._henry = [c.id in solutes for c in fs.components]
+        self._gases: _Thermo | None = None  # for streams of Henry solutes without any solvent
         if any(c.petroleum is not None for c in fs.components):
             self.constants, self.props = petroleum_packages(fs.components)
         else:
@@ -267,6 +274,13 @@ class _Thermo:
             tau_bs, alphas = self._nrtl(fs, n)
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             model = NRTL(T=298.15, xs=[1.0 / n] * n, tau_bs=tau_bs, alpha_cs=alphas)
+            liquid = self._activity_liquid(model)
+        elif self.package == "WILSON":
+            # Modified Raoult with Wilson (J. Am. Chem. Soc. 86 (1964) 127),
+            # Λ_ij = exp(a_ij + b_ij / T); a_ij holds the liquid-volume ratio.
+            lambda_as, lambda_bs = self._wilson(fs, n)
+            gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
+            model = Wilson(T=298.15, xs=[1.0 / n] * n, lambda_as=lambda_as, lambda_bs=lambda_bs)
             liquid = self._activity_liquid(model)
         elif self.package == "UNIQUAC":
             # Modified Raoult with UNIQUAC (Abrams & Prausnitz, AIChE J. 21 (1975) 116),
@@ -319,8 +333,10 @@ class _Thermo:
             i, j = index[row["i"]], index[row["j"]]
             if row["name"] == "nrtl_b":
                 b[i][j] = row["value"]
-            else:
+            elif row["name"] == "nrtl_alpha":
                 alpha[i][j] = alpha[j][i] = row["value"]
+            else:  # Henry's law row
+                continue
             if row["source"] == "missing":
                 missing.add(frozenset((row["i"], row["j"])))
         for pair in sorted(missing, key=lambda p: sorted(index[x] for x in p)):
@@ -328,6 +344,40 @@ class _Thermo:
             self.issues.append(_issue(Severity.WARNING, "missing_binary_parameter", "thermo", None,
                                       i=i, j=j))
         return b, alpha
+
+    def _wilson(self, fs: Flowsheet, n: int) -> tuple[list[list[float]], list[list[float]]]:
+        """Wilson a_ij and b_ij (K) matrices; a pair without data is treated as ideal (warning)."""
+        index = {cid: k for k, cid in enumerate(self.ids)}
+        a, b = ([[0.0] * n for _ in range(n)] for _ in range(2))
+        missing: dict[tuple[int, int], None] = {}
+        for row in binary_parameter_table(fs):
+            i, j = index[row["i"]], index[row["j"]]
+            if row["name"] in ("wilson_a", "wilson_b"):
+                (a if row["name"] == "wilson_a" else b)[i][j] = row["value"]
+                if row["source"] == "missing":
+                    missing[(min(i, j), max(i, j))] = None
+        for i, j in missing:
+            self.issues.append(_issue(Severity.WARNING, "missing_binary_parameter", "thermo", None,
+                                      i=self.ids[i], j=self.ids[j]))
+        return a, b
+
+    def _henry_options(self) -> dict[str, Any]:
+        """Henry's law for the solutes: ln(H_ij / Pa) = a + b/T + c ln T + d T, solute i in
+        solvent j, averaged over the solvents with x_j as weights. K_i = γ_i H_i / P."""
+        if not any(self._henry):
+            return {}
+        n = len(self.ids)
+        index = {cid: k for k, cid in enumerate(self.ids)}
+        coeffs = {name: [[0.0] * n for _ in range(n)] for name in _HENRY_NAMES}
+        missing: dict[tuple[str, str], None] = {}
+        for row in _henry_rows(self._fs):
+            coeffs[row["name"]][index[row["i"]]][index[row["j"]]] = row["value"]
+            if row["source"] == "missing":
+                missing[(row["i"], row["j"])] = None
+        for i, j in missing:
+            self.issues.append(_issue(Severity.WARNING, "missing_henry_constant", "thermo", None, i=i, j=j))
+        return {"henry_components": self._henry, "henry_mode": "solvents_with_parameters",
+                **{f"{name}s": matrix for name, matrix in coeffs.items()}}
 
     def _activity_b(self, fs: Flowsheet, n: int) -> list[list[float]]:
         """b_ij matrix (K) for UNIQUAC; a pair without data gets b = 0 and a warning."""
@@ -363,6 +413,7 @@ class _Thermo:
             VolumeLiquids=self.props.VolumeLiquids,
             GibbsExcessModel=model,
             equilibrium_basis="Psat",  # K_i = γ_i Psat_i / P
+            **self._henry_options(),
         )
 
     def _unifac_model(self) -> UNIFAC:
@@ -395,6 +446,8 @@ class _Thermo:
             if len(nonzero) == 1:
                 return _PureResult(self._pure_thermo(nonzero[0]).flash_raw([1.0], **spec),
                                    nonzero[0], len(zs))
+            if any(self._henry) and all(self._henry[k] for k in nonzero):
+                return self._gas_thermo().flash_raw(zs, **spec)
             if self.package == "UNIQUAC" and len(nonzero) < len(zs):
                 # thermo's UNIQUAC divides by x_i: absent components get a trace (1e-12).
                 zs = [max(z, 1e-12) for z in zs]
@@ -479,9 +532,17 @@ class _Thermo:
             fs = self._fs
             self._pure[k] = _Thermo(fs.model_copy(update={
                 "components": [fs.components[k]],
-                "thermo": fs.thermo.model_copy(update={"binary_parameters": []}),
+                "thermo": fs.thermo.model_copy(update={"binary_parameters": [], "henry_components": []}),
             }))
         return self._pure[k]
+
+    def _gas_thermo(self) -> "_Thermo":
+        """Raoult's law for a mixture of Henry solutes only: there is no solvent to dissolve in.
+        Ideal gas on the same reference state, so enthalpies stay comparable."""
+        if self._gases is None:
+            self._gases = _Thermo(self._fs.model_copy(update={"thermo": self._fs.thermo.model_copy(
+                update={"package": "IDEAL", "binary_parameters": [], "henry_components": []})}))
+        return self._gases
 
     def _flash_PVF_bisect(self, zs: list[float], P: float, VF: float) -> Any:
         """P–VF flash by bisection on T between the bubble and dew points (PT flashes).
@@ -609,17 +670,108 @@ def _uniquac_rows(fs: Flowsheet) -> list[dict[str, Any]]:
     return rows
 
 
+_WILSON_TABLE = "ChemSep Wilson"
+
+
+def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
+    """Per pair: wilson_a and wilson_b (K) in both directions, Λ_ij = exp(a_ij + b_ij / T);
+    document → ChemSep → 0 ("missing")."""
+    given = {(p.name.lower(), p.i, p.j): (p.value, p.source) for p in fs.thermo.binary_parameters
+             if p.name.lower() in ("wilson_a", "wilson_b")}
+    rows = []
+    comps = fs.components
+    for m in range(len(comps)):
+        for n in range(m + 1, len(comps)):
+            pair = [comps[m], comps[n]]
+            cas = [c.cas for c in pair]
+            in_db = IPDB.has_ip_specific(_WILSON_TABLE, cas, "bij")
+            for name, key in (("wilson_a", "aij"), ("wilson_b", "bij")):
+                db = IPDB.get_ip_asymmetric_matrix(_WILSON_TABLE, cas, key) if in_db else None
+                for k, l in ((0, 1), (1, 0)):
+                    i, j = pair[k].id, pair[l].id
+                    if (name, i, j) in given:
+                        value, source = given[(name, i, j)]
+                    elif db is not None:
+                        value, source = float(db[k][l]), "database"
+                    else:
+                        value, source = 0.0, "missing"
+                    rows.append({"i": i, "j": j, "name": name, "value": value, "source": source})
+    return rows
+
+
+_HENRY_NAMES = ("henry_a", "henry_b", "henry_c", "henry_d")
+# ChemSep's correlations cover the widest temperature range; Sander's compilation (Atmos. Chem.
+# Phys. 15 (2015) 4399) follows, with single values at 298.15 K last.
+_HENRY_TABLES = ("ChemSep Henry", "Sander T dep", "Sander Const")
+# Some ChemSep entries are wrong by orders of magnitude (N2, H2, Ne, I2 and isopentane in water),
+# so an entry counts only if it agrees with Sander within this factor at 298.15 K.
+_HENRY_AGREEMENT = 1.5
+
+
+def _database_henry(cas_i: str, cas_j: str) -> list[float] | None:
+    """[a, b, c, d] of ln(H_ij / Pa) from the tables shipped with `thermo`, or None."""
+    found = {t: [float(IPDB.get_ip_asymmetric_matrix(t, [cas_i, cas_j], key)[0][1]) for key in "ABCD"]
+             for t in _HENRY_TABLES if IPDB.has_ip_specific(t, [cas_i, cas_j], "A")}
+    if not found:
+        return None
+    tables = list(found)
+    if tables[0] == "ChemSep Henry" and len(tables) > 1:
+        T = 298.15
+        ln_h = [a + b / T + c * math.log(T) + d * T for a, b, c, d in (found[t] for t in tables[:2])]
+        if abs(ln_h[0] - ln_h[1]) > math.log(_HENRY_AGREEMENT):
+            return found[tables[1]]
+    return found[tables[0]]
+
+
+def henry_solutes(fs: Flowsheet) -> set[str]:
+    return set(fs.thermo.henry_components) if fs.thermo.package in _HENRY_PACKAGES else set()
+
+
+def _henry_rows(fs: Flowsheet) -> list[dict[str, Any]]:
+    """Per solute i and solvent j: henry_a … henry_d of ln(H_ij / Pa) = a + b/T + c ln T + d T.
+    Document values replace the whole correlation of the pair (coefficients not given are 0)."""
+    solutes = henry_solutes(fs)
+    given: dict[tuple[str, str], dict[str, tuple[float, str]]] = {}
+    for p in fs.thermo.binary_parameters:
+        if p.name.lower() in _HENRY_NAMES:
+            given.setdefault((p.i, p.j), {})[p.name.lower()] = (p.value, p.source)
+    rows = []
+    for ci in (c for c in fs.components if c.id in solutes):
+        for cj in (c for c in fs.components if c.id not in solutes):
+            db = _database_henry(ci.cas, cj.cas)
+            user = given.get((ci.id, cj.id))
+            for k, name in enumerate(_HENRY_NAMES):
+                if user is not None:
+                    value, source = user.get(name, (0.0, next(iter(user.values()))[1]))
+                elif db is not None:
+                    value, source = db[k], "database"
+                else:
+                    value, source = 0.0, "missing"
+                rows.append({"i": ci.id, "j": cj.id, "name": name, "value": value, "source": source})
+    return rows
+
+
+def _with_henry(fs: Flowsheet, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Activity rows without the solutes' pairs (their γ is taken relative to Henry's law),
+    followed by the Henry rows."""
+    solutes = henry_solutes(fs)
+    return [r for r in rows if r["i"] not in solutes and r["j"] not in solutes] + _henry_rows(fs)
+
+
 def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
     """Binary parameters the engine will use, with where each comes from.
 
-    PR/SRK: one k_ij row per pair; NRTL: b_ij, b_ji and α_ij rows per pair (see `_nrtl_rows`).
+    PR/SRK: one k_ij row per pair; NRTL: b_ij, b_ji and α_ij rows per pair (see `_nrtl_rows`);
+    WILSON: a_ij and b_ij in both directions; Henry's law coefficients per solute and solvent.
     Order of precedence: a value in the document (its own `source`: user, literature, …),
     then the database, else a neutral value with source "missing". Empty for IDEAL.
     """
-    if fs.thermo.package in ("NRTL", "UNIQUAC") and any(c.petroleum is not None for c in fs.components):
+    if fs.thermo.package in ("NRTL", "WILSON", "UNIQUAC") and any(c.petroleum is not None for c in fs.components):
         return []
     if fs.thermo.package == "NRTL":
-        return _nrtl_rows(fs)
+        return _with_henry(fs, _nrtl_rows(fs))
+    if fs.thermo.package == "WILSON":
+        return _with_henry(fs, _wilson_rows(fs))
     if fs.thermo.package == "UNIQUAC":
         return _uniquac_rows(fs)
     if fs.thermo.package not in ("PR", "SRK"):
@@ -756,6 +908,10 @@ class ReferenceAdapter:
         if fs.thermo.package not in THERMO_PACKAGES:
             issues.append(_error("unsupported_thermo", "thermo", None,
                                  package=fs.thermo.package, engine=self.name))
+        rows = _henry_rows(fs) if henry_solutes(fs) and not petroleum else []
+        for cid in sorted(henry_solutes(fs)):
+            if len(fs.components) > 1 and all(r["source"] == "missing" for r in rows if r["i"] == cid):
+                issues.append(_error("no_henry_constant", "component", cid, component=cid))
         for u in fs.units:
             if u.type not in UNIT_TYPES:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,

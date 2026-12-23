@@ -155,6 +155,9 @@ class DwsimAdapter:
         if fs.thermo.package not in PACKAGES:
             issues.append(_issue("unsupported_thermo", "thermo", None,
                                  package=fs.thermo.package, engine=self.name))
+        if fs.thermo.henry_components and fs.thermo.package in ("NRTL", "WILSON"):
+            issues.append(_issue("unsupported_thermo", "thermo", None,
+                                 package=f"{fs.thermo.package} + Henry", engine=self.name))
         if fs.thermo.binary_parameters:
             issues.append(_issue("engine_ignores_binary_parameters", "thermo", None,
                                  engine=self.name))

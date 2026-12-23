@@ -32,7 +32,13 @@
       "required": ["package"],
       "additionalProperties": false,
       "properties": {
-        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"] },
+        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"] },
+        "henry_components": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true,
+          "description": "Dissolved gases that follow Henry's law (NRTL and WILSON; ignored by the other packages)"
+        },
         "binary_parameters": {
           "type": "array",
           "items": {

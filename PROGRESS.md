@@ -630,3 +630,9 @@ Template:
 - Done: Component splitter and yield reactor in the reference engine and the schema. They can be used in a flowsheet file; the app has no palette entry or editor for them yet (T145B).
 - Tests: Recoveries and closed balances, empty product, input errors, and ethane cracking yields against the conversion reactor at fixed temperature and fixed duty. 446 engine and 123 web tests pass.
 - Next / blockers: T145B waits for PR #124 and the maintainer's approval of the symbols. Next: T147 and T148.
+
+## 2026-12-23 — Claude — T147A
+
+- Done: Wilson property method in the engine and the app's method list. Henry's law for dissolved gases in the engine and the schema, without a control in the app yet (T147B).
+- Tests: Ethanol–water and acetone–chloroform azeotropes; O2, N2, CO2 and H2 solubility in water at 25 °C; heat of solution of CO2; a flash with dissolved oxygen.
+- Next / blockers: Next is T148. T147B, T145B, T140B, T141 and T142 change the look or the panels of PR #124.

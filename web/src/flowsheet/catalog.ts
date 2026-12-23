@@ -69,7 +69,8 @@ export const UNITS: UnitDef[] = [
       { key: "intercool_temperature", options: ["intercool_temperature"] }], available: true },
   { type: "pipe", category: "pressure", prefix: "L", inlets: ["in"], outlets: ["out"],
     groups: [{ key: "pipe_length", options: ["pipe_length"] }, { key: "pipe_diameter", options: ["pipe_diameter"] },
-      { key: "pipe_roughness", options: ["pipe_roughness"], optional: true }], available: true },
+      { key: "pipe_roughness", options: ["pipe_roughness"], optional: true },
+      { key: "pipe_elevation", options: ["pipe_elevation"], optional: true }], available: true },
   { type: "conversion_reactor", category: "reaction", prefix: "R", inlets: ["in"], outlets: ["out"],
     groups: [{ key: "reactor_thermal", options: ["temperature", "duty"] }, PRESSURE_OPTIONAL], available: true },
   { type: "shortcut_column", category: "separation", prefix: "T", inlets: ["in"], outlets: ["distillate", "bottoms"],
@@ -150,6 +151,7 @@ export const SPEC_UNITS: Record<string, string> = {
   pipe_length: "m",
   pipe_diameter: "m",
   pipe_roughness: "m",
+  pipe_elevation: "m",
   ua: "W/K",
 };
 

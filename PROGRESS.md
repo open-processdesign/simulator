@@ -1081,3 +1081,10 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: Broyden and Newton recycle methods beside Wegstein and direct substitution, a choice in the solution check, the number of loop passes in the converged message, and a comparison script that CI publishes (D144).
 - Tests: Secant step in one variable, a coupled linear map within 2m Broyden steps, one Newton step on a linear map, pivoting and a singular matrix, the same flash loop with every method, few iterations on a slow loop.
 - Next / blockers: step 6 of the order of work (T302, T303, T200, T201, T204–T206).
+
+## 2026-12-23 — Claude — T302, T303, T204, T206
+
+- Done: `piping.py` with steel pipe sizes, roughness and fitting tables; the *Pipe* unit for gas and two-phase flow with a rise and fittings; a Pipe line tool in the Analysis view (D146).
+- Tests: ASME sizes, the 2-K and 3-K formulas by hand, a water line against Swamee–Jain and ρgΔz, an ideal-gas line against the isothermal line equation, an isenthalpic flashing line, Beggs–Brill against `fluids`, running out of pressure, the tool's request and answer in the app.
+- Next / blockers: T200 and T201 (pump curves); T300 has no open data source yet, so curves are entered by the user.
+

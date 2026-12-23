@@ -21,6 +21,7 @@ import { ModelComparison } from "./ModelComparison";
 import { PhaseDiagram } from "./PhaseDiagram";
 import { PhaseEnvelope } from "./PhaseEnvelope";
 import { ProcessComparison } from "./ProcessComparison";
+import { ProfileComparison } from "./ProfileComparison";
 import { PropertyData } from "./PropertyData";
 import { RegressionTool } from "./RegressionTool";
 import { ResidueCurves } from "./ResidueCurves";
@@ -46,7 +47,7 @@ const GROUPS = [
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
-  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions } },
+  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison, profiles: ProfileComparison, revisions: Revisions } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint } },
   { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, safety_report: SafetyReport } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter } },

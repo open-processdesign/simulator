@@ -1092,7 +1092,7 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 
 - Done: Phone and tablet layout (D172); installable app that opens and calculates without internet (D173).
 - Tests: Phone layout by role, service worker on a stand-in for the browser's caches, results from kept compiled files in Pyodide. In Chromium: placing, moving and connecting units by touch, all views at 390 × 844, 844 × 390 and 820 × 1180; a run and a Word report with every server stopped. Not tried on a real iPhone or in Safari.
-- Next / blockers: Maintainer's approval of the look.
+- Next / blockers: Not tried on a real iPhone or in Safari.
 
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T243
 

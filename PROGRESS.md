@@ -908,6 +908,12 @@ Template:
 - Tests: Seven gases in water, nitrogen in five solvents, the estimate against a flash, wrong ChemSep entries, strong acids.
 - Next / blockers: T184. The panel that edits Henry components is T147B.
 
+## 2026-12-23 — Claude — T189–T321
+
+- Done: The maintainer's platform plan in TASKS.md and ROADMAP.md, from ChatGPT's PR #171. Rows that exist already are marked done or linked, and economics (T241–T250) is assigned to ChatGPT.
+- Tests: Documentation only; unique IDs, and every "exists" was looked up in the code or in TASKS.md.
+- Next / blockers: T315A (Claude); T241 (ChatGPT).
+
 ## 2026-12-23 — Claude — T184
 
 - Done: Formation data compared between seven sources; 75 enthalpies and 17 entropies corrected, about 410 missing entropies estimated (D124). Reactors warn if they use estimates.

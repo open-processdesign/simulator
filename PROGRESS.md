@@ -1254,3 +1254,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: equipment datasheets (D154): a Datasheets tool in the Report group prints one page per unit; each result card prints its own.
 - Tests: the content of a flash drum's datasheet in metric units, options, assumptions and messages, escaping, one page per unit, Turkish; the button on a result card.
 - Next / blockers: T214 (agitator power) and T215 (vacuum systems and ejectors) need sourced correlations; T208 and T211 extend existing models.
+## 2026-12-23 — Claude — T281, T282
+
+- Done: Equipment list and Line list in Results → Documents, with design margins and CSV export (D156).
+- Tests: the design margins by hand, the rows of a flash drum and its three streams, both sections and the export in the app.
+- Next / blockers: T283 (instrument list) needs instrument symbols (T272); T285 can then add these lists to the report.

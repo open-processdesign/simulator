@@ -49,6 +49,7 @@ Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; 
 - Komut çubuğundaki **CSV** sonuçları Excel için kaydeder (Türkçede `;` ve ondalık virgül).
 - **PDF** yazdırma penceresini bir raporla açar (proses, özellik yöntemi, motor ve sürümü, akış şeması çizimi, akım tablosu, ünite sonuçları, mesajlar); *PDF olarak kaydet*i seçin. **Word** aynı raporu lab veya tasarım raporunda düzenlemek için `.docx` olarak indirir. İkisi de geçerli dili ve birim setini kullanır.
 - **Föyler** her ünite için bir sayfa yazdırır: etiket, tür ve hizmet, giren ve çıkan her akımın koşulları, girdiğiniz şartnameler, hesaplanan değerler, SI birimlerinde seçenekler, esas ve varsayımlar (motor, özellik yöntemi, tasarım payı olmadığı, ünitenin mesajları) ve hazırlayan, kontrol eden, onaylayan için boş bir revizyon bloğu. Her sonuç kartında yalnızca o ünite için bir **Föy** düğmesi de vardır.
+- **Ekipman listesi** ve **Hat listesi** (Sonuçlar → Belgeler) her üniteyi ve her akımı işletme koşulları ile ve belirlediğiniz paylardan tasarım basıncı ve sıcaklığıyla listeler (varsayılan: gösterge basıncının %10'u ama en az 1 bar ve 25 K). Her liste CSV olarak kaydedilebilir.
 
 ### Ödevler (hoca modu)
 

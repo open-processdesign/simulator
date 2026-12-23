@@ -412,8 +412,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | T278 | Drawing notes, callouts and dimensions. | – | todo |
 | T279 | Three-dimensional equipment illustrations. | T168 | linked |
 | T280 | SVG, DXF and high-resolution drawing exports. | – | todo |
-| T281 | Equipment list with tags and design conditions. | – | todo |
-| T282 | Line list linked to streams and piping. | – | todo |
+| T281 | Equipment list with tags and design conditions. | – | done (Claude; D156) |
+| T282 | Line list linked to streams and piping. | – | done (Claude; D156) |
 | T283 | Instrument list linked to control devices. | T272 | todo |
 | T284 | Materials selection schedule with references. | T266 | todo |
 | T285 | Consolidated engineering design report. The report export exists (T132); add lists and calculations. | T132, T281–T284 | todo |

@@ -904,3 +904,48 @@ def test_compare_bad_input(request_changes, scenario_changes, target, field):
     assert params["target"] == target
     assert params.get("spec", params.get("option")) == field
     json.dumps(result, allow_nan=False)
+
+
+def test_the_app_gets_taxes_depreciation_and_minimum_price_in_one_answer():
+    """T243, T244, T248 in the app: the optional parts give the same numbers as the engine functions."""
+    import json
+
+    from opd_engine.runtime import cash_flow_json
+
+    request = {"fixed_capital": 100, "annual_revenue": 40, "fixed_opex": 10, "operating_years": 10,
+               "discount_rate": 0.1, "currency": "EUR"}
+    taxes = {"tax_rate": 0.25, "depreciation": {"method": "sum_of_years", "life": 5},
+             "financing": {"debt_share": 0.5, "interest_rate": 0.06, "term": 5}, "equity_discount_rate": 0.12}
+    selling = {"quantity": 1000, "quantity_unit": "t", "target_rate": 0.08, "view": "equity"}
+    answer = json.loads(cash_flow_json(json.dumps({**request, "taxes": taxes, "selling_price": selling})))
+    assert answer["ok"] is True
+    taxed = after_tax({**request, **taxes})
+    assert answer["after_tax"] == json.loads(json.dumps({k: taxed[k] for k in ("years", "project", "equity")}))
+    schedule = depreciation({**taxes["depreciation"], "basis": 100, "currency": "EUR"})
+    assert answer["depreciation"]["years"] == schedule["years"]
+    assert answer["depreciation"]["total"] == 100
+    # The minimum price uses the target rate, not the discount rates of the table.
+    inputs = {k: v for k, v in request.items() if k not in ("annual_revenue", "discount_rate")}
+    price = minimum_price({**inputs, **{k: v for k, v in taxes.items() if k != "equity_discount_rate"}, **selling})
+    assert answer["minimum_price"]["price"] == price["price"]
+    assert answer["minimum_price"]["price"]["unit"] == "EUR/t"
+    # Before tax, the price makes the year-0 NPV zero at the target rate: R = 10 + 100 / annuity factor.
+    plain = json.loads(cash_flow_json(json.dumps({**request, "selling_price": {"quantity": 1000, "target_rate": 0.1}})))
+    annuity = (1 - 1.1 ** -10) / 0.1
+    assert plain["minimum_price"]["annual_revenue"]["value"] == pytest.approx(10 + 100 / annuity, rel=1e-9)
+    assert "after_tax" not in plain
+
+
+@pytest.mark.parametrize("part", [{"taxes": {"tax_rate": 2, "depreciation": {"life": 5}}},
+                                  {"taxes": {"tax_rate": 0.2}},
+                                  {"selling_price": {"quantity": 0, "target_rate": 0.1}},
+                                  {"taxes": 3}])
+def test_the_app_reports_bad_tax_and_price_inputs(part):
+    import json
+
+    from opd_engine.runtime import cash_flow_json
+
+    request = {"fixed_capital": 100, "annual_revenue": 40, "operating_years": 10, "discount_rate": 0.1, **part}
+    answer = json.loads(cash_flow_json(json.dumps(request)))
+    assert answer["ok"] is False
+    assert answer["issues"][0]["severity"] == "error"

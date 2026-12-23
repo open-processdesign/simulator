@@ -444,3 +444,37 @@ At 101.3 kPa, Dortmund UNIFAC predicts the selected bubble points at glycol mass
 ### Countercurrent liquid–liquid extraction (T116C)
 
 At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL tie line as the decanter. In a separate Dortmund UNIFAC 1-butanol/water/ethanol case the light-liquid ethanol flow rises from 1.064 to 1.421 mol/s when three stages replace one. Component balances close within 4e-8 mol/s. The transfer is a model comparison. [IUPAC–NIST binary tie-line data](https://srdata.nist.gov/solubility/sol_detail.aspx?sysID=69_221)
+
+## Plate heat exchanger (T209; `engine/tests/test_plate_exchanger.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Friction factor at Re 500–9000, 30–65° | Martin (1996), Darcy form with 0.18, 0.36, 3.8 and 597/Re + 3.85 | 0.2 % |
+| Film coefficient, channel and port pressure drops | Nu = 0.122 Pr^1/3 (ξ Re² sin 2φ)^0.374, ξ L/d_h ρu²/2, 1.4 ρu²/2 by hand | 1e-12 |
+| Required UA of the toluene cooler | zoned UA of the solved exchanger | 0.1 % |
+| Fewest plates | one plate fewer fails the duty or the pressure drop | exact |
+## Cooling tower (T216; `engine/tests/test_cooling_tower.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Saturated humidity and enthalpy at 20, 25, 30 °C | ASHRAE Fundamentals ch. 1, table 2 | 0.6 % / 0.5 % |
+| Air takes up the heat of the water | G (h_out − h_in) = L c_p ΔT | 1e-12 |
+| Merkel number | CTI ATC-105 four-point Chebyshev sum | 1 % |
+| Evaporation | 0.085 % of the flow per °F of range (Perry's §12) | 15 % |
+| Largest L/G | operating line touches the saturation curve | 0.1 % |
+## Pressure vessel (T218; `engine/tests/test_pressure_vessel.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Shell and head thickness | ASME VIII-1 UG-27(c), UG-32(d) by hand | 1e-12 |
+| Allowed pressure of the unrounded thickness | equals the design pressure (inverse formulas) | 1e-6 |
+| Head surface and volume | 1.084 D², 0.931 D², 0.0809 D³, π D³/12, π D³/24 | 0.2 % |
+## Controller extensions and ramps (T232–T238; `engine/tests/test_dynamics.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Measured value with 20 s dead time and 30 s sensor lag | delay and exact first-order filter by hand | 1e-12 |
+| Feedforward only | u = u₀ + K_ff (d − d₀) | 1e-12 |
+| Ramp of the inflow into one vessel | F₀ + a (t − τ (1 − e^(−t/τ))), then the free lag | 1e-9 |
+| Settling time and IAE of a first-order lag | τ ln 50 and 0.5 F₀ [τ (1 − e^(−T/τ)) − T e^(−T/τ)] | 10 s / 0.2 % |
+

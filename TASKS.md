@@ -292,7 +292,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T195 | Gas hydrate equilibrium boundary and validity limits. | – | todo (ChatGPT) |
 | T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | todo (ChatGPT) |
 | T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | todo (ChatGPT) |
-| T198 | Binary diffusion coefficients with units and applicability ranges. | T309 | todo (ChatGPT) |
+| T198 | Binary diffusion coefficients with units and applicability ranges. Correlations only; measured data stay with T309. | T309 | done (Claude; D214) |
 | T199 | Compare property models on the same inputs with phase and duty differences. | T180, T181 | done (Claude) |
 
 ### Equipment and mechanical design
@@ -307,17 +307,17 @@ The maintainer put the model comparison before the Validation Center in his list
 | T205 | Solve connected pipe networks with pressure and flow constraints. | – | done (Claude; D148) |
 | T206 | Fitting losses for elbows, valves and connectors. | T303 | done (Claude; D146) |
 | T207 | Economic pipe diameter selection with energy and capital costs. | T205 | done (Claude; D148) |
-| T208 | Extend shell-and-tube design. Kern (T24) and film corrections for the ideal tube bank (T118) exist; add leakage and bypass details and vibration checks. | T24, T118 | todo (ChatGPT) |
-| T209 | Plate heat exchanger sizing and pressure loss. | – | todo (ChatGPT) |
+| T208 | Extend shell-and-tube design. Kern (T24) and film corrections for the ideal tube bank (T118) exist; add leakage and bypass details and vibration checks. | T24, T118 | done (Claude; D210) |
+| T209 | Plate heat exchanger sizing and pressure loss. | – | done (Claude; D151) |
 | T210 | Bring the air cooler of the Analysis view into the flowsheet as a unit. | T159D | todo (ChatGPT) |
-| T211 | Detailed tray geometry. Flooding, weeping, pressure drop and downcomer backup exist (T156). | T156 | todo (ChatGPT) |
+| T211 | Detailed tray geometry. Flooding, weeping, pressure drop and downcomer backup exist (T156). | T156 | done (Claude; D157) |
 | T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | todo (ChatGPT) |
 | T213 | Rate-based distillation and absorption. | T159J2 | linked |
 | T214 | Agitator power and motor sizing. | – | todo (ChatGPT) |
-| T215 | Vacuum systems and ejector performance. | – | todo (ChatGPT) |
-| T216 | Cooling tower heat and water balances. | – | todo (ChatGPT) |
+| T215 | Vacuum systems and ejector performance. Steam jet ejectors left out: they need vendor or HEI performance data. | – | done (Claude; D211) |
+| T216 | Cooling tower heat and water balances. | – | done (Claude; D152) |
 | T217 | Multiple-effect evaporators, one to ten effects, forward or backward feed. Vapour recompression would be a new task. | T157 | done |
-| T218 | Preliminary pressure vessel mechanical sizing with independent review. | – | todo (ChatGPT) |
+| T218 | Preliminary pressure vessel mechanical sizing with independent review. | – | done (Claude; D153) |
 | T219 | Generate equipment datasheets with assumptions and units. | – | todo (ChatGPT) |
 
 ### Reactions and reactors
@@ -327,13 +327,13 @@ The maintainer put the model comparison before the Validation Center in his list
 | T220 | Searchable reaction kinetic data and applicability ranges. | T297 | todo (ChatGPT) |
 | T221 | Langmuir–Hinshelwood rate laws (done in T148). What is left, benchmark parameter sets, is part of T220. | T148 | done |
 | T222 | Eley–Rideal kinetics with unit checks. | T148 | todo (ChatGPT) |
-| T223 | Catalyst activity decay over time. | T298 | todo (ChatGPT) |
+| T223 | Catalyst activity decay over time. Decay laws only; catalyst data stay with T298. | T298 | done (Claude; D215) |
 | T224 | Detailed packed-bed model including pressure loss and heat transfer. | – | todo (ChatGPT) |
 | T225 | Fluidised-bed reactor model. | – | todo (ChatGPT) |
 | T226 | Trickle-bed reactor with phase transfer. | – | todo (ChatGPT) |
 | T227 | Reactive distillation with coupled phase and reaction equilibrium. | T115 | todo (ChatGPT) |
 | T228 | Compare axial profiles across runs. Profiles of one PFR run exist (T17). | T17 | done (2026-12-23) |
-| T229 | Catalyst replacement and lifetime economics. | T223 | todo (ChatGPT) |
+| T229 | Catalyst replacement and lifetime economics. | T223 | done (Claude; D215) |
 
 ### Dynamics and control
 
@@ -341,14 +341,14 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T230 | Dynamic flowsheet solver with material and energy inventories. | T159F2 | linked |
 | T231 | PID controllers inside the dynamic flowsheet. The single control loop exists (T159F). | T159F2 | linked |
-| T232 | Cascade control with nested loops. | T231 | todo (ChatGPT) |
-| T233 | Feedforward control with measured disturbances. | T231 | todo (ChatGPT) |
-| T234 | Split-range control with actuator limits. | T231 | todo (ChatGPT) |
-| T235 | Dynamic control valves and actuator response. | T230 | todo (ChatGPT) |
-| T236 | Sensor response and measurement delays. | T230 | todo (ChatGPT) |
-| T237 | Startup and shutdown scenario simulation. | T230 | todo (ChatGPT) |
-| T238 | Disturbance scenarios and response metrics. | T230 | todo (ChatGPT) |
-| T239 | Live time-series plots and trend export. | T230 | todo |
+| T232 | Cascade control with nested loops. | T231 | done (Claude; D155) |
+| T233 | Feedforward control with measured disturbances. | T231 | done (Claude; D155) |
+| T234 | Split-range control with actuator limits. | T231 | done (Claude; D155) |
+| T235 | Dynamic control valves and actuator response. | T230 | done (Claude; D155) |
+| T236 | Sensor response and measurement delays. | T230 | done (Claude; D155) |
+| T237 | Startup and shutdown scenario simulation. | T230 | done (Claude; D155) |
+| T238 | Disturbance scenarios and response metrics. | T230 | done (Claude; D155) |
+| T239 | Live time-series plots and trend export. Trend export (CSV) is done (D155); live plots need progress events from the engine worker. | T230 | todo |
 | T240 | Controller tuning: SIMC, Ziegler–Nichols, Cohen–Coon, margins and step response of one loop. | T159F | done |
 
 ### Economics
@@ -357,8 +357,8 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T241 | Annual cash flow table with construction and operating periods. | T154 | done (2026-12-23) |
 | T242 | IRR, ROI and payback beside the existing NPV (T119), with documented conventions. | T241 | done (2026-12-23) |
-| T243 | Depreciation schedules and residual value. | T241 | done (engine; 2026-12-23) |
-| T244 | Tax and financing scenarios. | T243 | done (engine; 2026-12-23) |
+| T243 | Depreciation schedules and residual value. | T241 | done (2026-12-23) |
+| T244 | Tax and financing scenarios. | T243 | done (2026-12-23) |
 | T245 | Feed and product price records with currency and date. | T307 | todo (ChatGPT) |
 | T246 | Location factors by country and cost basis. | – | done (engine; 2026-12-23) |
 | T247 | Historical CEPCI input and licensed index series. | T307 | todo (ChatGPT) |
@@ -366,19 +366,23 @@ The maintainer put the model comparison before the Validation Center in his list
 | T249 | Break-even production and price analysis. | T241 | done (engine; 2026-12-23) |
 | T250 | Compare economic scenarios on a common basis. | T241 | done (engine; 2026-12-23) |
 
+| T248 | Minimum selling price for a target return. | T242 | done (2026-12-23) |
+| T249 | Break-even production and price analysis. | T241 | todo (ChatGPT) |
+| T250 | Compare economic scenarios on a common basis. | T241 | todo (ChatGPT) |
+
 ### Energy and sustainability
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T251 | Stream exergy and reference environment. | – | done (engine; 2026-12-23) |
-| T252 | Exergy destruction and losses by unit. | T251 | done (engine; 2026-12-23) |
+| T251 | Stream exergy and reference environment. | – | done (2026-12-23) |
+| T252 | Exergy destruction and losses by unit. | T251 | done (2026-12-23) |
 | T253 | Heat exchanger network synthesis from pinch targets. | T120 | todo (ChatGPT) |
 | T254 | Utility system optimisation. | T153, T155 | done (engine; 2026-12-23) |
 | T255 | Steam header and condensate network balances. | T153 | done (engine; 2026-12-23) |
-| T256 | Water pinch and reuse targets. | – | done (engine; 2026-12-23) |
+| T256 | Water pinch and reuse targets. One contaminant, fixed-load operations; regeneration and several contaminants are not covered. | – | done (Claude; D213) |
 | T257 | Carbon footprint beyond utility emissions: feeds, burned and vented streams, sharing between products. | T159I2 | done |
 | T258 | Impact categories other than climate change. Needs an open inventory database; the carbon footprint is T159I2. | T159I2, T308 | blocked |
-| T259 | E-factor and atom economy with boundary definitions. | – | done (engine; 2026-12-23) |
+| T259 | E-factor and atom economy with boundary definitions. | – | done (Claude; D158) |
 | T260 | Energy and material Sankey diagrams with balance residuals. | T146 | todo (ChatGPT) |
 
 ### Safety and environment
@@ -426,7 +430,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T289 | Homotopy and continuation for difficult cases. | T286 | todo (ChatGPT) |
 | T290 | Add Broyden and Newton to the recycle solver (Wegstein and direct substitution exist, T08) and compare all of them on common cases. | T08 | done (Claude; D144) |
 | T291 | Degrees-of-freedom checks and inconsistent specification reporting. | – | done (Claude) |
-| T292 | Measurement reconciliation with uncertainty and mass and energy constraints. | T146 | todo (ChatGPT) |
+| T292 | Measurement reconciliation with uncertainty and mass and energy constraints. | T146 | done (Claude; D212) |
 | T293 | Extend parameter estimation beyond binary VLE fits, first to kinetics. | T150 | todo (ChatGPT) |
 | T294 | Multi-objective optimisation with Pareto plots. The single-objective optimiser exists (T155). | T155 | todo (ChatGPT) |
 | T295 | Parallel execution of independent studies with deterministic results. | – | todo (ChatGPT) |
@@ -469,6 +473,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T319 | Python API and extension points for custom units. Needs the safety decision of T159K2. | T159K2 | linked |
 | T320 | Extend instructor tools (T131) with several assignments and class management; accounts would need a server (D011). | T131, T158 | done without accounts (2026-12-23) |
 | T321 | Digital twin pilot with read-only plant data mapping and timestamp handling. | – | todo (ChatGPT) |
+| T322 | **Ship to the site.** A skill with a checked script that takes finished work from a branch to the published site. | – | done (Claude) |
 
 ## Closed without implementation
 

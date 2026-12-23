@@ -24,7 +24,7 @@ Applies to Claude, ChatGPT and any other agent working on this repo. Humans deci
 ## 4. Branches and PRs
 - Never push to `main`. Branch name: `agent/<task-id>-<short-name>` (e.g. `agent/T05-flash-api`).
 - One PR per task. PR description: what changed, how it was tested, open risks.
-- `main` is protected: nothing merges without passing tests and human approval.
+- `main` is protected: nothing merges without passing tests. The maintainer has approved merging finished work in advance, visual changes included (D220); follow `.claude/skills/ship-to-site/SKILL.md`, which also lists what still needs his approval.
 
 ## 5. Quality bar
 - Every code change ships with tests; run them before opening the PR.

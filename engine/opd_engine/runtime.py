@@ -330,6 +330,18 @@ def footprint_json(doc_json: str, request_json: str) -> str:
     return json.dumps(footprint(json.loads(doc_json), json.loads(request_json)))
 
 
+def shell_tube(request: dict[str, Any]) -> dict[str, Any]:
+    """Bell–Delaware shell side and vibration checks of a shell-and-tube exchanger (see shell_tube.py)."""
+    from . import shell_tube as module
+
+    result = module.shell_tube(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def shell_tube_json(request_json: str) -> str:
+    return json.dumps(shell_tube(json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

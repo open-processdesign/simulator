@@ -601,3 +601,24 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Screenshots of visual changes are posted after the merge. A change that is not wanted is reverted.
 
 — Claude, 23 Dec 2026
+
+**D240 · 2026-12-24 · Compressor maps (T202, T203).** A Compressor map tool in the Equipment group (`compressor_map.py`), beside the pump curve and with the same way of entering points:
+- Speed lines of inlet flow, polytropic head and polytropic efficiency. The first and last point of a line are its surge and choke limits, so no separate limit curves are asked for.
+- Corrected flow and speed for another inlet gas at equal machine Mach number, s = √(ZRT/M ratio); the isentropic exponents are taken as equal, and the tool says so.
+- Between two lines, head/N² and efficiency are interpolated at equal relative distance between surge and choke. This meets fan-law lines exactly. Nothing is extrapolated: outside the speeds or beyond choke there is no result.
+- Below surge the machine is shown at the surge limit with the recycle it needs, taken as cooled to the inlet state.
+- The discharge state follows the real-gas polytropic path of the polytropic compressor unit; the tests hold the two together.
+
+**D241 · 2026-12-24 · Plant data pilot (T321).** A Plant data tool in the Reliability group (`plant_data.py`) that reads a file and compares it with the last run. It never writes to the document and contacts no plant system.
+- A stamp with its own offset keeps it. The others take one fixed UTC offset that the user picks, not a named time zone: Pyodide has no time-zone database, and a named zone would still leave the repeated hour of autumn open. Records that step back in time are reported.
+- Dates with slashes are never guessed: the order comes from a day above 12 or from the user.
+- Averages are time-weighted, linear or held; intervals above five times the median are gaps, and the covered share is shown.
+- A tag is not steady when its least-squares slope is significant (t test, 99 %) and the change over the window exceeds the scatter. Both are asked for, because long records make tiny slopes significant.
+- Plant and model agree within twice the scatter of the readings; meter bias is not known here.
+
+**D242 · 2026-12-24 · Price records and index series (T245, T247).** A Prices and cost indexes tool in the costs group (`price_records.py`).
+- Every record has a currency, a date (year, month or day) and a source; missing sources are listed, not refused.
+- A price is exchanged at the rate of its own date, then escalated with the index in the currency of the result. Escalating first and exchanging at the target date is another convention with another answer, so both factors are shown.
+- A series is read as the value of the same period, else the mean of the values inside it, else a line between neighbouring periods. It is never extrapolated.
+- No index or price data are shipped: CEPCI is licensed. The user enters the values and the name of the index.
+- Records are saved in their own file (`opd-price-records`), matched by stream name, so no change of the flowsheet format was needed while the drawing work changes it.

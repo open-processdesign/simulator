@@ -301,8 +301,8 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T200 | Import pump head, efficiency and NPSH curves. | T300 | done (Claude; D147). Curves are entered or read from a CSV file; a reference set of curves waits for T300. |
 | T201 | Find pump and system curve intersections. | T200 | done (Claude; D147) |
-| T202 | Compressor performance maps with corrected flow and speed. | T301 | todo (ChatGPT) |
-| T203 | Display surge and choke boundaries within map limits. | T202 | todo (ChatGPT) |
+| T202 | Compressor performance maps with corrected flow and speed. | T301 | done (Claude; D240). Maps are entered or read from a CSV file; a reference set of maps waits for T301. |
+| T203 | Display surge and choke boundaries within map limits. | T202 | done (Claude; D240) |
 | T204 | Two-phase pipe pressure loss and flow regime. The pipe unit is single-phase liquid today (T117). | T117 | done (Claude; D146) |
 | T205 | Solve connected pipe networks with pressure and flow constraints. | – | done (Claude; D148) |
 | T206 | Fitting losses for elbows, valves and connectors. | T303 | done (Claude; D146) |
@@ -359,9 +359,9 @@ The maintainer put the model comparison before the Validation Center in his list
 | T242 | IRR, ROI and payback beside the existing NPV (T119), with documented conventions. | T241 | done (2026-12-23) |
 | T243 | Depreciation schedules and residual value. | T241 | done (2026-12-23) |
 | T244 | Tax and financing scenarios. | T243 | done (2026-12-23) |
-| T245 | Feed and product price records with currency and date. | T307 | todo (ChatGPT) |
+| T245 | Feed and product price records with currency and date. | T307 | done (Claude; D242). Prices are entered with their source; a reference data set waits for T307. |
 | T246 | Location factors by country and cost basis. | – | done (engine; 2026-12-23) |
-| T247 | Historical CEPCI input and licensed index series. | T307 | todo (ChatGPT) |
+| T247 | Historical CEPCI input and licensed index series. | T307 | done (Claude; D242). The user enters the index values; CEPCI is licensed and no values are shipped. |
 | T248 | Minimum selling price for a target return. | T242 | done (engine; 2026-12-23) |
 | T249 | Break-even production and price analysis. | T241 | done (engine; 2026-12-23) |
 | T250 | Compare economic scenarios on a common basis. | T241 | done (engine; 2026-12-23) |
@@ -472,7 +472,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | todo |
 | T319 | Python API and extension points for custom units. Needs the safety decision of T159K2. | T159K2 | linked |
 | T320 | Extend instructor tools (T131) with several assignments and class management; accounts would need a server (D011). | T131, T158 | done without accounts (2026-12-23) |
-| T321 | Digital twin pilot with read-only plant data mapping and timestamp handling. | – | todo (ChatGPT) |
+| T321 | Digital twin pilot with read-only plant data mapping and timestamp handling. | – | done, pilot (Claude; D241). Reads files only; a live link to a plant historian would be a new task. |
 | T322 | **Ship to the site.** A skill with a checked script that takes finished work from a branch to the published site. | – | done (Claude) |
 
 ## Closed without implementation

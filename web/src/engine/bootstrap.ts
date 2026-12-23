@@ -50,6 +50,9 @@ export interface OwnComponentRow {
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
 export type Calculation =
   | "diagram"
+  | "price_records"
+  | "plant_data"
+  | "compressor_map"
   | "hydraulics"
   | "rate_column"
   | "evaporator"
@@ -163,6 +166,11 @@ export type GreenStream = { id: string; unit: string; role: "input" | "product" 
 export type ShellTubeSpan = { span: "crossflow" | "window"; length: Quantity; natural_frequency: Quantity; critical_velocity: Quantity;
   velocity_ratio: Quantity; shedding_frequency: Quantity; frequency_ratio: Quantity };
 
+type PriceBase = { currency: string; date: string; exchange_rate: number; exchange_from: string; index_factor: number; index_from: string | null; amount: number; converted: number; source: string };
+export type PriceRow = PriceBase & { stream: string; role: "feed" | "product"; per: string; yearly_quantity: number; yearly_amount: number };
+type Measured = { value: number | null; unit: string };
+export type PlantTag = { tag: string; kind: "stream" | "unit"; id: string; quantity: string; component: string | null; readings: number; bad: number; coverage: number;
+  mean: Measured; deviation: Measured; model: Measured; difference: Measured; drift: Measured; steady: boolean | null; agrees: boolean | null };
 export type ReconciledValue = { kind: "stream" | "unit"; id: string; measured: Quantity; sigma: Quantity; reconciled: Quantity; adjustment: Quantity;
   reconciled_sigma: Quantity; z: Quantity; redundant: boolean; suspect: boolean };
 
@@ -211,6 +219,12 @@ export interface AnalysisResult {
   surfaces?: { group: string; surface: string; low: number | null; high: number | null; mean: number | null }[];
   fittings?: { method: "2K" | "3K"; name: string }[];
   methods?: string[];
+  /** Dated prices and costs in one currency (T245, T247). */
+  price_records?: { currency: string; date: string; index: string | null; prices: PriceRow[]; costs: (PriceBase & { name: string })[] };
+  /** Averages of plant tags beside the run (T321); series in s since the start of the window. */
+  plant?: { tags: PlantTag[]; series: Record<string, { time: number[]; value: number[]; unit: string }>; start: string; end: string; rows: number; own_offsets: number; date_order: string | null };
+  /** Compressor map at the inlet gas of the stream: m³/s and J/kg (T202, T203). */
+  compressor_map?: { lines: { speed: number; flow: number[]; head: number[]; efficiency: number[] }[] } & Record<"surge" | "choke", { speed: number[]; flow: number[]; head: number[] }>;
   /** Pump on a system curve (T201): how many times the curves meet. */
   operating_points?: number;
   /** Pipe network (T205): rows of pipes and nodes with quantities. */
@@ -349,6 +363,9 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       componentProperties: runtime.component_properties_json as (doc: string) => string,
       validate: runtime.validate_json as (doc: string) => string,
       diagram: runtime.diagram_json as (doc: string, request: string) => string,
+      compressor_map: runtime.compressor_map_json as (doc: string, request: string) => string,
+      plant_data: runtime.plant_data_json as (doc: string, request: string) => string,
+      price_records: runtime.price_records_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
       rate_column: runtime.rate_column_json as (doc: string, request: string) => string,
       utilities: runtime.utilities_json as (doc: string, request: string) => string,

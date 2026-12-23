@@ -611,3 +611,39 @@ def electrolytes(request: dict[str, Any]) -> dict[str, Any]:
 
 def electrolytes_json(request_json: str) -> str:
     return json.dumps(electrolytes(json.loads(request_json)))
+
+
+def compressor_map(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Operating point of a compressor on its performance map (see compressor_map.py)."""
+    from . import compressor_map as module
+
+    result = module.compressor_map(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def compressor_map_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(compressor_map(json.loads(doc_json), json.loads(request_json)))
+
+
+def plant_data(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Averages of mapped plant tags against the last run (see plant_data.py)."""
+    from . import plant_data as module
+
+    result = module.plant_data(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def plant_data_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(plant_data(json.loads(doc_json), json.loads(request_json)))
+
+
+def price_records(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Dated prices and costs in one currency (see price_records.py)."""
+    from . import price_records as module
+
+    result = module.price_records(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def price_records_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(price_records(json.loads(doc_json), json.loads(request_json)))

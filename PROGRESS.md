@@ -591,6 +591,11 @@ Template:
 - Validation: 56 DWSIM adapter tests passed locally.
 - Next / blockers: Review #118. Native binary parameter mapping remains open under T92.
 
+## 2026-12-07 — ChatGPT — T138
+
+- Added a browser UI regression that imports the shipped flash assignment through File → Open and checks its two results using a stub with reference-solver outputs. Seven assignment UI tests passed locally.
+- Next / blockers: none. Reviewed and merged by Claude on 23 Dec 2026 after updating the branch to the redesigned workspace; the test still passes.
+
 ## 2026-12-07 — ChatGPT — T137
 
 - Added a flash-drum classroom file with solver-generated result checks, linked from both user guides. Regression coverage verifies that the document validates, requires the student input, and checks the solved flow and composition.
@@ -1029,6 +1034,18 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: Cases with a closed solution, two construction years by hand, several sign changes, extreme sizes. Checked once against numpy's polynomial roots on 3,000 random projects.
 - Next / blockers: T243.
 
+## 2026-12-23 — ChatGPT, reviewed by Claude — T251
+
+- Done: Added stream physical, chemical and total exergy to the engine with a configurable reference atmosphere (D136). Missing chemical data preserve the physical result and identify the affected components.
+- Tests: 24 passed with the requested interpreter. Checked the dead state, pressure and heating, saturation, reference gases, methane combustion, a solved mixer, invalid inputs and strict JSON.
+- Next / blockers: T252 can use the per-stream exergy rates. Runtime and app integration are outside T251.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T252
+
+- Done: Added per-unit stream, work and heat exergy, destruction, and plant products, losses, efficiency and balance residual (D138).
+- Tests: 40 passed with the requested interpreter. Checked independent ideal-gas calculations, Gouy-Stodola, a solved benzene-toluene column, incomplete results, invalid input and strict JSON.
+- Next / blockers: Runtime and UI integration are outside T252. Nonzero duties without a utility match need an assignment or a boundary-temperature override.
+
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T264
 
 - Done: Blank HAZOP prompts for selected flowsheet nodes, worksheet findings, node coverage, and review and action status (D142).
@@ -1040,3 +1057,60 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: HAZOP validates an organisation's risk matrix and classifies before and after ratings. The risk summary counts classes and cells and identifies missing ratings, ratings above tolerance, and worsening ratings (D143).
 - Tests: The HAZOP suite passed 51 tests, including hand counts for a 3 by 2 matrix, monotonicity, tolerance, legacy calls, malformed inputs, and JSON output.
 - Next / blockers: T270 can read the engine risk summary once its dependencies are ready. Runtime and UI integration are outside T265's scope.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T243
+
+- Done: `economics.depreciation`: straight line, declining balance with a switch, sum of the years' digits and MACRS from its rule. `salvage_value` in the cash flow table and in ROI. Engine only.
+- Tests: Each method by hand, MACRS against IRS Publication 946 table A-1 (5 and 7 years), balances of all methods, salvage by hand, bad input.
+- Next / blockers: T244.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T244
+
+- Done: `economics.after_tax`: tax with three loss rules, gain on sale and a loan, seen by the project and by the owners (D135). Engine only.
+- Tests: Every column by hand, loss rules, loans with equal principal and annuity, equity and project NPV equal at the after-tax interest rate, bad input.
+- Next / blockers: T248 and T249. T245 and T247 wait for T307.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T248
+
+- Done: `economics.minimum_price`: the constant price that reaches a target return, before tax, for the project or for the owners. Engine only.
+- Tests: By hand before and after tax with a carried loss, equity with a loan, agreement with the IRR of T242, prices that cannot be reached, bad input.
+- Next / blockers: T249. A screen is needed for T241–T248.
+
+## 2026-12-23 — Claude — T290
+
+- Done: Broyden and Newton recycle methods beside Wegstein and direct substitution, a choice in the solution check, the number of loop passes in the converged message, and a comparison script that CI publishes (D144).
+- Tests: Secant step in one variable, a coupled linear map within 2m Broyden steps, one Newton step on a linear map, pivoting and a singular matrix, the same flash loop with every method, few iterations on a slow loop.
+- Next / blockers: step 6 of the order of work (T302, T303, T200, T201, T204–T206).
+
+## 2026-12-23 — Claude — T302, T303, T204, T206
+
+- Done: `piping.py` with steel pipe sizes, roughness and fitting tables; the *Pipe* unit for gas and two-phase flow with a rise and fittings; a Pipe line tool in the Analysis view (D146).
+- Tests: ASME sizes, the 2-K and 3-K formulas by hand, a water line against Swamee–Jain and ρgΔz, an ideal-gas line against the isothermal line equation, an isenthalpic flashing line, Beggs–Brill against `fluids`, running out of pressure, the tool's request and answer in the app.
+- Next / blockers: T200 and T201 (pump curves); T300 has no open data source yet, so curves are entered by the user.
+
+## 2026-12-23 — Claude — T317
+
+- Done: Compare processes in the Analysis view: the open process beside another tab or a file. Lists every input that differs (components, property method, pair parameters, units, feeds, connections), then solves both and compares streams and unit results. Drawing and cost inputs are left out. Interface only.
+- Tests: A reordered copy has no difference, each change is named once, a wrong file, the view, live run of the toluene loop.
+- Next / blockers: T316.
+
+## 2026-12-23 — Claude — T188
+
+- Done: Finished the PC-SAFT and CPA branch handed over earlier today: merged main, listed both packages in the capability test, shortened the slow regression test, documented the limits and sources (D145) and both user guides.
+- Tests: `test_saft.py` and `test_regression.py`; the full engine suite in CI.
+- Next / blockers: T187B (electrolytes on the flowsheet) needs the solid phase of T159B2. Browser speed of PC-SAFT was not measured.
+
+
+## 2026-12-23 — Claude — fix after T188
+
+- Done: main failed two tests on CI (Python 3.12) after the PC-SAFT merge. A pure-component P–H or P–S flash a round-off away from a saturated phase searched the single-phase branch, and the P–T flash at the boiling point returned the other phase. Values within 1e-9 of an edge now take that saturated phase, and a search that ends on the wrong phase falls back to it. The PC-SAFT and CPA k_ij recovery test, fitted to four points, now allows 1e-4.
+- Tests: a new test nudges saturated water by ±1e-12 in H and S for both packages; it failed before the fix.
+- Next / blockers: none.
+
+
+## 2026-12-23 — Claude — T200, T201
+
+- Done: `pumps.py` and the Pump and system curve tool: pump curves from entered points or a CSV file, affinity laws, system curve with static head, vessel pressures and a discharge line, the operating point, shaft power and NPSH (D147).
+- Tests: interpolation through the points without overshoot, affinity laws, a crossing at a data point, line friction by hand with Swamee–Jain, NPSH available by hand, two crossings and none, bad curves; the tool's request in the app.
+- Next / blockers: T205 (pipe networks), then T207. T300 needs an open source of pump curves.
+

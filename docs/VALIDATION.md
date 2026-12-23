@@ -167,6 +167,51 @@ returns saturated liquid. Specify quality to obtain saturated vapour or wet stea
 Columns and reactors require a mixture package. Geometry calculations still use the
 existing transport-property correlations for viscosity and thermal conductivity.
 
+## Pipe lines (T204, T206, T302, T303; `engine/tests/test_piping.py`, `test_pressure_equipment.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| NPS 2 and 6, schedule 40 | ASME B36.10M-2004 | 1 µm |
+| 2-K and 3-K loss coefficients | Hooper (1981), Darby (2001) formulas by hand | exact |
+| Water line, friction | Darcy–Weisbach with Swamee–Jain (1976) | 2 % |
+| Static head | ρ g Δz | 1e-9 (tool), 0.3 % (unit, 25 °C water) |
+| Laminar liquid pipe | Hagen–Poiseuille | 4 % |
+| Ideal-gas line | isothermal line equation P₁² − P₂² = G²RTfL/(MD) | 0.2 % |
+| Flashing line | constant enthalpy, falling pressure | 1e-6 J/mol |
+| Two-phase segment | Beggs and Brill in `fluids` | exact |
+
+Not checked against measurements: two-phase pressure drop and flow regime depend on the correlation, which can differ by a factor of two.
+
+## PC-SAFT and CPA (T188, `engine/tests/test_saft.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Critical point of propane | feos (Gross & Sadowski 2001 parameters), 375.124 K | ±0.01 K |
+| Pressure and fugacities are derivatives of the Helmholtz energy | central differences | relative 1e-6 |
+| Departure enthalpy, entropy and fugacity agree | thermodynamic identities | relative 1e-6 to 1e-8 |
+| Vapour pressure of water, 300–550 K | IAPWS-95 | relative 3 % |
+| Density of liquid water at 25 °C | 997 kg/m³ | relative 4 % |
+| Acetic acid vapour holds dimers (CPA) | boiling point 391 K; Z of the vapour | ±0.5 K; 0.55 < Z < 0.78 |
+| Bubble points of pairs at 1 atm | Gmehling & Onken, Perry's | ±2.5 K, ±0.05 in y |
+| Solvation by water (CPA) | same sources | ±4 K, ±0.11 in y |
+| Water–hexane mutual solubility (CPA) | 2.5·10⁻⁶ and 4.8·10⁻⁴ mole fraction | relative 35 % |
+| CO₂ and methane in water under pressure (CPA) | 0.0205 and 0.00136 mole fraction | relative 20 % and 10 % |
+| CPA without bonds equals SRK | `thermo` SRK flash | relative 1e-6 |
+
+Known gaps: with the published k_ij, PC-SAFT puts about four orders of magnitude too little hexane in water and no dimers in acetic acid vapour. The CPA cross-bonding volume was chosen on the mixtures of the test (D145).
+
+
+
+## Pumps (T200, T201; `engine/tests/test_pumps.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Curve passes through its points; a falling curve stays falling | Fritsch and Carlson (1980) | 1e-12 |
+| Affinity laws for speed | Q ∝ n, H ∝ n² | 1e-12 |
+| Operating point on a flat system at a data point | the data point | 1e-9 |
+| Operating point with line friction | Darcy–Weisbach with Swamee–Jain by hand | 0.5 % |
+| NPSH available | (P − P_vap)/(ρg) + z; water at 25 °C, P_vap ≈ 3.17 kPa | 1e-12 (formula), 1 % (P_vap) |
+
 ## Liquid–liquid and three-phase separation
 
 The reference engine uses [thermo FlashVLN](https://thermo.readthedocs.io/thermo.flash.html#thermo.flash.FlashVLN)

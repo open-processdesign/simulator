@@ -353,10 +353,25 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D129 · 2026-12-23 · Conventions of IRR, ROI and payback (T242).** All are before tax and come from the table of D128.
 - The IRR is given only when it is unique: one sign change of the cash flows, or Norstrom's criterion on the cumulative flows. Otherwise the answer says `ambiguous` and gives no number.
-- ROI is the average yearly profit, with the fixed capital written off evenly over the operating life, divided by fixed capital, working capital and land together. Turton divides by the fixed capital alone.
+- ROI is the average yearly profit, with the fixed capital less its salvage value (T243) written off evenly over the operating life, divided by fixed capital, working capital and land together. Turton divides by the fixed capital alone.
 - Both paybacks count from the start of operation and recover the fixed capital only, because land and working capital return at the end.
 
 — proposed (ChatGPT and Claude, 23 Dec 2026)
+
+**D136 · 2026-12-23 · Stream exergy reference environment (T251).**
+- The defaults are 298.15 K, 101325 Pa, NASA's dry-air composition including Ar, and 50% relative humidity. Water partial pressure follows IAPWS-IF97.
+- A flash at the reference temperature and pressure supplies the enthalpy and entropy for physical exergy and fugacities for chemical exergy. The IDEAL liquid uses Raoult's law. IAPWS97 uses saturation pressure for liquid water, neglecting the pressure correction, and pressure for water vapour.
+- Component chemical exergy uses those fugacities with the engine's 1 bar formation data and signed CHON balances against the reference gases. The stream value is the mole-fraction-weighted sum. T0 is limited to within 10 K of the 298.15 K formation data.
+- Missing formation data, a required reference gas or a component fugacity leave chemical and total values unavailable while preserving physical exergy.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D138 · 2026-12-23 · Exergy balance boundaries and missing data (T252).**
+- Use the utility selected by the utility analysis. Its logarithmic mean supply and return temperature assumes constant heat capacity for sensible heat. An override can set the temperature for a whole unit or for each duty.
+- Shaft work crosses the process boundary in full. Exported work counts as product and exported heat exergy as loss. Material outlets default to products and can be designated as losses. Efficiency is product exergy divided by incoming exergy.
+- Physical exergy gives destruction when a nonreacting unit preserves the molar rate of each distinct composition. Plant totals can use that basis when boundary chemical exergy is missing and every unit meets the same condition. Missing terms leave affected results unavailable.
+
+— proposed (ChatGPT, 23 Dec 2026)
 
 **D142 · 2026-12-23 · HAZOP worksheet scope and review completion (T264).** Use the OPD object kind with its ID so streams and units can share an ID. The template uses a small guide-word table with equipment-specific prompts, and the worksheet accepts any combination of the supported parameters and guide words.
 
@@ -372,3 +387,44 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The illustrative 5 by 5 matrix groups the sums of ranks 1 through 5 into 2–4, 5–7, and 8–10. Each organisation supplies its own matrix for use.
 
 — proposed (ChatGPT, 23 Dec 2026)
+
+**D135 · 2026-12-23 · Conventions of tax and financing (T244).** The rules are generic and the user gives the tax rate; no country's law is built in.
+- Depreciation starts with operation. At the end the plant is sold, and the salvage value less the book value is taxed. Land and working capital return at cost, without tax.
+- Losses are carried forward without limit by default. They can also give a refund in the same year or be dropped.
+- The loan is a share of the fixed capital and is drawn with the spending. Interest is paid in cash, also during construction, and is deductible.
+- There is no inflation, so interest and discount rates are real rates.
+
+— proposed (ChatGPT and Claude, 23 Dec 2026)
+
+**D144 · 2026-12-23 · Broyden and Newton for recycle loops (T290).** Both solve g(x) − x = 0 on all tear variables at once, in variables scaled by their starting size, because flows, enthalpy flows and pressures differ by up to ten orders of magnitude.
+- Broyden uses the "good" update of the inverse Jacobian, starting from −I, so its first step is plain substitution and nothing has to be computed in advance. A step without new information starts again from −I.
+- Newton takes one substitution step first, then a forward-difference Jacobian (relative step 10⁻⁶): one extra pass through the loop per tear variable. A singular Jacobian or a failed pass gives a substitution step. Its cost is counted in passes, which the converged message now reports beside the iterations.
+- Any accelerated step that would make a flow negative is replaced by substitution, as with Wegstein.
+- Wegstein stays the default. On the three HDA example loops it needed 10–14 passes, Broyden 11–13, Newton 16–32 (4 iterations) and direct substitution 53–75 (`engine/scripts/compare_recycle_methods.py`, also in every CI run). Broyden and Newton are offered in the solution check for loops where Wegstein stalls on strongly coupled streams.
+
+**D145 · 2026-12-23 · PC-SAFT and CPA as property packages (T188).** Both are Helmholtz-energy equations of state written in `association_eos.py` from the papers, used through a `thermo` phase so that flashes, columns, diagrams, regression and the phase envelope work unchanged.
+- Parameters: PC-SAFT from feos (MIT or Apache-2.0; 914 components, 6825 pairs; Gross & Sadowski 2001 and 2002, Gross & Vrabec 2006, Rehner & Gross 2020, Esper et al. 2023 and others), CPA from Clapeyron.jl (MIT; 23 bonding substances, Kontogeorgis and co-workers). Generated by `scripts/build_saft_parameters.py` with the source of every value; licences in the file header.
+- Published k_ij are kept as they are, also where PC-SAFT is known to be poor (hexane in water about four orders of magnitude too low, acetic acid without dimers in the vapour). The user guide and the property-method hints point to CPA for those systems instead of changing published values.
+- CPA uses one cross-bonding volume (0.4) for water with ethers, ketones, esters and nitriles. It was chosen on the seven mixtures in `test_saft.py`, so those tests do not check it independently.
+- Speed: example flowsheets take 0.1–7 s with CPA and up to about 20 s with PC-SAFT natively; the browser is slower. The suggestion rules never pick either method by themselves.
+
+— Claude, 23 Dec 2026
+
+**D146 · 2026-12-23 · Pipe lines: data, fittings and two-phase flow (T302, T303, T204, T206).** One module, `piping.py`, serves the *Pipe* unit and the Pipe line tool of the Analysis view.
+- Data come through `fluids` (MIT) with the originals named: steel pipe sizes of ASME B36.10M-2004 and B36.19M-2004, roughness of Idel'chik's handbook (117 surfaces), fittings of Hooper's 2-K and Darby's 3-K tables. Plastic pipe tables of `fluids` are left out until someone needs them.
+- The line is marched in segments at constant enthalpy, with properties at the middle of each segment. A liquid that stays liquid needs one segment, so the earlier results of the *Pipe* unit do not change; a gas, a two-phase flow or a liquid that flashes uses 20.
+- Two-phase flow uses Beggs and Brill by default, because it covers inclined lines and gives the static part itself; four other correlations of `fluids` can be chosen. The flow regime is the Taitel–Dukler map, reported for the inlet only.
+- Fittings, entrance and exit losses use the inlet density and velocity, in two-phase flow the homogeneous mixture. A line whose pressure would fall to zero is stopped with an error instead of being extrapolated; choked flow is not modelled.
+- API RP 14E's erosional velocity with C = 100 is a warning, not a limit.
+
+— Claude, 23 Dec 2026
+
+
+
+**D147 · 2026-12-23 · Pump curves and the operating point (T200, T201).** The Pump and system curve tool of the Analysis view takes a pump curve that the user enters or reads from a CSV file; no curves of real pumps are shipped until an open source for them is found (T300).
+- Head, efficiency and NPSH required are interpolated with monotone cubic Hermite splines (Fritsch and Carlson 1980): the curve passes through every point and a falling curve does not wiggle. Nothing is extrapolated beyond the points, so a system that the curve cannot reach gives no operating point instead of a guessed one.
+- Speed changes follow the affinity laws (Q ∝ n, H and NPSHr ∝ n², efficiency unchanged).
+- The system curve is static head, the pressure difference of the two vessels and the friction of one discharge line (single-phase Darcy–Weisbach, `piping.py`). All crossings are searched; with more than one, the one at the highest flow is reported with a warning.
+- NPSH available uses the bubble-point pressure of the stream as its vapour pressure. NPSHa below NPSHr is an error; a margin below 10 % or 0.6 m is a warning.
+
+— Claude, 23 Dec 2026

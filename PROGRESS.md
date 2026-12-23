@@ -883,3 +883,9 @@ Template:
 - Done: Formation data compared between seven sources; 75 enthalpies and 17 entropies corrected, about 410 missing entropies estimated (D124). Reactors warn if they use estimates.
 - Tests: CH2 increments in homologous series, corrected entries against published values, untouched values, the warning.
 - Next / blockers: T185.
+
+## 2026-12-23 — Claude — T185
+
+- Done: Missing UNIFAC interactions come from UNIFAC 2.0 instead of zero, 140 more group assignments (D125).
+- Tests: Four cases with a gap against ChemSep's NRTL table, unchanged results without a gap, complete tables, groups by structure.
+- Next / blockers: T186.

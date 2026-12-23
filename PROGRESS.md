@@ -1177,6 +1177,17 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: series and parallel pipes by hand, a five-node network with a loop against an independent solver (bisection per pipe and fsolve on the node balances), continuity at every node, errors; the economic diameter by hand; the tools' requests in the app.
 - Next / blockers: step 7 of the order of work (detailed equipment design, T208–T219) and the screens for the economics (T243–T248) and exergy (T251, T252) engine work.
 
+## 2026-12-23 — ChatGPT, reviewed by Claude — T268
+
+- Done: Characterise selected waste outlets with solved conditions, annualised flows, bulk composition, theoretical oxygen demand, organic carbon, available heating values and user limits (D163).
+- Tests: 10 passed, including hand calculations for methanol and methylamine, mass balance, limit equality, missing data and JSON output.
+- Next / blockers: Runtime and UI integration are outside this task's file scope.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T269
+
+- Done: Inventory annual air and water releases from selected streams, utility CO2 and user-sourced emission factors (D164).
+- Tests: 9 passed, including combustion products, water releases, utility and factor totals, physical CO2 agreement with footprint, missing data and JSON output. All 12 existing footprint tests passed.
+- Next / blockers: Runtime and UI integration are outside this task's file scope.
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T256
 
 - Done: Added single-contaminant direct and regeneration reuse targets, the interval table, limiting composite points and once-through flows (D161).

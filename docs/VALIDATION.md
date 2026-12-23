@@ -453,4 +453,13 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Film coefficient, channel and port pressure drops | Nu = 0.122 Pr^1/3 (ξ Re² sin 2φ)^0.374, ξ L/d_h ρu²/2, 1.4 ρu²/2 by hand | 1e-12 |
 | Required UA of the toluene cooler | zoned UA of the solved exchanger | 0.1 % |
 | Fewest plates | one plate fewer fails the duty or the pressure drop | exact |
+## Cooling tower (T216; `engine/tests/test_cooling_tower.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Saturated humidity and enthalpy at 20, 25, 30 °C | ASHRAE Fundamentals ch. 1, table 2 | 0.6 % / 0.5 % |
+| Air takes up the heat of the water | G (h_out − h_in) = L c_p ΔT | 1e-12 |
+| Merkel number | CTI ATC-105 four-point Chebyshev sum | 1 % |
+| Evaporation | 0.085 % of the flow per °F of range (Perry's §12) | 15 % |
+| Largest L/G | operating line touches the saturation curve | 0.1 % |
 

@@ -477,5 +477,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Sizing takes the fewest plates for which U·A reaches the zoned UA of the solved heat curves and both pressure drops stay under a limit (100 kPa by default). Without the limit the duty alone gives a few plates at absurd velocities and pressure drops.
 - Phase change on either side is refused rather than treated with single-phase correlations. Warnings outside Re 200–10 000 (Martin's data) and channel velocities 0.1–1 m/s.
 - Issue codes carry the side in their name (`…_hot`, `…_cold`) because issue parameters are shown untranslated.
+**D152 · 2026-12-23 · Cooling tower (T216).** A stand-alone tool of the Analysis view for a counter-flow wet tower, because a tower serves many cooling-water users and needs no stream of the flowsheet.
+- Moist air from ASHRAE Fundamentals ch. 1 (humidity ratio, enthalpy, wet-bulb relation) with IAPWS-IF97 saturation pressure, without the enhancement factor (0.4 % on the humidity at 20 °C).
+- Merkel's method with constant c_p = 4.186 kJ/(kg·K), integrated by Simpson's rule on 200 intervals rather than CTI's four Chebyshev points, which are kept as a test.
+- The air flow is given as a multiple of the least air (default 1.3, where the operating line touches the saturation curve) or as L/G.
+- The air leaves saturated; evaporation is the gain in humidity. Blowdown E/(C − 1) − D is never negative and warns when drift alone is enough. An approach below 2.8 K (5 °F) warns.
 
 — Claude, 23 Dec 2026

@@ -313,7 +313,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T213 | Rate-based distillation and absorption. | T159J2 | linked |
 | T214 | Agitator power and motor sizing. | – | todo (ChatGPT) |
 | T215 | Vacuum systems and ejector performance. | – | todo (ChatGPT) |
-| T216 | Cooling tower heat and water balances. | – | todo (ChatGPT) |
+| T216 | Cooling tower heat and water balances. | – | done (Claude; D152) |
 | T217 | Multiple-effect evaporators, one to ten effects, forward or backward feed. Vapour recompression would be a new task. | T157 | done |
 | T218 | Preliminary pressure vessel mechanical sizing with independent review. | – | todo (ChatGPT) |
 | T219 | Generate equipment datasheets with assumptions and units. | – | todo (ChatGPT) |

@@ -76,6 +76,7 @@ export type Calculation =
   | "dynamics"
   | "heat_equipment"
   | "plate_exchanger"
+  | "cooling_tower"
   | "separation"
   | "solids"
   | "control"
@@ -169,6 +170,8 @@ export interface AnalysisResult {
   values?: Values;
   /** Plate heat exchanger: values of the hot and the cold side (T209). */
   sides?: Record<"hot" | "cold", Values>;
+  /** Cooling tower: saturated and operating-line air enthalpy (J/kg dry air) along the water temperature (T216). */
+  profile?: { temperature: number; saturated_enthalpy: number; air_enthalpy: number }[];
   azeotropes?: Values[];
   /** Membrane module: mole fractions and recovery to the permeate, in the order of `species`. */
   species?: string[];
@@ -323,6 +326,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       separation: runtime.separation_json as (doc: string, request: string) => string,
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
       plate_exchanger: runtime.plate_exchanger_json as (doc: string, request: string) => string,
+      cooling_tower: runtime.cooling_tower_json as (request: string) => string,
       dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       exergy: runtime.exergy_json as (doc: string, request: string) => string,
@@ -365,7 +369,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
       const body = JSON.stringify(request);
-      return JSON.parse(name === "evaporator" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {
       return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];

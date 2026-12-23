@@ -1,8 +1,8 @@
 /**
- * Main views (T104, D044): the flowsheet canvas is home; components, property method and results
- * are tabs in the top bar, and Run is a button there. The order is the usual way through a case.
+ * Main views (T104, D044): the flowsheet canvas is home; components, property method, results
+ * and analysis (T143B) are tabs in the top bar, and Run is a button there. The order is the usual way through a case.
  */
-export const STEPS = ["flowsheet", "components", "thermo", "results"] as const;
+export const STEPS = ["flowsheet", "components", "thermo", "results", "analysis"] as const;
 export type Step = (typeof STEPS)[number];
 
 /** Read the view from the URL hash (`#/flowsheet`); hash routing keeps GitHub Pages simple. */

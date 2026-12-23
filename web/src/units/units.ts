@@ -57,6 +57,8 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   valve_flow_coefficient: { SI: scale("m³/h", 3600, 3), METRIC: scale("m³/h", 3600, 3), ENGLISH: scale("m³/h", 3600, 3) },
 };
 
+export const KIND_NAMES = Object.keys(TABLE) as Kind[];
+
 const KIND_BY_NAME: Record<string, Kind> = {
   temperature: "temperature",
   hot_outlet_temperature: "temperature",

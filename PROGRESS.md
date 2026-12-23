@@ -740,3 +740,9 @@ Template:
 - Done: Residue curves and azeotropes with two boiling liquids.
 - Tests: The water–ethanol–benzene map against literature, three-phase states checked directly, a region between two edges, and temperature rising along every curve.
 - Next / blockers: The app screens (B tasks) need the maintainer's approval of the look.
+
+## 2026-12-23 — Claude — Analysis view
+
+- Done: New Analysis view with phase diagrams, residue curves, tray hydraulics and evaporators.
+- Tests: Requests sent to the engine, missing inputs, engine errors and effect table; all four tools also run in a browser with the live engine.
+- Next / blockers: The maintainer's approval of the look. Check the tray coefficients (D083) before merging. Packing hydraulics and the other tools follow.

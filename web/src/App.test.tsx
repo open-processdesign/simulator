@@ -29,6 +29,7 @@ describe("app shell", () => {
       "Components0",
       "ThermodynamicsPR",
       "Results",
+      "Analysis",
     ]);
     expect(screen.getByRole("link", { current: "page" })).toHaveTextContent("Flowsheet");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Flowsheet");

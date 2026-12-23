@@ -5,6 +5,7 @@ import { TopBar } from "@/components/TopBar";
 import { ComponentsPage } from "@/pages/ComponentsPage";
 import { ThermoPage } from "@/pages/ThermoPage";
 import { FlowsheetPage } from "@/flowsheet/FlowsheetPage";
+import { AnalysisPage } from "@/analysis/AnalysisPage";
 import { ResultsPage } from "@/results/ResultsPage";
 import { stepFromHash, type Step } from "@/steps";
 import { ShareBanner } from "@/components/ShareBanner";
@@ -33,6 +34,7 @@ export function App() {
         {step === "components" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ComponentsPage /></fieldset>
           : step === "thermo" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ThermoPage /></fieldset>
           : step === "results" ? <ResultsPage />
+          : step === "analysis" ? <AnalysisPage />
           : <FlowsheetPage />}
       </main>
       <Tour />

@@ -48,6 +48,7 @@ Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; 
 - **Hesap adımları**, motorun bir üniteyi nasıl çözdüğünü adım adım gösterir: denklem, kullanılan sayılar ve sonuç, ders kitabı kaynaklarıyla. Flaşta K değerlerini ve Rachford–Rice iterasyonlarını görürsünüz. Flaş, ısıtıcı/soğutucu, karıştırıcı ve ayırıcı için var (referans motor).
 - Komut çubuğundaki **CSV** sonuçları Excel için kaydeder (Türkçede `;` ve ondalık virgül).
 - **PDF** yazdırma penceresini bir raporla açar (proses, özellik yöntemi, motor ve sürümü, akış şeması çizimi, akım tablosu, ünite sonuçları, mesajlar); *PDF olarak kaydet*i seçin. **Word** aynı raporu lab veya tasarım raporunda düzenlemek için `.docx` olarak indirir. İkisi de geçerli dili ve birim setini kullanır.
+- **Ekipman listesi** ve **Hat listesi** (Sonuçlar → Belgeler) her üniteyi ve her akımı işletme koşulları ile ve belirlediğiniz paylardan tasarım basıncı ve sıcaklığıyla listeler (varsayılan: gösterge basıncının %10'u ama en az 1 bar ve 25 K). Her liste CSV olarak kaydedilebilir.
 
 ### Ödevler (hoca modu)
 

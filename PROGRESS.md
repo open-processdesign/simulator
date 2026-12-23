@@ -1108,3 +1108,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: interpolation through the points without overshoot, affinity laws, a crossing at a data point, line friction by hand with Swamee–Jain, NPSH available by hand, two crossings and none, bad curves; the tool's request in the app.
 - Next / blockers: T205 (pipe networks), then T207. T300 needs an open source of pump curves.
 
+
+## 2026-12-23 — Claude — T281, T282
+
+- Done: Equipment list and Line list in Results → Documents, with design margins and CSV export (D156).
+- Tests: the design margins by hand, the rows of a flash drum and its three streams, both sections and the export in the app.
+- Next / blockers: T283 (instrument list) needs instrument symbols (T272); T285 can then add these lists to the report.

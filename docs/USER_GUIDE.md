@@ -48,6 +48,7 @@ The table shows the binary parameters and where they come from (database, your v
 - **Calculation steps** walk through how the engine solved a unit, step by step: the equation, the numbers it used and the result, with textbook sources. For a flash you see the K-values and the Rachford–Rice iterations. Available for flash, heater/cooler, mixer and splitter (reference engine).
 - **CSV** in the command bar saves the results for Excel.
 - **PDF** opens the print dialog with a report (process, property method, engine and version, flowsheet drawing, stream table, unit results, messages); choose *Save as PDF*. **Word** downloads the same report as a `.docx` file to edit for a lab or design report. Both use the current language and unit set.
+- **Equipment list** and **Line list** (Results → Documents) list every unit and every stream with its operating conditions and the design pressure and temperature from margins you set (by default 10 % of the gauge pressure but at least 1 bar, and 25 K). Each list can be saved as CSV.
 
 ### Assignments (instructor mode)
 

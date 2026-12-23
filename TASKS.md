@@ -191,7 +191,7 @@ Visual redesign tasks are kept separately, from T160.
 |---|---|---|---|
 | T159A | **Petroleum cuts in the app.** Assay entry screen for the T121 method. | T121 | done |
 | T159B | **Solids tools.** Crystalliser, filter, dryer and cyclone as tools of the Analysis view. | – | done |
-| T159B2 | **Solid phase in the format.** Solids in streams, so that these units can stand in a flowsheet. Needs a format decision and new drawings (look approval). | T159B | todo |
+| T159B2 | **Solid phase in the format.** Solids in streams, so that these units can stand in a flowsheet. Format decision and engine: ChatGPT. Drawings and input screens: Claude, after that (look approval). | T159B | todo (ChatGPT) |
 | T159C | **Membranes and adsorption.** Gas permeation module and fixed-bed breakthrough as tools of the Analysis view. Reverse osmosis and regeneration are not included. | – | done |
 | T159D | **More heat equipment.** Air cooler and fired heater as tools of the Analysis view; co-current flow in the heat exchanger (`options.flow`). | – | done |
 | T159D2 | **Flow direction in the app.** A choice for `options.flow` in the exchanger's properties; its look needs Berkay's approval. | T159D | done |
@@ -199,12 +199,12 @@ Visual redesign tasks are kept separately, from T160.
 | T159F | **PID control loop.** Tuning rules, stability margins and the step response as a tool of the Analysis view. | T151 | done |
 | T159F2 | **Dynamic flowsheet.** Response over time with hold-up in streams and PI controllers, in the Analysis view. Hold-up inside units (levels, trays) is not modelled. | T159F | done |
 | T159G | **Electrolytes.** Now T187. | T147 | moved |
-| T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo |
+| T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo (ChatGPT) |
 | T159I | **Uncertainty and life-cycle assessment.** Split into T159I1 and T159I2. | T153, T155 | done |
 | T159I1 | **Uncertainty.** Monte Carlo with Latin hypercube sampling and rank correlation, in the Analysis view. | T155 | done |
 | T159I2 | **Carbon footprint.** Greenhouse gases of a solved flowsheet, cradle to gate, per kilogram of product. Footprints of the feeds are entered; other impact categories need inventory data. | T153 | done |
 | T159J | **Packed height from mass transfer.** HETP of every stage of a solved column from film coefficients, in the hydraulics tool. | T156A | done |
-| T159J2 | **Rate-based column solver** with film equations instead of ideal stages. | T159J | todo |
+| T159J2 | **Rate-based column solver** with film equations instead of ideal stages, for packed distillation columns with one feed. | T159J | done |
 | T159K | **Command line and Python package,** user-written unit operations. Split into T159K1 and T159K2. | – | done |
 | T159K1 | **Command line.** `opd solve` and `opd check`, and installation with pip from the repository. | – | done |
 | T159K2 | **User-written unit operations.** Python and the command line only: code in a shared file must not run in someone's browser without a decision on safety. | T159K1 | done |

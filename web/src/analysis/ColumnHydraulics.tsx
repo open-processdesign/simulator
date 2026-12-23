@@ -12,10 +12,10 @@ const TRAYS: Record<string, [string, number]> = {
   downcomer_area_fraction: ["fraction", 0.12], tray_efficiency: ["fraction", 0.7], flooding_target: ["fraction", 0.8]};
 
 /** The surface and constants are the example packing of Stichlmair, Bravo and Fair (1989); users enter their own. */
-const PACKING: Record<string, [string, number]> = {
+export const PACKING: Record<string, [string, number]> = {
   hetp: ["length", 0.5], specific_area: ["number", 260], voidage: ["fraction", 0.68], c1: ["number", 32], c2: ["number", 7], c3: ["number", 1],
   flooding_target: ["fraction", 0.7]};
-const RATES: Record<string, [string, number]> = { packing_size: ["diameter", 0.025], critical_tension: ["number", 61] };
+export const RATES: Record<string, [string, number]> = { packing_size: ["diameter", 0.025], critical_tension: ["number", 61] };
 const FIELDS = { trays: TRAYS, packing: PACKING };
 type Internals = keyof typeof FIELDS;
 

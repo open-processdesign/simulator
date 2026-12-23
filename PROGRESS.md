@@ -926,6 +926,18 @@ Template:
 - Tests: A split by hand, the recycle mixer against the engine's own, mass and energy checks, wrong answers, the command line.
 - Next / blockers: None. T319 can link to it.
 
+## 2026-12-23 — Claude — T159J2
+
+- Done: `opd_engine/rate_column.py` and the tool Rate-based column in the Analysis view (D132).
+- Tests: The same heights through HETP, balances at every height, order of the segments, feeds of all phases, three components, methanol and water in a tall column.
+- Next / blockers: Trays and several feeds are not covered.
+
+## 2026-12-23 — Claude — Handoff of the backend to ChatGPT
+
+- Done: By the maintainer's decision of 23 Dec 2026, Claude works on the interface and ChatGPT on the backend. T159B2 (format and engine) and T159H are open for ChatGPT.
+- Tests: None, documentation only.
+- Next / blockers: T159B2 starts with a format decision: solids beside `mole_fractions` in a stream, with a size distribution for the cyclone and filter. The unit models exist in `solids.py`. Every new calculation needs `runtime.<name>_json`; a line here with its request and result is enough for Claude to build the screen.
+
 ## 2026-12-23 — Claude — T189–T321
 
 - Done: The maintainer's platform plan in TASKS.md and ROADMAP.md, from ChatGPT's PR #171. Rows that exist already are marked done or linked, and economics (T241–T250) is assigned to ChatGPT.

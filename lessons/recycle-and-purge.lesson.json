@@ -1,0 +1,85 @@
+{
+  "id": "recycle-and-purge",
+  "order": 5,
+  "example": "hda-recycle-loop.opd.json",
+  "title": {
+    "en": "Recycle and purge",
+    "tr": "Geri döngü ve tahliye"
+  },
+  "goal": {
+    "en": "Why a recycle loop needs a purge: methane in the hydrodealkylation of toluene.",
+    "tr": "Bir geri döngü neden tahliye gerektirir: toluenin hidrodealkilasyonunda metan."
+  },
+  "steps": [
+    {
+      "change": {
+        "kind": "unit",
+        "id": "SP-1",
+        "name": "split_out1",
+        "value": 0.1,
+        "unit": "1"
+      },
+      "watch": {
+        "kind": "stream",
+        "id": "S3",
+        "name": "mole_fraction",
+        "component": "methane"
+      },
+      "question": {
+        "en": "Half as much of the gas is purged (10 % instead of 20 %). What happens to the methane fraction at the reactor inlet?",
+        "tr": "Gazın yarısı kadarı tahliye ediliyor (%20 yerine %10). Reaktör girişindeki metan kesri nasıl değişir?"
+      },
+      "answer": "increase",
+      "explain": {
+        "en": "Methane enters with the feed and forms in the reactor, and leaves almost only through the purge. With a smaller purge it builds up.",
+        "tr": "Metan beslemeyle girer, reaktörde de oluşur ve neredeyse yalnızca tahliyeyle çıkar. Tahliye azalınca birikir."
+      }
+    },
+    {
+      "change": {
+        "kind": "unit",
+        "id": "SP-1",
+        "name": "split_out1",
+        "value": 0.1,
+        "unit": "1"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "C-1",
+        "name": "power"
+      },
+      "question": {
+        "en": "What happens to the power of the recycle compressor?",
+        "tr": "Geri döngü kompresörünün gücü nasıl değişir?"
+      },
+      "answer": "increase",
+      "explain": {
+        "en": "More gas goes around the loop, so the compressor moves more of it.",
+        "tr": "Döngüde daha çok gaz dolaşır ve kompresör daha fazlasını taşır."
+      }
+    },
+    {
+      "change": {
+        "kind": "unit",
+        "id": "SP-1",
+        "name": "split_out1",
+        "value": 0.1,
+        "unit": "1"
+      },
+      "watch": {
+        "kind": "stream",
+        "id": "S8",
+        "name": "molar_flow"
+      },
+      "question": {
+        "en": "What happens to the flow of the purge itself?",
+        "tr": "Tahliye akımının debisi nasıl değişir?"
+      },
+      "answer": "same",
+      "explain": {
+        "en": "At steady state, what enters the loop and does not leave as liquid must leave as purge. The split only sets how much gas circulates: half the share of about twice the flow.",
+        "tr": "Kararlı halde, döngüye giren ve sıvı olarak çıkmayan her şey tahliyeyle çıkmak zorundadır. Ayırma oranı yalnızca ne kadar gazın dolaştığını belirler: yaklaşık iki katı debinin yarısı kadar payı."
+      }
+    }
+  ]
+}

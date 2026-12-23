@@ -1,0 +1,85 @@
+{
+  "id": "flash-drum",
+  "order": 1,
+  "example": "flash-drum.opd.json",
+  "title": {
+    "en": "Flash drum",
+    "tr": "Flaş tamburu"
+  },
+  "goal": {
+    "en": "How temperature and pressure split a mixture into vapour and liquid.",
+    "tr": "Sıcaklık ve basınç bir karışımı buhar ve sıvıya nasıl ayırır?"
+  },
+  "steps": [
+    {
+      "change": {
+        "kind": "unit",
+        "id": "F-101",
+        "name": "temperature",
+        "value": 370.15,
+        "unit": "K"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "F-101",
+        "name": "vapor_fraction"
+      },
+      "question": {
+        "en": "The drum gets 2 K hotter. What happens to the vapour fraction?",
+        "tr": "Tambur 2 K ısınıyor. Buhar kesri nasıl değişir?"
+      },
+      "answer": "increase",
+      "explain": {
+        "en": "A higher temperature raises the vapour pressure of both components, so more of the feed evaporates.",
+        "tr": "Sıcaklık arttıkça iki bileşenin de buhar basıncı yükselir ve beslemenin daha büyük bir kısmı buharlaşır."
+      }
+    },
+    {
+      "change": {
+        "kind": "unit",
+        "id": "F-101",
+        "name": "temperature",
+        "value": 370.15,
+        "unit": "K"
+      },
+      "watch": {
+        "kind": "stream",
+        "id": "S2",
+        "name": "mole_fraction",
+        "component": "benzene"
+      },
+      "question": {
+        "en": "What happens to the benzene fraction of the vapour at the higher temperature?",
+        "tr": "Daha yüksek sıcaklıkta buhardaki benzen kesri nasıl değişir?"
+      },
+      "answer": "decrease",
+      "explain": {
+        "en": "Benzene evaporates first. The extra vapour carries more toluene, so there is more vapour but it is less pure.",
+        "tr": "Önce benzen buharlaşır. Fazladan oluşan buhar daha çok toluen taşır; buhar miktarı artar ama saflığı düşer."
+      }
+    },
+    {
+      "change": {
+        "kind": "unit",
+        "id": "F-101",
+        "name": "pressure",
+        "value": 105000,
+        "unit": "Pa"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "F-101",
+        "name": "vapor_fraction"
+      },
+      "question": {
+        "en": "The pressure rises to 105 kPa at the original temperature. What happens to the vapour fraction?",
+        "tr": "Basınç ilk sıcaklıkta 105 kPa'ya çıkıyor. Buhar kesri nasıl değişir?"
+      },
+      "answer": "decrease",
+      "explain": {
+        "en": "Pressure raises the boiling range of the mixture. At the same temperature less of it is vapour.",
+        "tr": "Basınç, karışımın kaynama aralığını yükseltir. Aynı sıcaklıkta daha az buhar oluşur."
+      }
+    }
+  ]
+}

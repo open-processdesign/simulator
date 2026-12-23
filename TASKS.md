@@ -180,7 +180,9 @@ Visual redesign tasks are kept separately, from T160.
 | T157 | **Evaporators.** Split into T157A and T157B. | – | wip (Claude) |
 | T157A | **Evaporator calculation.** One to ten effects, forward or backward feed, boiling-point rise; area for a product or product for an area; steam economy. | – | done (Claude) |
 | T157B | **Evaporators in the app.** New view, so it needs the maintainer's approval. | T157A | todo |
-| T158 | **Guided lessons.** Short lessons on the example files: predict, run, compare, explain (EN/TR), building on the tour and assignments. | T131, T134 | todo |
+| T158 | **Guided lessons.** Split into T158A and T158B. | T131, T134 | wip (Claude) |
+| T158A | **Lesson files.** Six lessons on the example files (EN/TR): predict, run, compare, explain; every answer is checked against the engine in the tests. | T131, T134 | done (Claude) |
+| T158B | **Lessons in the app.** Lesson card and list. New view, so it needs the maintainer's approval. | T158A | todo |
 
 ### Priority 3 — specialised (split before starting)
 | ID | Task | Depends | Status |

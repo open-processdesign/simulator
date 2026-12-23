@@ -1,0 +1,110 @@
+{
+  "id": "distillation-column",
+  "order": 2,
+  "example": "benzene-toluene-rigorous-column.opd.json",
+  "title": {
+    "en": "Distillation column",
+    "tr": "Damıtma kolonu"
+  },
+  "goal": {
+    "en": "What reflux, feed stage and distillate rate do to purity and energy use.",
+    "tr": "Geri akış, besleme kademesi ve distilat debisi saflığı ve enerji kullanımını nasıl etkiler?"
+  },
+  "steps": [
+    {
+      "change": {
+        "kind": "unit",
+        "id": "T-1",
+        "name": "reflux_ratio",
+        "value": 4,
+        "unit": "1"
+      },
+      "watch": {
+        "kind": "stream",
+        "id": "S4",
+        "name": "mole_fraction",
+        "component": "benzene"
+      },
+      "question": {
+        "en": "The reflux ratio rises from 2.5 to 4. What happens to the benzene fraction of the distillate?",
+        "tr": "Geri akış oranı 2,5'ten 4'e çıkıyor. Distilattaki benzen kesri nasıl değişir?"
+      },
+      "answer": "increase",
+      "explain": {
+        "en": "More liquid flows down the column, so each stage separates better.",
+        "tr": "Kolondan aşağı daha çok sıvı akar ve her kademe daha iyi ayırır."
+      }
+    },
+    {
+      "change": {
+        "kind": "unit",
+        "id": "T-1",
+        "name": "reflux_ratio",
+        "value": 4,
+        "unit": "1"
+      },
+      "watch": {
+        "kind": "unit",
+        "id": "T-1",
+        "name": "reboiler_duty"
+      },
+      "question": {
+        "en": "What happens to the reboiler duty at the higher reflux ratio?",
+        "tr": "Daha yüksek geri akış oranında kazan ısı yükü nasıl değişir?"
+      },
+      "answer": "increase",
+      "explain": {
+        "en": "The returned liquid must be evaporated again. Better purity is paid for with steam and cooling water.",
+        "tr": "Geri dönen sıvı yeniden buharlaştırılmalıdır. Daha iyi saflığın bedeli buhar ve soğutma suyudur."
+      }
+    },
+    {
+      "change": {
+        "kind": "unit",
+        "id": "T-1",
+        "name": "feed_stage",
+        "value": 4,
+        "unit": "1"
+      },
+      "watch": {
+        "kind": "stream",
+        "id": "S4",
+        "name": "mole_fraction",
+        "component": "benzene"
+      },
+      "question": {
+        "en": "The feed moves from stage 11 up to stage 4. What happens to the benzene fraction of the distillate?",
+        "tr": "Besleme 11. kademeden 4. kademeye alınıyor. Distilattaki benzen kesri nasıl değişir?"
+      },
+      "answer": "decrease",
+      "explain": {
+        "en": "Only a few stages remain above the feed to remove toluene from the vapour, and the feed no longer matches the composition of its stage.",
+        "tr": "Beslemenin üstünde, buhardan tolueni ayıracak az kademe kalır; besleme artık girdiği kademenin bileşimine de uymaz."
+      }
+    },
+    {
+      "change": {
+        "kind": "unit",
+        "id": "T-1",
+        "name": "distillate_rate",
+        "value": 50,
+        "unit": "mol/s"
+      },
+      "watch": {
+        "kind": "stream",
+        "id": "S4",
+        "name": "mole_fraction",
+        "component": "benzene"
+      },
+      "question": {
+        "en": "The feed holds 40 mol/s of benzene. The distillate rate rises from 40 to 50 mol/s. What happens to its benzene fraction?",
+        "tr": "Beslemede 40 mol/s benzen var. Distilat debisi 40'tan 50 mol/s'ye çıkıyor. Benzen kesri nasıl değişir?"
+      },
+      "answer": "decrease",
+      "explain": {
+        "en": "This is a mass balance: 50 mol/s of distillate can hold at most 40 mol/s of benzene, however good the column is.",
+        "tr": "Bu bir kütle denkliğidir: kolon ne kadar iyi olursa olsun, 50 mol/s distilat en çok 40 mol/s benzen içerebilir."
+      }
+    }
+  ]
+}

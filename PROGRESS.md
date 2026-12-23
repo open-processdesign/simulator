@@ -812,6 +812,12 @@ Template:
 - Tests: Every lesson changes an input that its example has; one step through the app. All 19 steps also run in Chromium with the live engine.
 - Next / blockers: The unit and side-panel screens (T140B, T145B, T147B–T149B) wait for the workspace redesign.
 
+## 2026-12-23 — Claude — T159I1
+
+- Done: Uncertainty tool in the Analysis view and `opd_engine/uncertainty.py` (D113): spread, share of samples below each value, and which input matters.
+- Tests: Strata, limits, rank correlation by hand, a proportional result, failed samples; in Chromium with the live engine 100 samples of the flash took 1.4 s.
+- Next / blockers: T159I2 needs open emission data for feeds.
+
 ## 2026-12-23 — Claude — T159A
 
 - Done: Petroleum cuts from an ASTM D86 or TBP curve in the Analysis view (D093), with chart, table, CSV and a button that adds the cuts and the feed composition to the flowsheet.

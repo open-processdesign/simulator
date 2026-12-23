@@ -15,7 +15,7 @@ import { inputOptions, keyOf, namesIn, outputOptions, spaced, withParts, type St
 
 const field = "h-7 w-full rounded-sm border border-border-strong bg-surface px-1.5 text-sm text-text";
 
-function useNames() {
+export function useNames() {
   const { t } = useTranslation();
   const units = useUnits();
   const short = (v: StudyVariable) => v.kind === "formula" ? v.id : v.kind === "plant" ? t(`analysis.study.plant.${v.id}.${v.field}`)
@@ -30,7 +30,7 @@ function useNames() {
 }
 
 /** One of the quantities of the flowsheet, grouped by unit and stream. */
-function VariableChoice({ label, value, options, onChange }: {
+export function VariableChoice({ label, value, options, onChange }: {
   label: string; value: StudyVariable | undefined; options: StudyOption[]; onChange: (option: StudyOption | undefined) => void;
 }) {
   const { t } = useTranslation();
@@ -53,7 +53,7 @@ function VariableChoice({ label, value, options, onChange }: {
   );
 }
 
-function List<T>({ title, items, onChange, blank, max, children }: {
+export function List<T>({ title, items, onChange, blank, max, children }: {
   title: string; items: T[]; onChange: (items: T[]) => void; blank: T; max: number; children: (item: T, set: (patch: Partial<T>) => void) => ReactNode;
 }) {
   const { t } = useTranslation();
@@ -77,7 +77,7 @@ function List<T>({ title, items, onChange, blank, max, children }: {
 }
 
 /** Lower and upper value in the unit of `variable`. */
-function Range({ variable, item, set, labels = ["analysis.study.lower", "analysis.study.upper"] }: {
+export function Range({ variable, item, set, labels = ["analysis.study.lower", "analysis.study.upper"] }: {
   variable: StudyVariable | undefined; item: { lower?: number; upper?: number }; set: (patch: { lower?: number; upper?: number }) => void; labels?: string[];
 }) {
   const { t } = useTranslation();
@@ -137,7 +137,7 @@ function columnsOf(sweep: StudyResults["sensitivity"], label: (v: StudyVariable)
       values: sweep.rows.map((r) => ("outputs" in r ? r.outputs[k].value : null)) }])]);
 }
 
-function useOptions() {
+export function useOptions() {
   const { doc } = useFlowsheet();
   const { run } = useRun();
   const inputs = inputOptions(doc);
@@ -145,7 +145,7 @@ function useOptions() {
   return { inputs, outputs: outputOptions(doc, solved), solved: !!solved };
 }
 
-function NeedRun({ show }: { show: boolean }) {
+export function NeedRun({ show }: { show: boolean }) {
   const { t } = useTranslation();
   return show ? <p className="text-sm text-muted">{t("analysis.study.need_run")}</p> : null;
 }

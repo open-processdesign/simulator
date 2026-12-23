@@ -10,14 +10,14 @@ const ATM = 101325;
 const DAY = 86400;
 
 /** The streams of the last run, for tools that size equipment for one of them. */
-function useSolvedStream() {
+export function useSolvedStream() {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
   const { run, stale } = useRun();
   const results = run.state === "done" && !stale ? run.results : null;
   const [stream, setStream] = useState(doc.streams[0]?.id ?? "");
   return {
-    stream, solved: { ...doc, results },
+    stream, state: results?.streams?.[stream], solved: { ...doc, results },
     blocked: results ? undefined : t("analysis.hydraulics.need_run"),
     picker: <Choice label={t("analysis.safety.stream")} value={stream} onChange={setStream} options={doc.streams.map((s) => ({ value: s.id, label: s.id }))} />,
   };

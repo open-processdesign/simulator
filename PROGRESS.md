@@ -836,6 +836,12 @@ Template:
 - Tests: Gas and liquid areas against the nozzle and orifice equations, fire heat input, tank geometry and shell by hand.
 - Next / blockers: T159B, C, D, F, I, J, K are open. Conventional valves only; two-phase relief is not calculated.
 
+## 2026-12-23 — Claude — T159C
+
+- Done: `opd_engine/separation.py` with the tools Membrane and Adsorption column in the Analysis view (D115).
+- Tests: Geankoplis example 13.4-1, Rayleigh limit of cross flow, the exact linear solution of Anzelius, mass balance of the bed; both tools tried with the live engine on the HDA purge gas.
+- Next / blockers: none; reverse osmosis would need osmotic pressure data.
+
 ## 2026-12-23 — Claude — T159K1
 
 - Done: Command line `opd solve` and `opd check` (D112), with changed inputs, results file and CSV; README section for the command line and Python.

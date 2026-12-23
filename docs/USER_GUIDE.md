@@ -61,6 +61,7 @@ Calculations beside the flowsheet. Pick a tool on the left, fill in the form and
 - **Studies:** sensitivity, design targets, formulas and optimisation. They are saved in the flowsheet and calculated with every run. Run the flowsheet once first; its results can then be chosen.
 - **Uncertainty:** draws inputs from their uncertain ranges, solves the flowsheet for every sample and shows the spread of the results and which input matters. Your flowsheet is not changed.
 - **Air cooler and fired heater:** choose a heater of the solved flowsheet. The air cooler gives the finned-tube area, air flow and fan power; the fired heater gives fuel, air, efficiency, flame temperature and CO₂.
+- **Membrane and adsorption column:** choose a gas stream. The membrane needs a permeance for every component and gives the area, permeate and retentate; the adsorption column needs a Langmuir isotherm and a mass transfer coefficient and gives the breakthrough curve and time.
 - **Utilities and cost:** steam, cooling and electricity for every duty with yearly cost and CO₂, and the cost of the equipment. A button copies the totals to the project economics in Results.
 - **Learn:** short lessons: predict, check, compare.
 

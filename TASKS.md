@@ -290,7 +290,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T195 | Gas hydrate equilibrium boundary and validity limits. | – | todo (ChatGPT) |
 | T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | todo (ChatGPT) |
 | T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | todo (ChatGPT) |
-| T198 | Binary diffusion coefficients with units and applicability ranges. | T309 | todo (ChatGPT) |
+| T198 | Binary diffusion coefficients with units and applicability ranges. Correlations only; measured data stay with T309. | T309 | done (Claude; D164) |
 | T199 | Compare property models on the same inputs with phase and duty differences. | T180, T181 | done (Claude) |
 
 ### Equipment and mechanical design

@@ -68,6 +68,7 @@ export type Calculation =
   | "networks"
   | "uncertainty"
   | "footprint"
+  | "diffusion"
   | "dynamics"
   | "heat_equipment"
   | "separation"
@@ -270,6 +271,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
       dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
+      diffusion: runtime.diffusion_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,

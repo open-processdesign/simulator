@@ -330,6 +330,18 @@ def footprint_json(doc_json: str, request_json: str) -> str:
     return json.dumps(footprint(json.loads(doc_json), json.loads(request_json)))
 
 
+def diffusion(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Binary diffusion coefficients of two components (see diffusion.py)."""
+    from . import diffusion as module
+
+    result = module.diffusion(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def diffusion_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(diffusion(json.loads(doc_json), json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

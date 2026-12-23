@@ -811,6 +811,12 @@ Template:
 - Tests: Equal cuts over the covered range, a message for each kind of bad input, free ids for added cuts, one run through the app. Also run in Chromium with the live engine, up to a solved flash with the four cuts.
 - Next / blockers: The unit and side-panel screens (T140B, T145B, T147B–T149B); the workspace redesign (#151) is merged.
 
+## 2026-12-23 — Claude — T159E
+
+- Done: Relief valve and storage tank tools in the Analysis view, `opd_engine/safety.py` (D111).
+- Tests: Gas and liquid areas against the nozzle and orifice equations, fire heat input, tank geometry and shell by hand.
+- Next / blockers: T159B, C, D, F, I, J, K are open. Conventional valves only; two-phase relief is not calculated.
+
 ## 2026-12-23 — Claude — T171
 
 - Done: Process tabs, example library and restored drafts from PR #147 (ChatGPT), moved into the new layout (D094). An untouched blank tab is replaced and closes without a question.

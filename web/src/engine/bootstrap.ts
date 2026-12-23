@@ -44,7 +44,7 @@ export interface BinaryParameterRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay";
+export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety";
 
 /** `label` is set for columns whose name is not one of the engine's own. */
 export interface Column { unit: string; values: (number | null)[]; label?: string }
@@ -68,6 +68,8 @@ export interface AnalysisResult {
   columns?: Record<string, Column>;
   values?: Values;
   azeotropes?: Values[];
+  valve?: { letter: string; count: number; critical: boolean | null };
+  roof?: "fixed" | "floating" | "pressure";
   /** Light component of a McCabe–Thiele diagram. */
   light?: string;
   parameters?: BinaryParameter[];
@@ -161,6 +163,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
       utilities: runtime.utilities_json as (doc: string, request: string) => string,
       costing: runtime.costing_json as (doc: string, request: string) => string,
+      safety: runtime.safety_json as (doc: string, request: string) => string,
       batch: runtime.batch_json as (doc: string, request: string) => string,
       regress: runtime.regress_json as (doc: string, request: string) => string,
       evaporator: runtime.evaporator_json as (request: string) => string,

@@ -218,3 +218,17 @@ def test_heat_capacity_of_liquid_water():
     th = thermo("PCSAFT", "water")
     assert isinstance(th.props.HeatCapacityGases[0], HeatCapacityGas)
     assert th.flash_raw([1.0], T=298.15, P=ATM).Cp() == pytest.approx(75.3, rel=0.15)
+
+
+@pytest.mark.parametrize("package", sorted(saft.PACKAGES))
+def test_pure_energy_flash_at_a_saturation_edge_keeps_that_phase(package):
+    """A value a round-off away from a saturated phase must not flip to the other phase."""
+    th = thermo(package, "water")
+    for VF in (0.0, 1.0):
+        state = th.flash_raw([1.0], P=ATM, VF=VF)
+        for name in "HS":
+            value = getattr(state, name)()
+            for nudge in (-1e-12, 1e-12):
+                again = th.flash_raw([1.0], P=ATM, **{name: value + nudge * max(1.0, abs(value))})
+                assert again.VF == pytest.approx(VF, abs=1e-6)
+                assert again.T == pytest.approx(state.T, abs=1e-6)

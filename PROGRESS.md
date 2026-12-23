@@ -606,3 +606,9 @@ Template:
 - Done: Compared the app with Choupo, Fluxsheet, DWSIM, COCO, ChemSep, BioSTEAM, IDAES and the OpenModelica chemical simulator (`docs/COMPETITOR_GAPS.md`). Recorded the gaps as T140–T159, all `blocked`, in three priority groups for coursework.
 - Tests: Documentation only. Our side was checked in the code; the other side comes from the projects' own pages.
 - Next / blockers: The maintainer chooses which tasks to start. Suggested first: T140, T141, T146. Rasadarshi, tpt-process and NeqSim could not be read and are not covered.
+
+## 2026-12-23 — Claude (maintainer-requested session) — T160
+- Done: `docs/UI_STUDY.md` (workspace layout of CHEMCAD, Aspen Plus, HYSYS, DWSIM and ProMax, with sources, and the gaps in our app); tasks T161–T168.
+- Tests: documentation only.
+- PR: T160.
+- Next / blockers: T161 starts as a working mock-up for the maintainer to look at before merging. T167 and T168 wait for his example images. T140–T142 (survey, PR #122) touch the same screens and stay separate tasks.

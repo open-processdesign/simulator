@@ -79,6 +79,7 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
         thermo: {
           ...doc.thermo,
           binary_parameters: (doc.thermo.binary_parameters ?? []).filter((p) => p.i !== id && p.j !== id),
+          ...(doc.thermo.henry_components ? { henry_components: doc.thermo.henry_components.filter((c) => c !== id) } : {}),
         },
         // Compositions that mention the component lose that entry; the engine then reports
         // fractions that no longer add up to 1 on the affected stream.

@@ -22,12 +22,12 @@ from .adapter import Issue, Severity, Target
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 
-ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"]
+ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"]
 UnitType = Literal[
     "feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column",
     "distillation_column", "cstr", "pfr", "equilibrium_reactor", "expander",
-    "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor",
+    "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor", "component_splitter", "yield_reactor",
     "absorber", "stripper", "liquid_liquid_extractor",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]
@@ -59,17 +59,59 @@ class PetroleumProperties(_Strict):
         return self
 
 
+class GasHeatCapacity(_Strict):
+    """Cp = c0 + c1 T + c2 T² + … in J/(mol·K), T in K."""
+
+    coefficients: list[FiniteFloat] = Field(min_length=1, max_length=5)
+    T_min: FiniteFloat = Field(gt=0)
+    T_max: FiniteFloat = Field(gt=0)
+
+
+class AntoineEquation(_Strict):
+    """log10(P/Pa) = A − B / (T/K + C)."""
+
+    A: FiniteFloat
+    B: FiniteFloat
+    C: FiniteFloat
+    T_min: FiniteFloat = Field(gt=0)
+    T_max: FiniteFloat = Field(gt=0)
+
+
+class UserProperties(_Strict):
+    """A component the databases do not have (T149). Values left out are estimated."""
+
+    molar_mass_kg_mol: FiniteFloat | None = Field(default=None, gt=0)
+    boiling_point_K: FiniteFloat | None = Field(default=None, gt=0)
+    critical_temperature_K: FiniteFloat | None = Field(default=None, gt=0)
+    critical_pressure_Pa: FiniteFloat | None = Field(default=None, gt=101325)
+    critical_volume_m3_mol: FiniteFloat | None = Field(default=None, gt=0)
+    acentric_factor: FiniteFloat | None = None
+    heat_of_formation_J_mol: FiniteFloat | None = None  # ideal gas, 298.15 K
+    gibbs_of_formation_J_mol: FiniteFloat | None = None
+    gas_heat_capacity: GasHeatCapacity | None = None
+    antoine: AntoineEquation | None = None
+    joback_groups: dict[str, Annotated[int, Field(ge=0)]] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def ordered_ranges(self):
+        for part in (self.gas_heat_capacity, self.antoine):
+            if part is not None and part.T_max <= part.T_min:
+                raise ValueError("T_max must exceed T_min")
+        return self
+
+
 class Component(_Strict):
     id: Id
     name: str
     cas: Annotated[str, Field(pattern=r"^[0-9]{2,7}-[0-9]{2}-[0-9]$")] | None = None
     formula: str | None = None
     petroleum: PetroleumProperties | None = None
+    user: UserProperties | None = None
 
     @model_validator(mode="after")
-    def chemical_or_petroleum(self):
-        if (self.cas is None) == (self.petroleum is None):
-            raise ValueError("component requires either a CAS number or petroleum properties")
+    def one_kind(self):
+        if sum(v is not None for v in (self.cas, self.petroleum, self.user)) != 1:
+            raise ValueError("component requires exactly one of a CAS number, petroleum or user properties")
         return self
 
 
@@ -85,6 +127,7 @@ class BinaryParameter(_Strict):
 class Thermo(_Strict):
     package: ThermoPackage
     binary_parameters: list[BinaryParameter] = Field(default_factory=list)
+    henry_components: list[Id] = Field(default_factory=list)  # Henry's law solutes (NRTL, WILSON)
 
 
 class Unit(_Strict):
@@ -352,6 +395,10 @@ def check_references(doc: Flowsheet) -> list[Issue]:
         for cid in (p.i, p.j):
             if cid not in comp_ids:
                 err("unknown_component", "thermo", None, components=[cid])
+
+    for cid in doc.thermo.henry_components:
+        if cid not in comp_ids:
+            err("unknown_component", "thermo", None, components=[cid])
 
     for uid in doc.layout:
         if uid not in unit_ids:

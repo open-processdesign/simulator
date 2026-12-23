@@ -85,6 +85,7 @@ from thermo import (
     IdealGas,
     PRMIX,
     SRKMIX,
+    Wilson,
 )
 from thermo.interaction_parameters import IPDB
 
@@ -98,7 +99,7 @@ from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, so
 from .gibbs import equilibrium_flows
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
-from .petroleum import petroleum_packages
+from .petroleum import component_packages
 from .balance import balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
@@ -109,8 +110,13 @@ UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve
                         "pump", "compressor", "heat_exchanger", "conversion_reactor",
                         "shortcut_column", "distillation_column", "cstr", "pfr",
                         "equilibrium_reactor", "expander", "polytropic_compressor",
-                        "multistage_compressor", "pipe", "gibbs_reactor"})
+                        "multistage_compressor", "pipe", "gibbs_reactor",
+                        "component_splitter", "yield_reactor"})
+_YIELD_TOLERANCE = 1e-4  # rounding allowed in the sum of mass yields
 _GROUP_ACTIVITY_PACKAGES = frozenset({"UNIFAC", "UNIFAC_DORTMUND"})
+# Packages in which dissolved gases can follow Henry's law (`thermo.henry_components`, T147).
+_HENRY_PACKAGES = frozenset({"NRTL", "WILSON"})
+# Wilson is left out: the equation cannot describe two liquid phases (Wilson, 1964).
 _MULTIPHASE_PACKAGES = _GROUP_ACTIVITY_PACKAGES | {"NRTL", "UNIQUAC"}
 _MULTIPHASE_PORTS = {"decanter": ("light_liquid", "heavy_liquid"),
                      "three_phase_flash": ("vapor", "light_liquid", "heavy_liquid")}
@@ -121,7 +127,7 @@ _CONTACT_COLUMNS = {
     "liquid_liquid_extractor": (("light_liquid_in", "heavy_liquid_in"), ("light_liquid", "heavy_liquid")),
 }
 UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS)
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "IAPWS97"}) | _GROUP_ACTIVITY_PACKAGES
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | _GROUP_ACTIVITY_PACKAGES
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -165,6 +171,7 @@ _SI = {
     "liquid_side_draw_rate": {"mol/s"},
     "vapor_side_draw_rate": {"mol/s"},
     "volume": {"m3", "m³"},
+    "catalyst_mass": {"kg"},
     "intercool_temperature": {"K"},
     "pipe_length": {"m"},
     "pipe_diameter": {"m"},
@@ -240,8 +247,11 @@ class _Thermo:
         self._fs = fs
         self._pure: dict[int, _Thermo] = {}
         self._vln: FlashVLN | None = None
-        if any(c.petroleum is not None for c in fs.components):
-            self.constants, self.props = petroleum_packages(fs.components)
+        solutes = henry_solutes(fs)
+        self._henry = [c.id in solutes for c in fs.components]
+        self._gases: _Thermo | None = None  # for streams of Henry solutes without any solvent
+        if any(c.cas is None for c in fs.components):
+            self.constants, self.props = component_packages(fs.components)
         else:
             self.constants, self.props = ChemicalConstantsPackage.from_IDs(self.cas)
         n = len(self.cas)
@@ -265,6 +275,13 @@ class _Thermo:
             tau_bs, alphas = self._nrtl(fs, n)
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             model = NRTL(T=298.15, xs=[1.0 / n] * n, tau_bs=tau_bs, alpha_cs=alphas)
+            liquid = self._activity_liquid(model)
+        elif self.package == "WILSON":
+            # Modified Raoult with Wilson (J. Am. Chem. Soc. 86 (1964) 127),
+            # Λ_ij = exp(a_ij + b_ij / T); a_ij holds the liquid-volume ratio.
+            lambda_as, lambda_bs = self._wilson(fs, n)
+            gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
+            model = Wilson(T=298.15, xs=[1.0 / n] * n, lambda_as=lambda_as, lambda_bs=lambda_bs)
             liquid = self._activity_liquid(model)
         elif self.package == "UNIQUAC":
             # Modified Raoult with UNIQUAC (Abrams & Prausnitz, AIChE J. 21 (1975) 116),
@@ -317,8 +334,10 @@ class _Thermo:
             i, j = index[row["i"]], index[row["j"]]
             if row["name"] == "nrtl_b":
                 b[i][j] = row["value"]
-            else:
+            elif row["name"] == "nrtl_alpha":
                 alpha[i][j] = alpha[j][i] = row["value"]
+            else:  # Henry's law row
+                continue
             if row["source"] == "missing":
                 missing.add(frozenset((row["i"], row["j"])))
         for pair in sorted(missing, key=lambda p: sorted(index[x] for x in p)):
@@ -326,6 +345,40 @@ class _Thermo:
             self.issues.append(_issue(Severity.WARNING, "missing_binary_parameter", "thermo", None,
                                       i=i, j=j))
         return b, alpha
+
+    def _wilson(self, fs: Flowsheet, n: int) -> tuple[list[list[float]], list[list[float]]]:
+        """Wilson a_ij and b_ij (K) matrices; a pair without data is treated as ideal (warning)."""
+        index = {cid: k for k, cid in enumerate(self.ids)}
+        a, b = ([[0.0] * n for _ in range(n)] for _ in range(2))
+        missing: dict[tuple[int, int], None] = {}
+        for row in binary_parameter_table(fs):
+            i, j = index[row["i"]], index[row["j"]]
+            if row["name"] in ("wilson_a", "wilson_b"):
+                (a if row["name"] == "wilson_a" else b)[i][j] = row["value"]
+                if row["source"] == "missing":
+                    missing[(min(i, j), max(i, j))] = None
+        for i, j in missing:
+            self.issues.append(_issue(Severity.WARNING, "missing_binary_parameter", "thermo", None,
+                                      i=self.ids[i], j=self.ids[j]))
+        return a, b
+
+    def _henry_options(self) -> dict[str, Any]:
+        """Henry's law for the solutes: ln(H_ij / Pa) = a + b/T + c ln T + d T, solute i in
+        solvent j, averaged over the solvents with x_j as weights. K_i = γ_i H_i / P."""
+        if not any(self._henry):
+            return {}
+        n = len(self.ids)
+        index = {cid: k for k, cid in enumerate(self.ids)}
+        coeffs = {name: [[0.0] * n for _ in range(n)] for name in _HENRY_NAMES}
+        missing: dict[tuple[str, str], None] = {}
+        for row in _henry_rows(self._fs):
+            coeffs[row["name"]][index[row["i"]]][index[row["j"]]] = row["value"]
+            if row["source"] == "missing":
+                missing[(row["i"], row["j"])] = None
+        for i, j in missing:
+            self.issues.append(_issue(Severity.WARNING, "missing_henry_constant", "thermo", None, i=i, j=j))
+        return {"henry_components": self._henry, "henry_mode": "solvents_with_parameters",
+                **{f"{name}s": matrix for name, matrix in coeffs.items()}}
 
     def _activity_b(self, fs: Flowsheet, n: int) -> list[list[float]]:
         """b_ij matrix (K) for UNIQUAC; a pair without data gets b = 0 and a warning."""
@@ -343,7 +396,9 @@ class _Thermo:
 
     def Hf(self, zs: list[float]) -> float:
         """Σ z_i ΔHf_i (ideal gas, 298.15 K), J/mol: shifts thermo's H to a reaction basis."""
-        return sum(z * hf for z, hf in zip(zs, self.constants.Hfgs))
+        if any(z > 0 and hf is None for z, hf in zip(zs, self.constants.Hfgs)):
+            raise EquilibriumError("missing_formation_data")
+        return sum(z * hf for z, hf in zip(zs, self.constants.Hfgs) if hf is not None)
 
     def liquid_volume(self, zs: list[float], T: float, P: float) -> float:
         """Liquid molar volume, m³/mol."""
@@ -361,6 +416,7 @@ class _Thermo:
             VolumeLiquids=self.props.VolumeLiquids,
             GibbsExcessModel=model,
             equilibrium_basis="Psat",  # K_i = γ_i Psat_i / P
+            **self._henry_options(),
         )
 
     def _unifac_model(self) -> UNIFAC:
@@ -393,6 +449,8 @@ class _Thermo:
             if len(nonzero) == 1:
                 return _PureResult(self._pure_thermo(nonzero[0]).flash_raw([1.0], **spec),
                                    nonzero[0], len(zs))
+            if any(self._henry) and all(self._henry[k] for k in nonzero):
+                return self._gas_thermo().flash_raw(zs, **spec)
             if self.package == "UNIQUAC" and len(nonzero) < len(zs):
                 # thermo's UNIQUAC divides by x_i: absent components get a trace (1e-12).
                 zs = [max(z, 1e-12) for z in zs]
@@ -477,9 +535,17 @@ class _Thermo:
             fs = self._fs
             self._pure[k] = _Thermo(fs.model_copy(update={
                 "components": [fs.components[k]],
-                "thermo": fs.thermo.model_copy(update={"binary_parameters": []}),
+                "thermo": fs.thermo.model_copy(update={"binary_parameters": [], "henry_components": []}),
             }))
         return self._pure[k]
+
+    def _gas_thermo(self) -> "_Thermo":
+        """Raoult's law for a mixture of Henry solutes only: there is no solvent to dissolve in.
+        Ideal gas on the same reference state, so enthalpies stay comparable."""
+        if self._gases is None:
+            self._gases = _Thermo(self._fs.model_copy(update={"thermo": self._fs.thermo.model_copy(
+                update={"package": "IDEAL", "binary_parameters": [], "henry_components": []})}))
+        return self._gases
 
     def _flash_PVF_bisect(self, zs: list[float], P: float, VF: float) -> Any:
         """P–VF flash by bisection on T between the bubble and dew points (PT flashes).
@@ -541,6 +607,11 @@ _NRTL_TABLE = "ChemSep NRTL"
 _NRTL_DEFAULT_ALPHA = 0.3
 
 
+def _in_database(table: str, cas: list[str | None], key: str) -> bool:
+    """False for user components, which have no CAS number to look up."""
+    return all(cas) and IPDB.has_ip_specific(table, cas, key)
+
+
 def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
     """Per pair a < b: rows nrtl_b (a→b), nrtl_b (b→a) and nrtl_alpha, with sources.
 
@@ -560,7 +631,7 @@ def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
         for c in range(a + 1, len(comps)):
             ci, cj = comps[a], comps[c]
             pair = [ci.cas, cj.cas]
-            in_db = IPDB.has_ip_specific(_NRTL_TABLE, pair, "bij")
+            in_db = _in_database(_NRTL_TABLE, pair, "bij")
             db_b = IPDB.get_ip_asymmetric_matrix(_NRTL_TABLE, pair, "bij") if in_db else None
             db_alpha = IPDB.get_ip_specific(_NRTL_TABLE, pair, "alphaij") if in_db else None
             for (x, y, k, m) in ((ci, cj, 0, 1), (cj, ci, 1, 0)):
@@ -595,7 +666,7 @@ def _uniquac_rows(fs: Flowsheet) -> list[dict[str, Any]]:
             ci, cj = comps[a], comps[c]
             pair = [ci.cas, cj.cas]
             db = (IPDB.get_ip_asymmetric_matrix(_UNIQUAC_TABLE, pair, "bij")
-                  if IPDB.has_ip_specific(_UNIQUAC_TABLE, pair, "bij") else None)
+                  if _in_database(_UNIQUAC_TABLE, pair, "bij") else None)
             for x, y, k, m in ((ci, cj, 0, 1), (cj, ci, 1, 0)):
                 if (x.id, y.id) in given:
                     value, source = given[(x.id, y.id)]
@@ -607,17 +678,108 @@ def _uniquac_rows(fs: Flowsheet) -> list[dict[str, Any]]:
     return rows
 
 
+_WILSON_TABLE = "ChemSep Wilson"
+
+
+def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
+    """Per pair: wilson_a and wilson_b (K) in both directions, Λ_ij = exp(a_ij + b_ij / T);
+    document → ChemSep → 0 ("missing")."""
+    given = {(p.name.lower(), p.i, p.j): (p.value, p.source) for p in fs.thermo.binary_parameters
+             if p.name.lower() in ("wilson_a", "wilson_b")}
+    rows = []
+    comps = fs.components
+    for m in range(len(comps)):
+        for n in range(m + 1, len(comps)):
+            pair = [comps[m], comps[n]]
+            cas = [c.cas for c in pair]
+            in_db = _in_database(_WILSON_TABLE, cas, "bij")
+            for name, key in (("wilson_a", "aij"), ("wilson_b", "bij")):
+                db = IPDB.get_ip_asymmetric_matrix(_WILSON_TABLE, cas, key) if in_db else None
+                for k, l in ((0, 1), (1, 0)):
+                    i, j = pair[k].id, pair[l].id
+                    if (name, i, j) in given:
+                        value, source = given[(name, i, j)]
+                    elif db is not None:
+                        value, source = float(db[k][l]), "database"
+                    else:
+                        value, source = 0.0, "missing"
+                    rows.append({"i": i, "j": j, "name": name, "value": value, "source": source})
+    return rows
+
+
+_HENRY_NAMES = ("henry_a", "henry_b", "henry_c", "henry_d")
+# ChemSep's correlations cover the widest temperature range; Sander's compilation (Atmos. Chem.
+# Phys. 15 (2015) 4399) follows, with single values at 298.15 K last.
+_HENRY_TABLES = ("ChemSep Henry", "Sander T dep", "Sander Const")
+# Some ChemSep entries are wrong by orders of magnitude (N2, H2, Ne, I2 and isopentane in water),
+# so an entry counts only if it agrees with Sander within this factor at 298.15 K.
+_HENRY_AGREEMENT = 1.5
+
+
+def _database_henry(cas_i: str, cas_j: str) -> list[float] | None:
+    """[a, b, c, d] of ln(H_ij / Pa) from the tables shipped with `thermo`, or None."""
+    found = {t: [float(IPDB.get_ip_asymmetric_matrix(t, [cas_i, cas_j], key)[0][1]) for key in "ABCD"]
+             for t in _HENRY_TABLES if _in_database(t, [cas_i, cas_j], "A")}
+    if not found:
+        return None
+    tables = list(found)
+    if tables[0] == "ChemSep Henry" and len(tables) > 1:
+        T = 298.15
+        ln_h = [a + b / T + c * math.log(T) + d * T for a, b, c, d in (found[t] for t in tables[:2])]
+        if abs(ln_h[0] - ln_h[1]) > math.log(_HENRY_AGREEMENT):
+            return found[tables[1]]
+    return found[tables[0]]
+
+
+def henry_solutes(fs: Flowsheet) -> set[str]:
+    return set(fs.thermo.henry_components) if fs.thermo.package in _HENRY_PACKAGES else set()
+
+
+def _henry_rows(fs: Flowsheet) -> list[dict[str, Any]]:
+    """Per solute i and solvent j: henry_a … henry_d of ln(H_ij / Pa) = a + b/T + c ln T + d T.
+    Document values replace the whole correlation of the pair (coefficients not given are 0)."""
+    solutes = henry_solutes(fs)
+    given: dict[tuple[str, str], dict[str, tuple[float, str]]] = {}
+    for p in fs.thermo.binary_parameters:
+        if p.name.lower() in _HENRY_NAMES:
+            given.setdefault((p.i, p.j), {})[p.name.lower()] = (p.value, p.source)
+    rows = []
+    for ci in (c for c in fs.components if c.id in solutes):
+        for cj in (c for c in fs.components if c.id not in solutes):
+            db = _database_henry(ci.cas, cj.cas)
+            user = given.get((ci.id, cj.id))
+            for k, name in enumerate(_HENRY_NAMES):
+                if user is not None:
+                    value, source = user.get(name, (0.0, next(iter(user.values()))[1]))
+                elif db is not None:
+                    value, source = db[k], "database"
+                else:
+                    value, source = 0.0, "missing"
+                rows.append({"i": ci.id, "j": cj.id, "name": name, "value": value, "source": source})
+    return rows
+
+
+def _with_henry(fs: Flowsheet, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Activity rows without the solutes' pairs (their γ is taken relative to Henry's law),
+    followed by the Henry rows."""
+    solutes = henry_solutes(fs)
+    return [r for r in rows if r["i"] not in solutes and r["j"] not in solutes] + _henry_rows(fs)
+
+
 def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
     """Binary parameters the engine will use, with where each comes from.
 
-    PR/SRK: one k_ij row per pair; NRTL: b_ij, b_ji and α_ij rows per pair (see `_nrtl_rows`).
+    PR/SRK: one k_ij row per pair; NRTL: b_ij, b_ji and α_ij rows per pair (see `_nrtl_rows`);
+    WILSON: a_ij and b_ij in both directions; Henry's law coefficients per solute and solvent.
     Order of precedence: a value in the document (its own `source`: user, literature, …),
     then the database, else a neutral value with source "missing". Empty for IDEAL.
     """
-    if fs.thermo.package in ("NRTL", "UNIQUAC") and any(c.petroleum is not None for c in fs.components):
+    if fs.thermo.package in ("NRTL", "WILSON", "UNIQUAC") and any(c.petroleum is not None for c in fs.components):
         return []
     if fs.thermo.package == "NRTL":
-        return _nrtl_rows(fs)
+        return _with_henry(fs, _nrtl_rows(fs))
+    if fs.thermo.package == "WILSON":
+        return _with_henry(fs, _wilson_rows(fs))
     if fs.thermo.package == "UNIQUAC":
         return _uniquac_rows(fs)
     if fs.thermo.package not in ("PR", "SRK"):
@@ -754,6 +916,10 @@ class ReferenceAdapter:
         if fs.thermo.package not in THERMO_PACKAGES:
             issues.append(_error("unsupported_thermo", "thermo", None,
                                  package=fs.thermo.package, engine=self.name))
+        rows = _henry_rows(fs) if henry_solutes(fs) and not petroleum else []
+        for cid in sorted(henry_solutes(fs)):
+            if len(fs.components) > 1 and all(r["source"] == "missing" for r in rows if r["i"] == cid):
+                issues.append(_error("no_henry_constant", "component", cid, component=cid))
         for u in fs.units:
             if u.type not in UNIT_TYPES:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
@@ -763,7 +929,8 @@ class ReferenceAdapter:
             elif u.type == "gibbs_reactor" and fs.thermo.package != "IDEAL":
                 issues.append(_error("gibbs_requires_ideal", "unit", u.id, target=u.id))
             elif steam and u.type in {"shortcut_column", "distillation_column", "conversion_reactor",
-                                      "equilibrium_reactor", "cstr", "pfr", *_CONTACT_COLUMNS}:
+                                      "equilibrium_reactor", "cstr", "pfr", "component_splitter",
+                                      "yield_reactor", *_CONTACT_COLUMNS}:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine="IAPWS-IF97"))
             elif (u.type in _MULTIPHASE_PORTS or u.type == "liquid_liquid_extractor") and (
@@ -836,6 +1003,8 @@ class ReferenceAdapter:
                     _add_driver_rating(u, results)
             except _InputError as exc:
                 return exc.issue
+            except EquilibriumError as exc:  # e.g. a component without formation data in a reactor
+                return _error(exc.code, "unit", u.id, target=u.id, **exc.params)
             except Exception as exc:  # thermo did not converge or rejected the input
                 return _error("calculation_failed", "unit", u.id, target=u.id,
                               detail=f"{type(exc).__name__}: {exc}")
@@ -1294,6 +1463,21 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         zones = u.options.get("zones", _HX_ZONES)
         if not isinstance(zones, int) or isinstance(zones, bool) or not 1 <= zones <= 100:
             issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec="zones", min=1, max=100))
+    elif t in ("component_splitter", "yield_reactor"):
+        splitter = t == "component_splitter"
+        outlets = {"top", "bottom"} if splitter else {"out"}
+        need("in", ins)
+        for p in sorted(outlets):
+            need(p, outs)
+        no_extra({"in"}, ins)
+        no_extra(outlets, outs)
+        issues += _one_of(u, ("pressure", "pressure_drop"), required=False)
+        if not splitter:
+            issues += _one_of(u, ("temperature", "duty"), required=True)
+        allowed = {"temperature", "pressure", "pressure_drop"} | (set() if splitter else {"duty"})
+        for name in sorted(set(u.specs) - allowed):
+            issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
+        issues += _check_fractions(u, "recoveries" if splitter else "yields", comp_ids or [])
     elif t == "conversion_reactor":
         need("in", ins)
         need("out", outs)
@@ -1338,10 +1522,14 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         need("out", outs)
         no_extra({"in"}, ins)
         no_extra({"out"}, outs)
-        if "volume" not in u.specs:
+        per = [r.get("per") == "catalyst_mass" for r in u.options.get("reactions") or [] if isinstance(r, dict)]
+        if "volume" not in u.specs and not (per and all(per)):
             issues.append(_missing("unit", u.id, "volume"))
-        elif u.specs["volume"].value <= 0:
-            issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec="volume", min=0, max=None))
+        if "catalyst_mass" not in u.specs and any(per):
+            issues.append(_missing("unit", u.id, "catalyst_mass"))
+        for name in ("volume", "catalyst_mass"):
+            if name in u.specs and u.specs[name].value <= 0:
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name, min=0, max=None))
         issues += _one_of(u, ("temperature", "duty"), required=True)
         issues += _one_of(u, ("pressure", "pressure_drop"), required=False)
         if u.options.get("phase", "gas") not in ("gas", "liquid"):
@@ -1512,6 +1700,48 @@ def _check_kinetics(u: Unit, comp_ids: list[str]) -> list[Issue]:
             issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=f"Ea {k}", min=0, max=None))
         if any(not isinstance(v, (int, float)) or v < 0 for v in orders.values()):
             issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=f"orders {k}", min=0, max=None))
+        issues += _check_rate_law_options(u, k, r, orders, comp_ids)
+    return issues
+
+
+def _check_rate_law_options(u: Unit, k: int, r: dict[str, Any], orders: dict[str, Any],
+                            comp_ids: list[str]) -> list[Issue]:
+    """The optional parts of a rate law (T148): basis, per, reverse, equilibrium, adsorption."""
+    issues: list[Issue] = []
+
+    def invalid(option: str) -> None:
+        issues.append(_error("invalid_option", "unit", u.id, target=u.id, option=f"{option} {k}"))
+
+    def number(v: Any, low: float | None = None) -> bool:
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and (low is None or v >= low)
+
+    def term(t: Any, constant: str, energy: str, low: float | None) -> bool:
+        return (isinstance(t, dict) and number(t.get(constant), 0) and number(t.get(energy, 0.0), low)
+                and isinstance(t.get("orders") or {}, dict)
+                and all(c in comp_ids and number(v, 0) for c, v in (t.get("orders") or {}).items()))
+
+    if r.get("basis", "concentration") not in ("concentration", "partial_pressure"):
+        invalid("basis")
+    if r.get("per", "volume") not in ("volume", "catalyst_mass"):
+        invalid("per")
+    gas = u.options.get("phase", "gas") == "gas"
+    if r.get("basis") == "partial_pressure" and not gas:
+        invalid("basis")
+    if r.get("reverse") is not None and not term(r["reverse"], "k0", "Ea", 0):
+        invalid("reverse")
+    equilibrium = r.get("equilibrium")
+    if equilibrium is not None:
+        if not isinstance(equilibrium, dict) or not gas or r.get("reverse") is not None:
+            invalid("equilibrium")
+        elif any(nu < 0 and orders.get(c, 0) < -nu for c, nu in r["stoichiometry"].items()):
+            # Forward · Q/K would grow without limit as this reactant runs out.
+            issues.append(_error("equilibrium_orders", "unit", u.id, target=u.id, reaction=k))
+    adsorption = r.get("adsorption")
+    if adsorption is not None:
+        terms = adsorption.get("terms") if isinstance(adsorption, dict) else None
+        if (not isinstance(terms, list) or not terms or not all(term(t, "K0", "dH", None) for t in terms)
+                or not number(adsorption.get("exponent", 1.0), 0)):
+            invalid("adsorption")
     return issues
 
 
@@ -1534,6 +1764,24 @@ def _check_reactions(u: Unit, comp_ids: list[str]) -> list[Issue]:
         if not isinstance(conv, (int, float)) or not 0 <= conv <= 1:
             issues.append(_error("out_of_range", "unit", u.id, target=u.id,
                                  spec=f"conversion {k}", min=0, max=1))
+    return issues
+
+
+def _check_fractions(u: Unit, option: str, comp_ids: list[str]) -> list[Issue]:
+    """`options[option]` is {component: number between 0 and 1}; mass yields must add up to 1."""
+    values = u.options.get(option)
+    if not isinstance(values, dict) or not values:
+        return [_missing("unit", u.id, option)]
+    issues: list[Issue] = []
+    unknown = sorted(c for c in values if c not in comp_ids)
+    if unknown:
+        issues.append(_error("unknown_component", "unit", u.id, target=u.id, components=unknown))
+    bad = [c for c, v in values.items()
+           if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1]
+    for c in bad:
+        issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=f"{option} {c}", min=0, max=1))
+    if option == "yields" and not bad and abs(math.fsum(values.values()) - 1) > _YIELD_TOLERANCE:
+        issues.append(_error("yields_sum", "unit", u.id, target=u.id, sum=round(math.fsum(values.values()), 6)))
     return issues
 
 
@@ -2471,6 +2719,70 @@ def _solve_conversion_reactor(u, inlets, outs, th, fs):
     return {"out": out}, results
 
 
+def _solve_component_splitter(u, inlets, outs, th, fs):
+    """Specified split of each component: `recoveries` is the fraction of the component's feed
+    that leaves at the top (0 if not listed). A black-box separation for material balances
+    (e.g. Seider et al., *Product and Process Design Principles*); it does not check whether the
+    split is possible. Both products leave at the same T and P; the duty closes the energy balance."""
+    feed = inlets["in"]
+    P = _outlet_pressure(u, feed.P)
+    _require_positive_pressure(u, P)
+    T = u.specs["temperature"].value if "temperature" in u.specs else feed.T
+    outlets = {"top": _empty(T, P), "bottom": _empty(T, P)}
+    if feed.F <= _ZERO_FLOW:
+        return outlets, {"duty": _q(0.0, "W")}
+    recoveries = u.options["recoveries"]
+    rates = [feed.F * z for z in feed.zs]
+    top = [n * float(recoveries.get(cid, 0.0)) for n, cid in zip(rates, th.ids)]
+    H_out = 0.0
+    for port, flows in (("top", top), ("bottom", [n - m for n, m in zip(rates, top)])):
+        F = math.fsum(flows)
+        if F > _ZERO_FLOW:
+            outlets[port] = _scaled(th.flash([n / F for n in flows], T=T, P=P), F)
+            H_out += F * outlets[port].H
+    return outlets, {"duty": _q(H_out - feed.F * feed.H, "W"),
+                     "temperature": _q(T, "K"), "pressure": _q(P, "Pa")}
+
+
+def _solve_yield_reactor(u, inlets, outs, th, fs):
+    """Specified product yields, kg of component per kg of feed (e.g. cracking or pyrolysis data
+    without a known stoichiometry). The yields cover the whole outlet, unreacted feed included.
+    Mass is conserved by their sum; an element that does not balance is reported as a warning.
+    Energy balance on a formation-enthalpy basis, as in the conversion reactor."""
+    feed = inlets["in"]
+    P = _outlet_pressure(u, feed.P)
+    _require_positive_pressure(u, P)
+    if feed.F <= _ZERO_FLOW:
+        return {"out": _empty(feed.T, P)}, {"duty": _q(0.0, "W")}
+    mws = th.constants.MWs
+    mass = feed.F * sum(z * m for z, m in zip(feed.zs, mws))
+    yields = u.options["yields"]
+    total = math.fsum(yields.values())  # 1 within _YIELD_TOLERANCE, checked before the run
+    flows = [mass * float(yields.get(cid, 0.0)) / total / m for cid, m in zip(th.ids, mws)]
+    F = math.fsum(flows)
+    zs = [n / F for n in flows]
+    atoms = th.constants.atomss
+    warnings = []
+    if atoms is not None and all(atoms):
+        for element in sorted({e for formula in atoms for e in formula}):
+            entering = math.fsum(feed.F * z * a.get(element, 0) for z, a in zip(feed.zs, atoms))
+            leaving = math.fsum(n * a.get(element, 0) for n, a in zip(flows, atoms))
+            scale = max(entering, leaving)
+            if scale > _ZERO_FLOW and abs(leaving - entering) > 1e-2 * scale:
+                percent = 100 * (leaving - entering) / scale
+                warnings.append(_issue(Severity.WARNING, "yield_elements", "unit", u.id, target=u.id,
+                                       element=element, percent=float(f"{percent:.3g}")))
+    H_in = feed.F * (feed.H + th.Hf(feed.zs))
+    if "temperature" in u.specs:
+        out = _scaled(th.flash(zs, T=u.specs["temperature"].value, P=P), F)
+        duty = F * (out.H + th.Hf(zs)) - H_in
+    else:
+        duty = u.specs["duty"].value
+        out = _scaled(th.flash(zs, P=P, H=(H_in + duty) / F - th.Hf(zs)), F)
+    return {"out": out}, {"duty": _q(duty, "W"), "temperature": _q(out.T, "K"), "pressure": _q(P, "Pa"),
+                          "vapor_fraction": _q(out.VF, "1"), _WARNINGS: warnings}
+
+
 def _solve_shortcut_column(u, inlets, outs, th, fs):
     """Fenske–Underwood–Gilliland shortcut design with a total condenser.
 
@@ -2582,7 +2894,8 @@ def _solve_shortcut_column(u, inlets, outs, th, fs):
 
 
 def _solve_kinetic_reactor(u, inlets, outs, th, fs):
-    """CSTR or PFR with power-law kinetics (see kinetics.py)."""
+    """CSTR or PFR with a kinetic rate law (see kinetics.py). Without a volume, the reactor is integrated
+    over the catalyst mass."""
     feed = inlets["in"]
     P = _outlet_pressure(u, feed.P)
     _require_positive_pressure(u, P)
@@ -2596,9 +2909,12 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
         if abs(mass) > 1e-3 * scale:
             raise _InputError(_error("unbalanced_reaction", "unit", u.id, target=u.id, reaction=k,
                                      imbalance=round(mass, 4)))
-    laws = parse_rate_laws(u.options["reactions"], th.ids)
+    laws = parse_rate_laws(u.options["reactions"], th.ids, th)
     phase = u.options.get("phase", "gas")
-    V = u.specs["volume"].value
+    has_volume = "volume" in u.specs
+    W = u.specs["catalyst_mass"].value if "catalyst_mass" in u.specs else 0.0
+    V = u.specs["volume"].value if has_volume else W
+    density = W / V  # 1 when the catalyst mass itself is the independent variable
     flows_in = [feed.F * z for z in feed.zs]  # type: ignore[union-attr]
     H_in = feed.F * (feed.H + th.Hf(feed.zs))  # type: ignore[arg-type, operator]
     T_fixed = u.specs["temperature"].value if "temperature" in u.specs else None
@@ -2612,12 +2928,12 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
     try:
         if u.type == "cstr":
             sol = solve_cstr(th, laws, flows_in, P, V, phase,
-                             (lambda fl: T_fixed) if T_fixed is not None else (lambda fl: T_energy(fl, H_in + Q)))
+                             (lambda fl: T_fixed) if T_fixed is not None else (lambda fl: T_energy(fl, H_in + Q)), density)
         else:
             sol = solve_pfr(th, laws, flows_in, P, V, phase,
                             (lambda fl, v: T_fixed) if T_fixed is not None
-                            else (lambda fl, v: T_energy(fl, H_in + Q * v / V)))
-    except KineticsError as exc:
+                            else (lambda fl, v: T_energy(fl, H_in + Q * v / V)), density)
+    except (KineticsError, EquilibriumError) as exc:
         raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
     F = sum(sol.flows)
     zs = [f / F for f in sol.flows]
@@ -2629,13 +2945,15 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
         "duty": _q(duty, "W"),
         "temperature": _q(out.T, "K"),
         "pressure": _q(P, "Pa"),
-        "space_time": _q(V / (feed.F * Vm_in.V()), "s"),
         "vapor_fraction": _q(out.VF, "1"),
     })
+    if has_volume:
+        results["space_time"] = _q(V / (feed.F * Vm_in.V()), "s")
     if sol.profile is not None:
         prof = sol.profile
         results[_PROFILE] = {
-            "axis": {"name": "volume", "unit": "m3", "values": prof["volume"]},
+            "axis": {"name": "volume" if has_volume else "catalyst_mass", "unit": "m3" if has_volume else "kg",
+                     "values": prof["volume"]},
             "series": {
                 "temperature": {"unit": "K", "values": prof["temperature"]},
                 **{f"x_{cid}": {"unit": "1", "values": [z[k] for z in prof["z"]]} for k, cid in enumerate(th.ids)},
@@ -2896,6 +3214,8 @@ _SOLVERS: dict[str, Solver] = {
     "cstr": _solve_kinetic_reactor,
     "equilibrium_reactor": _solve_equilibrium_reactor,
     "gibbs_reactor": _solve_gibbs_reactor,
+    "component_splitter": _solve_component_splitter,
+    "yield_reactor": _solve_yield_reactor,
     "pfr": _solve_kinetic_reactor,
     "pump": _solve_pump,
     "compressor": _solve_compressor,

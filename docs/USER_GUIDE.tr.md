@@ -11,6 +11,7 @@ Bir özellik yöntemi seçin:
 - **İdeal (Raoult)**: düşük basınç, benzer moleküller.
 - **Peng–Robinson / SRK**: hidrokarbonlar ve gazlar, yüksek basınçta da.
 - **NRTL**: düşük basınçta polar, ideal olmayan sıvılar (alkol–su).
+- **Wilson**: tamamen karışan polar sıvılar (alkol–su, aseton–kloroform); iki sıvı fazı tanımlayamaz.
 - **UNIQUAC**: NRTL gibi; molekül boyutu ve yüzeyi (r, q) UNIFAC gruplarından, çift başına iki parametre.
 
 **Önerilen yöntem.** Listenin üstünde uygulama, bileşenlerinize ve basınçlarınıza göre bir yöntem önerir; nedeni ve uyarıları (ör. elektrolitler, su ile hidrokarbonlar, eksik ikili parametreler) gösterilir. Pratik kurallar: hidrokarbonlar ve hafif gazlar → Peng–Robinson; düşük basınçta alkol–su gibi polar sıvılar → NRTL; hafif gazlarla (H₂, CO, CO₂) birlikte polar bileşenler → Peng–Robinson. Seçiminizi asla kendisi değiştirmez; uygulamak için *… kullan* düğmesine basın.

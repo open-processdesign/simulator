@@ -636,3 +636,45 @@ Template:
 - Done: Balance check per unit, per component and for the whole flowsheet, in Results and the report, with a warning when a balance stays open.
 - Tests: All bundled examples close to better than 1e-6, work and intercooling signs, reaction generation, and an artificial leak that must be reported.
 - Next / blockers: T145 (component splitter and yield reactor), then T147 and T148.
+
+## 2026-12-23 — Claude — T145A
+
+- Done: Component splitter and yield reactor in the reference engine and the schema. They can be used in a flowsheet file; the app has no palette entry or editor for them yet (T145B).
+- Tests: Recoveries and closed balances, empty product, input errors, and ethane cracking yields against the conversion reactor at fixed temperature and fixed duty. 446 engine and 123 web tests pass.
+- Next / blockers: T145B waits for PR #124 and the maintainer's approval of the symbols. Next: T147 and T148.
+
+## 2026-12-23 — Claude — T147A
+
+- Done: Wilson property method in the engine and the app's method list. Henry's law for dissolved gases in the engine and the schema, without a control in the app yet (T147B).
+- Tests: Ethanol–water and acetone–chloroform azeotropes; O2, N2, CO2 and H2 solubility in water at 25 °C; heat of solution of CO2; a flash with dissolved oxygen.
+- Next / blockers: Next is T148. T147B, T145B, T140B, T141 and T142 change the look or the panels of PR #124.
+
+## 2026-12-23 — Claude — T148A
+
+- Done: Reversible, equilibrium-limited and Langmuir–Hinshelwood rate laws, partial-pressure basis and rates per catalyst mass in the CSTR and PFR. Usable from a flowsheet file; the editor is T148B.
+- Tests: Closed-form conversions, agreement of a large reactor with the equilibrium reactor, and invalid input.
+- Next / blockers: Engine calculations for T143 and T144. The plots need the maintainer's approval.
+
+## 2026-12-23 — Claude — T143A
+
+- Done: Calculations for binary T-x-y and P-x-y diagrams, P–T envelopes and pure-component property curves.
+- Tests: Benzene–toluene VLE and the ethanol–water azeotrope against published values; envelopes against separate bubble and dew flashes, retrograde behaviour and the pure-component limit; water properties.
+- Next / blockers: T143B shows them in the app and needs the maintainer's approval of the look. Next on the engine side is T144.
+
+## 2026-12-23 — Claude — T144A
+
+- Done: McCabe–Thiele construction for solved binary columns, as an engine call.
+- Tests: Minimum reflux and stages against constant-volatility formulas for four feed conditions, and the stage count against a rigorous benzene–toluene column.
+- Next / blockers: T143B and T144B show the diagrams and need the maintainer's approval. All first-priority engine work is done; next is priority 2.
+
+## 2026-12-23 — Claude — T149A
+
+- Done: User-defined components in the engine and the schema, with Joback estimates and a source for every value. The form in the app is T149B.
+- Tests: The published Joback example for acetone, a user copy of benzene against the database component, entered heat capacity and Antoine equation, missing data and invalid input.
+- Next / blockers: T150 regression, engine side.
+
+## 2026-12-23 — Claude — T150A
+
+- Done: Regression of binary parameters from vapour–liquid equilibrium data, as an engine call.
+- Tests: Recovery of known parameters for five methods, the published methyl ethyl ketone–toluene data at 50 °C against a separate Margules fit, and invalid input.
+- Next / blockers: T151 batch units and T153 utilities, engine side.

@@ -9,7 +9,7 @@ export type Kind =
   | "temperature" | "temperature_difference" | "pressure" | "pressure_difference"
   | "molar_flow" | "power" | "ua" | "fraction" | "number" | "volume" | "time" | "molar_energy"
   | "length" | "diameter" | "area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
-  | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "viscosity";
+  | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "viscosity";
 
 type Conversion = { unit: string; toDisplay: (si: number) => number; fromDisplay: (v: number) => number; digits: number };
 
@@ -46,6 +46,7 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   fouling: { SI: id("m²·K/W", 6), METRIC: id("m²·K/W", 6), ENGLISH: scale("h·ft²·°F/Btu", 5.678263341, 5) },
   velocity: { SI: id("m/s", 3), METRIC: id("m/s", 3), ENGLISH: scale("ft/s", 3.280839895, 3) },
   conductivity: { SI: id("W/(m·K)", 2), METRIC: id("W/(m·K)", 2), ENGLISH: scale("Btu/(h·ft·°F)", 0.5777893165, 2) },
+  mass: { SI: id("kg", 3), METRIC: id("kg", 3), ENGLISH: scale("lb", 1 / LB, 3) },
   mass_flow: { SI: id("kg/s", 4), METRIC: scale("kg/h", 3600, 2), ENGLISH: scale("lb/h", 3600 / LB, 2) },
   volumetric_flow: { SI: id("m³/s", 6), METRIC: scale("m³/h", 3600, 4), ENGLISH: scale("ft³/h", 3600 * FT3, 3) },
   molar_mass: { SI: id("kg/mol", 5), METRIC: scale("g/mol", 1e3, 3), ENGLISH: scale("lb/lbmol", 1e3, 3) },
@@ -161,6 +162,7 @@ const KIND_BY_NAME: Record<string, Kind> = {
   bottom_temperature: "temperature",
   iterations: "number",
   volume: "volume",
+  catalyst_mass: "mass",
   space_time: "time",
   activation_energy: "molar_energy",
   rate_constant: "number",

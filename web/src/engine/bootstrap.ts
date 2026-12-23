@@ -64,6 +64,7 @@ export type Calculation =
   | "assay"
   | "safety"
   | "piping"
+  | "pumps"
   | "uncertainty"
   | "footprint"
   | "dynamics"
@@ -143,6 +144,8 @@ export interface AnalysisResult {
   surfaces?: { group: string; surface: string; low: number | null; high: number | null; mean: number | null }[];
   fittings?: { method: "2K" | "3K"; name: string }[];
   methods?: string[];
+  /** Pump on a system curve (T201): how many times the curves meet. */
+  operating_points?: number;
   /** Light component of a McCabe–Thiele diagram. */
   light?: string;
   parameters?: BinaryParameter[];
@@ -265,6 +268,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       benchmark: runtime.benchmark_json as (doc: string, request: string) => string,
       safety: runtime.safety_json as (doc: string, request: string) => string,
       piping: runtime.piping_json as (doc: string, request: string) => string,
+      pumps: runtime.pumps_json as (doc: string, request: string) => string,
       batch: runtime.batch_json as (doc: string, request: string) => string,
       regress: runtime.regress_json as (doc: string, request: string) => string,
       evaporator: runtime.evaporator_json as (request: string) => string,

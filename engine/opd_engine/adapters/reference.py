@@ -571,14 +571,21 @@ class _Thermo:
         if self._boiling[P]:
             T, liquid, gas = self._boiling[P]
             lower, upper = (x["HS".index(name)] for x in (liquid, gas))
-            if lower <= value <= upper:
-                return self.flasher.flash(P=P, VF=(value - lower) / (upper - lower))
+            # A value at an edge, to round-off of the saturation flash, is that saturated phase:
+            # a P–T flash at the boiling point itself may return either phase.
+            near = 1e-9 * max(1.0, abs(lower), abs(upper))
+            if lower - near <= value <= upper + near:
+                return self.flasher.flash(P=P, VF=min(1.0, max(0.0, (value - lower) / (upper - lower))))
             low, high, phase = (low, T, self.flasher.liquids[0]) if value < lower else (T, high, phase)
 
         def rest(T: float) -> float:
             return float(getattr(phase.to_TP_zs(T, P, zs), name)()) - value
 
-        return self.flasher.flash(T=float(brentq(rest, low, high, xtol=1e-9, rtol=1e-12)), P=P)
+        state = self.flasher.flash(T=float(brentq(rest, low, high, xtol=1e-9, rtol=1e-12)), P=P)
+        if self._boiling[P] and _vapor_fraction(state) != (0.0 if phase is not self.flasher.gas else 1.0):
+            # Within xtol of the boiling point the P–T flash can land on the other phase.
+            state = self.flasher.flash(P=P, VF=0.0 if phase is not self.flasher.gas else 1.0)
+        return state
 
     def _flash_PH_bisect(self, zs: list[float], P: float, H: float) -> Any:
         """P–H flash by bisection on T with P–T flashes (H rises with T at fixed P and z).

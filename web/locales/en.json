@@ -142,6 +142,7 @@
     "extraction_region": "The solute must be the component that dissolves in both liquids, between a feed liquid and a solvent that do not mix.",
     "extraction_one_phase": "Feed and solvent form a single liquid at this solvent ratio. Change the amount of solvent.",
     "extraction_pinch": "This raffinate cannot be reached with this solvent and solvent ratio. Use more solvent, or solvent with less solute.",
+    "uniquac_disagrees": "The UNIQUAC and NRTL database parameters for {{i}}–{{j}} describe clearly different mixtures, so one of them is wrong. Compare with measured data, or enter your own parameters.",
     "equilibrium_orders": "{{target}}, reaction {{reaction}}: with an equilibrium constant, each reactant's order must be at least its stoichiometric number. Give a reverse rate instead for other orders.",
     "yields_sum": "{{target}}: the mass yields must add up to 1 (now {{sum}}). Include the unreacted feed.",
     "yield_elements": "{{target}}: {{element}} does not balance with these yields ({{percent}} %). Check the yields or add the missing product.",

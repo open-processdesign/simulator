@@ -373,6 +373,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 23 Dec 2026)
 
+**D172 · 2026-12-23 · Phone layout (T172).** Phones get their own bar, foot and tools instead of a squeezed ribbon, with the same views, actions and settings behind them. A tap selects a unit and offers its actions, because a finger has neither a double click nor a right button. Tablets keep the ribbon with larger targets. — accepted (maintainer, 23 Dec 2026)
+
+**D173 · 2026-12-23 · Offline use with an own service worker (T173).** A short worker without a library keeps the app's files, Pyodide and the wheels. Pages come from the network first, so a new version shows at once; everything with a version or hash in its address comes from the device first. Wheels are pinned by full address, so PyPI's index is not asked. Compiled Python is kept under a hash of the engine's source, because the wheels hold only source text: a later start took 13 s instead of 20 s on the test machine. This uses about 80 MB on the device. — accepted
+
 **D137 · 2026-12-23 · Break-even conventions (T249).** Yearly accounting break-even writes off the full fixed capital evenly over the operating life. The full-capacity margin of safety uses the same production basis as its threshold.
 - Project fixed-capital sensitivity holds the salvage and depreciation residual shares constant alongside the debt share. At zero initial capital, the input salvage stays fixed and depreciation residual is zero.
 - After tax the threshold is searched between zero and the input value first, then above it up to about a million times. If the NPV is zero throughout, the threshold is reported as indeterminate.
@@ -484,6 +488,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **D164 · 2026-12-23 · Emissions inventory scope and factor bases (T269).** Vents and water outlets release their solved composition. Burned outlets assign carbon to CO2, hydrogen to water and sulfur to SO2. Use the same physical stream CO2 calculation as footprint and include the utility module's annual CO2 with any generation credits.
 
 - User factors are additive. Each names its source reference and specifies a release rate or a factor per kilogram of stream throughput. Keep calculable releases in the totals and flag missing contributions.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
 **D166 · 2026-12-23 · SDS revision identity and age (T261).** The caller supplies the reference date and age limit in calendar days. A sheet at the age limit is current for this report. The duplicate check uses CAS, supplier, product, language, jurisdiction, revision date and version. The link is metadata, so two links for the same revision are duplicates.
 
 — proposed (ChatGPT, 23 Dec 2026)
@@ -493,6 +500,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 — proposed (ChatGPT, 23 Dec 2026)
 
 **D168 · 2026-12-23 · Compatibility evidence and review (T263).** Each distinct component pair appears in both orientations. Direct and group evidence is displayed together. Contradictory results are flagged without resolving the outcome. An outcome requires agreeing evidence with at least one reviewed record. Scoped checks use known positive mole fractions and report streams whose composition is missing.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
 **D161 · 2026-12-23 · Water targeting assumptions (T256).**
 - Use constant aqueous mass flows and a single contaminant. Fixed-flow sinks take water out of the balance. The once-through comparison feeds each demand separately with fresh water and discards the fixed sources.
 - Regeneration minimizes fresh flow first and treated flow second. In the fixed-flow cascade, treatment draws from declared sources. With fixed loads, regeneration uses a common pool and assumes unrestricted blending and zero reject-water flow.

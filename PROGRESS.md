@@ -1088,6 +1088,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: The HAZOP suite passed 51 tests, including hand counts for a 3 by 2 matrix, monotonicity, tolerance, legacy calls, malformed inputs, and JSON output.
 - Next / blockers: T270 can read the engine risk summary once its dependencies are ready. Runtime and UI integration are outside T265's scope.
 
+## 2026-12-23 — Claude — T172, T173
+
+- Done: Phone and tablet layout (D172); installable app that opens and calculates without internet (D173).
+- Tests: Phone layout by role, service worker on a stand-in for the browser's caches, results from kept compiled files in Pyodide. In Chromium: placing, moving and connecting units by touch, all views at 390 × 844, 844 × 390 and 820 × 1180; a run and a Word report with every server stopped. Not tried on a real iPhone or in Safari.
+- Next / blockers: Not tried on a real iPhone or in Safari.
+
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T243
 
 - Done: `economics.depreciation`: straight line, declining balance with a switch, sum of the years' digits and MACRS from its rule. `salvage_value` in the cash flow table and in ROI. Engine only.
@@ -1188,11 +1194,13 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: Inventory annual air and water releases from selected streams, utility CO2 and user-sourced emission factors (D164).
 - Tests: 9 passed, including combustion products, water releases, utility and factor totals, physical CO2 agreement with footprint, missing data and JSON output. All 12 existing footprint tests passed.
 - Next / blockers: Runtime and UI integration are outside this task's file scope.
+
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T261, T262, T263
 
 - Done: Match versioned SDS records by CAS and report age and missing sheets. Validate GHS codes and show differences by jurisdiction. Build a symmetric compatibility matrix with source and review details (D166–D168).
 - Tests: The chemical safety suite passed 41 tests, including hand-checked CAS digits, leap-day ages, classification differences, pair counts, evidence conflicts, invalid input and JSON output.
 - Next / blockers: Runtime and UI integration are outside this engine work. GHS classification rows require a sourced dataset or user input.
+
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T256
 
 - Done: Added single-contaminant direct and regeneration reuse targets, the interval table, limiting composite points and once-through flows (D161).

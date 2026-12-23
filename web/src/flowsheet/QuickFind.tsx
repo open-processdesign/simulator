@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 export type Command = { label: string; run: () => void };
 
-export function QuickFind({ commands }: { commands: Command[] }) {
+export function QuickFind({ commands, label }: { commands: Command[]; label?: string }) {
   const { t, i18n } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
@@ -24,7 +24,7 @@ export function QuickFind({ commands }: { commands: Command[] }) {
   const execute = (command: Command) => { dialog.current?.close(); command.run(); };
   return <>
     <button type="button" title={t("studio.find") + " (Ctrl+K)"} aria-label={t("studio.find")} onClick={open}>
-      <Search size={16} /><kbd>Ctrl K</kbd>
+      {label ? <><Search size={20} /><span>{label}</span></> : <><Search size={16} /><kbd>Ctrl K</kbd></>}
     </button>
     <dialog ref={dialog} aria-label={t("studio.find")} className="quick-find" onClick={e => {
       if (e.target === dialog.current) dialog.current.close();

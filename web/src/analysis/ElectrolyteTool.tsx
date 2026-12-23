@@ -62,7 +62,7 @@ export function Electrolytes() {
 
 const FIGURES = [["ph", "number", 2], ["mean_activity_coefficient", "number", 3], ["osmotic_coefficient", "number", 3], ["water_activity", "number", 4],
   ["ionic_strength", "number", 3], ["vapor_pressure", "pressure"], ["boiling_point", "temperature", 2], ["freezing_point", "temperature", 2],
-  ["osmotic_pressure", "pressure"], ["density", "density"], ["viscosity", "viscosity"], ["specific_heat", "number", 0], ["water_left", "number", 3]] as const;
+  ["osmotic_pressure", "pressure"], ["density", "density", 1], ["viscosity", "viscosity", 5], ["specific_heat", "number", 0], ["water_left", "number", 3]] as const;
 
 function State({ result, kind }: { result: AnalysisResult; kind: string }) {
   const { t, i18n } = useTranslation();
@@ -109,7 +109,7 @@ function State({ result, kind }: { result: AnalysisResult; kind: string }) {
 }
 
 function Curves({ result, kind }: { result: AnalysisResult; kind: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const units = useUnits();
   const columns = result.columns!;
   if (kind === "activity") {
@@ -128,12 +128,17 @@ function Curves({ result, kind }: { result: AnalysisResult; kind: string }) {
   const top = Math.max(0, ...names.map(largest));
   const drawn = names.filter((key) => largest(key) > top / 200).sort((a, b) => largest(b) - largest(a)).slice(0, 6);
   if (!drawn.length) return <p className="text-sm text-muted">{t(kind === "solubility" ? "analysis.electrolytes.no_curve" : "analysis.electrolytes.no_solid")}</p>;
+  // Evaporation: the order of the salts, and the chart from shortly before the first one.
+  const starts = columns.evaporated ? names.filter((key) => largest(key) > top / 1000)
+    .map((key) => ({ name: columns[key].label!, at: toX(x.values[columns[key].values.findIndex((v) => v)]!) })).sort((a, b) => a.at - b.at) : [];
+  const from = starts.length ? Math.max(0, starts[0].at - 5) : -Infinity;
   return (
     <Card title={t(`analysis.electrolytes.kinds.${kind}`)}>
+      {starts.length > 0 && <p className="text-sm text-muted">{t("analysis.electrolytes.order", { list: starts.map((s) => `${s.name} (${formatNumber(s.at, i18n.resolvedLanguage, 1)} %)`).join(", ") })}</p>}
       <XYChart title={t(`analysis.electrolytes.kinds.${kind}`)}
         xLabel={columns.evaporated ? t("analysis.electrolytes.evaporated") : t("analysis.electrolytes.temperature_axis", { unit: units.unit("temperature") })}
         yLabel={t(kind === "solubility" ? "analysis.electrolytes.solubility" : "analysis.electrolytes.amount_axis")}
-        lines={drawn.map((key, k) => ({ id: key, name: columns[key].label!, color: `var(--opd-series-${k + 1})`, points: pointsOf(x, columns[key], toX) }))} />
+        lines={drawn.map((key, k) => ({ id: key, name: columns[key].label!, color: `var(--opd-series-${k + 1})`, points: pointsOf(x, columns[key], toX).filter((p) => p[0] >= from) }))} />
     </Card>
   );
 }

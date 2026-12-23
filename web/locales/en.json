@@ -214,7 +214,7 @@
     "reset": "Standard colour",
     "drawing_only": "Changes the drawing only, not the calculation.",
     "variants_of": "{{unit}}: equipment types",
-    "styles": {"bands": "Sharp shading", "gloss": "Glossy", "flat": "Flat colour", "metal": "Metallic", "outline": "Technical drawing"},
+    "styles": {"bands": "Sharp shading", "gloss": "Glossy", "flat": "Flat colour"},
     "families": {"column": "Columns", "vessel": "Vessels", "reactor": "Reactors", "heat": "Heat equipment", "rotating": "Pumps, compressors, valves", "mixing": "Mixers and pipes", "feed": "Feeds", "product": "Products"},
     "feed": {"arrow": "Arrow", "cone_tank": "Cone-roof tank", "floating_roof_tank": "Floating-roof tank", "sphere": "Sphere", "bullet": "Horizontal pressure tank", "gas_cylinders": "Gas cylinders"},
     "mixer": {"triangle": "Mixer", "static": "Static mixer", "stirred": "Stirred tank", "box": "Mixing box"},

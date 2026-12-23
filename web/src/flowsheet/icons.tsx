@@ -64,7 +64,6 @@ interface StyleDef {
   /** Gradient stops across a surface, from its three shades. */
   stops: (shade: Shade) => [offset: number, color: string][];
 }
-const blend = (a: string, share: number, b: string) => `color-mix(in srgb, ${a} ${share}%, ${b})`;
 const hard = (parts: [number, string][]) => parts.flatMap(([end, color], i): [number, string][] => [[i ? parts[i - 1][0] : 0, color], [end, color]]);
 
 const STYLES: Record<SymbolStyle, StyleDef> = {
@@ -74,13 +73,6 @@ const STYLES: Record<SymbolStyle, StyleDef> = {
   bands: { outline: 2, thin: 1.35, stops: ([d, b, l]) => hard([[0.14, b], [0.34, l], [0.74, b], [1, d]]) },
   // One plain colour and a heavy outline.
   flat: { outline: 2.3, thin: 1.5, stops: ([, b]) => [[0, b], [1, b]] },
-  // Steel, only tinted with the family colour.
-  metal: {
-    outline: 1.7, thin: 1.2,
-    stops: ([d, b]) => [[0, blend(d, 25, "#55585c")], [0.3, blend(b, 14, "#f4f5f6")], [0.62, blend(b, 30, "#b3b7bb")], [1, blend(d, 25, "#5b5f63")]],
-  },
-  // Technical drawing: pale fill, the lines do the work.
-  outline: { outline: 2.1, thin: 1.4, stops: ([, b, l]) => [[0, l], [0.7, l], [1, blend(b, 45, "#ffffff")]] },
 };
 
 // ---- which drawing ---------------------------------------------------------------------------

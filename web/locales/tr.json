@@ -214,7 +214,7 @@
     "reset": "Standart renk",
     "drawing_only": "Yalnızca çizimi değiştirir, hesabı değiştirmez.",
     "variants_of": "{{unit}}: ekipman türleri",
-    "styles": {"bands": "Keskin gölge", "gloss": "Parlak", "flat": "Düz renk", "metal": "Metalik", "outline": "Teknik çizim"},
+    "styles": {"bands": "Keskin gölge", "gloss": "Parlak", "flat": "Düz renk"},
     "families": {"column": "Kolonlar", "vessel": "Kaplar", "reactor": "Reaktörler", "heat": "Isı ekipmanları", "rotating": "Pompa, kompresör, vana", "mixing": "Karıştırıcı ve borular", "feed": "Beslemeler", "product": "Ürünler"},
     "feed": {"arrow": "Ok", "cone_tank": "Konik çatılı tank", "floating_roof_tank": "Yüzer tavanlı tank", "sphere": "Küresel tank", "bullet": "Yatay basınçlı tank", "gas_cylinders": "Gaz tüpleri"},
     "mixer": {"triangle": "Karıştırıcı", "static": "Statik karıştırıcı", "stirred": "Karıştırmalı tank", "box": "Karıştırma kutusu"},

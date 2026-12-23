@@ -623,7 +623,7 @@ Template:
 - Done: symbols redrawn after the maintainer's corrections: sharper outlines, a separate drawing for each equipment subtype of every unit, five drawing styles, colours per family and per unit, subtype choice in the palette and the side panel, same look in the report.
 - Tests: web tests, type check and build pass; the five styles compared on the solved HDA example in Chrome.
 - PR: #124.
-- Next / blockers: the maintainer's choice of styles, then merge #124.
+- Next / blockers: the maintainer kept three of the five styles and approved the merge. Next: T166 (Results view), T168 (3D-looking pictures).
 
 ## 2026-12-23 — Claude — T140A
 

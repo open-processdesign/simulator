@@ -8,7 +8,7 @@ export const DOCK_TABS = ["streams", "units", "messages"] as const;
 export type DockTab = (typeof DOCK_TABS)[number];
 
 /** How equipment symbols are drawn (D067). */
-export const SYMBOL_STYLES = ["bands", "gloss", "flat", "metal", "outline"] as const;
+export const SYMBOL_STYLES = ["bands", "gloss", "flat"] as const;
 export type SymbolStyle = (typeof SYMBOL_STYLES)[number];
 export const DEFAULT_STYLE: SymbolStyle = "bands";
 

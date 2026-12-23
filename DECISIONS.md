@@ -601,3 +601,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Screenshots of visual changes are posted after the merge. A change that is not wanted is reverted.
 
 — Claude, 23 Dec 2026
+
+**D240 · 2026-12-24 · Compressor maps (T202, T203).** A Compressor map tool in the Equipment group (`compressor_map.py`), beside the pump curve and with the same way of entering points:
+- Speed lines of inlet flow, polytropic head and polytropic efficiency. The first and last point of a line are its surge and choke limits, so no separate limit curves are asked for.
+- Corrected flow and speed for another inlet gas at equal machine Mach number, s = √(ZRT/M ratio); the isentropic exponents are taken as equal, and the tool says so.
+- Between two lines, head/N² and efficiency are interpolated at equal relative distance between surge and choke. This meets fan-law lines exactly. Nothing is extrapolated: outside the speeds or beyond choke there is no result.
+- Below surge the machine is shown at the surge limit with the recycle it needs, taken as cooled to the inlet state.
+- The discharge state follows the real-gas polytropic path of the polytropic compressor unit; the tests hold the two together.

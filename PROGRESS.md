@@ -1287,3 +1287,10 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: the `ship-to-site` skill with `ship.py` (`sync`, `check`, `list`, `merge`, `live`), AGENTS.md §4 and the decision behind it (D220). Web checks also run for engine and example changes.
 - Tests: `test_ship.py` covers the merge rules, the joined logs in a real repository, the publish states and the agreement of the site paths with the workflows; it runs in the engine workflow.
 - Next / blockers: none. The lock rule of AGENTS.md §2 was not applied, because the maintainer asked for this while other sessions were working.
+
+## 2026-12-24 — Claude — T202, T203
+
+- Done: `compressor_map.py` and the Compressor map tool: speed lines with surge and choke limits, corrected flow and speed, discharge at a speed or speed for a discharge pressure (D240).
+- Tests: `engine/tests/test_compressor_map.py` (fan-law lines met between speeds, discharge state against the polytropic compressor unit for PR and IDEAL, inversion, corrected values by hand, surge, choke and map limits), `web/src/analysis/compressorMap.test.tsx`.
+- PR: agent/T202-T203-compressor-maps.
+- Next / blockers: the compressor units of the flowsheet do not read a map yet; reference maps are T301.

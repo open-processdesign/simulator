@@ -50,6 +50,7 @@ export interface OwnComponentRow {
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
 export type Calculation =
   | "diagram"
+  | "compressor_map"
   | "hydraulics"
   | "rate_column"
   | "evaporator"
@@ -211,6 +212,8 @@ export interface AnalysisResult {
   surfaces?: { group: string; surface: string; low: number | null; high: number | null; mean: number | null }[];
   fittings?: { method: "2K" | "3K"; name: string }[];
   methods?: string[];
+  /** Compressor map at the inlet gas of the stream: m³/s and J/kg (T202, T203). */
+  compressor_map?: { lines: { speed: number; flow: number[]; head: number[]; efficiency: number[] }[] } & Record<"surge" | "choke", { speed: number[]; flow: number[]; head: number[] }>;
   /** Pump on a system curve (T201): how many times the curves meet. */
   operating_points?: number;
   /** Pipe network (T205): rows of pipes and nodes with quantities. */
@@ -349,6 +352,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       componentProperties: runtime.component_properties_json as (doc: string) => string,
       validate: runtime.validate_json as (doc: string) => string,
       diagram: runtime.diagram_json as (doc: string, request: string) => string,
+      compressor_map: runtime.compressor_map_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
       rate_column: runtime.rate_column_json as (doc: string, request: string) => string,
       utilities: runtime.utilities_json as (doc: string, request: string) => string,

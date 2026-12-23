@@ -611,3 +611,15 @@ def electrolytes(request: dict[str, Any]) -> dict[str, Any]:
 
 def electrolytes_json(request_json: str) -> str:
     return json.dumps(electrolytes(json.loads(request_json)))
+
+
+def compressor_map(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Operating point of a compressor on its performance map (see compressor_map.py)."""
+    from . import compressor_map as module
+
+    result = module.compressor_map(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def compressor_map_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(compressor_map(json.loads(doc_json), json.loads(request_json)))

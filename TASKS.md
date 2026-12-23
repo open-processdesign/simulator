@@ -301,8 +301,8 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T200 | Import pump head, efficiency and NPSH curves. | T300 | done (Claude; D147). Curves are entered or read from a CSV file; a reference set of curves waits for T300. |
 | T201 | Find pump and system curve intersections. | T200 | done (Claude; D147) |
-| T202 | Compressor performance maps with corrected flow and speed. | T301 | todo (ChatGPT) |
-| T203 | Display surge and choke boundaries within map limits. | T202 | todo (ChatGPT) |
+| T202 | Compressor performance maps with corrected flow and speed. | T301 | done (Claude; D240). Maps are entered or read from a CSV file; a reference set of maps waits for T301. |
+| T203 | Display surge and choke boundaries within map limits. | T202 | done (Claude; D240) |
 | T204 | Two-phase pipe pressure loss and flow regime. The pipe unit is single-phase liquid today (T117). | T117 | done (Claude; D146) |
 | T205 | Solve connected pipe networks with pressure and flow constraints. | – | done (Claude; D148) |
 | T206 | Fitting losses for elbows, valves and connectors. | T303 | done (Claude; D146) |

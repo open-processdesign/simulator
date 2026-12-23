@@ -710,3 +710,9 @@ Template:
 - Done: Equipment cost of a solved flowsheet as an engine call.
 - Tests: Hand calculations of cost, pressure and material factors, range limits, sizes from utilities, column shell and internals, a solved example, and invalid input.
 - Next / blockers: Cross-check the four sets of coefficients named in D081 with the book. Then T156 column hydraulics.
+
+## 2026-12-23 — Claude — T155A
+
+- Done: Formulas and an optimiser in the study block.
+- Tests: Formula values and refusals, optimum against the direct specification, bounds, constraints with a known two-input solution, utility cost as objective, and invalid studies.
+- Next / blockers: T156 column hydraulics, engine side.

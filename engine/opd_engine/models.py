@@ -193,7 +193,9 @@ class Profile(_Strict):
 
 
 class StudyVariable(_Strict):
-    kind: Literal["unit", "stream"]
+    """An input or result; `formula` names a study formula, `plant` a total of utilities or equipment."""
+
+    kind: Literal["unit", "stream", "formula", "plant"]
     id: Id
     field: str = Field(min_length=1)
 
@@ -228,10 +230,55 @@ class SensitivitySpec(_Strict):
     observe: list[StudyVariable] = Field(min_length=1, max_length=20)
 
 
+class FormulaSpec(_Strict):
+    """A value calculated from others (SI). With `destination` it writes an input, from inputs only."""
+
+    id: Id
+    expression: str = Field(min_length=1, max_length=500)
+    variables: dict[str, StudyVariable] = Field(default_factory=dict, max_length=20)
+    unit: str = "1"
+    destination: StudyVariable | None = None
+
+
+class BoundedVariable(_Strict):
+    variable: StudyVariable
+    lower: FiniteFloat
+    upper: FiniteFloat
+
+    @model_validator(mode="after")
+    def bounds_in_order(self):
+        if self.lower >= self.upper:
+            raise ValueError("optimiser lower bound must be below its upper bound")
+        return self
+
+
+class ConstraintSpec(_Strict):
+    observe: StudyVariable
+    lower: FiniteFloat | None = None
+    upper: FiniteFloat | None = None
+
+    @model_validator(mode="after")
+    def has_a_limit(self):
+        if self.lower is None and self.upper is None:
+            raise ValueError("a constraint needs a lower or an upper limit")
+        if self.lower is not None and self.upper is not None and self.lower >= self.upper:
+            raise ValueError("a constraint's lower limit must be below its upper limit")
+        return self
+
+
+class OptimizeSpec(_Strict):
+    goal: Literal["minimize", "maximize"]
+    objective: StudyVariable
+    variables: list[BoundedVariable] = Field(min_length=1, max_length=5)
+    constraints: list[ConstraintSpec] = Field(default_factory=list, max_length=10)
+
+
 class Study(_Strict):
     sets: list[SetSpec] = Field(default_factory=list, max_length=20)
     adjust: list[AdjustSpec] = Field(default_factory=list, max_length=10)
     sensitivity: SensitivitySpec | None = None
+    formulas: list[FormulaSpec] = Field(default_factory=list, max_length=20)
+    optimize: OptimizeSpec | None = None
 
 
 class TraceColumn(_Strict):

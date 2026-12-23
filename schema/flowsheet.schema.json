@@ -98,7 +98,9 @@
       "properties": {
         "sets": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/setSpec" } },
         "adjust": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/adjustSpec" } },
-        "sensitivity": { "$ref": "#/$defs/sensitivitySpec" }
+        "sensitivity": { "$ref": "#/$defs/sensitivitySpec" },
+        "formulas": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/formulaSpec" } },
+        "optimize": { "$ref": "#/$defs/optimizeSpec" }
       }
     },
     "economics": {
@@ -147,7 +149,8 @@
         "title": { "type": "string" },
         "instructions": { "type": "string" },
         "inputs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["kind", "id", "name"],
-          "properties": { "kind": { "enum": ["unit", "stream"] }, "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } } },
+          "description": "An input or result. kind formula: id of a study formula, field value. kind plant: id utilities (annual_cost, annual_co2) or equipment (purchase_cost, bare_module_cost, total_module_cost, grassroots_cost).",
+      "properties": { "kind": { "enum": ["unit", "stream", "formula", "plant"] }, "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" } } } },
         "targets": { "type": "array", "items": { "type": "object", "additionalProperties": false,
           "required": ["kind", "id", "name", "tolerance", "scale", "salt", "hash"],
           "properties": {
@@ -220,6 +223,19 @@
       "required": ["variable", "observe", "target", "lower", "upper"],
       "properties": { "variable": { "$ref": "#/$defs/studyVariable" }, "observe": { "$ref": "#/$defs/studyVariable" },
         "target": { "$ref": "#/$defs/quantity" }, "lower": { "type": "number" }, "upper": { "type": "number" } } },
+    "formulaSpec": { "type": "object", "additionalProperties": false, "required": ["id", "expression"],
+      "description": "A value calculated from others in SI units. With a destination it writes an input, from inputs only.",
+      "properties": { "id": { "$ref": "#/$defs/id" }, "expression": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "variables": { "type": "object", "maxProperties": 20, "additionalProperties": { "$ref": "#/$defs/studyVariable" } },
+        "unit": { "type": "string", "default": "1" }, "destination": { "$ref": "#/$defs/studyVariable" } } },
+    "optimizeSpec": { "type": "object", "additionalProperties": false, "required": ["goal", "objective", "variables"],
+      "properties": { "goal": { "enum": ["minimize", "maximize"] }, "objective": { "$ref": "#/$defs/studyVariable" },
+        "variables": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "object", "additionalProperties": false,
+          "required": ["variable", "lower", "upper"], "properties": { "variable": { "$ref": "#/$defs/studyVariable" },
+            "lower": { "type": "number" }, "upper": { "type": "number" } } } },
+        "constraints": { "type": "array", "maxItems": 10, "items": { "type": "object", "additionalProperties": false,
+          "required": ["observe"], "properties": { "observe": { "$ref": "#/$defs/studyVariable" },
+            "lower": { "type": "number" }, "upper": { "type": "number" } } } } } },
     "sensitivitySpec": { "type": "object", "additionalProperties": false, "required": ["variable", "values", "observe"],
       "properties": { "variable": { "$ref": "#/$defs/studyVariable" },
         "values": { "type": "array", "minItems": 1, "maxItems": 101, "items": { "type": "number" } },

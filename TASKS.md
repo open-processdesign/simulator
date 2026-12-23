@@ -171,7 +171,9 @@ Visual redesign tasks are kept separately, from T160.
 | T154 | **More equipment costs.** Split into T154A and T154B. | T118, T119 | wip (Claude) |
 | T154A | **Cost calculation.** Pumps, compressors with drives, expanders, exchangers, fired heaters, vessels, columns with trays or packing, and reactors, with material and pressure factors, bare module, total module and grassroots cost, as an engine call. | T153A | done (Claude) |
 | T154B | **Cost table in the app.** Replace the two correlations of T119 with the engine's estimate. Changes the economics section, so it needs the maintainer's approval. | T153B, T154A | todo |
-| T155 | **Optimiser and formulas.** Minimise or maximise a result within bounds; formula blocks that calculate one input or indicator from others. | T141 | todo |
+| T155 | **Optimiser and formulas.** Split into T155A and T155B. | T141 | wip (Claude) |
+| T155A | **Optimiser and formula calculation.** Minimise or maximise a result, formula, or total cost over up to five inputs with bounds and constraints; formulas that calculate an input or an indicator. In the study block of the file. | T114, T153A, T154A | done (Claude) |
+| T155B | **Optimiser and formulas in the app.** Part of the study editor. New form, so it needs the maintainer's approval. | T141, T155A | todo |
 | T156 | **Column hydraulics.** Tray flooding and weeping, packing capacity and pressure drop for the solved stage flows. | T118 | todo |
 | T157 | **Evaporators.** Single-effect, then multiple-effect with steam economy. | – | todo |
 | T158 | **Guided lessons.** Short lessons on the example files: predict, run, compare, explain (EN/TR), building on the tour and assignments. | T131, T134 | todo |

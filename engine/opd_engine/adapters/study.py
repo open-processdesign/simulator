@@ -1,30 +1,56 @@
-"""Flowsheet-level design specifications over the converged sequential solver."""
+"""Flowsheet-level design specifications over the converged sequential solver.
+
+Order of one evaluation: Set and input formulas write inputs, Adjust solves its targets around the
+flowsheet, result formulas follow, and the optimiser or the sensitivity table goes around all of it.
+"""
 
 from __future__ import annotations
 
 import copy
 import math
 
-from scipy.optimize import brentq, least_squares
+from scipy.optimize import brentq, least_squares, minimize, minimize_scalar
 
 from ..adapter import OPDDocument, SimulationResult
 from ..models import Study, StudyVariable
+from .formula import FormulaError, compile_formula
 
 
 class StudyError(ValueError):
     pass
 
 
+#: Totals that a study can observe: module -> its results.
+_PLANT = {"utilities": ("annual_cost", "annual_co2"),
+          "equipment": ("purchase_cost", "bare_module_cost", "total_module_cost", "grassroots_cost")}
+
+
 class StudyRunner:
     def __init__(self, document: OPDDocument, study: Study):
         self.study = study
         self.base = {key: value for key, value in document.items() if key not in {"study", "results"}}
+        self.formulas = {}
+        for spec in study.formulas:
+            if spec.id in self.formulas:
+                raise StudyError(f"formula id {spec.id} is used twice")
+            try:
+                evaluate, names = compile_formula(spec.expression)
+            except FormulaError as exc:
+                raise StudyError(str(exc)) from exc
+            if names != set(spec.variables):
+                unknown = sorted(names ^ set(spec.variables))
+                raise StudyError(f"formula {spec.id}: names and variables do not match ({', '.join(unknown)})")
+            self.formulas[spec.id] = (spec, evaluate)
         self.sets = self._order_sets()
+        self._check_formulas()
         adjusted = [spec.variable.key() for spec in study.adjust]
-        destinations = {spec.destination.key() for spec in self.sets}
+        destinations = {destination.key() for destination, _, _ in self.sets}
         if len(adjusted) != len(set(adjusted)) or destinations.intersection(adjusted):
             raise StudyError("each input can have only one Set or Adjust writer")
-        for spec in self.sets:
+        for destination, sources, _ in self.sets:
+            for variable in (destination, *sources):
+                self._input(self.base, variable)
+        for spec in study.sets:
             source = self._input(self.base, spec.source)
             destination = self._input(self.base, spec.destination)
             if source["unit"] != destination["unit"]:
@@ -41,27 +67,69 @@ class StudyRunner:
                 raise StudyError("the sensitivity input cannot be controlled by Set or Adjust")
             for variable in sweep.observe:
                 self._check_observer(variable)
+        if study.optimize is not None:
+            keys = [entry.variable.key() for entry in study.optimize.variables]
+            if len(keys) != len(set(keys)) or destinations.union(adjusted).intersection(keys):
+                raise StudyError("an optimised input can have no other writer")
+            for entry in study.optimize.variables:
+                self._input(self.base, entry.variable)
+            for variable in (study.optimize.objective, *(c.observe for c in study.optimize.constraints)):
+                self._check_observer(variable)
 
     def _order_sets(self):
-        pending = {spec.destination.key(): spec for spec in self.study.sets}
-        if len(pending) != len(self.study.sets):
+        """Writers of inputs, each after the inputs it reads: (destination, sources, function)."""
+        writers = [(spec.destination, [spec.source], lambda v, s=spec: v[0] * s.factor + s.offset) for spec in self.study.sets]
+        for spec, evaluate in self.formulas.values():
+            if spec.destination is not None:
+                names = list(spec.variables)
+                writers.append((spec.destination, list(spec.variables.values()),
+                                lambda v, n=names, f=evaluate: f(dict(zip(n, v)))))
+        pending = {writer[0].key(): writer for writer in writers}
+        if len(pending) != len(writers):
             raise StudyError("Set destinations must be unique")
         ordered = []
         while pending:
-            ready = [spec for spec in pending.values() if spec.source.key() not in pending]
+            ready = [w for w in pending.values() if not any(s.key() in pending for s in w[1])]
             if not ready:
                 raise StudyError("Set specifications contain a cycle")
-            for spec in ready:
-                ordered.append(pending.pop(spec.destination.key()))
+            for writer in ready:
+                ordered.append(pending.pop(writer[0].key()))
         return ordered
 
+    def _check_formulas(self) -> None:
+        """Result formulas may use other formulas, without a cycle."""
+        waiting = {}
+        for spec, _ in self.formulas.values():
+            if spec.destination is not None:
+                continue
+            for variable in spec.variables.values():
+                self._check_observer(variable)
+            waiting[spec.id] = {v.id for v in spec.variables.values() if v.kind == "formula"}
+        while waiting:
+            ready = [name for name, needs in waiting.items() if not needs & waiting.keys()]
+            if not ready:
+                raise StudyError("formulas contain a cycle")
+            for name in ready:
+                del waiting[name]
+
     def _check_observer(self, variable: StudyVariable) -> None:
+        if variable.kind == "formula":
+            known = variable.id in self.formulas and self.formulas[variable.id][0].destination is None
+            if not known or variable.field != "value":
+                raise StudyError(f"unknown formula {variable.id}.{variable.field}")
+            return
+        if variable.kind == "plant":
+            if variable.field not in _PLANT.get(variable.id, ()):
+                raise StudyError(f"unknown plant total {variable.id}.{variable.field}")
+            return
         group = "units" if variable.kind == "unit" else "streams"
         if not any(entry["id"] == variable.id for entry in self.base[group]):
             raise StudyError(f"unknown result {variable.id}.{variable.field}")
 
     @staticmethod
     def _input(doc: OPDDocument, variable: StudyVariable) -> dict:
+        if variable.kind not in ("unit", "stream"):
+            raise StudyError(f"{variable.id}.{variable.field} is a result, not an input")
         if variable.kind == "unit":
             block = next((part.get("specs", {}) for part in doc["units"] if part["id"] == variable.id), {})
         else:
@@ -73,15 +141,48 @@ class StudyRunner:
             raise StudyError(f"input {variable.id}.{variable.field} must be an existing quantity")
         return field
 
-    @staticmethod
-    def _output(result: SimulationResult, variable: StudyVariable) -> dict:
+    def _output(self, result: SimulationResult, variable: StudyVariable) -> dict:
+        if variable.kind == "formula":
+            spec, evaluate = self.formulas[variable.id]
+            try:
+                value = evaluate({name: self._value(result, v) for name, v in spec.variables.items()})
+            except FormulaError as exc:
+                raise StudyError(str(exc)) from exc
+            return {"value": value, "unit": spec.unit}
+        if variable.kind == "plant":
+            return self._plant(result, variable)
         group = "units" if variable.kind == "unit" else "streams"
         field = result.document["results"][group].get(variable.id, {}).get(variable.field)
         if not isinstance(field, dict) or not {"value", "unit"} <= field.keys():
             raise StudyError(f"result {variable.id}.{variable.field} is unavailable")
         return field
 
+    def _value(self, result: SimulationResult, variable: StudyVariable) -> float:
+        """A result, or the input of that name where the results do not repeat it."""
+        try:
+            return self._output(result, variable)["value"]
+        except StudyError:
+            if variable.kind not in ("unit", "stream"):
+                raise
+            return self._input(result.document, variable)["value"]
+
+    @staticmethod
+    def _plant(result: SimulationResult, variable: StudyVariable) -> dict:
+        from .. import costing, utilities
+
+        if variable.id == "utilities":
+            totals = utilities.utilities(result.document, {})
+        else:
+            totals = costing.costing(result.document, {})
+        if not totals["ok"] or not totals["complete"]:
+            missing = sorted({i.target.id for i in totals["issues"] if i.target is not None and i.target.id})
+            raise StudyError(f"the total {variable.id}.{variable.field} is incomplete ({', '.join(missing) or 'no results'})")
+        return totals["totals"][variable.field]
+
     def run(self, simulate):
+        optimum = None
+        if self.study.optimize is not None:
+            optimum = self._optimize(simulate)
         result = self._solve(self.base, simulate)
         if not result.converged:
             return result, {}
@@ -92,6 +193,12 @@ class StudyRunner:
                  "observed": self._output(result, spec.observe)} for spec in self.study.adjust
             ],
         }
+        if optimum is not None:
+            details["optimum"] = optimum
+        indicators = [spec for spec, _ in self.formulas.values() if spec.destination is None]
+        if indicators:
+            details["formulas"] = [{"id": spec.id, "value": self._output(
+                result, StudyVariable(kind="formula", id=spec.id, field="value"))} for spec in indicators]
         if self.study.sensitivity is not None:
             details["sensitivity"] = self._sweep(simulate)
         return result, details
@@ -101,11 +208,14 @@ class StudyRunner:
             doc = copy.deepcopy(base)
             for spec, value in zip(self.study.adjust, values):
                 self._input(doc, spec.variable)["value"] = float(value)
-            for spec in self.sets:
-                val = self._input(doc, spec.source)["value"] * spec.factor + spec.offset
+            for destination, sources, function in self.sets:
+                try:
+                    val = function([self._input(doc, source)["value"] for source in sources])
+                except FormulaError as exc:
+                    raise StudyError(str(exc)) from exc
                 if not math.isfinite(val):
                     raise StudyError("Set produced a non-finite value")
-                self._input(doc, spec.destination)["value"] = val
+                self._input(doc, destination)["value"] = val
             return simulate(doc)
 
         if not self.study.adjust:
@@ -143,6 +253,108 @@ class StudyRunner:
         if max(abs(err) for err in residuals(result)) > 1e-7:
             raise StudyError("Adjust could not meet all targets within the bounds")
         return result
+
+    def _optimize(self, simulate):
+        """Best inputs within their bounds; leaves them in `self.base`.
+
+        One input: a coarse scan, then Brent's method around the best point, so that a second
+        valley is not missed easily. More inputs: COBYLA (Powell, 1994), which needs no
+        derivatives and treats the constraints directly, restarted once from its own result.
+        A trial that cannot be solved counts as worse than any other."""
+        spec = self.study.optimize
+        assert spec is not None
+        sign = 1.0 if spec.goal == "minimize" else -1.0
+        low = [v.lower for v in spec.variables]
+        span = [v.upper - v.lower for v in spec.variables]
+        seen: dict[tuple[float, ...], tuple[float, list[float]] | None] = {}
+        failures: list[str] = []
+
+        def place(doc, point):
+            for entry, a, width, u in zip(spec.variables, low, span, point):
+                self._input(doc, entry.variable)["value"] = a + width * min(1.0, max(0.0, float(u)))
+
+        def trial(point):
+            """(objective to minimise, slack of each constraint side: ≥ 0 is allowed) or None."""
+            key = tuple(min(1.0, max(0.0, float(u))) for u in point)
+            if key not in seen:
+                doc = copy.deepcopy(self.base)
+                place(doc, key)
+                try:
+                    result = self._solve(doc, simulate)
+                    if not result.converged:
+                        raise StudyError("the flowsheet did not converge")
+                    slack = []
+                    for c in spec.constraints:
+                        value = self._output(result, c.observe)["value"]
+                        size = max(abs(c.lower or 0.0), abs(c.upper or 0.0)) or 1.0
+                        slack += [(value - c.lower) / size] if c.lower is not None else []
+                        slack += [(c.upper - value) / size] if c.upper is not None else []
+                    seen[key] = (sign * self._output(result, spec.objective)["value"], slack)
+                except StudyError as exc:
+                    failures.append(str(exc))
+                    seen[key] = None
+            return seen[key]
+
+        def allowed(point):
+            result = trial(point)
+            return result is not None and all(s >= -1e-6 for s in result[1])
+
+        n = len(low)
+        start = [min(1.0, max(0.0, (self._input(self.base, v.variable)["value"] - a) / width))
+                 for v, a, width in zip(spec.variables, low, span)]
+        scan = [[k / 10] for k in range(11)] if n == 1 else [
+            start, [0.5] * n, *([0.5 + (d if j == i else 0.0) for j in range(n)] for i in range(n) for d in (-0.35, 0.35))]
+        solved = [trial(p) for p in scan if trial(p) is not None]
+        if not solved:
+            raise StudyError(f"no trial of the optimiser could be solved ({failures[0]})")
+        values = [r[0] for r in solved]
+        scale = max(max(values) - min(values), 1e-6 * max(map(abs, values)), 1e-12)
+        worst = max(values)
+
+        def merit(point):
+            result = trial(point)
+            if result is None:
+                return worst / scale + 1e3
+            return result[0] / scale + 1e3 * sum(max(0.0, -s) for s in result[1])
+
+        best = min(scan, key=merit)
+        if n == 1:
+            a, b = max(0.0, best[0] - 0.1), min(1.0, best[0] + 0.1)
+            best = min([best, [a], [b], [float(minimize_scalar(lambda u: merit([u]), bounds=(a, b), method="bounded",
+                                                               options={"xatol": 1e-6, "maxiter": 60}).x)]], key=merit)
+        else:
+            sides = sum((c.lower is not None) + (c.upper is not None) for c in spec.constraints)
+
+            def side(k):
+                def slack(point):
+                    result = trial(point)
+                    return -1.0 if result is None else result[1][k]
+                return slack
+
+            limits = [{"type": "ineq", "fun": side(k)} for k in range(sides)]
+            limits += [{"type": "ineq", "fun": lambda u, i=i: u[i]} for i in range(n)]
+            limits += [{"type": "ineq", "fun": lambda u, i=i: 1 - u[i]} for i in range(n)]
+
+            def objective(point):
+                result = trial(point)
+                return worst / scale + 1e3 if result is None else result[0] / scale
+
+            for radius in (0.15, 0.03):
+                minimize(objective, best, method="COBYLA", constraints=limits, options={"rhobeg": radius, "maxiter": 150, "tol": 1e-6})
+                best = min((list(p) for p in seen), key=merit)
+        if not allowed(best):
+            raise StudyError("no point within the bounds meets the constraints")
+        self.base = copy.deepcopy(self.base)  # it shares its parts with the caller's document
+        place(self.base, best)
+        value, slack = trial(best)
+        return {
+            "goal": spec.goal, "evaluations": len(seen), "failed": len(failures),
+            "variables": [{"input": v.variable.model_dump(), "value": dict(self._input(self.base, v.variable)),
+                           "at_bound": "lower" if u < 1e-4 else "upper" if u > 1 - 1e-4 else None}
+                          for v, u in zip(spec.variables, best)],
+            "objective": {"output": spec.objective.model_dump(), "value": sign * value},
+            "active_constraints": sum(s < 1e-4 for s in slack),
+        }
 
     def _sweep(self, simulate):
         sweep = self.study.sensitivity

@@ -9,7 +9,8 @@ import type { RunResults } from "@/state/RunProvider";
 import { fileName } from "@/state/persistence";
 import { useUnits } from "@/units/UnitSetProvider";
 import { downloadText, tableCsv } from "./csv";
-import { DEFAULT_MARGINS, equipmentList, lineList, type Margins } from "./documents";
+import { DEFAULT_MARGINS, equipmentList, lineList, type EquipmentRow, type Margins } from "./documents";
+import { resultName } from "./UnitResults";
 
 type Column<T> = { key: keyof T & string; kind?: string; label: string; text?: (row: T) => string };
 
@@ -21,6 +22,8 @@ export function DocumentsSection({ doc, results, kind }: { doc: Flowsheet; resul
   const show = (k: string, v: number | undefined) => (v === undefined ? "–" : formatNumber(units.toDisplay(k, v), i18n.resolvedLanguage, units.digits(k)));
   const label = (key: string, k?: string) => `${t(`engineering_lists.${key}`)}${k && units.unit(k) !== "–" ? ` [${units.unit(k)}]` : ""}`;
   const rows = kind === "equipment" ? equipmentList(doc, results, margins) : lineList(doc, results, margins);
+  const duty = (all: EquipmentRow["duties"]) => all.length === 0 ? "–"
+    : all.map((d) => (all.length > 1 ? `${resultName(t, d.name)}: ` : "") + show("power", d.value)).join("; ");
   const columns: Column<Record<string, unknown>>[] = (kind === "equipment" ? [
     { key: "tag", label: label("tag") }, { key: "type", label: label("type"), text: (r) => t(`units.${r.type}`, { defaultValue: String(r.type) }) },
     { key: "service", label: label("service") },
@@ -29,7 +32,7 @@ export function DocumentsSection({ doc, results, kind }: { doc: Flowsheet; resul
     { key: "pressure_max", kind: "pressure", label: label("pressure_max", "pressure") },
     { key: "design_temperature", kind: "temperature", label: label("design_temperature", "temperature") },
     { key: "design_pressure", kind: "pressure_difference", label: label("design_pressure", "pressure_difference") },
-    { key: "duty", kind: "power", label: label("duty", "power") }, { key: "power", kind: "power", label: label("power", "power") },
+    { key: "duties", label: label("duty", "power"), text: (r) => duty(r.duties as EquipmentRow["duties"]) }, { key: "power", kind: "power", label: label("power", "power") },
   ] : [
     { key: "line", label: label("line") }, { key: "from", label: label("from") }, { key: "to", label: label("to") },
     { key: "phase", label: label("phase"), text: (r) => t(`engineering_lists.phases.${r.phase}`) },

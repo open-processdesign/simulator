@@ -40,7 +40,7 @@ describe("equipment and line lists (T281, T282)", () => {
 
   it("lists units with the range of their streams and streams with their phase", () => {
     const [drum] = equipmentList(doc, results, DEFAULT_MARGINS);
-    expect(drum).toMatchObject({ tag: "F-1", type: "flash", service: "Flash drum", temperature_min: 360, temperature_max: 380, pressure_max: 5e5, duty: 15000 });
+    expect(drum).toMatchObject({ tag: "F-1", type: "flash", service: "Flash drum", temperature_min: 360, temperature_max: 380, pressure_max: 5e5, duties: [{ name: "duty", value: 12000 }, { name: "condenser_duty", value: 3000 }] });
     expect(drum.design_temperature).toBe(405);
     const lines = lineList(doc, results, DEFAULT_MARGINS);
     expect(lines.map((l) => [l.line, l.from, l.to, l.phase])).toEqual([

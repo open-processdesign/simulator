@@ -9,7 +9,9 @@ const hda = () => structuredClone(EXAMPLES.find((e) => e.file === "hda-benzene-p
 describe("tags (T273)", () => {
   it("renames a unit everywhere it is named", () => {
     const doc = { ...hda(), economics: { costed_unit_ids: ["R-101", "P-101"] },
-      study: { formulas: [{ id: "f", expression: "x", variables: { x: { kind: "unit" as const, id: "R-101", field: "duty" } } }] } };
+      study: { formulas: [{ id: "f", expression: "x", variables: { x: { kind: "unit" as const, id: "R-101", field: "duty" } } }] },
+      safety: { alarms: { rows: [{ node: { kind: "unit" as const, id: "R-101" }, variable: "duty", unit: "W", limits: {} },
+        { node: { kind: "stream" as const, id: "S1" }, variable: "temperature", unit: "K", limits: {} }] } } };
     const next = retag(doc, { "R-101": "R-201" });
     expect(next.units.map((u) => u.id)).toContain("R-201");
     expect(next.units.map((u) => u.id)).not.toContain("R-101");
@@ -19,6 +21,7 @@ describe("tags (T273)", () => {
     expect(next.layout!["R-101"]).toBeUndefined();
     expect(next.economics!.costed_unit_ids).toEqual(["R-201", "P-101"]);
     expect(next.study!.formulas![0].variables!.x.id).toBe("R-201");
+    expect(next.safety!.alarms!.rows.map((row) => row.node.id)).toEqual(["R-201", "S1"]);
   });
 
   it("swaps two tags at once and refuses collisions and bad ids", () => {

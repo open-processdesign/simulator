@@ -22,7 +22,7 @@ export function mappingProblem(doc: Flowsheet, mapping: Record<string, string>):
   return new Set(after).size === after.length ? null : "taken";
 }
 
-/** Replace `{kind: "unit", id}` references anywhere inside study and assignment blocks. */
+/** Replace `{kind: "unit", id}` references anywhere inside the study, safety and assignment blocks. */
 function renameRefs<T>(value: T, mapping: Record<string, string>): T {
   if (Array.isArray(value)) return value.map((v) => renameRefs(v, mapping)) as T;
   if (value && typeof value === "object") {
@@ -36,7 +36,7 @@ function renameRefs<T>(value: T, mapping: Record<string, string>): T {
 
 /**
  * Give units new tags all at once, so that two units may swap tags (T273). Streams, drawing
- * positions, costed units and study references follow. Stored results are dropped: they name the old tags.
+ * positions, costed units, study references and safety records follow. Stored results are dropped: they name the old tags.
  */
 export function retag(doc: Flowsheet, mapping: Record<string, string>): Flowsheet {
   const map = Object.fromEntries(Object.entries(mapping).filter(([from, to]) => from !== to && doc.units.some((u) => u.id === from)));
@@ -51,6 +51,7 @@ export function retag(doc: Flowsheet, mapping: Record<string, string>): Flowshee
   if (doc.layout) next.layout = Object.fromEntries(Object.entries(doc.layout).map(([id, place]) => [tag(id), place]));
   if (doc.economics?.costed_unit_ids) next.economics = { ...doc.economics, costed_unit_ids: doc.economics.costed_unit_ids.map(tag) };
   if (doc.study) next.study = renameRefs(doc.study, map);
+  if (doc.safety) next.safety = renameRefs(doc.safety, map);
   if (doc.assignment) next.assignment = renameRefs(doc.assignment, map);
   return next;
 }

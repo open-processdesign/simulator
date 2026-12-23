@@ -563,14 +563,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The assumptions are stated rather than hidden: steady state with the engine version, the property method, and that no design margin is added. The unit's own messages are listed with them.
 - Only PDF through the print dialog for now; a Word file can follow the report's `docx` path if users ask for it.
 **D156 · 2026-12-23 · Equipment and line lists (T281, T282).** Two sections of the Results view under a new Documents group, built in the browser from the last run.
-- Operating values: for a unit, the lowest and highest temperature and the highest pressure of the streams around it, plus its duties and power; for a line, the state of its stream.
+- Operating values: for a unit, the lowest and highest temperature and the highest pressure of the streams around it, plus its duties (each one named, never added up) and power; for a line, the state of its stream.
 - Design values: gauge pressure (1 + margin) × operating, but at least a fixed margin above it (10 % and 1 bar by default, in the range that design texts such as Sinnott's give), and temperature plus a margin (25 K). A vacuum is counted as zero gauge pressure. The margins are inputs, because they belong to company rules and the vessel code, not to the simulator.
 - Lines are the streams; their pipe sizes come in when the line list is linked to pipe sizing (T302–T204 tools work on one line at a time).
 
 — Claude, 23 Dec 2026
 
 **D159 · 2026-12-23 · Equipment tags are unit ids (T273).** The tag of a unit is its id; no second name is stored.
-- Renaming gives new ids all at once, so tags can be swapped. Stream ends, drawing positions, costed units and `{kind: "unit", id}` references in the study and assignment blocks follow; stored results are dropped because they name the old ids.
+- Renaming gives new ids all at once, so tags can be swapped. Stream ends, drawing positions, costed units and `{kind: "unit", id}` references in the study, safety (HAZOP nodes, alarm rows) and assignment blocks follow; stored results are dropped because they name the old ids.
 - A tag must match the format's id pattern and be unique; in an assignment tags are locked.
 - Renumbering: a prefix per unit type (the catalogue's by default), separator, first number and zero padding. Units are numbered per prefix in drawing order (rows of 80 px, then left to right) or in file order. Kept types (feeds and products by default) are untouched and their tags are skipped.
 - The tool is in the Analysis view (Equipment group); a single unit is renamed from its properties.

@@ -22,7 +22,8 @@ export interface EquipmentRow {
   tag: string; type: string; service?: string;
   temperature_min?: number; temperature_max?: number; pressure_max?: number;
   design_temperature?: number; design_pressure?: number;
-  duty?: number; power?: number;
+  /** Each duty by its result name: a column has a condenser and a reboiler, which must not be added up. */
+  duties: { name: string; value: number }[]; power?: number;
 }
 
 export interface LineRow {
@@ -49,12 +50,12 @@ export function equipmentList(doc: Flowsheet, results: RunResults, m: Margins): 
     const temperatures = defined(states.map((s) => value(s.temperature)));
     const pressures = defined(states.map((s) => value(s.pressure)));
     const own = results.units[u.id] ?? {};
-    const duties = Object.entries(own).filter(([k]) => k === "duty" || k.endsWith("_duty")).map(([, q]) => Math.abs(q.value));
+    const duties = Object.entries(own).filter(([k]) => k === "duty" || k.endsWith("_duty")).map(([name, q]) => ({ name, value: Math.abs(q.value) }));
     const row: EquipmentRow = { tag: u.id, type: u.type, service: u.label,
       temperature_min: temperatures.length ? Math.min(...temperatures) : undefined,
       temperature_max: temperatures.length ? Math.max(...temperatures) : undefined,
       pressure_max: pressures.length ? Math.max(...pressures) : undefined,
-      duty: duties.length ? duties.reduce((a, b) => a + b, 0) : undefined,
+      duties,
       power: own.power ? Math.abs(own.power.value) : undefined };
     return { ...row, ...design(row.pressure_max, row.temperature_max, m) };
   });

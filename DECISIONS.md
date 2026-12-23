@@ -269,7 +269,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D119 · 2026-12-23 · Life-cycle assessment is a carbon footprint without built-in feed data (T159I2).** Footprints of chemicals differ by route and country, and the largest database, ecoinvent, is licensed, so the user enters them and a feed without a value is named instead of counted as zero. Utilities use the CO₂ factors of the utilities tool (T153), burned streams the carbon they contain, vented CH₄ and N₂O the 100-year potentials of IPCC AR6. Products share the total by mass, or one product carries all. Heat from a burned stream is not credited, because the flowsheet does not say where it goes. — accepted
 
-**D131 · 2026-12-23 · Validation Center (T315).** Benchmarks are data files in `validation/`, apart from the test code, so that the tests, the pull request summary and the app solve the same cases. The app stores no results: the user's browser calculates them, so the page cannot show better numbers than the engine gives.
+**D134 · 2026-12-23 · Solution check (T291, T296).** The degrees of freedom are counted from the messages of the solver's own input checks, not from a second table of rules, so the count and the solver cannot disagree. Missing and surplus inputs of one unit are both shown and do not cancel. The recycle iteration is recorded as it runs; a build-up is reported when a component grows by nearly the same amount in each of the last five passes. Set and Adjust studies are left out, because they solve the flowsheet many times. — accepted (maintainer's backlog; approved Analysis layout)
+
+**D132 · 2026-12-23 · Validation Center (T315).** Benchmarks are data files in `validation/`, apart from the test code, so that the tests, the pull request summary and the app solve the same cases. The app stores no results: the user's browser calculates them, so the page cannot show better numbers than the engine gives.
 - References stay in the units and digits of the source. A deviation is a difference for temperatures and fractions and relative for the rest.
 - A value outside its limit fails the tests unless the case explains it as a known gap. An explained gap that closes fails too, so that the explanations stay true.
 - Measured points are chosen by composition (next to x = 0.1, 0.3, 0.5, 0.7, 0.9), before the engine is run.
@@ -319,10 +321,17 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — accepted (maintainer requested the data, 23 Dec 2026; the tool uses the approved Analysis layout)
 
-**D131 · 2026-12-23 · User-written units run only from Python and the command line (T159K2).** A Python function replaces a unit of the flowsheet by its id: `simulate(doc, own_units=...)` or `opd solve --units FILE`. The caller names the code; an OPD file never holds or points to code, and the app cannot run it, so opening a shared file stays safe.
+**D133 · 2026-12-23 · User-written units run only from Python and the command line (T159K2).** A Python function replaces a unit of the flowsheet by its id: `simulate(doc, own_units=...)` or `opd solve --units FILE`. The caller names the code; an OPD file never holds or points to code, and the app cannot run it, so opening a shared file stays safe.
 - The unit keeps an ordinary type in the file, which gives its drawing and ports. The file still opens in the app, where the engine's own model of that type is used.
 - The engine flashes the outlets, checks the answer and warns when mass is not conserved. Without a duty or power from the function it reports the enthalpy difference as duty.
 - Running such code in the browser would need a separate safety decision.
+
+— accepted (maintainer approved T140–T159, 23 Dec 2026)
+
+**D132 · 2026-12-23 · The rate-based column recalculates a solved column (T159J2).** It is a tool in the Analysis view and does not replace the unit's ideal stages in the flowsheet, so results and files stay as they are. Feed, reflux ratio, distillate rate and pressure are kept; the packing and its two heights decide the products.
+- Transfer in both films follows Maxwell and Stefan with Onda's coefficients for every pair, as in Krishnamurthy and Taylor (1985). The unknowns are the compositions at the ends of the segments, second order in their length.
+- Simplified: one temperature at every height (the liquid's bubble point), ideal liquid films, ideal condenser and reboiler, one feed, no side draws, random packing only. Trays need interfacial areas of froths and are left out.
+- It rests on the same correlation as D118, so it is as optimistic: in distillation tests the measured height was about twice the calculated one. The tool says so.
 
 — accepted (maintainer approved T140–T159, 23 Dec 2026)
 
@@ -348,6 +357,21 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Both paybacks count from the start of operation and recover the fixed capital only, because land and working capital return at the end.
 
 — proposed (ChatGPT and Claude, 23 Dec 2026)
+
+**D142 · 2026-12-23 · HAZOP worksheet scope and review completion (T264).** Use the OPD object kind with its ID so streams and units can share an ID. The template uses a small guide-word table with equipment-specific prompts, and the worksheet accepts any combination of the supported parameters and guide words.
+
+- Review completion requires a nonempty flowsheet, coverage of every node, review details on reviewed and closed rows, and no findings. A reviewed row may have open actions. An action is overdue only when its due date precedes the supplied date.
+- Keep `risk_rating` available for T265 and use worksheet row IDs for the link.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D143 · 2026-12-23 · HAZOP risk matrix conventions (T265).** The lists define increasing severity, likelihood, and class rank. Every severity row contains one class ID per likelihood, and any adjacent decrease invalidates the matrix.
+
+- Count before and after ratings separately, with row IDs and indexes for missing stages and findings. Compare after ratings against the inclusive tolerance only when the caller supplies a class.
+- Flag a higher after class or a worsening coordinate with no improving coordinate at the same class. Report tolerance exceedances independently of worksheet review completion.
+- The illustrative 5 by 5 matrix groups the sums of ranks 1 through 5 into 2–4, 5–7, and 8–10. Each organisation supplies its own matrix for use.
+
+— proposed (ChatGPT, 23 Dec 2026)
 
 **D160 · 2026-12-23 · Phone layout (T172).** Phones get their own bar, foot and tools instead of a squeezed ribbon, with the same views, actions and settings behind them. A tap selects a unit and offers its actions, because a finger has neither a double click nor a right button. Tablets keep the ribbon with larger targets. — proposed (needs the maintainer's approval of the look)
 

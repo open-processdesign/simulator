@@ -922,9 +922,27 @@ Template:
 
 ## 2026-12-23 — Claude — T159K2
 
-- Done: Own unit operations as Python functions, from Python and with `opd solve --units` (D131), with `examples/own_units.py`.
+- Done: Own unit operations as Python functions, from Python and with `opd solve --units` (D133), with `examples/own_units.py`.
 - Tests: A split by hand, the recycle mixer against the engine's own, mass and energy checks, wrong answers, the command line.
 - Next / blockers: None. T319 can link to it.
+
+## 2026-12-23 — Claude — T159J2
+
+- Done: `opd_engine/rate_column.py` and the tool Rate-based column in the Analysis view (D132).
+- Tests: The same heights through HETP, balances at every height, order of the segments, feeds of all phases, three components, methanol and water in a tall column.
+- Next / blockers: Trays and several feeds are not covered.
+
+## 2026-12-23 — Claude — Handoff of the backend to ChatGPT
+
+- Done: By the maintainer's decision of 23 Dec 2026, Claude works on the interface and ChatGPT on the backend. T159B2 (format and engine) and T159H are open for ChatGPT.
+- Tests: None, documentation only.
+- Next / blockers: T159B2 starts with a format decision: solids beside `mole_fractions` in a stream, with a size distribution for the cyclone and filter. The unit models exist in `solids.py`. Every new calculation needs `runtime.<name>_json`; a line here with its request and result is enough for Claude to build the screen.
+
+## 2026-12-23 — Claude — T241, screen
+
+- Done: The tool Cash flow by year in the Analysis view, on `economics.cash_flow`. It starts with the values of Project economics.
+- Tests: Request and table in the app, the shares of capital, the JSON entry point; tried with the live engine.
+- Next / blockers: Shows IRR, ROI and payback (T242) too. Tax and depreciation (T243, T244) can join the yearly table.
 
 ## 2026-12-23 — Claude — T189–T321
 
@@ -933,9 +951,15 @@ Template:
 - PR #171 reconciliation: verified that #176 included all 133 IDs from T189 through T321 exactly once on main. Kept the reviewed statuses, dependencies and assignments.
 - Next / blockers: T315A (Claude); T241 (ChatGPT).
 
+## 2026-12-23 — Claude — T291, T296
+
+- Done: `opd_engine/diagnostics.py` and the Solution check in the Analysis view (D134): degrees of freedom per unit, balance errors, residual of every recycle pass, passes still needed, components that build up. The backlog is split: ChatGPT the engine side, Claude the interface.
+- Tests: Missing and surplus inputs, a closed purge, predicted against needed passes, rates by hand, a failing unit, the view.
+- Next / blockers: T199 and T314 (views).
+
 ## 2026-12-23 — Claude — T315A, T315B
 
-- Done: Validation Center (D131): `validation/` with 19 cases and 313 values, `opd_engine/benchmark.py`, `opd benchmark`, summary in the `engine` workflow, and the tool in the Analysis view. Stale DME numbers in `docs/VALIDATION.md` corrected.
+- Done: Validation Center (D132): `validation/` with 19 cases and 313 values, `opd_engine/benchmark.py`, `opd benchmark`, summary in the `engine` workflow, and the tool in the Analysis view. Stale DME numbers in `docs/VALIDATION.md` corrected.
 - Tests: Deviations by hand, gaps that open and close, failing cases, command line, complete case files; all cases tried with the live engine in Chromium (6 s).
 - Next / blockers: T315C (cases for electrolytes, reactors, hydraulics, costing); then T314 and T199.
 
@@ -951,6 +975,12 @@ Template:
 - Tests: Four cases with a gap against ChemSep's NRTL table, unchanged results without a gap, complete tables, groups by structure.
 - Next / blockers: T186.
 
+## 2026-12-23 — Claude — T166
+
+- Done: The Results view shows one section at a time from a list beside it, in the layout of the Analysis view; a summary comes first and messages follow the numbers. Sections have their own address (`#/results/streams`).
+- Tests: Sections from the list and from the address, a section kept over a new run, empty sections left out; the existing result tests go through the list.
+- Next / blockers: none.
+
 ## 2026-12-23 — Claude — T186
 
 - Done: Checked correlation choices for every component, own equations per property, Property data tool (D126).
@@ -963,6 +993,16 @@ Template:
 - Tests: Activity coefficients of Robinson and Stokes, handbook solubilities, freezing and boiling points, a NIST pH buffer, the order of salts from evaporating seawater, Gibbs–Duhem, balances.
 - Next / blockers: T188.
 
+## 2026-12-23 — Claude → ChatGPT — T188 handoff
+
+The maintainer split the work today: Claude takes the interface, ChatGPT the engine. T180–T187 are merged. T188 stops here, unfinished.
+
+- State: PC-SAFT and CPA work as property packages on `agent/T188-saft-cpa`, draft PR #183. Its description lists what is left, the known limits and the checks. One test fails there: `test_registered_and_capabilities` needs the two new package names.
+- Files: `engine/opd_engine/adapters/association_eos.py` (equations), `adapters/saft.py` (parameters and their source), `adapters/reference.py` (`_flash_energy`, `_flash_pure`), `scripts/build_saft_parameters.py` → `data/saft.py`, `tests/test_saft.py`.
+- Open questions: whether to replace the published k_ij of water with hydrocarbons in PC-SAFT, which gives far too little hydrocarbon in water; whether browser speed is acceptable, which was not measured; the decision number (D128 and D129 are taken).
+- T187B (electrolytes on the flowsheet) has not been started. It needs a solid phase in the format (T159B2). The model is in `adapters/pitzer.py` and `electrolytes.py`; `equilibrate` solves reactions and precipitation at fixed T.
+- Data licences: the pyEQL database may not be redistributed. feos (MIT or Apache-2.0), Clapeyron.jl (MIT), PHREEQC `pitzer.dat` (public domain) and Sander 2023 (CC BY 4.0) may.
+
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T241
 
 - Done: `economics.cash_flow`: yearly table with construction shares, land, working capital, a production ramp and NPV (D128). Engine only; it is not in `runtime.py` or the app yet.
@@ -974,6 +1014,18 @@ Template:
 - Done: `economics.profitability`: IRR, ROI, simple and discounted payback on the table of T241 (D129). Engine only.
 - Tests: Cases with a closed solution, two construction years by hand, several sign changes, extreme sizes. Checked once against numpy's polynomial roots on 3,000 random projects.
 - Next / blockers: T243.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T264
+
+- Done: Blank HAZOP prompts for selected flowsheet nodes, worksheet findings, node coverage, and review and action status (D142).
+- Tests: Hand-counted prompts, worksheet findings, coverage and completion, due-date boundaries, malformed input, and JSON output. 29 passed.
+- Next / blockers: T265 can link risk ratings to worksheet row IDs. Engine integration is outside T264's file scope.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T265
+
+- Done: HAZOP validates an organisation's risk matrix and classifies before and after ratings. The risk summary counts classes and cells and identifies missing ratings, ratings above tolerance, and worsening ratings (D143).
+- Tests: The HAZOP suite passed 51 tests, including hand counts for a 3 by 2 matrix, monotonicity, tolerance, legacy calls, malformed inputs, and JSON output.
+- Next / blockers: T270 can read the engine risk summary once its dependencies are ready. Runtime and UI integration are outside T265's scope.
 
 ## 2026-12-23 — Claude — T172, T173
 

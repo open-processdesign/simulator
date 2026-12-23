@@ -27,16 +27,11 @@
 .ribbon-more:hover { background: var(--opd-accent-soft); }
 .app-shell .drawer-mask svg { background: var(--opd-chrome); border-radius: 50%; padding: 4px; width: 30px; height: 30px; }
 .app-shell main :is(section,fieldset) { min-width: 0; }
-.app-shell:is([data-view=components],[data-view=thermo]) main > fieldset > div > :is(section,fieldset),
-.app-shell[data-view=results] main > div > section {
+.app-shell:is([data-view=components],[data-view=thermo]) main > fieldset > div > :is(section,fieldset) {
   background: var(--opd-surface); border: 1px solid var(--opd-border); padding: clamp(10px,2vw,20px); border-radius: 10px;
 }
 .app-shell[data-view=thermo] main legend { background: var(--opd-surface-muted); border: 1px solid var(--opd-border); border-radius: 6px; padding: 4px 10px; }
 .app-shell[data-view=thermo] main label:has(input[type=radio]:checked) { background: var(--opd-accent-soft); border-color: var(--opd-accent); }
-.result-links { display: flex; position: sticky; top: 0; z-index: 8; gap: 4px; overflow-x: auto; padding: 6px; border-radius: 8px; border: 1px solid var(--opd-border); background: var(--opd-surface); }
-.result-links button { white-space: nowrap; font-size: 13px; padding: 6px 10px; border-radius: 5px; }
-.result-links button:hover { background: var(--opd-accent-soft); }
-.app-shell[data-view=results] main h2 { scroll-margin-top: 76px; }
 @media (min-width: 1080px) and (max-width: 1360px) {
   .app-shell > [role=toolbar] > [role=group] { padding-inline: 6px; }
   .app-shell > [role=toolbar] > [role=group] button { padding-inline: 6px; }
@@ -45,7 +40,7 @@
   .app-shell[data-view=components] main li { flex-wrap: wrap; gap: 6px; }
   .app-shell[data-view=components] main li > span:first-child { flex-basis: 100%; }
   .app-shell[data-view=components] main li > span.num { width: auto; flex: 1; }
-  .app-shell[data-view=analysis] main nav h2 { white-space: nowrap; }
+  .app-shell:is([data-view=analysis],[data-view=results]) main nav h2 { white-space: nowrap; }
 }
 .app-shell { height: 100dvh; --opd-topbar-h: 36px; --opd-statusbar-h: 28px; }
 .app-shell * { scrollbar-width: thin; scrollbar-color: var(--opd-border-strong) transparent; }
@@ -61,10 +56,9 @@
 .app-shell main tbody tr:hover { background: var(--opd-accent-soft); }
 .app-shell:not([data-view=flowsheet]) main :is(input:not([type=checkbox],[type=radio]),select) { min-height: 32px; max-width: 100%; }
 .app-shell:not([data-view=flowsheet]) main :is(section,article) { border-radius: 10px; }
-.app-shell:not([data-view=flowsheet]) main > fieldset > div,
-.app-shell[data-view=results] main > div { padding-block: clamp(16px,3vw,40px); }
-.app-shell[data-view=analysis] main nav button { padding-block: 10px; }
-.app-shell[data-view=analysis] main nav button[aria-current] { background: var(--opd-accent-soft); }
+.app-shell:not([data-view=flowsheet]) main > fieldset > div { padding-block: clamp(16px,3vw,40px); }
+.app-shell:is([data-view=analysis],[data-view=results]) main nav button { padding-block: 10px; }
+.app-shell:is([data-view=analysis],[data-view=results]) main nav button[aria-current] { background: var(--opd-accent-soft); }
 .studio { position: relative; overflow: hidden; }
 .side-dock { min-height: 0; }
 .side-dock > aside details { padding-bottom: 6px; border-bottom: 1px solid var(--opd-border); }

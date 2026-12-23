@@ -53,7 +53,7 @@ export function App() {
       <AssignmentBanner />
       <div className="app-body flex min-h-0 flex-1">
       {!compact && !focus && <NavPane step={step} onStepChange={setStep} />}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {!focus && <DocumentTabs />}
       <main id="process-editor" className="min-h-0 flex-1 overflow-auto">
         {step === "components" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ComponentsPage /></fieldset>

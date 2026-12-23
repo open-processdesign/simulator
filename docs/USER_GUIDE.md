@@ -42,18 +42,19 @@ The table shows the binary parameters and where they come from (database, your v
 **Next input** in the command bar takes you to the next missing input; the **Messages** tab under the flowsheet lists all of them. Press **Run**: the flowsheet stays open and the results appear in the panel below it. Choose on the **View** tab, under *Show on flowsheet*, which values are written beside the streams.
 
 ## 5. Results
-- Stream table, unit results and messages; click a stream or message to jump to it on the canvas.
+- The list on the left holds the sections: summary, stream table, unit results, profiles, balance check, calculation steps, studies, heat integration, project economics and assignment. A section without content for this run is left out.
+- **Summary** shows whether the run was solved, total feed, heat added and removed, work, the balance errors, all feeds and products, and the messages. Click a stream or message to jump to it on the canvas.
 - Below the composition, the stream table lists mass flow, volumetric flow, density, enthalpy, entropy, heat capacity, viscosity and mass fractions. Enthalpy and entropy use the property method's own reference state, so compare differences, not absolute values. A dash means the property is not available, for example the viscosity of a two-phase stream.
 - **Balance check** shows mass, component and energy balances for the whole flowsheet and for each unit. Errors should be close to zero; a warning appears when a balance does not close.
 - Columns and plug-flow reactors also show profiles (charts and a table).
-- **Show the calculation** walks through how the engine solved a unit, step by step: the equation, the numbers it used and the result, with textbook sources. For a flash you see the K-values and the Rachford–Rice iterations. Available for flash, heater/cooler, mixer and splitter (reference engine).
-- **Export CSV** saves the results for Excel.
-- **Report (PDF)** opens the print dialog with a report (process, property method, engine and version, flowsheet drawing, stream table, unit results, messages); choose *Save as PDF*. **Report (Word)** downloads the same report as a `.docx` file to edit for a lab or design report. Both use the current language and unit set.
+- **Calculation steps** walk through how the engine solved a unit, step by step: the equation, the numbers it used and the result, with textbook sources. For a flash you see the K-values and the Rachford–Rice iterations. Available for flash, heater/cooler, mixer and splitter (reference engine).
+- **CSV** in the command bar saves the results for Excel.
+- **PDF** opens the print dialog with a report (process, property method, engine and version, flowsheet drawing, stream table, unit results, messages); choose *Save as PDF*. **Word** downloads the same report as a `.docx` file to edit for a lab or design report. Both use the current language and unit set.
 
 ### Assignments (instructor mode)
 
 **Try it:** download the [flash drum classroom assignment](assignments/flash-drum.opd.json), open it with **File → Open…**, and enter the requested drum temperature. Results checks the vapour flow and benzene mole fraction.
-- **Instructors:** solve the process, then open **Make an assignment** at the bottom of Results. Tick the inputs students must find (they are left empty in the student file; every other input is locked), tick the results to check, set a tolerance (default 2 %) and save the assignment file or copy its link. Keep your own file: the assignment file holds no expected values.
+- **Instructors:** solve the process, then open **Assignment** in Results. Tick the inputs students must find (they are left empty in the student file; every other input is locked), tick the results to check, set a tolerance (default 2 %) and save the assignment file or copy its link. Keep your own file: the assignment file holds no expected values.
 - **Students:** an assignment shows its title and instructions under the top bar. Only the open inputs can be changed. After Run, Results lists each checked result as *within tolerance* or *not within tolerance*, never the expected value.
 - The answers are hidden from someone reading the file (only a salted hash is stored), but this is not a secure exam tool.
 
@@ -61,6 +62,7 @@ The table shows the binary parameters and where they come from (database, your v
 Calculations beside the flowsheet. Pick a tool on the left, fill in the form and press **Calculate**. Every answer has its numbers under **Table and CSV**.
 - **Mixture:** phase diagrams of a pair, phase envelope, residue curves, liquid–liquid triangle with extraction stages, fitting binary parameters to measured VLE data, and petroleum cuts from an ASTM D86 or TBP curve, which can be added to the flowsheet with the feed composition.
 - **Equipment:** McCabe–Thiele, tray and packing hydraulics (both need a solved column; the packed height comes from your HETP or from mass transfer), evaporators, relief valves (flow or fire) and storage tanks.
+- **Rate-based column:** takes a solved rigorous column with one feed, replaces its ideal stages by a random packing and calculates the products from mass transfer. Enter the packed heights or leave them empty to use the ones that match the ideal stages. Real packings often need about twice the calculated height.
 - **Batch:** batch reactor and simple batch distillation.
 - **Studies:** sensitivity, design targets, formulas and optimisation. They are saved in the flowsheet and calculated with every run. Run the flowsheet once first; its results can then be chosen.
 - **Uncertainty:** draws inputs from their uncertain ranges, solves the flowsheet for every sample and shows the spread of the results and which input matters. Your flowsheet is not changed.
@@ -70,8 +72,8 @@ Calculations beside the flowsheet. Pick a tool on the left, fill in the form and
 - **Electrolyte solution:** salts, acids and bases in water. Gives pH, activity coefficients, boiling and freezing point and density, the solubility over temperature, and the solids that come out on cooling or evaporation. The flowsheet is not used.
 - **PID control loop:** describe a process by its gain, time constants and dead time, pick a tuning rule or type your own values, and read the stability margins and the response to a setpoint or load step.
 - **Dynamic flowsheet:** put vessels into streams, change an input at a chosen time and see how the results move; PI controllers can hold a result. The units themselves respond at once.
-- **Utilities and cost:** steam, cooling and electricity for every duty with yearly cost and CO₂, and the cost of the equipment. A button copies the totals to the project economics in Results. **Carbon footprint** adds what you enter for the feeds, the utilities and burned or vented outlets, per kilogram of product.
-- **Reliability:** the Validation Center solves published cases (measurements, CHEMCAD, textbooks, steam tables) in your browser and shows the error of every value. Known gaps are explained.
+- **Utilities and cost:** steam, cooling and electricity for every duty with yearly cost and CO₂, and the cost of the equipment. A button copies the totals to the project economics in Results. **Cash flow by year** follows construction, start-up, operation and closing, with the net present value. **Carbon footprint** adds what you enter for the feeds, the utilities and burned or vented outlets, per kilogram of product.
+- **Reliability:** the solution check shows which inputs of each unit are missing or given twice, and how a recycle loop approaches its solution, with a hint when it does not. The Validation Center solves published cases (measurements, CHEMCAD, textbooks, steam tables) in your browser and shows the error of every value. Known gaps are explained.
 - **Learn:** short lessons: predict, check, compare.
 
 ## Units and language

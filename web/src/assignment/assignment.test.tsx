@@ -93,7 +93,7 @@ describe("instructor and student views", () => {
     renderWithApp(<><RunButton /><ResultsPage /></>, base, engine);
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
-    await user.click(await screen.findByText("Make an assignment (for instructors)"));
+    await user.click(await screen.findByRole("button", { name: "Assignment" }));
     expect(screen.getByRole("button", { name: "Copy assignment link" })).toBeDisabled();
     await user.click(screen.getByRole("checkbox", { name: "F-1 · Temperature" }));
     await user.click(screen.getByRole("checkbox", { name: "F-1 · Duty" }));

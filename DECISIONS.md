@@ -344,7 +344,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D129 · 2026-12-23 · Conventions of IRR, ROI and payback (T242).** All are before tax and come from the table of D128.
 - The IRR is given only when it is unique: one sign change of the cash flows, or Norstrom's criterion on the cumulative flows. Otherwise the answer says `ambiguous` and gives no number.
-- ROI is the average yearly profit, with the fixed capital written off evenly over the operating life, divided by fixed capital, working capital and land together. Turton divides by the fixed capital alone.
+- ROI is the average yearly profit, with the fixed capital less its salvage value (T243) written off evenly over the operating life, divided by fixed capital, working capital and land together. Turton divides by the fixed capital alone.
 - Both paybacks count from the start of operation and recover the fixed capital only, because land and working capital return at the end.
 
 — proposed (ChatGPT and Claude, 23 Dec 2026)

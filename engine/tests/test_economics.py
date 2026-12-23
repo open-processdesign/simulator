@@ -1,11 +1,11 @@
-"""Annual project cash flows and browser NPV parity (T241)."""
+"""Annual project cash flows, profitability and depreciation."""
 
 import json
 import math
 
 import pytest
 
-from opd_engine.economics import cash_flow, profitability
+from opd_engine.economics import cash_flow, depreciation, profitability
 
 
 _BROWSER = {"fixed_capital": 250_000, "annual_revenue": 120_000, "variable_opex": 20_000,
@@ -51,13 +51,15 @@ def test_construction_recovery_and_production_ramp():
     ]
     assert len(result["years"]) == len(expected)
     for year, (row, values) in enumerate(zip(result["years"], expected)):
-        assert set(row) == {"year", "phase", *columns}
+        assert set(row) == {"year", "phase", "salvage", *columns}
+        assert row["salvage"] == 0
         assert row["year"] == year
         assert row["phase"] == ("construction" if year < 2 else "operation")
         assert [row[key] for key in columns] == pytest.approx(values)
         assert math.fsum(row[key] for key in money) == row["net_cash_flow"]
     assert result["totals"] == {"revenue": 1125, "variable_opex": -450, "fixed_opex": -150,
-                                "fixed_capital": -1000, "land": 0, "working_capital": 0, "net_cash_flow": -475}
+                                "fixed_capital": -1000, "land": 0, "working_capital": 0,
+                                "salvage": 0, "net_cash_flow": -475}
     assert result["currency"] == result["npv"]["unit"] == "TRY"
     assert result["npv"]["value"] == result["years"][-1]["cumulative_discounted_cash_flow"]
     assert json.loads(json.dumps(result, allow_nan=False)) == result
@@ -84,6 +86,8 @@ def test_construction_recovery_and_production_ramp():
     ({"operating_years": 101}, "out_of_range", "operating_years"),
     ({"land": -1}, "out_of_range", "land"),
     ({"working_capital": float("inf")}, "out_of_range", "working_capital"),
+    ({"salvage_value": -1}, "out_of_range", "salvage_value"),
+    ({"salvage_value": float("inf")}, "out_of_range", "salvage_value"),
     ({"annual_revenue": float("nan")}, "out_of_range", "annual_revenue"),
     ({"variable_opex": "20"}, "out_of_range", "variable_opex"),
     ({"fixed_opex": -1}, "out_of_range", "fixed_opex"),
@@ -114,6 +118,10 @@ def test_request_must_be_a_dict():
 def check_failure(result, code, field):
     assert result["ok"] is False
     assert result["years"] == [] and result["totals"] == {} and result["npv"] is None
+    check_issue(result, code, field)
+
+
+def check_issue(result, code, field):
     issue, = result["issues"]
     assert issue["code"] == code and issue["message_key"] == f"issues.{code}"
     params = issue["params"]
@@ -126,6 +134,26 @@ def check_failure(result, code, field):
 
 
 _PROFIT = {"fixed_capital": 100, "annual_revenue": 60, "operating_years": 2, "discount_rate": 0}
+
+
+def test_salvage_cash_flow_and_profitability():
+    request = {**_PROFIT, "annual_revenue": 40, "land": 10, "working_capital": 10,
+               "salvage_value": 60, "discount_rate": 0.25}
+    table = cash_flow(request)
+    # Net flows are -100 - 10 - 10, 40, and 40 + 10 + 10 + 60.
+    # At 25% these are worth -120, 32 and 76.8, for NPV of -11.2.
+    assert [row["salvage"] for row in table["years"]] == [0, 0, 60]
+    assert [row["net_cash_flow"] for row in table["years"]] == [-120, 40, 120]
+    assert table["totals"]["salvage"] == 60 and table["totals"]["net_cash_flow"] == 40
+    result = profitability(request)
+    assert result["npv"]["value"] == table["npv"]["value"] == pytest.approx(-11.2)
+    # -120*q**2 + 40*q + 120 = 0 gives q = (1 + sqrt(37)) / 6.
+    assert result["irr"]["value"] == pytest.approx((1 + math.sqrt(37)) / 6 - 1)
+    # ROI is (80 - 100 + 60) / 2 / 120. The two OCFs are below 100.
+    assert result["roi"]["value"] == pytest.approx(40 / 240)
+    assert result["payback"] == result["discounted_payback"] == {
+        "value": None, "unit": "a", "status": "not_reached",
+    }
 
 
 def test_profitability_quadratic_irr_and_discount_rate():
@@ -247,3 +275,91 @@ def test_profitability_bad_input(request_data):
     for key, unit in (("irr", "1"), ("roi", "1"), ("payback", "a"), ("discounted_payback", "a")):
         assert result[key] == {"value": None, "unit": unit, "status": "invalid_input"}
     assert json.loads(json.dumps(result, allow_nan=False)) == result
+
+
+@pytest.mark.parametrize("request_data,charges,books", [
+    # Straight line: (120 - 30) / 3 = 30 each year.
+    ({"basis": 120, "life": 3, "residual_value": 30}, [30, 30, 30], [90, 60, 30]),
+    # Sum of years: 90 times 3/6, 2/6 and 1/6.
+    ({"method": "sum_of_years", "basis": 120, "life": 3, "residual_value": 30}, [45, 30, 15], [75, 45, 30]),
+    # Declining balance: 3/8 of 256 is 96, then 3/8 of 160 is 60.
+    # In year 3, 100 / 2 = 50 exceeds 100 * 3/8. Charge 50 in both remaining years.
+    ({"method": "declining_balance", "basis": 256, "life": 4, "factor": 1.5}, [96, 60, 50, 50], [160, 100, 50, 0]),
+    # Declining balance: 100 * 2/3 would pass the floor, so charge only 100 - 75.
+    ({"method": "declining_balance", "basis": 100, "life": 3, "residual_value": 75}, [25, 0, 0], [75, 75, 75]),
+    # MACRS: 270 * 2/3 / 2 = 90, then 180 * 2/3 = 120. The next charge
+    # is 60 * 2/3 = 60 / 1.5 = 40, leaving 20 for the final half year.
+    ({"method": "macrs", "basis": 270, "life": 3}, [90, 120, 40, 20], [180, 60, 20, 0]),
+])
+def test_depreciation_by_hand(request_data, charges, books):
+    result = depreciation(request_data)
+    assert result == {"ok": True, "currency": "USD", "method": request_data.get("method", "straight_line"),
+                      "years": [{"year": year, "charge": charge, "book_value": book}
+                                for year, (charge, book) in enumerate(zip(charges, books), 1)],
+                      "total": sum(charges), "issues": []}
+
+
+@pytest.mark.parametrize("life,percentages", [
+    (5, [20.00, 32.00, 19.20, 11.52, 11.52, 5.76]),
+    (7, [14.29, 24.49, 17.49, 12.49, 8.93, 8.92, 8.93, 4.46]),
+])
+def test_macrs_irs_table(life, percentages):
+    # IRS Publication 946, Table A-1, rounds and adjusts the percentages to sum to 100.
+    result = depreciation({"method": "macrs", "basis": 100, "life": life})
+    assert [row["charge"] for row in result["years"]] == pytest.approx(percentages, abs=0.011, rel=0)
+
+
+@pytest.mark.parametrize("life,expected", [(15, [20, 38]), (20, [15, 28.875])])
+def test_macrs_150_percent(life, expected):
+    # On a basis of 400, charge half of 10% then 10% of 380 for 15 years,
+    # or half of 7.5% then 7.5% of 385 for 20 years.
+    result = depreciation({"method": "macrs", "basis": 400, "life": life})
+    assert [row["charge"] for row in result["years"][:2]] == expected
+
+
+@pytest.mark.parametrize("method,lives", [
+    ("straight_line", (1, 3, 100)), ("sum_of_years", (1, 5, 100)),
+    ("declining_balance", (1, 7, 100)), ("macrs", (3, 5, 7, 10, 15, 20)),
+])
+@pytest.mark.parametrize("basis", [0, 123.45, 1e9])
+def test_depreciation_balances(method, lives, basis):
+    residual = 0 if method == "macrs" else basis / 3
+    for life in lives:
+        result = depreciation({"currency": "TRY", "method": method, "life": life,
+                               "basis": basis, "residual_value": residual})
+        assert result["ok"] and result["currency"] == "TRY" and result["issues"] == []
+        rows = result["years"]
+        assert len(rows) == life + (method == "macrs")
+        assert all(row["charge"] >= 0 and row["book_value"] >= residual for row in rows)
+        assert math.fsum(row["charge"] for row in rows) == pytest.approx(basis - residual, rel=1e-12, abs=0)
+        assert result["total"] == basis - residual
+        assert rows[-1]["book_value"] == residual
+        assert json.loads(json.dumps(result, allow_nan=False)) == result
+
+
+@pytest.mark.parametrize("request_data,code,field", [
+    (None, "invalid_option", "request"),
+    ({"life": 3}, "out_of_range", "basis"),
+    ({"basis": 10}, "out_of_range", "life"),
+    ({"basis": 10, "life": 3, 0: 0}, "invalid_option", "request"),
+    ({"basis": 10, "life": 3, "land": 0}, "invalid_option", "land"),
+    ({"basis": 10, "life": 3, "currency": ""}, "invalid_option", "currency"),
+    ({"basis": -1, "life": 3}, "out_of_range", "basis"),
+    ({"basis": float("nan"), "life": 3}, "out_of_range", "basis"),
+    ({"basis": 10, "life": 3, "method": []}, "invalid_option", "method"),
+    ({"basis": 10, "life": True}, "out_of_range", "life"),
+    ({"basis": 10, "life": 3.0}, "out_of_range", "life"),
+    ({"basis": 10, "life": 101}, "out_of_range", "life"),
+    ({"basis": 10, "life": 3, "residual_value": 11}, "out_of_range", "residual_value"),
+    ({"basis": 10, "life": 3, "factor": 2}, "invalid_option", "factor"),
+    ({"basis": 10, "life": 3, "method": "declining_balance", "factor": 0}, "out_of_range", "factor"),
+    ({"basis": 10, "life": 3, "method": "declining_balance", "factor": 4}, "out_of_range", "factor"),
+    ({"basis": 10, "life": 4, "method": "macrs"}, "invalid_option", "life"),
+    ({"basis": 10, "life": 3.0, "method": "macrs"}, "invalid_option", "life"),
+    ({"basis": 10, "life": 3, "method": "macrs", "residual_value": 1}, "invalid_option", "residual_value"),
+    ({"basis": 10, "life": 3, "method": "macrs", "residual_value": -1}, "invalid_option", "residual_value"),
+])
+def test_depreciation_bad_input(request_data, code, field):
+    result = depreciation(request_data)
+    assert result["ok"] is False and result["years"] == [] and result["total"] is None
+    check_issue(result, code, field)

@@ -974,3 +974,9 @@ Template:
 - Done: `economics.profitability`: IRR, ROI, simple and discounted payback on the table of T241 (D129). Engine only.
 - Tests: Cases with a closed solution, two construction years by hand, several sign changes, extreme sizes. Checked once against numpy's polynomial roots on 3,000 random projects.
 - Next / blockers: T243.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T243
+
+- Done: `economics.depreciation`: straight line, declining balance with a switch, sum of the years' digits and MACRS from its rule. `salvage_value` in the cash flow table and in ROI. Engine only.
+- Tests: Each method by hand, MACRS against IRS Publication 946 table A-1 (5 and 7 years), balances of all methods, salvage by hand, bad input.
+- Next / blockers: T244.

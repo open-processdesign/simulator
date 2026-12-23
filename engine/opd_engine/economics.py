@@ -1,15 +1,16 @@
-"""Annual project cash flows (T241).
+"""Annual project cash flows and depreciation schedules.
 
 `cash_flow(request)` takes fixed capital, operating years, annual revenue and a
 fractional discount rate. Optional inputs are currency (USD), construction
-shares ([1.0]), initial production fractions ([]), land, working capital, and
-fixed and variable operating costs (all zero). Revenue and variable costs are
-given at full production. Production defaults to full after the ramp.
+shares ([1.0]), initial production fractions ([]), land, working capital,
+fixed and variable operating costs, and salvage value (all zero). Revenue and
+variable costs are given at full production. Production defaults to full after the ramp.
 
 Cash flows are at year end in constant money, before tax and financing.
 Construction occupies years 0 to m-1 and operation years m to m+n-1. Land is
 bought in year 0 and working capital is paid in year m-1. Both are recovered
-in the last operating year. Income is positive and spending negative.
+in the last operating year, when the plant is also sold for its salvage value.
+Income is positive and spending negative.
 The year-0 discount factor for year t is (1 + rate)**(-t). With one construction
 year and level operation, the browser NPV is reproduced by capital in year 0
 and n equal net operating cash flows in years 1 to n.
@@ -28,10 +29,10 @@ from .adapter import Issue, Severity, Target
 
 _DEFAULTS = {
     "currency": "USD", "construction": [1.0], "production": [], "land": 0,
-    "working_capital": 0, "variable_opex": 0, "fixed_opex": 0,
+    "working_capital": 0, "variable_opex": 0, "fixed_opex": 0, "salvage_value": 0,
 }
 _REQUIRED = {"fixed_capital", "operating_years", "annual_revenue", "discount_rate"}
-_MONEY = ("revenue", "variable_opex", "fixed_opex", "fixed_capital", "land", "working_capital")
+_MONEY = ("revenue", "variable_opex", "fixed_opex", "fixed_capital", "land", "working_capital", "salvage")
 
 
 class _InputError(ValueError):
@@ -59,6 +60,83 @@ def _sum(values: Iterable[float], field: str, low: float | None = None) -> float
     if not math.isfinite(total):
         raise _out_of_range(field, low)
     return total
+
+
+def depreciation(request: dict) -> dict:
+    """Return annual charges and closing book values from operating year 1.
+
+    Straight line charges (basis - residual) / life each year. Sum of years'
+    digits weights that amount by (life - k + 1) / (life * (life + 1) / 2) in year k.
+    Declining balance takes the larger of opening book times factor / life and
+    (book - residual) / remaining years, capped at book minus residual.
+
+    MACRS uses the US IRS Publication 946 half-year convention. The annual rate
+    is 200% of straight line for 3, 5, 7 and 10 years and 150% for 15 and 20.
+    Take half a year's charge in year 1, switch to straight line over the
+    remaining time when larger, and charge the balance in year life + 1.
+    """
+    try:
+        if not isinstance(request, dict):
+            raise _InputError("invalid_option", target="economics", option="request")
+        for field in request:
+            if field not in {"currency", "basis", "method", "life", "residual_value", "factor"}:
+                option = field if isinstance(field, str) else "request"
+                raise _InputError("invalid_option", target="economics", option=option)
+        currency = request.get("currency", "USD")
+        if not isinstance(currency, str) or not currency:
+            raise _InputError("invalid_option", target="economics", option="currency")
+        method = request.get("method", "straight_line")
+        if not isinstance(method, str) or method not in {"straight_line", "declining_balance", "sum_of_years", "macrs"}:
+            raise _InputError("invalid_option", target="economics", option="method")
+        if "factor" in request and method != "declining_balance":
+            raise _InputError("invalid_option", target="economics", option="factor")
+
+        basis = _number(request.get("basis"), "basis")
+        life = request.get("life")
+        residual_value = request.get("residual_value", 0)
+        whole_years = isinstance(life, int) and not isinstance(life, bool)
+        if method == "macrs":
+            if not whole_years or life not in (3, 5, 7, 10, 15, 20):
+                raise _InputError("invalid_option", target="economics", option="life")
+            if isinstance(residual_value, (int, float)) and not isinstance(residual_value, bool) and residual_value:
+                raise _InputError("invalid_option", target="economics", option="residual_value")
+            residual = _number(residual_value, "residual_value", 0, 0)
+            rate = Fraction(2, life) if life <= 10 else Fraction(3, 2 * life)
+        else:
+            if not whole_years or not 1 <= life <= 100:
+                raise _out_of_range("life", 1, 100)
+            residual = _number(residual_value, "residual_value", 0, basis)
+            if method == "declining_balance":
+                factor = _number(request.get("factor", min(2, life)), "factor", 0, life)
+                if factor == 0:
+                    raise _out_of_range("factor", 0, life)
+                rate = Fraction(factor) / life
+    except _InputError as exc:
+        return {"ok": False, "years": [], "total": None, "issues": [asdict(exc.issue)]}
+
+    # Keep the balance and charge calculations exact until producing money columns.
+    book, floor = Fraction(basis), Fraction(residual)
+    total = book - floor
+    count = life + 1 if method == "macrs" else life
+    half = Fraction(1, 2)
+    years = []
+    for year in range(1, count + 1):
+        remaining = life - year + 1
+        if year == count:
+            charge = book - floor
+        elif method == "straight_line":
+            charge = total / life
+        elif method == "sum_of_years":
+            charge = total * remaining / (life * (life + 1) // 2)
+        elif method == "declining_balance":
+            charge = min(book - floor, max(book * rate, (book - floor) / remaining))
+        else:
+            time = life if year == 1 else remaining + half
+            charge = max(book * rate, book / time) * (half if year == 1 else 1)
+        book -= charge
+        closing = residual if year == count else float(book)
+        years.append({"year": year, "charge": float(charge), "book_value": closing})
+    return {"ok": True, "currency": currency, "method": method, "years": years, "total": float(total), "issues": []}
 
 
 def _calculate(request: dict) -> dict:
@@ -102,6 +180,7 @@ def _calculate(request: dict) -> dict:
     fixed = _number(inputs["fixed_opex"], "fixed_opex")
     land = _number(inputs["land"], "land")
     working = _number(inputs["working_capital"], "working_capital")
+    salvage = _number(inputs["salvage_value"], "salvage_value")
 
     years = []
     for year in range(m + n):
@@ -115,6 +194,7 @@ def _calculate(request: dict) -> dict:
             "fixed_capital": -capital * shares[year] if building else 0.0,
             "land": -land if year == 0 else land if last else 0.0,
             "working_capital": -working if year == m - 1 else working if last else 0.0,
+            "salvage": salvage if last else 0.0,
         }
         if not math.isfinite(row["fixed_capital"]):
             raise _out_of_range("fixed_capital", 0)
@@ -136,7 +216,10 @@ def _calculate(request: dict) -> dict:
 
 
 def cash_flow(request: dict) -> dict:
-    """Return a JSON-serialisable annual cash flow table or a validation issue."""
+    """Return a JSON-serialisable annual cash flow table or a validation issue.
+
+    Optional salvage_value is a before-tax sale receipt in the last operating year.
+    """
     try:
         return _calculate(request)
     except _InputError as exc:
@@ -237,13 +320,13 @@ def profitability(request: dict) -> dict:
     for a strictly positive rate.
 
     Operating cash flow (OCF) is revenue plus signed variable and fixed costs.
-    ROI subtracts fixed capital from total OCF, divides by operating years,
+    ROI subtracts fixed capital less salvage value from total OCF, divides by operating years,
     then divides by fixed capital plus working capital and land.
     Payback interpolates within the first operating year whose cumulative OCF
     covers fixed capital, with time measured from the start of operation.
     Discounted payback discounts OCF and each fixed capital installment to
-    year 0 using the table factors. Both paybacks exclude working capital and
-    land, which are recovered at the end.
+    year 0 using the table factors. Both paybacks exclude working capital,
+    land and salvage receipts.
 
     ROI and paybacks follow Turton et al., Analysis, Synthesis, and Design of
     Chemical Processes, chapter 10, with ROI based on total capital.
@@ -261,11 +344,12 @@ def profitability(request: dict) -> dict:
     ocf = [sum(Fraction(row[key]) for key in ("revenue", "variable_opex", "fixed_opex"))
            for row in operating]
     capital = Fraction(float(request["fixed_capital"]))
+    salvage = Fraction(table["totals"]["salvage"])
     investment = capital + sum(Fraction(float(request.get(key, 0))) for key in ("working_capital", "land"))
     roi = _measure(None, "1", "no_investment")
     if investment:
         try:
-            roi = _measure(float((sum(ocf) - capital) / len(ocf) / investment), "1")
+            roi = _measure(float((sum(ocf) - capital + salvage) / len(ocf) / investment), "1")
         except OverflowError:
             roi = _measure(None, "1", "out_of_range")
     discounted_capital = -sum(Fraction(row["fixed_capital"]) * Fraction(row["discount_factor"])

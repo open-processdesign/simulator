@@ -1158,3 +1158,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: `networks.py` with the Todini–Pilati network solver and the economic pipe diameter; Pipe network and Economic pipe diameter tools in the Analysis view (D148).
 - Tests: series and parallel pipes by hand, a five-node network with a loop against an independent solver (bisection per pipe and fsolve on the node balances), continuity at every node, errors; the economic diameter by hand; the tools' requests in the app.
 - Next / blockers: step 7 of the order of work (detailed equipment design, T208–T219) and the screens for the economics (T243–T248) and exergy (T251, T252) engine work.
+
+## 2026-12-23 — Claude — T223, T229
+- Done: `catalyst.py` and the Catalyst life tool: decay laws, conversion over time, life to a minimum conversion, best replacement cycle (D165).
+- Tests: `engine/tests/test_catalyst.py` (decay law checked numerically for four orders, life by hand, Arrhenius, the optimum against nearby cycles, Simpson against quad), `web/src/analysis/catalyst.test.tsx`.
+- PR: agent/T223-catalyst-life.
+- Next / blockers: catalyst data (T298); decay inside the flowsheet reactors would need time on stream.

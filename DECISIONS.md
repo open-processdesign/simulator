@@ -456,3 +456,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The economic diameter compares every steel size of one schedule: pumping energy plus the installed pipe cost C_ref·(D/D_ref)ⁿ annualized with the capital recovery factor. No cost values are built in, because they depend on material, place and year; the user enters them. If the cheapest size is at the end of the schedule, a warning says that the optimum may lie outside.
 
 — Claude, 23 Dec 2026
+
+**D165 · 2026-12-23 · Catalyst decay and replacement (T223, T229).** A Catalyst life tool in the Batch group (`catalyst.py`):
+- Separable decay da/dt = −k_d aⁿ with closed forms for every order (Levenspiel ch. 21, Fogler ch. 10); k_d given directly or in Arrhenius form.
+- Effect on the reactor: a first-order reaction in plug flow, X = 1 − exp(−a Da). The reactors of the flowsheet are not changed: activity is a property of the time on stream, which a steady-state run does not have.
+- Replacement: the cycle that maximises the renewal-reward gain per unit time, [v F ∫X dt − C_cat − C_stop]/(t_c + t_s), bounded by the life to a minimum conversion when one is given.
+
+— Claude, 23 Dec 2026

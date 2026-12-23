@@ -12,6 +12,7 @@ import { DataQuality } from "./DataQuality";
 import { Diagnostics } from "./Diagnostics";
 import { Dynamics } from "./Dynamics";
 import { Footprint } from "./Footprint";
+import { CatalystLife } from "./CatalystLife";
 import { Lessons } from "./Lessons";
 import { LiquidLiquid } from "./LiquidLiquid";
 import { McCabeThiele } from "./McCabeThiele";
@@ -41,7 +42,7 @@ const GROUPS = [
   { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, assay: AssayTool } },
   { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, pipeline: PipeLine, pump: PumpCurve, network: PipeNetwork, economic_pipe: EconomicDiameter } },
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
-  { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
+  { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation, catalyst_life: CatalystLife } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint } },

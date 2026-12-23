@@ -325,13 +325,13 @@ The maintainer put the model comparison before the Validation Center in his list
 | T220 | Searchable reaction kinetic data and applicability ranges. | T297 | todo (ChatGPT) |
 | T221 | Langmuir–Hinshelwood rate laws (done in T148). What is left, benchmark parameter sets, is part of T220. | T148 | done |
 | T222 | Eley–Rideal kinetics with unit checks. | T148 | todo (ChatGPT) |
-| T223 | Catalyst activity decay over time. | T298 | todo (ChatGPT) |
+| T223 | Catalyst activity decay over time. Decay laws only; catalyst data stay with T298. | T298 | done (Claude; D165) |
 | T224 | Detailed packed-bed model including pressure loss and heat transfer. | – | todo (ChatGPT) |
 | T225 | Fluidised-bed reactor model. | – | todo (ChatGPT) |
 | T226 | Trickle-bed reactor with phase transfer. | – | todo (ChatGPT) |
 | T227 | Reactive distillation with coupled phase and reaction equilibrium. | T115 | todo (ChatGPT) |
 | T228 | Compare axial profiles across runs. Profiles of one PFR run exist (T17). | T17 | todo |
-| T229 | Catalyst replacement and lifetime economics. | T223 | todo (ChatGPT) |
+| T229 | Catalyst replacement and lifetime economics. | T223 | done (Claude; D165) |
 
 ### Dynamics and control
 

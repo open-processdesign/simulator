@@ -824,6 +824,12 @@ Template:
 - Tests: Equal cuts over the covered range, a message for each kind of bad input, free ids for added cuts, one run through the app. Also run in Chromium with the live engine, up to a solved flash with the four cuts.
 - Next / blockers: The unit and side-panel screens (T140B, T145B, T147B–T149B); the workspace redesign (#151) is merged.
 
+## 2026-12-23 — Claude — T159D
+
+- Done: `opd_engine/heat_equipment.py` with the tools Air cooler and Fired heater in the Analysis view (D114); `options.flow = "co_current"` for the heat exchanger. Rating near a pinch now brackets the root when the secant steps fail.
+- Tests: GPSA bare-area ratio, LMTD and series resistances, heating values, flame temperature of methane, ε–NTU for parallel flow; both tools tried with the live engine in Chromium.
+- Next / blockers: the app has no control for the flow direction yet (T159D2, needs look approval).
+
 ## 2026-12-23 — Claude — T159E
 
 - Done: Relief valve and storage tank tools in the Analysis view, `opd_engine/safety.py` (D111).

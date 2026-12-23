@@ -303,7 +303,7 @@ class DwsimAdapter:
                 if name in u.specs and u.specs[name].value <= 0:
                     issues.append(_issue("out_of_range", "unit", u.id, target=u.id,
                                          spec=name, min=0, max=None))
-            for option in u.options.keys() & {"geometry", "zones"}:
+            for option in u.options.keys() & {"geometry", "zones", "flow"}:
                 issues.append(_issue("unsupported_spec", "unit", u.id, target=u.id,
                                      spec=option, type=u.type, engine=self.name))
         return issues

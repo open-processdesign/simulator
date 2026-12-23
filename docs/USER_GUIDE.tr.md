@@ -60,6 +60,7 @@ Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu d
 - **Kesikli işlem:** kesikli reaktör ve basit kesikli damıtma.
 - **Çalışmalar:** duyarlılık, tasarım hedefleri, formüller ve optimizasyon. Akış şemasına kaydedilir ve her çalıştırmada hesaplanır. Önce akış şemasını bir kez çalıştırın; sonuçları ondan sonra seçilebilir.
 - **Belirsizlik:** girdileri belirsizlik aralıklarından seçer, akış şemasını her örnek için çözer, sonuçların yayılımını ve hangi girdinin etkili olduğunu gösterir. Akış şemanız değişmez.
+- **Havalı soğutucu ve fırın:** çözülmüş akış şemasından bir ısıtıcı/soğutucu seçin. Havalı soğutucu kanatlı boru alanını, hava debisini ve fan gücünü; fırın yakıtı, havayı, verimi, alev sıcaklığını ve CO₂ salımını verir.
 - **Yardımcı akışkan ve maliyet:** her ısı yükü için buhar, soğutma ve elektrik, yıllık maliyet ve CO₂ ile ekipman maliyeti. Bir düğme toplamları Sonuçlar'daki proje ekonomisine aktarır.
 - **Öğrenme:** kısa dersler: tahmin et, kontrol et, karşılaştır.
 

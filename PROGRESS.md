@@ -981,6 +981,16 @@ Template:
 - Tests: Activity coefficients of Robinson and Stokes, handbook solubilities, freezing and boiling points, a NIST pH buffer, the order of salts from evaporating seawater, Gibbs–Duhem, balances.
 - Next / blockers: T188.
 
+## 2026-12-23 — Claude → ChatGPT — T188 handoff
+
+The maintainer split the work today: Claude takes the interface, ChatGPT the engine. T180–T187 are merged. T188 stops here, unfinished.
+
+- State: PC-SAFT and CPA work as property packages on `agent/T188-saft-cpa`, draft PR #183. Its description lists what is left, the known limits and the checks. One test fails there: `test_registered_and_capabilities` needs the two new package names.
+- Files: `engine/opd_engine/adapters/association_eos.py` (equations), `adapters/saft.py` (parameters and their source), `adapters/reference.py` (`_flash_energy`, `_flash_pure`), `scripts/build_saft_parameters.py` → `data/saft.py`, `tests/test_saft.py`.
+- Open questions: whether to replace the published k_ij of water with hydrocarbons in PC-SAFT, which gives far too little hydrocarbon in water; whether browser speed is acceptable, which was not measured; the decision number (D128 and D129 are taken).
+- T187B (electrolytes on the flowsheet) has not been started. It needs a solid phase in the format (T159B2). The model is in `adapters/pitzer.py` and `electrolytes.py`; `equilibrate` solves reactions and precipitation at fixed T.
+- Data licences: the pyEQL database may not be redistributed. feos (MIT or Apache-2.0), Clapeyron.jl (MIT), PHREEQC `pitzer.dat` (public domain) and Sander 2023 (CC BY 4.0) may.
+
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T241
 
 - Done: `economics.cash_flow`: yearly table with construction shares, land, working capital, a production ramp and NPV (D128). Engine only; it is not in `runtime.py` or the app yet.
@@ -992,3 +1002,9 @@ Template:
 - Done: `economics.profitability`: IRR, ROI, simple and discounted payback on the table of T241 (D129). Engine only.
 - Tests: Cases with a closed solution, two construction years by hand, several sign changes, extreme sizes. Checked once against numpy's polynomial roots on 3,000 random projects.
 - Next / blockers: T243.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T264
+
+- Done: Blank HAZOP prompts for selected flowsheet nodes, worksheet findings, node coverage, and review and action status (D142).
+- Tests: Hand-counted prompts, worksheet findings, coverage and completion, due-date boundaries, malformed input, and JSON output. 29 passed.
+- Next / blockers: T265 can link risk ratings to worksheet row IDs. Engine integration is outside T264's file scope.

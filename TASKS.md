@@ -245,8 +245,8 @@ Open data only: every table states its source and licence. New panels need the m
 | T185 | **UNIFAC gaps.** Missing groups of components and missing interactions between groups, original and Dortmund. | – | done (Claude) |
 | T186 | **Property correlations.** Equations of the DIPPR type for vapour pressure, heat capacity, density, viscosity and the rest, from open tables or entered. | T149A | done (Claude) |
 | T187 | **Electrolytes.** Ion database and an activity model for salt solutions (was T159G): pH, solubility, cooling, evaporation. | – | done (Claude) |
-| T187B | **Electrolytes on the flowsheet.** A property method for streams with dissolved salts and solids (evaporators, crystallisers). | T187, T159B2 | todo |
-| T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). | T180 | todo (Claude) |
+| T187B | **Electrolytes on the flowsheet.** A property method for streams with dissolved salts and solids (evaporators, crystallisers). | T187, T159B2 | todo (ChatGPT) |
+| T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). Working code in draft PR #183; see the handoff in `PROGRESS.md`. | T180 | todo (ChatGPT) |
 
 ## Engineering platform backlog (maintainer-requested 23 Dec 2026, T189–T321)
 
@@ -385,7 +385,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T261 | Link chemicals to versioned safety data sheets by CAS. | – | todo (ChatGPT) |
 | T262 | GHS classifications with jurisdiction and source. | T261 | todo (ChatGPT) |
 | T263 | Chemical compatibility matrix with reviewed evidence. | – | todo (ChatGPT) |
-| T264 | HAZOP worksheet with review and action tracking. | – | todo (ChatGPT) |
+| T264 | HAZOP worksheet with review and action tracking. | – | done (engine; 2026-12-23) |
 | T265 | Configurable risk matrix linked to worksheet entries. | T264 | todo (ChatGPT) |
 | T266 | Materials compatibility and corrosion data with service conditions. | T306 | todo (ChatGPT) |
 | T267 | Design limits and alarm management with units. | – | todo (ChatGPT) |

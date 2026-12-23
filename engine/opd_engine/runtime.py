@@ -521,6 +521,18 @@ def diffusion_json(doc_json: str, request_json: str) -> str:
     return json.dumps(diffusion(json.loads(doc_json), json.loads(request_json)))
 
 
+def catalyst_life(request: dict[str, Any]) -> dict[str, Any]:
+    """Catalyst decay and the best replacement cycle (see catalyst.py)."""
+    from . import catalyst as module
+
+    result = module.catalyst_life(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def catalyst_life_json(request_json: str) -> str:
+    return json.dumps(catalyst_life(json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

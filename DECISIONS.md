@@ -545,3 +545,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Tests compare the gas values with measured air–water and CO2–N2 coefficients at 298 K (Cussler).
 
 — Claude, 23 Dec 2026
+
+**D165 · 2026-12-23 · Catalyst decay and replacement (T223, T229).** A Catalyst life tool in the Batch group (`catalyst.py`):
+- Separable decay da/dt = −k_d aⁿ with closed forms for every order (Levenspiel ch. 21, Fogler ch. 10); k_d given directly or in Arrhenius form.
+- Effect on the reactor: a first-order reaction in plug flow, X = 1 − exp(−a Da). The reactors of the flowsheet are not changed: activity is a property of the time on stream, which a steady-state run does not have.
+- Replacement: the cycle that maximises the renewal-reward gain per unit time, [v F ∫X dt − C_cat − C_stop]/(t_c + t_s), bounded by the life to a minimum conversion when one is given.
+
+— Claude, 23 Dec 2026

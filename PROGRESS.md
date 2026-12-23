@@ -1232,3 +1232,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_diffusion.py` (measured gas pairs, Chapman–Enskog by hand, Wilke–Chang and Vignes, warnings), `web/src/analysis/diffusion.test.tsx`.
 - PR: agent/T198-diffusion.
 - Next / blockers: measured diffusion data (T309).
+## 2026-12-23 — Claude — T223, T229
+- Done: `catalyst.py` and the Catalyst life tool: decay laws, conversion over time, life to a minimum conversion, best replacement cycle (D165).
+- Tests: `engine/tests/test_catalyst.py` (decay law checked numerically for four orders, life by hand, Arrhenius, the optimum against nearby cycles, Simpson against quad), `web/src/analysis/catalyst.test.tsx`.
+- PR: agent/T223-catalyst-life.
+- Next / blockers: catalyst data (T298); decay inside the flowsheet reactors would need time on stream.

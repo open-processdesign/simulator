@@ -996,3 +996,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: `economics.profitability`: IRR, ROI, simple and discounted payback on the table of T241 (D129). Engine only.
 - Tests: Cases with a closed solution, two construction years by hand, several sign changes, extreme sizes. Checked once against numpy's polynomial roots on 3,000 random projects.
 - Next / blockers: T243.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T264
+
+- Done: Blank HAZOP prompts for selected flowsheet nodes, worksheet findings, node coverage, and review and action status (D142).
+- Tests: Hand-counted prompts, worksheet findings, coverage and completion, due-date boundaries, malformed input, and JSON output. 29 passed.
+- Next / blockers: T265 can link risk ratings to worksheet row IDs. Engine integration is outside T264's file scope.

@@ -68,6 +68,7 @@ export type Calculation =
   | "networks"
   | "uncertainty"
   | "footprint"
+  | "water_pinch"
   | "dynamics"
   | "heat_equipment"
   | "separation"
@@ -172,6 +173,9 @@ export interface AnalysisResult {
   catalogue?: Record<string, { kind: "heating" | "cooling" | "power"; price: Quantity }>;
   equipment?: EquipmentCost[];
   totals?: Values;
+  /** Water pinch: limiting composite curve, supply line and where each operation lies (T256). */
+  water_pinch?: { curve: { concentration: number; load: number }[]; supply: { concentration: number; load: number }[];
+    operations: { name: string; limiting_flow: number; region: "below" | "above" | "across" }[] };
   /** Carbon footprint: where it comes from and how the products share it. */
   sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
   products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
@@ -270,6 +274,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
       dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
+      water_pinch: runtime.water_pinch_json as (request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,
@@ -305,7 +310,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
       const body = JSON.stringify(request);
-      return JSON.parse(name === "evaporator" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "water_pinch" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {
       return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];

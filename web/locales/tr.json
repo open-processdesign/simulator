@@ -98,6 +98,8 @@
     "energy_balance_open": "{{target}}: enerji denkliği kapanmıyor (%{{percent}}). Nedenini bulmadan bu sonuçları kullanmayın.",
     "mass_balance_open_overall": "Tüm akım şemasının kütle denkliği kapanmıyor (%{{percent}}).",
     "energy_balance_open_overall": "Tüm akım şemasının enerji denkliği kapanmıyor (%{{percent}}).",
+    "yields_sum": "{{target}}: kütle verimlerinin toplamı 1 olmalı (şu an {{sum}}). Tepkimeye girmeyen beslemeyi de ekleyin.",
+    "yield_elements": "{{target}}: bu verimlerle {{element}} denkliği kapanmıyor (%{{percent}}). Verimleri kontrol edin ya da eksik ürünü ekleyin.",
     "unbalanced_reaction": "{{target}}: {{reaction}}. reaksiyon kütleyi korumuyor (Σ ν·M = {{imbalance}} g/mol). Katsayıları kontrol edin.",
     "reaction_overconsumes": "{{target}}: {{reaction}}. reaksiyon akımda olandan fazla reaktan gerektiriyor.",
     "column_empty_feed": "{{target}}: kolon beslemesinde akış yok.",

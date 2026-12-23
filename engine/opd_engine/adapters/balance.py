@@ -18,7 +18,7 @@ from typing import Any
 
 from ..adapter import Issue, Severity, Target
 
-_REACTORS = {"conversion_reactor", "cstr", "pfr", "equilibrium_reactor", "gibbs_reactor"}
+_REACTORS = {"conversion_reactor", "cstr", "pfr", "equilibrium_reactor", "gibbs_reactor", "yield_reactor"}
 #: Reported result -> sign that turns it into heat added to the process.
 _HEAT = {"duty": 1.0, "condenser_duty": 1.0, "reboiler_duty": 1.0, "intercooling_duty": -1.0}
 MASS_TOLERANCE = 1e-4  # relative to the mass entering

@@ -133,7 +133,9 @@ Visual redesign tasks are kept separately, from T160.
 | T142 | **Canvas editing.** Undo/redo, copy/paste/duplicate with the usual shortcuts, and automatic layout. | T104 | todo |
 | T143 | **Phase diagrams.** T-xy, P-xy and x-y for a pair, P–T envelope for a stream, and pure-component properties against temperature, with a table view. Check against published VLE data. | – | todo |
 | T144 | **McCabe–Thiele view.** Equilibrium curve, operating lines, q-line and stages for a solved binary column. | T143 | todo |
-| T145 | **Component splitter and yield reactor.** Splitter by component recovery; reactor by specified yields with an elemental balance check. | – | todo |
+| T145 | **Component splitter and yield reactor.** Split into T145A and T145B. | – | wip (Claude) |
+| T145A | **Engine models.** Splitter by component recovery; reactor by specified mass yields with an elemental balance check. | – | done (Claude) |
+| T145B | **App support.** Palette entries, symbols, and the recovery and yield tables in the side panel. After the workspace redesign; the look needs the maintainer's approval. | T145A | todo |
 | T146 | **Balance check.** Overall mass, component and energy balance of the flowsheet and of each unit, with the closure error, in Results and the report. | – | done (Claude) |
 | T147 | **Henry's law and Wilson.** Dissolved light gases in activity-coefficient methods, and the Wilson model; update the method suggestion (D048). Validate against published solubility and VLE data. | – | todo |
 | T148 | **More rate laws.** Reversible reactions, Langmuir–Hinshelwood terms and rates per catalyst mass in the CSTR and PFR. | T17 | todo |

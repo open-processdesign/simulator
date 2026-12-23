@@ -70,7 +70,6 @@ from functools import lru_cache
 from typing import Any, Callable
 
 import thermo
-from thermo import unifac as unifac_data
 from pydantic import ValidationError
 from thermo import (
     NRTL,
@@ -95,7 +94,7 @@ from .. import adapter as _adapter
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, cubic_kij, formation
+from . import activity_estimates, cubic_kij, formation, group_models
 from . import hx_geometry
 from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
@@ -290,13 +289,11 @@ class _Thermo:
             # Modified Raoult with UNIQUAC (Abrams & Prausnitz, AIChE J. 21 (1975) 116),
             # τ_ij = exp(b_ij / T) in thermo's sign convention (checked against methanol–water
             # VLE); r and q from UNIFAC group contributions, except for the alcohols below.
-            rs, qs = (list(v) for v in (self.constants.UNIFAC_Rs, self.constants.UNIFAC_Qs))
-            for k, c in enumerate(fs.components):
-                if c.cas in _UNIQUAC_ALCOHOLS:
-                    rs[k], qs[k] = _UNIQUAC_ALCOHOLS[c.cas]
-            if any(v is None for v in list(rs) + list(qs)):
-                missing = [cid for cid, r, q in zip(self.ids, rs, qs) if r is None or q is None]
+            sizes = [_uniquac_size(c.cas) for c in fs.components]
+            missing = [cid for cid, size in zip(self.ids, sizes) if size is None]
+            if missing:
                 raise ValueError(f"no UNIQUAC r/q (UNIFAC groups) for {', '.join(missing)}")
+            rs, qs = zip(*sizes)
             tau_bs = self._activity_b(fs, n)
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             model = UNIQUAC(T=298.15, xs=[1.0 / n] * n, rs=list(rs), qs=list(qs), tau_bs=tau_bs)
@@ -467,14 +464,15 @@ class _Thermo:
     def _unifac_model(self) -> UNIFAC:
         """Original UNIFAC (Fredenslund et al., 1975) or modified Dortmund (Weidlich and Gmehling, 1987)."""
         dortmund = self.package == "UNIFAC_DORTMUND"
-        groups = self.constants.UNIFAC_Dortmund_groups if dortmund else self.constants.UNIFAC_groups
-        missing = [cid for cid, assignment in zip(self.ids, groups) if not assignment]
+        assigned = [groups(cas, dortmund) for cas in self.cas]
+        missing = [cid for cid, found in zip(self.ids, assigned) if not found]
         if missing:
             raise ValueError(f"no {self.package} group assignment for {', '.join(missing)}")
-        subgroups = unifac_data.DOUFSG if dortmund else unifac_data.UFSG
-        interactions = unifac_data.DOUFIP2016 if dortmund else unifac_data.UFIP
-        return UNIFAC.from_subgroups(T=298.15, xs=[1.0 / len(groups)] * len(groups), chemgroups=groups,
-                                    subgroups=subgroups, interaction_data=interactions, version=int(dortmund))
+        unpublished = group_models.gaps(assigned, dortmund)
+        if unpublished:
+            self.issues.append(_issue(Severity.INFO, "unifac_completed", "thermo", None,
+                                      groups=", ".join(f"{a}–{b}" for a, b in unpublished[:5]) + (", …" if len(unpublished) > 5 else "")))
+        return group_models.model(assigned, dortmund, 298.15, bool(unpublished))
 
     def entropy(self, zs: list[float], T: float, P: float) -> float:
         return self.flash_raw(zs, T=T, P=P).S()

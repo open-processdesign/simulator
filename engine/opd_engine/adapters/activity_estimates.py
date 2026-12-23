@@ -3,7 +3,8 @@
 The activity coefficients of the pair come from the first of these that knows it:
 
 1. ChemSep's table of another of the three models, which was fitted to measurements;
-2. modified UNIFAC (Dortmund), then original UNIFAC.
+2. modified UNIFAC (Dortmund), then original UNIFAC, then the same two with the completed
+   interactions of UNIFAC 2.0 (see `group_models`).
 
 The model is fitted to ln γ of both components over the whole composition range at one
 temperature, the mean of the two boiling points within 25 to 150 °C. This is what commercial
@@ -96,14 +97,14 @@ def _measured(model: str, cas: tuple[str, str], size: Any, T: float) -> tuple[An
 def _target(model: str, cas: tuple[str, str], size: Any, T: float) -> tuple[Any, str] | None:
     """ln γ of i, then of j, at the compositions _X, and where they come from."""
     measured = _measured(model, cas, size, T)
-    for dortmund, name in ((True, "Dortmund UNIFAC"), (False, "UNIFAC")):
-        groups = binary_model(*cas, dortmund, T)
-        if groups is not None:
-            gammas = [groups.to_T_xs(T, [float(x), float(1 - x)]).gammas() for x in _X]
-            predicted = np.log(np.array(gammas).T.reshape(-1))
-            if measured is None or math.sqrt(np.mean((measured[0] - predicted) ** 2)) > _LARGEST_DIFFERENCE:
-                return predicted, name
-            break
+    found = [(m, name) for dortmund, name in ((True, "Dortmund UNIFAC"), (False, "UNIFAC"))
+             if (m := binary_model(*cas, dortmund, T)) is not None]
+    if found:
+        (groups, completed), name = min(found, key=lambda f: f[0][1])  # published interactions first
+        gammas = [groups.to_T_xs(T, [float(x), float(1 - x)]).gammas() for x in _X]
+        predicted = np.log(np.array(gammas).T.reshape(-1))
+        if measured is None or math.sqrt(np.mean((measured[0] - predicted) ** 2)) > _LARGEST_DIFFERENCE:
+            return predicted, name.replace("UNIFAC", "UNIFAC 2.0") if completed else name
     return measured
 
 

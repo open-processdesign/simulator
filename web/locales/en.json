@@ -55,7 +55,7 @@
     "missing_spec": "{{target}}: {{spec}} is missing.",
     "unconnected_port": "{{target}}: port \"{{port}}\" is not connected.",
     "fractions_not_normalized": "{{target}}: mole fractions add up to {{sum}}, not 1.",
-    "estimated_formation_data": "The formation data of {{components}} are estimated from the structure. Heats of reaction and equilibrium constants can be off by 10 kJ/mol or more.", "estimated_binary_parameters": "Binary parameters of {{count}} pairs are estimated, not measured: {{pairs}}. Enter or fit parameters for the pairs that matter to your separation.", "missing_binary_parameter": "No binary parameter for {{i}}–{{j}}; using k_ij = 0.",
+    "estimated_formation_data": "The formation data of {{components}} are estimated from the structure. Heats of reaction and equilibrium constants can be off by 10 kJ/mol or more.", "unifac_completed": "Some group interactions are not published ({{groups}}). This mixture is calculated with the completed table of UNIFAC 2.0, so results are less certain.", "estimated_binary_parameters": "Binary parameters of {{count}} pairs are estimated, not measured: {{pairs}}. Enter or fit parameters for the pairs that matter to your separation.", "missing_binary_parameter": "No binary parameter for {{i}}–{{j}}; using k_ij = 0.",
     "duplicate_id": "Id \"{{id}}\" is used more than once.",
     "unknown_unit": "{{target}}: connected to unit \"{{unit}}\", which does not exist.",
     "unknown_component": "{{target}}: unknown component(s) {{components}}.",

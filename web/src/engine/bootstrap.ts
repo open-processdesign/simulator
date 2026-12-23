@@ -44,7 +44,8 @@ export interface BinaryParameterRow {
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
 export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing";
 
-export interface Column { unit: string; values: (number | null)[] }
+/** `label` is set for columns whose name is not one of the engine's own. */
+export interface Column { unit: string; values: (number | null)[]; label?: string }
 export type Values = Record<string, { value: number; unit: string }>;
 
 /** One duty or power with the utility that covers it. */

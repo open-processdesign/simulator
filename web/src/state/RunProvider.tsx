@@ -5,6 +5,12 @@ import type { Flowsheet, StreamResult, Quantity, StudyVariable } from "@/opd/typ
 
 export interface StudyResults {
   adjustments: { input: StudyVariable; output: StudyVariable; value: Quantity; observed: Quantity }[];
+  formulas?: { id: string; value: Quantity }[];
+  optimum?: {
+    goal: "minimize" | "maximize"; evaluations: number; failed: number; active_constraints: number;
+    variables: { input: StudyVariable; value: Quantity; at_bound: "lower" | "upper" | null }[];
+    objective: { output: StudyVariable; value: number };
+  };
   sensitivity?: {
     input: StudyVariable;
     outputs: StudyVariable[];

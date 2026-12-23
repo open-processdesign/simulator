@@ -1,6 +1,6 @@
 import { unitDef } from "@/flowsheet/catalog";
 import { pasteUnits, type Clip } from "./clipboard";
-import { makeId, type BinaryParameter, type EconomicsInputs, type Flowsheet, type Quantity, type StreamState, type ThermoPackage, type UnitLayout } from "@/opd/types";
+import { makeId, type BinaryParameter, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type Quantity, type StreamState, type ThermoPackage, type UnitLayout } from "@/opd/types";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
 type Endpoint = { unit: string; port: string };
@@ -29,6 +29,8 @@ export type FlowsheetAction =
   | { type: "set_look"; id: string; symbol?: string | null; color?: string | null }
   | { type: "set_label"; id: string; label: string }
   | { type: "set_name"; name: string }
+  /** The whole study block; undefined removes it. */
+  | { type: "set_study"; study: FlowsheetStudy | undefined }
   | { type: "set_economics"; input: Partial<EconomicsInputs> }
   | { type: "set_options"; id: string; options: Record<string, unknown> }
   | { type: "set_spec"; id: string; name: string; quantity: Quantity | null; exclusive?: string[] }
@@ -139,6 +141,10 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       };
     case "replace":
       return action.doc;
+    case "set_study": {
+      const { study: _old, ...rest } = doc;
+      return action.study ? { ...rest, study: action.study } : rest;
+    }
     case "set_economics":
       return { ...doc, economics: { ...doc.economics, ...action.input } };
     case "add_unit": {

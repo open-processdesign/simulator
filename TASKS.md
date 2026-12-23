@@ -129,7 +129,7 @@ Visual redesign tasks are kept separately, from T160.
 | T140 | **Full stream properties.** Split into T140A and T140B. | – | wip (Claude) |
 | T140A | **Stream property results.** Mass and volumetric flow, mass fractions, molar mass, density, enthalpy, entropy, heat capacity and viscosity from the engine, in Results, CSV and the report. | – | done (Claude) |
 | T140B | **Mass-basis feeds.** Enter mass flow and mass fractions in the feed panel; choose which stream table rows to show. After the T161–T165 workspace redesign, which changes the same panel. | T140A | todo |
-| T141 | **Study editor.** Set up Set, Adjust and sensitivity (T114) in the app instead of the file; sensitivity chart and CSV export. Also correct the outdated three-phase flash warning on the Thermodynamics view. | T114 | todo |
+| T141 | **Study editor.** Set up Set, Adjust and sensitivity (T114) in the app instead of the file; sensitivity chart and CSV export. Also correct the outdated three-phase flash warning on the Thermodynamics view. | T114 | done (2026-12-23) |
 | T142 | **Canvas editing.** Split into T142A and T142B. | T104 | wip (Claude) |
 | T142A | **Undo, redo, copy, paste, duplicate** with the usual shortcuts; Ctrl+click selects several units. | T104 | done (Claude) |
 | T142B | **Buttons and automatic layout.** The same commands in the command bar and an automatic layout. Visible change, so it needs the maintainer's approval. | T142A | done with T170; layout from PR #147 |
@@ -173,9 +173,9 @@ Visual redesign tasks are kept separately, from T160.
 | T154 | **More equipment costs.** Split into T154A and T154B. | T118, T119 | done (2026-12-23) |
 | T154A | **Cost calculation.** Pumps, compressors with drives, expanders, exchangers, fired heaters, vessels, columns with trays or packing, and reactors, with material and pressure factors, bare module, total module and grassroots cost, as an engine call. | T153A | done (Claude) |
 | T154B | **Cost table in the app.** Replace the two correlations of T119 with the engine's estimate. Changes the economics section, so it needs the maintainer's approval. | T153B, T154A | done (2026-12-23) |
-| T155 | **Optimiser and formulas.** Split into T155A and T155B. | T141 | wip (Claude) |
+| T155 | **Optimiser and formulas.** Split into T155A and T155B. | T141 | done (2026-12-23) |
 | T155A | **Optimiser and formula calculation.** Minimise or maximise a result, formula, or total cost over up to five inputs with bounds and constraints; formulas that calculate an input or an indicator. In the study block of the file. | T114, T153A, T154A | done (Claude) |
-| T155B | **Optimiser and formulas in the app.** Part of the study editor. New form, so it needs the maintainer's approval. | T141, T155A | todo |
+| T155B | **Optimiser and formulas in the app.** Part of the study editor. New form, so it needs the maintainer's approval. | T141, T155A | done (2026-12-23) |
 | T156 | **Column hydraulics.** Split into T156A and T156B. | T118 | done (2026-12-23) |
 | T156A | **Hydraulics calculation.** Sieve tray flooding, weeping, pressure drop and downcomer backup; packing flooding and pressure drop, for each solved stage; diameter from a flooding target. | T118 | done (Claude) |
 | T156B | **Hydraulics in the app.** New view, so it needs the maintainer's approval. | T156A | done (2026-12-23) |

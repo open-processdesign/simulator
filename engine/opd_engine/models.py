@@ -22,7 +22,7 @@ from .adapter import Issue, Severity, Target
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 
-ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"]
+ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97"]
 UnitType = Literal[
     "feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column",
@@ -85,6 +85,7 @@ class BinaryParameter(_Strict):
 class Thermo(_Strict):
     package: ThermoPackage
     binary_parameters: list[BinaryParameter] = Field(default_factory=list)
+    henry_components: list[Id] = Field(default_factory=list)  # Henry's law solutes (NRTL, WILSON)
 
 
 class Unit(_Strict):
@@ -352,6 +353,10 @@ def check_references(doc: Flowsheet) -> list[Issue]:
         for cid in (p.i, p.j):
             if cid not in comp_ids:
                 err("unknown_component", "thermo", None, components=[cid])
+
+    for cid in doc.thermo.henry_components:
+        if cid not in comp_ids:
+            err("unknown_component", "thermo", None, components=[cid])
 
     for uid in doc.layout:
         if uid not in unit_ids:

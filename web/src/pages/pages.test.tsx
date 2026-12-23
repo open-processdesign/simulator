@@ -118,6 +118,13 @@ describe("Thermodynamics page", () => {
     expect(screen.getByText(/ChemSep UNIQUAC table/)).toBeInTheDocument();
   });
 
+  it("offers Wilson with its own binary-parameter heading", () => {
+    const doc = withComponents(["methanol", "methanol", "67-56-1"], ["water", "water", "7732-18-5"]);
+    renderWithApp(<ThermoPage />, { ...doc, thermo: { package: "WILSON" } });
+    expect(screen.getByRole("radio", { name: /^Wilson/ })).toBeChecked();
+    expect(screen.getByText("Wilson binary parameters (Λ_ij = exp(a_ij + b_ij / T))")).toBeInTheDocument();
+  });
+
   it("selects either UNIFAC model and explains its parameter source", async () => {
     const user = userEvent.setup();
     renderWithApp(<ThermoPage />, withComponents(["methanol", "methanol", "67-56-1"], ["water", "water", "7732-18-5"]));

@@ -24,7 +24,7 @@ export interface Component {
   formula?: string;
 }
 
-export type ThermoPackage = "IDEAL" | "PR" | "SRK" | "NRTL" | "UNIQUAC" | "UNIFAC" | "UNIFAC_DORTMUND" | "IAPWS97";
+export type ThermoPackage = "IDEAL" | "PR" | "SRK" | "NRTL" | "WILSON" | "UNIQUAC" | "UNIFAC" | "UNIFAC_DORTMUND" | "IAPWS97";
 export type ParameterSource = "database" | "user" | "literature" | "regression" | "default";
 
 export interface BinaryParameter {
@@ -39,6 +39,8 @@ export interface BinaryParameter {
 export interface Thermo {
   package: ThermoPackage;
   binary_parameters?: BinaryParameter[];
+  /** Dissolved gases that follow Henry's law (NRTL and WILSON). */
+  henry_components?: string[];
 }
 
 export interface Unit {

@@ -137,7 +137,9 @@ Visual redesign tasks are kept separately, from T160.
 | T145A | **Engine models.** Splitter by component recovery; reactor by specified mass yields with an elemental balance check. | – | done (Claude) |
 | T145B | **App support.** Palette entries, symbols, and the recovery and yield tables in the side panel. After the workspace redesign; the look needs the maintainer's approval. | T145A | todo |
 | T146 | **Balance check.** Overall mass, component and energy balance of the flowsheet and of each unit, with the closure error, in Results and the report. | – | done (Claude) |
-| T147 | **Henry's law and Wilson.** Dissolved light gases in activity-coefficient methods, and the Wilson model; update the method suggestion (D048). Validate against published solubility and VLE data. | – | todo |
+| T147 | **Henry's law and Wilson.** Split into T147A and T147B. | – | wip (Claude) |
+| T147A | **Wilson and Henry's law in the engine.** Wilson as a property method; dissolved gases with NRTL and Wilson. Checked against azeotropes and published solubilities. | – | done (Claude) |
+| T147B | **Henry components in the app.** Choose the dissolved gases and see their constants on the Thermodynamics view; suggest NRTL with Henry's law for polar liquids with light gases (D048). New panel, so it needs the maintainer's approval. | T147A | todo |
 | T148 | **More rate laws.** Reversible reactions, Langmuir–Hinshelwood terms and rates per catalyst mass in the CSTR and PFR. | T17 | todo |
 
 ### Priority 2 — design, separation and reaction courses

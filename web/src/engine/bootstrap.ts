@@ -35,7 +35,7 @@ export interface BootOptions {
 export interface BinaryParameterRow {
   i: string;
   j: string;
-  name: "kij" | "nrtl_b" | "nrtl_alpha" | "uniquac_b";
+  name: "kij" | "nrtl_b" | "nrtl_alpha" | "wilson_a" | "wilson_b" | "henry_a" | "henry_b" | "henry_c" | "henry_d" | "uniquac_b";
   value: number;
   source: "database" | "missing" | "user" | "literature" | "regression" | "default";
 }

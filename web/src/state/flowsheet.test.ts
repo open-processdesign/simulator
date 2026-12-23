@@ -37,6 +37,12 @@ describe("flowsheetReducer", () => {
     expect(doc.streams[0].state?.mole_fractions).toEqual({ toluene: 0.5 });
   });
 
+  it("removes a component from the Henry's law list", () => {
+    let doc = add(add(emptyFlowsheet("x"), "water", "7732-18-5"), "oxygen", "7782-44-7");
+    doc = { ...doc, thermo: { ...doc.thermo, package: "WILSON", henry_components: ["oxygen"] } };
+    expect(flowsheetReducer(doc, { type: "remove_component", id: "oxygen" }).thermo.henry_components).toEqual([]);
+  });
+
   it("sets, replaces and clears a user k_ij regardless of pair order", () => {
     let doc = add(add(emptyFlowsheet("x"), "benzene", "71-43-2"), "toluene", "108-88-3");
     doc = flowsheetReducer(doc, { type: "set_kij", i: "benzene", j: "toluene", value: 0.01 });

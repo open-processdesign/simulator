@@ -1,12 +1,14 @@
 import { unitDef } from "@/flowsheet/catalog";
 import { pasteUnits, type Clip } from "./clipboard";
-import { makeId, type BinaryParameter, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type Quantity, type StreamState, type ThermoPackage, type UnitLayout } from "@/opd/types";
+import { makeId, type BinaryParameter, type Component, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type Quantity, type StreamState, type ThermoPackage, type UnitLayout } from "@/opd/types";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
 type Endpoint = { unit: string; port: string };
 
 export type FlowsheetAction =
   | { type: "add_component"; name: string; cas: string; formula?: string }
+  /** Petroleum cuts, and their mole fractions as the composition of a stream if one is named. */
+  | { type: "add_cuts"; components: Component[]; fractions: Record<string, number>; stream?: string }
   | { type: "remove_component"; id: string }
   | { type: "set_package"; package: ThermoPackage }
   | { type: "set_kij"; i: string; j: string; value: number }
@@ -79,6 +81,19 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       const id = makeId(action.name, doc.components.map((c) => c.id));
       const component = { id, name: action.name, cas: action.cas, ...(action.formula ? { formula: action.formula } : {}) };
       return { ...doc, components: [...doc.components, component] };
+    }
+    case "add_cuts": {
+      const taken = doc.components.map((c) => c.id);
+      const ids: Record<string, string> = {};
+      const cuts = action.components.map((c) => {
+        ids[c.id] = taken.includes(c.id) ? nextId("cut", taken) : c.id;
+        taken.push(ids[c.id]);
+        return { ...c, id: ids[c.id] };
+      });
+      const next = { ...doc, components: [...doc.components, ...cuts] };
+      if (!action.stream) return next;
+      const mole_fractions = Object.fromEntries(Object.entries(action.fractions).map(([id, x]) => [ids[id], x]));
+      return mapStreamState(next, action.stream, (st) => ({ ...st, mole_fractions }));
     }
     case "remove_component": {
       const { id } = action;

@@ -23,7 +23,7 @@ DME) — all below.
 
 ## Petroleum assay cuts
 
-Run `python -m opd_engine.assay assay.json` with the Reference dependencies installed.
+In the app, use **Analysis → Petroleum cuts**. Outside it, run `python -m opd_engine.assay assay.json` with the Reference dependencies installed.
 The input has a `basis` of `TBP` or `ASTM_D86`, a `curve` of pairs of cumulative
 liquid volume fraction and temperature in K, a list of `cut_boundaries` and
 `specific_gravity` as a bulk value or one 60 °F value per cut. For example:

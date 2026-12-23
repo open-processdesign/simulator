@@ -190,3 +190,33 @@ describe("remaining diagrams (T143B, T152B, T156B)", () => {
       extraction: { solute: "s", feed: { s: 0.15, c: 0.85 }, solvent: { e: 1 }, solvent_ratio: 0.5, raffinate_fraction: 0.01 } });
   });
 });
+
+describe("petroleum cuts (T159A)", () => {
+  const cut = (id: string, name: string) => ({ id, name, petroleum: { mean_boiling_point_K: 450, molar_mass_kg_mol: 0.15, critical_temperature_K: 640, critical_pressure_Pa: 2.4e6, critical_volume_m3_mol: 6e-4, acentric_factor: 0.4 } });
+
+  it("get free ids, and the feed takes their composition", () => {
+    const doc = structuredClone(example("flash-drum.opd.json"));
+    doc.components.push(cut("cut-1", "Petroleum cut 1"));
+    const stream = doc.streams[0].id;
+    const next = flowsheetReducer(doc, { type: "add_cuts", components: [cut("cut-1", "A"), cut("cut-2", "B")], fractions: { "cut-1": 0.4, "cut-2": 0.6 }, stream });
+    const ids = next.components.slice(-2).map((c) => c.id);
+    expect(new Set(next.components.map((c) => c.id)).size).toBe(next.components.length);
+    expect(next.streams[0].state!.mole_fractions).toEqual({ [ids[0]]: 0.4, [ids[1]]: 0.6 });
+  });
+
+  it("sends the example curve in SI and adds the cuts", async () => {
+    const calculate = open(example("flash-drum.opd.json"), "Petroleum cuts", {
+      ok: true, issues: [], components: [cut("cut-1", "Petroleum cut 1")], mole_fractions: { "cut-1": 1 },
+      values: { covered_volume: { value: 0.9, unit: "1" }, boiling_point: { value: 480, unit: "K" }, molar_mass: { value: 0.16, unit: "kg/mol" } },
+      curves: [{ kind: "curve", columns: { volume_fraction: col("1", [0, 0.9]), temperature: col("K", [406, 531]) } }],
+      columns: { from_volume: col("1", [0]), to_volume: col("1", [0.9]), boiling_point: col("K", [480]), molar_mass: col("kg/mol", [0.16]), mole_fraction: col("1", [1]) } });
+    await press();
+    expect(await screen.findByRole("img", { name: "Distillation curve" })).toBeInTheDocument();
+    const request = calculate.mock.calls[0][2] as { curve: [number, number][] };
+    expect(request).toMatchObject({ basis: "ASTM_D86", cut_count: 4, specific_gravity: 0.8 });
+    expect(request.curve[3][0]).toBeCloseTo(0.5);
+    expect(request.curve[3][1]).toBeCloseTo(479.85);
+    fireEvent.click(screen.getByRole("button", { name: "Add to the flowsheet" }));
+    expect(screen.getByText("Added to the components.")).toBeInTheDocument();
+  });
+});

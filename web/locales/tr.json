@@ -142,6 +142,7 @@
     "extraction_region": "Çözünen, birbirine karışmayan besleme sıvısı ile çözücünün ikisinde de çözünen bileşen olmalı.",
     "extraction_one_phase": "Besleme ve çözücü bu çözücü oranında tek sıvı faz oluşturuyor. Çözücü miktarını değiştirin.",
     "extraction_pinch": "Bu rafinata bu çözücü ve çözücü oranıyla ulaşılamaz. Çözücü miktarını artırın ya da daha az çözünen içeren bir çözücü kullanın.",
+    "uniquac_disagrees": "{{i}}–{{j}} için veritabanındaki UNIQUAC ve NRTL parametreleri belirgin biçimde farklı karışımlar tarif ediyor; biri yanlış. Ölçülmüş verilerle karşılaştırın ya da kendi parametrelerinizi girin.",
     "equilibrium_orders": "{{target}}, {{reaction}}. tepkime: denge sabitiyle her girenin derecesi en az stokiyometrik katsayısı kadar olmalı. Başka dereceler için geri yön hızını girin.",
     "yields_sum": "{{target}}: kütle verimlerinin toplamı 1 olmalı (şu an {{sum}}). Tepkimeye girmeyen beslemeyi de ekleyin.",
     "yield_elements": "{{target}}: bu verimlerle {{element}} denkliği kapanmıyor (%{{percent}}). Verimleri kontrol edin ya da eksik ürünü ekleyin.",

@@ -1,6 +1,7 @@
-import { useEffect, useId, useState } from "react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { useDraftText } from "@/components/useDraftText";
 import { parseNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
 
@@ -27,8 +28,7 @@ export function QuantityField({ label, name, value, onCommit, compact = false, d
   const shown = display === undefined ? ""
     : big ? display.toExponential(6).replace(/\.?0+e/, "e")
     : Number(display.toPrecision(12)).toLocaleString(i18n.resolvedLanguage, { maximumFractionDigits: 10, useGrouping: false });
-  const [text, setText] = useState(shown);
-  useEffect(() => setText(shown), [shown]);
+  const [text, setText] = useDraftText(shown);
   const invalid = text.trim() !== "" && parseNumber(text) === null;
 
   const commit = () => {

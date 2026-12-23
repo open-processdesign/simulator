@@ -286,8 +286,11 @@ class _Thermo:
         elif self.package == "UNIQUAC":
             # Modified Raoult with UNIQUAC (Abrams & Prausnitz, AIChE J. 21 (1975) 116),
             # τ_ij = exp(b_ij / T) in thermo's sign convention (checked against methanol–water
-            # VLE); r and q from UNIFAC group contributions.
-            rs, qs = self.constants.UNIFAC_Rs, self.constants.UNIFAC_Qs
+            # VLE); r and q from UNIFAC group contributions, except for the alcohols below.
+            rs, qs = (list(v) for v in (self.constants.UNIFAC_Rs, self.constants.UNIFAC_Qs))
+            for k, c in enumerate(fs.components):
+                if c.cas in _UNIQUAC_ALCOHOLS:
+                    rs[k], qs[k] = _UNIQUAC_ALCOHOLS[c.cas]
             if any(v is None for v in list(rs) + list(qs)):
                 missing = [cid for cid, r, q in zip(self.ids, rs, qs) if r is None or q is None]
                 raise ValueError(f"no UNIQUAC r/q (UNIFAC groups) for {', '.join(missing)}")
@@ -295,6 +298,7 @@ class _Thermo:
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             model = UNIQUAC(T=298.15, xs=[1.0 / n] * n, rs=list(rs), qs=list(qs), tau_bs=tau_bs)
             liquid = self._activity_liquid(model)
+            self._compare_uniquac(fs, model)
         elif self.package in _GROUP_ACTIVITY_PACKAGES:
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = self._activity_liquid(self._unifac_model())
@@ -393,6 +397,32 @@ class _Thermo:
         for i, j in missing:
             self.issues.append(_issue(Severity.WARNING, "missing_binary_parameter", "thermo", None, i=i, j=j))
         return b
+
+    def _compare_uniquac(self, fs: Flowsheet, model: UNIQUAC) -> None:
+        """Warn where the database UNIQUAC and NRTL parameters of a pair describe different mixtures.
+
+        Both tables were fitted to measurements, so a large difference means that one is wrong."""
+        comps = fs.components
+        source = {(r["i"], r["j"]): r["source"] for r in binary_parameter_table(fs)}
+        for a in range(len(comps)):
+            for b in range(a + 1, len(comps)):
+                pair = [comps[a].cas, comps[b].cas]
+                if (source.get((comps[a].id, comps[b].id)) != "database" or source.get((comps[b].id, comps[a].id)) != "database"
+                        or not _in_database(_NRTL_TABLE, pair, "bij")):
+                    continue
+                bs = IPDB.get_ip_asymmetric_matrix(_NRTL_TABLE, pair, "bij")
+                alphas = IPDB.get_ip_asymmetric_matrix(_NRTL_TABLE, pair, "alphaij")
+                nrtl = NRTL(T=_COMPARE_T, xs=[0.5, 0.5], tau_bs=bs, alpha_cs=alphas)
+                squares = []
+                for x in (0.05, 0.25, 0.5, 0.75, 0.95):
+                    xs = [1e-12] * len(comps)
+                    xs[a], xs[b] = x, 1 - x
+                    ours = model.to_T_xs(_COMPARE_T, xs).gammas()
+                    squares += [math.log(ours[k] / g) ** 2
+                                for k, g in zip((a, b), nrtl.to_T_xs(_COMPARE_T, [x, 1 - x]).gammas())]
+                if math.sqrt(sum(squares) / len(squares)) > _COMPARE_LIMIT:
+                    self.issues.append(_issue(Severity.WARNING, "uniquac_disagrees", "thermo", None,
+                                              i=comps[a].id, j=comps[b].id))
 
     def Hf(self, zs: list[float]) -> float:
         """Σ z_i ΔHf_i (ideal gas, 298.15 K), J/mol: shifts thermo's H to a reaction basis."""
@@ -677,6 +707,19 @@ def _uniquac_rows(fs: Flowsheet) -> list[dict[str, Any]]:
                 rows.append({"i": x.id, "j": y.id, "name": "uniquac_b", "value": value, "source": source})
     return rows
 
+
+#: r and q of the alkanols the ChemSep parameters were fitted with: the alcohol groups of the first
+#: UNIFAC paper (Fredenslund, Jones & Prausnitz, AIChE J. 21 (1975) 1086), e.g. ethanol 2.1055 and
+#: 1.972. The later OH group gives 2.5755 and 2.588, and a false liquid split with benzene (T152D).
+_UNIQUAC_ALCOHOLS = {
+    "64-17-5": (2.1055, 1.972),  # ethanol
+    "71-23-8": (2.7799, 2.512),  # 1-propanol
+    "67-63-0": (2.7791, 2.508),  # 2-propanol
+    "71-36-3": (3.4543, 3.052),  # 1-butanol
+    "78-83-1": (3.4535, 3.048),  # isobutanol
+    "78-92-2": (3.4535, 3.048),  # 2-butanol
+}
+_COMPARE_T, _COMPARE_LIMIT = 343.15, 0.2  # K; rms difference of ln γ
 
 _WILSON_TABLE = "ChemSep Wilson"
 

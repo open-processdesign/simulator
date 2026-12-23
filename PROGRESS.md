@@ -697,3 +697,10 @@ Template:
 - Tests: Equal activities on every tie line, agreement with the three-phase flash, a two-stage cascade of flashes against the stage count, the acetone–chloroform–methanol azeotropes, and invalid input.
 - Found: UNIQUAC database parameters give a false liquid split for ethanol–benzene and wrong values for acetone–chloroform (T152D).
 - Next / blockers: T152D, then T154 equipment costs.
+
+## 2026-12-23 — Claude — T152D
+
+- Done: Correct UNIQUAC r and q for the C2–C4 alkanols; a warning where the UNIQUAC and NRTL database parameters disagree.
+- Results change: every UNIQUAC flowsheet with ethanol, propanol or butanol. Before, ethanol–benzene split into two liquids that do not exist.
+- Tests: Ethanol–benzene azeotrope against experiment, all ethanol pairs against NRTL, and the warning.
+- Next / blockers: T154 equipment costs.

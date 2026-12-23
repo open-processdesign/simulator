@@ -253,7 +253,28 @@ function FlowsheetEditor() {
     });
   };
 
-  const fit = () => { void flow.fitView({ padding: 0.16, maxZoom: 1.3 }); };
+  const fit = useCallback(() => {
+    void flow.fitView({ padding: 0.14, maxZoom: 1 }).then(() => setZoom(flow.getZoom()));
+  }, [flow]);
+  // React Flow can finish the first fit before the draft or a gallery example has nodes.
+  const populated = nodes.length > 1;
+  useEffect(() => {
+    if (!populated) return;
+    let frame = 0;
+    let timer = 0;
+    const resize = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(fit, 70);
+    };
+    const observer = new ResizeObserver(resize);
+    if (wrapper.current) observer.observe(wrapper.current);
+    frame = requestAnimationFrame(() => { frame = requestAnimationFrame(fit); });
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
+  }, [populated, fit]);
   const autoLayout = () => {
     if (readOnly) return;
     const points = arrange(doc);
@@ -371,7 +392,7 @@ function FlowsheetEditor() {
             const ids = flow.getNodes().filter(n => n.selected).map(n => n.id);
             select(ids);
           }}
-          onViewportChange={viewport => setZoom(viewport.zoom)}
+          onMoveEnd={(_, viewport) => setZoom(viewport.zoom)}
           onPaneClick={() => select([])}
           deleteKeyCode={readOnly ? null : DELETE_KEYS}
           nodesDraggable={!shared}

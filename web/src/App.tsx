@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DocumentTabs } from "@/state/Documents";
 import { CommandBar } from "@/components/CommandBar";
 import { StatusBar } from "@/components/StatusBar";
 import { TopBar } from "@/components/TopBar";
@@ -41,9 +42,10 @@ export function App() {
     <div className="app-shell flex h-full flex-col" data-view={step}>
       <TopBar step={step} onStepChange={setStep} />
       <CommandBar step={step} />
+      <DocumentTabs />
       <ShareBanner />
       <AssignmentBanner />
-      <main className="min-h-0 flex-1 overflow-auto">
+      <main id="process-editor" className="min-h-0 flex-1 overflow-auto">
         {step === "components" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ComponentsPage /></fieldset>
           : step === "thermo" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ThermoPage /></fieldset>
           : step === "results" ? <ResultsPage />

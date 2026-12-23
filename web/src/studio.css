@@ -1,4 +1,29 @@
 /* Application chrome and shared surfaces */
+.documents { display: flex; align-items: stretch; flex: none; height: 34px; padding: 3px 6px 0; gap: 3px; background: var(--opd-surface-muted); border-bottom: 1px solid var(--opd-border); }
+.documents[data-dragging=true] { outline: 2px dashed var(--opd-accent); outline-offset: -3px; }
+.documents [role=tablist] { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; gap: 3px; }
+.documents button { display: flex; align-items: center; justify-content: center; gap: 7px; flex-shrink: 0; padding: 0 8px; color: var(--opd-text-muted); font-size: 12px; }
+.documents button:hover { background: var(--opd-accent-soft); color: var(--opd-text); }
+.document-tab { display: flex; flex: none; border: 1px solid var(--opd-border); border-bottom: none; border-radius: 6px 6px 0 0; overflow: hidden; }
+.document-tab[data-active=true] { border-top: 2px solid var(--opd-accent); background: var(--opd-surface); }
+.document-tab[data-active=true] [role=tab] { color: var(--opd-text); font-weight: 550; }
+.document-tab span { max-width: min(28vw,228px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.documents .example-library[open] { display: flex; flex-direction: column; width: min(800px,94vw); max-height: 90dvh; margin: auto; }
+.example-library :is(header,footer) { flex: none; }
+.documents .example-library button { min-height: 32px; }
+.documents .example-library button:disabled { opacity: .45; }
+.documents .example-library footer button:last-child { color: var(--opd-on-accent); background: var(--opd-accent-strong); }
+.documents button:focus-visible { outline: 2px solid var(--opd-accent); outline-offset: -2px; }
+@media (max-width: 600px) {
+  .documents { gap: 0; padding-inline: 2px; }
+  .documents button { padding-inline: 6px; }
+  .document-tab span { max-width: 32vw; }
+}
+@media (max-height: 520px) {
+  .app-shell:has(.studio) > [role=toolbar] { height: 36px; }
+  .app-shell:has(.studio) > footer { display: none; }
+}
+.app-shell:has(.studio[data-focus=true]) .documents { display: none; }
 .ribbon-more { position: sticky; right: 0; display: grid; place-items: center; min-width: 28px; background: var(--opd-surface-muted); border-left: 1px solid var(--opd-border); }
 .ribbon-more:hover { background: var(--opd-accent-soft); }
 .app-shell .drawer-mask svg { background: var(--opd-chrome); border-radius: 50%; padding: 4px; width: 30px; height: 30px; }

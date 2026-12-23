@@ -227,3 +227,5 @@ The maintainer's design drawing has a single HDA reactor; CHEMCAD needs two stoi
 **Equipment interaction (PR #147).** Keep a fixed-height action row above the drawing so selection cannot move a unit between clicks. Reuse the right inspector and existing unit editors for double click. Only the short action list floats over the drawing.
 
 **Responsive editor (PR #147).** Keep the drawing accessible below 1080 CSS pixels by opening one side panel at a time. Persist dimensions, snap, minimap and case docking separately from the process. Arrange changes coordinates only and participates in undo. Keep multiple simultaneous process documents out of the single-draft storage model.
+
+**Multi-process documents (PR #147).** Supersedes the earlier single-draft limitation. Keep the engine shared while mounting independent providers for each tab. Only the active editor owns shortcuts and navigation. Store editable documents and active index under opd.documents.v1, falling back to the legacy draft on first load. Exclude read-only shares, run state and undo histories from the saved session. Restore the last closed editable document in memory only.

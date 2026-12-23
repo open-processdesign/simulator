@@ -233,3 +233,5 @@ Layout patterns of commercial simulators in our own design system and artwork. O
 - UI-EQUIPMENT (ChatGPT, done, PR #147) Equipment actions and workspace interaction review.
 
 - UI-WORKSPACE (ChatGPT, PR #147) Responsive application shell, drawing tools, panel controls, diagnostics and viewport checks. Covers the T142B command and layout work pending review.
+
+- UI-DOCUMENTS (ChatGPT, PR #147) Process tabs, independent history and simulation results, draft restoration, example library and live HDA UI checks. Implemented pending review.

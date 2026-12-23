@@ -768,3 +768,8 @@ Template:
 - Added collapsible sidebars, splitters, a movable case panel, diagnostics, a command palette, an equipment filter, snap, minimap, automatic placement and compact layouts. Updated all five views using the existing tokens.
 - Tested the web source suite, TypeScript and Vite. Browser checks used a local build with external downloads blocked. The HDA example tested placement, not engine calculations.
 - Next / blockers: Review before merge. Independent multi-document editing remains future work. A single saved draft still owns a process.
+
+## Multi-process tabs and real HDA run (ChatGPT, PR #147)
+- Each tab owns a history, current process, selection and run. Added multi-file import, tab drop, close/reopen, browser draft recovery, open-process dashboard and a searchable example library.
+- Verified with TypeScript, Vite and 155 tests. In isolated Edge the real Pyodide reference engine solved the Turton HDA template (19 units, 21 streams). Tested switching while retaining results, edits in another process, all five views, reactor settings, case data tabs, CSV and DOCX downloads, PDF print content, multi-file import and reload. All nodes were inside the viewport in eight screen sizes.
+- Next / blockers: Maintainer review before merge. Storage is browser-local, results and histories are session-only. Parallel browser windows do not coordinate writes. The HDA run uses zero for two missing binary parameters. It does not validate the commercial simulator case.

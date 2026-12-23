@@ -968,3 +968,9 @@ Template:
 - Done: `economics.cash_flow`: yearly table with construction shares, land, working capital, a production ramp and NPV (D128). Engine only; it is not in `runtime.py` or the app yet.
 - Tests: The NPV of the browser tests (T119), a five-year project worked out by hand, bad input.
 - Next / blockers: T242. Wire the module into `runtime.py` after T315, which is changing that file.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T264
+
+- Done: Blank HAZOP prompts for selected flowsheet nodes, worksheet findings, node coverage, and review and action status (D142).
+- Tests: Hand-counted prompts, worksheet findings, coverage and completion, due-date boundaries, malformed input, and JSON output. 29 passed.
+- Next / blockers: T265 can link risk ratings to worksheet row IDs. Engine integration is outside T264's file scope.

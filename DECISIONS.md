@@ -341,3 +341,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Land is bought in year 0 and working capital is paid in the last year of construction. Both return in full in the last year of operation.
 
 — proposed (ChatGPT and Claude, 23 Dec 2026)
+
+**D142 · 2026-12-23 · HAZOP worksheet scope and review completion (T264).** Use the OPD object kind with its ID so streams and units can share an ID. The template uses a small guide-word table with equipment-specific prompts, and the worksheet accepts any combination of the supported parameters and guide words.
+
+- Review completion requires a nonempty flowsheet, coverage of every node, review details on reviewed and closed rows, and no findings. A reviewed row may have open actions. An action is overdue only when its due date precedes the supplied date.
+- Keep `risk_rating` available for T265 and use worksheet row IDs for the link.
+
+— proposed (ChatGPT, 23 Dec 2026)

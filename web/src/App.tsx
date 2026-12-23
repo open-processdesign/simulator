@@ -12,10 +12,11 @@ import { ShareBanner } from "@/components/ShareBanner";
 import { AssignmentBanner } from "@/assignment/AssignmentViews";
 import { Tour } from "@/tour/Tour";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { commandKey } from "@/lib/shortcuts";
 
 export function App() {
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
-  const { readOnly: shared, doc } = useFlowsheet();
+  const { readOnly: shared, doc, undo, redo } = useFlowsheet();
   const readOnly = shared || !!doc.assignment;
 
   useEffect(() => {
@@ -23,6 +24,18 @@ export function App() {
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const key = commandKey(e);
+      const step = key === "y" || (key === "z" && e.shiftKey) ? redo : key === "z" ? undo : null;
+      if (!step) return;
+      e.preventDefault();
+      step();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
 
   return (
     <div className="flex h-full flex-col">

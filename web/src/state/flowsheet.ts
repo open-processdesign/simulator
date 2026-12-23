@@ -1,4 +1,5 @@
 import { unitDef } from "@/flowsheet/catalog";
+import { pasteUnits, type Clip } from "./clipboard";
 import { makeId, type BinaryParameter, type EconomicsInputs, type Flowsheet, type Quantity, type StreamState, type ThermoPackage, type UnitLayout } from "@/opd/types";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
@@ -17,6 +18,8 @@ export type FlowsheetAction =
   | { type: "replace"; doc: Flowsheet }
   | { type: "add_unit"; unitType: string; x: number; y: number; symbol?: string }
   | { type: "remove_unit"; id: string }
+  /** Copies of units and the streams between them, moved by `offset` on the drawing. */
+  | { type: "paste"; clip: Clip; offset: number }
   | { type: "move_unit"; id: string; x: number; y: number }
   /** Drawing only: equipment subtype and colour of a unit; null returns to the default. */
   | { type: "set_look"; id: string; symbol?: string | null; color?: string | null }
@@ -139,6 +142,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
         layout: { ...doc.layout, [id]: { x: action.x, y: action.y, ...(action.symbol ? { symbol: action.symbol } : {}) } },
       };
     }
+    case "paste":
+      return pasteUnits(doc, action.clip, action.offset).doc;
     case "remove_unit": {
       const { [action.id]: _gone, ...layout } = doc.layout ?? {};
       return {

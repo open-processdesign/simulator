@@ -8,6 +8,8 @@ import "@xyflow/react/dist/style.css";
 import { useTranslation } from "react-i18next";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { canConnect, defaultPosition } from "@/state/flowsheet";
+import { copyUnits, pasteUnits, type Clip } from "@/state/clipboard";
+import { commandKey } from "@/lib/shortcuts";
 import { DRAG_TYPE } from "./Palette";
 import { Dock } from "./Dock";
 import { LeftPanel } from "./LeftPanel";
@@ -33,6 +35,13 @@ function phaseColor(state: { vapor_fraction?: { value: number }; molar_flow?: { 
   return vf >= 1 - 1e-9 ? "var(--opd-phase-vapor)" : vf <= 1e-9 ? "var(--opd-phase-liquid)" : "var(--opd-phase-mixed)";
 }
 
+/** Copied units; kept outside the view, so they survive a change of view or process. */
+let clipboard: Clip | null = null;
+let pastes = 0;
+const PASTE_STEP = 40;
+/** One array for every render: with a new one React Flow loses track of the keys that are down. */
+const DELETE_KEYS = ["Delete", "Backspace"];
+
 /** Step 3: palette | canvas | side panel (DESIGN_SYSTEM.md → Layout). State = OPD document. */
 export function FlowsheetPage() {
   return (
@@ -53,6 +62,12 @@ function FlowsheetEditor() {
   const flow = useReactFlow();
   const wrapper = useRef<HTMLDivElement>(null);
   const { selection, setSelection } = useSelection();
+  // Several units selected together, to copy, move or delete; the side panel shows one unit only.
+  const [group, setGroup] = useState<string[]>([]);
+  const select = useCallback((ids: string[]) => {
+    setGroup(ids.length > 1 ? ids : []);
+    setSelection(ids.length === 1 ? { kind: "unit", id: ids[0] } : null);
+  }, [setSelection]);
   const { run, stale } = useRun();
   const results = run.state === "done" && !stale ? run.results : null;
 
@@ -82,7 +97,7 @@ function FlowsheetEditor() {
           id: u.id,
           type: "unit",
           position: doc.layout?.[u.id] ?? old?.position ?? defaultPosition(i),
-          selected: selection?.kind === "unit" && selection.id === u.id,
+          selected: selection ? selection.kind === "unit" && selection.id === u.id : group.includes(u.id),
           data: {
             unitType: u.type,
             symbol: symbolKey(u, results?.units[u.id], doc.layout?.[u.id]?.symbol),
@@ -115,7 +130,7 @@ function FlowsheetEditor() {
       }),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `units` is rebuilt on each render; its set decides
-  }, [doc, issues, results, selection, overlays, units.set, lang]);
+  }, [doc, issues, results, selection, group, overlays, units.set, lang]);
 
   const onNodesChange = useCallback((changes: NodeChangeset<UnitNodeType>) => setNodes((n) => changes.applyTo(n)), []);
   const onEdgesChange = useCallback((changes: EdgeChangeset<StreamEdgeType>) => setEdges((e) => changes.applyTo(e)), []);
@@ -157,6 +172,34 @@ function FlowsheetEditor() {
     addUnit(unitType, { x: p.x - 48, y: p.y - 32 });
   };
 
+  useEffect(() => {
+    if (readOnly) return;
+    const onKey = (e: KeyboardEvent) => {
+      const key = commandKey(e);
+      if (e.shiftKey || (key !== "c" && key !== "v" && key !== "d")) return;
+      let clip = clipboard;
+      if (key !== "v") {
+        if (key === "c" && window.getSelection()?.toString()) return; // text on the page is copied as usual
+        const chosen = nodes.filter((n) => n.selected).map((n) => n.id);
+        clip = copyUnits(doc, chosen);
+        if (!clip) return;
+      }
+      if (!clip) return;
+      e.preventDefault();
+      if (key === "c") {
+        clipboard = clip;
+        pastes = 0;
+        return;
+      }
+      const offset = PASTE_STEP * (key === "v" ? ++pastes : 1);
+      const { ids } = pasteUnits(doc, clip, offset);
+      dispatch({ type: "paste", clip, offset });
+      select(ids);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [readOnly, nodes, doc, dispatch, select]);
+
   const empty = useMemo(() => doc.units.length === 0, [doc.units.length]);
 
   return (
@@ -184,15 +227,20 @@ function FlowsheetEditor() {
           edgeTypes={EDGE_TYPES}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
-          onNodeDragStop={(_, node) => dispatch({ type: "move_unit", id: node.id, x: Math.round(node.position.x), y: Math.round(node.position.y) })}
+          onNodeDragStop={(_, node, moved) => (moved.length ? moved : [node]).forEach((n) =>
+            dispatch({ type: "move_unit", id: n.id, x: Math.round(n.position.x), y: Math.round(n.position.y) }))}
           onConnect={(c) => dispatch({ type: "connect", ...toEndpoints(c) })}
           isValidConnection={isValidConnection}
           onNodesDelete={(deleted) => deleted.forEach((n) => dispatch({ type: "remove_unit", id: n.id }))}
           onEdgesDelete={(deleted) => deleted.forEach((e) => dispatch({ type: "remove_stream", id: e.id }))}
-          onNodeClick={(_, node) => setSelection({ kind: "unit", id: node.id })}
+          onNodeClick={(e, node) => {
+            const before = selection?.kind === "unit" ? [selection.id] : group;
+            select(!(e.ctrlKey || e.metaKey) ? [node.id]
+              : before.includes(node.id) ? before.filter((id) => id !== node.id) : [...before, node.id]);
+          }}
           onEdgeClick={(_, edge) => setSelection({ kind: "stream", id: edge.id })}
-          onPaneClick={() => setSelection(null)}
-          deleteKeyCode={readOnly ? null : ["Delete", "Backspace"]}
+          onPaneClick={() => select([])}
+          deleteKeyCode={readOnly ? null : DELETE_KEYS}
           nodesDraggable={!shared}
           nodesConnectable={!readOnly}
           fitView
@@ -219,7 +267,7 @@ function FlowsheetEditor() {
       </div>
       {!empty && <Dock issues={issues} />}
       </div>
-      <SidePanel selection={selection} issues={issues} onDeleted={() => setSelection(null)} />
+      <SidePanel selection={selection} issues={issues} onDeleted={() => select([])} />
     </div>
   );
 }

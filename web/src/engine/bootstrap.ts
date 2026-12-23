@@ -77,6 +77,7 @@ export type Calculation =
   | "heat_equipment"
   | "plate_exchanger"
   | "cooling_tower"
+  | "pressure_vessel"
   | "separation"
   | "solids"
   | "control"
@@ -327,6 +328,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
       plate_exchanger: runtime.plate_exchanger_json as (doc: string, request: string) => string,
       cooling_tower: runtime.cooling_tower_json as (request: string) => string,
+      pressure_vessel: runtime.pressure_vessel_json as (request: string) => string,
       dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       exergy: runtime.exergy_json as (doc: string, request: string) => string,
@@ -369,7 +371,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
       const body = JSON.stringify(request);
-      return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {
       return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];

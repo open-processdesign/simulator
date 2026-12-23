@@ -1187,3 +1187,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: `cooling_tower.py` and the Cooling tower tool: air flow, Merkel number, outlet air, evaporation, drift, blowdown and make-up, with the operating line against the saturation curve (D152).
 - Tests: saturated air against the ASHRAE table, wet bulb equal to dry bulb, heat and water balances, Merkel number against CTI's four-point Chebyshev sum and a fine integration, the least-air limit, cycles and warnings, bad requests; the tool in the app.
 - Next / blockers: T214, T215, T218.
+## 2026-12-23 — Claude — T218
+
+- Done: `pressure_vessel.py` and the Pressure vessel tool: shell and head thickness, allowed working pressure, test pressure, empty mass and volume (D153).
+- Tests: thicknesses by hand, the design pressure recovered by inverting the formulas for every head, head surfaces and volumes against handbook factors, minimum thickness, the radiography warning and refusals; the tool in the app.
+- Next / blockers: T214 (agitator power), T215 (vacuum systems), T219 (datasheets).

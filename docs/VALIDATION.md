@@ -462,4 +462,11 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Merkel number | CTI ATC-105 four-point Chebyshev sum | 1 % |
 | Evaporation | 0.085 % of the flow per °F of range (Perry's §12) | 15 % |
 | Largest L/G | operating line touches the saturation curve | 0.1 % |
+## Pressure vessel (T218; `engine/tests/test_pressure_vessel.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Shell and head thickness | ASME VIII-1 UG-27(c), UG-32(d) by hand | 1e-12 |
+| Allowed pressure of the unrounded thickness | equals the design pressure (inverse formulas) | 1e-6 |
+| Head surface and volume | 1.084 D², 0.931 D², 0.0809 D³, π D³/12, π D³/24 | 0.2 % |
 

@@ -482,5 +482,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Merkel's method with constant c_p = 4.186 kJ/(kg·K), integrated by Simpson's rule on 200 intervals rather than CTI's four Chebyshev points, which are kept as a test.
 - The air flow is given as a multiple of the least air (default 1.3, where the operating line touches the saturation curve) or as L/G.
 - The air leaves saturated; evaporation is the gain in humidity. Blowdown E/(C − 1) − D is never negative and warns when drift alone is enough. An approach below 2.8 K (5 °F) warns.
+**D153 · 2026-12-23 · Preliminary pressure vessel sizing (T218).** A stand-alone Analysis tool for a cylindrical vessel under internal pressure by ASME VIII Division 1: shell UG-27, heads UG-32 (2:1 ellipsoidal, ASME flanged and dished, hemispherical), minimum UG-16, hydrostatic test UG-99.
+- The allowable stress is entered, not looked up: ASME II-D values belong to the code and the material data of T306 are not there yet. The help names one common value as an example.
+- The corrosion allowance enlarges the radius in the formulas and is added to the thickness; plates are rounded up to a step (1 mm by default); the allowed working pressure comes from the rounded thickness by inverting the same formulas.
+- Pressures above the thin-wall limits (0.385 SE, 0.665 SE for hemispheres) and vacuum are refused, not approximated. Every answer carries the sentence that a qualified engineer must review it; that is the "independent review" of the task, together with tests that check the formulas by hand and by inversion.
 
 — Claude, 23 Dec 2026

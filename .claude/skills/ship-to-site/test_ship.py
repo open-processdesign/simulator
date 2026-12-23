@@ -133,7 +133,7 @@ def test_sync_joins_the_logs_in_a_real_repository(tmp_path):
     origin, work = tmp_path / "origin", tmp_path / "work"
     origin.mkdir()
     git("init", "-b", "main", cwd=origin)
-    append(origin, "DECISIONS.md", "**D1** one\n\n— Claude\n")
+    append(origin, "DECISIONS.md", "**D0** a\n\n**D0** b\n\n**D1** one\n\n— Claude\n")
     append(origin, "PROGRESS.md", "one\n")
     git("add", ".", cwd=origin)
     git("commit", "-m", "base", cwd=origin)
@@ -152,8 +152,15 @@ def test_sync_joins_the_logs_in_a_real_repository(tmp_path):
     )
     assert done.returncode == 0, done.stdout + done.stderr
     assert (work / "DECISIONS.md").read_text(encoding="utf-8") == (
-        "**D1** one\n\n— Claude\n\n**D2** theirs\n\n— Claude\n\n**D3** mine\n\n— Claude\n"
+        "**D0** a\n\n**D0** b\n\n**D1** one\n\n— Claude\n\n**D2** theirs\n\n— Claude\n\n**D3** mine\n\n— Claude\n"
     )
     assert "two" in (work / "PROGRESS.md").read_text(encoding="utf-8")
     status = subprocess.run(["git", "status", "--porcelain"], cwd=work, capture_output=True, text=True)
     assert status.stdout == ""
+
+    append(work, "DECISIONS.md", "\n**D2** taken\n")
+    git("commit", "-am", "taken", cwd=work)
+    done = subprocess.run(
+        [sys.executable, str(HERE / "ship.py"), "sync"], cwd=work, capture_output=True, text=True
+    )
+    assert done.returncode == 1 and "uses D2 twice" in done.stdout

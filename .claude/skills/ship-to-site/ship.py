@@ -237,7 +237,10 @@ def command_sync(_: argparse.Namespace) -> int:
         run("git", "-C", str(root), "add", name)
         left.remove(name)
         print(f"{name}: kept the entries of both sides")
+    # Numbers that main itself uses twice are history, not this branch's mistake.
+    known = duplicate_decisions(run("git", "show", "origin/main:DECISIONS.md").stdout)
     repeated = duplicate_decisions((root / "DECISIONS.md").read_text(encoding="utf-8"))
+    repeated = [name for name in repeated if name not in known]
     if repeated:
         print(f"DECISIONS.md uses {', '.join(repeated)} twice: renumber yours, also where it is cited")
     if left:

@@ -10,7 +10,7 @@ export type Kind =
   | "molar_flow" | "power" | "ua" | "fraction" | "number" | "volume" | "time" | "molar_energy"
   | "length" | "diameter" | "area" | "orifice_area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
   | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "viscosity" | "amount" | "energy" | "percent"
-  | "money" | "energy_price" | "emission";
+  | "money" | "energy_price" | "emission" | "molar_volume";
 
 type Conversion = { unit: string; toDisplay: (si: number) => number; fromDisplay: (v: number) => number; digits: number };
 
@@ -51,6 +51,7 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   mass: { SI: id("kg", 3), METRIC: id("kg", 3), ENGLISH: scale("lb", 1 / LB, 3) },
   mass_flow: { SI: id("kg/s", 4), METRIC: scale("kg/h", 3600, 2), ENGLISH: scale("lb/h", 3600 / LB, 2) },
   volumetric_flow: { SI: id("m³/s", 6), METRIC: scale("m³/h", 3600, 4), ENGLISH: scale("ft³/h", 3600 * FT3, 3) },
+  molar_volume: { SI: id("m³/mol", 7), METRIC: scale("cm³/mol", 1e6, 1), ENGLISH: scale("ft³/lbmol", FT3 * LBMOL, 3) },
   molar_mass: { SI: id("kg/mol", 5), METRIC: scale("g/mol", 1e3, 3), ENGLISH: scale("lb/lbmol", 1e3, 3) },
   density: { SI: id("kg/m³", 3), METRIC: id("kg/m³", 3), ENGLISH: scale("lb/ft³", 1 / (LB * FT3), 4) },
   molar_heat_capacity: { SI: id("J/(mol·K)", 2), METRIC: id("J/(mol·K)", 2), ENGLISH: scale("Btu/(lbmol·°F)", 0.429922614 / 1.8, 3) },

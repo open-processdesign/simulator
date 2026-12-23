@@ -17,6 +17,9 @@ import { specUnit, unitDef, type SpecGroup } from "./catalog";
 import { issuesForUnit } from "./useIssues";
 import { SymbolPicker } from "./SymbolPicker";
 import { UnitHints } from "./UnitHints";
+import { RateLawTerms, type RateLaw } from "./RateLawTerms";
+import { SharesEditor } from "./SharesEditor";
+import { massFractions, meanMolarMass, moleFractions, withoutMolarMass } from "@/opd/mass";
 import { GoalCard } from "@/goals/DesignGoals";
 import { goalFor } from "@/goals/goals";
 import { isOpen } from "@/assignment/assignment";
@@ -159,6 +162,9 @@ export function UnitInputs({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
   const def = unitDef(unit.type);
+  // Rates per kg of catalyst size the reactor by its catalyst mass; the volume is then optional.
+  const laws = unit.type === "cstr" || unit.type === "pfr" ? (unit.options?.reactions as RateLaw[] | undefined) ?? [] : [];
+  const byCatalyst = laws.length > 0 && laws.every((law) => law.per === "catalyst_mass");
   const assigned = !!doc.assignment;
   const columnMetric = unit.type === "distillation_column" ? unit.options?.column_target_metric : undefined;
   const adjusted = columnMetric === "purity" ? "reflux_ratio" : columnMetric === "recovery" ? "distillate_rate" : undefined;
@@ -179,7 +185,7 @@ export function UnitInputs({ unit }: { unit: Unit }) {
       <UnitHints type={unit.type} />
       {assigned && <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">{t("assignment.panel_note")}</p>}
 
-      {def?.groups.filter((g) => g.key !== adjusted).map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}`} unit={unit} group={g}
+      {def?.groups.filter((g) => g.key !== adjusted).map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}-${byCatalyst}`} unit={unit} group={g.key === "volume" && byCatalyst ? { ...g, optional: true } : g}
         locked={assigned && !g.options.some((o) => isOpen(doc, "unit", unit.id, o))} />)}
       {unit.type === "distillation_column" && ["in2", "in3"]
         .filter((port) => doc.streams.some((stream) => stream.to.unit === unit.id && stream.to.port === port))
@@ -213,7 +219,7 @@ export function UnitInputs({ unit }: { unit: Unit }) {
 
 /** Unit types with settings of their own: reactions, kinetics, geometry, sizing, column design. */
 const SPECIFIC = new Set(["conversion_reactor", "equilibrium_reactor", "cstr", "pfr", "shortcut_column", "distillation_column",
-  "heat_exchanger", "flash", "valve", "pump", "compressor", "polytropic_compressor", "multistage_compressor"]);
+  "component_splitter", "yield_reactor", "heat_exchanger", "flash", "valve", "pump", "compressor", "polytropic_compressor", "multistage_compressor"]);
 export const hasSpecific = (type: string) => SPECIFIC.has(type);
 
 /** Settings only this kind of equipment has. */
@@ -223,6 +229,7 @@ export function UnitSpecific({ unit }: { unit: Unit }) {
   return (
     <fieldset disabled={!!doc.assignment} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
     {unit.type === "conversion_reactor" && <ReactionsEditor unit={unit} />}
+    {(unit.type === "component_splitter" || unit.type === "yield_reactor") && <SharesEditor key={unit.id} unit={unit} />}
     {unit.type === "shortcut_column" && <KeysEditor unit={unit} />}
     {unit.type === "distillation_column" && (
       <>
@@ -444,6 +451,19 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
   const fractions = st.mole_fractions ?? {};
   const sum = Object.values(fractions).reduce((a, b) => a + b, 0);
   const open = (name: string) => isOpen(doc, "stream", stream.id, name);
+  const { feedBasis } = useWorkspace();
+  const unknown = withoutMolarMass(doc.components);
+  const mass = feedBasis === "mass" && unknown.length === 0;
+  const shown = mass ? massFractions(fractions, doc.components) : fractions;
+  const mean = meanMolarMass(fractions, doc.components);
+  /** Mass basis: a new composition keeps the mass flow, so the molar flow follows. */
+  const setComposition = (next: Record<string, number>) => {
+    if (!Object.keys(next).length) return dispatch({ type: "set_composition", id: stream.id, fractions: null });
+    const x = mass ? moleFractions(next, doc.components) : next;
+    const after = meanMolarMass(x, doc.components);
+    const flow = mass && mean && after && st.molar_flow && open("molar_flow") ? { molar_flow: { value: (st.molar_flow.value * mean) / after, unit: "mol/s" } } : {};
+    dispatch({ type: "set_composition", id: stream.id, fractions: x, ...flow });
+  };
 
   const setField = (field: "temperature" | "pressure" | "molar_flow" | "vapor_fraction", v: number | null, exclusive?: ("temperature" | "vapor_fraction")[]) =>
     dispatch({ type: "set_stream_state", id: stream.id, field, quantity: v === null ? null : { value: v, unit: specUnit(field) }, exclusive });
@@ -463,20 +483,38 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
       <QuantityField label={t(`flowsheet.specs.${thermal}`)} name={thermal} value={st[thermal]?.value} disabled={!open(thermal)}
         onCommit={(v) => setField(thermal, v, [thermal === "temperature" ? "vapor_fraction" : "temperature"])} />
       <QuantityField label={t("flowsheet.specs.pressure")} name="pressure" value={st.pressure?.value} disabled={!open("pressure")} onCommit={(v) => setField("pressure", v)} />
-      <QuantityField label={t("flowsheet.specs.molar_flow")} name="molar_flow" value={st.molar_flow?.value} disabled={!open("molar_flow")} onCommit={(v) => setField("molar_flow", v)} />
+      {mass ? (
+        <QuantityField label={t("properties.mass_flow")} name="mass_flow" value={st.molar_flow && mean ? st.molar_flow.value * mean : undefined}
+          disabled={!open("molar_flow") || !mean} onCommit={(v) => setField("molar_flow", v === null ? null : v / mean!)} />
+      ) : (
+        <QuantityField label={t("flowsheet.specs.molar_flow")} name="molar_flow" value={st.molar_flow?.value} disabled={!open("molar_flow")} onCommit={(v) => setField("molar_flow", v)} />
+      )}
 
-      <h4 className="mt-2 text-sm font-semibold">{t("flowsheet.composition")}</h4>
+      <h4 className="mt-2 text-sm font-semibold">{t(mass ? "flowsheet.composition_mass" : "flowsheet.composition")}</h4>
+      {doc.components.length > 0 && (
+        <div role="radiogroup" aria-label={t("flowsheet.basis.label")} className="flex gap-3">
+          {(["mole", "mass"] as const).map((o) => (
+            <label key={o} className="flex items-center gap-1 text-sm">
+              <input type="radio" checked={(mass ? "mass" : "mole") === o} className="accent-[var(--opd-accent)]" disabled={o === "mass" && unknown.length > 0}
+                onChange={() => setWorkspace({ feedBasis: o })} />
+              {t(`flowsheet.basis.${o}`)}
+            </label>
+          ))}
+        </div>
+      )}
+      {mass && !mean && <p className="text-xs text-muted">{t("flowsheet.basis.composition_first")}</p>}
+      {unknown.length > 0 && <p className="text-xs text-muted">{t("flowsheet.basis.no_molar_mass", { names: unknown.map((c) => c.name).join(", ") })}</p>}
       {doc.components.length === 0 ? (
         <p className="text-sm text-muted">{t("flowsheet.no_components")}</p>
       ) : (
         <>
           {doc.components.map((c) => (
-            <QuantityField key={c.id} label={c.name} name="fraction" value={fractions[c.id]} disabled={!open("mole_fractions")}
+            <QuantityField key={c.id} label={c.name} name="fraction" value={shown[c.id]} disabled={!open("mole_fractions")}
               onCommit={(v) => {
-                const next = { ...fractions };
+                const next = { ...shown };
                 if (v === null) delete next[c.id];
                 else next[c.id] = v;
-                dispatch({ type: "set_composition", id: stream.id, fractions: Object.keys(next).length ? next : null });
+                setComposition(next);
               }} />
           ))}
           <div className="flex items-center justify-between">
@@ -580,8 +618,6 @@ function KeysEditor({ unit }: { unit: Unit }) {
   );
 }
 
-type RateLaw = { stoichiometry: Record<string, number>; k0: number; Ea: number; orders: Record<string, number> };
-
 function KineticsEditor({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
@@ -608,6 +644,10 @@ function KineticsEditor({ unit }: { unit: Unit }) {
           <option value="liquid">{t("flowsheet.phase_liquid")}</option>
         </select>
       </label>
+      {reactions.some((r) => r.per === "catalyst_mass") && (
+        <QuantityField label={t("flowsheet.specs.catalyst_mass")} name="catalyst_mass" value={unit.specs?.catalyst_mass?.value}
+          onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name: "catalyst_mass", quantity: value === null ? null : { value, unit: "kg" } })} />
+      )}
       <p className="text-xs text-muted">{t("flowsheet.rate_hint")}</p>
       {reactions.map((r, k) => (
         <div key={k} className="flex flex-col gap-1.5 border-t border-border pt-3">
@@ -628,6 +668,7 @@ function KineticsEditor({ unit }: { unit: Unit }) {
             <QuantityField key={`n-${c.id}`} label={t("flowsheet.order_of", { name: c.name })} name="order" value={r.orders[c.id]}
               onCommit={(v) => setMap(k, "orders", c.id, v)} />
           ))}
+          <RateLawTerms law={r} gas={phase === "gas"} components={doc.components} onChange={(patch) => update(k, patch)} />
         </div>
       ))}
       <Button variant="secondary" size="sm" onClick={() => save([...reactions, { stoichiometry: {}, k0: 1, Ea: 0, orders: {} }])}>

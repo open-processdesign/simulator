@@ -51,6 +51,10 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       post({ id, type: "calculate", result: engine.calculate(request.name, doc, request.request) });
       return;
     }
+    if (request.type === "component_properties") {
+      post({ id, type: "component_properties", rows: engine.componentProperties(doc) });
+      return;
+    }
     if (request.type === "binary_parameters") {
       post({ id, type: "binary_parameters", rows: engine.binaryParameters(doc) });
       return;

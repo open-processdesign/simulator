@@ -3,7 +3,8 @@
  * tree in E. C. Carlson, "Don't gamble with physical properties for simulations",
  * Chem. Eng. Prog. 92(10), 35–46 (1996), limited to the methods this app offers:
  * nonpolar → cubic equation of state; polar liquids → activity model (NRTL);
- * polar with light gases → equation of state, since no Henry's-law option exists.
+ * water with light gases → NRTL with Henry's law for the gases (the engine has constants for these
+ * gases in water only); other polar liquids with light gases → equation of state.
  * It only suggests: the user's choice is never changed here.
  */
 import type { Component, Flowsheet, ThermoPackage } from "@/opd/types";
@@ -50,11 +51,13 @@ export function maxPressure(doc: Flowsheet): number | undefined {
   return ps.length ? Math.max(...ps) : undefined;
 }
 
-export type Reason = "nonpolar" | "polar_liquid" | "polar_gases" | "petroleum";
+export type Reason = "nonpolar" | "polar_liquid" | "polar_gases" | "henry_gases" | "petroleum";
 export type Warning = "electrolyte" | "high_pressure_activity" | "polar_eos" | "water_hydrocarbon" | "unknown";
 
 export interface Suggestion {
   package: ThermoPackage;
+  /** Component ids that should follow Henry's law with this method. */
+  henry?: string[];
   reason: Reason;
   warnings: Warning[];
   /** Components per family, for the reason text. */
@@ -82,6 +85,9 @@ export function suggestPackage(components: Component[], pressure?: number): Sugg
 
   if (components.some((c) => c.petroleum)) {
     return { package: "PR", reason: "petroleum", warnings, families };
+  }
+  if (water && gases && !hydrocarbons && (pressure ?? 0) <= ACTIVITY_P_LIMIT) {
+    return { package: "NRTL", reason: "henry_gases", warnings, families, henry: components.filter((c) => classify(c) === "light_gas").map((c) => c.id) };
   }
   if ((polar || water) && gases) {
     warnings.push("polar_eos");

@@ -1,9 +1,10 @@
-import type { AnalysisResult, BinaryParameterRow, Calculation, EngineIssue, EngineResult, Timing } from "./bootstrap";
+import type { AnalysisResult, BinaryParameterRow, OwnComponentRow, Calculation, EngineIssue, EngineResult, Timing } from "./bootstrap";
 
 /** Messages from the page to the engine worker. */
 export type WorkerRequest =
   | { id: number; type: "simulate"; doc: unknown }
   | { id: number; type: "binary_parameters"; doc: unknown }
+  | { id: number; type: "component_properties"; doc: unknown }
   | { id: number; type: "validate"; doc: unknown }
   | { id: number; type: "calculate"; name: Calculation; doc: unknown; request: unknown };
 
@@ -14,6 +15,7 @@ export type WorkerResponse =
   | { type: "failed"; error: string }
   | { id: number; type: "result"; result: EngineResult; ms: number }
   | { id: number; type: "binary_parameters"; rows: BinaryParameterRow[] }
+  | { id: number; type: "component_properties"; rows: OwnComponentRow[] }
   | { id: number; type: "validate"; issues: EngineIssue[] }
   | { id: number; type: "calculate"; result: AnalysisResult }
   | { id: number; type: "error"; error: string };

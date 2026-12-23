@@ -115,3 +115,25 @@ def test_exactly_one_kind_of_component():
     doc = flowsheet({"id": "U", "type": "heater", "specs": {"temperature": q(360.0, "K")}})
     doc["components"][0]["cas"] = "71-43-2"
     assert "invalid_document" in {i["code"] for i in simulate(doc)["issues"]}
+
+
+def test_app_lists_every_joback_group():
+    from pathlib import Path
+
+    from opd_engine.adapters.user_component import GROUPS
+
+    listed = (Path(__file__).resolve().parents[2] / "web" / "src" / "pages" / "jobackGroups.ts").read_text(encoding="utf-8")
+    assert [line.strip()[1:-2] for line in listed.splitlines() if line.startswith('  "')] == list(GROUPS)
+
+
+@pytest.mark.parametrize("data,code", [
+    ({"user": {"boiling_point_K": 300}}, "incomplete"),
+    ({"user": {"joback_groups": {"-XX": 1}}}, "group"),
+    ({"formula": "??", "user": BENZENE}, "formula"),
+    ({"formula": "Xx2", "user": BENZENE}, "formula"),
+    ({"user": {**BENZENE, "boiling_point_K": 600}}, "critical"),
+    ({"user": {**BENZENE, "critical_pressure_Pa": 10}}, "invalid"),
+])
+def test_form_problems_have_codes(data, code):
+    (row,) = component_properties({"components": [{"id": "x", "name": "x", **data}]})
+    assert row["code"] == code and row["properties"] == []

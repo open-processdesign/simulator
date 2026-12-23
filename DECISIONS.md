@@ -509,3 +509,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Atom economy (Trost 1991) of each product of every reaction written in a reactor's options; a reaction that does not balance in mass is a warning. An open mass balance at the boundary is a warning too.
 
 — Claude, 23 Dec 2026
+
+**D160 · 2026-12-23 · Bell–Delaware details and tube vibration (T208).** A shell-and-tube tool in the Analysis view (`shell_tube.py`), separate from the flowsheet unit:
+- Leakage, bypass and window geometry from the shell, tube and baffle dimensions by Taborek's equations (HEDH §3.3.5). Defaults: shell–baffle clearance from TEMA RCB-4.3 and tube–baffle hole clearance from TEMA RCB-4.2 (both through `ht`), shell–bundle clearance 15 mm (fixed tubesheet).
+- Heat transfer: Žukauskas ideal bank with J_c, J_l, J_b, J_r from `ht` (Bell's charts), equal baffle spacing. Pressure drop: Žukauskas ideal bank, Taborek's R_l and R_b, window and end zones; nozzles excluded.
+- Vibration screening: pinned spans of one and two baffle spacings, hydrodynamic mass after Blevins, Connors' criterion (K = 3.0, damping ratio 1 % by default) with a warning above half the critical velocity, vortex shedding (St = 0.2) within 20 % of the natural frequency, and TEMA's maximum unsupported span. Gas acoustic resonance is not checked.
+- The tool lists the values of the flowsheet exchanger's `bell` block, so the unit itself does not change.
+
+— Claude, 23 Dec 2026

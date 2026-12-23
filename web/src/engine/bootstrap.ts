@@ -74,6 +74,7 @@ export type Calculation =
   | "footprint"
   | "exergy"
   | "green"
+  | "shell_tube"
   | "dynamics"
   | "heat_equipment"
   | "plate_exchanger"
@@ -157,6 +158,9 @@ export interface SafetyItem {
 export type GreenStream = { id: string; unit: string; role: "input" | "product" | "waste" | "recycled"; mass_flow: Quantity; water: Quantity;
   product?: Quantity; impurities?: Quantity };
 
+export type ShellTubeSpan = { span: "crossflow" | "window"; length: Quantity; natural_frequency: Quantity; critical_velocity: Quantity;
+  velocity_ratio: Quantity; shedding_frequency: Quantity; frequency_ratio: Quantity };
+
 export interface AnalysisResult {
   ok: boolean;
   issues: EngineIssue[];
@@ -233,6 +237,8 @@ export interface AnalysisResult {
   exergy?: ExergyResult;
   /** Green chemistry metrics: the streams at the boundary and the atom economy of each reaction. */
   green?: { streams: GreenStream[]; reactions: { unit: string; index: number; stoichiometry: Record<string, number>; atom_economy: Record<string, Quantity> }[] };
+  /** Shell-and-tube exchanger: vibration of each tube span and the Bell inputs for the flowsheet unit (T208). */
+  shell_tube?: { spans: ShellTubeSpan[]; bell: Record<string, number>; defaults: string[] };
   /** Carbon footprint: where it comes from and how the products share it. */
   sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
   products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
@@ -341,6 +347,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       exergy: runtime.exergy_json as (doc: string, request: string) => string,
       green: runtime.green_metrics_json as (doc: string, request: string) => string,
+      shell_tube: runtime.shell_tube_json as (request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,
@@ -380,7 +387,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
       const body = JSON.stringify(request);
-      return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {
       return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];

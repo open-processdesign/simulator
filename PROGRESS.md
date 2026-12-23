@@ -1207,3 +1207,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_green.py` (by hand on the water-gas shift example), `web/src/analysis/green.test.tsx`.
 - PR: agent/T259-green-metrics.
 - Next / blockers: solvents are not told apart from other waste; that needs a solvent flag on components.
+## 2026-12-23 — Claude — T208
+- Done: `shell_tube.py` and the Shell-and-tube (Bell–Delaware) tool: leakage and bypass from geometry, J and R factors, pressure drop by zone, vibration screening, Bell inputs for the flowsheet unit (D160).
+- Tests: `engine/tests/test_shell_tube.py` (geometry, corrections and pressure drop by hand on Sinnott's example 12.2 exchanger, vibration by hand, warnings, errors), `web/src/analysis/shellTube.test.tsx`.
+- PR: agent/T208-shell-tube-details.
+- Next / blockers: an open worked Bell–Delaware example with published h and ΔP would make a benchmark case (T315C).

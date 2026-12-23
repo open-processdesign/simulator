@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useDraftText } from "@/components/useDraftText";
 import { cn } from "@/lib/utils";
 import { formatNumber, parseNumber } from "@/lib/format";
 import { useEngine } from "@/engine/EngineProvider";
@@ -252,8 +253,7 @@ function ParamInput({ label, value, digits, lang, onSet }: {
   onSet: (value: number) => void;
 }) {
   const shown = formatNumber(value, lang, digits);
-  const [text, setText] = useState(shown);
-  useEffect(() => setText(shown), [shown]);
+  const [text, setText] = useDraftText(shown);
   const invalid = parseNumber(text) === null;
 
   const commit = () => {

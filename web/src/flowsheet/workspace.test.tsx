@@ -62,7 +62,8 @@ describe("workspace (T161–T165)", () => {
     renderWithApp(<App />, doc, engine([missing]));
     const next = screen.getByRole("button", { name: "Next input" });
     await waitFor(() => expect(next).toBeEnabled());
-    expect(screen.getByRole("button", { name: "1 missing input" })).toBeInTheDocument();
+    // The status bar has its own delay after an edit.
+    expect(await screen.findByRole("button", { name: "1 missing input" })).toBeInTheDocument();
     await user.click(next);
     expect(screen.getByRole("complementary", { name: "Unit F-1" })).toBeInTheDocument();
   });

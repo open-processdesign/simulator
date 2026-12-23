@@ -229,3 +229,5 @@ Layout patterns of commercial simulators in our own design system and artwork. O
 | T92I | DWSIM UNIQUAC comparison | The pinned image contains inconsistent directional methanol–water parameters. Reopen after an upstream correction passes the existing comparison. |
 | T92R | DWSIM ideal-liquid reaction duty | PR #104 closed without merge. Reopen when independent caloric data at the fixture conditions resolve the liquid-enthalpy discrepancy. |
 | T110b | PSRK | `thermo` 0.6.1 mixture fugacity evaluation reaches an unimplemented composition derivative. Reopen when an implementation is available and passes VLE validation. |
+
+- UI-EQUIPMENT (ChatGPT, done, PR #147) Equipment actions and workspace interaction review.

@@ -223,3 +223,5 @@ The maintainer's design drawing has a single HDA reactor; CHEMCAD needs two stoi
 — accepted (maintainer approved T140–T159, 23 Dec 2026)
 
 **D089 · 2026-12-23 · Undo and copy on the flowsheet (T142A).** Undo keeps the last 100 whole documents in memory; unchanged parts are shared, so this is small. All edits of one event are one step. Opening another process starts a new history, so undo never leads from one file, or from an assignment, into another. Copied units keep their inputs, drawing and the streams between them, get new ids, and can be pasted into another process; feed fractions of components that process does not have are left out. Copies stay inside the app and do not use the system clipboard. Text fields keep the browser's own undo and copy. — accepted (maintainer approved T140–T159, 23 Dec 2026)
+
+**Equipment interaction (PR #147).** Keep a fixed-height action row above the drawing so selection cannot move a unit between clicks. Reuse the right inspector and existing unit editors for double click. Only the short action list floats over the drawing.

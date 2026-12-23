@@ -36,6 +36,31 @@ describe("workspace (T161–T165)", () => {
     await i18n.changeLanguage("en");
   });
 
+  it("targets the right-clicked unit and dismisses or edits it", async () => {
+    const { container } = renderWithApp(<App />, doc, engine());
+    const drum = () => container.querySelector('[data-id="F-1"]')!;
+    await waitFor(() => expect(drum()).toBeTruthy());
+    fireEvent.contextMenu(drum());
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    fireEvent.contextMenu(drum());
+    fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate" }));
+    await waitFor(() => expect(container.querySelectorAll(".react-flow__node")).toHaveLength(3));
+    fireEvent.contextMenu(drum());
+    fireEvent.click(screen.getByRole("menuitem", { name: i18n.t("flowsheet.delete_unit") }));
+    await waitFor(() => expect(drum()).toBeNull());
+    expect(container.querySelector('[data-id="FEED-1"]')).toBeTruthy();
+  });
+
+  it("opens the unit inputs on double click even after viewing results", async () => {
+    setWorkspace({ sideTab: "results" });
+    const { container } = renderWithApp(<App />, doc, engine());
+    await waitFor(() => expect(container.querySelector('[data-id="F-1"]')).toBeTruthy());
+    fireEvent.doubleClick(container.querySelector('[data-id="F-1"]')!);
+    expect(getWorkspace().sideTab).toBe("inputs");
+    expect(screen.getByDisplayValue("Drum")).toBeInTheDocument();
+  });
+
   it("keeps the flowsheet open on Run and shows the results in the bottom panel", async () => {
     const user = userEvent.setup();
     renderWithApp(<App />, doc, engine());

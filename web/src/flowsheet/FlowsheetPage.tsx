@@ -19,7 +19,8 @@ import { GoalGallery } from "@/goals/DesignGoals";
 import { SidePanel } from "./SidePanel";
 import { useSelection } from "@/state/SelectionProvider";
 import { useRun } from "@/state/RunProvider";
-import { useWorkspace } from "@/state/workspace";
+import { UnitActions, type Anchor } from "./UnitActions";
+import { setWorkspace, useWorkspace } from "@/state/workspace";
 import { formatNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
 import { UnitNode, type UnitNodeType } from "./UnitNode";
@@ -200,13 +201,45 @@ function FlowsheetEditor() {
     return () => window.removeEventListener("keydown", onKey);
   }, [readOnly, nodes, doc, dispatch, select]);
 
+  const [menu, setMenu] = useState<Anchor | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const active = selection?.kind === "unit" ? doc.units.find(u => u.id === selection.id) : undefined;
+  const inspect = (id: string) => {
+    select([id]);
+    setWorkspace({ sideTab: "inputs" });
+    requestAnimationFrame(() => {
+      const panel = document.querySelector<HTMLElement>("[data-inspector]");
+      if (!panel) return;
+      panel.scrollTop = 0;
+      (panel.querySelector<HTMLElement>("[data-specs] :is(input, select, textarea):enabled") ?? panel).focus();
+    });
+  };
+
   const empty = useMemo(() => doc.units.length === 0, [doc.units.length]);
 
   return (
     <div className="flex h-full min-h-0">
       <h1 className="sr-only">{t("pages.flowsheet.title")}</h1>
       <LeftPanel issues={issues} onAdd={(type) => addUnit(type)} readOnly={readOnly} />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
+      <div className="flex h-10 shrink-0 items-center overflow-hidden border-b border-border bg-surface px-2">
+      {(!active || menu) && <span className="truncate px-2 text-xs text-muted">{t("equipmentActions.hint")}</span>}
+      {active && <UnitActions label={active.label ? active.id + " · " + active.label : active.id}
+        anchor={menu?.id === active.id ? menu : null} close={closeMenu} readOnly={readOnly}
+        inspect={() => inspect(active.id)}
+        duplicate={() => {
+          const clip = copyUnits(doc, [active.id]);
+          if (!clip || readOnly) return;
+          const offset = 144;
+          dispatch({ type: "paste", clip, offset });
+          select(pasteUnits(doc, clip, offset).ids);
+        }}
+        remove={() => {
+          if (readOnly) return;
+          dispatch({ type: "remove_unit", id: active.id });
+          select([]);
+        }} />}
+      </div>
       <div
         ref={wrapper}
         aria-label={t("flowsheet.canvas_label")}
@@ -233,6 +266,12 @@ function FlowsheetEditor() {
           isValidConnection={isValidConnection}
           onNodesDelete={(deleted) => deleted.forEach((n) => dispatch({ type: "remove_unit", id: n.id }))}
           onEdgesDelete={(deleted) => deleted.forEach((e) => dispatch({ type: "remove_stream", id: e.id }))}
+          onNodeDoubleClick={(_, node) => inspect(node.id)}
+          onNodeContextMenu={(event, node) => {
+            event.preventDefault();
+            select([node.id]);
+            setMenu({ id: node.id, x: event.clientX, y: event.clientY });
+          }}
           onNodeClick={(e, node) => {
             const before = selection?.kind === "unit" ? [selection.id] : group;
             select(!(e.ctrlKey || e.metaKey) ? [node.id]

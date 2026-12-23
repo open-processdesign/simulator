@@ -44,7 +44,7 @@ export function SidePanel({ selection, issues, onDeleted }: {
   const showResults = hasResults && (calculated || sideTab === "results");
 
   return (
-    <aside
+    <aside data-inspector tabIndex={-1}
       aria-label={unit ? `${t("flowsheet.unit")} ${unit.id}` : stream ? `${t("flowsheet.stream")} ${stream.id}` : t("flowsheet.unit")}
       className="flex w-[var(--opd-sidepanel-w)] shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-surface-muted p-4"
     >
@@ -154,6 +154,7 @@ function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null 
       <UnitHints type={unit.type} />
       {assigned && <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">{t("assignment.panel_note")}</p>}
 
+      <div data-specs className="contents">
       {def?.groups.filter((g) => g.key !== adjusted).map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}`} unit={unit} group={g}
         locked={assigned && !g.options.some((o) => isOpen(doc, "unit", unit.id, o))} />)}
       {unit.type === "distillation_column" && ["in2", "in3"]
@@ -225,6 +226,7 @@ function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null 
         && <DriverSizingEditor unit={unit} />}
       </fieldset>
 
+      </div>
       {own && (
         <section className="flex flex-col gap-1">
           <h3 className="text-sm font-semibold">{t("flowsheet.issues")}</h3>

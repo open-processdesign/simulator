@@ -428,7 +428,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T289 | Homotopy and continuation for difficult cases. | T286 | todo (ChatGPT) |
 | T290 | Add Broyden and Newton to the recycle solver (Wegstein and direct substitution exist, T08) and compare all of them on common cases. | T08 | done (Claude; D144) |
 | T291 | Degrees-of-freedom checks and inconsistent specification reporting. | – | done (Claude) |
-| T292 | Measurement reconciliation with uncertainty and mass and energy constraints. | T146 | todo (ChatGPT) |
+| T292 | Measurement reconciliation with uncertainty and mass and energy constraints. | T146 | done (Claude; D162) |
 | T293 | Extend parameter estimation beyond binary VLE fits, first to kinetics. | T150 | todo (ChatGPT) |
 | T294 | Multi-objective optimisation with Pareto plots. The single-objective optimiser exists (T155). | T155 | todo (ChatGPT) |
 | T295 | Parallel execution of independent studies with deterministic results. | – | todo (ChatGPT) |

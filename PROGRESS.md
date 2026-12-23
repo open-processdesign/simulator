@@ -1217,3 +1217,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_vacuum.py` (Ryans and Croll and Seider by hand, Dalton, pump-down by hand, the jet pump example of `fluids`), `web/src/analysis/vacuum.test.tsx`.
 - PR: agent/T215-vacuum.
 - Next / blockers: steam jet ejectors need open performance data. T214 (agitators) waits for a power-number table from a source we can cite and check.
+## 2026-12-23 — Claude — T292
+- Done: `reconcile.py` and the Data reconciliation tool: mass and energy balances, Crowe projection, global and measurement tests, redundancy and observability (D162).
+- Tests: `engine/tests/test_reconcile.py` (one balance by hand, gross error, unmeasured flows, an energy balance adding redundancy, duties, a solved HDA loop measured exactly), `web/src/analysis/reconcile.test.tsx`.
+- PR: agent/T292-reconciliation.
+- Next / blockers: component balances (bilinear) would need an iterative solver.

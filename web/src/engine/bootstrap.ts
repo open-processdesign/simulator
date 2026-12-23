@@ -76,6 +76,7 @@ export type Calculation =
   | "green"
   | "shell_tube"
   | "vacuum"
+  | "reconcile"
   | "dynamics"
   | "heat_equipment"
   | "plate_exchanger"
@@ -162,6 +163,9 @@ export type GreenStream = { id: string; unit: string; role: "input" | "product" 
 export type ShellTubeSpan = { span: "crossflow" | "window"; length: Quantity; natural_frequency: Quantity; critical_velocity: Quantity;
   velocity_ratio: Quantity; shedding_frequency: Quantity; frequency_ratio: Quantity };
 
+export type ReconciledValue = { kind: "stream" | "unit"; id: string; measured: Quantity; sigma: Quantity; reconciled: Quantity; adjustment: Quantity;
+  reconciled_sigma: Quantity; z: Quantity; redundant: boolean; suspect: boolean };
+
 export interface AnalysisResult {
   ok: boolean;
   issues: EngineIssue[];
@@ -240,6 +244,8 @@ export interface AnalysisResult {
   green?: { streams: GreenStream[]; reactions: { unit: string; index: number; stoichiometry: Record<string, number>; atom_economy: Record<string, Quantity> }[] };
   /** Shell-and-tube exchanger: vibration of each tube span and the Bell inputs for the flowsheet unit (T208). */
   shell_tube?: { spans: ShellTubeSpan[]; bell: Record<string, number>; defaults: string[] };
+  /** Reconciled measurements and estimates of the unmeasured flows and duties (T292). */
+  reconciliation?: { measured: ReconciledValue[]; unmeasured: { kind: "stream" | "unit"; id: string; estimate: { value: number | null; unit: string }; observable: boolean }[] };
   /** Carbon footprint: where it comes from and how the products share it. */
   sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
   products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
@@ -350,6 +356,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       green: runtime.green_metrics_json as (doc: string, request: string) => string,
       shell_tube: runtime.shell_tube_json as (request: string) => string,
       vacuum: runtime.vacuum_json as (request: string) => string,
+      reconcile: runtime.reconcile_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,

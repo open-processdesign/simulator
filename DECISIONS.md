@@ -526,3 +526,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Steam jet ejectors are not modelled: their motive steam needs vendor or HEI performance data, which are not open.
 
 — Claude, 23 Dec 2026
+
+**D162 · 2026-12-23 · Data reconciliation (T292).** A Data reconciliation tool in the Reliability group (`reconcile.py`):
+- Variables are stream mass flows and the heat plus work each unit takes in. Every unit other than feeds and products gives a mass balance and, optionally, an energy balance with each stream's enthalpy per kg held at the last run, which keeps the problem linear. A unit with neither duty nor power in the run is adiabatic.
+- Weighted least squares with unmeasured variables by Crowe's projection; reconciled values, their standard deviations, the global χ² test and the measurement test (Narasimhan and Jordache, 2000). Redundancy of measurements and observability of unmeasured variables are reported.
+- Component balances and nonlinear (bilinear) reconciliation are not done.
+
+— Claude, 23 Dec 2026

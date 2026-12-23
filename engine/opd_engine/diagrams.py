@@ -8,6 +8,9 @@ the same property methods and binary parameters as the solver. Requests (SI unit
     {"type": "envelope", "mole_fractions"}       P–T envelope of a mixture (PR, SRK)
     {"type": "pure", "component", "t_min", "t_max"}   properties of one component against T
 
+    {"type": "mccabe_thiele", "unit"}            construction for a solved column (see mccabe.py)
+
+The last one also reads the units, streams and results of the document.
 `i` is the component on the composition axis. An optional `points` sets the resolution. Every
 answer has `columns` ({name: {"unit", "values"}}, a missing value is null) and `issues`.
 
@@ -369,6 +372,10 @@ def diagram(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
             result = _envelope(fs, request)
         elif kind == "pure":
             result = _pure(fs, request)
+        elif kind == "mccabe_thiele":
+            from .mccabe import mccabe_thiele
+
+            result = mccabe_thiele(load(doc), doc.get("results") or {}, request)
         else:
             raise DiagramError("invalid_option", target="diagram", option="type")
     except DiagramError as exc:

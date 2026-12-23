@@ -134,7 +134,9 @@ Visual redesign tasks are kept separately, from T160.
 | T143 | **Phase diagrams.** Split into T143A and T143B. | – | wip (Claude) |
 | T143A | **Diagram calculations.** T-x-y, P-x-y with azeotropes, P–T envelope with the critical point, and pure-component properties against temperature, as an engine call. | – | done (Claude) |
 | T143B | **Diagram view.** Plots, table view and CSV export in the app. New view, so it needs the maintainer's approval. | T143A | todo |
-| T144 | **McCabe–Thiele view.** Equilibrium curve, operating lines, q-line and stages for a solved binary column. | T143 | todo |
+| T144 | **McCabe–Thiele view.** Split into T144A and T144B. | T143 | wip (Claude) |
+| T144A | **Construction in the engine.** Equilibrium curve, operating lines, q-line, stages, minimum reflux and minimum stages for a solved binary column. | T143A | done (Claude) |
+| T144B | **McCabe–Thiele plot in the app.** Together with T143B; needs the maintainer's approval. | T143B, T144A | todo |
 | T145 | **Component splitter and yield reactor.** Split into T145A and T145B. | – | wip (Claude) |
 | T145A | **Engine models.** Splitter by component recovery; reactor by specified mass yields with an elemental balance check. | – | done (Claude) |
 | T145B | **App support.** Palette entries, symbols, and the recovery and yield tables in the side panel. After the workspace redesign; the look needs the maintainer's approval. | T145A | todo |

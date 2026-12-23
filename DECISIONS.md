@@ -484,6 +484,15 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **D164 · 2026-12-23 · Emissions inventory scope and factor bases (T269).** Vents and water outlets release their solved composition. Burned outlets assign carbon to CO2, hydrogen to water and sulfur to SO2. Use the same physical stream CO2 calculation as footprint and include the utility module's annual CO2 with any generation credits.
 
 - User factors are additive. Each names its source reference and specifies a release rate or a factor per kilogram of stream throughput. Keep calculable releases in the totals and flag missing contributions.
+**D166 · 2026-12-23 · SDS revision identity and age (T261).** The caller supplies the reference date and age limit in calendar days. A sheet at the age limit is current for this report. The duplicate check uses CAS, supplier, product, language, jurisdiction, revision date and version. The link is metadata, so two links for the same revision are duplicates.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D167 · 2026-12-23 · GHS comparisons by jurisdiction (T262).** The module validates hazard statement and pictogram identifiers against the cited UN GHS and EU CLP references. Each jurisdiction keeps its entered records and sources. Differences are reported by hazard class. Combined statements are compared as their individual codes, and missing classes are flagged as differences in coverage. Classification records come from the caller.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D168 · 2026-12-23 · Compatibility evidence and review (T263).** Each distinct component pair appears in both orientations. Direct and group evidence is displayed together. Contradictory results are flagged without resolving the outcome. An outcome requires agreeing evidence with at least one reviewed record. Scoped checks use known positive mole fractions and report streams whose composition is missing.
 **D161 · 2026-12-23 · Water targeting assumptions (T256).**
 - Use constant aqueous mass flows and a single contaminant. Fixed-flow sinks take water out of the balance. The once-through comparison feeds each demand separately with fresh water and discards the fixed sources.
 - Regeneration minimizes fresh flow first and treated flow second. In the fixed-flow cascade, treatment draws from declared sources. With fixed loads, regeneration uses a common pool and assumes unrestricted blending and zero reject-water flow.

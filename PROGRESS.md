@@ -1188,6 +1188,11 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: Inventory annual air and water releases from selected streams, utility CO2 and user-sourced emission factors (D164).
 - Tests: 9 passed, including combustion products, water releases, utility and factor totals, physical CO2 agreement with footprint, missing data and JSON output. All 12 existing footprint tests passed.
 - Next / blockers: Runtime and UI integration are outside this task's file scope.
+## 2026-12-23 — ChatGPT, reviewed by Claude — T261, T262, T263
+
+- Done: Match versioned SDS records by CAS and report age and missing sheets. Validate GHS codes and show differences by jurisdiction. Build a symmetric compatibility matrix with source and review details (D166–D168).
+- Tests: The chemical safety suite passed 41 tests, including hand-checked CAS digits, leap-day ages, classification differences, pair counts, evidence conflicts, invalid input and JSON output.
+- Next / blockers: Runtime and UI integration are outside this engine work. GHS classification rows require a sourced dataset or user input.
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T256
 
 - Done: Added single-contaminant direct and regeneration reuse targets, the interval table, limiting composite points and once-through flows (D161).

@@ -1301,3 +1301,10 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_plant_data.py` (stamps and slashed dates, clocks set back, averages by hand, gaps and coverage, drift against scatter, units equal to the app's list, unchanged document), `web/src/analysis/plantData.test.tsx`.
 - PR: agent/T321-plant-data.
 - Next / blockers: hand the averages over to Data reconciliation; adjusting model inputs to plant data is not part of the pilot.
+
+## 2026-12-24 — Claude — T245, T247
+
+- Done: `price_records.py` and the Prices and cost indexes tool: price records with currency, unit, date and source, exchange rates, an index series the user enters, yearly revenue and feed cost, and escalation of older estimates (D242).
+- Tests: `engine/tests/test_price_records.py` (periods, series by period, mean and line, escalation and exchange by hand, amounts by unit), `web/src/analysis/priceRecords.test.tsx`.
+- PR: agent/T245-T247-prices-indices.
+- Next / blockers: records live in their own file, not in the flowsheet; storing them there needs a schema change.

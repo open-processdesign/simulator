@@ -635,3 +635,15 @@ def plant_data(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
 
 def plant_data_json(doc_json: str, request_json: str) -> str:
     return json.dumps(plant_data(json.loads(doc_json), json.loads(request_json)))
+
+
+def price_records(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Dated prices and costs in one currency (see price_records.py)."""
+    from . import price_records as module
+
+    result = module.price_records(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def price_records_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(price_records(json.loads(doc_json), json.loads(request_json)))

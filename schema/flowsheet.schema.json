@@ -160,11 +160,13 @@
     },
     "layout": {
       "type": "object",
-      "description": "Canvas positions only; never process data.",
+      "description": "Canvas positions and how a unit is drawn; never process data.",
       "additionalProperties": {
         "type": "object",
         "required": ["x", "y"],
-        "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+        "properties": { "x": { "type": "number" }, "y": { "type": "number" },
+          "symbol": { "type": "string", "description": "Equipment subtype drawn, e.g. kettle" },
+          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } }
       }
     }
   },

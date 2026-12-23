@@ -63,11 +63,13 @@ export function runInput(doc: Flowsheet): string {
   return JSON.stringify(rest);
 }
 
+export type RunOutcome = "solved" | "failed";
+
 interface RunContextValue {
   run: RunState;
   /** True when the document changed since the last run. */
   stale: boolean;
-  start: () => Promise<void>;
+  start: () => Promise<RunOutcome>;
 }
 
 const RunContext = createContext<RunContextValue | null>(null);
@@ -78,16 +80,18 @@ export function RunProvider({ children }: { children: ReactNode }) {
   const { client, status } = useEngine();
   const [run, setRun] = useState<RunState>({ state: "idle" });
 
-  const start = useCallback(async () => {
-    if (!client || status.state !== "ready") return;
+  const start = useCallback(async (): Promise<RunOutcome> => {
+    if (!client || status.state !== "ready") return "failed";
     const input = runInput(doc);
     setRun({ state: "running" });
     try {
       const { result, ms } = await client.simulate(doc);
       const results = result.converged ? (result.document.results as RunResults) : null;
       setRun({ state: "done", converged: result.converged, results, issues: result.issues, ms, input });
+      return result.converged ? "solved" : "failed";
     } catch (error) {
       setRun({ state: "failed", error: String(error) });
+      return "failed";
     }
   }, [client, status.state, doc]);
 

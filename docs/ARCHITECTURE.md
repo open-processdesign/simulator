@@ -33,7 +33,7 @@ A document has:
 - `units` — id, type, ports, specs. Unit types are engine-neutral (`flash`, `heater`, `mixer`, …).
 - `streams` — id, from/to port, and (for feeds) state specs.
 - `results` — optional, written by the engine run; includes `engine` name + version so results are traceable.
-- `layout` — canvas positions, kept separate from process data.
+- `layout` — canvas positions and the drawing of a unit (`symbol`, `color`), kept separate from process data.
 
 All values in SI. Each spec is `{ "value": number, "unit": "K" }`; the unit is stored for clarity but must be SI in v0.1.
 

@@ -1108,3 +1108,14 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: interpolation through the points without overshoot, affinity laws, a crossing at a data point, line friction by hand with Swamee–Jain, NPSH available by hand, two crossings and none, bad curves; the tool's request in the app.
 - Next / blockers: T205 (pipe networks), then T207. T300 needs an open source of pump curves.
 
+## 2026-12-23 — ChatGPT, reviewed by Claude — T267
+
+- Done: Check entered design limits and alarm settings, count priorities, and compare converged values with the supplied thresholds (D144).
+- Tests: Threshold equality, partial limits, signed margins, reset boundaries, unit and node checks, malformed input, and JSON output.
+- Next / blockers: Runtime and UI integration are outside T267's scope.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T270
+
+- Done: Assemble the HAZOP worksheet, risk matrix, alarms, and requested sizing into a structured review record with approval details and one list of open items.
+- Tests: Complete and incomplete records, a tank volume checked by hand, action deduplication, issue propagation, and JSON output. The four focused suites passed 120 tests.
+- Next / blockers: Runtime, screen, and export integration are outside T270's scope.

@@ -428,3 +428,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - NPSH available uses the bubble-point pressure of the stream as its vapour pressure. NPSHa below NPSHr is an error; a margin below 10 % or 0.6 m is a warning.
 
 — Claude, 23 Dec 2026
+
+**D144 · 2026-12-23 · Alarm limit and snapshot conventions (T267).** Compare entered values using explicit SI units and the exact converged result key. The flow unit selects the molar, mass, or volumetric flow result. An absent result is recorded as missing.
+
+- Allow equality at the design edges and between the normal endpoints. At a supplied alarm threshold the alarm trips. Design and normal boundaries are inclusive, and a negative margin marks an excursion past its threshold.
+- Check whether the alarm's reset point reaches the nearest normal boundary on the same side. Priorities use the organisation's own labels, and unassigned alarms are counted separately.
+
+— proposed (ChatGPT, 23 Dec 2026)

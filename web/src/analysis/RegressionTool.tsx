@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import { formatNumber } from "@/lib/format";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { XYChart, type Line } from "./charts";
-import { readData, type Layout } from "./regressionData";
+import { readData, readFile, type FileProblem, type Layout } from "./regressionData";
 import { Card, Choice, KeyFigures, ToolLayout, pointsOf, useCalculation } from "./shared";
 
 const SYMBOL: Record<string, string> = { nrtl_alpha: "α", nrtl_b: "b", wilson_a: "a", wilson_b: "b", uniquac_b: "b", kij: "k" };
@@ -23,6 +23,16 @@ export function RegressionTool() {
   const [fixed, setFixed] = useState({ temperature: 323.15, pressure: 101325 });
   const [text, setText] = useState("");
   const [asked, setAsked] = useState<{ pair: string[]; isothermal: boolean }>({ pair, isothermal: true });
+  const picker = useRef<HTMLInputElement>(null);
+  const [problem, setProblem] = useState<FileProblem | null>(null);
+  const load = async (file: File | undefined) => {
+    if (!file) return;
+    const read = readFile(await file.text(), units.toDisplay, units.fromDisplay);
+    setProblem("problem" in read ? read : null);
+    if ("problem" in read) return;
+    setLayout(read.layout);
+    setText(read.text);
+  };
   const options = doc.components.map((c) => ({ value: c.id, label: c.name }));
   const constant = layout === "isobaric" ? "pressure" : "temperature";
   const data = readData(text, layout, fixed[constant], units.fromDisplay);
@@ -47,6 +57,13 @@ export function RegressionTool() {
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={9} spellCheck={false}
             className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
         </label>
+        <div>
+          <Button type="button" variant="secondary" size="sm" onClick={() => picker.current?.click()}>{t("analysis.regression.open_file")}</Button>
+          <input ref={picker} type="file" hidden accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label={t("analysis.regression.open_file")}
+            onChange={(e) => { void load(e.target.files?.[0]); e.target.value = ""; }} />
+        </div>
+        {problem && <p role="alert" className="text-xs text-error">{t(`analysis.regression.file_${problem.problem}`, { ...problem })}</p>}
+        <p className="text-xs text-subtle">{t("analysis.regression.file_help")}</p>
         <p className="text-xs text-subtle">{t("analysis.regression.data_help", { name: options.find((o) => o.value === pair[0])?.label ?? "" })}</p>
       </>}>
       {(result) => <Fit key={JSON.stringify(result.parameters)} result={result} {...asked} />}
@@ -83,6 +100,7 @@ function Fit({ result, pair, isothermal }: { result: AnalysisResult; pair: strin
       <KeyFigures items={[
         { label: t("analysis.regression.pressure_deviation"), kind: "percent", value: 100 * result.pressure_deviation! },
         { label: t("analysis.regression.vapor_deviation"), kind: "number", value: result.vapor_deviation ?? null, digits: 4 },
+        ...(result.consistency ? [{ label: t("analysis.regression.consistency"), kind: "number", value: result.consistency.index, digits: 0 }] : []),
         { label: t("analysis.regression.points"), kind: "number", value: c.x.values.length, digits: 0 }]} />
       <Card title={t("analysis.regression.parameters", { package: doc.thermo.package })}>
         <table className="max-w-xl text-sm">

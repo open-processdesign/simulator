@@ -89,6 +89,8 @@ export interface AnalysisResult {
   standard_errors?: { i: string; j: string; name: string; value: number | null }[];
   pressure_deviation?: number;
   vapor_deviation?: number | null;
+  /** Direct test of Van Ness on measured T, P, x, y: index 1 (best) to 10. */
+  consistency?: { rms: number; index: number } | null;
   curves?: { kind: "curve" | "boundary"; columns: Record<string, Column> }[];
   singular_points?: { composition: Values; temperature: { value: number; unit: string };
     type: "stable_node" | "unstable_node" | "saddle"; azeotrope: boolean; liquid_phases: number }[];

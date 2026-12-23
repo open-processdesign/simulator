@@ -88,6 +88,36 @@ def test_pressure_data_alone_predict_the_vapour():
     assert r["columns"]["y_calculated"]["values"] == pytest.approx([y for _, _, y in MEK_TOLUENE], abs=0.012)
 
 
+def test_consistent_data_get_the_best_index():
+    # Published low-pressure data; and data made from a model, which are consistent by construction.
+    r = regress(document("NRTL", "mek", "toluene"), mek_request())
+    assert r["consistency"]["index"] <= 2 and "regression_inconsistent" not in codes(r)
+    fs = load({"format": "opd-flowsheet", "version": "0.1", "name": "t", "units": [], "streams": [],
+               **document("NRTL", "ethanol", "water")})
+    th = _with_parameters(fs, "nrtl_b", (100.0, 500.0), [])
+    data = [{"temperature": 343.15, "pressure": P, "x": x, "y": y}
+            for x in (0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95) for P, y in [_bubble(th, 343.15, x)]]
+    for package in ("NRTL", "PR"):  # the test does not depend on the fitted model
+        r = regress(document(package, "ethanol", "water"), {"i": "ethanol", "j": "water", "data": data})
+        assert r["consistency"]["rms"] < 0.01 and r["consistency"]["index"] == 1
+
+
+def test_a_systematic_error_in_y_is_found():
+    request = mek_request()
+    for point in request["data"][1:-1]:
+        point["y"] -= 0.04
+    r = regress(document("NRTL", "mek", "toluene"), request)
+    # d ln(γ1/γ2) = dy / (y (1 − y)), at least 0.16 here.
+    assert r["consistency"]["rms"] > 0.15 and "regression_inconsistent" in codes(r)
+
+
+def test_too_few_vapour_points_give_no_consistency_result():
+    assert regress(document("NRTL", "mek", "toluene"), mek_request(with_y=False))["consistency"] is None
+    request = mek_request()
+    request["data"] = request["data"][:5]
+    assert regress(document("NRTL", "mek", "toluene"), request)["consistency"] is None
+
+
 def test_fitted_parameters_can_be_used_as_document_parameters():
     doc = document("NRTL", "mek", "toluene")
     r = regress(doc, mek_request())

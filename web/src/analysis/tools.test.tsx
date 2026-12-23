@@ -10,7 +10,7 @@ import { tableCsv } from "@/results/csv";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { AnalysisPage } from "./AnalysisPage";
 import { tablesOf } from "./DataTable";
-import { readData } from "./regressionData";
+import { readData, readFile } from "./regressionData";
 
 const example = (file: string) => EXAMPLES.find((e) => e.file === file)!.doc;
 const col = (unit: string, values: (number | null)[]) => ({ unit, values });
@@ -43,6 +43,47 @@ describe("measured data (T150B)", () => {
   it("names the first row it cannot read", () => {
     expect(readData("350 0.1 0.2\n351 abc", "isobaric", 1e5, same)).toEqual({ points: null, row: 2 });
     expect(readData("350", "isobaric", 1e5, same)).toEqual({ points: null, row: 1 });
+  });
+});
+
+describe("data files (T182)", () => {
+  const read = (text: string) => readFile(text, (kind, v) => (kind === "pressure" ? v / 1e5 : v - 273.15), (kind, v) => (kind === "pressure" ? v * 1e5 : v + 273.15));
+
+  it("finds columns and units in any order and converts to the display units", () => {
+    expect(read("# source\nx1,y1,P (kPa),T/K,comment\n0.1,0.2,50,323.15,ok\n0.3,,60,323.15,\n"))
+      .toEqual({ layout: "both", text: "50\t0.5\t0.1\t0.2\n50\t0.6\t0.3" });
+  });
+
+  it("reads semicolons with decimal commas, percentages and a component name in the heading", () => {
+    expect(read("P [mmHg];x (mol%);y(ethanol)\n760,0;10;0,4")).toEqual({ layout: "isothermal", text: "1.013250144\t0.1\t0.4" });
+    expect(read("Sıcaklık (°C)\tx\n78,2\t0,5")).toEqual({ layout: "isobaric", text: "78.2\t0.5" });
+    expect(read("T (°C)  x  y\n78 0.1 0.2")).toEqual({ layout: "isobaric", text: "78\t0.1\t0.2" });
+  });
+
+  it("says what is wrong with a file", () => {
+    expect(read("x;y\n0,1;0,2")).toEqual({ problem: "columns" });
+    expect(read("T (R);x\n600;0.1")).toEqual({ problem: "unit", column: "T (R)" });
+    expect(read("T (K);x (wt%)\n300;10")).toEqual({ problem: "unit", column: "x (wt%)" });
+    expect(read("T (K);x\n\n300;abc")).toEqual({ problem: "row", row: 3 });
+  });
+
+  it("passes text without headings on", () => {
+    expect(read("350 1 0.1 0.2")).toEqual({ layout: "both", text: "350 1 0.1 0.2" });
+  });
+
+  it("fills the form from a file and shows the consistency index", async () => {
+    const calculate = open(example("flash-drum.opd.json"), "Fit VLE data", {
+      ok: true, issues: [], pressure_deviation: 0.01, vapor_deviation: 0.01, consistency: { rms: 0.06, index: 3 }, parameters: [], standard_errors: [],
+      columns: { temperature: col("K", [323.15]), x: col("1", [0.2]), pressure: col("Pa", [2e4]), pressure_calculated: col("Pa", [2.1e4]),
+        y: col("1", [0.4]), y_calculated: col("1", [0.4]) } });
+    const pick = (text: string) => fireEvent.change(screen.getByLabelText("Open a CSV file", { selector: "input" }), { target: { files: [new File([text], "d.csv")] } });
+    pick("T (R);x\n600;0.1");
+    expect(await screen.findByRole("alert")).toHaveTextContent("T (R)");
+    pick("T (K);P (kPa);x;y\n323.15;20;0.2;0.4");
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    await press();
+    expect((await screen.findByText("Consistency (1 best, 10 worst)")).nextSibling).toHaveTextContent("3");
+    expect(calculate).toHaveBeenCalledWith("regress", expect.anything(), expect.objectContaining({ data: [{ temperature: 323.15, pressure: 20000, x: 0.2, y: 0.4 }] }));
   });
 });
 

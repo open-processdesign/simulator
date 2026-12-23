@@ -265,3 +265,5 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Permanent gases have no groups and stay missing: they need Henry's law.
 
 — accepted (maintainer requested the databases, 23 Dec 2026)
+
+**D122 · 2026-12-23 · Data files and a consistency test for the regression (T182).** A CSV or text file with a heading row fills the paste field of the regression view in the user's display units, so there is one input to check and correct. Columns are found by name in any order, with their units; an unknown unit, weight fractions included, is refused instead of guessed. Measured P and y are checked with the direct test of Van Ness (Pure Appl. Chem. 67 (1995) 859) and its index from 1 to 10. It uses no activity model, so a poor index points to the data and not to the property method. From index 6 the result carries a warning; the fit is still shown. The heat of mixing is neglected for data at constant pressure. — accepted (maintainer requested the import, 23 Dec 2026)

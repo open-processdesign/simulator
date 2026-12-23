@@ -30,8 +30,21 @@ Study for the workspace redesign (T160, December 2026). Goal: the app should fee
 | Results grouped in sections | One long page, messages first | T166 |
 | Equipment drawings that look like the equipment | Small line symbols | T167, T168 |
 
+## Second pass: menus, double click and where things sit (T169, T170)
+Read in the same sources and in [9]. CHEMCAD facts are for version 6; nothing readable was found on version 7.
+
+| Pattern | CHEMCAD 6 | Aspen Plus | Ours |
+|---|---|---|---|
+| Commands | Menus and toolbars | File button, quick access, ribbon tabs, contextual tabs while the flowsheet is active | Quick access, File, Home, View, a tab for the selected unit or stream |
+| Tree of the case | Explorer on the left | Navigation pane on the left with completion marks | Explorer on the left in every view, with completion marks |
+| Switch of views | From the explorer | Environment buttons at the lower left | Views at the foot of the explorer |
+| Units | Palette on the right, groups, search, right click for a variant | Model palette along the bottom | Palette on the right; gives way to the properties of a selected unit |
+| Double click | Feed: temperature, pressure, flow. Unit: its specification dialog. Product: its properties | Input form with tabs | Settings window with tabs, open on what is special to the equipment |
+| Right click on a unit | Delete | Cut, copy, paste, rotate and change icon, rename, open form | Settings, results, equipment type and colour, add unit, copy, duplicate, delete |
+| Right click on a stream | Reroute | Similar | Settings, results, insert a unit, delete |
+
 ## Kept different on purpose
-- Panels, not floating windows (`DESIGN_SYSTEM.md`, D044).
+- The settings window does not block the flowsheet and has no OK button: changes apply at once and can be undone.
 - Few commands. The command bar holds only what a student uses in a normal case; everything else stays in the panels.
 - Status is never colour-only.
 
@@ -45,3 +58,4 @@ Opened on 23 December 2026.
 6. [HYSYS manual, UC Santa Barbara](https://sites.chemengr.ucsb.edu/~ceweb/courses/che184a/pdfs/HYSYS%20MANUAL.pdf) (partly read)
 7. [DWSIM cross-platform help: interface](https://dwsim.org/docs/crossplatform/help/gui.htm)
 8. [ProMax FAQ](https://bre.com/Support-ProMax-FAQ.aspx)
+9. [CHEMCAD heat exchanger tutorial, FAMU-FSU](https://web1.eng.famu.fsu.edu/~palanki/design/chemcad/heat_exchanger.doc)

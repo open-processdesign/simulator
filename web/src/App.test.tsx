@@ -19,7 +19,7 @@ describe("app shell", () => {
     await i18n.changeLanguage("en");
   });
 
-  it("opens on the flowsheet canvas with the views in the top bar", () => {
+  it("opens on the flowsheet canvas with the views in the left pane", () => {
     window.location.hash = "";
     renderWithApp(<App />);
     const nav = screen.getByRole("navigation", { name: "Main views" });

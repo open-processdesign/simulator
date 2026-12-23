@@ -20,15 +20,16 @@ The table shows the binary parameters and where they come from (database, your v
 
 ## 3. Flowsheet
 - Drag units from the palette (or click them). Connect an **outlet (right)** to an **inlet (left)** to make a stream.
-- Click a unit to set it up in the side panel. **How to specify it** at the top says which inputs define the unit; unfold it for typical values, common mistakes and textbook sources. Click a feed to enter temperature (or vapour fraction), pressure, flow and composition.
-- The small arrow on a palette tile lists the equipment types of a unit (for example centrifugal, gear or piston pump). **Equipment drawing** in the side panel changes the type or the colour of a placed unit. **Symbols** in the command bar sets the drawing style and the colours of all equipment. These choices change the drawing only, not the calculation.
+- Click a unit to set it up under **Properties** on the right; click an empty spot to get the unit palette back. **Double click** a unit or stream to open its settings in a window; it opens on the settings only that equipment has. **Right click** a unit, a stream or the empty flowsheet for a menu: settings, results, equipment type, add a unit, copy, duplicate, delete.
+- In the properties, **How to specify it** at the top says which inputs define the unit; unfold it for typical values, common mistakes and textbook sources. Click a feed to enter temperature (or vapour fraction), pressure, flow and composition.
+- The small arrow on a palette tile lists the equipment types of a unit (for example centrifugal, gear or piston pump). **Equipment drawing** in the side panel changes the type or the colour of a placed unit. **Symbols** on the **View** tab sets the drawing style and the colours of all equipment. These choices change the drawing only, not the calculation.
 - Status dot: grey = not checked yet, hollow green = inputs complete, amber = something missing, red = error, filled green = solved.
 - Delete or Backspace removes the selected unit or stream.
 
 **Design goals.** An empty canvas offers ready design goals (binary distillation, HDA, cumene, DME). *Open* loads a checked example; with nothing selected, the side panel then shows the goal, its key specifications (current values) and what to check after Run.
 
 ## 4. Run
-**Next input** in the command bar takes you to the next missing input; the **Messages** tab under the flowsheet lists all of them. Press **Run**: the flowsheet stays open and the results appear in the panel below it. Choose under *Show on flowsheet* which values are written beside the streams.
+**Next input** in the command bar takes you to the next missing input; the **Messages** tab under the flowsheet lists all of them. Press **Run**: the flowsheet stays open and the results appear in the panel below it. Choose on the **View** tab, under *Show on flowsheet*, which values are written beside the streams.
 
 ## 5. Results
 - Stream table, unit results and messages; click a stream or message to jump to it on the canvas.

@@ -13,6 +13,7 @@ afterEach(() => {
 
 // jsdom lacks the layout APIs React Flow uses; minimal stand-ins for tests.
 if (typeof window !== "undefined") {
+  window.innerWidth = 1440; // a desktop window; jsdom starts at 1024, which has no side panes
   class ResizeObserverStub {
     observe() {}
     unobserve() {}

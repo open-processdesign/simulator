@@ -8,7 +8,7 @@ import { UnitSymbol, subtypesOf } from "./icons";
 export const DRAG_TYPE = "application/opd-unit";
 
 /** One tile: a unit type, or one of its equipment subtypes as `type.subtype`. */
-function Tile({ unit, label, disabled = false, onAdd }: { unit: string; label: string; disabled?: boolean; onAdd: (unitType: string) => void }) {
+export function Tile({ unit, label, disabled = false, onAdd }: { unit: string; label: string; disabled?: boolean; onAdd: (unitType: string) => void }) {
   return (
     <button
       type="button"
@@ -32,11 +32,12 @@ function Tile({ unit, label, disabled = false, onAdd }: { unit: string; label: s
  * on a tile opens the equipment subtypes. */
 export function Palette({ onAdd }: { onAdd: (unitType: string) => void }) {
   const { t, i18n } = useTranslation();
+  const [category, setCategory] = useState("");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const lang = i18n.resolvedLanguage;
   const wanted = query.trim().toLocaleLowerCase(lang);
-  const found = UNITS.filter((u) => t(`units.${u.type}`).toLocaleLowerCase(lang).includes(wanted));
+  const found = UNITS.filter((u) => (!category || u.category === category) && t(`units.${u.type}`).toLocaleLowerCase(lang).includes(wanted));
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="p-2 pb-1">
@@ -44,15 +45,20 @@ export function Palette({ onAdd }: { onAdd: (unitType: string) => void }) {
           aria-label={t("palette.search")} placeholder={t("palette.search")} title={t("flowsheet.drag_hint")}
           className="h-7 w-full rounded-sm border border-border-strong bg-surface px-2 text-xs" />
       </div>
+      <select className="mx-2 mb-1 rounded-sm border border-border bg-surface-muted px-2 py-1 text-xs"
+        aria-label={t("studio.all")} value={category} onChange={e => setCategory(e.target.value)}>
+        <option value="">{t("studio.all")}</option>
+        {CATEGORIES.map(cat => <option key={cat} value={cat}>{t(`flowsheet.categories.${cat}`)}</option>)}
+      </select>
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-2 pt-1">
         {found.length === 0 && <p className="px-1 text-xs text-muted">{t("palette.none")}</p>}
         {CATEGORIES.map((cat) => {
           const units = found.filter((u) => u.category === cat);
           if (units.length === 0) return null;
           return (
-            <section key={cat}>
-              <h3 className="px-1 pb-0.5 text-[11px] font-medium text-muted">{t(`flowsheet.categories.${cat}`)}</h3>
-              <div className="grid grid-cols-3 gap-0.5">
+            <details open key={cat}>
+              <summary className="cursor-pointer py-1 text-xs font-medium text-muted">{t(`flowsheet.categories.${cat}`)} <span className="num float-right">{units.length}</span></summary>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(4.6rem,1fr))] gap-0.5">
                 {units.map((u) => {
                   const subtypes = u.available ? subtypesOf(u.type) : [];
                   const expanded = open === u.type;
@@ -70,7 +76,7 @@ export function Palette({ onAdd }: { onAdd: (unitType: string) => void }) {
                       </div>
                       {expanded && (
                         <div role="group" aria-label={t(`units.${u.type}`)}
-                          className="col-span-3 grid grid-cols-3 gap-0.5 rounded-sm border border-border bg-surface-muted p-0.5">
+                          className="col-span-full grid grid-cols-[repeat(auto-fill,minmax(4.6rem,1fr))] gap-0.5 rounded-sm border border-border bg-surface-muted p-0.5">
                           {subtypes.map((s) => <Tile key={s} unit={`${u.type}.${s}`} label={t(`symbols.${u.type}.${s}`)} onAdd={onAdd} />)}
                         </div>
                       )}
@@ -78,7 +84,7 @@ export function Palette({ onAdd }: { onAdd: (unitType: string) => void }) {
                   );
                 })}
               </div>
-            </section>
+            </details>
           );
         })}
       </div>

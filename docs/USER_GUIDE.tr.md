@@ -20,15 +20,16 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 
 ## 3. Akış şeması
 - Paletten üniteleri sürükleyin (veya tıklayın). Akım için bir **çıkışı (sağ)** bir **girişe (sol)** bağlayın.
-- Üniteye tıklayınca yan panelde ayarları görünür. Üstteki **Nasıl tanımlanır** kutusu üniteyi hangi girdilerin tanımladığını söyler; açınca tipik değerler, sık yapılan hatalar ve ders kitabı kaynakları görünür. Beslemeye tıklayıp sıcaklık (veya buhar kesri), basınç, debi ve bileşim girin.
-- Paletteki kutunun küçük oku ünitenin ekipman türlerini listeler (örneğin santrifüj, dişli veya pistonlu pompa). Yan paneldeki **Ekipman çizimi**, yerleştirilmiş bir ünitenin türünü ve rengini değiştirir. Komut çubuğundaki **Semboller** tüm ekipmanın çizim stilini ve renklerini ayarlar. Bu seçimler yalnızca çizimi değiştirir, hesabı değiştirmez.
+- Üniteye tıklayınca ayarları sağda **Özellikler** altında görünür; boş bir yere tıklayınca ünite paleti geri gelir. Üniteye veya akıma **çift tıklayınca** ayarları bir pencerede açılır; pencere o ekipmanın özel ayarlarıyla başlar. Üniteye, akıma veya boş şemaya **sağ tıklayınca** menü açılır: ayarlar, sonuçlar, ekipman türü, ünite ekle, kopyala, çoğalt, sil.
+- Üstteki **Nasıl tanımlanır** kutusu üniteyi hangi girdilerin tanımladığını söyler; açınca tipik değerler, sık yapılan hatalar ve ders kitabı kaynakları görünür. Beslemeye tıklayıp sıcaklık (veya buhar kesri), basınç, debi ve bileşim girin.
+- Paletteki kutunun küçük oku ünitenin ekipman türlerini listeler (örneğin santrifüj, dişli veya pistonlu pompa). Yan paneldeki **Ekipman çizimi**, yerleştirilmiş bir ünitenin türünü ve rengini değiştirir. **Görünüm** sekmesindeki **Semboller** tüm ekipmanın çizim stilini ve renklerini ayarlar. Bu seçimler yalnızca çizimi değiştirir, hesabı değiştirmez.
 - Durum noktası: gri = henüz kontrol edilmedi, içi boş yeşil = girdiler tamam, turuncu = eksik var, kırmızı = hata, dolu yeşil = çözüldü.
 - Delete veya Backspace seçili ünite ya da akımı siler.
 
 **Tasarım hedefleri.** Boş tuval hazır tasarım hedefleri sunar (ikili damıtma, HDA, kümen, DME). *Aç* doğrulanmış bir örnek yükler; hiçbir şey seçili değilken yan panel hedefi, temel spesifikasyonlarını (güncel değerleriyle) ve çalıştırdıktan sonra nelerin kontrol edileceğini gösterir.
 
 ## 4. Çalıştır
-Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; şemanın altındaki **Mesajlar** sekmesi hepsini listeler. **Çalıştır**'a basın: akış şeması açık kalır, sonuçlar altındaki panelde görünür. Akımların yanında hangi değerlerin yazacağını *Şemada göster* bölümünden seçin.
+Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; şemanın altındaki **Mesajlar** sekmesi hepsini listeler. **Çalıştır**'a basın: akış şeması açık kalır, sonuçlar altındaki panelde görünür. Akımların yanında hangi değerlerin yazacağını **Görünüm** sekmesinin *Şemada göster* bölümünden seçin.
 
 ## 5. Sonuçlar
 - Akım tablosu, ünite sonuçları ve mesajlar; bir akıma veya mesaja tıklayınca tuvalde ilgili yere gider.

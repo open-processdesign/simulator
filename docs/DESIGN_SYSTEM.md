@@ -50,16 +50,24 @@ Scale: 12 / 13 / 14 / 16 / 20 / 26 px. Weights: 400, 500, 600.
 4 px grid (4, 8, 12, 16, 24, 32). Radius 6 / 10 / 14 px. One soft shadow for floating elements; panels use borders, not shadows.
 
 ## Layout
+Wide windows (from 1080 px), T170:
 ```
-┌──── title bar (40, soft black): logo · File · process name · Flowsheet · Components · Thermo · Results · unit set · language ────┐
-├──── command bar (60): Solve (Run, Next input) · Show on flowsheet · Report ──────────────────────────────────────────────────────┤
-├ left panel (248) ┬──────────── canvas ───────────────┬──────── side panel (336) ─────────┤
-│ Units │ Explorer │ units, streams, values, title block│ Inputs │ Results                   │
-│                  ├───────────────────────────────────┤ of the selected unit or stream    │
-│                  │ Streams │ Unit results │ Messages  │                                   │
-├──────────────────┴── status bar (26): engine · run state · missing inputs · size · method ┤
+├ title strip (36, soft black): logo · save, undo, redo · process name · unit set · language ──┤
+├ ribbon tabs (30, soft black): File │ Home │ View │ the selected unit or stream ──────────────┤
+├ ribbon (58): Run, Next input │ the tools of the tab ─────────────────────────────────────────┤
+├ explorer ──────┬──────────── canvas ───────────────┬ units │ properties (336) ───────────────┤
+│ tree of the    │ units, streams, values, title block│ palette, or inputs and results of      │
+│ case, ticked   ├────────────────────────────────────┤ the selected unit or stream            │
+│ when complete  │ Streams │ Unit results │ Messages  │                                        │
+│ ── views ──    │ │ Diagnostics                      │                                        │
+├────────────────┴ status bar (28): engine · run state · missing inputs · size · method ───────┤
 ```
-Canvas first (T104, D044): the app opens on the flowsheet canvas. The views are in the title bar. **Run** keeps the flowsheet open and shows the results in the bottom panel (T161); in an assignment it opens Results, where the answers are checked. The arrangement of the panels is remembered per browser, not in the process file.
+- Canvas first (T104, D044): the app opens on the flowsheet. The views are at the foot of the explorer, which is there in every view; hidden, it leaves a strip of icons.
+- The ribbon tab of the selected unit or stream appears with the selection but does not open by itself.
+- **Run** keeps the flowsheet open and shows the results in the bottom panel (T161); in an assignment it opens Results, where the answers are checked.
+- Double click opens the settings window, right click a menu (T169). Both follow the soft-black header and orange accent. The window never blocks the flowsheet and applies changes at once.
+- Narrow windows: the views join the ribbon tabs, and the explorer and the right pane open over the drawing, one at a time.
+- The arrangement of the panels is remembered per browser, not in the process file.
 
 ## Components (shadcn/ui, themed with tokens)
 Button (primary = accent, secondary = outline, ghost), Input with unit suffix, Select, Tabs, Table (sticky header, zebra off), Badge, Status dot, Tooltip, Toast, Side panel, Command palette (search units/components).

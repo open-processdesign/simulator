@@ -36,6 +36,53 @@ describe("workspace (T161–T165)", () => {
     await i18n.changeLanguage("en");
   });
 
+  it("targets the right-clicked unit and dismisses or edits it", async () => {
+    const { container } = renderWithApp(<App />, doc, engine());
+    const drum = () => container.querySelector('[data-id="F-1"]')!;
+    await waitFor(() => expect(drum()).toBeTruthy());
+    fireEvent.contextMenu(drum());
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    fireEvent.contextMenu(drum());
+    fireEvent.click(screen.getByRole("menuitem", { name: /^Duplicate/ }));
+    await waitFor(() => expect(container.querySelectorAll(".react-flow__node")).toHaveLength(3));
+    fireEvent.contextMenu(drum());
+    fireEvent.click(screen.getByRole("menuitem", { name: /^Delete/ }));
+    await waitFor(() => expect(drum()).toBeNull());
+    expect(container.querySelector('[data-id="FEED-1"]')).toBeTruthy();
+  });
+
+  it("opens the settings of the unit on double click even after viewing results", async () => {
+    setWorkspace({ sideTab: "results" });
+    const { container } = renderWithApp(<App />, doc, engine());
+    await waitFor(() => expect(container.querySelector('[data-id="F-1"]')).toBeTruthy());
+    fireEvent.doubleClick(container.querySelector('[data-id="F-1"]')!);
+    expect(screen.getByRole("dialog", { name: "Settings of F-1" })).toBeInTheDocument();
+  });
+
+  it("toggles panels and returns from focus mode without changing the document", async () => {
+    renderWithApp(<App />, doc, engine());
+    fireEvent.click(screen.getByRole("button", { name: "Hide the explorer" }));
+    expect(screen.queryByText("benzene")).toBeNull();
+    expect(screen.getAllByRole("link", { name: "Analysis" })).toHaveLength(1); // the views stay in the strip
+    fireEvent.click(screen.getByRole("button", { name: "Show the explorer" }));
+    expect(screen.getByText("benzene")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Focus mode" }));
+    expect(screen.queryByRole("complementary", { name: "Units" })).toBeNull();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByRole("complementary", { name: "Units" })).toBeInTheDocument();
+  });
+
+  it("moves the case panel and provides diagnostic codes", async () => {
+    renderWithApp(<App />, doc, engine([missing]));
+    fireEvent.click(screen.getByRole("button", { name: "Dock above drawing" }));
+    expect(getWorkspace().dockTop).toBe(true);
+    fireEvent.click(screen.getByRole("tab", { name: "Diagnostics" }));
+    expect(await screen.findByText(/missing_spec/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Dock below drawing" }));
+    expect(getWorkspace().dockTop).toBe(false);
+  });
+
   it("keeps the flowsheet open on Run and shows the results in the bottom panel", async () => {
     const user = userEvent.setup();
     renderWithApp(<App />, doc, engine());
@@ -87,11 +134,27 @@ describe("workspace (T161–T165)", () => {
   it("lists the case in the explorer and selects from it", async () => {
     const user = userEvent.setup();
     renderWithApp(<App />, doc, engine());
-    await user.click(screen.getByRole("tab", { name: "Explorer" }));
     const tree = screen.getByRole("complementary", { name: "Explorer" });
     expect(within(tree).getByText("benzene")).toBeInTheDocument();
     await user.click(within(tree).getByRole("button", { name: /S1/ }));
     expect(screen.getByRole("complementary", { name: "Stream S1" })).toBeInTheDocument();
+  });
+
+  it("copies and deletes the selected unit from the ribbon", async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithApp(<App />, doc, engine());
+    await waitFor(() => expect(container.querySelector('[data-id="F-1"]')).toBeTruthy());
+    expect(screen.queryByRole("tab", { name: "Unit F-1" })).toBeNull();
+    fireEvent.click(container.querySelector('[data-id="F-1"]')!);
+    const bar = () => within(screen.getByRole("toolbar", { name: "Commands" }));
+    await user.click(bar().getByRole("button", { name: "Copy" }));
+    await user.click(bar().getByRole("button", { name: "Paste" }));
+    expect(await screen.findByRole("complementary", { name: "Unit F-2" })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Unit F-2" }));
+    await user.click(bar().getByRole("button", { name: "Delete" }));
+    expect(screen.queryByRole("tab", { name: "Unit F-2" })).toBeNull();
+    await waitFor(() => expect(container.querySelector('[data-id="F-2"]')).toBeNull());
+    expect(container.querySelector('[data-id="F-1"]')).toBeTruthy();
   });
 
   it("filters the palette by name", async () => {
@@ -120,6 +183,7 @@ describe("workspace (T161–T165)", () => {
   it("changes the drawing style and a family colour of all equipment", async () => {
     const user = userEvent.setup();
     renderWithApp(<App />, doc, engine());
+    await user.click(screen.getByRole("tab", { name: "View" }));
     await user.click(screen.getByRole("button", { name: "Symbols" }));
     const menu = within(screen.getByRole("dialog", { name: "Symbols" }));
     await user.click(menu.getByRole("radio", { name: "Flat colour" }));
@@ -154,6 +218,7 @@ describe("workspace (T161–T165)", () => {
     await user.keyboard("{Control>}z{/Control}");
     await waitFor(() => expect(drums()).toBe(3));
     // A text field keeps its own undo.
+    await user.click(screen.getByRole("tab", { name: "Units" }));
     await user.click(screen.getByRole("searchbox", { name: "Search units" }));
     await user.keyboard("{Control>}z{/Control}");
     expect(drums()).toBe(3);

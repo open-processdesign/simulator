@@ -2,7 +2,7 @@ import { memo } from "react";
 import { BaseEdge, EdgeLabelRenderer, Position, getSmoothStepPath, useViewport, type Edge, type EdgeProps } from "@xyflow/react";
 import { cn } from "@/lib/utils";
 
-export type StreamEdgeData = { values: string[]; onSelect: () => void };
+export type StreamEdgeData = { values: string[]; onSelect: () => void; onOpen: () => void };
 export type StreamEdgeType = Edge<StreamEdgeData, "stream">;
 
 /** Tags grow against the zoom, so a large flowsheet that is zoomed out can still be read. */
@@ -20,7 +20,8 @@ function StreamEdgeView({ id, data, selected, style, markerEnd, ...ends }: EdgeP
       <BaseEdge id={id} path={path} style={style} markerEnd={markerEnd} />
       <EdgeLabelRenderer>
         <div className="nodrag nopan pointer-events-auto absolute cursor-pointer"
-          style={{ transform: `translate(${x}px, ${y}px) scale(${scale})`, zIndex: selected ? 2 : 1 }} onClick={data?.onSelect}>
+          style={{ transform: `translate(${x}px, ${y}px) scale(${scale})`, zIndex: selected ? 2 : 1 }} onClick={data?.onSelect} onDoubleClick={data?.onOpen}
+          data-stream={id}>
           <span className={cn("num absolute -translate-x-1/2 -translate-y-1/2 border bg-surface px-1 text-[10px] font-medium leading-[14px]",
             selected ? "border-accent text-accent" : "border-text/70 text-text")}>{id}</span>
           {data && data.values.length > 0 && (

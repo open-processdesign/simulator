@@ -27,12 +27,12 @@ import math
 from typing import Any
 
 from .adapter import Severity
-from .adapters.reference import _Thermo, binary_parameter_table
+from .adapters.reference import EOS_PACKAGES, _Thermo, binary_parameter_table
 from .diagrams import DiagramError, _issue, _subset
 from .models import BinaryParameter, Flowsheet, load
 
 _SCALE = 0.01  # expected relative error in P and absolute error in y
-_FITTED = {"NRTL": "nrtl_b", "WILSON": "wilson_b", "UNIQUAC": "uniquac_b", "PR": "kij", "SRK": "kij"}
+_FITTED = {"NRTL": "nrtl_b", "WILSON": "wilson_b", "UNIQUAC": "uniquac_b", "PR": "kij", "SRK": "kij", "PCSAFT": "kij", "CPA": "kij"}
 # Several starts, because activity models have more than one local minimum (K).
 _STARTS = {
     "nrtl_b": [(0.0, 0.0), (300.0, 300.0), (600.0, -100.0), (-100.0, 600.0), (-200.0, 100.0)],
@@ -70,7 +70,7 @@ def _with_parameters(fs: Flowsheet, name: str, values: tuple[float, ...], fixed:
 
 def _bubble(th: _Thermo, T: float, x: float) -> tuple[float, float]:
     """Bubble pressure and vapour fraction of i."""
-    if th.package in ("PR", "SRK"):
+    if th.package in EOS_PACKAGES:
         result = th.flash_raw([x, 1 - x], T=T, VF=0.0)
         return float(result.P), float(result.gas.zs[0])
     # Modified Raoult: no iteration. A trace keeps UNIQUAC away from a division by zero.

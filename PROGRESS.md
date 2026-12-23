@@ -1088,6 +1088,19 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: ASME sizes, the 2-K and 3-K formulas by hand, a water line against Swamee–Jain and ρgΔz, an ideal-gas line against the isothermal line equation, an isenthalpic flashing line, Beggs–Brill against `fluids`, running out of pressure, the tool's request and answer in the app.
 - Next / blockers: T200 and T201 (pump curves); T300 has no open data source yet, so curves are entered by the user.
 
+## 2026-12-23 — Claude — T188
+
+- Done: Finished the PC-SAFT and CPA branch handed over earlier today: merged main, listed both packages in the capability test, shortened the slow regression test, documented the limits and sources (D145) and both user guides.
+- Tests: `test_saft.py` and `test_regression.py`; the full engine suite in CI.
+- Next / blockers: T187B (electrolytes on the flowsheet) needs the solid phase of T159B2. Browser speed of PC-SAFT was not measured.
+
+
+## 2026-12-23 — Claude — fix after T188
+
+- Done: main failed two tests on CI (Python 3.12) after the PC-SAFT merge. A pure-component P–H or P–S flash a round-off away from a saturated phase searched the single-phase branch, and the P–T flash at the boiling point returned the other phase. Values within 1e-9 of an edge now take that saturated phase, and a search that ends on the wrong phase falls back to it. The PC-SAFT and CPA k_ij recovery test, fitted to four points, now allows 1e-4.
+- Tests: a new test nudges saturated water by ±1e-12 in H and S for both packages; it failed before the fix.
+- Next / blockers: none.
+
 
 
 ## 2026-12-23 — Claude — T200, T201
@@ -1095,6 +1108,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: `pumps.py` and the Pump and system curve tool: pump curves from entered points or a CSV file, affinity laws, system curve with static head, vessel pressures and a discharge line, the operating point, shaft power and NPSH (D147).
 - Tests: interpolation through the points without overshoot, affinity laws, a crossing at a data point, line friction by hand with Swamee–Jain, NPSH available by hand, two crossings and none, bad curves; the tool's request in the app.
 - Next / blockers: T205 (pipe networks), then T207. T300 needs an open source of pump curves.
+
+
 
 ## 2026-12-23 — Claude — T205, T207
 

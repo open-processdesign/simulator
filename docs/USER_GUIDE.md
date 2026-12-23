@@ -15,6 +15,8 @@ Choose a property method:
 - **NRTL** — polar, non-ideal liquids at low pressure (alcohol–water).
 - **Wilson** — polar liquids that mix completely (alcohol–water, acetone–chloroform); it cannot describe two liquid phases.
 - **UNIQUAC** — like NRTL, with molecular size and surface (r, q) from UNIFAC groups and two parameters per pair.
+- **CPA** — SRK with hydrogen bonds: water, alcohols, glycols and acids with hydrocarbons and gases, also at high pressure, including the mutual solubility of water and hydrocarbons.
+- **PC-SAFT** — chain molecules with bonds and dipoles; 914 components have parameters. Good liquid densities. It underestimates hydrocarbons dissolved in water and leaves acetic acid without dimers in the vapour; use CPA there. Both take longer than the cubic equations.
 
 **Suggested method.** Above the list, the app suggests a method from your components and pressures, with the reason and any warnings (e.g. electrolytes, water with hydrocarbons, missing binary parameters). Rules of thumb: hydrocarbons and light gases → Peng–Robinson; polar liquids such as alcohol–water at low pressure → NRTL; polar components together with light gases (H₂, CO, CO₂) → Peng–Robinson. It never changes your choice; press *Use …* to apply it.
 

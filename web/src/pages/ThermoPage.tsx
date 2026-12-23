@@ -18,6 +18,8 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
   { id: "IDEAL", available: true },
   { id: "PR", available: true },
   { id: "SRK", available: true },
+  { id: "PCSAFT", available: true },
+  { id: "CPA", available: true },
   { id: "NRTL", available: true },
   { id: "WILSON", available: true },
   { id: "UNIQUAC", available: true },
@@ -97,6 +99,8 @@ type Column = { name: string; direction: "pair" | "ij" | "ji"; label: string; di
 const COLUMNS: Partial<Record<ThermoPackage, Column[]>> = {
   PR: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
   SRK: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
+  PCSAFT: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
+  CPA: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
   NRTL: [
     { name: "nrtl_b", direction: "ij", label: "b_ij [K]", digits: 2 },
     { name: "nrtl_b", direction: "ji", label: "b_ji [K]", digits: 2 },
@@ -244,7 +248,7 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
           {grouped.some((p) => p.source === "missing") && (
             <p className="text-xs text-warn">{t(keyFor("thermo.missing_note", pkg))}</p>
           )}
-          <p className="text-xs text-subtle">{t(keyFor("thermo.database_note", pkg))}</p>
+          <p className="text-xs text-subtle">{t(pkg === "PCSAFT" || pkg === "CPA" ? `thermo.database_note_${pkg.toLowerCase()}` : keyFor("thermo.database_note", pkg))}</p>
         </>
       )}
     </section>

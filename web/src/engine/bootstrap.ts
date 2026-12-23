@@ -51,7 +51,7 @@ export interface OwnComponentRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty" | "heat_equipment" | "separation" | "solids" | "control" | "properties";
+export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty" | "heat_equipment" | "separation" | "solids" | "control" | "properties" | "electrolytes";
 
 /** `label` is set for columns whose name is not one of the engine's own. */
 export interface Column { unit: string; values: (number | null)[]; label?: string }
@@ -120,6 +120,11 @@ export interface AnalysisResult {
   /** Petroleum cuts, ready for the document. */
   components?: Component[];
   mole_fractions?: Record<string, number>;
+  /** Electrolyte solution: what is dissolved, and the salts with their saturation. */
+  species_table?: { species: string; molality: Quantity; activity_coefficient: number; enthalpy_of_formation: Quantity | null;
+    gibbs_energy_of_formation: Quantity | null; ionic_conductivity: Quantity | null }[];
+  minerals?: { solid: string; formula: string; saturation_index: number; amount: Quantity }[];
+  temperature?: number;
   effects?: Record<string, number | { value: number; unit: string }>[];
 }
 
@@ -200,6 +205,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       regress: runtime.regress_json as (doc: string, request: string) => string,
       evaporator: runtime.evaporator_json as (request: string) => string,
       control: runtime.control_json as (request: string) => string,
+      electrolytes: runtime.electrolytes_json as (request: string) => string,
       assay: runtime.assay_json as (request: string) => string,
     };
   });
@@ -221,7 +227,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
       const body = JSON.stringify(request);
-      return JSON.parse(name === "evaporator" || name === "assay" || name === "control" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "assay" || name === "control" || name === "electrolytes" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {
       return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];

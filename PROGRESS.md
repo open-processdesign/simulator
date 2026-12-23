@@ -913,3 +913,9 @@ Template:
 - Done: Checked correlation choices for every component, own equations per property, Property data tool (D126).
 - Tests: Vapour pressure at the boiling point, Perry's printed coefficients and values, unit factors, a flash with an entered equation, error messages, the tool.
 - Next / blockers: T187.
+
+## 2026-12-23 — Claude — T187
+
+- Done: Pitzer's model with speciation and precipitation, 77 ion pairs, 60 salts, data of 24 ions, Electrolyte solution tool (D127).
+- Tests: Activity coefficients of Robinson and Stokes, handbook solubilities, freezing and boiling points, a NIST pH buffer, the order of salts from evaporating seawater, Gibbs–Duhem, balances.
+- Next / blockers: T188.

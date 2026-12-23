@@ -308,3 +308,13 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The Property data tool in the Analysis view shows the equation, source and range of every property.
 
 — accepted (maintainer requested the data, 23 Dec 2026; the tool uses the approved Analysis layout)
+
+**D127 · 2026-12-23 · Electrolytes: Pitzer's model with open parameters (T187).**
+- Activity coefficients come from Pitzer's ion-interaction model in the form of Harvie, Møller and Weare, with reactions (acids, bases, ion pairs) and precipitation solved together by Newton's method.
+- Parameters: PHREEQC's `pitzer.dat` (USGS, public domain) first, the Pitzer database of the Yucca Mountain Project (US Department of Energy) for ions that it lacks. The two are never averaged. The larger pyEQL collection was not used: its licence does not allow passing the data on.
+- The second source takes the constants of salts such as KNO₃, NH₄Cl and KBr from heats of formation; they missed the measured solubility by up to a factor of two. For 17 salts the constant is fitted to handbook solubilities instead. A constant known only at 25 °C is used from 10 to 40 °C.
+- Minerals that do not form in process times (dolomite, polyhalite …) show their saturation index but do not precipitate.
+- The answer names ion pairs without parameters, parameters known only at 25 °C and concentrations beyond the fitted range.
+- The tool stands beside the flowsheet. Streams with dissolved salts need a solid phase in the format first (T187B).
+
+— accepted (maintainer requested the data, 23 Dec 2026; the tool uses the approved Analysis layout)

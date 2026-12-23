@@ -1108,3 +1108,8 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: interpolation through the points without overshoot, affinity laws, a crossing at a data point, line friction by hand with Swamee–Jain, NPSH available by hand, two crossings and none, bad curves; the tool's request in the app.
 - Next / blockers: T205 (pipe networks), then T207. T300 needs an open source of pump curves.
 
+## 2026-12-23 — ChatGPT, reviewed by Claude — T249
+
+- Done: `economics.break_even` calculates yearly production thresholds and margins of safety, and five project-life thresholds before or after tax (D137).
+- Tests: Yearly thresholds and all five before-tax thresholds by hand, zero NPV in both after-tax views, agreement with T248, two capital roots, statuses and invalid input. All 180 economics tests passed.
+- Next / blockers: Claude handles the PR. Runtime and UI integration remain separate.

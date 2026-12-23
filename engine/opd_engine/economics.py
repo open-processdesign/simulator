@@ -14,12 +14,16 @@ Income is positive and spending negative.
 The year-0 discount factor for year t is (1 + rate)**(-t). With one construction
 year and level operation, the browser NPV is reproduced by capital in year 0
 and n equal net operating cash flows in years 1 to n.
+
+Break-even uses the contribution margin and discounted cash flow methods
+described by Turton et al., Analysis, Synthesis, and Design of Chemical
+Processes, chapter 10. See break_even for the input and output conventions.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import asdict
 from fractions import Fraction
 from itertools import accumulate
@@ -631,3 +635,176 @@ def minimum_price(request: dict) -> dict:
                 "annual_revenue": {"value": revenue, "unit": currency}, "npv": {"value": npv, "unit": currency}}
     except _InputError as exc:
         return {**result, "issues": [asdict(exc.issue)]}
+
+
+def _tax_break_even(npv: Callable[[float], float], base: float, step: float,
+                    limit: float) -> tuple[float | None, str]:
+    """Zero of the after-tax NPV: between zero and the base value, else above it by doubling."""
+    start, bottom = npv(base), npv(0.0)
+    if start == 0:
+        return (None, "indeterminate") if bottom == npv(min(step, limit)) == 0 else (base, "ok")
+    low, high, sign = 0.0, base, bottom < 0
+    if bottom == 0 or (bottom < 0) == (start < 0):
+        if bottom == 0:
+            return 0.0, "ok"
+        low, high = base, base
+        for _ in range(20):
+            if high >= limit:
+                return None, "not_reached"
+            low, high = high, min(limit, 2 * high or step)
+            value = npv(high)
+            if value == 0 or (value < 0) != sign:
+                break
+        else:
+            return None, "not_reached"
+    while high - low > 1e-11 * high:
+        middle = low + (high - low) / 2
+        if middle in (low, high):
+            break
+        value = npv(middle)
+        if value and (value < 0) == sign:
+            low = middle
+        else:
+            high = middle
+    return high, "ok"
+
+def break_even(request: dict) -> dict:
+    """Return yearly production thresholds and single-input zero-NPV values.
+
+    Inputs follow minimum_price, with a required nonnegative price and
+    discount_rate in place of target_rate. Yearly results are before tax at
+    steady operation, independent of the ramp. Product and by-product revenue
+    and variable costs scale with production. Divide fixed annual cost (plus
+    the full fixed capital divided by operating life for the write-off case)
+    by the full-rate contribution. Margin of safety is one minus the threshold,
+    so thresholds above full production give negative margins.
+
+    Project results vary one input at a time, holding the other inputs fixed.
+    Capital is in currency, and variable and fixed costs are yearly amounts at
+    full production, expressed in the same currency.
+    Production factor multiplies every operating year's ramp fraction and is
+    limited to [0, 1]. Price, capital and full-rate costs are nonnegative.
+    Fixed capital changes preserve the salvage and depreciation residual
+    fractions of capital. With zero base capital, salvage stays at its input
+    amount and residual remains zero. The loan's debt share stays fixed.
+    Relative change is (threshold / base) - 1, or null for a zero base.
+
+    Before tax, solve the affine NPV equation directly. After tax, bracket and
+    bisect NPV using the annual cash flows and loss rules of after_tax. A nonnegative
+    real discount rate is required after tax. Look between zero and the input value
+    first, then above it up to about a million times. A constant zero NPV is indeterminate. A positive NPV at
+    zero price alone does not make zero price a break-even point.
+    """
+    result = {"ok": False, "yearly": None, "project": None, "npv": None, "issues": []}
+    fields = {"quantity", "quantity_unit", "byproduct_revenue", "price", "view"}
+    try:
+        if not isinstance(request, dict):
+            raise _InputError("invalid_option", target="economics", option="request")
+        view = request.get("view", "before_tax")
+        if not isinstance(view, str) or view not in ("before_tax", "project", "equity"):
+            raise _InputError("invalid_option", target="economics", option="view")
+        allowed = fields | _DEFAULTS.keys() | {"fixed_capital", "operating_years", "discount_rate"}
+        if view != "before_tax":
+            allowed |= {"tax_rate", "losses", "depreciation", "financing"}
+        _check_fields(request, "request", allowed)
+        quantity = _number(request.get("quantity"), "quantity")
+        if quantity == 0:
+            raise _out_of_range("quantity", 0)
+        rate = _number(request.get("discount_rate"), "discount_rate", -1 if view == "before_tax" else 0)
+        unit = request.get("quantity_unit", "kg")
+        if not isinstance(unit, str) or not unit:
+            raise _InputError("invalid_option", target="economics", option="quantity_unit")
+        byproduct = _number(request.get("byproduct_revenue", 0), "byproduct_revenue")
+        price = _number(request.get("price"), "price")
+        revenue = _sum((price * quantity, byproduct), "annual_revenue", 0)
+        inputs = {key: value for key, value in request.items() if key not in fields}
+        inputs["annual_revenue"] = revenue
+
+        def evaluate(data: dict) -> dict:
+            if view == "before_tax":
+                return _calculate(data)
+            table = after_tax(data)
+            if not table["ok"]:
+                issue = table["issues"][0]
+                raise _InputError(issue["code"], **issue["params"])
+            return table
+
+        table = evaluate(inputs)
+        currency = table["currency"]
+        capital = float(inputs["fixed_capital"])
+        years = inputs["operating_years"]
+        variable, fixed, salvage = (float(inputs.get(key, 0))
+                                   for key in ("variable_opex", "fixed_opex", "salvage_value"))
+        ramp = inputs.get("production", [])
+        ramp = ramp + [1.0] * (years - len(ramp))
+        contribution = revenue - variable
+        yearly = {}
+        for key, charge in (("cash", 0.0), ("with_writeoff", capital / years)):
+            point = (fixed / contribution + charge / contribution) if contribution > 0 else None
+            status = "no_positive_contribution" if point is None else "ok"
+            if point is not None and not math.isfinite(point):
+                point, status = None, "out_of_range"
+            yearly[key] = {**_measure(point, "1", status),
+                           "margin_of_safety": None if point is None else 1 - point}
+
+        factors = [1.0 / (1.0 + rate) ** row["year"] for row in table["years"]]
+        base_npv = (table if view == "before_tax" else table[view])["npv"]
+        base_value = base_npv["value"]
+        if view == "before_tax":
+            operating = factors[-years:]
+            weighted_ramp = _sum((f * r for f, r in zip(operating, ramp)), "production")
+            capital_weight = _sum((f * s for f, s in zip(factors, inputs.get("construction", [1.0]))),
+                                  "fixed_capital")
+            salvage_weight = salvage / capital * factors[-1] if capital else 0.0
+            slopes = (contribution * weighted_ramp, quantity * weighted_ramp,
+                      salvage_weight - capital_weight, -weighted_ramp, -_sum(operating, "fixed_opex"))
+
+        project = {}
+        variables = (
+            ("production_factor", 1.0, "1"), ("price", price, f"{currency}/{unit}"),
+            ("fixed_capital", capital, currency), ("variable_opex", variable, currency),
+            ("fixed_opex", fixed, currency),
+        )
+        for index, (field, base, value_unit) in enumerate(variables):
+            value, status = None, "not_reached"
+            if view == "before_tax":
+                slope = slopes[index]
+                if slope:
+                    root = base - base_value / slope
+                    if not math.isfinite(slope) or not math.isfinite(root):
+                        status = "out_of_range"
+                    elif root >= 0 and (field != "production_factor" or root <= 1):
+                        value, status = root, "ok"
+                elif base_value == 0:
+                    status = "indeterminate"
+            else:
+                def at(value: float) -> dict:
+                    if value == base:
+                        return table
+                    data = inputs.copy()
+                    if field == "production_factor":
+                        data["production"] = [fraction * value for fraction in ramp]
+                    elif field == "price":
+                        data["annual_revenue"] = _sum((value * quantity, byproduct), "annual_revenue", 0)
+                    else:
+                        data[field] = value
+                        if field == "fixed_capital" and capital:
+                            dep = inputs["depreciation"]
+                            data["salvage_value"] = salvage / capital * value
+                            data["depreciation"] = {**dep, "residual_value":
+                                                    (dep.get("residual_value", 0) / capital) * value}
+                    return evaluate(data)
+
+                scale = max(revenue, variable, fixed, capital) or 1.0
+                step = base or (scale / quantity if field == "price" else scale)
+                limit = 1.0 if field == "production_factor" else math.inf
+                try:
+                    value, status = _tax_break_even(lambda x: at(x)[view]["npv"]["value"], base, step, limit)
+                except _InputError:
+                    status = "out_of_range"
+            relative = value / base - 1 if base and value is not None else None
+            project[field] = {**_measure(value, value_unit, status),
+                              "relative_change": relative if relative is None or math.isfinite(relative) else None}
+    except _InputError as exc:
+        return {**result, "issues": [asdict(exc.issue)]}
+    return {"ok": True, "yearly": yearly, "project": project, "npv": base_npv, "issues": []}

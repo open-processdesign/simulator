@@ -428,3 +428,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - NPSH available uses the bubble-point pressure of the stream as its vapour pressure. NPSHa below NPSHr is an error; a margin below 10 % or 0.6 m is a warning.
 
 — Claude, 23 Dec 2026
+**D137 · 2026-12-23 · Break-even conventions (T249).** Yearly accounting break-even writes off the full fixed capital evenly over the operating life. The full-capacity margin of safety uses the same production basis as its threshold.
+- Project fixed-capital sensitivity holds the salvage and depreciation residual shares constant alongside the debt share. At zero initial capital, the input salvage stays fixed and depreciation residual is zero.
+- After tax the threshold is searched between zero and the input value first, then above it up to about a million times. If the NPV is zero throughout, the threshold is reported as indeterminate.
+
+— proposed (ChatGPT, 23 Dec 2026)

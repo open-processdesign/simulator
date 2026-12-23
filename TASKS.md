@@ -361,7 +361,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T246 | Location factors by country and cost basis. | – | todo (ChatGPT) |
 | T247 | Historical CEPCI input and licensed index series. | T307 | todo (ChatGPT) |
 | T248 | Minimum selling price for a target return. | T242 | done (engine; 2026-12-23) |
-| T249 | Break-even production and price analysis. | T241 | todo (ChatGPT) |
+| T249 | Break-even production and price analysis. | T241 | done (engine; 2026-12-23) |
 | T250 | Compare economic scenarios on a common basis. | T241 | todo (ChatGPT) |
 
 ### Energy and sustainability

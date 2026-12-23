@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from opd_engine.economics import after_tax, cash_flow, depreciation, minimum_price, profitability
+from opd_engine.economics import after_tax, break_even, cash_flow, depreciation, minimum_price, profitability
 
 
 _BROWSER = {"fixed_capital": 250_000, "annual_revenue": 120_000, "variable_opex": 20_000,
@@ -640,3 +640,138 @@ def test_the_app_gets_the_same_table_as_json():
     assert answer.pop("measures") == {k: measures[k] for k in ("irr", "roi", "payback", "discounted_payback")}
     assert answer == cash_flow(request)
     assert json.loads(cash_flow_json("{}"))["issues"][0]["severity"] == "error"
+
+
+_BREAK_EVEN = {"fixed_capital": 100, "operating_years": 2, "quantity": 20, "price": 7,
+               "discount_rate": 0.25, "byproduct_revenue": 30, "fixed_opex": 10,
+               "variable_opex": 20, "production": [0.5], "currency": "TRY", "quantity_unit": "t"}
+
+
+def test_break_even_before_tax_by_hand():
+    result = break_even(_BREAK_EVEN)
+    assert result["ok"] and result["issues"] == []
+    # Full-rate contribution = 7*20 + 30 - 20 = 150. Allocate 100/2 per year
+    # for the write-off. At either point contribution covers the stated cost.
+    for key, expected in (("cash", 10 / 150), ("with_writeoff", 60 / 150)):
+        assert result["yearly"][key] == {
+            "value": pytest.approx(expected), "unit": "1", "status": "ok",
+            "margin_of_safety": pytest.approx(1 - expected),
+        }
+
+    # The two operating years discount to 0.8 and 0.64. The ramp contributes
+    # 0.5*0.8 + 0.64 = 1.04, and fixed costs count for 1.44.
+    # Base NPV = 150*1.04 - 10*1.44 - 100 = 41.6. In turn, set
+    # 156*f = 114.4, (20*p+30-20)*1.04 = 114.4, K = 156-14.4,
+    # (170-v)*1.04 = 114.4, and 1.44*F = 156-100.
+    assert result["npv"] == {"value": pytest.approx(41.6), "unit": "TRY"}
+    for key, base, expected, unit in (
+        ("production_factor", 1, 114.4 / 156, "1"), ("price", 7, 5, "TRY/t"),
+        ("fixed_capital", 100, 141.6, "TRY"), ("variable_opex", 20, 60, "TRY"),
+        ("fixed_opex", 10, 56 / 1.44, "TRY"),
+    ):
+        assert result["project"][key] == {
+            "value": pytest.approx(expected), "relative_change": pytest.approx(expected / base - 1),
+            "unit": unit, "status": "ok",
+        }
+    assert json.loads(json.dumps(result, allow_nan=False)) == result
+
+
+def test_break_even_capital_with_construction_and_salvage():
+    # A 50/50 spend discounts to 0.5 + 0.5*0.8 = 0.9 per unit of capital;
+    # salvage is 20% of capital in year 3. Operating inflows are 65 and 140
+    # in years 2 and 3. Thus NPV = 113.28 - 0.7976*K.
+    result = break_even({**_BREAK_EVEN, "construction": [0.5, 0.5], "salvage_value": 20})
+    assert result["ok"]
+    assert result["project"]["fixed_capital"]["value"] == pytest.approx(113.28 / 0.7976)
+    assert result["yearly"]["with_writeoff"]["value"] == pytest.approx(60 / 150)
+
+
+@pytest.mark.parametrize("view", ["before_tax", "project", "equity"])
+def test_break_even_price_matches_minimum_price(view):
+    data = {**_BREAK_EVEN, "view": view}
+    if view != "before_tax":
+        data.update(tax_rate=0.25, depreciation={"life": 2}, financing=_LOAN)
+    other = {key: value for key, value in data.items() if key not in ("price", "discount_rate")}
+    minimum = minimum_price({**other, "target_rate": data["discount_rate"]})
+    result = break_even(data)
+    assert result["ok"] and minimum["ok"]
+    assert result["project"]["price"]["value"] == pytest.approx(minimum["price"]["value"], rel=1e-9)
+
+
+@pytest.mark.parametrize("view", ["project", "equity"])
+def test_break_even_after_tax_zeros_each_npv(view):
+    data = {**_BREAK_EVEN, "view": view, "tax_rate": 0.25, "salvage_value": 20,
+            "depreciation": {"life": 2, "residual_value": 10}, "financing": _LOAN}
+    result = break_even(data)
+    assert result["ok"] and json.loads(json.dumps(result, allow_nan=False)) == result
+    tax_inputs = {key: value for key, value in data.items() if key not in
+                  ("price", "quantity", "quantity_unit", "byproduct_revenue", "view")}
+    tax_inputs["annual_revenue"] = 170
+    for field, point in result["project"].items():
+        assert point["status"] == "ok"
+        value = point["value"]
+        varied = tax_inputs.copy()
+        if field == "production_factor":
+            varied["production"] = [0.5 * value, value]
+        elif field == "price":
+            varied["annual_revenue"] = 20 * value + 30
+        else:
+            varied[field] = value
+            if field == "fixed_capital":
+                varied.update(salvage_value=0.2 * value, depreciation={"life": 2, "residual_value": 0.1 * value})
+        check = after_tax(varied)
+        assert check["ok"]
+        assert check[view]["npv"]["value"] == pytest.approx(0, abs=1e-8)
+
+
+def test_break_even_statuses_and_zero_base():
+    result = break_even({**_BREAK_EVEN, "price": 0, "variable_opex": 30})
+    assert result["ok"]
+    assert result["yearly"]["cash"] == {
+        "value": None, "unit": "1", "status": "no_positive_contribution", "margin_of_safety": None,
+    }
+    assert result["yearly"]["with_writeoff"] == result["yearly"]["cash"]
+    assert result["project"]["production_factor"]["status"] == "not_reached"
+    assert result["project"]["production_factor"]["value"] is None
+    assert result["project"]["price"]["status"] == "ok"
+    assert result["project"]["price"]["relative_change"] is None
+
+    result = break_even({**_BREAK_EVEN, "price": 1})
+    assert result["yearly"]["with_writeoff"]["value"] == pytest.approx(2)
+    assert result["yearly"]["with_writeoff"]["margin_of_safety"] == pytest.approx(-1)
+    assert result["project"]["production_factor"]["status"] == "not_reached"
+
+    result = break_even({**_BREAK_EVEN, "byproduct_revenue": 200})
+    assert result["project"]["price"]["status"] == "not_reached"
+    assert result["project"]["price"]["value"] is None
+
+    for losses in ("immediate", "carry_forward"):
+        result = break_even({**_BREAK_EVEN, "view": "project", "tax_rate": 1,
+                             "depreciation": {"life": 2}, "losses": losses})
+        assert result["project"]["price"]["status"] == "not_reached"
+        assert result["project"]["price"]["value"] is None
+
+    result = break_even({**_BREAK_EVEN, "production": [0, 0], "fixed_capital": 0, "fixed_opex": 0})
+    assert result["project"]["price"]["status"] == "indeterminate"
+    assert result["project"]["price"]["value"] is None
+
+
+@pytest.mark.parametrize("data,code,field", [
+    (None, "invalid_option", "request"),
+    ({key: value for key, value in _BREAK_EVEN.items() if key != "price"}, "out_of_range", "price"),
+    ({**_BREAK_EVEN, "price": float("inf")}, "out_of_range", "price"),
+    ({**_BREAK_EVEN, "price": -1}, "out_of_range", "price"),
+    ({**_BREAK_EVEN, "discount_rate": -1}, "out_of_range", "discount_rate"),
+    ({**_BREAK_EVEN, "quantity": 0}, "out_of_range", "quantity"),
+    ({**_BREAK_EVEN, "view": []}, "invalid_option", "view"),
+    ({**_BREAK_EVEN, "target_rate": 0}, "invalid_option", "target_rate"),
+    ({**_BREAK_EVEN, "production": [1.2]}, "out_of_range", "production"),
+    ({**_BREAK_EVEN, "view": "project", "discount_rate": -0.1}, "out_of_range", "discount_rate"),
+    ({**_BREAK_EVEN, "view": "equity", "tax_rate": 0.25,
+      "depreciation": {"life": 2, "residual_value": 101}}, "out_of_range", "residual_value"),
+])
+def test_break_even_bad_input(data, code, field):
+    result = break_even(data)
+    assert not result["ok"]
+    assert result["yearly"] is result["project"] is result["npv"] is None
+    check_issue(result, code, field)

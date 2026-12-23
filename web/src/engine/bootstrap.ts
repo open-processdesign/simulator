@@ -62,6 +62,7 @@ export type Calculation =
   | "safety"
   | "piping"
   | "pumps"
+  | "networks"
   | "uncertainty"
   | "footprint"
   | "dynamics"
@@ -143,6 +144,13 @@ export interface AnalysisResult {
   methods?: string[];
   /** Pump on a system curve (T201): how many times the curves meet. */
   operating_points?: number;
+  /** Pipe network (T205): rows of pipes and nodes with quantities. */
+  pipes?: Record<string, string | { value: number; unit: string }>[];
+  nodes?: Record<string, string | { value: number; unit: string }>[];
+  iterations?: number;
+  /** Economic diameter (T207): one row per pipe size, and the nominal size with the lowest cost. */
+  diameters?: Record<string, number | { value: number; unit: string }>[];
+  best?: number;
   /** Light component of a McCabe–Thiele diagram. */
   light?: string;
   parameters?: BinaryParameter[];
@@ -270,6 +278,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       safety: runtime.safety_json as (doc: string, request: string) => string,
       piping: runtime.piping_json as (doc: string, request: string) => string,
       pumps: runtime.pumps_json as (doc: string, request: string) => string,
+      networks: runtime.networks_json as (doc: string, request: string) => string,
       batch: runtime.batch_json as (doc: string, request: string) => string,
       regress: runtime.regress_json as (doc: string, request: string) => string,
       evaporator: runtime.evaporator_json as (request: string) => string,

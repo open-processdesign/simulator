@@ -9,6 +9,7 @@ import type { EngineResult } from "@/engine/bootstrap";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { ResultsPage } from "./ResultsPage";
+import { RunButton } from "./RunButton";
 import { TRACE_STEPS } from "./traceCatalog";
 
 const doc: Flowsheet = {
@@ -50,7 +51,7 @@ describe("show the calculation (T130)", () => {
 
   it("shows each step with its equation, values, tables and sources, per unit", async () => {
     const user = userEvent.setup();
-    renderWithApp(<ResultsPage />, doc, engine);
+    renderWithApp(<><RunButton /><ResultsPage /></>, doc, engine);
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
     expect(await screen.findByRole("heading", { name: "Show the calculation" })).toBeInTheDocument();

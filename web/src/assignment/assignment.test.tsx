@@ -10,6 +10,7 @@ import type { RunResults } from "@/state/RunProvider";
 import { decodeShare, readShareHash } from "@/state/share";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { ResultsPage } from "@/results/ResultsPage";
+import { RunButton } from "@/results/RunButton";
 import {
   allowedInAssignment, buildAssignment, checkTarget, listInputs, listTargets, makeTarget,
 } from "./assignment";
@@ -89,7 +90,7 @@ describe("instructor and student views", () => {
 
   it("instructor makes an assignment link from a solved process", async () => {
     const user = userEvent.setup();
-    renderWithApp(<ResultsPage />, base, engine);
+    renderWithApp(<><RunButton /><ResultsPage /></>, base, engine);
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
     await user.click(await screen.findByText("Make an assignment (for instructors)"));

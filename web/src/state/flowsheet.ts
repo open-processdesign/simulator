@@ -1,5 +1,5 @@
 import { unitDef } from "@/flowsheet/catalog";
-import { makeId, type BinaryParameter, type EconomicsInputs, type Flowsheet, type Quantity, type StreamState, type ThermoPackage } from "@/opd/types";
+import { makeId, type BinaryParameter, type EconomicsInputs, type Flowsheet, type Quantity, type StreamState, type ThermoPackage, type UnitLayout } from "@/opd/types";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
 type Endpoint = { unit: string; port: string };
@@ -15,9 +15,11 @@ export type FlowsheetAction =
   /** Remove every user binary parameter of a pair (back to database values). */
   | { type: "clear_pair"; i: string; j: string }
   | { type: "replace"; doc: Flowsheet }
-  | { type: "add_unit"; unitType: string; x: number; y: number }
+  | { type: "add_unit"; unitType: string; x: number; y: number; symbol?: string }
   | { type: "remove_unit"; id: string }
   | { type: "move_unit"; id: string; x: number; y: number }
+  /** Drawing only: equipment subtype and colour of a unit; null returns to the default. */
+  | { type: "set_look"; id: string; symbol?: string | null; color?: string | null }
   | { type: "set_label"; id: string; label: string }
   | { type: "set_name"; name: string }
   | { type: "set_economics"; input: Partial<EconomicsInputs> }
@@ -56,6 +58,9 @@ function mapStreamState(doc: Flowsheet, id: string, f: (s: StreamState) => Strea
 
 const samePair = (p: BinaryParameter, i: string, j: string) =>
   (p.i === i && p.j === j) || (p.i === j && p.j === i);
+
+/** Where a unit without a saved position is drawn. */
+export const defaultPosition = (index: number) => ({ x: 80 + 160 * index, y: 120 });
 
 /** Pure reducer over the OPD document; the UI never edits the document any other way. */
 export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flowsheet {
@@ -131,7 +136,7 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       return {
         ...doc,
         units: [...doc.units, { id, type: action.unitType }],
-        layout: { ...doc.layout, [id]: { x: action.x, y: action.y } },
+        layout: { ...doc.layout, [id]: { x: action.x, y: action.y, ...(action.symbol ? { symbol: action.symbol } : {}) } },
       };
     }
     case "remove_unit": {
@@ -144,7 +149,18 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       };
     }
     case "move_unit":
-      return { ...doc, layout: { ...doc.layout, [action.id]: { x: action.x, y: action.y } } };
+      return { ...doc, layout: { ...doc.layout, [action.id]: { ...doc.layout?.[action.id], x: action.x, y: action.y } } };
+    case "set_look": {
+      const index = doc.units.findIndex((u) => u.id === action.id);
+      if (index < 0) return doc;
+      const next: UnitLayout = { ...(doc.layout?.[action.id] ?? defaultPosition(index)) };
+      for (const name of ["symbol", "color"] as const) {
+        const value = action[name];
+        if (value === null) delete next[name];
+        else if (value !== undefined) next[name] = value;
+      }
+      return { ...doc, layout: { ...doc.layout, [action.id]: next } };
+    }
     case "set_label":
       return mapUnit(doc, action.id, (u) => {
         const { label: _old, ...rest } = u;

@@ -21,7 +21,7 @@
   "study": {"title": "Tasarım spesifikasyonları", "sensitivity": "Duyarlılık tablosu", "failed_point": "Bu nokta yakınsamadı"},
   "pinch": {"title": "Isı entegrasyonu", "approach": "Minimum sıcaklık farkı", "included": "Dahil edilen proses ısı yükleri", "hot": "Sıcak", "cold": "Soğuk", "heating": "Minimum harici ısıtma", "cooling": "Minimum harici soğutma", "temperatures": "Pinç sıcaklıkları (sıcak / soğuk)", "duty_axis": "Kümülatif ısı yükü", "curves": "Sıcak ve soğuk kompozit eğriler", "invalid_approach": "Sıfır veya pozitif bir sıcaklık farkı girin.", "both_sides": "En az bir sıcak ve bir soğuk ısı yükü seçin.", "assumptions": "Hesap, her yük için ısıl kapasite debisini sabit alır. Eş sıcaklıktaki yükler tam olarak hesaba katılır. Yalnızca prosesler arası ısı geri kazanımını hesaplamak için yardımcı akışların seçimini kaldırın."},
   "results": {"stream_table": "Akım tablosu", "unit_results": "Ünite sonuçları", "messages": "Mesajlar", "from_to": "Nereden → nereye", "unit_col": "Birim", "converged": "{{engine}} ile {{ms}} ms'de çözüldü.", "not_converged": "Akış şeması çözülemedi. Aşağıdaki mesajları düzeltip yeniden çalıştırın.", "stale": "Bu çalıştırmadan sonra akış şeması değişti. Sonuçları güncellemek için yeniden çalıştırın.", "engine_error": "Motor bir hatayla durdu: {{error}}", "show_on_canvas": "{{id}} göster", "severity": {"error": "Hata", "warning": "Uyarı", "info": "Not"}},
-  "run": {"running": "Çalışıyor…", "components": "Bileşenler", "units": "Üniteler", "streams": "Akımlar", "package": "Özellik yöntemi: {{name}}", "fix_first": "Önce şu {{count}} girdiyi tamamlayın:", "ready": "Tüm girdiler tamam. Çalıştırmaya hazır."},
+  "run": {"running": "Çalışıyor…", "components": "Bileşenler", "units": "Üniteler", "streams": "Akımlar", "package": "Özellik yöntemi: {{name}}", "ready": "Tüm girdiler tamam. Çalıştırmaya hazır."},
   "file": {"menu": "Dosya", "new": "Yeni", "open": "Aç…", "save": "Dosya olarak kaydet", "examples": "Örnekler", "untitled": "Adsız proses", "confirm_replace": "\"{{name}}\" değiştirilsin mi? Kaydedilmemiş değişiklikler kaybolur.", "error_json": "{{file}} bir JSON dosyası değil.", "error_format": "{{file}} bir Open Process Design akış şeması değil (opd-flowsheet 0.1 biçimi).", "dismiss": "Kapat", "process_name": "Proses adı"},
   "csv": {"export": "CSV dışa aktar", "quantity": "Büyüklük", "value": "Değer"},
   "profiles": {"heading": "Profiller", "title": "{{id}} profilleri", "title_short": "kademe profilleri", "stage": "Kademe", "liquid_composition": "Sıvı mol kesri", "show_table": "Tabloyu göster", "show_chart": "Grafiği göster", "note": "1. kademe kondenser, son kademe kazandır.", "title_length": "reaktör boyunca profil", "composition": "Mol kesri", "title_heat": "ısı eğrileri (T–Q)", "heat_note": "Görev soğuk uçtan (sıcak çıkış, soğuk giriş) sayılır. İki eğrinin en yakın olduğu nokta pinch noktasıdır.", "delta_t": "ΔT"},
@@ -179,5 +179,93 @@
   "share": {"menu": "Linkle paylaş…", "title": "Linkle paylaş", "mode": "Link nasıl açılsın", "modes": {"view": "Salt okunur.", "copy": "Düzenlenebilir kopya."}, "modes_help": {"view": "Alan kişi inceleyip çalıştırabilir ama değiştiremez.", "copy": "Alan kişi değiştirebileceği kendi kopyasını alır."}, "link": "Paylaşım linki", "copy": "Linki kopyala", "copied": "Link kopyalandı.", "note": "Prosesin tamamı linkin içindedir ({{n}} karakter); hiçbir şey yüklenmez, hesap gerekmez. Sonuçlar dahil değildir: alan kişi Çalıştır'a basar.", "long": "Bu link uzun; bazı e-posta ve sohbet uygulamaları uzun linkleri keser. Bunun yerine dosyayı gönderin:", "read_only": "Paylaşılan bir prosesi görüntülüyorsunuz (salt okunur). Bu tarayıcıdaki kendi taslağınız korunur.", "make_copy": "Düzenlenebilir kopya yap", "error": "Bu paylaşım linki bozuk veya eksik, proses açılamadı."},
   "assignment": {"banner_label": "Ödev", "banner": "Ödev: {{title}}", "banner_help": "Açık {{n}} girdiyi girin (diğer girdiler kilitli), çalıştırın, sonra cevaplarınızı kontrol edin.", "check_link": "Cevapları kontrol et", "panel_note": "Ödev: yalnızca bulmanız gereken girdiler değiştirilebilir; diğerleri kilitlidir.", "check_title": "Ödev: {{title}}", "run_first": "Simülasyonu çalıştırın; sonuçlarınız burada kontrol edilir.", "summary": "{{total}} sonucun {{passed}} tanesi tolerans içinde.", "ok": "tolerans içinde", "not_ok": "tolerans dışında", "missing": "hesaplanmadı", "tolerance_note": "Yalnızca her sonucun hocanın toleransı içinde olup olmadığı gösterilir, beklenen değer asla gösterilmez.", "make": "Ödev hazırla (hocalar için)", "make_intro": "Öğrencilerin bulması gereken girdileri ve kontrol edilecek sonuçları seçin. Öğrenci dosyasında bu girdiler boş kalır, diğerleri kilitlenir; beklenen sonuçlar sayı olarak değil, yalnızca karma (hash) kontrolü olarak saklanır.", "title_label": "Başlık", "instructions_label": "Öğrencilere açıklama", "inputs_label": "Öğrencinin gireceği girdiler", "inputs_help": "İşaretli girdiler öğrenci dosyasından çıkarılır; diğer tüm girdiler kilitlenir.", "targets_label": "Kontrol edilecek sonuçlar", "targets_help": "Bu çalıştırmadan.", "tolerance_label": "Tolerans", "save": "Ödev dosyasını kaydet", "copy_link": "Ödev linkini kopyala", "link_label": "Ödev linki", "pick_target": "Kontrol için en az bir sonuç işaretleyin.", "privacy": "Kendi dosyanızı saklayın: ödev dosyasında beklenen değerler yoktur. Kontrol, cevapları dosyayı okuyan birinden gizler ama güvenli bir sınav aracı değildir."},
   "report": {"pdf": "Rapor (PDF)", "docx": "Rapor (Word)", "date": "Tarih", "property_method": "Özellik yöntemi", "engine": "Motor", "status": "Durum", "converged": "çözüldü", "not_converged": "çözülemedi", "components": "Bileşenler", "flowsheet": "Akış şeması", "no_issues": "Mesaj yok."},
-  "tour": {"menu": "Tanıtım turunu başlat", "welcome_title": "Yeni misiniz?", "welcome_text": "Bir flaş tamburu örneğinde bir dakikalık tur: bileşenler, özellik yöntemi, akış şeması, Çalıştır ve sonuçlar. Atlayabilir, Dosya menüsünden yeniden başlatabilirsiniz.", "start": "Turu başlat", "skip": "Atla", "back": "Geri", "next": "İleri", "finish": "Bitir", "progress": "Adım {{n}} / {{total}}", "steps": {"canvas": {"title": "Akış şeması", "text": "Bu sizin prosesiniz: bir besleme, bir flaş tamburu ve iki ürün. Soldaki paletten ünite ekleyin, bir çıkışı bir girişe bağlayarak akım oluşturun. Bir üniteye tıklayınca sağda özellikleri görünür."}, "components": {"title": "Bileşenler", "text": "Veritabanında ad, formül veya CAS numarasıyla arayın ve prosesinizin kimyasallarını ekleyin. Bu örnek benzen ve toluen kullanır."}, "thermo": {"title": "Özellik yöntemi", "text": "Faz dengesinin nasıl hesaplanacağını seçin. Öneri, bileşenlerinize hangi yöntemin uyduğunu ve nedenini açıklar; karar sizindir."}, "run": {"title": "Çalıştır", "text": "Çalıştır tüm prosesi tarayıcınızda çözer; hesap veya sunucu gerekmez. Şimdi basın; sonuçlar kendiliğinden açılır."}, "results": {"title": "Sonuçlar", "text": "Akım tablosu, ünite sonuçları ve mesajlar. Hesabı göster her üniteyi adım adım anlatır; CSV, PDF veya Word olarak dışa aktarabilirsiniz. Hepsi bu: kendi prosesinizi kurun ya da bir tasarım hedefi açın."}}}
+  "tour": {"menu": "Tanıtım turunu başlat", "welcome_title": "Yeni misiniz?", "welcome_text": "Bir flaş tamburu örneğinde bir dakikalık tur: bileşenler, özellik yöntemi, akış şeması, Çalıştır ve sonuçlar. Atlayabilir, Dosya menüsünden yeniden başlatabilirsiniz.", "start": "Turu başlat", "skip": "Atla", "back": "Geri", "next": "İleri", "finish": "Bitir", "progress": "Adım {{n}} / {{total}}", "steps": {"canvas": {"title": "Akış şeması", "text": "Bu sizin prosesiniz: bir besleme, bir flaş tamburu ve iki ürün. Soldaki paletten ünite ekleyin, bir çıkışı bir girişe bağlayarak akım oluşturun. Bir üniteye tıklayınca sağda özellikleri görünür."}, "components": {"title": "Bileşenler", "text": "Veritabanında ad, formül veya CAS numarasıyla arayın ve prosesinizin kimyasallarını ekleyin. Bu örnek benzen ve toluen kullanır."}, "thermo": {"title": "Özellik yöntemi", "text": "Faz dengesinin nasıl hesaplanacağını seçin. Öneri, bileşenlerinize hangi yöntemin uyduğunu ve nedenini açıklar; karar sizindir."}, "run": {"title": "Çalıştır", "text": "Çalıştır tüm prosesi tarayıcınızda çözer; hesap veya sunucu gerekmez. Şimdi basın; sonuçlar şemanın altında açılır."}, "results": {"title": "Sonuçlar", "text": "Akım tablosu, ünite sonuçları ve mesajlar. Hesabı göster her üniteyi adım adım anlatır; CSV, PDF veya Word olarak dışa aktarabilirsiniz. Hepsi bu: kendi prosesinizi kurun ya da bir tasarım hedefi açın."}}},
+  "command": {
+    "label": "Komutlar",
+    "solve": "Çözüm",
+    "next": "Sonraki giriş",
+    "next_help": "Sıradaki eksik girişe git",
+    "show": "Şemada göster",
+    "names": "Adlar",
+    "grid": "Izgara",
+    "report": "Rapor"
+  },
+  "status_bar": {
+    "not_run": "Henüz çalıştırılmadı",
+    "converged": "Yakınsadı",
+    "not_converged": "Yakınsamadı",
+    "stale": "Sonuçlar güncel değil",
+    "failed": "Motor hatası",
+    "missing_one": "{{count}} eksik giriş",
+    "missing_other": "{{count}} eksik giriş",
+    "complete": "Girdiler tamam",
+    "size": "{{units}} ünite · {{streams}} akım"
+  },
+  "dock": {
+    "label": "Proses verileri",
+    "streams": "Akımlar",
+    "units": "Ünite sonuçları",
+    "messages": "Mesajlar",
+    "open": "Paneli aç",
+    "close": "Paneli kapat",
+    "resize": "Panel yüksekliği",
+    "empty": "Sonuçlar çalıştırmadan sonra burada görünür.",
+    "no_messages": "Mesaj yok."
+  },
+  "palette": {
+    "search": "Ünite ara",
+    "none": "Bu adda ünite yok."
+  },
+  "explorer": {
+    "title": "Gezgin"
+  },
+  "title_block": {
+    "label": "Başlık bloğu",
+    "vapor": "Buhar",
+    "liquid": "Sıvı",
+    "mixed": "İki fazlı"
+  },
+  "panel": {
+    "tabs": "Girdiler ve sonuçlar",
+    "inputs": "Girdiler",
+    "results": "Sonuçlar"
+  },
+  "symbols": {
+    "title": "Ekipman çizimi",
+    "menu": "Semboller",
+    "style": "Çizim stili",
+    "colors": "Ekipman renkleri",
+    "unit_color": "Bu ünitenin rengi",
+    "reset": "Standart renk",
+    "drawing_only": "Yalnızca çizimi değiştirir, hesabı değiştirmez.",
+    "variants_of": "{{unit}}: ekipman türleri",
+    "styles": {"bands": "Keskin gölge", "gloss": "Parlak", "flat": "Düz renk"},
+    "families": {"column": "Kolonlar", "vessel": "Kaplar", "reactor": "Reaktörler", "heat": "Isı ekipmanları", "rotating": "Pompa, kompresör, vana", "mixing": "Karıştırıcı ve borular", "feed": "Beslemeler", "product": "Ürünler"},
+    "feed": {"arrow": "Ok", "cone_tank": "Konik çatılı tank", "floating_roof_tank": "Yüzer tavanlı tank", "sphere": "Küresel tank", "bullet": "Yatay basınçlı tank", "gas_cylinders": "Gaz tüpleri"},
+    "mixer": {"triangle": "Karıştırıcı", "static": "Statik karıştırıcı", "stirred": "Karıştırmalı tank", "box": "Karıştırma kutusu"},
+    "splitter": {"triangle": "Bölücü", "manifold": "Manifold", "box": "Bölme kutusu"},
+    "flash": {"vertical": "Dikey tambur", "demister": "Demisterli tambur", "horizontal": "Yatay tambur", "cyclone": "Siklon"},
+    "decanter": {"boot": "Su cepli tambur", "weir": "Savaklı tambur", "plate_pack": "Plaka paketli", "vertical": "Dikey"},
+    "absorber": {"packed": "Rastgele dolgulu", "trays": "Tepsili", "structured": "Yapısal dolgulu", "spray": "Sprey kolon"},
+    "liquid_liquid_extractor": {"sieve_plates": "Elek tepsili", "rotating_discs": "Döner diskli", "packed": "Dolgulu"},
+    "heater": {"round": "Genel", "shell_tube": "Gövde borulu", "fired": "Yakmalı fırın", "electric": "Elektrikli ısıtıcı", "air_cooler": "Hava soğutucu"},
+    "heat_exchanger": {"fixed_tubes": "Sabit aynalı", "u_tubes": "U borulu", "kettle": "Kazan tipi", "plate": "Plakalı", "double_pipe": "Çift borulu", "spiral": "Spiral", "air_cooled": "Hava soğutmalı"},
+    "valve": {"control": "Kontrol vanası", "gate": "Sürgülü vana", "globe": "Glob vana", "ball": "Küresel vana", "butterfly": "Kelebek vana", "check": "Çek valf"},
+    "pump": {"centrifugal": "Santrifüj", "gear": "Dişli", "piston": "Pistonlu", "diaphragm": "Diyaframlı", "screw": "Vidalı", "vertical_inline": "Dikey hat tipi"},
+    "compressor": {"centrifugal": "Santrifüj", "axial": "Eksenel", "reciprocating": "Pistonlu", "screw": "Vidalı", "blower": "Blower"},
+    "polytropic_compressor": {"staged": "Santrifüj", "axial": "Eksenel", "screw": "Vidalı"},
+    "multistage_compressor": {"two_stage": "İki gövdeli", "three_stage": "Üç gövdeli", "reciprocating": "Pistonlu"},
+    "expander": {"turbine": "Türbin", "generator": "Türbin ve jeneratör", "radial": "Radyal çark"},
+    "pipe": {"straight": "Flanşlı boru", "insulated": "İzoleli boru", "expansion_loop": "Genleşme halkası"},
+    "conversion_reactor": {"fixed_bed": "Sabit yataklı", "multi_bed": "Çok yataklı", "multitubular": "Çok borulu", "fluidised_bed": "Akışkan yataklı", "bubble_column": "Kabarcıklı kolon"},
+    "equilibrium_reactor": {"vessel": "Kap", "fixed_bed": "Sabit yataklı", "jacketed": "Ceketli"},
+    "cstr": {"stirred": "Kapalı tank", "jacketed": "Ceketli", "coil": "İç serpantinli", "open_tank": "Açık tank"},
+    "pfr": {"empty_tube": "Boş boru", "packed_tube": "Dolgulu boru", "multitubular": "Çok borulu", "jacketed": "Ceketli", "coil": "Serpantin"},
+    "shortcut_column": {"shortcut": "Kısa yöntem", "trays": "Tepsili", "packed": "Rastgele dolgulu"},
+    "distillation_column": {"trays": "Tepsili", "packed": "Rastgele dolgulu", "structured": "Yapısal dolgulu"},
+    "product": {"arrow": "Ok", "cone_tank": "Konik çatılı tank", "floating_roof_tank": "Yüzer tavanlı tank", "sphere": "Küresel tank", "bullet": "Yatay basınçlı tank", "gas_cylinders": "Gaz tüpleri"},
+    "three_phase_flash": {"boot": "Su cepli tambur", "weir": "Savaklı tambur", "plate_pack": "Plaka paketli", "vertical": "Dikey"},
+    "stripper": {"packed": "Rastgele dolgulu", "trays": "Tepsili", "structured": "Yapısal dolgulu", "spray": "Sprey kolon"},
+    "gibbs_reactor": {"vessel": "Kap", "fixed_bed": "Sabit yataklı", "jacketed": "Ceketli"}
+  }
 }

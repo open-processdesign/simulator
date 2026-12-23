@@ -13,6 +13,8 @@ export type FlowsheetAction =
   | { type: "clear_kij"; i: string; j: string }
   /** A user binary parameter. `directional` (e.g. NRTL b_ij) keeps i→j distinct from j→i. */
   | { type: "set_binary"; i: string; j: string; name: string; value: number; directional?: boolean }
+  /** Fitted parameters; each replaces the entries of the same name and pair. */
+  | { type: "set_parameters"; parameters: BinaryParameter[] }
   /** Remove every user binary parameter of a pair (back to database values). */
   | { type: "clear_pair"; i: string; j: string }
   | { type: "replace"; doc: Flowsheet }
@@ -104,6 +106,11 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       const others = (doc.thermo.binary_parameters ?? []).filter((p) => !matches(p));
       const param: BinaryParameter = { i: action.i, j: action.j, name: action.name, value: action.value, source: "user" };
       return { ...doc, thermo: { ...doc.thermo, binary_parameters: [...others, param] } };
+    }
+    case "set_parameters": {
+      const replaced = (p: BinaryParameter) => action.parameters.some((q) => q.name === p.name.toLowerCase() && samePair(p, q.i, q.j));
+      const others = (doc.thermo.binary_parameters ?? []).filter((p) => !replaced(p));
+      return { ...doc, thermo: { ...doc.thermo, binary_parameters: [...others, ...action.parameters] } };
     }
     case "clear_pair":
       return {

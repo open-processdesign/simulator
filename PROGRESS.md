@@ -774,3 +774,9 @@ Template:
 - Done: Right-click menus, settings window on double click, ribbon tabs, explorer with the views in every view, palette and properties on the right (D091). Includes PR #147. The drawing is now fitted when another process is opened or the view is reopened.
 - Tests: Menu, window, ribbon and reducer tests; the solved HDA example in Chromium at 1440, 1280, 1024 and 390 px.
 - Next / blockers: Maintainer's approval of the look.
+
+## 2026-12-23 — Claude — T144B, T150B, T151B
+
+- Done: McCabe–Thiele, VLE regression, batch reactor and batch distillation in the Analysis view, in the layout the maintainer approved (D090). Fitted parameters can be stored in the flowsheet with source `regression`.
+- Tests: Reading pasted data, requests sent to the engine, stored parameters; all tools also run in Chromium with the live engine.
+- Next / blockers: Packing hydraulics, liquid–liquid triangle, table view and CSV.

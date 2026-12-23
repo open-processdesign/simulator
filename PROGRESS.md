@@ -846,3 +846,9 @@ Template:
 - Done: Henry's law constants in water from Sander (2023), estimates for other solvents from Peng–Robinson (D123). Each value names its source.
 - Tests: Seven gases in water, nitrogen in five solvents, the estimate against a flash, wrong ChemSep entries, strong acids.
 - Next / blockers: T184. The panel that edits Henry components is T147B.
+
+## 2026-12-23 — Claude — T184
+
+- Done: Formation data compared between seven sources; 75 enthalpies and 17 entropies corrected, about 410 missing entropies estimated (D124). Reactors warn if they use estimates.
+- Tests: CH2 increments in homologous series, corrected entries against published values, untouched values, the warning.
+- Next / blockers: T185.

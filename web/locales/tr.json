@@ -55,7 +55,7 @@
     "missing_spec": "{{target}}: {{spec}} eksik.",
     "unconnected_port": "{{target}}: \"{{port}}\" bağlantı noktası bağlı değil.",
     "fractions_not_normalized": "{{target}}: mol kesirlerinin toplamı 1 değil, {{sum}}.",
-    "estimated_binary_parameters": "{{count}} çiftin ikili parametreleri ölçüme değil tahmine dayanıyor: {{pairs}}. Ayırma için önemli çiftlerin parametrelerini girin veya deneysel veriye uydurun.", "missing_binary_parameter": "{{i}}–{{j}} için ikili parametre yok; k_ij = 0 kullanılıyor.",
+    "estimated_formation_data": "{{components}} için oluşum verileri moleküler yapıdan tahmin edildi. Tepkime ısısı ve denge sabiti 10 kJ/mol veya daha fazla sapabilir.", "estimated_binary_parameters": "{{count}} çiftin ikili parametreleri ölçüme değil tahmine dayanıyor: {{pairs}}. Ayırma için önemli çiftlerin parametrelerini girin veya deneysel veriye uydurun.", "missing_binary_parameter": "{{i}}–{{j}} için ikili parametre yok; k_ij = 0 kullanılıyor.",
     "duplicate_id": "\"{{id}}\" kimliği birden fazla kez kullanılmış.",
     "unknown_unit": "{{target}}: var olmayan \"{{unit}}\" ünitesine bağlı.",
     "unknown_component": "{{target}}: tanımsız bileşen(ler) {{components}}.",

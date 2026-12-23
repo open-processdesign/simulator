@@ -268,3 +268,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - In solvents other than water nothing existed. The constant is now estimated with Peng–Robinson and the k_ij of D120, as the limit of infinite dilution. For nitrogen in five solvents it is within 35 % of the measured solubility.
 
 — accepted (maintainer requested the database, 23 Dec 2026)
+
+**D124 · 2026-12-23 · Formation enthalpies and Gibbs energies (T184).** `chemicals` takes the first of several sources without comparing them. A comparison over the 1347 components of the index found 75 wrong enthalpies and 17 wrong entropies. Most come from its TRC table, which holds enthalpies at 0 K and not at 298.15 K; the rest are misprints and liquid values. `data/formation.py` replaces them with the value that other sources confirm.
+- 409 components had no entropy, so no ΔGf and no equilibrium constant. They now have an estimate: Joback for chains and aromatic rings, else a correlation of the entropy with the structure (heavy atoms, rings, rotatable bonds, hydrogen, halogens), which meets 90 % of the known entropies within 28 J/(mol K).
+- Joback enthalpies that `chemicals` already used without saying so now count as estimates.
+- A reactor whose components rest on estimates gives a warning that names them. Inorganic compounds without data stay missing; nothing is guessed for them.
+
+— accepted (maintainer requested the data, 23 Dec 2026)

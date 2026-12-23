@@ -771,7 +771,7 @@ Template:
 
 ## 2026-12-23 — Claude — T169, T170
 
-- Done: Right-click menus, settings window on double click, ribbon tabs, explorer with the views in every view, palette and properties on the right (D091). Includes PR #147. The drawing is now fitted when another process is opened or the view is reopened.
+- Done: Right-click menus, settings window on double click, ribbon tabs, explorer with the views in every view, palette and properties on the right (D095). Includes PR #147. The drawing is now fitted when another process is opened or the view is reopened.
 - Tests: Menu, window, ribbon and reducer tests; the solved HDA example in Chromium at 1440, 1280, 1024 and 390 px.
 - Next / blockers: Maintainer's approval of the look.
 
@@ -810,6 +810,12 @@ Template:
 - Done: Petroleum cuts from an ASTM D86 or TBP curve in the Analysis view (D093), with chart, table, CSV and a button that adds the cuts and the feed composition to the flowsheet.
 - Tests: Equal cuts over the covered range, a message for each kind of bad input, free ids for added cuts, one run through the app. Also run in Chromium with the live engine, up to a solved flash with the four cuts.
 - Next / blockers: The unit and side-panel screens (T140B, T145B, T147B–T149B); the workspace redesign (#151) is merged.
+
+## 2026-12-23 — Claude — T171
+
+- Done: Process tabs, example library and restored drafts from PR #147 (ChatGPT), moved into the new layout (D094). An untouched blank tab is replaced and closes without a question.
+- Tests: Separate history and results, restore, closing and reopening, read-only shares, import; three processes in Chromium with the live engine, copying a unit from one to another.
+- Next / blockers: None.
 
 ## 2026-12-23 — Claude — T180
 

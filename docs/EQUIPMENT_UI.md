@@ -29,7 +29,7 @@ Design recommendations by term. These are not claims of feature availability in 
 | Column | Align forms and results |
 | Footer | Status only |
 | Hero Section | Outside editor |
-| Dashboard | Outside editor |
+| Dashboard | Open processes with component method, equipment counts and run status |
 
 ## Bars
 
@@ -80,7 +80,7 @@ Design recommendations by term. These are not claims of feature availability in 
 | Flyout Menu | Group secondary actions |
 | Hamburger Menu | Consider for narrow screens |
 | Navigation Drawer | Consider for narrow screens |
-| Pagination | Long reports only |
+| Pagination | Six cases per page in the process library |
 | Anchor Link | Long reports only |
 | Breadcrumbs | Long reports only |
 | Mega Menu | Defer until needed |
@@ -126,14 +126,14 @@ Design recommendations by term. These are not claims of feature availability in 
 | Search Field | Find components |
 | Autocomplete | Find components |
 | Combo Box | Find components |
-| Multi-Select | Find components |
+| Multi-Select | Open selected examples as independent processes |
 | Dropdown List | Choose method |
 | Select Box | Choose method |
 | Checkbox | Display options |
 | Toggle Switch | Display options |
 | File Upload | Import cases |
 | Drag and Drop Zone | Import cases |
-| Slider | Avoid for exact values |
+| Slider | Limit equipment count when browsing examples |
 | Range Slider | Avoid for exact values |
 | Password Field | Outside current workflow |
 | Date Picker | Outside current workflow |
@@ -310,4 +310,4 @@ Design recommendations by term. These are not claims of feature availability in 
 | Snap to Grid | Optional 16-unit alignment |
 | Minimap | Pan and zoom large diagrams |
 | Debug Console | Inspect engine version, issues and available calculation traces in Diagnostics |
-| Document Tabs | Future options |
+| Document Tabs | Separate history, selection and run state for each process. Drag multiple files onto the tab strip. |

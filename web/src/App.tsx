@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DocumentTabs } from "@/state/Documents";
 import { CommandBar } from "@/components/CommandBar";
 import { StatusBar } from "@/components/StatusBar";
 import { NavPane } from "@/components/NavPane";
@@ -50,13 +51,16 @@ export function App() {
       <AssignmentBanner />
       <div className="flex min-h-0 flex-1">
       {!compact && !focus && <NavPane step={step} onStepChange={setStep} />}
-      <main className="min-w-0 flex-1 overflow-auto">
+      <div className="flex min-w-0 flex-1 flex-col">
+      {!focus && <DocumentTabs />}
+      <main id="process-editor" className="min-h-0 flex-1 overflow-auto">
         {step === "components" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ComponentsPage /></fieldset>
           : step === "thermo" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ThermoPage /></fieldset>
           : step === "results" ? <ResultsPage />
           : step === "analysis" ? <AnalysisPage />
           : <FlowsheetPage />}
       </main>
+      </div>
       </div>
       <Tour />
       <StatusBar />

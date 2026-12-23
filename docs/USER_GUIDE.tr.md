@@ -62,6 +62,7 @@ Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu d
 - **Belirsizlik:** girdileri belirsizlik aralıklarından seçer, akış şemasını her örnek için çözer, sonuçların yayılımını ve hangi girdinin etkili olduğunu gösterir. Akış şemanız değişmez.
 - **Havalı soğutucu ve fırın:** çözülmüş akış şemasından bir ısıtıcı/soğutucu seçin. Havalı soğutucu kanatlı boru alanını, hava debisini ve fan gücünü; fırın yakıtı, havayı, verimi, alev sıcaklığını ve CO₂ salımını verir.
 - **Membran ve adsorpsiyon kolonu:** bir gaz akımı seçin. Membran her bileşen için geçirgenlik ister; alanı, süzüntüyü ve kalıntıyı verir. Adsorpsiyon kolonu Langmuir izotermi ve kütle aktarım katsayısı ister; kaçış eğrisini ve süresini verir.
+- **Katılar:** kristalizör (verim ve kristal boyutu), filtre (alan veya süre), kesikli kurutucu (kuruma süresi) ve siklon (boyut, verim, basınç düşüşü). Yalnızca siklon çözülmüş bir gaz akımı ister; ötekiler girdiğiniz sayılarla çalışır.
 - **Yardımcı akışkan ve maliyet:** her ısı yükü için buhar, soğutma ve elektrik, yıllık maliyet ve CO₂ ile ekipman maliyeti. Bir düğme toplamları Sonuçlar'daki proje ekonomisine aktarır.
 - **Öğrenme:** kısa dersler: tahmin et, kontrol et, karşılaştır.
 

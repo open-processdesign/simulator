@@ -187,6 +187,7 @@ all three outlets and checks closure for every component.
 | HX, co-current | ε–NTU relation for parallel flow (Kays and London), nitrogen on both sides | effectiveness at NTU 0.5, 1.5, 4 | 0.003 abs. | `test_heat_exchanger_co_current.py` |
 | Membrane, well mixed | Geankoplis, example 13.4-1 (oxygen from air, stage cut 0.2) | y, x; area | 5e-4; 0.5 % | `test_separation.py::test_mixed_module_matches_geankoplis` |
 | Adsorber, linear isotherm | Exact solution of Anzelius for N = 2, 20 and 150 | c/c₀ at the outlet | 0.002 abs. | `test_separation.py::test_linear_isotherm_matches_the_exact_solution` |
+| Crystalliser, filter, dryer | Geankoplis, examples 12.11-1, 14.2-2 and 9.6-3 | crystals; time; wet bulb and rate | 0.2 %; 1 %; 0.3 K and 1 % | `test_solids.py` |
 | HX internal pinch | Hand balance at the steam dew point, ideal-gas cp of steam and N2 (NIST Shomate) | minimum approach | 0.3 K | `test_internal_pinch_at_dew_point_matches_hand_balance` |
 | HX rating with phase change | Rated UA reproduces the design duty | duty | 1e-6 rel. | `test_rating_reproduces_phase_change_design` |
 | Shell-and-tube, tube side | Hand calculation, Dittus–Boelter + OU friction/return-loss model, NIST water at 300 K | v, Re, h_t, ΔP_t | 0.5 %, 1 %, 3 %, 1 % | `test_shell_and_tube.py::test_tube_side…` |

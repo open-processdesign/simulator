@@ -222,6 +222,18 @@ def separation_json(doc_json: str, request_json: str) -> str:
     return json.dumps(separation(json.loads(doc_json), json.loads(request_json)))
 
 
+def solids(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Crystalliser, filter, dryer or cyclone (see solids.py)."""
+    from . import solids as module
+
+    result = module.solids(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def solids_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(solids(json.loads(doc_json), json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

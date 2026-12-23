@@ -25,7 +25,7 @@ import math
 from typing import Any
 
 from .adapter import Issue, Severity, Target
-from .adapters.reference import _Thermo
+from .adapters.reference import EOS_PACKAGES, _Thermo
 from .models import Flowsheet, load
 
 _MAX_POINTS = 201
@@ -71,7 +71,7 @@ def _binary(fs: Flowsheet, request: dict[str, Any], kind: str) -> dict[str, Any]
     grid = [k / (points - 1) for k in range(points)]
     # Raoult-type methods only extrapolate the vapour pressure above a component's critical point.
     solutes = set(th._fs.thermo.henry_components)
-    limits = [math.inf if fs.thermo.package in ("PR", "SRK") else Tc for Tc in th.constants.Tcs]
+    limits = [math.inf if fs.thermo.package in EOS_PACKAGES else Tc for Tc in th.constants.Tcs]
 
     def saturation(z: float, VF: float) -> tuple[float | None, float | None]:
         """(T or P, mole fraction of i in the other phase) at the bubble or dew point."""
@@ -140,7 +140,7 @@ def _azeotropes(grid: list[float], y: list[float | None], saturation: Any, solve
 
 
 def _envelope(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
-    if fs.thermo.package not in ("PR", "SRK"):
+    if fs.thermo.package not in EOS_PACKAGES:
         raise DiagramError("envelope_needs_eos")
     fractions = request.get("mole_fractions") or {}
     ids = [c.id for c in fs.components if fractions.get(c.id, 0) > 0]
@@ -310,7 +310,7 @@ def _pure(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
     """Correlated properties of one component; null outside a correlation's valid range."""
     cid = request.get("component")
     th = _Thermo(_subset(fs, [cid]).model_copy(update={"thermo": fs.thermo.model_copy(
-        update={"package": "PR" if fs.thermo.package in ("PR", "SRK") else "IDEAL",
+        update={"package": "PR" if fs.thermo.package in EOS_PACKAGES else "IDEAL",
                 "binary_parameters": [], "henry_components": []})}))
     t_min, t_max = _number(request, "t_min"), _number(request, "t_max")
     if t_max <= t_min:

@@ -60,6 +60,8 @@ export type Calculation =
   | "cash_flow"
   | "assay"
   | "safety"
+  | "piping"
+  | "pumps"
   | "uncertainty"
   | "footprint"
   | "dynamics"
@@ -104,6 +106,9 @@ export interface BenchmarkRow {
   deviation: number | null; absolute: boolean; tolerance: number; status: BenchmarkStatus; gap: { en: string; tr: string } | null;
 }
 
+/** A steel pipe of ASME B36.10M or B36.19M: nominal size in inches, diameters and wall in m. */
+export interface PipeSize { nps: number; inner: number; outer: number; wall: number }
+
 /** Every calculation answers with `ok` and `issues`; the other parts depend on it. */
 export type CashFlowYear = { year: number; phase: "construction" | "operation" } & Record<"production" | "revenue" | "variable_opex" | "fixed_opex" | "fixed_capital"
   | "land" | "working_capital" | "net_cash_flow" | "discount_factor" | "discounted_cash_flow" | "cumulative_cash_flow" | "cumulative_discounted_cash_flow", number>;
@@ -126,6 +131,18 @@ export interface AnalysisResult {
   properties?: PropertySource[];
   valve?: { letter: string; count: number; critical: boolean | null };
   roof?: "fixed" | "floating" | "pressure";
+  /** Pipe line (T204, T206): flow regime at the inlet, the chosen size and the loss of each fitting. */
+  regime?: string | null;
+  size?: PipeSize | null;
+  fitting_losses?: { method: "2K" | "3K"; name: string; count: number; K: number; equivalent_length: number | null }[];
+  /** Pipe data (T302, T303). */
+  schedules?: string[];
+  sizes?: PipeSize[];
+  surfaces?: { group: string; surface: string; low: number | null; high: number | null; mean: number | null }[];
+  fittings?: { method: "2K" | "3K"; name: string }[];
+  methods?: string[];
+  /** Pump on a system curve (T201): how many times the curves meet. */
+  operating_points?: number;
   /** Light component of a McCabe–Thiele diagram. */
   light?: string;
   parameters?: BinaryParameter[];
@@ -251,6 +268,8 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,
       benchmark: runtime.benchmark_json as (doc: string, request: string) => string,
       safety: runtime.safety_json as (doc: string, request: string) => string,
+      piping: runtime.piping_json as (doc: string, request: string) => string,
+      pumps: runtime.pumps_json as (doc: string, request: string) => string,
       batch: runtime.batch_json as (doc: string, request: string) => string,
       regress: runtime.regress_json as (doc: string, request: string) => string,
       evaporator: runtime.evaporator_json as (request: string) => string,

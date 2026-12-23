@@ -91,7 +91,9 @@ def phase_row(fs: Flowsheet, th: Any, T: float, P: float, x: list[float], y: lis
     """Mass flows and properties of a liquid and a vapour that pass each other; flows in mol/s."""
     masses = [m / 1000 for m in th.constants.MWs]
     mx, my = (sum(z * m for z, m in zip(zs, masses)) for zs in (x, y))
-    phase = th.flasher.liquid.to(T=T, P=P, zs=x) if fs.thermo.package in ("PR", "SRK") else None
+    from .adapters.reference import EOS_PACKAGES
+
+    phase = th.flasher.liquid.to(T=T, P=P, zs=x) if fs.thermo.package in EOS_PACKAGES else None
     density = mx / (phase.V() if phase is not None else th.liquid_volume(x, T, P))
     wx, wy = ([z * m / total for z, m in zip(zs, masses)] for zs, total in ((x, mx), (y, my)))
     row = {"liquid": liquid * mx, "vapor": vapor * my,

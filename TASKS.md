@@ -113,7 +113,8 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 |---|---|---|---|
 | T130 | **Show the calculation.** Engine records a solution trace per unit (equations, inputs, iterations, result, reference); Results step shows it step by step (EN/TR). Start with flash, heater, mixer, splitter. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T131 | **Instructor mode.** Assignment file: hidden/locked inputs, target results with tolerances; student view checks results within tolerance without showing the answer. | T133 | done (Claude, maintainer-approved 6 Dec 2026) |
-| T137 | **Flash drum classroom assignment.** Publish a student OPD file and verify the answer against the browser engine's reference solver. | T131 | review (ChatGPT), PR #119 |
+| T137 | **Flash drum classroom assignment.** Publish a student OPD file and verify the answer against the browser engine's reference solver. | T131 | done (PR #119) |
+| T138 | **Classroom file import regression.** Exercise the published assignment through the ordinary Open file and Results workflow. | T137 | done (ChatGPT, PR #120, reviewed by Claude) |
 | T132 | **Report export.** PDF and Word report: flowsheet image, stream table, unit results, property method, engine and version, issues. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T133 | **Share by link.** Compressed OPD document in the URL (small cases) or a stored file; opens read-only or as a copy; no accounts. | – | done (Claude, maintainer-approved 6 Dec 2026) |
 | T134 | **First-run tour.** Guided tour on an example process, skippable, remembered per browser, EN/TR. | T104 | done (Claude, maintainer-approved 6 Dec 2026) |
@@ -248,7 +249,7 @@ Open data only: every table states its source and licence. New panels need the m
 | T186 | **Property correlations.** Equations of the DIPPR type for vapour pressure, heat capacity, density, viscosity and the rest, from open tables or entered. | T149A | done (Claude) |
 | T187 | **Electrolytes.** Ion database and an activity model for salt solutions (was T159G): pH, solubility, cooling, evaporation. | – | done (Claude) |
 | T187B | **Electrolytes on the flowsheet.** A property method for streams with dissolved salts and solids (evaporators, crystallisers). | T187, T159B2 | todo (ChatGPT) |
-| T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). Working code in draft PR #183; see the handoff in `PROGRESS.md`. | T180 | todo (ChatGPT) |
+| T188 | **PC-SAFT and CPA** with their parameter tables (was T159H). | T180 | done (Claude, PR #183; D145) |
 
 ## Engineering platform backlog (maintainer-requested 23 Dec 2026, T189–T321)
 
@@ -292,19 +293,19 @@ The maintainer put the model comparison before the Validation Center in his list
 | T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | todo (ChatGPT) |
 | T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | todo (ChatGPT) |
 | T198 | Binary diffusion coefficients with units and applicability ranges. | T309 | todo (ChatGPT) |
-| T199 | Compare property models on the same inputs with phase and duty differences. | T180, T181 | todo |
+| T199 | Compare property models on the same inputs with phase and duty differences. | T180, T181 | done (Claude) |
 
 ### Equipment and mechanical design
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T200 | Import pump head, efficiency and NPSH curves. | T300 | todo (ChatGPT) |
-| T201 | Find pump and system curve intersections. | T200 | todo (ChatGPT) |
+| T200 | Import pump head, efficiency and NPSH curves. | T300 | done (Claude; D147). Curves are entered or read from a CSV file; a reference set of curves waits for T300. |
+| T201 | Find pump and system curve intersections. | T200 | done (Claude; D147) |
 | T202 | Compressor performance maps with corrected flow and speed. | T301 | todo (ChatGPT) |
 | T203 | Display surge and choke boundaries within map limits. | T202 | todo (ChatGPT) |
-| T204 | Two-phase pipe pressure loss and flow regime. The pipe unit is single-phase liquid today (T117). | T117 | todo (ChatGPT) |
+| T204 | Two-phase pipe pressure loss and flow regime. The pipe unit is single-phase liquid today (T117). | T117 | done (Claude; D146) |
 | T205 | Solve connected pipe networks with pressure and flow constraints. | – | todo (ChatGPT) |
-| T206 | Fitting losses for elbows, valves and connectors. | T303 | todo (ChatGPT) |
+| T206 | Fitting losses for elbows, valves and connectors. | T303 | done (Claude; D146) |
 | T207 | Economic pipe diameter selection with energy and capital costs. | T205 | todo (ChatGPT) |
 | T208 | Extend shell-and-tube design. Kern (T24) and film corrections for the ideal tube bank (T118) exist; add leakage and bypass details and vibration checks. | T24, T118 | todo (ChatGPT) |
 | T209 | Plate heat exchanger sizing and pressure loss. | – | todo (ChatGPT) |
@@ -356,12 +357,12 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T241 | Annual cash flow table with construction and operating periods. | T154 | done (2026-12-23) |
 | T242 | IRR, ROI and payback beside the existing NPV (T119), with documented conventions. | T241 | done (2026-12-23) |
-| T243 | Depreciation schedules and residual value. | T241 | todo (ChatGPT) |
-| T244 | Tax and financing scenarios. | T243 | todo (ChatGPT) |
+| T243 | Depreciation schedules and residual value. | T241 | done (engine; 2026-12-23) |
+| T244 | Tax and financing scenarios. | T243 | done (engine; 2026-12-23) |
 | T245 | Feed and product price records with currency and date. | T307 | todo (ChatGPT) |
 | T246 | Location factors by country and cost basis. | – | todo (ChatGPT) |
 | T247 | Historical CEPCI input and licensed index series. | T307 | todo (ChatGPT) |
-| T248 | Minimum selling price for a target return. | T242 | todo (ChatGPT) |
+| T248 | Minimum selling price for a target return. | T242 | done (engine; 2026-12-23) |
 | T249 | Break-even production and price analysis. | T241 | todo (ChatGPT) |
 | T250 | Compare economic scenarios on a common basis. | T241 | todo (ChatGPT) |
 
@@ -369,8 +370,8 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T251 | Stream exergy and reference environment. | – | todo (ChatGPT) |
-| T252 | Exergy destruction and losses by unit. | T251 | todo (ChatGPT) |
+| T251 | Stream exergy and reference environment. | – | done (engine; 2026-12-23) |
+| T252 | Exergy destruction and losses by unit. | T251 | done (engine; 2026-12-23) |
 | T253 | Heat exchanger network synthesis from pinch targets. | T120 | todo (ChatGPT) |
 | T254 | Utility system optimisation. | T153, T155 | todo (ChatGPT) |
 | T255 | Steam header and condensate network balances. | T153 | todo (ChatGPT) |
@@ -423,7 +424,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T287 | Sparse linear algebra backend and scaling benchmarks. | – | todo (ChatGPT) |
 | T288 | Automatic differentiation with numerical derivative checks. | – | todo (ChatGPT) |
 | T289 | Homotopy and continuation for difficult cases. | T286 | todo (ChatGPT) |
-| T290 | Add Broyden and Newton to the recycle solver (Wegstein and direct substitution exist, T08) and compare all of them on common cases. | T08 | todo (ChatGPT) |
+| T290 | Add Broyden and Newton to the recycle solver (Wegstein and direct substitution exist, T08) and compare all of them on common cases. | T08 | done (Claude; D144) |
 | T291 | Degrees-of-freedom checks and inconsistent specification reporting. | – | done (Claude) |
 | T292 | Measurement reconciliation with uncertainty and mass and energy constraints. | T146 | todo (ChatGPT) |
 | T293 | Extend parameter estimation beyond binary VLE fits, first to kinetics. | T150 | todo (ChatGPT) |
@@ -440,8 +441,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | T299 | Packing area, void fraction and packing factors. | – | todo (ChatGPT) |
 | T300 | Pump head, efficiency and NPSH data. | – | todo (ChatGPT) |
 | T301 | Compressor maps and operating envelopes. | – | todo (ChatGPT) |
-| T302 | Pipe sizes, schedules and roughness. | – | todo (ChatGPT) |
-| T303 | Fitting loss coefficients and equivalent lengths. | – | todo (ChatGPT) |
+| T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
+| T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |
 | T304 | Fouling resistances by service. | – | todo (ChatGPT) |
 | T305 | Tray geometries and hydraulic correlations. | – | todo (ChatGPT) |
 | T306 | Materials and mechanical property data by temperature. | – | todo (ChatGPT) |
@@ -456,8 +457,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
 | T312 | Extend calculation traces from flash, heater, mixer and splitter (T130) to the other units. | T130 | todo |
-| T313 | Side-by-side PR, SRK, NRTL, Wilson and UNIQUAC comparisons. | T199 | linked |
-| T314 | Data quality indicators for measured, regressed, estimated and missing inputs. | T180, T181 | todo |
+| T313 | Side-by-side PR, SRK, NRTL, Wilson and UNIQUAC comparisons. | T199 | done |
+| T314 | Data quality indicators for measured, regressed, estimated and missing inputs. | T180, T181 | done |
 | T315 | Validation Center. Split into T315A–T315C. | T146 | wip (Claude) |
 | T315A | **Benchmark files and runner.** Cases with source, tolerance and known gaps as data files; `opd benchmark`; every case runs in the tests and is summarised in each pull request. | T315 | done (Claude) |
 | T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | done (Claude) |

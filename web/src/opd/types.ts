@@ -55,7 +55,7 @@ export interface Component {
   formula?: string;
 }
 
-export type ThermoPackage = "IDEAL" | "PR" | "SRK" | "NRTL" | "WILSON" | "UNIQUAC" | "UNIFAC" | "UNIFAC_DORTMUND" | "IAPWS97";
+export type ThermoPackage = "IDEAL" | "PR" | "SRK" | "NRTL" | "WILSON" | "UNIQUAC" | "UNIFAC" | "UNIFAC_DORTMUND" | "PCSAFT" | "CPA" | "IAPWS97";
 export type ParameterSource = "database" | "user" | "literature" | "regression" | "default";
 
 export interface BinaryParameter {

@@ -95,15 +95,16 @@ from .. import adapter as _adapter, own_units
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, correlations, cubic_kij, formation, group_models
+from . import activity_estimates, correlations, cubic_kij, formation, group_models, saft
 from . import hx_geometry
 from . import trace as _tr
+from .association_eos import BubbleDewFlash
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .gibbs import equilibrium_flows
 from .group_models import groups
 from .henry import NAMES as HENRY_NAMES, henry
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
-from .recycle import Accelerator, Block, Edge, solve_plan
+from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, newton_step, solve_plan
 from .balance import balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
@@ -131,7 +132,10 @@ _CONTACT_COLUMNS = {
     "liquid_liquid_extractor": (("light_liquid_in", "heavy_liquid_in"), ("light_liquid", "heavy_liquid")),
 }
 UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS)
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | _GROUP_ACTIVITY_PACKAGES
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | saft.PACKAGES | _GROUP_ACTIVITY_PACKAGES
+
+# Equations of state for both phases, with one k_ij per pair.
+EOS_PACKAGES = frozenset({"PR", "SRK"}) | saft.PACKAGES
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -180,6 +184,7 @@ _SI = {
     "pipe_length": {"m"},
     "pipe_diameter": {"m"},
     "pipe_roughness": {"m"},
+    "pipe_elevation": {"m"},
     "ua": {"W/K"},
     "u_overall": {"W/m2/K", "W/(m2·K)", "W/m²K"},
     "area": {"m2", "m²"},
@@ -244,6 +249,8 @@ class _Thermo:
         self.cas = [c.cas for c in fs.components]
         self.package = fs.thermo.package
         self.issues: list[Issue] = []
+        self._last_T = 300.0  # of the last P–H flash, see _flash_energy
+        self._boiling: dict[float, tuple[float, tuple[float, float], tuple[float, float]] | None] = {}  # see _flash_pure
         self.in_loop = False  # set while a recycle loop iterates (see ReferenceAdapter._converge)
         self._fs = fs
         self._pure: dict[int, _Thermo] = {}
@@ -299,6 +306,14 @@ class _Thermo:
         elif self.package in _GROUP_ACTIVITY_PACKAGES:
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = self._activity_liquid(self._unifac_model())
+        elif self.package in saft.PACKAGES:
+            unknown = _without_saft(fs)
+            if unknown:
+                raise ValueError(f"no PC-SAFT parameters for {', '.join(c.name for c in unknown)}")
+            plain = [c.name for c in fs.components if self.package == "CPA" and saft.lacks_bonding(c.cas)]
+            if plain:
+                self.issues.append(_issue(Severity.WARNING, "cpa_without_bonding", "thermo", None, components=", ".join(plain)))
+            gas, liquid = saft.phases(self.package, self.cas, self.constants, self.props.HeatCapacityGases, self._kijs(fs, n))
         else:
             kijs = self._kijs(fs, n)
             eos = PRMIX if self.package == "PR" else SRKMIX
@@ -313,7 +328,8 @@ class _Thermo:
             self.flasher = FlashPureVLS(self.constants, self.props, gas=gas,
                                         liquids=[liquid], solids=[])
         else:
-            self.flasher = FlashVL(self.constants, self.props, liquid=liquid, gas=gas)
+            flasher = BubbleDewFlash if self.package in saft.PACKAGES else FlashVL
+            self.flasher = flasher(self.constants, self.props, liquid=liquid, gas=gas)
 
     def _report_estimates(self, fs: Flowsheet) -> None:
         """One note that names the pairs whose activity-model parameters are estimates."""
@@ -496,17 +512,80 @@ class _Thermo:
                 zs = [max(z, 1e-12) for z in zs]
                 total = sum(zs)
                 zs = [z / total for z in zs]
+        if self.package in saft.PACKAGES and set(spec) in ({"P", "H"}, {"P", "S"}):
+            name = "H" if "H" in spec else "S"
+            return (self._flash_pure if len(zs) == 1 else self._flash_energy)(zs, spec["P"], name, float(spec[name]))
         kwargs = dict(spec) if len(zs) == 1 else dict(spec, zs=zs)
         try:
             return self.flasher.flash(**kwargs)
         except Exception:
             if set(spec) == {"P", "VF"} and 0 < spec["VF"] < 1 and len(zs) > 1:
+                if self.package in saft.PACKAGES:
+                    return self._flash_energy(zs, spec["P"], "VF", spec["VF"])
                 return self._flash_PVF_bisect(zs, spec["P"], spec["VF"])
             if set(spec) == {"P", "VF"} and spec["VF"] in (0.0, 1.0) and len(zs) > 1:
                 return self._flash_PVF_edge(zs, spec["P"], spec["VF"])
             if set(spec) == {"P", "H"} and len(zs) > 1:
                 return self._flash_PH_bisect(zs, spec["P"], spec["H"])
             raise
+
+    def _flash_energy(self, zs: list[float], P: float, name: str, value: float) -> Any:
+        """P–H, P–S or P–VF flash of a mixture for the slower equations of state: these rise with T without
+        a step, and the search starts at the temperature of the last such flash, which is often near."""
+        from scipy.optimize import brentq
+
+        def rest(T: float) -> float:
+            state = self.flasher.flash(T=T, P=P, zs=zs)
+            off = (_vapor_fraction(state) if name == "VF" else float(getattr(state, name)())) - value
+            return off if abs(off) > 1e-8 * max(1.0, abs(value)) else 0.0
+
+        low = high = self._last_T
+        f_low = f_high = rest(low)
+        factor = 1.02
+        while f_low > 0 or f_high < 0:
+            if f_low > 0:
+                high, f_high, low = low, f_low, low / factor
+                f_low = rest(low)
+            else:
+                low, f_low, high = high, f_high, high * factor
+                f_high = rest(high)
+            factor = min(factor**2, 1.5)
+            if not 30.0 < low < 5000.0:
+                raise ValueError(f"P–{name} flash: no temperature found")
+        T = low if f_low == 0 else high if f_high == 0 else float(brentq(rest, low, high, xtol=1e-9, rtol=1e-12))
+        self._last_T = T
+        return self.flasher.flash(T=T, P=P, zs=zs)
+
+    def _flash_pure(self, zs: list[float], P: float, name: str, value: float) -> Any:
+        """P–H or P–S flash of a pure component: `thermo` 0.6.1 does not find these for
+        equations of state other than its own. Both properties rise with T, with a step at the boiling point."""
+        from scipy.optimize import brentq
+
+        if P not in self._boiling:
+            try:
+                edges = [self.flasher.flash(P=P, VF=VF) for VF in (0.0, 1.0)]
+                self._boiling[P] = (edges[0].T, *((e.H(), e.S()) for e in edges))
+            except Exception:  # noqa: BLE001 — above the critical pressure
+                self._boiling[P] = None
+        low, high, phase = 0.3 * self.constants.Tcs[0], 3000.0, self.flasher.gas
+        if self._boiling[P]:
+            T, liquid, gas = self._boiling[P]
+            lower, upper = (x["HS".index(name)] for x in (liquid, gas))
+            # A value at an edge, to round-off of the saturation flash, is that saturated phase:
+            # a P–T flash at the boiling point itself may return either phase.
+            near = 1e-9 * max(1.0, abs(lower), abs(upper))
+            if lower - near <= value <= upper + near:
+                return self.flasher.flash(P=P, VF=min(1.0, max(0.0, (value - lower) / (upper - lower))))
+            low, high, phase = (low, T, self.flasher.liquids[0]) if value < lower else (T, high, phase)
+
+        def rest(T: float) -> float:
+            return float(getattr(phase.to_TP_zs(T, P, zs), name)()) - value
+
+        state = self.flasher.flash(T=float(brentq(rest, low, high, xtol=1e-9, rtol=1e-12)), P=P)
+        if self._boiling[P] and _vapor_fraction(state) != (0.0 if phase is not self.flasher.gas else 1.0):
+            # Within xtol of the boiling point the P–T flash can land on the other phase.
+            state = self.flasher.flash(P=P, VF=0.0 if phase is not self.flasher.gas else 1.0)
+        return state
 
     def _flash_PH_bisect(self, zs: list[float], P: float, H: float) -> Any:
         """P–H flash by bisection on T with P–T flashes (H rises with T at fixed P and z).
@@ -812,6 +891,11 @@ def _estimated_formation(fs: Flowsheet) -> list[Issue]:
     return [_issue(Severity.WARNING, "estimated_formation_data", "thermo", None, components=", ".join(names))] if names else []
 
 
+def _without_saft(fs: Flowsheet) -> list[Any]:
+    """Components that PC-SAFT has no parameters for."""
+    return [c for c in fs.components if saft.pcsaft_component(c.cas) is None] if fs.thermo.package == "PCSAFT" else []
+
+
 def henry_solutes(fs: Flowsheet) -> set[str]:
     return set(fs.thermo.henry_components) if fs.thermo.package in _HENRY_PACKAGES else set()
 
@@ -849,7 +933,7 @@ def _with_henry(fs: Flowsheet, rows: list[dict[str, Any]]) -> list[dict[str, Any
 def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
     """Binary parameters the engine will use, with where each comes from.
 
-    PR/SRK: one k_ij row per pair, "estimated" where it comes from groups (see `cubic_kij`);
+    PR/SRK/PCSAFT/CPA: one k_ij row per pair, "estimated" where it comes from groups (see `cubic_kij`, `saft`);
     NRTL: b_ij, b_ji and α_ij rows per pair (see `_nrtl_rows`);
     WILSON: a_ij and b_ij in both directions; Henry's law coefficients per solute and solvent.
     Order of precedence: a value in the document (its own `source`: user, literature, …),
@@ -863,7 +947,7 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
         return _with_henry(fs, _wilson_rows(fs))
     if fs.thermo.package == "UNIQUAC":
         return _uniquac_rows(fs)
-    if fs.thermo.package not in ("PR", "SRK"):
+    if fs.thermo.package not in EOS_PACKAGES:
         return []
     given = {}
     for p in fs.thermo.binary_parameters:
@@ -877,7 +961,8 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
             if frozenset((ci.id, cj.id)) in given:
                 value, source, reference = given[frozenset((ci.id, cj.id))]
             else:
-                found = cubic_kij.kij(fs.thermo.package, ci.cas, cj.cas) if ci.cas and cj.cas else None
+                lookup = saft.interaction if fs.thermo.package in saft.PACKAGES else cubic_kij.kij
+                found = lookup(fs.thermo.package, ci.cas, cj.cas) if ci.cas and cj.cas else None
                 value, source, reference = found or (0.0, "missing", None)
             rows.append({"i": ci.id, "j": cj.id, "name": "kij", "value": value, "source": source,
                          **({"reference": reference} if reference else {})})
@@ -950,8 +1035,8 @@ class ReferenceAdapter:
 
     def __init__(self, recycle_method: str = "wegstein", max_iterations: int = 200,
                  tolerance: float = 1e-8, own_units: dict[str, Any] | None = None) -> None:
-        if recycle_method not in ("wegstein", "direct"):
-            raise ValueError("recycle_method must be 'wegstein' or 'direct'")
+        if recycle_method not in RECYCLE_METHODS:
+            raise ValueError(f"recycle_method must be one of {', '.join(RECYCLE_METHODS)}")
         self.recycle_method = recycle_method
         self.own_units = own_units or {}  # unit id -> function of the user (own_units.py)
         self.max_iterations = max_iterations
@@ -1008,6 +1093,7 @@ class ReferenceAdapter:
                     issues.append(_error("invalid_correlation", "component", c.id, detail=str(exc)))
                 except ValueError:
                     pass  # an unknown component is reported when the flowsheet is solved
+        issues += [_error("no_saft_parameters", "component", c.id, component=c.name) for c in _without_saft(fs)]
         rows = _henry_rows(fs) if henry_solutes(fs) and not petroleum else []
         for cid in sorted(henry_solutes(fs)):
             if len(fs.components) > 1 and all(r["source"] == "missing" for r in rows if r["i"] == cid):
@@ -1154,7 +1240,7 @@ class ReferenceAdapter:
         n = len(th.ids)
         for sid in block.tears:
             states[sid] = _initial_guess(fs.stream(sid), th)
-        acc = Accelerator(method=self.recycle_method)
+        acc = Accelerator(method="direct" if self.recycle_method == "newton" else self.recycle_method)
         residual = math.inf
         th.in_loop = True
         try:
@@ -1163,6 +1249,8 @@ class ReferenceAdapter:
             th.in_loop = False
 
     def _iterate(self, block, th, states, solve_unit, issues, acc, n, residual):
+        width = n + 2
+        passes = 0
         for _ in range(self.max_iterations):
             x = {sid: states[sid] for sid in block.tears}
             before = dict(states) if self.recorder else {}
@@ -1170,6 +1258,7 @@ class ReferenceAdapter:
                 problem = solve_unit(uid)
                 if problem is not None:
                     return problem
+            passes += 1
             g = {sid: states[sid] for sid in block.tears}
             residual = max(_residual(x[sid], g[sid], n) for sid in block.tears)
             if self.recorder:
@@ -1178,12 +1267,32 @@ class ReferenceAdapter:
                 # The last pass started from x ≈ g, so every stream in the loop is consistent.
                 issues.append(_issue(Severity.INFO, "recycle_converged", "stream", block.tears[0],
                                      streams=block.tears, iterations=acc.iterations + 1,
-                                     method=self.recycle_method))
+                                     method=self.recycle_method, passes=passes))
                 return None
             xv = [v for sid in block.tears for v in _to_vector(x[sid], n)]
             gv = [v for sid in block.tears for v in _to_vector(g[sid], n)]
-            new = acc.next(xv, gv)
-            width = n + 2
+            if self.recycle_method == "newton" and acc.iterations >= 1:
+                acc.iterations += 1
+                solved = dict(states)
+
+                def evaluate(v: list[float]) -> list[float]:
+                    nonlocal passes
+                    for k, sid in enumerate(block.tears):
+                        states[sid] = _from_vector(v[k * width:(k + 1) * width], g[sid], th)
+                    for uid in block.units:
+                        if solve_unit(uid) is not None:
+                            raise ValueError("loop pass failed")
+                    passes += 1
+                    return [val for sid in block.tears for val in _to_vector(states[sid], n)]
+
+                try:
+                    step = newton_step(xv, gv, evaluate)
+                except Exception:  # a perturbed pass failed: substitute this time
+                    step = None
+                states.update(solved)
+                new = step if step is not None else gv
+            else:
+                new = acc.next(xv, gv)
             if any(new[k * width + i] < 0.0 for k in range(len(block.tears)) for i in range(n)):
                 new = gv  # acceleration overshot to a negative flow: take a plain step instead
             if new == gv:
@@ -1511,6 +1620,7 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
                 elif name in u.specs and (u.specs[name].value < 0
                                          or (name != "pipe_roughness" and u.specs[name].value == 0)):
                     issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name, min=0, max=None))
+            issues += _check_pipe_options(u)
     elif t in _DRIVER_UNITS:
         need("in", ins)
         need("out", outs)
@@ -2454,34 +2564,74 @@ def _solve_advanced_compressor(u, inlets, outs, th, fs):
                          "pressure_increase": _q(P - feed.P, "Pa"), "efficiency": _q(eta, "1")}
 
 
+def _check_pipe_options(u: Unit) -> list[Issue]:
+    """Fittings (T206) by the names of the 2-K and 3-K tables, and the two-phase correlation."""
+    from fluids.fittings import Darby, Hooper
+
+    from ..piping import TWO_PHASE_METHODS
+
+    issues: list[Issue] = []
+    fittings = u.options.get("fittings")
+    if fittings is not None:
+        tables = {"2K": Hooper, "3K": Darby}
+        ok = isinstance(fittings, list) and all(
+            isinstance(f, dict) and f.get("method", "2K") in tables and f.get("name") in tables[f.get("method", "2K")]
+            and isinstance(f.get("count", 1), int) and not isinstance(f.get("count", 1), bool) and 0 <= f.get("count", 1) <= 1000
+            for f in fittings)
+        if not ok:
+            issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="fittings"))
+    method = u.options.get("two_phase_method")
+    if method is not None and method not in TWO_PHASE_METHODS:
+        issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="two_phase_method"))
+    return issues
+
+
 def _solve_pipe(u, inlets, outs, th, fs):
+    """Pressure drop of a line for liquid, gas or two-phase flow (T117, T204): `piping.line_drop`
+    with the optional rise `pipe_elevation` and fittings `options.fittings` (T206)."""
+    from ..diagrams import DiagramError
+    from ..piping import line_drop
+
     feed = inlets["in"]
     if feed.F <= _ZERO_FLOW:
         return {"out": _empty(feed.T, feed.P)}, {"pressure_drop": _q(0.0, "Pa")}
-    if (feed.VF or 0.0) > 1e-8:
-        raise _InputError(_error("pipe_liquid_required", "unit", u.id, target=u.id))
     spec = u.specs
     diameter = spec["pipe_diameter"].value
+    length = spec["pipe_length"].value
     roughness = spec["pipe_roughness"].value if "pipe_roughness" in spec else 0.0
+    rise = spec["pipe_elevation"].value if "pipe_elevation" in spec else 0.0
     if roughness >= diameter:
         raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
                                  spec="pipe_roughness", min=0, max=diameter))
-    phase = th.flash_raw(feed.zs, T=feed.T, P=feed.P).liquid0
-    masses = [z * mw for z, mw in zip(feed.zs, th.constants.MWs)]
-    mw = sum(masses)
-    viscosity = th.props.ViscosityLiquidMixture.mixture_property(feed.T, feed.P, feed.zs, [m / mw for m in masses])
-    density = phase.rho_mass()
-    if not viscosity or not math.isfinite(viscosity) or viscosity < 0 or not math.isfinite(density) or density <= 0:
-        raise _InputError(_error("pipe_missing_properties", "unit", u.id, target=u.id))
-    drop, velocity, reynolds, factor = pipe_friction(feed.F * mw / 1000, density, viscosity,
-                                                    spec["pipe_length"].value, diameter, roughness)
-    P = feed.P - drop
+    if abs(rise) > length:
+        raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
+                                 spec="pipe_elevation", min=-length, max=length))
+    fittings = [(str(f.get("method", "2K")), str(f.get("name")), int(f.get("count", 1)))
+                for f in u.options.get("fittings") or [] if isinstance(f, dict)]
+    mw = sum(z * m for z, m in zip(feed.zs, th.constants.MWs))
+    try:
+        r = line_drop(th, feed.zs, feed.T, feed.P, feed.F * mw / 1000, length=length, diameter=diameter,
+                      roughness=roughness, rise=rise, fittings=fittings, H=feed.H,
+                      method=str(u.options.get("two_phase_method", "Beggs-Brill")))
+    except DiagramError as exc:
+        if exc.code == "pipe_missing_properties":
+            raise _InputError(_error("pipe_missing_properties", "unit", u.id, target=u.id)) from exc
+        if exc.code in ("pipe_pressure", "pipe_fitting_unknown"):
+            raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
+        raise
+    P = feed.P - r["pressure_drop"]
     _require_positive_pressure(u, P)
     out = _scaled(th.flash(feed.zs, P=P, H=feed.H), feed.F)
-    if (out.VF or 0.0) > 1e-8:
-        raise _InputError(_error("pipe_liquid_required", "unit", u.id, target=u.id))
-    return {"out": out}, {"pressure_drop": _q(drop, "Pa"), "velocity": _q(velocity, "m/s"),
-                         "reynolds": _q(reynolds, "1"), "darcy_factor": _q(factor, "1")}
+    results = {"pressure_drop": _q(r["pressure_drop"], "Pa"), "velocity": _q(r["velocity_in"], "m/s")}
+    if r["reynolds"] is not None:
+        results.update(reynolds=_q(r["reynolds"], "1"), darcy_factor=_q(r["darcy_factor"], "1"))
+    if rise:
+        results["static_pressure_drop"] = _q(r["elevation"], "Pa")
+    if fittings:
+        results.update(fittings_pressure_drop=_q(r["fittings"], "Pa"), fittings_k=_q(r["fittings_k"], "1"))
+    if r["velocity_max"] > r["erosional_velocity"]:
+        results[_WARNINGS] = [_issue(Severity.WARNING, "pipe_erosional", "unit", u.id, target=u.id)]
+    return {"out": out}, results
 
 
 _HX_ZONES = 10  # default number of equal-duty zones (options.zones)

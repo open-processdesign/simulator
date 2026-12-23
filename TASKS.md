@@ -409,10 +409,10 @@ The maintainer put the model comparison before the Validation Center in his list
 | T277 | Drawing layers with visibility and locking. | T271 | done (2026-12-23) |
 | T278 | Drawing notes, callouts and dimensions. | – | todo |
 | T279 | Three-dimensional equipment illustrations. | T168 | linked |
-| T280 | SVG, DXF and high-resolution drawing exports. | – | todo |
+| T280 | SVG, DXF and high-resolution drawing exports. | – | done (2026-12-23) |
 | T281 | Equipment list with tags and design conditions. | – | todo |
 | T282 | Line list linked to streams and piping. | – | todo |
-| T283 | Instrument list linked to control devices. | T272 | done (2026-12-23) |
+| T283 | Instrument list linked to control devices. The P&ID panel lists the tags; a table for export is missing. | T272 | in progress |
 | T284 | Materials selection schedule with references. | T266 | todo |
 | T285 | Consolidated engineering design report. The report export exists (T132); add lists and calculations. | T132, T281–T284 | todo |
 

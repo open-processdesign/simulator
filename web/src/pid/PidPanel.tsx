@@ -55,7 +55,7 @@ function AddItems({ target, pid, save }: { target: NonNullable<Selection>; pid: 
   const place = (id: string) => doc.layout?.[id] ?? defaultPosition(doc.units.findIndex((u) => u.id === id));
   const add = (fn: InstrumentFunction) => {
     const next = addInstrument(pid, { kind: target.kind, id: target.id }, variable, fn,
-      freeSpot(doc, target, place, pipesOf(doc, place), fn === "SV"));
+      freeSpot(doc, target, place, pipesOf(doc, place).map((p) => p.points), fn === "SV"));
     save(next.pid, next.id);
   };
   const tile = "flex flex-col items-center gap-1.5 rounded-sm border border-border bg-surface px-1 py-2 text-center text-[11px] leading-tight hover:border-accent";

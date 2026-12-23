@@ -1161,6 +1161,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: tags, loops and links, deletion with a unit or stream, unchanged run input, places on pipes, adding and deleting in the view; live run in Chromium with the real engine on the flash drum.
 - Next / blockers: the report and the drawing exports (T280) still show the PFD only; the instrument list is T283.
 
+## 2026-12-23 — Claude — T280
+
+- Done: *File → Drawing as a file* saves the PFD or the P&ID as SVG, PNG or DXF (D203). The report figure routes pipes like the canvas.
+- Tests: `web/src/report/dxf.test.ts` (path commands, arcs, transforms, hidden lines, every example). In Chromium with the real engine all three files were saved; `ezdxf` read the DXF without errors or fixes.
+- Next / blockers: not opened in AutoCAD itself. The exportable instrument list is T283.
+
 ## 2026-12-23 — Claude — T264, T265, T267, T270 (app)
 
 - Done: Safety group in the Analysis view on the engine modules of the PC session: HAZOP worksheet with actions and review, editable risk matrix, limits and alarms beside the last run, safety report with its printed copy. The relief valve and tank tools can add their sizing to the report. The record is saved in the flowsheet file (D200).

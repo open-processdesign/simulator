@@ -42,8 +42,9 @@ import { unitDef } from "./catalog";
 import { UnitNode, type UnitNodeType } from "./UnitNode";
 import { InstrumentNode, NODE_PREFIX, type InstrumentNodeType } from "@/pid/InstrumentNode";
 import { PidPanel } from "@/pid/PidPanel";
+import { tapsOfUnits } from "@/pid/pipes";
 import { BUBBLE } from "@/pid/symbols";
-import { anchor, elbow, pidOf, reading, removeItem } from "@/pid/model";
+import { anchor, pidOf, reading, removeItem } from "@/pid/model";
 import { symbolHeight } from "./icons";
 import { unitStatus, useIssues } from "./useIssues";
 
@@ -231,25 +232,9 @@ function FlowsheetEditor() {
       } } };
     });
   }, [pidMode, edges, marks, doc, picked, pick, selection]);
-  /** Lines from the instruments of a unit to the edge of its symbol. */
-  const unitTaps = marks.flatMap(({ position, data: { instrument: i } }) => {
-    const node = i.measures.kind === "unit" ? nodes.find((n) => n.id === i.measures.id) : undefined;
-    if (!node) return [];
-    const at = { x: position.x + BUBBLE / 2, y: position.y + BUBBLE / 2 };
-    const box = { x: node.position.x + 16, y: node.position.y, height: symbolHeight(node.data.symbol ?? node.data.unitType) };
-    // A little inside the box, because round symbols do not fill its corners, and above the name beside it.
-    const to = { x: Math.min(box.x + 50, Math.max(box.x + 14, at.x)), y: Math.min(box.y + box.height - 28, Math.max(box.y + 14, at.y)) };
-    // Each instrument has a connection of its own: one further out on the same side joins further from the end.
-    const beside = marks.filter((m) => {
-      const other = m.data.instrument;
-      const x = m.position.x + BUBBLE / 2;
-      return other.id !== i.id && other.measures.kind === "unit" && other.measures.id === node.id
-        && (x < box.x + 32) === (at.x < box.x + 32) && (m.position.y + BUBBLE / 2 < box.y) === (at.y < box.y)
-        && (Math.abs(x - box.x - 32) < Math.abs(at.x - box.x - 32) || (x === at.x && other.id < i.id));
-    }).length;
-    const shift = Math.min(beside * 9, Math.max(0, box.height - 42));
-    if (at.x < box.x || at.x > box.x + 64) to.y += at.y < box.y ? shift : at.y > box.y + box.height ? -shift : 0;
-    return [{ id: i.id, d: elbow(at, to, BUBBLE / 2) }];
+  const unitTaps = tapsOfUnits(marks.map(({ position, data }) => ({ instrument: data.instrument, at: { x: position.x + BUBBLE / 2, y: position.y + BUBBLE / 2 } })), (id) => {
+    const node = nodes.find((n) => n.id === id);
+    return node ? { ...node.position, height: symbolHeight(node.data.symbol ?? node.data.unitType) } : null;
   });
   const dropInstrument = (node: InstrumentNodeType) => {
     const pid = pidOf(doc);

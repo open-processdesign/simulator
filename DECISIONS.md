@@ -460,6 +460,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D203 · 2026-12-23 · Drawing files (T280).** The SVG figure of the report is the only source; PNG and DXF are made from it, so the three files cannot differ.
+- The figure now routes pipes, valves and instruments with the same functions as the canvas. The report itself keeps the PFD.
+- DXF is written as release R12 by our own short converter instead of a library: every CAD program reads R12, and the needed libraries would add weight for a few entity types. Curves become short straight pieces, fills are left out, and lines behind paper-coloured tags and bubbles are cut.
+- Layers are PIPES, EQUIPMENT, INSTRUMENTS and TEXT. Units are the pixels of the drawing; a flowsheet has no scale.
+- Values beside instruments are written only with current results. A PNG is four times the drawing size, at most 8000 pixels.
+
+— Claude, 23 Dec 2026
+
 **D146 · 2026-12-23 · Pipe lines: data, fittings and two-phase flow (T302, T303, T204, T206).** One module, `piping.py`, serves the *Pipe* unit and the Pipe line tool of the Analysis view.
 - Data come through `fluids` (MIT) with the originals named: steel pipe sizes of ASME B36.10M-2004 and B36.19M-2004, roughness of Idel'chik's handbook (117 surfaces), fittings of Hooper's 2-K and Darby's 3-K tables. Plastic pipe tables of `fluids` are left out until someone needs them.
 - The line is marched in segments at constant enthalpy, with properties at the middle of each segment. A liquid that stays liquid needs one segment, so the earlier results of the *Pipe* unit do not change; a gas, a two-phase flow or a liquid that flashes uses 20.

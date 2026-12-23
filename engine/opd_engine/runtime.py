@@ -246,6 +246,18 @@ def control_json(request_json: str) -> str:
     return json.dumps(control(json.loads(request_json)))
 
 
+def footprint(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Greenhouse gases of a solved document, cradle to gate (see footprint.py)."""
+    from . import footprint as module
+
+    result = module.footprint(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def footprint_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(footprint(json.loads(doc_json), json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

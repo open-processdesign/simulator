@@ -51,7 +51,7 @@ export interface OwnComponentRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty" | "heat_equipment" | "separation" | "solids" | "control" | "properties";
+export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty" | "footprint" | "heat_equipment" | "separation" | "solids" | "control" | "properties";
 
 /** `label` is set for columns whose name is not one of the engine's own. */
 export interface Column { unit: string; values: (number | null)[]; label?: string }
@@ -110,6 +110,9 @@ export interface AnalysisResult {
   catalogue?: Record<string, { kind: "heating" | "cooling" | "power"; price: Quantity }>;
   equipment?: EquipmentCost[];
   totals?: Values;
+  /** Carbon footprint: where it comes from and how the products share it. */
+  sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
+  products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
   cepci?: number;
   /** Phase envelope: first bubble point in the columns. */
   bubble_from?: number;
@@ -193,6 +196,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       solids: runtime.solids_json as (doc: string, request: string) => string,
       separation: runtime.separation_json as (doc: string, request: string) => string,
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
+      footprint: runtime.footprint_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
       safety: runtime.safety_json as (doc: string, request: string) => string,

@@ -200,9 +200,9 @@ Visual redesign tasks are kept separately, from T160.
 | T159F2 | **Dynamic flowsheet** with hold-ups and controllers between units. | T159F | todo |
 | T159G | **Electrolytes.** Now T187. | T147 | moved |
 | T159H | **More equations of state.** PC-SAFT is now T188. Lee–Kesler–Plöcker stays here. | – | todo |
-| T159I | **Uncertainty and life-cycle assessment.** Split into T159I1 and T159I2. | T153, T155 | wip (Claude) |
+| T159I | **Uncertainty and life-cycle assessment.** Split into T159I1 and T159I2. | T153, T155 | done |
 | T159I1 | **Uncertainty.** Monte Carlo with Latin hypercube sampling and rank correlation, in the Analysis view. | T155 | done |
-| T159I2 | **Life-cycle assessment.** Needs open emission data for feeds; utilities already report CO₂ (T153). | T153 | todo |
+| T159I2 | **Carbon footprint.** Greenhouse gases of a solved flowsheet, cradle to gate, per kilogram of product. Footprints of the feeds are entered; other impact categories need inventory data. | T153 | done |
 | T159J | **Packed height from mass transfer.** HETP of every stage of a solved column from film coefficients, in the hydraulics tool. | T156A | done |
 | T159J2 | **Rate-based column solver** with film equations instead of ideal stages. | T159J | todo |
 | T159K | **Command line and Python package,** user-written unit operations. Split into T159K1 and T159K2. | – | wip (Claude) |

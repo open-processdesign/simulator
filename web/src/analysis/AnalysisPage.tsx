@@ -6,6 +6,7 @@ import { BatchDistillation, BatchReactor } from "./BatchTools";
 import { ColumnHydraulics } from "./ColumnHydraulics";
 import { EvaporatorTool } from "./EvaporatorTool";
 import { EquipmentCosts, Utilities } from "./CostTools";
+import { Footprint } from "./Footprint";
 import { Lessons } from "./Lessons";
 import { LiquidLiquid } from "./LiquidLiquid";
 import { McCabeThiele } from "./McCabeThiele";
@@ -30,7 +31,7 @@ const GROUPS = [
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop } },
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty } },
-  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts } },
+  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, footprint: Footprint } },
   { key: "learn", tools: { lessons: Lessons } },
 ] as const;
 const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROUPS.map((g) => g.tools));

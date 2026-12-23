@@ -64,7 +64,7 @@ Calculations beside the flowsheet. Pick a tool on the left, fill in the form and
 - **Membrane and adsorption column:** choose a gas stream. The membrane needs a permeance for every component and gives the area, permeate and retentate; the adsorption column needs a Langmuir isotherm and a mass transfer coefficient and gives the breakthrough curve and time.
 - **Solids:** a crystalliser (yield and crystal size), a filter (area or time), a batch dryer (drying time) and a cyclone (size, efficiency, pressure drop). Only the cyclone needs a solved gas stream; the others work with the numbers that you type.
 - **PID control loop:** describe a process by its gain, time constants and dead time, pick a tuning rule or type your own values, and read the stability margins and the response to a setpoint or load step.
-- **Utilities and cost:** steam, cooling and electricity for every duty with yearly cost and CO₂, and the cost of the equipment. A button copies the totals to the project economics in Results.
+- **Utilities and cost:** steam, cooling and electricity for every duty with yearly cost and CO₂, and the cost of the equipment. A button copies the totals to the project economics in Results. **Carbon footprint** adds what you enter for the feeds, the utilities and burned or vented outlets, per kilogram of product.
 - **Learn:** short lessons: predict, check, compare.
 
 ## Units and language

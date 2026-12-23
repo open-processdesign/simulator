@@ -690,3 +690,10 @@ Template:
 - Done: Utility selection by temperature level, consumption, annual cost and CO₂ from a solved flowsheet, as an engine call.
 - Tests: Level selection, both exchanger ends, hand calculations of steam and water flow, cost and CO₂, power and generation, a solved example, and invalid input.
 - Next / blockers: T152 ternary diagrams, engine side.
+
+## 2026-12-23 — Claude — T152A
+
+- Done: Ternary liquid–liquid diagrams, extraction stages and residue curve maps as engine calls.
+- Tests: Equal activities on every tie line, agreement with the three-phase flash, a two-stage cascade of flashes against the stage count, the acetone–chloroform–methanol azeotropes, and invalid input.
+- Found: UNIQUAC database parameters give a false liquid split for ethanol–benzene and wrong values for acetone–chloroform (T152D).
+- Next / blockers: T152D, then T154 equipment costs.

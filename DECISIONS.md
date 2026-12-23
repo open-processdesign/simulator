@@ -364,3 +364,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Keep `risk_rating` available for T265 and use worksheet row IDs for the link.
 
 — proposed (ChatGPT, 23 Dec 2026)
+
+**D143 · 2026-12-23 · HAZOP risk matrix conventions (T265).** The lists define increasing severity, likelihood, and class rank. Every severity row contains one class ID per likelihood, and any adjacent decrease invalidates the matrix.
+
+- Count before and after ratings separately, with row IDs and indexes for missing stages and findings. Compare after ratings against the inclusive tolerance only when the caller supplies a class.
+- Flag a higher after class or a worsening coordinate with no improving coordinate at the same class. Report tolerance exceedances independently of worksheet review completion.
+- The illustrative 5 by 5 matrix groups the sums of ranks 1 through 5 into 2–4, 5–7, and 8–10. Each organisation supplies its own matrix for use.
+
+— proposed (ChatGPT, 23 Dec 2026)

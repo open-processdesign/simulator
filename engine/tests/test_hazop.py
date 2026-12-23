@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from opd_engine.hazop import hazop, hazop_template
+from opd_engine.hazop import example_risk_matrix, hazop, hazop_template
 
 
 def _node(kind, node_id):
@@ -129,4 +129,157 @@ def test_malformed_worksheet(payload, path):
 def test_malformed_template(doc, payload):
     result = hazop_template(doc, payload)
     assert not result["ok"] and result["issues"][0]["code"] == "invalid_option"
+    json.dumps(result, allow_nan=False)
+
+
+@pytest.fixture
+def risk_matrix():
+    return {
+        "severity": [{"id": "minor", "label": "Minor"}, {"id": "major", "label": "Major"},
+                     {"id": "severe", "label": "Severe"}],
+        "likelihood": [{"id": "rare", "label": "Rare"}, {"id": "likely", "label": "Likely"}],
+        "classes": [{"id": "green", "label": "Green"}, {"id": "amber", "label": "Amber"},
+                    {"id": "red", "label": "Red"}],
+        "cells": [["green", "green"], ["green", "amber"], ["amber", "red"]],
+    }
+
+
+def _risk_review(rows, **options):
+    return hazop({"units": [{"id": "A", "type": "heater"}]},
+                 {"as_of": "2026-12-23", "rows": rows, **options})
+
+
+def test_risk_classes_counts_and_inclusive_tolerance(risk_matrix):
+    minor_rare = {"severity": "minor", "likelihood": "rare"}
+    severe_rare = {"severity": "severe", "likelihood": "rare"}
+    severe_likely = {"severity": "severe", "likelihood": "likely"}
+    rows = [
+        _row("R1", "A", risk_rating={"before": severe_likely, "after": severe_rare}),
+        _row("R2", "A", risk_rating={"before": minor_rare, "after": severe_likely}),
+        _row("R3", "A", risk_rating={"after": severe_likely}),
+        _row("R4", "A", risk_rating={"before": severe_likely}),
+        _row("R5", "A", risk_rating=None),
+    ]
+    result = _risk_review(rows, risk_matrix=risk_matrix, highest_tolerable_class="amber")
+    assert result["ok"] and result["issues"] == []
+    risk = result["risk"]
+    # Severe/likely is red, severe/rare amber, and minor/rare green.
+    # Before: red, green, missing, red, missing. After: amber, red, red, missing, missing.
+    assert [(r["row_id"], r["before"] and r["before"]["class"],
+             r["after"] and r["after"]["class"]) for r in risk["ratings"]] == [
+        ("R1", "red", "amber"), ("R2", "green", "red"), ("R3", None, "red"),
+        ("R4", "red", None), ("R5", None, None),
+    ]
+    assert risk["counts_by_class"] == {
+        "before": {"green": 1, "amber": 0, "red": 2},
+        "after": {"green": 0, "amber": 1, "red": 2},
+    }
+    assert risk["counts_by_cell"] == {
+        "before": {"minor": {"rare": 1, "likely": 0}, "major": {"rare": 0, "likely": 0},
+                   "severe": {"rare": 0, "likely": 2}},
+        "after": {"minor": {"rare": 0, "likely": 0}, "major": {"rare": 0, "likely": 0},
+                  "severe": {"rare": 1, "likely": 2}},
+    }
+    for stage, missing in (("before", ["R3", "R5"]), ("after", ["R4", "R5"])):
+        assert [r["row_id"] for r in risk["unrated_rows"][stage]] == missing
+        assert sum(risk["counts_by_class"][stage].values()) + len(missing) == len(rows)
+    assert [r["row_id"] for r in risk["above_tolerance"]] == ["R2", "R3"]
+    assert [(f["check"], f["row_id"]) for f in result["findings"]] == [("risk_worsened", "R2")]
+    assert not result["summary"]["review_complete"]
+    json.dumps(result, allow_nan=False)
+
+
+def test_worse_rating_within_class_and_optional_tolerance(risk_matrix):
+    minor_rare = {"severity": "minor", "likelihood": "rare"}
+    minor_likely = {"severity": "minor", "likelihood": "likely"}
+    major_rare = {"severity": "major", "likelihood": "rare"}
+    result = _risk_review([
+        _row("R1", "A", risk_rating={"before": minor_rare, "after": minor_likely}),
+        _row("R2", "A", risk_rating={"before": minor_likely, "after": major_rare}),
+        _row("R3", "A", risk_rating={"before": minor_rare, "after": minor_rare}),
+    ], risk_matrix=risk_matrix)
+    # All cells are green. Only R1 increases a coordinate without decreasing the other.
+    assert [(f["check"], f["row_id"]) for f in result["findings"]] == [("risk_worsened", "R1")]
+    assert result["risk"]["highest_tolerable_class"] is None
+    assert result["risk"]["above_tolerance"] == []
+
+
+def test_non_monotonic_matrix_reports_both_axes(risk_matrix):
+    risk_matrix["cells"][-1][-1] = "green"
+    result = _risk_review([], risk_matrix=risk_matrix)
+    assert not result["ok"] and result["issues"][0]["code"] == "invalid_option"
+    # Severe/likely is now green, below both of its amber neighbours.
+    lower = {"severity": "severe", "likelihood": "likely", "class": "green"}
+    assert result["findings"] == [
+        {"check": "non_monotonic_matrix", "axis": "severity",
+         "lower": {"severity": "major", "likelihood": "likely", "class": "amber"}, "higher": lower},
+        {"check": "non_monotonic_matrix", "axis": "likelihood",
+         "lower": {"severity": "severe", "likelihood": "rare", "class": "amber"}, "higher": lower},
+    ]
+    json.dumps(result, allow_nan=False)
+
+
+def test_example_is_a_valid_five_by_five_matrix():
+    matrix = example_risk_matrix()
+    assert matrix["example"] is True
+    assert len(matrix["severity"]) == len(matrix["likelihood"]) == len(matrix["cells"]) == 5
+    # The first column spans sums 2–6; the last spans sums 6–10.
+    assert [line[0] for line in matrix["cells"]] == ["C1", "C1", "C1", "C2", "C2"]
+    assert [line[-1] for line in matrix["cells"]] == ["C2", "C2", "C3", "C3", "C3"]
+    assert _risk_review([], risk_matrix=matrix)["ok"]
+    json.dumps(matrix, allow_nan=False)
+
+
+def test_without_matrix_preserves_legacy_result():
+    assert _risk_review([_row("R", "A", risk_rating={"after": {"severity": ["unrecognised"]}})]) == {
+        "ok": True, "findings": [], "issues": [],
+        "summary": {
+            "as_of": "2026-12-23", "rows_by_status": {"open": 0, "reviewed": 1, "closed": 0},
+            "rows_by_node": {"unit:A": 1}, "open_actions": [], "overdue_actions": [],
+            "nodes_without_rows": [], "review_complete": True,
+        },
+    }
+
+
+@pytest.mark.parametrize(("changes", "path"), [
+    ({"severity": []}, "risk_matrix.severity"),
+    ({"classes": [{"id": "red", "label": "R"}, {"id": "red", "label": "Other"}]}, "risk_matrix.classes[1].id"),
+    ({"likelihood": [{"id": "rare", "label": " "}]}, "risk_matrix.likelihood[0].label"),
+    ({"cells": [["green", "green"]]}, "risk_matrix.cells"),
+    ({"cells": [["green"], ["green", "amber"], ["amber", "red"]]}, "risk_matrix.cells[0]"),
+    ({"cells": [["green", "green", "green"], ["green", "amber"], ["amber", "red"]]}, "risk_matrix.cells[0]"),
+    ({"cells": [[None, "green"], ["green", "amber"], ["amber", "red"]]}, "risk_matrix.cells[0][0]"),
+    ({"cells": [["unknown", "green"], ["green", "amber"], ["amber", "red"]]}, "risk_matrix.cells[0][0]"),
+])
+def test_malformed_risk_matrix(risk_matrix, changes, path):
+    result = _risk_review([], risk_matrix={**risk_matrix, **changes})
+    assert not result["ok"] and result["issues"][0]["code"] == "invalid_option"
+    assert result["issues"][0]["params"] == {"target": "HAZOP", "option": path}
+    json.dumps(result, allow_nan=False)
+
+
+@pytest.mark.parametrize(("rating", "path"), [
+    ([], "risk_rating"),
+    ({"before": "minor"}, "risk_rating.before"),
+    ({"before": {"severity": "unknown", "likelihood": "rare"}}, "risk_rating.before.severity"),
+    ({"after": {"severity": "minor", "likelihood": []}}, "risk_rating.after.likelihood"),
+    ({"after": {"severity": "minor", "likelihood": "unknown"}}, "risk_rating.after.likelihood"),
+    ({"after": {"severity": "minor"}}, "risk_rating.after.likelihood"),
+])
+def test_malformed_risk_rating(risk_matrix, rating, path):
+    result = _risk_review([_row("R", "A", risk_rating=rating)], risk_matrix=risk_matrix)
+    assert not result["ok"] and result["issues"][0]["code"] == "invalid_option"
+    assert result["issues"][0]["params"]["option"] == f"rows[0].{path}"
+    json.dumps(result, allow_nan=False)
+
+
+@pytest.mark.parametrize(("options", "path"), [
+    ({"risk_matrix": None}, "risk_matrix"),
+    ({"highest_tolerable_class": "unknown"}, "highest_tolerable_class"),
+    ({"highest_tolerable_class": None}, "highest_tolerable_class"),
+])
+def test_malformed_risk_options(risk_matrix, options, path):
+    result = _risk_review([], **({"risk_matrix": risk_matrix} | options))
+    assert not result["ok"] and result["issues"][0]["code"] == "invalid_option"
+    assert result["issues"][0]["params"]["option"] == path
     json.dumps(result, allow_nan=False)

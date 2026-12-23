@@ -386,7 +386,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T262 | GHS classifications with jurisdiction and source. | T261 | todo (ChatGPT) |
 | T263 | Chemical compatibility matrix with reviewed evidence. | – | todo (ChatGPT) |
 | T264 | HAZOP worksheet with review and action tracking. | – | done (engine; 2026-12-23) |
-| T265 | Configurable risk matrix linked to worksheet entries. | T264 | todo (ChatGPT) |
+| T265 | Configurable risk matrix linked to worksheet entries. | T264 | done (engine; 2026-12-23) |
 | T266 | Materials compatibility and corrosion data with service conditions. | T306 | todo (ChatGPT) |
 | T267 | Design limits and alarm management with units. | – | todo (ChatGPT) |
 | T268 | Waste stream characterisation and reporting. | – | todo (ChatGPT) |

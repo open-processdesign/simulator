@@ -57,6 +57,7 @@ The table shows the binary parameters and where they come from (database, your v
 Calculations beside the flowsheet. Pick a tool on the left, fill in the form and press **Calculate**. Every answer has its numbers under **Table and CSV**.
 - **Mixture:** phase diagrams of a pair, phase envelope, residue curves, liquid–liquid triangle with extraction stages, fitting binary parameters to measured VLE data, and petroleum cuts from an ASTM D86 or TBP curve, which can be added to the flowsheet with the feed composition.
 - **Equipment:** McCabe–Thiele, tray and packing hydraulics (both need a solved column; the packed height comes from your HETP or from mass transfer), evaporators, relief valves (flow or fire) and storage tanks.
+- **Rate-based column:** takes a solved rigorous column with one feed, replaces its ideal stages by a random packing and calculates the products from mass transfer. Enter the packed heights or leave them empty to use the ones that match the ideal stages. Real packings often need about twice the calculated height.
 - **Batch:** batch reactor and simple batch distillation.
 - **Studies:** sensitivity, design targets, formulas and optimisation. They are saved in the flowsheet and calculated with every run. Run the flowsheet once first; its results can then be chosen.
 - **Uncertainty:** draws inputs from their uncertain ranges, solves the flowsheet for every sample and shows the spread of the results and which input matters. Your flowsheet is not changed.

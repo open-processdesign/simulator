@@ -11,7 +11,9 @@ EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "flash-drum.opd.jso
 
 
 def test_simulate_json_round_trip():
-    out = json.loads(runtime.simulate_json(EXAMPLE.read_text(encoding="utf-8")))
+    doc = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+    doc["components"][1]["cas"] = "67-64-1"  # acetone: no k_ij with benzene, neither measured nor estimated
+    out = json.loads(runtime.simulate_json(json.dumps(doc)))
     assert out["converged"] is True
     assert out["engine"] == "reference"
     assert set(out["document"]["results"]["streams"]) == {"S1", "S2", "S3"}

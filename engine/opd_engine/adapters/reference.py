@@ -93,6 +93,7 @@ from .. import adapter as _adapter
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
+from . import cubic_kij
 from . import hx_geometry
 from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
@@ -192,9 +193,6 @@ _COLUMN_SIZING = {"trays": ("column_vapor_velocity", "column_tray_spacing", "col
 _DRIVER_UNITS = ("pump", "compressor", "polytropic_compressor", "multistage_compressor")
 _DRIVER_SPECS = ("shaft_design_factor", "driver_efficiency")
 _VALVE_SPECS = ("valve_diameter", "valve_fl", "valve_fd")
-
-# Interaction-parameter tables shipped with `thermo` (ChemSep, public domain data).
-_KIJ_TABLE = {"PR": "ChemSep PR"}
 
 # Key a unit solver may add to its results to return a profile (moved to results.profiles).
 _PROFILE = "__profile__"
@@ -624,15 +622,6 @@ class _Thermo:
         return vap_state, liq_state
 
 
-def database_kij(package: str, cas_i: str, cas_j: str) -> float | None:
-    """k_ij for a pair from the tables shipped with `thermo`, or None if there is none."""
-    table = _KIJ_TABLE.get(package)
-    pair = [cas_i, cas_j]
-    if table and IPDB.has_ip_specific(table, pair, "kij"):
-        return float(IPDB.get_ip_specific(table, pair, "kij"))
-    return None
-
-
 _NRTL_TABLE = "ChemSep NRTL"
 _NRTL_DEFAULT_ALPHA = 0.3
 
@@ -813,7 +802,8 @@ def _with_henry(fs: Flowsheet, rows: list[dict[str, Any]]) -> list[dict[str, Any
 def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
     """Binary parameters the engine will use, with where each comes from.
 
-    PR/SRK: one k_ij row per pair; NRTL: b_ij, b_ji and α_ij rows per pair (see `_nrtl_rows`);
+    PR/SRK: one k_ij row per pair, "estimated" where it comes from groups (see `cubic_kij`);
+    NRTL: b_ij, b_ji and α_ij rows per pair (see `_nrtl_rows`);
     WILSON: a_ij and b_ij in both directions; Henry's law coefficients per solute and solvent.
     Order of precedence: a value in the document (its own `source`: user, literature, …),
     then the database, else a neutral value with source "missing". Empty for IDEAL.
@@ -831,18 +821,19 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
     given = {}
     for p in fs.thermo.binary_parameters:
         if p.name.lower() == "kij":
-            given[frozenset((p.i, p.j))] = (p.value, p.source)
+            given[frozenset((p.i, p.j))] = (p.value, p.source, p.reference)
     comps = fs.components
     rows = []
     for a in range(len(comps)):
         for b in range(a + 1, len(comps)):
             ci, cj = comps[a], comps[b]
             if frozenset((ci.id, cj.id)) in given:
-                value, source = given[frozenset((ci.id, cj.id))]
+                value, source, reference = given[frozenset((ci.id, cj.id))]
             else:
-                db = database_kij(fs.thermo.package, ci.cas, cj.cas) if ci.cas and cj.cas else None
-                value, source = (db, "database") if db is not None else (0.0, "missing")
-            rows.append({"i": ci.id, "j": cj.id, "name": "kij", "value": value, "source": source})
+                found = cubic_kij.kij(fs.thermo.package, ci.cas, cj.cas) if ci.cas and cj.cas else None
+                value, source, reference = found or (0.0, "missing", None)
+            rows.append({"i": ci.id, "j": cj.id, "name": "kij", "value": value, "source": source,
+                         **({"reference": reference} if reference else {})})
     return rows
 
 

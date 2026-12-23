@@ -247,3 +247,16 @@ def test_profitability_bad_input(request_data):
     for key, unit in (("irr", "1"), ("roi", "1"), ("payback", "a"), ("discounted_payback", "a")):
         assert result[key] == {"value": None, "unit": unit, "status": "invalid_input"}
     assert json.loads(json.dumps(result, allow_nan=False)) == result
+
+
+def test_the_app_gets_the_same_table_as_json():
+    import json
+
+    from opd_engine.runtime import cash_flow_json
+
+    request = {"fixed_capital": 1e6, "annual_revenue": 5e5, "operating_years": 3, "discount_rate": 0.1}
+    answer = json.loads(cash_flow_json(json.dumps(request)))
+    measures = profitability(request)
+    assert answer.pop("measures") == {k: measures[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    assert answer == cash_flow(request)
+    assert json.loads(cash_flow_json("{}"))["issues"][0]["severity"] == "error"

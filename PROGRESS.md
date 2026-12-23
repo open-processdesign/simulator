@@ -842,6 +842,12 @@ Template:
 - Tests: Geankoplis example 13.4-1, Rayleigh limit of cross flow, the exact linear solution of Anzelius, mass balance of the bed; both tools tried with the live engine on the HDA purge gas.
 - Next / blockers: none; reverse osmosis would need osmotic pressure data.
 
+## 2026-12-23 — Claude — T159B
+
+- Done: `opd_engine/solids.py` with the tools Crystalliser, Filter, Dryer and Cyclone in a new group Solids of the Analysis view (D116).
+- Tests: Geankoplis examples for the hydrate balance, filtration time, wet bulb and constant drying rate; balances, MSMPR nuclei and Lapple cut size by hand; all four tried with the live engine.
+- Next / blockers: a solid phase in streams (T159B2) needs a format decision.
+
 ## 2026-12-23 — Claude — T159K1
 
 - Done: Command line `opd solve` and `opd check` (D112), with changed inputs, results file and CSV; README section for the command line and Python.

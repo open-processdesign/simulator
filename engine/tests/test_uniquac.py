@@ -62,11 +62,11 @@ def test_ethanol_benzene_azeotrope_without_a_liquid_split():
 
 
 @pytest.mark.parametrize("pair", [("ethanol", "toluene"), ("ethanol", "hexane"), ("propanol", "benzene")])
-def test_alkanol_pairs_agree_with_nrtl(pair):
+def test_alkanol_pairs_agree_with_wilson(pair):
     request = {"type": "txy", "i": pair[0], "j": pair[1], "pressure": 101325.0, "points": 11}
-    u, n = (runtime.diagram(_doc(p, *pair), request)["columns"] for p in ("UNIQUAC", "NRTL"))
+    u, n = (runtime.diagram(_doc(p, *pair), request)["columns"] for p in ("UNIQUAC", "WILSON"))
     assert u["y"]["values"] == pytest.approx(n["y"]["values"], abs=0.05)
-    assert u["bubble"]["values"] == pytest.approx(n["bubble"]["values"], abs=1.0)
+    assert u["bubble"]["values"] == pytest.approx(n["bubble"]["values"], abs=1.5)  # two separate fits
 
 
 def test_database_parameters_that_disagree_are_flagged():

@@ -922,7 +922,7 @@ Template:
 
 ## 2026-12-23 — Claude — T159K2
 
-- Done: Own unit operations as Python functions, from Python and with `opd solve --units` (D131), with `examples/own_units.py`.
+- Done: Own unit operations as Python functions, from Python and with `opd solve --units` (D133), with `examples/own_units.py`.
 - Tests: A split by hand, the recycle mixer against the engine's own, mass and energy checks, wrong answers, the command line.
 - Next / blockers: None. T319 can link to it.
 

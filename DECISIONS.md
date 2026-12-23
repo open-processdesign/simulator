@@ -319,7 +319,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — accepted (maintainer requested the data, 23 Dec 2026; the tool uses the approved Analysis layout)
 
-**D131 · 2026-12-23 · User-written units run only from Python and the command line (T159K2).** A Python function replaces a unit of the flowsheet by its id: `simulate(doc, own_units=...)` or `opd solve --units FILE`. The caller names the code; an OPD file never holds or points to code, and the app cannot run it, so opening a shared file stays safe.
+**D133 · 2026-12-23 · User-written units run only from Python and the command line (T159K2).** A Python function replaces a unit of the flowsheet by its id: `simulate(doc, own_units=...)` or `opd solve --units FILE`. The caller names the code; an OPD file never holds or points to code, and the app cannot run it, so opening a shared file stays safe.
 - The unit keeps an ordinary type in the file, which gives its drawing and ports. The file still opens in the app, where the engine's own model of that type is used.
 - The engine flashes the outlets, checks the answer and warns when mass is not conserved. Without a duty or power from the function it reports the enthalpy difference as duty.
 - Running such code in the browser would need a separate safety decision.

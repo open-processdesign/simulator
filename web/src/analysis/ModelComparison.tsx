@@ -109,7 +109,7 @@ export function ModelComparison() {
         {running && <p role="status" className="text-sm text-muted">{t("analysis.compare.running", { name: name(running) })}</p>}
         {failed.map(([m, a]) => <p key={m} className="border-l-2 border-accent pl-3 text-sm">{t("analysis.compare.failed", { name: name(m) })} {a.error}</p>)}
         {shown && shown.answers.length > failed.length && (shown.mode === "flowsheet"
-          ? <FlowsheetTables doc={shown.doc} answers={shown.answers.flatMap(([m, a]) => (a.results ? [[m, a.results] as [ThermoPackage, RunResults]] : []))} />
+          ? <FlowsheetTables doc={shown.doc} answers={shown.answers.flatMap(([m, a]) => (a.results ? [[name(m), a.results] as [string, RunResults]] : []))} />
           : <Overlay type={shown.mode} name={shown.name} answers={shown.answers.flatMap(([m, a]) => (a.diagram ? [[m, a.diagram] as [ThermoPackage, AnalysisResult]] : []))} />)}
         {shown && <p className="text-xs text-subtle">{t("analysis.compare.help")}</p>}
       </section>
@@ -181,12 +181,12 @@ export function largestGap(first: [number, number][], second: [number, number][]
 
 const STREAM_FIELDS = ["temperature", "pressure", "vapor_fraction", "molar_flow", "mass_flow", "density"] as const;
 
-function FlowsheetTables({ doc, answers }: { doc: Flowsheet; answers: [ThermoPackage, RunResults][] }) {
+/** Streams and units of several solutions side by side; `all` shows every unit result instead of heat and power only. */
+export function FlowsheetTables({ doc, answers, all = false }: { doc: Pick<Flowsheet, "streams" | "components">; answers: [string, RunResults][]; all?: boolean }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   const [field, setField] = useState("temperature");
   const lang = i18n.resolvedLanguage;
-  const model = (m: ThermoPackage) => t(`thermo.packages.${m}.name`);
   const isFraction = field.startsWith("x ") || field === "vapor_fraction";
   const read = (r: RunResults, id: string) => field.startsWith("x ") ? r.streams[id]?.mole_fractions?.[field.slice(2)] : r.streams[id]?.[field as (typeof STREAM_FIELDS)[number]]?.value;
   const cell = (quantity: string, v: number | undefined, plain = false) =>
@@ -203,9 +203,11 @@ function FlowsheetTables({ doc, answers }: { doc: Flowsheet; answers: [ThermoPac
     if (kindOf(quantity) === "temperature") return `${formatNumber(units.toDisplay("temperature_difference", most), lang, 2)} ${units.unit("temperature_difference")}`;
     return base === 0 ? (most === 0 ? "0" : "–") : `${formatNumber((100 * most) / Math.abs(base), lang, 1)} %`;
   };
-  const duties = Object.entries(answers[0][1].units).flatMap(([id, values]) =>
-    Object.keys(values).filter((k) => kindOf(k) === "power").map((k) => ({ id, k, values: answers.map(([, r]) => r.units[id]?.[k]?.value) })));
-  const headers = [...answers.map(([m]) => model(m)), t("analysis.compare.largest")];
+  const names = new Map<string, Set<string>>();
+  for (const [, r] of answers) for (const [id, values] of Object.entries(r.units)) names.set(id, new Set([...(names.get(id) ?? []), ...Object.keys(values)]));
+  const duties = [...names].flatMap(([id, keys]) =>
+    [...keys].filter((k) => all || kindOf(k) === "power").map((k) => ({ id, k, values: answers.map(([, r]) => r.units[id]?.[k]?.value) })));
+  const headers = [...answers.map(([name]) => name), t("analysis.compare.largest")];
   return (
     <>
       <Card title={t("analysis.compare.streams")}>
@@ -219,9 +221,9 @@ function FlowsheetTables({ doc, answers }: { doc: Flowsheet; answers: [ThermoPac
           })} />
       </Card>
       {duties.length > 0 && (
-        <Card title={t("analysis.compare.duties")}>
-          <Values first={`${t("flowsheet.unit")} [${units.unit("duty")}]`} headers={headers}
-            rows={duties.map(({ id, k, values }) => ({ key: id + k, name: `${id} · ${resultName(t, k)}`, cells: [...values.map((v) => cell(k, v)), distance(values, k, false)] }))} />
+        <Card title={t(all ? "analysis.processes.units" : "analysis.compare.duties")}>
+          <Values first={all ? t("flowsheet.unit") : `${t("flowsheet.unit")} [${units.unit("duty")}]`} headers={headers}
+            rows={duties.map(({ id, k, values }) => ({ key: id + k, name: `${id} · ${resultName(t, k)}${all && units.unit(k) !== "–" ? ` [${units.unit(k)}]` : ""}`, cells: [...values.map((v) => cell(k, v)), distance(values, k, false)] }))} />
         </Card>
       )}
     </>

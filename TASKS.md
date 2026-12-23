@@ -177,7 +177,9 @@ Visual redesign tasks are kept separately, from T160.
 | T156 | **Column hydraulics.** Split into T156A and T156B. | T118 | wip (Claude) |
 | T156A | **Hydraulics calculation.** Sieve tray flooding, weeping, pressure drop and downcomer backup; packing flooding and pressure drop, for each solved stage; diameter from a flooding target. | T118 | done (Claude) |
 | T156B | **Hydraulics in the app.** New view, so it needs the maintainer's approval. | T156A | todo |
-| T157 | **Evaporators.** Single-effect, then multiple-effect with steam economy. | – | todo |
+| T157 | **Evaporators.** Split into T157A and T157B. | – | wip (Claude) |
+| T157A | **Evaporator calculation.** One to ten effects, forward or backward feed, boiling-point rise; area for a product or product for an area; steam economy. | – | done (Claude) |
+| T157B | **Evaporators in the app.** New view, so it needs the maintainer's approval. | T157A | todo |
 | T158 | **Guided lessons.** Short lessons on the example files: predict, run, compare, explain (EN/TR), building on the tour and assignments. | T131, T134 | todo |
 
 ### Priority 3 — specialised (split before starting)

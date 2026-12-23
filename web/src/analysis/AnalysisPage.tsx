@@ -7,6 +7,7 @@ import { ColumnHydraulics } from "./ColumnHydraulics";
 import { RateColumn } from "./RateColumn";
 import { EvaporatorTool } from "./EvaporatorTool";
 import { EquipmentCosts, Utilities } from "./CostTools";
+import { DataQuality } from "./DataQuality";
 import { Diagnostics } from "./Diagnostics";
 import { Dynamics } from "./Dynamics";
 import { Footprint } from "./Footprint";
@@ -38,7 +39,7 @@ const GROUPS = [
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, footprint: Footprint } },
-  { key: "trust", tools: { diagnostics: Diagnostics, validation: ValidationCenter } },
+  { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter } },
   { key: "learn", tools: { lessons: Lessons } },
 ] as const;
 const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROUPS.map((g) => g.tools));

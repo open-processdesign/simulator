@@ -16,14 +16,15 @@
       "items": {
         "type": "object",
         "required": ["id", "name"],
-        "oneOf": [{ "required": ["cas"] }, { "required": ["petroleum"] }],
+        "oneOf": [{ "required": ["cas"] }, { "required": ["petroleum"] }, { "required": ["user"] }],
         "additionalProperties": false,
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "name": { "type": "string" },
           "cas": { "type": "string", "pattern": "^[0-9]{2,7}-[0-9]{2}-[0-9]$" },
           "formula": { "type": "string" },
-          "petroleum": { "$ref": "#/$defs/petroleumProperties" }
+          "petroleum": { "$ref": "#/$defs/petroleumProperties" },
+          "user": { "$ref": "#/$defs/userProperties" }
         }
       }
     },
@@ -179,6 +180,32 @@
         "critical_pressure_Pa": { "type": "number", "exclusiveMinimum": 101325 },
         "critical_volume_m3_mol": { "type": "number", "exclusiveMinimum": 0 },
         "acentric_factor": { "type": "number" }
+      }
+    },
+    "userProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A user-defined component. Values left out are estimated from the Joback groups or from the other constants.",
+      "properties": {
+        "molar_mass_kg_mol": { "type": "number", "exclusiveMinimum": 0 },
+        "boiling_point_K": { "type": "number", "exclusiveMinimum": 0 },
+        "critical_temperature_K": { "type": "number", "exclusiveMinimum": 0 },
+        "critical_pressure_Pa": { "type": "number", "exclusiveMinimum": 101325 },
+        "critical_volume_m3_mol": { "type": "number", "exclusiveMinimum": 0 },
+        "acentric_factor": { "type": "number" },
+        "heat_of_formation_J_mol": { "type": "number", "description": "Ideal gas at 298.15 K" },
+        "gibbs_of_formation_J_mol": { "type": "number", "description": "Ideal gas at 298.15 K" },
+        "gas_heat_capacity": {
+          "type": "object", "additionalProperties": false, "required": ["coefficients", "T_min", "T_max"],
+          "description": "Cp = c0 + c1 T + c2 T^2 + ... in J/(mol K)",
+          "properties": { "coefficients": { "type": "array", "items": { "type": "number" }, "minItems": 1, "maxItems": 5 }, "T_min": { "type": "number", "exclusiveMinimum": 0 }, "T_max": { "type": "number", "exclusiveMinimum": 0 } }
+        },
+        "antoine": {
+          "type": "object", "additionalProperties": false, "required": ["A", "B", "C", "T_min", "T_max"],
+          "description": "log10(P/Pa) = A - B / (T/K + C)",
+          "properties": { "A": { "type": "number" }, "B": { "type": "number" }, "C": { "type": "number" }, "T_min": { "type": "number", "exclusiveMinimum": 0 }, "T_max": { "type": "number", "exclusiveMinimum": 0 } }
+        },
+        "joback_groups": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "Joback group name to count, e.g. -CH3" }
       }
     },
     "studyVariable": { "type": "object", "additionalProperties": false, "required": ["kind", "id", "field"],

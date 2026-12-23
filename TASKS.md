@@ -151,7 +151,9 @@ Visual redesign tasks are kept separately, from T160.
 ### Priority 2 — design, separation and reaction courses
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T149 | **User-defined components.** Enter constants, or estimate missing ones by group contribution, with the source shown. | – | todo |
+| T149 | **User-defined components.** Split into T149A and T149B. | – | wip (Claude) |
+| T149A | **User components in the engine.** Entered constants, heat capacity and Antoine equation; missing values from Joback groups or correlations, each with its source. | – | done (Claude) |
+| T149B | **Component form.** Enter the constants or pick groups in the app and see the source of every value. New form, so it needs the maintainer's approval. | T149A | todo |
 | T150 | **VLE regression.** Fit NRTL, UNIQUAC or k_ij values to entered T-x-y or P-x-y data, with the fit plotted and the parameters saved with source `regression`. | T143 | todo |
 | T151 | **Batch units.** Batch reactor and simple (Rayleigh) batch distillation with time profiles; rectifier later. | – | todo |
 | T152 | **Ternary diagrams.** Liquid–liquid binodal curve with tie lines and extraction stages; residue curve maps with azeotropes. | T143 | todo |

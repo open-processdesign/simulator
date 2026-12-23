@@ -63,6 +63,27 @@ def binary_parameters_json(doc_json: str) -> str:
     return json.dumps(binary_parameters(json.loads(doc_json)))
 
 
+def component_properties(doc: dict[str, Any]) -> list[dict[str, Any]]:
+    """Constants of the user-defined components, entered or estimated, with their sources:
+    [{"id", "properties": [{"name", "value", "unit", "source"}], "error": str | null}]."""
+    from .adapters.user_component import UserComponentError, property_rows
+    from .models import Component
+
+    out = []
+    for data in doc.get("components", []):
+        if data.get("user") is None:
+            continue
+        try:
+            out.append({"id": data.get("id"), "properties": property_rows(Component.model_validate(data)), "error": None})
+        except UserComponentError as exc:
+            out.append({"id": data.get("id"), "properties": [], "error": str(exc)})
+    return out
+
+
+def component_properties_json(doc_json: str) -> str:
+    return json.dumps(component_properties(json.loads(doc_json)))
+
+
 def diagram(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Phase diagram or property curve from `components` and `thermo` (see diagrams.py)."""
     from . import diagrams

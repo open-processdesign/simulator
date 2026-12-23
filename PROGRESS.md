@@ -654,3 +654,9 @@ Template:
 - Done: McCabe–Thiele construction for solved binary columns, as an engine call.
 - Tests: Minimum reflux and stages against constant-volatility formulas for four feed conditions, and the stage count against a rigorous benzene–toluene column.
 - Next / blockers: T143B and T144B show the diagrams and need the maintainer's approval. All first-priority engine work is done; next is priority 2.
+
+## 2026-12-23 — Claude — T149A
+
+- Done: User-defined components in the engine and the schema, with Joback estimates and a source for every value. The form in the app is T149B.
+- Tests: The published Joback example for acetone, a user copy of benzene against the database component, entered heat capacity and Antoine equation, missing data and invalid input.
+- Next / blockers: T150 regression, engine side.

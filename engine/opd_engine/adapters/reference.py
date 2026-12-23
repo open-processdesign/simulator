@@ -96,7 +96,7 @@ from .. import adapter as _adapter
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, cubic_kij
+from . import activity_estimates, cubic_kij, formation
 from . import hx_geometry
 from . import trace as _tr
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
@@ -257,6 +257,7 @@ class _Thermo:
             self.constants, self.props = component_packages(fs.components)
         else:
             self.constants, self.props = ChemicalConstantsPackage.from_IDs(self.cas)
+        formation.correct(self.constants, self.cas)
         n = len(self.cas)
 
         if self.package == "IAPWS97":
@@ -806,6 +807,17 @@ def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
     return rows
 
 
+def _estimated_formation(fs: Flowsheet) -> list[Issue]:
+    """A note if a reactor uses estimated formation data."""
+    if any(u.type == "gibbs_reactor" for u in fs.units):
+        used = {c.id for c in fs.components}
+    else:
+        used = {cid for u in fs.units for r in u.options.get("reactions") or [] if isinstance(r, dict)
+                for cid, n in (r.get("stoichiometry") or {}).items() if n}
+    names = [c.name for c in fs.components if c.id in used and formation.estimated(c.cas)]
+    return [_issue(Severity.WARNING, "estimated_formation_data", "thermo", None, components=", ".join(names))] if names else []
+
+
 def henry_solutes(fs: Flowsheet) -> set[str]:
     return set(fs.thermo.henry_components) if fs.thermo.package in _HENRY_PACKAGES else set()
 
@@ -1055,7 +1067,7 @@ class ReferenceAdapter:
         except ValueError as exc:  # component not in the `chemicals` database
             issues.append(_error("unknown_component_data", "component", None, detail=str(exc)))
             return self._result(doc, False, issues)
-        issues += th.issues
+        issues += th.issues + _estimated_formation(fs)
 
         ins, outs = _connections(fs)
         edges = [Edge(st.id, st.from_.unit, st.to.unit) for st in fs.streams]

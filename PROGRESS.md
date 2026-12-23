@@ -1188,3 +1188,9 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: Added atom economy, water-inclusive and water-excluding E-factors, gross PMI, boundary stream rates, the mass residual, and reaction mass and carbon efficiencies where available (D162).
 - Tests: 9 passed with the requested interpreter. Checked methanol dehydration, benzene hydrogenation, the PMI identity, an open boundary, invalid inputs and strict JSON.
 - Next / blockers: Runtime and app integration are outside T259.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T254, T255
+
+- Done: Added IF97 steam header and condensate balances and least-cost dispatch in `steam_network.py`. Reports header and deaerator residuals, flows, enthalpies, shaft power, fuel and fresh water (D169).
+- Tests: 54 passed across `test_steam_network.py`, `test_steam.py` and `test_utilities.py`. Cases include hand balances, isenthalpic throttling, turbine powers, flash recovery, deaerator heating, active limits, a grid of feasible dispatch points and infeasible inputs.
+- Next / blockers: Claude review and PR. Runtime and interface integration remain separate.

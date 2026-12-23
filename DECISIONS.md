@@ -485,3 +485,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Report reaction mass efficiency for a single reaction when its designated product is absent from the feeds. Carbon efficiency uses carbon in the product outlets and all selected feeds.
 
 — proposed (ChatGPT, 23 Dec 2026)
+
+**D169 · 2026-12-23 · Fixed header states for steam networks and dispatch (T254, T255).** Header enthalpies come from IF97, with dry saturation available by pressure alone. A spray-equipped delivery uses an adiabatic water balance to reach the receiving state when the inlet enthalpy is higher. The model checks mass and energy at each header and reports incompatible state specifications.
+- The deaerator uses a specified liquid outlet state. An entered fixed heat duty or direct injection from a selected header supplies heating. The feed, return and makeup balances stay linear. Liquid pumping work and line losses are neglected.
+- HiGHS solves the dispatch over separate purchase and sale regions of grid exchange. This prices net power without simultaneous buying and selling, even when the sale price exceeds the purchase price.
+
+— proposed (ChatGPT, 23 Dec 2026)

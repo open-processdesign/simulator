@@ -125,6 +125,21 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 - Validation: HDA vs. CHEMCAD done (T29); cumene and DME done (T25, T26). HDA columns stay FUG shortcut columns (Q9 closed: CHEMCAD column specs not available).
 - Demo video.
 
+## Workspace redesign (maintainer-requested 23 Dec 2026; study: `docs/UI_STUDY.md`)
+Layout patterns of commercial simulators in our own design system and artwork. One PR per task.
+
+| ID | Task | Depends | Status |
+|---|---|---|---|
+| T160 | **Study.** How CHEMCAD, Aspen Plus, HYSYS, DWSIM and ProMax lay out their workspace; gaps in our app; tasks T161–T168. | – | done (Claude) |
+| T161 | **Command bar and status bar.** Soft-black title bar with the views; a command bar with grouped tools (Run, next missing input, canvas display, reports); a status bar with engine, run state, missing inputs and property method. Run keeps the flowsheet open. | T160 | todo, waiting for the maintainer's look at the mock-up (Claude) |
+| T162 | **Left panel.** Unit palette as searchable tiles with larger symbols; an Explorer tab with components, property method, units and streams with their status. | T161 | todo (Claude) |
+| T163 | **Bottom panel.** Tabs for streams, units and messages; can be closed and resized. | T161 | todo (Claude) |
+| T164 | **Values on the flowsheet.** Stream numbers in tags; temperature, pressure, flow and vapour fraction shown beside them on request; title block with a phase legend. | T161 | todo (Claude) |
+| T165 | **Unit panel with results.** Inputs and Results tabs for the selected unit or stream, with the equipment symbol in the header. | T161 | todo (Claude) |
+| T166 | **Results view.** Section list (summary, streams, units, profiles, heat integration, economics, calculation), messages no longer first. | T163 | todo (Claude) |
+| T167 | **New 2D equipment symbols.** Redraw all symbols: simplified, better looking, one stroke system, own artwork; ports keep their names. | – | blocked: waiting for the maintainer's example images |
+| T168 | **3D-looking equipment pictures.** Own renders of the real equipment, shown as 2D images in the unit panel. | T165, T167 | blocked: waiting for the maintainer's example images |
+
 ## Closed without implementation
 
 | ID | Scope | Reason and reopening condition |

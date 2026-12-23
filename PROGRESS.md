@@ -600,3 +600,9 @@ Template:
 
 - Closed draft PR #104 without merging. Archived T92, T92I, T92R and T110b at the maintainer's request. TASKS.md records the limits and conditions for reopening each item.
 - Next / blockers: The browser engine and existing DWSIM comparisons remain available. New work in the archived areas requires the specific API, data or thermodynamic implementation recorded in TASKS.md.
+
+## 2026-12-23 — Claude (maintainer-requested session) — T160
+- Done: `docs/UI_STUDY.md` (workspace layout of CHEMCAD, Aspen Plus, HYSYS, DWSIM and ProMax, with sources, and the gaps in our app); tasks T161–T168.
+- Tests: documentation only.
+- PR: T160.
+- Next / blockers: T161 starts as a working mock-up for the maintainer to look at before merging. T167 and T168 wait for his example images. T140–T142 (survey, PR #122) touch the same screens and stay separate tasks.

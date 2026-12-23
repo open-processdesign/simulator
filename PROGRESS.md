@@ -704,3 +704,9 @@ Template:
 - Results change: every UNIQUAC flowsheet with ethanol, propanol or butanol. Before, ethanol–benzene split into two liquids that do not exist.
 - Tests: Ethanol–benzene azeotrope against experiment, all ethanol pairs against NRTL, and the warning.
 - Next / blockers: T154 equipment costs.
+
+## 2026-12-23 — Claude — T154A
+
+- Done: Equipment cost of a solved flowsheet as an engine call.
+- Tests: Hand calculations of cost, pressure and material factors, range limits, sizes from utilities, column shell and internals, a solved example, and invalid input.
+- Next / blockers: Cross-check the four sets of coefficients named in D081 with the book. Then T156 column hydraulics.

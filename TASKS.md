@@ -168,7 +168,9 @@ Visual redesign tasks are kept separately, from T160.
 | T153 | **Utilities.** Split into T153A and T153B. | – | wip (Claude) |
 | T153A | **Utility calculation.** Steam, fired heat, cooling water, refrigeration and electricity for the unit duties by temperature level; consumption, annual cost and CO₂ with editable prices and factors, as an engine call. | – | done (Claude) |
 | T153B | **Utility table in the app.** Results section with editable prices. New section, so it needs the maintainer's approval. | T153A | todo |
-| T154 | **More equipment costs.** Vessels, columns with internals, compressors, heaters and reactors, with material and pressure factors, continuing T119. | T118, T119 | todo |
+| T154 | **More equipment costs.** Split into T154A and T154B. | T118, T119 | wip (Claude) |
+| T154A | **Cost calculation.** Pumps, compressors with drives, expanders, exchangers, fired heaters, vessels, columns with trays or packing, and reactors, with material and pressure factors, bare module, total module and grassroots cost, as an engine call. | T153A | done (Claude) |
+| T154B | **Cost table in the app.** Replace the two correlations of T119 with the engine's estimate. Changes the economics section, so it needs the maintainer's approval. | T153B, T154A | todo |
 | T155 | **Optimiser and formulas.** Minimise or maximise a result within bounds; formula blocks that calculate one input or indicator from others. | T141 | todo |
 | T156 | **Column hydraulics.** Tray flooding and weeping, packing capacity and pressure drop for the solved stage flows. | T118 | todo |
 | T157 | **Evaporators.** Single-effect, then multiple-effect with steam economy. | – | todo |

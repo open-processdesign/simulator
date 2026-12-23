@@ -132,10 +132,10 @@ Visual redesign tasks are kept separately, from T160.
 | T141 | **Study editor.** Set up Set, Adjust and sensitivity (T114) in the app instead of the file; sensitivity chart and CSV export. Also correct the outdated three-phase flash warning on the Thermodynamics view. | T114 | todo |
 | T142 | **Canvas editing.** Split into T142A and T142B. | T104 | wip (Claude) |
 | T142A | **Undo, redo, copy, paste, duplicate** with the usual shortcuts; Ctrl+click selects several units. | T104 | done (Claude) |
-| T142B | **Buttons and automatic layout.** The same commands in the command bar and an automatic layout. Visible change, so it needs the maintainer's approval. | T142A | todo |
+| T142B | **Buttons and automatic layout.** The same commands in the command bar and an automatic layout. Visible change, so it needs the maintainer's approval. | T142A | done with T170; layout from PR #147 |
 | T143 | **Phase diagrams.** Split into T143A and T143B. | – | wip (Claude) |
 | T143A | **Diagram calculations.** T-x-y, P-x-y with azeotropes, P–T envelope with the critical point, and pure-component properties against temperature, as an engine call. | – | done (Claude) |
-| T143B | **Diagram view.** Plots, table view and CSV export in the app. New view, so it needs the maintainer's approval. | T143A | todo |
+| T143B | **Diagram view.** Plots, table view and CSV export in the app. New view, so it needs the maintainer's approval. | T143A | wip (Claude): T–x–y, P–x–y and x–y done; waits for approval of the look |
 | T144 | **McCabe–Thiele view.** Split into T144A and T144B. | T143 | wip (Claude) |
 | T144A | **Construction in the engine.** Equilibrium curve, operating lines, q-line, stages, minimum reflux and minimum stages for a solved binary column. | T143A | done (Claude) |
 | T144B | **McCabe–Thiele plot in the app.** Together with T143B; needs the maintainer's approval. | T143B, T144A | todo |
@@ -164,7 +164,7 @@ Visual redesign tasks are kept separately, from T160.
 | T151B | **Batch view.** Inputs and time profiles in the app. New view, so it needs the maintainer's approval. | T143B, T151A | todo |
 | T152 | **Ternary diagrams.** Split into T152A–T152D. | T143 | wip (Claude) |
 | T152A | **Ternary calculations.** Liquid–liquid tie lines with plait point, countercurrent extraction stages, residue curves with azeotropes and distillation boundaries, as engine calls. | T143A | done (Claude) |
-| T152B | **Ternary view.** Triangle in the app. New view, so it needs the maintainer's approval. | T143B, T152A | todo |
+| T152B | **Ternary view.** Triangle in the app. New view, so it needs the maintainer's approval. | T143B, T152A | wip (Claude): residue curves done; waits for approval of the look |
 | T152C | **Heteroazeotropes.** Residue curves with two boiling liquids (e.g. water–ethanol–benzene). | T152A | done (Claude) |
 | T152D | **UNIQUAC database pairs.** r and q of the C2–C4 alkanols now match the ones the shipped parameters were fitted with; pairs whose UNIQUAC and NRTL parameters still disagree carry a warning. | – | done (Claude) |
 | T153 | **Utilities.** Split into T153A and T153B. | – | wip (Claude) |
@@ -178,10 +178,10 @@ Visual redesign tasks are kept separately, from T160.
 | T155B | **Optimiser and formulas in the app.** Part of the study editor. New form, so it needs the maintainer's approval. | T141, T155A | todo |
 | T156 | **Column hydraulics.** Split into T156A and T156B. | T118 | wip (Claude) |
 | T156A | **Hydraulics calculation.** Sieve tray flooding, weeping, pressure drop and downcomer backup; packing flooding and pressure drop, for each solved stage; diameter from a flooding target. | T118 | done (Claude) |
-| T156B | **Hydraulics in the app.** New view, so it needs the maintainer's approval. | T156A | todo |
+| T156B | **Hydraulics in the app.** New view, so it needs the maintainer's approval. | T156A | wip (Claude): trays done; waits for approval of the look |
 | T157 | **Evaporators.** Split into T157A and T157B. | – | wip (Claude) |
 | T157A | **Evaporator calculation.** One to ten effects, forward or backward feed, boiling-point rise; area for a product or product for an area; steam economy. | – | done (Claude) |
-| T157B | **Evaporators in the app.** New view, so it needs the maintainer's approval. | T157A | todo |
+| T157B | **Evaporators in the app.** New view, so it needs the maintainer's approval. | T157A | review (Claude), waits for approval of the look |
 | T158 | **Guided lessons.** Split into T158A and T158B. | T131, T134 | wip (Claude) |
 | T158A | **Lesson files.** Six lessons on the example files (EN/TR): predict, run, compare, explain; every answer is checked against the engine in the tests. | T131, T134 | done (Claude) |
 | T158B | **Lessons in the app.** Lesson card and list. New view, so it needs the maintainer's approval. | T158A | todo |
@@ -220,6 +220,8 @@ Layout patterns of commercial simulators in our own design system and artwork. O
 | T166 | **Results view.** Section list (summary, streams, units, profiles, heat integration, economics, calculation), messages no longer first. | T163 | todo (Claude) |
 | T167 | **New 2D equipment symbols.** Redraw all symbols: simplified, better looking, one stroke system, own artwork; ports keep their names. A drawing per equipment subtype, drawing styles, colours the user can change. | – | done (Claude), PR #124 |
 | T168 | **3D-looking equipment pictures.** Own renders of the real equipment, shown as 2D images in the unit panel. | T165, T167 | blocked: waiting for the maintainer's example images |
+| T169 | **Right-click menus and settings window.** Menus on units, streams and the empty flowsheet, with adding a connected unit or one inside a stream; double click opens a settings window that starts on what is special to the equipment. | T165 | done (Claude), awaiting approval |
+| T170 | **Layout after CHEMCAD and Aspen Plus.** Quick access and ribbon tabs, explorer with the views in every view, palette and properties on the right. Built on PR #147. | T169 | done (Claude), awaiting approval |
 
 ## Closed without implementation
 
@@ -229,3 +231,7 @@ Layout patterns of commercial simulators in our own design system and artwork. O
 | T92I | DWSIM UNIQUAC comparison | The pinned image contains inconsistent directional methanol–water parameters. Reopen after an upstream correction passes the existing comparison. |
 | T92R | DWSIM ideal-liquid reaction duty | PR #104 closed without merge. Reopen when independent caloric data at the fixture conditions resolve the liquid-enthalpy discrepancy. |
 | T110b | PSRK | `thermo` 0.6.1 mixture fugacity evaluation reaches an unimplemented composition derivative. Reopen when an implementation is available and passes VLE validation. |
+
+- UI-EQUIPMENT (ChatGPT, done, PR #147) Equipment actions and workspace interaction review.
+
+- UI-WORKSPACE (ChatGPT, PR #147) Responsive application shell, drawing tools, panel controls, diagnostics and viewport checks. Covers the T142B command and layout work pending review.

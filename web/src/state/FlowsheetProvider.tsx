@@ -11,6 +11,8 @@ interface FlowsheetContextValue {
   doc: Flowsheet;
   dispatch: Dispatch<FlowsheetAction>;
   /** Step back or forward through the edits since the process was opened. */
+  canUndo: boolean;
+  canRedo: boolean;
   undo: () => void;
   redo: () => void;
   /** A shared process opened read-only (T133): edits are ignored and the draft is not touched. */
@@ -35,7 +37,7 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
   readOnly?: boolean;
   children: ReactNode;
 }) {
-  const [{ doc }, change] = useReducer(
+  const [{ doc, past, future }, change] = useReducer(
     historyReducer,
     undefined,
     () => startHistory(initial ?? (persist ? loadDraft() : null) ?? emptyFlowsheet("Untitled process")),
@@ -103,7 +105,7 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
   const dismissShareError = useCallback(() => setShareError(false), []);
 
   return (
-    <FlowsheetContext.Provider value={{ doc, dispatch, undo, redo, readOnly, makeCopy, shareError, dismissShareError }}>
+    <FlowsheetContext.Provider value={{ doc, dispatch, undo, redo, canUndo: !!past.length, canRedo: !!future.length, readOnly, makeCopy, shareError, dismissShareError }}>
       {children}
     </FlowsheetContext.Provider>
   );

@@ -741,6 +741,12 @@ Template:
 - Tests: The water–ethanol–benzene map against literature, three-phase states checked directly, a region between two edges, and temperature rising along every curve.
 - Next / blockers: The app screens (B tasks) need the maintainer's approval of the look.
 
+## 2026-12-23 — Claude — Analysis view
+
+- Done: New Analysis view with phase diagrams, residue curves, tray hydraulics and evaporators.
+- Tests: Requests sent to the engine, missing inputs, engine errors and effect table; all four tools also run in a browser with the live engine.
+- Next / blockers: The maintainer's approval of the look. Packing hydraulics and the other tools follow.
+
 ## 2026-12-23 — Claude — T152D, T154A, T156A source check
 
 - Done: UNIQUAC, equipment cost and sieve tray coefficients compared with open sources (D088). Fixed the smallest sieve tray area; the weep constant, orifice coefficient and flooding limit now follow the tray geometry.
@@ -752,3 +758,19 @@ Template:
 - Done: Undo and redo (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) for every edit, copy, paste and duplicate (Ctrl+C, V, D) of units, selection of several units with Ctrl+click. Moving several units together now saves the position of each.
 - Tests: History and clipboard rules, the shortcuts in the app, and the same steps in Chromium.
 - Next / blockers: T142B needs the maintainer's approval of the look.
+
+## UI-EQUIPMENT (ChatGPT, PR #147)
+- Compared simulator workspace patterns and mapped the requested controls in docs/EQUIPMENT_UI.md.
+- Added a contextual strip, equipment menu and direct access to unit inputs. Tested with Vitest, TypeScript and Vite.
+- Next / blockers: Maintainer review of the workspace before merge.
+
+## Responsive workspace follow-up (ChatGPT, PR #147)
+- Added collapsible sidebars, splitters, a movable case panel, diagnostics, a command palette, an equipment filter, snap, minimap, automatic placement and compact layouts. Updated all five views using the existing tokens.
+- Tested the web source suite, TypeScript and Vite. Browser checks used a local build with external downloads blocked. The HDA example tested placement, not engine calculations.
+- Next / blockers: Review before merge. Independent multi-document editing remains future work. A single saved draft still owns a process.
+
+## 2026-12-23 — Claude — T169, T170
+
+- Done: Right-click menus, settings window on double click, ribbon tabs, explorer with the views in every view, palette and properties on the right (D091). Includes PR #147. The drawing is now fitted when another process is opened or the view is reopened.
+- Tests: Menu, window, ribbon and reducer tests; the solved HDA example in Chromium at 1440, 1280, 1024 and 390 px.
+- Next / blockers: Maintainer's approval of the look.

@@ -4,7 +4,7 @@ import type { Family } from "@/flowsheet/equipment";
 /** Stream values that can be shown beside the stream number on the flowsheet. */
 export const OVERLAYS = ["temperature", "pressure", "molar_flow", "vapor_fraction"] as const;
 export type Overlay = (typeof OVERLAYS)[number];
-export const DOCK_TABS = ["streams", "units", "messages"] as const;
+export const DOCK_TABS = ["streams", "units", "messages", "diagnostics"] as const;
 export type DockTab = (typeof DOCK_TABS)[number];
 
 /** How equipment symbols are drawn (D067). */
@@ -17,8 +17,14 @@ export interface Workspace {
   overlays: Overlay[];
   names: boolean;
   grid: boolean;
-  leftTab: "palette" | "explorer";
+  snap: boolean;
+  map: boolean;
+  leftWidth: number;
+  rightWidth: number;
+  /** The left pane shows the tree, not only the strip of views. */
+  navOpen: boolean;
   sideTab: "inputs" | "results";
+  dockTop: boolean;
   dockTab: DockTab;
   dockOpen: boolean;
   dockHeight: number;
@@ -31,10 +37,16 @@ export const WORKSPACE_KEY = "opd.workspace";
 export const DOCK_MIN = 96;
 export const DOCK_MAX = 560;
 export const DEFAULT_WORKSPACE: Workspace = {
+  dockTop: false, snap: false, map: false, leftWidth: 258, rightWidth: 336,
   overlays: ["temperature", "pressure"], names: true, grid: true,
-  leftTab: "palette", sideTab: "inputs", dockTab: "streams", dockOpen: true, dockHeight: 210,
+  navOpen: true, sideTab: "inputs", dockTab: "streams", dockOpen: true, dockHeight: 210,
   symbolStyle: DEFAULT_STYLE, colors: {},
 };
+
+export function clampPanel(value: number, side: "left" | "right") {
+  return Math.max(side === "left" ? 224 : 304, Math.min(side === "left" ? 380 : 480,
+    Number.isFinite(value) ? value : DEFAULT_WORKSPACE[side === "left" ? "leftWidth" : "rightWidth"]));
+}
 
 function stored(): Workspace {
   try {
@@ -42,6 +54,8 @@ function stored(): Workspace {
     const next = { ...DEFAULT_WORKSPACE, ...saved };
     return {
       ...next,
+      leftWidth: clampPanel(next.leftWidth, "left"),
+      rightWidth: clampPanel(next.rightWidth, "right"),
       overlays: Array.isArray(next.overlays) ? OVERLAYS.filter((o) => next.overlays.includes(o)) : DEFAULT_WORKSPACE.overlays,
       dockTab: DOCK_TABS.includes(next.dockTab) ? next.dockTab : "streams",
       dockHeight: clampDock(Number(next.dockHeight)),

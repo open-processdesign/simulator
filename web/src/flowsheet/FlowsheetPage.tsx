@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
+import { PanelLeft, PanelRight, Maximize2, Network, X } from "lucide-react";
+import { PanelGrip } from "./PanelGrip";
+import { QuickFind } from "./QuickFind";
+import { arrange } from "./arrange";
+import { STEPS } from "@/steps";
 import {
-  Background, Controls, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow,
+  Background, MiniMap, Controls, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow,
   type Connection, type Edge, type NodeChangeset, type EdgeChangeset,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -14,16 +19,20 @@ import { commandKey } from "@/lib/shortcuts";
 import { DRAG_TYPE } from "./Palette";
 import { Dock } from "./Dock";
 import { ContextMenu, type MenuItem, type MenuState } from "./ContextMenu";
-import { LeftPanel } from "./LeftPanel";
+import { Explorer } from "./Explorer";
+import { RightPanel, type RightTab } from "./RightPanel";
+import { setCanvas, useCanvas, type CanvasActions } from "@/state/canvas";
+import { useCompact } from "@/lib/useCompact";
 import { SettingsWindow } from "./SettingsWindow";
 import { symbolDef, symbolKey } from "./icons";
 import { StreamEdge, type StreamEdgeType } from "./StreamEdge";
 import { TitleBlock } from "./TitleBlock";
+import { goalFor } from "@/goals/goals";
 import { GoalGallery } from "@/goals/DesignGoals";
 import { SidePanel } from "./SidePanel";
 import { useSelection, type SettingsTab } from "@/state/SelectionProvider";
 import { useRun } from "@/state/RunProvider";
-import { setWorkspace, useWorkspace } from "@/state/workspace";
+import { DEFAULT_WORKSPACE, setWorkspace, useWorkspace } from "@/state/workspace";
 import { formatNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
 import type { Stream } from "@/opd/types";
@@ -59,7 +68,28 @@ export function FlowsheetPage() {
 
 function FlowsheetEditor() {
   const { t, i18n } = useTranslation();
-  const { overlays, grid } = useWorkspace();
+  const { overlays, grid, snap, map, rightWidth, navOpen } = useWorkspace();
+  const compact = useCompact();
+  const { focus: zen } = useCanvas();
+  const setZen = (focus: boolean) => setCanvas({ focus });
+  // The left pane belongs to the whole app; here it is only the drawer of a narrow window.
+  const [left, showLeft] = useState(false);
+  const [right, showRight] = useState(!compact);
+  const [tab, setTab] = useState<RightTab>("palette");
+  const [zoom, setZoom] = useState(1);
+  const dismiss = () => { showLeft(false); showRight(false); };
+  const reveal = () => { setZen(false); showRight(true); showLeft(false); };
+  useEffect(() => { showLeft(false); showRight(!compact); }, [compact]);
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.querySelector("dialog[open]")) {
+        setCanvas({ focus: false });
+        if (compact) dismiss();
+      }
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [compact]);
   const units = useUnits();
   const lang = i18n.resolvedLanguage;
   const { doc, dispatch, undo, redo, readOnly: shared } = useFlowsheet();
@@ -73,7 +103,9 @@ function FlowsheetEditor() {
   const closeSettings = useCallback(() => setSettings(null), [setSettings]);
   // Several units selected together, to copy, move or delete; the side panel shows one unit only.
   const [group, setGroup] = useState<string[]>([]);
+  const localPick = useRef<string | null>(null);
   const select = useCallback((ids: string[]) => {
+    localPick.current = ids.length === 1 ? ids[0] : null;
     setGroup(ids.length > 1 ? ids : []);
     setSelection(ids.length === 1 ? { kind: "unit", id: ids[0] } : null);
   }, [setSelection]);
@@ -173,10 +205,11 @@ function FlowsheetEditor() {
       }
       // The palette names a subtype as `type.subtype`.
       const [type, symbol] = unitType.split(".");
-      dispatch({ type: "add_unit", unitType: type, symbol, x: Math.round(pos.x), y: Math.round(pos.y), ...link });
+      const at = (v: number) => (snap ? Math.round(v / 16) * 16 : Math.round(v));
+      dispatch({ type: "add_unit", unitType: type, symbol, x: at(pos.x), y: at(pos.y), ...link });
       return nextId(unitDef(type)?.prefix ?? "U", doc.units.map((u) => u.id));
     },
-    [dispatch, doc.units, flow],
+    [dispatch, doc.units, flow, snap],
   );
 
   const onDrop = (e: DragEvent) => {
@@ -318,13 +351,110 @@ function FlowsheetEditor() {
     ]);
   };
 
+  // An opened design goal shows its description, which is in the properties.
+  const goal = goalFor(doc)?.id;
+  useEffect(() => { if (goal) setTab("properties"); }, [goal]);
+  useEffect(() => {
+    setTab(selection ? "properties" : "palette");
+    if (selection && (selection.kind !== "unit" || selection.id !== localPick.current)) reveal();
+    localPick.current = null;
+  }, [selection]);
+  const inspect = (id: string) => {
+    reveal();
+    select([id]);
+  };
+
+  const fit = () => { void flow.fitView({ padding: 0.16, maxZoom: 1.3 }); };
+  // Another process, or a return to this view, is shown whole once its units have been measured.
+  const measured = nodes.length === doc.units.length && nodes.every((n, i) => n.id === doc.units[i].id && n.measured?.width);
+  const fitted = useRef<string | null>(null);
+  useEffect(() => {
+    if (!measured || fitted.current === doc.name || !nodes.length) return;
+    fitted.current = doc.name;
+    void flow.fitView({ maxZoom: 1, padding: 0.12 });
+  }, [measured, nodes.length, doc.name, flow]);
+  const autoLayout = () => {
+    if (readOnly) return;
+    const points = arrange(doc);
+    for (const point of points) dispatch({ type: "move_unit", ...point });
+    const width = Math.max(...points.map(p => p.x)) + 160;
+    const height = Math.max(...points.map(p => p.y)) + 160;
+    void flow.fitBounds({ x: 0, y: 0, width, height }, { padding: 0.08 });
+  };
+  const toggleLeft = () => {
+    setZen(false);
+    if (compact) { showLeft(!left); showRight(false); } else setWorkspace({ navOpen: zen || !navOpen });
+  };
+  const toggleRight = () => { setZen(false); showRight(!right || zen); showLeft(false); };
   const empty = useMemo(() => doc.units.length === 0, [doc.units.length]);
 
+  // The ribbon sits above every view, so it reaches the drawing through this record.
+  const selected = selection?.kind === "unit" ? [selection.id] : group;
+  const openSelected = (tab?: SettingsTab) => { if (selection) open(selection.kind, selection.id, tab); };
+  const latest = useRef<CanvasActions>(null!);
+  latest.current = {
+    selected, canPaste: !!clipboard, sideOpen: right,
+    settings: () => openSelected(), results: () => openSelected("results"), drawing: () => openSelected("drawing"),
+    copy: () => { copy(selected); publish(); }, paste: pasteClipboard, duplicate: () => duplicate(selected),
+    remove: () => {
+      if (selection?.kind === "stream") { dispatch({ type: "remove_stream", id: selection.id }); setSelection(null); } else remove(selected);
+    },
+    arrange: autoLayout, fit, toggleSide: toggleRight, toggleFocus: () => setZen(!zen),
+  };
+  const publish = () => {
+    const call = (name: Exclude<keyof CanvasActions, "selected" | "canPaste" | "sideOpen">) => () => latest.current[name]();
+    setCanvas({ actions: {
+      selected: latest.current.selected, canPaste: !!clipboard, sideOpen: latest.current.sideOpen,
+      settings: call("settings"), results: call("results"), drawing: call("drawing"), copy: call("copy"), paste: call("paste"),
+      duplicate: call("duplicate"), remove: call("remove"), arrange: call("arrange"), fit: call("fit"),
+      toggleSide: call("toggleSide"), toggleFocus: call("toggleFocus"),
+    } });
+  };
+  useEffect(publish, [selected.join(), right]);
+  useEffect(() => () => setCanvas({ actions: null, focus: false }), []);
+
   return (
-    <div className="flex h-full min-h-0">
+    <div className="studio flex h-full min-h-0" data-focus={zen}
+      style={{ "--opd-sidepanel-w": rightWidth + "px" } as React.CSSProperties}>
       <h1 className="sr-only">{t("pages.flowsheet.title")}</h1>
-      <LeftPanel issues={issues} onAdd={(type) => addUnit(type)} readOnly={readOnly} />
-      <div className="flex min-w-0 flex-1 flex-col">
+      {compact && (left || right) && !zen && <button className="drawer-mask" aria-label={t("studio.close")} onClick={dismiss}>
+        <X size={21} className={left ? "absolute right-2 top-3" : "absolute left-2 top-3"} />
+      </button>}
+      {compact && left && !zen && (
+        <aside aria-label={t("explorer.title")} className="nav-drawer overflow-y-auto bg-surface"><Explorer issues={issues} /></aside>
+      )}
+      <div className="relative flex min-w-0 flex-1 flex-col">
+      <div className="drawing-bar" role="group" aria-label={t("studio.tools")}>
+        {compact && <button aria-label={t("studio.left")} title={t("studio.left")} aria-pressed={left && !zen} onClick={toggleLeft}><PanelLeft size={16} /></button>}
+        <QuickFind commands={[
+          { label: t("studio.fit"), run: fit },
+          { label: t("studio.focus"), run: () => setZen(!zen) },
+          { label: t("studio.left"), run: toggleLeft },
+          { label: t("studio.right"), run: toggleRight },
+          ...(!readOnly && !empty ? [{ label: t("studio.arrange"), run: autoLayout }] : []),
+          { label: t("studio.reset"), run: () => {
+            const { colors, symbolStyle, ...layout } = DEFAULT_WORKSPACE;
+            setWorkspace(layout); setZen(false); showLeft(false); showRight(!compact);
+          } },
+          ...STEPS.map(step => ({ label: t(`steps.${step}`), run: () => { location.hash = "/" + step; } })),
+          ...doc.units.map(u => ({ label: [u.id, u.label, t(`units.${u.type}`)].filter(Boolean).join(" · "), run: () => {
+            inspect(u.id);
+            void flow.fitView({ nodes: [{ id: u.id }], maxZoom: 1 });
+          } })),
+          ...doc.streams.map(s => ({ label: s.id + " · " + s.from.unit + " → " + s.to.unit, run: () => {
+            reveal(); setSelection({ kind: "stream", id: s.id });
+          } })),
+        ]} />
+        <div className="min-w-0 flex-1 overflow-hidden">
+          <span className="truncate px-2 text-xs text-muted">{t("equipmentActions.hint")}</span>
+        </div>
+        {!readOnly && !empty && <button aria-label={t("studio.arrange")} title={t("studio.arrange")} onClick={autoLayout}><Network size={16} /></button>}
+        <button className="num" aria-label={t("studio.fit")} title={t("studio.fit")} onClick={fit}>{Math.round(zoom * 100)}%</button>
+        <button title={t("studio.focus")} aria-label={t("studio.focus")} aria-pressed={zen} onClick={() => setZen(!zen)}>
+          {zen ? <X size={16} /> : <Maximize2 size={16} />}
+        </button>
+        <button title={t("studio.right")} aria-label={t("studio.right")} aria-pressed={right && !zen} onClick={toggleRight}><PanelRight size={16} /></button>
+      </div>
       <div
         ref={wrapper}
         aria-label={t("flowsheet.canvas_label")}
@@ -361,29 +491,35 @@ function FlowsheetEditor() {
             select(!(e.ctrlKey || e.metaKey) ? [node.id]
               : before.includes(node.id) ? before.filter((id) => id !== node.id) : [...before, node.id]);
           }}
-          onEdgeClick={(_, edge) => setSelection({ kind: "stream", id: edge.id })}
           onNodeDoubleClick={(_, node) => open("unit", node.id)}
           onEdgeDoubleClick={(_, edge) => open("stream", edge.id)}
           onNodeContextMenu={(e, node) => unitMenu(e, node.id)}
           onEdgeContextMenu={(e, edge) => streamMenu(e, edge.id)}
           onPaneContextMenu={(e) => canvasMenu(e as MouseEvent)}
           zoomOnDoubleClick={false}
+          onEdgeClick={(_, edge) => { reveal(); setSelection({ kind: "stream", id: edge.id }); }}
+          snapToGrid={snap}
+          snapGrid={[16, 16]}
+          onSelectionEnd={() => {
+            const ids = flow.getNodes().filter(n => n.selected).map(n => n.id);
+            select(ids);
+          }}
+          onViewportChange={viewport => setZoom(viewport.zoom)}
           onPaneClick={() => select([])}
           deleteKeyCode={readOnly ? null : DELETE_KEYS}
           nodesDraggable={!shared}
           nodesConnectable={!readOnly}
-          fitView
-          fitViewOptions={{ maxZoom: 1, padding: 0.12 }}
-          minZoom={0.3}
+          minZoom={0.05}
           maxZoom={2}
           proOptions={{ hideAttribution: false }}
         >
           {grid && <Background gap={16} size={1} color="var(--opd-border-strong)" />}
           <Controls showInteractive={false} />
+          {map && !empty && <MiniMap pannable zoomable ariaLabel={t("studio.map")} nodeColor="var(--opd-accent)" />}
         </ReactFlow>
         {!empty && <TitleBlock solved={!!results} />}
         {empty && (
-          <div className="pointer-events-none absolute inset-x-0 top-[12%] mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted">
+          <div className="absolute inset-x-0 top-0 bottom-0 overflow-auto pt-[6%] pb-12 mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted">
             {doc.components.length === 0 && (
               <a href="#/components" className="pointer-events-auto font-medium text-accent hover:underline">
                 {t("flowsheet.start_components")}
@@ -394,9 +530,14 @@ function FlowsheetEditor() {
           </div>
         )}
       </div>
-      {!empty && <Dock issues={issues} />}
+      {!zen && !empty && <Dock issues={issues} />}
       </div>
-      <SidePanel selection={selection} issues={issues} onDeleted={() => select([])} />
+      {right && !zen && <>
+        {!compact && <PanelGrip side="right" />}
+        <RightPanel tab={tab} onTab={setTab} readOnly={readOnly} onAdd={(type) => { addUnit(type); if (compact) dismiss(); }}>
+          <SidePanel selection={selection} issues={issues} onDeleted={() => { select([]); if (compact) dismiss(); }} />
+        </RightPanel>
+      </>}
       {menu && <ContextMenu menu={menu} onClose={closeMenu} />}
       {settings && <SettingsWindow target={settings} issues={issues} onClose={closeSettings} onTab={(tab) => setSettings({ ...settings, tab })} />}
     </div>

@@ -40,7 +40,28 @@ export interface BinaryParameterRow {
   source: "database" | "missing" | "user" | "literature" | "regression" | "default";
 }
 
+/** Calculations of `opd_engine.runtime` that take a request beside the document. */
+export type Calculation = "diagram" | "hydraulics" | "evaporator";
+
+export interface Column { unit: string; values: (number | null)[] }
+export type Values = Record<string, { value: number; unit: string }>;
+
+/** Every calculation answers with `ok` and `issues`; the other parts depend on it. */
+export interface AnalysisResult {
+  ok: boolean;
+  issues: EngineIssue[];
+  columns?: Record<string, Column>;
+  values?: Values;
+  azeotropes?: Values[];
+  curves?: { kind: "curve" | "boundary"; columns: Record<string, Column> }[];
+  singular_points?: { composition: Values; temperature: { value: number; unit: string };
+    type: "stable_node" | "unstable_node" | "saddle"; azeotrope: boolean; liquid_phases: number }[];
+  boiling_tie_lines?: Record<string, Column>[];
+  effects?: Record<string, number | { value: number; unit: string }>[];
+}
+
 export interface Engine {
+  calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult;
   simulate(doc: unknown): EngineResult;
   /** k_ij per component pair and its source (reads only `components` and `thermo`). */
   binaryParameters(doc: unknown): BinaryParameterRow[];
@@ -99,6 +120,9 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       simulate: runtime.simulate_json as (doc: string) => string,
       binaryParameters: runtime.binary_parameters_json as (doc: string) => string,
       validate: runtime.validate_json as (doc: string) => string,
+      diagram: runtime.diagram_json as (doc: string, request: string) => string,
+      hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
+      evaporator: runtime.evaporator_json as (request: string) => string,
     };
   });
   if (options.warmup !== undefined) {
@@ -116,6 +140,10 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     validate(doc: unknown): EngineIssue[] {
       return JSON.parse(api.validate(JSON.stringify(doc))) as EngineIssue[];
+    },
+    calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
+      const body = JSON.stringify(request);
+      return JSON.parse(name === "evaporator" ? api.evaporator(body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     binaryParameters(doc: unknown): BinaryParameterRow[] {
       return JSON.parse(api.binaryParameters(JSON.stringify(doc))) as BinaryParameterRow[];

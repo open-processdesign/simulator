@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Trash2 } from "lucide-react";
+import { Trash2, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { QuantityField } from "@/components/QuantityField";
 import type { EngineIssue } from "@/engine/bootstrap";
@@ -47,9 +47,9 @@ export function SidePanel({ selection, issues, onDeleted }: {
   const showResults = hasResults && (calculated || sideTab === "results");
 
   return (
-    <aside
+    <aside data-inspector tabIndex={-1}
       aria-label={unit ? `${t("flowsheet.unit")} ${unit.id}` : stream ? `${t("flowsheet.stream")} ${stream.id}` : t("flowsheet.unit")}
-      className="flex w-[var(--opd-sidepanel-w)] shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-surface-muted p-4"
+      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto bg-surface-muted p-4"
     >
       {(unit || stream) && <PanelHeader unit={unit} stream={stream} onDeleted={onDeleted} />}
       {inWindow ? <p className="text-sm text-muted">{t("settings.in_window")}</p> : <>
@@ -74,7 +74,17 @@ export function SidePanel({ selection, issues, onDeleted }: {
       ) : (
         <>
           {goal && <GoalCard goal={goal} doc={doc} />}
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <SlidersHorizontal size={16} className="text-accent" />{t("studio.right")}
+          </div>
           <p className="text-sm text-muted">{t("flowsheet.panel_empty")}</p>
+          <dl className="rounded-lg border border-border bg-surface px-3 text-xs">
+            {([["components", doc.components.length], ["thermo", doc.thermo.package], ["flowsheet", doc.units.length]] as const)
+              .map(([key, value]) => <div key={key} className="flex justify-between border-b border-border py-3 last:border-none">
+                <dt>{key === "flowsheet" ? t("flowsheet.palette") : t(`steps.${key}`)}</dt>
+                <dd className="num font-medium">{value}</dd>
+              </div>)}
+          </dl>
         </>
       )}
       </fieldset>

@@ -986,3 +986,9 @@ Template:
 - Done: `economics.after_tax`: tax with three loss rules, gain on sale and a loan, seen by the project and by the owners (D135). Engine only.
 - Tests: Every column by hand, loss rules, loans with equal principal and annuity, equity and project NPV equal at the after-tax interest rate, bad input.
 - Next / blockers: T248 and T249. T245 and T247 wait for T307.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T248
+
+- Done: `economics.minimum_price`: the constant price that reaches a target return, before tax, for the project or for the owners. Engine only.
+- Tests: By hand before and after tax with a carried loss, equity with a loan, agreement with the IRR of T242, prices that cannot be reached, bad input.
+- Next / blockers: T249. A screen is needed for T241–T248.

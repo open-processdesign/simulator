@@ -508,3 +508,126 @@ def after_tax(request: dict) -> dict:
     except _InputError as exc:
         return {"ok": False, "years": [], "project": None, "equity": None, "issues": [asdict(exc.issue)]}
     return {"ok": True, "currency": currency, "years": years, "project": project, "equity": equity, "issues": []}
+
+
+def minimum_price(request: dict) -> dict:
+    """Return the minimum price held constant over the project life in constant money.
+
+    The target rate is therefore a real rate without inflation. After tax it must
+    not be negative: with carried losses the NPV could then fall as the price rises.
+    """
+    result = {"ok": False, "price": None, "annual_revenue": None, "npv": None, "issues": []}
+    price_fields = {"quantity", "quantity_unit", "byproduct_revenue", "target_rate", "view"}
+    try:
+        if not isinstance(request, dict):
+            raise _InputError("invalid_option", target="economics", option="request")
+        view = request.get("view", "before_tax")
+        if not isinstance(view, str) or view not in ("before_tax", "project", "equity"):
+            raise _InputError("invalid_option", target="economics", option="view")
+        allowed = price_fields | _DEFAULTS.keys() | {"fixed_capital", "operating_years"}
+        if view != "before_tax":
+            allowed |= {"tax_rate", "losses", "depreciation", "financing"}
+        _check_fields(request, "request", allowed)
+        quantity = _number(request.get("quantity"), "quantity")
+        rate = _number(request.get("target_rate"), "target_rate", -1)
+        if quantity == 0:
+            raise _out_of_range("quantity", 0)
+        if rate == -1:
+            raise _out_of_range("target_rate", -1)
+        if view != "before_tax" and rate < 0:
+            raise _out_of_range("target_rate", 0)
+        unit = request.get("quantity_unit", "kg")
+        if not isinstance(unit, str) or not unit:
+            raise _InputError("invalid_option", target="economics", option="quantity_unit")
+        byproduct = _number(request.get("byproduct_revenue", 0), "byproduct_revenue")
+        inputs = {key: value for key, value in request.items() if key not in price_fields}
+        inputs["discount_rate"] = rate
+
+        def evaluate(revenue: float) -> tuple[dict, float]:
+            data = {**inputs, "annual_revenue": revenue}
+            if view == "before_tax":
+                table = _calculate(data)
+                return table, table["npv"]["value"]
+            table = after_tax(data)
+            if not table["ok"]:
+                issue = table["issues"][0]
+                raise _InputError(issue["code"], **issue["params"])
+            return table, table[view]["npv"]["value"]
+
+        table, npv = evaluate(byproduct)
+        currency = table["currency"]
+        price_unit = f"{currency}/{unit}"
+        price = 0.0
+        revenue = byproduct
+        if npv < 0:
+            rows = table["years"]
+            if view == "before_tax":
+                fractions = [row["production"] for row in rows]
+                factors = [row["discount_factor"] for row in rows]
+            else:
+                ramp = inputs.get("production", [])
+                operating_years = inputs["operating_years"]
+                fractions = [0.0] * (len(rows) - operating_years) + ramp + [1.0] * (operating_years - len(ramp))
+                factors = [1.0 / (1.0 + rate) ** row["year"] for row in rows]
+            tax_rate = inputs.get("tax_rate", 0)
+            losses = inputs.get("losses", "carry_forward")
+            if not any(fractions) or (tax_rate == 1 and losses == "immediate"):
+                return {**result, "ok": True, "price": _measure(None, price_unit, "not_reached")}
+            slope = _sum((fraction * factor for fraction, factor in zip(fractions, factors)), "annual_revenue")
+            if slope == 0:
+                raise _out_of_range("annual_revenue", 0)
+
+            if view == "before_tax":
+                revenue = byproduct - npv / slope
+            else:
+                incomes = [row[f"{view}_taxable_income"] for row in rows]
+                low = byproduct
+                high = None
+                if tax_rate == 1:
+                    # Beyond this revenue each producing year absorbs even the
+                    # sum of all baseline losses. NPV then stays constant.
+                    loss = _sum((-min(0.0, income) for income in incomes), "annual_revenue")
+                    increment = loss / min(filter(None, fractions))
+                    candidate = max(low, byproduct + increment)
+                    if candidate == byproduct or evaluate(candidate)[1] < 0:
+                        return {**result, "ok": True, "price": _measure(None, price_unit, "not_reached")}
+                    high = candidate
+
+                if high is None:
+                    step = max(-npv / slope, math.ulp(low))
+                    for _ in range(57):
+                        high = low + step
+                        if evaluate(high)[1] >= 0:
+                            break
+                        low = high
+                        step *= 2
+                    else:
+                        raise _out_of_range("annual_revenue", 0)
+                while high - low > 1e-10 * high:
+                    middle = low + (high - low) / 2
+                    if middle == low or middle == high:
+                        break
+                    if evaluate(middle)[1] < 0:
+                        low = middle
+                    else:
+                        high = middle
+                revenue = high
+
+            def at_price(revenue: float) -> tuple[float, float, float]:
+                price = _number((revenue - byproduct) / quantity, "price")
+                actual = byproduct + price * quantity
+                if actual < revenue:
+                    price = _number(math.nextafter(price, math.inf), "price")
+                    actual = byproduct + price * quantity
+                return price, actual, evaluate(actual)[1]
+
+            price, revenue, npv = at_price(revenue)
+            if view == "before_tax" and npv < 0:
+                price, revenue, npv = at_price(math.nextafter(revenue - npv / slope, math.inf))
+            if npv < 0:
+                raise _out_of_range("price", 0)
+
+        return {"ok": True, "price": _measure(price, price_unit), "issues": [],
+                "annual_revenue": {"value": revenue, "unit": currency}, "npv": {"value": npv, "unit": currency}}
+    except _InputError as exc:
+        return {**result, "issues": [asdict(exc.issue)]}

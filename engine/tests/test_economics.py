@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from opd_engine.economics import after_tax, cash_flow, depreciation, profitability
+from opd_engine.economics import after_tax, cash_flow, depreciation, minimum_price, profitability
 
 
 _BROWSER = {"fixed_capital": 250_000, "annual_revenue": 120_000, "variable_opex": 20_000,
@@ -517,4 +517,113 @@ def test_after_tax_bad_input(changes, code, field):
     result = after_tax({**_TAX, **changes})
     assert result["ok"] is False and result["years"] == []
     assert result["project"] is None and result["equity"] is None
+    check_issue(result, code, field)
+
+
+_PRICE = {"fixed_capital": 100, "operating_years": 2, "quantity": 20, "target_rate": 0.25}
+_PROJECT_PRICE = {**_PRICE, "view": "project", "tax_rate": 0.25, "depreciation": {"life": 2}}
+
+
+def test_minimum_price_before_tax_by_hand_and_irr():
+    base = {"fixed_capital": 100, "operating_years": 2, "fixed_opex": 10,
+            "variable_opex": 20, "production": [0.5], "currency": "TRY"}
+    result = minimum_price({**base, "quantity": 20, "quantity_unit": "t",
+                            "byproduct_revenue": 30, "target_rate": 0.25})
+    # For full-production revenue R, NPV = -100 + (0.5*(R-20)-10)*0.8
+    # + (R-20-10)*0.64 = 1.04*(R-20) - 114.4. Thus R = 130 and price = (130-30)/20.
+    assert result["ok"] and result["issues"] == []
+    assert result["price"] == {"value": pytest.approx(5), "unit": "TRY/t", "status": "ok"}
+    assert result["annual_revenue"] == {"value": pytest.approx(130), "unit": "TRY"}
+    assert result["npv"] == {"value": pytest.approx(0, abs=1e-10), "unit": "TRY"}
+    metrics = profitability({**base, "annual_revenue": result["annual_revenue"]["value"], "discount_rate": 0.25})
+    assert metrics["irr"]["value"] == pytest.approx(0.25, abs=1e-11)
+    assert json.loads(json.dumps(result, allow_nan=False)) == result
+
+
+def test_minimum_price_immediate_losses_by_hand():
+    result = minimum_price({**_PROJECT_PRICE, "fixed_opex": 20, "production": [0.5], "losses": "immediate"})
+    # Depreciation is 50 a year. Taxable incomes are 0.5*R-70 and R-70.
+    # The first is negative at the root and gives a same-year refund. Cash flows
+    # after 25% tax are 0.375*R-2.5 and 0.75*R-2.5. NPV = 0.78*R - 103.6.
+    expected = 103.6 / 0.78
+    assert result["ok"] and result["issues"] == []
+    assert result["price"] == {"value": pytest.approx(expected / 20, rel=1e-10), "unit": "USD/kg", "status": "ok"}
+    assert result["annual_revenue"]["value"] == pytest.approx(expected, rel=1e-10)
+    assert 0 <= result["npv"]["value"] < 1e-8
+
+
+def test_minimum_price_carry_forward_by_hand():
+    result = minimum_price({**_PROJECT_PRICE, "fixed_opex": 20, "production": [0.4], "losses": "carry_forward"})
+    # For 100 < R < 175, year 1 carries forward its loss of 70-0.4*R.
+    # Year 2 pays 25% of (R-70) - (70-0.4*R). NPV = -100
+    # + 0.8*(0.4*R-20) + 0.64*(R-20-0.25*(1.4*R-140)) = 0.736*R - 106.4.
+    expected = 106.4 / 0.736
+    assert result["ok"] and result["issues"] == []
+    assert result["price"]["value"] == pytest.approx(expected / 20, rel=1e-10)
+    assert result["annual_revenue"]["value"] == pytest.approx(expected, rel=1e-10)
+    assert 0 <= result["npv"]["value"] < 1e-8
+
+
+def test_minimum_price_equity_with_loan():
+    base = {"fixed_capital": 100, "operating_years": 2, "tax_rate": 0.25,
+            "depreciation": {"life": 2}, "financing": {**_LOAN, "repayment": "equal_principal"}}
+    result = minimum_price({**base, "view": "equity", "quantity": 20, "target_rate": 0.25})
+    # The 80 draw leaves an initial equity cost of 20. Repay 40 twice, with
+    # interest of 8 and 4. At the root, positive taxable income in both years
+    # gives cash flows 0.75*R-33.5 and 0.75*R-30.5. NPV = 1.08*R - 66.32.
+    assert result["ok"] and result["issues"] == []
+    price = result["price"]["value"]
+    assert price == pytest.approx(66.32 / 1.08 / 20, rel=1e-10)
+    at_price = after_tax({**base, "annual_revenue": price * 20, "discount_rate": 0.25})
+    below_price = after_tax({**base, "annual_revenue": price * 20 * (1 - 1e-8), "discount_rate": 0.25})
+    assert at_price["equity"]["npv"] == result["npv"]
+    assert 0 <= result["npv"]["value"] < 1e-8
+    assert below_price["equity"]["npv"]["value"] < 0
+
+
+def test_minimum_price_zero():
+    result = minimum_price({**_PRICE, "byproduct_revenue": 80})
+    # The by-product alone yields -100 + 80*(0.8+0.64) = 15.2.
+    assert result == {"ok": True, "price": {"value": 0, "unit": "USD/kg", "status": "ok"},
+                      "annual_revenue": {"value": 80, "unit": "USD"},
+                      "npv": {"value": pytest.approx(15.2), "unit": "USD"}, "issues": []}
+
+
+@pytest.mark.parametrize("changes", [
+    {"production": [0, 0]},
+    {"view": "project", "tax_rate": 1, "depreciation": {"life": 2}},
+])
+def test_minimum_price_not_reached(changes):
+    # No production leaves NPV at -100. At 100% tax the yearly receipts cannot
+    # exceed the 50 depreciation charge, so NPV cannot reach zero at 25%.
+    result = minimum_price({**_PRICE, **changes})
+    assert result == {"ok": True, "price": {"value": None, "unit": "USD/kg", "status": "not_reached"},
+                      "annual_revenue": None, "npv": None, "issues": []}
+    assert json.loads(json.dumps(result, allow_nan=False)) == result
+
+
+@pytest.mark.parametrize("data,code,field", [
+    (None, "invalid_option", "request"),
+    ({}, "out_of_range", "quantity"),
+    ({**_PRICE, "quantity": 0}, "out_of_range", "quantity"),
+    ({**_PRICE, "quantity": True}, "out_of_range", "quantity"),
+    ({**_PRICE, "target_rate": -1}, "out_of_range", "target_rate"),
+    ({**_PRICE, "target_rate": float("nan")}, "out_of_range", "target_rate"),
+    ({**_PRICE, "byproduct_revenue": -1}, "out_of_range", "byproduct_revenue"),
+    ({**_PRICE, "quantity_unit": ""}, "invalid_option", "quantity_unit"),
+    ({**_PRICE, "view": []}, "invalid_option", "view"),
+    ({**_PRICE, "tax_rate": 0}, "invalid_option", "tax_rate"),
+    ({**_PRICE, "losses": "none"}, "invalid_option", "losses"),
+    ({**_PRICE, "depreciation": {"life": 2}}, "invalid_option", "depreciation"),
+    ({**_PRICE, "financing": None}, "invalid_option", "financing"),
+    ({**_PROJECT_PRICE, "target_rate": -0.1}, "out_of_range", "target_rate"),
+    ({**_PROJECT_PRICE, "discount_rate": 0}, "invalid_option", "discount_rate"),
+    ({**_PROJECT_PRICE, "equity_discount_rate": 0}, "invalid_option", "equity_discount_rate"),
+    ({**_PROJECT_PRICE, "annual_revenue": 0}, "invalid_option", "annual_revenue"),
+    ({**_PROJECT_PRICE, "depreciation": {"life": 0}}, "out_of_range", "life"),
+])
+def test_minimum_price_bad_input(data, code, field):
+    result = minimum_price(data)
+    assert result["ok"] is False
+    assert result["price"] is result["annual_revenue"] is result["npv"] is None
     check_issue(result, code, field)

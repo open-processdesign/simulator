@@ -51,7 +51,7 @@ export interface OwnComponentRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety";
+export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty";
 
 /** `label` is set for columns whose name is not one of the engine's own. */
 export interface Column { unit: string; values: (number | null)[]; label?: string }
@@ -68,6 +68,11 @@ export interface EquipmentCost {
   purchase_cost: Quantity; bare_module_cost: Quantity;
 }
 
+/** Spread of one result over the samples; one rank correlation per uncertain input. */
+export interface SpreadStatistics {
+  unit: string; mean: number; deviation: number; low: number; median: number; high: number; correlation: (number | null)[];
+}
+
 /** Every calculation answers with `ok` and `issues`; the other parts depend on it. */
 export interface AnalysisResult {
   ok: boolean;
@@ -75,6 +80,7 @@ export interface AnalysisResult {
   columns?: Record<string, Column>;
   values?: Values;
   azeotropes?: Values[];
+  statistics?: SpreadStatistics[];
   valve?: { letter: string; count: number; critical: boolean | null };
   roof?: "fixed" | "floating" | "pressure";
   /** Light component of a McCabe–Thiele diagram. */
@@ -173,6 +179,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
       utilities: runtime.utilities_json as (doc: string, request: string) => string,
       costing: runtime.costing_json as (doc: string, request: string) => string,
+      uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       safety: runtime.safety_json as (doc: string, request: string) => string,
       batch: runtime.batch_json as (doc: string, request: string) => string,
       regress: runtime.regress_json as (doc: string, request: string) => string,

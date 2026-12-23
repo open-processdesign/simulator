@@ -330,6 +330,18 @@ def footprint_json(doc_json: str, request_json: str) -> str:
     return json.dumps(footprint(json.loads(doc_json), json.loads(request_json)))
 
 
+def reconcile(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Reconciled measurements with gross error tests (see reconcile.py)."""
+    from . import reconcile as module
+
+    result = module.reconcile(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def reconcile_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(reconcile(json.loads(doc_json), json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module

@@ -68,6 +68,7 @@ export type Calculation =
   | "networks"
   | "uncertainty"
   | "footprint"
+  | "reconcile"
   | "dynamics"
   | "heat_equipment"
   | "separation"
@@ -116,6 +117,9 @@ export interface PipeSize { nps: number; inner: number; outer: number; wall: num
 /** Every calculation answers with `ok` and `issues`; the other parts depend on it. */
 export type CashFlowYear = { year: number; phase: "construction" | "operation" } & Record<"production" | "revenue" | "variable_opex" | "fixed_opex" | "fixed_capital"
   | "land" | "working_capital" | "net_cash_flow" | "discount_factor" | "discounted_cash_flow" | "cumulative_cash_flow" | "cumulative_discounted_cash_flow", number>;
+
+export type ReconciledValue = { kind: "stream" | "unit"; id: string; measured: Quantity; sigma: Quantity; reconciled: Quantity; adjustment: Quantity;
+  reconciled_sigma: Quantity; z: Quantity; redundant: boolean; suspect: boolean };
 
 export interface AnalysisResult {
   ok: boolean;
@@ -172,6 +176,8 @@ export interface AnalysisResult {
   catalogue?: Record<string, { kind: "heating" | "cooling" | "power"; price: Quantity }>;
   equipment?: EquipmentCost[];
   totals?: Values;
+  /** Reconciled measurements and estimates of the unmeasured flows and duties (T292). */
+  reconciliation?: { measured: ReconciledValue[]; unmeasured: { kind: "stream" | "unit"; id: string; estimate: { value: number | null; unit: string }; observable: boolean }[] };
   /** Carbon footprint: where it comes from and how the products share it. */
   sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
   products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
@@ -270,6 +276,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
       dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
+      reconcile: runtime.reconcile_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,

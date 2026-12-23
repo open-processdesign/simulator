@@ -456,3 +456,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The economic diameter compares every steel size of one schedule: pumping energy plus the installed pipe cost C_ref·(D/D_ref)ⁿ annualized with the capital recovery factor. No cost values are built in, because they depend on material, place and year; the user enters them. If the cheapest size is at the end of the schedule, a warning says that the optimum may lie outside.
 
 — Claude, 23 Dec 2026
+
+**D162 · 2026-12-23 · Data reconciliation (T292).** A Data reconciliation tool in the Reliability group (`reconcile.py`):
+- Variables are stream mass flows and the heat plus work each unit takes in. Every unit other than feeds and products gives a mass balance and, optionally, an energy balance with each stream's enthalpy per kg held at the last run, which keeps the problem linear. A unit with neither duty nor power in the run is adiabatic.
+- Weighted least squares with unmeasured variables by Crowe's projection; reconciled values, their standard deviations, the global χ² test and the measurement test (Narasimhan and Jordache, 2000). Redundancy of measurements and observability of unmeasured variables are reported.
+- Component balances and nonlinear (bilinear) reconciliation are not done.
+
+— Claude, 23 Dec 2026

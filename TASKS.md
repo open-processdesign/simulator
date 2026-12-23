@@ -131,7 +131,9 @@ Visual redesign tasks are kept separately, from T160.
 | T140B | **Mass-basis feeds.** Enter mass flow and mass fractions in the feed panel; choose which stream table rows to show. After the T161–T165 workspace redesign, which changes the same panel. | T140A | todo |
 | T141 | **Study editor.** Set up Set, Adjust and sensitivity (T114) in the app instead of the file; sensitivity chart and CSV export. Also correct the outdated three-phase flash warning on the Thermodynamics view. | T114 | todo |
 | T142 | **Canvas editing.** Undo/redo, copy/paste/duplicate with the usual shortcuts, and automatic layout. | T104 | todo |
-| T143 | **Phase diagrams.** T-xy, P-xy and x-y for a pair, P–T envelope for a stream, and pure-component properties against temperature, with a table view. Check against published VLE data. | – | todo |
+| T143 | **Phase diagrams.** Split into T143A and T143B. | – | wip (Claude) |
+| T143A | **Diagram calculations.** T-x-y, P-x-y with azeotropes, P–T envelope with the critical point, and pure-component properties against temperature, as an engine call. | – | done (Claude) |
+| T143B | **Diagram view.** Plots, table view and CSV export in the app. New view, so it needs the maintainer's approval. | T143A | todo |
 | T144 | **McCabe–Thiele view.** Equilibrium curve, operating lines, q-line and stages for a solved binary column. | T143 | todo |
 | T145 | **Component splitter and yield reactor.** Split into T145A and T145B. | – | wip (Claude) |
 | T145A | **Engine models.** Splitter by component recovery; reactor by specified mass yields with an elemental balance check. | – | done (Claude) |

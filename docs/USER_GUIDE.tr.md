@@ -38,25 +38,27 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 Komut çubuğundaki **Sonraki giriş** sizi sıradaki eksik girişe götürür; şemanın altındaki **Mesajlar** sekmesi hepsini listeler. **Çalıştır**'a basın: akış şeması açık kalır, sonuçlar altındaki panelde görünür. Akımların yanında hangi değerlerin yazacağını **Görünüm** sekmesinin *Şemada göster* bölümünden seçin.
 
 ## 5. Sonuçlar
-- Akım tablosu, ünite sonuçları ve mesajlar; bir akıma veya mesaja tıklayınca tuvalde ilgili yere gider.
+- Soldaki listede bölümler var: özet, akım tablosu, ünite sonuçları, profiller, denklik kontrolü, hesap adımları, çalışmalar, ısı entegrasyonu, proje ekonomisi ve ödev. Bu çalıştırmada içeriği olmayan bölüm listede görünmez.
+- **Özet**, çözümün yakınsayıp yakınsamadığını, toplam beslemeyi, verilen ve çekilen ısıyı, işi, denklik hatalarını, tüm besleme ve ürünleri ve mesajları gösterir. Bir akıma veya mesaja tıklayınca tuvalde ilgili yere gider.
 - Akım tablosunda bileşimin altında kütle debisi, hacimsel debi, yoğunluk, entalpi, entropi, ısı kapasitesi, viskozite ve kütle kesirleri yer alır. Entalpi ve entropi, seçilen yöntemin kendi referans durumuna göredir; mutlak değerleri değil farkları karşılaştırın. Tire, özelliğin hesaplanamadığını gösterir; örneğin iki fazlı bir akımın viskozitesi.
 - **Denklik kontrolü**, tüm akım şeması ve her ünite için kütle, bileşen ve enerji denkliklerini gösterir. Hatalar sıfıra yakın olmalıdır; bir denklik kapanmazsa uyarı çıkar.
 - Kolonlar ve piston akışlı reaktörler profilleri de gösterir (grafik ve tablo).
-- **Hesabı göster**, motorun bir üniteyi nasıl çözdüğünü adım adım gösterir: denklem, kullanılan sayılar ve sonuç, ders kitabı kaynaklarıyla. Flaşta K değerlerini ve Rachford–Rice iterasyonlarını görürsünüz. Flaş, ısıtıcı/soğutucu, karıştırıcı ve ayırıcı için var (referans motor).
-- **CSV dışa aktar** sonuçları Excel için kaydeder (Türkçede `;` ve ondalık virgül).
-- **Rapor (PDF)** yazdırma penceresini bir raporla açar (proses, özellik yöntemi, motor ve sürümü, akış şeması çizimi, akım tablosu, ünite sonuçları, mesajlar); *PDF olarak kaydet*i seçin. **Rapor (Word)** aynı raporu lab veya tasarım raporunda düzenlemek için `.docx` olarak indirir. İkisi de geçerli dili ve birim setini kullanır.
+- **Hesap adımları**, motorun bir üniteyi nasıl çözdüğünü adım adım gösterir: denklem, kullanılan sayılar ve sonuç, ders kitabı kaynaklarıyla. Flaşta K değerlerini ve Rachford–Rice iterasyonlarını görürsünüz. Flaş, ısıtıcı/soğutucu, karıştırıcı ve ayırıcı için var (referans motor).
+- Komut çubuğundaki **CSV** sonuçları Excel için kaydeder (Türkçede `;` ve ondalık virgül).
+- **PDF** yazdırma penceresini bir raporla açar (proses, özellik yöntemi, motor ve sürümü, akış şeması çizimi, akım tablosu, ünite sonuçları, mesajlar); *PDF olarak kaydet*i seçin. **Word** aynı raporu lab veya tasarım raporunda düzenlemek için `.docx` olarak indirir. İkisi de geçerli dili ve birim setini kullanır.
 
 ### Ödevler (hoca modu)
 
 **Deneyin:** [flaş tamburu ödevini](assignments/flash-drum.opd.json) indirip **Dosya → Aç…** ile yükleyin ve istenen tambur sıcaklığını girin. Sonuçlar, buhar debisini ve benzen mol kesrini kontrol eder.
-- **Hocalar:** prosesi çözün, sonra Sonuçlar'ın altındaki **Ödev hazırla** bölümünü açın. Öğrencilerin bulması gereken girdileri işaretleyin (öğrenci dosyasında boş kalır; diğer tüm girdiler kilitlenir), kontrol edilecek sonuçları işaretleyin, toleransı girin (varsayılan %2) ve ödev dosyasını kaydedin ya da linkini kopyalayın. Kendi dosyanızı saklayın: ödev dosyasında beklenen değerler yoktur.
+- **Hocalar:** prosesi çözün, sonra Sonuçlar'daki **Ödev** bölümünü açın. Öğrencilerin bulması gereken girdileri işaretleyin (öğrenci dosyasında boş kalır; diğer tüm girdiler kilitlenir), kontrol edilecek sonuçları işaretleyin, toleransı girin (varsayılan %2) ve ödev dosyasını kaydedin ya da linkini kopyalayın. Kendi dosyanızı saklayın: ödev dosyasında beklenen değerler yoktur.
 - **Öğrenciler:** ödev, başlığı ve açıklamasıyla üst çubuğun altında görünür. Yalnızca açık girdiler değiştirilebilir. Çalıştır'dan sonra Sonuçlar her kontrol edilen sonucu *tolerans içinde* veya *tolerans dışında* olarak listeler, beklenen değeri asla göstermez.
 - Cevaplar dosyayı okuyan birinden gizlenir (yalnızca tuzlanmış bir karma saklanır), ama bu güvenli bir sınav aracı değildir.
 
 ## 6. Analiz
 Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu doldurun ve **Hesapla**'ya basın. Her sonucun sayıları **Tablo ve CSV** altındadır.
-- **Karışım:** ikili faz diyagramları, faz zarfı, kalıntı eğrileri, ekstraksiyon kademeleriyle sıvı–sıvı üçgeni, ölçülmüş VLE verisine ikili parametre uydurma ve ASTM D86 veya TBP eğrisinden petrol kesimleri (besleme bileşimiyle birlikte akış şemasına eklenebilir).
+- **Karışım:** ikili faz diyagramları, özellik yöntemlerinin karşılaştırılması (diyagramlar, azeotroplar ya da akımları ve ısı yükleriyle akış şemasının tamamı), faz zarfı, kalıntı eğrileri, ekstraksiyon kademeleriyle sıvı–sıvı üçgeni, ölçülmüş VLE verisine ikili parametre uydurma ve ASTM D86 veya TBP eğrisinden petrol kesimleri (besleme bileşimiyle birlikte akış şemasına eklenebilir).
 - **Ekipman:** McCabe–Thiele, raf ve dolgu hidroliği (ikisi de çözülmüş kolon ister; dolgu yüksekliği girdiğiniz HETP'den veya kütle transferinden gelir), evaporatörler, emniyet vanaları (akış veya yangın) ve depolama tankları.
+- **Hız esaslı kolon:** tek beslemeli, çözülmüş bir ayrıntılı kolonun ideal kademeleri yerine rastgele dolgu koyar ve ürünleri kütle transferinden hesaplar. Dolgu yüksekliklerini girin veya ideal kademelere karşılık gelenleri kullanmak için boş bırakın. Gerçek dolgular çoğu zaman hesaplananın yaklaşık iki katı yükseklik ister.
 - **Kesikli işlem:** kesikli reaktör ve basit kesikli damıtma.
 - **Çalışmalar:** duyarlılık, tasarım hedefleri, formüller ve optimizasyon. Akış şemasına kaydedilir ve her çalıştırmada hesaplanır. Önce akış şemasını bir kez çalıştırın; sonuçları ondan sonra seçilebilir.
 - **Belirsizlik:** girdileri belirsizlik aralıklarından seçer, akış şemasını her örnek için çözer, sonuçların yayılımını ve hangi girdinin etkili olduğunu gösterir. Akış şemanız değişmez.
@@ -65,7 +67,9 @@ Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu d
 - **Katılar:** kristalizör (verim ve kristal boyutu), filtre (alan veya süre), kesikli kurutucu (kuruma süresi) ve siklon (boyut, verim, basınç düşüşü). Yalnızca siklon çözülmüş bir gaz akımı ister; ötekiler girdiğiniz sayılarla çalışır.
 - **Elektrolit çözeltisi:** suda tuzlar, asitler ve bazlar. pH, aktiflik katsayıları, kaynama ve donma noktası ile yoğunluğu, sıcaklığa göre çözünürlüğü ve soğutma ya da buharlaştırmada çöken katıları verir. Akım şemasını kullanmaz.
 - **PID kontrol döngüsü:** prosesi kazancı, zaman sabitleri ve ölü zamanıyla tanımlayın, bir ayar kuralı seçin veya kendi değerlerinizi girin; kararlılık paylarını ve ayar noktası ya da yük basamağına yanıtı görün.
-- **Yardımcı akışkan ve maliyet:** her ısı yükü için buhar, soğutma ve elektrik, yıllık maliyet ve CO₂ ile ekipman maliyeti. Bir düğme toplamları Sonuçlar'daki proje ekonomisine aktarır. **Karbon ayak izi**, beslemeler için girdiğiniz değerleri, yardımcı akışkanları ve yakılan veya salınan çıkışları toplar; ürünün kilogramı başına verir.
+- **Dinamik akış şeması:** akımlara kap koyun, seçtiğiniz anda bir girdiyi değiştirin ve sonuçların nasıl değiştiğini görün; PI kontrolörler bir sonucu sabit tutabilir. Ünitelerin kendisi anında tepki verir.
+- **Yardımcı akışkan ve maliyet:** her ısı yükü için buhar, soğutma ve elektrik, yıllık maliyet ve CO₂ ile ekipman maliyeti. Bir düğme toplamları Sonuçlar'daki proje ekonomisine aktarır. **Yıllık nakit akışı** inşaat, devreye alma, işletme ve kapanışı izler ve net bugünkü değeri verir. **Karbon ayak izi**, beslemeler için girdiğiniz değerleri, yardımcı akışkanları ve yakılan veya salınan çıkışları toplar; ürünün kilogramı başına verir.
+- **Güvenilirlik:** Çözüm kontrolü, her ünitede hangi girdinin eksik ya da fazla olduğunu ve bir geri döngünün çözüme nasıl yaklaştığını gösterir; çözülmezse ipucu verir. Veri kalitesi hangi sayıların ölçülmüş, girilmiş, tahmin ya da eksik olduğunu ve hangilerinin verisinin sıcaklık aralığı dışında kullanıldığını listeler. Doğrulama Merkezi yayımlanmış örnekleri (ölçümler, CHEMCAD, ders kitapları, buhar tabloları) tarayıcınızda çözer ve her değerin hatasını gösterir. Bilinen farklar açıklanır.
 - **Öğrenme:** kısa dersler: tahmin et, kontrol et, karşılaştır.
 
 ## Birimler ve dil

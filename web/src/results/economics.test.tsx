@@ -57,7 +57,6 @@ it("saves assumptions and calculates economics without starting or invalidating 
   const user = userEvent.setup();
   const doc = { ...emptyFlowsheet("Study"), economics: { ...input, discount_rate: undefined } };
   renderWithApp(<><EconomicsSection /><DocProbe /></>, doc);
-  await user.click(screen.getByText("Preliminary project economics"));
   expect(screen.queryByText("Net present value")).toBeNull();
   await user.type(screen.getByRole("textbox", { name: "Annual discount rate (fraction)" }), "0.1{Enter}");
   expect(screen.getByText("Net present value")).toBeVisible();
@@ -79,7 +78,6 @@ it("costs the selected equipment in USD and stops when a selected size is outsid
     "E-1": { area: { value: 1_001, unit: "m2" } },
   };
   renderWithApp(<><EconomicsSection unitResults={unitResults} /><DocProbe /></>, doc);
-  await user.click(screen.getByText("Preliminary project economics"));
   expect(screen.queryByText("Net present value")).toBeNull();
   await user.click(screen.getByRole("checkbox", { name: /P-1/ }));
   expect(screen.getByText(/USD\s+25,860\.09/)).toBeVisible();

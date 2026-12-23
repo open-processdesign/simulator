@@ -1,0 +1,35 @@
+{
+  "id": "propane-butane-313k",
+  "order": 11,
+  "group": "vle",
+  "title": {"en": "Propane and n-butane at 313.15 K", "tr": "313,15 K'de propan ve n-bütan"},
+  "source": {
+    "kind": "experiment",
+    "text": "Seong, Yoo and Lim, J. Chem. Eng. Data 53 (2008) 2783–2786",
+    "url": "https://doi.org/10.1021/je800377b",
+    "data": "https://trc.nist.gov/ThermoML/10.1021/je800377b.html"
+  },
+  "kind": "bubble",
+  "components": [{"id": "propane", "name": "Propane", "cas": "74-98-6"}, {"id": "butane", "name": "n-Butane", "cas": "106-97-8"}],
+  "models": ["PR", "SRK"],
+  "fixed": {"temperature": {"value": 313.15, "unit": "K"}},
+  "units": {"pressure": "kPa"},
+  "tolerances": {"pressure": 0.05, "y": 0.02},
+  "points": [
+    {"x": {"propane": 0.063, "butane": 0.937}, "pressure": 429, "y": {"propane": 0.164}},
+    {"x": {"propane": 0.335, "butane": 0.665}, "pressure": 683, "y": {"propane": 0.58}},
+    {"x": {"propane": 0.54, "butane": 0.46}, "pressure": 882, "y": {"propane": 0.754}},
+    {"x": {"propane": 0.729, "butane": 0.271}, "pressure": 1077, "y": {"propane": 0.872}},
+    {"x": {"propane": 0.911, "butane": 0.089}, "pressure": 1269, "y": {"propane": 0.963}}
+  ],
+  "gaps": [
+    {
+      "model": "SRK",
+      "quantity": "y",
+      "note": {
+        "en": "One point lies just outside the limit (0.0202). The measured vapour is leaner in propane than both models say, as at 273.15 K but less.",
+        "tr": "Bir nokta sınırın hemen dışında (0,0202). Ölçülen buhar, 273,15 K'deki gibi ama daha az, iki modelin verdiğinden daha az propan içeriyor."
+      }
+    }
+  ]
+}

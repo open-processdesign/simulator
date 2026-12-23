@@ -1,0 +1,48 @@
+{
+  "id": "membrane-air",
+  "order": 60,
+  "group": "units",
+  "title": {"en": "Oxygen from air with a membrane", "tr": "Membranla havadan oksijen"},
+  "source": {"kind": "textbook", "text": "C. J. Geankoplis, Transport Processes and Unit Operations, example 13.4-1"},
+  "kind": "calculation",
+  "calculation": "separation",
+  "document": {
+    "results": {
+      "converged": true,
+      "streams": {
+        "S1": {
+          "temperature": {"value": 300, "unit": "K"},
+          "pressure": {"value": 253311.80000000002, "unit": "Pa"},
+          "vapor_fraction": {"value": 1, "unit": "1"},
+          "molar_flow": {"value": 44.6149727848666, "unit": "mol/s"},
+          "mole_fractions": {"o2": 0.209, "n2": 0.791}
+        }
+      }
+    }
+  },
+  "request": {
+    "stream": "S1",
+    "type": "membrane",
+    "flow": "mixed",
+    "stage_cut": 0.2,
+    "permeances": {"o2": 6.5874161486108105e-09, "n2": 6.58741614861081e-10},
+    "permeate_pressure": 25331.18
+  },
+  "checks": [
+    {
+      "label": {"en": "Oxygen in the permeate", "tr": "Geçen akımda oksijen"},
+      "path": "fractions.permeate.0",
+      "reference": 0.5067,
+      "unit": "1",
+      "tolerance": 0.001
+    },
+    {
+      "label": {"en": "Oxygen in the retentate", "tr": "Kalan akımda oksijen"},
+      "path": "fractions.retentate.0",
+      "reference": 0.1346,
+      "unit": "1",
+      "tolerance": 0.001
+    },
+    {"label": {"en": "Membrane area", "tr": "Membran alanı"}, "path": "values.area", "reference": 32280, "unit": "m2", "tolerance": 0.01}
+  ]
+}

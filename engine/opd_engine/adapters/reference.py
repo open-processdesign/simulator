@@ -91,7 +91,7 @@ from thermo import (
 from thermo.interaction_parameters import IPDB
 from thermo.unifac import UNIFAC_RQ
 
-from .. import adapter as _adapter
+from .. import adapter as _adapter, own_units
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
@@ -1026,12 +1026,14 @@ class ReferenceAdapter:
     name = "reference"
 
     def __init__(self, recycle_method: str = "wegstein", max_iterations: int = 200,
-                 tolerance: float = 1e-8) -> None:
+                 tolerance: float = 1e-8, own_units: dict[str, Any] | None = None) -> None:
         if recycle_method not in ("wegstein", "direct"):
             raise ValueError("recycle_method must be 'wegstein' or 'direct'")
         self.recycle_method = recycle_method
+        self.own_units = own_units or {}  # unit id -> function of the user (own_units.py)
         self.max_iterations = max_iterations
         self.tolerance = tolerance  # relative, on tear-stream component flows and pressure
+        self.recorder: Callable[..., None] | None = None  # sees every recycle pass (diagnostics.py)
 
     def version(self) -> str:
         return f"opd-reference 0.1 (thermo {thermo.__version__})"
@@ -1089,6 +1091,8 @@ class ReferenceAdapter:
             if len(fs.components) > 1 and all(r["source"] == "missing" for r in rows if r["i"] == cid):
                 issues.append(_error("no_henry_constant", "component", cid, component=cid))
         for u in fs.units:
+            if u.id in self.own_units:
+                continue
             if u.type not in UNIT_TYPES:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine=self.name))
@@ -1112,6 +1116,8 @@ class ReferenceAdapter:
         ins, outs = _connections(fs)
         comp_ids = [c.id for c in fs.components]
         for u in fs.units:
+            if u.id in self.own_units:
+                continue  # the function decides which ports and inputs it needs
             issues += _check_unit(u, ins.get(u.id, {}), outs.get(u.id, {}), comp_ids)
         for s in fs.streams:
             src = fs.unit(s.from_.unit)
@@ -1163,8 +1169,11 @@ class ReferenceAdapter:
             assert u is not None
             inlets = {port: states[sid] for port, sid in ins.get(uid, {}).items()}
             try:
-                outlets, results = _SOLVERS[u.type](u, inlets, outs.get(uid, {}), th, fs)
-                if u.type in _DRIVER_UNITS and "shaft_design_factor" in u.specs:
+                if uid in self.own_units:
+                    outlets, results = own_units.solve(self.own_units[uid], u, inlets, outs.get(uid, {}), th)
+                else:
+                    outlets, results = _SOLVERS[u.type](u, inlets, outs.get(uid, {}), th, fs)
+                if uid not in self.own_units and u.type in _DRIVER_UNITS and "shaft_design_factor" in u.specs:
                     if outlets["out"].P < inlets["in"].P:
                         raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
                                                  spec="pressure", min=inlets["in"].P, max=None))
@@ -1234,12 +1243,15 @@ class ReferenceAdapter:
     def _iterate(self, block, th, states, solve_unit, issues, acc, n, residual):
         for _ in range(self.max_iterations):
             x = {sid: states[sid] for sid in block.tears}
+            before = dict(states) if self.recorder else {}
             for uid in block.units:
                 problem = solve_unit(uid)
                 if problem is not None:
                     return problem
             g = {sid: states[sid] for sid in block.tears}
             residual = max(_residual(x[sid], g[sid], n) for sid in block.tears)
+            if self.recorder:
+                self.recorder(block, before, states, th.ids)
             if residual <= self.tolerance:
                 # The last pass started from x ≈ g, so every stream in the loop is consistent.
                 issues.append(_issue(Severity.INFO, "recycle_converged", "stream", block.tears[0],
@@ -1421,16 +1433,21 @@ def _from_vector(v: list[float], like: _State, th: "_Thermo") -> _State:
     return _scaled(th.flash(zs, P=P, H=Hdot / F), F)
 
 
-def _residual(x: _State, g: _State, n: int) -> float:
-    """Largest relative change of a tear stream: component flows, then pressure."""
+def changes(x: _State, g: _State, ids: list[str]) -> dict[str, float]:
+    """Relative changes between two states of a stream: component flows, pressure, temperature."""
+    n = len(ids)
     xv, gv = _to_vector(x, n), _to_vector(g, n)
     scale = max(sum(gv[:n]), sum(xv[:n]), _ZERO_FLOW)
-    flows = max((abs(a - b) / scale for a, b in zip(xv[:n], gv[:n])), default=0.0)
-    pressure = abs(xv[n + 1] - gv[n + 1]) / max(abs(gv[n + 1]), 1.0)
-    temperature = 0.0
+    out = {cid: abs(a - b) / scale for cid, a, b in zip(ids, xv, gv)}
+    out["pressure"] = abs(xv[n + 1] - gv[n + 1]) / max(abs(gv[n + 1]), 1.0)
     if x.F > _ZERO_FLOW and g.F > _ZERO_FLOW:
-        temperature = abs(x.T - g.T) / max(g.T, 1.0)
-    return max(flows, pressure, temperature)
+        out["temperature"] = abs(x.T - g.T) / max(g.T, 1.0)
+    return out
+
+
+def _residual(x: _State, g: _State, n: int) -> float:
+    """Largest relative change of a tear stream."""
+    return max(changes(x, g, [str(i) for i in range(n)]).values())
 
 
 def _check_si(fs: Flowsheet) -> list[Issue]:
@@ -2833,7 +2850,8 @@ def _rate_heat_exchanger(u, UA, hot, cold, Ph, Pc, th, zones, outlets, curves,
         t_hot = [interp(tab_hot, q if co_current else Q - q) for q in qs]
         t_cold = [interp(tab_cold, q) for q in qs]
         ua, _, _ = _zone_ua(qs, t_hot, t_cold)
-        return min(required(ua, t_hot[0], t_cold[-1]), 1e300) - UA
+        # Bounded: the interpolation of `brentq` can end at `lo` next to a huge value.
+        return min(required(ua, t_hot[0], t_cold[-1]) / UA - 1, 1.0)
 
     lo = hi * 1e-9
     Q = brentq(approx, lo, hi, xtol=1e-7 * hi) if approx(hi) > 0 else hi

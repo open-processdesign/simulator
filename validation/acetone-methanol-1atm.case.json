@@ -1,0 +1,25 @@
+{
+  "id": "acetone-methanol-1atm",
+  "order": 21,
+  "group": "vle",
+  "title": {"en": "Acetone and methanol at 101.3 kPa", "tr": "101,3 kPa'da aseton ve metanol"},
+  "source": {
+    "kind": "experiment",
+    "text": "Li, Sun, Zhang et al., Fluid Phase Equilib. 383 (2014) 182–187",
+    "url": "https://doi.org/10.1016/j.fluid.2014.10.011",
+    "data": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2014.10.011.html"
+  },
+  "kind": "bubble",
+  "components": [{"id": "acetone", "name": "Acetone", "cas": "67-64-1"}, {"id": "methanol", "name": "Methanol", "cas": "67-56-1"}],
+  "models": ["NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"],
+  "fixed": {"pressure": {"value": 101.3, "unit": "kPa"}},
+  "units": {"temperature": "K"},
+  "tolerances": {"temperature": 1.0, "y": 0.02},
+  "points": [
+    {"x": {"acetone": 0.052, "methanol": 0.948}, "temperature": 336.25, "y": {"acetone": 0.098}},
+    {"x": {"acetone": 0.252, "methanol": 0.748}, "temperature": 332.11, "y": {"acetone": 0.377}},
+    {"x": {"acetone": 0.511, "methanol": 0.489}, "temperature": 329.34, "y": {"acetone": 0.581}},
+    {"x": {"acetone": 0.699, "methanol": 0.301}, "temperature": 328.45, "y": {"acetone": 0.728}},
+    {"x": {"acetone": 0.902, "methanol": 0.098}, "temperature": 328.67, "y": {"acetone": 0.887}}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "co2-propane-303k",
+  "order": 13,
+  "group": "vle",
+  "title": {"en": "Carbon dioxide and propane at 303.15 K", "tr": "303,15 K'de karbondioksit ve propan"},
+  "source": {
+    "kind": "experiment",
+    "text": "Kim and Kim, Fluid Phase Equilib. 238 (2005) 13–19",
+    "url": "https://doi.org/10.1016/j.fluid.2005.09.006",
+    "data": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2005.09.006.html"
+  },
+  "kind": "bubble",
+  "components": [{"id": "co2", "name": "Carbon dioxide", "cas": "124-38-9"}, {"id": "propane", "name": "Propane", "cas": "74-98-6"}],
+  "models": ["PR", "SRK"],
+  "fixed": {"temperature": {"value": 303.15, "unit": "K"}},
+  "units": {"pressure": "kPa"},
+  "tolerances": {"pressure": 0.05, "y": 0.02},
+  "points": [
+    {"x": {"co2": 0.084, "propane": 0.916}, "pressure": 1702.2, "y": {"co2": 0.339}},
+    {"x": {"co2": 0.308, "propane": 0.692}, "pressure": 3214.3, "y": {"co2": 0.637}},
+    {"x": {"co2": 0.518, "propane": 0.482}, "pressure": 4451.6, "y": {"co2": 0.747}},
+    {"x": {"co2": 0.708, "propane": 0.292}, "pressure": 5523, "y": {"co2": 0.816}},
+    {"x": {"co2": 0.859, "propane": 0.141}, "pressure": 6411.7, "y": {"co2": 0.89}}
+  ]
+}

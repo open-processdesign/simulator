@@ -31,9 +31,10 @@ export function RunButton({ size = "md", tour }: { size?: "sm" | "md"; tour?: st
       onClick={async () => {
         const outcome = await start();
         if (!mounted.current) return;
-        if (stepFromHash(window.location.hash) === "flowsheet" && !doc.assignment) {
+        const step = stepFromHash(window.location.hash);
+        if (step === "flowsheet" && !doc.assignment) {
           setWorkspace({ dockOpen: true, dockTab: outcome === "solved" ? "streams" : "messages" });
-        } else window.location.hash = "#/results";
+        } else if (step !== "results") window.location.hash = "#/results"; // an open section stays open
       }}
     >
       {busy ? <Loader2 aria-hidden className="animate-spin" /> : <Play aria-hidden />}

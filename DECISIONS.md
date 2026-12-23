@@ -269,6 +269,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D119 · 2026-12-23 · Life-cycle assessment is a carbon footprint without built-in feed data (T159I2).** Footprints of chemicals differ by route and country, and the largest database, ecoinvent, is licensed, so the user enters them and a feed without a value is named instead of counted as zero. Utilities use the CO₂ factors of the utilities tool (T153), burned streams the carbon they contain, vented CH₄ and N₂O the 100-year potentials of IPCC AR6. Products share the total by mass, or one product carries all. Heat from a burned stream is not credited, because the flowsheet does not say where it goes. — accepted
 
+**D134 · 2026-12-23 · Solution check (T291, T296).** The degrees of freedom are counted from the messages of the solver's own input checks, not from a second table of rules, so the count and the solver cannot disagree. Missing and surplus inputs of one unit are both shown and do not cancel. The recycle iteration is recorded as it runs; a build-up is reported when a component grows by nearly the same amount in each of the last five passes. Set and Adjust studies are left out, because they solve the flowsheet many times. — accepted (maintainer's backlog; approved Analysis layout)
+
+**D132 · 2026-12-23 · Validation Center (T315).** Benchmarks are data files in `validation/`, apart from the test code, so that the tests, the pull request summary and the app solve the same cases. The app stores no results: the user's browser calculates them, so the page cannot show better numbers than the engine gives.
+- References stay in the units and digits of the source. A deviation is a difference for temperatures and fractions and relative for the rest.
+- A value outside its limit fails the tests unless the case explains it as a known gap. An explained gap that closes fails too, so that the explanations stay true.
+- Measured points are chosen by composition (next to x = 0.1, 0.3, 0.5, 0.7, 0.9), before the engine is run.
+- Not covered: a change inside the limits is visible in the summaries but stops nothing. — accepted (maintainer's request, 23 Dec 2026)
+
 **D121 · 2026-12-23 · Estimated parameters of NRTL, Wilson and UNIQUAC (T181).** A pair missing from the model's ChemSep table is no longer treated as ideal when something better is known. The parameters are fitted to ln γ of the pair from, in this order: another ChemSep table (NRTL, Wilson, UNIQUAC), modified UNIFAC (Dortmund), UNIFAC. All of it comes with `thermo`; nothing was copied from a proprietary bank. The three tables cover 738 pairs; about 396,000 pairs of the component index now have a value.
 - Every estimate carries the source `estimated` and names its origin, and the run adds one note that lists the pairs. Database, literature and fitted values always come first.
 - The fit uses one temperature, the mean of both boiling points, kept between 25 and 150 °C. b_ij is fitted, a_ij stays 0.
@@ -277,6 +285,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Permanent gases have no groups and stay missing: they need Henry's law.
 
 — accepted (maintainer requested the databases, 23 Dec 2026)
+
+**D130 · 2026-12-23 · Dynamics keep the steady units and put the hold-up into streams (T159F2).** A dynamic model of every unit would be a second engine. Vessels are cut into chosen streams instead: what enters ends in a product, what leaves starts at a feed, and the steady solver solves the rest at every step. The outflow follows the content, so component and enthalpy flows are linear first-order lags with an exact step, mass and energy balance, and a recycle with a vessel needs no iteration. The price: units respond at once, and levels or tray hold-ups are not modelled. Controllers are PI and act once per step. Vessels and controllers belong to the calculation, not to the file. — accepted
 
 **D122 · 2026-12-23 · Data files and a consistency test for the regression (T182).** A CSV or text file with a heading row fills the paste field of the regression view in the user's display units, so there is one input to check and correct. Columns are found by name in any order, with their units; an unknown unit, weight fractions included, is refused instead of guessed. Measured P and y are checked with the direct test of Van Ness (Pure Appl. Chem. 67 (1995) 859) and its index from 1 to 10. It uses no activity model, so a poor index points to the data and not to the property method. From index 6 the result carries a warning; the fit is still shown. The heat of mixing is neglected for data at constant pressure. — accepted (maintainer requested the import, 23 Dec 2026)
 
@@ -311,6 +321,20 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — accepted (maintainer requested the data, 23 Dec 2026; the tool uses the approved Analysis layout)
 
+**D133 · 2026-12-23 · User-written units run only from Python and the command line (T159K2).** A Python function replaces a unit of the flowsheet by its id: `simulate(doc, own_units=...)` or `opd solve --units FILE`. The caller names the code; an OPD file never holds or points to code, and the app cannot run it, so opening a shared file stays safe.
+- The unit keeps an ordinary type in the file, which gives its drawing and ports. The file still opens in the app, where the engine's own model of that type is used.
+- The engine flashes the outlets, checks the answer and warns when mass is not conserved. Without a duty or power from the function it reports the enthalpy difference as duty.
+- Running such code in the browser would need a separate safety decision.
+
+— accepted (maintainer approved T140–T159, 23 Dec 2026)
+
+**D132 · 2026-12-23 · The rate-based column recalculates a solved column (T159J2).** It is a tool in the Analysis view and does not replace the unit's ideal stages in the flowsheet, so results and files stay as they are. Feed, reflux ratio, distillate rate and pressure are kept; the packing and its two heights decide the products.
+- Transfer in both films follows Maxwell and Stefan with Onda's coefficients for every pair, as in Krishnamurthy and Taylor (1985). The unknowns are the compositions at the ends of the segments, second order in their length.
+- Simplified: one temperature at every height (the liquid's bubble point), ideal liquid films, ideal condenser and reboiler, one feed, no side draws, random packing only. Trays need interfacial areas of froths and are left out.
+- It rests on the same correlation as D118, so it is as optimistic: in distillation tests the measured height was about twice the calculated one. The tool says so.
+
+— accepted (maintainer approved T140–T159, 23 Dec 2026)
+
 **D127 · 2026-12-23 · Electrolytes: Pitzer's model with open parameters (T187).**
 - Activity coefficients come from Pitzer's ion-interaction model in the form of Harvie, Møller and Weare, with reactions (acids, bases, ion pairs) and precipitation solved together by Newton's method.
 - Parameters: PHREEQC's `pitzer.dat` (USGS, public domain) first, the Pitzer database of the Yucca Mountain Project (US Department of Energy) for ions that it lacks. The two are never averaged. The larger pyEQL collection was not used: its licence does not allow passing the data on.
@@ -320,3 +344,54 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The tool stands beside the flowsheet. Streams with dissolved salts need a solid phase in the format first (T187B).
 
 — accepted (maintainer requested the data, 23 Dec 2026; the tool uses the approved Analysis layout)
+
+**D128 · 2026-12-23 · Conventions of the cash flow table (T241).** Cash flows fall at the end of each year, in constant money, before tax and financing. Construction takes years 0 to m−1 and operation the n years after it. Everything is discounted to year 0, the first year of construction.
+- With one year of construction the NPV equals that of the browser (T119).
+- Land is bought in year 0 and working capital is paid in the last year of construction. Both return in full in the last year of operation.
+
+— proposed (ChatGPT and Claude, 23 Dec 2026)
+
+**D129 · 2026-12-23 · Conventions of IRR, ROI and payback (T242).** All are before tax and come from the table of D128.
+- The IRR is given only when it is unique: one sign change of the cash flows, or Norstrom's criterion on the cumulative flows. Otherwise the answer says `ambiguous` and gives no number.
+- ROI is the average yearly profit, with the fixed capital less its salvage value (T243) written off evenly over the operating life, divided by fixed capital, working capital and land together. Turton divides by the fixed capital alone.
+- Both paybacks count from the start of operation and recover the fixed capital only, because land and working capital return at the end.
+
+— proposed (ChatGPT and Claude, 23 Dec 2026)
+
+**D136 · 2026-12-23 · Stream exergy reference environment (T251).**
+- The defaults are 298.15 K, 101325 Pa, NASA's dry-air composition including Ar, and 50% relative humidity. Water partial pressure follows IAPWS-IF97.
+- A flash at the reference temperature and pressure supplies the enthalpy and entropy for physical exergy and fugacities for chemical exergy. The IDEAL liquid uses Raoult's law. IAPWS97 uses saturation pressure for liquid water, neglecting the pressure correction, and pressure for water vapour.
+- Component chemical exergy uses those fugacities with the engine's 1 bar formation data and signed CHON balances against the reference gases. The stream value is the mole-fraction-weighted sum. T0 is limited to within 10 K of the 298.15 K formation data.
+- Missing formation data, a required reference gas or a component fugacity leave chemical and total values unavailable while preserving physical exergy.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D138 · 2026-12-23 · Exergy balance boundaries and missing data (T252).**
+- Use the utility selected by the utility analysis. Its logarithmic mean supply and return temperature assumes constant heat capacity for sensible heat. An override can set the temperature for a whole unit or for each duty.
+- Shaft work crosses the process boundary in full. Exported work counts as product and exported heat exergy as loss. Material outlets default to products and can be designated as losses. Efficiency is product exergy divided by incoming exergy.
+- Physical exergy gives destruction when a nonreacting unit preserves the molar rate of each distinct composition. Plant totals can use that basis when boundary chemical exergy is missing and every unit meets the same condition. Missing terms leave affected results unavailable.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D142 · 2026-12-23 · HAZOP worksheet scope and review completion (T264).** Use the OPD object kind with its ID so streams and units can share an ID. The template uses a small guide-word table with equipment-specific prompts, and the worksheet accepts any combination of the supported parameters and guide words.
+
+- Review completion requires a nonempty flowsheet, coverage of every node, review details on reviewed and closed rows, and no findings. A reviewed row may have open actions. An action is overdue only when its due date precedes the supplied date.
+- Keep `risk_rating` available for T265 and use worksheet row IDs for the link.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D143 · 2026-12-23 · HAZOP risk matrix conventions (T265).** The lists define increasing severity, likelihood, and class rank. Every severity row contains one class ID per likelihood, and any adjacent decrease invalidates the matrix.
+
+- Count before and after ratings separately, with row IDs and indexes for missing stages and findings. Compare after ratings against the inclusive tolerance only when the caller supplies a class.
+- Flag a higher after class or a worsening coordinate with no improving coordinate at the same class. Report tolerance exceedances independently of worksheet review completion.
+- The illustrative 5 by 5 matrix groups the sums of ranks 1 through 5 into 2–4, 5–7, and 8–10. Each organisation supplies its own matrix for use.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D135 · 2026-12-23 · Conventions of tax and financing (T244).** The rules are generic and the user gives the tax rate; no country's law is built in.
+- Depreciation starts with operation. At the end the plant is sold, and the salvage value less the book value is taxed. Land and working capital return at cost, without tax.
+- Losses are carried forward without limit by default. They can also give a refund in the same year or be dropped.
+- The loan is a share of the fixed capital and is drawn with the spending. Interest is paid in cash, also during construction, and is deductible.
+- There is no inflation, so interest and discount rates are real rates.
+
+— proposed (ChatGPT and Claude, 23 Dec 2026)

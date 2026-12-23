@@ -1,0 +1,22 @@
+{
+  "id": "filter-press",
+  "order": 64,
+  "group": "units",
+  "title": {"en": "Filter press: filtration time", "tr": "Filtre pres: süzme süresi"},
+  "source": {"kind": "textbook", "text": "C. J. Geankoplis, Transport Processes and Unit Operations, examples 14.2-1 and 14.2-2"},
+  "kind": "calculation",
+  "calculation": "solids",
+  "request": {
+    "type": "filter",
+    "filtrate_volume": 3.37,
+    "pressure_drop": 338000.0,
+    "viscosity": 0.0008937,
+    "solids_per_filtrate": 23.47,
+    "cake_resistance": 186300000000.0,
+    "medium_resistance": 106300000000.0,
+    "solid_density": 2600.0,
+    "cake_porosity": 0.5,
+    "area": 17.46
+  },
+  "checks": [{"label": {"en": "Time", "tr": "Süre"}, "path": "values.time", "reference": 269.7, "unit": "s", "tolerance": 0.01}]
+}

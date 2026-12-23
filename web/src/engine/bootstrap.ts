@@ -51,7 +51,29 @@ export interface OwnComponentRow {
 }
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
-export type Calculation = "diagram" | "hydraulics" | "evaporator" | "batch" | "regress" | "utilities" | "costing" | "assay" | "safety" | "uncertainty" | "footprint" | "heat_equipment" | "separation" | "solids" | "control" | "properties" | "electrolytes";
+export type Calculation =
+  | "diagram"
+  | "hydraulics"
+  | "rate_column"
+  | "evaporator"
+  | "batch"
+  | "regress"
+  | "utilities"
+  | "costing"
+  | "cash_flow"
+  | "assay"
+  | "safety"
+  | "uncertainty"
+  | "footprint"
+  | "dynamics"
+  | "heat_equipment"
+  | "separation"
+  | "solids"
+  | "control"
+  | "properties"
+  | "electrolytes"
+  | "benchmark"
+  | "diagnose";
 
 /** `label` is set for columns whose name is not one of the engine's own. */
 export interface Column { unit: string; values: (number | null)[]; label?: string }
@@ -77,7 +99,18 @@ export interface PropertySource {
   property: string; kind: "user" | "data" | "estimate" | "missing"; source: string; T_min: number | null; T_max: number | null; value: number | null; unit: string;
 }
 
+/** One value of a Validation Center case, in the unit of its source. */
+export type BenchmarkStatus = "pass" | "gap" | "closed" | "fail";
+export interface BenchmarkRow {
+  label: { en: string; tr: string }; model: string | null; quantity: string | null; reference: number; value: number | null; unit: string;
+  /** A difference if `absolute`, else relative to the reference. */
+  deviation: number | null; absolute: boolean; tolerance: number; status: BenchmarkStatus; gap: { en: string; tr: string } | null;
+}
+
 /** Every calculation answers with `ok` and `issues`; the other parts depend on it. */
+export type CashFlowYear = { year: number; phase: "construction" | "operation" } & Record<"production" | "revenue" | "variable_opex" | "fixed_opex" | "fixed_capital"
+  | "land" | "working_capital" | "net_cash_flow" | "discount_factor" | "discounted_cash_flow" | "cumulative_cash_flow" | "cumulative_discounted_cash_flow", number>;
+
 export interface AnalysisResult {
   ok: boolean;
   issues: EngineIssue[];
@@ -87,7 +120,11 @@ export interface AnalysisResult {
   /** Membrane module: mole fractions and recovery to the permeate, in the order of `species`. */
   species?: string[];
   fractions?: Record<"feed" | "permeate" | "retentate" | "recovery", (number | null)[]>;
+  /** Rate-based column: product mole fractions beside those of the ideal stages, in the order of `species`. */
+  compositions?: Record<"distillate" | "bottoms", Record<"rate_based" | "ideal_stages", number[]>>;
   statistics?: SpreadStatistics[];
+  /** Setpoints of the controllers of a response over time. */
+  setpoints?: number[];
   /** Correlation in use for every property of a component. */
   properties?: PropertySource[];
   valve?: { letter: string; count: number; critical: boolean | null };
@@ -113,6 +150,10 @@ export interface AnalysisResult {
   /** Carbon footprint: where it comes from and how the products share it. */
   sources?: { source: "feed" | "burned" | "vented" | "utility"; id: string; co2e: Quantity }[];
   products?: { id: string; mass: Quantity; share: Quantity; co2e: Quantity; intensity: Quantity }[];
+  /** Yearly cash flows of the project; income is positive, spending negative. */
+  years?: CashFlowYear[];
+  measures?: Record<"irr" | "roi" | "payback" | "discounted_payback", { value: number | null; unit: string; status: string }>;
+  currency?: string;
   cepci?: number;
   /** Phase envelope: first bubble point in the columns. */
   bubble_from?: number;
@@ -196,20 +237,25 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       validate: runtime.validate_json as (doc: string) => string,
       diagram: runtime.diagram_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
+      rate_column: runtime.rate_column_json as (doc: string, request: string) => string,
       utilities: runtime.utilities_json as (doc: string, request: string) => string,
       costing: runtime.costing_json as (doc: string, request: string) => string,
       solids: runtime.solids_json as (doc: string, request: string) => string,
       separation: runtime.separation_json as (doc: string, request: string) => string,
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,
+      dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
+      diagnose: runtime.diagnose_json as (doc: string, request: string) => string,
+      benchmark: runtime.benchmark_json as (doc: string, request: string) => string,
       safety: runtime.safety_json as (doc: string, request: string) => string,
       batch: runtime.batch_json as (doc: string, request: string) => string,
       regress: runtime.regress_json as (doc: string, request: string) => string,
       evaporator: runtime.evaporator_json as (request: string) => string,
       control: runtime.control_json as (request: string) => string,
       electrolytes: runtime.electrolytes_json as (request: string) => string,
+      cash_flow: runtime.cash_flow_json as (request: string) => string,
       assay: runtime.assay_json as (request: string) => string,
     };
   });
@@ -231,7 +277,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
       const body = JSON.stringify(request);
-      return JSON.parse(name === "evaporator" || name === "assay" || name === "control" || name === "electrolytes" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {
       return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];

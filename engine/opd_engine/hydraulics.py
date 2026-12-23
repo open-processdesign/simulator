@@ -87,9 +87,28 @@ def _settings(request: dict[str, Any], table: dict[str, tuple[float | None, floa
     return out
 
 
+def phase_row(fs: Flowsheet, th: Any, T: float, P: float, x: list[float], y: list[float], liquid: float, vapor: float) -> dict[str, Any]:
+    """Mass flows and properties of a liquid and a vapour that pass each other; flows in mol/s."""
+    masses = [m / 1000 for m in th.constants.MWs]
+    mx, my = (sum(z * m for z, m in zip(zs, masses)) for zs in (x, y))
+    from .adapters.reference import EOS_PACKAGES
+
+    phase = th.flasher.liquid.to(T=T, P=P, zs=x) if fs.thermo.package in EOS_PACKAGES else None
+    density = mx / (phase.V() if phase is not None else th.liquid_volume(x, T, P))
+    wx, wy = ([z * m / total for z, m in zip(zs, masses)] for zs, total in ((x, mx), (y, my)))
+    row = {"liquid": liquid * mx, "vapor": vapor * my,
+           "rho_l": density, "rho_v": my / th.flasher.gas.to(T=T, P=P, zs=y).V(),
+           "sigma": th.props.SurfaceTensionMixture.mixture_property(T, P, x, wx),
+           "mu_v": th.props.ViscosityGasMixture.mixture_property(T, P, y, wy)}
+    mu_l = th.props.ViscosityLiquidMixture.mixture_property(T, P, x, wx)
+    if not all(math.isfinite(v) and v >= 0 for v in row.values()) or row["rho_l"] <= row["rho_v"] or not row["sigma"]:
+        raise ValueError("invalid property")
+    return {**row, "T": T, "P": P, "x": x, "y": y, "mass_l": mx, "mass_v": my, "mu_l": mu_l}
+
+
 def _stages(fs: Flowsheet, results: dict[str, Any], unit: str) -> list[dict[str, Any]]:
     """Mass flows and properties on each stage between condenser and reboiler."""
-    from .adapters.reference import EOS_PACKAGES, _Thermo
+    from .adapters.reference import _Thermo
 
     profile = (results.get("profiles") or {}).get(unit)
     P = ((results.get("units") or {}).get(unit) or {}).get("pressure", {}).get("value")
@@ -97,26 +116,15 @@ def _stages(fs: Flowsheet, results: dict[str, Any], unit: str) -> list[dict[str,
         raise DiagramError("hydraulics_need_results", unit=unit)
     series = {k: v["values"] for k, v in profile["series"].items()}
     th = _Thermo(fs)
-    masses = [m / 1000 for m in th.constants.MWs]
     out = []
     for j in range(1, len(series["temperature"]) - 1):
-        T = series["temperature"][j]
         x, y = ([max(series[f"{p}_{cid}"][j], 0.0) for cid in th.ids] for p in "xy")
         x, y = [v / sum(x) for v in x], [v / sum(y) for v in y]
-        mx, my = (sum(z * m for z, m in zip(zs, masses)) for zs in (x, y))
         try:
-            liquid = th.flasher.liquid.to(T=T, P=P, zs=x) if fs.thermo.package in EOS_PACKAGES else None
-            density = mx / (liquid.V() if liquid is not None else th.liquid_volume(x, T, P))
-            row = {"stage": j + 1.0, "liquid": series["liquid_flow"][j] * mx, "vapor": series["vapor_flow"][j] * my,
-                   "rho_l": density, "rho_v": my / th.flasher.gas.to(T=T, P=P, zs=y).V(),
-                   "sigma": th.props.SurfaceTensionMixture.mixture_property(T, P, x, [z * m / mx for z, m in zip(x, masses)]),
-                   "mu_v": th.props.ViscosityGasMixture.mixture_property(T, P, y, [z * m / my for z, m in zip(y, masses)])}
-            mu_l = th.props.ViscosityLiquidMixture.mixture_property(T, P, x, [z * m / mx for z, m in zip(x, masses)])
-            if not all(math.isfinite(v) and v >= 0 for v in row.values()) or row["rho_l"] <= row["rho_v"] or not row["sigma"]:
-                raise ValueError("invalid property")
+            row = phase_row(fs, th, series["temperature"][j], P, x, y, series["liquid_flow"][j], series["vapor_flow"][j])
         except Exception as exc:  # noqa: BLE001 — any missing property stops the calculation
             raise DiagramError("hydraulics_properties", stage=j + 1) from exc
-        out.append({**row, "T": T, "P": P, "x": x, "y": y, "mass_l": mx, "mass_v": my, "mu_l": mu_l})
+        out.append({"stage": j + 1.0, **row})
     if not out:
         raise DiagramError("hydraulics_need_results", unit=unit)
     return out

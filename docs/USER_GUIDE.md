@@ -49,6 +49,15 @@ The table shows the binary parameters and where they come from (database, your v
 - **Students:** an assignment shows its title and instructions under the top bar. Only the open inputs can be changed. After Run, Results lists each checked result as *within tolerance* or *not within tolerance*, never the expected value.
 - The answers are hidden from someone reading the file (only a salted hash is stored), but this is not a secure exam tool.
 
+## 6. Analysis
+Calculations beside the flowsheet. Pick a tool on the left, fill in the form and press **Calculate**. Every answer has its numbers under **Table and CSV**.
+- **Mixture:** phase diagrams of a pair, phase envelope, residue curves, liquid–liquid triangle with extraction stages, and fitting binary parameters to measured VLE data.
+- **Equipment:** McCabe–Thiele, tray and packing hydraulics (both need a solved column), and evaporators.
+- **Batch:** batch reactor and simple batch distillation.
+- **Studies:** sensitivity, design targets, formulas and optimisation. They are saved in the flowsheet and calculated with every run. Run the flowsheet once first; its results can then be chosen.
+- **Utilities and cost:** steam, cooling and electricity for every duty with yearly cost and CO₂, and the cost of the equipment. A button copies the totals to the project economics in Results.
+- **Learn:** short lessons: predict, check, compare.
+
 ## Units and language
 Top right: unit set (SI, Metric, English) and language (English, Türkçe). Files are always stored in SI.
 

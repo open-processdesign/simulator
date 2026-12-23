@@ -799,6 +799,12 @@ Template:
 - Tests: Choices offered, names in formulas, a sensitivity and a formula run through the app; sensitivity and optimisation also run in Chromium with the live engine.
 - Next / blockers: Guided lessons in the app (T158B).
 
+## 2026-12-23 — Claude — T158B
+
+- Done: The six guided lessons run in the Analysis view: predict, check, compare, explain. They solve a copy of the example, so the open flowsheet is not touched.
+- Tests: Every lesson changes an input that its example has; one step through the app. All 19 steps also run in Chromium with the live engine.
+- Next / blockers: The unit and side-panel screens (T140B, T145B, T147B–T149B) wait for the workspace redesign.
+
 ## 2026-12-23 — Claude — T171
 
 - Done: Process tabs, example library and restored drafts from PR #147 (ChatGPT), moved into the new layout (D094). An untouched blank tab is replaced and closes without a question.

@@ -269,6 +269,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D119 · 2026-12-23 · Life-cycle assessment is a carbon footprint without built-in feed data (T159I2).** Footprints of chemicals differ by route and country, and the largest database, ecoinvent, is licensed, so the user enters them and a feed without a value is named instead of counted as zero. Utilities use the CO₂ factors of the utilities tool (T153), burned streams the carbon they contain, vented CH₄ and N₂O the 100-year potentials of IPCC AR6. Products share the total by mass, or one product carries all. Heat from a burned stream is not credited, because the flowsheet does not say where it goes. — accepted
 
+**D131 · 2026-12-23 · Validation Center (T315).** Benchmarks are data files in `validation/`, apart from the test code, so that the tests, the pull request summary and the app solve the same cases. The app stores no results: the user's browser calculates them, so the page cannot show better numbers than the engine gives.
+- References stay in the units and digits of the source. A deviation is a difference for temperatures and fractions and relative for the rest.
+- A value outside its limit fails the tests unless the case explains it as a known gap. An explained gap that closes fails too, so that the explanations stay true.
+- Measured points are chosen by composition (next to x = 0.1, 0.3, 0.5, 0.7, 0.9), before the engine is run.
+- Not covered: a change inside the limits is visible in the summaries but stops nothing. — accepted (maintainer's request, 23 Dec 2026)
+
 **D121 · 2026-12-23 · Estimated parameters of NRTL, Wilson and UNIQUAC (T181).** A pair missing from the model's ChemSep table is no longer treated as ideal when something better is known. The parameters are fitted to ln γ of the pair from, in this order: another ChemSep table (NRTL, Wilson, UNIQUAC), modified UNIFAC (Dortmund), UNIFAC. All of it comes with `thermo`; nothing was copied from a proprietary bank. The three tables cover 738 pairs; about 396,000 pairs of the component index now have a value.
 - Every estimate carries the source `estimated` and names its origin, and the run adds one note that lists the pairs. Database, literature and fitted values always come first.
 - The fit uses one temperature, the mean of both boiling points, kept between 25 and 150 °C. b_ij is fitted, a_ij stays 0.

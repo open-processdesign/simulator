@@ -933,6 +933,12 @@ Template:
 - PR #171 reconciliation: verified that #176 included all 133 IDs from T189 through T321 exactly once on main. Kept the reviewed statuses, dependencies and assignments.
 - Next / blockers: T315A (Claude); T241 (ChatGPT).
 
+## 2026-12-23 — Claude — T315A, T315B
+
+- Done: Validation Center (D131): `validation/` with 19 cases and 313 values, `opd_engine/benchmark.py`, `opd benchmark`, summary in the `engine` workflow, and the tool in the Analysis view. Stale DME numbers in `docs/VALIDATION.md` corrected.
+- Tests: Deviations by hand, gaps that open and close, failing cases, command line, complete case files; all cases tried with the live engine in Chromium (6 s).
+- Next / blockers: T315C (cases for electrolytes, reactors, hydraulics, costing); then T314 and T199.
+
 ## 2026-12-23 — Claude — T184
 
 - Done: Formation data compared between seven sources; 75 enthalpies and 17 entropies corrected, about 410 missing entropies estimated (D124). Reactors warn if they use estimates.

@@ -1,0 +1,207 @@
+{
+  "id": "hda-chemcad",
+  "order": 50,
+  "group": "process",
+  "title": {"en": "HDA plant: benzene from toluene", "tr": "HDA tesisi: toluenden benzen"},
+  "source": {
+    "kind": "simulator",
+    "text": "CHEMCAD 8.1, the maintainer's design project (KMM4125), stream table of 26 November 2026",
+    "url": "https://github.com/open-processdesign/simulator/blob/main/engine/tests/data/hda_chemcad_case.json"
+  },
+  "note": {
+    "en": "Duties are differences of the stream enthalpies in the CHEMCAD table; compressor powers come from its dialogs.",
+    "tr": "Isı yükleri CHEMCAD tablosundaki akım entalpilerinin farkıdır; kompresör güçleri CHEMCAD pencerelerinden alınmıştır."
+  },
+  "kind": "flowsheet",
+  "example": "hda-chemcad-validation.opd.json",
+  "checks": [
+    {
+      "label": {"en": "Stream 6, flow", "tr": "Akım 6, debi"},
+      "path": "streams.S6.molar_flow",
+      "reference": 421.6968,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 9, flow", "tr": "Akım 9, debi"},
+      "path": "streams.S9.molar_flow",
+      "reference": 421.6951,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 10, flow", "tr": "Akım 10, debi"},
+      "path": "streams.S10.molar_flow",
+      "reference": 421.6951,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 11, flow", "tr": "Akım 11, debi"},
+      "path": "streams.S11.molar_flow",
+      "reference": 40.446,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 14, flow", "tr": "Akım 14, debi"},
+      "path": "streams.S14.molar_flow",
+      "reference": 57.1873,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 15, flow", "tr": "Akım 15, debi"},
+      "path": "streams.S15.molar_flow",
+      "reference": 324.0617,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 16, flow", "tr": "Akım 16, debi"},
+      "path": "streams.S16.molar_flow",
+      "reference": 40.446,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 19, flow", "tr": "Akım 19, debi"},
+      "path": "streams.S19.molar_flow",
+      "reference": 38.3688,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 20, flow", "tr": "Akım 20, debi"},
+      "path": "streams.S20.molar_flow",
+      "reference": 28.4927,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 21, flow", "tr": "Akım 21, debi"},
+      "path": "streams.S21.molar_flow",
+      "reference": 9.8001,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 22, flow", "tr": "Akım 22, debi"},
+      "path": "streams.S22.molar_flow",
+      "reference": 0.3201,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 23, flow", "tr": "Akım 23, debi"},
+      "path": "streams.S23.molar_flow",
+      "reference": 9.4801,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 24, flow", "tr": "Akım 24, debi"},
+      "path": "streams.S24.molar_flow",
+      "reference": 9.4801,
+      "unit": "kmol/h",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Stream 17, flow", "tr": "Akım 17, debi"},
+      "path": "streams.S17.molar_flow",
+      "reference": 2.0772,
+      "unit": "kmol/h",
+      "tolerance": 0.02,
+      "gap": {
+        "en": "Hydrogen and methane dissolved in the liquid. Their amount depends on the binary parameters of SRK, which CHEMCAD and this engine take from different tables.",
+        "tr": "Sıvıda çözünmüş hidrojen ve metan. Miktarları SRK ikili parametrelerine bağlıdır; CHEMCAD ve bu motor bunları farklı tablolardan alır."
+      }
+    },
+    {
+      "label": {"en": "Stream 25, flow", "tr": "Akım 25, debi"},
+      "path": "streams.S25.molar_flow",
+      "reference": 0.076,
+      "unit": "kmol/h",
+      "tolerance": 0.02,
+      "gap": {
+        "en": "Hydrogen and methane dissolved in the liquid. Their amount depends on the binary parameters of SRK, which CHEMCAD and this engine take from different tables.",
+        "tr": "Sıvıda çözünmüş hidrojen ve metan. Miktarları SRK ikili parametrelerine bağlıdır; CHEMCAD ve bu motor bunları farklı tablolardan alır."
+      }
+    },
+    {
+      "label": {"en": "Stream 2, temperature", "tr": "Akım 2, sıcaklık"},
+      "path": "streams.S2.temperature",
+      "reference": 654.0126,
+      "unit": "degC",
+      "tolerance": 2.0
+    },
+    {
+      "label": {"en": "Stream 6, temperature", "tr": "Akım 6, sıcaklık"},
+      "path": "streams.S6.temperature",
+      "reference": 89.604,
+      "unit": "degC",
+      "tolerance": 0.3
+    },
+    {
+      "label": {"en": "Stream 16, temperature", "tr": "Akım 16, sıcaklık"},
+      "path": "streams.S16.temperature",
+      "reference": 37.4294,
+      "unit": "degC",
+      "tolerance": 0.3
+    },
+    {
+      "label": {"en": "Stream 21, temperature", "tr": "Akım 21, sıcaklık"},
+      "path": "streams.S21.temperature",
+      "reference": 139.9494,
+      "unit": "degC",
+      "tolerance": 0.3
+    },
+    {
+      "label": {"en": "Stream 22, temperature", "tr": "Akım 22, sıcaklık"},
+      "path": "streams.S22.temperature",
+      "reference": 290.7868,
+      "unit": "degC",
+      "tolerance": 0.3
+    },
+    {
+      "label": {"en": "Stream 23, temperature", "tr": "Akım 23, sıcaklık"},
+      "path": "streams.S23.temperature",
+      "reference": 136.5394,
+      "unit": "degC",
+      "tolerance": 0.3
+    },
+    {
+      "label": {"en": "Stream 24, temperature", "tr": "Akım 24, sıcaklık"},
+      "path": "streams.S24.temperature",
+      "reference": 138.2894,
+      "unit": "degC",
+      "tolerance": 0.3
+    },
+    {
+      "label": {"en": "Stream 6, vapour fraction", "tr": "Akım 6, buhar oranı"},
+      "path": "streams.S6.vapor_fraction",
+      "reference": 0.9181,
+      "unit": "1",
+      "tolerance": 0.003
+    },
+    {
+      "label": {"en": "Stream 10, vapour fraction", "tr": "Akım 10, buhar oranı"},
+      "path": "streams.S10.vapor_fraction",
+      "reference": 0.9041,
+      "unit": "1",
+      "tolerance": 0.003
+    },
+    {
+      "label": {"en": "Stream 16, vapour fraction", "tr": "Akım 16, buhar oranı"},
+      "path": "streams.S16.vapor_fraction",
+      "reference": 0.0512,
+      "unit": "1",
+      "tolerance": 0.003
+    },
+    {"label": {"en": "E-5, duty", "tr": "E-5, ısı yükü"}, "path": "units.E-5.duty", "reference": 13.0288, "unit": "MMBtu/h", "tolerance": 0.01},
+    {"label": {"en": "R-6, duty", "tr": "R-6, ısı yükü"}, "path": "units.R-6.duty", "reference": -1.39, "unit": "MMBtu/h", "tolerance": 0.01},
+    {"label": {"en": "E-8, duty", "tr": "E-8, ısı yükü"}, "path": "units.E-8.duty", "reference": -13.8518, "unit": "MMBtu/h", "tolerance": 0.01},
+    {"label": {"en": "K-2, power", "tr": "K-2, güç"}, "path": "units.K-2.power", "reference": 419.638, "unit": "hp", "tolerance": 0.01},
+    {"label": {"en": "K-11, power", "tr": "K-11, güç"}, "path": "units.K-11.power", "reference": 2.59608, "unit": "hp", "tolerance": 0.01}
+  ]
+}

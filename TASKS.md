@@ -457,8 +457,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | T313 | Side-by-side PR, SRK, NRTL, Wilson and UNIQUAC comparisons. | T199 | linked |
 | T314 | Data quality indicators for measured, regressed, estimated and missing inputs. | T180, T181 | todo |
 | T315 | Validation Center. Split into T315A–T315C. | T146 | wip (Claude) |
-| T315A | **Benchmark files and runner.** Cases with source, tolerance and known gaps as data files; `opd validate`; every case runs in the tests and is summarised in each pull request. | T315 | wip (Claude) |
-| T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | todo (Claude) |
+| T315A | **Benchmark files and runner.** Cases with source, tolerance and known gaps as data files; `opd benchmark`; every case runs in the tests and is summarised in each pull request. | T315 | done (Claude) |
+| T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | done (Claude) |
 | T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | todo |
 | T316 | Persistent process revision history and restore. | T171 | todo |
 | T317 | Compare two process documents including inputs, results and units. | T171 | todo |

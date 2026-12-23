@@ -1,0 +1,25 @@
+{
+  "id": "methanol-acetonitrile-1atm",
+  "order": 22,
+  "group": "vle",
+  "title": {"en": "Methanol and acetonitrile at 101.3 kPa", "tr": "101,3 kPa'da metanol ve asetonitril"},
+  "source": {
+    "kind": "experiment",
+    "text": "Li, Bai and Zhuang, Fluid Phase Equilib. 340 (2013) 42–45",
+    "url": "https://doi.org/10.1016/j.fluid.2012.12.003",
+    "data": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2012.12.003.html"
+  },
+  "kind": "bubble",
+  "components": [{"id": "methanol", "name": "Methanol", "cas": "67-56-1"}, {"id": "acetonitrile", "name": "Acetonitrile", "cas": "75-05-8"}],
+  "models": ["NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"],
+  "fixed": {"pressure": {"value": 101.3, "unit": "kPa"}},
+  "units": {"temperature": "K"},
+  "tolerances": {"temperature": 1.0, "y": 0.02},
+  "points": [
+    {"x": {"methanol": 0.054, "acetonitrile": 0.946}, "temperature": 350.19, "y": {"methanol": 0.189}},
+    {"x": {"methanol": 0.31, "acetonitrile": 0.69}, "temperature": 340.55, "y": {"methanol": 0.529}},
+    {"x": {"methanol": 0.437, "acetonitrile": 0.563}, "temperature": 339.38, "y": {"methanol": 0.6}},
+    {"x": {"methanol": 0.646, "acetonitrile": 0.354}, "temperature": 337.71, "y": {"methanol": 0.706}},
+    {"x": {"methanol": 0.866, "acetonitrile": 0.134}, "temperature": 336.96, "y": {"methanol": 0.86}}
+  ]
+}

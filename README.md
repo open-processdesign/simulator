@@ -28,7 +28,7 @@ column. Heat exchangers with zone analysis (phase change) and optional shell-and
 reactor in the gas or liquid phase. Property methods: Ideal, Peng–Robinson, SRK, NRTL, UNIQUAC. Recycle loops converge
 automatically (Wegstein).
 Unit sets SI / Metric / English; CSV export. Guides: [English](docs/USER_GUIDE.md) · [Türkçe](docs/USER_GUIDE.tr.md).
-How each model is checked: [docs/VALIDATION.md](docs/VALIDATION.md).
+How each model is checked: [docs/VALIDATION.md](docs/VALIDATION.md). The **Validation Center** (Analysis view) solves published cases in your browser and shows the error of every value.
 
 | Components | Thermodynamics | Results |
 |---|---|---|
@@ -71,6 +71,7 @@ pip install "opd-engine[reference] @ git+https://github.com/open-processdesign/s
 opd solve examples/flash-drum.opd.json --set F-101.temperature=370 --csv streams.csv
 opd check examples/flash-drum.opd.json
 opd solve examples/flash-drum.opd.json --units examples/own_units.py   # your own unit operation
+opd benchmark validation      # engine against published values
 ```
 
 `--units` replaces units of the flowsheet by Python functions, see [examples/own_units.py](examples/own_units.py).

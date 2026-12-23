@@ -18,6 +18,7 @@ import { McCabeThiele } from "./McCabeThiele";
 import { ModelComparison } from "./ModelComparison";
 import { PhaseDiagram } from "./PhaseDiagram";
 import { PhaseEnvelope } from "./PhaseEnvelope";
+import { ProcessComparison } from "./ProcessComparison";
 import { PropertyData } from "./PropertyData";
 import { RegressionTool } from "./RegressionTool";
 import { ResidueCurves } from "./ResidueCurves";
@@ -41,7 +42,7 @@ const GROUPS = [
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
-  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty } },
+  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter } },
   { key: "learn", tools: { lessons: Lessons } },

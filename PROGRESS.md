@@ -1088,6 +1088,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: ASME sizes, the 2-K and 3-K formulas by hand, a water line against Swamee–Jain and ρgΔz, an ideal-gas line against the isothermal line equation, an isenthalpic flashing line, Beggs–Brill against `fluids`, running out of pressure, the tool's request and answer in the app.
 - Next / blockers: T200 and T201 (pump curves); T300 has no open data source yet, so curves are entered by the user.
 
+## 2026-12-23 — Claude — T317
+
+- Done: Compare processes in the Analysis view: the open process beside another tab or a file. Lists every input that differs (components, property method, pair parameters, units, feeds, connections), then solves both and compares streams and unit results. Drawing and cost inputs are left out. Interface only.
+- Tests: A reordered copy has no difference, each change is named once, a wrong file, the view, live run of the toluene loop.
+- Next / blockers: T316.
+
 ## 2026-12-23 — Claude — T188
 
 - Done: Finished the PC-SAFT and CPA branch handed over earlier today: merged main, listed both packages in the capability test, shortened the slow regression test, documented the limits and sources (D145) and both user guides.

@@ -462,7 +462,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | done (Claude) |
 | T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | todo (ChatGPT) |
 | T316 | Persistent process revision history and restore. | T171 | todo |
-| T317 | Compare two process documents including inputs, results and units. | T171 | todo |
+| T317 | Compare two process documents including inputs, results and units. | T171 | done (Claude) |
 | T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | todo |
 | T319 | Python API and extension points for custom units. Needs the safety decision of T159K2. | T159K2 | linked |
 | T320 | Extend instructor tools (T131) with several assignments and class management; accounts would need a server (D011). | T131, T158 | todo |

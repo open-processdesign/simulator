@@ -99,6 +99,7 @@ from .gibbs import equilibrium_flows
 from .kinetics import KineticsError, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import Accelerator, Block, Edge, solve_plan
 from .petroleum import petroleum_packages
+from .balance import balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
 from .steam import SteamFlasher
@@ -863,14 +864,17 @@ class ReferenceAdapter:
 
         for found in unit_warnings.values():
             issues += found
+        balance = flowsheet_balance(fs, th, states, unit_results)
+        issues += _balance_issues(balance)
         out = copy.deepcopy(doc)
         out["results"] = {
             "engine": self.name,
             "engine_version": self.version(),
             "converged": True,
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "streams": {sid: _state_out(st, th.ids) for sid, st in states.items()},
+            "streams": {sid: {**_state_out(st, th.ids), **stream_properties(th, st)} for sid, st in states.items()},
             "units": unit_results,
+            "balance": balance,
             **({"profiles": profiles} if profiles else {}),
             **({"traces": traces} if traces else {}),
         }
@@ -942,6 +946,99 @@ def _state_out(st: _State, ids: list[str]) -> dict[str, Any]:
     if st.F > _ZERO_FLOW and st.zs is not None:
         out["vapor_fraction"] = _q(st.VF if st.VF is not None else 0.0, "1")
         out["mole_fractions"] = dict(zip(ids, st.zs))
+    return out
+
+
+def _stream_phases(th: "_Thermo", st: _State) -> Any:
+    """Phases of a solved stream. T and P do not fix a pure or azeotropic stream on its
+    saturation curve, so the flash is accepted only if it returns the stream's enthalpy."""
+    specs: list[dict[str, float]] = [{"T": st.T, "P": st.P}, {"P": st.P, "VF": st.VF or 0.0},
+                                     {"P": st.P, "H": st.H}]  # type: ignore[dict-item]
+    for spec in specs:
+        try:
+            res = th.flash_raw(st.zs, **spec)  # type: ignore[arg-type]
+            if abs(res.H() - st.H) <= 1.0 and abs(res.T - st.T) <= 0.01:  # J/mol, K
+                return res
+        except Exception:  # noqa: BLE001 — try the next specification
+            continue
+    return None
+
+
+def _phase_volume(th: "_Thermo", phase: Any, liquid: bool, T: float, P: float) -> float:
+    """Molar volume, m³/mol. Liquids below every critical temperature use the liquid-volume
+    correlations, like the pump and exchanger models; cubic equations of state are poor there."""
+    if liquid and th.package != "IAPWS97":
+        if all(z <= 1e-9 or T < tc for z, tc in zip(phase.zs, th.constants.Tcs)):
+            try:
+                V = th.liquid_volume(phase.zs, T, P)
+                if math.isfinite(V) and V > 0:
+                    return V
+            except Exception:  # noqa: BLE001 — no correlation: use the property method
+                pass
+    return phase.V()
+
+
+def stream_properties(th: "_Thermo", st: _State) -> dict[str, Any]:
+    """Derived properties of a solved stream (T140); a property that is unavailable is left out.
+
+    Mass basis from molar masses. Density is total mass over total volume of the phases.
+    Enthalpy and entropy are those of the property method (its reference state). Heat capacity
+    and viscosity are given for a single phase only: a mixture of phases has no unique value."""
+    if st.F <= _ZERO_FLOW or st.zs is None:
+        return {}
+    masses = [z * m / 1000 for z, m in zip(st.zs, th.constants.MWs)]
+    mw = sum(masses)  # kg/mol
+    ws = [m / mw for m in masses]
+    values: dict[str, tuple[Any, str]] = {
+        "mass_flow": (st.F * mw, "kg/s"), "molar_mass": (mw, "kg/mol")}
+    if st.H is not None:
+        values["molar_enthalpy"] = (st.H, "J/mol")
+        values["enthalpy_flow"] = (st.F * st.H, "W")
+        res = _stream_phases(th, st)
+        if res is not None:
+            vf = _vapor_fraction(res)
+            # A saturated product re-flashes to a trace of the other phase; keep it single-phase.
+            if st.VF in (0.0, 1.0) and abs(vf - st.VF) < 1e-4:
+                vf = st.VF
+            dense_gas = _supercritical(res)
+            gas = res.liquid0 if dense_gas else res.gas
+            props, single_gas, single_liquid = th.props, vf == 1.0, vf == 0.0
+
+            def volume() -> float:
+                total = vf * _phase_volume(th, gas, False, st.T, st.P) if vf > 0 else 0.0
+                return total + ((1 - vf) * _phase_volume(th, res.liquid0, True, st.T, st.P) if vf < 1 else 0.0)
+
+            def heat_capacity() -> float | None:
+                if th.package == "IAPWS97":
+                    return (gas if single_gas else res.liquid0).Cp_mass() * mw
+                if single_gas:
+                    return gas.Cp()
+                return props.HeatCapacityLiquidMixture.mixture_property(st.T, st.P, st.zs, ws)
+
+            def viscosity() -> float | None:
+                model = props.ViscosityGasMixture if single_gas else props.ViscosityLiquidMixture
+                return model.mixture_property(st.T, st.P, st.zs, ws)
+
+            def attempt(name: str, unit: str, function: Callable[[], Any]) -> None:
+                try:
+                    values[name] = (function(), unit)
+                except Exception:  # noqa: BLE001 — property not available for this stream
+                    pass
+
+            attempt("molar_volume", "m3/mol", volume)
+            attempt("molar_entropy", "J/(mol*K)", res.S)
+            if single_gas or single_liquid:
+                attempt("molar_heat_capacity", "J/(mol*K)", heat_capacity)
+                attempt("viscosity", "Pa*s", viscosity)
+    V = values.pop("molar_volume", (None, ""))[0]
+    if isinstance(V, (int, float)) and math.isfinite(V) and V > 0:
+        values["density"] = (mw / V, "kg/m3")
+        values["volumetric_flow"] = (st.F * V, "m3/s")
+    positive = {"molar_heat_capacity", "viscosity"}
+    out: dict[str, Any] = {name: _q(float(value), unit) for name, (value, unit) in values.items()
+                           if isinstance(value, (int, float)) and math.isfinite(value)
+                           and (value > 0 or name not in positive)}
+    out["mass_fractions"] = dict(zip(th.ids, ws))
     return out
 
 

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { downloadCsv } from "./csv";
 import { UnitResultCards } from "./UnitResults";
 import { ProfileCharts } from "./ProfileChart";
+import { BalanceSection } from "./BalanceSection";
 import { StudyTables } from "./StudyTables";
 import { PinchSection } from "./PinchSection";
 import { EconomicsSection } from "./EconomicsSection";
@@ -93,6 +94,8 @@ export function ResultsPage() {
                 <h2 className="text-base font-semibold">{t("results.unit_results")}</h2>
                 <UnitResultCards results={run.results} doc={doc} />
               </section>
+
+              {run.results.balance && <BalanceSection balance={run.results.balance} doc={doc} />}
 
               {!doc.assignment && !stale && run.converged && <AssignmentBuilder doc={doc} results={run.results} />}
 

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
-import type { Flowsheet, StreamState, Quantity, StudyVariable } from "@/opd/types";
+import type { Flowsheet, StreamResult, Quantity, StudyVariable } from "@/opd/types";
 
 export interface StudyResults {
   adjustments: { input: StudyVariable; output: StudyVariable; value: Quantity; observed: Quantity }[];
@@ -18,13 +18,21 @@ export interface RunResults {
   engine_version: string;
   converged: boolean;
   timestamp?: string;
-  streams: Record<string, StreamState>;
+  streams: Record<string, StreamResult>;
   units: Record<string, Record<string, Quantity>>;
+  /** Material and energy balance check (T146). */
+  balance?: Balance;
   /** Values along a unit, e.g. per column stage (optional). */
   profiles?: Record<string, Profile>;
   study?: StudyResults;
   /** How the engine solved each unit, step by step (optional, T130). */
   traces?: Record<string, Trace>;
+}
+
+export interface Balance {
+  overall: Record<string, Quantity>;
+  components: Record<string, Record<string, Quantity>>;
+  units: Record<string, Record<string, Quantity>>;
 }
 
 export interface TraceStep {

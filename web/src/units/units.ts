@@ -8,7 +8,8 @@ export const UNIT_SETS: UnitSet[] = ["SI", "METRIC", "ENGLISH"];
 export type Kind =
   | "temperature" | "temperature_difference" | "pressure" | "pressure_difference"
   | "molar_flow" | "power" | "ua" | "fraction" | "number" | "volume" | "time" | "molar_energy"
-  | "length" | "diameter" | "area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient";
+  | "length" | "diameter" | "area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
+  | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "viscosity";
 
 type Conversion = { unit: string; toDisplay: (si: number) => number; fromDisplay: (v: number) => number; digits: number };
 
@@ -18,6 +19,8 @@ const scale = (unit: string, factor: number, digits: number): Conversion => ({
 
 const PSI = 6894.757293168; // Pa per psi
 const LBMOL = 453.59237; // mol per lbmol
+const LB = 0.45359237; // kg per lb
+const FT3 = 35.31466672; // ft³ per m³
 const BTU_H = 3.412141633; // Btu/h per W (IT Btu)
 
 const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
@@ -43,6 +46,12 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   fouling: { SI: id("m²·K/W", 6), METRIC: id("m²·K/W", 6), ENGLISH: scale("h·ft²·°F/Btu", 5.678263341, 5) },
   velocity: { SI: id("m/s", 3), METRIC: id("m/s", 3), ENGLISH: scale("ft/s", 3.280839895, 3) },
   conductivity: { SI: id("W/(m·K)", 2), METRIC: id("W/(m·K)", 2), ENGLISH: scale("Btu/(h·ft·°F)", 0.5777893165, 2) },
+  mass_flow: { SI: id("kg/s", 4), METRIC: scale("kg/h", 3600, 2), ENGLISH: scale("lb/h", 3600 / LB, 2) },
+  volumetric_flow: { SI: id("m³/s", 6), METRIC: scale("m³/h", 3600, 4), ENGLISH: scale("ft³/h", 3600 * FT3, 3) },
+  molar_mass: { SI: id("kg/mol", 5), METRIC: scale("g/mol", 1e3, 3), ENGLISH: scale("lb/lbmol", 1e3, 3) },
+  density: { SI: id("kg/m³", 3), METRIC: id("kg/m³", 3), ENGLISH: scale("lb/ft³", 1 / (LB * FT3), 4) },
+  molar_heat_capacity: { SI: id("J/(mol·K)", 2), METRIC: id("J/(mol·K)", 2), ENGLISH: scale("Btu/(lbmol·°F)", 0.429922614 / 1.8, 3) },
+  viscosity: { SI: id("Pa·s", 8), METRIC: scale("mPa·s", 1e3, 5), ENGLISH: scale("cP", 1e3, 5) },
   number: { SI: id("–", 2), METRIC: id("–", 2), ENGLISH: id("–", 2) },
   valve_flow_coefficient: { SI: scale("m³/h", 3600, 3), METRIC: scale("m³/h", 3600, 3), ENGLISH: scale("m³/h", 3600, 3) },
 };
@@ -156,6 +165,15 @@ const KIND_BY_NAME: Record<string, Kind> = {
   activation_energy: "molar_energy",
   rate_constant: "number",
   order: "number",
+  mass_flow: "mass_flow",
+  volumetric_flow: "volumetric_flow",
+  molar_mass: "molar_mass",
+  density: "density",
+  molar_enthalpy: "molar_energy",
+  enthalpy_flow: "power",
+  molar_entropy: "molar_heat_capacity",
+  molar_heat_capacity: "molar_heat_capacity",
+  viscosity: "viscosity",
 };
 
 /** Kind of a spec, state field or result by its OPD name (unknown names are dimensionless). */

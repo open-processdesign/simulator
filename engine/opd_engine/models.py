@@ -108,6 +108,21 @@ class StreamState(_Strict):
     mole_fractions: dict[str, Fraction] | None = None
 
 
+class StreamResult(StreamState):
+    """A solved stream: its state plus derived properties (T140); unavailable ones are None."""
+
+    mass_flow: Quantity | None = None
+    volumetric_flow: Quantity | None = None
+    molar_mass: Quantity | None = None
+    density: Quantity | None = None
+    molar_enthalpy: Quantity | None = None
+    enthalpy_flow: Quantity | None = None
+    molar_entropy: Quantity | None = None
+    molar_heat_capacity: Quantity | None = None
+    viscosity: Quantity | None = None
+    mass_fractions: dict[str, Fraction] | None = None
+
+
 class Stream(_Strict):
     id: Id
     label: str | None = None
@@ -204,13 +219,20 @@ class Trace(_Strict):
     steps: list[TraceStep]
 
 
+class Balance(_Strict):
+    overall: dict[str, Quantity]
+    components: dict[str, dict[str, Quantity]]
+    units: dict[str, dict[str, Quantity]]
+
+
 class Results(_Strict):
     engine: str | None = None
     engine_version: str | None = None
     converged: bool | None = None
     timestamp: str | None = None
-    streams: dict[str, StreamState] = Field(default_factory=dict)
+    streams: dict[str, StreamResult] = Field(default_factory=dict)
     units: dict[str, dict[str, Quantity]] = Field(default_factory=dict)
+    balance: Balance | None = None
     profiles: dict[str, Profile] = Field(default_factory=dict)
     study: dict[str, Any] | None = None
     traces: dict[str, Trace] = Field(default_factory=dict)

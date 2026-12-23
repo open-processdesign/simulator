@@ -120,50 +120,52 @@ Work happens in manual sessions that Berkay starts; there are no scheduled night
 | T135 | **Outreach plan.** Fill `docs/POSITIONING.md` with the maintainer's plan (universities, instructors, paper/conference, GitHub). | – | done (maintainer-requested 4 Dec 2026) |
 | T136 | **Sustainability.** GitHub Sponsors page, a note for department support, host cost estimate; core stays serverless. | – | done (Claude, docs; the Sponsors profile itself needs the maintainer, see `docs/SUSTAINABILITY.md`) |
 
-## Gaps against other open simulators (survey: `docs/COMPETITOR_GAPS.md`; status `blocked` until the maintainer schedules it — do not start)
+## Gaps against other open simulators (survey: `docs/COMPETITOR_GAPS.md`; approved by the maintainer 23 Dec 2026: software work may start; changes to the look need his approval first)
 Visual redesign tasks are kept separately, from T160.
 
 ### Priority 1 — everyday coursework
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T140 | **Full stream properties.** Mass and volumetric flow, mass fractions, molar mass, density, enthalpy, entropy, heat capacity and viscosity per stream, from the engine; choose which rows to show; same rows in CSV and report. Feeds accept mass flow and mass fractions. | – | blocked |
-| T141 | **Study editor.** Set up Set, Adjust and sensitivity (T114) in the app instead of the file; sensitivity chart and CSV export. Also correct the outdated three-phase flash warning on the Thermodynamics view. | T114 | blocked |
-| T142 | **Canvas editing.** Undo/redo, copy/paste/duplicate with the usual shortcuts, and automatic layout. | T104 | blocked |
-| T143 | **Phase diagrams.** T-xy, P-xy and x-y for a pair, P–T envelope for a stream, and pure-component properties against temperature, with a table view. Check against published VLE data. | – | blocked |
-| T144 | **McCabe–Thiele view.** Equilibrium curve, operating lines, q-line and stages for a solved binary column. | T143 | blocked |
-| T145 | **Component splitter and yield reactor.** Splitter by component recovery; reactor by specified yields with an elemental balance check. | – | blocked |
-| T146 | **Balance check.** Overall mass, component and energy balance of the flowsheet and of each unit, with the closure error, in Results and the report. | – | blocked |
-| T147 | **Henry's law and Wilson.** Dissolved light gases in activity-coefficient methods, and the Wilson model; update the method suggestion (D048). Validate against published solubility and VLE data. | – | blocked |
-| T148 | **More rate laws.** Reversible reactions, Langmuir–Hinshelwood terms and rates per catalyst mass in the CSTR and PFR. | T17 | blocked |
+| T140 | **Full stream properties.** Split into T140A and T140B. | – | wip (Claude) |
+| T140A | **Stream property results.** Mass and volumetric flow, mass fractions, molar mass, density, enthalpy, entropy, heat capacity and viscosity from the engine, in Results, CSV and the report. | – | done (Claude) |
+| T140B | **Mass-basis feeds.** Enter mass flow and mass fractions in the feed panel; choose which stream table rows to show. After the T161–T165 workspace redesign, which changes the same panel. | T140A | todo |
+| T141 | **Study editor.** Set up Set, Adjust and sensitivity (T114) in the app instead of the file; sensitivity chart and CSV export. Also correct the outdated three-phase flash warning on the Thermodynamics view. | T114 | todo |
+| T142 | **Canvas editing.** Undo/redo, copy/paste/duplicate with the usual shortcuts, and automatic layout. | T104 | todo |
+| T143 | **Phase diagrams.** T-xy, P-xy and x-y for a pair, P–T envelope for a stream, and pure-component properties against temperature, with a table view. Check against published VLE data. | – | todo |
+| T144 | **McCabe–Thiele view.** Equilibrium curve, operating lines, q-line and stages for a solved binary column. | T143 | todo |
+| T145 | **Component splitter and yield reactor.** Splitter by component recovery; reactor by specified yields with an elemental balance check. | – | todo |
+| T146 | **Balance check.** Overall mass, component and energy balance of the flowsheet and of each unit, with the closure error, in Results and the report. | – | done (Claude) |
+| T147 | **Henry's law and Wilson.** Dissolved light gases in activity-coefficient methods, and the Wilson model; update the method suggestion (D048). Validate against published solubility and VLE data. | – | todo |
+| T148 | **More rate laws.** Reversible reactions, Langmuir–Hinshelwood terms and rates per catalyst mass in the CSTR and PFR. | T17 | todo |
 
 ### Priority 2 — design, separation and reaction courses
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T149 | **User-defined components.** Enter constants, or estimate missing ones by group contribution, with the source shown. | – | blocked |
-| T150 | **VLE regression.** Fit NRTL, UNIQUAC or k_ij values to entered T-x-y or P-x-y data, with the fit plotted and the parameters saved with source `regression`. | T143 | blocked |
-| T151 | **Batch units.** Batch reactor and simple (Rayleigh) batch distillation with time profiles; rectifier later. | – | blocked |
-| T152 | **Ternary diagrams.** Liquid–liquid binodal curve with tie lines and extraction stages; residue curve maps with azeotropes. | T143 | blocked |
-| T153 | **Utilities.** Assign steam, cooling water, refrigeration and power to unit duties by temperature level; consumption, annual cost and CO₂ with editable prices and factors. | – | blocked |
-| T154 | **More equipment costs.** Vessels, columns with internals, compressors, heaters and reactors, with material and pressure factors, continuing T119. | T118, T119 | blocked |
-| T155 | **Optimiser and formulas.** Minimise or maximise a result within bounds; formula blocks that calculate one input or indicator from others. | T141 | blocked |
-| T156 | **Column hydraulics.** Tray flooding and weeping, packing capacity and pressure drop for the solved stage flows. | T118 | blocked |
-| T157 | **Evaporators.** Single-effect, then multiple-effect with steam economy. | – | blocked |
-| T158 | **Guided lessons.** Short lessons on the example files: predict, run, compare, explain (EN/TR), building on the tour and assignments. | T131, T134 | blocked |
+| T149 | **User-defined components.** Enter constants, or estimate missing ones by group contribution, with the source shown. | – | todo |
+| T150 | **VLE regression.** Fit NRTL, UNIQUAC or k_ij values to entered T-x-y or P-x-y data, with the fit plotted and the parameters saved with source `regression`. | T143 | todo |
+| T151 | **Batch units.** Batch reactor and simple (Rayleigh) batch distillation with time profiles; rectifier later. | – | todo |
+| T152 | **Ternary diagrams.** Liquid–liquid binodal curve with tie lines and extraction stages; residue curve maps with azeotropes. | T143 | todo |
+| T153 | **Utilities.** Assign steam, cooling water, refrigeration and power to unit duties by temperature level; consumption, annual cost and CO₂ with editable prices and factors. | – | todo |
+| T154 | **More equipment costs.** Vessels, columns with internals, compressors, heaters and reactors, with material and pressure factors, continuing T119. | T118, T119 | todo |
+| T155 | **Optimiser and formulas.** Minimise or maximise a result within bounds; formula blocks that calculate one input or indicator from others. | T141 | todo |
+| T156 | **Column hydraulics.** Tray flooding and weeping, packing capacity and pressure drop for the solved stage flows. | T118 | todo |
+| T157 | **Evaporators.** Single-effect, then multiple-effect with steam economy. | – | todo |
+| T158 | **Guided lessons.** Short lessons on the example files: predict, run, compare, explain (EN/TR), building on the tour and assignments. | T131, T134 | todo |
 
 ### Priority 3 — specialised (split before starting)
 | ID | Task | Depends | Status |
 |---|---|---|---|
-| T159A | **Petroleum cuts in the app.** Assay entry screen for the T121 method. | T121 | blocked |
-| T159B | **Solids.** Solid phase in the format, then crystalliser, filter, dryer and cyclone. | – | blocked |
-| T159C | **Membranes and adsorption.** | – | blocked |
-| T159D | **More heat equipment.** Fired heater, air cooler, co-current exchanger option. | – | blocked |
-| T159E | **Storage tanks and relief valve sizing.** | T118 | blocked |
-| T159F | **Dynamic simulation** with hold-ups and PID control. | T151 | blocked |
-| T159G | **Electrolytes.** | T147 | blocked |
-| T159H | **More equations of state.** PC-SAFT, Lee–Kesler–Plöcker. | – | blocked |
-| T159I | **Uncertainty and life-cycle assessment.** | T153, T155 | blocked |
-| T159J | **Rate-based columns.** | T156 | blocked |
-| T159K | **Command line and Python package,** user-written unit operations. | – | blocked |
+| T159A | **Petroleum cuts in the app.** Assay entry screen for the T121 method. | T121 | todo |
+| T159B | **Solids.** Solid phase in the format, then crystalliser, filter, dryer and cyclone. | – | todo |
+| T159C | **Membranes and adsorption.** | – | todo |
+| T159D | **More heat equipment.** Fired heater, air cooler, co-current exchanger option. | – | todo |
+| T159E | **Storage tanks and relief valve sizing.** | T118 | todo |
+| T159F | **Dynamic simulation** with hold-ups and PID control. | T151 | todo |
+| T159G | **Electrolytes.** | T147 | todo |
+| T159H | **More equations of state.** PC-SAFT, Lee–Kesler–Plöcker. | – | todo |
+| T159I | **Uncertainty and life-cycle assessment.** | T153, T155 | todo |
+| T159J | **Rate-based columns.** | T156 | todo |
+| T159K | **Command line and Python package,** user-written unit operations. | – | todo |
 
 ## M2 / M3 — later (to be detailed after the demo)
 - Done in M2: rigorous column (T14), kinetic reactors (T17), equilibrium reactor (T18), HX rating (T20), unit sets, CSV export, docs (T19), UNIQUAC (T21), zoned HX (T22).

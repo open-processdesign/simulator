@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 import type { Flowsheet } from "@/opd/types";
 import { fileName } from "@/state/persistence";
 import type { RunResults } from "@/state/RunProvider";
+import { propertyRows } from "./streamProperties";
 
 export interface CsvOptions {
   /** Field separator: "," (English) or ";" (Turkish Excel, where "," is the decimal mark). */
@@ -50,6 +51,14 @@ export function resultsCsv(doc: Flowsheet, results: RunResults, o: CsvOptions): 
   lines.push(line([o.label("flowsheet.specs.vapor_fraction"), "–", ...ids.map((id) => num(results.streams[id].vapor_fraction?.value, o.decimal))]));
   for (const c of doc.components) {
     lines.push(line([`x ${c.name}`, "–", ...ids.map((id) => num(results.streams[id].mole_fractions?.[c.id], o.decimal))]));
+  }
+
+  for (const r of propertyRows(results.streams, doc.components)) {
+    const label = r.component ? `w ${r.component.name}` : o.label(`properties.${r.key}`);
+    lines.push(line([label, r.quantity ? o.unit(r.quantity) : "–", ...ids.map((id) => {
+      const v = r.value(id);
+      return num(v === undefined || !r.quantity ? v : o.toDisplay(r.quantity, v), o.decimal);
+    })]));
   }
 
   lines.push("");

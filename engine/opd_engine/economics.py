@@ -20,6 +20,8 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 from dataclasses import asdict
+from fractions import Fraction
+from itertools import accumulate
 from sys import float_info
 
 from .adapter import Issue, Severity, Target
@@ -139,3 +141,136 @@ def cash_flow(request: dict) -> dict:
         return _calculate(request)
     except _InputError as exc:
         return {"ok": False, "years": [], "totals": {}, "npv": None, "issues": [asdict(exc.issue)]}
+
+
+def _measure(value: float | None, unit: str, status: str = "ok") -> dict:
+    return {"value": value, "unit": unit, "status": status}
+
+
+def _signs(values: Iterable[float]) -> list[bool]:
+    return [value > 0 for value in values if value]
+
+
+def _sign_changes(signs: list[bool]) -> int:
+    return sum(left != right for left, right in zip(signs, signs[1:]))
+
+
+def _irr(rows: list[dict]) -> dict:
+    flows = [row["net_cash_flow"] for row in rows]
+    changes = _sign_changes(_signs(flows))
+    if changes == 0:
+        return _measure(None, "1", "no_sign_change")
+    if changes > 1:
+        cumulative = _signs(row["cumulative_cash_flow"] for row in rows)
+        if not cumulative or cumulative[0] or _sign_changes(cumulative) != 1:
+            return _measure(None, "1", "ambiguous")
+
+    nonzero = [i for i, flow in enumerate(flows) if flow]
+    ratios = [flow.as_integer_ratio() for flow in flows[nonzero[0]:nonzero[-1] + 1]]
+    scale = max(denominator for _, denominator in ratios)
+    coefficients = [numerator * (scale // denominator) for numerator, denominator in ratios]
+    at_one = sum(coefficients)
+    if at_one == 0:
+        if changes == 1:
+            return _measure(0.0, "1")
+        # A trailing cumulative zero leaves a root at x = 1. Divide out
+        # (1 - x) to see whether the remaining root is strictly positive in rate.
+        coefficients = list(accumulate(coefficients[:-1]))
+        at_one = sum(coefficients)
+        if at_one <= 0:
+            return _measure(None, "1", "ambiguous")
+
+    # Bisect in x = 1 / (1 + rate), or reverse the polynomial to use 1 / x
+    # for a negative rate. Either way the root is bracketed by 0 and 1.
+    reciprocal = changes == 1 and (at_one > 0) == (coefficients[0] > 0)
+    if reciprocal:
+        coefficients.reverse()
+    positive_at_zero = coefficients[0] > 0
+    terms = coefficients[-2::-1]
+    low, high = 0.0, 1.0
+    while high - low > 1e-12 * low:
+        mid = (low + high) / 2
+        if mid == low or mid == high:
+            break
+        numerator, denominator = mid.as_integer_ratio()
+        # Evaluate with integer Horner steps. The denominator is a power of
+        # two, so shifts clear it exactly, even for subnormal inputs.
+        shift = denominator.bit_length() - 1
+        value = coefficients[-1]
+        for power, coefficient in enumerate(terms, 1):
+            value = value * numerator + (coefficient << (power * shift))
+        if value == 0:
+            low = high = mid
+        elif (value > 0) == positive_at_zero:
+            low = mid
+        else:
+            high = mid
+
+    root = (low + high) / 2
+    if root == 0:
+        return _measure(None, "1", "out_of_range")
+    rate = root - 1 if reciprocal else (1 - root) / root
+    if not math.isfinite(rate) or rate <= -1:
+        return _measure(None, "1", "out_of_range")
+    return _measure(rate, "1")
+
+
+def _payback(capital: Fraction, flows: list[Fraction]) -> dict:
+    if capital == 0:
+        return _measure(0.0, "a")
+    remaining = capital
+    for year, flow in enumerate(flows):
+        if flow >= remaining:
+            return _measure(year + float(remaining / flow), "a")
+        remaining -= flow
+    return _measure(None, "a", "not_reached")
+
+
+def profitability(request: dict) -> dict:
+    """Return year-0 NPV and before-tax profitability measures from cash_flow.
+
+    IRR is a rate above -1 that zeros NPV on all net flows, independent of the
+    requested rate. With zeros omitted, one flow sign change gives one root
+    (Descartes). Multiple changes give the positive root only if cumulative
+    flows start negative and change sign once to positive (Norstrom). If the
+    final cumulative flow is zero, first remove the zero-rate root and check
+    for a strictly positive rate.
+
+    Operating cash flow (OCF) is revenue plus signed variable and fixed costs.
+    ROI subtracts fixed capital from total OCF, divides by operating years,
+    then divides by fixed capital plus working capital and land.
+    Payback interpolates within the first operating year whose cumulative OCF
+    covers fixed capital, with time measured from the start of operation.
+    Discounted payback discounts OCF and each fixed capital installment to
+    year 0 using the table factors. Both paybacks exclude working capital and
+    land, which are recovered at the end.
+
+    ROI and paybacks follow Turton et al., Analysis, Synthesis, and Design of
+    Chemical Processes, chapter 10, with ROI based on total capital.
+    """
+    table = cash_flow(request)
+    if not table["ok"]:
+        return {"ok": False, "npv": None, "irr": _measure(None, "1", "invalid_input"),
+                "roi": _measure(None, "1", "invalid_input"),
+                "payback": _measure(None, "a", "invalid_input"),
+                "discounted_payback": _measure(None, "a", "invalid_input"), "issues": table["issues"]}
+
+    rows = table["years"]
+    operating = [row for row in rows if row["phase"] == "operation"]
+    # Other columns can overflow when combined even if every net flow is finite.
+    ocf = [sum(Fraction(row[key]) for key in ("revenue", "variable_opex", "fixed_opex"))
+           for row in operating]
+    capital = Fraction(float(request["fixed_capital"]))
+    investment = capital + sum(Fraction(float(request.get(key, 0))) for key in ("working_capital", "land"))
+    roi = _measure(None, "1", "no_investment")
+    if investment:
+        try:
+            roi = _measure(float((sum(ocf) - capital) / len(ocf) / investment), "1")
+        except OverflowError:
+            roi = _measure(None, "1", "out_of_range")
+    discounted_capital = -sum(Fraction(row["fixed_capital"]) * Fraction(row["discount_factor"])
+                              for row in rows)
+    discounted_ocf = [flow * Fraction(row["discount_factor"]) for flow, row in zip(ocf, operating)]
+    return {"ok": True, "npv": table["npv"], "irr": _irr(rows), "roi": roi,
+            "payback": _payback(capital, ocf),
+            "discounted_payback": _payback(discounted_capital, discounted_ocf), "issues": []}

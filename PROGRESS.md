@@ -974,3 +974,9 @@ Template:
 - Done: `economics.cash_flow`: yearly table with construction shares, land, working capital, a production ramp and NPV (D128). Engine only; it is not in `runtime.py` or the app yet.
 - Tests: The NPV of the browser tests (T119), a five-year project worked out by hand, bad input.
 - Next / blockers: T242. Wire the module into `runtime.py` after T315, which is changing that file.
+
+## 2026-12-23 — ChatGPT, reviewed by Claude — T242
+
+- Done: `economics.profitability`: IRR, ROI, simple and discounted payback on the table of T241 (D129). Engine only.
+- Tests: Cases with a closed solution, two construction years by hand, several sign changes, extreme sizes. Checked once against numpy's polynomial roots on 3,000 random projects.
+- Next / blockers: T243.

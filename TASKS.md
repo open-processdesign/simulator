@@ -1350,7 +1350,7 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1028 | **JOSS paper draft** (`paper.md`, `paper.bib`): need, features, validation results. Submission is the maintainer's decision. | T1017, T1021 | todo |
 | T1029 | **File compatibility.** The format is fixed at version 0.1. Keep a set of saved files from every release and test that each still opens and gives the same result; define how a version step is migrated. | – | done (Claude, D471) |
 | T1030 | **Dependency and licence check.** Known vulnerabilities and licences of npm and Python packages, reported on a schedule. | – | todo |
-| T1031 | **Worked course problems.** Complete exercises with a hand solution beside the program's steps, one per main topic (balances, flash, distillation, exchanger, reactor, piping). Openly licensed or own problems only. | T1021 | todo |
+| T1031 | **Worked course problems.** Complete exercises with a hand solution beside the program's steps, one per main topic (balances, flash, distillation, exchanger, reactor, piping). Openly licensed or own problems only. | T1021 | done (Claude): `lessons/*.problem.json`, *Analysis → Worked problems* (D481) |
 | T1032 | **Harden the data modules of #274–#283.** Methane hydrate and solubility answer with `ok` and `issues` instead of an exception; tests that notice a changed constant; an openly readable source for the packing table (it cites a Scribd upload); examples in `docs/engine-requests.md`. | T195, T299, T311 | done (Claude, D472) |
 
 ### Found while testing (Claude Duet, T1260–T1299)

@@ -1,0 +1,274 @@
+{
+ "id": "reactor",
+ "order": 5,
+ "title": {
+  "en": "Stirred tank and tube",
+  "tr": "Karıştırmalı tank ve boru reaktör"
+ },
+ "statement": {
+  "en": "Pure n-butane, 10 mol/s at 400 K and 2 bar, isomerises to isobutane: r = k·C with k = 0.5 1/s, no reverse reaction. Compare a stirred tank and a tube of 0.5 m³ each, both at 400 K. The gas is ideal.",
+  "tr": "400 K ve 2 bar'daki 10 mol/s saf n-bütan izobütana dönüşüyor: r = k·C, k = 0,5 1/s, ters tepkime yok. Her biri 0,5 m³ olan bir karıştırmalı tank ile bir boru reaktörü karşılaştırın; ikisi de 400 K'de. Gaz idealdir."
+ },
+ "steps": [
+  {
+   "text": {
+    "en": "Concentration of the feed.",
+    "tr": "Beslemenin derişimi."
+   },
+   "equation": "C₀ = P/(RT) = 200000/(8.314·400) = 60.14 mol/m³"
+  },
+  {
+   "text": {
+    "en": "Space time. The number of moles does not change, so the volume flow stays constant.",
+    "tr": "Uzay zamanı. Mol sayısı değişmez, bu yüzden hacimsel debi sabittir."
+   },
+   "equation": "τ = V·C₀/F₀ = 0.5·C₀/10",
+   "value": 3.00698,
+   "watch": {
+    "kind": "unit",
+    "id": "R-1",
+    "name": "space_time"
+   }
+  },
+  {
+   "text": {
+    "en": "Stirred tank: the reaction runs at the outlet concentration.",
+    "tr": "Karıştırmalı tank: tepkime çıkış derişiminde yürür."
+   },
+   "equation": "X = kτ/(1 + kτ),   kτ = 1.503",
+   "value": 0.600557,
+   "watch": {
+    "kind": "stream",
+    "id": "S2",
+    "name": "mole_fraction",
+    "component": "isobutane"
+   }
+  },
+  {
+   "text": {
+    "en": "Tube: the concentration falls along the way.",
+    "tr": "Boru: derişim yol boyunca düşer."
+   },
+   "equation": "X = 1 − exp(−kτ)",
+   "value": 0.777647,
+   "watch": {
+    "kind": "stream",
+    "id": "S4",
+    "name": "mole_fraction",
+    "component": "isobutane"
+   }
+  }
+ ],
+ "note": {
+  "en": "With one mole of product for each mole of reactant, the isobutane fraction at the outlet equals the conversion. The tube converts more in the same volume, because its mean concentration is higher.",
+  "tr": "Bir mol reaktandan bir mol ürün çıktığı için çıkıştaki izobütan kesri dönüşüme eşittir. Aynı hacimde boru daha çok dönüştürür, çünkü ortalama derişimi daha yüksektir."
+ },
+ "flowsheet": {
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Worked problem: stirred tank and tube",
+  "components": [
+   {
+    "id": "butane",
+    "name": "n-Butane",
+    "cas": "106-97-8",
+    "formula": "C4H10"
+   },
+   {
+    "id": "isobutane",
+    "name": "Isobutane",
+    "cas": "75-28-5",
+    "formula": "C4H10"
+   }
+  ],
+  "thermo": {
+   "package": "IDEAL"
+  },
+  "units": [
+   {
+    "id": "F1",
+    "type": "feed"
+   },
+   {
+    "id": "F2",
+    "type": "feed"
+   },
+   {
+    "id": "R-1",
+    "type": "cstr",
+    "specs": {
+     "volume": {
+      "value": 0.5,
+      "unit": "m3"
+     },
+     "temperature": {
+      "value": 400,
+      "unit": "K"
+     }
+    },
+    "options": {
+     "phase": "gas",
+     "reactions": [
+      {
+       "stoichiometry": {
+        "butane": -1,
+        "isobutane": 1
+       },
+       "k0": 0.5,
+       "Ea": 0,
+       "orders": {
+        "butane": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "R-2",
+    "type": "pfr",
+    "specs": {
+     "volume": {
+      "value": 0.5,
+      "unit": "m3"
+     },
+     "temperature": {
+      "value": 400,
+      "unit": "K"
+     }
+    },
+    "options": {
+     "phase": "gas",
+     "reactions": [
+      {
+       "stoichiometry": {
+        "butane": -1,
+        "isobutane": 1
+       },
+       "k0": 0.5,
+       "Ea": 0,
+       "orders": {
+        "butane": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "P1",
+    "type": "product"
+   },
+   {
+    "id": "P2",
+    "type": "product"
+   }
+  ],
+  "streams": [
+   {
+    "id": "S1",
+    "from": {
+     "unit": "F1",
+     "port": "out"
+    },
+    "to": {
+     "unit": "R-1",
+     "port": "in"
+    },
+    "state": {
+     "temperature": {
+      "value": 400,
+      "unit": "K"
+     },
+     "pressure": {
+      "value": 200000.0,
+      "unit": "Pa"
+     },
+     "molar_flow": {
+      "value": 10,
+      "unit": "mol/s"
+     },
+     "mole_fractions": {
+      "butane": 1,
+      "isobutane": 0
+     }
+    }
+   },
+   {
+    "id": "S2",
+    "from": {
+     "unit": "R-1",
+     "port": "out"
+    },
+    "to": {
+     "unit": "P1",
+     "port": "in"
+    }
+   },
+   {
+    "id": "S3",
+    "from": {
+     "unit": "F2",
+     "port": "out"
+    },
+    "to": {
+     "unit": "R-2",
+     "port": "in"
+    },
+    "state": {
+     "temperature": {
+      "value": 400,
+      "unit": "K"
+     },
+     "pressure": {
+      "value": 200000.0,
+      "unit": "Pa"
+     },
+     "molar_flow": {
+      "value": 10,
+      "unit": "mol/s"
+     },
+     "mole_fractions": {
+      "butane": 1,
+      "isobutane": 0
+     }
+    }
+   },
+   {
+    "id": "S4",
+    "from": {
+     "unit": "R-2",
+     "port": "out"
+    },
+    "to": {
+     "unit": "P2",
+     "port": "in"
+    }
+   }
+  ],
+  "layout": {
+   "F1": {
+    "x": 0,
+    "y": 100
+   },
+   "F2": {
+    "x": 0,
+    "y": 270
+   },
+   "R-1": {
+    "x": 220,
+    "y": 100
+   },
+   "R-2": {
+    "x": 220,
+    "y": 270
+   },
+   "P1": {
+    "x": 440,
+    "y": 100
+   },
+   "P2": {
+    "x": 440,
+    "y": 270
+   }
+  }
+ }
+}

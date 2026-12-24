@@ -931,6 +931,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The numbers are checked by balances and by comparing a run with its reopened file, not by stored values: exact results belong to the engine tests.
 - The engine tests run on all cores in CI (`pytest-xdist`), because two sessions wait for them.
 
+**D481 · 2026-12-24 · Worked problems stand in the app as files with a hand solution (T1031).** Six own exercises (balances, flash, distillation, exchanger, reactors, pump and pipe) are `lessons/*.problem.json`: text in both languages, the flowsheet, and every step on paper with its value and the engine's quantity beside it. The solution appears only after a click, so the student can try first. Hand and program may differ by up to 2.5 %, because the hand solution uses Antoine's equation, constant heat capacity or Swamee and Jain; each problem says why. `test_worked_problems.py` calculates every hand solution again. No exercise is copied from a textbook.
+
 **D471 · 2026-12-24 · Files of every release are kept with their results; the interaction parameters of their time belong to them (T1029).** — accepted
 - Each release's examples were solved with that release's own engine. Today's engine gives the same numbers within 1e-6 when it gets the same interaction parameters; without them results differ by up to a few per cent, and traces by more, because of the data bank of D120.
 - The test therefore checks two things: same result with the old parameters, and that the file still solves with the present ones.

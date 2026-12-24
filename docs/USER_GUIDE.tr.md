@@ -151,6 +151,7 @@ Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu d
 - **Veri kütüphanesi** (*Analiz → Güvenilirlik*) motorun içindeki yayımlanmış verileri kaynağı, sayfası ve geçerli aralığıyla gösterir: tepkime kinetiği, katalizörler, kirlenme dirençleri, çeliklerin ısı iletkenliği, satın alma maliyetleri, emisyon faktörleri, tepsi ölçüleri ve gaz difüzyonu. Çelikleri belirli bir sıcaklıkta okumak için sıcaklık, satın alma maliyeti için boyut girin.
 - **Kütle aktarım katsayıları** (*Analiz → Karışım*) küre, dolgulu yatak, levha ve boru için Sherwood bağıntılarını karşılaştırır; aralığı dışında kalan değer vermez. **Elek tepsi denklemleri** (*Ekipman*) sıvı yüksekliğini, basınç düşüşlerini, köpüğü ve iniş borusunu tek tek denklemlerle hesaplar. Elektrolit aracı 25 °C'de NaCl ve KCl için elektrolit NRTL sonucunu da gösterir.
 - **Öğrenme:** kısa dersler: tahmin et, kontrol et, karşılaştır.
+- **Flaş tamburu ve iki sıvı:** flaş tamburu tek sıvı hesaplar. Bu sıvı ikiye ayrılacaksa bir uyarı bunu söyler, çünkü sıcaklığı ve buharı yanlış olabilir; üç fazlı flaş kullanın. Su üzerinde sıvı karbondioksit gibi iki yoğun sıvı, sıvı çıkışından birlikte çıkar.
 
 ## Birimler ve dil
 Sağ üstte birim seti (SI, Metrik, İngiliz) ve dil (English, Türkçe) seçilir. Dosyalar her zaman SI birimiyle saklanır.

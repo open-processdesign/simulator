@@ -2193,7 +2193,6 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: five new cases in the Validation Center (two field tests of oil absorbers, a butane splitter with plant data, a CHEMCAD depropanizer, a decanter of an ethanol plant); measured heights of sheet packings; 184 of 215 planned column cases linked, the others have a reason.
 - new: a warning where the liquid on a stage would split into two (`liquid_stability.py`, D590); cases can be written in °F and lbmol/h.
 - open: T1290 (stages with two liquids), T1291 (wetted share of sheet packings), T1292 (duties of the shortcut column with a vapour distillate); T702 waits for T392 and T393, T713 to T717 for T389 to T393.
-- next / blockers: T521, T523 to T525, then the open rows of VAL-PH and VAL-TH.
 
 ## 2026-12-24 · T1260, T1261, T1270 · Claude (Duet, thread D, interim shift)
 - done: liquid enthalpy of the activity-coefficient packages from liquid data (`adapters/liquid_enthalpy.py`); GERG-2008 names liquid water a liquid and skips roots between the phases; an equation of state with the enthalpy of another method recognises a superheated vapour; P–S flashes of mixtures have a second way when `thermo` fails.
@@ -2243,3 +2242,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: `build_formation.py` uses measured enthalpies and entropies of the liquid (CRC, NIST WebBook) before Joback's estimate.
 - found: the WebBook table of `chemicals` has −1,442 kJ/mol for liquid methyl palmitate, twice the right size; refused.
 - open: T365, T367, T368 were not started. No open source with data that the engine lacks was opened for them.
+
+## 2026-12-24 · T521, T523 to T525, T547 to T560, T627 to T652, T674, T675 · Claude (Duet, thread F)
+- done: six new cases in the Validation Center (dew points of a natural gas, CO₂ and water to 17.5 MPa, a boiling pair of liquids, two natural gas densities, pH of the carbonate buffer); 457 of 696 planned cases of 59 suites (T547 to T586, T627 to T652, T674, T675) linked, the others have a reason. A suite with less than half of its cases linked stays todo (12 of these, and T691, T703, T705).
+- found and fixed (T1293, D592): the dense gas of a flash above about 10 MPa was lost.
+- new: drums warn when their liquid would split (D593); a bubble case can have `"liquids": 2`.
+- open: T1294 (drum with two liquids), T1295 (PSRK above the critical point).
+- next / blockers: T563, T565 to T567, T570 to T573, T582, T587 to T626 and T653 to T673 are not audited yet; those that rest on the heat capacity or duty of liquids should wait for T1260.

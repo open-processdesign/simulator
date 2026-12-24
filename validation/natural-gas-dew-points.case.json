@@ -1,0 +1,346 @@
+{
+  "id": "natural-gas-dew-points",
+  "order": 180,
+  "group": "vle",
+  "title": {"en": "Dew points of a gas of methane, ethane and n-pentane up to 9.1 MPa", "tr": "Metan, etan ve n-pentan gazının 9,1 MPa'ya kadar çiy noktaları"},
+  "source": {"kind": "experiment", "text": "Mørch, Nasrifar, Bolland, Solbraa, Fredheim, Gjertsen, Fluid Phase Equilib. 239 (2006) 138–145", "url": "https://doi.org/10.1016/j.fluid.2005.11.010", "data": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2005.11.010.html"},
+  "note": {
+    "en": "94.1 % methane, 4.5 % ethane and 1.4 % n-pentane; eight of the measured points along the dew line, through its highest temperature. The Soave equation is used because it is the closest of the cubic methods here.",
+    "tr": "%94,1 metan, %4,5 etan ve %1,4 n-pentan; çiy eğrisi boyunca, en yüksek sıcaklığından geçen sekiz ölçüm. Kübik yöntemlerin en yakını olduğu için Soave denklemi kullanıldı."
+  },
+  "kind": "flowsheet",
+  "checks": [
+    {
+      "label": {"en": "Dew point at 0.3 MPa", "tr": "0,3 MPa'da çiy noktası"},
+      "path": "units.DEW1.temperature",
+      "reference": 243.4,
+      "unit": "K",
+      "tolerance": 1.0,
+      "gap": {"en": "Below 1 MPa the measured dew points lie 2 to 4 K above every method tried here (Soave, Peng–Robinson, PC-SAFT), so the methods agree with each other more than with the measurement.", "tr": "1 MPa'ın altında ölçülen çiy noktaları, denenen bütün yöntemlerin (Soave, Peng–Robinson, PC-SAFT) 2–4 K üstünde; yani yöntemler ölçümden çok birbirleriyle uyuşuyor."}
+    },
+    {
+      "label": {"en": "Dew point at 0.68 MPa", "tr": "0,68 MPa'da çiy noktası"},
+      "path": "units.DEW2.temperature",
+      "reference": 254.6,
+      "unit": "K",
+      "tolerance": 1.0,
+      "gap": {"en": "Below 1 MPa the measured dew points lie 2 to 4 K above every method tried here (Soave, Peng–Robinson, PC-SAFT), so the methods agree with each other more than with the measurement.", "tr": "1 MPa'ın altında ölçülen çiy noktaları, denenen bütün yöntemlerin (Soave, Peng–Robinson, PC-SAFT) 2–4 K üstünde; yani yöntemler ölçümden çok birbirleriyle uyuşuyor."}
+    },
+    {
+      "label": {"en": "Dew point at 1.54 MPa", "tr": "1,54 MPa'da çiy noktası"},
+      "path": "units.DEW3.temperature",
+      "reference": 265.9,
+      "unit": "K",
+      "tolerance": 1.0
+    },
+    {
+      "label": {"en": "Dew point at 2.56 MPa", "tr": "2,56 MPa'da çiy noktası"},
+      "path": "units.DEW4.temperature",
+      "reference": 272.3,
+      "unit": "K",
+      "tolerance": 1.0
+    },
+    {
+      "label": {"en": "Dew point at 4.52 MPa", "tr": "4,52 MPa'da çiy noktası"},
+      "path": "units.DEW5.temperature",
+      "reference": 276.6,
+      "unit": "K",
+      "tolerance": 1.0
+    },
+    {
+      "label": {"en": "Dew point at 5.66 MPa", "tr": "5,66 MPa'da çiy noktası"},
+      "path": "units.DEW6.temperature",
+      "reference": 276.8,
+      "unit": "K",
+      "tolerance": 1.0,
+      "gap": {"en": "The Soave equation with the binary parameters of the program closes the two-phase region too early near its highest pressure; no parameter was fitted to these points.", "tr": "Soave denklemi, programın ikili parametreleriyle, iki fazlı bölgeyi en yüksek basıncına yakın yerde erken kapatıyor; bu noktalara hiçbir parametre uydurulmadı."}
+    },
+    {
+      "label": {"en": "Dew point at 7.22 MPa", "tr": "7,22 MPa'da çiy noktası"},
+      "path": "units.DEW7.temperature",
+      "reference": 274.4,
+      "unit": "K",
+      "tolerance": 1.0,
+      "gap": {"en": "The Soave equation with the binary parameters of the program closes the two-phase region too early near its highest pressure; no parameter was fitted to these points.", "tr": "Soave denklemi, programın ikili parametreleriyle, iki fazlı bölgeyi en yüksek basıncına yakın yerde erken kapatıyor; bu noktalara hiçbir parametre uydurulmadı."}
+    },
+    {
+      "label": {"en": "Dew point at 9.1 MPa", "tr": "9,1 MPa'da çiy noktası"},
+      "path": "units.DEW8.temperature",
+      "reference": 268.3,
+      "unit": "K",
+      "tolerance": 1.0,
+      "gap": {"en": "The Soave equation with the binary parameters of the program closes the two-phase region too early near its highest pressure; no parameter was fitted to these points.", "tr": "Soave denklemi, programın ikili parametreleriyle, iki fazlı bölgeyi en yüksek basıncına yakın yerde erken kapatıyor; bu noktalara hiçbir parametre uydurulmadı."}
+    }
+  ],
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "natural-gas-dew-points",
+    "components": [
+      {"id": "c1", "name": "Methane", "cas": "74-82-8"},
+      {"id": "c2", "name": "Ethane", "cas": "74-84-0"},
+      {"id": "nc5", "name": "n-Pentane", "cas": "109-66-0"}
+    ],
+    "thermo": {"package": "SRK"},
+    "units": [
+      {"id": "FEED1", "type": "feed"},
+      {
+        "id": "DEW1",
+        "type": "flash",
+        "specs": {
+          "vapor_fraction": {"value": 1.0, "unit": "1"},
+          "pressure": {"value": 300000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS1", "type": "product"},
+      {"id": "LIQ1", "type": "product"},
+      {"id": "FEED2", "type": "feed"},
+      {
+        "id": "DEW2",
+        "type": "flash",
+        "specs": {
+          "vapor_fraction": {"value": 1.0, "unit": "1"},
+          "pressure": {"value": 680000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS2", "type": "product"},
+      {"id": "LIQ2", "type": "product"},
+      {"id": "FEED3", "type": "feed"},
+      {
+        "id": "DEW3",
+        "type": "flash",
+        "specs": {
+          "vapor_fraction": {"value": 1.0, "unit": "1"},
+          "pressure": {"value": 1540000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS3", "type": "product"},
+      {"id": "LIQ3", "type": "product"},
+      {"id": "FEED4", "type": "feed"},
+      {
+        "id": "DEW4",
+        "type": "flash",
+        "specs": {
+          "vapor_fraction": {"value": 1.0, "unit": "1"},
+          "pressure": {"value": 2560000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS4", "type": "product"},
+      {"id": "LIQ4", "type": "product"},
+      {"id": "FEED5", "type": "feed"},
+      {
+        "id": "DEW5",
+        "type": "flash",
+        "specs": {
+          "vapor_fraction": {"value": 1.0, "unit": "1"},
+          "pressure": {"value": 4520000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS5", "type": "product"},
+      {"id": "LIQ5", "type": "product"},
+      {"id": "FEED6", "type": "feed"},
+      {
+        "id": "DEW6",
+        "type": "flash",
+        "specs": {
+          "vapor_fraction": {"value": 1.0, "unit": "1"},
+          "pressure": {"value": 5660000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS6", "type": "product"},
+      {"id": "LIQ6", "type": "product"},
+      {"id": "FEED7", "type": "feed"},
+      {
+        "id": "DEW7",
+        "type": "flash",
+        "specs": {
+          "vapor_fraction": {"value": 1.0, "unit": "1"},
+          "pressure": {"value": 7220000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS7", "type": "product"},
+      {"id": "LIQ7", "type": "product"},
+      {"id": "FEED8", "type": "feed"},
+      {
+        "id": "DEW8",
+        "type": "flash",
+        "specs": {
+          "vapor_fraction": {"value": 1.0, "unit": "1"},
+          "pressure": {"value": 9100000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS8", "type": "product"},
+      {"id": "LIQ8", "type": "product"}
+    ],
+    "streams": [
+      {
+        "id": "F1",
+        "from": {"unit": "FEED1", "port": "out"},
+        "to": {"unit": "DEW1", "port": "in"},
+        "state": {
+          "pressure": {"value": 300000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c1": 0.94085, "c2": 0.04468, "nc5": 0.01447},
+          "temperature": {"value": 300, "unit": "K"}
+        }
+      },
+      {
+        "id": "G1",
+        "from": {"unit": "DEW1", "port": "vapor"},
+        "to": {"unit": "GAS1", "port": "in"}
+      },
+      {
+        "id": "L1",
+        "from": {"unit": "DEW1", "port": "liquid"},
+        "to": {"unit": "LIQ1", "port": "in"}
+      },
+      {
+        "id": "F2",
+        "from": {"unit": "FEED2", "port": "out"},
+        "to": {"unit": "DEW2", "port": "in"},
+        "state": {
+          "pressure": {"value": 680000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c1": 0.94085, "c2": 0.04468, "nc5": 0.01447},
+          "temperature": {"value": 300, "unit": "K"}
+        }
+      },
+      {
+        "id": "G2",
+        "from": {"unit": "DEW2", "port": "vapor"},
+        "to": {"unit": "GAS2", "port": "in"}
+      },
+      {
+        "id": "L2",
+        "from": {"unit": "DEW2", "port": "liquid"},
+        "to": {"unit": "LIQ2", "port": "in"}
+      },
+      {
+        "id": "F3",
+        "from": {"unit": "FEED3", "port": "out"},
+        "to": {"unit": "DEW3", "port": "in"},
+        "state": {
+          "pressure": {"value": 1540000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c1": 0.94085, "c2": 0.04468, "nc5": 0.01447},
+          "temperature": {"value": 300, "unit": "K"}
+        }
+      },
+      {
+        "id": "G3",
+        "from": {"unit": "DEW3", "port": "vapor"},
+        "to": {"unit": "GAS3", "port": "in"}
+      },
+      {
+        "id": "L3",
+        "from": {"unit": "DEW3", "port": "liquid"},
+        "to": {"unit": "LIQ3", "port": "in"}
+      },
+      {
+        "id": "F4",
+        "from": {"unit": "FEED4", "port": "out"},
+        "to": {"unit": "DEW4", "port": "in"},
+        "state": {
+          "pressure": {"value": 2560000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c1": 0.94085, "c2": 0.04468, "nc5": 0.01447},
+          "temperature": {"value": 300, "unit": "K"}
+        }
+      },
+      {
+        "id": "G4",
+        "from": {"unit": "DEW4", "port": "vapor"},
+        "to": {"unit": "GAS4", "port": "in"}
+      },
+      {
+        "id": "L4",
+        "from": {"unit": "DEW4", "port": "liquid"},
+        "to": {"unit": "LIQ4", "port": "in"}
+      },
+      {
+        "id": "F5",
+        "from": {"unit": "FEED5", "port": "out"},
+        "to": {"unit": "DEW5", "port": "in"},
+        "state": {
+          "pressure": {"value": 4520000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c1": 0.94085, "c2": 0.04468, "nc5": 0.01447},
+          "temperature": {"value": 300, "unit": "K"}
+        }
+      },
+      {
+        "id": "G5",
+        "from": {"unit": "DEW5", "port": "vapor"},
+        "to": {"unit": "GAS5", "port": "in"}
+      },
+      {
+        "id": "L5",
+        "from": {"unit": "DEW5", "port": "liquid"},
+        "to": {"unit": "LIQ5", "port": "in"}
+      },
+      {
+        "id": "F6",
+        "from": {"unit": "FEED6", "port": "out"},
+        "to": {"unit": "DEW6", "port": "in"},
+        "state": {
+          "pressure": {"value": 5660000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c1": 0.94085, "c2": 0.04468, "nc5": 0.01447},
+          "temperature": {"value": 300, "unit": "K"}
+        }
+      },
+      {
+        "id": "G6",
+        "from": {"unit": "DEW6", "port": "vapor"},
+        "to": {"unit": "GAS6", "port": "in"}
+      },
+      {
+        "id": "L6",
+        "from": {"unit": "DEW6", "port": "liquid"},
+        "to": {"unit": "LIQ6", "port": "in"}
+      },
+      {
+        "id": "F7",
+        "from": {"unit": "FEED7", "port": "out"},
+        "to": {"unit": "DEW7", "port": "in"},
+        "state": {
+          "pressure": {"value": 7220000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c1": 0.94085, "c2": 0.04468, "nc5": 0.01447},
+          "temperature": {"value": 300, "unit": "K"}
+        }
+      },
+      {
+        "id": "G7",
+        "from": {"unit": "DEW7", "port": "vapor"},
+        "to": {"unit": "GAS7", "port": "in"}
+      },
+      {
+        "id": "L7",
+        "from": {"unit": "DEW7", "port": "liquid"},
+        "to": {"unit": "LIQ7", "port": "in"}
+      },
+      {
+        "id": "F8",
+        "from": {"unit": "FEED8", "port": "out"},
+        "to": {"unit": "DEW8", "port": "in"},
+        "state": {
+          "pressure": {"value": 9100000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c1": 0.94085, "c2": 0.04468, "nc5": 0.01447},
+          "temperature": {"value": 300, "unit": "K"}
+        }
+      },
+      {
+        "id": "G8",
+        "from": {"unit": "DEW8", "port": "vapor"},
+        "to": {"unit": "GAS8", "port": "in"}
+      },
+      {
+        "id": "L8",
+        "from": {"unit": "DEW8", "port": "liquid"},
+        "to": {"unit": "LIQ8", "port": "in"}
+      }
+    ]
+  }
+}

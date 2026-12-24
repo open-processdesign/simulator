@@ -151,6 +151,7 @@ Calculations beside the flowsheet. Pick a tool on the left, fill in the form and
 - **Mass transfer coefficients** (*Analysis → Mixture*) compares Sherwood correlations for spheres, packed beds, plates and tubes; one that is outside its range gives no value. **Sieve tray equations** (*Equipment*) gives liquid height, pressure drops, froth and downcomer backup one equation at a time. The electrolyte tool also shows electrolyte NRTL for NaCl and KCl at 25 °C.
 - **Plant data:** open a CSV file with time stamps and measured tags, connect tags to streams or units and compare their time-weighted averages with the last run. The tool shows the scatter, bad readings, gaps and tags that still drift. It only reads: the flowsheet stays as it is, and the file stays on your computer.
 - **Learn:** short lessons: predict, check, compare.
+- **Flash drums and two liquids:** a flash drum calculates one liquid. If that liquid would split into two, a warning says so, because its temperature and vapour can then be wrong; use the three-phase flash. Two dense liquids, such as liquid carbon dioxide over water, leave together through the liquid outlet.
 
 ## Units and language
 Top right: unit set (SI, Metric, English) and language (English, Türkçe). Files are always stored in SI.

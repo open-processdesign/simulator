@@ -41,6 +41,7 @@ export const COLUMN_MODELS: UnitModelDef[] = [
       ...inside("trays", "tray_spacing", "weir_height", "downcomer_area_fraction", "tray_hole_diameter", "hole_area_fraction"),
       ...inside("random", "stage_packing_height", "packing_area", "packing_size", "critical_tension", "voidage", "packing_c1", "packing_c2", "packing_c3"),
       ...inside("structured", "stage_packing_height", "packing_area", "voidage", "corrugation_height", "corrugation_base", "corrugation_angle", "wetted_share", "packing_c1", "packing_c2", "packing_c3"),
+      { option: "packing_surface", values: ["gauze", "steel", "plastic"], when: ["internals", "structured"] },
       ...COLUMN.settings.filter((s) => !("when" in s) && !("option" in s && s.option === "pressure_profile") && !("spec" in s && s.spec === "murphree_efficiency")),
       { option: "pressure_profile", values: ["given", "calculated"] }, ...when("given", "stage_pressure_drop"),
     ],

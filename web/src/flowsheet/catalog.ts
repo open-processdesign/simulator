@@ -47,7 +47,7 @@ export const UNITS: UnitDef[] = [
   { type: "decanter", category: "separation", prefix: "D", inlets: ["in"], outlets: ["light_liquid", "heavy_liquid"],
     groups: [PRESSURE_OPTIONAL, { ...TEMPERATURE, optional: true }], available: true },
   { type: "three_phase_flash", category: "separation", prefix: "F3", inlets: ["in"],
-    outlets: ["vapor", "light_liquid", "heavy_liquid"], groups: [PRESSURE_REQUIRED, TEMPERATURE], available: true },
+    outlets: ["vapor", "light_liquid", "heavy_liquid"], groups: [PRESSURE_REQUIRED, THERMAL], available: true },
   { type: "component_splitter", category: "separation", prefix: "CS", inlets: ["in"], outlets: ["top", "bottom"],
     groups: [PRESSURE_OPTIONAL, { ...TEMPERATURE, optional: true }], available: true },
   { type: "filter", category: "separation", prefix: "FT", inlets: ["in"], outlets: ["filtrate", "cake"],

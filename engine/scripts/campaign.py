@@ -50,7 +50,8 @@ def check_of(row: dict[str, str]) -> str:
 
 
 def full_id(nodeid: str) -> str:
-    """The same name for a test whether pytest was started in the root or in engine/."""
+    """The name of a test as the plan writes it: from the root, and with the letters that pytest escapes."""
+    nodeid = re.sub(r"\\u([0-9a-f]{4})|\\x([0-9a-f]{2})", lambda m: chr(int(m[1] or m[2], 16)), nodeid)
     return nodeid if nodeid.startswith("engine/") else f"engine/{nodeid}"
 
 
@@ -144,6 +145,7 @@ def read_record(folder: Path) -> dict[str, Any]:
     calls: dict[str, set[str]] = defaultdict(set)
     outputs: dict[str, set[str]] = defaultdict(set)
     solved: dict[tuple[Any, ...], set[str]] = defaultdict(set)
+    imported: set[str] = set()  # run while a module is loaded, for example to build its tables
     for path in files:
         part = json.loads(path.read_text(encoding="utf-8"))
         tests |= part["tests"]
@@ -153,7 +155,8 @@ def read_record(folder: Path) -> dict[str, Any]:
             outputs[name].update(ids)
         for kind, package, specs, ids in part["solved"]:
             solved[kind, package, tuple(specs)].update(ids)
-    return {"tests": tests, "calls": calls, "outputs": outputs, "solved": solved}
+        imported.update(part["imported"])
+    return {"tests": tests, "calls": calls, "imported": imported, "outputs": outputs, "solved": solved}
 
 
 def inventory(record: dict[str, Any], explained: dict[str, str]) -> dict[str, Any]:
@@ -162,7 +165,7 @@ def inventory(record: dict[str, Any], explained: dict[str, str]) -> dict[str, An
     from opd_engine.calc import TOOLS
 
     functions = public_functions()
-    untested = sorted(f for f in functions if not record["calls"].get(f))
+    untested = sorted(f for f in functions if not record["calls"].get(f) and f not in record["imported"])
     by_unit: dict[str, dict[str, Any]] = {}
     for kind in sorted(UNIT_TYPES):
         runs = [(package, specs, ids) for (k, package, specs), ids in record["solved"].items() if k == kind]

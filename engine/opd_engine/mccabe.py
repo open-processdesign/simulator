@@ -146,7 +146,7 @@ def mccabe_thiele(fs: Flowsheet, results: dict[str, Any], request: dict[str, Any
         raise DiagramError("mccabe_not_solved")
     R, P = float(reflux["value"]), float(solved["pressure"]["value"])
 
-    th = _Thermo(_subset(fs, [light, heavy]))
+    th = _Thermo(_subset(fs, [light, heavy])).one_liquid()
     curve = equilibrium_curve(th, P)
     dew, bubble = (th.flash_raw([zF, 1 - zF], P=P, VF=v).H() for v in (1.0, 0.0))
     q = (dew - _value(results, names[0], "molar_enthalpy")) / (dew - bubble)

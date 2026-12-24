@@ -63,6 +63,7 @@ class Recorder:
         self.test: str | None = None
         self.tests: dict[str, dict] = {}
         self.calls: dict[str, set[str]] = defaultdict(set)
+        self.imported: set[str] = set()
         self.solved: dict[tuple, set[str]] = defaultdict(set)
         self.outputs: dict[str, set[str]] = defaultdict(set)
         monitoring = sys.monitoring
@@ -72,18 +73,32 @@ class Recorder:
         self._watch_solver()
 
     def _entered(self, code, _offset):
-        if self.test and code.co_filename.startswith(ENGINE):
+        if code.co_filename.startswith(ENGINE):
             module = code.co_filename[len(ENGINE):].removesuffix(".py").replace(os.sep, ".").removesuffix(".__init__")
-            self.calls[f"{module}:{code.co_qualname}"].add(self.test)
+            name = f"{module}:{code.co_qualname}"
+            if not self.test or self._loading():
+                self.imported.add(name)
+            else:
+                self.calls[name].add(self.test)
         return sys.monitoring.DISABLE  # once per test is enough; `restart_events` turns it on again
+
+    @staticmethod
+    def _loading() -> bool:
+        """Is a module of the engine being loaded? A function that only builds a table then is not under test."""
+        frame = sys._getframe(2)
+        while frame:
+            if frame.f_code.co_name == "<module>" and frame.f_code.co_filename.startswith(ENGINE):
+                return True
+            frame = frame.f_back
+        return False
 
     def _watch_solver(self):
         """Unit types with their set of specifications, the property method and the results they returned."""
         try:
-            from opd_engine.adapters.reference import ReferenceAdapter
+            from opd_engine.adapters import reference
         except ImportError:
             return
-        solve, seen = ReferenceAdapter.simulate, self
+        solve, seen = reference.ReferenceAdapter.simulate, self
 
         def simulate(adapter, doc):
             result = solve(adapter, doc)
@@ -96,7 +111,20 @@ class Recorder:
                         seen.outputs[f"{unit['type']}.{name}"].add(seen.test)
             return result
 
-        ReferenceAdapter.simulate = simulate
+        reference.ReferenceAdapter.simulate = simulate
+
+        from opd_engine import unit_models
+        one = unit_models.solve
+
+        def solve_one(unit, inlets, outs, th, fs, *more):  # tests of the units call it without a flowsheet
+            result = one(unit, inlets, outs, th, fs, *more)
+            if seen.test:
+                seen.solved[unit.type, fs.thermo.package, tuple(sorted(unit.specs))].add(seen.test)
+            return result
+
+        unit_models.solve = solve_one
+        for kind in unit_models.MODELS:
+            reference._SOLVERS[kind] = solve_one
 
     @pytest.hookimpl(hookwrapper=True)
     def pytest_runtest_protocol(self, item):
@@ -117,6 +145,6 @@ class Recorder:
     def pytest_sessionfinish(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps({
-            "tests": self.tests, "calls": {k: sorted(v) for k, v in self.calls.items()},
+            "tests": self.tests, "calls": {k: sorted(v) for k, v in self.calls.items()}, "imported": sorted(self.imported),
             "solved": [[*k, sorted(v)] for k, v in self.solved.items()],
             "outputs": {k: sorted(v) for k, v in self.outputs.items()}}), encoding="utf-8")

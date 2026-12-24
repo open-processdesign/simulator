@@ -9,6 +9,7 @@ const GROUND = { specific_work: "specific_energy", reduction_ratio: "number" };
 const DRYER = { inlets: ["in", "gas_in"], outlets: ["solid", "gas"] };
 const DRIED = { inlet_moisture: "fraction", saturation_temperature: "temperature", outlet_humidity: "fraction" };
 const DRYING: Record<string, [string, string]> = { film_coefficient: ["W/m2/K", "htc"], critical_moisture: ["1", "fraction"], equilibrium_moisture: ["1", "fraction"], solids_loading: ["kg/m2", "number"] };
+const BRINE = { duty: "power", crystal_flow: "mass_flow", water_activity: "number", ionic_strength: "number" };
 const TRAYS: Setting[] = numbers("film_coefficient", "critical_moisture", "equilibrium_moisture", "solids_loading", "solid_temperature", "dryer_heat_loss");
 // Coulson and Richardson, volume 2, example 5.2: settling velocities of a calcium carbonate slurry, mm/min.
 const SETTLING = [[200, 13.4], [225, 10.76], [257, 8.6], [300, 6.6], [360, 4.9], [450, 3.2], [600, 1.8], [692, 1.21], [818, 0.8], [1000, 0.4]].map(([c, u]) => [c, u / 60000]);
@@ -115,5 +116,16 @@ export const SOLIDS_MODELS: UnitModelDef[] = [
     type: "batch_dryer", category: "solids", prefix: "BD", ...DRYER, family: "heat",
     groups: given("outlet_moisture", "batch_mass"), specs: { ...DRYING, batch_mass: ["kg", "mass"], turnaround_time: ["s", "time"] }, settings: [{ component: "moisture" }, ...TRAYS, ...numbers("turnaround_time")],
     results: { ...DRIED, drying_surface: "area", drying_time: "time", cycle_time: "time", chambers: "number", batches_per_day: "number" }, drawings: { trays: "trays" }, pictures: { trays: "separator_block" }, sources: ["coulson"],
+  },
+  // Salt solutions, with the property method PITZER (T347).
+  {
+    type: "evaporator", category: "solids", prefix: "BE", inlets: ["in"], outlets: ["vapor", "out"], family: "vessel",
+    groups: given("temperature", "water_fraction"), specs: { water_fraction: ["1", "fraction"] }, settings: [], results: BRINE,
+    drawings: { mixed: "brine_evaporator" }, pictures: { mixed: "cstr_closed" }, sources: ["coulson"], method: "PITZER",
+  },
+  {
+    type: "crystallizer", category: "solids", prefix: "BC", ...ONE, family: "vessel",
+    groups: given("temperature"), specs: {}, settings: [], results: BRINE,
+    drawings: { mixed: "brine_crystallizer" }, pictures: { mixed: "cstr_closed" }, sources: ["coulson"], method: "PITZER",
   },
 ];

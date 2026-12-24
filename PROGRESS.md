@@ -2113,6 +2113,21 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Open: gas viscosity and conductivity have almost no data in the archive; points above 1.1 MPa are skipped; mixture conductivity has 7 pairs only.
 - T522: two more ternary cases in `validation/`. Next: T366 (temperature-dependent NRTL), T365, T377, T378.
 
+## 2026-12-24 · T515, T516 (part 1) · Claude (solver)
+- done: checked flash for the activity models (D451): azeotropes, P–VF to round-off, P–S with two phases; P–S fallback for the cubic equations.
+- found: with PR and SRK, hexane–water at 350 K and 2.85 bar is reported 74 % vapour although it is two liquids; the three-phase units miss it too.
+- next: T514, a stability search that finds the second liquid, first for the three-phase units, then for every stream.
+
+## 2026-12-24 · T514, T515, T516 (part 2) · Claude (solver)
+- done: search for two liquids in every stream (D452); three-phase energy and entropy flashes; decanter and three-phase flash with equations of state; the drum of T1294.
+- open: T1070 (cryogenic mixtures), T1290 (columns with two liquids), T1294 (vapour fraction and duty for the three-phase flash).
+- next: T286, T511, T512: all streams as unknowns.
+
+## 2026-12-24 · T286, T511, T512 · Claude (solver)
+- done: all streams as unknowns with exact derivatives of the simple units (D453); choice in the Simultaneous solution tool.
+- open: exact derivatives for columns, reactors and compressors, if speed ever asks for them.
+- next: T519, solids and salt solutions in the simultaneous solver.
+
 ## 2026-12-24 · T456, T457, T458, T463, T464 · Claude (Duet)
 - done: Analysis tool "Pressure network": one Newton solver for liquid, compressible gas and two-phase lines with pumps, check valves and reverse flow.
 - checked: Çengel example 8-8, the older liquid solver, `fluids`, step-by-step integration, closed solutions for pump arrangements.
@@ -2338,6 +2353,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: 230 of 240 planned cases linked; new `test_val_plants.py`, `test_val_balances.py`, `test_val_environment.py`, `web/e2e/native.spec.ts`; the engine is held against a record of DWSIM on every pull request (D760).
 - found: no fault in the engine. Differences to DWSIM are listed in `docs/VALIDATION.md`.
 - open: independent safety review of the relief tool (T978); T1005 is blocked by T286/T510.
+- next / blockers: none.
+
+## 2026-12-24 · T519, T347, T351, T1014 · Claude
+- done: the simultaneous solver takes solids (mass of every size class) and salt solutions (water, dissolved salt, crystals) as unknowns, with design targets. PITZER flowsheets can hold mixers, splitters, filters, heaters and recycles, NaCl and KCl together, and give heat duties.
+- found and fixed: the size classes that a design input moves; round-off in the vapour share of a stream; solids of units with a method of their own in the simultaneous solver.
+- on the screen: property method "Salt solutions (Pitzer)", brine evaporator and brine crystalliser, a suggestion of the method for these components, example `salt-works-recycle`.
+- not done: other salts (hydrates, salts without a common ion). Not tried with the engine in a browser; the screen was looked at without it.
 - next / blockers: none.
 
 ## 2026-12-24 · T588 to T594, T596 to T607 · Claude (Duet, thread J)

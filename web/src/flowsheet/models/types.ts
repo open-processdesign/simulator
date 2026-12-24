@@ -1,6 +1,7 @@
 import type { SpecGroup, UnitDef } from "../catalog";
 import type { Family } from "../equipment";
 import type { HintSource } from "../hints";
+import type { ThermoPackage } from "@/opd/types";
 
 export type Setting =
   /** A specification beside the groups. */
@@ -40,6 +41,8 @@ export interface UnitModelDef {
   drawings: Record<string, string>;
   pictures: Record<string, string>;
   sources: HintSource[];
+  /** Belongs to a property method with a program of its own; the engine describes the unit there. */
+  method?: ThermoPackage;
   /** See `UnitDef`. */
   start?: UnitDef["start"];
 }

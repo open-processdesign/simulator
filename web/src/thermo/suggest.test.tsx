@@ -35,7 +35,8 @@ describe("property-method suggestion rules (T101)", () => {
     expect(suggestPackage([water, hydrogen], 15e5)).toMatchObject({ package: "PR", reason: "polar_gases" });
     expect(suggestPackage([methanol, hydrogen])).toMatchObject({ package: "PR", reason: "polar_gases" }); // no constants outside water
     expect(suggestPackage([water, toluene])?.warnings).toContain("water_hydrocarbon");
-    expect(suggestPackage([water, c("sodium chloride", "7647-14-5", "ClNa")])?.warnings).toContain("electrolyte");
+    expect(suggestPackage([water, c("sodium chloride", "7647-14-5", "ClNa")])).toMatchObject({ package: "PITZER", reason: "salts", warnings: [] });
+    expect(suggestPackage([water, c("sodium sulfate", "7757-82-6", "Na2O4S")])?.warnings).toContain("electrolyte");
     expect(suggestPackage([])).toBeNull();
   });
 

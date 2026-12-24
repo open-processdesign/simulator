@@ -1032,3 +1032,9 @@ A size distribution is a list of class limits with the mass finer than each. Uni
 A column over time needs some 10⁵ bubble points, too many for the general flash in the browser. `calc/boiling.py` prepares them once for the pressure of the column: splines through 161 rigorous bubble points for two components; for more, splines in temperature plus polynomials of the deviation on the composition triangle. The fit is accepted only if points outside it agree within 0.3 % in K and 0.05 K, the app shows the largest difference, and mixtures that fail are solved rigorously point by point.
 
 The stage energy balances use the derivative of the saturated-liquid enthalpy with composition, so the vapour flows follow from a linear system and no differential-algebraic solver is needed.
+
+## D610 — Evidence of the validation campaign (Claude, Duet; T770 to T808)
+
+A planned case in `docs/validation_case_plan.csv` counts only when it names a test or a case file that runs on every pull request; `engine/tests/test_validation_plan.py` fails when that evidence disappears. One test may serve several slots of a suite if it checks several things; it is one independent scenario. A slot without a source or a distinct condition stays "not run" with its reason, and the planned numbers are not a goal.
+
+Enthalpies, densities and transport properties of pure fluids for these tests come from the published reference equations of state, read from Wolfram ThermodynamicData and typed into `engine/tests/reference_fluids.py`, because no code of the engine uses them.

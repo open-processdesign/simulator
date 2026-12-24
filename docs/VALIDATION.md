@@ -753,3 +753,25 @@ Data: DOE/NETL-2002/1169, *Process Equipment Cost Estimation*, appendix B (1998,
 | Filling a closed vessel with gas | energy balance, enthalpy in and internal energy left | 0.5 J |
 
 Limits: uniform pressure, no vapour holdup, no heat of the metal and no heat losses in the column; one liquid phase (a still that splits into two liquids is not recognised). The published batch case has no holdup and no times, so times and holdups were compared with exact limits only. The best cycle is the best of a constant reflux ratio for one product.
+
+## Heat transfer campaign (T770 to T808; `engine/tests/test_val_heat_streams.py`, `test_val_heat_equipment.py`)
+
+Which test answers which planned case is in `docs/validation_case_plan.csv`.
+
+| Check | Reference | Limit |
+|---|---|---|
+| Heat to warm or evaporate 11 fluids, and the outlet of a given duty | reference equations of state (Wolfram ThermodynamicData) | GERG-2008 0.3 %, IF97 0.02 %, SRK 1 % for gases and 4 % with evaporation |
+| Exchanger, NTU 0.3 to 8, four ratios of capacity, condensing side | ε–NTU of counter-current flow | 0.004 |
+| One shell with two passes; F for 40 random exchangers | ε–NTU of the 1–2 exchanger; Fakheri's equation in `ht` | 0.01; 1e-6 |
+| Films in tubes, laminar to turbulent | separate code of `ht` | 1e-9 |
+| Natural frequency of a tube | eigenvalue of a pinned beam by finite differences | 1e-4 |
+| Enlargement of a chevron plate | length of a sine wave, integrated | 1 % |
+| Air side of an air cooler | the same correlation with the properties of air of the reference equation | 1 % |
+| Flue gas to 473 and 800 K | reference equations of N₂, O₂, CO₂ and H₂O | 1 % |
+| Merkel number | four Chebyshev points of the Cooling Technology Institute | 1 % |
+| Two effects with backward feed | worked example of Universiti Teknologi Malaysia: 0.257 kg/s of steam, 6.17 m² | 1 %, 3 % |
+| Two four-stream pinch problems | Towler and Sinnott, figure 3.28; NPTEL 103107094 | exact |
+
+**Deviations.** Cubic equations give liquid water too large a heat capacity: 300 to 400 K takes 8 % (PR) and 15 % (SRK) too much heat, and toluene with PR 6 % too little. The activity-coefficient packages take 9 % too little for water (T1260). Use IF97 for pure water.
+
+**Not compared:** a published Bell–Delaware or plate rating with every input, a measured exchanger (T530), thermosiphon circulation, condensation between plates (T421).

@@ -30,6 +30,7 @@ from .adapters.reference import _ZERO_FLOW, _empty, _InputError, _outlet_pressur
 from .flash_derivatives import flash_derivatives
 from .simultaneous import _STEP, _Failed, _issue, _System
 
+_ONE_PHASE = 1e-12
 EXACT = frozenset({"mixer", "splitter", "component_splitter", "heater", "valve", "flash"})
 
 
@@ -45,35 +46,44 @@ class Equations(_System):
 
     # ---- unknowns
 
-    def _row(self, st: _State, like: _State | None = None) -> list[float]:
+    def _row(self, sid: str, st: _State, like: _State | None = None) -> list[float]:
         if st.F <= _ZERO_FLOW or st.zs is None:
-            return [0.0] * (self.n + 1) + [st.P, st.T, (like.VF if like and like.VF is not None else 0.0)]
-        return [st.F * z for z in st.zs] + [st.F * float(st.H or 0.0), st.P, st.T, float(st.VF or 0.0)]
+            own = [0.0] * (self.n + 1) + [st.P, st.T, (like.VF if like and like.VF is not None else 0.0)]
+        else:
+            own = [st.F * z for z in st.zs] + [st.F * float(st.H or 0.0), st.P, st.T, float(st.VF or 0.0)]
+        return [*own, *self.solid_flows(sid, st)]
 
     def vector(self, tears: dict[str, Any], values: list[float]) -> list[float]:
-        return [v for sid in self.tears for v in self._row(tears[sid])] + list(values)
+        return [v for sid in self.tears for v in self._row(sid, tears[sid])] + list(values)
 
-    def _state(self, row: Any) -> _State:
+    def _state(self, sid: str, row: Any) -> _State:
+        return self.with_solids(sid, self._fluid(row), row[self.n + 4:])
+
+    def _fluid(self, row: Any) -> _State:
         flows = [max(float(v), 0.0) for v in row[: self.n]]
         F = sum(flows)
-        H, P, T, share = (float(v) for v in row[self.n:])
+        H, P, T, share = (float(v) for v in row[self.n:self.n + 4])
         if not (T > 0 and P > 0):
             raise _Failed(_failure("T or P"))
         if F <= _ZERO_FLOW:
             return _empty(T, P)
-        return _State(T, P, F, [f / F for f in flows], H / F, min(1.0, max(0.0, share)))
+        share = 0.0 if share < _ONE_PHASE else 1.0 if share > 1.0 - _ONE_PHASE else share  # a step leaves round-off behind
+        state = _State(T, P, F, [f / F for f in flows], H / F, share)
+        state.unsettled = True  # type: ignore[attr-defined]  # H and T agree only at the solution
+        return state
 
     def start(self, passes: int) -> dict[str, Any]:
         self.tears, self.width = self.loops, self.n + 2
         super().start(passes)
-        self.tears, self.width = list(self.place), self.n + 4
+        self.tears, self.width = list(self.place), self.n + 4 + self.solid_width
+        self.place = {sid: k * self.width for k, sid in enumerate(self.tears)}
         states = self.first
         largest = max(st.F for st in states.values())
         self.scale = []
         for sid in self.tears:
             st = states[sid]
             flow = max(st.F, 1e-3 * largest)
-            self.scale += [flow] * self.n + [max(abs(st.F * (st.H or 0.0)), 1e4 * flow), max(st.P, 1.0), 300.0, 1.0]
+            self.scale += [flow] * self.n + [max(abs(st.F * (st.H or 0.0)), 1e4 * flow), max(st.P, 1.0), 300.0, 1.0, *[self.solid_scale] * self.solid_width]
         self.scale += [a.upper - a.lower for a in self.adjust]
         return states
 
@@ -82,12 +92,12 @@ class Equations(_System):
     def evaluate(self, x: list[float], like: dict[str, Any], base: dict[str, Any] | None = None, column: int | None = None) -> dict[str, Any]:
         first = len(self.tears) * self.width
         values = [float(v) for v in x[first:]]
-        given = {sid: self._state(x[k:k + self.width]) for sid, k in self.place.items()}
+        given = {sid: self._state(sid, x[k:k + self.width]) for sid, k in self.place.items()}
         fs, returned, results = self.flowsheet(values), {}, {}
         for uid in self.order:
             outlets, results[uid] = self.unit(uid, given, fs)
             returned.update(outlets)
-        g = [v for sid in self.tears for v in self._row(returned[sid], given[sid])]
+        g = [v for sid in self.tears for v in self._row(sid, returned[sid], given[sid])]
         r = [(a - b) / c for a, b, c in zip(x, g, self.scale)]
         # A target at a stream looks at the unknowns, so its derivatives need no unit.
         observed = [self.observe(k, given, results) for k in range(len(self.adjust))]
@@ -127,7 +137,7 @@ class Equations(_System):
             moved[k] += step
             outlets, results = self.unit(uid, point["tears"], self.flowsheet(moved))
             for sid, st in outlets.items():
-                change = (np.array(self._row(st)) - np.array(self._row(point["returned"][sid]))) / step
+                change = (np.array(self._row(sid, st)) - np.array(self._row(sid, point["returned"][sid]))) / step
                 block(self.place[sid], first + k, change[:, None])
             for other in seen.get(uid, []):
                 entries.append((first + other, first + k, self._target(other, point["tears"], {uid: results}, point) / step))
@@ -148,7 +158,7 @@ class Equations(_System):
 
     def _stream_target(self, k: int, point: dict[str, Any], entries: list[tuple[int, int, float]]) -> None:
         sid = self.adjust[k].observe.id
-        row = np.array(self._row(point["tears"][sid]))
+        row = np.array(self._row(sid, point["tears"][sid]))
         first = len(self.tears) * self.width
         for j in range(self.width):
             step = 1e-6 * self.scale[self.place[sid] + j]
@@ -156,7 +166,7 @@ class Equations(_System):
                 step = -step
             moved = row.copy()
             moved[j] += step
-            value = self._target(k, {sid: self._state(moved)}, {}, point) / step
+            value = self._target(k, {sid: self._state(sid, moved)}, {}, point) / step
             if value:
                 entries.append((first + k, self.place[sid] + j, value))
 
@@ -164,7 +174,8 @@ class Equations(_System):
         """The Jacobian of a unit by moving its inlets, one value at a time."""
         first = len(self.tears) * self.width
         found: dict[tuple[str, str], Any] = {}
-        here = {sid: np.array(self._row(point["returned"][sid], point["tears"][sid])) for sid in self.outs.get(uid, {}).values()}
+        positive = self.positive()
+        here = {sid: np.array(self._row(sid, point["returned"][sid], point["tears"][sid])) for sid in self.outs.get(uid, {}).values()}
         for into in self.ins.get(uid, {}).values():
             k = self.place[into]
             row = np.array(x[k:k + self.width])
@@ -172,7 +183,7 @@ class Equations(_System):
                 found[out, into] = np.zeros((self.width, self.width))
             for j in range(self.width):
                 step = _STEP * self.scale[k + j]
-                if j < self.n:
+                if j in positive:
                     step = min(step, max(1e-2 * row[j], 1e-3 * step))
                 elif j == self.n + 3:
                     if row[j] in (0.0, 1.0):  # a saturated or single phase stays one
@@ -182,13 +193,13 @@ class Equations(_System):
                     moved = row.copy()
                     moved[j] += signed
                     try:
-                        outlets, results = self.unit(uid, {**point["tears"], into: self._state(moved)}, point["fs"])
+                        outlets, results = self.unit(uid, {**point["tears"], into: self._state(into, moved)}, point["fs"])
                         break
                     except _Failed:
                         if signed < 0:
                             raise
                 for out, st in outlets.items():
-                    found[out, into][:, j] = (np.array(self._row(st, point["tears"][out])) - here[out]) / signed
+                    found[out, into][:, j] = (np.array(self._row(out, st, point["tears"][out])) - here[out]) / signed
                 for target in seen:
                     value = self._target(target, point["tears"], {uid: results}, point) / signed
                     if value:
@@ -203,7 +214,7 @@ class Equations(_System):
         if u.type not in EXACT or u.thermo is not None:
             return None
         inlets = {port: point["tears"][sid] for port, sid in self.ins.get(uid, {}).items()}
-        if any(st.F <= _ZERO_FLOW for st in inlets.values()):
+        if any(st.F <= _ZERO_FLOW or self.parts(self.ins[uid][port], st, point["fs"]) for port, st in inlets.items()):
             return None
         try:
             return getattr(self, f"_{'heater' if u.type in ('valve', 'flash') else u.type}")(u, inlets, self.ins[uid], self.outs[uid], point)
@@ -237,7 +248,7 @@ class Equations(_System):
 
     def _mixer(self, u: Any, inlets: dict[str, Any], ins: dict[str, str], outs: dict[str, str], point: dict[str, Any]) -> dict[tuple[str, str], Any]:
         n = self.n
-        rows = np.array([self._row(st) for st in inlets.values()])
+        rows = np.array([self._row("", st) for st in inlets.values()])
         lowest = min(inlets, key=lambda port: inlets[port].P)
         P = u.specs["pressure"].value if "pressure" in u.specs else inlets[lowest].P
         whole = self._whole(rows[:, :n].sum(axis=0), P, "H", float(rows[:, n].sum()))
@@ -256,7 +267,7 @@ class Equations(_System):
         found = {}
         for port, sid in outs.items():
             share = given.get(port, max(0.0, 1.0 - sum(given.values())))
-            found[sid, ins["in"]] = np.diag([share] * (self.n + 1) + [1.0] * 3)
+            found[sid, ins["in"]] = np.diag([share] * (self.n + 1) + [1.0] * 3 + [share] * self.solid_width)
         return found
 
     def _component_splitter(self, u: Any, inlets: dict[str, Any], ins: dict[str, str], outs: dict[str, str], point: dict[str, Any]) -> dict[tuple[str, str], Any]:
@@ -271,7 +282,7 @@ class Equations(_System):
             to[:n, :n] = np.diag(shares)
             to[n, n + 1] = 0.0 if "pressure" in u.specs else 1.0
             to[n + 1, n + 2] = 0.0 if "temperature" in u.specs else 1.0
-            flows = shares * np.array(self._row(feed)[:n])
+            flows = shares * np.array(self._row("", feed)[:n])
             if flows.sum() <= _ZERO_FLOW:
                 raise ValueError("an outlet without flow")
             found[outs[port], ins["in"]] = self._whole(flows, P, "T", T) @ to
@@ -289,7 +300,7 @@ class Equations(_System):
         to[:n, :n] = np.eye(n)
         to[n, n + 1] = 0.0 if "pressure" in u.specs else 1.0
         to[n + 1, n] = 1.0 if name == "H" else 0.0
-        flows = np.array(self._row(feed)[:n])
+        flows = np.array(self._row("", feed)[:n])
         if u.type != "flash":
             return {(outs["out"], ins["in"]): self._whole(flows, P, name, value) @ to}
         res, phases, moved = self._flash(flows, P, name, value)

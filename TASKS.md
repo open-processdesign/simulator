@@ -530,11 +530,11 @@ T325 records the complete 212-point gap review as individually trackable work it
 | ID | Scope | Related work | Status |
 |---|---|---|---|
 | T346 | Extend electrolyte NRTL beyond the current limited NaCl/KCl conditions with sourced parameters and tests. | T197, T324 | done (17 uni-univalent electrolytes at 25 °C, own fit to Hamer and Wu for 15 of them, warning beyond the fitted molality; other temperatures and fitted mixtures: T1283; Claude, Duet) |
-| T347 | Integrate Pitzer evaporation/crystallisation and remaining duties, mixed salts and recycle support in the existing task. | T187B; PR #274 | linked (existing task; do not duplicate) |
+| T347 | Integrate Pitzer evaporation/crystallisation and remaining duties, mixed salts and recycle support in the existing task. | T187B; PR #274 | wip (Claude): engine done with duties, NaCl and KCl together, recycles and design targets; the screen is left |
 | T348 | Extend multicomponent ionic speciation, electroneutrality and activity-based equilibrium with independent benchmarks. | T187, T197 | done (audited: 8 reactions with Pitzer activities exist since T187; now checked against two pH standards over temperature, and charge, elements and mass action of random mixtures; Claude, Duet) |
 | T349 | Fit electrolyte interaction and reaction equilibrium parameters to measured data with uncertainty. | T150, T197 | done (`calc/electrolyte_fit.py`: electrolyte NRTL, Pitzer, constant of an amine, with 95 % intervals; Claude, Duet) |
 | T350 | Couple electrolyte VLE with vapor/liquid material and energy balances. | T187B | done (`calc/electrolyte_flash.py`: boiling to a temperature, share or heat with balances and crystals; an analysis tool, only water evaporates; Claude, Duet) |
-| T351 | Couple electrolyte solid precipitation and solution equilibria to streams and duties. | T187B, T194 | todo (the crystals and their heat are calculated in `calc/electrolyte_flash.py`; the brine unit of the flowsheet has to take that heat, together with T347) |
+| T351 | Couple electrolyte solid precipitation and solution equilibria to streams and duties. | T187B, T194 | done (Claude, 2026-12-24): crystals, solution and heat in `adapters/brine.py` |
 | T352 | Model amine gas sweetening (MEA, DEA, MDEA) with sourced speciation and equilibrium data. | T197 | done (Analysis tool "Amine gas sweetening": Kent and Eisenberg for MEA and DEA, MDEA fitted to five measurements; an equilibrium absorber; Claude, Duet) |
 | T353 | Model sour-water equilibria with dissolved ammonia and acid gases. | T197 | done (Analysis tool "Sour water": the SWEQ model of EPA-600/2-80-067, 20 to 140 °C, with caustic; Claude, Duet) |
 | T354 | Model TEG gas dehydration with validated water/glycol equilibria. | T188 | done (Analysis tool "Gas drying with glycol (TEG)": absorber stages, dew and frost point, reboiler; Claude, Duet) |
@@ -762,7 +762,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T516 | Audit and verify convergence across phase appearance/disappearance. | T112, T286 | done (Claude): scan of 26 mixtures from bubble to dew point; faults fixed (D451, D452); cryogenic mixtures with hydrogen or ammonia stay open (T1070) |
 | T517 | Audit detection of multiple steady-state solutions with independently reproducible cases. | T286, T289 | done (Claude Duet): the stirred tank warns and lets you choose; the simultaneous solution searches loops. Nothing was detected before (D643) |
 | T518 | Extend recycle convergence benchmarks to larger coupled loops, with diagnostics. | T290, T296 | done (Claude Duet; D640 to D642) |
-| T519 | Extend simultaneous solver to solids and electrolyte inventory/constraints. | T159B2, T187B, T286 | todo (extend; audit existing implementation) |
+| T519 | Extend simultaneous solver to solids and electrolyte inventory/constraints. | T159B2, T187B, T286 | done (Claude, 2026-12-24) |
 | T520 | Extend nonlinear constrained optimization robustness and scaling; validate infeasible cases. | T155, T294 | done (Claude Duet; D644) |
 
 ### Independent validation (P0)
@@ -1325,7 +1325,7 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T1011 | Parity verification/coverage: Audit and verify convergence across phase appearance/disappearance. | T516 | VAL-ST-0465–VAL-ST-0472 (8) | done (Claude): 7 of 8 cases linked |
 | T1012 | Parity verification/coverage: Audit detection of multiple steady-state solutions with independently reproducible cases. | T517 | VAL-ST-0473–VAL-ST-0479 (7) | done (Claude Duet): 6 of 7 cases linked |
 | T1013 | Parity verification/coverage: Extend recycle convergence benchmarks to larger coupled loops, with diagnostics. | T518 | VAL-ST-0480–VAL-ST-0486 (7) | done (Claude Duet): 7 of 7 cases linked |
-| T1014 | Parity verification/coverage: Extend simultaneous solver to solids and electrolyte inventory/constraints. | T519 | VAL-ST-0487–VAL-ST-0493 (7) | todo (after/with source calculation; audit first) |
+| T1014 | Parity verification/coverage: Extend simultaneous solver to solids and electrolyte inventory/constraints. | T519 | VAL-ST-0487–VAL-ST-0493 (7) | done (Claude): 7 of 7 cases linked |
 | T1015 | Parity verification/coverage: Extend nonlinear constrained optimization robustness and scaling; validate infeasible cases. | T520 | VAL-ST-0494–VAL-ST-0500 (7) | done (Claude Duet): 7 of 7 cases linked |
 
 ## General gaps (24 Dec 2026)

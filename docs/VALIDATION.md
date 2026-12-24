@@ -1036,6 +1036,21 @@ Six cases are in the Validation Center, the rest in the tests. Nothing was fitte
 
 Time for a cold start, one core, recycle streams against all streams as unknowns: 200 coupled units 13.9 s against 2.1 s; five HDA loops with flashes and compressors 17 s against 11 s; the HDA example 1.2 s for both.
 
+## Solids and salt solutions in the simultaneous solver (T519, T347, T351; `engine/tests/test_simultaneous_solids.py`, `test_brine_flowsheets.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| Crusher in closed circuit with a screen, crystalliser with filter and mother liquor recycle | sequential solver | flows of fluid and solids within 1e-6, both kinds of unknowns |
+| Product size of the crusher for 1 kg/s back from the screen | sequential solver at that size | within 1e-6 |
+| Slurry heated in a loop | heat balance by hand | within 2 % |
+| Salt works: evaporator, crystalliser, filter, recycle; NaCl, and NaCl with KCl | balance of each component, repeated passes | 1e-7; 1e-6 |
+| All mother liquor back | all salt of the feed leaves as cake | within 1e-7 |
+| Mixed brine cooled from 95 to 25 °C | only KCl settles, as in the hot leaching of potash | yes |
+| Heat of solution at infinite dilution, 25 °C | CRC Handbook: NaCl 3.88, KCl 17.22 kJ/mol | 3.74 and 18.31 kJ/mol; the KCl value is 6 % high, because it comes from the slope of the solubility product |
+| Heat of a stage with and without crystals, 280 to 360 K | `calc/electrolyte_flash.py`, another path with the same activity model | within 3 % |
+
+Not checked: measured heats of whole evaporators. The heat capacity of nearly saturated hot solutions lies slightly beyond the range of Laliberté's fit.
+
 ## Membranes and adsorption (T450 to T455)
 
 Tests: `engine/tests/test_membranes.py`, `engine/tests/test_adsorption.py`; six cases in the Validation Center.

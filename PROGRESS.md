@@ -2276,6 +2276,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: independent safety review of the relief tool (T978); T1005 is blocked by T286/T510.
 - next / blockers: none.
 
+## 2026-12-24 · T519, T347, T351, T1014 · Claude
+- done: the simultaneous solver takes solids (mass of every size class) and salt solutions (water, dissolved salt, crystals) as unknowns, with design targets. PITZER flowsheets can hold mixers, splitters, filters, heaters and recycles, NaCl and KCl together, and give heat duties.
+- found and fixed: the size classes that a design input moves; round-off in the vapour share of a stream; solids of units with a method of their own in the simultaneous solver.
+- not done: a screen for salt solutions on the flowsheet (T347); other salts (hydrates, salts without a common ion).
+- next / blockers: none.
+
 ## 2026-12-24 · T588 to T594, T596 to T607 · Claude (Duet, thread J)
 - done: tests of the equations of state, activity models, given K-values, enthalpy and units of another method; 189 of 228 planned cases linked, the others have a reason.
 - checked against: CoolProp and `teqp` (D720), worked examples 2.6 and 2.7 of Seader and Henley, measured mixtures in the Validation Center, a second calculation.

@@ -1209,6 +1209,7 @@ class ReferenceAdapter:
         if recycle_method not in RECYCLE_METHODS:
             raise ValueError(f"recycle_method must be one of {', '.join(RECYCLE_METHODS)}")
         self.recycle_method = recycle_method
+        self.solid_start: dict[str, Any] = {}  # by tear stream; a document can hold solids for feeds only
         self.own_units = own_units or {}  # unit id -> function of the user (own_units.py)
         self.max_iterations = max_iterations
         self.tolerance = tolerance  # relative, on tear-stream component flows and pressure
@@ -1229,8 +1230,13 @@ class ReferenceAdapter:
         if fs is None:
             return issues
         if fs.thermo.package == "PITZER":
-            from .brine import calculate
-            return issues or calculate(fs, *_connections(fs), self.own_units)[1]
+            from .brine import check
+            if fs.study is not None:
+                try:
+                    StudyRunner(doc, fs.study)
+                except StudyError as exc:
+                    issues.append(_error("invalid_study", "thermo", None, detail=str(exc)))
+            return issues or check(fs, *_connections(fs), self.own_units)
         if fs.study is not None:
             try:
                 StudyRunner(doc, fs.study)
@@ -1341,15 +1347,6 @@ class ReferenceAdapter:
     # ------------------------------------------------------------------ simulation
 
     def simulate(self, doc: OPDDocument) -> SimulationResult:
-        if isinstance(doc.get("thermo"), dict) and doc["thermo"].get("package") == "PITZER":
-            from .brine import calculate
-            fs, issues = self._parse(doc)
-            if fs is None or issues:
-                return self._result(doc, False, issues)
-            results, issues = calculate(fs, *_connections(fs), self.own_units)
-            if issues:
-                return self._result(doc, False, issues)
-            return self._result({**copy.deepcopy(doc), "results": results}, True, [])
         if doc.get("study") is None:
             return self._simulate(doc)
         issues = self.validate(doc)
@@ -1370,6 +1367,10 @@ class ReferenceAdapter:
         if any(i.severity is Severity.ERROR for i in issues):
             return self._result(doc, False, issues)
         fs = load(doc)
+        if fs.thermo.package == "PITZER":
+            from .brine import calculate
+            results, found = calculate(fs, *_connections(fs))
+            return self._result({**copy.deepcopy(doc), "results": results} if results else doc, bool(results), issues + found)
         # Not in `validate`: a flowsheet that is still empty is not wrong until somebody runs it.
         if not fs.components or not fs.units:
             empty = [("no_components", "component")] * (not fs.components) + [("no_units", "unit")] * (not fs.units)
@@ -1393,6 +1394,8 @@ class ReferenceAdapter:
             return self._result(doc, False, issues + [exc.issue])
         edges = [Edge(st.id, st.from_.unit, st.to.unit) for st in fs.streams]
         blocks = solve_plan([u.id for u in fs.units], edges)
+        if live:  # start values for the solids of the loops
+            solids.update(copy.deepcopy(self.solid_start))
         states: dict[str, _State] = {}
         unit_results: dict[str, dict[str, dict[str, Any]]] = {}
         profiles: dict[str, dict[str, Any]] = {}
@@ -1403,46 +1406,10 @@ class ReferenceAdapter:
             u = fs.unit(uid)
             assert u is not None
             inlets = {port: states[sid] for port, sid in ins.get(uid, {}).items()}
-            method, mine = own.get(uid, (fs, th))
+            parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
             try:
-                if mine is not th:
-                    mine.in_loop = th.in_loop
-                    outside, inlets = inlets, {port: _in_method(st, th, mine) for port, st in inlets.items()}
-                if uid in self.own_units:
-                    outlets, results = own_units.solve(self.own_units[uid], u, inlets, outs.get(uid, {}), mine)
-                elif unit_models.handles_solids(u.type):
-                    parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
-                    outlets, results = unit_models.solve(u, inlets, outs.get(uid, {}), mine, method, parts)
-                else:
-                    outlets, results = _SOLVERS[u.type](u, inlets, outs.get(uid, {}), mine, method)
-                if live:
-                    if unit_models.handles_solids(u.type):
-                        carried = results.pop(unit_models.SOLIDS, {})
-                    elif u.type == "feed":
-                        carried = {port: solids[sid] for port, sid in outs.get(uid, {}).items() if sid in solids}
-                    else:
-                        incoming = [solids[sid] for sid in ins.get(uid, {}).values() if solids.get(sid)]
-                        carried = slurry.carry(u, incoming, outs.get(uid, {}), uid in self.own_units) if incoming else {}
-                    for port, sid in outs.get(uid, {}).items():
-                        solids.pop(sid, None)
-                        if carried.get(port):
-                            solids[sid] = carried[port]
-                if solids and u.type in {"mixer", "heater", "valve", "pump"}:
-                    parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
-                    if any(parts.values()):
-                        outlets["out"] = _slurry_energy(u, inlets, parts, outlets["out"], results, mine)
-                if uid not in self.own_units and u.type in _DRIVER_UNITS and "shaft_design_factor" in u.specs:
-                    if outlets["out"].P < inlets["in"].P:
-                        raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
-                                                 spec="pressure", min=inlets["in"].P, max=None))
-                    _add_driver_rating(u, results)
-                if mine is not th:
-                    inside, outlets = outlets, {port: _in_method(st, mine, th) for port, st in outlets.items()}
-                    results[METHOD_CHANGE] = _q(_enthalpy_shift(inside, outlets) - _enthalpy_shift(inlets, outside), "W")
-                    moved = [outs[uid][port] for port, st in outlets.items() if st.zs and abs(st.VF - inside[port].VF) > 0.01]
-                    if moved:
-                        results.setdefault(_WARNINGS, []).append(_issue(
-                            Severity.WARNING, "method_phase_change", "unit", u.id, target=u.id, streams=", ".join(moved)))
+                outlets, results, carried = calculate_unit(
+                    u, inlets, outs.get(uid, {}), fs, th, own.get(uid), self.own_units.get(uid), parts, live, solids if u.type == "feed" else {})
             except (_InputError, slurry.SolidsError) as exc:
                 return exc.issue
             except EquilibriumError as exc:  # e.g. a component without formation data in a reactor
@@ -1450,6 +1417,11 @@ class ReferenceAdapter:
             except Exception as exc:  # thermo did not converge or rejected the input
                 return _error("calculation_failed", "unit", u.id, target=u.id,
                               detail=f"{type(exc).__name__}: {exc}")
+            if live:
+                for port, sid in outs.get(uid, {}).items():
+                    solids.pop(sid, None)
+                    if carried.get(port):
+                        solids[sid] = carried[port]
             for port, state in outlets.items():
                 states[outs[uid][port]] = state
             unit_results.pop(uid, None)
@@ -1645,7 +1617,8 @@ def _state_out(st: _State, ids: list[str]) -> dict[str, Any]:
 
 def _stream_phases(th: "_Thermo", st: _State) -> Any:
     """Phases of a solved stream. T and P do not fix a pure or azeotropic stream on its
-    saturation curve, so the flash is accepted only if it returns the stream's enthalpy."""
+    saturation curve, so the flash is accepted only if it returns the stream's enthalpy. While all
+    streams are solved together H and T are separate unknowns, and between two steps T and P decide."""
     specs: list[dict[str, float]] = [{"T": st.T, "P": st.P}, {"P": st.P, "VF": st.VF or 0.0},
                                      {"P": st.P, "H": st.H}]  # type: ignore[dict-item]
     for spec in specs:
@@ -1655,6 +1628,11 @@ def _stream_phases(th: "_Thermo", st: _State) -> Any:
                 return res
         except Exception:  # noqa: BLE001 — try the next specification
             continue
+    if getattr(st, "unsettled", False):
+        try:
+            return th.flash_raw(st.zs, T=st.T, P=st.P)  # type: ignore[arg-type]
+        except Exception:  # noqa: BLE001 — no phases at this point
+            return None
     return None
 
 
@@ -2401,6 +2379,46 @@ def _check_feed_stream(s: Stream) -> list[Issue]:
         issues.append(_error("out_of_range", "stream", s.id, target=s.id, spec="molar_flow",
                              min=0, max=None))
     return issues
+
+
+def calculate_unit(u: Unit, inlets: dict[str, _State], outs: dict[str, str], fs: Flowsheet, th: _Thermo, own: Any, custom: Any,
+                   parts: dict[str, dict[str, Any]], live: bool, fed: dict[str, Any]) -> tuple[dict[str, _State], dict[str, Any], dict[str, Any]]:
+    """Outlet states by port, results, and the solids that leave by port. `own` is the flowsheet and property method of a unit
+    with one of its own, `custom` the definition of a unit of the user, `parts` the solids that enter by port. With `live`
+    the solids are calculated with the unit; otherwise they were routed before. `fed` holds those of the feeds, by stream."""
+    method, mine = own or (fs, th)
+    carried: dict[str, Any] = {}
+    if mine is not th:
+        mine.in_loop = th.in_loop
+        outside, inlets = inlets, {port: _in_method(st, th, mine) for port, st in inlets.items()}
+    if custom is not None:
+        outlets, results = own_units.solve(custom, u, inlets, outs, mine)
+    elif unit_models.handles_solids(u.type):
+        outlets, results = unit_models.solve(u, inlets, outs, mine, method, parts)
+    else:
+        outlets, results = _SOLVERS[u.type](u, inlets, outs, mine, method)
+    if live:
+        if unit_models.handles_solids(u.type):
+            carried = results.pop(unit_models.SOLIDS, {})
+        elif u.type == "feed":
+            carried = {port: fed[sid] for port, sid in outs.items() if sid in fed}
+        else:
+            incoming = [part for part in parts.values() if part]
+            carried = slurry.carry(u, incoming, outs, custom is not None) if incoming else {}
+    if u.type in {"mixer", "heater", "valve", "pump"} and any(parts.values()):
+        outlets["out"] = _slurry_energy(u, inlets, parts, outlets["out"], results, mine)
+    if custom is None and u.type in _DRIVER_UNITS and "shaft_design_factor" in u.specs:
+        if outlets["out"].P < inlets["in"].P:
+            raise _InputError(_error("out_of_range", "unit", u.id, target=u.id, spec="pressure", min=inlets["in"].P, max=None))
+        _add_driver_rating(u, results)
+    if mine is not th:
+        inside, outlets = outlets, {port: _in_method(st, mine, th) for port, st in outlets.items()}
+        results[METHOD_CHANGE] = _q(_enthalpy_shift(inside, outlets) - _enthalpy_shift(inlets, outside), "W")
+        moved = [outs[port] for port, st in outlets.items() if st.zs and abs(st.VF - inside[port].VF) > 0.01]
+        if moved:
+            results.setdefault(_WARNINGS, []).append(_issue(
+                Severity.WARNING, "method_phase_change", "unit", u.id, target=u.id, streams=", ".join(moved)))
+    return outlets, results, carried
 
 
 def _settle_solids(block: Block, solids: dict[str, Any], solve_unit: Callable[[str], Issue | None]) -> Issue | None:

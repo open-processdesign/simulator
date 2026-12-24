@@ -40,28 +40,32 @@ import math
 from typing import Any
 
 from .adapter import Issue, Severity, Target
+from . import flowsheet_solids as slurry, unit_models
 from .adapters.recycle import Edge, solve_plan
 from .adapters.reference import (
-    _SOLVERS,
     ReferenceAdapter,
     _connections,
     _from_vector,
     _initial_guess,
+    _own_method,
     _InputError,
     _scaled,
     _state_out,
     _Thermo,
     _to_vector,
+    calculate_unit,
     stream_properties,
 )
 from .adapters.study import StudyError, StudyRunner
 from .linear_systems import SingularSystem, solve
 from .models import load
+from .unit_models.particles import finer, with_classes
 
 METHODS = ("auto", "newton", "homotopy")
 UNKNOWNS = ("tears", "streams")
 _STEP = 1e-5  # relative perturbation of the differences
 _HALVINGS = 8
+_REGRIDS = 4
 
 
 def _issue(severity: Severity, code: str, where: Target | None = None, /, **params: Any) -> Issue:
@@ -72,6 +76,13 @@ class _Failed(Exception):
     def __init__(self, issue: Issue) -> None:
         super().__init__(issue.code)
         self.issue = issue
+
+
+def _laden(state: Any, solids: Any) -> Any:
+    """The state with the solids that it carries."""
+    state = copy.copy(state)
+    state.solids = solids or {}
+    return state
 
 
 class _System:
@@ -98,7 +109,7 @@ class _System:
             if spec.observe.kind not in ("unit", "stream"):
                 raise _Failed(_issue(Severity.ERROR, "simultaneous_study"))
         try:
-            self.th = _Thermo(self.fs)
+            self._methods()
         except ValueError as exc:
             raise _Failed(_issue(Severity.ERROR, "unknown_component_data", Target("component"), detail=str(exc))) from exc
         self.th.in_loop = True  # flash tolerances of the recycle loops
@@ -109,6 +120,14 @@ class _System:
         self.order = [uid for block in self.blocks for uid in block.units]
         self.tears = self.loops = [sid for block in self.blocks for sid in block.tears]
         self.n = len(self.th.ids)
+        # Solids are unknowns, class by class, where a unit sorts, makes or changes particles. Otherwise their flows do not
+        # depend on the fluid and are known before (`flowsheet_solids._route`).
+        self.live = any(unit_models.handles_solids(u.type) for u in self.fs.units)
+        self.feeds = slurry.feeds(self.fs)
+        self.slots: dict[str, list[tuple[str, float | None, float | None]]] = {}
+        self.templates: dict[str, dict[str, Any]] = {}
+        self.solid_width = 0
+        self._routed: tuple[Any, dict[str, Any]] | None = None
         self.width = self.n + 2
         self.evaluations = 0
         self.values = [float(StudyRunner._input(self.doc, a.variable)["value"]) for a in self.adjust]
@@ -118,6 +137,13 @@ class _System:
 
     # ---- models
 
+    def _methods(self) -> None:
+        self.th = _Thermo(self.fs)
+        self.own = {u.id: (_own_method(self.fs, u), _Thermo(_own_method(self.fs, u))) for u in self.fs.units if u.thermo and u.type not in ("feed", "product")}
+
+    def properties(self, state: Any) -> dict[str, Any]:
+        return {**stream_properties(self.th, state), **_state_out(state, self.th.ids)}
+
     def flowsheet(self, values: list[float]) -> Any:
         if not self.adjust:
             return self.fs
@@ -126,26 +152,36 @@ class _System:
             StudyRunner._input(doc, spec.variable)["value"] = float(v)
         return load(doc)
 
+    def parts(self, sid: str, state: Any, fs: Any) -> dict[str, Any]:
+        """Solids of a stream."""
+        if self.live:
+            return getattr(state, "solids", None) or {}
+        if self._routed is None or self._routed[0] is not fs:
+            self._routed = fs, slurry._route(fs, self.ins, self.outs, frozenset(self.adapter.own_units))
+        return self._routed[1].get(sid, {})
+
     def unit(self, uid: str, states: dict[str, Any], fs: Any) -> tuple[dict[str, Any], dict[str, Any]]:
         """Outlet states by stream id and the results of a unit."""
         self.evaluations += 1
         u = fs.unit(uid)
         inlets = {port: states[sid] for port, sid in self.ins.get(uid, {}).items()}
         try:
-            outlets, results = _SOLVERS[u.type](u, inlets, self.outs.get(uid, {}), self.th, fs)
-        except _InputError as exc:
+            parts = {port: self.parts(sid, states[sid], fs) for port, sid in self.ins.get(uid, {}).items()}
+            outlets, results, carried = calculate_unit(u, inlets, self.outs.get(uid, {}), fs, self.th, self.own.get(uid),
+                                                       self.adapter.own_units.get(uid), parts, self.live, self.feeds)
+        except (_InputError, slurry.SolidsError) as exc:
             raise _Failed(exc.issue) from exc
         except Exception as exc:
             raise _Failed(_issue(Severity.ERROR, "calculation_failed", Target("unit", uid), target=uid, detail=f"{type(exc).__name__}: {exc}")) from exc
+        if self.live:
+            outlets = {port: _laden(state, carried.get(port)) for port, state in outlets.items()}
         return {self.outs[uid][port]: state for port, state in outlets.items()}, results
 
     def observe(self, k: int, states: dict[str, Any], results: dict[str, dict[str, Any]]) -> float:
         """Value of the result that target k looks at."""
         seen = self.adjust[k].observe
         if seen.kind == "stream":
-            found = _state_out(states[seen.id], self.th.ids)
-            if seen.field not in found:
-                found = stream_properties(self.th, states[seen.id])
+            found = self.properties(states[seen.id])
         else:
             found = results.get(seen.id, {})
         field = found.get(seen.field)
@@ -154,6 +190,65 @@ class _System:
         if field["unit"] != self.adjust[k].target.unit:
             raise _Failed(_issue(Severity.ERROR, "invalid_study", Target("thermo"), detail="Adjust result and target units must match"))
         return float(field["value"])
+
+    # ---- solids as unknowns
+
+    @staticmethod
+    def _slots(solids: dict[str, Any]) -> list[tuple[str, float | None, float | None]]:
+        return [slot for cid, s in solids.items() for slot in (
+            [(cid, low, p["size"]) for low, p in zip([None, *(p["size"] for p in s["psd"])], s["psd"])] if s.get("psd") else [(cid, None, None)])]
+
+    def on_grid(self, states: dict[str, Any]) -> bool:
+        """Whether the streams have the size classes that the unknowns stand for."""
+        for sid in self.slots:
+            solids = getattr(states.get(sid), "solids", None)
+            if solids and self.solid_width:
+                found, known = self._slots(solids), self.slots[sid]
+                if len(found) > len(known) or any(a[0] != b[0] or abs((a[2] or 0.0) - (b[2] or 0.0)) > 1e-6 * (b[2] or 0.0) for a, b in zip(found, known)):
+                    return False
+        return True
+
+    def _open_solids(self, states: dict[str, Any]) -> None:
+        """One unknown for the mass flow of every size class of a stream. The classes are those that it has after the first passes."""
+        for sid, state in states.items():
+            solids = getattr(state, "solids", None) or {}
+            self.templates[sid] = solids
+            self.slots[sid] = self._slots(solids)
+        self.solid_width = max(map(len, self.slots.values()), default=0)
+
+    def solid_flows(self, sid: str, state: Any) -> list[float]:
+        solids = getattr(state, "solids", None) or {}
+        flows = []
+        slots = self.slots.get(sid, [])
+        for k, (cid, low, high) in enumerate(slots):
+            s = solids.get(cid)
+            if not s:
+                flows.append(0.0)
+            elif high is None or not s.get("psd"):
+                flows.append(s["mass_flow"] if low is None else 0.0)
+            else:
+                last = k + 1 == len(slots) or slots[k + 1][0] != cid  # what is coarser than all counts to the coarsest class
+                flows.append(s["mass_flow"] * ((1.0 if last else finer(s, high)) - (0.0 if low is None else finer(s, low))))
+        return flows + [0.0] * (self.solid_width - len(flows))
+
+    def with_solids(self, sid: str, state: Any, flows: Any) -> Any:
+        if not self.solid_width:
+            return state
+        found: dict[str, Any] = {}
+        for cid, solid in self.templates[sid].items():
+            mine = [(high, max(float(v), 0.0)) for (c, _, high), v in zip(self.slots[sid], flows) if c == cid]
+            total = math.fsum(m for _, m in mine)
+            if total > 0:
+                found[cid] = with_classes(solid, [s for s, _ in mine], [m for _, m in mine]) if solid.get("psd") else {**solid, "mass_flow": total}
+        return _laden(state, found)
+
+    def _solid_scale(self, states: dict[str, Any]) -> list[float]:
+        most = max((sum(self.solid_flows(sid, st)) for sid, st in states.items()), default=0.0)
+        return [max(most, 1e-12)] * self.solid_width
+
+    def positive(self) -> list[int]:
+        """Unknowns of a stream that cannot be negative."""
+        return [*range(self.n), *range(self.width - self.solid_width, self.width)]
 
     # ---- start values and scales
 
@@ -167,12 +262,16 @@ class _System:
             for _ in range(passes if block.is_loop else 1):
                 for uid in block.units:
                     states.update(self.unit(uid, states, fs)[0])
+        self._open_solids(states)
+        self.width += self.solid_width
+        solid_scale = self._solid_scale(states)
+        self.solid_scale = max(solid_scale, default=1.0)
         largest = max(s.F for s in states.values())
         self.scale: list[float] = []
         for sid in self.tears:
             st = states[sid]
             flow = max(st.F, 1e-3 * largest)
-            self.scale += [flow] * self.n + [max(abs(st.F * (st.H or 0.0)), 1e4 * flow), max(st.P, 1.0)]
+            self.scale += [flow] * self.n + [max(abs(st.F * (st.H or 0.0)), 1e4 * flow), max(st.P, 1.0), *solid_scale]
         self.scale += [a.upper - a.lower for a in self.adjust]
         # Units that some equation depends on, for the Jacobian.
         needed = {self.source[sid] for sid in self.tears}
@@ -183,15 +282,19 @@ class _System:
         self.first = states
         return {sid: states[sid] for sid in self.tears}
 
+    def row(self, sid: str, state: Any) -> list[float]:
+        return [*_to_vector(state, self.n), *self.solid_flows(sid, state)]
+
     def vector(self, tears: dict[str, Any], values: list[float]) -> list[float]:
-        return [v for sid in self.tears for v in _to_vector(tears[sid], self.n)] + list(values)
+        return [v for sid in self.tears for v in self.row(sid, tears[sid])] + list(values)
 
     # ---- equations
 
     def _tear(self, x: list[float], k: int, like: Any) -> Any:
         sid = self.tears[k]
         try:
-            return _from_vector(x[k * self.width:(k + 1) * self.width], like, self.th)
+            row = x[k * self.width:(k + 1) * self.width]
+            return self.with_solids(sid, _from_vector(row, like, self.th), row[self.n + 2:])
         except Exception as exc:
             raise _Failed(_issue(Severity.ERROR, "calculation_failed", Target("stream", sid), target=sid, detail=f"{type(exc).__name__}: {exc}")) from exc
 
@@ -226,7 +329,7 @@ class _System:
                 else:
                     states[sid] = state
                     changed.add(sid)
-        g = [v for sid in self.tears for v in _to_vector(returned[sid], self.n)]
+        g = [v for sid in self.tears for v in self.row(sid, returned[sid])]
         r = [(a - b) / c for a, b, c in zip(x, g, self.scale)]
         everything = {**states, **returned}
         observed = [self.observe(k, everything, results) for k in range(len(self.adjust))]
@@ -238,10 +341,10 @@ class _System:
         from scipy.sparse import csc_matrix
 
         first = len(self.tears) * self.width
-        columns = []
+        columns, positive = [], self.positive()
         for column, size in enumerate(self.scale):
             h = _STEP * size
-            if column < first and column % self.width < self.n:  # a trace component can act strongly: stay within its own size
+            if column < first and column % self.width in positive:  # a trace component can act strongly: stay within its own size
                 h = min(h, max(1e-2 * x[column], 1e-3 * h))
             elif column >= first and x[column] + h > self.adjust[column - first].upper:
                 h = -h
@@ -318,7 +421,7 @@ class _Solver:
                 factor = longest * 0.5**halving
                 trial = [a + factor * d * c for a, d, c in zip(x, step, s.scale)]
                 for k in range(len(s.tears)):
-                    for j in range(s.n):
+                    for j in s.positive():
                         trial[k * s.width + j] = max(trial[k * s.width + j], 0.0)
                     trial[k * s.width + s.n + 1] = max(trial[k * s.width + s.n + 1], 0.1 * x[k * s.width + s.n + 1])
                 for k, a in enumerate(s.adjust):
@@ -380,7 +483,7 @@ def _other_states(system: _System, point: dict[str, Any], limit: int) -> list[di
     One pass from each temperature shows whether the tears come back hotter or colder. Between two starts where
     that changes lies a state, so Newton's method starts there, and from both ends."""
     s, th = system, system.th
-    base = [v for sid in s.tears for v in _to_vector(point["returned"][sid], s.n)] + list(point["values"])
+    base = s.vector(point["returned"], list(point["values"]))
     known = [(base, point)]
     streams = [st for st in {**point["states"], **point["returned"]}.values() if st.F > 0 and st.zs is not None]
     low, high = min(st.T for st in streams), max(st.T for st in streams)
@@ -390,7 +493,7 @@ def _other_states(system: _System, point: dict[str, Any], limit: int) -> list[di
         tears = {}
         for sid in s.tears:
             st = point["returned"][sid]
-            tears[sid] = _scaled(th.flash(st.zs, T=T, P=st.P), st.F) if st.F > 0 and st.zs is not None else st
+            tears[sid] = _laden(_scaled(th.flash(st.zs, T=T, P=st.P), st.F), getattr(st, "solids", None)) if st.F > 0 and st.zs is not None else st
         x = s.vector(tears, list(point["values"]))
         return x, s.evaluate(x, tears)
 
@@ -426,6 +529,15 @@ def _describe(system: _System, point: dict[str, Any]) -> dict[str, Any]:
             "inputs": [float(v) for v in point["values"]]}
 
 
+def _system(doc: dict[str, Any], unknowns: str) -> _System:
+    from .simultaneous_brine import BrineEquations, BrineSystem  # both build on this module
+    from .unit_equations import Equations
+
+    brine = isinstance(doc.get("thermo"), dict) and doc["thermo"].get("package") == "PITZER"
+    kinds = (BrineSystem, BrineEquations) if brine else (_System, Equations)
+    return kinds[UNKNOWNS.index(unknowns)](doc)
+
+
 def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> dict[str, Any]:
     """Solves a document at once. Request, all optional: {"method": "auto" | "newton" | "homotopy",
     "unknowns": "tears" | "streams" (every stream, see `unit_equations.py`), "tolerance": scaled residual, "max_iterations", "passes": plain passes for the start values,
@@ -446,12 +558,7 @@ def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> 
         unknowns = request.get("unknowns", "tears")
         if unknowns not in UNKNOWNS:
             raise _Failed(_issue(Severity.ERROR, "invalid_option", target="simultaneous", option="unknowns"))
-        if unknowns == "streams":
-            from .unit_equations import Equations
-
-            system: _System = Equations(doc)
-        else:
-            system = _System(doc)
+        system = _system(doc, unknowns)
         solver = _Solver(system, float(numbers["tolerance"]), int(numbers["max_iterations"]))
         tears = system.start(int(numbers["passes"]))
         x0 = system.vector(tears, system.values)
@@ -472,6 +579,21 @@ def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> 
                     raise failure from None
                 raise
         spent = system.evaluations
+        # An adjusted input can move the size classes that a unit makes. Then solve again on the classes of the solution, with the cut loops,
+        # where only the classes of the loop streams are held, and last with the unknowns that were asked for.
+        fits = lambda: system.on_grid({**point["states"], **point["returned"]})
+        if not fits():
+            for kind in ["tears"] * _REGRIDS + ["streams"] * (unknowns == "streams"):
+                if kind == "tears" and system.tears is system.loops and fits():
+                    continue
+                before, values = system.values, list(point["values"])
+                system = solver.system = _system(doc, kind)
+                system.values = values
+                tears = system.start(int(numbers["passes"]))
+                x0 = system.vector(tears, system.values)
+                x, point, _ = solver.newton(x0, system.evaluate(x0, tears), [0.0] * len(x0), 1.0, solver.tolerance, solver.limit)
+                system.values = before  # what the document says, for the answer
+                spent += system.evaluations
 
         search = request.get("search", False)
         if not isinstance(search, bool):
@@ -480,7 +602,7 @@ def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> 
         if search and system.loops:
             cut, known = system, point
             if unknowns == "streams":  # the search starts from the streams where the loops are cut
-                cut = _System(doc)
+                cut = _system(doc, "tears")
                 cut.values = list(point["values"])
                 cut.start(1)
                 tears = {sid: point["returned"][sid] for sid in cut.tears}
@@ -493,9 +615,11 @@ def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> 
             StudyRunner._input(start, spec.variable)["value"] = v
         for s in start["streams"]:
             state = point["returned"].get(s["id"])
-            if state is not None and state.F > 0 and state.zs is not None:
+            if state is not None and state.F > 0 and state.zs is not None and system.fs.unit(system.source[s["id"]]).type != "feed":
                 s["state"] = {k: v for k, v in _state_out(state, system.th.ids).items() if k != "vapor_fraction"}
-        confirmed = ReferenceAdapter().simulate(start)
+        checker = ReferenceAdapter()
+        checker.solid_start = {sid: point["returned"][sid].solids for sid in system.loops if getattr(point["returned"][sid], "solids", None)}
+        confirmed = checker.simulate(start)
         issues += [i for i in confirmed.issues if i.code != "recycle_converged"]
         gap = None
         if confirmed.converged:
@@ -509,6 +633,9 @@ def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> 
                 own = _to_vector(state, system.n)[: system.n]
                 gap = max(gap, max(abs(a - b) for a, b in zip(own, other)) / max(F, state.F, 1e-12),
                           abs(found["temperature"]["value"] - state.T) / state.T if F > 0 else 0.0)
+                if system.solid_width:
+                    other = system.solid_flows(sid, _laden(state, found.get("solids")))
+                    gap = max(gap, max(abs(a - b) for a, b in zip(system.solid_flows(sid, state), other)) / system.solid_scale)
         if gap is None or gap > 1e-5:
             raise _Failed(_issue(Severity.ERROR, "simultaneous_not_confirmed"))
         out = copy.deepcopy(doc)

@@ -1039,6 +1039,14 @@ A planned case in `docs/validation_case_plan.csv` counts only when it names a te
 
 Enthalpies, densities and transport properties of pure fluids for these tests come from the published reference equations of state, read from Wolfram ThermodynamicData and typed into `engine/tests/reference_fluids.py`, because no code of the engine uses them.
 
+## D505 — Dynamic simulation is one differential-algebraic system of inventories (Claude, Duet; T471)
+
+Units that hold material have states (moles, enthalpy or internal energy) and algebraic unknowns (temperature, pressure, phase split). All of them form one index-1 system M y' = f(t, y), solved by our own three-stage Radau IIA method with error control, dense output and events (`inventory/dae.py`; the coefficients are derived in the code from the collocation conditions). SciPy's Radau does not take a singular mass matrix.
+
+Flows are set at the outlets of inventories: a given flow, a valve between two pressures, or an outlet that holds level or pressure. Units without inventory only pass moles and enthalpy on, so a recycle needs at least one inventory and the tool names the loop that has none. The material and energy ledger is integrated with the quadrature of the method and reported as an error, separate from the states.
+
+The start is the converged flowsheet. What the cells of a reactor or exchanger change against it is reported, not adjusted. The older "Dynamic flowsheet" stays for quick studies in which the units respond at once.
+
 ## D560 — Component tables and cyclic beds (Claude, Duet; T450 to T455)
 
 - A unit described as data can now ask for one number per component (`by_component` in the engine, `perComponent` on the screen); the values are in the options as `{component: SI number}`. A component without a value is an error unless the description has a usual value.

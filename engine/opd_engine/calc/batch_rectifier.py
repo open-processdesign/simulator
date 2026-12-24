@@ -115,7 +115,7 @@ def batch_rectifier(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, A
             continue
         previous = max((v for i, v in last.items() if i < k), default=0)
         drawn = float(states[j][N + 1 + step["receiver"]].sum() - states[previous][N + 1 + step["receiver"]].sum())
-        rows.append([step["name"], began[k], began[k + 1] - began[k], drawn, series["reflux"][j], series["top_temperature"][j], series["bottom_temperature"][j]])
+        rows.append([step["name"], began[k], began[k + 1] - began[k], drawn if abs(drawn) > 1e-9 else 0.0, series["reflux"][j], series["top_temperature"][j], series["bottom_temperature"][j]])
     end = states[-1]
     places = [*((f"receiver_{r}", end[N + 1 + r]) for r in range(1, count + 1)), ("still", end[N + 1]), ("stages_and_drum", end[:N + 1].sum(axis=0))]
     cuts = [[name, float(n.sum()), float(n @ masses), *(float(v / n.sum()) if n.sum() > 0 else None for v in n)] for name, n in places]

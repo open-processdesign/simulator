@@ -58,6 +58,7 @@ import { PriceRecords } from "./PriceRecords";
 import { Simultaneous } from "./Simultaneous";
 import { ProfileComparison } from "./ProfileComparison";
 import { ExchangerNetwork } from "./ExchangerNetwork";
+import { DynamicPlant } from "./DynamicPlant";
 import { ParetoTool } from "./ParetoTool";
 import { Agitator, FluidisedBed, PackedBed, ReactiveDistillation, TrickleBed } from "./ReactorTools";
 import { KineticFit } from "./KineticFit";
@@ -77,7 +78,7 @@ const OWN = [
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone, ...MODELS.solids } },
   { key: "reactors", tools: { kinetic_fit: KineticFit, packed_bed: PackedBed, fluidised_bed: FluidisedBed, trickle_bed: TrickleBed, reactive_distillation: ReactiveDistillation, catalyst_life: CatalystLife, agitator: Agitator } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
-  { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
+  { key: "control", tools: { pid: PidLoop, dynamics: Dynamics, dynamic_plant: DynamicPlant } },
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, pareto: ParetoTool, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions, profiles: ProfileComparison, simultaneous: Simultaneous } },
   { key: "costs", tools: { utilities: Utilities, steam: SteamTool, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, emissions: Emissions, waste: Waste, sankey: SankeyTool, exchanger_network: ExchangerNetwork, exergy: ExergyTool, green: GreenMetrics, water_pinch: WaterPinch, price_records: PriceRecords } },
   { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, sheets: SafetySheets, hazards: HazardClasses, compatibility: Compatibility, safety_report: SafetyReport } },

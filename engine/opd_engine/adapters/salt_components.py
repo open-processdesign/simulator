@@ -7,8 +7,9 @@ bases cost most, dissolved gases less, salts least, so neutralisation and precip
 its few optimal bases do not depend on the flows and are found once.
 
 Enthalpies of formation of the crystals at 298.15 K: CRC Handbook of Chemistry and Physics, in the tables of `chemicals` (MIT), as for the ions in
-`data/electrolytes.py`. Hydrates: Robie and Hemingway, U.S. Geological Survey Bulletin 2131 (1995); CaCl₂ with water: CRC Handbook. Where no value was found the heat
-of solution comes from the slope of the solubility constant (`measured` is None) and is less certain. Heat capacities of the crystals: CRC Handbook,
+`data/electrolytes.py`. Hydrates: Robie and Hemingway, U.S. Geological Survey Bulletin 2131 (1995); CaCl₂ with water: the values listed
+at https://en.wikipedia.org/wiki/Calcium_chloride. Where the table has None the heat of solution comes from the slope of the solubility constant and is
+less certain (`Component.estimated`). Heat capacities of the crystals: CRC Handbook,
 Perry's Handbook (table 2-151); an estimate where a hydrate has none: the anhydrous salt and ice for its water.
 """
 

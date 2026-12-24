@@ -14,6 +14,13 @@ export const STREAM_PROPERTIES = [
   "viscosity",
 ] as const;
 
+/** "SO4-2" as "SO₄²⁻". */
+export function ionName(name: string): string {
+  const [, formula, sign, charge] = /^(.*?)(?:([+-])(\d*))?$/.exec(name)!;
+  const raised = [...charge ?? ""].map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]).join("") + (sign ? { "+": "⁺", "-": "⁻" }[sign] : "");
+  return formula.replace(/\d/g, (d) => "₀₁₂₃₄₅₆₇₈₉"[Number(d)]) + raised;
+}
+
 export interface PropertyRow {
   /** Label key under `properties`. */
   key: string;
@@ -35,6 +42,12 @@ export function propertyRows(streams: Record<string, StreamResult>, components: 
   rows.push(...solids.filter((name) => all.some((s) => s.solids?.[name]?.psd)).flatMap((name) => [0.1, 0.5, 0.9].map((share) => ({
     key: `solid_d${100 * share}`, quantity: "mean_size", component: { id: name, name },
     value: (id: string) => { const psd = streams[id]?.solids?.[name]?.psd; return psd && passingSize(psd, share); } }))));
+  if (all.some((s) => s.ph)) rows.push({ key: "ph", quantity: "ph", value: (id) => streams[id]?.ph?.value }, { key: "ionic_strength", quantity: "molality", value: (id) => streams[id]?.ionic_strength?.value });
+  // Ions in the order of their amount. What would show as zero everywhere is left out; the pH tells of H⁺.
+  const most = new Map<string, number>();
+  for (const s of all) for (const [name, m] of Object.entries(s.species ?? {})) most.set(name, Math.max(most.get(name) ?? 0, m.value));
+  rows.push(...[...most].filter(([, m]) => m >= 1e-5).sort((a, b) => b[1] - a[1]).map(([name]) => ({
+    key: "species", quantity: "molality", component: { id: name, name: ionName(name) }, value: (id: string) => streams[id]?.species?.[name]?.value })));
   if (!all.some((s) => s.mass_fractions)) return rows;
   return [...rows, ...components.map((c) => ({
     key: "mass_fraction", quantity: null, component: c, value: (id: string) => streams[id]?.mass_fractions?.[c.id] }))];

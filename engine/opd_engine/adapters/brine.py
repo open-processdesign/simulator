@@ -35,7 +35,7 @@ LOW, HIGH = 273.15, 373.15
 _TOLERANCE, _PASSES = 1e-10, 500
 # Laliberté's heat capacities leave the range of measurements near 0 or 100 °C for these pairs.
 _NO_CP = {("Ca+2", "SO4-2"), ("NH4+", "Cl-"), ("NH4+", "NO3-")}
-_LIQUID = {*GASES, "HCl", "HNO3", "H2SO4"}  # do not settle at these temperatures
+_LIQUID = {*GASES, "HCl", "HNO3", "H2SO4", "NaOH", "KOH"}  # stay dissolved within the range of the model
 _SALT_CP = 1000.0  # J/(kg K), for pairs of ions without a component of their own; the salts of the table have 500 to 1500
 
 SPECS = {"feed": ((), ()), "product": ((), ()), "mixer": ((), ("pressure",)), "splitter": ((), ()), "heater": ((), ("temperature", "duty")),
@@ -298,7 +298,7 @@ def _feed(stream: Any, th: Salts) -> tuple[Any, Solution | None]:
         if not solid.mass_flow:
             continue
         if cid not in th.ids or th.ids.index(cid) not in th.crystalline:
-            raise BrineError("brine_solid_feed", "Only salts with known crystals can enter as crystals", component=cid)
+            raise BrineError("brine_solid_feed", "Only salts with known crystals can enter as crystals", component=next((c.name for c in fs.components if c.id == cid), cid))
         k = th.ids.index(cid)
         flows[k] += solid.mass_flow / th.mw[k]
     return th.state(flows, T, P)

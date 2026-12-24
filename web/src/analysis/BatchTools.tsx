@@ -7,6 +7,7 @@ import type { AnalysisResult } from "@/engine/bootstrap";
 import type { Component } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useUnits } from "@/units/UnitSetProvider";
+import { BatchExtras, extrasRequest, NO_EXTRAS } from "./BatchExtras";
 import { XYChart, type Line } from "./charts";
 import { Card, Choice, KeyFigures, ToolLayout, pointsOf, useCalculation } from "./shared";
 
@@ -41,6 +42,7 @@ export function BatchReactor() {
     Object.fromEntries(Object.entries(laws[0].stoichiometry).filter(([, v]) => v < 0).map(([id, v]) => [id, -100 * v])));
   const [choice, setChoice] = useState({ phase: (source?.options?.phase as string | undefined) ?? "gas", constant: "volume", energy: "isothermal" });
   const [f, setF] = useState<Record<string, number>>({ temperature: source?.specs?.temperature?.value ?? 400, pressure: source?.specs?.pressure?.value ?? 101325, time: source?.type === "pfr" ? 5 : 600, duty: 0, catalyst_mass: 1 });
+  const [extras, setExtras] = useState(NO_EXTRAS);
   const field = (key: string, name = key) => (
     <QuantityField key={key} label={t(`analysis.batch.${key}`)} name={name} value={f[key]} onCommit={(v) => v !== null && setF({ ...f, [key]: v })} />
   );
@@ -57,7 +59,7 @@ export function BatchReactor() {
   return (
     <ToolLayout outcome={outcome} ready={ready} blocked={doc.components.length ? undefined : t("analysis.need_components", { count: 1 })}
       onRun={() => void run(doc, { type: "reactor", charge, ...choice, temperature: f.temperature, pressure: f.pressure, time: f.time,
-        ...(choice.energy === "duty" ? { duty: f.duty } : {}), ...(catalyst ? { catalyst_mass: f.catalyst_mass } : {}), reactions: laws })}
+        ...(choice.energy === "duty" ? { duty: f.duty } : {}), ...(catalyst ? { catalyst_mass: f.catalyst_mass } : {}), reactions: laws, ...extrasRequest(extras, choice.energy === "duty") })}
       inputs={<>
         {select("phase", ["gas", "liquid"])}
         {choice.phase === "gas" && select("constant", ["volume", "pressure"])}
@@ -66,6 +68,7 @@ export function BatchReactor() {
         {field("temperature")}{field("pressure")}{field("time")}
         {catalyst && field("catalyst_mass")}
         <Charge components={doc.components} value={charge} onChange={setCharge} />
+        <BatchExtras components={doc.components} value={extras} onChange={setExtras} jacket={choice.energy === "duty"} />
         <p className="text-xs text-subtle">{source ? t("analysis.batch.from_unit", { id: source.id }) : t("flowsheet.rate_hint")}</p>
         {laws.map((law, k) => (
           <fieldset key={k} className="flex flex-col gap-2 border-t border-border pt-2.5">
@@ -125,11 +128,16 @@ function ReactorResult({ result, components }: { result: AnalysisResult; compone
         { label: t("analysis.batch.final_temperature"), kind: "temperature", value: end("temperature"), digits: 1 },
         { label: t("analysis.batch.final_pressure"), kind: "pressure", value: end("pressure") },
         { label: t("analysis.batch.volume"), kind: "volume", value: end("volume") },
-        { label: t("analysis.batch.heat"), kind: "energy", value: end("heat") }]} />
+        { label: t("analysis.batch.heat"), kind: "energy", value: end("heat") },
+        ...["highest_temperature", "largest_volume", "mass_in", "mass_removed", "mass_error"].filter((key) => v[key]).map((key) => (
+          { label: t(`analysis.semibatch.${key}`), kind: { highest_temperature: "temperature", largest_volume: "volume", mass_error: "fraction" }[key] ?? "mass", value: v[key]!.value, ...(key === "mass_error" ? { digits: 9 } : {}) }))]} />
       <div className="grid gap-4 2xl:grid-cols-2">
         {chart("amount", t("analysis.batch.amounts"), amounts.map((k, n) => ({ id: k.id, name: k.name, color: color(n),
           points: pointsOf(c.time, c[`n_${k.id}`], time, (y) => units.toDisplay("amount", y)) })))}
-        {chart("temperature", t("flowsheet.specs.temperature"), single("temperature", 1))}
+        {chart("temperature", t("flowsheet.specs.temperature"), [...single("temperature", 1), ...(["coolant", "coolant_inlet"] as const).flatMap((key, n) => (c[key]
+          ? [{ id: key, name: t(`analysis.semibatch.${key}`), color: color(n + 3), points: pointsOf(c.time, c[key], time, (y) => units.toDisplay("temperature", y)) }] : []))])}
+        {c.duty && chart("power", t("analysis.semibatch.duty"), [{ id: "duty", name: t("analysis.semibatch.duty"), color: color(5), points: pointsOf(c.time, c.duty, time, (y) => units.toDisplay("power", y)) }])}
+        {v.mass_in && chart("volume", t("analysis.batch.volume"), [{ id: "volume", name: t("analysis.batch.volume"), color: color(6), points: pointsOf(c.time, c.volume, time, (y) => units.toDisplay("volume", y)) }])}
         {chart("pressure", t("flowsheet.specs.pressure"), single("pressure", 2))}
       </div>
     </>

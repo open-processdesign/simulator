@@ -517,6 +517,25 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 - **tc-PR:** liquid density of propane with n-butane within 2.5 % of GERG-2008 at 20 and 50 bar and 3.5 % at 200 bar, closer than Peng–Robinson; the shift leaves the equilibrium unchanged and moves the enthalpy by cP.
 - **Flory–Huggins:** size term against the formula; two Validation Center cases with known gaps. Polymer solutions: exact limits only (van 't Hoff, theta solvent, symmetric mixture), no measured data.
 
+## Property methods, second round (T588–T607; `engine/tests/test_val_equations.py`, `test_val_models.py`)
+
+| Compared | Reference | Limit |
+|---|---|---|
+| Vapour pressure and heat of vaporisation at 0.7, 0.8, 0.9 Tc: PRSV, TCPR, SRK, PSRK, BWRS, 8 fluids | reference equations (CoolProp 8.1.0) | pressure 1 to 3 %, heat 3 % |
+| Density of two natural gases, 1 to 200 bar, six equations | GERG-2008 mixture rules (CoolProp) | 3 %; SRK and PSRK 4 % at 450 K and 200 bar |
+| Residual enthalpy of the same gases with BWRS | the same | 5 % |
+| Liquid density of TCPR on the boiling curve | reference equations | 2.5 % at 0.7 Tc, 0.5 % at 0.8, 6 % at 0.9 |
+| GERG-2008 and Lee–Kesler–Plöcker, states of 5 and 3 components | `teqp` 0.23.2 (NIST) | 1e-5 |
+| PRSV, TCPR, PSRK, Grayson–Streed, Margules, van Laar, regular solution | the published equations, written a second time | 1e-3 or less |
+| Drum of a hydrodealkylation plant, 322 K and 33 bar | Seader and Henley, example 2.6 | condensed aromatics 0.015 to 0.03; K of the aromatics 10 %, Grayson–Streed 20 % |
+| γ of heptane in toluene, regular solution and Flory–Huggins | the same, example 2.7 (1.212 and 1.179) | 0.003 |
+| Ethanol and hexane with published van Laar constants | measured azeotrope at 58 °C, Sinor and Weber | 1 K |
+
+- **Known gap (T1310).** Lee–Kesler–Plöcker boils propane and hexane at a pressure up to 7 % too high at 0.7 Tc and about 10 % at 0.6 Tc. The original equation of Lee and Kesler stays within 1.5 %; the difference is the form that takes both fluids at one reduced volume.
+- **Known gap (T1311).** Lee–Kesler–Plöcker has no pair parameters. Methane and hydrogen then dissolve far too little in heavy liquids: K of methane 333 instead of 17.4 in the drum above. Do not use it there without own parameters.
+- **Known gap.** Grayson–Streed boils hexane and toluene at a pressure 6 % too high at 0.9 Tc.
+- Not checked: Grayson–Streed against measured K-values; API-SRK and modified SRK are not in the engine (D405).
+
 ## Double-pipe heat exchanger (T418; `engine/tests/test_calc_double_pipe.py`)
 
 | Check | Reference | Tolerance |
@@ -1191,3 +1210,27 @@ Wegstein's method, native Python, both versions run at the same time on one mach
 A dense gas that `thermo` calls a liquid, such as methane at 200 bar, stopped the rating of an exchanger; it is rated as a gas now. A stream of water with an organic component had no viscosity at all, because `thermo` then takes an equation for salts.
 
 **Limits.** Water with alcohols is up to three times as viscous as the mixing rule says (2.85 instead of 0.93 mPa s for 40 % ethanol at 25 °C); film coefficients and pressure drops of such mixtures are optimistic (T1272). Mixture conductivities of liquids are not compared with measurements. The residual equations are for non-polar gases; steam was compared at 10 bar only. Glycols, amines and other organics in water keep the general rule for surface tension.
+
+## Whole flowsheets, balances, environment and checks (T945 to T956, T974, T976 to T993; `engine/tests/test_val_plants.py`, `test_val_balances.py`, `test_val_environment.py`, `web/e2e/native.spec.ts`)
+
+230 of 240 planned cases are linked; the others have a reason in `validation_case_plan.csv`.
+
+| What | Compared with | Limit |
+|---|---|---|
+| 27 cases of the DWSIM adapter | printed results of DWSIM 10.3.0 (D760) | 1.5 K, 0.02 for fractions, 1 % for flows, powers and duties; drums also 0.02 of the feed as vapour |
+| Two compressor stages with mixing and cooling | monatomic ideal gas by hand | 0.02 K, 10⁻⁴ |
+| Four drums with three coupled recycles (arrangement of Cavett's problem) | a second program with its own flash and substitution, two feeds | 0.002 of 100 mol/s |
+| Elements and mass of every example; energy of the HDA plants and columns | sums over the boundary, elements from the formulas | 2·10⁻⁵; 2·10⁻³ of the heat and power |
+| Steam into cold water | a printed steam table | 0.2 kJ/kg, 2·10⁻⁴ in the vapour fraction |
+| Chemical exergy of N₂, O₂, H₂ | Szargut et al. (2005) at their partial pressures | 0.01 and 0.1 kJ/mol |
+| Chemical exergy of CO, CO₂, CH₄ | published element exergies and JANAF energies of formation | 0.6 kJ/mol |
+| Water targets with regeneration | published targets: Feng 2007, Kuo and Smith 1998, petrochemical plant of Mann and Liu with 2 and 20 ppm | printed digits |
+| Reuse of water, 26 problems | a linear programme | 10⁻⁶ |
+| Theoretical oxygen demand | ISO 9408 (glucose), equation of glycine | 0.006 g/g |
+| Warming potentials; roofs of tanks | GHG Protocol list of IPCC AR6; 40 CFR 60.112b | printed digits |
+| Relief area for a gas | search for the choked throat | 2·10⁻³ |
+| Browser | results of the engine under Python, four flowsheets, and one without a network | 10⁻⁶ |
+
+**Differences that stay.** (1) Recorded DWSIM results put the mixer–splitter loop at 1 atm instead of the 3 bar of its feed. (2) The duty of the shift reactor at a given temperature is 1.2 % smaller than that of DWSIM; the extent accounts for 0.6 %, the rest is not explained. (3) The vapour fractions of the drums differ by up to 0.0192, and their duties with them.
+
+**Not checked.** The relief tool is tested for its arithmetic only; the independent safety review of T978 is open. The direct reuse target of Mann and Liu (2318 t/d, cited with an unclear basis) was not used: this tool and the linear programme give 2509 t/d. No new CHEMCAD case was added. T1005 waits for the equation-oriented solver.

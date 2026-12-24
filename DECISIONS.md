@@ -922,6 +922,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **T311 · 2026-12-24** Distinguish individual measurements from evaluated regressions and expose CAS and source per series.
 
+**D471 · 2026-12-24 · Files of every release are kept with their results; the interaction parameters of their time belong to them (T1029).** — accepted
+- Each release's examples were solved with that release's own engine. Today's engine gives the same numbers within 1e-6 when it gets the same interaction parameters; without them results differ by up to a few per cent, and traces by more, because of the data bank of D120.
+- The test therefore checks two things: same result with the old parameters, and that the file still solves with the present ones.
+- The format may only grow inside version 0.1; the schemas of the releases are kept and compared. Other changes need a new version with a step in both the engine and the web app (`docs/FILE_FORMAT.md`).
+
 **D400 · 2026-12-24 · Two Claude sessions share the backlog by subject (T1016).** The maintainer asked for Project Claude and Claude Duet to work at the same time, without GPT agents, and approved merging and publishing in advance. The lock and one-task rules of `AGENTS.md` hold inside each session's range only; the ranges are in `docs/WORK_SPLIT.md`. — accepted
 - By subject and not by layer (engine or interface), so that each session finishes a calculation with its screen and its case, and nobody waits.
 - Task and decision numbers are given out in blocks, because parallel branches cannot see each other's.

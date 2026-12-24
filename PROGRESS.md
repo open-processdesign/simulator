@@ -1964,6 +1964,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Added solubility_data_json for naphthalene in four solvents. Three tests passed including an experimental benzene solution check.
 - Next / blockers: Limited to the listed systems. No extrapolation or interpolation of discrete observations.
 
+## 2026-12-24 · T1029 · Claude (general gaps)
+- done: files, results and schemas of 0.1.0 to 0.1.3 and of today; upgrade steps in the engine and the web app (none needed yet); a file of a newer version is named as such.
+- checked: all 18 kept files reproduce their old results.
+- with every release: run `engine/scripts/keep_saved_files.py`.
+- next: the screens of T1027 and T318.
+
 ## 2026-12-24 · T1016 · Claude
 - done: open pull requests #271 and #274–#285 reviewed, joined with `main` and merged; the engine parts by ChatGPT are marked done with "screen open". Work split and tasks T1017–T1031 recorded.
 - checked while reviewing: coefficients of Lee–Kesler–Plöcker against the teqp source, the Hayden–O'Connell equations by hand, the brine and solids balances.

@@ -240,7 +240,7 @@ def pressure_network(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, 
                 if k in column:
                     out[column[k]] += sign * u[i] / flow_scale
         for k in free:
-            out[column[k]] -= outflow[k] / flow_scale
+            out[column[k]] -= drawn * outflow[k] / flow_scale
         return out
 
     def jacobian(u: Any) -> Any:
@@ -257,30 +257,46 @@ def pressure_network(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, 
                     J[column[k], i] = (-1 if left else 1) / flow_scale
         return J
 
-    mean = sum(P_fixed) / len(P_fixed)
-    u = np.array([line.start for line in lines] + [mean + fluid.density(mean) * G * (sum(z[f] for f in fixed) / len(fixed) - z[k]) for k in free])
-    found = balance(u)
-    for iteration in range(1, 201):
-        try:
-            step = np.linalg.solve(jacobian(u), -found)
-        except np.linalg.LinAlgError as exc:
-            raise Problem("network_not_converged", iterations=iteration) from exc
-        share, size_now = 1.0, float(np.linalg.norm(found))
-        while True:
-            new = u + share * step
-            trial = balance(new)
-            if np.linalg.norm(trial) < size_now * (1 - 1e-4 * share) or share < 1e-3:
+    def newton(u: Any) -> tuple[Any, int, bool]:
+        found = balance(u)
+        for iteration in range(1, 201):
+            try:
+                step = np.linalg.solve(jacobian(u), -found)
+            except np.linalg.LinAlgError as exc:
+                raise Problem("network_not_converged", iterations=iteration) from exc
+            share, size_now = 1.0, float(np.linalg.norm(found))
+            while True:
+                new = u + share * step
+                trial = balance(new)
+                if np.linalg.norm(trial) < size_now * (1 - 1e-4 * share) or share < 1e-3:
+                    break
+                share /= 2
+            moved = max(float(np.max(np.abs(share * step[:count]))) / flow_scale, float(np.max(np.abs(share * step[count:]), initial=0.0)) / pressure_scale)
+            u, found = new, trial
+            if moved < 1e-10 or (float(np.max(np.abs(found))) < 1e-11 and iteration > 3):
                 break
-            share /= 2
-        moved = max(float(np.max(np.abs(share * step[:count]))) / flow_scale, float(np.max(np.abs(share * step[count:]), initial=0.0)) / pressure_scale)
-        u, found = new, trial
-        if moved < 1e-10 or (float(np.max(np.abs(found))) < 1e-11 and iteration > 3):
-            break
+        return u, iteration, float(np.max(np.abs(found))) <= 1e-6
+
+    mean = sum(P_fixed) / len(P_fixed)
+    start = np.array([line.start for line in lines] + [mean + fluid.density(mean) * G * (sum(z[f] for f in fixed) / len(fixed) - z[k]) for k in free])
+    drawn = 1.0
+    u, iteration, solved = newton(start)
+    if not solved and min((pressures(u)[k] for k in free), default=math.inf) > fluid.low * 1.0001:
+        # Raise the outflows step by step: either that leads to the solution, or it shows the share from which a node has no pressure left.
+        u, reached = start, None
+        for drawn in (0.001, 0.003, 0.01, 0.03, 0.1, 0.2, 0.4, 0.6, 0.8, 1.0):
+            u, iteration, solved = newton(u)
+            if not solved:
+                break
+            reached = u
+        if not solved and reached is not None:
+            P = pressures(reached)
+            raise Problem("network_pressure_low", nodes=names[min(free, key=lambda k: P[k])])
     P, issues = pressures(u), []
     low = [names[k] for k in free if P[k] <= fluid.low * 1.0001]
     if low:
         raise Problem("network_pressure_low", nodes=", ".join(low[:5]))
-    if float(np.max(np.abs(found))) > 1e-6:
+    if not solved:
         raise Problem("network_not_converged", iterations=iteration)
 
     pipe_table, pump_table = [], []

@@ -11,9 +11,7 @@ x_t holds the component flows, the enthalpy flow and the pressure. g is one pass
 with the unit models of the sequential solver, so both solve the same equations. This is the
 simultaneous modular method (Chen and Stadtherr, AIChE J. 31 (1985) 1843; Biegler, Grossmann and
 Westerberg, *Systematic Methods of Chemical Process Design*, Prentice Hall, 1997, ch. 8). A fully
-equation-oriented flowsheet would also open the units. With every stream as an unknown, trial points
-hold saturated vapours that are slightly wet, which gas machines rightly refuse; streams that a unit
-has just calculated do not have that problem, which is why only the tears are cut here.
+equation-oriented flowsheet has every stream as an unknown; `unit_equations.py` does that, on request.
 
 The Jacobian comes from forward differences. A change is followed only through the units it reaches,
 and only as far as an equation depends on them. The Jacobian is kept while the residual falls
@@ -61,6 +59,7 @@ from .linear_systems import SingularSystem, solve
 from .models import load
 
 METHODS = ("auto", "newton", "homotopy")
+UNKNOWNS = ("tears", "streams")
 _STEP = 1e-5  # relative perturbation of the differences
 _HALVINGS = 8
 
@@ -108,7 +107,7 @@ class _System:
         sink = {s.id: s.to.unit for s in self.fs.streams}
         self.blocks = solve_plan([u.id for u in self.fs.units], [Edge(s, self.source[s], sink[s]) for s in sink])
         self.order = [uid for block in self.blocks for uid in block.units]
-        self.tears = [sid for block in self.blocks for sid in block.tears]
+        self.tears = self.loops = [sid for block in self.blocks for sid in block.tears]
         self.n = len(self.th.ids)
         self.width = self.n + 2
         self.evaluations = 0
@@ -181,6 +180,7 @@ class _System:
         for _ in self.order:
             needed |= {self.source[sid] for uid in list(needed) for sid in self.ins.get(uid, {}).values()}
         self.needed = needed
+        self.first = states
         return {sid: states[sid] for sid in self.tears}
 
     def vector(self, tears: dict[str, Any], values: list[float]) -> list[float]:
@@ -298,15 +298,24 @@ class _Solver:
                     J, fresh = s.jacobian(x, point), True
                     self.nonzeros = max(self.nonzeros, J.nnz)
                 step = solve(J, [-v for v in now])
+                # An input at its limit that wants to go further waits there, with its target, while the others move on.
+                held = [k for k, a in enumerate(s.adjust) if x[base + k] == (a.upper if step[base + k] > 0 else a.lower)]
+                if held and fresh:
+                    step = solve(self._hold(J, [base + k for k in held]), [0.0 if k - base in held else -v for k, v in enumerate(now)])
             except SingularSystem as exc:
                 inputs = [k for k in exc.unknowns if k >= base]
                 names = [s.name(k) for k in inputs or exc.unknowns] or [f"{a.variable.id}.{a.variable.field}" for a in s.adjust]
                 raise _Failed(_issue(Severity.ERROR, "simultaneous_singular", items=names)) from exc
             self.iterations += 1
-            total = math.fsum(v * v for v in now)
+            rows = [k for k in range(len(now)) if k - base not in held]
+            total = math.fsum(now[k] ** 2 for k in rows)
+            if held and total <= (0.1 * tolerance) ** 2:
+                break  # all but the targets that cannot be reached
             accepted = False
+            # No input moves by more than half of its range at once: from far away the direction is right, the length is not.
+            longest = min([1.0, *(0.5 / abs(d) for d in step[base:] if abs(d) > 0.5)])
             for halving in range(_HALVINGS + 1 if fresh else 1):
-                factor = 0.5**halving
+                factor = longest * 0.5**halving
                 trial = [a + factor * d * c for a, d, c in zip(x, step, s.scale)]
                 for k in range(len(s.tears)):
                     for j in range(s.n):
@@ -319,7 +328,7 @@ class _Solver:
                 except _Failed:
                     continue
                 new = goal(found)
-                if math.fsum(v * v for v in new) < (1 - 1e-4 * factor) * total:
+                if math.fsum(new[k] ** 2 for k in rows) < (1 - 1e-4 * factor) * total:
                     x, point, now, accepted = trial, found, new, True
                     break
             if not accepted and fresh:
@@ -332,6 +341,15 @@ class _Solver:
         if stuck:
             raise _Failed(_issue(Severity.ERROR, "simultaneous_bound", items=[s.name(base + k) for k in stuck]))
         raise _Failed(_issue(Severity.ERROR, "simultaneous_failed", iterations=self.iterations, residual=float(f"{_norm(now):.3g}")))
+
+    @staticmethod
+    def _hold(J: Any, unknowns: list[int]) -> Any:
+        """The system in which these unknowns stay and their equations are left out."""
+        J = J.tolil(copy=True)
+        for k in unknowns:
+            J[k, :], J[:, k] = 0.0, 0.0
+            J[k, k] = 1.0
+        return J.tocsc()
 
     def homotopy(self, x: list[float], point: dict[str, Any]) -> tuple[list[float], dict[str, Any]]:
         r0 = list(point["r"])
@@ -410,7 +428,7 @@ def _describe(system: _System, point: dict[str, Any]) -> dict[str, Any]:
 
 def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> dict[str, Any]:
     """Solves a document at once. Request, all optional: {"method": "auto" | "newton" | "homotopy",
-    "tolerance": scaled residual, "max_iterations", "passes": plain passes for the start values,
+    "unknowns": "tears" | "streams" (every stream, see `unit_equations.py`), "tolerance": scaled residual, "max_iterations", "passes": plain passes for the start values,
     "search": true to look for other steady states as well}."""
     request = request or {}
     solver = None
@@ -425,7 +443,15 @@ def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> 
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high or (name != "tolerance" and value != int(value)):
                 raise _Failed(_issue(Severity.ERROR, "out_of_range", target="simultaneous", spec=name, min=low, max=high))
             numbers[name] = value
-        system = _System(doc)
+        unknowns = request.get("unknowns", "tears")
+        if unknowns not in UNKNOWNS:
+            raise _Failed(_issue(Severity.ERROR, "invalid_option", target="simultaneous", option="unknowns"))
+        if unknowns == "streams":
+            from .unit_equations import Equations
+
+            system: _System = Equations(doc)
+        else:
+            system = _System(doc)
         solver = _Solver(system, float(numbers["tolerance"]), int(numbers["max_iterations"]))
         tears = system.start(int(numbers["passes"]))
         x0 = system.vector(tears, system.values)
@@ -450,7 +476,16 @@ def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> 
         search = request.get("search", False)
         if not isinstance(search, bool):
             raise _Failed(_issue(Severity.ERROR, "invalid_option", target="simultaneous", option="search"))
-        states = [_describe(system, p) for p in _other_states(system, point, 25)] if search and system.tears else []
+        states = []
+        if search and system.loops:
+            cut, known = system, point
+            if unknowns == "streams":  # the search starts from the streams where the loops are cut
+                cut = _System(doc)
+                cut.values = list(point["values"])
+                cut.start(1)
+                tears = {sid: point["returned"][sid] for sid in cut.tears}
+                known = cut.evaluate(cut.vector(tears, cut.values), tears)
+            states = [_describe(cut, p) for p in _other_states(cut, known, 25)]
 
         # The sequential solver starts from the solution and must stay there.
         start = copy.deepcopy(system.doc)

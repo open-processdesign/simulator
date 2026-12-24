@@ -2091,6 +2091,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1070 (cryogenic mixtures), T1290 (columns with two liquids), T1294 (vapour fraction and duty for the three-phase flash).
 - next: T286, T511, T512: all streams as unknowns.
 
+## 2026-12-24 · T286, T511, T512 · Claude (solver)
+- done: all streams as unknowns with exact derivatives of the simple units (D453); choice in the Simultaneous solution tool.
+- open: exact derivatives for columns, reactors and compressors, if speed ever asks for them.
+- next: T519, solids and salt solutions in the simultaneous solver.
+
 ## 2026-12-24 · T456, T457, T458, T463, T464 · Claude (Duet)
 - done: Analysis tool "Pressure network": one Newton solver for liquid, compressible gas and two-phase lines with pumps, check valves and reverse flow.
 - checked: Çengel example 8-8, the older liquid solver, `fluids`, step-by-step integration, closed solutions for pump arrangements.

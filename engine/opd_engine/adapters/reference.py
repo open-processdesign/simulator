@@ -586,7 +586,13 @@ class _Thermo:
                                       groups=", ".join(f"{a}–{b}" for a, b in unknown[:5]) + (", …" if len(unknown) > 5 else "")))
         return psrk.Psrk(self.cas, self.constants.Tcs, self.constants.Pcs, psrk.constants_of(self.constants, self.props))
 
-    def entropy(self, zs: list[float], T: float, P: float) -> float:
+    def entropy(self, zs: list[float], T: float, P: float, gas: bool = False) -> float:
+        """`gas`: the stream is known to be a vapour. A flash at the temperature of a saturated vapour can condense
+        some of it when the composition has moved by as little as a rounding error."""
+        nonzero = [k for k, z in enumerate(zs) if z > 0]
+        phase = getattr(self.flasher, "gas", None)
+        if gas and phase is not None and len(nonzero) > 1 and not (any(self._henry) and all(self._henry[k] for k in nonzero)):
+            return float(phase.to(T=T, P=P, zs=list(zs)).S())
         return self.flash_raw(zs, T=T, P=P).S()
 
     def flash_raw(self, zs: list[float], **spec: float) -> Any:
@@ -2978,7 +2984,7 @@ def _solve_compressor(u, inlets, outs, th, fs):
 
 
 def _isentropic_machine(th, feed, P, enthalpy_factor):
-    S_in = th.entropy(feed.zs, feed.T, feed.P)
+    S_in = th.entropy(feed.zs, feed.T, feed.P, gas=feed.VF is not None and feed.VF >= 1.0 - 1e-9)
     iso = th.flash_raw(feed.zs, P=P, S=S_in)  # type: ignore[arg-type]
     H_iso = iso.H()
     dH = (H_iso - feed.H) * enthalpy_factor

@@ -992,6 +992,18 @@ Six cases are in the Validation Center, the rest in the tests. Nothing was fitte
 
 **Not covered.** The cubic equations give mutual solubilities of water and hydrocarbon that are far too low in the water phase; the number of phases and the boiling point do not depend on that. Columns still calculate one liquid per stage (T1290).
 
+## All streams as unknowns (T286, T511, T512; `engine/tests/test_unit_equations.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| Row of 10 coupled sections, 100 units | linear balances solved without the engine | component flows within 1e-7 |
+| HDA plant, CO₂ membranes | solution at the recycle streams, sequential solver | same flows within 1e-6 |
+| Derivatives of mixer, splitters, heater, valve and flash, gases (Peng–Robinson) and ethanol–water (NRTL) | inlets moved by a little | agree within 2e-4 of the scale |
+| Whole Jacobian of the HDA loop with three design targets | residuals moved in every unknown | agree within 2e-3 |
+| Derivatives of a flash with two and three phases and with an absent component | flashes at moved inputs | agree within 1e-5 |
+
+Time for a cold start, one core, recycle streams against all streams as unknowns: 200 coupled units 13.9 s against 2.1 s; five HDA loops with flashes and compressors 17 s against 11 s; the HDA example 1.2 s for both.
+
 ## Membranes and adsorption (T450 to T455)
 
 Tests: `engine/tests/test_membranes.py`, `engine/tests/test_adsorption.py`; six cases in the Validation Center.

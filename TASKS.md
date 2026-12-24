@@ -420,7 +420,7 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T286 | Equation-oriented simultaneous flowsheet solver. Split: T286A is done; still open is opening the unit models, with exact derivatives from T288. | T291 | wip (Claude: T286A) |
+| T286 | Equation-oriented simultaneous flowsheet solver. Split: T286A is done; still open is opening the unit models, with exact derivatives from T288. | T291 | done (Claude): every stream as an unknown, each unit a block of equations (D453); the phases of a flash stay inside the block |
 | T286A | **Recycles and design targets solved together** (simultaneous modular): tear streams and adjusted inputs are one Newton system. | T286 | done (Claude; D244) |
 | T287 | Sparse linear algebra backend and scaling benchmarks. | – | done (Claude; D243) |
 | T288 | Automatic differentiation with numerical derivative checks. | – | done (Claude; D243) |
@@ -754,8 +754,8 @@ T325 records the complete 212-point gap review as individually trackable work it
 | ID | Scope | Related work | Status |
 |---|---|---|---|
 | T510 | Complete full equation-oriented flowsheet solver through the existing task, beyond simultaneous modular recycles and studies. | T286 | linked (existing task; do not duplicate) |
-| T511 | Expose unit equations and solve coupled unit constraints simultaneously; coordinate within T286. | T286 | todo (extend; audit existing implementation) |
-| T512 | Extend verified automatic/analytic Jacobians to open unit equations. | T288, T286 | todo (extend; audit existing implementation) |
+| T511 | Expose unit equations and solve coupled unit constraints simultaneously; coordinate within T286. | T286 | done (Claude): D453 |
+| T512 | Extend verified automatic/analytic Jacobians to open unit equations. | T288, T286 | done (Claude): exact for mixer, splitters, heater, valve and flash through the implicit function theorem; by moved inlets for the other units (D453) |
 | T513 | Benchmark sparse solver scaling on increasing flowsheet sizes and stiffness. | T287, T286 | done (Claude Duet): balances of plants up to 25,000 units; time grows with the size, the error stays below 1e-13 |
 | T514 | Audit phase-stability coverage and validate against independent equilibrium cases. | T112, T188 | done (Claude): every stream is searched for a second liquid where a pair of its components can split (D452) |
 | T515 | Improve multiphase flash convergence while preserving material/energy closure and original tolerances. | T112, T286 | done (Claude): activity models (D451), hydrocarbon–water and three phases (D452) |
@@ -1317,12 +1317,12 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T1003 | Parity verification/coverage: Extend reactive-system thermal-runaway assessment with independent data and qualified safety review. | T500 | VAL-ST-0401–VAL-ST-0408 (8) | blocked: T500 waits for an independent expert review |
 | T1004 | Parity verification/coverage: Develop validated multiphase relief piping network calculations; require independent safety review. | T501 | VAL-ST-0409–VAL-ST-0416 (8) | blocked: T501 waits for an independent expert review |
 | T1005 | Parity verification/coverage: Complete full equation-oriented flowsheet solver through the existing task, beyond simultaneous modular recycles and studies. | T510 | VAL-ST-0417–VAL-ST-0424 (8) | todo (after/with source calculation; audit first) |
-| T1006 | Parity verification/coverage: Expose unit equations and solve coupled unit constraints simultaneously; coordinate within T286. | T511 | VAL-ST-0425–VAL-ST-0432 (8) | todo (after/with source calculation; audit first) |
-| T1007 | Parity verification/coverage: Extend verified automatic/analytic Jacobians to open unit equations. | T512 | VAL-ST-0433–VAL-ST-0440 (8) | todo (after/with source calculation; audit first) |
+| T1006 | Parity verification/coverage: Expose unit equations and solve coupled unit constraints simultaneously; coordinate within T286. | T511 | VAL-ST-0425–VAL-ST-0432 (8) | done (Claude): 5 of 8 cases linked |
+| T1007 | Parity verification/coverage: Extend verified automatic/analytic Jacobians to open unit equations. | T512 | VAL-ST-0433–VAL-ST-0440 (8) | done (Claude): 5 of 8 cases linked |
 | T1008 | Parity verification/coverage: Benchmark sparse solver scaling on increasing flowsheet sizes and stiffness. | T513 | VAL-ST-0441–VAL-ST-0448 (8) | done (Claude Duet): 5 of 8 cases linked |
-| T1009 | Parity verification/coverage: Audit phase-stability coverage and validate against independent equilibrium cases. | T514 | VAL-ST-0449–VAL-ST-0456 (8) | todo (after/with source calculation; audit first) |
-| T1010 | Parity verification/coverage: Improve multiphase flash convergence while preserving material/energy closure and original tolerances. | T515 | VAL-ST-0457–VAL-ST-0464 (8) | todo (after/with source calculation; audit first) |
-| T1011 | Parity verification/coverage: Audit and verify convergence across phase appearance/disappearance. | T516 | VAL-ST-0465–VAL-ST-0472 (8) | todo (after/with source calculation; audit first) |
+| T1009 | Parity verification/coverage: Audit phase-stability coverage and validate against independent equilibrium cases. | T514 | VAL-ST-0449–VAL-ST-0456 (8) | done (Claude): 7 of 8 cases linked |
+| T1010 | Parity verification/coverage: Improve multiphase flash convergence while preserving material/energy closure and original tolerances. | T515 | VAL-ST-0457–VAL-ST-0464 (8) | done (Claude): 7 of 8 cases linked |
+| T1011 | Parity verification/coverage: Audit and verify convergence across phase appearance/disappearance. | T516 | VAL-ST-0465–VAL-ST-0472 (8) | done (Claude): 7 of 8 cases linked |
 | T1012 | Parity verification/coverage: Audit detection of multiple steady-state solutions with independently reproducible cases. | T517 | VAL-ST-0473–VAL-ST-0479 (7) | done (Claude Duet): 6 of 7 cases linked |
 | T1013 | Parity verification/coverage: Extend recycle convergence benchmarks to larger coupled loops, with diagnostics. | T518 | VAL-ST-0480–VAL-ST-0486 (7) | done (Claude Duet): 7 of 7 cases linked |
 | T1014 | Parity verification/coverage: Extend simultaneous solver to solids and electrolyte inventory/constraints. | T519 | VAL-ST-0487–VAL-ST-0493 (7) | todo (after/with source calculation; audit first) |

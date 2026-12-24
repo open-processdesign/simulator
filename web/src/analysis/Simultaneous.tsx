@@ -12,14 +12,17 @@ export function Simultaneous() {
   const names = useNames();
   const { outcome, run, ready } = useCalculation("simultaneous");
   const [method, setMethod] = useState("auto");
+  const [unknowns, setUnknowns] = useState("tears");
   const [search, setSearch] = useState(false);
   const targets = doc.study?.adjust ?? [];
   const text = (key: string, options: Record<string, unknown> = {}) => t(`analysis.simultaneous.${key}`, options);
   return (
-    <ToolLayout outcome={outcome} ready={ready} blocked={doc.units.length ? undefined : text("empty")} onRun={() => void run(doc, { method, ...(search ? { search } : {}) })}
+    <ToolLayout outcome={outcome} ready={ready} blocked={doc.units.length ? undefined : text("empty")} onRun={() => void run(doc, { method, ...(unknowns === "streams" ? { unknowns } : {}), ...(search ? { search } : {}) })}
       inputs={<>
         <Choice label={text("method")} value={method} onChange={setMethod} options={["auto", "newton", "homotopy"].map((value) => ({ value, label: text(`methods.${value}`) }))} />
         <p className="text-xs text-subtle">{text("method_help")}</p>
+        <Choice label={text("system")} value={unknowns} onChange={setUnknowns} options={["tears", "streams"].map((value) => ({ value, label: text(`systems.${value}`) }))} />
+        <p className="text-xs text-subtle">{text("system_help")}</p>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={search} onChange={(e) => setSearch(e.target.checked)} />{text("search")}</label>
         <p className="text-xs text-subtle">{text("search_help")}</p>
         <div className="border-t border-border pt-2 text-sm">

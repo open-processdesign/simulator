@@ -1,6 +1,6 @@
 # Kuram kılavuzu
 
-Motorun ne hesapladığı; varsayımları, sınırları ve kaynaklarıyla. [English](THEORY.md). Bu ilk bölüm ısı, yoğunluk ve taşınım özelliklerini ve veriye uydurulan denklemleri kapsar. Üniteler ve faz dengesi sonra gelecek (T1021). Her denklemin hangi sayılarla karşılaştırıldığı [VALIDATION.md](VALIDATION.md) dosyasındadır.
+Motorun ne hesapladığı; varsayımları, sınırları ve kaynaklarıyla. [English](THEORY.md). Bu bölüm ısı, yoğunluk ve taşınım özelliklerini ve veriye uydurulan denklemleri kapsar. Diğer bölümler: [faz dengesi](THEORY_PHASE_EQUILIBRIUM.tr.md), [üniteler](THEORY_UNITS.tr.md). Her denklemin hangi sayılarla karşılaştırıldığı [VALIDATION.md](VALIDATION.md) dosyasındadır.
 
 Simgeler: $T$ sıcaklık, $P$ basınç, $R$ gaz sabiti, $x_i$, $w_i$ mol ve kütle kesirleri, $M$ mol kütlesi, $V$ molar hacim, $\rho_r = V_c/V$ indirgenmiş yoğunluk.
 

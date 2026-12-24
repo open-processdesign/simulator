@@ -2041,7 +2041,6 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - with every release: run `engine/scripts/keep_saved_files.py`.
 - next: the screens of T1027 and T318.
 
-
 ## 2026-12-24 · T1027, T1032 · Claude (general gaps)
 - done: Analysis tool "Methane hydrate"; data library sets "Solubility of a solid" and "Corrosion in sulphuric acid"; published example curves in the pump and compressor tools; examples in `docs/engine-requests.md`.
 - LKP was already on the property method page.
@@ -2131,6 +2130,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - File → Open reads `.dwxmz` and `.dwxml` (`web/src/dwsim/read.ts`) and lists what to check (`DwsimSummary.tsx`); tests with a flowsheet written by hand (`sample.ts`).
 - Engine: a zero-order step stops with its reactant (`adapters/kinetics.py`); before, only the balance warning told.
 - Open: rigorous columns, rate laws with partial pressure or fugacity basis, several pipe sections of different diameter (kept as feeds with a note).
+
+## 2026-12-24 · T1021 · Claude (general gaps)
+
+- The theory manual is complete: `docs/THEORY_PHASE_EQUILIBRIUM.md` (all 24 property methods, flash, Henry's law) and `docs/THEORY_UNITS.md` (all 63 unit types, recycles), with Turkish versions and links between the parts.
+- A test asks for an entry for every property method and unit type, so a new unit needs its lines in the manual.
 
 ## 2026-12-24 · T1019 · Claude (general gaps)
 - done: crash screen for a view, a tool and the whole page, with save, retry and reload (`web/src/components/CrashScreen.tsx`).

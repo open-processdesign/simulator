@@ -1009,42 +1009,42 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 
 | ID | Calculation-specific validation suite | Source calculation/task | Planned case IDs | Status |
 |---|---|---|---|---|
-| T734 | Existing/in-flight calculation test: Conversion reactor specified conversion and stoichiometric balance | T09 | VAL-RX-0001–VAL-RX-0009 (9) | todo (audit existing fixtures first) |
-| T735 | Existing/in-flight calculation test: Yield reactor mass yield and elemental closure | T145A | VAL-RX-0010–VAL-RX-0018 (9) | todo (audit existing fixtures first) |
-| T736 | Existing/in-flight calculation test: CSTR first-order kinetics and concentration balance | T17 | VAL-RX-0019–VAL-RX-0027 (9) | todo (audit existing fixtures first) |
-| T737 | Existing/in-flight calculation test: CSTR higher-order reversible/adiabatic operation | T17 | VAL-RX-0028–VAL-RX-0036 (9) | todo (audit existing fixtures first) |
-| T738 | Existing/in-flight calculation test: PFR isothermal kinetics and axial profile | T17 | VAL-RX-0037–VAL-RX-0045 (9) | todo (audit existing fixtures first) |
-| T739 | Existing/in-flight calculation test: Adiabatic PFR energy balance and axial temperature | T17 | VAL-RX-0046–VAL-RX-0054 (9) | todo (audit existing fixtures first) |
-| T740 | Existing/in-flight calculation test: Gas equilibrium reaction K and fugacity relation | T18 | VAL-RX-0055–VAL-RX-0063 (9) | todo (audit existing fixtures first) |
-| T741 | Existing/in-flight calculation test: Liquid equilibrium reaction activity and K relation | T23 | VAL-RX-0064–VAL-RX-0072 (9) | todo (audit existing fixtures first) |
-| T742 | Existing/in-flight calculation test: Gibbs minimization and elemental balance | T113 | VAL-RX-0073–VAL-RX-0081 (9) | todo (audit existing fixtures first) |
-| T743 | Existing/in-flight calculation test: Arrhenius temperature dependence and units | T148 | VAL-RX-0082–VAL-RX-0090 (9) | todo (audit existing fixtures first) |
-| T744 | Existing/in-flight calculation test: Reversible reaction with explicit reverse rate or equilibrium K | T148 | VAL-RX-0091–VAL-RX-0099 (9) | todo (audit existing fixtures first) |
-| T745 | Existing/in-flight calculation test: Langmuir-Hinshelwood reaction-rate model | T148,T221 | VAL-RX-0100–VAL-RX-0108 (9) | todo (audit existing fixtures first) |
-| T746 | Existing/in-flight calculation test: Eley-Rideal reaction-rate model | T222 | VAL-RX-0109–VAL-RX-0116 (8) | todo (audit existing fixtures first) |
-| T747 | Existing/in-flight calculation test: Batch reactor isothermal constant-volume calculation | T151A | VAL-RX-0117–VAL-RX-0124 (8) | todo (audit existing fixtures first) |
-| T748 | Existing/in-flight calculation test: Batch reactor non-isothermal constant-pressure calculation | T151A | VAL-RX-0125–VAL-RX-0132 (8) | todo (audit existing fixtures first) |
-| T749 | Existing/in-flight calculation test: Agitator impeller power and motor sizing | T214 | VAL-RX-0133–VAL-RX-0140 (8) | todo (audit existing fixtures first) |
-| T750 | Existing/in-flight calculation test: Catalyst activity decay model | T223 | VAL-RX-0141–VAL-RX-0148 (8) | todo (audit existing fixtures first) |
-| T751 | Existing/in-flight calculation test: Packed-bed reactor pressure drop, heat transfer and conversion profiles | T224 | VAL-RX-0149–VAL-RX-0156 (8) | todo (audit existing fixtures first) |
-| T752 | Existing/in-flight calculation test: Fluidized-bed reactor conversion and phase balances | T225 | VAL-RX-0157–VAL-RX-0164 (8) | todo (audit existing fixtures first) |
-| T753 | Existing/in-flight calculation test: Trickle-bed reactor transfer and conversion | T226 | VAL-RX-0165–VAL-RX-0172 (8) | todo (audit existing fixtures first) |
-| T754 | Existing/in-flight calculation test: Catalyst replacement cycle and lifecycle economics | T229 | VAL-RX-0173–VAL-RX-0180 (8) | todo (audit existing fixtures first) |
-| T755 | Existing/in-flight calculation test: Kinetic parameter regression and identifiability | T293 | VAL-RX-0181–VAL-RX-0188 (8) | todo (audit existing fixtures first) |
-| T756 | Existing/in-flight calculation test: Reaction kinetic data units, ranges and basis | T297 | VAL-RX-0189–VAL-RX-0196 (8) | todo (audit existing fixtures first) |
-| T757 | Existing/in-flight calculation test: Catalyst catalog values, provenance and absent properties | T298 | VAL-RX-0197–VAL-RX-0204 (8) | todo (audit existing fixtures first) |
-| T758 | Parity verification/coverage: Integrate packed-bed reactor as a flowsheet unit using solved inlet states. | T407 | VAL-RX-0205–VAL-RX-0212 (8) | todo (after/with source calculation; audit first) |
-| T759 | Parity verification/coverage: Integrate fluidized-bed reactor as a flowsheet unit using solved inlet states. | T408 | VAL-RX-0213–VAL-RX-0220 (8) | todo (after/with source calculation; audit first) |
-| T760 | Parity verification/coverage: Integrate trickle-bed reactor as a flowsheet unit using solved inlet states. | T409 | VAL-RX-0221–VAL-RX-0228 (8) | todo (after/with source calculation; audit first) |
-| T761 | Parity verification/coverage: Extend gas-liquid kinetics with coupled mass transfer and phase equilibrium. | T410 | VAL-RX-0229–VAL-RX-0236 (8) | todo (after/with source calculation; audit first) |
-| T762 | Parity verification/coverage: Extend gas-liquid-solid heterogeneous kinetics and transfer limitations. | T411 | VAL-RX-0237–VAL-RX-0244 (8) | todo (after/with source calculation; audit first) |
-| T763 | Parity verification/coverage: Model polymerization kinetics using independently documented rate laws. | T412 | VAL-RX-0245–VAL-RX-0252 (8) | todo (after/with source calculation; audit first) |
-| T764 | Parity verification/coverage: Calculate polymer molecular-weight distribution and moments with a benchmark. | T413 | VAL-RX-0253–VAL-RX-0260 (8) | todo (after/with source calculation; audit first) |
-| T765 | Parity verification/coverage: Extend kinetic parameter estimation to multiple coupled reactions with uncertainty and identifiability checks. | T414 | VAL-RX-0261–VAL-RX-0268 (8) | todo (after/with source calculation; audit first) |
-| T766 | Parity verification/coverage: Extend sourced kinetic rate-constant data under the existing task. | T415 | VAL-RX-0269–VAL-RX-0276 (8) | todo (after/with source calculation; audit first) |
-| T767 | Parity verification/coverage: Expand catalyst physical and kinetic records with provenance and applicable conditions. | T416 | VAL-RX-0277–VAL-RX-0284 (8) | todo (after/with source calculation; audit first) |
-| T768 | Parity verification/coverage: Couple catalyst deactivation and changing reaction rates to the flowsheet. | T417 | VAL-RX-0285–VAL-RX-0292 (8) | todo (after/with source calculation; audit first) |
-| T769 | Parity verification/coverage: Benchmark packed-bed and fluidized-bed reactors against independent data. | T529 | VAL-RX-0293–VAL-RX-0300 (8) | todo (after/with source calculation; audit first) |
+| T734 | Existing/in-flight calculation test: Conversion reactor specified conversion and stoichiometric balance | T09 | VAL-RX-0001–VAL-RX-0009 (9) | done (Claude Duet): 5 of 9 cases linked |
+| T735 | Existing/in-flight calculation test: Yield reactor mass yield and elemental closure | T145A | VAL-RX-0010–VAL-RX-0018 (9) | done (Claude Duet): 3 of 9 cases linked |
+| T736 | Existing/in-flight calculation test: CSTR first-order kinetics and concentration balance | T17 | VAL-RX-0019–VAL-RX-0027 (9) | done (Claude Duet): 5 of 9 cases linked |
+| T737 | Existing/in-flight calculation test: CSTR higher-order reversible/adiabatic operation | T17 | VAL-RX-0028–VAL-RX-0036 (9) | done (Claude Duet): 8 of 9 cases linked |
+| T738 | Existing/in-flight calculation test: PFR isothermal kinetics and axial profile | T17 | VAL-RX-0037–VAL-RX-0045 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T739 | Existing/in-flight calculation test: Adiabatic PFR energy balance and axial temperature | T17 | VAL-RX-0046–VAL-RX-0054 (9) | done (Claude Duet): 8 of 9 cases linked |
+| T740 | Existing/in-flight calculation test: Gas equilibrium reaction K and fugacity relation | T18 | VAL-RX-0055–VAL-RX-0063 (9) | done (Claude Duet): 7 of 9 cases linked; the constant of ammonia is 5 to 7 % below JANAF, and 3 to 7 % less ammonia than observed at 300 atm |
+| T741 | Existing/in-flight calculation test: Liquid equilibrium reaction activity and K relation | T23 | VAL-RX-0064–VAL-RX-0072 (9) | done (Claude Duet): 6 of 9 cases linked |
+| T742 | Existing/in-flight calculation test: Gibbs minimization and elemental balance | T113 | VAL-RX-0073–VAL-RX-0081 (9) | done (Claude Duet): 7 of 9 cases linked; ideal gas only |
+| T743 | Existing/in-flight calculation test: Arrhenius temperature dependence and units | T148 | VAL-RX-0082–VAL-RX-0090 (9) | done (Claude Duet): 6 of 9 cases linked |
+| T744 | Existing/in-flight calculation test: Reversible reaction with explicit reverse rate or equilibrium K | T148 | VAL-RX-0091–VAL-RX-0099 (9) | done (Claude Duet): 7 of 9 cases linked |
+| T745 | Existing/in-flight calculation test: Langmuir-Hinshelwood reaction-rate model | T148,T221 | VAL-RX-0100–VAL-RX-0108 (9) | done (Claude Duet): 5 of 9 cases linked |
+| T746 | Existing/in-flight calculation test: Eley-Rideal reaction-rate model | T222 | VAL-RX-0109–VAL-RX-0116 (8) | done (Claude Duet): 6 of 8 cases linked; no published example with numbers was found |
+| T747 | Existing/in-flight calculation test: Batch reactor isothermal constant-volume calculation | T151A | VAL-RX-0117–VAL-RX-0124 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T748 | Existing/in-flight calculation test: Batch reactor non-isothermal constant-pressure calculation | T151A | VAL-RX-0125–VAL-RX-0132 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T749 | Existing/in-flight calculation test: Agitator impeller power and motor sizing | T214 | VAL-RX-0133–VAL-RX-0140 (8) | done (Claude Duet): 4 of 8 cases linked |
+| T750 | Existing/in-flight calculation test: Catalyst activity decay model | T223 | VAL-RX-0141–VAL-RX-0148 (8) | done (Claude Duet): 7 of 8 cases linked |
+| T751 | Existing/in-flight calculation test: Packed-bed reactor pressure drop, heat transfer and conversion profiles | T224 | VAL-RX-0149–VAL-RX-0156 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T752 | Existing/in-flight calculation test: Fluidized-bed reactor conversion and phase balances | T225 | VAL-RX-0157–VAL-RX-0164 (8) | done (Claude Duet): 6 of 8 cases linked; 17 % for an example with 20 % calculated and 22 % measured: the model has no catalyst in bubbles and clouds |
+| T753 | Existing/in-flight calculation test: Trickle-bed reactor transfer and conversion | T226 | VAL-RX-0165–VAL-RX-0172 (8) | done (Claude Duet): 5 of 8 cases linked; no published example of first order with every constant was found |
+| T754 | Existing/in-flight calculation test: Catalyst replacement cycle and lifecycle economics | T229 | VAL-RX-0173–VAL-RX-0180 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T755 | Existing/in-flight calculation test: Kinetic parameter regression and identifiability | T293 | VAL-RX-0181–VAL-RX-0188 (8) | done (Claude Duet): 8 of 8 cases linked; the source of the first case prints 116 kJ/mol beside a table that gives 121.5 |
+| T756 | Existing/in-flight calculation test: Reaction kinetic data units, ranges and basis | T297 | VAL-RX-0189–VAL-RX-0196 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T757 | Existing/in-flight calculation test: Catalyst catalog values, provenance and absent properties | T298 | VAL-RX-0197–VAL-RX-0204 (8) | done (Claude Duet): 4 of 8 cases linked |
+| T758 | Parity verification/coverage: Integrate packed-bed reactor as a flowsheet unit using solved inlet states. | T407 | VAL-RX-0205–VAL-RX-0212 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T759 | Parity verification/coverage: Integrate fluidized-bed reactor as a flowsheet unit using solved inlet states. | T408 | VAL-RX-0213–VAL-RX-0220 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T760 | Parity verification/coverage: Integrate trickle-bed reactor as a flowsheet unit using solved inlet states. | T409 | VAL-RX-0221–VAL-RX-0228 (8) | done (Claude Duet): 4 of 8 cases linked |
+| T761 | Parity verification/coverage: Extend gas-liquid kinetics with coupled mass transfer and phase equilibrium. | T410 | VAL-RX-0229–VAL-RX-0236 (8) | done (Claude Duet): 4 of 8 cases linked |
+| T762 | Parity verification/coverage: Extend gas-liquid-solid heterogeneous kinetics and transfer limitations. | T411 | VAL-RX-0237–VAL-RX-0244 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T763 | Parity verification/coverage: Model polymerization kinetics using independently documented rate laws. | T412 | VAL-RX-0245–VAL-RX-0252 (8) | done (Claude Duet): 8 of 8 cases linked; no gel effect: results above 20 % conversion are too low, a known gap |
+| T764 | Parity verification/coverage: Calculate polymer molecular-weight distribution and moments with a benchmark. | T413 | VAL-RX-0253–VAL-RX-0260 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T765 | Parity verification/coverage: Extend kinetic parameter estimation to multiple coupled reactions with uncertainty and identifiability checks. | T414 | VAL-RX-0261–VAL-RX-0268 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T766 | Parity verification/coverage: Extend sourced kinetic rate-constant data under the existing task. | T415 | VAL-RX-0269–VAL-RX-0276 (8) | done (Claude Duet): 4 of 8 cases linked; same records as T756, not duplicated |
+| T767 | Parity verification/coverage: Expand catalyst physical and kinetic records with provenance and applicable conditions. | T416 | VAL-RX-0277–VAL-RX-0284 (8) | done (Claude Duet): 3 of 8 cases linked; same records as T757, not duplicated |
+| T768 | Parity verification/coverage: Couple catalyst deactivation and changing reaction rates to the flowsheet. | T417 | VAL-RX-0285–VAL-RX-0292 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T769 | Parity verification/coverage: Benchmark packed-bed and fluidized-bed reactors against independent data. | T529 | VAL-RX-0293–VAL-RX-0300 (8) | blocked: waits for T529 (measured beds); three published worked examples are linked already |
 
 ### Validation suites: Heat transfer and utilities (300 planned scenarios)
 

@@ -2124,3 +2124,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found outside this range, not changed: T1260 (liquid enthalpy with activity models) and T1261 (GERG-2008 and liquid water).
 - blocked: T796 waits for T421 (plates with two phases), T808 for T530 (measured exchanger).
 - next: reactors, T734 to T769, then hydraulics, T809 to T849.
+
+## 2026-12-24 · T734 to T769 (tests of reactors) · Claude (Duet, third session)
+- done: 35 of 36 suites closed (207 of 300 cases linked, the others have a reason); `test_val_reactors.py` with published examples of Fogler and Levenspiel, JANAF tables and measured ammonia equilibria; two new cases in the Validation Center.
+- no wrong result was found in the reactors. Differences kept in `docs/VALIDATION.md`: ammonia 3 to 7 % low at 300 atm, the fluidised bed 17 % against 20 % calculated and 22 % measured.
+- blocked: T769 waits for T529 (measured beds).
+- next: hydraulics, T809 to T849.

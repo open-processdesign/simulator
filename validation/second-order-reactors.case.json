@@ -1,0 +1,219 @@
+{
+  "id": "second-order-reactors",
+  "order": 42,
+  "group": "reaction",
+  "title": {
+    "en": "Second-order gas reaction 2 A → B, stirred and tubular",
+    "tr": "İkinci derece gaz tepkimesi 2 A → B, karıştırmalı ve borusal"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "H. S. Fogler, Elements of Chemical Reaction Engineering, summary of chapter 5: 90 % conversion",
+    "url": "https://websites.umich.edu/~elements/7e/05chap/summary.html"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Second-order gas reaction 2 A → B, stirred and tubular",
+    "components": [
+      {
+        "id": "a",
+        "name": "Ethylene",
+        "cas": "74-85-1"
+      },
+      {
+        "id": "b",
+        "name": "1-Butene",
+        "cas": "106-98-9"
+      }
+    ],
+    "thermo": {
+      "package": "IDEAL"
+    },
+    "units": [
+      {
+        "id": "FC",
+        "type": "feed"
+      },
+      {
+        "id": "RC",
+        "type": "cstr",
+        "specs": {
+          "volume": {
+            "value": 0.6806,
+            "unit": "m3"
+          },
+          "temperature": {
+            "value": 500,
+            "unit": "K"
+          }
+        },
+        "options": {
+          "phase": "gas",
+          "reactions": [
+            {
+              "stoichiometry": {
+                "a": -1,
+                "b": 0.5
+              },
+              "k0": 0.0005,
+              "Ea": 0,
+              "orders": {
+                "a": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PC",
+        "type": "product"
+      },
+      {
+        "id": "FT",
+        "type": "feed"
+      },
+      {
+        "id": "RT",
+        "type": "pfr",
+        "specs": {
+          "volume": {
+            "value": 0.0907,
+            "unit": "m3"
+          },
+          "temperature": {
+            "value": 500,
+            "unit": "K"
+          }
+        },
+        "options": {
+          "phase": "gas",
+          "reactions": [
+            {
+              "stoichiometry": {
+                "a": -1,
+                "b": 0.5
+              },
+              "k0": 0.0005,
+              "Ea": 0,
+              "orders": {
+                "a": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PT",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "AC",
+        "from": {
+          "unit": "FC",
+          "port": "out"
+        },
+        "to": {
+          "unit": "RC",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 500,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 831446.26,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 0.5,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "a": 1,
+            "b": 0
+          }
+        }
+      },
+      {
+        "id": "BC",
+        "from": {
+          "unit": "RC",
+          "port": "out"
+        },
+        "to": {
+          "unit": "PC",
+          "port": "in"
+        }
+      },
+      {
+        "id": "AT",
+        "from": {
+          "unit": "FT",
+          "port": "out"
+        },
+        "to": {
+          "unit": "RT",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 500,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 831446.26,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 0.5,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "a": 1,
+            "b": 0
+          }
+        }
+      },
+      {
+        "id": "BT",
+        "from": {
+          "unit": "RT",
+          "port": "out"
+        },
+        "to": {
+          "unit": "PT",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Stirred tank of 680.6 dm³: conversion rate of A",
+        "tr": "680,6 dm³ karıştırmalı tank: A'nın dönüşüm hızı"
+      },
+      "path": "units.RC.extent_1",
+      "reference": 0.45,
+      "unit": "mol/s",
+      "tolerance": 0.001,
+      "relative": true
+    },
+    {
+      "label": {
+        "en": "Tubular reactor of 90.7 dm³: conversion rate of A",
+        "tr": "90,7 dm³ borusal reaktör: A'nın dönüşüm hızı"
+      },
+      "path": "units.RT.extent_1",
+      "reference": 0.45,
+      "unit": "mol/s",
+      "tolerance": 0.001,
+      "relative": true
+    }
+  ]
+}

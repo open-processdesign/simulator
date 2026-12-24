@@ -775,3 +775,24 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 **Deviations.** Cubic equations give liquid water too large a heat capacity: 300 to 400 K takes 8 % (PR) and 15 % (SRK) too much heat, and toluene with PR 6 % too little. The activity-coefficient packages take 9 % too little for water (T1260). Use IF97 for pure water.
 
 **Not compared:** a published Bell–Delaware or plate rating with every input, a measured exchanger (T530), thermosiphon circulation, condensation between plates (T421).
+
+## Reactor campaign (T734 to T769; `engine/tests/test_val_reactors.py`)
+
+Which test answers which planned case is in `docs/validation_case_plan.csv`.
+
+| Check | Reference | Result |
+|---|---|---|
+| 2 A → B in a batch, stirred and tubular reactor; reversible; packed bed with pressure drop | Fogler, summary of chapter 5: 90 s, 680.6 and 90.7 dm³, X = 0.9046661 | the printed digits |
+| Hydrodemethylation of toluene, Langmuir–Hinshelwood | Fogler's example as worked in the notes CHE-S402 of CSJM University: 14 151 kg stirred, 5910 kg packed, 69 % with pressure drop | stirred exact; packed 5854 kg and 68.2 %, which separate integrations confirm (the notes integrate coarsely) |
+| Adiabatic liquid isomerization of butane | Fogler, lecture 14: 1.408 m³ for 50 % | 0.5 points |
+| Catalyst that decays over 120 days, three laws | Levenspiel, example 21.2 | conversions 0.0005, means 0.003 |
+| Adiabatic temperatures of batch, stirred and conversion reactors | enthalpies of the NIST-JANAF tables | 1 K |
+| Constants of the shift reaction, 600 to 1000 K; steam reforming, 900 and 1000 K | JANAF; Wagman et al., J. Res. NBS 34 (1945) 143 | 1 %; 2 % |
+| Ammonia constant, 700 to 974 °C at 30 atm | measured by Haber and co-workers | 3 % |
+| Activation energy from a table of k | Fogler, example 3-1 | 121.5 kJ/mol, as a straight line gives. The source prints 28.7 kcal/mol (120) and also 116 kJ/mol, which its own table does not give |
+| Fluidised bed, oxidation of ammonia | Fogler R12-2 | velocities and exchange 1 % |
+| Propagation constants of six monomers | table 1 of Polymers 7 (2015) 1789 | exact |
+
+**Deviations.** Ammonia: the constant is 5 to 7 % below JANAF between 600 and 1000 K, and at 300 atm SRK and PR give 3 to 7 % less ammonia than observed (0.343 against 0.355 at 450 °C); at 600 atm 6 to 8 % less. The fluidised bed converts 17 % where the example calculates 20 % and the experiment gave 22 %: the model has no catalyst in bubbles and clouds.
+
+**Not compared:** measured profiles of packed beds (T529), a trickle bed or an agitator with every input published, an Eley–Rideal example.

@@ -1038,3 +1038,7 @@ The stage energy balances use the derivative of the saturated-liquid enthalpy wi
 A planned case in `docs/validation_case_plan.csv` counts only when it names a test or a case file that runs on every pull request; `engine/tests/test_validation_plan.py` fails when that evidence disappears. One test may serve several slots of a suite if it checks several things; it is one independent scenario. A slot without a source or a distinct condition stays "not run" with its reason, and the planned numbers are not a goal.
 
 Enthalpies, densities and transport properties of pure fluids for these tests come from the published reference equations of state, read from Wolfram ThermodynamicData and typed into `engine/tests/reference_fluids.py`, because no code of the engine uses them.
+
+## D611 — Worked examples that disagree with themselves (Claude, Duet; T734 to T769)
+
+When a published example prints a number that its own data do not give (coarse integration, a misprint), the test holds the engine to the exact value, checked by a separate integration or fit, and to the printed value within its error. The docstring and `docs/VALIDATION.md` name the difference. The tolerance is never widened without that second, exact check.

@@ -33,5 +33,8 @@ def methane_water(*, temperature=None, pressure=None):
                 "temperature_range_K": [POINTS[0][0], POINTS[-1][0]],
                 "pressure_range_Pa": [POINTS[0][1], POINTS[-1][1]],
                 "delta_pressure_Pa": None if inverse or pressure is None else pressure-p,
+                "source": "https://www.sciencedirect.com/science/article/pii/S0304420318301932",
+                "licence": "Published numerical facts only, no open licence stated",
+                "basis": "tabulated" if t in dict(POINTS) else "interpolated",
                 "system": "CH4-H2O", "phases": ["hydrate", "liquid_water", "vapor"]}
     raise ValueError("Outside the measured methane-water boundary")

@@ -20,6 +20,11 @@ def packing_record(name):
         raise ValueError("Unknown packing identifier")
     mm, a, eps, c1, c2, c3 = _ROWS[name]
     return {"id": name, "source": "https://es.scribd.com/document/555801763/",
+            "licence": "Numerical facts only, no open licence stated",
+            "basis": "tabulated_geometry_and_fitted_constants",
+            "scope": "listed_type_and_nominal_size_only",
+            "units": {"specific_area": "1/m", "packing_size": "m", "voidage": "1",
+                      "c1": "1", "c2": "1", "c3": "1"},
             "geometric_factor_per_m": a/eps**3,
             "settings": {"specific_area": a, "voidage": eps, "packing_size": mm/1000,
                          "c1": c1, "c2": c2, "c3": c3}}

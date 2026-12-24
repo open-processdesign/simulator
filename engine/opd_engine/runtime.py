@@ -822,3 +822,108 @@ def material_schedule_json(doc_json: str, request_json: str) -> str:
     from .material_schedule import material_schedule
 
     return json.dumps(material_schedule(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def find_emission_factors_json(request_json: str) -> str:
+    """Look up emission factors (see emission_factors.py)."""
+    from .emission_factors import find_factors
+
+    return json.dumps(find_factors(json.loads(request_json)), allow_nan=False)
+
+
+def list_mass_transfer_correlations_json(request_json: str) -> str:
+    """List mass transfer correlations (see mass_transfer_correlations.py)."""
+    from .mass_transfer_correlations import catalogue
+
+    return json.dumps(catalogue(json.loads(request_json)), allow_nan=False)
+
+
+def evaluate_mass_transfer_correlation_json(request_json: str) -> str:
+    """Evaluate a mass transfer correlation (see mass_transfer_correlations.py)."""
+    from .mass_transfer_correlations import evaluate
+
+    return json.dumps(evaluate(json.loads(request_json)), allow_nan=False)
+
+
+def compare_mass_transfer_correlations_json(request_json: str) -> str:
+    """Compare mass transfer correlations (see mass_transfer_correlations.py)."""
+    from .mass_transfer_correlations import compare
+
+    return json.dumps(compare(json.loads(request_json)), allow_nan=False)
+
+
+def electrolyte_nrtl_json(request_json: str) -> str:
+    """Calculate aqueous electrolyte activities (see electrolyte_nrtl.py)."""
+    from .electrolyte_nrtl import electrolyte_nrtl
+
+    return json.dumps(electrolyte_nrtl(json.loads(request_json)), allow_nan=False)
+
+
+def kinetics_library_json(request_json: str) -> str:
+    """Look up kinetic records (see kinetics_library.py)."""
+    from .kinetics_library import kinetics_library
+
+    return json.dumps(kinetics_library(json.loads(request_json)), allow_nan=False)
+
+
+def fouling_json(request_json: str) -> str:
+    """Look up fouling resistance records (see fouling.py)."""
+    from .fouling import fouling
+
+    return json.dumps(fouling(json.loads(request_json)), allow_nan=False)
+
+
+def diffusion_data_json(request_json: str) -> str:
+    """Look up diffusion measurements (see diffusion_data.py)."""
+    from .diffusion_data import diffusion_data
+
+    return json.dumps(diffusion_data(json.loads(request_json)), allow_nan=False)
+
+
+def material_properties_json(request_json: str) -> str:
+    """Look up material properties (see material_properties.py)."""
+    from .material_properties import material_properties
+
+    return json.dumps(material_properties(json.loads(request_json)), allow_nan=False)
+
+
+def cost_correlations_json(request_json: str) -> str:
+    """Estimate equipment purchase costs (see cost_correlations.py)."""
+    from .cost_correlations import cost_correlations
+
+    return json.dumps(cost_correlations(json.loads(request_json)), allow_nan=False)
+
+
+def list_tray_correlations_json(request_json: str) -> str:
+    """List tray correlations (see tray_correlations.py)."""
+    from .tray_correlations import list_tray_correlations
+
+    return json.dumps(list_tray_correlations(json.loads(request_json)), allow_nan=False)
+
+
+def list_tray_geometry_json(request_json: str) -> str:
+    """List typical tray geometry (see tray_correlations.py)."""
+    from .tray_correlations import list_tray_geometry
+
+    return json.dumps(list_tray_geometry(json.loads(request_json)), allow_nan=False)
+
+
+def evaluate_tray_correlation_json(request_json: str) -> str:
+    """Evaluate a tray correlation (see tray_correlations.py)."""
+    from .tray_correlations import evaluate_tray_correlation
+
+    return json.dumps(evaluate_tray_correlation(json.loads(request_json)), allow_nan=False)
+
+
+def compare_tray_correlations_json(request_json: str) -> str:
+    """Compare a tray correlation with a baseline (see tray_correlations.py)."""
+    from .tray_correlations import compare_tray_correlations
+
+    return json.dumps(compare_tray_correlations(json.loads(request_json)), allow_nan=False)
+
+
+def catalyst_data_json(request_json: str) -> str:
+    """Look up catalyst records (see catalyst_data.py)."""
+    from .catalyst_data import catalyst_data
+
+    return json.dumps(catalyst_data(json.loads(request_json)), allow_nan=False)

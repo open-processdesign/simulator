@@ -38,7 +38,7 @@ def test_filters_and_range():
     assert outside["issues"][0]["severity"] == "warning"
     assert not outside["records"][0]["within_reported_range"]
     assert "reactor_inputs" not in outside["records"][0]
-    assert catalyst_data({"reaction": selection["reaction"], "form": "powder"})["issues"][0]["available"] == ["cylinders", "spheres"]
+    assert catalyst_data({"reaction": selection["reaction"], "form": "powder"})["issues"][0]["params"]["available"] == ["cylinders", "spheres"]
 
 
 @pytest.mark.parametrize("request_value", [

@@ -159,3 +159,113 @@ absolute. The material and reference are illustrative user entries.
 {"rows": [{"node": {"kind": "unit", "id": "H"}, "part": "shell", "material": "Example alloy", "grade": "Example grade", "corrosion_allowance": 0, "design_temperature": 350, "design_pressure": 150000, "reference": {"document": "Example specification", "edition": "1", "page": "7"}, "status": "proposed"}]}
 {"ok": true, "issues": [], "solved": true, "rows": [{"node": {"kind": "unit", "id": "H"}, "part": "shell", "material": "Example alloy", "grade": "Example grade", "lining_or_coating": "", "name": "", "corrosion_allowance": 0, "design_temperature": 350, "design_pressure": 150000, "reference": {"document": "Example specification", "edition": "1", "clause": "", "page": "7"}, "status": "proposed", "date": null, "service": {"temperature_min": 300, "temperature_max": 330, "pressure_max": 101325, "components": ["methanol", "water"], "phases": ["liquid"]}}], "summary": {"rows_by_status": {"proposed": 1, "checked": 0, "approved": 0}}, "open_points": []}
 ```
+
+## Data modules
+
+Responses below show the first record of multi-record lists and the first
+catalogue entry. Source fields are omitted and floating-point values are rounded.
+
+`find_emission_factors_json(request)`
+
+```json
+{"region": "CAMX", "year": 2023}
+{"ok": true, "factors": [{"region": "CAMX", "year": 2023, "activity": "electricity", "gas": "CO2", "value": 436.7, "unit": "lb/MWh", "boundary": "generation", "heating_value_basis": null, "value_kg_per_j": 5.5023e-08}], "issues": []}
+```
+
+`list_mass_transfer_correlations_json(request)`
+
+```json
+{}
+{"ok": true, "correlations": {"frossling": {"geometry": "sphere", "conditions": "Isolated spherical surface in a uniform external stream.", "length": "Sphere diameter", "velocity": "Far-field fluid speed relative to the sphere", "citation": "https://doi.org/10.3390/en15207642", "equation": "2 + 0.552 Re^0.5 Sc^(1/3)", "ranges": {"Re": {"min": 2, "max": 800, "min_inclusive": true, "max_inclusive": true}, "Sc": {"min": 0.6, "max": 2.56, "min_inclusive": true, "max_inclusive": true}}}}, "issues": []}
+```
+
+`evaluate_mass_transfer_correlation_json(request)`
+
+```json
+{"correlation": "ranz_marshall", "Re": 25, "Sc": 1, "length": 0.01, "diffusivity": 0.0001}
+{"ok": true, "correlation": "ranz_marshall", "valid": true, "Re": 25.0, "Sc": 1.0, "Sh": 5.0, "k": 0.05, "issues": []}
+```
+
+`compare_mass_transfer_correlations_json(request)`
+
+```json
+{"geometry": "sphere", "Re": 25, "Sc": 1, "length": 0.01, "diffusivity": 0.0001}
+{"ok": true, "results": [{"ok": true, "correlation": "frossling", "valid": true, "Re": 25.0, "Sc": 1.0, "Sh": 4.76, "k": 0.0476, "issues": []}], "issues": []}
+```
+
+`electrolyte_nrtl_json(request)`
+
+```json
+{"substances": [{"formula": "NaCl", "molality": 1}]}
+{"ok": true, "issues": [], "ion_molalities": {"Na+": 1.0, "Cl-": 1.0}, "mean_activity_coefficients": {"NaCl": {"mole_fraction": 0.6584, "molality": 0.6355}}, "osmotic_coefficient": 0.92802, "water_activity": 0.96712, "log_water_activity": -0.033437}
+```
+
+`kinetics_library_json(request)`
+
+```json
+{"component": "111-82-0", "temperature": 350}
+{"ok": true, "records": [{"id": "lauric_acid_methanol_amberlyst_15", "components": {"143-07-7": "lauric acid", "67-56-1": "methanol", "111-82-0": "methyl laurate", "7732-18-5": "water"}, "stoichiometry": {"143-07-7": -1, "67-56-1": -1, "111-82-0": 1, "7732-18-5": 1}, "phase": "liquid", "rate_law": "reversible_arrhenius_power_law", "basis": "concentration", "per": "catalyst_mass", "forward": {"orders": {"143-07-7": 1, "67-56-1": 1}, "A": 0.164, "Ea": 36500.0, "si": {"A": 0.000164, "Ea": 36500.0}}, "reverse": {"orders": {"111-82-0": 1, "7732-18-5": 1}, "A": 0.134, "Ea": 36600.0, "si": {"A": 0.000134, "Ea": 36600.0}}, "published_units": {"A": "m^6/(kmol s kg_cat)", "Ea": "kJ/kmol"}, "validity": {"temperature": [343.15, 383.15], "pressure": null, "concentration": null}, "conditions": "Dry hydrogen-form resin, 7 wt% of acid. The cited lauric acid profiles use a 1:1 feed.", "catalyst": "Amberlyst-15", "solvent": "No added solvent", "uncertainty": null, "source": {"publisher": "MDPI (Energies)", "title": "A Simple Pseudo-Homogeneous Reversible Kinetic Model for the Esterification of Different Fatty Acids with Methanol in the Presence of Amberlyst-15", "year": 2018, "url": "https://www.mdpi.com/1996-1073/11/7/1843", "license": "CC BY 4.0", "attribution": "Mauro Banchero and Giuseppe Gozzelino", "location": "Table 1 (Amberlyst-15, lauric acid), sections 2.2\u20132.3 and figures 5, 7 and 8"}, "cas_source": {"publisher": "US EPA", "title": "Inert Ingredients ordered alphabetically by Chemical Name", "year": 2004, "url": "https://www.epa.gov/sites/default/files/2016-05/documents/alphacomplete.pdf", "license": "US government public domain", "attribution": "US Environmental Protection Agency", "location": "CAS column for fatty acids, their methyl esters, methyl alcohol and water"}, "si_units": {"A": "m^6/(mol s kg_cat)", "Ea": "J/mol"}, "reaction": {"stoichiometry": {"143-07-7": -1, "67-56-1": -1, "111-82-0": 1, "7732-18-5": 1}, "basis": "concentration", "per": "catalyst_mass", "k0": 0.000164, "Ea": 36500.0, "orders": {"143-07-7": 1, "67-56-1": 1}, "reverse": {"k0": 0.000134, "Ea": 36600.0, "orders": {"111-82-0": 1, "7732-18-5": 1}}}}], "issues": []}
+```
+
+`fouling_json(request)`
+
+```json
+{"side": "tube", "temperature": 303.15, "velocity": 0.265258}
+{"ok": true, "records": [{"id": "calcium_carbonate_scaling_water_untreated", "service": "calcium carbonate scaling water", "side": "tube", "conditions": {"treatment": "No electromagnetic treatment", "tube_material": "Copper", "tube_inner_diameter": {"value": 0.02, "unit": "m"}, "volume_flow": {"value": 8.3333e-05, "unit": "m^3/s"}, "velocity": {"value": 0.26526, "unit": "m/s"}, "inlet_temperature": {"value": 303.15, "unit": "K"}, "bath_temperature": {"value": 333.15, "unit": "K"}, "experimental_fluid_hardness": {"value": 1.0, "unit": "kg/m^3"}}, "validity": {"velocity": [0.2652582384864922, 0.2652582384864922], "temperature": [303.15, 303.15]}, "resistance_kind": "asymptotic", "published_resistance": {"value": 10.15, "unit": "10^-5 m^2 K/W"}, "resistance": {"value": 0.0001015, "unit": "m^2 K/W"}}], "issues": []}
+```
+
+`diffusion_data_json(request)`
+
+```json
+{"a": "7440-37-1", "b": "7440-59-7"}
+{"ok": true, "records": [{"pair": [{"cas": "7440-37-1", "name": "argon"}], "phase": "gas", "solvent": "7440-59-7", "concentration": {"basis": "tracer", "mole_fraction": null}, "temperature": 77.2, "pressure": 101325, "method": "gas chromatography (tracer pulse dispersion)", "published": {"value": 0.071, "unit": "cm2/s"}, "coefficient_m2_s": 7.1e-06, "uncertainty": {"value": 0.0009, "unit": "cm2/s", "m2_s": 9e-08, "confidence_level": 0.9}, "comparisons": {"gas_fuller": {"coefficient_m2_s": 6.8542e-06, "relative_deviation": -0.034616}, "gas_chapman_enskog": {"coefficient_m2_s": 7.1099e-06, "relative_deviation": 0.0013902}}}], "validity": {"temperature": [77.2, 357], "pressure": [101325, 101325]}, "issues": [], "mean_relative_deviation": {"gas_fuller": -0.008176, "gas_chapman_enskog": -0.011352}}
+```
+
+`material_properties_json(request)`
+
+```json
+{"material": "stainless_steel_316", "temperature": 383.15}
+{"ok": true, "records": [{"material": "stainless_steel_316", "property": "thermal_conductivity", "unit": "W/(m K)", "conditions": "Fully annealed bar specimen", "source": {"publisher": "National Bureau of Standards", "year": 1963, "licence": "U.S. government work (public domain in the U.S.)", "attribution": "T. W. Watson and H. E. Robinson", "title": "Thermal Conductivity of a Sample of Type 316 Stainless Steel (NBS Report 7818)", "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/RPT/nbsreport7818.pdf#page=9", "location": "Table 2, p. 5"}, "temperature_range": [363.15, 1123.15], "points": [[363.15, 14.899999999999999], [403.15, 15.5], [443.15, 16.2], [483.15, 16.8], [523.15, 17.4], [563.15, 18.099999999999998], [603.15, 18.7], [643.15, 19.3], [683.15, 19.900000000000002], [723.15, 20.5], [763.15, 21.099999999999998], [803.15, 21.8], [843.15, 22.400000000000002], [883.15, 23.0], [923.15, 23.599999999999998], [963.15, 24.3], [1003.15, 24.9], [1043.15, 25.6], [1083.15, 26.200000000000003], [1123.15, 26.900000000000002]], "value": 15.2}], "issues": []}
+```
+
+`cost_correlations_json(request)`
+
+```json
+{"equipment": "packaged_jet_venturi", "material": "carbon_steel", "size": 0.4719474432}
+{"ok": true, "records": [{"equipment": "packaged_jet_venturi", "material": "carbon_steel", "basis": "purchased_fob", "pressure": "Design pressure unspecified in Table 2.5", "size_variable": "saturated_actual_gas_flow", "unit": "m3/s", "size_range": [0.04719474432000001, 4.719474432000001], "base_date": "2002", "currency": "USD", "indices": ["CEPCI", "VAPCCI venturi scrubbers"], "equation": {"size_unit": "ft3/min", "coefficient": 4.5, "exponent": 1, "offset": 19000}, "source": {"publisher": "U.S. Environmental Protection Agency", "title": "EPA Air Pollution Control Cost Manual, Section 6, Chapter 2 (EPA/452/B-02-001)", "year": 2002, "url": "https://www.epa.gov/sites/default/files/2020-07/documents/c_allchs.pdf", "licence": "U.S. government work (public domain in the U.S.)", "attribution": "U.S. EPA Office of Air Quality Planning and Standards", "location": "Section 2.6 and Table 2.5"}, "base_cost": 23500.0, "target_cost": 23500.0, "target_date": "2002"}], "issues": []}
+```
+
+`list_tray_correlations_json(request)`
+
+```json
+{"tray_type": "sieve"}
+{"ok": true, "records": [{"id": "bennett_1983", "tray_type": "sieve", "quantity": "clear_liquid_height", "unit": "m", "original": "Bennett, Agrawal and Cook, AIChE Journal 29 (1983), 434\u2013442, https://doi.org/10.1002/aic.690290313", "validity_basis": "The calibration range of the original paper was not verified.", "geometry": {"column_diameter": 0.152, "tray_diameter": 0.15, "hole_area_fraction": 0.071, "hole_diameter": 0.002, "hole_pitch": 0.006, "weir_height": 0.015, "tray_spacing": 0.24}}], "issues": []}
+```
+
+`list_tray_geometry_json(request)`
+
+```json
+{}
+{"ok": true, "records": [{"tray_type": "sieve", "quantity": "hole_diameter", "unit": "m", "range": [0.003175, 0.0127]}], "issues": []}
+```
+
+`evaluate_tray_correlation_json(request)`
+
+```json
+{"id": "bennett_1983", "liquid_flow": 4.111111111111111e-05, "weir_height": 0.015, "weir_length": 0.1, "liquid_density": 1000, "gas_density": 2.5, "bubbling_velocity": 0.8222222222222222}
+{"ok": true, "record": {"id": "bennett_1983", "tray_type": "sieve", "quantity": "clear_liquid_height", "unit": "m", "original": "Bennett, Agrawal and Cook, AIChE Journal 29 (1983), 434\u2013442, https://doi.org/10.1002/aic.690290313", "validity_basis": "The calibration range of the original paper was not verified.", "geometry": {"column_diameter": 0.152, "tray_diameter": 0.15, "hole_area_fraction": 0.071, "hole_diameter": 0.002, "hole_pitch": 0.006, "weir_height": 0.015, "tray_spacing": 0.24}}, "value": 0.0099198, "issues": []}
+```
+
+`compare_tray_correlations_json(request)`
+
+```json
+{"id": "bennett_1983", "liquid_flow": 4.111111111111111e-05, "weir_height": 0.015, "weir_length": 0.1, "liquid_density": 1000, "gas_density": 2.5, "bubbling_velocity": 0.8222222222222222, "baseline": 0.01914668}
+{"ok": true, "record": {"id": "bennett_1983", "tray_type": "sieve", "quantity": "clear_liquid_height", "unit": "m", "original": "Bennett, Agrawal and Cook, AIChE Journal 29 (1983), 434\u2013442, https://doi.org/10.1002/aic.690290313", "validity_basis": "The calibration range of the original paper was not verified.", "geometry": {"column_diameter": 0.152, "tray_diameter": 0.15, "hole_area_fraction": 0.071, "hole_diameter": 0.002, "hole_pitch": 0.006, "weir_height": 0.015, "tray_spacing": 0.24}}, "value": 0.0099198, "issues": [], "baseline": 0.019147, "difference": -0.0092269}
+```
+
+`catalyst_data_json(request)`
+
+```json
+{}
+{"ok": true, "records": [{"id": "ir_alumina", "catalyst": "Ir/Al2O3", "reaction": "carbon_tetrachloride_hydrodechlorination", "form": "cylinders", "particle_diameter": 0.003, "particle_density": null, "true_density": 4800, "bulk_density": 1300, "voidage": 0.73, "particle_porosity": 0.0522, "bet_surface_area": 90000, "active_mass_fraction": 0.3, "conditions": {"pressure": "atmospheric", "validity": {"temperature": [353.15, 433.15], "hydrogen_feed_ratio": [2, 10], "residence_time": [0.2, 0.8]}}, "within_reported_range": true, "reactor_inputs": {"packed_bed": {"catalyst_density": 1300, "voidage": 0.73, "particle_diameter": 0.003}, "trickle_bed": {"catalyst_density": 1300}}}], "issues": []}
+```

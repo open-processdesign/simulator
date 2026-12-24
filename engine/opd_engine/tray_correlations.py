@@ -118,8 +118,8 @@ _TYPICAL_GEOMETRY = (
 
 def _invalid(target, available=()):
     return {"ok": False, "issues": [{
-        "severity": "error", "code": "invalid_option",
-        "params": {"target": target, "option": target}, "available": list(available),
+        "severity": "error", "code": "invalid_option", "message_key": "issues.invalid_option", "target": None,
+        "params": {"target": target, "option": target, "available": list(available)},
     }]}
 
 
@@ -176,7 +176,7 @@ def evaluate_tray_correlation(request: dict) -> dict:
     issues = []
     for field, (low, high) in record.get("validity", {}).items():
         if values[field] < low or (high is not None and values[field] >= high):
-            issues.append({"severity": "warning", "code": "out_of_range",
+            issues.append({"severity": "warning", "code": "out_of_range", "message_key": "issues.out_of_range", "target": None,
                            "params": {"target": key, "spec": field, "min": low, "max": high}})
     try:
         if key != "bennett_1983":

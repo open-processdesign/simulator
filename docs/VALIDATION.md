@@ -609,6 +609,8 @@ Limits: one reaction of first order in a dilute reactant for the fluidised and t
 
 No measured molar-mass distribution was compared. There is no gel effect, so bulk results above about 20 % conversion are too low, and the tool says so. The propagation constants are from table 1 of D'hooge et al., Polymers 7 (2015) 1789 (CC BY). The benchmark report gives the sum of squares but not the constants; ours (5.93, 2.96, 2.05, 27.5 and 4.00 · 10⁻⁵ 1/s) are therefore only kept against changes. The intervals are linear approximations.
 
+The vessel let-down tool still takes gas properties without the effect of pressure, with which its film was checked against Haque's experiment; with the better ones its lowest gas temperature is 4 K further from the measured mean (T1275).
+
 ## Heat capacities, critical and boiling points of the library (T372, T373; `engine/tests/test_correlations.py`)
 
 | Check | Reference | Before | Now |

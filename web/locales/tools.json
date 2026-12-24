@@ -2670,7 +2670,7 @@
     "internals_structured": ["Structured packing", "Yapılı dolgu"],
     "liquid_phases": ["Liquids on a stage", "Kademedeki sıvılar"],
     "liquid_phases_one": ["One liquid", "Tek sıvı"],
-    "liquid_phases_two": ["Two liquids where they form", "Oluştuğu yerde iki sıvı"],
+    "liquid_phases_two": ["Two if they form", "Oluşursa iki sıvı"],
     "second_liquid": ["Second liquid, mol/mol", "İkinci sıvı, mol/mol"],
     "packing_surface": ["Surface of the packing", "Dolgunun yüzeyi"],
     "packing_surface_gauze": ["Metal gauze", "Metal tel örgü"],

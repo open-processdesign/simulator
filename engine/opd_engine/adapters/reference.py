@@ -103,6 +103,7 @@ from . import activity_estimates, classic_activity, correlations, cubic_kij, for
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash, HelmholtzPhase
+from .checked_flash import CheckedFlash
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .gibbs import equilibrium_flows
 from .group_models import groups
@@ -347,6 +348,7 @@ class _Thermo:
 
         if self.package in ("NRTL", "WILSON", "UNIQUAC", *classic_activity.BINARY):
             self._report_estimates(fs)
+        activity = isinstance(liquid, GibbsExcessLiquid) and self.package != "IDEAL"
         if self.package not in ("KVALUE", "GRAYSON") and fs.thermo.enthalpy not in (None, self.package):
             gas, liquid = self._split(fs.thermo.enthalpy, k_models.of_phase(gas), k_models.of_phase(liquid),
                                       self.package in EOS_PACKAGES)
@@ -356,7 +358,7 @@ class _Thermo:
             self.flasher = FlashPureVLS(self.constants, self.props, gas=gas,
                                         liquids=[liquid], solids=[])
         else:
-            flasher = BubbleDewFlash if self._searched else FlashVL
+            flasher = CheckedFlash if activity else BubbleDewFlash if self._searched else FlashVL
             self.flasher = flasher(self.constants, self.props, liquid=liquid, gas=gas)
 
     def _split(self, package: str, gas: Any, liquid: Any, one_equation: bool = False) -> tuple[Any, Any]:
@@ -604,6 +606,8 @@ class _Thermo:
                 return self._flash_PVF_edge(zs, spec["P"], spec["VF"])
             if set(spec) == {"P", "H"} and len(zs) > 1:
                 return self._flash_PH_bisect(zs, spec["P"], spec["H"])
+            if set(spec) == {"P", "S"} and len(zs) > 1:
+                return self._flash_energy(zs, spec["P"], "S", float(spec["S"]))
             raise
 
     def _flash_energy(self, zs: list[float], P: float, name: str, value: float) -> Any:

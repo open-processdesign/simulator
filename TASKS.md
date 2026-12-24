@@ -757,8 +757,8 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T512 | Extend verified automatic/analytic Jacobians to open unit equations. | T288, T286 | todo (extend; audit existing implementation) |
 | T513 | Benchmark sparse solver scaling on increasing flowsheet sizes and stiffness. | T287, T286 | todo (extend; audit existing implementation) |
 | T514 | Audit phase-stability coverage and validate against independent equilibrium cases. | T112, T188 | todo (audit first) |
-| T515 | Improve multiphase flash convergence while preserving material/energy closure and original tolerances. | T112, T286 | todo (extend; audit existing implementation) |
-| T516 | Audit and verify convergence across phase appearance/disappearance. | T112, T286 | todo (audit first) |
+| T515 | Improve multiphase flash convergence while preserving material/energy closure and original tolerances. | T112, T286 | wip (Claude): activity models done (D451); hydrocarbon–water and three phases open |
+| T516 | Audit and verify convergence across phase appearance/disappearance. | T112, T286 | wip (Claude): audit found faults; one liquid with activity models done (D451) |
 | T517 | Audit detection of multiple steady-state solutions with independently reproducible cases. | T286, T289 | todo (audit first) |
 | T518 | Extend recycle convergence benchmarks to larger coupled loops, with diagnostics. | T290, T296 | todo (extend; audit existing implementation) |
 | T519 | Extend simultaneous solver to solids and electrolyte inventory/constraints. | T159B2, T187B, T286 | todo (extend; audit existing implementation) |

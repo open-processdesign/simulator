@@ -978,6 +978,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Group pairs without a published interaction give a warning. Completed tables (UNIFAC 2.0) are not used: they belong to another set of parameters.
 - Checked against measured VLE of five pairs in the Validation Center and Henry constants of CO2, CH4, H2 and N2 in water (4 to 25 %). H2S in water is 40 to 80 % too volatile; the hint on the screen says so.
 
+**D451 · 2026-12-24 · Flashes of the activity models check their own answers (T515, T516).** A scan of 19,000 flashes over 26 mixtures compared T–P, P–VF, P–H and P–S answers with each other. With NRTL, Wilson, UNIQUAC and UNIFAC, `thermo` called boiling mixtures a liquid or a vapour within some 0.02 K of an azeotrope, missed P–VF temperatures by up to 0.03 K and had no P–S flash for two phases, so a turbine with a wet outlet failed. `adapters/checked_flash.py` tests every single phase, iterates two phases to the end and uses the vapour fraction as the unknown for P–H and P–S. — accepted
+- No tolerance was changed. The answer of `thermo` stays the start of the iteration, so the speed of the examples is the same.
+- The scan also found that a stream of hydrocarbon and water gets one liquid only, with a wrong vapour share where both liquids exist (T514).
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

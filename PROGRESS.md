@@ -2050,6 +2050,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits: no gel effect, no copolymers, no measured distribution to compare with.
 - reactors (T407 to T417) are finished but for the linked T415 and T416. Next: hydraulics, T456 to T470.
 
+## 2026-12-24 · T515, T516 (part 1) · Claude (solver)
+- done: checked flash for the activity models (D451): azeotropes, P–VF to round-off, P–S with two phases; P–S fallback for the cubic equations.
+- found: with PR and SRK, hexane–water at 350 K and 2.85 bar is reported 74 % vapour although it is two liquids; the three-phase units miss it too.
+- next: T514, a stability search that finds the second liquid, first for the three-phase units, then for every stream.
+
 ## 2026-12-24 · T456, T457, T458, T463, T464 · Claude (Duet)
 - done: Analysis tool "Pressure network": one Newton solver for liquid, compressible gas and two-phase lines with pumps, check valves and reverse flow.
 - checked: Çengel example 8-8, the older liquid solver, `fluids`, step-by-step integration, closed solutions for pump arrangements.

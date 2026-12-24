@@ -928,11 +928,13 @@ def catalyst_data_json(request_json: str) -> str:
 
     return json.dumps(catalyst_data(json.loads(request_json)), allow_nan=False)
 
+
 def explain_json(run_json: str) -> str:
     """Explain a previous simulate_json response, including failed runs."""
     from .assistant import explain
 
     return json.dumps(explain(json.loads(run_json)), allow_nan=False)
+
 
 def hoc_json(request_json: str) -> str:
     """Low-pressure vapor association from effective HOC pair parameters."""
@@ -940,10 +942,12 @@ def hoc_json(request_json: str) -> str:
 
     return json.dumps(vapor(**json.loads(request_json)), allow_nan=False)
 
+
 def methane_hydrate_json(request_json: str) -> str:
     from .hydrate import methane_water
 
     return json.dumps(methane_water(**json.loads(request_json)), allow_nan=False)
+
 
 def packings_json() -> str:
     from .packing_data import packings
@@ -962,10 +966,12 @@ def compressor_catalog_json() -> str:
 
     return json.dumps(compressor_catalog(), allow_nan=False)
 
+
 def corrosion_json(request_json: str) -> str:
     from .corrosion import corrosion
 
     return json.dumps(corrosion(**json.loads(request_json)), allow_nan=False)
+
 
 def solubility_data_json(request_json: str) -> str:
     from .solubility_data import solubility_data

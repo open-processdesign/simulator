@@ -116,7 +116,7 @@ UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve
                         "shortcut_column", "distillation_column", "cstr", "pfr",
                         "equilibrium_reactor", "expander", "polytropic_compressor",
                         "multistage_compressor", "pipe", "gibbs_reactor",
-                        "component_splitter", "yield_reactor"})
+                        "component_splitter", "yield_reactor", "air_cooler"})
 _YIELD_TOLERANCE = 1e-4  # rounding allowed in the sum of mass yields
 _GROUP_ACTIVITY_PACKAGES = frozenset({"UNIFAC", "UNIFAC_DORTMUND"})
 # Packages in which dissolved gases can follow Henry's law (`thermo.henry_components`, T147).
@@ -1110,7 +1110,7 @@ class ReferenceAdapter:
                 issues.append(_error("gibbs_requires_ideal", "unit", u.id, target=u.id))
             elif steam and u.type in {"shortcut_column", "distillation_column", "conversion_reactor",
                                       "equilibrium_reactor", "cstr", "pfr", "component_splitter",
-                                      "yield_reactor", *_CONTACT_COLUMNS}:
+                                      "yield_reactor", "air_cooler", *_CONTACT_COLUMNS}:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine="IAPWS-IF97"))
             elif (u.type in _MULTIPHASE_PORTS or u.type == "liquid_liquid_extractor") and (
@@ -1492,10 +1492,12 @@ def _residual(x: _State, g: _State, n: int) -> float:
 
 
 def _check_si(fs: Flowsheet) -> list[Issue]:
+    from ..air_cooler import AIR_SPECS
+
     issues: list[Issue] = []
 
-    def check(kind: str, id_: str, name: str, unit: str) -> None:
-        allowed = _SI.get(name)
+    def check(kind: str, id_: str, name: str, unit: str, extra=None) -> None:
+        allowed = (_SI if extra is None else extra).get(name, _SI.get(name))
         if (name.startswith("split_") or name in _COLUMN_FEED_SPECS.values()
                 or name in _COLUMN_DRAW_STAGES or name == "reboiler_vapor_fraction"):
             allowed = _FRACTION_UNITS
@@ -1505,7 +1507,7 @@ def _check_si(fs: Flowsheet) -> list[Issue]:
 
     for u in fs.units:
         for name, q in u.specs.items():
-            check("unit", u.id, name, q.unit)
+            check("unit", u.id, name, q.unit, AIR_SPECS if u.type == "air_cooler" else None)
     for s in fs.streams:
         if s.state is None:
             continue
@@ -1583,6 +1585,26 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
             issues.append(_missing("unit", u.id, "temperature"))
         for name in sorted(set(u.specs) - {"temperature", "pressure", "pressure_drop"}):
             issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
+    elif t == "air_cooler":
+        from ..air_cooler import AIR_SPECS, _check_air_specs
+
+        need("in", ins)
+        need("out", outs)
+        no_extra({"in"}, ins)
+        no_extra({"out"}, outs)
+        issues += _one_of(u, ("temperature", "duty"), required=True)
+        for name in sorted(set(u.specs) - {"temperature", "duty", "pressure_drop"} - AIR_SPECS.keys()):
+            issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
+        for name, minimum in (("temperature", 0), ("pressure_drop", 0), ("duty", None)):
+            q = u.specs.get(name)
+            maximum = 0 if name == "duty" else None
+            if q is not None and (not math.isfinite(q.value) or
+                                  (name == "temperature" and q.value <= 0) or
+                                  (name == "pressure_drop" and q.value < 0) or
+                                  (name == "duty" and q.value >= 0)):
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name,
+                                     min=minimum, max=maximum))
+        issues += _check_air_specs(u)
     elif t in ("heater", "valve", "flash"):
         need("in", ins)
         outlets = {"vapor", "liquid"} if t == "flash" else {"out"}
@@ -3547,6 +3569,12 @@ def _column_rating(u, th, profile, pressure):
     return result
 
 
+def _solve_air_cooler(u, inlets, outs, th, fs):
+    from ..air_cooler import _solve_air_cooler as solve
+
+    return solve(u, inlets, outs, th, fs)
+
+
 _SOLVERS: dict[str, Solver] = {
     "absorber": _solve_contact_column,
     "stripper": _solve_contact_column,
@@ -3572,6 +3600,7 @@ _SOLVERS: dict[str, Solver] = {
     "mixer": _solve_mixer,
     "splitter": _solve_splitter,
     "heater": _solve_heater,
+    "air_cooler": _solve_air_cooler,
     "valve": _solve_valve,
     "flash": _solve_flash,
     "decanter": _solve_multiphase,

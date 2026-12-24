@@ -789,6 +789,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 24 Dec 2026)
 
+**D300 · 2026-12-24 · Air cooler process and utility boundaries (T210).** The `air_cooler` uses the heater's temperature or enthalpy flash at the inlet pressure less the optional drop. The flowsheet uses signed process duty, so cooling is negative. Analysis reports heat removed as a positive magnitude. The shared model sizes the bundle and reports the required bare outside tube area and the available area with whole tubes. Fan shaft power is an electricity load in the utility summary. The process material and energy balance includes the heat removed through the tubes.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D244 · 2026-12-24 · Loops and design targets as one system (T286A, T289).** A Simultaneous solution tool in the studies group (`simultaneous.py`).
 - The unknowns are the tear streams and the adjusted inputs, not every stream. With every stream unknown, trial points held saturated vapours that were slightly wet, which gas machines refuse, and the system was slower. The unit models are the ones of the normal run.
 - On the HDA loop, one target took 3.4 s against 11.8 s nested, two targets 4.3 s against 13.1 s, with the same inputs found. Without targets the normal run is about as fast, so it stays the default solver.

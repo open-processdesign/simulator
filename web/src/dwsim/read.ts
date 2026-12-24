@@ -312,7 +312,6 @@ export async function readDwsim(bytes: Uint8Array, fileName: string): Promise<Dw
         const P = num(o, "FlashPressure"), T = num(o, "FlashTemperature");
         if (text(o, "OverrideP") === "true" && P) specs.pressure = q(P, "Pa"); else specs.pressure_drop = q(0, "Pa");
         if (text(o, "OverrideT") === "true" && T) specs.temperature = q(T, "K");
-        else if (second) { if (after?.T) { specs.temperature = q(after.T, "K"); note({ code: "from_results", tag }); } }
         else specs.duty = q(0, "W");
         break;
       }

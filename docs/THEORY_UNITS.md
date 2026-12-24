@@ -32,7 +32,7 @@ Direct substitution, Broyden's and Newton's method can be chosen instead.
 ## Phase separators
 
 - **Flash** (`flash`): vapour and one liquid in equilibrium, from two of temperature, pressure, duty and vapour fraction.
-- **Decanter** (`decanter`), **Three-phase flash** (`three_phase_flash`): two liquids, or vapour and two liquids, found with a stability test. The denser liquid goes to the heavy outlet; a single liquid too.
+- **Decanter** (`decanter`), **Three-phase flash** (`three_phase_flash`): two liquids, or vapour and two liquids, found with a stability test. The denser liquid goes to the heavy outlet; a single liquid too. The flash takes a temperature, a duty or a vapour fraction.
 
 **Limits.** Separation is complete: no droplets carried over, no time to settle. Size the vessel in *Analysis*.
 

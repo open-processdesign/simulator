@@ -9,6 +9,7 @@ answer is converted to them, so that a row can be checked against the publicatio
      "units": {"temperature" | "pressure": unit}, "tolerances": {"temperature" | "pressure": number, "y": number}}
     {"kind": "flowsheet", "example": file name | "document": {...}, "package": optional, "checks": [...]}
     {"kind": "calculation", "calculation": name in runtime, "document": optional, "request": {...}, "checks": [...]}
+     `calculation` can also be a calculator of `opd_engine.calc`,
      or, for the same calculation at several conditions, "runs": [{"request", "checks", "document": optional}] in place of both
 
 A check is {"label": {"en", "tr"}, "path": "streams.S9.molar_flow", "times" and "per": optional paths of
@@ -34,7 +35,7 @@ _UNITS: dict[str, tuple[float, float]] = {
     "MMBtu/h": (1055.05585262e6 / 3600, 0.0), "m2": (1.0, 0.0), "s": (1.0, 0.0),
     "kg/(m2*h)": (1 / 3600, 0.0), "m3/kg": (1.0, 0.0), "kg/m3": (1.0, 0.0), "m/s": (1.0, 0.0),
     "cm2/s": (1e-4, 0.0), "mm": (1e-3, 0.0), "t/h": (1 / 3.6, 0.0), "ppm": (1e-6, 0.0), "USD": (1.0, 0.0),
-    "kJ/kg": (1e3, 0.0), "kJ/(kg*K)": (1e3, 0.0),
+    "kJ/kg": (1e3, 0.0), "kJ/(kg*K)": (1e3, 0.0), "cm2": (1e-4, 0.0), "mol/kg": (1.0, 0.0), "m3/h": (1 / 3600, 0.0), "atm": (101325.0, 0.0), "%": (0.01, 0.0),
 }
 _ABSOLUTE = {"1", "K", "degC"}
 _CALCULATIONS = {  # does it take a document?
@@ -103,12 +104,19 @@ def _flowsheet(case: dict[str, Any], doc: dict[str, Any]) -> list[dict[str, Any]
 
 def _calculation(case: dict[str, Any], doc: dict[str, Any]) -> list[dict[str, Any]]:
     from . import runtime
+    from .calc import TOOLS
 
     name = case["calculation"]
-    if name not in _CALCULATIONS:
+    if name not in _CALCULATIONS and name not in TOOLS:
         raise CaseError(f"unknown calculation {name!r}")
     rows = []
     for run in case.get("runs") or [case]:
+        if name in TOOLS:
+            answer = json.loads(runtime.tool_json(name, json.dumps(run.get("document") or doc or None), json.dumps(run["request"])))
+            if not answer["ok"]:
+                raise CaseError(_errors(answer["issues"]))
+            rows += _check_rows(run, answer, None)
+            continue
         arguments = (run.get("document") or doc, run["request"]) if _CALCULATIONS[name] else (run["request"],)
         answer = json.loads(getattr(runtime, f"{name}_json")(*map(json.dumps, arguments)))  # as the app calls it
         if not answer["ok"]:

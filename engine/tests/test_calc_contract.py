@@ -46,7 +46,7 @@ SOLVED = {"relief_flow": _COOLED, "relief_rating": _COOLED, "rupture_disk": _COO
 PROCESS = json.dumps({"components": [{"id": "a", "name": "Benzene", "cas": "71-43-2"}, {"id": "b", "name": "Toluene", "cas": "108-88-3"}], "thermo": {"package": "IDEAL"}})
 WITH_PROCESS = {"batch_rectifier", "batch_cycle"}
 
-SEVERAL_SERVICES = {"relief_flow", "rupture_disk", "blowdown", "batch_rectifier", "equipment_price", "operating_cost", "polymer_solution", "polymerization", "pipe_transient", "phase_change", "reboiler", "filter_cycle"}  # their figures depend on a choice; the form opens with one of them
+SEVERAL_SERVICES = {"relief_flow", "rupture_disk", "blowdown", "batch_rectifier", "equipment_price", "operating_cost", "polymer_solution", "polymerization", "pipe_transient", "phase_change", "reboiler", "filter_cycle", "adsorption_mixture"}  # their figures depend on a choice; the form opens with one of them
 
 
 def test_every_calculator_has_a_form():

@@ -667,12 +667,12 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T450 | Integrate gas membrane permeation and phase/material balances into flowsheet. | T159C | todo (extend; audit existing implementation) |
-| T451 | Model staged membrane separation with coupled pressure and recycle cases. | T159C | todo (extend; audit existing implementation) |
-| T452 | Implement reverse-osmosis membrane with water and solute transport and pressure work. | T159C | todo |
-| T453 | Integrate adsorption column with flowsheet stream states. | T159C | todo (extend; audit existing implementation) |
-| T454 | Audit competitive multicomponent adsorption and extend where unsupported. | T159C | todo (audit first) |
-| T455 | Model adsorbent regeneration and cyclic recovery with energy balances. | T159C | todo |
+| T450 | Integrate gas membrane permeation and phase/material balances into flowsheet. | T159C | done (unit `gas_membrane`: four flow patterns, feed and bore pressure drop, adiabatic; checked with Geankoplis 13.4 to 13.6) |
+| T451 | Model staged membrane separation with coupled pressure and recycle cases. | T159C | done (stages joined on the flowsheet with compressors and recycle; example `two-stage-co2-membranes`, within 0.05 % of the CO₂ that CHEMCAD captures; pressure drop inside fibres) |
+| T452 | Implement reverse-osmosis membrane with water and solute transport and pressure work. | T159C | done (unit `reverse_osmosis`: solution–diffusion, film, osmotic pressure, pump and energy recovery; checked with Geankoplis and a measured plant) |
+| T453 | Integrate adsorption column with flowsheet stream states. | T159C | done (unit `adsorption_beds`, means over a cycle, competitive isotherms) |
+| T454 | Audit competitive multicomponent adsorption and extend where unsupported. | T159C | done (audit: `separation.py` had one component only; new calculator `adsorption_mixture` with extended Langmuir, ideal adsorbed solution and breakthrough; 16 measured mixtures) |
+| T455 | Model adsorbent regeneration and cyclic recovery with energy balances. | T159C | done (regeneration by hot gas with its heat balance or by pressure with purge; taken to equilibrium, see `docs/VALIDATION.md`) |
 
 ### Hydraulics and pressure networks (P1)
 
@@ -932,12 +932,12 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T664 | Parity verification/coverage: Implement coupled vapor-liquid-solid flash with material and energy closure. | T357 | VAL-PH-0381–VAL-PH-0390 (10) | todo (after/with source calculation; audit first) |
 | T665 | Parity verification/coverage: Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data. | T358 | VAL-PH-0391–VAL-PH-0400 (10) | todo (after/with source calculation; audit first) |
 | T666 | Parity verification/coverage: Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T359 | VAL-PH-0401–VAL-PH-0410 (10) | todo (after/with source calculation; audit first) |
-| T667 | Parity verification/coverage: Integrate gas membrane permeation and phase/material balances into flowsheet. | T450 | VAL-PH-0411–VAL-PH-0420 (10) | todo (after/with source calculation; audit first) |
-| T668 | Parity verification/coverage: Model staged membrane separation with coupled pressure and recycle cases. | T451 | VAL-PH-0421–VAL-PH-0430 (10) | todo (after/with source calculation; audit first) |
-| T669 | Parity verification/coverage: Implement reverse-osmosis membrane with water and solute transport and pressure work. | T452 | VAL-PH-0431–VAL-PH-0440 (10) | todo (after/with source calculation; audit first) |
-| T670 | Parity verification/coverage: Integrate adsorption column with flowsheet stream states. | T453 | VAL-PH-0441–VAL-PH-0450 (10) | todo (after/with source calculation; audit first) |
-| T671 | Parity verification/coverage: Audit competitive multicomponent adsorption and extend where unsupported. | T454 | VAL-PH-0451–VAL-PH-0460 (10) | todo (after/with source calculation; audit first) |
-| T672 | Parity verification/coverage: Model adsorbent regeneration and cyclic recovery with energy balances. | T455 | VAL-PH-0461–VAL-PH-0470 (10) | todo (after/with source calculation; audit first) |
+| T667 | Parity verification/coverage: Integrate gas membrane permeation and phase/material balances into flowsheet. | T450 | VAL-PH-0411–VAL-PH-0420 (10) | done (`test_membranes.py`; sources and limits in `docs/VALIDATION.md`) |
+| T668 | Parity verification/coverage: Model staged membrane separation with coupled pressure and recycle cases. | T451 | VAL-PH-0421–VAL-PH-0430 (10) | done (`test_membranes.py`; sources and limits in `docs/VALIDATION.md`) |
+| T669 | Parity verification/coverage: Implement reverse-osmosis membrane with water and solute transport and pressure work. | T452 | VAL-PH-0431–VAL-PH-0440 (10) | done (`test_membranes.py`; sources and limits in `docs/VALIDATION.md`) |
+| T670 | Parity verification/coverage: Integrate adsorption column with flowsheet stream states. | T453 | VAL-PH-0441–VAL-PH-0450 (10) | done (`test_adsorption.py`; sources and limits in `docs/VALIDATION.md`) |
+| T671 | Parity verification/coverage: Audit competitive multicomponent adsorption and extend where unsupported. | T454 | VAL-PH-0451–VAL-PH-0460 (10) | done (`test_adsorption.py`; sources and limits in `docs/VALIDATION.md`) |
+| T672 | Parity verification/coverage: Model adsorbent regeneration and cyclic recovery with energy balances. | T455 | VAL-PH-0461–VAL-PH-0470 (10) | done (`test_adsorption.py`; sources and limits in `docs/VALIDATION.md`) |
 | T673 | Parity verification/coverage: Benchmark multicomponent VLE against independent experimental data. | T522 | VAL-PH-0471–VAL-PH-0480 (10) | todo (after/with source calculation; audit first) |
 | T674 | Parity verification/coverage: Benchmark multicomponent VLLE against independent experimental data. | T523 | VAL-PH-0481–VAL-PH-0490 (10) | todo (after/with source calculation; audit first) |
 | T675 | Parity verification/coverage: Benchmark electrolyte speciation across documented conditions beyond initial cases. | T524 | VAL-PH-0491–VAL-PH-0500 (10) | todo (after/with source calculation; audit first) |

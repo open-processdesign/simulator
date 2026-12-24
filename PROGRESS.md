@@ -2151,3 +2151,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found, not changed: T1262 (a roughness that is not given means smooth in some tools and steel in others), T1263 (IF97 in the hydraulic tools).
 - blocked: T848 waits for T531 (measured machines), T849 for T532 (measured two-phase flow).
 - the share of this session (T734 to T849) is complete except for the five suites that wait: T769, T796, T808, T848, T849.
+
+## 2026-12-24 · T450 to T455, T667 to T672 · Claude (Duet, second thread)
+- done: gas membrane, reverse osmosis and adsorption beds on the flowsheet; calculator "Adsorption of a mixture"; example of a two-stage CO₂ plant; units described as data can ask for one number per component.
+- checked: Geankoplis (gas membranes and reverse osmosis), a CHEMCAD plant from a paper, a measured brackish-water plant, 16 measured gas mixtures on activated carbon. Six new cases in the Validation Center.
+- open: no published adsorption cycle with every input; regeneration is taken as complete. Prices of membranes and adsorbents are not in the cost data.
+- next: T529 to T533 and T536 (independent validation), then the solids and economics test tasks.

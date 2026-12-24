@@ -1,0 +1,382 @@
+{
+  "id": "adsorption-ch4-co2",
+  "order": 166,
+  "group": "units",
+  "title": {
+    "en": "Methane and carbon dioxide on activated carbon",
+    "tr": "Aktif karbonda metan ve karbondioksit"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "K. A. M. Gasem and R. L. Robinson, Sequestering Carbon Dioxide in Coalbeds, DOE report DE-FC26-98FT40426 (2001), tables 13 and 18: dry Filtrasorb 400 at 113 °F",
+    "url": "https://www.osti.gov/servlets/purl/812559"
+  },
+  "note": {
+    "en": "Ideal adsorbed solution from the pure-gas constants alone. Points: the lowest pressure and the one nearest 400 psia of every feed.",
+    "tr": "Yalnızca saf gaz sabitlerinden ideal adsorplanmış çözelti. Noktalar: her beslemenin en düşük basıncı ve 400 psia'ya en yakın olanı."
+  },
+  "kind": "calculation",
+  "calculation": "adsorption_mixture",
+  "runs": [
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 770144.36,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.8792,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "CO2",
+            "fraction": 0.1208,
+            "capacity": 9.4592,
+            "affinity": 1.1028143e-06,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "111.7 psia, 87.92 % methane: total loading",
+            "tr": "111.7 psia, %87,92 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 2.5312,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "111.7 psia, 87.92 % methane: methane",
+            "tr": "111.7 psia, %87,92 metan: metan"
+          },
+          "path": "tables.equilibrium.rows.0.1",
+          "reference": 1.9678,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 2808234.5,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.8839,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "CO2",
+            "fraction": 0.1161,
+            "capacity": 9.4592,
+            "affinity": 1.1028143e-06,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "407.3 psia, 88.39 % methane: total loading",
+            "tr": "407.3 psia, %88,39 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 4.3112,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "407.3 psia, 88.39 % methane: methane",
+            "tr": "407.3 psia, %88,39 metan: metan"
+          },
+          "path": "tables.equilibrium.rows.0.1",
+          "reference": 3.2287,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 683959.89,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.7593,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "CO2",
+            "fraction": 0.2407,
+            "capacity": 9.4592,
+            "affinity": 1.1028143e-06,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "99.2 psia, 75.93 % methane: total loading",
+            "tr": "99.2 psia, %75,93 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 2.6891,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "99.2 psia, 75.93 % methane: methane",
+            "tr": "99.2 psia, %75,93 metan: metan"
+          },
+          "path": "tables.equilibrium.rows.0.1",
+          "reference": 1.5115,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 2766176.5,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.7664,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "CO2",
+            "fraction": 0.2336,
+            "capacity": 9.4592,
+            "affinity": 1.1028143e-06,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "401.2 psia, 76.64 % methane: total loading",
+            "tr": "401.2 psia, %76,64 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 4.7522,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "401.2 psia, 76.64 % methane: methane",
+            "tr": "401.2 psia, %76,64 metan: metan"
+          },
+          "path": "tables.equilibrium.rows.0.1",
+          "reference": 2.4218,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 677754.61,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.5964,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "CO2",
+            "fraction": 0.4036,
+            "capacity": 9.4592,
+            "affinity": 1.1028143e-06,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "98.3 psia, 59.64 % methane: total loading",
+            "tr": "98.3 psia, %59,64 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 3.001,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "98.3 psia, 59.64 % methane: carbon dioxide",
+            "tr": "98.3 psia, %59,64 metan: karbondioksit"
+          },
+          "path": "tables.equilibrium.rows.1.1",
+          "reference": 1.9212,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 2748250.1,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.6025,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "CO2",
+            "fraction": 0.3975,
+            "capacity": 9.4592,
+            "affinity": 1.1028143e-06,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "398.6 psia, 60.25 % methane: total loading",
+            "tr": "398.6 psia, %60,25 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 5.2653,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "398.6 psia, 60.25 % methane: carbon dioxide",
+            "tr": "398.6 psia, %60,25 metan: karbondioksit"
+          },
+          "path": "tables.equilibrium.rows.1.1",
+          "reference": 3.6716,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 681891.47,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.3906,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "CO2",
+            "fraction": 0.6094,
+            "capacity": 9.4592,
+            "affinity": 1.1028143e-06,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "98.9 psia, 39.06 % methane: total loading",
+            "tr": "98.9 psia, %39,06 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 3.4753,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "98.9 psia, 39.06 % methane: carbon dioxide",
+            "tr": "98.9 psia, %39,06 metan: karbondioksit"
+          },
+          "path": "tables.equilibrium.rows.1.1",
+          "reference": 2.9012,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 2750318.6,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.3657,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "CO2",
+            "fraction": 0.6343,
+            "capacity": 9.4592,
+            "affinity": 1.1028143e-06,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "398.9 psia, 36.57 % methane: total loading",
+            "tr": "398.9 psia, %36,57 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 5.9402,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "398.9 psia, 36.57 % methane: carbon dioxide",
+            "tr": "398.9 psia, %36,57 metan: karbondioksit"
+          },
+          "path": "tables.equilibrium.rows.1.1",
+          "reference": 5.1822,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    }
+  ]
+}

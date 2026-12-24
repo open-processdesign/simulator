@@ -1295,6 +1295,18 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - PR: agent/T202-T203-compressor-maps.
 - Next / blockers: the compressor units of the flowsheet do not read a map yet; reference maps are T301.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T189
+
+- Done: `prsv.py` compares pure and mixture saturation with PR and fits an optional compound-specific kappa1 with a standard error (D185).
+- Tests: `engine/tests/test_prsv.py` checks the pressure equation and equal fugacities at zero kappa1, a synthetic fit, mixture saturation and invalid requests.
+- Next / blockers: make PRSV selectable on the flowsheet and decide where to store its compound-specific parameters.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T196
+
+- Done: `envelope_lines.py` traces residual-checked PR and SRK quality lines and the binary critical locus, with branch stop locations and reasons (D186).
+- Tests: `engine/tests/test_envelope_lines.py` checks the bubble and dew starts, material and fugacity balances, near-critical convergence, pure critical limits and invalid requests.
+- Next / blockers: expose the engine results in the envelope tool. The locus search can miss disconnected roots and does not certify global phase stability.
+
 ## 2026-12-24 — Claude — T321
 
 - Done: `plant_data.py` and the Plant data tool: time stamps with offsets, tag mapping with plant units, time-weighted averages, bad readings, gaps, drift, and the comparison with the last run (D241).

@@ -616,6 +616,18 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A tag is not steady when its least-squares slope is significant (t test, 99 %) and the change over the window exceeds the scatter. Both are asked for, because long records make tiny slopes significant.
 - Plant and model agree within twice the scatter of the readings; meter bias is not known here.
 
+**D185 · 2026-12-24 · PRSV saturation and fitting (T189).**
+- Use the engine's critical data and PR binary parameters, with an optional symmetric matrix override for the comparison. Require each kappa1 from the caller and retain its correction above a reduced temperature of 0.7, as in thermo's default.
+- Fit against entered log vapour pressures and report the linearized standard error from the residual variance and the sensitivity to kappa1.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D186 · 2026-12-24 · Quality continuation and critical locus (T196).**
+- Trace specified molar quality from a pressure flash with a variable-specification corrector. Record the last verified point and stop near critical coalescence.
+- Solve the Heidemann–Khalil conditions at fixed total volume using EOS fugacity derivatives and seed the composition sweep from both pure ends. Split the locus at failed roots and large jumps.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D242 · 2026-12-24 · Price records and index series (T245, T247).** A Prices and cost indexes tool in the costs group (`price_records.py`).
 - Every record has a currency, a date (year, month or day) and a source; missing sources are listed, not refused.
 - A price is exchanged at the rate of its own date, then escalated with the index in the currency of the result. Escalating first and exchanging at the target date is another convention with another answer, so both factors are shown.

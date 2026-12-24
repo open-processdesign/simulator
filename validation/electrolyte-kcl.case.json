@@ -1,0 +1,30 @@
+{
+  "id": "electrolyte-kcl",
+  "order": 71,
+  "group": "properties",
+  "title": {
+    "en": "Activity of potassium chloride in water at 25 °C",
+    "tr": "25 °C'de suda potasyum klorür aktifliği"
+  },
+  "source": {
+    "kind": "standard",
+    "text": "W. J. Hamer, Y.-C. Wu, J. Phys. Chem. Ref. Data 1 (1972) 1047, table 28 (evaluated measurements)",
+    "url": "https://srd.nist.gov/jpcrdreprint/1.3253108.pdf"
+  },
+  "kind": "calculation",
+  "calculation": "electrolytes",
+  "runs": [
+    {"request": {"type": "activity", "substances": [{"formula": "KCl", "molality": 0.1}], "temperature": 298.15},
+     "checks": [
+       {"label": {"en": "0.1 mol/kg, mean activity coefficient", "tr": "0,1 mol/kg, ortalama aktiflik katsayısı"}, "path": "values.mean_activity_coefficient", "reference": 0.768, "unit": "1", "tolerance": 0.01, "relative": true},
+       {"label": {"en": "0.1 mol/kg, osmotic coefficient", "tr": "0,1 mol/kg, ozmotik katsayı"}, "path": "values.osmotic_coefficient", "reference": 0.927, "unit": "1", "tolerance": 0.01, "relative": true}]},
+    {"request": {"type": "activity", "substances": [{"formula": "KCl", "molality": 1}], "temperature": 298.15},
+     "checks": [
+       {"label": {"en": "1 mol/kg, mean activity coefficient", "tr": "1 mol/kg, ortalama aktiflik katsayısı"}, "path": "values.mean_activity_coefficient", "reference": 0.604, "unit": "1", "tolerance": 0.01, "relative": true},
+       {"label": {"en": "1 mol/kg, osmotic coefficient", "tr": "1 mol/kg, ozmotik katsayı"}, "path": "values.osmotic_coefficient", "reference": 0.898, "unit": "1", "tolerance": 0.01, "relative": true}]},
+    {"request": {"type": "activity", "substances": [{"formula": "KCl", "molality": 3}], "temperature": 298.15},
+     "checks": [
+       {"label": {"en": "3 mol/kg, mean activity coefficient", "tr": "3 mol/kg, ortalama aktiflik katsayısı"}, "path": "values.mean_activity_coefficient", "reference": 0.568, "unit": "1", "tolerance": 0.01, "relative": true},
+       {"label": {"en": "3 mol/kg, osmotic coefficient", "tr": "3 mol/kg, ozmotik katsayı"}, "path": "values.osmotic_coefficient", "reference": 0.936, "unit": "1", "tolerance": 0.01, "relative": true}]}
+  ]
+}

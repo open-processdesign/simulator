@@ -1322,3 +1322,10 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_dynamics.py` (joined parts equal the whole, interval), `web/src/analysis/dynamics.test.tsx`; a Python function calling a page function was tried in Pyodide.
 - PR: agent/T239-live-plots.
 - Next / blockers: the same events can serve the optimiser and the uncertainty study, which also run long.
+
+## 2026-12-24 — Claude — T315C (electrolytes)
+
+- Done: three benchmark cases for electrolytes against the NIST tables of Hamer and Wu; `runs` in calculation cases (D246). They show in the Validation Center and in `opd benchmark`.
+- Tests: `engine/tests/test_benchmark.py`.
+- PR: agent/T315C-electrolyte-cases.
+- Next / blockers: reactors, hydraulics, costing and DWSIM results; a 2:1 salt.

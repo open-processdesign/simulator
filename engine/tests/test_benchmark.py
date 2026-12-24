@@ -33,13 +33,14 @@ def test_case_is_within_its_limits(name):
 @pytest.mark.parametrize("name", sorted(CASES))
 def test_case_file_is_complete(name):
     case = CASES[name]
+    checks = [c for part in case.get("runs", [case]) for c in part.get("checks", [])]
     assert case["id"] == name
     assert case["group"] in {"vle", "properties", "reaction", "process", "units"}
     assert case["source"]["kind"] in {"experiment", "simulator", "textbook", "standard"} and case["source"]["text"]
-    texts = [case["title"], *(c["label"] for c in case.get("checks", [])), *([case["note"]] if "note" in case else []),
-             *(c["gap"] for c in case.get("checks", []) if "gap" in c), *(g["note"] for g in case.get("gaps", []))]
+    texts = [case["title"], *(c["label"] for c in checks), *([case["note"]] if "note" in case else []),
+             *(c["gap"] for c in checks if "gap" in c), *(g["note"] for g in case.get("gaps", []))]
     assert all(t["en"] and t["tr"] for t in texts)
-    assert all(c["unit"] in _UNITS and c["tolerance"] > 0 for c in case.get("checks", []))
+    assert all(c["unit"] in _UNITS and c["tolerance"] > 0 for c in checks)
     if case["kind"] == "bubble":
         assert all(sum(p["x"].values()) == pytest.approx(1) for p in case["points"])
 
@@ -106,3 +107,13 @@ def test_command_line(tmp_path, capsys):
     assert main(["benchmark", str(tmp_path)]) == 1
     assert "instead of 100 m2" in capsys.readouterr().out
     assert main(["benchmark", str(tmp_path / "none")]) == 2
+
+
+def test_runs_join_the_rows_of_one_calculation_at_several_conditions():
+    case = copy.deepcopy(CASES["electrolyte-nacl"])
+    whole = benchmark(None, case)["rows"]
+    assert len(whole) == sum(len(r["checks"]) for r in case["runs"])
+    case["runs"] = case["runs"][1:]
+    assert benchmark(None, case)["rows"] == whole[2:]
+    case["runs"][0]["request"]["substances"][0]["molality"] = -1.0
+    assert benchmark(None, case)["status"] == "fail"

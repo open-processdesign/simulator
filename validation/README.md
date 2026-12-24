@@ -24,4 +24,4 @@ Common fields: `id` (the file name), `order`, `group` (`vle`, `properties`, `rea
 |---|---|---|
 | `bubble` | bubble points of a mixture with several property methods | measured vapour–liquid equilibrium |
 | `flowsheet` | a file of `examples/` or a document in the case | plants, units, single streams |
-| `calculation` | one of the Analysis tools | equipment from textbooks |
+| `calculation` | one of the Analysis tools | equipment from textbooks; `runs` holds several conditions of one calculation |

@@ -931,6 +931,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The numbers are checked by balances and by comparing a run with its reopened file, not by stored values: exact results belong to the engine tests.
 - The engine tests run on all cores in CI (`pytest-xdist`), because two sessions wait for them.
 
+**D480 · 2026-12-24 · The theory manual is written by hand in three parts and checked by a test (T1021).** Heat and transport properties, phase equilibrium, units; each in English and Turkish. The plan was to generate it from the trace catalogue. The catalogue has the steps of one calculation and covers only part of the units; a reader needs the model behind them, its assumptions and its limits, so the text is written from the engine's code and names the app's word and the code's word for each unit. The app itself still shows the steps with numbers. `test_theory_manual.py` fails when a new property method or unit is not in the manual, or when the two languages have different equations.
+
 **D471 · 2026-12-24 · Files of every release are kept with their results; the interaction parameters of their time belong to them (T1029).** — accepted
 - Each release's examples were solved with that release's own engine. Today's engine gives the same numbers within 1e-6 when it gets the same interaction parameters; without them results differ by up to a few per cent, and traces by more, because of the data bank of D120.
 - The test therefore checks two things: same result with the old parameters, and that the file still solves with the present ones.

@@ -2111,6 +2111,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: prices of cyclones, precipitators, thickeners, screens, centrifuges, crystallisers, tunnel dryers and fluidised beds.
 - next: batch, T396 to T406.
 
+## 2026-12-24 · T1021 · Claude (general gaps)
+
+- The theory manual is complete: `docs/THEORY_PHASE_EQUILIBRIUM.md` (all 24 property methods, flash, Henry's law) and `docs/THEORY_UNITS.md` (all 63 unit types, recycles), with Turkish versions and links between the parts.
+- A test asks for an entry for every property method and unit type, so a new unit needs its lines in the manual.
+
 ## 2026-12-24 · T1019 · Claude (general gaps)
 - done: crash screen for a view, a tool and the whole page, with save, retry and reload (`web/src/components/CrashScreen.tsx`).
 - checked: Vitest; `e2e/crash.spec.ts` in Chrome with a stored flowsheet that cannot be drawn.

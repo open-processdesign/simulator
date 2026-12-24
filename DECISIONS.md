@@ -493,24 +493,29 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - `runtime.cash_flow` takes two optional parts: `taxes` (the fields of `after_tax`) and `selling_price` (quantity, unit, other revenue, target rate and view). The answer adds `after_tax`, `depreciation` and `minimum_price`; an error in either part makes the whole answer an error, so the app never shows a table that ignores what was entered.
 - The minimum price ignores the annual revenue and the discount rate of the table: it uses the target rate, and for the after-tax views the same taxes and loan. The equity discount rate is not part of it.
 - MACRS offers only the six IRS lives and no residual value; declining balance shows its factor. A loan appears only when a debt share is entered.
+
 **D150 · 2026-12-23 · Exergy analysis tool (T251, T252).** The stream exergy and exergy balance of `exergy.py` reach the app as one tool in the Utilities and cost group.
 - `runtime.exergy` runs the balance and the stream exergy in one call and returns them under `exergy`, so the names `units`, `streams` and `totals` of other tools keep their meaning. The per-component chemical values stay in the engine; the app shows physical, chemical and total exergy per stream.
 - The tool sends the environment (T₀, P₀, relative humidity), the utility approach, the fate of each outlet and only the boundary temperatures that were entered; every other duty uses the utility that the Utilities tool would choose.
 - Units are listed by destroyed exergy, largest first, with their share of the total, because that is the question the analysis answers.
+
 **D151 · 2026-12-23 · Plate heat exchanger (T209).** A tool of the Analysis view, not a flowsheet unit: it sizes a gasketed chevron-plate exchanger for a solved two-stream `heat_exchanger`, so the flowsheet keeps one exchanger model and the plate design can be compared with the shell-and-tube one.
 - Martin (1996, 1999 form) for friction and heat transfer as coded in `fluids` and `ht`; ports cost 1.4 velocity heads; one pass, counter-current, channels split as evenly as possible.
 - Sizing takes the fewest plates for which U·A reaches the zoned UA of the solved heat curves and both pressure drops stay under a limit (100 kPa by default). Without the limit the duty alone gives a few plates at absurd velocities and pressure drops.
 - Phase change on either side is refused rather than treated with single-phase correlations. Warnings outside Re 200–10 000 (Martin's data) and channel velocities 0.1–1 m/s.
 - Issue codes carry the side in their name (`…_hot`, `…_cold`) because issue parameters are shown untranslated.
+
 **D152 · 2026-12-23 · Cooling tower (T216).** A stand-alone tool of the Analysis view for a counter-flow wet tower, because a tower serves many cooling-water users and needs no stream of the flowsheet.
 - Moist air from ASHRAE Fundamentals ch. 1 (humidity ratio, enthalpy, wet-bulb relation) with IAPWS-IF97 saturation pressure, without the enhancement factor (0.4 % on the humidity at 20 °C).
 - Merkel's method with constant c_p = 4.186 kJ/(kg·K), integrated by Simpson's rule on 200 intervals rather than CTI's four Chebyshev points, which are kept as a test.
 - The air flow is given as a multiple of the least air (default 1.3, where the operating line touches the saturation curve) or as L/G.
 - The air leaves saturated; evaporation is the gain in humidity. Blowdown E/(C − 1) − D is never negative and warns when drift alone is enough. An approach below 2.8 K (5 °F) warns.
+
 **D153 · 2026-12-23 · Preliminary pressure vessel sizing (T218).** A stand-alone Analysis tool for a cylindrical vessel under internal pressure by ASME VIII Division 1: shell UG-27, heads UG-32 (2:1 ellipsoidal, ASME flanged and dished, hemispherical), minimum UG-16, hydrostatic test UG-99.
 - The allowable stress is entered, not looked up: ASME II-D values belong to the code and the material data of T306 are not there yet. The help names one common value as an example.
 - The corrosion allowance enlarges the radius in the formulas and is added to the thickness; plates are rounded up to a step (1 mm by default); the allowed working pressure comes from the rounded thickness by inverting the same formulas.
 - Pressures above the thin-wall limits (0.385 SE, 0.665 SE for hemispheres) and vacuum are refused, not approximated. Every answer carries the sentence that a qualified engineer must review it; that is the "independent review" of the task, together with tests that check the formulas by hand and by inversion.
+
 **D155 · 2026-12-23 · Control extensions of the dynamic flowsheet (T232–T238, part of T239).** The dynamic flowsheet of T159F2 keeps one controller model and grows optional parts instead of new controller types:
 - Sensor (T236): dead time in whole steps, then a first-order filter; the controller sees the filtered, delayed value. Actuator (T235): a first-order lag and a rate limit between the controller's command and the input.
 - Feedforward (T233): u += K_ff (d − d₀), added before the limits so anti-windup still holds. Cascade (T232): an outer PI loop with its own limits sets the inner setpoint; the inner loop then has no setpoint of its own.
@@ -518,6 +523,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Ramps (T237): an input moves linearly, and the step integration stays exact because the inflow slope is taken from the end of each step and recomputed where a ramp ends.
 - Response measures (T238): largest change, integral of the absolute error (from the setpoint where the result is controlled, otherwise from the end value), overshoot past the end value and settling within 2 % of the change after the last change ends.
 - T239: the curves can be saved as CSV; live plotting during the run is left open because the worker answers only at the end.
+
 **D157 · 2026-12-23 · Sieve tray layout (T211).** The tray answer of the hydraulics tool now gives the layout of one tray, after Sinnott, *Chemical Engineering Design*, ch. 11:
 - Segmental downcomers of the chosen share of the section. The weir is the chord of that segment, (θ − sin θ)/2π = A_d/A_c, and the downcomer width is the segment's height, (D/2)(1 − cos θ/2).
 - Active area A_c − 2A_d; a calming zone (default 50 mm) along each weir is not perforated. Holes sit on a triangular pitch, A_h/A_p = 0.907 (d_h/l_p)²; a pitch outside 2.5–5 hole diameters is a warning.
@@ -575,10 +581,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Separable decay da/dt = −k_d aⁿ with closed forms for every order (Levenspiel ch. 21, Fogler ch. 10); k_d given directly or in Arrhenius form.
 - Effect on the reactor: a first-order reaction in plug flow, X = 1 − exp(−a Da). The reactors of the flowsheet are not changed: activity is a property of the time on stream, which a steady-state run does not have.
 - Replacement: the cycle that maximises the renewal-reward gain per unit time, [v F ∫X dt − C_cat − C_stop]/(t_c + t_s), bounded by the life to a minimum conversion when one is given.
+
 **D154 · 2026-12-23 · Equipment datasheets (T219).** A print-ready page per unit, built in the browser from the last run like the report (D053), so it needs no engine work and always shows the numbers the user saw.
 - Content: identification, operating conditions of every connected stream, entered specifications, calculated values, options (SI, as stored), basis and assumptions, and an empty revision block. Units are those of the current unit set and every number carries its unit.
 - The assumptions are stated rather than hidden: steady state with the engine version, the property method, and that no design margin is added. The unit's own messages are listed with them.
 - Only PDF through the print dialog for now; a Word file can follow the report's `docx` path if users ask for it.
+
 **D156 · 2026-12-23 · Equipment and line lists (T281, T282).** Two sections of the Results view under a new Documents group, built in the browser from the last run.
 - Operating values: for a unit, the lowest and highest temperature and the highest pressure of the streams around it, plus its duties (each one named, never added up) and power; for a line, the state of its stream.
 - Design values: gauge pressure (1 + margin) × operating, but at least a fixed margin above it (10 % and 1 bar by default, in the range that design texts such as Sinnott's give), and temperature plus a margin (25 K). A vacuum is counted as zero gauge pressure. The margins are inputs, because they belong to company rules and the vessel code, not to the simulator.
@@ -680,6 +688,22 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 — proposed (ChatGPT, 24 Dec 2026)
 
 **D177 · 2026-12-24 · Signed Sankey energy links and node balances (T260).** Recalculate from solved stream and unit results using T146 conventions. Retain the sign of stream enthalpy on the material path and direct utilities according to transfer direction. Use the native IF97 reference for steam. Scale residuals by the larger sum of absolute rates on either side of a node. Report a reacting component's net production because independent closure needs a separate reaction source term.
+
+**D182 · 2026-12-24 · Kinetic estimation in concentration space (T293).**
+- Integrate a single reaction extent for constant-volume batch or constant-volumetric-flow plug flow. Centre the fitted Arrhenius rate at the reciprocal mean inverse temperature, then transform the covariance to the reported parameters. Use a rank check before reporting marginal Student-t intervals.
+- Assume ideal gas for partial pressures and equilibrium activities. Use declared equilibrium correlations and fixed reverse and adsorption parameters.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D183 · 2026-12-24 · Pareto front from solved Study trials (T294).**
+- Use single-objective solves to scale augmented Tchebycheff scalarisations. Retain feasible non-dominated trials and define the knee as the point nearest the ideal in objective coordinates scaled by the sampled ideal-to-nadir ranges.
+- Count adapter calls across all scalarisations, including Adjust work and failed calls. Reuse identical adapter inputs.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D184 · 2026-12-24 · Deterministic reference-engine study batches (T295).**
+- Use spawn and pass seeds in the case. Omit optional wall-clock result timestamps from batch output so equivalent serial and parallel runs compare identically.
+- Retry outstanding cases in fresh individual processes after a pool crash. Fall back to serial execution when the platform cannot start a pool.
 
 — proposed (ChatGPT, 24 Dec 2026)
 

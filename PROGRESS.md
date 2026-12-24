@@ -2061,6 +2061,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: articles left out of the fit (CPA); an evaluation of nitrogen solubilities; Peng–Robinson with k_ij from other articles.
 - Next / blockers: T366, T365, T369 to T378.
 
+## 2026-12-24 · T371 to T376 · Claude
+- Done: `scripts/build_property_fits.py` compares the pure liquids with the ThermoML measurements and corrects 469 properties (`data/property_fits.py`): 103 viscosities (Letsou–Stiel was wrong by a factor of 2 in the median), 229 densities, 62 heat capacities, 39 vapour pressures (N,N-dimethylacetamide was 80 % too high), 19 surface tensions, 11 conductivities, 6 heats of vaporisation. `scripts/build_mixture_fits.py` and `adapters/mixture_rules.py`: terms for 987 viscosity, 213 surface tension and 7 conductivity pairs. Binary parameters (T360) fitted again, because vapour pressures changed.
+- Order to rebuild: `build_property_fits.py`, `build_mixture_fits.py` (10 s each), then `build_vle_parameters.py` (9 min).
+- Open: gas viscosity and conductivity have almost no data in the archive; the effect of pressure on liquids is not compared (points above 1.1 MPa are skipped); mixture conductivity has 7 pairs only.
+
 ## 2026-12-24 · T456, T457, T458, T463, T464 · Claude (Duet)
 - done: Analysis tool "Pressure network": one Newton solver for liquid, compressible gas and two-phase lines with pumps, check valves and reverse flow.
 - checked: Çengel example 8-8, the older liquid solver, `fluids`, step-by-step integration, closed solutions for pump arrangements.

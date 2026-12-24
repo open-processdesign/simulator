@@ -16,7 +16,8 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .adapter import Issue, Severity, Target
-from .adapters.correlations import PROPERTIES, CorrelationError, property_data
+from .adapters.correlations import MEASURED, PROPERTIES, CorrelationError, property_data
+from .data.property_fits import ARTICLES, RATIOS, VAPOR_PRESSURES
 from .models import Component, CorrelatedProperty
 
 _POINTS = 60
@@ -63,12 +64,23 @@ def _source(method: str, component: Component, name: str) -> tuple[str, str]:
     if method == "USER":
         entry = next((c for c in component.correlations if c.property == name), None)
         return "user", (entry.reference or entry.equation) if entry else ""
+    if method == MEASURED:
+        fits = VAPOR_PRESSURES if name == "vapor_pressure" else RATIOS[PROPERTIES[name][0]]
+        first, *others = fits[component.cas or ""][1]
+        return "data", f"NIST ThermoML, doi:{ARTICLES[first]}" + (f" and {len(others)} more" if others else "")
     base = next((m for m in _DATA if method == m or method.startswith(m + "_")), None)
     if method.startswith("ZABRANSKY"):
         return "data", _ZABRANSKY
     if base:
         return "data", _DATA[base]
     return "estimate", _ESTIMATES.get(method, method.replace("_", " ").capitalize())
+
+
+def _limits(target: Any, component: Component, attribute: str) -> tuple[float, float]:
+    """Where the method holds; for a method scaled to measurements, the measured temperatures."""
+    if target.method == MEASURED and component.cas in RATIOS.get(attribute, {}):
+        return RATIOS[attribute][component.cas][0][:2]
+    return target.T_limits[target.method]
 
 
 def _value(target: Any, name: str, T: float, method: str | None = None) -> float | None:
@@ -110,7 +122,7 @@ def properties(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
                 rows.append({"property": name, "kind": "missing", "source": "", "T_min": None, "T_max": None, "value": None, "unit": unit})
                 continue
             kind, source = _source(target.method, component, name)
-            low, high = target.T_limits[target.method]
+            low, high = _limits(target, component, attribute)
             rows.append({"property": name, "kind": kind, "source": source, "T_min": float(low), "T_max": float(high),
                          "value": _value(target, name, req.temperature), "unit": unit})
         return {"ok": True, "issues": [], "properties": rows, "columns": _curve(component, constants, props, req)}

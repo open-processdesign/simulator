@@ -993,6 +993,13 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A pair measured over less than 15 K takes the slope of the Peng–Robinson estimate; without one it is left out.
 - One article of the archive names chloroform chloromethane; `thermoml.FAULTY` excludes it.
 
+**D432 (24 Dec 2026, Claude) — Pure liquids and liquid mixtures corrected to measurements (T371 to T376).**
+- Property fits come before the choice of `thermo`: `document → ThermoML fit → data correlation → estimate`. An estimate gives way to any measurement (one far from it needs two articles); a correlation of data only when at least two articles and 70 % of all contradict it in the same direction.
+- The fit is a ratio to the old method, ln(measured / method) = a + b x + c x², held constant outside the measured temperatures. The old method so keeps its shape towards the critical point, which a new polynomial would not. Only vapour pressures get a new equation (DIPPR 101 through the data, the boiling point where the data do not reach it, and the critical point).
+- Mixtures: ln(measured / rule) = Σ w_i w_j (a + b d + c d² + t τ) per pair, in mole or mass fractions. For viscosity this is the Grunberg–Nissan equation with more terms. Aqueous salts keep Laliberté.
+- Density keeps ideal mixing: 2,295 pairs deviate by 0.2 % (median) and 0.9 % (90th percentile), and an excess volume would have to enter the phase models too.
+- Results change where a viscosity, surface tension or vapour pressure was estimated: pressure drops, tray hydraulics, heat-transfer coefficients.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

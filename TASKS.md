@@ -554,16 +554,16 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T364 | Expand UNIQUAC parameter pairs and ensure consistent r/q conventions. | T181 | done (Claude; 1,137 pairs from ThermoML, D430) |
 | T365 | Expand original and Dortmund UNIFAC groups and interactions with documented provenance. | T185 | todo (data) |
 | T366 | Expand temperature-dependent interaction parameters and document equation conventions. | T180, T181 | todo (data) |
-| T367 | Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T188 | done (Claude; 160 pairs of PC-SAFT and 352 of CPA, D431) |
+| T367 | Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T188 | done (Claude; 160 pairs of PC-SAFT and 353 of CPA, D431) |
 | T368 | Extend experimental Henry constants for nonaqueous solvents and temperature ranges. | T183 | done (Claude; 450 pairs, D431) |
 | T369 | Expand sourced standard formation enthalpy records. | T184 | todo (data) |
 | T370 | Expand sourced Gibbs formation energy records. | T184 | todo (data) |
-| T371 | Audit and extend pure-component property regression including residuals and uncertainty. | T149A, T150, T186 | todo (audit first) |
-| T372 | Expand vapor-pressure correlations and documented validity ranges. | T186 | todo (data) |
-| T373 | Expand heat-capacity correlations and documented validity ranges. | T186 | todo (data) |
-| T374 | Validate density and viscosity of pure fluids and mixtures independently, including pressure effects. | T186, T188 | todo (extend; audit existing implementation) |
-| T375 | Extend and validate mixture thermal conductivity correlations. | T186 | todo (extend; audit existing implementation) |
-| T376 | Audit and validate surface tension mixture models. | T186 | todo (audit first) |
+| T371 | Audit and extend pure-component property regression including residuals and uncertainty. | T149A, T150, T186 | done (Claude; 469 properties compared and corrected, uncertainty as scatter and left-out articles, D432) |
+| T372 | Expand vapor-pressure correlations and documented validity ranges. | T186 | done (Claude; 39 equations from measurements, D432) |
+| T373 | Expand heat-capacity correlations and documented validity ranges. | T186 | done for liquids (Claude; 62 corrected, D432); gases: no data in the archive |
+| T374 | Validate density and viscosity of pure fluids and mixtures independently, including pressure effects. | T186, T188 | done (Claude; pure liquids and 1,152 viscosity and 2,295 density pairs, D432); open: effect of pressure |
+| T375 | Extend and validate mixture thermal conductivity correlations. | T186 | done (Claude; 7 pairs, all the archive has, D432) |
+| T376 | Audit and validate surface tension mixture models. | T186 | done (Claude; 318 pairs compared, 213 with terms, D432) |
 | T377 | Expand experimental binary diffusion measurements and associated ranges under existing task. | T309 | linked (existing task; do not duplicate) |
 | T378 | Expand solvent/temperature solubility records under existing task; no unsupported extrapolation. | T311; PR #283 | linked (existing task; do not duplicate) |
 

@@ -676,6 +676,26 @@ Not checked: temperatures outside the measurements; infinite dilution; the consi
 
 Not checked: PC-SAFT with strongly polar pairs beyond the few articles above; Henry's constants outside their temperatures. The large differences in the last row (18 pairs above 25 %) are nearly all C3 and C4 hydrocarbons in alcohols, which Peng–Robinson with a constant k_ij does not describe.
 
+## Pure liquids and liquid mixtures against measurements (T371 to T376; `engine/tests/test_property_fits.py`, `test_mixture_rules.py`)
+
+NIST ThermoML archive, up to 1.1 MPa. Deviation of a component or pair: median of |ln(engine / measured)|. "Left out": an article predicted from the others.
+
+| Property | Corrected | Before → after (median) | Left out: before → after (median; 90th percentile) |
+|---|---|---|---|
+| Liquid viscosity | 103 components | 80 % → 0.8 % | 94 % → 1.8 %; 6 % |
+| Liquid density | 229 | 3.1 % → 0.03 % | 3.5 % → 0.04 %; 0.3 % |
+| Liquid heat capacity | 62 | 4.0 % → 0.1 % | 5.4 % → 0.5 %; 3 % |
+| Vapour pressure | 39 | 12 % → 1.0 % | 26 % → 2.0 %; 15 % |
+| Surface tension | 19 | 5.5 % → 0.1 % | 5.7 % → 0.6 %; 9 % |
+| Liquid thermal conductivity | 11 | 9.7 % → 0.2 % | two articles only: 17 % → 8 % |
+| Heat of vaporisation | 6 | 6.0 % → 0.6 % | 4.9 % → 3.6 %; 10 % |
+| Viscosity of mixtures | 987 of 1,152 pairs | 9.8 % → 0.7 % (all) | 16 % → 2.1 %; 14 % |
+| Surface tension of mixtures | 213 of 318 pairs | 2.4 % → 0.4 % (all) | 3.6 % → 1.0 %; 16 % |
+| Thermal conductivity of mixtures | 7 of 7 pairs | 14 % → 1.6 % | no second article |
+| Density of mixtures | none of 2,295 pairs | 0.23 %; 90th percentile 0.9 % | |
+
+Not good: surface tension of water with alcohols of four carbons and more (0.5 in ln), where a trace covers the surface and a polynomial cannot follow; densities near a critical point (CO₂, butane mixtures). Not checked: liquids at high pressure, gases.
+
 ## Solids units of the flowsheet (T433 to T449)
 
 Tests: `engine/tests/test_solids_units.py`. Books by their worked examples as published in the FOSSEE notebooks.

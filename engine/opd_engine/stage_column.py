@@ -46,6 +46,7 @@ class StageFeed:
     H: float  # J/mol
     vapor: list[float]  # its vapour at the pressure of the stage, mol/s of every component
     T: float
+    HV: float = 0.0  # J/mol of the vapour part
 
 
 @dataclass
@@ -72,12 +73,16 @@ class Profile:
     distillate: Any  # liquid distillate of a total condenser, else zeros
     extents: Any  # mol/s, stages × reactions
     iterations: int
+    TV: Any = None  # K, of the vapour where it differs from the liquid (rate-based stages)
+    TI: Any = None  # K, of the interface
 
 
 class _Stages:
     def __init__(self, th: Any, feeds: list[StageFeed], P: Any, specs: Specs, react: Callable[[int, float, Any], Any] | None, nu: Any) -> None:
         self.th, self.specs, self.P, self.N, self.c = th, specs, np.asarray(P, float), specs.stages, len(th.ids)
         self.F = sum(f.flow for f in feeds)
+        # unknowns of one stage, and where T of the vapour, the liquid flows and T of the liquid begin
+        self.width, self.tv, self.l0, self.tl = 2 * self.c + 1, self.c, self.c + 1, self.c
         shape = (self.N, self.c)
         self.f, self.fv, self.feeds = np.zeros(shape), np.zeros(shape), feeds
         self.hf_real, self.hf_simple = np.zeros(self.N), np.zeros(self.N)
@@ -152,10 +157,6 @@ class _Stages:
         r, scale = np.zeros(size), np.ones(size)
         J = np.zeros((size, size)) if jacobian else None
         eye = np.eye(c)
-        given = [(k, x) for k, x in self.specs.given.items()]
-        free = [j * m + c for j in range(N) if not self.first <= j < self.last]  # rows for the specifications
-        if self.total:
-            free[0] = size - 1
         hl, hv = np.zeros(N), np.zeros(N)
         dhl, dhv = np.zeros((N, c + 1)), np.zeros((N, c + 1))
         for j in range(N):
@@ -209,16 +210,7 @@ class _Stages:
             if eta < 1 and j + 1 < N:
                 J[e:e + c, o + m:o + m + c] = -V * (1 - eta) * (eye - enters[:, None]) / below.sum()
 
-        def energy(j: int, duty: float, row: int) -> None:
-            o = j * m
-            r[row] = hl[j] + hv[j] - self.hf[j] - duty - (hl[j - 1] if j else 0.0) - (hv[j + 1] if j + 1 < N else 0.0)
-            if jacobian:
-                J[row, o:o + c], J[row, o + c], J[row, o + c + 1:o + m] = dhv[j, 1:], dhv[j, 0] + dhl[j, 0], dhl[j, 1:]
-                if j:
-                    J[row, o - m + c], J[row, o - c:o] = -dhl[j - 1, 0], -dhl[j - 1, 1:]
-                if j + 1 < N:
-                    J[row, o + m:o + m + c], J[row, o + m + c] = -dhv[j + 1, 1:], -dhv[j + 1, 0]
-
+        h = hl, hv, dhl, dhv
         for j in range(self.first, self.last):
             row = j * m + c
             if self.specs.temperatures is not None:
@@ -226,15 +218,41 @@ class _Stages:
                 if jacobian:
                     J[row, row] = 0.01
             else:
-                energy(j, self.q[j], row)
+                self.energy(r, J, j, self.q[j], row, h)
+        self.specify(r, J, v, l, ratio, h)
+        return r, scale, J
+
+    def energy(self, r: Any, J: Any, j: int, duty: float, row: int, h: tuple[Any, ...]) -> None:
+        """Balance of both phases of stage j in `row`; h: enthalpy flows of liquid and vapour and their derivatives."""
+        hl, hv, dhl, dhv = h
+        o, m, c = j * self.width, self.width, self.c
+        r[row] = hl[j] + hv[j] - self.hf[j] - duty - (hl[j - 1] if j else 0.0) - (hv[j + 1] if j + 1 < self.N else 0.0)
+        if J is None:
+            return
+        parts = [(o, dhv[j], self.tv, 0, 1.0), (o, dhl[j], self.tl, self.l0, 1.0)]
+        if j:
+            parts.append((o - m, dhl[j - 1], self.tl, self.l0, -1.0))
+        if j + 1 < self.N:
+            parts.append((o + m, dhv[j + 1], self.tv, 0, -1.0))
+        for at, d, T, flows, sign in parts:
+            J[row, at + T] += sign * d[0]
+            J[row, at + flows:at + flows + c] += sign * d[1:]
+
+    def specify(self, r: Any, J: Any, v: Any, l: Any, ratio: float, h: tuple[Any, ...]) -> None:  # noqa: E741
+        """The specifications, in the rows of the energy balances of condenser and reboiler."""
+        N, c, m = self.N, self.c, self.width
+        free = [j * m + c for j in range(N) if not self.first <= j < self.last]
+        if self.total:
+            free[0] = N * m
         if self.total:
             r[c] = v[0].sum() - 1
-            if jacobian:
+            if J is not None:
                 J[c, :c] = 1
-        V1, L1, LN, VN = slice(0, c), slice(c + 1, m), slice((N - 1) * m + c + 1, N * m), slice((N - 1) * m, (N - 1) * m + c)
-        for row, (name, value) in zip(free, given):
+        end = (N - 1) * m
+        V1, L1, LN, VN = slice(0, c), slice(self.l0, self.l0 + c), slice(end + self.l0, end + self.l0 + c), slice(end, end + c)
+        for row, (name, value) in zip(free, self.specs.given.items()):
             if name == "reboiler_duty":
-                energy(N - 1, value / self.F / _H, row)
+                self.energy(r, J, N - 1, value / self.F / _H, row, h)
                 continue
             if name == "boilup_ratio":
                 parts, r[row] = ((VN, 1.0), (LN, -value)), v[-1].sum() - value * l[-1].sum()
@@ -247,12 +265,11 @@ class _Stages:
                 parts, r[row] = (), ratio - 1 / value
             else:
                 parts, r[row] = ((L1, 1.0), (V1, -value)), l[0].sum() - value * v[0].sum()
-            if jacobian:
+            if J is not None:
                 for where, factor in parts:
                     J[row, where] += factor
                 if self.total and name in ("top_rate", "reflux_ratio"):
                     J[row, -1] = l[0].sum() if name == "top_rate" else 1.0
-        return r, scale, J
 
     # ---- start and iteration
 
@@ -351,10 +368,18 @@ class _Stages:
         X = np.concatenate([np.concatenate([v, T[:, None], l], axis=1).ravel(), [ratio] if self.total else []])
         return X
 
+    def kinds(self, size: int) -> tuple[Any, Any]:
+        """Which unknowns are temperatures, and which may take any sign."""
+        is_T = np.zeros(size, bool)
+        is_T[:self.N * self.width] = np.tile(np.isin(np.arange(self.width), (self.tv, self.tl)), self.N)
+        return is_T, is_T
+
+    @staticmethod
+    def solve(J: Any, r: Any) -> Any:
+        return np.linalg.solve(J, r)
+
     def newton(self, X: Any, limit: int = 60) -> tuple[Any, int]:
-        m, c = 2 * self.c + 1, self.c
-        is_T = np.zeros(len(X), bool)
-        is_T[:self.N * m] = np.tile(np.arange(m) == c, self.N)
+        is_T, signed = self.kinds(len(X))
         r, scale, J = self.equations(X, True)
         stuck = 0
         for iteration in range(1, limit + 1):
@@ -362,16 +387,16 @@ class _Stages:
             if error < _TOLERANCE:
                 return X, iteration
             size = 1 / np.maximum(np.abs(J).max(axis=1), 1e-300)
-            step = np.linalg.solve(J * size[:, None], -r * size)
+            step = self.solve(J * size[:, None], -r * size)
             if not np.all(np.isfinite(step)):
                 raise ArithmeticError("singular")
             norm = float(np.linalg.norm(r / scale))
             t = min(1.0, 30.0 / max(float(np.abs(step[is_T]).max()), 1e-9))
             for _ in range(6):
                 new = X + t * step
-                low = ~is_T & (new < 0.05 * X)
+                low = ~signed & (new < 0.05 * X)
                 new[low] = X[low] * np.exp(np.maximum(t * step[low] / np.maximum(X[low], 1e-300), -5.0))
-                new[~is_T] = np.maximum(new[~is_T], 1e-60)
+                new[~signed] = np.maximum(new[~signed], 1e-60)
                 try:
                     trial = self.equations(new, False)
                     good = float(np.linalg.norm(trial[0] / scale))

@@ -1,0 +1,194 @@
+{
+ "id": "ethanol-toluene-water-1atm",
+ "order": 27,
+ "group": "vle",
+ "title": {
+  "en": "Ethanol, toluene and water at 101.3 kPa, one liquid phase",
+  "tr": "101,3 kPa'da etanol, toluen ve su, tek sıvı faz"
+ },
+ "source": {
+  "kind": "experiment",
+  "text": "Gomis, Font, Saquete, Fluid Phase Equilibria 266 (2008) 8–13",
+  "url": "https://doi.org/10.1016/j.fluid.2008.01.018",
+  "data": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2008.01.018.html"
+ },
+ "note": {
+  "en": "The binary parameters come from binary measurements only; these ternary points took no part. Eight points, evenly spaced through the table of the article. Wilson is left out: it cannot describe water and toluene, which form two liquids.",
+  "tr": "İkili parametreler yalnızca ikili ölçümlerden gelir; bu üçlü noktalar kullanılmadı. Makalenin tablosundan eşit aralıklarla alınmış sekiz nokta. Wilson yok: iki sıvı oluşturan su ve tolueni tanımlayamaz."
+ },
+ "kind": "bubble",
+ "components": [
+  {
+   "id": "ethanol",
+   "name": "Ethanol",
+   "cas": "64-17-5"
+  },
+  {
+   "id": "toluene",
+   "name": "Toluene",
+   "cas": "108-88-3"
+  },
+  {
+   "id": "water",
+   "name": "Water",
+   "cas": "7732-18-5"
+  }
+ ],
+ "models": [
+  "NRTL",
+  "UNIQUAC"
+ ],
+ "fixed": {
+  "pressure": {
+   "value": 101.3,
+   "unit": "kPa"
+  }
+ },
+ "units": {
+  "temperature": "K"
+ },
+ "tolerances": {
+  "temperature": 1.0,
+  "y": 0.02
+ },
+ "points": [
+  {
+   "x": {
+    "ethanol": 0.562,
+    "toluene": 0.012,
+    "water": 0.426
+   },
+   "temperature": 351.47,
+   "y": {
+    "ethanol": 0.607,
+    "toluene": 0.059,
+    "water": 0.334
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.543,
+    "toluene": 0.3,
+    "water": 0.157
+   },
+   "temperature": 348.29,
+   "y": {
+    "ethanol": 0.524,
+    "toluene": 0.246,
+    "water": 0.23
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.562,
+    "toluene": 0.182,
+    "water": 0.256
+   },
+   "temperature": 348.1,
+   "y": {
+    "ethanol": 0.506,
+    "toluene": 0.25,
+    "water": 0.244
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.833,
+    "toluene": 0.021,
+    "water": 0.146
+   },
+   "temperature": 350.78,
+   "y": {
+    "ethanol": 0.805,
+    "toluene": 0.047,
+    "water": 0.148
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.471,
+    "toluene": 0.081,
+    "water": 0.448
+   },
+   "temperature": 348.56,
+   "y": {
+    "ethanol": 0.482,
+    "toluene": 0.203,
+    "water": 0.315
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.391,
+    "toluene": 0.262,
+    "water": 0.347
+   },
+   "temperature": 347.61,
+   "y": {
+    "ethanol": 0.412,
+    "toluene": 0.256,
+    "water": 0.332
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.664,
+    "toluene": 0.08,
+    "water": 0.256
+   },
+   "temperature": 349.17,
+   "y": {
+    "ethanol": 0.609,
+    "toluene": 0.164,
+    "water": 0.227
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.336,
+    "toluene": 0.011,
+    "water": 0.653
+   },
+   "temperature": 351.07,
+   "y": {
+    "ethanol": 0.517,
+    "toluene": 0.161,
+    "water": 0.322
+   }
+  }
+ ],
+ "gaps": [
+  {
+   "model": "NRTL",
+   "quantity": "temperature",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of water with toluene; that pair is estimated. With all parameters fitted to this article NRTL reaches 0.012 on average, the engine 0.024.",
+    "tr": "Arşivde su ile toluenin buhar–sıvı ölçümü yok; bu çift tahmindir. Tüm parametreler bu makaleye uydurulursa NRTL ortalama 0,012'ye iner; motor 0,024."
+   }
+  },
+  {
+   "model": "NRTL",
+   "quantity": "y",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of water with toluene; that pair is estimated. With all parameters fitted to this article NRTL reaches 0.012 on average, the engine 0.024.",
+    "tr": "Arşivde su ile toluenin buhar–sıvı ölçümü yok; bu çift tahmindir. Tüm parametreler bu makaleye uydurulursa NRTL ortalama 0,012'ye iner; motor 0,024."
+   }
+  },
+  {
+   "model": "UNIQUAC",
+   "quantity": "temperature",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of water with toluene; that pair is estimated. With all parameters fitted to this article NRTL reaches 0.012 on average, the engine 0.024.",
+    "tr": "Arşivde su ile toluenin buhar–sıvı ölçümü yok; bu çift tahmindir. Tüm parametreler bu makaleye uydurulursa NRTL ortalama 0,012'ye iner; motor 0,024."
+   }
+  },
+  {
+   "model": "UNIQUAC",
+   "quantity": "y",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of water with toluene; that pair is estimated. With all parameters fitted to this article NRTL reaches 0.012 on average, the engine 0.024.",
+    "tr": "Arşivde su ile toluenin buhar–sıvı ölçümü yok; bu çift tahmindir. Tüm parametreler bu makaleye uydurulursa NRTL ortalama 0,012'ye iner; motor 0,024."
+   }
+  }
+ ]
+}

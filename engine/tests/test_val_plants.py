@@ -51,7 +51,7 @@ def solve(doc):
 DWSIM_PRESSURE = {("mixer–splitter recycle", sid) for sid in ("S1", "R1", "P1")}
 
 #: Known difference: the duty of the shift reactor of the Peng-Robinson package is 1.2 % smaller than that of DWSIM. The extent
-#: explains 0.6 % (its equilibrium constant comes from other formation data), the rest are heat capacities and departures.
+#: accounts for 0.6 %; the rest is not explained.
 DWSIM_DUTY = {"specified-temperature water-gas shift": 0.013}
 
 

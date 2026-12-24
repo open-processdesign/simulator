@@ -1,7 +1,7 @@
 """Feeds, mixers, splitters, balances, units of measurement, traces, explanations, the runner of the Validation Center and
 blocks of units (T953 to T956, T974, T976, T990 to T993).
 
-Expected values are written down by hand (atomic weights of CIAAW, monatomic ideal gases) or follow from a conservation law.
+Expected values are written down by hand (abridged atomic weights of CIAAW, monatomic ideal gases) or follow from a conservation law.
 """
 
 from __future__ import annotations
@@ -156,23 +156,24 @@ def test_vapour_into_liquid_keeps_components_mass_and_enthalpy(package):
         for c in names:
             assert moles(s["OUT"], c) == pytest.approx(moles(s["S0"], c) + moles(s["S1"], c), rel=1e-12)
         for name in ("mass_flow", "enthalpy_flow"):
-            assert s["OUT"][name]["value"] == pytest.approx(s["S0"][name]["value"] + s["S1"][name]["value"], rel=1e-7)
+            into = [s[sid][name]["value"] for sid in ("S0", "S1")]
+            assert s["OUT"][name]["value"] == pytest.approx(sum(into), abs=1e-6 * sum(map(abs, into)))  # enthalpies of either sign
         phases.add(0 < s["OUT"]["vapor_fraction"]["value"] < 1)
     assert True in phases
 
 
 def test_steam_warms_water_by_the_heat_it_gives_off():
-    """Water at 20 °C and 1 atm with saturated steam: (h_g − h_out) m_steam = (h_out − h_f) m_water. Steam tables (IAPWS-IF97,
-    kJ/kg): 83.96 for water at 20 °C and 2675.5 for the steam, 419.1 for boiling water."""
+    """Water at 20 °C and 1 atm with saturated steam: (h_g − h_out) m_steam = (h_out − h_f) m_water. Saturation table of
+    Bairaktarova, Thermodynamics (Virginia Tech, pressbooks.pub/thermo), kJ/kg: 83.91 at 20 °C, 419.17 and 2675.6 at 100 °C (0.1014 MPa)."""
     M = 0.018015268
     for steam in (0.05, 0.1, 0.2):
         water = 1 - steam
         feeds = [state({"water": 1.0}, T=293.15, F=water / M),
                  {k: v for k, v in state({"water": 1.0}, F=steam / M, vapor_fraction=q(1.0)).items() if k != "temperature"}]
         out = solve(mixer(feeds, ("water",), "IAPWS97"))["streams"]["OUT"]
-        h = 83.96 * water + 2675.5 * steam
-        if h > 419.1:
-            assert out["vapor_fraction"]["value"] == pytest.approx((h - 419.1) / (2675.5 - 419.1), abs=2e-4)
+        h = 83.91 * water + 2675.6 * steam
+        if h > 419.17:
+            assert out["vapor_fraction"]["value"] == pytest.approx((h - 419.17) / (2675.6 - 419.17), abs=2e-4)
         else:
             assert out["molar_enthalpy"]["value"] / M / 1000 == pytest.approx(h, abs=0.2)
 
@@ -263,7 +264,7 @@ def test_heat_added_is_positive_and_removed_is_negative(T_out):
 
 def test_balance_of_a_reaction_by_hand():
     """2 H2 + O2 -> 2 H2O: 1 mol/s of O2 in, 40 % of the hydrogen reacts; enthalpy of formation of steam at 298.15 K −241.826 kJ/mol
-    (CODATA) and equal temperatures of 298.15 K make the duty 0.8 × −241.826 kW."""
+    (CODATA key values) and equal temperatures of 298.15 K make the duty 0.8 × −241.826 kW."""
     names = {"hydrogen": "1333-74-0", "oxygen": "7782-44-7", "steam": "7732-18-5"}
     doc = document((), [{"id": "F", "type": "feed"}, {"id": "R", "type": "conversion_reactor", "specs": {"temperature": q(298.15, "K")}, "options": {
         "reactions": [{"stoichiometry": {"hydrogen": -2, "oxygen": -1, "steam": 2}, "key": "hydrogen", "conversion": 0.4}]}}, {"id": "P", "type": "product"}],
@@ -354,9 +355,11 @@ def test_a_case_that_does_not_converge_fails_with_its_reason():
     doc["units"][1]["specs"]["pressure"] = q(-1.0, "Pa")
     answer = benchmark(doc, flash_case())
     assert answer["status"] == "fail" and answer["error"] and not answer["rows"]
-    loop = json.loads((ROOT / "examples" / "hda-recycle-loop.opd.json").read_text(encoding="utf-8"))
-    next(u for u in loop["units"] if u["id"] == "SP-1")["specs"]["split_out1"] = q(0.0)  # no purge: methane gathers
-    answer = benchmark(loop, {**flash_case(), "checks": [{**flash_case()["checks"][0], "path": "streams.S9.molar_flow"}]})
+    s = state({"benzene": 0.5, "toluene": 0.5})
+    loop = document(("benzene", "toluene"), [{"id": "F", "type": "feed"}, {"id": "M", "type": "mixer"}, {"id": "T", "type": "splitter", "specs": {
+        "split_back": q(1.0)}}, {"id": "P", "type": "product"}], [link("S1", "F", "out", "M", "in1", s), link("S2", "M", "out", "T", "in"),
+                                                                  link("S3", "T", "back", "M", "in2"), link("S4", "T", "out", "P", "in")])
+    answer = benchmark(loop, flash_case())  # everything returns: no steady state
     assert answer["status"] == "fail" and "recycle_not_converged" in answer["error"]
 
 

@@ -19,6 +19,16 @@ export const DRAWINGS: Record<string, Drawing> = {
       </>
     ),
   },
+  header: {
+    ports: { in1: ["left", 6, 16], in2: ["left", 6, 32], in3: ["left", 6, 48], out1: ["right", 58, 16], out2: ["right", 58, 32], out3: ["right", 58, 48] },
+    body: (p) => (
+      <>
+        {[16, 32, 48].map((y) => <path key={y} d={`M6 ${y} H28 M36 ${y} H58`} {...p.bold} />)}
+        <rect x="27" y="6" width="10" height="52" rx="4" fill={p.paint("mixing")} />
+        <path d="M44 13 V19 M44 29 V35 M44 45 V51" {...p.thin} />
+      </>
+    ),
+  },
   trickle: {
     ports: { liquid_in: ["left", 16, 12], gas_in: ["right", 48, 12], vapor: ["right", 48, 48], liquid: ["bottom", 32, 62] },
     body: (p) => (

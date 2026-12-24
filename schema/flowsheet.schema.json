@@ -43,7 +43,8 @@
                      "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "absorber", "stripper", "liquid_liquid_extractor", "filter", "cstr", "pfr", "equilibrium_reactor",
                      "expander", "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor", "component_splitter", "yield_reactor", "air_cooler", "evaporator", "crystallizer",
                      "fired_heater", "multistream_exchanger", "multi_effect_evaporator",
-                     "packed_bed_reactor", "fluidised_bed_reactor", "trickle_bed_reactor", "gas_liquid_reactor"]
+                     "packed_bed_reactor", "fluidised_bed_reactor", "trickle_bed_reactor", "gas_liquid_reactor",
+                     "rated_pump", "rated_compressor", "rated_valve", "line_manifold"]
           },
           "label": { "type": "string" },
           "specs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },

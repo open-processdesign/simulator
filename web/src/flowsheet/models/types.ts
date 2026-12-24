@@ -6,6 +6,8 @@ export type Setting =
   /** A specification beside the groups. */
   | { spec: string; /** Shown only with this option value. */ when?: [option: string, value: string] }
   | { option: string; values: string[]; when?: [option: string, value: string] }
+  /** Rows of numbers (`options[table]`), such as the curve of a pump; the first column stands first. A button fills in the example. */
+  | { table: string; columns: { key: string; kind: string; optional?: true }[]; example: (number | null)[][] }
   /** Names one component of the flowsheet. */
   | { component: string };
 

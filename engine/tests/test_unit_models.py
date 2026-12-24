@@ -73,7 +73,33 @@ def gas_liquid(k0=1e-6, gas=50, **specs):
                         "gas_reactant_diffusivity": q(1e-8, "m2/s"), "liquid_reactant_diffusivity": q(4e-9, "m2/s"), **specs}, {"k0": k0, "orders": {"h2": 1, "b": 1}}, gas=gas, gas_reactant="h2", liquid_reactant="b")
 
 
-EXAMPLES = {"fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
+CURVE = [{"flow": f / 3600, "head": h, "efficiency": e / 100, "npsh": n} for f, h, e, n in ((36, 50, 45, 1.5), (72, 45, 68, 2.2), (108, 37, 76, 3.2), (144, 26, 70, 4.6), (180, 12, 55, 6.5))]
+
+
+def rated_pump(flow=0.03, P=1.5e5, curve=CURVE, **specs):
+    return one_unit({"id": "U", "type": "rated_pump", "specs": specs, "options": {"curve": curve}}, WATER, {"in": st(298.15, P, flow / 1.807e-5, {"water": 1})}, ["out"])
+
+
+MAP = [{"speed": n, "flow": f / 3600, "head": h * 9.80665, "efficiency": e} for n, points in ((7500, [(3000, 8500, .72), (3500, 8000, .75), (4000, 7500, .74), (4500, 6500, .70)]),
+       (10500, [(4100, 16500, .72), (4600, 16000, .73), (5000, 15500, .74), (5500, 14500, .74), (6000, 13500, .72), (6500, 12000, .70)])) for f, h, e in points]
+
+
+def rated_compressor(volume=4500, **specs):
+    return one_unit({"id": "U", "type": "rated_compressor", "specs": specs or {"speed": q(9000, "1")}, "options": {"map": MAP}}, N2, {"in": st(300, 5e5, volume / 3600 * 5e5 / 8.314462618 / 300, {"n2": 1})}, ["out"], "IDEAL")
+
+
+def rated_valve(options=None, T=300.0, P=6e5, flow=1000, comps=WATER, fractions=None, package="PR", **specs):
+    base = {"valve_kv_full": q(100 / 3600, "m3/s"), "valve_size": q(0.1, "m"), **(specs or {"pressure": q(4e5, "Pa")})}
+    return one_unit({"id": "U", "type": "rated_valve", "specs": base, "options": options or {}}, comps, {"in": st(T, P, flow, fractions or {"water": 1})}, ["out"], package)
+
+
+def manifold(ends=(1.5e5, 1.2e5), feeds=1, package="PR", state=None, **specs):
+    lines = {f"{name}_out{k}": q(value, unit) for k, P in enumerate(ends, start=1) for name, value, unit in (("end_pressure", P, "Pa"), ("line_length", 100 * k, "m"), ("line_diameter", 0.1, "m"))}
+    return one_unit({"id": "U", "type": "line_manifold", "specs": {**lines, **specs}}, WATER if state is None else N2, {f"in{k}": state or st(298.15, 4e5, 1500 / feeds, {"water": 1}) for k in range(1, feeds + 1)},
+                    [f"out{k}" for k in range(1, len(ends) + 1)], package)
+
+
+EXAMPLES = {"rated_pump": rated_pump, "rated_compressor": rated_compressor, "rated_valve": rated_valve, "line_manifold": manifold, "fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
             "trickle_bed_reactor": trickle, "gas_liquid_reactor": gas_liquid}
 
 
@@ -92,7 +118,7 @@ def test_web_and_engine_describe_the_same_units():
         web = WEB[kind]
         assert web["inlets"] == sorted(model.inlets) and web["outlets"] == sorted(model.outlets), kind
         assert web["specs"] == {name: s.unit for name, s in sorted(model.specs.items())}, kind
-        assert web["options"] == {k: list(v) for k, v in model.options.items()} and web["components"] == list(model.components), kind
+        assert web["options"] == {k: list(v) for k, v in model.options.items()} and web["components"] == list(model.components) and web["tables"] == list(model.tables), kind
 
 
 @pytest.mark.parametrize("kind", sorted(MODELS))

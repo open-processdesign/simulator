@@ -11,7 +11,7 @@ export type CheckField = When & { key: string; check: true; start?: boolean };
 /** One number for every component of the process: `request[key] = { component: value }`. */
 export type ComponentField = When & { key: string; kind: string; components: true; start?: number };
 /** Rows the user adds and removes; `request[key]` is the list of rows. */
-export type RowsField = When & { key: string; columns: { key: string; kind?: string; options?: string[]; optional?: boolean }[]; rows: Record<string, number | string | null>[]; named?: boolean };
+export type RowsField = When & { key: string; columns: { key: string; kind?: string; options?: string[]; /** One of the names in the rows of this other field. */ of?: string; optional?: boolean }[]; rows: Record<string, number | string | null>[]; named?: boolean; /** Fewest rows, 1 if left out. */ least?: number; /** Values of a new row; those of the last row above if left out. */ blank?: Record<string, number | string | null> };
 /** Several lines of text, such as reactions or a table of measurements. */
 export type TextField = When & { key: string; text: number; start: string };
 export type Heading = When & { heading: string };

@@ -596,3 +596,55 @@ Limits: one reaction of first order in a dilute reactant for the fluidised and t
 | Two parallel paths of which only the reactant is measured | the tool says that k₁ and k₂ cannot be told apart; their sum is right | 1e-4 |
 
 No measured molar-mass distribution was compared. There is no gel effect, so bulk results above about 20 % conversion are too low, and the tool says so. The propagation constants are from table 1 of D'hooge et al., Polymers 7 (2015) 1789 (CC BY). The benchmark report gives the sum of squares but not the constants; ours (5.93, 2.96, 2.05, 27.5 and 4.00 · 10⁻⁵ 1/s) are therefore only kept against changes. The intervals are linear approximations.
+
+## Pressure networks for liquid, gas and two phases (T456 to T458, T463, T464; `engine/tests/test_calc_pressure_network.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Water between two reservoirs through 89 m of 5 cm cast iron: 6 L/s | Çengel and Cimbala, example 8-8 | 1 % |
+| Four-pipe liquid network with elevations | the older solver of T205, itself checked against bisection and `fsolve` | 0.1 % |
+| A pipe drawn against its flow (T458) | the same flow with the other sign, the same pressures; liquid, gas and two-phase | 1e-7; two-phase 1e-5 |
+| Isothermal methane line, 5 to 1 bar | `fluids.isothermal_gas` | 0.2 % |
+| Methane line of 30 km that rises 300 m, real density | 4000 explicit steps along the line, with the kinetic term | 0.05 % |
+| Two equal gas lines side by side | equal shares, pressure of a single line | 1e-9 |
+| Propane and pentane, two phases, level, rising and falling | `fluids.two_phase_dP` with a flash in each of 50 steps | 2 % |
+| One pump, two in parallel, two in series against a lift and a loss | closed solution of H₀ − aQ² = z + kQ² | 1e-4 |
+| Weak pump beside a strong one | shut by its check valve | flow 0 |
+| Mass balance of every free node | outflow | 1e-8 kg/s |
+
+**T458, T463, T464 (audits):** the older tools had signed flows and losses in `networks.py`, but no test with a reversed pipe, and one pump only. The tests above close both. No published result of a gas or two-phase network with complete data was found; the two-phase check shows that the correlation is applied correctly, not that it agrees with measurements.
+
+Limits: one temperature and composition, no acceleration in two-phase lines, fittings on the homogeneous mixture. Peng–Robinson gives water a density about 15 % too low; choose a suitable property method for liquids.
+
+## Pumps, compressors, control valves and headers on the flowsheet (T460 to T462, T467, T468; `engine/tests/test_pressure_units.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Pump at a point of its curve; power and outlet temperature | the point; the plain pump unit | 1e-9 |
+| Speed for a pressure | affinity laws at 1.2 times the speed | 1e-6 |
+| NPSH available | (P − P_v)/(ρ g) with the vapour pressure of water at 25 °C from tables | 0.5 % |
+| Compressor at a point of its map; power and temperature | the point; the polytropic compressor unit; ideal-gas polytrope | 1e-4; 0.01 K; 0.2 % |
+| Compressor below surge | energy balance with the cooled recycle | 1e-9 |
+| Water valve, Kv 165 m³/h | IEC 60534-2-1, example 1 | 1.5 % |
+| Carbon dioxide valve, Kv 72.6 m³/h | the same, example 3; the standard has 80 and 100 mm pipe, here both 80 mm | 3 % |
+| Choked pressure drop, cavitation index | F_L² (P₁ − F_F P_v) and (P₁ − P_v)/(P₁ − P₂) by hand | 1 % |
+| Pressure for an opening | gives back the pressure the opening came from, liquid and gas | 5 Pa |
+| Header with two lines | Darcy and Weisbach's equation of each line, total flow | 0.5 % |
+
+Limits: pump curves are those of water, without a correction for viscosity; the choking of liquid mixtures is an estimate outside the standard; the header has one temperature and its lines are one-way. No measured plant data were compared.
+
+## Pipe transients, flow meters and the steam-jet ejector (T459, T465, T466; `engine/tests/test_calc_hydraulics.py`)
+
+| Check | Reference | Difference |
+|---|---|---|
+| Measured water hammer in 37 m of copper pipe, highest head 45.8 and 71.9 m | experiments of the University of Adelaide as given in Strojniški vestnik (2025), doi 10.5545/sv-jme.2024.1179, CC BY 4.0 | within 1 % |
+| The same calculated there with the method of characteristics: 45.8 and 73.1 m | the same | within 1.1 % |
+| Sudden closure without friction | Joukowsky's square wave, a V/g and 4 L/a | 0.2 m of 51 m |
+| Volume in minus out against the change of the stored volume | balance | 1e-6; with strong friction 3 % of the first wave |
+| Gas line after a change of the outflow | the exact steady pressures and the gas they store; mass balance | 0.1 %; 1e-9 |
+| Oil orifice, 0.02257 m³/s with C = 0.61 | Geankoplis, example 3.2-2; with the equation of ISO 5167 C is 0.60 and the flow 2 % lower | 0.1 % |
+| Flow, pressure difference and bore of five meters | each gives back the others | 1e-6 |
+| Steam ejector from 12 to 36 Torr: 2.52 bar, 1.2 g/s motive steam, 2.0 mm nozzle | design example of Chen and Sun (1997) | 0.5 %; 2 %; 5 % |
+| Entrainment 0.15, 0.35 and 0.40 at a compression ratio of 3.2 | values stated in the same paper | 0.005 |
+
+Of the ejector equations, the motive pressure for Mach 5.00 has no stated value to check it with. The standard deviation of the equations is 6 to 9 %; the scale-up of the size is our assumption. **T466 (audit):** the orifices of `safety.py` are those of relief valves; no flow meter existed before.

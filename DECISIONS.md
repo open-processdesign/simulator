@@ -891,3 +891,5 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **T159H · 2026-12-24** Use the OPD correction convention, with teqp multiplier equal to one minus the OPD parameter. No fitted pair database.
 
 **T191 · 2026-12-24** Use the low-pressure virial form with explicit pure and cross parameters. Reject missing pairs.
+
+**T195 · 2026-12-24** Interpolate log pressure against reciprocal temperature between measured three-phase points, never extrapolate.

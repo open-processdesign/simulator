@@ -289,7 +289,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T192 | PSRK mixture fugacity derivatives and independent VLE validation. | T110b | blocked |
 | T193 | Lee–Kesler–Plöcker mixture model. | T159H | linked |
 | T194 | Solid–liquid equilibria and solubility curves of molecular solids (salts are in T187). | T187, T311 | done (engine 2026-12-24; screen, Claude, 2026-12-24) |
-| T195 | Gas hydrate equilibrium boundary and validity limits. | – | todo (ChatGPT) |
+1review (ChatGPT #277) |
 | T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | done (engine 2026-12-24; screen, Claude, 2026-12-24) |
 | T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | done (engine; 2026-12-24; speciation with this model open) |
 | T198 | Binary diffusion coefficients with units and applicability ranges. Correlations only; measured data stay with T309. | T309 | done (Claude; D214) |

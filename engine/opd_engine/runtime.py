@@ -939,3 +939,8 @@ def hoc_json(request_json: str) -> str:
     from .adapters.hoc import vapor
 
     return json.dumps(vapor(**json.loads(request_json)), allow_nan=False)
+
+def methane_hydrate_json(request_json: str) -> str:
+    from .hydrate import methane_water
+
+    return json.dumps(methane_water(**json.loads(request_json)), allow_nan=False)

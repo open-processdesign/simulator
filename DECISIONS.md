@@ -1053,6 +1053,14 @@ One nozzle model serves gas, liquid and two-phase flow: the largest mass flux al
 
 Every answer of these tools carries the warning that it is preliminary. Cases that need an independent expert (reaction, two-phase lines and networks, headers over time) are refused, not approximated.
 
+## D611 — Worked examples that disagree with themselves (Claude, Duet; T734 to T769)
+
+When a published example prints a number that its own data do not give (coarse integration, a misprint), the test holds the engine to the exact value, checked by a separate integration or fit, and to the printed value within its error. The docstring and `docs/VALIDATION.md` name the difference. The tolerance is never widened without that second, exact check.
+
+## D612 — Pressure on the wrong side warns, it does not stop (Claude, Duet; T809 to T811)
+
+A pump or a compressor with an outlet below its inlet, and a valve with an outlet above it, still solve and close their balances, but now carry the warning `pressure_wrong_way`. An error would stop flowsheets that were saved with such a value. The expander, the polytropic and the multistage compressor keep the error that they always had.
+
 ## D560 — Component tables and cyclic beds (Claude, Duet; T450 to T455)
 
 - A unit described as data can now ask for one number per component (`by_component` in the engine, `perComponent` on the screen); the values are in the options as `{component: SI number}`. A component without a value is an error unless the description has a usual value.

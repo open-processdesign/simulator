@@ -1,0 +1,101 @@
+{
+  "id": "brine-boiling",
+  "order": 37,
+  "group": "vle",
+  "title": {
+    "en": "Boiling brine: vapour pressure and saturated solution",
+    "tr": "Kaynayan tuzlu su: buhar basıncı ve doymuş çözelti"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "J. A. Rard, UCRL-TR-217415 (2005), table 1; J. L. Haas, USGS Bulletin 1421-A (1976), tables 2 and 4",
+    "url": "https://www.osti.gov/servlets/purl/889972"
+  },
+  "note": {
+    "en": "Rard measured 107.4 to 107.9 °C for saturated sodium chloride at 0.982 to 0.990 bar, with 0.5 °C uncertainty; the middle is used here. Haas's values are a correlation of measurements.",
+    "tr": "Rard, doymuş sodyum klorür için 0,982-0,990 bar'da 107,4-107,9 °C ölçtü; belirsizlik 0,5 °C, burada ortası kullanıldı. Haas'ın değerleri ölçümlerin bağıntısıdır."
+  },
+  "kind": "calculation",
+  "calculation": "electrolyte_flash",
+  "runs": [
+    {
+      "request": {
+        "substances": [
+          {
+            "formula": "NaCl",
+            "molality": 6
+          }
+        ],
+        "water_flow": 1,
+        "feed_temperature": 298.15,
+        "given": "evaporated",
+        "evaporated": 0.3,
+        "pressure": 98575
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "Saturated NaCl, 0.986 bar: boiling temperature",
+            "tr": "Doymuş NaCl, 0,986 bar: kaynama sıcaklığı"
+          },
+          "path": "values.end_temperature",
+          "reference": 380.8,
+          "unit": "K",
+          "tolerance": 0.75
+        }
+      ]
+    },
+    {
+      "request": {
+        "substances": [
+          {
+            "formula": "NaCl",
+            "molality": 0.5
+          }
+        ],
+        "water_flow": 1,
+        "feed_temperature": 298.15,
+        "temperature": 373.15,
+        "pressure": 200000.0
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "0.5 mol/kg NaCl, 100 °C: vapour pressure",
+            "tr": "0.5 mol/kg NaCl, 100 °C: buhar basıncı"
+          },
+          "path": "values.vapour_pressure",
+          "reference": 99600,
+          "unit": "Pa",
+          "tolerance": 0.002
+        }
+      ]
+    },
+    {
+      "request": {
+        "substances": [
+          {
+            "formula": "NaCl",
+            "molality": 1.0
+          }
+        ],
+        "water_flow": 1,
+        "feed_temperature": 298.15,
+        "temperature": 373.15,
+        "pressure": 200000.0
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "1.0 mol/kg NaCl, 100 °C: vapour pressure",
+            "tr": "1.0 mol/kg NaCl, 100 °C: buhar basıncı"
+          },
+          "path": "values.vapour_pressure",
+          "reference": 97900,
+          "unit": "Pa",
+          "tolerance": 0.002
+        }
+      ]
+    }
+  ]
+}

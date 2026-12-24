@@ -236,7 +236,8 @@ def test_no_film_no_salt_and_design_against_rating():
     # Salt that cannot pass and no film: J = A (ΔP − π) with π growing as the water leaves, so A a = ∫ dV/(ΔP − π0 V0/V).
     doc = osmosis(recovery=0.6, options={"solute_permeability": {"s": 0}}, P=2.5e6, salt=5.0)
     values, states, _ = solved(doc)
-    V0, dP, p0, A = 42 / 3600, 2.5e6 - ATM, values["osmotic_pressure"], 9.6203e-7 / ATM
+    # The feed is 42 m³/h at 1 atm, 997 kg/m³; the unit takes the volume of the water at the feed pressure, 997.30 kg/m³ in the model (IAPWS-95: 998.13).
+    V0, dP, p0, A = 42 / 3600 * 997 / 997.30, 2.5e6 - ATM, values["osmotic_pressure"], 9.6203e-7 / ATM
     steps = 20000
     area = sum(V0 * 0.6 / steps / (A * (dP - p0 / (1 - 0.6 * (k + 0.5) / steps))) for k in range(steps))
     assert values["membrane_area"] == pytest.approx(area, rel=1e-4)

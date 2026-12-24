@@ -1,0 +1,167 @@
+{
+  "id": "carbonate-ph",
+  "order": 36,
+  "group": "vle",
+  "title": {
+    "en": "pH of the carbonate standard, 0 to 50 °C",
+    "tr": "Karbonat standardının pH'si, 0-50 °C"
+  },
+  "source": {
+    "kind": "standard",
+    "text": "OIML R 54 (1981), table 1: 0.025 mol/kg NaHCO₃ with 0.025 mol/kg Na₂CO₃",
+    "url": "https://www.oiml.org/en/files/pdf_r/r054-e81.pdf"
+  },
+  "note": {
+    "en": "The model was not fitted to this standard. pH depends on a convention for single ions, so 0.02 is a good agreement.",
+    "tr": "Model bu standarda uydurulmadı. pH, tek iyonlar için bir kabule dayanır; bu yüzden 0,02 iyi bir uyumdur."
+  },
+  "kind": "calculation",
+  "calculation": "electrolyte_flash",
+  "runs": [
+    {
+      "request": {
+        "substances": [
+          {
+            "formula": "NaHCO3",
+            "molality": 0.025
+          },
+          {
+            "formula": "Na2CO3",
+            "molality": 0.025
+          }
+        ],
+        "water_flow": 1,
+        "feed_temperature": 298.15,
+        "temperature": 273.15
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "0 °C",
+            "tr": "0 °C"
+          },
+          "path": "values.ph",
+          "reference": 10.317,
+          "unit": "1",
+          "tolerance": 0.025
+        }
+      ]
+    },
+    {
+      "request": {
+        "substances": [
+          {
+            "formula": "NaHCO3",
+            "molality": 0.025
+          },
+          {
+            "formula": "Na2CO3",
+            "molality": 0.025
+          }
+        ],
+        "water_flow": 1,
+        "feed_temperature": 298.15,
+        "temperature": 283.15
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "10 °C",
+            "tr": "10 °C"
+          },
+          "path": "values.ph",
+          "reference": 10.179,
+          "unit": "1",
+          "tolerance": 0.025
+        }
+      ]
+    },
+    {
+      "request": {
+        "substances": [
+          {
+            "formula": "NaHCO3",
+            "molality": 0.025
+          },
+          {
+            "formula": "Na2CO3",
+            "molality": 0.025
+          }
+        ],
+        "water_flow": 1,
+        "feed_temperature": 298.15,
+        "temperature": 298.15
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "25 °C",
+            "tr": "25 °C"
+          },
+          "path": "values.ph",
+          "reference": 10.012,
+          "unit": "1",
+          "tolerance": 0.025
+        }
+      ]
+    },
+    {
+      "request": {
+        "substances": [
+          {
+            "formula": "NaHCO3",
+            "molality": 0.025
+          },
+          {
+            "formula": "Na2CO3",
+            "molality": 0.025
+          }
+        ],
+        "water_flow": 1,
+        "feed_temperature": 298.15,
+        "temperature": 313.15
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "40 °C",
+            "tr": "40 °C"
+          },
+          "path": "values.ph",
+          "reference": 9.889,
+          "unit": "1",
+          "tolerance": 0.025
+        }
+      ]
+    },
+    {
+      "request": {
+        "substances": [
+          {
+            "formula": "NaHCO3",
+            "molality": 0.025
+          },
+          {
+            "formula": "Na2CO3",
+            "molality": 0.025
+          }
+        ],
+        "water_flow": 1,
+        "feed_temperature": 298.15,
+        "temperature": 323.15
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "50 °C",
+            "tr": "50 °C"
+          },
+          "path": "values.ph",
+          "reference": 9.828,
+          "unit": "1",
+          "tolerance": 0.025
+        }
+      ]
+    }
+  ]
+}

@@ -51,3 +51,9 @@ def two_liquids(unit: str, th: Any, T: Any, P: Any, x: Any) -> list[Issue]:
         return []
     stages = [j + 1 for j in range(len(T)) if splits(th.flasher.liquid, float(T[j]), float(P[j]), x[j])]
     return [warning("column_two_liquids", unit, first=stages[0], last=stages[-1], count=len(stages))] if stages else []
+
+
+def one_liquid_splits(th: Any, state: Any) -> bool:
+    """Would the only liquid of a flash split? Then its temperature and vapour are those of a metastable liquid."""
+    liquids = getattr(state, "liquids", None) or []
+    return th.package in _CAN_SPLIT and len(liquids) == 1 and len(state.zs) > 1 and splits(th.flasher.liquid, state.T, state.P, liquids[0].zs)

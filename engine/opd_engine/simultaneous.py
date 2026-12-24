@@ -26,6 +26,11 @@ homotopy r(x) = (1 − λ) r(x₀) is followed from λ = 0, where the start valu
 (Allgower and Georg, *Introduction to Numerical Continuation Methods*, SIAM, 2003, ch. 1). A step
 in λ that fails is halved, one that converges easily is doubled.
 
+Several steady states (T517). A loop that carries heat back to a reaction can burn or stay cold with the same
+inputs. `search` starts Newton's method again with the tear streams at other temperatures and lists every
+different solution, also those that a pass-by-pass iteration runs away from. It is a search, not a proof:
+a state that no start leads to stays unknown.
+
 The answer is handed to the sequential solver as start values. It must confirm it, and writes the
 results, so the document looks the same whichever way it was solved.
 """
@@ -45,6 +50,7 @@ from .adapters.reference import (
     _from_vector,
     _initial_guess,
     _InputError,
+    _scaled,
     _state_out,
     _Thermo,
     _to_vector,
@@ -347,9 +353,65 @@ class _Solver:
         return x, point
 
 
+_LEVELS = 13  # start temperatures of the search
+
+
+def _other_states(system: _System, point: dict[str, Any], limit: int) -> list[dict[str, Any]]:
+    """Solutions reached from tear streams at other temperatures, the known one first, each found once.
+
+    One pass from each temperature shows whether the tears come back hotter or colder. Between two starts where
+    that changes lies a state, so Newton's method starts there, and from both ends."""
+    s, th = system, system.th
+    base = [v for sid in s.tears for v in _to_vector(point["returned"][sid], s.n)] + list(point["values"])
+    known = [(base, point)]
+    streams = [st for st in {**point["states"], **point["returned"]}.values() if st.F > 0 and st.zs is not None]
+    low, high = min(st.T for st in streams), max(st.T for st in streams)
+    high = max(high + 200.0, 1.5 * high)  # a state that is cold now may be far below the one that burns
+
+    def start(T: float) -> tuple[list[float], dict[str, Any]]:
+        tears = {}
+        for sid in s.tears:
+            st = point["returned"][sid]
+            tears[sid] = _scaled(th.flash(st.zs, T=T, P=st.P), st.F) if st.F > 0 and st.zs is not None else st
+        x = s.vector(tears, list(point["values"]))
+        return x, s.evaluate(x, tears)
+
+    rises: list[tuple[float, list[float]]] = []
+    for k in range(_LEVELS):
+        T = low + (high - low) * k / (_LEVELS - 1)
+        try:
+            back = start(T)[1]["returned"]
+        except _Failed:
+            continue
+        rises.append((T, [back[sid].T - T for sid in s.tears]))
+    tries = [T for T, _ in rises[:1] + rises[-1:]]
+    for (a, before), (b, after) in zip(rises, rises[1:]):
+        tries += [a + (b - a) * u / (u - v) for u, v in zip(before, after) if u * v < 0]
+    for T in sorted({round(T, 1) for T in tries}):
+        if any(all(abs(p["returned"][sid].T - T) < 1.0 for sid in s.tears) for _, p in known):
+            continue  # this start is a state that is already known
+        try:
+            x, found, _ = _Solver(s, 1e-8, limit).newton(*start(T), [0.0] * len(s.scale), 1.0, 1e-8, limit)
+        except Exception:  # noqa: BLE001 — this start leads nowhere
+            continue
+        if all(max(abs(a - b) / c for a, b, c in zip(x, other, s.scale)) > 1e-4 for other, _ in known):
+            known.append((x, found))
+    return [p for _, p in known]
+
+
+def _describe(system: _System, point: dict[str, Any]) -> dict[str, Any]:
+    q = lambda v, unit: {"value": float(v), "unit": unit}
+    every = {**point["states"], **point["returned"]}
+    hottest = max((sid for sid in every if every[sid].F > 0), key=lambda sid: every[sid].T)
+    return {"hottest": hottest, "temperature": q(every[hottest].T, "K"),
+            "streams": {sid: _state_out(point["returned"][sid], system.th.ids) for sid in system.tears},
+            "inputs": [float(v) for v in point["values"]]}
+
+
 def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> dict[str, Any]:
     """Solves a document at once. Request, all optional: {"method": "auto" | "newton" | "homotopy",
-    "tolerance": scaled residual, "max_iterations", "passes": plain passes for the start values}."""
+    "tolerance": scaled residual, "max_iterations", "passes": plain passes for the start values,
+    "search": true to look for other steady states as well}."""
     request = request or {}
     solver = None
     issues: list[Issue] = []
@@ -377,8 +439,18 @@ def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> 
             if method == "newton" or failure.issue.code == "simultaneous_singular":
                 raise
             used = "homotopy"
-            x, point = solver.homotopy(x0, first)
+            try:
+                x, point = solver.homotopy(x0, first)
+            except _Failed:
+                if failure.issue.code == "simultaneous_bound":  # this says more than that the homotopy stopped
+                    raise failure from None
+                raise
         spent = system.evaluations
+
+        search = request.get("search", False)
+        if not isinstance(search, bool):
+            raise _Failed(_issue(Severity.ERROR, "invalid_option", target="simultaneous", option="search"))
+        states = [_describe(system, p) for p in _other_states(system, point, 25)] if search and system.tears else []
 
         # The sequential solver starts from the solution and must stay there.
         start = copy.deepcopy(system.doc)
@@ -413,7 +485,7 @@ def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> 
         q = lambda v: {"value": float(v), "unit": "1"}
         return {"ok": True, "issues": issues, "values": {
             "iterations": q(solver.iterations), "unknowns": q(len(x)), "nonzeros": q(solver.nonzeros), "unit_evaluations": q(spent), "residual": q(_norm(point["r"])), "gap": q(gap)},
-            "simultaneous": {"method": used, "history": solver.history, "adjusted": adjusted}, "document": out}
+            "simultaneous": {"method": used, "history": solver.history, "adjusted": adjusted, **({"states": states} if search else {})}, "document": out}
     except _Failed as failure:
         found = {"history": solver.history if solver else [], "method": None, "adjusted": []}
         return {"ok": False, "values": {}, "issues": [*issues, failure.issue], "simultaneous": found}

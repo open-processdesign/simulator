@@ -9,7 +9,7 @@ export const UNIT_SETS: UnitSet[] = ["SI", "METRIC", "ENGLISH"];
 
 export type Kind =
   | "temperature" | "temperature_difference" | "pressure" | "pressure_difference"
-  | "molar_flow" | "power" | "ua" | "fraction" | "number" | "volume" | "time" | "molar_energy"
+  | "molar_flow" | "power" | "ua" | "fraction" | "ppm" | "number" | "volume" | "time" | "molar_energy"
   | "length" | "diameter" | "roughness" | "area" | "orifice_area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
   | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "specific_heat" | "viscosity" | "amount" | "energy" | "percent"
   | "money" | "energy_price" | "emission" | "molar_volume" | "permeance" | "loading" | "rate_constant"
@@ -43,6 +43,7 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   volume: { SI: id("m³", 4), METRIC: id("m³", 4), ENGLISH: scale("ft³", 35.31466672, 3) },
   time: { SI: id("s", 2), METRIC: id("s", 2), ENGLISH: id("s", 2) },
   molar_energy: { SI: id("J/mol", 0), METRIC: scale("kJ/mol", 1e-3, 3), ENGLISH: scale("Btu/lbmol", 0.429922614, 1) },
+  ppm: { SI: scale("ppm", 1e6, 2), METRIC: scale("ppm", 1e6, 2), ENGLISH: scale("ppm", 1e6, 2) },
   fraction: { SI: id("–", 4), METRIC: id("–", 4), ENGLISH: id("–", 4) },
   length: { SI: id("m", 3), METRIC: id("m", 3), ENGLISH: scale("ft", 3.280839895, 3) },
   roughness: { SI: id("m", 6), METRIC: scale("mm", 1e3, 4), ENGLISH: scale("in", 39.37007874, 6) },

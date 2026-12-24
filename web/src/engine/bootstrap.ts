@@ -62,6 +62,7 @@ export const TOOLS = [
   "reboiler",
   "polymerization",
   "network_fit",
+  "property_fit",
   "pressure_network",
   "pipe_transient",
   "flow_meter",
@@ -79,6 +80,12 @@ export const TOOLS = [
   "rupture_disk",
   "flare_header",
   "blowdown",
+  "amine_sweetening",
+  "sour_water",
+  "glycol_drying",
+  "solid_flash",
+  "electrolyte_fit",
+  "electrolyte_flash",
 ] as const;
 export type ToolName = (typeof TOOLS)[number];
 const isTool = (name: string): name is ToolName => (TOOLS as readonly string[]).includes(name);
@@ -314,7 +321,9 @@ export interface AnalysisResult {
   limit_reached?: boolean;
   /** Recycles and design targets solved as one system (T286A, T289). */
   simultaneous?: { method: "newton" | "homotopy" | null; history: { iteration: number; residual: number; homotopy: number }[];
-    adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[] };
+    adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[];
+    /** Every steady state that the search found; the first is the one of the document (T517). */
+    states?: { hottest: string; temperature: Quantity; streams: Record<string, { temperature: Quantity; pressure: Quantity; molar_flow: Quantity }>; inputs: number[] }[] };
   /** Dated prices and costs in one currency (T245, T247). */
   price_records?: { currency: string; date: string; index: string | null; prices: PriceRow[]; costs: (PriceBase & { name: string })[] };
   /** Averages of plant tags beside the run (T321); series in s since the start of the window. */

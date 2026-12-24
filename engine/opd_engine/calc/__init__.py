@@ -21,6 +21,7 @@ TOOLS: dict[str, str] = {  # name: "module:function"
     "reboiler": "reboiler:reboiler",
     "polymerization": "polymerization:polymerization",
     "network_fit": "network_fit:network_fit",
+    "property_fit": "property_fit:property_fit",
     "pressure_network": "pressure_network:pressure_network",
     "pipe_transient": "pipe_transient:pipe_transient",
     "flow_meter": "flow_meter:flow_meter",
@@ -38,6 +39,12 @@ TOOLS: dict[str, str] = {  # name: "module:function"
     "rupture_disk": "relief:rupture_disk",
     "flare_header": "relief:flare_header",
     "blowdown": "blowdown:blowdown",
+    "amine_sweetening": "acid_gas:amine_sweetening",
+    "sour_water": "acid_gas:sour_water",
+    "glycol_drying": "glycol:glycol_drying",
+    "solid_flash": "solid_flash:solid_flash",
+    "electrolyte_fit": "electrolyte_fit:electrolyte_fit",
+    "electrolyte_flash": "electrolyte_flash:electrolyte_flash",
 }
 
 

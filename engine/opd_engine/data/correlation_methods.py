@@ -25,6 +25,7 @@ AMBROSE_WALTON_OMEGA: dict[str, float] = {
     "109-75-1": 0.35769,  # 3-butenenitrile
     "110-12-3": 0.33698,  # 5-methyl-2-hexanone
     "110-15-6": 0.05543,  # succinic acid
+    "110-16-7": 0.9941,  # maleic acid
     "110-46-3": 1.69771,  # isoamyl nitrite
     "110-60-1": 0.35614,  # putrescine
     "111-41-1": 0.63756,  # 2-(2-aminoethylamino)ethanol
@@ -37,7 +38,7 @@ AMBROSE_WALTON_OMEGA: dict[str, float] = {
     "1120-48-5": 0.8219,  # dioctylamine
     "1120-72-5": 0.28951,  # 2-methylcyclopentanone
     "120-72-9": 0.38466,  # indole
-    "122-39-4": 0.31894,  # diphenylamine
+    "122-39-4": 0.5565,  # diphenylamine
     "122-60-1": 0.60951,  # glycidyl phenyl ether
     "123-05-7": 0.51853,  # 2-ethylhexanal
     "123-29-5": 0.67465,  # ethyl nonanoate
@@ -388,14 +389,12 @@ METHODS: dict[str, dict[str, str]] = {
         "79-20-9": "VDI_PPDS",  # methyl acetate, not Fit 2023
     },
     "HeatCapacityLiquids": {
+        "108-95-2": "ROWLINSON_POLING",  # phenol, not VDI_TABULAR
         "110-42-9": "ROWLINSON_POLING",  # methyl decanoate, not ZABRANSKY_SPLINE_C
         "112-92-5": "ZABRANSKY_QUASIPOLYNOMIAL_SAT",  # 1-octadecanol, not ZABRANSKY_SPLINE_SAT
     },
     "HeatCapacityGases": {
         "1634-09-9": "JOBACK",  # naphthalene, 1-butyl-, not TRCIG
         "2765-18-6": "JOBACK",  # 1-propylnaphthalene, not TRCIG
-    },
-    "ViscosityGases": {
-        "85-01-8": "YOON_THODOS",  # phenanthrene, not DIPPR_PERRY_8E
     },
 }

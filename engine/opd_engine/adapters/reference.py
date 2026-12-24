@@ -366,7 +366,8 @@ class _Thermo:
         else:
             flasher = CheckedFlash if activity else BubbleDewFlash if self._searched else FlashVL
             self.flasher = flasher(self.constants, self.props, liquid=liquid, gas=gas)
-            if self.package not in ("IDEAL", "KVALUE", "GRAYSON"):
+            # GERG-2008 is fitted to gases: at high pressure its dense side can have a second root without meaning.
+            if self.package not in ("IDEAL", "KVALUE", "GRAYSON", "GERG2008"):
                 self._look_for_two_liquids()
 
     def _look_for_two_liquids(self) -> None:

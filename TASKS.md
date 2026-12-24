@@ -432,9 +432,9 @@ The maintainer put the model comparison before the Validation Center in his list
 | T290 | Add Broyden and Newton to the recycle solver (Wegstein and direct substitution exist, T08) and compare all of them on common cases. | T08 | done (Claude; D144) |
 | T291 | Degrees-of-freedom checks and inconsistent specification reporting. | – | done (Claude) |
 | T292 | Measurement reconciliation with uncertainty and mass and energy constraints. | T146 | done (Claude; D212) |
-| T293 | Extend parameter estimation beyond binary VLE fits, first to kinetics. | T150 | todo (ChatGPT) |
-| T294 | Multi-objective optimisation with Pareto plots. The single-objective optimiser exists (T155). | T155 | todo (ChatGPT) |
-| T295 | Parallel execution of independent studies with deterministic results. | – | todo (ChatGPT) |
+| T293 | Extend parameter estimation beyond binary VLE fits, first to kinetics. | T150 | done (engine; 2026-12-24) |
+| T294 | Multi-objective optimisation with Pareto plots. The single-objective optimiser exists (T155). | T155 | done (engine; 2026-12-24) |
+| T295 | Parallel execution of independent studies with deterministic results. | – | done (engine; 2026-12-24) |
 | T296 | Convergence diagnostics by equation, unit and recycle residual. | T291 | done (Claude) |
 
 ### Reference datasets

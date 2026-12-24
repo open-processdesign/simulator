@@ -1302,6 +1302,24 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - PR: agent/T321-plant-data.
 - Next / blockers: hand the averages over to Data reconciliation; adjusting model inputs to plant data is not part of the pilot.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T293
+
+- Done: Fit single-reaction parameters to integrated isothermal batch or plug-flow concentration data. Return residuals, RMSE, Jacobian diagnostics and marginal 95% Student-t intervals (D182).
+- Tests: Exact and noisy Arrhenius fits, the first-order log slope, depletion and reverse-rate balances, non-identifiability, validation and strict JSON.
+- Next / blockers: Runtime and app integration are outside T293.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T294
+
+- Done: Reused Study optimisation for two or three objectives, with a shared adapter-call limit that includes Adjust iterations (D183). For plots, each `points` entry contains SI `objectives` and `variables` quantity arrays aligned to the top-level descriptors. `ideal` and `nadir` are objective quantity arrays, and `knee` uses the same shape as a point. Failed trials and scalarisations include their reasons.
+- Tests: Analytic two- and three-objective fronts, a reference-engine heater, non-dominance, the Adjust solve budget, validation and strict JSON.
+- Next / blockers: Plotting and app integration belong to the interface.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T295
+
+- Done: Run independent reference-engine cases using spawn, preserving case order and case-local uncertainty seeds. Isolate outstanding cases after a worker crash and fall back to serial execution when processes are unavailable (D184).
+- Tests: Windows spawn, input ordering, abrupt worker exit, serial/parallel equality, fallback, validation and strict JSON. All 17 tests across T293–T295 passed in 18.27 s with the requested interpreter.
+- Next / blockers: Runtime and app integration are outside T295.
+
 ## 2026-12-24 — Claude — T245, T247
 
 - Done: `price_records.py` and the Prices and cost indexes tool: price records with currency, unit, date and source, exchange rates, an index series the user enters, yearly revenue and feed cost, and escalation of older estimates (D242).

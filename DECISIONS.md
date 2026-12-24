@@ -616,6 +616,24 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A tag is not steady when its least-squares slope is significant (t test, 99 %) and the change over the window exceeds the scatter. Both are asked for, because long records make tiny slopes significant.
 - Plant and model agree within twice the scatter of the readings; meter bias is not known here.
 
+**D182 · 2026-12-24 · Kinetic estimation in concentration space (T293).**
+- Integrate a single reaction extent for constant-volume batch or constant-volumetric-flow plug flow. Centre the fitted Arrhenius rate at the reciprocal mean inverse temperature, then transform the covariance to the reported parameters. Use a rank check before reporting marginal Student-t intervals.
+- Assume ideal gas for partial pressures and equilibrium activities. Use declared equilibrium correlations and fixed reverse and adsorption parameters.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D183 · 2026-12-24 · Pareto front from solved Study trials (T294).**
+- Use single-objective solves to scale augmented Tchebycheff scalarisations. Retain feasible non-dominated trials and define the knee as the point nearest the ideal in objective coordinates scaled by the sampled ideal-to-nadir ranges.
+- Count adapter calls across all scalarisations, including Adjust work and failed calls. Reuse identical adapter inputs.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D184 · 2026-12-24 · Deterministic reference-engine study batches (T295).**
+- Use spawn and pass seeds in the case. Omit optional wall-clock result timestamps from batch output so equivalent serial and parallel runs compare identically.
+- Retry outstanding cases in fresh individual processes after a pool crash. Fall back to serial execution when the platform cannot start a pool.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D242 · 2026-12-24 · Price records and index series (T245, T247).** A Prices and cost indexes tool in the costs group (`price_records.py`).
 - Every record has a currency, a date (year, month or day) and a source; missing sources are listed, not refused.
 - A price is exchanged at the rate of its own date, then escalated with the index in the currency of the result. Escalating first and exchanging at the target date is another convention with another answer, so both factors are shown.

@@ -1333,3 +1333,13 @@ Not checked: the parameters a user needs for Hayden–O'Connell in the app (T333
 **Differences that stay.** (1) Recorded DWSIM results put the mixer–splitter loop at 1 atm instead of the 3 bar of its feed. (2) The duty of the shift reactor at a given temperature is 1.2 % smaller than that of DWSIM; the extent accounts for 0.6 %, the rest is not explained. (3) The vapour fractions of the drums differ by up to 0.0192, and their duties with them.
 
 **Not checked.** The relief tool is tested for its arithmetic only; the independent safety review of T978 is open. The direct reuse target of Mann and Liu (2318 t/d, cited with an unclear basis) was not used: this tool and the linear programme give 2509 t/d. No new CHEMCAD case was added. T1005 waits for the equation-oriented solver.
+
+## Hydrate of gas mixtures (T355)
+
+| Case | Reference | Largest difference in pressure |
+|---|---|---|
+| Methane, 273 to 293 K | five measured points (T195) | 4 % |
+| Carbon dioxide, 275 and 278 K | Kimura et al., Molecules 26 (2021) | 3 % |
+| Carbon dioxide with 10 % methane, 280.9 and 282.6 K | Energies 11 (2018) 1984 | 6 %, 0.5 K |
+
+**Limits.** The same mixture at 285.0 K comes out 20 % high. Mixtures with ethane, propane, butanes, nitrogen or H₂S were not compared with measurements. Only with liquid water, from 0 to 25 °C.

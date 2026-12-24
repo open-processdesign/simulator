@@ -2365,3 +2365,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: the flowsheet warns when a component would freeze in a stream; dry ice agrees with four measured frost points within 2 K.
 - open: T1301 (solid outlet).
 - next / blockers: T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.
+
+## 2026-12-25 · T355, T662 · Claude (Duet)
+- done: *Hydrate of a gas mixture* on the Analysis page; 8 of 10 planned cases linked.
+- blocked: T333 and T595, no readable source of the full Hayden–O'Connell correlation (reason in `TASKS.md`).
+- open: T1302 (ice, measurements of more mixtures).
+- next / blockers: T1273, T1275, T1281, T1282, T1283 are not begun; the Claude Duet credit of this round is nearly used up.

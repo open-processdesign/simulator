@@ -1262,3 +1262,7 @@ The share filled is an event of the integrator like the other limits; the run en
 ## D763 — Every stream is asked whether it freezes (Claude, Duet; T1280)
 
 After the flowsheet has converged each stream is tested with the fugacities of `calc/solid_flash.py`; a component whose solid would form gives a warning with its streams. The result itself does not change. Methods without fugacities of a liquid or with salts of their own (KVALUE, GRAYSON, IAPWS97, PITZER) are left out, and so are components without melting point or heat of fusion. A separate outlet for the solid is T1301.
+
+## D764 — Hydrate of gas mixtures (Claude, Duet; T355)
+
+Van der Waals and Platteeuw with the Langmuir constants and lattice data that NeqSim ships (Apache-2.0), SRK for the gas and Henry's constants for the gas in the water. Pressures agree within 4 % with measurements for methane (273 to 293 K) and carbon dioxide, and within 7 % for carbon dioxide with 10 % methane up to 282.6 K; at 285 K, close to the point where the gas condenses, the model is 20 % high. The nitrogen mixtures of the same article (Energies 11 (2018) 1984) were measured in a closed vessel with excess water, where the gas differs from the feed that is printed; they are not used as a reference. The table for pure methane (T195) stays.

@@ -1964,12 +1964,6 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Added solubility_data_json for naphthalene in four solvents. Three tests passed including an experimental benzene solution check.
 - Next / blockers: Limited to the listed systems. No extrapolation or interpolation of discrete observations.
 
-## 2026-12-24 · T1029 · Claude (general gaps)
-- done: files, results and schemas of 0.1.0 to 0.1.3 and of today; upgrade steps in the engine and the web app (none needed yet); a file of a newer version is named as such.
-- checked: all 18 kept files reproduce their old results.
-- with every release: run `engine/scripts/keep_saved_files.py`.
-- next: the screens of T1027 and T318.
-
 ## 2026-12-24 · T1016 · Claude
 - done: open pull requests #271 and #274–#285 reviewed, joined with `main` and merged; the engine parts by ChatGPT are marked done with "screen open". Work split and tasks T1017–T1031 recorded.
 - checked while reviewing: coefficients of Lee–Kesler–Plöcker against the teqp source, the Hayden–O'Connell equations by hand, the brine and solids balances.
@@ -1985,12 +1979,6 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: Margules, van Laar and Scatchard–Hildebrand in the engine, the regression, the model comparison and the property method page; five validation cases extended or added.
 - checked: equations against the textbook form, derivatives numerically, all engine and web tests.
 - next: T336 (Flory–Huggins), then T326 (PRSV on the flowsheet).
-
-## 2026-12-24 · T1027, T1032 · Claude (general gaps)
-- done: Analysis tool "Methane hydrate"; data library sets "Solubility of a solid" and "Corrosion in sulphuric acid"; published example curves in the pump and compressor tools; examples in `docs/engine-requests.md`.
-- LKP was already on the property method page.
-- checked: engine and web tests, all four screens opened with the real engine.
-- next: T318 (explanations beside the messages), T1025.
 
 ## 2026-12-24 · T326 · Claude
 - done: PRSV in the flowsheet, diagrams, envelope, regression and model comparison; κ1 fitted when the method is loaded (0.1 s per component, kept).
@@ -2024,6 +2012,19 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T327 · Claude
 - PSRK as a property method (D410); T110b and T192 closed with it. The group T326–T345 is done except T333 (Hayden–O'Connell on the flowsheet): the source and what it needs are in its row of TASKS.md.
 - Next groups for Claude: distillation T379–T395, solver T510–T520, data T360–T378, electrolytes T346–T359.
+
+## 2026-12-24 · T1029 · Claude (general gaps)
+- done: files, results and schemas of 0.1.0 to 0.1.3 and of today; upgrade steps in the engine and the web app (none needed yet); a file of a newer version is named as such.
+- checked: all 18 kept files reproduce their old results.
+- with every release: run `engine/scripts/keep_saved_files.py`.
+- next: the screens of T1027 and T318.
+
+
+## 2026-12-24 · T1027, T1032 · Claude (general gaps)
+- done: Analysis tool "Methane hydrate"; data library sets "Solubility of a solid" and "Corrosion in sulphuric acid"; published example curves in the pump and compressor tools; examples in `docs/engine-requests.md`.
+- LKP was already on the property method page.
+- checked: engine and web tests, all four screens opened with the real engine.
+- next: T318 (explanations beside the messages), T1025.
 
 ## 2026-12-24 · T318 · Claude (project)
 

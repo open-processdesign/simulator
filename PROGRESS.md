@@ -2182,3 +2182,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: relief lines refuse steam that would be wet behind the device.
 - done: T769, T808, T848 and T849 closed with the measurements of T529 to T532 (25 of 29 cases linked, the others have a reason).
 - blocked: T796 waits for T421 (condensation and two-phase friction between plates). It is the only open row of T734 to T849.
+
+## 2026-12-24 · T513, T517, T518, T520, T535, T1024 and tests T951, T957 to T968, T970 to T973, T1008, T1012, T1013, T1015 · Claude (Duet, thread G)
+- done: plants of 48, 98 and 198 units with coupled recycles against exact balances; steadier and faster recycles (D640, D641); messages for loops without a steady state (D642); steady states of a stirred tank and of loops (D643); optimiser (D644); pipes are routed twice as fast and only near a moved unit.
+- found and fixed: an extrapolated stream could end a run; Newton accepted a loop from which nothing leaves; a tank whose feed lights by itself did not solve; a target at its bound was reported as "no solution".
+- tests: 136 of 165 planned cases of these suites are linked, the others have a reason.
+- differences: Broyden needs 16 instead of 11 passes in the HDA template since the enthalpy flash changed in the last digits, Wegstein 11 instead of 14; the results are the same.
+- open: T1230. T511, T512, T519 are untouched and stay with the project session (T286A).
+- next / blockers: none.

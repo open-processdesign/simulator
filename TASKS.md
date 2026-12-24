@@ -755,14 +755,14 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T510 | Complete full equation-oriented flowsheet solver through the existing task, beyond simultaneous modular recycles and studies. | T286 | linked (existing task; do not duplicate) |
 | T511 | Expose unit equations and solve coupled unit constraints simultaneously; coordinate within T286. | T286 | todo (extend; audit existing implementation) |
 | T512 | Extend verified automatic/analytic Jacobians to open unit equations. | T288, T286 | todo (extend; audit existing implementation) |
-| T513 | Benchmark sparse solver scaling on increasing flowsheet sizes and stiffness. | T287, T286 | todo (extend; audit existing implementation) |
+| T513 | Benchmark sparse solver scaling on increasing flowsheet sizes and stiffness. | T287, T286 | done (Claude Duet): balances of plants up to 25,000 units; time grows with the size, the error stays below 1e-13 |
 | T514 | Audit phase-stability coverage and validate against independent equilibrium cases. | T112, T188 | todo (audit first) |
 | T515 | Improve multiphase flash convergence while preserving material/energy closure and original tolerances. | T112, T286 | todo (extend; audit existing implementation) |
 | T516 | Audit and verify convergence across phase appearance/disappearance. | T112, T286 | todo (audit first) |
-| T517 | Audit detection of multiple steady-state solutions with independently reproducible cases. | T286, T289 | todo (audit first) |
-| T518 | Extend recycle convergence benchmarks to larger coupled loops, with diagnostics. | T290, T296 | todo (extend; audit existing implementation) |
+| T517 | Audit detection of multiple steady-state solutions with independently reproducible cases. | T286, T289 | done (Claude Duet): the stirred tank warns and lets you choose; the simultaneous solution searches loops. Nothing was detected before (D643) |
+| T518 | Extend recycle convergence benchmarks to larger coupled loops, with diagnostics. | T290, T296 | done (Claude Duet; D640 to D642) |
 | T519 | Extend simultaneous solver to solids and electrolyte inventory/constraints. | T159B2, T187B, T286 | todo (extend; audit existing implementation) |
-| T520 | Extend nonlinear constrained optimization robustness and scaling; validate infeasible cases. | T155, T294 | todo (extend; audit existing implementation) |
+| T520 | Extend nonlinear constrained optimization robustness and scaling; validate infeasible cases. | T155, T294 | done (Claude Duet; D644) |
 
 ### Independent validation (P0)
 
@@ -782,7 +782,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T532 | Validate two-phase piping against independent measurements. | T315C, T204 | done (53 runs with air and water; Beggs–Brill on average 34 % high; `test_measured_equipment.py`) |
 | T533 | Validate solids separation equipment against measured cases. | T315C, T159B2 | done (cyclone drop 13 to 33 % high; hydrocyclone split 1.7 to 1.9 times too high, a known gap; `test_measured_equipment.py`) |
 | T534 | Validate dynamic processes against exact and independent published transient cases. | T315C, T159F2 | done (Claude, 2026-12-24) |
-| T535 | Benchmark large plant flowsheets with multiple coupled recycles. | T315C, T286 | todo (benchmark) |
+| T535 | Benchmark large plant flowsheets with multiple coupled recycles. | T315C, T286 | done (Claude Duet): rows of coupled sections and of hydrodealkylation loops, `engine/scripts/large_flowsheets.py` |
 | T536 | Validate equipment costing against independent source examples on comparable cost bases. | T315C, T307 | done (NREL contractor prices: −5 to −85 %, known gaps; `test_measured_equipment.py`) |
 | T537 | Compare equivalent CHEMCAD, DWSIM and independent experimental reference cases where inputs/data/permissions permit; retain documented differences. | T315C, T92 | todo (benchmark) |
 
@@ -1256,7 +1256,7 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T948 | Existing/in-flight calculation test: Integrated flowsheets composed of mixing, compression, flash and heat duties | T114,T146 | VAL-PL-0061–VAL-PL-0068 (8) | todo (audit existing fixtures first) |
 | T949 | Existing/in-flight calculation test: Integrated separation flowsheets with multiple coupled recycles and feeds | T115,T116,T146 | VAL-PL-0069–VAL-PL-0076 (8) | todo (audit existing fixtures first) |
 | T950 | Existing/in-flight calculation test: Integrated plant-level steady/dynamic cases and mass-energy closure | T159F2,T286 | VAL-PL-0077–VAL-PL-0084 (8) | todo (audit existing fixtures first) |
-| T951 | Parity verification/coverage: Benchmark large plant flowsheets with multiple coupled recycles. | T535 | VAL-PL-0085–VAL-PL-0092 (8) | todo (after/with source calculation; audit first) |
+| T951 | Parity verification/coverage: Benchmark large plant flowsheets with multiple coupled recycles. | T535 | VAL-PL-0085–VAL-PL-0092 (8) | done (Claude Duet): 5 of 8 cases linked |
 | T952 | Parity verification/coverage: Compare equivalent CHEMCAD, DWSIM and independent experimental reference cases where inputs/data/permissions permit; retain documented differences. | T537 | VAL-PL-0093–VAL-PL-0100 (8) | todo (after/with source calculation; audit first) |
 
 ### Validation suites: Solver, stress/edge, safety and other engineering calculations (500 planned scenarios)
@@ -1267,23 +1267,23 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T954 | Existing/in-flight calculation test: Mixer total/component mass and enthalpy balances, different inlet states | T04 | VAL-ST-0009–VAL-ST-0016 (8) | todo (audit existing fixtures first) |
 | T955 | Existing/in-flight calculation test: Splitter total/component mass and energy balances | T04 | VAL-ST-0017–VAL-ST-0024 (8) | todo (audit existing fixtures first) |
 | T956 | Existing/in-flight calculation test: Unit and entire flowsheet mass/component/energy closure and sign conventions | T146 | VAL-ST-0025–VAL-ST-0032 (8) | todo (audit existing fixtures first) |
-| T957 | Existing/in-flight calculation test: Direct-substitution recycle convergence and unreachable cases | T08 | VAL-ST-0033–VAL-ST-0040 (8) | todo (audit existing fixtures first) |
-| T958 | Existing/in-flight calculation test: Wegstein recycle convergence and bounds | T08,T290 | VAL-ST-0041–VAL-ST-0048 (8) | todo (audit existing fixtures first) |
-| T959 | Existing/in-flight calculation test: Broyden recycle convergence | T290 | VAL-ST-0049–VAL-ST-0056 (8) | todo (audit existing fixtures first) |
-| T960 | Existing/in-flight calculation test: Newton recycle convergence | T290 | VAL-ST-0057–VAL-ST-0064 (8) | todo (audit existing fixtures first) |
-| T961 | Existing/in-flight calculation test: Simultaneous recycle and design-target solution | T286A | VAL-ST-0065–VAL-ST-0072 (8) | todo (audit existing fixtures first) |
-| T962 | Existing/in-flight calculation test: Sparse solver scaling and conditioning | T287 | VAL-ST-0073–VAL-ST-0080 (8) | todo (audit existing fixtures first) |
-| T963 | Existing/in-flight calculation test: Automatic differentiation versus independent numerical differences | T288 | VAL-ST-0081–VAL-ST-0088 (8) | todo (audit existing fixtures first) |
-| T964 | Existing/in-flight calculation test: Continuation/homotopy residual and solution consistency | T289 | VAL-ST-0089–VAL-ST-0096 (8) | todo (audit existing fixtures first) |
-| T965 | Existing/in-flight calculation test: Degrees of freedom and inconsistent specification detection | T291 | VAL-ST-0097–VAL-ST-0104 (8) | todo (audit existing fixtures first) |
-| T966 | Existing/in-flight calculation test: Measurement reconciliation with uncertainty and gross errors | T292 | VAL-ST-0105–VAL-ST-0112 (8) | todo (audit existing fixtures first) |
-| T967 | Existing/in-flight calculation test: Convergence diagnostics and failed-unit/recycle handling | T296 | VAL-ST-0113–VAL-ST-0120 (8) | todo (audit existing fixtures first) |
-| T968 | Existing/in-flight calculation test: Set formulas, design specifications and Adjust target solver | T114 | VAL-ST-0121–VAL-ST-0128 (8) | todo (audit existing fixtures first) |
+| T957 | Existing/in-flight calculation test: Direct-substitution recycle convergence and unreachable cases | T08 | VAL-ST-0033–VAL-ST-0040 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T958 | Existing/in-flight calculation test: Wegstein recycle convergence and bounds | T08,T290 | VAL-ST-0041–VAL-ST-0048 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T959 | Existing/in-flight calculation test: Broyden recycle convergence | T290 | VAL-ST-0049–VAL-ST-0056 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T960 | Existing/in-flight calculation test: Newton recycle convergence | T290 | VAL-ST-0057–VAL-ST-0064 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T961 | Existing/in-flight calculation test: Simultaneous recycle and design-target solution | T286A | VAL-ST-0065–VAL-ST-0072 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T962 | Existing/in-flight calculation test: Sparse solver scaling and conditioning | T287 | VAL-ST-0073–VAL-ST-0080 (8) | done (Claude Duet): 7 of 8 cases linked |
+| T963 | Existing/in-flight calculation test: Automatic differentiation versus independent numerical differences | T288 | VAL-ST-0081–VAL-ST-0088 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T964 | Existing/in-flight calculation test: Continuation/homotopy residual and solution consistency | T289 | VAL-ST-0089–VAL-ST-0096 (8) | done (Claude Duet): 2 of 8 cases linked |
+| T965 | Existing/in-flight calculation test: Degrees of freedom and inconsistent specification detection | T291 | VAL-ST-0097–VAL-ST-0104 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T966 | Existing/in-flight calculation test: Measurement reconciliation with uncertainty and gross errors | T292 | VAL-ST-0105–VAL-ST-0112 (8) | done (Claude Duet): 7 of 8 cases linked |
+| T967 | Existing/in-flight calculation test: Convergence diagnostics and failed-unit/recycle handling | T296 | VAL-ST-0113–VAL-ST-0120 (8) | done (Claude Duet): 7 of 8 cases linked |
+| T968 | Existing/in-flight calculation test: Set formulas, design specifications and Adjust target solver | T114 | VAL-ST-0121–VAL-ST-0128 (8) | done (Claude Duet): 6 of 8 cases linked |
 | T969 | Existing/in-flight calculation test: Sensitivity studies with independent perturbation response | T114,T155 | VAL-ST-0129–VAL-ST-0136 (8) | todo (audit existing fixtures first) |
-| T970 | Existing/in-flight calculation test: Single objective constrained optimization | T155 | VAL-ST-0137–VAL-ST-0144 (8) | todo (audit existing fixtures first) |
-| T971 | Existing/in-flight calculation test: Multiobjective Pareto optimization | T294 | VAL-ST-0145–VAL-ST-0152 (8) | todo (audit existing fixtures first) |
-| T972 | Existing/in-flight calculation test: Parallel independent studies and determinism | T295 | VAL-ST-0153–VAL-ST-0160 (8) | todo (audit existing fixtures first) |
-| T973 | Existing/in-flight calculation test: Latin-hypercube Monte Carlo and rank correlation | T159I1 | VAL-ST-0161–VAL-ST-0168 (8) | todo (audit existing fixtures first) |
+| T970 | Existing/in-flight calculation test: Single objective constrained optimization | T155 | VAL-ST-0137–VAL-ST-0144 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T971 | Existing/in-flight calculation test: Multiobjective Pareto optimization | T294 | VAL-ST-0145–VAL-ST-0152 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T972 | Existing/in-flight calculation test: Parallel independent studies and determinism | T295 | VAL-ST-0153–VAL-ST-0160 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T973 | Existing/in-flight calculation test: Latin-hypercube Monte Carlo and rank correlation | T159I1 | VAL-ST-0161–VAL-ST-0168 (8) | done (Claude Duet): 7 of 8 cases linked |
 | T974 | Existing/in-flight calculation test: Metric/English/SI and mass-basis feed equivalence | T13,T140B | VAL-ST-0169–VAL-ST-0176 (8) | todo (audit existing fixtures first) |
 | T975 | Existing/in-flight calculation test: CLI/Python runtime numerical equivalence | T159K | VAL-ST-0177–VAL-ST-0184 (8) | todo (audit existing fixtures first) |
 | T976 | Existing/in-flight calculation test: Browser/native numerical equivalence including offline runtime | T03,T173 | VAL-ST-0185–VAL-ST-0192 (8) | todo (audit existing fixtures first) |
@@ -1318,14 +1318,14 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T1005 | Parity verification/coverage: Complete full equation-oriented flowsheet solver through the existing task, beyond simultaneous modular recycles and studies. | T510 | VAL-ST-0417–VAL-ST-0424 (8) | todo (after/with source calculation; audit first) |
 | T1006 | Parity verification/coverage: Expose unit equations and solve coupled unit constraints simultaneously; coordinate within T286. | T511 | VAL-ST-0425–VAL-ST-0432 (8) | todo (after/with source calculation; audit first) |
 | T1007 | Parity verification/coverage: Extend verified automatic/analytic Jacobians to open unit equations. | T512 | VAL-ST-0433–VAL-ST-0440 (8) | todo (after/with source calculation; audit first) |
-| T1008 | Parity verification/coverage: Benchmark sparse solver scaling on increasing flowsheet sizes and stiffness. | T513 | VAL-ST-0441–VAL-ST-0448 (8) | todo (after/with source calculation; audit first) |
+| T1008 | Parity verification/coverage: Benchmark sparse solver scaling on increasing flowsheet sizes and stiffness. | T513 | VAL-ST-0441–VAL-ST-0448 (8) | done (Claude Duet): 5 of 8 cases linked |
 | T1009 | Parity verification/coverage: Audit phase-stability coverage and validate against independent equilibrium cases. | T514 | VAL-ST-0449–VAL-ST-0456 (8) | todo (after/with source calculation; audit first) |
 | T1010 | Parity verification/coverage: Improve multiphase flash convergence while preserving material/energy closure and original tolerances. | T515 | VAL-ST-0457–VAL-ST-0464 (8) | todo (after/with source calculation; audit first) |
 | T1011 | Parity verification/coverage: Audit and verify convergence across phase appearance/disappearance. | T516 | VAL-ST-0465–VAL-ST-0472 (8) | todo (after/with source calculation; audit first) |
-| T1012 | Parity verification/coverage: Audit detection of multiple steady-state solutions with independently reproducible cases. | T517 | VAL-ST-0473–VAL-ST-0479 (7) | todo (after/with source calculation; audit first) |
-| T1013 | Parity verification/coverage: Extend recycle convergence benchmarks to larger coupled loops, with diagnostics. | T518 | VAL-ST-0480–VAL-ST-0486 (7) | todo (after/with source calculation; audit first) |
+| T1012 | Parity verification/coverage: Audit detection of multiple steady-state solutions with independently reproducible cases. | T517 | VAL-ST-0473–VAL-ST-0479 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T1013 | Parity verification/coverage: Extend recycle convergence benchmarks to larger coupled loops, with diagnostics. | T518 | VAL-ST-0480–VAL-ST-0486 (7) | done (Claude Duet): 7 of 7 cases linked |
 | T1014 | Parity verification/coverage: Extend simultaneous solver to solids and electrolyte inventory/constraints. | T519 | VAL-ST-0487–VAL-ST-0493 (7) | todo (after/with source calculation; audit first) |
-| T1015 | Parity verification/coverage: Extend nonlinear constrained optimization robustness and scaling; validate infeasible cases. | T520 | VAL-ST-0494–VAL-ST-0500 (7) | todo (after/with source calculation; audit first) |
+| T1015 | Parity verification/coverage: Extend nonlinear constrained optimization robustness and scaling; validate infeasible cases. | T520 | VAL-ST-0494–VAL-ST-0500 (7) | done (Claude Duet): 7 of 7 cases linked |
 
 ## General gaps (24 Dec 2026)
 
@@ -1341,7 +1341,7 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1021 | **Theory manual.** For every unit and property method: equations, assumptions, limits, sources, English and Turkish. Built from the trace catalogue where it exists, so that text and calculation agree. | T312 | todo |
 | T1022 | **Accessibility (WCAG 2.2 AA).** Audit keyboard, focus, contrast, names and tables; fix; automatic check inside T1017. | T1017 | todo |
 | T1023 | **Load time.** Measure first load and time to the first result, split the 1.4 MB main script, set a budget that the tests check. | T1017 | todo |
-| T1024 | **Large flowsheets.** Measure drawing and solving with 50, 100 and 200 units; fix what is slow; keep the measurement as a test. | T1017 | todo |
+| T1024 | **Large flowsheets.** Measure drawing and solving with 50, 100 and 200 units; fix what is slow; keep the measurement as a test. | T1017 | done (Claude Duet): 48, 98 and 198 units; `web/e2e/large.spec.ts` and `test_large_flowsheets.py` keep the measurement |
 | T1025 | **Read stream data from Excel and CSV.** Feeds (flow, composition, temperature, pressure) with units, with a preview before anything changes. | – | todo |
 | T1026 | **Open DWSIM files.** Read the XML of the user's own `.dwxmz`/`.dwxml` file: components, streams, connections and the units that exist here; list what was left out. No DWSIM code is copied. | – | todo |
 | T1027 | **Screens for the engine work of #274–#283.** Evaporator, crystalliser, PITZER and LKP on the flowsheet; packing, pump and compressor records to choose from; Hayden–O'Connell, methane hydrate, corrosion and solubility data. Split when started. | T187B, T159H, T191, T195, T212, T266, T299–T301, T311 | done (Claude, D472; rest in T1027B, T1027C) |
@@ -1362,4 +1362,5 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1262 | **Roughness that is not given.** The pipe unit, the liquid network and the pump's line take a smooth wall when the roughness is left out; the line tool and the economic diameter take commercial steel (0.046 mm). For 10 L/s of water in 100 mm that is 13 % less friction. Use one rule and say which value was used; saved files with an empty field would change. | T204, T205 | done (Claude Duet; D613): results show the roughness used and new pipes start with steel; empty fields of saved files keep their value |
 | T1263 | **IF97 in the hydraulic tools.** The pipe unit works with IF97 (T815); the line, pump, network and relief tools of the Analysis view still refuse it although density and viscosity are there. | T815 | done (Claude Duet): `test_if97_tools.py`; relief lines need steam that stays dry |
 | T1264 | **Areas of the standard orifices.** The table under the relief orifice tool shows every area as 0.00 m², because the unit alone gives two decimals; seen on the live site. | T491 | done (Claude Duet): areas with six decimals, numbers of valves without decimals |
+| T1230 | **Steady states of columns and of several reactions.** The search of T517 covers one reaction in a stirred tank and the tear streams of loops. Columns (Bekiaris et al.) and tanks with several reactions can have more than one state as well. | T517 | todo |
 | T1200 | **Rows with many settings.** In the flare header and the pressure network the tables with five to seven columns are wider than the form, so that values are cut off; each row becomes a block of its own fields, like the steps of the batch rectifier. | T499, T456 | done (Claude, 2026-12-24) |

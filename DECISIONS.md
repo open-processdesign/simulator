@@ -1077,3 +1077,25 @@ Without a roughness, the pipe unit, the liquid and the pressure network, the pum
 Two streams with different size tables were mixed as step curves: a class counted as if all of it had the size of its upper limit. The solids units read the same tables as lines in the logarithm of the size. A mixed stream therefore looked coarser to the next unit than its parts (3.8 % instead of 9.1 % below 2 µm in the test). Mixing now reads the curves as the units do; streams with equal tables, and solids of one single size, give the same result as before.
 
 A mixer whose solids and liquid already have one temperature could fail with "f(a) and f(b) must have different signs", because both ends of the search were zero but for rounding. The end with the smaller error is now taken; the check of the energy balance behind it is unchanged.
+
+## D640 — An extrapolated stream may not stop a run (Claude, Duet; T518)
+
+Wegstein's and Broyden's methods extrapolate the component flows, the enthalpy flow and the pressure of a tear stream. The result need not exist, or a unit can refuse it, although nothing is wrong with the flowsheet. The run then goes back to what the units gave in the last pass, forgets the points of the extrapolation and goes on with a plain step. Only a stream that the plant itself produced can end a run. The temperature of an extrapolated stream is first sought near the last one (secant method, a few P–T flashes), which halves the flash work of large loops; the general P–H flash follows where that fails.
+
+## D641 — Wegstein first, then Broyden (Claude, Duet; T518)
+
+Wegstein looks at each variable alone. It is the quickest method for one loop and slow where loops feed each other (96 passes for five coupled loops, Broyden 37). A loop that is still open after 25 iterations goes on with Broyden, but only if its changes are getting smaller: in a loop without a way out for a component Broyden would jump to an end that does not exist, and the diagnosis "component builds up" would be lost. Every example converges in fewer than 25 iterations with Wegstein, so their results come about as before.
+
+## D642 — Two loops without an answer say so (Claude, Duet; T518, T960)
+
+- A tear stream that returns at a pressure lower by the same amount in every pass has no steady state. The error `recycle_pressure_falls` names the stream; before, only the unit that got no pressure in the end was named.
+- Newton's method accepted a loop from which nothing can leave: from a Jacobian that was singular but for round-off it stepped to a recycle so large that the feed was within the tolerance. Pivots below 1e-8 of a difference Jacobian now count as zero.
+
+## D643 — Several steady states (Claude, Duet; T517)
+
+- An adiabatic or cooled stirred tank with one reaction is searched for all its steady states after the flowsheet is solved. If there are more, the unit warns with their temperatures. The run keeps showing the cold one, as before; the option `steady_state: "hot"` chooses the burning one. A feed that lights by itself, which the solver could not solve, is now found by the same search.
+- For loops the simultaneous solution has a search from other temperatures of the tear streams. It is an option because it costs several solutions.
+
+## D644 — The optimiser says what is missing (Claude, Duet; T520)
+
+When no point meets the constraints, the message names each limit that the closest point breaks and by how much. When the direct search is still moving at its end, a method with slopes (SLSQP) goes on from there; problems that had come to rest take the same steps as before.

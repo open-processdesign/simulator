@@ -83,6 +83,13 @@ jobs:
         run: |
           echo "## Validation Center" >> "$GITHUB_STEP_SUMMARY"
           opd benchmark ../validation | tee -a "$GITHUB_STEP_SUMMARY"
+      # T542: the differences are reported; the tests hold those that matter to their own limits.
+      - name: Comparison with the stream table of CHEMCAD
+        if: ${{ !cancelled() }}
+        run: |
+          echo "## HDA plant against CHEMCAD" >> "$GITHUB_STEP_SUMMARY"
+          opd compare ../examples/hda-chemcad-validation.opd.json ../validation/programs/hda-chemcad.csv > compare.md || test -s compare.md
+          tee -a "$GITHUB_STEP_SUMMARY" < compare.md
       # T290: iterations and loop passes of every recycle method on the example loops.
       - name: Recycle method comparison
         if: ${{ !cancelled() }}

@@ -64,7 +64,7 @@ def _subset(fs: Flowsheet, ids: list[str]) -> Flowsheet:
 def _binary(fs: Flowsheet, request: dict[str, Any], kind: str) -> dict[str, Any]:
     """T-x-y at fixed pressure or P-x-y at fixed temperature for a pair."""
     ids = [request.get("i"), request.get("j")]
-    th = _Thermo(_subset(fs, ids))
+    th = _Thermo(_subset(fs, ids)).one_liquid()
     points = min(max(int(request.get("points", 41)), 3), _MAX_POINTS)
     fixed, solved, unit = ("P", "T", "K") if kind == "txy" else ("T", "P", "Pa")
     given = _number(request, "pressure" if kind == "txy" else "temperature")
@@ -149,7 +149,7 @@ def _envelope(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
         raise DiagramError("unknown_component", components=unknown)
     if len(ids) < 2:
         raise DiagramError("envelope_needs_mixture")
-    th = _Thermo(_subset(fs, ids))
+    th = _Thermo(_subset(fs, ids)).one_liquid()
     total = math.fsum(fractions[c] for c in ids)
     curve, critical = _trace_envelope(th, [fractions[c] / total for c in ids])
     split = next((k for k, p in enumerate(curve) if p[2] == "bubble"), len(curve))

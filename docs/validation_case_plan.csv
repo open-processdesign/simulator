@@ -1520,7 +1520,7 @@
 "VAL-DS-0019","T679","T09","distillation","Independent nominal column or separation result","new","engine/tests/test_val_columns.py::test_fenske_and_the_split_of_the_other_components[aromatics]","runs on every pull request"
 "VAL-DS-0020","T679","T09","distillation","Second operating or feed condition","existing","engine/tests/test_column_options.py::test_condenser_temperature_gives_a_two_phase_distillate","runs on every pull request"
 "VAL-DS-0021","T679","T09","distillation","Recovery/purity or split variation","existing","engine/tests/test_column_options.py::test_component_absent_from_the_feed_gives_finite_results","runs on every pull request"
-"VAL-DS-0022","T679","T09","distillation","Mass and energy/stage residual checks","no fixture","","not run: duties with a mostly vapour distillate, T1292"
+"VAL-DS-0022","T679","T09","distillation","Mass and energy/stage residual checks","new","engine/tests/test_column_options.py::test_the_reflux_of_a_vapour_distillate_is_liquid","runs on every pull request"
 "VAL-DS-0023","T679","T09","distillation","Thermal/hydraulic/spec variation","existing","engine/tests/test_column_options.py::test_pressure_drop_puts_bottoms_at_the_higher_pressure","runs on every pull request"
 "VAL-DS-0024","T679","T09","distillation","Boundary or infeasible specification","existing","engine/tests/test_column_options.py::test_light_gases_need_a_condenser_temperature","runs on every pull request"
 "VAL-DS-0025","T680","T15,T16","distillation","Independent nominal column or separation result","new","validation/butane-splitter-74-trays.case.json","runs on every pull request"

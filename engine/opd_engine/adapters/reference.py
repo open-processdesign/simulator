@@ -99,7 +99,8 @@ from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from ..liquid_stability import one_liquid_splits, two_liquids
-from . import pressure_search
+from ..data import wilson_pairs
+from . import near_critical, pressure_search
 from .dense_phases import as_gas, two_liquids as two_dense_liquids
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
 from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, liquid_enthalpy, prsv_mix, psrk, saft, translated_pr, transport
@@ -525,7 +526,7 @@ class _Thermo:
             if math.isfinite(volume) and volume > 0:
                 return float(volume)
         c = self.constants
-        return sum(z * vl.T_dependent_property(T) * transport.compression(T, P, c.Tcs[i], c.Pcs[i], c.omegas[i], self.props.VaporPressures[i])
+        return sum(z * near_critical.molar_volume(vl, T, c.Tcs[i], c.Vcs[i]) * transport.compression(T, P, c.Tcs[i], c.Pcs[i], c.omegas[i], self.props.VaporPressures[i])
                    for i, (z, vl) in enumerate(zip(zs, self.props.VolumeLiquids)) if z > 0)
 
     def _activity_liquid(self, model: Any) -> GibbsExcessLiquid:
@@ -598,7 +599,10 @@ class _Thermo:
             return (self._flash_pure if len(zs) == 1 else self._flash_energy)(zs, spec["P"], name, float(spec[name]))
         kwargs = dict(spec) if len(zs) == 1 else dict(spec, zs=zs)
         try:
-            return as_gas(self.flasher.flash(**kwargs))
+            state = as_gas(self.flasher.flash(**kwargs))
+            if self._searched and len(zs) > 1 and spec.get("VF") in (0.0, 1.0) and not pressure_search.in_equilibrium(state, zs, spec["VF"]):
+                raise ValueError("no bubble or dew point")  # above the critical point (T1295)
+            return state
         except Exception:
             if set(spec) == {"P", "VF"} and 0 < spec["VF"] < 1 and len(zs) > 1:
                 if self._searched:
@@ -606,6 +610,8 @@ class _Thermo:
                 return self._flash_PVF_bisect(zs, spec["P"], spec["VF"])
             if set(spec) == {"P", "VF"} and spec["VF"] in (0.0, 1.0) and len(zs) > 1:
                 return self._flash_PVF_edge(zs, spec["P"], spec["VF"])
+            if set(spec) == {"T", "VF"} and len(zs) > 1 and self._searched and spec["VF"] in (0.0, 1.0) and isinstance(self.flasher.gas, HelmholtzPhase):
+                return pressure_search.saturation(self.flasher, zs, spec["T"], float(spec["VF"]))
             if set(spec) == {"T", "VF"} and len(zs) > 1:
                 return pressure_search.at_temperature(self.flash_raw, zs, spec["T"], spec["VF"])
             if set(spec) == {"P", "H"} and len(zs) > 1:
@@ -954,7 +960,7 @@ _WILSON_TABLE = "ChemSep Wilson"
 
 def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
     """Per pair: wilson_a and wilson_b (K) in both directions, Λ_ij = exp(a_ij + b_ij / T);
-    document → ChemSep → estimate → 0 ("missing")."""
+    document → own fit → ChemSep → estimate → 0 ("missing")."""
     given = {(p.name.lower(), p.i, p.j): (p.value, p.source) for p in fs.thermo.binary_parameters
              if p.name.lower() in ("wilson_a", "wilson_b")}
     rows = []
@@ -963,14 +969,19 @@ def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
         for n in range(m + 1, len(comps)):
             pair = [comps[m], comps[n]]
             cas = [c.cas for c in pair]
-            in_db = _in_database(_WILSON_TABLE, cas, "bij")
-            guess = None if in_db else _estimate("WILSON", *pair)
+            # own values of a pair belong to the table that they were entered against, with the ratio of the volumes in a_ij
+            own = any((name, pair[k].id, pair[1 - k].id) in given for name in ("wilson_a", "wilson_b") for k in (0, 1))
+            fitted = None if own else wilson_pairs.find(*cas)
+            in_db = not fitted and _in_database(_WILSON_TABLE, cas, "bij")
+            guess = None if in_db or fitted else _estimate("WILSON", *pair)
             for name, key in (("wilson_a", "aij"), ("wilson_b", "bij")):
                 db = IPDB.get_ip_asymmetric_matrix(_WILSON_TABLE, cas, key) if in_db else None
                 for k, l in ((0, 1), (1, 0)):
                     i, j = pair[k].id, pair[l].id
                     if (name, i, j) in given:
                         value, source = given[(name, i, j)]
+                    elif fitted:
+                        value, source = fitted[name][k], "database"
                     elif db is not None:
                         value, source = float(db[k][l]), "database"
                     elif guess:
@@ -3563,8 +3574,10 @@ def _solve_shortcut_column(u, inlets, outs, th, fs):
 
     Optional `condenser_temperature`: the distillate leaves the condenser at this temperature
     (sub-cooled, or two-phase for a partial condenser when it carries light gases — route it
-    through a flash drum to split vapour and liquid distillate). The condenser duty is then
-    (R + 1)·D·(h(T_c) − h_dew), i.e. the reflux is returned at the drum state.
+    through a flash drum to split vapour and liquid distillate). The reflux is always liquid (T1292):
+    the liquid of the drum, or the liquid in equilibrium at the dew point where the distillate has
+    none. The overhead vapour is then distillate + reflux and the condenser duty is
+    D·h_D + R·D·h_reflux − (R + 1)·D·h_dew,overhead.
     Optional `pressure_drop`: `pressure` is then the top pressure, the bottoms leave at
     pressure + pressure_drop, and volatilities and the feed condition use the mean pressure.
 
@@ -3652,7 +3665,15 @@ def _solve_shortcut_column(u, inlets, outs, th, fs):
                                      target=u.id)) from exc
     bott = th.flash(xB, P=P_b, VF=0.0)
     dew = th.flash(xD, P=P, VF=1.0)
-    q_cond = -(R + 1) * D * (dew.H - dist.H)  # type: ignore[operator]
+    reflux_H = dist.H
+    if "condenser_temperature" in u.specs and dist.VF:
+        raw = th.flash_raw(xD, T=dist.T, P=P) if dist.VF < 1 else th.flash_raw(xD, P=P, VF=1.0)
+        if raw.liquid0 is None:
+            raise _InputError(_error("column_no_reflux", "unit", u.id, target=u.id))
+        xR = list(raw.liquid0.zs)
+        reflux_H = th.flash(xR, P=P, T=raw.T).H if dist.VF < 1 else th.flash(xR, P=P, VF=0.0).H
+        dew = th.flash([(a + R * b) / (R + 1) for a, b in zip(xD, xR)], P=P, VF=1.0)
+    q_cond = -D * ((R + 1) * dew.H - dist.H - R * reflux_H)  # type: ignore[operator]
     q_reb = D * dist.H + B * bott.H - feed.F * feed.H - q_cond  # type: ignore[operator]
 
     products = {"distillate": _scaled(dist, D), "bottoms": _scaled(bott, B)}
@@ -3668,7 +3689,7 @@ def _solve_shortcut_column(u, inlets, outs, th, fs):
         "pressure": _q(P, "Pa"),
     }
     results[_TRACE] = (_ut._shortcut, feed, products, results, th.ids, f, d, b, alpha, lk, hk,
-                       r_lk, r_hk, P_m, q, theta, factor, X, Y, ratio, dew.H)
+                       r_lk, r_hk, P_m, q, theta, factor, X, Y, ratio, dew.H, reflux_H)
     return products, results
 
 

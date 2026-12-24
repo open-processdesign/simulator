@@ -17,7 +17,7 @@ Choose a property method:
 - **UNIQUAC** — like NRTL, with molecular size and surface (r, q) from UNIFAC groups and two parameters per pair.
 - **PRSV** — Peng–Robinson with one more constant per component, fitted by the engine to its vapour pressures. For water, alcohols and other polar components.
 - **tc-PR (translated Peng–Robinson)** — Peng–Robinson with corrected liquid volumes: choose it where liquid density counts. Pumps, vessels and stream volumes then use its density instead of the density correlations.
-- **BWRS** and **Lee–Kesler–Plöcker** — natural gas and light hydrocarbons, up to about octane. Not for water or alcohols. Their k_ij is 0 until you enter or fit one.
+- **BWRS** and **Lee–Kesler–Plöcker** — natural gas and light hydrocarbons, up to about octane. Not for water or alcohols. Lee–Kesler–Plöcker has published k_ij for light gases and hydrocarbons and estimates those of other hydrocarbons; for BWRS k_ij is 0 until you enter or fit one.
 - **GERG-2008** — the reference equation for natural gas: methane to decane, isobutane, isopentane, N2, CO2, H2, O2, CO, H2O, H2S, He and Ar, at 90 to 450 K and up to 350 bar. Its mixture parameters are part of the equation.
 - **PSRK** — predicts gases with polar liquids at any pressure from molecular groups, without binary data, for example CO2 in methanol. Its interactions are part of the method.
 - **Margules** and **van Laar** — two constants for one pair of components, as in the thermodynamics course. Entered, fitted to your data in Analysis, or estimated. Two components only.

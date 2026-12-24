@@ -1,7 +1,7 @@
 """Equations of state against reference equations and a second calculation (T588 to T593, T600, T604).
 
 `PURE`, `GAS` and `HYDROGEN` come from CoolProp 8.1.0 (reference equations of the pure fluids; mixtures with the GERG-2008 rules),
-`GERG` and `LKP_STATES` from NIST's teqp 0.23.2. Neither program is used by the engine. The cubic equations are written out again.
+`GERG` from NIST's teqp 0.23.2. Neither program is used by the engine. The cubic equations are written out again.
 """
 
 import math
@@ -242,21 +242,6 @@ def test_psrk_agrees_with_a_second_calculation(names, z, T, V):
 
 # ------------------------------------------------------------------ Lee–Kesler–Plöcker
 
-CRITICAL = ([190.564, 305.32, 369.83], [4.5992e6, 4.872e6, 4.248e6], [.0115, .0995, .1523])
-LKP_PAIRS = np.array([[0, 0, -.01], [0, 0, 0], [-.01, 0, 0]])
-# teqp: T, density, pressure, ln φ and residual enthalpy of methane, ethane and propane (0.5, 0.3, 0.2), one pair corrected
-LKP_STATES = [(250.0, 500.0, 954528.33, (-.008046852, -.1202335, -.1949528), -533.4035), (320.0, 4000.0, 7435482.2, (.01797949, -.468491, -.7819177), -3052.684),
-              (230.0, 14500.0, 1663060.0, (1.362944, -.793533, -2.117555), -9273.417), (500.0, 8000.0, 35577551.0, (.1172904, -.1990316, -.3528468), -3310.339)]
-
-
-@pytest.mark.parametrize("T, density, P, lnphi, enthalpy", LKP_STATES, ids=["thin", "dense gas", "liquid", "above critical"])
-def test_lkp_mixture_states_of_teqp(T, density, P, lnphi, enthalpy):
-    phase = HelmholtzPhase(LKP(*CRITICAL, LKP_PAIRS), [None] * 3, liquid=T == 230.0, T=T, P=P, zs=[.5, .3, .2])
-    assert 1 / phase.V() == pytest.approx(density, rel=1e-6)
-    assert phase.lnphis() == pytest.approx(lnphi, abs=2e-6)
-    assert phase.H_dep() == pytest.approx(enthalpy, rel=1e-6)
-
-
 def lee_kesler(T, P, name, liquid):
     """ln φ after Lee and Kesler, AIChE J. 21 (1975) 510: simple and reference fluid each at the same reduced temperature and pressure."""
     from scipy.optimize import brentq
@@ -279,32 +264,45 @@ def lee_kesler(T, P, name, liquid):
 
 
 @pytest.mark.parametrize("name", ["propane", "hexane"])
-def test_known_gap_of_lkp_vapour_pressures(name):
-    """T1310. The engine, like teqp, takes both fluids at one reduced volume, Lee and Kesler at one reduced pressure. The original boils within 1.5 % of
-    the reference equation; ours is up to 7 % high at 0.7 Tc and gets better towards the critical point. The gap must not grow."""
-    from scipy.optimize import brentq
+def test_lkp_is_the_equation_of_lee_and_kesler(name):
+    """T1310: both fluids at one reduced temperature and pressure. Fugacities agree with the calculation above, vapour pressures are within 1.5 % of the
+    reference equation (they were 5 to 7 % high at 0.7 Tc)."""
     th = method("LKP", name)
-    for (T, (P, *_)), limit in zip(PURE[name].items(), (.07, .03, .01)):
-        original = brentq(lambda p: lee_kesler(T, p, name, True) - lee_kesler(T, p, name, False), .97 * P, 1.03 * P)
-        assert original == pytest.approx(P, rel=0.015)
-        assert th.flash_raw([1.0], T=T, VF=0.5).P == pytest.approx(P, rel=limit)
+    for T, (P, *_) in PURE[name].items():
+        for phase, liquid in ((th.flasher.gas, False), (th.flasher.liquids[0], True)):
+            for share in (.8, 1.3) if T < .85 * Tc(CAS[name]) else (1.0,):
+                if liquid or share < 1.2:
+                    assert phase.to_TP_zs(T, share * P, [1.0]).lnphi() == pytest.approx(lee_kesler(T, share * P, name, liquid), abs=2e-4)
+        assert th.flash_raw([1.0], T=T, VF=0.5).P == pytest.approx(P, rel=0.015)
 
 
-def test_known_gap_of_lkp_without_pair_parameters():
+def test_lkp_in_the_drum_of_a_hydrodealkylation_plant():
     """T1311. Seader and Henley, Separation Process Principles, example 2.6: K = 17.40, 0.01507 and 0.00575 for methane, benzene and toluene at 120 °F
-    and 485 psia. Without the pair parameters of Plöcker the engine gives methane 333 and says that they are missing; the heavy ones agree."""
-    names, feed = ("methane", "benzene", "toluene"), [.5894, .0715, .0214]
-    z = [v / sum(feed) for v in feed]
-
-    def flash(**options):
-        th = method("LKP", *names, **options)
+    and 485 psia. With the pair parameters of Plöcker methane comes out at 19 to 20 (333 without), and hydrogen lies among the methods of the book."""
+    names, feed = ("hydrogen", "methane", "benzene", "toluene"), [.3177, .5894, .0715, .0214]
+    for skip in (0, 1):
+        z = [v / sum(feed[skip:]) for v in feed[skip:]]
+        th = method("LKP", *names[skip:])
         state = th.flash_raw(z, T=322.04, P=3.344e6)
-        return th, [y / x for y, x in zip(state.gas.zs, state.liquid0.zs)]
-    th, K = flash()
-    assert "missing_binary_parameter" in {i.code for i in th.issues}
-    assert K[0] > 100 and K[1:] == pytest.approx([.01507, .00575], rel=0.25)
-    _, K = flash(binary_parameters=[{"i": "methane", "j": j, "name": "kij", "value": -.25, "source": "user"} for j in names[1:]])
-    assert 10 < K[0] < 30  # a correction of the usual size brings the published value back
+        K = [y / x for y, x in zip(state.gas.zs, state.liquid0.zs)]
+        assert not th.issues
+        assert K[-3] == pytest.approx(17.40, rel=.15) and K[-2:] == pytest.approx([.01507, .00575], rel=.2)
+        assert skip or 50 < K[0] < 466
+
+
+@pytest.mark.parametrize("package, names, z, T", [("PSRK", ("methane", "methanol"), (.3, .7), 300.0), ("PSRK", ("co2", "methanol"), (.6, .4), 350.0),
+                                                  ("LKP", ("methane", "benzene"), (.4, .6), 322.0), ("BWRS", ("methane", "propane"), (.5, .5), 300.0)])
+def test_bubble_points_at_high_pressure_are_in_equilibrium(package, names, z, T):
+    """T1295: `thermo` answered here with a state whose liquid was not the feed."""
+    state = method(package, *names).flash_raw(list(z), T=T, VF=0.0)
+    assert state.liquid0.zs == pytest.approx(z, abs=1e-6) and state.gas.V() > 1.05 * state.liquid0.V()
+    K = np.exp(np.array(state.liquid0.lnphis()) - state.gas.lnphis())
+    assert K @ np.array(z) == pytest.approx(1, abs=1e-5) and K * np.array(z) == pytest.approx(state.gas.zs, abs=1e-5)
+
+
+def test_no_bubble_point_above_the_critical_point():
+    with pytest.raises(ValueError):
+        method("PSRK", "co2", "methanol").flash_raw([.6, .4], T=400.0, VF=0.0)
 
 
 # ------------------------------------------------------------------ GERG-2008

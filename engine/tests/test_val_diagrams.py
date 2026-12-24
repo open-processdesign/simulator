@@ -50,10 +50,10 @@ def test_hotter_mixtures_boil_at_a_higher_pressure_and_separate_worse():
     assert volatility == sorted(volatility, reverse=True)
 
 
-@pytest.mark.parametrize("package", ["NRTL", "UNIQUAC", "UNIFAC"])
+@pytest.mark.parametrize("package", ["NRTL", "WILSON", "UNIQUAC", "UNIFAC"])
 def test_azeotrope_of_ethanol_and_water_moves_with_the_pressure(package):
     """The heat of vaporization decides the direction (Wrewski): that of water is higher, so under pressure the azeotrope holds more water.
-    WILSON goes the other way with its parameters from the database (T1323, docs/VALIDATION.md)."""
+    WILSON went the other way with the parameters of ChemSep (T1323)."""
     found = [binary(package, "ethanol", "water", pressure=P)["azeotropes"] for P in (0.3 * ATM, ATM, 5 * ATM)]
     x, T = ([a[0][k]["value"] for a in found] for k in ("x", "temperature"))
     assert x == sorted(x, reverse=True) and T == sorted(T)

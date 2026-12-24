@@ -67,7 +67,7 @@ Polar sıvılardaki gazlar için de ikili veri gerekmez. **Sınırlar.** Suda hi
 
 $$P = \rho RT + \left(B_0RT - A_0 - \frac{C_0}{T^2} + \frac{D_0}{T^3} - \frac{E_0}{T^4}\right)\rho^2 + \left(bRT - a - \frac{d}{T}\right)\rho^3 + \alpha\left(a+\frac{d}{T}\right)\rho^6 + \frac{c\rho^3}{T^2}(1+\gamma\rho^2)e^{-\gamma\rho^2}$$
 
-- `LKP` (Plöcker, Knapp ve Prausnitz, 1978): basit bir akışkan ile n-oktan arasında karşılık gelen hâller, $Z = Z^{(0)} + \frac{\omega}{\omega^{(r)}}\left(Z^{(r)} - Z^{(0)}\right)$. Hafif hidrokarbon ve gazlarda entalpisi iyidir. Girilmedikçe $k_{ij}$ 0'dır.
+- `LKP` (Plöcker, Knapp ve Prausnitz, 1978): basit bir akışkan ile n-oktan arasında karşılık gelen hâller, $Z = Z^{(0)} + \frac{\omega}{\omega^{(r)}}\left(Z^{(r)} - Z^{(0)}\right)$. İki akışkan da karışımın indirgenmiş sıcaklık ve basıncında alınır. Hafif hidrokarbon ve gazlarda entalpisi iyidir. $k_{ij}$ yayımlanmış tablodan gelir; tabloda olmayan hidrokarbon için $T_c V_c$'den tahmin edilir.
 - `GERG2008` (Kunz ve Wagner, 2012): doğal gazın referans denklemi, dekana kadar 21 bileşen. Başka bileşen kabul edilmez.
 - `IAPWS97`: su ve buhar için endüstriyel denklem. Tek bileşen: su.
 

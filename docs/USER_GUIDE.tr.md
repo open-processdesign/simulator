@@ -17,7 +17,7 @@ Bir özellik yöntemi seçin:
 - **UNIQUAC**: NRTL gibi; molekül boyutu ve yüzeyi (r, q) UNIFAC gruplarından, çift başına iki parametre.
 - **PRSV**: bileşen başına, motorun buhar basınçlarına uydurduğu bir sabit daha içeren Peng–Robinson. Su, alkol ve diğer polar bileşenler için.
 - **tc-PR (hacim düzeltmeli Peng–Robinson)**: sıvı hacmi düzeltilmiş Peng–Robinson; sıvı yoğunluğu önemliyse bunu seçin. Pompalar, kaplar ve akım hacimleri yoğunluk bağıntıları yerine onun yoğunluğunu kullanır.
-- **BWRS** ve **Lee–Kesler–Plöcker**: doğal gaz ve yaklaşık oktana kadar hafif hidrokarbonlar. Su ve alkoller için değil. k_ij, siz girene veya uydurana kadar 0'dır.
+- **BWRS** ve **Lee–Kesler–Plöcker**: doğal gaz ve yaklaşık oktana kadar hafif hidrokarbonlar. Su ve alkoller için değil. Lee–Kesler–Plöcker'de hafif gaz ve hidrokarbonların k_ij değerleri yayımlanmış tablodan gelir, öbür hidrokarbonlarınki tahmin edilir; BWRS'de k_ij, siz girene veya uydurana kadar 0'dır.
 - **GERG-2008**: doğal gazın referans denklemi; metandan dekana, izobütan, izopentan, N2, CO2, H2, O2, CO, H2O, H2S, He ve Ar; 90–450 K ve en çok 350 bar. Karışım parametreleri denklemin içindedir.
 - **PSRK**: gazlar ile polar sıvıları her basınçta molekül gruplarından, ikili veri olmadan öngörür; örneğin metanolde CO2. Etkileşimleri yöntemin içindedir.
 - **Margules** ve **van Laar**: bir bileşen çifti için iki sabit, termodinamik dersindeki gibi. Girilir, Analiz'de verinize uydurulur veya tahmin edilir. Yalnız iki bileşen.

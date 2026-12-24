@@ -1,0 +1,97 @@
+[
+ {
+  "type": "fired_heater",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "out"
+  ],
+  "specs": {
+   "combustion_air_temperature": "K",
+   "duty": "W",
+   "excess_air": "1",
+   "heat_loss": "1",
+   "pressure": "Pa",
+   "pressure_drop": "Pa",
+   "stack_temperature": "K",
+   "temperature": "K"
+  },
+  "options": {
+   "fuel": [
+    "methane",
+    "ethane",
+    "propane",
+    "hydrogen"
+   ]
+  },
+  "components": []
+ },
+ {
+  "type": "multistream_exchanger",
+  "inlets": [
+   "cold_1",
+   "cold_2",
+   "cold_3",
+   "hot_1",
+   "hot_2",
+   "hot_3"
+  ],
+  "outlets": [
+   "cold_1_out",
+   "cold_2_out",
+   "cold_3_out",
+   "hot_1_out",
+   "hot_2_out",
+   "hot_3_out"
+  ],
+  "specs": {
+   "outlet_temperature_cold_1": "K",
+   "outlet_temperature_cold_2": "K",
+   "outlet_temperature_cold_3": "K",
+   "outlet_temperature_hot_1": "K",
+   "outlet_temperature_hot_2": "K",
+   "outlet_temperature_hot_3": "K",
+   "pressure_drop_cold_1": "Pa",
+   "pressure_drop_cold_2": "Pa",
+   "pressure_drop_cold_3": "Pa",
+   "pressure_drop_hot_1": "Pa",
+   "pressure_drop_hot_2": "Pa",
+   "pressure_drop_hot_3": "Pa",
+   "target_approach": "K",
+   "target_ua": "W/K"
+  },
+  "options": {},
+  "components": []
+ },
+ {
+  "type": "multi_effect_evaporator",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "concentrate",
+   "condensate",
+   "vapor"
+  ],
+  "specs": {
+   "boiling_point_rise": "K",
+   "effect_area": "m2",
+   "effects": "1",
+   "first_coefficient": "W/m2/K",
+   "last_coefficient": "W/m2/K",
+   "last_pressure": "Pa",
+   "product_fraction": "1",
+   "steam_pressure": "Pa"
+  },
+  "options": {
+   "arrangement": [
+    "forward",
+    "backward"
+   ]
+  },
+  "components": [
+   "solvent"
+  ]
+ }
+]

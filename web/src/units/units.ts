@@ -2,6 +2,8 @@
  * Unit sets for display and input. Documents and the engine always use SI (DECISIONS.md D007);
  * conversion happens only here, at the UI edge.
  */
+import { MODEL_KINDS } from "@/flowsheet/models";
+
 export type UnitSet = "SI" | "METRIC" | "ENGLISH";
 export const UNIT_SETS: UnitSet[] = ["SI", "METRIC", "ENGLISH"];
 
@@ -233,13 +235,14 @@ const KIND_BY_NAME: Record<string, Kind> = {
   molar_entropy: "molar_heat_capacity",
   molar_heat_capacity: "molar_heat_capacity",
   viscosity: "viscosity",
+  bundle_width: "length",
 };
 
 /** Kind of a spec, state field or result by its OPD name (unknown names are dimensionless). */
 export function kindOf(name: string): Kind {
   if (name.startsWith("extent_")) return "molar_flow";
   if (name.startsWith("equilibrium_constant_")) return "number";
-  return KIND_BY_NAME[name] ?? "fraction";
+  return KIND_BY_NAME[name] ?? (MODEL_KINDS[name] as Kind | undefined) ?? "fraction";
 }
 
 export function conversion(kind: Kind, set: UnitSet): Conversion {

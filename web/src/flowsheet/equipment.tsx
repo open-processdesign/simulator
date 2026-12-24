@@ -8,6 +8,8 @@
  * pipe stays where it is when the drawing changes; only the depth of the nozzle may differ.
  */
 import type { ReactNode, SVGProps } from "react";
+import { MODEL_DRAWINGS } from "./models";
+import { DRAWINGS } from "./models/drawings";
 
 export type Side = "left" | "right" | "top" | "bottom";
 /** Port side and nozzle point (x, y) in the symbol box. */
@@ -1189,6 +1191,13 @@ export const EQUIPMENT: Record<string, Record<string, Drawing>> = {
   },
   distillation_column: { ...columnFamily("trays"), ...columnFamily("packed"), ...columnFamily("structured") },
 };
+
+for (const [type, drawings] of Object.entries(MODEL_DRAWINGS)) {
+  EQUIPMENT[type] = Object.fromEntries(Object.entries(drawings).map(([subtype, name]) => {
+    const [from, drawing] = name.split(".");
+    return [subtype, drawing ? EQUIPMENT[from][drawing] : DRAWINGS[name]];
+  }));
+}
 
 /** Drawings the unit's own data chooses (heat direction, condenser, reboiler); not offered to the user. */
 const DERIVED = /_(cooling|partial|thermosiphon)$/;

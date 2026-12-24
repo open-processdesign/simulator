@@ -9,6 +9,7 @@
 import { useId, type SVGProps } from "react";
 import { DEFAULT_STYLE, useWorkspace, type SymbolStyle } from "@/state/workspace";
 import type { Category } from "./catalog";
+import { MODEL_FAMILIES } from "./models";
 import {
   EQUIPMENT, FAMILIES, SYMBOL_SIZE,
   type Drawing, type Family, type Form, type Pen, type PortPos,
@@ -51,6 +52,7 @@ const MAIN_FAMILY: Record<string, Family> = {
   valve: "rotating", pump: "rotating", compressor: "rotating", polytropic_compressor: "rotating",
   multistage_compressor: "rotating", expander: "rotating",
   conversion_reactor: "reactor", equilibrium_reactor: "reactor", gibbs_reactor: "reactor", yield_reactor: "reactor", cstr: "reactor", pfr: "reactor",
+  ...MODEL_FAMILIES,
 };
 export const mainFamily = (key: string): Family => MAIN_FAMILY[key.split(".")[0]] ?? "mixing";
 

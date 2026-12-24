@@ -2,6 +2,8 @@
  * Pictures of real equipment (T168), one for every subtype of `equipment.tsx`. They are drawn from
  * our own models with `tools/equipment-pictures`; units that use the same apparatus share a picture.
  */
+import { MODEL_PICTURES } from "./models";
+
 const files = import.meta.glob<string>("./pictures/*.webp", { eager: true, query: "?url", import: "default" });
 
 const storage = { cone_tank: "cone_tank", floating_roof_tank: "floating_roof_tank", sphere: "sphere", bullet: "bullet_tank", gas_cylinders: "gas_cylinders" };
@@ -40,6 +42,7 @@ export const PICTURES: Record<string, Record<string, string>> = {
   yield_reactor: vessel,
   cstr: { stirred: "cstr_closed", jacketed: "cstr_jacketed", coil: "cstr_coil", open_tank: "cstr_open" },
   pfr: { empty_tube: "tube_empty", packed_tube: "tube_packed", multitubular: "tube_bundle", jacketed: "tube_jacketed", coil: "tube_coil" },
+  ...MODEL_PICTURES,
 };
 
 /** Address of the picture of an equipment subtype. */

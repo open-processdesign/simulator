@@ -13,7 +13,7 @@ export type Kind =
   | "length" | "diameter" | "area" | "orifice_area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
   | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "specific_heat" | "viscosity" | "amount" | "energy" | "percent"
   | "money" | "energy_price" | "emission" | "molar_volume" | "permeance" | "loading" | "rate_constant"
-  | "particle_size" | "growth_rate" | "cake_resistance" | "medium_resistance" | "mass_flux" | "nuclei_rate" | "molar_density" | "surface_tension" | "heat_flux" | "specific_energy"
+  | "particle_size" | "growth_rate" | "settling_velocity" | "cake_resistance" | "medium_resistance" | "mass_flux" | "nuclei_rate" | "molar_density" | "surface_tension" | "heat_flux" | "specific_energy"
   | "rate_factor" | "diffusivity" | "reaction_rate" | "henry_volume" | "specific_area";
 
 type Conversion = { unit: string; toDisplay: (si: number) => number; fromDisplay: (v: number) => number; digits: number };
@@ -74,6 +74,7 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   permeance: { SI: scale("nmol/(m²·s·Pa)", 1e9, 4), METRIC: scale("GPU", 1 / 3.34643e-10, 2), ENGLISH: scale("GPU", 1 / 3.34643e-10, 2) },
   loading: { SI: id("mol/kg", 3), METRIC: id("mol/kg", 3), ENGLISH: scale("lbmol/lb", 1e-3, 5) },
   particle_size: { SI: scale("µm", 1e6, 1), METRIC: scale("µm", 1e6, 1), ENGLISH: scale("µm", 1e6, 1) },
+  settling_velocity: { SI: scale("mm/s", 1e3, 4), METRIC: scale("mm/s", 1e3, 4), ENGLISH: scale("ft/min", 196.8503937, 4) },
   growth_rate: { SI: scale("µm/s", 1e6, 4), METRIC: scale("µm/s", 1e6, 4), ENGLISH: scale("µm/s", 1e6, 4) },
   cake_resistance: { SI: scale("10⁹ m/kg", 1e-9, 1), METRIC: scale("10⁹ m/kg", 1e-9, 1), ENGLISH: scale("10⁹ ft/lb", 3.280839895e-9 * LB, 1) },
   medium_resistance: { SI: scale("10⁹/m", 1e-9, 2), METRIC: scale("10⁹/m", 1e-9, 2), ENGLISH: scale("10⁹/ft", 1e-9 / 3.280839895, 2) },

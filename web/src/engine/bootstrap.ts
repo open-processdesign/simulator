@@ -66,6 +66,7 @@ export const TOOLS = [
   "pipe_transient",
   "flow_meter",
   "steam_ejector",
+  "filter_cycle",
 ] as const;
 export type ToolName = (typeof TOOLS)[number];
 const isTool = (name: string): name is ToolName => (TOOLS as readonly string[]).includes(name);

@@ -7,7 +7,7 @@ export type Pair = [en: string, tr: string];
 export type Pairs = { [key: string]: Pair | Pair[] | Pairs };
 type Texts = { [key: string]: unknown };
 
-const isList = (v: unknown): v is Pair[] => Array.isArray(v) && Array.isArray(v[0]);
+const isList = (v: unknown): v is Pair[] => Array.isArray(v) && (v.length === 0 || Array.isArray(v[0]));
 const isPair = (v: unknown): v is Pair | Pair[] => Array.isArray(v);
 
 /** A copy of `base` with the texts of one language added; a text that is already there is never replaced. */

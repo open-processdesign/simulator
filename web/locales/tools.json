@@ -444,6 +444,44 @@
       "ejectors": ["Tested nozzles", "Denenmiş lüleler"],
       "help": ["The first result is the nozzle that needs the least steam. The discharge pressure is the critical one: above it the suction flow collapses.", "İlk sonuç en az buhar isteyen lüledir. Çıkış basıncı kritik basınçtır: üstüne çıkılırsa emiş çöker."],
       "note": ["Chen and Sun, Exp. Therm. Fluid Sci. 15 (1997) 384: three small ejectors, saturated steam, suction 1.0 to 2.35 kPa, standard deviation 6 to 9 %. The size assumes the same proportions as the tested ejectors; ask a maker before you buy one.", "Chen ve Sun, Exp. Therm. Fluid Sci. 15 (1997) 384: üç küçük ejektör, doymuş buhar, 1,0–2,35 kPa emiş, standart sapma %6–9. Boyut, denenen ejektörlerle aynı oranları varsayar; satın almadan önce üreticiye danışın."]
+    },
+    "filter_cycle": {
+      "title": ["Filter cycle and area", "Filtre çevrimi ve alanı"],
+      "intro": ["Area, cycle and cake of the filter in the solved flowsheet, from the resistance of the cake.", "Çözülmüş akış şemasındaki filtrenin alanı, çevrimi ve keki; kekin direncinden."],
+      "mode": ["Filter", "Filtre"],
+      "mode_batch": ["Batch (press, leaf)", "Kesikli (pres, yaprak)"],
+      "mode_drum": ["Rotary drum", "Döner tambur"],
+      "pressure_drop": ["Pressure difference", "Basınç farkı"],
+      "cake_resistance": ["Cake resistance at 1 bar", "1 bar'da kek direnci"],
+      "compressibility": ["Compressibility of the cake", "Kekin sıkışabilirliği"],
+      "medium_resistance": ["Resistance of the cloth", "Bezin direnci"],
+      "cake_porosity": ["Porosity of the cake", "Kekin gözenekliliği"],
+      "basis": ["What is fixed", "Sabit olan"],
+      "basis_time": ["Filtration time", "Süzme süresi"],
+      "basis_area": ["Area of the filter", "Filtre alanı"],
+      "filtration_time": ["Filtration time", "Süzme süresi"],
+      "filter_area": ["Area of each filter", "Her filtrenin alanı"],
+      "filters": ["Filters in turn", "Sırayla çalışan filtre"],
+      "wash_ratio": ["Wash liquid per filtrate", "Yıkama sıvısı / süzüntü"],
+      "wash_rate_share": ["Wash rate over final filtration rate", "Yıkama hızı / son süzme hızı"],
+      "turnaround_time": ["Emptying and cleaning time", "Boşaltma ve temizleme süresi"],
+      "drum_turn_time": ["Time of one turn", "Bir tur süresi"],
+      "submerged_share": ["Submerged share of the drum", "Tamburun batık payı"],
+      "washing_time": ["Washing time", "Yıkama süresi"],
+      "cycle_time": ["Cycle time", "Çevrim süresi"],
+      "filtrate_per_cycle": ["Filtrate per cycle and filter", "Çevrim ve filtre başına süzüntü"],
+      "cake_per_cycle": ["Dry cake per cycle and filter", "Çevrim ve filtre başına kuru kek"],
+      "best_time": ["Filtration time for the smallest filter", "En küçük filtre için süzme süresi"],
+      "least_area": ["Smallest area", "En küçük alan"],
+      "specific_cake_resistance": ["Cake resistance at this pressure", "Bu basınçta kek direnci"],
+      "filtrate_flux": ["Mean filtrate per area", "Alan başına ortalama süzüntü"],
+      "cake_load": ["Dry cake per area", "Alan başına kuru kek"],
+      "medium_share": ["Share of the cloth in the time", "Sürede bezin payı"],
+      "cake_thickness": ["Cake thickness", "Kek kalınlığı"],
+      "filtrate": ["Filtrate", "Süzüntü"],
+      "time": ["Time", "Süre"],
+      "help": ["The split between filtrate and cake stays that of the flowsheet. The cake resistance comes from a filtration test of your slurry. For through-washing in a plate-and-frame press the wash rate is 1/4 of the final rate.", "Süzüntü ve kek arasındaki bölünme akış şemasındaki gibi kalır. Kek direnci, bulamacınızla yapılan süzme deneyinden gelir. Plakalı preste boydan boya yıkamada hız, son hızın 1/4'üdür."],
+      "note": ["Ruth's equation at constant pressure; the liquid that fills the cake at the start and the time to raise the pressure are left out.", "Sabit basınçta Ruth denklemi; başta keki dolduran sıvı ve basıncın yükselme süresi hesaba katılmaz."]
     }
   },
   "issues": {
@@ -556,7 +594,47 @@
     "transient_gas_fast": ["The gas gets fast at the outlet; the inertia that is left out would matter.", "Gaz çıkışta hızlanıyor; ihmal edilen atalet önem kazanır."],
     "ejector_pressures": ["The discharge pressure must be above the suction pressure.", "Çıkış basıncı emme basıncından yüksek olmalı."],
     "ejector_ratio": ["The compression ratio {{ratio}} is outside the measured range, {{low}} to {{high}}. Use several stages or ask a maker.", "Sıkıştırma oranı {{ratio}}, ölçülen {{low}}–{{high}} aralığının dışında. Birkaç kademe kullanın ya da üreticiye danışın."],
-    "ejector_suction_range": ["Measured only for suction pressures of {{low}} to {{high}} kPa.", "Yalnızca {{low}}–{{high}} kPa emme basıncı için ölçülmüştür."]
+    "ejector_suction_range": ["Measured only for suction pressures of {{low}} to {{high}} kPa.", "Yalnızca {{low}}–{{high}} kPa emme basıncı için ölçülmüştür."],
+    "solids_psd": ["The solid \"{{solid}}\" needs a size distribution in its feed.", "\"{{solid}}\" katısının beslemede boyut dağılımı olmalı."],
+    "solids_density": ["The solid \"{{solid}}\" needs a density in its feed.", "\"{{solid}}\" katısının beslemede yoğunluğu olmalı."],
+    "solids_heat": ["The solid \"{{solid}}\" needs a specific heat in its feed.", "\"{{solid}}\" katısının beslemede öz ısısı olmalı."],
+    "solids_carrier_boils": ["{{target}}: the carrier boils or condenses at this pressure, so its temperature does not settle the balance.", "{{target}}: taşıyıcı akışkan bu basınçta kaynıyor ya da yoğuşuyor; denkliği sıcaklığı belirlemiyor."],
+    "solids_no_temperature": ["{{target}}: no temperature closes the energy balance.", "{{target}}: enerji denkliğini kapatan bir sıcaklık yok."],
+    "solids_no_carrier": ["{{target}}: the solids need a flowing fluid here.", "{{target}}: burada katıyı taşıyan bir akışkan gerekir."],
+    "solids_gas_needed": ["{{target}}: the stream has to be all gas.", "{{target}}: akım tümüyle gaz olmalı."],
+    "solids_liquid_needed": ["{{target}}: the stream has to be all liquid.", "{{target}}: akım tümüyle sıvı olmalı."],
+    "solids_carrier_property": ["{{target}}: the property method gives no {{property}} for the carrier.", "{{target}}: özellik yöntemi taşıyıcı için {{property}} vermiyor."],
+    "solids_missing": ["{{target}}: no solids enter. Add them to the feed.", "{{target}}: katı girmiyor. Beslemeye ekleyin."],
+    "solids_too_light": ["{{target}}: \"{{solid}}\" is not denser than the fluid, so it does not settle.", "{{target}}: \"{{solid}}\" akışkandan yoğun değil, çökelmez."],
+    "solids_pressure": ["{{target}}: the pressure drop of {{needed}} bar is more than the feed has.", "{{target}}: {{needed}} bar basınç kaybı beslemenin basıncından fazla."],
+    "solids_liquid_short": ["{{target}}: there is less liquid than the solids are said to hold.", "{{target}}: sıvı, katının tutacağı söylenen miktardan az."],
+    "precipitator_velocity": ["{{target}}: give a migration velocity or its table.", "{{target}}: göç hızını ya da tablosunu verin."],
+    "precipitator_table": ["{{target}}: the table needs different sizes and their migration velocities.", "{{target}}: tabloda farklı boyutlar ve göç hızları olmalı."],
+    "hydrocyclone_overloaded": ["{{target}}: more solid is caught than the underflow can carry. Widen the apex or use more cyclones.", "{{target}}: alt akımın taşıyabileceğinden çok katı tutuluyor. Apeksi genişletin ya da siklon sayısını artırın."],
+    "centrifuge_radii": ["{{target}}: the inner radius has to be smaller than the bowl radius.", "{{target}}: iç yarıçap tambur yarıçapından küçük olmalı."],
+    "thickener_table": ["{{target}}: give settling velocities at different concentrations.", "{{target}}: farklı derişimlerde çökelme hızları verin."],
+    "thickener_table_range": ["{{target}}: the table has no concentration between the feed ({{low}} kg/m³) and the underflow ({{high}} kg/m³).", "{{target}}: tabloda besleme ({{low}} kg/m³) ile alt akım ({{high}} kg/m³) arasında derişim yok."],
+    "thickener_underflow": ["{{target}}: the underflow has to be stronger than the feed ({{feed}} kg/m³).", "{{target}}: alt akım beslemeden ({{feed}} kg/m³) derişik olmalı."],
+    "thickener_too_thick": ["{{target}}: the underflow cannot hold as much as the solid itself ({{high}} kg/m³).", "{{target}}: alt akım katının kendisi ({{high}} kg/m³) kadar derişik olamaz."],
+    "thickener_table_gap": ["{{target}}: the settling table does not cover the range from feed to underflow; the area can be too small.", "{{target}}: çökelme tablosu beslemeden alt akıma kadar olan aralığı kapsamıyor; alan küçük çıkabilir."],
+    "thickener_overloaded": ["{{target}}: the tank is loaded to {{percent}} % of what it can settle; solids will leave with the overflow.", "{{target}}: tank çökeltebileceğinin %{{percent}} kadarıyla yüklü; katı üst akımla kaçar."],
+    "washing_clear_liquid": ["{{target}}: the wash liquid must not carry solids.", "{{target}}: yıkama sıvısı katı taşımamalı."],
+    "crusher_product": ["{{target}}: \"{{solid}}\" is already as fine as the product.", "{{target}}: \"{{solid}}\" zaten ürün kadar ince."],
+    "screen_table": ["{{target}}: the table needs different sizes and shares from 0 to 1.", "{{target}}: tabloda farklı boyutlar ve 0 ile 1 arasında paylar olmalı."],
+    "screen_poor": ["{{target}}: only {{percent}} % of the undersize passes the screen.", "{{target}}: elek altının yalnızca %{{percent}} kadarı geçiyor."],
+    "crystallizer_same": ["{{target}}: choose a solute and a different solvent that are both in the feed.", "{{target}}: beslemede bulunan bir çözünen ve ondan farklı bir çözücü seçin."],
+    "solubility_table": ["{{target}}: give the solubility at one or more temperatures.", "{{target}}: bir ya da daha çok sıcaklıkta çözünürlük verin."],
+    "solubility_range": ["{{target}}: the solubility table covers {{low}} to {{high}} K only.", "{{target}}: çözünürlük tablosu yalnızca {{low}}–{{high}} K aralığını kapsıyor."],
+    "dryer_dusty_gas": ["{{target}}: the drying gas must not carry solids.", "{{target}}: kurutma gazı katı taşımamalı."],
+    "dryer_target": ["{{target}}: the outlet moisture has to be below that of the feed ({{high}} kg/kg).", "{{target}}: çıkış nemi beslemeninkinden ({{high}} kg/kg) düşük olmalı."],
+    "dryer_gas_short": ["{{target}}: the gas cannot take up this moisture: it would be saturated. Use more or hotter gas.", "{{target}}: gaz bu nemi alamaz, doyar. Daha çok ya da daha sıcak gaz kullanın."],
+    "dryer_carrier_gas": ["{{target}}: the drying gas is nearly pure moisture; this model needs a gas that takes it up.", "{{target}}: kurutma gazı neredeyse saf nem; bu model nemi alan bir gaz ister."],
+    "dryer_saturated_gas": ["{{target}}: no saturation temperature was found for the drying gas; it may already be saturated.", "{{target}}: kurutma gazı için doyma sıcaklığı bulunamadı; gaz zaten doymuş olabilir."],
+    "dryer_too_long": ["{{target}}: this length would dry more than all of the moisture.", "{{target}}: bu uzunluk nemin tamamından fazlasını kurutur."],
+    "dryer_too_short": ["{{target}}: this length dries almost nothing.", "{{target}}: bu uzunluk neredeyse hiç kurutmaz."],
+    "filter_cycle_unit": ["Choose a filter of a solved flowsheet that catches solids; its filtrate has to be a flowing liquid.", "Çözülmüş akış şemasından katı tutan bir filtre seçin; süzüntüsü akan bir sıvı olmalı."],
+    "filter_cycle_basis": ["Give either the filtration time or the area.", "Ya süzme süresini ya da alanı verin."],
+    "filter_cycle_small": ["This area is too small for the flow; each filter needs at least {{least}} m².", "Bu alan debi için küçük; her filtre en az {{least}} m² olmalı."]
   },
   "exchanger_types": {
     "label": ["Other exchanger types", "Diğer ısı değiştirici tipleri"],
@@ -727,7 +805,125 @@
       "cavitation_index": ["Cavitation index σ", "Kavitasyon indisi σ"],
       "line_roughness": ["Roughness of the lines", "Hatların pürüzlülüğü"],
       "header_pressure": ["Header pressure", "Kollektör basıncı"],
-      "throttled_pressure": ["Throttled before the header", "Kollektör öncesi kısma"]
+      "throttled_pressure": ["Throttled before the header", "Kollektör öncesi kısma"],
+      "inlet_velocity": ["Inlet velocity", "Giriş hızı"],
+      "cyclone_inlet_velocity": ["Inlet velocity", "Giriş hızı"],
+      "cyclone_diameter": ["Cyclone diameter", "Siklon çapı"],
+      "count": ["Units in parallel", "Paralel ünite sayısı"],
+      "turns": ["Turns of the gas", "Gazın tur sayısı"],
+      "caught_flow": ["Solids caught", "Tutulan katı"],
+      "collection_efficiency": ["Collection efficiency", "Tutma verimi"],
+      "cut_size": ["Cut size (half is caught)", "Kesme boyutu (yarısı tutulur)"],
+      "cloth_velocity": ["Gas-to-cloth velocity", "Kumaştan geçiş hızı"],
+      "cloth_area": ["Cloth area", "Kumaş alanı"],
+      "fabric_drag": ["Drag of the cleaned fabric (Pa·s/m)", "Temizlenmiş kumaşın direnci (Pa·s/m)"],
+      "pulse_pressure": ["Pulse pressure (gauge)", "Darbe basıncı (gösterge)"],
+      "dust_cake_resistance": ["Resistance of the dust cake K₂ (1/s)", "Toz kekinin direnci K₂ (1/s)"],
+      "cleaning_interval": ["Time between cleanings", "Temizlikler arası süre"],
+      "housing_drop": ["Pressure drop of the housing", "Gövdenin basınç kaybı"],
+      "dust_efficiency": ["Collection efficiency", "Tutma verimi"],
+      "filter_area": ["Cloth area", "Kumaş alanı"],
+      "fabric_drop": ["Pressure drop over the bags", "Torbalardaki basınç kaybı"],
+      "dust_load": ["Dust in the gas", "Gazdaki toz"],
+      "dust_per_area": ["Dust on the cloth before cleaning (kg/m²)", "Temizlik öncesi kumaştaki toz (kg/m²)"],
+      "collecting_area": ["Collecting area", "Toplama alanı"],
+      "migration_velocity": ["Effective migration velocity", "Etkin göç hızı"],
+      "plate_area": ["Collecting area", "Toplama alanı"],
+      "specific_collecting_area": ["Specific collecting area (s/m)", "Özgül toplama alanı (s/m)"],
+      "feed_opening": ["Inlet diameter", "Giriş çapı"],
+      "overflow_opening": ["Vortex finder diameter", "Üst akım (girdap bulucu) çapı"],
+      "underflow_opening": ["Apex diameter", "Alt akım (apeks) çapı"],
+      "vortex_height": ["Free vortex height", "Serbest girdap yüksekliği"],
+      "cut_factor": ["Correction of the cut size", "Kesme boyutu düzeltmesi"],
+      "sharpness": ["Sharpness of the cut m", "Kesme keskinliği m"],
+      "liquid_to_underflow": ["Liquid to the underflow", "Alt akıma giden sıvı"],
+      "solids_volume_fraction": ["Solids in the feed by volume", "Beslemedeki katının hacim payı"],
+      "rotation_speed": ["Speed (revolutions per second)", "Devir (saniyede tur)"],
+      "inner_radius": ["Inner radius of the liquid", "Sıvının iç yarıçapı"],
+      "outer_radius": ["Radius of the bowl", "Tambur yarıçapı"],
+      "bowl_length": ["Length of the bowl", "Tambur uzunluğu"],
+      "discs": ["Discs", "Disk sayısı"],
+      "disc_angle": ["Angle of the discs to the axis (rad)", "Disklerin eksene açısı (rad)"],
+      "cake_liquid_ratio": ["Liquid in the cake, kg per kg solid", "Kekteki sıvı, kg/kg katı"],
+      "sigma_area": ["Equivalent settling area Σ", "Eşdeğer çökelme alanı Σ"],
+      "critical_size": ["Smallest size caught whole", "Tamamı tutulan en küçük boyut"],
+      "acceleration_ratio": ["Acceleration over gravity", "Yerçekimine göre ivme"],
+      "residence_time": ["Residence time", "Kalma süresi"],
+      "underflow_concentration": ["Solids in the underflow", "Alt akımdaki katı"],
+      "thickener_diameter": ["Diameter of an existing tank", "Var olan tankın çapı"],
+      "area_factor": ["Safety factor on the area", "Alan için emniyet katsayısı"],
+      "thickener_area": ["Settling area", "Çökelme alanı"],
+      "limiting_concentration": ["Layer that sets the area", "Alanı belirleyen tabaka"],
+      "solids_flux": ["Solids flux", "Katı akısı"],
+      "area_used": ["Share of the tank area used", "Tank alanının kullanılan payı"],
+      "underflow_liquid_ratio": ["Liquid in the underflow, kg per kg solid", "Alt akımdaki sıvı, kg/kg katı"],
+      "washed_out": ["Solute of the feed washed out", "Beslemeden yıkanan çözünen"],
+      "wash_ratio": ["Wash liquid over liquid held", "Yıkama sıvısı / tutulan sıvı"],
+      "product_size": ["80 % of the product is finer than", "Ürünün %80'i şundan ince"],
+      "size_slope": ["Slope of the product distribution", "Ürün dağılımının eğimi"],
+      "work_index": ["Bond work index", "Bond iş indeksi"],
+      "rittinger_constant": ["Rittinger constant (J·m/kg)", "Rittinger sabiti (J·m/kg)"],
+      "kick_constant": ["Kick constant", "Kick sabiti"],
+      "specific_work": ["Energy per mass of solid", "Katı kütlesi başına enerji"],
+      "reduction_ratio": ["Reduction ratio (80 % sizes)", "Küçültme oranı (%80 boyutları)"],
+      "mill_holdup": ["Solids in the mill", "Değirmendeki katı"],
+      "mill_power": ["Power of the mill (empty: Bond)", "Değirmenin gücü (boş: Bond)"],
+      "mill_tanks": ["Mixed zones in series", "Seri karışık bölge sayısı"],
+      "breakage_rate": ["Breakage rate at 1 mm, a_T", "1 mm'de kırılma hızı, a_T"],
+      "breakage_exponent": ["Exponent α of the rate", "Hızın üssü α"],
+      "breakage_peak_size": ["Size µ where the rate falls", "Hızın düştüğü boyut µ"],
+      "breakage_fall": ["Exponent Λ of the fall", "Düşüşün üssü Λ"],
+      "fines_share": ["Share Φ of fines", "İnce payı Φ"],
+      "fines_exponent": ["Exponent γ of the fines", "İncelerin üssü γ"],
+      "coarse_exponent": ["Exponent β of the coarse pieces", "İri parçaların üssü β"],
+      "solids_holdup": ["Solids inside", "İçerideki katı"],
+      "screen_opening": ["Opening", "Elek açıklığı"],
+      "wire_diameter": ["Wire diameter", "Tel çapı"],
+      "chances": ["Chances of a particle to pass", "Tanenin geçme fırsatı"],
+      "screen_cut": ["Cut size", "Kesme boyutu"],
+      "screen_sharpness": ["Sharpness of the cut m", "Kesme keskinliği m"],
+      "liquid_to_oversize": ["Carrier to the oversize", "Elek üstüne giden akışkan"],
+      "oversize_flow": ["Oversize", "Elek üstü"],
+      "undersize_flow": ["Undersize", "Elek altı"],
+      "screen_efficiency": ["Undersize that passes", "Geçen elek altı payı"],
+      "evaporated_share": ["Share of the solvent evaporated", "Buharlaşan çözücü payı"],
+      "hydrate_ratio": ["Molar mass of the hydrate over the anhydrous salt", "Hidratın molar kütlesi / susuz tuzunki"],
+      "growth_rate": ["Growth rate of the crystals", "Kristal büyüme hızı"],
+      "crystal_density": ["Density of the crystals", "Kristal yoğunluğu"],
+      "crystal_heat_capacity": ["Specific heat of the crystals", "Kristallerin öz ısısı"],
+      "crystallisation_heat": ["Heat set free per mass of crystals", "Kristal kütlesi başına açığa çıkan ısı"],
+      "crystal_flow": ["Crystals formed", "Oluşan kristal"],
+      "crystal_yield": ["Yield of the solute", "Çözünenin verimi"],
+      "mean_size": ["Median crystal size", "Medyan kristal boyutu"],
+      "mother_liquor_solubility": ["Solute per solvent in the mother liquor", "Ana çözeltide çözünen/çözücü"],
+      "crystallizer_volume": ["Slurry volume", "Bulamaç hacmi"],
+      "outlet_moisture": ["Outlet moisture, kg per kg dry solid", "Çıkış nemi, kg/kg kuru katı"],
+      "dryer_length": ["Length of the dryer", "Kurutucu uzunluğu"],
+      "gas_mass_velocity": ["Gas mass velocity", "Gazın kütle akısı"],
+      "dryer_diameter": ["Diameter of the dryer", "Kurutucu çapı"],
+      "solid_temperature": ["Outlet temperature of the solid", "Katının çıkış sıcaklığı"],
+      "dryer_heat_loss": ["Heat loss", "Isı kaybı"],
+      "solids_fill": ["Volume filled with solids", "Katıyla dolu hacim payı"],
+      "bulk_density": ["Bulk density of the solids", "Katının yığın yoğunluğu"],
+      "inlet_moisture": ["Inlet moisture, kg per kg dry solid", "Giriş nemi, kg/kg kuru katı"],
+      "saturation_temperature": ["Adiabatic saturation temperature", "Adyabatik doyma sıcaklığı"],
+      "outlet_humidity": ["Outlet humidity, kg per kg dry gas", "Çıkış nemi (gaz), kg/kg kuru gaz"],
+      "transfer_units": ["Transfer units", "Aktarım birimi sayısı"],
+      "volumetric_coefficient": ["Volumetric coefficient U·a (W/(m³·K))", "Hacimsel katsayı U·a (W/(m³·K))"],
+      "film_coefficient": ["Coefficient of gas to surface", "Gazdan yüzeye ısı katsayısı"],
+      "critical_moisture": ["Critical moisture", "Kritik nem"],
+      "equilibrium_moisture": ["Equilibrium moisture", "Denge nemi"],
+      "solids_loading": ["Dry solid per drying surface (kg/m²)", "Kuruma yüzeyi başına kuru katı (kg/m²)"],
+      "drying_surface": ["Drying surface", "Kuruma yüzeyi"],
+      "drying_time": ["Drying time", "Kuruma süresi"],
+      "batch_mass": ["Dry solid per batch", "Parti başına kuru katı"],
+      "turnaround_time": ["Loading and unloading time", "Doldurma ve boşaltma süresi"],
+      "cycle_time": ["Cycle time", "Çevrim süresi"],
+      "chambers": ["Chambers", "Bölme sayısı"],
+      "batches_per_day": ["Batches per day", "Günlük parti"],
+      "wash_stages": ["Stages", "Kademe sayısı"],
+      "equipment_diameter": ["Diameter", "Çap"],
+      "equipment_length": ["Length", "Uzunluk"]
     },
     "ports": {
       "concentrate": ["concentrate", "derişik ürün"],
@@ -743,17 +939,52 @@
       "cold_2": ["cold 2 in", "soğuk 2 giriş"],
       "cold_2_out": ["cold 2 out", "soğuk 2 çıkış"],
       "cold_3": ["cold 3 in", "soğuk 3 giriş"],
-      "cold_3_out": ["cold 3 out", "soğuk 3 çıkış"]
+      "cold_3_out": ["cold 3 out", "soğuk 3 çıkış"],
+      "gas": ["gas", "gaz"],
+      "dust": ["dust", "toz"],
+      "overflow": ["overflow", "üst akım"],
+      "underflow": ["underflow", "alt akım"],
+      "centrate": ["centrate", "berrak sıvı"],
+      "wash_in": ["wash liquid", "yıkama sıvısı"],
+      "oversize": ["oversize", "elek üstü"],
+      "undersize": ["undersize", "elek altı"],
+      "slurry": ["slurry", "bulamaç"],
+      "solid": ["dried solid", "kurutulmuş katı"]
     },
     "groups": {
       "exchanger_target": ["Target (leaves two outlets open)", "Hedef (iki çıkış açık kalır)"],
       "evaporator_target": ["Size or rate", "Boyutlandır ya da değerlendir"],
       "bed_thermal": ["Temperature (none: adiabatic)", "Sıcaklık (hiçbiri: adyabatik)"],
       "temperature": ["Temperature", "Sıcaklık"],
-      "machine_target": ["What is fixed", "Sabit olan"]
+      "machine_target": ["What is fixed", "Sabit olan"],
+      "separator_size": ["Size", "Boyut"],
+      "fabric_target": ["Cleaned fabric", "Temizlenmiş kumaş"],
+      "dust_efficiency": ["Efficiency", "Verim"],
+      "underflow_concentration": ["Underflow", "Alt akım"],
+      "underflow_liquid_ratio": ["Liquid held by the solids", "Katının tuttuğu sıvı"],
+      "product_size": ["Product", "Ürün"],
+      "mill_time": ["Time in the mill", "Değirmendeki süre"],
+      "outlet_moisture": ["Product", "Ürün"],
+      "batch_mass": ["Batch", "Parti"]
     },
     "none_label": {
       "bed_thermal": ["Adiabatic", "Adyabatik"]
+    },
+    "categories": {
+      "solids": ["Solids", "Katılar"]
+    },
+    "psd": {
+      "label": ["Particle sizes", "Tane boyutları"],
+      "none": ["not given", "verilmedi"],
+      "invalid": ["Not used yet: sizes must differ, shares must rise with the size, and the last one must be 100 % (1).", "Henüz kullanılmıyor: boyutlar farklı olmalı, paylar boyutla artmalı ve sonuncusu %100 (1) olmalı."],
+      "curve": ["Or fill from", "Ya da şundan doldur"],
+      "lognormal": ["Log-normal", "Log-normal"],
+      "rrsb": ["Rosin–Rammler", "Rosin–Rammler"],
+      "middle_lognormal": ["Median", "Medyan"],
+      "middle_rrsb": ["63.2 % size", "%63,2 boyutu"],
+      "spread_lognormal": ["Spread σg", "Yayılma σg"],
+      "spread_rrsb": ["Slope n", "Eğim n"],
+      "fill": ["Fill in", "Doldur"]
     }
   },
   "units": {
@@ -767,7 +998,21 @@
     "rated_pump": ["Pump with curve", "Eğrili pompa"],
     "rated_compressor": ["Compressor with map", "Haritalı kompresör"],
     "rated_valve": ["Control valve (Kv)", "Kontrol vanası (Kv)"],
-    "line_manifold": ["Header with lines", "Hatlı kollektör"]
+    "line_manifold": ["Header with lines", "Hatlı kollektör"],
+    "gas_cyclone": ["Cyclone", "Siklon"],
+    "bag_filter": ["Bag filter", "Torbalı filtre"],
+    "electrostatic_precipitator": ["Electrostatic precipitator", "Elektrostatik çöktürücü"],
+    "hydrocyclone": ["Hydrocyclone", "Hidrosiklon"],
+    "sedimenting_centrifuge": ["Centrifuge", "Santrifüj"],
+    "thickener": ["Thickener", "Koyulaştırıcı"],
+    "washing_thickeners": ["Washing thickeners", "Yıkama koyulaştırıcıları"],
+    "crusher": ["Crusher", "Kırıcı"],
+    "ball_mill": ["Ball mill", "Bilyalı değirmen"],
+    "screen": ["Screen", "Elek"],
+    "solution_crystallizer": ["Crystalliser", "Kristalizatör"],
+    "rotary_dryer": ["Rotary dryer", "Döner kurutucu"],
+    "tunnel_dryer": ["Tunnel dryer", "Tünel kurutucu"],
+    "batch_dryer": ["Batch dryer", "Kesikli kurutucu"]
   },
   "symbols": {
     "fired_heater": {
@@ -803,6 +1048,48 @@
     },
     "line_manifold": {
       "header": ["Header", "Kollektör"]
+    },
+    "gas_cyclone": {
+      "cyclone": ["Cyclone", "Siklon"]
+    },
+    "bag_filter": {
+      "bags": ["Bags", "Torbalar"]
+    },
+    "electrostatic_precipitator": {
+      "plates": ["Plates and wires", "Plaka ve teller"]
+    },
+    "hydrocyclone": {
+      "hydrocyclone": ["Hydrocyclone", "Hidrosiklon"]
+    },
+    "sedimenting_centrifuge": {
+      "bowl": ["Bowl", "Tambur"]
+    },
+    "thickener": {
+      "thickener": ["Thickener", "Koyulaştırıcı"]
+    },
+    "washing_thickeners": {
+      "train": ["Three in series", "Üçü seri"]
+    },
+    "crusher": {
+      "jaws": ["Rolls", "Merdaneler"]
+    },
+    "ball_mill": {
+      "drum": ["Drum", "Tambur"]
+    },
+    "screen": {
+      "deck": ["Deck", "Elek tablası"]
+    },
+    "solution_crystallizer": {
+      "mixed": ["Mixed vessel", "Karışık kap"]
+    },
+    "rotary_dryer": {
+      "drum": ["Drum", "Tambur"]
+    },
+    "tunnel_dryer": {
+      "belt": ["Belt", "Bant"]
+    },
+    "batch_dryer": {
+      "trays": ["Trays", "Tepsiler"]
     }
   },
   "unit_models": {
@@ -829,7 +1116,21 @@
       "rated_pump": ["The curve holds for one speed. Give a speed ratio to get the pressure, or the outlet pressure to get the speed. Nothing is extrapolated beyond the points. The curve is that of water: there is no correction for viscous liquids.", "Eğri tek bir devir içindir. Basıncı bulmak için devir oranını, devri bulmak için çıkış basıncını verin. Noktaların dışına çıkılmaz. Eğri su içindir: ağdalı sıvılar için düzeltme yoktur."],
       "rated_compressor": ["Every speed needs at least three points; the first is the surge limit, the last the choke limit. Enter the gas of the map if it was measured with another inlet gas. Below surge the unit recycles cooled gas and its power rises.", "Her devir için en az üç nokta gerekir; ilki surge, sonuncusu choke sınırıdır. Harita başka bir giriş gazıyla ölçüldüyse o gazı girin. Surge altında ünite soğutulmuş gazı geri döndürür ve gücü artar."],
       "rated_valve": ["Give the opening to get the outlet pressure, or the pressure to get the opening. F_L, F_d and x_T come from the maker; the usual values are those of a globe valve. Without a pipe diameter the pipe is as wide as the valve.", "Çıkış basıncı için açıklığı, açıklık için basıncı verin. F_L, F_d ve x_T üreticiden alınır; hazır değerler bir glob vananındır. Boru çapı girilmezse boru vana kadar geniş sayılır."],
-      "line_manifold": ["Every connected outlet needs the pressure at its end, a length and a diameter. The flows follow from the pressures. The feed must have at least the header pressure; the rest is throttled.", "Bağlı her çıkış için ucundaki basınç, uzunluk ve çap gerekir. Debiler basınçlardan bulunur. Besleme en az kollektör basıncında olmalı; fazlası kısılır."]
+      "line_manifold": ["Every connected outlet needs the pressure at its end, a length and a diameter. The flows follow from the pressures. The feed must have at least the header pressure; the rest is throttled.", "Bağlı her çıkış için ucundaki basınç, uzunluk ve çap gerekir. Debiler basınçlardan bulunur. Besleme en az kollektör basıncında olmalı; fazlası kısılır."],
+      "gas_cyclone": ["Lapple's standard proportions. Empty fields: 18 m/s at the inlet, 1 cyclone, 6 turns. The solids need a density and a size distribution.", "Lapple'ın standart oranları. Boş alanlar: girişte 18 m/s, 1 siklon, 6 tur. Katının yoğunluğu ve boyut dağılımı gerekir."],
+      "bag_filter": ["The fabric's drag is measured, or for pulse-jet bags follows from the pulse pressure (EPA manual). The efficiency you give holds for every size.", "Kumaş direnci ölçülür ya da darbeli torbalarda darbe basıncından bulunur (EPA kılavuzu). Verdiğiniz verim her boyut için geçerlidir."],
+      "electrostatic_precipitator": ["Give one effective migration velocity or a table by size. It has to include sneakage and dust knocked loose.", "Tek bir etkin göç hızı ya da boyuta göre tablo verin. Kaçak gazı ve yeniden savrulan tozu da içermelidir."],
+      "hydrocyclone": ["Plitt's equations, for solids in water or a liquid as thin as water. A correction from your own test can be entered (empty: 1).", "Plitt denklemleri; sudaki ya da su kadar akıcı sıvıdaki katılar için. Kendi denemenizden bir düzeltme girilebilir (boş: 1)."],
+      "sedimenting_centrifuge": ["Free settling by Stokes' law. The power is that of the streams alone; friction with the air and bearings come on top.", "Stokes yasasıyla serbest çökelme. Güç yalnızca akımlar içindir; hava sürtünmesi ve yataklar ayrıca eklenir."],
+      "thickener": ["The table comes from batch settling tests with your slurry; the example is a published calcium carbonate. Empty safety factor: 1.", "Tablo, kendi bulamacınızla yapılan kesikli çökelme deneylerinden gelir; örnek yayımlanmış bir kalsiyum karbonattır. Emniyet katsayısı boşsa 1."],
+      "washing_thickeners": ["Empty: 3 stages. Every stage is mixed; nothing sticks to the solid.", "Boşsa 3 kademe. Her kademe karışıktır; katıya bir şey tutunmaz."],
+      "crusher": ["The size distribution of the product is assumed: a straight line on logarithmic axes through the 80 % size (empty slope: 0.5).", "Ürünün boyut dağılımı varsayımdır: logaritmik eksenlerde %80 boyutundan geçen bir doğru (eğim boşsa 0,5)."],
+      "ball_mill": ["Empty breakage fields take the values of one laboratory mill and mineral (KONA Powder and Particle Journal 34, 2017, CC BY 4.0). For a design, enter your own test.", "Boş kırılma alanları tek bir laboratuvar değirmeni ve mineralinin değerlerini alır (KONA Powder and Particle Journal 34, 2017, CC BY 4.0). Tasarım için kendi denemenizi girin."],
+      "screen": ["With opening and wire, the chance to pass comes from geometry alone. Empty carrier: divided like the solids; 50 chances; sharpness 3.", "Açıklık ve telle geçme olasılığı yalnızca geometriden gelir. Akışkan boşsa katı gibi bölünür; 50 fırsat; keskinlik 3."],
+      "solution_crystallizer": ["The solubility is yours; the example is urea in water. Without a heat of crystallisation no duty is given.", "Çözünürlük sizden gelir; örnek sudaki üredir. Kristalleşme ısısı verilmezse ısı yükü hesaplanmaz."],
+      "rotary_dryer": ["The wet solid is a feed of liquid moisture with the dry solid in it. Empty outlet temperature: that of adiabatic saturation. Heating of the solid has no zone of its own.", "Yaş katı, içinde kuru katı bulunan sıvı nem beslemesidir. Çıkış sıcaklığı boşsa adyabatik doyma sıcaklığı alınır. Katının ısınması ayrı bölge değildir."],
+      "tunnel_dryer": ["The wet solid is a feed of liquid moisture with the dry solid in it. Critical moisture and coefficient come from a drying test.", "Yaş katı, içinde kuru katı bulunan sıvı nem beslemesidir. Kritik nem ve ısı katsayısı kurutma deneyinden gelir."],
+      "batch_dryer": ["The streams are averages over a cycle. The gas reaches all trays at its inlet state.", "Akımlar bir çevrimin ortalamasıdır. Gaz bütün tepsilere giriş koşulunda ulaşır."]
     },
     "transfer": ["Film and pore resistance", "Film ve gözenek direnci"],
     "transfer_none": ["None", "Yok"],
@@ -846,11 +1147,39 @@
       "efficiency": ["Efficiency", "Verim"],
       "npsh": ["NPSH required", "Gerekli NPSH"],
       "speed": ["Speed", "Devir"],
-      "polytropic_head": ["Polytropic head", "Politropik yük"]
+      "polytropic_head": ["Polytropic head", "Politropik yük"],
+      "size": ["Size", "Boyut"],
+      "passing": ["Finer than this size", "Bu boyuttan ince"],
+      "velocity": ["Velocity", "Hız"],
+      "concentration": ["Concentration", "Derişim"],
+      "share": ["Share", "Pay"],
+      "temperature": ["Temperature", "Sıcaklık"],
+      "solubility": ["Solubility", "Çözünürlük"]
     },
     "characteristic": ["Characteristic", "Karakteristik"],
     "characteristic_equal_percentage": ["Equal percentage", "Eşit yüzdeli"],
-    "characteristic_linear": ["Linear", "Doğrusal"]
+    "characteristic_linear": ["Linear", "Doğrusal"],
+    "migration": ["Migration velocity by size (instead of one value)", "Boyuta göre göç hızı (tek değer yerine)"],
+    "settling": ["Settling velocity by concentration", "Derişime göre çökelme hızı"],
+    "partition": ["Share that stays on the screen", "Elek üstünde kalan pay"],
+    "solubility": ["Solubility, kg per kg solvent", "Çözünürlük, kg/kg çözücü"],
+    "solute": ["Solute", "Çözünen"],
+    "crystal_solvent": ["Solvent", "Çözücü"],
+    "moisture": ["Moisture", "Nem"],
+    "bowl": ["Bowl", "Tambur"],
+    "bowl_tubular": ["Tubular", "Borulu"],
+    "bowl_disc": ["Discs", "Diskli"],
+    "law": ["Energy law", "Enerji yasası"],
+    "law_bond": ["Bond", "Bond"],
+    "law_rittinger": ["Rittinger", "Rittinger"],
+    "law_kick": ["Kick", "Kick"],
+    "screen_model": ["Model", "Model"],
+    "screen_model_opening": ["Opening and wire", "Açıklık ve tel"],
+    "screen_model_cut_size": ["Cut size", "Kesme boyutu"],
+    "screen_model_table": ["Measured table", "Ölçülmüş tablo"],
+    "gas_direction": ["Gas", "Gaz"],
+    "gas_direction_counter": ["Against the solid", "Katıya karşı"],
+    "gas_direction_along": ["With the solid", "Katıyla aynı yönde"]
   },
   "hints": {
     "units": {
@@ -908,7 +1237,87 @@
         "define": ["Joins feeds in a header and shares the flow among lines to given pressures.", "Beslemeleri bir kollektörde birleştirir ve debiyi basıncı bilinen hatlar arasında paylaştırır."],
         "ranges": [["Liquid lines: about 1 to 3 m/s", "Sıvı hatları: yaklaşık 1–3 m/s"]],
         "mistakes": [["Setting the shares by hand in a splitter although the pressures already fix them", "Paylar basınçlarla belliyken bunları ayırıcıda elle vermek"]]
+      },
+      "gas_cyclone": {
+        "define": ["Takes dust out of a gas. Give the inlet velocity to size it, or its diameter to rate it.", "Gazdan tozu ayırır. Boyutlandırmak için giriş hızını, değerlendirmek için çapını verin."],
+        "ranges": [["Published example: a collector takes 73.5 % of a dust of which 60 % is finer than 20 µm", "Yayımlanmış örnek: %60'ı 20 µm'den ince bir tozun %73,5'i tutulur"]],
+        "mistakes": [["Dust without a size distribution: the efficiency depends on it", "Boyut dağılımı olmayan toz: verim ona bağlıdır"]]
+      },
+      "bag_filter": {
+        "define": ["Takes dust out of a gas with cloth bags; the pressure drop grows until the bags are cleaned.", "Tozu kumaş torbalarla ayırır; basınç kaybı torbalar temizlenene kadar artar."],
+        "ranges": [["EPA's example: 0.024 m/s through the cloth and 0.83 kPa over the bags", "EPA örneği: kumaştan 0,024 m/s ve torbalarda 0,83 kPa"]],
+        "mistakes": [["A resistance of the dust cake taken from another dust", "Başka bir tozdan alınmış kek direnci"]]
+      },
+      "electrostatic_precipitator": {
+        "define": ["Charges the dust and pulls it to plates. Give the efficiency to size it, or the area to rate it.", "Tozu yükleyip plakalara çeker. Boyutlandırmak için verimi, değerlendirmek için alanı verin."],
+        "ranges": [["EPA's example: 99.9 % at 0.16 m/s takes 43 s/m", "EPA örneği: 0,16 m/s ile %99,9 verim 43 s/m ister"]],
+        "mistakes": [["A migration velocity from theory instead of measured plants: it is too high", "Ölçülen tesisler yerine kuramdan alınan göç hızı: fazla yüksek çıkar"]]
+      },
+      "hydrocyclone": {
+        "define": ["Sorts particles in a liquid by size. The openings fix the pressure drop, the cut and the flow split.", "Sıvıdaki taneleri boyuta göre ayırır. Açıklıklar basınç kaybını, kesmeyi ve debi bölünmesini belirler."],
+        "ranges": [],
+        "mistakes": [["Too much solid for the apex opening: the underflow cannot carry it", "Apeks açıklığına göre fazla katı: alt akım taşıyamaz"]]
+      },
+      "sedimenting_centrifuge": {
+        "define": ["Settles fine particles out of a liquid by spinning it. Give the bowl, its speed and the liquid left in the cake.", "Sıvıyı döndürerek ince taneleri çöktürür. Tamburu, devrini ve kekte kalan sıvıyı verin."],
+        "ranges": [],
+        "mistakes": [["The whole bowl radius as liquid depth", "Sıvı derinliği olarak tüm tambur yarıçapı"]]
+      },
+      "thickener": {
+        "define": ["Settles a slurry to a wanted strength. The area comes from settling tests at several concentrations.", "Bulamacı istenen derişime çöktürür. Alan, birkaç derişimdeki çökelme deneylerinden bulunur."],
+        "ranges": [["Published examples: 31 and 202 m² for 1.3 and 6.7 kg/s of solids", "Yayımlanmış örnekler: 1,3 ve 6,7 kg/s katı için 31 ve 202 m²"]],
+        "mistakes": [["A table that stops far below the underflow concentration", "Alt akım derişiminin çok altında biten tablo"]]
+      },
+      "washing_thickeners": {
+        "define": ["Washes a solute out of solids with liquid that flows against them through several stages.", "Çözüneni, katıya karşı akan sıvıyla birkaç kademede yıkar."],
+        "ranges": [],
+        "mistakes": [["Wash liquid weaker than expected because the solids hold more liquid", "Katı daha çok sıvı tuttuğu için beklenenden az yıkama"]]
+      },
+      "crusher": {
+        "define": ["Breaks solids to a product size; the power follows from an energy law.", "Katıyı ürün boyutuna kırar; güç bir enerji yasasından bulunur."],
+        "ranges": [["Published work index of an iron ore: 12.68 kWh per short ton (50 kJ/kg)", "Bir demir cevherinin yayımlanmış iş indeksi: kısa ton başına 12,68 kWh (50 kJ/kg)"]],
+        "mistakes": [["A constant fitted for coarse crushing used for fine grinding", "Kaba kırma için bulunmuş sabiti ince öğütmede kullanmak"]]
+      },
+      "ball_mill": {
+        "define": ["Grinds by size classes. Give the time in the mill or the solids it holds, and the work index.", "Boyut sınıflarıyla öğütür. Değirmendeki süreyi ya da içindeki katıyı ve iş indeksini verin."],
+        "ranges": [],
+        "mistakes": [["The default breakage values taken as those of your ore", "Varsayılan kırılma değerlerini kendi cevherinizinki sanmak"]]
+      },
+      "screen": {
+        "define": ["Splits solids by size, from the opening and wire, from a cut size or from a measured table.", "Katıyı boyuta göre ayırır: açıklık ve telden, kesme boyutundan ya da ölçülmüş tablodan."],
+        "ranges": [],
+        "mistakes": [["Size limits of the feed too coarse to see the cut", "Beslemenin boyut sınıfları kesmeyi göremeyecek kadar geniş"]]
+      },
+      "solution_crystallizer": {
+        "define": ["Crystallises a solute by cooling or evaporation. Give the temperature, the solubility and the growth rate.", "Çözüneni soğutarak ya da buharlaştırarak kristallendirir. Sıcaklığı, çözünürlüğü ve büyüme hızını verin."],
+        "ranges": [],
+        "mistakes": [["Solubility per solution entered instead of per solvent", "Çözücü yerine çözelti başına çözünürlük girmek"]]
+      },
+      "rotary_dryer": {
+        "define": ["Dries a solid in a turning drum with hot gas against it. Give the outlet moisture to size it, or its length to rate it.", "Katıyı dönen tamburda, karşıdan gelen sıcak gazla kurutur. Boyutlandırmak için çıkış nemini, değerlendirmek için uzunluğunu verin."],
+        "ranges": [["NPTEL's example: 1.5 transfer units, U·a 115 W/(m³·K)", "NPTEL örneği: 1,5 aktarım birimi, U·a 115 W/(m³·K)"]],
+        "mistakes": [["Too little gas: it is saturated before the solid is dry", "Az gaz: katı kurumadan gaz doyar"]]
+      },
+      "tunnel_dryer": {
+        "define": ["Dries a layer on a belt or on cars, with constant and falling rate.", "Bant ya da araba üstündeki katmanı sabit ve azalan hızla kurutur."],
+        "ranges": [],
+        "mistakes": [["An outlet moisture below the equilibrium moisture of the gas", "Gazın denge neminden düşük çıkış nemi"]]
+      },
+      "batch_dryer": {
+        "define": ["Dries batches on trays; the flowsheet sees the average flows, the results give cycle, chambers and inventory.", "Partileri tepsilerde kurutur; akış şeması ortalama debileri görür, sonuçlar çevrimi, bölmeleri ve stoku verir."],
+        "ranges": [["Published example: 1.51 kg/(m²·h) in the constant-rate period", "Yayımlanmış örnek: sabit hız döneminde 1,51 kg/(m²·sa)"]],
+        "mistakes": [["Forgetting the time to load and unload", "Doldurma ve boşaltma süresini unutmak"]]
       }
+    },
+    "refs": {
+      "coulson": ["Coulson and Richardson, Chemical Engineering, vol. 2", "Coulson ve Richardson, Chemical Engineering, cilt 2"],
+      "epa": ["US EPA, Air Pollution Control Cost Manual, 6th ed.", "ABD EPA, Air Pollution Control Cost Manual, 6. baskı"],
+      "nptel": ["NPTEL, Mass Transfer Operations, design of dryers", "NPTEL, Mass Transfer Operations, kurutucu tasarımı"]
     }
+  },
+  "properties": {
+    "solid_d10": ["10 % finer than", "%10'u şundan ince"],
+    "solid_d50": ["50 % finer than", "%50'si şundan ince"],
+    "solid_d90": ["90 % finer than", "%90'ı şundan ince"]
   }
 }

@@ -1,4 +1,5 @@
 import type { Component, Quantity, StreamResult } from "@/opd/types";
+import { passingSize } from "@/flowsheet/particleSizes";
 
 /** Derived stream properties in table order (T140), shared by the stream table, CSV and report. */
 export const STREAM_PROPERTIES = [
@@ -31,6 +32,9 @@ export function propertyRows(streams: Record<string, StreamResult>, components: 
   rows.push(...solids.map((name) => ({ key: "solid_flow", quantity: "mass_flow", component: { id: name, name },
     // A solved stream without the solid carries none of it.
     value: (id: string) => (streams[id] ? streams[id].solids?.[name]?.mass_flow ?? 0 : undefined) })));
+  rows.push(...solids.filter((name) => all.some((s) => s.solids?.[name]?.psd)).flatMap((name) => [0.1, 0.5, 0.9].map((share) => ({
+    key: `solid_d${100 * share}`, quantity: "mean_size", component: { id: name, name },
+    value: (id: string) => { const psd = streams[id]?.solids?.[name]?.psd; return psd && passingSize(psd, share); } }))));
   if (!all.some((s) => s.mass_fractions)) return rows;
   return [...rows, ...components.map((c) => ({
     key: "mass_fraction", quantity: null, component: c, value: (id: string) => streams[id]?.mass_fractions?.[c.id] }))];

@@ -225,4 +225,5 @@ export const CATEGORY_COLOR: Record<Category, string> = {
   heat: "var(--opd-cat-heat)",
   pressure: "var(--opd-cat-pressure)",
   reaction: "var(--opd-cat-reaction)",
+  solids: "var(--opd-cat-separation)",
 };

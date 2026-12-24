@@ -990,3 +990,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 ## D502 — Flowsheet units described as data (Claude, Duet; T431)
 
 A new flowsheet unit is a description in `engine/opd_engine/unit_models` (ports, specifications with unit and range, options, solver) and its counterpart in `web/src/flowsheet/models` (settings, result kinds, drawing, hints). One check and one settings panel serve all of them; a test compares both descriptions through `engine/tests/data/unit_models.json` and solves an example of every unit, with its balances. The older units keep their own code. Fuel, air and flue gas of the fired heater, and the steam of the evaporator, are results and not streams, because the flowsheet's component list is that of the process.
+
+## D503 — Solids that change on their way (Claude, Duet; T433)
+
+A flowsheet with a unit that sorts, makes, grinds or dries particles carries its solids along with the fluid, unit by unit, because these units need the solved fluid. Other flowsheets, and the DWSIM adapter, keep the linear routing of T159B2. In a recycle the fluid converges first; then the solids of every size class are repeated until they stop changing, up to 1000 passes.
+
+A size distribution is a list of class limits with the mass finer than each. Units take a class at the geometric mean of its limits, the finest at half its limit. Classes are never merged, so the mass of each is conserved. A moist solid is a dry solid and the liquid of its stream. Crystals are a new solid named after the solute; the component balance counts the solute as consumed.

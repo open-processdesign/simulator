@@ -22,7 +22,8 @@ class StudyError(ValueError):
 
 #: Totals that a study can observe: module -> its results.
 _PLANT = {"utilities": ("annual_cost", "annual_co2"),
-          "equipment": ("purchase_cost", "bare_module_cost", "total_module_cost", "grassroots_cost")}
+          "equipment": ("purchase_cost", "bare_module_cost", "total_module_cost", "grassroots_cost"),
+          "economics": ("annualised_cost",)}
 
 
 class StudyRunner:
@@ -166,10 +167,19 @@ class StudyRunner:
                 raise
             return self._input(result.document, variable)["value"]
 
-    @staticmethod
-    def _plant(result: SimulationResult, variable: StudyVariable) -> dict:
+    @classmethod
+    def _plant(cls, result: SimulationResult, variable: StudyVariable) -> dict:
         from .. import costing, utilities
 
+        if variable.id == "economics":  # yearly utilities and the capital recovered in equal yearly amounts (T509)
+            from ..calc.operating_cost import capital_recovery
+
+            given = result.document.get("economics") or {}
+            rate, years = given.get("discount_rate"), given.get("operating_years")
+            if rate is None or not years or not 0 <= rate <= 1 or not 0 < years <= 100:
+                raise StudyError("the annualised cost needs the discount rate and the operating years of the economics inputs")
+            parts = [cls._plant(result, StudyVariable(kind="plant", id=i, field=f))["value"] for i, f in (("utilities", "annual_cost"), ("equipment", "total_module_cost"))]
+            return {"value": parts[0] + parts[1] * capital_recovery(rate, years), "unit": "USD"}
         if variable.id == "utilities":
             totals = utilities.utilities(result.document, {})
         else:

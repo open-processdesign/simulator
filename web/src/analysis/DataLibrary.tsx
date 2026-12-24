@@ -18,7 +18,7 @@ const SETS: Set[] = ["kinetics_library", "catalyst_data", "fouling", "material_p
 /** Regions and years with emission factors; the engine refuses any other pair. */
 const REGIONS = { US: [2025], UK: [2023] } as Record<string, number[]>;
 const GRID_REGIONS = ["AKGD", "AKMS", "AZNM", "CAMX", "ERCT", "FRCC", "HIMS", "HIOA", "MROE", "MROW", "NEWE", "NWPP", "NYCW", "NYLI", "NYUP", "PRMS", "RFCE", "RFCM", "RFCW", "RMPA", "SPNO", "SPSO", "SRMV", "SRMW", "SRSO", "SRTV", "SRVC"];
-const COSTS = ["blast_gate_damper", "circular_canopy_hood", "duct_elbow", "high_energy_venturi", "low_energy_venturi", "manual_butterfly_damper", "manual_louvered_damper", "packaged_jet_venturi",
+const COSTS = ["blast_gate_damper", "circular_canopy_hood", "duct_elbow", "high_energy_venturi", "low_energy_venturi", "manual_butterfly_damper", "manual_louvered_damper", "packaged_jet_venturi", "packed_tower_absorber",
   "pneumatic_butterfly_damper", "push_pull_hood", "rectangular_canopy_hood", "side_draft_hood", "slotted_backdraft_hood"];
 const SIZE_KIND: Record<string, string> = { "m3/s": "volumetric_flow", m: "length", m2: "area" };
 /** Gases with measured diffusion in helium. */

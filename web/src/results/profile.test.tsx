@@ -39,6 +39,16 @@ describe("stage profiles", () => {
     expect(within(rows[1]).getAllByRole("cell").map((c) => c.textContent)).toEqual(["1", "80.00", "36.000", "0.000", "0.9000", "0.1000"]);
   });
 
+  it("shows the temperatures of vapour, liquid and interface of a rate-based column", async () => {
+    const user = userEvent.setup();
+    const rates = { ...profile, series: { ...profile.series, vapor_temperature: { unit: "K", values: [354.15, 364.15, 374.15] }, interface_temperature: { unit: "K", values: [353.65, 363.65, 373.65] } } };
+    renderWithApp(<UnitSetProvider initial="METRIC"><ProfileCharts unitId="C-1" profile={rates} doc={doc} /></UnitSetProvider>, doc);
+    const region = screen.getByRole("region", { name: "Profiles of C-1" });
+    expect(within(region).getAllByText("Interface").length).toBeGreaterThanOrEqual(1);
+    await user.click(within(region).getByRole("button", { name: "Show table" }));
+    expect(within(within(region).getAllByRole("row")[1]).getAllByRole("cell").slice(1, 4).map((c) => c.textContent)).toEqual(["80.00", "81.00", "80.50"]);
+  });
+
   it("draws heat-exchanger T–Q curves with ΔT in the table", async () => {
     const user = userEvent.setup();
     const heat = {

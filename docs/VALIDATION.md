@@ -16,6 +16,14 @@ The cases with an independent published reference are data files in [`validation
 - **HDA plant, streams 17 and 25 (2 values).** Dissolved hydrogen and methane, see below.
 - **DME plant, streams 7 and 8 (3 values).** Estimated binary parameters, see below.
 
+Ten later cases (T315C, 105 values) cover gas density and speed of sound with GERG-2008, smooth pipes, gas diffusion, melting curves, a cooling tower, a water target, vessel thickness and pump cost. 12 values lie outside their limits:
+
+- **Smooth pipe (4 values).** The Prandtl–Colebrook equation is 2 to 4 % below the Princeton measurements above Re = 10⁶; the laminar point of the Oregon data lies 6 % above the exact solution.
+- **Diffusion in helium (5 values).** Fuller's method for krypton, and for nitrogen at 77 K.
+- **Carbon dioxide with methane (1 value).** Close to the critical region, where the density is very sensitive.
+- **Naphthalene with 1,4-dichlorobenzene (1 value).** The melting curve assumes an ideal liquid.
+- **Cooling tower (1 value).** The printed Merkel number looks like a misprint.
+
 The tables below also list checks that are not in the Validation Center, such as balances and exact solutions. Numbers in them were noted when each check was written; the Validation Center shows today's.
 
 ## Thermodynamics

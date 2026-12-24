@@ -157,3 +157,15 @@ def test_tool_tables_and_bad_input(solved):
         assert not r["ok"] and r["issues"][0]["code"] == code
     unsolved = copy.deepcopy(flash_doc())
     assert run_piping(unsolved, {"type": "line", "stream": "S1", "length": 10.0, "diameter": 0.05})["issues"][0]["code"] == "safety_need_results"
+
+
+def test_smooth_pipe_is_accepted():
+    # Prandtl's equation for smooth pipes: 1/sqrt(f) = 2 log10(Re sqrt(f)) - 0.8.
+    doc = {"name": "t", "components": WATER, "thermo": {"package": "PR"}, "units": [], "streams": [], "results": {
+        "converged": True, "streams": {"S1": {"temperature": q(298.15, "K"), "pressure": q(1e6, "Pa"), "vapor_fraction": q(0, "1"),
+                                             "mass_flow": q(200.0, "kg/s"), "mole_fractions": {"water": 1}}}}}
+    request = {"stream": "S1", "length": 10, "diameter": 0.5, "roughness": 0}
+    values = run_piping(doc, request)["values"]
+    f = values["darcy_factor"]["value"]
+    assert 1 / math.sqrt(f) == pytest.approx(2 * math.log10(values["reynolds"]["value"] * math.sqrt(f)) - 0.8, rel=2e-3)
+    assert not run_piping(doc, {**request, "roughness": -1e-5})["ok"]

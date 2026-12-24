@@ -155,3 +155,16 @@ def test_bad_input_is_named(feed):
 def test_json_is_strict(feed):
     text = compressor_map_json(json.dumps(feed), json.dumps({"type": "rate", "stream": "S1", "speed": 10000.0, "lines": LINES}))
     assert json.loads(text, parse_constant=lambda c: pytest.fail(c))["ok"]
+
+
+def test_ecalc_map():
+    from opd_engine.runtime import compressor_catalog_json
+
+    record = json.loads(compressor_catalog_json())["ecalc-advanced"]
+    table = CompressorMap(record["lines"])
+    assert list(table.speeds) == record["speed_range"]
+    lo, hi = table.lines
+    assert lo.surge == 3000/3600
+    assert hi.choke == 6500/3600
+    assert lo.head(3500/3600) == pytest.approx(8000*9.80665)
+    assert hi.efficiency(5000/3600) == pytest.approx(.74)

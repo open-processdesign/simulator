@@ -882,9 +882,36 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Components are matched by CAS number, else by id and name; missing ones are added. Binary parameters are not brought in, because they belong to the property method of the process.
 - A block put into a process is a copy. Changing the saved block later does not change processes that use it.
 
+**D251 · 2026-12-24 · Ten more benchmark cases, and where the engine stands beside them (T315C).** GERG-2008 (two densities, speed of sound), smooth pipes, gas diffusion, melting curves, cooling tower, water target, vessel thickness and pump cost. Every source was opened; none of the values was used to fit the engine. — accepted
+- Limits: 1 % for gases, the uncertainty of the experiment for pipes (2 and 4 %), 5 % for diffusion, 3 K for melting curves (what the uncertainty of the heat of fusion alone gives), 4 % for the Merkel number, 3 % for costs, 2 % for wall thickness.
+- Gaps are shown with their cause. One points at the source: a Merkel number of 2.293 that looks like 2.923 with two digits exchanged.
+- Left out, with the reason in the case: the 1,2-dichlorobenzene system (a third solid phase, which the model excludes) and two diffusion points that cannot be read without doubt.
+- Cases call the functions through JSON, exactly as the app does. A run may bring its own document.
+- The smooth pipe case found an error: the pipe line tool refused a roughness of zero. Fixed.
+
 **T318 · 2026-12-24 · Interpret the last run on demand.** Use a separate JSON response so saved flowsheets remain unchanged. Suppress all saved results on failure. Check identifiers suggest inspections and do not assert a root cause.
 
 **T159B2 recycle balance.** For inert solids each incoming feed contributes independently through fixed splits. Solve one linear system per cyclic block before the fluid iteration. This does not model phase transfer.
+
+**T187B · 2026-12-24** Use an imposed water removal fraction and outlet temperature. Re-equilibrate the total analytical salt including crystals at every stage. Pressure is carried through, not a boiling constraint.
+
+**T159H · 2026-12-24** Use the OPD correction convention, with teqp multiplier equal to one minus the OPD parameter. No fitted pair database.
+
+**T191 · 2026-12-24** Use the low-pressure virial form with explicit pure and cross parameters. Reject missing pairs.
+
+**T195 · 2026-12-24** Interpolate log pressure against reciprocal temperature between measured three-phase points, never extrapolate.
+
+**T299 · 2026-12-24** Keep geometric factors separate from empirical pressure-drop factors.
+
+**T212 · 2026-12-24** Reject conflicting manual geometry when a catalog record is selected.
+
+**T300 · 2026-12-24** Keep the measured domain of each supplied curve and omit undefined shutoff efficiency.
+
+**T301 · 2026-12-24** Expose the source speed interval and keep the map solver extrapolation guard.
+
+**T266 · 2026-12-24** Use exact service matching. A missing record is unknown and never compatibility.
+
+**T311 · 2026-12-24** Distinguish individual measurements from evaluated regressions and expose CAS and source per series.
 
 **D450 · 2026-12-24 · Calculations are added, validated and stressed with skills of this repo (T1040).** — accepted
 - Written for this project, because we found no published skill that covers sources, units and balances of a process simulator. General ones (property-based testing) were not installed; their useful idea, checks that hold for every input, is in `validate-calculation`.

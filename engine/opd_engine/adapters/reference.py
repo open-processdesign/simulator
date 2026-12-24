@@ -133,10 +133,10 @@ _CONTACT_COLUMNS = {
     "liquid_liquid_extractor": (("light_liquid_in", "heavy_liquid_in"), ("light_liquid", "heavy_liquid")),
 }
 UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS)
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | saft.PACKAGES | _GROUP_ACTIVITY_PACKAGES
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | saft.HELMHOLTZ_PACKAGES | _GROUP_ACTIVITY_PACKAGES
 
 # Equations of state for both phases, with one k_ij per pair.
-EOS_PACKAGES = frozenset({"PR", "SRK"}) | saft.PACKAGES
+EOS_PACKAGES = frozenset({"PR", "SRK"}) | saft.HELMHOLTZ_PACKAGES
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -307,7 +307,7 @@ class _Thermo:
         elif self.package in _GROUP_ACTIVITY_PACKAGES:
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = self._activity_liquid(self._unifac_model())
-        elif self.package in saft.PACKAGES:
+        elif self.package in saft.HELMHOLTZ_PACKAGES:
             unknown = _without_saft(fs)
             if unknown:
                 raise ValueError(f"no PC-SAFT parameters for {', '.join(c.name for c in unknown)}")
@@ -329,7 +329,7 @@ class _Thermo:
             self.flasher = FlashPureVLS(self.constants, self.props, gas=gas,
                                         liquids=[liquid], solids=[])
         else:
-            flasher = BubbleDewFlash if self.package in saft.PACKAGES else FlashVL
+            flasher = BubbleDewFlash if self.package in saft.HELMHOLTZ_PACKAGES else FlashVL
             self.flasher = flasher(self.constants, self.props, liquid=liquid, gas=gas)
 
     def _report_estimates(self, fs: Flowsheet) -> None:
@@ -513,7 +513,7 @@ class _Thermo:
                 zs = [max(z, 1e-12) for z in zs]
                 total = sum(zs)
                 zs = [z / total for z in zs]
-        if self.package in saft.PACKAGES and set(spec) in ({"P", "H"}, {"P", "S"}):
+        if self.package in saft.HELMHOLTZ_PACKAGES and set(spec) in ({"P", "H"}, {"P", "S"}):
             name = "H" if "H" in spec else "S"
             return (self._flash_pure if len(zs) == 1 else self._flash_energy)(zs, spec["P"], name, float(spec[name]))
         kwargs = dict(spec) if len(zs) == 1 else dict(spec, zs=zs)
@@ -521,7 +521,7 @@ class _Thermo:
             return self.flasher.flash(**kwargs)
         except Exception:
             if set(spec) == {"P", "VF"} and 0 < spec["VF"] < 1 and len(zs) > 1:
-                if self.package in saft.PACKAGES:
+                if self.package in saft.HELMHOLTZ_PACKAGES:
                     return self._flash_energy(zs, spec["P"], "VF", spec["VF"])
                 return self._flash_PVF_bisect(zs, spec["P"], spec["VF"])
             if set(spec) == {"P", "VF"} and spec["VF"] in (0.0, 1.0) and len(zs) > 1:
@@ -962,7 +962,7 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
             if frozenset((ci.id, cj.id)) in given:
                 value, source, reference = given[frozenset((ci.id, cj.id))]
             else:
-                lookup = saft.interaction if fs.thermo.package in saft.PACKAGES else cubic_kij.kij
+                lookup = saft.interaction if fs.thermo.package in saft.HELMHOLTZ_PACKAGES else cubic_kij.kij
                 found = lookup(fs.thermo.package, ci.cas, cj.cas) if ci.cas and cj.cas else None
                 value, source, reference = found or (0.0, "missing", None)
             rows.append({"i": ci.id, "j": cj.id, "name": "kij", "value": value, "source": source,
@@ -1048,7 +1048,8 @@ class ReferenceAdapter:
         return f"opd-reference 0.1 (thermo {thermo.__version__})"
 
     def capabilities(self) -> Capabilities:
-        return Capabilities(unit_types=UNIT_TYPES, thermo_packages=THERMO_PACKAGES,
+        return Capabilities(unit_types=UNIT_TYPES | {"evaporator", "crystallizer"},
+                            thermo_packages=THERMO_PACKAGES | {"PITZER"},
                             supports_recycle=True)
 
     # ------------------------------------------------------------------ validation
@@ -1057,6 +1058,9 @@ class ReferenceAdapter:
         fs, issues = self._parse(doc)
         if fs is None:
             return issues
+        if fs.thermo.package == "PITZER":
+            from .brine import calculate
+            return issues or calculate(fs, *_connections(fs), self.own_units)[1]
         if fs.study is not None:
             try:
                 StudyRunner(doc, fs.study)
@@ -1079,6 +1083,9 @@ class ReferenceAdapter:
         petroleum = any(c.petroleum is not None for c in fs.components)
         if petroleum and fs.thermo.package not in {"PR", "SRK"}:
             issues.append(_error("petroleum_package", "thermo", None))
+        if fs.thermo.package == "LKP" and any(c.cas in {"7732-18-5", "67-56-1", "64-17-5"} for c in fs.components):
+            issues.append(_error("unsupported_thermo", "thermo", None,
+                                 package="LKP", engine=self.name))
         steam = fs.thermo.package == "IAPWS97"
         if steam and [c.cas for c in fs.components] != ["7732-18-5"]:
             issues.append(_error("unknown_component_data", "component", None,
@@ -1137,6 +1144,15 @@ class ReferenceAdapter:
     # ------------------------------------------------------------------ simulation
 
     def simulate(self, doc: OPDDocument) -> SimulationResult:
+        if isinstance(doc.get("thermo"), dict) and doc["thermo"].get("package") == "PITZER":
+            from .brine import calculate
+            fs, issues = self._parse(doc)
+            if fs is None or issues:
+                return self._result(doc, False, issues)
+            results, issues = calculate(fs, *_connections(fs), self.own_units)
+            if issues:
+                return self._result(doc, False, issues)
+            return self._result({**copy.deepcopy(doc), "results": results}, True, [])
         if doc.get("study") is None:
             return self._simulate(doc)
         issues = self.validate(doc)

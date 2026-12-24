@@ -1,0 +1,34 @@
+{
+  "id": "pump-cost",
+  "order": 89,
+  "group": "units",
+  "title": {
+    "en": "Cost of two centrifugal pumps",
+    "tr": "İki santrifüj pompanın maliyeti"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "FAMU–FSU College of Engineering, course ECH 4604, lecture 19: costs of the light gas plant after Turton et al., 2nd ed.",
+    "url": "https://web1.eng.famu.fsu.edu/~palanki/design/lectures/Lecture19/lec19b.pdf"
+  },
+  "note": {
+    "en": "Each pump with its spare, carbon steel, 1.3 kW to 16 bar and 1.2 kW to 6 bar gauge, cost index 397. The source uses an earlier edition of the correlations.",
+    "tr": "Her pompa yedeğiyle, karbon çeliği; 1,3 kW ile 16 bar ve 1,2 kW ile 6 bar (gösterge), maliyet indeksi 397. Kaynak bağıntıların daha eski bir baskısını kullanır."
+  },
+  "kind": "calculation",
+  "calculation": "costing",
+  "runs": [
+    {"document": {"units": [{"id": "A", "type": "pump", "specs": {}}, {"id": "B", "type": "pump", "specs": {}}], "streams": [{"id": "A1", "from": {"unit": "FA", "port": "out"}, "to": {"unit": "A", "port": "in"}}, {"id": "A2", "from": {"unit": "A", "port": "out"}, "to": {"unit": "PA", "port": "in"}}, {"id": "B1", "from": {"unit": "FB", "port": "out"}, "to": {"unit": "B", "port": "in"}}, {"id": "B2", "from": {"unit": "B", "port": "out"}, "to": {"unit": "PB", "port": "in"}}], "results": {"converged": true, "units": {"A": {"rated_shaft_power": {"value": 1300, "unit": "W"}}, "B": {"rated_shaft_power": {"value": 1300, "unit": "W"}}}, "streams": {"A1": {"temperature": {"value": 300, "unit": "K"}, "pressure": {"value": 120000, "unit": "Pa"}}, "A2": {"temperature": {"value": 300, "unit": "K"}, "pressure": {"value": 1701325, "unit": "Pa"}}, "B1": {"temperature": {"value": 300, "unit": "K"}, "pressure": {"value": 120000, "unit": "Pa"}}, "B2": {"temperature": {"value": 300, "unit": "K"}, "pressure": {"value": 1701325, "unit": "Pa"}}}}}, "request": {},
+     "checks": [
+       {"label": {"en": "P-201, purchase", "tr": "P-201, satın alma"}, "path": "totals.purchase_cost", "reference": 4990, "unit": "USD", "tolerance": 0.03},
+       {"label": {"en": "P-201, installed (bare module)", "tr": "P-201, kurulu (çıplak modül)"}, "path": "totals.bare_module_cost", "reference": 22000, "unit": "USD", "tolerance": 0.03},
+       {"label": {"en": "P-201, total module", "tr": "P-201, toplam modül"}, "path": "totals.total_module_cost", "reference": 25900, "unit": "USD", "tolerance": 0.03},
+       {"label": {"en": "P-201, new site", "tr": "P-201, yeni saha"}, "path": "totals.grassroots_cost", "reference": 34000, "unit": "USD", "tolerance": 0.03}]},
+    {"document": {"units": [{"id": "A", "type": "pump", "specs": {}}, {"id": "B", "type": "pump", "specs": {}}], "streams": [{"id": "A1", "from": {"unit": "FA", "port": "out"}, "to": {"unit": "A", "port": "in"}}, {"id": "A2", "from": {"unit": "A", "port": "out"}, "to": {"unit": "PA", "port": "in"}}, {"id": "B1", "from": {"unit": "FB", "port": "out"}, "to": {"unit": "B", "port": "in"}}, {"id": "B2", "from": {"unit": "B", "port": "out"}, "to": {"unit": "PB", "port": "in"}}], "results": {"converged": true, "units": {"A": {"rated_shaft_power": {"value": 1200, "unit": "W"}}, "B": {"rated_shaft_power": {"value": 1200, "unit": "W"}}}, "streams": {"A1": {"temperature": {"value": 300, "unit": "K"}, "pressure": {"value": 120000, "unit": "Pa"}}, "A2": {"temperature": {"value": 300, "unit": "K"}, "pressure": {"value": 701325, "unit": "Pa"}}, "B1": {"temperature": {"value": 300, "unit": "K"}, "pressure": {"value": 120000, "unit": "Pa"}}, "B2": {"temperature": {"value": 300, "unit": "K"}, "pressure": {"value": 701325, "unit": "Pa"}}}}}, "request": {},
+     "checks": [
+       {"label": {"en": "P-202, purchase", "tr": "P-202, satın alma"}, "path": "totals.purchase_cost", "reference": 4960, "unit": "USD", "tolerance": 0.03},
+       {"label": {"en": "P-202, installed (bare module)", "tr": "P-202, kurulu (çıplak modül)"}, "path": "totals.bare_module_cost", "reference": 19800, "unit": "USD", "tolerance": 0.03},
+       {"label": {"en": "P-202, total module", "tr": "P-202, toplam modül"}, "path": "totals.total_module_cost", "reference": 23300, "unit": "USD", "tolerance": 0.03},
+       {"label": {"en": "P-202, new site", "tr": "P-202, yeni saha"}, "path": "totals.grassroots_cost", "reference": 31300, "unit": "USD", "tolerance": 0.03}]}
+  ]
+}

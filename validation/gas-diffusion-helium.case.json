@@ -1,0 +1,78 @@
+{
+  "id": "gas-diffusion-helium",
+  "order": 84,
+  "group": "properties",
+  "title": {
+    "en": "Diffusion of four gases in helium",
+    "tr": "Dört gazın helyumda difüzyonu"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "S. P. Wasik, K. E. McCulloh, J. Res. Natl. Bur. Stand. 73A (1969) 207–211, table 1",
+    "url": "https://nvlpubs.nist.gov/nistpubs/jres/73A/jresv73An2p207_A1b.pdf"
+  },
+  "note": {
+    "en": "All points that can be read without doubt: nitrogen at 296 K and the last oxygen point are left out. At 1 atm.",
+    "tr": "Şüphesiz okunabilen bütün noktalar: 296 K'deki azot ve son oksijen noktası alınmadı. Basınç 1 atm."
+  },
+  "kind": "calculation",
+  "calculation": "diffusion",
+  "runs": [
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "argon", "cas": "7440-37-1"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 77.2},
+     "checks": [
+       {"label": {"en": "Argon, 77.2 K, Fuller", "tr": "Argon, 77,2 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.071, "unit": "cm2/s", "tolerance": 0.05},
+       {"label": {"en": "Argon, 77.2 K, Chapman–Enskog", "tr": "Argon, 77,2 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.071, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "argon", "cas": "7440-37-1"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 298},
+     "checks": [
+       {"label": {"en": "Argon, 298 K, Fuller", "tr": "Argon, 298 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.7335, "unit": "cm2/s", "tolerance": 0.05},
+       {"label": {"en": "Argon, 298 K, Chapman–Enskog", "tr": "Argon, 298 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.7335, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "argon", "cas": "7440-37-1"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 334},
+     "checks": [
+       {"label": {"en": "Argon, 334 K, Fuller", "tr": "Argon, 334 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.889, "unit": "cm2/s", "tolerance": 0.05},
+       {"label": {"en": "Argon, 334 K, Chapman–Enskog", "tr": "Argon, 334 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.889, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "argon", "cas": "7440-37-1"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 357},
+     "checks": [
+       {"label": {"en": "Argon, 357 K, Fuller", "tr": "Argon, 357 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.9917, "unit": "cm2/s", "tolerance": 0.05},
+       {"label": {"en": "Argon, 357 K, Chapman–Enskog", "tr": "Argon, 357 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.9917, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "nitrogen", "cas": "7727-37-9"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 77.2},
+     "checks": [
+       {"label": {"en": "Nitrogen, 77.2 K, Fuller", "tr": "Azot, 77,2 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.0725, "unit": "cm2/s", "tolerance": 0.05, "gap": {"en": "Fuller uses the same power of temperature, 1.75, everywhere. At 77 K this gives too little for nitrogen; Chapman–Enskog follows the molecular forces and is closer.", "tr": "Fuller her yerde sıcaklığın aynı kuvvetini, 1,75, kullanır. 77 K'de azot için bu düşük kalır; Chapman–Enskog moleküller arası kuvvetleri izler ve daha yakındır."}},
+       {"label": {"en": "Nitrogen, 77.2 K, Chapman–Enskog", "tr": "Azot, 77,2 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.0725, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "nitrogen", "cas": "7727-37-9"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 321},
+     "checks": [
+       {"label": {"en": "Nitrogen, 321 K, Fuller", "tr": "Azot, 321 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.8171, "unit": "cm2/s", "tolerance": 0.05},
+       {"label": {"en": "Nitrogen, 321 K, Chapman–Enskog", "tr": "Azot, 321 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.8171, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "nitrogen", "cas": "7727-37-9"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 348},
+     "checks": [
+       {"label": {"en": "Nitrogen, 348 K, Fuller", "tr": "Azot, 348 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.9251, "unit": "cm2/s", "tolerance": 0.05},
+       {"label": {"en": "Nitrogen, 348 K, Chapman–Enskog", "tr": "Azot, 348 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.9251, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "nitrogen", "cas": "7727-37-9"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 370},
+     "checks": [
+       {"label": {"en": "Nitrogen, 370 K, Fuller", "tr": "Azot, 370 K, Fuller"}, "path": "values.gas_fuller", "reference": 1.03, "unit": "cm2/s", "tolerance": 0.05},
+       {"label": {"en": "Nitrogen, 370 K, Chapman–Enskog", "tr": "Azot, 370 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 1.03, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "krypton", "cas": "7439-90-9"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 298},
+     "checks": [
+       {"label": {"en": "Krypton, 298 K, Fuller", "tr": "Kripton, 298 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.6491, "unit": "cm2/s", "tolerance": 0.05, "gap": {"en": "Fuller describes each gas with one fitted volume. For krypton it gives 6 to 9 % too little at every temperature; Chapman–Enskog stays within 2 %.", "tr": "Fuller her gazı uydurulmuş tek bir hacimle tanımlar. Kripton için her sıcaklıkta %6–9 düşük verir; Chapman–Enskog %2 içinde kalır."}},
+       {"label": {"en": "Krypton, 298 K, Chapman–Enskog", "tr": "Kripton, 298 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.6491, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "krypton", "cas": "7439-90-9"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 322},
+     "checks": [
+       {"label": {"en": "Krypton, 322 K, Fuller", "tr": "Kripton, 322 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.7372, "unit": "cm2/s", "tolerance": 0.05, "gap": {"en": "Fuller describes each gas with one fitted volume. For krypton it gives 6 to 9 % too little at every temperature; Chapman–Enskog stays within 2 %.", "tr": "Fuller her gazı uydurulmuş tek bir hacimle tanımlar. Kripton için her sıcaklıkta %6–9 düşük verir; Chapman–Enskog %2 içinde kalır."}},
+       {"label": {"en": "Krypton, 322 K, Chapman–Enskog", "tr": "Kripton, 322 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.7372, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "krypton", "cas": "7439-90-9"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 341},
+     "checks": [
+       {"label": {"en": "Krypton, 341 K, Fuller", "tr": "Kripton, 341 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.813, "unit": "cm2/s", "tolerance": 0.05, "gap": {"en": "Fuller describes each gas with one fitted volume. For krypton it gives 6 to 9 % too little at every temperature; Chapman–Enskog stays within 2 %.", "tr": "Fuller her gazı uydurulmuş tek bir hacimle tanımlar. Kripton için her sıcaklıkta %6–9 düşük verir; Chapman–Enskog %2 içinde kalır."}},
+       {"label": {"en": "Krypton, 341 K, Chapman–Enskog", "tr": "Kripton, 341 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.813, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "krypton", "cas": "7439-90-9"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 366},
+     "checks": [
+       {"label": {"en": "Krypton, 366 K, Fuller", "tr": "Kripton, 366 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.904, "unit": "cm2/s", "tolerance": 0.05, "gap": {"en": "Fuller describes each gas with one fitted volume. For krypton it gives 6 to 9 % too little at every temperature; Chapman–Enskog stays within 2 %.", "tr": "Fuller her gazı uydurulmuş tek bir hacimle tanımlar. Kripton için her sıcaklıkta %6–9 düşük verir; Chapman–Enskog %2 içinde kalır."}},
+       {"label": {"en": "Krypton, 366 K, Chapman–Enskog", "tr": "Kripton, 366 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.904, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "oxygen", "cas": "7782-44-7"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 298},
+     "checks": [
+       {"label": {"en": "Oxygen, 298 K, Fuller", "tr": "Oksijen, 298 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.7361, "unit": "cm2/s", "tolerance": 0.05},
+       {"label": {"en": "Oxygen, 298 K, Chapman–Enskog", "tr": "Oksijen, 298 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.7361, "unit": "cm2/s", "tolerance": 0.05}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "a", "name": "oxygen", "cas": "7782-44-7"}, {"id": "he", "name": "helium", "cas": "7440-59-7"}], "thermo": {"package": "PR"}}, "request": {"a": "a", "b": "he", "temperature": 320},
+     "checks": [
+       {"label": {"en": "Oxygen, 320 K, Fuller", "tr": "Oksijen, 320 K, Fuller"}, "path": "values.gas_fuller", "reference": 0.8472, "unit": "cm2/s", "tolerance": 0.05},
+       {"label": {"en": "Oxygen, 320 K, Chapman–Enskog", "tr": "Oksijen, 320 K, Chapman–Enskog"}, "path": "values.gas_chapman_enskog", "reference": 0.8472, "unit": "cm2/s", "tolerance": 0.05}]}
+  ]
+}

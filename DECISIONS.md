@@ -866,3 +866,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The messages about solids have their own texts, so that the app can explain them in both languages; their code stays `calculation_failed`.
 - New drawings and pictures (own models): air cooler with the fan above the tubes, filter press, rotary drum filter.
 - Heat integration counts the process side of an air cooler as a stream to be cooled.
+
+**D248 · 2026-12-24 · One data library instead of a screen for each data module (T323).** The modules differ in shape but answer the same question: what is known, from where, and in which range. One screen shows them as tables with the source beside each value. Names of materials, equipment and conditions stay as the source gives them, in English. — accepted
+- Fouling values are measurements of one water, so the screen says that they are not design allowances.
+- Purchase costs stay in the prices of their year; the engine can index them, but only with an index value the user has.

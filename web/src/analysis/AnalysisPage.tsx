@@ -1,3 +1,4 @@
+import { DataLibrary } from "./DataLibrary";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionNav } from "@/components/SectionNav";
@@ -77,7 +78,7 @@ export const GROUPS = [
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, pareto: ParetoTool, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions, profiles: ProfileComparison, simultaneous: Simultaneous } },
   { key: "costs", tools: { utilities: Utilities, steam: SteamTool, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, emissions: Emissions, waste: Waste, sankey: SankeyTool, exchanger_network: ExchangerNetwork, exergy: ExergyTool, green: GreenMetrics, water_pinch: WaterPinch, price_records: PriceRecords } },
   { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, sheets: SafetySheets, hazards: HazardClasses, compatibility: Compatibility, safety_report: SafetyReport } },
-  { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter, reconcile: Reconcile, plant_data: PlantData } },
+  { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, data_library: DataLibrary, validation: ValidationCenter, reconcile: Reconcile, plant_data: PlantData } },
   { key: "learn", tools: { lessons: Lessons, class_check: ClassCheck } },
 ] as const;
 const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROUPS.map((g) => g.tools));

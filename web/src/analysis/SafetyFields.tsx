@@ -64,7 +64,7 @@ export function useCheck(name: Calculation, doc: unknown, request: unknown | nul
   const [answer, setAnswer] = useState<{ key: string; result?: AnalysisResult; error?: string }>({ key: "" });
   const input = useRef({ doc, request });
   input.current = { doc, request };
-  const key = request === null ? "" : JSON.stringify([doc, request]);
+  const key = request === null ? "" : JSON.stringify([name, doc, request]);
   const ready = status.state === "ready";
   useEffect(() => {
     if (!client || !ready || !key) return;

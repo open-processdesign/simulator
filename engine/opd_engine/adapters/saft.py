@@ -24,10 +24,14 @@ from ..data import saft as data
 from . import cubic_kij, henry
 from .association_eos import Cpa, HelmholtzPhase, PcSaft
 
+from .bwrs import BWRS
 from .lkp import LKP
 
 PACKAGES = frozenset({"PCSAFT", "CPA"})
-HELMHOLTZ_PACKAGES = PACKAGES | {"LKP"}
+HELMHOLTZ_PACKAGES = PACKAGES | {"LKP", "BWRS"}
+# Three-parameter correlations: nothing in them knows of hydrogen bonds.
+CORRESPONDING_STATES = {"LKP", "BWRS"}
+BONDED = {"7732-18-5", "67-56-1", "64-17-5"}  # water, methanol, ethanol
 _WATER = "7732-18-5"
 _KEYS = ("m", "sigma", "epsilon", "mu", "donors", "acceptors", "kappa", "energy")
 _CPA_KEYS = ("a0", "b", "c1", "Tc", "donors", "acceptors", "dimers", "beta", "energy")
@@ -82,7 +86,7 @@ def _table(package: str) -> dict[frozenset[str], list[float]]:
 @lru_cache(maxsize=256)
 def interaction(package: str, cas_i: str, cas_j: str) -> Found | None:
     """k_ij of a pair, or None where nothing is known (the engine then uses 0)."""
-    if package == "LKP":
+    if package in CORRESPONDING_STATES:
         return None
     row = _table(package).get(frozenset((cas_i, cas_j)))
     if row:
@@ -96,10 +100,12 @@ def interaction(package: str, cas_i: str, cas_j: str) -> Found | None:
     return None
 
 
-def model(package: str, cas: list[str | None], constants: Any, kij: list[list[float]]) -> PcSaft | Cpa | LKP:
-    if package == "LKP":
-        if set(cas) & {"7732-18-5", "67-56-1", "64-17-5"}:
-            raise ValueError("LKP failed validation for water, methanol and ethanol. Use an association model.")
+def model(package: str, cas: list[str | None], constants: Any, kij: list[list[float]]) -> PcSaft | Cpa | LKP | BWRS:
+    if package in CORRESPONDING_STATES:
+        if set(cas) & BONDED:
+            raise ValueError(f"{package} failed validation for water, methanol and ethanol. Use an association model.")
+        if package == "BWRS":
+            return BWRS(constants.Tcs, constants.Vcs, constants.omegas, kij)
         return LKP(constants.Tcs, constants.Pcs, constants.omegas, kij)
     cross = {}
     table = _table(package)

@@ -506,16 +506,16 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T326 | Integrate PRSV as a flowsheet property method; validate mixture flashes and caloric results. | T189 | done (Claude; D403) |
 | T327 | Resolve PSRK mixture fugacity derivatives; validate independently before reopening. | T192, T110b | linked (existing task; do not duplicate) |
 | T328 | Complete Lee-Kesler-Plocker mixture EOS under the existing task; confirm flash and caloric limits. | T159H, T193; PR #275 | linked (existing task; do not duplicate) |
-| T329 | Implement BWRS mixture EOS with independently sourced coefficients and property/flash tests. | — | todo |
-| T330 | Audit API-SRK support; implement the documented variant only if required and absent. | — | todo (audit first) |
-| T331 | Audit modified SRK variants and source-backed parameter requirements. | — | todo (audit first) |
+| T329 | Implement BWRS mixture EOS with independently sourced coefficients and property/flash tests. | — | done (Claude; D405) |
+| T330 | Audit API-SRK support; implement the documented variant only if required and absent. | — | done (Claude, audit; D405): not added, it gives nearly the numbers of SRK |
+| T331 | Audit modified SRK variants and source-backed parameter requirements. | — | done (Claude, audit; D405): not added, PRSV covers the need |
 | T332 | Implement Grayson-Streed petroleum K-value model with applicable range tests. | — | todo |
 | T333 | Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data. | T191; PR #276 | linked (existing task; do not duplicate) |
 | T334 | Check Van Laar activity model coverage; add binary VLE calculations if absent. | — | done (Claude; D402) |
 | T335 | Check Margules activity model coverage; add supported activity formulations if absent. | — | done (Claude; D402) |
-| T336 | Implement Flory-Huggins solution activity model with polymer/solvent benchmarks. | — | todo |
+| T336 | Implement Flory-Huggins solution activity model with polymer/solvent benchmarks. | — | done (Claude; D405, D406) |
 | T337 | Check Scatchard-Hildebrand regular-solution coverage; add validated mixture model if absent. | — | done (Claude; D402) |
-| T338 | Check volume-translated Peng-Robinson density and caloric consistency; close missing functionality. | — | todo (audit first) |
+| T338 | Check volume-translated Peng-Robinson density and caloric consistency; close missing functionality. | — | done (Claude; D405) |
 | T339 | Audit user-defined K-value correlations and safe extension interfaces. | T159K | todo (audit first) |
 | T340 | Audit polynomial K-value correlations with documented units and range checks. | — | todo (audit first) |
 | T341 | Audit tabulated K-value interpolation with bounds and warnings. | — | todo (audit first) |

@@ -1,5 +1,38 @@
 [
  {
+  "tool": "polymer_solution",
+  "from": null,
+  "requests": [
+   {
+    "molar_mass": 100,
+    "polymer_density": 1050,
+    "solvent_volume": 0.0001069,
+    "chi": 0.6,
+    "temperature": 298.15,
+    "volume_fraction": 0.1
+   }
+  ],
+  "values": [
+   "chain_length",
+   "solvent_activity",
+   "osmotic_pressure",
+   "critical_chi",
+   "critical_fraction",
+   "dilute_fraction",
+   "concentrated_fraction",
+   "concentrated_share",
+   "spinodal_low",
+   "spinodal_high"
+  ],
+  "sides": [],
+  "columns": [
+   "fraction",
+   "solvent_activity",
+   "ideal_activity",
+   "spinodal_chi"
+  ]
+ },
+ {
   "tool": "double_pipe",
   "from": {
    "units": [

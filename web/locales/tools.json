@@ -66,6 +66,36 @@
     "height": ["Height", "Yükseklik"]
   },
   "analysis": {
+    "polymer_solution": {
+      "title": ["Polymer in a solvent (Flory–Huggins)", "Çözücüde polimer (Flory–Huggins)"],
+      "intro": ["Solvent activity, osmotic pressure and the two liquids that form when the solvent is poor.", "Çözücü aktifliği, osmotik basınç ve çözücü zayıfsa oluşan iki sıvı."],
+      "polymer": ["Polymer", "Polimer"],
+      "solvent": ["Solvent", "Çözücü"],
+      "mixture": ["Mixture", "Karışım"],
+      "molar_mass": ["Molar mass", "Mol kütlesi"],
+      "polymer_density": ["Polymer density", "Polimer yoğunluğu"],
+      "solvent_volume": ["Molar volume of the solvent", "Çözücünün molar hacmi"],
+      "chi": ["Interaction parameter χ", "Etkileşim parametresi χ"],
+      "temperature": ["Temperature", "Sıcaklık"],
+      "volume_fraction": ["Volume fraction of polymer", "Polimerin hacim kesri"],
+      "chain_length": ["Chain length r (solvent volumes)", "Zincir uzunluğu r (çözücü hacmi)"],
+      "solvent_activity": ["Solvent activity", "Çözücü aktifliği"],
+      "ideal_activity": ["Ideal (mole fraction)", "İdeal (mol kesri)"],
+      "osmotic_pressure": ["Osmotic pressure", "Osmotik basınç"],
+      "critical_chi": ["Critical χ", "Kritik χ"],
+      "critical_fraction": ["Critical volume fraction", "Kritik hacim kesri"],
+      "dilute_fraction": ["Polymer in the dilute liquid", "Seyreltik sıvıdaki polimer"],
+      "concentrated_fraction": ["Polymer in the concentrated liquid", "Derişik sıvıdaki polimer"],
+      "concentrated_share": ["Share of the concentrated liquid", "Derişik sıvının payı"],
+      "spinodal_low": ["Spinodal, lower end", "Spinodal, alt uç"],
+      "spinodal_high": ["Spinodal, upper end", "Spinodal, üst uç"],
+      "spinodal_chi": ["χ on the spinodal", "Spinodal üzerinde χ"],
+      "fraction": ["Volume fraction of polymer", "Polimerin hacim kesri"],
+      "activity": ["Activity of the solvent", "Çözücünün aktifliği"],
+      "stability": ["Above the curve one liquid is unstable", "Eğrinin üstünde tek sıvı kararsızdır"],
+      "help": ["Take χ from a table for the pair and temperature. Below 0.5 the solvent is good; above the critical χ two liquids form for some compositions. The example is a polystyrene of 100 kg/mol; the density and χ are typical values to replace.", "χ değerini çift ve sıcaklık için bir tablodan alın. 0,5'in altında çözücü iyidir; kritik χ'nin üstünde bazı bileşimlerde iki sıvı oluşur. Örnek, 100 kg/mol polistirendir; yoğunluk ve χ, değiştirmeniz gereken tipik değerlerdir."],
+      "note": ["One chain length and one χ for all compositions. The theory spreads the segments evenly, so in very dilute solution it overestimates the osmotic pressure.", "Tek zincir uzunluğu ve her bileşimde aynı χ. Kuram, zincir parçalarını eşit dağılmış sayar; bu yüzden çok seyreltik çözeltide osmotik basıncı fazla hesaplar."]
+    },
     "double_pipe": {
       "title": ["Double-pipe heat exchanger", "Çift borulu ısı değiştirici"],
       "intro": ["Number of hairpins, area and pressure drops of a double-pipe exchanger, for a solved exchanger or for two streams you type in.", "Çift borulu bir ısı değiştiricinin firkete sayısı, alanı ve basınç düşüşleri; çözülmüş bir ısı değiştirici ya da elle girilen iki akım için."],
@@ -184,6 +214,8 @@
     }
   },
   "issues": {
+    "polymer_short_chain": ["The polymer is smaller than one solvent molecule (r = {{chain_length}}). Check the molar mass, the density and the molar volume.", "Polimer bir çözücü molekülünden küçük (r = {{chain_length}}). Mol kütlesini, yoğunluğu ve molar hacmi kontrol edin."],
+    "polymer_two_liquids": ["This mixture separates into two liquids. The activity and the osmotic pressure are those of the single liquid before it separates.", "Bu karışım iki sıvıya ayrılır. Aktiflik ve osmotik basınç, ayrılmadan önceki tek sıvınındır."],
     "solve_first": ["Choose a solved unit or stream: run the flowsheet first.", "Çözülmüş bir ünite ya da akım seçin: önce akış şemasını çalıştırın."],
     "double_pipe_diameters": ["The diameters must grow from the tube's inside to its outside to the pipe's inside.", "Çaplar iç borunun içinden dışına, oradan dış borunun içine doğru büyümeli."],
     "double_pipe_not_found": ["No arrangement up to {{limit}} hairpins in series and 20 branches transfers the duty within the pressure drop. Allow more pressure drop or choose larger pipes.", "Seri {{limit}} firkete ve 20 paralel kola kadar hiçbir düzen ısıyı bu basınç düşüşü içinde aktarmıyor. Daha büyük basınç düşüşüne izin verin ya da daha geniş boru seçin."],

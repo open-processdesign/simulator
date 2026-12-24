@@ -11,7 +11,7 @@
   },
   "kind": "bubble",
   "components": [{"id": "toluene", "name": "Toluene", "cas": "108-88-3"}, {"id": "nonane", "name": "n-Nonane", "cas": "111-84-2"}],
-  "models": ["REGULAR", "IDEAL"],
+  "models": ["REGULAR", "FLORY", "IDEAL"],
   "fixed": {"pressure": {"value": 101.3, "unit": "kPa"}},
   "units": {"temperature": "K"},
   "tolerances": {"temperature": 1.0, "y": 0.02},
@@ -24,6 +24,8 @@
   ],
   "gaps": [
     {"model": "REGULAR", "quantity": "y", "note": {"en": "One point: at x = 0.293 the vapour holds 0.04 more toluene than measured. The model has no parameter fitted to the pair.", "tr": "Tek nokta: x = 0,293'te buharda ölçülenden 0,04 fazla toluen var. Modelde bu çifte uydurulmuş bir parametre yok."}},
-    {"model": "IDEAL", "quantity": "temperature", "note": {"en": "Raoult's law ignores the positive deviation of an aromatic with an alkane and boils up to 3 K too high; the regular solution corrects it.", "tr": "Raoult yasası, aromatik ile alkanın pozitif sapmasını hesaba katmaz ve en çok 3 K yüksek kaynatır; düzenli çözelti bunu düzeltir."}}
+    {"model": "IDEAL", "quantity": "temperature", "note": {"en": "Raoult's law ignores the positive deviation of an aromatic with an alkane and boils up to 3 K too high; the regular solution corrects it.", "tr": "Raoult yasası, aromatik ile alkanın pozitif sapmasını hesaba katmaz ve en çok 3 K yüksek kaynatır; düzenli çözelti bunu düzeltir."}},
+    {"model": "FLORY", "quantity": "temperature", "note": {"en": "Up to 1.6 K too high. The size term lowers both activities and so takes back part of the correction of the regular solution; without a constant fitted to the pair neither is exact.", "tr": "En çok 1,6 K yüksek. Boyut terimi iki aktifliği de düşürür ve düzenli çözeltinin düzeltmesinin bir kısmını geri alır; çifte uydurulmuş bir sabit olmadan ikisi de kesin değildir."}},
+    {"model": "FLORY", "quantity": "y", "note": {"en": "One point, 0.024 at x = 0.293.", "tr": "Tek nokta, x = 0,293'te 0,024."}}
   ]
 }

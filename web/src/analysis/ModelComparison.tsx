@@ -16,7 +16,7 @@ import { XYChart, type Line } from "./charts";
 import { Grid } from "./CostTools";
 import { Card, Choice, pointsOf } from "./shared";
 
-export const MODELS: ThermoPackage[] = ["IDEAL", "PR", "PRSV", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "MARGULES", "VANLAAR", "REGULAR"];
+export const MODELS: ThermoPackage[] = ["IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "MARGULES", "VANLAAR", "REGULAR", "FLORY"];
 const CUBIC: ThermoPackage[] = ["PR", "SRK"];
 type Mode = "txy" | "pxy" | "flowsheet";
 type Answer = { diagram?: AnalysisResult; results?: RunResults; error?: string };

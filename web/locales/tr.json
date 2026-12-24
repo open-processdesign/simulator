@@ -302,6 +302,7 @@
     "column_needs_two_components": "{{target}}: distilasyon kolonu en az iki bileşen gerektirir.",
     "column_distillate_rate": "{{target}}: üst ürün debisi ({{D}} mol/s) 0 ile besleme debisi ({{F}} mol/s) arasında olmalı.", "column_target_bounds": "{{target}}: Artan pozitif arama sınırları girin. Distilat sınırları pozitif bir dip ürün debisi bırakmalıdır.", "column_target_no_component": "{{target}}: Seçilen bileşen kolon beslemelerinde bulunmuyor.", "column_target_unreachable": "{{target}}: Kolon arama sınırları içinde hedefe ulaşamadı.", "column_side_draw_rate": "{{target}}: Yan çekişlerin toplamı {{draws}} mol/s. Distilat çıktıktan sonra kalan {{available}} mol/s debiden pozitif bir dip ürün debisi kalmalıdır.",
     "column_not_converged": "{{target}}: kolon {{iterations}} iterasyonda yakınsamadı ({{reason}}). Geri akış oranını ve üst ürün debisini kontrol edin veya kademe ekleyin.",
+    "stream_freezes": "{{component}}, {{streams}} içinde donar. Sonuç yalnızca gaz ve sıvıyı sayar; eşanjör, vana ve borular tıkanabilir. Katının miktarını Analiz sayfasındaki \"Donma\" hesabı verir.",
     "two_liquid_phases": "{{streams}} içindeki sıvı, birbirine karışmayan iki sıvıdan oluşuyor. Tek sıvı olarak sayıldı; dekantör veya üç fazlı flaş bunları ayırır.",
     "method_phase_change": "{{target}} kendi özellik yöntemini kullanıyor. Akış şemasının yöntemi aynı sıcaklık ve basınçta {{streams}} için başka bir buhar oranı buluyor.",
     "psrk_component": "PSRK'da {{component}} için grup yok.",

@@ -2360,3 +2360,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - kept files: three plants have new records in `saved_files/2026-12-24-3`.
 - not checked: hydrogen with LKP away from 303 K; WILSON for ethanol and water above 1 atm.
 - next / blockers: T1280, T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.
+
+## 2026-12-25 · T1280 · Claude (Duet)
+- done: the flowsheet warns when a component would freeze in a stream; dry ice agrees with four measured frost points within 2 K.
+- open: T1301 (solid outlet).
+- next / blockers: T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.

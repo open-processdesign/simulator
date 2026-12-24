@@ -1258,3 +1258,7 @@ With `condenser_temperature` the reflux had the state of the distillate; with a 
 ## D762 — The end of a full vessel is located (Claude, Duet; T1271)
 
 The share filled is an event of the integrator like the other limits; the run ends at the moment the vessel is full, whatever the accuracy.
+
+## D763 — Every stream is asked whether it freezes (Claude, Duet; T1280)
+
+After the flowsheet has converged each stream is tested with the fugacities of `calc/solid_flash.py`; a component whose solid would form gives a warning with its streams. The result itself does not change. Methods without fugacities of a liquid or with salts of their own (KVALUE, GRAYSON, IAPWS97, PITZER) are left out, and so are components without melting point or heat of fusion. A separate outlet for the solid is T1301.

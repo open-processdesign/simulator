@@ -100,7 +100,7 @@ from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResu
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from ..liquid_stability import one_liquid_splits, two_liquids
 from ..data import wilson_pairs
-from . import near_critical, pressure_search
+from . import freezing, near_critical, pressure_search
 from .dense_phases import as_gas, two_liquids as two_dense_liquids
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
 from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, liquid_enthalpy, prsv_mix, psrk, saft, translated_pr, transport
@@ -1518,6 +1518,7 @@ class ReferenceAdapter:
         both = [sid for sid, st in states.items() if sid not in apart and any(st is seen for seen in th.two_liquids)]
         if both:
             issues.append(_issue(Severity.INFO, "two_liquid_phases", "stream", both[0], target=both[0], streams=", ".join(both[:5]) + (", …" if len(both) > 5 else "")))
+        issues += freezing.issues(fs, states, solids, lambda sid: own[fs.stream(sid).from_.unit][1] if fs.stream(sid).from_.unit in own else th)
         out = copy.deepcopy(doc)
         out["results"] = {
             "engine": self.name,

@@ -46,7 +46,7 @@ def test_built_in_parameters_against_the_tables(formula):
     assert largest == max(r["molality"] for r in rows(formula))
     for r in rows(formula):
         phi, ln_gamma = nrtl(formula, 298.15, r["molality"], (forward, reverse))
-        assert phi == pytest.approx(r["osmotic_coefficient"], rel=0.09) and math.exp(ln_gamma) == pytest.approx(r["activity_coefficient"], rel=0.17)
+        assert phi == pytest.approx(r["osmotic_coefficient"], rel=0.07) and math.exp(ln_gamma) == pytest.approx(r["activity_coefficient"], rel=0.11)
 
 
 @pytest.mark.parametrize("formula", ["NaOH", "KBr", "LiCl", "NaBr", "HCl"])

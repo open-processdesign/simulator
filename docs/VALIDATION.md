@@ -999,12 +999,12 @@ Tests: `engine/tests/test_electrolyte_fit.py`, `test_electrolyte_flash.py`, `tes
 
 | Check | Reference | Result |
 |---|---|---|
-| Electrolyte NRTL of 17 salts, acids and bases at 25 °C, up to 6 mol/kg | Hamer and Wu (1972) | φ within 9 %, γ± within 17 %; the worst are HBr, LiBr and HCl at 5 to 6 mol/kg. A fit, so not independent |
+| Electrolyte NRTL of 17 salts, acids and bases at 25 °C, up to 6 mol/kg | Hamer and Wu (1972) | φ within 7 %, γ± within 11 %; the worst are HBr, LiBr and LiCl. A fit, so not independent |
 | Five of the new salts at 1 and 2 mol/kg | our Pitzer model, another fit | within 6 % |
 | The fit of NaCl and KCl | the published values of Chen and Evans (1986) | τ within 0.08 |
 | Pitzer parameters of NaCl from the same table | Pitzer and Mayorga (1973): 0.0765, 0.2664, 0.00127 | within 0.006 |
 | 95 % intervals | 300 sets of made-up points with known scatter | hold the true value in 90 to 99 % |
-| Boiling saturated NaCl at 0.982 and 0.990 bar | Rard (2005): 107.4 to 107.9 °C, uncertainty 0.5 °C | 107.7 and 107.9 °C |
+| Boiling saturated NaCl at 0.982 and 0.990 bar | Rard (2005): 107.4 to 107.9 °C, uncertainty 0.5 °C | 107.7 and 108.0 °C |
 | Vapour pressure over 0.5 and 1 mol/kg NaCl, 100 °C | Haas (1976) | within 0.2 % |
 | Heat of solution at infinite dilution, 25 °C, from the change of the solubility constants | NaCl 3.85 kJ/mol (Archer 1992), KCl 17.2 kJ/mol (Parker 1965) | 3.74 and 18.3 kJ/mol |
 | pH of the carbonate standard, 0 to 50 °C, 11 temperatures | OIML R 54, NIST SRM 191d | 0.01 to 0.02 low |

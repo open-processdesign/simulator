@@ -498,3 +498,7 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Fewest hairpins | no smaller arrangement meets duty and pressure drop | exact |
 
 Peccini et al. put the friction factor of commercial pipe into Gnielinski's equation. We use the smooth wall it was made for, which gives 21 % less in the tube and 7 % less in the annulus. The loss of 1.5 velocity heads per hairpin is an assumption without a source; the user can change it.
+
+## Exchanger types on the flowsheet (T422, T423; `engine/tests/test_exchanger_types.py`)
+
+Plates and Bell–Delaware bundles use the equations of the separate calculators (T208, T209), whose own checks are listed above. Here the flowsheet's unit is compared with them on the toluene cooler: area, U, film coefficients and pressure drops agree within 0.2 %, the difference being the last iteration of the pressures.

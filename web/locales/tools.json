@@ -76,7 +76,11 @@
     "type": ["Type", "Tip"],
     "none": ["None", "Yok"],
     "double_pipe": ["Double pipe", "Çift borulu"],
-    "hint": ["The geometry gives U, area and pressure drops. Leave the specification above empty to rate the exchanger, or give one to see the over-design.", "Geometri U, alan ve basınç düşüşlerini verir. Isı değiştiriciyi değerlendirmek için yukarıdaki belirtimi boş bırakın; bir değer girerseniz fazla tasarım payını görürsünüz."]
+    "hint": ["The geometry gives U, area and pressure drops. Leave the specification above empty to rate the exchanger, or give one to see the over-design.", "Geometri U, alan ve basınç düşüşlerini verir. Isı değiştiriciyi değerlendirmek için yukarıdaki belirtimi boş bırakın; bir değer girerseniz fazla tasarım payını görürsünüz."],
+    "plate": ["Plate", "Plakalı"],
+    "bell_delaware": ["Shell and tube, Bell–Delaware", "Gövde-boru, Bell–Delaware"],
+    "tube_side_cold": ["Cold stream", "Soğuk akım"],
+    "tube_side_hot": ["Hot stream", "Sıcak akım"]
   },
   "flowsheet": {
     "specs": {

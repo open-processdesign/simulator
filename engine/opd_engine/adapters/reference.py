@@ -115,7 +115,7 @@ from .henry import NAMES as HENRY_NAMES, henry
 from .kinetics import KineticsError, _eley_rideal_terms, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, falling, newton_step, solve_plan
 from .balance import METHOD_CHANGE, balance_issues as _balance_issues, flowsheet_balance
-from .pressure_equipment import pipe_friction, polytropic_enthalpy
+from .pressure_equipment import polytropic_enthalpy
 from .study import StudyError, StudyRunner
 from .steam import SteamFlasher
 from .vessel_sizing import vertical_separator
@@ -1943,9 +1943,11 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
             need(p, outs)
         no_extra(outlets, outs)
         issues += _one_of(u, ("pressure", "pressure_drop"), required=t == "three_phase_flash")
-        if t == "three_phase_flash" and "temperature" not in u.specs:
-            issues.append(_missing("unit", u.id, "temperature"))
-        for name in sorted(set(u.specs) - {"temperature", "pressure", "pressure_drop"}):
+        thermal = {"temperature"}
+        if t == "three_phase_flash":
+            thermal = {"temperature", "duty", "vapor_fraction"}
+            issues += _one_of(u, tuple(sorted(thermal)), required=True)
+        for name in sorted(set(u.specs) - thermal - {"pressure", "pressure_drop"}):
             issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
     elif t == "air_cooler":
         from ..air_cooler import AIR_SPECS, _check_air_specs
@@ -2818,21 +2820,31 @@ def _solve_multiphase(u, inlets, outs, th, fs):
     T = u.specs["temperature"].value if "temperature" in u.specs else feed.T
     P = _outlet_pressure(u, feed.P)
     _require_positive_pressure(u, P)
-    outlets = {port: _empty(T, P) for port in _MULTIPHASE_PORTS[u.type]}
     if feed.F <= _ZERO_FLOW:
-        return outlets, {"duty": _q(0.0, "W")}
+        return {port: _empty(T, P) for port in _MULTIPHASE_PORTS[u.type]}, {"duty": _q(0.0, "W")}
 
-    res = th.multiphase_flash(feed.zs, T, P)
+    spec = _thermal_spec(u, feed, P) if {"duty", "vapor_fraction"} & u.specs.keys() else {"T": T, "P": P}
+    if "T" not in spec:
+        # At the temperature where vapour and two liquids of two components meet, T and P leave the
+        # amounts open, so the phases come from the flash that found the temperature.
+        res = th.flash_raw(feed.zs, **spec)
+        T = res.T
+    if "T" in spec or two_dense_liquids(res):
+        res = th.multiphase_flash(feed.zs, T, P)
+    outlets = {port: _empty(T, P) for port in _MULTIPHASE_PORTS[u.type]}
     vf = _vapor_fraction(res)
     if vf > _ZERO_FLOW and "vapor" not in outlets:
         raise _InputError(_error("decanter_vapour", "unit", u.id, target=u.id))
-    if res.gas is not None and "vapor" in outlets:
-        outlets["vapor"] = _State(T, P, feed.F * vf, list(res.gas.zs), res.gas.H(), 1.0)
+    gas, dense = res.gas, list(res.liquids)
+    if _supercritical(res):
+        gas, dense = dense[0], []
+    if gas is not None and "vapor" in outlets:
+        outlets["vapor"] = _State(T, P, feed.F * vf, list(gas.zs), gas.H(), 1.0)
 
-    liquid_fractions = res.betas[int(res.gas is not None):]
+    liquid_fractions = res.betas[int(gas is not None):]
     # Volumes as in the stream table: those of a cubic equation can put water above an oil.
     density = lambda phase: phase.MW() / _phase_volume(th, phase, True, T, P)  # noqa: E731
-    liquids = sorted(zip(res.liquids, liquid_fractions), key=lambda pair: density(pair[0]))
+    liquids = sorted(zip(dense, liquid_fractions), key=lambda pair: density(pair[0]))
     # A single liquid is sent to the heavy outlet. With two liquids the order is by density.
     ports = ["light_liquid", "heavy_liquid"] if len(liquids) == 2 else ["heavy_liquid"]
     for port, (phase, fraction) in zip(ports, liquids):
@@ -2840,9 +2852,10 @@ def _solve_multiphase(u, inlets, outs, th, fs):
     H = res.H()
     duty = feed.F * (H - feed.H)
     phases = [(port, fraction) for port, (_, fraction) in zip(ports, liquids)]
-    if res.gas is not None and "vapor" in outlets:
+    if gas is not None and "vapor" in outlets:
         phases.insert(0, ("vapor", vf))
-    return outlets, {_TRACE: (_ut._multiphase, u, feed, outlets, th.package, T, P, vf, H, duty, phases),
+    return outlets, {_TRACE: (_ut._multiphase, u, feed, outlets, th.package, T, P, vf, H, duty, phases,
+                              None if "T" in spec else _spec_step(spec, feed, T, vf, H)),
                      "duty": _q(duty, "W"),
                      "temperature": _q(T, "K"), "pressure": _q(P, "Pa"),
                      "vapor_fraction": _q(vf, "1")}

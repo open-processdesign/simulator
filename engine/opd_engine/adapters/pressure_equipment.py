@@ -2,18 +2,7 @@
 
 import math
 
-from fluids.friction import friction_factor
 from scipy.integrate import solve_ivp
-
-
-def pipe_friction(mass_flow: float, density: float, viscosity: float,
-                  length: float, diameter: float, roughness: float) -> tuple[float, float, float, float]:
-    """Darcy–Weisbach friction loss, velocity, Reynolds number and Darcy factor."""
-    velocity = mass_flow / (density * math.pi * diameter**2 / 4)
-    reynolds = density * velocity * diameter / viscosity
-    factor = friction_factor(Re=reynolds, eD=roughness / diameter)
-    drop = factor * length / diameter * density * velocity**2 / 2
-    return drop, velocity, reynolds, factor
 
 
 def polytropic_enthalpy(inlet_h, inlet_p, outlet_p, efficiency, vapor_volume):

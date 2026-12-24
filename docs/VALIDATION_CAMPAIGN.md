@@ -50,6 +50,21 @@ Every approved fixture has a unique case ID, model/spec mode, inputs/units, docu
 4. Validation Center displays actual scenario status and per-quantity errors with source links. Show total planned vs. implemented vs. executed vs. passed with unique-case counting; preserve failed/cannot-run states. Run on native engine and representative browser fixtures where applicable.
 5. Release report summarises coverage by calculation, confidence/limitations, experimental versus analytic/simulator cases, convergence and independent engineering review. No blanket CHEMCAD equivalence or certified industrial safety claims.
 
+## Tools (T539–T541)
+
+| Question | Answer |
+|---|---|
+| Which tests check this calculation? | in `engine/`: `pytest --suite T572`, or `--suite VAL-TH-0001` for one case |
+| Only its refusals, balances, references or variations? | add `--check negative`, `balance`, `reference` or `variation`; the kind follows from the intent in the plan |
+| Does every planned case still pass? | summary of the `engine` workflow, job `campaign`; locally `pytest -n auto --campaign-record /tmp/record`, then `python scripts/campaign.py cases /tmp/record` |
+| What does no test touch? | the same record: `python scripts/campaign.py inventory /tmp/record` |
+
+`passed` means that the linked test passed in that run. `absent` means that the plan names a test that does not exist, `web` that the workflow of the web app runs it. Cases may share a test, so the reports also count distinct tests.
+
+A new public function of the engine needs a test. If one makes no sense (a declaration that others fill in), give the reason in `docs/validation_untested.json`.
+
+The files of the Validation Center follow `schema/validation-case.schema.json`. Two fields are optional: `uncertainty`, if the source states one, and `source.rights` (`extract`, `open` or `supplied`). The same value compared twice at the same conditions is refused.
+
 ## Dependencies and task status
 
-This PR is stacked on parity PR #284; land or retarget after #284 merges, sync with current main and resolve append-only registry conflicts by preserving both sets of work. Existing T315A–C remain active; this plan extends them instead of replacing or resetting their tests. All new tasks are pending implementation except T538 planning. Follow AGENTS.md and the existing shipping procedure; no site, engine, CI or app change is introduced by this documentation PR.
+This PR is stacked on parity PR #284; land or retarget after #284 merges, sync with current main and resolve append-only registry conflicts by preserving both sets of work. Existing T315A–C remain active; this plan extends them instead of replacing or resetting their tests. Follow AGENTS.md and the existing shipping procedure; no site, engine, CI or app change is introduced by this documentation PR.

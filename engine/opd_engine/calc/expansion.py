@@ -69,7 +69,7 @@ class Medium:
     def expand(self, start: Point, P: float) -> Point:
         """The state at P with the entropy of `start`. A liquid is followed as a liquid until it boils: a flash at P and S may answer with a gas of a
         few kelvins that has the same entropy."""
-        if start.x == 0:
+        if start.x == 0 and self.th.package != "IAPWS97":  # the steam tables answer at P and S with the liquid by themselves
             try:
                 boiling = self.point(P=P, VF=0.0)
             except Problem:

@@ -2157,3 +2157,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: Geankoplis (gas membranes and reverse osmosis), a CHEMCAD plant from a paper, a measured brackish-water plant, 16 measured gas mixtures on activated carbon. Six new cases in the Validation Center.
 - open: no published adsorption cycle with every input; regeneration is taken as complete. Prices of membranes and adsorbents are not in the cost data.
 - next: T529 to T533 and T536 (independent validation), then the solids and economics test tasks.
+
+## 2026-12-24 · T1262, T1263 · Claude (Duet, third session)
+- done: water and steam of IF97 in the line, pump, network, economic diameter, tank and relief tools; every line result shows the roughness it used, new pipes and headers are placed with 0.046 mm (D613). Results of saved files do not change.
+- changed: a vapour that is still dry in the throat of a relief nozzle takes the discharge coefficient 0.975 of a gas; before, wetness behind the throat was enough for 0.85.
+- open: relief lines refuse steam that would be wet behind the device; T769, T808, T848 and T849 wait for T529 to T533, T796 for T421.

@@ -45,10 +45,10 @@ export const RELIEF_RATING: ModelDef = {
     { key: "outlet_length", kind: "length", start: 5 },
     { key: "outlet_diameter", kind: "diameter", start: 0.1541 },
     { key: "outlet_losses", kind: "number", start: 0.6 },
-    { key: "roughness", kind: "diameter", start: 4.5e-5 },
+    { key: "roughness", kind: "roughness", start: 4.5e-5 },
   ],
   figures: [["capacity", "mass_flow"], ["capacity_free", "mass_flow"], ["relief_load", "mass_flow"], ["load_share", "fraction", 3], ["orifice_area", "orifice_area"], ["relieving_pressure", "pressure"], ["inlet_loss", "pressure_drop"], ["inlet_loss_share", "fraction"],
-    ["outlet_pressure", "pressure"], ["built_up", "pressure_drop"], ["built_up_share", "fraction"], ["outlet_velocity", "velocity", 1], ["outlet_mach", "number", 3], ["outlet_temperature", "temperature", 1]],
+    ["outlet_pressure", "pressure"], ["built_up", "pressure_drop"], ["built_up_share", "fraction"], ["outlet_velocity", "velocity", 1], ["outlet_mach", "number", 3], ["outlet_temperature", "temperature", 1], ["roughness", "roughness"]],
 };
 
 /** Bursting disc by its discharge coefficient or its flow resistance (T498). */
@@ -67,9 +67,9 @@ export const RUPTURE_DISK: ModelDef = {
     { key: "outlet_length", kind: "length", start: 10 },
     { key: "losses", kind: "number", start: 0.5 },
     { key: "entrance", kind: "number", start: 0.5 },
-    { key: "roughness", kind: "diameter", start: 4.5e-5 },
+    { key: "roughness", kind: "roughness", start: 4.5e-5 },
   ],
-  figures: [["capacity", "mass_flow"], ["relief_load", "mass_flow"], ["load_share", "fraction", 3], ["least_diameter", "diameter"], ["coefficient_capacity", "mass_flow"], ["resistance_capacity", "mass_flow"], ["relieving_pressure", "pressure"], ["marked_limit", "pressure"], ["burst_low", "pressure"], ["burst_high", "pressure"]],
+  figures: [["capacity", "mass_flow"], ["relief_load", "mass_flow"], ["load_share", "fraction", 3], ["least_diameter", "diameter"], ["coefficient_capacity", "mass_flow"], ["resistance_capacity", "mass_flow"], ["relieving_pressure", "pressure"], ["marked_limit", "pressure"], ["burst_low", "pressure"], ["burst_high", "pressure"], ["roughness", "roughness"]],
   charts: [{ key: "capacity_by_bore", x: "bore", xKind: "diameter", y: ["by_coefficient", "by_resistance"], yKind: "mass_flow", from: 0 }],
 };
 
@@ -90,9 +90,9 @@ export const FLARE_HEADER: ModelDef = {
     { key: "end_pressure", kind: "pressure", start: ATM },
     { key: "mach_limit", kind: "number", start: 0.5 },
     { key: "viscosity", kind: "viscosity", start: 1.2e-5 },
-    { key: "roughness", kind: "diameter", start: 4.5e-5 },
+    { key: "roughness", kind: "roughness", start: 4.5e-5 },
   ],
-  figures: [["total_flow", "mass_flow"], ["highest_pressure", "pressure"], ["highest_mach", "number", 3], ["tip_mach", "number", 3], ["mixed_molar_mass", "molar_mass"], ["mixed_temperature", "temperature", 1]],
+  figures: [["total_flow", "mass_flow"], ["highest_pressure", "pressure"], ["highest_mach", "number", 3], ["tip_mach", "number", 3], ["mixed_molar_mass", "molar_mass"], ["mixed_temperature", "temperature", 1], ["roughness", "roughness"]],
 };
 
 /** A vessel that is let down through an orifice, in a fire or not (T493, T494). */

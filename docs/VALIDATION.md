@@ -170,10 +170,22 @@ The tests compare enthalpy, entropy, density and heat capacity to the IAPWS nume
 verification points in Regions 1, 2, 3 and 5. Region 3 density uses the IAPWS backward equations.
 Saturation quality is exercised at 1 and 20 MPa, including P–H and P–S inversions.
 
-The package covers T–P, P–quality, P–H and P–S. A T–P state on the coexistence curve
+The package covers T–P, T–quality, P–quality, P–H and P–S. A T–P state on the coexistence curve
 returns saturated liquid. Specify quality to obtain saturated vapour or wet steam.
 Columns and reactors require a mixture package. Geometry calculations still use the
 existing transport-property correlations for viscosity and thermal conductivity.
+
+The tools for lines, pumps, networks, tanks and relief devices take water and steam of this package (T1263, `test_if97_tools.py`):
+
+| Check | Reference | Limit |
+|---|---|---|
+| Pressure drop of lines and networks | Darcy's law with IAPWS density and viscosity | 0.2 % at 25 °C, 1 % at 150 °C and for steam |
+| NPSH of a pump, vapour pressure in a tank | IAPWS saturation pressure | 10⁻⁶ |
+| Orifice for superheated steam, 5 to 80 bar | steam equation of API 520 Part 1 | 4 % (quick tool), 3 % (integrated nozzle) |
+| Orifice for saturated steam, 5 to 40 bar | the same | 3 % |
+| Latent heat in the fire case | Clausius–Clapeyron with IAPWS pressure and densities | 0.1 % |
+
+Steam takes the discharge coefficient of a gas, 0.975, also when it becomes a little wet in the nozzle, as API 520 does. "Relief valve with its lines" and "Bursting disc" still refuse steam that would be wet at the pressure behind them: at 11 bar that is steam below about 380 °C. "Letting down a vessel", the compressor map, plate exchangers, air coolers and batch distillation do not take IF97.
 
 ## Pipe lines (T204, T206, T302, T303; `engine/tests/test_piping.py`, `test_pressure_equipment.py`)
 

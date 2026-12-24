@@ -2222,3 +2222,24 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - differences: Broyden needs 16 instead of 11 passes in the HDA template since the enthalpy flash changed in the last digits, Wegstein 11 instead of 14; the results are the same.
 - open: T1230. T511, T512, T519 are untouched and stay with the project session (T286A).
 - next / blockers: none.
+
+## 2026-12-24 · T374, T375, T376 · Claude (Duet, thread D, interim shift)
+- done: effect of pressure on density, viscosity and conductivity; mixing rules that give a pure component its own value; surface tension of water with alcohols, acids and ketones; viscosity of aqueous mixtures, which was missing.
+- checked: 36 states of 17 fluids, air to 200 bar, measured surface tensions of ethanol and water; `docs/VALIDATION.md`.
+- open: T1272 (viscosity of water with alcohols), measured conductivities of liquid mixtures.
+- next: the data tasks T365, T367 to T370, T372, T373.
+
+## 2026-12-24 · T371 · Claude (Duet, thread D, interim shift)
+- found: the engine used entered property equations but could not fit one; only binary VLE and kinetics had a fit.
+- done: `property_fit` on the Analysis page: ten equations, three kinds of weights, standard errors, intervals, band of the curve, checks for outliers and for a wrong shape.
+- open: the constants are copied to *Property data* by hand; a button would save that.
+
+## 2026-12-24 · T372, T373 · Claude (Duet, thread D, interim shift)
+- found by an audit of the component index: liquid heat capacities 30 to 60 % too low for liquids without C and H together, phenol 4 times and phenanthrene 800 times too high, gas values of metal halides 2 to 4 times too high; Tc of phenanthrene 0.869 K, wrong Tc of diphenylamine and maleic acid; four boiling points measured in vacuum.
+- done: corrected in one place, lists rebuilt with `build_correlation_methods.py`.
+- open: T1273, constants for which the tables disagree.
+
+## 2026-12-24 · T369, T370 · Claude (Duet, thread D, interim shift)
+- done: `build_formation.py` uses measured enthalpies and entropies of the liquid (CRC, NIST WebBook) before Joback's estimate.
+- found: the WebBook table of `chemicals` has −1,442 kJ/mol for liquid methyl palmitate, twice the right size; refused.
+- open: T365, T367, T368 were not started. No open source with data that the engine lacks was opened for them.

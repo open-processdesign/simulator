@@ -1,5 +1,36 @@
 [
  {
+  "tool": "property_fit",
+  "from": null,
+  "requests": [
+   {
+    "equation": "ANTOINE",
+    "data": "T P\n300 3.537\n305 4.719\n310 6.231\n315 8.145\n320 10.55\n325 13.53\n330 17.21\n335 21.72\n340 27.19\n345 33.78\n350 41.68",
+    "weighting": "relative"
+   }
+  ],
+  "values": [
+   "points",
+   "constants",
+   "mean_deviation",
+   "largest_deviation",
+   "standard_deviation",
+   "sum_of_squares",
+   "condition_number",
+   "lowest_temperature",
+   "highest_temperature",
+   "value_there",
+   "band_there"
+  ],
+  "sides": [],
+  "columns": [
+   "temperature",
+   "curve",
+   "curve_low",
+   "curve_high"
+  ]
+ },
+ {
   "tool": "polymer_solution",
   "from": null,
   "requests": [

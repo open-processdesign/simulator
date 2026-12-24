@@ -609,6 +609,36 @@ Limits: one reaction of first order in a dilute reactant for the fluidised and t
 
 No measured molar-mass distribution was compared. There is no gel effect, so bulk results above about 20 % conversion are too low, and the tool says so. The propagation constants are from table 1 of D'hooge et al., Polymers 7 (2015) 1789 (CC BY). The benchmark report gives the sum of squares but not the constants; ours (5.93, 2.96, 2.05, 27.5 and 4.00 · 10⁻⁵ 1/s) are therefore only kept against changes. The intervals are linear approximations.
 
+The vessel let-down tool still takes gas properties without the effect of pressure, with which its film was checked against Haque's experiment; with the better ones its lowest gas temperature is 4 K further from the measured mean (T1275).
+
+## Heat capacities, critical and boiling points of the library (T372, T373; `engine/tests/test_correlations.py`)
+
+| Check | Reference | Before | Now |
+|---|---|---|---|
+| Liquid heat capacity at 25 °C of CCl₄, CS₂, C₂Cl₄, SiCl₄, HNO₃, SnCl₄, C₆F₆, C₇F₈, BCl₃ | CRC Handbook, standard thermodynamic properties | −24 to −57 % | within 18 % |
+| 33 liquids without both C and H that have measured curves, estimate against data | Zábranský, reference equations | −57 % (median) | 2 % (median) |
+| Ideal-gas heat capacity of SnCl₄, UF₆, GeCl₄ | CRC Handbook | +90 to +130 % | 1 % |
+| Boiling point from Peng–Robinson with the corrected critical points of phenanthrene, diphenylamine, maleic acid | measured boiling points | no liquid; right, but Pc·Vc/(R·Tc) 0.55; −20 % | 2.5 % |
+| Measured vapour pressure at four boiling points of the library | 1 atm | 1 to 3 % of it: they were measured in vacuum | 5 % |
+
+Not checked: the heat capacity of liquids for which only an estimate exists (about 900 of 1,347 components; *Property data* marks them).
+
+## Formation data from measured liquids (T369, T370; `engine/scripts/build_formation.py`, `engine/tests/test_formation.py`)
+
+For 11 enthalpies and 26 entropies of components that had only an estimate, the measured value of the liquid and the heat of vaporization now give the value of the gas. The same route was compared with components that also have gas data: 56 enthalpies, median difference 0.5 kJ/mol, 90 % within 5.6; 156 entropies, median 1.6 J/(mol K), 90 % within 32 (the estimate from the structure: 8.6 and 28). Glycidol moved most, from −317 to −245 kJ/mol; its ring now opens with water at −91 kJ/mol, propylene oxide at −93.
+
+## Property equations from data (T371; `engine/tests/test_calc_property_fit.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Straight line through 36 points: constants, their standard errors, standard deviation, sum of squares | NIST Statistical Reference Datasets, Norris (certified values; copy in the tests of SciPy) | 1e-9 |
+| Ten equations with relative and absolute weights | exact values give back the constants | 1e-3; values 1e-8 |
+| The constants entered in *Property data* | the same values there: order, logarithms, Tc, Pc and unit factor | 1e-6 |
+| 95 % intervals of A, B, C of Antoine and the band of the curve | 300 sets with random noise: the truth is inside in 91 to 99 % | |
+| Vapour pressure of water, 300 to 640 K, Wagner; 300 to 400 K, Antoine | IAPWS-95 | 0.5 %; 0.3 % |
+
+The standard errors of the nonlinear equations rest on the noise test, not on certified values: the nonlinear NIST sets could not be opened.
+
 ## Pressure networks for liquid, gas and two phases (T456 to T458, T463, T464; `engine/tests/test_calc_pressure_network.py`)
 
 | Check | Reference | Tolerance |
@@ -1104,3 +1134,25 @@ Wegstein's method, native Python, both versions run at the same time on one mach
 | Optimiser: small and narrow allowed regions, almost an equation, curved valley, two valleys, objective times 1e-6 and 1e6 | solutions by hand | 1e-4 in general; Rosenbrock's valley ends at 2e-4 instead of 0 (before: 5e-3) |
 
 **Limits.** Newton's method on the tear streams needs one pass per unknown and is meant for small loops: 20 streams with four components are 120 passes for each step. The search for steady states starts from 13 temperatures of the tear streams and proves nothing about states that no start leads to; it does not look into columns or into tanks with several reactions (T1230). No published plant with several coupled recycles and every input was found.
+
+## Density, viscosity, conductivity and surface tension (T374, T375, T376; `engine/tests/test_transport.py`)
+
+`adapters/transport.py` (D662) replaces the mixing and pressure rules; the correlations of the pure components stay. Results against reference equations of state and transport (Wolfram ThermodynamicData) for 17 fluids at 36 states:
+
+| | up to 50 bar | 200 to 500 bar | before |
+|---|---|---|---|
+| Density of liquids | 0.2 % | 0.6 to 1.3 %; ethanol 2.7 % | no effect of pressure: propane 10 % and ethanol 4.5 % low at 300 and 500 bar |
+| Viscosity of gases | 2.5 %; CO₂ at 50 bar 5 % | methane 6 %, nitrogen 6 %, CO₂ 2 % | no effect of pressure: propane at 30 bar 10 % low |
+| Conductivity of gases | 3 % | methane 8 %, CO₂ 7 %, nitrogen 5 % | steam at 10 bar 25 % high, gases at 1 bar up to 6 % high |
+| Viscosity of liquids | 1.5 %; ammonia 3 % | 2 to 7 %; ethanol 10 % | the same but for water: 9 % high at 500 bar |
+| Conductivity of liquids | 0.7 %; ammonia 3 % | 0.5 to 4 %; propane 10 % | 2 % low |
+
+| Check | Reference | Result |
+|---|---|---|
+| Viscosity and conductivity of air, 300 to 600 K, 1 to 200 bar | Lemmon and Jacobsen (2004) | 3 %, 4 % |
+| Residual viscosity of ethylene | worked value of `polykin` | 0.1 % |
+| Surface tension of ethanol and water, eight mixtures at 25 °C | CRC Handbook and Vázquez et al. (1995), as printed by de Goede et al. (2018) | 10 % below 20 % ethanol, 5 % above; before up to 50 % high |
+
+A dense gas that `thermo` calls a liquid, such as methane at 200 bar, stopped the rating of an exchanger; it is rated as a gas now. A stream of water with an organic component had no viscosity at all, because `thermo` then takes an equation for salts.
+
+**Limits.** Water with alcohols is up to three times as viscous as the mixing rule says (2.85 instead of 0.93 mPa s for 40 % ethanol at 25 °C); film coefficients and pressure drops of such mixtures are optimistic (T1272). Mixture conductivities of liquids are not compared with measurements. The residual equations are for non-polar gases; steam was compared at 10 bar only. Glycols, amines and other organics in water keep the general rule for surface tension.

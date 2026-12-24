@@ -100,7 +100,7 @@ from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResu
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from ..liquid_stability import two_liquids
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, liquid_enthalpy, prsv_mix, psrk, saft, translated_pr
+from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, liquid_enthalpy, prsv_mix, psrk, saft, translated_pr, transport
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash, HelmholtzPhase
@@ -275,6 +275,7 @@ class _Thermo:
         self._gases: _Thermo | None = None  # for streams of Henry solutes without any solvent
         self.constants, self.props = correlations.property_data(fs.components)
         formation.correct(self.constants, self.cas)
+        transport.install(self.constants, self.props)
         n = len(self.cas)
 
         if self.package == "IAPWS97":
@@ -521,7 +522,9 @@ class _Thermo:
             volume = liquid.to(T=T, P=P, zs=zs).V()
             if math.isfinite(volume) and volume > 0:
                 return float(volume)
-        return sum(z * vl.T_dependent_property(T) for z, vl in zip(zs, self.props.VolumeLiquids) if z > 0)
+        c = self.constants
+        return sum(z * vl.T_dependent_property(T) * transport.compression(T, P, c.Tcs[i], c.Pcs[i], c.omegas[i], self.props.VaporPressures[i])
+                   for i, (z, vl) in enumerate(zip(zs, self.props.VolumeLiquids)) if z > 0)
 
     def _activity_liquid(self, model: Any) -> GibbsExcessLiquid:
         return liquid_enthalpy.activity_liquid(self.constants, self.props, GibbsExcessModel=model,  # K_i = γ_i Psat_i / P
@@ -3287,7 +3290,7 @@ def _side_fluid(th, side: _State, T: float, P: float) -> tuple[hx_geometry.Fluid
     vf = _vapor_fraction(res)
     props = th.props
     if vf >= 0.5:
-        gas = res.gas
+        gas = res.gas or res.liquid0  # `thermo` calls some dense gases a liquid, see `_supercritical`
         rho, cp = gas.rho_mass(), gas.Cp_mass()
         mu = props.ViscosityGasMixture.mixture_property(T, P, zs, ws)
         k = props.ThermalConductivityGasMixture.mixture_property(T, P, zs, ws)

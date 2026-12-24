@@ -1137,3 +1137,15 @@ Wegstein looks at each variable alone. It is the quickest method for one loop an
 ## D644 — The optimiser says what is missing (Claude, Duet; T520)
 
 When no point meets the constraints, the message names each limit that the closest point breaks and by how much. When the direct search is still moving at its end, a method with slopes (SLSQP) goes on from there; problems that had come to rest take the same steps as before.
+
+## D662 — One place for transport properties (Claude, Duet; T374 to T376)
+
+`adapters/transport.py` wraps the mixture models of `thermo` in the correlations package, so streams, exchangers, lines, columns and relief tools read the same values and none needs a change of its own. Pressure acts on gases through the density of Peng and Robinson's equation, whatever the property method, and on liquid volumes from 10 bar on; below, liquid volumes of saved files stay as they were. Viscosities, conductivities and what follows from them (film coefficients, pressure drops) change slightly in saved files, by the amounts in `docs/VALIDATION.md`. In the kept files of two plants under pressure the density of liquids moved by up to 0.7 % and the viscosity of gases by up to 15 %; flows, temperatures and duties stayed the same (`TRANSPORT` in `test_saved_files.py`).
+
+Water keeps its low-pressure viscosity under pressure because Lucas' equation, made for ordinary liquids, moves it the wrong way. The surface tension of water with alcohols, acids and ketones uses Tamura's equation; two open papers print it, and the ethanol data confirm its constant and its units.
+
+## D663 — Audit of constants and heat capacities (Claude, Duet; T372, T373)
+
+`thermo` takes the first value of a fixed list of tables. An audit of the 1,347 components of the index looked for values that cannot be right: a liquid with less heat capacity than its gas, Pc·Vc/(R·Tc) far from 0.27, a critical temperature below 1.2 times the boiling point, a vapour pressure from Peng and Robinson's equation that is not near 1 atm at the boiling point. A correction was made only where another table or measured vapour pressures give the value; the rest is T1273.
+
+Liquids without both carbon and hydrogen take Rowlinson and Poling's estimate instead of Dadgostar and Shaw's, which was made for organic liquids: against data of 33 such liquids the median error falls from 57 % to 2 %. If the value measured at 298.15 K is more than 25 % away it is used as a constant. Corrected constants enter `thermo` where it looks them up (`adapters/correlations.py`), so every property follows. Results of saved files with these components change.

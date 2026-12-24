@@ -107,15 +107,20 @@ class Blowdown(Vessel):
         # free convection with the properties at the mean temperature of gas and wall
         gas = self.medium.th.flasher.gas.to(T=0.5 * (view.values["temperature"] + wall), P=view.values["pressure"], zs=view.out["vapor"].z.tolist())
         cp, V, M = float(gas.Cp()), float(gas.V()), float(self.f.MW @ view.out["vapor"].z)
-        from .relief import _viscosity
-
+        # The film was checked against Haque's experiment with viscosity and conductivity without the effect of pressure. With the better
+        # values of D662 the gas gets 4 K colder than measured on average, so the film itself has to be checked again first (T1275).
         own = Medium(self.medium.th, view.out["vapor"].z.tolist())
-        at = type("At", (), {"T": float(gas.T), "P": float(gas.P), "x": 1.0})
-        mu = _viscosity(own, at)  # type: ignore[arg-type]
         ws = [z * w / 1000 / M for z, w in zip(own.zs, own.th.constants.MWs)]
-        k = float(own.th.props.ThermalConductivityGasMixture.mixture_property(gas.T, gas.P, own.zs, ws) or 0.0)
-        if not (math.isfinite(k) and k > 0):
-            raise Problem("missing_transport_properties", target="")
+        found = []
+        for table in (own.th.props.ViscosityGasMixture, own.th.props.ThermalConductivityGasMixture):
+            try:
+                value = float(getattr(table, "base", table).mixture_property(float(gas.T), float(gas.P), own.zs, ws) or 0.0)
+            except Exception as exc:  # noqa: BLE001
+                raise Problem("missing_transport_properties", target="") from exc
+            if not (math.isfinite(value) and value > 0):
+                raise Problem("missing_transport_properties", target="")
+            found.append(value)
+        mu, k = found
         walls = self.heat
         walls.k, walls.Pr = k, cp / M * mu / k
         walls.group = 9.80665 * float(gas.dV_dT() / V) * (M / V) ** 2 / mu**2

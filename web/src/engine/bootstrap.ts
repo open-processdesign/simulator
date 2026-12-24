@@ -299,8 +299,11 @@ export interface AnalysisResult {
   effects?: Record<string, number | { value: number; unit: string }>[];
 }
 
+/** New rows of a calculation that is still running; only the dynamic flowsheet sends them (T239). */
+export interface PartialResult { step: number; steps: number; columns: Record<string, Column> }
+
 export interface Engine {
-  calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult;
+  calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void): AnalysisResult;
   simulate(doc: unknown): EngineResult;
   /** k_ij per component pair and its source (reads only `components` and `thermo`). */
   binaryParameters(doc: unknown): BinaryParameterRow[];
@@ -381,7 +384,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       plate_exchanger: runtime.plate_exchanger_json as (doc: string, request: string) => string,
       cooling_tower: runtime.cooling_tower_json as (request: string) => string,
       pressure_vessel: runtime.pressure_vessel_json as (request: string) => string,
-      dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
+      dynamics: runtime.dynamics_json as (doc: string, request: string, progress?: (text: string) => void) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       exergy: runtime.exergy_json as (doc: string, request: string) => string,
       green: runtime.green_metrics_json as (doc: string, request: string) => string,
@@ -429,8 +432,9 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     validate(doc: unknown): EngineIssue[] {
       return JSON.parse(api.validate(JSON.stringify(doc))) as EngineIssue[];
     },
-    calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
+    calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void): AnalysisResult {
       const body = JSON.stringify(request);
+      if (name === "dynamics" && onPartial) return JSON.parse(api.dynamics(JSON.stringify(doc), body, (text) => onPartial(JSON.parse(text) as PartialResult))) as AnalysisResult;
       return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" || name === "vacuum" || name === "water_pinch" || name === "catalyst_life" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {

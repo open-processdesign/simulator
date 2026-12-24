@@ -636,3 +636,15 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The normal run starts from the solution and must confirm it (1e-5 relative); otherwise nothing is shown. The flowsheet is not changed.
 - Linked inputs, formulas and plant totals are refused for now.
 - The unit models stay closed, so this is not the full equation-oriented solver of T286.
+
+**D245 · 2026-12-24 · Live plots of the dynamic flowsheet (T239).** The curves grow while the response is calculated, with the step reached.
+- The engine calls a progress function with the rows that are new since the last call, at most four times a second, so that drawing does not slow the calculation. The final answer is sent whole, as before.
+- The worker passes these on as `partial` messages of the same request. Any other calculation can use them; only the dynamic flowsheet does so far.
+- The time axis shows the whole duration from the start. Tables, measures and the CSV export wait for the final answer.
+- There is no stop button: the worker cannot take a message while Python runs, and shared memory would need cross-origin isolation headers that GitHub Pages does not send.
+
+**D246 · 2026-12-24 · Electrolyte benchmarks (T315C, first part).** Mean activity and osmotic coefficients of NaCl, KCl and HCl at 25 °C against the evaluated tables of Hamer and Wu (1972), at 0.1 to 6 mol/kg.
+- The tables are published by NIST and free to read; the values were taken from there. The tolerance is 1 %, and the largest deviation is 0.55 % (NaCl at 6 mol/kg).
+- A `calculation` case can hold `runs`, so that one salt at several molalities is one case.
+- CaCl2 (Staples and Nuttall, 1977) was left out: the text of its table could not be read without doubt. It would test a 2:1 salt.
+- The tables and the Pitzer parameters partly rest on the same measurements, so this checks the model and its parameters, not the measurements.

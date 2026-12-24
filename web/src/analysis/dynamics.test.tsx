@@ -1,6 +1,6 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import type { AnalysisResult } from "@/engine/bootstrap";
+import type { AnalysisResult, PartialResult } from "@/engine/bootstrap";
 import type { EngineClient } from "@/engine/client";
 import { EXAMPLES } from "@/examples";
 import { RunButton } from "@/results/RunButton";
@@ -97,4 +97,36 @@ it("converts the controller extensions to SI and shows response measures and a C
   expect(name).toBe("dynamics.csv");
   expect(text.split("\n")[0]).toContain("Measured");
   expect(text.split("\n")).toHaveLength(4);
+});
+
+it("draws the response while it is still being calculated (T239)", async () => {
+  let finish!: (r: AnalysisResult) => void;
+  let send!: (p: PartialResult) => void;
+  const calculate = (_name: unknown, _doc: unknown, _request: unknown, onPartial: typeof send) => { send = onPartial; return new Promise<AnalysisResult>((resolve) => { finish = resolve; }); };
+  const simulate = async () => ({ ms: 1, result: { converged: true, issues: [], document: { ...doc, results: { converged: true, streams: { S2: { temperature: q(368, "K") } }, units: {} } } } });
+  renderWithApp(<><RunButton /><AnalysisPage /></>, structuredClone(doc), (): EngineClient => ({ ...fakeEngine(), simulate, calculate }) as never);
+  fireEvent.click(screen.getByRole("button", { name: "Dynamic flowsheet" }));
+  const run = screen.getByRole("button", { name: "Run" });
+  await waitFor(() => expect(run).toBeEnabled());
+  fireEvent.click(run);
+  const choose = (name: string, value: string) => fireEvent.change(screen.getByRole("combobox", { name }), { target: { value } });
+  await waitFor(() => expect(screen.getAllByRole("option", { name: "S2 · Temperature" }).length).toBeGreaterThan(0));
+  choose("In stream", "S1");
+  choose("Input", "stream|S1|temperature");
+  choose("Result", "stream|S2|temperature");
+  const button = screen.getByRole("button", { name: "Calculate" });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  const part = (step: number, time: number[], values: number[]): PartialResult => ({ step, steps: 150, columns: { time: { unit: "s", values: time }, output_0: { unit: "K", values } } });
+  await act(async () => { send(part(1, [0, 12], [368, 367])); });
+  expect(screen.getByText("Step 1 of 150")).toBeInTheDocument();
+  await act(async () => { send(part(3, [24, 36], [366, 365])); });
+  expect(screen.getByText("Step 3 of 150")).toBeInTheDocument();
+  const chart = screen.getByRole("img", { name: "S2 · Temperature" });
+  expect(chart.querySelector("polyline")!.getAttribute("points")!.split(" ")).toHaveLength(4);
+  expect(screen.queryByRole("button", { name: /CSV/ })).toBeNull();
+  expect(button).toBeDisabled();
+  await act(async () => { finish({ ok: true, issues: [], columns: { time: { unit: "s", values: [0, 1800] }, output_0: { unit: "K", values: [368, 360] } } }); });
+  expect(screen.queryByText(/^Step \d/)).toBeNull();
+  expect(screen.getByRole("button", { name: /CSV/ })).toBeInTheDocument();
 });

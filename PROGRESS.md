@@ -1315,3 +1315,29 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_autodiff_and_linear_systems.py`, `engine/tests/test_simultaneous.py` (same answers as the nested study with both methods, targets that do not react or cannot be reached, iteration limit), `web/src/analysis/simultaneous.test.tsx`. Benchmark: `engine/scripts/benchmark_linear_systems.py`.
 - PR: agent/T286-T289-simultaneous-solver.
 - Next / blockers: open the unit models (rest of T286), first flash, mixer and heater, with derivatives from `autodiff.py`; take linked inputs and formulas into the system.
+
+## 2026-12-24 — Claude — T239
+
+- Done: live curves and the step reached in the Dynamic flowsheet tool; progress events from the engine through the worker (`partial` messages, D245).
+- Tests: `engine/tests/test_dynamics.py` (joined parts equal the whole, interval), `web/src/analysis/dynamics.test.tsx`; a Python function calling a page function was tried in Pyodide.
+- PR: agent/T239-live-plots.
+- Next / blockers: the same events can serve the optimiser and the uncertainty study, which also run long.
+
+## 2026-12-24 — Claude — T315C (electrolytes)
+
+- Done: three benchmark cases for electrolytes against the NIST tables of Hamer and Wu; `runs` in calculation cases (D246). They show in the Validation Center and in `opd benchmark`.
+- Tests: `engine/tests/test_benchmark.py`.
+- PR: agent/T315C-electrolyte-cases.
+- Next / blockers: reactors, hydraulics, costing and DWSIM results; a 2:1 salt.
+
+## 2026-12-24 — Claude — hand-over
+
+The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.
+
+- Merged: #233 (T202, T203 compressor maps), #234 (T321 plant data pilot), #235 (T245, T247 prices and indexes), #236 (T286A, T287, T288, T289 simultaneous solution), #237 (T239 live plots), #238 (T315C, electrolyte cases only), and the pull request with this note.
+- Not touched, still open and behind `main`: #224, #229 and #230 (which contains both), #228 and #232 (which contains #228), and the branch `agent/T312-calculation-traces`. Sync them first (`ship.py sync`). Expect joins in `TASKS.md`, `AnalysisPage.tsx`, `bootstrap.ts`, the locale files and the user guides, where this session added its own lines.
+- Half done: T286. Loops and design targets are solved together; the unit models are still closed. Start in `simultaneous.py`, with derivatives from `autodiff.py`. T315C still needs reactors, hydraulics, costing and DWSIM results with sources.
+- Free now, and in none of the open pull requests: T197 (needs parameters with a source), T210 and T159B2 (change the file format), T284. T159H is the same work as T193.
+- To decide: T256 exists twice, as `water.py` (#225) and `water_pinch.py` (#226); keep one.
+- To tidy after the open pull requests are in: `TASKS.md` lists T248, T249 and T250 twice (the engine part of all three is done), and `docs/USER_GUIDE.md` and `docs/USER_GUIDE.tr.md` repeat several bullets of section 6.
+- Decision numbers: D240–D246 are used. Take D247 or later, or the range of your own session.

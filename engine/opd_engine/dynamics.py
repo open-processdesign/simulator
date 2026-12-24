@@ -40,6 +40,8 @@ from __future__ import annotations
 
 import copy
 import math
+import time
+from collections.abc import Callable
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, ValidationError, model_validator
@@ -47,6 +49,8 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, ValidationError,
 from .adapter import EngineAdapter, Issue, Severity
 from .adapters.study import StudyError, StudyRunner
 from .models import Id, Study, StudyVariable, load
+
+PROGRESS_INTERVAL = 0.25  # s of clock time between two reports
 
 
 class _Strict(BaseModel):
@@ -154,8 +158,12 @@ def _lag(content: list[float], now: list[float], slope: list[float], ratio: floa
     return [decay * c + (1 - decay) * g + ramp * s for c, g, s in zip(content, now, slope)]
 
 
-def dynamics(doc: dict[str, Any], request: dict[str, Any], engine: EngineAdapter) -> dict[str, Any]:
-    """Result with `ok`, `columns` (time, output_k, manipulated_k) and `issues`."""
+def dynamics(doc: dict[str, Any], request: dict[str, Any], engine: EngineAdapter,
+             progress: Callable[[dict[str, Any]], object] | None = None) -> dict[str, Any]:
+    """Result with `ok`, `columns` (time, output_k, manipulated_k) and `issues`.
+
+    `progress` is called while the response is calculated (T239), at most every `PROGRESS_INTERVAL` seconds of clock time,
+    with {"step", "steps", "columns"}; its columns hold only the rows that were not sent before."""
     def failed(code: str, **params: Any) -> dict[str, Any]:
         return {"ok": False, "columns": {}, "issues": [Issue(Severity.ERROR, code, f"issues.{code}", params=params)]}
 
@@ -168,12 +176,13 @@ def dynamics(doc: dict[str, Any], request: dict[str, Any], engine: EngineAdapter
     if errors:
         return {**failed("dynamics_request"), "issues": errors}
     try:
-        return _run(doc, ask, study, engine)
+        return _run(doc, ask, study, engine, progress)
     except StudyError as exc:
         return failed("dynamics_request", detail=str(exc))
 
 
-def _run(doc: dict[str, Any], ask: Request, study: Study, engine: EngineAdapter) -> dict[str, Any]:
+def _run(doc: dict[str, Any], ask: Request, study: Study, engine: EngineAdapter,
+         progress: Callable[[dict[str, Any]], object] | None) -> dict[str, Any]:
     from .adapters.reference import _Thermo
 
     steady = StudyRunner(doc, study)
@@ -269,6 +278,33 @@ def _run(doc: dict[str, Any], ask: Request, study: Study, engine: EngineAdapter)
     times, found = [0.0], [[steady._output(start, v)["value"] for v in ask.outputs]]
     traces = [[loop.trace()] for loop in loops]
     issues: list[Issue] = []
+
+    def table(begin: int) -> dict[str, Any]:
+        """The rows from `begin` on."""
+        values = zip(*found[begin:len(times)])
+        columns: dict[str, Any] = {"time": {"unit": "s", "values": times[begin:]},
+                                   **{f"output_{n}": {"unit": u, "values": list(c)} for n, (u, c) in enumerate(zip(units, values))}}
+        for n, (loop, trace) in enumerate(zip(loops, traces)):
+            rows = trace[begin:len(times)]
+            c = loop.c
+            columns[f"manipulated_{n}"] = {"unit": "1" if c.ranges else loop.units[0], "values": [r["applied"] for r in rows]}
+            for j, r in enumerate(c.ranges):
+                columns[f"range_{n}_{j}"] = {"unit": loop.units[j], "values": [r.value(row["applied"]) for row in rows]}
+            if c.measurement_time or c.measurement_delay:
+                columns[f"measured_{n}"] = {"unit": loop.measure_unit, "values": [row["measured"] for row in rows]}
+            if c.master is not None:
+                columns[f"setpoint_{n}"] = {"unit": loop.measure_unit, "values": [row["setpoint"] for row in rows]}
+        return columns
+
+    sent, clock = 0, -math.inf
+
+    def report() -> None:
+        nonlocal sent, clock
+        if progress is not None and time.monotonic() - clock >= PROGRESS_INTERVAL:
+            progress({"step": len(times) - 1, "steps": ask.steps, "columns": table(sent)})
+            sent, clock = len(times), time.monotonic()
+
+    report()
     entering, before = contents, None
     try:
         for k in range(ask.steps):
@@ -283,9 +319,9 @@ def _run(doc: dict[str, Any], ask: Request, study: Study, engine: EngineAdapter)
                 else:
                     field["value"] = change.value
                 jump = True
-            def ramp_to(time: float) -> None:
+            def ramp_to(at: float) -> None:
                 for variable, low, high, begin, finish in ramps:
-                    share = min(max((time - begin) / (finish - begin), 0.0), 1.0)
+                    share = min(max((at - begin) / (finish - begin), 0.0), 1.0)
                     runner._input(point, variable)["value"] = low + (high - low) * share
 
             ramping = bool(ramps)
@@ -317,6 +353,7 @@ def _run(doc: dict[str, Any], ask: Request, study: Study, engine: EngineAdapter)
                 for variable, value in zip(loop.c.inputs, loop.step(result)):
                     runner._input(point, variable)["value"] = value
                 traces[n].append(loop.trace())
+            report()
     except StudyError as exc:
         if len(times) < 2:
             raise
@@ -324,20 +361,8 @@ def _run(doc: dict[str, Any], ask: Request, study: Study, engine: EngineAdapter)
     del found[len(times):]
     if min(v.residence_time for v in ask.vessels) < 2 * dt:
         issues.append(Issue(Severity.WARNING, "dynamics_coarse", "issues.dynamics_coarse"))
-    columns: dict[str, Any] = {"time": {"unit": "s", "values": times},
-                               **{f"output_{n}": {"unit": u, "values": list(c)} for n, (u, c) in enumerate(zip(units, zip(*found)))}}
-    setpoint_series: dict[int, list[float]] = {}
-    for n, (loop, trace) in enumerate(zip(loops, traces)):
-        rows = trace[: len(times)]
-        c = loop.c
-        columns[f"manipulated_{n}"] = {"unit": "1" if c.ranges else loop.units[0], "values": [r["applied"] for r in rows]}
-        for j, r in enumerate(c.ranges):
-            columns[f"range_{n}_{j}"] = {"unit": loop.units[j], "values": [r.value(row["applied"]) for row in rows]}
-        if c.measurement_time or c.measurement_delay:
-            columns[f"measured_{n}"] = {"unit": loop.measure_unit, "values": [row["measured"] for row in rows]}
-        if c.master is not None:
-            columns[f"setpoint_{n}"] = {"unit": loop.measure_unit, "values": [row["setpoint"] for row in rows]}
-        setpoint_series[n] = [row["setpoint"] for row in rows]
+    columns = table(0)
+    setpoint_series = {n: [row["setpoint"] for row in trace[: len(times)]] for n, trace in enumerate(traces)}
     first = min((c.time for c in ask.changes), default=0.0)
     last = max((c.time + c.ramp for c in ask.changes), default=0.0)
     metrics = []

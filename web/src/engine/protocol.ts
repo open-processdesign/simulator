@@ -1,4 +1,4 @@
-import type { AnalysisResult, BinaryParameterRow, OwnComponentRow, Calculation, EngineIssue, EngineResult, Timing } from "./bootstrap";
+import type { AnalysisResult, PartialResult, BinaryParameterRow, OwnComponentRow, Calculation, EngineIssue, EngineResult, Timing } from "./bootstrap";
 
 /** Messages from the page to the engine worker. */
 export type WorkerRequest =
@@ -20,4 +20,6 @@ export type WorkerResponse =
   | { id: number; type: "component_properties"; rows: OwnComponentRow[] }
   | { id: number; type: "validate"; issues: EngineIssue[] }
   | { id: number; type: "calculate"; result: AnalysisResult }
+  /** Rows of a calculation that is still running (T239). */
+  | { id: number; type: "partial"; partial: PartialResult }
   | { id: number; type: "error"; error: string };

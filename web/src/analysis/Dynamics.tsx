@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
 import { Button } from "@/components/ui/button";
 import { downloadText } from "@/results/csv";
-import type { AnalysisResult, Column } from "@/engine/bootstrap";
+import type { AnalysisResult, Column, PartialResult } from "@/engine/bootstrap";
 import type { StudyVariable } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useUnits } from "@/units/UnitSetProvider";
@@ -23,7 +23,7 @@ interface Controller {
   /** Split range: the first input moves over the first half of the signal, the second over the other half. */
   second?: StudyVariable; low_1?: number; high_1?: number; low_2?: number; high_2?: number;
 }
-interface Asked { outputs: StudyVariable[]; controllers: Controller[] }
+interface Asked { outputs: StudyVariable[]; controllers: Controller[]; duration: number }
 type Metric = { value: number; unit: string } | null;
 
 /** Response of the flowsheet over time, with hold-up in chosen streams and PI controllers (T159F2), with sensors,
@@ -36,14 +36,14 @@ export function Dynamics() {
   const { inputs: options, outputs: results, solved } = useOptions();
   // Plant totals need equipment sizes, which do not change over time.
   const outputs = results.filter((o) => o.variable.kind !== "plant");
-  const { outcome, run, ready } = useCalculation("dynamics");
+  const { outcome, run, ready } = useCalculation("dynamics", true);
   const [vessels, setVessels] = useState<Vessel[]>([{ stream: "", residence_time: 300 }]);
   const [changes, setChanges] = useState<Change[]>([{ time: 0 }]);
   const [controllers, setControllers] = useState<Controller[]>([]);
   const [observe, setObserve] = useState<{ variable?: StudyVariable }[]>([{}]);
   const [duration, setDuration] = useState(1800);
   const [steps, setSteps] = useState("150");
-  const [asked, setAsked] = useState<Asked>({ outputs: [], controllers: [] });
+  const [asked, setAsked] = useState<Asked>({ outputs: [], controllers: [], duration: 0 });
   const complete = vessels.length > 0 && vessels.every((v) => v.stream && v.residence_time) && changes.length > 0 && changes.every((c) => c.variable && c.value !== undefined)
     && controllers.every((c) => c.measure && c.manipulate && c.gain !== undefined && (!c.ff_measure || c.ff_gain !== undefined)
       && (!c.master_measure || c.master_gain !== undefined)
@@ -53,7 +53,7 @@ export function Dynamics() {
   const slope = (v: StudyVariable) => units.toDisplay(v.field, 1) - units.toDisplay(v.field, 0);
   const calculate = () => {
     const chosen = observe.map((o) => o.variable!);
-    setAsked({ outputs: chosen, controllers });
+    setAsked({ outputs: chosen, controllers, duration });
     void run(doc, { vessels, outputs: chosen, duration, steps: Number(steps), changes: changes.map((c) => ({ ...c, time: c.time ?? 0 })),
       controllers: controllers.map((c) => request(c, slope)) });
   };
@@ -72,7 +72,7 @@ export function Dynamics() {
     return t("analysis.dynamics.gain") + (both ? ` [${both[0]}/${both[1].includes("/") ? `(${both[1]})` : both[1]}]` : "");
   };
   return (
-    <ToolLayout outcome={named} ready={ready} blocked={complete ? undefined : t("analysis.dynamics.incomplete")} onRun={calculate} inputs={<>
+    <ToolLayout live={(partial) => <Live partial={partial} asked={asked} duration={asked.duration} />} outcome={named} ready={ready} blocked={complete ? undefined : t("analysis.dynamics.incomplete")} onRun={calculate} inputs={<>
       <NeedRun show={!solved} />
       <List title={t("analysis.dynamics.vessel")} items={vessels} onChange={setVessels} blank={{ stream: "", residence_time: 300 }} max={8}>
         {(item, set) => <>
@@ -181,7 +181,23 @@ export function request(c: Controller, slope: (v: StudyVariable) => number): Rec
   return out;
 }
 
-function Response({ result, asked }: { result: AnalysisResult; asked: Asked }) {
+/** The curves so far, over the whole time axis, and how far the calculation is (T239). */
+function Live({ partial, asked, duration }: { partial: PartialResult; asked: Asked; duration: number }) {
+  const { t } = useTranslation();
+  const share = partial.step / partial.steps;
+  return (
+    <>
+      <div className="flex items-center gap-3 text-sm text-muted">
+        <span aria-hidden>{t("analysis.dynamics.live", { step: partial.step, steps: partial.steps })}</span>
+        <progress className="h-1.5 w-48" style={{ accentColor: "var(--opd-accent)" }} value={share} aria-label={t("analysis.dynamics.live_label")} />
+      </div>
+      <div aria-live="off"><Response result={{ ok: true, issues: [], columns: partial.columns }} asked={asked} until={duration} /></div>
+    </>
+  );
+}
+
+/** With `until`, the response is still being calculated and the time axis ends there. */
+function Response({ result, asked, until }: { result: AnalysisResult; asked: Asked; until?: number }) {
   const { t } = useTranslation();
   const names = useNames();
   const units = useUnits();
@@ -195,9 +211,9 @@ function Response({ result, asked }: { result: AnalysisResult; asked: Asked }) {
     const lines: Line[] = [{ id: key, name, color: `var(--opd-series-${color})`, points: pointsOf(time, column, showTime, (v) => names.show(variable, v)) }, ...extra];
     return (
       <Card key={key} title={name}>
-        <XYChart title={name} xLabel={xLabel} yLabel={unit || name} lines={lines} />
-        <ValueTable columns={["start", "end", "lowest", "highest"].map((k) => ({ label: t(`analysis.dynamics.${k}`), kind: variable.field }))}
-          rows={[[values[0], values[values.length - 1], Math.min(...values), Math.max(...values)]]} />
+        <XYChart title={name} xLabel={xLabel} yLabel={unit || name} lines={lines} xRange={until ? [0, showTime(until)] : undefined} />
+        {!until && <ValueTable columns={["start", "end", "lowest", "highest"].map((k) => ({ label: t(`analysis.dynamics.${k}`), kind: variable.field }))}
+          rows={[[values[0], values[values.length - 1], Math.min(...values), Math.max(...values)]]} />}
       </Card>
     );
   };
@@ -216,9 +232,9 @@ function Response({ result, asked }: { result: AnalysisResult; asked: Asked }) {
   };
   return (
     <>
-      <div className="flex justify-end">
+      {!until && <div className="flex justify-end">
         <Button type="button" variant="secondary" size="sm" onClick={csv}><Download aria-hidden />{t("analysis.dynamics.export")}</Button>
-      </div>
+      </div>}
       {metrics.length > 0 && (
         <Card title={t("analysis.dynamics.metrics")}>
           <div className="overflow-x-auto">

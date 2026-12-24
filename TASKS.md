@@ -1050,45 +1050,45 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 
 | ID | Calculation-specific validation suite | Source calculation/task | Planned case IDs | Status |
 |---|---|---|---|---|
-| T770 | Existing/in-flight calculation test: Heater/cooler specified temperature and signed duty | T04 | VAL-HT-0001–VAL-HT-0008 (8) | todo (audit existing fixtures first) |
-| T771 | Existing/in-flight calculation test: Heater/cooler specified duty and outlet state | T04 | VAL-HT-0009–VAL-HT-0016 (8) | todo (audit existing fixtures first) |
-| T772 | Existing/in-flight calculation test: Two-stream exchanger energy balance and temperature specifications | T09 | VAL-HT-0017–VAL-HT-0024 (8) | todo (audit existing fixtures first) |
-| T773 | Existing/in-flight calculation test: UA-LMTD countercurrent rating and zero approach limits | T20 | VAL-HT-0025–VAL-HT-0032 (8) | todo (audit existing fixtures first) |
-| T774 | Existing/in-flight calculation test: Co-current exchanger rating | T159D2 | VAL-HT-0033–VAL-HT-0040 (8) | todo (audit existing fixtures first) |
-| T775 | Existing/in-flight calculation test: Zoned sensible/latent heat-transfer duty and internal pinch | T22 | VAL-HT-0041–VAL-HT-0048 (8) | todo (audit existing fixtures first) |
-| T776 | Existing/in-flight calculation test: Kern shell-and-tube geometry rating and film coefficients | T24 | VAL-HT-0049–VAL-HT-0056 (8) | todo (audit existing fixtures first) |
-| T777 | Existing/in-flight calculation test: Shell-and-tube preliminary area and exchanger sizing | T118 | VAL-HT-0057–VAL-HT-0064 (8) | todo (audit existing fixtures first) |
-| T778 | Existing/in-flight calculation test: Bell-Delaware leakage, bypass, heat transfer and pressure drop | T208 | VAL-HT-0065–VAL-HT-0072 (8) | todo (audit existing fixtures first) |
-| T779 | Existing/in-flight calculation test: Tube vibration frequency and supported screening limits | T208 | VAL-HT-0073–VAL-HT-0080 (8) | todo (audit existing fixtures first) |
-| T780 | Existing/in-flight calculation test: Plate heat exchanger sizing and chevron geometry | T209 | VAL-HT-0081–VAL-HT-0088 (8) | todo (audit existing fixtures first) |
-| T781 | Existing/in-flight calculation test: Plate heat exchanger fixed plate-count rating | T209 | VAL-HT-0089–VAL-HT-0096 (8) | todo (audit existing fixtures first) |
-| T782 | Existing/in-flight calculation test: Air cooler air flow, duty, fan power and finned area | T159D,T210 | VAL-HT-0097–VAL-HT-0104 (8) | todo (audit existing fixtures first) |
-| T783 | Existing/in-flight calculation test: Fired heater efficiency, fuel, air and calculated emissions | T159D | VAL-HT-0105–VAL-HT-0112 (8) | todo (audit existing fixtures first) |
-| T784 | Existing/in-flight calculation test: Cooling tower Merkel number, evaporation, drift and makeup | T216 | VAL-HT-0113–VAL-HT-0120 (8) | todo (audit existing fixtures first) |
-| T785 | Existing/in-flight calculation test: Multiple-effect evaporation forward feed | T157,T217 | VAL-HT-0121–VAL-HT-0128 (8) | todo (audit existing fixtures first) |
-| T786 | Existing/in-flight calculation test: Multiple-effect evaporation backward feed | T157,T217 | VAL-HT-0129–VAL-HT-0136 (8) | todo (audit existing fixtures first) |
-| T787 | Existing/in-flight calculation test: Pinch temperature and minimum utility targets | T120 | VAL-HT-0137–VAL-HT-0144 (8) | todo (audit existing fixtures first) |
-| T788 | Existing/in-flight calculation test: Composite and grand composite curves | T120 | VAL-HT-0145–VAL-HT-0152 (8) | todo (audit existing fixtures first) |
-| T789 | Existing/in-flight calculation test: Heat exchanger network synthesis energy targets | T253 | VAL-HT-0153–VAL-HT-0160 (8) | todo (audit existing fixtures first) |
-| T790 | Existing/in-flight calculation test: Utility demand and utility system optimization | T153,T254 | VAL-HT-0161–VAL-HT-0168 (8) | todo (audit existing fixtures first) |
-| T791 | Existing/in-flight calculation test: Steam header and condensate network balance | T255 | VAL-HT-0169–VAL-HT-0176 (8) | todo (audit existing fixtures first) |
-| T792 | Existing/in-flight calculation test: Fouling resistance data and range checks | T304 | VAL-HT-0177–VAL-HT-0184 (8) | todo (audit existing fixtures first) |
-| T793 | Parity verification/coverage: Implement double-pipe exchanger sizing and fixed-geometry rating. | T418 | VAL-HT-0185–VAL-HT-0192 (8) | todo (after/with source calculation; audit first) |
-| T794 | Parity verification/coverage: Implement multistream heat exchanger with coupled energy balance and temperature constraints. | T419 | VAL-HT-0193–VAL-HT-0200 (8) | todo (after/with source calculation; audit first) |
-| T795 | Parity verification/coverage: Extend multistream heat exchanger to LNG cryogenic/phase-change service with reference benchmarks. | T420 | VAL-HT-0201–VAL-HT-0208 (8) | todo (after/with source calculation; audit first) |
-| T796 | Parity verification/coverage: Extend plate exchanger rating to two-phase heat transfer and pressure losses. | T421 | VAL-HT-0209–VAL-HT-0216 (8) | todo (after/with source calculation; audit first) |
-| T797 | Parity verification/coverage: Integrate plate exchanger design/rating into flowsheet. | T422 | VAL-HT-0217–VAL-HT-0223 (7) | todo (after/with source calculation; audit first) |
-| T798 | Parity verification/coverage: Integrate detailed Bell-Delaware geometry and pressure losses with flowsheet rating. | T423 | VAL-HT-0224–VAL-HT-0230 (7) | todo (after/with source calculation; audit first) |
-| T799 | Parity verification/coverage: Implement fixed-bundle air-cooler off-design rating rather than required-area sizing only. | T424 | VAL-HT-0231–VAL-HT-0237 (7) | todo (after/with source calculation; audit first) |
-| T800 | Parity verification/coverage: Extend kettle reboiler thermal sizing and geometry-based rating. | T425 | VAL-HT-0238–VAL-HT-0244 (7) | todo (after/with source calculation; audit first) |
-| T801 | Parity verification/coverage: Couple thermosiphon circulation hydraulics and thermal duty. | T426 | VAL-HT-0245–VAL-HT-0251 (7) | todo (after/with source calculation; audit first) |
-| T802 | Parity verification/coverage: Audit forced-circulation reboiler rating; add validated mode if absent. | T427 | VAL-HT-0252–VAL-HT-0258 (7) | todo (after/with source calculation; audit first) |
-| T803 | Parity verification/coverage: Expand validated film-condensation heat transfer and pressure-loss correlations. | T428 | VAL-HT-0259–VAL-HT-0265 (7) | todo (after/with source calculation; audit first) |
-| T804 | Parity verification/coverage: Expand validated flow-boiling heat transfer and pressure-loss correlations. | T429 | VAL-HT-0266–VAL-HT-0272 (7) | todo (after/with source calculation; audit first) |
-| T805 | Parity verification/coverage: Expand fouling resistance data with service conditions and applicability under existing task. | T430 | VAL-HT-0273–VAL-HT-0279 (7) | todo (after/with source calculation; audit first) |
-| T806 | Parity verification/coverage: Integrate fired-heater process heat, combustion and efficiency model as a flowsheet unit. | T431 | VAL-HT-0280–VAL-HT-0286 (7) | todo (after/with source calculation; audit first) |
-| T807 | Parity verification/coverage: Integrate multiple-effect evaporator balances as a flowsheet unit. | T432 | VAL-HT-0287–VAL-HT-0293 (7) | todo (after/with source calculation; audit first) |
-| T808 | Parity verification/coverage: Verify exchanger design/rating against independently available equipment performance data. | T530 | VAL-HT-0294–VAL-HT-0300 (7) | todo (after/with source calculation; audit first) |
+| T770 | Existing/in-flight calculation test: Heater/cooler specified temperature and signed duty | T04 | VAL-HT-0001–VAL-HT-0008 (8) | done (Claude Duet): 8 of 8 cases linked; the liquid heat capacity of water is 8 % (PR) and 15 % (SRK) high, a known gap in the Validation Center |
+| T771 | Existing/in-flight calculation test: Heater/cooler specified duty and outlet state | T04 | VAL-HT-0009–VAL-HT-0016 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T772 | Existing/in-flight calculation test: Two-stream exchanger energy balance and temperature specifications | T09 | VAL-HT-0017–VAL-HT-0024 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T773 | Existing/in-flight calculation test: UA-LMTD countercurrent rating and zero approach limits | T20 | VAL-HT-0025–VAL-HT-0032 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T774 | Existing/in-flight calculation test: Co-current exchanger rating | T159D2 | VAL-HT-0033–VAL-HT-0040 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T775 | Existing/in-flight calculation test: Zoned sensible/latent heat-transfer duty and internal pinch | T22 | VAL-HT-0041–VAL-HT-0048 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T776 | Existing/in-flight calculation test: Kern shell-and-tube geometry rating and film coefficients | T24 | VAL-HT-0049–VAL-HT-0056 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T777 | Existing/in-flight calculation test: Shell-and-tube preliminary area and exchanger sizing | T118 | VAL-HT-0057–VAL-HT-0064 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T778 | Existing/in-flight calculation test: Bell-Delaware leakage, bypass, heat transfer and pressure drop | T208 | VAL-HT-0065–VAL-HT-0072 (8) | done (Claude Duet): 7 of 8 cases linked; zero clearances stopped the calculator (fixed) |
+| T779 | Existing/in-flight calculation test: Tube vibration frequency and supported screening limits | T208 | VAL-HT-0073–VAL-HT-0080 (8) | done (Claude Duet): 6 of 8 cases linked; screening only |
+| T780 | Existing/in-flight calculation test: Plate heat exchanger sizing and chevron geometry | T209 | VAL-HT-0081–VAL-HT-0088 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T781 | Existing/in-flight calculation test: Plate heat exchanger fixed plate-count rating | T209 | VAL-HT-0089–VAL-HT-0096 (8) | done (Claude Duet): 7 of 8 cases linked |
+| T782 | Existing/in-flight calculation test: Air cooler air flow, duty, fan power and finned area | T159D,T210 | VAL-HT-0097–VAL-HT-0104 (8) | done (Claude Duet): 8 of 8 cases linked; no published bundle with every input |
+| T783 | Existing/in-flight calculation test: Fired heater efficiency, fuel, air and calculated emissions | T159D | VAL-HT-0105–VAL-HT-0112 (8) | done (Claude Duet): 8 of 8 cases linked; the water dew point was up to 1.3 K low (fixed) |
+| T784 | Existing/in-flight calculation test: Cooling tower Merkel number, evaporation, drift and makeup | T216 | VAL-HT-0113–VAL-HT-0120 (8) | done (Claude Duet): 8 of 8 cases linked; one printed Merkel number stays a known gap |
+| T785 | Existing/in-flight calculation test: Multiple-effect evaporation forward feed | T157,T217 | VAL-HT-0121–VAL-HT-0128 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T786 | Existing/in-flight calculation test: Multiple-effect evaporation backward feed | T157,T217 | VAL-HT-0129–VAL-HT-0136 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T787 | Existing/in-flight calculation test: Pinch temperature and minimum utility targets | T120 | VAL-HT-0137–VAL-HT-0144 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T788 | Existing/in-flight calculation test: Composite and grand composite curves | T120 | VAL-HT-0145–VAL-HT-0152 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T789 | Existing/in-flight calculation test: Heat exchanger network synthesis energy targets | T253 | VAL-HT-0153–VAL-HT-0160 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T790 | Existing/in-flight calculation test: Utility demand and utility system optimization | T153,T254 | VAL-HT-0161–VAL-HT-0168 (8) | done (Claude Duet): 8 of 8 cases linked; the default prices were not compared with the book again |
+| T791 | Existing/in-flight calculation test: Steam header and condensate network balance | T255 | VAL-HT-0169–VAL-HT-0176 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T792 | Existing/in-flight calculation test: Fouling resistance data and range checks | T304 | VAL-HT-0177–VAL-HT-0184 (8) | done (Claude Duet): 5 of 8 cases linked; data of one open source |
+| T793 | Parity verification/coverage: Implement double-pipe exchanger sizing and fixed-geometry rating. | T418 | VAL-HT-0185–VAL-HT-0192 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T794 | Parity verification/coverage: Implement multistream heat exchanger with coupled energy balance and temperature constraints. | T419 | VAL-HT-0193–VAL-HT-0200 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T795 | Parity verification/coverage: Extend multistream heat exchanger to LNG cryogenic/phase-change service with reference benchmarks. | T420 | VAL-HT-0201–VAL-HT-0208 (8) | done (Claude Duet): 6 of 8 cases linked; the cold exchanger differs from its source by 6 % in U·A and 1.4 K, because the binary parameters of the source are not published |
+| T796 | Parity verification/coverage: Extend plate exchanger rating to two-phase heat transfer and pressure losses. | T421 | VAL-HT-0209–VAL-HT-0216 (8) | blocked: waits for T421 (condensation and two-phase friction between plates have no source yet); 2 of 8 cases linked |
+| T797 | Parity verification/coverage: Integrate plate exchanger design/rating into flowsheet. | T422 | VAL-HT-0217–VAL-HT-0223 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T798 | Parity verification/coverage: Integrate detailed Bell-Delaware geometry and pressure losses with flowsheet rating. | T423 | VAL-HT-0224–VAL-HT-0230 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T799 | Parity verification/coverage: Implement fixed-bundle air-cooler off-design rating rather than required-area sizing only. | T424 | VAL-HT-0231–VAL-HT-0237 (7) | done (Claude Duet): 5 of 7 cases linked |
+| T800 | Parity verification/coverage: Extend kettle reboiler thermal sizing and geometry-based rating. | T425 | VAL-HT-0238–VAL-HT-0244 (7) | done (Claude Duet): 5 of 7 cases linked |
+| T801 | Parity verification/coverage: Couple thermosiphon circulation hydraulics and thermal duty. | T426 | VAL-HT-0245–VAL-HT-0251 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T802 | Parity verification/coverage: Audit forced-circulation reboiler rating; add validated mode if absent. | T427 | VAL-HT-0252–VAL-HT-0258 (7) | done (Claude Duet): 4 of 7 cases linked |
+| T803 | Parity verification/coverage: Expand validated film-condensation heat transfer and pressure-loss correlations. | T428 | VAL-HT-0259–VAL-HT-0265 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T804 | Parity verification/coverage: Expand validated flow-boiling heat transfer and pressure-loss correlations. | T429 | VAL-HT-0266–VAL-HT-0272 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T805 | Parity verification/coverage: Expand fouling resistance data with service conditions and applicability under existing task. | T430 | VAL-HT-0273–VAL-HT-0279 (7) | done (Claude Duet): 3 of 7 cases linked; only what the open source covers; more data wait for T304 |
+| T806 | Parity verification/coverage: Integrate fired-heater process heat, combustion and efficiency model as a flowsheet unit. | T431 | VAL-HT-0280–VAL-HT-0286 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T807 | Parity verification/coverage: Integrate multiple-effect evaporator balances as a flowsheet unit. | T432 | VAL-HT-0287–VAL-HT-0293 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T808 | Parity verification/coverage: Verify exchanger design/rating against independently available equipment performance data. | T530 | VAL-HT-0294–VAL-HT-0300 (7) | blocked: waits for T530 (measured performance of an exchanger); no open source with geometry and all four temperatures found |
 
 ### Validation suites: Hydraulics and pressure equipment (300 planned scenarios)
 
@@ -1350,3 +1350,10 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1030 | **Dependency and licence check.** Known vulnerabilities and licences of npm and Python packages, reported on a schedule. | – | todo |
 | T1031 | **Worked course problems.** Complete exercises with a hand solution beside the program's steps, one per main topic (balances, flash, distillation, exchanger, reactor, piping). Openly licensed or own problems only. | T1021 | todo |
 | T1032 | **Harden the data modules of #274–#283.** Methane hydrate and solubility answer with `ok` and `issues` instead of an exception; tests that notice a changed constant; an openly readable source for the packing table (it cites a Scribd upload); examples in `docs/engine-requests.md`. | T195, T299, T311 | todo |
+
+### Found while testing (Claude Duet, T1260–T1299)
+
+| Task | What | Depends on | Status |
+|---|---|---|---|
+| T1260 | **Liquid enthalpy of the activity-coefficient packages.** With IDEAL, NRTL and the others, liquid water between 300 and 400 K takes 9 % too little heat: its heat capacity comes out as 4.09 kJ/(kg K) at 295 K, 3.74 at 365 K and 3.23 at 425 K, against 4.18, 4.21 and 4.31 of IF97; toluene is 6 % low between 300 and 370 K. Compare the caloric options of `GibbsExcessLiquid`. Belongs to the thermodynamic range (project Claude). | T770 | todo |
+| T1261 | **GERG-2008 calls liquid water a vapour at 300 K.** Pure water at 300 K and 1 to 50 bar has the density of the liquid (997 kg/m³) but a vapour fraction of 1, so a pump refuses it; at 350 K the fraction is 0. Belongs to T342 (project Claude). | T342, T770 | todo |

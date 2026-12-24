@@ -74,12 +74,15 @@ def test_parameter_sources_and_user_override():
     assert [(r["i"], r["j"], r["name"], r["source"]) for r in rows] == [
         ("methanol", "water", "nrtl_b", "database"),
         ("water", "methanol", "nrtl_b", "database"),
+        ("methanol", "water", "nrtl_a", "database"),
+        ("water", "methanol", "nrtl_a", "database"),
         ("methanol", "water", "nrtl_alpha", "database"),
     ]
     user = [{"i": "methanol", "j": "water", "name": "nrtl_b", "value": 0.0, "source": "user"},
             {"i": "water", "j": "methanol", "name": "nrtl_b", "value": 0.0, "source": "user"}]
     rows = runtime.binary_parameters({"components": MW, "thermo": {"package": "NRTL", "binary_parameters": user}})
-    assert [r["source"] for r in rows] == ["user", "user", "database"]
+    assert [r["source"] for r in rows] == ["user"] * 4 + ["database"]
+    assert [r["value"] for r in rows if r["name"] == "nrtl_a"] == [0.0, 0.0]  # b_ij alone means τ = b/T
     # τ = 0 makes NRTL ideal: the bubble point equals Raoult's law.
     T_user, _, _ = bubble(MW, {"methanol": 0.3, "water": 0.7}, params=user)
     T_ideal, _, _ = bubble(MW, {"methanol": 0.3, "water": 0.7}, package="IDEAL")

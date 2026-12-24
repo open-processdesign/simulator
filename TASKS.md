@@ -548,25 +548,25 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T360 | Extend measured/regressed Peng-Robinson BIPs with source, temperature and applicable range. | T180 | todo (data) |
-| T361 | Extend measured/regressed SRK BIPs with source, temperature and applicable range. | T180 | todo (data) |
-| T362 | Expand NRTL interaction parameter pairs and distinguish estimated values. | T181 | todo (data) |
-| T363 | Expand Wilson parameter pairs and applicable temperature ranges. | T181 | todo (data) |
-| T364 | Expand UNIQUAC parameter pairs and ensure consistent r/q conventions. | T181 | todo (data) |
-| T365 | Expand original and Dortmund UNIFAC groups and interactions with documented provenance. | T185 | todo (data) |
-| T366 | Expand temperature-dependent interaction parameters and document equation conventions. | T180, T181 | todo (data) |
-| T367 | Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T188 | todo (data) |
-| T368 | Extend experimental Henry constants for nonaqueous solvents and temperature ranges. | T183 | todo (data) |
+| T360 | Extend measured/regressed Peng-Robinson BIPs with source, temperature and applicable range. | T180 | done (Claude; 1,369 pairs from ThermoML, D430) |
+| T361 | Extend measured/regressed SRK BIPs with source, temperature and applicable range. | T180 | done (Claude; 1,405 pairs from ThermoML, D430) |
+| T362 | Expand NRTL interaction parameter pairs and distinguish estimated values. | T181 | done (Claude; 1,195 pairs from ThermoML, D430) |
+| T363 | Expand Wilson parameter pairs and applicable temperature ranges. | T181 | done (Claude; 1,182 pairs from ThermoML, D430) |
+| T364 | Expand UNIQUAC parameter pairs and ensure consistent r/q conventions. | T181 | done (Claude; 1,137 pairs from ThermoML, D430) |
+| T365 | Expand original and Dortmund UNIFAC groups and interactions with documented provenance. | T185 | done (Claude; 1,528 mixtures compared, D435) |
+| T366 | Expand temperature-dependent interaction parameters and document equation conventions. | T180, T181 | done (D434) |
+| T367 | Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T188 | done (Claude; 160 pairs of PC-SAFT and 353 of CPA, D431) |
+| T368 | Extend experimental Henry constants for nonaqueous solvents and temperature ranges. | T183 | done (Claude; 450 pairs, D431) |
 | T369 | Expand sourced standard formation enthalpy records. | T184 | done (Claude, Duet): measured liquids replace estimates of the gas; 242 enthalpies and 358 entropies of the index remain estimates and are marked so in the app |
 | T370 | Expand sourced Gibbs formation energy records. | T184 | done (Claude, Duet): measured liquids replace estimates of the gas; 242 enthalpies and 358 entropies of the index remain estimates and are marked so in the app |
-| T371 | Audit and extend pure-component property regression including residuals and uncertainty. | T149A, T150, T186 | done (Claude, Duet): nothing fitted pure-component data before; ten equations with standard errors, intervals and checks of the residuals (`calc/property_fit.py`) |
-| T372 | Expand vapor-pressure correlations and documented validity ranges. | T186 | done (Claude, Duet): audit of critical and boiling points; three critical points and four boiling points corrected, vapour pressures that rest on them rebuilt; ranges are shown in *Property data*. Rest: T1273 |
-| T373 | Expand heat-capacity correlations and documented validity ranges. | T186 | done (Claude, Duet): 96 components had a liquid value far from any measurement (carbon tetrachloride 69 instead of 131 J/(mol K), nitric acid 64 instead of 110, phenol 861 instead of about 200); the range of every equation is shown in *Property data* |
-| T374 | Validate density and viscosity of pure fluids and mixtures independently, including pressure effects. | T186, T188 | done (Claude, Duet): `adapters/transport.py`, `test_transport.py`; viscosity of aqueous mixtures is T1272 |
-| T375 | Extend and validate mixture thermal conductivity correlations. | T186 | done (Claude, Duet): the same files; liquid mixtures not compared with measurements |
-| T376 | Audit and validate surface tension mixture models. | T186 | done (Claude, Duet): water with alcohols, acids and ketones by Tamura, Kurata and Odani |
-| T377 | Expand experimental binary diffusion measurements and associated ranges under existing task. | T309 | linked (existing task; do not duplicate) |
-| T378 | Expand solvent/temperature solubility records under existing task; no unsupported extrapolation. | T311; PR #283 | linked (existing task; do not duplicate) |
+| T371 | Audit and extend pure-component property regression including residuals and uncertainty. | T149A, T150, T186 | done (Claude, Duet): nothing fitted pure-component data before; ten equations with standard errors, intervals and checks of the residuals (`calc/property_fit.py`). Then (Claude): 469 liquid properties compared with ThermoML measurements and corrected, D432 |
+| T372 | Expand vapor-pressure correlations and documented validity ranges. | T186 | done (Claude, Duet): audit of critical and boiling points; three critical points and four boiling points corrected, vapour pressures that rest on them rebuilt; ranges are shown in *Property data*. Rest: T1273. Then (Claude): 39 vapour pressure equations fitted to measurements, D432 |
+| T373 | Expand heat-capacity correlations and documented validity ranges. | T186 | done (Claude, Duet): 96 components had a liquid value far from any measurement (carbon tetrachloride 69 instead of 131 J/(mol K), nitric acid 64 instead of 110, phenol 861 instead of about 200); the range of every equation is shown in *Property data*. Then (Claude): 62 liquid heat capacities fitted to measurements, D432 |
+| T374 | Validate density and viscosity of pure fluids and mixtures independently, including pressure effects. | T186, T188 | done (Claude, Duet): `adapters/transport.py`, `test_transport.py`; viscosity of aqueous mixtures was T1272. Then (Claude): 1,152 viscosity and 2,295 density pairs compared, terms for the pairs that mixing misses, D432 |
+| T375 | Extend and validate mixture thermal conductivity correlations. | T186 | done (Claude, Duet): the same files; liquid mixtures not compared with measurements. Then (Claude): all 7 measured liquid pairs of the archive, D432 |
+| T376 | Audit and validate surface tension mixture models. | T186 | done (Claude, Duet): water with alcohols, acids and ketones by Tamura, Kurata and Odani. Then (Claude): 318 measured pairs, D432 |
+| T377 | Expand experimental binary diffusion measurements and associated ranges under existing task. | T309 | done (Claude; 100 pairs, D436) |
+| T378 | Expand solvent/temperature solubility records under existing task; no unsupported extrapolation. | T311; PR #283 | done (Claude; 427 pairs, D436) |
 
 ### Distillation and mass transfer (P1)
 
@@ -770,7 +770,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | ID | Scope | Related work | Status |
 |---|---|---|---|
 | T521 | Benchmark high-pressure gas mixtures against independent measurements. | T315C | done (Claude Duet; dew points of a natural gas and CO₂ with water to 17.5 MPa) |
-| T522 | Benchmark multicomponent VLE against independent experimental data. | T315C | todo (benchmark) |
+| T522 | Benchmark multicomponent VLE against independent experimental data. | T315C | done (Claude; 151 ternary data sets of ThermoML and four ternary cases of the Validation Center) |
 | T523 | Benchmark multicomponent VLLE against independent experimental data. | T315C | done (Claude Duet; water, ethanol and n-hexane) |
 | T524 | Benchmark electrolyte speciation across documented conditions beyond initial cases. | T315C, T197 | done (Claude Duet; pH of buffers and dissolved gases; no open table of measured ion concentrations found) |
 | T525 | Benchmark natural gas and petroleum-fraction properties against independent data. | T315C, T121, T190 | done (Claude Duet; natural gas; no measured petroleum fraction with complete data found) |
@@ -1371,7 +1371,7 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1281 | Amine absorber and regenerator on the flowsheet with Kent and Eisenberg's equilibria; needs components for the amines in a gas–liquid column. | T352 | todo |
 | T1282 | Measured H₂S over MDEA (Jou, Mather and Otto 1982, 1993) to check and correct the constant of MDEA; no table with numbers could be opened. | T352 | todo |
 | T1283 | Electrolyte NRTL at other temperatures and for mixtures: parameters over temperature from open measurements with `calc/electrolyte_fit.py`. | T346, T349 | todo |
-| T1272 | **Viscosity of water with alcohols, acids and glycols.** ln μ by mole fractions gives 0.93 mPa s for 40 % ethanol in water at 25 °C; 2.85 is measured. Fit an interaction parameter (Grunberg and Nissan) per pair to open data, for example ThermoML, and say where none exists. | T374 | todo (data) |
+| T1272 | **Viscosity of water with alcohols, acids and glycols.** ln μ by mole fractions gives 0.93 mPa s for 40 % ethanol in water at 25 °C; 2.85 is measured. Fit an interaction parameter (Grunberg and Nissan) per pair to open data, for example ThermoML, and say where none exists. | T374 | done (Claude; `adapters/mixture_rules.py`, 989 pairs from ThermoML, D432) |
 | T1273 | **Boiling and critical points without a second source.** With these constants Peng and Robinson's equation misses the boiling point by more than a factor of two in pressure, and the tables at hand disagree: 1,6-diisocyanatohexane (400, 486 or 528 K), 3-chlorophenyl isocyanate, 9,10-dihydrophenanthrene, 1,2-naphthalenediol, lactide, 1,6-hexanediol, succinic and glutaric acid, the zirconium halides, potassium iodide. Find measured values in open papers (ThermoML). | T372 | todo (data) |
 | T1274 | **Theory manual, first part.** Enthalpy, heat capacity, formation data, density, transport properties and fitted equations, English and Turkish (`docs/THEORY.md`). Phase equilibrium and units remain in T1021. | T1021 | done (Claude, Duet) |
 | T1275 | **Film inside a vessel that is let down.** Free convection by Churchill and Chu follows Haque's nitrogen experiment only with viscosity and conductivity that leave out pressure; with values that agree with the reference equation within 1 % the gas comes out 4 K too cold on average (193 K; measured 188 at the bottom to 207 at the top). Compare with more experiments and choose the film for them; until then the tool keeps the old values. | T494, T374 | todo |

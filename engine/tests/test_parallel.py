@@ -24,6 +24,17 @@ def test_processes_spawn_and_results_keep_input_order():
     assert all(row["pid"] != os.getpid() for row in results)
 
 
+def _threads(_):
+    return os.environ.get("OPENBLAS_NUM_THREADS")
+
+
+def test_processes_do_not_compete_for_the_cores(monkeypatch):
+    monkeypatch.delenv("OPENBLAS_NUM_THREADS", raising=False)
+    assert parallel._map_cases([1, 2], 2, _threads) == ["1", "1"] and "OPENBLAS_NUM_THREADS" not in os.environ
+    monkeypatch.setenv("OPENBLAS_NUM_THREADS", "3")
+    assert parallel._map_cases([1, 2], 2, _threads) == ["3", "3"]
+
+
 def test_abrupt_worker_exit_only_fails_its_case():
     results = parallel._map_cases([0, 1, 2], 2, _crashing_case)
     assert [row["ok"] for row in results] == [True, False, True]

@@ -17,7 +17,17 @@
     }
   ],
   "thermo": {
-    "package": "PR"
+    "package": "PR",
+    "binary_parameters": [
+      {
+        "i": "benzene",
+        "j": "toluene",
+        "name": "kij",
+        "value": -0.0004,
+        "source": "literature",
+        "reference": "E-PPR78"
+      }
+    ]
   },
   "units": [
     {

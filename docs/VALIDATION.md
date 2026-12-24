@@ -482,6 +482,63 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Merkel number | CTI ATC-105 four-point Chebyshev sum | 1 % |
 | Evaporation | 0.085 % of the flow per °F of range (Perry's §12) | 15 % |
 | Largest L/G | operating line touches the saturation curve | 0.1 % |
+## Binary parameters fitted to measurements (T360 to T364; `engine/tests/test_vle_data.py`, `engine/scripts/build_vle_parameters.py --check`)
+
+1,642 pairs, fitted to vapour–liquid equilibria of the NIST ThermoML archive (2003 to 2019). Deviations are means over the points of an article: |P/P_exp − 1| of the bubble pressure at the measured T and x.
+
+| Compared | Result (median; 90th percentile) | Before |
+|---|---|---|
+| Articles left out of the fit, pairs that had an estimate, NRTL (320 articles) | 2.2 %; 6.3 % | 3.1 %; 9.9 % |
+| The same, UNIQUAC (300) and Wilson (304) | 2.2 %; 6.8 % and 2.2 %; 6.7 % | 3.1 %; 11.2 % and 3.2 %; 9.8 % |
+| The same, pairs without any k_ij before, Peng–Robinson (484) and SRK (474) | 3.2 %; 10.8 % and 2.9 %; 10.5 % | k_ij = 0 with a warning |
+| Ternary mixtures, no ternary point used in the fit, NRTL with all three pairs measured (70 data sets) | P 1.8 %; 13 %, y 0.008; 0.074 | P 4.6 %; 15 %, y 0.018; 0.090 |
+| Ethanol, ethylene glycol and water, 101.3 kPa (`validation/ethanol-glycol-water-1atm.case.json`) | NRTL and Wilson within 1 K and 0.02; UNIQUAC misses one point by 1.5 K | |
+| Methanol, ethanol and water, 101 kPa (`methanol-ethanol-water-1atm`, T522) | T 0.4 to 0.5 K, y 0.012 to 0.014 on average; NRTL fitted to that article itself leaves 0.018 | |
+| Ethanol, toluene and water, 101.3 kPa (`ethanol-toluene-water-1atm`, T522) | T 0.8 K, y 0.024 on average; the pair water–toluene is an estimate | |
+| Fits repeated with the regression tool of the engine, 22 pairs | same k_ij within 0.004, same deviations | |
+
+Left out: acetonitrile, toluene and tetrahydrofuran at 50 °C (10.1016/j.jct.2012.01.020), where the engine gives pressures 14 % above the article; its pressures come from head-space gas analysis, not from a gauge, and there is no second article to decide. Not checked: temperatures outside the measurements; infinite dilution; the consistency of each article. A few articles of the archive contradict all others (some ternary sets by 20 % and more), and nothing removes a pair whose only article is wrong.
+
+### NRTL with τ_ij = a_ij + b_ij/T (T366; `engine/tests/test_nrtl_temperature.py`, `engine/scripts/build_nrtl_temperature.py --check`)
+
+369 pairs. Heats are compared as the deviation divided by the largest measured heat of mixing of the pair.
+
+| Compared | a_ij + b_ij/T (median; 90th percentile) | b_ij/T |
+|---|---|---|
+| Bubble pressure, points used in the fit | 0.8 %; 2.1 % | 1.4 %; 4.1 % |
+| Heat of mixing, points used in the fit (183 pairs) | 1.8 %; 4.3 % | 49 %; 87 % |
+| Bubble pressure, articles left out of the fit (213) | 2.2 %; 8.5 % | 2.8 %; 10.4 % |
+| Heat of mixing, articles left out of the fit (41) | 6.0 %; 18 % | 44 %; 69 % |
+| Methanol and water at 1 atm, DECHEMA data not used in the fit | P within 2 %, y within 0.012 | |
+| Azeotropes at 52 pressures, mean deviation of the composition | 0.012 | 0.015 |
+
+Limits: ethanol with water is left out, because its heat of mixing has a shape that NRTL cannot follow; methanol with water keeps errors of 50 to 130 J/mol. Heats above the measured temperatures (range in the parameter table) are extrapolated.
+
+### UNIFAC against measured equilibria (T365; `engine/tests/test_unifac_gaps.py`, `engine/scripts/check_unifac.py`)
+
+Mean deviation of the bubble pressure per mixture, below 10 bar, without carboxylic acids: median; 90th percentile. The engine uses the table in bold.
+
+| Mixtures | Published table | UNIFAC 2.0 |
+|---|---|---|
+| Original, all interactions published (1,384) | **5.4 %; 24 %** | 4.5 %; 19 % |
+| Original, an interaction missing (144) | 12.5 %; 37 % | **7.7 %; 37 %** |
+| Original, a published interaction contradicted (59 of the 1,384) | 23.5 %; 48 % | **2.7 %; 10 %** |
+| Dortmund, all interactions published (1,366) | **4.0 %; 20 %** | 3.8 %; 20 % |
+| Dortmund, an interaction missing (173) | 12.8 %; 38 % | **7.3 %; 37 %** |
+| Dortmund, a published interaction contradicted (25 of the 1,366) | 23.7 %; 56 % | **5.2 %; 17 %** |
+
+One mixture in ten is off by 20 % or more: UNIFAC is an estimate. NRTL with fitted parameters meets the same archive within 2 % (above).
+
+### Diffusion and solubility from the archive (T377, T378; `engine/tests/test_diffusion_data.py`, `engine/tests/test_solubility_data.py`)
+
+| Compared | Reference | Result |
+|---|---|---|
+| Fuller's equation, 18 sets of gas pairs | NIST ThermoML | 6 % (median) |
+| Wilke–Chang with Vignes' mean, 90 sets of liquid pairs | NIST ThermoML | factor 1.16 (median), 2.1 (90th percentile): the thermodynamic factor is missing |
+| Fitted solubilities, 427 pairs | their own measurements | 1.4 % (median), at most 8 % |
+| Benzoic acid in water, 25 and 40 °C | CRC Handbook, 3.4 and 5.5 g/kg | within 10 % |
+| Naphthalene in benzene, cyclohexane and ethanol | IUPAC-NIST Solubility Database, volume 59 | within 8 to 12 % |
+
 ## Pressure vessel (T218; `engine/tests/test_pressure_vessel.py`)
 
 | Check | Reference | Tolerance |
@@ -757,6 +814,38 @@ Limits: coefficients for low fluxes, no entrainment, sieve trays only among the 
 
 Limits: only the system limit and the stability factor of Summers et al. go beyond sieve trays. For flooding and entrainment of valve and bubble-cap trays (Glitsch, Bolles) and for a weep rate (Lockett and Banik) we found no openable source with the coefficients, so they are absent. The fit of Fair's chart was not compared with the chart itself. Most open sources give area, angle and void fraction of a packing but not the size of its corrugations.
 
+## k_ij of PC-SAFT and CPA, Henry's constants in organic solvents (T367, T368; `engine/tests/test_saft.py`, `test_henry.py`, `test_henry_solvents.py`)
+
+| Compared | Result (median; 90th percentile) | Before |
+|---|---|---|
+| CPA, articles left out of the fit, pairs without k_ij before (179) | 3.7 %; 11.8 % in P | k_ij = 0 |
+| CPA, the same, pairs with water that had the k_ij of Henry's constant (76) | 3.7 %; 8.2 % | 6.2 %; 13.7 % |
+| PC-SAFT, the same (19) | 8.6 %; 26 % | k_ij = 0 |
+| Nitrogen in hexane, heptane and benzene at 25 °C, evaluation of Battino et al. (1984) | within 15 % | within 35 % |
+| 124 Henry's constants against Peng–Robinson with a k_ij fitted to other data | 4 %; 36 % | |
+
+Not checked: PC-SAFT with strongly polar pairs beyond the few articles above; Henry's constants outside their temperatures. The large differences in the last row (18 pairs above 25 %) are nearly all C3 and C4 hydrocarbons in alcohols, which Peng–Robinson with a constant k_ij does not describe.
+
+## Pure liquids and liquid mixtures against measurements (T371 to T376; `engine/tests/test_property_fits.py`, `test_mixture_rules.py`)
+
+NIST ThermoML archive, up to 1.1 MPa. Deviation of a component or pair: median of |ln(engine / measured)|. "Left out": an article predicted from the others.
+
+| Property | Corrected | Before → after (median) | Left out: before → after (median; 90th percentile) |
+|---|---|---|---|
+| Liquid viscosity | 103 components | 80 % → 0.8 % | 94 % → 1.8 %; 6 % |
+| Liquid density | 229 | 3.1 % → 0.03 % | 3.5 % → 0.04 %; 0.3 % |
+| Liquid heat capacity | 61 | 4.0 % → 0.1 % | 5.4 % → 0.5 %; 3 % |
+| Vapour pressure | 39 | 12 % → 1.0 % | 26 % → 2.0 %; 15 % |
+| Surface tension | 19 | 5.5 % → 0.1 % | 5.7 % → 0.6 %; 9 % |
+| Liquid thermal conductivity | 11 | 9.7 % → 0.2 % | two articles only: 17 % → 8 % |
+| Heat of vaporisation | 6 | 6.0 % → 0.6 % | 4.9 % → 3.6 %; 10 % |
+| Viscosity of mixtures | 989 of 1,152 pairs | 9.8 % → 0.7 % (all) | 16 % → 2.1 %; 14 % |
+| Surface tension of mixtures | 212 of 318 pairs | 2.4 % → 0.4 % (all) | 3.2 % → 1.0 %; 8 % |
+| Thermal conductivity of mixtures | 6 of 7 pairs | 6.1 % → 1.0 % | no second article |
+| Density of mixtures | none of 2,295 pairs | 0.23 %; 90th percentile 0.9 % | |
+
+Not good: surface tension of water with esters and 1,6-hexanediol (0.4 in ln), where a trace covers the surface and a polynomial cannot follow; densities near a critical point (CO₂, butane mixtures). Not checked here: high pressure and gases (section on `test_transport.py`).
+
 ## Solids units of the flowsheet (T433 to T449)
 
 Tests: `engine/tests/test_solids_units.py`. Books by their worked examples as published in the FOSSEE notebooks.
@@ -981,7 +1070,7 @@ Five cases are in the Validation Center, the rest in the tests. Nothing was fitt
 | Isobutane and n-butane, 74 valve trays, 8 components | plant data of Ilme; ChemSep with Peng–Robinson | main products within 0.7 %, two tray temperatures within 0.7 K, one 1.7 K off; impurities 0.6 % where the plant has 0.2 and 0.3 %, because real trays of this size work better than ideal stages. ChemSep: within 0.15 percentage points and 0.7 K |
 | Depropanizer, 24 stages, partial condenser, 6 components | CHEMCAD with SRK (Chem. Eng. Educ. 55 (2021) 104) | key components within 2.4 %; condenser 0.9 K, reboiler 1.5 K; K-values of the feed within 6 % |
 | Decanter for ethanol, water and cyclohexane, 45 °C | ProSimPlus with Dortmund UNIFAC | water-rich phase within 1e-4 in mass fraction |
-| Sheet packings at total reflux, cyclohexane and n-heptane | HETP measured at FRI and SRP (Distillation & Absorption 2006, paper 22) | within 15 % with the whole surface wetted, Mellapak at 0.33 bar 20 to 25 % too low; 0 to 33 % too tall with the choice "steel sheet" (T1291); 1.6 to 2.1 times too tall with the default for gauze |
+| Sheet packings at total reflux, cyclohexane and n-heptane | HETP measured at FRI and SRP (Distillation & Absorption 2006, paper 22) | within 15 % with the whole surface wetted, Mellapak at 0.33 bar 20 to 25 % too low; 4 % too low to 28 % too tall with the choice "steel sheet" (T1291); 1.6 to 2.1 times too tall with the default for gauze |
 
 - **Inputs that the sources leave open.** The absorber tests give only a molar mass for the oil (223 and 207): it is n-hexadecane and n-pentadecane here. One ideal stage stands for three trays; propane and lighter components do not depend on that. The corrugations of the packings are right-angled, with a height that follows from 250 m²/m³. The splitter gets its measured reboiler duty, because its reflux is 29 K below the boiling point, which the column unit cannot take.
 - **Shortcut method, McCabe–Thiele and the column units** are compared with Fenske's, Underwood's, Gilliland's (Molokanov) and Kremser's equations written out in the test, for three mixtures, three feed conditions and several column sizes; stages of the four published columns are flashed again one by one.
@@ -1250,6 +1339,8 @@ Wegstein's method, native Python, both versions run at the same time on one mach
 | Surface tension of ethanol and water, eight mixtures at 25 °C | CRC Handbook and Vázquez et al. (1995), as printed by de Goede et al. (2018) | 10 % below 20 % ethanol, 5 % above; before up to 50 % high |
 
 A dense gas that `thermo` calls a liquid, such as methane at 200 bar, stopped the rating of an exchanger; it is rated as a gas now. A stream of water with an organic component had no viscosity at all, because `thermo` then takes an equation for salts.
+
+**Limits.** Water with alcohols is up to three times as viscous as the mixing rule says; pairs with measurements have terms for this (T1272, section on T371 to T376). The residual equations are for non-polar gases; steam was compared at 10 bar only. Glycols, amines and other organics in water keep the general rule for surface tension.
 
 **Limits.** Water with alcohols is up to three times as viscous as the mixing rule says (2.85 instead of 0.93 mPa s for 40 % ethanol at 25 °C); film coefficients and pressure drops of such mixtures are optimistic (T1272). Mixture conductivities of liquids are not compared with measurements. The residual equations are for non-polar gases; steam was compared at 10 bar only. Glycols, amines and other organics in water keep the general rule for surface tension.
 

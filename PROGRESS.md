@@ -2096,6 +2096,23 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits: no gel effect, no copolymers, no measured distribution to compare with.
 - reactors (T407 to T417) are finished but for the linked T415 and T416. Next: hydraulics, T456 to T470.
 
+## 2026-12-24 · T360 to T364 · Claude
+- done: k_ij (PR, SRK), NRTL, Wilson and UNIQUAC parameters of 1,642 pairs, fitted to the NIST ThermoML archive; new Validation Center case ethanol, ethylene glycol and water.
+- `engine/scripts/thermoml.py` reads the archive and joins it to points; use it for T365 to T378 too (densities, viscosities, Henry constants, solubility, diffusion, surface tension are all in it).
+- checked: articles left out, 151 ternary data sets, the regression tool of the engine.
+- Next / blockers: T366 (NRTL with a_ij), T367 (PC-SAFT, CPA), T368 (Henry), T365, T369 to T378. No blocker.
+
+## 2026-12-24 · T367, T368 · Claude
+- done: k_ij for 160 PC-SAFT and 352 CPA pairs, Henry's constants for 450 pairs, all from the ThermoML archive.
+- checked: articles left out of the fit (CPA); an evaluation of nitrogen solubilities; Peng–Robinson with k_ij from other articles.
+- Next / blockers: T366, T365, T369 to T378.
+
+## 2026-12-24 · T371 to T376 · Claude
+- Done: `scripts/build_property_fits.py` compares the pure liquids with the ThermoML measurements and corrects 469 properties (`data/property_fits.py`): 103 viscosities (Letsou–Stiel was wrong by a factor of 2 in the median), 229 densities, 62 heat capacities, 39 vapour pressures (N,N-dimethylacetamide was 80 % too high), 19 surface tensions, 11 conductivities, 6 heats of vaporisation. `scripts/build_mixture_fits.py` and `adapters/mixture_rules.py`: terms for 989 viscosity, 212 surface tension and 6 conductivity pairs, on top of the rules of `adapters/transport.py`; this also closes T1272. Binary parameters (T360) fitted again, because vapour pressures changed.
+- Order to rebuild: `build_property_fits.py`, `build_mixture_fits.py` (10 s each), then `build_vle_parameters.py` (9 min).
+- Open: gas viscosity and conductivity have almost no data in the archive; points above 1.1 MPa are skipped; mixture conductivity has 7 pairs only.
+- T522: two more ternary cases in `validation/`. Next: T366 (temperature-dependent NRTL), T365, T377, T378.
+
 ## 2026-12-24 · T515, T516 (part 1) · Claude (solver)
 - done: checked flash for the activity models (D451): azeotropes, P–VF to round-off, P–S with two phases; P–S fallback for the cubic equations.
 - found: with PR and SRK, hexane–water at 350 K and 2.85 bar is reported 74 % vapour although it is two liquids; the three-phase units miss it too.
@@ -2295,6 +2312,21 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1272 (viscosity of water with alcohols), measured conductivities of liquid mixtures.
 - next: the data tasks T365, T367 to T370, T372, T373.
 
+## 2026-12-24 · T366 · Claude (property data)
+- found: NRTL with τ = b/T gave heats of mixing that were off by half; methanol and water released no heat but took it up.
+- done: τ = a + b/T for 369 pairs, 183 of them fitted to measured heats of mixing too; a_ij and a_ji are columns of the parameter table (D434).
+- open: the fit tool still fits b_ij only.
+- next: T377, T378.
+
+## 2026-12-24 · T377, T378 · Claude (property data)
+- done: measured diffusion coefficients of 100 pairs and solubilities of 86 solids in the data library (Analysis), each with its article (D436).
+- found: two articles of the archive give diffusion coefficients that are wrong by powers of ten.
+- next / blockers: T360 to T378 are finished; T1273 (boiling points without a second source) is open.
+
+## 2026-12-24 · T365 · Claude (property data)
+- done: both UNIFAC tables compared with 1,528 measured mixtures; eleven published interactions that miss the measurements are replaced by those of UNIFAC 2.0, with a note (D435).
+- open: groups for refrigerants, dissolved gases, furan, pyrrole and anhydrides do not exist in either table.
+
 ## 2026-12-24 · T371 · Claude (Duet, thread D, interim shift)
 - found: the engine used entered property equations but could not fit one; only binary VLE and kinetics had a fit.
 - done: `property_fit` on the Analysis page: ten equations, three kinds of weights, standard errors, intervals, band of the curve, checks for outliers and for a wrong shape.
@@ -2325,8 +2357,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 
 ## 2026-12-24 · T539 to T541 · Claude (test infrastructure)
 - done: recorded coverage, a report of every planned case after each run, JSON Schema for the cases of the Validation Center, `pytest --suite T572`, `--suite VAL-TH-0001`, `--check negative`. How to use them: `docs/VALIDATION_CAMPAIGN.md`.
-- first record: 956 public functions, 926 entered by a test; 2,985 of 3,900 planned cases passed in the engine tests, 30 run with the web tests, 885 have no test. The 2,460 distinct links are the number to quote, because some cases share a test.
-- found: one link to a test that no longer existed (VAL-ST-0448, now `[dense]`), 14 functions without a test (tested now in `test_val_remaining.py`), three functions that nothing called (`inventory/fluid.solve_temperature`, `particles.scaled`, `pitzer.Solution.osmotic_coefficient`; removed).
+- record of 24 December: 981 public functions, all entered by a test or explained; 3,029 of 3,900 planned cases passed in the engine tests, 30 run with the web tests, 841 have no test. The 2,498 distinct links are the number to quote, because some cases share a test.
+- found: one link to a test that no longer existed (VAL-ST-0448, now `[dense]`), 14 functions without a test (tested now in `test_val_remaining.py`), four functions that nothing called (`inventory/fluid.solve_temperature`, `particles.scaled`, `pitzer.Solution.osmotic_coefficient`, `pressure_equipment.pipe_friction`; removed), and test processes that blocked each other (D492): the suite computes less than half as long now.
 - open: T1033, about 100 specifications that no solved test uses.
 - next / blockers: T542, T545, then T543, T544, T546.
 

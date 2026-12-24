@@ -32,12 +32,12 @@ export function fakeEngine(validate: (doc: Flowsheet) => EngineIssue[] = () => [
             const known = ci.id === "methanol" && cj.id === "water";
             const user = (name: string, i: string, j: string) => (thermo.binary_parameters ?? [])
               .find((p) => p.name === name && p.i === i && p.j === j);
-            const cell = (name: "nrtl_b" | "nrtl_alpha", i: string, j: string, db: number, miss: number): BinaryParameterRow => {
+            const cell = (name: "nrtl_a" | "nrtl_b" | "nrtl_alpha", i: string, j: string, db: number, miss: number): BinaryParameterRow => {
               const u = user(name, i, j);
               return u ? { i, j, name, value: u.value, source: "user" }
                 : known ? { i, j, name, value: db, source: "database" } : { i, j, name, value: miss, source: "missing" };
             };
-            rows.push(cell("nrtl_b", ci.id, cj.id, -95.13, 0), cell("nrtl_b", cj.id, ci.id, 398.95, 0), cell("nrtl_alpha", ci.id, cj.id, 0.2999, 0.3));
+            rows.push(cell("nrtl_a", ci.id, cj.id, 0, 0), cell("nrtl_a", cj.id, ci.id, 0, 0), cell("nrtl_b", ci.id, cj.id, -95.13, 0), cell("nrtl_b", cj.id, ci.id, 398.95, 0), cell("nrtl_alpha", ci.id, cj.id, 0.2999, 0.3));
           }
         return rows;
       }

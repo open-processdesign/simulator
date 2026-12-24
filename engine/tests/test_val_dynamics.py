@@ -131,6 +131,21 @@ def water_kettle():
     return p, 400.0, [Step("unit:V:duty", 1.2 * v.heat.duty, at=0.0)]
 
 
+def condenser():
+    """Steam condenses in a cooled drum; the coolant's temperature sets the pressure."""
+    f, F, Tc = fluid(WATER, "IDEAL"), 4.0, 350.0
+    P = float(f.th.props.VaporPressures[0](390.0))
+    v, p = Vessel(f, Shape(1.0, 2.0)), Plant(f)
+    y = v.start(390.0, P, ONE, 0.3, (ONE, ONE))
+    T, h = float(y[v.k]), f.vapour(400.0, 1.5e5, ONE).h
+    v.heat = Heating(UA=F * (h - v.view(y).out["liquid"].h) / (T - Tc), coolant=Tc)
+    p.feed("in", F, 400.0, 1.5e5, ONE, h=h)
+    p.add("V", v, y, {"in": "in"})
+    p.outlet("liq", "V", "liquid", Outlet("flow", F))
+    p.products = ["liq"]
+    return p, 600.0, [Step("unit:V:coolant_temperature", 345.0, at=0.0)]
+
+
 def gas_vessels(pressures=(5e5, 5e5, 5e5), end=300.0):
     f = fluid(N2, "IDEAL")
     p = Plant(f)
@@ -171,7 +186,7 @@ def tanks_in_series(n=3):
 
 
 PLANTS = {"tank": tank, "jacketed_tank": jacketed_tank, "stirred_reactor": stirred_reactor, "tubular_reactor": tubular_reactor, "exchanger": exchanger, "drum": drum,
-          "transfer": drum_with_transfer, "closed_vessel": closed_vessel, "kettle": water_kettle, "gas_vessels": gas_vessels, "level_loop": level_loop, "pressure_loop": pressure_loop,
+          "transfer": drum_with_transfer, "closed_vessel": closed_vessel, "kettle": water_kettle, "condenser": condenser, "gas_vessels": gas_vessels, "level_loop": level_loop, "pressure_loop": pressure_loop,
           "column": small_column, "tanks_in_series": tanks_in_series}
 
 
@@ -543,6 +558,19 @@ def test_condenser_takes_what_its_area_passes():
     assert row.values["pressure"] == pytest.approx(float(f.th.props.VaporPressures[0](T)), rel=2e-3)
 
 
+@pytest.mark.parametrize(("coolant", "share"), [(345.0, 1.0), (360.0, 1.0), (350.0, 0.5)])
+def test_condenser_with_other_coolant_and_load(coolant, share):
+    """The temperature difference carries the load: T - T_c grows with it, and the pressure is the vapour pressure."""
+    p, _, _ = condenser()
+    v = p.units["V"]
+    UA = v.heat.UA
+    p.steps = [Step("unit:V:coolant_temperature", coolant, at=0.0), Step("feed:in:flow", 4 * share, at=0.0), Step("outlet:V:liquid", 4 * share, at=0.0)]
+    row = run(p, 30000).rows([30000])[0][1]["V"]
+    T = row.values["temperature"]
+    assert UA * (T - coolant) == pytest.approx(4 * share * (p.feeds["in"].h - row.out["liquid"].h), rel=1e-4)
+    assert row.values["pressure"] == pytest.approx(float(p.f.th.props.VaporPressures[0](T)), rel=2e-3)
+
+
 @pytest.mark.parametrize(("start", "end"), [(10e5, 20.0), (10e5, 60.0), (1.2e5, 30.0)])
 def test_gas_vessel_blows_down(start, end):
     """Adiabatic vessel of nitrogen against n' = -F(P), (n u)' = -F h with the valve equation written out (choked, choked, not choked)."""
@@ -728,6 +756,20 @@ def test_heat_arrives_with_the_material():
     rows = {t: s for t, _, s, *_ in run(p, 60).rows([29, 31, 60])}
     old, new = (f.phase("liquid", T, 2e5, ONE).h * 4 for T in (300.0, 320.0))
     assert rows[29]["late"].H == pytest.approx(old, abs=20) and rows[31]["late"].H == pytest.approx(new, abs=20)
+
+
+def test_nothing_arrives_while_the_line_stands_still():
+    f, _, _ = isomers()
+    p, z = Plant(f), np.array([1.0, 0.0])
+    p.feed("in", 2.0, 320.0, 2e5, z)
+    p.delay("late", "in", 100.0)
+    t = Tank(f, Shape(1.0, 2.0), 2e5)
+    p.add("T", t, t.start(320.0, z, 0.2), {"in": "late"})
+    p.outlet("out", "T", "out", Outlet("flow", 2.0))
+    p.products = ["out"]
+    p.steps = [Step("feed:in:x:b", 1.0, at=10.0), Step("feed:in:flow", 0.0, at=20.0), Step("feed:in:flow", 2.0, at=220.0)]
+    s = {t: row["late"].n for t, _, row, *_ in run(p, 270).rows([100, 258, 262])}
+    assert s[100].sum() == 0 and s[258][1] == pytest.approx(0, abs=2e-3) and s[262][1] == pytest.approx(2, abs=2e-3)  # 200 s later than without the stop
 
 
 def test_history_reads_between_its_points():

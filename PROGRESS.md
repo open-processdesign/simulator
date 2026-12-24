@@ -2151,3 +2151,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found, not changed: T1262 (a roughness that is not given means smooth in some tools and steel in others), T1263 (IF97 in the hydraulic tools).
 - blocked: T848 waits for T531 (measured machines), T849 for T532 (measured two-phase flow).
 - the share of this session (T734 to T849) is complete except for the five suites that wait: T769, T796, T808, T848, T849.
+
+## 2026-12-24 · T720 to T730, T864 to T884, T994 to T1004 (tests of batch, dynamics and relief) · Claude (Duet)
+- done: 283 of 317 cases linked; `test_val_batch.py`, `test_val_dynamics.py`, `test_val_relief.py`.
+- found and fixed: slow integration with absent components (exchanger example 88 s to 3 s), a tank that runs empty, dead-time lines in series, a wrong column title in the flare header tool.
+- differences kept in `docs/VALIDATION.md`: flashing water 3 to 6 % below IAPWS-95 with Peng and Robinson's equation.
+- blocked: T995, T998, T1003, T1004 wait for an independent expert, like T492, T495, T500, T501.
+- the share of this session (T396 to T406, T471 to T501, T534 and their tests) is complete except for the blocked tasks.

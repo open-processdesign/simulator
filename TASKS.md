@@ -990,17 +990,17 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T717 | Parity verification/coverage: Expand structured packing geometry and hydraulic/mass-transfer catalogue. | T393 | VAL-DS-0216–VAL-DS-0220 (5) | todo (after/with source calculation; audit first) |
 | T718 | Parity verification/coverage: Integrate the reactive distillation model into flowsheet material and energy balances. | T394 | VAL-DS-0221–VAL-DS-0225 (5) | todo (after/with source calculation; audit first) |
 | T719 | Parity verification/coverage: Audit rigorous heteroazeotropic and three-phase column capability with independent benchmark. | T395 | VAL-DS-0226–VAL-DS-0230 (5) | todo (after/with source calculation; audit first) |
-| T720 | Parity verification/coverage: Implement equilibrium-stage rigorous batch rectifier beyond simple batch distillation. | T396 | VAL-DS-0231–VAL-DS-0235 (5) | todo (after/with source calculation; audit first) |
-| T721 | Parity verification/coverage: Implement time-variable reflux for the rigorous batch rectifier. | T397 | VAL-DS-0236–VAL-DS-0240 (5) | todo (after/with source calculation; audit first) |
-| T722 | Parity verification/coverage: Implement constant product-purity control in batch distillation. | T398 | VAL-DS-0241–VAL-DS-0245 (5) | todo (after/with source calculation; audit first) |
-| T723 | Parity verification/coverage: Model tray/packing liquid inventory during batch separation. | T399 | VAL-DS-0246–VAL-DS-0250 (5) | todo (after/with source calculation; audit first) |
-| T724 | Parity verification/coverage: Model batch reflux drum and reboiler inventory and energy dynamics. | T400 | VAL-DS-0251–VAL-DS-0255 (5) | todo (after/with source calculation; audit first) |
-| T725 | Parity verification/coverage: Calculate product cut composition, mass, duration and transitions. | T401 | VAL-DS-0256–VAL-DS-0260 (5) | todo (after/with source calculation; audit first) |
-| T726 | Parity verification/coverage: Support batch operation step scheduling and termination conditions. | T402 | VAL-DS-0261–VAL-DS-0265 (5) | todo (after/with source calculation; audit first) |
-| T727 | Parity verification/coverage: Optimize batch cycle duration subject to product and operating constraints. | T403 | VAL-DS-0266–VAL-DS-0270 (5) | todo (after/with source calculation; audit first) |
-| T728 | Parity verification/coverage: Add semi-batch reactors with time-dependent feed and closed balances. | T404 | VAL-DS-0271–VAL-DS-0275 (5) | todo (after/with source calculation; audit first) |
-| T729 | Parity verification/coverage: Add jacket/coil heat transfer and thermal response to batch reactor. | T405 | VAL-DS-0276–VAL-DS-0280 (5) | todo (after/with source calculation; audit first) |
-| T730 | Parity verification/coverage: Extend batch reactor to variable inventory and feed/withdrawal with mass and volume consistency. | T406 | VAL-DS-0281–VAL-DS-0285 (5) | todo (after/with source calculation; audit first) |
+| T720 | Parity verification/coverage: Implement equilibrium-stage rigorous batch rectifier beyond simple batch distillation. | T396 | VAL-DS-0231–VAL-DS-0235 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T721 | Parity verification/coverage: Implement time-variable reflux for the rigorous batch rectifier. | T397 | VAL-DS-0236–VAL-DS-0240 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T722 | Parity verification/coverage: Implement constant product-purity control in batch distillation. | T398 | VAL-DS-0241–VAL-DS-0245 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T723 | Parity verification/coverage: Model tray/packing liquid inventory during batch separation. | T399 | VAL-DS-0246–VAL-DS-0250 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T724 | Parity verification/coverage: Model batch reflux drum and reboiler inventory and energy dynamics. | T400 | VAL-DS-0251–VAL-DS-0255 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T725 | Parity verification/coverage: Calculate product cut composition, mass, duration and transitions. | T401 | VAL-DS-0256–VAL-DS-0260 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T726 | Parity verification/coverage: Support batch operation step scheduling and termination conditions. | T402 | VAL-DS-0261–VAL-DS-0265 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T727 | Parity verification/coverage: Optimize batch cycle duration subject to product and operating constraints. | T403 | VAL-DS-0266–VAL-DS-0270 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T728 | Parity verification/coverage: Add semi-batch reactors with time-dependent feed and closed balances. | T404 | VAL-DS-0271–VAL-DS-0275 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T729 | Parity verification/coverage: Add jacket/coil heat transfer and thermal response to batch reactor. | T405 | VAL-DS-0276–VAL-DS-0280 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T730 | Parity verification/coverage: Extend batch reactor to variable inventory and feed/withdrawal with mass and volume consistency. | T406 | VAL-DS-0281–VAL-DS-0285 (5) | done (Claude Duet): 5 of 5 cases linked |
 | T731 | Parity verification/coverage: Benchmark absorbers and strippers using independent industrial or published cases. | T526 | VAL-DS-0286–VAL-DS-0290 (5) | todo (after/with source calculation; audit first) |
 | T732 | Parity verification/coverage: Benchmark rigorous multicomponent distillation against independent published results. | T527 | VAL-DS-0291–VAL-DS-0295 (5) | todo (after/with source calculation; audit first) |
 | T733 | Parity verification/coverage: Benchmark rate-based columns against independent measurements. | T528 | VAL-DS-0296–VAL-DS-0300 (5) | todo (after/with source calculation; audit first) |
@@ -1154,27 +1154,27 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T861 | Existing/in-flight calculation test: Process ramp startup and shutdown scenarios | T237 | VAL-DY-0100–VAL-DY-0108 (9) | todo (audit existing fixtures first) |
 | T862 | Existing/in-flight calculation test: Overshoot, settling time and integrated absolute error | T238 | VAL-DY-0109–VAL-DY-0117 (9) | todo (audit existing fixtures first) |
 | T863 | Existing/in-flight calculation test: Time-series export and time-grid consistency | T239 | VAL-DY-0118–VAL-DY-0126 (9) | todo (audit existing fixtures first) |
-| T864 | Parity verification/coverage: Implement material and energy inventories inside units, not only upstream stream lags. | T471 | VAL-DY-0127–VAL-DY-0135 (9) | todo (after/with source calculation; audit first) |
-| T865 | Parity verification/coverage: Implement dynamic flash vessel with inventory and pressure coupling. | T472 | VAL-DY-0136–VAL-DY-0144 (9) | todo (after/with source calculation; audit first) |
-| T866 | Parity verification/coverage: Implement dynamic separator phase inventories and outlet flows. | T473 | VAL-DY-0145–VAL-DY-0153 (9) | todo (after/with source calculation; audit first) |
-| T867 | Parity verification/coverage: Implement dynamic storage tank mass, level and thermal balance. | T474 | VAL-DY-0154–VAL-DY-0162 (9) | todo (after/with source calculation; audit first) |
-| T868 | Parity verification/coverage: Implement dynamic CSTR species and energy balances. | T475 | VAL-DY-0163–VAL-DY-0171 (9) | todo (after/with source calculation; audit first) |
-| T869 | Parity verification/coverage: Implement dynamic PFR axial inventories and time integration. | T476 | VAL-DY-0172–VAL-DY-0180 (9) | todo (after/with source calculation; audit first) |
-| T870 | Parity verification/coverage: Implement dynamic distillation column with stage holdup and energy balances. | T477 | VAL-DY-0181–VAL-DY-0188 (8) | todo (after/with source calculation; audit first) |
-| T871 | Parity verification/coverage: Implement dynamic heat exchanger with thermal inventories. | T478 | VAL-DY-0189–VAL-DY-0196 (8) | todo (after/with source calculation; audit first) |
-| T872 | Parity verification/coverage: Model dynamic reboiler liquid inventory and duty response. | T479 | VAL-DY-0197–VAL-DY-0204 (8) | todo (after/with source calculation; audit first) |
-| T873 | Parity verification/coverage: Model dynamic condenser vapor/liquid inventory and thermal response. | T480 | VAL-DY-0205–VAL-DY-0212 (8) | todo (after/with source calculation; audit first) |
-| T874 | Parity verification/coverage: Couple dynamic vessel pressure to material/energy inventories and outlet hydraulics. | T481 | VAL-DY-0213–VAL-DY-0220 (8) | todo (after/with source calculation; audit first) |
-| T875 | Parity verification/coverage: Calculate liquid level from inventory, geometry and flow. | T482 | VAL-DY-0221–VAL-DY-0228 (8) | todo (after/with source calculation; audit first) |
-| T876 | Parity verification/coverage: Couple dynamic vapor-liquid equilibrium with instantaneous or finite transfer assumptions as validated. | T483 | VAL-DY-0229–VAL-DY-0236 (8) | todo (after/with source calculation; audit first) |
-| T877 | Parity verification/coverage: Integrate full PID behavior including derivative and anti-windup into dynamic flowsheet. | T484 | VAL-DY-0237–VAL-DY-0244 (8) | todo (after/with source calculation; audit first) |
-| T878 | Parity verification/coverage: Implement pressure-driven dynamics with coupled network flows and phase balances. | T485 | VAL-DY-0245–VAL-DY-0252 (8) | todo (after/with source calculation; audit first) |
-| T879 | Parity verification/coverage: Add reusable time-delay behavior for process signals/streams as appropriate. | T486 | VAL-DY-0253–VAL-DY-0260 (8) | todo (after/with source calculation; audit first) |
-| T880 | Parity verification/coverage: Extend dynamic schedules to event-based switches and termination conditions. | T487 | VAL-DY-0261–VAL-DY-0268 (8) | todo (after/with source calculation; audit first) |
-| T881 | Parity verification/coverage: Implement a consistent differential-algebraic equation solver for dynamic flowsheets. | T488 | VAL-DY-0269–VAL-DY-0276 (8) | todo (after/with source calculation; audit first) |
-| T882 | Parity verification/coverage: Audit stiff numerical integration, error control and event handling against reference solutions. | T489 | VAL-DY-0277–VAL-DY-0284 (8) | todo (after/with source calculation; audit first) |
-| T883 | Parity verification/coverage: Initialize dynamic equipment inventories from a converged steady-state solution and validate consistency. | T490 | VAL-DY-0285–VAL-DY-0292 (8) | todo (after/with source calculation; audit first) |
-| T884 | Parity verification/coverage: Validate dynamic processes against exact and independent published transient cases. | T534 | VAL-DY-0293–VAL-DY-0300 (8) | todo (after/with source calculation; audit first) |
+| T864 | Parity verification/coverage: Implement material and energy inventories inside units, not only upstream stream lags. | T471 | VAL-DY-0127–VAL-DY-0135 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T865 | Parity verification/coverage: Implement dynamic flash vessel with inventory and pressure coupling. | T472 | VAL-DY-0136–VAL-DY-0144 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T866 | Parity verification/coverage: Implement dynamic separator phase inventories and outlet flows. | T473 | VAL-DY-0145–VAL-DY-0153 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T867 | Parity verification/coverage: Implement dynamic storage tank mass, level and thermal balance. | T474 | VAL-DY-0154–VAL-DY-0162 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T868 | Parity verification/coverage: Implement dynamic CSTR species and energy balances. | T475 | VAL-DY-0163–VAL-DY-0171 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T869 | Parity verification/coverage: Implement dynamic PFR axial inventories and time integration. | T476 | VAL-DY-0172–VAL-DY-0180 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T870 | Parity verification/coverage: Implement dynamic distillation column with stage holdup and energy balances. | T477 | VAL-DY-0181–VAL-DY-0188 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T871 | Parity verification/coverage: Implement dynamic heat exchanger with thermal inventories. | T478 | VAL-DY-0189–VAL-DY-0196 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T872 | Parity verification/coverage: Model dynamic reboiler liquid inventory and duty response. | T479 | VAL-DY-0197–VAL-DY-0204 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T873 | Parity verification/coverage: Model dynamic condenser vapor/liquid inventory and thermal response. | T480 | VAL-DY-0205–VAL-DY-0212 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T874 | Parity verification/coverage: Couple dynamic vessel pressure to material/energy inventories and outlet hydraulics. | T481 | VAL-DY-0213–VAL-DY-0220 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T875 | Parity verification/coverage: Calculate liquid level from inventory, geometry and flow. | T482 | VAL-DY-0221–VAL-DY-0228 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T876 | Parity verification/coverage: Couple dynamic vapor-liquid equilibrium with instantaneous or finite transfer assumptions as validated. | T483 | VAL-DY-0229–VAL-DY-0236 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T877 | Parity verification/coverage: Integrate full PID behavior including derivative and anti-windup into dynamic flowsheet. | T484 | VAL-DY-0237–VAL-DY-0244 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T878 | Parity verification/coverage: Implement pressure-driven dynamics with coupled network flows and phase balances. | T485 | VAL-DY-0245–VAL-DY-0252 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T879 | Parity verification/coverage: Add reusable time-delay behavior for process signals/streams as appropriate. | T486 | VAL-DY-0253–VAL-DY-0260 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T880 | Parity verification/coverage: Extend dynamic schedules to event-based switches and termination conditions. | T487 | VAL-DY-0261–VAL-DY-0268 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T881 | Parity verification/coverage: Implement a consistent differential-algebraic equation solver for dynamic flowsheets. | T488 | VAL-DY-0269–VAL-DY-0276 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T882 | Parity verification/coverage: Audit stiff numerical integration, error control and event handling against reference solutions. | T489 | VAL-DY-0277–VAL-DY-0284 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T883 | Parity verification/coverage: Initialize dynamic equipment inventories from a converged steady-state solution and validate consistency. | T490 | VAL-DY-0285–VAL-DY-0292 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T884 | Parity verification/coverage: Validate dynamic processes against exact and independent published transient cases. | T534 | VAL-DY-0293–VAL-DY-0300 (8) | done (Claude Duet): 6 of 8 cases linked; no second published transient case found |
 
 ### Validation suites: Economics (150 planned scenarios)
 
@@ -1304,17 +1304,17 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T991 | Existing/in-flight calculation test: Diagnostic explanations do not fabricate numerical results | T318 | VAL-ST-0305–VAL-ST-0312 (8) | todo (audit existing fixtures first) |
 | T992 | Existing/in-flight calculation test: Validation runner negative cases: missing reference, nonconvergence and preserved failed results | T315A,T315B,T315C | VAL-ST-0313–VAL-ST-0320 (8) | todo (audit existing fixtures first) |
 | T993 | Existing/in-flight calculation test: Nested and copied block solves preserve numerical results and external boundaries | T275,T276 | VAL-ST-0321–VAL-ST-0328 (8) | todo (audit existing fixtures first) |
-| T994 | Parity verification/coverage: Extend relief modelling beyond the current preliminary tool to validated multiphase cases. | T491 | VAL-ST-0329–VAL-ST-0336 (8) | todo (after/with source calculation; audit first) |
-| T995 | Parity verification/coverage: Assess DIERS-style reactive/multiphase relief model coverage and implement only with independent qualified review. | T492 | VAL-ST-0337–VAL-ST-0344 (8) | todo (after/with source calculation; audit first) |
-| T996 | Parity verification/coverage: Develop validated emergency depressurization model with standard applicability limits. | T493 | VAL-ST-0345–VAL-ST-0352 (8) | todo (after/with source calculation; audit first) |
-| T997 | Parity verification/coverage: Develop validated transient blowdown calculations with inventory and boundary conditions. | T494 | VAL-ST-0353–VAL-ST-0360 (8) | todo (after/with source calculation; audit first) |
-| T998 | Parity verification/coverage: Develop coupled dynamic relief-network analysis with independent safety review. | T495 | VAL-ST-0361–VAL-ST-0368 (8) | todo (after/with source calculation; audit first) |
-| T999 | Parity verification/coverage: Extend relief device performance rating and applicability checks. | T496 | VAL-ST-0369–VAL-ST-0376 (8) | todo (after/with source calculation; audit first) |
-| T1000 | Parity verification/coverage: Audit coupled relief backpressure support, with independent reference cases. | T497 | VAL-ST-0377–VAL-ST-0384 (8) | todo (after/with source calculation; audit first) |
-| T1001 | Parity verification/coverage: Audit bursting-disc sizing and applicability against appropriate sources. | T498 | VAL-ST-0385–VAL-ST-0392 (8) | todo (after/with source calculation; audit first) |
-| T1002 | Parity verification/coverage: Develop validated flare-header hydraulic analysis for preliminary engineering. | T499 | VAL-ST-0393–VAL-ST-0400 (8) | todo (after/with source calculation; audit first) |
-| T1003 | Parity verification/coverage: Extend reactive-system thermal-runaway assessment with independent data and qualified safety review. | T500 | VAL-ST-0401–VAL-ST-0408 (8) | todo (after/with source calculation; audit first) |
-| T1004 | Parity verification/coverage: Develop validated multiphase relief piping network calculations; require independent safety review. | T501 | VAL-ST-0409–VAL-ST-0416 (8) | todo (after/with source calculation; audit first) |
+| T994 | Parity verification/coverage: Extend relief modelling beyond the current preliminary tool to validated multiphase cases. | T491 | VAL-ST-0329–VAL-ST-0336 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T995 | Parity verification/coverage: Assess DIERS-style reactive/multiphase relief model coverage and implement only with independent qualified review. | T492 | VAL-ST-0337–VAL-ST-0344 (8) | blocked: T492 waits for an independent expert review |
+| T996 | Parity verification/coverage: Develop validated emergency depressurization model with standard applicability limits. | T493 | VAL-ST-0345–VAL-ST-0352 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T997 | Parity verification/coverage: Develop validated transient blowdown calculations with inventory and boundary conditions. | T494 | VAL-ST-0353–VAL-ST-0360 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T998 | Parity verification/coverage: Develop coupled dynamic relief-network analysis with independent safety review. | T495 | VAL-ST-0361–VAL-ST-0368 (8) | blocked: T495 waits for an independent expert review |
+| T999 | Parity verification/coverage: Extend relief device performance rating and applicability checks. | T496 | VAL-ST-0369–VAL-ST-0376 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T1000 | Parity verification/coverage: Audit coupled relief backpressure support, with independent reference cases. | T497 | VAL-ST-0377–VAL-ST-0384 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T1001 | Parity verification/coverage: Audit bursting-disc sizing and applicability against appropriate sources. | T498 | VAL-ST-0385–VAL-ST-0392 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T1002 | Parity verification/coverage: Develop validated flare-header hydraulic analysis for preliminary engineering. | T499 | VAL-ST-0393–VAL-ST-0400 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T1003 | Parity verification/coverage: Extend reactive-system thermal-runaway assessment with independent data and qualified safety review. | T500 | VAL-ST-0401–VAL-ST-0408 (8) | blocked: T500 waits for an independent expert review |
+| T1004 | Parity verification/coverage: Develop validated multiphase relief piping network calculations; require independent safety review. | T501 | VAL-ST-0409–VAL-ST-0416 (8) | blocked: T501 waits for an independent expert review |
 | T1005 | Parity verification/coverage: Complete full equation-oriented flowsheet solver through the existing task, beyond simultaneous modular recycles and studies. | T510 | VAL-ST-0417–VAL-ST-0424 (8) | todo (after/with source calculation; audit first) |
 | T1006 | Parity verification/coverage: Expose unit equations and solve coupled unit constraints simultaneously; coordinate within T286. | T511 | VAL-ST-0425–VAL-ST-0432 (8) | todo (after/with source calculation; audit first) |
 | T1007 | Parity verification/coverage: Extend verified automatic/analytic Jacobians to open unit equations. | T512 | VAL-ST-0433–VAL-ST-0440 (8) | todo (after/with source calculation; audit first) |

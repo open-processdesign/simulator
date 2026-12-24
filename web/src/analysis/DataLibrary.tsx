@@ -14,7 +14,7 @@ type Row = Record<string, unknown> & { source: Source };
 type Range = [number, number] | null | undefined;
 type Set = (typeof LIBRARY)[number];
 
-const SETS: Set[] = ["kinetics_library", "catalyst_data", "fouling", "material_properties", "cost_correlations", "find_emission_factors", "list_tray_geometry", "structured_packings", "diffusion_data"];
+const SETS: Set[] = ["kinetics_library", "catalyst_data", "fouling", "material_properties", "cost_correlations", "find_emission_factors", "list_tray_geometry", "structured_packings", "diffusion_data", "solubility_data", "corrosion"];
 /** Regions and years with emission factors; the engine refuses any other pair. */
 const REGIONS = { US: [2025], UK: [2023] } as Record<string, number[]>;
 const GRID_REGIONS = ["AKGD", "AKMS", "AZNM", "CAMX", "ERCT", "FRCC", "HIMS", "HIOA", "MROE", "MROW", "NEWE", "NWPP", "NYCW", "NYLI", "NYUP", "PRMS", "RFCE", "RFCM", "RFCW", "RMPA", "SPNO", "SPSO", "SRMV", "SRMW", "SRSO", "SRTV", "SRVC"];
@@ -43,7 +43,8 @@ export function DataLibrary() {
   const [gas, setGas] = useState(Object.keys(GASES)[0]);
   const name = (key: string, values: Record<string, unknown> = {}) => t(`analysis.data_library.${key}`, values);
   const request: Record<Set, object> = {
-    kinetics_library: {}, catalyst_data: {}, fouling: {}, list_tray_geometry: {}, structured_packings: {},
+    kinetics_library: {}, catalyst_data: {}, fouling: {}, list_tray_geometry: {}, structured_packings: {}, corrosion: {},
+    solubility_data: temperature === null ? {} : { temperature },
     material_properties: temperature === null ? {} : { temperature },
     cost_correlations: size === null ? { equipment } : { equipment, size },
     find_emission_factors: { region, year: (REGIONS[region] ?? [2023])[0] },
@@ -110,12 +111,24 @@ export function DataLibrary() {
       [`${name("measured")} [cm²/s]`, (r) => plain((r.coefficient_m2_s as number) * 1e4, 4), true],
       ...(["gas_fuller", "gas_chapman_enskog"] as const).map((key): Column => [`${name(key)} [%]`, (r) => { const c = (r.comparisons as Record<string, { relative_deviation: number } | undefined>)[key]; return c ? formatNumber(c.relative_deviation * 100, lang, 1) : "–"; }, true]),
     ],
+    solubility_data: [
+      [name("solute"), (r) => words((r.solute as { name: string }).name)], [name("solvent"), (r) => words((r.solvent as { name: string }).name)],
+      [name("kind"), (r) => name(`kinds.${r.kind}`)],
+      [`${name("solubility")}${unit("temperature")}`, (r) => (r.points as { temperature: number; mole_fraction: number }[]).map((p) => <span key={p.temperature} className="block">{show("temperature", p.temperature)}: {plain(p.mole_fraction)}</span>), true],
+      [name("valid") + unit("temperature"), (r) => range("temperature", r.temperature_range as Range), true],
+    ],
+    corrosion: [
+      [name("grade"), (r) => String(r.grade)],
+      [`${name("acid")} [%]`, (r) => plain((r.mass_fraction as number) * 100, 0), true],
+      [name("temperature") + unit("temperature"), (r) => show("temperature", num(r.temperature)), true],
+      [`${name("loss")} [mm/a]`, (r) => { const [low, high] = r.rate_mm_per_year as [number, number | null]; return high === null ? `> ${plain(low, 0)}` : low === 0 ? `< ${plain(high)}` : `${plain(low)} … ${plain(high, 0)}`; }, true],
+    ],
   };
   return (
     <div className="flex max-w-6xl flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-64 max-w-full"><SelectField label={name("set")} value={set} options={SETS.map((value) => ({ value, label: name(`sets.${value}`) }))} onChange={(v) => setSet(v as Set)} /></div>
-        {set === "material_properties" && <QuantityField label={name("temperature")} name="temperature" value={temperature ?? undefined} onCommit={setTemperature} />}
+        {(set === "material_properties" || set === "solubility_data") && <QuantityField label={name("temperature")} name="temperature" value={temperature ?? undefined} onCommit={setTemperature} />}
         {set === "cost_correlations" && <>
           <div className="w-56 max-w-full"><SelectField label={name("equipment")} value={equipment} options={COSTS.map((value) => ({ value, label: words(value) }))} onChange={(v) => { setEquipment(v); setSize(null); }} /></div>
           <QuantityField label={name("size")} name={sizeKind} value={size ?? undefined} onCommit={(v) => (v === null || v > 0) && setSize(v)} />

@@ -1,4 +1,5 @@
 import type { Flowsheet } from "@/opd/types";
+import { isNewer, upgrade } from "@/opd/upgrade";
 
 const DRAFT_KEY = "opd.draft";
 /** The open processes of this browser: `{ docs, index }`. */
@@ -44,7 +45,7 @@ export function saveDraft(doc: Flowsheet): void {
   }
 }
 
-export type ParseResult = { ok: true; doc: Flowsheet } | { ok: false; reason: "json" | "format" };
+export type ParseResult = { ok: true; doc: Flowsheet } | { ok: false; reason: "json" | "format" | "newer" };
 
 /** Accept an OPD flowsheet file; the engine checks the details when it validates or runs. */
 export function parseDocument(text: string): ParseResult {
@@ -54,7 +55,8 @@ export function parseDocument(text: string): ParseResult {
   } catch {
     return { ok: false, reason: "json" };
   }
-  const d = data as Partial<Flowsheet>;
+  if (isNewer(data)) return { ok: false, reason: "newer" };
+  const d = upgrade(data) as Partial<Flowsheet> | null;
   if (!d || d.format !== "opd-flowsheet" || d.version !== "0.1" || !Array.isArray(d.components)
       || !Array.isArray(d.units) || !Array.isArray(d.streams) || !d.thermo) {
     return { ok: false, reason: "format" };

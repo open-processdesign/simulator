@@ -406,14 +406,14 @@ The maintainer put the model comparison before the Validation Center in his list
 | T274 | Automatic orthogonal stream routing around equipment and labels. | T142 | done |
 | T275 | Nested subflowsheets with explicit boundary ports. | – | todo |
 | T276 | Reusable modular process blocks. | T275 | todo |
-| T277 | Drawing layers with visibility and locking. | T271 | todo |
-| T278 | Drawing notes, callouts and dimensions. | – | todo |
+| T277 | Drawing layers with visibility and locking. | T271 | done |
+| T278 | Drawing notes, callouts and dimensions. | – | done |
 | T279 | Three-dimensional equipment illustrations. | T168 | done as T168 |
 | T280 | SVG, DXF and high-resolution drawing exports. | – | done (2026-12-23) |
 | T281 | Equipment list with tags and design conditions. | – | done (Claude; D156) |
 | T282 | Line list linked to streams and piping. | – | done (Claude; D156) |
 | T283 | Instrument list linked to control devices. | T272 | done (2026-12-24) |
-| T284 | Materials selection schedule with references. | T266 | done (engine; 2026-12-24) |
+| T284 | Materials selection schedule with references. | T266 | done (engine 2026-12-24; screen, Claude, 2026-12-24) |
 | T285 | Consolidated engineering design report. The report export exists (T132); add lists and calculations. | T132, T281–T284 | todo |
 
 ### Solver and computation
@@ -445,7 +445,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
 | T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |
 | T304 | Fouling resistances by service. | – | in progress (engine; first records) |
-| T305 | Tray geometries and hydraulic correlations. | – | done (engine; 2026-12-24) |
+| T305 | Tray geometries and hydraulic correlations. | – | done (engine; 2026-12-24; weeping, flooding and entrainment equations open) |
 | T306 | Materials and mechanical property data by temperature. | – | in progress (engine; first records) |
 | T307 | Cost correlations, price indices and allowable ranges. | – | done (engine; 2026-12-24) |
 | T308 | Emissions factors by region, year and system boundary. | – | done (engine; 2026-12-24) |

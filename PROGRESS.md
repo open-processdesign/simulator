@@ -1789,8 +1789,9 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 
 ## 2026-12-24 — ChatGPT, reviewed by Claude — T305
 
-- Done: six sieve-tray equations cover clear liquid height, dry and capillary pressure drops, effective froth height, downcomer backup and weeping. Bennett accepts an input weir height. EPA typical diameters remain available.
-- Tests: Thirteen passed, including both weeping branches and a point outside the Almoslh rig.
+- Done: five sieve-tray equations cover clear liquid height, dry and capillary pressure drops, effective froth height and downcomer backup. Bennett accepts an input weir height. EPA typical diameters remain available.
+- Tests: Eleven passed, including a point outside the Almoslh rig.
+- Left out: the Lockett–Banik weeping equations. Their coefficients could not be read in the source or in a second one; add them once they can.
 - Next / blockers: Original Bennett calibration remains unverified. Additional tray-specific entrainment and flooding methods remain open. Runtime and screen.
 
 ## 2026-12-24 — ChatGPT, reviewed by Claude — T298
@@ -1798,6 +1799,20 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Done: eight catalyst records cover hydrodechlorination, acetic acid autothermal reforming and carbon dioxide methanation. Unknown properties remain null.
 - Tests: Seven passed, including SI conversions, provenance, filters and range checks.
 - Next / blockers: The six new records lack reported bulk densities and single representative particle diameters. Runtime and screen.
+
+## 2026-12-24 — Claude — T277, T278
+
+- done: pane "Layers and notes" (`web/src/drawing`): hide and lock layers; notes, callouts and dimension lines on the flowsheet, the P&ID, the report figure and the drawing files (D206).
+- limits: no own layers, colours or text sizes; on a phone the pane opens from the menu of the drawing or the search.
+- checked: adding, dragging, locking, hiding and undo in Chromium; `drawing.test.tsx`; schema and model test.
+- next: screen for the materials schedule (T284), then T285, T318, T275.
+
+## 2026-12-24 — Claude — T284 (interface)
+
+- done: Analysis tool "Materials schedule" (`MaterialSchedule.tsx`), rows in `safety.materials` (D207).
+- limits: the schedule is not yet in the printed report (T285).
+- checked: with the real engine in Chromium on the HDA example; `materialSchedule.test.tsx`.
+- next: T285, T318, T275.
 
 ## 2026-12-24 — Claude — hand-over
 

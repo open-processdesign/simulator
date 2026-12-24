@@ -13,11 +13,6 @@ and hole diameter (m), for a circular sieve opening.
 Effective froth height divides clear liquid height (m) by mean liquid fraction
 in the liquid-continuous region. Downcomer backup adds equivalent clear-liquid
 heads (m) for the feeding tray drop, receiving pool, crest, apron and gradient.
-Lockett-Banik weeping returns volume flow per hole area (m/s). The published
-fit uses hole velocity in ft/s, clear height in inches, and US gal/min/ft²
-for the resulting flux. The API uses m/s, m, kg/m³, and Pa. At the patch
-point use the upper-Froude branch. Beyond 11 bar or below 3 mm holes the
-value comes with a warning.
 Typical dimensions are from Shukla and Hicks (1984), US EPA, p. 2-8.
 """
 
@@ -78,12 +73,6 @@ _EXTRA = {
         "effective_froth_height", "m", "Bennett, Watson and Wiescinski, AIChE J. 43 (1997), 1611–1626",
         _WATERLOO, "§2.3, liquid-continuous froth relation", ("clear_liquid_height", "froth_liquid_fraction"),
     ),
-    "lockett_banik_1986": (
-        "weeping_flux", "m/s",
-        "Lockett and Banik, Weeping from Sieve Trays (1986), 25, 561–569; correction by Colwell and O'Bara (1989)",
-        _NOLL, "Appendix B.2, eqs. A5–A7; US units per Perry's Chemical Engineers' Handbook, distillation tray section",
-        ("hole_velocity", "clear_liquid_height", "gas_density", "liquid_density", "pressure", "hole_diameter"),
-    ),
     "noll_2023_backup": (
         "downcomer_backup", "m", "Noll et al. (2023), eq. A8, citing Kister et al. (2019)",
         _NOLL, "Appendix B.3, eq. A8",
@@ -96,8 +85,6 @@ _RECORDS = [_RECORD] + [
      "validity_basis": "Calibration range unverified for empirical inputs."}
     for key, (quantity, unit, original, source, locator, inputs) in _EXTRA.items()
 ]
-_WEEP = next(row for row in _RECORDS if row["id"] == "lockett_banik_1986")
-_WEEP["validity"] = {"pressure": [0, 1100000], "hole_diameter": [0.003, None]}
 
 _GEOMETRY_SOURCE = {
     "publisher": "US EPA",
@@ -174,10 +161,6 @@ def evaluate_tray_correlation(request: dict) -> dict:
             return _invalid(field)
         values[field] = number
     issues = []
-    for field, (low, high) in record.get("validity", {}).items():
-        if values[field] < low or (high is not None and values[field] >= high):
-            issues.append({"severity": "warning", "code": "out_of_range", "message_key": "issues.out_of_range", "target": None,
-                           "params": {"target": key, "spec": field, "min": low, "max": high}})
     try:
         if key != "bennett_1983":
             value = _evaluate_extra(key, values)
@@ -213,15 +196,6 @@ def _evaluate_extra(key, x):
         if x["froth_liquid_fraction"] > 1:
             raise ValueError
         return x["clear_liquid_height"] / x["froth_liquid_fraction"]
-    if key == "lockett_banik_1986":
-        gas = x["gas_density"]
-        if not 0 < gas < x["liquid_density"]:
-            raise ValueError
-        velocity = x["hole_velocity"] / 0.3048
-        height = x["clear_liquid_height"] / 0.0254
-        froude = 0.373 * velocity ** 2 / height * gas / (x["liquid_density"] - gas)
-        flux = 29.45 / sqrt(froude) - 44.18 if froude < 0.2 else 1.841 / froude ** 1.533
-        return flux * 0.003785411784 / (60 * 0.3048 ** 2)
     return sum(x.values())
 
 

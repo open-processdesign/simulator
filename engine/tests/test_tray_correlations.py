@@ -34,7 +34,7 @@ def test_clear_height_and_engine_comparison():
 def test_catalog_and_range():
     result = list_tray_correlations({"tray_type": "sieve"})
     records = result["records"]
-    assert len({record["id"] for record in records}) == len(records) == 6
+    assert len({record["id"] for record in records}) == len(records) == 5
     record = records[0]
     assert all(record["source"][key] for key in (
         "publisher", "title", "year", "url", "licence", "attribution", "locator"))
@@ -85,13 +85,3 @@ def test_additional_equations(key, inputs, expected):
     assert result["ok"]
     assert result["value"] == pytest.approx(expected, rel=1e-5)
     json.dumps(result, allow_nan=False)
-
-@pytest.mark.parametrize("velocity, expected", [(0.1524, 0.03549018), (0.3048, 0.00566965)])
-def test_weeping_branches(velocity, expected):
-    # One inch of liquid and density ratio 1 give Fr = 0.373 × (0.5 or 1 ft/s)².
-    # The two equations give about 52.26 and 8.35 gpm/ft², respectively.
-    point = {"id": "lockett_banik_1986", "hole_velocity": velocity, "clear_liquid_height": 0.0254,
-             "gas_density": 1, "liquid_density": 2, "pressure": 100000, "hole_diameter": 0.005}
-    assert evaluate_tray_correlation(point)["value"] == pytest.approx(expected, rel=1e-6)
-    outside = evaluate_tray_correlation({**point, "hole_diameter": 0.002})
-    assert outside["ok"] and outside["value"] > 0 and outside["issues"][0]["code"] == "out_of_range"

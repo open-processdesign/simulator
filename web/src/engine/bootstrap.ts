@@ -54,6 +54,7 @@ export type Calculation =
   | "sankey"
   | "sds_links"
   | "ghs"
+  | "material_schedule"
   | "compatibility"
   | "solid_liquid"
   | "envelope_lines"
@@ -446,6 +447,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       envelope_lines: runtime.envelope_lines_json as (doc: string, request: string) => string,
       prsv: runtime.prsv_json as (doc: string, request: string) => string,
       sds_links: runtime.sds_links_json as (doc: string, request: string) => string,
+      material_schedule: runtime.material_schedule_json as (doc: string, request: string) => string,
       ghs: runtime.ghs_json as (doc: string, request: string) => string,
       compatibility: runtime.compatibility_json as (doc: string, request: string) => string,
       sankey: runtime.sankey_json as (doc: string, request: string) => string,

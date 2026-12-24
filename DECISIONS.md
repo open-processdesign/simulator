@@ -468,6 +468,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D207 · 2026-12-24 · The materials schedule is saved with the safety records (T284).** The rows are in `safety.materials`, beside the chemical records, so a new tag of a unit reaches them and undo works. A row is sent to the engine once it has a material and its three numbers; until then it is marked incomplete. The numbers start empty, not at the operating values, because a design value is a choice of the user.
+
+**D206 · 2026-12-24 · Layers and notes belong to the flowsheet file (T277, T278).** They are saved in an optional block `drawing`, beside `pid`, so a shared file looks the same for everyone and undo works. The engine ignores the block, and a change to it does not make results old.
+- Four fixed layers: equipment, pipes, instruments, notes. Own layers can follow when someone needs them.
+- A hidden layer is left out of the report and the SVG, PNG and DXF files too, so that what is shown is what is printed.
+- A dimension line carries text that the user writes. Nothing is measured, because a flowsheet is not to scale.
+- A callout whose unit or stream is deleted becomes a plain note, so its text is not lost.
+
 **D205 · 2026-12-24 · Chemical safety records belong to the flowsheet file (T261–T263).** Safety data sheets, GHS classes and pairs of components are saved under `safety.chemicals`, next to the HAZOP and alarm records, so they travel with the file and undo works.
 - Sheets and classes refer to a chemical by CAS number, pairs by component ID.
 - The app ships no classification and no compatibility data, and never opens or reads a sheet.
@@ -793,12 +801,13 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 24 Dec 2026)
 
+**D301 · 2026-12-24 · Tray correlations and catalyst provenance (T305, T298).** Accept weir height as a Bennett input. Keep the Almoslh geometry as reference information and describe the original calibration range as unverified. Leave out the Lockett–Banik weeping equations until their coefficients are confirmed in a readable source; `hydraulics.py` keeps its own weep point. Preserve catalyst density bases and particle-size intervals without inferring missing properties.
+
 **D194 · 2026-12-24 · Material property references (T306).** Preserve the published grade and specimen condition. Interpolate linearly between the printed temperature points and never outside them. Only values compared with the source document are distributed.
 
 — proposed (ChatGPT, 24 Dec 2026)
 
 **D195 · 2026-12-24 · EPA purchase cost basis (T307).** Use the printed EPA purchased FOB equipment equations with their own size variable, unit, price basis and size limits (2002 for Venturis, second quarter of 1993 for hoods, elbows and dampers). Material factors give a cost range. Different-date estimates require paired caller-supplied values of one index, and the catalogue identifies the design pressure as unspecified.
-**D301 · 2026-12-24 · Tray correlations and catalyst provenance (T305, T298).** Accept weir height as a Bennett input. Keep the Almoslh geometry as reference information and describe the original calibration range as unverified. Apply documented pressure and perforation limits to weeping and convert the published US units at the SI boundary. Preserve catalyst density bases and particle-size intervals without inferring missing properties.
 
 — proposed (ChatGPT, 24 Dec 2026)
 

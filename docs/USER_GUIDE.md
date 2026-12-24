@@ -18,8 +18,14 @@ Choose a property method:
 - **PRSV** — Peng–Robinson with one more constant per component, fitted by the engine to its vapour pressures. For water, alcohols and other polar components.
 - **tc-PR (translated Peng–Robinson)** — Peng–Robinson with corrected liquid volumes: choose it where liquid density counts. Pumps, vessels and stream volumes then use its density instead of the density correlations.
 - **BWRS** and **Lee–Kesler–Plöcker** — natural gas and light hydrocarbons, up to about octane. Not for water or alcohols. Their k_ij is 0 until you enter or fit one.
+- **GERG-2008** — the reference equation for natural gas: methane to decane, isobutane, isopentane, N2, CO2, H2, O2, CO, H2O, H2S, He and Ar, at 90 to 450 K and up to 350 bar. Its mixture parameters are part of the equation.
+- **PSRK** — predicts gases with polar liquids at any pressure from molecular groups, without binary data, for example CO2 in methanol. Its interactions are part of the method.
 - **Margules** and **van Laar** — two constants for one pair of components, as in the thermodynamics course. Entered, fitted to your data in Analysis, or estimated. Two components only.
 - **Regular solution** — activity from solubility parameters, without binary data. Non-polar liquids only. **Flory–Huggins** adds the entropy of mixing molecules of different size.
+- **Grayson–Streed** — K-values of hydrogen and hydrocarbons in refinery separators, without binary data. Nitrogen, carbon dioxide and polar components are refused.
+- **Your own K-values** — K = y/x of each component from an equation or a table (temperature in K and K, one pair per line; you can paste two columns from a spreadsheet). For low pressure: K changes with 1/P. Outside the range of your data the result has a warning.
+- **Enthalpy** (below the parameters) — takes enthalpy, entropy and volume from another method, for example NRTL for the equilibrium and SRK for the enthalpy of a compressed gas. Leave it alone without a reason.
+- **Applies to** (top of the page) — gives one unit its own method and parameters, for example a liquid–liquid model for a decanter or another set of binary parameters for one column. Its streams are flashed again at the same temperature and pressure; the results show the enthalpy difference between the methods. The tools under Analysis use the method of the flowsheet.
 - **CPA** — SRK with hydrogen bonds: water, alcohols, glycols and acids with hydrocarbons and gases, also at high pressure, including the mutual solubility of water and hydrocarbons.
 - **PC-SAFT** — chain molecules with bonds and dipoles; 914 components have parameters. Good liquid densities. It underestimates hydrocarbons dissolved in water and leaves acetic acid without dimers in the vapour; use CPA there. Both take longer than the cubic equations.
 

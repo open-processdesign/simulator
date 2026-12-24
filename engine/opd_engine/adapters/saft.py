@@ -25,10 +25,11 @@ from . import cubic_kij, henry
 from .association_eos import Cpa, HelmholtzPhase, PcSaft
 
 from .bwrs import BWRS
+from .gerg_mixture import Gerg
 from .lkp import LKP
 
 PACKAGES = frozenset({"PCSAFT", "CPA"})
-HELMHOLTZ_PACKAGES = PACKAGES | {"LKP", "BWRS"}
+HELMHOLTZ_PACKAGES = PACKAGES | {"LKP", "BWRS", "GERG2008", "PSRK"}
 # Three-parameter correlations: nothing in them knows of hydrogen bonds.
 CORRESPONDING_STATES = {"LKP", "BWRS"}
 BONDED = {"7732-18-5", "67-56-1", "64-17-5"}  # water, methanol, ethanol
@@ -86,7 +87,7 @@ def _table(package: str) -> dict[frozenset[str], list[float]]:
 @lru_cache(maxsize=256)
 def interaction(package: str, cas_i: str, cas_j: str) -> Found | None:
     """k_ij of a pair, or None where nothing is known (the engine then uses 0)."""
-    if package in CORRESPONDING_STATES:
+    if package in CORRESPONDING_STATES or package in ("GERG2008", "PSRK"):
         return None
     row = _table(package).get(frozenset((cas_i, cas_j)))
     if row:
@@ -100,7 +101,9 @@ def interaction(package: str, cas_i: str, cas_j: str) -> Found | None:
     return None
 
 
-def model(package: str, cas: list[str | None], constants: Any, kij: list[list[float]]) -> PcSaft | Cpa | LKP | BWRS:
+def model(package: str, cas: list[str | None], constants: Any, kij: list[list[float]]) -> PcSaft | Cpa | LKP | BWRS | Gerg:
+    if package == "GERG2008":
+        return Gerg(cas)
     if package in CORRESPONDING_STATES:
         if set(cas) & BONDED:
             raise ValueError(f"{package} failed validation for water, methanol and ethanol. Use an association model.")

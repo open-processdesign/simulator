@@ -961,6 +961,23 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Checked against exact limits: van 't Hoff, the theta solvent, the symmetric mixture, Gibbs–Duhem and equal potentials. The measured table we could open does not state the volumes it was reduced with, so there is no Validation Center case.
 - Not included: χ that changes with composition or temperature, and a distribution of chain lengths.
 
+**D407 (24 Dec 2026, Claude) — Given K-values, Grayson–Streed and enthalpy from another method.** One phase class (`adapters/k_models.py`, `SplitPhase`) takes the fugacities of one model and the enthalpy, entropy and volume of another; the flash needs nothing else.
+- *K-values* (`KVALUE`, T339–T341): per component ln K = a + b/T + c ln T + dT + eT² or a table (ln K straight over 1/T). K scales with 1/P from the pressure of the data, the gas is ideal, a component without data follows Raoult's law. Outside the range the calculation goes on with a warning. K-values that depend on composition are not taken: they need a model, not a table.
+- *Enthalpy method* (`thermo.enthalpy`, T343): the Gibbs energy that finds the phases is the one of the equilibrium model; H and S come from the other. The two are not exactly consistent (the boiling point and ΔH_vap of a pure component do not meet at zero ΔG), which the screen says.
+- *Grayson–Streed* (T332): coefficients as in `thermo`, checked against an openable copy; the acentric part is held at zero above Tc, because the published form jumps there. Solubility parameters and volumes of H2, CH4 and C2–C6 from an openable thesis; other components need Tc > 350 K; N2, CO2 and others are refused rather than guessed. Enthalpy: SRK.
+
+**D408 (24 Dec 2026, Claude) — GERG-2008 as a property method.** The equation of the analysis tool is written a second time in amounts and volume (`adapters/gerg_mixture.py`), so its derivatives give exact fugacities, and goes through the phase class of PC-SAFT. Bubble points agree with NIST's `teqp` to 0.002 %. The 21 components of the equation only; others are refused. Ideal-gas heat capacities come from the data bank like in every other method, so enthalpies differ slightly from the single-phase tool. Streams outside 90–450 K or 35 MPa get a warning.
+
+**D409 (24 Dec 2026, Claude) — A property method per unit.** `unit.thermo` has the form of the flowsheet's `thermo`, with its own parameters, so several parameter sets (T345) need nothing more. The unit is solved entirely in its method. Its inlets and outlets are flashed at the same T and P in the method of the other side (a pure stream on its boiling curve: same P and vapour fraction).
+- Every stream is reported in the method of the flowsheet. The enthalpies of the two methods differ, so the unit reports `method_change` (Σ F ΔH), and the energy balance counts it instead of hiding it.
+- A stream whose vapour fraction differs by more than 0.01 between the methods gives a warning. T and P are kept rather than the phase, because the next unit sees T and P.
+- Not with brine (PITZER), which is solved by its own program. The Analysis tools use the method of the flowsheet.
+
+**D410 (24 Dec 2026, Claude) — PSRK with its own fugacities.** `thermo` 0.6.1 has the tables of PSRK but no fugacities of the mixture (T110b). In amounts and volume the mixing rule gives them in closed form from ln γ of UNIFAC, so `adapters/psrk.py` writes the equation once and uses the phase class of PC-SAFT.
+- The Mathias–Copeman constants are fitted to the vapour pressures of the data bank, like κ1 of PRSV (D403), not copied. Above Tc only the first constant is used.
+- Group pairs without a published interaction give a warning. Completed tables (UNIFAC 2.0) are not used: they belong to another set of parameters.
+- Checked against measured VLE of five pairs in the Validation Center and Henry constants of CO2, CH4, H2 and N2 in water (4 to 25 %). H2S in water is 40 to 80 % too volatile; the hint on the screen says so.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

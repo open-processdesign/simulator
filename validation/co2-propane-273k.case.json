@@ -11,7 +11,7 @@
   },
   "kind": "bubble",
   "components": [{"id": "co2", "name": "Carbon dioxide", "cas": "124-38-9"}, {"id": "propane", "name": "Propane", "cas": "74-98-6"}],
-  "models": ["PR", "SRK", "PRSV", "TCPR"],
+  "models": ["PR", "SRK", "PRSV", "TCPR", "PSRK"],
   "fixed": {"temperature": {"value": 273.15, "unit": "K"}},
   "units": {"pressure": "kPa"},
   "tolerances": {"pressure": 0.05, "y": 0.02},

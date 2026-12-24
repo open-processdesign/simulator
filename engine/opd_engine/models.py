@@ -22,7 +22,9 @@ from .adapter import Issue, Severity, Target
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 
-ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97", "PITZER", "LKP", "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY"]
+ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97", "PITZER", "LKP", "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY", "KVALUE", "GRAYSON", "GERG2008", "PSRK"]
+# Models whose enthalpy may be combined with the equilibrium of another method (T343).
+EnthalpyPackage = Literal["IDEAL", "PR", "PRSV", "TCPR", "SRK", "PCSAFT", "CPA", "LKP", "BWRS", "GERG2008", "PSRK"]
 UnitType = Literal[
     "feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column",
@@ -162,8 +164,37 @@ class BinaryParameter(_Strict):
     reference: str | None = None
 
 
+class KPoint(_Strict):
+    temperature: FiniteFloat = Field(gt=0)
+    k: FiniteFloat = Field(gt=0)
+
+
+class KValue(_Strict):
+    """K = y/x of one component at one pressure (T339–T341): ln K = a + b/T + c ln T + d T + e T², or a table."""
+
+    component: Id
+    pressure: FiniteFloat = Field(gt=0)
+    coefficients: list[FiniteFloat] | None = Field(default=None, min_length=1, max_length=5)
+    t_min: FiniteFloat | None = Field(default=None, gt=0)
+    t_max: FiniteFloat | None = Field(default=None, gt=0)
+    points: list[KPoint] | None = Field(default=None, min_length=2)
+    reference: str | None = None
+
+    @model_validator(mode="after")
+    def _one_form(self) -> "KValue":
+        if (self.coefficients is None) == (self.points is None):
+            raise ValueError("a K-value entry needs either coefficients or points")
+        if self.points and len({p.temperature for p in self.points}) < len(self.points):
+            raise ValueError("a K-value table has the same temperature twice")
+        if self.t_min and self.t_max and self.t_min >= self.t_max:
+            raise ValueError("t_min of a K-value entry must be below t_max")
+        return self
+
+
 class Thermo(_Strict):
     package: ThermoPackage
+    enthalpy: EnthalpyPackage | None = None  # None: the method's own
+    k_values: list[KValue] = Field(default_factory=list)  # used by KVALUE
     binary_parameters: list[BinaryParameter] = Field(default_factory=list)
     henry_components: list[Id] = Field(default_factory=list)  # Henry's law solutes (NRTL, WILSON)
 
@@ -174,6 +205,7 @@ class Unit(_Strict):
     label: str | None = None
     specs: dict[str, Quantity] = Field(default_factory=dict)
     options: dict[str, Any] = Field(default_factory=dict)
+    thermo: Thermo | None = None  # its own method and parameters; None: those of the flowsheet
 
 
 class Port(_Strict):
@@ -510,14 +542,11 @@ def check_references(doc: Flowsheet) -> list[Issue]:
                     streams=[used_ports[key], s.id])
             used_ports.setdefault(key, s.id)
 
-    for p in doc.thermo.binary_parameters:
-        for cid in (p.i, p.j):
+    for thermo, where in ((doc.thermo, ("thermo", None)), *((u.thermo, ("unit", u.id)) for u in doc.units if u.thermo)):
+        named = [cid for p in thermo.binary_parameters for cid in (p.i, p.j)] + thermo.henry_components
+        for cid in named:
             if cid not in comp_ids:
-                err("unknown_component", "thermo", None, components=[cid])
-
-    for cid in doc.thermo.henry_components:
-        if cid not in comp_ids:
-            err("unknown_component", "thermo", None, components=[cid])
+                err("unknown_component", *where, components=[cid])
 
     for uid in doc.layout:
         if uid not in unit_ids:

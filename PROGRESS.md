@@ -1993,6 +1993,20 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Done: property methods BWRS, TCPR (translated Peng–Robinson) and FLORY, and LKP on the property page; audits of API-SRK and modified SRK (D405); calculator for polymer solutions in Analysis → Mixture (D406).
 - Next: T332 and T339–T345.
 
+## 2026-12-24 · T332, T339–T341, T343 · Claude
+- Property methods "Your own K-values" and Grayson–Streed; a choice of method for enthalpy, entropy and volume beside every equilibrium method (D407).
+- Next in this group: T342 (GERG-2008 on the flowsheet), T344/T345 (model and parameters per unit), then report to the coordinator.
+
+## 2026-12-24 · T342 · Claude
+- Property method GERG-2008 with phase equilibrium on the flowsheet, checked against `teqp` (D408). Next: T344/T345.
+
+## 2026-12-24 · T344, T345 · Claude
+- Property method and parameters per unit (D409), on the Thermodynamics page under "Applies to". With this the group T326–T345 is finished except what other tasks hold: T327 (PSRK mixture derivatives) and T333 (Hayden–O'Connell on the flowsheet).
+
+## 2026-12-24 · T327 · Claude
+- PSRK as a property method (D410); T110b and T192 closed with it. The group T326–T345 is done except T333 (Hayden–O'Connell on the flowsheet): the source and what it needs are in its row of TASKS.md.
+- Next groups for Claude: distillation T379–T395, solver T510–T520, data T360–T378, electrolytes T346–T359.
+
 ## 2026-12-24 · T418 · Claude (Duet)
 - done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).
 - checked: engine and web tests; the form's own requests answered by the real calculator. Not opened in a browser before the merge.

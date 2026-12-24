@@ -22,6 +22,8 @@ from ..unit_models import MODELS
 _REACTORS = {"conversion_reactor", "cstr", "pfr", "equilibrium_reactor", "gibbs_reactor", "yield_reactor"} | {t for t, m in MODELS.items() if m.reaction}
 #: Reported result -> sign that turns it into heat added to the process.
 _HEAT = {"duty": 1.0, "condenser_duty": 1.0, "reboiler_duty": 1.0, "intercooling_duty": -1.0}
+#: Result of a unit with its own property method: Σ F ΔH between the two methods, outlets minus inlets (T344).
+METHOD_CHANGE = "method_change"
 MASS_TOLERANCE = 1e-4  # relative to the mass entering
 ENERGY_TOLERANCE = 1e-3  # relative to the largest energy term
 
@@ -55,7 +57,7 @@ def flowsheet_balance(fs: Any, th: Any, states: dict[str, Any],
                              for sid in sids for s in solids.get(sid, {}).values())
         return sensible + (math.fsum(f * h for f, h in zip(flows, formation)) if has_formation else 0.0)
 
-    def close(ins: list[str], outs: list[str], heat: float, work: float, energy: bool) -> dict[str, Any]:
+    def close(ins: list[str], outs: list[str], heat: float, work: float, energy: bool, shift: float = 0.0) -> dict[str, Any]:
         mass_in = math.fsum(f * m for f, m in zip(rates(ins), molar_masses)) + solid_mass(ins)
         mass_out = math.fsum(f * m for f, m in zip(rates(outs), molar_masses)) + solid_mass(outs)
         entry = {"mass_in": _q(mass_in, "kg/s"), "mass_out": _q(mass_out, "kg/s"),
@@ -65,12 +67,12 @@ def flowsheet_balance(fs: Any, th: Any, states: dict[str, Any],
             h_in, h_out = enthalpy(ins), enthalpy(outs)
             scale = max(abs(h_in), abs(h_out), abs(heat), abs(work))
             entry |= {"enthalpy_in": _q(h_in, "W"), "enthalpy_out": _q(h_out, "W"),
-                      "energy_error": _q((h_out - h_in - heat - work) / scale if scale > 0 else 0.0, "1")}
+                      "energy_error": _q((h_out - h_in - heat - work - shift) / scale if scale > 0 else 0.0, "1")}
         return entry
 
     units: dict[str, dict[str, Any]] = {}
     generated = [0.0] * n
-    heat_total = work_total = 0.0
+    heat_total = work_total = shift_total = 0.0
     reactors_covered = True
     for u in fs.units:
         ins = [s.id for s in fs.streams if s.to.unit == u.id and s.id in states]
@@ -84,9 +86,12 @@ def flowsheet_balance(fs: Any, th: Any, states: dict[str, Any],
         work = results["power"]["value"] if "power" in results else 0.0
         if u.type == "expander":
             work = -work  # reported as power produced
+        # A unit with its own property method: its streams have another enthalpy there than here.
+        shift = results[METHOD_CHANGE]["value"] if METHOD_CHANGE in results else 0.0
         energy = has_formation or u.type not in _REACTORS
         reactors_covered = reactors_covered and energy
-        units[u.id] = close(ins, outs, heat, work, energy)
+        units[u.id] = close(ins, outs, heat, work, energy, shift)
+        shift_total += shift
         heat_total += heat
         work_total += work
         if u.type in _REACTORS:
@@ -99,7 +104,7 @@ def flowsheet_balance(fs: Any, th: Any, states: dict[str, Any],
     components = {cid: {"in": _q(a, "mol/s"), "out": _q(b, "mol/s"), "generated": _q(g, "mol/s"),
                         "error": _q(b - a - g, "mol/s")}
                   for cid, a, b, g in zip(th.ids, entering, leaving, generated)}
-    result = {"overall": close(feeds, products, heat_total, work_total, reactors_covered),
+    result = {"overall": close(feeds, products, heat_total, work_total, reactors_covered, shift_total),
               "components": components, "units": units}
     if solids:
         result["solid_components"] = {}

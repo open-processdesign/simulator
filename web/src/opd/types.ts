@@ -55,7 +55,7 @@ export interface Component {
   formula?: string;
 }
 
-export type ThermoPackage = "IDEAL" | "PR" | "PRSV" | "SRK" | "NRTL" | "WILSON" | "UNIQUAC" | "UNIFAC" | "UNIFAC_DORTMUND" | "PCSAFT" | "CPA" | "IAPWS97" | "MARGULES" | "VANLAAR" | "REGULAR" | "TCPR" | "BWRS" | "LKP" | "FLORY";
+export type ThermoPackage = "IDEAL" | "PR" | "PRSV" | "SRK" | "NRTL" | "WILSON" | "UNIQUAC" | "UNIFAC" | "UNIFAC_DORTMUND" | "PCSAFT" | "CPA" | "IAPWS97" | "MARGULES" | "VANLAAR" | "REGULAR" | "TCPR" | "BWRS" | "LKP" | "FLORY" | "KVALUE" | "GRAYSON" | "GERG2008" | "PSRK";
 export type ParameterSource = "database" | "user" | "literature" | "regression" | "default";
 
 export interface BinaryParameter {
@@ -67,11 +67,26 @@ export interface BinaryParameter {
   reference?: string;
 }
 
+/** K = y/x of one component at one pressure: ln K = a + b/T + c ln T + d T + e T², or a table. */
+export interface KValue {
+  component: string;
+  pressure: number;
+  coefficients?: number[];
+  t_min?: number;
+  t_max?: number;
+  points?: { temperature: number; k: number }[];
+  reference?: string;
+}
+
 export interface Thermo {
   package: ThermoPackage;
   binary_parameters?: BinaryParameter[];
   /** Dissolved gases that follow Henry's law (NRTL and WILSON). */
   henry_components?: string[];
+  /** Method for enthalpy, entropy and volume, when not the one of the equilibrium. */
+  enthalpy?: ThermoPackage;
+  /** Used by KVALUE. */
+  k_values?: KValue[];
 }
 
 export interface Unit {
@@ -80,6 +95,8 @@ export interface Unit {
   label?: string;
   specs?: Record<string, Quantity>;
   options?: Record<string, unknown>;
+  /** Property method and parameters of this unit alone (T344). */
+  thermo?: Thermo;
 }
 
 export interface StreamState {

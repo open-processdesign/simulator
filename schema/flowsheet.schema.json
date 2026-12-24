@@ -29,36 +29,7 @@
         }
       }
     },
-    "thermo": {
-      "type": "object",
-      "required": ["package"],
-      "additionalProperties": false,
-      "properties": {
-        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97", "PITZER", "LKP", "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY"] },
-        "henry_components": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/id" },
-          "uniqueItems": true,
-          "description": "Dissolved gases that follow Henry's law (NRTL and WILSON; ignored by the other packages)"
-        },
-        "binary_parameters": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["i", "j", "name", "value", "source"],
-            "additionalProperties": false,
-            "properties": {
-              "i": { "$ref": "#/$defs/id" },
-              "j": { "$ref": "#/$defs/id" },
-              "name": { "type": "string", "description": "e.g. kij, tau_ij, alpha_ij" },
-              "value": { "type": "number" },
-              "source": { "enum": ["database", "user", "literature", "regression", "default"] },
-              "reference": { "type": "string" }
-            }
-          }
-        }
-      }
-    },
+    "thermo": { "$ref": "#/$defs/thermo" },
     "units": {
       "type": "array",
       "items": {
@@ -77,7 +48,8 @@
           },
           "label": { "type": "string" },
           "specs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },
-          "options": { "type": "object" }
+          "options": { "type": "object" },
+          "thermo": { "$ref": "#/$defs/thermo", "description": "Property method and parameters of this unit alone; without it those of the flowsheet" }
         }
       }
     },
@@ -281,6 +253,64 @@
     }
   },
   "$defs": {
+    "thermo": {
+      "type": "object",
+      "required": ["package"],
+      "additionalProperties": false,
+      "properties": {
+        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97", "PITZER", "LKP", "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY", "KVALUE", "GRAYSON", "GERG2008", "PSRK"] },
+        "enthalpy": {
+          "enum": ["IDEAL", "PR", "PRSV", "TCPR", "SRK", "PCSAFT", "CPA", "LKP", "BWRS", "GERG2008", "PSRK"],
+          "description": "Takes enthalpy, entropy and volume from another method; without it the method uses its own"
+        },
+        "k_values": {
+          "type": "array",
+          "description": "K = y/x per component, used by KVALUE; components without an entry follow Raoult's law",
+          "items": {
+            "type": "object",
+            "required": ["component", "pressure"],
+            "additionalProperties": false,
+            "properties": {
+              "component": { "$ref": "#/$defs/id" },
+              "pressure": { "type": "number", "exclusiveMinimum": 0, "description": "Pressure of the data, Pa; K is inversely proportional to the pressure" },
+              "coefficients": { "type": "array", "items": { "type": "number" }, "minItems": 1, "maxItems": 5, "description": "ln K = a + b/T + c ln T + d T + e T^2, T in K" },
+              "t_min": { "type": "number", "exclusiveMinimum": 0 },
+              "t_max": { "type": "number", "exclusiveMinimum": 0 },
+              "points": {
+                "type": "array", "minItems": 2,
+                "items": {
+                  "type": "object", "required": ["temperature", "k"], "additionalProperties": false,
+                  "properties": { "temperature": { "type": "number", "exclusiveMinimum": 0 }, "k": { "type": "number", "exclusiveMinimum": 0 } }
+                }
+              },
+              "reference": { "type": "string" }
+            }
+          }
+        },
+        "henry_components": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true,
+          "description": "Dissolved gases that follow Henry's law (NRTL and WILSON; ignored by the other packages)"
+        },
+        "binary_parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["i", "j", "name", "value", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "i": { "$ref": "#/$defs/id" },
+              "j": { "$ref": "#/$defs/id" },
+              "name": { "type": "string", "description": "e.g. kij, tau_ij, alpha_ij" },
+              "value": { "type": "number" },
+              "source": { "enum": ["database", "user", "literature", "regression", "default"] },
+              "reference": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
     "layer": { "type": "object", "additionalProperties": false, "properties": { "hidden": { "type": "boolean" }, "locked": { "type": "boolean" } } },
     "point": { "type": "object", "additionalProperties": false, "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
     "petroleumProperties": {

@@ -1086,10 +1086,11 @@ Five cases are in the Validation Center, the rest in the tests. Nothing was fitt
 
 ## Extractive columns, strippers and internals (T691, T702, T703, T705, T713 to T715, T717; `engine/tests/test_val_internals.py`)
 
-Two cases are in the Validation Center, the rest in the tests. Nothing was fitted.
+Three cases are in the Validation Center, the rest in the tests. Nothing was fitted.
 
 | System | Reference | Result |
 |---|---|---|
+| Ethanol dried with ethylene glycol and glycerol together, 20 stages | Aspen Plus with the same NRTL parameters (Gil et al. 2014), four operating points | duties within 2.3 %, ethanol in the distillate within 1e-4, bottoms 0.5 K |
 | Ethanol dried with ethylene glycol (35 and 25 stages) and glycerol (35 and 25 stages) | ProSimPlus with the same NRTL parameters (Benyahia et al. 2014) | reboiler duty within 2.1 %, ethanol in the distillate within 0.004 |
 | Trichloroethylene stripped from water with air, 2.2 m of 16 mm plastic Pall rings | measured, Gossett (1983), report ESL-TR-81-38 | K_L a 14 to 33 % too high from 10 to 30 °C (Onda's equations). The air rate hardly matters, as measured. The water rate matters here (60 % over the range), and the measurements show no effect |
 | Volatility of trichloroethylene in water | the same report | 13 to 15 % higher here (Sander's compilation of 2023) |

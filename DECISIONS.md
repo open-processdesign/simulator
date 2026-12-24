@@ -1169,3 +1169,7 @@ The `dwsim-smoke` workflow starts DWSIM itself and runs only when the adapter ch
 The tests of the equations of state compare with numbers from CoolProp 8.1.0 (reference equations of the pure fluids) and NIST's `teqp` 0.23.2 (GERG-2008, Lee–Kesler–Plöcker). The numbers stand in the tests with the program and version; neither program is installed in CI or used by the engine. Cubic equations, PSRK's mixing rule, Grayson–Streed and the two-constant activity models are written out a second time in the tests.
 
 Two results of Lee–Kesler–Plöcker are wrong and stay visible as known gaps with a limit that must not grow (T1310, T1311). They are not fixed here: the first needs another form of the equation, the second parameters whose source is not at hand.
+
+## D700 — Coefficient of the D86 conversion from 90 to 100 % (Claude, Duet; T581)
+
+The module cites Riazi's Table 3.7 for constants in kelvin (the book was not opened for this check). Five of the six coefficients are those of the API method converted from °F, the last (0.1403) is not: 0.11798 for °F gives 0.1740. Two other sources (Fahim et al. 2010, Table 3.3; Jechura, Colorado School of Mines, with a worked example) have 0.11798, so 0.1740 is used. Only assays with points above 90 % change: their end point rises, by 20 K for a gasoline. Documents keep the cuts that were made before.

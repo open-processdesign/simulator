@@ -2254,7 +2254,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found: NRTL with τ = b/T gave heats of mixing that were off by half; methanol and water released no heat but took it up.
 - done: τ = a + b/T for 372 pairs, 186 of them fitted to measured heats of mixing too; a_ij and a_ji are columns of the parameter table (D434).
 - open: the fit tool still fits b_ij only.
-- next: T365, T377, T378.
+- next: T377, T378.
+
+## 2026-12-24 · T365 · Claude (property data)
+- done: both UNIFAC tables compared with 1,528 measured mixtures; eleven published interactions that miss the measurements are replaced by those of UNIFAC 2.0, with a note (D435).
+- open: groups for refrigerants, dissolved gases, furan, pyrrole and anhydrides do not exist in either table.
 
 ## 2026-12-24 · T371 · Claude (Duet, thread D, interim shift)
 - found: the engine used entered property equations but could not fit one; only binary VLE and kinetics had a fit.

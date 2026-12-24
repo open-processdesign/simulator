@@ -558,7 +558,10 @@ class _Thermo:
         if unpublished:
             self.issues.append(_issue(Severity.INFO, "unifac_completed", "thermo", None,
                                       groups=", ".join(f"{a}–{b}" for a, b in unpublished[:5]) + (", …" if len(unpublished) > 5 else "")))
-        return group_models.model(assigned, dortmund, 298.15, bool(unpublished))
+        doubtful = [] if unpublished else group_models.contradicted(assigned, dortmund)
+        if doubtful:
+            self.issues.append(_issue(Severity.INFO, "unifac_contradicted", "thermo", None, groups=", ".join(f"{a}–{b}" for a, b in doubtful)))
+        return group_models.model(assigned, dortmund, 298.15, bool(unpublished or doubtful))
 
     def _psrk(self) -> psrk.Psrk:
         missing = [cid for cid, cas in zip(self.ids, self.cas) if not psrk.groups(cas)]

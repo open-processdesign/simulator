@@ -513,6 +513,21 @@ Left out: acetonitrile, toluene and tetrahydrofuran at 50 °C (10.1016/j.jct.201
 
 Limits: ethanol with water and methanol with water keep errors of 50 to 250 J/mol in the heat of mixing, because its curve has a shape that NRTL cannot follow. Heats above the measured temperatures (range in the parameter table) are extrapolated.
 
+### UNIFAC against measured equilibria (T365; `engine/tests/test_unifac_gaps.py`, `engine/scripts/check_unifac.py`)
+
+Mean deviation of the bubble pressure per mixture, below 10 bar, without carboxylic acids: median; 90th percentile. The engine uses the table in bold.
+
+| Mixtures | Published table | UNIFAC 2.0 |
+|---|---|---|
+| Original, all interactions published (1,384) | **5.4 %; 24 %** | 4.5 %; 19 % |
+| Original, an interaction missing (144) | 12.5 %; 37 % | **7.7 %; 37 %** |
+| Original, a published interaction contradicted (59 of the 1,384) | 23.5 %; 48 % | **2.7 %; 10 %** |
+| Dortmund, all interactions published (1,366) | **4.0 %; 20 %** | 3.8 %; 20 % |
+| Dortmund, an interaction missing (173) | 12.8 %; 38 % | **7.3 %; 37 %** |
+| Dortmund, a published interaction contradicted (25 of the 1,366) | 23.7 %; 56 % | **5.2 %; 17 %** |
+
+One mixture in ten is off by 20 % or more: UNIFAC is an estimate. NRTL with fitted parameters meets the same archive within 2 % (above).
+
 ## Pressure vessel (T218; `engine/tests/test_pressure_vessel.py`)
 
 | Check | Reference | Tolerance |

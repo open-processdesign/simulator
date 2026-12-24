@@ -15,6 +15,7 @@ Choose a property method:
 - **NRTL** — polar, non-ideal liquids at low pressure (alcohol–water).
 - **Wilson** — polar liquids that mix completely (alcohol–water, acetone–chloroform); it cannot describe two liquid phases.
 - **UNIQUAC** — like NRTL, with molecular size and surface (r, q) from UNIFAC groups and two parameters per pair.
+- **UNIFAC / UNIFAC (Dortmund)** — estimates from groups, for polar liquids without measured parameters. Where an interaction is not published, or measurements contradict it, the completed table of UNIFAC 2.0 is used and a note names the groups. One mixture in ten is off by 20 % or more, so prefer NRTL where it has a database value.
 - **PRSV** — Peng–Robinson with one more constant per component, fitted by the engine to its vapour pressures. For water, alcohols and other polar components.
 - **tc-PR (translated Peng–Robinson)** — Peng–Robinson with corrected liquid volumes: choose it where liquid density counts. Pumps, vessels and stream volumes then use its density instead of the density correlations.
 - **BWRS** and **Lee–Kesler–Plöcker** — natural gas and light hydrocarbons, up to about octane. Not for water or alcohols. Their k_ij is 0 until you enter or fit one.

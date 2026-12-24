@@ -1037,6 +1037,13 @@ The engine answers with ids of checks and findings (`assistant.py`); the texts a
 - Wilson and UNIQUAC stay as they are.
 - Case 200 of the DME unit now differs from its reference by 1.4 K and 0.8 K in two streams of methanol and water. Measurements at 1 atm support the new value for the cooler one; no open measurement was found at 140 °C.
 
+**D435 (24 Dec 2026, Claude) — A published UNIFAC interaction that measurements contradict counts as a gap (T365, extends D125).** The bubble pressures of 1,528 mixtures of the NIST ThermoML archive were compared with both UNIFAC tables, published and completed (UNIFAC 2.0).
+
+- Where every interaction is published, both tables are about equally good (original: median 5.4 % and 4.5 %; Dortmund: 4.0 % and 3.8 %), so the published one stays. For gaps the completed table is right to use (12.5 % and 7.7 %).
+- Six interactions of the original table and five of Dortmund miss the measurements by 9 to 56 % while the completed table misses them by 1 to 11 %. Examples are chloroalkanes with ethers, and pyridines with cycloalkanes. These mixtures now take the completed table, and a note names the groups. The values in `thermo` are those that DDBST publishes; they are no misprint.
+- An interaction enters the list with at least three mixtures, two articles, a median above 8 % and a completed table that halves it. Carboxylic acids are left out: their vapour is not ideal, and that would be blamed on the liquid.
+- UNIFAC 2.0 was fitted to a data bank that probably holds many of these articles, so this shows which table describes the data, not how well it predicts new ones.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

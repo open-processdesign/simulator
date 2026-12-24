@@ -15,6 +15,7 @@ Bir özellik yöntemi seçin:
 - **NRTL**: düşük basınçta polar, ideal olmayan sıvılar (alkol–su).
 - **Wilson**: tamamen karışan polar sıvılar (alkol–su, aseton–kloroform); iki sıvı fazı tanımlayamaz.
 - **UNIQUAC**: NRTL gibi; molekül boyutu ve yüzeyi (r, q) UNIFAC gruplarından, çift başına iki parametre.
+- **UNIFAC / UNIFAC (Dortmund)**: ölçülmüş parametresi olmayan polar sıvılar için gruplardan tahmin. Bir etkileşim yayımlanmamışsa ya da ölçümlerle çelişiyorsa UNIFAC 2.0'ın tamamlanmış tablosu kullanılır ve bir not grupları söyler. On karışımdan birinde sapma %20 veya daha fazladır; veritabanı değeri varsa NRTL'yi seçin.
 - **PRSV**: bileşen başına, motorun buhar basınçlarına uydurduğu bir sabit daha içeren Peng–Robinson. Su, alkol ve diğer polar bileşenler için.
 - **tc-PR (hacim düzeltmeli Peng–Robinson)**: sıvı hacmi düzeltilmiş Peng–Robinson; sıvı yoğunluğu önemliyse bunu seçin. Pompalar, kaplar ve akım hacimleri yoğunluk bağıntıları yerine onun yoğunluğunu kullanır.
 - **BWRS** ve **Lee–Kesler–Plöcker**: doğal gaz ve yaklaşık oktana kadar hafif hidrokarbonlar. Su ve alkoller için değil. k_ij, siz girene veya uydurana kadar 0'dır.

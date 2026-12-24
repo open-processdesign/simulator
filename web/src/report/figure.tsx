@@ -10,6 +10,8 @@ import { PipeItems } from "@/pid/PipeItems";
 import { anchor, isRelief, pidOf, reading, type Point } from "@/pid/model";
 import { pipesOf, tapsOfUnits } from "@/pid/pipes";
 import { BUBBLE, Bubble, ReliefValve } from "@/pid/symbols";
+import { NoteBox, NoteLine } from "@/drawing/NoteShapes";
+import { drawingOf, layerOf, sizeOf, targetPoint, type Layer } from "@/drawing/model";
 import { DEFAULT_WORKSPACE, type Workspace } from "@/state/workspace";
 import type { RunResults } from "@/state/RunProvider";
 
@@ -41,40 +43,52 @@ export function flowsheetSvg(doc: Flowsheet, results?: RunResults,
   const pos = new Map(doc.units.map((u, i) => [u.id, doc.layout?.[u.id] ?? { x: (i % 5) * 160, y: Math.floor(i / 5) * 140 }]));
   const origin = (id: string): Point => { const p = pos.get(id)!; return { x: p.x + (NODE_W - SYMBOL_SIZE) / 2, y: p.y }; };
   const place = (id: string): Point => pos.get(id)!;
-  const marks = (drawing ? pidOf(doc).instruments : []).map((instrument) => {
+  const shown = (layer: Layer) => !layerOf(doc, layer).hidden;
+  const notes = shown("notes") ? drawingOf(doc).notes : [];
+  const boxes = notes.flatMap((n) => {
+    const { width, height } = sizeOf(n.text);
+    if (n.kind !== "dimension") return [{ x: n.at.x, y: n.at.y, right: n.at.x + width, bottom: n.at.y + height }];
+    const to = n.to ?? n.at;
+    const mid = { x: (n.at.x + to.x) / 2, y: (n.at.y + to.y) / 2 };
+    return [n.at, to].map((p) => ({ x: p.x, y: p.y, right: p.x, bottom: p.y }))
+      .concat(n.text ? { x: mid.x - width / 2, y: mid.y - height / 2, right: mid.x + width / 2, bottom: mid.y + height / 2 } : []);
+  });
+  const marks = (drawing && shown("instruments") ? pidOf(doc).instruments : []).map((instrument) => {
     const from = anchor(instrument.measures, doc, place);
     return { instrument, at: { x: from.x + instrument.at.x, y: from.y + instrument.at.y } };
   });
 
-  const xs = [...[...pos.values()].map((p) => p.x), ...marks.map((m) => m.at.x - NODE_W / 2)];
-  const ys = [...[...pos.values()].map((p) => p.y), ...marks.map((m) => m.at.y - 34)];
-  const bottoms = [...doc.units.map((u) => pos.get(u.id)!.y + symbolHeight(keyOf(u))), ...marks.map((m) => m.at.y)];
+  const xs = [...[...pos.values()].map((p) => p.x), ...marks.map((m) => m.at.x - NODE_W / 2), ...boxes.map((b) => b.x)];
+  const ys = [...[...pos.values()].map((p) => p.y), ...marks.map((m) => m.at.y - 34), ...boxes.map((b) => b.y)];
+  const bottoms = [...doc.units.map((u) => pos.get(u.id)!.y + symbolHeight(keyOf(u))), ...marks.map((m) => m.at.y), ...boxes.map((b) => b.bottom - 36)];
   const minX = Math.min(0, ...xs) - PAD;
   const minY = Math.min(0, ...ys) - PAD;
-  const width = Math.max(...xs, 0) + NODE_W + PAD - minX;
+  const width = Math.max(...xs.map((x) => x + NODE_W), NODE_W, ...boxes.map((b) => b.right)) + PAD - minX;
   const height = Math.max(...bottoms, SYMBOL_SIZE) + 36 + PAD - minY;
 
   // The same colours wherever the figure is shown, since a file on its own has no theme.
   const fixed = (markup: string) => markup.replaceAll("var(--opd-surface)", PAPER).replaceAll("var(--opd-text)", INK).replaceAll("currentColor", INK);
   const { valves } = pidOf(doc);
-  const pipes = pipesOf(doc, place).map(({ id, path, points, label }) => {
+  const routes = pipesOf(doc, place);
+  const pipes = routes.map(({ id, path, points, label }) => {
     const end = points[points.length - 1];
     const last = points[points.length - 2] ?? end;
     const angle = (Math.atan2(end.y - last.y, end.x - last.x) * 180) / Math.PI;
     const own = valves.filter((v) => v.stream === id);
-    const items = drawing ? `<g data-layer="INSTRUMENTS">${fixed(renderToStaticMarkup(<PipeItems path={path} label={label} pid={{
+    const items = drawing && shown("instruments") ? `<g data-layer="INSTRUMENTS">${fixed(renderToStaticMarkup(<PipeItems path={path} label={label} pid={{
       valves: own, selected: null, onSelect: () => undefined,
       taps: marks.filter((m) => m.instrument.measures.kind === "stream" && m.instrument.measures.id === id).map((m) => ({ id: m.instrument.id, at: m.at })),
       signals: marks.filter((m) => own.some((v) => v.id === m.instrument.valve)).map((m) => ({ id: m.instrument.id, valve: m.instrument.valve!, at: m.at })),
     }} />))}</g>` : "";
     const wide = id.length * 6.2 + 8;
+    if (!shown("pipes")) return items;
     return `<path d="${path}" fill="none" stroke="${INK}" stroke-width="1.25"/>`
       + `<polygon points="0,0 -6,-3 -6,3" fill="${INK}" transform="translate(${end.x} ${end.y}) rotate(${angle})"/>${items}`
       + `<rect x="${label.x - wide / 2}" y="${label.y - 7.5}" width="${wide}" height="15" fill="${PAPER}" stroke="${INK}" stroke-width="0.8"/>`
       + `<text x="${label.x}" y="${label.y + 3.5}" font-size="10" text-anchor="middle" fill="${INK}">${esc(id)}</text>`;
   }).join("");
 
-  const nodes = doc.units.map((u, i) => {
+  const nodes = !shown("equipment") ? "" : doc.units.map((u, i) => {
     const h = symbolHeight(keyOf(u));
     const o = origin(u.id);
     const connected = doc.streams.flatMap((s) => [...(s.from.unit === u.id ? [s.from.port] : []), ...(s.to.unit === u.id ? [s.to.port] : [])]);
@@ -89,10 +103,15 @@ export function flowsheetSvg(doc: Flowsheet, results?: RunResults,
       + body + `</g>` + label;
   }).join("");
 
-  const taps = tapsOfUnits(marks, (id) => {
+  const unitBox = (id: string) => {
     const u = doc.units.find((e) => e.id === id);
     return u ? { ...place(id), height: symbolHeight(keyOf(u)) } : null;
-  }).map(({ d }) => `<path d="${d}" fill="none" stroke="${INK}"/>`).join("");
+  };
+  const text = notes.map((n) => fixed(renderToStaticMarkup(<g color={INK}>
+    <NoteLine note={n} target={n.target ? targetPoint(n.target, n.at, routes, unitBox) : null} />
+    {n.kind !== "dimension" && <g transform={`translate(${n.at.x} ${n.at.y})`}><NoteBox note={n} /></g>}
+  </g>))).join("");
+  const taps = tapsOfUnits(marks, unitBox).map(({ d }) => `<path d="${d}" fill="none" stroke="${INK}"/>`).join("");
   const instruments = marks.map(({ instrument: i, at }) => {
     const read = reading(i, results?.streams);
     const text = isRelief(i) ? `<text x="${at.x + 16}" y="${at.y - 13}" font-size="9" fill="${INK}">${esc(i.id)}</text>`
@@ -103,7 +122,7 @@ export function flowsheetSvg(doc: Flowsheet, results?: RunResults,
   }).join("");
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${minX} ${minY} ${width} ${height}" font-family="Helvetica, Arial, sans-serif">`
-    + `<rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="${PAPER}"/><g data-layer="PIPES">${pipes}</g><g data-layer="EQUIPMENT">${nodes}</g><g data-layer="INSTRUMENTS">${taps}${instruments}</g></svg>`;
+    + `<rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="${PAPER}"/><g data-layer="PIPES">${pipes}</g><g data-layer="EQUIPMENT">${nodes}</g><g data-layer="INSTRUMENTS">${taps}${instruments}</g>${text ? `<g data-layer="NOTES">${text}</g>` : ""}</svg>`;
   return { svg, width, height };
 }
 

@@ -1,5 +1,6 @@
 import { unitDef } from "@/flowsheet/catalog";
 import type { SafetyRecord } from "@/safety/record";
+import { pruneNotes, type DrawingRecord } from "@/drawing/model";
 import { prunePid, type PidRecord } from "@/pid/model";
 import { pasteUnits, type Clip } from "./clipboard";
 import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
@@ -50,12 +51,17 @@ export type FlowsheetAction =
   | { type: "set_safety"; input: Partial<SafetyRecord> }
   /** Instruments and valves of the P&ID drawing. */
   | { type: "set_pid"; pid: PidRecord }
+  /** Layers, notes, callouts and dimensions of the drawing. */
+  | { type: "set_drawing"; drawing: DrawingRecord }
   | { type: "set_options"; id: string; options: Record<string, unknown> }
   | { type: "set_spec"; id: string; name: string; quantity: Quantity | null; exclusive?: string[] }
   | { type: "connect"; from: Endpoint; to: Endpoint }
   | { type: "remove_stream"; id: string }
   | { type: "set_stream_state"; id: string; field: StateField; quantity: Quantity | null; exclusive?: StateField[] }
   | { type: "set_composition"; id: string; fractions: Record<string, number> | null; molar_flow?: Quantity };
+
+/** Drops what the drawing keeps about units and streams that are gone. */
+const pruned = (doc: Flowsheet) => pruneNotes(prunePid(doc));
 
 /** Next free id of the form `${prefix}-${n}` / `${prefix}${n}`. */
 export function nextId(prefix: string, taken: Iterable<string>, separator = "-"): string {
@@ -201,6 +207,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       return { ...doc, safety: { ...doc.safety, ...action.input } };
     case "set_pid":
       return { ...doc, pid: action.pid };
+    case "set_drawing":
+      return { ...doc, drawing: action.drawing };
     case "add_unit": {
       const def = unitDef(action.unitType);
       if (!def) return doc;
@@ -229,7 +237,7 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       return pasteUnits(doc, action.clip, action.offset).doc;
     case "remove_unit": {
       const { [action.id]: _gone, ...layout } = doc.layout ?? {};
-      return prunePid({
+      return pruned({
         ...doc,
         units: doc.units.filter((u) => u.id !== action.id),
         streams: doc.streams.filter((s) => s.from.unit !== action.id && s.to.unit !== action.id),
@@ -274,7 +282,7 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       return { ...doc, streams: [...doc.streams, { id, from: action.from, to: action.to }] };
     }
     case "remove_stream":
-      return prunePid({ ...doc, streams: doc.streams.filter((s) => s.id !== action.id) });
+      return pruned({ ...doc, streams: doc.streams.filter((s) => s.id !== action.id) });
     case "set_stream_state":
       return mapStreamState(doc, action.id, (st) => {
         const next = { ...st };

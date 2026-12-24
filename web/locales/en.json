@@ -354,6 +354,7 @@
     "incomplete": "not complete yet"
   },
   "instrument_list": {"tag": "Tag", "service": "Service", "on": "On", "place": "Place", "shared": "on the display", "linked": "Valve or controller", "fail": "Without air or power", "value": "Solved value"},
+  "drawing": {"panel": "Layers and notes", "close": "Close layers and notes", "layers": "Layers", "layer": {"equipment": "Equipment", "pipes": "Pipes", "instruments": "Instruments", "notes": "Notes"}, "hide": "Hide {{name}}", "lock": "Lock {{name}}", "hidden": "Hidden", "shown": "Shown", "locked": "Locked", "unlocked": "Not locked", "layers_note": "A hidden layer is also left out of the report and the drawing files. A locked layer cannot be moved or deleted.", "add": "Add to the drawing", "kind": {"note": "Note", "callout": "Callout", "dimension": "Dimension"}, "callout_to": "A callout points at {{id}}.", "callout_pick": "Select a unit or a stream first to add a callout.", "remove": "Delete note", "text": "Text", "items": "On the drawing ({{n}})", "new_text": "New note", "add_note": "Add note"},
   "pid": {
     "pfd": "PFD", "pid": "P&ID", "mode": "Kind of drawing", "pfd_long": "Process flow diagram", "pid_long": "Piping and instrumentation diagram",
     "hint": "P&ID: select a unit or a stream, then add instruments and valves on the right.",

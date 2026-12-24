@@ -468,6 +468,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D206 · 2026-12-24 · Layers and notes belong to the flowsheet file (T277, T278).** They are saved in an optional block `drawing`, beside `pid`, so a shared file looks the same for everyone and undo works. The engine ignores the block, and a change to it does not make results old.
+- Four fixed layers: equipment, pipes, instruments, notes. Own layers can follow when someone needs them.
+- A hidden layer is left out of the report and the SVG, PNG and DXF files too, so that what is shown is what is printed.
+- A dimension line carries text that the user writes. Nothing is measured, because a flowsheet is not to scale.
+- A callout whose unit or stream is deleted becomes a plain note, so its text is not lost.
+
 **D205 · 2026-12-24 · Chemical safety records belong to the flowsheet file (T261–T263).** Safety data sheets, GHS classes and pairs of components are saved under `safety.chemicals`, next to the HAZOP and alarm records, so they travel with the file and undo works.
 - Sheets and classes refer to a chemical by CAS number, pairs by component ID.
 - The app ships no classification and no compatibility data, and never opens or reads a sheet.

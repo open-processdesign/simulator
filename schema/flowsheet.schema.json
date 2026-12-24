@@ -211,6 +211,28 @@
             "fail": { "enum": ["open", "closed", "last"] } } } }
       }
     },
+    "drawing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["notes"],
+      "description": "Layers, notes, callouts and dimensions of the drawing; never process data.",
+      "properties": {
+        "layers": { "type": "object", "additionalProperties": false,
+          "properties": { "equipment": { "$ref": "#/$defs/layer" }, "pipes": { "$ref": "#/$defs/layer" },
+            "instruments": { "$ref": "#/$defs/layer" }, "notes": { "$ref": "#/$defs/layer" } } },
+        "notes": { "type": "array", "items": { "type": "object", "additionalProperties": false,
+          "required": ["id", "kind", "at", "text"],
+          "properties": {
+            "id": { "type": "string" },
+            "kind": { "enum": ["note", "callout", "dimension"] },
+            "at": { "$ref": "#/$defs/point" },
+            "to": { "$ref": "#/$defs/point", "description": "End of a dimension line" },
+            "text": { "type": "string", "maxLength": 500 },
+            "target": { "type": "object", "additionalProperties": false, "required": ["kind", "id"],
+              "description": "What a callout points at",
+              "properties": { "kind": { "enum": ["unit", "stream"] }, "id": { "type": "string" } } } } } }
+      }
+    },
     "layout": {
       "type": "object",
       "description": "Canvas positions and how a unit is drawn; never process data.",
@@ -224,6 +246,8 @@
     }
   },
   "$defs": {
+    "layer": { "type": "object", "additionalProperties": false, "properties": { "hidden": { "type": "boolean" }, "locked": { "type": "boolean" } } },
+    "point": { "type": "object", "additionalProperties": false, "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
     "petroleumProperties": {
       "type": "object",
       "additionalProperties": false,

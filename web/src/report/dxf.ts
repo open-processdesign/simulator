@@ -177,7 +177,7 @@ export function outside(line: Polyline, shape: P[]): Polyline[] {
   return cut ? out : [line];
 }
 
-export const LAYERS = ["PIPES", "EQUIPMENT", "INSTRUMENTS", "TEXT"] as const;
+export const LAYERS = ["PIPES", "EQUIPMENT", "INSTRUMENTS", "NOTES", "TEXT"] as const;
 
 /** DXF R12 of an SVG drawing; groups name their layer in `data-layer`. */
 export function svgToDxf(svg: string): string {

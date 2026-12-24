@@ -354,6 +354,7 @@
     "incomplete": "henüz tamam değil"
   },
   "instrument_list": {"tag": "Etiket", "service": "Hizmet", "on": "Üzerinde", "place": "Yeri", "shared": "ekranda", "linked": "Vana veya kontrolör", "fail": "Hava veya enerji kesilince", "value": "Hesaplanan değer"},
+  "drawing": {"panel": "Katmanlar ve notlar", "close": "Katmanlar ve notları kapat", "layers": "Katmanlar", "layer": {"equipment": "Ekipman", "pipes": "Borular", "instruments": "Enstrümanlar", "notes": "Notlar"}, "hide": "{{name}} katmanını gizle", "lock": "{{name}} katmanını kilitle", "hidden": "Gizli", "shown": "Görünür", "locked": "Kilitli", "unlocked": "Kilitli değil", "layers_note": "Gizli katman rapora ve çizim dosyalarına da girmez. Kilitli katman taşınamaz ve silinemez.", "add": "Çizime ekle", "kind": {"note": "Not", "callout": "Oklu not", "dimension": "Ölçü"}, "callout_to": "Oklu not {{id}} öğesini gösterir.", "callout_pick": "Oklu not eklemek için önce bir ünite veya akım seçin.", "remove": "Notu sil", "text": "Metin", "items": "Çizimdekiler ({{n}})", "new_text": "Yeni not", "add_note": "Not ekle"},
   "pid": {
     "pfd": "PFD", "pid": "P&ID", "mode": "Çizim türü", "pfd_long": "Proses akış şeması", "pid_long": "Boru ve enstrümantasyon şeması",
     "hint": "P&ID: bir ünite veya akım seçin, sonra sağdan ölçü aleti ve vana ekleyin.",

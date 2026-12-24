@@ -406,8 +406,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | T274 | Automatic orthogonal stream routing around equipment and labels. | T142 | done |
 | T275 | Nested subflowsheets with explicit boundary ports. | – | todo |
 | T276 | Reusable modular process blocks. | T275 | todo |
-| T277 | Drawing layers with visibility and locking. | T271 | todo |
-| T278 | Drawing notes, callouts and dimensions. | – | todo |
+| T277 | Drawing layers with visibility and locking. | T271 | done |
+| T278 | Drawing notes, callouts and dimensions. | – | done |
 | T279 | Three-dimensional equipment illustrations. | T168 | done as T168 |
 | T280 | SVG, DXF and high-resolution drawing exports. | – | done (2026-12-23) |
 | T281 | Equipment list with tags and design conditions. | – | done (Claude; D156) |

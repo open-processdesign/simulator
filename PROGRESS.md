@@ -1733,6 +1733,13 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - checked: no pipe of the examples crosses equipment (`route.test.ts`); the canvas in Chromium.
 - next: T277, T278.
 
+## 2026-12-24 — Claude — T277, T278
+
+- done: pane "Layers and notes" (`web/src/drawing`): hide and lock layers; notes, callouts and dimension lines on the flowsheet, the P&ID, the report figure and the drawing files (D206).
+- limits: no own layers, colours or text sizes; on a phone the pane opens from the menu of the drawing or the search.
+- checked: adding, dragging, locking, hiding and undo in Chromium; `drawing.test.tsx`; schema and model test.
+- next: screen for the materials schedule (T284), then T285, T318, T275.
+
 ## 2026-12-24 — Claude — hand-over
 
 The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.

@@ -92,7 +92,7 @@ it("sizes a double-pipe exchanger from typed streams and from the solved flowshe
   expect(calculate.mock.calls[1][2]).not.toHaveProperty("hot");
 });
 
-it("gives an exchanger of the flowsheet a double-pipe geometry", () => {
+it("gives an exchanger of the flowsheet a geometry of another type (T418, T422, T423)", () => {
   const Probe = () => <output data-testid="geometry">{JSON.stringify(useFlowsheet().doc.units[0].options?.geometry ?? null)}</output>;
   const doc = { ...structuredClone(EXAMPLES[0].doc), units: [{ id: "E-1", type: "heat_exchanger", specs: {} }], streams: [] };
   renderWithApp(<><SidePanel selection={{ kind: "unit", id: "E-1" }} issues={null} onDeleted={() => {}} /><Probe /></>, doc as never);
@@ -103,6 +103,14 @@ it("gives an exchanger of the flowsheet a double-pipe geometry", () => {
   expect(screen.queryByRole("checkbox", { name: "Use a shell-and-tube geometry" })).toBeNull();
   fireEvent.change(screen.getByRole("combobox", { name: "In the inner tube" }), { target: { value: "hot" } });
   expect(geometry().tube_side).toBe("hot");
+  fireEvent.change(screen.getByRole("combobox", { name: "Type" }), { target: { value: "plate" } });
+  expect(geometry()).toMatchObject({ type: "plate", plates: 21, chevron_angle: 45 });
+  expect(geometry()).not.toHaveProperty("hairpins");
+  expect(screen.getByRole("textbox", { name: "Plate width" })).toHaveValue("0.5");
+  fireEvent.change(screen.getByRole("combobox", { name: "Type" }), { target: { value: "bell_delaware" } });
+  expect(geometry()).toMatchObject({ type: "bell_delaware", tube_count: 160, baffle_cut: 0.25, layout: "triangular" });
+  expect(geometry()).not.toHaveProperty("shell_baffle_clearance");
+  for (const box of screen.getAllByRole("textbox")) expect(box).toHaveAccessibleName(/^[A-Z][^.]*$/);
   fireEvent.change(screen.getByRole("combobox", { name: "Type" }), { target: { value: "" } });
   expect(geometry()).toBeNull();
 });

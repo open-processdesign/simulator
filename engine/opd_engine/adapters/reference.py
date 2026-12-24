@@ -3001,7 +3001,7 @@ def _hx_core(u, hot, cold, th, dp_hot, dp_cold, geom):
     }
     if geom is not None:
         g = _hx_geometry_results(u, geom, hot, cold, h_out, c_out, Ph, Pc, th, final=True)
-        results.update(exchanger_types.results(g, geom.area, ua) if "hot" in g else {
+        results.update(exchanger_types.results(g, geom.area, ua, g["f"]) if "hot" in g else {
             "area": _q(geom.area, "m2"),
             "u_overall": _q(g["u"], "W/m2/K"),
             "f_correction": _q(g["f"], "1"),
@@ -3055,15 +3055,15 @@ def _hx_geometry_results(u, geom, hot, cold, h_out, c_out, Ph, Pc, th, final: bo
         fc, two_c = _side_fluid(th, cold, 0.5 * (cold.T + c_out.T), 0.5 * (cold.P + Pc))
     except (ValueError, TypeError) as exc:
         raise _InputError(_error("missing_transport_properties", "unit", u.id, target=u.id)) from exc
-    if not isinstance(geom, hx_geometry.Geometry):
+    typed = not isinstance(geom, hx_geometry.Geometry)
+    if typed:
         rated = geom.rate(fh, fc)
-        two_phase = [_issue(Severity.WARNING, "geometry_two_phase", "unit", u.id, target=u.id, side=side)
-                     for side, two in (("hot", two_h), ("cold", two_c)) if two]
-        return {**rated, "warnings": rated["issues"] + two_phase}
-    tube_hot = geom.tube_side == "hot"
-    tube = hx_geometry.tube_side(fh if tube_hot else fc, geom, heating=not tube_hot)
-    shell = hx_geometry.shell_side(fc if tube_hot else fh, geom)
-    U = hx_geometry.overall_u(geom, tube["h"], shell["h"])
+        U = rated["u"]
+    else:
+        tube_hot = geom.tube_side == "hot"
+        tube = hx_geometry.tube_side(fh if tube_hot else fc, geom, heating=not tube_hot)
+        shell = hx_geometry.shell_side(fc if tube_hot else fh, geom)
+        U = hx_geometry.overall_u(geom, tube["h"], shell["h"])
     F: float | None = 1.0
     if final:
         F = hx_geometry.f_correction(hot.T, h_out.T, cold.T, c_out.T, geom.tube_passes)
@@ -3079,6 +3079,10 @@ def _hx_geometry_results(u, geom, hot, cold, h_out, c_out, Ph, Pc, th, final: bo
         if F < 0.75:
             warnings.append(_issue(Severity.WARNING, "low_f_correction", "unit", u.id,
                                    target=u.id, f=round(F, 3)))
+    if typed:
+        for found in rated["issues"]:
+            warnings.append(Issue(found.severity, found.code, found.message_key, Target("unit", u.id), {**found.params, "target": u.id, "unit": u.id}))
+        return {**rated, "f": F, "warnings": warnings}
     return {"u": U, "f": F, "tube": tube, "shell": shell, "warnings": warnings}
 
 

@@ -9,6 +9,9 @@ non-convergence report.
 from __future__ import annotations
 
 import copy
+import json
+from itertools import permutations
+from pathlib import Path
 
 import pytest
 
@@ -266,3 +269,21 @@ def test_broyden_and_newton_need_few_iterations_on_a_slow_loop(method):
 def test_unknown_recycle_method_is_refused():
     with pytest.raises(ValueError):
         ReferenceAdapter(recycle_method="secant")
+
+
+def test_every_feed_reaches_the_loop_on_the_first_pass():
+    """T1041: a tear on the way from the first feed left the column of the HDA plant without anything to separate."""
+    edges = [Edge("f1", "F1", "A"), Edge("f2", "F2", "C"), Edge("ab", "A", "B"), Edge("bc", "B", "C"),
+             Edge("cd", "C", "D"), Edge("de", "D", "E"), Edge("ea", "E", "A"), Edge("ec", "E", "C")]
+    plans = [solve_plan(list(units), edges)[-1] for units in permutations(["F1", "F2", "A", "B", "C", "D", "E"])]
+    assert all(plan.units == ["A", "B", "C", "D", "E"] and set(plan.tears) == {"ea", "ec"} for plan in plans)
+
+
+def test_hda_plant_does_not_depend_on_the_order_of_its_units():
+    doc = json.loads((Path(__file__).parents[2] / "examples" / "hda-benzene-plant-template.opd.json").read_text())
+    straight = ReferenceAdapter().simulate(doc)
+    doc["units"].reverse()
+    reverse = ReferenceAdapter().simulate(doc)
+    assert straight.converged and reverse.converged, reverse.issues
+    flows = [r.document["results"]["streams"]["S15"]["molar_flow"]["value"] for r in (straight, reverse)]
+    assert flows[1] == pytest.approx(flows[0], rel=1e-5)

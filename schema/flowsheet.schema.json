@@ -44,8 +44,9 @@
                      "expander", "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor", "component_splitter", "yield_reactor", "air_cooler", "evaporator", "crystallizer",
                      "fired_heater", "multistream_exchanger", "multi_effect_evaporator",
                      "packed_bed_reactor", "fluidised_bed_reactor", "trickle_bed_reactor", "gas_liquid_reactor",
-                     "rated_pump", "rated_compressor", "rated_valve", "line_manifold",
+                     "rated_pump", "rated_compressor", "rated_valve", "line_manifold", "stage_column", "rate_based_column", "reactive_column",
                      "gas_cyclone", "bag_filter", "electrostatic_precipitator", "hydrocyclone", "sedimenting_centrifuge", "thickener", "washing_thickeners",
+                     "gas_membrane", "reverse_osmosis", "adsorption_beds",
                      "crusher", "ball_mill", "screen", "solution_crystallizer", "rotary_dryer", "tunnel_dryer", "batch_dryer"]
           },
           "label": { "type": "string" },

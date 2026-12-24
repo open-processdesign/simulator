@@ -8,8 +8,13 @@ export type Setting =
   | { option: string; values: string[]; when?: [option: string, value: string] }
   /** Rows of numbers (`options[table]`), such as the curve of a pump; the first column stands first. A button fills in the example. */
   | { table: string; columns: { key: string; kind: string; optional?: true }[]; example: (number | null)[][]; when?: [option: string, value: string] }
+  /** One row for every component of the flowsheet: `options[column.key] = { component: SI value }`. */
+  | { perComponent: string; columns: { key: string; kind: string }[]; when?: [option: string, value: string] }
   /** Names one component of the flowsheet. */
   | { component: string };
+
+/** Commercial steel (Moody 1944), in m. */
+export const STEEL_ROUGHNESS = 4.6e-5;
 
 /**
  * A flowsheet unit as data (D502), the counterpart of `engine/opd_engine/unit_models`. Texts: `units.<type>`,
@@ -35,4 +40,6 @@ export interface UnitModelDef {
   drawings: Record<string, string>;
   pictures: Record<string, string>;
   sources: HintSource[];
+  /** See `UnitDef`. */
+  start?: UnitDef["start"];
 }

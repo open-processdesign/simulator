@@ -18,6 +18,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 from .adapter import Issue, Severity, Target
+from .migrate import upgrade
 
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
@@ -33,8 +34,9 @@ UnitType = Literal[
     "absorber", "stripper", "liquid_liquid_extractor", "air_cooler", "filter", "evaporator", "crystallizer",
     "fired_heater", "multistream_exchanger", "multi_effect_evaporator",
     "packed_bed_reactor", "fluidised_bed_reactor", "trickle_bed_reactor", "gas_liquid_reactor",
-    "rated_pump", "rated_compressor", "rated_valve", "line_manifold",
+    "rated_pump", "rated_compressor", "rated_valve", "line_manifold", "stage_column", "rate_based_column", "reactive_column",
     "gas_cyclone", "bag_filter", "electrostatic_precipitator", "hydrocyclone", "sedimenting_centrifuge", "thickener", "washing_thickeners",
+    "gas_membrane", "reverse_osmosis", "adsorption_beds",
     "crusher", "ball_mill", "screen", "solution_crystallizer", "rotary_dryer", "tunnel_dryer", "batch_dryer",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]
@@ -484,11 +486,11 @@ class Flowsheet(_Strict):
 
 def load(source: str | Path | dict[str, Any]) -> Flowsheet:
     """Parse a flowsheet from a dict, a JSON string, or a path to a .opd.json file."""
-    if isinstance(source, dict):
-        return Flowsheet.model_validate(source)
     if isinstance(source, Path) or (isinstance(source, str) and source.endswith(".json")):
-        return Flowsheet.model_validate(json.loads(Path(source).read_text(encoding="utf-8")))
-    return Flowsheet.model_validate_json(source)
+        source = Path(source).read_text(encoding="utf-8")
+    if isinstance(source, dict):
+        return Flowsheet.model_validate(upgrade(source))
+    return Flowsheet.model_validate(upgrade(json.loads(source)))
 
 
 def _duplicates(ids: list[str]) -> set[str]:

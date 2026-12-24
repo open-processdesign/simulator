@@ -156,3 +156,60 @@ def test_own_component_can_carry_equations():
             "correlations": [{"property": "gas_heat_capacity", "equation": "DIPPR100", "coefficients": [150], "T_min": 200, "T_max": 1000}]}
     _, props = property_data([Component.model_validate(data)])
     assert props.HeatCapacityGases[0].T_dependent_property(400) == pytest.approx(150)
+
+
+#: Liquid heat capacities at 298.15 K, J/(mol K), of the CRC Handbook's table of standard properties (shipped with `chemicals`).
+MEASURED_LIQUID_CP = {"56-23-5": 131, "75-15-0": 76, "127-18-4": 143, "10026-04-7": 145, "7697-37-2": 110, "7646-78-8": 165, "392-56-3": 222, "434-64-0": 262, "10294-34-5": 107}
+
+
+@pytest.mark.parametrize("cas", MEASURED_LIQUID_CP)
+def test_liquids_without_hydrogen_and_carbon_have_the_measured_heat_capacity(cas):
+    """The first choice of `thermo` is 28 to 60 % too low for these (T373)."""
+    from opd_engine.adapters.correlations import property_data
+
+    _, props = property_data([Component(id="a", name="a", cas=cas)])
+    assert props.HeatCapacityLiquids[0](298.15) == pytest.approx(MEASURED_LIQUID_CP[cas], rel=0.18)
+
+
+def test_no_measured_or_estimated_heat_capacity_is_absurd():
+    """Phenol took 861 J/(mol K) from a misprinted table and phenanthrene 1.6e5 from a wrong critical temperature; the solids melt to about 200 and 316."""
+    from opd_engine.adapters.correlations import property_data
+
+    constants, props = property_data([Component(id="a", name="a", cas="108-95-2"), Component(id="b", name="b", cas="85-01-8")])
+    phenol, phenanthrene = props.HeatCapacityLiquids
+    assert phenol(330.0) == pytest.approx(200, rel=0.1)
+    assert 280 < phenanthrene(400.0) < 380
+    assert props.HeatCapacityGases[0](298.15) < phenol(320.0)
+
+
+def test_halides_have_the_measured_heat_capacity_as_a_gas():
+    from opd_engine.adapters.correlations import property_data
+
+    for cas, value in (("7646-78-8", 98.3), ("7783-81-5", 129.6), ("10038-98-9", 96.1)):  # tin tetrachloride, uranium hexafluoride, germanium tetrachloride
+        _, props = property_data([Component(id="a", name="a", cas=cas)])
+        assert props.HeatCapacityGases[0](298.15) == pytest.approx(value, rel=0.01)
+
+
+@pytest.mark.parametrize("cas", ["85-01-8", "122-39-4", "110-16-7"])
+def test_corrected_critical_points_give_the_boiling_point(cas):
+    """Peng-Robinson with the corrected constants boils within 2.5 % of the measured temperature (T372); before, phenanthrene had no liquid at all."""
+    from thermo.eos import PR
+
+    from opd_engine.adapters.correlations import property_data
+
+    constants, _ = property_data([Component(id="a", name="a", cas=cas)])
+    Tb = constants.Tbs[0]
+    eos = PR(T=Tb, P=101325, Tc=constants.Tcs[0], Pc=constants.Pcs[0], omega=constants.omegas[0])
+    assert eos.Tsat(101325) == pytest.approx(Tb, rel=0.025)
+    assert constants.Zcs[0] == pytest.approx(0.25, abs=0.04)
+
+
+def test_boiling_points_are_those_at_one_atmosphere():
+    """Four boiling points of the library were measured in vacuum (T372); the vapour pressure in use reaches 1 atm at the new ones."""
+    from opd_engine.adapters.correlations import property_data
+    from opd_engine.data.critical_points import BOILING
+
+    for cas, Tb in BOILING.items():
+        constants, props = property_data([Component(id="a", name="a", cas=cas)])
+        assert constants.Tbs[0] == Tb
+        assert props.VaporPressures[0](Tb) == pytest.approx(101325, rel=0.05), cas

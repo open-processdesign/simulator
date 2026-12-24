@@ -26,6 +26,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -64,6 +65,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -95,6 +97,7 @@
   "components": [
    "solvent"
   ],
+  "by_component": [],
   "tables": []
  },
  {
@@ -128,6 +131,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -153,6 +157,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -181,6 +186,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -207,6 +213,7 @@
    "gas_reactant",
    "liquid_reactant"
   ],
+  "by_component": [],
   "tables": []
  },
  {
@@ -226,6 +233,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": [
    "curve"
   ]
@@ -247,6 +255,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": [
    "map"
   ]
@@ -279,6 +288,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -313,6 +323,200 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
+  "tables": []
+ },
+ {
+  "type": "stage_column",
+  "inlets": [
+   "in",
+   "in2",
+   "in3"
+  ],
+  "outlets": [
+   "bottom",
+   "top"
+  ],
+  "specs": {
+   "boilup_ratio": "1",
+   "bottom_rate": "mol/s",
+   "bottom_temperature": "K",
+   "column_diameter": "m",
+   "downcomer_area_fraction": "1",
+   "feed_stage": "1",
+   "feed_stage_in2": "1",
+   "feed_stage_in3": "1",
+   "hole_area_fraction": "1",
+   "murphree_efficiency": "1",
+   "number_of_stages": "1",
+   "packing_area": "1/m",
+   "packing_c1": "1",
+   "packing_c2": "1",
+   "packing_c3": "1",
+   "pressure": "Pa",
+   "reboiler_duty": "W",
+   "reflux_ratio": "1",
+   "stage_heat_loss": "W",
+   "stage_packing_height": "m",
+   "stage_pressure_drop": "Pa",
+   "temperature": "K",
+   "top_rate": "mol/s",
+   "tray_hole_diameter": "m",
+   "tray_spacing": "m",
+   "voidage": "1",
+   "weir_height": "m"
+  },
+  "options": {
+   "condenser": [
+    "none",
+    "partial",
+    "total"
+   ],
+   "reboiler": [
+    "none",
+    "kettle"
+   ],
+   "pressure_profile": [
+    "given",
+    "trays",
+    "packing"
+   ]
+  },
+  "components": [],
+  "by_component": [],
+  "tables": []
+ },
+ {
+  "type": "rate_based_column",
+  "inlets": [
+   "in",
+   "in2",
+   "in3"
+  ],
+  "outlets": [
+   "bottom",
+   "top"
+  ],
+  "specs": {
+   "boilup_ratio": "1",
+   "bottom_rate": "mol/s",
+   "bottom_temperature": "K",
+   "column_diameter": "m",
+   "corrugation_angle": "rad",
+   "corrugation_base": "m",
+   "corrugation_height": "m",
+   "critical_tension": "N/m",
+   "downcomer_area_fraction": "1",
+   "feed_stage": "1",
+   "feed_stage_in2": "1",
+   "feed_stage_in3": "1",
+   "hole_area_fraction": "1",
+   "number_of_stages": "1",
+   "packing_area": "1/m",
+   "packing_c1": "1",
+   "packing_c2": "1",
+   "packing_c3": "1",
+   "packing_size": "m",
+   "pressure": "Pa",
+   "reboiler_duty": "W",
+   "reflux_ratio": "1",
+   "stage_heat_loss": "W",
+   "stage_packing_height": "m",
+   "stage_pressure_drop": "Pa",
+   "temperature": "K",
+   "top_rate": "mol/s",
+   "tray_hole_diameter": "m",
+   "tray_spacing": "m",
+   "voidage": "1",
+   "weir_height": "m",
+   "wetted_share": "1"
+  },
+  "options": {
+   "internals": [
+    "trays",
+    "random",
+    "structured"
+   ],
+   "condenser": [
+    "none",
+    "partial",
+    "total"
+   ],
+   "reboiler": [
+    "none",
+    "kettle"
+   ],
+   "pressure_profile": [
+    "given",
+    "calculated"
+   ]
+  },
+  "components": [],
+  "by_component": [],
+  "tables": []
+ },
+ {
+  "type": "reactive_column",
+  "inlets": [
+   "in",
+   "in2",
+   "in3"
+  ],
+  "outlets": [
+   "bottom",
+   "top"
+  ],
+  "specs": {
+   "boilup_ratio": "1",
+   "bottom_rate": "mol/s",
+   "bottom_temperature": "K",
+   "catalyst_density": "kg/m3",
+   "column_diameter": "m",
+   "downcomer_area_fraction": "1",
+   "feed_stage": "1",
+   "feed_stage_in2": "1",
+   "feed_stage_in3": "1",
+   "first_reactive_stage": "1",
+   "hole_area_fraction": "1",
+   "last_reactive_stage": "1",
+   "murphree_efficiency": "1",
+   "number_of_stages": "1",
+   "packing_area": "1/m",
+   "packing_c1": "1",
+   "packing_c2": "1",
+   "packing_c3": "1",
+   "pressure": "Pa",
+   "reboiler_duty": "W",
+   "reflux_ratio": "1",
+   "stage_heat_loss": "W",
+   "stage_holdup": "m3",
+   "stage_packing_height": "m",
+   "stage_pressure_drop": "Pa",
+   "temperature": "K",
+   "top_rate": "mol/s",
+   "tray_hole_diameter": "m",
+   "tray_spacing": "m",
+   "voidage": "1",
+   "weir_height": "m"
+  },
+  "options": {
+   "condenser": [
+    "none",
+    "partial",
+    "total"
+   ],
+   "reboiler": [
+    "none",
+    "kettle"
+   ],
+   "pressure_profile": [
+    "given",
+    "trays",
+    "packing"
+   ]
+  },
+  "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -332,6 +536,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -355,6 +560,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -374,6 +580,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": [
    "migration"
   ]
@@ -398,6 +605,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -426,6 +634,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -444,6 +653,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": [
    "settling"
   ]
@@ -464,6 +674,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -489,6 +700,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -515,6 +727,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -542,6 +755,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": [
    "partition"
   ]
@@ -571,6 +785,7 @@
    "solute",
    "crystal_solvent"
   ],
+  "by_component": [],
   "tables": [
    "solubility"
   ]
@@ -599,6 +814,7 @@
   "components": [
    "moisture"
   ],
+  "by_component": [],
   "tables": []
  },
  {
@@ -629,6 +845,7 @@
   "components": [
    "moisture"
   ],
+  "by_component": [],
   "tables": []
  },
  {
@@ -655,6 +872,120 @@
   "options": {},
   "components": [
    "moisture"
+  ],
+  "by_component": [],
+  "tables": []
+ },
+ {
+  "type": "gas_membrane",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "permeate",
+   "retentate"
+  ],
+  "specs": {
+   "fibre_inner_diameter": "m",
+   "fibre_length": "m",
+   "fibre_outer_diameter": "m",
+   "membrane_area": "m2",
+   "permeate_pressure": "Pa",
+   "pressure_drop": "Pa",
+   "stage_cut": "1"
+  },
+  "options": {
+   "flow_pattern": [
+    "counter",
+    "cross",
+    "parallel",
+    "mixed"
+   ]
+  },
+  "components": [],
+  "by_component": [
+   "permeances"
+  ],
+  "tables": []
+ },
+ {
+  "type": "reverse_osmosis",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "concentrate",
+   "permeate"
+  ],
+  "specs": {
+   "concentrate_pressure": "Pa",
+   "efficiency": "1",
+   "feed_pressure": "Pa",
+   "film_velocity": "m/s",
+   "membrane_area": "m2",
+   "osmotic_coefficient": "1",
+   "permeate_pressure": "Pa",
+   "pressure_drop": "Pa",
+   "recovery": "1",
+   "recovery_efficiency": "1",
+   "water_permeability": "m/s/Pa"
+  },
+  "options": {},
+  "components": [
+   "solvent"
+  ],
+  "by_component": [
+   "solute_permeability",
+   "ions"
+  ],
+  "tables": []
+ },
+ {
+  "type": "adsorption_beds",
+  "inlets": [
+   "in",
+   "regeneration_in"
+  ],
+  "outlets": [
+   "regeneration_out",
+   "treated"
+  ],
+  "specs": {
+   "adsorbent_heat_capacity": "J/kg/K",
+   "adsorbent_mass": "kg",
+   "adsorption_time": "s",
+   "bed_diameter": "m",
+   "bed_voidage": "1",
+   "beds": "1",
+   "bulk_density": "kg/m3",
+   "heat_loss": "1",
+   "heating_share": "1",
+   "isotherm_temperature": "K",
+   "outlet_limit": "1",
+   "pressure_drop": "Pa",
+   "regenerating_beds": "1",
+   "regeneration_pressure": "Pa",
+   "regeneration_temperature": "K",
+   "vessel_heat_capacity": "J/K"
+  },
+  "options": {
+   "regeneration": [
+    "temperature",
+    "pressure"
+   ],
+   "mixture_rule": [
+    "extended",
+    "ideal"
+   ]
+  },
+  "components": [
+   "key_component"
+  ],
+  "by_component": [
+   "adsorption_capacity",
+   "adsorption_affinity",
+   "adsorption_heat",
+   "uptake_rate"
   ],
   "tables": []
  }

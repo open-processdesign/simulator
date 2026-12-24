@@ -5,6 +5,7 @@ import { QuantityField } from "@/components/QuantityField";
 import { parseNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
 import { XYChart } from "./charts";
+import { RecordedCurve } from "./RecordedCurve";
 import { useSolvedStream } from "./SafetyTools";
 import { Card, KeyFigures, ToolLayout, pointsOf, useCalculation } from "./shared";
 
@@ -73,6 +74,7 @@ export function PumpCurve() {
           <input ref={file} type="file" hidden accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label={t("analysis.pump.open_file")}
             onChange={(e) => { void load(e.target.files?.[0]); e.target.value = ""; }} />
         </div>
+        <RecordedCurve set="pump_catalog" onLoad={(r) => setText((r.curve as Required<Point>[]).map((p) => [show("volumetric_flow", p.flow), show("length", p.head), show("number", p.efficiency * 100), show("length", p.npsh)].join("\t")).join("\n"))} />
         <p className="text-xs text-subtle">{t("analysis.pump.curve_help")}</p>
         {field("speed_ratio", "number")}
         <fieldset className="flex flex-col gap-2 border-t border-border pt-2">
@@ -81,7 +83,7 @@ export function PumpCurve() {
           {field("pressure_rise", "pressure_difference")}
           {field("length", "length")}
           {field("diameter", "diameter")}
-          {field("roughness", "diameter")}
+          {field("roughness", "roughness")}
         </fieldset>
         <fieldset className="flex flex-col gap-2 border-t border-border pt-2">
           <legend className="text-sm font-medium">{t("analysis.pump.suction")}</legend>
@@ -102,7 +104,7 @@ export function PumpCurve() {
             {v("flow") !== null && <KeyFigures items={[
               figure("flow", "volumetric_flow"), figure("head", "length", 2), figure("efficiency", "fraction", 3),
               figure("shaft_power", "power"), figure("npsh_available", "length", 2), figure("npsh_required", "length", 2),
-              figure("npsh_margin", "length", 2), figure("stream_flow", "volumetric_flow"),
+              figure("npsh_margin", "length", 2), figure("stream_flow", "volumetric_flow"), figure("roughness", "roughness"),
             ]} />}
             <Card title={t("analysis.pump.chart")}>
               <XYChart title={t("analysis.pump.chart")} xLabel={t("analysis.pump.flow_axis", { unit: units.unit("volumetric_flow") })}

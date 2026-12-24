@@ -37,6 +37,8 @@ from chemicals.vapor_pressure import Ambrose_Walton
 from scipy.optimize import brentq
 from thermo import ChemicalConstantsPackage
 
+import opd_engine.adapters.correlations  # noqa: F401  corrects critical and boiling points of the library
+
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "engine" / "opd_engine" / "data" / "correlation_methods.py"
@@ -47,7 +49,7 @@ PSAT_DATA = ("HEOS_FIT", "IAPWS_PSAT", "HUBER_LAESECKE_FRIEND_2006", "DIPPR_PERR
 CHECKS = {
     "HeatCapacityGases": (("HEOS_FIT", "TRCIG", "WEBBOOK_SHOMATE", "POLING_POLY", "JANAF"), ("JOBACK", "LASTOVKA_SHAW")),
     "HeatCapacityLiquids": (("HEOS_FIT", "ZABRANSKY_SPLINE", "ZABRANSKY_SPLINE_C", "ZABRANSKY_SPLINE_SAT", "ZABRANSKY_QUASIPOLYNOMIAL",
-                             "ZABRANSKY_QUASIPOLYNOMIAL_C", "ZABRANSKY_QUASIPOLYNOMIAL_SAT"), ("ROWLINSON_POLING", "ROWLINSON_BONDI")),
+                             "ZABRANSKY_QUASIPOLYNOMIAL_C", "ZABRANSKY_QUASIPOLYNOMIAL_SAT", "VDI_TABULAR"), ("ROWLINSON_POLING", "ROWLINSON_BONDI")),
     "VolumeLiquids": (("HEOS_FIT", "DIPPR_PERRY_8E", "VDI_PPDS", "HTCOSTALDFIT", "RACKETTFIT", "MMSNM0FIT", "Fit 2023"),
                       ("HTCOSTALD", "TOWNSEND_HALES", "MMSNM0")),
     "ViscosityGases": (("REFPROP_FIT", "DIPPR_PERRY_8E", "VDI_PPDS"), ("YOON_THODOS", "LUCAS_GAS", "STIEL_THODOS")),

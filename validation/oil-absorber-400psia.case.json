@@ -1,0 +1,170 @@
+{
+  "id": "oil-absorber-400psia",
+  "order": 172,
+  "group": "units",
+  "title": {"en": "Oil absorber of a gas plant, 24 trays at 400 psia", "tr": "Bir gaz tesisinin yağlı absorberi, 400 psia'da 24 tepsi"},
+  "source": {"kind": "experiment", "text": "Field test (Unit 3, N.G.A.A. low pressure data) as tabulated in a thesis on absorber design methods, Oklahoma State University", "url": "https://core.ac.uk/download/215199508.pdf"},
+  "note": {
+    "en": "One ideal stage for three real trays, as in the test at 232 psia. The oil (molar mass 207) is calculated as n-pentadecane; Peng–Robinson with the binary parameters of the program, nothing fitted.",
+    "tr": "232 psia'daki deneyde olduğu gibi üç gerçek tepsiye bir ideal kademe alındı. Yağ (mol kütlesi 207) n-pentadekan olarak hesaplanır; Peng–Robinson, programın ikili parametreleriyle; hiçbir değer ayarlanmadı."
+  },
+  "kind": "flowsheet",
+  "checks": [
+    {
+      "label": {"en": "Carbon dioxide in the lean gas", "tr": "Yağsız gazda karbondioksit"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.co2",
+      "reference": 89.802,
+      "unit": "lbmol/h",
+      "tolerance": 0.05
+    },
+    {
+      "label": {"en": "Methane in the lean gas", "tr": "Yağsız gazda metan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.c1",
+      "reference": 707.179,
+      "unit": "lbmol/h",
+      "tolerance": 0.05
+    },
+    {
+      "label": {"en": "Ethane in the lean gas", "tr": "Yağsız gazda etan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.c2",
+      "reference": 47.343,
+      "unit": "lbmol/h",
+      "tolerance": 0.05,
+      "gap": {
+        "en": "The oil is known only by its molar mass and is calculated as n-pentadecane, which dissolves light paraffins better than a real absorber oil with rings; the products of the test also differ from its feeds by up to 27 % for single components.",
+        "tr": "Yağın yalnızca mol kütlesi biliniyor ve n-pentadekan olarak hesaplanıyor; bu, halkalı bileşenler içeren gerçek absorpsiyon yağına göre hafif parafinleri daha iyi çözer. Ayrıca deneyde tek tek bileşenlerin çıkışı girişinden %27'ye kadar farklı."
+      }
+    },
+    {
+      "label": {"en": "Propane in the lean gas", "tr": "Yağsız gazda propan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.c3",
+      "reference": 23.811,
+      "unit": "lbmol/h",
+      "tolerance": 0.05,
+      "gap": {
+        "en": "The oil is known only by its molar mass and is calculated as n-pentadecane, which dissolves light paraffins better than a real absorber oil with rings; the products of the test also differ from its feeds by up to 27 % for single components.",
+        "tr": "Yağın yalnızca mol kütlesi biliniyor ve n-pentadekan olarak hesaplanıyor; bu, halkalı bileşenler içeren gerçek absorpsiyon yağına göre hafif parafinleri daha iyi çözer. Ayrıca deneyde tek tek bileşenlerin çıkışı girişinden %27'ye kadar farklı."
+      }
+    },
+    {
+      "label": {"en": "Isobutane in the lean gas", "tr": "Yağsız gazda izobütan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.ic4",
+      "reference": 0.4,
+      "unit": "lbmol/h",
+      "tolerance": 0.05,
+      "gap": {
+        "en": "The oil is known only by its molar mass and is calculated as n-pentadecane, which dissolves light paraffins better than a real absorber oil with rings; the products of the test also differ from its feeds by up to 27 % for single components.",
+        "tr": "Yağın yalnızca mol kütlesi biliniyor ve n-pentadekan olarak hesaplanıyor; bu, halkalı bileşenler içeren gerçek absorpsiyon yağına göre hafif parafinleri daha iyi çözer. Ayrıca deneyde tek tek bileşenlerin çıkışı girişinden %27'ye kadar farklı."
+      }
+    },
+    {
+      "label": {"en": "n-Butane in the lean gas", "tr": "Yağsız gazda n-bütan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.nc4",
+      "reference": 0.078,
+      "unit": "lbmol/h",
+      "tolerance": 0.05,
+      "gap": {
+        "en": "The oil is known only by its molar mass and is calculated as n-pentadecane, which dissolves light paraffins better than a real absorber oil with rings; the products of the test also differ from its feeds by up to 27 % for single components.",
+        "tr": "Yağın yalnızca mol kütlesi biliniyor ve n-pentadekan olarak hesaplanıyor; bu, halkalı bileşenler içeren gerçek absorpsiyon yağına göre hafif parafinleri daha iyi çözer. Ayrıca deneyde tek tek bileşenlerin çıkışı girişinden %27'ye kadar farklı."
+      }
+    },
+    {
+      "label": {"en": "n-Hexane in the lean gas", "tr": "Yağsız gazda n-heksan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.c6",
+      "reference": 0.087,
+      "unit": "lbmol/h",
+      "tolerance": 0.05,
+      "gap": {
+        "en": "The oil is known only by its molar mass and is calculated as n-pentadecane, which dissolves light paraffins better than a real absorber oil with rings; the products of the test also differ from its feeds by up to 27 % for single components.",
+        "tr": "Yağın yalnızca mol kütlesi biliniyor ve n-pentadekan olarak hesaplanıyor; bu, halkalı bileşenler içeren gerçek absorpsiyon yağına göre hafif parafinleri daha iyi çözer. Ayrıca deneyde tek tek bileşenlerin çıkışı girişinden %27'ye kadar farklı."
+      }
+    },
+    {
+      "label": {"en": "Lean gas temperature", "tr": "Yağsız gaz sıcaklığı"},
+      "path": "streams.OUT0.temperature",
+      "reference": 78.0,
+      "unit": "degF",
+      "tolerance": 5.0
+    },
+    {
+      "label": {"en": "Rich oil temperature", "tr": "Zengin yağ sıcaklığı"},
+      "path": "streams.OUT1.temperature",
+      "reference": 92.0,
+      "unit": "degF",
+      "tolerance": 5.0
+    }
+  ],
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "oil-absorber-400psia",
+    "components": [
+      {"id": "co2", "name": "Carbon dioxide", "cas": "124-38-9"},
+      {"id": "c1", "name": "Methane", "cas": "74-82-8"},
+      {"id": "c2", "name": "Ethane", "cas": "74-84-0"},
+      {"id": "c3", "name": "Propane", "cas": "74-98-6"},
+      {"id": "ic4", "name": "Isobutane", "cas": "75-28-5"},
+      {"id": "nc4", "name": "n-Butane", "cas": "106-97-8"},
+      {"id": "c6", "name": "n-Hexane", "cas": "110-54-3"},
+      {"id": "c15", "name": "n-Pentadecane", "cas": "629-62-9"}
+    ],
+    "thermo": {"package": "PR"},
+    "units": [
+      {
+        "id": "U",
+        "type": "stage_column",
+        "specs": {
+          "number_of_stages": {"value": 8, "unit": "1"},
+          "feed_stage": {"value": 8, "unit": "1"},
+          "feed_stage_in2": {"value": 1, "unit": "1"}
+        },
+        "options": {}
+      },
+      {"id": "FEED0", "type": "feed"},
+      {"id": "FEED1", "type": "feed"},
+      {"id": "PROD0", "type": "product"},
+      {"id": "PROD1", "type": "product"}
+    ],
+    "streams": [
+      {
+        "id": "IN0",
+        "from": {"unit": "FEED0", "port": "out"},
+        "to": {"unit": "U", "port": "in"},
+        "state": {
+          "pressure": {"value": 2757903.0, "unit": "Pa"},
+          "molar_flow": {"value": 122.2304, "unit": "mol/s"},
+          "mole_fractions": {"co2": 0.1004062, "c1": 0.7544529, "c2": 0.05651588, "c3": 0.05060411, "ic4": 0.007157002, "nc4": 0.01813732, "c6": 0.01272654, "c15": 0.0},
+          "temperature": {"value": 293.7056, "unit": "K"}
+        }
+      },
+      {
+        "id": "IN1",
+        "from": {"unit": "FEED1", "port": "out"},
+        "to": {"unit": "U", "port": "in2"},
+        "state": {
+          "pressure": {"value": 2757903.0, "unit": "Pa"},
+          "molar_flow": {"value": 23.8766, "unit": "mol/s"},
+          "mole_fractions": {"co2": 0.0, "c1": 0.0, "c2": 0.0, "c3": 0.0, "ic4": 0.0, "nc4": 0.0, "c6": 0.0, "c15": 1.0},
+          "temperature": {"value": 294.8167, "unit": "K"}
+        }
+      },
+      {
+        "id": "OUT0",
+        "from": {"unit": "U", "port": "top"},
+        "to": {"unit": "PROD0", "port": "in"}
+      },
+      {
+        "id": "OUT1",
+        "from": {"unit": "U", "port": "bottom"},
+        "to": {"unit": "PROD1", "port": "in"}
+      }
+    ]
+  }
+}

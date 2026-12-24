@@ -49,8 +49,8 @@ export interface OwnComponentRow {
 
 /** Records with their sources that the data library reads (T323); they need no document. */
 export const LIBRARY = ["kinetics_library", "catalyst_data", "fouling", "material_properties", "cost_correlations", "find_emission_factors",
-  "list_tray_geometry", "diffusion_data"] as const;
-const EQUATIONS = ["list_mass_transfer_correlations", "compare_mass_transfer_correlations", "evaluate_tray_correlation", "electrolyte_nrtl"] as const;
+  "list_tray_geometry", "diffusion_data", "solubility_data", "corrosion"] as const;
+const EQUATIONS = ["list_mass_transfer_correlations", "compare_mass_transfer_correlations", "evaluate_tray_correlation", "electrolyte_nrtl", "explain", "pump_catalog", "compressor_catalog"] as const;
 type LibraryCall = (typeof LIBRARY)[number] | (typeof EQUATIONS)[number];
 const isLibrary = (name: string): name is LibraryCall => ([...LIBRARY, ...EQUATIONS] as string[]).includes(name);
 
@@ -62,14 +62,30 @@ export const TOOLS = [
   "reboiler",
   "polymerization",
   "network_fit",
+  "property_fit",
   "pressure_network",
   "pipe_transient",
   "flow_meter",
   "steam_ejector",
   "filter_cycle",
+  "adsorption_mixture",
   "equipment_price",
   "operating_cost",
   "economic_risk",
+  "methane_hydrate",
+  "batch_rectifier",
+  "batch_cycle",
+  "relief_flow",
+  "relief_rating",
+  "rupture_disk",
+  "flare_header",
+  "blowdown",
+  "amine_sweetening",
+  "sour_water",
+  "glycol_drying",
+  "solid_flash",
+  "electrolyte_fit",
+  "electrolyte_flash",
 ] as const;
 export type ToolName = (typeof TOOLS)[number];
 const isTool = (name: string): name is ToolName => (TOOLS as readonly string[]).includes(name);
@@ -132,6 +148,7 @@ export type Calculation =
   | "diffusion"
   | "catalyst_life"
   | "dynamics"
+  | "dynamic_plant"
   | "heat_equipment"
   | "plate_exchanger"
   | "cooling_tower"
@@ -258,7 +275,7 @@ export interface AnalysisResult {
   /** Plate heat exchanger: values of the hot and the cold side (T209). */
   sides?: Record<"hot" | "cold", Values>;
   /** Rows of a calculator (D500); a number has the unit of its column. */
-  tables?: Record<string, { columns: { key: string; unit: string }[]; rows: (number | string | null)[][] }>;
+  tables?: Record<string, { columns: { key: string; unit: string; label?: string }[]; rows: (number | string | null)[][] }>;
   /** Cooling tower: saturated and operating-line air enthalpy (J/kg dry air) along the water temperature (T216). */
   profile?: { temperature: number; saturated_enthalpy: number; air_enthalpy: number }[];
   azeotropes?: Values[];
@@ -304,7 +321,9 @@ export interface AnalysisResult {
   limit_reached?: boolean;
   /** Recycles and design targets solved as one system (T286A, T289). */
   simultaneous?: { method: "newton" | "homotopy" | null; history: { iteration: number; residual: number; homotopy: number }[];
-    adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[] };
+    adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[];
+    /** Every steady state that the search found; the first is the one of the document (T517). */
+    states?: { hottest: string; temperature: Quantity; streams: Record<string, { temperature: Quantity; pressure: Quantity; molar_flow: Quantity }>; inputs: number[] }[] };
   /** Dated prices and costs in one currency (T245, T247). */
   price_records?: { currency: string; date: string; index: string | null; prices: PriceRow[]; costs: (PriceBase & { name: string })[] };
   /** Averages of plant tags beside the run (T321); series in s since the start of the window. */
@@ -487,6 +506,11 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       find_emission_factors: runtime.find_emission_factors_json as (request: string) => string,
       list_tray_geometry: runtime.list_tray_geometry_json as (request: string) => string,
       diffusion_data: runtime.diffusion_data_json as (request: string) => string,
+      explain: runtime.explain_json as (request: string) => string,
+      solubility_data: runtime.solubility_data_json as (request: string) => string,
+      corrosion: runtime.corrosion_json as (request: string) => string,
+      pump_catalog: runtime.pump_catalog_json as (request: string) => string,
+      compressor_catalog: runtime.compressor_catalog_json as (request: string) => string,
       solid_liquid: runtime.solid_liquid_json as (doc: string, request: string) => string,
       envelope_lines: runtime.envelope_lines_json as (doc: string, request: string) => string,
       prsv: runtime.prsv_json as (doc: string, request: string) => string,
@@ -509,6 +533,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       cooling_tower: runtime.cooling_tower_json as (request: string) => string,
       pressure_vessel: runtime.pressure_vessel_json as (request: string) => string,
       dynamics: runtime.dynamics_json as (doc: string, request: string, progress?: (text: string) => void) => string,
+      dynamic_plant: runtime.dynamic_plant_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       exergy: runtime.exergy_json as (doc: string, request: string) => string,
       green: runtime.green_metrics_json as (doc: string, request: string) => string,

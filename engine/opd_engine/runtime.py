@@ -565,6 +565,18 @@ def dynamics_json(doc_json: str, request_json: str, progress: Any = None) -> str
     return json.dumps(dynamics(json.loads(doc_json), json.loads(request_json), progress=report))
 
 
+def dynamic_plant(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
+    """The solved flowsheet over time with inventories, valves, controllers and a schedule (see dynamic_plant.py)."""
+    from . import dynamic_plant as module
+
+    result = module.dynamic_plant(doc, request, _load_engine(engine))
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def dynamic_plant_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(dynamic_plant(json.loads(doc_json), json.loads(request_json)))
+
+
 def properties(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Property correlations of one component with their sources (see property_data.py)."""
     from . import property_data
@@ -951,31 +963,27 @@ def hoc_json(request_json: str) -> str:
     return json.dumps(vapor(**json.loads(request_json)), allow_nan=False)
 
 
-def methane_hydrate_json(request_json: str) -> str:
-    from .hydrate import methane_water
-
-    return json.dumps(methane_water(**json.loads(request_json)), allow_nan=False)
-
-
-def pump_catalog_json() -> str:
+def pump_catalog_json(_request_json: str = "{}") -> str:
+    """Published curves with their sources, in the form of the other data modules (see pumps.py)."""
     from .pumps import pump_catalog
 
-    return json.dumps(pump_catalog(), allow_nan=False)
+    return json.dumps({"ok": True, "records": [{"id": k, **r} for k, r in pump_catalog().items()], "issues": []}, allow_nan=False)
 
 
-def compressor_catalog_json() -> str:
+def compressor_catalog_json(_request_json: str = "{}") -> str:
+    """Published curves with their sources, in the form of the other data modules (see compressor_map.py)."""
     from .compressor_map import compressor_catalog
 
-    return json.dumps(compressor_catalog(), allow_nan=False)
+    return json.dumps({"ok": True, "records": [{"id": k, **r} for k, r in compressor_catalog().items()], "issues": []}, allow_nan=False)
 
 
 def corrosion_json(request_json: str) -> str:
     from .corrosion import corrosion
 
-    return json.dumps(corrosion(**json.loads(request_json)), allow_nan=False)
+    return json.dumps(corrosion(json.loads(request_json)), allow_nan=False)
 
 
 def solubility_data_json(request_json: str) -> str:
     from .solubility_data import solubility_data
 
-    return json.dumps(solubility_data(**json.loads(request_json)), allow_nan=False)
+    return json.dumps(solubility_data(json.loads(request_json)), allow_nan=False)

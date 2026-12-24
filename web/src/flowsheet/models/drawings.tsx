@@ -6,8 +6,26 @@ const streamPorts = (): Record<string, PortPos> => Object.fromEntries([1, 2, 3].
   [`cold_${n}`, ["right", 56, COLD[i]]], [`cold_${n}_out`, ["left", 8, COLD[i]]],
 ]));
 
+const COLUMN_PORTS: Record<string, PortPos> = { in: ["left", 22, 46], in2: ["left", 22, 14], in3: ["left", 22, 32], top: ["top", 32, 2], bottom: ["bottom", 32, 62] };
+const tower = (p: Parameters<Drawing["body"]>[0]) => (
+  <>
+    <path d="M22 9 A10 7 0 0 1 42 9 V55 A10 7 0 0 1 22 55 Z" fill={p.paint("column")} />
+    <path d="M22 14 H36 M28 20 H42 M22 26 H36 M28 32 H42 M22 38 H36 M28 44 H42 M22 50 H36" {...p.bold} />
+  </>
+);
+
 /** New drawings of the models of D502; other models use the drawing of a related unit. */
 export const DRAWINGS: Record<string, Drawing> = {
+  stages: { ports: COLUMN_PORTS, body: (p) => <>{tower(p)}</> },
+  reactive_stages: {
+    ports: COLUMN_PORTS,
+    body: (p) => (
+      <>
+        {tower(p)}
+        <path d="M23 26 L29 38 M29 26 L35 38 M35 26 L41 38 M29 26 L23 38 M35 26 L29 38 M41 26 L35 38" {...p.thin} />
+      </>
+    ),
+  },
   cold_box: {
     ports: streamPorts(),
     body: (p) => (
@@ -16,6 +34,42 @@ export const DRAWINGS: Record<string, Drawing> = {
         <path d={HOT.map((y) => `M8 ${y} H56`).join(" ")} {...p.hot} />
         <path d={COLD.map((y) => `M56 ${y} H8`).join(" ")} {...p.cold} />
         <path d="M20 3 V61 M32 3 V61 M44 3 V61" {...p.thin} />
+      </>
+    ),
+  },
+  membrane_module: {
+    ports: { in: ["left", 4, 32], retentate: ["right", 60, 32], permeate: ["bottom", 32, 48] },
+    body: (p) => (
+      <>
+        <path d="M10 18 H54 A6 14 0 0 1 54 46 H10 A6 14 0 0 1 10 18 Z" fill={p.paint("vessel")} />
+        <path d="M10 42 L54 22" {...p.bold} strokeDasharray="4 3" />
+        <path d="M32 46 V48" {...p.bold} />
+      </>
+    ),
+  },
+  membrane_module_liquid: {
+    ports: { in: ["left", 4, 32], concentrate: ["right", 60, 32], permeate: ["bottom", 32, 48] },
+    body: (p) => (
+      <>
+        <path d="M10 18 H54 A6 14 0 0 1 54 46 H10 A6 14 0 0 1 10 18 Z" fill={p.paint("vessel")} />
+        <path d="M10 42 L54 22 V44 H10 Z" {...p.liquid} />
+        <path d="M10 42 L54 22" {...p.bold} strokeDasharray="4 3" />
+        <path d="M32 46 V48" {...p.bold} />
+      </>
+    ),
+  },
+  adsorption_beds: {
+    ports: { in: ["left", 4, 54], treated: ["right", 60, 10], regeneration_in: ["left", 4, 10], regeneration_out: ["right", 60, 54] },
+    body: (p) => (
+      <>
+        {[10, 37].map((x) => (
+          <g key={x}>
+            <path d={`M${x} 18 A8.5 6 0 0 1 ${x + 17} 18 V46 A8.5 6 0 0 1 ${x} 46 Z`} fill={p.paint("vessel")} />
+            <path d={`M${x} 23 H${x + 17} M${x} 42 H${x + 17}`} {...p.bold} />
+            <path d={`M${x + 4} 28 V27 M${x + 9} 28 V27 M${x + 13} 28 V27 M${x + 6} 33 V32 M${x + 11} 33 V32 M${x + 4} 38 V37 M${x + 9} 38 V37 M${x + 13} 38 V37`} {...p.bold} />
+          </g>
+        ))}
+        <path d="M4 54 H18.5 V51 M18.5 13 V7 H60 V10 M4 10 V4 H45.5 V13 M45.5 51 V54 H60" {...p.bold} />
       </>
     ),
   },

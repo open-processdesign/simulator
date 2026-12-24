@@ -1,0 +1,126 @@
+{
+  "id": "carbonate-buffer-ph",
+  "order": 183,
+  "group": "properties",
+  "title": {"en": "pH of the carbonate buffer standard, 0 to 50 °C", "tr": "Karbonat tampon standardının pH değeri, 0–50 °C"},
+  "source": {"kind": "standard", "text": "Buck et al., Measurement of pH, IUPAC Recommendations 2002, Pure Appl. Chem. 74 (2002) 2169–2200", "url": "https://stats.iupac.org/publications/pac/2002/pdf/7411x2169.pdf"},
+  "note": {"en": "0.025 mol/kg sodium hydrogen carbonate with 0.025 mol/kg sodium carbonate. The value at 25 °C is an older test of the program and is left out here.", "tr": "0,025 mol/kg sodyum hidrojen karbonat ve 0,025 mol/kg sodyum karbonat. 25 °C değeri programın eski bir testinde bulunduğundan burada yok."},
+  "kind": "calculation",
+  "calculation": "electrolytes",
+  "runs": [
+    {
+      "request": {
+        "type": "activity",
+        "substances": [
+          {"formula": "NaHCO3", "molality": 0.025},
+          {"formula": "Na2CO3", "molality": 0.025}
+        ],
+        "temperature": 273.15
+      },
+      "checks": [
+        {
+          "label": {"en": "0 °C", "tr": "0 °C"},
+          "path": "values.ph",
+          "reference": 10.317,
+          "unit": "1",
+          "tolerance": 0.03
+        }
+      ]
+    },
+    {
+      "request": {
+        "type": "activity",
+        "substances": [
+          {"formula": "NaHCO3", "molality": 0.025},
+          {"formula": "Na2CO3", "molality": 0.025}
+        ],
+        "temperature": 283.15
+      },
+      "checks": [
+        {
+          "label": {"en": "10 °C", "tr": "10 °C"},
+          "path": "values.ph",
+          "reference": 10.179,
+          "unit": "1",
+          "tolerance": 0.03
+        }
+      ]
+    },
+    {
+      "request": {
+        "type": "activity",
+        "substances": [
+          {"formula": "NaHCO3", "molality": 0.025},
+          {"formula": "Na2CO3", "molality": 0.025}
+        ],
+        "temperature": 293.15
+      },
+      "checks": [
+        {
+          "label": {"en": "20 °C", "tr": "20 °C"},
+          "path": "values.ph",
+          "reference": 10.062,
+          "unit": "1",
+          "tolerance": 0.03
+        }
+      ]
+    },
+    {
+      "request": {
+        "type": "activity",
+        "substances": [
+          {"formula": "NaHCO3", "molality": 0.025},
+          {"formula": "Na2CO3", "molality": 0.025}
+        ],
+        "temperature": 303.15
+      },
+      "checks": [
+        {
+          "label": {"en": "30 °C", "tr": "30 °C"},
+          "path": "values.ph",
+          "reference": 9.966,
+          "unit": "1",
+          "tolerance": 0.03
+        }
+      ]
+    },
+    {
+      "request": {
+        "type": "activity",
+        "substances": [
+          {"formula": "NaHCO3", "molality": 0.025},
+          {"formula": "Na2CO3", "molality": 0.025}
+        ],
+        "temperature": 313.15
+      },
+      "checks": [
+        {
+          "label": {"en": "40 °C", "tr": "40 °C"},
+          "path": "values.ph",
+          "reference": 9.889,
+          "unit": "1",
+          "tolerance": 0.03
+        }
+      ]
+    },
+    {
+      "request": {
+        "type": "activity",
+        "substances": [
+          {"formula": "NaHCO3", "molality": 0.025},
+          {"formula": "Na2CO3", "molality": 0.025}
+        ],
+        "temperature": 323.15
+      },
+      "checks": [
+        {
+          "label": {"en": "50 °C", "tr": "50 °C"},
+          "path": "values.ph",
+          "reference": 9.828,
+          "unit": "1",
+          "tolerance": 0.03
+        }
+      ]
+    }
+  ]
+}

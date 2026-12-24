@@ -925,3 +925,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Python comes from the same CDN as on the site. One retry covers a network fault; a wrong number fails twice.
 - The numbers are checked by balances and by comparing a run with its reopened file, not by stored values: exact results belong to the engine tests.
 - The engine tests run on all cores in CI (`pytest-xdist`), because two sessions wait for them.
+
+**D402 · 2026-12-24 · Margules, van Laar and regular solutions as property methods (T334, T335, T337).** The models of the thermodynamics course were missing. They join the flowsheet, the diagrams, the regression and the model comparison like NRTL. — accepted
+- Margules (two constants) and van Laar hold for two components only; a third component is an error, not a guess. Extensions to several components need ternary constants that nobody has.
+- Without entered constants both are fitted to ln γ of the pair's ChemSep table, else to UNIFAC, and marked "estimated". One entered constant alone is not combined with an estimate.
+- The constants do not depend on temperature, so the heat of mixing is zero; in the regular solution it equals the excess Gibbs energy.
+- Solubility parameters and volumes are calculated at 25 °C from the heat of vaporisation and the liquid volume of the data bank; gases at 25 °C are refused.
+- Decanters and three-phase flashes still ask for NRTL, UNIQUAC or UNIFAC.
+- Cases: both two-constant models meet the limits for the three polar systems at 101.3 kPa. Toluene with nonane shows what the regular solution adds to Raoult's law, cyclohexane with nonane where it fails (molecules of different size).

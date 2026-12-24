@@ -13,7 +13,7 @@ with the data, and the sum of squares of
 is minimised (Barker, Aust. J. Chem. 6 (1953) 207, with y added where it was measured). T–x data
 enter the same way, through the total pressure, so no iteration on temperature is needed.
 
-Fitted: NRTL b_ij, b_ji (α fixed); WILSON and UNIQUAC b_ij, b_ji; PR and SRK k_ij. The answer
+Fitted: NRTL b_ij, b_ji (α fixed); WILSON and UNIQUAC b_ij, b_ji; Margules and van Laar A_ij, A_ji; PR and SRK k_ij. The answer
 holds the parameters as document entries with source "regression", their standard errors and the
 deviations per point. The document is not changed.
 
@@ -32,15 +32,19 @@ from .diagrams import DiagramError, _issue, _subset
 from .models import BinaryParameter, Flowsheet, load
 
 _SCALE = 0.01  # expected relative error in P and absolute error in y
-_FITTED = {"NRTL": "nrtl_b", "WILSON": "wilson_b", "UNIQUAC": "uniquac_b", "PR": "kij", "SRK": "kij", "PCSAFT": "kij", "CPA": "kij"}
+_FITTED = {"NRTL": "nrtl_b", "WILSON": "wilson_b", "UNIQUAC": "uniquac_b", "PR": "kij", "SRK": "kij", "PCSAFT": "kij", "CPA": "kij",
+           "MARGULES": "margules_a", "VANLAAR": "vanlaar_a"}
 # Several starts, because activity models have more than one local minimum (K).
 _STARTS = {
     "nrtl_b": [(0.0, 0.0), (300.0, 300.0), (600.0, -100.0), (-100.0, 600.0), (-200.0, 100.0)],
     "wilson_b": [(0.0, 0.0), (-300.0, -300.0), (-600.0, 100.0), (100.0, -600.0), (150.0, 50.0)],
     "uniquac_b": [(0.0, 0.0), (-150.0, -150.0), (-400.0, 150.0), (150.0, -400.0), (100.0, 0.0)],
     "kij": [(0.0,)],
+    "margules_a": [(0.0, 0.0)],
+    "vanlaar_a": [(0.5, 0.5), (2.0, 1.0), (1.0, 2.0), (-0.5, -0.5)],
 }
-_LIMITS = {"kij": 0.9}
+_LIMITS = {"kij": 0.9, "margules_a": 10.0, "vanlaar_a": 10.0}
+_SCALES = {"kij": 0.05, "margules_a": 0.5, "vanlaar_a": 0.5}  # K for the others
 _TEST_POINTS = 6  # fewer points with y do not support a consistency test
 _POOR_INDEX = 6  # rms above 0.125
 
@@ -166,8 +170,8 @@ def _fit(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
         return np.where(np.isfinite(result), np.clip(result, -1e4, 1e4), 1e4)
 
     limit = _LIMITS.get(name, 5000.0)
-    best = min((least_squares(residuals, start, bounds=(-limit, limit), x_scale=0.05 if name == "kij" else 200.0,
-                              diff_step=1e-4 if name == "kij" else 1e-5) for start in _STARTS[name]),
+    best = min((least_squares(residuals, start, bounds=(-limit, limit), x_scale=_SCALES.get(name, 200.0),
+                              diff_step=1e-4 if name in _SCALES else 1e-5) for start in _STARTS[name]),
                key=lambda s: s.cost)
     if not best.success or float(np.max(np.abs(best.fun))) >= 1e4:
         raise DiagramError("regression_failed")

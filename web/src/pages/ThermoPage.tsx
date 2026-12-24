@@ -24,6 +24,9 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
   { id: "NRTL", available: true },
   { id: "WILSON", available: true },
   { id: "UNIQUAC", available: true },
+  { id: "MARGULES", available: true },
+  { id: "VANLAAR", available: true },
+  { id: "REGULAR", available: true },
   { id: "UNIFAC", available: true },
   { id: "UNIFAC_DORTMUND", available: true },
   { id: "IAPWS97", available: true },
@@ -117,11 +120,19 @@ const COLUMNS: Partial<Record<ThermoPackage, Column[]>> = {
     { name: "uniquac_b", direction: "ij", label: "b_ij [K]", digits: 2 },
     { name: "uniquac_b", direction: "ji", label: "b_ji [K]", digits: 2 },
   ],
+  MARGULES: [
+    { name: "margules_a", direction: "ij", label: "A_ij", digits: 4 },
+    { name: "margules_a", direction: "ji", label: "A_ji", digits: 4 },
+  ],
+  VANLAAR: [
+    { name: "vanlaar_a", direction: "ij", label: "A_ij", digits: 4 },
+    { name: "vanlaar_a", direction: "ji", label: "A_ji", digits: 4 },
+  ],
 };
 
 /** Locale key with the package suffix for activity-coefficient methods (e.g. `_nrtl`). */
 function keyFor(base: string, pkg: ThermoPackage): string {
-  return pkg === "NRTL" || pkg === "WILSON" || pkg === "UNIQUAC" ? `${base}_${pkg.toLowerCase()}` : base;
+  return ["NRTL", "WILSON", "UNIQUAC", "MARGULES", "VANLAAR"].includes(pkg) ? `${base}_${pkg.toLowerCase()}` : base;
 }
 
 type Pair = { a: string; b: string; cells: (BinaryParameterRow | undefined)[]; source: string; reference?: string };

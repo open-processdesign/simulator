@@ -1968,3 +1968,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: all six passed locally in Chrome.
 - found by another session: weak tests and one weak source in the data modules of #274–#283, now T1032.
 - next: thermodynamic models T326–T345.
+
+## 2026-12-24 · T334, T335, T337 · Claude
+- done: Margules, van Laar and Scatchard–Hildebrand in the engine, the regression, the model comparison and the property method page; five validation cases extended or added.
+- checked: equations against the textbook form, derivatives numerically, all engine and web tests.
+- next: T336 (Flory–Huggins), then T326 (PRSV on the flowsheet).

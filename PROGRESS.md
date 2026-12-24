@@ -2074,3 +2074,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits of earlier topics, also in `docs/VALIDATION.md`: no published gas or two-phase network with complete data (T457); IEC 60534 example 3 differs by 3 % because its pipe diameter differs from ours; polymerization has no gel effect, so conversions above 20 % in bulk come out too low (T412).
 - open: prices of cyclones, precipitators, thickeners, screens, centrifuges, crystallisers, tunnel dryers and fluidised beds.
 - next: batch, T396 to T406.
+
+## 2026-12-24 · T1027, T1032 · Claude (general gaps)
+- done: Analysis tool "Methane hydrate"; data library sets "Solubility of a solid" and "Corrosion in sulphuric acid"; published example curves in the pump and compressor tools; examples in `docs/engine-requests.md`.
+- LKP was already on the property method page.
+- checked: engine and web tests, all four screens opened with the real engine.
+- next: T318 (explanations beside the messages), T1025.

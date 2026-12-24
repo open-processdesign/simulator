@@ -996,3 +996,10 @@ A new flowsheet unit is a description in `engine/opd_engine/unit_models` (ports,
 A flowsheet with a unit that sorts, makes, grinds or dries particles carries its solids along with the fluid, unit by unit, because these units need the solved fluid. Other flowsheets, and the DWSIM adapter, keep the linear routing of T159B2. In a recycle the fluid converges first; then the solids of every size class are repeated until they stop changing, up to 1000 passes.
 
 A size distribution is a list of class limits with the mass finer than each. Units take a class at the geometric mean of its limits, the finest at half its limit. Classes are never merged, so the mass of each is conserved. A moist solid is a dry solid and the liquid of its stream. Crystals are a new solid named after the solute; the component balance counts the solute as consumed.
+
+**D472 · 2026-12-24 · Data without a calculation go to the data library, a boundary becomes a calculator, and two screens wait (T1027, T1032).** — accepted
+- Solubility and corrosion records answer like the other data modules (`ok`, `records`, `issues`, a source per record) and are read in the data library. Measured services are never interpolated.
+- Methane hydrate is a calculator with its curve. Its old entry point was removed; no screen used it.
+- The pump and compressor records fill the existing tools with one button and name their source; they are examples, not machines for sale. The packing table stays out (D404).
+- Constants are typed a second time in the tests. The solubility coefficients were compared with the pages of the NIST database; the hydrate and corrosion pages could not be opened from here.
+- Not done: Pitzer brines on the flowsheet wait for T347, which changes their inputs; Hayden–O'Connell needs pair parameters no user has.

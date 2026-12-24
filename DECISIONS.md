@@ -887,7 +887,6 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **T159B2 recycle balance.** For inert solids each incoming feed contributes independently through fixed splits. Solve one linear system per cyclic block before the fluid iteration. This does not model phase transfer.
 
 **T187B · 2026-12-24** Use an imposed water removal fraction and outlet temperature. Re-equilibrate the total analytical salt including crystals at every stage. Pressure is carried through, not a boiling constraint.
-<<<<<<< HEAD
 
 **T159H · 2026-12-24** Use the OPD correction convention, with teqp multiplier equal to one minus the OPD parameter. No fitted pair database.
 
@@ -906,5 +905,3 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **T266 · 2026-12-24** Use exact service matching. A missing record is unknown and never compatibility.
 
 **T311 · 2026-12-24** Distinguish individual measurements from evaluated regressions and expose CAS and source per series.
-=======
->>>>>>> origin/agent/T187B-brine

@@ -68,7 +68,7 @@ def test_flowsheet_and_components_without_groups():
     case["thermo"] = {"package": "PSRK"}
     result = ENGINE.simulate(case)
     assert result.converged and not result.issues
-    case["components"][0]["cas"] = "7440-59-7"  # helium has a group, but none with toluene is published
+    case["components"][0]["cas"] = "10102-43-9"  # nitric oxide with an aromatic: no published interaction
     assert "psrk_gaps" in {i.code for i in ENGINE.simulate(case).issues}
     case["components"][0]["cas"] = "7782-50-5"  # chlorine: not in the table of assignments
     assert "psrk_component" in {i.code for i in ENGINE.simulate(case).issues}

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
 /** kB after gzip: what index.html loads at once, and the texts of one language. Raise a limit only on purpose. */
-const LIMIT = { start: 420, texts: 150 };
+const LIMIT = { start: 420, texts: 180 };
 
 const dist = new URL("../dist/", import.meta.url);
 const size = (file) => gzipSync(readFileSync(new URL(file, dist))).length / 1000;

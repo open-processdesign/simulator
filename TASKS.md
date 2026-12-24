@@ -405,7 +405,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T273 | Configurable equipment tags and collision-free renumbering. | – | done (Claude; D159) |
 | T274 | Automatic orthogonal stream routing around equipment and labels. | T142 | done |
 | T275 | Nested subflowsheets with explicit boundary ports. | – | done |
-| T276 | Reusable modular process blocks. | T275 | todo |
+| T276 | Reusable modular process blocks. | T275 | done |
 | T277 | Drawing layers with visibility and locking. | T271 | done |
 | T278 | Drawing notes, callouts and dimensions. | – | done |
 | T279 | Three-dimensional equipment illustrations. | T168 | done as T168 |

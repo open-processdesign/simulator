@@ -11,7 +11,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, ClipboardPaste, Copy, FolderOpen, Group, CopyPlus, Gauge, Grid3x3, Layers, ListChecks, Maximize, Plus, Redo2, Settings2, Shapes, StickyNote, SquareDashedMousePointer, Trash2, Undo2, Ungroup } from "lucide-react";
+import { ChevronRight, BookmarkPlus, ClipboardPaste, Copy, FolderOpen, Group, CopyPlus, Gauge, Grid3x3, Layers, ListChecks, Maximize, Plus, Redo2, Settings2, Shapes, StickyNote, SquareDashedMousePointer, Trash2, Undo2, Ungroup } from "lucide-react";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { canConnect, defaultPosition } from "@/state/flowsheet";
 import { copyUnits, pasteUnits, type Clip } from "@/state/clipboard";
@@ -47,6 +47,7 @@ import { GRIP, NOTE_PREFIX, NoteNode, type NoteNodeType } from "@/drawing/NoteNo
 import { NoteLine } from "@/drawing/NoteShapes";
 import { addNote, drawingOf, editNote, fixedLayer, layerOf, removeNote, targetPoint, type NoteKind } from "@/drawing/model";
 import { OUTSIDE, OUTSIDE_PREFIX, OutsideNode, SUB_PREFIX, SubNode, type OutsideNodeType, type SubNodeType } from "@/subflowsheets/SubNode";
+import { BLOCK_TYPE, blockOf, blocks as savedBlocks, insertBlock, saveBlock } from "@/subflowsheets/blocks";
 import { SubPanel } from "@/subflowsheets/SubPanel";
 import { SUB_WIDTH, dissolveSub, editSub, makeSub, pathTo, portTop, portsOf, sheetFor, sheetView, subHeight, subOf, unitsInside, type SheetEnd } from "@/subflowsheets/model";
 import { PidPanel } from "@/pid/PidPanel";
@@ -440,12 +441,27 @@ function FlowsheetEditor() {
     [dispatch, doc.units, flow, snap, sheet],
   );
 
+  /** From the palette: a unit, or a saved block (T276). */
+  const addTile = (type: string, position?: { x: number; y: number }) => {
+    if (!type.startsWith(BLOCK_TYPE)) return void addUnit(type, position);
+    const block = savedBlocks().find((b) => BLOCK_TYPE + b.id === type)?.doc;
+    const rect = wrapper.current?.getBoundingClientRect();
+    const middle = position ?? (rect ? flow.screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }) : { x: 200, y: 150 });
+    const at = { x: Math.round(middle.x), y: Math.round(middle.y) };
+    while (view.subs.some((s) => Math.abs(s.at.x - at.x) < 150 && Math.abs(s.at.y - at.y) < 110)) at.y += 120;
+    const added = block && insertBlock(doc, block, at, sheet);
+    if (!added) return;
+    dispatch({ type: "insert_block", block, at, sheet });
+    select([], [added.id]);
+  };
+  const [kept, setKept] = useState<{ id: string; ok: boolean } | null>(null);
+  const keep = (id: string) => { const block = blockOf(doc, id); if (block) setKept({ id, ok: saveBlock(block) }); };
   const onDrop = (e: DragEvent) => {
     const unitType = e.dataTransfer.getData(DRAG_TYPE);
     if (!unitType) return;
     e.preventDefault();
     const p = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
-    addUnit(unitType, { x: p.x - 48, y: p.y - 32 });
+    addTile(unitType, { x: p.x - 48, y: p.y - 32 });
   };
 
   const copy = useCallback((ids: string[], subs: string[] = []) => {
@@ -524,6 +540,7 @@ function FlowsheetEditor() {
     show(e, many ? t("sub.chosen", { n: ids.length + subs.length }) : `${id} · ${sub.name}`, [
       ...(many ? [] : [
         { label: t("sub.open"), icon: FolderOpen, keys: t("menu.double_click"), onSelect: () => enter(id) },
+        { label: t("sub.keep"), icon: BookmarkPlus, onSelect: () => keep(id) },
         { label: t("sub.dissolve"), icon: Ungroup, disabled: readOnly || fixed.equipment, onSelect: () => dissolve(id) },
       ]),
       { label: t("sub.make"), icon: Group, disabled: readOnly || fixed.equipment, onSelect: () => makeBlock(ids, subs) },
@@ -906,10 +923,10 @@ function FlowsheetEditor() {
         {layersOpen ? <div className="side-dock flex w-[var(--opd-sidepanel-w)] shrink-0 flex-col bg-surface">
           <DrawingPanel selection={selection} picked={noted} onPick={pickNote} onAdd={(kind) => createNote(kind)} onClose={() => setLayersOpen(false)} />
         </div> : !selection && !group.length && blocks.length === 1 && subOf(doc, blocks[0]) ? <div className="side-dock flex w-[var(--opd-sidepanel-w)] shrink-0 flex-col bg-surface">
-          <SubPanel sub={subOf(doc, blocks[0])!} readOnly={readOnly || fixed.equipment} onOpen={() => enter(blocks[0])} onDissolve={() => dissolve(blocks[0])} />
+          <SubPanel sub={subOf(doc, blocks[0])!} kept={kept?.id === blocks[0] ? kept.ok : undefined} onKeep={() => keep(blocks[0])} readOnly={readOnly || fixed.equipment} onOpen={() => enter(blocks[0])} onDissolve={() => dissolve(blocks[0])} />
         </div> : pidMode ? <div className="side-dock flex w-[var(--opd-sidepanel-w)] shrink-0 flex-col bg-surface">
           <PidPanel selection={selection} picked={picked} onPick={pick} />
-        </div> : <RightPanel tab={tab} onTab={setTab} readOnly={readOnly} onAdd={(type) => { addUnit(type); if (compact) dismiss(); }}>
+        </div> : <RightPanel tab={tab} onTab={setTab} readOnly={readOnly} onAdd={(type) => { addTile(type); if (compact) dismiss(); }}>
           <SidePanel selection={selection} issues={issues} onDeleted={() => { select([]); if (compact) dismiss(); }} />
         </RightPanel>}
       </>}

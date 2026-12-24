@@ -1,6 +1,7 @@
 import { unitDef } from "@/flowsheet/catalog";
 import type { SafetyRecord } from "@/safety/record";
 import { pruneNotes, type DrawingRecord } from "@/drawing/model";
+import { insertBlock } from "@/subflowsheets/blocks";
 import { pruneSubs, putInSheet, type Subflowsheet } from "@/subflowsheets/model";
 import { prunePid, type PidRecord } from "@/pid/model";
 import { pasteUnits, type Clip } from "./clipboard";
@@ -58,6 +59,8 @@ export type FlowsheetAction =
   | { type: "set_drawing"; drawing: DrawingRecord }
   /** Subflowsheets of the drawing (T275); `drawing` too when notes move with them. */
   | { type: "set_subflowsheets"; subflowsheets?: Subflowsheet[]; drawing?: DrawingRecord }
+  /** A saved block (T276) put in as a new subflowsheet. */
+  | { type: "insert_block"; block: Flowsheet; at: { x: number; y: number }; sheet: string | null }
   | { type: "set_options"; id: string; options: Record<string, unknown> }
   | { type: "set_spec"; id: string; name: string; quantity: Quantity | null; exclusive?: string[] }
   | { type: "connect"; from: Endpoint; to: Endpoint }
@@ -219,6 +222,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       const { subflowsheets: _old, ...rest } = doc;
       return { ...rest, ...(action.subflowsheets?.length ? { subflowsheets: action.subflowsheets } : {}), ...(action.drawing ? { drawing: action.drawing } : {}) };
     }
+    case "insert_block":
+      return insertBlock(doc, action.block, action.at, action.sheet)?.doc ?? doc;
     case "add_unit": {
       const def = unitDef(action.unitType);
       if (!def) return doc;

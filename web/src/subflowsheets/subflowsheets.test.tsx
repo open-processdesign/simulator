@@ -10,6 +10,7 @@ import { runInput } from "@/state/RunProvider";
 import { retag } from "@/state/tags";
 import { DEFAULT_WORKSPACE, setWorkspace } from "@/state/workspace";
 import { renderWithApp } from "@/test/render";
+import { BLOCKS_KEY, asBlock, blockOf, blocks } from "./blocks";
 import { dissolveSub, freePorts, makeSub, pathTo, portsOf, pruneSubs, sheetFor, sheetView, subOf } from "./model";
 
 const at = (id: string, x: number) => [id, { x, y: 100 }];
@@ -68,6 +69,43 @@ describe("subflowsheets (T275)", () => {
     expect(copied).toMatchObject({ ids: [], subs: ["SUB-3"] });
     expect(copied.doc.subflowsheets!.slice(2)).toMatchObject([{ id: "SUB-3", units: ["H-2"] }, { id: "SUB-4", parent: "SUB-3", units: ["F-2", "P-2"] }]);
     expect(copied.doc.streams).toHaveLength(6);
+  });
+});
+
+describe("saved blocks (T276)", () => {
+  const water = { id: "water", name: "water", cas: "7732-18-5" }, salt = { id: "own", name: "own" };
+  const feed = { ...nested(), components: [{ ...water, id: "h2o" }, salt, { id: "unused", name: "unused", cas: "1-1-1" }],
+    streams: doc.streams.map((s) => (s.id === "S3" ? { ...s, state: { mole_fractions: { h2o: 0.5, own: 0.5 } } } : s)) };
+
+  it("keeps the units, the components they name and the boundary", () => {
+    const block = blockOf(feed, "SUB-1")!;
+    expect(block.units.map((u) => u.id)).toEqual(["H-1", "F-1", "P-1"]);
+    expect(block.components.map((c) => c.id)).toEqual(["h2o", "own"]);
+    expect(asBlock(block)).toEqual(block);
+    expect(asBlock(doc)!.subflowsheets).toMatchObject([{ name: "Nested", units: doc.units.map((u) => u.id) }]);
+    expect(asBlock(emptyFlowsheet("x"))).toBeNull();
+  });
+
+  it("goes into another process with its components matched by CAS number", () => {
+    const other: Flowsheet = { ...emptyFlowsheet("Other"), components: [water, { id: "own", name: "another" }], units: [{ id: "F-1", type: "flash" }] };
+    const next = flowsheetReducer(other, { type: "insert_block", block: blockOf(feed, "SUB-1")!, at: { x: 5, y: 6 }, sheet: null });
+    expect(next.components.map((c) => c.id)).toEqual(["water", "own", "own_2"]);
+    expect(next.units.map((u) => u.id)).toEqual(["F-1", "H-1", "F-2", "P-1"]);
+    expect(next.streams.find((s) => s.state)!.state!.mole_fractions).toEqual({ water: 0.5, own_2: 0.5 });
+    expect(next.subflowsheets).toMatchObject([{ id: "SUB-1", at: { x: 5, y: 6 } }, { id: "SUB-2", parent: "SUB-1" }]);
+  });
+
+  it("is saved from its pane and added again from the palette", async () => {
+    localStorage.removeItem(BLOCKS_KEY);
+    setWorkspace(DEFAULT_WORKSPACE); setCanvas({ sheet: null }); window.location.hash = "/flowsheet"; await i18n.changeLanguage("en");
+    renderWithApp(<App />, nested());
+    fireEvent.click(await waitFor(() => { const n = document.querySelector('.react-flow__node[data-id="sub:SUB-1"]'); expect(n).not.toBeNull(); return n!; }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save as a reusable block" }));
+    expect(await screen.findByText(/is in the palette under My blocks/)).toBeInTheDocument();
+    expect(blocks().map((b) => b.name)).toEqual(["Section 1"]);
+    fireEvent.click(document.querySelector(".react-flow__pane")!);
+    fireEvent.click(await screen.findByTitle("Add Section 1"));
+    await waitFor(() => expect(document.querySelector('.react-flow__node[data-id="sub:SUB-3"]')).not.toBeNull());
   });
 });
 

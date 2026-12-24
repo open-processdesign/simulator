@@ -23,6 +23,12 @@ CORRECTED: dict[str, str] = {
                  "0.1.0/steam-vaporizer-zones.opd.json", "0.1.0/toluene-cooler-shell-and-tube.opd.json",
                  "2026-12-24/ethanol-extractive-distillation.opd.json")}
 
+#: Quantities that a correction changed while everything else stays: D662, effect of pressure on density and viscosity of streams
+#: (density of compressed liquids up to 0.7 %, viscosity of gases under pressure up to 15 %).
+TRANSPORT: dict[str, frozenset[str]] = {
+    name: frozenset({"density", "volumetric_flow", "viscosity"})
+    for name in ("2026-12-24/cumene-unit-800-validation.opd.json", "2026-12-24/hda-chemcad-validation.opd.json")}
+
 #: Smallest size to which a difference is compared: noise around zero is not a changed result.
 FLOOR = {"W": 1.0, "Pa": 1.0, "K": 1.0, "mol/s": 1e-6}
 
@@ -59,6 +65,8 @@ def test_same_result(kept):
     for part in ("streams", "units"):
         for item, values in record[part].items():
             for quantity, then in values.items():
+                if part == "streams" and quantity in TRANSPORT.get(key, ()):
+                    continue
                 now = results[part][item].get(quantity)
                 if quantity == "mole_fractions":
                     pairs = [(f"{quantity}.{c}", x, now[c], 1e-6) for c, x in then.items()]

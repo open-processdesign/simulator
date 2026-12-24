@@ -51,6 +51,19 @@ export interface OwnComponentRow {
 export type Calculation =
   | "diagram"
   | "simultaneous"
+  | "sankey"
+  | "kinetic_regression"
+  | "steam_network"
+  | "optimise_steam_network"
+  | "waste"
+  | "emissions"
+  | "packed_bed"
+  | "fluidised_bed"
+  | "trickle_bed"
+  | "reactive_distillation"
+  | "agitator"
+  | "exchanger_network"
+  | "pareto"
   | "price_records"
   | "plant_data"
   | "compressor_map"
@@ -161,6 +174,18 @@ export interface SafetyItem {
   action_id?: string; due_date?: string; node?: { kind: string; id: string }; variable?: string; state?: AlarmState;
 }
 
+/** Sankey graph (T260) in kg/s or W; a null residual belongs to a reactor in component mode. */
+export type SankeyNode = { id: string; label: string; kind: "feed" | "product" | "unit" | "utility"; external: number; generation: number | null; throughput: number;
+  residual: number | null; relative_residual: number | null };
+export type SankeyLink = { source: string; target: string; kind: "stream" | "heat" | "work"; id: string; value: number; label: string };
+
+/** One exchanger, heater (no hot stream) or cooler (no cold stream) of a network (T253); SI. */
+export type NetworkMatch = { hot: string | null; cold: string | null; duty: number; hot_in: number; hot_out: number; cold_in: number; cold_out: number;
+  hot_fraction: number | null; cold_fraction: number | null; area: number | null; region: number };
+
+/** Pareto front of two or three goals (T294). */
+export type ParetoPoint = { variables: Quantity[]; objectives: Quantity[] };
+
 export type GreenFate = "product" | "waste" | "water" | "recovered" | "exclude";
 
 /** Water targets in kg/s and mass fractions (T256); a null target cannot be reached. */
@@ -222,6 +247,22 @@ export interface AnalysisResult {
   surfaces?: { group: string; surface: string; low: number | null; high: number | null; mean: number | null }[];
   fittings?: { method: "2K" | "3K"; name: string }[];
   methods?: string[];
+  /** Sankey diagram: the links between `nodes`, the basis and the relative limit of an open balance. */
+  links?: SankeyLink[];
+  mode?: "mass" | "component" | "energy";
+  limit?: number;
+  /** Exchanger network with the least utilities (T253); duties in W, temperatures in K. */
+  matches?: NetworkMatch[];
+  targets?: { heating: number; cooling: number; pinches: { hot: number; cold: number }[] };
+  units?: number;
+  minimum_pairs?: number;
+  /** Pareto front (T294); `knee` is the point nearest the ideal one. */
+  objectives?: { objective: StudyVariable; goal: "minimize" | "maximize" }[];
+  variables?: StudyVariable[];
+  points?: ParetoPoint[];
+  knee?: ParetoPoint | null;
+  solutions?: number;
+  limit_reached?: boolean;
   /** Recycles and design targets solved as one system (T286A, T289). */
   simultaneous?: { method: "newton" | "homotopy" | null; history: { iteration: number; residual: number; homotopy: number }[];
     adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[] };
@@ -383,6 +424,19 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       compressor_map: runtime.compressor_map_json as (doc: string, request: string) => string,
       plant_data: runtime.plant_data_json as (doc: string, request: string) => string,
       price_records: runtime.price_records_json as (doc: string, request: string) => string,
+      packed_bed: runtime.packed_bed_json as (request: string) => string,
+      fluidised_bed: runtime.fluidised_bed_json as (request: string) => string,
+      trickle_bed: runtime.trickle_bed_json as (request: string) => string,
+      reactive_distillation: runtime.reactive_distillation_json as (request: string) => string,
+      agitator: runtime.agitator_json as (request: string) => string,
+      kinetic_regression: runtime.kinetic_regression_json as (request: string) => string,
+      steam_network: runtime.steam_network_json as (request: string) => string,
+      optimise_steam_network: runtime.optimise_steam_network_json as (request: string) => string,
+      waste: runtime.waste_json as (doc: string, request: string) => string,
+      emissions: runtime.emissions_json as (doc: string, request: string) => string,
+      sankey: runtime.sankey_json as (doc: string, request: string) => string,
+      exchanger_network: runtime.exchanger_network_json as (doc: string, request: string) => string,
+      pareto: runtime.pareto_json as (doc: string, request: string) => string,
       simultaneous: runtime.simultaneous_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
       rate_column: runtime.rate_column_json as (doc: string, request: string) => string,
@@ -445,7 +499,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void): AnalysisResult {
       const body = JSON.stringify(request);
       if (name === "dynamics" && onPartial) return JSON.parse(api.dynamics(JSON.stringify(doc), body, (text) => onPartial(JSON.parse(text) as PartialResult))) as AnalysisResult;
-      return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" || name === "vacuum" || name === "water_pinch" || name === "catalyst_life" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" || name === "vacuum" || name === "water_pinch" || name === "packed_bed" || name === "fluidised_bed" || name === "trickle_bed" || name === "reactive_distillation" || name === "agitator" || name === "kinetic_regression" || name === "steam_network" || name === "optimise_steam_network" || name === "catalyst_life" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {
       return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];

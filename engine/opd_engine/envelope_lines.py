@@ -69,7 +69,9 @@ def _quality(th, z, q, start):
             T, P = np.exp(u[n:]).tolist()
             points.append({"temperature": T, "pressure": P, "liquid": x.tolist(), "vapor": y.tolist(),
                            "residual": error})
-            if separation < 0.006:
+            # Closer in, both phases are so alike that a residual of 1e-7 lets the temperature drift
+            # by tenths of a kelvin, differently on every processor.
+            if separation < 0.03:
                 reason = "near_critical"
                 break
             if P > 2e8 or T < 0.3 * min(th.constants.Tcs):

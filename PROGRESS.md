@@ -1642,6 +1642,16 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - PR: agent/T286-T289-simultaneous-solver.
 - Next / blockers: open the unit models (rest of T286), first flash, mixer and heater, with derivatives from `autodiff.py`; take linked inputs and formulas into the system.
 
+## 2026-12-24 — Claude — runtime functions for the new engine modules
+
+- Done: `runtime.py` has a function for each new module without one: `sankey`, `exchanger_network`, `pareto`, `kinetic_regression`, `waste`, `emissions`, `sds_links`, `ghs`, `compatibility`, `packed_bed`, `fluidised_bed`, `trickle_bed`, `reactive_distillation`, `steam_network`, `optimise_steam_network`, `agitator` and `parallel` (each with `_json` at the end). An example request and answer for each is in `docs/engine-requests.md`.
+- Tests: `engine/tests/test_runtime_modules.py` sends every example, and an empty request, through JSON.
+- Next: the screens. The `target` of an issue names the module, not a unit. `pareto` can take long, since it solves the flowsheet up to `max_solutions` times (500 by default). `parallel` runs one case after another in the browser. GERG-2008, PRSV, the envelope lines and the solid-liquid equilibrium follow after their pull requests are merged.
+
+- Done: `runtime.py` has a function for each new module without one: `sankey`, `exchanger_network`, `pareto`, `kinetic_regression`, `waste`, `emissions`, `sds_links`, `ghs`, `compatibility`, `packed_bed`, `fluidised_bed`, `trickle_bed`, `reactive_distillation`, `steam_network`, `optimise_steam_network`, `agitator`, `parallel`, `solid_liquid`, `envelope_lines`, `prsv` and `gerg2008` (each with `_json` at the end). An example request and answer for each is in `docs/engine-requests.md`.
+- Tests: `engine/tests/test_runtime_modules.py` sends every example, and an empty request, through JSON.
+- Next: the screens. The `target` of an issue names the module, not a unit. `pareto` can take long, since it solves the flowsheet up to `max_solutions` times (500 by default). `parallel` runs one case after another in the browser.
+
 ## 2026-12-24 — Claude — T239
 
 - Done: live curves and the step reached in the Dynamic flowsheet tool; progress events from the engine through the worker (`partial` messages, D245).
@@ -1679,6 +1689,28 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Done: the *Water pinch* and *Green metrics* tools use `water.py` and `green_metrics.py`; `water_pinch.py`, `green.py` and their tests are deleted (D204). Water pinch takes fixed sources, sinks and a regeneration. The repeated bullets of the user guides are joined.
 - Tests: `test_water.py`, `test_green_metrics.py`, `waterPinch.test.tsx`, `green.test.tsx`; both tools run in Chromium with the real engine.
 - Next / blockers: none.
+
+## 2026-12-24 — Claude — T253, T260, T294 (interface)
+
+- Done: three Analysis tools for engine modules of the PC session. *Sankey diagram*: mass, one component or energy, recycles drawn below, balance of every unit. *Heat exchanger network*: streams from a table or the solved flowsheet, grid diagram and exchanger list. *Several goals (Pareto)*: two or three goals, front, balanced point and CSV.
+- Fixed: the last point of an envelope line (`envelope_lines.py`) could be 0.2 K off the critical point, depending on the processor, which failed a test on CI. The trace now stops a little earlier.
+- The layouts are our own short code (`sankey.ts`, `networkGrid.ts`), no new library.
+- Tests: `web/src/analysis/newScreens.test.tsx`; all three run in Chromium with the real engine.
+- Next / blockers: a Pareto run cannot be stopped; it takes up to the given number of flowsheet runs. The other functions of `docs/engine-requests.md` have no screen yet.
+
+## 2026-12-24 — Claude — T214, T224, T225, T226, T227 (interface)
+
+- done: five Analysis tools in a new section "Reactors": packed bed, fluidised bed, trickle bed, reactive distillation and agitator (`ReactorTools.tsx`). Catalyst life moved there from "Batch".
+- limits of the screens: the packed bed takes one reaction (the engine takes several); reactive distillation takes one reaction with one equilibrium constant for a run of stages; the agitator picks from fixed motor sizes from 0.37 to 315 kW.
+- checked: each tool in Chromium with the real engine and its starting values; `reactors.test.tsx`.
+- next: screens for the steam network, kinetic fit, waste and emissions.
+
+## 2026-12-24 — Claude — T254, T255, T268, T269, T293 (interface)
+
+- done: Analysis tools for the steam network (balance and lowest cost), kinetic fit, waste streams and emissions. `EditTable.tsx` (rows with a name, numbers and choices) and `fields.tsx` are shared by the new tools.
+- limits of the screens: the steam network has no vents, flash drums or lower flow limits; the kinetic fit takes one irreversible power law and SI units; the emission factors of the engine (`factors`) have no input.
+- checked: each tool in Chromium with the real engine (flash drum example); `steamReleases.test.tsx`, `kineticData.test.ts`.
+- next: screens for chemical safety records, solid-liquid equilibrium, envelope lines, PRSV and GERG-2008.
 
 ## 2026-12-24 — Claude — hand-over
 

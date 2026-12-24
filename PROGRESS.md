@@ -1698,6 +1698,13 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: `web/src/analysis/newScreens.test.tsx`; all three run in Chromium with the real engine.
 - Next / blockers: a Pareto run cannot be stopped; it takes up to the given number of flowsheet runs. The other functions of `docs/engine-requests.md` have no screen yet.
 
+## 2026-12-24 — Claude — T214, T224, T225, T226, T227 (interface)
+
+- done: five Analysis tools in a new section "Reactors": packed bed, fluidised bed, trickle bed, reactive distillation and agitator (`ReactorTools.tsx`). Catalyst life moved there from "Batch".
+- limits of the screens: the packed bed takes one reaction (the engine takes several); reactive distillation takes one reaction with one equilibrium constant for a run of stages; the agitator picks from fixed motor sizes from 0.37 to 315 kW.
+- checked: each tool in Chromium with the real engine and its starting values; `reactors.test.tsx`.
+- next: screens for the steam network, kinetic fit, waste and emissions.
+
 ## 2026-12-24 — Claude — hand-over
 
 The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.

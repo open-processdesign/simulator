@@ -56,6 +56,7 @@ import { Simultaneous } from "./Simultaneous";
 import { ProfileComparison } from "./ProfileComparison";
 import { ExchangerNetwork } from "./ExchangerNetwork";
 import { ParetoTool } from "./ParetoTool";
+import { Agitator, FluidisedBed, PackedBed, ReactiveDistillation, TrickleBed } from "./ReactorTools";
 import { SankeyTool } from "./SankeyTool";
 import { TagTool } from "./TagTool";
 
@@ -64,7 +65,8 @@ export const GROUPS = [
   { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, assay: AssayTool, diffusion: DiffusionTool } },
   { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, pipeline: PipeLine, pump: PumpCurve, network: PipeNetwork, economic_pipe: EconomicDiameter, plate: PlateExchanger, cooling_tower: CoolingTower, vessel: PressureVessel, shell_tube: ShellTube, vacuum: VacuumTool, tags: TagTool, compressor_map: CompressorMap } },
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
-  { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation, catalyst_life: CatalystLife } },
+  { key: "reactors", tools: { packed_bed: PackedBed, fluidised_bed: FluidisedBed, trickle_bed: TrickleBed, reactive_distillation: ReactiveDistillation, catalyst_life: CatalystLife, agitator: Agitator } },
+  { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, pareto: ParetoTool, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions, profiles: ProfileComparison, simultaneous: Simultaneous } },
   { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, sankey: SankeyTool, exchanger_network: ExchangerNetwork, exergy: ExergyTool, green: GreenMetrics, water_pinch: WaterPinch, price_records: PriceRecords } },

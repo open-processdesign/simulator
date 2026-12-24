@@ -313,7 +313,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T211 | Detailed tray geometry. Flooding, weeping, pressure drop and downcomer backup exist (T156). | T156 | done (Claude; D157) |
 | T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | todo (ChatGPT) |
 | T213 | Rate-based distillation and absorption. | T159J2 | linked |
-| T214 | Agitator power and motor sizing. | – | done (engine; 2026-12-24) |
+| T214 | Agitator power and motor sizing. | – | done (ChatGPT, Claude; engine and screen, 2026-12-24) |
 | T215 | Vacuum systems and ejector performance. Steam jet ejectors left out: they need vendor or HEI performance data. | – | done (Claude; D211) |
 | T216 | Cooling tower heat and water balances. | – | done (Claude; D152) |
 | T217 | Multiple-effect evaporators, one to ten effects, forward or backward feed. Vapour recompression would be a new task. | T157 | done |
@@ -328,10 +328,10 @@ The maintainer put the model comparison before the Validation Center in his list
 | T221 | Langmuir–Hinshelwood rate laws (done in T148). What is left, benchmark parameter sets, is part of T220. | T148 | done |
 | T222 | Eley–Rideal kinetics with unit checks. | T148 | done (engine; 2026-12-24) |
 | T223 | Catalyst activity decay over time. Decay laws only; catalyst data stay with T298. | T298 | done (Claude; D215) |
-| T224 | Detailed packed-bed model including pressure loss and heat transfer. | – | done (engine; 2026-12-24) |
-| T225 | Fluidised-bed reactor model. | – | done (engine; 2026-12-24) |
-| T226 | Trickle-bed reactor with phase transfer. | – | done (engine; 2026-12-24) |
-| T227 | Reactive distillation with coupled phase and reaction equilibrium. | T115 | done (engine; 2026-12-24) |
+| T224 | Detailed packed-bed model including pressure loss and heat transfer. | – | done (ChatGPT, Claude; engine and screen, 2026-12-24) |
+| T225 | Fluidised-bed reactor model. | – | done (ChatGPT, Claude; engine and screen, 2026-12-24) |
+| T226 | Trickle-bed reactor with phase transfer. | – | done (ChatGPT, Claude; engine and screen, 2026-12-24) |
+| T227 | Reactive distillation with coupled phase and reaction equilibrium. | T115 | done (ChatGPT, Claude; engine and screen, 2026-12-24) |
 | T228 | Compare axial profiles across runs. Profiles of one PFR run exist (T17). | T17 | done (2026-12-23) |
 | T229 | Catalyst replacement and lifetime economics. | T223 | done (Claude; D215) |
 

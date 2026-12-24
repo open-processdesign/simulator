@@ -2368,6 +2368,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found: against CHEMCAD the hydrogen dissolved in the light ends of the HDA plant is up to 72 % off, a trace flow; temperatures are within 1 K for 21 of 22 streams, enthalpy changes within 0.2 %.
 - next / blockers: T546, T543. The weekly run needs no secret and no new permission.
 
+## 2026-12-24 · T543, T546 · Claude (test infrastructure)
+- done: the coverage of the campaign in the Validation Center, by category and calculation, and `docs/VALIDATION_REPORT.md`, both from one recorded run of `main` (468bf1b): 5,967 tests passed, 15 skipped; 3,029 of 3,900 planned cases passed, by 2,471 distinct tests.
+- open, named in the report: 809 planned cases without a test, 32 that wait for an independent expert (T492, T495, T500, T501), 168 of 1,186 published values outside their limits with a stated cause.
+- next / blockers: T1033; renew the report for the next release (`docs/VALIDATION_CAMPAIGN.md`).
+
 ## 2026-12-24 · T519, T347, T351, T1014 · Claude
 - done: the simultaneous solver takes solids (mass of every size class) and salt solutions (water, dissolved salt, crystals) as unknowns, with design targets. PITZER flowsheets can hold mixers, splitters, filters, heaters and recycles, NaCl and KCl together, and give heat duties.
 - found and fixed: the size classes that a design input moves; round-off in the vapour share of a stream; solids of units with a method of their own in the simultaneous solver.

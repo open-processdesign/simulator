@@ -18,6 +18,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 from .adapter import Issue, Severity, Target
+from .migrate import upgrade
 
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
@@ -485,11 +486,11 @@ class Flowsheet(_Strict):
 
 def load(source: str | Path | dict[str, Any]) -> Flowsheet:
     """Parse a flowsheet from a dict, a JSON string, or a path to a .opd.json file."""
-    if isinstance(source, dict):
-        return Flowsheet.model_validate(source)
     if isinstance(source, Path) or (isinstance(source, str) and source.endswith(".json")):
-        return Flowsheet.model_validate(json.loads(Path(source).read_text(encoding="utf-8")))
-    return Flowsheet.model_validate_json(source)
+        source = Path(source).read_text(encoding="utf-8")
+    if isinstance(source, dict):
+        return Flowsheet.model_validate(upgrade(source))
+    return Flowsheet.model_validate(upgrade(json.loads(source)))
 
 
 def _duplicates(ids: list[str]) -> set[str]:

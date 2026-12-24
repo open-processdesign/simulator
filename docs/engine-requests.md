@@ -269,3 +269,38 @@ catalogue entry. Source fields are omitted and floating-point values are rounded
 {}
 {"ok": true, "records": [{"id": "ir_alumina", "catalyst": "Ir/Al2O3", "reaction": "carbon_tetrachloride_hydrodechlorination", "form": "cylinders", "particle_diameter": 0.003, "particle_density": null, "true_density": 4800, "bulk_density": 1300, "voidage": 0.73, "particle_porosity": 0.0522, "bet_surface_area": 90000, "active_mass_fraction": 0.3, "conditions": {"pressure": "atmospheric", "validity": {"temperature": [353.15, 433.15], "hydrogen_feed_ratio": [2, 10], "residence_time": [0.2, 0.8]}}, "within_reported_range": true, "reactor_inputs": {"packed_bed": {"catalyst_density": 1300, "voidage": 0.73, "particle_diameter": 0.003}, "trickle_bed": {"catalyst_density": 1300}}}], "issues": []}
 ```
+
+`solubility_data_json(request)`
+
+```json
+{"solvent": "71-43-2", "temperature": 298}
+{"ok": true, "records": [{"solute": {"cas": "91-20-3", "name": "naphthalene"}, "solvent": {"cas": "71-43-2", "name": "benzene"}, "kind": "regression", "temperature_range": [298.0, 313.0], "points": [{"temperature": 298, "mole_fraction": 0.29585179450259047}]}], "issues": []}
+```
+
+`corrosion_json(request)`
+
+```json
+{"grade": "SAF 2304", "mass_fraction": 0.1, "temperature": 353.15}
+{"ok": true, "records": [{"grade": "SAF 2304", "mass_fraction": 0.1, "temperature": 353.15, "solute": "H2SO4", "solvent": "H2O", "aeration": "near_air_saturation", "class": 2, "rate_mm_per_year": [1.0, null]}], "issues": []}
+```
+
+`pump_catalog_json(request)`
+
+```json
+{}
+{"ok": true, "records": [{"id": "water-example-2900", "licence": "Published numerical facts only. No vendor licence or certification.", "kind": "illustrative", "fluid": "water", "speed_rpm": 2900, "units": {"flow": "m3/s", "head": "m", "efficiency": "1", "npsh": "m"}, "flow_range": [0.002777777777777778, 0.016666666666666666], "curve": [{"flow": 0.002777777777777778, "head": 41.5, "efficiency": 0.3, "npsh": 1.6}, {"flow": 0.005555555555555556, "head": 40.2, "efficiency": 0.51, "npsh": 1.8}, {"flow": 0.008333333333333333, "head": 38.0, "efficiency": 0.64, "npsh": 2.2}, {"flow": 0.011111111111111112, "head": 34.8, "efficiency": 0.68, "npsh": 2.8}, {"flow": 0.013888888888888888, "head": 30.8, "efficiency": 0.64, "npsh": 3.5}, {"flow": 0.016666666666666666, "head": 25.8, "efficiency": 0.51, "npsh": 4.4}]}], "issues": []}
+```
+
+`compressor_catalog_json(request)`
+
+```json
+{}
+{"ok": true, "records": [{"id": "ecalc-advanced", "attribution": "Equinor eCalc", "licence": "LGPL-3.0", "licence_url": "https://github.com/equinor/ecalc/blob/854880c833f6fdcd60e0ed34b465dff52d68b54c/LICENSE", "kind": "illustrative", "limits": "chart_endpoints_only", "units": {"flow": "m3/s", "head": "J/kg", "speed": "rpm", "efficiency": "1"}, "speed_range": [7500, 10500], "lines": [{"speed": 7500, "points": [{"flow": 0.8333333333333334, "head": 83356.525, "efficiency": 0.72}, {"flow": 0.9722222222222222, "head": 78453.2, "efficiency": 0.75}, {"flow": 1.1111111111111112, "head": 73549.875, "efficiency": 0.74}, {"flow": 1.25, "head": 63743.225, "efficiency": 0.7}]}, {"speed": 10500, "points": [{"flow": 1.1388888888888888, "head": 161809.72499999998, "efficiency": 0.72}, {"flow": 1.2777777777777777, "head": 156906.4, "efficiency": 0.73}, {"flow": 1.3888888888888888, "head": 152003.07499999998, "efficiency": 0.74}, {"flow": 1.5277777777777777, "head": 142196.425, "efficiency": 0.74}, {"flow": 1.6666666666666667, "head": 132389.775, "efficiency": 0.72}, {"flow": 1.8055555555555556, "head": 117679.79999999999, "efficiency": 0.7}]}]}], "issues": []}
+```
+
+`tool_json("methane_hydrate", "null", request)`, columns shortened
+
+```json
+{"temperature": 278.15, "pressure": 6000000.0}
+{"ok": true, "values": {"hydrate_pressure": {"value": 4320000.000000001, "unit": "Pa"}, "hydrate_temperature": {"value": 281.58531224590917, "unit": "K"}, "margin": {"value": -3.435312245909188, "unit": "K"}}, "issues": [{"severity": "warning", "code": "hydrate_stable", "message_key": "issues.hydrate_stable", "target": null, "params": {"target": ""}}], "columns": {"temperature": {"unit": "K", "values": [273.15, 273.65]}, "boundary": {"unit": "Pa", "values": [2630000.0, 2766068.7512420826]}}}
+```

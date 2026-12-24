@@ -73,6 +73,16 @@
     "value": ["Value", "Değer"]
   },
   "analysis": {
+    "methane_hydrate": {
+      "title": ["Methane hydrate", "Metan hidratı"],
+      "intro": ["Where solid methane hydrate forms from methane gas and liquid water, for example in a wet gas line.", "Metan gazı ve sıvı sudan katı metan hidratının oluştuğu bölge; örneğin ıslak bir gaz hattında."],
+      "hydrate_pressure": ["Hydrate pressure at this temperature", "Bu sıcaklıkta hidrat basıncı"],
+      "hydrate_temperature": ["Hydrate temperature at this pressure", "Bu basınçta hidrat sıcaklığı"],
+      "margin": ["Distance from the hydrate temperature", "Hidrat sıcaklığına uzaklık"],
+      "boundary": ["Hydrate boundary", "Hidrat sınırı"],
+      "help": ["Enter a temperature, a pressure or both. The data cover 0 to 20 °C and 26.3 to 230.8 bar.", "Bir sıcaklık, bir basınç ya da ikisini birden girin. Veriler 0 ile 20 °C ve 26,3 ile 230,8 bar arasını kapsar."],
+      "note": ["Above the curve hydrate is stable. Five measured points for pure methane and pure water, joined with ln P linear in 1/T (\"Measurement of methane solubility in pure water in equilibrium with hydrate\", Marine Chemistry). Other gases, salts, alcohols and glycols move the curve; how fast hydrate forms is not covered.", "Eğrinin üstünde hidrat kararlıdır. Saf metan ve saf su için ölçülmüş beş nokta, ln P ile 1/T doğrusal alınarak birleştirilmiştir (\"Measurement of methane solubility in pure water in equilibrium with hydrate\", Marine Chemistry). Başka gazlar, tuzlar, alkoller ve glikoller eğriyi kaydırır; hidratın ne hızla oluştuğu kapsam dışıdır."]
+    },
     "polymer_solution": {
       "title": ["Polymer in a solvent (Flory–Huggins)", "Çözücüde polimer (Flory–Huggins)"],
       "intro": ["Solvent activity, osmotic pressure and the two liquids that form when the solvent is poor.", "Çözücü aktifliği, osmotik basınç ve çözücü zayıfsa oluşan iki sıvı."],
@@ -928,6 +938,8 @@
     "stage_column_dry": ["Stage {{stage}} runs dry: only one phase leaves it. Raise the reflux or the boil-up, or change the feeds.", "{{stage}}. kademe kuruyor: yalnızca tek faz çıkıyor. Geri akışı ya da buhar oranını artırın veya beslemeleri değiştirin."],
     "rate_transfer_range": ["Stage {{stage}}: the mass transfer equations give no value at this load. Change the diameter so that the column works between weeping and flooding.", "{{stage}}. kademe: bu yükte kütle aktarımı denklemleri değer vermiyor. Çapı, kolon akıtma ile taşma arasında çalışacak biçimde değiştirin."],
     "stage_column_flooded": ["Stage {{stage}} floods, so its pressure drop cannot be calculated. Use a larger diameter.", "{{stage}}. kademe taşıyor, basınç düşümü hesaplanamıyor. Daha büyük çap kullanın."],
+    "hydrate_stable": ["Hydrate is stable here: a wet methane line can plug at this temperature and pressure.", "Hidrat burada kararlıdır: ıslak bir metan hattı bu sıcaklık ve basınçta tıkanabilir."],
+    "hydrate_free": ["No hydrate of pure methane at this temperature and pressure.", "Bu sıcaklık ve basınçta saf metan hidratı oluşmaz."],
     "polymer_short_chain": ["The polymer is smaller than one solvent molecule (r = {{chain_length}}). Check the molar mass, the density and the molar volume.", "Polimer bir çözücü molekülünden küçük (r = {{chain_length}}). Mol kütlesini, yoğunluğu ve molar hacmi kontrol edin."],
     "polymer_two_liquids": ["This mixture separates into two liquids. The activity and the osmotic pressure are those of the single liquid before it separates.", "Bu karışım iki sıvıya ayrılır. Aktiflik ve osmotik basınç, ayrılmadan önceki tek sıvınındır."],
     "solve_first": ["Choose a solved unit or stream: run the flowsheet first.", "Çözülmüş bir ünite ya da akım seçin: önce akış şemasını çalıştırın."],

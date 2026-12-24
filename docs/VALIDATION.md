@@ -921,6 +921,7 @@ Six cases are in the Validation Center, the rest in the tests. Nothing was fitte
 | Carbonate buffer, 0 to 50 °C | IUPAC 2002 | pH 0.012 to 0.021 too low |
 
 - **Second calculation.** Peng–Robinson and Soave (density, fugacity, departure enthalpy) and NRTL, Wilson and UNIQUAC are written out again in the test from their papers; the engine agrees within 1e-4 for the equations of state and 1e-8 in ln γ. Gibbs–Duhem and Gibbs–Helmholtz hold for these and for both UNIFAC methods.
+- **Diffusion (T575 to T578; `engine/tests/test_val_diffusion.py`).** Fuller from 200 to 1500 K and 0.1 to 1000 kPa, Chapman–Enskog over the same range, Wilke–Chang and Vignes from 275 to 350 K agree with the equations written out again; the two gas equations agree within 12 % for nitrogen and carbon dioxide.
 - **Fixed (T1293).** In a flash of carbon dioxide and water above about 10 MPa the dense gas was taken for a second liquid and vanished from the outlets, with only a balance warning. Two real liquids now leave together with a warning. PSRK also finds the pressure at a given temperature and vapour fraction.
 - **Known gap (T1294).** A flash drum calculates one liquid. For hexane and water it boils at 309 K instead of 335 K. It now says so; the three-phase flash gives the right state at a given temperature and pressure.
 - **Known gap (T1295).** Bubble pressures of PSRK above the critical point of the mixture (methane or CO₂ with methanol at 300 to 400 K) can be a state that is not in equilibrium.

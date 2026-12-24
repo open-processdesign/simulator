@@ -835,10 +835,10 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T572 | Existing/in-flight calculation test: Pure-component viscosity correlations | T186 | VAL-TH-0317–VAL-TH-0328 (12) | todo (audit existing fixtures first) |
 | T573 | Existing/in-flight calculation test: Supported thermal conductivity and other transport-property correlations | T186 | VAL-TH-0329–VAL-TH-0340 (12) | todo (audit existing fixtures first) |
 | T574 | Existing/in-flight calculation test: Formation enthalpy and Gibbs energy data, reaction reference consistency | T184 | VAL-TH-0341–VAL-TH-0352 (12) | done (Claude Duet): 6 of 12 cases linked |
-| T575 | Existing/in-flight calculation test: Fuller gas binary diffusivity | T198,T309 | VAL-TH-0353–VAL-TH-0364 (12) | todo (5 of 12 cases linked; the rest needs new tests) |
-| T576 | Existing/in-flight calculation test: Chapman-Enskog gas binary diffusivity | T198,T309 | VAL-TH-0365–VAL-TH-0376 (12) | todo (4 of 12 cases linked; the rest needs new tests) |
-| T577 | Existing/in-flight calculation test: Wilke-Chang dilute liquid diffusivity | T198 | VAL-TH-0377–VAL-TH-0388 (12) | todo (2 of 12 cases linked; the rest needs new tests) |
-| T578 | Existing/in-flight calculation test: Vignes liquid-mixture diffusivity | T198 | VAL-TH-0389–VAL-TH-0400 (12) | todo (1 of 12 cases linked; the rest needs new tests) |
+| T575 | Existing/in-flight calculation test: Fuller gas binary diffusivity | T198,T309 | VAL-TH-0353–VAL-TH-0364 (12) | done (Claude Duet): 12 of 12 cases linked |
+| T576 | Existing/in-flight calculation test: Chapman-Enskog gas binary diffusivity | T198,T309 | VAL-TH-0365–VAL-TH-0376 (12) | done (Claude Duet): 10 of 12 cases linked |
+| T577 | Existing/in-flight calculation test: Wilke-Chang dilute liquid diffusivity | T198 | VAL-TH-0377–VAL-TH-0388 (12) | done (Claude Duet): 7 of 12 cases linked |
+| T578 | Existing/in-flight calculation test: Vignes liquid-mixture diffusivity | T198 | VAL-TH-0389–VAL-TH-0400 (12) | done (Claude Duet): 6 of 12 cases linked |
 | T579 | Existing/in-flight calculation test: Sherwood/mass-transfer film correlations by supported geometry | T310 | VAL-TH-0401–VAL-TH-0412 (12) | done (Claude Duet): 10 of 12 cases linked |
 | T580 | Existing/in-flight calculation test: TBP petroleum cut pseudo-component characterization | T121 | VAL-TH-0413–VAL-TH-0424 (12) | done (Claude Duet): 6 of 12 cases linked |
 | T581 | Existing/in-flight calculation test: ASTM D86 petroleum cut pseudo-component characterization | T121 | VAL-TH-0425–VAL-TH-0436 (12) | todo (3 of 12 cases linked; the rest needs new tests) |

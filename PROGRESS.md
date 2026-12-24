@@ -1742,6 +1742,18 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: All 57 schedule and runtime module tests passed, including the JSON runtime case with a solved flowsheet.
 - Next / blockers: screen. No material data is linked yet (T306, T266).
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T306 (first records)
+
+- Done: thermal conductivity of stainless steel 304, 316 and SRM 735 by temperature, with source and specimen condition (D194). All values were compared with the NBS reports.
+- Tests: `test_material_properties.py` covers unit conversion, interpolation, limits, provenance, filters and JSON.
+- Next / blockers: expansion, strength, specific heat and corrosion records (T266) are drafted on `agent/T306-T307-materials-costs` and wait for a comparison with their sources.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T307
+
+- Done: EPA purchase-cost correlations cover packaged Venturis, hoods, elbows and dampers, with published size limits, equipment-specific SI units, Venturi material cost ranges and caller-supplied escalation indices (D195).
+- Tests: `test_cost_correlations.py` covers cost calculations, units, escalation, range warnings, provenance, filters and JSON.
+- Next / blockers: the source leaves design pressure unspecified for these correlations. Further equipment families and installed-cost correlations remain outside this catalogue.
+
 ## 2026-12-24 — Claude — T189, T190, T194, T196 (interface)
 
 - done: Analysis tools for solid–liquid equilibrium, quality lines with the critical locus, natural gas (GERG-2008) and PRSV vapour pressures (`ThermoTools.tsx`). The left margin of `XYChart` now grows with long numbers, which were cut off for pressures in Pa.

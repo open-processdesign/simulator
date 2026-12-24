@@ -1048,7 +1048,8 @@ class ReferenceAdapter:
         return f"opd-reference 0.1 (thermo {thermo.__version__})"
 
     def capabilities(self) -> Capabilities:
-        return Capabilities(unit_types=UNIT_TYPES, thermo_packages=THERMO_PACKAGES,
+        return Capabilities(unit_types=UNIT_TYPES | {"evaporator", "crystallizer"},
+                            thermo_packages=THERMO_PACKAGES | {"PITZER"},
                             supports_recycle=True)
 
     # ------------------------------------------------------------------ validation
@@ -1057,6 +1058,9 @@ class ReferenceAdapter:
         fs, issues = self._parse(doc)
         if fs is None:
             return issues
+        if fs.thermo.package == "PITZER":
+            from .brine import calculate
+            return issues or calculate(fs, *_connections(fs), self.own_units)[1]
         if fs.study is not None:
             try:
                 StudyRunner(doc, fs.study)
@@ -1137,6 +1141,15 @@ class ReferenceAdapter:
     # ------------------------------------------------------------------ simulation
 
     def simulate(self, doc: OPDDocument) -> SimulationResult:
+        if isinstance(doc.get("thermo"), dict) and doc["thermo"].get("package") == "PITZER":
+            from .brine import calculate
+            fs, issues = self._parse(doc)
+            if fs is None or issues:
+                return self._result(doc, False, issues)
+            results, issues = calculate(fs, *_connections(fs), self.own_units)
+            if issues:
+                return self._result(doc, False, issues)
+            return self._result({**copy.deepcopy(doc), "results": results}, True, [])
         if doc.get("study") is None:
             return self._simulate(doc)
         issues = self.validate(doc)

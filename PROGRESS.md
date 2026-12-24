@@ -1901,3 +1901,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Next / blockers: crystalliser, dryer and cyclone need phase and outlet contracts.
 
 ## 2026-12-24 · T187B · ChatGPT · Pitzer brine evaporation and crystallisation on flowsheets
+- Added PITZER with water and NaCl or KCl, feed, evaporator, crystallizer and product. 59 electrolyte and brine tests passed, plus 22 reference tests.
+- Next / blockers: UI, multisalts, recycles and energy duties remain outside this package.

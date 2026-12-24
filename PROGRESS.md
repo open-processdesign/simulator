@@ -2001,6 +2001,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Accessibility: contrast, names, target sizes and keyboard; axe-core in the browser tests (D477).
 - Open: a test with a real screen reader; the engine download.
 
+## 2026-12-24 · T1018, T1030 · Claude (project)
+
+- Weekly workflows for Firefox and WebKit and for packages (D478).
+
 ## 2026-12-24 · T329, T330, T331, T336, T338 · Claude
 - Done: property methods BWRS, TCPR (translated Peng–Robinson) and FLORY, and LKP on the property page; audits of API-SRK and modified SRK (D405); calculator for polymer solutions in Analysis → Mixture (D406).
 - Next: T332 and T339–T345.

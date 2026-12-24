@@ -25,7 +25,7 @@ export function StackedRows({ field, rows, components, label, onChange }: {
       {rows.map((row, k) => {
         const values = row as unknown as Form;
         return (
-          <fieldset key={k} className="flex flex-col gap-2 rounded-sm border border-border p-2.5">
+          <fieldset key={k} className="relative flex flex-col gap-2 rounded-sm border border-border p-2.5">
             <legend className="sr-only">{row.name}</legend>
             <div className="flex items-center justify-between gap-2">
               <input aria-label={`${label("name")} ${k + 1}`} value={row.name} onChange={(e) => edit(k, { name: e.target.value })}

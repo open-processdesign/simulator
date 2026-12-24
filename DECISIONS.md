@@ -1039,6 +1039,14 @@ A planned case in `docs/validation_case_plan.csv` counts only when it names a te
 
 Enthalpies, densities and transport properties of pure fluids for these tests come from the published reference equations of state, read from Wolfram ThermodynamicData and typed into `engine/tests/reference_fluids.py`, because no code of the engine uses them.
 
+## D505 — Dynamic simulation is one differential-algebraic system of inventories (Claude, Duet; T471)
+
+Units that hold material have states (moles, enthalpy or internal energy) and algebraic unknowns (temperature, pressure, phase split). All of them form one index-1 system M y' = f(t, y), solved by our own three-stage Radau IIA method with error control, dense output and events (`inventory/dae.py`; the coefficients are derived in the code from the collocation conditions). SciPy's Radau does not take a singular mass matrix.
+
+Flows are set at the outlets of inventories: a given flow, a valve between two pressures, or an outlet that holds level or pressure. Units without inventory only pass moles and enthalpy on, so a recycle needs at least one inventory and the tool names the loop that has none. The material and energy ledger is integrated with the quadrature of the method and reported as an error, separate from the states.
+
+The start is the converged flowsheet. What the cells of a reactor or exchanger change against it is reported, not adjusted. The older "Dynamic flowsheet" stays for quick studies in which the units respond at once.
+
 ## D611 — Worked examples that disagree with themselves (Claude, Duet; T734 to T769)
 
 When a published example prints a number that its own data do not give (coarse integration, a misprint), the test holds the engine to the exact value, checked by a separate integration or fit, and to the printed value within its error. The docstring and `docs/VALIDATION.md` name the difference. The tolerance is never widened without that second, exact check.

@@ -698,26 +698,26 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T471 | Implement material and energy inventories inside units, not only upstream stream lags. | T159F2, T230 | todo |
-| T472 | Implement dynamic flash vessel with inventory and pressure coupling. | T159F2 | todo |
-| T473 | Implement dynamic separator phase inventories and outlet flows. | T159F2 | todo |
-| T474 | Implement dynamic storage tank mass, level and thermal balance. | T159F2 | todo |
-| T475 | Implement dynamic CSTR species and energy balances. | T159F2, T17 | todo |
-| T476 | Implement dynamic PFR axial inventories and time integration. | T159F2, T17 | todo |
-| T477 | Implement dynamic distillation column with stage holdup and energy balances. | T159F2, T15 | todo |
-| T478 | Implement dynamic heat exchanger with thermal inventories. | T159F2, T20 | todo |
-| T479 | Model dynamic reboiler liquid inventory and duty response. | T159F2 | todo |
-| T480 | Model dynamic condenser vapor/liquid inventory and thermal response. | T159F2 | todo |
-| T481 | Couple dynamic vessel pressure to material/energy inventories and outlet hydraulics. | T159F2 | todo |
-| T482 | Calculate liquid level from inventory, geometry and flow. | T159F2 | todo |
-| T483 | Couple dynamic vapor-liquid equilibrium with instantaneous or finite transfer assumptions as validated. | T159F2, T112 | todo (extend; audit existing implementation) |
-| T484 | Integrate full PID behavior including derivative and anti-windup into dynamic flowsheet. | T231, T240 | todo (extend; audit existing implementation) |
-| T485 | Implement pressure-driven dynamics with coupled network flows and phase balances. | T159F2, T205 | todo |
-| T486 | Add reusable time-delay behavior for process signals/streams as appropriate. | T236 | todo (extend; audit existing implementation) |
-| T487 | Extend dynamic schedules to event-based switches and termination conditions. | T237, T238 | todo (extend; audit existing implementation) |
-| T488 | Implement a consistent differential-algebraic equation solver for dynamic flowsheets. | T286, T159F2 | todo |
-| T489 | Audit stiff numerical integration, error control and event handling against reference solutions. | T159F2 | todo (audit first) |
-| T490 | Initialize dynamic equipment inventories from a converged steady-state solution and validate consistency. | T159F2 | todo (extend; audit existing implementation) |
+| T471 | Implement material and energy inventories inside units, not only upstream stream lags. | T159F2, T230 | done (Claude, 2026-12-24) |
+| T472 | Implement dynamic flash vessel with inventory and pressure coupling. | T159F2 | done (Claude, 2026-12-24) |
+| T473 | Implement dynamic separator phase inventories and outlet flows. | T159F2 | done (Claude, 2026-12-24) |
+| T474 | Implement dynamic storage tank mass, level and thermal balance. | T159F2 | done (Claude, 2026-12-24) |
+| T475 | Implement dynamic CSTR species and energy balances. | T159F2, T17 | done (Claude, 2026-12-24) |
+| T476 | Implement dynamic PFR axial inventories and time integration. | T159F2, T17 | done (Claude, 2026-12-24) |
+| T477 | Implement dynamic distillation column with stage holdup and energy balances. | T159F2, T15 | done (Claude, 2026-12-24) |
+| T478 | Implement dynamic heat exchanger with thermal inventories. | T159F2, T20 | done (Claude, 2026-12-24) |
+| T479 | Model dynamic reboiler liquid inventory and duty response. | T159F2 | done (Claude, 2026-12-24) |
+| T480 | Model dynamic condenser vapor/liquid inventory and thermal response. | T159F2 | done (Claude, 2026-12-24) |
+| T481 | Couple dynamic vessel pressure to material/energy inventories and outlet hydraulics. | T159F2 | done (Claude, 2026-12-24) |
+| T482 | Calculate liquid level from inventory, geometry and flow. | T159F2 | done (Claude, 2026-12-24) |
+| T483 | Couple dynamic vapor-liquid equilibrium with instantaneous or finite transfer assumptions as validated. | T159F2, T112 | done (Claude, 2026-12-24) |
+| T484 | Integrate full PID behavior including derivative and anti-windup into dynamic flowsheet. | T231, T240 | done (Claude, 2026-12-24) |
+| T485 | Implement pressure-driven dynamics with coupled network flows and phase balances. | T159F2, T205 | done (Claude, 2026-12-24) |
+| T486 | Add reusable time-delay behavior for process signals/streams as appropriate. | T236 | done (Claude, 2026-12-24) |
+| T487 | Extend dynamic schedules to event-based switches and termination conditions. | T237, T238 | done (Claude, 2026-12-24) |
+| T488 | Implement a consistent differential-algebraic equation solver for dynamic flowsheets. | T286, T159F2 | done (Claude, 2026-12-24) |
+| T489 | Audit stiff numerical integration, error control and event handling against reference solutions. | T159F2 | done (Claude, 2026-12-24) |
+| T490 | Initialize dynamic equipment inventories from a converged steady-state solution and validate consistency. | T159F2 | done (Claude, 2026-12-24) |
 
 ### Process safety and operability (P3)
 
@@ -781,7 +781,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T531 | Validate pump and compressor predicted performance against independently sourced measurements. | T315C, T300, T301 | todo (benchmark) |
 | T532 | Validate two-phase piping against independent measurements. | T315C, T204 | todo (benchmark) |
 | T533 | Validate solids separation equipment against measured cases. | T315C, T159B2 | todo (benchmark) |
-| T534 | Validate dynamic processes against exact and independent published transient cases. | T315C, T159F2 | todo (benchmark) |
+| T534 | Validate dynamic processes against exact and independent published transient cases. | T315C, T159F2 | done (Claude, 2026-12-24) |
 | T535 | Benchmark large plant flowsheets with multiple coupled recycles. | T315C, T286 | todo (benchmark) |
 | T536 | Validate equipment costing against independent source examples on comparable cost bases. | T315C, T307 | todo (benchmark) |
 | T537 | Compare equivalent CHEMCAD, DWSIM and independent experimental reference cases where inputs/data/permissions permit; retain documented differences. | T315C, T92 | todo (benchmark) |

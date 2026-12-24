@@ -927,3 +927,9 @@ def catalyst_data_json(request_json: str) -> str:
     from .catalyst_data import catalyst_data
 
     return json.dumps(catalyst_data(json.loads(request_json)), allow_nan=False)
+
+def explain_json(run_json: str) -> str:
+    """Explain a previous simulate_json response, including failed runs."""
+    from .assistant import explain
+
+    return json.dumps(explain(json.loads(run_json)), allow_nan=False)

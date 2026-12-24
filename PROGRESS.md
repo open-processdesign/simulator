@@ -1671,6 +1671,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: `engine/tests/test_emission_factors.py` (15 passed). The entered values were compared with the source documents.
 - Next / blockers: runtime and screen. Upstream factors need a verified published table.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T310
+
+- Done: mass_transfer_correlations.py lists and evaluates seven Sherwood correlations with applicability warnings and comparison by geometry (D191).
+- Tests: engine/tests/test_mass_transfer_correlations.py (20 passed).
+- Next / blockers: runtime and screen. T195 still needs a verified single-source model with temperature and pressure limits and experimental validation.
+
 ## 2026-12-24 — Claude — T315C (electrolytes)
 
 - Done: three benchmark cases for electrolytes against the NIST tables of Hamer and Wu; `runs` in calculation cases (D246). They show in the Validation Center and in `opd benchmark`.

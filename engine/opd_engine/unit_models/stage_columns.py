@@ -131,6 +131,8 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
             state = th.flash_raw(f.zs, P=P[stage - 1], H=f.H)
             vapor, _ = th.split_phases(state)
             share = vapor.F if vapor is not None else 0.0
+            if share == 1 and state.V() < sum(z * (Vc or 0.0) for z, Vc in zip(f.zs, th.constants.Vcs)):
+                share = 0.0  # a cold liquid above its critical pressure is labelled a gas, but it is denser than at the critical point
             out.append(StageFeed(stage, f.F, list(f.zs), f.H, [f.F * share * y for y in vapor.zs] if share > 0 else [0.0] * len(th.ids), state.T,
                                  vapor.H if share > 0 else 0.0))
         return out

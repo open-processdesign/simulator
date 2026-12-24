@@ -782,6 +782,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The time axis shows the whole duration from the start. Tables, measures and the CSV export wait for the final answer.
 - There is no stop button: the worker cannot take a message while Python runs, and shared memory would need cross-origin isolation headers that GitHub Pages does not send.
 
+**D198 · 2026-12-24 · Tracer diffusion in helium (T309).** Use the original NBS chromatographic measurements at the authors' reference pressure. Keep the reported confidence half-width and identify the concentration as tracer because a numerical fraction was unavailable. Compare each measured state with the gas methods already in the engine and average signed relative deviations by method.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D199 · 2026-12-24 · Salt solubility measurements and interpolation (T311).** Retain replicate measurements separately and average their formula-unit mole fractions at an interpolation node. Limit interpolation to adjacent measurements of the same solid phase. Use the engine's ideal molecular fusion model as a reference calculation for these electrolytes.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D246 · 2026-12-24 · Electrolyte benchmarks (T315C, first part).** Mean activity and osmotic coefficients of NaCl, KCl and HCl at 25 °C against the evaluated tables of Hamer and Wu (1972), at 0.1 to 6 mol/kg.
 - The tables are published by NIST and free to read; the values were taken from there. The tolerance is 1 %, and the largest deviation is 0.55 % (NaCl at 6 mol/kg).
 - A `calculation` case can hold `runs`, so that one salt at several molalities is one case.

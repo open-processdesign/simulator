@@ -1698,6 +1698,18 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: `web/src/analysis/newScreens.test.tsx`; all three run in Chromium with the real engine.
 - Next / blockers: a Pareto run cannot be stopped; it takes up to the given number of flowsheet runs. The other functions of `docs/engine-requests.md` have no screen yet.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T309
+
+- Done: 14 measured coefficients for four helium tracer pairs, with Fuller and Chapman-Enskog deviations at the reported reference states (D198).
+- Tests: Both expanded suites passed with the specified interpreter (16 tests).
+- Next / blockers: Four more pairs and a liquid pair still need verified original measurements. Two rows of the NBS table were excluded because the uncertainty or temperature was ambiguous.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T311
+
+- Done: 58 USGS measurements for five solutes in water. Retained reported solid phases and limited interpolation to adjacent points of the same phase (D199).
+- Tests: Both expanded suites passed with the specified interpreter (16 tests).
+- Next / blockers: runtime and screen. Hydrates have no ideal fusion comparison. T299 and T212 remain open pending suitable sources.
+
 ## 2026-12-24 — Claude — T214, T224, T225, T226, T227 (interface)
 
 - done: five Analysis tools in a new section "Reactors": packed bed, fluidised bed, trickle bed, reactive distillation and agitator (`ReactorTools.tsx`). Catalyst life moved there from "Batch".

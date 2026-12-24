@@ -1,0 +1,9 @@
+{
+  "about": "Budgets of engine/scripts/stress_campaign.py (T545, D493): one solution at the design point in a warm process with one thread. About four times the time and twice the memory measured on 24 December 2026 on a cloud machine with four cores, so that a slower test machine passes and a method that became several times slower does not. Limits of the browser are in web/e2e/large.spec.ts.",
+  "native": [
+    {"units": 12, "seconds": 30, "memory": 500, "measured": "7.4 s (butanol-water-decanter, 9 units), 240 MB"},
+    {"units": 50, "seconds": 10, "memory": 500, "measured": "2.5 s (hda-chemcad-validation, 24 units), 234 MB"},
+    {"units": 100, "seconds": 15, "memory": 500, "measured": "2.2 to 4.2 s (98 units), 236 MB"},
+    {"units": 200, "seconds": 30, "memory": 500, "measured": "4.5 to 8.4 s (198 units), 236 MB"}
+  ]
+}

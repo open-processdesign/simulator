@@ -12,7 +12,9 @@ from opd_engine.__main__ import main
 from opd_engine.compare_table import TableError, compare, markdown, read_table
 
 ROOT = Path(__file__).resolve().parents[2]
-DRUM = ROOT / "examples" / "flash-drum.opd.json"
+DRUM = json.loads((ROOT / "examples" / "flash-drum.opd.json").read_text(encoding="utf-8"))
+# DWSIM solved it with k_ij = 0, ours is fitted to measurements (D430): the engines are compared with the same parameters.
+DRUM["thermo"]["binary_parameters"] = [{"i": "benzene", "j": "toluene", "name": "kij", "value": 0.0, "source": "user"}]
 RECORD = json.loads((Path(__file__).parent / "data" / "dwsim_shadow.json").read_text(encoding="utf-8"))
 DRUM_FLOW = 0.02 * 100 / 45  # 0.02 of the feed in the vapour fraction, the limit of test_val_plants.py, as a share of the vapour
 HDA = json.loads((Path(__file__).parent / "data" / "hda_chemcad_case.json").read_text(encoding="utf-8"))["streams"]
@@ -20,7 +22,7 @@ HDA = json.loads((Path(__file__).parent / "data" / "hda_chemcad_case.json").read
 
 @pytest.fixture(scope="module")
 def drum():
-    return runtime.simulate(json.loads(DRUM.read_text(encoding="utf-8")))["document"]
+    return runtime.simulate(DRUM)["document"]
 
 
 def table(streams, method="PR", names=None):
@@ -105,11 +107,12 @@ def test_a_table_that_cannot_be_read_says_why(text, message):
 
 
 def test_command_line(tmp_path, capsys):
-    path = tmp_path / "table.csv"
+    path, drum = tmp_path / "table.csv", tmp_path / "drum.opd.json"
+    drum.write_text(json.dumps(DRUM), encoding="utf-8")
     path.write_text(table(dwsim()), encoding="utf-8")
-    assert main(["compare", str(DRUM), str(path), "--relative", str(DRUM_FLOW)]) == 0
+    assert main(["compare", str(drum), str(path), "--relative", str(DRUM_FLOW)]) == 0
     assert "| temperature | 2 | 2 |" in capsys.readouterr().out
     path.write_text(table(dwsim(degrees=5)), encoding="utf-8")
-    assert main(["compare", str(DRUM), str(path)]) == 1
+    assert main(["compare", str(drum), str(path)]) == 1
     path.write_text("stream,unit,X9\ntemperature,K,3\n", encoding="utf-8")
-    assert main(["compare", str(DRUM), str(path)]) == 2 and "no such stream in the flowsheet: X9" in capsys.readouterr().err
+    assert main(["compare", str(drum), str(path)]) == 2 and "no such stream in the flowsheet: X9" in capsys.readouterr().err

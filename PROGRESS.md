@@ -2362,6 +2362,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1033, about 100 specifications that no solved test uses.
 - next / blockers: T542, T545, then T543, T544, T546.
 
+## 2026-12-24 · T542, T544, T545 · Claude (test infrastructure)
+- done: `opd compare` against the stream table of another program, the stress campaign and its weekly workflow (`campaign.yml`), budgets for time and memory.
+- checked: 182 runs of 135 distinct flowsheet problems and 33 repeated calculator requests, no defect; grids of the gas line and the rate-based column converge with orders 1.97 and 2.03 (theory 2); plants of 48, 98 and 198 units solve in 1.8, 2.2 and 4.5 s.
+- found: against CHEMCAD the hydrogen dissolved in the light ends of the HDA plant is up to 72 % off, a trace flow; temperatures are within 1 K for 21 of 22 streams, enthalpy changes within 0.2 %.
+- next / blockers: T546, T543. The weekly run needs no secret and no new permission.
+
 ## 2026-12-24 · T519, T347, T351, T1014 · Claude
 - done: the simultaneous solver takes solids (mass of every size class) and salt solutions (water, dissolved salt, crystals) as unknowns, with design targets. PITZER flowsheets can hold mixers, splitters, filters, heaters and recycles, NaCl and KCl together, and give heat duties.
 - found and fixed: the size classes that a design input moves; round-off in the vapour share of a stream; solids of units with a method of their own in the simultaneous solver.

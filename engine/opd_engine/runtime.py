@@ -565,6 +565,18 @@ def dynamics_json(doc_json: str, request_json: str, progress: Any = None) -> str
     return json.dumps(dynamics(json.loads(doc_json), json.loads(request_json), progress=report))
 
 
+def dynamic_plant(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
+    """The solved flowsheet over time with inventories, valves, controllers and a schedule (see dynamic_plant.py)."""
+    from . import dynamic_plant as module
+
+    result = module.dynamic_plant(doc, request, _load_engine(engine))
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def dynamic_plant_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(dynamic_plant(json.loads(doc_json), json.loads(request_json)))
+
+
 def properties(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Property correlations of one component with their sources (see property_data.py)."""
     from . import property_data

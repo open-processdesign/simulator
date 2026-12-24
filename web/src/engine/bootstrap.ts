@@ -134,6 +134,7 @@ export type Calculation =
   | "diffusion"
   | "catalyst_life"
   | "dynamics"
+  | "dynamic_plant"
   | "heat_equipment"
   | "plate_exchanger"
   | "cooling_tower"
@@ -511,6 +512,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       cooling_tower: runtime.cooling_tower_json as (request: string) => string,
       pressure_vessel: runtime.pressure_vessel_json as (request: string) => string,
       dynamics: runtime.dynamics_json as (doc: string, request: string, progress?: (text: string) => void) => string,
+      dynamic_plant: runtime.dynamic_plant_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       exergy: runtime.exergy_json as (doc: string, request: string) => string,
       green: runtime.green_metrics_json as (doc: string, request: string) => string,

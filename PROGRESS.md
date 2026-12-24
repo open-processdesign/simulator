@@ -2098,3 +2098,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: a published ethanol and water batch, the start-up of Fogler's reactor from the COMSOL library, exact limits and balances; `docs/VALIDATION.md`.
 - limits: one liquid phase, uniform pressure, no heat of the metal in the column.
 - next: dynamics, T471 to T490.
+
+## 2026-12-24 · T471 to T490, T534 · Claude (Duet)
+- done: Analysis tool "Dynamic plant with inventories" (`dynamic_plant.py`, package `inventory/`): own index-1 DAE solver with error control and events; vessels, tanks, reactors, exchangers and columns with material and energy inventories; valves driven by pressure, PID with derivative and back-calculation, cascades, dead time, conditions that switch or end the run. The start is the solved flowsheet.
+- audit of the older "Dynamic flowsheet" (T484, T486, T487, T490): it keeps its PI controllers with a clamped integral, measurement delay and timed changes; units there respond at once. Its files stay valid; derivative action, conditions and inventories are in the new tool.
+- checked: Skogestad's column A, exact solutions, the steady-state solver; `docs/VALIDATION.md`.
+- limits: no reverse flow, one liquid phase, total condensers only.
+- next: safety, T491 to T499 without the blocked T492 and T495.

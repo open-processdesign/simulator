@@ -753,3 +753,26 @@ Data: DOE/NETL-2002/1169, *Process Equipment Cost Estimation*, appendix B (1998,
 | Filling a closed vessel with gas | energy balance, enthalpy in and internal energy left | 0.5 J |
 
 Limits: uniform pressure, no vapour holdup, no heat of the metal and no heat losses in the column; one liquid phase (a still that splits into two liquids is not recognised). The published batch case has no holdup and no times, so times and holdups were compared with exact limits only. The best cycle is the best of a constant reflux ratio for one product.
+
+## Dynamic plant with inventories (T471 to T490, T534)
+
+| Check | Reference | Result |
+|---|---|---|
+| Solver: Robertson's kinetics, Van der Pol (μ = 1000) | SciPy's Radau at tight tolerance; published end value of the Van der Pol test problem | 1e-6; 1e-4 |
+| Solver: time of an event | falling body, exact | 1e-10 |
+| Distillation column A: 41 stages, steady state | Skogestad's published model: x_D 0.9900, x_B 0.0100 | 0.98999, 0.01000 |
+| Column A: slowest pole | −5.1562e-3 1/min | −5.157e-3 1/min |
+| Column A: feed 1 % higher, new steady state | 0.9925 and 0.0172 | 0.99249 and 0.01717 |
+| Tank emptying through a valve | Torricelli, exact | 1e-4 m |
+| Tank heated by a jacket | ∫ n Cp dT/(UA ΔT) = t | 1e-5 |
+| Closed vessel, heated; vessel that dries and fills again | separate flashes; the starting state | 1e-3 or better; 1e-3 |
+| Gas vessel being filled; two vessels through a valve | internal energy balance; equal pressure at the end | 1 J of 870 kJ; 1e-3 |
+| Stirred reactor, first order | exact exponential | 1e-5 |
+| Tubular reactor and line in cells | exact (Erlang) front | 2e-4 |
+| Dead time in a stream, dead time in a loop | exact shift; stability limit | 1e-3; both sides of the limit |
+| PID with derivative filter on a tank | the same loop written separately for SciPy | 2e-5 m |
+| Flash drum, column, exchanger and reactor of the examples | the steady-state solver before and after the change | flows 0.2 % or better, compositions 2e-4, temperatures 0.02 K |
+
+**Differences.** A counter-current exchanger split into n mixed cells per side needs more area than the log-mean equation; the UA is refitted so that the start agrees, and the difference falls with 1/n. A tubular reactor in cells starts away from the plug flow result; the tool prints the difference and never hides it.
+
+**Limits.** One liquid phase. Columns: equilibrium stages, total condenser, no side draws. Exchangers and lines are single phase; the tool warns when their contents would boil or condense. Mixers, splitters, heaters, valves, pumps and compressors act at once. Nothing flows backwards, feeds have given flows, and the pressure of a mixing point between vessels is not solved. Rates per catalyst mass and the IAPWS-97 method are not supported. Only column A is a published transient case; no published plant with recycle and complete data was found, so recycles were compared with balances and steady states only.

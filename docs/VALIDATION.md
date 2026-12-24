@@ -478,3 +478,15 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Ramp of the inflow into one vessel | F₀ + a (t − τ (1 − e^(−t/τ))), then the free lag | 1e-9 |
 | Settling time and IAE of a first-order lag | τ ln 50 and 0.5 F₀ [τ (1 − e^(−T/τ)) − T e^(−T/τ)] | 10 s / 0.2 % |
 
+## Double-pipe heat exchanger (T418; `engine/tests/test_calc_double_pipe.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Laminar Nusselt number of the annulus, d/D 0.05 to 1 | Kays and Perkins, table 8.2 in Incropera et al. | 0.006 |
+| Laminar friction of the annulus | exact solution; 96/Re between parallel plates | 1e-12 / 0.1 % |
+| Oil cooler: tube length 65.9 m, Reynolds numbers | Incropera et al., example 11.1 | 2 % / 0.1 % |
+| Design with 7 hairpins in 2 branches: area, velocities | Peccini et al. (2019), example 2 | 1 % |
+| The same design: U 824 W/(m²·K) | the same; our U is 7 % lower | 8 % |
+| Fewest hairpins | no smaller arrangement meets duty and pressure drop | exact |
+
+Peccini et al. put the friction factor of commercial pipe into Gnielinski's equation. We use the smooth wall it was made for, which gives 21 % less in the tube and 7 % less in the annulus. The loss of 1.5 velocity heads per hairpin is an assumption without a source; the user can change it.

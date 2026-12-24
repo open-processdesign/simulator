@@ -933,3 +933,11 @@ def explain_json(run_json: str) -> str:
     from .assistant import explain
 
     return json.dumps(explain(json.loads(run_json)), allow_nan=False)
+
+
+def tool_json(tool: str, doc_json: str, request_json: str) -> str:
+    """One of the calculators of `calc/`, by name (see calc/__init__.py)."""
+    from .calc import run
+
+    result = run(tool, json.loads(doc_json), json.loads(request_json))
+    return json.dumps({**result, "issues": [_issue_dict(i) for i in result["issues"]]}, allow_nan=False)

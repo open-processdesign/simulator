@@ -1,0 +1,73 @@
+[
+ {
+  "tool": "double_pipe",
+  "from": {
+   "units": [
+    "heat_exchanger"
+   ]
+  },
+  "requests": [
+   {
+    "tube_side": "cold",
+    "tube_inner_diameter": 0.0525,
+    "tube_outer_diameter": 0.0603,
+    "pipe_inner_diameter": 0.0779,
+    "hairpin_length": 6,
+    "wall_conductivity": 45,
+    "roughness": 0.000046,
+    "fouling_tube": 0,
+    "fouling_annulus": 0,
+    "hairpin_loss": 1.5,
+    "max_pressure_drop": 100000
+   },
+   {
+    "hot": {
+     "mass_flow": 0.1,
+     "inlet_temperature": 373.15,
+     "outlet_temperature": 333.15,
+     "density": 852,
+     "specific_heat": 2131,
+     "viscosity": 0.0325,
+     "conductivity": 0.138
+    },
+    "cold": {
+     "mass_flow": 0.2,
+     "inlet_temperature": 303.15,
+     "density": 994,
+     "specific_heat": 4178,
+     "viscosity": 0.000725,
+     "conductivity": 0.625
+    },
+    "tube_side": "cold",
+    "tube_inner_diameter": 0.0525,
+    "tube_outer_diameter": 0.0603,
+    "pipe_inner_diameter": 0.0779,
+    "hairpin_length": 6,
+    "wall_conductivity": 45,
+    "roughness": 0.000046,
+    "fouling_tube": 0,
+    "fouling_annulus": 0,
+    "hairpin_loss": 1.5,
+    "max_pressure_drop": 100000
+   }
+  ],
+  "values": [
+   "hairpins",
+   "branches",
+   "area",
+   "area_required",
+   "overdesign",
+   "u_overall",
+   "duty",
+   "mean_temperature_difference"
+  ],
+  "sides": [
+   "velocity",
+   "reynolds",
+   "h",
+   "friction_factor",
+   "pressure_drop"
+  ],
+  "columns": []
+ }
+]

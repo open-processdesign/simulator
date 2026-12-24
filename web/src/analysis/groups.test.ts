@@ -1,6 +1,5 @@
 import { expect, it } from "vitest";
-import en from "../../locales/en.json";
-import tr from "../../locales/tr.json";
+import { en, tr } from "@/i18n/locales";
 import { GROUPS } from "./AnalysisPage";
 
 it("has a title and an introduction for every tool and a name for every group, in both languages", () => {

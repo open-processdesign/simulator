@@ -20,6 +20,7 @@ import { SymbolPicker } from "./SymbolPicker";
 import { UnitHints } from "./UnitHints";
 import { RateLawTerms, type RateLaw } from "./RateLawTerms";
 import { AirSideEditor } from "./AirSideEditor";
+import { GeometryTypes, geometryType } from "./GeometryTypes";
 import { SolidsEditor } from "./SolidsEditor";
 import { SharesEditor } from "./SharesEditor";
 import { massFractions, meanMolarMass, moleFractions, withoutMolarMass } from "@/opd/mass";
@@ -280,7 +281,8 @@ export function UnitSpecific({ unit }: { unit: Unit }) {
       </label>
     )}
     {unit.type === "air_cooler" && <AirSideEditor unit={unit} />}
-    {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}
+    {unit.type === "heat_exchanger" && !geometryType(unit) && <GeometryEditor unit={unit} />}
+    {unit.type === "heat_exchanger" && <GeometryTypes unit={unit} />}
     {unit.type === "heat_exchanger" && <ZonesEditor unit={unit} />}
     {unit.type === "flash" && <VesselSizingEditor unit={unit} />}
     {unit.type === "valve" && <ValveSizingEditor unit={unit} />}

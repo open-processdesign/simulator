@@ -1899,3 +1899,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T159B2 · ChatGPT · Inert solids in recycle loops
 - Solved fixed-split inert solid recycles, including mixed feed contributions. Reject singular or ill-conditioned systems. Checked all 28 flowsheet solids tests including a 75% recycle and a zero purge. No live DWSIM test.
 - Next / blockers: crystalliser, dryer and cyclone need phase and outlet contracts.
+
+## 2026-12-24 · T418 · Claude (Duet)
+- done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).
+- checked: engine and web tests; the form's own requests answered by the real calculator. Not opened in a browser before the merge.
+- limits: no fins, no phase change, one tube per pipe. The loss per hairpin is an assumption.
+- status rows of T418 and later are updated in `TASKS.md` once #284 has brought them to `main`.
+- next: T422 (plate geometry in the flowsheet), T423.

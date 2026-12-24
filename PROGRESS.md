@@ -1665,6 +1665,18 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: 12 passed in tests/test_solid_liquid.py.
 - Next / blockers: Claude review and any runtime integration. T191 still needs a verified Hayden-O'Connell implementation or the complete published equations.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T308 emission factors
+
+- Done: 125 attributed EPA and DESNZ factors with exact filters and SI conversion (`emission_factors.py`, D190).
+- Tests: `engine/tests/test_emission_factors.py` (15 passed). The entered values were compared with the source documents.
+- Next / blockers: runtime and screen. Upstream factors need a verified published table.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T310
+
+- Done: mass_transfer_correlations.py lists and evaluates seven Sherwood correlations with applicability warnings and comparison by geometry (D191).
+- Tests: engine/tests/test_mass_transfer_correlations.py (20 passed).
+- Next / blockers: runtime and screen. T195 still needs a verified single-source model with temperature and pressure limits and experimental validation.
+
 ## 2026-12-24 — Claude — T315C (electrolytes)
 
 - Done: three benchmark cases for electrolytes against the NIST tables of Hamer and Wu; `runs` in calculation cases (D246). They show in the Validation Center and in `opd benchmark`.
@@ -1698,6 +1710,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: `web/src/analysis/newScreens.test.tsx`; all three run in Chromium with the real engine.
 - Next / blockers: a Pareto run cannot be stopped; it takes up to the given number of flowsheet runs. The other functions of `docs/engine-requests.md` have no screen yet.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T309 (first records)
+
+- Done: 14 measured diffusion coefficients of argon, nitrogen, krypton and oxygen in helium, with the deviations of Fuller and Chapman-Enskog at the reported states (D198). All values were compared with the PubMed Central copy of the NBS paper.
+- Tests: `test_diffusion_data.py` covers units, comparisons, filters, limits and JSON.
+- Next / blockers: more pairs and a liquid pair. Two rows of the table were left out because the uncertainty or the temperature is ambiguous.
+
 ## 2026-12-24 — Claude — T214, T224, T225, T226, T227 (interface)
 
 - done: five Analysis tools in a new section "Reactors": packed bed, fluidised bed, trickle bed, reactive distillation and agitator (`ReactorTools.tsx`). Catalyst life moved there from "Batch".
@@ -1705,12 +1723,42 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - checked: each tool in Chromium with the real engine and its starting values; `reactors.test.tsx`.
 - next: screens for the steam network, kinetic fit, waste and emissions.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T297, T220 and T304
+
+- Done: `kinetics_library.py` searches published rate laws and returns the reaction in the form the reactors take (D196). `fouling.py` searches measured fouling resistances (D197). First records: four reversible esterifications of fatty acids with methanol, and six measurements with calcium carbonate scaling water.
+- Tests: `engine/tests/test_kinetics_library.py` and `engine/tests/test_fouling.py` (16 passed). The entered values were compared with the two papers.
+- Next / blockers: more reactions and more services from sources with an open licence, then runtime and screen. The three rows stay in progress until then.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T197
+
+- Done: aqueous electrolyte NRTL for fully dissociated single and mixed salts, with NaCl and KCl water-pair parameters from Chen and Evans (1986), Table 1 (D193).
+- Tests: 12 passed in `engine/tests/test_electrolyte_nrtl.py`. Gibbs–Duhem residuals meet the 2e-12 absolute tolerance in log water activity. NaCl agrees with the engine Pitzer model within 4% for mean activity and osmotic coefficients at six points from 0.1 to 4 mol/kg.
+- Next / blockers: runtime and screen. Coupling to chemical speciation needs an activity-model hook in the current Pitzer solver. Mixed-salt predictions need independent calibration.
+
 ## 2026-12-24 — Claude — T254, T255, T268, T269, T293 (interface)
 
 - done: Analysis tools for the steam network (balance and lowest cost), kinetic fit, waste streams and emissions. `EditTable.tsx` (rows with a name, numbers and choices) and `fields.tsx` are shared by the new tools.
 - limits of the screens: the steam network has no vents, flash drums or lower flow limits; the kinetic fit takes one irreversible power law and SI units; the emission factors of the engine (`factors`) have no input.
 - checked: each tool in Chromium with the real engine (flash drum example); `steamReleases.test.tsx`, `kineticData.test.ts`.
 - next: screens for chemical safety records, solid-liquid equilibrium, envelope lines, PRSV and GERG-2008.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T284
+
+- Done: the materials selection schedule joins rows entered by the user with the solved service conditions of the unit or stream, with checks, runtime function and request example (D187). It gives no material recommendation.
+- Tests: All 57 schedule and runtime module tests passed, including the JSON runtime case with a solved flowsheet.
+- Next / blockers: screen. No material data is linked yet (T306, T266).
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T306 (first records)
+
+- Done: thermal conductivity of stainless steel 304, 316 and SRM 735 by temperature, with source and specimen condition (D194). All values were compared with the NBS reports.
+- Tests: `test_material_properties.py` covers unit conversion, interpolation, limits, provenance, filters and JSON.
+- Next / blockers: expansion, strength, specific heat and corrosion records (T266) are drafted on `agent/T306-T307-materials-costs` and wait for a comparison with their sources.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T307
+
+- Done: EPA purchase-cost correlations cover packaged Venturis, hoods, elbows and dampers, with published size limits, equipment-specific SI units, Venturi material cost ranges and caller-supplied escalation indices (D195).
+- Tests: `test_cost_correlations.py` covers cost calculations, units, escalation, range warnings, provenance, filters and JSON.
+- Next / blockers: the source leaves design pressure unspecified for these correlations. Further equipment families and installed-cost correlations remain outside this catalogue.
 
 ## 2026-12-24 — Claude — T189, T190, T194, T196 (interface)
 

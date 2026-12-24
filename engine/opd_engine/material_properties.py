@@ -1,0 +1,66 @@
+"""Look up thermal conductivities of stainless steels from NBS reports (T306).
+
+`material_properties` accepts optional exact `material` and `property` filters,
+plus optional `temperature` in K. Values and ranges use SI. Interpolation is
+linear between tabulated points. A single reported point applies only at its
+temperature. These typical and specimen-specific values are unsuitable as
+design-code allowable stresses. Sources and test conditions accompany each row.
+"""
+
+from copy import deepcopy
+
+from .data.materials import PROPERTIES
+
+
+def _invalid(target: str, value: object, available: list[str]) -> dict:
+    return {"ok": False, "records": [], "issues": [{
+        "severity": "error", "code": "invalid_option", "message_key": "issues.invalid_option",
+        "target": None, "params": {"target": target, "option": value if isinstance(value, str) else type(value).__name__,
+                                   "available": available},
+    }]}
+
+
+def _temperature_warning(material: str, low: float, high: float) -> dict:
+    return {"severity": "warning", "code": "out_of_range", "message_key": "issues.out_of_range",
+            "target": None, "params": {"target": material, "spec": "temperature", "min": low, "max": high}}
+
+
+def material_properties(request: dict) -> dict:
+    """Return matching property records and, if requested, their values."""
+    if not isinstance(request, dict):
+        return _invalid("request", request, ["dict"])
+
+    rows = list(PROPERTIES)
+    for index, field in enumerate(("material", "property")):
+        if field in request:
+            value = request[field]
+            matched = [row for row in rows if isinstance(value, str) and row[index] == value]
+            if not matched:
+                return _invalid(field, value, sorted({row[index] for row in rows}))
+            rows = matched
+
+    temperature = request.get("temperature")
+    evaluate = "temperature" in request
+    if evaluate and (type(temperature) not in (int, float) or not 0 < temperature < float("inf")):
+        return _invalid("temperature", temperature, ["positive number in K"])
+
+    records, issues = [], []
+    for material, prop, unit, conditions, source, points in rows:
+        low, high = points[0][0], points[-1][0]
+        record = {"material": material, "property": prop, "unit": unit, "conditions": conditions,
+                  "source": deepcopy(source), "temperature_range": [low, high],
+                  "points": [list(point) for point in points]}
+        if evaluate:
+            record["value"] = None
+            if low <= temperature <= high:
+                for index, (t, value) in enumerate(points):
+                    if temperature <= t:
+                        if temperature < t:
+                            t0, v0 = points[index - 1]
+                            value = v0 + (value - v0) * (temperature - t0) / (t - t0)
+                        record["value"] = value
+                        break
+            else:
+                issues.append(_temperature_warning(material, low, high))
+        records.append(record)
+    return {"ok": True, "records": records, "issues": issues}

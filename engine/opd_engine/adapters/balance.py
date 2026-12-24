@@ -19,7 +19,8 @@ from typing import Any
 from ..adapter import Issue, Severity, Target
 from ..unit_models import MODELS
 
-_REACTORS = {"conversion_reactor", "cstr", "pfr", "equilibrium_reactor", "gibbs_reactor", "yield_reactor"} | {t for t, m in MODELS.items() if m.reaction}
+_MAKES_SOLIDS = {t for t, m in MODELS.items() if m.creates_solids}
+_REACTORS = {"conversion_reactor", "cstr", "pfr", "equilibrium_reactor", "gibbs_reactor", "yield_reactor"} | {t for t, m in MODELS.items() if m.reaction or m.creates_solids}
 #: Reported result -> sign that turns it into heat added to the process.
 _HEAT = {"duty": 1.0, "condenser_duty": 1.0, "reboiler_duty": 1.0, "intercooling_duty": -1.0}
 #: Result of a unit with its own property method: Σ F ΔH between the two methods, outlets minus inlets (T344).
@@ -88,7 +89,7 @@ def flowsheet_balance(fs: Any, th: Any, states: dict[str, Any],
             work = -work  # reported as power produced
         # A unit with its own property method: its streams have another enthalpy there than here.
         shift = results[METHOD_CHANGE]["value"] if METHOD_CHANGE in results else 0.0
-        energy = has_formation or u.type not in _REACTORS
+        energy = (has_formation or u.type not in _REACTORS) and u.type not in _MAKES_SOLIDS
         reactors_covered = reactors_covered and energy
         units[u.id] = close(ins, outs, heat, work, energy, shift)
         shift_total += shift

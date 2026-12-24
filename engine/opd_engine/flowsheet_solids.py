@@ -156,14 +156,39 @@ def _loop(block, fs, ins, outs, flows, custom):
         raise failure from exc
 
 
-def _route(fs: Any, ins: dict, outs: dict, custom: frozenset[str] = frozenset()) -> dict:
-    """Calculate solid mass flows before either fluid solver runs."""
+def feeds(fs: Any) -> dict:
+    """The solids that the feeds bring in, by stream."""
     flows = {
         s.id: {cid: solid.model_dump(exclude_none=True) for cid, solid in s.state.solids.items()
                if solid.mass_flow > 0}
         for s in fs.streams if s.state and s.state.solids and fs.unit(s.from_.unit).type == "feed"
     }
-    flows = {sid: part for sid, part in flows.items() if part}
+    return {sid: part for sid, part in flows.items() if part}
+
+
+def carry(unit: Any, incoming: list[dict], ports: dict[str, str], custom: bool = False) -> dict[str, dict]:
+    """Solids leaving through each port of a unit that only mixes and splits them."""
+    if custom:
+        raise SolidsError(unit.id, "This custom unit cannot carry solids.", "solids_unit")
+    if unit.type not in CARRIERS:
+        raise SolidsError(unit.id, "This unit cannot carry solids.", "solids_unit")
+    if unit.type == "product":
+        return {}
+    try:
+        mixed, out = _mix(incoming), {}
+        for port, fraction in _fractions(unit, ports).items():
+            part = {cid: {**s, "mass_flow": s["mass_flow"] * fraction} for cid, s in mixed.items()
+                    if s["mass_flow"] * fraction > 0}
+            if part:
+                out[port] = part
+        return out
+    except (ArithmeticError, KeyError, StopIteration) as exc:
+        raise SolidsError(unit.id, "Could not calculate finite solid flows and properties.") from exc
+
+
+def _route(fs: Any, ins: dict, outs: dict, custom: frozenset[str] = frozenset()) -> dict:
+    """Calculate solid mass flows before either fluid solver runs."""
+    flows = feeds(fs)
     if not flows:
         return {}
     edges = [Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]
@@ -177,22 +202,9 @@ def _route(fs: Any, ins: dict, outs: dict, custom: frozenset[str] = frozenset())
                 raise SolidsError(uid, "This custom unit cannot carry solids.", "solids_unit")
             if not incoming:
                 continue
-            unit = fs.unit(uid)
-            if unit.type not in CARRIERS:
-                raise SolidsError(uid, "This unit cannot carry solids.", "solids_unit")
-            if unit.type == "product":
-                continue
             ports = outs.get(uid, {})
-            try:
-                mixed = _mix(incoming)
-                fractions = _fractions(unit, ports)
-                for port, fraction in fractions.items():
-                    part = {cid: {**s, "mass_flow": s["mass_flow"] * fraction} for cid, s in mixed.items()
-                            if s["mass_flow"] * fraction > 0}
-                    if part:
-                        flows[ports[port]] = part
-            except (ArithmeticError, KeyError, StopIteration) as exc:
-                raise SolidsError(uid, "Could not calculate finite solid flows and properties.") from exc
+            for port, part in carry(fs.unit(uid), incoming, ports).items():
+                flows[ports[port]] = part
     return flows
 
 

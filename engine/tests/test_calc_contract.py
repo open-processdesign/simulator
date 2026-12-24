@@ -26,9 +26,16 @@ def cooler() -> str:
     return json.dumps(solved["document"])
 
 
-SOLVED = {"double_pipe": (cooler, {"unit": "E-101"}), "phase_change": (cooler, {"stream": "S1"}), "reboiler": (cooler, {"stream": "S1"}), "pressure_network": (cooler, {"stream": "S1"})}  # tool: (document, choice) for the form that takes the flowsheet
+@lru_cache
+def filtered() -> str:
+    from test_solids_units import filtered as solved_filter
 
-SEVERAL_SERVICES = {"polymer_solution", "polymerization", "pipe_transient", "phase_change", "reboiler"}  # their figures depend on a choice; the form opens with one of them
+    return json.dumps(solved_filter())
+
+
+SOLVED = {"filter_cycle": (filtered, {"unit": "U"}), "double_pipe": (cooler, {"unit": "E-101"}), "phase_change": (cooler, {"stream": "S1"}), "reboiler": (cooler, {"stream": "S1"}), "pressure_network": (cooler, {"stream": "S1"})}  # tool: (document, choice) for the form that takes the flowsheet
+
+SEVERAL_SERVICES = {"polymer_solution", "polymerization", "pipe_transient", "phase_change", "reboiler", "filter_cycle"}  # their figures depend on a choice; the form opens with one of them
 
 
 def test_every_calculator_has_a_form():

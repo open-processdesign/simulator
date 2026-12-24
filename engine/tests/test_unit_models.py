@@ -99,7 +99,9 @@ def manifold(ends=(1.5e5, 1.2e5), feeds=1, package="PR", state=None, **specs):
                     [f"out{k}" for k in range(1, len(ends) + 1)], package)
 
 
-EXAMPLES = {"rated_pump": rated_pump, "rated_compressor": rated_compressor, "rated_valve": rated_valve, "line_manifold": manifold, "fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
+from test_solids_units import EXAMPLES as SOLIDS_EXAMPLES  # noqa: E402
+
+EXAMPLES = {**SOLIDS_EXAMPLES, "rated_pump": rated_pump, "rated_compressor": rated_compressor, "rated_valve": rated_valve, "line_manifold": manifold, "fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
             "trickle_bed_reactor": trickle, "gas_liquid_reactor": gas_liquid}
 
 

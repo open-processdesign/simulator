@@ -633,7 +633,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T423 | Integrate detailed Bell-Delaware geometry and pressure losses with flowsheet rating. | T208 | done (Claude, 2026-12-24) |
 | T424 | Implement fixed-bundle air-cooler off-design rating rather than required-area sizing only. | T210 | done (Claude, 2026-12-24) |
 | T425 | Extend kettle reboiler thermal sizing and geometry-based rating. | T115E, T118 | done (Claude, 2026-12-24) |
-| T426 | Couple thermosiphon circulation hydraulics and thermal duty. | T115E | done (Claude, 2026-12-24) |
+| T426 | Couple thermosiphon circulation hydraulics and thermal duty. | T115E | done (Claude, 2026-12-24); no published circulation case was found, so the circulation rate rests on the balance tests only |
 | T427 | Audit forced-circulation reboiler rating; add validated mode if absent. | T115E | done (Claude, 2026-12-24) |
 | T428 | Expand validated film-condensation heat transfer and pressure-loss correlations. | T22, T208 | done (Claude, 2026-12-24) |
 | T429 | Expand validated flow-boiling heat transfer and pressure-loss correlations. | T22, T208 | done (Claude, 2026-12-24) |
@@ -645,23 +645,23 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T433 | Expose and use particle-size distributions in flowsheet solids models. | T159B2 | todo (extend; audit existing implementation) |
+| T433 | Expose and use particle-size distributions in flowsheet solids models. | T159B2 | done (Claude, 2026-12-24) |
 | T434 | Complete and validate solid recycle under the existing task, including limitations beyond fixed split. | T159B2; PR #273 | linked (existing task; do not duplicate) |
-| T435 | Integrate crystallizer material and energy balances and PSD into flowsheet. | T159B2 | todo (extend; audit existing implementation) |
-| T436 | Implement rotary dryer design/rating with solids moisture and heat balance. | T159B | todo |
-| T437 | Implement continuous solids dryer with gas/solids balances. | T159B | todo |
-| T438 | Integrate batch drying results and solids inventory with flowsheet. | T159B2 | todo (extend; audit existing implementation) |
-| T439 | Integrate cyclone separation and pressure drop with flowsheet and PSD. | T159B2 | todo (extend; audit existing implementation) |
-| T440 | Implement hydrocyclone grade-efficiency and pressure-loss model. | T159B2 | todo |
-| T441 | Implement centrifuge solids separation and energy/throughput model. | T159B2 | todo |
-| T442 | Implement baghouse filtration efficiency and pressure drop. | T159B2 | todo |
-| T443 | Implement electrostatic precipitator collection efficiency with justified model. | T159B2 | todo |
-| T444 | Implement crusher size reduction and power requirement. | T159B2 | todo |
-| T445 | Implement grinder product PSD and energy demand. | T159B2 | todo |
-| T446 | Implement screening/classification with size-dependent split. | T159B2 | todo |
-| T447 | Implement sedimentation/thickener solids and liquid balances. | T159B2 | todo |
-| T448 | Implement solids washing with liquid/solute recovery balances. | T159B2 | todo |
-| T449 | Couple filter geometry, cake resistance and duty/time/throughput to the existing filter unit. | T159B2 | todo (extend; audit existing implementation) |
+| T435 | Integrate crystallizer material and energy balances and PSD into flowsheet. | T159B2 | done (Claude, 2026-12-24) |
+| T436 | Implement rotary dryer design/rating with solids moisture and heat balance. | T159B | done (Claude, 2026-12-24) |
+| T437 | Implement continuous solids dryer with gas/solids balances. | T159B | done (Claude, 2026-12-24) |
+| T438 | Integrate batch drying results and solids inventory with flowsheet. | T159B2 | done (Claude, 2026-12-24) |
+| T439 | Integrate cyclone separation and pressure drop with flowsheet and PSD. | T159B2 | done (Claude, 2026-12-24) |
+| T440 | Implement hydrocyclone grade-efficiency and pressure-loss model. | T159B2 | done (Claude, 2026-12-24) |
+| T441 | Implement centrifuge solids separation and energy/throughput model. | T159B2 | done (Claude, 2026-12-24) |
+| T442 | Implement baghouse filtration efficiency and pressure drop. | T159B2 | done (Claude, 2026-12-24) |
+| T443 | Implement electrostatic precipitator collection efficiency with justified model. | T159B2 | done (Claude, 2026-12-24) |
+| T444 | Implement crusher size reduction and power requirement. | T159B2 | done (Claude, 2026-12-24) |
+| T445 | Implement grinder product PSD and energy demand. | T159B2 | done (Claude, 2026-12-24) |
+| T446 | Implement screening/classification with size-dependent split. | T159B2 | done (Claude, 2026-12-24) |
+| T447 | Implement sedimentation/thickener solids and liquid balances. | T159B2 | done (Claude, 2026-12-24) |
+| T448 | Implement solids washing with liquid/solute recovery balances. | T159B2 | done (Claude, 2026-12-24) |
+| T449 | Couple filter geometry, cake resistance and duty/time/throughput to the existing filter unit. | T159B2 | done (Claude, 2026-12-24) |
 
 ### Membranes and adsorption (P3)
 

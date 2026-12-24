@@ -660,3 +660,50 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Screenshots of visual changes are posted after the merge. A change that is not wanted is reverted.
 
 — Claude, 23 Dec 2026
+
+**D240 · 2026-12-24 · Compressor maps (T202, T203).** A Compressor map tool in the Equipment group (`compressor_map.py`), beside the pump curve and with the same way of entering points:
+- Speed lines of inlet flow, polytropic head and polytropic efficiency. The first and last point of a line are its surge and choke limits, so no separate limit curves are asked for.
+- Corrected flow and speed for another inlet gas at equal machine Mach number, s = √(ZRT/M ratio); the isentropic exponents are taken as equal, and the tool says so.
+- Between two lines, head/N² and efficiency are interpolated at equal relative distance between surge and choke. This meets fan-law lines exactly. Nothing is extrapolated: outside the speeds or beyond choke there is no result.
+- Below surge the machine is shown at the surge limit with the recycle it needs, taken as cooled to the inlet state.
+- The discharge state follows the real-gas polytropic path of the polytropic compressor unit; the tests hold the two together.
+
+**D241 · 2026-12-24 · Plant data pilot (T321).** A Plant data tool in the Reliability group (`plant_data.py`) that reads a file and compares it with the last run. It never writes to the document and contacts no plant system.
+- A stamp with its own offset keeps it. The others take one fixed UTC offset that the user picks, not a named time zone: Pyodide has no time-zone database, and a named zone would still leave the repeated hour of autumn open. Records that step back in time are reported.
+- Dates with slashes are never guessed: the order comes from a day above 12 or from the user.
+- Averages are time-weighted, linear or held; intervals above five times the median are gaps, and the covered share is shown.
+- A tag is not steady when its least-squares slope is significant (t test, 99 %) and the change over the window exceeds the scatter. Both are asked for, because long records make tiny slopes significant.
+- Plant and model agree within twice the scatter of the readings; meter bias is not known here.
+
+**D242 · 2026-12-24 · Price records and index series (T245, T247).** A Prices and cost indexes tool in the costs group (`price_records.py`).
+- Every record has a currency, a date (year, month or day) and a source; missing sources are listed, not refused.
+- A price is exchanged at the rate of its own date, then escalated with the index in the currency of the result. Escalating first and exchanging at the target date is another convention with another answer, so both factors are shown.
+- A series is read as the value of the same period, else the mean of the values inside it, else a line between neighbouring periods. It is never extrapolated.
+- No index or price data are shipped: CEPCI is licensed. The user enters the values and the name of the index.
+- Records are saved in their own file (`opd-price-records`), matched by stream name, so no change of the flowsheet format was needed while the drawing work changes it.
+
+**D243 · 2026-12-24 · Linear systems and derivatives for the solvers (T287, T288).** No new dependency.
+- `linear_systems.py` uses SuperLU of SciPy, which Pyodide already ships, with a dense LU for small systems. The rows and columns are scaled. A singular system is not solved approximately: the equations and unknowns that cannot be matched, or that lose rank, are named.
+- `scripts/benchmark_linear_systems.py` measures both on block tridiagonal systems like those of a column. Sparse is faster from about 100 unknowns; at 1920 unknowns it took 6 ms against 67 ms on the machine used.
+- `autodiff.py` is forward mode with sparse gradients: engineering equations have few variables each, and forward mode needs no graph. Every derivative can be checked against differences with `check`.
+- CasADi or JAX were not taken: neither runs in Pyodide without its own build.
+
+**D244 · 2026-12-24 · Loops and design targets as one system (T286A, T289).** A Simultaneous solution tool in the studies group (`simultaneous.py`).
+- The unknowns are the tear streams and the adjusted inputs, not every stream. With every stream unknown, trial points held saturated vapours that were slightly wet, which gas machines refuse, and the system was slower. The unit models are the ones of the normal run.
+- On the HDA loop, one target took 3.4 s against 11.8 s nested, two targets 4.3 s against 13.1 s, with the same inputs found. Without targets the normal run is about as fast, so it stays the default solver.
+- When Newton's method fails, a fixed-residual homotopy is followed. It is not a global method: it can still end at a limit, and then the input at its limit is named.
+- The normal run starts from the solution and must confirm it (1e-5 relative); otherwise nothing is shown. The flowsheet is not changed.
+- Linked inputs, formulas and plant totals are refused for now.
+- The unit models stay closed, so this is not the full equation-oriented solver of T286.
+
+**D245 · 2026-12-24 · Live plots of the dynamic flowsheet (T239).** The curves grow while the response is calculated, with the step reached.
+- The engine calls a progress function with the rows that are new since the last call, at most four times a second, so that drawing does not slow the calculation. The final answer is sent whole, as before.
+- The worker passes these on as `partial` messages of the same request. Any other calculation can use them; only the dynamic flowsheet does so far.
+- The time axis shows the whole duration from the start. Tables, measures and the CSV export wait for the final answer.
+- There is no stop button: the worker cannot take a message while Python runs, and shared memory would need cross-origin isolation headers that GitHub Pages does not send.
+
+**D246 · 2026-12-24 · Electrolyte benchmarks (T315C, first part).** Mean activity and osmotic coefficients of NaCl, KCl and HCl at 25 °C against the evaluated tables of Hamer and Wu (1972), at 0.1 to 6 mol/kg.
+- The tables are published by NIST and free to read; the values were taken from there. The tolerance is 1 %, and the largest deviation is 0.55 % (NaCl at 6 mol/kg).
+- A `calculation` case can hold `runs`, so that one salt at several molalities is one case.
+- CaCl2 (Staples and Nuttall, 1977) was left out: the text of its table could not be read without doubt. It would test a 2:1 salt.
+- The tables and the Pitzer parameters partly rest on the same measurements, so this checks the model and its parameters, not the measurements.

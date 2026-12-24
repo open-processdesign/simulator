@@ -9,6 +9,7 @@ answer is converted to them, so that a row can be checked against the publicatio
      "units": {"temperature" | "pressure": unit}, "tolerances": {"temperature" | "pressure": number, "y": number}}
     {"kind": "flowsheet", "example": file name | "document": {...}, "package": optional, "checks": [...]}
     {"kind": "calculation", "calculation": name in runtime, "document": optional, "request": {...}, "checks": [...]}
+     or, for the same calculation at several conditions, "runs": [{"request", "checks"}] in place of both
 
 A check is {"label": {"en", "tr"}, "path": "streams.S9.molar_flow", "times" and "per": optional paths of
 a factor and a divisor, "reference", "unit", "tolerance", "relative": optional, "gap": optional {"en", "tr"}}.
@@ -33,7 +34,7 @@ _UNITS: dict[str, tuple[float, float]] = {
     "kg/(m2*h)": (1 / 3600, 0.0), "m3/kg": (1.0, 0.0), "kJ/kg": (1e3, 0.0), "kJ/(kg*K)": (1e3, 0.0),
 }
 _ABSOLUTE = {"1", "K", "degC"}
-_CALCULATIONS = {"evaporator": False, "separation": True, "solids": True}  # does it take a document?
+_CALCULATIONS = {"evaporator": False, "separation": True, "solids": True, "electrolytes": False}  # does it take a document?
 
 
 class CaseError(ValueError):
@@ -99,11 +100,14 @@ def _calculation(case: dict[str, Any], doc: dict[str, Any]) -> list[dict[str, An
     name = case["calculation"]
     if name not in _CALCULATIONS:
         raise CaseError(f"unknown calculation {name!r}")
-    arguments = (doc, case["request"]) if _CALCULATIONS[name] else (case["request"],)
-    answer = getattr(runtime, name)(*arguments)
-    if not answer["ok"]:
-        raise CaseError(_errors(answer["issues"]))
-    return _check_rows(case, answer, None)
+    rows = []
+    for run in case.get("runs") or [case]:
+        arguments = (doc, run["request"]) if _CALCULATIONS[name] else (run["request"],)
+        answer = getattr(runtime, name)(*arguments)
+        if not answer["ok"]:
+            raise CaseError(_errors(answer["issues"]))
+        rows += _check_rows(run, answer, None)
+    return rows
 
 
 def _bubble(case: dict[str, Any], _doc: dict[str, Any]) -> list[dict[str, Any]]:

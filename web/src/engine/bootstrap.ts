@@ -7,7 +7,7 @@
 import type { PyodideAPI } from "pyodide";
 import { finishBytecode, restoreBytecode, type BytecodeStore } from "./bytecode";
 import { PYPI_WHEELS } from "./versions";
-import type { BinaryParameter, Component, Quantity } from "@/opd/types";
+import type { BinaryParameter, Component, Quantity, StudyVariable } from "@/opd/types";
 
 /** Packages built into the Pyodide distribution (compiled to WebAssembly). */
 export const PYODIDE_PACKAGES = ["micropip", "numpy", "scipy", "pandas", "pydantic"];
@@ -50,6 +50,10 @@ export interface OwnComponentRow {
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
 export type Calculation =
   | "diagram"
+  | "simultaneous"
+  | "price_records"
+  | "plant_data"
+  | "compressor_map"
   | "hydraulics"
   | "rate_column"
   | "evaporator"
@@ -163,6 +167,11 @@ export type GreenStream = { id: string; unit: string; role: "input" | "product" 
 export type ShellTubeSpan = { span: "crossflow" | "window"; length: Quantity; natural_frequency: Quantity; critical_velocity: Quantity;
   velocity_ratio: Quantity; shedding_frequency: Quantity; frequency_ratio: Quantity };
 
+type PriceBase = { currency: string; date: string; exchange_rate: number; exchange_from: string; index_factor: number; index_from: string | null; amount: number; converted: number; source: string };
+export type PriceRow = PriceBase & { stream: string; role: "feed" | "product"; per: string; yearly_quantity: number; yearly_amount: number };
+type Measured = { value: number | null; unit: string };
+export type PlantTag = { tag: string; kind: "stream" | "unit"; id: string; quantity: string; component: string | null; readings: number; bad: number; coverage: number;
+  mean: Measured; deviation: Measured; model: Measured; difference: Measured; drift: Measured; steady: boolean | null; agrees: boolean | null };
 export type ReconciledValue = { kind: "stream" | "unit"; id: string; measured: Quantity; sigma: Quantity; reconciled: Quantity; adjustment: Quantity;
   reconciled_sigma: Quantity; z: Quantity; redundant: boolean; suspect: boolean };
 
@@ -211,6 +220,15 @@ export interface AnalysisResult {
   surfaces?: { group: string; surface: string; low: number | null; high: number | null; mean: number | null }[];
   fittings?: { method: "2K" | "3K"; name: string }[];
   methods?: string[];
+  /** Recycles and design targets solved as one system (T286A, T289). */
+  simultaneous?: { method: "newton" | "homotopy" | null; history: { iteration: number; residual: number; homotopy: number }[];
+    adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[] };
+  /** Dated prices and costs in one currency (T245, T247). */
+  price_records?: { currency: string; date: string; index: string | null; prices: PriceRow[]; costs: (PriceBase & { name: string })[] };
+  /** Averages of plant tags beside the run (T321); series in s since the start of the window. */
+  plant?: { tags: PlantTag[]; series: Record<string, { time: number[]; value: number[]; unit: string }>; start: string; end: string; rows: number; own_offsets: number; date_order: string | null };
+  /** Compressor map at the inlet gas of the stream: m³/s and J/kg (T202, T203). */
+  compressor_map?: { lines: { speed: number; flow: number[]; head: number[]; efficiency: number[] }[] } & Record<"surge" | "choke", { speed: number[]; flow: number[]; head: number[] }>;
   /** Pump on a system curve (T201): how many times the curves meet. */
   operating_points?: number;
   /** Pipe network (T205): rows of pipes and nodes with quantities. */
@@ -281,8 +299,11 @@ export interface AnalysisResult {
   effects?: Record<string, number | { value: number; unit: string }>[];
 }
 
+/** New rows of a calculation that is still running; only the dynamic flowsheet sends them (T239). */
+export interface PartialResult { step: number; steps: number; columns: Record<string, Column> }
+
 export interface Engine {
-  calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult;
+  calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void): AnalysisResult;
   simulate(doc: unknown): EngineResult;
   /** k_ij per component pair and its source (reads only `components` and `thermo`). */
   binaryParameters(doc: unknown): BinaryParameterRow[];
@@ -349,6 +370,10 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       componentProperties: runtime.component_properties_json as (doc: string) => string,
       validate: runtime.validate_json as (doc: string) => string,
       diagram: runtime.diagram_json as (doc: string, request: string) => string,
+      compressor_map: runtime.compressor_map_json as (doc: string, request: string) => string,
+      plant_data: runtime.plant_data_json as (doc: string, request: string) => string,
+      price_records: runtime.price_records_json as (doc: string, request: string) => string,
+      simultaneous: runtime.simultaneous_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
       rate_column: runtime.rate_column_json as (doc: string, request: string) => string,
       utilities: runtime.utilities_json as (doc: string, request: string) => string,
@@ -359,7 +384,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       plate_exchanger: runtime.plate_exchanger_json as (doc: string, request: string) => string,
       cooling_tower: runtime.cooling_tower_json as (request: string) => string,
       pressure_vessel: runtime.pressure_vessel_json as (request: string) => string,
-      dynamics: runtime.dynamics_json as (doc: string, request: string) => string,
+      dynamics: runtime.dynamics_json as (doc: string, request: string, progress?: (text: string) => void) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       exergy: runtime.exergy_json as (doc: string, request: string) => string,
       green: runtime.green_metrics_json as (doc: string, request: string) => string,
@@ -407,8 +432,9 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     validate(doc: unknown): EngineIssue[] {
       return JSON.parse(api.validate(JSON.stringify(doc))) as EngineIssue[];
     },
-    calculate(name: Calculation, doc: unknown, request: unknown): AnalysisResult {
+    calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void): AnalysisResult {
       const body = JSON.stringify(request);
+      if (name === "dynamics" && onPartial) return JSON.parse(api.dynamics(JSON.stringify(doc), body, (text) => onPartial(JSON.parse(text) as PartialResult))) as AnalysisResult;
       return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" || name === "vacuum" || name === "water_pinch" || name === "catalyst_life" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {

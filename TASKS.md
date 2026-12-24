@@ -301,8 +301,8 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T200 | Import pump head, efficiency and NPSH curves. | T300 | done (Claude; D147). Curves are entered or read from a CSV file; a reference set of curves waits for T300. |
 | T201 | Find pump and system curve intersections. | T200 | done (Claude; D147) |
-| T202 | Compressor performance maps with corrected flow and speed. | T301 | todo (ChatGPT) |
-| T203 | Display surge and choke boundaries within map limits. | T202 | todo (ChatGPT) |
+| T202 | Compressor performance maps with corrected flow and speed. | T301 | done (Claude; D240). Maps are entered or read from a CSV file; a reference set of maps waits for T301. |
+| T203 | Display surge and choke boundaries within map limits. | T202 | done (Claude; D240) |
 | T204 | Two-phase pipe pressure loss and flow regime. The pipe unit is single-phase liquid today (T117). | T117 | done (Claude; D146) |
 | T205 | Solve connected pipe networks with pressure and flow constraints. | – | done (Claude; D148) |
 | T206 | Fitting losses for elbows, valves and connectors. | T303 | done (Claude; D146) |
@@ -348,7 +348,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T236 | Sensor response and measurement delays. | T230 | done (Claude; D155) |
 | T237 | Startup and shutdown scenario simulation. | T230 | done (Claude; D155) |
 | T238 | Disturbance scenarios and response metrics. | T230 | done (Claude; D155) |
-| T239 | Live time-series plots and trend export. Trend export (CSV) is done (D155); live plots need progress events from the engine worker. | T230 | todo |
+| T239 | Live time-series plots and trend export. Trend export (CSV) is done (D155); live plots need progress events from the engine worker. | T230 | done (Claude; D245) |
 | T240 | Controller tuning: SIMC, Ziegler–Nichols, Cohen–Coon, margins and step response of one loop. | T159F | done |
 
 ### Economics
@@ -359,9 +359,9 @@ The maintainer put the model comparison before the Validation Center in his list
 | T242 | IRR, ROI and payback beside the existing NPV (T119), with documented conventions. | T241 | done (2026-12-23) |
 | T243 | Depreciation schedules and residual value. | T241 | done (2026-12-23) |
 | T244 | Tax and financing scenarios. | T243 | done (2026-12-23) |
-| T245 | Feed and product price records with currency and date. | T307 | todo (ChatGPT) |
+| T245 | Feed and product price records with currency and date. | T307 | done (Claude; D242). Prices are entered with their source; a reference data set waits for T307. |
 | T246 | Location factors by country and cost basis. | – | done (engine; 2026-12-23) |
-| T247 | Historical CEPCI input and licensed index series. | T307 | todo (ChatGPT) |
+| T247 | Historical CEPCI input and licensed index series. | T307 | done (Claude; D242). The user enters the index values; CEPCI is licensed and no values are shipped. |
 | T248 | Minimum selling price for a target return. | T242 | done (engine; 2026-12-23) |
 | T249 | Break-even production and price analysis. | T241 | done (engine; 2026-12-23) |
 | T250 | Compare economic scenarios on a common basis. | T241 | done (engine; 2026-12-23) |
@@ -424,10 +424,11 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T286 | Equation-oriented simultaneous flowsheet solver. | T291 | todo (ChatGPT) |
-| T287 | Sparse linear algebra backend and scaling benchmarks. | – | todo (ChatGPT) |
-| T288 | Automatic differentiation with numerical derivative checks. | – | todo (ChatGPT) |
-| T289 | Homotopy and continuation for difficult cases. | T286 | todo (ChatGPT) |
+| T286 | Equation-oriented simultaneous flowsheet solver. Split: T286A is done; still open is opening the unit models, with exact derivatives from T288. | T291 | wip (Claude: T286A) |
+| T286A | **Recycles and design targets solved together** (simultaneous modular): tear streams and adjusted inputs are one Newton system. | T286 | done (Claude; D244) |
+| T287 | Sparse linear algebra backend and scaling benchmarks. | – | done (Claude; D243) |
+| T288 | Automatic differentiation with numerical derivative checks. | – | done (Claude; D243) |
+| T289 | Homotopy and continuation for difficult cases. | T286 | done (Claude; D244) |
 | T290 | Add Broyden and Newton to the recycle solver (Wegstein and direct substitution exist, T08) and compare all of them on common cases. | T08 | done (Claude; D144) |
 | T291 | Degrees-of-freedom checks and inconsistent specification reporting. | – | done (Claude) |
 | T292 | Measurement reconciliation with uncertainty and mass and energy constraints. | T146 | done (Claude; D212) |
@@ -466,13 +467,13 @@ The maintainer put the model comparison before the Validation Center in his list
 | T315 | Validation Center. Split into T315A–T315C. | T146 | wip (Claude) |
 | T315A | **Benchmark files and runner.** Cases with source, tolerance and known gaps as data files; `opd benchmark`; every case runs in the tests and is summarised in each pull request. | T315 | done (Claude) |
 | T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | done (Claude) |
-| T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | todo (ChatGPT) |
+| T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | wip (Claude: electrolytes done, D246; reactors, hydraulics, costing and DWSIM are free) |
 | T316 | Persistent process revision history and restore. | T171 | done (Claude) |
 | T317 | Compare two process documents including inputs, results and units. | T171 | done (Claude) |
 | T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | todo |
 | T319 | Python API and extension points for custom units. Needs the safety decision of T159K2. | T159K2 | linked |
 | T320 | Extend instructor tools (T131) with several assignments and class management; accounts would need a server (D011). | T131, T158 | done without accounts (2026-12-23) |
-| T321 | Digital twin pilot with read-only plant data mapping and timestamp handling. | – | todo (ChatGPT) |
+| T321 | Digital twin pilot with read-only plant data mapping and timestamp handling. | – | done, pilot (Claude; D241). Reads files only; a live link to a plant historian would be a new task. |
 | T322 | **Ship to the site.** A skill with a checked script that takes finished work from a branch to the published site. | – | done (Claude) |
 
 ## Closed without implementation

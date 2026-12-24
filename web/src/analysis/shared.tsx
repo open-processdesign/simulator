@@ -1,24 +1,26 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import type { AnalysisResult, Calculation, Column } from "@/engine/bootstrap";
+import type { AnalysisResult, Calculation, Column, PartialResult } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
 import { formatNumber } from "@/lib/format";
 import { DataTables } from "./DataTable";
 import { IssueList } from "@/results/IssueList";
 import { useUnits } from "@/units/UnitSetProvider";
 
-export type Outcome = { state: "idle" | "running" } | { state: "failed"; error: string } | { state: "done"; result: AnalysisResult };
+export type Outcome = { state: "idle" } | { state: "running"; partial?: PartialResult } | { state: "failed"; error: string } | { state: "done"; result: AnalysisResult };
 
-/** Runs one calculation in the engine; a later answer never replaces a newer one. */
-export function useCalculation(name: Calculation) {
+/** Runs one calculation in the engine; a later answer never replaces a newer one. With `live`, the rows calculated so far come with the running state. */
+export function useCalculation(name: Calculation, live = false) {
   const { client, status } = useEngine();
   const [outcome, setOutcome] = useState<Outcome>({ state: "idle" });
   const run = async (doc: unknown, request: unknown) => {
     if (!client) return;
     setOutcome({ state: "running" });
     try {
-      const result = await client.calculate(name, doc, request);
+      const result = await (live
+        ? client.calculate(name, doc, request, (partial) => setOutcome((old) => (old.state === "running" ? { state: "running", partial: joined(old.partial, partial) } : old)))
+        : client.calculate(name, doc, request));
       setOutcome({ state: "done", result });
       return result;
     } catch (error) {
@@ -26,6 +28,12 @@ export function useCalculation(name: Calculation) {
     }
   };
   return { outcome, run, ready: status.state === "ready" && outcome.state !== "running" };
+}
+
+/** The rows sent so far and the new ones. */
+export function joined(old: PartialResult | undefined, next: PartialResult): PartialResult {
+  if (!old) return next;
+  return { ...next, columns: Object.fromEntries(Object.entries(next.columns).map(([key, c]) => [key, { ...c, values: [...(old.columns[key]?.values ?? []), ...c.values] }])) };
 }
 
 const same = (v: number) => v;
@@ -43,8 +51,8 @@ export const rowsOf = (columns: Record<string, Column>, names: string[]) =>
   columns[names[0]].values.map((_, k) => names.map((n) => columns[n].values[k] ?? 0));
 
 /** Inputs on the left, the answer on the right. */
-export function ToolLayout({ inputs, outcome, ready, onRun, blocked, idle, action, children }: {
-  inputs: ReactNode; outcome: Outcome; ready: boolean; onRun: () => void; blocked?: string; /** Other words than "calculate". */ idle?: string; action?: string; children: (result: AnalysisResult) => ReactNode;
+export function ToolLayout({ inputs, outcome, ready, onRun, blocked, idle, action, live, children }: {
+  inputs: ReactNode; outcome: Outcome; ready: boolean; onRun: () => void; blocked?: string; /** Other words than "calculate". */ idle?: string; action?: string; /** The rows calculated so far, while it runs. */ live?: (partial: PartialResult) => ReactNode; children: (result: AnalysisResult) => ReactNode;
 }) {
   const { t } = useTranslation();
   return (
@@ -57,7 +65,8 @@ export function ToolLayout({ inputs, outcome, ready, onRun, blocked, idle, actio
       </form>
       <section aria-live="polite" className="flex w-full min-w-0 flex-1 flex-col gap-4">
         {outcome.state === "idle" && <p className="text-sm text-muted">{idle ?? t("analysis.idle")}</p>}
-        {outcome.state === "running" && <p className="text-sm text-muted">{t("run.running")}</p>}
+        {outcome.state === "running" && !(live && outcome.partial) && <p className="text-sm text-muted">{t("run.running")}</p>}
+        {outcome.state === "running" && live && outcome.partial && live(outcome.partial)}
         {outcome.state === "failed" && <p role="alert" className="text-sm text-error">{t("results.engine_error", { error: outcome.error })}</p>}
         {outcome.state === "done" && (
           <>

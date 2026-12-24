@@ -1347,3 +1347,57 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: the `ship-to-site` skill with `ship.py` (`sync`, `check`, `list`, `merge`, `live`), AGENTS.md §4 and the decision behind it (D220). Web checks also run for engine and example changes.
 - Tests: `test_ship.py` covers the merge rules, the joined logs in a real repository, the publish states and the agreement of the site paths with the workflows; it runs in the engine workflow.
 - Next / blockers: none. The lock rule of AGENTS.md §2 was not applied, because the maintainer asked for this while other sessions were working.
+
+## 2026-12-24 — Claude — T202, T203
+
+- Done: `compressor_map.py` and the Compressor map tool: speed lines with surge and choke limits, corrected flow and speed, discharge at a speed or speed for a discharge pressure (D240).
+- Tests: `engine/tests/test_compressor_map.py` (fan-law lines met between speeds, discharge state against the polytropic compressor unit for PR and IDEAL, inversion, corrected values by hand, surge, choke and map limits), `web/src/analysis/compressorMap.test.tsx`.
+- PR: agent/T202-T203-compressor-maps.
+- Next / blockers: the compressor units of the flowsheet do not read a map yet; reference maps are T301.
+
+## 2026-12-24 — Claude — T321
+
+- Done: `plant_data.py` and the Plant data tool: time stamps with offsets, tag mapping with plant units, time-weighted averages, bad readings, gaps, drift, and the comparison with the last run (D241).
+- Tests: `engine/tests/test_plant_data.py` (stamps and slashed dates, clocks set back, averages by hand, gaps and coverage, drift against scatter, units equal to the app's list, unchanged document), `web/src/analysis/plantData.test.tsx`.
+- PR: agent/T321-plant-data.
+- Next / blockers: hand the averages over to Data reconciliation; adjusting model inputs to plant data is not part of the pilot.
+
+## 2026-12-24 — Claude — T245, T247
+
+- Done: `price_records.py` and the Prices and cost indexes tool: price records with currency, unit, date and source, exchange rates, an index series the user enters, yearly revenue and feed cost, and escalation of older estimates (D242).
+- Tests: `engine/tests/test_price_records.py` (periods, series by period, mean and line, escalation and exchange by hand, amounts by unit), `web/src/analysis/priceRecords.test.tsx`.
+- PR: agent/T245-T247-prices-indices.
+- Next / blockers: records live in their own file, not in the flowsheet; storing them there needs a schema change.
+
+## 2026-12-24 — Claude — T286A, T287, T288, T289
+
+- Done: `linear_systems.py` (sparse and dense LU, named singular equations), `autodiff.py` (forward mode with checks), `simultaneous.py` and the Simultaneous solution tool: recycles and design targets as one Newton system, with homotopy (D243, D244).
+- Tests: `engine/tests/test_autodiff_and_linear_systems.py`, `engine/tests/test_simultaneous.py` (same answers as the nested study with both methods, targets that do not react or cannot be reached, iteration limit), `web/src/analysis/simultaneous.test.tsx`. Benchmark: `engine/scripts/benchmark_linear_systems.py`.
+- PR: agent/T286-T289-simultaneous-solver.
+- Next / blockers: open the unit models (rest of T286), first flash, mixer and heater, with derivatives from `autodiff.py`; take linked inputs and formulas into the system.
+
+## 2026-12-24 — Claude — T239
+
+- Done: live curves and the step reached in the Dynamic flowsheet tool; progress events from the engine through the worker (`partial` messages, D245).
+- Tests: `engine/tests/test_dynamics.py` (joined parts equal the whole, interval), `web/src/analysis/dynamics.test.tsx`; a Python function calling a page function was tried in Pyodide.
+- PR: agent/T239-live-plots.
+- Next / blockers: the same events can serve the optimiser and the uncertainty study, which also run long.
+
+## 2026-12-24 — Claude — T315C (electrolytes)
+
+- Done: three benchmark cases for electrolytes against the NIST tables of Hamer and Wu; `runs` in calculation cases (D246). They show in the Validation Center and in `opd benchmark`.
+- Tests: `engine/tests/test_benchmark.py`.
+- PR: agent/T315C-electrolyte-cases.
+- Next / blockers: reactors, hydraulics, costing and DWSIM results; a 2:1 salt.
+
+## 2026-12-24 — Claude — hand-over
+
+The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.
+
+- Merged: #233 (T202, T203 compressor maps), #234 (T321 plant data pilot), #235 (T245, T247 prices and indexes), #236 (T286A, T287, T288, T289 simultaneous solution), #237 (T239 live plots), #238 (T315C, electrolyte cases only), and the pull request with this note.
+- Not touched, still open and behind `main`: #224, #229 and #230 (which contains both), #228 and #232 (which contains #228), and the branch `agent/T312-calculation-traces`. Sync them first (`ship.py sync`). Expect joins in `TASKS.md`, `AnalysisPage.tsx`, `bootstrap.ts`, the locale files and the user guides, where this session added its own lines.
+- Half done: T286. Loops and design targets are solved together; the unit models are still closed. Start in `simultaneous.py`, with derivatives from `autodiff.py`. T315C still needs reactors, hydraulics, costing and DWSIM results with sources.
+- Free now, and in none of the open pull requests: T197 (needs parameters with a source), T210 and T159B2 (change the file format), T284. T159H is the same work as T193.
+- To decide: T256 exists twice, as `water.py` (#225) and `water_pinch.py` (#226); keep one.
+- To tidy after the open pull requests are in: `TASKS.md` lists T248, T249 and T250 twice (the engine part of all three is done), and `docs/USER_GUIDE.md` and `docs/USER_GUIDE.tr.md` repeat several bullets of section 6.
+- Decision numbers: D240–D246 are used. Take D247 or later, or the range of your own session.

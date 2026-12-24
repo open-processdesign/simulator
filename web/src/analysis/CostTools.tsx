@@ -22,7 +22,7 @@ export function useSolved() {
 }
 
 /** Writes an answer to the economics inputs of the flowsheet. */
-function UseInEconomics({ input, label }: { input: Partial<EconomicsInputs>; label: string }) {
+export function UseInEconomics({ input, label }: { input: Partial<EconomicsInputs>; label: string }) {
   const { t } = useTranslation();
   const { doc, dispatch, readOnly } = useFlowsheet();
   if (readOnly || doc.assignment) return null;

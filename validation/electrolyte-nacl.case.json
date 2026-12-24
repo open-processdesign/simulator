@@ -1,0 +1,34 @@
+{
+  "id": "electrolyte-nacl",
+  "order": 70,
+  "group": "properties",
+  "title": {
+    "en": "Activity of sodium chloride in water at 25 °C",
+    "tr": "25 °C'de suda sodyum klorür aktifliği"
+  },
+  "source": {
+    "kind": "standard",
+    "text": "W. J. Hamer, Y.-C. Wu, J. Phys. Chem. Ref. Data 1 (1972) 1047, table 16 (evaluated measurements)",
+    "url": "https://srd.nist.gov/jpcrdreprint/1.3253108.pdf"
+  },
+  "kind": "calculation",
+  "calculation": "electrolytes",
+  "runs": [
+    {"request": {"type": "activity", "substances": [{"formula": "NaCl", "molality": 0.1}], "temperature": 298.15},
+     "checks": [
+       {"label": {"en": "0.1 mol/kg, mean activity coefficient", "tr": "0,1 mol/kg, ortalama aktiflik katsayısı"}, "path": "values.mean_activity_coefficient", "reference": 0.779, "unit": "1", "tolerance": 0.01, "relative": true},
+       {"label": {"en": "0.1 mol/kg, osmotic coefficient", "tr": "0,1 mol/kg, ozmotik katsayı"}, "path": "values.osmotic_coefficient", "reference": 0.933, "unit": "1", "tolerance": 0.01, "relative": true}]},
+    {"request": {"type": "activity", "substances": [{"formula": "NaCl", "molality": 1}], "temperature": 298.15},
+     "checks": [
+       {"label": {"en": "1 mol/kg, mean activity coefficient", "tr": "1 mol/kg, ortalama aktiflik katsayısı"}, "path": "values.mean_activity_coefficient", "reference": 0.657, "unit": "1", "tolerance": 0.01, "relative": true},
+       {"label": {"en": "1 mol/kg, osmotic coefficient", "tr": "1 mol/kg, ozmotik katsayı"}, "path": "values.osmotic_coefficient", "reference": 0.936, "unit": "1", "tolerance": 0.01, "relative": true}]},
+    {"request": {"type": "activity", "substances": [{"formula": "NaCl", "molality": 3}], "temperature": 298.15},
+     "checks": [
+       {"label": {"en": "3 mol/kg, mean activity coefficient", "tr": "3 mol/kg, ortalama aktiflik katsayısı"}, "path": "values.mean_activity_coefficient", "reference": 0.714, "unit": "1", "tolerance": 0.01, "relative": true},
+       {"label": {"en": "3 mol/kg, osmotic coefficient", "tr": "3 mol/kg, ozmotik katsayı"}, "path": "values.osmotic_coefficient", "reference": 1.045, "unit": "1", "tolerance": 0.01, "relative": true}]},
+    {"request": {"type": "activity", "substances": [{"formula": "NaCl", "molality": 6}], "temperature": 298.15},
+     "checks": [
+       {"label": {"en": "6 mol/kg, mean activity coefficient", "tr": "6 mol/kg, ortalama aktiflik katsayısı"}, "path": "values.mean_activity_coefficient", "reference": 0.986, "unit": "1", "tolerance": 0.01, "relative": true},
+       {"label": {"en": "6 mol/kg, osmotic coefficient", "tr": "6 mol/kg, ozmotik katsayı"}, "path": "values.osmotic_coefficient", "reference": 1.27, "unit": "1", "tolerance": 0.01, "relative": true}]}
+  ]
+}

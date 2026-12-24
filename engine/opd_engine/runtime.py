@@ -545,16 +545,18 @@ def uncertainty_json(doc_json: str, request_json: str) -> str:
     return json.dumps(uncertainty(json.loads(doc_json), json.loads(request_json)))
 
 
-def dynamics(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
+def dynamics(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference", progress: Any = None) -> dict[str, Any]:
     """Response over time with hold-up in streams and controllers (see dynamics.py)."""
     from . import dynamics as module
 
-    result = module.dynamics(doc, request, _load_engine(engine))
+    result = module.dynamics(doc, request, _load_engine(engine), progress)
     return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
 
 
-def dynamics_json(doc_json: str, request_json: str) -> str:
-    return json.dumps(dynamics(json.loads(doc_json), json.loads(request_json)))
+def dynamics_json(doc_json: str, request_json: str, progress: Any = None) -> str:
+    """`progress` takes a JSON text while the calculation runs."""
+    report = None if progress is None else lambda event: progress(json.dumps(event))
+    return json.dumps(dynamics(json.loads(doc_json), json.loads(request_json), progress=report))
 
 
 def properties(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
@@ -611,3 +613,51 @@ def electrolytes(request: dict[str, Any]) -> dict[str, Any]:
 
 def electrolytes_json(request_json: str) -> str:
     return json.dumps(electrolytes(json.loads(request_json)))
+
+
+def compressor_map(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Operating point of a compressor on its performance map (see compressor_map.py)."""
+    from . import compressor_map as module
+
+    result = module.compressor_map(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def compressor_map_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(compressor_map(json.loads(doc_json), json.loads(request_json)))
+
+
+def plant_data(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Averages of mapped plant tags against the last run (see plant_data.py)."""
+    from . import plant_data as module
+
+    result = module.plant_data(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def plant_data_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(plant_data(json.loads(doc_json), json.loads(request_json)))
+
+
+def price_records(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Dated prices and costs in one currency (see price_records.py)."""
+    from . import price_records as module
+
+    result = module.price_records(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def price_records_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(price_records(json.loads(doc_json), json.loads(request_json)))
+
+
+def simultaneous(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Recycles and design targets solved as one system (see simultaneous.py)."""
+    from . import simultaneous as module
+
+    result = module.simultaneous(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def simultaneous_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(simultaneous(json.loads(doc_json), json.loads(request_json)), allow_nan=False)

@@ -291,7 +291,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T194 | Solid–liquid equilibria and solubility curves of molecular solids (salts are in T187). | T187, T311 | done (engine 2026-12-24; screen, Claude, 2026-12-24) |
 | T195 | Gas hydrate equilibrium boundary and validity limits. | – | todo (ChatGPT) |
 | T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | done (engine 2026-12-24; screen, Claude, 2026-12-24) |
-| T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | todo (ChatGPT) |
+| T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | done (engine; 2026-12-24; speciation with this model open) |
 | T198 | Binary diffusion coefficients with units and applicability ranges. Correlations only; measured data stay with T309. | T309 | done (Claude; D214) |
 | T199 | Compare property models on the same inputs with phase and duty differences. | T180, T181 | done (Claude) |
 
@@ -324,7 +324,7 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T220 | Searchable reaction kinetic data and applicability ranges. | T297 | todo (ChatGPT) |
+| T220 | Searchable reaction kinetic data and applicability ranges. | T297 | in progress (engine; first records) |
 | T221 | Langmuir–Hinshelwood rate laws (done in T148). What is left, benchmark parameter sets, is part of T220. | T148 | done |
 | T222 | Eley–Rideal kinetics with unit checks. | T148 | done (engine; 2026-12-24) |
 | T223 | Catalyst activity decay over time. Decay laws only; catalyst data stay with T298. | T298 | done (Claude; D215) |
@@ -437,20 +437,20 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T297 | Reaction kinetics including Arrhenius parameters, rate basis and reaction orders. | – | todo (ChatGPT) |
+| T297 | Reaction kinetics including Arrhenius parameters, rate basis and reaction orders. | – | in progress (engine; first records) |
 | T298 | Catalyst properties and provenance. | – | todo (ChatGPT) |
 | T299 | Packing area, void fraction and packing factors. | – | todo (ChatGPT) |
 | T300 | Pump head, efficiency and NPSH data. | – | todo (ChatGPT) |
 | T301 | Compressor maps and operating envelopes. | – | todo (ChatGPT) |
 | T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
 | T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |
-| T304 | Fouling resistances by service. | – | todo (ChatGPT) |
+| T304 | Fouling resistances by service. | – | in progress (engine; first records) |
 | T305 | Tray geometries and hydraulic correlations. | – | todo (ChatGPT) |
 | T306 | Materials and mechanical property data by temperature. | – | todo (ChatGPT) |
 | T307 | Cost correlations, price indices and allowable ranges. | – | todo (ChatGPT) |
-| T308 | Emissions factors by region, year and system boundary. | – | todo (ChatGPT) |
+| T308 | Emissions factors by region, year and system boundary. | – | done (engine; 2026-12-24) |
 | T309 | Binary diffusion measurements and correlations. | – | todo (ChatGPT) |
-| T310 | Mass transfer coefficients and validity ranges. | – | todo (ChatGPT) |
+| T310 | Mass transfer coefficients and validity ranges. | – | done (engine; 2026-12-24) |
 | T311 | Solid solubility data by solvent and temperature. | – | todo (ChatGPT) |
 
 ### Validation, education and platform

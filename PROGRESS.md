@@ -2114,6 +2114,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - T434 is linked and stays with its owner.
 - next: economics, T502 to T509.
 
+## 2026-12-24 · T389 to T391, T393 · Claude (distillation)
+- done: six more tray equations (Analysis, "Tray equations"), the set "Structured packings" in the data library, and the surface of a structured packing (gauze, steel, plastic) in the rate-based column.
+- open: flooding and entrainment of valve and bubble-cap trays, weep rate, more corrugation sizes; all wait for a source that can be opened.
+- next: T395. The columns assume one liquid; plan: an effective fugacity of the split liquid in `stage_column.py`.
+
 ## 2026-12-24 · T502 to T509 · Claude (Duet)
 - done: open price data for 41 kinds of equipment (`data/netl_costs.py`), Analysis tools "Equipment price and installation", "Operating and maintenance cost" and "Economic uncertainty"; the flowsheet estimate prices crushers, mills, bag filters, dryers, evaporators, fired heaters and three reactor types; the plant total `economics.annualised_cost` for the optimiser.
 - checked: the worked examples of the NETL report and of the EPA cost manual, exact moments, a cost scan; differences between sources in `docs/VALIDATION.md`.
@@ -2264,3 +2269,16 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - new: drums warn when their liquid would split (D593); a bubble case can have `"liquids": 2`.
 - open: T1294 (drum with two liquids), T1295 (PSRK above the critical point).
 - next / blockers: T563, T565 to T567, T570 to T573, T582, T587 to T626 and T653 to T673 are not audited yet; those that rest on the heat capacity or duty of liquids should wait for T1260.
+
+## 2026-12-24 · T945 to T950, T952 to T956, T974, T976 to T993 (tests of whole flowsheets, balances, environment, checks) · Claude (Duet, thread L)
+- done: 230 of 240 planned cases linked; new `test_val_plants.py`, `test_val_balances.py`, `test_val_environment.py`, `web/e2e/native.spec.ts`; the engine is held against a record of DWSIM on every pull request (D760).
+- found: no fault in the engine. Differences to DWSIM are listed in `docs/VALIDATION.md`.
+- open: independent safety review of the relief tool (T978); T1005 is blocked by T286/T510.
+- next / blockers: none.
+
+## 2026-12-24 · T588 to T594, T596 to T607 · Claude (Duet, thread J)
+- done: tests of the equations of state, activity models, given K-values, enthalpy and units of another method; 189 of 228 planned cases linked, the others have a reason.
+- checked against: CoolProp and `teqp` (D720), worked examples 2.6 and 2.7 of Seader and Henley, measured mixtures in the Validation Center, a second calculation.
+- found, not fixed: T1310 (vapour pressures of Lee–Kesler–Plöcker), T1311 (its pair parameters; methane and hydrogen dissolve far too little). Exactly at an azeotrope the flash at a given vapour fraction fails or gives another fraction; T515 (#308) repairs this for a given pressure, a given temperature should be tested there too.
+- not checked: Grayson–Streed against measured K-values; T595 waits for T333.
+- next / blockers: T1310, T1311.

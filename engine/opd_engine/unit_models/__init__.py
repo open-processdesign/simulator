@@ -152,7 +152,8 @@ MODELS: dict[str, UnitModel] = {
         {**{k: s for k, s in _COLUMN_SPECS.items() if k != "murphree_efficiency"}, "column_diameter": positive("m", required=True), "packing_size": positive("m", high=0.2),
          "critical_tension": positive("N/m", 0.061, 0.1), "wetted_share": positive("1", high=1.0), "corrugation_height": positive("m", high=0.1), "corrugation_base": positive("m", high=0.2),
          "corrugation_angle": positive("rad", 0.7854, 1.5)},
-        **{**_COLUMN, "options": {**_COLUMN["options"], "internals": ("trays", "random", "structured"), "pressure_profile": ("given", "calculated")}}),
+        **{**_COLUMN, "options": {**_COLUMN["options"], "internals": ("trays", "random", "structured"), "packing_surface": ("gauze", "steel", "plastic"),
+                                                "pressure_profile": ("given", "calculated")}}),
     "reactive_column": UnitModel(
         ("in", "in2", "in3"), ("top", "bottom"), "stage_columns:reactive_column",
         {**_COLUMN_SPECS, **{name: positive("1", high=200, required=True, whole=True) for name in ("first_reactive_stage", "last_reactive_stage")},

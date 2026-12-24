@@ -17,7 +17,11 @@ FILES = sorted(KEPT.glob("*/*.opd.json"))
 SCHEMA = json.loads((Path(__file__).parents[2] / "schema" / "flowsheet.schema.json").read_text(encoding="utf-8"))
 
 #: Kept results that a later correction of the engine changed on purpose: {"release/file": "decision and reason"}.
-CORRECTED: dict[str, str] = {}
+CORRECTED: dict[str, str] = {
+    name: "D660: heat capacity and heat of vaporization of liquids from their own data, not from an ideal gas"
+    for name in ("0.1.0/dme-unit-200-validation.opd.json", "0.1.0/methanol-water-column-nrtl.opd.json", "0.1.0/mtbe-liquid-equilibrium.opd.json",
+                 "0.1.0/steam-vaporizer-zones.opd.json", "0.1.0/toluene-cooler-shell-and-tube.opd.json",
+                 "2026-12-24/ethanol-extractive-distillation.opd.json")}
 
 #: Smallest size to which a difference is compared: noise around zero is not a changed result.
 FLOOR = {"W": 1.0, "Pa": 1.0, "K": 1.0, "mol/s": 1e-6}

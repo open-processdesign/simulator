@@ -1089,3 +1089,16 @@ Every column unit calculates one liquid on a stage. With an activity model that 
 ## D591 — Published columns with an unknown number of ideal stages (Claude, Duet; T526, T527)
 
 Field tests give trays, not stages. The cases take one ideal stage for three trays of an oil absorber and one for each tray of a large light-hydrocarbon splitter, and say so. The stage number is not adjusted until the products agree; what depends on it is marked as a known gap with its cause.
+
+## D660 — Liquid enthalpy from liquid data (Claude, Duet; T1260)
+
+With activity coefficients, the enthalpy of a liquid followed from the vapour pressure and an ideal gas (Gibbs–Helmholtz). That is consistent, but it puts the non-ideality of the vapour into the heat capacity of the liquid: 9 % too little heat for water between 300 and 400 K. The liquid now takes its measured heat capacity, and one heat of vaporization, at the normal boiling point. The price is a small difference between fugacities and enthalpies, 0.2 % of the heat of vaporization of water at 25 °C and 4 % at 150 °C; the fugacities alone decide which phase is stable.
+
+- Where the heat of vaporization and the vapour pressure differ by more than 10 %, the vapour pressure decides, as before. This keeps carboxylic acids as single molecules in the vapour, which the heats of reaction rely on.
+- Henry solutes, and components without a usable heat capacity of the liquid, keep the older equation.
+- Heats of liquids in saved files change with IDEAL, NRTL, Wilson, UNIQUAC, UNIFAC, Margules, van Laar, regular solutions, Flory–Huggins and own K-values: water about +10 %, organic liquids +2 to +15 %, heats of vaporization at 1 atm −1 to −6 %. The files stay readable. An option for the older values would keep a known error alive.
+- Cubic equations stay as they are. A correction would break the relation between their enthalpies and fugacities, on which compressors and flashes under pressure rest. The app names the error where a stream is liquid water and points to the enthalpy of the ideal package.
+
+## D661 — Phase of a multiparameter equation (Claude, Duet; T1261)
+
+`thermo` names a single phase from derivatives of the pressure. Cold water hardly expands, and that test calls it a gas. GERG-2008 now names the phase from the reduced density, and calls everything above the reducing temperature a gas, as the engine already does for single phases. A gas root counts only if the pressure rises with density all the way from zero.

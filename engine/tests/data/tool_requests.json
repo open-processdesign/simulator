@@ -219,7 +219,8 @@
    "solid_share",
    "solid_flow",
    "gas_flow",
-   "liquid_flow"
+   "liquid_flow",
+   "second_liquid_flow"
   ],
   "sides": [],
   "columns": [

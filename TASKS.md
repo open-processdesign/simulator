@@ -541,7 +541,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T355 | Extend gas hydrate equilibrium from the current limited methane-water benchmark to justified mixtures/ranges. | T195; PR #277 | linked (existing task; do not duplicate) |
 | T356 | Calculate solid CO2 equilibrium with independent phase-boundary data. | T194 | done (in "Freezing out: dry ice and other solids"; 17 measured frost points within 1.2 K; no SLE data with liquid methane were found with numbers; Claude, Duet) |
 | T357 | Implement coupled vapor-liquid-solid flash with material and energy closure. | T159B2, T194 | done (`calc/solid_flash.py`: gas, liquid and several pure solids at a temperature or for a heat, from a solved stream; an analysis tool, not a unit of the flowsheet: T1280; Claude, Duet) |
-| T358 | Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data. | T112, T159B2, T194 | todo |
+| T358 | Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data. | T112, T159B2, T194 | done (`calc/solid_flash.py`, `adapters/phase_split.py`; D496) |
 | T359 | Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T187B, T197 | todo (waits for T347, which extends the same unit; speciation and heat are ready in `calc/electrolyte_flash.py`) |
 
 ### Physical properties and data (P0)
@@ -931,7 +931,7 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T662 | Parity verification/coverage: Extend gas hydrate equilibrium from the current limited methane-water benchmark to justified mixtures/ranges. | T355 | VAL-PH-0361–VAL-PH-0370 (10) | todo (after/with source calculation; audit first) |
 | T663 | Parity verification/coverage: Calculate solid CO2 equilibrium with independent phase-boundary data. | T356 | VAL-PH-0371–VAL-PH-0380 (10) | done (`test_solid_flash.py`; sources and limits in `docs/VALIDATION.md`) |
 | T664 | Parity verification/coverage: Implement coupled vapor-liquid-solid flash with material and energy closure. | T357 | VAL-PH-0381–VAL-PH-0390 (10) | done (`test_solid_flash.py`; sources and limits in `docs/VALIDATION.md`) |
-| T665 | Parity verification/coverage: Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data. | T358 | VAL-PH-0391–VAL-PH-0400 (10) | todo (after/with source calculation; audit first) |
+| T665 | Parity verification/coverage: Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data. | T358 | VAL-PH-0391–VAL-PH-0400 (10) | done (`test_val_four_phases.py`, 10 of 10 cases linked) |
 | T666 | Parity verification/coverage: Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T359 | VAL-PH-0401–VAL-PH-0410 (10) | todo (after/with source calculation; audit first) |
 | T667 | Parity verification/coverage: Integrate gas membrane permeation and phase/material balances into flowsheet. | T450 | VAL-PH-0411–VAL-PH-0420 (10) | done (`test_membranes.py`; sources and limits in `docs/VALIDATION.md`) |
 | T668 | Parity verification/coverage: Model staged membrane separation with coupled pressure and recycle cases. | T451 | VAL-PH-0421–VAL-PH-0430 (10) | done (`test_membranes.py`; sources and limits in `docs/VALIDATION.md`) |

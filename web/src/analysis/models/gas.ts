@@ -84,6 +84,6 @@ export const SOLID_FLASH: ModelDef = {
     { key: "temperature", kind: "temperature", start: 190, when: is("given", "temperature") },
     { key: "duty", kind: "power", start: 0, when: is("given", "duty") },
   ],
-  figures: [["first_solid", "temperature", 1], ["margin", "temperature_difference", 1], ["end_temperature", "temperature", 1], ["heat", "power"], ["solid_share", "fraction"], ["solid_flow", "molar_flow"], ["gas_flow", "molar_flow"], ["liquid_flow", "molar_flow"]],
+  figures: [["first_solid", "temperature", 1], ["margin", "temperature_difference", 1], ["end_temperature", "temperature", 1], ["heat", "power"], ["solid_share", "fraction"], ["solid_flow", "molar_flow"], ["gas_flow", "molar_flow"], ["liquid_flow", "molar_flow"], ["second_liquid_flow", "molar_flow"]],
   charts: [{ key: "freezing_line_by_pressure", x: "line_pressure", xKind: "pressure", y: ["freezing_line"], yKind: "temperature" }],
 };

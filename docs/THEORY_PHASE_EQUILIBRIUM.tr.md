@@ -21,6 +21,12 @@ $$\ln W_i = \ln x_i + \ln\varphi_i(x) - \ln\varphi_i\!\left(\frac{W}{\sum_j W_j}
 
 - İki sıvı fazı `decanter`, `three_phase_flash` ve `liquid_liquid_extractor` hesaplar. Diğer üniteler tek sıvı hesaplar; kolonlar bu sıvının ayrılacağı yerde uyarır.
 
+- Saf katılar (`solid_flash`) aynı aramaya katılır. $i$ bileşeninin katısı, fugasitesine bir üst sınır koyar: $f_i \le f_i^S(T,P)$. $E_i=\sum_j \beta_j/\varphi_{ij}$ akışkan fazlar $j$ üzerindendir; $\beta_j \ge 0$ miktarları şu dışbükey fonksiyonu en küçük yapar (Michelsen, Comput. Chem. Eng. 18 (1994) 545; katılar burada eklendi):
+
+$$Q = \sum_j \beta_j + \sum_i q_i, \qquad q_i = \begin{cases} -z_i \ln E_i & E_i \ge z_i P/f_i^S \\ \text{teğeti, eğimi } -f_i^S/P & \text{altında} \end{cases}$$
+
+  Katı miktarı $z_i - E_i f_i^S/P$ olur. Kuru buz için $f^S$ süblimleşme basıncından, öteki katılar için $\ln(f^S/f^L) = -\frac{\Delta h_{fus}}{R}\left(\frac1T-\frac1{T_m}\right)$ bağıntısından bulunur.
+
 **Sınırlar.** İdeal gazlı aktiflik modelleri, basıncın sıvıya etkisini (Poynting düzeltmesi) ve buharın ideallikten sapmasını hesaba katmaz. Çoğu karışımda bu, yaklaşık 10 bar'a kadar küçüktür. Buharda çift oluşturan asitlerde (formik, asetik) 1 bar'da bile küçük değildir.
 
 ## Hangi yöntem

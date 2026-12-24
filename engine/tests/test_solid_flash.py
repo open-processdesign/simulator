@@ -44,6 +44,16 @@ def test_sublimation_pressure():
         assert _slope(T) == pytest.approx((math.log(sublimation_pressure(T + 1e-3)) - math.log(sublimation_pressure(T - 1e-3))) / 2e-3, rel=1e-6)
 
 
+def test_sublimation_pressure_below_154_kelvin():
+    """Equation 3.12 ends at 154 K. The polynomial of Fray and Schmitt (2009) goes on from there without a step, and agrees with
+    ln (p / hPa) = 23.3494 − 3182.48/T (Mars, 1992, p. 959, for 120 to 160 K), which was not used."""
+    assert sublimation_pressure(153.999999) == pytest.approx(sublimation_pressure(154.0), rel=1e-6)
+    assert _slope(153.999) == pytest.approx(_slope(154.0), rel=0.01)
+    for T in (120, 130, 140, 150):
+        assert sublimation_pressure(T) == pytest.approx(100 * math.exp(23.3494 - 3182.48 / T), rel=0.02)
+        assert _slope(T) == pytest.approx((math.log(sublimation_pressure(T + 0.01)) - math.log(sublimation_pressure(T - 0.01))) / 0.02, rel=1e-6)
+
+
 def test_heat_of_sublimation():
     """25.2 kJ/mol at 195 K from Giauque and Egan's calorimeter. The 26.1 kJ/mol at 207 K of Stephenson and Malanowski (both in the NIST WebBook) come from
     vapour pressures with an ideal gas, and the slope of our curve gives the same; with the real gas volume the heat is 4.5 % lower."""
@@ -139,9 +149,8 @@ def test_random_mixtures_close():
 
 @pytest.mark.parametrize(("components", "z", "package", "request_", "code"), [
     ([METHANE, NITROGEN], {"m": 0.5, "n": 0.5}, "PR", {}, "solid_no_co2"),
-    ([METHANE, CO2], {"m": 0.0, "c": 1.0}, "PR", {}, "solid_everything"),
     ([METHANE, CO2], {"m": 0.5, "c": 0.5}, "IDEAL", {}, "solid_package"),
-    ([METHANE, CO2], {"m": 0.5, "c": 0.5}, "PR", {"temperature": 100.0}, "out_of_range"),
+    ([METHANE, CO2], {"m": 0.5, "c": 0.5}, "PR", {"temperature": 80.0}, "out_of_range"),
     ([METHANE, CO2], {"m": 0.5, "c": 0.5}, "PR", {"stream": "X"}, "solve_first"),
     ([METHANE, CO2], {"m": 0.5, "c": 0.5}, "PR", {"given": "duty", "duty": -1e9}, "solid_too_cold"),
 ])

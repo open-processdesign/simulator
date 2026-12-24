@@ -52,11 +52,12 @@ class NotSettled(ValueError):
 
 
 class _Mixture:
-    def __init__(self, gas: Any, liquid: Any, zs: list[float], T: float, P: float) -> None:
+    def __init__(self, gas: Any, liquid: Any, zs: list[float], T: float, P: float, critical: list[float] | None = None) -> None:
         self.models = {True: gas, False: liquid}
         self.T, self.P = T, P
         self.present = np.array([z > 0 for z in zs])
         self.z = np.array(zs, dtype=float)[self.present]
+        self.critical = None if critical is None else np.array(critical, dtype=float)[self.present]
 
     def full(self, x: Any) -> list[float]:
         out = np.zeros(len(self.present))
@@ -71,7 +72,11 @@ class _Mixture:
         a, b = self.ln_phi(True, x), self.ln_phi(False, x)
         if np.abs(a - b).max() > 1e-9:
             return gas
-        return bool(self.P * float(self.phase(gas, x).V()) / (8.31446 * self.T) > 0.4)
+        volume = float(self.phase(gas, x).V())
+        if self.P * volume / (8.31446 * self.T) <= 0.4:
+            return False
+        # Large molecules under pressure pass 0.4 as a liquid. That is denser than its components at their critical points.
+        return bool(self.critical is None or volume > 0.6 * float(np.dot(x, self.critical)))
 
     def ln_phi(self, gas: bool, x: Any) -> Any:
         return np.array(self.phase(gas, x).lnphis(), dtype=float)[self.present]
@@ -229,6 +234,12 @@ def _settle(mix: _Mixture, kinds: list[bool], xs: list[Any], start: Any, ceiling
     raise NotSettled("the phases do not settle")
 
 
+def _named(mix: _Mixture, kinds: list[bool], xs: list[Any]) -> list[bool]:
+    """A phase can turn from liquid to gas while it settles, where the equation of state has one root only."""
+    named = [mix.is_gas(g, x) for g, x in zip(kinds, xs)]
+    return named if named.count(True) < 2 else kinds
+
+
 def _phases(mix: _Mixture, liquids: int, ceiling: Any) -> tuple[list[bool], list[Any], Any, Any]:
     """Kinds, compositions and amounts of the fluid phases, and the potentials ln x φ (those of the solids where one is)."""
     single = min((True, False), key=lambda g: float(np.sum(mix.z * mix.ln_phi(g, mix.z))))
@@ -237,6 +248,7 @@ def _phases(mix: _Mixture, liquids: int, ceiling: Any) -> tuple[list[bool], list
     ln_phi = np.array([mix.ln_phi(single, mix.z)])
     if np.any(np.log(mix.z) + ln_phi[0] > ceiling):
         kinds, xs, b, ln_phi = _settle(mix, kinds, xs, b, ceiling)
+        kinds = _named(mix, kinds, xs)
     d = ceiling
     for _ in range(8):
         d = np.sum([b[j] * (np.log(xs[j]) + ln_phi[j]) for j in range(len(kinds))], axis=0) / b.sum() if kinds else ceiling
@@ -251,23 +263,31 @@ def _phases(mix: _Mixture, liquids: int, ceiling: Any) -> tuple[list[bool], list
         else:
             kinds, xs, b = [*kinds, more[0]], [*xs, more[1]], np.append(b, 1e-3)
         kinds, xs, b, ln_phi = _settle(mix, kinds, xs, b / b.sum(), ceiling)
+        kinds = _named(mix, kinds, xs)
     return kinds, xs, b, d
 
 
-def equilibrium(gas: Any, liquid: Any, zs: list[float], T: float, P: float, liquids: int = 2) -> list[Part]:
-    """Vapour first, then the liquids. `gas` and `liquid` are phases of `thermo` or objects like them."""
-    mix = _Mixture(gas, liquid, zs, T, P)
+def critical_volumes(constants: Any) -> list[float]:
+    """m³/mol of every component, from its critical temperature and pressure (Z_c = 0.28)."""
+    return [0.28 * 8.31446 * float(t) / float(p) for t, p in zip(constants.Tcs, constants.Pcs)]
+
+
+def equilibrium(gas: Any, liquid: Any, zs: list[float], T: float, P: float, liquids: int = 2, critical: list[float] | None = None) -> list[Part]:
+    """Vapour first, then the liquids. `gas` and `liquid` are phases of `thermo` or objects like them.
+
+    `critical`: critical volumes, which tell a liquid of large molecules under pressure from a gas."""
+    mix = _Mixture(gas, liquid, zs, T, P, critical)
     kinds, xs, b, _ = _phases(mix, liquids, np.full(len(mix.z), math.inf))
     order = sorted(range(len(kinds)), key=lambda j: not kinds[j])
     return [Part(kinds[j], float(b[j] / b.sum()), mix.full(xs[j]), mix.phase(kinds[j], xs[j])) for j in order]
 
 
 def with_solids(gas: Any, liquid: Any, zs: list[float], T: float, P: float, solids: dict[int, float],
-                liquids: int = 2) -> tuple[list[Part], dict[int, float], dict[int, float]]:
+                liquids: int = 2, critical: list[float] | None = None) -> tuple[list[Part], dict[int, float], dict[int, float]]:
     """As `equilibrium`, with pure solids: `solids` gives ln (f_solid / P) of the components that can freeze.
 
     Back come the fluid phases, the moles of each solid per mole of mixture and ln (f / P) of every component."""
-    mix = _Mixture(gas, liquid, zs, T, P)
+    mix = _Mixture(gas, liquid, zs, T, P, critical)
     ceiling = np.array([solids.get(int(i), math.inf) for i in np.flatnonzero(mix.present)])
     kinds, xs, b, d = _phases(mix, liquids, ceiling)
     order = sorted(range(len(kinds)), key=lambda j: not kinds[j])
@@ -363,7 +383,7 @@ class SplitFlash(FlashVL):
 
     def _at(self, zs: Any, T: float, P: float) -> Any:
         try:
-            parts = equilibrium(self.gas, self.liquid, zs, T, P)
+            parts = equilibrium(self.gas, self.liquid, zs, T, P, critical=critical_volumes(self.constants))
         except (NotSettled, ArithmeticError):
             return self.usual.flash(zs=zs, T=T, P=P)
         return self._state(zs, T, P, [p.phase for p in parts], [p.amount for p in parts])
@@ -447,4 +467,4 @@ class SplitFlash(FlashVL):
         return self._state(zs, T, P, [(self.gas if g else self.liquid).to(T=T, P=P, zs=xs) for g, _, xs in parts], [amount for _, amount, _ in parts])
 
 
-__all__ = ["NotSettled", "Part", "SplitFlash", "equilibrium", "split_pairs", "with_solids"]
+__all__ = ["NotSettled", "Part", "SplitFlash", "critical_volumes", "equilibrium", "split_pairs", "with_solids"]

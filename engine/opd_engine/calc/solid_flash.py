@@ -9,7 +9,8 @@ where a solid, two liquids and gas meet, the answer is the mixture of both ends 
 Fluid: the property method of the flowsheet. Material closes for every component and the heat includes the heat of the phase change.
 
 Carbon dioxide: f = p_sub φ(T, p_sub) exp(v (P − p_sub)/RT). Sublimation pressure from R. Span and W. Wagner, J. Phys. Chem. Ref. Data 25 (1996) 1509,
-equation 3.12, fitted to data from 154 K to the triple point at 216.592 K; density of dry ice 1563 kg/m³ (Particle Data Group, Atomic and nuclear properties).
+equation 3.12, fitted to data from 154 K to the triple point at 216.592 K. Below 154 K it falls behind the measurements, by 8 % at 124 K and 19 % at 112 K:
+there the shape of the polynomial of N. Fray and B. Schmitt, Planet. Space Sci. 57 (2009) 2053 (40 to 194.7 K) is used, joined at 154 K. Density of dry ice 1563 kg/m³ (Particle Data Group, Atomic and nuclear properties).
 Heat of sublimation: Clapeyron's equation with the same pressure curve.
 
 Other components: ln(f_solid/f_liquid) = −Δh_fus/R (1/T − 1/T_m), from the melting point and heat of fusion of the property data, with equal heat capacities
@@ -24,24 +25,30 @@ from typing import Any
 
 from scipy.optimize import brentq
 
-from ..adapters.phase_split import NotSettled, Part, with_solids
+from ..adapters.phase_split import NotSettled, Part, critical_volumes, with_solids
 from .core import Problem, answer, choice, known, note, number, q, warning
 from .solved import mole_fractions, thermo_of
 
 R = 8.314462618
 CO2 = "124-38-9"
 T_TRIPLE, P_TRIPLE = 216.592, 517950.0
-T_LOW = 154.0
+T_LOW = 90.0  # methane, the solvent of interest, freezes at 90.7 K
+T_JOIN = 154.0
+_COLD = (-2571.0, -7.781e4, 4.325e6, -1.207e8, 1.350e9)  # ln p = constant + Σ A_i / T^i
 V_DRY_ICE = 0.0440095 / 1563.0
 
 
 def sublimation_pressure(T: float) -> float:
+    if T < T_JOIN:
+        return sublimation_pressure(T_JOIN) * math.exp(sum(a * (T**-i - T_JOIN**-i) for i, a in enumerate(_COLD, 1)))
     d = 1 - T / T_TRIPLE
     return P_TRIPLE * math.exp(T_TRIPLE / T * (-14.740846 * d + 2.4327015 * d**1.9 - 5.3061778 * d**2.9))
 
 
 def _slope(T: float) -> float:
     """d ln p_sub / dT."""
+    if T < T_JOIN:
+        return -sum(i * a * T ** (-i - 1) for i, a in enumerate(_COLD, 1))
     d = 1 - T / T_TRIPLE
     inner = -14.740846 * d + 2.4327015 * d**1.9 - 5.3061778 * d**2.9
     return -T_TRIPLE / T**2 * inner - (-14.740846 + 1.9 * 2.4327015 * d**0.9 - 2.9 * 5.3061778 * d**1.9) / T
@@ -104,7 +111,7 @@ def _equilibrium(fluid: Fluid, n: list[float], solids: list[int], T: float, P: f
     total, flasher = sum(n), fluid.th.flasher
     limits = {i: math.log(fluid.solid(i, T, P)[0] / P) for i in solids if n[i] > 0 and T < fluid.melts_at(i)}
     try:
-        return with_solids(flasher.gas, flasher.liquids[0], [x / total for x in n], T, P, limits)
+        return with_solids(flasher.gas, flasher.liquids[0], [x / total for x in n], T, P, limits, critical=critical_volumes(fluid.th.constants))
     except (NotSettled, ArithmeticError, ValueError) as exc:
         raise Problem("diagram_no_equilibrium") from exc
 
@@ -173,19 +180,20 @@ def heated(fluid: Fluid, n: list[float], solids: list[int], enthalpy: float, P: 
     return low if gap <= 0 else _between(fluid, low, high, (enthalpy - low.enthalpy) / gap)
 
 
-def freezing_point(fluid: Fluid, n: list[float], index: int, P: float, low: float) -> float | None:
-    """Highest temperature at which the solid is in equilibrium with the whole mixture; None if it does not freeze above `low`."""
+def freezing_point(fluid: Fluid, n: list[float], index: int, P: float, low: float, within: float = 1e-7) -> float | None:
+    """Highest temperature at which the solid is in equilibrium with the whole mixture; None if it does not freeze above `low`.
+    Dry ice above the pressure of the triple point melts up to 0.2 K/MPa later than its curve here ends: the end counts."""
     if n[index] <= 0:
         return None
     high = fluid.melts_at(index)
     if _excess(fluid, n, index, high, P) > 0:
-        raise Problem("solid_everything", name=fluid.names[index])
+        return high
     step = 5.0
     T = high
     while T > low:
         lower = max(T - step, low)
         if _excess(fluid, n, index, lower, P) > 0:
-            return float(brentq(lambda t: _excess(fluid, n, index, t, P), lower, T, xtol=1e-7))
+            return float(brentq(lambda t: _excess(fluid, n, index, t, P), lower, T, xtol=within))
         T = lower
     return None
 
@@ -231,9 +239,7 @@ def solid_flash(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     starts = {i: freezing_point(fluid, n, i, P, least) for i in solids}
     first = max((t for t in starts.values() if t is not None), default=None)
     first_liquid, second_liquid = (found.liquids[k] if len(found.liquids) > k else None for k in (0, 1))
-    amounts = {"solid_flow": sum(found.solids.values()), "gas_flow": found.gas.amount if found.gas else 0.0, "liquid_flow": sum(p.amount for p in found.liquids)}
-    if second_liquid:
-        amounts["second_liquid_flow"] = second_liquid.amount
+    amounts = {"solid_flow": sum(found.solids.values()), "gas_flow": found.gas.amount if found.gas else 0.0, "liquid_flow": sum(p.amount for p in found.liquids), "second_liquid_flow": second_liquid.amount if second_liquid else 0.0}
     values = {"end_temperature": q(found.T, "K"), **{k: q(v, "mol/s") for k, v in amounts.items()}, "solid_share": q(amounts["solid_flow"] / flow, "1")}
     if H_in is not None:
         values["heat"] = q(found.enthalpy - H_in, "W")
@@ -248,6 +254,7 @@ def solid_flash(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         issues.append(note("solid_fusion_data"))
     if second_liquid:
         issues.append(note("solid_two_liquids"))
+
     def held(part: Part | None) -> list[float]:
         return [part.amount * x for x in part.xs] if part else [0.0] * len(n)
 
@@ -257,11 +264,11 @@ def solid_flash(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     lead = max((i for i, t in starts.items() if t is not None), key=lambda i: starts[i], default=None)
     columns = None
     if lead is not None:
-        grid = [P * 10 ** (-1 + 1.5 * k / 15) for k in range(16)]
+        grid = [P * 10 ** (-1 + 1.5 * k / 12) for k in range(13)]
         line: list[float | None] = []
         for p in grid:
             try:
-                line.append(freezing_point(fluid, n, lead, p, least))
+                line.append(freezing_point(fluid, n, lead, p, least, 1e-2))
             except (Problem, ArithmeticError, ValueError):
                 line.append(None)
         columns = {"line_pressure": {"unit": "Pa", "values": grid}, "freezing_line": {"unit": "K", "values": line}}

@@ -1,0 +1,558 @@
+{
+  "id": "co2-in-liquefied-gas",
+  "order": 43,
+  "group": "vle",
+  "title": {
+    "en": "CO₂ dissolved in liquefied natural gas",
+    "tr": "Sıvılaştırılmış doğal gazda çözünen CO₂"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "T. Shen et al., J. Chem. Eng. Data 57 (2012) 2296; values from NIST ThermoML",
+    "url": "https://doi.org/10.1021/je3002859"
+  },
+  "note": {
+    "en": "Mole fraction of CO₂ in the liquid that has dry ice beside it. Calculated 10 % above the measured pressure, so that no gas is left. Peng–Robinson with the k_ij of the data base.",
+    "tr": "Yanında kuru buz bulunan sıvıdaki CO₂ mol kesri. Hiç gaz kalmasın diye ölçülen basıncın %10 üstünde hesaplandı. Veri tabanındaki k_ij ile Peng–Robinson."
+  },
+  "kind": "calculation",
+  "calculation": "solid_flash",
+  "runs": [
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 220,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 265100.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.9,
+                "c": 0.1
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "co2",
+        "temperature": 124.0
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "CO₂ dissolved in methane, 124 K",
+            "tr": "metan içinde çözünen CO₂, 124 K"
+          },
+          "path": "tables.phases.rows.1.3",
+          "per": "values.liquid_flow",
+          "reference": 0.000823,
+          "unit": "1",
+          "relative": true,
+          "tolerance": 0.1,
+          "gap": {
+            "en": "The k_ij of the data base (0.0978) comes from vapour and liquid at higher temperature. With 0.12 the four points of methane agree within 12 %, and the frost points of the gas stay the same.",
+            "tr": "Veri tabanındaki k_ij (0,0978) daha yüksek sıcaklıktaki buhar ve sıvıdan gelir. 0,12 ile metanın dört noktası %12 içinde uyuşur ve gazın donma noktaları değişmez."
+          }
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 220,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 678700.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.9,
+                "c": 0.1
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "co2",
+        "temperature": 139.4
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "CO₂ dissolved in methane, 139.4 K",
+            "tr": "metan içinde çözünen CO₂, 139,4 K"
+          },
+          "path": "tables.phases.rows.1.3",
+          "per": "values.liquid_flow",
+          "reference": 0.003678,
+          "unit": "1",
+          "relative": true,
+          "tolerance": 0.1,
+          "gap": {
+            "en": "The k_ij of the data base (0.0978) comes from vapour and liquid at higher temperature. With 0.12 the four points of methane agree within 12 %, and the frost points of the gas stay the same.",
+            "tr": "Veri tabanındaki k_ij (0,0978) daha yüksek sıcaklıktaki buhar ve sıvıdan gelir. 0,12 ile metanın dört noktası %12 içinde uyuşur ve gazın donma noktaları değişmez."
+          }
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 220,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 1160500.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.9,
+                "c": 0.1
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "co2",
+        "temperature": 150.4
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "CO₂ dissolved in methane, 150.4 K",
+            "tr": "metan içinde çözünen CO₂, 150,4 K"
+          },
+          "path": "tables.phases.rows.1.3",
+          "per": "values.liquid_flow",
+          "reference": 0.008225,
+          "unit": "1",
+          "relative": true,
+          "tolerance": 0.1,
+          "gap": {
+            "en": "The k_ij of the data base (0.0978) comes from vapour and liquid at higher temperature. With 0.12 the four points of methane agree within 12 %, and the frost points of the gas stay the same.",
+            "tr": "Veri tabanındaki k_ij (0,0978) daha yüksek sıcaklıktaki buhar ve sıvıdan gelir. 0,12 ile metanın dört noktası %12 içinde uyuşur ve gazın donma noktaları değişmez."
+          }
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 220,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 2546500.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.9,
+                "c": 0.1
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "co2",
+        "temperature": 169.9
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "CO₂ dissolved in methane, 169.9 K",
+            "tr": "metan içinde çözünen CO₂, 169,9 K"
+          },
+          "path": "tables.phases.rows.1.3",
+          "per": "values.liquid_flow",
+          "reference": 0.02896,
+          "unit": "1",
+          "relative": true,
+          "tolerance": 0.1,
+          "gap": {
+            "en": "The k_ij of the data base (0.0978) comes from vapour and liquid at higher temperature. With 0.12 the four points of methane agree within 12 %, and the frost points of the gas stay the same.",
+            "tr": "Veri tabanındaki k_ij (0,0978) daha yüksek sıcaklıktaki buhar ve sıvıdan gelir. 0,12 ile metanın dört noktası %12 içinde uyuşur ve gazın donma noktaları değişmez."
+          }
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "n",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 220,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 1260600.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.81,
+                "c": 0.1,
+                "n": 0.09
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "co2",
+        "temperature": 139.4
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "CO₂ dissolved in 9 methane : 1 nitrogen, 139.4 K",
+            "tr": "9 metan : 1 azot içinde çözünen CO₂, 139,4 K"
+          },
+          "path": "tables.phases.rows.1.3",
+          "per": "values.liquid_flow",
+          "reference": 0.003768,
+          "unit": "1",
+          "relative": true,
+          "tolerance": 0.1,
+          "gap": {
+            "en": "The k_ij of the data base (0.0978) comes from vapour and liquid at higher temperature. With 0.12 the four points of methane agree within 12 %, and the frost points of the gas stay the same.",
+            "tr": "Veri tabanındaki k_ij (0,0978) daha yüksek sıcaklıktaki buhar ve sıvıdan gelir. 0,12 ile metanın dört noktası %12 içinde uyuşur ve gazın donma noktaları değişmez."
+          }
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "n",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 220,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 3465000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.81,
+                "c": 0.1,
+                "n": 0.09
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "co2",
+        "temperature": 169.9
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "CO₂ dissolved in 9 methane : 1 nitrogen, 169.9 K",
+            "tr": "9 metan : 1 azot içinde çözünen CO₂, 169,9 K"
+          },
+          "path": "tables.phases.rows.1.3",
+          "per": "values.liquid_flow",
+          "reference": 0.02521,
+          "unit": "1",
+          "relative": true,
+          "tolerance": 0.1,
+          "gap": {
+            "en": "The k_ij of the data base (0.0978) comes from vapour and liquid at higher temperature. With 0.12 the four points of methane agree within 12 %, and the frost points of the gas stay the same.",
+            "tr": "Veri tabanındaki k_ij (0,0978) daha yüksek sıcaklıktaki buhar ve sıvıdan gelir. 0,12 ile metanın dört noktası %12 içinde uyuşur ve gazın donma noktaları değişmez."
+          }
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "e",
+            "name": "Ethane",
+            "cas": "74-84-0"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 220,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 602800.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.81,
+                "c": 0.1,
+                "e": 0.09
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "co2",
+        "temperature": 139.4
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "CO₂ dissolved in 9 methane : 1 ethane, 139.4 K",
+            "tr": "9 metan : 1 etan içinde çözünen CO₂, 139,4 K"
+          },
+          "path": "tables.phases.rows.1.3",
+          "per": "values.liquid_flow",
+          "reference": 0.003946,
+          "unit": "1",
+          "relative": true,
+          "tolerance": 0.1,
+          "gap": {
+            "en": "The k_ij of the data base (0.0978) comes from vapour and liquid at higher temperature. With 0.12 the four points of methane agree within 12 %, and the frost points of the gas stay the same.",
+            "tr": "Veri tabanındaki k_ij (0,0978) daha yüksek sıcaklıktaki buhar ve sıvıdan gelir. 0,12 ile metanın dört noktası %12 içinde uyuşur ve gazın donma noktaları değişmez."
+          }
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "e",
+            "name": "Ethane",
+            "cas": "74-84-0"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 220,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 2206600.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.81,
+                "c": 0.1,
+                "e": 0.09
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "co2",
+        "temperature": 169.9
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "CO₂ dissolved in 9 methane : 1 ethane, 169.9 K",
+            "tr": "9 metan : 1 etan içinde çözünen CO₂, 169,9 K"
+          },
+          "path": "tables.phases.rows.1.3",
+          "per": "values.liquid_flow",
+          "reference": 0.03311,
+          "unit": "1",
+          "relative": true,
+          "tolerance": 0.1,
+          "gap": {
+            "en": "The k_ij of the data base (0.0978) comes from vapour and liquid at higher temperature. With 0.12 the four points of methane agree within 12 %, and the frost points of the gas stay the same.",
+            "tr": "Veri tabanındaki k_ij (0,0978) daha yüksek sıcaklıktaki buhar ve sıvıdan gelir. 0,12 ile metanın dört noktası %12 içinde uyuşur ve gazın donma noktaları değişmez."
+          }
+        }
+      ]
+    }
+  ]
+}

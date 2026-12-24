@@ -33,7 +33,7 @@ UnitType = Literal[
     "absorber", "stripper", "liquid_liquid_extractor", "air_cooler", "filter", "evaporator", "crystallizer",
     "fired_heater", "multistream_exchanger", "multi_effect_evaporator",
     "packed_bed_reactor", "fluidised_bed_reactor", "trickle_bed_reactor", "gas_liquid_reactor",
-    "rated_pump", "rated_compressor", "rated_valve", "line_manifold",
+    "rated_pump", "rated_compressor", "rated_valve", "line_manifold", "stage_column", "reactive_column",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]
 

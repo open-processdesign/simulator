@@ -447,6 +447,12 @@
     }
   },
   "issues": {
+    "stage_column_specs": ["The condenser and the reboiler need {{needed}} specifications together, {{given}} are given or they do not fit. Reflux ratio needs a condenser, boil-up ratio and duty need a reboiler, and only one product rate can be fixed.", "Yoğuşturucu ve kaynatıcı birlikte {{needed}} değer ister; {{given}} değer verilmiş ya da verilenler uymuyor. Geri akış oranı yoğuşturucu, buhar oranı ve kaynatıcı ısısı kaynatıcı gerektirir; ürün debilerinden yalnızca biri sabitlenebilir."],
+    "stage_column_rate": ["The product rate must be between zero and the feed of {{feed}} mol/s.", "Ürün debisi sıfır ile {{feed}} mol/s olan besleme arasında olmalı."],
+    "stage_column_limited": ["The product rate is not below the feed of {{feed}} mol/s, so 95 % of the feed was used.", "Ürün debisi {{feed}} mol/s olan beslemeden küçük değil; beslemenin %95'i kullanıldı."],
+    "stage_column_duty_sign": ["With these values the condenser heats or the reboiler cools. Change the reflux ratio, the boil-up or the feeds.", "Bu değerlerle yoğuşturucu ısıtıyor ya da kaynatıcı soğutuyor. Geri akış oranını, buhar oranını ya da beslemeleri değiştirin."],
+    "stage_column_dry": ["Stage {{stage}} runs dry: only one phase leaves it. Raise the reflux or the boil-up, or change the feeds.", "{{stage}}. kademe kuruyor: yalnızca tek faz çıkıyor. Geri akışı ya da buhar oranını artırın veya beslemeleri değiştirin."],
+    "stage_column_flooded": ["Stage {{stage}} floods, so its pressure drop cannot be calculated. Use a larger diameter.", "{{stage}}. kademe taşıyor, basınç düşümü hesaplanamıyor. Daha büyük çap kullanın."],
     "polymer_short_chain": ["The polymer is smaller than one solvent molecule (r = {{chain_length}}). Check the molar mass, the density and the molar volume.", "Polimer bir çözücü molekülünden küçük (r = {{chain_length}}). Mol kütlesini, yoğunluğu ve molar hacmi kontrol edin."],
     "polymer_two_liquids": ["This mixture separates into two liquids. The activity and the osmotic pressure are those of the single liquid before it separates.", "Bu karışım iki sıvıya ayrılır. Aktiflik ve osmotik basınç, ayrılmadan önceki tek sıvınındır."],
     "solve_first": ["Choose a solved unit or stream: run the flowsheet first.", "Çözülmüş bir ünite ya da akım seçin: önce akış şemasını çalıştırın."],
@@ -571,6 +577,27 @@
   },
   "flowsheet": {
     "specs": {
+      "boilup_ratio": ["Boil-up ratio (vapour / bottoms)", "Buhar oranı (buhar / dip ürün)"],
+      "top_rate": ["Top product rate", "Üst ürün debisi"],
+      "bottom_rate": ["Bottom product rate", "Dip ürün debisi"],
+      "murphree_efficiency": ["Murphree vapour efficiency", "Murphree buhar verimi"],
+      "stage_heat_loss": ["Heat loss of the stages", "Kademelerin ısı kaybı"],
+      "stage_pressure_drop": ["Pressure drop per stage", "Kademe başına basınç düşümü"],
+      "tray_spacing": ["Tray spacing", "Tepsi aralığı"],
+      "weir_height": ["Weir height", "Savak yüksekliği"],
+      "tray_hole_diameter": ["Hole diameter", "Delik çapı"],
+      "hole_area_fraction": ["Hole area / active area", "Delik alanı / etkin alan"],
+      "downcomer_area_fraction": ["Downcomer area / column area", "İniş borusu alanı / kolon alanı"],
+      "stage_packing_height": ["Packing height per stage", "Kademe başına dolgu yüksekliği"],
+      "packing_area": ["Packing surface", "Dolgu yüzeyi"],
+      "packing_c1": ["Packing constant C1", "Dolgu sabiti C1"],
+      "packing_c2": ["Packing constant C2", "Dolgu sabiti C2"],
+      "packing_c3": ["Packing constant C3", "Dolgu sabiti C3"],
+      "first_reactive_stage": ["First reactive stage", "İlk tepkimeli kademe"],
+      "last_reactive_stage": ["Last reactive stage", "Son tepkimeli kademe"],
+      "stage_holdup": ["Liquid holdup per stage", "Kademe başına sıvı tutulması"],
+      "column_pressure_drop": ["Pressure drop of the column", "Kolonun basınç düşümü"],
+      "maximum_flooding": ["Highest share of flooding", "En yüksek taşma oranı"],
       "h_hot": ["Film coefficient, hot side", "Film katsayısı, sıcak taraf"],
       "h_cold": ["Film coefficient, cold side", "Film katsayısı, soğuk taraf"],
       "velocity_hot": ["Velocity, hot side", "Hız, sıcak taraf"],
@@ -757,6 +784,8 @@
     }
   },
   "units": {
+    "stage_column": ["Column, general (stages)", "Genel kolon (kademeli)"],
+    "reactive_column": ["Reactive distillation", "Reaktif damıtma"],
     "fired_heater": ["Fired heater", "Yakıtlı fırın"],
     "multistream_exchanger": ["Multistream exchanger", "Çok akımlı ısı değiştirici"],
     "multi_effect_evaporator": ["Multiple-effect evaporator", "Çok etkili buharlaştırıcı"],
@@ -770,6 +799,12 @@
     "line_manifold": ["Header with lines", "Hatlı kollektör"]
   },
   "symbols": {
+    "stage_column": {
+      "trays": ["Trays", "Tepsili"]
+    },
+    "reactive_column": {
+      "trays": ["Trays with reaction", "Tepkimeli tepsiler"]
+    },
     "fired_heater": {
       "fired": ["Fired heater", "Yakıtlı fırın"]
     },
@@ -806,6 +841,17 @@
     }
   },
   "unit_models": {
+    "condenser": ["Condenser", "Yoğuşturucu"],
+    "condenser_none": ["None", "Yok"],
+    "condenser_partial": ["Partial", "Kısmi"],
+    "condenser_total": ["Total", "Tam"],
+    "reboiler": ["Reboiler", "Kaynatıcı"],
+    "reboiler_none": ["None", "Yok"],
+    "reboiler_kettle": ["Kettle", "Kazan tipi"],
+    "pressure_profile": ["Pressure along the column", "Kolon boyunca basınç"],
+    "pressure_profile_given": ["Given drop per stage", "Kademe başına verilen düşüm"],
+    "pressure_profile_trays": ["From sieve trays", "Elek tepsilerden"],
+    "pressure_profile_packing": ["From packing", "Dolgudan"],
     "settings": ["Settings", "Ayarlar"],
     "choose": ["Choose", "Seçin"],
     "empty_help": ["An empty field takes the usual value; the results show what was used.", "Boş alan alışılmış değeri alır; kullanılan değer sonuçlarda görünür."],
@@ -819,6 +865,8 @@
     "arrangement_forward": ["Forward (to the first effect)", "İleri (ilk etkiye)"],
     "arrangement_backward": ["Backward (to the last effect)", "Geri (son etkiye)"],
     "help": {
+      "stage_column": ["Stage 1 is the top. Without condenser and reboiler this is an absorber or stripper: gas to the last stage, liquid to stage 1. Add a reboiler for a reboiled absorber, a condenser for a refluxed stripper, both for distillation. Give one value for every exchanger. Without temperatures the stages are adiabatic.", "1. kademe en üsttedir. Yoğuşturucu ve kaynatıcı yoksa absorber ya da sıyırıcıdır: gaz son kademeye, sıvı 1. kademeye girer. Kaynatıcı eklerseniz kaynatıcılı absorber, yoğuşturucu eklerseniz geri akışlı sıyırıcı, ikisiyle damıtma olur. Her biri için bir değer verin. Sıcaklık verilmezse kademeler adyabatiktir."],
+      "reactive_column": ["Rates are per volume of liquid, with concentrations in mol/m³. The condenser is stage 1. For chemical equilibrium enter the reverse reaction and a large holdup.", "Hızlar sıvı hacmi başına, derişimler mol/m³ cinsindendir. Yoğuşturucu 1. kademedir. Kimyasal denge için ters tepkimeyi ve büyük bir sıvı tutulması girin."],
       "fired_heater": ["Empty fields: 15 % excess air, 200 °C stack, air at 25 °C, 2 % casing loss.", "Boş alanlar: %15 hava fazlalığı, 200 °C baca, 25 °C hava, %2 gövde kaybı."],
       "multistream_exchanger": ["Leave exactly one outlet temperature empty; the energy balance gives it. With a target, leave two empty.", "Tam olarak bir çıkış sıcaklığını boş bırakın; onu enerji denkliği verir. Hedef seçilirse ikisini boş bırakın."],
       "multi_effect_evaporator": ["Empty fields: 3 effects, steam at 2 bar, last effect at 0.2 bar, U from 2500 to 1200 W/(m²·K), boiling-point rise from the property method. All components but water stay in the liquid.", "Boş alanlar: 3 etki, 2 bar buhar, son etki 0,2 bar, U 2500'den 1200 W/(m²·K)'ye, kaynama noktası yükselmesi özellik yönteminden. Su dışındaki bütün bileşenler sıvıda kalır."],
@@ -854,6 +902,8 @@
   },
   "hints": {
     "units": {
+      "stage_column": {"define": ["Vapour and liquid pass each other on equilibrium stages; absorber, stripper and distillation are the same equations with other ends.", "Buhar ve sıvı denge kademelerinde karşılaşır; absorber, sıyırıcı ve damıtma, uçları farklı aynı denklemlerdir."], "ranges": [["Murphree efficiency of real trays: about 0.5 to 0.8", "Gerçek tepsilerde Murphree verimi: yaklaşık 0,5 ile 0,8"]], "mistakes": [["Assuming one temperature: absorption heats the liquid and lowers the recovery", "Tek sıcaklık varsaymak: soğurma sıvıyı ısıtır ve geri kazanımı düşürür"]]},
+      "reactive_column": {"define": ["Reaction and distillation in one column: removing a product shifts the equilibrium.", "Tepkime ve damıtma tek kolonda: bir ürünün uzaklaşması dengeyi kaydırır."], "ranges": [["The boiling range must fit the temperature the reaction needs", "Kaynama aralığı tepkimenin istediği sıcaklığa uymalı"]], "mistakes": [["More reflux is not always better: it can wash the product back into the reaction zone", "Daha çok geri akış her zaman iyi değildir: ürünü tepkime bölgesine geri yıkayabilir"]]},
       "fired_heater": {
         "define": ["Give the outlet temperature or the duty. The unit finds the fuel, the air and the flue gas; they are not streams of the flowsheet.", "Çıkış sıcaklığını ya da ısı yükünü verin. Ünite yakıtı, havayı ve baca gazını hesaplar; bunlar akış şemasında akım değildir."],
         "ranges": [["Excess air: 10–20 % for gas burners.", "Hava fazlalığı: gaz brülörlerinde %10–20."], ["Efficiency on the lower heating value: 80–92 %.", "Alt ısıl değere göre verim: %80–92."]],

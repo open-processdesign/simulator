@@ -648,3 +648,18 @@ Limits: pump curves are those of water, without a correction for viscosity; the 
 | Entrainment 0.15, 0.35 and 0.40 at a compression ratio of 3.2 | values stated in the same paper | 0.005 |
 
 Of the ejector equations, the motive pressure for Mach 5.00 has no stated value to check it with. The standard deviation of the equations is 6 to 9 %; the scale-up of the size is our assumption. **T466 (audit):** the orifices of `safety.py` are those of relief valves; no flow meter existed before.
+
+## General column and reactive distillation (T382, T383, T386, T388, T394; `engine/tests/test_stage_column.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Benzene–toluene column, total and partial condenser: profiles, duties, products | `distillation_column`, another algorithm for the same equations | 1e-5 |
+| Dilute absorber, Murphree efficiency 1.0, 0.6 and 0.3 | Kremser's equation with Lewis's exact relation between Murphree and overall efficiency | 0.2 % |
+| Isothermal absorber: duty and outlet | `absorber` (repeated flashes) | 1e-5 |
+| Every pair of specifications | gives back the same column | 1e-5 |
+| Pressure drop of one tray | Sinnott, ch. 11, by hand with an assumed liquid density | 3 % |
+| Reactive stages with a large holdup | equilibrium constant k₁/k₋₁ on every stage | 1 % |
+| No holdup | the column without reaction | 1e-3 |
+| Order of components, twice the size, recycle with disturbed feeds | the same solution | 1e-6; `stress.py` |
+
+Not checked: measured efficiencies, and a published adiabatic absorber or reactive column. The papers we could open leave out holdup, kinetics' units or the operating point. The two units and the older column share the property package.

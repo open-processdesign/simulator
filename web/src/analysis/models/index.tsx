@@ -5,6 +5,7 @@ import { FLOW_METER, PIPE_TRANSIENT, PRESSURE_NETWORK, STEAM_EJECTOR } from "./h
 import { BATCH_CYCLE, BATCH_RECTIFIER } from "./batch";
 import { FILTER_CYCLE } from "./solids";
 import { ECONOMIC_RISK, EQUIPMENT_PRICE, OPERATING_COST } from "./economics";
+import { BLOWDOWN, FLARE_HEADER, RELIEF_FLOW, RELIEF_RATING, RUPTURE_DISK } from "./safety";
 import { ModelTool } from "./ModelTool";
 import type { ModelDef } from "./types";
 
@@ -17,6 +18,7 @@ export const DEFINITIONS: Record<string, ModelDef[]> = {
   reactors: [NETWORK_FIT, POLYMERIZATION],
   solids: [FILTER_CYCLE],
   batch: [BATCH_RECTIFIER, BATCH_CYCLE],
+  safety: [RELIEF_FLOW, RELIEF_RATING, RUPTURE_DISK, FLARE_HEADER, BLOWDOWN],
   costs: [EQUIPMENT_PRICE, OPERATING_COST, ECONOMIC_RISK],
 };
 export const MODELS: Record<string, Record<string, () => React.JSX.Element>> = Object.fromEntries(

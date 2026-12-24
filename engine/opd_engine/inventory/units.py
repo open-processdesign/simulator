@@ -123,7 +123,8 @@ class Unit:
         raise NotImplementedError
 
     def check(self, y: np.ndarray, view: View) -> tuple[str, Any] | None:
-        """Called after a step: ("switch", new unknowns), ("stop", code) or ("warn", code)."""
+        """Called after a step: ("switch", new unknowns), ("stop", code), ("warn", code) or ("again", None)
+        if the right-hand side has changed."""
         return None
 
     def margins(self, y: np.ndarray, view: View) -> list[float]:
@@ -185,6 +186,9 @@ class Vessel(Unit):
 
     Unknowns: n_i, U, coolant and wall | T, P, v_i (mol of each component in the vapour)."""
 
+    supersaturation = 1e-4  # of a vapour before drops form
+    trace = 1e-7  # share of the moles below which the liquid is gone
+
     def __init__(self, fluid: Fluid, shape: Shape, heating: Heating | None = None, reactions: Reactions = NONE, metal: float = 0.0, inlets: tuple[str, ...] = ("in",)) -> None:
         self.f, self.shape, self.heat, self.react, self.metal, self.inlets = fluid, shape, heating or Heating(), reactions, metal, inlets
         nc, k = fluid.nc, self.heat.size
@@ -236,7 +240,7 @@ class Vessel(Unit):
         v = np.minimum(np.maximum(y[k + 2:], 0.0), n) if self.two else n
         W, l = float(v.sum()), n - v
         L = float(l.sum())
-        yv = v / W if W > 0 else n / n.sum()
+        yv = v / W if W > 1e-200 else n / n.sum()
         gas = self.f.vapour(T, P, yv)
         values, out = {"temperature": T, "pressure": P, "volume": 0.0, "level": 0.0}, {}
         liquid = None
@@ -292,7 +296,7 @@ class Vessel(Unit):
         if view.values["filled"] > 0.999:
             return "stop", "inventory_full"
         N = float(n.sum())
-        if self.two and (y[:self.f.nc] - y[self.k + 2:]).sum() < 1.01e-7 * N:
+        if self.two and (y[:self.f.nc] - y[self.k + 2:]).sum() < 1.01 * self.trace * N:
             self.two = False
             new = y.copy()
             new[self.k + 2:] = n
@@ -309,8 +313,8 @@ class Vessel(Unit):
     def margins(self, y: np.ndarray, view: View) -> list[float]:
         nc = self.f.nc
         if self.two:
-            return [float((y[:nc] - y[self.k + 2:]).sum() / y[:nc].sum()) - 1e-7]
-        return [1 + 1e-4 - self.f.dew_sum(view.values["temperature"], view.values["pressure"], view.out["vapor"].z)]
+            return [float((y[:nc] - y[self.k + 2:]).sum() / y[:nc].sum()) - self.trace]
+        return [1 + self.supersaturation - self.f.dew_sum(view.values["temperature"], view.values["pressure"], view.out["vapor"].z)]
 
     def content(self, y: np.ndarray) -> tuple[np.ndarray, float]:
         return y[:self.f.nc], self._energy(y)

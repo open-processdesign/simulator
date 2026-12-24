@@ -294,7 +294,12 @@ def solve(f: Callable[[float, np.ndarray], np.ndarray], span: tuple[float, float
         t, y, slope = (end if t + h >= end else t + h), new, fresh
         out.t.append(t)
         out.y.append(y.copy())
-        if accepted and accepted(t, y, piece):
+        told = accepted(t, y, piece) if accepted else None
+        if told == "again":  # the right-hand side has changed with the step
+            slope = call(t, y)
+            if slope is None:
+                raise DAEError("start", t)
+        elif told:
             out.event = -1
             return out
         wanted = min(safety * factor, 10.0)

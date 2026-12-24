@@ -111,6 +111,9 @@ export function ModelTool({ def }: { def: ModelDef }) {
   );
 }
 
+/** A field says what an empty input means, "Orifice area (empty: that of the letter)"; a result has no use for that. */
+const withoutHint = (text: string) => text.replace(/\s*\((?:empty|boş):[^)]*\)/, "");
+
 function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
   const { t, i18n } = useTranslation();
   const label = useLabel(def.tool);
@@ -121,7 +124,7 @@ function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
     show(kind, result.sides!.hot[key]?.value, digits), show(kind, result.sides!.cold[key]?.value, digits)] });
   return (
     <>
-      <KeyFigures items={def.figures.filter(([key]) => result.values?.[key]).map(([key, kind, digits]) => ({ label: label(key), kind, value: result.values![key].value, digits }))} />
+      <KeyFigures items={def.figures.filter(([key]) => result.values?.[key]).map(([key, kind, digits]) => ({ label: withoutHint(label(key)), kind, value: result.values![key].value, digits }))} />
       {def.sides && result.sides && (
         <Card title={t("quantities.sides")}><Grid headers={["", " ", t("quantities.hot"), t("quantities.cold")]} rows={def.sides.map(side)} /></Card>
       )}

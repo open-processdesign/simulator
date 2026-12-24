@@ -2183,6 +2183,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: T769, T808, T848 and T849 closed with the measurements of T529 to T532 (25 of 29 cases linked, the others have a reason).
 - blocked: T796 waits for T421 (condensation and two-phase friction between plates). It is the only open row of T734 to T849.
 
+## 2026-12-24 · T850 to T863 (tests of process control) · Claude (Duet)
+- done: all 126 cases linked; `test_val_control.py` compares loops with the inverse Laplace transform and with published settings, margins and integrated errors.
+- found and fixed (D507): controller moves entered the vessels as a slope, unlimited margins for very slow processes, coarse steps of the PID loop, rounded sensor dead times, meaningless overshoot of a value that returns.
+- also: results show "Orifice area" without the hint for an empty field.
+- checked on the site: relief orifice, relief valve with lines, bursting disc and letting down a vessel give the numbers of the engine here.
+
 ## 2026-12-24 · T1260, T1261, T1270 · Claude (Duet, thread D, interim shift)
 - done: liquid enthalpy of the activity-coefficient packages from liquid data (`adapters/liquid_enthalpy.py`); GERG-2008 names liquid water a liquid and skips roots between the phases; an equation of state with the enthalpy of another method recognises a superheated vapour; P–S flashes of mixtures have a second way when `thermo` fails.
 - results that change: heating and cooling of liquids with activity models, see D660.

@@ -95,8 +95,9 @@ def margins(gain: float, t1: float, t2: float, dead: float, kc: float, ti: float
     """(gain margin, phase margin in degrees) of the open loop; inf and None when there is no crossing."""
     import numpy as np
 
-    scale = max(t1, t2, dead)
-    w = np.logspace(-4, 5, 20000) / scale
+    parts = [t for t in (t1, t2, dead, td / 10) if t > 0]
+    low, high = 1e-4 / max(parts), max(1e5 / max(parts), 10 / min(parts))  # from the slowest to past the fastest part
+    w = np.geomspace(low, high, max(20000, round(2200 * math.log10(high / low))))
     s = 1j * w
     loop = gain * kc * np.exp(-s * dead) / ((t1 * s + 1) * (t2 * s + 1)) \
         * (1 + (0 if math.isinf(ti) else 1 / (ti * s)) + td * s / (td / 10 * s + 1))
@@ -145,7 +146,7 @@ def _control(request: dict[str, Any]) -> dict[str, Any]:
     end = _optional(request, "duration", 0.0, math.inf) or (4 * slow + 15 * dead) * (2 if load else 1)
 
     fast = min(x for x in (t1, t2 or t1, dead or t1, td / 10 or t1, t1 / max(abs(kc * gain), 1e-9)) if x > 0)
-    n = int(min(max(end / fast * 20, 2000), _STEPS_MAX))
+    n = int(min(max(end / fast * 100, 10000), _STEPS_MAX))
     dt = end / n
     lag = round(dead / dt)
     a1, a2 = math.exp(-dt / t1), math.exp(-dt / t2) if t2 > 0 else 0.0

@@ -1909,6 +1909,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found: the Prandtl–Colebrook friction factor is 2 to 4 % low above Re = 10⁶; Fuller is 6 to 9 % low for krypton in helium. Both are shown as known gaps.
 - next: cases for reactors, columns and trays, and DWSIM results; open worked examples with all inputs are hard to find.
 
+## 2026-12-24 · T1040 · Claude · Skills for calculations
+- Done: skills `add-calculation` (`check.py`), `validate-calculation` (`mutate.py`) and `stress-flowsheet` (`stress.py`), linked from AGENTS.md §5. Tried on the modules of `main`, on the 15 examples and on the new modules of the open PRs #274–#283.
+- Found, not fixed: T1041 (order of units in the HDA template) and T1042 (missing text). In the new modules of #274–#283, `packing_data`, `hydrate`, `solubility_data` and `corrosion` have no screen and no request example; `methane_hydrate_json` and `solubility_data_json` do not answer with `ok` and `issues`; the packing table cites an upload page.
+- Tests: the scripts have their own, run in the engine workflow.
+- Next / blockers: #274–#283 were merged meanwhile; the points above still have to be fixed in their modules. IDs T326–T1015 are reserved by #284 and #285.
+
 ## 2026-12-24 · T318 engine · ChatGPT
 - Added runtime.explain_json(run_json) for the existing simulate_json response. Render ordered steps through the trace catalog. Findings point into steps by index and quantity. Diagnostics pair the original issue with suggested checks.
 - Checked 44 assistant and trace tests including a reference flash.
@@ -1969,9 +1975,3 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits: no fins, no phase change, one tube per pipe. The loss per hairpin is an assumption.
 - status rows of T418 and later are updated in `TASKS.md` once #284 has brought them to `main`.
 - next: T422 (plate geometry in the flowsheet), T423.
-
-## 2026-12-24 · T1040 · Claude · Skills for calculations
-- Done: skills `add-calculation` (`check.py`), `validate-calculation` (`mutate.py`) and `stress-flowsheet` (`stress.py`), linked from AGENTS.md §5. Tried on the modules of `main`, on the 15 examples and on the new modules of the open PRs #274–#283.
-- Found, not fixed: T1041 (order of units in the HDA template) and T1042 (missing text). In the new modules of #274–#283, `packing_data`, `hydrate`, `solubility_data` and `corrosion` have no screen and no request example; `methane_hydrate_json` and `solubility_data_json` do not answer with `ok` and `issues`; the packing table cites an upload page.
-- Tests: the scripts have their own, run in the engine workflow.
-- Next / blockers: #274–#283 were merged meanwhile; the points above still have to be fixed in their modules. IDs T326–T1015 are reserved by #284 and #285.

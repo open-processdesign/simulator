@@ -877,6 +877,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Not chosen: blocks solved on their own with a stream between levels. They would need a second convergence loop and other results for the same process.
 - The report still draws the whole flowsheet on one sheet.
 
+**D450 · 2026-12-24 · Calculations are added, validated and stressed with skills of this repo (T1040).** — accepted
+- Written for this project, because we found no published skill that covers sources, units and balances of a process simulator. General ones (property-based testing) were not installed; their useful idea, checks that hold for every input, is in `validate-calculation`.
+- Each skill has a script, so that "finished" is measured. Changing every constant by 5 % showed 38 of 40 changes noticed by the tests of one new module and 4 of 31 in another, with all tests passing in both.
+- The scripts report and do not block a merge. Only their own tests run in CI.
+
 **D250 · 2026-12-24 · A saved block is a small flowsheet file (T276).** It holds one subflowsheet, its units and streams, and the components they name. — accepted
 - No second format: the file passes the same schema, opens as a process, and any process can be read as a block.
 - Components are matched by CAS number, else by id and name; missing ones are added. Binary parameters are not brought in, because they belong to the property method of the process.
@@ -929,8 +934,3 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Numbers D500 to D699 and tasks from T1200 belong to the session that works on T396–T509, T529–T534 and T536.
 
 **D501 · 2026-12-24 · Exchanger geometry has a type (T418).** `options.geometry` of a heat exchanger may name a `type`; without one it is the shell-and-tube bundle as before, so saved files keep working. A typed geometry gives U and both pressure drops and uses the same zoned rating. Its results are named by the hot and the cold side. — accepted
-
-**D450 · 2026-12-24 · Calculations are added, validated and stressed with skills of this repo (T1040).** — accepted
-- Written for this project, because we found no published skill that covers sources, units and balances of a process simulator. General ones (property-based testing) were not installed; their useful idea, checks that hold for every input, is in `validate-calculation`.
-- Each skill has a script, so that "finished" is measured. Changing every constant by 5 % showed 38 of 40 changes noticed by the tests of one new module and 4 of 31 in another, with all tests passing in both.
-- The scripts report and do not block a merge. Only their own tests run in CI.

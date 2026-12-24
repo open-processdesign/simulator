@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import { useDrawingExport } from "./useExports";
 import { OfflineInfo } from "./OfflineInfo";
 import { SharePanel } from "./SharePanel";
+import { openFeedImport } from "@/feeds/FeedImport";
+import { openReport } from "@/reportIssue/openReport";
 import { START_TOUR } from "@/tour/Tour";
 
 /** File menu: new, open, save, and the example gallery. Files are OPD JSON (`.opd.json`). */
@@ -95,6 +97,7 @@ export function FileMenu() {
           <button role="menuitem" type="button" className={item} onClick={() => replace(emptyFlowsheet(t("file.untitled")))}>{t("file.new")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => fileInput.current?.click()}>{t("file.open")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { downloadDocument(doc); setOpen(false); }}>{t("file.save")}</button>
+          <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); openFeedImport(); }}>{t("feeds.menu")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); setSharing(true); }}>{t("share.menu")}</button>
           <div role="group" aria-label={t("file.drawing")} className="flex items-center gap-1 px-3 py-1 text-sm">
             <span className="flex-1">{t("file.drawing")}</span>
@@ -105,6 +108,7 @@ export function FileMenu() {
             ))}
           </div>
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); window.dispatchEvent(new Event(START_TOUR)); }}>{t("tour.menu")}</button>
+          <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); openReport(); }}>{t("report_issue.menu")}</button>
           {!phone && <div className="px-3 py-1 empty:hidden"><OfflineInfo onAction={() => setOpen(false)} /></div>}
           <div className="my-1 border-t border-border" />
           <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-subtle">{t("file.examples")}</p>

@@ -13,6 +13,7 @@ import { UnitResultList } from "@/results/UnitResults";
 import { useRun } from "@/state/RunProvider";
 import { setWorkspace, useWorkspace } from "@/state/workspace";
 import { UnitSymbol, symbolKey } from "./icons";
+import { openFeedImport } from "@/feeds/FeedImport";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { specUnit, unitDef, type SpecGroup } from "./catalog";
 import { issuesForUnit } from "./useIssues";
@@ -553,6 +554,7 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
           </div>
         </>
       )}
+      {!doc.assignment && <button type="button" className="self-start text-sm text-accent-strong underline" onClick={openFeedImport}>{t("feeds.open")}</button>}
       <SolidsEditor key={stream.id} stream={stream} disabled={!open("solids")} />
     </fieldset>
   );

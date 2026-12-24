@@ -13,6 +13,8 @@ import { ResultsPage } from "@/results/ResultsPage";
 import { stepFromHash, type Step } from "@/steps";
 import { ShareBanner } from "@/components/ShareBanner";
 import { AssignmentBanner } from "@/assignment/AssignmentViews";
+import { FeedImport } from "@/feeds/FeedImport";
+import { ReportWindow } from "@/reportIssue/ReportWindow";
 import { Tour } from "@/tour/Tour";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useCanvas } from "@/state/canvas";
@@ -69,6 +71,8 @@ export function App() {
       {phone && !focus && <WorkflowNav current={step} onChange={setStep} layout="phone" />}
       </div>
       <Tour />
+      <FeedImport />
+      <ReportWindow />
       {!phone && <StatusBar />}
     </div>
   );

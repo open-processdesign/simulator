@@ -1,0 +1,15 @@
+name: Missing calculation or feature
+description: Something you need for a course or a project and do not find here.
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need it for
+      description: The problem you are solving, not only the feature.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: The equation, book or open data it could be built on, if you know one.

@@ -151,6 +151,10 @@ On your first visit, a short tour offers to walk you through a flash-drum exampl
 ## Files
 **File → Save as file** keeps your process as `.opd.json`; **File → Open…** loads it again. **File → Examples** has ready-made processes. Your last process is also kept in this browser.
 
+**File → Feeds from Excel or CSV…** fills the feeds from a table: one feed per row or per column, with units in the names (`Temperature [°C]`, `Molar flow [kmol/h]`) and the components as mole or mass fractions, per cent, or flows. You can also paste cells copied from Excel. A preview shows the old and the new values; nothing changes before **Apply**, and one undo takes it back. Formulas are read as the values Excel saved.
+
+**File → Report a wrong result…** prepares a report for the project's public GitHub page with the value and the versions. You see the whole text and submit it on GitHub yourself; the flowsheet is added only if you tick it.
+
 **File → Share by link…** puts the whole process into a link, with no account and nothing uploaded. Choose *Read-only* (the receiver can look and run it) or *Editable copy*. Results are not in the link; the receiver presses Run. Opening a read-only link keeps your own draft; **Make an editable copy** lets you change the shared process in its tab. Very large processes make long links: send the file instead.
 
 ## Units available

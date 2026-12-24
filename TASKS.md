@@ -1337,12 +1337,12 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1017 | **End-to-end tests in a browser.** Open the built site with the real engine: load an example, run it, read the stream table, edit and run again, save and reopen a file, both languages. Runs on every pull request. | – | done (Claude, D401) |
 | T1018 | **Same tests in Firefox and WebKit** (Safari), on a schedule, so that a browser difference is seen. | T1017 | todo |
 | T1019 | **Crash screen.** Today an error in one view leaves an empty page. Catch it, keep the flowsheet, offer to save it and to reload. | – | done (Claude, D470) |
-| T1020 | **"Report a wrong result".** Opens a prepared GitHub issue with the unit, the value and the versions. The user sees the text and decides whether the flowsheet is included; nothing is sent by itself. Adds issue templates. | – | todo |
+| T1020 | **"Report a wrong result".** Opens a prepared GitHub issue with the unit, the value and the versions. The user sees the text and decides whether the flowsheet is included; nothing is sent by itself. Adds issue templates. | – | done (Claude, D475) |
 | T1021 | **Theory manual.** For every unit and property method: equations, assumptions, limits, sources, English and Turkish. Built from the trace catalogue where it exists, so that text and calculation agree. | T312 | todo |
 | T1022 | **Accessibility (WCAG 2.2 AA).** Audit keyboard, focus, contrast, names and tables; fix; automatic check inside T1017. | T1017 | todo |
 | T1023 | **Load time.** Measure first load and time to the first result, split the 1.4 MB main script, set a budget that the tests check. | T1017 | todo |
 | T1024 | **Large flowsheets.** Measure drawing and solving with 50, 100 and 200 units; fix what is slow; keep the measurement as a test. | T1017 | todo |
-| T1025 | **Read stream data from Excel and CSV.** Feeds (flow, composition, temperature, pressure) with units, with a preview before anything changes. | – | todo |
+| T1025 | **Read stream data from Excel and CSV.** Feeds (flow, composition, temperature, pressure) with units, with a preview before anything changes. | – | done (Claude, D474) |
 | T1026 | **Open DWSIM files.** Read the XML of the user's own `.dwxmz`/`.dwxml` file: components, streams, connections and the units that exist here; list what was left out. No DWSIM code is copied. | – | todo |
 | T1027 | **Screens for the engine work of #274–#283.** Evaporator, crystalliser, PITZER and LKP on the flowsheet; packing, pump and compressor records to choose from; Hayden–O'Connell, methane hydrate, corrosion and solubility data. Split when started. | T187B, T159H, T191, T195, T212, T266, T299–T301, T311 | todo |
 | T1028 | **JOSS paper draft** (`paper.md`, `paper.bib`): need, features, validation results. Submission is the maintainer's decision. | T1017, T1021 | todo |

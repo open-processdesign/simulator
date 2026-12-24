@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Card, KeyFigures } from "@/analysis/shared";
 import { formatNumber } from "@/lib/format";
+import { openReport } from "@/reportIssue/openReport";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun, type RunResults } from "@/state/RunProvider";
 import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
@@ -15,7 +16,7 @@ export function Summary({ go }: { go: (section: string) => void }) {
   const { run } = useRun();
   if (run.state === "idle") return <p className="text-muted">{t("pages.results.empty")}</p>;
   if (run.state === "running") return <p className="text-muted">{t("run.running")}</p>;
-  if (run.state === "failed") return <p role="alert" className="text-error">{t("results.engine_error", { error: run.error })}</p>;
+  if (run.state === "failed") return <p role="alert" className="text-error">{t("results.engine_error", { error: run.error })} <button type="button" className="underline" onClick={() => openReport()}>{t("report_issue.short")}</button></p>;
   const messages = run.issues.length > 0 && <Card title={t("results.messages")}><IssueList issues={run.issues} /></Card>;
   return (
     <>

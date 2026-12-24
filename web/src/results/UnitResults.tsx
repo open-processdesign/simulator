@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { formatNumber } from "@/lib/format";
 import type { Flowsheet, Quantity } from "@/opd/types";
 import { exportDatasheets } from "@/report/export";
+import { openReport } from "@/reportIssue/openReport";
 import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
 import { useRun, type RunResults } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
@@ -52,6 +53,7 @@ export function UnitResultCards({ results, doc }: { results: RunResults; doc: Fl
             )}
           </h3>
           <UnitResultList values={values} />
+          <button type="button" className="mt-2 text-xs text-muted hover:text-accent" aria-label={t("report_issue.one_label", { id })} onClick={() => openReport(id)}>{t("report_issue.menu")}</button>
         </div>
       ))}
     </div>

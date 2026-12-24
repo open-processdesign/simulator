@@ -35,7 +35,7 @@ def test_nitrogen_in_organic_solvents_is_estimated(solvent, measured):
     found = _by_equation_of_state(N2, solvent)
     assert found.source == "estimated" and found.reference.startswith("Peng–Robinson")
     assert solubility(N2, solvent, constants=_by_equation_of_state) == pytest.approx(measured, rel=0.35)
-    # Constants from the NIST archive (T368) rest on other measurements than this evaluation.
+    # Constants from the NIST archive (T368) rest on other measurements than this evaluation; those of octane and toluene are IUPAC's.
     if henry(N2, solvent).source == "database":
         assert solubility(N2, solvent) == pytest.approx(measured, rel=0.15)
 
@@ -67,8 +67,9 @@ def test_strong_acids_have_no_constant():
 
 
 def test_rows_name_their_source():
-    document = {"components": [{"id": n, "name": n, "cas": c} for n, c in (("water", WATER), ("toluene", "108-88-3"), ("nitrogen", N2))],
+    document = {"components": [{"id": n, "name": n, "cas": c} for n, c in (("water", WATER), ("toluene", "108-88-3"), ("ethylbenzene", "100-41-4"), ("nitrogen", N2))],
                 "thermo": {"package": "NRTL", "henry_components": ["nitrogen"]}}
     rows = [r for r in runtime.binary_parameters(document) if r["i"] == "nitrogen"]
     assert {(r["j"], r["source"], r["reference"]) for r in rows} == {
-        ("water", "database", "Sander 2023"), ("toluene", "estimated", "Peng–Robinson, k_ij E-PPR78")}
+        ("water", "database", "Sander 2023"), ("toluene", "database", "IUPAC Solubility Data Series 10, 283–313 K"),
+        ("ethylbenzene", "estimated", "Peng–Robinson, k_ij E-PPR78")}

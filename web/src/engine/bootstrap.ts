@@ -54,8 +54,14 @@ const EQUATIONS = ["list_mass_transfer_correlations", "compare_mass_transfer_cor
 type LibraryCall = (typeof LIBRARY)[number] | (typeof EQUATIONS)[number];
 const isLibrary = (name: string): name is LibraryCall => ([...LIBRARY, ...EQUATIONS] as string[]).includes(name);
 
+/** Calculators of `opd_engine.calc`; all share one entry point (D500). */
+export const TOOLS = ["double_pipe"] as const;
+export type ToolName = (typeof TOOLS)[number];
+const isTool = (name: string): name is ToolName => (TOOLS as readonly string[]).includes(name);
+
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
 export type Calculation =
+  | ToolName
   | LibraryCall
   | "diagram"
   | "simultaneous"
@@ -236,6 +242,8 @@ export interface AnalysisResult {
   values?: Values;
   /** Plate heat exchanger: values of the hot and the cold side (T209). */
   sides?: Record<"hot" | "cold", Values>;
+  /** Rows of a calculator (D500); a number has the unit of its column. */
+  tables?: Record<string, { columns: { key: string; unit: string }[]; rows: (number | string | null)[][] }>;
   /** Cooling tower: saturated and operating-line air enthalpy (J/kg dry air) along the water temperature (T216). */
   profile?: { temperature: number; saturated_enthalpy: number; air_enthalpy: number }[];
   azeotropes?: Values[];
@@ -433,6 +441,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     pyodide.runPython("import opd_engine.adapters.reference");
     return {
       simulate: runtime.simulate_json as (doc: string) => string,
+      tool: runtime.tool_json as (name: string, doc: string, request: string) => string,
       binaryParameters: runtime.binary_parameters_json as (doc: string) => string,
       componentProperties: runtime.component_properties_json as (doc: string) => string,
       validate: runtime.validate_json as (doc: string) => string,
@@ -534,6 +543,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void): AnalysisResult {
       const body = JSON.stringify(request);
+      if (isTool(name)) return JSON.parse(api.tool(name, JSON.stringify(doc ?? null), body)) as AnalysisResult;
       if (isLibrary(name)) return JSON.parse(api[name](body)) as AnalysisResult;
       if (name === "dynamics" && onPartial) return JSON.parse(api.dynamics(JSON.stringify(doc), body, (text) => onPartial(JSON.parse(text) as PartialResult))) as AnalysisResult;
       return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" || name === "vacuum" || name === "water_pinch" || name === "packed_bed" || name === "fluidised_bed" || name === "trickle_bed" || name === "reactive_distillation" || name === "agitator" || name === "kinetic_regression" || name === "steam_network" || name === "optimise_steam_network" || name === "gerg2008" || name === "catalyst_life" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;

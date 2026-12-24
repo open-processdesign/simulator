@@ -1,0 +1,60 @@
+"""The forms of the web app against the calculators (D500).
+
+`data/tool_requests.json` is written by `web/src/analysis/models/models.test.tsx` from the definitions of the forms:
+their first request and the keys they show. Every one must be answered here by the real calculator."""
+
+import json
+from functools import lru_cache
+from pathlib import Path
+
+import pytest
+
+from opd_engine.calc import TOOLS
+from opd_engine.runtime import simulate, tool_json
+
+CONTRACT = json.loads((Path(__file__).parent / "data" / "tool_requests.json").read_text(encoding="utf-8"))
+EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
+
+
+@lru_cache
+def cooler() -> str:
+    doc = json.loads((EXAMPLES / "toluene-cooler-shell-and-tube.opd.json").read_text(encoding="utf-8"))
+    unit = next(u for u in doc["units"] if u["id"] == "E-101")
+    unit.update(options={}, specs={"hot_outlet_temperature": {"value": 320.0, "unit": "K"}})
+    solved = simulate(doc)
+    assert solved["converged"], solved["issues"]
+    return json.dumps(solved["document"])
+
+
+SOLVED = {"double_pipe": (cooler, {"unit": "E-101"})}  # tool: (document, choice) for the form that takes the flowsheet
+
+
+def test_every_calculator_has_a_form():
+    assert sorted(entry["tool"] for entry in CONTRACT) == sorted(TOOLS)
+
+
+@pytest.mark.parametrize(("entry", "request_"), [(e, r) for e in CONTRACT for r in e["requests"]], ids=lambda v: v.get("tool", "form"))
+def test_the_form_as_it_opens_gives_an_answer(entry, request_):
+    document, source = "null", {}
+    if entry["from"] and request_ == entry["requests"][0]:
+        build, source = SOLVED[entry["tool"]]
+        document = build()
+    answer = json.loads(tool_json(entry["tool"], document, json.dumps({**source, **request_})))
+    assert answer["ok"], answer["issues"]
+    assert set(entry["values"]) <= set(answer["values"])
+    if entry["sides"]:
+        assert all(set(entry["sides"]) <= set(answer["sides"][side]) for side in ("hot", "cold"))
+    assert set(entry["columns"]) <= set(answer.get("columns", {}))
+    texts = json.loads((Path(__file__).resolve().parents[2] / "web" / "locales" / "tools.json").read_text(encoding="utf-8"))["issues"]
+    known = json.loads((Path(__file__).resolve().parents[2] / "web" / "locales" / "en.json").read_text(encoding="utf-8"))["issues"]
+    assert all(i["code"] in texts or i["code"] in known for i in answer["issues"])
+
+
+def test_every_issue_of_the_calculators_has_a_text():
+    import re
+
+    root = Path(__file__).resolve().parents[2]
+    source = "\n".join(p.read_text(encoding="utf-8") for p in (root / "engine" / "opd_engine" / "calc").glob("*.py"))
+    used = set(re.findall(r'(?:Problem|warning|note|failed)\(\s*"(\w+)"', source))
+    texts = {k for name in ("tools", "en") for k in json.loads((root / "web" / "locales" / f"{name}.json").read_text(encoding="utf-8"))["issues"]}
+    assert "solve_first" in used and used <= texts, sorted(used - texts)

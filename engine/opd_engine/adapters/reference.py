@@ -2061,6 +2061,8 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         issues += _one_of(u, ("pressure", "pressure_drop"), required=False)
         if u.options.get("phase", "gas") not in ("gas", "liquid"):
             issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="phase"))
+        if u.options.get("steady_state", "cold") not in ("cold", "hot"):
+            issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="steady_state"))
         issues += _check_kinetics(u, comp_ids or [])
     elif t == "gibbs_reactor":
         need("in", ins)
@@ -3658,8 +3660,12 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
 
     try:
         if u.type == "cstr":
+            # Several steady states need a temperature that follows from the heat of reaction. While a recycle
+            # iterates, only the wanted state counts, so the search is left out there (D643).
+            free = T_fixed is None
             sol = solve_cstr(th, laws, flows_in, P, V, phase,
-                             (lambda fl: T_fixed) if T_fixed is not None else (lambda fl: T_energy(fl, H_in + Q)), density)
+                             (lambda fl: T_energy(fl, H_in + Q)) if free else (lambda fl: T_fixed), density,
+                             seek=free and not th.in_loop, hot=free and u.options.get("steady_state") == "hot")
         else:
             sol = solve_pfr(th, laws, flows_in, P, V, phase,
                             (lambda fl, v: T_fixed) if T_fixed is not None
@@ -3679,6 +3685,9 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
         "pressure": _q(P, "Pa"),
         "vapor_fraction": _q(out.VF, "1"),
     })
+    if len(sol.states) > 1:
+        results[_WARNINGS] = [_issue(Severity.WARNING, "reactor_steady_states", "unit", u.id, target=u.id, count=len(sol.states),
+                                     temperatures=", ".join(f"{T:.1f} K" for T in sol.states), shown=f"{out.T:.1f} K")]
     if has_volume:
         results["space_time"] = _q(V / (feed.F * Vm_in.V()), "s")
     if sol.profile is not None:

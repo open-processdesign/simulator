@@ -454,7 +454,7 @@ class Plant:
                 if c.dead_time:
                     self.signals[k].add(at, self.measured(c.measure, views, streams))
 
-        def accepted(at: float, v: np.ndarray, piece: tuple[Any, ...]) -> bool:
+        def accepted(at: float, v: np.ndarray, piece: tuple[Any, ...]) -> bool | str:
             start, h, y0, q = piece
             book[:] += h * dae.integral((at - start) / h) @ np.array([self.crossing(start + c * h, y0 + c * (q[0] + c * (q[1] + c * q[2]))) for c in dae.C])
             if self.lines or any(c.dead_time for c in self.loops):
@@ -542,20 +542,23 @@ class Plant:
         g.direction = 1 if s.above else -1  # type: ignore[attr-defined]
         return g
 
-    def _look(self, t: float, y: np.ndarray) -> bool:
-        """Checks of the units after a step; true if the integration has to stop here."""
+    def _look(self, t: float, y: np.ndarray) -> bool | str:
+        """Checks of the units after a step; true if the integration has to stop here, "again" if a unit has changed its equations."""
         views, halt = self.views(y), False
+        again = False
         for uid, unit in self.units.items():
             told = unit.check(y[self.slices[uid]], views[uid])
             if told is None:
                 continue
-            if told[0] == "warn":
+            if told[0] == "again":
+                again = True
+            elif told[0] == "warn":
                 self.issues.append((told[1], {"target": uid, "time": round(t, 3)}))
             else:
                 if told[0] == "switch":  # done by the caller, who asks again
                     unit.two = not unit.two
                 halt = True
-        return halt
+        return halt or ("again" if again else False)
 
 
 @dataclass

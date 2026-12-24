@@ -799,6 +799,32 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 
 **Not compared:** a published Bell–Delaware or plate rating with every input, a measured exchanger (T530), thermosiphon circulation, condensation between plates (T421).
 
+## Relief devices, headers and letting down (T491, T493, T494, T496 to T499; `engine/tests/test_relief.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| Nozzle, ideal gas, choked and not | exact equations | 3e-4 |
+| Critical flow factor of methane, 5 points to 1000 psi | NASA TM X-52994, table 6 | 0.1 to 1.1 %; 2.3 % at 450 °R and 1000 psi (Peng and Robinson's equation against that of Vennix and Kobayashi) |
+| Omega method | API 520 example as repeated by `polykin`: 2.45e4 mm² | 0.3 % |
+| Direct integration against the omega method: boiling water at 10 and 50 bar, propane and butane with 30 % vapour | each other | 1 % |
+| Strongly subcooled propane | throat at the vapour pressure | 2 % |
+| Gas orifice | equations of API 520 in `fluids`, critical, subcritical and with a disc | 0.1 % |
+| Pipe with friction | exact Fanno flow, also choked | 0.1 % |
+| Valve with lines | the ideal-gas equations of inlet, nozzle and outlet put one after the other | 0.1 to 0.5 % |
+| Header pipe | worked example of midstreamcalculator.com: 100.0 psia at the start | 100.2 psia; the example uses a friction factor of 0.014 instead of 0.0144, and Z of 0.98 |
+| Bursting disc, air, 61 ft of pipe | Fike TB8102: 45,066 scfm with Crane's expansion factors | within 3 % |
+| Bursting disc, water | Bernoulli's equation; Fike TB8102: 90.78 ft/s | 0.3 %; within 8 % |
+| Letting down nitrogen from 150 bar | Haque's experiment I1, data as given with HydDown | see below |
+| Insulated gas vessel | isentropic expansion and the time for it | 0.2 %, 0.3 % |
+| Propane vessel | stays on the vapour pressure curve; material and energy | 0.2 %; 1e-8 and 1e-5 |
+| Dry wall in a pool fire | heat balance of the bare steel | 3 % |
+
+**Nitrogen experiment.** The discharge coefficient was not measured. With the 0.8 that HydDown uses the pressure falls faster than measured (5 % lower after 10 s, a third lower after 79 s); with 0.7 it stays within 7 %. The lowest mean gas temperature is 195 K (190 K with 0.8); the coldest readings were 207 K at the top and 188 K at the bottom.
+
+**Difference to the bulletin for water.** Fike's velocity follows from its own Bernoulli balance, whose equation is not legible in the copy that could be read; ours counts the velocity head at the end once, inside the exit loss.
+
+**Limits.** Homogeneous equilibrium: short nozzles pass more than this, so orifices for flashing liquid come out large. Reacting contents (T492, T500), two-phase flow in relief lines and networks (T501) and headers that change with time (T495) are left out until an independent expert reviews them; the tools refuse a line in which the fluid changes phase. The curves for balanced valves are the generic ones of the standard. The header treats gases as ideal. A vessel has one temperature for vapour and liquid and one through the thickness of the wall, and the strength of the metal is not calculated. The fire values are those that HydDown gives for the Scandpower guideline; the guideline itself and API 521 could not be opened. No published header with several sources and complete data was found.
+
 ## Membranes and adsorption (T450 to T455)
 
 Tests: `engine/tests/test_membranes.py`, `engine/tests/test_adsorption.py`; six cases in the Validation Center.

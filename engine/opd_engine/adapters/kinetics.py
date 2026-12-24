@@ -14,7 +14,23 @@ Optional parts of a rate law (T148):
     adsorption:   divided by (1 + Σ_j K0_j · exp(−ΔH_j/(R·T)) · Π_i C_i^(n_ij))^m
     per "catalyst_mass":  the rate is per kg of catalyst (mol·kg⁻¹·s⁻¹)
 
-The forms follow Fogler, ch. 3 (reversible) and ch. 10 (Langmuir–Hinshelwood, packed bed).
+The forms follow Fogler, ch. 3 (reversible) and ch. 10 (catalysis and packed beds).
+
+Eley–Rideal (T222), with one adsorbed reactant A and one fluid reactant B:
+    r = k0 exp(-Ea/RT) b_A b_B / (1 + K_A(T)b_A + Σ K_I(T)b_I)
+    K_j(T) = K0_j exp(-dH_j/RT).
+This is the single-site surface reaction proportional to adsorbed A coverage and
+fluid B, with the numerator's adsorption pre-exponential folded into k0 and its
+adsorption enthalpy folded into the apparent Ea. At fixed apparent k0 and Ea, zero
+denominator adsorption gives a second-order power law. Competitive inhibitors are
+single-site terms. This form is irreversible and uses no independent orders.
+
+The reaction has eley_rideal: {adsorbed: A, fluid: B, K0, dH?, inhibitors?},
+where inhibitors is a list of {component, K0, dH?}. Both energies are in J/mol,
+Ea >= 0 and dH signed. K0 >= 0 takes reciprocal basis units (m3/mol or 1/Pa),
+and k0 > 0 takes rate units divided by the square of the basis units. Optional
+K0_unit on each adsorption entry and k0_unit on the reaction must match these
+SI units exactly (see _ELEY_UNITS). Bare numbers are already in those units.
 
 V_m is the molar volume of the reacting phase (gas or liquid) from the property package.
 Component balances (Fogler, *Elements of Chemical Reaction Engineering*, 5th ed., ch. 1–2):
@@ -66,6 +82,54 @@ def _equilibrium_constant(th: Any, nu: list[float], option: dict[str, Any]) -> C
     return lambda T: ln_k(th, nu, T)
 
 
+_ELEY_UNITS = {
+    ("concentration", "volume"): ("m3/(mol*s)", "m3/mol"),
+    ("concentration", "catalyst_mass"): ("m6/(kg*mol*s)", "m3/mol"),
+    ("partial_pressure", "volume"): ("mol/(m3*s*Pa^2)", "1/Pa"),
+    ("partial_pressure", "catalyst_mass"): ("mol/(kg*s*Pa^2)", "1/Pa"),
+}
+
+
+def _eley_rideal_terms(r: dict[str, Any], ids: list[str]) -> tuple[dict, list[dict]]:
+    def invalid(option: str) -> KineticsError:
+        return KineticsError("invalid_option", option=option)
+
+    def finite(value: Any) -> bool:
+        return type(value) in (int, float) and math.isfinite(value)
+
+    block = r["eley_rideal"]
+    basis, per = r.get("basis", "concentration"), r.get("per", "volume")
+    if basis not in ("concentration", "partial_pressure") or per not in ("volume", "catalyst_mass"):
+        raise invalid("basis or per")
+    k_unit, K_unit = _ELEY_UNITS[basis, per]
+    if not isinstance(block, dict) or any(r.get(key) is not None for key in ("reverse", "equilibrium", "adsorption")):
+        raise invalid("eley_rideal")
+    a, b = block.get("adsorbed"), block.get("fluid")
+    nu = r.get("stoichiometry")
+    if (not isinstance(nu, dict) or any(c not in ids or not finite(v) for c, v in nu.items())
+            or a not in ids or b not in ids or a == b or {c for c, v in nu.items() if v < 0} != {a, b}
+            or not any(v > 0 for v in nu.values())):
+        raise invalid("eley_rideal reactants")
+    orders = {a: 1, b: 1}
+    supplied = r.get("orders")
+    if supplied is not None and (supplied != orders or any(not finite(v) for v in supplied.values())):
+        raise invalid("orders")
+    k0, Ea = r.get("k0"), r.get("Ea", 0)
+    if not finite(k0) or k0 <= 0 or not finite(Ea) or Ea < 0 or r.get("k0_unit", k_unit) != k_unit:
+        raise invalid("k0 or Ea")
+    inhibitors = block.get("inhibitors", [])
+    if not isinstance(inhibitors, list) or any(not isinstance(t, dict) for t in inhibitors):
+        raise invalid("eley_rideal inhibitors")
+    terms = []
+    for component, term in [(a, block)] + [(t.get("component"), t) for t in inhibitors]:
+        K0, dH = term.get("K0"), term.get("dH", 0)
+        if (component not in ids or not finite(K0) or K0 < 0 or not finite(dH)
+                or term.get("K0_unit", K_unit) != K_unit):
+            raise invalid("eley_rideal adsorption term")
+        terms.append({"K0": K0, "dH": dH, "orders": {component: 1}})
+    return orders, terms
+
+
 def parse_rate_laws(reactions: list[dict[str, Any]], ids: list[str], th: Any = None) -> list[RateLaw]:
     index = {cid: k for k, cid in enumerate(ids)}
 
@@ -77,6 +141,9 @@ def parse_rate_laws(reactions: list[dict[str, Any]], ids: list[str], th: Any = N
 
     laws = []
     for r in reactions:
+        if "eley_rideal" in r:
+            orders, terms = _eley_rideal_terms(r, ids)
+            r = {**r, "orders": orders, "adsorption": {"terms": terms}}
         nu = vector(r["stoichiometry"])
         law = RateLaw(nu, float(r["k0"]), float(r.get("Ea", 0.0)), vector(r.get("orders")),
                       pressure_basis=r.get("basis") == "partial_pressure", per_mass=r.get("per") == "catalyst_mass")
@@ -102,6 +169,43 @@ def _term(k0: float, energy: float, T: float, values: list[float], orders: list[
     return r
 
 
+def _adsorption_factor(law: RateLaw, T: float, values: list[float]) -> float:
+    return (1.0 + math.fsum(_term(K0, dH, T, values, orders)
+                             for K0, dH, orders in law.adsorption)) ** law.exponent
+
+
+def eley_rideal(request: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate an Eley–Rideal reaction at temperature (K) and component basis_values (SI).
+
+    Supply zero for absent components, including products. The returned rate is
+    per reactor volume or catalyst mass according to the reaction's per setting.
+    """
+    from dataclasses import asdict
+
+    from ..adapter import Issue, Severity, Target
+
+    code, params = "invalid_option", {"option": "request"}
+    try:
+        T, values, reaction = request["temperature"], request["basis_values"], request["reaction"]
+        if (type(T) not in (int, float) or not math.isfinite(T) or T <= 0 or not isinstance(values, dict)
+                or any(not isinstance(c, str) or type(v) not in (int, float) or not math.isfinite(v) or v < 0
+                       for c, v in values.items())
+                or not isinstance(reaction, dict) or "eley_rideal" not in reaction):
+            raise KineticsError("invalid_option", option="request")
+        law, = parse_rate_laws([reaction], list(values))
+        activities = list(values.values())
+        rate = _term(law.k0, law.Ea, T, activities, law.orders) / _adsorption_factor(law, T, activities)
+        if math.isfinite(rate):
+            return {"ok": True, "rate": rate, "unit": "mol/(kg*s)" if law.per_mass else "mol/(m3*s)", "issues": []}
+        params = {"option": "rate"}
+    except KineticsError as exc:
+        code, params = exc.code, exc.params
+    except (ArithmeticError, KeyError, TypeError, ValueError):
+        pass
+    issue = Issue(Severity.ERROR, code, f"issues.{code}", Target("unit", None), {"target": "eley_rideal", **params})
+    return {"ok": False, "issues": [asdict(issue)]}
+
+
 def rates(laws: list[RateLaw], T: float, P: float, z: list[float], Vm: float, density: float = 1.0) -> list[float]:
     """Rates per m³ of reactor; `density` is the catalyst mass per m³ for laws per catalyst mass."""
     conc = [zi / Vm for zi in z]
@@ -119,7 +223,7 @@ def rates(laws: list[RateLaw], T: float, P: float, z: list[float], Vm: float, de
         if law.reverse is not None:
             r -= _term(law.reverse[0], law.reverse[1], T, values, law.reverse[2])
         if law.adsorption:
-            r /= (1.0 + math.fsum(_term(K0, dH, T, values, orders) for K0, dH, orders in law.adsorption)) ** law.exponent
+            r /= _adsorption_factor(law, T, values)
         out.append(r * density if law.per_mass else r)
     return out
 

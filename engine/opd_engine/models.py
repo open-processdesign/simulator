@@ -402,6 +402,8 @@ class Flowsheet(_Strict):
     assignment: dict[str, Any] | None = None
     # Hazard worksheet, alarm limits and report record (D200): checked by hazop.py and alarms.py, not by the solver.
     safety: dict[str, Any] | None = None
+    # Instruments and valves of the P&ID drawing (D202): read by the web app only.
+    pid: dict[str, Any] | None = None
     layout: dict[str, Position] = Field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

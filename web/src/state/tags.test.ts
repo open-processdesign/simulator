@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLES } from "@/examples";
 import type { Flowsheet } from "@/opd/types";
+import { addInstrument, EMPTY_PID } from "@/pid/model";
 import { flowsheetReducer } from "./flowsheet";
 import { DEFAULT_SCHEME, mappingProblem, renumber, retag, tagProblem } from "./tags";
 
@@ -34,6 +35,14 @@ describe("tags (T273)", () => {
     expect(tagProblem(doc, "P-101", "R-101")).toBe("taken");
     expect(tagProblem(doc, "P-101", "P-101")).toBeNull();
     expect(tagProblem({ ...doc, assignment: { title: "a", inputs: [], targets: [] } }, "P-101", "P-9")).toBe("locked");
+  });
+
+  it("keeps the instruments of a renamed unit", () => {
+    const { units: [unit], ...rest } = hda();
+    const { pid } = addInstrument(EMPTY_PID, { kind: "unit", id: unit.id }, "P", "I");
+    const doc = { ...rest, units: [unit, ...hda().units.slice(1)], pid };
+    const next = flowsheetReducer(doc, { type: "retag", mapping: { [unit.id]: "X-900" } });
+    expect(next.pid!.instruments[0].measures).toEqual({ kind: "unit", id: "X-900" });
   });
 
   it("renumbers by prefix in drawing order, keeping chosen types", () => {

@@ -157,3 +157,15 @@ def test_assignment_block_is_accepted_and_ignored_by_the_engine():
     }
     _jsonschema.validate(doc, schema)
     assert _load(doc).to_dict()["assignment"]["title"] == "Flash drum"
+
+
+def test_pid_block_is_accepted_and_ignored_by_the_engine():
+    """P&ID drawing (T271): instruments and valves pass schema and model unchanged."""
+    doc = flash_dict()
+    doc["pid"] = {
+        "instruments": [{"id": "PIC-101", "variable": "P", "function": "IC", "number": 101, "measures": {"kind": "unit", "id": "F-101"},
+                         "at": {"x": 130, "y": -40}, "place": "panel", "shared": True, "valve": "PV-101"}],
+        "valves": [{"id": "PV-101", "type": "control", "stream": "S2", "at": 0.25, "fail": "closed"}],
+    }
+    jsonschema.validate(doc, SCHEMA)
+    assert load(doc).to_dict()["pid"] == doc["pid"]

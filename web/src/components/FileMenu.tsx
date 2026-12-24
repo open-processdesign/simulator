@@ -9,6 +9,7 @@ import { downloadDocument, parseDocument } from "@/state/persistence";
 import { useSelection } from "@/state/SelectionProvider";
 import { usePhone } from "@/lib/useCompact";
 import { cn } from "@/lib/utils";
+import { useDrawingExport } from "./useExports";
 import { OfflineInfo } from "./OfflineInfo";
 import { SharePanel } from "./SharePanel";
 import { START_TOUR } from "@/tour/Tour";
@@ -25,6 +26,7 @@ export function FileMenu() {
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const drawing = useDrawingExport();
 
   useEffect(() => {
     if (!open) return;
@@ -94,6 +96,14 @@ export function FileMenu() {
           <button role="menuitem" type="button" className={item} onClick={() => fileInput.current?.click()}>{t("file.open")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { downloadDocument(doc); setOpen(false); }}>{t("file.save")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); setSharing(true); }}>{t("share.menu")}</button>
+          <div role="group" aria-label={t("file.drawing")} className="flex items-center gap-1 px-3 py-1 text-sm">
+            <span className="flex-1">{t("file.drawing")}</span>
+            {(["svg", "png", "dxf"] as const).map((format) => (
+              <button key={format} role="menuitem" type="button" disabled={!drawing}
+                className="rounded-sm border border-border px-1.5 py-0.5 text-xs uppercase hover:border-accent disabled:opacity-40"
+                onClick={() => { setOpen(false); setError(null); drawing?.(format).catch(() => setError(t("file.error_drawing"))); }}>{format}</button>
+            ))}
+          </div>
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); window.dispatchEvent(new Event(START_TOUR)); }}>{t("tour.menu")}</button>
           {!phone && <div className="px-3 py-1 empty:hidden"><OfflineInfo onAction={() => setOpen(false)} /></div>}
           <div className="my-1 border-t border-border" />

@@ -178,6 +178,36 @@
         "approver": { "type": "object", "additionalProperties": false, "properties": { "name": { "type": "string" }, "date": { "type": "string" } } }
       }
     },
+    "pid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["instruments", "valves"],
+      "description": "Instruments and valves drawn on the P&ID; never process data. Each belongs to a unit or a stream.",
+      "properties": {
+        "instruments": { "type": "array", "items": { "type": "object", "additionalProperties": false,
+          "required": ["id", "variable", "function", "number", "measures", "at", "place"],
+          "properties": {
+            "id": { "type": "string", "description": "Tag, e.g. TIC-101" },
+            "variable": { "enum": ["T", "P", "F", "L", "A", "PD"] },
+            "function": { "enum": ["I", "T", "IC", "AH", "AL", "SV"] },
+            "number": { "type": "integer", "minimum": 1, "maximum": 99999 },
+            "measures": { "type": "object", "additionalProperties": false, "required": ["kind", "id"],
+              "properties": { "kind": { "enum": ["unit", "stream"] }, "id": { "type": "string" } } },
+            "at": { "type": "object", "additionalProperties": false, "required": ["x", "y"],
+              "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+            "place": { "enum": ["field", "panel", "behind"] },
+            "shared": { "type": "boolean" },
+            "valve": { "type": "string", "description": "Tag of the control valve this controller moves" } } } },
+        "valves": { "type": "array", "items": { "type": "object", "additionalProperties": false,
+          "required": ["id", "type", "stream", "at"],
+          "properties": {
+            "id": { "type": "string" },
+            "type": { "enum": ["control", "gate", "globe", "ball", "check"] },
+            "stream": { "type": "string" },
+            "at": { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of the pipe's length from its start" },
+            "fail": { "enum": ["open", "closed", "last"] } } } }
+      }
+    },
     "layout": {
       "type": "object",
       "description": "Canvas positions and how a unit is drawn; never process data.",

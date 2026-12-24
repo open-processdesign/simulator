@@ -1,0 +1,77 @@
+{
+  "id": "gerg-co2-n2-ar-density",
+  "order": 80,
+  "group": "properties",
+  "title": {
+    "en": "Density of carbon dioxide with nitrogen and argon (GERG-2008)",
+    "tr": "Azot ve argonlu karbondioksitin yoğunluğu (GERG-2008)"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "X. Yang, Z. Wang, Z. Li, J. Chem. Eng. Data 60 (2015) 3353–3357",
+    "url": "https://doi.org/10.1021/acs.jced.5b00625",
+    "data": "https://trc.nist.gov/ThermoML/10.1021/acs.jced.5b00625.html"
+  },
+  "note": {
+    "en": "Both mixtures at the lowest, middle and highest temperature; the measured points next to 5, 15 and 30 MPa. The rest of the gas is argon.",
+    "tr": "İki karışım; en düşük, orta ve en yüksek sıcaklıkta 5, 15 ve 30 MPa'ya en yakın ölçümler. Gazın kalanı argondur."
+  },
+  "kind": "calculation",
+  "calculation": "gerg2008",
+  "runs": [
+    {"request": {"temperature": 323.192, "pressure": 4982700.0, "composition": {"carbon dioxide": 0.9, "nitrogen": 0.05, "argon": 0.05}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.9, 323.192 K, 4.98 MPa", "tr": "CO₂ 0,9, 323,192 K, 4,98 MPa"}, "path": "molar_density", "reference": 97.439, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 323.186, "pressure": 14963900.0, "composition": {"carbon dioxide": 0.9, "nitrogen": 0.05, "argon": 0.05}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.9, 323.186 K, 14.96 MPa", "tr": "CO₂ 0,9, 323,186 K, 14,96 MPa"}, "path": "molar_density", "reference": 532.421, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 323.14, "pressure": 30950700.0, "composition": {"carbon dioxide": 0.9, "nitrogen": 0.05, "argon": 0.05}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.9, 323.14 K, 30.95 MPa", "tr": "CO₂ 0,9, 323,14 K, 30,95 MPa"}, "path": "molar_density", "reference": 801.107, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 373.206, "pressure": 4981300.0, "composition": {"carbon dioxide": 0.9, "nitrogen": 0.05, "argon": 0.05}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.9, 373.206 K, 4.98 MPa", "tr": "CO₂ 0,9, 373,206 K, 4,98 MPa"}, "path": "molar_density", "reference": 76.841, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 373.165, "pressure": 14964500.0, "composition": {"carbon dioxide": 0.9, "nitrogen": 0.05, "argon": 0.05}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.9, 373.165 K, 14.96 MPa", "tr": "CO₂ 0,9, 373,165 K, 14,96 MPa"}, "path": "molar_density", "reference": 290.096, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 373.16, "pressure": 30950300.0, "composition": {"carbon dioxide": 0.9, "nitrogen": 0.05, "argon": 0.05}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.9, 373.16 K, 30.95 MPa", "tr": "CO₂ 0,9, 373,16 K, 30,95 MPa"}, "path": "molar_density", "reference": 603.883, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 423.119, "pressure": 4982800.0, "composition": {"carbon dioxide": 0.9, "nitrogen": 0.05, "argon": 0.05}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.9, 423.119 K, 4.98 MPa", "tr": "CO₂ 0,9, 423,119 K, 4,98 MPa"}, "path": "molar_density", "reference": 64.842, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 423.116, "pressure": 14967300.0, "composition": {"carbon dioxide": 0.9, "nitrogen": 0.05, "argon": 0.05}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.9, 423.116 K, 14.97 MPa", "tr": "CO₂ 0,9, 423,116 K, 14,97 MPa"}, "path": "molar_density", "reference": 217.328, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 423.195, "pressure": 30953600.0, "composition": {"carbon dioxide": 0.9, "nitrogen": 0.05, "argon": 0.05}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.9, 423.195 K, 30.95 MPa", "tr": "CO₂ 0,9, 423,195 K, 30,95 MPa"}, "path": "molar_density", "reference": 461.033, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 323.182, "pressure": 4982800.0, "composition": {"carbon dioxide": 0.95, "nitrogen": 0.04, "argon": 0.01}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.95, 323.182 K, 4.98 MPa", "tr": "CO₂ 0,95, 323,182 K, 4,98 MPa"}, "path": "molar_density", "reference": 100.144, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 323.184, "pressure": 14964300.0, "composition": {"carbon dioxide": 0.95, "nitrogen": 0.04, "argon": 0.01}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.95, 323.184 K, 14.96 MPa", "tr": "CO₂ 0,95, 323,184 K, 14,96 MPa"}, "path": "molar_density", "reference": 607.677, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 323.12, "pressure": 30950600.0, "composition": {"carbon dioxide": 0.95, "nitrogen": 0.04, "argon": 0.01}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.95, 323.12 K, 30.95 MPa", "tr": "CO₂ 0,95, 323,12 K, 30,95 MPa"}, "path": "molar_density", "reference": 832.92, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 373.165, "pressure": 4983800.0, "composition": {"carbon dioxide": 0.95, "nitrogen": 0.04, "argon": 0.01}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.95, 373.165 K, 4.98 MPa", "tr": "CO₂ 0,95, 373,165 K, 4,98 MPa"}, "path": "molar_density", "reference": 78.266, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 373.166, "pressure": 14965200.0, "composition": {"carbon dioxide": 0.95, "nitrogen": 0.04, "argon": 0.01}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.95, 373.166 K, 14.97 MPa", "tr": "CO₂ 0,95, 373,166 K, 14,97 MPa"}, "path": "molar_density", "reference": 306.812, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 373.164, "pressure": 29926800.0, "composition": {"carbon dioxide": 0.95, "nitrogen": 0.04, "argon": 0.01}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.95, 373.164 K, 29.93 MPa", "tr": "CO₂ 0,95, 373,164 K, 29,93 MPa"}, "path": "molar_density", "reference": 620.187, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 423.144, "pressure": 4983900.0, "composition": {"carbon dioxide": 0.95, "nitrogen": 0.04, "argon": 0.01}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.95, 423.144 K, 4.98 MPa", "tr": "CO₂ 0,95, 423,144 K, 4,98 MPa"}, "path": "molar_density", "reference": 65.754, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 423.188, "pressure": 14966200.0, "composition": {"carbon dioxide": 0.95, "nitrogen": 0.04, "argon": 0.01}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.95, 423.188 K, 14.97 MPa", "tr": "CO₂ 0,95, 423,188 K, 14,97 MPa"}, "path": "molar_density", "reference": 223.792, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 423.139, "pressure": 30950800.0, "composition": {"carbon dioxide": 0.95, "nitrogen": 0.04, "argon": 0.01}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.95, 423.139 K, 30.95 MPa", "tr": "CO₂ 0,95, 423,139 K, 30,95 MPa"}, "path": "molar_density", "reference": 478.983, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]}
+  ]
+}

@@ -9,7 +9,7 @@ answer is converted to them, so that a row can be checked against the publicatio
      "units": {"temperature" | "pressure": unit}, "tolerances": {"temperature" | "pressure": number, "y": number}}
     {"kind": "flowsheet", "example": file name | "document": {...}, "package": optional, "checks": [...]}
     {"kind": "calculation", "calculation": name in runtime, "document": optional, "request": {...}, "checks": [...]}
-     or, for the same calculation at several conditions, "runs": [{"request", "checks"}] in place of both
+     or, for the same calculation at several conditions, "runs": [{"request", "checks", "document": optional}] in place of both
 
 A check is {"label": {"en", "tr"}, "path": "streams.S9.molar_flow", "times" and "per": optional paths of
 a factor and a divisor, "reference", "unit", "tolerance", "relative": optional, "gap": optional {"en", "tr"}}.
@@ -22,6 +22,7 @@ hidden; when the engine gets better and the row passes, the status says so and t
 
 from __future__ import annotations
 
+import json
 import math
 from typing import Any
 
@@ -31,10 +32,16 @@ _UNITS: dict[str, tuple[float, float]] = {
     "mol/s": (1.0, 0.0), "kmol/h": (1 / 3.6, 0.0), "kg/s": (1.0, 0.0), "kg/h": (1 / 3600, 0.0), "kg": (1.0, 0.0),
     "W": (1.0, 0.0), "kW": (1e3, 0.0), "MJ/h": (1e6 / 3600, 0.0), "hp": (745.69987, 0.0),
     "MMBtu/h": (1055.05585262e6 / 3600, 0.0), "m2": (1.0, 0.0), "s": (1.0, 0.0),
-    "kg/(m2*h)": (1 / 3600, 0.0), "m3/kg": (1.0, 0.0), "kJ/kg": (1e3, 0.0), "kJ/(kg*K)": (1e3, 0.0),
+    "kg/(m2*h)": (1 / 3600, 0.0), "m3/kg": (1.0, 0.0), "kg/m3": (1.0, 0.0), "m/s": (1.0, 0.0),
+    "cm2/s": (1e-4, 0.0), "mm": (1e-3, 0.0), "t/h": (1 / 3.6, 0.0), "ppm": (1e-6, 0.0), "USD": (1.0, 0.0),
+    "kJ/kg": (1e3, 0.0), "kJ/(kg*K)": (1e3, 0.0),
 }
 _ABSOLUTE = {"1", "K", "degC"}
-_CALCULATIONS = {"evaporator": False, "separation": True, "solids": True, "electrolytes": False}  # does it take a document?
+_CALCULATIONS = {  # does it take a document?
+    "evaporator": False, "separation": True, "solids": True, "electrolytes": False, "gerg2008": False, "piping": True,
+    "diffusion": True, "solid_liquid": True, "cooling_tower": False, "water_targets": False, "pressure_vessel": False,
+    "costing": True,
+}
 
 
 class CaseError(ValueError):
@@ -102,8 +109,8 @@ def _calculation(case: dict[str, Any], doc: dict[str, Any]) -> list[dict[str, An
         raise CaseError(f"unknown calculation {name!r}")
     rows = []
     for run in case.get("runs") or [case]:
-        arguments = (doc, run["request"]) if _CALCULATIONS[name] else (run["request"],)
-        answer = getattr(runtime, name)(*arguments)
+        arguments = (run.get("document") or doc, run["request"]) if _CALCULATIONS[name] else (run["request"],)
+        answer = json.loads(getattr(runtime, f"{name}_json")(*map(json.dumps, arguments)))  # as the app calls it
         if not answer["ok"]:
             raise CaseError(_errors(answer["issues"]))
         rows += _check_rows(run, answer, None)

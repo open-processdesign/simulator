@@ -463,7 +463,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T315 | Validation Center. Split into T315A–T315C. | T146 | wip (Claude) |
 | T315A | **Benchmark files and runner.** Cases with source, tolerance and known gaps as data files; `opd benchmark`; every case runs in the tests and is summarised in each pull request. | T315 | done (Claude) |
 | T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | done (Claude) |
-| T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | wip (Claude: electrolytes done, D246; reactors, hydraulics, costing and DWSIM are free) |
+| T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | wip (Claude: electrolytes D246; gases, pipe friction, diffusion, melting curves, cooling tower, water, vessel and pump cost D251; reactors, columns and DWSIM are free) |
 | T316 | Persistent process revision history and restore. | T171 | done (Claude) |
 | T317 | Compare two process documents including inputs, results and units. | T171 | done (Claude) |
 | T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | todo (Claude UI, engine ready in #272) |

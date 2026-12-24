@@ -1,0 +1,50 @@
+{
+  "id": "gerg-co2-ch4-density",
+  "order": 81,
+  "group": "properties",
+  "title": {
+    "en": "Density of carbon dioxide with methane (GERG-2008)",
+    "tr": "Metanlı karbondioksitin yoğunluğu (GERG-2008)"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "S. Liu, Y. Zhang, Y. Chi, Y. Song, M. Yang, Y. Liu, P. Lv, J. Chem. Thermodyn. 106 (2017) 1–9",
+    "url": "https://doi.org/10.1016/j.jct.2016.11.009",
+    "data": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2016.11.009.html"
+  },
+  "note": {
+    "en": "Mixtures next to 0.1, 0.5 and 0.9 CO₂ at the highest temperature; the measured points next to 5, 10 and 18 MPa.",
+    "tr": "En yüksek sıcaklıkta 0,1, 0,5 ve 0,9 CO₂'ye en yakın karışımlar; 5, 10 ve 18 MPa'ya en yakın ölçümler."
+  },
+  "kind": "calculation",
+  "calculation": "gerg2008",
+  "runs": [
+    {"request": {"temperature": 308.21, "pressure": 5001000.0, "composition": {"carbon dioxide": 0.0998, "methane": 0.9002}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.0998, 308.21 K, 5.00 MPa", "tr": "CO₂ 0,0998, 308,21 K, 5,00 MPa"}, "path": "molar_density", "reference": 39.985, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 308.18, "pressure": 9999000.0, "composition": {"carbon dioxide": 0.0998, "methane": 0.9002}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.0998, 308.18 K, 10.00 MPa", "tr": "CO₂ 0,0998, 308,18 K, 10,00 MPa"}, "path": "molar_density", "reference": 86.118, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 308.12, "pressure": 18004000.0, "composition": {"carbon dioxide": 0.0998, "methane": 0.9002}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.0998, 308.12 K, 18.00 MPa", "tr": "CO₂ 0,0998, 308,12 K, 18,00 MPa"}, "path": "molar_density", "reference": 162.496, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 308.16, "pressure": 5006000.0, "composition": {"carbon dioxide": 0.3997, "methane": 0.6003}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.3997, 308.16 K, 5.01 MPa", "tr": "CO₂ 0,3997, 308,16 K, 5,01 MPa"}, "path": "molar_density", "reference": 60.225, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 308.17, "pressure": 9994000.0, "composition": {"carbon dioxide": 0.3997, "methane": 0.6003}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.3997, 308.17 K, 9.99 MPa", "tr": "CO₂ 0,3997, 308,17 K, 9,99 MPa"}, "path": "molar_density", "reference": 137.721, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 308.16, "pressure": 17997000.0, "composition": {"carbon dioxide": 0.3997, "methane": 0.6003}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.3997, 308.16 K, 18.00 MPa", "tr": "CO₂ 0,3997, 308,16 K, 18,00 MPa"}, "path": "molar_density", "reference": 276.178, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 308.22, "pressure": 5002000.0, "composition": {"carbon dioxide": 0.8988, "methane": 0.1012}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.8988, 308.22 K, 5.00 MPa", "tr": "CO₂ 0,8988, 308,22 K, 5,00 MPa"}, "path": "molar_density", "reference": 104.568, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]},
+    {"request": {"temperature": 308.16, "pressure": 9993000.0, "composition": {"carbon dioxide": 0.8988, "methane": 0.1012}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.8988, 308.16 K, 9.99 MPa", "tr": "CO₂ 0,8988, 308,16 K, 9,99 MPa"}, "path": "molar_density", "reference": 417.764, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass", "gap": {"en": "Near the critical region the density changes steeply: 0.005 more CO₂ in the gas, or 1 % more pressure, already changes it by about 3 %. Over all 271 points of the source the equation lies above the measurement by at most 7.6 %; the largest differences are at 0.6 to 0.9 CO₂.", "tr": "Kritik bölgeye yakın yoğunluk çok hızlı değişir: gazda 0,005 fazla CO₂ ya da %1 fazla basınç onu zaten yaklaşık %3 değiştirir. Kaynağın 271 noktasının tamamında denklem ölçümün en çok %7,6 üstündedir; en büyük farklar 0,6–0,9 CO₂ arasındadır."}}]},
+    {"request": {"temperature": 308.11, "pressure": 18002000.0, "composition": {"carbon dioxide": 0.8988, "methane": 0.1012}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.8988, 308.11 K, 18.00 MPa", "tr": "CO₂ 0,8988, 308,11 K, 18,00 MPa"}, "path": "molar_density", "reference": 711.774, "unit": "kg/m3", "tolerance": 0.01, "times": "molar_mass"}]}
+  ]
+}

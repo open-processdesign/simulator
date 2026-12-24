@@ -1,0 +1,59 @@
+{
+  "id": "naphthalene-dichlorobenzene",
+  "order": 85,
+  "group": "properties",
+  "title": {
+    "en": "Melting curve of naphthalene with dichlorobenzenes",
+    "tr": "Naftalin ve diklorobenzenlerin erime eğrisi"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "D. Wei, K. Jin, J. Chem. Thermodyn. 41 (2009) 145–149",
+    "url": "https://doi.org/10.1016/j.jct.2008.10.005",
+    "data": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2008.10.005.html"
+  },
+  "note": {
+    "en": "Ideal liquid, and the engine's own heats of fusion; their 5 % uncertainty alone moves the curve by about 3 K. The 1,2 isomer is left out: the source reports a third solid phase, and the model takes two pure solids.",
+    "tr": "İdeal sıvı ve motorun kendi erime ısıları; bunların %5 belirsizliği tek başına eğriyi yaklaşık 3 K kaydırır. 1,2 izomeri alınmadı: kaynak üçüncü bir katı faz bildirir, model ise iki saf katı varsayar."
+  },
+  "kind": "calculation",
+  "calculation": "solid_liquid",
+  "runs": [
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,3-dichlorobenzene", "cas": "541-73-1"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "eutectic", "components": ["n", "d"], "activity": "ideal", "t_min": 200, "points": 2},
+     "checks": [
+       {"label": {"en": "With 1,3-dichlorobenzene, eutectic", "tr": "1,3-diklorobenzen ile, ötektik"}, "path": "eutectic.temperature", "reference": 244.85, "unit": "K", "tolerance": 3}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,3-dichlorobenzene", "cas": "541-73-1"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "saturation", "components": ["n", "d"], "mole_fractions": [0.1114, 0.8886], "activity": "ideal", "t_min": 200},
+     "checks": [
+       {"label": {"en": "With 1,3-dichlorobenzene, x(naphthalene) = 0.1114", "tr": "1,3-diklorobenzen ile, x(naftalin) = 0,1114"}, "path": "temperature", "reference": 261.15, "unit": "K", "tolerance": 3}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,3-dichlorobenzene", "cas": "541-73-1"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "saturation", "components": ["n", "d"], "mole_fractions": [0.2811, 0.7189], "activity": "ideal", "t_min": 200},
+     "checks": [
+       {"label": {"en": "With 1,3-dichlorobenzene, x(naphthalene) = 0.2811", "tr": "1,3-diklorobenzen ile, x(naftalin) = 0,2811"}, "path": "temperature", "reference": 293.05, "unit": "K", "tolerance": 3}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,3-dichlorobenzene", "cas": "541-73-1"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "saturation", "components": ["n", "d"], "mole_fractions": [0.4962, 0.5038], "activity": "ideal", "t_min": 200},
+     "checks": [
+       {"label": {"en": "With 1,3-dichlorobenzene, x(naphthalene) = 0.4962", "tr": "1,3-diklorobenzen ile, x(naftalin) = 0,4962"}, "path": "temperature", "reference": 317.55, "unit": "K", "tolerance": 3}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,3-dichlorobenzene", "cas": "541-73-1"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "saturation", "components": ["n", "d"], "mole_fractions": [0.7051, 0.2949], "activity": "ideal", "t_min": 200},
+     "checks": [
+       {"label": {"en": "With 1,3-dichlorobenzene, x(naphthalene) = 0.7051", "tr": "1,3-diklorobenzen ile, x(naftalin) = 0,7051"}, "path": "temperature", "reference": 334.45, "unit": "K", "tolerance": 3}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,3-dichlorobenzene", "cas": "541-73-1"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "saturation", "components": ["n", "d"], "mole_fractions": [0.9082, 0.0918], "activity": "ideal", "t_min": 200},
+     "checks": [
+       {"label": {"en": "With 1,3-dichlorobenzene, x(naphthalene) = 0.9082", "tr": "1,3-diklorobenzen ile, x(naftalin) = 0,9082"}, "path": "temperature", "reference": 347.95, "unit": "K", "tolerance": 3}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,4-dichlorobenzene", "cas": "106-46-7"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "eutectic", "components": ["n", "d"], "activity": "ideal", "t_min": 200, "points": 2},
+     "checks": [
+       {"label": {"en": "With 1,4-dichlorobenzene, eutectic", "tr": "1,4-diklorobenzen ile, ötektik"}, "path": "eutectic.temperature", "reference": 302.85, "unit": "K", "tolerance": 3}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,4-dichlorobenzene", "cas": "106-46-7"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "saturation", "components": ["d", "n"], "mole_fractions": [0.9263, 0.0737], "activity": "ideal", "t_min": 200},
+     "checks": [
+       {"label": {"en": "With 1,4-dichlorobenzene, x(naphthalene) = 0.0737", "tr": "1,4-diklorobenzen ile, x(naftalin) = 0,0737"}, "path": "temperature", "reference": 321.95, "unit": "K", "tolerance": 3}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,4-dichlorobenzene", "cas": "106-46-7"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "saturation", "components": ["d", "n"], "mole_fractions": [0.6938, 0.3062], "activity": "ideal", "t_min": 200},
+     "checks": [
+       {"label": {"en": "With 1,4-dichlorobenzene, x(naphthalene) = 0.3062", "tr": "1,4-diklorobenzen ile, x(naftalin) = 0,3062"}, "path": "temperature", "reference": 307.15, "unit": "K", "tolerance": 3}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,4-dichlorobenzene", "cas": "106-46-7"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "saturation", "components": ["n", "d"], "mole_fractions": [0.4831, 0.5169], "activity": "ideal", "t_min": 200},
+     "checks": [
+       {"label": {"en": "With 1,4-dichlorobenzene, x(naphthalene) = 0.4831", "tr": "1,4-diklorobenzen ile, x(naftalin) = 0,4831"}, "path": "temperature", "reference": 312.35, "unit": "K", "tolerance": 3, "gap": {"en": "The curve takes an ideal liquid. Close to the eutectic more naphthalene dissolves than an ideal liquid allows, so the measured temperature is lower.", "tr": "Eğri ideal sıvı varsayar. Ötektiğe yakın, ideal sıvının izin verdiğinden daha çok naftalin çözünür; bu yüzden ölçülen sıcaklık daha düşüktür."}}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,4-dichlorobenzene", "cas": "106-46-7"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "saturation", "components": ["n", "d"], "mole_fractions": [0.6843, 0.3157], "activity": "ideal", "t_min": 200},
+     "checks": [
+       {"label": {"en": "With 1,4-dichlorobenzene, x(naphthalene) = 0.6843", "tr": "1,4-diklorobenzen ile, x(naftalin) = 0,6843"}, "path": "temperature", "reference": 331.35, "unit": "K", "tolerance": 3}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "n", "name": "Naphthalene", "cas": "91-20-3"}, {"id": "d", "name": "1,4-dichlorobenzene", "cas": "106-46-7"}], "thermo": {"package": "IDEAL"}}, "request": {"type": "saturation", "components": ["n", "d"], "mole_fractions": [0.9209, 0.0791], "activity": "ideal", "t_min": 200},
+     "checks": [
+       {"label": {"en": "With 1,4-dichlorobenzene, x(naphthalene) = 0.9209", "tr": "1,4-diklorobenzen ile, x(naftalin) = 0,9209"}, "path": "temperature", "reference": 347.95, "unit": "K", "tolerance": 3}]}
+  ]
+}

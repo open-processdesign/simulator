@@ -1,15 +1,19 @@
 /// <reference types="vitest/config" />
 import { fileURLToPath, URL } from "node:url";
+import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, loadEnv } from "vite";
 import { engineSource } from "./src/engine/source.ts";
+import { texts } from "./src/i18n/plugin.ts";
 import { serviceWorker } from "./src/sw/plugin.ts";
 
 // `base` is relative so the build also works under GitHub Pages (/simulator/).
 export default defineConfig(({ mode }) => ({
   base: "./",
-  plugins: [react(), tailwindcss(), serviceWorker(engineSource(loadEnv(mode, import.meta.dirname)))],
+  // Shown in the reports a user prepares (T1020): version, and the commit when GitHub builds the site.
+  define: { __APP_VERSION__: JSON.stringify([JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version, process.env.GITHUB_SHA?.slice(0, 7)].filter(Boolean).join(" ")) },
+  plugins: [react(), tailwindcss(), texts(), serviceWorker(engineSource(loadEnv(mode, import.meta.dirname)))],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

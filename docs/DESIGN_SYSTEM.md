@@ -19,9 +19,11 @@ Tokens live in [`design/tokens.css`](../design/tokens.css); components must use 
 | Border | `--opd-border` | #E6E1D8 |
 | Text | `--opd-text` | #1F1D1A (soft black) |
 | Secondary text | `--opd-text-muted` | #6B655C |
-| Accent | `--opd-accent` | #D9733B |
+| Accent | `--opd-accent` | #D9733B (lines, icons and marks; never text) |
 | Accent soft | `--opd-accent-soft` | #F8E6DA |
 | Title bar | `--opd-chrome` | #2A2825 (soft black) |
+| Accent behind white text (buttons) | `--opd-accent-fill` | #B85A26 |
+| Warning as text | `--opd-warn-text` | #855A0D |
 | Accent as small text | `--opd-accent-strong` | #A84A1C |
 
 Status: solved `--opd-ok`, missing input `--opd-warn`, error `--opd-error`, info `--opd-info`.

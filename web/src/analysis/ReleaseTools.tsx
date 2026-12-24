@@ -74,7 +74,7 @@ export function Waste() {
           <Grid headers={[name("component"), name("fraction"), `${name("concentration")} [mg/L]`, `${name("annual_mass")} [${units.unit("emission")}]`]}
             rows={Object.entries(o.components).filter(([, c]) => c.mass_fraction?.value !== 0).map(([id, c]) => ({ key: id, cells: [component(id), c.mass_fraction ? show("fraction", c.mass_fraction.value, 5) : "–", mgL(c.concentration),
               c.annual_mass ? show("emission", c.annual_mass.value, 2) : "–"] }))} />
-          {o.missing.length > 0 && <p className="text-xs text-warn">{name("missing")}: {[...new Set(o.missing.map((m) => `${m.component ? `${component(m.component)} ` : ""}${name(`fields.${m.field}`)}`))].join(", ")}</p>}
+          {o.missing.length > 0 && <p className="text-xs text-warn-text">{name("missing")}: {[...new Set(o.missing.map((m) => `${m.component ? `${component(m.component)} ` : ""}${name(`fields.${m.field}`)}`))].join(", ")}</p>}
         </Card>
       ))}
     </ToolLayout>
@@ -113,7 +113,7 @@ export function Emissions() {
         return (
           <>
             <KeyFigures items={(["air", "water"] as const).map((medium) => ({ label: name(`to_${medium}`), kind: "emission", value: sum(medium), digits: 1 }))} />
-            {!r.complete && <p className="text-sm text-warn">{name("incomplete")}{r.missing.length ? ` (${[...new Set(r.missing.map((m) => m.id))].join(", ")})` : ""}</p>}
+            {!r.complete && <p className="text-sm text-warn-text">{name("incomplete")}{r.missing.length ? ` (${[...new Set(r.missing.map((m) => m.id))].join(", ")})` : ""}</p>}
             {(["air", "water"] as const).filter((medium) => Object.keys(r.totals[medium]).length).map((medium) => (
               <Card key={medium} title={name(`to_${medium}`)}>
                 <Grid headers={[name("substance"), "CAS", `${name("amount")} ${unit}`]}

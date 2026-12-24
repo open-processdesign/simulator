@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import "./i18n";
+import { languageReady } from "./i18n";
 import { App } from "./App";
 import { PageGuard } from "./components/CrashScreen";
 import { EngineProvider } from "./engine/EngineProvider";
@@ -11,7 +11,8 @@ import { UnitSetProvider } from "./units/UnitSetProvider";
 
 registerServiceWorker();
 
-createRoot(document.getElementById("root")!).render(
+// Without its texts the page still opens: names stand in for them.
+void languageReady.catch(() => {}).then(() => createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <PageGuard>
     <UnitSetProvider>
@@ -21,4 +22,4 @@ createRoot(document.getElementById("root")!).render(
     </UnitSetProvider>
     </PageGuard>
   </StrictMode>,
-);
+));

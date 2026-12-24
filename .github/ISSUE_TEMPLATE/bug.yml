@@ -1,0 +1,19 @@
+name: Something does not work
+description: An error message, a page that stops, or a button that does nothing.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you saw, and what you expected. English or Turkish.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error text
+      render: text
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device

@@ -55,7 +55,7 @@ it("respects close cancellation and restores the last closed draft", () => {
   mount();
   fireEvent.click(screen.getByText("Batch"));
   const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
-  const close = screen.getByLabelText("Close Gamma");
+  const close = screen.getAllByLabelText("Close Gamma")[0];
   fireEvent.click(close);
   expect(screen.getAllByRole("tab")).toHaveLength(3);
   fireEvent.click(close);
@@ -94,7 +94,7 @@ it("puts an opened process in the place of a blank tab and closes a blank tab wi
   expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Beta", "Gamma"]);
   fireEvent.click(screen.getByLabelText("New process tab"));
   expect(screen.getAllByRole("tab")).toHaveLength(3);
-  fireEvent.click(screen.getByLabelText(/^Close Untitled/));
+  fireEvent.click(screen.getAllByLabelText(/^Close Untitled/)[0]);
   expect(screen.getAllByRole("tab")).toHaveLength(2);
   expect(confirm).not.toHaveBeenCalled();
   confirm.mockRestore();

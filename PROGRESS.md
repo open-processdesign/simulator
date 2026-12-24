@@ -1989,6 +1989,22 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Done: recycle loops no longer depend on the order of the units in the file (HDA template: 8 of 8 orders solve, 4 of 8 before). The packing table with an upload page as its only source is out; T299 and T212 are blocked until there is a source that can be opened. `invalid_spec` replaced by a code that has a text.
 - Next: T326–T345.
 
+## 2026-12-24 · T1025, T1020 · Claude (project)
+
+- File menu and feed editor: feeds from Excel, CSV or pasted cells, with a preview and a table to fill in (D474).
+- File menu, unit results, engine errors and the crash screen: prepared report for GitHub (D475); issue templates for wrong results, bugs and ideas.
+- Tests: units, decimal marks, both table directions, mass and mole flows with hand-calculated values, a real .xlsx file, the results file of this app read back; the link carries exactly the text shown. Both windows opened in Chrome with the real engine.
+
+## 2026-12-24 · T1022, T1023 · Claude (project)
+
+- Load: views and languages load when needed, budget in CI (D476).
+- Accessibility: contrast, names, target sizes and keyboard; axe-core in the browser tests (D477).
+- Open: a test with a real screen reader; the engine download.
+
+## 2026-12-24 · T1018, T1030 · Claude (project)
+
+- Weekly workflows for Firefox and WebKit and for packages (D478).
+
 ## 2026-12-24 · T329, T330, T331, T336, T338 · Claude
 - Done: property methods BWRS, TCPR (translated Peng–Robinson) and FLORY, and LKP on the property page; audits of API-SRK and modified SRK (D405); calculator for polymer solutions in Analysis → Mixture (D406).
 - Next: T332 and T339–T345.
@@ -2024,7 +2040,6 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: all 18 kept files reproduce their old results.
 - with every release: run `engine/scripts/keep_saved_files.py`.
 - next: the screens of T1027 and T318.
-
 
 ## 2026-12-24 · T1027, T1032 · Claude (general gaps)
 - done: Analysis tool "Methane hydrate"; data library sets "Solubility of a solid" and "Corrosion in sulphuric acid"; published example curves in the pump and compressor tools; examples in `docs/engine-requests.md`.
@@ -2110,6 +2125,33 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits of earlier topics, also in `docs/VALIDATION.md`: no published gas or two-phase network with complete data (T457); IEC 60534 example 3 differs by 3 % because its pipe diameter differs from ours; polymerization has no gel effect, so conversions above 20 % in bulk come out too low (T412).
 - open: prices of cyclones, precipitators, thickeners, screens, centrifuges, crystallisers, tunnel dryers and fluidised beds.
 - next: batch, T396 to T406.
+
+## 2026-12-24 · T1026 · Claude
+- File → Open reads `.dwxmz` and `.dwxml` (`web/src/dwsim/read.ts`) and lists what to check (`DwsimSummary.tsx`); tests with a flowsheet written by hand (`sample.ts`).
+- Engine: a zero-order step stops with its reactant (`adapters/kinetics.py`); before, only the balance warning told.
+- Open: rigorous columns, rate laws with partial pressure or fugacity basis, several pipe sections of different diameter (kept as feeds with a note).
+
+## 2026-12-24 · T1021 · Claude (general gaps)
+
+- The theory manual is complete: `docs/THEORY_PHASE_EQUILIBRIUM.md` (all 24 property methods, flash, Henry's law) and `docs/THEORY_UNITS.md` (all 63 unit types, recycles), with Turkish versions and links between the parts.
+- A test asks for an entry for every property method and unit type, so a new unit needs its lines in the manual.
+
+## 2026-12-24 · T1031 · Claude (general gaps)
+
+- *Analysis → Learn → Worked problems*: six course exercises, the solution by hand beside the program's result; each opens as a flowsheet.
+- Largest difference between hand and program: 2 % (minimum reflux ratio and condenser duty).
+
+## 2026-12-24 · T1028 · Claude (general gaps)
+
+- Draft of the JOSS paper (`paper/paper.md`, `paper/paper.bib`), about 1,080 words; nothing submitted.
+
+## 2026-12-24 · Pressure search · Claude (general gaps)
+
+- A search for a pressure that does not exist could end with an error of `chemicals` instead of a `ValueError`, depending on the last digits of the processor; one test failed in one CI run. All failures of `thermo` in the search are a `ValueError` now.
+
+## 2026-12-24 · Engine tests in four parts · Claude (general gaps)
+
+- `.github/workflows/engine.yml`: the suite is split with `pytest --shard k/4`; no test was left out.
 
 ## 2026-12-24 · T1019 · Claude (general gaps)
 - done: crash screen for a view, a tool and the whole page, with save, retry and reload (`web/src/components/CrashScreen.tsx`).

@@ -55,7 +55,7 @@ export function SharePanel({ onClose }: { onClose: () => void }) {
         className="num w-full rounded-sm border border-border bg-surface-muted px-2 py-1 text-xs" />
       <p className="text-xs text-muted">{t("share.note", { n: url.length.toLocaleString() })}</p>
       {url.length > LONG_LINK && (
-        <p className="text-xs text-warn">
+        <p className="text-xs text-warn-text">
           {t("share.long")}{" "}
           <button type="button" className="underline" onClick={() => downloadDocument(doc)}>{t("file.save")}</button>
         </p>

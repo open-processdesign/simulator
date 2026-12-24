@@ -1,8 +1,9 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, RotateCcw } from "lucide-react";
+import { Download, ExternalLink, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Flowsheet } from "@/opd/types";
+import { issueLink, reportText, reportTitle, type Report } from "@/reportIssue/issue";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { downloadDocument, setBookAside, storedDocuments } from "@/state/persistence";
 
@@ -35,6 +36,8 @@ function Message({ error, retry, docs, aside, title, text }: {
   error: Error; retry?: () => void; docs: Flowsheet[]; aside?: () => void; title: string; text: string;
 }) {
   const { t } = useTranslation();
+  const report: Report = { kind: "error", text: "", error: (error.stack || error.message).slice(0, 1500) };
+  const link = issueLink(reportTitle(report), reportText(report));
   return (
     <div role="alert" className="mx-auto flex max-w-xl flex-col gap-3 px-6 py-10 text-sm">
       <h1 className="font-display text-2xl font-medium">{title}</h1>
@@ -43,6 +46,7 @@ function Message({ error, retry, docs, aside, title, text }: {
         {docs.length > 0 && <Button onClick={() => docs.forEach(downloadDocument)}><Download />{t("crash.save", { count: docs.length })}</Button>}
         {retry && <Button variant="secondary" onClick={retry}>{t("crash.retry")}</Button>}
         <Button variant="secondary" onClick={() => window.location.reload()}><RotateCcw />{t("crash.reload")}</Button>
+        {link && <Button variant="secondary" asChild><a href={link} target="_blank" rel="noreferrer"><ExternalLink />{t("report_issue.crash")}</a></Button>}
       </div>
       {aside && docs.length > 0 && (
         <div className="border-t border-border pt-3">

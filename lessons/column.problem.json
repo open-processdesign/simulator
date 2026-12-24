@@ -1,0 +1,232 @@
+{
+ "id": "column",
+ "order": 3,
+ "title": {
+  "en": "Distillation by the shortcut method",
+  "tr": "Kısa yolla damıtma"
+ },
+ "statement": {
+  "en": "100 mol/s of an equimolar mixture of benzene and toluene, liquid at its boiling point, is distilled at 1 atm. 95 % of the benzene goes to the distillate and 95 % of the toluene to the bottoms. The reflux ratio is 1.3 times the minimum. Find the minimum and the real number of ideal stages, the reflux ratio and the duty of the condenser. Heat of vaporization: benzene 30.7, toluene 33.2 kJ/mol.",
+  "tr": "Kaynama noktasında sıvı olan eşit molar benzen–toluen karışımı (100 mol/s) 1 atm'de damıtılıyor. Benzenin %95'i distilata, toluenin %95'i dibe gidiyor. Geri akış oranı en düşük değerin 1,3 katı. En az ve gerçek ideal kademe sayısını, geri akış oranını ve kondenser ısı yükünü bulun. Buharlaşma ısısı: benzen 30,7; toluen 33,2 kJ/mol."
+ },
+ "steps": [
+  {
+   "text": {
+    "en": "Relative volatility at the boiling point of the feed, from the Antoine equation.",
+    "tr": "Beslemenin kaynama noktasında bağıl uçuculuk, Antoine denkleminden."
+   },
+   "equation": "t = 92.1 °C,   α = P_Bˢᵃᵗ/P_Tˢᵃᵗ",
+   "value": 2.49,
+   "watch": {
+    "kind": "unit",
+    "id": "T-1",
+    "name": "relative_volatility"
+   }
+  },
+  {
+   "text": {
+    "en": "Fenske: stages at total reflux.",
+    "tr": "Fenske: tam geri akışta kademe sayısı."
+   },
+   "equation": "N_min = ln[(0.95/0.05)(0.95/0.05)]/ln α",
+   "value": 6.4551,
+   "watch": {
+    "kind": "unit",
+    "id": "T-1",
+    "name": "minimum_stages"
+   }
+  },
+  {
+   "text": {
+    "en": "Underwood's root for a boiling liquid (q = 1) with equal fractions.",
+    "tr": "Kaynayan sıvı (q = 1) ve eşit kesirler için Underwood kökü."
+   },
+   "equation": "α·0.5/(α − θ) + 0.5/(1 − θ) = 0  →  θ = 2α/(α + 1) = 1.427"
+  },
+  {
+   "text": {
+    "en": "Minimum reflux ratio.",
+    "tr": "En düşük geri akış oranı."
+   },
+   "equation": "R_min = 0.95α/(α − θ) + 0.05/(1 − θ) − 1",
+   "value": 1.10805,
+   "watch": {
+    "kind": "unit",
+    "id": "T-1",
+    "name": "minimum_reflux_ratio"
+   }
+  },
+  {
+   "text": {
+    "en": "Working reflux ratio.",
+    "tr": "İşletme geri akış oranı."
+   },
+   "equation": "R = 1.3 R_min",
+   "value": 1.44047,
+   "watch": {
+    "kind": "unit",
+    "id": "T-1",
+    "name": "reflux_ratio"
+   }
+  },
+  {
+   "text": {
+    "en": "Gilliland's correlation in Molokanov's form.",
+    "tr": "Molokanov biçimiyle Gilliland bağıntısı."
+   },
+   "equation": "X = (R − R_min)/(R + 1) = 0.1362,   Y = 1 − exp[(1 + 54.4X)(X − 1)/((11 + 117.2X)√X)] = 0.5181,   N = (N_min + Y)/(1 − Y)",
+   "value": 14.4696,
+   "watch": {
+    "kind": "unit",
+    "id": "T-1",
+    "name": "stages"
+   }
+  },
+  {
+   "text": {
+    "en": "Condenser: all vapour of the top condenses. Heat removed is negative.",
+    "tr": "Kondenser: üstteki buharın hepsi yoğuşur. Alınan ısı negatiftir."
+   },
+   "equation": "Q_c = −(R + 1)·D·λ,   D = 50 mol/s,   λ = 30.82 kJ/mol",
+   "value": -3761370.0,
+   "watch": {
+    "kind": "unit",
+    "id": "T-1",
+    "name": "condenser_duty"
+   }
+  }
+ ],
+ "note": {
+  "en": "The program takes the volatility from a half evaporated feed, you took it at the boiling point. It counts the condenser duty from enthalpies that include the temperature difference between vapour and liquid.",
+  "tr": "Program uçuculuğu yarısı buharlaşmış beslemeden, siz kaynama noktasından aldınız. Kondenser yükünü, buhar ile sıvı arasındaki sıcaklık farkını da içeren entalpilerden hesaplar."
+ },
+ "flowsheet": {
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Worked problem: shortcut distillation",
+  "components": [
+   {
+    "id": "benzene",
+    "name": "Benzene",
+    "cas": "71-43-2",
+    "formula": "C6H6"
+   },
+   {
+    "id": "toluene",
+    "name": "Toluene",
+    "cas": "108-88-3",
+    "formula": "C7H8"
+   }
+  ],
+  "thermo": {
+   "package": "IDEAL"
+  },
+  "units": [
+   {
+    "id": "FEED",
+    "type": "feed"
+   },
+   {
+    "id": "T-1",
+    "type": "shortcut_column",
+    "specs": {
+     "lk_recovery": {
+      "value": 0.95,
+      "unit": "1"
+     },
+     "hk_recovery": {
+      "value": 0.95,
+      "unit": "1"
+     },
+     "reflux_ratio_factor": {
+      "value": 1.3,
+      "unit": "1"
+     }
+    },
+    "options": {
+     "light_key": "benzene",
+     "heavy_key": "toluene"
+    }
+   },
+   {
+    "id": "D",
+    "type": "product"
+   },
+   {
+    "id": "B",
+    "type": "product"
+   }
+  ],
+  "streams": [
+   {
+    "id": "S1",
+    "from": {
+     "unit": "FEED",
+     "port": "out"
+    },
+    "to": {
+     "unit": "T-1",
+     "port": "in"
+    },
+    "state": {
+     "pressure": {
+      "value": 101325,
+      "unit": "Pa"
+     },
+     "molar_flow": {
+      "value": 100,
+      "unit": "mol/s"
+     },
+     "vapor_fraction": {
+      "value": 0,
+      "unit": "1"
+     },
+     "mole_fractions": {
+      "benzene": 0.5,
+      "toluene": 0.5
+     }
+    }
+   },
+   {
+    "id": "S2",
+    "from": {
+     "unit": "T-1",
+     "port": "distillate"
+    },
+    "to": {
+     "unit": "D",
+     "port": "in"
+    }
+   },
+   {
+    "id": "S3",
+    "from": {
+     "unit": "T-1",
+     "port": "bottoms"
+    },
+    "to": {
+     "unit": "B",
+     "port": "in"
+    }
+   }
+  ],
+  "layout": {
+   "FEED": {
+    "x": 0,
+    "y": 185
+   },
+   "T-1": {
+    "x": 220,
+    "y": 185
+   },
+   "D": {
+    "x": 440,
+    "y": 100
+   },
+   "B": {
+    "x": 440,
+    "y": 270
+   }
+  }
+ }
+}

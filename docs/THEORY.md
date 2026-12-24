@@ -1,6 +1,6 @@
 # Theory manual
 
-What the engine calculates, with its assumptions, limits and sources. [Türkçe](THEORY.tr.md). This is the first part: heat, density and transport properties, and equations fitted to data. Units of operation and phase equilibrium follow (T1021). The numbers against which each equation was checked are in [VALIDATION.md](VALIDATION.md).
+What the engine calculates, with its assumptions, limits and sources. [Türkçe](THEORY.tr.md). This part covers heat, density and transport properties, and equations fitted to data. Other parts: [phase equilibrium](THEORY_PHASE_EQUILIBRIUM.md), [units](THEORY_UNITS.md). The numbers against which each equation was checked are in [VALIDATION.md](VALIDATION.md).
 
 Symbols: $T$ temperature, $P$ pressure, $R$ gas constant, $x_i$, $w_i$ mole and mass fractions, $M$ molar mass, $V$ molar volume, $\rho_r = V_c/V$ reduced density.
 

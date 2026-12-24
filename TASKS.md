@@ -329,9 +329,9 @@ The maintainer put the model comparison before the Validation Center in his list
 | T222 | Eley–Rideal kinetics with unit checks. | T148 | done (engine; 2026-12-24) |
 | T223 | Catalyst activity decay over time. Decay laws only; catalyst data stay with T298. | T298 | done (Claude; D215) |
 | T224 | Detailed packed-bed model including pressure loss and heat transfer. | – | done (engine; 2026-12-24) |
-| T225 | Fluidised-bed reactor model. | – | todo (ChatGPT) |
-| T226 | Trickle-bed reactor with phase transfer. | – | todo (ChatGPT) |
-| T227 | Reactive distillation with coupled phase and reaction equilibrium. | T115 | todo (ChatGPT) |
+| T225 | Fluidised-bed reactor model. | – | done (engine; 2026-12-24) |
+| T226 | Trickle-bed reactor with phase transfer. | – | done (engine; 2026-12-24) |
+| T227 | Reactive distillation with coupled phase and reaction equilibrium. | T115 | done (engine; 2026-12-24) |
 | T228 | Compare axial profiles across runs. Profiles of one PFR run exist (T17). | T17 | done (2026-12-23) |
 | T229 | Catalyst replacement and lifetime economics. | T223 | done (Claude; D215) |
 

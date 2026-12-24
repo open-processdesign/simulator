@@ -11,7 +11,7 @@
   },
   "kind": "bubble",
   "components": [{"id": "propane", "name": "Propane", "cas": "74-98-6"}, {"id": "butane", "name": "n-Butane", "cas": "106-97-8"}],
-  "models": ["PR", "SRK"],
+  "models": ["PR", "SRK", "LKP"],
   "fixed": {"temperature": {"value": 313.15, "unit": "K"}},
   "units": {"pressure": "kPa"},
   "tolerances": {"pressure": 0.05, "y": 0.02},
@@ -23,6 +23,7 @@
     {"x": {"propane": 0.911, "butane": 0.089}, "pressure": 1269, "y": {"propane": 0.963}}
   ],
   "gaps": [
+    {"model": "LKP", "quantity": "pressure", "note": {"en": "Without a fitted pair parameter LKP overpredicts bubble pressure by up to 6.44% at this temperature.", "tr": "Bu sıcaklıkta ikili parametre ayarlanmadan LKP kabarcık basıncını en çok %6,44 yüksek hesaplıyor."}},
     {
       "model": "SRK",
       "quantity": "y",

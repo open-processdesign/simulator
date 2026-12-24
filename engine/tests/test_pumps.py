@@ -111,3 +111,17 @@ def test_rising_curve_gives_two_points_and_too_high_a_system_none(water):
 def test_bad_curves(water, curve):
     r = pumps(water, {"type": "operating_point", "stream": "S1", "curve": curve})
     assert not r["ok"] and r["issues"][0]["code"] == "pump_curve_points"
+
+
+def test_catalog_bep():
+    import json
+    from opd_engine.runtime import pump_catalog_json
+
+    record = json.loads(pump_catalog_json())["water-example-2900"]
+    curve = PumpCurve(record["curve"])
+    flow = 40/3600
+    assert curve.head(flow) == 34.8
+    assert curve.npsh(flow) == 2.8
+    assert curve.efficiency(flow) == .68
+    assert 998*G*curve.head(flow)*flow/curve.efficiency(flow) == pytest.approx(5570, rel=.003)
+    assert list(curve.range) == record["flow_range"]

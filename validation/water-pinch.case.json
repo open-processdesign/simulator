@@ -1,0 +1,21 @@
+{
+  "id": "water-pinch",
+  "order": 87,
+  "group": "units",
+  "title": {
+    "en": "Least fresh water of four processes",
+    "tr": "Dört prosesin en az temiz suyu"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "Y. P. Wang, R. Smith, Chem. Eng. Sci. 49 (1994) 981–1006, first example, as printed in US patent 5,824,888",
+    "url": "https://patentimages.storage.googleapis.com/db/c6/a6/5b1fda5583a61b/US5824888.pdf"
+  },
+  "kind": "calculation",
+  "calculation": "water_targets",
+  "runs": [
+    {"request": {"operations": [{"load": 0.0005555555555555556, "inlet_max": 0.0, "outlet_max": 0.0001}, {"load": 0.001388888888888889, "inlet_max": 5e-05, "outlet_max": 0.0001}, {"load": 0.008333333333333333, "inlet_max": 5e-05, "outlet_max": 0.0008}, {"load": 0.0011111111111111111, "inlet_max": 0.0004, "outlet_max": 0.0008}]},
+     "checks": [
+       {"label": {"en": "Fresh water with reuse", "tr": "Yeniden kullanımla temiz su"}, "path": "direct_reuse.fresh_water", "reference": 90, "unit": "t/h", "tolerance": 0.005}]}
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "pipe-friction-smooth",
+  "order": 83,
+  "group": "units",
+  "title": {
+    "en": "Friction factor of a smooth pipe",
+    "tr": "Pürüzsüz borunun sürtünme katsayısı"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "B. J. McKeon, C. J. Swanson, M. V. Zagarola, R. J. Donnelly, A. J. Smits, J. Fluid Mech. 511 (2004) 41–44, table 1",
+    "url": "https://doi.org/10.1017/S0022112004009796"
+  },
+  "note": {
+    "en": "The measured points next to 10³, 10⁴ and 3 × 10⁴ (Oregon, 2 to 4 % uncertainty) and next to 1 and 3 times 10⁵, 10⁶ and 10⁷ (Princeton, 1.1 %). The water flow in a 1 m pipe is set to the Reynolds number of the experiment.",
+    "tr": "10³, 10⁴ ve 3 × 10⁴'e (Oregon, belirsizlik %2–4) ve 10⁵, 10⁶ ve 10⁷'nin 1 ve 3 katına (Princeton, %1,1) en yakın ölçümler. 1 m çaplı borudaki su debisi deneyin Reynolds sayısına göre seçilmiştir."
+  },
+  "kind": "calculation",
+  "calculation": "piping",
+  "runs": [
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "water", "name": "Water", "cas": "7732-18-5"}], "thermo": {"package": "PR"}, "results": {"converged": true, "streams": {"S1": {"temperature": {"value": 298.15, "unit": "K"}, "pressure": {"value": 1000000.0, "unit": "Pa"}, "vapor_fraction": {"value": 0, "unit": "1"}, "mass_flow": {"value": 0.70952, "unit": "kg/s"}, "mole_fractions": {"water": 1}}}}}, "request": {"type": "line", "stream": "S1", "length": 1, "diameter": 1, "roughness": 0},
+     "checks": [
+       {"label": {"en": "Re = 1.013 × 10³, Oregon", "tr": "Re = 1,013 × 10³, Oregon"}, "path": "values.darcy_factor", "reference": 0.06707, "unit": "1", "tolerance": 0.04, "relative": true, "gap": {"en": "Laminar flow: the engine uses the exact solution 64/Re = 0.0632. The measured value lies 6 % above it.", "tr": "Laminer akış: motor kesin çözümü kullanır, 64/Re = 0,0632. Ölçülen değer bunun %6 üstündedir."}}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "water", "name": "Water", "cas": "7732-18-5"}], "thermo": {"package": "PR"}, "results": {"converged": true, "streams": {"S1": {"temperature": {"value": 298.15, "unit": "K"}, "pressure": {"value": 1000000.0, "unit": "Pa"}, "vapor_fraction": {"value": 0, "unit": "1"}, "mass_flow": {"value": 7.63452, "unit": "kg/s"}, "mole_fractions": {"water": 1}}}}}, "request": {"type": "line", "stream": "S1", "length": 1, "diameter": 1, "roughness": 0},
+     "checks": [
+       {"label": {"en": "Re = 1.090 × 10⁴, Oregon", "tr": "Re = 1,090 × 10⁴, Oregon"}, "path": "values.darcy_factor", "reference": 0.03088, "unit": "1", "tolerance": 0.04, "relative": true}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "water", "name": "Water", "cas": "7732-18-5"}], "thermo": {"package": "PR"}, "results": {"converged": true, "streams": {"S1": {"temperature": {"value": 298.15, "unit": "K"}, "pressure": {"value": 1000000.0, "unit": "Pa"}, "vapor_fraction": {"value": 0, "unit": "1"}, "mass_flow": {"value": 20.6132, "unit": "kg/s"}, "mole_fractions": {"water": 1}}}}}, "request": {"type": "line", "stream": "S1", "length": 1, "diameter": 1, "roughness": 0},
+     "checks": [
+       {"label": {"en": "Re = 2.943 × 10⁴, Oregon", "tr": "Re = 2,943 × 10⁴, Oregon"}, "path": "values.darcy_factor", "reference": 0.02386, "unit": "1", "tolerance": 0.04, "relative": true}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "water", "name": "Water", "cas": "7732-18-5"}], "thermo": {"package": "PR"}, "results": {"converged": true, "streams": {"S1": {"temperature": {"value": 298.15, "unit": "K"}, "pressure": {"value": 1000000.0, "unit": "Pa"}, "vapor_fraction": {"value": 0, "unit": "1"}, "mass_flow": {"value": 68.9629, "unit": "kg/s"}, "mole_fractions": {"water": 1}}}}}, "request": {"type": "line", "stream": "S1", "length": 1, "diameter": 1, "roughness": 0},
+     "checks": [
+       {"label": {"en": "Re = 9.846 × 10⁴, Princeton", "tr": "Re = 9,846 × 10⁴, Princeton"}, "path": "values.darcy_factor", "reference": 0.01815, "unit": "1", "tolerance": 0.02, "relative": true}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "water", "name": "Water", "cas": "7732-18-5"}], "thermo": {"package": "PR"}, "results": {"converged": true, "streams": {"S1": {"temperature": {"value": 298.15, "unit": "K"}, "pressure": {"value": 1000000.0, "unit": "Pa"}, "vapor_fraction": {"value": 0, "unit": "1"}, "mass_flow": {"value": 216.078, "unit": "kg/s"}, "mole_fractions": {"water": 1}}}}}, "request": {"type": "line", "stream": "S1", "length": 1, "diameter": 1, "roughness": 0},
+     "checks": [
+       {"label": {"en": "Re = 3.085 × 10⁵, Princeton", "tr": "Re = 3,085 × 10⁵, Princeton"}, "path": "values.darcy_factor", "reference": 0.01461, "unit": "1", "tolerance": 0.02, "relative": true}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "water", "name": "Water", "cas": "7732-18-5"}], "thermo": {"package": "PR"}, "results": {"converged": true, "streams": {"S1": {"temperature": {"value": 298.15, "unit": "K"}, "pressure": {"value": 1000000.0, "unit": "Pa"}, "vapor_fraction": {"value": 0, "unit": "1"}, "mass_flow": {"value": 717.225, "unit": "kg/s"}, "mole_fractions": {"water": 1}}}}}, "request": {"type": "line", "stream": "S1", "length": 1, "diameter": 1, "roughness": 0},
+     "checks": [
+       {"label": {"en": "Re = 1.024 × 10⁶, Princeton", "tr": "Re = 1,024 × 10⁶, Princeton"}, "path": "values.darcy_factor", "reference": 0.01183, "unit": "1", "tolerance": 0.02, "relative": true}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "water", "name": "Water", "cas": "7732-18-5"}], "thermo": {"package": "PR"}, "results": {"converged": true, "streams": {"S1": {"temperature": {"value": 298.15, "unit": "K"}, "pressure": {"value": 1000000.0, "unit": "Pa"}, "vapor_fraction": {"value": 0, "unit": "1"}, "mass_flow": {"value": 2177.59, "unit": "kg/s"}, "mole_fractions": {"water": 1}}}}}, "request": {"type": "line", "stream": "S1", "length": 1, "diameter": 1, "roughness": 0},
+     "checks": [
+       {"label": {"en": "Re = 3.109 × 10⁶, Princeton", "tr": "Re = 3,109 × 10⁶, Princeton"}, "path": "values.darcy_factor", "reference": 0.00989, "unit": "1", "tolerance": 0.02, "relative": true, "gap": {"en": "Above a Reynolds number of about 10⁶ the usual equation (Prandtl and Colebrook) runs slightly low. Its constants come from older experiments; the Princeton measurements lie 2 to 4 % above it.", "tr": "Yaklaşık 10⁶ üstü Reynolds sayısında bilinen denklem (Prandtl ve Colebrook) biraz düşük kalır. Sabitleri daha eski deneylerden gelir; Princeton ölçümleri onun %2–4 üstündedir."}}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "water", "name": "Water", "cas": "7732-18-5"}], "thermo": {"package": "PR"}, "results": {"converged": true, "streams": {"S1": {"temperature": {"value": 298.15, "unit": "K"}, "pressure": {"value": 1000000.0, "unit": "Pa"}, "vapor_fraction": {"value": 0, "unit": "1"}, "mass_flow": {"value": 7221.28, "unit": "kg/s"}, "mole_fractions": {"water": 1}}}}}, "request": {"type": "line", "stream": "S1", "length": 1, "diameter": 1, "roughness": 0},
+     "checks": [
+       {"label": {"en": "Re = 1.031 × 10⁷, Princeton", "tr": "Re = 1,031 × 10⁷, Princeton"}, "path": "values.darcy_factor", "reference": 0.00825, "unit": "1", "tolerance": 0.02, "relative": true, "gap": {"en": "Above a Reynolds number of about 10⁶ the usual equation (Prandtl and Colebrook) runs slightly low. Its constants come from older experiments; the Princeton measurements lie 2 to 4 % above it.", "tr": "Yaklaşık 10⁶ üstü Reynolds sayısında bilinen denklem (Prandtl ve Colebrook) biraz düşük kalır. Sabitleri daha eski deneylerden gelir; Princeton ölçümleri onun %2–4 üstündedir."}}]},
+    {"document": {"name": "case", "units": [], "streams": [], "components": [{"id": "water", "name": "Water", "cas": "7732-18-5"}], "thermo": {"package": "PR"}, "results": {"converged": true, "streams": {"S1": {"temperature": {"value": 298.15, "unit": "K"}, "pressure": {"value": 1000000.0, "unit": "Pa"}, "vapor_fraction": {"value": 0, "unit": "1"}, "mass_flow": {"value": 21117.5, "unit": "kg/s"}, "mole_fractions": {"water": 1}}}}}, "request": {"type": "line", "stream": "S1", "length": 1, "diameter": 1, "roughness": 0},
+     "checks": [
+       {"label": {"en": "Re = 3.015 × 10⁷, Princeton", "tr": "Re = 3,015 × 10⁷, Princeton"}, "path": "values.darcy_factor", "reference": 0.0072, "unit": "1", "tolerance": 0.02, "relative": true, "gap": {"en": "Above a Reynolds number of about 10⁶ the usual equation (Prandtl and Colebrook) runs slightly low. Its constants come from older experiments; the Princeton measurements lie 2 to 4 % above it.", "tr": "Yaklaşık 10⁶ üstü Reynolds sayısında bilinen denklem (Prandtl ve Colebrook) biraz düşük kalır. Sabitleri daha eski deneylerden gelir; Princeton ölçümleri onun %2–4 üstündedir."}}]}
+  ]
+}

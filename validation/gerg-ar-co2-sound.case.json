@@ -1,0 +1,59 @@
+{
+  "id": "gerg-ar-co2-sound",
+  "order": 82,
+  "group": "properties",
+  "title": {
+    "en": "Speed of sound in argon with carbon dioxide (GERG-2008)",
+    "tr": "Karbondioksitli argonda ses hızı (GERG-2008)"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "R. Wegge, M. O. McLinden, R. A. Perkins, M. Richter, R. Span, J. Chem. Thermodyn. 99 (2016) 54–64",
+    "url": "https://doi.org/10.1016/j.jct.2016.03.036",
+    "data": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2016.03.036.html"
+  },
+  "note": {
+    "en": "Each mixture at its lowest, middle and highest temperature, at the lowest and the highest measured pressure.",
+    "tr": "Her karışım en düşük, orta ve en yüksek sıcaklığında, ölçülen en düşük ve en yüksek basınçta."
+  },
+  "kind": "calculation",
+  "calculation": "gerg2008",
+  "runs": [
+    {"request": {"temperature": 275.001, "pressure": 2006270.0, "composition": {"carbon dioxide": 0.50104, "argon": 0.49896}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.50, 275.001 K, 2.01 MPa", "tr": "CO₂ 0,50, 275,001 K, 2,01 MPa"}, "path": "speed_of_sound", "reference": 270.593, "unit": "m/s", "tolerance": 0.01}]},
+    {"request": {"temperature": 274.997, "pressure": 8216260.0, "composition": {"carbon dioxide": 0.50104, "argon": 0.49896}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.50, 274.997 K, 8.22 MPa", "tr": "CO₂ 0,50, 274,997 K, 8,22 MPa"}, "path": "speed_of_sound", "reference": 253.759, "unit": "m/s", "tolerance": 0.01}]},
+    {"request": {"temperature": 350.009, "pressure": 487400.0, "composition": {"carbon dioxide": 0.50104, "argon": 0.49896}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.50, 350.009 K, 0.49 MPa", "tr": "CO₂ 0,50, 350,009 K, 0,49 MPa"}, "path": "speed_of_sound", "reference": 308.872, "unit": "m/s", "tolerance": 0.01}]},
+    {"request": {"temperature": 350.009, "pressure": 7291160.0, "composition": {"carbon dioxide": 0.50104, "argon": 0.49896}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.50, 350.009 K, 7.29 MPa", "tr": "CO₂ 0,50, 350,009 K, 7,29 MPa"}, "path": "speed_of_sound", "reference": 306.194, "unit": "m/s", "tolerance": 0.01}]},
+    {"request": {"temperature": 500.502, "pressure": 476588.0, "composition": {"carbon dioxide": 0.50104, "argon": 0.49896}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.50, 500.502 K, 0.48 MPa", "tr": "CO₂ 0,50, 500,502 K, 0,48 MPa"}, "path": "speed_of_sound", "reference": 364.753, "unit": "m/s", "tolerance": 0.01}]},
+    {"request": {"temperature": 500.462, "pressure": 7264830.0, "composition": {"carbon dioxide": 0.50104, "argon": 0.49896}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.50, 500.462 K, 7.26 MPa", "tr": "CO₂ 0,50, 500,462 K, 7,26 MPa"}, "path": "speed_of_sound", "reference": 371.189, "unit": "m/s", "tolerance": 0.01}]},
+    {"request": {"temperature": 276.087, "pressure": 501138.0, "composition": {"carbon dioxide": 0.74981, "argon": 0.25019}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.75, 276.087 K, 0.50 MPa", "tr": "CO₂ 0,75, 276,087 K, 0,50 MPa"}, "path": "speed_of_sound", "reference": 264.909, "unit": "m/s", "tolerance": 0.01}]},
+    {"request": {"temperature": 276.088, "pressure": 5502980.0, "composition": {"carbon dioxide": 0.74981, "argon": 0.25019}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.75, 276.088 K, 5.50 MPa", "tr": "CO₂ 0,75, 276,088 K, 5,50 MPa"}, "path": "speed_of_sound", "reference": 227.574, "unit": "m/s", "tolerance": 0.01}]},
+    {"request": {"temperature": 350.011, "pressure": 500813.0, "composition": {"carbon dioxide": 0.74981, "argon": 0.25019}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.75, 350.011 K, 0.50 MPa", "tr": "CO₂ 0,75, 350,011 K, 0,50 MPa"}, "path": "speed_of_sound", "reference": 296.882, "unit": "m/s", "tolerance": 0.01}]},
+    {"request": {"temperature": 350.013, "pressure": 8200980.0, "composition": {"carbon dioxide": 0.74981, "argon": 0.25019}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.75, 350.013 K, 8.20 MPa", "tr": "CO₂ 0,75, 350,013 K, 8,20 MPa"}, "path": "speed_of_sound", "reference": 282.123, "unit": "m/s", "tolerance": 0.01}]},
+    {"request": {"temperature": 500.48, "pressure": 501805.0, "composition": {"carbon dioxide": 0.74981, "argon": 0.25019}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.75, 500.48 K, 0.50 MPa", "tr": "CO₂ 0,75, 500,48 K, 0,50 MPa"}, "path": "speed_of_sound", "reference": 350.997, "unit": "m/s", "tolerance": 0.01}]},
+    {"request": {"temperature": 500.486, "pressure": 8008030.0, "composition": {"carbon dioxide": 0.74981, "argon": 0.25019}},
+     "checks": [
+       {"label": {"en": "CO₂ 0.75, 500.486 K, 8.01 MPa", "tr": "CO₂ 0,75, 500,486 K, 8,01 MPa"}, "path": "speed_of_sound", "reference": 353.784, "unit": "m/s", "tolerance": 0.01}]}
+  ]
+}

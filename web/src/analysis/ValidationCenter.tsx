@@ -108,5 +108,5 @@ export function ValidationCenter() {
   );
 }
 
-const NAMES: Record<string, string> = { "1": "", degC: "°C", m2: "m²", "m3/kg": "m³/kg", "kJ/(kg*K)": "kJ/(kg·K)", "kg/(m2*h)": "kg/(m²·h)" };
+const NAMES: Record<string, string> = { "1": "", degC: "°C", m2: "m²", "m3/kg": "m³/kg", "kg/m3": "kg/m³", "cm2/s": "cm²/s", "kJ/(kg*K)": "kJ/(kg·K)", "kg/(m2*h)": "kg/(m²·h)" };
 const unitOf = (unit: string) => { const name = NAMES[unit] ?? unit; return name && ` ${name}`; };

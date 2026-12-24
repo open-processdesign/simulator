@@ -885,3 +885,34 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **D325 · 2026-12-24 · CHEMCAD calculation parity is a tracked scope review, not a measured compatibility claim (T325).** The maintainer requested all 212 gaps from the comparison be saved to GitHub. Each has an individual ID T326–T537 under TASKS.md; exact duplicate targets are linked to existing tasks, partial models require only the uncovered extension, and uncertain capabilities require a source/code audit before implementation. The plan prioritises P0 accuracy, thermodynamic data, solver and validation. It records published reference scope without reproducing proprietary implementations or data. Safety calculations remain preliminary, and verified independent cases and source licensing are completion gates. No engine/UI behavior or existing assignment changed. — accepted (maintainer request to record backlog)
 
 **D538 · 2026-12-24 · Calculation-by-calculation validation campaign (T538).** The maintainer requested a separate test task for each calculation and the 3,900-scenario campaign. T539–T1015 add 8 infrastructure tasks and 469 independent suite work items (257 current/in-flight calculation scopes plus 212 parity cross-references); docs/validation_case_plan.csv reserves unique IDs and meaningful test intents, not expected values or execution evidence. Tests are added alongside implementations, remain traceable to independent sources and use justified per-quantity tolerances. Existing T315 tests are reused; no duplicate scenarios are counted, and missing coverage is audited. No changes to the engine/UI/CI or protected main are part of the plan. — accepted (maintainer request to record validation tasks)
+
+**D251 · 2026-12-24 · Ten more benchmark cases, and where the engine stands beside them (T315C).** GERG-2008 (two densities, speed of sound), smooth pipes, gas diffusion, melting curves, cooling tower, water target, vessel thickness and pump cost. Every source was opened; none of the values was used to fit the engine. — accepted
+- Limits: 1 % for gases, the uncertainty of the experiment for pipes (2 and 4 %), 5 % for diffusion, 3 K for melting curves (what the uncertainty of the heat of fusion alone gives), 4 % for the Merkel number, 3 % for costs, 2 % for wall thickness.
+- Gaps are shown with their cause. One points at the source: a Merkel number of 2.293 that looks like 2.923 with two digits exchanged.
+- Left out, with the reason in the case: the 1,2-dichlorobenzene system (a third solid phase, which the model excludes) and two diffusion points that cannot be read without doubt.
+- Cases call the functions through JSON, exactly as the app does. A run may bring its own document.
+- The smooth pipe case found an error: the pipe line tool refused a roughness of zero. Fixed.
+
+**T318 · 2026-12-24 · Interpret the last run on demand.** Use a separate JSON response so saved flowsheets remain unchanged. Suppress all saved results on failure. Check identifiers suggest inspections and do not assert a root cause.
+
+**T159B2 recycle balance.** For inert solids each incoming feed contributes independently through fixed splits. Solve one linear system per cyclic block before the fluid iteration. This does not model phase transfer.
+
+**T187B · 2026-12-24** Use an imposed water removal fraction and outlet temperature. Re-equilibrate the total analytical salt including crystals at every stage. Pressure is carried through, not a boiling constraint.
+
+**T159H · 2026-12-24** Use the OPD correction convention, with teqp multiplier equal to one minus the OPD parameter. No fitted pair database.
+
+**T191 · 2026-12-24** Use the low-pressure virial form with explicit pure and cross parameters. Reject missing pairs.
+
+**T195 · 2026-12-24** Interpolate log pressure against reciprocal temperature between measured three-phase points, never extrapolate.
+
+**T299 · 2026-12-24** Keep geometric factors separate from empirical pressure-drop factors.
+
+**T212 · 2026-12-24** Reject conflicting manual geometry when a catalog record is selected.
+
+**T300 · 2026-12-24** Keep the measured domain of each supplied curve and omit undefined shutoff efficiency.
+
+**T301 · 2026-12-24** Expose the source speed interval and keep the map solver extrapolation guard.
+
+**T266 · 2026-12-24** Use exact service matching. A missing record is unknown and never compatibility.
+
+**T311 · 2026-12-24** Distinguish individual measurements from evaluated regressions and expose CAS and source per series.

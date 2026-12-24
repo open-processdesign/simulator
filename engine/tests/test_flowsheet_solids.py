@@ -143,7 +143,7 @@ def test_column_rejects_solids():
                if i.code == "calculation_failed")
 
 
-def test_recycle_rejects_solids():
+def test_recycle_rejects_unsupported_solid_units():
     case = json.loads((ROOT / "examples" / "hda-recycle-loop.opd.json").read_text(encoding="utf-8"))
     feed = next(s for s in case["streams"] if s["to"]["unit"] in {u["id"] for u in case["units"]
                                                                   if u["type"] == "mixer"}
@@ -189,3 +189,25 @@ def test_dwsim_heater_adds_sensible_duty_and_valve_reports_mismatch(monkeypatch)
     assert not result.converged
     assert any(i.target.id == "U" and "slurry energy balance" in i.params.get("detail", "")
                for i in result.issues)
+
+
+def solid_loop(fraction):
+    case = chain("mixer", {})
+    case["units"].append({"id": "S", "type": "splitter", "specs": {"split_out1": q(fraction, "1")}})
+    case["streams"][0]["state"]["solids"] = {"sand": {"mass_flow": 2, "specific_heat": 800}}
+    case["streams"][1:] = [stream("M", "U", "S"), stream("R", "S", "U", "out1", "in2"),
+                           stream("P1", "S", "P", "out2")]
+    return case
+
+
+def test_solid_loop_closes():
+    result, _ = run(solid_loop(0.75))
+    assert mass(result, "M", "sand") == pytest.approx(8)
+    assert mass(result, "R", "sand") == pytest.approx(6)
+    assert mass(result, "P1", "sand") == pytest.approx(2)
+
+
+def test_no_solid_purge():
+    result = ENGINE.simulate(solid_loop(1))
+    assert not result.converged
+    assert any(i.message_key == "issues.solids_recycle" for i in result.issues)

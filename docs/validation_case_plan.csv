@@ -3846,7 +3846,7 @@
 "VAL-ST-0445","T1008","T513","stress","Inspect missing modes and document blocker","no fixture","","not run: no mode is missing; the units themselves are not opened yet (T511)"
 "VAL-ST-0446","T1008","T513","stress","Check exact code and existing fixture, nominal reference when present — additional distinct reference/condition set 2","no fixture","","not run: no further independent reference or distinct condition; the other cases of this suite cover the calculation"
 "VAL-ST-0447","T1008","T513","stress","Distinct supported mode or condition — additional distinct reference/condition set 2","no fixture","","not run: no further independent reference or distinct condition; the other cases of this suite cover the calculation"
-"VAL-ST-0448","T1008","T513","stress","Boundary/invalid condition where supported — additional distinct reference/condition set 2","existing","engine/tests/test_autodiff_and_linear_systems.py::test_numerically_singular_and_bad_input[auto]","runs on every pull request"
+"VAL-ST-0448","T1008","T513","stress","Boundary/invalid condition where supported — additional distinct reference/condition set 2","existing","engine/tests/test_autodiff_and_linear_systems.py::test_numerically_singular_and_bad_input[dense]","runs on every pull request"
 "VAL-ST-0449","T1009","T514","stress","Check exact code and existing fixture, nominal reference when present","planned — no fixture selected","","not run"
 "VAL-ST-0450","T1009","T514","stress","Distinct supported mode or condition","planned — no fixture selected","","not run"
 "VAL-ST-0451","T1009","T514","stress","Boundary/invalid condition where supported","planned — no fixture selected","","not run"

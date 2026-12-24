@@ -55,6 +55,10 @@ def test_kind_of_check_follows_the_intent():
     assert list(kinds.values()) == ["negative", "balance", "reference", "variation"]
 
 
+def test_names_of_tests_are_those_of_the_plan():
+    assert campaign.full_id("tests/a.py::t[heater \\u2192 valve \\xe9]") == "engine/tests/a.py::t[heater → valve é]"
+
+
 def test_status_of_planned_cases():
     record = {"tests": {"engine/tests/a.py::test_a[1]": {"outcome": "passed", "seconds": 1.0}, "engine/tests/a.py::test_a[2]": {"outcome": "failed", "seconds": 2.0},
                         "engine/tests/a.py::test_ab": {"outcome": "skipped", "seconds": 0.0}, f"{campaign.CASE_TEST}[water]": {"outcome": "passed", "seconds": 0.5}}}
@@ -73,7 +77,7 @@ def test_inventory_names_what_no_test_enters():
     pytest.importorskip("thermo")
     functions = campaign.public_functions()
     assert "water:water_targets" in functions and not any("_json" in f and ":_" in f for f in functions)
-    record = {"tests": {}, "calls": {f: {"t"} for f in functions if f not in ("water:water_targets", "runtime:simulate")}, "outputs": {"flash.duty": {"t"}},
+    record = {"tests": {}, "imported": {"unit_models:share"}, "calls": {f: {"t"} for f in functions if f not in ("water:water_targets", "runtime:simulate", "unit_models:share")}, "outputs": {"flash.duty": {"t"}},
               "solved": {("flash", "PR", ("temperature",)): {"t"}}}
     found = campaign.inventory(record, {"runtime:simulate": "why", "gone:function": "old", "runtime:validate": "tested"})
     assert found["untested"] == ["runtime:simulate", "water:water_targets"] and found["unexplained"] == ["water:water_targets"]

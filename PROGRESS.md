@@ -2303,6 +2303,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: independent safety review of the relief tool (T978); T1005 is blocked by T286/T510.
 - next / blockers: none.
 
+## 2026-12-24 · T539 to T541 · Claude (test infrastructure)
+- done: recorded coverage, a report of every planned case after each run, JSON Schema for the cases of the Validation Center, `pytest --suite T572`, `--suite VAL-TH-0001`, `--check negative`. How to use them: `docs/VALIDATION_CAMPAIGN.md`.
+- first record: 956 public functions, 926 entered by a test; 2,985 of 3,900 planned cases passed in the engine tests, 30 run with the web tests, 885 have no test. The 2,460 distinct links are the number to quote, because some cases share a test.
+- found: one link to a test that no longer existed (VAL-ST-0448, now `[dense]`), 17 functions without a test (tested now in `test_val_remaining.py`), three functions that nothing called (`inventory/fluid.solve_temperature`, `particles.scaled`, `pitzer.Solution.osmotic_coefficient`; removed).
+- open: T1033, about 100 specifications that no solved test uses.
+- next / blockers: T542, T545, then T543, T544, T546.
+
 ## 2026-12-24 · T588 to T594, T596 to T607 · Claude (Duet, thread J)
 - done: tests of the equations of state, activity models, given K-values, enthalpy and units of another method; 189 of 228 planned cases linked, the others have a reason.
 - checked against: CoolProp and `teqp` (D720), worked examples 2.6 and 2.7 of Seader and Henley, measured mixtures in the Validation Center, a second calculation.

@@ -19,7 +19,7 @@ def case(cas="7647-14-5"):
                                {"id": "s", "name": "salt", "cas": cas}])
 
 
-@pytest.mark.parametrize("cas,mw,limit", [("7647-14-5", .058443, 6.16), ("7447-40-7", .074551, 4.76)])
+@pytest.mark.parametrize("cas,mw,limit", [("7647-14-5", .05844277, 6.16), ("7447-40-7", .0745513, 4.76)])
 def test_brine_closure(cas, mw, limit):
     result = ENGINE.simulate(case(cas))
     assert result.converged, result.issues

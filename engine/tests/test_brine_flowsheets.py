@@ -16,7 +16,7 @@ from test_units_t09 import q, st
 
 WATER, SALT, POTASH = ({"id": "w", "name": "water", "cas": "7732-18-5"}, {"id": "s", "name": "sodium chloride", "cas": "7647-14-5"},
                        {"id": "k", "name": "potassium chloride", "cas": "7447-40-7"})
-MW = {"w": 0.01801528, "s": 0.058443, "k": 0.074551}
+MW = {"w": 0.01801528, "s": 0.05844277, "k": 0.0745513}
 BRINE = {"w": 55 / 60, "s": 5 / 60}
 MIXED = {"w": 0.88, "s": 0.07, "k": 0.05}
 

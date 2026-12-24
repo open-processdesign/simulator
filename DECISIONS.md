@@ -973,6 +973,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A stream whose vapour fraction differs by more than 0.01 between the methods gives a warning. T and P are kept rather than the phase, because the next unit sees T and P.
 - Not with brine (PITZER), which is solved by its own program. The Analysis tools use the method of the flowsheet.
 
+**D411 (24 Dec 2026, Claude) — One stage model beside the bubble-point column.** `distillation_column` (Wang and Henke) cannot do absorbers, and `absorber`/`stripper` work at one temperature. The new unit `stage_column` solves all balances together (Naphtali and Sandholm) and covers them all; the older units stay as they are, so saved flowsheets keep their results.
+- Start: constant molar flows with Wilson's K-values. If that fails, the column is solved for a simple mixture first and moves to the property package in steps. Liquid and vapour of equal composition satisfy the equations too; such a state is refused.
+- Reactions are a unit type of their own, because the balance check of reacting units needs enthalpies of formation.
+
 **D410 (24 Dec 2026, Claude) — PSRK with its own fugacities.** `thermo` 0.6.1 has the tables of PSRK but no fugacities of the mixture (T110b). In amounts and volume the mixing rule gives them in closed form from ln γ of UNIFAC, so `adapters/psrk.py` writes the equation once and uses the phase class of PC-SAFT.
 - The Mathias–Copeman constants are fitted to the vapour pressures of the data bank, like κ1 of PRSV (D403), not copied. Above Tc only the first constant is used.
 - Group pairs without a published interaction give a warning. Completed tables (UNIFAC 2.0) are not used: they belong to another set of parameters.
@@ -996,6 +1000,17 @@ A new flowsheet unit is a description in `engine/opd_engine/unit_models` (ports,
 A flowsheet with a unit that sorts, makes, grinds or dries particles carries its solids along with the fluid, unit by unit, because these units need the solved fluid. Other flowsheets, and the DWSIM adapter, keep the linear routing of T159B2. In a recycle the fluid converges first; then the solids of every size class are repeated until they stop changing, up to 1000 passes.
 
 A size distribution is a list of class limits with the mass finer than each. Units take a class at the geometric mean of its limits, the finest at half its limit. Classes are never merged, so the mass of each is conserved. A moist solid is a dry solid and the liquid of its stream. Crystals are a new solid named after the solute; the component balance counts the solute as consumed.
+
+**D470 · 2026-12-24 · An error stops one view, not the page; a flowsheet that breaks the start is set aside, not deleted (T1019).** — accepted
+- Two guards: around each view and Analysis tool (menus, tabs and undo go on; an edit or another view tries again), and around the whole page, which reads the flowsheets straight from the browser's storage.
+- The page guard also offers files that the app itself refuses to read, because these are the ones a user may want to keep or send.
+- "Start without the open flowsheets" moves them to another storage key. Nothing is sent anywhere.
+
+## D504 — Batch and dynamic columns use their own equilibrium at one pressure (Claude, Duet; T396)
+
+A column over time needs some 10⁵ bubble points, too many for the general flash in the browser. `calc/boiling.py` prepares them once for the pressure of the column: splines through 161 rigorous bubble points for two components; for more, splines in temperature plus polynomials of the deviation on the composition triangle. The fit is accepted only if points outside it agree within 0.3 % in K and 0.05 K, the app shows the largest difference, and mixtures that fail are solved rigorously point by point.
+
+The stage energy balances use the derivative of the saturated-liquid enthalpy with composition, so the vapour flows follow from a linear system and no differential-algebraic solver is needed.
 
 ## D560 — Component tables and cyclic beds (Claude, Duet; T450 to T455)
 

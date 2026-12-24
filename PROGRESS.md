@@ -1698,6 +1698,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: `web/src/analysis/newScreens.test.tsx`; all three run in Chromium with the real engine.
 - Next / blockers: a Pareto run cannot be stopped; it takes up to the given number of flowsheet runs. The other functions of `docs/engine-requests.md` have no screen yet.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T309 (first records)
+
+- Done: 14 measured diffusion coefficients of argon, nitrogen, krypton and oxygen in helium, with the deviations of Fuller and Chapman-Enskog at the reported states (D198). All values were compared with the PubMed Central copy of the NBS paper.
+- Tests: `test_diffusion_data.py` covers units, comparisons, filters, limits and JSON.
+- Next / blockers: more pairs and a liquid pair. Two rows of the table were left out because the uncertainty or the temperature is ambiguous.
+
 ## 2026-12-24 — Claude — T214, T224, T225, T226, T227 (interface)
 
 - done: five Analysis tools in a new section "Reactors": packed bed, fluidised bed, trickle bed, reactive distillation and agitator (`ReactorTools.tsx`). Catalyst life moved there from "Batch".

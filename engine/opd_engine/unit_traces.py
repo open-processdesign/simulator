@@ -156,7 +156,7 @@ def _component_split(unit, feed, outlets, ids, rates, top, bottom, temperature, 
                  ["felder"])
 
 
-def _multiphase(unit, feed, outlets, package, temperature, pressure, vf, enthalpy, duty, phases):
+def _multiphase(unit, feed, outlets, package, temperature, pressure, vf, enthalpy, duty, phases, found=None):
     # Phase fractions and sorted outlet labels are taken before conversion to molar flows.
     rows = [(port, [fraction, outlets[port].F]) for port, fraction in phases]
     refs = ["felder"]
@@ -164,7 +164,7 @@ def _multiphase(unit, feed, outlets, package, temperature, pressure, vf, enthalp
         refs.append(PACKAGE_REFERENCES[package])
     equilibrium_key = ("separator.pure_phase" if sum(z > 0 for z in feed.zs) == 1 else
                        "separator.three_phase" if "vapor" in outlets else "separator.decanter")
-    return trace([_pressure(unit, feed, next(iter(outlets.values()))),
+    return trace([_pressure(unit, feed, next(iter(outlets.values()))), *([found] if found else []),
                   step(equilibrium_key, {
                       "temperature": q(temperature, "K"), "pressure": q(pressure, "Pa"),
                       "vapor_fraction": q(vf, "1"), "molar_flow": q(feed.F, "mol/s"),

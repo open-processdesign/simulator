@@ -1037,6 +1037,52 @@ axe-core (MPL-2.0, only a test tool, not part of the site) checks the views, the
 - Group pairs without a published interaction give a warning. Completed tables (UNIFAC 2.0) are not used: they belong to another set of parameters.
 - Checked against measured VLE of five pairs in the Validation Center and Henry constants of CO2, CH4, H2 and N2 in water (4 to 25 %). H2S in water is 40 to 80 % too volatile; the hint on the screen says so.
 
+**D430 (24 Dec 2026, Claude) — Binary parameters fitted to the NIST ThermoML archive (T360–T364).** The archive (doi 10.18434/mds2-2422; NIST open licence, acknowledgement required) holds the measurements of five journals from 2003 to 2019. `engine/scripts/build_vle_parameters.py` fits k_ij (PR, SRK), NRTL, Wilson and UNIQUAC to it; the engine ships only the fitted numbers with temperature range, deviations and DOIs.
+- Order: document, ChemSep, fit to measurements, estimate. A ChemSep entry gives way only where its pressures miss the measurements by more than 5 % and by three times the error of the fit (ethylene glycol and ethanol: 20 %).
+- Such a fit counts as `database`, with its reference, because it rests on measurements like ChemSep's.
+- Conventions stay: τ = b/T, a_ij of Wilson from the liquid volumes, r and q of UNIQUAC from the engine's groups. No parameter was taken from an article, so conventions cannot be mixed.
+- Kept only if the mean deviation is within 4 % and 0.02 in y (k_ij: 8 % and 0.03). A liquid split needs a measured liquid–liquid equilibrium. 1,642 pairs have at least one model.
+- Articles left out of the fit are predicted better than by the estimates, and ternary mixtures with a median error of 1.8 % instead of 4.6 % (docs/VALIDATION.md). k_ij stays independent of temperature.
+- Results of flowsheets that used an estimate or k_ij = 0 change. The shipped classroom assignment states its k_ij, so its answers stay valid.
+
+**D431 (24 Dec 2026, Claude) — PC-SAFT, CPA and Henry's constants from the same archive (T367, T368).**
+- PC-SAFT and CPA keep the k_ij that their authors published. Pairs without one (160 and 352) take a k_ij fitted to about 16 bubble points each. Cross-association keeps its combining rules: one k_ij cannot also fix a bonding volume.
+- For CPA with water the fit replaces the k_ij from Henry's constant at 25 °C where it exists: articles left out are met within 8 % instead of 14 % (90th percentile).
+- Henry's constants in organic solvents come from the constants and the gas solubilities (x < 0.03, P < 20 bar) of the archive: 450 pairs. Without them the Peng–Robinson estimate stays. Constants in water stay with Sander, except predictions.
+- A pair measured over less than 15 K takes the slope of the Peng–Robinson estimate; without one it is left out.
+- One article of the archive names chloroform chloromethane; `thermoml.FAULTY` excludes it.
+
+**D432 (24 Dec 2026, Claude) — Pure liquids and liquid mixtures corrected to measurements (T371 to T376).**
+- Property fits come before the choice of `thermo`: `document → ThermoML fit → data correlation → estimate`. An estimate gives way to any measurement (one far from it needs two articles); a correlation of data only when at least two articles and 70 % of all contradict it in the same direction.
+- The fit is a ratio to the old method, ln(measured / method) = a + b x + c x², held constant outside the measured temperatures. The old method so keeps its shape towards the critical point, which a new polynomial would not. Only vapour pressures get a new equation (DIPPR 101 through the data, the boiling point where the data do not reach it, and the critical point).
+- Mixtures: ln(measured / rule) = Σ w_i w_j (a + b d + c d² + t τ) per pair, in mole or mass fractions. The rule is the one of `adapters/transport.py` (D662), which also keeps the effect of pressure; for viscosity the sum is the Grunberg–Nissan equation with more terms.
+- Density keeps ideal mixing: 2,295 pairs deviate by 0.2 % (median) and 0.9 % (90th percentile), and an excess volume would have to enter the phase models too.
+- Results change where a viscosity, surface tension or vapour pressure was estimated: pressure drops, tray hydraulics, heat-transfer coefficients.
+
+**D433 (24 Dec 2026, Claude) — A recycle that grows without end has not converged.** The tolerance of a recycle is relative to its tear streams. In a loop without a way out these grow by the feed in every pass, and once an accelerated step had made them 10¹⁴ times the feed, the change fell below the tolerance and the run counted as solved with a balance open by 100 %. Now the change of a tear stream must also stay below 0.1 % of what enters the loop.
+
+**D434 (24 Dec 2026, Claude) — NRTL takes τ_ij = a_ij + b_ij/T where measurements ask for it.** With τ = b/T the boiling points at one pressure fix the heat of mixing as well, and it came out wrong by half; for methanol and water even its sign was wrong.
+
+- 369 pairs of the NIST ThermoML archive have both terms, 183 of them fitted to boiling points and measured heats of mixing together. The other pairs keep b/T.
+- They come before ChemSep, but only where they meet the equilibria better or as well (35 pairs of ChemSep).
+- A pair whose heats of mixing are still missed by more than 8 % of the largest one keeps b/T. Ethanol and water is one: the curve of its heats has a shape NRTL cannot follow, and the fit moved the azeotrope towards ethanol under pressure instead of towards water.
+- A document that gives b_ij and no a_ij means b/T: the pair then has a_ij = 0 and takes the value it does not give from the parameters without a_ij. Saved files with typed values keep their results; the fit tool also gives b/T.
+- Wilson and UNIQUAC stay as they are.
+- Case 200 of the DME unit now differs from its reference by 1.4 K and 0.8 K in two streams of methanol and water. Measurements at 1 atm support the new value for the cooler one; no open measurement was found at 140 °C.
+
+**D435 (24 Dec 2026, Claude) — A published UNIFAC interaction that measurements contradict counts as a gap (T365, extends D125).** The bubble pressures of 1,528 mixtures of the NIST ThermoML archive were compared with both UNIFAC tables, published and completed (UNIFAC 2.0).
+
+- Where every interaction is published, both tables are about equally good (original: median 5.4 % and 4.5 %; Dortmund: 4.0 % and 3.8 %), so the published one stays. For gaps the completed table is right to use (12.5 % and 7.7 %).
+- Six interactions of the original table and five of Dortmund miss the measurements by 9 to 56 % while the completed table misses them by 1 to 11 %. Examples are chloroalkanes with ethers, and pyridines with cycloalkanes. These mixtures now take the completed table, and a note names the groups. The values in `thermo` are those that DDBST publishes; they are no misprint.
+- An interaction enters the list with at least three mixtures, two articles, a median above 8 % and a completed table that halves it. Carboxylic acids are left out: their vapour is not ideal, and that would be blamed on the liquid.
+- UNIFAC 2.0 was fitted to a data bank that probably holds many of these articles, so this shows which table describes the data, not how well it predicts new ones.
+
+**D436 (24 Dec 2026, Claude) — Measured diffusion coefficients and solubilities in the data library (T377, T378).** Both come from the NIST ThermoML archive (doi 10.18434/mds2-2422) and are shown with the article.
+
+- Diffusion: points as measured, 100 pairs of gases or liquids, at most 16 points per article. Articles are left out where their values are off by powers of ten or lie outside what a real mixture does (neon–argon, argon–xenon, glycerol–acetone).
+- Solubility: 427 pairs of a solid and a liquid as ln x = a + b/T + c ln T, used only between the lowest and highest measured temperature. The archive does not name the crystal, so a point counts only where one component is above its melting point and the other below. Pairs whose points deviate by more than 8 % are left out; polymorphs and contradicting articles are the usual reasons.
+- The evaluated regressions of IUPAC for naphthalene stay first.
+
 **D451 · 2026-12-24 · Flashes of the activity models check their own answers (T515, T516).** A scan of 19,000 flashes over 26 mixtures compared T–P, P–VF, P–H and P–S answers with each other. With NRTL, Wilson, UNIQUAC and UNIFAC, `thermo` called boiling mixtures a liquid or a vapour within some 0.02 K of an azeotrope, missed P–VF temperatures by up to 0.03 K and had no P–S flash for two phases, so a turbine with a wet outlet failed. `adapters/checked_flash.py` tests every single phase, iterates two phases to the end and uses the vapour fraction as the unknown for P–H and P–S. — accepted
 - No tolerance was changed. The answer of `thermo` stays the start of the iteration, so the speed of the examples is the same.
 - The scan also found that a stream of hydrocarbon and water gets one liquid only, with a wrong vapour share where both liquids exist (T514).
@@ -1051,6 +1097,8 @@ axe-core (MPL-2.0, only a test tool, not part of the site) checks the views, the
 - Found on the way: the entropy of a saturated vapour came from a flash that condensed some of it after a change in the last digits. Compressors now take the entropy of the vapour itself. An adjusted input at its limit now waits there with its target instead of stopping the search.
 
 **D454 · 2026-12-24 · Solids and salts as unknowns (T519, T347, T351).** The simultaneous solver takes the mass of every size class of every solid as an unknown of its own, because mills, screens and crystallisers change them and a mean size would not close a balance. The classes are those that a stream has after the first passes. If a design input moves them (the product size of a crusher), the system is solved again on the classes of the solution, first with the cut loops, which hold the fewest classes. Salt solutions keep the program of T187B, now with mixers, splitters, filters, heaters, recycles and both chlorides at once. Water, dissolved salt and crystals are unknowns in every stream and the unit in front decides by equilibrium what is dissolved, so crystals can appear and vanish between two steps. Heat counts from liquid water, ions at infinite dilution and crystals at 25 °C. That is additive, unlike the path of `calc/electrolyte_flash.py`, which lets all crystals settle at the end temperature; the two agree within 3 %. Only salts that share an ion and settle without water are offered: otherwise the crystals could be a salt that is not in the list of components.
+
+**D455 · 2026-12-24 · Three-phase flash with a duty or a vapour fraction (T1294).** The drum with two liquid outlets takes the same thermal specifications as the simple drum. The phases come from the P–H or P–VF flash itself and not from a second flash at the temperature found: two components with vapour and two liquids have one temperature at each pressure, where T and P leave the amounts open. A duty and a vapour fraction were checked against each other for the scan of 6 methods and 5 mixtures (23 combinations have the data) of method and mixture; they agree within 1e-5 of the feed, except hexane, water and methane with NRTL near 145 K, far below freezing (T1070). A DWSIM vessel with two liquid outlets and no temperature of its own is now read as adiabatic, as the vessel with one liquid outlet already was. A gas above its critical point leaves by the vapour outlet; it left by the heavy liquid outlet before.
 
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.

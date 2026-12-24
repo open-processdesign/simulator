@@ -103,7 +103,7 @@ from ..data import wilson_pairs
 from . import freezing, near_critical, pressure_search
 from .dense_phases import as_gas, two_liquids as two_dense_liquids
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, liquid_enthalpy, prsv_mix, psrk, saft, translated_pr, transport
+from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, liquid_enthalpy, mixture_rules, prsv_mix, psrk, saft, translated_pr, transport, vle_data
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash, HelmholtzPhase
@@ -282,6 +282,7 @@ class _Thermo:
         self.constants, self.props = correlations.property_data(fs.components)
         formation.correct(self.constants, self.cas)
         transport.install(self.constants, self.props)
+        mixture_rules.install(self.props, self.cas)
         n = len(self.cas)
 
         if self.package == "IAPWS97":
@@ -295,11 +296,11 @@ class _Thermo:
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = liquid_enthalpy.activity_liquid(self.constants, self.props)  # K_i = Psat_i / P
         elif self.package == "NRTL":
-            # Modified Raoult: ideal gas + NRTL liquid, τ_ij = b_ij / T (Renon & Prausnitz,
-            # AIChE J. 14 (1968) 135). Parameters: document → ChemSep NRTL table → ideal pair.
-            tau_bs, alphas = self._nrtl(fs, n)
+            # Modified Raoult: ideal gas + NRTL liquid, τ_ij = a_ij + b_ij / T (Renon & Prausnitz,
+            # AIChE J. 14 (1968) 135). Parameters: see `_nrtl_rows`.
+            tau_as, tau_bs, alphas = self._nrtl(fs, n)
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
-            model = NRTL(T=298.15, xs=[1.0 / n] * n, tau_bs=tau_bs, alpha_cs=alphas)
+            model = NRTL(T=298.15, xs=[1.0 / n] * n, tau_as=tau_as, tau_bs=tau_bs, alpha_cs=alphas)
             liquid = self._activity_liquid(model)
         elif self.package == "WILSON":
             # Modified Raoult with Wilson (J. Am. Chem. Soc. 86 (1964) 127),
@@ -430,16 +431,17 @@ class _Thermo:
                                           "thermo", None, i=row["i"], j=row["j"]))
         return kij
 
-    def _nrtl(self, fs: Flowsheet, n: int) -> tuple[list[list[float]], list[list[float]]]:
-        """NRTL b_ij (K) and α_ij matrices; a pair without data is treated as ideal (warning)."""
+    def _nrtl(self, fs: Flowsheet, n: int) -> tuple[list[list[float]], ...]:
+        """NRTL a_ij, b_ij (K) and α_ij matrices, τ_ij = a_ij + b_ij/T; a pair without data is treated as ideal (warning)."""
         index = {cid: k for k, cid in enumerate(self.ids)}
-        b = [[0.0] * n for _ in range(n)]
-        alpha = [[0.0] * n for _ in range(n)]
+        a, b, alpha = ([[0.0] * n for _ in range(n)] for _ in range(3))
         missing: set[frozenset[str]] = set()
         for row in binary_parameter_table(fs):
             i, j = index[row["i"]], index[row["j"]]
             if row["name"] == "nrtl_b":
                 b[i][j] = row["value"]
+            elif row["name"] == "nrtl_a":
+                a[i][j] = row["value"]
             elif row["name"] == "nrtl_alpha":
                 alpha[i][j] = alpha[j][i] = row["value"]
             else:  # Henry's law row
@@ -450,7 +452,7 @@ class _Thermo:
             i, j = sorted(pair, key=index.__getitem__)
             self.issues.append(_issue(Severity.WARNING, "missing_binary_parameter", "thermo", None,
                                       i=i, j=j))
-        return b, alpha
+        return a, b, alpha
 
     def _wilson(self, fs: Flowsheet, n: int) -> tuple[list[list[float]], list[list[float]]]:
         """Wilson a_ij and b_ij (K) matrices; a pair without data is treated as ideal (warning)."""
@@ -510,7 +512,7 @@ class _Thermo:
             for b in range(a + 1, len(comps)):
                 pair = [comps[a].cas, comps[b].cas]
                 if (source.get((comps[a].id, comps[b].id)) != "database" or source.get((comps[b].id, comps[a].id)) != "database"
-                        or not _in_database(_NRTL_TABLE, pair, "bij")):
+                        or not _in_database(_NRTL_TABLE, pair, "bij") or any(vle_data.activity(m, *pair) for m in ("NRTL", "UNIQUAC"))):
                     continue
                 bs = IPDB.get_ip_asymmetric_matrix(_NRTL_TABLE, pair, "bij")
                 alphas = IPDB.get_ip_asymmetric_matrix(_NRTL_TABLE, pair, "alphaij")
@@ -576,7 +578,10 @@ class _Thermo:
         if unpublished:
             self.issues.append(_issue(Severity.INFO, "unifac_completed", "thermo", None,
                                       groups=", ".join(f"{a}–{b}" for a, b in unpublished[:5]) + (", …" if len(unpublished) > 5 else "")))
-        return group_models.model(assigned, dortmund, 298.15, bool(unpublished))
+        doubtful = [] if unpublished else group_models.contradicted(assigned, dortmund)
+        if doubtful:
+            self.issues.append(_issue(Severity.INFO, "unifac_contradicted", "thermo", None, groups=", ".join(f"{a}–{b}" for a, b in doubtful)))
+        return group_models.model(assigned, dortmund, 298.15, bool(unpublished or doubtful))
 
     def _psrk(self) -> psrk.Psrk:
         missing = [cid for cid, cas in zip(self.ids, self.cas) if not psrk.groups(cas)]
@@ -890,25 +895,33 @@ def _liquid_volumes(*cas: str) -> tuple[float, ...] | None:
 
 
 def _row(i: str, j: str, name: str, value: float, source: str,
-         guess: activity_estimates.Estimate | None) -> dict[str, Any]:
+         guess: activity_estimates.Estimate | None, measured: vle_data.Measured | None = None) -> dict[str, Any]:
     row = {"i": i, "j": j, "name": name, "value": value, "source": source}
     if source == "estimated" and guess:
         row["reference"] = guess.reference
+    elif source == "database" and measured:
+        row["reference"] = measured.reference
     return row
 
 
-def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
-    """Per pair a < b: rows nrtl_b (a→b), nrtl_b (b→a) and nrtl_alpha, with sources.
+def _square(pair: tuple[float, float]) -> list[list[float]]:
+    return [[0.0, pair[0]], [pair[1], 0.0]]
 
-    A pair takes document values first; otherwise the ChemSep NRTL table (b_ij in K,
-    τ_ij = b_ij/T); otherwise an estimate (see `activity_estimates`); otherwise b = 0
-    (ideal pair) and α = 0.3, marked "missing".
+
+def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
+    """Per pair a < b: rows nrtl_b (a→b), nrtl_b (b→a), nrtl_a in both directions and nrtl_alpha, with sources.
+
+    τ_ij = a_ij + b_ij/T. A pair takes document values first; otherwise a fit to measurements that
+    contradict ChemSep or give a_ij too (`vle_data`); otherwise the ChemSep NRTL table (a_ij = 0);
+    otherwise an estimate (see `activity_estimates`); otherwise b = 0 (ideal pair) and α = 0.3,
+    marked "missing". A document that gives b_ij but no a_ij means τ_ij = b_ij/T: the pair then has
+    a_ij = 0 and takes the values it does not give from the parameters without a_ij.
     """
     given: dict[tuple[str, str, str], tuple[float, str]] = {}
     for p in fs.thermo.binary_parameters:
         name = p.name.lower()
-        if name == "nrtl_b":
-            given[("nrtl_b", p.i, p.j)] = (p.value, p.source)
+        if name in ("nrtl_a", "nrtl_b"):
+            given[(name, p.i, p.j)] = (p.value, p.source)
         elif name == "nrtl_alpha":
             given[("nrtl_alpha", p.i, p.j)] = given[("nrtl_alpha", p.j, p.i)] = (p.value, p.source)
     rows = []
@@ -917,10 +930,13 @@ def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
         for c in range(a + 1, len(comps)):
             ci, cj = comps[a], comps[c]
             pair = [ci.cas, cj.cas]
-            in_db = _in_database(_NRTL_TABLE, pair, "bij")
-            db_b = IPDB.get_ip_asymmetric_matrix(_NRTL_TABLE, pair, "bij") if in_db else None
-            db_alpha = IPDB.get_ip_specific(_NRTL_TABLE, pair, "alphaij") if in_db else None
-            guess = None if in_db else _estimate("NRTL", ci, cj)
+            both = ((ci.id, cj.id), (cj.id, ci.id))
+            plain = any(("nrtl_b", *p) in given for p in both) and not any(("nrtl_a", *p) in given for p in both)
+            measured = vle_data.activity("NRTL", *pair, wide=not plain)
+            in_db = _in_database(_NRTL_TABLE, pair, "bij") and not measured
+            db_b = IPDB.get_ip_asymmetric_matrix(_NRTL_TABLE, pair, "bij") if in_db else _square(measured.b) if measured else None
+            db_alpha = IPDB.get_ip_specific(_NRTL_TABLE, pair, "alphaij") if in_db else measured.alpha if measured else None
+            guess = None if in_db or measured else _estimate("NRTL", ci, cj)
             for (x, y, k, m) in ((ci, cj, 0, 1), (cj, ci, 1, 0)):
                 if ("nrtl_b", x.id, y.id) in given:
                     value, source = given[("nrtl_b", x.id, y.id)]
@@ -930,7 +946,11 @@ def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
                     value, source = guess.b[k], "estimated"
                 else:
                     value, source = 0.0, "missing"
-                rows.append(_row(x.id, y.id, "nrtl_b", value, source, guess))
+                rows.append(_row(x.id, y.id, "nrtl_b", value, source, guess, measured))
+            sources = [row["source"] for row in rows[-2:]]
+            for (x, y, k) in ((ci, cj, 0), (cj, ci, 1)):
+                value, source = given.get(("nrtl_a", x.id, y.id), (measured.a[k] if measured else 0.0, sources[k]))
+                rows.append(_row(x.id, y.id, "nrtl_a", value, source, guess, measured))
             if ("nrtl_alpha", ci.id, cj.id) in given:
                 value, source = given[("nrtl_alpha", ci.id, cj.id)]
             elif db_alpha is not None:
@@ -939,7 +959,7 @@ def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
                 value, source = guess.alpha, "estimated"
             else:
                 value, source = _NRTL_DEFAULT_ALPHA, "missing"
-            rows.append(_row(ci.id, cj.id, "nrtl_alpha", value, source, guess))
+            rows.append(_row(ci.id, cj.id, "nrtl_alpha", value, source, guess, measured))
     return rows
 
 
@@ -947,7 +967,7 @@ _UNIQUAC_TABLE = "ChemSep UNIQUAC"
 
 
 def _uniquac_rows(fs: Flowsheet) -> list[dict[str, Any]]:
-    """Per pair a < b: uniquac_b (a→b) and (b→a) in K; document → ChemSep → estimate → 0 ("missing")."""
+    """Per pair a < b: uniquac_b (a→b) and (b→a) in K; document → ChemSep → measurements → estimate → 0 ("missing")."""
     given = {(p.i, p.j): (p.value, p.source) for p in fs.thermo.binary_parameters
              if p.name.lower() == "uniquac_b"}
     rows = []
@@ -956,7 +976,8 @@ def _uniquac_rows(fs: Flowsheet) -> list[dict[str, Any]]:
         for c in range(a + 1, len(comps)):
             ci, cj = comps[a], comps[c]
             pair = [ci.cas, cj.cas]
-            db = (IPDB.get_ip_asymmetric_matrix(_UNIQUAC_TABLE, pair, "bij")
+            measured = vle_data.activity("UNIQUAC", *pair)
+            db = (_square(measured.b) if measured else IPDB.get_ip_asymmetric_matrix(_UNIQUAC_TABLE, pair, "bij")
                   if _in_database(_UNIQUAC_TABLE, pair, "bij") else None)
             guess = _estimate("UNIQUAC", ci, cj) if db is None else None
             for x, y, k, m in ((ci, cj, 0, 1), (cj, ci, 1, 0)):
@@ -968,7 +989,7 @@ def _uniquac_rows(fs: Flowsheet) -> list[dict[str, Any]]:
                     value, source = guess.b[k], "estimated"
                 else:
                     value, source = 0.0, "missing"
-                rows.append(_row(x.id, y.id, "uniquac_b", value, source, guess))
+                rows.append(_row(x.id, y.id, "uniquac_b", value, source, guess, measured))
     return rows
 
 
@@ -991,7 +1012,7 @@ _WILSON_TABLE = "ChemSep Wilson"
 
 def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
     """Per pair: wilson_a and wilson_b (K) in both directions, Λ_ij = exp(a_ij + b_ij / T);
-    document → own fit → ChemSep → estimate → 0 ("missing")."""
+    document → own fit → measurements → ChemSep → estimate → 0 ("missing")."""
     given = {(p.name.lower(), p.i, p.j): (p.value, p.source) for p in fs.thermo.binary_parameters
              if p.name.lower() in ("wilson_a", "wilson_b")}
     rows = []
@@ -1003,10 +1024,13 @@ def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
             # own values of a pair belong to the table that they were entered against, with the ratio of the volumes in a_ij
             own = any((name, pair[k].id, pair[1 - k].id) in given for name in ("wilson_a", "wilson_b") for k in (0, 1))
             fitted = None if own else wilson_pairs.find(*cas)
-            in_db = not fitted and _in_database(_WILSON_TABLE, cas, "bij")
-            guess = None if in_db or fitted else _estimate("WILSON", *pair)
+            measured = None if fitted else vle_data.activity("Wilson", *cas)
+            in_db = not fitted and not measured and _in_database(_WILSON_TABLE, cas, "bij")
+            guess = None if in_db or fitted or measured else _estimate("WILSON", *pair)
             for name, key in (("wilson_a", "aij"), ("wilson_b", "bij")):
                 db = IPDB.get_ip_asymmetric_matrix(_WILSON_TABLE, cas, key) if in_db else None
+                if measured:
+                    db = _square(measured.a if key == "aij" else measured.b)
                 for k, l in ((0, 1), (1, 0)):
                     i, j = pair[k].id, pair[l].id
                     if (name, i, j) in given:
@@ -1019,7 +1043,7 @@ def _wilson_rows(fs: Flowsheet) -> list[dict[str, Any]]:
                         value, source = (guess.a if key == "aij" else guess.b)[k], "estimated"
                     else:
                         value, source = 0.0, "missing"
-                    rows.append(_row(i, j, name, value, source, guess))
+                    rows.append(_row(i, j, name, value, source, guess, measured))
     return rows
 
 
@@ -1543,11 +1567,11 @@ class ReferenceAdapter:
         residual = math.inf
         th.in_loop = True
         try:
-            return self._iterate(block, th, states, solve_unit, issues, acc, n, residual)
+            return self._iterate(block, fs, th, states, solve_unit, issues, acc, n, residual)
         finally:
             th.in_loop = False
 
-    def _iterate(self, block, th, states, solve_unit, issues, acc, n, residual):
+    def _iterate(self, block, fs, th, states, solve_unit, issues, acc, n, residual):
         width = n + 2
         passes = 0
         plain: dict[str, _State] | None = None  # while a pass runs from extrapolated tears: what the units gave
@@ -1571,7 +1595,12 @@ class ReferenceAdapter:
             residual = max(_residual(x[sid], g[sid], n) for sid in block.tears)
             if self.recorder:
                 self.recorder(block, before, states, th.ids)
-            if residual <= self.tolerance:
+            # A stream that grows without end changes little in proportion: a change that the feed of the loop makes
+            # visible is not a steady state.
+            inside = set(block.units)
+            fed = sum(states[s.id].F for s in fs.streams if s.to.unit in inside and s.from_.unit not in inside and s.id in states)
+            settled = not fed or max(abs(x[sid].F - g[sid].F) for sid in block.tears) <= 1e-3 * fed
+            if residual <= self.tolerance and settled:
                 # The last pass started from x ≈ g, so every stream in the loop is consistent.
                 issues.append(_issue(Severity.INFO, "recycle_converged", "stream", block.tears[0],
                                      streams=block.tears, iterations=acc.iterations + 1,
@@ -1926,9 +1955,11 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
             need(p, outs)
         no_extra(outlets, outs)
         issues += _one_of(u, ("pressure", "pressure_drop"), required=t == "three_phase_flash")
-        if t == "three_phase_flash" and "temperature" not in u.specs:
-            issues.append(_missing("unit", u.id, "temperature"))
-        for name in sorted(set(u.specs) - {"temperature", "pressure", "pressure_drop"}):
+        thermal = {"temperature"}
+        if t == "three_phase_flash":
+            thermal = {"temperature", "duty", "vapor_fraction"}
+            issues += _one_of(u, tuple(sorted(thermal)), required=True)
+        for name in sorted(set(u.specs) - thermal - {"pressure", "pressure_drop"}):
             issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
     elif t == "air_cooler":
         from ..air_cooler import AIR_SPECS, _check_air_specs
@@ -2801,21 +2832,31 @@ def _solve_multiphase(u, inlets, outs, th, fs):
     T = u.specs["temperature"].value if "temperature" in u.specs else feed.T
     P = _outlet_pressure(u, feed.P)
     _require_positive_pressure(u, P)
-    outlets = {port: _empty(T, P) for port in _MULTIPHASE_PORTS[u.type]}
     if feed.F <= _ZERO_FLOW:
-        return outlets, {"duty": _q(0.0, "W")}
+        return {port: _empty(T, P) for port in _MULTIPHASE_PORTS[u.type]}, {"duty": _q(0.0, "W")}
 
-    res = th.multiphase_flash(feed.zs, T, P)
+    spec = _thermal_spec(u, feed, P) if {"duty", "vapor_fraction"} & u.specs.keys() else {"T": T, "P": P}
+    if "T" not in spec:
+        # At the temperature where vapour and two liquids of two components meet, T and P leave the
+        # amounts open, so the phases come from the flash that found the temperature.
+        res = th.flash_raw(feed.zs, **spec)
+        T = res.T
+    if "T" in spec or two_dense_liquids(res):
+        res = th.multiphase_flash(feed.zs, T, P)
+    outlets = {port: _empty(T, P) for port in _MULTIPHASE_PORTS[u.type]}
     vf = _vapor_fraction(res)
     if vf > _ZERO_FLOW and "vapor" not in outlets:
         raise _InputError(_error("decanter_vapour", "unit", u.id, target=u.id))
-    if res.gas is not None and "vapor" in outlets:
-        outlets["vapor"] = _State(T, P, feed.F * vf, list(res.gas.zs), res.gas.H(), 1.0)
+    gas, dense = res.gas, list(res.liquids)
+    if _supercritical(res):
+        gas, dense = dense[0], []
+    if gas is not None and "vapor" in outlets:
+        outlets["vapor"] = _State(T, P, feed.F * vf, list(gas.zs), gas.H(), 1.0)
 
-    liquid_fractions = res.betas[int(res.gas is not None):]
+    liquid_fractions = res.betas[int(gas is not None):]
     # Volumes as in the stream table: those of a cubic equation can put water above an oil.
     density = lambda phase: phase.MW() / _phase_volume(th, phase, True, T, P)  # noqa: E731
-    liquids = sorted(zip(res.liquids, liquid_fractions), key=lambda pair: density(pair[0]))
+    liquids = sorted(zip(dense, liquid_fractions), key=lambda pair: density(pair[0]))
     # A single liquid is sent to the heavy outlet. With two liquids the order is by density.
     ports = ["light_liquid", "heavy_liquid"] if len(liquids) == 2 else ["heavy_liquid"]
     for port, (phase, fraction) in zip(ports, liquids):
@@ -2823,9 +2864,10 @@ def _solve_multiphase(u, inlets, outs, th, fs):
     H = res.H()
     duty = feed.F * (H - feed.H)
     phases = [(port, fraction) for port, (_, fraction) in zip(ports, liquids)]
-    if res.gas is not None and "vapor" in outlets:
+    if gas is not None and "vapor" in outlets:
         phases.insert(0, ("vapor", vf))
-    return outlets, {_TRACE: (_ut._multiphase, u, feed, outlets, th.package, T, P, vf, H, duty, phases),
+    return outlets, {_TRACE: (_ut._multiphase, u, feed, outlets, th.package, T, P, vf, H, duty, phases,
+                              None if "T" in spec else _spec_step(spec, feed, T, vf, H)),
                      "duty": _q(duty, "W"),
                      "temperature": _q(T, "K"), "pressure": _q(P, "Pa"),
                      "vapor_fraction": _q(vf, "1")}

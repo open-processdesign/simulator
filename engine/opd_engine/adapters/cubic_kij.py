@@ -2,6 +2,7 @@
 
 Order for a pair without a value in the document:
 
+0. The fit to measurements in `vle_data`, for pairs ChemSep lacks or describes badly (T360, T361).
 1. ChemSep's Peng–Robinson table (fits to the DECHEMA data collection; shipped with `thermo`).
 2. E-PPR78, the group-contribution method of Jaubert and co-workers, at 298.15 K (Qian, Jaubert &
    Privat, Fluid Phase Equilib. 354 (2013) 212; parameters shipped with `thermo`, MIT).
@@ -26,6 +27,7 @@ from thermo.group_contribution.ppr78 import EPPR78_INTERACTIONS_BY_STR, PPR78_ki
 from thermo.interaction_parameters import IPDB
 
 from ..data.eppr78_groups import GROUPS
+from . import vle_data
 
 T_REF = 298.15  # K; E-PPR78 and the conversion depend on temperature, a k_ij here does not
 _TABLE = "ChemSep PR"
@@ -80,8 +82,8 @@ def srk_from_pr(kij: float, cas_i: str, cas_j: str, T: float = T_REF) -> float:
 
 
 @lru_cache(maxsize=4096)
-def kij(package: str, cas_i: str, cas_j: str) -> Kij | None:
-    """k_ij of a pair for PR or SRK, or None if there is neither data nor an estimate."""
+def _without_measurements(package: str, cas_i: str, cas_j: str) -> Kij | None:
+    """k_ij from ChemSep's table or from groups."""
     pair: Any = [cas_i, cas_j]
     measured = float(IPDB.get_ip_specific(_TABLE, pair, "kij")) if IPDB.has_ip_specific(_TABLE, pair, "kij") else None
     estimate = eppr78(cas_i, cas_j)
@@ -94,3 +96,11 @@ def kij(package: str, cas_i: str, cas_j: str) -> Kij | None:
     if package == "PR":
         return found
     return Kij(round(srk_from_pr(found.value, cas_i, cas_j), 4), found.source, f"{found.reference}, PR → SRK")
+
+
+def kij(package: str, cas_i: str, cas_j: str) -> Kij | None:
+    """k_ij of a pair for PR or SRK, or None if there is neither data nor an estimate."""
+    measured = vle_data.kij(package, cas_i, cas_j)
+    if measured:
+        return Kij(measured[0], "database", measured[1])
+    return _without_measurements(package, cas_i, cas_j)

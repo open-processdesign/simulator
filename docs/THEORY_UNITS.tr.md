@@ -32,7 +32,7 @@ Bunun yerine doğrudan yerine koyma, Broyden veya Newton yöntemi seçilebilir.
 ## Faz ayırıcılar
 
 - **Flaş** (`flash`): buhar ve tek sıvı dengede; sıcaklık, basınç, ısı yükü ve buhar oranından ikisi verilir.
-- **Dekantör** (`decanter`), **Üç fazlı flaş** (`three_phase_flash`): kararlılık testiyle bulunan iki sıvı, ya da buhar ve iki sıvı. Yoğun sıvı ağır çıkışa gider; tek sıvı varsa o da.
+- **Dekantör** (`decanter`), **Üç fazlı flaş** (`three_phase_flash`): kararlılık testiyle bulunan iki sıvı, ya da buhar ve iki sıvı. Yoğun sıvı ağır çıkışa gider; tek sıvı varsa o da. Flaşa sıcaklık, ısı yükü ya da buhar oranı verilir.
 
 **Sınırlar.** Ayrılma tamdır: damlacık sürüklenmesi ve çökelme süresi yoktur. Kabın boyutunu *Analiz* ekranında hesaplayın.
 

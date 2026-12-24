@@ -7,16 +7,16 @@ import pytest
 pytest.importorskip("thermo")
 
 from opd_engine import runtime  # noqa: E402
-from opd_engine.adapters.henry import _ln, henry  # noqa: E402
+from opd_engine.adapters.henry import _by_equation_of_state, _ln, henry  # noqa: E402
 from opd_engine.data.henry_water import HENRY  # noqa: E402
 
 WATER, N2 = "7732-18-5", "7727-37-9"
 ATM = 101325.0
 
 
-def solubility(gas, solvent, T=298.15):
+def solubility(gas, solvent, T=298.15, constants=henry):
     """Mole fraction at a partial pressure of 1 atm."""
-    return ATM / math.exp(_ln(henry(gas, solvent).coefficients, T))
+    return ATM / math.exp(_ln(constants(gas, solvent).coefficients, T))
 
 
 @pytest.mark.parametrize(("gas", "constant"), [
@@ -32,9 +32,12 @@ def test_solubility_in_water(gas, constant):
     # Battino, Rettich & Tominaga, J. Phys. Chem. Ref. Data 13 (1984) 563, as in test_cubic_kij.py.
     ("110-54-3", 1.39e-3), ("142-82-5", 1.35e-3), ("111-65-9", 1.31e-3), ("71-43-2", 4.45e-4), ("108-88-3", 5.41e-4)])
 def test_nitrogen_in_organic_solvents_is_estimated(solvent, measured):
-    found = henry(N2, solvent)
+    found = _by_equation_of_state(N2, solvent)
     assert found.source == "estimated" and found.reference.startswith("Peng–Robinson")
-    assert solubility(N2, solvent) == pytest.approx(measured, rel=0.35)
+    assert solubility(N2, solvent, constants=_by_equation_of_state) == pytest.approx(measured, rel=0.35)
+    # Constants from the NIST archive (T368) rest on other measurements than this evaluation.
+    if henry(N2, solvent).source == "database":
+        assert solubility(N2, solvent) == pytest.approx(measured, rel=0.15)
 
 
 def test_the_estimate_is_the_infinite_dilution_limit_of_the_equation_of_state():
@@ -46,7 +49,7 @@ def test_the_estimate_is_the_infinite_dilution_limit_of_the_equation_of_state():
         "format": "opd-flowsheet", "version": "0.1", "name": "t", "units": [], "streams": [], "thermo": {"package": "PR"},
         "components": [{"id": "co2", "name": "co2", "cas": "124-38-9"}, {"id": "toluene", "name": "toluene", "cas": "108-88-3"}]}))
     r = th.flash_raw([1e-6, 1 - 1e-6], T=298.15, VF=0.0)
-    assert r.P * r.gas.zs[0] / 1e-6 == pytest.approx(ATM / solubility("124-38-9", "108-88-3"), rel=0.02)
+    assert r.P * r.gas.zs[0] / 1e-6 == pytest.approx(ATM / solubility("124-38-9", "108-88-3", constants=_by_equation_of_state), rel=0.02)
 
 
 def test_wrong_chemsep_entries_are_not_used():

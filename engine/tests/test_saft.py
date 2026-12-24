@@ -182,7 +182,8 @@ def test_where_the_interaction_parameters_come_from():
     assert (table["source"], table["reference"]) == ("database", "Rehner et al. 2023")
     cpa = rows("CPA", "methanol", "hexane", "water", "methane", "propane")
     assert cpa[frozenset(("methanol", "hexane"))]["value"] == 0.0278
-    assert cpa[frozenset(("methanol", "water"))]["reference"] == "Henry 25 °C"
+    assert cpa[frozenset(("methanol", "water"))]["reference"].startswith("NIST ThermoML")
+    assert rows("CPA", "hexane", "water")[frozenset(("hexane", "water"))]["reference"] == "Henry 25 °C"
     assert cpa[frozenset(("methanol", "propane"))]["source"] == "database"
     assert cpa[frozenset(("methanol", "methane"))]["source"] == "missing"
     assert cpa[frozenset(("methane", "propane"))]["value"] == rows("SRK", "methane", "propane")[frozenset(("methane", "propane"))]["value"]

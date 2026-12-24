@@ -19,6 +19,7 @@ import { useCanvas } from "@/state/canvas";
 import { WorkflowNav } from "@/components/WorkflowNav";
 import { useCompact, usePhone } from "@/lib/useCompact";
 import { commandKey } from "@/lib/shortcuts";
+import { ViewGuard } from "@/components/CrashScreen";
 
 export function App() {
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
@@ -56,11 +57,13 @@ export function App() {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {!focus && <DocumentTabs />}
       <main id="process-editor" className="min-h-0 flex-1 overflow-auto">
+        <ViewGuard name={step}>
         {step === "components" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ComponentsPage /></fieldset>
           : step === "thermo" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ThermoPage /></fieldset>
           : step === "results" ? <ResultsPage />
           : step === "analysis" ? <AnalysisPage />
           : <FlowsheetPage />}
+        </ViewGuard>
       </main>
       </div>
       {phone && !focus && <WorkflowNav current={step} onChange={setStep} layout="phone" />}

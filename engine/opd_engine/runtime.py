@@ -815,3 +815,10 @@ def gerg2008_json(request_json: str) -> str:
     from .gerg2008 import properties as gerg2008
 
     return json.dumps(gerg2008(json.loads(request_json)), allow_nan=False)
+
+
+def material_schedule_json(doc_json: str, request_json: str) -> str:
+    """Materials selection schedule and service checks (see material_schedule.py)."""
+    from .material_schedule import material_schedule
+
+    return json.dumps(material_schedule(json.loads(doc_json), json.loads(request_json)), allow_nan=False)

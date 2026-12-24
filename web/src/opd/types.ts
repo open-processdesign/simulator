@@ -173,6 +173,8 @@ export interface Flowsheet {
   safety?: import("@/safety/record").SafetyRecord;
   /** Instruments and valves of the P&ID drawing (T271). */
   pid?: import("@/pid/model").PidRecord;
+  /** Layers, notes, callouts and dimensions of the drawing (T277, T278). */
+  drawing?: import("@/drawing/model").DrawingRecord;
   layout?: Record<string, UnitLayout>;
 }
 

@@ -65,7 +65,7 @@ export type RunState =
 
 /** Process data used to identify the input to a simulation run. */
 export function runInput(doc: Flowsheet): string {
-  const { results: _r, layout: _l, economics: _e, safety: _s, pid: _p, ...rest } = doc;
+  const { results: _r, layout: _l, economics: _e, safety: _s, pid: _p, drawing: _d, ...rest } = doc;
   return JSON.stringify(rest);
 }
 

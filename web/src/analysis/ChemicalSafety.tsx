@@ -25,7 +25,7 @@ const filled = (...values: string[]) => values.every((v) => v.trim() !== "");
 const list = (doc: { components: Component[] }) => ({ components: doc.components });
 
 /** Records with one line each; the chosen one is open for editing. */
-function Records<T>({ rows, title, complete, disabled, onChange, open, setOpen, children }: {
+export function Records<T>({ rows, title, complete, disabled, onChange, open, setOpen, children }: {
   rows: T[]; title: (row: T) => string; complete: (row: T) => boolean; disabled: boolean; onChange: (rows: T[]) => void; open: number | null; setOpen: (k: number | null) => void;
   children: (row: T, set: (patch: Partial<T>) => void) => ReactNode;
 }) {

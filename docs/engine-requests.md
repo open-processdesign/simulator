@@ -148,3 +148,14 @@ One example per function of `engine/opd_engine/runtime.py` that has no screen ye
 {"temperature": 300, "pressure": 5000000.0, "composition": {"methane": 0.9, "ethane": 0.06, "nitrogen": 0.04}}
 {"ok": true, "issues": [], "phase": "vapor_like", "two_phase_calculated": false, "mixture_phase_stability_checked": false, "pressure": 5000000.0, "z": 0.91157, "molar_density": 2199.0, "molar_mass": 0.017363, "helmholtz_energy": 6246.6, "gibbs_energy": 8520.3, "internal_energy": -3068.9, "enthalpy": -795.17, "entropy": -31.052, "cv": 29.138, "cp": 42.569, "speed_of_sound": 418.83, "joule_thomson": 4.1684e-06, "dp_drho": 2084.8, "d2p_drho2": -0.14277, "dp_dt": 21245.0, "isentropic_exponent": 1.3395}
 ```
+
+`material_schedule_json(doc, request)`
+
+Example for a solved heater H with liquid methanol and water at 300 K in and
+330 K out, both at 101325 Pa absolute. Design pressure in the request is also
+absolute. The material and reference are illustrative user entries.
+
+```json
+{"rows": [{"node": {"kind": "unit", "id": "H"}, "part": "shell", "material": "Example alloy", "grade": "Example grade", "corrosion_allowance": 0, "design_temperature": 350, "design_pressure": 150000, "reference": {"document": "Example specification", "edition": "1", "page": "7"}, "status": "proposed"}]}
+{"ok": true, "issues": [], "solved": true, "rows": [{"node": {"kind": "unit", "id": "H"}, "part": "shell", "material": "Example alloy", "grade": "Example grade", "lining_or_coating": "", "name": "", "corrosion_allowance": 0, "design_temperature": 350, "design_pressure": 150000, "reference": {"document": "Example specification", "edition": "1", "clause": "", "page": "7"}, "status": "proposed", "date": null, "service": {"temperature_min": 300, "temperature_max": 330, "pressure_max": 101325, "components": ["methanol", "water"], "phases": ["liquid"]}}], "summary": {"rows_by_status": {"proposed": 1, "checked": 0, "approved": 0}}, "open_points": []}
+```

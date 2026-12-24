@@ -169,3 +169,17 @@ def test_pid_block_is_accepted_and_ignored_by_the_engine():
     }
     jsonschema.validate(doc, SCHEMA)
     assert load(doc).to_dict()["pid"] == doc["pid"]
+
+
+def test_drawing_block_is_accepted_and_ignored_by_the_engine():
+    """Layers and notes of the drawing (T277, T278) pass schema and model unchanged."""
+    doc = flash_dict()
+    doc["drawing"] = {
+        "layers": {"instruments": {"hidden": True}, "equipment": {"locked": True}},
+        "notes": [
+            {"id": "N-1", "kind": "callout", "at": {"x": 10, "y": -60}, "text": "Check the level", "target": {"kind": "unit", "id": "F-101"}},
+            {"id": "N-2", "kind": "dimension", "at": {"x": 0, "y": 0}, "to": {"x": 0, "y": 90}, "text": "3.5 m"},
+        ],
+    }
+    jsonschema.validate(doc, SCHEMA)
+    assert load(doc).to_dict()["drawing"] == doc["drawing"]

@@ -94,6 +94,7 @@ from thermo.interaction_parameters import IPDB
 from thermo.unifac import UNIFAC_RQ
 
 from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, unit_traces as _ut
+from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
@@ -1760,7 +1761,7 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
             given.append("u_overall · area")
         geometry = u.options.get("geometry")
         if geometry is not None:
-            for name in hx_geometry.check(geometry):
+            for name in (exchanger_types if exchanger_types.is_typed(geometry) else hx_geometry).check(geometry):
                 issues.append(_error("invalid_option", "unit", u.id, target=u.id, option=f"geometry.{name}"))
             rating = [n for n in given if n in ("ua", "u_overall · area")]
             if rating:
@@ -2849,13 +2850,13 @@ def _solve_heat_exchanger(u, inlets, outs, th, fs):
     if "geometry" not in u.options:
         outlets, results = _hx_core(u, hot, cold, th, given_h or 0.0, given_c or 0.0, None)
     else:
-        geom = hx_geometry.parse(u.options["geometry"])
+        typed = exchanger_types.is_typed(u.options["geometry"])
+        geom = (exchanger_types if typed else hx_geometry).parse(u.options["geometry"])
         dp_h, dp_c = given_h or 0.0, given_c or 0.0
         for _ in range(4):
             outlets, results = _hx_core(u, hot, cold, th, dp_h, dp_c, geom)
-            tube_hot = geom.tube_side == "hot"
-            calc_h = results["pressure_drop_tube" if tube_hot else "pressure_drop_shell"]["value"]
-            calc_c = results["pressure_drop_shell" if tube_hot else "pressure_drop_tube"]["value"]
+            sides = ("hot", "cold") if typed else ("tube", "shell") if geom.tube_side == "hot" else ("shell", "tube")
+            calc_h, calc_c = (results[f"pressure_drop_{side}"]["value"] for side in sides)
             new_h = given_h if given_h is not None else calc_h
             new_c = given_c if given_c is not None else calc_c
             if abs(new_h - dp_h) <= 1e-3 * max(new_h, 1.0) and abs(new_c - dp_c) <= 1e-3 * max(new_c, 1.0):
@@ -2990,7 +2991,7 @@ def _hx_core(u, hot, cold, th, dp_hot, dp_cold, geom):
     }
     if geom is not None:
         g = _hx_geometry_results(u, geom, hot, cold, h_out, c_out, Ph, Pc, th, final=True)
-        results.update({
+        results.update(exchanger_types.results(g, geom.area, ua) if "hot" in g else {
             "area": _q(geom.area, "m2"),
             "u_overall": _q(g["u"], "W/m2/K"),
             "f_correction": _q(g["f"], "1"),
@@ -3044,6 +3045,11 @@ def _hx_geometry_results(u, geom, hot, cold, h_out, c_out, Ph, Pc, th, final: bo
         fc, two_c = _side_fluid(th, cold, 0.5 * (cold.T + c_out.T), 0.5 * (cold.P + Pc))
     except (ValueError, TypeError) as exc:
         raise _InputError(_error("missing_transport_properties", "unit", u.id, target=u.id)) from exc
+    if not isinstance(geom, hx_geometry.Geometry):
+        rated = geom.rate(fh, fc)
+        two_phase = [_issue(Severity.WARNING, "geometry_two_phase", "unit", u.id, target=u.id, side=side)
+                     for side, two in (("hot", two_h), ("cold", two_c)) if two]
+        return {**rated, "warnings": rated["issues"] + two_phase}
     tube_hot = geom.tube_side == "hot"
     tube = hx_geometry.tube_side(fh if tube_hot else fc, geom, heating=not tube_hot)
     shell = hx_geometry.shell_side(fc if tube_hot else fh, geom)

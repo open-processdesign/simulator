@@ -1,0 +1,93 @@
+{
+  "quantities": {
+    "hot": ["Hot", "Sıcak"],
+    "cold": ["Cold", "Soğuk"],
+    "sides": ["Hot and cold stream", "Sıcak ve soğuk akım"],
+    "input_from": ["Streams", "Akımlar"],
+    "input_from_flowsheet": ["From the flowsheet", "Akış şemasından"],
+    "input_from_typed": ["Typed values", "Elle girilen değerler"],
+    "unit": ["Unit", "Ünite"],
+    "stream": ["Stream", "Akım"],
+    "name": ["Name", "Ad"],
+    "no_source": ["This flowsheet has nothing solved that this tool can use.", "Bu akış şemasında bu aracın kullanabileceği çözülmüş bir şey yok."],
+    "geometry": ["Geometry", "Geometri"],
+    "task": ["Limits and size", "Sınırlar ve boyut"],
+    "mass_flow": ["Mass flow", "Kütle debisi"],
+    "inlet_temperature": ["Inlet temperature", "Giriş sıcaklığı"],
+    "outlet_temperature": ["Outlet temperature", "Çıkış sıcaklığı"],
+    "density": ["Density", "Yoğunluk"],
+    "specific_heat": ["Heat capacity", "Isı kapasitesi"],
+    "viscosity": ["Viscosity", "Viskozite"],
+    "conductivity": ["Thermal conductivity", "Isıl iletkenlik"],
+    "wall_conductivity": ["Wall conductivity", "Duvar iletkenliği"],
+    "roughness": ["Wall roughness", "Duvar pürüzlülüğü"],
+    "max_pressure_drop": ["Largest pressure drop", "En büyük basınç düşüşü"],
+    "area": ["Area", "Alan"],
+    "area_required": ["Required area", "Gereken alan"],
+    "overdesign": ["Over-design", "Fazla tasarım payı"],
+    "u_overall": ["U", "U"],
+    "duty": ["Duty", "Isı yükü"],
+    "mean_temperature_difference": ["Mean temperature difference", "Ortalama sıcaklık farkı"],
+    "velocity": ["Velocity", "Hız"],
+    "reynolds": ["Reynolds number", "Reynolds sayısı"],
+    "h": ["Film coefficient", "Film katsayısı"],
+    "friction_factor": ["Friction factor (Darcy)", "Sürtünme faktörü (Darcy)"],
+    "pressure_drop": ["Pressure drop", "Basınç düşüşü"]
+  },
+  "analysis": {
+    "double_pipe": {
+      "title": ["Double-pipe heat exchanger", "Çift borulu ısı değiştirici"],
+      "intro": ["Number of hairpins, area and pressure drops of a double-pipe exchanger, for a solved exchanger or for two streams you type in.", "Çift borulu bir ısı değiştiricinin firkete sayısı, alanı ve basınç düşüşleri; çözülmüş bir ısı değiştirici ya da elle girilen iki akım için."],
+      "unit": ["Exchanger", "Isı değiştirici"],
+      "no_source": ["This flowsheet has no solved two-stream exchanger.", "Bu akış şemasında çözülmüş iki akımlı bir ısı değiştirici yok."],
+      "hot": ["Hot stream", "Sıcak akım"],
+      "cold": ["Cold stream", "Soğuk akım"],
+      "tube_side": ["In the inner tube", "İç borudaki akım"],
+      "tube_side_cold": ["Cold stream", "Soğuk akım"],
+      "tube_side_hot": ["Hot stream", "Sıcak akım"],
+      "tube_inner_diameter": ["Tube inner diameter", "İç borunun iç çapı"],
+      "tube_outer_diameter": ["Tube outer diameter", "İç borunun dış çapı"],
+      "pipe_inner_diameter": ["Outer pipe inner diameter", "Dış borunun iç çapı"],
+      "hairpin_length": ["Length of one leg", "Bir kolun uzunluğu"],
+      "fouling_tube": ["Fouling, tube", "Kirlenme, iç boru"],
+      "fouling_annulus": ["Fouling, annulus", "Kirlenme, halka"],
+      "hairpin_loss": ["Loss per hairpin (velocity heads)", "Firkete başına kayıp (hız yükü)"],
+      "hairpins": ["Hairpins in series", "Seri firkete sayısı"],
+      "branches": ["Branches in parallel", "Paralel kol sayısı"],
+      "help": ["Leave hairpins empty to find the fewest that transfer the duty within the pressure drop; enter a number to rate that exchanger. With typed streams, leave one outlet temperature empty and the heat balance gives it.", "Isıyı basınç sınırı içinde aktaran en az firkete sayısını bulmak için firkete alanını boş bırakın; bir sayı girerseniz o ısı değiştirici değerlendirilir. Elle girilen akımlarda bir çıkış sıcaklığını boş bırakın, onu ısı denkliği verir."],
+      "note": ["One plain tube in one pipe, single phase. Gnielinski's equation in turbulent flow; in laminar flow Hausen for the tube and the exact developed solution for the annulus. The loss per hairpin is an assumption you can change. The area is the outside of the inner tube.", "Tek boru içinde kanatsız tek boru, tek faz. Türbülanslı akışta Gnielinski denklemi; laminer akışta boruda Hausen, halkada tam gelişmiş akışın kesin çözümü. Firkete başına kayıp, değiştirebileceğiniz bir varsayımdır. Alan, iç borunun dış yüzeyidir."]
+    }
+  },
+  "issues": {
+    "solve_first": ["Choose a solved unit or stream: run the flowsheet first.", "Çözülmüş bir ünite ya da akım seçin: önce akış şemasını çalıştırın."],
+    "double_pipe_diameters": ["The diameters must grow from the tube's inside to its outside to the pipe's inside.", "Çaplar iç borunun içinden dışına, oradan dış borunun içine doğru büyümeli."],
+    "double_pipe_not_found": ["No arrangement up to {{limit}} hairpins in series and 20 branches transfers the duty within the pressure drop. Allow more pressure drop or choose larger pipes.", "Seri {{limit}} firkete ve 20 paralel kola kadar hiçbir düzen ısıyı bu basınç düşüşü içinde aktarmıyor. Daha büyük basınç düşüşüne izin verin ya da daha geniş boru seçin."],
+    "double_pipe_co_current": ["{{target}} runs co-current in the flowsheet; the size here is for counter-current flow.", "{{target}} akış şemasında paralel akışlı; buradaki boyut zıt akış içindir."],
+    "exchanger_undersized": ["The area gives only {{share}} % of the U·A that the duty needs.", "Bu alan, ısı yükünün gerektirdiği U·A değerinin yalnızca %{{share}} kadarını verir."],
+    "exchanger_pressure_drop": ["The pressure drop is above your limit.", "Basınç düşüşü sınırınızın üstünde."],
+    "exchanger_phase_change_hot": ["The hot stream condenses here. This model is for a single phase.", "Sıcak akım burada yoğuşuyor. Bu model tek faz içindir."],
+    "exchanger_phase_change_cold": ["The cold stream boils here. This model is for a single phase.", "Soğuk akım burada kaynıyor. Bu model tek faz içindir."],
+    "exchanger_cross": ["The temperatures of the two streams touch or cross, so no area is large enough.", "İki akımın sıcaklıkları birbirine değiyor ya da kesişiyor; hiçbir alan yetmez."],
+    "transition_flow_hot": ["The hot stream flows between laminar and turbulent (Re {{re}}); its film coefficient is interpolated and uncertain.", "Sıcak akım laminer ile türbülanslı arasında (Re {{re}}); film katsayısı ara değerdir ve belirsizdir."],
+    "transition_flow_cold": ["The cold stream flows between laminar and turbulent (Re {{re}}); its film coefficient is interpolated and uncertain.", "Soğuk akım laminer ile türbülanslı arasında (Re {{re}}); film katsayısı ara değerdir ve belirsizdir."]
+  },
+  "exchanger_types": {
+    "label": ["Other exchanger types", "Diğer ısı değiştirici tipleri"],
+    "type": ["Type", "Tip"],
+    "none": ["None", "Yok"],
+    "double_pipe": ["Double pipe", "Çift borulu"],
+    "hint": ["The geometry gives U, area and pressure drops. Leave the specification above empty to rate the exchanger, or give one to see the over-design.", "Geometri U, alan ve basınç düşüşlerini verir. Isı değiştiriciyi değerlendirmek için yukarıdaki belirtimi boş bırakın; bir değer girerseniz fazla tasarım payını görürsünüz."]
+  },
+  "flowsheet": {
+    "specs": {
+      "h_hot": ["Film coefficient, hot side", "Film katsayısı, sıcak taraf"],
+      "h_cold": ["Film coefficient, cold side", "Film katsayısı, soğuk taraf"],
+      "velocity_hot": ["Velocity, hot side", "Hız, sıcak taraf"],
+      "velocity_cold": ["Velocity, cold side", "Hız, soğuk taraf"],
+      "reynolds_hot": ["Reynolds number, hot side", "Reynolds sayısı, sıcak taraf"],
+      "reynolds_cold": ["Reynolds number, cold side", "Reynolds sayısı, soğuk taraf"],
+      "pressure_drop_hot": ["Pressure drop, hot side", "Basınç düşüşü, sıcak taraf"],
+      "pressure_drop_cold": ["Pressure drop, cold side", "Basınç düşüşü, soğuk taraf"]
+    }
+  }
+}

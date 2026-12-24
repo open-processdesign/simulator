@@ -54,6 +54,14 @@ def simulate_json(doc_json: str, engine: str = "reference") -> str:
     return json.dumps(simulate(json.loads(doc_json), engine))
 
 
+def tool_json(tool: str, doc_json: str, request_json: str) -> str:
+    """One of the calculators of `calc/`, by name (see calc/__init__.py)."""
+    from .calc import run
+
+    result = run(tool, json.loads(doc_json), json.loads(request_json))
+    return json.dumps({**result, "issues": [_issue_dict(i) for i in result["issues"]]}, allow_nan=False)
+
+
 def binary_parameters(doc: dict[str, Any]) -> list[dict[str, Any]]:
     """k_ij per component pair and its source, as the reference engine would use them.
 

@@ -23,6 +23,7 @@ _POINTS = 60
 _ZABRANSKY = "Zábranský et al. (1996), recommended heat capacities"
 # Methods of thermo that are fitted to measurements, and where they come from.
 _DATA = {
+    "HEOS_FIT_TRCIG": "reference equation of state (CoolProp), above its range TRC, Kabo et al. (1994)",
     "HEOS_FIT": "reference equation of state (CoolProp)", "REFPROP_FIT": "reference equation (REFPROP)",
     "IAPWS_PSAT": "IAPWS", "IAPWS_SIGMA": "IAPWS", "HUBER_LAESECKE_FRIEND_2006": "Huber, Laesecke & Friend (2006)",
     "ALCOCK_ELEMENTS": "Alcock et al. (1984)", "DIPPR_PERRY_8E": "Perry's Handbook, 8th ed.",

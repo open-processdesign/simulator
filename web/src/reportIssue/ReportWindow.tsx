@@ -101,8 +101,8 @@ function Window({ item: first, onClose }: { item?: string; onClose: () => void }
           <pre tabIndex={0} aria-label={t("report_issue.preview")} className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-sm bg-surface-muted p-3 font-mono text-xs">{title + "\n\n" + body}</pre>
         </div>
         {!link && (include && short
-          ? <p className="text-warn">{t("report_issue.long")} <button type="button" className="underline" onClick={() => downloadDocument(inputsOf(doc))}>{t("report_issue.save_file")}</button></p>
-          : <p className="text-warn">{t("report_issue.too_long")}</p>)}
+          ? <p className="text-warn-text">{t("report_issue.long")} <button type="button" className="underline" onClick={() => downloadDocument(inputsOf(doc))}>{t("report_issue.save_file")}</button></p>
+          : <p className="text-warn-text">{t("report_issue.too_long")}</p>)}
       </div>
       <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3">
         {copied && <span role="status" className="text-xs text-ok">{t("share.copied")}</span>}

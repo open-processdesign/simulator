@@ -82,7 +82,7 @@ function Terminals({ results, go }: { results: RunResults; go: (section: string)
             const name = doc.units.find((u) => u.id === s.end)?.label;
             return (
               <tr key={s.id} className="border-b border-border last:border-b-0">
-                <td className="px-2 py-1"><button type="button" className="num hover:text-accent" onClick={() => showOnCanvas(setSelection, { kind: "stream", id: s.id })}>{s.id}</button></td>
+                <td className="px-2 py-1"><button type="button" className="num hover:text-accent-strong" onClick={() => showOnCanvas(setSelection, { kind: "stream", id: s.id })}>{s.id}</button></td>
                 <td className="px-2 py-1">{t(`units.${s.feed ? "feed" : "product"}`)} · {name || s.end}</td>
                 {kinds.map((k) => <td key={k} className="num px-2 py-1 text-right">{show(k, state[k]?.value)}</td>)}
                 <td className="px-2 py-1 text-muted">{main(state.mole_fractions)}</td>
@@ -91,7 +91,7 @@ function Terminals({ results, go }: { results: RunResults; go: (section: string)
           })}</tbody>
         </table>
       </div>
-      <button type="button" className="self-start text-sm text-accent hover:underline" onClick={() => go("streams")}>{t("results.summary.all_streams")}</button>
+      <button type="button" className="self-start text-sm text-accent-strong hover:underline" onClick={() => go("streams")}>{t("results.summary.all_streams")}</button>
     </Card>
   );
 }

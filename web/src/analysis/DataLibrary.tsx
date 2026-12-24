@@ -162,7 +162,7 @@ function SourceLink({ source: s }: { source: Source }) {
   const label = [s.publisher, s.year ?? s.edition].filter(Boolean).join(", ");
   return (
     <span title={[s.title, s.attribution, s.licence ?? s.license].filter(Boolean).join(" · ")}>
-      {s.url?.startsWith("https://") ? <a href={s.url} target="_blank" rel="noreferrer" className="text-accent underline">{label}</a> : label}
+      {s.url?.startsWith("https://") ? <a href={s.url} target="_blank" rel="noreferrer" className="text-accent-strong underline">{label}</a> : label}
       {place && <span className="block text-subtle">{place}</span>}
     </span>
   );

@@ -80,7 +80,7 @@ export function ResultsPage() {
   const active = (wanted in views ? wanted : "summary") as Section;
   const count = done?.issues.length ?? 0;
   const badge = (key: Section) => key === "summary" && count > 0 && (
-    <span className="num rounded-full bg-accent-soft px-1.5 text-xs text-accent" title={t("results.messages")}>{count}</span>
+    <span className="num rounded-full bg-accent-soft px-1.5 text-xs text-accent-strong" title={t("results.messages")}>{count}</span>
   );
 
   return (
@@ -92,7 +92,7 @@ export function ResultsPage() {
         <h1 className="font-display text-2xl font-medium">{t(`results.sections.${active}.title`)}</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">{t(`results.sections.${active}.intro`)}</p>
         <div className="mt-5 flex max-w-6xl flex-col gap-5">
-          {done && stale && <p className="rounded-md border border-warn bg-surface px-3 py-2 text-sm text-warn">{t("results.stale")}</p>}
+          {done && stale && <p className="rounded-md border border-warn bg-surface px-3 py-2 text-sm text-warn-text">{t("results.stale")}</p>}
           {active === "summary" && doc.assignment && <AssignmentCheck doc={doc} results={done && !stale ? results : null} />}
           {views[active]}
         </div>

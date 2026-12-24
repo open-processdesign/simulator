@@ -87,7 +87,7 @@ export function FileMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-full items-center gap-1 bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover"
+        className="flex h-full items-center gap-1 bg-accent-fill px-4 text-sm font-medium text-on-accent hover:bg-accent-hover"
       >
         {t("file.menu")}
         <ChevronDown aria-hidden className="size-3.5" />

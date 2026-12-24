@@ -1995,6 +1995,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - File menu, unit results, engine errors and the crash screen: prepared report for GitHub (D475); issue templates for wrong results, bugs and ideas.
 - Tests: units, decimal marks, both table directions, mass and mole flows with hand-calculated values, a real .xlsx file, the results file of this app read back; the link carries exactly the text shown. Both windows opened in Chrome with the real engine.
 
+## 2026-12-24 · T1022, T1023 · Claude (project)
+
+- Load: views and languages load when needed, budget in CI (D476).
+- Accessibility: contrast, names, target sizes and keyboard; axe-core in the browser tests (D477).
+- Open: a test with a real screen reader; the engine download.
+
 ## 2026-12-24 · T329, T330, T331, T336, T338 · Claude
 - Done: property methods BWRS, TCPR (translated Peng–Robinson) and FLORY, and LKP on the property page; audits of API-SRK and modified SRK (D405); calculator for polymer solutions in Analysis → Mixture (D406).
 - Next: T332 and T339–T345.

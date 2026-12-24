@@ -27,7 +27,7 @@ function Table({ label, head, rows }: { label: string; head: string[]; rows: Rea
 }
 
 const Source = ({ url, children }: { url?: string; children: ReactNode }) =>
-  (url?.startsWith("https://") ? <a href={url} target="_blank" rel="noreferrer" className="text-accent underline">{children}</a> : <>{children}</>);
+  (url?.startsWith("https://") ? <a href={url} target="_blank" rel="noreferrer" className="text-accent-strong underline">{children}</a> : <>{children}</>);
 
 // ---- film coefficients ----
 
@@ -68,7 +68,7 @@ export function FilmCoefficients() {
           <Table label={name("results")} head={[name("equation"), "Re", "Sc", "Sh", "k [m/s]", name("range")]} rows={SHAPES[shape].filter((id) => list.correlations![id]).map((id) => {
             const e = list.correlations![id], r = found.find((f) => f.correlation === id);
             return [<><Source url={e.citation}>{name(`names.${id}`)}</Source><div className="num text-xs text-muted">Sh = {e.equation}</div></>,
-              ...(r ? [r.Re, r.Sc, r.Sh, r.k].map((v) => <span className="num">{show(v)}</span>) : [<span className="text-warn">{name("outside")}</span>, "–", "–", "–"]),
+              ...(r ? [r.Re, r.Sc, r.Sh, r.k].map((v) => <span className="num">{show(v)}</span>) : [<span className="text-warn-text">{name("outside")}</span>, "–", "–", "–"]),
               <div className="text-xs text-muted">{["Re", "Sc", "length"].map((key) => range(key, e.ranges[key]))}</div>];
           })} />
         </Card>
@@ -115,7 +115,7 @@ export function TrayEquations() {
           <p className="num text-2xl font-medium">{show(kind, result.value)} <span className="text-base font-normal text-muted">{units.unit(kind)}</span></p>
           <p className="text-xs text-muted">{result.record.original.split(", https://")[0]}. {name("read_in")}{" "}
             <Source url={result.record.source.url}>{result.record.source.publisher}{result.record.source.year ? `, ${result.record.source.year}` : ""}</Source>, {result.record.source.locator}</p>
-          <p className="text-xs text-warn">{name("unverified")}</p>
+          <p className="text-xs text-warn-text">{name("unverified")}</p>
         </Card>
       )}
       <p className="max-w-3xl text-xs text-subtle">{name("help")}</p>

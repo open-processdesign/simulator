@@ -13,6 +13,7 @@ import { UnitResultList } from "@/results/UnitResults";
 import { useRun } from "@/state/RunProvider";
 import { setWorkspace, useWorkspace } from "@/state/workspace";
 import { UnitSymbol, symbolKey } from "./icons";
+import { Connections } from "./Connections";
 import { openFeedImport } from "@/feeds/FeedImport";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { specUnit, unitDef, type SpecGroup } from "./catalog";
@@ -86,7 +87,7 @@ export function SidePanel({ selection, issues, onDeleted }: {
         <>
           {goal && <GoalCard goal={goal} doc={doc} />}
           <div className="flex items-center gap-2 text-sm font-semibold">
-            <SlidersHorizontal size={16} className="text-accent" />{t("studio.right")}
+            <SlidersHorizontal size={16} className="text-accent-strong" />{t("studio.right")}
           </div>
           <p className="text-sm text-muted">{t("flowsheet.panel_empty")}</p>
           <dl className="rounded-lg border border-border bg-surface px-3 text-xs">
@@ -223,6 +224,7 @@ export function UnitInputs({ unit }: { unit: Unit }) {
         ))}
       {unit.type === "splitter" && <SplitterEditor unit={unit} />}
       {unit.type === "feed" && <FeedEditor unit={unit} />}
+      <Connections unit={unit} />
     </>
   );
 }
@@ -312,7 +314,7 @@ export function UnitIssues({ unit, issues }: { unit: Unit; issues: EngineIssue[]
       ) : (
         <ul className="flex flex-col gap-1 text-sm">
           {own.map((i, k) => (
-            <li key={k} className={i.severity === "error" ? "text-error" : "text-warn"}>
+            <li key={k} className={i.severity === "error" ? "text-error" : "text-warn-text"}>
               {issueText(t, i)}
             </li>
           ))}
@@ -543,7 +545,7 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
               }} />
           ))}
           <div className="flex items-center justify-between">
-            <span className={Math.abs(sum - 1) > 1e-6 ? "num text-sm text-warn" : "num text-sm text-muted"}>
+            <span className={Math.abs(sum - 1) > 1e-6 ? "num text-sm text-warn-text" : "num text-sm text-muted"}>
               {t("flowsheet.sum", { sum: formatNumber(sum, i18n.resolvedLanguage, 4) })}
             </span>
             <Button variant="secondary" size="sm" disabled={!open("mole_fractions") || sum <= 0 || Math.abs(sum - 1) < 1e-12}

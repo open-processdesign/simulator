@@ -1339,8 +1339,8 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1019 | **Crash screen.** Today an error in one view leaves an empty page. Catch it, keep the flowsheet, offer to save it and to reload. | – | done (Claude, D470) |
 | T1020 | **"Report a wrong result".** Opens a prepared GitHub issue with the unit, the value and the versions. The user sees the text and decides whether the flowsheet is included; nothing is sent by itself. Adds issue templates. | – | done (Claude, D475) |
 | T1021 | **Theory manual.** For every unit and property method: equations, assumptions, limits, sources, English and Turkish. Built from the trace catalogue where it exists, so that text and calculation agree. | T312 | todo |
-| T1022 | **Accessibility (WCAG 2.2 AA).** Audit keyboard, focus, contrast, names and tables; fix; automatic check inside T1017. | T1017 | todo |
-| T1023 | **Load time.** Measure first load and time to the first result, split the 1.4 MB main script, set a budget that the tests check. | T1017 | todo |
+| T1022 | **Accessibility (WCAG 2.2 AA).** Audit keyboard, focus, contrast, names and tables; fix; automatic check inside T1017. | T1017 | done (Claude, D477) |
+| T1023 | **Load time.** Measure first load and time to the first result, split the 1.4 MB main script, set a budget that the tests check. | T1017 | done (Claude, D476) |
 | T1024 | **Large flowsheets.** Measure drawing and solving with 50, 100 and 200 units; fix what is slow; keep the measurement as a test. | T1017 | todo |
 | T1025 | **Read stream data from Excel and CSV.** Feeds (flow, composition, temperature, pressure) with units, with a preview before anything changes. | – | done (Claude, D474) |
 | T1026 | **Open DWSIM files.** Read the XML of the user's own `.dwxmz`/`.dwxml` file: components, streams, connections and the units that exist here; list what was left out. No DWSIM code is copied. | – | todo |

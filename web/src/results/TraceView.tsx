@@ -68,7 +68,7 @@ function TraceStepView({ step, n }: { step: TraceStep; n: number }) {
 
   return (
     <li className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold"><span className="num text-accent">{n}.</span> {t(`trace.steps.${step.key}.title`, { defaultValue: step.key })}</h3>
+      <h3 className="text-sm font-semibold"><span className="num text-accent-strong">{n}.</span> {t(`trace.steps.${step.key}.title`, { defaultValue: step.key })}</h3>
       <p className="text-sm text-muted">{t(`trace.steps.${step.key}.text`, { defaultValue: "" })}</p>
       {info && <p className="num rounded bg-surface-muted px-2 py-1 text-sm" aria-label={t("trace.equation")}>{info.equation}</p>}
       {step.values && Object.keys(step.values).length > 0 && (

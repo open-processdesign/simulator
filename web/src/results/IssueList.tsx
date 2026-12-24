@@ -12,7 +12,7 @@ export function IssueList({ issues }: { issues: EngineIssue[] }) {
     <ul className="flex flex-col gap-1.5">
       {issues.map((issue, k) => {
         const Icon = issue.severity === "error" ? CircleX : issue.severity === "warning" ? AlertTriangle : Info;
-        const color = issue.severity === "error" ? "text-error" : issue.severity === "warning" ? "text-warn" : "text-info";
+        const color = issue.severity === "error" ? "text-error" : issue.severity === "warning" ? "text-warn-text" : "text-info";
         const kind = issue.target?.kind;
         const target: Selection = issue.target?.id && (kind === "unit" || kind === "stream") ? { kind, id: issue.target.id } : null;
         return (
@@ -20,7 +20,7 @@ export function IssueList({ issues }: { issues: EngineIssue[] }) {
             <Icon aria-label={t(`results.severity.${issue.severity}`)} className={`mt-0.5 size-4 shrink-0 ${color}`} />
             <span className="flex-1">{issueText(t, issue)}</span>
             {target && (
-              <button type="button" className="text-xs text-accent hover:underline" onClick={() => showOnCanvas(setSelection, target)}>
+              <button type="button" className="text-xs text-accent-strong hover:underline" onClick={() => showOnCanvas(setSelection, target)}>
                 {t("results.show_on_canvas", { id: target.id })}
               </button>
             )}

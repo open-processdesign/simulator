@@ -28,11 +28,11 @@ export function ThermoSuggestion({ suggestion, current, henry, missingPairs, onU
     <section aria-label={t("thermo.suggest.badge")} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Lightbulb aria-hidden className="size-4 text-accent" />
+          <Lightbulb aria-hidden className="size-4 text-accent-strong" />
           {t("thermo.suggest.title", { name })}
         </h2>
         {inUse ? (
-          <span className="rounded-sm bg-accent-soft px-2 py-0.5 text-xs text-accent">{t("thermo.suggest.in_use")}</span>
+          <span className="rounded-sm bg-accent-soft px-2 py-0.5 text-xs text-accent-strong">{t("thermo.suggest.in_use")}</span>
         ) : (
           <Button size="sm" variant="secondary" onClick={() => onUse(suggestion.package, suggestion.henry)}>{t("thermo.suggest.use", { name })}</Button>
         )}
@@ -44,13 +44,13 @@ export function ThermoSuggestion({ suggestion, current, henry, missingPairs, onU
         })}
       </p>
       {warnings.length > 0 && (
-        <ul className="list-disc pl-5 text-sm text-warn">
+        <ul className="list-disc pl-5 text-sm text-warn-text">
           {warnings.map((w) => <li key={w}>{w}</li>)}
         </ul>
       )}
       <p className="text-xs text-subtle">
         {t("thermo.suggest.note")}{" "}
-        <a href={guide} target="_blank" rel="noreferrer" className="text-accent underline">{t("thermo.suggest.guide")}</a>
+        <a href={guide} target="_blank" rel="noreferrer" className="text-accent-strong underline">{t("thermo.suggest.guide")}</a>
       </p>
     </section>
   );

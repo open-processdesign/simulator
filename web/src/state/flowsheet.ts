@@ -9,7 +9,7 @@ import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, 
 import { retag } from "./tags";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
-type Endpoint = { unit: string; port: string };
+export type Endpoint = { unit: string; port: string };
 
 export type FlowsheetAction =
   | { type: "add_component"; name: string; cas: string; formula?: string }

@@ -45,15 +45,15 @@ export function UnitResultCards({ results, doc }: { results: RunResults; doc: Fl
       {Object.entries(results.units).map(([id, values]) => (
         <div key={id} className="rounded-md border border-border bg-surface p-3">
           <h3 className="mb-1 text-sm font-semibold">
-            <button type="button" className="num hover:text-accent" onClick={() => showOnCanvas(setSelection, { kind: "unit", id })}>{id}</button>{" "}
+            <button type="button" className="num hover:text-accent-strong" onClick={() => showOnCanvas(setSelection, { kind: "unit", id })}>{id}</button>{" "}
             <span className="font-normal text-muted">{t(`units.${doc.units.find((u) => u.id === id)?.type ?? ""}`, { defaultValue: "" })}</span>
             {doc.units.some((u) => u.id === id) && (
-              <button type="button" className="float-right text-xs font-normal text-muted hover:text-accent" aria-label={t("datasheet.one_label", { id })}
+              <button type="button" className="float-right text-xs font-normal text-muted hover:text-accent-strong" aria-label={t("datasheet.one_label", { id })}
                 onClick={() => void exportDatasheets(doc, results, issues, t, units, i18n.resolvedLanguage, id)}>{t("datasheet.one")}</button>
             )}
           </h3>
           <UnitResultList values={values} />
-          <button type="button" className="mt-2 text-xs text-muted hover:text-accent" aria-label={t("report_issue.one_label", { id })} onClick={() => openReport(id)}>{t("report_issue.menu")}</button>
+          <button type="button" className="mt-2 text-xs text-muted hover:text-accent-strong" aria-label={t("report_issue.one_label", { id })} onClick={() => openReport(id)}>{t("report_issue.menu")}</button>
         </div>
       ))}
     </div>

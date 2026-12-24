@@ -141,8 +141,8 @@ function FeedWindow({ onClose }: { onClose: () => void }) {
         </div>
         {failed && <p role="alert" className="text-error">{t("feeds.cannot_read")}</p>}
         {sheets && !failed && !table && <p role="alert" className="text-error">{t("feeds.no_table")}</p>}
-        {!feeds.length && <p role="alert" className="text-warn">{t("feeds.no_feeds")}</p>}
-        {doc.assignment && <p role="alert" className="text-warn">{t("feeds.assignment")}</p>}
+        {!feeds.length && <p role="alert" className="text-warn-text">{t("feeds.no_feeds")}</p>}
+        {doc.assignment && <p role="alert" className="text-warn-text">{t("feeds.assignment")}</p>}
 
         {table && (
           <>
@@ -164,7 +164,7 @@ function FeedWindow({ onClose }: { onClose: () => void }) {
               {missingUnits.map(([field, dimensions]) => unitSelect(field, dimensions))}
               {choices.basis === "flow" && partUnit && unitSelect("composition", ["molar_flow", "mass_flow"])}
             </div>
-            {missingUnits.length > 0 && <p className="text-warn">{t("feeds.no_unit")}</p>}
+            {missingUnits.length > 0 && <p className="text-warn-text">{t("feeds.no_unit")}</p>}
             {table.unused.length > 0 && <p className="text-muted">{t("feeds.unused", { names: table.unused.slice(0, 12).join(", ") })}</p>}
             {left.length > 0 && <p className="text-muted">{t("feeds.left", { names: left.map((c) => c.name).join(", ") })}</p>}
             <div className="overflow-x-auto">
@@ -185,7 +185,7 @@ function FeedWindow({ onClose }: { onClose: () => void }) {
                     return (
                       <tr key={k} className={r.id ? "border-t border-border align-top" : "border-t border-border align-top text-muted"}>
                         <th scope="row" className="px-2 py-1.5 text-left font-medium">{r.name}
-                          {r.notes.map((n, i) => <p key={i} className="max-w-64 text-xs font-normal text-warn">{t(`feeds.notes.${n.key}`, n.params ?? {})}</p>)}
+                          {r.notes.map((n, i) => <p key={i} className="max-w-64 text-xs font-normal text-warn-text">{t(`feeds.notes.${n.key}`, n.params ?? {})}</p>)}
                         </th>
                         <td className="px-2 py-1">
                           <select className={box} aria-label={t("feeds.into_for", { name: r.name })} value={r.id} onChange={(e) => setTargets({ ...targets, [k]: e.target.value })}>

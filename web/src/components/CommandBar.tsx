@@ -41,7 +41,7 @@ function Tool({ icon: Icon, label, pressed, iconOnly, ...rest }: {
         pressed ? "bg-accent-soft text-text" : "text-text enabled:hover:bg-surface-muted",
       )}
     >
-      <Icon aria-hidden className={cn("size-4 shrink-0", pressed ? "text-accent" : "text-muted")} />
+      <Icon aria-hidden className={cn("size-4 shrink-0", pressed ? "text-accent-strong" : "text-muted")} />
       {!iconOnly && <span>{label}</span>}
     </button>
   );

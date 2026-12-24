@@ -193,17 +193,19 @@ export function DocumentTabs() {
           return <div key={s.id} className="document-tab" data-active={book.active === s.id}>
             <button role="tab" aria-selected={book.active === s.id} aria-controls="process-editor"
               tabIndex={book.active === s.id ? 0 : -1} title={label(s) + " · " + t(`documents.${s.status}`)}
-              onClick={() => activate(s.id)} onKeyDown={e => {
+              onClick={() => activate(s.id)} aria-keyshortcuts="Delete" onKeyDown={e => {
+                if (e.key === "Delete") { e.preventDefault(); close(s); return; }
                 if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
                 e.preventDefault();
                 const n = book.sheets.length;
                 activate(book.sheets[e.key === "Home" ? 0 : e.key === "End" ? n - 1 : (i + (e.key === "ArrowLeft" ? -1 : 1) + n) % n].id);
                 requestAnimationFrame(() => document.querySelector<HTMLElement>(".documents [aria-selected=true]")?.focus());
               }}>
-              {Icon && <Icon size={14} aria-hidden className={s.status === "running" ? "animate-spin" : s.status === "solved" ? "text-ok" : "text-warn"} />}
+              {Icon && <Icon size={14} aria-hidden className={s.status === "running" ? "animate-spin" : s.status === "solved" ? "text-ok" : "text-warn-text"} />}
               <span>{label(s)}</span>
             </button>
-            <button aria-label={t("documents.close", { name: label(s) })} onClick={() => close(s)}><X size={13} /></button>
+            {/* For the pointer; the keyboard has Delete, and the list of open processes has a button (T1022). */}
+            <button aria-hidden tabIndex={-1} aria-label={t("documents.close", { name: label(s) })} onClick={() => close(s)}><X size={13} /></button>
           </div>;
         })}
       </div>
@@ -231,6 +233,7 @@ export function DocumentTabs() {
             <span className="text-xs text-muted">{s.doc.thermo.package} · {t("status_bar.size", { units: s.doc.units.length, streams: s.doc.streams.length })} · {t(`documents.${s.status}`)}</span>
           </button>
           <button className="text-xs text-accent-strong" onClick={() => downloadDocument(s.doc)}>{t("file.save")}</button>
+          <button className="text-xs text-muted hover:text-text" aria-label={t("documents.close", { name: label(s) })} onClick={() => close(s)}><X size={16} aria-hidden /></button>
         </div>)}
       </div>
     </dialog>

@@ -920,3 +920,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **D400 · 2026-12-24 · Two Claude sessions share the backlog by subject (T1016).** The maintainer asked for Project Claude and Claude Duet to work at the same time, without GPT agents, and approved merging and publishing in advance. The lock and one-task rules of `AGENTS.md` hold inside each session's range only; the ranges are in `docs/WORK_SPLIT.md`. — accepted
 - By subject and not by layer (engine or interface), so that each session finishes a calculation with its screen and its case, and nobody waits.
 - Task and decision numbers are given out in blocks, because parallel branches cannot see each other's.
+
+**D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
+- Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
+- Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.
+- The web tests write the first request of every form to `engine/tests/data/tool_requests.json`; the engine tests send it to the real calculator. Form and engine cannot drift apart. After changing a form: `npx vitest run src/analysis/models -u`.
+- Existing tools stay as they are.
+- Numbers D500 to D699 and tasks from T1200 belong to the session that works on T396–T509, T529–T534 and T536.
+
+**D501 · 2026-12-24 · Exchanger geometry has a type (T418).** `options.geometry` of a heat exchanger may name a `type`; without one it is the shell-and-tube bundle as before, so saved files keep working. A typed geometry gives U and both pressure drops and uses the same zoned rating. Its results are named by the hot and the cold side. — accepted

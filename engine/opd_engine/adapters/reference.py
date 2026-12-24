@@ -104,6 +104,7 @@ from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash, HelmholtzPhase
 from .checked_flash import CheckedFlash
+from .phase_split import SplitFlash, split_pairs
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .gibbs import equilibrium_flows
 from .group_models import groups
@@ -261,6 +262,7 @@ class _Thermo:
         self.k_curves: list[k_models.KCurve | None] = []
         self._last_T = 300.0  # of the last P–H flash, see _flash_energy
         self._boiling: dict[float, tuple[float, tuple[float, float], tuple[float, float]] | None] = {}  # see _flash_pure
+        self.two_liquids: list[_State] = []  # streams seen by `stream_properties` whose liquid is two liquids
         self.in_loop = False  # set while a recycle loop iterates (see ReferenceAdapter._converge)
         self._fs = fs
         self._pure: dict[int, _Thermo] = {}
@@ -360,6 +362,20 @@ class _Thermo:
         else:
             flasher = CheckedFlash if activity else BubbleDewFlash if self._searched else FlashVL
             self.flasher = flasher(self.constants, self.props, liquid=liquid, gas=gas)
+            if self.package not in ("IDEAL", "KVALUE", "GRAYSON"):
+                self._look_for_two_liquids()
+
+    def _look_for_two_liquids(self) -> None:
+        """Streams that hold components whose liquids do not mix get the search for both liquids (T514)."""
+        usual = self.flasher
+        self.flasher = SplitFlash(self.constants, self.props, liquid=usual.liquid, gas=usual.gas)
+        self.flasher.usual, self.flasher.skip = usual, self._henry
+
+    def one_liquid(self) -> "_Thermo":
+        """The same without that search, for curves and fits that are defined with one liquid."""
+        if isinstance(self.flasher, SplitFlash):
+            self.flasher = self.flasher.usual
+        return self
 
     def _split(self, package: str, gas: Any, liquid: Any, one_equation: bool = False) -> tuple[Any, Any]:
         """Phases with the fugacities `gas` and `liquid` and the enthalpy, entropy and volume of `package`."""
@@ -591,7 +607,8 @@ class _Thermo:
                 zs = [max(z, 1e-12) for z in zs]
                 total = sum(zs)
                 zs = [z / total for z in zs]
-        if self._searched and set(spec) in ({"P", "H"}, {"P", "S"}):
+        both_liquids = len(zs) > 1 and isinstance(self.flasher, SplitFlash) and self.flasher.concerns(zs)
+        if self._searched and not both_liquids and set(spec) in ({"P", "H"}, {"P", "S"}):
             name = "H" if "H" in spec else "S"
             return (self._flash_pure if len(zs) == 1 else self._flash_energy)(zs, spec["P"], name, float(spec[name]))
         kwargs = dict(spec) if len(zs) == 1 else dict(spec, zs=zs)
@@ -775,6 +792,11 @@ class _Thermo:
     def multiphase_flash(self, zs: list[float], T: float, P: float) -> Any:
         if sum(z > 0 for z in zs) == 1:
             return self.flash_raw(zs, T=T, P=P)
+        if isinstance(self.flasher, SplitFlash) and self.flasher.concerns(zs):
+            both = self.flasher.flash(T=T, P=P, zs=zs)
+            if both.liquids:
+                both.liquid0 = both.liquids[0]
+            return both
         if self._vln is None:
             liquid = self.flasher.liquid
             self._vln = FlashVLN(self.constants, self.props, gas=self.flasher.gas,
@@ -1290,7 +1312,7 @@ class ReferenceAdapter:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine="IAPWS-IF97"))
             elif (u.type in _MULTIPHASE_PORTS or u.type == "liquid_liquid_extractor") and (
-                fs.thermo.package not in _MULTIPHASE_PACKAGES
+                fs.thermo.package not in (_MULTIPHASE_PACKAGES | EOS_PACKAGES if u.type in _MULTIPHASE_PORTS else _MULTIPHASE_PACKAGES)
             ):
                 issues.append(_error("multiphase_package", "unit", u.id, target=u.id))
         return issues
@@ -1454,15 +1476,19 @@ class ReferenceAdapter:
                                  detail="The slurry balance is outside the finite numeric range."))
             return self._result(doc, False, issues)
         issues += _balance_issues(balance)
+        streams = {sid: {**_state_out(st, th.ids), **stream_properties(th, st), **({"solids": solids[sid]} if sid in solids else {})}
+                   for sid, st in states.items()}
+        apart = {s.id for s in fs.streams if (sink := fs.unit(s.to.unit)) and sink.type in _MULTIPHASE_PORTS}
+        both = [sid for sid, st in states.items() if sid not in apart and any(st is seen for seen in th.two_liquids)]
+        if both:
+            issues.append(_issue(Severity.INFO, "two_liquid_phases", "stream", both[0], target=both[0], streams=", ".join(both[:5]) + (", …" if len(both) > 5 else "")))
         out = copy.deepcopy(doc)
         out["results"] = {
             "engine": self.name,
             "engine_version": self.version(),
             "converged": True,
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "streams": {sid: {**_state_out(st, th.ids), **stream_properties(th, st),
-                              **({"solids": solids[sid]} if sid in solids else {})}
-                        for sid, st in states.items()},
+            "streams": streams,
             "units": unit_results,
             "balance": balance,
             **({"profiles": profiles} if profiles else {}),
@@ -1613,12 +1639,15 @@ def stream_properties(th: "_Thermo", st: _State) -> dict[str, Any]:
         res = _stream_phases(th, st)
         if res is not None:
             vf = _vapor_fraction(res)
+            two_liquids = len(getattr(res, "liquids", None) or []) > 1
+            if two_liquids:
+                th.two_liquids.append(st)
             # A saturated product re-flashes to a trace of the other phase; keep it single-phase.
             if st.VF in (0.0, 1.0) and abs(vf - st.VF) < 1e-4:
                 vf = st.VF
             dense_gas = _supercritical(res)
             gas = res.liquid0 if dense_gas else res.gas
-            props, single_gas, single_liquid = th.props, vf == 1.0, vf == 0.0
+            props, single_gas, single_liquid = th.props, vf == 1.0, vf == 0.0 and not two_liquids
 
             def volume() -> float:
                 total = vf * _phase_volume(th, gas, False, st.T, st.P) if vf > 0 else 0.0
@@ -2645,7 +2674,9 @@ def _solve_multiphase(u, inlets, outs, th, fs):
         outlets["vapor"] = _State(T, P, feed.F * vf, list(res.gas.zs), res.gas.H(), 1.0)
 
     liquid_fractions = res.betas[int(res.gas is not None):]
-    liquids = sorted(zip(res.liquids, liquid_fractions), key=lambda pair: pair[0].rho_mass())
+    # Volumes as in the stream table: those of a cubic equation can put water above an oil.
+    density = lambda phase: phase.MW() / _phase_volume(th, phase, True, T, P)  # noqa: E731
+    liquids = sorted(zip(res.liquids, liquid_fractions), key=lambda pair: density(pair[0]))
     # A single liquid is sent to the heavy outlet. With two liquids the order is by density.
     ports = ["light_liquid", "heavy_liquid"] if len(liquids) == 2 else ["heavy_liquid"]
     for port, (phase, fraction) in zip(ports, liquids):

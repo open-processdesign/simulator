@@ -70,7 +70,7 @@ def _with_parameters(fs: Flowsheet, name: str, values: tuple[float, ...], fixed:
     ids = [c.id for c in fs.components]
     pairs = [(ids[0], ids[1]), (ids[1], ids[0])][:len(values)]
     fitted = [BinaryParameter(i=i, j=j, name=name, value=float(v), source="regression") for (i, j), v in zip(pairs, values)]
-    return _Thermo(fs.model_copy(update={"thermo": fs.thermo.model_copy(update={"binary_parameters": fixed + fitted})}))
+    return _Thermo(fs.model_copy(update={"thermo": fs.thermo.model_copy(update={"binary_parameters": fixed + fitted})})).one_liquid()
 
 
 def _bubble(th: _Thermo, T: float, x: float) -> tuple[float, float]:

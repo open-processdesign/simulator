@@ -193,6 +193,20 @@ def _liquid(th: Any, zs: list[float], T: float, P: float) -> tuple[float, float,
     return rho, float(mu), bubble
 
 
+def pump_catalog():
+    """Worked example at 2900 rpm. Omit shutoff, where efficiency is undefined."""
+    rows = [(10, 41.5, 30, 1.6), (20, 40.2, 51, 1.8), (30, 38., 64, 2.2),
+            (40, 34.8, 68, 2.8), (50, 30.8, 64, 3.5), (60, 25.8, 51, 4.4)]
+    return {"water-example-2900": {
+        "source": "https://tecniumpumps.com/blog/pump-curve/",
+        "licence": "Published numerical facts only. No vendor licence or certification.",
+        "kind": "illustrative", "fluid": "water", "speed_rpm": 2900,
+        "units": {"flow": "m3/s", "head": "m", "efficiency": "1", "npsh": "m"},
+        "flow_range": [10/3600, 60/3600],
+        "curve": [{"flow": flow/3600, "head": h, "efficiency": eff/100, "npsh": npsh}
+                  for flow, h, eff, npsh in rows]}}
+
+
 def _operating(th: Any, zs: list[float], stream: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     name = request.get("stream")
     T, P = stream["temperature"]["value"], stream["pressure"]["value"]
@@ -200,7 +214,13 @@ def _operating(th: Any, zs: list[float], stream: dict[str, Any], request: dict[s
     speed = request.get("speed_ratio", 1.0)
     if isinstance(speed, bool) or not isinstance(speed, (int, float)):
         raise DiagramError("out_of_range", target="speed_ratio", spec="speed_ratio", min=0.2, max=2.0)
-    curve = PumpCurve(request.get("curve"), float(speed))
+    rows = request.get("curve")
+    if "curve_id" in request:
+        record = pump_catalog().get(str(request["curve_id"]))
+        if rows is not None or record is None:
+            raise DiagramError("invalid_option", target=name, option="curve_id")
+        rows = record["curve"]
+    curve = PumpCurve(rows, float(speed))
     system, suction_friction = _system(request, rho, mu)
     lo, hi = curve.range
     flows = [lo + (hi - lo) * k / (_POINTS - 1) for k in range(_POINTS)]

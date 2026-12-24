@@ -34,7 +34,7 @@
       "required": ["package"],
       "additionalProperties": false,
       "properties": {
-        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97"] },
+        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97", "PITZER", "LKP"] },
         "henry_components": {
           "type": "array",
           "items": { "$ref": "#/$defs/id" },
@@ -70,7 +70,7 @@
           "type": {
             "enum": ["feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
                      "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "absorber", "stripper", "liquid_liquid_extractor", "filter", "cstr", "pfr", "equilibrium_reactor",
-                     "expander", "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor", "component_splitter", "yield_reactor", "air_cooler"]
+                     "expander", "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor", "component_splitter", "yield_reactor", "air_cooler", "evaporator", "crystallizer"]
           },
           "label": { "type": "string" },
           "specs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },

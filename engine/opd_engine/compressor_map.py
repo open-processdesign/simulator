@@ -173,9 +173,34 @@ def _speed_ratio(gas: _Gas, reference: Any) -> float:
     return math.sqrt(gas.a2 / (Z * _R * T / M))
 
 
+def compressor_catalog():
+    """Equinor eCalc advanced example, transformed from m3/h and metres to SI."""
+    url = "https://github.com/equinor/ecalc/blob/854880c833f6fdcd60e0ed34b465dff52d68b54c/"
+    rows = {
+        7500: [(3000, 8500, .72), (3500, 8000, .75), (4000, 7500, .74), (4500, 6500, .70)],
+        10500: [(4100, 16500, .72), (4600, 16000, .73), (5000, 15500, .74),
+                (5500, 14500, .74), (6000, 13500, .72), (6500, 12000, .70)],
+    }
+    lines = [{"speed": speed, "points": [{"flow": flow/3600, "head": head*9.80665,
+                                         "efficiency": eff} for flow, head, eff in points]}
+             for speed, points in rows.items()]
+    return {"ecalc-advanced": {
+        "source": url + "src/libecalc/examples/advanced/compressor_chart.csv",
+        "attribution": "Equinor eCalc", "licence": "LGPL-3.0", "licence_url": url + "LICENSE",
+        "kind": "illustrative", "limits": "chart_endpoints_only",
+        "units": {"flow": "m3/s", "head": "J/kg", "speed": "rpm", "efficiency": "1"},
+        "speed_range": [min(rows), max(rows)], "lines": lines}}
+
+
 def _calculate(gas: _Gas, mass_flow: float, name: str, request: dict[str, Any]) -> dict[str, Any]:
     kind = request["type"]
-    table = CompressorMap(request.get("lines"))
+    lines = request.get("lines")
+    if "map_id" in request:
+        record = compressor_catalog().get(str(request["map_id"]))
+        if lines is not None or record is None:
+            raise DiagramError("invalid_option", target=name, option="map_id")
+        lines = record["lines"]
+    table = CompressorMap(lines)
     s = _speed_ratio(gas, request.get("reference"))
     flow = mass_flow / gas.M * gas.V
     lo, hi = table.speeds

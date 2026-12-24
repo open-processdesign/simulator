@@ -1891,6 +1891,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits: the tray equations carry a warning, because the ranges of the original papers are not confirmed; parameters of other salts cannot be entered for NRTL yet.
 - next: the screen of T318 after its engine part (ChatGPT), T315C.
 
+## 2026-12-24 · T315C · Claude
+- done: ten benchmark cases with 105 values (D251); the pipe line tool accepts a smooth pipe (roughness 0).
+- checked: every case in the tests and with the real engine in Chromium.
+- found: the Prandtl–Colebrook friction factor is 2 to 4 % low above Re = 10⁶; Fuller is 6 to 9 % low for krypton in helium. Both are shown as known gaps.
+- next: cases for reactors, columns and trays, and DWSIM results; open worked examples with all inputs are hard to find.
+
 ## 2026-12-24 · T318 engine · ChatGPT
 - Added runtime.explain_json(run_json) for the existing simulate_json response. Render ordered steps through the trace catalog. Findings point into steps by index and quantity. Diagnostics pair the original issue with suggested checks.
 - Checked 44 assistant and trace tests including a reference flash.
@@ -1899,6 +1905,46 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T159B2 · ChatGPT · Inert solids in recycle loops
 - Solved fixed-split inert solid recycles, including mixed feed contributions. Reject singular or ill-conditioned systems. Checked all 28 flowsheet solids tests including a 75% recycle and a zero purge. No live DWSIM test.
 - Next / blockers: crystalliser, dryer and cyclone need phase and outlet contracts.
+
+## 2026-12-24 · T187B · ChatGPT · Pitzer brine evaporation and crystallisation on flowsheets
+- Added PITZER with water and NaCl or KCl, feed, evaporator, crystallizer and product. 59 electrolyte and brine tests passed, plus 22 reference tests.
+- Next / blockers: UI, multisalts, recycles and energy duties remain outside this package.
+
+## 2026-12-24 · T159H · ChatGPT · Lee-Kesler-Plocker mixture equation
+- Implemented LKP through the reference Helmholtz phases. 24 tests passed including the NIST teqp methane-nitrogen TREND check and a flowsheet flash.
+- Next / blockers: UI and wider phase-equilibrium validation remain.
+
+## 2026-12-24 · T191 · ChatGPT · Hayden-OConnell vapour fugacity
+- Added hoc_json with pair contributions, mixture virial, compressibility and log fugacity coefficients. Two tests cover hand arithmetic, mixture consistency and missing pairs.
+- Next / blockers: Requires effective pair inputs. No acid chemical theory, pair estimation or flowsheet coupling.
+
+## 2026-12-24 · T195 · ChatGPT · Methane hydrate equilibrium boundary
+- Added methane_hydrate_json for forward and inverse methane-water equilibrium interpolation. All 12 tests passed.
+- Next / blockers: Pure water and methane only, 273.15 to 293.15 K, no plugging prediction.
+
+## 2026-12-24 · T299 · ChatGPT · Packing geometry and Stichlmair coefficients
+- Five sourced random packing records, SI geometry, geometric factor and three friction constants. Both catalog tests passed.
+- Next / blockers: T212 connects the records. Vendor geometry and critical wetting tension require independent confirmation.
+
+## 2026-12-24 · T212 · ChatGPT · Select packing by catalog identifier
+- Added packing_id resolution in hydraulics and rate columns. 36 tests passed including manual equivalence and conflict handling.
+- Next / blockers: Critical wetting tension remains a material input. UI selector pending.
+
+## 2026-12-24 · T300 · ChatGPT · Source attributed pump curve data
+- Added pump_catalog_json and curve_id selection for a 2900 rpm water example. Eleven tests passed including the published power check.
+- Next / blockers: Illustrative curve only, no certified vendor data.
+
+## 2026-12-24 · T301 · ChatGPT · Compressor maps and operating envelopes
+- Added compressor_catalog_json and map_id with Equinor eCalc example lines and SI conversion. Eleven tests passed.
+- Next / blockers: Endpoint limits are illustrative only. No certified surge line or trip settings.
+
+## 2026-12-24 · T266 · ChatGPT · Condition-specific corrosion data
+- Added corrosion_json with 21 general corrosion class records for three alloys in aerated aqueous sulfuric acid. Six tests passed.
+- Next / blockers: No approval, local attack, mixtures or extrapolation. Confirm service conditions against the original source.
+
+## 2026-12-24 · T311 · ChatGPT · Solubility by solvent and temperature
+- Added solubility_data_json for naphthalene in four solvents. Three tests passed including an experimental benzene solution check.
+- Next / blockers: Limited to the listed systems. No extrapolation or interpolation of discrete observations.
 
 ## 2026-12-24 · T418 · Claude (Duet)
 - done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).

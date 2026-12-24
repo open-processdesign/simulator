@@ -54,6 +54,14 @@ def simulate_json(doc_json: str, engine: str = "reference") -> str:
     return json.dumps(simulate(json.loads(doc_json), engine))
 
 
+def tool_json(tool: str, doc_json: str, request_json: str) -> str:
+    """One of the calculators of `calc/`, by name (see calc/__init__.py)."""
+    from .calc import run
+
+    result = run(tool, json.loads(doc_json), json.loads(request_json))
+    return json.dumps({**result, "issues": [_issue_dict(i) for i in result["issues"]]}, allow_nan=False)
+
+
 def binary_parameters(doc: dict[str, Any]) -> list[dict[str, Any]]:
     """k_ij per component pair and its source, as the reference engine would use them.
 
@@ -928,6 +936,7 @@ def catalyst_data_json(request_json: str) -> str:
 
     return json.dumps(catalyst_data(json.loads(request_json)), allow_nan=False)
 
+
 def explain_json(run_json: str) -> str:
     """Explain a previous simulate_json response, including failed runs."""
     from .assistant import explain
@@ -935,9 +944,44 @@ def explain_json(run_json: str) -> str:
     return json.dumps(explain(json.loads(run_json)), allow_nan=False)
 
 
-def tool_json(tool: str, doc_json: str, request_json: str) -> str:
-    """One of the calculators of `calc/`, by name (see calc/__init__.py)."""
-    from .calc import run
+def hoc_json(request_json: str) -> str:
+    """Low-pressure vapor association from effective HOC pair parameters."""
+    from .adapters.hoc import vapor
 
-    result = run(tool, json.loads(doc_json), json.loads(request_json))
-    return json.dumps({**result, "issues": [_issue_dict(i) for i in result["issues"]]}, allow_nan=False)
+    return json.dumps(vapor(**json.loads(request_json)), allow_nan=False)
+
+
+def methane_hydrate_json(request_json: str) -> str:
+    from .hydrate import methane_water
+
+    return json.dumps(methane_water(**json.loads(request_json)), allow_nan=False)
+
+
+def packings_json() -> str:
+    from .packing_data import packings
+
+    return json.dumps(packings(), allow_nan=False)
+
+
+def pump_catalog_json() -> str:
+    from .pumps import pump_catalog
+
+    return json.dumps(pump_catalog(), allow_nan=False)
+
+
+def compressor_catalog_json() -> str:
+    from .compressor_map import compressor_catalog
+
+    return json.dumps(compressor_catalog(), allow_nan=False)
+
+
+def corrosion_json(request_json: str) -> str:
+    from .corrosion import corrosion
+
+    return json.dumps(corrosion(**json.loads(request_json)), allow_nan=False)
+
+
+def solubility_data_json(request_json: str) -> str:
+    from .solubility_data import solubility_data
+
+    return json.dumps(solubility_data(**json.loads(request_json)), allow_nan=False)

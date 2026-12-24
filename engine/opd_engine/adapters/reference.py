@@ -98,6 +98,7 @@ from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, unit_
 from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
+from ..liquid_stability import two_liquids
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
 from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, prsv_mix, psrk, saft, translated_pr
 from . import hx_geometry
@@ -3826,6 +3827,7 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
             raise _InputError(_error("column_target_unreachable", "unit", u.id, target=u.id))
         name, unit = ("reflux_ratio", "1") if metric == "purity" else ("distillate_rate", "mol/s")
         target_results = {name: _q(found, unit), "column_target_achieved": _q(achieved, "1")}
+    warnings += two_liquids(u.id, th, r.T, [P] * len(r.T), r.x)
     N = len(r.T)
     dist = (_State(r.T[0], P, r.D, r.y[0], r.HV[0], 1.0)
             if partial else _State(r.T[0], P, r.D, r.x[0], r.HL[0], 0.0))

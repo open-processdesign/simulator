@@ -1,0 +1,103 @@
+{
+  "id": "depropanizer-24-stages",
+  "order": 174,
+  "group": "units",
+  "title": {"en": "Depropanizer with a partial condenser, 24 stages", "tr": "Kısmi yoğuşturuculu depropanizer, 24 kademe"},
+  "source": {"kind": "simulator", "text": "CHEMCAD 7.1 with SRK, in Gómez Siurana and Font-Escamilla, Chem. Eng. Educ. 55(2) (2021) 104–118 (problem 10.30 of Seader, Henley and Roper)", "url": "https://journals.flvc.org/cee/article/view/123523/129138"},
+  "note": {
+    "en": "Six paraffins from methane to n-hexane, two thirds of the feed vaporised. Stages, feed stage, reflux and distillate rate are those of the design in the paper; the split and the temperatures are compared.",
+    "tr": "Metandan n-heksana altı parafin; beslemenin üçte ikisi buhar. Kademe sayısı, besleme kademesi, geri akış ve üst ürün debisi makaledeki tasarımın değerleridir; ayrım ve sıcaklıklar karşılaştırılır."
+  },
+  "kind": "flowsheet",
+  "checks": [
+    {
+      "label": {"en": "Propane in the distillate", "tr": "Üst üründe propan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.c3",
+      "reference": 24.6,
+      "unit": "kmol/h",
+      "tolerance": 0.04
+    },
+    {
+      "label": {"en": "n-Butane in the bottoms", "tr": "Alt üründe n-bütan"},
+      "path": "streams.OUT1.molar_flow",
+      "times": "streams.OUT1.mole_fractions.nc4",
+      "reference": 16.7,
+      "unit": "kmol/h",
+      "tolerance": 0.04
+    },
+    {
+      "label": {"en": "Temperature of the condenser", "tr": "Yoğuşturucu sıcaklığı"},
+      "path": "units.U.top_temperature",
+      "reference": 294.2,
+      "unit": "K",
+      "tolerance": 1.0
+    },
+    {
+      "label": {"en": "Temperature of the reboiler", "tr": "Kaynatıcı sıcaklığı"},
+      "path": "units.U.bottom_temperature",
+      "reference": 426.6,
+      "unit": "K",
+      "tolerance": 1.0,
+      "gap": {
+        "en": "Two thirds of the difference are the property data: the published bottoms boil at 425.6 K here, with this program's binary parameters for SRK. The rest comes from the split, which is 2 % less sharp.",
+        "tr": "Farkın üçte ikisi özellik verilerinden: yayımlanan alt ürün, bu programın SRK ikili parametreleriyle burada 425,6 K'de kaynıyor. Kalanı, %2 daha az keskin olan ayrımdan geliyor."
+      }
+    }
+  ],
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "depropanizer-24-stages",
+    "components": [
+      {"id": "c1", "name": "Methane", "cas": "74-82-8"},
+      {"id": "c2", "name": "Ethane", "cas": "74-84-0"},
+      {"id": "c3", "name": "Propane", "cas": "74-98-6"},
+      {"id": "nc4", "name": "n-Butane", "cas": "106-97-8"},
+      {"id": "nc5", "name": "n-Pentane", "cas": "109-66-0"},
+      {"id": "c6", "name": "n-Hexane", "cas": "110-54-3"}
+    ],
+    "thermo": {"package": "SRK"},
+    "units": [
+      {
+        "id": "U",
+        "type": "stage_column",
+        "specs": {
+          "number_of_stages": {"value": 24, "unit": "1"},
+          "feed_stage": {"value": 13, "unit": "1"},
+          "reflux_ratio": {"value": 1.171, "unit": "1"},
+          "top_rate": {"value": 16.63889, "unit": "mol/s"},
+          "pressure": {"value": 2156200.0, "unit": "Pa"},
+          "stage_pressure_drop": {"value": 1150.0, "unit": "Pa"}
+        },
+        "options": {"condenser": "partial", "reboiler": "kettle"}
+      },
+      {"id": "FEED0", "type": "feed"},
+      {"id": "PROD0", "type": "product"},
+      {"id": "PROD1", "type": "product"}
+    ],
+    "streams": [
+      {
+        "id": "IN0",
+        "from": {"unit": "FEED0", "port": "out"},
+        "to": {"unit": "U", "port": "in"},
+        "state": {
+          "pressure": {"value": 2170000.0, "unit": "Pa"},
+          "molar_flow": {"value": 27.77778, "unit": "mol/s"},
+          "mole_fractions": {"c1": 0.26, "c2": 0.09, "c3": 0.25, "nc4": 0.17, "nc5": 0.11, "c6": 0.12},
+          "temperature": {"value": 357.1, "unit": "K"}
+        }
+      },
+      {
+        "id": "OUT0",
+        "from": {"unit": "U", "port": "top"},
+        "to": {"unit": "PROD0", "port": "in"}
+      },
+      {
+        "id": "OUT1",
+        "from": {"unit": "U", "port": "bottom"},
+        "to": {"unit": "PROD1", "port": "in"}
+      }
+    ]
+  }
+}

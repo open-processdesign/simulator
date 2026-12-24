@@ -29,7 +29,10 @@ const COLUMN: Omit<UnitModelDef, "type" | "category" | "prefix" | "drawings" | "
 
 /** Columns of equilibrium stages with any condenser and reboiler (T382, T383, T386, T388, T394), and of transfer rates (T379 to T381, T384, T385). */
 export const COLUMN_MODELS: UnitModelDef[] = [
-  { ...COLUMN, type: "stage_column", category: "separation", prefix: "C", drawings: { trays: "stages" }, pictures: { trays: "column_trays" } },
+  {
+    ...COLUMN, type: "stage_column", category: "separation", prefix: "C", drawings: { trays: "stages" }, pictures: { trays: "column_trays" },
+    settings: [...COLUMN.settings, { option: "liquid_phases", values: ["one", "two"] }],
+  },
   {
     ...COLUMN, type: "rate_based_column", category: "separation", prefix: "C", drawings: { trays: "stages" }, pictures: { trays: "column_trays" },
     specs: {

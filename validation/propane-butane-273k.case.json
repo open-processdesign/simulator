@@ -40,6 +40,8 @@
         "en": "Calculated pressures agree, but the measured vapour holds more butane than these pressures allow. At x = 0.543 its partial pressure would be 68.6 kPa, 46 % above Raoult's law, in a mixture that is almost ideal. The vapour analysis is the likely cause, not the model.",
         "tr": "Hesaplanan basınçlar uyuyor, ama ölçülen buharda bu basınçların izin verdiğinden daha çok bütan var. x = 0,543'te bütanın kısmi basıncı 68,6 kPa olurdu; neredeyse ideal bir karışımda Raoult yasasının %46 üstü. Olası neden model değil, buhar analizidir."
       }
-    }
+    },
+    {"model": "TCPR", "quantity": "y", "note": {"en": "Calculated pressures agree, but the measured vapour holds more butane than these pressures allow. At x = 0.543 its partial pressure would be 68.6 kPa, 46 % above Raoult's law, in a mixture that is almost ideal. The vapour analysis is the likely cause, not the model.", "tr": "Hesaplanan basınçlar uyuyor, ama ölçülen buharda bu basınçların izin verdiğinden daha çok bütan var. x = 0,543'te bütanın kısmi basıncı 68,6 kPa olurdu; neredeyse ideal bir karışımda Raoult yasasının %46 üstü. Olası neden model değil, buhar analizidir."}},
+    {"model": "BWRS", "quantity": "y", "note": {"en": "Calculated pressures agree, but the measured vapour holds more butane than these pressures allow. At x = 0.543 its partial pressure would be 68.6 kPa, 46 % above Raoult's law, in a mixture that is almost ideal. The vapour analysis is the likely cause, not the model.", "tr": "Hesaplanan basınçlar uyuyor, ama ölçülen buharda bu basınçların izin verdiğinden daha çok bütan var. x = 0,543'te bütanın kısmi basıncı 68,6 kPa olurdu; neredeyse ideal bir karışımda Raoult yasasının %46 üstü. Olası neden model değil, buhar analizidir."}}
   ]
 }

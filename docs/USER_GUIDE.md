@@ -16,8 +16,10 @@ Choose a property method:
 - **Wilson** — polar liquids that mix completely (alcohol–water, acetone–chloroform); it cannot describe two liquid phases.
 - **UNIQUAC** — like NRTL, with molecular size and surface (r, q) from UNIFAC groups and two parameters per pair.
 - **PRSV** — Peng–Robinson with one more constant per component, fitted by the engine to its vapour pressures. For water, alcohols and other polar components.
+- **tc-PR (translated Peng–Robinson)** — Peng–Robinson with corrected liquid volumes: choose it where liquid density counts. Pumps, vessels and stream volumes then use its density instead of the density correlations.
+- **BWRS** and **Lee–Kesler–Plöcker** — natural gas and light hydrocarbons, up to about octane. Not for water or alcohols. Their k_ij is 0 until you enter or fit one.
 - **Margules** and **van Laar** — two constants for one pair of components, as in the thermodynamics course. Entered, fitted to your data in Analysis, or estimated. Two components only.
-- **Regular solution** — activity from solubility parameters, without binary data. Non-polar liquids only.
+- **Regular solution** — activity from solubility parameters, without binary data. Non-polar liquids only. **Flory–Huggins** adds the entropy of mixing molecules of different size.
 - **CPA** — SRK with hydrogen bonds: water, alcohols, glycols and acids with hydrocarbons and gases, also at high pressure, including the mutual solubility of water and hydrocarbons.
 - **PC-SAFT** — chain molecules with bonds and dipoles; 914 components have parameters. Good liquid densities. It underestimates hydrocarbons dissolved in water and leaves acetic acid without dimers in the vapour; use CPA there. Both take longer than the cubic equations.
 

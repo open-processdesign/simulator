@@ -135,3 +135,5 @@ Entalpileri başka bir yöntemden gelir (`IDEAL`, `GRAYSON` için `SRK`) ya da s
 ## Suda tuzlar
 
 `PITZER`: Pitzer'in iyon etkileşim modeli, Harvie, Møller ve Weare'in (1984) biçimiyle, molalite ölçeğinde; iyon tepkimeleri ve çöken tuzlarla. Debye–Hückel eğimi suyun yoğunluğundan ve dielektrik sabitinden gelir. Aktiflik katsayılarını, ozmotik katsayıyı, pH'ı ve hangi tuzların çöktüğünü hesaplar. **Sınır:** yalnız tablosundaki iyonlar; buhar fazı yoktur.
+
+Akış şemasında bileşenler, tartılıp konduğu gibi tuzlar, asitler, bazlar ve sulu kristallerdir; iyonlar dengeden çıkar. Aynı çözelti birkaç bileşen takımıyla yazılabilir: HCl ile NaOH, NaCl ile sudur. Motor her zaman aynı iyonları taşıyan $n_k\ge 0$ akışlarından $\sum c_kn_k$ toplamını en küçük yapanı alır; serbest asit ve bazların katsayısı en büyük, çözünmüş gazlarınki daha küçük, tuzlarınki en küçüktür. Böylece nötrleşme ve çökelme, tüketilen ve üretilen bileşenler olarak görünür. Entalpi, 25 °C'deki sıvı sudan ve sonsuz seyreltik iyonlardan sayılır; tepkime ısısı akımların entalpisinin içindedir, ayrı bir terim gerekmez.

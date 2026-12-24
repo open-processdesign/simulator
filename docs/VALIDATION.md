@@ -1137,10 +1137,27 @@ Time for a cold start, one core, recycle streams against all streams as unknowns
 | Salt works: evaporator, crystalliser, filter, recycle; NaCl, and NaCl with KCl | balance of each component, repeated passes | 1e-7; 1e-6 |
 | All mother liquor back | all salt of the feed leaves as cake | within 1e-7 |
 | Mixed brine cooled from 95 to 25 °C | only KCl settles, as in the hot leaching of potash | yes |
-| Heat of solution at infinite dilution, 25 °C | CRC Handbook: NaCl 3.88, KCl 17.22 kJ/mol | 3.74 and 18.31 kJ/mol; the KCl value is 6 % high, because it comes from the slope of the solubility product |
+| Heat of solution at infinite dilution, 25 °C | CRC Handbook: NaCl 3.88, KCl 17.22 kJ/mol | 3.88 and 16.9 kJ/mol, from the enthalpies of formation since T359 (3.74 and 18.3 from the slope of the solubility constants before) |
 | Heat of a stage with and without crystals, 280 to 360 K | `calc/electrolyte_flash.py`, another path with the same activity model | within 3 % |
 
 Not checked: measured heats of whole evaporators. The heat capacity of nearly saturated hot solutions lies slightly beyond the range of Laliberté's fit.
+
+## pH, reactions and precipitation in flowsheets (T359; suites T654, T658, T666; `engine/tests/test_ph_flowsheets.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| Buffer of 0.025 mol/kg NaHCO₃ and Na₂CO₃, made of bicarbonate and caustic soda in a mixer, 0 to 50 °C | OIML R 54 (1981); NIST SRM 191d | pH within 0.025 |
+| pH of water at 25 and 60 °C | IAPWS R11-07 | within 0.02 |
+| Duty of dilute neutralisations at 25 °C: HCl, NaHCO₃ and CO₂ with NaOH | CODATA enthalpies of formation of the species that appear and vanish | within 2.5 % (ion product of water: −56.4 against −55.8 kJ/mol) |
+| 1 mol/kg HCl with 1 mol/kg NaOH, adiabatic | 55.8 kJ and the heat capacity of the salt water | 7.0 K, within 3 % |
+| Heats of solution of nine salts | enthalpies of formation against the slope of the solubility constant, two kinds of measurement | within 1 to 2.5 kJ/mol; Na₂SO₄·10H₂O 79.0 against 73.5 |
+| Na₂SO₄·10H₂O loses its water | 32.374 °C, Magin et al., J. Res. NBS 86 (1981) 181 | 33.1 °C |
+| Mother liquor of Na₂SO₄, K₂SO₄, MgSO₄ and KNO₃, 10 to 80 °C, ten points | handbook solubilities as listed in Wikipedia, "Solubility table"; nothing was fitted to them for these salts | within 5 % |
+| Gypsum from acid and lime, Mg(OH)₂, CaCO₃, CO₂ in caustic soda, Na₂SO₄ with NaCl; 25 and 50 °C | PHREEQC 3 with an earlier edition of the same Pitzer data: another program, not another measurement | pH within 0.1, crystals within 1 %, main ions within 2 % |
+| 80 random mixers, coolers and duties of eight chemical systems; loop with neutralisation | balance of mass, ions, charge and heat | 1e-9; loop 1e-8 |
+| The same loop with recycle streams and with all streams as unknowns | repeated passes | 1e-6 |
+
+Known limits: carbon dioxide and ammonia stay in the solution, a warning gives the pressure that they need; double salts are named and not calculated; KNO₃ has no crystals above 70 °C; the heats of crystallisation of natron, MgCl₂·6H₂O, Ca(NO₃)₂·4H₂O and MgSO₄ with one or six waters come from the slope of the solubility and are marked as estimates. A pH target is solved by the sequential solver and with the recycle streams as unknowns; with all streams as unknowns it does not converge. No measured plant was compared.
 
 ## Membranes and adsorption (T450 to T455)
 

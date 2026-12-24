@@ -135,3 +135,5 @@ Their enthalpies come from another method (`IDEAL`, for `GRAYSON` `SRK`) or the 
 ## Salts in water
 
 `PITZER`: the ion-interaction model of Pitzer in the form of Harvie, Møller and Weare (1984) on the molality scale, with ion reactions and precipitating salts. The Debye–Hückel slope follows from the density and the dielectric constant of water. It calculates activity coefficients, osmotic coefficient, pH and which salts precipitate. **Limit:** only the ions of its table, and no vapour phase.
+
+In a flowsheet the components are salts, acids, bases and crystals with water, as they are weighed in; the ions follow from equilibrium. One solution can be written with several sets of components: HCl with NaOH is NaCl with water. The engine always takes the flows $n_k\ge 0$ that hold the same ions and make $\sum c_kn_k$ smallest, where free acids and bases cost most, dissolved gases less and salts least. So neutralisation and precipitation show as consumed and produced components. Enthalpies count from liquid water and ions at infinite dilution at 25 °C; the heat of a reaction is then part of the enthalpy of the streams and needs no term of its own.

@@ -796,3 +796,25 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 **Deviations.** Ammonia: the constant is 5 to 7 % below JANAF between 600 and 1000 K, and at 300 atm SRK and PR give 3 to 7 % less ammonia than observed (0.343 against 0.355 at 450 °C); at 600 atm 6 to 8 % less. The fluidised bed converts 17 % where the example calculates 20 % and the experiment gave 22 %: the model has no catalyst in bubbles and clouds.
 
 **Not compared:** measured profiles of packed beds (T529), a trickle bed or an agitator with every input published, an Eley–Rideal example.
+
+## Hydraulics campaign (T809 to T849; `engine/tests/test_val_hydraulics.py`)
+
+Which test answers which planned case is in `docs/validation_case_plan.csv`.
+
+| Check | Reference | Limit |
+|---|---|---|
+| Compressor (8 states) and expander (5) at two efficiencies | reference equations of state (Wolfram ThermodynamicData) | GERG-2008 0.1 %, IF97 0.05 %, SRK 1 %, PR 1.6 % |
+| Pump, four liquids | the same | 0.2 % water with IF97, 1 % others |
+| Outlet temperature of a valve, eight fluids | the same | IF97 0.02 K, GERG-2008 0.05 K, SRK 1.1 K, PR 2.5 K |
+| Steam turbine, 25 MPa to 5 kPa and 3.5 MPa to 45 °C | Borgnakke and Sonntag, problems 11.14 and 11.3 | 0.3 %; quality 0.001 |
+| Two-stage air compressor with intercooler | the same, problem 11.60: 400 kPa, 141.5 kJ/kg per stage | 0.5 % |
+| Isothermal gas line, 20 to 2 bar | Bar-Meir, example 11.17: inlet Mach number 0.0419 | 0.5 % |
+| Two loops, six pipes | Hardy Cross example of SUNY Polytechnic Institute | 0.02 ft³/s of 0.2 to 0.8; the printed flows are those after three corrections and our loops close |
+| Water and steam lines with IF97 | Darcy's law with IAPWS density and viscosity | 1 % |
+| Separator | PetroWiki, example 1: 1.15 ft², 15 in | 0.01 ft² |
+
+**Found and fixed:** the pipe unit stopped with liquid water and IF97; a pump or compressor that lowers the pressure and a valve that raises it gave a result without a word and now warn (`pressure_wrong_way`).
+
+**Deviations.** Peng–Robinson cools expanding gases 1 to 2.5 K too much and cools hydrogen by 0.2 K at 300 K, where it warms by 3 K; SRK is within 1.1 K. IEC 60534 example 3 differs by 3 %.
+
+**Not compared:** measured pumps and compressors (T531), measured two-phase pressure drops (T532), a published gas or two-phase network, a measured jet pump.

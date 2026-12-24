@@ -127,7 +127,10 @@ def _phases(th: Any, zs: list[float], T: float | None, P: float, H: float | None
         raise DiagramError("diagram_no_equilibrium") from exc
     masses = th.constants.MWs
     gas = getattr(res, "gas", None)
-    liquids = list(getattr(res, "liquids", None) or [])
+    if hasattr(res, "liquids"):
+        liquids = list(res.liquids or [])
+    else:  # the states of IAPWS-IF97 have one liquid
+        liquids = [res.liquid0] if res.liquid0 is not None else []
     VF = float(res.VF) if res.VF is not None else (1.0 if gas is not None and not liquids else 0.0)
     out: dict[str, Any] = {"T": float(res.T), "P": P, "VF": VF, "H": float(res.H())}
 

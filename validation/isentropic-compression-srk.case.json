@@ -1,0 +1,522 @@
+{
+  "id": "isentropic-compression-srk",
+  "order": 92,
+  "group": "units",
+  "title": {
+    "en": "Isentropic compression of six gases, SRK",
+    "tr": "Altı gazın izentropik sıkıştırılması, SRK"
+  },
+  "source": {
+    "kind": "standard",
+    "text": "Reference equations of state of the pure fluids, read from Wolfram ThermodynamicData: power for 1 kg/s from 300 K"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Isentropic compression of six gases, SRK",
+    "components": [
+      {
+        "id": "nitrogen",
+        "name": "Nitrogen",
+        "cas": "7727-37-9"
+      },
+      {
+        "id": "methane",
+        "name": "Methane",
+        "cas": "74-82-8"
+      },
+      {
+        "id": "carbon_dioxide",
+        "name": "Carbon dioxide",
+        "cas": "124-38-9"
+      },
+      {
+        "id": "propane",
+        "name": "Propane",
+        "cas": "74-98-6"
+      },
+      {
+        "id": "ethane",
+        "name": "Ethane",
+        "cas": "74-84-0"
+      },
+      {
+        "id": "hydrogen",
+        "name": "Hydrogen",
+        "cas": "1333-74-0"
+      }
+    ],
+    "thermo": {
+      "package": "SRK"
+    },
+    "units": [
+      {
+        "id": "F1",
+        "type": "feed"
+      },
+      {
+        "id": "U1",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 3000000.0,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 1,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "P1",
+        "type": "product"
+      },
+      {
+        "id": "F2",
+        "type": "feed"
+      },
+      {
+        "id": "U2",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 6000000.0,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 1,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "P2",
+        "type": "product"
+      },
+      {
+        "id": "F3",
+        "type": "feed"
+      },
+      {
+        "id": "U3",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 1500000.0,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 1,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "P3",
+        "type": "product"
+      },
+      {
+        "id": "F4",
+        "type": "feed"
+      },
+      {
+        "id": "U4",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 800000.0,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 1,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "P4",
+        "type": "product"
+      },
+      {
+        "id": "F5",
+        "type": "feed"
+      },
+      {
+        "id": "U5",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 2500000.0,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 1,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "P5",
+        "type": "product"
+      },
+      {
+        "id": "F6",
+        "type": "feed"
+      },
+      {
+        "id": "U6",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 5000000.0,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 1,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "P6",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "A1",
+        "from": {
+          "unit": "F1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "U1",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 1000000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 35.697202,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 1,
+            "methane": 0,
+            "carbon_dioxide": 0,
+            "propane": 0,
+            "ethane": 0,
+            "hydrogen": 0
+          }
+        }
+      },
+      {
+        "id": "B1",
+        "from": {
+          "unit": "U1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A2",
+        "from": {
+          "unit": "F2",
+          "port": "out"
+        },
+        "to": {
+          "unit": "U2",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 3000000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 62.33458,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 0,
+            "methane": 1,
+            "carbon_dioxide": 0,
+            "propane": 0,
+            "ethane": 0,
+            "hydrogen": 0
+          }
+        }
+      },
+      {
+        "id": "B2",
+        "from": {
+          "unit": "U2",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P2",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A3",
+        "from": {
+          "unit": "F3",
+          "port": "out"
+        },
+        "to": {
+          "unit": "U3",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 500000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 22.722367,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 0,
+            "methane": 0,
+            "carbon_dioxide": 1,
+            "propane": 0,
+            "ethane": 0,
+            "hydrogen": 0
+          }
+        }
+      },
+      {
+        "id": "B3",
+        "from": {
+          "unit": "U3",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P3",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A4",
+        "from": {
+          "unit": "F4",
+          "port": "out"
+        },
+        "to": {
+          "unit": "U4",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 200000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 22.677989,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 0,
+            "methane": 0,
+            "carbon_dioxide": 0,
+            "propane": 1,
+            "ethane": 0,
+            "hydrogen": 0
+          }
+        }
+      },
+      {
+        "id": "B4",
+        "from": {
+          "unit": "U4",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P4",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A5",
+        "from": {
+          "unit": "F5",
+          "port": "out"
+        },
+        "to": {
+          "unit": "U5",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 1000000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 33.256798,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 0,
+            "methane": 0,
+            "carbon_dioxide": 0,
+            "propane": 0,
+            "ethane": 1,
+            "hydrogen": 0
+          }
+        }
+      },
+      {
+        "id": "B5",
+        "from": {
+          "unit": "U5",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P5",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A6",
+        "from": {
+          "unit": "F6",
+          "port": "out"
+        },
+        "to": {
+          "unit": "U6",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 2000000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 496.061273,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 0,
+            "methane": 0,
+            "carbon_dioxide": 0,
+            "propane": 0,
+            "ethane": 0,
+            "hydrogen": 1
+          }
+        }
+      },
+      {
+        "id": "B6",
+        "from": {
+          "unit": "U6",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P6",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Nitrogen, 10 to 30 bar",
+        "tr": "Azot, 10 bardan 30 bara"
+      },
+      "path": "units.U1.power",
+      "reference": 115417.0,
+      "unit": "W",
+      "tolerance": 0.01,
+      "relative": true
+    },
+    {
+      "label": {
+        "en": "Methane, 30 to 60 bar",
+        "tr": "Metan, 30 bardan 60 bara"
+      },
+      "path": "units.U2.power",
+      "reference": 111653.0,
+      "unit": "W",
+      "tolerance": 0.01,
+      "relative": true
+    },
+    {
+      "label": {
+        "en": "Carbon dioxide, 5 to 15 bar",
+        "tr": "Karbon dioksit, 5 bardan 15 bara"
+      },
+      "path": "units.U3.power",
+      "reference": 68474.4,
+      "unit": "W",
+      "tolerance": 0.01,
+      "relative": true
+    },
+    {
+      "label": {
+        "en": "Propane, 2 to 8 bar",
+        "tr": "Propan, 2 bardan 8 bara"
+      },
+      "path": "units.U4.power",
+      "reference": 80544.4,
+      "unit": "W",
+      "tolerance": 0.01,
+      "relative": true
+    },
+    {
+      "label": {
+        "en": "Ethane, 10 to 25 bar",
+        "tr": "Etan, 10 bardan 25 bara"
+      },
+      "path": "units.U5.power",
+      "reference": 74181.5,
+      "unit": "W",
+      "tolerance": 0.01,
+      "relative": true
+    },
+    {
+      "label": {
+        "en": "Hydrogen, 20 to 50 bar",
+        "tr": "Hidrojen, 20 bardan 50 bara"
+      },
+      "path": "units.U6.power",
+      "reference": 1319641.9,
+      "unit": "W",
+      "tolerance": 0.01,
+      "relative": true
+    }
+  ]
+}

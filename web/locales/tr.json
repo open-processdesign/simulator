@@ -141,6 +141,7 @@
     "pressure_gas_required": "{{target}} için giriş ve kompresör kademeleri arası akış tamamen gaz olmalıdır.",
     "expander_pressure": "{{target}} için çıkış basıncı giriş basıncını aşamaz.",
     "compressor_pressure": "{{target}} için çıkış basıncı giriş basıncından düşük olamaz.",
+    "pressure_wrong_way": "{{target}}: çıkış basıncı giriş basıncının yanlış tarafında. Pompa ve kompresör basıncı yükseltir, vana düşürür; verilen basıncı kontrol edin.",
     "pipe_liquid_required": "{{target}} için boru boyunca tek sıvı faz gereklidir.",
     "pipe_missing_properties": "{{target}} için her fazın geçerli yoğunluk ve viskozitesi gerekiyor.",
     "pump_curve_points": "Pompa eğrisi farklı debilerde en az üç nokta, pozitif basma yüksekliği, 0 ile 1 arasında verim ve negatif olmayan NPSH ister.",

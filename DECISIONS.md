@@ -1042,3 +1042,7 @@ Enthalpies, densities and transport properties of pure fluids for these tests co
 ## D611 — Worked examples that disagree with themselves (Claude, Duet; T734 to T769)
 
 When a published example prints a number that its own data do not give (coarse integration, a misprint), the test holds the engine to the exact value, checked by a separate integration or fit, and to the printed value within its error. The docstring and `docs/VALIDATION.md` name the difference. The tolerance is never widened without that second, exact check.
+
+## D612 — Pressure on the wrong side warns, it does not stop (Claude, Duet; T809 to T811)
+
+A pump or a compressor with an outlet below its inlet, and a valve with an outlet above it, still solve and close their balances, but now carry the warning `pressure_wrong_way`. An error would stop flowsheets that were saved with such a value. The expander, the polytropic and the multistage compressor keep the error that they always had.

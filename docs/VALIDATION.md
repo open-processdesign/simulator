@@ -517,6 +517,25 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 - **tc-PR:** liquid density of propane with n-butane within 2.5 % of GERG-2008 at 20 and 50 bar and 3.5 % at 200 bar, closer than Peng–Robinson; the shift leaves the equilibrium unchanged and moves the enthalpy by cP.
 - **Flory–Huggins:** size term against the formula; two Validation Center cases with known gaps. Polymer solutions: exact limits only (van 't Hoff, theta solvent, symmetric mixture), no measured data.
 
+## Property methods, second round (T588–T607; `engine/tests/test_val_equations.py`, `test_val_models.py`)
+
+| Compared | Reference | Limit |
+|---|---|---|
+| Vapour pressure and heat of vaporisation at 0.7, 0.8, 0.9 Tc: PRSV, TCPR, SRK, PSRK, BWRS, 8 fluids | reference equations (CoolProp 8.1.0) | pressure 1 to 3 %, heat 3 % |
+| Density of two natural gases, 1 to 200 bar, six equations | GERG-2008 mixture rules (CoolProp) | 3 %; SRK and PSRK 4 % at 450 K and 200 bar |
+| Residual enthalpy of the same gases with BWRS | the same | 5 % |
+| Liquid density of TCPR on the boiling curve | reference equations | 2.5 % at 0.7 Tc, 0.5 % at 0.8, 6 % at 0.9 |
+| GERG-2008 and Lee–Kesler–Plöcker, states of 5 and 3 components | `teqp` 0.23.2 (NIST) | 1e-5 |
+| PRSV, TCPR, PSRK, Grayson–Streed, Margules, van Laar, regular solution | the published equations, written a second time | 1e-3 or less |
+| Drum of a hydrodealkylation plant, 322 K and 33 bar | Seader and Henley, example 2.6 | condensed aromatics 0.015 to 0.03; K of the aromatics 10 %, Grayson–Streed 20 % |
+| γ of heptane in toluene, regular solution and Flory–Huggins | the same, example 2.7 (1.212 and 1.179) | 0.003 |
+| Ethanol and hexane with published van Laar constants | measured azeotrope at 58 °C, Sinor and Weber | 1 K |
+
+- **Known gap (T1310).** Lee–Kesler–Plöcker boils propane and hexane at a pressure up to 7 % too high at 0.7 Tc and about 10 % at 0.6 Tc. The original equation of Lee and Kesler stays within 1.5 %; the difference is the form that takes both fluids at one reduced volume.
+- **Known gap (T1311).** Lee–Kesler–Plöcker has no pair parameters. Methane and hydrogen then dissolve far too little in heavy liquids: K of methane 333 instead of 17.4 in the drum above. Do not use it there without own parameters.
+- **Known gap.** Grayson–Streed boils hexane and toluene at a pressure 6 % too high at 0.9 Tc.
+- Not checked: Grayson–Streed against measured K-values; API-SRK and modified SRK are not in the engine (D405).
+
 ## Double-pipe heat exchanger (T418; `engine/tests/test_calc_double_pipe.py`)
 
 | Check | Reference | Tolerance |

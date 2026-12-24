@@ -43,12 +43,23 @@ export interface PairRow {
 }
 export interface ChemicalRecords { sheets?: SheetRow[]; max_age_days?: number; hazards?: HazardRow[]; pairs?: PairRow[] }
 
+export const MATERIAL_PARTS = ["shell", "tube", "internals", "gasket", "piping"] as const;
+export const MATERIAL_STATUS = ["proposed", "checked", "approved"] as const;
+/** The material of one part of a unit or of a pipe (T284). Numbers are SI and pressure is absolute; those not entered yet are missing. */
+export interface MaterialRow {
+  node: NodeRef; part: (typeof MATERIAL_PARTS)[number]; material: string; grade: string; lining_or_coating?: string;
+  corrosion_allowance?: number; design_temperature?: number; design_pressure?: number;
+  reference: { document: string; edition: string; clause: string; page: string };
+  status: (typeof MATERIAL_STATUS)[number]; name?: string; date?: string | null;
+}
+
 export interface SafetyRecord {
   hazop?: HazopSheet;
   alarms?: { rows: AlarmRow[] };
   /** Requests of the relief valve and storage tank tools, sized again for the report. */
   sizing?: Record<string, unknown>[];
   chemicals?: ChemicalRecords;
+  materials?: MaterialRow[];
   assumptions?: string[];
   documents?: string[];
   reviewers?: string[];

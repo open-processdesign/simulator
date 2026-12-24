@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { fixedLayer } from "@/drawing/model";
 import type { TFunction } from "i18next";
 import { Trash2, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -119,7 +120,7 @@ function PanelHeader({ unit, stream, onDeleted }: { unit?: Unit; stream?: Stream
           </p>
         )}
       </div>
-      <Button variant="ghost" size="sm" aria-label={text} title={text} disabled={readOnly || !!doc.assignment}
+      <Button variant="ghost" size="sm" aria-label={text} title={text} disabled={readOnly || !!doc.assignment || fixedLayer(doc, unit ? "equipment" : "pipes")}
         onClick={() => { dispatch(unit ? { type: "remove_unit", id: unit.id } : { type: "remove_stream", id: stream!.id }); onDeleted(); }}>
         <Trash2 aria-hidden />
       </Button>

@@ -53,6 +53,7 @@ export function retag(doc: Flowsheet, mapping: Record<string, string>): Flowshee
   if (doc.study) next.study = renameRefs(doc.study, map);
   if (doc.safety) next.safety = renameRefs(doc.safety, map);
   if (doc.pid) next.pid = renameRefs(doc.pid, map);
+  if (doc.drawing) next.drawing = renameRefs(doc.drawing, map);
   if (doc.assignment) next.assignment = renameRefs(doc.assignment, map);
   return next;
 }

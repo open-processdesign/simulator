@@ -45,6 +45,10 @@ _GAS = {"name": "Ethane and propane", "thermo": {"package": "PR"}, "units": [], 
 
 # name: (needs a document, or the document itself, request, a key that must be in the answer)
 CASES = {
+    "material_schedule": (True, {"rows": [
+        {"node": {"kind": "unit", "id": "H"}, "part": "shell", "material": "Example alloy", "grade": "Example grade",
+         "corrosion_allowance": 0, "design_temperature": 350, "design_pressure": 150000, "status": "proposed",
+         "reference": {"document": "Example specification", "edition": "1", "page": "7"}}]}, "rows"),
     "sankey": (True, {"mode": "mass"}, "links"),
     "exchanger_network": (True, {"approach": 10, "streams": _STREAMS}, None),
     "pareto": (True, {"variables": [{"variable": _T, "lower": 310, "upper": 330}], "divisions": 2,

@@ -11,7 +11,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useTranslation } from "react-i18next";
-import { ClipboardPaste, Copy, CopyPlus, Gauge, Grid3x3, ListChecks, Maximize, Plus, Redo2, Settings2, Shapes, SquareDashedMousePointer, Trash2, Undo2 } from "lucide-react";
+import { ClipboardPaste, Copy, CopyPlus, Gauge, Grid3x3, Layers, ListChecks, Maximize, Plus, Redo2, Settings2, Shapes, StickyNote, SquareDashedMousePointer, Trash2, Undo2 } from "lucide-react";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { canConnect, defaultPosition } from "@/state/flowsheet";
 import { copyUnits, pasteUnits, type Clip } from "@/state/clipboard";
@@ -42,15 +42,19 @@ import type { Stream } from "@/opd/types";
 import { unitDef } from "./catalog";
 import { UnitNode, type UnitNodeType } from "./UnitNode";
 import { InstrumentNode, NODE_PREFIX, type InstrumentNodeType } from "@/pid/InstrumentNode";
+import { DrawingPanel } from "@/drawing/DrawingPanel";
+import { GRIP, NOTE_PREFIX, NoteNode, type NoteNodeType } from "@/drawing/NoteNode";
+import { NoteLine } from "@/drawing/NoteShapes";
+import { addNote, drawingOf, editNote, fixedLayer, layerOf, removeNote, targetPoint, type NoteKind } from "@/drawing/model";
 import { PidPanel } from "@/pid/PidPanel";
-import { tapsOfUnits } from "@/pid/pipes";
+import { pipesOf, tapsOfUnits } from "@/pid/pipes";
 import { BUBBLE } from "@/pid/symbols";
 import { anchor, pidOf, reading, removeItem } from "@/pid/model";
 import { symbolHeight } from "./icons";
 import { unitStatus, useIssues } from "./useIssues";
 
-type AnyNode = UnitNodeType | InstrumentNodeType;
-const NODE_TYPES = { unit: UnitNode, instrument: InstrumentNode };
+type AnyNode = UnitNodeType | InstrumentNodeType | NoteNodeType;
+const NODE_TYPES = { unit: UnitNode, instrument: InstrumentNode, note: NoteNode };
 const EDGE_TYPES = { stream: StreamEdge };
 
 /** Stream colour by phase after a run (DESIGN_SYSTEM.md: meaningful colour only). */
@@ -82,6 +86,9 @@ function FlowsheetEditor() {
   const pidMode = drawing === "pid";
   // The instrument or valve picked in the P&ID mode; a unit or stream is picked through `selection`.
   const [picked, setPicked] = useState<string | null>(null);
+  // The pane with layers and notes, and the note picked on the drawing.
+  const [sheet, setSheet] = useState(false);
+  const [noted, setNoted] = useState<string | null>(null);
   const compact = useCompact();
   const phone = usePhone();
   const { focus: zen } = useCanvas();
@@ -138,6 +145,10 @@ function FlowsheetEditor() {
   const [edges, setEdges] = useState<StreamEdgeType[]>([]);
 
   const [marks, setMarks] = useState<InstrumentNodeType[]>([]);
+  const [notes, setNotes] = useState<NoteNodeType[]>([]);
+  const drawingRecord = drawingOf(doc);
+  const fixed = { equipment: fixedLayer(doc, "equipment"), pipes: fixedLayer(doc, "pipes"), instruments: fixedLayer(doc, "instruments"), notes: fixedLayer(doc, "notes") };
+  const hidden = { equipment: !!layerOf(doc, "equipment").hidden, pipes: !!layerOf(doc, "pipes").hidden, instruments: !!layerOf(doc, "instruments").hidden, notes: !!layerOf(doc, "notes").hidden };
 
   const overlayValues = (id: string): string[] => {
     const state = results?.streams[id];
@@ -160,7 +171,10 @@ function FlowsheetEditor() {
           id: u.id,
           type: "unit",
           position: doc.layout?.[u.id] ?? old?.position ?? defaultPosition(i),
-          selected: selection ? selection.kind === "unit" && selection.id === u.id : group.includes(u.id),
+          selected: !hidden.equipment && (selection ? selection.kind === "unit" && selection.id === u.id : group.includes(u.id)),
+          selectable: !hidden.equipment, deletable: !fixed.equipment, ...(fixed.equipment ? { draggable: false } : { draggable: undefined }),
+          // Kept in place while hidden, since the pipes need the places of the ports.
+          style: hidden.equipment ? { visibility: "hidden" } : undefined,
           data: {
             unitType: u.type,
             symbol: symbolKey(u, results?.units[u.id], doc.layout?.[u.id]?.symbol),
@@ -185,6 +199,7 @@ function FlowsheetEditor() {
           target: s.to.unit,
           targetHandle: s.to.port,
           type: "stream",
+          hidden: hidden.pipes, deletable: !fixed.pipes,
           data: { values: overlayValues(s.id), onSelect: () => setSelection({ kind: "stream", id: s.id }), onOpen: () => open("stream", s.id) },
           selected: active,
           style: { stroke, strokeWidth: active ? 2.5 : 1.75 },
@@ -202,7 +217,7 @@ function FlowsheetEditor() {
   // ---- P&ID mode (T271): instruments are nodes of their own; pipes draw their valves and measuring points ----
   const place = (id: string) => doc.layout?.[id] ?? defaultPosition(doc.units.findIndex((u) => u.id === id));
   useEffect(() => {
-    setMarks((prev) => (pidMode ? pidOf(doc).instruments : []).map((instrument) => {
+    setMarks((prev) => (pidMode && !hidden.instruments ? pidOf(doc).instruments : []).map((instrument) => {
       const from = anchor(instrument.measures, doc, place);
       const read = reading(instrument, results?.streams);
       const value = read ? units.toDisplay(read.name, read.value) : 0;
@@ -210,7 +225,7 @@ function FlowsheetEditor() {
         ...(prev.find((n) => n.id === NODE_PREFIX + instrument.id) ?? {}),
         id: NODE_PREFIX + instrument.id, type: "instrument",
         position: { x: from.x + instrument.at.x - BUBBLE / 2, y: from.y + instrument.at.y - BUBBLE / 2 },
-        selected: picked === instrument.id,
+        selected: picked === instrument.id, deletable: !fixed.instruments, draggable: fixed.instruments ? false : undefined,
         data: { instrument, ...(read ? { value: `${formatNumber(value, lang, Math.abs(value) >= 1000 ? 0 : 1)} ${units.unit(read.name)}` } : {}) },
       };
     }));
@@ -224,7 +239,7 @@ function FlowsheetEditor() {
 
   const pidEdges = useMemo(() => {
     if (!pidMode) return edges;
-    const { valves } = pidOf(doc);
+    const valves = hidden.instruments ? [] : pidOf(doc).valves;
     const centres = marks.map(({ position, data }) => ({ ...data.instrument, centre: { x: position.x + BUBBLE / 2, y: position.y + BUBBLE / 2 } }));
     return edges.map((e) => {
       const own = valves.filter((v) => v.stream === e.id);
@@ -237,10 +252,58 @@ function FlowsheetEditor() {
       } } };
     });
   }, [pidMode, edges, marks, doc, picked, pick, selection]);
-  const unitTaps = tapsOfUnits(marks.map(({ position, data }) => ({ instrument: data.instrument, at: { x: position.x + BUBBLE / 2, y: position.y + BUBBLE / 2 } })), (id) => {
+  const unitBox = (id: string) => {
     const node = nodes.find((n) => n.id === id);
     return node ? { ...node.position, height: symbolHeight(node.data.symbol ?? node.data.unitType) } : null;
+  };
+  const unitTaps = tapsOfUnits(marks.map(({ position, data }) => ({ instrument: data.instrument, at: { x: position.x + BUBBLE / 2, y: position.y + BUBBLE / 2 } })), unitBox);
+  // ---- notes, callouts and dimensions (T278) ----
+  const pickNote = useCallback((id: string | null) => {
+    setNoted(id);
+    if (id) { setSheet(true); showRight(true); }
+  }, []);
+  useEffect(() => {
+    setNotes((prev) => (hidden.notes ? [] : drawingRecord.notes).flatMap((note) => (note.kind === "dimension" ? ["at", "to"] as const : [undefined]).map((end): NoteNodeType => {
+      const id = NOTE_PREFIX + note.id + (end ? `:${end}` : "");
+      const at = end === "to" ? note.to ?? note.at : note.at;
+      return {
+        ...(prev.find((n) => n.id === id) ?? {}), id, type: "note", data: { note, end }, selected: noted === note.id,
+        position: end ? { x: at.x - GRIP / 2, y: at.y - GRIP / 2 } : at,
+        deletable: !fixed.notes, draggable: fixed.notes ? false : undefined, connectable: false,
+      };
+    })));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `fixed` and `hidden` come from the document
+  }, [doc, noted]);
+  const noteEnd = (n: NoteNodeType) => (n.data.end ? { x: n.position.x + GRIP / 2, y: n.position.y + GRIP / 2 } : n.position);
+  // Only a callout at a stream needs the pipes; they follow the units while these are dragged.
+  const routes = notes.some((n) => n.data.note.target?.kind === "stream")
+    ? pipesOf(doc, (id) => nodes.find((n) => n.id === id)?.position ?? place(id)) : [];
+  const noteLines = notes.filter((n) => n.data.end !== "to").flatMap((n) => {
+    const { note } = n.data;
+    const other = notes.find((e) => e.data.note.id === note.id && e.data.end === "to");
+    const at = noteEnd(n);
+    if (!note.target && !other) return [];
+    return [{ note: { ...note, at, ...(other ? { to: noteEnd(other) } : {}) }, target: note.target ? targetPoint(note.target, at, routes, unitBox) : null }];
   });
+  const dropNotes = (moved: NoteNodeType[]) => dispatch({ type: "set_drawing", drawing: moved.reduce((drawing, n) => {
+    const { x, y } = noteEnd(n);
+    return editNote(drawing, n.data.note.id, { [n.data.end ?? "at"]: { x: Math.round(x), y: Math.round(y) } });
+  }, drawingRecord) });
+  const createNote = (kind: NoteKind, at?: { x: number; y: number }) => {
+    const rect = wrapper.current?.getBoundingClientRect();
+    const middle = at ?? (rect ? flow.screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }) : { x: 200, y: 150 });
+    const text = kind === "dimension" ? "" : t("drawing.new_text");
+    const target = kind === "callout" && selection ? selection : undefined;
+    const from = target && anchor(target, doc, place);
+    // Notes added one after another do not cover each other.
+    let spot = from ? { x: from.x + 110, y: from.y - 60 } : { x: middle.x, y: middle.y };
+    while (drawingRecord.notes.some((n) => Math.abs(n.at.x - spot.x) < 20 && Math.abs(n.at.y - spot.y) < 20)) spot = { x: spot.x + 24, y: spot.y - 30 };
+    const start = { x: Math.round(spot.x), y: Math.round(spot.y) };
+    const next = addNote(drawingRecord, { kind, at: start, text, ...(target ? { target: { kind: target.kind, id: target.id } } : {}),
+      ...(kind === "dimension" ? { to: { x: start.x + 120, y: start.y } } : {}) });
+    dispatch({ type: "set_drawing", drawing: next.drawing });
+    pickNote(next.id);
+  };
   const dropInstrument = (node: InstrumentNodeType) => {
     const pid = pidOf(doc);
     const i = node.data.instrument;
@@ -252,6 +315,7 @@ function FlowsheetEditor() {
   const onNodesChange = useCallback((changes: NodeChangeset<AnyNode>) => {
     setNodes((n) => changes.applyTo(n) as UnitNodeType[]);
     setMarks((n) => changes.applyTo(n) as InstrumentNodeType[]);
+    setNotes((n) => changes.applyTo(n) as NoteNodeType[]);
   }, []);
   const onEdgesChange = useCallback((changes: EdgeChangeset<StreamEdgeType>) => setEdges((e) => changes.applyTo(e)), []);
 
@@ -335,6 +399,7 @@ function FlowsheetEditor() {
     while (doc.units.some((u) => Math.abs(place(u.id).x - spot.x) < 90 && Math.abs(place(u.id).y - spot.y) < 90)) spot.y += 100;
     return spot;
   };
+  const openSheet = () => { setSheet(true); setZen(false); showRight(true); showLeft(false); };
   const show = (e: MouseEvent, title: string, items: MenuItem[]) => {
     e.preventDefault();
     // Opened from the keyboard, the event has no position of its own.
@@ -342,6 +407,7 @@ function FlowsheetEditor() {
     setMenu({ x: box ? box.left : e.clientX, y: box ? box.bottom : e.clientY, title, items });
   };
   const remove = (ids: string[]) => {
+    if (fixed.equipment) return;
     ids.forEach((id) => dispatch({ type: "remove_unit", id }));
     select([]);
   };
@@ -363,7 +429,7 @@ function FlowsheetEditor() {
       { label: t("menu.copy"), icon: Copy, keys: "Ctrl+C", disabled: readOnly, onSelect: () => copy(ids) },
       { label: t("menu.duplicate"), icon: CopyPlus, keys: "Ctrl+D", disabled: readOnly, onSelect: () => duplicate(ids) },
       "separator",
-      { label: t("menu.delete"), icon: Trash2, keys: "Delete", danger: true, disabled: readOnly, onSelect: () => remove(ids) },
+      { label: t("menu.delete"), icon: Trash2, keys: "Delete", danger: true, disabled: readOnly || fixed.equipment, onSelect: () => remove(ids) },
     ];
     if (ids.length > 1) return show(e, t("menu.units", { n: ids.length }), edit);
     const outlets = unitDef(unit.type)?.outlets ?? [];
@@ -408,7 +474,7 @@ function FlowsheetEditor() {
         onPick: (type) => insert(type, stream),
       },
       "separator",
-      { label: t("menu.delete_stream"), icon: Trash2, keys: "Delete", danger: true, disabled: readOnly,
+      { label: t("menu.delete_stream"), icon: Trash2, keys: "Delete", danger: true, disabled: readOnly || fixed.pipes,
         onSelect: () => { dispatch({ type: "remove_stream", id }); setSelection(null); } },
     ]);
   };
@@ -417,6 +483,7 @@ function FlowsheetEditor() {
     const at = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
     show(e, t("pages.flowsheet.title"), [
       { label: t("menu.add"), icon: Plus, disabled: readOnly, onPick: (type) => select([addUnit(type, { x: at.x - 48, y: at.y - 32 })]) },
+      { label: t("drawing.add_note"), icon: StickyNote, disabled: readOnly || fixed.notes, onSelect: () => createNote("note", at) },
       { label: t("menu.paste"), icon: ClipboardPaste, keys: "Ctrl+V", disabled: readOnly || !clipboard, onSelect: pasteClipboard },
       { label: t("menu.select_all"), icon: SquareDashedMousePointer, disabled: !doc.units.length, onSelect: () => select(doc.units.map((u) => u.id)) },
       "separator",
@@ -425,6 +492,7 @@ function FlowsheetEditor() {
       "separator",
       { label: t("menu.fit"), icon: Maximize, onSelect: () => void flow.fitView({ maxZoom: 1, padding: 0.12 }) },
       { label: t(pidMode ? "pid.pfd_long" : "pid.pid_long"), icon: Gauge, onSelect: () => setWorkspace({ drawing: pidMode ? "pfd" : "pid" }) },
+      { label: t("drawing.panel"), icon: Layers, onSelect: () => openSheet() },
       { label: grid ? t("menu.grid_off") : t("menu.grid_on"), icon: Grid3x3, onSelect: () => setWorkspace({ grid: !grid }) },
     ]);
   };
@@ -464,7 +532,7 @@ function FlowsheetEditor() {
     return () => clearTimeout(timer);
   }, [phone, dockOpen]);
   const autoLayout = () => {
-    if (readOnly) return;
+    if (readOnly || fixed.equipment) return;
     const points = arrange(doc);
     for (const point of points) dispatch({ type: "move_unit", ...point });
     const width = Math.max(...points.map(p => p.x)) + 160;
@@ -487,7 +555,7 @@ function FlowsheetEditor() {
     settings: () => openSelected(), results: () => openSelected("results"), drawing: () => openSelected("drawing"),
     copy: () => { copy(selected); publish(); }, paste: pasteClipboard, duplicate: () => duplicate(selected),
     remove: () => {
-      if (selection?.kind === "stream") { dispatch({ type: "remove_stream", id: selection.id }); setSelection(null); } else remove(selected);
+      if (selection?.kind === "stream") { if (!fixed.pipes) dispatch({ type: "remove_stream", id: selection.id }); setSelection(null); } else remove(selected);
     },
     arrange: autoLayout, fit, toggleSide: toggleRight, toggleFocus: () => setZen(!zen),
   };
@@ -511,7 +579,8 @@ function FlowsheetEditor() {
       { label: t(pidMode ? "pid.pfd_long" : "pid.pid_long"), run: switchDrawing },
       ...(phone ? [] : [{ label: t("studio.left"), run: toggleLeft }]),
       { label: t("studio.right"), run: toggleRight },
-      ...(!readOnly && !empty ? [{ label: t("studio.arrange"), run: autoLayout }] : []),
+      { label: t("drawing.panel"), run: openSheet },
+      ...(!readOnly && !empty && !fixed.equipment ? [{ label: t("studio.arrange"), run: autoLayout }] : []),
       { label: t("studio.reset"), run: () => {
         const { colors, symbolStyle, ...layout } = DEFAULT_WORKSPACE;
         setWorkspace(layout); setZen(false); showLeft(false); showRight(!compact);
@@ -550,7 +619,8 @@ function FlowsheetEditor() {
         <div className="min-w-0 flex-1 overflow-hidden">
           <span className="truncate px-2 text-xs text-muted">{t(pidMode ? "pid.hint" : "equipmentActions.hint")}</span>
         </div>
-        {!readOnly && !empty && <button aria-label={t("studio.arrange")} title={t("studio.arrange")} onClick={autoLayout}><Network size={16} /></button>}
+        {!readOnly && !empty && <button aria-label={t("studio.arrange")} title={t(fixed.equipment ? "drawing.locked" : "studio.arrange")} disabled={fixed.equipment} onClick={autoLayout}><Network size={16} /></button>}
+        <button aria-label={t("drawing.panel")} title={t("drawing.panel")} aria-pressed={sheet && right && !zen} onClick={() => (sheet && right && !zen ? setSheet(false) : openSheet())}><Layers size={16} /></button>
         <button className="num" aria-label={t("studio.fit")} title={t("studio.fit")} onClick={fit}>{Math.round(zoom * 100)}%</button>
         <button title={t("studio.focus")} aria-label={t("studio.focus")} aria-pressed={zen} onClick={() => setZen(!zen)}>
           {zen ? <X size={16} /> : <Maximize2 size={16} />}
@@ -577,30 +647,41 @@ function FlowsheetEditor() {
       >
         <Obstacles.Provider value={obstacles}>
         <ReactFlow<AnyNode, StreamEdgeType>
-          nodes={pidMode ? [...nodes, ...marks] : nodes}
+          nodes={[...nodes, ...marks, ...notes]}
           edges={pidEdges}
           nodeTypes={NODE_TYPES}
           edgeTypes={EDGE_TYPES}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
-          onNodeDragStop={(_, node, moved) => (moved.length ? moved : [node]).forEach((n) => n.type === "instrument" ? dropInstrument(n)
-            : dispatch({ type: "move_unit", id: n.id, x: Math.round(n.position.x), y: Math.round(n.position.y) }))}
+          onNodeDragStop={(_, node, moved) => {
+            const all = moved.length ? moved : [node];
+            all.forEach((n) => n.type === "instrument" ? dropInstrument(n)
+              : n.type === "unit" && dispatch({ type: "move_unit", id: n.id, x: Math.round(n.position.x), y: Math.round(n.position.y) }));
+            const texts = all.filter((n): n is NoteNodeType => n.type === "note");
+            if (texts.length) dropNotes(texts);
+          }}
           onConnect={(c) => dispatch({ type: "connect", ...toEndpoints(c) })}
           isValidConnection={isValidConnection}
           onNodesDelete={(deleted) => deleted.forEach((n) => {
-            if (n.type !== "instrument") dispatch({ type: "remove_unit", id: n.id });
+            if (n.type === "note") {
+              // Both ends of a dimension line are deleted together.
+              if (n.data.end !== "to") dispatch({ type: "set_drawing", drawing: removeNote(drawingRecord, n.data.note.id) });
+              setNoted(null);
+            } else if (n.type !== "instrument") dispatch({ type: "remove_unit", id: n.id });
             else { dispatch({ type: "set_pid", pid: removeItem(pidOf(doc), n.data.instrument.id) }); setPicked(null); }
           })}
           onEdgesDelete={(deleted) => deleted.forEach((e) => dispatch({ type: "remove_stream", id: e.id }))}
           onNodeClick={(e, node) => {
-            if (node.type === "instrument") return pick(node.data.instrument.id);
+            if (node.type === "note") return pickNote(node.data.note.id);
+            setNoted(null);
+            if (node.type === "instrument") { setSheet(false); return pick(node.data.instrument.id); }
             const before = selection?.kind === "unit" ? [selection.id] : group;
             select(!(e.ctrlKey || e.metaKey) ? [node.id]
               : before.includes(node.id) ? before.filter((id) => id !== node.id) : [...before, node.id]);
           }}
-          onNodeDoubleClick={(_, node) => { if (node.type !== "instrument") open("unit", node.id); }}
+          onNodeDoubleClick={(_, node) => { if (node.type === "unit") open("unit", node.id); }}
           onEdgeDoubleClick={(_, edge) => open("stream", edge.id)}
-          onNodeContextMenu={(e, node) => { if (node.type === "instrument") e.preventDefault(); else unitMenu(e, node.id); }}
+          onNodeContextMenu={(e, node) => { if (node.type !== "unit") e.preventDefault(); else unitMenu(e, node.id); }}
           onEdgeContextMenu={(e, edge) => streamMenu(e, edge.id)}
           onPaneContextMenu={(e) => canvasMenu(e as MouseEvent)}
           zoomOnDoubleClick={false}
@@ -608,15 +689,15 @@ function FlowsheetEditor() {
           snapToGrid={snap}
           snapGrid={[16, 16]}
           onSelectionEnd={() => {
-            const ids = flow.getNodes().filter(n => n.selected && n.type !== "instrument").map(n => n.id);
+            const ids = flow.getNodes().filter(n => n.selected && n.type === "unit").map(n => n.id);
             select(ids);
           }}
           onMoveStart={(event) => { if (event) moved.current = true; }}
           onViewportChange={viewport => setZoom(viewport.zoom)}
-          onPaneClick={() => { select([]); setPicked(null); }}
+          onPaneClick={() => { select([]); setPicked(null); setNoted(null); }}
           deleteKeyCode={readOnly ? null : DELETE_KEYS}
           nodesDraggable={!shared}
-          nodesConnectable={!readOnly}
+          nodesConnectable={!readOnly && !fixed.pipes}
           connectionRadius={phone ? 40 : 20}
           minZoom={0.05}
           maxZoom={2}
@@ -627,6 +708,11 @@ function FlowsheetEditor() {
           {unitTaps.length > 0 && <ViewportPortal>
             <svg className="pointer-events-none absolute left-0 top-0 overflow-visible" width={1} height={1}>
               {unitTaps.map(({ id, d }) => <path key={id} data-tap={id} d={d} fill="none" stroke="var(--opd-text)" strokeWidth={1} />)}
+            </svg>
+          </ViewportPortal>}
+          {noteLines.length > 0 && <ViewportPortal>
+            <svg className="pointer-events-none absolute left-0 top-0 overflow-visible" width={1} height={1}>
+              {noteLines.map(({ note, target }) => <g key={note.id} className={noted === note.id ? "text-accent" : "text-text"}><NoteLine note={note} target={target} /></g>)}
             </svg>
           </ViewportPortal>}
           {map && !empty && <MiniMap pannable zoomable ariaLabel={t("studio.map")} nodeColor="var(--opd-accent)" />}
@@ -657,7 +743,9 @@ function FlowsheetEditor() {
       </div>
       {right && !zen && <>
         {!compact && <PanelGrip side="right" />}
-        {pidMode ? <div className="side-dock flex w-[var(--opd-sidepanel-w)] shrink-0 flex-col bg-surface">
+        {sheet ? <div className="side-dock flex w-[var(--opd-sidepanel-w)] shrink-0 flex-col bg-surface">
+          <DrawingPanel selection={selection} picked={noted} onPick={pickNote} onAdd={(kind) => createNote(kind)} onClose={() => setSheet(false)} />
+        </div> : pidMode ? <div className="side-dock flex w-[var(--opd-sidepanel-w)] shrink-0 flex-col bg-surface">
           <PidPanel selection={selection} picked={picked} onPick={pick} />
         </div> : <RightPanel tab={tab} onTab={setTab} readOnly={readOnly} onAdd={(type) => { addUnit(type); if (compact) dismiss(); }}>
           <SidePanel selection={selection} issues={issues} onDeleted={() => { select([]); if (compact) dismiss(); }} />

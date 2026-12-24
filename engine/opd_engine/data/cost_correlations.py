@@ -64,3 +64,16 @@ CORRELATIONS += tuple(
         ("manual_louvered_damper", "aluminized_carbon_steel", "diameter", "m", "in", 0.0254, 18, 48, 78.4, 0.860, "power", "1.10"),
     )
 )
+
+# EPA Section 5.2, Chapter 1, equations 1.40 and 1.41: tower without packing, third-quarter 1991 USD.
+CORRELATIONS += tuple(
+    {"equipment": "packed_tower_absorber", "material": material, "basis": "purchased_fob",
+     "pressure": "Design pressure unspecified", "size_variable": "tower_surface_area", "unit": "m2",
+     "size_range": [69 * 0.3048**2, 1507 * 0.3048**2], "base_date": "1991-Q3", "currency": "USD",
+     "indices": ["CEPCI", "VAPCCI"],
+     "equation": {"size_unit": "ft2", "coefficient": 115, "exponent": 1, "offset": 0, "form": "power", "size_scale": 0.3048**2},
+     **({"material_factor_range": band} if band else {}),
+     "source": {**SOURCE, "title": "EPA Air Pollution Control Cost Manual, Section 5.2, Chapter 1",
+                "url": "https://www.epa.gov/sites/default/files/2020-11/documents/cs5-2ch1.pdf", "location": "Equations 1.40 and 1.41"}}
+    for material, band in (("frp", None), ("stainless_steel_304", [1.10, 1.75]), ("polypropylene", [0.80, 1.10]), ("pvc", [0.50, 0.90]))
+)

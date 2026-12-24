@@ -87,11 +87,20 @@ const TRAY: Record<string, { kind: string; inputs: Record<string, [kind: string,
   capillary_head: { kind: "pressure_difference", inputs: { surface_tension: ["surface_tension", 0.02], hole_diameter: ["diameter", 0.005] } },
   bennett_1997_froth: { kind: "length", inputs: { clear_liquid_height: ["diameter", 0.03], froth_liquid_fraction: ["fraction", 0.3] } },
   noll_2023_backup: { kind: "length", inputs: Object.fromEntries(["feeding_tray_drop_head", "receiving_clear_head", "crest_head", "apron_loss_head", "gradient_head"].map((k, n) => [k, ["diameter", [0.05, 0.03, 0.02, 0.01, 0][n]]])) },
+  kister_haas_1990: { kind: "velocity", inputs: { hole_diameter: ["diameter", 0.005], surface_tension: ["surface_tension", 0.02], liquid_density: ["density", 800], gas_density: ["density", 3], tray_spacing: ["length", 0.6], clear_liquid_height: ["diameter", 0.03] } },
+  stupin_kister_2002: { kind: "velocity", inputs: { surface_tension: ["surface_tension", 0.02], liquid_density: ["density", 800], gas_density: ["density", 3], liquid_load: ["velocity", 0.01] } },
+  ogboja_kuye_1990: { kind: "fraction", inputs: { flow_parameter: ["number", 0.1], flooding_fraction: ["fraction", 0.8] } },
+  bennett_entrainment: { kind: "fraction", inputs: { clear_liquid_height: ["diameter", 0.03], hole_diameter: ["diameter", 0.005], hole_velocity: ["velocity", 12], hole_area_fraction: ["fraction", 0.1], liquid_density: ["density", 800], gas_density: ["density", 3], tray_spacing: ["length", 0.6] } },
+  hole_froude: { kind: "number", inputs: { hole_velocity: ["velocity", 12], clear_liquid_height: ["diameter", 0.03], liquid_density: ["density", 800], gas_density: ["density", 3] } },
+  summers_2010: { kind: "number", inputs: { dry_drop_head: ["diameter", 0.03], clear_liquid_height: ["diameter", 0.03] } },
 };
+
+/** Equations whose answer needs a limit to be read. */
+const NOTED = new Set(["kister_haas_1990", "stupin_kister_2002", "ogboja_kuye_1990", "bennett_entrainment", "hole_froude", "summers_2010"]);
 
 interface TrayRecord { original: string; source: { publisher: string; title: string; year: number | null; url: string; locator: string } }
 
-/** Single equations for sieve trays, each with its source (T324). */
+/** Single equations for trays, each with its source (T324, T389 to T391). */
 export function TrayEquations() {
   const { t } = useTranslation();
   const show = useShow();
@@ -113,6 +122,7 @@ export function TrayEquations() {
       {result?.ok && result.record?.id === id && (
         <Card title={name(`names.${id}`)}>
           <p className="num text-2xl font-medium">{show(kind, result.value)} <span className="text-base font-normal text-muted">{units.unit(kind)}</span></p>
+          {NOTED.has(id) && <p className="text-sm">{name(`notes.${id}`)}</p>}
           <p className="text-xs text-muted">{result.record.original.split(", https://")[0]}. {name("read_in")}{" "}
             <Source url={result.record.source.url}>{result.record.source.publisher}{result.record.source.year ? `, ${result.record.source.year}` : ""}</Source>, {result.record.source.locator}</p>
           <p className="text-xs text-warn-text">{name("unverified")}</p>

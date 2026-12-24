@@ -2115,6 +2115,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - T434 is linked and stays with its owner.
 - next: economics, T502 to T509.
 
+## 2026-12-24 · T389 to T391, T393 · Claude (distillation)
+- done: six more tray equations (Analysis, "Tray equations"), the set "Structured packings" in the data library, and the surface of a structured packing (gauze, steel, plastic) in the rate-based column.
+- open: flooding and entrainment of valve and bubble-cap trays, weep rate, more corrugation sizes; all wait for a source that can be opened.
+- next: T395. The columns assume one liquid; plan: an effective fugacity of the split liquid in `stage_column.py`.
+
 ## 2026-12-24 · T502 to T509 · Claude (Duet)
 - done: open price data for 41 kinds of equipment (`data/netl_costs.py`), Analysis tools "Equipment price and installation", "Operating and maintenance cost" and "Economic uncertainty"; the flowsheet estimate prices crushers, mills, bag filters, dryers, evaporators, fired heaters and three reactor types; the plant total `economics.annualised_cost` for the optimiser.
 - checked: the worked examples of the NETL report and of the EPA cost manual, exact moments, a cost scan; differences between sources in `docs/VALIDATION.md`.

@@ -97,7 +97,7 @@ from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, unit_
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, group_models, saft
+from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, group_models, prsv_mix, saft
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash
@@ -134,10 +134,10 @@ _CONTACT_COLUMNS = {
     "liquid_liquid_extractor": (("light_liquid_in", "heavy_liquid_in"), ("light_liquid", "heavy_liquid")),
 }
 UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS)
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | saft.HELMHOLTZ_PACKAGES | _GROUP_ACTIVITY_PACKAGES | classic_activity.PACKAGES
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | saft.HELMHOLTZ_PACKAGES | _GROUP_ACTIVITY_PACKAGES | classic_activity.PACKAGES
 
 # Equations of state for both phases, with one k_ij per pair.
-EOS_PACKAGES = frozenset({"PR", "SRK"}) | saft.HELMHOLTZ_PACKAGES
+EOS_PACKAGES = frozenset({"PR", "PRSV", "SRK"}) | saft.HELMHOLTZ_PACKAGES
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -321,9 +321,11 @@ class _Thermo:
             gas, liquid = saft.phases(self.package, self.cas, self.constants, self.props.HeatCapacityGases, self._kijs(fs, n))
         else:
             kijs = self._kijs(fs, n)
-            eos = PRMIX if self.package == "PR" else SRKMIX
+            eos = {"PR": PRMIX, "PRSV": prsv_mix.PRSVMIX, "SRK": SRKMIX}[self.package]
             kwargs = dict(Tcs=self.constants.Tcs, Pcs=self.constants.Pcs,
                           omegas=self.constants.omegas, kijs=kijs)
+            if self.package == "PRSV":
+                kwargs["kappa1s"] = prsv_mix.kappa1s(self.constants, self.props)
             gas = CEOSGas(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = CEOSLiquid(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
 
@@ -983,7 +985,7 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
                 value, source, reference = given[frozenset((ci.id, cj.id))]
             else:
                 lookup = saft.interaction if fs.thermo.package in saft.HELMHOLTZ_PACKAGES else cubic_kij.kij
-                found = lookup(fs.thermo.package, ci.cas, cj.cas) if ci.cas and cj.cas else None
+                found = lookup({"PRSV": "PR"}.get(fs.thermo.package, fs.thermo.package), ci.cas, cj.cas) if ci.cas and cj.cas else None
                 value, source, reference = found or (0.0, "missing", None)
             rows.append({"i": ci.id, "j": cj.id, "name": "kij", "value": value, "source": source,
                          **({"reference": reference} if reference else {})})

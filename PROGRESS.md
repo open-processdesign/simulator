@@ -1973,3 +1973,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: Margules, van Laar and Scatchard–Hildebrand in the engine, the regression, the model comparison and the property method page; five validation cases extended or added.
 - checked: equations against the textbook form, derivatives numerically, all engine and web tests.
 - next: T336 (Flory–Huggins), then T326 (PRSV on the flowsheet).
+
+## 2026-12-24 · T326 · Claude
+- done: PRSV in the flowsheet, diagrams, envelope, regression and model comparison; κ1 fitted when the method is loaded (0.1 s per component, kept).
+- checked: IAPWS-95 vapour pressures, Gibbs–Duhem, heat capacity against enthalpy, flash drum, CO₂–propane cases.
+- next: T336 (Flory–Huggins), T338 (volume translation), then the audits T330, T331, T339–T345.

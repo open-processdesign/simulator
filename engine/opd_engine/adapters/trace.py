@@ -33,6 +33,7 @@ _RR_TOL = 1e-10
 PACKAGE_REFERENCES = {
     "IDEAL": "raoult",
     "PR": "peng_robinson",
+    "PRSV": "prsv",
     "SRK": "soave",
     "NRTL": "nrtl",
     "WILSON": "wilson",

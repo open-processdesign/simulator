@@ -18,6 +18,7 @@ import { ThermoSuggestion } from "@/thermo/ThermoSuggestion";
 const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
   { id: "IDEAL", available: true },
   { id: "PR", available: true },
+  { id: "PRSV", available: true },
   { id: "SRK", available: true },
   { id: "PCSAFT", available: true },
   { id: "CPA", available: true },
@@ -102,6 +103,7 @@ export function ThermoPage() {
 type Column = { name: string; direction: "pair" | "ij" | "ji"; label: string; digits: number };
 const COLUMNS: Partial<Record<ThermoPackage, Column[]>> = {
   PR: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
+  PRSV: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
   SRK: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
   PCSAFT: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
   CPA: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],

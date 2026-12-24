@@ -933,3 +933,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Solubility parameters and volumes are calculated at 25 °C from the heat of vaporisation and the liquid volume of the data bank; gases at 25 °C are refused.
 - Decanters and three-phase flashes still ask for NRTL, UNIQUAC or UNIFAC.
 - Cases: both two-constant models meet the limits for the three polar systems at 101.3 kPa. Toluene with nonane shows what the regular solution adds to Raoult's law, cyclohexane with nonane where it fails (molecules of different size).
+
+**D403 · 2026-12-24 · PRSV fits its constant to the data bank (T326).** κ1 of each component is found from the vapour pressures of the data bank at six temperatures between Tr = 0.5 and 0.95, not copied from a table: every component gets one, and nothing has to be licensed or typed. — accepted
+- κ1 stays zero below a critical temperature of 25 °C, where the component is a gas and the term has no upper limit.
+- k_ij are those of Peng–Robinson; they can be fitted to data for PRSV in the regression tool. With water and an alcohol, one k_ij is still not enough: NRTL stays the suggestion there.
+- Check: vapour pressure of water within 1 % of IAPWS-95 from 330 to 550 K, closer than Peng–Robinson.

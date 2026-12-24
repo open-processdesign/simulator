@@ -500,7 +500,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T326 | Integrate PRSV as a flowsheet property method; validate mixture flashes and caloric results. | T189 | todo (extend; audit existing implementation) |
+| T326 | Integrate PRSV as a flowsheet property method; validate mixture flashes and caloric results. | T189 | done (Claude; D403) |
 | T327 | Resolve PSRK mixture fugacity derivatives; validate independently before reopening. | T192, T110b | linked (existing task; do not duplicate) |
 | T328 | Complete Lee-Kesler-Plocker mixture EOS under the existing task; confirm flash and caloric limits. | T159H, T193; PR #275 | linked (existing task; do not duplicate) |
 | T329 | Implement BWRS mixture EOS with independently sourced coefficients and property/flash tests. | — | todo |

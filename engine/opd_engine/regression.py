@@ -32,7 +32,7 @@ from .diagrams import DiagramError, _issue, _subset
 from .models import BinaryParameter, Flowsheet, load
 
 _SCALE = 0.01  # expected relative error in P and absolute error in y
-_FITTED = {"NRTL": "nrtl_b", "WILSON": "wilson_b", "UNIQUAC": "uniquac_b", "PR": "kij", "SRK": "kij", "PCSAFT": "kij", "CPA": "kij",
+_FITTED = {"NRTL": "nrtl_b", "WILSON": "wilson_b", "UNIQUAC": "uniquac_b", "PR": "kij", "PRSV": "kij", "SRK": "kij", "PCSAFT": "kij", "CPA": "kij",
            "MARGULES": "margules_a", "VANLAAR": "vanlaar_a"}
 # Several starts, because activity models have more than one local minimum (K).
 _STARTS = {

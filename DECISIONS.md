@@ -1199,3 +1199,17 @@ Two results of Lee–Kesler–Plöcker are wrong and stay visible as known gaps 
 ## D700 — Coefficient of the D86 conversion from 90 to 100 % (Claude, Duet; T581)
 
 The module cites Riazi's Table 3.7 for constants in kelvin (the book was not opened for this check). Five of the six coefficients are those of the API method converted from °F, the last (0.1403) is not: 0.11798 for °F gives 0.1740. Two other sources (Fahim et al. 2010, Table 3.3; Jechura, Colorado School of Mines, with a worked example) have 0.11798, so 0.1740 is used. Only assays with points above 90 % change: their end point rises, by 20 K for a gasoline. Documents keep the cuts that were made before.
+
+## D740 — Heat capacity of hot gases (Claude, Duet; T621, T1320)
+
+The first choice of `thermo` for about 100 common gases is a polynomial from the reference equation of state. It ends between 300 and 825 K for most of them, and `thermo` goes on along its last slope. At 1000 K ethylene was 17 % too high, butadiene 27 %, acetylene 45 %, methane 3 %, benzene 4 %; heats of cracking, reforming and combustion and equilibrium constants followed. Above its last temperature the polynomial is now joined to TRC's or Shomate's equation, whichever is closer there, and for dimethyl ether to NASA's coefficients. Below the join nothing changes, and the enthalpy has no step.
+
+Results of hot flowsheets change: nine kept files are listed in `test_saved_files.CORRECTED`. Two comparisons with CHEMCAD became known gaps with their cause (`validation/hda-chemcad.case.json`, `validation/dme-reactor.case.json`); for the HDA reactor NASA's data confirm the new value within 0.2 %. The two tests that repeated these comparisons now compare with NASA's data; no limit was widened.
+
+## D741 — Polar parameters in Brokaw's equation (Claude, Duet; T622, T1324)
+
+`thermo` passes the molecular diameters (about 3.8 Å) where Brokaw's equation needs the dimensionless polar parameter δ, which is zero for non-polar gases. Mixtures came out too viscous: nitrogen with carbon dioxide 4 %, hydrogen with carbon dioxide 12 %. `adapters/transport.py` calls the equation itself with δ from dipole moment, boiling point and liquid volume. The result follows the values printed in NASA TN D-4496.
+
+## D742 — Critical point of a phase envelope (Claude, Duet; T638, T1322)
+
+The point where the dew and the bubble curve meet was read from a straight line between two traced points, up to 0.9 K and 1.2 % off. It is now a cubic with the slopes at both points; the critical conditions of Heidemann and Khalil, solved elsewhere in the engine, agree within 0.05 K.

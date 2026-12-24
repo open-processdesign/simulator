@@ -1937,3 +1937,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Next / blockers: No approval, local attack, mixtures or extrapolation. Confirm service conditions against the original source.
 
 ## 2026-12-24 · T311 · ChatGPT · Solubility by solvent and temperature
+- Added solubility_data_json for naphthalene in four solvents. Three tests passed including an experimental benzene solution check.
+- Next / blockers: Limited to the listed systems. No extrapolation or interpolation of discrete observations.

@@ -451,7 +451,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T308 | Emissions factors by region, year and system boundary. | – | done (engine; 2026-12-24) |
 | T309 | Binary diffusion measurements and correlations. | – | in progress (engine; first records) |
 | T310 | Mass transfer coefficients and validity ranges. | – | done (engine; 2026-12-24) |
-| T311 | Solid solubility data by solvent and temperature. | – | todo (ChatGPT) |
+1review (ChatGPT #283) |
 
 ### Validation, education and platform
 

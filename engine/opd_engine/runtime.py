@@ -966,3 +966,8 @@ def corrosion_json(request_json: str) -> str:
     from .corrosion import corrosion
 
     return json.dumps(corrosion(**json.loads(request_json)), allow_nan=False)
+
+def solubility_data_json(request_json: str) -> str:
+    from .solubility_data import solubility_data
+
+    return json.dumps(solubility_data(**json.loads(request_json)), allow_nan=False)

@@ -903,3 +903,5 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **T301 · 2026-12-24** Expose the source speed interval and keep the map solver extrapolation guard.
 
 **T266 · 2026-12-24** Use exact service matching. A missing record is unknown and never compatibility.
+
+**T311 · 2026-12-24** Distinguish individual measurements from evaluated regressions and expose CAS and source per series.

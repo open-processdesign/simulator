@@ -629,6 +629,24 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - `autodiff.py` is forward mode with sparse gradients: engineering equations have few variables each, and forward mode needs no graph. Every derivative can be checked against differences with `check`.
 - CasADi or JAX were not taken: neither runs in Pyodide without its own build.
 
+**D178 · 2026-12-24 · Bubbling-bed phase and weight balances (T225).**
+- Use the Kunii–Levenspiel exchange closure with caller-supplied bubble diameter and parallel bubble and emulsion plug flows. Use Ergun at the entered minimum voidage and isolated-sphere terminal velocity as the model ceiling.
+- Assume all solids are catalytic and confined to the emulsion. Report pressure drop from buoyant bed weight above the gas hydrostatic head.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D179 · 2026-12-24 · Trickle-bed transfer and catalyst wetting (T226).**
+- Use constant phase flows with dilute Henry-law transfer and an effective first-order surface sink. Wetting scales the liquid-solid coefficient and catalyst rate. Effectiveness scales only the catalyst rate.
+- Report local series resistance shares on the liquid concentration basis. The flowing liquid may carry reactant between axial positions.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D180 · 2026-12-24 · Constant molar overflow and liquid reaction (T227).**
+- Use a total condenser, partial reboiler, one saturated-liquid feed, fixed relative volatilities and one isomolar reaction. Use ideal-liquid activities for chemical equilibrium and engine concentration-based rate laws for kinetic stages.
+- Solve the stage component and reaction conditions together and verify component closure before reporting a profile.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D244 · 2026-12-24 · Loops and design targets as one system (T286A, T289).** A Simultaneous solution tool in the studies group (`simultaneous.py`).
 - The unknowns are the tear streams and the adjusted inputs, not every stream. With every stream unknown, trial points held saturated vapours that were slightly wet, which gas machines refuse, and the system was slower. The unit models are the ones of the normal run.
 - On the HDA loop, one target took 3.4 s against 11.8 s nested, two targets 4.3 s against 13.1 s, with the same inputs found. Without targets the normal run is about as fast, so it stays the default solver.

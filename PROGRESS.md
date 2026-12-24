@@ -1295,6 +1295,24 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - PR: agent/T202-T203-compressor-maps.
 - Next / blockers: the compressor units of the flowsheet do not read a map yet; reference maps are T301.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T225
+
+- Done: Added the isothermal bubbling fluidised-bed model with Ergun minimum fluidisation, a terminal velocity ceiling, bubble-to-emulsion exchange, first-order conversion and pressure drop from buoyant bed weight (D178).
+- Tests: 7 passed with the requested interpreter. Covered the hand calculation, exchange and rate limits, pressure drop, invalid inputs and strict JSON.
+- Next / blockers: Flowsheet integration is outside this task.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T226
+
+- Done: Added the gas and liquid plug-flow balances for co-current trickle flow with film transfer, catalyst wetting and effectiveness, resistance shares and a reactant balance (D179).
+- Tests: 8 passed with the requested interpreter. Covered the hand calculation, transfer and wetting limits, the reactant balance, invalid inputs and strict JSON.
+- Next / blockers: Flowsheet integration is outside this task.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T227
+
+- Done: Added constant-molar-overflow reactive distillation with caller-supplied relative volatilities, liquid equilibrium or kinetics, and stage and overall component balances (D180).
+- Tests: 11 passed with the requested interpreter. Covered the ordinary and reactive hand calculations, every stage balance, reaction and phase equilibrium, infeasibility, invalid inputs and strict JSON.
+- Next / blockers: Flowsheet integration and an energy balance are outside this implementation.
+
 ## 2026-12-24 — Claude — T321
 
 - Done: `plant_data.py` and the Plant data tool: time stamps with offsets, tag mapping with plant units, time-weighted averages, bad readings, gaps, drift, and the comparison with the last run (D241).

@@ -25,7 +25,7 @@ Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değerin
 **Çözünmüş gazlar.** NRTL veya Wilson ile, sıvıda yalnızca çözünen gazları işaretleyin; bunlar Henry yasasına uyar. Sudaki sabitler veritabanından gelir.
 
 ## 3. Akış şeması
-- Paletten üniteleri sürükleyin (veya tıklayın). Akım için bir **çıkışı (sağ)** bir **girişe (sol)** bağlayın.
+- Paletten üniteleri sürükleyin (veya tıklayın). Akım için bir **çıkışı (sağ)** bir **girişe (sol)** bağlayın. Borular ekipmanın ve adların çevresinden kendiliğinden dolaşır; ünite taşınırken de böyledir.
 - Üniteye tıklayınca ayarları sağda **Özellikler** altında görünür; boş bir yere tıklayınca ünite paleti geri gelir. Üniteye veya akıma **çift tıklayınca** ayarları bir pencerede açılır; pencere o ekipmanın özel ayarlarıyla başlar. Üniteye, akıma veya boş şemaya **sağ tıklayınca** menü açılır: ayarlar, sonuçlar, ekipman türü, ünite ekle, kopyala, çoğalt, sil.
 - Üstteki **Nasıl tanımlanır** kutusu üniteyi hangi girdilerin tanımladığını söyler; açınca tipik değerler, sık yapılan hatalar ve ders kitabı kaynakları görünür. Beslemeye tıklayıp sıcaklık (veya buhar kesri), basınç, debi ve bileşim girin.
 - Paletteki kutunun küçük oku ünitenin ekipman türlerini listeler (örneğin santrifüj, dişli veya pistonlu pompa). Yan paneldeki **Ekipman çizimi**, yerleştirilmiş bir ünitenin türünü ve rengini değiştirir. **Görünüm** sekmesindeki **Semboller** tüm ekipmanın çizim stilini ve renklerini ayarlar. Bu seçimler yalnızca çizimi değiştirir, hesabı değiştirmez.

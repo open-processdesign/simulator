@@ -770,6 +770,19 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 24 Dec 2026)
 
+**D196 · 2026-12-24 · Reversible esterification kinetics by catalyst mass (T297, T220).** The pilot uses Banchero and Gozzelino's Amberlyst-15 fit for lauric acid and methanol. Both directions retain their catalyst mass basis. The catalog records unreported bounds as null and withholds reactor export outside the published temperature interval.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D197 · 2026-12-24 · Fouling resistance at measured conditions (T304).** The first entry is Peng, Xu and Liang's untreated control, at its reported inlet temperature and calculated clean-bore velocity. The procedure and uncertainty analysis both give the flow rate in cubic metres per hour, which takes precedence over the unit printed in Table 1. The measurement is returned at off-condition queries for reference, with a warning and no applicable SI value.
+
+**D193 · 2026-12-24 · Aqueous electrolyte NRTL reference and mixing (T197).**
+- Use charge-weighted local cells and zero salt–salt energies. Average water-cell pair contributions by both charge fractions and ion cells by the counterion charge fractions. Subtract the first-order local contribution along each fixed-composition dilution path, then differentiate the entire excess Gibbs energy to preserve Gibbs–Duhem along changing salt ratios.
+- Supply water-pair defaults from Chen and Evans (1986), Table 1, only at 298.15 K. The caller supplies every other water-pair interaction at the requested temperature. The mixed-salt convention has no independent calibration yet.
+- Use water alone and fully dissociated salts. The existing equilibrium solver constructs Pitzer internally, so reactive speciation stays outside this module.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D180 · 2026-12-24 · Constant molar overflow and liquid reaction (T227).**
 - Use a total condenser, partial reboiler, one saturated-liquid feed, fixed relative volatilities and one isomolar reaction. Use ideal-liquid activities for chemical equilibrium and engine concentration-based rate laws for kinetic stages.
 - Solve the stage component and reaction conditions together and verify component closure before reporting a profile.
@@ -786,6 +799,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D187 · 2026-12-24 · Pressure basis and row identity (T284).** Schedule design pressure uses absolute Pa for direct comparison with the solved stream pressure. A node and part identify one selection, with later entries for that pair flagged as duplicates.
 
+**D191 · 2026-12-24 · Sherwood correlation applicability (T310).**
+- Evaluation warns for each exceeded bound. Comparison returns applicable correlations and reports exclusions within the chosen geometry.
+- The fully turbulent plate equation assumes turbulence from the leading edge. The packed-bed particle diameter check uses the range of the source data.
+
 — proposed (ChatGPT, 24 Dec 2026)
 
 **D245 · 2026-12-24 · Live plots of the dynamic flowsheet (T239).** The curves grow while the response is calculated, with the step reached.
@@ -793,6 +810,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The worker passes these on as `partial` messages of the same request. Any other calculation can use them; only the dynamic flowsheet does so far.
 - The time axis shows the whole duration from the start. Tables, measures and the CSV export wait for the final answer.
 - There is no stop button: the worker cannot take a message while Python runs, and shared memory would need cross-origin isolation headers that GitHub Pages does not send.
+
+**D190 · 2026-12-24 · Emission factor vintages and boundaries (T308).**
+- Use the edition year for EPA stationary combustion defaults, which lack a single observation year. Use the 2023 data year for eGRID and DESNZ electricity.
+- Preserve published units alongside kg/J and keep published DESNZ AR5 totals. Additional CO2e calculations require caller-supplied weights and a named assessment report.
+
+— proposed (ChatGPT, 24 Dec 2026)
 
 **D246 · 2026-12-24 · Electrolyte benchmarks (T315C, first part).** Mean activity and osmotic coefficients of NaCl, KCl and HCl at 25 °C against the evaluated tables of Hamer and Wu (1972), at 0.1 to 6 mol/kg.
 - The tables are published by NIST and free to read; the values were taken from there. The tolerance is 1 %, and the largest deviation is 0.55 % (NaCl at 6 mol/kg).

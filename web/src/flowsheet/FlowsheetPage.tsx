@@ -27,7 +27,8 @@ import { setCanvas, useCanvas, type CanvasActions } from "@/state/canvas";
 import { useCompact, usePhone } from "@/lib/useCompact";
 import { SettingsWindow } from "./SettingsWindow";
 import { symbolDef, symbolKey } from "./icons";
-import { StreamEdge, type StreamEdgeType } from "./StreamEdge";
+import { boxesOf, type Box } from "./route";
+import { Obstacles, StreamEdge, type StreamEdgeType } from "./StreamEdge";
 import { TitleBlock } from "./TitleBlock";
 import { goalFor } from "@/goals/goals";
 import { GoalGallery } from "@/goals/DesignGoals";
@@ -193,6 +194,10 @@ function FlowsheetEditor() {
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `units` is rebuilt on each render; its set decides
   }, [doc, issues, results, selection, group, overlays, units.set, lang]);
+
+  // Pipes go around the equipment (T274); a new list only when something moved or changed its drawing.
+  const spaces = JSON.stringify(nodes.flatMap((n) => boxesOf({ id: n.id, type: n.data.unitType, label: n.data.label }, n.data.symbol, n.position)));
+  const obstacles = useMemo(() => JSON.parse(spaces) as Box[], [spaces]);
 
   // ---- P&ID mode (T271): instruments are nodes of their own; pipes draw their valves and measuring points ----
   const place = (id: string) => doc.layout?.[id] ?? defaultPosition(doc.units.findIndex((u) => u.id === id));
@@ -570,6 +575,7 @@ function FlowsheetEditor() {
           if (tag) streamMenu(e, tag);
         }}
       >
+        <Obstacles.Provider value={obstacles}>
         <ReactFlow<AnyNode, StreamEdgeType>
           nodes={pidMode ? [...nodes, ...marks] : nodes}
           edges={pidEdges}
@@ -625,6 +631,7 @@ function FlowsheetEditor() {
           </ViewportPortal>}
           {map && !empty && <MiniMap pannable zoomable ariaLabel={t("studio.map")} nodeColor="var(--opd-accent)" />}
         </ReactFlow>
+        </Obstacles.Provider>
         {!empty && !phone && <TitleBlock solved={!!results} pid={pidMode} />}
         {empty && (
           <div className="absolute inset-x-0 top-0 bottom-0 overflow-auto pt-[6%] pb-12 mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted">

@@ -1,25 +1,34 @@
-import { memo } from "react";
-import { BaseEdge, EdgeLabelRenderer, Position, getSmoothStepPath, useViewport, type Edge, type EdgeProps } from "@xyflow/react";
+import { createContext, memo, useContext, useMemo } from "react";
+import { BaseEdge, EdgeLabelRenderer, useViewport, type Edge, type EdgeProps } from "@xyflow/react";
 import { cn } from "@/lib/utils";
 import { PipeItems, type PipePid } from "@/pid/PipeItems";
+import { pathOf, routePipe, type Box } from "./route";
 
 export type StreamEdgeData = { values: string[]; onSelect: () => void; onOpen: () => void; pid?: PipePid };
 export type StreamEdgeType = Edge<StreamEdgeData, "stream">;
+
+/** Where the equipment is now, also while a unit is dragged. */
+export const Obstacles = createContext<Box[]>([]);
 
 /** Tags grow against the zoom, so a large flowsheet that is zoomed out can still be read. */
 export const tagScale = (zoom: number) => Math.min(1.5, Math.max(1, 0.85 / zoom));
 
 /** A stream: pipe, number in a square tag, and the values chosen in the command bar (T164). */
-function StreamEdgeView({ id, data, selected, style, markerEnd, ...ends }: EdgeProps<StreamEdgeType>) {
+function StreamEdgeView({ id, data, selected, style, markerEnd, sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition }: EdgeProps<StreamEdgeType>) {
   const scale = tagScale(useViewport().zoom);
-  const [path, x, y] = getSmoothStepPath({ ...ends, borderRadius: 3 });
-  // The middle of an elbow pipe is its vertical run: the values go beside it, not on it.
-  const vertical = ends.sourcePosition === Position.Right && ends.targetPosition === Position.Left
-    && ends.targetX - ends.sourceX > 40 && Math.abs(ends.targetY - ends.sourceY) > 40;
+  const boxes = useContext(Obstacles);
+  const { points, label: { x, y } } = useMemo(
+    () => routePipe({ x: sourceX, y: sourceY, position: sourcePosition }, { x: targetX, y: targetY, position: targetPosition }, boxes),
+    [sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, boxes]);
+  // On a vertical run the values go beside the pipe, not on it.
+  const vertical = points.slice(1).some((b, k) => {
+    const a = points[k];
+    return a.x === b.x && Math.abs(x - a.x) < 1 && Math.abs(b.y - a.y) > 40 && y > Math.min(a.y, b.y) && y < Math.max(a.y, b.y);
+  });
   return (
     <>
-      <BaseEdge id={id} path={path} style={style} markerEnd={markerEnd} />
-      {data?.pid && <PipeItems path={getSmoothStepPath({ ...ends, borderRadius: 0 })[0]} label={{ x, y }} pid={data.pid} />}
+      <BaseEdge id={id} path={pathOf(points, 3)} style={style} markerEnd={markerEnd} />
+      {data?.pid && <PipeItems path={pathOf(points)} label={{ x, y }} pid={data.pid} />}
       <EdgeLabelRenderer>
         <div className="nodrag nopan pointer-events-auto absolute cursor-pointer"
           style={{ transform: `translate(${x}px, ${y}px) scale(${scale})`, zIndex: selected ? 2 : 1 }} onClick={data?.onSelect} onDoubleClick={data?.onOpen}

@@ -25,7 +25,7 @@ The table shows the binary parameters and where they come from (database, your v
 **Dissolved gases.** With NRTL or Wilson, tick the gases that only dissolve in the liquid; they then follow Henry's law. Constants in water come from the database.
 
 ## 3. Flowsheet
-- Drag units from the palette (or click them). Connect an **outlet (right)** to an **inlet (left)** to make a stream.
+- Drag units from the palette (or click them). Connect an **outlet (right)** to an **inlet (left)** to make a stream. Pipes go around equipment and its names by themselves, also while you move a unit.
 - Click a unit to set it up under **Properties** on the right; click an empty spot to get the unit palette back. **Double click** a unit or stream to open its settings in a window; it opens on the settings only that equipment has. **Right click** a unit, a stream or the empty flowsheet for a menu: settings, results, equipment type, add a unit, copy, duplicate, delete.
 - In the properties, **How to specify it** at the top says which inputs define the unit; unfold it for typical values, common mistakes and textbook sources. Click a feed to enter temperature (or vapour fraction), pressure, flow and composition.
 - The small arrow on a palette tile lists the equipment types of a unit (for example centrifugal, gear or piston pump). **Equipment drawing** in the side panel changes the type or the colour of a placed unit. **Symbols** on the **View** tab sets the drawing style and the colours of all equipment. These choices change the drawing only, not the calculation.

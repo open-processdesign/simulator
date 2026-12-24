@@ -34,6 +34,6 @@ export default defineConfig(({ mode }) => ({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     css: false,
-    exclude: ["**/node_modules/**", "**/dist/**", ...(process.env.PYODIDE_DIST ? [] : ["**/*.spike.test.ts"])],
+    exclude: ["e2e/**", "**/node_modules/**", "**/dist/**", ...(process.env.PYODIDE_DIST ? [] : ["**/*.spike.test.ts"])],
   },
 }));

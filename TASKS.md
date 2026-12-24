@@ -1331,7 +1331,7 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | ID | Scope | Related work | Status |
 |---|---|---|---|
 | T1016 | **Work split.** Record who does what, the exception to the lock rule, and the tasks below. | – | done (Claude, D400) |
-| T1017 | **End-to-end tests in a browser.** Open the built site with the real engine: load an example, run it, read the stream table, edit and run again, save and reopen a file, both languages. Runs on every pull request. | – | todo |
+| T1017 | **End-to-end tests in a browser.** Open the built site with the real engine: load an example, run it, read the stream table, edit and run again, save and reopen a file, both languages. Runs on every pull request. | – | done (Claude, D401) |
 | T1018 | **Same tests in Firefox and WebKit** (Safari), on a schedule, so that a browser difference is seen. | T1017 | todo |
 | T1019 | **Crash screen.** Today an error in one view leaves an empty page. Catch it, keep the flowsheet, offer to save it and to reload. | – | todo |
 | T1020 | **"Report a wrong result".** Opens a prepared GitHub issue with the unit, the value and the versions. The user sees the text and decides whether the flowsheet is included; nothing is sent by itself. Adds issue templates. | – | todo |
@@ -1346,3 +1346,4 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1029 | **File compatibility.** The format is fixed at version 0.1. Keep a set of saved files from every release and test that each still opens and gives the same result; define how a version step is migrated. | – | todo |
 | T1030 | **Dependency and licence check.** Known vulnerabilities and licences of npm and Python packages, reported on a schedule. | – | todo |
 | T1031 | **Worked course problems.** Complete exercises with a hand solution beside the program's steps, one per main topic (balances, flash, distillation, exchanger, reactor, piping). Openly licensed or own problems only. | T1021 | todo |
+| T1032 | **Harden the data modules of #274–#283.** Methane hydrate and solubility answer with `ok` and `issues` instead of an exception; tests that notice a changed constant; an openly readable source for the packing table (it cites a Scribd upload); examples in `docs/engine-requests.md`. | T195, T299, T311 | todo |

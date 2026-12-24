@@ -1962,3 +1962,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: open pull requests #271 and #274–#285 reviewed, joined with `main` and merged; the engine parts by ChatGPT are marked done with "screen open". Work split and tasks T1017–T1031 recorded.
 - checked while reviewing: coefficients of Lee–Kesler–Plöcker against the teqp source, the Hayden–O'Connell equations by hand, the brine and solids balances.
 - next: T1017 (browser tests), then T1019, T1020, then the distillation, thermodynamics and solver ranges, coursework subjects first.
+
+## 2026-12-24 · T1017 · Claude
+- done: six browser tests with the real engine (column with save and reopen, recycle plant, second run after a change, all views in English and Turkish, phone width) and `browser.yml`; engine tests in parallel in CI.
+- checked: all six passed locally in Chrome.
+- found by another session: weak tests and one weak source in the data modules of #274–#283, now T1032.
+- next: thermodynamic models T326–T345.

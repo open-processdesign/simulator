@@ -920,3 +920,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **D400 · 2026-12-24 · Two Claude sessions share the backlog by subject (T1016).** The maintainer asked for Project Claude and Claude Duet to work at the same time, without GPT agents, and approved merging and publishing in advance. The lock and one-task rules of `AGENTS.md` hold inside each session's range only; the ranges are in `docs/WORK_SPLIT.md`. — accepted
 - By subject and not by layer (engine or interface), so that each session finishes a calculation with its screen and its case, and nobody waits.
 - Task and decision numbers are given out in blocks, because parallel branches cannot see each other's.
+
+**D401 · 2026-12-24 · Browser tests use the built site, the public engine files and an installed-browser option (T1017).** Playwright (Apache-2.0) opens the production build, so a missing file, a broken worker or an error in a view is found before the merge. Only Chrome runs on pull requests; other browsers follow in T1018. — accepted
+- Python comes from the same CDN as on the site. One retry covers a network fault; a wrong number fails twice.
+- The numbers are checked by balances and by comparing a run with its reopened file, not by stored values: exact results belong to the engine tests.
+- The engine tests run on all cores in CI (`pytest-xdist`), because two sessions wait for them.

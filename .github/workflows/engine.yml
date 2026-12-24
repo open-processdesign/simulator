@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev,reference]"
-      - run: pytest -q
+      - run: pytest -q -n auto
       # The checks agents use before they merge (D220).
       - run: pytest -q ../.claude/skills/ship-to-site
       # Validation Center (T315): the limits are enforced by the tests above; this publishes the errors.

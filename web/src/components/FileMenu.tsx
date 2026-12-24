@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
-import { useDocuments } from "@/state/Documents";
+import { OPEN_TYPES, useDocuments } from "@/state/Documents";
 import { EXAMPLES } from "@/examples";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
@@ -121,7 +121,7 @@ export function FileMenu() {
         </div>
       )}
       {sharing && <SharePanel onClose={() => setSharing(false)} />}
-      <input ref={fileInput} multiple={!!documents} type="file" accept=".json,application/json" className="hidden" aria-label={t("file.open")} onChange={onFile} />
+      <input ref={fileInput} multiple={!!documents} type="file" accept={documents ? OPEN_TYPES : ".json,application/json"} className="hidden" aria-label={t("file.open")} onChange={onFile} />
       {error && (
         <p role="alert" className="absolute left-0 top-9 z-50 w-72 rounded-md border border-error bg-surface p-2 text-xs text-error">
           {error}

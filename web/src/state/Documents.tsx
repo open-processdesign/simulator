@@ -1,5 +1,6 @@
+import type { DwsimResult } from "@/dwsim/read";
 import { setCanvas } from "./canvas";
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { FilePlus2, Files, FolderOpen, X, Lock, RotateCcw, Check, Loader2, AlertCircle } from "lucide-react";
 import { ExampleLibrary } from "@/components/ExampleLibrary";
@@ -51,6 +52,12 @@ interface Desk {
   notice: string;
   dismiss: () => void;
 }
+/** Files the program opens as a process: its own, and flowsheets saved by DWSIM (T1026). */
+export const OPEN_TYPES = ".json,application/json,.dwxmz,.dwxml";
+const DWSIM_FILE = /\.dwxm[lz]$/i;
+interface Converted { file: string; result: DwsimResult }
+const DwsimSummary = lazy(() => import("@/dwsim/DwsimSummary").then(m => ({ default: m.DwsimSummary })));
+
 const Context = createContext<Desk | null>(null);
 export const useDocuments = () => useContext(Context);
 
@@ -73,6 +80,7 @@ export function Documents({ children }: { children: ReactNode }) {
   const [last, setLast] = useState<Flowsheet | null>(null);
   const [storageError, setStorageError] = useState(false);
   const [notice, setNotice] = useState("");
+  const [converted, setConverted] = useState<Converted[]>([]);
   const views = useRef(new Map<string, Step>());
   const active = useRef(book.active);
   const update = useCallback((item: Sheet) => {
@@ -143,14 +151,24 @@ export function Documents({ children }: { children: ReactNode }) {
   const importFiles = async (files: File[]) => {
     const docs: Flowsheet[] = [];
     const errors: string[] = [];
+    const converted: Converted[] = [];
     for (const file of files) {
       try {
+        if (DWSIM_FILE.test(file.name)) {
+          // Its reader is loaded only for such a file.
+          const { readDwsim } = await import("@/dwsim/read");
+          const result = await readDwsim(new Uint8Array(await file.arrayBuffer()), file.name).catch(() => null);
+          if (result) { docs.push(result.doc); converted.push({ file: file.name, result }); }
+          else errors.push(t("file.error_dwsim", { file: file.name }));
+          continue;
+        }
         const parsed = parseDocuments(await file.text());
         if (parsed.ok) docs.push(...parsed.docs);
         else errors.push(t(`file.error_${parsed.reason}`, { file: file.name }));
       } catch { errors.push(t("documents.readError", { file: file.name })); }
     }
     open(docs);
+    setConverted(converted);
     setNotice(errors.join(" · "));
   };
   return <Context.Provider value={{ book, open, activate, close, importFiles, notice, storageError, dismiss: () => setNotice(""),
@@ -160,6 +178,9 @@ export function Documents({ children }: { children: ReactNode }) {
         <Session id={s.id} visible={book.active === s.id} update={update}>{children}</Session>
       </SelectionProvider></RunProvider>
     </FlowsheetProvider>)}
+    {converted[0] && <Suspense fallback={null}>
+      <DwsimSummary key={converted[0].file + converted.length} {...converted[0]} onClose={() => setConverted(c => c.slice(1))} />
+    </Suspense>}
   </Context.Provider>;
 }
 
@@ -213,7 +234,7 @@ export function DocumentTabs() {
       <button aria-label={t("documents.import")} title={t("documents.import")} onClick={() => picker.current?.click()}><FolderOpen size={16} /></button>
       <ExampleLibrary open={open} />
       {reopen && <button aria-label={t("documents.reopen")} title={t("documents.reopen")} onClick={reopen}><RotateCcw size={15} /></button>}
-      <input ref={picker} type="file" hidden multiple accept=".json,application/json" onChange={e => {
+      <input ref={picker} type="file" hidden multiple accept={OPEN_TYPES} onChange={e => {
         void importFiles(Array.from(e.target.files ?? [])); e.target.value = "";
       }} />
     </div>

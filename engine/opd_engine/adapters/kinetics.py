@@ -206,6 +206,25 @@ def eley_rideal(request: dict[str, Any]) -> dict[str, Any]:
     return {"ok": False, "issues": [asdict(issue)]}
 
 
+# Mole fraction at which a species whose concentration is not in the rate stops the reaction that uses it.
+_EXHAUSTED = 1e-9
+
+
+def _stop_when_exhausted(law: RateLaw, r: float, z: list[float]) -> float:
+    """A zero-order step runs at full speed until its reactant is gone, and then stops.
+
+    The rate itself does not know that, and would go on making products from nothing. Reactants that are in
+    the rate need no help: it falls to zero with them."""
+    consumed = -1.0 if r > 0 else 1.0
+    orders = law.orders if r > 0 else (law.reverse[2] if law.reverse is not None else None)
+    if orders is None:
+        return r
+    for zi, nu, n in zip(z, law.stoichiometry, orders):
+        if nu * consumed > 0 and n == 0:
+            r *= max(zi, 0.0) / (max(zi, 0.0) + _EXHAUSTED)
+    return r
+
+
 def rates(laws: list[RateLaw], T: float, P: float, z: list[float], Vm: float, density: float = 1.0) -> list[float]:
     """Rates per m³ of reactor; `density` is the catalyst mass per m³ for laws per catalyst mass."""
     conc = [zi / Vm for zi in z]
@@ -224,6 +243,7 @@ def rates(laws: list[RateLaw], T: float, P: float, z: list[float], Vm: float, de
             r -= _term(law.reverse[0], law.reverse[1], T, values, law.reverse[2])
         if law.adsorption:
             r /= _adsorption_factor(law, T, values)
+        r = _stop_when_exhausted(law, r, z)
         out.append(r * density if law.per_mass else r)
     return out
 

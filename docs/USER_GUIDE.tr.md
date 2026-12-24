@@ -164,6 +164,8 @@ Sağ üstte birim seti (SI, Metrik, İngiliz) ve dil (English, Türkçe) seçili
 
 **Dosya → Excel ya da CSV'den beslemeler…** beslemeleri bir tablodan doldurur: her satırda ya da her sütunda bir besleme, adlarda birimler (`Sıcaklık [°C]`, `Molar debi [kmol/h]`) ve mol ya da kütle kesri, yüzde veya debi olarak bileşenler. Excel'den kopyalanan hücreler de yapıştırılabilir. Önizleme eski ve yeni değerleri gösterir; **Uygula** denmeden hiçbir şey değişmez ve tek geri alma ile eski hâline döner. Formüller, Excel'in kaydettiği değerleriyle okunur.
 
+**DWSIM dosyaları** (`.dwxmz`, `.dwxml`) **Dosya → Aç…** ile ya da proses sekmelerinin üzerine bırakılarak açılır. Bileşenler, özellik yöntemi, akımlar, geri döngüler, yaygın üniteler ve ayarları, tepkimeler ve çizim gelir. Bir pencere neyi kontrol edeceğinizi listeler: DWSIM'in kayıtlı sonuçlarından alınan ayarlar, karşılığı olmayan üniteler (ürünleri kayıtlı değerlerle besleme olur) ve alınmayan kontrolörler. Bileşen verileri bu programdan gelir; bu yüzden sonuçlar DWSIM'inkinden farklı olabilir.
+
 **Dosya → Yanlış sonuç bildir…** projenin herkese açık GitHub sayfası için değer ve sürümlerle bir bildirim hazırlar. Metnin tamamını görür ve GitHub'da kendiniz gönderirsiniz; akış şeması yalnızca siz işaretlerseniz eklenir.
 
 **Dosya → Linkle paylaş…** prosesin tamamını bir linke koyar; hesap gerekmez, hiçbir şey yüklenmez. *Salt okunur* (alan kişi inceleyip çalıştırabilir) veya *Düzenlenebilir kopya* seçin. Sonuçlar linkte yoktur; alan kişi Çalıştır'a basar. Salt okunur link açılınca kendi taslağınız korunur; **Düzenlenebilir kopya yap** paylaşılan prosesi taslağınız yapar. Çok büyük proseslerin linki uzun olur: bunun yerine dosyayı gönderin.

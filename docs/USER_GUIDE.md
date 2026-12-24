@@ -164,6 +164,8 @@ On your first visit, a short tour offers to walk you through a flash-drum exampl
 
 **File → Feeds from Excel or CSV…** fills the feeds from a table: one feed per row or per column, with units in the names (`Temperature [°C]`, `Molar flow [kmol/h]`) and the components as mole or mass fractions, per cent, or flows. You can also paste cells copied from Excel. A preview shows the old and the new values; nothing changes before **Apply**, and one undo takes it back. Formulas are read as the values Excel saved.
 
+**DWSIM files** (`.dwxmz`, `.dwxml`) open with **File → Open…** or by dropping them on the process tabs. Components, property method, streams, recycles, the common units with their settings, reactions and the drawing come over. A window lists what to check: settings taken from DWSIM's saved results, units without a counterpart (their products become feeds with the saved values), and controllers left out. Component data come from this program, so results can differ from DWSIM's.
+
 **File → Report a wrong result…** prepares a report for the project's public GitHub page with the value and the versions. You see the whole text and submit it on GitHub yourself; the flowsheet is added only if you tick it.
 
 **File → Share by link…** puts the whole process into a link, with no account and nothing uploaded. Choose *Read-only* (the receiver can look and run it) or *Editable copy*. Results are not in the link; the receiver presses Run. Opening a read-only link keeps your own draft; **Make an editable copy** lets you change the shared process in its tab. Very large processes make long links: send the file instead.

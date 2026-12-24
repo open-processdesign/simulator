@@ -311,7 +311,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T209 | Plate heat exchanger sizing and pressure loss. | – | done (Claude; D151) |
 | T210 | Bring the air cooler of the Analysis view into the flowsheet as a unit. | T159D | done |
 | T211 | Detailed tray geometry. Flooding, weeping, pressure drop and downcomer backup exist (T156). | T156 | done (Claude; D157) |
-| T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | done (engine; ChatGPT, #279; screen open) |
+| T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | blocked: the table was removed (T1041, D404); entering the constants by hand still works |
 | T213 | Rate-based distillation and absorption. | T159J2 | linked |
 | T214 | Agitator power and motor sizing. | – | done (ChatGPT, Claude; engine and screen, 2026-12-24) |
 | T215 | Vacuum systems and ejector performance. Steam jet ejectors left out: they need vendor or HEI performance data. | – | done (Claude; D211) |
@@ -439,7 +439,7 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T297 | Reaction kinetics including Arrhenius parameters, rate basis and reaction orders. | – | in progress (engine; first records) |
 | T298 | Catalyst properties and provenance. | – | done (engine; 2026-12-24) |
-| T299 | Packing area, void fraction and packing factors. | – | done (engine; ChatGPT, #278; screen open) |
+| T299 | Packing area, void fraction and packing factors. | – | blocked: the Stichlmair constants had only an uploaded book page as source, so the table was removed (D404); needs a source that can be opened |
 | T300 | Pump head, efficiency and NPSH data. | – | done (engine; ChatGPT, #280; screen open) |
 | T301 | Compressor maps and operating envelopes. | – | done (engine; ChatGPT, #281; screen open) |
 | T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
@@ -474,8 +474,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | T323 | Data library: screen for the data modules with sources (kinetics, catalysts, fouling, steels, purchase costs, emission factors, tray dimensions, gas diffusion). | T297–T312 | done |
 | T324 | Screens for the single equations: film mass transfer coefficients, sieve tray equations, and electrolyte NRTL beside Pitzer. | T323 | done |
 | T1040 | **Skills for calculations.** `add-calculation`, `validate-calculation` and `stress-flowsheet`, each with a tested script. | – | done (Claude; D450) |
-| T1041 | `hda-benzene-plant-template` does not solve for some orders of its units (reversed list, and 5 of 12 random orders): `column_empty_feed` at T-101. Found by `stress.py`; the cause is not yet known. | T1040 | todo |
-| T1042 | `invalid_spec`, raised in `electrolytes.py`, has no text in `web/locales/`. Found by `check.py`. | T1040 | todo |
+| T1041 | `hda-benzene-plant-template` does not solve for some orders of its units (reversed list, and 5 of 12 random orders): `column_empty_feed` at T-101. Found by `stress.py`; Cause: the tear stream could be the one that brings a feed in. | T1040 | done (Claude; D404) |
+| T1042 | `invalid_spec`, raised in `electrolytes.py`, has no text in `web/locales/`. Found by `check.py`. | T1040 | done (Claude; the existing text `invalid_option` is used) |
 
 ## Closed without implementation
 

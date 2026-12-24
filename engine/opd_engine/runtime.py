@@ -957,12 +957,6 @@ def methane_hydrate_json(request_json: str) -> str:
     return json.dumps(methane_water(**json.loads(request_json)), allow_nan=False)
 
 
-def packings_json() -> str:
-    from .packing_data import packings
-
-    return json.dumps(packings(), allow_nan=False)
-
-
 def pump_catalog_json() -> str:
     from .pumps import pump_catalog
 

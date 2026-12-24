@@ -336,7 +336,7 @@ def electrolytes(request: dict[str, Any]) -> dict[str, Any]:
     try:
         kind = request.get("type")
         if kind not in _TYPES:
-            raise DiagramError("invalid_spec", target="type", spec="type")
+            raise DiagramError("invalid_option", target="electrolytes", option="type")
         T = _temperature(request, "temperature")
         P = _number(request, "pressure") if request.get("pressure") is not None else 101325.0
         substances = []

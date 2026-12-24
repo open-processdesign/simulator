@@ -187,18 +187,3 @@ def test_layout_values_come_with_the_tray_answer(solved):
     assert v["flow_path_length"]["value"] == pytest.approx(2.4 - 2 * v["downcomer_width"]["value"])
     assert v["hole_count"]["value"] > 1000 and v["downcomer_residence"]["unit"] == "s"
     assert "column_area" not in ask(solved, **{k: v for k, v in PACKING.items() if k != "unit"})["values"]
-
-
-def test_catalog_matches_manual(solved):
-    from opd_engine.packing_data import packing_record
-    manual = ask(solved, internals="packing", **packing_record("intalox-25")["settings"])
-    selected = ask(solved, packing_id="intalox-25")
-    assert selected["columns"] == manual["columns"]
-    assert selected["settings"] == manual["settings"]
-
-
-@pytest.mark.parametrize("options", [{"packing_id": "missing"},
-                                    {"packing_id": "pall-35", "c1": 5},
-                                    {"packing_id": "pall-35", "internals": "trays"}])
-def test_catalog_rejects_conflicts(solved, options):
-    assert "invalid_option" in codes(hydraulics(solved, {"unit": "T-1", **options}))

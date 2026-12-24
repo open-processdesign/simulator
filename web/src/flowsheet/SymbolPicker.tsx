@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import type { Unit } from "@/opd/types";
@@ -5,8 +6,9 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useWorkspace } from "@/state/workspace";
 import { ColorField } from "./SymbolMenu";
 import { UnitSymbol, mainFamily, subtypesOf } from "./icons";
+import { pictureOf } from "./pictures";
 
-const currentSubtype = (unit: Unit, chosen?: string) => {
+export const currentSubtype = (unit: Unit, chosen?: string) => {
   const subtypes = subtypesOf(unit.type);
   return chosen && subtypes.includes(chosen) ? chosen : subtypes[0];
 };
@@ -27,21 +29,33 @@ export function SymbolPicker({ unit }: { unit: Unit }) {
   );
 }
 
-/** Which equipment is drawn for a unit, and in which colour (D067). Drawing only: no result changes. */
+/** Which equipment is drawn for a unit, and in which colour (D067), with a picture of the real one
+ * (T168); pointing at a choice shows its picture. Drawing only: no result changes. */
 export function SymbolChoice({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
   const { colors } = useWorkspace();
+  const [pointed, setPointed] = useState<string | null>(null);
   const subtypes = subtypesOf(unit.type);
   if (subtypes.length === 0) return null;
   const look = doc.layout?.[unit.id];
   const current = currentSubtype(unit, look?.symbol);
   const family = mainFamily(unit.type);
+  const shown = pointed ?? current;
+  const picture = pictureOf(unit.type, shown);
+  const name = t(`symbols.${unit.type}.${shown}`);
   return (
     <div className="flex flex-col gap-2 p-2">
+      {picture && (
+        <figure className="m-0 flex flex-col items-center gap-1">
+          <img src={picture} alt={t("symbols.picture", { name })} width={480} height={480} decoding="async" className="h-52 w-full object-contain" />
+          <figcaption className="text-center text-xs text-muted"><b className="font-medium text-text">{name}</b><br />{t("symbols.picture_note")}</figcaption>
+        </figure>
+      )}
       <div role="radiogroup" aria-label={t("symbols.title")} className="grid grid-cols-3 gap-1">
         {subtypes.map((s) => (
           <button key={s} type="button" role="radio" aria-checked={s === current}
+            onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(s)} onPointerLeave={() => setPointed(null)}
             onClick={() => dispatch({ type: "set_look", id: unit.id, symbol: s === subtypes[0] ? null : s })}
             className={cn("flex flex-col items-center gap-1 rounded-sm border px-1 py-1.5 text-center text-[11px] leading-[13px]",
               s === current ? "border-accent bg-accent-soft" : "border-border hover:border-border-strong hover:bg-bg")}>

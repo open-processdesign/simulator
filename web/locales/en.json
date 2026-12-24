@@ -322,6 +322,8 @@
     "colors": "Equipment colours",
     "unit_color": "Colour of this unit",
     "reset": "Standard colour",
+    "picture": "{{name}}: example picture",
+    "picture_note": "Example of the real equipment. Sizes and details differ from plant to plant.",
     "drawing_only": "Changes the drawing only, not the calculation.",
     "variants_of": "{{unit}}: equipment types",
     "styles": {"bands": "Sharp shading", "gloss": "Glossy", "flat": "Flat colour"},

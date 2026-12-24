@@ -14,7 +14,7 @@ type Row = Record<string, unknown> & { source: Source };
 type Range = [number, number] | null | undefined;
 type Set = (typeof LIBRARY)[number];
 
-const SETS: Set[] = ["kinetics_library", "catalyst_data", "fouling", "material_properties", "cost_correlations", "find_emission_factors", "list_tray_geometry", "diffusion_data", "solubility_data", "corrosion"];
+const SETS: Set[] = ["kinetics_library", "catalyst_data", "fouling", "material_properties", "cost_correlations", "find_emission_factors", "list_tray_geometry", "structured_packings", "diffusion_data", "solubility_data", "corrosion"];
 /** Regions and years with emission factors; the engine refuses any other pair. */
 const REGIONS = { US: [2025], UK: [2023] } as Record<string, number[]>;
 const GRID_REGIONS = ["AKGD", "AKMS", "AZNM", "CAMX", "ERCT", "FRCC", "HIMS", "HIOA", "MROE", "MROW", "NEWE", "NWPP", "NYCW", "NYLI", "NYUP", "PRMS", "RFCE", "RFCM", "RFCW", "RMPA", "SPNO", "SPSO", "SRMV", "SRMW", "SRSO", "SRTV", "SRVC"];
@@ -43,7 +43,7 @@ export function DataLibrary() {
   const [gas, setGas] = useState(Object.keys(GASES)[0]);
   const name = (key: string, values: Record<string, unknown> = {}) => t(`analysis.data_library.${key}`, values);
   const request: Record<Set, object> = {
-    kinetics_library: {}, catalyst_data: {}, fouling: {}, list_tray_geometry: {}, corrosion: {},
+    kinetics_library: {}, catalyst_data: {}, fouling: {}, list_tray_geometry: {}, structured_packings: {}, corrosion: {},
     solubility_data: temperature === null ? {} : { temperature },
     material_properties: temperature === null ? {} : { temperature },
     cost_correlations: size === null ? { equipment } : { equipment, size },
@@ -99,6 +99,11 @@ export function DataLibrary() {
     list_tray_geometry: [
       [name("tray"), (r) => words(r.tray_type)], [name("quantity"), (r) => words(r.quantity)],
       [name("range") + unit("diameter"), (r) => range("diameter", r.range as Range), true],
+    ],
+    structured_packings: [
+      [name("packing"), (r) => String(r.name)], [`${name("specific_area")} [m²/m³]`, (r) => plain(r.specific_area, 0), true], [name("voidage"), (r) => plain(r.voidage), true],
+      [`${name("angle")} [°]`, (r) => formatNumber(((r.corrugation_angle as number) * 180) / Math.PI, lang, 0), true],
+      ...(["corrugation_height", "corrugation_base", "corrugation_side"] as const).map((key): Column => [name(key) + unit("diameter"), (r) => (typeof r[key] === "number" ? show("diameter", r[key]) : "–"), true]),
     ],
     diffusion_data: [
       [name("pair"), (r) => (r.pair as { name: string }[]).map((p) => p.name).join(" – ")],

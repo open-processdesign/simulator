@@ -171,10 +171,16 @@ def _fit(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
         return np.where(np.isfinite(result), np.clip(result, -1e4, 1e4), 1e4)
 
     limit = _LIMITS.get(name, 5000.0)
-    best = min((least_squares(residuals, start, bounds=(-limit, limit), x_scale=_SCALES.get(name, 200.0),
-                              diff_step=1e-4 if name in _SCALES else 1e-5) for start in _STARTS[name]),
-               key=lambda s: s.cost)
-    if not best.success or float(np.max(np.abs(best.fun))) >= 1e4:
+    best = None
+    for start in _STARTS[name]:
+        found = least_squares(residuals, start, bounds=(-limit, limit), x_scale=_SCALES.get(name, 200.0),
+                              diff_step=1e-4 if name in _SCALES else 1e-5)
+        best = found if best is None or found.cost < best.cost else best
+        if best.cost < 1e-12:  # the data are met exactly; another start cannot do better
+            break
+    # Data of an ideal liquid fix only a combination of the parameters. The search then walks along a line of equally good
+    # answers until it runs out of steps, which is no failure if the data are met (cost 1e-6: within 0.002 %).
+    if not (best.success or best.cost < 1e-6) or float(np.max(np.abs(best.fun))) >= 1e4:
         raise DiagramError("regression_failed")
 
     issues = []

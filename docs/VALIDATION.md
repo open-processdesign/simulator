@@ -621,6 +621,10 @@ No measured molar-mass distribution was compared. There is no gel effect, so bul
 
 Not checked: the heat capacity of liquids for which only an estimate exists (about 900 of 1,347 components; *Property data* marks them).
 
+## Formation data from measured liquids (T369, T370; `engine/scripts/build_formation.py`, `engine/tests/test_formation.py`)
+
+For 11 enthalpies and 26 entropies of components that had only an estimate, the measured value of the liquid and the heat of vaporization now give the value of the gas. The same route was compared with components that also have gas data: 56 enthalpies, median difference 0.5 kJ/mol, 90 % within 5.6; 156 entropies, median 1.6 J/(mol K), 90 % within 32 (the estimate from the structure: 8.6 and 28). Glycidol moved most, from −317 to −245 kJ/mol; its ring now opens with water at −91 kJ/mol, propylene oxide at −93.
+
 ## Property equations from data (T371; `engine/tests/test_calc_property_fit.py`)
 
 | Check | Reference | Tolerance |

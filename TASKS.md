@@ -556,8 +556,8 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T366 | Expand temperature-dependent interaction parameters and document equation conventions. | T180, T181 | todo (data) |
 | T367 | Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T188 | todo (data) |
 | T368 | Extend experimental Henry constants for nonaqueous solvents and temperature ranges. | T183 | todo (data) |
-| T369 | Expand sourced standard formation enthalpy records. | T184 | todo (data) |
-| T370 | Expand sourced Gibbs formation energy records. | T184 | todo (data) |
+| T369 | Expand sourced standard formation enthalpy records. | T184 | done (Claude, Duet): measured liquids replace estimates of the gas; 242 enthalpies and 358 entropies of the index remain estimates and are marked so in the app |
+| T370 | Expand sourced Gibbs formation energy records. | T184 | done (Claude, Duet): measured liquids replace estimates of the gas; 242 enthalpies and 358 entropies of the index remain estimates and are marked so in the app |
 | T371 | Audit and extend pure-component property regression including residuals and uncertainty. | T149A, T150, T186 | done (Claude, Duet): nothing fitted pure-component data before; ten equations with standard errors, intervals and checks of the residuals (`calc/property_fit.py`) |
 | T372 | Expand vapor-pressure correlations and documented validity ranges. | T186 | done (Claude, Duet): audit of critical and boiling points; three critical points and four boiling points corrected, vapour pressures that rest on them rebuilt; ranges are shown in *Property data*. Rest: T1273 |
 | T373 | Expand heat-capacity correlations and documented validity ranges. | T186 | done (Claude, Duet): 96 components had a liquid value far from any measurement (carbon tetrachloride 69 instead of 131 J/(mol K), nitric acid 64 instead of 110, phenol 861 instead of about 200); the range of every equation is shown in *Property data* |

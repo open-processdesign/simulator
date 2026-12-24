@@ -2220,3 +2220,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found by an audit of the component index: liquid heat capacities 30 to 60 % too low for liquids without C and H together, phenol 4 times and phenanthrene 800 times too high, gas values of metal halides 2 to 4 times too high; Tc of phenanthrene 0.869 K, wrong Tc of diphenylamine and maleic acid; four boiling points measured in vacuum.
 - done: corrected in one place, lists rebuilt with `build_correlation_methods.py`.
 - open: T1273, constants for which the tables disagree.
+
+## 2026-12-24 · T369, T370 · Claude (Duet, thread D, interim shift)
+- done: `build_formation.py` uses measured enthalpies and entropies of the liquid (CRC, NIST WebBook) before Joback's estimate.
+- found: the WebBook table of `chemicals` has −1,442 kJ/mol for liquid methyl palmitate, twice the right size; refused.
+- open: T365, T367, T368 were not started. No open source with data that the engine lacks was opened for them.

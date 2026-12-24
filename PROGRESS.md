@@ -2261,6 +2261,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: independent safety review of the relief tool (T978); T1005 is blocked by T286/T510.
 - next / blockers: none.
 
+## 2026-12-24 · T588 to T594, T596 to T607 · Claude (Duet, thread J)
+- done: tests of the equations of state, activity models, given K-values, enthalpy and units of another method; 189 of 228 planned cases linked, the others have a reason.
+- checked against: CoolProp and `teqp` (D720), worked examples 2.6 and 2.7 of Seader and Henley, measured mixtures in the Validation Center, a second calculation.
+- found, not fixed: T1310 (vapour pressures of Lee–Kesler–Plöcker), T1311 (its pair parameters; methane and hydrogen dissolve far too little). Exactly at an azeotrope the flash at a given vapour fraction fails or gives another fraction; T515 (#308) repairs this for a given pressure, a given temperature should be tested there too.
+- not checked: Grayson–Streed against measured K-values; T595 waits for T333.
+- next / blockers: T1310, T1311.
+
 ## 2026-12-24 · T562, T563, T565 to T567, T570 to T573, T581 to T587 · Claude (Duet, thread H)
 - done: 185 of 193 planned cases of these 16 suites linked to tests that run (was 16); the other 8 have a reason in `docs/validation_case_plan.csv`.
 - found and corrected: the D86 conversion above 90 % (D700); "no fit found" for Wilson parameters of an ideal mixture although the data were met.

@@ -38,6 +38,10 @@ TOOLS: dict[str, str] = {  # name: "module:function"
     "rupture_disk": "relief:rupture_disk",
     "flare_header": "relief:flare_header",
     "blowdown": "blowdown:blowdown",
+    "amine_sweetening": "acid_gas:amine_sweetening",
+    "sour_water": "acid_gas:sour_water",
+    "glycol_drying": "glycol:glycol_drying",
+    "solid_flash": "solid_flash:solid_flash",
 }
 
 

@@ -53,6 +53,150 @@
   ]
  },
  {
+  "tool": "amine_sweetening",
+  "from": null,
+  "requests": [
+   {
+    "gas_flow": 1000,
+    "pressure": 2000000,
+    "co2_fraction": 0.03,
+    "h2s_fraction": 0.01,
+    "co2_target": 0.001,
+    "h2s_target": 0.000004,
+    "amine": "mea",
+    "amine_fraction": 0.2,
+    "solution_density": 1010,
+    "lean_co2": 0.1,
+    "lean_h2s": 0.002,
+    "top_temperature": 313.15,
+    "bottom_temperature": 333.15,
+    "approach": 0.8
+   }
+  ],
+  "values": [
+   "circulation",
+   "circulation_volume",
+   "amine_flow",
+   "amine_strength",
+   "rich_co2",
+   "rich_h2s",
+   "removed_co2",
+   "removed_h2s",
+   "rich_co2_pressure",
+   "rich_h2s_pressure",
+   "least_co2",
+   "least_h2s",
+   "treated_flow",
+   "lean_ph",
+   "rich_ph",
+   "heat_co2",
+   "heat_h2s"
+  ],
+  "sides": [],
+  "columns": [
+   "partial_pressure",
+   "co2_loading",
+   "h2s_loading"
+  ]
+ },
+ {
+  "tool": "sour_water",
+  "from": null,
+  "requests": [
+   {
+    "given": "temperature",
+    "temperature": 353.15,
+    "nh3_fraction": 0.02,
+    "co2_fraction": 0.005,
+    "h2s_fraction": 0.02,
+    "caustic_fraction": 0
+   }
+  ],
+  "values": [
+   "total_pressure",
+   "boiling_temperature",
+   "ph",
+   "ionic_strength",
+   "free_ammonia",
+   "free_co2",
+   "free_h2s"
+  ],
+  "sides": [],
+  "columns": [
+   "temperature",
+   "nh3_pressure",
+   "co2_pressure",
+   "h2s_pressure",
+   "water_pressure",
+   "ph_line"
+  ]
+ },
+ {
+  "tool": "glycol_drying",
+  "from": null,
+  "requests": [
+   {
+    "gas_flow": 1000,
+    "pressure": 6000000,
+    "temperature": 308.15,
+    "wet_gas": "saturated",
+    "task": "rate",
+    "lean_glycol": 0.99,
+    "glycol_ratio": 25,
+    "stages": 1.5,
+    "reboiler_pressure": 101325
+   }
+  ],
+  "values": [
+   "dew_point",
+   "frost_point",
+   "dew_depression",
+   "best_dew_point",
+   "lean_glycol",
+   "rich_glycol",
+   "circulation",
+   "removed_water",
+   "water_in",
+   "water_out",
+   "water_activity",
+   "reboiler_temperature"
+  ],
+  "sides": [],
+  "columns": [
+   "glycol",
+   "equilibrium_dew_point",
+   "boiling"
+  ]
+ },
+ {
+  "tool": "solid_flash",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "solids": "co2",
+    "given": "temperature",
+    "temperature": 190
+   }
+  ],
+  "values": [
+   "first_solid",
+   "margin",
+   "end_temperature",
+   "heat",
+   "solid_share",
+   "solid_flow",
+   "gas_flow",
+   "liquid_flow"
+  ],
+  "sides": [],
+  "columns": [
+   "line_pressure",
+   "freezing_line"
+  ]
+ },
+ {
   "tool": "double_pipe",
   "from": {
    "units": [

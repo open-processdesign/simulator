@@ -2182,3 +2182,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: relief lines refuse steam that would be wet behind the device.
 - done: T769, T808, T848 and T849 closed with the measurements of T529 to T532 (25 of 29 cases linked, the others have a reason).
 - blocked: T796 waits for T421 (condensation and two-phase friction between plates). It is the only open row of T734 to T849.
+
+## 2026-12-24 · T352, T353, T354, T356, T357 · Claude (Duet, thread E)
+- done: Analysis tools "Amine gas sweetening", "Sour water", "Gas drying with glycol (TEG)" and "Freezing out: dry ice and other solids" (`calc/acid_gas.py`, `calc/glycol.py`, `calc/solid_flash.py`).
+- checked: measurements for amines, TEG and frost points, printed output of two other programs; list, misses and gaps in `docs/VALIDATION.md`.
+- not checked: H₂S over MDEA (T1282), dry ice from liquid methane, sour water against measurements.
+- Next / blockers: T349 and T346 (fit of electrolyte parameters), then T350, T351.

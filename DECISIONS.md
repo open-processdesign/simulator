@@ -1077,3 +1077,10 @@ Without a roughness, the pipe unit, the liquid and the pressure network, the pum
 Two streams with different size tables were mixed as step curves: a class counted as if all of it had the size of its upper limit. The solids units read the same tables as lines in the logarithm of the size. A mixed stream therefore looked coarser to the next unit than its parts (3.8 % instead of 9.1 % below 2 µm in the test). Mixing now reads the curves as the units do; streams with equal tables, and solids of one single size, give the same result as before.
 
 A mixer whose solids and liquid already have one temperature could fail with "f(a) and f(b) must have different signs", because both ends of the search were zero but for rounding. The end with the smaller error is now taken; the check of the energy balance behind it is unchanged.
+
+## D680 — Gas treating with the published engineering models (Claude, Duet; T352 to T354, T356, T357)
+
+- Amines use Kent and Eisenberg's model, sour water the SWEQ model of the EPA. Both take apparent equilibrium constants instead of activity coefficients. Newer models (electrolyte NRTL, Pitzer) are better, but need tables of parameters that could not be opened; the answers say how far the simple ones are off.
+- The constant of MDEA was fitted here to five measured pressures, in the form Kent and Eisenberg used. The true dissociation constant (Posey) was tried first and gave loadings up to 25 % low.
+- TEG uses its own two-component Peng–Robinson equation inside the tool, because the published interaction parameter belongs to the constants of that paper, not to those of our data base.
+- Solids are found from equal fugacities with the property method of the flowsheet. Dry ice needs an equation of state; other solids work with the common activity models too. A result with solids stays on the Analysis page for now (T1280).

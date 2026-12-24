@@ -534,12 +534,12 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T349 | Fit electrolyte interaction and reaction equilibrium parameters to measured data with uncertainty. | T150, T197 | todo |
 | T350 | Couple electrolyte VLE with vapor/liquid material and energy balances. | T187B | todo (extend; audit existing implementation) |
 | T351 | Couple electrolyte solid precipitation and solution equilibria to streams and duties. | T187B, T194 | todo (extend; audit existing implementation) |
-| T352 | Model amine gas sweetening (MEA, DEA, MDEA) with sourced speciation and equilibrium data. | T197 | todo |
-| T353 | Model sour-water equilibria with dissolved ammonia and acid gases. | T197 | todo |
-| T354 | Model TEG gas dehydration with validated water/glycol equilibria. | T188 | todo |
+| T352 | Model amine gas sweetening (MEA, DEA, MDEA) with sourced speciation and equilibrium data. | T197 | done (Analysis tool "Amine gas sweetening": Kent and Eisenberg for MEA and DEA, MDEA fitted to five measurements; an equilibrium absorber; Claude, Duet) |
+| T353 | Model sour-water equilibria with dissolved ammonia and acid gases. | T197 | done (Analysis tool "Sour water": the SWEQ model of EPA-600/2-80-067, 20 to 140 °C, with caustic; Claude, Duet) |
+| T354 | Model TEG gas dehydration with validated water/glycol equilibria. | T188 | done (Analysis tool "Gas drying with glycol (TEG)": absorber stages, dew and frost point, reboiler; Claude, Duet) |
 | T355 | Extend gas hydrate equilibrium from the current limited methane-water benchmark to justified mixtures/ranges. | T195; PR #277 | linked (existing task; do not duplicate) |
-| T356 | Calculate solid CO2 equilibrium with independent phase-boundary data. | T194 | todo |
-| T357 | Implement coupled vapor-liquid-solid flash with material and energy closure. | T159B2, T194 | todo |
+| T356 | Calculate solid CO2 equilibrium with independent phase-boundary data. | T194 | done (in "Freezing out: dry ice and other solids"; 17 measured frost points within 1.2 K; no SLE data with liquid methane were found with numbers; Claude, Duet) |
+| T357 | Implement coupled vapor-liquid-solid flash with material and energy closure. | T159B2, T194 | done (`calc/solid_flash.py`: gas, liquid and several pure solids at a temperature or for a heat, from a solved stream; an analysis tool, not a unit of the flowsheet: T1280; Claude, Duet) |
 | T358 | Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data. | T112, T159B2, T194 | todo |
 | T359 | Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T187B, T197 | todo (extend; audit existing implementation) |
 
@@ -924,12 +924,12 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T656 | Parity verification/coverage: Fit electrolyte interaction and reaction equilibrium parameters to measured data with uncertainty. | T349 | VAL-PH-0298–VAL-PH-0308 (11) | todo (after/with source calculation; audit first) |
 | T657 | Parity verification/coverage: Couple electrolyte VLE with vapor/liquid material and energy balances. | T350 | VAL-PH-0309–VAL-PH-0319 (11) | todo (after/with source calculation; audit first) |
 | T658 | Parity verification/coverage: Couple electrolyte solid precipitation and solution equilibria to streams and duties. | T351 | VAL-PH-0320–VAL-PH-0330 (11) | todo (after/with source calculation; audit first) |
-| T659 | Parity verification/coverage: Model amine gas sweetening (MEA, DEA, MDEA) with sourced speciation and equilibrium data. | T352 | VAL-PH-0331–VAL-PH-0340 (10) | todo (after/with source calculation; audit first) |
-| T660 | Parity verification/coverage: Model sour-water equilibria with dissolved ammonia and acid gases. | T353 | VAL-PH-0341–VAL-PH-0350 (10) | todo (after/with source calculation; audit first) |
-| T661 | Parity verification/coverage: Model TEG gas dehydration with validated water/glycol equilibria. | T354 | VAL-PH-0351–VAL-PH-0360 (10) | todo (after/with source calculation; audit first) |
+| T659 | Parity verification/coverage: Model amine gas sweetening (MEA, DEA, MDEA) with sourced speciation and equilibrium data. | T352 | VAL-PH-0331–VAL-PH-0340 (10) | done (`test_acid_gas.py`; sources and limits in `docs/VALIDATION.md`) |
+| T660 | Parity verification/coverage: Model sour-water equilibria with dissolved ammonia and acid gases. | T353 | VAL-PH-0341–VAL-PH-0350 (10) | done (`test_acid_gas.py`; sources and limits in `docs/VALIDATION.md`) |
+| T661 | Parity verification/coverage: Model TEG gas dehydration with validated water/glycol equilibria. | T354 | VAL-PH-0351–VAL-PH-0360 (10) | done (`test_glycol.py`; sources and limits in `docs/VALIDATION.md`) |
 | T662 | Parity verification/coverage: Extend gas hydrate equilibrium from the current limited methane-water benchmark to justified mixtures/ranges. | T355 | VAL-PH-0361–VAL-PH-0370 (10) | todo (after/with source calculation; audit first) |
-| T663 | Parity verification/coverage: Calculate solid CO2 equilibrium with independent phase-boundary data. | T356 | VAL-PH-0371–VAL-PH-0380 (10) | todo (after/with source calculation; audit first) |
-| T664 | Parity verification/coverage: Implement coupled vapor-liquid-solid flash with material and energy closure. | T357 | VAL-PH-0381–VAL-PH-0390 (10) | todo (after/with source calculation; audit first) |
+| T663 | Parity verification/coverage: Calculate solid CO2 equilibrium with independent phase-boundary data. | T356 | VAL-PH-0371–VAL-PH-0380 (10) | done (`test_solid_flash.py`; sources and limits in `docs/VALIDATION.md`) |
+| T664 | Parity verification/coverage: Implement coupled vapor-liquid-solid flash with material and energy closure. | T357 | VAL-PH-0381–VAL-PH-0390 (10) | done (`test_solid_flash.py`; sources and limits in `docs/VALIDATION.md`) |
 | T665 | Parity verification/coverage: Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data. | T358 | VAL-PH-0391–VAL-PH-0400 (10) | todo (after/with source calculation; audit first) |
 | T666 | Parity verification/coverage: Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T359 | VAL-PH-0401–VAL-PH-0410 (10) | todo (after/with source calculation; audit first) |
 | T667 | Parity verification/coverage: Integrate gas membrane permeation and phase/material balances into flowsheet. | T450 | VAL-PH-0411–VAL-PH-0420 (10) | done (`test_membranes.py`; sources and limits in `docs/VALIDATION.md`) |
@@ -1362,4 +1362,7 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1262 | **Roughness that is not given.** The pipe unit, the liquid network and the pump's line take a smooth wall when the roughness is left out; the line tool and the economic diameter take commercial steel (0.046 mm). For 10 L/s of water in 100 mm that is 13 % less friction. Use one rule and say which value was used; saved files with an empty field would change. | T204, T205 | done (Claude Duet; D613): results show the roughness used and new pipes start with steel; empty fields of saved files keep their value |
 | T1263 | **IF97 in the hydraulic tools.** The pipe unit works with IF97 (T815); the line, pump, network and relief tools of the Analysis view still refuse it although density and viscosity are there. | T815 | done (Claude Duet): `test_if97_tools.py`; relief lines need steam that stays dry |
 | T1264 | **Areas of the standard orifices.** The table under the relief orifice tool shows every area as 0.00 m², because the unit alone gives two decimals; seen on the live site. | T491 | done (Claude Duet): areas with six decimals, numbers of valves without decimals |
+| T1280 | Freezing on the flowsheet: exchangers, valves and separators that warn or split off dry ice and other solids with `calc/solid_flash.py`. | T357 | todo |
+| T1281 | Amine absorber and regenerator on the flowsheet with Kent and Eisenberg's equilibria; needs components for the amines in a gas–liquid column. | T352 | todo |
+| T1282 | Measured H₂S over MDEA (Jou, Mather and Otto 1982, 1993) to check and correct the constant of MDEA; no table with numbers could be opened. | T352 | todo |
 | T1200 | **Rows with many settings.** In the flare header and the pressure network the tables with five to seven columns are wider than the form, so that values are cut off; each row becomes a block of its own fields, like the steps of the batch rectifier. | T499, T456 | done (Claude, 2026-12-24) |

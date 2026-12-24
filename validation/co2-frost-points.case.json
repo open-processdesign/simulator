@@ -1,0 +1,478 @@
+{
+  "id": "co2-frost-points",
+  "order": 33,
+  "group": "vle",
+  "title": {
+    "en": "Dry ice from methane and CO₂",
+    "tr": "Metan ve CO₂ karışımından kuru buz"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "L. Zhang et al., J. Chem. Eng. Data 56 (2011) 2971; values from NIST ThermoML",
+    "url": "https://doi.org/10.1021/je200261a"
+  },
+  "note": {
+    "en": "Peng–Robinson gas with the k_ij of the data base and Span and Wagner's sublimation pressure; nothing was fitted to these data. Points: the lowest and the highest pressure of each mixture.",
+    "tr": "Veri tabanındaki k_ij ile Peng–Robinson gazı ve Span ile Wagner'in süblimleşme basıncı; bu verilere hiçbir şey uydurulmadı. Noktalar: her karışımın en düşük ve en yüksek basıncı."
+  },
+  "kind": "calculation",
+  "calculation": "solid_flash",
+  "runs": [
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 250,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 1342400.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.892,
+                "c": 0.108
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "temperature": 220
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "10.8 % CO₂, 1342 kPa: frost point",
+            "tr": "%10,8 CO₂, 1342 kPa: donma noktası"
+          },
+          "path": "values.first_solid",
+          "reference": 197.5,
+          "unit": "K",
+          "tolerance": 1.5
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 250,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 497300.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.822,
+                "c": 0.178
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "temperature": 220
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "17.8 % CO₂, 497 kPa: frost point",
+            "tr": "%17,8 CO₂, 497 kPa: donma noktası"
+          },
+          "path": "values.first_solid",
+          "reference": 191.1,
+          "unit": "K",
+          "tolerance": 1.5
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 250,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 2943200.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.822,
+                "c": 0.178
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "temperature": 220
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "17.8 % CO₂, 2943 kPa: frost point",
+            "tr": "%17,8 CO₂, 2943 kPa: donma noktası"
+          },
+          "path": "values.first_solid",
+          "reference": 210.3,
+          "unit": "K",
+          "tolerance": 1.5
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 250,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 307100.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.666,
+                "c": 0.334
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "temperature": 220
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "33.4 % CO₂, 307 kPa: frost point",
+            "tr": "%33,4 CO₂, 307 kPa: donma noktası"
+          },
+          "path": "values.first_solid",
+          "reference": 194.2,
+          "unit": "K",
+          "tolerance": 1.5
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 250,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 1144000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.666,
+                "c": 0.334
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "temperature": 220
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "33.4 % CO₂, 1144 kPa: frost point",
+            "tr": "%33,4 CO₂, 1144 kPa: donma noktası"
+          },
+          "path": "values.first_solid",
+          "reference": 209.5,
+          "unit": "K",
+          "tolerance": 1.5
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 250,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 478100.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.576,
+                "c": 0.424
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "temperature": 220
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "42.4 % CO₂, 478 kPa: frost point",
+            "tr": "%42,4 CO₂, 478 kPa: donma noktası"
+          },
+          "path": "values.first_solid",
+          "reference": 202.5,
+          "unit": "K",
+          "tolerance": 1.5
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 250,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 328700.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.458,
+                "c": 0.542
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "temperature": 220
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "54.2 % CO₂, 329 kPa: frost point",
+            "tr": "%54,2 CO₂, 329 kPa: donma noktası"
+          },
+          "path": "values.first_solid",
+          "reference": 202.7,
+          "unit": "K",
+          "tolerance": 1.5
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "m",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "PR"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 250,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 567800.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "m": 0.458,
+                "c": 0.542
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "temperature": 220
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "54.2 % CO₂, 568 kPa: frost point",
+            "tr": "%54,2 CO₂, 568 kPa: donma noktası"
+          },
+          "path": "values.first_solid",
+          "reference": 209.1,
+          "unit": "K",
+          "tolerance": 1.5
+        }
+      ]
+    }
+  ]
+}

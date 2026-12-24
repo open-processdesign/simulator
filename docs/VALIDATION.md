@@ -961,3 +961,35 @@ What this means:
 | Drop and cut of cyclones and hydrocyclones, speed of a centrifuge | Exponents of the published laws | exact to 6 % |
 
 `docs/validation_case_plan.csv` names the test of each of the 300 cases.
+
+## Gas treating and dry ice (T352 to T354, T356, T357)
+
+Tests: `engine/tests/test_acid_gas.py`, `test_glycol.py`, `test_solid_flash.py`; three cases in the Validation Center.
+
+| Check | Reference | Result |
+|---|---|---|
+| CO₂ and H₂S together over 15.3 % MEA and 2.0 mol/L DEA, 40 °C, 12 points | the same model in another program (dissertation, UFSCar) | within 1.2 % |
+| The same points | measurements (Kent and Eisenberg; Lal, Otto and Mather) | pressures within 30 % |
+| CO₂ over 15 % MEA at 40, 80 and 120 °C, 13 points | Wagner et al. (2013), NIST ThermoML | loading within 0.05; pressure 0.80 to 1.06 of the measured one above 9 kPa, down to 0.30 for the leanest hot solutions |
+| H₂S over MEA (40, 100 °C) and DEA (50 °C) | IUPAC Solubility Data Series 32 | loading within 0.13; 0.17 too high over DEA at 6.9 bar |
+| CO₂ over MDEA, 40 °C, 1 to 24 bar | measurements quoted by Suleman et al. (2021), not used in the fit | loading −12 % to +7 % |
+| Ammonia over sour water, 80 °C, 5 solutions | the program of the EPA report, table 24 | the printed digits |
+| K-values of traces at pH 8.5, 20 psia | the same report, table 17 | NH₃ and H₂S 0.3 %, CO₂ 10 % (its amount has two digits, and the sample holds an acid we leave out) |
+| Dilute NH₃, CO₂, H₂S in water, 25 °C | Sander (2023) | within 10 % |
+| Water at infinite dilution in TEG, 300 to 378 K, 9 points | measurements in the review at hrcak.srce.hr/83728 | within 3.5 % |
+| Dew points over 95 to 99.99 % TEG, 7 points | values collected by a review at core.ac.uk/158828048 | within 2 K |
+| Boiling points of TEG with water at 50, 70 and 85 kPa, 11 points | Chouireb et al. (2018), Mostafazadeh et al. (2009), NIST ThermoML | within 2 K |
+| Frost points of CO₂ in methane, 17 points, 3 to 44 bar | Zhang et al. (2011), NIST ThermoML | within 1.25 K with Peng–Robinson and with SRK |
+| Sublimation pressure 155 to 195 K; heat at 195 K | Giauque and Egan (1937), NIST WebBook | 1.2 %; 2 % |
+| Naphthalene from benzene | the solid–liquid tool | 1e-5 K |
+| Every tool | material, charge, equal fugacities, heat back to the same temperature | rounding |
+
+Limits and what is not checked:
+
+- **Kent and Eisenberg's model takes concentrations as activities.** Small loadings at high temperature are the worst: the pressure can be a third of the measured one, so the cleanest gas a lean solution allows is uncertain by the same factor.
+- **MDEA** rests on five pressures of CO₂. H₂S over MDEA was not compared: no table with numbers could be opened (T1282).
+- The absorber is one balance with equilibrium at the bottom and a check at the top. It has no stages, rates or temperature profile.
+- **Sour water** was compared with the authors' program, not with measurements: the tables of measurements are not readable in the scan. The author's own averages are 11 % at low and 29 % at high temperature.
+- **TEG with little water:** the two series of boiling points contradict each other by more than 10 K below 0.45 mole fraction of water; our equation lies between them. No measured water content of dried gas was compared. The gas counts as methane, and water in methane from GERG-2008 was not compared with measurements here.
+- Dew points of charts hold for low pressure. At 41 bar the calculated ones are 1.5 to 2.7 K below them, because the fugacity of water in the gas changes with temperature.
+- **Dry ice from liquid methane** was not compared: the published solubilities were only found as figures or behind a supplement.

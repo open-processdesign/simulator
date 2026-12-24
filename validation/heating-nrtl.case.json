@@ -1,0 +1,321 @@
+{
+  "id": "heating-nrtl",
+  "order": 33,
+  "group": "properties",
+  "title": {
+    "en": "Heat to warm and evaporate 1 kg/s, NRTL",
+    "tr": "1 kg/s akışkanı ısıtma ve buharlaştırma ısısı, NRTL"
+  },
+  "source": {
+    "kind": "standard",
+    "text": "Reference equations of state of the pure fluids (Span and Wagner for carbon dioxide, IAPWS-95 for water, and the others), read from Wolfram ThermodynamicData, 24 December 2026"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "heating-nrtl",
+    "components": [
+      {
+        "id": "water",
+        "name": "Water",
+        "cas": "7732-18-5"
+      },
+      {
+        "id": "benzene",
+        "name": "Benzene",
+        "cas": "71-43-2"
+      },
+      {
+        "id": "toluene",
+        "name": "Toluene",
+        "cas": "108-88-3"
+      }
+    ],
+    "thermo": {
+      "package": "NRTL"
+    },
+    "units": [
+      {
+        "id": "F_water_400",
+        "type": "feed"
+      },
+      {
+        "id": "H_water_400",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 400,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P_water_400",
+        "type": "product"
+      },
+      {
+        "id": "F_water_450",
+        "type": "feed"
+      },
+      {
+        "id": "H_water_450",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 450,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P_water_450",
+        "type": "product"
+      },
+      {
+        "id": "F_benzene_400",
+        "type": "feed"
+      },
+      {
+        "id": "H_benzene_400",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 400,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P_benzene_400",
+        "type": "product"
+      },
+      {
+        "id": "F_toluene_370",
+        "type": "feed"
+      },
+      {
+        "id": "H_toluene_370",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 370,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P_toluene_370",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "A_water_400",
+        "from": {
+          "unit": "F_water_400",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H_water_400",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 500000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 55.508435,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "water": 1.0,
+            "benzene": 0.0,
+            "toluene": 0.0
+          }
+        }
+      },
+      {
+        "id": "B_water_400",
+        "from": {
+          "unit": "H_water_400",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P_water_400",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A_water_450",
+        "from": {
+          "unit": "F_water_450",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H_water_450",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 500000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 55.508435,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "water": 1.0,
+            "benzene": 0.0,
+            "toluene": 0.0
+          }
+        }
+      },
+      {
+        "id": "B_water_450",
+        "from": {
+          "unit": "H_water_450",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P_water_450",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A_benzene_400",
+        "from": {
+          "unit": "F_benzene_400",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H_benzene_400",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 12.802156,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "water": 0.0,
+            "benzene": 1.0,
+            "toluene": 0.0
+          }
+        }
+      },
+      {
+        "id": "B_benzene_400",
+        "from": {
+          "unit": "H_benzene_400",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P_benzene_400",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A_toluene_370",
+        "from": {
+          "unit": "F_toluene_370",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H_toluene_370",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 200000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 10.853236,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "water": 0.0,
+            "benzene": 0.0,
+            "toluene": 1.0
+          }
+        }
+      },
+      {
+        "id": "B_toluene_370",
+        "from": {
+          "unit": "H_toluene_370",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P_toluene_370",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Water, 300 to 400 K at 5 bar",
+        "tr": "Su, 5 bar'da 300 K'den 400 K'e"
+      },
+      "path": "units.H_water_400.duty",
+      "reference": 420.1,
+      "unit": "kW",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Water, 300 to 450 K at 5 bar, evaporating",
+        "tr": "Su, 5 bar'da 300 K'den 450 K'e, buharlaşarak"
+      },
+      "path": "units.H_water_450.duty",
+      "reference": 2692.4,
+      "unit": "kW",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Benzene, 300 to 400 K at 1.013 bar, evaporating",
+        "tr": "Benzen, 1.013 bar'da 300 K'den 400 K'e, buharlaşarak"
+      },
+      "path": "units.H_benzene_400.duty",
+      "reference": 555.3,
+      "unit": "kW",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Toluene, 300 to 370 K at 2 bar",
+        "tr": "Toluen, 2 bar'da 300 K'den 370 K'e"
+      },
+      "path": "units.H_toluene_370.duty",
+      "reference": 127.8,
+      "unit": "kW",
+      "tolerance": 0.01
+    }
+  ]
+}

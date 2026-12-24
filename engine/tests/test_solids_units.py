@@ -384,7 +384,16 @@ def test_heat_balance_of_a_published_dryer():
     feeds = {"in": st(299.85, 1.01325e5, 453.6 / 3600 * 0.04 / 0.01801528, W), "gas_in": humid(1170.92 / 3600, 0.01, 366.45)}
     values, states, _ = solved(case("rotary_dryer", {"outlet_moisture": 0.002, "gas_mass_velocity": 1, "solid_temperature": 335.95}, feeds, solids, package="IDEAL", moisture="water"))
     assert values["outlet_humidity"] == pytest.approx(0.0247, abs=1e-4)
-    assert states["gas"]["temperature"]["value"] == pytest.approx(310.95, abs=0.6)
+    # The book's balance, 1.005 + 1.88 H and 2501 kJ/kg, gives its 37.8 °C. Air takes 1.005 only near 0 °C: from 38 to 93 °C the reference
+    # equations of nitrogen and oxygen (Wolfram ThermodynamicData) give 1.0420 and 0.9268 kJ/(kg K), and with them the gas leaves warmer.
+    solid = 453.6 * (1.465 * (62.8 - 26.7) + 4.187 * (0.002 * 62.8 - 0.04 * 26.7))
+
+    def outlet(air):
+        return ((air + 1.88 * 0.01) * 93.3 - solid / 1170.92 - 2501 * 0.0147) / (air + 1.88 * 0.0247)
+
+    share = 0.79 * 28.0134 / 28.8503  # of nitrogen, by mass
+    assert outlet(1.005) == pytest.approx(37.8, abs=0.1)
+    assert states["gas"]["temperature"]["value"] == pytest.approx(273.15 + outlet(share * 1.0420 + (1 - share) * 0.9268), abs=0.3)
 
 
 def test_rotary_dryer_of_a_published_design():

@@ -31,8 +31,9 @@ class SplitPhase(IdealGasDeparturePhase):
                  P: float = 101325.0, zs: list[float] | None = None) -> None:
         self.equilibrium, self.caloric, self.HeatCapacityGases, self.liquid = equilibrium, caloric, HeatCapacityGases, liquid
         self.ideal = IdealGas(HeatCapacityGases=HeatCapacityGases)
-        # With one equation of state for both phases a single phase is named by its derivatives; otherwise the model names it.
-        self.force_phase = None if one_equation else "l" if liquid else "g"
+        # With one equation of state for both phases a single phase is named by the density or derivatives of the caloric one; otherwise the model names it.
+        self.one_equation = one_equation
+        self.twins: Callable[[float, float, list[float]], Any] | None = None  # see `single_root`
         self.N = len(HeatCapacityGases)
         self.vectorized = False
         self.Hfs = self.Gfs = self.Sfs = None
@@ -45,7 +46,7 @@ class SplitPhase(IdealGasDeparturePhase):
 
     def to_TP_zs(self, T: float, P: float, zs: list[float]) -> "SplitPhase":
         new = self.__class__.__new__(self.__class__)
-        for name in ("equilibrium", "caloric", "HeatCapacityGases", "liquid", "ideal", "force_phase", "N", "vectorized", "Hfs", "Gfs", "Sfs"):
+        for name in ("equilibrium", "caloric", "HeatCapacityGases", "liquid", "ideal", "one_equation", "twins", "N", "vectorized", "Hfs", "Gfs", "Sfs"):
             setattr(new, name, getattr(self, name))
         new._set(T, P, zs)
         return new
@@ -55,6 +56,13 @@ class SplitPhase(IdealGasDeparturePhase):
             found = self.caloric.to(zs=zs, **{k: v for k, v in (("T", T), ("P", P), ("V", V)) if v is not None})
             T, P = found.T, found.P
         return self.to_TP_zs(T, P, zs)
+
+    @property
+    def force_phase(self) -> str | None:
+        if not self.one_equation:
+            return "l" if self.liquid else "g"
+        found = self.twins(self.T, self.P, self.zs) if self.twins else None
+        return found[0] if found else getattr(self._at(), "force_phase", None)
 
     # --- equilibrium
     def lnphis(self) -> list[float]:
@@ -85,10 +93,14 @@ class SplitPhase(IdealGasDeparturePhase):
         """Decides which of two phases is stable, so it belongs to the equilibrium model."""
         return self.ideal.to(T=self.T, P=self.P, zs=self.zs).G() + R * self.T * self.lnphi()
 
+    def G_dep(self) -> float:
+        return R * self.T * self.lnphi()
+
     # --- everything else
     def _at(self) -> Any:
         if self._state is None:
-            self._state = self.caloric.to(T=self.T, P=self.P, zs=self.zs)
+            found = self.twins(self.T, self.P, self.zs) if self.twins else None
+            self._state = (found[1] if found else self.caloric).to(T=self.T, P=self.P, zs=self.zs)
         return self._state
 
     def H(self) -> float:
@@ -135,7 +147,27 @@ class SplitPhase(IdealGasDeparturePhase):
 def of_phase(phase: Any) -> LogFugacity:
     def logs(T: float, P: float, zs: list[float]) -> list[float]:
         return phase.to(T=T, P=P, zs=zs).lnphis()
+    logs.phase = phase  # type: ignore[attr-defined]
     return logs
+
+
+def single_root(gas: LogFugacity, liquid: LogFugacity, calorics: tuple[Any, Any], Tcs: list[float], Vcs: list[float]) -> Any:
+    """For one equation of state in both phases: (name, model of the enthalpy) where the equation has only one density.
+
+    There "gas" and "liquid" are the same state with the same fugacities, and the flash may return either. The enthalpy
+    must then come from the phase that it is, not from the one that was asked for. It is a liquid below the critical
+    temperature and volume (mole-fraction averages)."""
+    phases = [getattr(f, "phase", None) for f in (gas, liquid)]
+    if None in phases:
+        return None
+
+    def find(T: float, P: float, zs: list[float]) -> tuple[str, Any] | None:
+        V, dense = (p.to(T=T, P=P, zs=zs).V() for p in phases)
+        if abs(V / dense - 1) > 1e-6:
+            return None
+        cold = T < sum(z * c for z, c in zip(zs, Tcs)) and V < sum(z * c for z, c in zip(zs, Vcs))
+        return ("l", calorics[1]) if cold else ("g", calorics[0])
+    return find
 
 
 # ---------------------------------------------------------------------- K-values given by the user

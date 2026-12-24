@@ -2194,6 +2194,16 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - new: a warning where the liquid on a stage would split into two (`liquid_stability.py`, D590); cases can be written in °F and lbmol/h.
 - open: T1290 (stages with two liquids), T1291 (wetted share of sheet packings), T1292 (duties of the shortcut column with a vapour distillate); T702 waits for T392 and T393, T713 to T717 for T389 to T393.
 
+## 2026-12-24 · T1260, T1261, T1270 · Claude (Duet, thread D, interim shift)
+- done: liquid enthalpy of the activity-coefficient packages from liquid data (`adapters/liquid_enthalpy.py`); GERG-2008 names liquid water a liquid and skips roots between the phases; an equation of state with the enthalpy of another method recognises a superheated vapour; P–S flashes of mixtures have a second way when `thermo` fails.
+- results that change: heating and cooling of liquids with activity models, see D660.
+- checked: reference equations of state, IF97, calorimetry in the NIST WebBook; `docs/VALIDATION.md`, one new case in the Validation Center.
+- tests that held values of the older enthalpies now compare with independent ones: Fogler's propylene glycol reactor (its published 337 K uses a heat of reaction of −84.7 kJ/mol; tabulated formation enthalpies give −91.9 and 341 K), a dryer of Geankoplis, a toluene cooler. Six kept files are listed in `test_saved_files.CORRECTED`.
+- the dynamic plant integrates with 3e-7 instead of 1e-6: its energy balance drifted by up to 2e-5 with few steps.
+- found, not changed: T1271.
+- known limits: ideal-gas vapour under pressure; pairs of acids in the vapour; PR and SRK with liquid water (named in the app).
+- next: T371, T374 to T376.
+
 ## 2026-12-24 · T521, T523 to T525, T547 to T560, T627 to T652, T674, T675 · Claude (Duet, thread F)
 - done: six new cases in the Validation Center (dew points of a natural gas, CO₂ and water to 17.5 MPa, a boiling pair of liquids, two natural gas densities, pH of the carbonate buffer); 457 of 696 planned cases of 59 suites (T547 to T586, T627 to T652, T674, T675) linked, the others have a reason. A suite with less than half of its cases linked stays todo (12 of these, and T691, T703, T705).
 - found and fixed (T1293, D592): the dense gas of a flash above about 10 MPa was lost.

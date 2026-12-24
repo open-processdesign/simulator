@@ -102,7 +102,7 @@ from ..liquid_stability import one_liquid_splits, two_liquids
 from . import pressure_search
 from .dense_phases import as_gas, two_liquids as two_dense_liquids
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, prsv_mix, psrk, saft, translated_pr
+from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, liquid_enthalpy, prsv_mix, psrk, saft, translated_pr
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash, HelmholtzPhase
@@ -145,6 +145,11 @@ THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILS
 EOS_PACKAGES = frozenset({"PR", "PRSV", "TCPR", "SRK"}) | saft.HELMHOLTZ_PACKAGES
 # Methods chosen for their liquid volumes, which then replace the liquid-volume correlations.
 _OWN_VOLUME = frozenset({"TCPR", "BWRS", "GERG2008"})
+
+_WATER = "7732-18-5"
+# Heat to warm liquid water from 300 to 400 K against IF97, % too much (T1260): a property of these equations, whose α(T)
+# was fitted to vapour pressures only. The other packages stay within 8 % (CPA and PC-SAFT are 7 % low, PRSV 1.5 %).
+_WATER_HEAT_ERROR = {"PR": 8, "SRK": 15, "TCPR": 25, "PSRK": 8}
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -283,12 +288,7 @@ class _Thermo:
         elif self.package == "IDEAL":
             # Raoult's law: ideal gas + ideal liquid with pure-component vapour pressures.
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
-            liquid = GibbsExcessLiquid(
-                VaporPressures=self.props.VaporPressures,
-                HeatCapacityGases=self.props.HeatCapacityGases,
-                VolumeLiquids=self.props.VolumeLiquids,
-                equilibrium_basis="Psat",  # K_i = Psat_i / P
-            )
+            liquid = liquid_enthalpy.activity_liquid(self.constants, self.props)  # K_i = Psat_i / P
         elif self.package == "NRTL":
             # Modified Raoult: ideal gas + NRTL liquid, τ_ij = b_ij / T (Renon & Prausnitz,
             # AIChE J. 14 (1968) 135). Parameters: document → ChemSep NRTL table → ideal pair.
@@ -367,8 +367,12 @@ class _Thermo:
         flasher = _Thermo(self._fs.model_copy(update={"thermo": self._fs.thermo.model_copy(update={
             "package": package, "enthalpy": None, "k_values": [], "binary_parameters": [], "henry_components": []})})).flasher
         parts = flasher.gas, flasher.liquids[0] if len(self.ids) == 1 else flasher.liquid
-        return tuple(k_models.SplitPhase(logs, part, self.props.HeatCapacityGases, liquid=k == 1, one_equation=one_equation)
-                     for k, (logs, part) in enumerate(zip((gas, liquid), parts)))
+        split = tuple(k_models.SplitPhase(logs, part, self.props.HeatCapacityGases, liquid=k == 1, one_equation=one_equation)
+                      for k, (logs, part) in enumerate(zip((gas, liquid), parts)))
+        if one_equation and None not in (*self.constants.Tcs, *self.constants.Vcs):
+            for phase in split:
+                phase.twins = k_models.single_root(gas, liquid, parts, self.constants.Tcs, self.constants.Vcs)
+        return split
 
     def _k_phases(self, fs: Flowsheet) -> tuple[Any, Any]:
         """K-values of the user, or Grayson–Streed with the gas of Redlich and Kwong."""
@@ -522,14 +526,8 @@ class _Thermo:
         return sum(z * vl.T_dependent_property(T) for z, vl in zip(zs, self.props.VolumeLiquids) if z > 0)
 
     def _activity_liquid(self, model: Any) -> GibbsExcessLiquid:
-        return GibbsExcessLiquid(
-            VaporPressures=self.props.VaporPressures,
-            HeatCapacityGases=self.props.HeatCapacityGases,
-            VolumeLiquids=self.props.VolumeLiquids,
-            GibbsExcessModel=model,
-            equilibrium_basis="Psat",  # K_i = γ_i Psat_i / P
-            **self._henry_options(),
-        )
+        return liquid_enthalpy.activity_liquid(self.constants, self.props, GibbsExcessModel=model,  # K_i = γ_i Psat_i / P
+                                               **self._henry_options())
 
     def _classic_model(self, fs: Flowsheet, n: int) -> Any:
         """Margules, van Laar (one pair) or regular solutions; see `classic_activity`."""
@@ -609,6 +607,8 @@ class _Thermo:
                 return pressure_search.at_temperature(self.flash_raw, zs, spec["T"], spec["VF"])
             if set(spec) == {"P", "H"} and len(zs) > 1:
                 return self._flash_PH_bisect(zs, spec["P"], spec["H"])
+            if set(spec) == {"P", "S"} and len(zs) > 1:
+                return self._flash_energy(zs, spec["P"], "S", float(spec["S"]))
             raise
 
     def _flash_energy(self, zs: list[float], P: float, name: str, value: float) -> Any:
@@ -1152,6 +1152,13 @@ def _range_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State]) -> li
         if outside:
             issues.append(_issue(Severity.WARNING, "gerg_range", "thermo", None, streams=", ".join(outside[:5]),
                                  min=low, max=high, pressure=gerg_mixture.P_MAX / 1e6))
+    caloric = fs.thermo.enthalpy or fs.thermo.package
+    if caloric in _WATER_HEAT_ERROR and _WATER in th.cas:
+        water = th.cas.index(_WATER)
+        wet = {sid: st.T for sid, st in states.items() if st.zs and st.F > _ZERO_FLOW and st.VF == 0 and st.zs[water] > 0.5}
+        if wet and max(wet.values()) - min(wet.values()) > 5:  # without heating or cooling the heat capacity does not matter
+            issues.append(_issue(Severity.INFO, "liquid_water_heat", "thermo", None, streams=", ".join(list(wet)[:5]) + (", …" if len(wet) > 5 else ""),
+                                 method=caloric, percent=_WATER_HEAT_ERROR[caloric]))
     for cid, curve in zip(th.ids, th.k_curves):
         outside = [sid for sid, st in states.items() if curve and st.zs and st.F > _ZERO_FLOW and not curve.covers(st.T)]
         if outside:

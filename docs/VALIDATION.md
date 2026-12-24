@@ -807,7 +807,27 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 | Two effects with backward feed | worked example of Universiti Teknologi Malaysia: 0.257 kg/s of steam, 6.17 m² | 1 %, 3 % |
 | Two four-stream pinch problems | Towler and Sinnott, figure 3.28; NPTEL 103107094 | exact |
 
-**Deviations.** Cubic equations give liquid water too large a heat capacity: 300 to 400 K takes 8 % (PR) and 15 % (SRK) too much heat, and toluene with PR 6 % too little. The activity-coefficient packages take 9 % too little for water (T1260). Use IF97 for pure water.
+**Deviations.** Cubic equations give liquid water too large a heat capacity: 300 to 400 K takes 8 % (PR) and 15 % (SRK) too much heat, and toluene with PR 6 % too little. The app says so when a stream is liquid water (`liquid_water_heat`). Use IF97 for pure water, or the enthalpy of the ideal package beside the cubic equation. Until 24 December 2026 the activity-coefficient packages took 9 % too little for water and 6 % too little for toluene; see the next section.
+
+## Enthalpy of the liquid with activity coefficients (T1260; `engine/tests/test_liquid_enthalpy.py`)
+
+The heat capacity of the liquid comes from its own data, the heat of vaporization from the normal boiling point (`adapters/liquid_enthalpy.py`, D660). Before, both followed from the vapour pressure and the ideal gas.
+
+| Check | Reference | Result |
+|---|---|---|
+| Water 300 to 400 K, 5 bar; toluene 300 to 370 K, 2 bar; six packages | reference equations of state (Wolfram ThermodynamicData) | 0.02 % and 0.01 %; before −9.2 % and −5.9 % |
+| Water to vapour at 450 K, benzene to vapour at 400 K | the same | 0.6 %, −0.2 % |
+| Heat capacity at 25 °C of ethanol, n-heptane, acetone, cyclohexane | calorimetry in the NIST WebBook | inside the scatter of three measurements plus 0.5 % |
+| Heat of vaporization of water at 1 atm | IF97 | 0.2 % |
+| Enthalpy of formation of liquid water | CRC Handbook, by `chemicals` | 0.4 kJ/mol |
+| Heat of reaction of propylene oxide and water, all liquid | formation enthalpies in the CRC Handbook: −91.9 kJ/mol | −92.3; before −81.4 |
+| cp = ∂h/∂T, ∂s/∂T = cp/T, 120 to 650 K, 120 random mixtures | exact | 1e-4 |
+
+**Limits.** The vapour of these packages is an ideal gas, so heats under pressure are off: propane evaporating at 15 bar takes 6 % too much, methane at 30 bar 7 % too little. Carboxylic acids and hydrogen fluoride form pairs in the vapour; the packages know only the single molecule, and boiling acetic acid takes 39 kJ/mol instead of 24. Components whose liquid heat capacity is a poor estimate (perfluorinated and small inorganic molecules, about 6 % of a sample of 300) keep the older equation. The heat of vaporization of water at 25 °C is 0.5 % low, because the one at 1 atm is exact. Heats of mixing come from the activity parameters, which were fitted to vapour–liquid data, and are not checked here.
+
+**An equation of state with the enthalpy of another method** took the liquid's enthalpy for a superheated vapour (propane at 360 K and 15 bar: 80 % too little heat). The phase is now recognised from the volume.
+
+**GERG-2008 and liquid water (T1261).** Phase and density of water agree with IF97 within 0.3 % at 30 states from 280 to 400 K and 0.1 to 300 bar. Before, the liquid was named a vapour below about 305 K, and at 320 to 350 K and 300 bar the density came out as 310 to 340 kg/m³, a root of the equation between gas and liquid that is no state of water.
 
 **Not compared:** a published Bell–Delaware or plate rating with every input, thermosiphon circulation, condensation between plates (T421).
 

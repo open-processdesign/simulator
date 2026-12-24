@@ -300,6 +300,7 @@
     "psrk_component": "PSRK'da {{component}} için grup yok.",
     "psrk_gaps": "PSRK'da {{groups}} için yayımlanmış etkileşim yok; karışım onsuz hesaplanır.",
     "gerg_component": "GERG-2008 {{component}} bileşenini kapsamaz. Metandan dekana kadar alkanları, izobütanı, izopentanı, N2, CO2, H2, O2, CO, H2O, H2S, He ve Ar'ı bilir.",
+    "liquid_water_heat": "{{streams}}: sıvı su. {{method}} sıvı suyun ısı kapasitesini yaklaşık %{{percent}} fazla verir; ısıtma ve soğutma yükleri de fazla çıkar. Termodinamik sayfasında Entalpi seçeneğini İdeal (Raoult yasası) yapın veya saf su için IAPWS-IF97 kullanın.",
     "gerg_range": "{{streams}}: GERG-2008'in olağan aralığı dışında ({{min}}–{{max}} K, en çok {{pressure}} MPa).",
     "k_value_missing": "{{components}} için K-değeri yok: orada Raoult yasası kullanılır.",
     "k_value_range": "{{component}}: {{streams}} sıcaklığı K-değerlerinin aralığı dışında ({{min}}–{{max}} K).",

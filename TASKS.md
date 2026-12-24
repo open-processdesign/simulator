@@ -283,14 +283,14 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T189 | PRSV with compound-specific parameters and saturation checks. | – | todo (ChatGPT) |
-| T190 | GERG-2008 natural gas mixture properties and reference cases. | – | todo (ChatGPT) |
+| T189 | PRSV with compound-specific parameters and saturation checks. | – | done (engine module; 2026-12-24; choice on the flowsheet open) |
+| T190 | GERG-2008 natural gas mixture properties and reference cases. | – | done (engine; 2026-12-24) |
 | T191 | Hayden–O’Connell vapour association for polar systems. | – | todo (ChatGPT) |
 | T192 | PSRK mixture fugacity derivatives and independent VLE validation. | T110b | blocked |
 | T193 | Lee–Kesler–Plöcker mixture model. | T159H | linked |
-| T194 | Solid–liquid equilibria and solubility curves of molecular solids (salts are in T187). | T187, T311 | todo (ChatGPT) |
+| T194 | Solid–liquid equilibria and solubility curves of molecular solids (salts are in T187). | T187, T311 | done (engine; 2026-12-24) |
 | T195 | Gas hydrate equilibrium boundary and validity limits. | – | todo (ChatGPT) |
-| T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | todo (ChatGPT) |
+| T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | done (engine; 2026-12-24) |
 | T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | todo (ChatGPT) |
 | T198 | Binary diffusion coefficients with units and applicability ranges. Correlations only; measured data stay with T309. | T309 | done (Claude; D214) |
 | T199 | Compare property models on the same inputs with phase and duty differences. | T180, T181 | done (Claude) |
@@ -412,7 +412,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T280 | SVG, DXF and high-resolution drawing exports. | – | done (2026-12-23) |
 | T281 | Equipment list with tags and design conditions. | – | done (Claude; D156) |
 | T282 | Line list linked to streams and piping. | – | done (Claude; D156) |
-| T283 | Instrument list linked to control devices. The P&ID panel lists the tags; a table for export is missing. | T272 | in progress |
+| T283 | Instrument list linked to control devices. | T272 | done (2026-12-24) |
 | T284 | Materials selection schedule with references. | T266 | todo |
 | T285 | Consolidated engineering design report. The report export exists (T132); add lists and calculations. | T132, T281–T284 | todo |
 
@@ -457,7 +457,7 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T312 | Extend calculation traces from flash, heater, mixer and splitter (T130) to the other units. | T130 | todo |
+| T312 | Extend calculation traces from flash, heater, mixer and splitter (T130) to the other units. | T130 | done (2026-12-24) |
 | T313 | Side-by-side PR, SRK, NRTL, Wilson and UNIQUAC comparisons. | T199 | done |
 | T314 | Data quality indicators for measured, regressed, estimated and missing inputs. | T180, T181 | done |
 | T315 | Validation Center. Split into T315A–T315C. | T146 | wip (Claude) |

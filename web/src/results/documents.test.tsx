@@ -7,6 +7,8 @@ import type { EngineResult } from "@/engine/bootstrap";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
 import { fakeEngine, renderWithApp } from "@/test/render";
+import { addInstrument, addValve, EMPTY_PID } from "@/pid/model";
+import { instrumentRows } from "./InstrumentList";
 import { DEFAULT_MARGINS, design, equipmentList, lineList } from "./documents";
 import { ResultsPage } from "./ResultsPage";
 import { RunButton } from "./RunButton";
@@ -65,5 +67,24 @@ describe("equipment and line lists (T281, T282)", () => {
     window.location.hash = "#/results/lines";
     await waitFor(() => expect(screen.getByRole("table", { name: "Line list" })).toBeInTheDocument());
     expect(within(screen.getByRole("table", { name: "Line list" })).getAllByRole("row")).toHaveLength(4);
+  });
+
+  it("lists the instruments and valves of the P&ID, before and after a run (T283)", async () => {
+    const user = userEvent.setup();
+    const loop = addInstrument(EMPTY_PID, { kind: "unit", id: "F-1" }, "P", "IC");
+    const valve = addValve(loop.pid, "S2", "control", loop.id);
+    const { pid } = addInstrument(valve.pid, { kind: "stream", id: "S1" }, "T", "I");
+    const drawn = { ...doc, pid };
+    expect(instrumentRows(drawn).map((r) => [r.tag, r.on, ...r.linked])).toEqual([["PIC-101", "F-1", "PV-101"], ["PV-101", "S2", "PIC-101"], ["TI-101", "S1"]]);
+    const solved: EngineResult = { converged: true, engine: "reference", engine_version: "opd-reference 0.1", issues: [], document: { results } };
+    window.location.hash = "#/results/instruments";
+    renderWithApp(<><RunButton /><ResultsPage /></>, drawn, (): EngineClient => ({ ...fakeEngine(), simulate: async () => ({ result: solved, ms: 1 }) }));
+    const row = (name: RegExp) => within(screen.getByRole("table", { name: "Instrument list" })).getByRole("row", { name });
+    expect(row(/^TI-101/)).toHaveTextContent("Temperature · Indicator");
+    expect(row(/^PV-101/)).toHaveTextContent("Closes");
+    expect(row(/^TI-101/)).not.toHaveTextContent("K");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    await waitFor(() => expect(row(/^TI-101/)).toHaveTextContent(/\d K$/));
   });
 });

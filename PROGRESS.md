@@ -1890,3 +1890,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: web tests, and every surface and equation with the real engine in Chromium.
 - limits: the tray equations carry a warning, because the ranges of the original papers are not confirmed; parameters of other salts cannot be entered for NRTL yet.
 - next: the screen of T318 after its engine part (ChatGPT), T315C.
+
+## 2026-12-24 — ChatGPT — T325
+- Done: captured all 212 review items as T326–T537 in TASKS.md; documented scope, priorities, acceptance gates and related work in docs/CHEMCAD_PARITY.md. Cross-checked current main task records, user guide and open PRs. Linked 15 existing tasks rather than duplicating implementation; other scope items are new, partial, audit-first, data or validation.
+- Tests: documentation-only; verified 212 unique contiguous task IDs, no collisions with the existing task list, complete one-to-one numbering, group counts and valid status labels. No engine, web or simulation tests run because no code changed.
+- PR: #284.
+- Next / blockers: retain ongoing original tasks; prioritize P0 thermodynamic/data/solver/validation gaps when assigned. Recheck stacked PRs #271 and #273–#283 before implementation. No pending maintainer decision for recording the backlog.

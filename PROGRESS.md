@@ -2024,3 +2024,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: Towler and Sinnott, example 12.11, for the kettle; balances and limits for the vertical types.
 - open: no published circulation case with complete data, no critical flux in vertical tubes (both stated in the tool).
 - next: T424 (air cooler with a fixed bundle), T431, T432, then T419, T420.
+
+## 2026-12-24 · T419, T420, T424, T431, T432 · Claude (Duet)
+- done: units described as data (D502); fired heater, multistream exchanger and multiple-effect evaporator on the flowsheet; the air cooler rates a bundle of given width.
+- checked: LNG cold box of a published dual mixed refrigerant plant (U·A within 0.9 % and 6 %); balances of every unit.
+- heat transfer (T418 to T432) is finished but for T421 (condensation between plates, two-phase friction between plates: no source yet) and T430 (linked).
+- next: reactors, T407 to T414 and T417.

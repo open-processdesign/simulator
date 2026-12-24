@@ -4,7 +4,7 @@ import tools from "@locales/tools.json";
 import { TOOLS, type AnalysisResult } from "@/engine/bootstrap";
 import type { EngineClient } from "@/engine/client";
 import { EXAMPLES } from "@/examples";
-import { en, tr, withPairs, type Pairs } from "@/i18n/locales";
+import { en, tr, withPairs, type Pair, type Pairs } from "@/i18n/locales";
 import { SidePanel } from "@/flowsheet/SidePanel";
 import { emptyFlowsheet } from "@/opd/types";
 import { RunButton } from "@/results/RunButton";
@@ -29,7 +29,10 @@ it("has both languages for every text of the calculators", () => {
   const empty: string[] = [];
   const walk = (pairs: Pairs, path: string) => {
     for (const [key, v] of Object.entries(pairs)) {
-      if (Array.isArray(v)) { if (v.length !== 2 || !v[0].trim() || !v[1].trim()) empty.push(`${path}${key}`); }
+      if (Array.isArray(v)) {
+        const pairs = (Array.isArray(v[0]) ? v : [v]) as Pair[];
+        if (pairs.some((pair) => pair.length !== 2 || pair.some((text) => !text.trim()))) empty.push(path + key);
+      }
       else walk(v, `${path}${key}.`);
     }
   };

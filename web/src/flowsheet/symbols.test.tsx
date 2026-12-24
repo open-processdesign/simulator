@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { UNITS } from "./catalog";
-import en from "../../locales/en.json";
+import { en } from "@/i18n/locales";
+import { unitModel } from "./models";
 import { EQUIPMENT } from "./equipment";
 import { SYMBOL_SIZE, UnitSymbol, handleOffset, shadesOf, subtypesOf, symbolDef, symbolKey } from "./icons";
 
@@ -51,7 +52,7 @@ describe("equipment symbols (T103)", () => {
     for (const u of UNITS) {
       const names = (en.symbols as unknown as Record<string, Record<string, string>>)[u.type];
       const subtypes = subtypesOf(u.type);
-      expect(subtypes.length, u.type).toBeGreaterThan(1);
+      expect(subtypes.length, u.type).toBeGreaterThan(unitModel(u.type) ? 0 : 1); // a unit of D502 may have one drawing
       expect(Object.keys(names).sort(), u.type).toEqual([...subtypes].sort());
       const drawings = subtypes.map((s) => render(<UnitSymbol type={`${u.type}.${s}`} />).container.querySelector("svg > g")!.innerHTML.replace(/#sym\w+?-/g, "#"));
       expect(new Set(drawings).size, u.type).toBe(subtypes.length);

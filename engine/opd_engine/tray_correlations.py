@@ -105,8 +105,8 @@ _TYPICAL_GEOMETRY = (
 
 def _invalid(target, available=()):
     return {"ok": False, "issues": [{
-        "severity": "error", "code": "invalid_option",
-        "params": {"target": target, "option": target}, "available": list(available),
+        "severity": "error", "code": "invalid_option", "message_key": "issues.invalid_option", "target": None,
+        "params": {"target": target, "option": target, "available": list(available)},
     }]}
 
 

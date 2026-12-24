@@ -45,7 +45,7 @@ def test_catalog_and_range():
     assert "not verified" in outside["record"]["validity_basis"]
     assert not evaluate_tray_correlation({key: value for key, value in POINT.items()
                                           if key != "weir_height"})["ok"]
-    assert list_tray_correlations({"tray_type": "valve"})["issues"][0]["available"] == ["sieve"]
+    assert list_tray_correlations({"tray_type": "valve"})["issues"][0]["params"]["available"] == ["sieve"]
 
 
 def test_typical_geometry():

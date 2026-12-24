@@ -17,8 +17,8 @@ from .data.catalysts import CATALYSTS
 
 def _invalid(target, available=()):
     return {"ok": False, "issues": [{
-        "severity": "error", "code": "invalid_option",
-        "params": {"target": target, "option": target}, "available": list(available),
+        "severity": "error", "code": "invalid_option", "message_key": "issues.invalid_option", "target": None,
+        "params": {"target": target, "option": target, "available": list(available)},
     }]}
 
 
@@ -51,7 +51,7 @@ def catalyst_data(request: dict) -> dict:
                 return _invalid(key)
             low, high = validity[key]
             if not low <= value <= high:
-                warnings.append({"severity": "warning", "code": "out_of_range",
+                warnings.append({"severity": "warning", "code": "out_of_range", "message_key": "issues.out_of_range", "target": None,
                                  "params": {"target": record["id"], "spec": key,
                                             "min": low, "max": high}})
         record["within_reported_range"] = not any(

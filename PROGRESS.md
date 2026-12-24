@@ -1831,3 +1831,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Done: 87 pictures of real equipment, covering all 115 equipment subtypes (some share one), shown in the settings window and under Equipment drawing (D247). Models and renderer in `tools/equipment-pictures`.
 - Tests: every subtype has a picture and every picture a model; the picture follows the choice and the pointer.
 - Next / blockers: the maintainer may send videos; correct the models then.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — Runtime functions for the data modules
+
+- Done: `find_emission_factors_json`, `list_mass_transfer_correlations_json`, `evaluate_mass_transfer_correlation_json`, `compare_mass_transfer_correlations_json`, `electrolyte_nrtl_json`, `kinetics_library_json`, `fouling_json`, `diffusion_data_json`, `material_properties_json`, `cost_correlations_json`, `list_tray_correlations_json`, `list_tray_geometry_json`, `evaluate_tray_correlation_json`, `compare_tray_correlations_json`, `catalyst_data_json`.
+- Tests: `test_runtime_modules.py` has one case per function. The issues of the tray and catalyst modules now carry `message_key`.
+- Next / blockers: screens.

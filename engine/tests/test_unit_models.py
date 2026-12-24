@@ -109,6 +109,11 @@ def stage_column(options=None, comps=BT, feeds=None, package="PR", kind="stage_c
     return one_unit({"id": "U", "type": kind, "specs": specs, "options": FULL if options is None else options}, comps, feeds or {"in": st(365, 1.2e5, 100, {"benzene": 0.5, "toluene": 0.5})}, ["top", "bottom"], package)
 
 
+def rate_based_column(options=None, comps=BT, feeds=None, package="PR", **specs):
+    specs = specs or {"number_of_stages": q(20, "1"), "feed_stage": q(10, "1"), "reflux_ratio": q(2, "1"), "top_rate": q(50, "mol/s"), "column_diameter": q(1.8, "m")}
+    return stage_column(options, comps, feeds, package, "rate_based_column", **specs)
+
+
 def reactive_column(holdup=0.01, reaction=ESTERIFICATION, **specs):
     return stage_column({**FULL, "reactions": [reaction], "phase": "liquid"}, METHYL_ACETATE, {"in": st(330, 1.1e5, 50, {"hac": 1}), "in2": st(330, 1.1e5, 50, {"meoh": 1})}, "UNIFAC", "reactive_column", **{
         "number_of_stages": q(12, "1"), "feed_stage": q(3, "1"), "feed_stage_in2": q(9, "1"), "reflux_ratio": q(2, "1"), "top_rate": q(50, "mol/s"), "first_reactive_stage": q(3, "1"), "last_reactive_stage": q(9, "1"),
@@ -119,8 +124,9 @@ from test_adsorption import EXAMPLES as ADSORPTION_EXAMPLES  # noqa: E402
 from test_membranes import EXAMPLES as MEMBRANE_EXAMPLES  # noqa: E402
 from test_solids_units import EXAMPLES as SOLIDS_EXAMPLES  # noqa: E402
 
-EXAMPLES = {**SOLIDS_EXAMPLES, **MEMBRANE_EXAMPLES, **ADSORPTION_EXAMPLES, "stage_column": stage_column, "reactive_column": reactive_column, "rated_pump": rated_pump, "rated_compressor": rated_compressor, "rated_valve": rated_valve, "line_manifold": manifold, "fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
+EXAMPLES = {**SOLIDS_EXAMPLES, "stage_column": stage_column, "rate_based_column": rate_based_column, "reactive_column": reactive_column, "rated_pump": rated_pump, "rated_compressor": rated_compressor, "rated_valve": rated_valve, "line_manifold": manifold, "fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
             "trickle_bed_reactor": trickle, "gas_liquid_reactor": gas_liquid}
+EXAMPLES |= {**MEMBRANE_EXAMPLES, **ADSORPTION_EXAMPLES}
 
 
 def solved(doc):

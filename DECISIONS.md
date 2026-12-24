@@ -973,6 +973,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A stream whose vapour fraction differs by more than 0.01 between the methods gives a warning. T and P are kept rather than the phase, because the next unit sees T and P.
 - Not with brine (PITZER), which is solved by its own program. The Analysis tools use the method of the flowsheet.
 
+**D410 (24 Dec 2026, Claude) — PSRK with its own fugacities.** `thermo` 0.6.1 has the tables of PSRK but no fugacities of the mixture (T110b). In amounts and volume the mixing rule gives them in closed form from ln γ of UNIFAC, so `adapters/psrk.py` writes the equation once and uses the phase class of PC-SAFT.
+- The Mathias–Copeman constants are fitted to the vapour pressures of the data bank, like κ1 of PRSV (D403), not copied. Above Tc only the first constant is used.
+- Group pairs without a published interaction give a warning. Completed tables (UNIFAC 2.0) are not used: they belong to another set of parameters.
+- Checked against measured VLE of five pairs in the Validation Center and Henry constants of CO2, CH4, H2 and N2 in water (4 to 25 %). H2S in water is 40 to 80 % too volatile; the hint on the screen says so.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

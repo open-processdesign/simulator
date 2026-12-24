@@ -486,6 +486,9 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Ramp of the inflow into one vessel | F₀ + a (t − τ (1 − e^(−t/τ))), then the free lag | 1e-9 |
 | Settling time and IAE of a first-order lag | τ ln 50 and 0.5 F₀ [τ (1 − e^(−T/τ)) − T e^(−T/τ)] | 10 s / 0.2 % |
 
+## PSRK (T327; `engine/tests/test_psrk.py`)
+- Five measured pairs in the Validation Center: ethanol–water, acetone–methanol, methanol–acetonitrile and CO2–propane at two temperatures, all within the limits except one vapour composition (0.03). Henry constants in water at 25 and 50 °C: CO2 within 17 %, CH4 4 %, H2 7 %, N2 25 %; H2S is 44 to 80 % too high. Vapour pressures of the pure components within 1 %.
+
 ## A property method per unit (T344, T345; `engine/tests/test_unit_method.py`)
 - A drum with its own SRK, Raoult's law or k_ij gives the duty and split of a flowsheet that uses them everywhere; the same method twice changes nothing; energy balances close with the reported change of method, also in a recycle; boiling water keeps its vapour fraction between IAPWS-IF97 and Peng–Robinson.
 

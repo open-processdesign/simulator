@@ -34,6 +34,7 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
   { id: "VANLAAR", available: true },
   { id: "REGULAR", available: true },
   { id: "GERG2008", available: true },
+  { id: "PSRK", available: true },
   { id: "FLORY", available: true },
   { id: "GRAYSON", available: true },
   { id: "KVALUE", available: true },

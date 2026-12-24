@@ -88,7 +88,7 @@ def test_registered_and_capabilities():
     caps = ENGINE.capabilities()
     assert {"feed", "product", "mixer", "splitter", "heater", "valve", "flash"} <= caps.unit_types
     assert caps.thermo_packages == {"IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "IAPWS97", "PCSAFT", "CPA", "PITZER", "LKP",
-                                    "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY", "KVALUE", "GRAYSON", "GERG2008"}
+                                    "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY", "KVALUE", "GRAYSON", "GERG2008", "PSRK"}
     assert caps.supports_recycle
     assert "thermo" in ENGINE.version()
 

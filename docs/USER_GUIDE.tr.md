@@ -19,6 +19,7 @@ Bir özellik yöntemi seçin:
 - **tc-PR (hacim düzeltmeli Peng–Robinson)**: sıvı hacmi düzeltilmiş Peng–Robinson; sıvı yoğunluğu önemliyse bunu seçin. Pompalar, kaplar ve akım hacimleri yoğunluk bağıntıları yerine onun yoğunluğunu kullanır.
 - **BWRS** ve **Lee–Kesler–Plöcker**: doğal gaz ve yaklaşık oktana kadar hafif hidrokarbonlar. Su ve alkoller için değil. k_ij, siz girene veya uydurana kadar 0'dır.
 - **GERG-2008**: doğal gazın referans denklemi; metandan dekana, izobütan, izopentan, N2, CO2, H2, O2, CO, H2O, H2S, He ve Ar; 90–450 K ve en çok 350 bar. Karışım parametreleri denklemin içindedir.
+- **PSRK**: gazlar ile polar sıvıları her basınçta molekül gruplarından, ikili veri olmadan öngörür; örneğin metanolde CO2. Etkileşimleri yöntemin içindedir.
 - **Margules** ve **van Laar**: bir bileşen çifti için iki sabit, termodinamik dersindeki gibi. Girilir, Analiz'de verinize uydurulur veya tahmin edilir. Yalnız iki bileşen.
 - **Düzenli çözelti**: aktiflik, ikili veri olmadan çözünürlük parametrelerinden. Yalnız apolar sıvılar. **Flory–Huggins** buna farklı boyuttaki moleküllerin karışma entropisini ekler.
 - **Grayson–Streed**: rafineri ayırıcılarında hidrojen ve hidrokarbonların K-değerleri, ikili veri gerekmeden. Azot, karbondioksit ve polar bileşenler reddedilir.

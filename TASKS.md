@@ -286,8 +286,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | T189 | PRSV with compound-specific parameters and saturation checks. | – | done (engine and vapour pressure screen; 2026-12-24; choice on the flowsheet open) |
 | T190 | GERG-2008 natural gas mixture properties and reference cases. | – | done (engine 2026-12-24; screen, Claude, 2026-12-24) |
 | T191 | Hayden–O’Connell vapour association for polar systems. | – | done (engine; ChatGPT, #276; screen open) |
-| T192 | PSRK mixture fugacity derivatives and independent VLE validation. | T110b | blocked |
-| T193 | Lee–Kesler–Plöcker mixture model. | T159H | linked |
+| T192 | PSRK mixture fugacity derivatives and independent VLE validation. | T110b | done (T327, D410) |
+| T193 | Lee–Kesler–Plöcker mixture model. | T159H | done (#275, #295) |
 | T194 | Solid–liquid equilibria and solubility curves of molecular solids (salts are in T187). | T187, T311 | done (engine 2026-12-24; screen, Claude, 2026-12-24) |
 | T195 | Gas hydrate equilibrium boundary and validity limits. | – | done (engine; ChatGPT, #277; screen open) |
 | T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | done (engine 2026-12-24; screen, Claude, 2026-12-24) |
@@ -484,7 +484,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T92 | Remaining DWSIM adapter extensions | Closed at the maintainer's request. The pinned MCP has no binary override or kinetic-reaction setter. Geometry and column mappings were unfinished. Reopen a specific mapping when its API and an independent regression case are available. Existing CI comparisons remain in use. |
 | T92I | DWSIM UNIQUAC comparison | The pinned image contains inconsistent directional methanol–water parameters. Reopen after an upstream correction passes the existing comparison. |
 | T92R | DWSIM ideal-liquid reaction duty | PR #104 closed without merge. Reopen when independent caloric data at the fixture conditions resolve the liquid-enthalpy discrepancy. |
-| T110b | PSRK | `thermo` 0.6.1 mixture fugacity evaluation reaches an unimplemented composition derivative. Reopen when an implementation is available and passes VLE validation. |
+| T110b | PSRK | `thermo` 0.6.1 mixture fugacity evaluation reaches an unimplemented composition derivative. Reopen when an implementation is available and passes VLE validation. **Reopened and done with T327 (D410): own fugacities instead of those of `thermo`.** |
 
 - UI-EQUIPMENT (ChatGPT, done, PR #147) Equipment actions and workspace interaction review.
 
@@ -504,13 +504,13 @@ T325 records the complete 212-point gap review as individually trackable work it
 | ID | Scope | Related work | Status |
 |---|---|---|---|
 | T326 | Integrate PRSV as a flowsheet property method; validate mixture flashes and caloric results. | T189 | done (Claude; D403) |
-| T327 | Resolve PSRK mixture fugacity derivatives; validate independently before reopening. | T192, T110b | linked (existing task; do not duplicate) |
-| T328 | Complete Lee-Kesler-Plocker mixture EOS under the existing task; confirm flash and caloric limits. | T159H, T193; PR #275 | linked (existing task; do not duplicate) |
+| T327 | Resolve PSRK mixture fugacity derivatives; validate independently before reopening. | T192, T110b | done (PR of `agent/T327-psrk`, D410) |
+| T328 | Complete Lee-Kesler-Plocker mixture EOS under the existing task; confirm flash and caloric limits. | T159H, T193; PR #275 | done (#275, screen #295): package LKP on the property page |
 | T329 | Implement BWRS mixture EOS with independently sourced coefficients and property/flash tests. | — | done (Claude; D405) |
 | T330 | Audit API-SRK support; implement the documented variant only if required and absent. | — | done (Claude, audit; D405): not added, it gives nearly the numbers of SRK |
 | T331 | Audit modified SRK variants and source-backed parameter requirements. | — | done (Claude, audit; D405): not added, PRSV covers the need |
 | T332 | Implement Grayson-Streed petroleum K-value model with applicable range tests. | — | done (PR of `agent/T339-k-values`, D407): package GRAYSON; components without published liquid constants (N2, CO2, polar) are refused |
-| T333 | Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data. | T191; PR #276 | linked (existing task; do not duplicate) |
+| T333 | Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data. | T191; PR #276 | todo: not on the flowsheet yet. Openable source for the full correlation found: Appendix A (p. 45–48) of https://backend.orbit.dtu.dk/ws/files/162276269/Solubility_of_syngas_components_in_water_acetic_acid_and_alcohol_using_new_standard_fugacity_methodology.pdf; it has parameters only for a few components (acetic acid, CO2, CO, CH4, N2). NRTL parameters must be fitted with the same vapour, so the regression needs the option too |
 | T334 | Check Van Laar activity model coverage; add binary VLE calculations if absent. | — | done (Claude; D402) |
 | T335 | Check Margules activity model coverage; add supported activity formulations if absent. | — | done (Claude; D402) |
 | T336 | Implement Flory-Huggins solution activity model with polymer/solvent benchmarks. | — | done (Claude; D405, D406) |

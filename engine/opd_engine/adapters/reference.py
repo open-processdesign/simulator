@@ -99,10 +99,10 @@ from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, prsv_mix, saft, translated_pr
+from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, prsv_mix, psrk, saft, translated_pr
 from . import hx_geometry
 from . import trace as _tr
-from .association_eos import BubbleDewFlash
+from .association_eos import BubbleDewFlash, HelmholtzPhase
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .gibbs import equilibrium_flows
 from .group_models import groups
@@ -327,7 +327,11 @@ class _Thermo:
             plain = [c.name for c in fs.components if self.package == "CPA" and saft.lacks_bonding(c.cas)]
             if plain:
                 self.issues.append(_issue(Severity.WARNING, "cpa_without_bonding", "thermo", None, components=", ".join(plain)))
-            gas, liquid = saft.phases(self.package, self.cas, self.constants, self.props.HeatCapacityGases, self._kijs(fs, n))
+            if self.package == "PSRK":
+                equation = self._psrk()
+                gas, liquid = (HelmholtzPhase(equation, self.props.HeatCapacityGases, liquid=k == 1) for k in range(2))
+            else:
+                gas, liquid = saft.phases(self.package, self.cas, self.constants, self.props.HeatCapacityGases, self._kijs(fs, n))
         else:
             kijs = self._kijs(fs, n)
             eos = {"PR": PRMIX, "PRSV": prsv_mix.PRSVMIX, "TCPR": translated_pr.PRMIXTranslatedConsistent,
@@ -549,6 +553,16 @@ class _Thermo:
             self.issues.append(_issue(Severity.INFO, "unifac_completed", "thermo", None,
                                       groups=", ".join(f"{a}–{b}" for a, b in unpublished[:5]) + (", …" if len(unpublished) > 5 else "")))
         return group_models.model(assigned, dortmund, 298.15, bool(unpublished))
+
+    def _psrk(self) -> psrk.Psrk:
+        missing = [cid for cid, cas in zip(self.ids, self.cas) if not psrk.groups(cas)]
+        if missing:
+            raise ValueError(f"no PSRK group assignment for {', '.join(missing)}")
+        unknown = psrk.gaps([psrk.groups(cas) for cas in self.cas])
+        if unknown:
+            self.issues.append(_issue(Severity.WARNING, "psrk_gaps", "thermo", None,
+                                      groups=", ".join(f"{a}–{b}" for a, b in unknown[:5]) + (", …" if len(unknown) > 5 else "")))
+        return psrk.Psrk(self.cas, self.constants.Tcs, self.constants.Pcs, psrk.constants_of(self.constants, self.props))
 
     def entropy(self, zs: list[float], T: float, P: float) -> float:
         return self.flash_raw(zs, T=T, P=P).S()
@@ -1013,7 +1027,7 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
         return _uniquac_rows(fs)
     if fs.thermo.package in classic_activity.BINARY:
         return classic_activity.rows(fs, _uniquac_size)
-    if fs.thermo.package not in EOS_PACKAGES or fs.thermo.package == "GERG2008":  # its pairs are part of the equation
+    if fs.thermo.package not in EOS_PACKAGES or fs.thermo.package in ("GERG2008", "PSRK"):  # their pairs are part of the method
         return []
     given = {}
     for p in fs.thermo.binary_parameters:
@@ -1249,6 +1263,8 @@ class ReferenceAdapter:
                 except ValueError:
                     pass  # an unknown component is reported when the flowsheet is solved
         issues += [_error("no_saft_parameters", "component", c.id, component=c.name) for c in _without_saft(fs)]
+        if "PSRK" in (fs.thermo.package, fs.thermo.enthalpy):
+            issues += [_error("psrk_component", "component", c.id, component=c.name) for c in fs.components if c.cas and not psrk.groups(c.cas)]
         rows = _henry_rows(fs) if henry_solutes(fs) and not petroleum else []
         for cid in sorted(henry_solutes(fs)):
             if len(fs.components) > 1 and all(r["source"] == "missing" for r in rows if r["i"] == cid):

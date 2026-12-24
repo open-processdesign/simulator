@@ -309,7 +309,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T207 | Economic pipe diameter selection with energy and capital costs. | T205 | done (Claude; D148) |
 | T208 | Extend shell-and-tube design. Kern (T24) and film corrections for the ideal tube bank (T118) exist; add leakage and bypass details and vibration checks. | T24, T118 | done (Claude; D210) |
 | T209 | Plate heat exchanger sizing and pressure loss. | – | done (Claude; D151) |
-| T210 | Bring the air cooler of the Analysis view into the flowsheet as a unit. | T159D | todo (ChatGPT) |
+| T210 | Bring the air cooler of the Analysis view into the flowsheet as a unit. | T159D | in progress (engine done 2026-12-24; screen: Claude) |
 | T211 | Detailed tray geometry. Flooding, weeping, pressure drop and downcomer backup exist (T156). | T156 | done (Claude; D157) |
 | T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | todo (ChatGPT) |
 | T213 | Rate-based distillation and absorption. | T159J2 | linked |
@@ -414,7 +414,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T282 | Line list linked to streams and piping. | – | done (Claude; D156) |
 | T283 | Instrument list linked to control devices. | T272 | done (2026-12-24) |
 | T284 | Materials selection schedule with references. | T266 | done (engine 2026-12-24; screen, Claude, 2026-12-24) |
-| T285 | Consolidated engineering design report. The report export exists (T132); add lists and calculations. | T132, T281–T284 | todo |
+| T285 | Consolidated engineering design report. The report export exists (T132); add lists and calculations. | T132, T281–T284 | done |
 
 ### Solver and computation
 

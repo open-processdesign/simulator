@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import i18n from "@/i18n";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { buildReport } from "@/report/model";
+import { standardParts } from "@/report/parts";
 import { reportHtml } from "@/report/render";
 import type { Balance, RunResults } from "@/state/RunProvider";
 import { renderWithApp } from "@/test/render";
@@ -36,8 +37,8 @@ describe("balance check (T146)", () => {
 
   it("is part of the report, and absent for results without it", () => {
     const results: RunResults = { engine: "x", engine_version: "x", converged: true, streams: {}, units: {}, balance };
-    expect(reportHtml(buildReport(doc, results, [], i18n.t, si, "en"), "<svg/>", "en")).toContain("<h2>Balance check</h2>");
-    const old = buildReport(doc, { ...results, balance: undefined }, [], i18n.t, si, "en");
-    expect(reportHtml(old, "<svg/>", "en")).not.toContain("Balance check");
+    const html = (r: RunResults) => { const m = buildReport(doc, r, [], i18n.t, si, "en"); return reportHtml(m, standardParts(m, { svg: "<svg/>", width: 1, height: 1 }), "en"); };
+    expect(html(results)).toContain("<h2>Balance check</h2>");
+    expect(html({ ...results, balance: undefined })).not.toContain("Balance check");
   });
 });

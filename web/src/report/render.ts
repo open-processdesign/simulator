@@ -1,11 +1,26 @@
 import type { ReportModel, Table } from "./model";
+import type { Block, Part } from "./parts";
 
 export const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-function htmlTable(t: Table, numeric = true): string {
-  const head = `<tr>${t.head.map((h, i) => `<th${numeric && i > 1 ? ' class="n"' : ""}>${escapeHtml(h)}</th>`).join("")}</tr>`;
-  const rows = t.rows.map((r) => `<tr>${r.map((c, i) => `<td${numeric && i > 0 ? ' class="n"' : ""}>${escapeHtml(c)}</td>`).join("")}</tr>`).join("");
-  return `<table><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+function htmlTable(t: Table): string {
+  const cell = (tag: "th" | "td", c: string, i: number) => `<${tag}${isNumeric(t, i, tag === "th") ? ' class="n"' : ""}>${escapeHtml(c)}</${tag}>`;
+  const row = (tag: "th" | "td", cells: string[]) => `<tr>${cells.map((c, i) => cell(tag, c, i)).join("")}</tr>`;
+  return `<table><thead>${row("th", t.head)}</thead><tbody>${t.rows.map((r) => row("td", r)).join("")}</tbody></table>`;
+}
+
+const isNumeric = (t: Table, i: number, head: boolean) => (t.numeric ? t.numeric[i] : i > (head ? 1 : 0));
+
+function htmlBlock(b: Block): string {
+  switch (b.kind) {
+    case "table": return htmlTable(b.table);
+    case "figure": return `<div class="fig">${b.figure.svg}</div>`;
+    case "heading": return `<h3>${escapeHtml(b.text)}${b.note ? ` <span class="note">${escapeHtml(b.note)}</span>` : ""}</h3>`;
+    case "step": return `<h4>${escapeHtml(b.text)}</h4>`;
+    case "equation": return `<p class="eq">${escapeHtml(b.text)}</p>`;
+    case "list": return `<ul>${b.items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`;
+    default: return `<p${b.kind === "note" ? ' class="note"' : ""}>${escapeHtml(b.text)}</p>`;
+  }
 }
 
 /** Self-contained page for the print dialog, which saves it as PDF. */
@@ -14,7 +29,9 @@ export function htmlPage(title: string, lang: string, body: string, size = "A4")
 @page { size: ${size}; margin: 16mm; }
 body { font: 10pt/1.4 Helvetica, Arial, sans-serif; color: #1F1D1A; }
 h1 { font-size: 18pt; margin: 0 0 4pt; } h2 { font-size: 12pt; margin: 14pt 0 4pt; border-bottom: 1px solid #D9733B; padding-bottom: 2pt; }
-h3 { font-size: 10pt; margin: 8pt 0 2pt; }
+@page wide { size: A4 landscape; } .wide { page: wide; } .wide table { font-size: 8.5pt; }
+h2, h3, h4 { break-after: avoid; } h3 { font-size: 10pt; margin: 8pt 0 2pt; } h4 { font-size: 9.5pt; font-weight: 600; margin: 6pt 0 1pt; } p { margin: 2pt 0 4pt; }
+table, tr { break-inside: avoid; } .eq { font-family: Cambria, Georgia, serif; }
 table { border-collapse: collapse; margin: 2pt 0 6pt; } th, td { border: 1px solid #E6E1D8; padding: 2pt 5pt; text-align: left; }
 th { background: #F6F3EE; font-weight: 600; } .n { text-align: right; font-variant-numeric: tabular-nums; }
 dl { display: grid; grid-template-columns: max-content auto; gap: 1pt 10pt; margin: 4pt 0; } dt { color: #6B655C; } dd { margin: 0; }
@@ -24,17 +41,12 @@ ${body}
 </body></html>`;
 }
 
-/** Process report, print-ready (A4). */
-export function reportHtml(m: ReportModel, figureSvg: string, lang: string): string {
-  return htmlPage(m.title, lang, `<h1>${escapeHtml(m.title)}</h1>${m.description ? `<p>${escapeHtml(m.description)}</p>` : ""}
+/** Report, print-ready (A4; parts with wide tables on landscape pages). */
+export function reportHtml(m: ReportModel, parts: Part[], lang: string): string {
+  return htmlPage(m.title, lang, `<h1>${escapeHtml(m.title)}</h1>${m.subtitle ? `<p>${escapeHtml(m.subtitle)}</p>` : ""}${m.description ? `<p>${escapeHtml(m.description)}</p>` : ""}
 <dl>${m.meta.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl>
 <p class="note">${escapeHtml(m.disclaimer)}</p>
-<h2>${escapeHtml(m.labels.components)}</h2>${htmlTable(m.components, false)}
-<h2>${escapeHtml(m.labels.flowsheet)}</h2><div class="fig">${figureSvg}</div>
-<h2>${escapeHtml(m.labels.streams)}</h2>${htmlTable(m.streams)}
-<h2>${escapeHtml(m.labels.units)}</h2>${m.units.map((u) => `<div class="unit"><h3>${escapeHtml(u.id)} ${u.type ? `<span class="note">${escapeHtml(u.type)}</span>` : ""}</h3>${htmlTable(u.table)}</div>`).join("")}
-${m.balance ? `<h2>${escapeHtml(m.labels.balance)}</h2>${htmlTable(m.balance)}` : ""}
-<h2>${escapeHtml(m.labels.issues)}</h2>${m.issues.length ? `<ul>${m.issues.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>` : `<p>${escapeHtml(m.labels.no_issues)}</p>`}`);
+${parts.map((p) => `<section${p.wide ? ' class="wide"' : ""}><h2>${escapeHtml(p.title)}</h2>${p.blocks.map(htmlBlock).join("\n")}</section>`).join("\n")}`);
 }
 
 /** Print the report from a hidden frame; the user picks "Save as PDF" in the dialog. */
@@ -57,18 +69,18 @@ export function printHtml(html: string): void {
 }
 
 /** Word (.docx) report with the same content; `docx` is loaded only here. */
-export async function reportDocx(m: ReportModel, png: Uint8Array | null, size: { width: number; height: number }): Promise<Blob> {
+export async function reportDocx(m: ReportModel, parts: Part[]): Promise<Blob> {
   const d = await import("docx");
   const border = { style: d.BorderStyle.SINGLE, size: 4, color: "E6E1D8" };
   const borders = { top: border, bottom: border, left: border, right: border };
-  const table = (t: Table, numeric = true) => new d.Table({
+  const table = (t: Table) => new d.Table({
     rows: [t.head, ...t.rows].map((row, r) => new d.TableRow({
       tableHeader: r === 0,
       children: row.map((c, i) => new d.TableCell({
         borders,
         shading: r === 0 ? { type: d.ShadingType.CLEAR, color: "auto", fill: "F6F3EE" } : undefined,
         children: [new d.Paragraph({
-          alignment: numeric && i > (r === 0 ? 1 : 0) ? d.AlignmentType.RIGHT : d.AlignmentType.LEFT,
+          alignment: isNumeric(t, i, r === 0) ? d.AlignmentType.RIGHT : d.AlignmentType.LEFT,
           children: [new d.TextRun({ text: c, bold: r === 0, size: 18 })],
         })],
       })),
@@ -77,34 +89,45 @@ export async function reportDocx(m: ReportModel, png: Uint8Array | null, size: {
   const h = (text: string, level: (typeof d.HeadingLevel)[keyof typeof d.HeadingLevel]) => new d.Paragraph({ text, heading: level });
   const p = (text: string, opts: { italic?: boolean; color?: string } = {}) =>
     new d.Paragraph({ children: [new d.TextRun({ text, size: 20, ...opts })] });
-  const maxW = 600; // points on A4 with margins
-  const scale = Math.min(1, maxW / size.width);
+  const figure = ({ width, height, png }: Extract<Block, { kind: "figure" }>["figure"]) => {
+    const scale = Math.min(1, 600 / width); // points on A4 with margins
+    return png ? [new d.Paragraph({ children: [new d.ImageRun({ type: "png", data: png,
+      transformation: { width: Math.round(width * scale), height: Math.round(height * scale) } })] })] : [];
+  };
+  type Child = InstanceType<typeof d.Paragraph> | InstanceType<typeof d.Table>;
+  const block = (b: Block): Child[] => {
+    switch (b.kind) {
+      case "table": return [table(b.table), p("")]; // Word joins two tables without a paragraph between them
+      case "figure": return figure(b.figure);
+      case "heading": return [h(`${b.text}${b.note ? ` · ${b.note}` : ""}`, d.HeadingLevel.HEADING_2)];
+      case "step": return [h(b.text, d.HeadingLevel.HEADING_3)];
+      case "list": return b.items.map((text) => new d.Paragraph({ text, bullet: { level: 0 } }));
+      case "note": return [p(b.text, { italic: true, color: "6B655C" })];
+      default: return [p(b.text)];
+    }
+  };
 
-  const children: (InstanceType<typeof d.Paragraph> | InstanceType<typeof d.Table>)[] = [
+  // Word sets the page direction per section, so parts of the same direction share one.
+  const sections: { wide: boolean; children: Child[] }[] = [{ wide: false, children: [
     new d.Paragraph({ text: m.title, heading: d.HeadingLevel.TITLE }),
+    ...(m.subtitle ? [p(m.subtitle)] : []),
     ...(m.description ? [p(m.description)] : []),
     ...m.meta.map(([k, v]) => new d.Paragraph({ children: [new d.TextRun({ text: `${k}: `, bold: true, size: 20 }), new d.TextRun({ text: v, size: 20 })] })),
     p(m.disclaimer, { italic: true, color: "6B655C" }),
-    h(m.labels.components, d.HeadingLevel.HEADING_1), table(m.components, false),
-    h(m.labels.flowsheet, d.HeadingLevel.HEADING_1),
-    ...(png ? [new d.Paragraph({ children: [new d.ImageRun({ type: "png", data: png,
-      transformation: { width: Math.round(size.width * scale), height: Math.round(size.height * scale) } })] })] : []),
-    h(m.labels.streams, d.HeadingLevel.HEADING_1), table(m.streams),
-    h(m.labels.units, d.HeadingLevel.HEADING_1),
-    ...m.units.flatMap((u) => [h(`${u.id}${u.type ? ` · ${u.type}` : ""}`, d.HeadingLevel.HEADING_2), table(u.table)]),
-    ...(m.balance ? [h(m.labels.balance, d.HeadingLevel.HEADING_1), table(m.balance)] : []),
-    h(m.labels.issues, d.HeadingLevel.HEADING_1),
-    ...(m.issues.length ? m.issues.map((i) => new d.Paragraph({ text: i, bullet: { level: 0 } })) : [p(m.labels.no_issues)]),
-  ];
-  const wide = m.streams.head.length > 7;
+  ] }];
+  for (const part of parts) {
+    const wide = !!part.wide;
+    if (sections[sections.length - 1].wide !== wide) sections.push({ wide, children: [] });
+    sections[sections.length - 1].children.push(h(part.title, d.HeadingLevel.HEADING_1), ...part.blocks.flatMap(block));
+  }
   const doc = new d.Document({
     creator: "Open Process Design",
     title: m.title,
     styles: { default: { document: { run: { font: "Calibri" } } } },
-    sections: [{
+    sections: sections.map(({ wide, children }) => ({
       properties: { page: { size: { orientation: wide ? d.PageOrientation.LANDSCAPE : d.PageOrientation.PORTRAIT } } },
       children,
-    }],
+    })),
   });
   return d.Packer.toBlob(doc);
 }

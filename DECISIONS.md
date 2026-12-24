@@ -809,6 +809,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D195 · 2026-12-24 · EPA purchase cost basis (T307).** Use the printed EPA purchased FOB equipment equations with their own size variable, unit, price basis and size limits (2002 for Venturis, second quarter of 1993 for hoods, elbows and dampers). Material factors give a cost range. Different-date estimates require paired caller-supplied values of one index, and the catalogue identifies the design pressure as unspecified.
 
+**D300 · 2026-12-24 · Air cooler process and utility boundaries (T210).** The `air_cooler` uses the heater's temperature or enthalpy flash at the inlet pressure less the optional drop. The flowsheet uses signed process duty, so cooling is negative. Analysis reports heat removed as a positive magnitude. The shared model sizes the bundle and reports the required bare outside tube area and the available area with whole tubes. Fan shaft power is an electricity load in the utility summary. The process material and energy balance includes the heat removed through the tubes.
+
 — proposed (ChatGPT, 24 Dec 2026)
 
 **D244 · 2026-12-24 · Loops and design targets as one system (T286A, T289).** A Simultaneous solution tool in the studies group (`simultaneous.py`).
@@ -846,3 +848,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The tables and the Pitzer parameters partly rest on the same measurements, so this checks the model and its parameters, not the measurements.
 
 **D247 · 2026-12-24 · Equipment pictures from own 3D models (T168).** Every equipment subtype has a picture, drawn beforehand with three.js from models in `tools/equipment-pictures`. The app ships only the pictures (87 WebP files, 1.4 MB), so no 3D library is loaded and phones stay fast. They appear in the settings, not on the flowsheet, where the plain symbols stay readable at small sizes and keep the user's colours. — accepted (maintainer's request; look open to correction)
+
+**D208 · 2026-12-24 · The design report is separate from the short report (T285).** The PDF and Word buttons in the command bar keep the short report of one run, which is what a lab hand-in needs. *Results → Design report* adds the P&ID, the lists, the materials schedule and the calculation steps. Both are built from the same list of parts (`web/src/report/parts.ts`), so print and Word cannot differ. — accepted
+- The lists on screen, in the CSV files and in the report share their columns (`web/src/results/lists.ts`).
+- Design margins and the parts left out are kept per browser, not in the document: they are working habits, and the report prints the margins it used.
+- The messages of the run cannot be left out, since they say what is uncertain in the numbers.

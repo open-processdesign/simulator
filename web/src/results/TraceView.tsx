@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import type { Flowsheet } from "@/opd/types";
 import type { Trace, TraceStep } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
-import { formatNumber } from "@/lib/format";
-import { COUNTS, TRACE_STEPS, traceKind } from "./traceCatalog";
+import { TRACE_STEPS } from "./traceCatalog";
+import { traceLabel, traceTable, traceValue } from "./traceValue";
 
 /**
  * "Show the calculation" (T130): the steps the engine took for one unit, with the
@@ -64,17 +64,7 @@ function TraceStepView({ step, n }: { step: TraceStep; n: number }) {
   const lang = i18n.resolvedLanguage;
   const units = useUnits();
   const info = TRACE_STEPS[step.key];
-  const show = (name: string, unit: string, value: number) => {
-    if (COUNTS.has(name)) return { text: formatNumber(value, lang, Number.isInteger(value) ? 0 : 2), unit: "" };
-    const kind = traceKind(name, unit);
-    const v = units.toDisplay(kind, value);
-    const text = kind === "fraction" && v !== 0 && (Math.abs(v) < 1e-3 || Math.abs(v) >= 1e6)
-      ? v.toExponential(3).replace(".", lang === "tr" ? "," : ".")
-      : formatNumber(v, lang, units.digits(kind));
-    return { text, unit: units.unit(kind) };
-  };
-  // Columns ν_1, ν_2, … hold the coefficients of each reaction.
-  const label = (name: string) => t(`trace.values.${name.replace(/^ν_\d+$/, "ν_i")}`, { defaultValue: name, i: name.slice(2) });
+  const table = traceTable(step, t, units, lang);
 
   return (
     <li className="flex flex-col gap-2">
@@ -84,10 +74,10 @@ function TraceStepView({ step, n }: { step: TraceStep; n: number }) {
       {step.values && Object.keys(step.values).length > 0 && (
         <dl className="grid grid-cols-[auto_auto_auto] justify-start gap-x-3 text-sm">
           {Object.entries(step.values).map(([name, q]) => {
-            const shown = show(name, q.unit, q.value);
+            const shown = traceValue(name, q.unit, q.value, units, lang);
             return (
               <div key={name} className="contents">
-                <dt className="text-muted">{label(name)}</dt>
+                <dt className="text-muted">{traceLabel(t, name)}</dt>
                 <dd className="num text-right">{shown.text}</dd>
                 <dd className="num text-xs leading-5 text-muted">{shown.unit}</dd>
               </div>
@@ -95,26 +85,19 @@ function TraceStepView({ step, n }: { step: TraceStep; n: number }) {
           })}
         </dl>
       )}
-      {step.table && (
+      {table && (
         <div className="overflow-x-auto">
           <table className="text-sm" aria-label={t(`trace.steps.${step.key}.title`, { defaultValue: step.key })}>
             <thead>
               <tr className="text-left text-muted">
-                <th className="pr-4 font-normal">{t(`trace.rows.${info?.rows ?? "component"}`)}</th>
-                {step.table.columns.map((c) => (
-                  <th key={c.name} className="pr-4 text-right font-normal">
-                    {label(c.name)}{units.unit(traceKind(c.name, c.unit)) !== "–" ? ` [${units.unit(traceKind(c.name, c.unit))}]` : ""}
-                  </th>
-                ))}
+                {table.head.map((h, k) => <th key={k} className={`pr-4 font-normal ${k ? "text-right" : ""}`}>{h}</th>)}
               </tr>
             </thead>
             <tbody>
-              {step.table.rows.map((row) => (
-                <tr key={row.label}>
-                  <th scope="row" className="num pr-4 text-left font-normal">{info?.rows === "stream" ? t(`flowsheet.ports.${row.label}`, { defaultValue: row.label }) : row.label}</th>
-                  {row.values.map((v, k) => (
-                    <td key={k} className="num pr-4 text-right">{show(step.table!.columns[k].name, step.table!.columns[k].unit, v).text}</td>
-                  ))}
+              {table.rows.map((row, r) => (
+                <tr key={r}>
+                  {row.map((c, k) => (k ? <td key={k} className="num pr-4 text-right">{c}</td>
+                    : <th key={k} scope="row" className="num pr-4 text-left font-normal">{c}</th>))}
                 </tr>
               ))}
             </tbody>

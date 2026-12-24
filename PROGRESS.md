@@ -1767,6 +1767,13 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - checked: each tool in Chromium with the real engine; `thermoTools.test.tsx`.
 - next: screens for safety data sheets, GHS and compatibility (T261–T263); their records need a place in the flowsheet file.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T210 (engine)
+
+- Done: the reference adapter, model and schema accept `air_cooler` with ports `in` and `out`, exactly one of `temperature` and negative `duty`, and optional `pressure_drop`. Optional air specs are `air_temperature`, `process_coefficient`, `rows`, `passes`, `face_velocity`, `tube_length` and `fan_efficiency`.
+- Results: signed process duty, outlet state and the shared Analysis model's air results, including `required_area`, `available_area` and `fan_power`. The latter enters the electricity utility summary. The process energy balance closes on the stream enthalpies and duty (D300).
+- Checked: both spec modes, hand balance, direct Analysis comparison, bad inputs, utilities, schema and the old example round trip. The full engine suite passed 2,117 tests.
+- Next / blockers: Claude to add the canvas catalogue entry, settings, symbols, labels and result translations in English and Turkish. The equipment list already includes the unit and duty; read `fan_power` for its power column. Check `hints.test.tsx` and `symbols.test.tsx` when adding the catalogue entry. The engine's `test_every_traced_step_has_an_equation_in_the_web_catalog` was left as-is and uses the existing heater trace steps. The existing Analysis model sizes a bundle and does not model fixed-bundle off-design operation. Capital costing still lacks a sourced air-cooler correlation.
+
 ## 2026-12-24 — Claude — T261, T262, T263 (interface)
 
 - done: Analysis tools "Safety data sheets", "GHS classes" and "Chemical compatibility" (`ChemicalSafety.tsx`); records in `safety.chemicals` of the file and the schema (D205).
@@ -1831,6 +1838,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Done: 87 pictures of real equipment, covering all 115 equipment subtypes (some share one), shown in the settings window and under Equipment drawing (D247). Models and renderer in `tools/equipment-pictures`.
 - Tests: every subtype has a picture and every picture a model; the picture follows the choice and the pointer.
 - Next / blockers: the maintainer may send videos; correct the models then.
+
+## 2026-12-24 · T285 · Claude
+- done: design report in Results → Documents, as PDF and Word: components, PFD, P&ID, streams, units, balance, equipment, line and instrument lists, materials schedule, calculation steps with equations and sources, messages. Parts can be left out.
+- done: wide tables go on landscape pages, and a stream table with many streams is cut into several that repeat the first columns. This also helps the short report.
+- checked: web tests, and a real run of the HDA example in Chromium with both files opened (12 pages as PDF, 11 as Word through LibreOffice). Not opened in Microsoft Word.
+- limits: the safety dossier keeps its own report; costs are not in the design report yet.
+- next: interface of the air cooler unit (T210), then the screen of T318.
 
 ## 2026-12-24 — ChatGPT, reviewed by Claude — Runtime functions for the data modules
 

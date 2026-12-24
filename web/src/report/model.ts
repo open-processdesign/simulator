@@ -21,10 +21,13 @@ export interface Units {
 export interface Table {
   head: string[];
   rows: string[][];
+  /** Which columns hold numbers and go to the right; by default all but the first. */
+  numeric?: boolean[];
 }
 
 export interface ReportModel {
   title: string;
+  subtitle?: string;
   description?: string;
   meta: [string, string][];
   disclaimer: string;

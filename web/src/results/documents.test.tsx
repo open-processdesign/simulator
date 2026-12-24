@@ -8,9 +8,10 @@ import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { addInstrument, addValve, EMPTY_PID } from "@/pid/model";
-import { instrumentRows } from "./InstrumentList";
+import { instrumentRows } from "./lists";
 import { DEFAULT_MARGINS, design, equipmentList, lineList } from "./documents";
 import { ResultsPage } from "./ResultsPage";
+import { getWorkspace, setWorkspace } from "@/state/workspace";
 import { RunButton } from "./RunButton";
 
 const q = (value: number, unit: string) => ({ value, unit });
@@ -86,5 +87,25 @@ describe("equipment and line lists (T281, T282)", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Run" }));
     await waitFor(() => expect(row(/^TI-101/)).toHaveTextContent(/\d K$/));
+  });
+});
+
+describe("design report section (T285)", () => {
+  it("keeps the chosen parts and never leaves the messages out", async () => {
+    await i18n.changeLanguage("en");
+    const user = userEvent.setup();
+    const solved: EngineResult = { converged: true, engine: "reference", engine_version: "opd-reference 0.1", issues: [], document: { results } };
+    window.location.hash = "#/results/report";
+    renderWithApp(<><RunButton /><ResultsPage /></>, doc, (): EngineClient => ({ ...fakeEngine(), simulate: async () => ({ result: solved, ms: 1 }) }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    const lines = await screen.findByRole("checkbox", { name: "Line list" });
+    expect(lines).toBeChecked();
+    await user.click(lines);
+    expect(lines).not.toBeChecked();
+    expect(getWorkspace().hiddenParts).toEqual(["lines"]);
+    expect(screen.getByRole("checkbox", { name: "Messages" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Report (Word)" })).toBeEnabled();
+    setWorkspace({ hiddenParts: [] });
   });
 });

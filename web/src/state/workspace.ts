@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Family } from "@/flowsheet/equipment";
+import { DEFAULT_MARGINS, type Margins } from "@/results/documents";
 
 /** Stream values that can be shown beside the stream number on the flowsheet. */
 export const OVERLAYS = ["temperature", "pressure", "molar_flow", "vapor_fraction"] as const;
@@ -35,6 +36,10 @@ export interface Workspace {
   feedBasis: "mole" | "mass";
   /** Rows left out of the stream table in Results. */
   hiddenRows: string[];
+  /** Design margins of the equipment and line lists and the design report. */
+  margins: Margins;
+  /** Parts left out of the design report (T285). */
+  hiddenParts: string[];
   /** Equipment family colours the user changed (#rrggbb). */
   colors: Partial<Record<Family, string>>;
 }
@@ -47,6 +52,7 @@ export const DEFAULT_WORKSPACE: Workspace = {
   overlays: ["temperature", "pressure"], names: true, drawing: "pfd", grid: true,
   navOpen: true, sideTab: "inputs", dockTab: "streams", dockOpen: true, dockHeight: 210,
   symbolStyle: DEFAULT_STYLE, colors: {}, feedBasis: "mole", hiddenRows: [],
+  margins: DEFAULT_MARGINS, hiddenParts: [],
 };
 
 export function clampPanel(value: number, side: "left" | "right") {
@@ -69,6 +75,11 @@ function stored(): Workspace {
       drawing: next.drawing === "pid" ? "pid" : "pfd",
       feedBasis: next.feedBasis === "mass" ? "mass" : "mole",
       hiddenRows: Array.isArray(next.hiddenRows) ? next.hiddenRows : [],
+      margins: Object.fromEntries(Object.entries(DEFAULT_MARGINS).map(([key, value]) => {
+        const own = Number(saved.margins?.[key as keyof Margins] ?? value);
+        return [key, Number.isFinite(own) ? own : value];
+      })) as unknown as Margins,
+      hiddenParts: Array.isArray(next.hiddenParts) ? next.hiddenParts : [],
       colors: next.colors && typeof next.colors === "object" ? next.colors : {},
     };
   } catch {

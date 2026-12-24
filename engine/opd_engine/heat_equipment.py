@@ -14,7 +14,8 @@ outlet temperature follows from Q = U A F ΔT = m c_p ΔT_air. Air side: Briggs 
 heat transfer and ESDU (1986) for the pressure drop, as coded in `ht`; crossflow correction of
 Roetzel and Nicole (1975). The process side is followed in zones of equal duty (D028), so
 condensation is treated correctly. `process_coefficient` includes fouling and refers to the bare
-outside tube area, as do `area` and `u_overall`.
+outside tube area, as do `area` and `u_overall`. `required_area` is from heat transfer,
+and `available_area` is from the sized bundle rounded up to whole tubes per row.
 
 Fired heater: complete combustion with excess dry air; heat balance between fuel at 298.15 K, air
 and flue gas at the stack temperature, with a loss through the casing given as a fraction of the
@@ -104,22 +105,26 @@ def _process_curve(doc: dict[str, Any], inlet: dict[str, Any], outlet: dict[str,
 
     try:
         h_in, h_out = enthalpy(inlet), enthalpy(outlet)
-        P_in, P_out = inlet["pressure"]["value"], outlet["pressure"]["value"]
+    except Exception as exc:  # noqa: BLE001
+        raise DiagramError("diagram_no_equilibrium") from exc
+    return _enthalpy_curve(th, zs, inlet["molar_flow"]["value"],
+                           (inlet["pressure"]["value"], inlet["temperature"]["value"], h_in),
+                           (outlet["pressure"]["value"], outlet["temperature"]["value"], h_out))
+
+
+def _enthalpy_curve(th, zs, flow, inlet, outlet):
+    P_in, T_in, h_in = inlet
+    P_out, T_out, h_out = outlet
+    try:
         inner = [float(th.flash(zs, P=P_out + (P_in - P_out) * k / _ZONES, H=h_out + (h_in - h_out) * k / _ZONES).T)
                  for k in range(1, _ZONES)]
     except Exception as exc:  # noqa: BLE001 — no equilibrium at one of the points
         raise DiagramError("diagram_no_equilibrium") from exc
-    duty = inlet["molar_flow"]["value"] * (h_in - h_out)
-    return duty, [duty * k / _ZONES for k in range(_ZONES + 1)], [outlet["temperature"]["value"], *inner, inlet["temperature"]["value"]]
+    duty = flow * (h_in - h_out)
+    return duty, [duty * k / _ZONES for k in range(_ZONES + 1)], [T_out, *inner, T_in]
 
 
-def _air_cooler(doc: dict[str, Any], unit: str, duty: float, inlet: dict[str, Any], outlet: dict[str, Any],
-                request: dict[str, Any]) -> dict[str, Any]:
-    from ht import Ft_aircooler
-    from scipy.optimize import brentq
-
-    if duty >= 0:
-        raise DiagramError("air_cooler_duty", unit=unit)
+def _air_settings(request):
     air_in = _setting(request, "air_temperature", 308.15, 333.15, 223.15)
     h_process = _setting(request, "process_coefficient", 1000.0, 1e5)
     velocity = _setting(request, "face_velocity", 3.0, 6.0, 0.5)
@@ -128,7 +133,15 @@ def _air_cooler(doc: dict[str, Any], unit: str, duty: float, inlet: dict[str, An
     rows, passes = _whole(request, "rows", 4, 10), _whole(request, "passes", 1, 10)
     if passes > rows:
         raise DiagramError("out_of_range", target="passes", spec="passes", min=1, max=rows)
-    heat, qs, t_hot = _process_curve(doc, inlet, outlet)
+    return air_in, h_process, velocity, length, efficiency, rows, passes
+
+
+def _rate_air_cooler(unit, curve, request):
+    from ht import Ft_aircooler
+    from scipy.optimize import brentq
+
+    air_in, h_process, velocity, length, efficiency, rows, passes = _air_settings(request)
+    heat, qs, t_hot = curve
     if not heat > 0:
         raise DiagramError("air_cooler_duty", unit=unit)
     if min(t_hot) <= air_in:
@@ -160,17 +173,22 @@ def _air_cooler(doc: dict[str, Any], unit: str, duty: float, inlet: dict[str, An
         raise DiagramError("air_cooler_no_solution", unit=unit)
     s = state(air_out)
     width = s["face"] / length
+    tubes = rows * math.ceil(width / _TUBE["pitch_normal"] - 1e-9)
     volume = s["mass"] * _R * air_in / (_ATM * _AIR_MW)
     issues = []
     if s["f"] < 0.8:
         issues.append(_issue(Severity.WARNING, "air_cooler_correction", unit=unit, factor=round(s["f"], 2)))
-    return {"ok": True, "issues": issues, "values": {
+    values = {
         "duty": _q(heat, "W"), "area": _q(s["area"], "m2"), "face_area": _q(s["face"], "m2"),
-        "width": _q(width, "m"), "tubes": _q(rows * math.ceil(width / _TUBE["pitch_normal"] - 1e-9), "1"),
+        "required_area": _q(s["needed"], "m2"), "available_area": _q(tubes * math.pi * d_out * length, "m2"),
+        "width": _q(width, "m"), "tubes": _q(tubes, "1"),
         "u_overall": _q(s["u"], "W/m2/K"), "air_coefficient": _q(s["h"], "W/m2/K"),
         "mean_temperature_difference": _q(s["mtd"], "K"), "f_correction": _q(s["f"], "1"),
         "air_outlet_temperature": _q(air_out, "K"), "air_flow": _q(s["mass"], "kg/s"),
-        "air_pressure_drop": _q(s["drop"], "Pa"), "fan_power": _q(s["drop"] * volume / efficiency, "W")}}
+        "air_pressure_drop": _q(s["drop"], "Pa"), "fan_power": _q(s["drop"] * volume / efficiency, "W")}
+    if not all(math.isfinite(q["value"]) for q in values.values()):
+        raise DiagramError("air_cooler_no_solution", unit=unit)
+    return {"ok": True, "issues": issues, "values": values}
 
 
 @lru_cache(maxsize=None)
@@ -257,8 +275,13 @@ def heat_equipment(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, An
             raise DiagramError("heat_equipment_need_results", unit=name)
         if (doc.get("thermo") or {}).get("package") == "IAPWS97" and kind == "air_cooler":
             raise DiagramError("unsupported_thermo", package="IAPWS97", engine="reference")
-        result = _fired_heater(name, duty["value"], ends["inlet"], request) if kind == "fired_heater" else \
-            _air_cooler(doc, name, duty["value"], ends["inlet"], ends["outlet"], request)
+        if kind == "air_cooler":
+            if duty["value"] >= 0:
+                raise DiagramError("air_cooler_duty", unit=name)
+            curve = _process_curve(doc, ends["inlet"], ends["outlet"])
+            result = _rate_air_cooler(name, curve, request)
+        else:
+            result = _fired_heater(name, duty["value"], ends["inlet"], request)
         return {"type": kind, **result}
     except DiagramError as exc:
         return {**failed, "issues": [_issue(Severity.ERROR, exc.code, **exc.params)]}

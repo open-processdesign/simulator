@@ -616,6 +616,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A tag is not steady when its least-squares slope is significant (t test, 99 %) and the change over the window exceeds the scatter. Both are asked for, because long records make tiny slopes significant.
 - Plant and model agree within twice the scatter of the readings; meter bias is not known here.
 
+**D189 · 2026-12-24 · Homogeneous GERG-2008 density roots (T190).**
+- Use bracketed density inversion on the mechanically stable outer branches and compare their Gibbs energies at the overall composition. Report the density branch and flag near-equal Gibbs energies as possible coexistence.
+- Mixture phase stability and phase splits require a flash with different phase compositions. The properties API reports that limitation with each calculated state.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D242 · 2026-12-24 · Price records and index series (T245, T247).** A Prices and cost indexes tool in the costs group (`price_records.py`).
 - Every record has a currency, a date (year, month or day) and a source; missing sources are listed, not refused.
 - A price is exchanged at the rate of its own date, then escalated with the index in the currency of the result. Escalating first and exchanging at the target date is another convention with another answer, so both factors are shown.

@@ -284,7 +284,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
 | T189 | PRSV with compound-specific parameters and saturation checks. | – | todo (ChatGPT) |
-| T190 | GERG-2008 natural gas mixture properties and reference cases. | – | todo (ChatGPT) |
+| T190 | GERG-2008 natural gas mixture properties and reference cases. | – | done (engine; 2026-12-24) |
 | T191 | Hayden–O’Connell vapour association for polar systems. | – | todo (ChatGPT) |
 | T192 | PSRK mixture fugacity derivatives and independent VLE validation. | T110b | blocked |
 | T193 | Lee–Kesler–Plöcker mixture model. | T159H | linked |

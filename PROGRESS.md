@@ -1309,6 +1309,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - PR: agent/T245-T247-prices-indices.
 - Next / blockers: records live in their own file, not in the flowsheet; storing them there needs a schema change.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T190 (GERG-2008)
+
+- Done: 21-component homogeneous-fluid properties in `gerg2008.py`, with a separate coefficient module extracted from the NIST AGA8 reference.
+- Tests: 12 passed with the requested interpreter. The NIST 400 K, 50 MPa case agrees with every published output to a relative difference below 1e-14, which is floating point round-off.
+- Next / blockers: Runtime and interface integration. The result reports the density branch and exposes the limit on mixture phase stability.
+
 ## 2026-12-24 — Claude — T286A, T287, T288, T289
 
 - Done: `linear_systems.py` (sparse and dense LU, named singular equations), `autodiff.py` (forward mode with checks), `simultaneous.py` and the Simultaneous solution tool: recycles and design targets as one Newton system, with homotopy (D243, D244).

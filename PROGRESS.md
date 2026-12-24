@@ -1323,6 +1323,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - PR: agent/T239-live-plots.
 - Next / blockers: the same events can serve the optimiser and the uncertainty study, which also run long.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T194 molecular solid-liquid equilibrium
+
+- Done: Added solubility curves, saturation temperatures and both binary liquidus branches with an ideal liquid or the document's activity model. Fusion data report their source per value.
+- Tests: 12 passed in tests/test_solid_liquid.py.
+- Next / blockers: Claude review and any runtime integration. T191 still needs a verified Hayden-O'Connell implementation or the complete published equations.
+
 ## 2026-12-24 — Claude — T315C (electrolytes)
 
 - Done: three benchmark cases for electrolytes against the NIST tables of Hamer and Wu; `runs` in calculation cases (D246). They show in the Validation Center and in `opd benchmark`.

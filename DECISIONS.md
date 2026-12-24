@@ -623,6 +623,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - No index or price data are shipped: CEPCI is licensed. The user enters the values and the name of the index.
 - Records are saved in their own file (`opd-price-records`), matched by stream name, so no change of the flowsheet format was needed while the drawing work changes it.
 
+**D188 · 2026-12-24 · Molecular solid-liquid equilibrium (T194).**
+- Use a pure subcooled-liquid standard state and bracket the log-activity equality for separate pure solids. Use the document's excess-Gibbs model when requested.
+- Accept a constant liquid-minus-solid heat capacity difference. Omitting it neglects the correction. Report fusion temperature and enthalpy provenance independently.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D243 · 2026-12-24 · Linear systems and derivatives for the solvers (T287, T288).** No new dependency.
 - `linear_systems.py` uses SuperLU of SciPy, which Pyodide already ships, with a dense LU for small systems. The rows and columns are scaled. A singular system is not solved approximately: the equations and unknowns that cannot be matched, or that lose rank, are named.
 - `scripts/benchmark_linear_systems.py` measures both on block tridiagonal systems like those of a column. Sparse is faster from about 100 unknowns; at 1920 unknowns it took 6 ms against 67 ms on the machine used.

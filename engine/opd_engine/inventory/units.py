@@ -357,7 +357,7 @@ class Tank(Unit):
         l = self.f.phase("liquid", T, self.P, x)
         volume = N * l.v
         level = self.shape.level(volume)
-        source = Source(x, l.h, l.v, T, self.P + G * self.f.molar_mass(x) / l.v * level, False, N)
+        source = Source(x, l.h, l.v, T, self.P + G * self.f.molar_mass(x) / l.v * level, False, N - 1e-5 * self.N)  # a film stays, so that an empty tank keeps a temperature
         return View({"temperature": T, "pressure": self.P, "volume": volume, "level": level, "filled": volume / self.shape.volume}, {"out": source, "liquid": source}, (N, l))
 
     def made(self, view: View) -> np.ndarray:

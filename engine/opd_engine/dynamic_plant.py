@@ -507,7 +507,7 @@ def dynamic_plant(doc: dict[str, Any], request: dict[str, Any], engine: EngineAd
             _references(plant)
         rest = _drift(plant)
         away = max(first.differences(plant), key=lambda d: d[1], default=("", 0.0)) if not settle else ("", 0.0)
-        run = plant.run(duration, 1e-6, progress=progress and (lambda t: progress({"step": round(100 * t / duration), "steps": 100, "columns": {}})))
+        run = plant.run(duration, 3e-7, progress=progress and (lambda t: progress({"step": round(100 * t / duration), "steps": 100, "columns": {}})))
     except DiagramError as exc:
         return {"ok": False, "columns": {}, "issues": [_issue(Severity.ERROR, exc.code, **exc.params)]}
     except DAEError as exc:

@@ -2195,6 +2195,16 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1290 (stages with two liquids), T1291 (wetted share of sheet packings), T1292 (duties of the shortcut column with a vapour distillate); T702 waits for T392 and T393, T713 to T717 for T389 to T393.
 - next / blockers: T521, T523 to T525, then the open rows of VAL-PH and VAL-TH.
 
+## 2026-12-24 · T1260, T1261, T1270 · Claude (Duet, thread D, interim shift)
+- done: liquid enthalpy of the activity-coefficient packages from liquid data (`adapters/liquid_enthalpy.py`); GERG-2008 names liquid water a liquid and skips roots between the phases; an equation of state with the enthalpy of another method recognises a superheated vapour; P–S flashes of mixtures have a second way when `thermo` fails.
+- results that change: heating and cooling of liquids with activity models, see D660.
+- checked: reference equations of state, IF97, calorimetry in the NIST WebBook; `docs/VALIDATION.md`, one new case in the Validation Center.
+- tests that held values of the older enthalpies now compare with independent ones: Fogler's propylene glycol reactor (its published 337 K uses a heat of reaction of −84.7 kJ/mol; tabulated formation enthalpies give −91.9 and 341 K), a dryer of Geankoplis, a toluene cooler. Six kept files are listed in `test_saved_files.CORRECTED`.
+- the dynamic plant integrates with 3e-7 instead of 1e-6: its energy balance drifted by up to 2e-5 with few steps.
+- found, not changed: T1271.
+- known limits: ideal-gas vapour under pressure; pairs of acids in the vapour; PR and SRK with liquid water (named in the app).
+- next: T371, T374 to T376.
+
 ## 2026-12-24 · T513, T517, T518, T520, T535, T1024 and tests T941 to T944, T951, T957 to T973, T975, T1008, T1012, T1013, T1015 · Claude (Duet, thread G)
 - done: plants of 48, 98 and 198 units with coupled recycles against exact balances; steadier and faster recycles (D640, D641); messages for loops without a steady state (D642); steady states of a stirred tank and of loops (D643); optimiser (D644); pipes are routed twice as fast and only near a moved unit.
 - found and fixed: an extrapolated stream could end a run; Newton accepted a loop from which nothing leaves; a tank whose feed lights by itself did not solve; a target at its bound was reported as "no solution".

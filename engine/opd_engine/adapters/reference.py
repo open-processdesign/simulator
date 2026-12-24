@@ -91,7 +91,7 @@ from thermo import (
 from thermo.interaction_parameters import IPDB
 from thermo.unifac import UNIFAC_RQ
 
-from .. import adapter as _adapter, own_units
+from .. import adapter as _adapter, own_units, unit_traces as _ut
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
@@ -1169,7 +1169,7 @@ class ReferenceAdapter:
         states: dict[str, _State] = {}
         unit_results: dict[str, dict[str, dict[str, Any]]] = {}
         profiles: dict[str, dict[str, Any]] = {}
-        traces: dict[str, dict[str, Any]] = {}
+        traces: dict[str, dict[str, Any] | tuple[Any, ...]] = {}
         unit_warnings: dict[str, list[Issue]] = {}
 
         def solve_unit(uid: str) -> Issue | None:
@@ -1201,7 +1201,9 @@ class ReferenceAdapter:
                 profiles[uid] = profile
             unit_warnings[uid] = results.pop(_WARNINGS, [])
             found = results.pop(_TRACE, None)
-            if found is not None:
+            if found is None:
+                traces.pop(uid, None)
+            else:
                 traces[uid] = found
             if results:
                 unit_results[uid] = results
@@ -1218,6 +1220,14 @@ class ReferenceAdapter:
 
         for found in unit_warnings.values():
             issues += found
+        # Build equipment traces once, from the final solve of each unit in a recycle.
+        for uid, found in list(traces.items()):
+            if isinstance(found, tuple):
+                built = _ut._build(found[0], found[1:])
+                if built is None:
+                    del traces[uid]
+                else:
+                    traces[uid] = built
         balance = flowsheet_balance(fs, th, states, unit_results)
         issues += _balance_issues(balance)
         out = copy.deepcopy(doc)
@@ -2170,6 +2180,7 @@ def _solve_valve(u, inlets, outs, th, fs):
     out = _scaled(th.flash(feed.zs, P=P, H=feed.H), feed.F)  # type: ignore[arg-type]
     return {"out": out}, {
         **_valve_rating(u, feed, out, th),
+        _TRACE: (_ut._valve, u, feed, out),
         "temperature": _q(out.T, "K"),
         "pressure": _q(P, "Pa"),
         "pressure_drop": _q(feed.P - P, "Pa"),
@@ -2302,7 +2313,13 @@ def _solve_multiphase(u, inlets, outs, th, fs):
     ports = ["light_liquid", "heavy_liquid"] if len(liquids) == 2 else ["heavy_liquid"]
     for port, (phase, fraction) in zip(ports, liquids):
         outlets[port] = _State(T, P, feed.F * fraction, list(phase.zs), phase.H(), 0.0)
-    return outlets, {"duty": _q(feed.F * (res.H() - feed.H), "W"),
+    H = res.H()
+    duty = feed.F * (H - feed.H)
+    phases = [(port, fraction) for port, (_, fraction) in zip(ports, liquids)]
+    if res.gas is not None and "vapor" in outlets:
+        phases.insert(0, ("vapor", vf))
+    return outlets, {_TRACE: (_ut._multiphase, u, feed, outlets, th.package, T, P, vf, H, duty, phases),
+                     "duty": _q(duty, "W"),
                      "temperature": _q(T, "K"), "pressure": _q(P, "Pa"),
                      "vapor_fraction": _q(vf, "1")}
 
@@ -2470,9 +2487,11 @@ def _solve_pump(u, inlets, outs, th, fs):
                                  vapor_fraction=round(feed.VF or 0.0, 4)))
     V = th.liquid_volume(feed.zs, feed.T, feed.P)  # type: ignore[arg-type]
     power = feed.F * V * (P - feed.P) / eta
-    out = _scaled(th.flash(feed.zs, P=P, H=feed.H + power / feed.F), feed.F)  # type: ignore[arg-type, operator]
+    H = feed.H + power / feed.F
+    out = _scaled(th.flash(feed.zs, P=P, H=H), feed.F)
     del issues
     return {"out": out}, {
+        _TRACE: (_ut._pump, u, feed, out, V, eta, power, H),
         "power": _q(power, "W"),
         "pressure_increase": _q(P - feed.P, "Pa"),
         "temperature": _q(out.T, "K"),
@@ -2491,11 +2510,12 @@ def _solve_compressor(u, inlets, outs, th, fs):
     if (feed.VF if feed.VF is not None else 1.0) < 1 - 1e-9:
         raise _InputError(_error("compressor_liquid_inlet", "unit", u.id, target=u.id,
                                  vapor_fraction=round(feed.VF or 0.0, 4)))
-    out, power, T_iso = _isentropic_machine(th, feed, P, 1 / eta)
+    out, power, iso = _isentropic_machine(th, feed, P, 1 / eta)
     return {"out": out}, {
+        _TRACE: (_ut._isentropic, u, feed, out, eta, power, iso, False),
         "power": _q(power, "W"),
         "temperature": _q(out.T, "K"),
-        "isentropic_temperature": _q(T_iso, "K"),
+        "isentropic_temperature": _q(iso[1], "K"),
         "pressure_increase": _q(P - feed.P, "Pa"),
         "efficiency": _q(eta, "1"),
     }
@@ -2504,9 +2524,11 @@ def _solve_compressor(u, inlets, outs, th, fs):
 def _isentropic_machine(th, feed, P, enthalpy_factor):
     S_in = th.entropy(feed.zs, feed.T, feed.P)
     iso = th.flash_raw(feed.zs, P=P, S=S_in)  # type: ignore[arg-type]
-    dH = (iso.H() - feed.H) * enthalpy_factor
-    out = _scaled(th.flash(feed.zs, P=P, H=feed.H + dH), feed.F)  # type: ignore[arg-type, operator]
-    return out, feed.F * dH, iso.T
+    H_iso = iso.H()
+    dH = (H_iso - feed.H) * enthalpy_factor
+    H = feed.H + dH
+    out = _scaled(th.flash(feed.zs, P=P, H=H), feed.F)
+    return out, feed.F * dH, (S_in, iso.T, H_iso, dH, H)
 
 
 def _gas_machine_inlet(u, feed):
@@ -2524,9 +2546,10 @@ def _solve_expander(u, inlets, outs, th, fs):
         return {"out": _empty(feed.T, P)}, {"power": _q(0.0, "W")}
     _gas_machine_inlet(u, feed)
     eta = u.specs["efficiency"].value if "efficiency" in u.specs else 0.75
-    out, power, T_iso = _isentropic_machine(th, feed, P, eta)
-    return {"out": out}, {"power": _q(-power, "W"), "pressure_drop": _q(feed.P - P, "Pa"),
-                         "temperature": _q(out.T, "K"), "isentropic_temperature": _q(T_iso, "K"),
+    out, power, iso = _isentropic_machine(th, feed, P, eta)
+    return {"out": out}, {_TRACE: (_ut._isentropic, u, feed, out, eta, -power, iso, True),
+                         "power": _q(-power, "W"), "pressure_drop": _q(feed.P - P, "Pa"),
+                         "temperature": _q(out.T, "K"), "isentropic_temperature": _q(iso[1], "K"),
                          "efficiency": _q(eta, "1")}
 
 
@@ -2550,21 +2573,28 @@ def _solve_advanced_compressor(u, inlets, outs, th, fs):
         H = polytropic_enthalpy(feed.H, feed.P, P, eta, gas_volume)
         out = _scaled(th.flash(feed.zs, P=P, H=H), feed.F)
         power = feed.F * (H - feed.H)
-        results = {}
+        results = {_TRACE: (_ut._polytropic, u, feed, out, eta, power, H)}
     else:
         stages = int(u.specs["number_of_stages"].value)
         target = u.specs["intercool_temperature"].value
         out, power, cooling = feed, 0.0, 0.0
+        rows = []
         for stage in range(1, stages + 1):
             stage_pressure = feed.P * (P / feed.P)**(stage / stages) if stage < stages else P
-            out, stage_power, _ = _isentropic_machine(th, out, stage_pressure, 1 / eta)
+            inlet = out
+            out, stage_power, iso = _isentropic_machine(th, out, stage_pressure, 1 / eta)
             power += stage_power
+            hot, stage_cooling = out, 0.0
             if stage < stages and out.T > target:
                 cooled = _scaled(th.flash(feed.zs, P=stage_pressure, T=target), feed.F)
                 _gas_machine_inlet(u, cooled)
-                cooling += feed.F * (out.H - cooled.H)
+                stage_cooling = feed.F * (out.H - cooled.H)
+                cooling += stage_cooling
                 out = cooled
-        results = {"intercooling_duty": _q(cooling, "W"), "number_of_stages": _q(stages, "1")}
+            rows.append((str(stage), [inlet.P, stage_pressure, inlet.H, iso[2], iso[4], hot.T,
+                                      out.T, stage_power, stage_cooling]))
+        results = {_TRACE: (_ut._multistage, u, feed, out, eta, target, power, cooling, rows),
+                   "intercooling_duty": _q(cooling, "W"), "number_of_stages": _q(stages, "1")}
     return {"out": out}, {**results, "power": _q(power, "W"), "temperature": _q(out.T, "K"),
                          "pressure_increase": _q(P - feed.P, "Pa"), "efficiency": _q(eta, "1")}
 
@@ -2614,10 +2644,11 @@ def _solve_pipe(u, inlets, outs, th, fs):
     fittings = [(str(f.get("method", "2K")), str(f.get("name")), int(f.get("count", 1)))
                 for f in u.options.get("fittings") or [] if isinstance(f, dict)]
     mw = sum(z * m for z, m in zip(feed.zs, th.constants.MWs))
+    mass_flow = feed.F * mw / 1000
+    method = str(u.options.get("two_phase_method", "Beggs-Brill"))
     try:
-        r = line_drop(th, feed.zs, feed.T, feed.P, feed.F * mw / 1000, length=length, diameter=diameter,
-                      roughness=roughness, rise=rise, fittings=fittings, H=feed.H,
-                      method=str(u.options.get("two_phase_method", "Beggs-Brill")))
+        r = line_drop(th, feed.zs, feed.T, feed.P, mass_flow, length=length, diameter=diameter,
+                      roughness=roughness, rise=rise, fittings=fittings, H=feed.H, method=method)
     except DiagramError as exc:
         if exc.code == "pipe_missing_properties":
             raise _InputError(_error("pipe_missing_properties", "unit", u.id, target=u.id)) from exc
@@ -2628,6 +2659,7 @@ def _solve_pipe(u, inlets, outs, th, fs):
     _require_positive_pressure(u, P)
     out = _scaled(th.flash(feed.zs, P=P, H=feed.H), feed.F)
     results = {"pressure_drop": _q(r["pressure_drop"], "Pa"), "velocity": _q(r["velocity_in"], "m/s")}
+    results[_TRACE] = (_ut._pipe, feed, out, spec, mass_flow, method, r, results["pressure_drop"])
     if r["reynolds"] is not None:
         results.update(reynolds=_q(r["reynolds"], "1"), darcy_factor=_q(r["darcy_factor"], "1"))
     if rise:
@@ -2672,19 +2704,21 @@ def _solve_heat_exchanger(u, inlets, outs, th, fs):
     given_h = u.specs["hot_pressure_drop"].value if "hot_pressure_drop" in u.specs else None
     given_c = u.specs["cold_pressure_drop"].value if "cold_pressure_drop" in u.specs else None
     if "geometry" not in u.options:
-        return _hx_core(u, hot, cold, th, given_h or 0.0, given_c or 0.0, None)
-    geom = hx_geometry.parse(u.options["geometry"])
-    dp_h, dp_c = given_h or 0.0, given_c or 0.0
-    for _ in range(4):
-        outlets, results = _hx_core(u, hot, cold, th, dp_h, dp_c, geom)
-        tube_hot = geom.tube_side == "hot"
-        calc_h = results["pressure_drop_tube" if tube_hot else "pressure_drop_shell"]["value"]
-        calc_c = results["pressure_drop_shell" if tube_hot else "pressure_drop_tube"]["value"]
-        new_h = given_h if given_h is not None else calc_h
-        new_c = given_c if given_c is not None else calc_c
-        if abs(new_h - dp_h) <= 1e-3 * max(new_h, 1.0) and abs(new_c - dp_c) <= 1e-3 * max(new_c, 1.0):
-            break
-        dp_h, dp_c = new_h, new_c
+        outlets, results = _hx_core(u, hot, cold, th, given_h or 0.0, given_c or 0.0, None)
+    else:
+        geom = hx_geometry.parse(u.options["geometry"])
+        dp_h, dp_c = given_h or 0.0, given_c or 0.0
+        for _ in range(4):
+            outlets, results = _hx_core(u, hot, cold, th, dp_h, dp_c, geom)
+            tube_hot = geom.tube_side == "hot"
+            calc_h = results["pressure_drop_tube" if tube_hot else "pressure_drop_shell"]["value"]
+            calc_c = results["pressure_drop_shell" if tube_hot else "pressure_drop_tube"]["value"]
+            new_h = given_h if given_h is not None else calc_h
+            new_c = given_c if given_c is not None else calc_c
+            if abs(new_h - dp_h) <= 1e-3 * max(new_h, 1.0) and abs(new_c - dp_c) <= 1e-3 * max(new_c, 1.0):
+                break
+            dp_h, dp_c = new_h, new_c
+    results[_TRACE] = (_ut._exchanger, u, hot, cold, outlets["hot_out"], outlets["cold_out"], results, results[_PROFILE])
     return outlets, results
 
 
@@ -2971,6 +3005,8 @@ def _solve_conversion_reactor(u, inlets, outs, th, fs):
         return {"out": _empty(feed.T, P)}, {"duty": _q(0.0, "W")}
     index = {cid: k for k, cid in enumerate(th.ids)}
     flows = [feed.F * z for z in feed.zs]  # type: ignore[union-attr]
+    flows_in = flows.copy()
+    summary = []
     results: dict[str, dict[str, Any]] = {}
     mws = th.constants.MWs
     for k, r in enumerate(u.options["reactions"], start=1):
@@ -2982,6 +3018,7 @@ def _solve_conversion_reactor(u, inlets, outs, th, fs):
                                      imbalance=round(mass, 4)))
         key = r["key"]
         extent = float(r["conversion"]) * flows[index[key]] / -stoich[key]
+        summary.append((str(k), [float(r["conversion"]), flows[index[key]], -stoich[key], extent]))
         for c, v in stoich.items():
             flows[index[c]] += v * extent
         if min(flows) < -1e-9 * feed.F:
@@ -2993,16 +3030,19 @@ def _solve_conversion_reactor(u, inlets, outs, th, fs):
     H_in = feed.F * (feed.H + th.Hf(feed.zs))  # type: ignore[arg-type, operator]
     if "temperature" in u.specs:
         out = _scaled(th.flash(zs, T=u.specs["temperature"].value, P=P), F)
-        duty = F * (out.H + th.Hf(zs)) - H_in  # type: ignore[operator]
+        H_out = F * (out.H + th.Hf(zs))
+        duty = H_out - H_in
     else:
         duty = u.specs["duty"].value
-        out = _scaled(th.flash(zs, P=P, H=(H_in + duty) / F - th.Hf(zs)), F)
+        H_out = H_in + duty
+        out = _scaled(th.flash(zs, P=P, H=H_out / F - th.Hf(zs)), F)
     results.update({
         "duty": _q(duty, "W"),
         "temperature": _q(out.T, "K"),
         "pressure": _q(P, "Pa"),
         "vapor_fraction": _q(out.VF, "1"),
     })
+    results[_TRACE] = (_ut._reactor, u, feed, out, th.ids, flows_in, flows, H_in, H_out, results, summary)
     return {"out": out}, results
 
 
@@ -3022,12 +3062,15 @@ def _solve_component_splitter(u, inlets, outs, th, fs):
     rates = [feed.F * z for z in feed.zs]
     top = [n * float(recoveries.get(cid, 0.0)) for n, cid in zip(rates, th.ids)]
     H_out = 0.0
-    for port, flows in (("top", top), ("bottom", [n - m for n, m in zip(rates, top)])):
+    bottom = [n - m for n, m in zip(rates, top)]
+    for port, flows in (("top", top), ("bottom", bottom)):
         F = math.fsum(flows)
         if F > _ZERO_FLOW:
             outlets[port] = _scaled(th.flash([n / F for n in flows], T=T, P=P), F)
             H_out += F * outlets[port].H
-    return outlets, {"duty": _q(H_out - feed.F * feed.H, "W"),
+    duty = H_out - feed.F * feed.H
+    return outlets, {_TRACE: (_ut._component_split, u, feed, outlets, th.ids, rates, top, bottom, T, P, H_out, duty),
+                     "duty": _q(duty, "W"),
                      "temperature": _q(T, "K"), "pressure": _q(P, "Pa")}
 
 
@@ -3167,7 +3210,8 @@ def _solve_shortcut_column(u, inlets, outs, th, fs):
     q_cond = -(R + 1) * D * (dew.H - dist.H)  # type: ignore[operator]
     q_reb = D * dist.H + B * bott.H - feed.F * feed.H - q_cond  # type: ignore[operator]
 
-    return {"distillate": _scaled(dist, D), "bottoms": _scaled(bott, B)}, {
+    products = {"distillate": _scaled(dist, D), "bottoms": _scaled(bott, B)}
+    results = {
         "minimum_stages": _q(n_min, "1"),
         "stages": _q(n, "1"),
         "feed_stage": _q(feed_stage, "1"),
@@ -3178,6 +3222,9 @@ def _solve_shortcut_column(u, inlets, outs, th, fs):
         "reboiler_duty": _q(q_reb, "W"),
         "pressure": _q(P, "Pa"),
     }
+    results[_TRACE] = (_ut._shortcut, feed, products, results, th.ids, f, d, b, alpha, lk, hk,
+                       r_lk, r_hk, P_m, q, theta, factor, X, Y, ratio, dew.H)
+    return products, results
 
 
 def _solve_kinetic_reactor(u, inlets, outs, th, fs):
@@ -3225,7 +3272,8 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
     F = sum(sol.flows)
     zs = [f / F for f in sol.flows]
     out = _scaled(th.flash(zs, T=sol.T, P=P), F)
-    duty = F * (out.H + th.Hf(zs)) - H_in  # type: ignore[operator]
+    H_out = F * (out.H + th.Hf(zs))
+    duty = H_out - H_in
     Vm_in = th.flasher.gas.to(T=feed.T, P=P, zs=feed.zs) if phase == "gas" else th.flasher.liquid.to(T=feed.T, P=P, zs=feed.zs)
     results: dict[str, Any] = {f"extent_{k + 1}": _q(e, "mol/s") for k, e in enumerate(sol.extents)}
     results.update({
@@ -3246,6 +3294,8 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
                 **{f"x_{cid}": {"unit": "1", "values": [z[k] for z in prof["z"]]} for k, cid in enumerate(th.ids)},
             },
         }
+    results[_TRACE] = (_ut._reactor, u, feed, out, th.ids, flows_in, sol.flows, H_in, H_out,
+                       results, (V, W, has_volume, phase, len(sol.profile["volume"]) if sol.profile else 0))
     return {"out": out}, results
 
 
@@ -3272,12 +3322,12 @@ def _solve_equilibrium_reactor(u, inlets, outs, th, fs):
     phase = u.options.get("phase", "gas")
     correlations = [r.get("ln_k") for r in u.options["reactions"]]
 
-    def outlet(T: float) -> tuple[list[float], _State]:
+    def outlet(T: float) -> tuple[list[float], list[float], _State]:
         xi = solve_equilibrium(th, nus, flows_in, P, T, phase, correlations)
         flows = [max(f + sum(nu[i] * x for nu, x in zip(nus, xi)), 0.0) for i, f in enumerate(flows_in)]
         F = sum(flows)
         zs = [f / F for f in flows]
-        return xi, _scaled(th.flash(zs, T=T, P=P), F)
+        return xi, flows, _scaled(th.flash(zs, T=T, P=P), F)
 
     try:
         if "temperature" in u.specs:
@@ -3286,14 +3336,15 @@ def _solve_equilibrium_reactor(u, inlets, outs, th, fs):
             Q = u.specs["duty"].value
 
             def energy(T: float) -> float:
-                _, out = outlet(T)
+                _, _, out = outlet(T)
                 return out.F * (out.H + th.Hf(out.zs)) - H_in - Q  # type: ignore[operator, arg-type]
 
             T = solve_adiabatic(energy, feed.T)
-        xi, out = outlet(T)
+        xi, flows, out = outlet(T)
     except EquilibriumError as exc:
         raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
-    duty = out.F * (out.H + th.Hf(out.zs)) - H_in  # type: ignore[operator, arg-type]
+    H_out = out.F * (out.H + th.Hf(out.zs))
+    duty = H_out - H_in
     results: dict[str, Any] = {}
     for k, (x, nu) in enumerate(zip(xi, nus), start=1):
         results[f"extent_{k}"] = _q(x, "mol/s")
@@ -3311,6 +3362,7 @@ def _solve_equilibrium_reactor(u, inlets, outs, th, fs):
     })
     if issues:
         results[_WARNINGS] = issues
+    results[_TRACE] = (_ut._reactor, u, feed, out, th.ids, flows_in, flows, H_in, H_out, results, phase)
     return {"out": out}, results
 
 
@@ -3440,7 +3492,7 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
                                      spec="reboiler_vapor_fraction", min=0, max=1))
         reboiler_results = {"reboiler_circulation_rate": _q(circulation, "mol/s"),
                             "reboiler_liquid_return_rate": _q(circulation - boilup, "mol/s")}
-    return products, {
+    results = {
         **({_WARNINGS: warnings} if warnings else {}),
         **reboiler_results,
         **target_results,
@@ -3466,6 +3518,8 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
             },
         },
     }
+    results[_TRACE] = (_ut._rigorous, products, results, feeds, draws, r, partial)
+    return products, results
 
 
 def _column_rating(u, th, profile, pressure):

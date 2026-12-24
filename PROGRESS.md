@@ -1306,6 +1306,206 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - PR: agent/T273-tag-renumbering.
 - Next / blockers: none.
 
+## 2026-12-23 — ChatGPT, reviewed by Claude — T312 engine calculation traces
+
+- Done (engine): Published calculation traces through `results.traces` for valve, pump, isentropic, polytropic and intercooled compression, isentropic expansion, exchanger, component splitter, decanter, three-phase flash, pipe, conversion and equilibrium reactors, CSTR, PFR, and shortcut and rigorous columns. Units bypassed for zero feed retain their existing result. The reference adapter has no polytropic expander.
+- Tests: 295 passed. End-to-end schema and strict JSON validation and independent numeric checks for all covered unit types. Builder failures leave the solve intact. The existing T130 tests, model tests and equipment regressions pass.
+
+- Timing: 24 alternating warm solves per mode, median wall time with/without the new trace builders. Steam vaporizer 79.74/79.42 ms (+0.41%), ethane-cracking PFR 22.04/20.94 ms (+5.27%), rigorous benzene–toluene column 312.81/301.03 ms (+3.91%). Mean time measured inside all new builders per enabled solve was 0.036, 0.032 and 0.061 ms, respectively. The no-builder runs preserved the existing T130 traces and the cost of capturing solver values. The paired runs returned identical engineering results. Wall-time differences exceeded direct trace-construction time and varied across runs.
+
+### Interface handoff · trace catalog and locale entries
+
+For the catalog, use the bare step key, equation and optional row kind below. For both locales, prefix the key with `trace.steps.` and use the first sentence for `.title` and the rest for `.text`. The existing trace viewer uses the key as a fallback title. Map the new SI units to display units, especially `m3/mol`, `J/mol/K`, `W/K`, `W/m2/K`, `m`, `m/s` and `kg/s`. The values called `approach_*` and `lmtd` represent temperature differences.
+
+| Step key | Equation / rows | English | Turkish |
+| --- | --- | --- | --- |
+| `valve.isenthalpic` | `h_out = h_in` | Isenthalpic throttling. The adiabatic valve does no shaft work and neglects changes in kinetic and potential energy. | İzentalpik kısılma. Adyabatik vana mil işi yapmaz ve kinetik ve potansiyel enerji değişimleri ihmal edilir. |
+| `machine.pressure_increase` | `P_out = P_in + ΔP` | Outlet pressure. Add the specified pressure rise to the inlet pressure. | Çıkış basıncı. Belirtilen basınç artışı giriş basıncına eklenir. |
+| `pump.work` | `W = F V_L ΔP / η` | Pump shaft power. The liquid is treated as incompressible using its inlet molar volume. | Pompa mil gücü. Sıvı, girişteki molar hacmi kullanılarak sıkıştırılamaz kabul edilir. |
+| `machine.enthalpy_rise` | `h_out = h_in + W/F` | Enthalpy rise. Shaft power raises the stream enthalpy before the outlet flash. | Entalpi artışı. Mil gücü, çıkış flaş hesabından önce akımın entalpisini yükseltir. |
+| `machine.isentropic_state` | `s_s = s_in; (P_out, s_s) → (T_s, h_s)` | Isentropic reference state. Flash at the outlet pressure and inlet entropy. | İzentropik referans durumu. Çıkış basıncı ve giriş entropisinde flaş hesabı yapılır. |
+| `machine.compression_work` | `Δh = (h_s − h_in)/η; h_out = h_in + Δh; W = F Δh` | Compression work. The isentropic efficiency sets the required shaft power and outlet enthalpy. | Sıkıştırma işi. İzentropik verim, gereken mil gücünü ve çıkış entalpisini belirler. |
+| `machine.expansion_work` | `Δh = η(h_s − h_in); h_out = h_in + Δh; W = −F Δh` | Expansion work. The isentropic efficiency sets the enthalpy drop and recovered shaft power. | Genleşme işi. İzentropik verim, entalpi düşüşünü ve geri kazanılan mil gücünü belirler. |
+| `machine.polytropic_state` | `dh/d ln(P/P_in) = P V(P, h)/η` | Differential polytropic compression. Integrate in log pressure at constant differential efficiency with gas molar volume from the property method. | Diferansiyel politropik sıkıştırma. Sabit diferansiyel verimle basıncın logaritmasına göre integral alınır ve gazın molar hacmi özellik yönteminden alınır. |
+| `machine.polytropic_work` | `W = F(h_out − h_in)` | Polytropic shaft power. Use the integrated outlet enthalpy in the steady-flow energy balance. | Politropik mil gücü. Sürekli akış enerji dengesinde integralle bulunan çıkış entalpisi kullanılır. |
+| `exchanger.hot_temperature` | `Q = F_h(h_hi − h_ho) = F_c(h_co − h_ci)` | Specified hot outlet temperature. The hot-side enthalpy loss sets the duty and the cold-side enthalpy gain. | Belirtilen sıcak taraf çıkış sıcaklığı. Sıcak tarafın entalpi kaybı, ısı yükünü ve soğuk tarafın entalpi artışını belirler. |
+| `exchanger.cold_temperature` | `Q = F_c(h_co − h_ci) = F_h(h_hi − h_ho)` | Specified cold outlet temperature. The cold-side enthalpy gain sets the duty and the hot-side enthalpy loss. | Belirtilen soğuk taraf çıkış sıcaklığı. Soğuk tarafın entalpi artışı, ısı yükünü ve sıcak tarafın entalpi kaybını belirler. |
+| `exchanger.specified_duty` | `h_ho = h_hi − Q/F_h; h_co = h_ci + Q/F_c` | Specified exchanger duty. Use the given heat transfer to fix the two outlet enthalpies. | Belirtilen eşanjör ısı yükü. Verilen ısı aktarımı iki çıkış entalpisini belirler. |
+| `exchanger.ua_rating` | `UA_zones(Q) = UA_spec; h_ho = h_hi − Q/F_h; h_co = h_ci + Q/F_c` | Rating from specified conductance. Solve for the duty that matches the specified UA or the product of specified U and area. | Belirtilen ısıl iletkenlikle performans hesabı. Belirtilen UA değerini veya belirtilen U ve alanın çarpımını sağlayan ısı yükü bulunur. |
+| `exchanger.geometry_rating` | `UA_zones(Q) = U A F_correct; h_ho = h_hi − Q/F_h; h_co = h_ci + Q/F_c` | Rating from exchanger geometry. Use film coefficients at mean temperatures, tube area and the flow correction in the duty solve. | Eşanjör geometrisiyle performans hesabı. Isı yükü hesabında ortalama sıcaklıklardaki film katsayıları, boru alanı ve akış düzeltmesi kullanılır. |
+| `exchanger.lmtd_co_current` | `a = T_hi − T_ci; b = T_ho − T_co; LMTD = (a − b)/ln(a/b)` | Co-current terminal LMTD. Pair the two inlet temperatures and the two outlet temperatures. The equal-approach limit is their mean. | Paralel akışta uç sıcaklık farklarının logaritmik ortalaması. İki giriş ve iki çıkış sıcaklığı kendi aralarında eşleştirilir. Yaklaşım farkları eşit olduğunda ortalamaları kullanılır. |
+| `exchanger.lmtd_counter_current` | `a = T_hi − T_co; b = T_ho − T_ci; LMTD = (a − b)/ln(a/b)` | Counter-current terminal LMTD. Pair each inlet temperature with the other stream's outlet temperature. The equal-approach limit is their mean. | Ters akışta uç sıcaklık farklarının logaritmik ortalaması. Her giriş sıcaklığı diğer akımın çıkış sıcaklığıyla eşleştirilir. Yaklaşım farkları eşit olduğunda ortalamaları kullanılır. |
+| `exchanger.zoned_ua` | `UA = Σ_k ΔQ_k/LMTD_k; ΔT_mean = Q/UA` (iteration) | Zoned conductance. Evaluate the logarithmic mean temperature difference between consecutive heat-curve points. The grid includes internal bubble and dew boundaries when present. | Bölgelere ayrılmış ısıl iletkenlik. Isı eğrisinin ardışık noktaları arasındaki logaritmik ortalama sıcaklık farkı hesaplanır. Varsa iç kabarcık ve çiy noktası sınırları ızgaraya eklenir. |
+| `separator.recoveries` | `n_top,i = r_i n_in,i; n_bottom,i = n_in,i − n_top,i` (component) | Component recovery split. Apply the specified top recovery to each feed component and flash each nonempty outlet at the common temperature and pressure. | Bileşen geri kazanımına göre ayırma. Beslemedeki her bileşene belirtilen üst ürün geri kazanımı uygulanır ve boş olmayan her çıkış ortak sıcaklık ve basınçta flaş hesabına alınır. |
+| `separator.energy_balance` | `Q = Σ_j F_j h_j − F_in h_in` (stream) | Separator duty. Subtract the inlet enthalpy flow from the sum of the outlet enthalpy flows. | Ayırıcı ısı yükü. Çıkış entalpi debilerinin toplamından giriş entalpi debisi çıkarılır. |
+| `separator.decanter` | `f_i^L1 = f_i^L2; F_j = β_j F_in` (stream) | Liquid phase equilibrium. The stability-tested flash allocates liquid phases to outlets by density, with a single liquid sent to the heavy outlet. | Sıvı faz dengesi. Kararlılık denetimli flaş hesabı sıvı fazları yoğunluklarına göre çıkışlara gönderir. Tek sıvı faz varsa ağır sıvı çıkışına gider. |
+| `separator.three_phase` | `f_i^j = f_i^k; F_j = β_j F_in` (stream) | Vapour and liquid phase equilibrium. The stability-tested flash sends any vapour to the vapour outlet and sorts liquids by density. A single liquid goes to the heavy outlet. | Buhar ve sıvı faz dengesi. Kararlılık denetimli flaş hesabı oluşan buharı buhar çıkışına gönderir ve sıvıları yoğunluklarına göre sıralar. Tek sıvı faz ağır sıvı çıkışına gider. |
+| `separator.pure_phase` | `(T, P, z) → β_j; F_j = β_j F_in` (stream) | Pure-component flash. The property package supplies the phase split at the specified temperature and pressure. | Saf bileşen flaş hesabı. Özellik yöntemi, belirtilen sıcaklık ve basınçta faz ayrımını belirler. |
+| `pipe.isenthalpic_march` | `h(z) = h_in; P_(k+1) = P_k − ΔP_k` (iteration) | Isenthalpic pipe segments. Use Darcy-Weisbach for single-phase segments and the selected two-phase correlation where both phases occur. The multi-segment calculation uses midpoint properties when the midpoint pressure is positive. | İzentalpik boru kesimleri. Tek fazlı kesimlerde Darcy-Weisbach, iki fazın bulunduğu kesimlerde seçilen iki faz bağıntısı kullanılır. Orta nokta basıncı pozitifse çok kesimli hesapta orta nokta özellikleri kullanılır. |
+| `pipe.pressure_balance` | `ΔP = P_in − P_out = ΔP_friction + ΔP_elevation + ΔP_fittings` | Total pressure drop. The elevation contribution is signed and fittings use the inlet density and velocity. | Toplam basınç düşüşü. Yükseklik katkısı işaretlidir ve bağlantı elemanlarının kayıpları giriş yoğunluğu ve hızıyla hesaplanır. |
+
+For the trace references, use keys under `trace.refs.`. These describe the configured two-phase method, which applies only where both phases occur.
+
+| Key | English | Turkish |
+| --- | --- | --- |
+| `pipe.Beggs-Brill` | Selected two-phase correlation: Beggs–Brill | Seçilen iki fazlı akış bağıntısı: Beggs–Brill |
+| `pipe.Lockhart_Martinelli` | Selected two-phase correlation: Lockhart–Martinelli | Seçilen iki fazlı akış bağıntısı: Lockhart–Martinelli |
+| `pipe.Friedel` | Selected two-phase correlation: Friedel | Seçilen iki fazlı akış bağıntısı: Friedel |
+| `pipe.Muller_Steinhagen_Heck` | Selected two-phase correlation: Müller–Steinhagen–Heck | Seçilen iki fazlı akış bağıntısı: Müller–Steinhagen–Heck |
+| `pipe.Chisholm` | Selected two-phase correlation: Chisholm | Seçilen iki fazlı akış bağıntısı: Chisholm |
+
+Use the following keys under `trace.values.` for the new quantities and table columns.
+
+| Key | English | Turkish |
+| --- | --- | --- |
+| `pressure_increase` | Pressure rise | Basınç artışı |
+| `liquid_molar_volume` | Liquid molar volume | Sıvının molar hacmi |
+| `efficiency` | Efficiency | Verim |
+| `power` | Shaft power | Mil gücü |
+| `entropy_in` | Inlet molar entropy | Giriş molar entropisi |
+| `isentropic_temperature` | Isentropic outlet temperature | İzentropik çıkış sıcaklığı |
+| `isentropic_enthalpy` | Isentropic outlet enthalpy | İzentropik çıkış entalpisi |
+| `enthalpy_change` | Molar enthalpy change | Molar entalpi değişimi |
+| `hot_inlet_temperature` | Hot inlet temperature | Sıcak taraf giriş sıcaklığı |
+| `cold_inlet_temperature` | Cold inlet temperature | Soğuk taraf giriş sıcaklığı |
+| `hot_outlet_temperature` | Hot outlet temperature | Sıcak taraf çıkış sıcaklığı |
+| `cold_outlet_temperature` | Cold outlet temperature | Soğuk taraf çıkış sıcaklığı |
+| `approach_inlet_end` | Approach at the inlet end | Giriş ucundaki sıcaklık farkı |
+| `approach_outlet_end` | Approach at the outlet end | Çıkış ucundaki sıcaklık farkı |
+| `approach_hot_end` | Approach at the hot end | Sıcak uçtaki sıcaklık farkı |
+| `approach_cold_end` | Approach at the cold end | Soğuk uçtaki sıcaklık farkı |
+| `lmtd` | Terminal logarithmic mean temperature difference | Uç sıcaklık farklarının logaritmik ortalaması |
+| `hot_molar_flow` | Hot-side molar flow | Sıcak taraf molar debisi |
+| `cold_molar_flow` | Cold-side molar flow | Soğuk taraf molar debisi |
+| `hot_enthalpy_in` | Hot-side inlet molar enthalpy | Sıcak taraf giriş molar entalpisi |
+| `hot_enthalpy_out` | Hot-side outlet molar enthalpy | Sıcak taraf çıkış molar entalpisi |
+| `cold_enthalpy_in` | Cold-side inlet molar enthalpy | Soğuk taraf giriş molar entalpisi |
+| `cold_enthalpy_out` | Cold-side outlet molar enthalpy | Soğuk taraf çıkış molar entalpisi |
+| `hot_pressure` | Hot-side outlet pressure | Sıcak taraf çıkış basıncı |
+| `cold_pressure` | Cold-side outlet pressure | Soğuk taraf çıkış basıncı |
+| `area` | Heat-transfer area | Isı aktarım alanı |
+| `u_overall` | Overall heat-transfer coefficient | Toplam ısı aktarım katsayısı |
+| `f_correction` | Flow correction factor | Akış düzeltme katsayısı |
+| `specified_ua` | Specified thermal conductance | Belirtilen ısıl iletkenlik |
+| `specified_u` | Specified heat-transfer coefficient | Belirtilen ısı aktarım katsayısı |
+| `specified_area` | Specified heat-transfer area | Belirtilen ısı aktarım alanı |
+| `zones` | Number of zones | Bölge sayısı |
+| `minimum_approach` | Minimum temperature approach | En küçük sıcaklık farkı |
+| `mean_temperature_difference` | Effective mean temperature difference | Etkin ortalama sıcaklık farkı |
+| `ua` | Zoned thermal conductance | Bölgelere ayrılmış ısıl iletkenlik |
+| `Q` | Cumulative heat transfer | Birikimli ısı aktarımı |
+| `T_hot` | Hot-side temperature | Sıcak taraf sıcaklığı |
+| `T_cold` | Cold-side temperature | Soğuk taraf sıcaklığı |
+| `top_flow` | Top molar flow | Üst ürün molar debisi |
+| `bottom_flow` | Bottom molar flow | Alt ürün molar debisi |
+| `recovery` | Top recovery | Üst ürün geri kazanımı |
+| `feed` | Feed component flow | Besleme bileşen debisi |
+| `top` | Top component flow | Üst ürün bileşen debisi |
+| `bottom` | Bottom component flow | Alt ürün bileşen debisi |
+| `enthalpy_rate_out` | Total outlet enthalpy flow | Toplam çıkış entalpi debisi |
+| `F` | Molar flow | Molar debi |
+| `h` | Molar enthalpy | Molar entalpi |
+| `phase_fraction` | Molar phase fraction | Molar faz kesri |
+| `length` | Pipe length | Boru uzunluğu |
+| `diameter` | Inside diameter | İç çap |
+| `roughness` | Wall roughness | Duvar pürüzlülüğü |
+| `rise` | Elevation rise | Kot artışı |
+| `mass_flow` | Mass flow | Kütlesel debi |
+| `segments` | Number of pipe segments | Boru kesimi sayısı |
+| `position` | Distance along the pipe | Boru boyunca mesafe |
+| `mass_quality` | Vapour mass fraction | Buhar kütle kesri |
+| `velocity` | Velocity | Hız |
+| `friction` | Friction pressure drop | Sürtünme kaynaklı basınç düşüşü |
+| `elevation` | Elevation pressure contribution | Kot farkının basınca katkısı |
+| `fittings` | Fittings pressure drop | Bağlantı elemanlarının basınç düşüşü |
+| `fittings_k` | Total fittings loss coefficient | Bağlantı elemanlarının toplam kayıp katsayısı |
+
+Additional catalog entries use the same key prefix and title/text convention.
+
+| Step key | Equation / rows | English | Turkish |
+| --- | --- | --- | --- |
+| `machine.intercooled_stages` | `P_j=P_in(P_out/P_in)^(j/N); h_j=h_in,j+(h_s,j−h_in,j)/η; W=Σ_j F(h_j−h_in,j); Q_cool=Σ_j F(h_j−h_cooled,j)` (iteration) | Intercooled compressor stages. Each equal-ratio stage uses a P-S reference state and the same efficiency. Between stages, the stream is cooled if it exceeds the target temperature. | Ara soğutmalı kompresör kademeleri. Eşit basınç oranlı her kademede P-S referans durumu ve aynı verim kullanılır. Akım hedef sıcaklığı aşarsa kademeler arasında soğutulur. |
+| `reactor.conversion` | `ξ_j=X_j F_key,j/(−ν_key,j)` (iteration) | Specified reaction conversion. Apply the conversions in the order entered using the key flow entering each reaction. | Belirtilen tepkime dönüşümü. Dönüşümler giriş sırasına göre, her tepkimeye giren ana bileşen debisiyle uygulanır. |
+| `reactor.equilibrium_gas` | `Σ_i ν_ij ln(f_i/P°)=ln K_j` (iteration) | Gas-phase chemical equilibrium. Use gas fugacities and either the entered equilibrium correlation or formation properties. One extent is bracketed, and multiple extents are solved together. | Gaz fazı kimyasal dengesi. Gaz fügasiteleri ile girilen denge bağıntısı veya oluşum özellikleri kullanılır. Tek tepkime ilerlemesi aralıkta aranır, birden fazla ilerleme birlikte çözülür. |
+| `reactor.equilibrium_liquid` | `Σ_i ν_ij ln(f_i/f_i^pure)=ln K_j` (iteration) | Liquid-phase chemical equilibrium. Activities use the pure-liquid reference at the same temperature and pressure. One extent is bracketed, and multiple extents are solved together. | Sıvı faz kimyasal dengesi. Aktiviteler, aynı sıcaklık ve basınçtaki saf sıvı referansına göre hesaplanır. Tek tepkime ilerlemesi aralıkta aranır, birden fazla ilerleme birlikte çözülür. |
+| `reactor.cstr_gas` | `ξ_j=V r_j,out` or `ξ_j=W_cat r_j,out` (iteration) | Gas-phase stirred tank. Solve the steady extent balances using rates at the well-mixed outlet state. Catalyst-based rates are scaled by the catalyst mass. | Gaz fazı karıştırmalı tank. Kararlı tepkime ilerleme dengeleri, tam karışmış çıkış durumundaki hızlarla çözülür. Katalizör bazlı hızlar katalizör kütlesiyle ölçeklenir. |
+| `reactor.cstr_liquid` | `ξ_j=V r_j,out` or `ξ_j=W_cat r_j,out` (iteration) | Liquid-phase stirred tank. Solve the steady extent balances using rates at the well-mixed outlet state. Catalyst-based rates are scaled by the catalyst mass. | Sıvı faz karıştırmalı tank. Kararlı tepkime ilerleme dengeleri, tam karışmış çıkış durumundaki hızlarla çözülür. Katalizör bazlı hızlar katalizör kütlesiyle ölçeklenir. |
+| `reactor.pfr_gas` | `dξ_j/ds=r_j; dF_i/ds=Σ_j ν_ij r_j` (iteration) | Gas-phase plug flow. LSODA integrates along volume or catalyst mass. For a given duty the heat is spread uniformly over that coordinate. The point count is the stored profile size. | Gaz fazı piston akış. LSODA, hacim veya katalizör kütlesi boyunca integral alır. Verilen ısı yükü bu koordinat boyunca düzgün dağıtılır. Nokta sayısı kaydedilen profilin boyutudur. |
+| `reactor.pfr_liquid` | `dξ_j/ds=r_j; dF_i/ds=Σ_j ν_ij r_j` (iteration) | Liquid-phase plug flow. LSODA integrates along volume or catalyst mass. For a given duty the heat is spread uniformly over that coordinate. The point count is the stored profile size. | Sıvı faz piston akış. LSODA, hacim veya katalizör kütlesi boyunca integral alır. Verilen ısı yükü bu koordinat boyunca düzgün dağıtılır. Nokta sayısı kaydedilen profilin boyutudur. |
+| `reactor.component_balance` | `F_i,out=F_i,in+Σ_j ν_ij ξ_j` (component) | Reactor component balance. Add the stoichiometric change from each completed reaction to the feed component flows. | Reaktör bileşen dengesi. Her tepkimenin stokiyometrik değişimi besleme bileşen debilerine eklenir. |
+| `reactor.fixed_temperature` | `Q=Ḣ_out−Ḣ_in; Ḣ=F(h+Σ_i z_i ΔH°_f,i)` | Duty at specified temperature. Include formation enthalpies at the ideal-gas reference state of 298.15 K. | Belirtilen sıcaklıkta ısı yükü. 298,15 K ideal gaz referans durumundaki oluşum entalpileri hesaba katılır. |
+| `reactor.specified_heat` | `Ḣ_out=Ḣ_in+Q; Ḣ=F(h+Σ_i z_i ΔH°_f,i)` | Energy balance with specified heat. Find the outlet state from the heat input and formation enthalpies. Zero specified heat gives the adiabatic case. | Belirtilen ısıyla enerji dengesi. Çıkış durumu, verilen ısı ve oluşum entalpilerinden bulunur. Belirtilen ısı sıfırsa işlem adyabatiktir. |
+| `column.fenske` | `N_min=ln[(r_LK/(1−r_LK))(r_HK/(1−r_HK))]/ln α_LK` (component) | Minimum stages at total reflux. Estimate constant relative volatilities against the heavy key from a half-vapour flash at the mean column pressure. The table lists finite volatilities. | Tam reflükste en az kademe sayısı. Ağır ana bileşene göre sabit bağıl uçuculuklar, ortalama kolon basıncında buhar kesri 0,5 olan flaş hesabından bulunur. Tabloda sonlu uçuculuklar gösterilir. |
+| `column.distribution` | `s_i=α_i^N_min (1−r_HK)/r_HK; d_i=f_i s_i/(1+s_i); b_i=f_i−d_i` (component) | Shortcut product split. Apply the Fenske distribution to each component. | Kestirme ürün dağılımı. Fenske dağılımı her bileşene uygulanır. |
+| `column.underwood` | `Σ_i α_i z_i/(α_i−θ)=1−q; R_min=Σ_i α_i x_D,i/(α_i−θ)−1; R=factor R_min` (component) | Minimum and operating reflux. Use the root between the two keys and the liquid fraction after feed letdown. | En düşük ve işletme reflüks oranları. İki ana bileşen arasındaki kök ve besleme basıncı düşürüldükten sonraki sıvı kesri kullanılır. |
+| `column.gilliland_kirkbride` | `X=(R−R_min)/(R+1); Y=1−exp[(1+54.4X)(X−1)/((11+117.2X)√X)]; N=(N_min+Y)/(1−Y); ρ=[(z_HK/z_LK)(x_B,LK/x_D,HK)² B/D]^0.206; N_feed=Nρ/(1+ρ)` | Shortcut stage estimate. Use Molokanov's form of Gilliland for total stages and Kirkbride for the feed-stage position. | Kestirme kademe tahmini. Toplam kademe sayısı için Gilliland bağıntısının Molokanov biçimi, besleme kademesinin yeri için Kirkbride bağıntısı kullanılır. |
+| `column.shortcut_duties` | `Q_c=(R+1)D(h_D−h_dew); Q_r=D h_D+B h_B−F h_F−Q_c` | Shortcut condenser and reboiler duties. The reflux is returned at the distillate state. | Kestirme kondenser ve kaynatıcı ısı yükleri. Reflüks, distilat durumunda geri gönderilir. |
+| `column.bubble_point_stages` | `y_i,j=K_i,j x_i,j; Σ_i y_i,j=1` (iteration) | Converged bubble-point stage profile. The table gives stage temperatures and internal flows at the common column pressure. | Yakınsamış kabarcık noktası kademe profili. Tablo, ortak kolon basıncındaki kademe sıcaklıklarını ve iç debileri gösterir. |
+| `column.total_duties` | `ΣF_in=ΣF_out; Q_c=L_1 h_L,1+D h_L,1−V_2 h_V,2; Q_r=Σ_out F h−Σ_in F h−Q_c` (stream) | Total condenser and overall duties. The distillate is liquid. The overall energy balance includes all feeds and side draws. | Tam kondenser ve genel ısı yükleri. Distilat sıvıdır. Genel enerji dengesi tüm beslemeleri ve yan ürünleri içerir. |
+| `column.partial_duties` | `ΣF_in=ΣF_out; Q_c=L_1 h_L,1+D h_V,1−V_2 h_V,2; Q_r=Σ_out F h−Σ_in F h−Q_c` (stream) | Partial condenser and overall duties. The distillate is vapour. The overall energy balance includes all feeds and side draws. | Kısmi kondenser ve genel ısı yükleri. Distilat buhardır. Genel enerji dengesi tüm beslemeleri ve yan ürünleri içerir. |
+
+Additional quantities under `trace.values.`. Indexed columns `ν_1`, `ν_2`, etc. use the generic indexed label below.
+
+| Key | English | Turkish |
+| --- | --- | --- |
+| `segment_pressure` | Pressure along the pipe | Boru boyunca basınç |
+| `intercool_temperature` | Intercooler temperature target | Ara soğutucu sıcaklık hedefi |
+| `intercooling_duty` | Heat removed by intercooling | Ara soğutmada çekilen ısı |
+| `conversion` | Key-component conversion | Ana bileşen dönüşümü |
+| `key_flow` | Key-component molar flow | Ana bileşen molar debisi |
+| `stoich_consumption` | Key stoichiometric consumption coefficient | Ana bileşenin stokiyometrik tüketim katsayısı |
+| `extent` | Reaction extent rate | Tepkime ilerleme hızı |
+| `equilibrium_constant` | Chemical equilibrium constant | Kimyasal denge sabiti |
+| `reactor_volume` | Reactor volume | Reaktör hacmi |
+| `catalyst_mass` | Catalyst mass | Katalizör kütlesi |
+| `space_time` | Space time | Hacimsel kalış süresi |
+| `profile_points` | Stored profile points | Kaydedilen profil noktaları |
+| `outlet_flow` | Outlet component flow | Çıkış bileşen debisi |
+| `ν_i` (indexed) | Stoichiometric coefficient, reaction i | Stokiyometrik katsayı, tepkime i |
+| `enthalpy_rate_in` | Inlet enthalpy flow including formation enthalpy | Oluşum entalpisi dahil giriş entalpi debisi |
+| `light_key_recovery` | Light key recovery in distillate | Distilatta hafif ana bileşen geri kazanımı |
+| `heavy_key_recovery` | Heavy key recovery in bottoms | Dip üründe ağır ana bileşen geri kazanımı |
+| `relative_volatility` | Relative volatility to heavy key | Ağır ana bileşene göre bağıl uçuculuk |
+| `minimum_stages` | Minimum stages | En az kademe sayısı |
+| `mean_pressure` | Mean column pressure | Ortalama kolon basıncı |
+| `distillate_flow` | Distillate molar flow | Distilat molar debisi |
+| `bottoms_flow` | Bottoms molar flow | Dip ürün molar debisi |
+| `liquid_fraction` | Feed liquid fraction | Besleme sıvı kesri |
+| `theta` | Underwood root θ | Underwood kökü θ |
+| `minimum_reflux_ratio` | Minimum reflux ratio | En düşük reflüks oranı |
+| `reflux_ratio_factor` | Reflux ratio multiplier | Reflüks oranı çarpanı |
+| `reflux_ratio` | Operating reflux ratio | İşletme reflüks oranı |
+| `distillate_mole_fraction` | Distillate mole fraction | Distilat mol kesri |
+| `X` | Gilliland reflux coordinate X | Gilliland reflüks koordinatı X |
+| `Y` | Gilliland stage coordinate Y | Gilliland kademe koordinatı Y |
+| `stage_ratio` | Kirkbride stage ratio | Kirkbride kademe oranı |
+| `heavy_key_z` | Feed heavy-key mole fraction | Beslemede ağır ana bileşen mol kesri |
+| `light_key_z` | Feed light-key mole fraction | Beslemede hafif ana bileşen mol kesri |
+| `light_key_bottoms` | Bottoms light-key mole fraction | Dip üründe hafif ana bileşen mol kesri |
+| `heavy_key_distillate` | Distillate heavy-key mole fraction | Distilatta ağır ana bileşen mol kesri |
+| `stages` | Stage count | Kademe sayısı |
+| `feed_stage` | Feed stage | Besleme kademesi |
+| `distillate_enthalpy` | Distillate molar enthalpy | Distilat molar entalpisi |
+| `bottoms_enthalpy` | Bottoms molar enthalpy | Dip ürün molar entalpisi |
+| `dew_enthalpy` | Distillate dew-point molar enthalpy | Distilat çiy noktası molar entalpisi |
+| `condenser_duty` | Condenser duty | Kondenser ısı yükü |
+| `reboiler_duty` | Reboiler duty | Kaynatıcı ısı yükü |
+| `iterations` | Solver iterations | Çözücü iterasyonları |
+| `reflux_rate` | Reflux molar flow | Reflüks molar debisi |
+| `boilup_rate` | Boilup molar flow | Kaynatıcı buhar molar debisi |
+| `top_temperature` | Top-stage temperature | Üst kademe sıcaklığı |
+| `bottom_temperature` | Bottom-stage temperature | Alt kademe sıcaklığı |
+| `overhead_vapor_flow` | Vapour flow into condenser | Kondensere giren buhar debisi |
+| `overhead_vapor_enthalpy` | Condenser inlet vapour molar enthalpy | Kondenser giriş buharının molar entalpisi |
+| `reflux_enthalpy` | Reflux molar enthalpy | Reflüks molar entalpisi |
+| `stage` | Stage number | Kademe numarası |
+| `inlet_flow` | Inlet molar flow | Giriş molar debisi |
+| `total_outlet_flow` | Outlet molar flow | Çıkış molar debisi |
+
+Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalpy, molar flow, heat rate and shaft power. `η` is efficiency, `s_s` is isentropic molar entropy, `V_L` is liquid molar volume, `β` is a phase mole fraction, and `V(P,h)` is gas molar volume. In reactor equations `ξ` is molar extent rate, `ν` is signed stoichiometry, `r_j` is the reaction rate on the relevant volume or mass basis, `s` is volume or catalyst mass, `Ḣ` is enthalpy flow and `ΔH°_f` is standard formation enthalpy. In column equations `D,B,L,V` denote distillate, bottoms, internal liquid and internal vapour flows, `α` is relative volatility, `r_LK` is light-key top recovery, `r_HK` is heavy-key bottom recovery, `R` is reflux ratio and `q` is feed liquid fraction. The same symbols apply in both locales. Add display support for `m3`, `kg` and `s` alongside the units above.
+
+- Next / blockers: The app needs the catalog and locale entries above, including display treatment for new units. The reference adapter would need a polytropic expander model before that mode could carry a trace.
+
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T256
 
 - Done: Added single-contaminant direct and regeneration reuse targets, the interval table, limiting composite points and once-through flows (D161).
@@ -1373,6 +1573,18 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: 11 passed with the requested interpreter. Covered the ordinary and reactive hand calculations, every stage balance, reaction and phase equilibrium, infeasibility, invalid inputs and strict JSON.
 - Next / blockers: Flowsheet integration and an energy balance are outside this implementation.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T189
+
+- Done: `prsv.py` compares pure and mixture saturation with PR and fits an optional compound-specific kappa1 with a standard error (D185).
+- Tests: `engine/tests/test_prsv.py` checks the pressure equation and equal fugacities at zero kappa1, a synthetic fit, mixture saturation and invalid requests.
+- Next / blockers: make PRSV selectable on the flowsheet and decide where to store its compound-specific parameters.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T196
+
+- Done: `envelope_lines.py` traces residual-checked PR and SRK quality lines and the binary critical locus, with branch stop locations and reasons (D186).
+- Tests: `engine/tests/test_envelope_lines.py` checks the bubble and dew starts, material and fugacity balances, near-critical convergence, pure critical limits and invalid requests.
+- Next / blockers: expose the engine results in the envelope tool. The locus search can miss disconnected roots and does not certify global phase stability.
+
 ## 2026-12-24 — Claude — T321
 
 - Done: `plant_data.py` and the Plant data tool: time stamps with offsets, tag mapping with plant units, time-weighted averages, bad readings, gaps, drift, and the comparison with the last run (D241).
@@ -1417,6 +1629,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: 39 passed across the Sankey, T146 balance and steam suites. Covered a solved recycle, hand-checked corrupted mass and energy balances, component sums, the IF97 datum, JSON and bad inputs.
 - Next / blockers: Claude handles branch and PR review. The interface owns drawing and runtime integration.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T190 (GERG-2008)
+
+- Done: 21-component homogeneous-fluid properties in `gerg2008.py`, with a separate coefficient module extracted from the NIST AGA8 reference.
+- Tests: 12 passed with the requested interpreter. The NIST 400 K, 50 MPa case agrees with every published output to a relative difference below 1e-14, which is floating point round-off.
+- Next / blockers: Runtime and interface integration. The result reports the density branch and exposes the limit on mixture phase stability.
+
 ## 2026-12-24 — Claude — T286A, T287, T288, T289
 
 - Done: `linear_systems.py` (sparse and dense LU, named singular equations), `autodiff.py` (forward mode with checks), `simultaneous.py` and the Simultaneous solution tool: recycles and design targets as one Newton system, with homotopy (D243, D244).
@@ -1437,12 +1655,30 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - PR: agent/T239-live-plots.
 - Next / blockers: the same events can serve the optimiser and the uncertainty study, which also run long.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T194 molecular solid-liquid equilibrium
+
+- Done: Added solubility curves, saturation temperatures and both binary liquidus branches with an ideal liquid or the document's activity model. Fusion data report their source per value.
+- Tests: 12 passed in tests/test_solid_liquid.py.
+- Next / blockers: Claude review and any runtime integration. T191 still needs a verified Hayden-O'Connell implementation or the complete published equations.
+
 ## 2026-12-24 — Claude — T315C (electrolytes)
 
 - Done: three benchmark cases for electrolytes against the NIST tables of Hamer and Wu; `runs` in calculation cases (D246). They show in the Validation Center and in `opd benchmark`.
 - Tests: `engine/tests/test_benchmark.py`.
 - PR: agent/T315C-electrolyte-cases.
 - Next / blockers: reactors, hydraulics, costing and DWSIM results; a 2:1 salt.
+
+## 2026-12-24 — Claude — T312 (interface)
+
+- Done: the 43 steps of the engine part have titles, texts, values and sources in both languages, and equations in `web/src/results/traceCatalog.ts`. New units of the numbers, whole counts and row names (stage, point, reaction, product) are shown properly.
+- Tests: `web/src/results/trace.test.tsx` reads the engine's sources and fails if a step, value or column has no text. All examples were solved and every key was known; the PFR, exchanger and shortcut column were looked at in Chromium.
+- Next / blockers: units with zero feed give no steps. T318 (explanations from these steps) can start.
+
+## 2026-12-24 — Claude — T283
+
+- Done: *Results → Instrument list* shows the instruments and valves of the P&ID by loop number: service, unit or stream, place, the valve or controller they work with, fail position and the solved value. CSV export. It is there without a run too.
+- Tests: `web/src/results/documents.test.tsx`.
+- Next / blockers: ranges, set points and models of instruments are not stored in the document.
 
 ## 2026-12-24 — Claude — hand-over
 

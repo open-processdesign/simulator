@@ -4,7 +4,7 @@ import type { Flowsheet } from "@/opd/types";
 import type { Trace, TraceStep } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { formatNumber } from "@/lib/format";
-import { TRACE_STEPS, traceKind } from "./traceCatalog";
+import { COUNTS, TRACE_STEPS, traceKind } from "./traceCatalog";
 
 /**
  * "Show the calculation" (T130): the steps the engine took for one unit, with the
@@ -65,14 +65,16 @@ function TraceStepView({ step, n }: { step: TraceStep; n: number }) {
   const units = useUnits();
   const info = TRACE_STEPS[step.key];
   const show = (name: string, unit: string, value: number) => {
+    if (COUNTS.has(name)) return { text: formatNumber(value, lang, Number.isInteger(value) ? 0 : 2), unit: "" };
     const kind = traceKind(name, unit);
     const v = units.toDisplay(kind, value);
-    const text = kind === "fraction" && v !== 0 && Math.abs(v) < 1e-3
+    const text = kind === "fraction" && v !== 0 && (Math.abs(v) < 1e-3 || Math.abs(v) >= 1e6)
       ? v.toExponential(3).replace(".", lang === "tr" ? "," : ".")
       : formatNumber(v, lang, units.digits(kind));
     return { text, unit: units.unit(kind) };
   };
-  const label = (name: string) => t(`trace.values.${name}`, { defaultValue: name });
+  // Columns ν_1, ν_2, … hold the coefficients of each reaction.
+  const label = (name: string) => t(`trace.values.${name.replace(/^ν_\d+$/, "ν_i")}`, { defaultValue: name, i: name.slice(2) });
 
   return (
     <li className="flex flex-col gap-2">
@@ -109,7 +111,7 @@ function TraceStepView({ step, n }: { step: TraceStep; n: number }) {
             <tbody>
               {step.table.rows.map((row) => (
                 <tr key={row.label}>
-                  <th scope="row" className="num pr-4 text-left font-normal">{row.label}</th>
+                  <th scope="row" className="num pr-4 text-left font-normal">{info?.rows === "stream" ? t(`flowsheet.ports.${row.label}`, { defaultValue: row.label }) : row.label}</th>
                   {row.values.map((v, k) => (
                     <td key={k} className="num pr-4 text-right">{show(step.table!.columns[k].name, step.table!.columns[k].unit, v).text}</td>
                   ))}

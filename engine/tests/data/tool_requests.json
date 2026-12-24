@@ -716,6 +716,238 @@
   ]
  },
  {
+  "tool": "relief_flow",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "set_pressure": 1100000,
+    "overpressure": 0.1,
+    "back_pressure": 101325,
+    "condition": "temperature",
+    "combination": false
+   }
+  ],
+  "values": [
+   "area",
+   "orifice_area",
+   "relief_load",
+   "capacity",
+   "mass_flux",
+   "discharge_coefficient",
+   "relieving_pressure",
+   "relieving_temperature",
+   "inlet_vapour",
+   "throat_pressure",
+   "throat_temperature",
+   "throat_vapour",
+   "omega",
+   "omega_area"
+  ],
+  "sides": [],
+  "columns": [
+   "pressure",
+   "flux",
+   "vapour"
+  ]
+ },
+ {
+  "tool": "relief_rating",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "valve": "conventional",
+    "orifice": "K",
+    "set_pressure": 1100000,
+    "overpressure": 0.1,
+    "back_pressure": 101325,
+    "inlet_length": 1,
+    "inlet_diameter": 0.0779,
+    "inlet_losses": 0.5,
+    "outlet_length": 5,
+    "outlet_diameter": 0.1541,
+    "outlet_losses": 0.6,
+    "roughness": 0.000045
+   }
+  ],
+  "values": [
+   "capacity",
+   "capacity_free",
+   "relief_load",
+   "load_share",
+   "orifice_area",
+   "relieving_pressure",
+   "inlet_loss",
+   "inlet_loss_share",
+   "outlet_pressure",
+   "built_up",
+   "built_up_share",
+   "outlet_velocity",
+   "outlet_mach",
+   "outlet_temperature"
+  ],
+  "sides": [],
+  "columns": []
+ },
+ {
+  "tool": "rupture_disk",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "service": "sole",
+    "design_pressure": 1100000,
+    "back_pressure": 101325,
+    "diameter": 0.0779,
+    "disk_resistance": 2.4,
+    "inlet_length": 0.3,
+    "outlet_length": 10,
+    "losses": 0.5,
+    "entrance": 0.5,
+    "roughness": 0.000045
+   }
+  ],
+  "values": [
+   "capacity",
+   "relief_load",
+   "load_share",
+   "least_diameter",
+   "coefficient_capacity",
+   "resistance_capacity",
+   "relieving_pressure",
+   "marked_limit",
+   "burst_low",
+   "burst_high"
+  ],
+  "sides": [],
+  "columns": [
+   "bore",
+   "by_coefficient",
+   "by_resistance"
+  ]
+ },
+ {
+  "tool": "flare_header",
+  "from": null,
+  "requests": [
+   {
+    "pipes": [
+     {
+      "name": "Stack",
+      "to": "tip",
+      "length": 40,
+      "diameter": 0.4,
+      "losses": 1
+     },
+     {
+      "name": "Header",
+      "to": "Stack",
+      "length": 150,
+      "diameter": 0.4,
+      "losses": 1.5
+     },
+     {
+      "name": "A",
+      "to": "Header",
+      "length": 30,
+      "diameter": 0.2,
+      "losses": 0.8
+     },
+     {
+      "name": "B",
+      "to": "Header",
+      "length": 50,
+      "diameter": 0.2,
+      "losses": 0.8
+     }
+    ],
+    "sources": [
+     {
+      "name": "PSV-1",
+      "pipe": "A",
+      "mass_flow": 5,
+      "molar_mass": 0.03,
+      "temperature": 350,
+      "heat_capacity_ratio": 1.25,
+      "allowed": 200000
+     },
+     {
+      "name": "PSV-2",
+      "pipe": "B",
+      "mass_flow": 3,
+      "molar_mass": 0.044,
+      "temperature": 320,
+      "heat_capacity_ratio": 1.13,
+      "allowed": 200000
+     }
+    ],
+    "end_pressure": 101325,
+    "mach_limit": 0.5,
+    "viscosity": 0.000012,
+    "roughness": 0.000045
+   }
+  ],
+  "values": [
+   "total_flow",
+   "highest_pressure",
+   "highest_mach",
+   "tip_mach",
+   "mixed_molar_mass",
+   "mixed_temperature"
+  ],
+  "sides": [],
+  "columns": []
+ },
+ {
+  "tool": "blowdown",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "position": "upright",
+    "diameter": 2,
+    "length": 6,
+    "wall_thickness": 0.025,
+    "level": 0,
+    "outlet": "vapour",
+    "discharge_coefficient": 0.85,
+    "back_pressure": 101325,
+    "target_time": 900,
+    "fire": "none",
+    "outside_coefficient": 8
+   }
+  ],
+  "values": [
+   "orifice",
+   "aim_pressure",
+   "aim_time",
+   "peak_flow",
+   "end_pressure",
+   "lowest_temperature",
+   "lowest_wall",
+   "highest_wall",
+   "start_mass",
+   "released_mass",
+   "material_error",
+   "energy_error"
+  ],
+  "sides": [],
+  "columns": [
+   "time",
+   "pressure",
+   "contents",
+   "coldest_wall",
+   "hottest_wall",
+   "flow",
+   "liquid_level"
+  ]
+ },
+ {
   "tool": "equipment_price",
   "from": null,
   "requests": [

@@ -12,7 +12,7 @@ export type CheckField = When & { key: string; check: true; start?: boolean };
 export type ComponentField = When & { key: string; kind: string; components: true; start?: number };
 /** One component of the process; the first one until another is chosen. */
 export type ComponentChoiceField = When & { key: string; component: true };
-export type RowColumn = { key: string; kind?: string; options?: string[]; /** One of the names in the rows of this other field. */ of?: string; /** One of the components (stacked rows). */ component?: true; optional?: boolean; /** Shown and sent only if this holds for the row (stacked rows). */ when?: (row: Form) => boolean };
+export type RowColumn = { key: string; kind?: string; options?: string[]; /** One of the names in the rows of this other field, after the `options` if there are any. */ of?: string; /** One of the components (stacked rows). */ component?: true; optional?: boolean; /** Shown and sent only if this holds for the row (stacked rows). */ when?: (row: Form) => boolean };
 /** Rows the user adds and removes; `request[key]` is the list of rows. `stacked` gives every row a block of its own fields instead of a line of a table. */
 export type RowsField = When & { key: string; stacked?: boolean; columns: RowColumn[]; rows: Record<string, number | string | null>[]; named?: boolean; /** Fewest rows, 1 if left out. */ least?: number; /** Values of a new row; those of the last row above if left out. */ blank?: Record<string, number | string | null> };
 /** Several lines of text, such as reactions or a table of measurements. */

@@ -74,6 +74,11 @@ export const TOOLS = [
   "methane_hydrate",
   "batch_rectifier",
   "batch_cycle",
+  "relief_flow",
+  "relief_rating",
+  "rupture_disk",
+  "flare_header",
+  "blowdown",
 ] as const;
 export type ToolName = (typeof TOOLS)[number];
 const isTool = (name: string): name is ToolName => (TOOLS as readonly string[]).includes(name);

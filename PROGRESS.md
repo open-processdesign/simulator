@@ -2249,3 +2249,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - new: drums warn when their liquid would split (D593); a bubble case can have `"liquids": 2`.
 - open: T1294 (drum with two liquids), T1295 (PSRK above the critical point).
 - next / blockers: T563, T565 to T567, T570 to T573, T582, T587 to T626 and T653 to T673 are not audited yet; those that rest on the heat capacity or duty of liquids should wait for T1260.
+
+## 2026-12-24 · T562, T563, T565 to T567, T570 to T573, T581 to T587 · Claude (Duet, thread H)
+- done: 185 of 193 planned cases of these 16 suites linked to tests that run (was 16); the other 8 have a reason in `docs/validation_case_plan.csv`.
+- found and corrected: the D86 conversion above 90 % (D700); "no fit found" for Wilson parameters of an ideal mixture although the data were met.
+- found and left as known limits (`docs/VALIDATION.md`): heat capacity of steam with cubic equations and of liquids near the critical point, some cold liquids, viscosity of benzene with methylcyclohexane 15 % too high.
+- open: T1300 (density of a liquid above 0.9 Tc).
+- next / blockers: none.

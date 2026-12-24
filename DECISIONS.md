@@ -1157,3 +1157,7 @@ Above the critical pressure `thermo` can call both phases of a flash liquids. Th
 ## D593 — A drum says when its liquid would split (Claude, Duet; T523, T1294)
 
 The flash drum calculates one liquid. With activity models that can split, the liquid is now tested like that of the columns (D590), and `flash_one_liquid` says that the temperature and the vapour can be wrong. It is a warning, so files keep their results. The Validation Center compares boiling points of two liquids with a small search of its own (`"liquids": 2` in a bubble case): both liquids boil at one temperature, so the liquid is split, the water-rich part is boiled alone, and the split is repeated at that temperature.
+
+## D700 — Coefficient of the D86 conversion from 90 to 100 % (Claude, Duet; T581)
+
+The module cites Riazi's Table 3.7 for constants in kelvin (the book was not opened for this check). Five of the six coefficients are those of the API method converted from °F, the last (0.1403) is not: 0.11798 for °F gives 0.1740. Two other sources (Fahim et al. 2010, Table 3.3; Jechura, Colorado School of Mines, with a worked example) have 0.11798, so 0.1740 is used. Only assays with points above 90 % change: their end point rises, by 20 K for a gasoline. Documents keep the cuts that were made before.

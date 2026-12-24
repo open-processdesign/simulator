@@ -371,3 +371,10 @@ def test_result_document_is_valid_opd():
     schema = json.loads((ROOT / "schema" / "flowsheet.schema.json").read_text(encoding="utf-8"))
     jsonschema.validate(result.document, schema)
     assert load(result.document).results.converged is True
+
+
+def test_empty_flowsheet_says_what_is_missing():
+    """Pressing Run on a new document stopped the engine with a division by zero."""
+    empty = {**copy.deepcopy(FLASH_DRUM), "components": [], "units": [], "streams": []}
+    result = ReferenceAdapter().simulate(empty)
+    assert not result.converged and [i.code for i in result.issues if i.severity.value == "error"] == ["no_components", "no_units"]

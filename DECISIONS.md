@@ -789,6 +789,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The time axis shows the whole duration from the start. Tables, measures and the CSV export wait for the final answer.
 - There is no stop button: the worker cannot take a message while Python runs, and shared memory would need cross-origin isolation headers that GitHub Pages does not send.
 
+**D190 · 2026-12-24 · Emission factor vintages and boundaries (T308).**
+- Use the edition year for EPA stationary combustion defaults, which lack a single observation year. Use the 2023 data year for eGRID and DESNZ electricity.
+- Preserve published units alongside kg/J and keep published DESNZ AR5 totals. Additional CO2e calculations require caller-supplied weights and a named assessment report.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D246 · 2026-12-24 · Electrolyte benchmarks (T315C, first part).** Mean activity and osmotic coefficients of NaCl, KCl and HCl at 25 °C against the evaluated tables of Hamer and Wu (1972), at 0.1 to 6 mol/kg.
 - The tables are published by NIST and free to read; the values were taken from there. The tolerance is 1 %, and the largest deviation is 0.55 % (NaCl at 6 mol/kg).
 - A `calculation` case can hold `runs`, so that one salt at several molalities is one case.

@@ -711,6 +711,16 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Use bracketed density inversion on the mechanically stable outer branches and compare their Gibbs energies at the overall composition. Report the density branch and flag near-equal Gibbs energies as possible coexistence.
 - Mixture phase stability and phase splits require a flash with different phase compositions. The properties API reports that limitation with each calculated state.
 
+**D185 · 2026-12-24 · PRSV saturation and fitting (T189).**
+- Use the engine's critical data and PR binary parameters, with an optional symmetric matrix override for the comparison. Require each kappa1 from the caller and retain its correction above a reduced temperature of 0.7, as in thermo's default.
+- Fit against entered log vapour pressures and report the linearized standard error from the residual variance and the sensitivity to kappa1.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D186 · 2026-12-24 · Quality continuation and critical locus (T196).**
+- Trace specified molar quality from a pressure flash with a variable-specification corrector. Record the last verified point and stop near critical coalescence.
+- Solve the Heidemann–Khalil conditions at fixed total volume using EOS fugacity derivatives and seed the composition sweep from both pure ends. Split the locus at failed roots and large jumps.
+
 — proposed (ChatGPT, 24 Dec 2026)
 
 **D242 · 2026-12-24 · Price records and index series (T245, T247).** A Prices and cost indexes tool in the costs group (`price_records.py`).

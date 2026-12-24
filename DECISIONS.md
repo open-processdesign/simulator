@@ -973,6 +973,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A stream whose vapour fraction differs by more than 0.01 between the methods gives a warning. T and P are kept rather than the phase, because the next unit sees T and P.
 - Not with brine (PITZER), which is solved by its own program. The Analysis tools use the method of the flowsheet.
 
+**D413 (24 Dec 2026, Claude) — Only tray equations and packing data that a reader can open (T389 to T391, T393).** Coefficients known only from a book or a paywalled paper stay out, also where that leaves a gap (valve and bubble-cap flooding, weep rate). An equation whose open copy is hard to read is used only if it reproduces a worked number of that source. Packing records keep missing dimensions empty instead of estimating them.
+
 **D412 (24 Dec 2026, Claude) — Rate-based columns count real trays or slices of packing.** `rate_based_column` has the feeds and specifications of `stage_column`, so one form serves both. The interface is in equilibrium, both bulk phases have their own temperature, and the films follow Maxwell and Stefan. Coefficients are found again between Newton solutions.
 - For packing the bulk is the mean of both ends of a slice (error ∝ height²); on a tray the liquid is mixed and the vapour rises in plug flow.
 - AIChE's gas equation takes the liquid rate per average flow *width* (Csjmu lecture notes, "Plate efficiency", with the definition from the manual). The FOSSEE notebook of Treybal divides by the path length; we do not follow it there.

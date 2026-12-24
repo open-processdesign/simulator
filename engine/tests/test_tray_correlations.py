@@ -34,7 +34,7 @@ def test_clear_height_and_engine_comparison():
 def test_catalog_and_range():
     result = list_tray_correlations({"tray_type": "sieve"})
     records = result["records"]
-    assert len({record["id"] for record in records}) == len(records) == 5
+    assert len({record["id"] for record in records}) == len(records) == 9
     record = records[0]
     assert all(record["source"][key] for key in (
         "publisher", "title", "year", "url", "licence", "attribution", "locator"))
@@ -45,7 +45,7 @@ def test_catalog_and_range():
     assert "not verified" in outside["record"]["validity_basis"]
     assert not evaluate_tray_correlation({key: value for key, value in POINT.items()
                                           if key != "weir_height"})["ok"]
-    assert list_tray_correlations({"tray_type": "valve"})["issues"][0]["params"]["available"] == ["sieve"]
+    assert list_tray_correlations({"tray_type": "valve"})["issues"][0]["params"]["available"] == ["any", "sieve", "sieve_or_valve"]
 
 
 def test_typical_geometry():
@@ -85,3 +85,49 @@ def test_additional_equations(key, inputs, expected):
     assert result["ok"]
     assert result["value"] == pytest.approx(expected, rel=1e-5)
     json.dumps(result, allow_nan=False)
+
+
+KISTER = {"id": "kister_haas_1990", "hole_diameter": 0.005, "surface_tension": 0.01246, "liquid_density": 582,
+          "gas_density": 0.523, "tray_spacing": 0.9, "clear_liquid_height": 0.013496}
+ETHANOL = {"clear_liquid_height": 0.0173, "hole_diameter": 5e-3, "hole_velocity": 18.48, "liquid_density": 986, "gas_density": 1.923}
+
+
+@pytest.mark.parametrize("request_value,expected,rel", [
+    # Ujile and Iminabo (2014): 0.104 m/s at the top of their column.
+    (KISTER, 0.104, 0.01),
+    # Benitez, example 4.8 (FOSSEE): 0.05 kg of liquid per kg of vapour; weeping insignificant, Fr far above 0.5.
+    ({"id": "bennett_entrainment", **ETHANOL, "hole_area_fraction": 0.101, "tray_spacing": 0.5}, 0.05, 0.03),
+    ({"id": "hole_froude", **{k: v for k, v in ETHANOL.items() if k != "hole_diameter"}}, 18.48 * (1.923 / (986 * 9.80665 * 0.0173)) ** 0.5, 1e-9),
+    # √(Δρ/ρ_G) = 10 gives a gas share of 14/15, and σ/Δρ = 16/1000 in the units of the paper.
+    ({"id": "stupin_kister_2002", "surface_tension": 0.016, "liquid_density": 1010, "gas_density": 10, "liquid_load": 0.05},
+     0.445 * 14 / 15 * 0.016**0.25 - 0.07, 1e-9),
+    # Without liquid the second limit, 0.356 instead of 0.445, holds.
+    ({"id": "stupin_kister_2002", "surface_tension": 0.016, "liquid_density": 1010, "gas_density": 10, "liquid_load": 0},
+     0.356 * 14 / 15 * 0.016**0.25, 1e-9),
+    # Equal to e^(−7.9196 + 1.0891) where the logarithm of the flow parameter is 0.
+    ({"id": "ogboja_kuye_1990", "flow_parameter": 1, "flooding_fraction": 1}, 0.0010803, 1e-4),
+    # ln F = −1 and F = 0.5: −7.9196 + 0.54455 + 1.1663 + (0.046 − 0.3025 + 0.316725 − 0.1195375) = −6.2680625.
+    ({"id": "ogboja_kuye_1990", "flow_parameter": 0.36787944117, "flooding_fraction": 0.5}, 0.0018959, 1e-4),
+    ({"id": "summers_2010", "dry_drop_head": 0.018, "clear_liquid_height": 0.05}, 0.6, 1e-9),
+])
+def test_flooding_entrainment_and_weeping(request_value, expected, rel):
+    result = evaluate_tray_correlation(request_value)
+    assert result["ok"], result
+    assert result["value"] == pytest.approx(expected, rel=rel)
+
+
+def test_trends_of_entrainment():
+    def fair(line, share):
+        return evaluate_tray_correlation({"id": "ogboja_kuye_1990", "flow_parameter": line, "flooding_fraction": share})["value"]
+    assert fair(0.1, 0.5) < fair(0.1, 0.7) < fair(0.1, 0.9)
+    assert fair(0.02, 0.8) > fair(0.1, 0.8) > fair(0.5, 0.8)
+
+
+@pytest.mark.parametrize("request_value,target", [
+    ({**KISTER, "clear_liquid_height": 0}, "clear_liquid_height"), ({**KISTER, "gas_density": 582}, "gas_density"),
+    ({"id": "ogboja_kuye_1990", "flow_parameter": 0, "flooding_fraction": 0.5}, "flow_parameter"),
+    ({"id": "ogboja_kuye_1990", "flow_parameter": 0.1, "flooding_fraction": 1.2}, "flooding_fraction"),
+])
+def test_limits_of_the_new_equations(request_value, target):
+    result = evaluate_tray_correlation(request_value)
+    assert not result["ok"] and result["issues"][0]["params"]["target"] == target

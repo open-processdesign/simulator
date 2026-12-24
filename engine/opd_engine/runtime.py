@@ -909,6 +909,13 @@ def list_tray_correlations_json(request_json: str) -> str:
     return json.dumps(list_tray_correlations(json.loads(request_json)), allow_nan=False)
 
 
+def structured_packings_json(request_json: str) -> str:
+    """List published structured packings (see structured_packings.py)."""
+    from .structured_packings import structured_packings
+
+    return json.dumps(structured_packings(json.loads(request_json)), allow_nan=False)
+
+
 def list_tray_geometry_json(request_json: str) -> str:
     """List typical tray geometry (see tray_correlations.py)."""
     from .tray_correlations import list_tray_geometry

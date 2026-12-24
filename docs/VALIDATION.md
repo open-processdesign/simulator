@@ -681,7 +681,20 @@ Not checked: measured efficiencies, and a published reactive column. The papers 
 | Air and water | wet-bulb temperature of dry air at 40 °C, psychrometric equation of the cooling tower tool | 1 K |
 | Height of a slice | the error falls by 4 when it is halved | |
 
-Limits: coefficients for low fluxes, no entrainment, sieve trays only among the trays, and the wetted area of structured packing is that of metal gauze unless it is given. A column of fixed diameter is a real piece of equipment, so twice the flow gives another separation. No measured column is compared: we found none with complete data in an open source.
+Limits: coefficients for low fluxes, no entrainment, sieve trays only among the trays, and the wetted area of structured packing follows the choice of gauze, steel sheet or plastic sheet unless it is given. A column of fixed diameter is a real piece of equipment, so twice the flow gives another separation. No measured column is compared: we found none with complete data in an open source.
+
+## Tray equations and structured packings (T389 to T391, T393; `engine/tests/test_tray_correlations.py`, `test_structured_packings.py`)
+
+| Check | Reference | Published | Here |
+|---|---|---|---|
+| Kister–Haas flooding coefficient | Ujile and Iminabo (2014), top tray | 0.104 m/s | 0.1037 m/s |
+| Bennett entrainment | Benitez, example 4.8 (FOSSEE notebook) | 0.05 kg/kg | 0.049 kg/kg |
+| System limit, both branches | eq. 18 of Stupin and Kister, by hand | | 1e-9 |
+| Fair's entrainment chart, fit of Ogboja and Kuye | the fit by hand at two points, and its direction | | 1e-4 |
+| Wetted share of sheets | Song et al. (2018), eq. 12 in Zeng et al., by hand | | 1e-4 |
+| Area of Montz-Pak B1-250 and B1-500 | 4 side/(base · height) from their dimensions | 250, 500 m²/m³ | within 1 % |
+
+Limits: only the system limit and the stability factor of Summers et al. go beyond sieve trays. For flooding and entrainment of valve and bubble-cap trays (Glitsch, Bolles) and for a weep rate (Lockett and Banik) we found no openable source with the coefficients, so they are absent. The fit of Fair's chart was not compared with the chart itself. Most open sources give area, angle and void fraction of a packing but not the size of its corrugations.
 
 ## Solids units of the flowsheet (T433 to T449)
 

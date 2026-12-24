@@ -581,11 +581,11 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T386 | Audit Murphree stage efficiency and validate the effect on column products and duty. | T15, T156 | done (only the overall tray efficiency existed, for the height; Murphree vapour efficiency in the stage equations, checked with Lewis's exact relation) |
 | T387 | Audit multicomponent Maxwell-Stefan transport in rate-based models. | T159J2, T310 | done (the matrix of `rate_column.py` is right and agrees with the new solver; it takes the liquid film as ideal and one temperature, which changed a methanol and water column by less than 0.0001 and is left as it is) |
 | T388 | Couple hydraulic stage pressure profiles with rigorous separation calculation. | T156, T115 | done (`pressure_profile` from sieve trays or packing, solved together with the separation) |
-| T389 | Expand tray-type-specific flooding correlations and verify validity ranges. | T305 | todo (extend; audit existing implementation) |
-| T390 | Extend and validate entrainment correlations by tray type. | T305 | todo (extend; audit existing implementation) |
-| T391 | Extend measured-calibrated weeping and dumping correlations; verify original coefficient sources. | T305 | todo (extend; audit existing implementation) |
+| T389 | Expand tray-type-specific flooding correlations and verify validity ranges. | T305 | done (Kister–Haas for sieve trays, system limit of Stupin and Kister for every tray; valve and bubble-cap flooding: no openable source with the coefficients) |
+| T390 | Extend and validate entrainment correlations by tray type. | T305 | done (Fair’s chart by Ogboja and Kuye, Bennett, both for sieve trays; other trays: no openable source) |
+| T391 | Extend measured-calibrated weeping and dumping correlations; verify original coefficient sources. | T305 | done (Froude number of the holes; stability factor of Summers et al. for sieve, fixed and moving valves; a weep rate needs an openable source) |
 | T392 | Expand random packing catalogue and integrate selection without duplicating the existing work. | T299, T212; PRs #278–279 | linked (existing task; do not duplicate) |
-| T393 | Expand structured packing geometry and hydraulic/mass-transfer catalogue. | T299, T212 | todo (extend; audit existing implementation) |
+| T393 | Expand structured packing geometry and hydraulic/mass-transfer catalogue. | T299, T212 | done (ten packings from four open sources, wetted area of steel and plastic sheets; hydraulic constants still entered by hand, see T299) |
 | T394 | Integrate the reactive distillation model into flowsheet material and energy balances. | T227 | done (unit `reactive_column` with the rate laws of the reactors and formation enthalpies; no published case with complete data found, see VALIDATION.md) |
 | T395 | Audit rigorous heteroazeotropic and three-phase column capability with independent benchmark. | T112, T115, T152C | todo (audit first) |
 

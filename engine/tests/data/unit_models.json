@@ -425,6 +425,11 @@
     "random",
     "structured"
    ],
+   "packing_surface": [
+    "gauze",
+    "steel",
+    "plastic"
+   ],
    "condenser": [
     "none",
     "partial",

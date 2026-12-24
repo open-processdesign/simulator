@@ -26,7 +26,7 @@ import numpy as np
 
 from ..calc.core import Problem
 from ..hydraulics import phase_row, weir_length
-from ..mass_transfer import _ASSOCIATION, diffusion_volume, gas_diffusion, liquid_diffusion, onda, sieve_tray, structured
+from ..mass_transfer import _ASSOCIATION, diffusion_volume, gas_diffusion, liquid_diffusion, onda, sheet_wetted_share, sieve_tray, structured
 from ..rate_stage import Transfer, solve_rates
 from .stage_columns import _solve
 
@@ -102,8 +102,11 @@ def transfer_model(fs: Any, th: Any, v: dict[str, Any], pressures: list[float]) 
                     if kind == "random":
                         wetted, k_l, k_v = onda(F, G, row["rho_l"], row["mu_l"], row["sigma"], D_l[i, k], *properties, v["packing_area"], v["packing_size"], v["critical_tension"])
                     else:
+                        effective = v["wetted_share"]
+                        if effective is None and v["packing_surface"] != "gauze":
+                            effective = sheet_wetted_share(F / row["rho_l"], row["rho_l"], row["sigma"], v["packing_area"], v["packing_surface"] == "plastic")
                         wetted, k_l, k_v = structured(F, G, row["rho_l"], row["mu_l"], D_l[i, k], *properties, v["corrugation_height"], v["corrugation_base"],
-                                                      v["corrugation_angle"], v["voidage"], v["packing_area"], v["wetted_share"])
+                                                      v["corrugation_angle"], v["voidage"], v["packing_area"], effective)
                     if wetted <= 0:
                         raise Problem("rate_transfer_range", stage=j + 1)
                     surface = wetted * section * v["stage_packing_height"]

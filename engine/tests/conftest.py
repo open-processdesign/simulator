@@ -2,6 +2,8 @@
 
 import pytest
 
+pytest_plugins = ["campaign_plugin"]
+
 
 def pytest_addoption(parser):
     parser.addoption("--shard", default="1/1", help="k/n: run part k of n")

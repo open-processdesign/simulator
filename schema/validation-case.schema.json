@@ -1,0 +1,449 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/open-processdesign/simulator/schema/validation-case.schema.json",
+  "title": "Validation case",
+  "description": "A published case of the Validation Center (validation/*.case.json). The rules are in validation/README.md, the meaning of the fields in engine/opd_engine/benchmark.py. Units and duplicates are checked by engine/scripts/campaign.py.",
+  "type": "object",
+  "required": [
+    "id",
+    "order",
+    "group",
+    "title",
+    "source",
+    "kind"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "group": {
+      "enum": [
+        "vle",
+        "properties",
+        "reaction",
+        "process",
+        "units"
+      ]
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "note": {
+      "$ref": "#/$defs/text"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "experiment",
+            "simulator",
+            "textbook",
+            "standard"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Authors, title or report, table or example number; for a program its version."
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "data": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "rights": {
+          "enum": [
+            "extract",
+            "open",
+            "supplied"
+          ],
+          "default": "extract",
+          "description": "extract: a few numbers with their citation. open: public domain or an open licence. supplied: results of a licensed program, handed over by the person who ran it."
+        }
+      }
+    },
+    "kind": {
+      "enum": [
+        "bubble",
+        "flowsheet",
+        "calculation"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "kind": {
+          "const": "bubble"
+        },
+        "id": true,
+        "order": true,
+        "group": true,
+        "title": true,
+        "note": true,
+        "source": true,
+        "components": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "cas"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "cas": {
+                "type": "string",
+                "pattern": "^[0-9]+-[0-9]{2}-[0-9]$"
+              }
+            }
+          }
+        },
+        "models": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixed": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "temperature": {
+              "$ref": "#/$defs/quantity"
+            },
+            "pressure": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "units": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "tolerances": {
+          "type": "object",
+          "required": [
+            "y"
+          ],
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "uncertainty": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "description": "Uncertainty that the source states, by quantity, in the form of `tolerances`."
+        },
+        "points": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "y": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "temperature": {
+                "type": "number"
+              },
+              "pressure": {
+                "type": "number"
+              },
+              "liquids": {
+                "const": 2
+              }
+            }
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "model",
+              "quantity",
+              "note"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "model": {
+                "type": "string"
+              },
+              "quantity": {
+                "enum": [
+                  "temperature",
+                  "pressure",
+                  "y"
+                ]
+              },
+              "note": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "components",
+        "models",
+        "fixed",
+        "units",
+        "tolerances",
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "flowsheet"
+        },
+        "id": true,
+        "order": true,
+        "group": true,
+        "title": true,
+        "note": true,
+        "source": true,
+        "package": {
+          "type": "string"
+        },
+        "example": {
+          "type": "string",
+          "pattern": "\\.opd\\.json$"
+        },
+        "document": {
+          "type": "object"
+        },
+        "checks": {
+          "$ref": "#/$defs/checks"
+        }
+      },
+      "required": [
+        "checks"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "example"
+          ]
+        },
+        {
+          "required": [
+            "document"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "calculation"
+        },
+        "id": true,
+        "order": true,
+        "group": true,
+        "title": true,
+        "note": true,
+        "source": true,
+        "calculation": {
+          "type": "string"
+        },
+        "document": {
+          "type": "object"
+        },
+        "request": {
+          "type": "object"
+        },
+        "checks": {
+          "$ref": "#/$defs/checks"
+        },
+        "runs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "request",
+              "checks"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "request": {
+                "type": "object"
+              },
+              "document": {
+                "type": "object"
+              },
+              "checks": {
+                "$ref": "#/$defs/checks"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "calculation"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "runs"
+          ],
+          "properties": {
+            "request": false,
+            "checks": false
+          }
+        },
+        {
+          "required": [
+            "request",
+            "checks"
+          ],
+          "properties": {
+            "runs": false
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "object",
+      "required": [
+        "en",
+        "tr"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tr": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "quantity": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "path",
+          "reference",
+          "unit",
+          "tolerance"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "$ref": "#/$defs/text"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "times": {
+            "type": "string"
+          },
+          "per": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "tolerance": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "relative": {
+            "type": "boolean"
+          },
+          "uncertainty": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Uncertainty that the source states for this value, in the form of `tolerance`."
+          },
+          "gap": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    }
+  }
+}

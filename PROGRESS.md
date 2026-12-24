@@ -1884,3 +1884,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: web tests, and in Chromium the reactor section of the HDA example saved and added to an empty process with its four components.
 - limits: blocks live in one browser; copies do not follow later changes; binary parameters are not taken along.
 - next: input forms for mass transfer correlations, tray equations and electrolyte NRTL, or the screen of T318 after its engine part.
+
+## 2026-12-24 · T324 · Claude
+- done: Analysis tools "Mass transfer coefficients" and "Sieve tray equations"; electrolyte NRTL beside the Pitzer results for NaCl and KCl at 25 °C.
+- checked: web tests, and every surface and equation with the real engine in Chromium.
+- limits: the tray equations carry a warning, because the ranges of the original papers are not confirmed; parameters of other salts cannot be entered for NRTL yet.
+- next: the screen of T318 after its engine part (ChatGPT), T315C.

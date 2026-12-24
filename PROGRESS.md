@@ -1712,6 +1712,13 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - checked: each tool in Chromium with the real engine (flash drum example); `steamReleases.test.tsx`, `kineticData.test.ts`.
 - next: screens for chemical safety records, solid-liquid equilibrium, envelope lines, PRSV and GERG-2008.
 
+## 2026-12-24 — Claude — T189, T190, T194, T196 (interface)
+
+- done: Analysis tools for solid–liquid equilibrium, quality lines with the critical locus, natural gas (GERG-2008) and PRSV vapour pressures (`ThermoTools.tsx`). The left margin of `XYChart` now grows with long numbers, which were cut off for pressures in Pa.
+- limits of the screens: solid–liquid takes two components (the engine takes more for solubility) and no heat capacity difference; PRSV shows pure components only, and the flowsheet cannot use it as a property method.
+- checked: each tool in Chromium with the real engine; `thermoTools.test.tsx`.
+- next: screens for safety data sheets, GHS and compatibility (T261–T263); their records need a place in the flowsheet file.
+
 ## 2026-12-24 — Claude — hand-over
 
 The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.

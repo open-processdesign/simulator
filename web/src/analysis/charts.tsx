@@ -40,7 +40,7 @@ export function XYChart({ title, xLabel, yLabel, lines, marks = [], xRange, yRan
   const lang = i18n.resolvedLanguage;
   const clip = useId();
   const [hover, setHover] = useState<number | null>(null);
-  const W = square ? 480 : 620, H = square ? 460 : 380, m = { l: 62, r: 16, t: 12, b: 44 };
+  const W = square ? 480 : 620, H = square ? 460 : 380;
   const all = lines.flatMap((l) => l.points);
   const span = (values: number[]): [number, number] => {
     const lo = Math.min(...values), hi = Math.max(...values), pad = (hi - lo || Math.abs(hi) || 1) * 0.06;
@@ -48,9 +48,12 @@ export function XYChart({ title, xLabel, yLabel, lines, marks = [], xRange, yRan
   };
   const [x0, x1] = xRange ?? span(all.map((p) => p[0]));
   const [y0, y1] = yRange ?? span(all.map((p) => p[1]));
+  const xt = niceTicks(x0, x1, 5), yt = niceTicks(y0, y1, 5);
+  // Long numbers, such as a pressure in Pa, need a wider margin than the 62 of the others.
+  const longest = Math.max(0, ...yt.map((v) => formatNumber(v, lang, decimals(yt)).length));
+  const m = { l: Math.max(62, 28 + 6.7 * longest), r: 16, t: 12, b: 44 };
   const sx = (v: number) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r);
   const sy = (v: number) => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
-  const xt = niceTicks(x0, x1, 5), yt = niceTicks(y0, y1, 5);
   const nearest = (l: Line, x: number) => l.points.reduce((a, b) => (Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a));
   const text = { fontSize: 11, fill: "var(--opd-text-muted)" };
   return (

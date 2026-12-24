@@ -1424,6 +1424,12 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - PR: agent/T286-T289-simultaneous-solver.
 - Next / blockers: open the unit models (rest of T286), first flash, mixer and heater, with derivatives from `autodiff.py`; take linked inputs and formulas into the system.
 
+## 2026-12-24 — Claude — runtime functions for the new engine modules
+
+- Done: `runtime.py` has a function for each new module without one: `sankey`, `exchanger_network`, `pareto`, `kinetic_regression`, `waste`, `emissions`, `sds_links`, `ghs`, `compatibility`, `packed_bed`, `fluidised_bed`, `trickle_bed`, `reactive_distillation`, `steam_network`, `optimise_steam_network`, `agitator` and `parallel` (each with `_json` at the end). An example request and answer for each is in `docs/engine-requests.md`.
+- Tests: `engine/tests/test_runtime_modules.py` sends every example, and an empty request, through JSON.
+- Next: the screens. The `target` of an issue names the module, not a unit. `pareto` can take long, since it solves the flowsheet up to `max_solutions` times (500 by default). `parallel` runs one case after another in the browser. GERG-2008, PRSV, the envelope lines and the solid-liquid equilibrium follow after their pull requests are merged.
+
 ## 2026-12-24 — Claude — T239
 
 - Done: live curves and the step reached in the Dynamic flowsheet tool; progress events from the engine through the worker (`partial` messages, D245).

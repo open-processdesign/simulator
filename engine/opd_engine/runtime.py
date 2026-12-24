@@ -661,3 +661,131 @@ def simultaneous(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]
 
 def simultaneous_json(doc_json: str, request_json: str) -> str:
     return json.dumps(simultaneous(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def exchanger_network_json(doc_json: str, request_json: str) -> str:
+    """Exchanger network with minimum utilities (see exchanger_network.py).
+
+    The streams come from ``streams`` of the request, or else from the solved
+    document. With ``network`` in the request, that network is checked instead.
+    """
+    from .exchanger_network import check_network, synthesise
+
+    request = json.loads(request_json)
+    network = request.pop("network", None)
+    if "streams" not in request:
+        request = {**(json.loads(doc_json) or {}), **request}
+    result = synthesise(request) if network is None else check_network(request, network)
+    return json.dumps(result, allow_nan=False)
+
+
+def sankey_json(doc_json: str, request_json: str) -> str:
+    """Mass or energy flows of a solved document as a Sankey graph (see sankey.py)."""
+    from .sankey import sankey
+
+    return json.dumps(sankey(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def pareto_json(doc_json: str, request_json: str) -> str:
+    """Pareto front of two or three goals (see pareto.py)."""
+    from .pareto import optimize_pareto
+
+    return json.dumps(optimize_pareto(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def kinetic_regression_json(request_json: str) -> str:
+    """Rate constants fitted to batch measurements (see kinetic_regression.py)."""
+    from .kinetic_regression import fit_kinetics
+
+    return json.dumps(fit_kinetics(json.loads(request_json)), allow_nan=False)
+
+
+def waste_json(doc_json: str, request_json: str) -> str:
+    """Waste outlets of a solved document (see waste.py)."""
+    from .waste import waste
+
+    return json.dumps(waste(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def emissions_json(doc_json: str, request_json: str) -> str:
+    """Yearly releases to air and water of a solved document (see emissions.py)."""
+    from .emissions import emissions
+
+    return json.dumps(emissions(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def sds_links_json(doc_json: str, request_json: str) -> str:
+    """Safety data sheet records of the components (see chemical_safety.py)."""
+    from .chemical_safety import sds_links
+
+    return json.dumps(sds_links(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def ghs_json(doc_json: str, request_json: str) -> str:
+    """GHS classification records of the components (see chemical_safety.py)."""
+    from .chemical_safety import ghs
+
+    return json.dumps(ghs(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def compatibility_json(doc_json: str, request_json: str) -> str:
+    """Chemical compatibility records and the pairs without one (see chemical_safety.py)."""
+    from .chemical_safety import compatibility
+
+    return json.dumps(compatibility(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def packed_bed_json(request_json: str) -> str:
+    """Packed bed reactor (see packed_bed.py)."""
+    from .packed_bed import packed_bed
+
+    return json.dumps(packed_bed(json.loads(request_json)), allow_nan=False)
+
+
+def fluidised_bed_json(request_json: str) -> str:
+    """Fluidised bed reactor (see fluidised_bed.py)."""
+    from .fluidised_bed import fluidised_bed
+
+    return json.dumps(fluidised_bed(json.loads(request_json)), allow_nan=False)
+
+
+def trickle_bed_json(request_json: str) -> str:
+    """Trickle bed reactor (see trickle_bed.py)."""
+    from .trickle_bed import trickle_bed
+
+    return json.dumps(trickle_bed(json.loads(request_json)), allow_nan=False)
+
+
+def reactive_distillation_json(request_json: str) -> str:
+    """Reactive distillation column (see reactive_distillation.py)."""
+    from .reactive_distillation import reactive_distillation
+
+    return json.dumps(reactive_distillation(json.loads(request_json)), allow_nan=False)
+
+
+def steam_network_json(request_json: str) -> str:
+    """Balances of a steam network (see steam_network.py)."""
+    from .steam_network import steam_network
+
+    return json.dumps(steam_network(json.loads(request_json)), allow_nan=False)
+
+
+def optimise_steam_network_json(request_json: str) -> str:
+    """Cheapest operation of a steam network (see steam_network.py)."""
+    from .steam_network import optimise_steam_network
+
+    return json.dumps(optimise_steam_network(json.loads(request_json)), allow_nan=False)
+
+
+def agitator_json(request_json: str) -> str:
+    """Power and motor size of an agitator (see agitator.py)."""
+    from .agitator import agitator
+
+    return json.dumps(agitator(json.loads(request_json)), allow_nan=False)
+
+
+def parallel_json(request_json: str) -> str:
+    """Independent cases, in several processes where the system has them (see parallel.py)."""
+    from .parallel import run_parallel
+
+    return json.dumps(run_parallel(json.loads(request_json)), allow_nan=False)

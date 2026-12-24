@@ -28,6 +28,7 @@ Applies to Claude, ChatGPT and any other agent working on this repo. Humans deci
 
 ## 5. Quality bar
 - Every code change ships with tests; run them before opening the PR.
+- For anything the engine calculates, follow `.claude/skills/add-calculation/SKILL.md` and `validate-calculation/SKILL.md`; for changes to how flowsheets solve, `stress-flowsheet/SKILL.md`. Agents that do not load skills by themselves read these files.
 - **Numbers come from the engine, never from a language model.** No hard-coded "plausible" results.
 - Internal units: SI (K, Pa, mol/s, J/mol). Convert only at the UI edge.
 - Never put engine-specific objects in the OPD format, the API or the UI. Only the adapter talks to an engine.

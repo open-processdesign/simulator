@@ -16,8 +16,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev,reference]"
       - run: pytest -q
-      # The checks agents use before they merge (D220).
-      - run: pytest -q ../.claude/skills/ship-to-site
+      # The scripts agents use to check a calculation (D260) and before they merge (D220).
+      - run: pytest -q ../.claude/skills
       # Validation Center (T315): the limits are enforced by the tests above; this publishes the errors.
       - name: Benchmark summary
         if: ${{ !cancelled() }}

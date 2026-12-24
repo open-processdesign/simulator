@@ -136,3 +136,31 @@ def stage_height(row: dict[str, Any], pair: tuple[dict[str, Any], dict[str, Any]
     ratio = math.log(stripping) / (stripping - 1) if abs(stripping - 1) > 1e-9 else 1.0
     return {"wetted_share": wetted / area, "gas_height": h_g, "liquid_height": h_l, "stripping_factor": stripping,
             "overall_height": overall, "hetp": overall * ratio}
+
+
+def structured(liquid: float, vapor: float, rho_l: float, mu_l: float, d_l: float, rho_v: float, mu_v: float, d_v: float,
+               height: float, base: float, angle: float, voidage: float, area: float, wetted: float | None = None) -> tuple[float, float, float]:
+    """(wetted area in m²/m³, k_L and k_V in m/s) of a corrugated packing, for mass fluxes in kg/(m²·s): Bravo, Rocha and Fair,
+    Hydrocarb. Process. 64(1) (1985) 91, as printed in Chem. Engineering 5(3) (2021) 43 (open access).
+
+    Corrugations of `height` and `base` (m) at `angle` (rad) to the horizontal. `wetted` is the wetted share of `area`; without it, the
+    equation of Rocha, Bravo and Fair for gauze, 1 − 1.203 Fr^0.111."""
+    side = math.hypot(base / 2, height)
+    equivalent = base * height * (1 / (base + 2 * side) + 1 / (2 * side))
+    flow = liquid * base * height / (4 * side + base)  # kg/s per metre of wetted perimeter
+    film = 1.5 * flow / rho_l * (rho_l**2 * _G / (3 * mu_l * flow)) ** (1 / 3)
+    gas = vapor / (rho_v * voidage * math.sin(angle))
+    share = 1 - 1.203 * ((liquid / rho_l) ** 2 / (side * _G)) ** 0.111 if wetted is None else wetted
+    k_v = 0.0338 * d_v / equivalent * (equivalent * rho_v * (gas + film) / mu_v) ** 0.8 * (mu_v / (rho_v * d_v)) ** (1 / 3)
+    return max(share, 0.0) * area, 2 * math.sqrt(d_l * film / (math.pi * side)), k_v
+
+
+def sieve_tray(velocity: float, liquid: float, width: float, length: float, weir: float, rho_v: float, mu_v: float, d_v: float, d_l: float) -> tuple[float, float]:
+    """Transfer units (N_G, N_L) of a sieve tray: AIChE Bubble-Tray Design Manual (1958) in the SI form of Treybal, *Mass-Transfer
+    Operations*, 3rd ed. (1980), eqs. 6.38 and 6.61 to 6.64.
+
+    `velocity`: vapour over the active area, m/s; `liquid`: m³/s over a tray of the average `width` and the path `length`."""
+    load, rate = velocity * math.sqrt(rho_v), liquid / width
+    held = 6.10e-3 + 0.725 * weir - 0.238 * weir * load + 1.225 * rate
+    gas = (0.776 + 4.57 * weir - 0.238 * load + 104.6 * rate) / math.sqrt(mu_v / (rho_v * d_v))
+    return gas, 40000 * math.sqrt(d_l) * (0.213 * load + 0.15) * held * length / rate

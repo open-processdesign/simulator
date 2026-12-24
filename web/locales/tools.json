@@ -897,6 +897,7 @@
     "stage_column_limited": ["The product rate is not below the feed of {{feed}} mol/s, so 95 % of the feed was used.", "Ürün debisi {{feed}} mol/s olan beslemeden küçük değil; beslemenin %95'i kullanıldı."],
     "stage_column_duty_sign": ["With these values the condenser heats or the reboiler cools. Change the reflux ratio, the boil-up or the feeds.", "Bu değerlerle yoğuşturucu ısıtıyor ya da kaynatıcı soğutuyor. Geri akış oranını, buhar oranını ya da beslemeleri değiştirin."],
     "stage_column_dry": ["Stage {{stage}} runs dry: only one phase leaves it. Raise the reflux or the boil-up, or change the feeds.", "{{stage}}. kademe kuruyor: yalnızca tek faz çıkıyor. Geri akışı ya da buhar oranını artırın veya beslemeleri değiştirin."],
+    "rate_transfer_range": ["Stage {{stage}}: the mass transfer equations give no value at this load. Change the diameter so that the column works between weeping and flooding.", "{{stage}}. kademe: bu yükte kütle aktarımı denklemleri değer vermiyor. Çapı, kolon akıtma ile taşma arasında çalışacak biçimde değiştirin."],
     "stage_column_flooded": ["Stage {{stage}} floods, so its pressure drop cannot be calculated. Use a larger diameter.", "{{stage}}. kademe taşıyor, basınç düşümü hesaplanamıyor. Daha büyük çap kullanın."],
     "hydrate_stable": ["Hydrate is stable here: a wet methane line can plug at this temperature and pressure.", "Hidrat burada kararlıdır: ıslak bir metan hattı bu sıcaklık ve basınçta tıkanabilir."],
     "hydrate_free": ["No hydrate of pure methane at this temperature and pressure.", "Bu sıcaklık ve basınçta saf metan hidratı oluşmaz."],
@@ -1100,6 +1101,12 @@
       "stage_packing_height": ["Packing height per stage", "Kademe başına dolgu yüksekliği"],
       "packing_area": ["Packing surface", "Dolgu yüzeyi"],
       "packing_c1": ["Packing constant C1", "Dolgu sabiti C1"],
+      "packing_size": ["Nominal packing size", "Dolgu anma boyutu"],
+      "critical_tension": ["Critical surface tension of the material", "Malzemenin kritik yüzey gerilimi"],
+      "wetted_share": ["Wetted share of the packing", "Dolgunun ıslanan payı"],
+      "corrugation_height": ["Corrugation height", "Oluk yüksekliği"],
+      "corrugation_base": ["Corrugation base", "Oluk tabanı"],
+      "corrugation_angle": ["Corrugation angle to the horizontal (rad)", "Olukların yatayla açısı (rad)"],
       "packing_c2": ["Packing constant C2", "Dolgu sabiti C2"],
       "packing_c3": ["Packing constant C3", "Dolgu sabiti C3"],
       "first_reactive_stage": ["First reactive stage", "İlk tepkimeli kademe"],
@@ -1447,6 +1454,7 @@
   },
   "units": {
     "stage_column": ["Column, general (stages)", "Genel kolon (kademeli)"],
+    "rate_based_column": ["Column, rate-based", "Hız esaslı kolon"],
     "reactive_column": ["Reactive distillation", "Reaktif damıtma"],
     "fired_heater": ["Fired heater", "Yakıtlı fırın"],
     "multistream_exchanger": ["Multistream exchanger", "Çok akımlı ısı değiştirici"],
@@ -1478,6 +1486,7 @@
     "stage_column": {
       "trays": ["Trays", "Tepsili"]
     },
+    "rate_based_column": { "trays": ["Trays or packing", "Tepsili ya da dolgulu"] },
     "reactive_column": {
       "trays": ["Trays with reaction", "Tepkimeli tepsiler"]
     },
@@ -1567,6 +1576,14 @@
     "reboiler_none": ["None", "Yok"],
     "reboiler_kettle": ["Kettle", "Kazan tipi"],
     "pressure_profile": ["Pressure along the column", "Kolon boyunca basınç"],
+    "pressure_profile_calculated": ["From the trays or packing", "Tepsi ya da dolgudan"],
+    "temperature_liquid": ["Liquid", "Sıvı"],
+    "temperature_vapor": ["Vapour", "Buhar"],
+    "temperature_interface": ["Interface", "Ara yüzey"],
+    "internals": ["Inside the column", "Kolon içi"],
+    "internals_trays": ["Sieve trays", "Elek tepsiler"],
+    "internals_random": ["Random packing", "Rastgele dolgu"],
+    "internals_structured": ["Structured packing", "Yapılı dolgu"],
     "pressure_profile_given": ["Given drop per stage", "Kademe başına verilen düşüm"],
     "pressure_profile_trays": ["From sieve trays", "Elek tepsilerden"],
     "pressure_profile_packing": ["From packing", "Dolgudan"],
@@ -1584,6 +1601,7 @@
     "arrangement_backward": ["Backward (to the last effect)", "Geri (son etkiye)"],
     "help": {
       "stage_column": ["Stage 1 is the top. Without condenser and reboiler this is an absorber or stripper: gas to the last stage, liquid to stage 1. Add a reboiler for a reboiled absorber, a condenser for a refluxed stripper, both for distillation. Give one value for every exchanger. Without temperatures the stages are adiabatic.", "1. kademe en üsttedir. Yoğuşturucu ve kaynatıcı yoksa absorber ya da sıyırıcıdır: gaz son kademeye, sıvı 1. kademeye girer. Kaynatıcı eklerseniz kaynatıcılı absorber, yoğuşturucu eklerseniz geri akışlı sıyırıcı, ikisiyle damıtma olur. Her biri için bir değer verin. Sıcaklık verilmezse kademeler adyabatiktir."],
+      "rate_based_column": ["Trays and slices of packing count as stages, from the top; condenser and reboiler are stages too. Vapour and liquid have their own temperatures, and film coefficients decide the separation, so no efficiency or HETP is needed. For packing the height is the number of slices times their height; check that lower slices change little. Without a wetted share, structured packing uses the equation for metal gauze.", "Tepsiler ve dolgu dilimleri yukarıdan aşağı kademe sayılır; yoğuşturucu ve kaynatıcı da birer kademedir. Buhar ve sıvının sıcaklıkları ayrıdır, ayırmayı film katsayıları belirler; verim ya da HETP gerekmez. Dolguda yükseklik, dilim sayısı ile dilim yüksekliğinin çarpımıdır; daha ince dilimlerin sonucu az değiştirdiğine bakın. Islanan pay verilmezse yapılı dolgu, metal tel örgü denklemini kullanır."],
       "reactive_column": ["Rates are per volume of liquid, with concentrations in mol/m³. The condenser is stage 1. For chemical equilibrium enter the reverse reaction and a large holdup.", "Hızlar sıvı hacmi başına, derişimler mol/m³ cinsindendir. Yoğuşturucu 1. kademedir. Kimyasal denge için ters tepkimeyi ve büyük bir sıvı tutulması girin."],
       "fired_heater": ["Empty fields: 15 % excess air, 200 °C stack, air at 25 °C, 2 % casing loss.", "Boş alanlar: %15 hava fazlalığı, 200 °C baca, 25 °C hava, %2 gövde kaybı."],
       "multistream_exchanger": ["Leave exactly one outlet temperature empty; the energy balance gives it. With a target, leave two empty.", "Tam olarak bir çıkış sıcaklığını boş bırakın; onu enerji denkliği verir. Hedef seçilirse ikisini boş bırakın."],
@@ -1663,6 +1681,11 @@
   "hints": {
     "units": {
       "stage_column": {"define": ["Vapour and liquid pass each other on equilibrium stages; absorber, stripper and distillation are the same equations with other ends.", "Buhar ve sıvı denge kademelerinde karşılaşır; absorber, sıyırıcı ve damıtma, uçları farklı aynı denklemlerdir."], "ranges": [["Murphree efficiency of real trays: about 0.5 to 0.8", "Gerçek tepsilerde Murphree verimi: yaklaşık 0,5 ile 0,8"]], "mistakes": [["Assuming one temperature: absorption heats the liquid and lowers the recovery", "Tek sıcaklık varsaymak: soğurma sıvıyı ısıtır ve geri kazanımı düşürür"]]},
+      "rate_based_column": {
+        "define": ["Heat and mass cross two films between vapour and liquid; only the interface is in equilibrium.", "Isı ve kütle buhar ile sıvı arasındaki iki filmden geçer; yalnızca ara yüzey dengededir."],
+        "ranges": [["Slices of packing: 0.1 to 0.3 m", "Dolgu dilimleri: 0,1 ile 0,3 m"]],
+        "mistakes": [["Reading the trays as ideal stages: these are real trays", "Tepsileri ideal kademe sanmak: bunlar gerçek tepsilerdir"]]
+      },
       "reactive_column": {"define": ["Reaction and distillation in one column: removing a product shifts the equilibrium.", "Tepkime ve damıtma tek kolonda: bir ürünün uzaklaşması dengeyi kaydırır."], "ranges": [["The boiling range must fit the temperature the reaction needs", "Kaynama aralığı tepkimenin istediği sıcaklığa uymalı"]], "mistakes": [["More reflux is not always better: it can wash the product back into the reaction zone", "Daha çok geri akış her zaman iyi değildir: ürünü tepkime bölgesine geri yıkayabilir"]]},
       "fired_heater": {
         "define": ["Give the outlet temperature or the duty. The unit finds the fuel, the air and the flue gas; they are not streams of the flowsheet.", "Çıkış sıcaklığını ya da ısı yükünü verin. Ünite yakıtı, havayı ve baca gazını hesaplar; bunlar akış şemasında akım değildir."],

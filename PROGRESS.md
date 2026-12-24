@@ -2182,3 +2182,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: relief lines refuse steam that would be wet behind the device.
 - done: T769, T808, T848 and T849 closed with the measurements of T529 to T532 (25 of 29 cases linked, the others have a reason).
 - blocked: T796 waits for T421 (condensation and two-phase friction between plates). It is the only open row of T734 to T849.
+
+## 2026-12-24 · T1260, T1261, T1270 · Claude (Duet, thread D, interim shift)
+- done: liquid enthalpy of the activity-coefficient packages from liquid data (`adapters/liquid_enthalpy.py`); GERG-2008 names liquid water a liquid and skips roots between the phases; an equation of state with the enthalpy of another method recognises a superheated vapour; P–S flashes of mixtures have a second way when `thermo` fails.
+- results that change: heating and cooling of liquids with activity models, see D660.
+- checked: reference equations of state, IF97, calorimetry in the NIST WebBook; `docs/VALIDATION.md`, one new case in the Validation Center.
+- known limits: ideal-gas vapour under pressure; pairs of acids in the vapour; PR and SRK with liquid water (named in the app).
+- next: T371, T374 to T376.

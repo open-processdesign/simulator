@@ -28,7 +28,7 @@ UnitType = Literal[
     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column",
     "distillation_column", "cstr", "pfr", "equilibrium_reactor", "expander",
     "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor", "component_splitter", "yield_reactor",
-    "absorber", "stripper", "liquid_liquid_extractor",
+    "absorber", "stripper", "liquid_liquid_extractor", "filter",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]
 
@@ -178,12 +178,33 @@ class Port(_Strict):
     port: str
 
 
+class ParticleSize(_Strict):
+    size: FiniteFloat = Field(gt=0)
+    passing: Fraction
+
+
+class SolidFlow(_Strict):
+    mass_flow: FiniteFloat = Field(ge=0)
+    density: FiniteFloat | None = Field(default=None, gt=0)
+    specific_heat: FiniteFloat | None = Field(default=None, gt=0)
+    psd: list[ParticleSize] | None = Field(default=None, min_length=1)
+
+    @model_validator(mode="after")
+    def ordered_distribution(self):
+        if self.psd and (self.psd[-1].passing != 1 or any(
+            a.size >= b.size or a.passing > b.passing for a, b in zip(self.psd, self.psd[1:])
+        )):
+            raise ValueError("PSD sizes must increase and cumulative fractions must rise to one")
+        return self
+
+
 class StreamState(_Strict):
     temperature: Quantity | None = None
     pressure: Quantity | None = None
     molar_flow: Quantity | None = None
     vapor_fraction: Quantity | None = None
     mole_fractions: dict[str, Fraction] | None = None
+    solids: dict[Id, SolidFlow] | None = None
 
 
 class StreamResult(StreamState):
@@ -347,6 +368,7 @@ class Trace(_Strict):
 class Balance(_Strict):
     overall: dict[str, Quantity]
     components: dict[str, dict[str, Quantity]]
+    solid_components: dict[str, dict[str, Quantity]] | None = None
     units: dict[str, dict[str, Quantity]]
 
 
@@ -461,6 +483,10 @@ def check_references(doc: Flowsheet) -> list[Issue]:
         for end in (s.from_, s.to):
             if end.unit not in unit_ids:
                 err("unknown_unit", "stream", s.id, unit=end.unit)
+        source = doc.unit(s.from_.unit)
+        if source and source.type != "feed" and s.state and s.state.solids:
+            if any(solid.mass_flow > 0 for solid in s.state.solids.values()):
+                err("invalid_option", "stream", s.id, target=s.id, option="solids on a non-feed stream")
         fractions = s.state.mole_fractions if s.state else None
         if fractions:
             unknown = sorted(set(fractions) - comp_ids)

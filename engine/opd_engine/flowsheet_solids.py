@@ -1,0 +1,156 @@
+"""Inert solids carried beside a fluid stream (T159B2).
+
+Mass and sensible-energy balances follow Felder & Rousseau, Elementary
+Principles of Chemical Processes. Solids share the carrier temperature. Constant
+specific heat, additive particle volume, no solid pressure enthalpy, reaction,
+dissolution or particle growth. Pump hydraulics use carrier volume only.
+A PSD is a step CDF, mixed on a mass basis at the union of sizes.
+
+The isothermal, isobaric filter partitions a single-liquid carrier. Recovery
+applies to every particle size and solid species. Cake liquid is specified as
+a fraction of entering liquid. Dry cake is recovered solid mass, the same
+balance as in solids.py. Ruth sizing needs separate cycle and resistance data.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Any
+
+from .adapter import Issue, Severity, Target
+from .adapters.recycle import Edge, solve_plan
+
+FRACTIONS = ("solids_recovery", "cake_liquid_fraction")
+CARRIERS = {"mixer", "splitter", "valve", "pump", "heater", "filter", "product"}
+
+
+class SolidsError(ValueError):
+    def __init__(self, uid: str, detail: str):
+        super().__init__(detail)
+        self.issue = Issue(Severity.ERROR, "calculation_failed", "issues.calculation_failed",
+                           Target("unit", uid), {"target": uid, "detail": detail})
+
+
+def _filter_issues(unit: Any, ins: dict, outs: dict) -> list[Issue]:
+    issues = []
+
+    def add(code, **params):
+        issues.append(Issue(Severity.ERROR, code, f"issues.{code}", Target("unit", unit.id),
+                            {"target": unit.id, **params}))
+
+    for connected, expected in ((ins, {"in"}), (outs, {"filtrate", "cake"})):
+        for port in sorted(expected - connected.keys()):
+            add("unconnected_port", port=port)
+        for port in sorted(connected.keys() - expected):
+            add("unknown_port", port=port, type=unit.type)
+    for name in sorted(unit.specs.keys() - set(FRACTIONS)):
+        add("unknown_spec", spec=name)
+    for name in FRACTIONS:
+        q = unit.specs.get(name)
+        if q is None:
+            add("missing_spec", spec=name)
+        elif q.unit != "1":
+            add("non_si_unit", spec=name, unit=q.unit, expected="1")
+        elif not math.isfinite(q.value) or not 0 <= q.value <= 1:
+            add("out_of_range", spec=name, min=0, max=1)
+    return issues
+
+
+def _mix(parts: list[dict]) -> dict:
+    if len(parts) == 1:
+        return parts[0]
+    grouped: dict[str, list[dict]] = {}
+    for part in parts:
+        for cid, solid in part.items():
+            grouped.setdefault(cid, []).append(solid)
+    mixed = {}
+    for cid, solids in grouped.items():
+        if len(solids) == 1:
+            mixed[cid] = solids[0]
+            continue
+        mass = math.fsum(s["mass_flow"] for s in solids)
+        fractions = [s["mass_flow"] / mass for s in solids]
+        entry = {"mass_flow": mass}
+        if all("specific_heat" in s for s in solids):
+            entry["specific_heat"] = math.fsum(x * s["specific_heat"] for x, s in zip(fractions, solids))
+        if all("density" in s for s in solids):
+            entry["density"] = 1 / math.fsum(x / s["density"] for x, s in zip(fractions, solids))
+        if all("psd" in s for s in solids):
+            sizes = sorted({p["size"] for s in solids for p in s["psd"]})
+            entry["psd"] = [
+                {"size": size, "passing": min(1.0, math.fsum(
+                    x * max((p["passing"] for p in s["psd"] if p["size"] <= size), default=0.0)
+                    for x, s in zip(fractions, solids)))}
+                for size in sizes
+            ]
+            entry["psd"][-1]["passing"] = 1.0
+        mixed[cid] = entry
+    return mixed
+
+
+def _route(fs: Any, ins: dict, outs: dict, custom: frozenset[str] = frozenset()) -> dict:
+    """Calculate solid mass flows before either fluid solver runs."""
+    flows = {
+        s.id: {cid: solid.model_dump(exclude_none=True) for cid, solid in s.state.solids.items()
+               if solid.mass_flow > 0}
+        for s in fs.streams if s.state and s.state.solids and fs.unit(s.from_.unit).type == "feed"
+    }
+    flows = {sid: part for sid, part in flows.items() if part}
+    if not flows:
+        return {}
+    edges = [Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]
+    for block in solve_plan([u.id for u in fs.units], edges):
+        if block.is_loop and any(sid in flows for uid in block.units for sid in ins.get(uid, {}).values()):
+            raise SolidsError(block.units[0], "A recycle receiving solids requires a solid-phase tear balance.")
+        for uid in block.units:
+            incoming = [flows[sid] for sid in ins.get(uid, {}).values() if sid in flows]
+            if uid in custom and (incoming or any(sid in flows for sid in outs.get(uid, {}).values())):
+                raise SolidsError(uid, "This custom unit cannot carry solids.")
+            if not incoming:
+                continue
+            unit = fs.unit(uid)
+            if unit.type not in CARRIERS:
+                raise SolidsError(uid, "This unit cannot carry solids.")
+            if unit.type == "product":
+                continue
+            ports = outs.get(uid, {})
+            try:
+                mixed = _mix(incoming)
+                if unit.type == "splitter":
+                    fractions = {p: unit.specs[f"split_{p}"].value for p in ports if f"split_{p}" in unit.specs}
+                    rest = next(p for p in ports if p not in fractions)
+                    fractions[rest] = max(0.0, 1.0 - sum(fractions.values()))
+                elif unit.type == "filter":
+                    recovery = unit.specs["solids_recovery"].value
+                    fractions = {"cake": recovery, "filtrate": 1.0 - recovery}
+                else:
+                    fractions = {"out": 1.0}
+                if any(not 0 <= f <= 1 for f in fractions.values()) or abs(sum(fractions.values()) - 1) > 1e-12:
+                    raise SolidsError(uid, "The split fractions do not conserve solid mass.")
+                for port, fraction in fractions.items():
+                    part = {cid: {**s, "mass_flow": s["mass_flow"] * fraction} for cid, s in mixed.items()
+                            if s["mass_flow"] * fraction > 0}
+                    if part:
+                        flows[ports[port]] = part
+            except (ArithmeticError, KeyError, StopIteration) as exc:
+                raise SolidsError(uid, "Could not calculate finite solid flows and properties.") from exc
+    return flows
+
+
+def _heat_capacity(part: dict, uid: str) -> float:
+    if any("specific_heat" not in s for s in part.values()):
+        raise SolidsError(uid, "Positive solid flows need specific heat for a temperature change.")
+    try:
+        rate = math.fsum(s["mass_flow"] * s["specific_heat"] for s in part.values())
+    except OverflowError:
+        rate = math.inf
+    if not math.isfinite(rate):
+        raise SolidsError(uid, "Solid heat-capacity flow is outside the finite numeric range.")
+    return rate
+
+
+def _sensible_change(part: dict, uid: str, delta_t: float) -> float:
+    change = _heat_capacity(part, uid) * delta_t if delta_t else 0.0
+    if not math.isfinite(change):
+        raise SolidsError(uid, "Solid sensible heat is outside the finite numeric range.")
+    return change

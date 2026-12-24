@@ -819,6 +819,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Linked inputs, formulas and plant totals are refused for now.
 - The unit models stay closed, so this is not the full equation-oriented solver of T286.
 
+**D310 · 2026-12-24 · Inert solids alongside the carrier fluid (T159B2).**
+- Feed input is `state.solids` and output is `results.streams[id].solids`. Solid IDs are independent of the fluid component list, so a solid needs no fake fluid-property record. Bare SI values keep the block compact: mass flow in kg/s, density in kg/m3, specific heat in J/(kg K), and an optional PSD of increasing sizes in m with cumulative mass fractions ending at one. Zero flows are omitted from results.
+- Transport runs alongside the fluid solve. Mixing uses mass-weighted heat capacities, additive specific volumes and mass-weighted step CDFs. If a contribution lacks a property, the mixed property is unknown. Splitters preserve composition of the solids and use the fluid split fractions.
+- Solids share the carrier temperature. Specific heat is needed when their temperature changes. The reference solver uses fluid enthalpy flashes to close the coupled sensible energy balance. DWSIM specified-outlet heaters report the slurry duty. DWSIM units that would require a revised fluid solution produce a unit issue. Pump hydraulics use carrier volume and omit solid pressure enthalpy. Existing heater specs also describe cooling. Cyclic blocks receiving solids and units without a solid transport model produce an error.
+- The filter uses separate solid and liquid splits at inlet temperature and pressure. Recovery applies to each solid size and species. Cake liquid is a fraction of inlet liquid flow. The recovered dry mass uses the same cake balance as the Analysis filter. Ruth sizing needs cycle and resistance data outside this flowsheet unit's specs.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D187 · 2026-12-24 · Pressure basis and row identity (T284).** Schedule design pressure uses absolute Pa for direct comparison with the solved stream pressure. A node and part identify one selection, with later entries for that pair flagged as duplicates.
 
 **D191 · 2026-12-24 · Sherwood correlation applicability (T310).**

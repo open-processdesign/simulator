@@ -32,6 +32,8 @@ CORRECTED: dict[str, str] = {
 TRANSPORT: dict[str, frozenset[str]] = {
     name: frozenset({"density", "volumetric_flow", "viscosity"})
     for name in ("2026-12-24/cumene-unit-800-validation.opd.json", "2026-12-24/hda-chemcad-validation.opd.json")}
+TRANSPORT |= {f"2026-12-24-2/{name}.opd.json": frozenset({"viscosity"})  # D432: viscosity of liquids and their mixtures from measurements
+              for name in ("dme-unit-200-validation", "ethanol-extractive-distillation", "methanol-water-column-nrtl", "mtbe-liquid-equilibrium")}
 
 #: Results kept with the last digits of an older flash: `thermo` stops when the fugacities agree within about 1e-6, the engine now goes on to 1e-13 (D452).
 #: The vapour fractions there differ by less than 1e-7, which is more than 1e-6 of a small one.

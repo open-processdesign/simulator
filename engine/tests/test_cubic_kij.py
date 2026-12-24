@@ -49,7 +49,8 @@ def test_wrong_database_entry_is_replaced():
 def test_database_comes_before_the_estimate():
     assert cubic_kij.kij("PR", CH4, CO2)[1:] == ("database", "ChemSep")
     assert cubic_kij.kij("SRK", CH4, CO2)[1:] == ("database", "ChemSep, PR → SRK")
-    assert cubic_kij.kij("PR", BENZENE, TOLUENE).source == "estimated"
+    assert cubic_kij.kij("PR", BENZENE, TOLUENE).reference.startswith("NIST ThermoML, 333–391 K")
+    assert cubic_kij.kij("PR", BENZENE, "106-97-8").source == "estimated"
     assert cubic_kij.kij("PR", TOLUENE, BENZENE) == cubic_kij.kij("PR", BENZENE, TOLUENE)
 
 

@@ -5,7 +5,8 @@ The tables are in `data/saft.py`, the equations in `association_eos.py`.
 - PC-SAFT needs fitted parameters of every component; a component without them is an error.
 - CPA takes the substances that bond with themselves from its table. All others are Soave–Redlich–Kwong
   with their critical constants, and pairs of these use the SRK interaction parameters.
-- For water with a substance that has no parameter of its own, k_ij follows from Henry's constant at
+- Pairs without a published value take a k_ij fitted to measurements (`vle_data`, T367).
+- For water with a substance that still has no parameter, k_ij follows from Henry's constant at
   25 °C, so its behaviour at high dilution in water is right at that temperature.
 - In CPA ethers, ketones, esters, nitriles and the like accept hydrogen bonds of water, with half of its
   bonding energy (modified CR-1 rule of Folas et al., Ind. Eng. Chem. Res. 45 (2006) 1527) and one bonding
@@ -21,7 +22,7 @@ from typing import Any
 import numpy as np
 
 from ..data import saft as data
-from . import cubic_kij, henry
+from . import cubic_kij, henry, vle_data
 from .association_eos import Cpa, HelmholtzPhase, PcSaft
 
 from .bwrs import BWRS
@@ -87,6 +88,11 @@ def _table(package: str) -> dict[frozenset[str], list[float]]:
 @lru_cache(maxsize=256)
 def interaction(package: str, cas_i: str, cas_j: str) -> Found | None:
     """k_ij of a pair, or None where nothing is known (the engine then uses 0)."""
+    measured = vle_data.kij(package, cas_i, cas_j) if package in PACKAGES else None
+    return (measured[0], "database", measured[1]) if measured else _without_measurements(package, cas_i, cas_j)
+
+
+def _without_measurements(package: str, cas_i: str, cas_j: str) -> Found | None:
     if package in CORRESPONDING_STATES or package in ("GERG2008", "PSRK"):
         return None
     row = _table(package).get(frozenset((cas_i, cas_j)))

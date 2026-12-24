@@ -354,7 +354,7 @@ def _transfers(
         work[uid] = loads.get("power", 0.0) * (-1 if u.type == "expander" else 1)
         # The adiabatic flash solver can report a small numerical duty residual.
         spec = u.specs.get("duty")
-        if (u.type == "flash" and spec is not None and spec.value == 0
+        if (u.type in ("flash", "three_phase_flash") and spec is not None and spec.value == 0
                 and abs(loads.get("duty", 0)) <= _NEGLIGIBLE):
             loads.pop("duty", None)
         if loads.get("intercooling_duty", 0) < 0:

@@ -92,12 +92,14 @@ def test_viscosity_of_a_thin_gas_mixture_follows_wilke():
 
 
 def test_liquid_mixture_under_pressure():
-    """Toluene and heptane: denser and more viscous at 500 bar, between the pure liquids, ln μ linear in the mole fractions."""
+    """Toluene and heptane: denser and more viscous at 500 bar, between the pure liquids, ln μ linear in the mole fractions but for the term
+    fitted to the pair (D432), which takes 5 % off."""
     th = thermo_of("PR", "toluene", "n-heptane")
     mu = th.props.ViscosityLiquidMixture
     for P in (1e5, 5e7):
         ends = [mu.mixture_property(300.0, P, z, z) for z in ([1.0, 0.0], [0.0, 1.0])]
-        assert mu.mixture_property(300.0, P, [0.25, 0.75], [0.25, 0.75]) == pytest.approx(ends[0] ** 0.25 * ends[1] ** 0.75, rel=1e-9)
+        assert mu.base.mixture_property(300.0, P, [0.25, 0.75], [0.25, 0.75]) == pytest.approx(ends[0] ** 0.25 * ends[1] ** 0.75, rel=1e-9)
+        assert 0.93 < mu.mixture_property(300.0, P, [0.25, 0.75], weights(th, [0.25, 0.75])) / (ends[0] ** 0.25 * ends[1] ** 0.75) < 0.97
     zs = [0.5, 0.5]
     assert mu.mixture_property(300.0, 5e7, zs, zs) > 1.3 * mu.mixture_property(300.0, 1e5, zs, zs)
     low, high = th.liquid_volume(zs, 300.0, 1e5), th.liquid_volume(zs, 300.0, 5e7)
@@ -167,12 +169,14 @@ def test_a_liquid_above_the_critical_temperature_of_one_component_has_no_jump():
 
 
 def test_hydrocarbons_follow_winterfeld_scriven_and_davis():
-    """σ^½ averaged with the volumes of the pure liquids: (Σ x V √σ / Σ x V)²."""
+    """σ^½ averaged with the volumes of the pure liquids: (Σ x V √σ / Σ x V)². The terms fitted to the pairs (D432) change it by up to 3 %."""
     th = thermo_of("PR", "benzene", "toluene", "n-heptane")
     for zs in ([0.5, 0.5, 0.0], [0.2, 0.3, 0.5]):
         s, V = ([p.T_dependent_property(300.0) for p in row] for row in (th.props.SurfaceTensions, th.props.VolumeLiquids))
         expected = (sum(z * v * math.sqrt(a) for z, v, a in zip(zs, V, s)) / sum(z * v for z, v in zip(zs, V))) ** 2
-        assert th.props.SurfaceTensionMixture.mixture_property(300.0, 1e5, zs, weights(th, zs)) == pytest.approx(expected, rel=2e-3)
+        model = th.props.SurfaceTensionMixture
+        assert model.base.mixture_property(300.0, 1e5, zs, weights(th, zs)) == pytest.approx(expected, rel=2e-3)
+        assert model.mixture_property(300.0, 1e5, zs, weights(th, zs)) == pytest.approx(expected, rel=0.03)
 
 
 def test_surface_tension_falls_with_temperature():
@@ -192,12 +196,12 @@ def test_tamura_solves_its_equation():
     assert math.log10(psi**q / (1 - psi)) == pytest.approx(right, abs=1e-6)
 
 
-def test_glycol_in_water_keeps_the_ordinary_rule():
-    """Two OH groups: Tamura's equation has no q for it, so the rule of the hydrocarbons is used; a known gap, not an error."""
+def test_glycol_in_water_follows_its_measurements():
+    """Two OH groups: Tamura's equation has no q for it, so the rule of the hydrocarbons is used, with a term fitted to the pair (D432)."""
     th = thermo_of("NRTL", "glycol", "water")
     model = th.props.SurfaceTensionMixture
     zs = [0.3, 0.7]
-    assert model.mixture_property(300.0, 1e5, zs, weights(th, zs)) == model.base.mixture_property(300.0, 1e5, zs, weights(th, zs))
+    assert 0.94 < model.mixture_property(300.0, 1e5, zs, weights(th, zs)) / model.base.mixture_property(300.0, 1e5, zs, weights(th, zs)) < 0.97
 
 
 # ------------------------------------------------------------------ diffusion records (T625)
@@ -214,7 +218,7 @@ POWER = {"7440-37-1": (1.72, 0.03), "7439-90-9": (1.71, 0.06), "7727-37-9": (1.6
 
 @pytest.mark.parametrize("cas", TABLE)
 def test_records_are_those_of_the_table(cas):
-    rows = diffusion_data({"a": cas, "b": HELIUM})["records"]
+    rows = diffusion_data({"a": cas, "b": HELIUM, "solvent": HELIUM})["records"]
     assert [(r["temperature"], r["published"]["value"], r["uncertainty"]["value"]) for r in rows] == TABLE[cas]
     assert all(r["coefficient_m2_s"] == pytest.approx(r["published"]["value"] / 1e4) and r["uncertainty"]["confidence_level"] == 0.9 for r in rows)
 
@@ -246,7 +250,7 @@ def test_equations_against_the_records(cas):
 
 def test_a_pair_without_measurements_names_those_that_have_them():
     r = diffusion_data({"a": "74-82-8", "b": HELIUM})
-    assert not r["ok"] and [p[0] for p in r["available"]["pair"]] == list(TABLE)
+    assert not r["ok"] and all(sorted((cas, HELIUM)) in r["available"]["pair"] for cas in TABLE)
 
 
 # ------------------------------------------------------------------ solubility records (T626)
@@ -286,7 +290,9 @@ def test_ends_of_a_regression_are_included_and_nothing_beyond(solvent):
 
 
 def test_records_tell_measured_values_from_regressions():
-    kinds = {r["solvent"]["name"]: (r["kind"], r["source"]["year"], r["temperature_range"]) for r in solubility_data({})["records"]}
-    assert kinds["ethanol"] == ("measured", 1930, [288.9, 320.2])
+    """The four liquids of the IUPAC volume; the others are fits to the archive of ThermoML (T378)."""
+    records = [r for r in solubility_data({})["records"] if r["kind"] != "fitted"]
+    kinds = {r["solvent"]["name"]: (r["kind"], r["source"]["year"], r["temperature_range"]) for r in records}
+    assert len(kinds) == 4 and kinds["ethanol"] == ("measured", 1930, [288.9, 320.2])
     assert {k for n, (k, *_) in kinds.items() if n != "ethanol"} == {"regression"}
-    assert all(r["source"]["url"].startswith("https://srdata.nist.gov/solubility/") and r["source"]["licence"] for r in solubility_data({})["records"])
+    assert all(r["source"]["url"].startswith("https://srdata.nist.gov/solubility/") and r["source"]["licence"] for r in records)

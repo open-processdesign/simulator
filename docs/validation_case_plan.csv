@@ -943,7 +943,7 @@
 "VAL-TH-0942","T624","T376","thermo","Distinct supported mode or condition","new","engine/tests/test_val_transport_data.py::test_hydrocarbons_follow_winterfeld_scriven_and_davis","runs on every pull request"
 "VAL-TH-0943","T624","T376","thermo","Boundary/invalid condition where supported","existing","engine/tests/test_transport.py::test_surface_tension_limits_and_other_mixtures","runs on every pull request"
 "VAL-TH-0944","T624","T376","thermo","Verify output and independent reference coverage","new","engine/tests/test_val_transport_data.py::test_tamura_solves_its_equation","runs on every pull request"
-"VAL-TH-0945","T624","T376","thermo","Inspect missing modes and document blocker","new","engine/tests/test_val_transport_data.py::test_glycol_in_water_keeps_the_ordinary_rule","runs on every pull request"
+"VAL-TH-0945","T624","T376","thermo","Inspect missing modes and document blocker","new","engine/tests/test_val_transport_data.py::test_glycol_in_water_follows_its_measurements","runs on every pull request"
 "VAL-TH-0946","T624","T376","thermo","Check exact code and existing fixture, nominal reference when present — additional distinct reference/condition set 2","no fixture","","not run: no second measured mixture in an open source found"
 "VAL-TH-0947","T624","T376","thermo","Distinct supported mode or condition — additional distinct reference/condition set 2","new","engine/tests/test_val_transport_data.py::test_surface_tension_falls_with_temperature","runs on every pull request"
 "VAL-TH-0948","T624","T376","thermo","Boundary/invalid condition where supported — additional distinct reference/condition set 2","existing","engine/tests/test_transport.py::test_mixture_of_one_is_the_pure_component","runs on every pull request"

@@ -478,9 +478,9 @@ BENZENE_MCH = [(298.15, .2045, .566), (298.15, .5007, .559), (298.15, .8033, .61
 
 @pytest.mark.parametrize("T, x, measured", BENZENE_MCH)
 def test_measured_viscosity_of_a_liquid_mixture(T, x, measured):
-    """ln μ = Σ x ln μ has no parameter for the pair; this one, with a minimum, lies up to 15.3 % below it."""
+    """ln μ = Σ x ln μ alone lies up to 15.3 % above this pair, which has a minimum; with the term fitted to the pair (D432) it is met."""
     found = 1000 * stream(thermo("IDEAL", "Methylcyclohexane", "Benzene"), (x, 1 - x), T=T, P=ATM)["viscosity"]
-    assert measured < found < 1.16 * measured
+    assert found == pytest.approx(measured, rel=0.015)
 
 
 def test_viscosity_of_a_mixture_lies_between_its_components_and_ends_at_them():

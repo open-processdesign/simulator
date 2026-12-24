@@ -172,6 +172,8 @@ def test_ideal_and_pr_agree_for_near_ideal_mixture():
     for package in ("IDEAL", "PR"):
         doc = copy.deepcopy(FLASH_DRUM)
         doc["thermo"]["package"] = package
+        if package == "PR":  # the k_ij of the measurements, −0.002, belongs to the real mixture
+            doc["thermo"]["binary_parameters"] = [{"i": "benzene", "j": "toluene", "name": "kij", "value": 0.0, "source": "user"}]
         res, _ = run(doc)
         vf[package] = res["units"]["F-101"]["vapor_fraction"]["value"]
     assert vf["PR"] == pytest.approx(vf["IDEAL"], abs=0.03)

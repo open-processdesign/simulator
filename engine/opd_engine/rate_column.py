@@ -33,7 +33,7 @@ from typing import Any
 
 from .adapter import Issue, Severity, Target
 from .diagrams import DiagramError, _column, _issue, _number
-from .hydraulics import _PACKING, _packing, _rate_heights, _settings, _stages, phase_row
+from .hydraulics import _PACKING, _select_packing, _packing, _rate_heights, _settings, _stages, phase_row
 from .mass_transfer import _ASSOCIATION, diffusion_volume, gas_diffusion, liquid_diffusion, onda
 from .models import load
 
@@ -244,6 +244,7 @@ def _calculate(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     outlets = {s.from_.port: s.id for s in fs.streams if s.from_.unit == unit}
     if len(inlets) != 1 or set(outlets) != {"distillate", "bottoms"}:
         raise DiagramError("rate_column_simple", unit=unit)
+    request = _select_packing(request)
     settings = _settings(request, {**{k: v for k, v in _PACKING.items() if k != "hetp"}})
     size, critical = _number(request, "packing_size"), _number(request, "critical_tension")
     diameter = _number(request, "diameter") if request.get("diameter") is not None else None

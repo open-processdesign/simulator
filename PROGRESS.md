@@ -1890,3 +1890,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: web tests, and every surface and equation with the real engine in Chromium.
 - limits: the tray equations carry a warning, because the ranges of the original papers are not confirmed; parameters of other salts cannot be entered for NRTL yet.
 - next: the screen of T318 after its engine part (ChatGPT), T315C.
+
+## 2026-12-24 · T318 engine · ChatGPT
+- Added runtime.explain_json(run_json) for the existing simulate_json response. Render ordered steps through the trace catalog. Findings point into steps by index and quantity. Diagnostics pair the original issue with suggested checks.
+- Checked 44 assistant and trace tests including a reference flash.
+- Next / blockers: Claude UI and localization. Specific findings cover energy duty and flash phase only. Other steps retain their existing catalog explanations.

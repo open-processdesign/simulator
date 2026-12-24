@@ -881,3 +881,5 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - No second format: the file passes the same schema, opens as a process, and any process can be read as a block.
 - Components are matched by CAS number, else by id and name; missing ones are added. Binary parameters are not brought in, because they belong to the property method of the process.
 - A block put into a process is a copy. Changing the saved block later does not change processes that use it.
+
+**T318 · 2026-12-24 · Interpret the last run on demand.** Use a separate JSON response so saved flowsheets remain unchanged. Suppress all saved results on failure. Check identifiers suggest inspections and do not assert a root cause.

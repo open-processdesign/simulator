@@ -468,6 +468,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D204 · 2026-12-24 · One module each for water targets and green metrics (T256, T259).** Both existed twice after two sessions worked at the same time. `water.py` (D161) and `green_metrics.py` (D158) stay; `water_pinch.py` (D213) and `green.py` are deleted, and the two screens use the ones that stay.
+- Water targets now also take fixed sources, fixed sinks and a regeneration. Both modules reproduce the first example of Wang and Smith (90 t/h against 112.5 t/h, pinch 100 ppm).
+- Fresh water dirtier than an inlet limit has no reuse target now, where the old module gave one with a warning. The screen says so before the calculation.
+- Green metrics gain the reaction mass efficiency, the carbon efficiency and the fates aqueous waste and left out.
+- Counting only one component of a product stream as product is carried over from `green.py`: the rest of the stream is then waste.
+
+— Claude, 24 Dec 2026
+
 **D146 · 2026-12-23 · Pipe lines: data, fittings and two-phase flow (T302, T303, T204, T206).** One module, `piping.py`, serves the *Pipe* unit and the Pipe line tool of the Analysis view.
 - Data come through `fluids` (MIT) with the originals named: steel pipe sizes of ASME B36.10M-2004 and B36.19M-2004, roughness of Idel'chik's handbook (117 surfaces), fittings of Hooper's 2-K and Darby's 3-K tables. Plastic pipe tables of `fluids` are left out until someone needs them.
 - The line is marched in segments at constant enthalpy, with properties at the middle of each segment. A liquid that stays liquid needs one segment, so the earlier results of the *Pipe* unit do not change; a gas, a two-phase flow or a liquid that flashes uses 20.
@@ -476,6 +484,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - API RP 14E's erosional velocity with C = 100 is a warning, not a limit.
 
 — Claude, 23 Dec 2026
+
+**D165 · 2026-12-23 · Build equipment traces from solver inputs and results (T312).** The reference adapter hands off exact SI quantities with `_TRACE` and builds each new equipment trace once after convergence, including in recycle flowsheets. Builders use the existing step, reference and table format. A builder exception or non-finite quantity discards that trace. Reactor energy summaries use formation enthalpies. The rigorous column reports converged stages and overall duties. — proposed (ChatGPT, 23 Dec 2026)
 
 **D147 · 2026-12-23 · Pump curves and the operating point (T200, T201).** The Pump and system curve tool of the Analysis view takes a pump curve that the user enters or reads from a CSV file; no curves of real pumps are shipped until an open source for them is found (T300).
 - Head, efficiency and NPSH required are interpolated with monotone cubic Hermite splines (Fritsch and Carlson 1980): the curve passes through every point and a falling curve does not wiggle. Nothing is extrapolated beyond the points, so a system that the curve cannot reach gives no operating point instead of a guessed one.
@@ -705,6 +715,20 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Use spawn and pass seeds in the case. Omit optional wall-clock result timestamps from batch output so equivalent serial and parallel runs compare identically.
 - Retry outstanding cases in fresh individual processes after a pool crash. Fall back to serial execution when the platform cannot start a pool.
 
+**D189 · 2026-12-24 · Homogeneous GERG-2008 density roots (T190).**
+- Use bracketed density inversion on the mechanically stable outer branches and compare their Gibbs energies at the overall composition. Report the density branch and flag near-equal Gibbs energies as possible coexistence.
+- Mixture phase stability and phase splits require a flash with different phase compositions. The properties API reports that limitation with each calculated state.
+
+**D185 · 2026-12-24 · PRSV saturation and fitting (T189).**
+- Use the engine's critical data and PR binary parameters, with an optional symmetric matrix override for the comparison. Require each kappa1 from the caller and retain its correction above a reduced temperature of 0.7, as in thermo's default.
+- Fit against entered log vapour pressures and report the linearized standard error from the residual variance and the sensitivity to kappa1.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D186 · 2026-12-24 · Quality continuation and critical locus (T196).**
+- Trace specified molar quality from a pressure flash with a variable-specification corrector. Record the last verified point and stop near critical coalescence.
+- Solve the Heidemann–Khalil conditions at fixed total volume using EOS fugacity derivatives and seed the composition sweep from both pure ends. Split the locus at failed roots and large jumps.
+
 — proposed (ChatGPT, 24 Dec 2026)
 
 **D242 · 2026-12-24 · Price records and index series (T245, T247).** A Prices and cost indexes tool in the costs group (`price_records.py`).
@@ -713,6 +737,12 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A series is read as the value of the same period, else the mean of the values inside it, else a line between neighbouring periods. It is never extrapolated.
 - No index or price data are shipped: CEPCI is licensed. The user enters the values and the name of the index.
 - Records are saved in their own file (`opd-price-records`), matched by stream name, so no change of the flowsheet format was needed while the drawing work changes it.
+
+**D188 · 2026-12-24 · Molecular solid-liquid equilibrium (T194).**
+- Use a pure subcooled-liquid standard state and bracket the log-activity equality for separate pure solids. Use the document's excess-Gibbs model when requested.
+- Accept a constant liquid-minus-solid heat capacity difference. Omitting it neglects the correction. Report fusion temperature and enthalpy provenance independently.
+
+— proposed (ChatGPT, 24 Dec 2026)
 
 **D243 · 2026-12-24 · Linear systems and derivatives for the solvers (T287, T288).** No new dependency.
 - `linear_systems.py` uses SuperLU of SciPy, which Pyodide already ships, with a dense LU for small systems. The rows and columns are scaled. A singular system is not solved approximately: the equations and unknowns that cannot be matched, or that lose rank, are named.

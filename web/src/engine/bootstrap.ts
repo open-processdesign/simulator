@@ -161,8 +161,10 @@ export interface SafetyItem {
   action_id?: string; due_date?: string; node?: { kind: string; id: string }; variable?: string; state?: AlarmState;
 }
 
-export type GreenStream = { id: string; unit: string; role: "input" | "product" | "waste" | "recycled"; mass_flow: Quantity; water: Quantity;
-  product?: Quantity; impurities?: Quantity };
+export type GreenFate = "product" | "waste" | "water" | "recovered" | "exclude";
+
+/** Water targets in kg/s and mass fractions (T256); a null target cannot be reached. */
+export type WaterTarget = { fresh_water: number; wastewater: number; pinch_concentration: number | null; regenerated_water: number };
 
 export type ShellTubeSpan = { span: "crossflow" | "window"; length: Quantity; natural_frequency: Quantity; critical_velocity: Quantity;
   velocity_ratio: Quantity; shedding_frequency: Quantity; frequency_ratio: Quantity };
@@ -258,15 +260,23 @@ export interface AnalysisResult {
   totals?: Values;
   /** Exergy of the streams and balance of every unit (T251, T252); rates in W. */
   exergy?: ExergyResult;
-  /** Green chemistry metrics: the streams at the boundary and the atom economy of each reaction. */
-  green?: { streams: GreenStream[]; reactions: { unit: string; index: number; stoichiometry: Record<string, number>; atom_economy: Record<string, Quantity> }[] };
+  /** Green chemistry metrics (T259): the streams at the boundary in kg/s; ratios are fractions. */
+  boundary?: { feeds: { unit: string; stream: string; mass_flow: number }[]; outlets: { unit: string; stream: string; fate: GreenFate; mass_flow: number; impurities?: number }[] };
+  reactions?: { unit?: string; reaction?: number; desired_product: string; atom_economy: number }[];
+  e_factor_with_water?: number;
+  e_factor_without_water?: number;
+  pmi?: number;
+  reaction_mass_efficiency?: number | null;
+  carbon_efficiency?: number | null;
   /** Shell-and-tube exchanger: vibration of each tube span and the Bell inputs for the flowsheet unit (T208). */
   shell_tube?: { spans: ShellTubeSpan[]; bell: Record<string, number>; defaults: string[] };
   /** Reconciled measurements and estimates of the unmeasured flows and duties (T292). */
   reconciliation?: { measured: ReconciledValue[]; unmeasured: { kind: "stream" | "unit"; id: string; estimate: { value: number | null; unit: string }; observable: boolean }[] };
-  /** Water pinch: limiting composite curve, supply line and where each operation lies (T256). */
-  water_pinch?: { curve: { concentration: number; load: number }[]; supply: { concentration: number; load: number }[];
-    operations: { name: string; limiting_flow: number; region: "below" | "above" | "across" }[] };
+  /** Water targets (T256): direct reuse, with regeneration, without reuse, and the limiting composite curve. */
+  direct_reuse?: WaterTarget | null;
+  regeneration_reuse?: WaterTarget | null;
+  without_reuse?: { fresh_water: number; wastewater: number } | null;
+  composite_curve?: { concentration: number; net_load: number }[];
   /** Catalyst activity and conversion over a cycle, in s (T223). */
   catalyst?: { time: number[]; activity: number[]; conversion: number[] };
   /** Carbon footprint: where it comes from and how the products share it. */
@@ -391,7 +401,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       shell_tube: runtime.shell_tube_json as (request: string) => string,
       vacuum: runtime.vacuum_json as (request: string) => string,
       reconcile: runtime.reconcile_json as (doc: string, request: string) => string,
-      water_pinch: runtime.water_pinch_json as (request: string) => string,
+      water_pinch: runtime.water_targets_json as (request: string) => string,
       diffusion: runtime.diffusion_json as (doc: string, request: string) => string,
       catalyst_life: runtime.catalyst_life_json as (request: string) => string,
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,

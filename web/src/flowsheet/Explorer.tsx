@@ -5,6 +5,8 @@ import type { EngineIssue } from "@/engine/bootstrap";
 import { cn } from "@/lib/utils";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
+import { setCanvas, useCanvas } from "@/state/canvas";
+import { subsOf } from "@/subflowsheets/model";
 import { showOnCanvas, useSelection, type Selection } from "@/state/SelectionProvider";
 import { STATUS_DOT } from "./UnitNode";
 import { unitStatus } from "./useIssues";
@@ -35,6 +37,7 @@ export function Explorer({ issues }: { issues: EngineIssue[] | null }) {
   const { run, stale } = useRun();
   const { selection, setSelection, setSettings } = useSelection();
   const solved = run.state === "done" && !stale && run.converged;
+  const { sheet } = useCanvas();
   const row = "flex w-full items-center gap-2 rounded-sm px-2 py-0.5 text-left text-xs leading-5 hover:bg-surface-muted";
 
   const item = (target: NonNullable<Selection>, detail: string, lead?: ReactNode) => {
@@ -69,6 +72,18 @@ export function Explorer({ issues }: { issues: EngineIssue[] | null }) {
               className={cn("size-2 shrink-0 rounded-full", STATUS_DOT[status])} />);
         })}
       </Branch>
+      {subsOf(doc).length > 0 && (
+        <Branch title={t("sub.list")} count={subsOf(doc).length}>
+          {[null, ...subsOf(doc)].map((s) => (
+            <li key={s?.id ?? ""}>
+              <button type="button" aria-current={(s?.id ?? null) === sheet || undefined} className={cn(row, (s?.id ?? null) === sheet && "bg-accent-soft")}
+                onClick={() => { setSelection(null); setCanvas({ sheet: s?.id ?? null }); location.hash = "#/flowsheet"; }}>
+                {s && <span className="num shrink-0 font-medium">{s.id}</span>}<span className="truncate text-muted">{s?.name ?? t("sub.main")}</span>
+              </button>
+            </li>
+          ))}
+        </Branch>
+      )}
       <Branch title={t("run.streams")} count={doc.streams.length}>
         {doc.streams.map((s) => item({ kind: "stream", id: s.id }, `${s.from.unit} → ${s.to.unit}`))}
       </Branch>

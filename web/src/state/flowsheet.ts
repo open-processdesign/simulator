@@ -1,6 +1,7 @@
 import { unitDef } from "@/flowsheet/catalog";
 import type { SafetyRecord } from "@/safety/record";
 import { pruneNotes, type DrawingRecord } from "@/drawing/model";
+import { pruneSubs, putInSheet, type Subflowsheet } from "@/subflowsheets/model";
 import { prunePid, type PidRecord } from "@/pid/model";
 import { pasteUnits, type Clip } from "./clipboard";
 import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type SolidFlow, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
@@ -33,10 +34,12 @@ export type FlowsheetAction =
   | { type: "replace"; doc: Flowsheet }
   | { type: "add_unit"; unitType: string; x: number; y: number; symbol?: string;
     /** Connect the new unit to a free outlet, or put it into a stream. */
-    after?: Endpoint; into?: string }
+    after?: Endpoint; into?: string;
+    /** The open subflowsheet, which gets the unit. */
+    sheet?: string | null }
   | { type: "remove_unit"; id: string }
   /** Copies of units and the streams between them, moved by `offset` on the drawing. */
-  | { type: "paste"; clip: Clip; offset: number }
+  | { type: "paste"; clip: Clip; offset: number; sheet?: string | null }
   | { type: "move_unit"; id: string; x: number; y: number }
   /** Drawing only: equipment subtype and colour of a unit; null returns to the default. */
   | { type: "set_look"; id: string; symbol?: string | null; color?: string | null }
@@ -53,6 +56,8 @@ export type FlowsheetAction =
   | { type: "set_pid"; pid: PidRecord }
   /** Layers, notes, callouts and dimensions of the drawing. */
   | { type: "set_drawing"; drawing: DrawingRecord }
+  /** Subflowsheets of the drawing (T275); `drawing` too when notes move with them. */
+  | { type: "set_subflowsheets"; subflowsheets?: Subflowsheet[]; drawing?: DrawingRecord }
   | { type: "set_options"; id: string; options: Record<string, unknown> }
   | { type: "set_spec"; id: string; name: string; quantity: Quantity | null; exclusive?: string[] }
   | { type: "connect"; from: Endpoint; to: Endpoint }
@@ -62,7 +67,7 @@ export type FlowsheetAction =
   | { type: "set_composition"; id: string; fractions: Record<string, number> | null; molar_flow?: Quantity };
 
 /** Drops what the drawing keeps about units and streams that are gone. */
-const pruned = (doc: Flowsheet) => pruneNotes(prunePid(doc));
+const pruned = (doc: Flowsheet) => pruneSubs(pruneNotes(prunePid(doc)));
 
 /** Next free id of the form `${prefix}-${n}` / `${prefix}${n}`. */
 export function nextId(prefix: string, taken: Iterable<string>, separator = "-"): string {
@@ -210,12 +215,16 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       return { ...doc, pid: action.pid };
     case "set_drawing":
       return { ...doc, drawing: action.drawing };
+    case "set_subflowsheets": {
+      const { subflowsheets: _old, ...rest } = doc;
+      return { ...rest, ...(action.subflowsheets?.length ? { subflowsheets: action.subflowsheets } : {}), ...(action.drawing ? { drawing: action.drawing } : {}) };
+    }
     case "add_unit": {
       const def = unitDef(action.unitType);
       if (!def) return doc;
       const id = nextId(def.prefix, doc.units.map((u) => u.id));
-      const added = {
-        ...doc,
+      const added: Flowsheet = {
+        ...putInSheet(doc, action.sheet, [id]),
         units: [...doc.units, { id, type: action.unitType }],
         layout: { ...doc.layout, [id]: { x: action.x, y: action.y, ...(action.symbol ? { symbol: action.symbol } : {}) } },
       };
@@ -235,7 +244,7 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       return added;
     }
     case "paste":
-      return pasteUnits(doc, action.clip, action.offset).doc;
+      return pasteUnits(doc, action.clip, action.offset, action.sheet).doc;
     case "remove_unit": {
       const { [action.id]: _gone, ...layout } = doc.layout ?? {};
       return pruned({

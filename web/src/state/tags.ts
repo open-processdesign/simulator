@@ -54,6 +54,7 @@ export function retag(doc: Flowsheet, mapping: Record<string, string>): Flowshee
   if (doc.safety) next.safety = renameRefs(doc.safety, map);
   if (doc.pid) next.pid = renameRefs(doc.pid, map);
   if (doc.drawing) next.drawing = renameRefs(doc.drawing, map);
+  if (doc.subflowsheets) next.subflowsheets = doc.subflowsheets.map((s) => ({ ...s, units: s.units.map(tag), ...(s.ports ? { ports: s.ports.map((p) => ({ ...p, unit: tag(p.unit) })) } : {}) }));
   if (doc.assignment) next.assignment = renameRefs(doc.assignment, map);
   return next;
 }

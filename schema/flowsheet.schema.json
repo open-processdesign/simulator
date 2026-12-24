@@ -228,10 +228,41 @@
             "kind": { "enum": ["note", "callout", "dimension"] },
             "at": { "$ref": "#/$defs/point" },
             "to": { "$ref": "#/$defs/point", "description": "End of a dimension line" },
+            "sheet": { "$ref": "#/$defs/id", "description": "The subflowsheet the note is drawn in" },
             "text": { "type": "string", "maxLength": 500 },
             "target": { "type": "object", "additionalProperties": false, "required": ["kind", "id"],
               "description": "What a callout points at",
               "properties": { "kind": { "enum": ["unit", "stream"] }, "id": { "type": "string" } } } } } }
+      }
+    },
+    "subflowsheets": {
+      "type": "array",
+      "description": "Parts of the flowsheet drawn as one block with boundary ports. Drawing only: the solver always sees every unit and stream.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "units", "at"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "maxLength": 80 },
+          "units": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "Units directly inside; a unit is in one subflowsheet at most" },
+          "parent": { "$ref": "#/$defs/id", "description": "The subflowsheet this one is inside" },
+          "at": { "$ref": "#/$defs/point", "description": "Place of the block on the sheet that holds it" },
+          "ports": {
+            "type": "array",
+            "description": "Ports of units inside that are open to the outside. A stream that crosses the boundary has its port also without an entry here.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["unit", "port"],
+              "properties": {
+                "unit": { "$ref": "#/$defs/id" },
+                "port": { "type": "string" },
+                "name": { "type": "string", "maxLength": 40 }
+              }
+            }
+          }
+        }
       }
     },
     "layout": {

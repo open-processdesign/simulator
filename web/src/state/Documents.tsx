@@ -1,3 +1,4 @@
+import { setCanvas } from "./canvas";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { FilePlus2, Files, FolderOpen, X, Lock, RotateCcw, Check, Loader2, AlertCircle } from "lucide-react";
@@ -99,6 +100,7 @@ export function Documents({ children }: { children: ReactNode }) {
   const navigate = useCallback((id: string) => {
     views.current.set(active.current, stepFromHash(location.hash));
     active.current = id;
+    setCanvas({ sheet: null }); // the other process has subflowsheets of its own
     location.hash = "/" + (views.current.get(id) ?? "flowsheet");
   }, []);
   const append = useCallback((items: Sheet[]) => {

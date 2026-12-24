@@ -55,6 +55,10 @@ def verify(u: Any, ins: dict[str, str], outs: dict[str, str]) -> list[tuple[str,
         found.append(("missing_spec", {"spec": "temperature"}))
     if "temperature" in value and "stage_heat_loss" in value:
         found.append(("conflicting_specs", {"specs": ["temperature", "stage_heat_loss"]}))
+    if u.type == "rate_based_column":
+        from .rate_columns import verify as internals
+
+        return found + internals(u, ins, outs)
     needed = {"trays": ("column_diameter",), "packing": ("column_diameter", *(_PACKING[k] for k in ("specific_area", "voidage", "c1", "c2", "c3")))}
     found += [("missing_spec", {"spec": n}) for n in needed.get(u.options.get("pressure_profile", "given"), ()) if n not in value]
     if u.type == "reactive_column":
@@ -79,7 +83,7 @@ def _drops(fs: Any, th: Any, profile: Any, v: dict[str, Any], first: int, last: 
                                                       float(l.sum()), float(g.sum()))})
         except Exception as exc:  # noqa: BLE001 - any missing property stops the calculation
             raise Problem("hydraulics_properties", stage=j + 1) from exc
-    trays = v["pressure_profile"] == "trays"
+    trays = v["pressure_profile"] == "trays" or v.get("internals") == "trays"
     names = _TRAY if trays else _PACKING
     settings = {**({k: d[0] for k, d in _TRAYS.items()} if trays else {}), **{k: v[name] for k, name in names.items()}}
     try:
@@ -95,7 +99,7 @@ def _drops(fs: Any, th: Any, profile: Any, v: dict[str, Any], first: int, last: 
     return [d * v["stage_packing_height"] for d in drops], flooding, issues
 
 
-def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, react: Any = None, nu: Any = None):
+def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, react: Any = None, nu: Any = None, solver: Any = solve_stages):
     from ..adapters.reference import _ZERO_FLOW, _PROFILE, _State
 
     N = int(v["number_of_stages"])
@@ -113,7 +117,7 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
         end = v["bottom_temperature"] if v["bottom_temperature"] is not None else v["temperature"]
         temperatures = [float(t) for t in np.linspace(v["temperature"], end, N)]
     given = {n: v[n] for n in PRODUCT_SPECS if v[n] is not None}
-    specs = Specs(N, condenser, reboiler, given, v["murphree_efficiency"], -(v["stage_heat_loss"] or 0.0), temperatures)
+    specs = Specs(N, condenser, reboiler, given, v.get("murphree_efficiency", 1.0), -(v["stage_heat_loss"] or 0.0), temperatures)
     issues = []
     total = sum(f.F for _, f in feeds)
     for name in ("top_rate", "bottom_rate"):
@@ -125,12 +129,14 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
         out = []
         for stage, f in feeds:
             state = th.flash_raw(f.zs, P=P[stage - 1], H=f.H)
-            share = float(state.VF or 0.0) if state.gas is not None else 0.0
-            out.append(StageFeed(stage, f.F, list(f.zs), f.H, [f.F * share * y for y in state.gas.zs] if share > 0 else [0.0] * len(th.ids), state.T))
+            vapor, _ = th.split_phases(state)
+            share = vapor.F if vapor is not None else 0.0
+            out.append(StageFeed(stage, f.F, list(f.zs), f.H, [f.F * share * y for y in vapor.zs] if share > 0 else [0.0] * len(th.ids), state.T,
+                                 vapor.H if share > 0 else 0.0))
         return out
 
     try:
-        profile, X = solve_stages(th, entering(pressures), pressures, specs, react=react, nu=nu)
+        profile, X = solver(th, entering(pressures), pressures, specs, react=react, nu=nu)
         flooding = None
         if v["pressure_profile"] != "given":
             for turn in range(20):
@@ -142,7 +148,7 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
                 if change < 1.0:
                     break
                 pressures = new
-                profile, X = solve_stages(th, entering(pressures), pressures, specs, react=react, nu=nu, start=X)
+                profile, X = solver(th, entering(pressures), pressures, specs, react=react, nu=nu, start=X)
             else:
                 raise Problem("column_not_converged", iterations=20, reason="pressure profile")
             issues += [warning(code, u.id) for code in sorted(codes)]
@@ -153,7 +159,8 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
     liquid_top = condenser == "total"
     top_flows = profile.distillate if liquid_top else g[0]
     ends = {"top": (0, top_flows, profile.HL[0] if liquid_top else profile.HV[0], 0.0 if liquid_top else 1.0), "bottom": (N - 1, l[-1], profile.HL[-1], 0.0)}
-    states = {port: _State(float(profile.T[j]), pressures[j], float(f.sum()), [float(a) for a in f / f.sum()], float(H), VF) for port, (j, f, H, VF) in ends.items()}
+    T_top = profile.T if liquid_top or profile.TV is None else profile.TV
+    states = {port: _State(float((T_top if port == "top" else profile.T)[j]), pressures[j], float(f.sum()), [float(a) for a in f / f.sum()], float(H), VF) for port, (j, f, H, VF) in ends.items()}
 
     # duties from the balance of every stage, with the enthalpies of formation where there are reactions
     formation = np.array([h or 0.0 for h in th.constants.Hfgs]) if react else np.zeros(len(th.ids))
@@ -165,7 +172,7 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
         duty[0] += profile.distillate.sum() * profile.HL[0] + profile.distillate @ formation
     for stage, f in feeds:
         duty[stage - 1] -= f.F * (f.H + formation @ np.asarray(f.zs))
-    results = {"top_temperature": q(profile.T[0], "K"), "bottom_temperature": q(profile.T[-1], "K"), "pressure": q(top, "Pa"),
+    results = {"top_temperature": q(T_top[0], "K"), "bottom_temperature": q(profile.T[-1], "K"), "pressure": q(top, "Pa"),
                "column_pressure_drop": q(pressures[-1] - top, "Pa"), "iterations": q(profile.iterations, "1")}
     if condenser != "none":
         results |= {"condenser_duty": q(duty[0], "W"), "reflux_rate": q(l[0].sum(), "mol/s"), "reflux_ratio": q(l[0].sum() / top_flows.sum(), "1")}
@@ -181,6 +188,8 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
         y[0] = x[0]
     series = {"temperature": ("K", profile.T), "pressure": ("Pa", pressures), "liquid_flow": ("mol/s", l.sum(axis=1)), "vapor_flow": ("mol/s", g.sum(axis=1)),
               **{f"{p}_{cid}": ("1", z[:, i]) for p, z in (("x", x), ("y", y)) for i, cid in enumerate(th.ids)}}
+    if profile.TV is not None:
+        series |= {"vapor_temperature": ("K", profile.TV), "interface_temperature": ("K", profile.TI)}
     results[_PROFILE] = {"axis": {"name": "stage", "unit": "1", "values": [float(j + 1) for j in range(N)]},
                          "series": {k: {"unit": unit, "values": [float(a) for a in values]} for k, (unit, values) in series.items()}}
     if issues:

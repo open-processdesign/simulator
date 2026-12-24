@@ -1,6 +1,28 @@
 import type { Flowsheet } from "@/opd/types";
 
 const DRAFT_KEY = "opd.draft";
+/** The open processes of this browser: `{ docs, index }`. */
+export const BOOK_KEY = "opd.documents.v1";
+const ASIDE_KEY = "opd.documents.aside";
+
+/** Flowsheets kept in this browser, read without the rest of the app (crash screen, T1019). */
+export function storedDocuments(): Flowsheet[] {
+  try {
+    const docs = JSON.parse(window.localStorage.getItem(BOOK_KEY) ?? "null")?.docs;
+    if (Array.isArray(docs)) return docs.filter((d) => d && typeof d === "object" && typeof d.name === "string" && (d.units?.length || d.components?.length));
+  } catch { /* Storage may be blocked. */ }
+  return [];
+}
+
+/** Start with an empty process next time. The last set is kept under another key, not deleted. */
+export function setBookAside(): void {
+  try {
+    const book = window.localStorage.getItem(BOOK_KEY);
+    if (book) window.localStorage.setItem(ASIDE_KEY, book);
+    window.localStorage.removeItem(BOOK_KEY);
+    window.localStorage.removeItem(DRAFT_KEY);
+  } catch { /* Storage may be blocked. */ }
+}
 
 /** Last edited document, kept in this browser only (light convenience; may be unavailable). */
 export function loadDraft(): Flowsheet | null {

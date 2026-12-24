@@ -107,3 +107,10 @@ def test_bad_input(request_, code):
     r = water_targets(request_)
     assert not r["ok"] and r["issues"][0]["code"] == code
     json.dumps(r, allow_nan=False)
+
+
+def test_runtime_entry_answers_in_json():
+    from opd_engine.runtime import water_targets_json
+
+    r = json.loads(water_targets_json(json.dumps({"operations": [operation(0.003, 50e-6, 100e-6)]})))
+    assert r["ok"] and r["direct_reuse"]["fresh_water"] == pytest.approx(30)

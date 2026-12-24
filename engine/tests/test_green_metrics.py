@@ -100,3 +100,10 @@ def test_no_solved_boundary():
     del doc["results"]["streams"]["FR"]
     r = green_metrics(doc, {})
     assert not r["ok"] and r["issues"][0]["code"] == "utilities_need_results"
+
+
+def test_runtime_entry_answers_in_json():
+    from opd_engine.runtime import green_metrics_json
+
+    r = json.loads(green_metrics_json(json.dumps(plant()), json.dumps({"outlets": FATES})))
+    assert r["ok"] and r["pmi"] > 1

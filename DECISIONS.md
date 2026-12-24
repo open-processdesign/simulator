@@ -468,6 +468,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D204 · 2026-12-24 · One module each for water targets and green metrics (T256, T259).** Both existed twice after two sessions worked at the same time. `water.py` (D161) and `green_metrics.py` (D158) stay; `water_pinch.py` (D213) and `green.py` are deleted, and the two screens use the ones that stay.
+- Water targets now also take fixed sources, fixed sinks and a regeneration. Both modules reproduce the first example of Wang and Smith (90 t/h against 112.5 t/h, pinch 100 ppm).
+- Fresh water dirtier than an inlet limit has no reuse target now, where the old module gave one with a warning. The screen says so before the calculation.
+- Green metrics gain the reaction mass efficiency, the carbon efficiency and the fates aqueous waste and left out.
+- Lost: counting only one component of a product stream as product. An outlet counts whole, impurities included.
+
+— Claude, 24 Dec 2026
+
 **D146 · 2026-12-23 · Pipe lines: data, fittings and two-phase flow (T302, T303, T204, T206).** One module, `piping.py`, serves the *Pipe* unit and the Pipe line tool of the Analysis view.
 - Data come through `fluids` (MIT) with the originals named: steel pipe sizes of ASME B36.10M-2004 and B36.19M-2004, roughness of Idel'chik's handbook (117 surfaces), fittings of Hooper's 2-K and Darby's 3-K tables. Plastic pipe tables of `fluids` are left out until someone needs them.
 - The line is marched in segments at constant enthalpy, with properties at the middle of each segment. A liquid that stays liquid needs one segment, so the earlier results of the *Pipe* unit do not change; a gas, a two-phase flow or a liquid that flashes uses 20.

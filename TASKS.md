@@ -486,3 +486,299 @@ The maintainer put the model comparison before the Validation Center in his list
 - UI-EQUIPMENT (ChatGPT, done, PR #147) Equipment actions and workspace interaction review.
 
 - UI-WORKSPACE (ChatGPT, PR #147) Responsive application shell, drawing tools, panel controls, diagnostics and viewport checks. Covers the T142B command and layout work pending review.
+
+
+## CHEMCAD calculation parity backlog (maintainer-requested 24 Dec 2026)
+
+T325 records the complete 212-point gap review as individually trackable work items T326–T537, ordered by the original review. See [CHEMCAD parity plan](docs/CHEMCAD_PARITY.md) for priority, acceptance criteria, source/validation rules, and interpretation. These are proposed scope items, not claims of missing code or of exact feature parity. Linked items stay with their existing tasks/PRs. Audit items must inspect current `main` and pending work before implementation; mark already-covered items done with evidence. For partial items extend only the uncovered scope. Related IDs are cross-references, not automatic prerequisites. Preserve existing task order and assignments; within this backlog, prioritize P0 before P1/P2/P3 subject to dependencies and maintainer instructions. No new implementation or deployment is part of T325.
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T325 | Record all 212 calculation, data and validation gaps and deduplicate against existing work. | T189–T324 | done (ChatGPT, documentation only, PR #284) |
+
+### Thermodynamic models (P0)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T326 | Integrate PRSV as a flowsheet property method; validate mixture flashes and caloric results. | T189 | todo (extend; audit existing implementation) |
+| T327 | Resolve PSRK mixture fugacity derivatives; validate independently before reopening. | T192, T110b | linked (existing task; do not duplicate) |
+| T328 | Complete Lee-Kesler-Plocker mixture EOS under the existing task; confirm flash and caloric limits. | T159H, T193; PR #275 | linked (existing task; do not duplicate) |
+| T329 | Implement BWRS mixture EOS with independently sourced coefficients and property/flash tests. | — | todo |
+| T330 | Audit API-SRK support; implement the documented variant only if required and absent. | — | todo (audit first) |
+| T331 | Audit modified SRK variants and source-backed parameter requirements. | — | todo (audit first) |
+| T332 | Implement Grayson-Streed petroleum K-value model with applicable range tests. | — | todo |
+| T333 | Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data. | T191; PR #276 | linked (existing task; do not duplicate) |
+| T334 | Check Van Laar activity model coverage; add binary VLE calculations if absent. | — | todo (audit first) |
+| T335 | Check Margules activity model coverage; add supported activity formulations if absent. | — | todo (audit first) |
+| T336 | Implement Flory-Huggins solution activity model with polymer/solvent benchmarks. | — | todo |
+| T337 | Check Scatchard-Hildebrand regular-solution coverage; add validated mixture model if absent. | — | todo (audit first) |
+| T338 | Check volume-translated Peng-Robinson density and caloric consistency; close missing functionality. | — | todo (audit first) |
+| T339 | Audit user-defined K-value correlations and safe extension interfaces. | T159K | todo (audit first) |
+| T340 | Audit polynomial K-value correlations with documented units and range checks. | — | todo (audit first) |
+| T341 | Audit tabulated K-value interpolation with bounds and warnings. | — | todo (audit first) |
+| T342 | Extend GERG-2008 beyond the current single-phase analysis tool where validated phase-equilibrium and flowsheet use is supported. | T190 | todo (extend; audit existing implementation) |
+| T343 | Audit separate equilibrium and enthalpy model selection; validate consistent reference states. | — | todo (audit first) |
+| T344 | Audit local unit-level thermodynamic model overrides and stream reflashing. | — | todo (audit first) |
+| T345 | Audit multiple BIP sets and selection per model/unit. | T180, T181 | todo (audit first) |
+
+### Electrolytes and special systems (P0)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T346 | Extend electrolyte NRTL beyond the current limited NaCl/KCl conditions with sourced parameters and tests. | T197, T324 | todo (extend; audit existing implementation) |
+| T347 | Integrate Pitzer evaporation/crystallisation and remaining duties, mixed salts and recycle support in the existing task. | T187B; PR #274 | linked (existing task; do not duplicate) |
+| T348 | Extend multicomponent ionic speciation, electroneutrality and activity-based equilibrium with independent benchmarks. | T187, T197 | todo (extend; audit existing implementation) |
+| T349 | Fit electrolyte interaction and reaction equilibrium parameters to measured data with uncertainty. | T150, T197 | todo |
+| T350 | Couple electrolyte VLE with vapor/liquid material and energy balances. | T187B | todo (extend; audit existing implementation) |
+| T351 | Couple electrolyte solid precipitation and solution equilibria to streams and duties. | T187B, T194 | todo (extend; audit existing implementation) |
+| T352 | Model amine gas sweetening (MEA, DEA, MDEA) with sourced speciation and equilibrium data. | T197 | todo |
+| T353 | Model sour-water equilibria with dissolved ammonia and acid gases. | T197 | todo |
+| T354 | Model TEG gas dehydration with validated water/glycol equilibria. | T188 | todo |
+| T355 | Extend gas hydrate equilibrium from the current limited methane-water benchmark to justified mixtures/ranges. | T195; PR #277 | linked (existing task; do not duplicate) |
+| T356 | Calculate solid CO2 equilibrium with independent phase-boundary data. | T194 | todo |
+| T357 | Implement coupled vapor-liquid-solid flash with material and energy closure. | T159B2, T194 | todo |
+| T358 | Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data. | T112, T159B2, T194 | todo |
+| T359 | Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T187B, T197 | todo (extend; audit existing implementation) |
+
+### Physical properties and data (P0)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T360 | Extend measured/regressed Peng-Robinson BIPs with source, temperature and applicable range. | T180 | todo (data) |
+| T361 | Extend measured/regressed SRK BIPs with source, temperature and applicable range. | T180 | todo (data) |
+| T362 | Expand NRTL interaction parameter pairs and distinguish estimated values. | T181 | todo (data) |
+| T363 | Expand Wilson parameter pairs and applicable temperature ranges. | T181 | todo (data) |
+| T364 | Expand UNIQUAC parameter pairs and ensure consistent r/q conventions. | T181 | todo (data) |
+| T365 | Expand original and Dortmund UNIFAC groups and interactions with documented provenance. | T185 | todo (data) |
+| T366 | Expand temperature-dependent interaction parameters and document equation conventions. | T180, T181 | todo (data) |
+| T367 | Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T188 | todo (data) |
+| T368 | Extend experimental Henry constants for nonaqueous solvents and temperature ranges. | T183 | todo (data) |
+| T369 | Expand sourced standard formation enthalpy records. | T184 | todo (data) |
+| T370 | Expand sourced Gibbs formation energy records. | T184 | todo (data) |
+| T371 | Audit and extend pure-component property regression including residuals and uncertainty. | T149A, T150, T186 | todo (audit first) |
+| T372 | Expand vapor-pressure correlations and documented validity ranges. | T186 | todo (data) |
+| T373 | Expand heat-capacity correlations and documented validity ranges. | T186 | todo (data) |
+| T374 | Validate density and viscosity of pure fluids and mixtures independently, including pressure effects. | T186, T188 | todo (extend; audit existing implementation) |
+| T375 | Extend and validate mixture thermal conductivity correlations. | T186 | todo (extend; audit existing implementation) |
+| T376 | Audit and validate surface tension mixture models. | T186 | todo (audit first) |
+| T377 | Expand experimental binary diffusion measurements and associated ranges under existing task. | T309 | linked (existing task; do not duplicate) |
+| T378 | Expand solvent/temperature solubility records under existing task; no unsupported extrapolation. | T311; PR #283 | linked (existing task; do not duplicate) |
+
+### Distillation and mass transfer (P1)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T379 | Support multiple independent feeds and corresponding energy balances in packed rate-based distillation. | T159J2 | todo (extend; audit existing implementation) |
+| T380 | Add rate-based absorption with coupled transfer and nonisothermal balance. | T116A, T159J2 | todo |
+| T381 | Add rate-based stripping with coupled transfer and nonisothermal balance. | T116A, T159J2 | todo |
+| T382 | Extend isothermal absorber to adiabatic and specified nonisothermal conditions. | T116A | todo (extend; audit existing implementation) |
+| T383 | Audit reboiled absorbers and refluxed strippers; add coherent integrated modes if absent. | T115, T116A | todo (audit first) |
+| T384 | Add rate-based tray column with interfacial heat and mass transfer. | T156, T159J2 | todo |
+| T385 | Extend rate-based calculations to structured packing using suitable correlations. | T159J, T159J2, T299 | todo (extend; audit existing implementation) |
+| T386 | Audit Murphree stage efficiency and validate the effect on column products and duty. | T15, T156 | todo (audit first) |
+| T387 | Audit multicomponent Maxwell-Stefan transport in rate-based models. | T159J2, T310 | todo (audit first) |
+| T388 | Couple hydraulic stage pressure profiles with rigorous separation calculation. | T156, T115 | todo (extend; audit existing implementation) |
+| T389 | Expand tray-type-specific flooding correlations and verify validity ranges. | T305 | todo (extend; audit existing implementation) |
+| T390 | Extend and validate entrainment correlations by tray type. | T305 | todo (extend; audit existing implementation) |
+| T391 | Extend measured-calibrated weeping and dumping correlations; verify original coefficient sources. | T305 | todo (extend; audit existing implementation) |
+| T392 | Expand random packing catalogue and integrate selection without duplicating the existing work. | T299, T212; PRs #278–279 | linked (existing task; do not duplicate) |
+| T393 | Expand structured packing geometry and hydraulic/mass-transfer catalogue. | T299, T212 | todo (extend; audit existing implementation) |
+| T394 | Integrate the reactive distillation model into flowsheet material and energy balances. | T227 | todo (extend; audit existing implementation) |
+| T395 | Audit rigorous heteroazeotropic and three-phase column capability with independent benchmark. | T112, T115, T152C | todo (audit first) |
+
+### Batch processes (P2)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T396 | Implement equilibrium-stage rigorous batch rectifier beyond simple batch distillation. | T151 | todo |
+| T397 | Implement time-variable reflux for the rigorous batch rectifier. | T151 | todo |
+| T398 | Implement constant product-purity control in batch distillation. | T151 | todo |
+| T399 | Model tray/packing liquid inventory during batch separation. | T151 | todo |
+| T400 | Model batch reflux drum and reboiler inventory and energy dynamics. | T151 | todo |
+| T401 | Calculate product cut composition, mass, duration and transitions. | T151 | todo |
+| T402 | Support batch operation step scheduling and termination conditions. | T151 | todo |
+| T403 | Optimize batch cycle duration subject to product and operating constraints. | T151, T155 | todo |
+| T404 | Add semi-batch reactors with time-dependent feed and closed balances. | T151 | todo |
+| T405 | Add jacket/coil heat transfer and thermal response to batch reactor. | T151 | todo (extend; audit existing implementation) |
+| T406 | Extend batch reactor to variable inventory and feed/withdrawal with mass and volume consistency. | T151 | todo (extend; audit existing implementation) |
+
+### Reactors (P1)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T407 | Integrate packed-bed reactor as a flowsheet unit using solved inlet states. | T224 | todo (extend; audit existing implementation) |
+| T408 | Integrate fluidized-bed reactor as a flowsheet unit using solved inlet states. | T225 | todo (extend; audit existing implementation) |
+| T409 | Integrate trickle-bed reactor as a flowsheet unit using solved inlet states. | T226 | todo (extend; audit existing implementation) |
+| T410 | Extend gas-liquid kinetics with coupled mass transfer and phase equilibrium. | T17, T226 | todo (extend; audit existing implementation) |
+| T411 | Extend gas-liquid-solid heterogeneous kinetics and transfer limitations. | T224, T226 | todo (extend; audit existing implementation) |
+| T412 | Model polymerization kinetics using independently documented rate laws. | T17, T148 | todo |
+| T413 | Calculate polymer molecular-weight distribution and moments with a benchmark. | T17 | todo |
+| T414 | Extend kinetic parameter estimation to multiple coupled reactions with uncertainty and identifiability checks. | T293 | todo (extend; audit existing implementation) |
+| T415 | Extend sourced kinetic rate-constant data under the existing task. | T220, T297 | linked (existing task; do not duplicate) |
+| T416 | Expand catalyst physical and kinetic records with provenance and applicable conditions. | T298 | linked (existing task; do not duplicate) |
+| T417 | Couple catalyst deactivation and changing reaction rates to the flowsheet. | T223, T229 | todo (extend; audit existing implementation) |
+
+### Heat transfer and thermal equipment (P1)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T418 | Implement double-pipe exchanger sizing and fixed-geometry rating. | T118 | todo |
+| T419 | Implement multistream heat exchanger with coupled energy balance and temperature constraints. | T20, T22 | todo |
+| T420 | Extend multistream heat exchanger to LNG cryogenic/phase-change service with reference benchmarks. | T20, T22 | todo |
+| T421 | Extend plate exchanger rating to two-phase heat transfer and pressure losses. | T209 | todo |
+| T422 | Integrate plate exchanger design/rating into flowsheet. | T209 | todo (extend; audit existing implementation) |
+| T423 | Integrate detailed Bell-Delaware geometry and pressure losses with flowsheet rating. | T208 | todo (extend; audit existing implementation) |
+| T424 | Implement fixed-bundle air-cooler off-design rating rather than required-area sizing only. | T210 | todo (extend; audit existing implementation) |
+| T425 | Extend kettle reboiler thermal sizing and geometry-based rating. | T115E, T118 | todo (extend; audit existing implementation) |
+| T426 | Couple thermosiphon circulation hydraulics and thermal duty. | T115E | todo (extend; audit existing implementation) |
+| T427 | Audit forced-circulation reboiler rating; add validated mode if absent. | T115E | todo (audit first) |
+| T428 | Expand validated film-condensation heat transfer and pressure-loss correlations. | T22, T208 | todo (extend; audit existing implementation) |
+| T429 | Expand validated flow-boiling heat transfer and pressure-loss correlations. | T22, T208 | todo (extend; audit existing implementation) |
+| T430 | Expand fouling resistance data with service conditions and applicability under existing task. | T304 | linked (existing task; do not duplicate) |
+| T431 | Integrate fired-heater process heat, combustion and efficiency model as a flowsheet unit. | T159D | todo (extend; audit existing implementation) |
+| T432 | Integrate multiple-effect evaporator balances as a flowsheet unit. | T157, T217 | todo (extend; audit existing implementation) |
+
+### Solids and mechanical separation (P1)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T433 | Expose and use particle-size distributions in flowsheet solids models. | T159B2 | todo (extend; audit existing implementation) |
+| T434 | Complete and validate solid recycle under the existing task, including limitations beyond fixed split. | T159B2; PR #273 | linked (existing task; do not duplicate) |
+| T435 | Integrate crystallizer material and energy balances and PSD into flowsheet. | T159B2 | todo (extend; audit existing implementation) |
+| T436 | Implement rotary dryer design/rating with solids moisture and heat balance. | T159B | todo |
+| T437 | Implement continuous solids dryer with gas/solids balances. | T159B | todo |
+| T438 | Integrate batch drying results and solids inventory with flowsheet. | T159B2 | todo (extend; audit existing implementation) |
+| T439 | Integrate cyclone separation and pressure drop with flowsheet and PSD. | T159B2 | todo (extend; audit existing implementation) |
+| T440 | Implement hydrocyclone grade-efficiency and pressure-loss model. | T159B2 | todo |
+| T441 | Implement centrifuge solids separation and energy/throughput model. | T159B2 | todo |
+| T442 | Implement baghouse filtration efficiency and pressure drop. | T159B2 | todo |
+| T443 | Implement electrostatic precipitator collection efficiency with justified model. | T159B2 | todo |
+| T444 | Implement crusher size reduction and power requirement. | T159B2 | todo |
+| T445 | Implement grinder product PSD and energy demand. | T159B2 | todo |
+| T446 | Implement screening/classification with size-dependent split. | T159B2 | todo |
+| T447 | Implement sedimentation/thickener solids and liquid balances. | T159B2 | todo |
+| T448 | Implement solids washing with liquid/solute recovery balances. | T159B2 | todo |
+| T449 | Couple filter geometry, cake resistance and duty/time/throughput to the existing filter unit. | T159B2 | todo (extend; audit existing implementation) |
+
+### Membranes and adsorption (P3)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T450 | Integrate gas membrane permeation and phase/material balances into flowsheet. | T159C | todo (extend; audit existing implementation) |
+| T451 | Model staged membrane separation with coupled pressure and recycle cases. | T159C | todo (extend; audit existing implementation) |
+| T452 | Implement reverse-osmosis membrane with water and solute transport and pressure work. | T159C | todo |
+| T453 | Integrate adsorption column with flowsheet stream states. | T159C | todo (extend; audit existing implementation) |
+| T454 | Audit competitive multicomponent adsorption and extend where unsupported. | T159C | todo (audit first) |
+| T455 | Model adsorbent regeneration and cyclic recovery with energy balances. | T159C | todo |
+
+### Hydraulics and pressure networks (P1)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T456 | Extend simultaneous pressure-flow network from liquid to compressible gas. | T205 | todo (extend; audit existing implementation) |
+| T457 | Extend pressure-flow network to validated two-phase flow. | T204, T205 | todo (extend; audit existing implementation) |
+| T458 | Audit reverse-flow handling and verify signed pressure losses and mass balances. | T205 | todo (audit first) |
+| T459 | Model time-dependent pipe flow with inventories and independently checked transients. | T205 | todo |
+| T460 | Integrate pressure/flow network nodes as flowsheet units with consistent pressure specs. | T205 | todo (extend; audit existing implementation) |
+| T461 | Embed pump head/efficiency/NPSH curve rating in flowsheet rather than separate analysis. | T200, T201 | todo (extend; audit existing implementation) |
+| T462 | Embed compressor speed map and operating limits in flowsheet. | T202, T203 | todo (extend; audit existing implementation) |
+| T463 | Audit parallel pump operating points and flow sharing; verify network benchmark. | T201, T205 | todo (audit first) |
+| T464 | Audit series pump operating points; verify network benchmark. | T201, T205 | todo (audit first) |
+| T465 | Implement sourced steam-jet ejector performance model; block until suitable experimental/vendor data are available. | T215 | todo |
+| T466 | Audit orifice sizing/rating modes and applicability. | T118 | todo (audit first) |
+| T467 | Integrate control-valve Cv/Kv rating and opening into flowsheet. | T118, T235 | todo (extend; audit existing implementation) |
+| T468 | Extend choked-flow and cavitation checks for valves with valid ranges. | T118 | todo (extend; audit existing implementation) |
+| T469 | Expand independently sourced pump performance data under existing task; illustrative curves are not certified. | T300; PR #280 | linked (existing task; do not duplicate) |
+| T470 | Expand sourced compressor maps under existing task; distinguish illustrative endpoints from verified surge/choke. | T301; PR #281 | linked (existing task; do not duplicate) |
+
+### Dynamics and control (P2)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T471 | Implement material and energy inventories inside units, not only upstream stream lags. | T159F2, T230 | todo |
+| T472 | Implement dynamic flash vessel with inventory and pressure coupling. | T159F2 | todo |
+| T473 | Implement dynamic separator phase inventories and outlet flows. | T159F2 | todo |
+| T474 | Implement dynamic storage tank mass, level and thermal balance. | T159F2 | todo |
+| T475 | Implement dynamic CSTR species and energy balances. | T159F2, T17 | todo |
+| T476 | Implement dynamic PFR axial inventories and time integration. | T159F2, T17 | todo |
+| T477 | Implement dynamic distillation column with stage holdup and energy balances. | T159F2, T15 | todo |
+| T478 | Implement dynamic heat exchanger with thermal inventories. | T159F2, T20 | todo |
+| T479 | Model dynamic reboiler liquid inventory and duty response. | T159F2 | todo |
+| T480 | Model dynamic condenser vapor/liquid inventory and thermal response. | T159F2 | todo |
+| T481 | Couple dynamic vessel pressure to material/energy inventories and outlet hydraulics. | T159F2 | todo |
+| T482 | Calculate liquid level from inventory, geometry and flow. | T159F2 | todo |
+| T483 | Couple dynamic vapor-liquid equilibrium with instantaneous or finite transfer assumptions as validated. | T159F2, T112 | todo (extend; audit existing implementation) |
+| T484 | Integrate full PID behavior including derivative and anti-windup into dynamic flowsheet. | T231, T240 | todo (extend; audit existing implementation) |
+| T485 | Implement pressure-driven dynamics with coupled network flows and phase balances. | T159F2, T205 | todo |
+| T486 | Add reusable time-delay behavior for process signals/streams as appropriate. | T236 | todo (extend; audit existing implementation) |
+| T487 | Extend dynamic schedules to event-based switches and termination conditions. | T237, T238 | todo (extend; audit existing implementation) |
+| T488 | Implement a consistent differential-algebraic equation solver for dynamic flowsheets. | T286, T159F2 | todo |
+| T489 | Audit stiff numerical integration, error control and event handling against reference solutions. | T159F2 | todo (audit first) |
+| T490 | Initialize dynamic equipment inventories from a converged steady-state solution and validate consistency. | T159F2 | todo (extend; audit existing implementation) |
+
+### Process safety and operability (P3)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T491 | Extend relief modelling beyond the current preliminary tool to validated multiphase cases. | T159E, T205 | todo (extend; audit existing implementation) |
+| T492 | Assess DIERS-style reactive/multiphase relief model coverage and implement only with independent qualified review. | T159E | todo |
+| T493 | Develop validated emergency depressurization model with standard applicability limits. | T159F2, T159E | todo |
+| T494 | Develop validated transient blowdown calculations with inventory and boundary conditions. | T159F2, T159E | todo |
+| T495 | Develop coupled dynamic relief-network analysis with independent safety review. | T205, T159F2 | todo |
+| T496 | Extend relief device performance rating and applicability checks. | T159E | todo (extend; audit existing implementation) |
+| T497 | Audit coupled relief backpressure support, with independent reference cases. | T159E | todo (audit first) |
+| T498 | Audit bursting-disc sizing and applicability against appropriate sources. | T159E | todo (audit first) |
+| T499 | Develop validated flare-header hydraulic analysis for preliminary engineering. | T205, T159E | todo |
+| T500 | Extend reactive-system thermal-runaway assessment with independent data and qualified safety review. | T151, T159F2 | todo (extend; audit existing implementation) |
+| T501 | Develop validated multiphase relief piping network calculations; require independent safety review. | T205, T159E | todo |
+
+### Economics (P1)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T502 | Expand independently sourced equipment purchase-cost correlations and range coverage. | T154, T307 | todo (data) |
+| T503 | Expand material correction factors with documented bases and limits. | T154, T307 | todo (data) |
+| T504 | Expand pressure correction factors with documented bases and limits. | T154, T307 | todo (data) |
+| T505 | Extend installed-cost factors by equipment class and size; distinguish purchase and installed estimates. | T154 | todo (extend; audit existing implementation) |
+| T506 | Extend preliminary piping and instrumentation cost estimates. | T154, T281–T283 | todo (extend; audit existing implementation) |
+| T507 | Expand operating and maintenance cost scenarios, with user-supplied sourced assumptions. | T241, T245 | todo (extend; audit existing implementation) |
+| T508 | Apply uncertainty propagation to project capital cost and economics. | T159I1, T241 | todo (extend; audit existing implementation) |
+| T509 | Couple equipment sizing/rating with economic constrained optimization. | T155, T294 | todo (extend; audit existing implementation) |
+
+### Solver and numerical methods (P0)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T510 | Complete full equation-oriented flowsheet solver through the existing task, beyond simultaneous modular recycles and studies. | T286 | linked (existing task; do not duplicate) |
+| T511 | Expose unit equations and solve coupled unit constraints simultaneously; coordinate within T286. | T286 | todo (extend; audit existing implementation) |
+| T512 | Extend verified automatic/analytic Jacobians to open unit equations. | T288, T286 | todo (extend; audit existing implementation) |
+| T513 | Benchmark sparse solver scaling on increasing flowsheet sizes and stiffness. | T287, T286 | todo (extend; audit existing implementation) |
+| T514 | Audit phase-stability coverage and validate against independent equilibrium cases. | T112, T188 | todo (audit first) |
+| T515 | Improve multiphase flash convergence while preserving material/energy closure and original tolerances. | T112, T286 | todo (extend; audit existing implementation) |
+| T516 | Audit and verify convergence across phase appearance/disappearance. | T112, T286 | todo (audit first) |
+| T517 | Audit detection of multiple steady-state solutions with independently reproducible cases. | T286, T289 | todo (audit first) |
+| T518 | Extend recycle convergence benchmarks to larger coupled loops, with diagnostics. | T290, T296 | todo (extend; audit existing implementation) |
+| T519 | Extend simultaneous solver to solids and electrolyte inventory/constraints. | T159B2, T187B, T286 | todo (extend; audit existing implementation) |
+| T520 | Extend nonlinear constrained optimization robustness and scaling; validate infeasible cases. | T155, T294 | todo (extend; audit existing implementation) |
+
+### Independent validation (P0)
+
+| ID | Scope | Related work | Status |
+|---|---|---|---|
+| T521 | Benchmark high-pressure gas mixtures against independent measurements. | T315C | todo (benchmark) |
+| T522 | Benchmark multicomponent VLE against independent experimental data. | T315C | todo (benchmark) |
+| T523 | Benchmark multicomponent VLLE against independent experimental data. | T315C | todo (benchmark) |
+| T524 | Benchmark electrolyte speciation across documented conditions beyond initial cases. | T315C, T197 | todo (benchmark) |
+| T525 | Benchmark natural gas and petroleum-fraction properties against independent data. | T315C, T121, T190 | todo (benchmark) |
+| T526 | Benchmark absorbers and strippers using independent industrial or published cases. | T315C, T116A | todo (benchmark) |
+| T527 | Benchmark rigorous multicomponent distillation against independent published results. | T315C, T115 | todo (benchmark) |
+| T528 | Benchmark rate-based columns against independent measurements. | T315C, T159J2 | todo (benchmark) |
+| T529 | Benchmark packed-bed and fluidized-bed reactors against independent data. | T315C, T224, T225 | todo (benchmark) |
+| T530 | Verify exchanger design/rating against independently available equipment performance data. | T315C, T208 | todo (benchmark) |
+| T531 | Validate pump and compressor predicted performance against independently sourced measurements. | T315C, T300, T301 | todo (benchmark) |
+| T532 | Validate two-phase piping against independent measurements. | T315C, T204 | todo (benchmark) |
+| T533 | Validate solids separation equipment against measured cases. | T315C, T159B2 | todo (benchmark) |
+| T534 | Validate dynamic processes against exact and independent published transient cases. | T315C, T159F2 | todo (benchmark) |
+| T535 | Benchmark large plant flowsheets with multiple coupled recycles. | T315C, T286 | todo (benchmark) |
+| T536 | Validate equipment costing against independent source examples on comparable cost bases. | T315C, T307 | todo (benchmark) |
+| T537 | Compare equivalent CHEMCAD, DWSIM and independent experimental reference cases where inputs/data/permissions permit; retain documented differences. | T315C, T92 | todo (benchmark) |

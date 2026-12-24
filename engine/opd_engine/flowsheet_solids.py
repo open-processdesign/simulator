@@ -90,6 +90,72 @@ def _mix(parts: list[dict]) -> dict:
     return mixed
 
 
+def _fractions(unit, ports):
+    uid = unit.id
+    if unit.type == "splitter":
+        fractions = {p: unit.specs[f"split_{p}"].value for p in ports if f"split_{p}" in unit.specs}
+        rest = next(p for p in ports if p not in fractions)
+        fractions[rest] = max(0.0, 1.0 - sum(fractions.values()))
+    elif unit.type == "filter":
+        recovery = unit.specs["solids_recovery"].value
+        fractions = {"cake": recovery, "filtrate": 1.0 - recovery}
+    else:
+        fractions = {"out": 1.0}
+    if any(not 0 <= f <= 1 for f in fractions.values()) or abs(sum(fractions.values()) - 1) > 1e-12:
+        raise SolidsError(uid, "The split fractions do not conserve solid mass.")
+    return fractions
+
+
+def _loop(block, fs, ins, outs, flows, custom):
+    """Solve X = A X + B per entering stream, preserving its property contribution."""
+    import numpy as np
+
+    ids = {uid: i for i, uid in enumerate(block.units)}
+    feeds = [sid for uid in ids for sid in ins.get(uid, {}).values() if sid in flows]
+    matrix = np.eye(len(ids))
+    rhs = np.zeros((len(ids), len(feeds)))
+    paths = []
+    for uid, i in ids.items():
+        unit = fs.unit(uid)
+        if uid in custom or unit.type not in CARRIERS:
+            raise SolidsError(uid, "A recycle receiving solids contains an unsupported unit.",
+                              "solids_unit")
+        for sid in ins.get(uid, {}).values():
+            if sid in flows:
+                rhs[i, feeds.index(sid)] = 1
+        ports = outs[uid]
+        for port, fraction in _fractions(unit, ports).items():
+            sid = ports[port]
+            dest = fs.stream(sid).to.unit
+            if dest in ids:
+                matrix[ids[dest], i] -= fraction
+            paths.append((sid, i, fraction))
+
+    failure = SolidsError(block.units[0], "A recycle receiving solids needs a finite purge.",
+                          "solids_recycle")
+    try:
+        if np.linalg.cond(matrix) > 1e12:
+            raise failure
+        factors = np.linalg.solve(matrix, rhs)
+        if (not np.isfinite(factors).all() or factors.min() < -1e-12
+                or not np.allclose(matrix @ factors, rhs, atol=1e-10, rtol=1e-10)):
+            raise failure
+        for sid, i, fraction in paths:
+            parts = []
+            for feed, factor in zip(feeds, factors[i]):
+                scale = float(factor) * fraction
+                if scale > 0:
+                    parts.append({cid: {**solid, "mass_flow": solid["mass_flow"] * scale}
+                                  for cid, solid in flows[feed].items()})
+            if parts:
+                mixed = _mix(parts)
+                if not all(math.isfinite(s["mass_flow"]) and s["mass_flow"] > 0 for s in mixed.values()):
+                    raise failure
+                flows[sid] = mixed
+    except (np.linalg.LinAlgError, ArithmeticError) as exc:
+        raise failure from exc
+
+
 def _route(fs: Any, ins: dict, outs: dict, custom: frozenset[str] = frozenset()) -> dict:
     """Calculate solid mass flows before either fluid solver runs."""
     flows = {
@@ -103,8 +169,8 @@ def _route(fs: Any, ins: dict, outs: dict, custom: frozenset[str] = frozenset())
     edges = [Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]
     for block in solve_plan([u.id for u in fs.units], edges):
         if block.is_loop and any(sid in flows for uid in block.units for sid in ins.get(uid, {}).values()):
-            raise SolidsError(block.units[0], "A recycle receiving solids requires a solid-phase tear balance.",
-                              "solids_recycle")
+            _loop(block, fs, ins, outs, flows, custom)
+            continue
         for uid in block.units:
             incoming = [flows[sid] for sid in ins.get(uid, {}).values() if sid in flows]
             if uid in custom and (incoming or any(sid in flows for sid in outs.get(uid, {}).values())):
@@ -119,17 +185,7 @@ def _route(fs: Any, ins: dict, outs: dict, custom: frozenset[str] = frozenset())
             ports = outs.get(uid, {})
             try:
                 mixed = _mix(incoming)
-                if unit.type == "splitter":
-                    fractions = {p: unit.specs[f"split_{p}"].value for p in ports if f"split_{p}" in unit.specs}
-                    rest = next(p for p in ports if p not in fractions)
-                    fractions[rest] = max(0.0, 1.0 - sum(fractions.values()))
-                elif unit.type == "filter":
-                    recovery = unit.specs["solids_recovery"].value
-                    fractions = {"cake": recovery, "filtrate": 1.0 - recovery}
-                else:
-                    fractions = {"out": 1.0}
-                if any(not 0 <= f <= 1 for f in fractions.values()) or abs(sum(fractions.values()) - 1) > 1e-12:
-                    raise SolidsError(uid, "The split fractions do not conserve solid mass.")
+                fractions = _fractions(unit, ports)
                 for port, fraction in fractions.items():
                     part = {cid: {**s, "mass_flow": s["mass_flow"] * fraction} for cid, s in mixed.items()
                             if s["mass_flow"] * fraction > 0}

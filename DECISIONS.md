@@ -883,3 +883,5 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A block put into a process is a copy. Changing the saved block later does not change processes that use it.
 
 **T318 · 2026-12-24 · Interpret the last run on demand.** Use a separate JSON response so saved flowsheets remain unchanged. Suppress all saved results on failure. Check identifiers suggest inspections and do not assert a root cause.
+
+**T159B2 recycle balance.** For inert solids each incoming feed contributes independently through fixed splits. Solve one linear system per cyclic block before the fluid iteration. This does not model phase transfer.

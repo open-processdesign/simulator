@@ -1915,3 +1915,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T195 · ChatGPT · Methane hydrate equilibrium boundary
 - Added methane_hydrate_json for forward and inverse methane-water equilibrium interpolation. All 12 tests passed.
 - Next / blockers: Pure water and methane only, 273.15 to 293.15 K, no plugging prediction.
+
+## 2026-12-24 · T299 · ChatGPT · Packing geometry and Stichlmair coefficients

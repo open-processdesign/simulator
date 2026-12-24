@@ -21,7 +21,9 @@ from __future__ import annotations
 import copy
 import json
 import math
+import os
 import sys
+from contextlib import contextmanager
 
 from .adapter import Issue, Severity
 from .runtime import _issue_dict, _load_engine, simulate
@@ -98,9 +100,28 @@ def _process_context():
     return multiprocessing.get_context("spawn")
 
 
+@contextmanager
+def _one_thread_each():
+    """Processes started here share the cores: matrix routines with a thread per core in each would wait for each other (D492)."""
+    name = "OPENBLAS_NUM_THREADS"
+    if name in os.environ:
+        yield
+        return
+    os.environ[name] = "1"
+    try:
+        yield
+    finally:
+        del os.environ[name]
+
+
 def _map_cases(payloads, workers, worker):
     if workers == 1 or not payloads:
         return [worker(case) for case in payloads]
+    with _one_thread_each():
+        return _in_processes(payloads, workers, worker)
+
+
+def _in_processes(payloads, workers, worker):
     try:
         from concurrent.futures import ProcessPoolExecutor, as_completed
         from concurrent.futures.process import BrokenProcessPool

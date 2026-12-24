@@ -144,16 +144,3 @@ def valve_flow(coefficient: float, P1: float, P2: float, v: float, MW: float, ga
         return coefficient * drive(P1 - P2) / math.sqrt(v * MW)
     x = min(1 - P2 / P1, limit)
     return coefficient * (1 - x / (3 * limit)) * drive(x * P1) / math.sqrt(v * MW)
-
-
-def solve_temperature(fluid: Fluid, kind: str, P: float, z: np.ndarray, h: float, guess: float) -> float:
-    """T of a single phase from its molar enthalpy."""
-    T = guess
-    for _ in range(60):
-        a = fluid.phase(kind, T, P, z).h - h
-        slope = (fluid.phase(kind, T + 0.01, P, z).h - h - a) / 0.01
-        step = max(-50.0, min(50.0, -a / slope))
-        T += step
-        if abs(step) < 1e-8:
-            return T
-    raise ValueError("temperature")

@@ -316,6 +316,128 @@
   "tables": []
  },
  {
+  "type": "stage_column",
+  "inlets": [
+   "in",
+   "in2",
+   "in3"
+  ],
+  "outlets": [
+   "bottom",
+   "top"
+  ],
+  "specs": {
+   "boilup_ratio": "1",
+   "bottom_rate": "mol/s",
+   "bottom_temperature": "K",
+   "column_diameter": "m",
+   "downcomer_area_fraction": "1",
+   "feed_stage": "1",
+   "feed_stage_in2": "1",
+   "feed_stage_in3": "1",
+   "hole_area_fraction": "1",
+   "murphree_efficiency": "1",
+   "number_of_stages": "1",
+   "packing_area": "1/m",
+   "packing_c1": "1",
+   "packing_c2": "1",
+   "packing_c3": "1",
+   "pressure": "Pa",
+   "reboiler_duty": "W",
+   "reflux_ratio": "1",
+   "stage_heat_loss": "W",
+   "stage_packing_height": "m",
+   "stage_pressure_drop": "Pa",
+   "temperature": "K",
+   "top_rate": "mol/s",
+   "tray_hole_diameter": "m",
+   "tray_spacing": "m",
+   "voidage": "1",
+   "weir_height": "m"
+  },
+  "options": {
+   "condenser": [
+    "none",
+    "partial",
+    "total"
+   ],
+   "reboiler": [
+    "none",
+    "kettle"
+   ],
+   "pressure_profile": [
+    "given",
+    "trays",
+    "packing"
+   ]
+  },
+  "components": [],
+  "tables": []
+ },
+ {
+  "type": "reactive_column",
+  "inlets": [
+   "in",
+   "in2",
+   "in3"
+  ],
+  "outlets": [
+   "bottom",
+   "top"
+  ],
+  "specs": {
+   "boilup_ratio": "1",
+   "bottom_rate": "mol/s",
+   "bottom_temperature": "K",
+   "catalyst_density": "kg/m3",
+   "column_diameter": "m",
+   "downcomer_area_fraction": "1",
+   "feed_stage": "1",
+   "feed_stage_in2": "1",
+   "feed_stage_in3": "1",
+   "first_reactive_stage": "1",
+   "hole_area_fraction": "1",
+   "last_reactive_stage": "1",
+   "murphree_efficiency": "1",
+   "number_of_stages": "1",
+   "packing_area": "1/m",
+   "packing_c1": "1",
+   "packing_c2": "1",
+   "packing_c3": "1",
+   "pressure": "Pa",
+   "reboiler_duty": "W",
+   "reflux_ratio": "1",
+   "stage_heat_loss": "W",
+   "stage_holdup": "m3",
+   "stage_packing_height": "m",
+   "stage_pressure_drop": "Pa",
+   "temperature": "K",
+   "top_rate": "mol/s",
+   "tray_hole_diameter": "m",
+   "tray_spacing": "m",
+   "voidage": "1",
+   "weir_height": "m"
+  },
+  "options": {
+   "condenser": [
+    "none",
+    "partial",
+    "total"
+   ],
+   "reboiler": [
+    "none",
+    "kettle"
+   ],
+   "pressure_profile": [
+    "given",
+    "trays",
+    "packing"
+   ]
+  },
+  "components": [],
+  "tables": []
+ },
+ {
   "type": "gas_cyclone",
   "inlets": [
    "in"

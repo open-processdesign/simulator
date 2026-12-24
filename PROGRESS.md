@@ -2122,6 +2122,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: prices of cyclones, precipitators, thickeners, screens, centrifuges, crystallisers, tunnel dryers and fluidised beds.
 - next: batch, T396 to T406.
 
+## 2026-12-24 · T1026 · Claude
+- File → Open reads `.dwxmz` and `.dwxml` (`web/src/dwsim/read.ts`) and lists what to check (`DwsimSummary.tsx`); tests with a flowsheet written by hand (`sample.ts`).
+- Engine: a zero-order step stops with its reactant (`adapters/kinetics.py`); before, only the balance warning told.
+- Open: rigorous columns, rate laws with partial pressure or fugacity basis, several pipe sections of different diameter (kept as feeds with a note).
+
 ## 2026-12-24 · T1019 · Claude (general gaps)
 - done: crash screen for a view, a tool and the whole page, with save, retry and reload (`web/src/components/CrashScreen.tsx`).
 - checked: Vitest; `e2e/crash.spec.ts` in Chrome with a stored flowsheet that cannot be drawn.

@@ -9,7 +9,7 @@ import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, 
 import { retag } from "./tags";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
-type Endpoint = { unit: string; port: string };
+export type Endpoint = { unit: string; port: string };
 
 export type FlowsheetAction =
   | { type: "add_component"; name: string; cas: string; formula?: string }
@@ -73,6 +73,8 @@ export type FlowsheetAction =
   | { type: "remove_stream"; id: string }
   | { type: "set_solids"; id: string; solids: Record<string, SolidFlow> }
   | { type: "set_stream_state"; id: string; field: StateField; quantity: Quantity | null; exclusive?: StateField[] }
+  /** Conditions of several feeds at once, from a table (T1025); one step to undo. */
+  | { type: "set_feeds"; states: Record<string, StreamState> }
   | { type: "set_composition"; id: string; fractions: Record<string, number> | null; molar_flow?: Quantity };
 
 /** Drops what the drawing keeps about units and streams that are gone. */
@@ -332,6 +334,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
     case "set_solids":
       return mapStreamState(doc, action.id, ({ solids: _old, ...rest }) =>
         Object.keys(action.solids).length ? { ...rest, solids: action.solids } : rest);
+    case "set_feeds":
+      return { ...doc, streams: doc.streams.map((s) => (action.states[s.id] ? { ...s, state: action.states[s.id] } : s)) };
     case "set_composition":
       return mapStreamState(doc, action.id, (st) => {
         const { mole_fractions: _old, ...rest } = st;

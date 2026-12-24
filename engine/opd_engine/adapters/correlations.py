@@ -1,12 +1,13 @@
 """Pure-component property correlations of database components (T186).
 
-`thermo` picks one correlation per property from a fixed list. Three kinds of choice are corrected:
+`thermo` picks one correlation per property from a fixed list. These choices are corrected:
 
 - choices that contradict other data or the normal boiling point (`data/correlation_methods.py`);
 - estimated vapour pressures: the Ambrose–Walton equation (Pure Appl. Chem. 61 (1989) 1395) with an
   acentric factor that gives 1 atm at the normal boiling point;
 - vapour pressures measured only far below the boiling point: one DIPPR 101 equation through the
   data, the boiling point and the critical point, because extrapolation can be wrong by a factor;
+- heat capacities of gases above the range of their equation of state (`_hot_gas_heat_capacity`);
 - the estimating methods below. Compared with data for the components that have both, the new ones
   have a clearly smaller median error.
 
@@ -25,6 +26,7 @@ from thermo import ChemicalConstantsPackage, chemical_package
 
 from ..data.correlation_methods import AMBROSE_WALTON_OMEGA, DIPPR101, METHODS
 from ..data.critical_points import BOILING, CRITICAL
+from ..data.gas_heat_capacity import NASA_GAS
 from ..models import Component, PropertyCorrelation
 from .petroleum import component_packages
 
@@ -34,6 +36,7 @@ _ESTIMATES = {
     "ThermalConductivityGases": ("GHARAGHEIZI_G", "DIPPR_9B"),  # 11 % → 5 %
     "EnthalpyVaporizations": ("MORGAN_KOBAYASHI", "RIEDEL"),  # 2.7 % → 1.6 %
 }
+_R_NASA = 8.314510  # J/(mol K), the gas constant of NASA TM-4513
 # Ambrose–Walton: ln(P/Pc) = Σ (a + ω b + ω² c) τ^n / Tr with n = 1, 1.5, 2.5, 5, a Wagner equation.
 _AMBROSE_WALTON = ((-5.97616, -5.03365, -0.64771), (1.29874, 1.11505, 2.41539),
                    (-0.60394, -5.41217, -4.26979), (-1.06841, -7.46628, 3.25259))
@@ -76,6 +79,7 @@ def correct(constants: Any, props: Any, cas_numbers: list[str | None]) -> None:
         gas, liquid = props.HeatCapacityGases[k], props.HeatCapacityLiquids[k]
         if not organic and gas.method == "LASTOVKA_SHAW" and "CRCSTD" in gas.all_methods:
             gas.method = "CRCSTD"  # the estimate is for organic compounds: 2 to 4 times too high for halides
+        _hot_gas_heat_capacity(gas, cas)
         if cas in AMBROSE_WALTON_OMEGA:
             w, Tc = AMBROSE_WALTON_OMEGA[cas], constants.Tcs[k]
             a, b, c, d = (p0 + w * p1 + w * w * p2 for p0, p1, p2 in _AMBROSE_WALTON)
@@ -96,6 +100,31 @@ def correct(constants: Any, props: Any, cas_numbers: list[str | None]) -> None:
                 method = _ESTIMATES[name][1]
             if method in correlation.all_methods:
                 correlation.method = method
+
+
+def _hot_gas_heat_capacity(gas: Any, cas: str) -> None:
+    """Continue the heat capacity of a reference equation of state above its last temperature (T1320).
+
+    Those polynomials end between 300 and 825 K for most substances, and `thermo` goes on along the last slope: ethylene was
+    17 % too high at 1000 K and acetylene 45 %. TRC's or Shomate's equation follows, whichever is closer at the join. Below
+    the join nothing changes; the enthalpy is continuous there.
+    """
+    name, limits = gas.method, gas.T_limits
+    if name != "HEOS_FIT" or limits[name][1] >= 1500.0:
+        return
+    low, join = limits[name]
+    if cas in NASA_GAS:
+        parts = []
+        for part, (T_min, T_max, a) in zip(("NASA_LOW", "NASA_HIGH"), NASA_GAS[cas]):
+            gas.add_correlation(name=part, model="DIPPR100", Tmin=T_min, Tmax=T_max, select=False, **{k: _R_NASA * v for k, v in zip("ABCDE", a)})
+            parts.append(part)
+        gas.add_piecewise_method("HEOS_FIT_NASA", [name, *parts], [low, join, *(row[1] for row in NASA_GAS[cas])])
+        return
+    others = [m for m in ("TRCIG", "WEBBOOK_SHOMATE") if m in gas.all_methods and limits[m][1] > join]
+    if others:
+        end = gas.calculate(join, name)
+        best = min(others, key=lambda m: abs(gas.calculate(join, m) - end))
+        gas.add_piecewise_method(f"{name}_{best}", [name, best], [low, join, limits[best][1]])
 
 
 def _other_liquid_heat_capacity(gas: Any, liquid: Any) -> str | None:

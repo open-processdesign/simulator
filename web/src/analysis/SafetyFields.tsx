@@ -86,7 +86,7 @@ export function CheckMessages({ answer }: { answer: ReturnType<typeof useCheck> 
 }
 
 export function Badge({ tone = "plain", children }: { tone?: "plain" | "ok" | "warn" | "error"; children: ReactNode }) {
-  const color = { plain: "border-border-strong text-muted", ok: "border-ok text-ok", warn: "border-warn text-warn", error: "border-error text-error" }[tone];
+  const color = { plain: "border-border-strong text-muted", ok: "border-ok text-ok", warn: "border-warn text-warn-text", error: "border-error text-error" }[tone];
   return <span className={`inline-block whitespace-nowrap rounded-sm border px-1.5 text-xs ${color}`}>{children}</span>;
 }
 

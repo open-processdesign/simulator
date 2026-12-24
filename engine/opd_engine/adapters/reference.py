@@ -366,7 +366,8 @@ class _Thermo:
         else:
             flasher = CheckedFlash if activity else BubbleDewFlash if self._searched else FlashVL
             self.flasher = flasher(self.constants, self.props, liquid=liquid, gas=gas)
-            if self.package not in ("IDEAL", "KVALUE", "GRAYSON"):
+            # GERG-2008 is fitted to gases: at high pressure its dense side can have a second root without meaning.
+            if self.package not in ("IDEAL", "KVALUE", "GRAYSON", "GERG2008"):
                 self._look_for_two_liquids()
 
     def _look_for_two_liquids(self) -> None:
@@ -734,6 +735,15 @@ class _Thermo:
         def outside(v: float) -> bool:  # on the single-phase side of the edge
             return v <= 0.0 if VF == 0.0 else v >= 1.0
 
+        def divide(a: float, b: float) -> tuple[float, float] | None:
+            """The middle and its vapour fraction, or a point near it when `thermo` finds no phase split there; None when none works (T1321)."""
+            for part in (0.5, 0.45, 0.55, 0.35, 0.65):
+                try:
+                    return (T := a + part * (b - a)), vf(T)
+                except Exception:  # noqa: BLE001 — thermo raises many kinds
+                    continue
+            return None
+
         grid = [300.0 * 1.15 ** k for k in range(-12, 13)]  # ≈ 56 K … 1.6e3 K
         values = []
         for T in grid:
@@ -750,8 +760,13 @@ class _Thermo:
             raise ValueError(f"no {'bubble' if VF == 0.0 else 'dew'} point at P = {P:.0f} Pa")
         single, two = pair
         for _ in range(100):
-            mid = 0.5 * (single + two)
-            if outside(vf(mid)):
+            found = divide(single, two)
+            if found is None:
+                if abs(two - single) > 1e-5 * two:
+                    raise ValueError(f"no {'bubble' if VF == 0.0 else 'dew'} point at P = {P:.0f} Pa")
+                break  # the second phase is too small for `thermo` here: `two` is the edge to 0.004 K
+            mid, share = found
+            if outside(share):
                 single = mid
             else:
                 two = mid

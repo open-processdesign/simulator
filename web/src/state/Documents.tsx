@@ -1,5 +1,6 @@
+import type { DwsimResult } from "@/dwsim/read";
 import { setCanvas } from "./canvas";
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { FilePlus2, Files, FolderOpen, X, Lock, RotateCcw, Check, Loader2, AlertCircle } from "lucide-react";
 import { ExampleLibrary } from "@/components/ExampleLibrary";
@@ -51,6 +52,12 @@ interface Desk {
   notice: string;
   dismiss: () => void;
 }
+/** Files the program opens as a process: its own, and flowsheets saved by DWSIM (T1026). */
+export const OPEN_TYPES = ".json,application/json,.dwxmz,.dwxml";
+const DWSIM_FILE = /\.dwxm[lz]$/i;
+interface Converted { file: string; result: DwsimResult }
+const DwsimSummary = lazy(() => import("@/dwsim/DwsimSummary").then(m => ({ default: m.DwsimSummary })));
+
 const Context = createContext<Desk | null>(null);
 export const useDocuments = () => useContext(Context);
 
@@ -73,6 +80,7 @@ export function Documents({ children }: { children: ReactNode }) {
   const [last, setLast] = useState<Flowsheet | null>(null);
   const [storageError, setStorageError] = useState(false);
   const [notice, setNotice] = useState("");
+  const [converted, setConverted] = useState<Converted[]>([]);
   const views = useRef(new Map<string, Step>());
   const active = useRef(book.active);
   const update = useCallback((item: Sheet) => {
@@ -143,14 +151,24 @@ export function Documents({ children }: { children: ReactNode }) {
   const importFiles = async (files: File[]) => {
     const docs: Flowsheet[] = [];
     const errors: string[] = [];
+    const converted: Converted[] = [];
     for (const file of files) {
       try {
+        if (DWSIM_FILE.test(file.name)) {
+          // Its reader is loaded only for such a file.
+          const { readDwsim } = await import("@/dwsim/read");
+          const result = await readDwsim(new Uint8Array(await file.arrayBuffer()), file.name).catch(() => null);
+          if (result) { docs.push(result.doc); converted.push({ file: file.name, result }); }
+          else errors.push(t("file.error_dwsim", { file: file.name }));
+          continue;
+        }
         const parsed = parseDocuments(await file.text());
         if (parsed.ok) docs.push(...parsed.docs);
         else errors.push(t(`file.error_${parsed.reason}`, { file: file.name }));
       } catch { errors.push(t("documents.readError", { file: file.name })); }
     }
     open(docs);
+    setConverted(converted);
     setNotice(errors.join(" · "));
   };
   return <Context.Provider value={{ book, open, activate, close, importFiles, notice, storageError, dismiss: () => setNotice(""),
@@ -160,6 +178,9 @@ export function Documents({ children }: { children: ReactNode }) {
         <Session id={s.id} visible={book.active === s.id} update={update}>{children}</Session>
       </SelectionProvider></RunProvider>
     </FlowsheetProvider>)}
+    {converted[0] && <Suspense fallback={null}>
+      <DwsimSummary key={converted[0].file + converted.length} {...converted[0]} onClose={() => setConverted(c => c.slice(1))} />
+    </Suspense>}
   </Context.Provider>;
 }
 
@@ -193,17 +214,19 @@ export function DocumentTabs() {
           return <div key={s.id} className="document-tab" data-active={book.active === s.id}>
             <button role="tab" aria-selected={book.active === s.id} aria-controls="process-editor"
               tabIndex={book.active === s.id ? 0 : -1} title={label(s) + " · " + t(`documents.${s.status}`)}
-              onClick={() => activate(s.id)} onKeyDown={e => {
+              onClick={() => activate(s.id)} aria-keyshortcuts="Delete" onKeyDown={e => {
+                if (e.key === "Delete") { e.preventDefault(); close(s); return; }
                 if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
                 e.preventDefault();
                 const n = book.sheets.length;
                 activate(book.sheets[e.key === "Home" ? 0 : e.key === "End" ? n - 1 : (i + (e.key === "ArrowLeft" ? -1 : 1) + n) % n].id);
                 requestAnimationFrame(() => document.querySelector<HTMLElement>(".documents [aria-selected=true]")?.focus());
               }}>
-              {Icon && <Icon size={14} aria-hidden className={s.status === "running" ? "animate-spin" : s.status === "solved" ? "text-ok" : "text-warn"} />}
+              {Icon && <Icon size={14} aria-hidden className={s.status === "running" ? "animate-spin" : s.status === "solved" ? "text-ok" : "text-warn-text"} />}
               <span>{label(s)}</span>
             </button>
-            <button aria-label={t("documents.close", { name: label(s) })} onClick={() => close(s)}><X size={13} /></button>
+            {/* For the pointer; the keyboard has Delete, and the list of open processes has a button (T1022). */}
+            <button aria-hidden tabIndex={-1} aria-label={t("documents.close", { name: label(s) })} onClick={() => close(s)}><X size={13} /></button>
           </div>;
         })}
       </div>
@@ -211,7 +234,7 @@ export function DocumentTabs() {
       <button aria-label={t("documents.import")} title={t("documents.import")} onClick={() => picker.current?.click()}><FolderOpen size={16} /></button>
       <ExampleLibrary open={open} />
       {reopen && <button aria-label={t("documents.reopen")} title={t("documents.reopen")} onClick={reopen}><RotateCcw size={15} /></button>}
-      <input ref={picker} type="file" hidden multiple accept=".json,application/json" onChange={e => {
+      <input ref={picker} type="file" hidden multiple accept={OPEN_TYPES} onChange={e => {
         void importFiles(Array.from(e.target.files ?? [])); e.target.value = "";
       }} />
     </div>
@@ -231,6 +254,7 @@ export function DocumentTabs() {
             <span className="text-xs text-muted">{s.doc.thermo.package} · {t("status_bar.size", { units: s.doc.units.length, streams: s.doc.streams.length })} · {t(`documents.${s.status}`)}</span>
           </button>
           <button className="text-xs text-accent-strong" onClick={() => downloadDocument(s.doc)}>{t("file.save")}</button>
+          <button className="text-xs text-muted hover:text-text" aria-label={t("documents.close", { name: label(s) })} onClick={() => close(s)}><X size={16} aria-hidden /></button>
         </div>)}
       </div>
     </dialog>

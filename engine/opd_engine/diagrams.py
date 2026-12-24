@@ -195,6 +195,12 @@ def _extreme(curve: list[tuple[float, float, str]], axis: int) -> tuple[float, f
     return point[0], point[1]
 
 
+def _hermite(s: float, a: float, b: float, slope_a: float, slope_b: float) -> float:
+    """Value at s in 0…1 of the cubic through a and b with these slopes in s."""
+    r = 1 - s
+    return float(a * (1 + 2 * s) * r * r + b * s * s * (3 - 2 * s) + slope_a * s * r * r - slope_b * s * s * r)
+
+
 def _trace_envelope(th: _Thermo, z: list[float], start_pressure: float = 1e5,
                     max_points: int = 400) -> tuple[list[tuple[float, float, str]], tuple[float, float] | None]:
     """Dew curve from `start_pressure` to the critical point, then the bubble curve back down.
@@ -289,8 +295,10 @@ def _trace_envelope(th: _Thermo, z: list[float], start_pressure: float = 1e5,
         new, J, iterations = result
         direction = tangent
         if critical is None and new[k] * X[k] < 0:
-            s = float(X[k] / (X[k] - new[k]))
-            critical = tuple(math.exp(X[m] + s * (new[m] - X[m])) for m in (n, n + 1))
+            # Cubic in ln K_k with the slopes at both ends; a straight line was up to 0.9 K and 1.2 % off (T1322).
+            s, width = float(X[k] / (X[k] - new[k])), float(new[k] - X[k])
+            ahead = np.linalg.solve(J, unit)
+            critical = tuple(math.exp(_hermite(s, X[m], new[m], width * tangent[m] / tangent[k], width * ahead[m] / ahead[k])) for m in (n, n + 1))
             curve.append((*critical, "dew"))
         X = new
         T, P = math.exp(X[n]), math.exp(X[n + 1])

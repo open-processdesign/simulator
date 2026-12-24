@@ -9,7 +9,8 @@ For an older release, unpack its tag and put its engine first on the path:
     git archive v0.1.3 engine examples | tar x -C /tmp/old
     PYTHONPATH=/tmp/old/engine python engine/scripts/keep_saved_files.py 0.1.3 /tmp/old
 
-A file that an earlier release already holds unchanged is not kept twice.
+A file that an earlier release already holds unchanged is not kept twice, unless `CORRECTED` in the test names each of its records:
+those results are no longer compared, so the present ones are kept.
 """
 
 from __future__ import annotations
@@ -21,10 +22,12 @@ from pathlib import Path
 from opd_engine import runtime
 
 KEPT = Path(__file__).resolve().parents[1] / "tests" / "saved_files"
+sys.path.insert(0, str(KEPT.parent))
+from test_saved_files import CORRECTED  # noqa: E402
 
 
 def main(release: str, root: Path) -> None:
-    known = [json.loads(p.read_text(encoding="utf-8"))["file"] for p in KEPT.glob("*/*.opd.json")]
+    known = [json.loads(p.read_text(encoding="utf-8"))["file"] for p in KEPT.glob("*/*.opd.json") if f"{p.parent.name}/{p.name}" not in CORRECTED]
     target = KEPT / release
     target.mkdir(parents=True, exist_ok=True)
     for path in sorted((root / "examples").glob("*.opd.json")):

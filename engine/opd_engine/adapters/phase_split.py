@@ -73,6 +73,25 @@ class _Mixture:
         return np.array(self.phase(gas, x).lnphis(), dtype=float)[self.present]
 
 
+def _stationary(mix: _Mixture, d: Any, known: list[tuple[bool, Any]], gas: bool, x: Any) -> tuple[float, Any]:
+    """Successive substitution from x: how far the tangent plane lies above the phase that it ends at, for the best amount of it, and its composition."""
+    for _ in range(60):
+        ln_phi = mix.ln_phi(gas, x)
+        if not np.all(np.isfinite(ln_phi)):
+            break
+        ln_w = d - ln_phi
+        w = np.exp(ln_w)
+        new = w / w.sum()
+        moved = np.abs(new - x).max()
+        x = new
+        if any(g == gas and np.abs(y - x).max() < 1e-6 for g, y in known):
+            break  # back at a phase that is there already
+        if moved < 1e-9:
+            break
+    ln_phi = mix.ln_phi(gas, x)
+    return -float(np.sum(x * (np.log(np.maximum(x, 1e-300)) + ln_phi - d))), x
+
+
 def _missing_phase(mix: _Mixture, d: Any, known: list[tuple[bool, Any]], limit: float = _UNSTABLE) -> tuple[bool, Any] | None:
     """Composition of a phase that lowers the Gibbs energy, or None: the one with the lowest sum of the search."""
     n = len(d)
@@ -80,26 +99,12 @@ def _missing_phase(mix: _Mixture, d: Any, known: list[tuple[bool, Any]], limit: 
     trials += [(False, np.where(np.arange(n) == k, 1.0, 1e-3)) for k in range(n)]
     best: tuple[float, bool, Any] | None = None
     for gas, start in trials:
-        x = start / start.sum()
-        for _ in range(60):
-            ln_phi = mix.ln_phi(gas, x)
-            if not np.all(np.isfinite(ln_phi)):
-                break
-            ln_w = d - ln_phi
-            w = np.exp(ln_w)
-            total = w.sum()
-            new = w / total
-            moved = np.abs(new - x).max()
-            x = new
-            if any(g == gas and np.abs(y - x).max() < 1e-6 for g, y in known):
-                break  # back at a phase that is there already
-            if moved < 1e-9:
-                break
-        ln_phi = mix.ln_phi(gas, x)
-        # The distance of the tangent plane at x, for the best amount of it.
-        gain = -float(np.sum(x * (np.log(np.maximum(x, 1e-300)) + ln_phi - d)))
-        if gain > limit and (best is None or gain > best[0]):
-            best = gain, gas, x
+        try:
+            found = _stationary(mix, d, known, gas, start / start.sum())
+        except (ValueError, ArithmeticError):  # the equation has no state at a composition on the way: no such phase from this start
+            continue
+        if found[0] > limit and (best is None or found[0] > best[0]):
+            best = found[0], gas, found[1]
     return None if best is None else (best[1], best[2])
 
 

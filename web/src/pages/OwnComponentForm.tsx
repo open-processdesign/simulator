@@ -133,7 +133,7 @@ export function OwnComponentForm({ component, onClose }: { component?: Component
       <section aria-live="polite" className="flex flex-col gap-1 border-t border-border pt-3">
         <h3 className="text-sm font-semibold">{t("components.own.used")}</h3>
         {!row ? <p className="text-sm text-muted">{t(status.state === "ready" ? "components.own.start" : "thermo.binary_waiting")}</p>
-          : row.code ? <p className="text-sm text-warn">{t(`components.own.problems.${row.code}`)}</p>
+          : row.code ? <p className="text-sm text-warn-text">{t(`components.own.problems.${row.code}`)}</p>
           : (
             <table className="max-w-xl text-sm">
               <tbody>{row.properties.map((p) => {

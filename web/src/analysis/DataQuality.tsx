@@ -132,7 +132,7 @@ function Report({ doc, properties, pairs, errors, results }: { doc: Flowsheet; p
       <Card title={t("analysis.quality.look_first")}>
         {first.length === 0 ? <p className="text-sm">{t("analysis.quality.nothing")}</p>
           : <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm">{(all ? first : first.slice(0, 6)).map((text) => <li key={text}>{text}</li>)}</ol>}
-        {first.length > 6 && <button type="button" className="self-start text-sm text-accent hover:underline" onClick={() => setAll(!all)}>{all ? t("analysis.quality.less") : t("analysis.quality.more", { count: first.length - 6 })}</button>}
+        {first.length > 6 && <button type="button" className="self-start text-sm text-accent-strong hover:underline" onClick={() => setAll(!all)}>{all ? t("analysis.quality.less") : t("analysis.quality.more", { count: first.length - 6 })}</button>}
       </Card>
       {components.length > 0 && (
         <Card title={t("analysis.quality.properties")}>

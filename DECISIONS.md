@@ -1157,3 +1157,9 @@ Above the critical pressure `thermo` can call both phases of a flash liquids. Th
 ## D593 — A drum says when its liquid would split (Claude, Duet; T523, T1294)
 
 The flash drum calculates one liquid. With activity models that can split, the liquid is now tested like that of the columns (D590), and `flash_one_liquid` says that the temperature and the vapour can be wrong. It is a warning, so files keep their results. The Validation Center compares boiling points of two liquids with a small search of its own (`"liquids": 2` in a bubble case): both liquids boil at one temperature, so the liquid is split, the water-rich part is boiled alone, and the split is repeated at that temperature.
+
+## D720 — Reference programs for the property methods (Claude, Duet; T588–T607)
+
+The tests of the equations of state compare with numbers from CoolProp 8.1.0 (reference equations of the pure fluids) and NIST's `teqp` 0.23.2 (GERG-2008, Lee–Kesler–Plöcker). The numbers stand in the tests with the program and version; neither program is installed in CI or used by the engine. Cubic equations, PSRK's mixing rule, Grayson–Streed and the two-constant activity models are written out a second time in the tests.
+
+Two results of Lee–Kesler–Plöcker are wrong and stay visible as known gaps with a limit that must not grow (T1310, T1311). They are not fixed here: the first needs another form of the equation, the second parameters whose source is not at hand.

@@ -244,11 +244,15 @@ export interface AnalysisResult {
   /** Exchanger network with the least utilities (T253); duties in W, temperatures in K. */
   matches?: NetworkMatch[];
   targets?: { heating: number; cooling: number; pinches: { hot: number; cold: number }[] };
-  network_units?: number;
+  units?: number;
   minimum_pairs?: number;
-  /** Pareto front (T294). */
-  front?: { objectives: { objective: StudyVariable; goal: "minimize" | "maximize" }[]; variables: StudyVariable[]; points: ParetoPoint[]; knee: ParetoPoint | null;
-    solutions: number; limit_reached: boolean };
+  /** Pareto front (T294); `knee` is the point nearest the ideal one. */
+  objectives?: { objective: StudyVariable; goal: "minimize" | "maximize" }[];
+  variables?: StudyVariable[];
+  points?: ParetoPoint[];
+  knee?: ParetoPoint | null;
+  solutions?: number;
+  limit_reached?: boolean;
   /** Recycles and design targets solved as one system (T286A, T289). */
   simultaneous?: { method: "newton" | "homotopy" | null; history: { iteration: number; residual: number; homotopy: number }[];
     adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[] };

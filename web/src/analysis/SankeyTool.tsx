@@ -72,17 +72,17 @@ export function SankeyTool() {
           options={document.components.map((c) => ({ value: c.id, label: c.name }))} />}
         <p className="text-xs text-subtle">{name(mode === "energy" ? "help_energy" : "help")}</p>
       </>}>
-      {(result) => <Answer {...result} units={units} show={show} />}
+      {(result) => <Answer {...result} shown={units} show={show} />}
     </ToolLayout>
   );
 }
 
-function Answer({ nodes, links = [], mode, limit = 0, units, show }: AnalysisResult & { units: ReturnType<typeof useUnits>; show: ReturnType<typeof useShow> }) {
+function Answer({ nodes, links = [], mode, limit = 0, shown, show }: AnalysisResult & { shown: ReturnType<typeof useUnits>; show: ReturnType<typeof useShow> }) {
   const { t } = useTranslation();
   const name = (key: string) => t(`analysis.sankey.${key}`);
   const graph = (nodes ?? []) as unknown as SankeyNode[];
   const kind = mode === "energy" ? "power" : "mass_flow";
-  const unit = units.unit(kind);
+  const unit = shown.unit(kind);
   return (
     <>
       <Card title={name("chart")}>

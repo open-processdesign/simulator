@@ -54,6 +54,9 @@ import { PlantData } from "./PlantData";
 import { PriceRecords } from "./PriceRecords";
 import { Simultaneous } from "./Simultaneous";
 import { ProfileComparison } from "./ProfileComparison";
+import { ExchangerNetwork } from "./ExchangerNetwork";
+import { ParetoTool } from "./ParetoTool";
+import { SankeyTool } from "./SankeyTool";
 import { TagTool } from "./TagTool";
 
 /** Calculations beside the flowsheet (T141 and later): a list of tools, inputs, then the result. */
@@ -63,8 +66,8 @@ export const GROUPS = [
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation, catalyst_life: CatalystLife } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
-  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions, profiles: ProfileComparison, simultaneous: Simultaneous } },
-  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, exergy: ExergyTool, green: GreenMetrics, water_pinch: WaterPinch, price_records: PriceRecords } },
+  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, pareto: ParetoTool, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions, profiles: ProfileComparison, simultaneous: Simultaneous } },
+  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, sankey: SankeyTool, exchanger_network: ExchangerNetwork, exergy: ExergyTool, green: GreenMetrics, water_pinch: WaterPinch, price_records: PriceRecords } },
   { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, safety_report: SafetyReport } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter, reconcile: Reconcile, plant_data: PlantData } },
   { key: "learn", tools: { lessons: Lessons, class_check: ClassCheck } },

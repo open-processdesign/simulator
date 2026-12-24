@@ -89,6 +89,7 @@ def test_additional_equations(key, inputs, expected):
 
 KISTER = {"id": "kister_haas_1990", "hole_diameter": 0.005, "surface_tension": 0.01246, "liquid_density": 582,
           "gas_density": 0.523, "tray_spacing": 0.9, "clear_liquid_height": 0.013496}
+BENNETT = {"hole_diameter": 0.01, "hole_velocity": 10, "hole_area_fraction": 0.1, "liquid_density": 1010, "gas_density": 10, "tray_spacing": 0.5}
 ETHANOL = {"clear_liquid_height": 0.0173, "hole_diameter": 5e-3, "hole_velocity": 18.48, "liquid_density": 986, "gas_density": 1.923}
 
 
@@ -98,6 +99,13 @@ ETHANOL = {"clear_liquid_height": 0.0173, "hole_diameter": 5e-3, "hole_velocity"
     # Benitez, example 4.8 (FOSSEE): 0.05 kg of liquid per kg of vapour; weeping insignificant, Fr far above 0.5.
     ({"id": "bennett_entrainment", **ETHANOL, "hole_area_fraction": 0.101, "tray_spacing": 0.5}, 0.05, 0.03),
     ({"id": "hole_froude", **{k: v for k, v in ETHANOL.items() if k != "hole_diameter"}}, 18.48 * (1.923 / (986 * 9.80665 * 0.0173)) ** 0.5, 1e-9),
+    # d_h²σ/ρ_L = 1 and S/h = 25: 0.0277 · 0.001^0.1 · 5.
+    ({"id": "kister_haas_1990", "hole_diameter": 0.01, "surface_tension": 0.01, "liquid_density": 1000, "gas_density": 1, "tray_spacing": 0.5,
+      "clear_liquid_height": 0.02}, 0.0694152, 1e-5),
+    # Load 0.1 m/s, so the liquid share is e^(−12.55 · 0.1^0.91) = 0.21353. h = d: froth 0.04683 + 2.93892 m, exponent 0.57444;
+    # h = 2d: froth 0.09366 + 1.08406 m, exponent 0.18210. Then 0.00335 (froth/0.5)^1.1 √101 (h/froth)^exponent.
+    ({"id": "bennett_entrainment", **BENNETT, "clear_liquid_height": 0.01}, 0.0091017, 1e-4),
+    ({"id": "bennett_entrainment", **BENNETT, "clear_liquid_height": 0.02}, 0.041131, 1e-4),
     # √(Δρ/ρ_G) = 10 gives a gas share of 14/15, and σ/Δρ = 16/1000 in the units of the paper.
     ({"id": "stupin_kister_2002", "surface_tension": 0.016, "liquid_density": 1010, "gas_density": 10, "liquid_load": 0.05},
      0.445 * 14 / 15 * 0.016**0.25 - 0.07, 1e-9),

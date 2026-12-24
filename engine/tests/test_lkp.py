@@ -58,3 +58,19 @@ def test_propane_butane_regression_ceiling(temp, p_limit, y_limit):
     assert len(rows) == 10
     for row in rows:
         assert abs(row["deviation"]) <= {"pressure": p_limit, "y": y_limit}[row["quantity"]]
+
+
+@pytest.mark.parametrize("liquid", [False, True])
+def test_constant_pressure_fugacity_derivative(liquid):
+    from opd_engine.adapters.association_eos import HelmholtzPhase
+    model = LKP([647.096, 512.6], [22.064e6, 8.096e6], [.344, .565], np.zeros((2, 2)))
+    phase = HelmholtzPhase(model, [None, None], liquid=liquid, T=350., P=5e4, zs=[.4, .6])
+    slope = np.dot(phase.zs, phase.dlnphis_dT())
+    assert phase.H_dep() == pytest.approx(-8.31446261815324*350**2*slope, rel=1e-6)
+
+
+@pytest.mark.parametrize("name", ["water", "methanol", "ethanol"])
+def test_associating_components_fail_explicitly(name):
+    from test_saft import document
+    result = ENGINE.validate(document("LKP", name, "benzene"))
+    assert "unsupported_thermo" in [i.code for i in result]

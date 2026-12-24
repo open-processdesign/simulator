@@ -1899,3 +1899,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T159B2 · ChatGPT · Inert solids in recycle loops
 - Solved fixed-split inert solid recycles, including mixed feed contributions. Reject singular or ill-conditioned systems. Checked all 28 flowsheet solids tests including a 75% recycle and a zero purge. No live DWSIM test.
 - Next / blockers: crystalliser, dryer and cyclone need phase and outlet contracts.
+
+## 2026-12-24 · T187B · ChatGPT · Pitzer brine evaporation and crystallisation on flowsheets

@@ -15,12 +15,15 @@ import argparse
 import copy
 import json
 import math
+import os
 import random
 import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # before numpy: the processes of --jobs share the cores (D492)
 
 # Specs in these units grow with the size of the plant. All others are intensive.
 EXTENSIVE = {"W", "W/K", "mol/s", "kg/s", "m3/s", "m2", "m3"}

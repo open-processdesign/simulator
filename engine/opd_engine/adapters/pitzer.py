@@ -182,11 +182,6 @@ class Solution:
     def ionic_strength(self) -> float:
         return 0.5 * float(self.molality @ self.model.z**2)
 
-    @property
-    def osmotic_coefficient(self) -> float | None:
-        total = float(self.molality.sum())
-        return None if total < 1e-12 else -self.ln_water / (MW_WATER * total)
-
 
 class ElectrolyteError(ValueError):
     pass

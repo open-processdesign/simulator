@@ -955,3 +955,9 @@ def pump_catalog_json() -> str:
     from .pumps import pump_catalog
 
     return json.dumps(pump_catalog(), allow_nan=False)
+
+
+def compressor_catalog_json() -> str:
+    from .compressor_map import compressor_catalog
+
+    return json.dumps(compressor_catalog(), allow_nan=False)

@@ -441,7 +441,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T298 | Catalyst properties and provenance. | – | done (engine; 2026-12-24) |
 1review (ChatGPT #278) |
 1review (ChatGPT #280) |
-| T301 | Compressor maps and operating envelopes. | – | todo (ChatGPT) |
+1review (ChatGPT #281) |
 | T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
 | T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |
 | T304 | Fouling resistances by service. | – | in progress (engine; first records) |

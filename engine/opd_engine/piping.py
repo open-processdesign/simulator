@@ -322,7 +322,8 @@ def _line_request(th: Any, zs: list[float], stream: dict[str, Any], request: dic
         diameter, size = _number(request, "diameter"), None
     surface = request.get("surface")
     if request.get("roughness") is not None:
-        roughness = _number(request, "roughness", 0.0)
+        smooth = request["roughness"] == 0 and not isinstance(request["roughness"], bool)
+        roughness = 0.0 if smooth else _number(request, "roughness", 0.0)
     elif isinstance(surface, dict):
         roughness = surface_roughness(str(surface.get("group")), str(surface.get("surface")))
     else:

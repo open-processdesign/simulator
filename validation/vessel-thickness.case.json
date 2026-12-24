@@ -1,0 +1,28 @@
+{
+  "id": "vessel-thickness",
+  "order": 88,
+  "group": "units",
+  "title": {
+    "en": "Wall thickness of a pressure vessel",
+    "tr": "Basınçlı kabın et kalınlığı"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "University of Western Australia, Design & Analysis notes, Pressure Vessels, solution of problem 3",
+    "url": "https://danotes.mech.uwa.edu.au/pressVessels/solutions/soln02.pdf"
+  },
+  "note": {
+    "en": "The source uses thin-wall formulas on the inside diameter; the engine uses those of ASME VIII-1. Without corrosion allowance.",
+    "tr": "Kaynak iç çapla ince cidar formüllerini, motor ASME VIII-1 formüllerini kullanır. Korozyon payı yoktur."
+  },
+  "kind": "calculation",
+  "calculation": "pressure_vessel",
+  "runs": [
+    {"request": {"diameter": 0.92, "length": 2, "design_pressure": 2750000.0, "allowable_stress": 108000000.0, "joint_efficiency": 0.85, "corrosion_allowance": 0},
+     "checks": [
+       {"label": {"en": "Shell, joint efficiency 0.85", "tr": "Gövde, kaynak verimi 0,85"}, "path": "values.shell_circumferential", "reference": 14.0, "unit": "mm", "tolerance": 0.02}]},
+    {"request": {"diameter": 0.92, "length": 2, "design_pressure": 2750000.0, "allowable_stress": 108000000.0, "joint_efficiency": 1, "corrosion_allowance": 0},
+     "checks": [
+       {"label": {"en": "Seamless 2:1 ellipsoidal head", "tr": "Dikişsiz 2:1 elips başlık"}, "path": "values.head_required", "reference": 11.9, "unit": "mm", "tolerance": 0.02}]}
+  ]
+}

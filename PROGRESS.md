@@ -1890,3 +1890,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: web tests, and every surface and equation with the real engine in Chromium.
 - limits: the tray equations carry a warning, because the ranges of the original papers are not confirmed; parameters of other salts cannot be entered for NRTL yet.
 - next: the screen of T318 after its engine part (ChatGPT), T315C.
+
+## 2026-12-24 · T315C · Claude
+- done: ten benchmark cases with 105 values (D251); the pipe line tool accepts a smooth pipe (roughness 0).
+- checked: every case in the tests and with the real engine in Chromium.
+- found: the Prandtl–Colebrook friction factor is 2 to 4 % low above Re = 10⁶; Fuller is 6 to 9 % low for krypton in helium. Both are shown as known gaps.
+- next: cases for reactors, columns and trays, and DWSIM results; open worked examples with all inputs are hard to find.

@@ -258,3 +258,21 @@ def test_response_measures():
     # ∫ (y_final − y) dt = 0.5 F0 [τ (1 − e^(−T/τ)) − T e^(−T/τ)], by trapezoids on 100 steps.
     exact = 0.5 * F0 * (100 * (1 - math.exp(-10)) - 1000 * math.exp(-10))
     assert m["iae"]["value"] == pytest.approx(exact, rel=2e-3)
+
+
+def test_rows_are_reported_while_it_runs(monkeypatch):
+    monkeypatch.setattr("opd_engine.dynamics.PROGRESS_INTERVAL", 0.0)
+    events = []
+    doc, request = json.dumps(example("flash-drum")), ask(steps=10)
+    answer = json.loads(dynamics_json(doc, json.dumps(request), lambda text: events.append(json.loads(text))))
+    assert answer == json.loads(dynamics_json(doc, json.dumps(request)))
+    assert [(e["step"], e["steps"]) for e in events] == [(k, 10) for k in range(11)]
+    for name, column in answer["columns"].items():  # the parts joined are the whole
+        assert [v for e in events for v in e["columns"][name]["values"]] == column["values"]
+
+
+def test_reports_wait_for_the_interval(monkeypatch):
+    monkeypatch.setattr("opd_engine.dynamics.PROGRESS_INTERVAL", 1e9)
+    events = []
+    dynamics(example("flash-drum"), ask(steps=10), progress=events.append)
+    assert [e["step"] for e in events] == [0]

@@ -348,7 +348,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T236 | Sensor response and measurement delays. | T230 | done (Claude; D155) |
 | T237 | Startup and shutdown scenario simulation. | T230 | done (Claude; D155) |
 | T238 | Disturbance scenarios and response metrics. | T230 | done (Claude; D155) |
-| T239 | Live time-series plots and trend export. Trend export (CSV) is done (D155); live plots need progress events from the engine worker. | T230 | todo |
+| T239 | Live time-series plots and trend export. Trend export (CSV) is done (D155); live plots need progress events from the engine worker. | T230 | done (Claude; D245) |
 | T240 | Controller tuning: SIMC, Ziegler–Nichols, Cohen–Coon, margins and step response of one loop. | T159F | done |
 
 ### Economics

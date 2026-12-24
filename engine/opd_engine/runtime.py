@@ -545,16 +545,18 @@ def uncertainty_json(doc_json: str, request_json: str) -> str:
     return json.dumps(uncertainty(json.loads(doc_json), json.loads(request_json)))
 
 
-def dynamics(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
+def dynamics(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference", progress: Any = None) -> dict[str, Any]:
     """Response over time with hold-up in streams and controllers (see dynamics.py)."""
     from . import dynamics as module
 
-    result = module.dynamics(doc, request, _load_engine(engine))
+    result = module.dynamics(doc, request, _load_engine(engine), progress)
     return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
 
 
-def dynamics_json(doc_json: str, request_json: str) -> str:
-    return json.dumps(dynamics(json.loads(doc_json), json.loads(request_json)))
+def dynamics_json(doc_json: str, request_json: str, progress: Any = None) -> str:
+    """`progress` takes a JSON text while the calculation runs."""
+    report = None if progress is None else lambda event: progress(json.dumps(event))
+    return json.dumps(dynamics(json.loads(doc_json), json.loads(request_json), progress=report))
 
 
 def properties(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:

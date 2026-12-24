@@ -636,3 +636,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The normal run starts from the solution and must confirm it (1e-5 relative); otherwise nothing is shown. The flowsheet is not changed.
 - Linked inputs, formulas and plant totals are refused for now.
 - The unit models stay closed, so this is not the full equation-oriented solver of T286.
+
+**D245 · 2026-12-24 · Live plots of the dynamic flowsheet (T239).** The curves grow while the response is calculated, with the step reached.
+- The engine calls a progress function with the rows that are new since the last call, at most four times a second, so that drawing does not slow the calculation. The final answer is sent whole, as before.
+- The worker passes these on as `partial` messages of the same request. Any other calculation can use them; only the dynamic flowsheet does so far.
+- The time axis shows the whole duration from the start. Tables, measures and the CSV export wait for the final answer.
+- There is no stop button: the worker cannot take a message while Python runs, and shared memory would need cross-origin isolation headers that GitHub Pages does not send.

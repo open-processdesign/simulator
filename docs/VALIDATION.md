@@ -1035,6 +1035,7 @@ Limits and what is not checked:
 - **Electrolyte NRTL at 25 °C only**, and its mixtures are not fitted. Beyond the molality of the fit it warns.
 - **Heats** of dilution at other temperatures and heats of evaporation were not compared with calorimetry. The heat capacity is Laliberté's correlation; without data for a substance or above its range the heat is left out.
 - **KNO₃ and other salts whose Pitzer data hold only at 25 °C** boil wrongly when saturated: the model finds no boiling point for 20 mol/kg KNO₃, where Rard measured about 115 °C for the saturated solution.
+- **Heat of the second dissociation of sulfuric acid:** 16.1 kJ/mol from the constants of the model, 22 kJ/mol from the enthalpies of formation in our own table. Heats of solutions with free sulfuric acid are less certain; those of water and bicarbonate agree within 1 and 3 %.
 - Only water evaporates; HCl, NH₃ and CO₂ stay in the liquid, with a warning.
 
 ## Process control campaign (T850 to T863; `engine/tests/test_val_control.py`, `test_control.py`, `test_dynamics.py`)

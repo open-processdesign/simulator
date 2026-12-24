@@ -8,8 +8,8 @@ from dataclasses import asdict
 import pytest
 
 from opd_engine.calc import run
-from opd_engine.calc.electrolyte_flash import Brine, R, _solid_ln_k, heat_of_change, molar_mass, vaporisation
-from opd_engine.data.electrolytes import SOLIDS
+from opd_engine.calc.electrolyte_flash import Brine, R, _ln_k, _solid_ln_k, heat_of_change, molar_mass, vaporisation
+from opd_engine.data.electrolytes import IONS, SOLIDS, SPECIES
 from opd_engine.electrolytes import SUBSTANCES, _amounts
 
 
@@ -119,3 +119,12 @@ def test_warns_of_gases_that_would_leave():
 
 def test_molar_masses():
     assert molar_mass("Na2SO4:10H2O") == pytest.approx(0.32220, abs=2e-5) and math.isclose(molar_mass("(NH4)2SO4"), 0.13214, abs_tol=2e-5)
+
+
+@pytest.mark.parametrize("species,within", [("OH-", 0.01), ("HCO3-", 0.03)])
+def test_heats_of_reaction_from_the_constants(species, within):
+    """The change of the constants with temperature against the table of enthalpies of formation, 25 °C."""
+    T, d = 298.15, 0.05
+    heat = R * T * T * (_ln_k(species, T + d) - _ln_k(species, T - d)) / (2 * d)
+    formation = {**{name: row[0] for name, row in IONS.items()}, "H2O": -285830.0}
+    assert heat == pytest.approx(formation[species] - sum(n * formation[i] for i, n in SPECIES[species][0].items()), rel=within)

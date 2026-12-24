@@ -8,10 +8,11 @@ from dataclasses import asdict
 import numpy as np
 import pytest
 
-from opd_engine.adapters.pitzer import MW_WATER, Pitzer
+from opd_engine.adapters.pitzer import MW_WATER, Pitzer, charge
 from opd_engine.calc import run
 from opd_engine.calc.acid_gas import MDEA_POINTS
 from opd_engine.calc.electrolyte_fit import nrtl, pitzer_terms
+from opd_engine.data.electrolytes import PAIRS
 from opd_engine.data.hamer_wu import HAMER_WU, MOLALITIES
 from opd_engine.electrolyte_nrtl import _DEFAULT, electrolyte_nrtl
 from opd_engine.electrolytes import SUBSTANCES
@@ -121,3 +122,23 @@ def test_says_when_the_solution_is_stronger_than_the_fit():
         return [i["code"] for i in electrolyte_nrtl({"substances": [{"formula": formula, "molality": m}], **more})["issues"]]
     assert issues("KNO3", 3.0) == [] and issues("KNO3", 3.5) == ["nrtl_range"] and issues("KNO3", 3.5, tau={"KNO3": [7.6, -3.5]}) == []
     assert not electrolyte_nrtl({"substances": [{"formula": "NaBr", "molality": 1.0}], "temperature": 320.0})["ok"]  # only 25 °C
+
+
+@pytest.mark.parametrize("formula", ["NaCl", "MgBr2", "K2SO4", "BaCl2"])
+def test_pitzer_terms_in_the_general_model(formula):
+    """The formulas for one salt give what the model for any mixture gives with the same parameters."""
+    ions = SUBSTANCES[formula]
+    cation, anion = sorted(ions, key=charge, reverse=True)
+    parameters = [column[0] for column in (PAIRS[cation, anion][1], PAIRS[cation, anion][2], PAIRS[cation, anion][4])]
+    assert PAIRS[cation, anion][3][0] == 0
+    for m in (0.2, 1.0, 1.7):
+        ln_gamma, ln_water = Pitzer([cation, anion], 298.15).ln_gamma(np.array([ions[cation] * m, ions[anion] * m]))
+        phi, ln_mean = ([t[0] + sum(a * b for a, b in zip(t[1:], parameters)) for t in pitzer_terms(formula, 298.15, m)])
+        nu = sum(ions.values())
+        assert phi == pytest.approx(-ln_water / (nu * m * MW_WATER), rel=1e-6)
+        assert ln_mean == pytest.approx((ions[cation] * ln_gamma[0] + ions[anion] * ln_gamma[1]) / nu, rel=1e-6, abs=1e-8)
+
+
+def test_pka_of_mdea():
+    a = fit(kind="amine", pressures=[{"temperature": T, "strength": 1000 * s, "loading": x, "co2_pressure": p} for T, s, x, p in MDEA_POINTS])
+    assert a["values"]["pka_25"]["value"] == pytest.approx((5.6531177 + 4398.5524 / 298.15) / math.log(10), rel=1e-6)

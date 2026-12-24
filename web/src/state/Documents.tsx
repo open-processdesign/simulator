@@ -7,14 +7,14 @@ import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { FlowsheetProvider, useFlowsheet } from "./FlowsheetProvider";
 import { RunProvider, useRun } from "./RunProvider";
 import { SelectionProvider } from "./SelectionProvider";
-import { loadDraft, parseDocument, downloadDocument } from "./persistence";
+import { BOOK_KEY, loadDraft, parseDocument, downloadDocument } from "./persistence";
 import { parseDocuments } from "@/assignment/classroom";
 import { keepRevision } from "./revisions";
 import { readShareHash, decodeShare } from "./share";
 import { stepFromHash, type Step } from "@/steps";
 import i18n from "@/i18n";
 
-export const BOOK_KEY = "opd.documents.v1";
+export { BOOK_KEY };
 type Status = "idle" | "running" | "solved" | "failed" | "stale";
 type Sheet = { id: string; doc: Flowsheet; readOnly: boolean; status: Status };
 type Book = { sheets: Sheet[]; active: string };

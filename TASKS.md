@@ -1336,7 +1336,7 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1016 | **Work split.** Record who does what, the exception to the lock rule, and the tasks below. | – | done (Claude, D400) |
 | T1017 | **End-to-end tests in a browser.** Open the built site with the real engine: load an example, run it, read the stream table, edit and run again, save and reopen a file, both languages. Runs on every pull request. | – | done (Claude, D401) |
 | T1018 | **Same tests in Firefox and WebKit** (Safari), on a schedule, so that a browser difference is seen. | T1017 | todo |
-| T1019 | **Crash screen.** Today an error in one view leaves an empty page. Catch it, keep the flowsheet, offer to save it and to reload. | – | todo |
+| T1019 | **Crash screen.** Today an error in one view leaves an empty page. Catch it, keep the flowsheet, offer to save it and to reload. | – | done (Claude, D470) |
 | T1020 | **"Report a wrong result".** Opens a prepared GitHub issue with the unit, the value and the versions. The user sees the text and decides whether the flowsheet is included; nothing is sent by itself. Adds issue templates. | – | todo |
 | T1021 | **Theory manual.** For every unit and property method: equations, assumptions, limits, sources, English and Turkish. Built from the trace catalogue where it exists, so that text and calculation agree. | T312 | todo |
 | T1022 | **Accessibility (WCAG 2.2 AA).** Audit keyboard, focus, contrast, names and tables; fix; automatic check inside T1017. | T1017 | todo |

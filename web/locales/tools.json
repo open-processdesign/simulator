@@ -63,7 +63,14 @@
     "outer_diameter": ["Tube outer diameter", "Boru dış çapı"],
     "tubes": ["Number of tubes", "Boru sayısı"],
     "coefficient": ["Film coefficient", "Film katsayısı"],
-    "height": ["Height", "Yükseklik"]
+    "height": ["Height", "Yükseklik"],
+    "time": ["Time", "Süre"],
+    "temperature": ["Temperature", "Sıcaklık"],
+    "conversion": ["Conversion", "Dönüşüm"],
+    "measured": ["Measured", "Ölçülen"],
+    "calculated": ["Calculated", "Hesaplanan"],
+    "species": ["Species", "Tür"],
+    "value": ["Value", "Değer"]
   },
   "analysis": {
     "polymer_solution": {
@@ -211,6 +218,76 @@
       "pump_pressure": ["Pressure the pump adds", "Pompanın eklediği basınç"],
       "help": ["Leave the needed duty empty to see only what the reboiler can give. In a kettle, count both legs of a U-tube. The stream gives composition and pressure; the tool takes it as boiling liquid.", "Yalnızca ısıtıcının verebildiği ısıyı görmek için gereken yükü boş bırakın. Kettle tipinde U borunun iki kolunu da sayın. Akım, bileşimini ve basıncını verir; araç onu kaynayan sıvı kabul eder."],
       "note": ["The heating medium has one temperature, such as condensing steam. Kettle limits are those of Palen and Small. In the vertical types the tubes are integrated from bottom to top with Liu and Winterton's equation; no published case with complete data was found to compare the circulation with, so leave a margin.", "Isıtıcı akışkan tek sıcaklıktadır, yoğuşan buhar gibi. Kettle sınırları Palen ve Small'undur. Dikey tiplerde borular aşağıdan yukarıya Liu ve Winterton denklemiyle hesaplanır; dolaşımı karşılaştıracak, verileri tam yayımlanmış bir örnek bulunamadı, bu yüzden pay bırakın."]
+    },
+    "polymerization": {
+      "title": ["Polymerization", "Polimerleşme"],
+      "intro": ["Conversion, molar mass and its distribution for free-radical and step-growth polymerization.", "Serbest radikal ve basamaklı polimerleşmede dönüşüm, mol kütlesi ve dağılımı."],
+      "service": ["Mechanism", "Mekanizma"],
+      "service_radical": ["Free radical", "Serbest radikal"],
+      "service_step": ["Step growth", "Basamaklı"],
+      "monomer": ["Monomer (k_p from the source)", "Monomer (k_p kaynaktan)"],
+      "monomer_styrene": ["Styrene", "Stiren"],
+      "monomer_methyl_methacrylate": ["Methyl methacrylate", "Metil metakrilat"],
+      "monomer_vinyl_acetate": ["Vinyl acetate", "Vinil asetat"],
+      "monomer_methyl_acrylate": ["Methyl acrylate", "Metil akrilat"],
+      "monomer_butyl_acrylate": ["Butyl acrylate", "Butil akrilat"],
+      "monomer_acrylonitrile": ["Acrylonitrile", "Akrilonitril"],
+      "monomer_own": ["Own k_p", "Kendi k_p değerim"],
+      "propagation_factor": ["k_p: factor A [m³/(mol·s)]", "k_p: A çarpanı [m³/(mol·s)]"],
+      "propagation_energy": ["k_p: activation energy", "k_p: aktivasyon enerjisi"],
+      "molar_mass": ["Molar mass of a unit", "Bir birimin mol kütlesi"],
+      "monomer_concentration": ["Monomer", "Monomer"],
+      "initiator_concentration": ["Initiator", "Başlatıcı"],
+      "rate_constants": ["Rate constants", "Hız sabitleri"],
+      "decomposition_rate": ["Initiator k_d [1/s]", "Başlatıcı k_d [1/s]"],
+      "efficiency": ["Initiator efficiency f", "Başlatıcı verimi f"],
+      "termination_rate": ["Termination k_t [m³/(mol·s)]", "Sonlanma k_t [m³/(mol·s)]"],
+      "disproportionation": ["Share of disproportionation", "Orantısız sonlanmanın payı"],
+      "transfer_monomer": ["Transfer to monomer C_M", "Monomere aktarım C_M"],
+      "transfer_agent": ["Transfer agent C_S", "Aktarım maddesi C_S"],
+      "agent_concentration": ["Transfer agent", "Aktarım maddesi"],
+      "rate": ["Rate constant k [m³/(mol·s)]", "Hız sabiti k [m³/(mol·s)]"],
+      "group_concentration": ["Groups at the start", "Başlangıçtaki grup derişimi"],
+      "number_average_mass": ["Mₙ", "Mₙ"],
+      "weight_average_mass": ["M_w", "M_w"],
+      "dispersity": ["Dispersity M_w/Mₙ", "Dağılım genişliği M_w/Mₙ"],
+      "number_length": ["Chain length, number average", "Zincir uzunluğu, sayıca ortalama"],
+      "weight_length": ["Chain length, weight average", "Zincir uzunluğu, kütlece ortalama"],
+      "polymer_mass": ["Polymer per volume", "Hacim başına polimer"],
+      "propagation_rate": ["k_p at this temperature [m³/(mol·s)]", "Bu sıcaklıkta k_p [m³/(mol·s)]"],
+      "radical_concentration": ["Radicals at the start [mol/m³]", "Başlangıçta radikal [mol/m³]"],
+      "initiator_left": ["Initiator left", "Kalan başlatıcı"],
+      "distribution": ["dw/d(log M)", "dw/d(log M)"],
+      "chain_log_mass": ["log₁₀ M (g/mol)", "log₁₀ M (g/mol)"],
+      "conversion_curve": ["Conversion", "Dönüşüm"],
+      "help": ["k_d, f and k_t depend on your initiator and conditions; the starting values only show the order of magnitude. Radicals vanish at 2 k_t R² here; some books put the 2 into k_t.", "k_d, f ve k_t başlatıcınıza ve koşullara bağlıdır; başlangıç değerleri yalnızca büyüklük mertebesini gösterir. Burada radikaller 2 k_t R² hızıyla tükenir; bazı kitaplar 2'yi k_t içine katar."],
+      "note": ["Constant temperature, volume and rate constants, quasi-steady radicals. Without a gel effect the results above about 20 % conversion in bulk are too low. k_p: IUPAC benchmark values listed by D'hooge et al., Polymers 7 (2015) 1789 (CC BY).", "Sabit sıcaklık, hacim ve hız sabitleri, yarı kararlı radikaller. Jel etkisi olmadığından kütle polimerleşmesinde %20 dönüşümün üstündeki sonuçlar düşük kalır. k_p: D'hooge ve ark., Polymers 7 (2015) 1789 (CC BY) içindeki IUPAC değerleri."]
+    },
+    "network_fit": {
+      "title": ["Kinetics of several reactions", "Çok tepkimeli kinetik"],
+      "intro": ["Rate constants of coupled reactions from measured concentrations, with intervals and a check of which constants the data can tell.", "Birbirine bağlı tepkimelerin hız sabitleri, ölçülen derişimlerden; güven aralıkları ve verinin hangi sabitleri ayırt edebildiği ile birlikte."],
+      "reactions": ["Reactions", "Tepkimeler"],
+      "data": ["Measurements: T [K], t [s], concentrations", "Ölçümler: T [K], t [s], derişimler"],
+      "weighting": ["Weights", "Ağırlık"],
+      "weighting_absolute": ["All values alike", "Bütün değerler eşit"],
+      "weighting_relative": ["By each species' largest value", "Her türün en büyük değerine göre"],
+      "reference_temperature": ["Reference temperature of k", "k'nin referans sıcaklığı"],
+      "constants": ["Constants fitted", "Bulunan sabit sayısı"],
+      "points": ["Measurements", "Ölçüm sayısı"],
+      "standard_deviation": ["Standard deviation of the misfit", "Sapmanın standart sapması"],
+      "sum_of_squares": ["Sum of squares", "Kareler toplamı"],
+      "condition_number": ["Condition number", "Koşul sayısı"],
+      "fitted": ["Fitted constants", "Bulunan sabitler"],
+      "constant": ["Constant", "Sabit"],
+      "standard_error": ["Standard error", "Standart hata"],
+      "low_95": ["95 % from", "%95 alt sınır"],
+      "high_95": ["95 % to", "%95 üst sınır"],
+      "correlations": ["Strongest correlations", "En güçlü korelasyonlar"],
+      "with_constant": ["With", "Şununla"],
+      "correlation": ["Correlation", "Korelasyon"],
+      "comparison": ["Measured and calculated", "Ölçülen ve hesaplanan"],
+      "help": ["One reaction per line: A + 2 B -> C ; k = 1e-3 ; Ea = 50000 ; orders A 1 B 1. k is a first guess at the reference temperature; a star behind a number keeps it. Ea needs data at several temperatures. A line with t = 0 starts an experiment; - means not measured.", "Her satıra bir tepkime: A + 2 B -> C ; k = 1e-3 ; Ea = 50000 ; orders A 1 B 1. k, referans sıcaklıkta ilk tahmindir; sayının arkasındaki yıldız onu sabit tutar. Ea için birkaç sıcaklıkta veri gerekir. t = 0 olan satır yeni deney başlatır; - ölçülmemiş demektir."],
+      "note": ["Batch of constant volume, or plug flow with the residence time as t. Concentrations are in mol/m³ (or any one unit; k then has it too). Intervals are linear approximations. The example is the isomerization of α-pinene (Box et al., 1973).", "Sabit hacimli kesikli reaktör ya da t yerine kalma süresiyle tıkaç akış. Derişimler mol/m³ (ya da tek bir başka birim; k de o birimde olur). Aralıklar doğrusal yaklaşımdır. Örnek, α-pinenin izomerleşmesidir (Box ve ark., 1973)."]
     }
   },
   "issues": {
@@ -257,7 +334,33 @@
     "evaporator_solvent": ["The solvent must be water.", "Çözücü su olmalı."],
     "evaporator_feed": ["The feed must hold water and a solute.", "Beslemede su ve bir çözünen olmalı."],
     "evaporator_volatile": ["{{component}} is too volatile; it would leave with the vapour.", "{{component}} fazla uçucu; buharla birlikte çıkar."],
-    "evaporator_enthalpy": ["The property method and the evaporator's own heat balance differ by {{percent}} %.", "Özellik yöntemi ile buharlaştırıcının kendi ısı denkliği %{{percent}} ayrışıyor."]
+    "evaporator_enthalpy": ["The property method and the evaporator's own heat balance differ by {{percent}} %.", "Özellik yöntemi ile buharlaştırıcının kendi ısı denkliği %{{percent}} ayrışıyor."],
+    "bed_no_flow": ["The reactor has no feed.", "Reaktörün beslemesi yok."],
+    "bed_one_reaction": ["This model takes exactly one reaction.", "Bu model tam olarak bir tepkime alır."],
+    "bed_excess": ["There is not enough {{component}} for this conversion; it must be in excess.", "Bu dönüşüm için yeterli {{component}} yok; fazla olması gerekir."],
+    "bed_film_law": ["Film and pore resistance needs one reaction with one limiting reactant and no reverse, equilibrium or adsorption terms.", "Film ve gözenek direnci için tek sınırlayıcı tepkenli, ters, denge ya da adsorpsiyon terimi olmayan tek bir tepkime gerekir."],
+    "bed_pressure": ["The pressure is used up {{length}} m into the bed. Use larger particles, a wider or a shorter bed.", "Basınç, yatağın {{length}}. metresinde tükeniyor. Daha iri tane, daha geniş ya da daha kısa yatak kullanın."],
+    "bed_enthalpy": ["The bed ends at {{bed}} K but the energy balance of the property method gives {{outlet}} K; the outlet uses the second.", "Yatak {{bed}} K'de bitiyor, özellik yönteminin enerji denkliği ise {{outlet}} K veriyor; çıkışta ikincisi kullanılır."],
+    "bed_first_order": ["This model needs a rate of first order in one reactant, in concentrations, per kg of catalyst.", "Bu model, tek tepkene göre birinci dereceden, derişimle yazılmış ve katalizör kütlesi başına bir hız ister."],
+    "bed_needs_gas": ["The feed is not all vapour at the bed's temperature.", "Besleme, yatak sıcaklığında tümüyle buhar değil."],
+    "bed_not_dilute": ["The reaction changes the gas flow by {{percent}} %; the model assumes a dilute reactant.", "Tepkime gaz debisini %{{percent}} değiştiriyor; model seyreltik tepken varsayar."],
+    "bed_two_phases": ["The feeds do not form a gas and a liquid at this temperature and pressure.", "Beslemeler bu sıcaklık ve basınçta bir gaz ve bir sıvı oluşturmuyor."],
+    "bed_no_reactant": ["The feed holds no {{component}}.", "Beslemede {{component}} yok."],
+    "fluidised_velocity": ["The gas velocity of {{velocity}} m/s is outside {{low}} to {{high}} m/s, where the bed bubbles.", "{{velocity}} m/s gaz hızı, yatağın kabarcıklandığı {{low}}–{{high}} m/s aralığının dışında."],
+    "gas_liquid_law": ["The reaction must be of first order in the gas and in the liquid reactant, per volume, without other terms.", "Tepkime, gaz ve sıvı tepkenin her birine göre birinci dereceden, hacim başına ve başka terimsiz olmalı."],
+    "gas_liquid_gas_gone": ["All the gas is used up. The film model no longer applies; the rate is that of the dissolved {{component}}.", "Gazın tamamı tükeniyor. Film modeli artık geçerli değil; hız, çözünmüş {{component}} hızıdır."],
+    "polymer_temperature_range": ["The source gives k_p from {{low}} to {{high}} K; this temperature is outside.", "Kaynak k_p'yi {{low}}–{{high}} K arasında veriyor; bu sıcaklık dışarıda."],
+    "polymer_none": ["No polymer forms with these values.", "Bu değerlerle polimer oluşmuyor."],
+    "polymer_short_chains": ["The chains have only {{length}} units on average; the long-chain equations are then rough.", "Zincirler ortalama yalnızca {{length}} birim; uzun zincir denklemleri bu durumda kabadır."],
+    "polymer_gel_effect": ["At {{percent}} % conversion the gel effect usually matters; it is not in this model.", "%{{percent}} dönüşümde jel etkisi genellikle önemlidir; bu modelde yoktur."],
+    "network_reaction": ["Line {{line}} of the reactions cannot be read. Example: A + B -> C ; k = 1e-3", "Tepkimelerin {{line}}. satırı okunamıyor. Örnek: A + B -> C ; k = 1e-3"],
+    "network_constant": ["Line {{line}} of the reactions needs a positive first guess: k = 1e-3", "Tepkimelerin {{line}}. satırına pozitif bir ilk tahmin gerekir: k = 1e-3"],
+    "network_data": ["Line {{line}} of the measurements cannot be read.", "Ölçümlerin {{line}}. satırı okunamıyor."],
+    "network_nothing": ["All constants are kept; there is nothing to fit.", "Bütün sabitler sabit tutulmuş; bulunacak bir şey yok."],
+    "network_too_few": ["At least {{needed}} measurements are needed for these constants.", "Bu sabitler için en az {{needed}} ölçüm gerekir."],
+    "network_no_fit": ["No constants near these guesses describe the data.", "Bu tahminlere yakın hiçbir sabit veriyi açıklamıyor."],
+    "network_unidentified": ["The data cannot tell {{constants}} apart or do not depend on it. Keep one of them or measure another species.", "Veri şunları ayırt edemiyor ya da onlara bağlı değil: {{constants}}. Birini sabit tutun ya da başka bir türü ölçün."],
+    "network_correlated": ["{{first}} and {{second}} are almost tied together (correlation {{value}}).", "{{first}} ve {{second}} neredeyse birbirine bağlı (korelasyon {{value}})."]
   },
   "exchanger_types": {
     "label": ["Other exchanger types", "Diğer ısı değiştirici tipleri"],
@@ -327,7 +430,59 @@
       "outlet_temperature_cold_2": ["Cold 2: outlet temperature", "Soğuk 2: çıkış sıcaklığı"],
       "pressure_drop_cold_2": ["Cold 2: pressure drop", "Soğuk 2: basınç düşüşü"],
       "outlet_temperature_cold_3": ["Cold 3: outlet temperature", "Soğuk 3: çıkış sıcaklığı"],
-      "pressure_drop_cold_3": ["Cold 3: pressure drop", "Soğuk 3: basınç düşüşü"]
+      "pressure_drop_cold_3": ["Cold 3: pressure drop", "Soğuk 3: basınç düşüşü"],
+      "coolant_temperature": ["Coolant temperature", "Soğutucu sıcaklığı"],
+      "bed_length": ["Bed length", "Yatak uzunluğu"],
+      "bed_diameter": ["Bed (tube) diameter", "Yatak (boru) çapı"],
+      "particle_diameter": ["Particle diameter", "Tane çapı"],
+      "voidage": ["Void fraction", "Boşluk oranı"],
+      "catalyst_density": ["Catalyst per bed volume", "Yatak hacmi başına katalizör"],
+      "wall_coefficient": ["U of the tube wall", "Boru duvarının U değeri"],
+      "gas_diffusivity": ["Diffusivity in the gas", "Gazda yayınma katsayısı"],
+      "effective_diffusivity": ["Effective diffusivity in the pellet", "Tane içinde etkin yayınma katsayısı"],
+      "time_on_stream": ["Time on stream", "Çalışma süresi"],
+      "decay_rate": ["Deactivation constant k_d", "Etkinlik kaybı sabiti k_d"],
+      "decay_order": ["Order of deactivation", "Etkinlik kaybı derecesi"],
+      "conversion": ["Conversion", "Dönüşüm"],
+      "bed_pressure_drop": ["Pressure drop of the bed", "Yatağın basınç düşüşü"],
+      "catalyst_activity": ["Catalyst activity", "Katalizör etkinliği"],
+      "superficial_velocity": ["Superficial velocity", "Boş kesit hızı"],
+      "hot_spot_temperature": ["Highest temperature", "En yüksek sıcaklık"],
+      "hot_spot_position": ["Place of the highest temperature", "En yüksek sıcaklığın yeri"],
+      "bed_volume": ["Bed volume", "Yatak hacmi"],
+      "effectiveness_inlet": ["Effectiveness at the inlet", "Girişte etkinlik katsayısı"],
+      "effectiveness_outlet": ["Effectiveness at the outlet", "Çıkışta etkinlik katsayısı"],
+      "bed_height": ["Height of the fluidised bed", "Akışkan yatağın yüksekliği"],
+      "particle_density": ["Particle density", "Tane yoğunluğu"],
+      "bubble_diameter": ["Bubble diameter", "Kabarcık çapı"],
+      "minimum_voidage": ["Void fraction at minimum fluidisation", "En düşük akışkanlaşmada boşluk oranı"],
+      "minimum_fluidisation_velocity": ["Minimum fluidisation velocity", "En düşük akışkanlaşma hızı"],
+      "terminal_velocity": ["Terminal velocity of a particle", "Tanenin son hızı"],
+      "bubble_velocity": ["Bubble velocity", "Kabarcık hızı"],
+      "bubble_fraction": ["Bubble fraction", "Kabarcık oranı"],
+      "exchange_coefficient": ["Exchange, bubble to emulsion", "Kabarcık–emülsiyon alışverişi"],
+      "gas_liquid_transfer": ["k_L a, gas to liquid", "k_L a, gazdan sıvıya"],
+      "liquid_solid_transfer": ["k a, liquid to solid", "k a, sıvıdan katıya"],
+      "effectiveness": ["Effectiveness of the pellet", "Tanenin etkinlik katsayısı"],
+      "wetting": ["Wetted share of the catalyst", "Katalizörün ıslanan payı"],
+      "henry_volume_constant": ["Henry constant p/C", "Henry sabiti p/C"],
+      "resistance_gas_liquid": ["Resistance, gas to liquid", "Direnç, gazdan sıvıya"],
+      "resistance_liquid_solid": ["Resistance, liquid to solid", "Direnç, sıvıdan katıya"],
+      "resistance_reaction": ["Resistance, reaction", "Direnç, tepkime"],
+      "liquid_velocity": ["Liquid velocity", "Sıvı hızı"],
+      "gas_velocity": ["Gas velocity", "Gaz hızı"],
+      "liquid_volume": ["Liquid volume", "Sıvı hacmi"],
+      "interfacial_area": ["Gas–liquid area per liquid volume", "Sıvı hacmi başına gaz–sıvı alanı"],
+      "gas_reactant_diffusivity": ["Diffusivity of the gas reactant in the liquid", "Gaz tepkenin sıvıda yayınma katsayısı"],
+      "liquid_reactant_diffusivity": ["Diffusivity of the liquid reactant", "Sıvı tepkenin yayınma katsayısı"],
+      "conversion_gas_reactant": ["Conversion of the gas reactant", "Gaz tepkenin dönüşümü"],
+      "conversion_liquid_reactant": ["Conversion of the liquid reactant", "Sıvı tepkenin dönüşümü"],
+      "hatta_number": ["Hatta number", "Hatta sayısı"],
+      "enhancement_factor": ["Enhancement factor", "Hızlanma katsayısı"],
+      "enhancement_limit": ["Its limit (instant reaction)", "Sınırı (anlık tepkime)"],
+      "resistance_film": ["Share of the film resistance", "Film direncinin payı"],
+      "reaction_rate_volume": ["Rate per liquid volume", "Sıvı hacmi başına hız"],
+      "liquid_reactant_concentration": ["Liquid reactant in the vessel", "Kaptaki sıvı tepken derişimi"]
     },
     "ports": {
       "concentrate": ["concentrate", "derişik ürün"],
@@ -347,13 +502,22 @@
     },
     "groups": {
       "exchanger_target": ["Target (leaves two outlets open)", "Hedef (iki çıkış açık kalır)"],
-      "evaporator_target": ["Size or rate", "Boyutlandır ya da değerlendir"]
+      "evaporator_target": ["Size or rate", "Boyutlandır ya da değerlendir"],
+      "bed_thermal": ["Temperature (none: adiabatic)", "Sıcaklık (hiçbiri: adyabatik)"],
+      "temperature": ["Temperature", "Sıcaklık"]
+    },
+    "none_label": {
+      "bed_thermal": ["Adiabatic", "Adyabatik"]
     }
   },
   "units": {
     "fired_heater": ["Fired heater", "Yakıtlı fırın"],
     "multistream_exchanger": ["Multistream exchanger", "Çok akımlı ısı değiştirici"],
-    "multi_effect_evaporator": ["Multiple-effect evaporator", "Çok etkili buharlaştırıcı"]
+    "multi_effect_evaporator": ["Multiple-effect evaporator", "Çok etkili buharlaştırıcı"],
+    "packed_bed_reactor": ["Packed-bed reactor", "Dolgulu yataklı reaktör"],
+    "fluidised_bed_reactor": ["Fluidised-bed reactor", "Akışkan yataklı reaktör"],
+    "trickle_bed_reactor": ["Trickle-bed reactor", "Damlatmalı yataklı reaktör"],
+    "gas_liquid_reactor": ["Gas–liquid reactor", "Gaz–sıvı reaktörü"]
   },
   "symbols": {
     "fired_heater": {
@@ -364,6 +528,19 @@
     },
     "multi_effect_evaporator": {
       "effects": ["Three effects", "Üç etki"]
+    },
+    "packed_bed_reactor": {
+      "multitubular": ["Tubes", "Borulu"],
+      "fixed_bed": ["Fixed bed", "Sabit yatak"]
+    },
+    "fluidised_bed_reactor": {
+      "bubbling": ["Bubbling bed", "Kabarcıklı yatak"]
+    },
+    "trickle_bed_reactor": {
+      "trickle": ["Trickle bed", "Damlatmalı yatak"]
+    },
+    "gas_liquid_reactor": {
+      "sparged": ["Sparged vessel", "Gaz beslemeli kap"]
     }
   },
   "unit_models": {
@@ -382,8 +559,17 @@
     "help": {
       "fired_heater": ["Empty fields: 15 % excess air, 200 °C stack, air at 25 °C, 2 % casing loss.", "Boş alanlar: %15 hava fazlalığı, 200 °C baca, 25 °C hava, %2 gövde kaybı."],
       "multistream_exchanger": ["Leave exactly one outlet temperature empty; the energy balance gives it. With a target, leave two empty.", "Tam olarak bir çıkış sıcaklığını boş bırakın; onu enerji denkliği verir. Hedef seçilirse ikisini boş bırakın."],
-      "multi_effect_evaporator": ["Empty fields: 3 effects, steam at 2 bar, last effect at 0.2 bar, U from 2500 to 1200 W/(m²·K), boiling-point rise from the property method. All components but water stay in the liquid.", "Boş alanlar: 3 etki, 2 bar buhar, son etki 0,2 bar, U 2500'den 1200 W/(m²·K)'ye, kaynama noktası yükselmesi özellik yönteminden. Su dışındaki bütün bileşenler sıvıda kalır."]
-    }
+      "multi_effect_evaporator": ["Empty fields: 3 effects, steam at 2 bar, last effect at 0.2 bar, U from 2500 to 1200 W/(m²·K), boiling-point rise from the property method. All components but water stay in the liquid.", "Boş alanlar: 3 etki, 2 bar buhar, son etki 0,2 bar, U 2500'den 1200 W/(m²·K)'ye, kaynama noktası yükselmesi özellik yönteminden. Su dışındaki bütün bileşenler sıvıda kalır."],
+      "packed_bed_reactor": ["Rates per kg of catalyst need the catalyst per bed volume. Empty fields: 1 tube, void fraction 0.4, U 50 W/(m²·K), fresh catalyst.", "Katalizör kütlesi başına hızlar, yatak hacmi başına katalizörü gerektirir. Boş alanlar: 1 boru, 0,4 boşluk oranı, U 50 W/(m²·K), taze katalizör."],
+      "fluidised_bed_reactor": ["One reaction of first order in one reactant, per kg of catalyst, in a dilute gas. The bubble diameter is your estimate.", "Tek tepkenli, birinci dereceden, katalizör kütlesi başına tek tepkime; gaz seyreltik. Kabarcık çapı sizin tahmininizdir."],
+      "trickle_bed_reactor": ["One reaction of first order in the reactant that comes with the gas, per kg of catalyst; the liquid reactants must be in excess. The transfer coefficients are yours.", "Gazla gelen tepkene göre birinci dereceden, katalizör kütlesi başına tek tepkime; sıvıdaki tepkenler fazla olmalı. Aktarım katsayıları sizden gelir."],
+      "gas_liquid_reactor": ["One reaction of first order in each of the two reactants, per volume of liquid. Diffusivities in liquids are near 1e-9 m²/s.", "İki tepkenin her birine göre birinci dereceden, sıvı hacmi başına tek tepkime. Sıvıda yayınma katsayısı 1e-9 m²/s dolayındadır."]
+    },
+    "transfer": ["Film and pore resistance", "Film ve gözenek direnci"],
+    "transfer_none": ["None", "Yok"],
+    "transfer_film_and_pores": ["Film and pores", "Film ve gözenekler"],
+    "gas_reactant": ["Reactant from the gas", "Gazdan gelen tepken"],
+    "liquid_reactant": ["Reactant in the liquid", "Sıvıdaki tepken"]
   },
   "hints": {
     "units": {
@@ -401,6 +587,26 @@
         "define": ["Choose the water component, then give the product's solute fraction or the area of one effect.", "Su bileşenini seçin, sonra ürünün çözünen oranını ya da bir etkinin alanını verin."],
         "ranges": [["Steam economy: a little below the number of effects.", "Buhar ekonomisi: etki sayısının biraz altında."], ["U: 1000–3000 W/(m²·K), lower for thick solutions.", "U: 1000–3000 W/(m²·K); koyu çözeltilerde daha düşük."]],
         "mistakes": [["A volatile solute, which would leave with the vapour.", "Buharla birlikte çıkacak uçucu bir çözünen."], ["Many effects with a cold feed and forward feed: the first effect mostly preheats.", "Soğuk beslemede çok etkili ileri akış: ilk etki çoğunlukla ön ısıtma yapar."]]
+      },
+      "packed_bed_reactor": {
+        "define": ["Give the size of the bed and the particles, then the reactions. Choose a fixed temperature, a cooled wall or an adiabatic bed.", "Yatağın ve tanelerin boyutunu, sonra tepkimeleri verin. Sabit sıcaklık, soğutulan duvar ya da adyabatik yatak seçin."],
+        "ranges": [["Particles 2–6 mm, tubes 25–50 mm for very exothermic reactions.", "Taneler 2–6 mm; çok ekzotermik tepkimelerde borular 25–50 mm."], ["Pressure drop below about 10 % of the inlet pressure.", "Basınç düşüşü giriş basıncının %10'undan az."]],
+        "mistakes": [["Rate per bed volume entered as a rate per kg of catalyst.", "Yatak hacmi başına hızı katalizör kütlesi başına girmek."], ["A particle wider than a tenth of the tube, where the plug-flow picture fails.", "Borunun onda birinden geniş tane; tıkaç akış resmi bozulur."]]
+      },
+      "fluidised_bed_reactor": {
+        "define": ["Give the temperature, the bed, the particles and the bubble size, then one first-order reaction.", "Sıcaklığı, yatağı, taneleri ve kabarcık boyutunu, sonra birinci dereceden bir tepkimeyi verin."],
+        "ranges": [["Particles 50–300 µm; gas velocity several times the minimum fluidisation velocity.", "Taneler 50–300 µm; gaz hızı en düşük akışkanlaşma hızının birkaç katı."]],
+        "mistakes": [["A gas velocity above the terminal velocity, which carries the bed away.", "Son hızın üstünde gaz hızı; yatağı taşır."], ["Expecting plug flow: gas in bubbles bypasses the catalyst.", "Tıkaç akış beklemek: kabarcıktaki gaz katalizöre değmeden geçer."]]
+      },
+      "trickle_bed_reactor": {
+        "define": ["Connect gas and liquid. Give the temperature, the bed and the transfer coefficients, then one first-order reaction of the gas reactant.", "Gazı ve sıvıyı bağlayın. Sıcaklığı, yatağı ve aktarım katsayılarını, sonra gaz tepkenin birinci dereceden bir tepkimesini verin."],
+        "ranges": [["k_L a: 0.01–0.3 1/s; liquid velocity: 1–10 mm/s.", "k_L a: 0,01–0,3 1/s; sıvı hızı: 1–10 mm/s."]],
+        "mistakes": [["A liquid reactant that runs out: the model needs it in excess.", "Tükenen sıvı tepken: model onun fazla olmasını ister."]]
+      },
+      "gas_liquid_reactor": {
+        "define": ["Connect gas and liquid. Give the temperature, the liquid volume and the transfer data, choose both reactants, then enter the second-order reaction.", "Gazı ve sıvıyı bağlayın. Sıcaklığı, sıvı hacmini ve aktarım verilerini girin, iki tepkeni seçin, sonra ikinci dereceden tepkimeyi yazın."],
+        "ranges": [["Stirred vessels: k_L a 0.01–0.5 1/s, area 100–1000 m²/m³.", "Karıştırmalı kaplar: k_L a 0,01–0,5 1/s, alan 100–1000 m²/m³."]],
+        "mistakes": [["More catalyst or volume when the film controls (Hatta above 3): more area helps instead.", "Film belirleyiciyken (Hatta 3'ün üstünde) hacmi artırmak: onun yerine alan artırılmalı."]]
       }
     }
   }

@@ -258,5 +258,66 @@
    "coefficient",
    "quality"
   ]
+ },
+ {
+  "tool": "network_fit",
+  "from": null,
+  "requests": [
+   {
+    "reactions": "pinene -> dipentene ; k = 1e-4\npinene -> alloocimene ; k = 1e-4\nalloocimene -> pyronene ; k = 1e-4\nalloocimene -> dimer ; k = 1e-4\ndimer -> alloocimene ; k = 1e-4",
+    "data": "T t pinene dipentene alloocimene pyronene dimer\n462.65 0 100 0 0 0 0\n462.65 1230 88.35 7.3 2.3 0.4 1.75\n462.65 3060 76.4 15.6 4.5 0.7 2.8\n462.65 4920 65.1 23.1 5.3 1.1 5.8\n462.65 7800 50.4 32.9 6.0 1.5 9.3\n462.65 10680 37.5 42.7 6.0 1.9 12.0\n462.65 15030 25.9 49.1 5.9 2.2 17.0\n462.65 22620 14.0 57.4 5.1 2.6 21.0\n462.65 36420 4.5 63.1 3.8 2.9 25.7",
+    "weighting": "absolute"
+   }
+  ],
+  "values": [
+   "constants",
+   "points",
+   "standard_deviation",
+   "sum_of_squares",
+   "condition_number",
+   "reference_temperature"
+  ],
+  "sides": [],
+  "columns": []
+ },
+ {
+  "tool": "polymerization",
+  "from": null,
+  "requests": [
+   {
+    "service": "radical",
+    "monomer": "styrene",
+    "temperature": 333.15,
+    "time": 3600,
+    "monomer_concentration": 8350,
+    "initiator_concentration": 20,
+    "decomposition_rate": 0.00001,
+    "efficiency": 0.6,
+    "termination_rate": 30000,
+    "disproportionation": 0,
+    "transfer_monomer": 0,
+    "transfer_agent": 0,
+    "agent_concentration": 0
+   }
+  ],
+  "values": [
+   "conversion",
+   "number_average_mass",
+   "weight_average_mass",
+   "dispersity",
+   "number_length",
+   "weight_length",
+   "polymer_mass",
+   "propagation_rate",
+   "radical_concentration",
+   "initiator_left"
+  ],
+  "sides": [],
+  "columns": [
+   "chain_log_mass",
+   "distribution",
+   "time",
+   "conversion_curve"
+  ]
  }
 ]

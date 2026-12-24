@@ -32,6 +32,7 @@ UnitType = Literal[
     "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor", "component_splitter", "yield_reactor",
     "absorber", "stripper", "liquid_liquid_extractor", "air_cooler", "filter", "evaporator", "crystallizer",
     "fired_heater", "multistream_exchanger", "multi_effect_evaporator",
+    "packed_bed_reactor", "fluidised_bed_reactor", "trickle_bed_reactor", "gas_liquid_reactor",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]
 

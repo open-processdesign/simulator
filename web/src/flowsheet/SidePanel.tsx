@@ -284,6 +284,7 @@ export function UnitSpecific({ unit }: { unit: Unit }) {
       </label>
     )}
     {unitModel(unit.type) && <ModelSettings unit={unit} />}
+    {unitModel(unit.type)?.kinetics && <KineticsEditor unit={unit} />}
     {unit.type === "air_cooler" && <AirSideEditor unit={unit} />}
     {unit.type === "heat_exchanger" && !geometryType(unit) && <GeometryEditor unit={unit} />}
     {unit.type === "heat_exchanger" && <GeometryTypes unit={unit} />}

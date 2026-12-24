@@ -2141,6 +2141,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - *Analysis → Learn → Worked problems*: six course exercises, the solution by hand beside the program's result; each opens as a flowsheet.
 - Largest difference between hand and program: 2 % (minimum reflux ratio and condenser duty).
 
+## 2026-12-24 · T1028 · Claude (general gaps)
+
+- Draft of the JOSS paper (`paper/paper.md`, `paper/paper.bib`), about 1,080 words; nothing submitted.
+
 ## 2026-12-24 · T1019 · Claude (general gaps)
 - done: crash screen for a view, a tool and the whole page, with save, retry and reload (`web/src/components/CrashScreen.tsx`).
 - checked: Vitest; `e2e/crash.spec.ts` in Chrome with a stored flowsheet that cannot be drawn.

@@ -1082,11 +1082,13 @@ Two streams with different size tables were mixed as step curves: a class counte
 
 A mixer whose solids and liquid already have one temperature could fail with "f(a) and f(b) must have different signs", because both ends of the search were zero but for rounding. The end with the smaller error is now taken; the check of the energy balance behind it is unchanged.
 
-## D681 — Heats of salt solutions from the same model as their solubility (Claude, Duet; T346, T348 to T350)
+## D590 — Columns warn where the liquid would split (Claude, Duet; T395)
 
-- The heat of crystallisation, dilution and reaction is the temperature derivative of the Gibbs energy of the Pitzer model, not a table of heats. Heat and solubility then belong to one Gibbs energy; the price is a heat of solution of KCl 6 % above the measured one.
-- Electrolyte NRTL keeps the published numbers of Chen and Evans for NaCl and KCl and gets our own fits to Hamer and Wu for 15 more. Tables with fitted parameters of others could not be opened; a fit to open measurements can be repeated with the tool.
-- The brine unit of the flowsheet stays as it is: its duties are T347. It can take `calc/electrolyte_flash.py`.
+Every column unit calculates one liquid on a stage. With an activity model that can split (NRTL, UNIQUAC, UNIFAC, Margules, Van Laar, regular solution) the liquid of every stage is now tested with Michelsen's tangent plane criterion after the column has converged, and `column_two_liquids` names the stages. It is a warning and not an error: saved files keep their results, and a split near the condenser often leaves the rest of the column usable. A three-phase column is a task of its own (T1290).
+
+## D591 — Published columns with an unknown number of ideal stages (Claude, Duet; T526, T527)
+
+Field tests give trays, not stages. The cases take one ideal stage for three trays of an oil absorber and one for each tray of a large light-hydrocarbon splitter, and say so. The stage number is not adjusted until the products agree; what depends on it is marked as a known gap with its cause.
 
 ## D680 — Gas treating with the published engineering models (Claude, Duet; T352 to T354, T356, T357)
 
@@ -1094,3 +1096,9 @@ A mixer whose solids and liquid already have one temperature could fail with "f(
 - The constant of MDEA was fitted here to five measured pressures, in the form Kent and Eisenberg used. The true dissociation constant (Posey) was tried first and gave loadings up to 25 % low.
 - TEG uses its own two-component Peng–Robinson equation inside the tool, because the published interaction parameter belongs to the constants of that paper, not to those of our data base.
 - Solids are found from equal fugacities with the property method of the flowsheet. Dry ice needs an equation of state; other solids work with the common activity models too. A result with solids stays on the Analysis page for now (T1280).
+
+## D681 — Heats of salt solutions from the same model as their solubility (Claude, Duet; T346, T348 to T350)
+
+- The heat of crystallisation, dilution and reaction is the temperature derivative of the Gibbs energy of the Pitzer model, not a table of heats. Heat and solubility then belong to one Gibbs energy; the price is a heat of solution of KCl 6 % above the measured one.
+- Electrolyte NRTL keeps the published numbers of Chen and Evans for NaCl and KCl and gets our own fits to Hamer and Wu for 15 more. Tables with fitted parameters of others could not be opened; a fit to open measurements can be repeated with the tool.
+- The brine unit of the flowsheet stays as it is: its duties are T347. It can take `calc/electrolyte_flash.py`.

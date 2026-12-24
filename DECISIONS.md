@@ -921,6 +921,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - By subject and not by layer (engine or interface), so that each session finishes a calculation with its screen and its case, and nobody waits.
 - Task and decision numbers are given out in blocks, because parallel branches cannot see each other's.
 
+**D401 · 2026-12-24 · Browser tests use the built site, the public engine files and an installed-browser option (T1017).** Playwright (Apache-2.0) opens the production build, so a missing file, a broken worker or an error in a view is found before the merge. Only Chrome runs on pull requests; other browsers follow in T1018. — accepted
+- Python comes from the same CDN as on the site. One retry covers a network fault; a wrong number fails twice.
+- The numbers are checked by balances and by comparing a run with its reopened file, not by stored values: exact results belong to the engine tests.
+- The engine tests run on all cores in CI (`pytest-xdist`), because two sessions wait for them.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.
@@ -929,8 +934,3 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Numbers D500 to D699 and tasks from T1200 belong to the session that works on T396–T509, T529–T534 and T536.
 
 **D501 · 2026-12-24 · Exchanger geometry has a type (T418).** `options.geometry` of a heat exchanger may name a `type`; without one it is the shell-and-tube bundle as before, so saved files keep working. A typed geometry gives U and both pressure drops and uses the same zoned rating. Its results are named by the hot and the cold side. — accepted
-
-**D401 · 2026-12-24 · Browser tests use the built site, the public engine files and an installed-browser option (T1017).** Playwright (Apache-2.0) opens the production build, so a missing file, a broken worker or an error in a view is found before the merge. Only Chrome runs on pull requests; other browsers follow in T1018. — accepted
-- Python comes from the same CDN as on the site. One retry covers a network fault; a wrong number fails twice.
-- The numbers are checked by balances and by comparing a run with its reopened file, not by stored values: exact results belong to the engine tests.
-- The engine tests run on all cores in CI (`pytest-xdist`), because two sessions wait for them.

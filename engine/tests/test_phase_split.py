@@ -50,6 +50,7 @@ def hull(th, z, T, P):
     ("SRK", {"benzene": 0.5, "water": 0.5}, 345.0, ATM, "GL"),
     ("NRTL", {"butanol": 0.1, "water": 0.9}, 300.0, ATM, "LL"),
     ("NRTL", {"butanol": 0.1, "water": 0.9}, 368.0, ATM, "GL"),
+    ("NRTL", {"butanol": 0.1, "water": 0.9}, 435.0, 998067.0, "LL"),  # a long step of the iteration once emptied a phase here
     ("NRTL", {"butanol": 0.002, "water": 0.998}, 300.0, ATM, "L"),
 ])
 def test_the_phases_have_the_lowest_gibbs_energy(package, z, T, P, phases):
@@ -61,6 +62,17 @@ def test_the_phases_have_the_lowest_gibbs_energy(package, z, T, P, phases):
     best = hull(th, zs[0], T, P)
     assert total <= best + 1e-9 and total == pytest.approx(best, abs=5e-6)
     assert np.dot(found.betas, [p.zs for p in present]) == pytest.approx(zs, abs=1e-9)
+
+
+@pytest.mark.parametrize("package, oil, states", [
+    ("SRK", "benzene", [(2.209e-6, 366.287, 200061.7), (0.4, 420.0, 9e5)]),  # traces that still make a phase of their own
+    ("PR", "hexane", [(2.6086e-6, 445.7233, 1661442.0), (1 - 1e-5, 300.0, 1e5)]),
+])
+def test_a_trace_can_be_a_phase(package, oil, states):
+    th, _ = model(package, **{oil: 0.5, "water": 0.5})
+    for x, T, P in states:
+        found = th.flash_raw([x, 1 - x], T=T, P=P)
+        assert sum(b * gibbs(p.zs, p.lnphis()) for b, p in zip(found.betas, found.phases)) <= hull(th, x, T, P) + 1e-8
 
 
 @pytest.mark.parametrize("package, oil", [("PR", "hexane"), ("SRK", "hexane"), ("PR", "benzene"), ("PR", "toluene")])

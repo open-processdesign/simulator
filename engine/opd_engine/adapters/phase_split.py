@@ -30,7 +30,7 @@ from thermo import EquilibriumState, FlashVL
 from thermo.phase_identification import identify_sort_phases
 
 _UNSTABLE = 1e-9
-_SETTLED = 1e-11  # change of ln φ
+_SETTLED = 1e-13  # change of ln φ
 _ACCEPTED = 1e-8  # the same, when round-off of the model stops the iteration earlier
 _PASSES = 600
 
@@ -116,18 +116,20 @@ def _amounts(z: Any, ln_phi: Any, start: Any) -> Any:
     b = np.maximum(start, 0.0)
     if not np.all(b @ a > 0):
         b = np.full(len(start), 1.0 / len(start))
-    active = b > 0
+    active, left = b > 0, None
     for _ in range(200):
         e = b @ a
         gradient = 1.0 - a @ (z / e)
-        for j in range(len(b)):  # an absent phase returns if the function falls with its amount
-            if not active[j] and gradient[j] < -1e-13:
-                active[j] = True
+        # An absent phase returns if the function falls with its amount: one at a time, and not the one that has just left.
+        waiting = [j for j in range(len(b)) if not active[j] and gradient[j] < -1e-13 and j != left]
+        if waiting:
+            active[min(waiting, key=lambda j: gradient[j])] = True
         k = np.flatnonzero(active)
         hessian = (a[k] * (z / e**2)) @ a[k].T
         step = np.zeros(len(b))
         try:
-            step[k] = -np.linalg.solve(hessian + 1e-15 * np.trace(hessian) * np.eye(len(k)), gradient[k])
+            size = np.sqrt(np.diag(hessian))  # a phase of a trace component is steeper by many orders
+            step[k] = -np.linalg.solve(hessian / np.outer(size, size) + 1e-14 * np.eye(len(k)), gradient[k] / size) / size
         except np.linalg.LinAlgError as exc:
             raise NotSettled("amounts of the phases") from exc
         length, leaves = 1.0, None
@@ -141,21 +143,27 @@ def _amounts(z: Any, ln_phi: Any, start: Any) -> Any:
             tried *= 0.5
         b = np.maximum(b + tried * step, 0.0)
         if leaves is not None and tried == length:
-            b[leaves], active[leaves] = 0.0, False
+            b[leaves], active[leaves], left = 0.0, False, leaves
             continue
-        if np.abs(step).max() < 1e-14:
+        if left is None and np.all(np.abs(step) <= 1e-11 * b):
             break
+        left = None
     return b
 
 
 def _settle(mix: _Mixture, kinds: list[bool], xs: list[Any], start: Any) -> tuple[list[bool], list[Any], Any, Any]:
     ln_phi = np.array([mix.ln_phi(g, x) for g, x in zip(kinds, xs)])
-    b, before = start, None
-    for count in range(1, _PASSES + 1):
+    b, before, last, since = start, None, None, 0
+    kept: tuple[Any, ...] | None = None  # the state before a long step, and its Gibbs energy
+    lowest = math.inf
+    for _ in range(_PASSES):
         b = _amounts(mix.z, ln_phi, b)
         if np.any(b <= 0):
+            if kept is not None:
+                (ln_phi, b), kept, since = kept, None, 0
+                continue
             keep = np.flatnonzero(b > 0)
-            kinds, ln_phi, b, before = [kinds[j] for j in keep], ln_phi[keep], b[keep], None
+            kinds, ln_phi, b, before, last = [kinds[j] for j in keep], ln_phi[keep], b[keep], None, None
         scale = ln_phi.min(axis=0)
         a = np.exp(scale - ln_phi)
         x = mix.z / (b @ a) * a
@@ -169,13 +177,21 @@ def _settle(mix: _Mixture, kinds: list[bool], xs: list[Any], start: Any) -> tupl
         size = float(np.abs(change).max())
         if not math.isfinite(size):
             raise NotSettled("fugacities")
-        if size < _SETTLED:
+        energy = float(b @ np.sum(x * (np.log(np.maximum(x, 1e-300)) + new), axis=1))
+        if kept is not None and energy > lowest + 1e-13 * abs(lowest):  # the long step led away
+            (ln_phi, b), kept, since = kept, None, 0
+            continue
+        lowest, kept = energy, None
+        if size < _SETTLED or before is not None and before <= size < 100 * _SETTLED:  # settled, or as far as round-off allows
             return kinds, list(x), b, new
-        ln_phi = new
-        if before and count % 5 == 0 and size < 0.99 * before:
-            ratio = size / before
-            ln_phi = new + change * ratio / (1.0 - ratio)
-        before = size
+        ln_phi, since = new, since + 1
+        if last is not None and since > 2 and size < 0.1:
+            # One slow direction left: the changes are then a geometric series, which can be summed.
+            ratio = float(np.sum(change * last) / np.sum(last * last))
+            if 0 < ratio < 0.999 and np.abs(change - ratio * last).max() < 0.1 * size:
+                kept = new, b
+                ln_phi, since = new + change * ratio / (1.0 - ratio), 0
+        before, last = size, change
     if size < _ACCEPTED:
         return kinds, list(x), b, new
     raise NotSettled("the phases do not settle")
@@ -313,7 +329,7 @@ class SplitFlash(FlashVL):
 
         # A bubble point is the last state without vapour, a dew point the first without liquid.
         goal = value if not share else min(max(value, 1e-12), 1.0 - 1e-12)
-        margin = 0.0 if share else 1e-10 * max(1.0, abs(value))
+        margin = 0.0 if share else 1e-13 * max(1.0, abs(value))
         low = high = self._at(zs, self._near, P)
         factor = 1.02
         while size(low) > goal:

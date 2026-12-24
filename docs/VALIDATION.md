@@ -983,11 +983,12 @@ Six cases are in the Validation Center, the rest in the tests. Nothing was fitte
 
 | Check | Reference | Result |
 |---|---|---|
-| Phases of hexane–water, benzene–water, butanol–water, 9 states (PR, SRK, NRTL) | lowest Gibbs energy from the convex hull of the single-phase curves, calculated apart from the flash | same number of phases; Gibbs energy within 5e-6 RT |
+| Phases of hexane–water, benzene–water, butanol–water, 10 states (PR, SRK, NRTL) | lowest Gibbs energy from the convex hull of the single-phase curves, calculated apart from the flash | same number of phases; Gibbs energy within 5e-6 RT |
+| 1,354 random states of hexane, benzene and butanol with water, 280 to 470 K, 0.3 to 50 bar, down to 1 ppm of one component | the same | none above the lowest Gibbs energy by more than 1e-7 RT |
 | Boiling point of water with hexane, benzene and toluene, 1 atm | temperature where the vapour pressures of the pure components add up to 1 atm | within 0.2 K |
 | Flash at given H and S through three phases | the T–P and P–VF answers | H within 1e-2 J/mol; one temperature while three phases exist |
 | Drum with hexane and water, UNIFAC, 30 % vapour | three-phase boiling point, solved separately | 334.6 K, within 0.01 K; before 309.3 K |
-| T–P, P–VF, P–H and P–S answers of 26 mixtures from bubble to dew point | each other | agree; exceptions: mixtures with hydrogen, nitrogen and ammonia below 200 K, and CO₂–water near the critical point of CO₂ (T1070) |
+| T–P, P–VF, P–H and P–S answers of 26 mixtures from bubble to dew point | each other | agree; exception: mixtures of hydrogen, nitrogen and ammonia below 100 K (T1070) |
 
 **Not covered.** The cubic equations give mutual solubilities of water and hydrocarbon that are far too low in the water phase; the number of phases and the boiling point do not depend on that. Columns still calculate one liquid per stage (T1290).
 

@@ -39,5 +39,10 @@ def _in_equilibrium(state: Any, zs: list[float], VF: float) -> bool:
     """Σ K x = 1 at a bubble point and Σ y / K = 1 at a dew point; above the critical point `thermo` can return a state without this."""
     if VF not in (0.0, 1.0):
         return True
-    ln_k = [liquid - gas for liquid, gas in zip(state.liquid0.lnphis(), state.gas.lnphis())]
+    if state.gas is None or not state.liquids:
+        return False
+    liquid = state.liquids[0]
+    if VF == 0 and len(state.liquids) > 1:  # each of two liquids is at its own bubble point
+        zs = liquid.zs
+    ln_k = [a - b for a, b in zip(liquid.lnphis(), state.gas.lnphis())]
     return abs(sum(z * math.exp(k if VF == 0 else -k) for z, k in zip(zs, ln_k)) - 1) < 1e-3

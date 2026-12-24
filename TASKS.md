@@ -476,7 +476,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T1040 | **Skills for calculations.** `add-calculation`, `validate-calculation` and `stress-flowsheet`, each with a tested script. | – | done (Claude; D450) |
 | T1041 | `hda-benzene-plant-template` does not solve for some orders of its units (reversed list, and 5 of 12 random orders): `column_empty_feed` at T-101. Found by `stress.py`; Cause: the tear stream could be the one that brings a feed in. | T1040 | done (Claude; D404) |
 | T1042 | `invalid_spec`, raised in `electrolytes.py`, has no text in `web/locales/`. Found by `check.py`. | T1040 | done (Claude; the existing text `invalid_option` is used) |
-| T1070 | **Flash of cryogenic mixtures.** In a scan of 26 mixtures, a few flashes with hydrogen, nitrogen and ammonia below 200 K, nitrogen with ethanol and water, and CO₂ with water near the critical point of CO₂ still disagree between T–P and P–VF. Find out which answer is wrong. | T514 | todo |
+| T1070 | **Flash of cryogenic mixtures.** In a scan of 26 mixtures, a few flashes of hydrogen, nitrogen and ammonia below 100 K, where ammonia would be solid, still disagree between T–P and P–VF. Find out which answer is wrong. | T514 | todo |
 
 ## Closed without implementation
 

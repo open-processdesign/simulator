@@ -513,7 +513,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T333 | Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data. | T191; PR #276 | linked (existing task; do not duplicate) |
 | T334 | Check Van Laar activity model coverage; add binary VLE calculations if absent. | — | done (Claude; D402) |
 | T335 | Check Margules activity model coverage; add supported activity formulations if absent. | — | done (Claude; D402) |
-| T336 | Implement Flory-Huggins solution activity model with polymer/solvent benchmarks. | — | in progress (Claude): property method done (D405), polymer–solvent calculator next |
+| T336 | Implement Flory-Huggins solution activity model with polymer/solvent benchmarks. | — | done (Claude; D405, D406) |
 | T337 | Check Scatchard-Hildebrand regular-solution coverage; add validated mixture model if absent. | — | done (Claude; D402) |
 | T338 | Check volume-translated Peng-Robinson density and caloric consistency; close missing functionality. | — | done (Claude; D405) |
 | T339 | Audit user-defined K-value correlations and safe extension interfaces. | T159K | todo (audit first) |

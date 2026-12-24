@@ -1990,8 +1990,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Next: T326–T345.
 
 ## 2026-12-24 · T329, T330, T331, T336, T338 · Claude
-- Done: property methods BWRS, TCPR (translated Peng–Robinson) and FLORY, and LKP on the property page; audits of API-SRK and modified SRK (D405).
-- Next: polymer–solvent calculator (T336), then T332 and T339–T345.
+- Done: property methods BWRS, TCPR (translated Peng–Robinson) and FLORY, and LKP on the property page; audits of API-SRK and modified SRK (D405); calculator for polymer solutions in Analysis → Mixture (D406).
+- Next: T332 and T339–T345.
 
 ## 2026-12-24 · T418 · Claude (Duet)
 - done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).

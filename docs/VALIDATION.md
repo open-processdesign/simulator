@@ -486,6 +486,11 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Ramp of the inflow into one vessel | F₀ + a (t − τ (1 − e^(−t/τ))), then the free lag | 1e-9 |
 | Settling time and IAE of a first-order lag | τ ln 50 and 0.5 F₀ [τ (1 − e^(−T/τ)) − T e^(−T/τ)] | 10 s / 0.2 % |
 
+## BWRS, translated Peng–Robinson, Flory–Huggins (T329, T338, T336; `engine/tests/test_bwrs_tcpr_flory.py`, `test_calc_polymer.py`)
+- **BWRS:** pressure against the equation as printed; vapour pressure and heat of vaporisation of methane, propane and n-butane within 3 % of the data bank at Tr = 0.65 and 0.8; density of methane with 5 % propane within 1 % of GERG-2008 at 20 to 100 bar. Not checked: Starling's k_ij, which are not included.
+- **tc-PR:** liquid density of propane with n-butane within 2.5 % of GERG-2008 at 20 and 50 bar and 3.5 % at 200 bar, closer than Peng–Robinson; the shift leaves the equilibrium unchanged and moves the enthalpy by cP.
+- **Flory–Huggins:** size term against the formula; two Validation Center cases with known gaps. Polymer solutions: exact limits only (van 't Hoff, theta solvent, symmetric mixture), no measured data.
+
 ## Double-pipe heat exchanger (T418; `engine/tests/test_calc_double_pipe.py`)
 
 | Check | Reference | Tolerance |

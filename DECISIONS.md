@@ -956,6 +956,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Modified SRK (two constants per component from vapour pressures) serves polar components. PRSV does that already with one constant, and `thermo` notes that the alpha function of modified SRK meets none of the consistency rules.
 - Lee–Kesler–Plöcker, so far only in the engine, can now be chosen on the property page.
 
+**D406 · 2026-12-24 · Polymer solutions are a calculator, not a flowsheet component (T336).** — accepted
+- A polymer has no critical point, vapour pressure or fixed formula, which every component of a flowsheet needs. The calculator takes molar mass, density, solvent volume and χ, and gives solvent activity, osmotic pressure, spinodal and the two liquids.
+- Checked against exact limits: van 't Hoff, the theta solvent, the symmetric mixture, Gibbs–Duhem and equal potentials. The measured table we could open does not state the volumes it was reduced with, so there is no Validation Center case.
+- Not included: χ that changes with composition or temperature, and a distribution of chain lengths.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

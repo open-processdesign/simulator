@@ -4,15 +4,17 @@ import copy
 import json
 from pathlib import Path
 
+import campaign
+import jsonschema
 import pytest
 
 pytest.importorskip("thermo")
 
 from opd_engine.__main__ import main
-from opd_engine.benchmark import _UNITS
 from opd_engine.runtime import benchmark, benchmark_json
 
 ROOT = Path(__file__).resolve().parents[2]
+SCHEMA = json.loads((ROOT / "schema" / "validation-case.schema.json").read_text(encoding="utf-8"))
 CASES = {p.name.removesuffix(".case.json"): json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "validation").glob("*.case.json")}
 
 
@@ -33,16 +35,44 @@ def test_case_is_within_its_limits(name):
 @pytest.mark.parametrize("name", sorted(CASES))
 def test_case_file_is_complete(name):
     case = CASES[name]
-    checks = [c for part in case.get("runs", [case]) for c in part.get("checks", [])]
     assert case["id"] == name
-    assert case["group"] in {"vle", "properties", "reaction", "process", "units"}
-    assert case["source"]["kind"] in {"experiment", "simulator", "textbook", "standard"} and case["source"]["text"]
-    texts = [case["title"], *(c["label"] for c in checks), *([case["note"]] if "note" in case else []),
-             *(c["gap"] for c in checks if "gap" in c), *(g["note"] for g in case.get("gaps", []))]
-    assert all(t["en"] and t["tr"] for t in texts)
-    assert all(c["unit"] in _UNITS and c["tolerance"] > 0 for c in checks)
+    # The branch of the kind first: "is not valid under any of the given schemas" does not help anybody.
+    branch = next(b for b in SCHEMA["oneOf"] if b["properties"]["kind"]["const"] == case["kind"])
+    jsonschema.validate(case, {**branch, "$defs": SCHEMA["$defs"]})
+    jsonschema.validate(case, SCHEMA)
     if case["kind"] == "bubble":
         assert all(sum(p["x"].values()) == pytest.approx(1) for p in case["points"])
+
+
+def test_units_exist_and_nothing_is_compared_twice():
+    assert campaign.case_problems(list(CASES.values())) == []
+
+
+def test_a_copied_case_is_noticed_whatever_its_name():
+    first = CASES["electrolyte-nacl"]
+    copied = {**copy.deepcopy(first), "id": "other", "title": {"en": "Other", "tr": "Başka"}}
+    assert campaign.scenarios([first, copied]) == {k: [*v, "other"] for k, v in campaign.scenarios([first]).items()}
+    assert len(campaign.case_problems([first, copied])) == sum(len(r["checks"]) for r in first["runs"])
+    # Another condition is another scenario.
+    copied["runs"][0]["request"]["substances"][0]["molality"] *= 1.5
+    assert len(campaign.scenarios([first, copied])) == len(first["runs"]) + 1
+    bubble = CASES["ethanol-water-1atm"]
+    turned = {**copy.deepcopy(bubble), "id": "turned", "components": bubble["components"][::-1], "points": bubble["points"][::-1]}
+    assert len(campaign.scenarios([bubble, turned])) == 1
+    copied["runs"][0]["checks"][0]["unit"] = "furlong"
+    assert "other: unknown unit 'furlong'" in campaign.case_problems([copied])
+
+
+@pytest.mark.parametrize("change", [
+    lambda c: c["source"].pop("text"), lambda c: c["runs"][0]["checks"][0].pop("tolerance"), lambda c: c["title"].pop("tr"),
+    lambda c: c["runs"][0]["checks"][0].update(tolerance=0), lambda c: c.update(checks=c["runs"][0]["checks"]), lambda c: c.update(expected=1),
+    lambda c: c["source"].update(rights="copied")])
+def test_an_incomplete_case_is_refused(change):
+    case = copy.deepcopy(CASES["electrolyte-nacl"])
+    jsonschema.validate(case, SCHEMA)
+    change(case)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(case, SCHEMA)
 
 
 def test_orders_are_unique():

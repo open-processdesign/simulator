@@ -170,10 +170,22 @@ The tests compare enthalpy, entropy, density and heat capacity to the IAPWS nume
 verification points in Regions 1, 2, 3 and 5. Region 3 density uses the IAPWS backward equations.
 Saturation quality is exercised at 1 and 20 MPa, including P–H and P–S inversions.
 
-The package covers T–P, P–quality, P–H and P–S. A T–P state on the coexistence curve
+The package covers T–P, T–quality, P–quality, P–H and P–S. A T–P state on the coexistence curve
 returns saturated liquid. Specify quality to obtain saturated vapour or wet steam.
 Columns and reactors require a mixture package. Geometry calculations still use the
 existing transport-property correlations for viscosity and thermal conductivity.
+
+The tools for lines, pumps, networks, tanks and relief devices take water and steam of this package (T1263, `test_if97_tools.py`):
+
+| Check | Reference | Limit |
+|---|---|---|
+| Pressure drop of lines and networks | Darcy's law with IAPWS density and viscosity | 0.2 % at 25 °C, 1 % at 150 °C and for steam |
+| NPSH of a pump, vapour pressure in a tank | IAPWS saturation pressure | 10⁻⁶ |
+| Orifice for superheated steam, 5 to 80 bar | steam equation of API 520 Part 1 | 4 % (quick tool), 3 % (integrated nozzle) |
+| Orifice for saturated steam, 5 to 40 bar | the same | 3 % |
+| Latent heat in the fire case | Clausius–Clapeyron with IAPWS pressure and densities | 0.1 % |
+
+Steam takes the discharge coefficient of a gas, 0.975, also when it becomes a little wet in the nozzle, as API 520 does. "Relief valve with its lines" and "Bursting disc" still refuse steam that would be wet at the pressure behind them: at 11 bar that is steam below about 380 °C. "Letting down a vessel", the compressor map, plate exchangers, air coolers and batch distillation do not take IF97.
 
 ## Pipe lines (T204, T206, T302, T303; `engine/tests/test_piping.py`, `test_pressure_equipment.py`)
 
@@ -188,7 +200,7 @@ existing transport-property correlations for viscosity and thermal conductivity.
 | Flashing line | constant enthalpy, falling pressure | 1e-6 J/mol |
 | Two-phase segment | Beggs and Brill in `fluids` | exact |
 
-Not checked against measurements: two-phase pressure drop and flow regime depend on the correlation, which can differ by a factor of two.
+Two-phase pressure drop was compared with 53 measurements in a small level pipe, see "Equipment against measurements"; the correlations differ by a factor of two. The flow regime was not checked.
 
 ## PC-SAFT and CPA (T188, `engine/tests/test_saft.py`)
 
@@ -481,9 +493,11 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | The same, pairs without any k_ij before, Peng–Robinson (484) and SRK (474) | 3.2 %; 10.8 % and 2.9 %; 10.5 % | k_ij = 0 with a warning |
 | Ternary mixtures, no ternary point used in the fit, NRTL with all three pairs measured (70 data sets) | P 1.8 %; 13 %, y 0.008; 0.074 | P 4.6 %; 15 %, y 0.018; 0.090 |
 | Ethanol, ethylene glycol and water, 101.3 kPa (`validation/ethanol-glycol-water-1atm.case.json`) | NRTL and Wilson within 1 K and 0.02; UNIQUAC misses one point by 1.5 K | |
+| Methanol, ethanol and water, 101 kPa (`methanol-ethanol-water-1atm`, T522) | T 0.4 to 0.5 K, y 0.012 to 0.014 on average; NRTL fitted to that article itself leaves 0.018 | |
+| Ethanol, toluene and water, 101.3 kPa (`ethanol-toluene-water-1atm`, T522) | T 0.8 K, y 0.024 on average; the pair water–toluene is an estimate | |
 | Fits repeated with the regression tool of the engine, 22 pairs | same k_ij within 0.004, same deviations | |
 
-Not checked: temperatures outside the measurements; infinite dilution; the consistency of each article. A few articles of the archive contradict all others (some ternary sets by 20 % and more), and nothing removes a pair whose only article is wrong.
+Left out: acetonitrile, toluene and tetrahydrofuran at 50 °C (10.1016/j.jct.2012.01.020), where the engine gives pressures 14 % above the article; its pressures come from head-space gas analysis, not from a gauge, and there is no second article to decide. Not checked: temperatures outside the measurements; infinite dilution; the consistency of each article. A few articles of the archive contradict all others (some ternary sets by 20 % and more), and nothing removes a pair whose only article is wrong.
 
 ## Pressure vessel (T218; `engine/tests/test_pressure_vessel.py`)
 
@@ -612,6 +626,36 @@ Limits: one reaction of first order in a dilute reactant for the fluidised and t
 
 No measured molar-mass distribution was compared. There is no gel effect, so bulk results above about 20 % conversion are too low, and the tool says so. The propagation constants are from table 1 of D'hooge et al., Polymers 7 (2015) 1789 (CC BY). The benchmark report gives the sum of squares but not the constants; ours (5.93, 2.96, 2.05, 27.5 and 4.00 · 10⁻⁵ 1/s) are therefore only kept against changes. The intervals are linear approximations.
 
+The vessel let-down tool still takes gas properties without the effect of pressure, with which its film was checked against Haque's experiment; with the better ones its lowest gas temperature is 4 K further from the measured mean (T1275).
+
+## Heat capacities, critical and boiling points of the library (T372, T373; `engine/tests/test_correlations.py`)
+
+| Check | Reference | Before | Now |
+|---|---|---|---|
+| Liquid heat capacity at 25 °C of CCl₄, CS₂, C₂Cl₄, SiCl₄, HNO₃, SnCl₄, C₆F₆, C₇F₈, BCl₃ | CRC Handbook, standard thermodynamic properties | −24 to −57 % | within 18 % |
+| 33 liquids without both C and H that have measured curves, estimate against data | Zábranský, reference equations | −57 % (median) | 2 % (median) |
+| Ideal-gas heat capacity of SnCl₄, UF₆, GeCl₄ | CRC Handbook | +90 to +130 % | 1 % |
+| Boiling point from Peng–Robinson with the corrected critical points of phenanthrene, diphenylamine, maleic acid | measured boiling points | no liquid; right, but Pc·Vc/(R·Tc) 0.55; −20 % | 2.5 % |
+| Measured vapour pressure at four boiling points of the library | 1 atm | 1 to 3 % of it: they were measured in vacuum | 5 % |
+
+Not checked: the heat capacity of liquids for which only an estimate exists (about 900 of 1,347 components; *Property data* marks them).
+
+## Formation data from measured liquids (T369, T370; `engine/scripts/build_formation.py`, `engine/tests/test_formation.py`)
+
+For 11 enthalpies and 26 entropies of components that had only an estimate, the measured value of the liquid and the heat of vaporization now give the value of the gas. The same route was compared with components that also have gas data: 56 enthalpies, median difference 0.5 kJ/mol, 90 % within 5.6; 156 entropies, median 1.6 J/(mol K), 90 % within 32 (the estimate from the structure: 8.6 and 28). Glycidol moved most, from −317 to −245 kJ/mol; its ring now opens with water at −91 kJ/mol, propylene oxide at −93.
+
+## Property equations from data (T371; `engine/tests/test_calc_property_fit.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Straight line through 36 points: constants, their standard errors, standard deviation, sum of squares | NIST Statistical Reference Datasets, Norris (certified values; copy in the tests of SciPy) | 1e-9 |
+| Ten equations with relative and absolute weights | exact values give back the constants | 1e-3; values 1e-8 |
+| The constants entered in *Property data* | the same values there: order, logarithms, Tc, Pc and unit factor | 1e-6 |
+| 95 % intervals of A, B, C of Antoine and the band of the curve | 300 sets with random noise: the truth is inside in 91 to 99 % | |
+| Vapour pressure of water, 300 to 640 K, Wagner; 300 to 400 K, Antoine | IAPWS-95 | 0.5 %; 0.3 % |
+
+The standard errors of the nonlinear equations rest on the noise test, not on certified values: the nonlinear NIST sets could not be opened.
+
 ## Pressure networks for liquid, gas and two phases (T456 to T458, T463, T464; `engine/tests/test_calc_pressure_network.py`)
 
 | Check | Reference | Tolerance |
@@ -723,12 +767,12 @@ NIST ThermoML archive, up to 1.1 MPa. Deviation of a component or pair: median o
 | Surface tension | 19 | 5.5 % → 0.1 % | 5.7 % → 0.6 %; 9 % |
 | Liquid thermal conductivity | 11 | 9.7 % → 0.2 % | two articles only: 17 % → 8 % |
 | Heat of vaporisation | 6 | 6.0 % → 0.6 % | 4.9 % → 3.6 %; 10 % |
-| Viscosity of mixtures | 987 of 1,152 pairs | 9.8 % → 0.7 % (all) | 16 % → 2.1 %; 14 % |
-| Surface tension of mixtures | 213 of 318 pairs | 2.4 % → 0.4 % (all) | 3.6 % → 1.0 %; 16 % |
-| Thermal conductivity of mixtures | 7 of 7 pairs | 14 % → 1.6 % | no second article |
+| Viscosity of mixtures | 989 of 1,152 pairs | 9.8 % → 0.7 % (all) | 16 % → 2.1 %; 14 % |
+| Surface tension of mixtures | 212 of 318 pairs | 2.4 % → 0.4 % (all) | 3.2 % → 1.0 %; 8 % |
+| Thermal conductivity of mixtures | 6 of 7 pairs | 6.1 % → 1.0 % | no second article |
 | Density of mixtures | none of 2,295 pairs | 0.23 %; 90th percentile 0.9 % | |
 
-Not good: surface tension of water with alcohols of four carbons and more (0.5 in ln), where a trace covers the surface and a polynomial cannot follow; densities near a critical point (CO₂, butane mixtures). Not checked: liquids at high pressure, gases.
+Not good: surface tension of water with esters and 1,6-hexanediol (0.4 in ln), where a trace covers the surface and a polynomial cannot follow; densities near a critical point (CO₂, butane mixtures). Not checked here: high pressure and gases (section on `test_transport.py`).
 
 ## Solids units of the flowsheet (T433 to T449)
 
@@ -800,3 +844,384 @@ Data: DOE/NETL-2002/1169, *Process Equipment Cost Estimation*, appendix B (1998,
 | Filling a closed vessel with gas | energy balance, enthalpy in and internal energy left | 0.5 J |
 
 Limits: uniform pressure, no vapour holdup, no heat of the metal and no heat losses in the column; one liquid phase (a still that splits into two liquids is not recognised). The published batch case has no holdup and no times, so times and holdups were compared with exact limits only. The best cycle is the best of a constant reflux ratio for one product.
+
+## Dynamic plant with inventories (T471 to T490, T534)
+
+| Check | Reference | Result |
+|---|---|---|
+| Solver: Robertson's kinetics, Van der Pol (μ = 1000) | SciPy's Radau at tight tolerance; published end value of the Van der Pol test problem | 1e-6; 1e-4 |
+| Solver: time of an event | falling body, exact | 1e-10 |
+| Distillation column A: 41 stages, steady state | Skogestad's published model: x_D 0.9900, x_B 0.0100 | 0.98999, 0.01000 |
+| Column A: slowest pole | −5.1562e-3 1/min | −5.157e-3 1/min |
+| Column A: feed 1 % higher, new steady state | 0.9925 and 0.0172 | 0.99249 and 0.01717 |
+| Tank emptying through a valve | Torricelli, exact | 1e-4 m |
+| Tank heated by a jacket | ∫ n Cp dT/(UA ΔT) = t | 1e-5 |
+| Closed vessel, heated; vessel that dries and fills again | separate flashes; the starting state | 1e-3 or better; 1e-3 |
+| Gas vessel being filled; two vessels through a valve | internal energy balance; equal pressure at the end | 1 J of 870 kJ; 1e-3 |
+| Stirred reactor, first order | exact exponential | 1e-5 |
+| Tubular reactor and line in cells | exact (Erlang) front | 2e-4 |
+| Dead time in a stream, dead time in a loop | exact shift; stability limit | 1e-3; both sides of the limit |
+| PID with derivative filter on a tank | the same loop written separately for SciPy | 2e-5 m |
+| Flash drum, column, exchanger and reactor of the examples | the steady-state solver before and after the change | flows 0.2 % or better, compositions 2e-4, temperatures 0.02 K |
+
+**Differences.** A counter-current exchanger split into n mixed cells per side needs more area than the log-mean equation; the UA is refitted so that the start agrees, and the difference falls with 1/n. A tubular reactor in cells starts away from the plug flow result; the tool prints the difference and never hides it.
+
+**Limits.** One liquid phase. Columns: equilibrium stages, total condenser, no side draws. Exchangers and lines are single phase; the tool warns when their contents would boil or condense. Mixers, splitters, heaters, valves, pumps and compressors act at once. Nothing flows backwards, feeds have given flows, and the pressure of a mixing point between vessels is not solved. Rates per catalyst mass and the IAPWS-97 method are not supported. Only column A is a published transient case; no published plant with recycle and complete data was found, so recycles were compared with balances and steady states only.
+
+## Heat transfer campaign (T770 to T808; `engine/tests/test_val_heat_streams.py`, `test_val_heat_equipment.py`)
+
+Which test answers which planned case is in `docs/validation_case_plan.csv`.
+
+| Check | Reference | Limit |
+|---|---|---|
+| Heat to warm or evaporate 11 fluids, and the outlet of a given duty | reference equations of state (Wolfram ThermodynamicData) | GERG-2008 0.3 %, IF97 0.02 %, SRK 1 % for gases and 4 % with evaporation |
+| Exchanger, NTU 0.3 to 8, four ratios of capacity, condensing side | ε–NTU of counter-current flow | 0.004 |
+| One shell with two passes; F for 40 random exchangers | ε–NTU of the 1–2 exchanger; Fakheri's equation in `ht` | 0.01; 1e-6 |
+| Films in tubes, laminar to turbulent | separate code of `ht` | 1e-9 |
+| Natural frequency of a tube | eigenvalue of a pinned beam by finite differences | 1e-4 |
+| Enlargement of a chevron plate | length of a sine wave, integrated | 1 % |
+| Air side of an air cooler | the same correlation with the properties of air of the reference equation | 1 % |
+| Flue gas to 473 and 800 K | reference equations of N₂, O₂, CO₂ and H₂O | 1 % |
+| Merkel number | four Chebyshev points of the Cooling Technology Institute | 1 % |
+| Two effects with backward feed | worked example of Universiti Teknologi Malaysia: 0.257 kg/s of steam, 6.17 m² | 1 %, 3 % |
+| Two four-stream pinch problems | Towler and Sinnott, figure 3.28; NPTEL 103107094 | exact |
+
+**Deviations.** Cubic equations give liquid water too large a heat capacity: 300 to 400 K takes 8 % (PR) and 15 % (SRK) too much heat, and toluene with PR 6 % too little. The app says so when a stream is liquid water (`liquid_water_heat`). Use IF97 for pure water, or the enthalpy of the ideal package beside the cubic equation. Until 24 December 2026 the activity-coefficient packages took 9 % too little for water and 6 % too little for toluene; see the next section.
+
+## Enthalpy of the liquid with activity coefficients (T1260; `engine/tests/test_liquid_enthalpy.py`)
+
+The heat capacity of the liquid comes from its own data, the heat of vaporization from the normal boiling point (`adapters/liquid_enthalpy.py`, D660). Before, both followed from the vapour pressure and the ideal gas.
+
+| Check | Reference | Result |
+|---|---|---|
+| Water 300 to 400 K, 5 bar; toluene 300 to 370 K, 2 bar; six packages | reference equations of state (Wolfram ThermodynamicData) | 0.02 % and 0.01 %; before −9.2 % and −5.9 % |
+| Water to vapour at 450 K, benzene to vapour at 400 K | the same | 0.6 %, −0.2 % |
+| Heat capacity at 25 °C of ethanol, n-heptane, acetone, cyclohexane | calorimetry in the NIST WebBook | inside the scatter of three measurements plus 0.5 % |
+| Heat of vaporization of water at 1 atm | IF97 | 0.2 % |
+| Enthalpy of formation of liquid water | CRC Handbook, by `chemicals` | 0.4 kJ/mol |
+| Heat of reaction of propylene oxide and water, all liquid | formation enthalpies in the CRC Handbook: −91.9 kJ/mol | −92.3; before −81.4 |
+| cp = ∂h/∂T, ∂s/∂T = cp/T, 120 to 650 K, 120 random mixtures | exact | 1e-4 |
+
+**Limits.** The vapour of these packages is an ideal gas, so heats under pressure are off: propane evaporating at 15 bar takes 6 % too much, methane at 30 bar 7 % too little. Carboxylic acids and hydrogen fluoride form pairs in the vapour; the packages know only the single molecule, and boiling acetic acid takes 39 kJ/mol instead of 24. Components whose liquid heat capacity is a poor estimate (perfluorinated and small inorganic molecules, about 6 % of a sample of 300) keep the older equation. The heat of vaporization of water at 25 °C is 0.5 % low, because the one at 1 atm is exact. Heats of mixing come from the activity parameters, which were fitted to vapour–liquid data, and are not checked here.
+
+**An equation of state with the enthalpy of another method** took the liquid's enthalpy for a superheated vapour (propane at 360 K and 15 bar: 80 % too little heat). The phase is now recognised from the volume.
+
+**GERG-2008 and liquid water (T1261).** Phase and density of water agree with IF97 within 0.3 % at 30 states from 280 to 400 K and 0.1 to 300 bar. Before, the liquid was named a vapour below about 305 K, and at 320 to 350 K and 300 bar the density came out as 310 to 340 kg/m³, a root of the equation between gas and liquid that is no state of water.
+
+**Not compared:** a published Bell–Delaware or plate rating with every input, thermosiphon circulation, condensation between plates (T421).
+
+## Relief devices, headers and letting down (T491, T493, T494, T496 to T499; `engine/tests/test_relief.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| Nozzle, ideal gas, choked and not | exact equations | 3e-4 |
+| Critical flow factor of methane, 5 points to 1000 psi | NASA TM X-52994, table 6 | 0.1 to 1.1 %; 2.3 % at 450 °R and 1000 psi (Peng and Robinson's equation against that of Vennix and Kobayashi) |
+| Omega method | API 520 example as repeated by `polykin`: 2.45e4 mm² | 0.3 % |
+| Direct integration against the omega method: boiling water at 10 and 50 bar, propane and butane with 30 % vapour | each other | 1 % |
+| Strongly subcooled propane | throat at the vapour pressure | 2 % |
+| Gas orifice | equations of API 520 in `fluids`, critical, subcritical and with a disc | 0.1 % |
+| Pipe with friction | exact Fanno flow, also choked | 0.1 % |
+| Valve with lines | the ideal-gas equations of inlet, nozzle and outlet put one after the other | 0.1 to 0.5 % |
+| Header pipe | worked example of midstreamcalculator.com: 100.0 psia at the start | 100.2 psia; the example uses a friction factor of 0.014 instead of 0.0144, and Z of 0.98 |
+| Bursting disc, air, 61 ft of pipe | Fike TB8102: 45,066 scfm with Crane's expansion factors | within 3 % |
+| Bursting disc, water | Bernoulli's equation; Fike TB8102: 90.78 ft/s | 0.3 %; within 8 % |
+| Letting down nitrogen from 150 bar | Haque's experiment I1, data as given with HydDown | see below |
+| Insulated gas vessel | isentropic expansion and the time for it | 0.2 %, 0.3 % |
+| Propane vessel | stays on the vapour pressure curve; material and energy | 0.2 %; 1e-8 and 1e-5 |
+| Dry wall in a pool fire | heat balance of the bare steel | 3 % |
+
+**Nitrogen experiment.** The discharge coefficient was not measured. With the 0.8 that HydDown uses the pressure falls faster than measured (5 % lower after 10 s, a third lower after 79 s); with 0.7 it stays within 7 %. The lowest mean gas temperature is 195 K (190 K with 0.8); the coldest readings were 207 K at the top and 188 K at the bottom.
+
+**Difference to the bulletin for water.** Fike's velocity follows from its own Bernoulli balance, whose equation is not legible in the copy that could be read; ours counts the velocity head at the end once, inside the exit loss.
+
+**Limits.** Homogeneous equilibrium: short nozzles pass more than this, so orifices for flashing liquid come out large. Reacting contents (T492, T500), two-phase flow in relief lines and networks (T501) and headers that change with time (T495) are left out until an independent expert reviews them; the tools refuse a line in which the fluid changes phase. The curves for balanced valves are the generic ones of the standard. The header treats gases as ideal. A vessel has one temperature for vapour and liquid and one through the thickness of the wall, and the strength of the metal is not calculated. The fire values are those that HydDown gives for the Scandpower guideline; the guideline itself and API 521 could not be opened. No published header with several sources and complete data was found.
+
+## Reactor campaign (T734 to T769; `engine/tests/test_val_reactors.py`)
+
+Which test answers which planned case is in `docs/validation_case_plan.csv`.
+
+| Check | Reference | Result |
+|---|---|---|
+| 2 A → B in a batch, stirred and tubular reactor; reversible; packed bed with pressure drop | Fogler, summary of chapter 5: 90 s, 680.6 and 90.7 dm³, X = 0.9046661 | the printed digits |
+| Hydrodemethylation of toluene, Langmuir–Hinshelwood | Fogler's example as worked in the notes CHE-S402 of CSJM University: 14 151 kg stirred, 5910 kg packed, 69 % with pressure drop | stirred exact; packed 5854 kg and 68.2 %, which separate integrations confirm (the notes integrate coarsely) |
+| Adiabatic liquid isomerization of butane | Fogler, lecture 14: 1.408 m³ for 50 % | 0.5 points |
+| Catalyst that decays over 120 days, three laws | Levenspiel, example 21.2 | conversions 0.0005, means 0.003 |
+| Adiabatic temperatures of batch, stirred and conversion reactors | enthalpies of the NIST-JANAF tables | 1 K |
+| Constants of the shift reaction, 600 to 1000 K; steam reforming, 900 and 1000 K | JANAF; Wagman et al., J. Res. NBS 34 (1945) 143 | 1 %; 2 % |
+| Ammonia constant, 700 to 974 °C at 30 atm | measured by Haber and co-workers | 3 % |
+| Activation energy from a table of k | Fogler, example 3-1 | 121.5 kJ/mol, as a straight line gives. The source prints 28.7 kcal/mol (120) and also 116 kJ/mol, which its own table does not give |
+| Fluidised bed, oxidation of ammonia | Fogler R12-2 | velocities and exchange 1 % |
+| Propagation constants of six monomers | table 1 of Polymers 7 (2015) 1789 | exact |
+
+**Deviations.** Ammonia: the constant is 5 to 7 % below JANAF between 600 and 1000 K, and at 300 atm SRK and PR give 3 to 7 % less ammonia than observed (0.343 against 0.355 at 450 °C); at 600 atm 6 to 8 % less. The fluidised bed converts 17 % where the example calculates 20 % and the experiment gave 22 %: the model has no catalyst in bubbles and clouds.
+
+**Not compared:** a trickle bed or an agitator with every input published, an Eley–Rideal example.
+
+## Hydraulics campaign (T809 to T849; `engine/tests/test_val_hydraulics.py`)
+
+Which test answers which planned case is in `docs/validation_case_plan.csv`.
+
+| Check | Reference | Limit |
+|---|---|---|
+| Compressor (8 states) and expander (5) at two efficiencies | reference equations of state (Wolfram ThermodynamicData) | GERG-2008 0.1 %, IF97 0.05 %, SRK 1 %, PR 1.6 % |
+| Pump, four liquids | the same | 0.2 % water with IF97, 1 % others |
+| Outlet temperature of a valve, eight fluids | the same | IF97 0.02 K, GERG-2008 0.05 K, SRK 1.1 K, PR 2.5 K |
+| Steam turbine, 25 MPa to 5 kPa and 3.5 MPa to 45 °C | Borgnakke and Sonntag, problems 11.14 and 11.3 | 0.3 %; quality 0.001 |
+| Two-stage air compressor with intercooler | the same, problem 11.60: 400 kPa, 141.5 kJ/kg per stage | 0.5 % |
+| Isothermal gas line, 20 to 2 bar | Bar-Meir, example 11.17: inlet Mach number 0.0419 | 0.5 % |
+| Two loops, six pipes | Hardy Cross example of SUNY Polytechnic Institute | 0.02 ft³/s of 0.2 to 0.8; the printed flows are those after three corrections and our loops close |
+| Water and steam lines with IF97 | Darcy's law with IAPWS density and viscosity | 1 % |
+| Separator | PetroWiki, example 1: 1.15 ft², 15 in | 0.01 ft² |
+
+**Found and fixed:** the pipe unit stopped with liquid water and IF97; a pump or compressor that lowers the pressure and a valve that raises it gave a result without a word and now warn (`pressure_wrong_way`).
+
+**Deviations.** Peng–Robinson cools expanding gases 1 to 2.5 K too much and cools hydrogen by 0.2 K at 300 K, where it warms by 3 K; SRK is within 1.1 K. IEC 60534 example 3 differs by 3 %.
+
+**Not compared:** a published gas or two-phase network, a measured jet pump.
+
+## Batch, dynamics and relief campaign (T720 to T730, T864 to T884, T994 to T1002; `engine/tests/test_val_batch.py`, `test_val_dynamics.py`, `test_val_relief.py`)
+
+283 of 317 planned cases are linked to tests. 32 wait with their source tasks for an independent expert (T492, T495, T500, T501), and 2 because no second published transient case with all its data could be opened.
+
+- **Dynamics.** Fifteen small plants (tanks, reactors, exchanger, drums, kettle, condenser, gas vessels, column A, level and pressure loops) go through the same checks: at rest at the steady state (1e-5; column A 2e-3, because it starts from a straight profile), closer with a smaller tolerance, balances (1e-6), and one run in two halves (1e-5). Responses are compared with exact solutions (Erlang's distribution, level ramps, series and reversible reactions, dead times) or with the equations written out for SciPy (column A at four other inputs: 2e-5 in the mole fractions; choked and unchoked vessels: 1e-5; blend temperatures: 1e-4 K).
+- **Relief.** Flashing flow of boiling water against homogeneous equilibrium with IAPWS-95: the mass flux with Peng and Robinson's equation is 3.0 % low at 5 bar, 4.4 % at 20 bar and 6.4 % at 60 bar, which gives an area that much larger. The liquid volume comes from a density correlation and not from the equation of state; for boiling water ∫v dP and the enthalpy difference to the throat therefore differ by about 11 %. The flux uses ∫v dP.
+- **Found and fixed.** (1) An absent component swings around zero within the tolerance; cutting it off there bent the equations, and the exchanger example needed 1,285 steps and 88 s instead of 33 steps and 3 s. (2) A tank that ran empty stopped the integration; now a film of 1e-5 of the first contents stays. (3) A front that left one dead-time line and entered a second one was smeared over a step of the solver; it is now located.
+
+## Columns against plants, tests and other simulators (T395, T526 to T528, T676 to T712, T718, T719, T731 to T733; `engine/tests/test_val_columns.py`)
+
+Five cases are in the Validation Center, the rest in the tests. Nothing was fitted.
+
+| Column | Reference | Result |
+|---|---|---|
+| Oil absorber, 20 trays, 232 psia, 8 components | field test, Phillips Petroleum (thesis, Oklahoma State University) | nitrogen to propane in the lean gas within 0.8 %; temperatures within 1.8 K; the C5 fraction, 0.5 lbmol/h, comes out too low |
+| Oil absorber, 24 trays, 400 psia, 7 components | field test, N.G.A.A. unit 3 (same thesis) | methane 0.9 %, CO₂ 3.5 %, ethane and propane 8 and 9 % too low; temperatures within 2.6 K |
+| Isobutane and n-butane, 74 valve trays, 8 components | plant data of Ilme; ChemSep with Peng–Robinson | main products within 0.7 %, two tray temperatures within 0.7 K, one 1.7 K off; impurities 0.6 % where the plant has 0.2 and 0.3 %, because real trays of this size work better than ideal stages. ChemSep: within 0.15 percentage points and 0.7 K |
+| Depropanizer, 24 stages, partial condenser, 6 components | CHEMCAD with SRK (Chem. Eng. Educ. 55 (2021) 104) | key components within 2.4 %; condenser 0.9 K, reboiler 1.5 K; K-values of the feed within 6 % |
+| Decanter for ethanol, water and cyclohexane, 45 °C | ProSimPlus with Dortmund UNIFAC | water-rich phase within 1e-4 in mass fraction |
+| Sheet packings at total reflux, cyclohexane and n-heptane | HETP measured at FRI and SRP (Distillation & Absorption 2006, paper 22) | within 15 % with the whole surface wetted, Mellapak at 0.33 bar 20 to 25 % too low; 1.6 to 2.1 times too tall with the default for gauze (T1291) |
+
+- **Inputs that the sources leave open.** The absorber tests give only a molar mass for the oil (223 and 207): it is n-hexadecane and n-pentadecane here. One ideal stage stands for three trays; propane and lighter components do not depend on that. The corrugations of the packings are right-angled, with a height that follows from 250 m²/m³. The splitter gets its measured reboiler duty, because its reflux is 29 K below the boiling point, which the column unit cannot take.
+- **Shortcut method, McCabe–Thiele and the column units** are compared with Fenske's, Underwood's, Gilliland's (Molokanov) and Kremser's equations written out in the test, for three mixtures, three feed conditions and several column sizes; stages of the four published columns are flashed again one by one.
+- **Two liquids (T395).** No column unit calculates a second liquid. ProSim's azeotropic column of the same plant does not converge here or gives a product with 20 % water, a different steady state. The stage liquids are now tested for stability (Michelsen's tangent plane) and the result carries a warning; the test itself agrees with the measured tie line of 1-butanol and water.
+- **Found, not changed.** Duties of the shortcut column with a vapour distillate (T1292).
+- **Not found with complete data:** a measured stripper, sieve-tray column, side-draw column, pumparound, reactive column or heteroazeotropic column. The sources we could open show such data only as plots.
+
+## Gases under pressure, two liquids, pH and phase equilibrium (T521, T523 to T525, T547 to T560, T627 to T652, T674, T675; `engine/tests/test_val_phases.py`)
+
+Six cases are in the Validation Center, the rest in the tests. Nothing was fitted.
+
+| System | Reference | Result |
+|---|---|---|
+| Methane, ethane, n-pentane, dew points from 0.3 to 9.1 MPa | Mørch et al. 2006 | Soave: within 1.4 K from 1.5 to 5.7 MPa; 2.8 K too low at 7.2 and 8.6 K at 9.1 MPa; 2 to 3.5 K too low below 0.7 MPa, where Peng–Robinson and PC-SAFT are as far off |
+| CO₂ and water, 298 to 423 K, 2.4 to 17.5 MPa | Hou, Maitland, Trusler 2013 | PSRK: CO₂ in water within 8 %, water in the gas within 10 % up to 3.3 MPa and up to 85 % too high at 17.5 MPa. CPA: water in the gas within 12 % at four of these points, too much CO₂ in the water |
+| Water, ethanol, n-hexane, two liquids and vapour, 101.3 kPa | Gomis et al. 2007 | UNIFAC: temperature within 0.7 K, vapour within 0.03; Dortmund: 1.05 K and 0.033. The liquids: ethanol up to 0.045 too low in the hexane phase |
+| Natural gas with 11 components, 260 to 350 K, 5 to 20 MPa | Hernández-Gómez et al. 2024 | GERG-2008: density within 0.1 % |
+| The same with 3 % hydrogen | same | GERG-2008: density within 0.26 % |
+| Carbonate buffer, 0 to 50 °C | IUPAC 2002 | pH 0.012 to 0.021 too low |
+
+- **Second calculation.** Peng–Robinson and Soave (density, fugacity, departure enthalpy) and NRTL, Wilson and UNIQUAC are written out again in the test from their papers; the engine agrees within 1e-4 for the equations of state and 1e-8 in ln γ. Gibbs–Duhem and Gibbs–Helmholtz hold for these and for both UNIFAC methods.
+- **Diffusion (T575 to T578; `engine/tests/test_val_diffusion.py`).** Fuller from 200 to 1500 K and 0.1 to 1000 kPa, Chapman–Enskog over the same range, Wilke–Chang and Vignes from 275 to 350 K agree with the equations written out again; the two gas equations agree within 12 % for nitrogen and carbon dioxide.
+- **Fixed (T1293).** In a flash of carbon dioxide and water above about 10 MPa the dense gas was taken for a second liquid and vanished from the outlets, with only a balance warning. Two real liquids now leave together with a warning. PSRK also finds the pressure at a given temperature and vapour fraction.
+- **Known gap (T1294).** A flash drum calculates one liquid. For hexane and water it boils at 309 K instead of 335 K. It now says so; the three-phase flash gives the right state at a given temperature and pressure.
+- **Known gap (T1295).** Bubble pressures of PSRK above the critical point of the mixture (methane or CO₂ with methanol at 300 to 400 K) can be a state that is not in equilibrium.
+- **Not found with complete data:** measurements of petroleum fractions with assay and properties together, and tables of measured ion concentrations in equilibrium. Both parts of T525 and T524 stay with one published example (ASTM conversion) and with pH.
+
+## Membranes and adsorption (T450 to T455)
+
+Tests: `engine/tests/test_membranes.py`, `engine/tests/test_adsorption.py`; six cases in the Validation Center.
+
+| Check | Reference | Result |
+|---|---|---|
+| Three gases, mixed cell: six mole fractions, 354 m² | Geankoplis, example 13.5-1 | within 0.0001 and 0.01 % |
+| Oxygen from air, mixed and cross flow | Geankoplis, examples 13.4-2 and 13.6-1 (hand integration) | y within 0.001, area within 0.4 % |
+| Leanest reject of a mixed cell | Geankoplis, example 13.4-3, 0.1932 and 0.28 | within 0.001 |
+| Two-stage CO₂ plant with a recycle | Alabid and Dinca (2023), calculated with CHEMCAD | captured CO₂ 0.05 %, CO₂ to the stack 1.3 %, nitrogen 0.1 %; the small nitrogen flow in the product 11 % and the recycle 7 % off |
+| Pressure drop in hollow fibres | marching solution written in the test | 2 % (viscosity of nitrogen from NIST) |
+| Osmotic pressure of 0.1 mol/kg NaCl | Geankoplis, example 13.9-1, 4.88 atm (van 't Hoff) | within 0.01 atm |
+| Water flux and rejection | Geankoplis, example 13.10-1 | 0.3 %; 0.001 |
+| Brackish water plant, measured: recovery 70.1 %, rejection 95.5 % | Al-Obaidi et al. (2018) | 71.2 % and 95.2 % |
+| Area for a salt that cannot pass | integral of dV/(ΔP − π) | 1e-4 |
+| Methane with nitrogen on activated carbon, measured, 8 points | Gasem and Robinson (2001), DOE | total 2 to 7 % low; larger component within 14 % |
+| Methane with CO₂, 8 points | the same | total within 3 %; larger component within 9 % |
+| Ideal adsorbed solution, 25 random mixtures | numerical integrals of the pure isotherms | 1e-5 |
+| Breakthrough of a trace component | the second-order solution of `separation.py` | 2 % |
+| Two fronts, plateau above the feed | balances over a front | 1 % |
+
+Limits and what is not checked:
+
+- The two-stage paper does not state the flow pattern, the permeate pressure and the permeance of oxygen. Counter-current flow at 1.013 bar was taken because it is the usual module; the other patterns capture 12 to 47 % less CO₂.
+- Permeances do not depend on pressure, temperature or the other gases. There is no sweep gas.
+- Reverse osmosis: one osmotic coefficient for all solutes, volumes of pure water, no scaling and no correlation for the film coefficient. The film coefficient of the measured plant was read as the middle of the paper's figures.
+- The minor component of a mixture is predicted worse than the total: nitrogen beside methane is up to 12 % off, CO₂ beside much methane up to 32 %. The extended Langmuir equation is worse for methane beside CO₂ (20 % on average against 6 %).
+- **Adsorption beds are the best case:** the bed is at the feed temperature while it adsorbs, and regeneration reaches equilibrium. No published cycle with every input was found, so the unit is checked by balances, by hand calculations of the heat and by its limits only.
+
+## Equipment against measurements (T529 to T533, T536; `engine/tests/test_measured_equipment.py`)
+
+The predictions use only the inputs that the source states. Misses are part of the tests with their size.
+
+| Equipment | Measurement | Result |
+|---|---|---|
+| Packed bed, ammonia synthesis | 84 gas samples along a bed at 10 to 80 bar and 346 to 450 °C, doi 10.1039/d4se00254g | root mean square error 0.47 % NH₃, largest 1.3 %; the authors' own program reaches 0.43 % |
+| Fluidised bed, ammonia oxidation | Massimilla and Johnstone, conversion 22 % (in Fogler, example R12-2) | 17.4 %; Fogler by hand 20 % |
+| Shell and tube, two molten salts | Molten Salt Reactor Experiment, U = 656 Btu/(h ft² °F), ORNL-TM-3002 | Kern 621 (−5 %), Bell–Delaware 709 (+8 %) |
+| Water in plain tubes | OTEC evaporator, Argonne: film 1295 Btu/(h ft² °F), 4.0 psi | film −21 %; 2.9 psi without nozzles and heads |
+| Compressor stage, air | NASA TP-1974, eight points from 50 to 100 % speed | temperature behind the stage within 0.5 K |
+| Similarity laws, compressor | the same stage at 80 % speed, from the line at 100 % | pressure ratio +1.0 %, temperature rise +5.8 % |
+| Affinity laws, pump | ORNL-TM-79, 11-inch impeller at two speeds in water | head within 1 %, efficiency within 0.022 |
+| Two phases, level 1-inch pipe | 53 runs with air and water, Gossage, Georgia Tech (1957) | calculated over measured drop, mean (range): Beggs–Brill 1.34 (1.04 to 1.96), Lockhart–Martinelli 0.82 (0.63 to 1.08), Friedel 1.38, Chisholm 1.52, Müller-Steinhagen–Heck 1.57 |
+| Cyclone | Texas A&M, 0.15 m, 15 velocities, four dusts | above 10 m/s the drop is 13 to 33 % high; cut size 3.3 µm against 2.7 to 4.4 µm |
+| Hydrocyclone, 250 mm | Rajamani and Devulapalli (1994), two outlets | drop +11 % and +64 %; flow to the underflow 1.7 to 1.9 times the measured one |
+| Purchase prices | contractor's figures in NREL/SR-510-39943 (2002 dollars) | drum of 331 m³ −5 %; compressor of 1.2 MW −47 %; compressor of 3 MW −75 %; drum of 3.3 m³ −85 % (Turton), −64 % (DOE/NETL) |
+
+What this means:
+
+- **Beggs–Brill, the method the piping page opens with, errs on the safe side** in a small level pipe. Lockhart–Martinelli is closer and errs on the other side. Vertical and large pipes were not compared.
+- **Plitt's hydrocyclone** should not be used for the split of a dilute slurry without a test; the `cut_factor` of the unit corrects the cut only.
+- **Prices of small vessels and of compressors** are far below what a contractor quoted. The small drum of the source weighs 9 t, so it is a much heavier vessel than the equation means; for the compressors, the quoted scope (driver, skid) is not stated. A price from the app remains an order of magnitude.
+- The pump speeds are not readable in the scan. The ratio that fits the heads, 0.886, is that of two speeds named in the text (1150 and 1300 rev/min, 0.885).
+- The rate constants of the ammonia case were fitted by its authors to the same measurements, and the efficiency of the compressor stage was calculated from the same temperatures. These two check our integration and energy balance, not the constants.
+- The baffle cut of the salt exchanger (25 %) is assumed; Kern's equation does not use it.
+
+**Looked for and not used:** field tests of two gas compressors (the stated efficiency does not follow from the stated temperatures), a flow-boiling and a slug-flow study with results in figures only, shell-side tests with values in figures only. No measured case with every input was found for a trickle bed, bag filter, precipitator or thickener.
+
+## Solids, costs and economics at second conditions (T885 to T940; `engine/tests/test_val_solids.py`, `engine/tests/test_val_economics.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| NPV and IRR of ten equal years; of seven rising years | OpenStax, Principles of Finance, section 16.6: 121,685.07 and 13.43 %; 26,947 and 27.7 % | 0.005 and 0.005 points; 0.5 and 0.05 points |
+| IRR after 2, 4 and 5 years | Example of Excel's IRR function: −44.4 %, −2.1 %, 8.7 % | 0.05 points |
+| Sum-of-years and double-declining depreciation | Examples of Excel's SYD and DDB functions | 0.005 |
+| MACRS for 3, 10, 15 and 20 years | IRS Publication 946, table A-1 | 0.015 points (the table is rounded) |
+| Cash flow, loan and tax of random plants | The same flows from a second program; IRR from the roots of the polynomial | 1e-6 |
+| Item, module and plant costs | The correlations with constants entered again | 1e-6 |
+| Uncertainty of the NPV | 400,000 random samples | 2 (NPV), 0.01 (chance of loss) |
+| Crystals, washing, recycles, screens, dryers, filters | Linear balances, series and integrals worked out in the test | 1e-6 to 2 % |
+| Drop and cut of cyclones and hydrocyclones, speed of a centrifuge | Exponents of the published laws | exact to 6 % |
+
+`docs/validation_case_plan.csv` names the test of each of the 300 cases.
+
+## Gas treating and dry ice (T352 to T354, T356, T357)
+
+Tests: `engine/tests/test_acid_gas.py`, `test_glycol.py`, `test_solid_flash.py`; three cases in the Validation Center.
+
+| Check | Reference | Result |
+|---|---|---|
+| CO₂ and H₂S together over 15.3 % MEA and 2.0 mol/L DEA, 40 °C, 12 points | the same model in another program (dissertation, UFSCar) | within 1.2 % |
+| The same points | measurements (Kent and Eisenberg; Lal, Otto and Mather) | pressures within 30 % |
+| CO₂ over 15 % MEA at 40, 80 and 120 °C, 13 points | Wagner et al. (2013), NIST ThermoML | loading within 0.05; pressure 0.80 to 1.06 of the measured one above 9 kPa, down to 0.30 for the leanest hot solutions |
+| H₂S over MEA (40, 100 °C) and DEA (50 °C) | IUPAC Solubility Data Series 32 | loading within 0.13; 0.17 too high over DEA at 6.9 bar |
+| CO₂ over MDEA, 40 °C, 1 to 24 bar | measurements quoted by Suleman et al. (2021), not used in the fit | loading −12 % to +7 % |
+| Ammonia over sour water, 80 °C, 5 solutions | the program of the EPA report, table 24 | the printed digits |
+| K-values of traces at pH 8.5, 20 psia | the same report, table 17 | NH₃ and H₂S 0.3 %, CO₂ 10 % (its amount has two digits, and the sample holds an acid we leave out) |
+| Dilute NH₃, CO₂, H₂S in water, 25 °C | Sander (2023) | within 10 % |
+| Water at infinite dilution in TEG, 300 to 378 K, 9 points | measurements in the review at hrcak.srce.hr/83728 | within 3.5 % |
+| Dew points over 95 to 99.99 % TEG, 7 points | values collected by a review at core.ac.uk/158828048 | within 2 K |
+| Boiling points of TEG with water at 50, 70 and 85 kPa, 11 points | Chouireb et al. (2018), Mostafazadeh et al. (2009), NIST ThermoML | within 2 K |
+| Frost points of CO₂ in methane, 17 points, 3 to 44 bar | Zhang et al. (2011), NIST ThermoML | within 1.25 K with Peng–Robinson and with SRK |
+| Sublimation pressure 155 to 195 K; heat at 195 K | Giauque and Egan (1937), NIST WebBook | 1.2 %; 2 % |
+| Naphthalene from benzene | the solid–liquid tool | 1e-5 K |
+| Every tool | material, charge, equal fugacities, heat back to the same temperature | rounding |
+
+Limits and what is not checked:
+
+- **Kent and Eisenberg's model takes concentrations as activities.** Small loadings at high temperature are the worst: the pressure can be a third of the measured one, so the cleanest gas a lean solution allows is uncertain by the same factor.
+- **MDEA** rests on five pressures of CO₂. H₂S over MDEA was not compared: no table with numbers could be opened (T1282).
+- The absorber is one balance with equilibrium at the bottom and a check at the top. It has no stages, rates or temperature profile.
+- **Sour water** was compared with the authors' program, not with measurements: the tables of measurements are not readable in the scan. The author's own averages are 11 % at low and 29 % at high temperature.
+- **TEG with little water:** the two series of boiling points contradict each other by more than 10 K below 0.45 mole fraction of water; our equation lies between them. No measured water content of dried gas was compared. The gas counts as methane, and water in methane from GERG-2008 was not compared with measurements here.
+- Dew points of charts hold for low pressure. At 41 bar the calculated ones are 1.5 to 2.7 K below them, because the fugacity of water in the gas changes with temperature.
+- **Dry ice from liquid methane** was not compared: the published solubilities were only found as figures or behind a supplement.
+## Electrolyte parameters, evaporation with heat and speciation (T346, T348 to T350)
+
+Tests: `engine/tests/test_electrolyte_fit.py`, `test_electrolyte_flash.py`, `test_speciation.py`; two cases in the Validation Center.
+
+| Check | Reference | Result |
+|---|---|---|
+| Electrolyte NRTL of 17 salts, acids and bases at 25 °C, up to 6 mol/kg | Hamer and Wu (1972) | φ within 7 %, γ± within 11 %; the worst are HBr, LiBr and LiCl. A fit, so not independent |
+| Five of the new salts at 1 and 2 mol/kg | our Pitzer model, another fit | within 6 % |
+| The fit of NaCl and KCl | the published values of Chen and Evans (1986) | τ within 0.08 |
+| Pitzer parameters of NaCl from the same table | Pitzer and Mayorga (1973): 0.0765, 0.2664, 0.00127 | within 0.006 |
+| 95 % intervals | 300 sets of made-up points with known scatter | hold the true value in 90 to 99 % |
+| Boiling saturated NaCl at 0.982 and 0.990 bar | Rard (2005): 107.4 to 107.9 °C, uncertainty 0.5 °C | 107.7 and 108.0 °C |
+| Vapour pressure over 0.5 and 1 mol/kg NaCl, 100 °C | Haas (1976) | within 0.2 % |
+| Heat of solution at infinite dilution, 25 °C, from the change of the solubility constants | NaCl 3.85 kJ/mol (Archer 1992), KCl 17.2 kJ/mol (Parker 1965) | 3.74 and 18.3 kJ/mol |
+| pH of the carbonate standard, 0 to 50 °C, 11 temperatures | OIML R 54, NIST SRM 191d | 0.01 to 0.02 low |
+| pH of lime water saturated at 25 °C, 0 to 60 °C, 13 temperatures | OIML R 54 | 0.02 to 0.055 high |
+| Charge, elements and mass action of 25 random mixtures; masses and heat of evaporation | evaluated again outside the solver | rounding |
+
+Limits and what is not checked:
+
+- **Electrolyte NRTL at 25 °C only**, and its mixtures are not fitted. Beyond the molality of the fit it warns.
+- **Heats** of dilution at other temperatures and heats of evaporation were not compared with calorimetry. The heat capacity is Laliberté's correlation; without data for a substance or above its range the heat is left out.
+- **KNO₃ and other salts whose Pitzer data hold only at 25 °C** boil wrongly when saturated: the model finds no boiling point for 20 mol/kg KNO₃, where Rard measured about 115 °C for the saturated solution.
+- **Heat of the second dissociation of sulfuric acid:** 16.1 kJ/mol from the constants of the model, 22 kJ/mol from the enthalpies of formation in our own table. Heats of solutions with free sulfuric acid are less certain; those of water and bicarbonate agree within 1 and 3 %.
+- Only water evaporates; HCl, NH₃ and CO₂ stay in the liquid, with a warning.
+
+## Process control campaign (T850 to T863; `engine/tests/test_val_control.py`, `test_control.py`, `test_dynamics.py`)
+
+All 126 planned cases are linked to tests. The reference is never the engine's own step scheme.
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Single loop: 24 combinations of rule, mode and process, with a setpoint and a load step | inverse Laplace transform of the closed loop, dead time exact | 0.5 % of the step for P and PI, 2 % for PID |
+| Integrated error of seven PI settings | Skogestad and Grimholt, chapter 5 of "PID Control in the Third Millennium" | 2 % (the settings are printed to two or three digits) |
+| Gain and phase margins of the SIMC rule | the same: 3.14 and 61.4°, integrating process 2.96 and 46.9° | 0.006 and 0.06° |
+| SIMC settings, PI and PID | the same, example E2 | 6e-4 |
+| Ziegler and Nichols, both methods | lecture of F.-L. Lian (National Taiwan University), heat exchanger of examples 4.8 and 4.9 | last printed digit |
+| Cohen and Coon | a worked example (zeroandspan.com), and the aim of the rule: the slowest swing decays to a quarter per period | 0.05; 0.03 |
+| Flowsheet with vessels and 17 controllers: PI, cascade, feedforward, split range, actuator and sensor lags, dead time | inverse Laplace transform; at limits SciPy with the written-out equations | below |
+| Ramps, hold-up, recycle | exact solutions of the first order | 1e-6; recycle 0.02 mol/s of 75 |
+| Overshoot, settling time, integrated error | formulas of the second-order system and of a decaying cosine | 1e-4; 0.006 s; 1e-5 |
+
+- **Steps of the dynamic flowsheet.** A controller acts once per step, so its first move comes one step late. At steps of 6 s and residence times of 20 and 100 s a stream is off by up to 12 % of the disturbance for a moment; the error halves with the step. Without a controller it falls with the square of the step.
+- **Found and fixed.** (1) A move of a controller entered the vessels as a slope carried on from the step before: responses were twice as far off, the material balance was off by 0.04 %, and a cascade that settles by theory diverged. The inflow is now calculated again after a move, which costs one more solution of the flowsheet per step. (2) The margins of a single loop were reported as unlimited when the time constant was more than about 67,000 dead times. (3) The steps of the single loop are five times finer: the error of PID falls from 3 % to below 2 %. (4) The dead time of a sensor was rounded to whole steps. (5) A controlled value that comes back to its start was given an overshoot of thousands of per cent; it has none now.
+- **Not compared:** a measured response of a plant.
+
+## Large flowsheets and the solver (T513, T517, T518, T520, T535, T1024; T957 to T973; `engine/tests/test_large_flowsheets.py`, `test_val_solver.py`, `test_steady_states.py`, `test_val_optimize.py`)
+
+`engine/scripts/large_flowsheets.py` draws a row of plant sections of ten units each (mixers, heater, reactor, splitters). Every section has a gas recycle of its own and exchanges gas and liquid with its neighbours, so the whole row is one loop. At fixed temperatures the component balances are linear; numpy solves them without the engine.
+
+| Units | Streams cut | Share of gas that returns | Passes before → now | Time before → now | Largest error of a component flow |
+|---|---|---|---|---|---|
+| 48 | 5 | 0.7 | 17 → 17 | 2.3 → 1.7 s | 5e-10 |
+| 98 | 10 | 0.7 | 20 → 20 | 2.6 → 2.1 s | 1e-8 |
+| 198 | 20 | 0.7 | 27 → 27 | 8.1 → 5.4 s | 1e-8 |
+| 48 | 5 | 0.95 | 23 → 23 | 2.2 → 1.5 s | 5e-8 |
+| 98 | 10 | 0.95 | 36 → 34 | 8.5 → 4.7 s | 3e-8 |
+| 198 | 20 | 0.95 | 51 → 47 | 25.9 → 14.6 s | 1e-8 |
+
+Wegstein's method, native Python, both versions run at the same time on one machine; the errors are shares of the flow of the stream. Drawing: finding the way of all 236 pipes of the 198 units took 120 to 165 ms and takes about 80 ms, and moving a unit now looks for a new way only for the pipes near it. `web/e2e/large.spec.ts` draws, moves and solves the three sizes in a browser on every pull request.
+
+| Check | Reference | Result |
+|---|---|---|
+| Direct substitution, Wegstein, Broyden and Newton, one by one | closed forms of a mixer and a splitter (up to 95 % returned), nested loops, a flash loop, a linear map, the balances above | the same steady state; substitution loses the share that theory gives |
+| The same plant cut at twice as many streams, lists reversed | the balances above | 1e-6; before, one of these plants stopped with "enthalpy below the temperature range" |
+| Coupled hydrodealkylation loops with flashes and compressors | Wegstein, Broyden and the simultaneous solver against each other; carbon rings of the feed | flows 1e-5, rings 1e-6 |
+| Sparse solution of the balances, 48 to 25,000 units | a solution that was chosen beforehand | 1e-13; the time grows with the size (1 to 22 ms), LAPACK needs 190 ms at 2,000 unknowns |
+| Adiabatic stirred tank, ethylene in hydrogen | three states from separate enthalpy integrals and a grid | 0.5 K at the outlet |
+| Adiabatic tube with 60 % returned | three states from a separate integration of the tube | 0.5 K; the search finds all three |
+| Optimiser: small and narrow allowed regions, almost an equation, curved valley, two valleys, objective times 1e-6 and 1e6 | solutions by hand | 1e-4 in general; Rosenbrock's valley ends at 2e-4 instead of 0 (before: 5e-3) |
+
+**Limits.** Newton's method on the tear streams needs one pass per unknown and is meant for small loops: 20 streams with four components are 120 passes for each step. The search for steady states starts from 13 temperatures of the tear streams and proves nothing about states that no start leads to; it does not look into columns or into tanks with several reactions (T1230). No published plant with several coupled recycles and every input was found.
+
+## Density, viscosity, conductivity and surface tension (T374, T375, T376; `engine/tests/test_transport.py`)
+
+`adapters/transport.py` (D662) replaces the mixing and pressure rules; the correlations of the pure components stay. Results against reference equations of state and transport (Wolfram ThermodynamicData) for 17 fluids at 36 states:
+
+| | up to 50 bar | 200 to 500 bar | before |
+|---|---|---|---|
+| Density of liquids | 0.2 % | 0.6 to 1.3 %; ethanol 2.7 % | no effect of pressure: propane 10 % and ethanol 4.5 % low at 300 and 500 bar |
+| Viscosity of gases | 2.5 %; CO₂ at 50 bar 5 % | methane 6 %, nitrogen 6 %, CO₂ 2 % | no effect of pressure: propane at 30 bar 10 % low |
+| Conductivity of gases | 3 % | methane 8 %, CO₂ 7 %, nitrogen 5 % | steam at 10 bar 25 % high, gases at 1 bar up to 6 % high |
+| Viscosity of liquids | 1.5 %; ammonia 3 % | 2 to 7 %; ethanol 10 % | the same but for water: 9 % high at 500 bar |
+| Conductivity of liquids | 0.7 %; ammonia 3 % | 0.5 to 4 %; propane 10 % | 2 % low |
+
+| Check | Reference | Result |
+|---|---|---|
+| Viscosity and conductivity of air, 300 to 600 K, 1 to 200 bar | Lemmon and Jacobsen (2004) | 3 %, 4 % |
+| Residual viscosity of ethylene | worked value of `polykin` | 0.1 % |
+| Surface tension of ethanol and water, eight mixtures at 25 °C | CRC Handbook and Vázquez et al. (1995), as printed by de Goede et al. (2018) | 10 % below 20 % ethanol, 5 % above; before up to 50 % high |
+
+A dense gas that `thermo` calls a liquid, such as methane at 200 bar, stopped the rating of an exchanger; it is rated as a gas now. A stream of water with an organic component had no viscosity at all, because `thermo` then takes an equation for salts.
+
+**Limits.** Water with alcohols is up to three times as viscous as the mixing rule says; pairs with measurements have terms for this (T1272, section on T371 to T376). The residual equations are for non-polar gases; steam was compared at 10 bar only. Glycols, amines and other organics in water keep the general rule for surface tension.

@@ -1,5 +1,5 @@
 import type { SpecGroup } from "../catalog";
-import type { Setting, UnitModelDef } from "./types";
+import { STEEL_ROUGHNESS, type Setting, type UnitModelDef } from "./types";
 
 const numbers = (...names: string[]): Setting[] => names.map((spec) => ({ spec }));
 const ONE = { inlets: ["in"], outlets: ["out"] };
@@ -43,9 +43,9 @@ export const PRESSURE_MODELS: UnitModelDef[] = [
   {
     type: "line_manifold", category: "pressure", prefix: "HD", inlets: ["in1", "in2", "in3"], outlets: LINES, family: "mixing",
     groups: [],
-    specs: { ...Object.fromEntries(LINES.flatMap((p) => LINE.map(([name, unit, kind]): [string, [string, string]] => [`${name}_${p}`, [unit, kind]]))), line_roughness: ["m", "diameter"] },
+    specs: { ...Object.fromEntries(LINES.flatMap((p) => LINE.map(([name, unit, kind]): [string, [string, string]] => [`${name}_${p}`, [unit, kind]]))), line_roughness: ["m", "roughness"] },
     settings: [...LINES.flatMap((p) => LINE.map(([name]) => ({ spec: `${name}_${p}` }))), { spec: "line_roughness" }],
     results: { header_pressure: "pressure", throttled_pressure: "pressure_difference", ...Object.fromEntries(LINES.flatMap((p) => [[`line_velocity_${p}`, "velocity"], [`split_${p}`, "fraction"]])) },
-    drawings: { header: "header" }, pictures: { header: "manifold" }, sources: ["towler"],
+    drawings: { header: "header" }, pictures: { header: "manifold" }, sources: ["towler"], start: { line_roughness: STEEL_ROUGHNESS },
   },
 ];

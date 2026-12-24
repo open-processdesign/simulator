@@ -1,0 +1,402 @@
+{
+  "id": "adsorption-ch4-n2",
+  "order": 165,
+  "group": "units",
+  "title": {
+    "en": "Methane and nitrogen on activated carbon",
+    "tr": "Aktif karbonda metan ve azot"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "K. A. M. Gasem and R. L. Robinson, Sequestering Carbon Dioxide in Coalbeds, DOE report DE-FC26-98FT40426 (2001), tables 12 and 18: dry Filtrasorb 400 at 113 °F",
+    "url": "https://www.osti.gov/servlets/purl/812559"
+  },
+  "note": {
+    "en": "Ideal adsorbed solution from the pure-gas constants alone. Points: the lowest pressure and the one nearest 400 psia of every feed.",
+    "tr": "Yalnızca saf gaz sabitlerinden ideal adsorplanmış çözelti. Noktalar: her beslemenin en düşük basıncı ve 400 psia'ya en yakın olanı."
+  },
+  "kind": "calculation",
+  "calculation": "adsorption_mixture",
+  "runs": [
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 653622.96,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.6492,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "N2",
+            "fraction": 0.3508,
+            "capacity": 5.0946,
+            "affinity": 2.8655704e-07,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "94.8 psia, 64.92 % methane: total loading",
+            "tr": "94.8 psia, %64,92 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 1.8437,
+          "unit": "mol/kg",
+          "tolerance": 0.05,
+          "gap": {
+            "en": "The ideal adsorbed solution lets nitrogen displace too much methane here. At low pressure the measured methane is almost what pure methane would give at its partial pressure.",
+            "tr": "İdeal adsorplanmış çözelti burada azotun metanı fazla yerinden ettiğini varsayar. Düşük basınçta ölçülen metan, saf metanın kendi kısmi basıncında vereceği kadardır."
+          }
+        },
+        {
+          "label": {
+            "en": "94.8 psia, 64.92 % methane: methane",
+            "tr": "94.8 psia, %64,92 metan: metan"
+          },
+          "path": "tables.equilibrium.rows.0.1",
+          "reference": 1.6109,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 2758592.3,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.7025,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "N2",
+            "fraction": 0.2975,
+            "capacity": 5.0946,
+            "affinity": 2.8655704e-07,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "400.1 psia, 70.25 % methane: total loading",
+            "tr": "400.1 psia, %70,25 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 3.67,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "400.1 psia, 70.25 % methane: methane",
+            "tr": "400.1 psia, %70,25 metan: metan"
+          },
+          "path": "tables.equilibrium.rows.0.1",
+          "reference": 3.2965,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 750149.56,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.37,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "N2",
+            "fraction": 0.63,
+            "capacity": 5.0946,
+            "affinity": 2.8655704e-07,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "108.8 psia, 37 % methane: total loading",
+            "tr": "108.8 psia, %37,0 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 1.6644,
+          "unit": "mol/kg",
+          "tolerance": 0.05,
+          "gap": {
+            "en": "The ideal adsorbed solution lets nitrogen displace too much methane here. At low pressure the measured methane is almost what pure methane would give at its partial pressure.",
+            "tr": "İdeal adsorplanmış çözelti burada azotun metanı fazla yerinden ettiğini varsayar. Düşük basınçta ölçülen metan, saf metanın kendi kısmi basıncında vereceği kadardır."
+          }
+        },
+        {
+          "label": {
+            "en": "108.8 psia, 37 % methane: methane",
+            "tr": "108.8 psia, %37,0 metan: metan"
+          },
+          "path": "tables.equilibrium.rows.0.1",
+          "reference": 1.1627,
+          "unit": "mol/kg",
+          "tolerance": 0.1,
+          "gap": {
+            "en": "The ideal adsorbed solution lets nitrogen displace too much methane here. At low pressure the measured methane is almost what pure methane would give at its partial pressure.",
+            "tr": "İdeal adsorplanmış çözelti burada azotun metanı fazla yerinden ettiğini varsayar. Düşük basınçta ölçülen metan, saf metanın kendi kısmi basıncında vereceği kadardır."
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 2702055.3,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.4235,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "N2",
+            "fraction": 0.5765,
+            "capacity": 5.0946,
+            "affinity": 2.8655704e-07,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "391.9 psia, 42.35 % methane: total loading",
+            "tr": "391.9 psia, %42,35 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 3.2039,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "391.9 psia, 42.35 % methane: methane",
+            "tr": "391.9 psia, %42,35 metan: metan"
+          },
+          "path": "tables.equilibrium.rows.0.1",
+          "reference": 2.3696,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 768765.41,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.2036,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "N2",
+            "fraction": 0.7964,
+            "capacity": 5.0946,
+            "affinity": 2.8655704e-07,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "111.5 psia, 20.36 % methane: total loading",
+            "tr": "111.5 psia, %20,36 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 1.4815,
+          "unit": "mol/kg",
+          "tolerance": 0.05,
+          "gap": {
+            "en": "The ideal adsorbed solution lets nitrogen displace too much methane here. At low pressure the measured methane is almost what pure methane would give at its partial pressure.",
+            "tr": "İdeal adsorplanmış çözelti burada azotun metanı fazla yerinden ettiğini varsayar. Düşük basınçta ölçülen metan, saf metanın kendi kısmi basıncında vereceği kadardır."
+          }
+        },
+        {
+          "label": {
+            "en": "111.5 psia, 20.36 % methane: nitrogen",
+            "tr": "111.5 psia, %20,36 metan: azot"
+          },
+          "path": "tables.equilibrium.rows.1.1",
+          "reference": 0.7431,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 2848913.6,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.2397,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "N2",
+            "fraction": 0.7603,
+            "capacity": 5.0946,
+            "affinity": 2.8655704e-07,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "413.2 psia, 23.97 % methane: total loading",
+            "tr": "413.2 psia, %23,97 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 2.9712,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "413.2 psia, 23.97 % methane: methane",
+            "tr": "413.2 psia, %23,97 metan: metan"
+          },
+          "path": "tables.equilibrium.rows.0.1",
+          "reference": 1.6214,
+          "unit": "mol/kg",
+          "tolerance": 0.1,
+          "gap": {
+            "en": "The ideal adsorbed solution lets nitrogen displace too much methane here. At low pressure the measured methane is almost what pure methane would give at its partial pressure.",
+            "tr": "İdeal adsorplanmış çözelti burada azotun metanı fazla yerinden ettiğini varsayar. Düşük basınçta ölçülen metan, saf metanın kendi kısmi basıncında vereceği kadardır."
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 755665.37,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.0937,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "N2",
+            "fraction": 0.9063,
+            "capacity": 5.0946,
+            "affinity": 2.8655704e-07,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "109.6 psia, 9.37 % methane: total loading",
+            "tr": "109.6 psia, %9,37 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 1.2544,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "109.6 psia, 9.37 % methane: nitrogen",
+            "tr": "109.6 psia, %9,37 metan: azot"
+          },
+          "path": "tables.equilibrium.rows.1.1",
+          "reference": 0.9269,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "rule": "iast",
+        "temperature": 318.15,
+        "pressure": 2770313.4,
+        "components": [
+          {
+            "name": "CH4",
+            "fraction": 0.1063,
+            "capacity": 6.0162,
+            "affinity": 7.0159378e-07,
+            "sips_exponent": 0.87
+          },
+          {
+            "name": "N2",
+            "fraction": 0.8937,
+            "capacity": 5.0946,
+            "affinity": 2.8655704e-07,
+            "sips_exponent": 0.87
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "401.8 psia, 10.63 % methane: total loading",
+            "tr": "401.8 psia, %10,63 metan: toplam yükleme"
+          },
+          "path": "values.total_loading",
+          "reference": 2.6057,
+          "unit": "mol/kg",
+          "tolerance": 0.05
+        },
+        {
+          "label": {
+            "en": "401.8 psia, 10.63 % methane: nitrogen",
+            "tr": "401.8 psia, %10,63 metan: azot"
+          },
+          "path": "tables.equilibrium.rows.1.1",
+          "reference": 1.8412,
+          "unit": "mol/kg",
+          "tolerance": 0.1
+        }
+      ]
+    }
+  ]
+}

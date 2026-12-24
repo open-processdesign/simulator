@@ -74,3 +74,24 @@ def test_a_reactor_with_estimated_data_says_so():
     assert not note(out)
     out = simulate(flowsheet([("x", estimate), ("y", estimate)], [-1, 1]))
     assert note(out)[0]["params"]["components"] == "x, y"
+
+
+def test_measured_liquids_come_before_estimates():
+    """T369, T370: ΔHf of the liquid from the table plus the heat of vaporization; glycidol was 71 kJ/mol off with Joback's epoxide ring."""
+    from chemicals.reaction import Hfg, Hfl
+
+    from opd_engine.adapters.correlations import property_data
+    from opd_engine.adapters.formation import estimated
+    from opd_engine.models import Component
+
+    liquids = {cas: row for cas, row in FORMATION.items() if row[2].endswith("liquid")}
+    assert len(liquids) >= 10
+    for cas, (H, *_) in liquids.items():
+        _, props = property_data([Component(id="a", name="a", cas=cas)])
+        source = "CRC" if liquids[cas][2].startswith("CRC") else "WEBBOOK"
+        assert H == pytest.approx(Hfl(cas, method=source) + props.EnthalpyVaporizations[0](298.15), abs=50), cas
+    # Water opens the rings of propylene oxide and glycidol with nearly the same heat; all the other values are gas data (ATcT, CRC Handbook).
+    water, glycol, glycerol, oxide = (Hfg(c) for c in ("7732-18-5", "57-55-6", "56-81-5", "75-56-9"))
+    propylene_oxide, glycidol = glycol - water - oxide, glycerol - water - FORMATION["556-52-5"][0]
+    assert glycidol == pytest.approx(propylene_oxide, abs=5e3)
+    assert not estimated("26171-83-5") or FORMATION["26171-83-5"][3] == "Joback"  # its entropy still is an estimate

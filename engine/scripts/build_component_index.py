@@ -32,6 +32,9 @@ from chemicals.critical import Pc, Tc  # noqa: E402
 from chemicals.phase_change import Tb  # noqa: E402
 from thermo import ChemicalConstantsPackage  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from opd_engine.data.critical_points import BOILING  # noqa: E402
+
 OUT = Path(__file__).resolve().parents[2] / "web" / "src" / "data" / "components.json"
 _SYNONYM = re.compile(r"^[a-z][a-z0-9 ,'-]{1,29}$")
 
@@ -71,7 +74,7 @@ def main() -> int:
             "name": meta.common_name,
             "formula": meta.formula,
             "mw": round(meta.MW, 3),
-            "tb": round(Tb(cas), 2),
+            "tb": round(BOILING.get(cas, Tb(cas)), 2),
             "synonyms": synonyms(meta, meta.common_name),
         })
     rows.sort(key=lambda r: r["name"].lower())

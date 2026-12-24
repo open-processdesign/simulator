@@ -30,6 +30,38 @@ describe("pinch analysis", () => {
     expect(pinchAnalysis(loads, 21)).toMatchObject({ minimumHeating: 80, minimumCooling: 100 });
   });
 
+  // Towler and Sinnott, figure 3.28 (processdesign.mccormick.northwestern.edu); NPTEL 103107094, module 4, lecture 4. kW and °C.
+  const published = [
+    { loads: [load("hot", 40, 180, 5600), load("hot", 60, 150, 2700), load("cold", 30, 180, 9000), load("cold", 80, 160, 1600)],
+      heating: 2900, cooling: 600, hot: 100 },
+    { loads: [load("hot", 60, 150, 225), load("hot", 60, 90, 240), load("cold", 20, 125, 315), load("cold", 25, 100, 225)],
+      heating: 105, cooling: 30, hot: 90 },
+  ];
+
+  it("gives the published targets of two four-stream problems", () => {
+    for (const { loads, heating, cooling, hot } of published) {
+      const answer = pinchAnalysis(loads, 20);
+      expect(answer.minimumHeating).toBeCloseTo(heating);
+      expect(answer.minimumCooling).toBeCloseTo(cooling);
+      expect(answer.pinchTemperatures).toEqual([{ hot, cold: hot - 20 }]);
+    }
+  });
+
+  it("keeps the composite curves the minimum approach apart", () => {
+    const at = (curve: { duty: number; temperature: number }[], duty: number) => {
+      const k = curve.findIndex((p, i) => i > 0 && p.duty >= duty - 1e-9);
+      const [a, b] = [curve[k - 1], curve[k]];
+      return a.temperature + (b.temperature - a.temperature) * (duty - a.duty) / (b.duty - a.duty);
+    };
+    for (const { loads } of published) {
+      const { hot, cold } = pinchAnalysis(loads, 20);
+      const from = cold[0].duty, to = hot[hot.length - 1].duty;
+      const inner = [...hot, ...cold].map((p) => p.duty).filter((d) => d > from && d < to);
+      const gaps = inner.map((d) => at(hot, d) - at(cold, d));
+      expect(Math.min(...gaps)).toBeCloseTo(20);
+    }
+  });
+
   it("extracts both sides of an exchanger and the signed load of a heater", () => {
     const doc = emptyFlowsheet("pinch");
     doc.units = [{ id: "HX", type: "heat_exchanger" }, { id: "H", type: "heater" }];

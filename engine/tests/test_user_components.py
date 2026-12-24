@@ -91,7 +91,11 @@ def test_heater_with_a_user_component(package):
     out = simulate(flowsheet({"id": "U", "type": "heater", "specs": {"temperature": q(360.0, "K")}}, package))
     assert out["converged"], out["issues"]
     jsonschema.validate(out["document"], SCHEMA)
-    assert out["document"]["results"]["units"]["U"]["duty"]["value"] == pytest.approx(4600, rel=0.15)
+    # heat capacities of liquid benzene and toluene from their data; the user's benzene has only estimates
+    data = flasher([{"id": "b", "name": "b", "cas": "71-43-2"}, TOLUENE]).props.HeatCapacityLiquids
+    expected = 30.0 * sum(0.5 * cp(345.0) for cp in data)
+    assert expected == pytest.approx(4760, rel=0.01)
+    assert out["document"]["results"]["units"]["U"]["duty"]["value"] == pytest.approx(expected, rel=0.15)
 
 
 def test_a_reactor_needs_the_formation_enthalpy():

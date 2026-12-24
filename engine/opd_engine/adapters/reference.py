@@ -98,8 +98,11 @@ from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, unit_
 from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
+from ..liquid_stability import one_liquid_splits, two_liquids
+from . import pressure_search
+from .dense_phases import as_gas, two_liquids as two_dense_liquids
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, prsv_mix, psrk, saft, translated_pr, vle_data
+from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, liquid_enthalpy, mixture_rules, prsv_mix, psrk, saft, translated_pr, transport, vle_data
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash, HelmholtzPhase
@@ -108,7 +111,7 @@ from .gibbs import equilibrium_flows
 from .group_models import groups
 from .henry import NAMES as HENRY_NAMES, henry
 from .kinetics import KineticsError, _eley_rideal_terms, parse_rate_laws, solve_cstr, solve_pfr
-from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, newton_step, solve_plan
+from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, falling, newton_step, solve_plan
 from .balance import METHOD_CHANGE, balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
@@ -142,6 +145,11 @@ THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILS
 EOS_PACKAGES = frozenset({"PR", "PRSV", "TCPR", "SRK"}) | saft.HELMHOLTZ_PACKAGES
 # Methods chosen for their liquid volumes, which then replace the liquid-volume correlations.
 _OWN_VOLUME = frozenset({"TCPR", "BWRS", "GERG2008"})
+
+_WATER = "7732-18-5"
+# Heat to warm liquid water from 300 to 400 K against IF97, % too much (T1260): a property of these equations, whose α(T)
+# was fitted to vapour pressures only. The other packages stay within 8 % (CPA and PC-SAFT are 7 % low, PRSV 1.5 %).
+_WATER_HEAT_ERROR = {"PR": 8, "SRK": 15, "TCPR": 25, "PSRK": 8}
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -269,6 +277,8 @@ class _Thermo:
         self._gases: _Thermo | None = None  # for streams of Henry solutes without any solvent
         self.constants, self.props = correlations.property_data(fs.components)
         formation.correct(self.constants, self.cas)
+        transport.install(self.constants, self.props)
+        mixture_rules.install(self.props, self.cas)
         n = len(self.cas)
 
         if self.package == "IAPWS97":
@@ -280,12 +290,7 @@ class _Thermo:
         elif self.package == "IDEAL":
             # Raoult's law: ideal gas + ideal liquid with pure-component vapour pressures.
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
-            liquid = GibbsExcessLiquid(
-                VaporPressures=self.props.VaporPressures,
-                HeatCapacityGases=self.props.HeatCapacityGases,
-                VolumeLiquids=self.props.VolumeLiquids,
-                equilibrium_basis="Psat",  # K_i = Psat_i / P
-            )
+            liquid = liquid_enthalpy.activity_liquid(self.constants, self.props)  # K_i = Psat_i / P
         elif self.package == "NRTL":
             # Modified Raoult: ideal gas + NRTL liquid, τ_ij = b_ij / T (Renon & Prausnitz,
             # AIChE J. 14 (1968) 135). Parameters: document → ChemSep NRTL table → ideal pair.
@@ -364,8 +369,12 @@ class _Thermo:
         flasher = _Thermo(self._fs.model_copy(update={"thermo": self._fs.thermo.model_copy(update={
             "package": package, "enthalpy": None, "k_values": [], "binary_parameters": [], "henry_components": []})})).flasher
         parts = flasher.gas, flasher.liquids[0] if len(self.ids) == 1 else flasher.liquid
-        return tuple(k_models.SplitPhase(logs, part, self.props.HeatCapacityGases, liquid=k == 1, one_equation=one_equation)
-                     for k, (logs, part) in enumerate(zip((gas, liquid), parts)))
+        split = tuple(k_models.SplitPhase(logs, part, self.props.HeatCapacityGases, liquid=k == 1, one_equation=one_equation)
+                      for k, (logs, part) in enumerate(zip((gas, liquid), parts)))
+        if one_equation and None not in (*self.constants.Tcs, *self.constants.Vcs):
+            for phase in split:
+                phase.twins = k_models.single_root(gas, liquid, parts, self.constants.Tcs, self.constants.Vcs)
+        return split
 
     def _k_phases(self, fs: Flowsheet) -> tuple[Any, Any]:
         """K-values of the user, or Grayson–Streed with the gas of Redlich and Kwong."""
@@ -516,17 +525,13 @@ class _Thermo:
             volume = liquid.to(T=T, P=P, zs=zs).V()
             if math.isfinite(volume) and volume > 0:
                 return float(volume)
-        return sum(z * vl.T_dependent_property(T) for z, vl in zip(zs, self.props.VolumeLiquids) if z > 0)
+        c = self.constants
+        return sum(z * vl.T_dependent_property(T) * transport.compression(T, P, c.Tcs[i], c.Pcs[i], c.omegas[i], self.props.VaporPressures[i])
+                   for i, (z, vl) in enumerate(zip(zs, self.props.VolumeLiquids)) if z > 0)
 
     def _activity_liquid(self, model: Any) -> GibbsExcessLiquid:
-        return GibbsExcessLiquid(
-            VaporPressures=self.props.VaporPressures,
-            HeatCapacityGases=self.props.HeatCapacityGases,
-            VolumeLiquids=self.props.VolumeLiquids,
-            GibbsExcessModel=model,
-            equilibrium_basis="Psat",  # K_i = γ_i Psat_i / P
-            **self._henry_options(),
-        )
+        return liquid_enthalpy.activity_liquid(self.constants, self.props, GibbsExcessModel=model,  # K_i = γ_i Psat_i / P
+                                               **self._henry_options())
 
     def _classic_model(self, fs: Flowsheet, n: int) -> Any:
         """Margules, van Laar (one pair) or regular solutions; see `classic_activity`."""
@@ -594,7 +599,7 @@ class _Thermo:
             return (self._flash_pure if len(zs) == 1 else self._flash_energy)(zs, spec["P"], name, float(spec[name]))
         kwargs = dict(spec) if len(zs) == 1 else dict(spec, zs=zs)
         try:
-            return self.flasher.flash(**kwargs)
+            return as_gas(self.flasher.flash(**kwargs))
         except Exception:
             if set(spec) == {"P", "VF"} and 0 < spec["VF"] < 1 and len(zs) > 1:
                 if self._searched:
@@ -602,8 +607,12 @@ class _Thermo:
                 return self._flash_PVF_bisect(zs, spec["P"], spec["VF"])
             if set(spec) == {"P", "VF"} and spec["VF"] in (0.0, 1.0) and len(zs) > 1:
                 return self._flash_PVF_edge(zs, spec["P"], spec["VF"])
+            if set(spec) == {"T", "VF"} and len(zs) > 1:
+                return pressure_search.at_temperature(self.flash_raw, zs, spec["T"], spec["VF"])
             if set(spec) == {"P", "H"} and len(zs) > 1:
                 return self._flash_PH_bisect(zs, spec["P"], spec["H"])
+            if set(spec) == {"P", "S"} and len(zs) > 1:
+                return self._flash_energy(zs, spec["P"], "S", float(spec["S"]))
             raise
 
     def _flash_energy(self, zs: list[float], P: float, name: str, value: float) -> Any:
@@ -783,8 +792,10 @@ class _Thermo:
         """(vapour, liquid) states per mole of feed from a flash result; None if absent."""
         vf = _vapor_fraction(res)
         gas = (res.liquid0 if _supercritical(res) else res.gas) if vf > 0 else None
-        liq = res.liquid0 if vf < 1 else None
         T, P = res.T, res.P
+        if two_dense_liquids(res):  # both leave together; a decanter separates them
+            return None, _State(T, P, 1.0, list(res.zs), res.H(), 0.0)
+        liq = res.liquid0 if vf < 1 else None
         vap_state = _State(T, P, vf, list(gas.zs), gas.H(), 1.0) if gas is not None else None
         liq_state = _State(T, P, 1 - vf, list(liq.zs), liq.H(), 0.0) if liq is not None else None
         return vap_state, liq_state
@@ -1156,6 +1167,13 @@ def _range_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State]) -> li
         if outside:
             issues.append(_issue(Severity.WARNING, "gerg_range", "thermo", None, streams=", ".join(outside[:5]),
                                  min=low, max=high, pressure=gerg_mixture.P_MAX / 1e6))
+    caloric = fs.thermo.enthalpy or fs.thermo.package
+    if caloric in _WATER_HEAT_ERROR and _WATER in th.cas:
+        water = th.cas.index(_WATER)
+        wet = {sid: st.T for sid, st in states.items() if st.zs and st.F > _ZERO_FLOW and st.VF == 0 and st.zs[water] > 0.5}
+        if wet and max(wet.values()) - min(wet.values()) > 5:  # without heating or cooling the heat capacity does not matter
+            issues.append(_issue(Severity.INFO, "liquid_water_heat", "thermo", None, streams=", ".join(list(wet)[:5]) + (", …" if len(wet) > 5 else ""),
+                                 method=caloric, percent=_WATER_HEAT_ERROR[caloric]))
     for cid, curve in zip(th.ids, th.k_curves):
         outside = [sid for sid, st in states.items() if curve and st.zs and st.F > _ZERO_FLOW and not curve.covers(st.T)]
         if outside:
@@ -1437,6 +1455,16 @@ class ReferenceAdapter:
                 problem = self._converge(block, fs, th, states, solve_unit, issues)
                 if problem is None and live:
                     problem = _settle_solids(block, solids, solve_unit)
+                if problem is None and not live:
+                    # The loop left out the search for other steady states of its tanks: only the warning is wanted (D643).
+                    for uid in block.units:
+                        tank = fs.unit(uid)
+                        if tank.type == "cstr" and uid not in self.own_units and "temperature" not in tank.specs:
+                            kept = [(table, dict(table)) for table in (states, unit_results, profiles, traces)]
+                            solve_unit(uid)
+                            for table, before in kept:
+                                table.clear()
+                                table.update(before)
             if problem is not None:
                 issues.append(problem)
                 return self._result(doc, False, issues)
@@ -1491,26 +1519,40 @@ class ReferenceAdapter:
         residual = math.inf
         th.in_loop = True
         try:
-            return self._iterate(block, th, states, solve_unit, issues, acc, n, residual)
+            return self._iterate(block, fs, th, states, solve_unit, issues, acc, n, residual)
         finally:
             th.in_loop = False
 
-    def _iterate(self, block, th, states, solve_unit, issues, acc, n, residual):
+    def _iterate(self, block, fs, th, states, solve_unit, issues, acc, n, residual):
         width = n + 2
         passes = 0
+        plain: dict[str, _State] | None = None  # while a pass runs from extrapolated tears: what the units gave
+        drops: list[dict[str, float]] = []  # loss of pressure of the tears in each pass
         for _ in range(self.max_iterations):
             x = {sid: states[sid] for sid in block.tears}
-            before = dict(states) if self.recorder else {}
-            for uid in block.units:
-                problem = solve_unit(uid)
-                if problem is not None:
-                    return problem
+            before = dict(states) if self.recorder or plain else {}
+            problem = next(filter(None, map(solve_unit, block.units)), None)
             passes += 1
+            if problem is not None:
+                if plain is None:
+                    return self._pressure_falls(drops) or problem
+                # The unit refused an extrapolated stream, not one that the plant produced (D640).
+                states.update({**before, **plain})
+                plain = None
+                acc.restart()
+                continue
+            plain = None
             g = {sid: states[sid] for sid in block.tears}
+            drops.append({sid: x[sid].P - st.P for sid, st in g.items()})
             residual = max(_residual(x[sid], g[sid], n) for sid in block.tears)
             if self.recorder:
                 self.recorder(block, before, states, th.ids)
-            if residual <= self.tolerance:
+            # A stream that grows without end changes little in proportion: a change that the feed of the loop makes
+            # visible is not a steady state.
+            inside = set(block.units)
+            fed = sum(states[s.id].F for s in fs.streams if s.to.unit in inside and s.from_.unit not in inside and s.id in states)
+            settled = not fed or max(abs(x[sid].F - g[sid].F) for sid in block.tears) <= 1e-3 * fed
+            if residual <= self.tolerance and settled:
                 # The last pass started from x ≈ g, so every stream in the loop is consistent.
                 issues.append(_issue(Severity.INFO, "recycle_converged", "stream", block.tears[0],
                                      streams=block.tears, iterations=acc.iterations + 1,
@@ -1544,15 +1586,22 @@ class ReferenceAdapter:
                 new = gv  # acceleration overshot to a negative flow: take a plain step instead
             if new == gv:
                 continue  # plain substitution: computed states are reused as they are
-            for k, sid in enumerate(block.tears):
-                try:
-                    states[sid] = _from_vector(new[k * width:(k + 1) * width], g[sid], th)
-                except Exception as exc:  # thermo could not flash the accelerated state
-                    return _error("calculation_failed", "stream", sid, target=sid,
-                                  detail=f"{type(exc).__name__}: {exc}")
-        return _error("recycle_not_converged", "stream", block.tears[0], target=block.tears[0],
-                      streams=block.tears, iterations=self.max_iterations,
-                      residual=float(f"{residual:.3g}"))
+            try:
+                moved = {sid: _from_vector(new[k * width:(k + 1) * width], g[sid], th)
+                         for k, sid in enumerate(block.tears)}
+            except Exception:  # flows and enthalpy were extrapolated to a state that does not exist: plain step
+                continue
+            states.update(moved)
+            plain = g
+        return self._pressure_falls(drops) or _error(
+            "recycle_not_converged", "stream", block.tears[0], target=block.tears[0],
+            streams=block.tears, iterations=self.max_iterations, residual=float(f"{residual:.3g}"))
+
+    @staticmethod
+    def _pressure_falls(drops: list[dict[str, float]]) -> Issue | None:
+        """A loop without a pump or compressor strong enough: say so, not only which unit gave up in the end."""
+        sid = falling(drops)
+        return _error("recycle_pressure_falls", "stream", sid, target=sid) if sid else None
 
     def _result(self, doc: OPDDocument, converged: bool, issues: list[Issue]) -> SimulationResult:
         return SimulationResult(converged, doc, issues, self.name, self.version())
@@ -1708,7 +1757,33 @@ def _from_vector(v: list[float], like: _State, th: "_Thermo") -> _State:
     if F <= _ZERO_FLOW:
         return _empty(like.T, P)
     zs = [f / F for f in flows]
-    return _scaled(th.flash(zs, P=P, H=Hdot / F), F)
+    near = _flash_near(th, zs, P, Hdot / F, like.T)
+    return _scaled(near or th.flash(zs, P=P, H=Hdot / F), F)
+
+
+def _flash_near(th: "_Thermo", zs: list[float], P: float, H: float, T: float) -> _State | None:
+    """P–H flash of a mixture by the secant method on T, from a temperature that is close (D640).
+
+    The enthalpy of a mixture in equilibrium rises with T, so a temperature that gives H is the only one.
+    None if a few P–T flashes do not find it; the general flash then searches the whole range."""
+    if sum(z > 0 for z in zs) < 2:
+        return None
+    tolerance = 1e-9 * max(abs(H), 1e4)
+    try:
+        last: tuple[float, float] | None = None
+        for _ in range(8):
+            state = th.flash(zs, T=T, P=P)
+            off = state.H - H
+            if abs(off) <= tolerance:
+                return state
+            slope = (off - last[1]) / (T - last[0]) if last else 40.0  # J/(mol K), only for the first step
+            if slope <= 0:
+                return None
+            last = T, off
+            T -= max(-0.1 * T, min(0.1 * T, off / slope))
+    except Exception:  # noqa: BLE001 — the general flash has its own ways around a failure
+        pass
+    return None
 
 
 def changes(x: _State, g: _State, ids: list[str]) -> dict[str, float]:
@@ -2030,6 +2105,8 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         issues += _one_of(u, ("pressure", "pressure_drop"), required=False)
         if u.options.get("phase", "gas") not in ("gas", "liquid"):
             issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="phase"))
+        if u.options.get("steady_state", "cold") not in ("cold", "hot"):
+            issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="steady_state"))
         issues += _check_kinetics(u, comp_ids or [])
     elif t == "gibbs_reactor":
         need("in", ins)
@@ -2413,7 +2490,8 @@ def _slurry_energy(u, inlets, parts, out, results, th):
                 return (h - H) * out.F + total * (st.T - reference)
 
             lo, hi = sorted((H, other))
-            h = brentq(residual, lo, hi) if lo != hi else H
+            # Carrier and solids already at one temperature: both ends are zero but for rounding.
+            h = brentq(residual, lo, hi) if residual(lo) * residual(hi) < 0 else min((lo, hi), key=lambda x: abs(residual(x)))
             if abs(residual(h)) > 1e-6 * max(1.0, abs(total * (out.T - reference))):
                 raise slurry.SolidsError(u.id, "Could not close the slurry energy balance.")
             out = _scaled(th.flash(out.zs, P=out.P, H=h), out.F)
@@ -2519,6 +2597,11 @@ def _solve_heater(u, inlets, outs, th, fs):
     }
 
 
+def _wrong_way(u: Unit, wrong: bool) -> dict[str, Any]:
+    """Warn when a pump or compressor lowers the pressure or a valve raises it: the balance closes, the machine does not exist."""
+    return {_WARNINGS: [_issue(Severity.WARNING, "pressure_wrong_way", "unit", u.id, target=u.id)]} if wrong else {}
+
+
 def _solve_valve(u, inlets, outs, th, fs):
     feed = inlets["in"]
     P = _outlet_pressure(u, feed.P)
@@ -2527,6 +2610,7 @@ def _solve_valve(u, inlets, outs, th, fs):
         return {"out": _empty(feed.T, P)}, {}
     out = _scaled(th.flash(feed.zs, P=P, H=feed.H), feed.F)  # type: ignore[arg-type]
     return {"out": out}, {
+        **_wrong_way(u, P > feed.P * (1 + 1e-9)),
         **_valve_rating(u, feed, out, th),
         _TRACE: (_ut._valve, u, feed, out),
         "temperature": _q(out.T, "K"),
@@ -2610,8 +2694,13 @@ def _solve_flash(u, inlets, outs, th, fs):
         "liquid": _scaled(liq, feed.F * liq.F) if liq else _empty(overall.T, P),
     }
     duty = feed.F * (overall.H - feed.H)  # type: ignore[operator]
+    rating = _vessel_rating(u, res, outlets)
+    if two_dense_liquids(res):
+        rating[_WARNINGS] = [*rating.get(_WARNINGS, []), _issue(Severity.WARNING, "flash_two_liquids", "unit", u.id, target=u.id)]
+    elif one_liquid_splits(th, res):
+        rating[_WARNINGS] = [*rating.get(_WARNINGS, []), _issue(Severity.WARNING, "flash_one_liquid", "unit", u.id, target=u.id)]
     return outlets, {
-        **_vessel_rating(u, res, outlets),
+        **rating,
         "duty": _q(duty, "W"),
         "temperature": _q(overall.T, "K"),
         "pressure": _q(P, "Pa"),
@@ -2839,6 +2928,7 @@ def _solve_pump(u, inlets, outs, th, fs):
     out = _scaled(th.flash(feed.zs, P=P, H=H), feed.F)
     del issues
     return {"out": out}, {
+        **_wrong_way(u, P < feed.P * (1 - 1e-9)),
         _TRACE: (_ut._pump, u, feed, out, V, eta, power, H),
         "power": _q(power, "W"),
         "pressure_increase": _q(P - feed.P, "Pa"),
@@ -2860,6 +2950,7 @@ def _solve_compressor(u, inlets, outs, th, fs):
                                  vapor_fraction=round(feed.VF or 0.0, 4)))
     out, power, iso = _isentropic_machine(th, feed, P, 1 / eta)
     return {"out": out}, {
+        **_wrong_way(u, P < feed.P * (1 - 1e-9)),
         _TRACE: (_ut._isentropic, u, feed, out, eta, power, iso, False),
         "power": _q(power, "W"),
         "temperature": _q(out.T, "K"),
@@ -3006,7 +3097,7 @@ def _solve_pipe(u, inlets, outs, th, fs):
     P = feed.P - r["pressure_drop"]
     _require_positive_pressure(u, P)
     out = _scaled(th.flash(feed.zs, P=P, H=feed.H), feed.F)
-    results = {"pressure_drop": _q(r["pressure_drop"], "Pa"), "velocity": _q(r["velocity_in"], "m/s")}
+    results = {"pressure_drop": _q(r["pressure_drop"], "Pa"), "velocity": _q(r["velocity_in"], "m/s"), "roughness": _q(roughness, "m")}
     results[_TRACE] = (_ut._pipe, feed, out, spec, mass_flow, method, r, results["pressure_drop"])
     if r["reynolds"] is not None:
         results.update(reynolds=_q(r["reynolds"], "1"), darcy_factor=_q(r["darcy_factor"], "1"))
@@ -3227,7 +3318,7 @@ def _side_fluid(th, side: _State, T: float, P: float) -> tuple[hx_geometry.Fluid
     vf = _vapor_fraction(res)
     props = th.props
     if vf >= 0.5:
-        gas = res.gas
+        gas = res.gas or res.liquid0  # `thermo` calls some dense gases a liquid, see `_supercritical`
         rho, cp = gas.rho_mass(), gas.Cp_mass()
         mu = props.ViscosityGasMixture.mixture_property(T, P, zs, ws)
         k = props.ThermalConductivityGasMixture.mixture_property(T, P, zs, ws)
@@ -3618,8 +3709,12 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
 
     try:
         if u.type == "cstr":
+            # Several steady states need a temperature that follows from the heat of reaction. While a recycle
+            # iterates, only the wanted state counts, so the search is left out there (D643).
+            free = T_fixed is None
             sol = solve_cstr(th, laws, flows_in, P, V, phase,
-                             (lambda fl: T_fixed) if T_fixed is not None else (lambda fl: T_energy(fl, H_in + Q)), density)
+                             (lambda fl: T_energy(fl, H_in + Q)) if free else (lambda fl: T_fixed), density,
+                             seek=free and not th.in_loop, hot=free and u.options.get("steady_state") == "hot")
         else:
             sol = solve_pfr(th, laws, flows_in, P, V, phase,
                             (lambda fl, v: T_fixed) if T_fixed is not None
@@ -3639,6 +3734,9 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
         "pressure": _q(P, "Pa"),
         "vapor_fraction": _q(out.VF, "1"),
     })
+    if len(sol.states) > 1:
+        results[_WARNINGS] = [_issue(Severity.WARNING, "reactor_steady_states", "unit", u.id, target=u.id, count=len(sol.states),
+                                     temperatures=", ".join(f"{T:.1f} K" for T in sol.states), shown=f"{out.T:.1f} K")]
     if has_volume:
         results["space_time"] = _q(V / (feed.F * Vm_in.V()), "s")
     if sol.profile is not None:
@@ -3828,6 +3926,7 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
             raise _InputError(_error("column_target_unreachable", "unit", u.id, target=u.id))
         name, unit = ("reflux_ratio", "1") if metric == "purity" else ("distillate_rate", "mol/s")
         target_results = {name: _q(found, unit), "column_target_achieved": _q(achieved, "1")}
+    warnings += two_liquids(u.id, th, r.T, [P] * len(r.T), r.x)
     N = len(r.T)
     dist = (_State(r.T[0], P, r.D, r.y[0], r.HV[0], 1.0)
             if partial else _State(r.T[0], P, r.D, r.x[0], r.HL[0], 0.0))

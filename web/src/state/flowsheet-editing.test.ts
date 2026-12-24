@@ -19,6 +19,15 @@ describe("flowsheet editing", () => {
     expect(r(doc, { type: "add_unit", unitType: "nope", x: 0, y: 0 })).toBe(doc);
   });
 
+  it("writes the roughness of commercial steel for a new pipe and leaves a saved one alone (T1262)", () => {
+    const saved: Flowsheet = { ...emptyFlowsheet("x"), units: [{ id: "L-1", type: "pipe", specs: { pipe_length: { value: 10, unit: "m" } } }] };
+    const doc = r(r(saved, { type: "add_unit", unitType: "pipe", x: 0, y: 0 }), { type: "add_unit", unitType: "line_manifold", x: 0, y: 0 });
+    expect(doc.units[0]).toBe(saved.units[0]);
+    expect(doc.units[1]).toEqual({ id: "L-2", type: "pipe", specs: { pipe_roughness: { value: 4.6e-5, unit: "m" } } });
+    expect(doc.units[2].specs).toEqual({ line_roughness: { value: 4.6e-5, unit: "m" } });
+    expect(r(saved, { type: "add_unit", unitType: "pump", x: 0, y: 0 }).units[1]).toEqual({ id: "P-1", type: "pump" });
+  });
+
   it("connects outlet → inlet once per port and names streams S1, S2, …", () => {
     let doc = build();
     doc = r(doc, { type: "connect", from: { unit: "FEED-1", port: "out" }, to: { unit: "F-1", port: "in" } });

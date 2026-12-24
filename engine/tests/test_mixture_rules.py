@@ -4,6 +4,7 @@ import math
 
 import pytest
 
+from opd_engine.adapters import mixture_rules, transport
 from opd_engine.adapters.correlations import property_data
 from opd_engine.adapters.mixture_rules import MeasuredMixture
 from opd_engine.data.mixture_fits import ARTICLES, PAIRS
@@ -14,6 +15,8 @@ WATER, ETHANOL, GLYCEROL, ACETONE, GLYCOL = "7732-18-5", "64-17-5", "56-81-5", "
 
 def mixture(cas: list[str], x: list[float]):
     constants, props = property_data([Component(id=f"c{k}", name=c, cas=c) for k, c in enumerate(cas)])
+    transport.install(constants, props)
+    mixture_rules.install(props, cas)
     mass = [a * M for a, M in zip(x, constants.MWs)]
     return props, [m / sum(mass) for m in mass]
 
@@ -46,7 +49,7 @@ def test_order_of_components_does_not_matter():
 def test_pure_ends_and_absent_components_change_nothing():
     props, _ = mixture([GLYCEROL, WATER], [0.5, 0.5])
     for k, z in enumerate(([1.0, 0.0], [0.0, 1.0])):
-        pure = props.ViscosityLiquids[k](300.0, 1e5)
+        pure = props.ViscosityLiquidMixture.original.mixture_property(300.0, 1e5, z, z)
         assert props.ViscosityLiquidMixture.mixture_property(300.0, 1e5, z, z) == pytest.approx(pure, rel=1e-9)
     two, w2 = mixture([GLYCEROL, WATER], [0.4, 0.6])
     three, w3 = mixture([GLYCEROL, WATER, ETHANOL], [0.4, 0.6, 0.0])
@@ -59,18 +62,28 @@ def test_term_is_the_printed_equation_and_temperature_stays_in_range():
     props, ws = mixture([GLYCEROL, WATER], [0.3, 0.7])
     w = ws if basis else [0.3, 0.7]
     for T in (T_min - 10, T_max, T_max + 40):
-        logs = [math.log(v(T, 1e5)) for v in props.ViscosityLiquids]
+        logs = [math.log(v.TP_dependent_property(T, 1e5) if k == 0 else v.T_dependent_property(T)) for k, v in enumerate(props.ViscosityLiquids)]
         d, tau = w[0] - w[1], (min(max(T, T_min), T_max) - 298.15) / 100
         expected = 0.3 * logs[0] + 0.7 * logs[1] + w[0] * w[1] * (a + b * d + c * d * d + t * tau)
         assert math.log(props.ViscosityLiquidMixture.mixture_property(T, 1e5, [0.3, 0.7], ws)) == pytest.approx(expected, rel=1e-9)
 
 
-def test_mixtures_without_measured_pairs_keep_the_method_of_thermo():
-    props, _ = mixture([ETHANOL, "7647-14-5"], [0.9, 0.1])  # sodium chloride
+def test_mixtures_without_measured_pairs_keep_their_rule():
+    props, _ = mixture(["67-56-1", "7647-14-5"], [0.9, 0.1])  # methanol and sodium chloride
     assert not isinstance(props.ViscosityLiquidMixture, MeasuredMixture)
-    # Water with a salt is a case for Laliberte, also when another pair with water is measured.
-    props, _ = mixture([WATER, ETHANOL, "7647-14-5"], [0.9, 0.05, 0.05])
-    assert not isinstance(props.ViscosityLiquidMixture, MeasuredMixture)
+
+
+def test_stream_of_ethanol_and_water_has_the_measured_viscosity():
+    from opd_engine.runtime import simulate
+
+    state = {"temperature": {"value": 298.15, "unit": "K"}, "pressure": {"value": 101325, "unit": "Pa"},
+             "molar_flow": {"value": 1, "unit": "mol/s"}, "mole_fractions": {"e": 0.1984, "w": 0.8016}}
+    run = simulate({"format": "opd-flowsheet", "version": "0.1", "name": "t", "thermo": {"package": "NRTL"},
+                    "components": [{"id": "e", "name": "ethanol", "cas": ETHANOL}, {"id": "w", "name": "water", "cas": WATER}],
+                    "units": [{"id": "F", "type": "feed"}, {"id": "P", "type": "product"}],
+                    "streams": [{"id": "S1", "from": {"unit": "F", "port": "out"}, "to": {"unit": "P", "port": "in"}, "state": state}]})
+    # 10.1016/j.jct.2018.02.022; logarithmic mixing alone gives 0.93 mPa s (T1272)
+    assert run["document"]["results"]["streams"]["S1"]["viscosity"]["value"] == pytest.approx(0.0023706, rel=0.05)
 
 
 def test_table_is_consistent():

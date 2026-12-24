@@ -20,6 +20,10 @@ import type { Field, Figure, Form, ModelDef } from "./types";
 const KIND: Record<string, string> = { K: "temperature", Pa: "pressure", W: "power", m: "length", m2: "area", m3: "volume", s: "time", kg: "mass", "1": "number", "kg/s": "mass_flow",
   "mol/s": "molar_flow", "m3/s": "volumetric_flow", "m/s": "velocity", "kg/m3": "density", "W/m2/K": "htc", "J/kg": "specific_energy", "W/m2": "heat_flux", "kg/m2/s": "mass_flux", J: "energy", USD: "money", "Pa*s": "viscosity", mol: "amount", "mol/m3": "molar_density", "kg/mol": "molar_mass" };
 
+/** Display kind and decimals of the columns whose SI unit alone does not say them. */
+const COLUMN: Record<string, [kind: string, digits?: number]> = { orifice_area: ["orifice_area"], count: ["number", 0] };
+const columnOf = (c: { key: string; unit: string }) => COLUMN[c.key] ?? [KIND[c.unit] ?? "number"];
+
 /** A constant of any size: scientific notation when it is very large or very small. */
 const free = (v: number, language?: string) =>
   v.toLocaleString(language, v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3) ? { notation: "scientific", maximumFractionDigits: 3 } : { maximumSignificantDigits: 5 });
@@ -62,13 +66,13 @@ export function ModelTool({ def }: { def: ModelDef }) {
     );
     if ("component" in field) return <Choice key={field.key} label={label(field.key)} value={String(form[field.key] ?? doc.components[0]?.id ?? "")} onChange={(v) => set(field.key, v)}
       options={doc.components.map((c) => ({ value: c.id, label: c.name }))} />;
-    if ("rows" in field && field.stacked) return <StackedRows key={field.key} field={field} rows={rows[field.key]} components={doc.components} label={label} onChange={(next) => setRows({ ...rows, [field.key]: next })} />;
+    if ("rows" in field && field.stacked) return <StackedRows key={field.key} field={field} rows={rows[field.key]} all={rows} components={doc.components} label={label} onChange={(next) => setRows({ ...rows, [field.key]: next })} />;
     if ("rows" in field) return (
       <Fragment key={field.key}>
         <FieldHeading>{label(field.key)}</FieldHeading>
         <EditTable first={field.named ? label("name") : "#"} rows={rows[field.key]} least={field.least} onChange={(next) => setRows({ ...rows, [field.key]: next })}
           columns={field.columns.map((c) => ({ key: c.key as "name", label: label(c.key), kind: c.kind, optional: c.optional,
-            options: c.of ? rows[c.of].map(({ name }) => ({ value: name, label: name })) : c.options?.map((value) => ({ value, label: label(`${c.key}_${value}`) })) }))}
+            options: c.of || c.options ? [...(c.options ?? []).map((value) => ({ value, label: label(`${c.key}_${value}`) })), ...(c.of ? rows[c.of].map(({ name }) => ({ value: name, label: name })) : [])] : undefined }))}
           blank={(n) => ({ ...(field.blank ?? field.rows[field.rows.length - 1]), name: String(n) })} />
       </Fragment>
     );
@@ -107,6 +111,9 @@ export function ModelTool({ def }: { def: ModelDef }) {
   );
 }
 
+/** A field says what an empty input means, "Orifice area (empty: that of the letter)"; a result has no use for that. */
+const withoutHint = (text: string) => text.replace(/\s*\((?:empty|boş):[^)]*\)/, "");
+
 function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
   const { t, i18n } = useTranslation();
   const label = useLabel(def.tool);
@@ -117,7 +124,7 @@ function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
     show(kind, result.sides!.hot[key]?.value, digits), show(kind, result.sides!.cold[key]?.value, digits)] });
   return (
     <>
-      <KeyFigures items={def.figures.filter(([key]) => result.values?.[key]).map(([key, kind, digits]) => ({ label: label(key), kind, value: result.values![key].value, digits }))} />
+      <KeyFigures items={def.figures.filter(([key]) => result.values?.[key]).map(([key, kind, digits]) => ({ label: withoutHint(label(key)), kind, value: result.values![key].value, digits }))} />
       {def.sides && result.sides && (
         <Card title={t("quantities.sides")}><Grid headers={["", " ", t("quantities.hot"), t("quantities.cold")]} rows={def.sides.map(side)} /></Card>
       )}
@@ -133,8 +140,8 @@ function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
       })}
       {Object.entries(result.tables ?? {}).map(([name, table]) => (
         <Card key={name} title={label(name)}>
-          <Grid headers={table.columns.map((c) => c.label ?? axis(c.key, KIND[c.unit] ?? "number"))}
-            rows={table.rows.map((row, k) => ({ key: String(k), cells: row.map((v, j) => (typeof v === "string" ? table.columns[j].unit === "name" ? v : t([`analysis.${def.tool}.${v}`, `quantities.${v}`], { defaultValue: v }) : v === null ? "–" : table.columns[j].unit === "free" ? free(v, i18n.resolvedLanguage) : show(KIND[table.columns[j].unit] ?? "number", v))) }))} />
+          <Grid headers={table.columns.map((c) => c.label ?? axis(c.key, columnOf(c)[0]))}
+            rows={table.rows.map((row, k) => ({ key: String(k), cells: row.map((v, j) => (typeof v === "string" ? table.columns[j].unit === "name" ? v : t([`analysis.${def.tool}.${v}`, `quantities.${v}`], { defaultValue: v }) : v === null ? "–" : table.columns[j].unit === "free" ? free(v, i18n.resolvedLanguage) : show(columnOf(table.columns[j])[0], v, columnOf(table.columns[j])[1]))) }))} />
         </Card>
       ))}
       <p className="text-xs text-subtle">{t(`analysis.${def.tool}.note`)}</p>

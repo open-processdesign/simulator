@@ -27,7 +27,7 @@ conversion reactor, CSTR, PFR, equilibrium reactor, shortcut column (Fenske–Un
 column. Heat exchangers with zone analysis (phase change) and optional shell-and-tube geometry (Kern); equilibrium
 reactor in the gas or liquid phase. Property methods: Ideal, Peng–Robinson, SRK, NRTL, UNIQUAC. Recycle loops converge
 automatically (Wegstein).
-Unit sets SI / Metric / English; CSV export. Guides: [English](docs/USER_GUIDE.md) · [Türkçe](docs/USER_GUIDE.tr.md).
+Unit sets SI / Metric / English; CSV export. Guides: [English](docs/USER_GUIDE.md) · [Türkçe](docs/USER_GUIDE.tr.md). Theory: [English](docs/THEORY.md) · [Türkçe](docs/THEORY.tr.md).
 How each model is checked: [docs/VALIDATION.md](docs/VALIDATION.md). The **Validation Center** (Analysis view) solves published cases in your browser and shows the error of every value.
 
 | Components | Thermodynamics | Results |

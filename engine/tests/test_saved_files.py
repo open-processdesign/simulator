@@ -16,11 +16,18 @@ KEPT = Path(__file__).parent / "saved_files"
 FILES = sorted(KEPT.glob("*/*.opd.json"))
 SCHEMA = json.loads((Path(__file__).parents[2] / "schema" / "flowsheet.schema.json").read_text(encoding="utf-8"))
 
-#: Kept results that a later correction of the engine changed on purpose:
-#: {"release/file": ({quantities that changed, or "*" for all}, "decision and reason")}. The others are still compared.
-CORRECTED: dict[str, tuple[set[str], str]] = {
-    "2026-12-24/ethanol-extractive-distillation.opd.json": ({"viscosity"}, "D432: viscosity of mixtures follows measured pairs"),
-}
+#: Kept results that a later correction of the engine changed on purpose: {"release/file": "decision and reason"}.
+CORRECTED: dict[str, str] = {
+    name: "D660: heat capacity and heat of vaporization of liquids from their own data, not from an ideal gas"
+    for name in ("0.1.0/dme-unit-200-validation.opd.json", "0.1.0/methanol-water-column-nrtl.opd.json", "0.1.0/mtbe-liquid-equilibrium.opd.json",
+                 "0.1.0/steam-vaporizer-zones.opd.json", "0.1.0/toluene-cooler-shell-and-tube.opd.json",
+                 "2026-12-24/ethanol-extractive-distillation.opd.json")}
+
+#: Quantities that a correction changed while everything else stays: D662, effect of pressure on density and viscosity of streams
+#: (density of compressed liquids up to 0.7 %, viscosity of gases under pressure up to 15 %).
+TRANSPORT: dict[str, frozenset[str]] = {
+    name: frozenset({"density", "volumetric_flow", "viscosity"})
+    for name in ("2026-12-24/cumene-unit-800-validation.opd.json", "2026-12-24/hda-chemcad-validation.opd.json")}
 
 #: Smallest size to which a difference is compared: noise around zero is not a changed result.
 FLOOR = {"W": 1.0, "Pa": 1.0, "K": 1.0, "mol/s": 1e-6}
@@ -47,9 +54,8 @@ def test_opens_unchanged(kept):
 def test_same_result(kept):
     """With the interaction parameters of that time: a better data bank may change a result, the engine may not."""
     key, record = kept
-    changed, reason = CORRECTED.get(key, (set(), ""))
-    if "*" in changed:
-        pytest.skip(reason)
+    if key in CORRECTED:
+        pytest.skip(CORRECTED[key])
     doc = json.loads(json.dumps(record["file"]))
     doc["thermo"]["binary_parameters"] = [{**p, "source": "user"} for p in record["binary_parameters"]]
     run = runtime.simulate(doc)
@@ -59,7 +65,7 @@ def test_same_result(kept):
     for part in ("streams", "units"):
         for item, values in record[part].items():
             for quantity, then in values.items():
-                if quantity in changed:
+                if part == "streams" and quantity in TRANSPORT.get(key, ()):
                     continue
                 now = results[part][item].get(quantity)
                 if quantity == "mole_fractions":

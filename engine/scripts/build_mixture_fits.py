@@ -91,19 +91,19 @@ def terms(rows: list[Row], scale: float) -> np.ndarray | None:
 
 
 def pair(job: tuple[Pair, dict[str, list[tuple[float, float, float, str]]]]) -> list[tuple[Any, ...]]:
-    from opd_engine.adapters import correlations, mixture_rules
+    from opd_engine.adapters import correlations, transport
     from opd_engine.models import Component
 
     (i, j), data = job
     try:
         constants, props = correlations.property_data([Component(id="a", name="a", cas=i), Component(id="b", name="b", cas=j)])
+        transport.install(constants, props)
     except Exception:  # noqa: BLE001  a component that thermo cannot build
         return []
     M, out = constants.MWs, []
     for name, measured in data.items():
         by_mass: list[Row] = []
         by_mole: list[Row] = []
-        chosen: list[float] = []  # deviation of the method that thermo chooses, where that is not the rule
         for T, x, value, doi in measured:
             if T > 0.95 * min(constants.Tcs):
                 continue
@@ -114,12 +114,7 @@ def pair(job: tuple[Pair, dict[str, list[tuple[float, float, float, str]]]]) -> 
                 if name == "VolumeLiquid":
                     old = mass / 1000 / sum(a * v.T_dependent_property(T) for a, v in zip(z, props.VolumeLiquids))
                 else:
-                    mixture = getattr(props, name + "Mixture")
-                    original = getattr(mixture, "original", mixture)
-                    if name == "ViscosityLiquid" and original.method.upper().startswith("LALIBERTE"):
-                        chosen.append(abs(math.log(value / original.mixture_property(T, 101325.0, z, w))))
-                    old = mixture_rules.rule(name, original, mixture_rules.correlations_of(props, name),
-                                             T, 101325.0, z, w)
+                    old = getattr(props, name + "Mixture").mixture_property(T, 101325.0, z, w)
             except Exception:  # noqa: BLE001
                 continue
             if old and old > 0:
@@ -146,7 +141,6 @@ def pair(job: tuple[Pair, dict[str, list[tuple[float, float, float, str]]]]) -> 
                 v = np.array([r[3] for r in own])
                 left.append((float(np.median(abs(columns(own) @ f - v))), float(np.median(abs(v)))))
         good = after <= scatter and after < 0.6 * before or after <= 3 * scatter and after < 0.25 * before
-        good = good and (not chosen or fit is not None and fit[3] != 0 and after < 0.7 * float(np.median(chosen)))
         out.append((i, j, name, (min(r[0] for r in rows), max(r[0] for r in rows), *fit, basis) if good else None, before, after if good else before,
                     left if good else [], articles, len(rows)))
     return out

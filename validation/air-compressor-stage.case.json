@@ -1,0 +1,621 @@
+{
+  "id": "air-compressor-stage",
+  "order": 169,
+  "group": "units",
+  "title": {
+    "en": "Air through a compressor stage",
+    "tr": "Kompresör kademesinden geçen hava"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "R. D. Moore and L. Reid, NASA Technical Paper 1974 (1982), table IV",
+    "url": "https://ntrs.nasa.gov/api/citations/19820011348/downloads/19820011348.pdf"
+  },
+  "note": {
+    "en": "Measured pressure ratio and efficiency are given, the temperature behind the stage is compared. The authors' efficiency comes from the same two measurements, so the case checks the energy balance.",
+    "tr": "Ölçülen basınç oranı ve verim verilir, kademe çıkış sıcaklığı karşılaştırılır. Yazarların verimi aynı iki ölçümden hesaplandığından vaka enerji dengesini denetler."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Compressor stage",
+    "components": [
+      {
+        "id": "n2",
+        "name": "Nitrogen",
+        "cas": "7727-37-9"
+      },
+      {
+        "id": "o2",
+        "name": "Oxygen",
+        "cas": "7782-44-7"
+      }
+    ],
+    "thermo": {
+      "package": "PR"
+    },
+    "units": [
+      {
+        "id": "K1",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 175292.25,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.818,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "K1-FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "K1-PROD0",
+        "type": "product"
+      },
+      {
+        "id": "K2",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 184107.525,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.821,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "K2-FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "K2-PROD0",
+        "type": "product"
+      },
+      {
+        "id": "K3",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 187653.9,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.821,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "K3-FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "K3-PROD0",
+        "type": "product"
+      },
+      {
+        "id": "K4",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 189883.05,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.818,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "K4-FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "K4-PROD0",
+        "type": "product"
+      },
+      {
+        "id": "K5",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 191200.275,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.815,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "K5-FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "K5-PROD0",
+        "type": "product"
+      },
+      {
+        "id": "K6",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 152899.425,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.846,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "K6-FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "K6-PROD0",
+        "type": "product"
+      },
+      {
+        "id": "K7",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 126960.225,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.801,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "K7-FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "K7-PROD0",
+        "type": "product"
+      },
+      {
+        "id": "K8",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 118550.25,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.794,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "K8-FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "K8-PROD0",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "K1-IN0",
+        "from": {
+          "unit": "K1-FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K1",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 725.813,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.79,
+            "o2": 0.21
+          },
+          "temperature": {
+            "value": 288.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "K1-OUT0",
+        "from": {
+          "unit": "K1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K1-PROD0",
+          "port": "in"
+        }
+      },
+      {
+        "id": "K2-IN0",
+        "from": {
+          "unit": "K2-FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K2",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 722.0,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.79,
+            "o2": 0.21
+          },
+          "temperature": {
+            "value": 288.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "K2-OUT0",
+        "from": {
+          "unit": "K2",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K2-PROD0",
+          "port": "in"
+        }
+      },
+      {
+        "id": "K3-IN0",
+        "from": {
+          "unit": "K3-FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K3",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 717.148,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.79,
+            "o2": 0.21
+          },
+          "temperature": {
+            "value": 288.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "K3-OUT0",
+        "from": {
+          "unit": "K3",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K3-PROD0",
+          "port": "in"
+        }
+      },
+      {
+        "id": "K4-IN0",
+        "from": {
+          "unit": "K4-FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K4",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 709.176,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.79,
+            "o2": 0.21
+          },
+          "temperature": {
+            "value": 288.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "K4-OUT0",
+        "from": {
+          "unit": "K4",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K4-PROD0",
+          "port": "in"
+        }
+      },
+      {
+        "id": "K5-IN0",
+        "from": {
+          "unit": "K5-FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K5",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 702.243,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.79,
+            "o2": 0.21
+          },
+          "temperature": {
+            "value": 288.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "K5-OUT0",
+        "from": {
+          "unit": "K5",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K5-PROD0",
+          "port": "in"
+        }
+      },
+      {
+        "id": "K6-IN0",
+        "from": {
+          "unit": "K6-FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K6",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 558.051,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.79,
+            "o2": 0.21
+          },
+          "temperature": {
+            "value": 288.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "K6-OUT0",
+        "from": {
+          "unit": "K6",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K6-PROD0",
+          "port": "in"
+        }
+      },
+      {
+        "id": "K7-IN0",
+        "from": {
+          "unit": "K7-FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K7",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 375.731,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.79,
+            "o2": 0.21
+          },
+          "temperature": {
+            "value": 288.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "K7-OUT0",
+        "from": {
+          "unit": "K7",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K7-PROD0",
+          "port": "in"
+        }
+      },
+      {
+        "id": "K8-IN0",
+        "from": {
+          "unit": "K8-FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K8",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 312.994,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.79,
+            "o2": 0.21
+          },
+          "temperature": {
+            "value": 288.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "K8-OUT0",
+        "from": {
+          "unit": "K8",
+          "port": "out"
+        },
+        "to": {
+          "unit": "K8-PROD0",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "100 % speed, pressure ratio 1.73: outlet temperature",
+        "tr": "%100 hız, basınç oranı 1,73: çıkış sıcaklığı"
+      },
+      "path": "units.K1.temperature",
+      "reference": 347.8,
+      "unit": "K",
+      "tolerance": 0.5
+    },
+    {
+      "label": {
+        "en": "100 % speed, pressure ratio 1.817: outlet temperature",
+        "tr": "%100 hız, basınç oranı 1,817: çıkış sıcaklığı"
+      },
+      "path": "units.K2.temperature",
+      "reference": 353.56,
+      "unit": "K",
+      "tolerance": 0.5
+    },
+    {
+      "label": {
+        "en": "100 % speed, pressure ratio 1.852: outlet temperature",
+        "tr": "%100 hız, basınç oranı 1,852: çıkış sıcaklığı"
+      },
+      "path": "units.K3.temperature",
+      "reference": 355.87,
+      "unit": "K",
+      "tolerance": 0.5
+    },
+    {
+      "label": {
+        "en": "100 % speed, pressure ratio 1.874: outlet temperature",
+        "tr": "%100 hız, basınç oranı 1,874: çıkış sıcaklığı"
+      },
+      "path": "units.K4.temperature",
+      "reference": 357.31,
+      "unit": "K",
+      "tolerance": 0.5
+    },
+    {
+      "label": {
+        "en": "100 % speed, pressure ratio 1.887: outlet temperature",
+        "tr": "%100 hız, basınç oranı 1,887: çıkış sıcaklığı"
+      },
+      "path": "units.K5.temperature",
+      "reference": 358.46,
+      "unit": "K",
+      "tolerance": 0.5
+    },
+    {
+      "label": {
+        "en": "80 % speed, pressure ratio 1.509: outlet temperature",
+        "tr": "%80 hız, basınç oranı 1,509: çıkış sıcaklığı"
+      },
+      "path": "units.K6.temperature",
+      "reference": 330.51,
+      "unit": "K",
+      "tolerance": 0.5
+    },
+    {
+      "label": {
+        "en": "60 % speed, pressure ratio 1.253: outlet temperature",
+        "tr": "%60 hız, basınç oranı 1,253: çıkış sıcaklığı"
+      },
+      "path": "units.K7.temperature",
+      "reference": 312.07,
+      "unit": "K",
+      "tolerance": 0.5
+    },
+    {
+      "label": {
+        "en": "50 % speed, pressure ratio 1.17: outlet temperature",
+        "tr": "%50 hız, basınç oranı 1,17: çıkış sıcaklığı"
+      },
+      "path": "units.K8.temperature",
+      "reference": 304.86,
+      "unit": "K",
+      "tolerance": 0.5
+    }
+  ]
+}

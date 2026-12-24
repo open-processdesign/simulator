@@ -1,0 +1,203 @@
+{
+ "id": "methanol-ethanol-water-1atm",
+ "order": 26,
+ "group": "vle",
+ "title": {
+  "en": "Methanol, ethanol and water at 101 kPa",
+  "tr": "101 kPa'da metanol, etanol ve su"
+ },
+ "source": {
+  "kind": "experiment",
+  "text": "Resa, Goenaga, J. Chem. Eng. Data 51 (2006) 2114–2120",
+  "url": "https://doi.org/10.1021/je0602521",
+  "data": "https://trc.nist.gov/ThermoML/10.1021/je0602521.html"
+ },
+ "note": {
+  "en": "The binary parameters come from binary measurements only; these ternary points took no part. Eight points, evenly spaced through the table of the article.",
+  "tr": "İkili parametreler yalnızca ikili ölçümlerden gelir; bu üçlü noktalar kullanılmadı. Makalenin tablosundan eşit aralıklarla alınmış sekiz nokta."
+ },
+ "kind": "bubble",
+ "components": [
+  {
+   "id": "ethanol",
+   "name": "Ethanol",
+   "cas": "64-17-5"
+  },
+  {
+   "id": "methanol",
+   "name": "Methanol",
+   "cas": "67-56-1"
+  },
+  {
+   "id": "water",
+   "name": "Water",
+   "cas": "7732-18-5"
+  }
+ ],
+ "models": [
+  "NRTL",
+  "WILSON",
+  "UNIQUAC"
+ ],
+ "fixed": {
+  "pressure": {
+   "value": 101,
+   "unit": "kPa"
+  }
+ },
+ "units": {
+  "temperature": "K"
+ },
+ "tolerances": {
+  "temperature": 1.0,
+  "y": 0.02
+ },
+ "points": [
+  {
+   "x": {
+    "ethanol": 0.015,
+    "methanol": 0.927,
+    "water": 0.058
+   },
+   "temperature": 338.9,
+   "y": {
+    "ethanol": 0.012,
+    "methanol": 0.966,
+    "water": 0.022
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.145,
+    "methanol": 0.383,
+    "water": 0.472
+   },
+   "temperature": 347.2,
+   "y": {
+    "ethanol": 0.184,
+    "methanol": 0.612,
+    "water": 0.204
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.575,
+    "methanol": 0.07,
+    "water": 0.355
+   },
+   "temperature": 350.9,
+   "y": {
+    "ethanol": 0.623,
+    "methanol": 0.129,
+    "water": 0.248
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.033,
+    "methanol": 0.159,
+    "water": 0.808
+   },
+   "temperature": 354,
+   "y": {
+    "ethanol": 0.088,
+    "methanol": 0.479,
+    "water": 0.433
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.208,
+    "methanol": 0.092,
+    "water": 0.7
+   },
+   "temperature": 353.1,
+   "y": {
+    "ethanol": 0.443,
+    "methanol": 0.186,
+    "water": 0.371
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.204,
+    "methanol": 0.059,
+    "water": 0.737
+   },
+   "temperature": 353.7,
+   "y": {
+    "ethanol": 0.481,
+    "methanol": 0.13,
+    "water": 0.389
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.624,
+    "methanol": 0.298,
+    "water": 0.078
+   },
+   "temperature": 347,
+   "y": {
+    "ethanol": 0.531,
+    "methanol": 0.411,
+    "water": 0.058
+   }
+  },
+  {
+   "x": {
+    "ethanol": 0.222,
+    "methanol": 0.24,
+    "water": 0.538
+   },
+   "temperature": 349.7,
+   "y": {
+    "ethanol": 0.324,
+    "methanol": 0.408,
+    "water": 0.268
+   }
+  }
+ ],
+ "gaps": [
+  {
+   "model": "NRTL",
+   "quantity": "y",
+   "note": {
+    "en": "The measurements scatter: NRTL with all six parameters fitted to the 110 points of this article still misses its vapour fractions by 0.018 on average, more than the engine does here (0.012 to 0.014).",
+    "tr": "Ölçümler dağınık: altı parametresinin hepsi bu makalenin 110 noktasına uydurulan NRTL bile buhar kesirlerini ortalama 0,018 kaçırıyor; motorun buradaki sapması daha az (0,012 ile 0,014)."
+   }
+  },
+  {
+   "model": "WILSON",
+   "quantity": "y",
+   "note": {
+    "en": "The measurements scatter: NRTL with all six parameters fitted to the 110 points of this article still misses its vapour fractions by 0.018 on average, more than the engine does here (0.012 to 0.014).",
+    "tr": "Ölçümler dağınık: altı parametresinin hepsi bu makalenin 110 noktasına uydurulan NRTL bile buhar kesirlerini ortalama 0,018 kaçırıyor; motorun buradaki sapması daha az (0,012 ile 0,014)."
+   }
+  },
+  {
+   "model": "UNIQUAC",
+   "quantity": "y",
+   "note": {
+    "en": "The measurements scatter: NRTL with all six parameters fitted to the 110 points of this article still misses its vapour fractions by 0.018 on average, more than the engine does here (0.012 to 0.014).",
+    "tr": "Ölçümler dağınık: altı parametresinin hepsi bu makalenin 110 noktasına uydurulan NRTL bile buhar kesirlerini ortalama 0,018 kaçırıyor; motorun buradaki sapması daha az (0,012 ile 0,014)."
+   }
+  },
+  {
+   "model": "NRTL",
+   "quantity": "temperature",
+   "note": {
+    "en": "The measurements scatter: NRTL with all six parameters fitted to the 110 points of this article still misses its vapour fractions by 0.018 on average, more than the engine does here (0.012 to 0.014).",
+    "tr": "Ölçümler dağınık: altı parametresinin hepsi bu makalenin 110 noktasına uydurulan NRTL bile buhar kesirlerini ortalama 0,018 kaçırıyor; motorun buradaki sapması daha az (0,012 ile 0,014)."
+   }
+  },
+  {
+   "model": "UNIQUAC",
+   "quantity": "temperature",
+   "note": {
+    "en": "The measurements scatter: NRTL with all six parameters fitted to the 110 points of this article still misses its vapour fractions by 0.018 on average, more than the engine does here (0.012 to 0.014).",
+    "tr": "Ölçümler dağınık: altı parametresinin hepsi bu makalenin 110 noktasına uydurulan NRTL bile buhar kesirlerini ortalama 0,018 kaçırıyor; motorun buradaki sapması daha az (0,012 ile 0,014)."
+   }
+  }
+ ]
+}

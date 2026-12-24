@@ -31,7 +31,7 @@ def test_solubility_in_water(gas, constant):
 @pytest.mark.parametrize(("solvent", "measured"), [
     # Battino, Rettich & Tominaga, J. Phys. Chem. Ref. Data 13 (1984) 563, as in test_cubic_kij.py.
     ("110-54-3", 1.39e-3), ("142-82-5", 1.35e-3), ("111-65-9", 1.31e-3), ("71-43-2", 4.45e-4), ("108-88-3", 5.41e-4)])
-def test_nitrogen_in_organic_solvents(solvent, measured):
+def test_nitrogen_in_organic_solvents_is_estimated(solvent, measured):
     found = _by_equation_of_state(N2, solvent)
     assert found.source == "estimated" and found.reference.startswith("Peng–Robinson")
     assert solubility(N2, solvent, constants=_by_equation_of_state) == pytest.approx(measured, rel=0.35)

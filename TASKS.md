@@ -679,7 +679,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | ID | Scope | Related work | Status |
 |---|---|---|---|
 | T456 | Extend simultaneous pressure-flow network from liquid to compressible gas. | T205 | done (Claude, 2026-12-24) |
-| T457 | Extend pressure-flow network to validated two-phase flow. | T204, T205 | done (Claude, 2026-12-24) |
+| T457 | Extend pressure-flow network to validated two-phase flow. | T204, T205 | done (Claude, 2026-12-24); checked against exact limits and balances, no published two-phase network with complete data was found |
 | T458 | Audit reverse-flow handling and verify signed pressure losses and mass balances. | T205 | done (Claude, 2026-12-24) |
 | T459 | Model time-dependent pipe flow with inventories and independently checked transients. | T205 | done (Claude, 2026-12-24) |
 | T460 | Integrate pressure/flow network nodes as flowsheet units with consistent pressure specs. | T205 | done (Claude, 2026-12-24) |
@@ -739,14 +739,14 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T502 | Expand independently sourced equipment purchase-cost correlations and range coverage. | T154, T307 | todo (data) |
-| T503 | Expand material correction factors with documented bases and limits. | T154, T307 | todo (data) |
-| T504 | Expand pressure correction factors with documented bases and limits. | T154, T307 | todo (data) |
-| T505 | Extend installed-cost factors by equipment class and size; distinguish purchase and installed estimates. | T154 | todo (extend; audit existing implementation) |
-| T506 | Extend preliminary piping and instrumentation cost estimates. | T154, T281–T283 | todo (extend; audit existing implementation) |
-| T507 | Expand operating and maintenance cost scenarios, with user-supplied sourced assumptions. | T241, T245 | todo (extend; audit existing implementation) |
-| T508 | Apply uncertainty propagation to project capital cost and economics. | T159I1, T241 | todo (extend; audit existing implementation) |
-| T509 | Couple equipment sizing/rating with economic constrained optimization. | T155, T294 | todo (extend; audit existing implementation) |
+| T502 | Expand independently sourced equipment purchase-cost correlations and range coverage. | T154, T307 | done (Claude, 2026-12-24) |
+| T503 | Expand material correction factors with documented bases and limits. | T154, T307 | done (Claude, 2026-12-24) |
+| T504 | Expand pressure correction factors with documented bases and limits. | T154, T307 | done (Claude, 2026-12-24) |
+| T505 | Extend installed-cost factors by equipment class and size; distinguish purchase and installed estimates. | T154 | done (Claude, 2026-12-24) |
+| T506 | Extend preliminary piping and instrumentation cost estimates. | T154, T281–T283 | done (Claude, 2026-12-24) |
+| T507 | Expand operating and maintenance cost scenarios, with user-supplied sourced assumptions. | T241, T245 | done (Claude, 2026-12-24) |
+| T508 | Apply uncertainty propagation to project capital cost and economics. | T159I1, T241 | done (Claude, 2026-12-24) |
+| T509 | Couple equipment sizing/rating with economic constrained optimization. | T155, T294 | done (Claude, 2026-12-24) |
 
 ### Solver and numerical methods (P0)
 

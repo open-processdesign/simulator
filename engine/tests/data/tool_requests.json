@@ -546,5 +546,233 @@
    "drum_turn_time",
    "filter_area"
   ]
+ },
+ {
+  "tool": "equipment_price",
+  "from": null,
+  "requests": [
+   {
+    "equipment": "shell_and_tube",
+    "size_m2": 100,
+    "count": 1,
+    "design_pressure": 500000,
+    "temperature": 400,
+    "material": "carbon_steel",
+    "process": "liquid",
+    "index": 389.5
+   }
+  ],
+  "values": [
+   "purchase_cost",
+   "installed_cost",
+   "installation_ratio",
+   "factored_installed_cost",
+   "piping_cost",
+   "instrument_cost",
+   "material_factor",
+   "pressure_factor",
+   "other_purchase_cost"
+  ],
+  "sides": [],
+  "columns": [
+   "size_m3",
+   "purchased",
+   "installed",
+   "size_m2",
+   "size_W",
+   "size_m",
+   "size_m3_s",
+   "size_kg_s"
+  ]
+ },
+ {
+  "tool": "operating_cost",
+  "from": null,
+  "requests": [
+   {
+    "capital": 317550,
+    "interest_rate": 0.1,
+    "recovery_years": 15,
+    "low_load": 0.8,
+    "high_load": 1,
+    "items": [
+     {
+      "name": "Operators",
+      "group": "labour",
+      "basis": "hour",
+      "low": null,
+      "base": 0.9775,
+      "high": null
+     },
+     {
+      "name": "Supervision",
+      "group": "labour",
+      "basis": "hour",
+      "low": null,
+      "base": 0.146625,
+      "high": null
+     },
+     {
+      "name": "Water",
+      "group": "materials",
+      "basis": "hour",
+      "low": null,
+      "base": 0.08592,
+      "high": null
+     },
+     {
+      "name": "Caustic",
+      "group": "materials",
+      "basis": "hour",
+      "low": null,
+      "base": 37.44473684210526,
+      "high": null
+     },
+     {
+      "name": "Waste water",
+      "group": "materials",
+      "basis": "hour",
+      "low": null,
+      "base": 1.63248,
+      "high": null
+     },
+     {
+      "name": "Maintenance",
+      "group": "maintenance",
+      "basis": "hour",
+      "low": null,
+      "base": 1.075625,
+      "high": null
+     },
+     {
+      "name": "Spare parts",
+      "group": "maintenance",
+      "basis": "hour",
+      "low": null,
+      "base": 1.075625,
+      "high": null
+     },
+     {
+      "name": "Electricity",
+      "group": "utilities",
+      "basis": "hour",
+      "low": null,
+      "base": 1.67804,
+      "high": null
+     },
+     {
+      "name": "Overhead",
+      "group": "overhead",
+      "basis": "labour",
+      "low": null,
+      "base": 0.6,
+      "high": null
+     },
+     {
+      "name": "Administration",
+      "group": "overhead",
+      "basis": "capital",
+      "low": null,
+      "base": 0.02,
+      "high": null
+     },
+     {
+      "name": "Tax",
+      "group": "overhead",
+      "basis": "capital",
+      "low": null,
+      "base": 0.01,
+      "high": null
+     },
+     {
+      "name": "Insurance",
+      "group": "overhead",
+      "basis": "capital",
+      "low": null,
+      "base": 0.01,
+      "high": null
+     }
+    ],
+    "sources": "Operators: EPA cost manual, section 5.2, ch. 1, table 1.6\nSupervision: EPA cost manual, section 5.2, ch. 1, table 1.6\nWater: EPA cost manual, section 5.2, ch. 1, table 1.6\nCaustic: EPA cost manual, section 5.2, ch. 1, table 1.6\nWaste water: EPA cost manual, section 5.2, ch. 1, table 1.6\nMaintenance: EPA cost manual, section 5.2, ch. 1, table 1.6\nSpare parts: EPA cost manual, section 5.2, ch. 1, table 1.6\nElectricity: EPA cost manual, section 5.2, ch. 1, table 1.6\nOverhead: EPA cost manual, section 5.2, ch. 1, table 1.6\nAdministration: EPA cost manual, section 5.2, ch. 1, table 1.6\nTax: EPA cost manual, section 5.2, ch. 1, table 1.6\nInsurance: EPA cost manual, section 5.2, ch. 1, table 1.6",
+    "operating_time": 28800000
+   }
+  ],
+  "values": [
+   "annual_opex",
+   "variable_opex",
+   "fixed_opex",
+   "capital_recovery",
+   "total_annual_cost",
+   "cost_per_product",
+   "low_annual_opex",
+   "high_annual_opex"
+  ],
+  "sides": [],
+  "columns": []
+ },
+ {
+  "tool": "economic_risk",
+  "from": null,
+  "requests": [
+   {
+    "items": [
+     {
+      "name": "Column",
+      "role": "capital",
+      "low": 700000,
+      "base": 1000000,
+      "high": 1500000
+     },
+     {
+      "name": "Heat exchangers",
+      "role": "capital",
+      "low": 350000,
+      "base": 500000,
+      "high": 750000
+     },
+     {
+      "name": "Sales",
+      "role": "revenue",
+      "low": 1900000,
+      "base": 2000000,
+      "high": 2100000
+     },
+     {
+      "name": "Operation",
+      "role": "operating_cost",
+      "low": 1500000,
+      "base": 1600000,
+      "high": 1700000
+     }
+    ],
+    "distribution": "triangular",
+    "correlation": 0.5,
+    "operating_years": 15,
+    "discount_rate": 0.1,
+    "samples": 2000
+   }
+  ],
+  "values": [
+   "base_capital",
+   "capital_p10",
+   "capital_p50",
+   "capital_p90",
+   "contingency",
+   "base_npv",
+   "npv_mean",
+   "npv_deviation",
+   "npv_p10",
+   "npv_p90",
+   "loss_chance",
+   "base_irr",
+   "irr_p10",
+   "irr_p90",
+   "base_payback"
+  ],
+  "sides": [],
+  "columns": [
+   "npv",
+   "chance"
+  ]
  }
 ]

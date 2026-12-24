@@ -14,6 +14,8 @@ Sandholm (AIChE J. 17 (1971) 148), as in Seader, Henley and Roper, *Separation P
 - η compares the vapour that leaves with the vapour that enters the stage (from below and with the feed); the sum over the
   components makes the liquid boil on every stage. Condenser and reboiler are equilibrium stages.
 - A total condenser gives its liquid at the bubble point, split into reflux and distillate.
+- `two_liquids` lets the liquid of a stage split (T395). l_ij stays the sum of both liquids, which flow down together; the one
+  composition x with the effective ln φ_i = ln(x'_i φ'_i/x_i) has the K-values of the three phases, so the equations stay the same.
 - Reactions run in the liquid holdup ε_j (m³ per stage) with the rate laws of the reactors. Enthalpies then include the
   enthalpies of formation, which is the heat of reaction. A large holdup with a reversible rate approaches equilibrium.
 
@@ -27,6 +29,8 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 import numpy as np
+
+from .two_liquids import split
 
 _H = 3e4  # J/mol, scale of the energy balances
 _TOLERANCE = 1e-9  # of the scaled residuals
@@ -60,6 +64,7 @@ class Specs:
     efficiency: float = 1.0
     heat: float = 0.0  # W, given to the stages without condenser and reboiler in equal parts
     temperatures: list[float] | None = None  # K of every stage, instead of the energy balances
+    two_liquids: bool = False  # the liquid of a stage may split
 
 
 @dataclass
@@ -75,6 +80,7 @@ class Profile:
     iterations: int
     TV: Any = None  # K, of the vapour where it differs from the liquid (rate-based stages)
     TI: Any = None  # K, of the interface
+    second: Any = None  # share of the smaller of two liquids, mol/mol
 
 
 class _Stages:
@@ -94,6 +100,7 @@ class _Stages:
             self.fv[j] += np.asarray(feed.vapor) / self.F
             self.hf_real[j] += feed.flow * (feed.H + self.formation @ z) / self.F / _H
             self.hf_simple[j] += feed.flow * self.simple(feed.T, sum(feed.vapor) / feed.flow) / self.F / _H
+        self.near: list[Any] = [None] * self.N  # the last two liquids of every stage
         self.blend(1.0)
         self.total = specs.condenser == "total"
         self.first, self.last = int(specs.condenser != "none"), self.N - int(specs.reboiler)  # stages with an energy balance
@@ -107,11 +114,30 @@ class _Stages:
 
     # ---- properties
 
-    def phase(self, liquid: bool, j: int, T: float, flows: Any) -> tuple[Any, float]:
+    def liquids(self, j: int, T: float, x: Any, search: bool) -> tuple[Any, float]:
+        """ln φ and the enthalpy (J/mol) of the liquid x, which may be two. Without `search` it splits only if it did so before."""
+        def at(z: Any) -> Any:
+            return self.th.flasher.liquid.to(T=T, P=float(self.P[j]), zs=[float(a) for a in z])
+
+        found = split(lambda z: np.array(at(z).lnphis()), x, self.near[j]) if search or self.near[j] is not None else None
+        if search:
+            self.near[j] = found and found[1:]
+        if found is None:
+            one = at(x)
+            return np.array(one.lnphis()), one.H()
+        share, a, b = found
+        first, second = at(a), at(b)
+        return np.array(first.lnphis()) + np.log(a) - np.log(np.maximum(x, 1e-300)), (1 - share) * first.H() + share * second.H()
+
+    def phase(self, liquid: bool, j: int, T: float, flows: Any, search: bool = True) -> tuple[Any, float]:
         """ln φ and the enthalpy flow (scaled) of a phase given by its component flows."""
         total = float(flows.sum())
         ln, h = np.log(self.wilson(T, self.P[j])) if liquid else np.zeros(self.c), total * self.simple(T, 0.0 if liquid else 1.0)
-        if self.real:
+        if self.real and liquid and self.specs.two_liquids:
+            real, H = self.liquids(j, T, flows / total, search)
+            ln = (1 - self.real) * ln + self.real * real
+            h = (1 - self.real) * h + self.real * (total * H + self.formation @ flows)
+        elif self.real:
             model = self.th.flasher.liquid if liquid else self.th.flasher.gas
             phase = model.to(T=T, P=float(self.P[j]), zs=[float(v) for v in flows / total])
             ln = (1 - self.real) * ln + self.real * np.array(phase.lnphis())
@@ -132,13 +158,13 @@ class _Stages:
         """The same with the derivatives of both by T and by every flow (last axis: T, flows)."""
         base, h = self.phase(liquid, j, T, flows)
         d_ln, d_h = np.empty((self.c, self.c + 1)), np.empty(self.c + 1)
-        up, h_up = self.phase(liquid, j, T + 0.01, flows)
+        up, h_up = self.phase(liquid, j, T + 0.01, flows, False)
         d_ln[:, 0], d_h[0] = (up - base) / 0.01, (h_up - h) / 0.01
         step = 1e-5 * float(flows.sum())
         for k in range(self.c):
             moved = flows.copy()
             moved[k] += step
-            up, h_up = self.phase(liquid, j, T, moved)
+            up, h_up = self.phase(liquid, j, T, moved, False)
             d_ln[:, k + 1], d_h[k + 1] = (up - base) / step, (h_up - h) / step
         return base, h, d_ln, d_h
 
@@ -516,4 +542,11 @@ def solve_stages(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, 
         distillate = X[-1] * l[0] * column.F
         v[0] = 0.0
     extents = np.array([column.extents(j, T[j], l[j]) for j in range(N)]) * column.F
-    return Profile(T, np.asarray(P, float), l * column.F, v * column.F, HL, HV, distillate, extents, used), X
+    second = None
+    if specs.two_liquids:
+        second = np.zeros(N)
+        for j in range(N):
+            x = l[j] / l[j].sum()
+            found = split(lambda z: np.array(th.flasher.liquid.to(T=float(T[j]), P=float(P[j]), zs=[float(a) for a in z]).lnphis()), x)  # noqa: B023
+            second[j] = min(found[0], 1 - found[0]) if found else 0.0
+    return Profile(T, np.asarray(P, float), l * column.F, v * column.F, HL, HV, distillate, extents, used, second=second), X

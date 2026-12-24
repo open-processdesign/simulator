@@ -25,6 +25,7 @@ import numpy as np
 from ..calc.core import Problem, q, warning
 from ..diagrams import DiagramError
 from ..stage_column import Specs, StageError, StageFeed, solve_stages
+from ..two_liquids import unstable
 from . import WARNINGS
 
 FEEDS = {"in": "feed_stage", "in2": "feed_stage_in2", "in3": "feed_stage_in3"}
@@ -117,7 +118,8 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
         end = v["bottom_temperature"] if v["bottom_temperature"] is not None else v["temperature"]
         temperatures = [float(t) for t in np.linspace(v["temperature"], end, N)]
     given = {n: v[n] for n in PRODUCT_SPECS if v[n] is not None}
-    specs = Specs(N, condenser, reboiler, given, v.get("murphree_efficiency", 1.0), -(v["stage_heat_loss"] or 0.0), temperatures)
+    specs = Specs(N, condenser, reboiler, given, v.get("murphree_efficiency", 1.0), -(v["stage_heat_loss"] or 0.0), temperatures,
+                  v.get("liquid_phases") == "two")
     issues = []
     total = sum(f.F for _, f in feeds)
     for name in ("top_rate", "bottom_rate"):
@@ -194,6 +196,13 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
         series |= {"vapor_temperature": ("K", profile.TV), "interface_temperature": ("K", profile.TI)}
     results[_PROFILE] = {"axis": {"name": "stage", "unit": "1", "values": [float(j + 1) for j in range(N)]},
                          "series": {k: {"unit": unit, "values": [float(a) for a in values]} for k, (unit, values) in series.items()}}
+    if profile.second is not None:
+        results[_PROFILE]["series"]["second_liquid"] = {"unit": "1", "values": [float(a) for a in profile.second]}
+    else:
+        apart = [j + 1 for j in range(N) if unstable(lambda z: np.array(th.flasher.liquid.to(T=float(profile.T[j]), P=pressures[j], zs=[float(a) for a in z]).lnphis()),  # noqa: B023
+                                                     np.maximum(x[j], 1e-14)) is not None]
+        if apart:
+            issues.append(warning("stage_column_two_liquids", u.id, stages=", ".join(map(str, apart))))
     if issues:
         results[WARNINGS] = issues
     return states, results, profile

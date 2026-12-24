@@ -145,7 +145,8 @@ MODELS: dict[str, UnitModel] = {
         {**{f"end_pressure_{p}": positive("Pa") for p in _LINES}, **{f"line_length_{p}": positive("m") for p in _LINES}, **{f"line_diameter_{p}": positive("m") for p in _LINES},
          **{f"line_loss_{p}": Spec("1", 0.0, 0.0) for p in _LINES}, **{f"line_rise_{p}": Spec("m", 0.0) for p in _LINES}, "line_roughness": Spec("m", 4.6e-5, 0.0)},
         optional_ports=("in2", "in3", "out2", "out3")),
-    "stage_column": UnitModel(("in", "in2", "in3"), ("top", "bottom"), "stage_columns:stage_column", _COLUMN_SPECS, **_COLUMN),
+    "stage_column": UnitModel(("in", "in2", "in3"), ("top", "bottom"), "stage_columns:stage_column", _COLUMN_SPECS,
+                              **{**_COLUMN, "options": {**_COLUMN["options"], "liquid_phases": ("one", "two")}}),
     "rate_based_column": UnitModel(
         ("in", "in2", "in3"), ("top", "bottom"), "rate_columns:rate_based_column",
         {**{k: s for k, s in _COLUMN_SPECS.items() if k != "murphree_efficiency"}, "column_diameter": positive("m", required=True), "packing_size": positive("m", high=0.2),

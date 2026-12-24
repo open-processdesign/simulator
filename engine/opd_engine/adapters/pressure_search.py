@@ -19,7 +19,12 @@ def at_temperature(flash: Callable[..., Any], zs: list[float], T: float, VF: flo
     low, high = math.log(1.0), math.log(50e6)
 
     def error(p: float) -> float:
-        return float(flash(zs, P=math.exp(p), VF=VF).T) - T
+        try:
+            return float(flash(zs, P=math.exp(p), VF=VF).T) - T
+        except ValueError:
+            raise
+        except Exception as exc:  # `thermo` has its own errors; which one comes can depend on the last digits of the processor
+            raise ValueError(f"no state at {math.exp(p):.0f} Pa and a vapour fraction of {VF}") from exc
 
     a = b = math.log(101325.0)
     first = error(a)

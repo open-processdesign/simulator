@@ -29,7 +29,7 @@ describe("units described as data (D502)", () => {
   });
 
   it("writes what the engine tests compare with their own description", async () => {
-    const contract = UNIT_MODELS.map((m) => ({ type: m.type, inlets: [...m.inlets].sort(), outlets: [...m.outlets].sort(),
+    const contract = UNIT_MODELS.filter((m) => !m.method).map((m) => ({ type: m.type, inlets: [...m.inlets].sort(), outlets: [...m.outlets].sort(),
       specs: Object.fromEntries([...new Set([...m.groups.flatMap((g) => g.options), ...m.settings.flatMap((s) => ("spec" in s ? [s.spec] : []))])].sort().map((s) => [s, specUnit(s)])),
       options: Object.fromEntries(m.settings.flatMap((s) => ("option" in s ? [[s.option, s.values]] : []))), components: m.settings.flatMap((s) => ("component" in s ? [s.component] : [])), by_component: m.settings.flatMap((s) => ("perComponent" in s ? s.columns.map((c) => c.key) : [])), tables: m.settings.flatMap((s) => ("table" in s ? [s.table] : [])) }));
     await expect(`${JSON.stringify(contract, null, 1)}\n`).toMatchFileSnapshot("../../../../engine/tests/data/unit_models.json");

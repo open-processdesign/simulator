@@ -245,6 +245,29 @@ export const DRAWINGS: Record<string, Drawing> = {
       </>
     ),
   },
+  brine_evaporator: {
+    ports: { in: ["left", 12, 40], vapor: ["top", 32, 4], out: ["bottom", 32, 61] },
+    body: (p) => (
+      <>
+        <path d="M18 14 A14 9 0 0 1 46 14 V40 L36 56 H28 L18 40 Z" fill={p.paint("vessel")} />
+        <path d="M18 30 H46 V40 L36 56 H28 L18 40 Z" {...p.liquid} />
+        <path d="M12 40 H18 M32 4 V6 M32 56 V61" {...p.bold} />
+        <path d="M50 34 H22 V38 H42 V42 H24 V46 H50" {...p.hot} />
+        <path d="M27 26 V20 M32 26 V17 M37 26 V20" {...p.thin} />
+      </>
+    ),
+  },
+  brine_crystallizer: {
+    ports: { in: ["left", 6, 24], out: ["right", 58, 50] },
+    body: (p) => (
+      <>
+        <path d="M12 12 H52 V44 L36 54 H28 L12 44 Z" fill={p.paint("vessel")} />
+        <path d="M12 20 H52 V44 L36 54 H28 L12 44 Z" {...p.liquid} />
+        <path d="M32 5 V40 M24 40 H40 M6 24 H12 M32 54 V58 H54 V50 H58" {...p.bold} />
+        <path d="M19 32 L22 35 L19 38 L16 35 Z M45 27 L48 30 L45 33 L42 30 Z M25 45 L28 48 L25 51 Z M39 44 L42 47 L39 50 Z" {...p.thin} />
+      </>
+    ),
+  },
   rotary: {
     ports: { in: ["left", 4, 22], gas_in: ["right", 60, 24], solid: ["right", 60, 46], gas: ["left", 4, 40] },
     body: (p) => (

@@ -20,6 +20,7 @@ it("solves loops and targets together and shows the input found (T286A, T289)", 
   fireEvent.click(screen.getByRole("button", { name: "Simultaneous solution" }));
   expect(screen.getByText(/by changing/)).toHaveTextContent("S9");
   fireEvent.change(screen.getByLabelText("Method"), { target: { value: "homotopy" } });
+  fireEvent.change(screen.getByLabelText("Unknowns of the system"), { target: { value: "streams" } });
   const button = screen.getByRole("button", { name: "Calculate" });
   await waitFor(() => expect(button).toBeEnabled());
   fireEvent.click(button);
@@ -27,7 +28,7 @@ it("solves loops and targets together and shows the input found (T286A, T289)", 
   expect(screen.getByText("0.3815")).toBeInTheDocument();
   expect(screen.getByRole("img", { name: "Convergence" })).toBeInTheDocument();
   expect(calculate.mock.calls[0][0]).toBe("simultaneous");
-  expect(calculate.mock.calls[0][2]).toEqual({ method: "homotopy" });
+  expect(calculate.mock.calls[0][2]).toEqual({ method: "homotopy", unknowns: "streams" });
 });
 
 it("lists every steady state that the search found (T517)", async () => {

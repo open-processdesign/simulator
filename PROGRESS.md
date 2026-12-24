@@ -2096,6 +2096,21 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits: no gel effect, no copolymers, no measured distribution to compare with.
 - reactors (T407 to T417) are finished but for the linked T415 and T416. Next: hydraulics, T456 to T470.
 
+## 2026-12-24 · T515, T516 (part 1) · Claude (solver)
+- done: checked flash for the activity models (D451): azeotropes, P–VF to round-off, P–S with two phases; P–S fallback for the cubic equations.
+- found: with PR and SRK, hexane–water at 350 K and 2.85 bar is reported 74 % vapour although it is two liquids; the three-phase units miss it too.
+- next: T514, a stability search that finds the second liquid, first for the three-phase units, then for every stream.
+
+## 2026-12-24 · T514, T515, T516 (part 2) · Claude (solver)
+- done: search for two liquids in every stream (D452); three-phase energy and entropy flashes; decanter and three-phase flash with equations of state; the drum of T1294.
+- open: T1070 (cryogenic mixtures), T1290 (columns with two liquids), T1294 (vapour fraction and duty for the three-phase flash).
+- next: T286, T511, T512: all streams as unknowns.
+
+## 2026-12-24 · T286, T511, T512 · Claude (solver)
+- done: all streams as unknowns with exact derivatives of the simple units (D453); choice in the Simultaneous solution tool.
+- open: exact derivatives for columns, reactors and compressors, if speed ever asks for them.
+- next: T519, solids and salt solutions in the simultaneous solver.
+
 ## 2026-12-24 · T456, T457, T458, T463, T464 · Claude (Duet)
 - done: Analysis tool "Pressure network": one Newton solver for liquid, compressible gas and two-phase lines with pumps, check valves and reverse flow.
 - checked: Çengel example 8-8, the older liquid solver, `fluids`, step-by-step integration, closed solutions for pump arrangements.
@@ -2113,6 +2128,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: pictures of the new equipment (they use the nearest existing ones); a published hydrocyclone case with every input.
 - T434 is linked and stays with its owner.
 - next: economics, T502 to T509.
+
+## 2026-12-24 · T1290 · Claude (distillation)
+- done: two liquids on the stages of the general column (option, share in the profile table, example with decanter); `two_liquids.py` splits a liquid, `stage_column.py` combines the derivatives.
+- open: T1033, ProSim's dehydration column. With its published streams no dry steady state exists here; the closed flowsheet is the next step.
+- group T379 to T395 is finished; the next group has its own thread.
 
 ## 2026-12-24 · T389 to T391, T393 · Claude (distillation)
 - done: six more tray equations (Analysis, "Tray equations"), the set "Structured packings" in the data library, and the surface of a structured packing (gauze, steel, plastic) in the rate-based column.
@@ -2306,9 +2326,16 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T539 to T541 · Claude (test infrastructure)
 - done: recorded coverage, a report of every planned case after each run, JSON Schema for the cases of the Validation Center, `pytest --suite T572`, `--suite VAL-TH-0001`, `--check negative`. How to use them: `docs/VALIDATION_CAMPAIGN.md`.
 - first record: 956 public functions, 926 entered by a test; 2,985 of 3,900 planned cases passed in the engine tests, 30 run with the web tests, 885 have no test. The 2,460 distinct links are the number to quote, because some cases share a test.
-- found: one link to a test that no longer existed (VAL-ST-0448, now `[dense]`), 17 functions without a test (tested now in `test_val_remaining.py`), three functions that nothing called (`inventory/fluid.solve_temperature`, `particles.scaled`, `pitzer.Solution.osmotic_coefficient`; removed).
+- found: one link to a test that no longer existed (VAL-ST-0448, now `[dense]`), 14 functions without a test (tested now in `test_val_remaining.py`), three functions that nothing called (`inventory/fluid.solve_temperature`, `particles.scaled`, `pitzer.Solution.osmotic_coefficient`; removed).
 - open: T1033, about 100 specifications that no solved test uses.
 - next / blockers: T542, T545, then T543, T544, T546.
+
+## 2026-12-24 · T519, T347, T351, T1014 · Claude
+- done: the simultaneous solver takes solids (mass of every size class) and salt solutions (water, dissolved salt, crystals) as unknowns, with design targets. PITZER flowsheets can hold mixers, splitters, filters, heaters and recycles, NaCl and KCl together, and give heat duties.
+- found and fixed: the size classes that a design input moves; round-off in the vapour share of a stream; solids of units with a method of their own in the simultaneous solver.
+- on the screen: property method "Salt solutions (Pitzer)", brine evaporator and brine crystalliser, a suggestion of the method for these components, example `salt-works-recycle`.
+- not done: other salts (hydrates, salts without a common ion). Not tried with the engine in a browser; the screen was looked at without it.
+- next / blockers: none.
 
 ## 2026-12-24 · T588 to T594, T596 to T607 · Claude (Duet, thread J)
 - done: tests of the equations of state, activity models, given K-values, enthalpy and units of another method; 189 of 228 planned cases linked, the others have a reason.

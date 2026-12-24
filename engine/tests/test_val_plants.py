@@ -287,15 +287,21 @@ def boundary(doc, results):
 
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.name.split(".")[0])
 def test_elements_and_mass_of_every_example(path):
+    from chemicals.elements import molecular_weight
+
     doc = json.loads(path.read_text(encoding="utf-8"))
     results = solve(doc)
     composition = {c["id"]: atoms(c["cas"]) for c in doc["components"]}
+    cas = {c["id"]: c["cas"] for c in doc["components"]}
     into, net, mass = {}, {}, [0.0, 0.0]
     for sign, s in boundary(doc, results):
         mass[sign > 0] += s["mass_flow"]["value"]
+        crystals = {c: solid["mass_flow"] for c, solid in s.get("solids", {}).items()}
+        mass[sign > 0] += sum(crystals.values())
         for c, x in (s.get("mole_fractions") or {}).items():
+            held = s["molar_flow"]["value"] * x + (1000 * crystals[c] / molecular_weight(atoms(cas[c])) if c in crystals else 0.0)
             for element, count in composition[c].items():
-                n = s["molar_flow"]["value"] * x * count
+                n = held * count
                 net[element] = net.get(element, 0.0) + sign * n
                 if sign < 0:
                     into[element] = into.get(element, 0.0) + n

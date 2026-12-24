@@ -118,7 +118,8 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
         end = v["bottom_temperature"] if v["bottom_temperature"] is not None else v["temperature"]
         temperatures = [float(t) for t in np.linspace(v["temperature"], end, N)]
     given = {n: v[n] for n in PRODUCT_SPECS if v[n] is not None}
-    specs = Specs(N, condenser, reboiler, given, v.get("murphree_efficiency", 1.0), -(v["stage_heat_loss"] or 0.0), temperatures)
+    specs = Specs(N, condenser, reboiler, given, v.get("murphree_efficiency", 1.0), -(v["stage_heat_loss"] or 0.0), temperatures,
+                  v.get("liquid_phases") == "two")
     issues = []
     total = sum(f.F for _, f in feeds)
     for name in ("top_rate", "bottom_rate"):
@@ -184,7 +185,8 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
     results["duty"] = q(duty[first:last].sum(), "W")
     if condenser != "none" and duty[0] > 1e-6 * abs(HV).max() or reboiler and duty[-1] < 0:
         issues.append(warning("stage_column_duty_sign", u.id))
-    issues += two_liquids(u.id, th, profile.T, pressures, l)
+    if profile.second is None:
+        issues += two_liquids(u.id, th, profile.T, pressures, l)
     if flooding is not None:
         results["maximum_flooding"] = q(max(flooding), "1")
     x, y = (f / np.maximum(f.sum(axis=1, keepdims=True), 1e-300) for f in (l, g))
@@ -196,6 +198,8 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
         series |= {"vapor_temperature": ("K", profile.TV), "interface_temperature": ("K", profile.TI)}
     results[_PROFILE] = {"axis": {"name": "stage", "unit": "1", "values": [float(j + 1) for j in range(N)]},
                          "series": {k: {"unit": unit, "values": [float(a) for a in values]} for k, (unit, values) in series.items()}}
+    if profile.second is not None:
+        results[_PROFILE]["series"]["second_liquid"] = {"unit": "1", "values": [float(a) for a in profile.second]}
     if issues:
         results[WARNINGS] = issues
     return states, results, profile

@@ -21,6 +21,8 @@ Applies to Claude, ChatGPT and any other agent working on this repo. Humans deci
 - Record the assigned agent in `TASKS.md` (for example, `wip (ChatGPT)`). Each agent commits only to its own branch. Follow the six-hour lock in §2.
 - Use GitHub as the shared handoff record. End each `PROGRESS.md` entry with `Next / blockers`, including the next action and any dependencies needed to resume.
 
+**Exception since 24 December 2026:** the maintainer asked two Claude sessions to work at the same time and without a pause between tasks. Ranges, branch names and number blocks are in `docs/WORK_SPLIT.md`; there the lock holds only inside a session's own range, and a session continues with its next task after a merge. All other rules stay.
+
 ## 4. Branches and PRs
 - Never push to `main`. Branch name: `agent/<task-id>-<short-name>` (e.g. `agent/T05-flash-api`).
 - One PR per task. PR description: what changed, how it was tested, open risks.

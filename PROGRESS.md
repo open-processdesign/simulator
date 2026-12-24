@@ -1917,3 +1917,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Next / blockers: Pure water and methane only, 273.15 to 293.15 K, no plugging prediction.
 
 ## 2026-12-24 · T299 · ChatGPT · Packing geometry and Stichlmair coefficients
+- Five sourced random packing records, SI geometry, geometric factor and three friction constants. Both catalog tests passed.
+- Next / blockers: T212 connects the records. Vendor geometry and critical wetting tension require independent confirmation.

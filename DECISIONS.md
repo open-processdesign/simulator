@@ -893,3 +893,5 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **T191 · 2026-12-24** Use the low-pressure virial form with explicit pure and cross parameters. Reject missing pairs.
 
 **T195 · 2026-12-24** Interpolate log pressure against reciprocal temperature between measured three-phase points, never extrapolate.
+
+**T299 · 2026-12-24** Keep geometric factors separate from empirical pressure-drop factors.

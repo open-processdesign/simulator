@@ -944,3 +944,8 @@ def methane_hydrate_json(request_json: str) -> str:
     from .hydrate import methane_water
 
     return json.dumps(methane_water(**json.loads(request_json)), allow_nan=False)
+
+def packings_json() -> str:
+    from .packing_data import packings
+
+    return json.dumps(packings(), allow_nan=False)

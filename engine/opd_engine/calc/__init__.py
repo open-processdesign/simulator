@@ -32,6 +32,11 @@ TOOLS: dict[str, str] = {  # name: "module:function"
     "methane_hydrate": "methane_hydrate:methane_hydrate",
     "batch_rectifier": "batch_rectifier:batch_rectifier",
     "batch_cycle": "batch_rectifier:batch_cycle",
+    "relief_flow": "relief:relief_flow",
+    "relief_rating": "relief:relief_rating",
+    "rupture_disk": "relief:rupture_disk",
+    "flare_header": "relief:flare_header",
+    "blowdown": "blowdown:blowdown",
 }
 
 

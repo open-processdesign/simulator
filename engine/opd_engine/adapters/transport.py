@@ -4,7 +4,9 @@
 reads the same values. The pure values stay those of the correlations in use; what changes is mixing and pressure:
 
 Gas viscosity
-    Low pressure: the mixing rule of `thermo` (Brokaw); one component alone keeps its own value. Under pressure the
+    Low pressure: Brokaw, NASA TN D-4496 (1968); one component alone keeps its own value. `thermo` hands that equation the
+    molecular diameters in place of the polar parameters δ = 1940 μ²/(Vb Tb) (debye, cm³/mol, K), which made mixtures of
+    nitrogen and carbon dioxide 4 % too viscous and of hydrogen and carbon dioxide 12 % (T1324). Under pressure the
     residual viscosity of Jossi, Stiel and Thodos, AIChE J. 8 (1962) 59, is added:
     [(μ − μ°) ξ + 1]^(1/4) = 1.0230 + 0.23364 ρr + 0.58533 ρr² − 0.40758 ρr³ + 0.093324 ρr⁴, μ in 1e-7 Pa s,
     ξ = Tc^(1/6) M^(−1/2) Pc^(−2/3) with K, g/mol and atm. For 0.1 < ρr < 3, non-polar gases; below, in
@@ -42,6 +44,7 @@ from functools import lru_cache
 from typing import Any
 
 from chemicals.thermal_conductivity import DIPPR9G, Filippov, Lindsay_Bromley, Stiel_Thodos_dense
+from chemicals.viscosity import Brokaw
 from chemicals.volume import COSTALD_compressed
 
 from .group_models import groups
@@ -85,9 +88,10 @@ def gas_volume(T: float, P: float, Tcs: list[float], Pcs: list[float], omegas: l
 class _Model:
     def __init__(self, base: Any, constants: Any, props: Any) -> None:
         self.base, self.c, self.props = base, constants, props
+        self.polarity: dict[int, tuple[float, float]] = {}
 
     def __getattr__(self, name: str) -> Any:
-        if name.startswith("__") or name in ("base", "c", "props"):  # copies ask before the fields exist
+        if name.startswith("__") or name in ("base", "c", "props", "polarity"):  # copies ask before the fields exist
             raise AttributeError(name)
         return getattr(self.base, name)
 
@@ -112,10 +116,25 @@ class _Model:
 
 class GasViscosity(_Model):
     def value(self, T: float, P: float, zs: list[float], ws: list[float], present: list[int]) -> Any:
-        low = (self.props.ViscosityGases[present[0]].T_dependent_property(T) if len(present) == 1
-               else self.base.mixture_property(T, 101325.0, zs, ws))
+        mus = [self.props.ViscosityGases[i].T_dependent_property(T) for i in present]
+        if len(present) == 1:
+            low = mus[0]
+        elif all(mus):
+            deltas, energies = zip(*(self._polarity(i) for i in present))
+            low = float(Brokaw(T, [zs[i] for i in present], mus, [self.c.MWs[i] for i in present], list(deltas), list(energies)))
+        else:
+            low = self.base.mixture_property(T, 101325.0, zs, ws)
         rho_r, M, Tc, Pc, *_ = self._dense(T, P, zs)
         return low + jossi(min(rho_r, 3.0), M, Tc, Pc) if low else low
+
+    def _polarity(self, i: int) -> tuple[float, float]:
+        """δ and ε/k = 1.15 (1 + 0.85 δ²) Tb of Brokaw; the energy matters only beside a polar component (δ > 0.1)."""
+        if i not in self.polarity:
+            Tb, dipole = self.c.Tbs[i] or 0.7 * self.c.Tcs[i], self.c.dipoles[i] or 0.0
+            volume = self.props.VolumeLiquids[i].T_dependent_property(Tb) if dipole else None
+            delta = 1940.0 * dipole**2 / (volume * 1e6 * Tb) if volume else 0.0
+            self.polarity[i] = delta, 1.15 * (1 + 0.85 * delta**2) * Tb
+        return self.polarity[i]
 
 
 class GasConductivity(_Model):

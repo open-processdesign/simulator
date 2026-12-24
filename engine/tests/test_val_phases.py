@@ -392,7 +392,7 @@ def test_bubble_point_when_thermo_cannot_flash_near_it(monkeypatch, failing):
 
     def unstable(**spec):
         T = spec["T"]
-        if (abs(T - edge) < 1e-4) if failing == "close to the edge" else (370 < T < 400 and not refused):
+        if (abs(T - edge) < 1e-4) if failing == "close to the edge" else (abs(T - edge) < 5 and not refused):
             refused.append(T)
             raise PhaseCountReducedError("one phase")
         return flash(**spec)

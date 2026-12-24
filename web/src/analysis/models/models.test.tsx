@@ -30,7 +30,7 @@ it("has both languages for every text of the calculators", () => {
   const walk = (pairs: Pairs, path: string) => {
     for (const [key, v] of Object.entries(pairs)) {
       if (Array.isArray(v)) {
-        const pairs = (Array.isArray(v[0]) ? v : [v]) as Pair[];
+        const pairs = (v.length === 0 || Array.isArray(v[0]) ? v : [v]) as Pair[];
         if (pairs.some((pair) => pair.length !== 2 || pair.some((text) => !text.trim()))) empty.push(path + key);
       }
       else walk(v, `${path}${key}.`);

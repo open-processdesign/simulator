@@ -18,7 +18,8 @@ export function inputOptions(doc: Flowsheet): StudyOption[] {
 }
 
 const PLANT: [string, string, string][] = [["utilities", "annual_cost", "USD"], ["utilities", "annual_co2", "kg"],
-  ["equipment", "purchase_cost", "USD"], ["equipment", "total_module_cost", "USD"], ["equipment", "grassroots_cost", "USD"]];
+  ["equipment", "purchase_cost", "USD"], ["equipment", "total_module_cost", "USD"], ["equipment", "grassroots_cost", "USD"],
+  ["economics", "annualised_cost", "USD"]];
 
 /** Results of the last run, study formulas and plant totals. */
 export function outputOptions(doc: Flowsheet, results: RunResults | null): StudyOption[] {

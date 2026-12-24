@@ -633,7 +633,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T423 | Integrate detailed Bell-Delaware geometry and pressure losses with flowsheet rating. | T208 | done (Claude, 2026-12-24) |
 | T424 | Implement fixed-bundle air-cooler off-design rating rather than required-area sizing only. | T210 | done (Claude, 2026-12-24) |
 | T425 | Extend kettle reboiler thermal sizing and geometry-based rating. | T115E, T118 | done (Claude, 2026-12-24) |
-| T426 | Couple thermosiphon circulation hydraulics and thermal duty. | T115E | done (Claude, 2026-12-24) |
+| T426 | Couple thermosiphon circulation hydraulics and thermal duty. | T115E | done (Claude, 2026-12-24); no published circulation case was found, so the circulation rate rests on the balance tests only |
 | T427 | Audit forced-circulation reboiler rating; add validated mode if absent. | T115E | done (Claude, 2026-12-24) |
 | T428 | Expand validated film-condensation heat transfer and pressure-loss correlations. | T22, T208 | done (Claude, 2026-12-24) |
 | T429 | Expand validated flow-boiling heat transfer and pressure-loss correlations. | T22, T208 | done (Claude, 2026-12-24) |
@@ -645,23 +645,23 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T433 | Expose and use particle-size distributions in flowsheet solids models. | T159B2 | todo (extend; audit existing implementation) |
+| T433 | Expose and use particle-size distributions in flowsheet solids models. | T159B2 | done (Claude, 2026-12-24) |
 | T434 | Complete and validate solid recycle under the existing task, including limitations beyond fixed split. | T159B2; PR #273 | linked (existing task; do not duplicate) |
-| T435 | Integrate crystallizer material and energy balances and PSD into flowsheet. | T159B2 | todo (extend; audit existing implementation) |
-| T436 | Implement rotary dryer design/rating with solids moisture and heat balance. | T159B | todo |
-| T437 | Implement continuous solids dryer with gas/solids balances. | T159B | todo |
-| T438 | Integrate batch drying results and solids inventory with flowsheet. | T159B2 | todo (extend; audit existing implementation) |
-| T439 | Integrate cyclone separation and pressure drop with flowsheet and PSD. | T159B2 | todo (extend; audit existing implementation) |
-| T440 | Implement hydrocyclone grade-efficiency and pressure-loss model. | T159B2 | todo |
-| T441 | Implement centrifuge solids separation and energy/throughput model. | T159B2 | todo |
-| T442 | Implement baghouse filtration efficiency and pressure drop. | T159B2 | todo |
-| T443 | Implement electrostatic precipitator collection efficiency with justified model. | T159B2 | todo |
-| T444 | Implement crusher size reduction and power requirement. | T159B2 | todo |
-| T445 | Implement grinder product PSD and energy demand. | T159B2 | todo |
-| T446 | Implement screening/classification with size-dependent split. | T159B2 | todo |
-| T447 | Implement sedimentation/thickener solids and liquid balances. | T159B2 | todo |
-| T448 | Implement solids washing with liquid/solute recovery balances. | T159B2 | todo |
-| T449 | Couple filter geometry, cake resistance and duty/time/throughput to the existing filter unit. | T159B2 | todo (extend; audit existing implementation) |
+| T435 | Integrate crystallizer material and energy balances and PSD into flowsheet. | T159B2 | done (Claude, 2026-12-24) |
+| T436 | Implement rotary dryer design/rating with solids moisture and heat balance. | T159B | done (Claude, 2026-12-24) |
+| T437 | Implement continuous solids dryer with gas/solids balances. | T159B | done (Claude, 2026-12-24) |
+| T438 | Integrate batch drying results and solids inventory with flowsheet. | T159B2 | done (Claude, 2026-12-24) |
+| T439 | Integrate cyclone separation and pressure drop with flowsheet and PSD. | T159B2 | done (Claude, 2026-12-24) |
+| T440 | Implement hydrocyclone grade-efficiency and pressure-loss model. | T159B2 | done (Claude, 2026-12-24) |
+| T441 | Implement centrifuge solids separation and energy/throughput model. | T159B2 | done (Claude, 2026-12-24) |
+| T442 | Implement baghouse filtration efficiency and pressure drop. | T159B2 | done (Claude, 2026-12-24) |
+| T443 | Implement electrostatic precipitator collection efficiency with justified model. | T159B2 | done (Claude, 2026-12-24) |
+| T444 | Implement crusher size reduction and power requirement. | T159B2 | done (Claude, 2026-12-24) |
+| T445 | Implement grinder product PSD and energy demand. | T159B2 | done (Claude, 2026-12-24) |
+| T446 | Implement screening/classification with size-dependent split. | T159B2 | done (Claude, 2026-12-24) |
+| T447 | Implement sedimentation/thickener solids and liquid balances. | T159B2 | done (Claude, 2026-12-24) |
+| T448 | Implement solids washing with liquid/solute recovery balances. | T159B2 | done (Claude, 2026-12-24) |
+| T449 | Couple filter geometry, cake resistance and duty/time/throughput to the existing filter unit. | T159B2 | done (Claude, 2026-12-24) |
 
 ### Membranes and adsorption (P3)
 
@@ -679,7 +679,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | ID | Scope | Related work | Status |
 |---|---|---|---|
 | T456 | Extend simultaneous pressure-flow network from liquid to compressible gas. | T205 | done (Claude, 2026-12-24) |
-| T457 | Extend pressure-flow network to validated two-phase flow. | T204, T205 | done (Claude, 2026-12-24) |
+| T457 | Extend pressure-flow network to validated two-phase flow. | T204, T205 | done (Claude, 2026-12-24); checked against exact limits and balances, no published two-phase network with complete data was found |
 | T458 | Audit reverse-flow handling and verify signed pressure losses and mass balances. | T205 | done (Claude, 2026-12-24) |
 | T459 | Model time-dependent pipe flow with inventories and independently checked transients. | T205 | done (Claude, 2026-12-24) |
 | T460 | Integrate pressure/flow network nodes as flowsheet units with consistent pressure specs. | T205 | done (Claude, 2026-12-24) |
@@ -739,14 +739,14 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T502 | Expand independently sourced equipment purchase-cost correlations and range coverage. | T154, T307 | todo (data) |
-| T503 | Expand material correction factors with documented bases and limits. | T154, T307 | todo (data) |
-| T504 | Expand pressure correction factors with documented bases and limits. | T154, T307 | todo (data) |
-| T505 | Extend installed-cost factors by equipment class and size; distinguish purchase and installed estimates. | T154 | todo (extend; audit existing implementation) |
-| T506 | Extend preliminary piping and instrumentation cost estimates. | T154, T281–T283 | todo (extend; audit existing implementation) |
-| T507 | Expand operating and maintenance cost scenarios, with user-supplied sourced assumptions. | T241, T245 | todo (extend; audit existing implementation) |
-| T508 | Apply uncertainty propagation to project capital cost and economics. | T159I1, T241 | todo (extend; audit existing implementation) |
-| T509 | Couple equipment sizing/rating with economic constrained optimization. | T155, T294 | todo (extend; audit existing implementation) |
+| T502 | Expand independently sourced equipment purchase-cost correlations and range coverage. | T154, T307 | done (Claude, 2026-12-24) |
+| T503 | Expand material correction factors with documented bases and limits. | T154, T307 | done (Claude, 2026-12-24) |
+| T504 | Expand pressure correction factors with documented bases and limits. | T154, T307 | done (Claude, 2026-12-24) |
+| T505 | Extend installed-cost factors by equipment class and size; distinguish purchase and installed estimates. | T154 | done (Claude, 2026-12-24) |
+| T506 | Extend preliminary piping and instrumentation cost estimates. | T154, T281–T283 | done (Claude, 2026-12-24) |
+| T507 | Expand operating and maintenance cost scenarios, with user-supplied sourced assumptions. | T241, T245 | done (Claude, 2026-12-24) |
+| T508 | Apply uncertainty propagation to project capital cost and economics. | T159I1, T241 | done (Claude, 2026-12-24) |
+| T509 | Couple equipment sizing/rating with economic constrained optimization. | T155, T294 | done (Claude, 2026-12-24) |
 
 ### Solver and numerical methods (P0)
 

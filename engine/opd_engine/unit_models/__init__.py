@@ -19,6 +19,7 @@ from typing import Any
 from ..calc.core import Problem
 
 WARNINGS = "__warnings__"  # the key of the reference adapter
+SOLIDS = "__solids__"
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,8 @@ class UnitModel:
     optional_ports: tuple[str, ...] = ()
     verify: str = ""  # "module:function" of (u, ins, outs) that returns further [(code, params)]
     reaction: bool = False  # components are made and consumed
+    solids: bool = False  # takes and returns the solids of its streams: solve(…, solids) and `results[SOLIDS]` by port
+    creates_solids: bool = False  # components turn into solids: no formation enthalpies, so no energy check
     steam: bool = False  # works with IAPWS-IF97, which has only water
 
 
@@ -69,6 +72,8 @@ ONE_THERMAL = (("temperature", "duty"), True)
 _DECAY = {"time_on_stream": Spec("s", low=0.0), "decay_rate": Spec("1/s", low=0.0), "decay_order": Spec("1", 1.0, 0.0, 5.0)}
 _KINETICS = {"other_options": ("reactions", "phase"), "verify": "beds:verify", "reaction": True}
 _GAS_LIQUID = (("gas_in", "liquid_in"), ("vapor", "liquid"))
+_DRYING = {"outlet_moisture": positive("1", required=True), "film_coefficient": positive("W/m2/K", required=True), "critical_moisture": positive("1", required=True), "equilibrium_moisture": Spec("1", 0.0, 0.0),
+           "solids_loading": positive("kg/m2", required=True), "solid_temperature": positive("K"), "dryer_heat_loss": Spec("W", 0.0, 0.0)}
 _LINES = tuple(f"out{k}" for k in range(1, 4))
 _SIDES = ("hot_1", "hot_2", "hot_3", "cold_1", "cold_2", "cold_3")
 _COLUMN_SPECS = {
@@ -145,7 +150,69 @@ MODELS: dict[str, UnitModel] = {
         ("in", "in2", "in3"), ("top", "bottom"), "stage_columns:reactive_column",
         {**_COLUMN_SPECS, **{name: positive("1", high=200, required=True, whole=True) for name in ("first_reactive_stage", "last_reactive_stage")},
          "stage_holdup": positive("m3", required=True), "catalyst_density": positive("kg/m3")}, other_options=("reactions", "phase"), reaction=True, **_COLUMN),
+    "gas_cyclone": UnitModel(
+        ("in",), ("gas", "dust"), "dust:gas_cyclone",
+        {"inlet_velocity": positive("m/s", 18.0, 60.0), "cyclone_diameter": positive("m"), "count": positive("1", 1, 1000, whole=True), "turns": positive("1", 6.0, 20.0)},
+        ((("inlet_velocity", "cyclone_diameter"), False),), solids=True),
+    "bag_filter": UnitModel(
+        ("in",), ("gas", "dust"), "dust:bag_filter",
+        {"cloth_velocity": positive("m/s"), "cloth_area": positive("m2"), "fabric_drag": positive("Pa*s/m"), "pulse_pressure": positive("Pa"), "dust_cake_resistance": Spec("1/s", low=0.0, required=True),
+         "cleaning_interval": positive("s", required=True), "housing_drop": Spec("Pa", 0.0, 0.0), "dust_efficiency": share(required=True)},
+        ((("cloth_velocity", "cloth_area"), True), (("fabric_drag", "pulse_pressure"), True)), solids=True),
+    "electrostatic_precipitator": UnitModel(
+        ("in",), ("gas", "dust"), "dust:electrostatic_precipitator",
+        {"dust_efficiency": share(high=0.999999), "collecting_area": positive("m2"), "migration_velocity": positive("m/s", high=2.0), "pressure_drop": Spec("Pa", low=0.0)},
+        ((("dust_efficiency", "collecting_area"), True),), tables=("migration",), solids=True),
+    "hydrocyclone": UnitModel(
+        ("in",), ("overflow", "underflow"), "slurry:hydrocyclone",
+        {**{n: positive("m", required=True) for n in ("cyclone_diameter", "feed_opening", "overflow_opening", "underflow_opening", "vortex_height")}, "count": positive("1", 1, 1000, whole=True), "cut_factor": positive("1", 1.0, 10.0)},
+        solids=True),
+    "sedimenting_centrifuge": UnitModel(
+        ("in",), ("centrate", "cake"), "slurry:sedimenting_centrifuge",
+        {"rotation_speed": positive("1/s", required=True), "inner_radius": positive("m", required=True), "outer_radius": positive("m", required=True), "bowl_length": positive("m"), "discs": positive("1", high=1000, whole=True),
+         "disc_angle": positive("rad", high=1.5), "cake_liquid_ratio": Spec("1", low=0.0, required=True), "count": positive("1", 1, 1000, whole=True)},
+        options={"bowl": ("tubular", "disc")}, solids=True),
+    "thickener": UnitModel(
+        ("in",), ("overflow", "underflow"), "slurry:thickener",
+        {"underflow_concentration": positive("kg/m3", required=True), "thickener_diameter": positive("m"), "area_factor": Spec("1", 1.0, 1.0, 5.0)}, tables=("settling",), solids=True),
+    "washing_thickeners": UnitModel(
+        ("in", "wash_in"), ("overflow", "underflow"), "slurry:washing_thickeners",
+        {"wash_stages": positive("1", 3, 50, whole=True), "underflow_liquid_ratio": positive("1", required=True)}, solids=True),
+    "crusher": UnitModel(
+        ("in",), ("out",), "size:crusher",
+        {"product_size": positive("m", required=True), "size_slope": positive("1", 0.5, 5.0), "work_index": positive("J/kg"), "rittinger_constant": positive("J*m/kg"), "kick_constant": positive("J/kg")},
+        options={"law": ("bond", "rittinger", "kick")}, solids=True),
+    "ball_mill": UnitModel(
+        ("in",), ("out",), "size:ball_mill",
+        {"residence_time": positive("s"), "mill_holdup": positive("kg"), "work_index": positive("J/kg", required=True), "mill_power": Spec("W", low=0.0), "mill_tanks": positive("1", 3, 20, whole=True), "breakage_rate": positive("1/s", 0.71 / 60),
+         "breakage_exponent": positive("1", 1.13, 5.0), "breakage_peak_size": positive("m", 2.11e-3), "breakage_fall": positive("1", 2.90, 10.0), "fines_share": share(0.76), "fines_exponent": positive("1", 1.02, 5.0),
+         "coarse_exponent": positive("1", 5.80, 20.0)},
+        ((("residence_time", "mill_holdup"), True),), solids=True),
+    "screen": UnitModel(
+        ("in",), ("oversize", "undersize"), "size:screen",
+        {"screen_opening": positive("m"), "wire_diameter": positive("m"), "chances": positive("1", 50.0, 1e5), "screen_cut": positive("m"), "screen_sharpness": positive("1", 3.0, 50.0), "liquid_to_oversize": share()},
+        options={"screen_model": ("opening", "cut_size", "table")}, tables=("partition",), solids=True),
+    "solution_crystallizer": UnitModel(
+        ("in",), ("vapor", "slurry"), "crystals:solution_crystallizer",
+        {"temperature": positive("K", required=True), "pressure": positive("Pa"), "evaporated_share": share(0.0, high=0.99), "hydrate_ratio": Spec("1", 1.0, 1.0, 10.0), "growth_rate": positive("m/s", required=True),
+         "residence_time": positive("s", required=True), "crystal_density": positive("kg/m3", required=True), "crystal_heat_capacity": positive("J/kg/K"), "crystallisation_heat": Spec("J/kg")},
+        components=("solute", "crystal_solvent"), tables=("solubility",), optional_ports=("vapor",), solids=True, creates_solids=True),
+    "rotary_dryer": UnitModel(
+        ("in", "gas_in"), ("gas", "solid"), "drying:rotary_dryer",
+        {"outlet_moisture": Spec("1", low=0.0), "dryer_length": positive("m"), "gas_mass_velocity": positive("kg/m2/s"), "dryer_diameter": positive("m"), "solid_temperature": positive("K"), "dryer_heat_loss": Spec("W", 0.0, 0.0),
+         "solids_fill": positive("1", high=0.5), "bulk_density": positive("kg/m3")},
+        ((("outlet_moisture", "dryer_length"), True), (("gas_mass_velocity", "dryer_diameter"), True)), components=("moisture",), solids=True),
+    "tunnel_dryer": UnitModel(
+        ("in", "gas_in"), ("gas", "solid"), "drying:tunnel_dryer", _DRYING,
+        options={"gas_direction": ("counter", "along")}, components=("moisture",), solids=True),
+    "batch_dryer": UnitModel(
+        ("in", "gas_in"), ("gas", "solid"), "drying:batch_dryer", {**_DRYING, "batch_mass": positive("kg", required=True), "turnaround_time": Spec("s", 0.0, 0.0)},
+        components=("moisture",), solids=True),
 }
+
+
+def handles_solids(kind: str) -> bool:
+    return kind in MODELS and MODELS[kind].solids
 
 
 def spec_units(kind: str) -> dict[str, set[str]]:
@@ -202,11 +269,11 @@ def check(u: Any, ins: dict[str, str], outs: dict[str, str], component_ids: list
     return issues
 
 
-def solve(u: Any, inlets: dict[str, Any], outs: dict[str, str], th: Any, fs: Any) -> tuple[dict[str, Any], dict[str, Any]]:
+def solve(u: Any, inlets: dict[str, Any], outs: dict[str, str], th: Any, fs: Any, solids: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     from ..adapters.reference import _error, _InputError
 
     module, function = MODELS[u.type].solve.split(":")
     try:
-        return getattr(import_module(f".{module}", __package__), function)(u, settings(u), inlets, outs, th, fs)
+        return getattr(import_module(f".{module}", __package__), function)(u, settings(u), inlets, outs, th, fs, *([solids or {}] if MODELS[u.type].solids else []))
     except Problem as exc:
         raise _InputError(_error(exc.code, "unit", u.id, **{"target": u.id, **exc.params})) from exc

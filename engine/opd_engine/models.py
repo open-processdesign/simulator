@@ -34,6 +34,8 @@ UnitType = Literal[
     "fired_heater", "multistream_exchanger", "multi_effect_evaporator",
     "packed_bed_reactor", "fluidised_bed_reactor", "trickle_bed_reactor", "gas_liquid_reactor",
     "rated_pump", "rated_compressor", "rated_valve", "line_manifold", "stage_column", "reactive_column",
+    "gas_cyclone", "bag_filter", "electrostatic_precipitator", "hydrocyclone", "sedimenting_centrifuge", "thickener", "washing_thickeners",
+    "crusher", "ball_mill", "screen", "solution_crystallizer", "rotary_dryer", "tunnel_dryer", "batch_dryer",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]
 

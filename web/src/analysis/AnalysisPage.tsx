@@ -73,7 +73,7 @@ import { MODELS } from "./models";
 const OWN = [
   { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, quality_lines: QualityLines, residue: ResidueCurves, liquid: LiquidLiquid, solid_liquid: SolidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, gerg: NaturalGas, prsv: PrsvTool, assay: AssayTool, diffusion: DiffusionTool, film: FilmCoefficients } },
   { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, tray_equations: TrayEquations, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, pipeline: PipeLine, pump: PumpCurve, network: PipeNetwork, economic_pipe: EconomicDiameter, plate: PlateExchanger, cooling_tower: CoolingTower, vessel: PressureVessel, shell_tube: ShellTube, vacuum: VacuumTool, tags: TagTool, material_schedule: MaterialSchedule, compressor_map: CompressorMap } },
-  { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
+  { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone, ...MODELS.solids } },
   { key: "reactors", tools: { kinetic_fit: KineticFit, packed_bed: PackedBed, fluidised_bed: FluidisedBed, trickle_bed: TrickleBed, reactive_distillation: ReactiveDistillation, catalyst_life: CatalystLife, agitator: Agitator } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },

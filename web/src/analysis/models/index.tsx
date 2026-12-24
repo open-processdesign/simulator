@@ -2,6 +2,8 @@ import { DOUBLE_PIPE, PHASE_CHANGE, REBOILER } from "./heat";
 import { POLYMER_SOLUTION } from "./equilibrium";
 import { NETWORK_FIT, POLYMERIZATION } from "./reactors";
 import { FLOW_METER, PIPE_TRANSIENT, PRESSURE_NETWORK, STEAM_EJECTOR } from "./hydraulics";
+import { FILTER_CYCLE } from "./solids";
+import { ECONOMIC_RISK, EQUIPMENT_PRICE, OPERATING_COST } from "./economics";
 import { ModelTool } from "./ModelTool";
 import type { ModelDef } from "./types";
 
@@ -12,6 +14,8 @@ export const DEFINITIONS: Record<string, ModelDef[]> = {
   mixture: [POLYMER_SOLUTION],
   equipment: [DOUBLE_PIPE, PHASE_CHANGE, REBOILER, PRESSURE_NETWORK, PIPE_TRANSIENT, FLOW_METER, STEAM_EJECTOR],
   reactors: [NETWORK_FIT, POLYMERIZATION],
+  solids: [FILTER_CYCLE],
+  costs: [EQUIPMENT_PRICE, OPERATING_COST, ECONOMIC_RISK],
 };
 export const MODELS: Record<string, Record<string, () => React.JSX.Element>> = Object.fromEntries(
   Object.entries(DEFINITIONS).map(([group, defs]) => [group, Object.fromEntries(defs.map((def) => [def.tool, tool(def)]))]),

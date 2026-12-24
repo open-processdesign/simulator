@@ -25,6 +25,10 @@ TOOLS: dict[str, str] = {  # name: "module:function"
     "pipe_transient": "pipe_transient:pipe_transient",
     "flow_meter": "flow_meter:flow_meter",
     "steam_ejector": "steam_ejector:steam_ejector",
+    "filter_cycle": "filter_cycle:filter_cycle",
+    "equipment_price": "equipment_price:equipment_price",
+    "operating_cost": "operating_cost:operating_cost",
+    "economic_risk": "economic_risk:economic_risk",
 }
 
 

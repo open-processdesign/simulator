@@ -16,7 +16,8 @@ pressure basis. Flow outside the listed range has no estimate.
 With a `target_date` different from the base period, pass an `index` dict
 with `name`, `base`, and `target`. The values refer to the base and target
 period respectively, on the same scale. The estimate is multiplied by
-target/base. No index values are distributed.
+target/base. The packed tower absorber (T502) costs 115 USD per ft² of tower surface, third
+quarter 1991, without packing. No index values are distributed.
 """
 
 import math
@@ -93,7 +94,7 @@ def cost_correlations(request: dict) -> dict:
         if band:
             row["base_cost"] = [base * factor for factor in band]
         if period == row["base_date"] or (
-            row["base_date"] != "1993-Q2" and period == parse_period(row["base_date"])
+            "Q" not in row["base_date"] and period == parse_period(row["base_date"])
         ):
             row["target_cost"] = row["base_cost"]
             continue

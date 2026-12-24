@@ -115,7 +115,9 @@ def reactive_column(holdup=0.01, reaction=ESTERIFICATION, **specs):
         "stage_holdup": q(holdup, "m3"), **specs})
 
 
-EXAMPLES = {"stage_column": stage_column, "reactive_column": reactive_column, "rated_pump": rated_pump, "rated_compressor": rated_compressor, "rated_valve": rated_valve, "line_manifold": manifold, "fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
+from test_solids_units import EXAMPLES as SOLIDS_EXAMPLES  # noqa: E402
+
+EXAMPLES = {**SOLIDS_EXAMPLES, "stage_column": stage_column, "reactive_column": reactive_column, "rated_pump": rated_pump, "rated_compressor": rated_compressor, "rated_valve": rated_valve, "line_manifold": manifold, "fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
             "trickle_bed_reactor": trickle, "gas_liquid_reactor": gas_liquid}
 
 

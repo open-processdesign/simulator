@@ -931,6 +931,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The numbers are checked by balances and by comparing a run with its reopened file, not by stored values: exact results belong to the engine tests.
 - The engine tests run on all cores in CI (`pytest-xdist`), because two sessions wait for them.
 
+**D473 · 2026-12-24 · What to look at stands under the message, written in advance (T318)**
+The engine answers with ids of checks and findings (`assistant.py`); the texts are in the locales, so nothing is written by a language model and nothing leaves the browser. Under an error the list is open, under a warning it is closed. A message without a known check shows nothing extra: a general advice such as "check your input" would only teach people to skip the list. In "Calculation steps" one sentence under a number says what its sign or size means. An empty flowsheet now answers `no_components` / `no_units` when it is run; before, Run on a new document stopped with a Python traceback. The check is made when it is run and not in `validate`, because an empty document is not wrong while it is being drawn.
+
 **D402 · 2026-12-24 · Margules, van Laar and regular solutions as property methods (T334, T335, T337).** The models of the thermodynamics course were missing. They join the flowsheet, the diagrams, the regression and the model comparison like NRTL. — accepted
 - Margules (two constants) and van Laar hold for two components only; a third component is an error, not a guess. Extensions to several components need ternary constants that nobody has.
 - Without entered constants both are fitted to ln γ of the pair's ChemSep table, else to UNIFAC, and marked "estimated". One entered constant alone is not combined with an estimate.

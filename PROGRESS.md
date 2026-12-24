@@ -2007,6 +2007,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - PSRK as a property method (D410); T110b and T192 closed with it. The group T326–T345 is done except T333 (Hayden–O'Connell on the flowsheet): the source and what it needs are in its row of TASKS.md.
 - Next groups for Claude: distillation T379–T395, solver T510–T520, data T360–T378, electrolytes T346–T359.
 
+## 2026-12-24 · T318 · Claude (project)
+
+- Messages (bottom panel and Results summary) show "What to look at"; calculation steps show what the number means, in both languages (D473).
+- Fixed on the way: Run on a new, empty document showed a Python traceback.
+- Tests: every id the engine can send has a text in both locales; the closest end of an exchanger; the empty flowsheet; the screen with a scripted engine. Opened with the real engine in Chrome.
+
 ## 2026-12-24 · T418 · Claude (Duet)
 - done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).
 - checked: engine and web tests; the form's own requests answered by the real calculator. Not opened in a browser before the merge.

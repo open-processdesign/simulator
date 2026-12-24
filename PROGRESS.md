@@ -2215,3 +2215,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found: the engine used entered property equations but could not fit one; only binary VLE and kinetics had a fit.
 - done: `property_fit` on the Analysis page: ten equations, three kinds of weights, standard errors, intervals, band of the curve, checks for outliers and for a wrong shape.
 - open: the constants are copied to *Property data* by hand; a button would save that.
+
+## 2026-12-24 · T372, T373 · Claude (Duet, thread D, interim shift)
+- found by an audit of the component index: liquid heat capacities 30 to 60 % too low for liquids without C and H together, phenol 4 times and phenanthrene 800 times too high, gas values of metal halides 2 to 4 times too high; Tc of phenanthrene 0.869 K, wrong Tc of diphenylamine and maleic acid; four boiling points measured in vacuum.
+- done: corrected in one place, lists rebuilt with `build_correlation_methods.py`.
+- open: T1273, constants for which the tables disagree.

@@ -609,6 +609,18 @@ Limits: one reaction of first order in a dilute reactant for the fluidised and t
 
 No measured molar-mass distribution was compared. There is no gel effect, so bulk results above about 20 % conversion are too low, and the tool says so. The propagation constants are from table 1 of D'hooge et al., Polymers 7 (2015) 1789 (CC BY). The benchmark report gives the sum of squares but not the constants; ours (5.93, 2.96, 2.05, 27.5 and 4.00 · 10⁻⁵ 1/s) are therefore only kept against changes. The intervals are linear approximations.
 
+## Heat capacities, critical and boiling points of the library (T372, T373; `engine/tests/test_correlations.py`)
+
+| Check | Reference | Before | Now |
+|---|---|---|---|
+| Liquid heat capacity at 25 °C of CCl₄, CS₂, C₂Cl₄, SiCl₄, HNO₃, SnCl₄, C₆F₆, C₇F₈, BCl₃ | CRC Handbook, standard thermodynamic properties | −24 to −57 % | within 18 % |
+| 33 liquids without both C and H that have measured curves, estimate against data | Zábranský, reference equations | −57 % (median) | 2 % (median) |
+| Ideal-gas heat capacity of SnCl₄, UF₆, GeCl₄ | CRC Handbook | +90 to +130 % | 1 % |
+| Boiling point from Peng–Robinson with the corrected critical points of phenanthrene, diphenylamine, maleic acid | measured boiling points | no liquid; −0 %; −20 % | 2.5 % |
+| Measured vapour pressure at four boiling points of the library | 1 atm | 1 to 3 % of it: they were measured in vacuum | 5 % |
+
+Not checked: the heat capacity of liquids for which only an estimate exists (about 900 of 1,347 components; *Property data* marks them).
+
 ## Property equations from data (T371; `engine/tests/test_calc_property_fit.py`)
 
 | Check | Reference | Tolerance |

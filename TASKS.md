@@ -291,7 +291,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T194 | Solid–liquid equilibria and solubility curves of molecular solids (salts are in T187). | T187, T311 | done (engine; 2026-12-24) |
 | T195 | Gas hydrate equilibrium boundary and validity limits. | – | todo (ChatGPT) |
 | T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | done (engine; 2026-12-24) |
-| T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | todo (ChatGPT) |
+| T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | done (engine; 2026-12-24; speciation with this model open) |
 | T198 | Binary diffusion coefficients with units and applicability ranges. Correlations only; measured data stay with T309. | T309 | done (Claude; D214) |
 | T199 | Compare property models on the same inputs with phase and duty differences. | T180, T181 | done (Claude) |
 
@@ -448,9 +448,9 @@ The maintainer put the model comparison before the Validation Center in his list
 | T305 | Tray geometries and hydraulic correlations. | – | todo (ChatGPT) |
 | T306 | Materials and mechanical property data by temperature. | – | todo (ChatGPT) |
 | T307 | Cost correlations, price indices and allowable ranges. | – | todo (ChatGPT) |
-| T308 | Emissions factors by region, year and system boundary. | – | todo (ChatGPT) |
+| T308 | Emissions factors by region, year and system boundary. | – | done (engine; 2026-12-24) |
 | T309 | Binary diffusion measurements and correlations. | – | todo (ChatGPT) |
-| T310 | Mass transfer coefficients and validity ranges. | – | todo (ChatGPT) |
+| T310 | Mass transfer coefficients and validity ranges. | – | done (engine; 2026-12-24) |
 | T311 | Solid solubility data by solvent and temperature. | – | todo (ChatGPT) |
 
 ### Validation, education and platform

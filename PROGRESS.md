@@ -1665,6 +1665,18 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: 12 passed in tests/test_solid_liquid.py.
 - Next / blockers: Claude review and any runtime integration. T191 still needs a verified Hayden-O'Connell implementation or the complete published equations.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T308 emission factors
+
+- Done: 125 attributed EPA and DESNZ factors with exact filters and SI conversion (`emission_factors.py`, D190).
+- Tests: `engine/tests/test_emission_factors.py` (15 passed). The entered values were compared with the source documents.
+- Next / blockers: runtime and screen. Upstream factors need a verified published table.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T310
+
+- Done: mass_transfer_correlations.py lists and evaluates seven Sherwood correlations with applicability warnings and comparison by geometry (D191).
+- Tests: engine/tests/test_mass_transfer_correlations.py (20 passed).
+- Next / blockers: runtime and screen. T195 still needs a verified single-source model with temperature and pressure limits and experimental validation.
+
 ## 2026-12-24 — Claude — T315C (electrolytes)
 
 - Done: three benchmark cases for electrolytes against the NIST tables of Hamer and Wu; `runs` in calculation cases (D246). They show in the Validation Center and in `opd benchmark`.
@@ -1710,6 +1722,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Done: `kinetics_library.py` searches published rate laws and returns the reaction in the form the reactors take (D196). `fouling.py` searches measured fouling resistances (D197). First records: four reversible esterifications of fatty acids with methanol, and six measurements with calcium carbonate scaling water.
 - Tests: `engine/tests/test_kinetics_library.py` and `engine/tests/test_fouling.py` (16 passed). The entered values were compared with the two papers.
 - Next / blockers: more reactions and more services from sources with an open licence, then runtime and screen. The three rows stay in progress until then.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T197
+
+- Done: aqueous electrolyte NRTL for fully dissociated single and mixed salts, with NaCl and KCl water-pair parameters from Chen and Evans (1986), Table 1 (D193).
+- Tests: 12 passed in `engine/tests/test_electrolyte_nrtl.py`. Gibbs–Duhem residuals meet the 2e-12 absolute tolerance in log water activity. NaCl agrees with the engine Pitzer model within 4% for mean activity and osmotic coefficients at six points from 0.1 to 4 mol/kg.
+- Next / blockers: runtime and screen. Coupling to chemical speciation needs an activity-model hook in the current Pitzer solver. Mixed-salt predictions need independent calibration.
 
 ## 2026-12-24 — Claude — T254, T255, T268, T269, T293 (interface)
 

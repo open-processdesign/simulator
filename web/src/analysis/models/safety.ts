@@ -83,7 +83,7 @@ export const FLARE_HEADER: ModelDef = {
       { name: "A", to: "Header", length: 30, diameter: 0.2, losses: 0.8 },
       { name: "B", to: "Header", length: 50, diameter: 0.2, losses: 0.8 },
     ] },
-    { key: "sources", named: true, columns: [{ key: "pipe", of: "pipes" }, { key: "mass_flow", kind: "mass_flow" }, { key: "molar_mass", kind: "molar_mass" }, { key: "temperature", kind: "temperature" }, { key: "heat_capacity_ratio", kind: "number" }, { key: "allowed", kind: "pressure", optional: true }], rows: [
+    { key: "sources", stacked: true, named: true, columns: [{ key: "pipe", of: "pipes" }, { key: "mass_flow", kind: "mass_flow" }, { key: "molar_mass", kind: "molar_mass" }, { key: "temperature", kind: "temperature" }, { key: "heat_capacity_ratio", kind: "number" }, { key: "allowed", kind: "pressure", optional: true }], rows: [
       { name: "PSV-1", pipe: "A", mass_flow: 5, molar_mass: 0.03, temperature: 350, heat_capacity_ratio: 1.25, allowed: 200000 },
       { name: "PSV-2", pipe: "B", mass_flow: 3, molar_mass: 0.044, temperature: 320, heat_capacity_ratio: 1.13, allowed: 200000 },
     ] },

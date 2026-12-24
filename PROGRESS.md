@@ -1921,3 +1921,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Next / blockers: T212 connects the records. Vendor geometry and critical wetting tension require independent confirmation.
 
 ## 2026-12-24 · T212 · ChatGPT · Select packing by catalog identifier
+- Added packing_id resolution in hydraulics and rate columns. 36 tests passed including manual equivalence and conflict handling.
+- Next / blockers: Critical wetting tension remains a material input. UI selector pending.

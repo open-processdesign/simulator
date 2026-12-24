@@ -1919,3 +1919,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T299 · ChatGPT · Packing geometry and Stichlmair coefficients
 - Five sourced random packing records, SI geometry, geometric factor and three friction constants. Both catalog tests passed.
 - Next / blockers: T212 connects the records. Vendor geometry and critical wetting tension require independent confirmation.
+
+## 2026-12-24 · T212 · ChatGPT · Select packing by catalog identifier

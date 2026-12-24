@@ -1,0 +1,163 @@
+{
+  "id": "oil-absorber-232psia",
+  "order": 171,
+  "group": "units",
+  "title": {"en": "Oil absorber of a gas plant, 20 trays at 232 psia", "tr": "Bir gaz tesisinin yağlı absorberi, 232 psia'da 20 tepsi"},
+  "source": {"kind": "experiment", "text": "Field test (Phillips Petroleum Company) as tabulated in a thesis on absorber design methods, Oklahoma State University", "url": "https://core.ac.uk/download/215199508.pdf"},
+  "note": {
+    "en": "One ideal stage for three real trays, the middle of the usual range for hydrocarbon absorbers. Propane and lighter components do not depend on this choice, the butanes do. The oil (molar mass 223) is calculated as n-hexadecane, the C5 and C7 fractions as n-pentane and n-heptane; Peng–Robinson with the binary parameters of the program, nothing fitted.",
+    "tr": "Üç gerçek tepsiye bir ideal kademe alındı; hidrokarbon absorberleri için olağan aralığın ortası. Propan ve daha hafifler bu seçimden etkilenmez, bütanlar etkilenir. Yağ (mol kütlesi 223) n-heksadekan, C5 ve C7 kesimleri n-pentan ve n-heptan olarak hesaplanır; Peng–Robinson, programın ikili parametreleriyle; hiçbir değer ayarlanmadı."
+  },
+  "kind": "flowsheet",
+  "checks": [
+    {
+      "label": {"en": "Nitrogen in the lean gas", "tr": "Yağsız gazda azot"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.n2",
+      "reference": 211.048,
+      "unit": "lbmol/h",
+      "tolerance": 0.05
+    },
+    {
+      "label": {"en": "Methane in the lean gas", "tr": "Yağsız gazda metan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.c1",
+      "reference": 971.475,
+      "unit": "lbmol/h",
+      "tolerance": 0.05
+    },
+    {
+      "label": {"en": "Ethane in the lean gas", "tr": "Yağsız gazda etan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.c2",
+      "reference": 81.152,
+      "unit": "lbmol/h",
+      "tolerance": 0.05
+    },
+    {
+      "label": {"en": "Propane in the lean gas", "tr": "Yağsız gazda propan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.c3",
+      "reference": 37.767,
+      "unit": "lbmol/h",
+      "tolerance": 0.05
+    },
+    {
+      "label": {"en": "Isobutane in the lean gas", "tr": "Yağsız gazda izobütan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.ic4",
+      "reference": 2.744,
+      "unit": "lbmol/h",
+      "tolerance": 0.05,
+      "gap": {
+        "en": "The heavy end of the lean gas depends on how the lumped fractions and the oil are represented; the source gives only a molar mass for the oil, and the lean oil already brings some of these components.",
+        "tr": "Yağsız gazın ağır ucu, toplu kesimlerin ve yağın nasıl temsil edildiğine bağlı. Kaynak yağ için yalnızca mol kütlesi veriyor; giren yağ da bu bileşenlerden bir miktar getiriyor."
+      }
+    },
+    {
+      "label": {"en": "n-Butane in the lean gas", "tr": "Yağsız gazda n-bütan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.nc4",
+      "reference": 2.091,
+      "unit": "lbmol/h",
+      "tolerance": 0.05,
+      "gap": {
+        "en": "The heavy end of the lean gas depends on how the lumped fractions and the oil are represented; the source gives only a molar mass for the oil, and the lean oil already brings some of these components.",
+        "tr": "Yağsız gazın ağır ucu, toplu kesimlerin ve yağın nasıl temsil edildiğine bağlı. Kaynak yağ için yalnızca mol kütlesi veriyor; giren yağ da bu bileşenlerden bir miktar getiriyor."
+      }
+    },
+    {
+      "label": {"en": "n-Pentane in the lean gas", "tr": "Yağsız gazda n-pentan"},
+      "path": "streams.OUT0.molar_flow",
+      "times": "streams.OUT0.mole_fractions.nc5",
+      "reference": 0.523,
+      "unit": "lbmol/h",
+      "tolerance": 0.05,
+      "gap": {
+        "en": "The heavy end of the lean gas depends on how the lumped fractions and the oil are represented; the source gives only a molar mass for the oil, and the lean oil already brings some of these components.",
+        "tr": "Yağsız gazın ağır ucu, toplu kesimlerin ve yağın nasıl temsil edildiğine bağlı. Kaynak yağ için yalnızca mol kütlesi veriyor; giren yağ da bu bileşenlerden bir miktar getiriyor."
+      }
+    },
+    {
+      "label": {"en": "Lean gas temperature", "tr": "Yağsız gaz sıcaklığı"},
+      "path": "streams.OUT0.temperature",
+      "reference": 72.0,
+      "unit": "degF",
+      "tolerance": 5.0
+    },
+    {
+      "label": {"en": "Rich oil temperature", "tr": "Zengin yağ sıcaklığı"},
+      "path": "streams.OUT1.temperature",
+      "reference": 80.0,
+      "unit": "degF",
+      "tolerance": 5.0
+    }
+  ],
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "oil-absorber-232psia",
+    "components": [
+      {"id": "n2", "name": "Nitrogen", "cas": "7727-37-9"},
+      {"id": "c1", "name": "Methane", "cas": "74-82-8"},
+      {"id": "c2", "name": "Ethane", "cas": "74-84-0"},
+      {"id": "c3", "name": "Propane", "cas": "74-98-6"},
+      {"id": "ic4", "name": "Isobutane", "cas": "75-28-5"},
+      {"id": "nc4", "name": "n-Butane", "cas": "106-97-8"},
+      {"id": "nc5", "name": "n-Pentane", "cas": "109-66-0"},
+      {"id": "c7", "name": "n-Heptane", "cas": "142-82-5"},
+      {"id": "c16", "name": "n-Hexadecane", "cas": "544-76-3"}
+    ],
+    "thermo": {"package": "PR"},
+    "units": [
+      {
+        "id": "U",
+        "type": "stage_column",
+        "specs": {
+          "number_of_stages": {"value": 7, "unit": "1"},
+          "feed_stage": {"value": 7, "unit": "1"},
+          "feed_stage_in2": {"value": 1, "unit": "1"}
+        },
+        "options": {}
+      },
+      {"id": "FEED0", "type": "feed"},
+      {"id": "FEED1", "type": "feed"},
+      {"id": "PROD0", "type": "product"},
+      {"id": "PROD1", "type": "product"}
+    ],
+    "streams": [
+      {
+        "id": "IN0",
+        "from": {"unit": "FEED0", "port": "out"},
+        "to": {"unit": "U", "port": "in"},
+        "state": {
+          "pressure": {"value": 1599584.0, "unit": "Pa"},
+          "molar_flow": {"value": 172.1884, "unit": "mol/s"},
+          "mole_fractions": {"n2": 0.1540002, "c1": 0.7211012, "c2": 0.0650001, "c3": 0.03750006, "ic4": 0.004498397, "nc4": 0.01039999, "nc5": 0.004699993, "c7": 0.002800019, "c16": 0.0},
+          "temperature": {"value": 291.4833, "unit": "K"}
+        }
+      },
+      {
+        "id": "IN1",
+        "from": {"unit": "FEED1", "port": "out"},
+        "to": {"unit": "U", "port": "in2"},
+        "state": {
+          "pressure": {"value": 1599584.0, "unit": "Pa"},
+          "molar_flow": {"value": 25.75397, "unit": "mol/s"},
+          "mole_fractions": {"n2": 0.0, "c1": 0.0, "c2": 0.0, "c3": 0.0, "ic4": 0.0, "nc4": 0.0001100783, "nc5": 0.002509785, "c7": 0.000869863, "c16": 0.9965103},
+          "temperature": {"value": 292.5944, "unit": "K"}
+        }
+      },
+      {
+        "id": "OUT0",
+        "from": {"unit": "U", "port": "top"},
+        "to": {"unit": "PROD0", "port": "in"}
+      },
+      {
+        "id": "OUT1",
+        "from": {"unit": "U", "port": "bottom"},
+        "to": {"unit": "PROD1", "port": "in"}
+      }
+    ]
+  }
+}

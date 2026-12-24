@@ -2188,3 +2188,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found and fixed (D507): controller moves entered the vessels as a slope, unlimited margins for very slow processes, coarse steps of the PID loop, rounded sensor dead times, meaningless overshoot of a value that returns.
 - also: results show "Orifice area" without the hint for an empty field.
 - checked on the site: relief orifice, relief valve with lines, bursting disc and letting down a vessel give the numbers of the engine here.
+
+## 2026-12-24 · T395, T526 to T528, T676 to T712, T718, T719, T731 to T733 · Claude (Duet, thread F)
+- done: five new cases in the Validation Center (two field tests of oil absorbers, a butane splitter with plant data, a CHEMCAD depropanizer, a decanter of an ethanol plant); measured heights of sheet packings; 184 of 215 planned column cases linked, the others have a reason.
+- new: a warning where the liquid on a stage would split into two (`liquid_stability.py`, D590); cases can be written in °F and lbmol/h.
+- open: T1290 (stages with two liquids), T1291 (wetted share of sheet packings), T1292 (duties of the shortcut column with a vapour distillate); T702 waits for T392 and T393, T713 to T717 for T389 to T393.
+- next / blockers: T521, T523 to T525, then the open rows of VAL-PH and VAL-TH.

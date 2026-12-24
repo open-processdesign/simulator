@@ -1891,6 +1891,18 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits: the tray equations carry a warning, because the ranges of the original papers are not confirmed; parameters of other salts cannot be entered for NRTL yet.
 - next: the screen of T318 after its engine part (ChatGPT), T315C.
 
+## 2026-12-24 — ChatGPT — T325
+- Done: captured all 212 review items as T326–T537 in TASKS.md; documented scope, priorities, acceptance gates and related work in docs/CHEMCAD_PARITY.md. Cross-checked current main task records, user guide and open PRs. Linked 15 existing tasks rather than duplicating implementation; other scope items are new, partial, audit-first, data or validation.
+- Tests: documentation-only; verified 212 unique contiguous task IDs, no collisions with the existing task list, complete one-to-one numbering, group counts and valid status labels. No engine, web or simulation tests run because no code changed.
+- PR: #284.
+- Next / blockers: retain ongoing original tasks; prioritize P0 thermodynamic/data/solver/validation gaps when assigned. Recheck stacked PRs #271 and #273–#283 before implementation. No pending maintainer decision for recording the backlog.
+
+## 2026-12-24 — ChatGPT — T538
+- Done: added T539–T1015 (8 infrastructure tasks, 257 existing/in-flight calculation-specific suites and 212 parity-specific verification/coverage suites) and docs/validation_case_plan.csv with 3,900 unique planned case IDs across the agreed 11 categories. Each suite points to the calculation and its allotted case IDs; no synthetic expected results. docs/VALIDATION_CAMPAIGN.md explains fixture/test requirements and coverage audit.
+- Tests: documentation/plan only. Verified 477 unique contiguous new task IDs, 469 suite entries, every T326–T537 referenced once, 3,900 unique case IDs mapped to valid tasks, per-category totals and no collisions with T325 branch. No engine or web test suite executed; the CSV is not executable validation data.
+- PR: #285, stacked on #284.
+- Next / blockers: land #284 first, sync/retarget #285. Begin audit T539 and fixture schema T540; implement and validate calculations in parallel with their test suites. Independent reference data, authorized CHEMCAD outputs and qualified review may be required; retain not-run/blocked status until evidence is available.
+
 ## 2026-12-24 · T315C · Claude
 - done: ten benchmark cases with 105 values (D251); the pipe line tool accepts a smooth pipe (roughness 0).
 - checked: every case in the tests and with the real engine in Chromium.
@@ -1945,6 +1957,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T311 · ChatGPT · Solubility by solvent and temperature
 - Added solubility_data_json for naphthalene in four solvents. Three tests passed including an experimental benzene solution check.
 - Next / blockers: Limited to the listed systems. No extrapolation or interpolation of discrete observations.
+
+## 2026-12-24 · T1016 · Claude
+- done: open pull requests #271 and #274–#285 reviewed, joined with `main` and merged; the engine parts by ChatGPT are marked done with "screen open". Work split and tasks T1017–T1031 recorded.
+- checked while reviewing: coefficients of Lee–Kesler–Plöcker against the teqp source, the Hayden–O'Connell equations by hand, the brine and solids balances.
+- next: T1017 (browser tests), then T1019, T1020, then the distillation, thermodynamics and solver ranges, coursework subjects first.
 
 ## 2026-12-24 · T1040 · Claude · Skills for calculations
 - Done: skills `add-calculation` (`check.py`), `validate-calculation` (`mutate.py`) and `stress-flowsheet` (`stress.py`), linked from AGENTS.md §5. Tried on the modules of `main`, on the 15 examples and on the new modules of the open PRs #274–#283.

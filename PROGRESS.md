@@ -2187,5 +2187,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: liquid enthalpy of the activity-coefficient packages from liquid data (`adapters/liquid_enthalpy.py`); GERG-2008 names liquid water a liquid and skips roots between the phases; an equation of state with the enthalpy of another method recognises a superheated vapour; P–S flashes of mixtures have a second way when `thermo` fails.
 - results that change: heating and cooling of liquids with activity models, see D660.
 - checked: reference equations of state, IF97, calorimetry in the NIST WebBook; `docs/VALIDATION.md`, one new case in the Validation Center.
+- tests that held values of the older enthalpies now compare with independent ones: Fogler's propylene glycol reactor (its published 337 K uses a heat of reaction of −84.7 kJ/mol; tabulated formation enthalpies give −91.9 and 341 K), a dryer of Geankoplis, a toluene cooler. Six kept files are listed in `test_saved_files.CORRECTED`.
+- the dynamic plant integrates with 3e-7 instead of 1e-6: its energy balance drifted by up to 2e-5 with few steps.
+- found, not changed: T1271.
 - known limits: ideal-gas vapour under pressure; pairs of acids in the vapour; PR and SRK with liquid water (named in the app).
 - next: T371, T374 to T376.

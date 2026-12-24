@@ -21,8 +21,8 @@ decided by the fugacities (`G`). Fugacities and enthalpies then come from differ
 Gibbs–Helmholtz equation exactly; Δh − R T² d ln Psat/dT is what the ideal gas leaves out, 0.2 % for water at 25 °C, 4 % at
 420 K.
 
-The correlation is read once at equal steps of temperature and interpolated linearly, so that h, s and cp are exact
-integrals and derivatives of each other, also where the flash algorithms use the derivative.
+The correlation is read once at equal steps of temperature and interpolated by a cubic spline, so that h, s and cp are
+exact integrals and derivatives of each other and smooth, as the flash algorithms and the dynamic solver need them.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ from thermo import GibbsExcessLiquid
 
 R = 8.31446261815324
 P_REF = 101325.0
-_STEPS = 160  # from 0.25 Tc to 0.9 Tc
+_STEPS = 80  # from 0.25 Tc to 0.9 Tc
 _LOW, _HIGH, _ANCHOR = 0.25, 0.9, 0.85  # of Tc
 _AGREEMENT = 0.10  # between the heat of vaporization and the Clausius–Clapeyron equation
 
@@ -43,14 +43,19 @@ class LiquidCurve:
     """Pure liquid: `h`, `s` (without pressure, J/mol and J/(mol K) from the zero of the ideal gas at 25 °C) and `cp`."""
 
     def __init__(self, Ta: float, dh: float, ln_psat: float, T0: float, step: float, cps: list[float], gas: Any) -> None:
-        self.T0, self.step, self.cps, self.gas = T0, step, cps, gas
+        from scipy.interpolate import CubicSpline
+
+        self.T0, self.step, self.cp0, self.gas = T0, step, cps[0], gas
         self.top = T0 + step * (len(cps) - 1)
+        self.parts: list[tuple[float, ...]] = []  # cp = a + b T + c T² + d T³ between two knots
+        for k, (d, c, b, a) in enumerate(CubicSpline([T0 + step * k for k in range(len(cps))], cps).c.T.tolist()):
+            t = T0 + step * k
+            self.parts.append((a - t * (b - t * (c - t * d)), b - t * (2 * c - 3 * t * d), c - 3 * t * d, d))
         self.hs, self.ss = [0.0], [0.0]
-        for k in range(1, len(cps)):
-            T = T0 + step * (k - 1)
-            dh_k, ds_k = self._rise(T, T + step, cps[k - 1], (cps[k] - cps[k - 1]) / step)
-            self.hs.append(self.hs[-1] + dh_k)
-            self.ss.append(self.ss[-1] + ds_k)
+        for k, part in enumerate(self.parts):
+            h, s = self._rise(part, T0 + step * k, T0 + step * (k + 1))
+            self.hs.append(self.hs[-1] + h)
+            self.ss.append(self.ss[-1] + s)
         self.dh = self.ds = 0.0
         h, s, _ = self.at(Ta)
         h_ig, s_ig = _ideal(gas, Ta)
@@ -59,23 +64,22 @@ class LiquidCurve:
         self.gap = tuple(a - b for a, b in zip(_ideal(gas, self.top), (self.hs[-1] + self.dh, self.ss[-1] + self.ds)))
 
     @staticmethod
-    def _rise(T1: float, T2: float, cp1: float, slope: float) -> tuple[float, float]:
-        """∫ cp dT and ∫ cp/T dT of cp = cp1 + slope (T − T1)."""
-        d = T2 - T1
-        return cp1 * d + slope * d * d / 2, (cp1 - slope * T1) * math.log(T2 / T1) + slope * d
+    def _rise(part: tuple[float, ...], T1: float, T2: float) -> tuple[float, float]:
+        """∫ cp dT and ∫ cp/T dT from T1 to T2."""
+        a, b, c, d = part
+        u, v, w = T2 - T1, T2 * T2 - T1 * T1, T2**3 - T1**3
+        return a * u + b * v / 2 + c * w / 3 + d * (T2**4 - T1**4) / 4, a * math.log(T2 / T1) + b * u + c * v / 2 + d * w / 3
 
     def at(self, T: float) -> tuple[float, float, float]:
         if T >= self.top:
             h, s = _ideal(self.gas, T)
             return h - self.gap[0], s - self.gap[1], self.gas.T_dependent_property(T)
         if T <= self.T0:  # colder than any liquid of interest: constant heat capacity
-            cp = self.cps[0]
-            return cp * (T - self.T0) + self.dh, cp * math.log(T / self.T0) + self.ds, cp
-        k = min(int((T - self.T0) / self.step), len(self.cps) - 2)
-        T1 = self.T0 + k * self.step
-        slope = (self.cps[k + 1] - self.cps[k]) / self.step
-        h, s = self._rise(T1, T, self.cps[k], slope)
-        return self.hs[k] + h + self.dh, self.ss[k] + s + self.ds, self.cps[k] + slope * (T - T1)
+            return self.cp0 * (T - self.T0) + self.dh, self.cp0 * math.log(T / self.T0) + self.ds, self.cp0
+        k = min(int((T - self.T0) / self.step), len(self.parts) - 1)
+        a, b, c, d = part = self.parts[k]
+        h, s = self._rise(part, self.T0 + k * self.step, T)
+        return self.hs[k] + h + self.dh, self.ss[k] + s + self.ds, a + T * (b + T * (c + T * d))
 
 
 def _ideal(gas: Any, T: float) -> tuple[float, float]:

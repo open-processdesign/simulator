@@ -1148,9 +1148,9 @@ def _range_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State]) -> li
     caloric = fs.thermo.enthalpy or fs.thermo.package
     if caloric in _WATER_HEAT_ERROR and _WATER in th.cas:
         water = th.cas.index(_WATER)
-        wet = [sid for sid, st in states.items() if st.zs and st.F > _ZERO_FLOW and st.VF == 0 and st.zs[water] > 0.5]
-        if wet:
-            issues.append(_issue(Severity.INFO, "liquid_water_heat", "thermo", None, streams=", ".join(wet[:5]) + (", …" if len(wet) > 5 else ""),
+        wet = {sid: st.T for sid, st in states.items() if st.zs and st.F > _ZERO_FLOW and st.VF == 0 and st.zs[water] > 0.5}
+        if wet and max(wet.values()) - min(wet.values()) > 5:  # without heating or cooling the heat capacity does not matter
+            issues.append(_issue(Severity.INFO, "liquid_water_heat", "thermo", None, streams=", ".join(list(wet)[:5]) + (", …" if len(wet) > 5 else ""),
                                  method=caloric, percent=_WATER_HEAT_ERROR[caloric]))
     for cid, curve in zip(th.ids, th.k_curves):
         outside = [sid for sid, st in states.items() if curve and st.zs and st.F > _ZERO_FLOW and not curve.covers(st.T)]

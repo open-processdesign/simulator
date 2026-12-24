@@ -820,9 +820,10 @@ The heat capacity of the liquid comes from its own data, the heat of vaporizatio
 | Heat capacity at 25 °C of ethanol, n-heptane, acetone, cyclohexane | calorimetry in the NIST WebBook | inside the scatter of three measurements plus 0.5 % |
 | Heat of vaporization of water at 1 atm | IF97 | 0.2 % |
 | Enthalpy of formation of liquid water | CRC Handbook, by `chemicals` | 0.4 kJ/mol |
+| Heat of reaction of propylene oxide and water, all liquid | formation enthalpies in the CRC Handbook: −91.9 kJ/mol | −92.3; before −81.4 |
 | cp = ∂h/∂T, ∂s/∂T = cp/T, 120 to 650 K, 120 random mixtures | exact | 1e-4 |
 
-**Limits.** The vapour of these packages is an ideal gas, so heats under pressure are off: propane evaporating at 15 bar takes 6 % too much, methane at 30 bar 7 % too little. Carboxylic acids and hydrogen fluoride form pairs in the vapour; the packages know only the single molecule, and boiling acetic acid takes 39 kJ/mol instead of 24. Components whose liquid heat capacity is a poor estimate (perfluorinated and small inorganic molecules, about 6 % of a sample of 300) keep the older equation. Heats of mixing come from the activity parameters, which were fitted to vapour–liquid data, and are not checked here.
+**Limits.** The vapour of these packages is an ideal gas, so heats under pressure are off: propane evaporating at 15 bar takes 6 % too much, methane at 30 bar 7 % too little. Carboxylic acids and hydrogen fluoride form pairs in the vapour; the packages know only the single molecule, and boiling acetic acid takes 39 kJ/mol instead of 24. Components whose liquid heat capacity is a poor estimate (perfluorinated and small inorganic molecules, about 6 % of a sample of 300) keep the older equation. The heat of vaporization of water at 25 °C is 0.5 % low, because the one at 1 atm is exact. Heats of mixing come from the activity parameters, which were fitted to vapour–liquid data, and are not checked here.
 
 **An equation of state with the enthalpy of another method** took the liquid's enthalpy for a superheated vapour (propane at 360 K and 15 bar: 80 % too little heat). The phase is now recognised from the volume.
 

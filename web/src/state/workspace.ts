@@ -16,6 +16,8 @@ export const DEFAULT_STYLE: SymbolStyle = "bands";
 export interface Workspace {
   overlays: Overlay[];
   names: boolean;
+  /** Process flow diagram, or piping and instrumentation diagram (T271). */
+  drawing: "pfd" | "pid";
   grid: boolean;
   snap: boolean;
   map: boolean;
@@ -42,7 +44,7 @@ export const DOCK_MIN = 96;
 export const DOCK_MAX = 560;
 export const DEFAULT_WORKSPACE: Workspace = {
   dockTop: false, snap: false, map: false, leftWidth: 258, rightWidth: 336,
-  overlays: ["temperature", "pressure"], names: true, grid: true,
+  overlays: ["temperature", "pressure"], names: true, drawing: "pfd", grid: true,
   navOpen: true, sideTab: "inputs", dockTab: "streams", dockOpen: true, dockHeight: 210,
   symbolStyle: DEFAULT_STYLE, colors: {}, feedBasis: "mole", hiddenRows: [],
 };
@@ -64,6 +66,7 @@ function stored(): Workspace {
       dockTab: DOCK_TABS.includes(next.dockTab) ? next.dockTab : "streams",
       dockHeight: clampDock(Number(next.dockHeight)),
       symbolStyle: SYMBOL_STYLES.includes(next.symbolStyle) ? next.symbolStyle : DEFAULT_STYLE,
+      drawing: next.drawing === "pid" ? "pid" : "pfd",
       feedBasis: next.feedBasis === "mass" ? "mass" : "mole",
       hiddenRows: Array.isArray(next.hiddenRows) ? next.hiddenRows : [],
       colors: next.colors && typeof next.colors === "object" ? next.colors : {},

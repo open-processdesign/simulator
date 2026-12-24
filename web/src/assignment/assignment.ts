@@ -164,6 +164,7 @@ export function allowedInAssignment(doc: Flowsheet, action: FlowsheetAction): bo
     case "set_label":
     case "set_name":
     case "set_safety":
+    case "set_pid":
       return true;
     case "set_spec":
       return isOpen(doc, "unit", action.id, action.name);

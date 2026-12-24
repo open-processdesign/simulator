@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { BenchmarkRow, BenchmarkStatus } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
 import { cn } from "@/lib/utils";
+import { CampaignCoverage } from "./CampaignCoverage";
 import { Grid } from "./CostTools";
 import { Card, KeyFigures } from "./shared";
 import { CASES, exampleOf } from "./validationCases";
@@ -104,6 +105,7 @@ export function ValidationCenter() {
               r.deviation === null ? "–" : difference(r, r.deviation), difference(r, r.tolerance), mark(r.status)] }))} />
         )}
       </Card>
+      <CampaignCoverage />
     </div>
   );
 }

@@ -50,7 +50,7 @@ Every approved fixture has a unique case ID, model/spec mode, inputs/units, docu
 4. Validation Center displays actual scenario status and per-quantity errors with source links. Show total planned vs. implemented vs. executed vs. passed with unique-case counting; preserve failed/cannot-run states. Run on native engine and representative browser fixtures where applicable.
 5. Release report summarises coverage by calculation, confidence/limitations, experimental versus analytic/simulator cases, convergence and independent engineering review. No blanket CHEMCAD equivalence or certified industrial safety claims.
 
-## Tools (T539–T545)
+## Tools (T539–T546)
 
 | Question | Answer |
 |---|---|
@@ -60,6 +60,12 @@ Every approved fixture has a unique case ID, model/spec mode, inputs/units, docu
 | What does no test touch? | the same record: `python scripts/campaign.py inventory /tmp/record` |
 | Does it still hold away from the design point? | workflow `campaign`, every Saturday or by hand; locally `python scripts/stress_campaign.py --runs 5` (2 minutes) |
 | Does it agree with another program? | `opd compare flowsheet.opd.json table.csv`; format in `validation/programs/README.md` |
+| What did the last published run cover? | `VALIDATION_REPORT.md` and *Analysis → Validation Center* |
+
+To renew the published report, in `engine/` on an unchanged `main`:
+
+    pytest -n auto --campaign-record /tmp/record
+    python scripts/campaign.py report /tmp/record --commit $(git rev-parse HEAD) --json ../validation/coverage.json > ../docs/VALIDATION_REPORT.md
 
 `passed` means that the linked test passed in that run. `absent` means that the plan names a test that does not exist, `web` that the workflow of the web app runs it. Cases may share a test, so the reports also count distinct tests.
 

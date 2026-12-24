@@ -882,7 +882,8 @@ def test_trace_components_do_not_slow_it_down():
     r = ask(example("toluene-cooler-shell-and-tube.opd.json"), units={"E-101": {"hot_volume": 0.1, "cold_volume": 0.1, "wall_heat_capacity": 2e5, "cells": 10}}, duration=3600,
             changes=[{"target": "feed:S1:temperature", "value": 375, "time": 60}])
     assert r["values"]["steps"]["value"] < 100
-    assert ends(r, "unit:E-101:duty")[1] == pytest.approx(899546, rel=1e-4) and ends(r, "stream:S4:x:toluene")[1] < 1e-9
+    # The steady solver, with the hot feed at 375 K, gives 903,790 W; ten cells in a row come 0.1 % lower.
+    assert ends(r, "unit:E-101:duty")[1] == pytest.approx(902757, rel=1e-4) and ends(r, "stream:S4:x:toluene")[1] < 1e-9
 
 
 # ---- from a solved flowsheet

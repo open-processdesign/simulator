@@ -973,9 +973,23 @@ Six cases are in the Validation Center, the rest in the tests. Nothing was fitte
 - **Second calculation.** Peng–Robinson and Soave (density, fugacity, departure enthalpy) and NRTL, Wilson and UNIQUAC are written out again in the test from their papers; the engine agrees within 1e-4 for the equations of state and 1e-8 in ln γ. Gibbs–Duhem and Gibbs–Helmholtz hold for these and for both UNIFAC methods.
 - **Diffusion (T575 to T578; `engine/tests/test_val_diffusion.py`).** Fuller from 200 to 1500 K and 0.1 to 1000 kPa, Chapman–Enskog over the same range, Wilke–Chang and Vignes from 275 to 350 K agree with the equations written out again; the two gas equations agree within 12 % for nitrogen and carbon dioxide.
 - **Fixed (T1293).** In a flash of carbon dioxide and water above about 10 MPa the dense gas was taken for a second liquid and vanished from the outlets, with only a balance warning. Two real liquids now leave together with a warning. PSRK also finds the pressure at a given temperature and vapour fraction.
-- **Known gap (T1294).** A flash drum calculates one liquid. For hexane and water it boils at 309 K instead of 335 K. It now says so; the three-phase flash gives the right state at a given temperature and pressure.
+- **Fixed (T1294, T514).** A flash drum calculated one liquid and boiled hexane and water at 309 K instead of 335 K. Every stream is now searched for a second liquid; see the next section.
 - **Known gap (T1295).** Bubble pressures of PSRK above the critical point of the mixture (methane or CO₂ with methanol at 300 to 400 K) can be a state that is not in equilibrium.
 - **Not found with complete data:** measurements of petroleum fractions with assay and properties together, and tables of measured ion concentrations in equilibrium. Both parts of T525 and T524 stay with one published example (ASTM conversion) and with pH.
+
+## Two liquids in every stream (T514 to T516; `engine/tests/test_checked_flash.py`, `engine/tests/test_phase_split.py`)
+
+`thermo` finds a second liquid of water and hydrocarbon only sometimes. The engine now searches for it in every stream that can have one.
+
+| Check | Reference | Result |
+|---|---|---|
+| Phases of hexane–water, benzene–water, butanol–water, 9 states (PR, SRK, NRTL) | lowest Gibbs energy from the convex hull of the single-phase curves, calculated apart from the flash | same number of phases; Gibbs energy within 5e-6 RT |
+| Boiling point of water with hexane, benzene and toluene, 1 atm | temperature where the vapour pressures of the pure components add up to 1 atm | within 0.2 K |
+| Flash at given H and S through three phases | the T–P and P–VF answers | H within 1e-2 J/mol; one temperature while three phases exist |
+| Drum with hexane and water, UNIFAC, 30 % vapour | three-phase boiling point, solved separately | 334.6 K, within 0.01 K; before 309.3 K |
+| T–P, P–VF, P–H and P–S answers of 26 mixtures from bubble to dew point | each other | agree; exceptions: mixtures with hydrogen, nitrogen and ammonia below 200 K, and CO₂–water near the critical point of CO₂ (T1070) |
+
+**Not covered.** The cubic equations give mutual solubilities of water and hydrocarbon that are far too low in the water phase; the number of phases and the boiling point do not depend on that. Columns still calculate one liquid per stage (T1290).
 
 ## Membranes and adsorption (T450 to T455)
 

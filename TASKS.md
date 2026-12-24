@@ -476,6 +476,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T1040 | **Skills for calculations.** `add-calculation`, `validate-calculation` and `stress-flowsheet`, each with a tested script. | – | done (Claude; D450) |
 | T1041 | `hda-benzene-plant-template` does not solve for some orders of its units (reversed list, and 5 of 12 random orders): `column_empty_feed` at T-101. Found by `stress.py`; Cause: the tear stream could be the one that brings a feed in. | T1040 | done (Claude; D404) |
 | T1042 | `invalid_spec`, raised in `electrolytes.py`, has no text in `web/locales/`. Found by `check.py`. | T1040 | done (Claude; the existing text `invalid_option` is used) |
+| T1070 | **Flash of cryogenic mixtures.** In a scan of 26 mixtures, a few flashes with hydrogen, nitrogen and ammonia below 200 K, nitrogen with ethanol and water, and CO₂ with water near the critical point of CO₂ still disagree between T–P and P–VF. Find out which answer is wrong. | T514 | todo |
 
 ## Closed without implementation
 
@@ -756,9 +757,9 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T511 | Expose unit equations and solve coupled unit constraints simultaneously; coordinate within T286. | T286 | todo (extend; audit existing implementation) |
 | T512 | Extend verified automatic/analytic Jacobians to open unit equations. | T288, T286 | todo (extend; audit existing implementation) |
 | T513 | Benchmark sparse solver scaling on increasing flowsheet sizes and stiffness. | T287, T286 | done (Claude Duet): balances of plants up to 25,000 units; time grows with the size, the error stays below 1e-13 |
-| T514 | Audit phase-stability coverage and validate against independent equilibrium cases. | T112, T188 | todo (audit first) |
-| T515 | Improve multiphase flash convergence while preserving material/energy closure and original tolerances. | T112, T286 | wip (Claude): activity models done (D451); hydrocarbon–water and three phases open |
-| T516 | Audit and verify convergence across phase appearance/disappearance. | T112, T286 | wip (Claude): audit found faults; one liquid with activity models done (D451) |
+| T514 | Audit phase-stability coverage and validate against independent equilibrium cases. | T112, T188 | done (Claude): every stream is searched for a second liquid where a pair of its components can split (D452) |
+| T515 | Improve multiphase flash convergence while preserving material/energy closure and original tolerances. | T112, T286 | done (Claude): activity models (D451), hydrocarbon–water and three phases (D452) |
+| T516 | Audit and verify convergence across phase appearance/disappearance. | T112, T286 | done (Claude): scan of 26 mixtures from bubble to dew point; faults fixed (D451, D452); cryogenic mixtures with hydrogen or ammonia stay open (T1070) |
 | T517 | Audit detection of multiple steady-state solutions with independently reproducible cases. | T286, T289 | done (Claude Duet): the stirred tank warns and lets you choose; the simultaneous solution searches loops. Nothing was detected before (D643) |
 | T518 | Extend recycle convergence benchmarks to larger coupled loops, with diagnostics. | T290, T296 | done (Claude Duet; D640 to D642) |
 | T519 | Extend simultaneous solver to solids and electrolyte inventory/constraints. | T159B2, T187B, T286 | todo (extend; audit existing implementation) |
@@ -1378,5 +1379,5 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1292 | **Duties of the shortcut column with a vapour distillate.** With `condenser_temperature` the reflux returns in the state of the distillate. If that is mostly vapour, the condenser duty is close to zero and the reboiler duty far too small (0.6 instead of 1,058 MJ/h in a published depropanizer). The reflux must be liquid. | T676, T679 | todo |
 | T1200 | **Rows with many settings.** In the flare header and the pressure network the tables with five to seven columns are wider than the form, so that values are cut off; each row becomes a block of its own fields, like the steps of the batch rectifier. | T499, T456 | done (Claude, 2026-12-24) |
 | T1293 | **Dense gas lost in a flash.** Above about 10 MPa the flash of CO₂ and water called both phases liquids and the vapour outlet stayed empty, with 40 % of the feed missing. The phase above its pseudo-critical temperature is the gas; two real liquids leave together with a warning. PSRK finds the pressure at a given temperature and vapour fraction. | T521 | done (Claude Duet, D592) |
-| T1294 | **Flash drum with two liquids.** At a given vapour fraction or duty the drum calculates one liquid: hexane and water boil at 309 K instead of 335 K. It warns (`flash_one_liquid`). Calculate vapour, liquid and liquid also for these specifications, and give the three-phase flash a vapour fraction and a duty. | T523 | todo |
+| T1294 | **Flash drum with two liquids.** The drum now calculates vapour and two liquids for every specification (T514, D452). Left: give the three-phase flash a vapour fraction and a duty as well. | T523 | wip |
 | T1295 | **PSRK bubble pressures above the critical point.** For methane or CO₂ with methanol at 300 to 400 K the result can be a state that is not in equilibrium. Test Σ K x = 1 after the flash and say that there is no bubble point. | T521 | todo |

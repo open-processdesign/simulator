@@ -59,13 +59,13 @@ def test_every_row_can_be_read():
             found = vle_data.activity(model, i, j)
             reference = found.reference
             assert max(map(abs, found.b)) < 5000 and (found.alpha in (0.2, 0.3, 0.47)) == (model == "NRTL")
-            assert (found.a != (0.0, 0.0)) <= (model == "Wilson")
+            assert (found.a != (0.0, 0.0)) <= (model != "UNIQUAC")
         assert reference.startswith("NIST ThermoML, ") and "doi 10." in reference
 
 
 def test_precedence():
-    # ChemSep describes ethanol and water, so its entry stays; it misses ethylene glycol and ethanol by 20 %.
-    rows = binary_parameter_table(document("NRTL", ETHANOL, WATER))
+    # ChemSep describes ethanol and benzene, so its entry stays; it misses ethylene glycol and ethanol by 20 %.
+    rows = binary_parameter_table(document("UNIQUAC", ETHANOL, WATER))
     assert {r["source"] for r in rows} == {"database"} and not any("reference" in r for r in rows)
     rows = binary_parameter_table(document("NRTL", ETHYLENE_GLYCOL, ETHANOL))
     assert {r["source"] for r in rows} == {"database"} and all(r["reference"].startswith("NIST ThermoML") for r in rows)

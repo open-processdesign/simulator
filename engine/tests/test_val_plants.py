@@ -56,13 +56,18 @@ DWSIM_DUTY = {"specified-temperature water-gas shift": 0.013}
 
 
 def same_parameters(doc):
-    """The engines are compared with the same binary parameters. Ours come from measurements (D430); benzene and toluene boil so close
-    together that a k_ij of −0.002 instead of 0 moves the vapour fraction of a drum by 0.04."""
+    """The engines are compared with the same binary parameters, those of ChemSep for methanol and water. Ours come from measurements
+    (D430, D434); benzene and toluene boil so close together that a k_ij of −0.002 instead of 0 moves the vapour fraction of a drum by 0.04."""
     ids = {c["cas"]: c["id"] for c in doc["components"]}
-    if doc["thermo"]["package"] != "PR" or not {"71-43-2", "108-88-3"} <= set(ids):
+    m, w, b, t = (ids.get(cas) for cas in ("67-56-1", "7732-18-5", "71-43-2", "108-88-3"))
+    if doc["thermo"]["package"] == "PR" and b and t:
+        values = [(b, t, "kij", 0.0)]
+    elif doc["thermo"]["package"] == "NRTL" and m and w:
+        values = [(m, w, "nrtl_b", -95.13), (w, m, "nrtl_b", 398.95), (m, w, "nrtl_alpha", 0.2999)]
+    else:
         return doc
-    kij = {"i": ids["71-43-2"], "j": ids["108-88-3"], "name": "kij", "value": 0.0, "source": "user"}
-    return {**doc, "thermo": {**doc["thermo"], "binary_parameters": [*doc["thermo"].get("binary_parameters", []), kij]}}
+    own = [{"i": i, "j": j, "name": name, "value": value, "source": "user"} for i, j, name, value in values]
+    return {**doc, "thermo": {**doc["thermo"], "binary_parameters": [*doc["thermo"].get("binary_parameters", []), *own]}}
 
 
 @pytest.mark.parametrize("title", DWSIM)

@@ -21,9 +21,7 @@ const GRID_REGIONS = ["AKGD", "AKMS", "AZNM", "CAMX", "ERCT", "FRCC", "HIMS", "H
 const COSTS = ["blast_gate_damper", "circular_canopy_hood", "duct_elbow", "high_energy_venturi", "low_energy_venturi", "manual_butterfly_damper", "manual_louvered_damper", "packaged_jet_venturi", "packed_tower_absorber",
   "pneumatic_butterfly_damper", "push_pull_hood", "rectangular_canopy_hood", "side_draft_hood", "slotted_backdraft_hood"];
 const SIZE_KIND: Record<string, string> = { "m3/s": "volumetric_flow", m: "length", m2: "area" };
-/** Gases with measured diffusion in helium. */
-const GASES: Record<string, string> = { "7440-37-1": "Ar", "7727-37-9": "N₂", "7439-90-9": "Kr", "7782-44-7": "O₂" };
-const HELIUM = "7440-59-7";
+const METHANOL_WATER = "67-56-1 7732-18-5", NAPHTHALENE = "91-20-3";
 
 /** Names in the records are identifiers in English; they are shown as words, as the source has them. */
 const words = (id: unknown) => { const s = String(id ?? "–").replace(/_/g, " ").replace(/\b(pvc|frp|lpg|srm)\b/g, (x) => x.toUpperCase()); return s[0].toUpperCase() + s.slice(1); };
@@ -40,20 +38,24 @@ export function DataLibrary() {
   const [equipment, setEquipment] = useState(COSTS[0]);
   const [size, setSize] = useState<number | null>(null);
   const [region, setRegion] = useState("US");
-  const [gas, setGas] = useState(Object.keys(GASES)[0]);
+  const [pair, setPair] = useState(METHANOL_WATER);
+  const [solute, setSolute] = useState(NAPHTHALENE);
   const name = (key: string, values: Record<string, unknown> = {}) => t(`analysis.data_library.${key}`, values);
   const request: Record<Set, object> = {
     kinetics_library: {}, catalyst_data: {}, fouling: {}, list_tray_geometry: {}, structured_packings: {}, corrosion: {},
-    solubility_data: temperature === null ? {} : { temperature },
+    solubility_data: temperature === null ? { solute } : { solute, temperature },
     material_properties: temperature === null ? {} : { temperature },
     cost_correlations: size === null ? { equipment } : { equipment, size },
     find_emission_factors: { region, year: (REGIONS[region] ?? [2023])[0] },
-    diffusion_data: { a: gas, b: HELIUM },
+    diffusion_data: { a: pair.split(" ")[0], b: pair.split(" ")[1] },
   };
   const answer = useCheck(set, doc, request[set]);
-  const result = answer.result as unknown as { records?: Row[]; factors?: Row[] } | undefined;
+  const result = answer.result as unknown as { records?: Row[]; factors?: Row[]; pairs?: { a: string; b: string; name: string }[]; solutes?: { cas: string; name: string }[] } | undefined;
   // While another set loads, the last answer still belongs to the set before it.
   const current = answer.key === JSON.stringify([set, doc, request[set]]);
+  // The lists come with the first answer and do not depend on the choice.
+  const pairs = result?.pairs ?? [{ a: "67-56-1", b: "7732-18-5", name: "methanol – water" }];
+  const solutes = result?.solutes ?? [{ cas: NAPHTHALENE, name: "naphthalene" }];
   const rows = current ? result?.records ?? result?.factors ?? [] : [];
   const unit = (kind: string) => (units.unit(kind) === "–" ? "" : ` [${units.unit(kind)}]`);
   const plain = (v: unknown, digits = 3) => (typeof v === "number" ? (v !== 0 && Math.abs(v) < 1e-3 ? v.toExponential(2).replace(".", lang === "tr" ? "," : ".") : Math.abs(v) < 1 ? v.toLocaleString(lang, { maximumSignificantDigits: 4 }) : formatNumber(v, lang, digits)) : "–");
@@ -107,15 +109,19 @@ export function DataLibrary() {
     ],
     diffusion_data: [
       [name("pair"), (r) => (r.pair as { name: string }[]).map((p) => p.name).join(" – ")],
+      [name("phase"), (r) => name(`phases.${r.phase}`)],
       [name("temperature") + unit("temperature"), (r) => show("temperature", num(r.temperature)), true],
+      [name("pressure") + unit("pressure"), (r) => show("pressure", num(r.pressure)), true],
+      [name("fraction_of", { name: ((r0(rows)?.pair as { name: string }[] | undefined)?.[0]?.name) ?? "–" }), (r) => { const x = (r.concentration as { mole_fraction: number | null }).mole_fraction; return x === null ? name("trace") : plain(x); }, true],
       [`${name("measured")} [cm²/s]`, (r) => plain((r.coefficient_m2_s as number) * 1e4, 4), true],
-      ...(["gas_fuller", "gas_chapman_enskog"] as const).map((key): Column => [`${name(key)} [%]`, (r) => { const c = (r.comparisons as Record<string, { relative_deviation: number } | undefined>)[key]; return c ? formatNumber(c.relative_deviation * 100, lang, 1) : "–"; }, true]),
+      ...(rows.some((r) => r.phase === "liquid") ? (["liquid_vignes"] as const) : (["gas_fuller", "gas_chapman_enskog"] as const)).map((key): Column => [`${name(key)} [%]`, (r) => { const c = (r.comparisons as Record<string, { relative_deviation: number } | undefined>)[key]; return c ? formatNumber(c.relative_deviation * 100, lang, 1) : "–"; }, true]),
     ],
     solubility_data: [
       [name("solute"), (r) => words((r.solute as { name: string }).name)], [name("solvent"), (r) => words((r.solvent as { name: string }).name)],
       [name("kind"), (r) => name(`kinds.${r.kind}`)],
       [`${name("solubility")}${unit("temperature")}`, (r) => (r.points as { temperature: number; mole_fraction: number }[]).map((p) => <span key={p.temperature} className="block">{show("temperature", p.temperature)}: {plain(p.mole_fraction)}</span>), true],
       [name("valid") + unit("temperature"), (r) => range("temperature", r.temperature_range as Range), true],
+      [`${name("deviation")} [%]`, (r) => (typeof r.mean_deviation === "number" ? formatNumber(r.mean_deviation * 100, lang, 1) : "–"), true],
     ],
     corrosion: [
       [name("grade"), (r) => String(r.grade)],
@@ -135,7 +141,10 @@ export function DataLibrary() {
         </>}
         {set === "find_emission_factors" && <div className="w-56 max-w-full"><SelectField label={name("region")} value={region}
           options={[...Object.keys(REGIONS).map((value) => ({ value, label: name(`regions.${value}`) })), ...GRID_REGIONS.map((value) => ({ value, label: name("regions.grid", { code: value }) }))]} onChange={setRegion} /></div>}
-        {set === "diffusion_data" && <div className="w-40"><SelectField label={name("in_helium")} value={gas} options={Object.entries(GASES).map(([value, label]) => ({ value, label }))} onChange={setGas} /></div>}
+        {set === "diffusion_data" && <div className="w-72 max-w-full"><SelectField label={name("pair")} value={pair}
+          options={pairs.map((p) => ({ value: `${p.a} ${p.b}`, label: p.name }))} onChange={setPair} /></div>}
+        {set === "solubility_data" && <div className="w-56 max-w-full"><SelectField label={name("solute")} value={solute}
+          options={solutes.map((s) => ({ value: s.cas, label: words(s.name) }))} onChange={setSolute} /></div>}
       </div>
       <p className="max-w-3xl text-sm text-muted">{name(`about.${set}`)}</p>
       {current && <CheckMessages answer={answer} />}

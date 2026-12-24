@@ -1055,6 +1055,27 @@ axe-core (MPL-2.0, only a test tool, not part of the site) checks the views, the
 
 **D433 (24 Dec 2026, Claude) — A recycle that grows without end has not converged.** The tolerance of a recycle is relative to its tear streams. In a loop without a way out these grow by the feed in every pass, and once an accelerated step had made them 10¹⁴ times the feed, the change fell below the tolerance and the run counted as solved with a balance open by 100 %. Now the change of a tear stream must also stay below 0.1 % of what enters the loop.
 
+**D434 (24 Dec 2026, Claude) — NRTL takes τ_ij = a_ij + b_ij/T where measurements ask for it.** With τ = b/T the boiling points at one pressure fix the heat of mixing as well, and it came out wrong by half; for methanol and water even its sign was wrong.
+
+- 372 pairs of the NIST ThermoML archive have both terms, 186 of them fitted to boiling points and measured heats of mixing together. The other pairs keep b/T.
+- They come before ChemSep, but only where they meet the equilibria better or as well (36 pairs of ChemSep).
+- A document that gives b_ij and no a_ij means b/T: the pair then has a_ij = 0 and takes the value it does not give from the parameters without a_ij. Saved files with typed values keep their results; the fit tool also gives b/T.
+- Wilson and UNIQUAC stay as they are.
+- Case 200 of the DME unit now differs from its reference by 1.4 K and 0.8 K in two streams of methanol and water. Measurements at 1 atm support the new value for the cooler one; no open measurement was found at 140 °C.
+
+**D435 (24 Dec 2026, Claude) — A published UNIFAC interaction that measurements contradict counts as a gap (T365, extends D125).** The bubble pressures of 1,528 mixtures of the NIST ThermoML archive were compared with both UNIFAC tables, published and completed (UNIFAC 2.0).
+
+- Where every interaction is published, both tables are about equally good (original: median 5.4 % and 4.5 %; Dortmund: 4.0 % and 3.8 %), so the published one stays. For gaps the completed table is right to use (12.5 % and 7.7 %).
+- Six interactions of the original table and five of Dortmund miss the measurements by 9 to 56 % while the completed table misses them by 1 to 11 %. Examples are chloroalkanes with ethers, and pyridines with cycloalkanes. These mixtures now take the completed table, and a note names the groups. The values in `thermo` are those that DDBST publishes; they are no misprint.
+- An interaction enters the list with at least three mixtures, two articles, a median above 8 % and a completed table that halves it. Carboxylic acids are left out: their vapour is not ideal, and that would be blamed on the liquid.
+- UNIFAC 2.0 was fitted to a data bank that probably holds many of these articles, so this shows which table describes the data, not how well it predicts new ones.
+
+**D436 (24 Dec 2026, Claude) — Measured diffusion coefficients and solubilities in the data library (T377, T378).** Both come from the NIST ThermoML archive (doi 10.18434/mds2-2422) and are shown with the article.
+
+- Diffusion: points as measured, 100 pairs of gases or liquids, at most 16 points per article. Three articles are left out because their values are off by powers of ten or lie outside what a real mixture does (neon–argon, argon–xenon, glycerol–acetone).
+- Solubility: 427 pairs of a solid and a liquid as ln x = a + b/T + c ln T, used only between the lowest and highest measured temperature. The archive does not name the crystal, so a point counts only where one component is above its melting point and the other below. Pairs whose points deviate by more than 8 % are left out; polymorphs and contradicting articles are the usual reasons.
+- The evaluated regressions of IUPAC for naphthalene stay first.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

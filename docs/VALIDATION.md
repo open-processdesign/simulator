@@ -499,6 +499,45 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 
 Left out: acetonitrile, toluene and tetrahydrofuran at 50 °C (10.1016/j.jct.2012.01.020), where the engine gives pressures 14 % above the article; its pressures come from head-space gas analysis, not from a gauge, and there is no second article to decide. Not checked: temperatures outside the measurements; infinite dilution; the consistency of each article. A few articles of the archive contradict all others (some ternary sets by 20 % and more), and nothing removes a pair whose only article is wrong.
 
+### NRTL with τ_ij = a_ij + b_ij/T (T366; `engine/tests/test_nrtl_temperature.py`, `engine/scripts/build_nrtl_temperature.py --check`)
+
+372 pairs. Heats are compared as the deviation divided by the largest measured heat of mixing of the pair.
+
+| Compared | a_ij + b_ij/T (median; 90th percentile) | b_ij/T |
+|---|---|---|
+| Bubble pressure, points used in the fit | 0.8 %; 2.1 % | 1.4 %; 4.1 % |
+| Heat of mixing, points used in the fit (186 pairs) | 1.8 %; 4.4 % | 48 %; 87 % |
+| Bubble pressure, articles left out of the fit (235) | 2.1 %; 8.2 % | 2.5 %; 9.9 % |
+| Heat of mixing, articles left out of the fit (45) | 6.5 %; 23 % | 45 %; 79 % |
+| Methanol and water at 1 atm, DECHEMA data not used in the fit | P within 2 %, y within 0.012 | |
+
+Limits: ethanol with water and methanol with water keep errors of 50 to 250 J/mol in the heat of mixing, because its curve has a shape that NRTL cannot follow. Heats above the measured temperatures (range in the parameter table) are extrapolated.
+
+### UNIFAC against measured equilibria (T365; `engine/tests/test_unifac_gaps.py`, `engine/scripts/check_unifac.py`)
+
+Mean deviation of the bubble pressure per mixture, below 10 bar, without carboxylic acids: median; 90th percentile. The engine uses the table in bold.
+
+| Mixtures | Published table | UNIFAC 2.0 |
+|---|---|---|
+| Original, all interactions published (1,384) | **5.4 %; 24 %** | 4.5 %; 19 % |
+| Original, an interaction missing (144) | 12.5 %; 37 % | **7.7 %; 37 %** |
+| Original, a published interaction contradicted (59 of the 1,384) | 23.5 %; 48 % | **2.7 %; 10 %** |
+| Dortmund, all interactions published (1,366) | **4.0 %; 20 %** | 3.8 %; 20 % |
+| Dortmund, an interaction missing (173) | 12.8 %; 38 % | **7.3 %; 37 %** |
+| Dortmund, a published interaction contradicted (25 of the 1,366) | 23.7 %; 56 % | **5.2 %; 17 %** |
+
+One mixture in ten is off by 20 % or more: UNIFAC is an estimate. NRTL with fitted parameters meets the same archive within 2 % (above).
+
+### Diffusion and solubility from the archive (T377, T378; `engine/tests/test_diffusion_data.py`, `engine/tests/test_solubility_data.py`)
+
+| Compared | Reference | Result |
+|---|---|---|
+| Fuller's equation, 18 sets of gas pairs | NIST ThermoML | 6 % (median) |
+| Wilke–Chang with Vignes' mean, 90 sets of liquid pairs | NIST ThermoML | factor 1.16 (median), 2.1 (90th percentile): the thermodynamic factor is missing |
+| Fitted solubilities, 427 pairs | their own measurements | 1.4 % (median), at most 8 % |
+| Benzoic acid in water, 25 and 40 °C | CRC Handbook, 3.4 and 5.5 g/kg | within 10 % |
+| Naphthalene in benzene, cyclohexane and ethanol | IUPAC-NIST Solubility Database, volume 59 | within 8 to 12 % |
+
 ## Pressure vessel (T218; `engine/tests/test_pressure_vessel.py`)
 
 | Check | Reference | Tolerance |

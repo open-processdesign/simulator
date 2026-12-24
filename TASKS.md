@@ -552,8 +552,8 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T362 | Expand NRTL interaction parameter pairs and distinguish estimated values. | T181 | done (Claude; 1,195 pairs from ThermoML, D430) |
 | T363 | Expand Wilson parameter pairs and applicable temperature ranges. | T181 | done (Claude; 1,182 pairs from ThermoML, D430) |
 | T364 | Expand UNIQUAC parameter pairs and ensure consistent r/q conventions. | T181 | done (Claude; 1,137 pairs from ThermoML, D430) |
-| T365 | Expand original and Dortmund UNIFAC groups and interactions with documented provenance. | T185 | todo (data) |
-| T366 | Expand temperature-dependent interaction parameters and document equation conventions. | T180, T181 | todo (data) |
+| T365 | Expand original and Dortmund UNIFAC groups and interactions with documented provenance. | T185 | done (Claude; 1,528 mixtures compared, D435) |
+| T366 | Expand temperature-dependent interaction parameters and document equation conventions. | T180, T181 | done (D434) |
 | T367 | Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T188 | done (Claude; 160 pairs of PC-SAFT and 353 of CPA, D431) |
 | T368 | Extend experimental Henry constants for nonaqueous solvents and temperature ranges. | T183 | done (Claude; 450 pairs, D431) |
 | T369 | Expand sourced standard formation enthalpy records. | T184 | done (Claude, Duet): measured liquids replace estimates of the gas; 242 enthalpies and 358 entropies of the index remain estimates and are marked so in the app |
@@ -564,8 +564,8 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T374 | Validate density and viscosity of pure fluids and mixtures independently, including pressure effects. | T186, T188 | done (Claude, Duet): `adapters/transport.py`, `test_transport.py`; viscosity of aqueous mixtures was T1272. Then (Claude): 1,152 viscosity and 2,295 density pairs compared, terms for the pairs that mixing misses, D432 |
 | T375 | Extend and validate mixture thermal conductivity correlations. | T186 | done (Claude, Duet): the same files; liquid mixtures not compared with measurements. Then (Claude): all 7 measured liquid pairs of the archive, D432 |
 | T376 | Audit and validate surface tension mixture models. | T186 | done (Claude, Duet): water with alcohols, acids and ketones by Tamura, Kurata and Odani. Then (Claude): 318 measured pairs, D432 |
-| T377 | Expand experimental binary diffusion measurements and associated ranges under existing task. | T309 | linked (existing task; do not duplicate) |
-| T378 | Expand solvent/temperature solubility records under existing task; no unsupported extrapolation. | T311; PR #283 | linked (existing task; do not duplicate) |
+| T377 | Expand experimental binary diffusion measurements and associated ranges under existing task. | T309 | done (Claude; 100 pairs, D436) |
+| T378 | Expand solvent/temperature solubility records under existing task; no unsupported extrapolation. | T311; PR #283 | done (Claude; 427 pairs, D436) |
 
 ### Distillation and mass transfer (P1)
 

@@ -2,7 +2,10 @@
   "id": "dme-unit-200",
   "order": 52,
   "group": "process",
-  "title": {"en": "Dimethyl ether, Unit 200: phase splits", "tr": "Dimetil eter, Ünite 200: faz ayrımları"},
+  "title": {
+    "en": "Dimethyl ether, Unit 200: phase splits",
+    "tr": "Dimetil eter, Ünite 200: faz ayrımları"
+  },
   "source": {
     "kind": "simulator",
     "text": "R. Turton, Production of Dimethyl Ether, stream tables (NRTL, SRK enthalpies)",
@@ -12,7 +15,10 @@
   "example": "dme-unit-200-validation.opd.json",
   "checks": [
     {
-      "label": {"en": "Stream 7, vapour fraction", "tr": "Akım 7, buhar oranı"},
+      "label": {
+        "en": "Stream 7, vapour fraction",
+        "tr": "Akım 7, buhar oranı"
+      },
       "path": "streams.S7.vapor_fraction",
       "reference": 0.5,
       "unit": "1",
@@ -23,7 +29,10 @@
       }
     },
     {
-      "label": {"en": "Stream 8, temperature", "tr": "Akım 8, sıcaklık"},
+      "label": {
+        "en": "Stream 8, temperature",
+        "tr": "Akım 8, sıcaklık"
+      },
       "path": "streams.S8.temperature",
       "reference": 125.56,
       "unit": "degC",
@@ -34,7 +43,10 @@
       }
     },
     {
-      "label": {"en": "Stream 8, vapour fraction", "tr": "Akım 8, buhar oranı"},
+      "label": {
+        "en": "Stream 8, vapour fraction",
+        "tr": "Akım 8, buhar oranı"
+      },
       "path": "streams.S8.vapor_fraction",
       "reference": 0.53,
       "unit": "1",
@@ -45,28 +57,48 @@
       }
     },
     {
-      "label": {"en": "Stream 11, temperature", "tr": "Akım 11, sıcaklık"},
+      "label": {
+        "en": "Stream 11, temperature",
+        "tr": "Akım 11, sıcaklık"
+      },
       "path": "streams.S11.temperature",
       "reference": 138.82,
       "unit": "degC",
-      "tolerance": 0.5
+      "tolerance": 0.5,
+      "gap": {
+        "en": "The methanol–water parameters are fitted to 13 articles between 297 and 397 K and to the heat of mixing. The stream is warmer than these measurements.",
+        "tr": "Metanol–su parametreleri 297–397 K arasında ölçülmüş 13 makaleye ve karışma ısısına uydurulur. Akım bu ölçümlerden daha sıcaktır."
+      }
     },
     {
-      "label": {"en": "Stream 11, vapour fraction", "tr": "Akım 11, buhar oranı"},
+      "label": {
+        "en": "Stream 11, vapour fraction",
+        "tr": "Akım 11, buhar oranı"
+      },
       "path": "streams.S11.vapor_fraction",
       "reference": 0.0459,
       "unit": "1",
       "tolerance": 0.03
     },
     {
-      "label": {"en": "Stream 14, temperature", "tr": "Akım 14, sıcaklık"},
+      "label": {
+        "en": "Stream 14, temperature",
+        "tr": "Akım 14, sıcaklık"
+      },
       "path": "streams.S14.temperature",
       "reference": 80.93,
       "unit": "degC",
-      "tolerance": 0.5
+      "tolerance": 0.5,
+      "gap": {
+        "en": "Published measurements support the higher temperature: at 1 atm a liquid with 26.8 % methanol boils at 79.1 °C (Gmehling and Onken), which is about 81.5 °C at the pressure of this stream.",
+        "tr": "Yayımlanmış ölçümler yüksek sıcaklığı destekler: %26,8 metanollü sıvı 1 atm'de 79,1 °C'de kaynar (Gmehling ve Onken), bu akımın basıncında yaklaşık 81,5 °C."
+      }
     },
     {
-      "label": {"en": "Stream 14, vapour fraction", "tr": "Akım 14, buhar oranı"},
+      "label": {
+        "en": "Stream 14, vapour fraction",
+        "tr": "Akım 14, buhar oranı"
+      },
       "path": "streams.S14.vapor_fraction",
       "reference": 0.14,
       "unit": "1",

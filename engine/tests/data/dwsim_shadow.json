@@ -1,0 +1,280 @@
+{
+ "program": "DWSIM 10.3.0 through dwsim-mcp-server 1.0.0",
+ "run": "https://github.com/open-processdesign/simulator/actions/runs/51510166640",
+ "date": "2026-12-24",
+ "units": "SI; printed with five digits",
+ "cases": {
+  "flash drum (example)": {
+   "streams": {
+    "S1": {"temperature": 350.0, "pressure": 101320.0, "molar_flow": 100.0, "vapor_fraction": 0.0, "x benzene": 0.5, "x toluene": 0.5},
+    "S2": {"temperature": 368.15, "pressure": 101320.0, "molar_flow": 45.0, "vapor_fraction": 1.0, "x benzene": 0.61864, "x toluene": 0.38136},
+    "S3": {"temperature": 368.15, "pressure": 101320.0, "molar_flow": 55.0, "vapor_fraction": 0.0, "x benzene": 0.40293, "x toluene": 0.59707}
+   },
+   "units": {
+    "F-101": {"duty": 1690200.0, "vapor_fraction": 0.45}
+   }
+  },
+  "specified-duty heat exchanger": {
+   "streams": {
+    "H1": {"temperature": 335.0, "pressure": 300000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "C1": {"temperature": 290.0, "pressure": 200000.0, "molar_flow": 30.0, "vapor_fraction": 0.0, "x benzene": 0.7, "x toluene": 0.3},
+    "H2": {"temperature": 334.6, "pressure": 290000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "C2": {"temperature": 290.81, "pressure": 195000.0, "molar_flow": 30.0, "vapor_fraction": 0.0, "x benzene": 0.7, "x toluene": 0.3}
+   },
+   "units": {
+    "HX": {"duty": 3000.0, "hot_outlet_temperature": 334.6, "cold_outlet_temperature": 290.81}
+   }
+  },
+  "mixer–splitter recycle": {
+   "streams": {
+    "F1": {"temperature": 300.0, "pressure": 300000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "S1": {"temperature": 300.11, "pressure": 101320.0, "molar_flow": 66.665, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "R1": {"temperature": 300.11, "pressure": 101320.0, "molar_flow": 16.666, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "P1": {"temperature": 300.11, "pressure": 101320.0, "molar_flow": 49.999, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6}
+   },
+   "units": {
+    "S": {"split_out1": 0.25, "split_out2": 0.75}
+   }
+  },
+  "gas compressor": {
+   "streams": {
+    "S1": {"temperature": 460.0, "pressure": 100000.0, "molar_flow": 50.0, "vapor_fraction": 1.0, "x benzene": 0.4, "x toluene": 0.6},
+    "S2": {"temperature": 496.79, "pressure": 300000.0, "molar_flow": 50.0, "vapor_fraction": 1.0, "x benzene": 0.4, "x toluene": 0.6}
+   },
+   "units": {
+    "C-1": {"power": 263310.0, "pressure_increase": 200000.0}
+   }
+  },
+  "heater → valve → flash": {
+   "streams": {
+    "S1": {"temperature": 300.0, "pressure": 300000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "S2": {"temperature": 390.0, "pressure": 280000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "S3": {"temperature": 374.8, "pressure": 120000.0, "molar_flow": 50.0, "vapor_fraction": 0.081835, "x benzene": 0.4, "x toluene": 0.6},
+    "S4": {"temperature": 375.0, "pressure": 120000.0, "molar_flow": 5.5552, "vapor_fraction": 1.0, "x benzene": 0.58579, "x toluene": 0.41421},
+    "S5": {"temperature": 375.0, "pressure": 120000.0, "molar_flow": 44.445, "vapor_fraction": 0.0, "x benzene": 0.37678, "x toluene": 0.62322}
+   },
+   "units": {
+    "E-1": {"duty": 685120.0, "vapor_fraction": 0.0},
+    "V-1": {"pressure_drop": 160000.0, "vapor_fraction": 0.081835},
+    "F-1": {"duty": 47296.0, "vapor_fraction": 0.1111}
+   }
+  },
+  "mixer → pump → splitter": {
+   "streams": {
+    "S1": {"temperature": 300.0, "pressure": 300000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "S2": {"temperature": 320.0, "pressure": 200000.0, "molar_flow": 30.0, "vapor_fraction": 0.0, "x benzene": 0.7, "x toluene": 0.3},
+    "S3": {"temperature": 307.37, "pressure": 200000.0, "molar_flow": 80.0, "vapor_fraction": 0.0, "x benzene": 0.5125, "x toluene": 0.4875},
+    "S4": {"temperature": 307.69, "pressure": 800000.0, "molar_flow": 80.0, "vapor_fraction": 0.0, "x benzene": 0.5125, "x toluene": 0.4875},
+    "S5": {"temperature": 307.69, "pressure": 800000.0, "molar_flow": 20.0, "vapor_fraction": 0.0, "x benzene": 0.5125, "x toluene": 0.4875},
+    "S6": {"temperature": 307.69, "pressure": 800000.0, "molar_flow": 60.0, "vapor_fraction": 0.0, "x benzene": 0.5125, "x toluene": 0.4875}
+   },
+   "units": {
+    "P-1": {"power": 6775.8, "pressure_increase": 600000.0},
+    "T-1": {"split_out1": 0.25, "split_out2": 0.75}
+   }
+  },
+  "specified-hot-outlet heat exchanger": {
+   "streams": {
+    "H1": {"temperature": 335.0, "pressure": 300000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "C1": {"temperature": 290.0, "pressure": 200000.0, "molar_flow": 30.0, "vapor_fraction": 0.0, "x benzene": 0.7, "x toluene": 0.3},
+    "H2": {"temperature": 330.0, "pressure": 290000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "C2": {"temperature": 299.79, "pressure": 195000.0, "molar_flow": 30.0, "vapor_fraction": 0.0, "x benzene": 0.7, "x toluene": 0.3}
+   },
+   "units": {
+    "HX": {"duty": 36861.0, "hot_outlet_temperature": 330.0, "cold_outlet_temperature": 299.79}
+   }
+  },
+  "specified-cold-outlet heat exchanger": {
+   "streams": {
+    "H1": {"temperature": 335.0, "pressure": 300000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "C1": {"temperature": 290.0, "pressure": 200000.0, "molar_flow": 30.0, "vapor_fraction": 0.0, "x benzene": 0.7, "x toluene": 0.3},
+    "H2": {"temperature": 332.47, "pressure": 290000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "C2": {"temperature": 295.0, "pressure": 195000.0, "molar_flow": 30.0, "vapor_fraction": 0.0, "x benzene": 0.7, "x toluene": 0.3}
+   },
+   "units": {
+    "HX": {"duty": 18692.0, "hot_outlet_temperature": 332.47, "cold_outlet_temperature": 295.0}
+   }
+  },
+  "specified-UA heat exchanger": {
+   "streams": {
+    "H1": {"temperature": 335.0, "pressure": 300000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "C1": {"temperature": 290.0, "pressure": 200000.0, "molar_flow": 30.0, "vapor_fraction": 0.0, "x benzene": 0.7, "x toluene": 0.3},
+    "H2": {"temperature": 333.56, "pressure": 290000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "C2": {"temperature": 292.88, "pressure": 195000.0, "molar_flow": 30.0, "vapor_fraction": 0.0, "x benzene": 0.7, "x toluene": 0.3}
+   },
+   "units": {
+    "HX": {"duty": 10713.0, "hot_outlet_temperature": 333.56, "cold_outlet_temperature": 292.88}
+   }
+  },
+  "specified-U-and-area heat exchanger": {
+   "streams": {
+    "H1": {"temperature": 335.0, "pressure": 300000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "C1": {"temperature": 290.0, "pressure": 200000.0, "molar_flow": 30.0, "vapor_fraction": 0.0, "x benzene": 0.7, "x toluene": 0.3},
+    "H2": {"temperature": 333.56, "pressure": 290000.0, "molar_flow": 50.0, "vapor_fraction": 0.0, "x benzene": 0.4, "x toluene": 0.6},
+    "C2": {"temperature": 292.88, "pressure": 195000.0, "molar_flow": 30.0, "vapor_fraction": 0.0, "x benzene": 0.7, "x toluene": 0.3}
+   },
+   "units": {
+    "HX": {"duty": 10713.0, "hot_outlet_temperature": 333.56, "cold_outlet_temperature": 292.88}
+   }
+  },
+  "flash drum (heating)": {
+   "streams": {
+    "S1": {"temperature": 350.0, "pressure": 150000.0, "molar_flow": 100.0, "vapor_fraction": 0.0, "x benzene": 0.5, "x toluene": 0.5},
+    "S2": {"temperature": 367.75, "pressure": 101320.0, "molar_flow": 39.185, "vapor_fraction": 1.0, "x benzene": 0.63115, "x toluene": 0.36885},
+    "S3": {"temperature": 367.75, "pressure": 101320.0, "molar_flow": 60.815, "vapor_fraction": 0.0, "x benzene": 0.4155, "x toluene": 0.5845}
+   },
+   "units": {
+    "F-101": {"duty": 1500000.0, "vapor_fraction": 0.39185}
+   }
+  },
+  "flash drum (cooling)": {
+   "streams": {
+    "S1": {"temperature": 390.0, "pressure": 150000.0, "molar_flow": 100.0, "vapor_fraction": 1.0, "x benzene": 0.5, "x toluene": 0.5},
+    "S2": {"temperature": 369.46, "pressure": 101320.0, "molar_flow": 64.072, "vapor_fraction": 1.0, "x benzene": 0.57685, "x toluene": 0.42315},
+    "S3": {"temperature": 369.46, "pressure": 101320.0, "molar_flow": 35.928, "vapor_fraction": 0.0, "x benzene": 0.36295, "x toluene": 0.63705}
+   },
+   "units": {
+    "F-101": {"duty": -1400000.0, "vapor_fraction": 0.64072}
+   }
+  },
+  "flash drum (molar vapour fraction)": {
+   "streams": {
+    "S1": {"temperature": 350.0, "pressure": 150000.0, "molar_flow": 100.0, "vapor_fraction": 0.0, "x benzene": 0.5, "x toluene": 0.5},
+    "S2": {"temperature": 367.8, "pressure": 101320.0, "molar_flow": 40.0, "vapor_fraction": 1.0, "x benzene": 0.62941, "x toluene": 0.37059},
+    "S3": {"temperature": 367.8, "pressure": 101320.0, "molar_flow": 60.0, "vapor_fraction": 0.0, "x benzene": 0.41373, "x toluene": 0.58627}
+   },
+   "units": {
+    "F-101": {"duty": 1526600.0, "vapor_fraction": 0.4}
+   }
+  },
+  "flash drum (temperature with pressure drop)": {
+   "streams": {
+    "S1": {"temperature": 350.0, "pressure": 150000.0, "molar_flow": 100.0, "vapor_fraction": 0.0, "x benzene": 0.5, "x toluene": 0.5},
+    "S2": {"temperature": 368.15, "pressure": 101320.0, "molar_flow": 45.0, "vapor_fraction": 1.0, "x benzene": 0.61864, "x toluene": 0.38136},
+    "S3": {"temperature": 368.15, "pressure": 101320.0, "molar_flow": 55.0, "vapor_fraction": 0.0, "x benzene": 0.40293, "x toluene": 0.59707}
+   },
+   "units": {
+    "F-101": {"duty": 1689900.0, "vapor_fraction": 0.45}
+   }
+  },
+  "methanol–water flash (IDEAL)": {
+   "streams": {
+    "F1": {"temperature": 350.0, "pressure": 101320.0, "molar_flow": 10.0, "vapor_fraction": 0.00010283, "x methanol": 0.5, "x water": 0.5},
+    "V1": {"temperature": 356.0, "pressure": 101320.0, "molar_flow": 5.3492, "vapor_fraction": 1.0, "x methanol": 0.64816, "x water": 0.35184},
+    "L1": {"temperature": 356.0, "pressure": 101320.0, "molar_flow": 4.6508, "vapor_fraction": 0.0, "x methanol": 0.3296, "x water": 0.6704}
+   },
+   "units": {
+    "F": {"duty": 202490.0, "vapor_fraction": 0.53492}
+   }
+  },
+  "methanol–water flash (NRTL)": {
+   "streams": {
+    "F1": {"temperature": 350.0, "pressure": 101320.0, "molar_flow": 10.0, "vapor_fraction": 0.45672, "x methanol": 0.5, "x water": 0.5},
+    "V1": {"temperature": 356.0, "pressure": 101320.0, "molar_flow": 8.6169, "vapor_fraction": 1.0, "x methanol": 0.55226, "x water": 0.44774},
+    "L1": {"temperature": 356.0, "pressure": 101320.0, "molar_flow": 1.3831, "vapor_fraction": 0.0, "x methanol": 0.17442, "x water": 0.82558}
+   },
+   "units": {
+    "F": {"duty": 161090.0, "vapor_fraction": 0.86169}
+   }
+  },
+  "adiabatic conversion reactor": {
+   "streams": {
+    "S1": {"temperature": 450.0, "pressure": 200000.0, "molar_flow": 10.0, "vapor_fraction": 1.0, "x co": 0.2, "x o2": 0.2, "x co2": 0.6},
+    "S2": {"temperature": 655.61, "pressure": 190000.0, "molar_flow": 9.855, "vapor_fraction": 1.0, "x co": 0.17352, "x o2": 0.18823, "x co2": 0.63826}
+   },
+   "units": {
+    "R": {"vapor_fraction": 1.0, "duty": 0.0, "extent_1": 0.1, "extent_2": 0.19}
+   }
+  },
+  "specified-temperature conversion reactor": {
+   "streams": {
+    "S1": {"temperature": 450.0, "pressure": 200000.0, "molar_flow": 10.0, "vapor_fraction": 1.0, "x co": 0.2, "x o2": 0.2, "x co2": 0.6},
+    "S2": {"temperature": 475.0, "pressure": 190000.0, "molar_flow": 9.855, "vapor_fraction": 1.0, "x co": 0.17352, "x o2": 0.18823, "x co2": 0.63826}
+   },
+   "units": {
+    "R": {"vapor_fraction": 1.0, "duty": -72712.0, "extent_1": 0.1, "extent_2": 0.19}
+   }
+  },
+  "heated conversion reactor": {
+   "streams": {
+    "S1": {"temperature": 450.0, "pressure": 200000.0, "molar_flow": 10.0, "vapor_fraction": 1.0, "x co": 0.2, "x o2": 0.2, "x co2": 0.6},
+    "S2": {"temperature": 691.14, "pressure": 190000.0, "molar_flow": 9.855, "vapor_fraction": 1.0, "x co": 0.17352, "x o2": 0.18823, "x co2": 0.63826}
+   },
+   "units": {
+    "R": {"vapor_fraction": 1.0, "duty": 15000.0, "extent_1": 0.1, "extent_2": 0.19}
+   }
+  },
+  "cooled conversion reactor": {
+   "streams": {
+    "S1": {"temperature": 450.0, "pressure": 200000.0, "molar_flow": 10.0, "vapor_fraction": 1.0, "x co": 0.2, "x o2": 0.2, "x co2": 0.6},
+    "S2": {"temperature": 619.57, "pressure": 190000.0, "molar_flow": 9.855, "vapor_fraction": 1.0, "x co": 0.17352, "x o2": 0.18823, "x co2": 0.63826}
+   },
+   "units": {
+    "R": {"vapor_fraction": 1.0, "duty": -15000.0, "extent_1": 0.1, "extent_2": 0.19}
+   }
+  },
+  "specified-temperature water-gas shift": {
+   "streams": {
+    "S1": {"temperature": 623.15, "pressure": 2500000.0, "molar_flow": 100.0, "vapor_fraction": 1.0, "x co": 0.15, "x h2o": 0.34999, "x co2": 0.099997, "x h2": 0.40002},
+    "S2": {"temperature": 623.15, "pressure": 2400000.0, "molar_flow": 100.0, "vapor_fraction": 1.0, "x co": 0.024897, "x h2o": 0.22489, "x co2": 0.2251, "x h2": 0.52512}
+   },
+   "units": {
+    "R-1": {"vapor_fraction": 1.0, "duty": -477940.0, "extent_1": 12.51}
+   }
+  },
+  "adiabatic water-gas shift": {
+   "streams": {
+    "S1": {"temperature": 623.15, "pressure": 2500000.0, "molar_flow": 100.0, "vapor_fraction": 1.0, "x co": 0.15, "x h2o": 0.34999, "x co2": 0.099997, "x h2": 0.40002},
+    "S2": {"temperature": 727.06, "pressure": 2400000.0, "molar_flow": 100.0, "vapor_fraction": 1.0, "x co": 0.05267, "x h2o": 0.25266, "x co2": 0.19732, "x h2": 0.49734}
+   },
+   "units": {
+    "R-1": {"vapor_fraction": 1.0, "duty": 0.0, "extent_1": 9.7327}
+   }
+  },
+  "heated water-gas shift": {
+   "streams": {
+    "S1": {"temperature": 623.15, "pressure": 2500000.0, "molar_flow": 100.0, "vapor_fraction": 1.0, "x co": 0.15, "x h2o": 0.34999, "x co2": 0.099997, "x h2": 0.40002},
+    "S2": {"temperature": 743.11, "pressure": 2400000.0, "molar_flow": 100.0, "vapor_fraction": 1.0, "x co": 0.057237, "x h2o": 0.25723, "x co2": 0.19276, "x h2": 0.49278}
+   },
+   "units": {
+    "R-1": {"vapor_fraction": 1.0, "duty": 75000.0, "extent_1": 9.276}
+   }
+  },
+  "cooled water-gas shift": {
+   "streams": {
+    "S1": {"temperature": 623.15, "pressure": 2500000.0, "molar_flow": 100.0, "vapor_fraction": 1.0, "x co": 0.15, "x h2o": 0.34999, "x co2": 0.099997, "x h2": 0.40002},
+    "S2": {"temperature": 710.99, "pressure": 2400000.0, "molar_flow": 100.0, "vapor_fraction": 1.0, "x co": 0.048105, "x h2o": 0.2481, "x co2": 0.20189, "x h2": 0.50191}
+   },
+   "units": {
+    "R-1": {"vapor_fraction": 1.0, "duty": -75000.0, "extent_1": 10.189}
+   }
+  },
+  "ideal Gibbs reactor (water-gas shift)": {
+   "streams": {
+    "S1": {"temperature": 623.15, "pressure": 2500000.0, "molar_flow": 100.0, "vapor_fraction": 1.0, "x co": 0.15, "x h2o": 0.34999, "x co2": 0.099997, "x h2": 0.40002},
+    "S2": {"temperature": 623.15, "pressure": 2400000.0, "molar_flow": 99.999, "vapor_fraction": 1.0, "x co": 0.024912, "x h2o": 0.22495, "x co2": 0.22508, "x h2": 0.52506}
+   },
+   "units": {
+    "R-1": {"vapor_fraction": 1.0, "duty": -484220.0}
+   }
+  },
+  "gas equilibrium with a user correlation": {
+   "streams": {
+    "S1": {"temperature": 450.0, "pressure": 200000.0, "molar_flow": 10.0, "vapor_fraction": 1.0, "x co": 0.2, "x o2": 0.2, "x co2": 0.6},
+    "S2": {"temperature": 475.0, "pressure": 190000.0, "molar_flow": 9.6374, "vapor_fraction": 1.0, "x co": 0.13228, "x o2": 0.1699, "x co2": 0.69782}
+   },
+   "units": {
+    "R": {"vapor_fraction": 1.0, "duty": -196160.0, "extent_1": 0.72517, "equilibrium_constant_1": 9.257}
+   }
+  },
+  "ideal gas equilibrium with a user correlation": {
+   "streams": {
+    "S1": {"temperature": 450.0, "pressure": 200000.0, "molar_flow": 10.0, "vapor_fraction": 1.0, "x co": 0.2, "x o2": 0.2, "x co2": 0.6},
+    "S2": {"temperature": 475.0, "pressure": 190000.0, "molar_flow": 9.6388, "vapor_fraction": 1.0, "x co": 0.13255, "x o2": 0.17002, "x co2": 0.69743}
+   },
+   "units": {
+    "R": {"vapor_fraction": 1.0, "duty": -195400.0, "extent_1": 0.72242, "equilibrium_constant_1": 9.257}
+   }
+  }
+ }
+}

@@ -2259,3 +2259,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - new: drums warn when their liquid would split (D593); a bubble case can have `"liquids": 2`.
 - open: T1294 (drum with two liquids), T1295 (PSRK above the critical point).
 - next / blockers: T563, T565 to T567, T570 to T573, T582, T587 to T626 and T653 to T673 are not audited yet; those that rest on the heat capacity or duty of liquids should wait for T1260.
+
+## 2026-12-24 · T945 to T950, T952 to T956, T974, T976 to T993 (tests of whole flowsheets, balances, environment, checks) · Claude (Duet, thread L)
+- done: 230 of 240 planned cases linked; new `test_val_plants.py`, `test_val_balances.py`, `test_val_environment.py`, `web/e2e/native.spec.ts`; the engine is held against a record of DWSIM on every pull request (D760).
+- found: no fault in the engine. Differences to DWSIM are listed in `docs/VALIDATION.md`.
+- open: independent safety review of the relief tool (T978); T1005 is blocked by T286/T510.
+- next / blockers: none.

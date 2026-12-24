@@ -1164,6 +1164,12 @@ The flash drum calculates one liquid. With activity models that can split, the l
 
 The `dwsim-smoke` workflow starts DWSIM itself and runs only when the adapter changes, so a change of the engine was not compared with it. `engine/tests/data/dwsim_shadow.json` keeps what DWSIM 10.3.0 printed for the 27 cases of `scripts/dwsim_shadow.py` (run 51510166640, five digits), and `test_val_plants.py` holds the engine against it. The record holds numbers of a run, no code and no data of DWSIM. Whoever changes a case of the script has to renew the record from a new run.
 
+## D720 — Reference programs for the property methods (Claude, Duet; T588–T607)
+
+The tests of the equations of state compare with numbers from CoolProp 8.1.0 (reference equations of the pure fluids) and NIST's `teqp` 0.23.2 (GERG-2008, Lee–Kesler–Plöcker). The numbers stand in the tests with the program and version; neither program is installed in CI or used by the engine. Cubic equations, PSRK's mixing rule, Grayson–Streed and the two-constant activity models are written out a second time in the tests.
+
+Two results of Lee–Kesler–Plöcker are wrong and stay visible as known gaps with a limit that must not grow (T1310, T1311). They are not fixed here: the first needs another form of the equation, the second parameters whose source is not at hand.
+
 ## D740 — Heat capacity of hot gases (Claude, Duet; T621, T1320)
 
 The first choice of `thermo` for about 100 common gases is a polynomial from the reference equation of state. It ends between 300 and 825 K for most of them, and `thermo` goes on along its last slope. At 1000 K ethylene was 17 % too high, butadiene 27 %, acetylene 45 %, methane 3 %, benzene 4 %; heats of cracking, reforming and combustion and equilibrium constants followed. Above its last temperature the polynomial is now joined to TRC's or Shomate's equation, whichever is closer there, and for dimethyl ether to NASA's coefficients. Below the join nothing changes, and the enthalpy has no step.

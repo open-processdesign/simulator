@@ -23,7 +23,7 @@
     {"x": {"propane": 0.912, "butane": 0.088}, "pressure": 442, "y": {"propane": 0.97}}
   ],
   "gaps": [
-    {"model": "LKP", "quantity": "pressure", "note": {"en": "Without a fitted pair parameter LKP overpredicts bubble pressure by up to 9.23% at this temperature.", "tr": "Bu sıcaklıkta ikili parametre ayarlanmadan LKP kabarcık basıncını en çok %9,23 yüksek hesaplıyor."}},
+    {"model": "LKP", "quantity": "pressure", "note": {"en": "Bubble pressure up to 9.23% too high. The vapour pressures of the pure components are already too high in this form of the equation (T1310); a pair parameter would only hide it.", "tr": "Kabarcık basıncı en çok %9,23 yüksek. Denklemin bu biçiminde saf bileşenlerin buhar basınçları zaten yüksek çıkıyor (T1310); ikili parametre bunu yalnızca gizlerdi."}},
     {"model": "LKP", "quantity": "y", "note": {"en": "The largest absolute propane vapour mole fraction deviation is 0.0552. The pair correction is zero.", "tr": "Propanın buhardaki mol kesrinin en büyük mutlak sapması 0,0552. İkili düzeltme sıfır."}},
     {
       "model": "PR",

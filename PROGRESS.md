@@ -2261,6 +2261,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: independent safety review of the relief tool (T978); T1005 is blocked by T286/T510.
 - next / blockers: none.
 
+## 2026-12-24 · T588 to T594, T596 to T607 · Claude (Duet, thread J)
+- done: tests of the equations of state, activity models, given K-values, enthalpy and units of another method; 189 of 228 planned cases linked, the others have a reason.
+- checked against: CoolProp and `teqp` (D720), worked examples 2.6 and 2.7 of Seader and Henley, measured mixtures in the Validation Center, a second calculation.
+- found, not fixed: T1310 (vapour pressures of Lee–Kesler–Plöcker), T1311 (its pair parameters; methane and hydrogen dissolve far too little). Exactly at an azeotrope the flash at a given vapour fraction fails or gives another fraction; T515 (#308) repairs this for a given pressure, a given temperature should be tested there too.
+- not checked: Grayson–Streed against measured K-values; T595 waits for T333.
+- next / blockers: T1310, T1311.
+
 ## 2026-12-24 · T617 to T626, T637 to T639, T645, T651, T652, T1320 to T1322, T1324 · Claude (Duet, thread K)
 - done: 156 of 191 planned cases of property data, phase diagrams, brines, component splitter and extraction linked; three new test files; references that the engine does not use (NASA TM-4513, NBS, NASA TN D-4496, Rogers and Pitzer).
 - found and fixed: heat capacities of hot gases (D740), viscosity of gas mixtures (D741), critical point of an envelope (D742), a bubble point that failed at random on some processors (T1321).

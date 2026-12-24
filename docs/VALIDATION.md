@@ -1197,6 +1197,6 @@ A dense gas that `thermo` calls a liquid, such as methane at 200 bar, stopped th
 | Relief area for a gas | search for the choked throat | 2·10⁻³ |
 | Browser | results of the engine under Python, four flowsheets, and one without a network | 10⁻⁶ |
 
-**Differences that stay.** (1) Recorded DWSIM results put the mixer–splitter loop at 1 atm instead of the 3 bar of its feed. (2) The duty of the shift reactor at a given temperature is 1.2 % smaller than that of DWSIM; the extent accounts for 0.6 %, the rest is not explained. (3) Near the bubble point the vapour fraction of a drum differs by up to 0.019, and its duty with it.
+**Differences that stay.** (1) Recorded DWSIM results put the mixer–splitter loop at 1 atm instead of the 3 bar of its feed. (2) The duty of the shift reactor at a given temperature is 1.2 % smaller than that of DWSIM; the extent accounts for 0.6 %, the rest is not explained. (3) The vapour fractions of the drums differ by up to 0.0192, and their duties with them.
 
 **Not checked.** The relief tool is tested for its arithmetic only; the independent safety review of T978 is open. The direct reuse target of Mann and Liu (2318 t/d, cited with an unclear basis) was not used: this tool and the linear programme give 2509 t/d. No new CHEMCAD case was added. T1005 waits for the equation-oriented solver.

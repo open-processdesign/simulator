@@ -19,7 +19,7 @@ pytest.importorskip("thermo")
 from test_formation import flowsheet
 
 from opd_engine.adapters import formation
-from opd_engine.adapters.correlations import HOT_GAS, property_data
+from opd_engine.adapters.correlations import property_data
 from opd_engine.adapters.equilibrium import ln_k
 from opd_engine.adapters.reference import _Thermo
 from opd_engine.data.formation import FORMATION
@@ -54,7 +54,7 @@ NASA = [
     ("oxygen", "7782-44-7", 0.0, 0.0, 31.08, 34.88, 36.51),
 ]
 FORMATION_OUTSIDE = {"74-90-8": 6.0, "75-05-8": 10.0}  # kJ/mol; newer evaluations moved: HCN 129.3, acetonitrile 74.0
-CP_OUTSIDE = {"67-63-0": 0.04, "115-10-6": 0.04, "7783-06-4": 0.04, "7446-09-5": 0.03, "10102-44-0": 0.06, "74-90-8": 0.03, "100-42-5": 0.05}  # the last one is Joback's estimate
+CP_OUTSIDE = {"67-63-0": 0.04, "10102-44-0": 0.06, "74-90-8": 0.03, "100-42-5": 0.05}  # the last one is Joback's estimate
 
 # reaction: stoichiometry, then (T, ΔH in kJ/mol, ln K) from NASA's coefficients
 REACTIONS = {
@@ -144,14 +144,14 @@ def test_heat_capacity_of_the_gas_up_to_1500_K(row):
         assert cp.T_dependent_property(T) == pytest.approx(value, rel=CP_OUTSIDE.get(row[1], 0.02)), T
 
 
-@pytest.mark.parametrize("name", ["ethylene", "methane", "acetylene", "toluene"])
+@pytest.mark.parametrize("name", ["ethylene", "methane", "acetylene", "toluene", "sulfur dioxide", "dimethyl ether"])
 def test_joined_heat_capacity(name):
     """Unchanged below the join, a small step at it, and an enthalpy and entropy that are the integrals of the values."""
     from thermo import HeatCapacityGas
 
     cp, single = pure(CAS[name])[1].HeatCapacityGases[0], HeatCapacityGas(CASRN=CAS[name])
     join = single.T_limits["HEOS_FIT"][1]
-    assert cp.method == HOT_GAS
+    assert cp.method in ("HEOS_FIT_TRCIG", "HEOS_FIT_WEBBOOK_SHOMATE", "HEOS_FIT_NASA")
     assert cp.T_dependent_property(join - 1) == single.T_dependent_property(join - 1)
     assert cp.T_dependent_property(join + 0.01) == pytest.approx(cp.T_dependent_property(join - 0.01), rel=0.05)
     low, high, n = join - 100, join + 700, 800
@@ -177,7 +177,7 @@ def test_heating_a_hot_gas_takes_the_heat_of_the_reference():
 def test_overview_names_both_sources_of_a_joined_heat_capacity():
     doc = {"components": [{"id": "a", "name": "ethylene", "cas": "74-85-1"}]}
     row = {r["property"]: r for r in properties(doc, {"component": "a", "temperature": 1000.0})["properties"]}["gas_heat_capacity"]
-    assert row["kind"] == "data" and "CoolProp" in row["source"] and "TRC" in row["source"] and row["T_max"] == 3000
+    assert row["kind"] == "data" and "CoolProp" in row["source"] and "above its range" in row["source"] and row["T_max"] >= 3000
     assert row["value"] == pytest.approx(94.10, rel=0.02)
 
 

@@ -184,6 +184,7 @@
     "unknown_component_data": "No property data found for a component ({{detail}}).",
     "recycle_converged": "Recycle loop converged in {{iterations}} iterations (tear streams {{streams}}, {{method}}).",
     "recycle_not_converged": "{{target}}: the recycle loop did not converge in {{iterations}} iterations (largest change {{residual}}). Check the recycle settings or give the tear stream {{streams}} a starting estimate.",
+    "recycle_pressure_falls": "{{target}}: the recycle loop has no steady state, because this stream comes back at a lower pressure in every pass. Add a pump or compressor to the loop, or a unit that sets the outlet pressure.",
     "pump_vapor_inlet": "{{target}}: the pump inlet contains vapour (vapour fraction {{vapor_fraction}}). Cool or flash the stream first.",
     "compressor_liquid_inlet": "{{target}}: the compressor inlet contains liquid (vapour fraction {{vapor_fraction}}). Heat or separate the stream first.",
     "hx_empty_side": "{{target}}: one side of the heat exchanger has no flow.",

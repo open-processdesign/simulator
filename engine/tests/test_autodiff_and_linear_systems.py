@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +14,9 @@ from scipy.sparse import csc_matrix, eye
 from opd_engine import autodiff as ad
 from opd_engine.linear_systems import SingularSystem, solve, structure
 
-spec = importlib.util.spec_from_file_location("benchmark", Path(__file__).resolve().parents[1] / "scripts" / "benchmark_linear_systems.py")
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.append(str(SCRIPTS))  # the scripts use each other
+spec = importlib.util.spec_from_file_location("benchmark", SCRIPTS / "benchmark_linear_systems.py")
 benchmark = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(benchmark)
 
@@ -109,3 +112,21 @@ def test_benchmark_runs_and_both_ways_agree():
     rows = benchmark.measure(sizes=(10, 60), repeats=1)
     assert [r["unknowns"] for r in rows] == [60, 360]
     assert all(r["sparse_error"] < 1e-10 and r["dense_error"] < 1e-10 for r in rows)
+
+
+def test_balances_of_growing_plants_stay_exact_and_sparse():
+    """T513: the matrix grows with the plant, its non-zeros per unknown do not, and neither does the error."""
+    rows = benchmark.measure_plants(sections=(5, 100, 2500), recycles=(0.5, 0.7999), repeats=1)
+    assert [r["unknowns"] for r in rows] == [20, 400, 10_000] * 2
+    assert all(r["nonzeros"] < 10 * r["unknowns"] for r in rows)
+    assert all(r["sparse_error"] < 1e-12 and (r["dense_error"] or 0.0) < 1e-12 for r in rows)
+    stiff = [r["condition"] for r in rows if r["unknowns"] == 400]
+    assert stiff[1] > 20 * stiff[0]  # the recycles really make it harder
+
+
+def test_a_plant_without_a_way_out_has_no_solution():
+    """Everything that enters comes back: hydrogen, which leaves with neither gas nor liquid, cannot be balanced."""
+    from scipy.sparse import identity, kron
+    closed = identity(8) - kron(csc_matrix([[0.0, 1.0], [1.0, 0.0]]), eye(4))
+    with pytest.raises(SingularSystem):
+        solve(closed.tocsc(), np.ones(8))

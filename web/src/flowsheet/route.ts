@@ -47,6 +47,14 @@ function search(a: Point, b: Point, from: Point, boxes: Box[]): Point[] | null {
   const ys = unique([a.y, b.y, (a.y + b.y) / 2, ...boxes.flatMap((o) => [o.top - GAP, o.bottom + GAP])]);
   const near = (values: number[], v: number) => values.indexOf(Math.round(v * 10) / 10);
   const wide = xs.length, size = wide * ys.length;
+  // Which pieces between neighbouring crossings run through a box; marked once, asked for many times.
+  const shut = [new Uint8Array(size), new Uint8Array(size)]; // from a crossing to the next one along x, along y
+  for (const o of boxes) {
+    const inside = (values: number[], low: number, high: number) => values.flatMap((v, k) => (v > low + 1 && v < high - 1 ? [k] : []));
+    const over = (values: number[], low: number, high: number) => values.flatMap((v, k) => (values[k + 1] > low + 1 && v < high - 1 ? [k] : []));
+    for (const j of inside(ys, o.top, o.bottom)) for (const i of over(xs, o.left, o.right)) shut[0][j * wide + i] = 1;
+    for (const j of over(ys, o.top, o.bottom)) for (const i of inside(xs, o.left, o.right)) shut[1][j * wide + i] = 1;
+  }
   const cost = new Float64Array(size * 2).fill(Infinity), before = new Int32Array(size * 2).fill(-1);
   // A state is a crossing of two lines and the direction of arrival: 0 along x, 1 along y.
   const start = (near(ys, a.y) * wide + near(xs, a.x)) * 2 + (from.x ? 0 : 1), goal = near(ys, b.y) * wide + near(xs, b.x);
@@ -83,10 +91,9 @@ function search(a: Point, b: Point, from: Point, boxes: Box[]): Point[] | null {
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const ni = i + di, nj = j + dj;
       if (ni < 0 || nj < 0 || ni >= wide || nj >= ys.length) continue;
-      const p = { x: xs[i], y: ys[j] }, q = { x: xs[ni], y: ys[nj] };
       const way = di ? 0 : 1, next = (nj * wide + ni) * 2 + way;
-      const total = spent + Math.abs(q.x - p.x) + Math.abs(q.y - p.y) + (way === (state & 1) ? 0 : CORNER);
-      if (total >= cost[next] || boxes.some((box) => crosses(p, q, box))) continue;
+      const total = spent + Math.abs(xs[ni] - xs[i]) + Math.abs(ys[nj] - ys[j]) + (way === (state & 1) ? 0 : CORNER);
+      if (total >= cost[next] || shut[way][Math.min(j, nj) * wide + Math.min(i, ni)]) continue;
       cost[next] = total;
       before[next] = state;
       push([total, next]);
@@ -108,12 +115,16 @@ function middle(points: Point[]): Point {
   return { x: (points[k].x + points[k + 1].x) / 2, y: (points[k].y + points[k + 1].y) / 2 };
 }
 
+/** The boxes that can matter for a pipe. Moving any other unit leaves the pipe as it is (T1024). */
+export const boxesNear = (a: Point, b: Point, boxes: Box[]) => boxes.filter((o) => o.right > Math.min(a.x, b.x) - REACH && o.left < Math.max(a.x, b.x) + REACH
+  && o.bottom > Math.min(a.y, b.y) - REACH && o.top < Math.max(a.y, b.y) + REACH);
+
 /** A pipe between two ports: the usual elbow, or a way around the equipment when the elbow would run through it (T274). */
 export function routePipe(a: End, b: End, boxes: Box[]): Route {
   const [path, x, y] = getSmoothStepPath({ sourceX: a.x, sourceY: a.y, sourcePosition: a.position, targetX: b.x, targetY: b.y, targetPosition: b.position, borderRadius: 0 });
   const usual = { points: corners(path), label: { x, y } };
   if (!blocked(usual.points, boxes)) return usual;
-  const near = boxes.filter((o) => o.right > Math.min(a.x, b.x) - REACH && o.left < Math.max(a.x, b.x) + REACH && o.bottom > Math.min(a.y, b.y) - REACH && o.top < Math.max(a.y, b.y) + REACH);
+  const near = boxesNear(a, b, boxes);
   const out = (e: End) => ({ x: e.x + OUT[e.position].x * GAP, y: e.y + OUT[e.position].y * GAP });
   for (const keep of [near, near.filter((o) => !o.text)]) {
     if (!blocked(usual.points, keep)) return usual;

@@ -184,6 +184,7 @@
     "unknown_component_data": "Bir bileşen için özellik verisi bulunamadı ({{detail}}).",
     "recycle_converged": "Geri döngü {{iterations}} iterasyonda yakınsadı (yırtılan akımlar {{streams}}, {{method}}).",
     "recycle_not_converged": "{{target}}: geri döngü {{iterations}} iterasyonda yakınsamadı (en büyük değişim {{residual}}). Geri döngü ayarlarını kontrol edin veya {{streams}} akımına bir başlangıç tahmini verin.",
+    "recycle_pressure_falls": "{{target}}: geri döngünün kararlı hali yok, çünkü bu akım her turda daha düşük basınçla geri dönüyor. Döngüye bir pompa ya da kompresör veya çıkış basıncını belirleyen bir ünite ekleyin.",
     "pump_vapor_inlet": "{{target}}: pompa girişinde buhar var (buhar kesri {{vapor_fraction}}). Akımı önce soğutun veya flaşlayın.",
     "compressor_liquid_inlet": "{{target}}: kompresör girişinde sıvı var (buhar kesri {{vapor_fraction}}). Akımı önce ısıtın veya ayırın.",
     "hx_empty_side": "{{target}}: ısı değiştiricinin bir tarafında akış yok.",

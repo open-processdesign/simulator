@@ -377,7 +377,12 @@ def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> 
             if method == "newton" or failure.issue.code == "simultaneous_singular":
                 raise
             used = "homotopy"
-            x, point = solver.homotopy(x0, first)
+            try:
+                x, point = solver.homotopy(x0, first)
+            except _Failed:
+                if failure.issue.code == "simultaneous_bound":  # this says more than that the homotopy stopped
+                    raise failure from None
+                raise
         spent = system.evaluations
 
         # The sequential solver starts from the solution and must stay there.

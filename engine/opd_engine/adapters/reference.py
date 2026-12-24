@@ -108,7 +108,7 @@ from .gibbs import equilibrium_flows
 from .group_models import groups
 from .henry import NAMES as HENRY_NAMES, henry
 from .kinetics import KineticsError, _eley_rideal_terms, parse_rate_laws, solve_cstr, solve_pfr
-from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, newton_step, solve_plan
+from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, falling, newton_step, solve_plan
 from .balance import METHOD_CHANGE, balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
@@ -1487,15 +1487,24 @@ class ReferenceAdapter:
     def _iterate(self, block, th, states, solve_unit, issues, acc, n, residual):
         width = n + 2
         passes = 0
+        plain: dict[str, _State] | None = None  # while a pass runs from extrapolated tears: what the units gave
+        drops: list[dict[str, float]] = []  # loss of pressure of the tears in each pass
         for _ in range(self.max_iterations):
             x = {sid: states[sid] for sid in block.tears}
-            before = dict(states) if self.recorder else {}
-            for uid in block.units:
-                problem = solve_unit(uid)
-                if problem is not None:
-                    return problem
+            before = dict(states) if self.recorder or plain else {}
+            problem = next(filter(None, map(solve_unit, block.units)), None)
             passes += 1
+            if problem is not None:
+                if plain is None:
+                    return self._pressure_falls(drops) or problem
+                # The unit refused an extrapolated stream, not one that the plant produced (D640).
+                states.update({**before, **plain})
+                plain = None
+                acc.restart()
+                continue
+            plain = None
             g = {sid: states[sid] for sid in block.tears}
+            drops.append({sid: x[sid].P - st.P for sid, st in g.items()})
             residual = max(_residual(x[sid], g[sid], n) for sid in block.tears)
             if self.recorder:
                 self.recorder(block, before, states, th.ids)
@@ -1533,15 +1542,22 @@ class ReferenceAdapter:
                 new = gv  # acceleration overshot to a negative flow: take a plain step instead
             if new == gv:
                 continue  # plain substitution: computed states are reused as they are
-            for k, sid in enumerate(block.tears):
-                try:
-                    states[sid] = _from_vector(new[k * width:(k + 1) * width], g[sid], th)
-                except Exception as exc:  # thermo could not flash the accelerated state
-                    return _error("calculation_failed", "stream", sid, target=sid,
-                                  detail=f"{type(exc).__name__}: {exc}")
-        return _error("recycle_not_converged", "stream", block.tears[0], target=block.tears[0],
-                      streams=block.tears, iterations=self.max_iterations,
-                      residual=float(f"{residual:.3g}"))
+            try:
+                moved = {sid: _from_vector(new[k * width:(k + 1) * width], g[sid], th)
+                         for k, sid in enumerate(block.tears)}
+            except Exception:  # flows and enthalpy were extrapolated to a state that does not exist: plain step
+                continue
+            states.update(moved)
+            plain = g
+        return self._pressure_falls(drops) or _error(
+            "recycle_not_converged", "stream", block.tears[0], target=block.tears[0],
+            streams=block.tears, iterations=self.max_iterations, residual=float(f"{residual:.3g}"))
+
+    @staticmethod
+    def _pressure_falls(drops: list[dict[str, float]]) -> Issue | None:
+        """A loop without a pump or compressor strong enough: say so, not only which unit gave up in the end."""
+        sid = falling(drops)
+        return _error("recycle_pressure_falls", "stream", sid, target=sid) if sid else None
 
     def _result(self, doc: OPDDocument, converged: bool, issues: list[Issue]) -> SimulationResult:
         return SimulationResult(converged, doc, issues, self.name, self.version())
@@ -1697,7 +1713,33 @@ def _from_vector(v: list[float], like: _State, th: "_Thermo") -> _State:
     if F <= _ZERO_FLOW:
         return _empty(like.T, P)
     zs = [f / F for f in flows]
-    return _scaled(th.flash(zs, P=P, H=Hdot / F), F)
+    near = _flash_near(th, zs, P, Hdot / F, like.T)
+    return _scaled(near or th.flash(zs, P=P, H=Hdot / F), F)
+
+
+def _flash_near(th: "_Thermo", zs: list[float], P: float, H: float, T: float) -> _State | None:
+    """P–H flash of a mixture by the secant method on T, from a temperature that is close (D640).
+
+    The enthalpy of a mixture in equilibrium rises with T, so a temperature that gives H is the only one.
+    None if a few P–T flashes do not find it; the general flash then searches the whole range."""
+    if sum(z > 0 for z in zs) < 2:
+        return None
+    tolerance = 1e-9 * max(abs(H), 1e4)
+    try:
+        last: tuple[float, float] | None = None
+        for _ in range(8):
+            state = th.flash(zs, T=T, P=P)
+            off = state.H - H
+            if abs(off) <= tolerance:
+                return state
+            slope = (off - last[1]) / (T - last[0]) if last else 40.0  # J/(mol K), only for the first step
+            if slope <= 0:
+                return None
+            last = T, off
+            T -= max(-0.1 * T, min(0.1 * T, off / slope))
+    except Exception:  # noqa: BLE001 — the general flash has its own ways around a failure
+        pass
+    return None
 
 
 def changes(x: _State, g: _State, ids: list[str]) -> dict[str, float]:

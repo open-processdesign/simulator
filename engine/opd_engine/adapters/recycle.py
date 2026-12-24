@@ -222,6 +222,10 @@ def _tear_streams(comp: list[str], internal: list[Edge], entries: list[str]) -> 
 
 METHODS = ("wegstein", "direct", "broyden", "newton")
 
+# Wegstein looks at each variable alone, so loops that feed each other slow it down. A loop that is still open
+# after this many iterations goes on with Broyden (D641; numbers in docs/VALIDATION.md, "Large flowsheets").
+PATIENCE = 25
+
 
 def scales(x: list[float], g: list[float]) -> list[float]:
     """Size of each tear variable, never zero: its own size, else a tiny share of the largest."""
@@ -229,13 +233,13 @@ def scales(x: list[float], g: list[float]) -> list[float]:
     return [max(abs(a), abs(b), 1e-9 * biggest) for a, b in zip(x, g)]
 
 
-def solve_linear(a: list[list[float]], b: list[float]) -> list[float] | None:
+def solve_linear(a: list[list[float]], b: list[float], smallest: float = 1e-14) -> list[float] | None:
     """Solve a·x = b by Gaussian elimination with partial pivoting; None if singular."""
     m = len(b)
     rows = [list(r) + [v] for r, v in zip(a, b)]
     for col in range(m):
         pivot = max(range(col, m), key=lambda r: abs(rows[r][col]))
-        if abs(rows[pivot][col]) < 1e-14:
+        if abs(rows[pivot][col]) < smallest:
             return None
         rows[col], rows[pivot] = rows[pivot], rows[col]
         for r in range(col + 1, m):
@@ -266,10 +270,26 @@ def newton_step(x: list[float], g: list[float], evaluate) -> list[float] | None:
         for i in range(m):
             # d f_i / d u_j in scaled variables u = x / s
             jac[i][j] = ((gp[i] - g[i]) / h) * s[j] / s[i] - (1.0 if i == j else 0.0)
-    du = solve_linear(jac, [-v for v in f])
+    # The differences are good to about 1e-9. A smaller pivot is noise: the loop has no way out for something,
+    # and a step from it would end at a recycle so large that the feed no longer counts (D642).
+    du = solve_linear(jac, [-v for v in f], smallest=1e-8)
     if du is None:
         return None
     return [xi + d * si for xi, d, si in zip(x, du, s)]
+
+
+def falling(drops: list[dict[str, float]], passes: int = 4) -> str | None:
+    """The tear stream that comes back at a lower pressure by the same amount in each of the last passes, or None.
+
+    `drops` holds, for each pass, the pressure of every tear at the start minus the pressure that returned.
+    When the drop does not depend on the start, nothing in the loop sets the pressure and no fixed point
+    exists, whatever the method tries; where the loop has one, the drop goes to zero."""
+    last = drops[-passes:]
+    for sid in last[0] if len(last) == passes else ():
+        values = [d[sid] for d in last]
+        if min(values) > 1.0 and min(values) > 0.99 * max(values):  # Pa
+            return sid
+    return None
 
 
 @dataclass
@@ -286,10 +306,17 @@ class Accelerator:
     _h: list[list[float]] | None = None  # Broyden: inverse Jacobian in scaled variables
     _s: list[float] | None = None
     iterations: int = 0
+    patience: int = PATIENCE
+
+    def restart(self) -> None:
+        """Forget the last points: the step that was taken from them led nowhere."""
+        self._x_prev = self._g_prev = self._h = self._s = None
 
     def next(self, x: list[float], g: list[float]) -> list[float]:
         self.iterations += 1
-        if self.method == "broyden":
+        if self.method == "wegstein" and self.iterations == self.patience + 1:
+            self.restart()
+        if self.method == "broyden" or (self.method == "wegstein" and self.iterations > self.patience):
             return self._broyden(x, g)
         if self.method != "wegstein" or self._x_prev is None or self.iterations <= 2:
             new = list(g)

@@ -1957,3 +1957,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T311 · ChatGPT · Solubility by solvent and temperature
 - Added solubility_data_json for naphthalene in four solvents. Three tests passed including an experimental benzene solution check.
 - Next / blockers: Limited to the listed systems. No extrapolation or interpolation of discrete observations.
+
+## 2026-12-24 · T1016 · Claude
+- done: open pull requests #271 and #274–#285 reviewed, joined with `main` and merged; the engine parts by ChatGPT are marked done with "screen open". Work split and tasks T1017–T1031 recorded.
+- checked while reviewing: coefficients of Lee–Kesler–Plöcker against the teqp source, the Hayden–O'Connell equations by hand, the brine and solids balances.
+- next: T1017 (browser tests), then T1019, T1020, then the distillation, thermodynamics and solver ranges, coursework subjects first.

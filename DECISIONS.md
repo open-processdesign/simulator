@@ -916,3 +916,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **T266 · 2026-12-24** Use exact service matching. A missing record is unknown and never compatibility.
 
 **T311 · 2026-12-24** Distinguish individual measurements from evaluated regressions and expose CAS and source per series.
+
+**D400 · 2026-12-24 · Two Claude sessions share the backlog by subject (T1016).** The maintainer asked for Project Claude and Claude Duet to work at the same time, without GPT agents, and approved merging and publishing in advance. The lock and one-task rules of `AGENTS.md` hold inside each session's range only; the ranges are in `docs/WORK_SPLIT.md`. — accepted
+- By subject and not by layer (engine or interface), so that each session finishes a calculation with its screen and its case, and nobody waits.
+- Task and decision numbers are given out in blocks, because parallel branches cannot see each other's.

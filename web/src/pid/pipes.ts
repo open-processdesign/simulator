@@ -1,7 +1,8 @@
-import { Position, getSmoothStepPath } from "@xyflow/react";
+import { Position } from "@xyflow/react";
 import { SYMBOL_SIZE, symbolDef, symbolHeight, symbolKey, type Side } from "@/flowsheet/icons";
+import { boxesOfUnits, pathOf, routePipe } from "@/flowsheet/route";
 import type { Flowsheet } from "@/opd/types";
-import { corners, elbow, type Instrument, type Point } from "./model";
+import { elbow, type Instrument, type Point } from "./model";
 import { BUBBLE } from "./symbols";
 
 const POSITION: Record<Side, Position> = { left: Position.Left, right: Position.Right, top: Position.Top, bottom: Position.Bottom };
@@ -23,13 +24,12 @@ export function pipesOf(doc: Flowsheet, place: (unit: string) => Point): Pipe[] 
       y: top + (side === "top" ? 0 : side === "bottom" ? symbolHeight(key) : y),
     };
   };
+  const boxes = boxesOfUnits(doc.units, place, (id) => doc.layout?.[id]?.symbol);
   return doc.streams.flatMap((s) => {
     const [a, b] = [end(s.from.unit, s.from.port), end(s.to.unit, s.to.port)];
     if (!a || !b) return [];
-    const [path, x, y] = getSmoothStepPath({
-      sourceX: a.x, sourceY: a.y, sourcePosition: a.position, targetX: b.x, targetY: b.y, targetPosition: b.position, borderRadius: 0,
-    });
-    return [{ id: s.id, path, points: corners(path), label: { x, y } }];
+    const { points, label } = routePipe(a, b, boxes);
+    return [{ id: s.id, path: pathOf(points), points, label }];
   });
 }
 

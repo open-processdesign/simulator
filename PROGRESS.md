@@ -1724,7 +1724,14 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - done: Analysis tools "Safety data sheets", "GHS classes" and "Chemical compatibility" (`ChemicalSafety.tsx`); records in `safety.chemicals` of the file and the schema (D205).
 - limits of the screens: no reactive groups (the engine has them), and the records are not yet in the printed safety report.
 - checked: each tool in Chromium with the real engine and a file with example records; `chemicalSafety.test.tsx`.
-- next: T274–T278 (3D drawings), T284, T285, T318.
+- next: T274–T278 (stream routing, subflowsheets, process blocks, drawing layers, notes), T284, T285, T318.
+
+## 2026-12-24 — Claude — T274
+
+- done: pipes go around equipment, numbers and names (`flowsheet/route.ts`); the flowsheet, the P&ID and the report figure use the same route. A pipe whose usual elbow is free keeps it. When names leave no way, a pipe crosses a name rather than equipment.
+- limits: two pipes can share a line, and pipes cannot be bent by hand.
+- checked: no pipe of the examples crosses equipment (`route.test.ts`); the canvas in Chromium.
+- next: T277, T278.
 
 ## 2026-12-24 — Claude — hand-over
 

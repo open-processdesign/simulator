@@ -1674,6 +1674,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: `web/src/results/documents.test.tsx`.
 - Next / blockers: ranges, set points and models of instruments are not stored in the document.
 
+## 2026-12-24 — Claude — T256, T259 (one module each)
+
+- Done: the *Water pinch* and *Green metrics* tools use `water.py` and `green_metrics.py`; `water_pinch.py`, `green.py` and their tests are deleted (D204). Water pinch takes fixed sources, sinks and a regeneration. The repeated bullets of the user guides are joined.
+- Tests: `test_water.py`, `test_green_metrics.py`, `waterPinch.test.tsx`, `green.test.tsx`; both tools run in Chromium with the real engine.
+- Next / blockers: none.
+
 ## 2026-12-24 — Claude — hand-over
 
 The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.

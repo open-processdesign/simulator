@@ -450,11 +450,10 @@ def safety_report_json(doc_json: str, request_json: str) -> str:
 
 
 def green_metrics(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
-    """E-factor, process mass intensity and atom economy of a solved document (see green.py)."""
-    from . import green as module
+    """E-factors, process mass intensity and atom economy of a solved document (see green_metrics.py)."""
+    from .green_metrics import green_metrics as calculate
 
-    result = module.green_metrics(doc, request)
-    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+    return calculate(doc, request)
 
 
 def green_metrics_json(doc_json: str, request_json: str) -> str:
@@ -497,16 +496,15 @@ def reconcile_json(doc_json: str, request_json: str) -> str:
     return json.dumps(reconcile(json.loads(doc_json), json.loads(request_json)))
 
 
-def water_pinch(request: dict[str, Any]) -> dict[str, Any]:
-    """Fresh water target of fixed-load operations (see water_pinch.py)."""
-    from . import water_pinch as module
+def water_targets(request: dict[str, Any]) -> dict[str, Any]:
+    """Fresh water targets with reuse and regeneration (see water.py)."""
+    from .water import water_targets as calculate
 
-    result = module.water_pinch(request)
-    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+    return calculate(request)
 
 
-def water_pinch_json(request_json: str) -> str:
-    return json.dumps(water_pinch(json.loads(request_json)))
+def water_targets_json(request_json: str) -> str:
+    return json.dumps(water_targets(json.loads(request_json)))
 
 
 def diffusion(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:

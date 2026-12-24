@@ -11,7 +11,9 @@ product mass + the signed balance residual per product mass.
 
 Request: feeds is an optional list of feed unit IDs (default all). outlets
 maps product unit IDs to product (default), waste, water, recovered or exclude.
-Fates apply to complete streams. Rate and residual fields are in kg/s. Ratios
+Fates apply to complete streams, unless product_components lists the component
+IDs that count as product: the rest of a product outlet is then waste (its water
+is water in waste), and carbon efficiency counts only the listed components. Rate and residual fields are in kg/s. Ratios
 are fractions, not percentages. Carbon efficiency counts carbon atoms in the
 product outlets divided by carbon atoms entering. Reaction mass efficiency
 (Curzons et al., Green Chem. 3 (2001), 1–6) uses the actual designated product
@@ -124,6 +126,10 @@ def _calculate(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         raise _invalid("feeds")
     if not isinstance(fates, dict) or any(kinds.get(k) != "product" or v not in _FATES for k, v in fates.items()):
         raise _invalid("outlets")
+    counted = request.get("product_components")
+    if counted is not None and (not isinstance(counted, list) or not counted
+                                or any(c not in [x.id for x in fs.components] for c in counted)):
+        raise _invalid("product_components")
 
     constants, _ = property_data(fs.components)
     mass, atoms, water = {}, {}, set()
@@ -165,12 +171,21 @@ def _calculate(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
             for c, n in moles.items():
                 moles_in[c] += n
         if fate and fate != "exclude":
-            boundary["outlets"].append({"unit": end, "stream": stream.id, "fate": fate, "mass_flow": rate})
-            outputs[fate].append(rate)
-            if fate == "product":
-                for c, n in moles.items():
+            row = {"unit": end, "stream": stream.id, "fate": fate, "mass_flow": rate}
+            boundary["outlets"].append(row)
+            if fate != "product":
+                outputs[fate].append(rate)
+            else:
+                useful = {c: n for c, n in moles.items() if counted is None or c in counted}
+                rest = [c for c in moles if c not in useful]
+                impurities = math.fsum(moles[c] * mass[c] for c in rest)
+                outputs["product"].append(math.fsum(n * mass[c] for c, n in useful.items()))
+                outputs["waste"].append(impurities)
+                water_in_waste.append(math.fsum(moles[c] * mass[c] for c in rest if c in water))
+                row["impurities"] = impurities
+                for c, n in useful.items():
                     moles_product[c] += n
-            elif fate == "waste":
+            if fate == "waste":
                 water_in_waste.append(math.fsum(moles.get(c, 0.0) * mass[c] for c in water))
 
     product, waste, aqueous, recovered = (math.fsum(outputs[k]) for k in _FATES[:-1])

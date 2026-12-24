@@ -1650,6 +1650,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: `web/src/results/trace.test.tsx` reads the engine's sources and fails if a step, value or column has no text. All examples were solved and every key was known; the PFR, exchanger and shortcut column were looked at in Chromium.
 - Next / blockers: units with zero feed give no steps. T318 (explanations from these steps) can start.
 
+## 2026-12-24 — Claude — T283
+
+- Done: *Results → Instrument list* shows the instruments and valves of the P&ID by loop number: service, unit or stream, place, the valve or controller they work with, fail position and the solved value. CSV export. It is there without a run too.
+- Tests: `web/src/results/documents.test.tsx`.
+- Next / blockers: ranges, set points and models of instruments are not stored in the document.
+
 ## 2026-12-24 — Claude — hand-over
 
 The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.

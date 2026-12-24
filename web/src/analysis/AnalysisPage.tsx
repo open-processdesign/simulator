@@ -60,12 +60,14 @@ import { Agitator, FluidisedBed, PackedBed, ReactiveDistillation, TrickleBed } f
 import { KineticFit } from "./KineticFit";
 import { Emissions, Waste } from "./ReleaseTools";
 import { SteamTool } from "./SteamTool";
+import { NaturalGas, PrsvTool, QualityLines, SolidLiquid } from "./ThermoTools";
+import { Compatibility, HazardClasses, SafetySheets } from "./ChemicalSafety";
 import { SankeyTool } from "./SankeyTool";
 import { TagTool } from "./TagTool";
 
 /** Calculations beside the flowsheet (T141 and later): a list of tools, inputs, then the result. */
 export const GROUPS = [
-  { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, assay: AssayTool, diffusion: DiffusionTool } },
+  { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, quality_lines: QualityLines, residue: ResidueCurves, liquid: LiquidLiquid, solid_liquid: SolidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, gerg: NaturalGas, prsv: PrsvTool, assay: AssayTool, diffusion: DiffusionTool } },
   { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, pipeline: PipeLine, pump: PumpCurve, network: PipeNetwork, economic_pipe: EconomicDiameter, plate: PlateExchanger, cooling_tower: CoolingTower, vessel: PressureVessel, shell_tube: ShellTube, vacuum: VacuumTool, tags: TagTool, compressor_map: CompressorMap } },
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
   { key: "reactors", tools: { kinetic_fit: KineticFit, packed_bed: PackedBed, fluidised_bed: FluidisedBed, trickle_bed: TrickleBed, reactive_distillation: ReactiveDistillation, catalyst_life: CatalystLife, agitator: Agitator } },
@@ -73,7 +75,7 @@ export const GROUPS = [
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
   { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, pareto: ParetoTool, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions, profiles: ProfileComparison, simultaneous: Simultaneous } },
   { key: "costs", tools: { utilities: Utilities, steam: SteamTool, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, emissions: Emissions, waste: Waste, sankey: SankeyTool, exchanger_network: ExchangerNetwork, exergy: ExergyTool, green: GreenMetrics, water_pinch: WaterPinch, price_records: PriceRecords } },
-  { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, safety_report: SafetyReport } },
+  { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, sheets: SafetySheets, hazards: HazardClasses, compatibility: Compatibility, safety_report: SafetyReport } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter, reconcile: Reconcile, plant_data: PlantData } },
   { key: "learn", tools: { lessons: Lessons, class_check: ClassCheck } },
 ] as const;

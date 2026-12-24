@@ -7,15 +7,21 @@ import { useUnits } from "@/units/UnitSetProvider";
 import { XYChart } from "./charts";
 import { Card, KeyFigures, ToolLayout, useCalculation } from "./shared";
 
+/** Mole fractions of a form, starting with those of the first feed. */
+export function useFeedFractions() {
+  const { doc } = useFlowsheet();
+  return useState<Record<string, number>>(() => {
+    const feed = doc.streams.find((s) => s.state?.mole_fractions)?.state?.mole_fractions;
+    return feed ? { ...feed } : Object.fromEntries(doc.components.map((c) => [c.id, 1 / doc.components.length]));
+  });
+}
+
 /** P–T envelope of a mixture with its critical point (T143B). */
 export function PhaseEnvelope() {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
   const { outcome, run, ready } = useCalculation("diagram");
-  const [fractions, setFractions] = useState<Record<string, number>>(() => {
-    const feed = doc.streams.find((s) => s.state?.mole_fractions)?.state?.mole_fractions;
-    return feed ? { ...feed } : Object.fromEntries(doc.components.map((c) => [c.id, 1 / doc.components.length]));
-  });
+  const [fractions, setFractions] = useFeedFractions();
   const used = doc.components.filter((c) => (fractions[c.id] ?? 0) > 0);
   return (
     <ToolLayout outcome={outcome} ready={ready} onRun={() => void run(doc, { type: "envelope", mole_fractions: fractions })}

@@ -32,11 +32,23 @@ export interface AlarmSetting {
 export type AlarmLimits = Partial<Record<Exclude<LimitName, AlarmName>, number>> & Partial<Record<AlarmName, AlarmSetting>>;
 export interface AlarmRow { node: NodeRef; variable: string; unit: string; limits: AlarmLimits }
 
+/** A safety data sheet of a supplier (T261); the engine wants either a web address or a file name. */
+export interface SheetRow { cas: string; supplier: string; product_name: string; language: string; jurisdiction: string; version: string; revision_date: string; url?: string; file_name?: string }
+/** One hazard class of a substance as a source states it (T262). */
+export interface HazardRow { cas: string; jurisdiction: string; hazard_class: string; category: string; h_code: string; pictogram: string | null; signal_word: string | null; source: string; date: string }
+/** What a source says about two components together (T263). */
+export interface PairRow {
+  kind: "component"; pair: [string, string]; result: "incompatible" | "caution" | "no reaction expected"; hazard_text: string;
+  evidence: { source: string; date: string }; review: { status: "reviewed" | "unreviewed"; name: string | null; date: string | null };
+}
+export interface ChemicalRecords { sheets?: SheetRow[]; max_age_days?: number; hazards?: HazardRow[]; pairs?: PairRow[] }
+
 export interface SafetyRecord {
   hazop?: HazopSheet;
   alarms?: { rows: AlarmRow[] };
   /** Requests of the relief valve and storage tank tools, sized again for the report. */
   sizing?: Record<string, unknown>[];
+  chemicals?: ChemicalRecords;
   assumptions?: string[];
   documents?: string[];
   reviewers?: string[];
@@ -57,6 +69,12 @@ export function safetyOf(doc: Flowsheet) {
     reviewers: list(record.reviewers),
     approver: record.approver ?? {},
   };
+}
+
+/** The chemical records of a document with every list present. */
+export function chemicalsOf(doc: Flowsheet) {
+  const c = doc.safety?.chemicals ?? {};
+  return { sheets: list(c.sheets), max_age_days: c.max_age_days ?? 3 * 365, hazards: list(c.hazards), pairs: list(c.pairs) };
 }
 
 /** The request of `safety_report`: only the parts that hold something, so that the others read as not supplied. */

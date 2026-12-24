@@ -2074,3 +2074,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits of earlier topics, also in `docs/VALIDATION.md`: no published gas or two-phase network with complete data (T457); IEC 60534 example 3 differs by 3 % because its pipe diameter differs from ours; polymerization has no gel effect, so conversions above 20 % in bulk come out too low (T412).
 - open: prices of cyclones, precipitators, thickeners, screens, centrifuges, crystallisers, tunnel dryers and fluidised beds.
 - next: batch, T396 to T406.
+
+## 2026-12-24 · T1029 · Claude (general gaps)
+- done: files, results and schemas of 0.1.0 to 0.1.3 and of today; upgrade steps in the engine and the web app (none needed yet); a file of a newer version is named as such.
+- checked: all 18 kept files reproduce their old results.
+- with every release: run `engine/scripts/keep_saved_files.py`.
+- next: the screens of T1027 and T318.

@@ -996,3 +996,8 @@ A new flowsheet unit is a description in `engine/opd_engine/unit_models` (ports,
 A flowsheet with a unit that sorts, makes, grinds or dries particles carries its solids along with the fluid, unit by unit, because these units need the solved fluid. Other flowsheets, and the DWSIM adapter, keep the linear routing of T159B2. In a recycle the fluid converges first; then the solids of every size class are repeated until they stop changing, up to 1000 passes.
 
 A size distribution is a list of class limits with the mass finer than each. Units take a class at the geometric mean of its limits, the finest at half its limit. Classes are never merged, so the mass of each is conserved. A moist solid is a dry solid and the liquid of its stream. Crystals are a new solid named after the solute; the component balance counts the solute as consumed.
+
+**D471 · 2026-12-24 · Files of every release are kept with their results; the interaction parameters of their time belong to them (T1029).** — accepted
+- Each release's examples were solved with that release's own engine. Today's engine gives the same numbers within 1e-6 when it gets the same interaction parameters; without them results differ by up to a few per cent, and traces by more, because of the data bank of D120.
+- The test therefore checks two things: same result with the old parameters, and that the file still solves with the present ones.
+- The format may only grow inside version 0.1; the schemas of the releases are kept and compared. Other changes need a new version with a step in both the engine and the web app (`docs/FILE_FORMAT.md`).

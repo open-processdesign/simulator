@@ -208,7 +208,8 @@ def property_fit(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]
     for i, letter in enumerate(names):
         value, half = outer(i, p[i]), band * float(errors[i])
         logged = value != p[i]
-        fitted.append([letter, value, float(errors[i]) * (value if logged else 1), outer(i, p[i] - half) if half < 700 else None, outer(i, p[i] + half) if half < 700 else None])
+        ends = [float(outer(i, p[i] + d)) if not logged or half < 700 else None for d in (-half, half)]
+        fitted.append([letter, float(value), float(errors[i] * (value if logged else 1)), *ends])
         if noise and not logged and abs(p[i]) < half:
             loose.append(letter)
     if loose:

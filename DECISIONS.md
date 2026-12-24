@@ -1082,6 +1082,14 @@ Two streams with different size tables were mixed as step curves: a class counte
 
 A mixer whose solids and liquid already have one temperature could fail with "f(a) and f(b) must have different signs", because both ends of the search were zero but for rounding. The end with the smaller error is now taken; the check of the energy balance behind it is unchanged.
 
+## D590 — Columns warn where the liquid would split (Claude, Duet; T395)
+
+Every column unit calculates one liquid on a stage. With an activity model that can split (NRTL, UNIQUAC, UNIFAC, Margules, Van Laar, regular solution) the liquid of every stage is now tested with Michelsen's tangent plane criterion after the column has converged, and `column_two_liquids` names the stages. It is a warning and not an error: saved files keep their results, and a split near the condenser often leaves the rest of the column usable. A three-phase column is a task of its own (T1290).
+
+## D591 — Published columns with an unknown number of ideal stages (Claude, Duet; T526, T527)
+
+Field tests give trays, not stages. The cases take one ideal stage for three trays of an oil absorber and one for each tray of a large light-hydrocarbon splitter, and say so. The stage number is not adjusted until the products agree; what depends on it is marked as a known gap with its cause.
+
 ## D660 — Liquid enthalpy from liquid data (Claude, Duet; T1260)
 
 With activity coefficients, the enthalpy of a liquid followed from the vapour pressure and an ideal gas (Gibbs–Helmholtz). That is consistent, but it puts the non-ideality of the vapour into the heat capacity of the liquid: 9 % too little heat for water between 300 and 400 K. The liquid now takes its measured heat capacity, and one heat of vaporization, at the normal boiling point. The price is a small difference between fugacities and enthalpies, 0.2 % of the heat of vaporization of water at 25 °C and 4 % at 150 °C; the fugacities alone decide which phase is stable.

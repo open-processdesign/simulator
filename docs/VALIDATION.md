@@ -609,6 +609,18 @@ Limits: one reaction of first order in a dilute reactant for the fluidised and t
 
 No measured molar-mass distribution was compared. There is no gel effect, so bulk results above about 20 % conversion are too low, and the tool says so. The propagation constants are from table 1 of D'hooge et al., Polymers 7 (2015) 1789 (CC BY). The benchmark report gives the sum of squares but not the constants; ours (5.93, 2.96, 2.05, 27.5 and 4.00 · 10⁻⁵ 1/s) are therefore only kept against changes. The intervals are linear approximations.
 
+## Property equations from data (T371; `engine/tests/test_calc_property_fit.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Straight line through 36 points: constants, their standard errors, standard deviation, sum of squares | NIST Statistical Reference Datasets, Norris (certified values; copy in the tests of SciPy) | 1e-9 |
+| Ten equations with relative and absolute weights | exact values give back the constants | 1e-3; values 1e-8 |
+| The constants entered in *Property data* | the same values there: order, logarithms, Tc, Pc and unit factor | 1e-6 |
+| 95 % intervals of A, B, C of Antoine and the band of the curve | 300 sets with random noise: the truth is inside in 91 to 99 % | |
+| Vapour pressure of water, 300 to 640 K, Wagner; 300 to 400 K, Antoine | IAPWS-95 | 0.5 %; 0.3 % |
+
+The standard errors of the nonlinear equations rest on the noise test, not on certified values: the nonlinear NIST sets could not be opened.
+
 ## Pressure networks for liquid, gas and two phases (T456 to T458, T463, T464; `engine/tests/test_calc_pressure_network.py`)
 
 | Check | Reference | Tolerance |
@@ -907,6 +919,25 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 - **Dynamics.** Fifteen small plants (tanks, reactors, exchanger, drums, kettle, condenser, gas vessels, column A, level and pressure loops) go through the same checks: at rest at the steady state (1e-5; column A 2e-3, because it starts from a straight profile), closer with a smaller tolerance, balances (1e-6), and one run in two halves (1e-5). Responses are compared with exact solutions (Erlang's distribution, level ramps, series and reversible reactions, dead times) or with the equations written out for SciPy (column A at four other inputs: 2e-5 in the mole fractions; choked and unchoked vessels: 1e-5; blend temperatures: 1e-4 K).
 - **Relief.** Flashing flow of boiling water against homogeneous equilibrium with IAPWS-95: the mass flux with Peng and Robinson's equation is 3.0 % low at 5 bar, 4.4 % at 20 bar and 6.4 % at 60 bar, which gives an area that much larger. The liquid volume comes from a density correlation and not from the equation of state; for boiling water ∫v dP and the enthalpy difference to the throat therefore differ by about 11 %. The flux uses ∫v dP.
 - **Found and fixed.** (1) An absent component swings around zero within the tolerance; cutting it off there bent the equations, and the exchanger example needed 1,285 steps and 88 s instead of 33 steps and 3 s. (2) A tank that ran empty stopped the integration; now a film of 1e-5 of the first contents stays. (3) A front that left one dead-time line and entered a second one was smeared over a step of the solver; it is now located.
+
+## Columns against plants, tests and other simulators (T395, T526 to T528, T676 to T712, T718, T719, T731 to T733; `engine/tests/test_val_columns.py`)
+
+Five cases are in the Validation Center, the rest in the tests. Nothing was fitted.
+
+| Column | Reference | Result |
+|---|---|---|
+| Oil absorber, 20 trays, 232 psia, 8 components | field test, Phillips Petroleum (thesis, Oklahoma State University) | nitrogen to propane in the lean gas within 0.8 %; temperatures within 1.8 K; the C5 fraction, 0.5 lbmol/h, comes out too low |
+| Oil absorber, 24 trays, 400 psia, 7 components | field test, N.G.A.A. unit 3 (same thesis) | methane 0.9 %, CO₂ 3.5 %, ethane and propane 8 and 9 % too low; temperatures within 2.6 K |
+| Isobutane and n-butane, 74 valve trays, 8 components | plant data of Ilme; ChemSep with Peng–Robinson | main products within 0.7 %, two tray temperatures within 0.7 K, one 1.7 K off; impurities 0.6 % where the plant has 0.2 and 0.3 %, because real trays of this size work better than ideal stages. ChemSep: within 0.15 percentage points and 0.7 K |
+| Depropanizer, 24 stages, partial condenser, 6 components | CHEMCAD with SRK (Chem. Eng. Educ. 55 (2021) 104) | key components within 2.4 %; condenser 0.9 K, reboiler 1.5 K; K-values of the feed within 6 % |
+| Decanter for ethanol, water and cyclohexane, 45 °C | ProSimPlus with Dortmund UNIFAC | water-rich phase within 1e-4 in mass fraction |
+| Sheet packings at total reflux, cyclohexane and n-heptane | HETP measured at FRI and SRP (Distillation & Absorption 2006, paper 22) | within 15 % with the whole surface wetted, Mellapak at 0.33 bar 20 to 25 % too low; 1.6 to 2.1 times too tall with the default for gauze (T1291) |
+
+- **Inputs that the sources leave open.** The absorber tests give only a molar mass for the oil (223 and 207): it is n-hexadecane and n-pentadecane here. One ideal stage stands for three trays; propane and lighter components do not depend on that. The corrugations of the packings are right-angled, with a height that follows from 250 m²/m³. The splitter gets its measured reboiler duty, because its reflux is 29 K below the boiling point, which the column unit cannot take.
+- **Shortcut method, McCabe–Thiele and the column units** are compared with Fenske's, Underwood's, Gilliland's (Molokanov) and Kremser's equations written out in the test, for three mixtures, three feed conditions and several column sizes; stages of the four published columns are flashed again one by one.
+- **Two liquids (T395).** No column unit calculates a second liquid. ProSim's azeotropic column of the same plant does not converge here or gives a product with 20 % water, a different steady state. The stage liquids are now tested for stability (Michelsen's tangent plane) and the result carries a warning; the test itself agrees with the measured tie line of 1-butanol and water.
+- **Found, not changed.** Duties of the shortcut column with a vapour distillate (T1292).
+- **Not found with complete data:** a measured stripper, sieve-tray column, side-draw column, pumparound, reactive column or heteroazeotropic column. The sources we could open show such data only as plots.
 
 ## Membranes and adsorption (T450 to T455)
 

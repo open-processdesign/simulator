@@ -14,7 +14,7 @@ answer is converted to them, so that a row can be checked against the publicatio
 
 A check is {"label": {"en", "tr"}, "path": "streams.S9.molar_flow", "times" and "per": optional paths of
 a factor and a divisor, "reference", "unit", "tolerance", "relative": optional, "gap": optional {"en", "tr"}}.
-A tolerance is a difference in kelvin for temperatures, a difference for fractions (unit "1") unless
+A tolerance is a difference in the unit of the reference for temperatures, a difference for fractions (unit "1") unless
 `relative` is set, and relative for everything else.
 
 A `gap` explains a deviation that is known and larger than the tolerance. It is reported, never
@@ -30,14 +30,14 @@ from typing import Any
 # Factor and offset to SI. Relative and absolute comparison do not need more than this.
 _UNITS: dict[str, tuple[float, float]] = {
     "1": (1.0, 0.0), "K": (1.0, 0.0), "degC": (1.0, 273.15), "Pa": (1.0, 0.0), "kPa": (1e3, 0.0), "bar": (1e5, 0.0),
-    "mol/s": (1.0, 0.0), "kmol/h": (1 / 3.6, 0.0), "kg/s": (1.0, 0.0), "kg/h": (1 / 3600, 0.0), "kg": (1.0, 0.0),
+    "degF": (1 / 1.8, 459.67 / 1.8), "lbmol/h": (453.59237 / 3600, 0.0), "mol/s": (1.0, 0.0), "kmol/h": (1 / 3.6, 0.0), "kg/s": (1.0, 0.0), "kg/h": (1 / 3600, 0.0), "kg": (1.0, 0.0),
     "W": (1.0, 0.0), "kW": (1e3, 0.0), "MJ/h": (1e6 / 3600, 0.0), "hp": (745.69987, 0.0),
     "MMBtu/h": (1055.05585262e6 / 3600, 0.0), "m2": (1.0, 0.0), "s": (1.0, 0.0),
     "kg/(m2*h)": (1 / 3600, 0.0), "m3/kg": (1.0, 0.0), "kg/m3": (1.0, 0.0), "m/s": (1.0, 0.0),
     "cm2/s": (1e-4, 0.0), "mm": (1e-3, 0.0), "t/h": (1 / 3.6, 0.0), "ppm": (1e-6, 0.0), "USD": (1.0, 0.0),
     "kJ/kg": (1e3, 0.0), "kJ/(kg*K)": (1e3, 0.0), "cm2": (1e-4, 0.0), "mol/kg": (1.0, 0.0), "m3/h": (1 / 3600, 0.0), "atm": (101325.0, 0.0), "%": (0.01, 0.0),
 }
-_ABSOLUTE = {"1", "K", "degC"}
+_ABSOLUTE = {"1", "K", "degC", "degF"}
 _CALCULATIONS = {  # does it take a document?
     "evaporator": False, "separation": True, "solids": True, "electrolytes": False, "gerg2008": False, "piping": True,
     "diffusion": True, "solid_liquid": True, "cooling_tower": False, "water_targets": False, "pressure_vessel": False,

@@ -1,0 +1,146 @@
+{
+  "id": "butane-splitter-74-trays",
+  "order": 173,
+  "group": "units",
+  "title": {"en": "Isobutane and n-butane splitter with 74 trays", "tr": "74 tepsili izobütan ve n-bütan kolonu"},
+  "source": {"kind": "experiment", "text": "Plant data of Ilme (1997) and Klemola and Ilme, Ind. Eng. Chem. Res. 35 (1996) 4579, as reconciled in the ChemSep tutorial on efficiencies", "url": "https://skoge.folk.ntnu.no/prost/proceedings/distillation10/DA2010%20Sponsor%20Information/ChemSep/ChemSep%20Info%20&%20Tutorials/ChemSepTutorial_Efficiencies.pdf"},
+  "note": {
+    "en": "Eight components, 74 ideal trays with condenser and reboiler. The measured reflux is 29 K below its boiling point and condenses more vapour inside the column, so the measured reboiler duty (10.24 MW) is given instead of the reflux ratio. ChemSep with Peng–Robinson and the same stages finds 93.67 % and 0.53 % isobutane; this program 93.6 % and 0.56 %.",
+    "tr": "Sekiz bileşen; yoğuşturucu ve kaynatıcıyla birlikte 74 ideal tepsi. Ölçülen geri akış kaynama noktasının 29 K altında ve kolon içinde ek buhar yoğuşturur; bu yüzden geri akış oranı yerine ölçülen kaynatıcı ısısı (10,24 MW) verildi. ChemSep, Peng–Robinson ve aynı kademelerle %93,67 ve %0,53 izobütan buluyor; bu program %93,6 ve %0,56."
+  },
+  "kind": "flowsheet",
+  "checks": [
+    {
+      "label": {"en": "Isobutane in the distillate, mass %", "tr": "Üst üründe izobütan, kütlece %"},
+      "path": "streams.OUT0.mass_fractions.ic4",
+      "reference": 94.2,
+      "unit": "%",
+      "tolerance": 0.01
+    },
+    {
+      "label": {"en": "Propane in the distillate, mass %", "tr": "Üst üründe propan, kütlece %"},
+      "path": "streams.OUT0.mass_fractions.c3",
+      "reference": 4.94,
+      "unit": "%",
+      "tolerance": 0.1
+    },
+    {
+      "label": {"en": "n-Butane in the distillate, mass %", "tr": "Üst üründe n-bütan, kütlece %"},
+      "path": "streams.OUT0.mass_fractions.nc4",
+      "reference": 0.2,
+      "unit": "%",
+      "tolerance": 0.1,
+      "gap": {
+        "en": "The 74 real trays separate better than 74 ideal stages: the vapour meets liquid that is not mixed across the large trays. The source finds an overall efficiency of 111 to 119 % with three property methods.",
+        "tr": "74 gerçek tepsi, 74 ideal kademeden daha iyi ayırıyor; çünkü büyük tepsilerde sıvı boydan boya karışmıyor. Kaynak üç özellik yöntemiyle toplam verimi %111–119 buluyor."
+      }
+    },
+    {
+      "label": {"en": "n-Butane in the bottoms, mass %", "tr": "Alt üründe n-bütan, kütlece %"},
+      "path": "streams.OUT1.mass_fractions.nc4",
+      "reference": 98.1,
+      "unit": "%",
+      "tolerance": 0.01
+    },
+    {
+      "label": {"en": "Isobutane in the bottoms, mass %", "tr": "Alt üründe izobütan, kütlece %"},
+      "path": "streams.OUT1.mass_fractions.ic4",
+      "reference": 0.3,
+      "unit": "%",
+      "tolerance": 0.1,
+      "gap": {
+        "en": "The 74 real trays separate better than 74 ideal stages: the vapour meets liquid that is not mixed across the large trays. The source finds an overall efficiency of 111 to 119 % with three property methods.",
+        "tr": "74 gerçek tepsi, 74 ideal kademeden daha iyi ayırıyor; çünkü büyük tepsilerde sıvı boydan boya karışmıyor. Kaynak üç özellik yöntemiyle toplam verimi %111–119 buluyor."
+      }
+    },
+    {
+      "label": {"en": "Isopentane in the bottoms, mass %", "tr": "Alt üründe izopentan, kütlece %"},
+      "path": "streams.OUT1.mass_fractions.ic5",
+      "reference": 1.12,
+      "unit": "%",
+      "tolerance": 0.1
+    },
+    {
+      "label": {"en": "Temperature of tray 9", "tr": "9. tepsinin sıcaklığı"},
+      "path": "profiles.U.series.temperature.values.9",
+      "reference": 47.5,
+      "unit": "degC",
+      "tolerance": 1.0,
+      "gap": {
+        "en": "The 74 real trays separate better than 74 ideal stages: the vapour meets liquid that is not mixed across the large trays. The source finds an overall efficiency of 111 to 119 % with three property methods.",
+        "tr": "74 gerçek tepsi, 74 ideal kademeden daha iyi ayırıyor; çünkü büyük tepsilerde sıvı boydan boya karışmıyor. Kaynak üç özellik yöntemiyle toplam verimi %111–119 buluyor."
+      }
+    },
+    {
+      "label": {"en": "Temperature of tray 65", "tr": "65. tepsinin sıcaklığı"},
+      "path": "profiles.U.series.temperature.values.65",
+      "reference": 62.2,
+      "unit": "degC",
+      "tolerance": 1.0
+    },
+    {
+      "label": {"en": "Temperature of tray 74", "tr": "74. tepsinin sıcaklığı"},
+      "path": "profiles.U.series.temperature.values.74",
+      "reference": 63.2,
+      "unit": "degC",
+      "tolerance": 1.0
+    }
+  ],
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "butane-splitter-74-trays",
+    "components": [
+      {"id": "c3", "name": "Propane", "cas": "74-98-6"},
+      {"id": "ic4", "name": "Isobutane", "cas": "75-28-5"},
+      {"id": "nc4", "name": "n-Butane", "cas": "106-97-8"},
+      {"id": "ib", "name": "Isobutene", "cas": "115-11-7"},
+      {"id": "b1", "name": "1-Butene", "cas": "106-98-9"},
+      {"id": "neo", "name": "Neopentane", "cas": "463-82-1"},
+      {"id": "ic5", "name": "Isopentane", "cas": "78-78-4"},
+      {"id": "nc5", "name": "n-Pentane", "cas": "109-66-0"}
+    ],
+    "thermo": {"package": "PR"},
+    "units": [
+      {
+        "id": "U",
+        "type": "stage_column",
+        "specs": {
+          "number_of_stages": {"value": 76, "unit": "1"},
+          "feed_stage": {"value": 38, "unit": "1"},
+          "reboiler_duty": {"value": 10240000.0, "unit": "W"},
+          "bottom_rate": {"value": 85.7751, "unit": "mol/s"},
+          "pressure": {"value": 658600, "unit": "Pa"},
+          "stage_pressure_drop": {"value": 470, "unit": "Pa"}
+        },
+        "options": {"condenser": "total", "reboiler": "kettle"}
+      },
+      {"id": "FEED0", "type": "feed"},
+      {"id": "PROD0", "type": "product"},
+      {"id": "PROD1", "type": "product"}
+    ],
+    "streams": [
+      {
+        "id": "IN0",
+        "from": {"unit": "FEED0", "port": "out"},
+        "to": {"unit": "U", "port": "in"},
+        "state": {
+          "pressure": {"value": 892670, "unit": "Pa"},
+          "molar_flow": {"value": 125.2357, "unit": "mol/s"},
+          "mole_fractions": {"c3": 0.02023491, "ic4": 0.2939737, "nc4": 0.6746742, "ib": 0.001342479, "b1": 0.002065352, "neo": 0.0008833633, "ic5": 0.006183543, "nc5": 0.000642446},
+          "vapor_fraction": {"value": 0.0, "unit": "1"}
+        }
+      },
+      {
+        "id": "OUT0",
+        "from": {"unit": "U", "port": "top"},
+        "to": {"unit": "PROD0", "port": "in"}
+      },
+      {
+        "id": "OUT1",
+        "from": {"unit": "U", "port": "bottom"},
+        "to": {"unit": "PROD1", "port": "in"}
+      }
+    ]
+  }
+}

@@ -2145,6 +2145,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 
 - Draft of the JOSS paper (`paper/paper.md`, `paper/paper.bib`), about 1,080 words; nothing submitted.
 
+## 2026-12-24 · Engine tests in four parts · Claude (general gaps)
+
+- `.github/workflows/engine.yml`: the suite is split with `pytest --shard k/4`; no test was left out.
+
 ## 2026-12-24 · T1019 · Claude (general gaps)
 - done: crash screen for a view, a tool and the whole page, with save, retry and reload (`web/src/components/CrashScreen.tsx`).
 - checked: Vitest; `e2e/crash.spec.ts` in Chrome with a stored flowsheet that cannot be drawn.

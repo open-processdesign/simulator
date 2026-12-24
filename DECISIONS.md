@@ -941,6 +941,8 @@ The files also showed an error of ours: a zero-order reaction in a plug flow rea
 
 **D482 · 2026-12-24 · The JOSS paper is a draft in `paper/`, and cannot be submitted before 20 May 2027 (T1028).** The journal asks for six months of public history and for use or contributions from outside the project; the repository is public since 20 November 2026. The draft states openly that AI agents wrote most of the code and text, because the journal requires this disclosure. What only the maintainer can fill in or confirm is marked in the text and listed in `paper/README.md`.
 
+**D483 · 2026-12-24 · The engine tests run on four machines in a pull request.** 5,000 tests took 12 minutes on one machine, longer than the time between two merges, so finished pull requests waited for each other again and again. `engine/tests/conftest.py` gives every fourth test to each part; all tests still run on every pull request, and the required check `test` is green only when all parts are.
+
 **D471 · 2026-12-24 · Files of every release are kept with their results; the interaction parameters of their time belong to them (T1029).** — accepted
 - Each release's examples were solved with that release's own engine. Today's engine gives the same numbers within 1e-6 when it gets the same interaction parameters; without them results differ by up to a few per cent, and traces by more, because of the data bank of D120.
 - The test therefore checks two things: same result with the old parameters, and that the file still solves with the present ones.

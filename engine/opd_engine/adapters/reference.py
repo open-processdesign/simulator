@@ -98,7 +98,7 @@ from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, group_models, prsv_mix, saft
+from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, group_models, prsv_mix, saft, translated_pr
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash
@@ -134,11 +134,13 @@ _CONTACT_COLUMNS = {
     "stripper": _GAS_LIQUID_PORTS,
     "liquid_liquid_extractor": (("light_liquid_in", "heavy_liquid_in"), ("light_liquid", "heavy_liquid")),
 }
-UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS, unit_models.MODELS)
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | saft.HELMHOLTZ_PACKAGES | _GROUP_ACTIVITY_PACKAGES | classic_activity.PACKAGES
+UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS)
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | saft.HELMHOLTZ_PACKAGES | _GROUP_ACTIVITY_PACKAGES | classic_activity.PACKAGES
 
 # Equations of state for both phases, with one k_ij per pair.
-EOS_PACKAGES = frozenset({"PR", "PRSV", "SRK"}) | saft.HELMHOLTZ_PACKAGES
+EOS_PACKAGES = frozenset({"PR", "PRSV", "TCPR", "SRK"}) | saft.HELMHOLTZ_PACKAGES
+# Methods chosen for their liquid volumes, which then replace the liquid-volume correlations.
+_OWN_VOLUME = frozenset({"TCPR", "BWRS"})
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -201,6 +203,7 @@ _COLUMN_TARGET_BOUNDS = {"purity": ("target_reflux_min", "target_reflux_max"),
 _VESSEL_SIZING = ("vessel_k_factor", "vessel_retention_time", "vessel_height_ratio", "vessel_liquid_level")
 _COLUMN_SIZING = {"trays": ("column_vapor_velocity", "column_tray_spacing", "column_tray_efficiency"),
                   "packing": ("column_vapor_velocity", "column_hetp")}
+UNIT_TYPES |= frozenset(unit_models.MODELS)  # units described as data
 _DRIVER_UNITS = ("pump", "compressor", "polytropic_compressor", "multistage_compressor")
 _DRIVER_SPECS = ("shaft_design_factor", "driver_efficiency")
 _VALVE_SPECS = ("valve_diameter", "valve_fl", "valve_fd")
@@ -322,11 +325,14 @@ class _Thermo:
             gas, liquid = saft.phases(self.package, self.cas, self.constants, self.props.HeatCapacityGases, self._kijs(fs, n))
         else:
             kijs = self._kijs(fs, n)
-            eos = {"PR": PRMIX, "PRSV": prsv_mix.PRSVMIX, "SRK": SRKMIX}[self.package]
+            eos = {"PR": PRMIX, "PRSV": prsv_mix.PRSVMIX, "TCPR": translated_pr.PRMIXTranslatedConsistent,
+                   "SRK": SRKMIX}[self.package]
             kwargs = dict(Tcs=self.constants.Tcs, Pcs=self.constants.Pcs,
                           omegas=self.constants.omegas, kijs=kijs)
             if self.package == "PRSV":
                 kwargs["kappa1s"] = prsv_mix.kappa1s(self.constants, self.props)
+            elif self.package == "TCPR":
+                kwargs.update(translated_pr.options(self.constants, self.props))
             gas = CEOSGas(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = CEOSLiquid(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
 
@@ -470,6 +476,11 @@ class _Thermo:
             if liquid is None:
                 raise ValueError("IF97 liquid volume requires liquid water")
             return liquid.V()
+        if self.package in _OWN_VOLUME:
+            liquid = self.flasher.liquids[0] if len(self.ids) == 1 else self.flasher.liquid
+            volume = liquid.to(T=T, P=P, zs=zs).V()
+            if math.isfinite(volume) and volume > 0:
+                return float(volume)
         return sum(z * vl.T_dependent_property(T) for z, vl in zip(zs, self.props.VolumeLiquids) if z > 0)
 
     def _activity_liquid(self, model: Any) -> GibbsExcessLiquid:
@@ -486,8 +497,8 @@ class _Thermo:
         """Margules, van Laar (one pair) or regular solutions; see `classic_activity`."""
         if n == 1:
             return IdealSolution(T=298.15, xs=[1.0])
-        if self.package == "REGULAR":
-            return classic_activity.regular_model(self.ids, self.props)
+        if self.package in classic_activity.SOLUBILITY:
+            return classic_activity.regular_model(self.ids, self.props, self.package)
         if n > 2:
             raise ValueError(f"{self.package} holds for two components; choose NRTL, Wilson or UNIQUAC for more")
         rows = binary_parameter_table(fs)
@@ -986,7 +997,7 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
                 value, source, reference = given[frozenset((ci.id, cj.id))]
             else:
                 lookup = saft.interaction if fs.thermo.package in saft.HELMHOLTZ_PACKAGES else cubic_kij.kij
-                found = lookup({"PRSV": "PR"}.get(fs.thermo.package, fs.thermo.package), ci.cas, cj.cas) if ci.cas and cj.cas else None
+                found = lookup({"PRSV": "PR", "TCPR": "PR"}.get(fs.thermo.package, fs.thermo.package), ci.cas, cj.cas) if ci.cas and cj.cas else None
                 value, source, reference = found or (0.0, "missing", None)
             rows.append({"i": ci.id, "j": cj.id, "name": "kij", "value": value, "source": source,
                          **({"reference": reference} if reference else {})})
@@ -1106,9 +1117,9 @@ class ReferenceAdapter:
         petroleum = any(c.petroleum is not None for c in fs.components)
         if petroleum and fs.thermo.package not in {"PR", "SRK"}:
             issues.append(_error("petroleum_package", "thermo", None))
-        if fs.thermo.package == "LKP" and any(c.cas in {"7732-18-5", "67-56-1", "64-17-5"} for c in fs.components):
+        if fs.thermo.package in saft.CORRESPONDING_STATES and any(c.cas in saft.BONDED for c in fs.components):
             issues.append(_error("unsupported_thermo", "thermo", None,
-                                 package="LKP", engine=self.name))
+                                 package=fs.thermo.package, engine=self.name))
         steam = fs.thermo.package == "IAPWS97"
         if steam and [c.cas for c in fs.components] != ["7732-18-5"]:
             issues.append(_error("unknown_component_data", "component", None,

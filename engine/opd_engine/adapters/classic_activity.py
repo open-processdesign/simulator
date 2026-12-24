@@ -1,4 +1,4 @@
-"""Activity models of the thermodynamics course: Margules, van Laar and regular solutions (T334, T335, T337).
+"""Activity models of the thermodynamics course: Margules, van Laar and regular solutions (T334–T337).
 
 Margules with two constants and van Laar hold for one pair of components; each constant is the
 logarithm of an activity coefficient at infinite dilution, A_12 = ln γ1∞ and A_21 = ln γ2∞:
@@ -15,6 +15,10 @@ solubility parameter δ = sqrt((ΔHvap − RT) / V) of each component at 25 °C,
 components: RT ln γ_i = V_i (δ_i − δ̄)², with δ̄ the average by volume fraction (Hildebrand, Prausnitz
 & Scott, Regular and Related Solutions, 1970). The model itself is `thermo.RegularSolution`. The heat of
 mixing equals the excess Gibbs energy.
+
+Flory–Huggins (T336) adds the entropy of mixing molecules of different size to it, ln(V_i/V̄) + 1 − V_i/V̄ in
+ln γ_i (Flory, J. Chem. Phys. 10 (1942) 51; Huggins, J. Phys. Chem. 46 (1942) 151); the model is
+`thermo.FloryHuggins`. Polymer solutions, given by a chain length and χ, are in `opd_engine.polymer`.
 """
 
 from __future__ import annotations
@@ -25,13 +29,14 @@ from typing import Any
 
 import numpy as np
 from thermo.activity import GibbsExcess
-from thermo.regular_solution import RegularSolution
+from thermo.regular_solution import FloryHuggins, RegularSolution
 
 from . import activity_estimates
 
 R = 8.31446261815324
 BINARY = {"MARGULES": "margules_a", "VANLAAR": "vanlaar_a"}
-PACKAGES = frozenset({*BINARY, "REGULAR"})
+SOLUBILITY = {"REGULAR": RegularSolution, "FLORY": FloryHuggins}
+PACKAGES = frozenset({*BINARY, *SOLUBILITY})
 _REFERENCE_T = 298.15
 _LARGEST = 10.0  # |ln γ∞| of an estimate; larger values belong to pairs that hardly mix
 
@@ -173,7 +178,7 @@ def binary_model(package: str, table: list[dict[str, Any]]) -> GibbsExcess:
     return _MODELS[package](_REFERENCE_T, [0.5, 0.5], table[0]["value"], table[1]["value"])
 
 
-def regular_model(ids: list[str], props: Any) -> RegularSolution:
+def regular_model(ids: list[str], props: Any, package: str = "REGULAR") -> RegularSolution | FloryHuggins:
     """Volumes and solubility parameters at 25 °C, where every component must be a liquid with known data."""
     volumes, deltas = [], []
     for cid, volume, heat in zip(ids, props.VolumeLiquids, props.EnthalpyVaporizations):
@@ -183,4 +188,4 @@ def regular_model(ids: list[str], props: Any) -> RegularSolution:
         volumes.append(float(V))
         deltas.append(math.sqrt((H - R * _REFERENCE_T) / V))
     n = len(ids)
-    return RegularSolution(T=_REFERENCE_T, xs=[1.0 / n] * n, Vs=volumes, SPs=deltas)
+    return SOLUBILITY[package](T=_REFERENCE_T, xs=[1.0 / n] * n, Vs=volumes, SPs=deltas)

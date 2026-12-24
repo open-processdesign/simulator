@@ -19,6 +19,9 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
   { id: "IDEAL", available: true },
   { id: "PR", available: true },
   { id: "PRSV", available: true },
+  { id: "TCPR", available: true },
+  { id: "BWRS", available: true },
+  { id: "LKP", available: true },
   { id: "SRK", available: true },
   { id: "PCSAFT", available: true },
   { id: "CPA", available: true },
@@ -28,6 +31,7 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
   { id: "MARGULES", available: true },
   { id: "VANLAAR", available: true },
   { id: "REGULAR", available: true },
+  { id: "FLORY", available: true },
   { id: "UNIFAC", available: true },
   { id: "UNIFAC_DORTMUND", available: true },
   { id: "IAPWS97", available: true },
@@ -106,6 +110,9 @@ const COLUMNS: Partial<Record<ThermoPackage, Column[]>> = {
   PRSV: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
   SRK: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
   PCSAFT: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
+  TCPR: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
+  BWRS: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
+  LKP: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
   CPA: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
   NRTL: [
     { name: "nrtl_b", direction: "ij", label: "b_ij [K]", digits: 2 },
@@ -262,7 +269,7 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
           {grouped.some((p) => p.source === "missing") && (
             <p className="text-xs text-warn">{t(keyFor("thermo.missing_note", pkg))}</p>
           )}
-          <p className="text-xs text-subtle">{t(pkg === "PCSAFT" || pkg === "CPA" ? `thermo.database_note_${pkg.toLowerCase()}` : keyFor("thermo.database_note", pkg))}</p>
+          <p className="text-xs text-subtle">{t(pkg === "BWRS" || pkg === "LKP" ? "thermo.database_note_none" : pkg === "PCSAFT" || pkg === "CPA" ? `thermo.database_note_${pkg.toLowerCase()}` : keyFor("thermo.database_note", pkg))}</p>
         </>
       )}
     </section>

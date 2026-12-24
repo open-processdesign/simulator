@@ -16,8 +16,10 @@ Bir özellik yöntemi seçin:
 - **Wilson**: tamamen karışan polar sıvılar (alkol–su, aseton–kloroform); iki sıvı fazı tanımlayamaz.
 - **UNIQUAC**: NRTL gibi; molekül boyutu ve yüzeyi (r, q) UNIFAC gruplarından, çift başına iki parametre.
 - **PRSV**: bileşen başına, motorun buhar basınçlarına uydurduğu bir sabit daha içeren Peng–Robinson. Su, alkol ve diğer polar bileşenler için.
+- **tc-PR (hacim düzeltmeli Peng–Robinson)**: sıvı hacmi düzeltilmiş Peng–Robinson; sıvı yoğunluğu önemliyse bunu seçin. Pompalar, kaplar ve akım hacimleri yoğunluk bağıntıları yerine onun yoğunluğunu kullanır.
+- **BWRS** ve **Lee–Kesler–Plöcker**: doğal gaz ve yaklaşık oktana kadar hafif hidrokarbonlar. Su ve alkoller için değil. k_ij, siz girene veya uydurana kadar 0'dır.
 - **Margules** ve **van Laar**: bir bileşen çifti için iki sabit, termodinamik dersindeki gibi. Girilir, Analiz'de verinize uydurulur veya tahmin edilir. Yalnız iki bileşen.
-- **Düzenli çözelti**: aktiflik, ikili veri olmadan çözünürlük parametrelerinden. Yalnız apolar sıvılar.
+- **Düzenli çözelti**: aktiflik, ikili veri olmadan çözünürlük parametrelerinden. Yalnız apolar sıvılar. **Flory–Huggins** buna farklı boyuttaki moleküllerin karışma entropisini ekler.
 - **CPA**: hidrojen bağlı SRK; su, alkoller, glikoller ve asitlerin hidrokarbon ve gazlarla karışımları, yüksek basınçta da; su ile hidrokarbonların karşılıklı çözünürlüğü dahil.
 - **PC-SAFT**: bağ ve dipol taşıyan zincir moleküller; 914 bileşenin parametresi var. Sıvı yoğunlukları iyidir. Suda çözünen hidrokarbonları olduğundan az, buhardaki asetik asidi dimersiz verir; bunlar için CPA kullanın. İkisi de kübik denklemlerden yavaştır.
 
@@ -90,6 +92,7 @@ Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu d
 - **Basınçlı kap:** akış şeması gerektirmez. İç çap, boy, tasarım basıncı ve malzemenizin izin verilen gerilmesinden ASME VIII Bölüm 1'e göre gövde ve kapak sac kalınlığını (korozyon payı ve kaynak verimiyle), izin verilen çalışma basıncını, hidrostatik test basıncını, boş kütleyi ve hacmi verir. Yetkin bir mühendisin gözden geçirmesi gereken bir ön boyutlandırmadır.
 - **Eş zamanlı çözüm:** geri döngüleri ve çalışmadaki tasarım hedeflerini tek bir sistem olarak birlikte çözer; bu, iç içe çözmekten daha hızlıdır. Newton yöntemini, zor başlangıçlar için homotopiyi veya otomatik seçeneği seçin. Yanıtı normal çalıştırma doğrulamalıdır; akış şeması değişmez.
 - **Kompresör haritası:** bir kompresörün devir eğrilerini (devir, giriş debisi, politropik yük, verim) girin veya CSV dosyasından açın ve bir gaz akımı seçin. Verilen devirde çıkış durumunu ve gaz gücünü ya da istenen çıkış basıncı için devri, ayrıca noktanın surge ve boğulma sınırına uzaklığını verir. Harita başka bir gaz için çizildiyse o gazın giriş sıcaklığını ve mol kütlesini girin.
+- **Çözücüde polimer:** Flory–Huggins kuramı: girdiğiniz mol kütlesi, yoğunluk, çözücü hacmi ve χ değerinden çözücü aktifliği, osmotik basınç ve zayıf çözücüde oluşan iki sıvı.
 - **Diğer faz dengeleri:** **Katı–sıvı dengesi**, bir çiftin ötektik diyagramını ya da bir katının çözünürlüğünü çizer. **Kuruluk çizgileri**, sabit buhar kesri çizgilerini ve bir çiftin tüm karışımlarının kritik noktalarını gösterir (PR ve SRK). **PRSV ile buhar basıncı**, κ₁ değerini buhar basınçlarınıza uydurur ve Peng–Robinson ile karşılaştırır.
 - **Doğal gaz (GERG-2008):** referans denklemle bir gaz karışımının yoğunluğu, sıkıştırılabilirliği, ısı kapasiteleri ve ses hızı. Gaz tek faz sayılır.
 - **Kesikli işlem:** kesikli reaktör ve basit kesikli damıtma.

@@ -16,8 +16,10 @@ Choose a property method:
 - **Wilson** — polar liquids that mix completely (alcohol–water, acetone–chloroform); it cannot describe two liquid phases.
 - **UNIQUAC** — like NRTL, with molecular size and surface (r, q) from UNIFAC groups and two parameters per pair.
 - **PRSV** — Peng–Robinson with one more constant per component, fitted by the engine to its vapour pressures. For water, alcohols and other polar components.
+- **tc-PR (translated Peng–Robinson)** — Peng–Robinson with corrected liquid volumes: choose it where liquid density counts. Pumps, vessels and stream volumes then use its density instead of the density correlations.
+- **BWRS** and **Lee–Kesler–Plöcker** — natural gas and light hydrocarbons, up to about octane. Not for water or alcohols. Their k_ij is 0 until you enter or fit one.
 - **Margules** and **van Laar** — two constants for one pair of components, as in the thermodynamics course. Entered, fitted to your data in Analysis, or estimated. Two components only.
-- **Regular solution** — activity from solubility parameters, without binary data. Non-polar liquids only.
+- **Regular solution** — activity from solubility parameters, without binary data. Non-polar liquids only. **Flory–Huggins** adds the entropy of mixing molecules of different size.
 - **CPA** — SRK with hydrogen bonds: water, alcohols, glycols and acids with hydrocarbons and gases, also at high pressure, including the mutual solubility of water and hydrocarbons.
 - **PC-SAFT** — chain molecules with bonds and dipoles; 914 components have parameters. Good liquid densities. It underestimates hydrocarbons dissolved in water and leaves acetic acid without dimers in the vapour; use CPA there. Both take longer than the cubic equations.
 
@@ -89,6 +91,7 @@ Calculations beside the flowsheet. Pick a tool on the left, fill in the form and
 - **Pressure vessel:** needs no flowsheet. From the inside diameter, length, design pressure and the allowable stress of your material it gives the shell and head plate thickness by ASME VIII Division 1 (with corrosion allowance and joint efficiency), the allowed working pressure, the hydrostatic test pressure, the empty mass and the volume. It is a preliminary size that a qualified engineer must review.
 - **Simultaneous solution:** solves the recycle loops and the design targets of the study together as one system, which is quicker than one inside the other. Choose Newton's method, homotopy for difficult starts, or automatic. The normal run must confirm the answer; the flowsheet is not changed.
 - **Compressor map:** enter the speed lines of a compressor (speed, inlet flow, polytropic head, efficiency) or open them from a CSV file and choose a gas stream. It gives the discharge state and gas power at a speed, or the speed for a discharge pressure, and how far the point is from surge and choke. For a map drawn for another gas, enter its inlet temperature and molar mass.
+- **Polymer in a solvent:** Flory–Huggins theory: solvent activity, osmotic pressure and the two liquids that form in a poor solvent, from the molar mass, density, solvent volume and χ you enter.
 - **More phase equilibria:** **Solid–liquid equilibrium** draws the eutectic diagram of a pair or the solubility of a solid. **Quality lines** draws lines of constant vapour fraction and the critical points of all mixtures of a pair (PR and SRK). **Vapour pressure with PRSV** fits κ₁ to your vapour pressures and compares it with Peng–Robinson.
 - **Natural gas (GERG-2008):** density, compressibility, heat capacities and speed of sound of a gas mixture with the reference equation. It treats the gas as one phase.
 - **Batch:** batch reactor and simple batch distillation.

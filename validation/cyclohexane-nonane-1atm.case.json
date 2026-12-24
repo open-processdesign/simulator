@@ -11,7 +11,7 @@
   },
   "kind": "bubble",
   "components": [{"id": "cyclohexane", "name": "Cyclohexane", "cas": "110-82-7"}, {"id": "nonane", "name": "n-Nonane", "cas": "111-84-2"}],
-  "models": ["REGULAR"],
+  "models": ["REGULAR", "FLORY"],
   "fixed": {"pressure": {"value": 101.3, "unit": "kPa"}},
   "units": {"temperature": "K"},
   "tolerances": {"temperature": 1.0, "y": 0.02},
@@ -24,6 +24,8 @@
   ],
   "gaps": [
     {"model": "REGULAR", "quantity": "temperature", "note": {"en": "Up to 2.3 K too low. The solubility parameters are nearly equal, and the theory leaves out the difference in molecular size, which lowers the activity here.", "tr": "En çok 2,3 K düşük. Çözünürlük parametreleri neredeyse eşit; kuram, burada aktifliği düşüren molekül büyüklüğü farkını hesaba katmaz."}},
-    {"model": "REGULAR", "quantity": "y", "note": {"en": "Up to 0.06 too much cyclohexane in the vapour, for the same reason.", "tr": "Aynı nedenle buharda en çok 0,06 fazla siklohekzan."}}
+    {"model": "REGULAR", "quantity": "y", "note": {"en": "Up to 0.06 too much cyclohexane in the vapour, for the same reason.", "tr": "Aynı nedenle buharda en çok 0,06 fazla siklohekzan."}},
+    {"model": "FLORY", "quantity": "temperature", "note": {"en": "One point, 1.1 K at x = 0.501. The size term halves the error of the regular solution, which overstates the deviation of this pair.", "tr": "Tek nokta, x = 0,501'de 1,1 K. Boyut terimi, bu çiftin sapmasını abartan düzenli çözeltinin hatasını yarıya indirir."}},
+    {"model": "FLORY", "quantity": "y", "note": {"en": "Up to 0.04 too much cyclohexane in the vapour, less than with the regular solution (0.064), for the same reason.", "tr": "Buharda en çok 0,04 fazla siklohekzan, aynı nedenle düzenli çözeltiden (0,064) daha az."}}
   ]
 }

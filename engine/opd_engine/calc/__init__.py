@@ -15,6 +15,7 @@ from ..adapter import Issue, Severity
 from .core import Problem, issue
 
 TOOLS: dict[str, str] = {  # name: "module:function"
+    "polymer_solution": "polymer:polymer_solution",
     "double_pipe": "double_pipe:double_pipe",
     "phase_change": "phase_change:phase_change",
     "reboiler": "reboiler:reboiler",

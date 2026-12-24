@@ -43,6 +43,10 @@ PACKAGE_REFERENCES = {
     "MARGULES": "margules",
     "VANLAAR": "van_laar",
     "REGULAR": "regular_solution",
+    "FLORY": "flory_huggins",
+    "TCPR": "tcpr",
+    "BWRS": "bwrs",
+    "LKP": "lkp",
 }
 
 

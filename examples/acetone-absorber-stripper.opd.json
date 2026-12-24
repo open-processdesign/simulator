@@ -1,0 +1,154 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Acetone absorber and stripper with water recycle",
+  "description": "Adiabatic absorber, refluxed and reboiled stripper on equilibrium stages; the lean water is cooled and returned. Set stage temperatures on C-1 to see what the heat of absorption costs.",
+  "components": [
+    { "id": "n2", "name": "Nitrogen", "cas": "7727-37-9" },
+    { "id": "acetone", "name": "Acetone", "cas": "67-64-1" },
+    { "id": "water", "name": "Water", "cas": "7732-18-5" }
+  ],
+  "thermo": {
+    "package": "NRTL"
+  },
+  "units": [
+    { "id": "GAS", "type": "feed", "label": "Air stream with acetone" },
+    { "id": "MAKEUP", "type": "feed", "label": "Make-up water" },
+    { "id": "M-1", "type": "mixer" },
+    {
+      "id": "C-1",
+      "type": "stage_column",
+      "label": "Absorber (adiabatic)",
+      "specs": {
+        "number_of_stages": { "value": 8, "unit": "1" },
+        "feed_stage": { "value": 8, "unit": "1" },
+        "feed_stage_in2": { "value": 1, "unit": "1" },
+        "pressure": { "value": 110000.0, "unit": "Pa" }
+      }
+    },
+    {
+      "id": "P-1",
+      "type": "pump",
+      "specs": {
+        "pressure_increase": { "value": 100000.0, "unit": "Pa" },
+        "efficiency": { "value": 0.75, "unit": "1" }
+      }
+    },
+    {
+      "id": "E-1",
+      "type": "heater",
+      "label": "Rich water heater",
+      "specs": {
+        "temperature": { "value": 355, "unit": "K" }
+      }
+    },
+    {
+      "id": "C-2",
+      "type": "stage_column",
+      "label": "Stripper with reflux",
+      "options": {
+        "condenser": "partial",
+        "reboiler": "kettle"
+      },
+      "specs": {
+        "number_of_stages": { "value": 12, "unit": "1" },
+        "feed_stage": { "value": 6, "unit": "1" },
+        "reflux_ratio": { "value": 1.5, "unit": "1" },
+        "bottom_rate": { "value": 200, "unit": "mol/s" },
+        "pressure": { "value": 120000.0, "unit": "Pa" }
+      }
+    },
+    {
+      "id": "E-2",
+      "type": "heater",
+      "label": "Lean water cooler",
+      "specs": {
+        "temperature": { "value": 298, "unit": "K" }
+      }
+    },
+    { "id": "CLEAN", "type": "product" },
+    { "id": "ACETONE", "type": "product" }
+  ],
+  "streams": [
+    {
+      "id": "S1",
+      "from": { "unit": "GAS", "port": "out" },
+      "to": { "unit": "C-1", "port": "in" },
+      "state": {
+        "temperature": { "value": 300, "unit": "K" },
+        "pressure": { "value": 115000.0, "unit": "Pa" },
+        "molar_flow": { "value": 50, "unit": "mol/s" },
+        "mole_fractions": { "n2": 0.95, "acetone": 0.05, "water": 0 }
+      }
+    },
+    {
+      "id": "S2",
+      "from": { "unit": "MAKEUP", "port": "out" },
+      "to": { "unit": "M-1", "port": "in1" },
+      "state": {
+        "temperature": { "value": 298, "unit": "K" },
+        "pressure": { "value": 120000.0, "unit": "Pa" },
+        "molar_flow": { "value": 4, "unit": "mol/s" },
+        "mole_fractions": { "n2": 0, "acetone": 0, "water": 1 }
+      }
+    },
+    {
+      "id": "S3",
+      "from": { "unit": "M-1", "port": "out" },
+      "to": { "unit": "C-1", "port": "in2" }
+    },
+    {
+      "id": "S4",
+      "from": { "unit": "C-1", "port": "top" },
+      "to": { "unit": "CLEAN", "port": "in" }
+    },
+    {
+      "id": "S5",
+      "from": { "unit": "C-1", "port": "bottom" },
+      "to": { "unit": "P-1", "port": "in" }
+    },
+    {
+      "id": "S6",
+      "from": { "unit": "P-1", "port": "out" },
+      "to": { "unit": "E-1", "port": "in" }
+    },
+    {
+      "id": "S7",
+      "from": { "unit": "E-1", "port": "out" },
+      "to": { "unit": "C-2", "port": "in" }
+    },
+    {
+      "id": "S8",
+      "from": { "unit": "C-2", "port": "top" },
+      "to": { "unit": "ACETONE", "port": "in" }
+    },
+    {
+      "id": "S9",
+      "from": { "unit": "C-2", "port": "bottom" },
+      "to": { "unit": "E-2", "port": "in" }
+    },
+    {
+      "id": "S10",
+      "from": { "unit": "E-2", "port": "out" },
+      "to": { "unit": "M-1", "port": "in2" },
+      "state": {
+        "temperature": { "value": 298, "unit": "K" },
+        "pressure": { "value": 120000.0, "unit": "Pa" },
+        "molar_flow": { "value": 200, "unit": "mol/s" },
+        "mole_fractions": { "n2": 0, "acetone": 0, "water": 1 }
+      }
+    }
+  ],
+  "layout": {
+    "GAS": { "x": 0, "y": 260 },
+    "MAKEUP": { "x": 0, "y": 40 },
+    "M-1": { "x": 150, "y": 60 },
+    "C-1": { "x": 320, "y": 150 },
+    "CLEAN": { "x": 520, "y": 40 },
+    "P-1": { "x": 460, "y": 300 },
+    "E-1": { "x": 600, "y": 300 },
+    "C-2": { "x": 760, "y": 190 },
+    "ACETONE": { "x": 960, "y": 80 },
+    "E-2": { "x": 600, "y": 440 }
+  }
+}

@@ -219,7 +219,7 @@ def envelope_lines(doc, request=None):
             raise DiagramError("invalid_option", target="envelope", option="binary critical_locus or locus_points")
         if (qs and not fractions) or (not qs and not locus):
             raise DiagramError("missing_spec", target="envelope", spec="quality composition or critical_locus")
-        th = _Thermo(_subset(fs, ids))
+        th = _Thermo(_subset(fs, ids)).one_liquid()
         z = np.array([fractions[cid] for cid in ids]) / math.fsum(fractions.values()) if fractions else None
         lines = [_quality(th, z, float(q), start) for q in dict.fromkeys(qs)]
         branches = _locus(th, count) if locus else []

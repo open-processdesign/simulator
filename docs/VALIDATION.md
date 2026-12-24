@@ -1007,9 +1007,51 @@ Six cases are in the Validation Center, the rest in the tests. Nothing was fitte
 - **Second calculation.** Peng–Robinson and Soave (density, fugacity, departure enthalpy) and NRTL, Wilson and UNIQUAC are written out again in the test from their papers; the engine agrees within 1e-4 for the equations of state and 1e-8 in ln γ. Gibbs–Duhem and Gibbs–Helmholtz hold for these and for both UNIFAC methods.
 - **Diffusion (T575 to T578; `engine/tests/test_val_diffusion.py`).** Fuller from 200 to 1500 K and 0.1 to 1000 kPa, Chapman–Enskog over the same range, Wilke–Chang and Vignes from 275 to 350 K agree with the equations written out again; the two gas equations agree within 12 % for nitrogen and carbon dioxide.
 - **Fixed (T1293).** In a flash of carbon dioxide and water above about 10 MPa the dense gas was taken for a second liquid and vanished from the outlets, with only a balance warning. Two real liquids now leave together with a warning. PSRK also finds the pressure at a given temperature and vapour fraction.
-- **Known gap (T1294).** A flash drum calculates one liquid. For hexane and water it boils at 309 K instead of 335 K. It now says so; the three-phase flash gives the right state at a given temperature and pressure.
+- **Fixed (T1294, T514).** A flash drum calculated one liquid and boiled hexane and water at 309 K instead of 335 K. Every stream is now searched for a second liquid; see the next section.
 - **Known gap (T1295).** Bubble pressures of PSRK above the critical point of the mixture (methane or CO₂ with methanol at 300 to 400 K) can be a state that is not in equilibrium.
 - **Not found with complete data:** measurements of petroleum fractions with assay and properties together, and tables of measured ion concentrations in equilibrium. Both parts of T525 and T524 stay with one published example (ASTM conversion) and with pH.
+
+## Two liquids in every stream (T514 to T516; `engine/tests/test_checked_flash.py`, `engine/tests/test_phase_split.py`)
+
+`thermo` finds a second liquid of water and hydrocarbon only sometimes. The engine now searches for it in every stream that can have one.
+
+| Check | Reference | Result |
+|---|---|---|
+| Phases of hexane–water, benzene–water, butanol–water, 10 states (PR, SRK, NRTL) | lowest Gibbs energy from the convex hull of the single-phase curves, calculated apart from the flash | same number of phases; Gibbs energy within 5e-6 RT |
+| 1,354 random states of hexane, benzene and butanol with water, 280 to 470 K, 0.3 to 50 bar, down to 1 ppm of one component | the same | none above the lowest Gibbs energy by more than 1e-7 RT |
+| Boiling point of water with hexane, benzene and toluene, 1 atm | temperature where the vapour pressures of the pure components add up to 1 atm | within 0.2 K |
+| Flash at given H and S through three phases | the T–P and P–VF answers | H within 1e-2 J/mol; one temperature while three phases exist |
+| Drum with hexane and water, UNIFAC, 30 % vapour | three-phase boiling point, solved separately | 334.6 K, within 0.01 K; before 309.3 K |
+| T–P, P–VF, P–H and P–S answers of 26 mixtures from bubble to dew point | each other | agree; exception: mixtures of hydrogen, nitrogen and ammonia below 100 K (T1070) |
+
+**Not covered.** The cubic equations give mutual solubilities of water and hydrocarbon that are far too low in the water phase; the number of phases and the boiling point do not depend on that. Columns still calculate one liquid per stage (T1290).
+
+## All streams as unknowns (T286, T511, T512; `engine/tests/test_unit_equations.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| Row of 10 coupled sections, 100 units | linear balances solved without the engine | component flows within 1e-7 |
+| HDA plant, CO₂ membranes | solution at the recycle streams, sequential solver | same flows within 1e-6 |
+| Derivatives of mixer, splitters, heater, valve and flash, gases (Peng–Robinson) and ethanol–water (NRTL) | inlets moved by a little | agree within 2e-4 of the scale |
+| Whole Jacobian of the HDA loop with three design targets | residuals moved in every unknown | agree within 2e-3 |
+| Derivatives of a flash with two and three phases and with an absent component | flashes at moved inputs | agree within 1e-5 |
+
+Time for a cold start, one core, recycle streams against all streams as unknowns: 200 coupled units 13.9 s against 2.1 s; five HDA loops with flashes and compressors 17 s against 11 s; the HDA example 1.2 s for both.
+
+## Solids and salt solutions in the simultaneous solver (T519, T347, T351; `engine/tests/test_simultaneous_solids.py`, `test_brine_flowsheets.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| Crusher in closed circuit with a screen, crystalliser with filter and mother liquor recycle | sequential solver | flows of fluid and solids within 1e-6, both kinds of unknowns |
+| Product size of the crusher for 1 kg/s back from the screen | sequential solver at that size | within 1e-6 |
+| Slurry heated in a loop | heat balance by hand | within 2 % |
+| Salt works: evaporator, crystalliser, filter, recycle; NaCl, and NaCl with KCl | balance of each component, repeated passes | 1e-7; 1e-6 |
+| All mother liquor back | all salt of the feed leaves as cake | within 1e-7 |
+| Mixed brine cooled from 95 to 25 °C | only KCl settles, as in the hot leaching of potash | yes |
+| Heat of solution at infinite dilution, 25 °C | CRC Handbook: NaCl 3.88, KCl 17.22 kJ/mol | 3.74 and 18.31 kJ/mol; the KCl value is 6 % high, because it comes from the slope of the solubility product |
+| Heat of a stage with and without crystals, 280 to 360 K | `calc/electrolyte_flash.py`, another path with the same activity model | within 3 % |
+
+Not checked: measured heats of whole evaporators. The heat capacity of nearly saturated hot solutions lies slightly beyond the range of Laliberté's fit.
 
 ## Membranes and adsorption (T450 to T455)
 

@@ -126,9 +126,9 @@ def _loads(doc: dict[str, Any]) -> list[dict[str, Any]]:
         def value(name: str) -> float | None:
             return (res.get(name) or {}).get("value")
 
-        # An exchanger passes its duty between two streams of the flowsheet: no utility.
+        # Exchangers use another process stream or their own ambient-air circuit.
         duty = value("duty")
-        if duty and kind != "heat_exchanger":
+        if duty and kind not in ("heat_exchanger", "air_cooler"):
             # Only a heater follows its stream from inlet to outlet; vessels work at the outlet temperature.
             span = ends.get(("out", uid), []) + (ends.get(("in", uid), []) if kind == "heater" else [])
             add(uid, "duty", "heating" if duty > 0 else "cooling", abs(duty), span)
@@ -145,6 +145,8 @@ def _loads(doc: dict[str, Any]) -> list[dict[str, Any]]:
         if power:
             produced = kind == "expander"
             add(uid, "power", "generation" if produced == (power > 0) else "power", abs(power), [])
+        if kind == "air_cooler":
+            add(uid, "fan_power", "power", value("fan_power") or 0.0, [])
     return loads
 
 

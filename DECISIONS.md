@@ -809,6 +809,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D195 · 2026-12-24 · EPA purchase cost basis (T307).** Use the printed EPA purchased FOB equipment equations with their own size variable, unit, price basis and size limits (2002 for Venturis, second quarter of 1993 for hoods, elbows and dampers). Material factors give a cost range. Different-date estimates require paired caller-supplied values of one index, and the catalogue identifies the design pressure as unspecified.
 
+**D300 · 2026-12-24 · Air cooler process and utility boundaries (T210).** The `air_cooler` uses the heater's temperature or enthalpy flash at the inlet pressure less the optional drop. The flowsheet uses signed process duty, so cooling is negative. Analysis reports heat removed as a positive magnitude. The shared model sizes the bundle and reports the required bare outside tube area and the available area with whole tubes. Fan shaft power is an electricity load in the utility summary. The process material and energy balance includes the heat removed through the tubes.
+
 — proposed (ChatGPT, 24 Dec 2026)
 
 **D244 · 2026-12-24 · Loops and design targets as one system (T286A, T289).** A Simultaneous solution tool in the studies group (`simultaneous.py`).

@@ -14,9 +14,11 @@ import pytest
 pytest.importorskip("thermo")
 
 from chemicals import Pc, Tc, omega
+from chemicals.exceptions import PhaseCountReducedError
 from test_unit_models import simulate
 from test_units_t09 import one_unit, q, st
 
+from opd_engine.adapters.pressure_search import at_temperature
 from opd_engine.adapters.reference import _Thermo
 from opd_engine.benchmark import _boil_two_liquids, benchmark
 from opd_engine.models import load
@@ -378,6 +380,14 @@ def test_pressure_is_found_at_a_given_temperature_and_vapour_share():
     assert th.flash_raw([.01, .99], P=P, VF=0.0).T == pytest.approx(373.15, abs=1e-3)
     with pytest.raises(ValueError):  # water does not dissolve 30 % at any pressure searched
         th.flash_raw([.3, .7], T=373.15, VF=0.0)
+
+
+def test_pressure_search_reports_every_failure_as_a_value_error():
+    def flash(zs, P, VF):
+        raise PhaseCountReducedError("no positive-composition solution")
+
+    with pytest.raises(ValueError, match="no state at"):
+        at_temperature(flash, [.3, .7], 373.15, 0.0)
 
 
 # ------------------------------------------------------------------ two liquids and a vapour

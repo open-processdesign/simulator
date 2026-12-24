@@ -117,7 +117,8 @@ def test_catalog_bep():
     import json
     from opd_engine.runtime import pump_catalog_json
 
-    record = json.loads(pump_catalog_json())["water-example-2900"]
+    record = json.loads(pump_catalog_json("{}"))["records"][0]
+    assert record["id"] == "water-example-2900"
     curve = PumpCurve(record["curve"])
     flow = 40/3600
     assert curve.head(flow) == 34.8
@@ -125,3 +126,6 @@ def test_catalog_bep():
     assert curve.efficiency(flow) == .68
     assert 998*G*curve.head(flow)*flow/curve.efficiency(flow) == pytest.approx(5570, rel=.003)
     assert list(curve.range) == record["flow_range"]
+    # Typed again from the source (m3/h, m, -, m), so that a changed constant is noticed.
+    assert [(round(p["flow"] * 3600), p["head"], p["efficiency"], p["npsh"]) for p in record["curve"]] == [
+        (10, 41.5, .3, 1.6), (20, 40.2, .51, 1.8), (30, 38.0, .64, 2.2), (40, 34.8, .68, 2.8), (50, 30.8, .64, 3.5), (60, 25.8, .51, 4.4)]

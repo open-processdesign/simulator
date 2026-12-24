@@ -1,23 +1,34 @@
 import json
+
 import pytest
 
 from opd_engine.runtime import corrosion_json
 
-SERVICE = dict(grade="SAF 2304", solute="H2SO4", solvent="H2O", aeration="near_air_saturation",
-               mass_fraction=.1, temperature_K=353.15)
+#: Typed again from the table of the source: grade -> class at 5 % (20, 60, 85 °C) and 10 % (20, 50, 60, 80 °C).
+TABLE = {"Alleima 2RK65": "0010001", "Sanicro 28": "0000000", "SAF 2304": "0000002"}
+SERVICES = [(.05, 20), (.05, 60), (.05, 85), (.1, 20), (.1, 50), (.1, 60), (.1, 80)]
 
 
-def test_grade_specific():
-    assert len(json.loads(corrosion_json("{}"))["records"]) == 21
-    for grade, code in [("SAF 2304", 2), ("Sanicro 28", 0), ("Alleima 2RK65", 1)]:
-        r = json.loads(corrosion_json(json.dumps({**SERVICE, "grade": grade})))
-        assert r["status"] == "matched"
-        assert r["records"][0]["class"] == code
+def ask(**request):
+    return json.loads(corrosion_json(json.dumps(request)))
 
 
-@pytest.mark.parametrize("change", [{"aeration": "unknown"}, {"temperature_K": 350},
-                                    {"grade": "316"}, {"mass_fraction": .09}, {"solute": "HCl"}])
-def test_unknown_service(change):
-    r = json.loads(corrosion_json(json.dumps({**SERVICE, **change})))
-    assert r["status"] == "no_data"
-    assert r["records"] == []
+def test_every_record_is_that_of_the_source():
+    found = {(r["grade"], r["mass_fraction"], round(r["temperature"] - 273.15)): r["class"] for r in ask()["records"]}
+    assert found == {(g, *s): int(c) for g, row in TABLE.items() for s, c in zip(SERVICES, row, strict=True)}
+
+
+def test_a_class_is_a_range_of_rates():
+    rates = {r["grade"]: r["rate_mm_per_year"] for r in ask(mass_fraction=.1, temperature=353.15)["records"]}
+    assert rates == {"Alleima 2RK65": [.1, 1.0], "Sanicro 28": [0.0, .1], "SAF 2304": [1.0, None]}
+
+
+@pytest.mark.parametrize("service", [{"temperature": 350}, {"mass_fraction": .09}])
+def test_nothing_between_the_measured_services(service):
+    assert ask(**service) == {"ok": True, "records": [], "issues": []}
+
+
+@pytest.mark.parametrize("request_", [{"grade": "316"}, {"solute": "HCl"}, {"temperature": "hot"}])
+def test_what_the_table_does_not_have_is_named(request_):
+    answer = ask(**request_)
+    assert not answer["ok"] and answer["issues"][0]["code"] == "invalid_option"

@@ -37,6 +37,42 @@ export const DRAWINGS: Record<string, Drawing> = {
       </>
     ),
   },
+  membrane_module: {
+    ports: { in: ["left", 4, 32], retentate: ["right", 60, 32], permeate: ["bottom", 32, 48] },
+    body: (p) => (
+      <>
+        <path d="M10 18 H54 A6 14 0 0 1 54 46 H10 A6 14 0 0 1 10 18 Z" fill={p.paint("vessel")} />
+        <path d="M10 42 L54 22" {...p.bold} strokeDasharray="4 3" />
+        <path d="M32 46 V48" {...p.bold} />
+      </>
+    ),
+  },
+  membrane_module_liquid: {
+    ports: { in: ["left", 4, 32], concentrate: ["right", 60, 32], permeate: ["bottom", 32, 48] },
+    body: (p) => (
+      <>
+        <path d="M10 18 H54 A6 14 0 0 1 54 46 H10 A6 14 0 0 1 10 18 Z" fill={p.paint("vessel")} />
+        <path d="M10 42 L54 22 V44 H10 Z" {...p.liquid} />
+        <path d="M10 42 L54 22" {...p.bold} strokeDasharray="4 3" />
+        <path d="M32 46 V48" {...p.bold} />
+      </>
+    ),
+  },
+  adsorption_beds: {
+    ports: { in: ["left", 4, 54], treated: ["right", 60, 10], regeneration_in: ["left", 4, 10], regeneration_out: ["right", 60, 54] },
+    body: (p) => (
+      <>
+        {[10, 37].map((x) => (
+          <g key={x}>
+            <path d={`M${x} 18 A8.5 6 0 0 1 ${x + 17} 18 V46 A8.5 6 0 0 1 ${x} 46 Z`} fill={p.paint("vessel")} />
+            <path d={`M${x} 23 H${x + 17} M${x} 42 H${x + 17}`} {...p.bold} />
+            <path d={`M${x + 4} 28 V27 M${x + 9} 28 V27 M${x + 13} 28 V27 M${x + 6} 33 V32 M${x + 11} 33 V32 M${x + 4} 38 V37 M${x + 9} 38 V37 M${x + 13} 38 V37`} {...p.bold} />
+          </g>
+        ))}
+        <path d="M4 54 H18.5 V51 M18.5 13 V7 H60 V10 M4 10 V4 H45.5 V13 M45.5 51 V54 H60" {...p.bold} />
+      </>
+    ),
+  },
   header: {
     ports: { in1: ["left", 6, 16], in2: ["left", 6, 32], in3: ["left", 6, 48], out1: ["right", 58, 16], out2: ["right", 58, 32], out3: ["right", 58, 48] },
     body: (p) => (

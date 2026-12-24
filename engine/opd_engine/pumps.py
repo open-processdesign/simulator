@@ -118,6 +118,11 @@ class PumpCurve:
 
 # ---------------------------------------------------------------------- system (T201)
 
+def _roughness(spec: dict[str, Any]) -> float:
+    """That of the line, in m; a line without one is smooth."""
+    return float(spec.get("roughness") or 0.0)
+
+
 def _system(request: dict[str, Any], rho: float, mu: float):
     """H_sys(Q) in m of liquid, and the friction head of the suction side."""
     from .piping import ENTRANCE_SHARP, EXIT, fitting_k
@@ -134,7 +139,7 @@ def _system(request: dict[str, Any], rho: float, mu: float):
         if not spec or q <= 0:
             return 0.0
         L, D = _number(spec, "length"), _number(spec, "diameter")
-        eps = float(spec.get("roughness") or 0.0)
+        eps = _roughness(spec)
         if not 0 <= eps < D:
             raise DiagramError("pipe_geometry")
         v = q / (math.pi * D * D / 4)
@@ -183,7 +188,7 @@ def _liquid(th: Any, zs: list[float], T: float, P: float) -> tuple[float, float,
         raise DiagramError("diagram_no_equilibrium") from exc
     if res.VF is not None and float(res.VF) > 1e-6:
         raise DiagramError("pump_liquid_required")
-    liquid = res.liquids[0] if getattr(res, "liquids", None) else res
+    liquid = res.liquids[0] if getattr(res, "liquids", None) else res.liquid0 or res
     masses = th.constants.MWs
     mw = sum(z * m for z, m in zip(zs, masses))
     mu = th.props.ViscosityLiquidMixture.mixture_property(T, P, zs, [z * m / mw for z, m in zip(zs, masses)])
@@ -250,6 +255,9 @@ def _operating(th: Any, zs: list[float], stream: dict[str, Any], request: dict[s
         "hydraulic_power": {"value": rho * _G * q * head, "unit": "W"},
         "density": {"value": rho, "unit": "kg/m3"},
     }
+    for key, line in (("roughness", request.get("line")), ("suction_roughness", (request.get("suction") or {}).get("line"))):
+        if line:
+            values[key] = {"value": _roughness(line), "unit": "m"}
     eta = curve.efficiency(q) if curve.efficiency is not None else None
     if eta is not None:
         values["efficiency"] = {"value": eta, "unit": "1"}
@@ -291,8 +299,6 @@ def pumps(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         fs = load({"format": "opd-flowsheet", "version": "0.1", "name": doc.get("name") or "draft",
                    "components": doc.get("components", []), "thermo": doc.get("thermo", {"package": "PR"}),
                    "units": [], "streams": []})
-        if fs.thermo.package == "IAPWS97":
-            raise DiagramError("unsupported_thermo", package="IAPWS97", engine="reference")
         th = _Thermo(fs)
         zs = [max(stream["mole_fractions"].get(cid, 0.0), 0.0) for cid in th.ids]
         zs = [z / sum(zs) for z in zs]

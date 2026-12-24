@@ -94,7 +94,7 @@ const BY_UNIT: Record<string, Kind> = {
 const BY_NAME: Record<string, Kind> = {
   lmtd: "temperature_difference", mean_temperature_difference: "temperature_difference", minimum_approach: "temperature_difference",
   pressure_increase: "pressure_difference", friction: "pressure_difference", elevation: "pressure_difference", fittings: "pressure_difference",
-  diameter: "diameter", roughness: "diameter",
+  diameter: "diameter", roughness: "roughness",
 };
 
 /** Display kind for a traced value, from its SI unit and name. */

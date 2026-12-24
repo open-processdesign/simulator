@@ -1,0 +1,174 @@
+{
+  "id": "natural-gas-density-11-components",
+  "order": 184,
+  "group": "properties",
+  "title": {"en": "Density of a natural gas with 11 components (GERG-2008)", "tr": "11 bileşenli bir doğal gazın yoğunluğu (GERG-2008)"},
+  "source": {"kind": "experiment", "text": "D. Hernández-Gómez, D. Tuma, D. Lozano-Martín, C. R. Chamorro, accurate densities of natural gas and of the same gas with hydrogen, arXiv 2409.09672", "url": "https://arxiv.org/abs/2409.09672"},
+  "note": {"en": "Gravimetrically prepared gas with 87.7 % methane; 260, 300 and 350 K at about 5, 10 and 16 to 20 MPa.", "tr": "%87,7 metan içeren, tartılarak hazırlanmış gaz; 260, 300 ve 350 K, yaklaşık 5, 10 ve 16–20 MPa."},
+  "kind": "calculation",
+  "calculation": "gerg2008",
+  "runs": [
+    {
+      "request": {
+        "temperature": 259.992,
+        "pressure": 4998000,
+        "composition": {"methane": 0.876636, "ethane": 0.042252, "propane": 0.01049, "n-butane": 0.002127, "isobutane": 0.002103, "n-pentane": 0.000518, "isopentane": 0.000522, "n-hexane": 0.000526, "carbon dioxide": 0.016229, "nitrogen": 0.043217, "oxygen": 0.00538}
+      },
+      "checks": [
+        {
+          "label": {"en": "259.99 K, 5.00 MPa", "tr": "259,99 K, 5,00 MPa"},
+          "path": "molar_density",
+          "reference": 50.417,
+          "unit": "kg/m3",
+          "tolerance": 0.003,
+          "relative": true,
+          "times": "molar_mass"
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 259.996,
+        "pressure": 10013000,
+        "composition": {"methane": 0.876636, "ethane": 0.042252, "propane": 0.01049, "n-butane": 0.002127, "isobutane": 0.002103, "n-pentane": 0.000518, "isopentane": 0.000522, "n-hexane": 0.000526, "carbon dioxide": 0.016229, "nitrogen": 0.043217, "oxygen": 0.00538}
+      },
+      "checks": [
+        {
+          "label": {"en": "260.00 K, 10.01 MPa", "tr": "260,00 K, 10,01 MPa"},
+          "path": "molar_density",
+          "reference": 122.146,
+          "unit": "kg/m3",
+          "tolerance": 0.003,
+          "relative": true,
+          "times": "molar_mass"
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 259.989,
+        "pressure": 17977000,
+        "composition": {"methane": 0.876636, "ethane": 0.042252, "propane": 0.01049, "n-butane": 0.002127, "isobutane": 0.002103, "n-pentane": 0.000518, "isopentane": 0.000522, "n-hexane": 0.000526, "carbon dioxide": 0.016229, "nitrogen": 0.043217, "oxygen": 0.00538}
+      },
+      "checks": [
+        {
+          "label": {"en": "259.99 K, 17.98 MPa", "tr": "259,99 K, 17,98 MPa"},
+          "path": "molar_density",
+          "reference": 225.658,
+          "unit": "kg/m3",
+          "tolerance": 0.003,
+          "relative": true,
+          "times": "molar_mass"
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 299.927,
+        "pressure": 4998000,
+        "composition": {"methane": 0.876636, "ethane": 0.042252, "propane": 0.01049, "n-butane": 0.002127, "isobutane": 0.002103, "n-pentane": 0.000518, "isopentane": 0.000522, "n-hexane": 0.000526, "carbon dioxide": 0.016229, "nitrogen": 0.043217, "oxygen": 0.00538}
+      },
+      "checks": [
+        {
+          "label": {"en": "299.93 K, 5.00 MPa", "tr": "299,93 K, 5,00 MPa"},
+          "path": "molar_density",
+          "reference": 40.335,
+          "unit": "kg/m3",
+          "tolerance": 0.003,
+          "relative": true,
+          "times": "molar_mass"
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 299.931,
+        "pressure": 10001000,
+        "composition": {"methane": 0.876636, "ethane": 0.042252, "propane": 0.01049, "n-butane": 0.002127, "isobutane": 0.002103, "n-pentane": 0.000518, "isopentane": 0.000522, "n-hexane": 0.000526, "carbon dioxide": 0.016229, "nitrogen": 0.043217, "oxygen": 0.00538}
+      },
+      "checks": [
+        {
+          "label": {"en": "299.93 K, 10.00 MPa", "tr": "299,93 K, 10,00 MPa"},
+          "path": "molar_density",
+          "reference": 87.967,
+          "unit": "kg/m3",
+          "tolerance": 0.003,
+          "relative": true,
+          "times": "molar_mass"
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 299.934,
+        "pressure": 16303000,
+        "composition": {"methane": 0.876636, "ethane": 0.042252, "propane": 0.01049, "n-butane": 0.002127, "isobutane": 0.002103, "n-pentane": 0.000518, "isopentane": 0.000522, "n-hexane": 0.000526, "carbon dioxide": 0.016229, "nitrogen": 0.043217, "oxygen": 0.00538}
+      },
+      "checks": [
+        {
+          "label": {"en": "299.93 K, 16.30 MPa", "tr": "299,93 K, 16,30 MPa"},
+          "path": "molar_density",
+          "reference": 150.195,
+          "unit": "kg/m3",
+          "tolerance": 0.003,
+          "relative": true,
+          "times": "molar_mass"
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 349.918,
+        "pressure": 4997000,
+        "composition": {"methane": 0.876636, "ethane": 0.042252, "propane": 0.01049, "n-butane": 0.002127, "isobutane": 0.002103, "n-pentane": 0.000518, "isopentane": 0.000522, "n-hexane": 0.000526, "carbon dioxide": 0.016229, "nitrogen": 0.043217, "oxygen": 0.00538}
+      },
+      "checks": [
+        {
+          "label": {"en": "349.92 K, 5.00 MPa", "tr": "349,92 K, 5,00 MPa"},
+          "path": "molar_density",
+          "reference": 32.935,
+          "unit": "kg/m3",
+          "tolerance": 0.003,
+          "relative": true,
+          "times": "molar_mass"
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 349.919,
+        "pressure": 9997000,
+        "composition": {"methane": 0.876636, "ethane": 0.042252, "propane": 0.01049, "n-butane": 0.002127, "isobutane": 0.002103, "n-pentane": 0.000518, "isopentane": 0.000522, "n-hexane": 0.000526, "carbon dioxide": 0.016229, "nitrogen": 0.043217, "oxygen": 0.00538}
+      },
+      "checks": [
+        {
+          "label": {"en": "349.92 K, 10.00 MPa", "tr": "349,92 K, 10,00 MPa"},
+          "path": "molar_density",
+          "reference": 68.368,
+          "unit": "kg/m3",
+          "tolerance": 0.003,
+          "relative": true,
+          "times": "molar_mass"
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 349.919,
+        "pressure": 19701000,
+        "composition": {"methane": 0.876636, "ethane": 0.042252, "propane": 0.01049, "n-butane": 0.002127, "isobutane": 0.002103, "n-pentane": 0.000518, "isopentane": 0.000522, "n-hexane": 0.000526, "carbon dioxide": 0.016229, "nitrogen": 0.043217, "oxygen": 0.00538}
+      },
+      "checks": [
+        {
+          "label": {"en": "349.92 K, 19.70 MPa", "tr": "349,92 K, 19,70 MPa"},
+          "path": "molar_density",
+          "reference": 136.343,
+          "unit": "kg/m3",
+          "tolerance": 0.003,
+          "relative": true,
+          "times": "molar_mass"
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,10 @@ the choice of `chemicals` is not used, or for which it has no value:
   away from a correlation of all entropies with the structure. No source: the Joback method for
   chains and aromatic rings without fluorine, else the correlation. Compounds without carbon get
   no estimate.
+- before an estimate: measured values of the liquid (T369, T370). ΔHf(g) = ΔHf(l) + ΔHvap and
+  S°(g) = S°(l) + ΔHvap/T + R ln(Psat/1 bar) at 298.15 K, if the sources of the liquid agree within
+  10 kJ/mol or 8 J/(mol K) and the result is within 80 kJ/mol of Joback (one value of the WebBook,
+  for methyl palmitate, is not) or 50 J/(mol K) of the structure.
 
 Needs rdkit. Run from the repository root:  python engine/scripts/build_formation.py
 """
@@ -32,6 +36,9 @@ from rdkit import Chem, RDLogger
 from rdkit.Chem.rdMolDescriptors import CalcNumRotatableBonds
 from thermo import Joback
 
+from opd_engine.adapters.correlations import property_data
+from opd_engine.models import Component
+
 warnings.filterwarnings("ignore")
 RDLogger.DisableLog("rdApp.*")
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,7 +50,8 @@ H_LIMIT, H_ATCT = 10e3, 30e3  # J/mol
 # Yaws often equals Joback, so Joback settles a tie only against values it can exclude: it is
 # better for chains than for rings and nitrogen compounds.
 H_JOBACK_CHAIN, H_JOBACK = 30e3, 50e3
-S_LIMIT, S_STRUCTURE = 8.0, 80.0  # J/(mol K)
+S_LIMIT, S_STRUCTURE, S_LIQUID = 8.0, 80.0, 50.0  # J/(mol K)
+LIQUID_NAMES = {"ATCT_L": "ATcT, liquid", "CRC": "CRC Handbook, liquid", "WEBBOOK": "NIST WebBook, liquid", "JANAF": "JANAF, liquid"}
 
 
 def element_entropy(formula: str) -> float | None:
@@ -87,6 +95,26 @@ def confirmed(values: dict[str, float], limit: float, estimate: float | None = N
     return best
 
 
+def from_liquid(cas: str) -> tuple[tuple[float, str] | None, tuple[float, str] | None]:
+    """(enthalpy, source) and (entropy, source) of the ideal gas from measured values of the liquid."""
+    h = {m: reaction.Hfl(cas, m) for m in reaction.Hfl_methods(cas) if m in LIQUID_NAMES}
+    s = {m: reaction.S0l(cas, m) for m in reaction.S0l_methods(cas) if m in LIQUID_NAMES}
+    if not h and not s:
+        return None, None
+    constants, props = property_data([Component(id="a", name="a", cas=cas)])
+    vaporization, pressure = props.EnthalpyVaporizations[0](T0), props.VaporPressures[0](T0)
+    if not vaporization or not pressure or constants.Tcs[0] < T0:
+        return None, None
+    H = S = None
+    if h and max(h.values()) - min(h.values()) <= H_LIMIT:
+        source = next(iter(h))
+        H = h[source] + vaporization, LIQUID_NAMES[source]
+    if s and max(s.values()) - min(s.values()) <= S_LIMIT:
+        source = next(iter(s))
+        S = s[source] + vaporization / T0 + 8.314462618 * float(np.log(pressure / 1e5)), LIQUID_NAMES[source]
+    return H, S
+
+
 def main() -> None:
     index = json.loads((ROOT / "web/src/data/components.json").read_text(encoding="utf-8"))["components"]
     data, fit = {}, []
@@ -108,13 +136,21 @@ def main() -> None:
     w = entropy_correlation(fit)
 
     lines, count = [], {"H replaced": 0, "H estimated": 0, "S replaced": 0, "S estimated": 0, "none": 0}
+    check: tuple[list[float], list[float]] = ([], [])
     for cas, (c, mol, h, s, joback) in sorted(data.items()):
         elements = element_entropy(c["formula"])
+        liquid_H, liquid_S = from_liquid(cas)
+        if liquid_H and h.get("ATCT_G"):
+            check[0].append(liquid_H[0] - h["ATCT_G"])
+        if liquid_S and len(s) > 1 and max(s.values()) - min(s.values()) < 2:
+            check[1].append(liquid_S[0] - float(np.median(list(s.values()))))
         # Enthalpy
         if h:
             chain = mol is not None and not mol.GetRingInfo().NumRings() and "N" not in simple_formula_parser(c["formula"])
             source = confirmed(h, H_LIMIT, joback[0] if joback else None, H_JOBACK_CHAIN if chain else H_JOBACK)
             H, H_source = h[source], NAMES[source]
+        elif liquid_H and joback and joback[0] is not None and abs(liquid_H[0] - joback[0]) <= 80e3:
+            H, H_source = liquid_H
         elif joback and joback[0] is not None:
             H, H_source = joback[0], "Joback"
         else:
@@ -126,6 +162,8 @@ def main() -> None:
         if candidates:
             source = confirmed(candidates, S_LIMIT, predicted, 60.0)
             S, S_source = candidates[source], NAMES[source]
+        elif liquid_S and predicted is not None and elements is not None and abs(liquid_S[0] - predicted) <= S_LIQUID:
+            S, S_source = liquid_S
         elif predicted is not None and elements is not None:
             rings = mol.GetRingInfo().AtomRings()
             simple = all(mol.GetAtomWithIdx(a).GetIsAromatic() for r in rings for a in r) and "F" not in simple_formula_parser(c["formula"])
@@ -153,11 +191,14 @@ def main() -> None:
             continue
         lines.append(f'    "{cas}": ({round(H)}, {None if G is None else round(G)}, "{H_source}", {json.dumps(S_source) if G is not None else None}),  # {c["name"]}')
     print(count, len(lines))
+    for name, values, unit in zip(("enthalpy", "entropy"), check, ("J/mol", "J/(mol K)")):
+        size = np.sort(np.abs(values))
+        print(f"from the liquid against gas data, {name}: {len(size)} compounds, median {np.median(size):.4g}, 90 % {size[int(.9 * len(size))]:.4g} {unit}")
     head = '''"""Ideal-gas formation data, generated by `engine/scripts/build_formation.py`; do not edit.
 
 Only components for which the first choice of `chemicals` is wrong, an estimate or missing.
 CAS number: (ΔHf, ΔGf in J/mol at 298.15 K and 1 bar, source of ΔHf, source of the entropy).
-"Joback" and "structure" are estimates.
+"Joback" and "structure" are estimates; "liquid" stands for a measured value of the liquid and the heat of vaporization.
 """
 
 FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {'''

@@ -83,7 +83,7 @@ export function PumpCurve() {
           {field("pressure_rise", "pressure_difference")}
           {field("length", "length")}
           {field("diameter", "diameter")}
-          {field("roughness", "diameter")}
+          {field("roughness", "roughness")}
         </fieldset>
         <fieldset className="flex flex-col gap-2 border-t border-border pt-2">
           <legend className="text-sm font-medium">{t("analysis.pump.suction")}</legend>
@@ -104,7 +104,7 @@ export function PumpCurve() {
             {v("flow") !== null && <KeyFigures items={[
               figure("flow", "volumetric_flow"), figure("head", "length", 2), figure("efficiency", "fraction", 3),
               figure("shaft_power", "power"), figure("npsh_available", "length", 2), figure("npsh_required", "length", 2),
-              figure("npsh_margin", "length", 2), figure("stream_flow", "volumetric_flow"),
+              figure("npsh_margin", "length", 2), figure("stream_flow", "volumetric_flow"), figure("roughness", "roughness"),
             ]} />}
             <Card title={t("analysis.pump.chart")}>
               <XYChart title={t("analysis.pump.chart")} xLabel={t("analysis.pump.flow_axis", { unit: units.unit("volumetric_flow") })}

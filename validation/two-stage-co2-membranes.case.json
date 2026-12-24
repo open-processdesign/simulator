@@ -1,0 +1,96 @@
+{
+  "id": "two-stage-co2-membranes",
+  "order": 163,
+  "group": "process",
+  "title": {
+    "en": "CO₂ capture with two membrane stages and a recycle",
+    "tr": "İki membran kademesi ve geri döngüyle CO₂ tutma"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "M. Alabid and C. Dinca, U.P.B. Sci. Bull., Series C 85 (4), 2023, figure 2 and table 2, case 1, calculated with CHEMCAD",
+    "url": "https://www.scientificbulletin.upb.ro/static/pdfs/rez55d_830093.pdf"
+  },
+  "note": {
+    "en": "The paper gives neither the flow pattern, nor the permeate pressure, nor the permeance of oxygen. Counter-current flow and 1.013 bar are taken here; the permeance of oxygen, 3.3 GPU, was chosen from its published flow, so oxygen is not compared.",
+    "tr": "Makale akış düzenini, süzüntü basıncını ve oksijenin geçirgenliğini vermiyor. Burada ters akış ve 1,013 bar alındı; oksijen geçirgenliği (3,3 GPU) yayımlanan debisinden seçildi, bu yüzden oksijen karşılaştırılmaz."
+  },
+  "kind": "flowsheet",
+  "example": "two-stage-co2-membranes.opd.json",
+  "checks": [
+    {
+      "label": {
+        "en": "Captured CO₂",
+        "tr": "Tutulan CO₂"
+      },
+      "path": "streams.S9.molar_flow",
+      "times": "streams.S9.mole_fractions.co2",
+      "reference": 15199,
+      "unit": "kmol/h",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "CO₂ to the stack",
+        "tr": "Bacaya giden CO₂"
+      },
+      "path": "streams.S5.molar_flow",
+      "times": "streams.S5.mole_fractions.co2",
+      "reference": 676,
+      "unit": "kmol/h",
+      "tolerance": 0.04
+    },
+    {
+      "label": {
+        "en": "Nitrogen to the stack",
+        "tr": "Bacaya giden azot"
+      },
+      "path": "streams.S5.molar_flow",
+      "times": "streams.S5.mole_fractions.n2",
+      "reference": 96865,
+      "unit": "kmol/h",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "Nitrogen through stage 1",
+        "tr": "1. kademeden geçen azot"
+      },
+      "path": "streams.S6.molar_flow",
+      "times": "streams.S6.mole_fractions.n2",
+      "reference": 26639,
+      "unit": "kmol/h",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "Nitrogen with the CO₂",
+        "tr": "CO₂ ile giden azot"
+      },
+      "path": "streams.S9.molar_flow",
+      "times": "streams.S9.mole_fractions.n2",
+      "reference": 878,
+      "unit": "kmol/h",
+      "tolerance": 0.04,
+      "gap": {
+        "en": "Small beside the CO₂ and sensitive to the pressures of the second stage, which the paper does not state.",
+        "tr": "CO₂ yanında azdır ve makalede verilmeyen ikinci kademe basınçlarına duyarlıdır."
+      }
+    },
+    {
+      "label": {
+        "en": "CO₂ into the first compressor",
+        "tr": "İlk kompresöre giren CO₂"
+      },
+      "path": "streams.S2.molar_flow",
+      "times": "streams.S2.mole_fractions.co2",
+      "reference": 30250,
+      "unit": "kmol/h",
+      "tolerance": 0.04,
+      "gap": {
+        "en": "The recycle depends on how completely the second stage strips the CO₂; its permeate pressure is not published.",
+        "tr": "Geri döngü, ikinci kademenin CO₂'yi ne kadar ayırdığına bağlıdır; süzüntü basıncı yayımlanmamıştır."
+      }
+    }
+  ]
+}

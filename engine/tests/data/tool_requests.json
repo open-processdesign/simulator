@@ -1,5 +1,36 @@
 [
  {
+  "tool": "property_fit",
+  "from": null,
+  "requests": [
+   {
+    "equation": "ANTOINE",
+    "data": "T P\n300 3.537\n305 4.719\n310 6.231\n315 8.145\n320 10.55\n325 13.53\n330 17.21\n335 21.72\n340 27.19\n345 33.78\n350 41.68",
+    "weighting": "relative"
+   }
+  ],
+  "values": [
+   "points",
+   "constants",
+   "mean_deviation",
+   "largest_deviation",
+   "standard_deviation",
+   "sum_of_squares",
+   "condition_number",
+   "lowest_temperature",
+   "highest_temperature",
+   "value_there",
+   "band_there"
+  ],
+  "sides": [],
+  "columns": [
+   "temperature",
+   "curve",
+   "curve_low",
+   "curve_high"
+  ]
+ },
+ {
   "tool": "polymer_solution",
   "from": null,
   "requests": [
@@ -50,6 +81,254 @@
   "columns": [
    "temperature",
    "boundary"
+  ]
+ },
+ {
+  "tool": "amine_sweetening",
+  "from": null,
+  "requests": [
+   {
+    "gas_flow": 1000,
+    "pressure": 2000000,
+    "co2_fraction": 0.03,
+    "h2s_fraction": 0.01,
+    "co2_target": 0.001,
+    "h2s_target": 0.000004,
+    "amine": "mea",
+    "amine_fraction": 0.2,
+    "solution_density": 1010,
+    "lean_co2": 0.1,
+    "lean_h2s": 0.002,
+    "top_temperature": 313.15,
+    "bottom_temperature": 333.15,
+    "approach": 0.8
+   }
+  ],
+  "values": [
+   "circulation",
+   "circulation_volume",
+   "amine_flow",
+   "amine_strength",
+   "rich_co2",
+   "rich_h2s",
+   "removed_co2",
+   "removed_h2s",
+   "rich_co2_pressure",
+   "rich_h2s_pressure",
+   "least_co2",
+   "least_h2s",
+   "treated_flow",
+   "lean_ph",
+   "rich_ph",
+   "heat_co2",
+   "heat_h2s"
+  ],
+  "sides": [],
+  "columns": [
+   "partial_pressure",
+   "co2_loading",
+   "h2s_loading"
+  ]
+ },
+ {
+  "tool": "sour_water",
+  "from": null,
+  "requests": [
+   {
+    "given": "temperature",
+    "temperature": 353.15,
+    "nh3_fraction": 0.02,
+    "co2_fraction": 0.005,
+    "h2s_fraction": 0.02,
+    "caustic_fraction": 0
+   }
+  ],
+  "values": [
+   "total_pressure",
+   "boiling_temperature",
+   "ph",
+   "ionic_strength",
+   "free_ammonia",
+   "free_co2",
+   "free_h2s"
+  ],
+  "sides": [],
+  "columns": [
+   "temperature",
+   "nh3_pressure",
+   "co2_pressure",
+   "h2s_pressure",
+   "water_pressure",
+   "ph_line"
+  ]
+ },
+ {
+  "tool": "glycol_drying",
+  "from": null,
+  "requests": [
+   {
+    "gas_flow": 1000,
+    "pressure": 6000000,
+    "temperature": 308.15,
+    "wet_gas": "saturated",
+    "task": "rate",
+    "lean_glycol": 0.99,
+    "glycol_ratio": 25,
+    "stages": 1.5,
+    "reboiler_pressure": 101325
+   }
+  ],
+  "values": [
+   "dew_point",
+   "frost_point",
+   "dew_depression",
+   "best_dew_point",
+   "lean_glycol",
+   "rich_glycol",
+   "circulation",
+   "removed_water",
+   "water_in",
+   "water_out",
+   "water_activity",
+   "reboiler_temperature"
+  ],
+  "sides": [],
+  "columns": [
+   "glycol",
+   "equilibrium_dew_point",
+   "boiling"
+  ]
+ },
+ {
+  "tool": "solid_flash",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "solids": "co2",
+    "given": "temperature",
+    "temperature": 190
+   }
+  ],
+  "values": [
+   "first_solid",
+   "margin",
+   "end_temperature",
+   "heat",
+   "solid_share",
+   "solid_flow",
+   "gas_flow",
+   "liquid_flow"
+  ],
+  "sides": [],
+  "columns": [
+   "line_pressure",
+   "freezing_line"
+  ]
+ },
+ {
+  "tool": "electrolyte_flash",
+  "from": null,
+  "requests": [
+   {
+    "water_flow": 1,
+    "feed_temperature": 298.15,
+    "substances": [
+     {
+      "formula": "NaCl",
+      "molality": 4
+     }
+    ],
+    "pressure": 101325,
+    "given": "evaporated",
+    "evaporated": 0.6
+   }
+  ],
+  "values": [
+   "end_temperature",
+   "heat",
+   "vapour_flow",
+   "liquid_flow",
+   "crystal_flow",
+   "evaporated",
+   "boiling_rise",
+   "steam_equivalent",
+   "ph",
+   "water_activity",
+   "vapour_pressure",
+   "ionic_strength"
+  ],
+  "sides": [],
+  "columns": []
+ },
+ {
+  "tool": "electrolyte_fit",
+  "from": null,
+  "requests": [
+   {
+    "kind": "nrtl",
+    "formula": "NaCl",
+    "temperature": 298.15,
+    "measurements": [
+     {
+      "molality": 0.1,
+      "osmotic_coefficient": 0.933,
+      "activity_coefficient": 0.779
+     },
+     {
+      "molality": 0.5,
+      "osmotic_coefficient": 0.921,
+      "activity_coefficient": 0.681
+     },
+     {
+      "molality": 1,
+      "osmotic_coefficient": 0.936,
+      "activity_coefficient": 0.657
+     },
+     {
+      "molality": 2,
+      "osmotic_coefficient": 0.984,
+      "activity_coefficient": 0.668
+     },
+     {
+      "molality": 3,
+      "osmotic_coefficient": 1.045,
+      "activity_coefficient": 0.714
+     },
+     {
+      "molality": 4,
+      "osmotic_coefficient": 1.116,
+      "activity_coefficient": 0.783
+     },
+     {
+      "molality": 5,
+      "osmotic_coefficient": 1.191,
+      "activity_coefficient": 0.874
+     },
+     {
+      "molality": 6,
+      "osmotic_coefficient": 1.27,
+      "activity_coefficient": 0.986
+     }
+    ]
+   }
+  ],
+  "values": [
+   "points",
+   "largest_molality",
+   "error_osmotic",
+   "error_activity",
+   "error_ln_k",
+   "pka_25"
+  ],
+  "sides": [],
+  "columns": [
+   "molality",
+   "osmotic_line",
+   "activity_line",
+   "temperature",
+   "pka_line"
   ]
  },
  {
@@ -391,7 +670,8 @@
    "steady_outlet_pressure",
    "start_inventory",
    "end_inventory",
-   "volume_error"
+   "volume_error",
+   "roughness"
   ],
   "sides": [],
   "columns": [
@@ -460,6 +740,54 @@
   ],
   "sides": [],
   "columns": []
+ },
+ {
+  "tool": "adsorption_mixture",
+  "from": null,
+  "requests": [
+   {
+    "rule": "iast",
+    "temperature": 318.15,
+    "pressure": 700000,
+    "components": [
+     {
+      "name": "CH4",
+      "fraction": 0.4,
+      "capacity": 6.0162,
+      "affinity": 7.015937777491796e-7,
+      "sips_exponent": 0.87,
+      "rate": 0.1
+     },
+     {
+      "name": "N2",
+      "fraction": 0.6,
+      "capacity": 5.0946,
+      "affinity": 2.865570432011065e-7,
+      "sips_exponent": 0.87,
+      "rate": 0.1
+     }
+    ],
+    "with_bed": true,
+    "molar_flow": 10,
+    "adsorbent_mass": 1000,
+    "bulk_density": 450,
+    "bed_voidage": 0.4,
+    "breakthrough": 0.05
+   }
+  ],
+  "values": [
+   "total_loading"
+  ],
+  "sides": [],
+  "columns": [
+   "time",
+   "outlet_1",
+   "outlet_2",
+   "outlet_3",
+   "outlet_4",
+   "outlet_5",
+   "outlet_6"
+  ]
  },
  {
   "tool": "network_fit",
@@ -665,6 +993,241 @@
    "ratio",
    "product_rate",
    "product_recovery"
+  ]
+ },
+ {
+  "tool": "relief_flow",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "set_pressure": 1100000,
+    "overpressure": 0.1,
+    "back_pressure": 101325,
+    "condition": "temperature",
+    "combination": false
+   }
+  ],
+  "values": [
+   "area",
+   "orifice_area",
+   "relief_load",
+   "capacity",
+   "mass_flux",
+   "discharge_coefficient",
+   "relieving_pressure",
+   "relieving_temperature",
+   "inlet_vapour",
+   "throat_pressure",
+   "throat_temperature",
+   "throat_vapour",
+   "omega",
+   "omega_area"
+  ],
+  "sides": [],
+  "columns": [
+   "pressure",
+   "flux",
+   "vapour"
+  ]
+ },
+ {
+  "tool": "relief_rating",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "valve": "conventional",
+    "orifice": "K",
+    "set_pressure": 1100000,
+    "overpressure": 0.1,
+    "back_pressure": 101325,
+    "inlet_length": 1,
+    "inlet_diameter": 0.0779,
+    "inlet_losses": 0.5,
+    "outlet_length": 5,
+    "outlet_diameter": 0.1541,
+    "outlet_losses": 0.6,
+    "roughness": 0.000045
+   }
+  ],
+  "values": [
+   "capacity",
+   "capacity_free",
+   "relief_load",
+   "load_share",
+   "orifice_area",
+   "relieving_pressure",
+   "inlet_loss",
+   "inlet_loss_share",
+   "outlet_pressure",
+   "built_up",
+   "built_up_share",
+   "outlet_velocity",
+   "outlet_mach",
+   "outlet_temperature",
+   "roughness"
+  ],
+  "sides": [],
+  "columns": []
+ },
+ {
+  "tool": "rupture_disk",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "service": "sole",
+    "design_pressure": 1100000,
+    "back_pressure": 101325,
+    "diameter": 0.0779,
+    "disk_resistance": 2.4,
+    "inlet_length": 0.3,
+    "outlet_length": 10,
+    "losses": 0.5,
+    "entrance": 0.5,
+    "roughness": 0.000045
+   }
+  ],
+  "values": [
+   "capacity",
+   "relief_load",
+   "load_share",
+   "least_diameter",
+   "coefficient_capacity",
+   "resistance_capacity",
+   "relieving_pressure",
+   "marked_limit",
+   "burst_low",
+   "burst_high",
+   "roughness"
+  ],
+  "sides": [],
+  "columns": [
+   "bore",
+   "by_coefficient",
+   "by_resistance"
+  ]
+ },
+ {
+  "tool": "flare_header",
+  "from": null,
+  "requests": [
+   {
+    "pipes": [
+     {
+      "name": "Stack",
+      "to": "tip",
+      "length": 40,
+      "diameter": 0.4,
+      "losses": 1
+     },
+     {
+      "name": "Header",
+      "to": "Stack",
+      "length": 150,
+      "diameter": 0.4,
+      "losses": 1.5
+     },
+     {
+      "name": "A",
+      "to": "Header",
+      "length": 30,
+      "diameter": 0.2,
+      "losses": 0.8
+     },
+     {
+      "name": "B",
+      "to": "Header",
+      "length": 50,
+      "diameter": 0.2,
+      "losses": 0.8
+     }
+    ],
+    "sources": [
+     {
+      "name": "PSV-1",
+      "pipe": "A",
+      "mass_flow": 5,
+      "molar_mass": 0.03,
+      "temperature": 350,
+      "heat_capacity_ratio": 1.25,
+      "allowed": 200000
+     },
+     {
+      "name": "PSV-2",
+      "pipe": "B",
+      "mass_flow": 3,
+      "molar_mass": 0.044,
+      "temperature": 320,
+      "heat_capacity_ratio": 1.13,
+      "allowed": 200000
+     }
+    ],
+    "end_pressure": 101325,
+    "mach_limit": 0.5,
+    "viscosity": 0.000012,
+    "roughness": 0.000045
+   }
+  ],
+  "values": [
+   "total_flow",
+   "highest_pressure",
+   "highest_mach",
+   "tip_mach",
+   "mixed_molar_mass",
+   "mixed_temperature",
+   "roughness"
+  ],
+  "sides": [],
+  "columns": []
+ },
+ {
+  "tool": "blowdown",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "position": "upright",
+    "diameter": 2,
+    "length": 6,
+    "wall_thickness": 0.025,
+    "level": 0,
+    "outlet": "vapour",
+    "discharge_coefficient": 0.85,
+    "back_pressure": 101325,
+    "target_time": 900,
+    "fire": "none",
+    "outside_coefficient": 8
+   }
+  ],
+  "values": [
+   "orifice",
+   "aim_pressure",
+   "aim_time",
+   "peak_flow",
+   "end_pressure",
+   "lowest_temperature",
+   "lowest_wall",
+   "highest_wall",
+   "start_mass",
+   "released_mass",
+   "material_error",
+   "energy_error"
+  ],
+  "sides": [],
+  "columns": [
+   "time",
+   "pressure",
+   "contents",
+   "coldest_wall",
+   "hottest_wall",
+   "flow",
+   "liquid_level"
   ]
  },
  {

@@ -1,0 +1,77 @@
+{
+  "id": "evaporator-backward",
+  "order": 90,
+  "group": "units",
+  "title": {
+    "en": "Two effects with backward feed",
+    "tr": "Ters beslemeli iki etkili buharlaştırıcı"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "Chapter 7 Evaporation, worked example with 0.5 kg/s of feed, Universiti Teknologi Malaysia",
+    "url": "https://people.utm.my/zalilah/wp-content/uploads/sites/863/2016/06/Chapter-7-Evaporation.pdf"
+  },
+  "note": {
+    "en": "The source stops its iteration at 5.871 and 6.47 m² for the two effects; the mean is compared.",
+    "tr": "Kaynak yinelemeyi iki etki için 5,871 ve 6,47 m²'de bırakıyor; karşılaştırılan değer ortalamadır."
+  },
+  "kind": "calculation",
+  "calculation": "evaporator",
+  "request": {
+    "arrangement": "backward",
+    "feed": {
+      "mass_flow": 0.5,
+      "temperature": 300.15,
+      "solute_fraction": 0.1
+    },
+    "product_fraction": 0.5,
+    "steam_pressure": 375000.0,
+    "last_pressure": 13500.0,
+    "heat_transfer_coefficients": [
+      2000.0,
+      1700.0
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Steam",
+        "tr": "Buhar"
+      },
+      "path": "values.steam",
+      "reference": 0.257,
+      "unit": "kg/s",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Water evaporated in effect 1",
+        "tr": "1. etkide buharlaşan su"
+      },
+      "path": "effects.0.evaporation",
+      "reference": 0.216,
+      "unit": "kg/s",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Water evaporated in effect 2",
+        "tr": "2. etkide buharlaşan su"
+      },
+      "path": "effects.1.evaporation",
+      "reference": 0.184,
+      "unit": "kg/s",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Area of one effect",
+        "tr": "Bir etkinin alanı"
+      },
+      "path": "values.area",
+      "reference": 6.1705,
+      "unit": "m2",
+      "tolerance": 0.03
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+ "format": "opd-flowsheet",
+ "version": "0.1",
+ "name": "CO2 capture with two membrane stages",
+ "description": "Flue gas of a coal power plant through two membrane stages with a recycle, after Alabid and Dinca, U.P.B. Sci. Bull. C 85 (4), 2023 (calculated there with CHEMCAD). The permeance of oxygen and the permeate pressure are assumptions.",
+ "components": [
+  {
+   "id": "co2",
+   "name": "Carbon dioxide",
+   "cas": "124-38-9",
+   "formula": "CO2"
+  },
+  {
+   "id": "n2",
+   "name": "Nitrogen",
+   "cas": "7727-37-9",
+   "formula": "N2"
+  },
+  {
+   "id": "o2",
+   "name": "Oxygen",
+   "cas": "7782-44-7",
+   "formula": "O2"
+  }
+ ],
+ "thermo": {
+  "package": "PR"
+ },
+ "units": [
+  {
+   "id": "FLUE",
+   "type": "feed",
+   "label": "Flue gas"
+  },
+  {
+   "id": "M-1",
+   "type": "mixer",
+   "label": "Mixer"
+  },
+  {
+   "id": "C-1",
+   "type": "compressor",
+   "specs": {
+    "pressure": {
+     "value": 800000.0,
+     "unit": "Pa"
+    },
+    "efficiency": {
+     "value": 0.9,
+     "unit": "1"
+    }
+   },
+   "label": "Compressor 1"
+  },
+  {
+   "id": "H-1",
+   "type": "heater",
+   "specs": {
+    "temperature": {
+     "value": 323.15,
+     "unit": "K"
+    }
+   },
+   "label": "Cooler 1"
+  },
+  {
+   "id": "GM-1",
+   "type": "gas_membrane",
+   "specs": {
+    "membrane_area": {
+     "value": 1800000.0,
+     "unit": "m2"
+    },
+    "permeate_pressure": {
+     "value": 101300.0,
+     "unit": "Pa"
+    },
+    "pressure_drop": {
+     "value": 50000.0,
+     "unit": "Pa"
+    }
+   },
+   "options": {
+    "flow_pattern": "counter",
+    "permeances": {
+     "co2": 3.34643e-07,
+     "n2": 6.69286e-09,
+     "o2": 1.1043219e-09
+    }
+   },
+   "label": "Stage 1"
+  },
+  {
+   "id": "C-2",
+   "type": "compressor",
+   "specs": {
+    "pressure": {
+     "value": 400000.0,
+     "unit": "Pa"
+    },
+    "efficiency": {
+     "value": 0.9,
+     "unit": "1"
+    }
+   },
+   "label": "Compressor 2"
+  },
+  {
+   "id": "H-2",
+   "type": "heater",
+   "specs": {
+    "temperature": {
+     "value": 323.15,
+     "unit": "K"
+    }
+   },
+   "label": "Cooler 2"
+  },
+  {
+   "id": "GM-2",
+   "type": "gas_membrane",
+   "specs": {
+    "membrane_area": {
+     "value": 180000.0,
+     "unit": "m2"
+    },
+    "permeate_pressure": {
+     "value": 101300.0,
+     "unit": "Pa"
+    },
+    "pressure_drop": {
+     "value": 0,
+     "unit": "Pa"
+    }
+   },
+   "options": {
+    "flow_pattern": "counter",
+    "permeances": {
+     "co2": 3.34643e-07,
+     "n2": 6.69286e-09,
+     "o2": 1.1043219e-09
+    }
+   },
+   "label": "Stage 2"
+  },
+  {
+   "id": "V-1",
+   "type": "valve",
+   "specs": {
+    "pressure": {
+     "value": 101300.0,
+     "unit": "Pa"
+    }
+   },
+   "label": "Valve"
+  },
+  {
+   "id": "STACK",
+   "type": "product",
+   "label": "To the stack"
+  },
+  {
+   "id": "CO2",
+   "type": "product",
+   "label": "Captured CO2"
+  }
+ ],
+ "streams": [
+  {
+   "id": "S1",
+   "from": {
+    "unit": "FLUE",
+    "port": "out"
+   },
+   "to": {
+    "unit": "M-1",
+    "port": "in1"
+   },
+   "state": {
+    "temperature": {
+     "value": 323.15,
+     "unit": "K"
+    },
+    "pressure": {
+     "value": 101300.0,
+     "unit": "Pa"
+    },
+    "molar_flow": {
+     "value": 33586.6666667,
+     "unit": "mol/s"
+    },
+    "mole_fractions": {
+     "co2": 0.131285563054,
+     "n2": 0.808356490671,
+     "o2": 0.060357946275
+    }
+   }
+  },
+  {
+   "id": "S2",
+   "from": {
+    "unit": "M-1",
+    "port": "out"
+   },
+   "to": {
+    "unit": "C-1",
+    "port": "in"
+   }
+  },
+  {
+   "id": "S3",
+   "from": {
+    "unit": "C-1",
+    "port": "out"
+   },
+   "to": {
+    "unit": "H-1",
+    "port": "in"
+   }
+  },
+  {
+   "id": "S4",
+   "from": {
+    "unit": "H-1",
+    "port": "out"
+   },
+   "to": {
+    "unit": "GM-1",
+    "port": "in"
+   }
+  },
+  {
+   "id": "S5",
+   "from": {
+    "unit": "GM-1",
+    "port": "retentate"
+   },
+   "to": {
+    "unit": "STACK",
+    "port": "in"
+   }
+  },
+  {
+   "id": "S6",
+   "from": {
+    "unit": "GM-1",
+    "port": "permeate"
+   },
+   "to": {
+    "unit": "C-2",
+    "port": "in"
+   }
+  },
+  {
+   "id": "S7",
+   "from": {
+    "unit": "C-2",
+    "port": "out"
+   },
+   "to": {
+    "unit": "H-2",
+    "port": "in"
+   }
+  },
+  {
+   "id": "S8",
+   "from": {
+    "unit": "H-2",
+    "port": "out"
+   },
+   "to": {
+    "unit": "GM-2",
+    "port": "in"
+   }
+  },
+  {
+   "id": "S9",
+   "from": {
+    "unit": "GM-2",
+    "port": "permeate"
+   },
+   "to": {
+    "unit": "CO2",
+    "port": "in"
+   }
+  },
+  {
+   "id": "S10",
+   "from": {
+    "unit": "GM-2",
+    "port": "retentate"
+   },
+   "to": {
+    "unit": "V-1",
+    "port": "in"
+   }
+  },
+  {
+   "id": "S11",
+   "from": {
+    "unit": "V-1",
+    "port": "out"
+   },
+   "to": {
+    "unit": "M-1",
+    "port": "in2"
+   }
+  }
+ ],
+ "layout": {
+  "FLUE": {
+   "x": 0,
+   "y": 120
+  },
+  "M-1": {
+   "x": 180,
+   "y": 120
+  },
+  "C-1": {
+   "x": 340,
+   "y": 120
+  },
+  "H-1": {
+   "x": 500,
+   "y": 120
+  },
+  "GM-1": {
+   "x": 660,
+   "y": 120
+  },
+  "STACK": {
+   "x": 860,
+   "y": 60
+  },
+  "C-2": {
+   "x": 660,
+   "y": 300
+  },
+  "H-2": {
+   "x": 500,
+   "y": 300
+  },
+  "GM-2": {
+   "x": 340,
+   "y": 300
+  },
+  "CO2": {
+   "x": 340,
+   "y": 460
+  },
+  "V-1": {
+   "x": 180,
+   "y": 300
+  }
+ }
+}

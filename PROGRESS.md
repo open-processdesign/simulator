@@ -2175,3 +2175,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - differences kept in `docs/VALIDATION.md`: flashing water 3 to 6 % below IAPWS-95 with Peng and Robinson's equation.
 - blocked: T995, T998, T1003, T1004 wait for an independent expert, like T492, T495, T500, T501.
 - the share of this session (T396 to T406, T471 to T501, T534 and their tests) is complete except for the blocked tasks.
+
+## 2026-12-24 · T850 to T863 (tests of process control) · Claude (Duet)
+- done: all 126 cases linked; `test_val_control.py` compares loops with the inverse Laplace transform and with published settings, margins and integrated errors.
+- found and fixed (D507): controller moves entered the vessels as a slope, unlimited margins for very slow processes, coarse steps of the PID loop, rounded sensor dead times, meaningless overshoot of a value that returns.
+- also: results show "Orifice area" without the hint for an empty field, and the table of standard orifices shows the areas.
+- checked on the site: relief orifice, relief valve with lines, bursting disc and letting down a vessel give the numbers of the engine here.

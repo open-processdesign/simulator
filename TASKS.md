@@ -1140,20 +1140,20 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 
 | ID | Calculation-specific validation suite | Source calculation/task | Planned case IDs | Status |
 |---|---|---|---|---|
-| T850 | Existing/in-flight calculation test: Single-loop PID step response and stability margins | T159F | VAL-DY-0001–VAL-DY-0009 (9) | todo (audit existing fixtures first) |
-| T851 | Existing/in-flight calculation test: Ziegler-Nichols tuning | T240 | VAL-DY-0010–VAL-DY-0018 (9) | todo (audit existing fixtures first) |
-| T852 | Existing/in-flight calculation test: Cohen-Coon tuning | T240 | VAL-DY-0019–VAL-DY-0027 (9) | todo (audit existing fixtures first) |
-| T853 | Existing/in-flight calculation test: SIMC tuning | T240 | VAL-DY-0028–VAL-DY-0036 (9) | todo (audit existing fixtures first) |
-| T854 | Existing/in-flight calculation test: Dynamic stream hold-up and first-order response | T159F2 | VAL-DY-0037–VAL-DY-0045 (9) | todo (audit existing fixtures first) |
-| T855 | Existing/in-flight calculation test: Dynamic PI control loop and recycle response | T159F2 | VAL-DY-0046–VAL-DY-0054 (9) | todo (audit existing fixtures first) |
-| T856 | Existing/in-flight calculation test: Cascade control response | T232 | VAL-DY-0055–VAL-DY-0063 (9) | todo (audit existing fixtures first) |
-| T857 | Existing/in-flight calculation test: Feedforward control with disturbance response | T233 | VAL-DY-0064–VAL-DY-0072 (9) | todo (audit existing fixtures first) |
-| T858 | Existing/in-flight calculation test: Split-range control with actuator bounds | T234 | VAL-DY-0073–VAL-DY-0081 (9) | todo (audit existing fixtures first) |
-| T859 | Existing/in-flight calculation test: Actuator lag and rate limits | T235 | VAL-DY-0082–VAL-DY-0090 (9) | todo (audit existing fixtures first) |
-| T860 | Existing/in-flight calculation test: Sensor lag and measurement delay | T236 | VAL-DY-0091–VAL-DY-0099 (9) | todo (audit existing fixtures first) |
-| T861 | Existing/in-flight calculation test: Process ramp startup and shutdown scenarios | T237 | VAL-DY-0100–VAL-DY-0108 (9) | todo (audit existing fixtures first) |
-| T862 | Existing/in-flight calculation test: Overshoot, settling time and integrated absolute error | T238 | VAL-DY-0109–VAL-DY-0117 (9) | todo (audit existing fixtures first) |
-| T863 | Existing/in-flight calculation test: Time-series export and time-grid consistency | T239 | VAL-DY-0118–VAL-DY-0126 (9) | todo (audit existing fixtures first) |
+| T850 | Existing/in-flight calculation test: Single-loop PID step response and stability margins | T159F | VAL-DY-0001–VAL-DY-0009 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T851 | Existing/in-flight calculation test: Ziegler-Nichols tuning | T240 | VAL-DY-0010–VAL-DY-0018 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T852 | Existing/in-flight calculation test: Cohen-Coon tuning | T240 | VAL-DY-0019–VAL-DY-0027 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T853 | Existing/in-flight calculation test: SIMC tuning | T240 | VAL-DY-0028–VAL-DY-0036 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T854 | Existing/in-flight calculation test: Dynamic stream hold-up and first-order response | T159F2 | VAL-DY-0037–VAL-DY-0045 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T855 | Existing/in-flight calculation test: Dynamic PI control loop and recycle response | T159F2 | VAL-DY-0046–VAL-DY-0054 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T856 | Existing/in-flight calculation test: Cascade control response | T232 | VAL-DY-0055–VAL-DY-0063 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T857 | Existing/in-flight calculation test: Feedforward control with disturbance response | T233 | VAL-DY-0064–VAL-DY-0072 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T858 | Existing/in-flight calculation test: Split-range control with actuator bounds | T234 | VAL-DY-0073–VAL-DY-0081 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T859 | Existing/in-flight calculation test: Actuator lag and rate limits | T235 | VAL-DY-0082–VAL-DY-0090 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T860 | Existing/in-flight calculation test: Sensor lag and measurement delay | T236 | VAL-DY-0091–VAL-DY-0099 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T861 | Existing/in-flight calculation test: Process ramp startup and shutdown scenarios | T237 | VAL-DY-0100–VAL-DY-0108 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T862 | Existing/in-flight calculation test: Overshoot, settling time and integrated absolute error | T238 | VAL-DY-0109–VAL-DY-0117 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T863 | Existing/in-flight calculation test: Time-series export and time-grid consistency | T239 | VAL-DY-0118–VAL-DY-0126 (9) | done (Claude Duet): 9 of 9 cases linked |
 | T864 | Parity verification/coverage: Implement material and energy inventories inside units, not only upstream stream lags. | T471 | VAL-DY-0127–VAL-DY-0135 (9) | done (Claude Duet): 9 of 9 cases linked |
 | T865 | Parity verification/coverage: Implement dynamic flash vessel with inventory and pressure coupling. | T472 | VAL-DY-0136–VAL-DY-0144 (9) | done (Claude Duet): 9 of 9 cases linked |
 | T866 | Parity verification/coverage: Implement dynamic separator phase inventories and outlet flows. | T473 | VAL-DY-0145–VAL-DY-0153 (9) | done (Claude Duet): 9 of 9 cases linked |

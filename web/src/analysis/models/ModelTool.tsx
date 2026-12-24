@@ -107,6 +107,11 @@ export function ModelTool({ def }: { def: ModelDef }) {
   );
 }
 
+/** A field says what an empty input means, "Orifice area (empty: that of the letter)"; a result has no use for that. */
+const withoutHint = (text: string) => text.replace(/\s*\((?:empty|boş):[^)]*\)/, "");
+
+const kindOf = (column: { key: string; unit: string }) => (column.key === "orifice_area" ? "orifice_area" : KIND[column.unit] ?? "number");
+
 function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
   const { t, i18n } = useTranslation();
   const label = useLabel(def.tool);
@@ -117,7 +122,7 @@ function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
     show(kind, result.sides!.hot[key]?.value, digits), show(kind, result.sides!.cold[key]?.value, digits)] });
   return (
     <>
-      <KeyFigures items={def.figures.filter(([key]) => result.values?.[key]).map(([key, kind, digits]) => ({ label: label(key), kind, value: result.values![key].value, digits }))} />
+      <KeyFigures items={def.figures.filter(([key]) => result.values?.[key]).map(([key, kind, digits]) => ({ label: withoutHint(label(key)), kind, value: result.values![key].value, digits }))} />
       {def.sides && result.sides && (
         <Card title={t("quantities.sides")}><Grid headers={["", " ", t("quantities.hot"), t("quantities.cold")]} rows={def.sides.map(side)} /></Card>
       )}
@@ -133,8 +138,8 @@ function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
       })}
       {Object.entries(result.tables ?? {}).map(([name, table]) => (
         <Card key={name} title={label(name)}>
-          <Grid headers={table.columns.map((c) => c.label ?? axis(c.key, KIND[c.unit] ?? "number"))}
-            rows={table.rows.map((row, k) => ({ key: String(k), cells: row.map((v, j) => (typeof v === "string" ? table.columns[j].unit === "name" ? v : t([`analysis.${def.tool}.${v}`, `quantities.${v}`], { defaultValue: v }) : v === null ? "–" : table.columns[j].unit === "free" ? free(v, i18n.resolvedLanguage) : show(KIND[table.columns[j].unit] ?? "number", v))) }))} />
+          <Grid headers={table.columns.map((c) => c.label ?? axis(c.key, kindOf(c)))}
+            rows={table.rows.map((row, k) => ({ key: String(k), cells: row.map((v, j) => (typeof v === "string" ? table.columns[j].unit === "name" ? v : t([`analysis.${def.tool}.${v}`, `quantities.${v}`], { defaultValue: v }) : v === null ? "–" : table.columns[j].unit === "free" ? free(v, i18n.resolvedLanguage) : show(kindOf(table.columns[j]), v))) }))} />
         </Card>
       ))}
       <p className="text-xs text-subtle">{t(`analysis.${def.tool}.note`)}</p>

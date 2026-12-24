@@ -160,7 +160,8 @@ def test_json_is_strict(feed):
 def test_ecalc_map():
     from opd_engine.runtime import compressor_catalog_json
 
-    record = json.loads(compressor_catalog_json())["ecalc-advanced"]
+    record = json.loads(compressor_catalog_json("{}"))["records"][0]
+    assert record["id"] == "ecalc-advanced"
     table = CompressorMap(record["lines"])
     assert list(table.speeds) == record["speed_range"]
     lo, hi = table.lines
@@ -168,3 +169,7 @@ def test_ecalc_map():
     assert hi.choke == 6500/3600
     assert lo.head(3500/3600) == pytest.approx(8000*9.80665)
     assert hi.efficiency(5000/3600) == pytest.approx(.74)
+    # Typed again from the source (m3/h, m, -).
+    assert [[(round(p["flow"] * 3600), round(p["head"] / 9.80665), p["efficiency"]) for p in x["points"]] for x in record["lines"]] == [
+        [(3000, 8500, .72), (3500, 8000, .75), (4000, 7500, .74), (4500, 6500, .7)],
+        [(4100, 16500, .72), (4600, 16000, .73), (5000, 15500, .74), (5500, 14500, .74), (6000, 13500, .72), (6500, 12000, .7)]]

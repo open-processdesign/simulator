@@ -931,6 +931,22 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The numbers are checked by balances and by comparing a run with its reopened file, not by stored values: exact results belong to the engine tests.
 - The engine tests run on all cores in CI (`pytest-xdist`), because two sessions wait for them.
 
+**D471 · 2026-12-24 · Files of every release are kept with their results; the interaction parameters of their time belong to them (T1029).** — accepted
+- Each release's examples were solved with that release's own engine. Today's engine gives the same numbers within 1e-6 when it gets the same interaction parameters; without them results differ by up to a few per cent, and traces by more, because of the data bank of D120.
+- The test therefore checks two things: same result with the old parameters, and that the file still solves with the present ones.
+- The format may only grow inside version 0.1; the schemas of the releases are kept and compared. Other changes need a new version with a step in both the engine and the web app (`docs/FILE_FORMAT.md`).
+
+
+**D473 · 2026-12-24 · What to look at stands under the message, written in advance (T318)**
+The engine answers with ids of checks and findings (`assistant.py`); the texts are in the locales, so nothing is written by a language model and nothing leaves the browser. Under an error the list is open, under a warning it is closed. A message without a known check shows nothing extra: a general advice such as "check your input" would only teach people to skip the list. In "Calculation steps" one sentence under a number says what its sign or size means. An empty flowsheet now answers `no_components` / `no_units` when it is run; before, Run on a new document stopped with a Python traceback. The check is made when it is run and not in `validate`, because an empty document is not wrong while it is being drawn.
+
+**D472 · 2026-12-24 · Data without a calculation go to the data library, a boundary becomes a calculator, and two screens wait (T1027, T1032).** — accepted
+- Solubility and corrosion records answer like the other data modules (`ok`, `records`, `issues`, a source per record) and are read in the data library. Measured services are never interpolated.
+- Methane hydrate is a calculator with its curve. Its old entry point was removed; no screen used it.
+- The pump and compressor records fill the existing tools with one button and name their source; they are examples, not machines for sale. The packing table stays out (D404).
+- Constants are typed a second time in the tests. The solubility coefficients were compared with the pages of the NIST database; the hydrate and corrosion pages could not be opened from here.
+- Not done: Pitzer brines on the flowsheet wait for T347, which changes their inputs; Hayden–O'Connell needs pair parameters no user has.
+
 **D402 · 2026-12-24 · Margules, van Laar and regular solutions as property methods (T334, T335, T337).** The models of the thermodynamics course were missing. They join the flowsheet, the diagrams, the regression and the model comparison like NRTL. — accepted
 - Margules (two constants) and van Laar hold for two components only; a third component is an error, not a guess. Extensions to several components need ternary constants that nobody has.
 - Without entered constants both are fitted to ln γ of the pair's ChemSep table, else to UNIFAC, and marked "estimated". One entered constant alone is not combined with an estimate.

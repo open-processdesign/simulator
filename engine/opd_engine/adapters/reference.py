@@ -1323,6 +1323,10 @@ class ReferenceAdapter:
         if any(i.severity is Severity.ERROR for i in issues):
             return self._result(doc, False, issues)
         fs = load(doc)
+        # Not in `validate`: a flowsheet that is still empty is not wrong until somebody runs it.
+        if not fs.components or not fs.units:
+            empty = [("no_components", "component")] * (not fs.components) + [("no_units", "unit")] * (not fs.units)
+            return self._result(doc, False, issues + [_error(code, kind, None) for code, kind in empty])
         try:
             th = _Thermo(fs)
             own = {u.id: (_own_method(fs, u), _Thermo(_own_method(fs, u))) for u in fs.units if u.thermo and u.type not in ("feed", "product")}

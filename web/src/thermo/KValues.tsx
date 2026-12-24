@@ -70,7 +70,7 @@ function Entry({ id, name, row, onSet }: { id: string; name: string; row: KValue
       {form === "table" && (
         <div className="min-w-56 flex-1">
           <TextField label={t("thermo.k_values.table_label")} value={text} lines={6} onCommit={enter} />
-          {draft !== null && <p className="mt-1 text-xs text-warn">{bad.length ? t("thermo.k_values.bad_lines", { lines: bad.join(", ") }) : points.length < 2 ? t("thermo.k_values.two_points") : null}</p>}
+          {draft !== null && <p className="mt-1 text-xs text-warn-text">{bad.length ? t("thermo.k_values.bad_lines", { lines: bad.join(", ") }) : points.length < 2 ? t("thermo.k_values.two_points") : null}</p>}
         </div>
       )}
     </fieldset>

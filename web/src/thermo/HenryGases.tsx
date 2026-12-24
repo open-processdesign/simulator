@@ -33,7 +33,7 @@ export function HenryGases({ rows }: { rows: BinaryParameterRow[] | null }) {
           </label>
         ))}
       </div>
-      {chosen.length === doc.components.length && <p className="text-sm text-warn">{t("thermo.henry.need_solvent")}</p>}
+      {chosen.length === doc.components.length && <p className="text-sm text-warn-text">{t("thermo.henry.need_solvent")}</p>}
       {pairs.length > 0 && (
         <>
           <table className="w-full overflow-hidden rounded-md border border-border bg-surface text-sm">
@@ -57,7 +57,7 @@ export function HenryGases({ rows }: { rows: BinaryParameterRow[] | null }) {
                     </td>
                   ))}
                   <td className="px-3 py-1">
-                    <span className={cells[0].source === "missing" ? "rounded-sm bg-surface-muted px-1.5 py-0.5 text-xs text-warn" : "rounded-sm bg-surface-muted px-1.5 py-0.5 text-xs text-muted"}>
+                    <span className={cells[0].source === "missing" ? "rounded-sm bg-surface-muted px-1.5 py-0.5 text-xs text-warn-text" : "rounded-sm bg-surface-muted px-1.5 py-0.5 text-xs text-muted"}>
                       {t(`thermo.sources.${cells[0].source}`)}
                     </span>
                   </td>

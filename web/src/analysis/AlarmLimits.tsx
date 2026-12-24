@@ -96,7 +96,7 @@ export function AlarmLimits() {
               const name = (v: unknown) => t(`safety.alarms.limit.${String(v)}`, { defaultValue: String(v) });
               return (
                 <li key={k}>
-                  {row && <button type="button" className="mr-1 text-accent hover:underline" onClick={() => setOpen(f.row_index!)}>{at(row.node)}, {label(row)}</button>}
+                  {row && <button type="button" className="mr-1 text-accent-strong hover:underline" onClick={() => setOpen(f.row_index!)}>{at(row.node)}, {label(row)}</button>}
                   {t(`safety.checks.${f.check}`, { defaultValue: f.check, field: name(f.field), lower: name(f.lower), upper: name(f.upper) })}
                 </li>
               );

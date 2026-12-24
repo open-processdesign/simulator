@@ -3,8 +3,11 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * End-to-end tests of the built site with the real engine (T1017). See README.md.
  * E2E_CHROME: path of an installed Chrome, where Playwright's own browser cannot be downloaded.
+ * E2E_BROWSER: chromium (default), firefox or webkit (T1018).
  */
 const executablePath = process.env.E2E_CHROME;
+const DEVICES = { chromium: devices["Desktop Chrome"], firefox: devices["Desktop Firefox"], webkit: devices["Desktop Safari"] };
+const browser = (process.env.E2E_BROWSER || "chromium") as keyof typeof DEVICES;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -15,7 +18,7 @@ export default defineConfig({
   workers: 2,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
-    ...devices["Desktop Chrome"],
+    ...DEVICES[browser],
     baseURL: "http://localhost:4173/",
     viewport: { width: 1440, height: 900 },
     locale: "en-US",

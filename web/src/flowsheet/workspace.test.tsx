@@ -9,6 +9,8 @@ import type { EngineIssue, EngineResult } from "@/engine/bootstrap";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { clampDock, DEFAULT_WORKSPACE, DOCK_MAX, DOCK_MIN, getWorkspace, setWorkspace } from "@/state/workspace";
 import { fakeEngine, renderWithApp } from "@/test/render";
+import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { Connections } from "./Connections";
 import { tagScale } from "./StreamEdge";
 
 const doc: Flowsheet = {
@@ -230,5 +232,20 @@ describe("workspace (T161–T165)", () => {
     expect(clampDock(Number.NaN)).toBe(DEFAULT_WORKSPACE.dockHeight);
     expect(tagScale(1)).toBe(1);
     expect(tagScale(0.1)).toBe(1.5);
+  });
+});
+
+describe("connections without drawing (T1022)", () => {
+  it("connects a free outlet to a free inlet from the properties", async () => {
+    await i18n.changeLanguage("en");
+    const doc: Flowsheet = { ...emptyFlowsheet("t"), units: [{ id: "FEED", type: "feed" }, { id: "H-1", type: "heater" }, { id: "P-1", type: "product" }],
+      streams: [{ id: "S1", from: { unit: "FEED", port: "out" }, to: { unit: "H-1", port: "in" } }] };
+    const now: { doc?: Flowsheet } = {};
+    function Probe() { now.doc = useFlowsheet().doc; return null; }
+    renderWithApp(<><Connections unit={doc.units[1]} /><Probe /></>, doc);
+    expect(screen.getByText("S1 ← FEED")).toBeInTheDocument();
+    const choice = screen.getByRole("combobox", { hidden: true });
+    fireEvent.change(choice, { target: { value: JSON.stringify(["P-1", "in"]) } });
+    expect(now.doc!.streams[1]).toMatchObject({ from: { unit: "H-1", port: "out" }, to: { unit: "P-1", port: "in" } });
   });
 });

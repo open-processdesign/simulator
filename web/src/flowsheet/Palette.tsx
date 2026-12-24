@@ -70,7 +70,7 @@ export function Palette({ onAdd }: { onAdd: (unitType: string) => void }) {
                         {subtypes.length > 1 && (
                           <button type="button" aria-expanded={expanded} aria-label={t("symbols.variants_of", { unit: t(`units.${u.type}`) })}
                             title={t("symbols.variants_of", { unit: t(`units.${u.type}`) })} onClick={() => setOpen(expanded ? null : u.type)}
-                            className="absolute right-0 top-0 rounded-sm p-0.5 text-muted hover:bg-surface-muted hover:text-text">
+                            className="absolute right-0 top-0 flex size-6 items-start justify-end rounded-sm p-0.5 text-muted hover:bg-surface-muted hover:text-text">
                             <ChevronDown aria-hidden className={cn("size-3", expanded && "rotate-180")} />
                           </button>
                         )}

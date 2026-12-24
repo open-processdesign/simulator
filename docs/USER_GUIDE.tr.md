@@ -150,7 +150,7 @@ Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu d
 - **Güvenilirlik:** Çözüm kontrolü, her ünitede hangi girdinin eksik ya da fazla olduğunu ve bir geri döngünün çözüme nasıl yaklaştığını gösterir; çözülmezse ipucu verir. Döngüyü Wegstein (varsayılan), doğrudan yerine koyma, Broyden ya da Newton ile deneyebilir. Veri kalitesi hangi sayıların ölçülmüş, girilmiş, tahmin ya da eksik olduğunu ve hangilerinin verisinin sıcaklık aralığı dışında kullanıldığını listeler. Doğrulama Merkezi yayımlanmış örnekleri (ölçümler, CHEMCAD, ders kitapları, buhar tabloları) tarayıcınızda çözer ve her değerin hatasını gösterir. Bilinen farklar açıklanır. **Veri uzlaştırma** ölçülen akım debilerini standart sapmalarıyla alır, her ünitenin kütle ve enerji dengelerini kapatacak şekilde düzeltir, ölçülmeyen debi ve yükleri tahmin eder ve şüpheli ölçümleri global ve ölçüm testleriyle işaretler.
 - **Veri kütüphanesi** (*Analiz → Güvenilirlik*) motorun içindeki yayımlanmış verileri kaynağı, sayfası ve geçerli aralığıyla gösterir: tepkime kinetiği, katalizörler, kirlenme dirençleri, çeliklerin ısı iletkenliği, satın alma maliyetleri, emisyon faktörleri, tepsi ölçüleri ve gaz difüzyonu. Çelikleri belirli bir sıcaklıkta okumak için sıcaklık, satın alma maliyeti için boyut girin.
 - **Kütle aktarım katsayıları** (*Analiz → Karışım*) küre, dolgulu yatak, levha ve boru için Sherwood bağıntılarını karşılaştırır; aralığı dışında kalan değer vermez. **Tepsi denklemleri** (*Ekipman*) taşma, sistem sınırı, sürüklenme ve akıtmayı da kapsar ve sonucun ne anlama geldiğini yazar; sıvı yüksekliğini, basınç düşüşlerini, köpüğü ve iniş borusunu tek tek denklemlerle hesaplar. Elektrolit aracı 25 °C'de NaCl ve KCl için elektrolit NRTL sonucunu da gösterir.
-- **Öğrenme:** kısa dersler: tahmin et, kontrol et, karşılaştır.
+- **Öğrenme:** kısa dersler: tahmin et, kontrol et, karşılaştır; ve elle çözümü programın yanında gösteren çözümlü sorular.
 - **Flaş tamburu ve iki sıvı:** flaş tamburu tek sıvı hesaplar. Bu sıvı ikiye ayrılacaksa bir uyarı bunu söyler, çünkü sıcaklığı ve buharı yanlış olabilir; üç fazlı flaş kullanın. Su üzerinde sıvı karbondioksit gibi iki yoğun sıvı, sıvı çıkışından birlikte çıkar.
 
 ## Birimler ve dil
@@ -161,6 +161,12 @@ Sağ üstte birim seti (SI, Metrik, İngiliz) ve dil (English, Türkçe) seçili
 
 ## Dosyalar
 **Dosya → Dosya olarak kaydet** prosesinizi `.opd.json` olarak saklar; **Dosya → Aç…** geri yükler. **Dosya → Örnekler** hazır prosesler içerir. Son prosesiniz bu tarayıcıda da tutulur.
+
+**Dosya → Excel ya da CSV'den beslemeler…** beslemeleri bir tablodan doldurur: her satırda ya da her sütunda bir besleme, adlarda birimler (`Sıcaklık [°C]`, `Molar debi [kmol/h]`) ve mol ya da kütle kesri, yüzde veya debi olarak bileşenler. Excel'den kopyalanan hücreler de yapıştırılabilir. Önizleme eski ve yeni değerleri gösterir; **Uygula** denmeden hiçbir şey değişmez ve tek geri alma ile eski hâline döner. Formüller, Excel'in kaydettiği değerleriyle okunur.
+
+**DWSIM dosyaları** (`.dwxmz`, `.dwxml`) **Dosya → Aç…** ile ya da proses sekmelerinin üzerine bırakılarak açılır. Bileşenler, özellik yöntemi, akımlar, geri döngüler, yaygın üniteler ve ayarları, tepkimeler ve çizim gelir. Bir pencere neyi kontrol edeceğinizi listeler: DWSIM'in kayıtlı sonuçlarından alınan ayarlar, karşılığı olmayan üniteler (ürünleri kayıtlı değerlerle besleme olur) ve alınmayan kontrolörler. Bileşen verileri bu programdan gelir; bu yüzden sonuçlar DWSIM'inkinden farklı olabilir.
+
+**Dosya → Yanlış sonuç bildir…** projenin herkese açık GitHub sayfası için değer ve sürümlerle bir bildirim hazırlar. Metnin tamamını görür ve GitHub'da kendiniz gönderirsiniz; akış şeması yalnızca siz işaretlerseniz eklenir.
 
 **Dosya → Linkle paylaş…** prosesin tamamını bir linke koyar; hesap gerekmez, hiçbir şey yüklenmez. *Salt okunur* (alan kişi inceleyip çalıştırabilir) veya *Düzenlenebilir kopya* seçin. Sonuçlar linkte yoktur; alan kişi Çalıştır'a basar. Salt okunur link açılınca kendi taslağınız korunur; **Düzenlenebilir kopya yap** paylaşılan prosesi taslağınız yapar. Çok büyük proseslerin linki uzun olur: bunun yerine dosyayı gönderin.
 

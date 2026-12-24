@@ -18,7 +18,7 @@ export function UnitHints({ type }: { type: string }) {
   return (
     <section aria-label={t("hints.title")} className="flex flex-col gap-1.5 rounded-md border border-border bg-surface p-3 text-sm">
       <h3 className="flex items-center gap-1.5 font-semibold">
-        <Info aria-hidden className="size-4 text-accent" />
+        <Info aria-hidden className="size-4 text-accent-strong" />
         {t("hints.title")}
       </h3>
       <p>{hint.define}</p>

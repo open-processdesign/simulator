@@ -46,8 +46,8 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
 const SOURCE_STYLE: Record<string, string> = {
   database: "bg-surface-muted text-muted",
   estimated: "bg-surface-muted text-muted",
-  user: "bg-accent-soft text-accent",
-  missing: "bg-surface-muted text-warn",
+  user: "bg-accent-soft text-accent-strong",
+  missing: "bg-surface-muted text-warn-text",
 };
 
 /** Step 2: property method and binary interaction parameters. */
@@ -122,7 +122,7 @@ function Method() {
                   {t(`thermo.packages.${id}.name`)}
                   {!available && <span className="ml-2 text-xs font-normal text-muted">{t("thermo.coming_later")}</span>}
                   {suggestion?.package === id && (
-                    <span className="ml-2 rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-normal text-accent">{t("thermo.suggest.badge")}</span>
+                    <span className="ml-2 rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-normal text-accent-strong">{t("thermo.suggest.badge")}</span>
                   )}
                 </span>
                 <span className="text-xs text-muted">{t(`thermo.packages.${id}.hint`)}</span>
@@ -303,7 +303,7 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
             </tbody>
           </table>
           {grouped.some((p) => p.source === "missing") && (
-            <p className="text-xs text-warn">{t(keyFor("thermo.missing_note", pkg))}</p>
+            <p className="text-xs text-warn-text">{t(keyFor("thermo.missing_note", pkg))}</p>
           )}
           <p className="text-xs text-subtle">{t(pkg === "BWRS" || pkg === "LKP" ? "thermo.database_note_none" : pkg === "PCSAFT" || pkg === "CPA" ? `thermo.database_note_${pkg.toLowerCase()}` : keyFor("thermo.database_note", pkg))}</p>
         </>

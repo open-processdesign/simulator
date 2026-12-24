@@ -68,7 +68,7 @@ function UnitNodeView({ id, data, selected }: NodeProps<UnitNodeType>) {
       <div
         className={cn(
           "relative w-16 rounded-sm",
-          selected ? "text-accent outline-1 outline-offset-2 outline-dashed outline-accent" : "text-text",
+          selected ? "text-accent-strong outline-1 outline-offset-2 outline-dashed outline-accent" : "text-text",
         )}
         style={{ height: (height / SYMBOL_SIZE) * 64 }}
       >

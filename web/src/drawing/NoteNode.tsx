@@ -12,7 +12,7 @@ export const NOTE_PREFIX = "note:";
 export const GRIP = 12;
 
 function NoteNodeView({ data: { note, end }, selected }: NodeProps<NoteNodeType>) {
-  const color = selected ? "text-accent" : "text-text";
+  const color = selected ? "text-accent-strong" : "text-text";
   if (end) return <div data-note-end={end} title={note.id} className={cn("cursor-move rounded-full border border-current bg-surface", color, !selected && "opacity-40 hover:opacity-100")} style={{ width: GRIP, height: GRIP }} />;
   const { width, height } = sizeOf(note.text);
   return (

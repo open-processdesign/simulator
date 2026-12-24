@@ -42,5 +42,5 @@ npm run build && npm run test:e2e
 ```
 
 Without access to the CDN, build with `VITE_PYODIDE_URL` and `VITE_WHEELS` (above) and copy or link both folders into `dist/`.
-`E2E_CHROME=/usr/bin/google-chrome` uses an installed browser. A new screen needs a test here only if it depends on the
+`E2E_CHROME=/usr/bin/google-chrome` uses an installed browser, `E2E_BROWSER=firefox` or `webkit` another one (weekly in CI). A new screen needs a test here only if it depends on the
 engine or on several views; the rest belongs in Vitest.

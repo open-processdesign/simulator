@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach } from "vitest";
 import { cleanup, configure } from "@testing-library/react";
+import i18n from "@/i18n";
+import { en, tr } from "@/i18n/locales";
 
 // Rendering the whole app takes longer than the default 1 s on a busy CI machine; the wait still
 // ends as soon as the element is there.
@@ -29,3 +31,11 @@ if (typeof window !== "undefined") {
   }
   (window as unknown as { DOMMatrixReadOnly: unknown }).DOMMatrixReadOnly ??= DOMMatrixStub;
 }
+
+// jsdom has no modal dialogs; opening and closing is all the tests need.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute("open", ""); };
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); };
+
+// Tests have both languages from the start; the app loads one.
+i18n.addResourceBundle("en", "translation", en, true, true);
+i18n.addResourceBundle("tr", "translation", tr, true, true);

@@ -150,7 +150,7 @@ Calculations beside the flowsheet. Pick a tool on the left, fill in the form and
 - **Data library** (*Analysis → Reliability*) shows the published data the engine holds, each value with its source, page and valid range: reaction kinetics, catalysts, fouling resistances, thermal conductivity of steels, purchase costs, emission factors, tray dimensions and gas diffusion. Enter a temperature to read the steels at it, or a size for a purchase cost.
 - **Mass transfer coefficients** (*Analysis → Mixture*) compares Sherwood correlations for spheres, packed beds, plates and tubes; one that is outside its range gives no value. **Tray equations** (*Equipment*) also covers flooding, the system limit, entrainment and weeping, and says what the answer means; it gives liquid height, pressure drops, froth and downcomer backup one equation at a time. The electrolyte tool also shows electrolyte NRTL for NaCl and KCl at 25 °C.
 - **Plant data:** open a CSV file with time stamps and measured tags, connect tags to streams or units and compare their time-weighted averages with the last run. The tool shows the scatter, bad readings, gaps and tags that still drift. It only reads: the flowsheet stays as it is, and the file stays on your computer.
-- **Learn:** short lessons: predict, check, compare.
+- **Learn:** short lessons: predict, check, compare; and worked problems with the solution by hand beside the program.
 - **Flash drums and two liquids:** a flash drum calculates one liquid. If that liquid would split into two, a warning says so, because its temperature and vapour can then be wrong; use the three-phase flash. Two dense liquids, such as liquid carbon dioxide over water, leave together through the liquid outlet.
 
 ## Units and language
@@ -161,6 +161,12 @@ On your first visit, a short tour offers to walk you through a flash-drum exampl
 
 ## Files
 **File → Save as file** keeps your process as `.opd.json`; **File → Open…** loads it again. **File → Examples** has ready-made processes. Your last process is also kept in this browser.
+
+**File → Feeds from Excel or CSV…** fills the feeds from a table: one feed per row or per column, with units in the names (`Temperature [°C]`, `Molar flow [kmol/h]`) and the components as mole or mass fractions, per cent, or flows. You can also paste cells copied from Excel. A preview shows the old and the new values; nothing changes before **Apply**, and one undo takes it back. Formulas are read as the values Excel saved.
+
+**DWSIM files** (`.dwxmz`, `.dwxml`) open with **File → Open…** or by dropping them on the process tabs. Components, property method, streams, recycles, the common units with their settings, reactions and the drawing come over. A window lists what to check: settings taken from DWSIM's saved results, units without a counterpart (their products become feeds with the saved values), and controllers left out. Component data come from this program, so results can differ from DWSIM's.
+
+**File → Report a wrong result…** prepares a report for the project's public GitHub page with the value and the versions. You see the whole text and submit it on GitHub yourself; the flowsheet is added only if you tick it.
 
 **File → Share by link…** puts the whole process into a link, with no account and nothing uploaded. Choose *Read-only* (the receiver can look and run it) or *Editable copy*. Results are not in the link; the receiver presses Run. Opening a read-only link keeps your own draft; **Make an editable copy** lets you change the shared process in its tab. Very large processes make long links: send the file instead.
 

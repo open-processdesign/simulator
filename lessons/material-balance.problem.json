@@ -1,0 +1,272 @@
+{
+ "id": "material-balance",
+ "order": 1,
+ "title": {
+  "en": "Mixing and separating",
+  "tr": "Karıştırma ve ayırma"
+ },
+ "statement": {
+  "en": "60 mol/s of a mixture with 40 mol % methanol, the rest water, is mixed with 40 mol/s that contain 90 mol % methanol. A separator sends 95 % of the methanol and 10 % of the water to the top. Find the flow and the methanol fraction of both products.",
+  "tr": "Molce %40 metanol içeren (kalanı su) 60 mol/s karışım, %90 metanol içeren 40 mol/s ile karıştırılıyor. Bir ayırıcı metanolün %95'ini ve suyun %10'unu üste gönderiyor. İki ürünün debisini ve metanol kesrini bulun."
+ },
+ "steps": [
+  {
+   "text": {
+    "en": "Total balance over the mixer.",
+    "tr": "Karıştırıcıda toplam denklik."
+   },
+   "equation": "F₃ = 60 + 40",
+   "value": 100.0,
+   "watch": {
+    "kind": "stream",
+    "id": "S3",
+    "name": "molar_flow"
+   }
+  },
+  {
+   "text": {
+    "en": "Methanol balance over the mixer.",
+    "tr": "Karıştırıcıda metanol denkliği."
+   },
+   "equation": "x₃ = (60·0.40 + 40·0.90)/100",
+   "value": 0.6,
+   "watch": {
+    "kind": "stream",
+    "id": "S3",
+    "name": "mole_fraction",
+    "component": "methanol"
+   }
+  },
+  {
+   "text": {
+    "en": "Top product: 95 % of 60 mol/s methanol and 10 % of 40 mol/s water.",
+    "tr": "Üst ürün: 60 mol/s metanolün %95'i ve 40 mol/s suyun %10'u."
+   },
+   "equation": "F₄ = 0.95·60 + 0.10·40",
+   "value": 61.0,
+   "watch": {
+    "kind": "stream",
+    "id": "S4",
+    "name": "molar_flow"
+   }
+  },
+  {
+   "text": {
+    "en": "Methanol fraction of the top product.",
+    "tr": "Üst ürünün metanol kesri."
+   },
+   "equation": "x₄ = 57/61",
+   "value": 0.934426,
+   "watch": {
+    "kind": "stream",
+    "id": "S4",
+    "name": "mole_fraction",
+    "component": "methanol"
+   }
+  },
+  {
+   "text": {
+    "en": "The bottom product is the rest.",
+    "tr": "Alt ürün geri kalandır."
+   },
+   "equation": "F₅ = 100 − 61",
+   "value": 39.0,
+   "watch": {
+    "kind": "stream",
+    "id": "S5",
+    "name": "molar_flow"
+   }
+  },
+  {
+   "text": {
+    "en": "Methanol fraction of the bottom product.",
+    "tr": "Alt ürünün metanol kesri."
+   },
+   "equation": "x₅ = (60 − 57)/39",
+   "value": 0.0769231,
+   "watch": {
+    "kind": "stream",
+    "id": "S5",
+    "name": "mole_fraction",
+    "component": "methanol"
+   }
+  }
+ ],
+ "note": {
+  "en": "A balance has no model in it, so both columns agree exactly.",
+  "tr": "Denklikte model yoktur; bu yüzden iki sütun tam aynıdır."
+ },
+ "flowsheet": {
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Worked problem: mixing and separating",
+  "components": [
+   {
+    "id": "methanol",
+    "name": "Methanol",
+    "cas": "67-56-1",
+    "formula": "CH4O"
+   },
+   {
+    "id": "water",
+    "name": "Water",
+    "cas": "7732-18-5",
+    "formula": "H2O"
+   }
+  ],
+  "thermo": {
+   "package": "IDEAL"
+  },
+  "units": [
+   {
+    "id": "F1",
+    "type": "feed"
+   },
+   {
+    "id": "F2",
+    "type": "feed"
+   },
+   {
+    "id": "M1",
+    "type": "mixer"
+   },
+   {
+    "id": "SEP",
+    "type": "component_splitter",
+    "options": {
+     "recoveries": {
+      "methanol": 0.95,
+      "water": 0.1
+     }
+    }
+   },
+   {
+    "id": "TOP",
+    "type": "product"
+   },
+   {
+    "id": "BOT",
+    "type": "product"
+   }
+  ],
+  "streams": [
+   {
+    "id": "S1",
+    "from": {
+     "unit": "F1",
+     "port": "out"
+    },
+    "to": {
+     "unit": "M1",
+     "port": "in1"
+    },
+    "state": {
+     "temperature": {
+      "value": 298.15,
+      "unit": "K"
+     },
+     "pressure": {
+      "value": 101325,
+      "unit": "Pa"
+     },
+     "molar_flow": {
+      "value": 60,
+      "unit": "mol/s"
+     },
+     "mole_fractions": {
+      "methanol": 0.4,
+      "water": 0.6
+     }
+    }
+   },
+   {
+    "id": "S2",
+    "from": {
+     "unit": "F2",
+     "port": "out"
+    },
+    "to": {
+     "unit": "M1",
+     "port": "in2"
+    },
+    "state": {
+     "temperature": {
+      "value": 298.15,
+      "unit": "K"
+     },
+     "pressure": {
+      "value": 101325,
+      "unit": "Pa"
+     },
+     "molar_flow": {
+      "value": 40,
+      "unit": "mol/s"
+     },
+     "mole_fractions": {
+      "methanol": 0.9,
+      "water": 0.1
+     }
+    }
+   },
+   {
+    "id": "S3",
+    "from": {
+     "unit": "M1",
+     "port": "out"
+    },
+    "to": {
+     "unit": "SEP",
+     "port": "in"
+    }
+   },
+   {
+    "id": "S4",
+    "from": {
+     "unit": "SEP",
+     "port": "top"
+    },
+    "to": {
+     "unit": "TOP",
+     "port": "in"
+    }
+   },
+   {
+    "id": "S5",
+    "from": {
+     "unit": "SEP",
+     "port": "bottom"
+    },
+    "to": {
+     "unit": "BOT",
+     "port": "in"
+    }
+   }
+  ],
+  "layout": {
+   "F1": {
+    "x": 0,
+    "y": 100
+   },
+   "F2": {
+    "x": 0,
+    "y": 270
+   },
+   "M1": {
+    "x": 220,
+    "y": 185
+   },
+   "SEP": {
+    "x": 440,
+    "y": 185
+   },
+   "TOP": {
+    "x": 660,
+    "y": 100
+   },
+   "BOT": {
+    "x": 660,
+    "y": 270
+   }
+  }
+ }
+}

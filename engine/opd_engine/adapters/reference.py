@@ -2402,7 +2402,8 @@ def _slurry_energy(u, inlets, parts, out, results, th):
                 return (h - H) * out.F + total * (st.T - reference)
 
             lo, hi = sorted((H, other))
-            h = brentq(residual, lo, hi) if lo != hi else H
+            # Carrier and solids already at one temperature: both ends are zero but for rounding.
+            h = brentq(residual, lo, hi) if residual(lo) * residual(hi) < 0 else min((lo, hi), key=lambda x: abs(residual(x)))
             if abs(residual(h)) > 1e-6 * max(1.0, abs(total * (out.T - reference))):
                 raise slurry.SolidsError(u.id, "Could not close the slurry energy balance.")
             out = _scaled(th.flash(out.zs, P=out.P, H=h), out.F)

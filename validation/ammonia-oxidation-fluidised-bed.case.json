@@ -1,0 +1,69 @@
+{
+  "id": "ammonia-oxidation-fluidised-bed",
+  "order": 168,
+  "group": "units",
+  "title": {
+    "en": "Ammonia oxidation in a fluidised bed",
+    "tr": "Akışkan yatakta amonyak oksidasyonu"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "Massimilla and Johnstone (1961), as given in Fogler, Elements of Chemical Reaction Engineering, chapter 12, example R12-2",
+    "url": "https://public.websites.umich.edu/~elements/12chap/html/FluidizedBed.pdf"
+  },
+  "note": {
+    "en": "4 kg of catalyst of 105 µm, 523 K. The shape factor of 0.6 enters through the particle size. The first two rows are the book's hand calculation, the last one is measured.",
+    "tr": "105 µm'lik 4 kg katalizör, 523 K. 0,6'lık şekil çarpanı tane boyutuna katıldı. İlk iki satır kitabın el hesabı, sonuncusu ölçümdür."
+  },
+  "kind": "calculation",
+  "calculation": "fluidised_bed",
+  "request": {
+    "superficial_velocity": 0.0801,
+    "bed_height": 0.632,
+    "bed_area": 0.010207035,
+    "particle_diameter": 6.3e-05,
+    "bubble_diameter": 0.0487,
+    "particle_density": 2060,
+    "gas_density": 0.785,
+    "gas_viscosity": 2.98e-05,
+    "minimum_voidage": 0.657,
+    "rate_constant": 4.1650485e-05,
+    "gas_diffusivity": 6.1e-05
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Minimum fluidisation velocity",
+        "tr": "En düşük akışkanlaşma hızı"
+      },
+      "path": "minimum_fluidisation_velocity",
+      "reference": 0.0148,
+      "unit": "m/s",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "Bubble rise velocity",
+        "tr": "Kabarcık yükselme hızı"
+      },
+      "path": "bubble_velocity",
+      "reference": 0.556,
+      "unit": "m/s",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "Conversion, measured",
+        "tr": "Dönüşüm, ölçülen"
+      },
+      "path": "conversion",
+      "reference": 0.22,
+      "unit": "1",
+      "tolerance": 0.02,
+      "gap": {
+        "en": "The model keeps all catalyst in the emulsion. With some of it in the bubbles and clouds the book reaches 0.20.",
+        "tr": "Model bütün katalizörü emülsiyonda tutar. Bir kısmını kabarcık ve bulutlara koyan kitap 0,20 bulur."
+      }
+    }
+  ]
+}

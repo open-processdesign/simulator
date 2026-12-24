@@ -2157,3 +2157,14 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: Geankoplis (gas membranes and reverse osmosis), a CHEMCAD plant from a paper, a measured brackish-water plant, 16 measured gas mixtures on activated carbon. Six new cases in the Validation Center.
 - open: no published adsorption cycle with every input; regeneration is taken as complete. Prices of membranes and adsorbents are not in the cost data.
 - next: T529 to T533 and T536 (independent validation), then the solids and economics test tasks.
+
+## 2026-12-24 — Claude (Duet, thread B) — T529 to T533, T536
+- Done: packed and fluidised beds, exchangers, pump, compressor, two-phase line, cyclone, hydrocyclone and purchase prices compared with measurements and quotations that the engine was not built from; four new cases in the Validation Center (packed and fluidised beds can now be used in cases).
+- Tests: `test_measured_equipment.py`; misses are asserted with their size, `docs/VALIDATION.md` lists them.
+- Known gaps: Plitt's split for a dilute slurry, Lapple's fixed eight velocity heads, small vessels and compressors in Turton's prices.
+- Next: T913 to T940, T885 to T912.
+
+## 2026-12-24 — Claude (Duet, thread B) — T885–T912, T913–T940
+- Done: the 300 cases VAL-SL and VAL-EC are linked to a test each; two new test files (`test_val_solids.py`, `test_val_economics.py`) fill what the audit found missing. Two faults found and fixed (D561): the sizes of mixed solids, and a mixer of solids and liquid at one temperature that did not converge.
+- Tests: OpenStax and Excel examples for NPV, IRR and depreciation, IRS table A-1 for 3, 10, 15 and 20 years, plants and loans rebuilt by a second program; solids at second conditions against sums, linear equations and limits.
+- Next / blockers: no measured case with all inputs was found for the bag filter, the precipitator, the thickener and the trickle bed.

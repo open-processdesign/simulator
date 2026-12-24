@@ -1067,3 +1067,9 @@ A pump or a compressor with an outlet below its inlet, and a valve with an outle
 - Staged membranes are not a unit of their own. The flowsheet already solves recycles, so a stage is one membrane unit and the example shows the plant. A cascade unit would hide compressors and their power.
 - Adsorption beds are solved as a cyclic steady state: the adsorption step is integrated, regeneration is an equilibrium with a heat balance. A full simulation of every step would need tens of cycles inside each pass of a recycle, too slow in the browser.
 - The calculators of `calc/` can be used in cases of the Validation Center by their name.
+
+## D561 — Sizes of mixed solids (Claude, Duet; T914, T923)
+
+Two streams with different size tables were mixed as step curves: a class counted as if all of it had the size of its upper limit. The solids units read the same tables as lines in the logarithm of the size. A mixed stream therefore looked coarser to the next unit than its parts (3.8 % instead of 9.1 % below 2 µm in the test). Mixing now reads the curves as the units do; streams with equal tables, and solids of one single size, give the same result as before.
+
+A mixer whose solids and liquid already have one temperature could fail with "f(a) and f(b) must have different signs", because both ends of the search were zero but for rounding. The end with the smaller error is now taken; the check of the energy balance behind it is unchanged.

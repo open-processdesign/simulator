@@ -1781,6 +1781,24 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - checked: no pipe of the examples crosses equipment (`route.test.ts`); the canvas in Chromium.
 - next: T277, T278.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T301, T300 (source screening)
+
+- Done: screened compressor and pump reports. NASA TN D-7487 tabulates model predictions, NASA CR-120866 presents its stall boundary in figures, and the NASA HECC experimental archive tables could not be opened with the available web tools. The NASA high hub-tip ratio water-pump report gives performance in figures, NASA TN D-5484 presents sodium-pump suction results in figures at 10% head loss, and the EPA Rankine feed-pump report gives estimated inlet envelopes graphically.
+- Tests: No tests run because no dataset or lookup module was added.
+- Next / blockers: T301 needs readable experimental tables covering the speed lines and their stall or surge points. T300 needs tabulated flow, head, efficiency and NPSH at 3% head loss or inception for the same pump configuration.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T305
+
+- Done: six sieve-tray equations cover clear liquid height, dry and capillary pressure drops, effective froth height, downcomer backup and weeping. Bennett accepts an input weir height. EPA typical diameters remain available.
+- Tests: Thirteen passed, including both weeping branches and a point outside the Almoslh rig.
+- Next / blockers: Original Bennett calibration remains unverified. Additional tray-specific entrainment and flooding methods remain open. Runtime and screen.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T298
+
+- Done: eight catalyst records cover hydrodechlorination, acetic acid autothermal reforming and carbon dioxide methanation. Unknown properties remain null.
+- Tests: Seven passed, including SI conversions, provenance, filters and range checks.
+- Next / blockers: The six new records lack reported bulk densities and single representative particle diameters. Runtime and screen.
+
 ## 2026-12-24 — Claude — hand-over
 
 The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.

@@ -438,16 +438,16 @@ The maintainer put the model comparison before the Validation Center in his list
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
 | T297 | Reaction kinetics including Arrhenius parameters, rate basis and reaction orders. | – | in progress (engine; first records) |
-| T298 | Catalyst properties and provenance. | – | todo (ChatGPT) |
+| T298 | Catalyst properties and provenance. | – | done (engine; 2026-12-24) |
 | T299 | Packing area, void fraction and packing factors. | – | todo (ChatGPT) |
 | T300 | Pump head, efficiency and NPSH data. | – | todo (ChatGPT) |
 | T301 | Compressor maps and operating envelopes. | – | todo (ChatGPT) |
 | T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
 | T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |
 | T304 | Fouling resistances by service. | – | in progress (engine; first records) |
-| T305 | Tray geometries and hydraulic correlations. | – | todo (ChatGPT) |
 | T306 | Materials and mechanical property data by temperature. | – | in progress (engine; first records) |
 | T307 | Cost correlations, price indices and allowable ranges. | – | done (engine; 2026-12-24) |
+| T305 | Tray geometries and hydraulic correlations. | – | done (engine; 2026-12-24) |
 | T308 | Emissions factors by region, year and system boundary. | – | done (engine; 2026-12-24) |
 | T309 | Binary diffusion measurements and correlations. | – | in progress (engine; first records) |
 | T310 | Mass transfer coefficients and validity ranges. | – | done (engine; 2026-12-24) |

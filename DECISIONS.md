@@ -798,6 +798,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 — proposed (ChatGPT, 24 Dec 2026)
 
 **D195 · 2026-12-24 · EPA purchase cost basis (T307).** Use the printed EPA purchased FOB equipment equations with their own size variable, unit, price basis and size limits (2002 for Venturis, second quarter of 1993 for hoods, elbows and dampers). Material factors give a cost range. Different-date estimates require paired caller-supplied values of one index, and the catalogue identifies the design pressure as unspecified.
+**D301 · 2026-12-24 · Tray correlations and catalyst provenance (T305, T298).** Accept weir height as a Bennett input. Keep the Almoslh geometry as reference information and describe the original calibration range as unverified. Apply documented pressure and perforation limits to weeping and convert the published US units at the SI boundary. Preserve catalyst density bases and particle-size intervals without inferring missing properties.
 
 — proposed (ChatGPT, 24 Dec 2026)
 

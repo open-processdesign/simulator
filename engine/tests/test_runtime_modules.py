@@ -114,6 +114,7 @@ CASES = {
         "size": 0.4719474432}, "records"),
     "list_tray_correlations": (False, {"tray_type": "sieve"}, "records"),
     "list_tray_geometry": (False, {}, "records"),
+    "structured_packings": (False, {}, "records"),
     "evaluate_tray_correlation": (False, {"id": "bennett_1983", "liquid_flow": 0.00004111111111111111,
         "weir_height": 0.015, "weir_length": 0.1, "liquid_density": 1000, "gas_density": 2.5, "bubbling_velocity": 0.8222222222222222}, "value"),
     "compare_tray_correlations": (False, {"id": "bennett_1983", "liquid_flow": 0.00004111111111111111,

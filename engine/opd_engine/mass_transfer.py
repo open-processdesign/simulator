@@ -138,6 +138,13 @@ def stage_height(row: dict[str, Any], pair: tuple[dict[str, Any], dict[str, Any]
             "overall_height": overall, "hetp": overall * ratio}
 
 
+def sheet_wetted_share(velocity: float, rho_l: float, sigma: float, area: float, plastic: bool = False) -> float:
+    """Effective share of the area of corrugated sheets, 1.16 η [(ρ_L/σ) g^½ u_L a^(−3/2)]^0.138 with η = 1 for steel and 0.62 for plastic,
+    below the loading point and for `velocity` of 6 to 73 m³/(m²·h): Song, Seibert and Rochelle, Ind. Eng. Chem. Res. 57 (2018) 718, as
+    printed by Zeng et al. in https://www.osti.gov/pages/servlets/purl/1886821, eq. 12. It can pass 1 where drops and ripples add area."""
+    return 1.16 * (0.62 if plastic else 1.0) * (rho_l / sigma * math.sqrt(_G) * velocity * area**-1.5) ** 0.138
+
+
 def structured(liquid: float, vapor: float, rho_l: float, mu_l: float, d_l: float, rho_v: float, mu_v: float, d_v: float,
                height: float, base: float, angle: float, voidage: float, area: float, wetted: float | None = None) -> tuple[float, float, float]:
     """(wetted area in m²/m³, k_L and k_V in m/s) of a corrugated packing, for mass fluxes in kg/(m²·s): Bravo, Rocha and Fair,

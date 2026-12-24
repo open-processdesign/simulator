@@ -25,7 +25,7 @@ it("gives a coefficient only for correlations in their range (T324)", async () =
 });
 
 it("evaluates one tray equation and names its source (T324)", async () => {
-  const calculate = open({ evaluate_tray_correlation: { ok: true, issues: [], value: 144, record: { id: "capillary_head", original: "Balance", source: { publisher: "Example", year: 2000, title: "", url: "https://example.org/", locator: "§1" } } } }, "Sieve tray equations");
+  const calculate = open({ evaluate_tray_correlation: { ok: true, issues: [], value: 144, record: { id: "capillary_head", original: "Balance", source: { publisher: "Example", year: 2000, title: "", url: "https://example.org/", locator: "§1" } } } }, "Tray equations");
   fireEvent.change(screen.getByLabelText("Equation"), { target: { value: "capillary_head" } });
   expect(await screen.findByText(/^144/)).toHaveTextContent("Pa");
   expect(screen.getByRole("link", { name: "Example, 2000" })).toBeInTheDocument();

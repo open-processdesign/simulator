@@ -1089,3 +1089,11 @@ Every column unit calculates one liquid on a stage. With an activity model that 
 ## D591 — Published columns with an unknown number of ideal stages (Claude, Duet; T526, T527)
 
 Field tests give trays, not stages. The cases take one ideal stage for three trays of an oil absorber and one for each tray of a large light-hydrocarbon splitter, and say so. The stage number is not adjusted until the products agree; what depends on it is marked as a known gap with its cause.
+
+## D592 — Which of two dense phases is the gas (Claude, Duet; T521, T1293)
+
+Above the critical pressure `thermo` can call both phases of a flash liquids. The outlets of a drum are "vapour" and "liquid", so one of them must be chosen. A phase above its pseudo-critical temperature (Kay's rule) is a gas; the engine already uses this rule for a single supercritical phase. If one of the two phases meets it, that phase is the vapour outlet: dense CO₂ over water at 50 °C leaves at the top, as in an absorber or a separator. If none does (liquid CO₂ over water at 25 °C), both liquids leave through the liquid outlet with the composition of the feed and a warning points to the decanter. Results where one phase was missing change; all others stay.
+
+## D593 — A drum says when its liquid would split (Claude, Duet; T523, T1294)
+
+The flash drum calculates one liquid. With activity models that can split, the liquid is now tested like that of the columns (D590), and `flash_one_liquid` says that the temperature and the vapour can be wrong. It is a warning, so files keep their results. The Validation Center compares boiling points of two liquids with a small search of its own (`"liquids": 2` in a bubble case): both liquids boil at one temperature, so the liquid is split, the water-rich part is boiled alone, and the split is repeated at that temperature.

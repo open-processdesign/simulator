@@ -157,6 +157,8 @@
     "gibbs_missing_formula": "{{target}} is missing an elemental formula for a selected species.",
     "gibbs_not_converged": "{{target}} could not minimize Gibbs energy while preserving the elemental balances.",
     "multiphase_package": "{{target}} requires NRTL, UNIQUAC, UNIFAC or Dortmund UNIFAC.",
+    "flash_one_liquid": "{{target}}: the liquid would split in two, but this unit calculates one liquid. Its temperature and vapour can be wrong. Use a three-phase flash.",
+    "flash_two_liquids": "{{target}}: the feed splits into two liquids here, and both leave through the liquid outlet. Use a decanter or a three-phase flash to separate them.",
     "decanter_vapour": "{{target}} produced vapour. Use a three-phase flash or change the outlet conditions.",
     "unsupported_unit": "{{target}}: unit type \"{{type}}\" is not available in the {{engine}} engine yet.",
     "pipe_pressure": "{{target}}: the pressure falls to zero about {{position}} m from the inlet; the line is too long or too narrow for this flow.",

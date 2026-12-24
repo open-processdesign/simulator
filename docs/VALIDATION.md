@@ -907,6 +907,25 @@ Five cases are in the Validation Center, the rest in the tests. Nothing was fitt
 - **Found, not changed.** Duties of the shortcut column with a vapour distillate (T1292).
 - **Not found with complete data:** a measured stripper, sieve-tray column, side-draw column, pumparound, reactive column or heteroazeotropic column. The sources we could open show such data only as plots.
 
+## Gases under pressure, two liquids, pH and phase equilibrium (T521, T523 to T525, T547 to T560, T627 to T652, T674, T675; `engine/tests/test_val_phases.py`)
+
+Six cases are in the Validation Center, the rest in the tests. Nothing was fitted.
+
+| System | Reference | Result |
+|---|---|---|
+| Methane, ethane, n-pentane, dew points from 0.3 to 9.1 MPa | Mørch et al. 2006 | Soave: within 1.4 K from 1.5 to 5.7 MPa; 2.8 K too low at 7.2 and 8.6 K at 9.1 MPa; 2 to 3.5 K too low below 0.7 MPa, where Peng–Robinson and PC-SAFT are as far off |
+| CO₂ and water, 298 to 423 K, 2.4 to 17.5 MPa | Hou, Maitland, Trusler 2013 | PSRK: CO₂ in water within 8 %, water in the gas within 10 % up to 3.3 MPa and up to 85 % too high at 17.5 MPa. CPA: water in the gas within 12 % at four of these points, too much CO₂ in the water |
+| Water, ethanol, n-hexane, two liquids and vapour, 101.3 kPa | Gomis et al. 2007 | UNIFAC: temperature within 0.7 K, vapour within 0.03; Dortmund: 1.05 K and 0.033. The liquids: ethanol up to 0.045 too low in the hexane phase |
+| Natural gas with 11 components, 260 to 350 K, 5 to 20 MPa | Hernández-Gómez et al. 2024 | GERG-2008: density within 0.1 % |
+| The same with 3 % hydrogen | same | GERG-2008: density within 0.26 % |
+| Carbonate buffer, 0 to 50 °C | IUPAC 2002 | pH 0.012 to 0.021 too low |
+
+- **Second calculation.** Peng–Robinson and Soave (density, fugacity, departure enthalpy) and NRTL, Wilson and UNIQUAC are written out again in the test from their papers; the engine agrees within 1e-4 for the equations of state and 1e-8 in ln γ. Gibbs–Duhem and Gibbs–Helmholtz hold for these and for both UNIFAC methods.
+- **Fixed (T1293).** In a flash of carbon dioxide and water above about 10 MPa the dense gas was taken for a second liquid and vanished from the outlets, with only a balance warning. Two real liquids now leave together with a warning. PSRK also finds the pressure at a given temperature and vapour fraction.
+- **Known gap (T1294).** A flash drum calculates one liquid. For hexane and water it boils at 309 K instead of 335 K. It now says so; the three-phase flash gives the right state at a given temperature and pressure.
+- **Known gap (T1295).** Bubble pressures of PSRK above the critical point of the mixture (methane or CO₂ with methanol at 300 to 400 K) can be a state that is not in equilibrium.
+- **Not found with complete data:** measurements of petroleum fractions with assay and properties together, and tables of measured ion concentrations in equilibrium. Both parts of T525 and T524 stay with one published example (ASTM conversion) and with pH.
+
 ## Membranes and adsorption (T450 to T455)
 
 Tests: `engine/tests/test_membranes.py`, `engine/tests/test_adsorption.py`; six cases in the Validation Center.

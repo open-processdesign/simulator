@@ -98,7 +98,9 @@ from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, unit_
 from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
-from ..liquid_stability import two_liquids
+from ..liquid_stability import one_liquid_splits, two_liquids
+from . import pressure_search
+from .dense_phases import as_gas, two_liquids as two_dense_liquids
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
 from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, prsv_mix, psrk, saft, translated_pr
 from . import hx_geometry
@@ -595,7 +597,7 @@ class _Thermo:
             return (self._flash_pure if len(zs) == 1 else self._flash_energy)(zs, spec["P"], name, float(spec[name]))
         kwargs = dict(spec) if len(zs) == 1 else dict(spec, zs=zs)
         try:
-            return self.flasher.flash(**kwargs)
+            return as_gas(self.flasher.flash(**kwargs))
         except Exception:
             if set(spec) == {"P", "VF"} and 0 < spec["VF"] < 1 and len(zs) > 1:
                 if self._searched:
@@ -603,6 +605,8 @@ class _Thermo:
                 return self._flash_PVF_bisect(zs, spec["P"], spec["VF"])
             if set(spec) == {"P", "VF"} and spec["VF"] in (0.0, 1.0) and len(zs) > 1:
                 return self._flash_PVF_edge(zs, spec["P"], spec["VF"])
+            if set(spec) == {"T", "VF"} and len(zs) > 1:
+                return pressure_search.at_temperature(self.flash_raw, zs, spec["T"], spec["VF"])
             if set(spec) == {"P", "H"} and len(zs) > 1:
                 return self._flash_PH_bisect(zs, spec["P"], spec["H"])
             raise
@@ -784,8 +788,10 @@ class _Thermo:
         """(vapour, liquid) states per mole of feed from a flash result; None if absent."""
         vf = _vapor_fraction(res)
         gas = (res.liquid0 if _supercritical(res) else res.gas) if vf > 0 else None
-        liq = res.liquid0 if vf < 1 else None
         T, P = res.T, res.P
+        if two_dense_liquids(res):  # both leave together; a decanter separates them
+            return None, _State(T, P, 1.0, list(res.zs), res.H(), 0.0)
+        liq = res.liquid0 if vf < 1 else None
         vap_state = _State(T, P, vf, list(gas.zs), gas.H(), 1.0) if gas is not None else None
         liq_state = _State(T, P, 1 - vf, list(liq.zs), liq.H(), 0.0) if liq is not None else None
         return vap_state, liq_state
@@ -2607,8 +2613,13 @@ def _solve_flash(u, inlets, outs, th, fs):
         "liquid": _scaled(liq, feed.F * liq.F) if liq else _empty(overall.T, P),
     }
     duty = feed.F * (overall.H - feed.H)  # type: ignore[operator]
+    rating = _vessel_rating(u, res, outlets)
+    if two_dense_liquids(res):
+        rating[_WARNINGS] = [*rating.get(_WARNINGS, []), _issue(Severity.WARNING, "flash_two_liquids", "unit", u.id, target=u.id)]
+    elif one_liquid_splits(th, res):
+        rating[_WARNINGS] = [*rating.get(_WARNINGS, []), _issue(Severity.WARNING, "flash_one_liquid", "unit", u.id, target=u.id)]
     return outlets, {
-        **_vessel_rating(u, res, outlets),
+        **rating,
         "duty": _q(duty, "W"),
         "temperature": _q(overall.T, "K"),
         "pressure": _q(P, "Pa"),

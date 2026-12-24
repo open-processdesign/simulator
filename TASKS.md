@@ -768,11 +768,11 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T521 | Benchmark high-pressure gas mixtures against independent measurements. | T315C | todo (benchmark) |
+| T521 | Benchmark high-pressure gas mixtures against independent measurements. | T315C | done (Claude Duet; dew points of a natural gas and CO₂ with water to 17.5 MPa) |
 | T522 | Benchmark multicomponent VLE against independent experimental data. | T315C | todo (benchmark) |
-| T523 | Benchmark multicomponent VLLE against independent experimental data. | T315C | todo (benchmark) |
-| T524 | Benchmark electrolyte speciation across documented conditions beyond initial cases. | T315C, T197 | todo (benchmark) |
-| T525 | Benchmark natural gas and petroleum-fraction properties against independent data. | T315C, T121, T190 | todo (benchmark) |
+| T523 | Benchmark multicomponent VLLE against independent experimental data. | T315C | done (Claude Duet; water, ethanol and n-hexane) |
+| T524 | Benchmark electrolyte speciation across documented conditions beyond initial cases. | T315C, T197 | done (Claude Duet; pH of buffers and dissolved gases; no open table of measured ion concentrations found) |
+| T525 | Benchmark natural gas and petroleum-fraction properties against independent data. | T315C, T121, T190 | done (Claude Duet; natural gas; no measured petroleum fraction with complete data found) |
 | T526 | Benchmark absorbers and strippers using independent industrial or published cases. | T315C, T116A | done (Claude Duet): two field tests of oil absorbers in the Validation Center; no measured stripper with all inputs was found |
 | T527 | Benchmark rigorous multicomponent distillation against independent published results. | T315C, T115 | done (Claude Duet): plant data of a butane splitter and a CHEMCAD depropanizer in the Validation Center, ChemSep in `test_val_columns.py` |
 | T528 | Benchmark rate-based columns against independent measurements. | T315C, T159J2 | done (Claude Duet): measured heights of two sheet packings, `test_val_columns.py`; no measured tray column with all inputs was found |
@@ -807,20 +807,20 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 
 | ID | Calculation-specific validation suite | Source calculation/task | Planned case IDs | Status |
 |---|---|---|---|---|
-| T547 | Existing/in-flight calculation test: Ideal gas / Raoult property method; pressure, fugacity and ideal limits | T04 | VAL-TH-0001–VAL-TH-0013 (13) | todo (audit existing fixtures first) |
-| T548 | Existing/in-flight calculation test: Peng-Robinson EOS; Z roots, fugacity, departure enthalpy and density | T04,T180 | VAL-TH-0014–VAL-TH-0026 (13) | todo (audit existing fixtures first) |
-| T549 | Existing/in-flight calculation test: SRK EOS; Z roots, fugacity, departure enthalpy and density | T04,T180 | VAL-TH-0027–VAL-TH-0039 (13) | todo (audit existing fixtures first) |
-| T550 | Existing/in-flight calculation test: NRTL activity coefficients; binary and multicomponent excess properties | T12,T181 | VAL-TH-0040–VAL-TH-0052 (13) | todo (audit existing fixtures first) |
-| T551 | Existing/in-flight calculation test: UNIQUAC activity coefficients; r/q consistency and excess properties | T21,T181 | VAL-TH-0053–VAL-TH-0065 (13) | todo (audit existing fixtures first) |
-| T552 | Existing/in-flight calculation test: Wilson activity coefficients and miscible liquid limits | T147A,T181 | VAL-TH-0066–VAL-TH-0078 (13) | todo (audit existing fixtures first) |
-| T553 | Existing/in-flight calculation test: Original UNIFAC activity coefficients and group assignment | T110,T185 | VAL-TH-0079–VAL-TH-0091 (13) | todo (audit existing fixtures first) |
-| T554 | Existing/in-flight calculation test: Dortmund UNIFAC activity coefficients and group interactions | T110,T185 | VAL-TH-0092–VAL-TH-0104 (13) | todo (audit existing fixtures first) |
-| T555 | Existing/in-flight calculation test: IAPWS-IF97 water and steam properties, regions, enthalpy and saturation | T111 | VAL-TH-0105–VAL-TH-0117 (13) | todo (audit existing fixtures first) |
-| T556 | Existing/in-flight calculation test: Henry law dissolved gas solubility and temperature response | T147A,T183 | VAL-TH-0118–VAL-TH-0130 (13) | todo (audit existing fixtures first) |
-| T557 | Existing/in-flight calculation test: PC-SAFT density, compressibility, fugacity and association | T188 | VAL-TH-0131–VAL-TH-0143 (13) | todo (audit existing fixtures first) |
-| T558 | Existing/in-flight calculation test: CPA mixture association and water-hydrocarbon mutual solubility | T188 | VAL-TH-0144–VAL-TH-0156 (13) | todo (audit existing fixtures first) |
-| T559 | Existing/in-flight calculation test: PRSV pure-component vapor-pressure fitting and saturation | T189 | VAL-TH-0157–VAL-TH-0169 (13) | todo (audit existing fixtures first) |
-| T560 | Existing/in-flight calculation test: GERG-2008 single-phase natural-gas properties | T190 | VAL-TH-0170–VAL-TH-0182 (13) | todo (audit existing fixtures first) |
+| T547 | Existing/in-flight calculation test: Ideal gas / Raoult property method; pressure, fugacity and ideal limits | T04 | VAL-TH-0001–VAL-TH-0013 (13) | done (Claude Duet): 11 of 13 cases linked |
+| T548 | Existing/in-flight calculation test: Peng-Robinson EOS; Z roots, fugacity, departure enthalpy and density | T04,T180 | VAL-TH-0014–VAL-TH-0026 (13) | done (Claude Duet): 13 of 13 cases linked |
+| T549 | Existing/in-flight calculation test: SRK EOS; Z roots, fugacity, departure enthalpy and density | T04,T180 | VAL-TH-0027–VAL-TH-0039 (13) | done (Claude Duet): 13 of 13 cases linked |
+| T550 | Existing/in-flight calculation test: NRTL activity coefficients; binary and multicomponent excess properties | T12,T181 | VAL-TH-0040–VAL-TH-0052 (13) | done (Claude Duet): 12 of 13 cases linked |
+| T551 | Existing/in-flight calculation test: UNIQUAC activity coefficients; r/q consistency and excess properties | T21,T181 | VAL-TH-0053–VAL-TH-0065 (13) | done (Claude Duet): 11 of 13 cases linked |
+| T552 | Existing/in-flight calculation test: Wilson activity coefficients and miscible liquid limits | T147A,T181 | VAL-TH-0066–VAL-TH-0078 (13) | done (Claude Duet): 11 of 13 cases linked |
+| T553 | Existing/in-flight calculation test: Original UNIFAC activity coefficients and group assignment | T110,T185 | VAL-TH-0079–VAL-TH-0091 (13) | done (Claude Duet): 9 of 13 cases linked |
+| T554 | Existing/in-flight calculation test: Dortmund UNIFAC activity coefficients and group interactions | T110,T185 | VAL-TH-0092–VAL-TH-0104 (13) | done (Claude Duet): 9 of 13 cases linked |
+| T555 | Existing/in-flight calculation test: IAPWS-IF97 water and steam properties, regions, enthalpy and saturation | T111 | VAL-TH-0105–VAL-TH-0117 (13) | done (Claude Duet): 10 of 13 cases linked |
+| T556 | Existing/in-flight calculation test: Henry law dissolved gas solubility and temperature response | T147A,T183 | VAL-TH-0118–VAL-TH-0130 (13) | done (Claude Duet): 9 of 13 cases linked |
+| T557 | Existing/in-flight calculation test: PC-SAFT density, compressibility, fugacity and association | T188 | VAL-TH-0131–VAL-TH-0143 (13) | done (Claude Duet): 9 of 13 cases linked |
+| T558 | Existing/in-flight calculation test: CPA mixture association and water-hydrocarbon mutual solubility | T188 | VAL-TH-0144–VAL-TH-0156 (13) | done (Claude Duet): 11 of 13 cases linked |
+| T559 | Existing/in-flight calculation test: PRSV pure-component vapor-pressure fitting and saturation | T189 | VAL-TH-0157–VAL-TH-0169 (13) | done (Claude Duet): 9 of 13 cases linked |
+| T560 | Existing/in-flight calculation test: GERG-2008 single-phase natural-gas properties | T190 | VAL-TH-0170–VAL-TH-0182 (13) | done (Claude Duet): 12 of 13 cases linked |
 | T561 | Existing/in-flight calculation test: Lee-Kesler-Plocker EOS and caloric derivatives when merged | T159H | VAL-TH-0183–VAL-TH-0195 (13) | todo (audit existing fixtures first) |
 | T562 | Existing/in-flight calculation test: Hayden-OConnell vapor fugacity when implemented | T191 | VAL-TH-0196–VAL-TH-0208 (13) | todo (audit existing fixtures first) |
 | T563 | Existing/in-flight calculation test: Stream molar mass, molar/mass/volumetric flow transformations | T140A | VAL-TH-0209–VAL-TH-0220 (12) | todo (audit existing fixtures first) |
@@ -887,37 +887,37 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T624 | Parity verification/coverage: Audit and validate surface tension mixture models. | T376 | VAL-TH-0941–VAL-TH-0952 (12) | todo (after/with source calculation; audit first) |
 | T625 | Parity verification/coverage: Expand experimental binary diffusion measurements and associated ranges under existing task. | T377 | VAL-TH-0953–VAL-TH-0964 (12) | todo (after/with source calculation; audit first) |
 | T626 | Parity verification/coverage: Expand solvent/temperature solubility records under existing task; no unsupported extrapolation. | T378 | VAL-TH-0965–VAL-TH-0976 (12) | todo (after/with source calculation; audit first) |
-| T627 | Parity verification/coverage: Benchmark high-pressure gas mixtures against independent measurements. | T521 | VAL-TH-0977–VAL-TH-0988 (12) | todo (after/with source calculation; audit first) |
-| T628 | Parity verification/coverage: Benchmark natural gas and petroleum-fraction properties against independent data. | T525 | VAL-TH-0989–VAL-TH-1000 (12) | todo (after/with source calculation; audit first) |
+| T627 | Parity verification/coverage: Benchmark high-pressure gas mixtures against independent measurements. | T521 | VAL-TH-0977–VAL-TH-0988 (12) | done (Claude Duet): 11 of 12 cases linked |
+| T628 | Parity verification/coverage: Benchmark natural gas and petroleum-fraction properties against independent data. | T525 | VAL-TH-0989–VAL-TH-1000 (12) | done (Claude Duet): 7 of 12 cases linked |
 
 ### Validation suites: Phase equilibria and special separations (500 planned scenarios)
 
 | ID | Calculation-specific validation suite | Source calculation/task | Planned case IDs | Status |
 |---|---|---|---|---|
-| T629 | Existing/in-flight calculation test: TP flash, vapor fraction and component closure | T04 | VAL-PH-0001–VAL-PH-0011 (11) | todo (audit existing fixtures first) |
-| T630 | Existing/in-flight calculation test: PQ / pressure-vapor-fraction flash, specified fraction | T04 | VAL-PH-0012–VAL-PH-0022 (11) | todo (audit existing fixtures first) |
-| T631 | Existing/in-flight calculation test: PH flash / isenthalpic inversion | T04 | VAL-PH-0023–VAL-PH-0033 (11) | todo (audit existing fixtures first) |
-| T632 | Existing/in-flight calculation test: Bubble point and dew point at fixed pressure | T04 | VAL-PH-0034–VAL-PH-0044 (11) | todo (audit existing fixtures first) |
-| T633 | Existing/in-flight calculation test: Bubble pressure and dew pressure at fixed temperature | T04,T143A | VAL-PH-0045–VAL-PH-0055 (11) | todo (audit existing fixtures first) |
-| T634 | Existing/in-flight calculation test: Three-phase VLLE flash material and phase closure | T112 | VAL-PH-0056–VAL-PH-0066 (11) | todo (audit existing fixtures first) |
-| T635 | Existing/in-flight calculation test: Liquid-liquid decanter tie-line and split | T112 | VAL-PH-0067–VAL-PH-0077 (11) | todo (audit existing fixtures first) |
-| T636 | Existing/in-flight calculation test: Binary T-x-y diagram and azeotrope | T143A | VAL-PH-0078–VAL-PH-0088 (11) | todo (audit existing fixtures first) |
-| T637 | Existing/in-flight calculation test: Binary P-x-y diagram and azeotrope | T143A | VAL-PH-0089–VAL-PH-0099 (11) | todo (audit existing fixtures first) |
-| T638 | Existing/in-flight calculation test: P-T phase envelope critical point and extrema | T143A,T196 | VAL-PH-0100–VAL-PH-0110 (11) | todo (audit existing fixtures first) |
-| T639 | Existing/in-flight calculation test: Quality lines and critical locus branch tracking | T196 | VAL-PH-0111–VAL-PH-0121 (11) | todo (audit existing fixtures first) |
-| T640 | Existing/in-flight calculation test: Ternary LLE tie lines and plait point | T152A | VAL-PH-0122–VAL-PH-0132 (11) | todo (audit existing fixtures first) |
-| T641 | Existing/in-flight calculation test: Residue curves, distillation boundaries and heteroazeotropes | T152A,T152C | VAL-PH-0133–VAL-PH-0143 (11) | todo (audit existing fixtures first) |
-| T642 | Existing/in-flight calculation test: Solid-liquid eutectic diagram | T194 | VAL-PH-0144–VAL-PH-0154 (11) | todo (audit existing fixtures first) |
-| T643 | Existing/in-flight calculation test: Solid solubility versus temperature and solvent | T194,T311 | VAL-PH-0155–VAL-PH-0165 (11) | todo (audit existing fixtures first) |
-| T644 | Existing/in-flight calculation test: Pitzer aqueous activity coefficients and pH | T187 | VAL-PH-0166–VAL-PH-0176 (11) | todo (audit existing fixtures first) |
-| T645 | Existing/in-flight calculation test: Electrolyte solution density and boiling/freezing point | T187 | VAL-PH-0177–VAL-PH-0187 (11) | todo (audit existing fixtures first) |
-| T646 | Existing/in-flight calculation test: Electrolyte precipitation on cooling and evaporation | T187 | VAL-PH-0188–VAL-PH-0198 (11) | todo (audit existing fixtures first) |
-| T647 | Existing/in-flight calculation test: Electrolyte NRTL existing NaCl/KCl scope | T197,T324 | VAL-PH-0199–VAL-PH-0209 (11) | todo (audit existing fixtures first) |
-| T648 | Existing/in-flight calculation test: Methane hydrate equilibrium boundary when implemented | T195 | VAL-PH-0210–VAL-PH-0220 (11) | todo (audit existing fixtures first) |
-| T649 | Existing/in-flight calculation test: Gas membrane component permeation, retentate/permeate closure | T159C | VAL-PH-0221–VAL-PH-0231 (11) | todo (audit existing fixtures first) |
-| T650 | Existing/in-flight calculation test: Fixed-bed adsorption breakthrough curve and time | T159C | VAL-PH-0232–VAL-PH-0242 (11) | todo (audit existing fixtures first) |
-| T651 | Existing/in-flight calculation test: Component recovery splitter with recovery bounds | T145A | VAL-PH-0243–VAL-PH-0253 (11) | todo (audit existing fixtures first) |
-| T652 | Existing/in-flight calculation test: Countercurrent liquid-liquid extraction stages | T116C | VAL-PH-0254–VAL-PH-0264 (11) | todo (audit existing fixtures first) |
+| T629 | Existing/in-flight calculation test: TP flash, vapor fraction and component closure | T04 | VAL-PH-0001–VAL-PH-0011 (11) | done (Claude Duet): 11 of 11 cases linked |
+| T630 | Existing/in-flight calculation test: PQ / pressure-vapor-fraction flash, specified fraction | T04 | VAL-PH-0012–VAL-PH-0022 (11) | done (Claude Duet): 10 of 11 cases linked |
+| T631 | Existing/in-flight calculation test: PH flash / isenthalpic inversion | T04 | VAL-PH-0023–VAL-PH-0033 (11) | done (Claude Duet): 8 of 11 cases linked |
+| T632 | Existing/in-flight calculation test: Bubble point and dew point at fixed pressure | T04 | VAL-PH-0034–VAL-PH-0044 (11) | done (Claude Duet): 10 of 11 cases linked |
+| T633 | Existing/in-flight calculation test: Bubble pressure and dew pressure at fixed temperature | T04,T143A | VAL-PH-0045–VAL-PH-0055 (11) | done (Claude Duet): 9 of 11 cases linked |
+| T634 | Existing/in-flight calculation test: Three-phase VLLE flash material and phase closure | T112 | VAL-PH-0056–VAL-PH-0066 (11) | done (Claude Duet): 7 of 11 cases linked |
+| T635 | Existing/in-flight calculation test: Liquid-liquid decanter tie-line and split | T112 | VAL-PH-0067–VAL-PH-0077 (11) | done (Claude Duet): 6 of 11 cases linked |
+| T636 | Existing/in-flight calculation test: Binary T-x-y diagram and azeotrope | T143A | VAL-PH-0078–VAL-PH-0088 (11) | done (Claude Duet): 9 of 11 cases linked |
+| T637 | Existing/in-flight calculation test: Binary P-x-y diagram and azeotrope | T143A | VAL-PH-0089–VAL-PH-0099 (11) | done (Claude Duet): 5 of 11 cases linked |
+| T638 | Existing/in-flight calculation test: P-T phase envelope critical point and extrema | T143A,T196 | VAL-PH-0100–VAL-PH-0110 (11) | done (Claude Duet): 5 of 11 cases linked |
+| T639 | Existing/in-flight calculation test: Quality lines and critical locus branch tracking | T196 | VAL-PH-0111–VAL-PH-0121 (11) | done (Claude Duet): 4 of 11 cases linked |
+| T640 | Existing/in-flight calculation test: Ternary LLE tie lines and plait point | T152A | VAL-PH-0122–VAL-PH-0132 (11) | done (Claude Duet): 8 of 11 cases linked |
+| T641 | Existing/in-flight calculation test: Residue curves, distillation boundaries and heteroazeotropes | T152A,T152C | VAL-PH-0133–VAL-PH-0143 (11) | done (Claude Duet): 7 of 11 cases linked |
+| T642 | Existing/in-flight calculation test: Solid-liquid eutectic diagram | T194 | VAL-PH-0144–VAL-PH-0154 (11) | done (Claude Duet): 6 of 11 cases linked |
+| T643 | Existing/in-flight calculation test: Solid solubility versus temperature and solvent | T194,T311 | VAL-PH-0155–VAL-PH-0165 (11) | done (Claude Duet): 6 of 11 cases linked |
+| T644 | Existing/in-flight calculation test: Pitzer aqueous activity coefficients and pH | T187 | VAL-PH-0166–VAL-PH-0176 (11) | done (Claude Duet): 9 of 11 cases linked |
+| T645 | Existing/in-flight calculation test: Electrolyte solution density and boiling/freezing point | T187 | VAL-PH-0177–VAL-PH-0187 (11) | done (Claude Duet): 2 of 11 cases linked |
+| T646 | Existing/in-flight calculation test: Electrolyte precipitation on cooling and evaporation | T187 | VAL-PH-0188–VAL-PH-0198 (11) | done (Claude Duet): 9 of 11 cases linked |
+| T647 | Existing/in-flight calculation test: Electrolyte NRTL existing NaCl/KCl scope | T197,T324 | VAL-PH-0199–VAL-PH-0209 (11) | done (Claude Duet): 7 of 11 cases linked |
+| T648 | Existing/in-flight calculation test: Methane hydrate equilibrium boundary when implemented | T195 | VAL-PH-0210–VAL-PH-0220 (11) | done (Claude Duet): 8 of 11 cases linked |
+| T649 | Existing/in-flight calculation test: Gas membrane component permeation, retentate/permeate closure | T159C | VAL-PH-0221–VAL-PH-0231 (11) | done (Claude Duet): 9 of 11 cases linked |
+| T650 | Existing/in-flight calculation test: Fixed-bed adsorption breakthrough curve and time | T159C | VAL-PH-0232–VAL-PH-0242 (11) | done (Claude Duet): 10 of 11 cases linked |
+| T651 | Existing/in-flight calculation test: Component recovery splitter with recovery bounds | T145A | VAL-PH-0243–VAL-PH-0253 (11) | done (Claude Duet): 3 of 11 cases linked |
+| T652 | Existing/in-flight calculation test: Countercurrent liquid-liquid extraction stages | T116C | VAL-PH-0254–VAL-PH-0264 (11) | done (Claude Duet): 5 of 11 cases linked |
 | T653 | Parity verification/coverage: Extend electrolyte NRTL beyond the current limited NaCl/KCl conditions with sourced parameters and tests. | T346 | VAL-PH-0265–VAL-PH-0275 (11) | todo (after/with source calculation; audit first) |
 | T654 | Parity verification/coverage: Integrate Pitzer evaporation/crystallisation and remaining duties, mixed salts and recycle support in the existing task. | T347 | VAL-PH-0276–VAL-PH-0286 (11) | todo (after/with source calculation; audit first) |
 | T655 | Parity verification/coverage: Extend multicomponent ionic speciation, electroneutrality and activity-based equilibrium with independent benchmarks. | T348 | VAL-PH-0287–VAL-PH-0297 (11) | todo (after/with source calculation; audit first) |
@@ -939,8 +939,8 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T671 | Parity verification/coverage: Audit competitive multicomponent adsorption and extend where unsupported. | T454 | VAL-PH-0451–VAL-PH-0460 (10) | done (`test_adsorption.py`; sources and limits in `docs/VALIDATION.md`) |
 | T672 | Parity verification/coverage: Model adsorbent regeneration and cyclic recovery with energy balances. | T455 | VAL-PH-0461–VAL-PH-0470 (10) | done (`test_adsorption.py`; sources and limits in `docs/VALIDATION.md`) |
 | T673 | Parity verification/coverage: Benchmark multicomponent VLE against independent experimental data. | T522 | VAL-PH-0471–VAL-PH-0480 (10) | todo (after/with source calculation; audit first) |
-| T674 | Parity verification/coverage: Benchmark multicomponent VLLE against independent experimental data. | T523 | VAL-PH-0481–VAL-PH-0490 (10) | todo (after/with source calculation; audit first) |
-| T675 | Parity verification/coverage: Benchmark electrolyte speciation across documented conditions beyond initial cases. | T524 | VAL-PH-0491–VAL-PH-0500 (10) | todo (after/with source calculation; audit first) |
+| T674 | Parity verification/coverage: Benchmark multicomponent VLLE against independent experimental data. | T523 | VAL-PH-0481–VAL-PH-0490 (10) | done (Claude Duet): 7 of 10 cases linked |
+| T675 | Parity verification/coverage: Benchmark electrolyte speciation across documented conditions beyond initial cases. | T524 | VAL-PH-0491–VAL-PH-0500 (10) | done (Claude Duet): 7 of 10 cases linked |
 
 ### Validation suites: Distillation, mass transfer and batch separation (300 planned scenarios)
 
@@ -1365,4 +1365,7 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1290 | **Stages with two liquids.** The columns calculate one liquid; heteroazeotropic columns end in a wrong steady state or do not converge (dehydration of ethanol with cyclohexane: ProSim's column of 45 stages). Needed: a three-phase flash on the stages and starts for several steady states. | T395 | todo |
 | T1291 | **Wetted share of sheet packings.** Without `wetted_share` the rate-based column takes the equation for gauze also for sheet metal, and the packed height comes out 1.6 to 2 times the measured one. A new default would change saved files; ask for the material instead. | T528 | todo |
 | T1292 | **Duties of the shortcut column with a vapour distillate.** With `condenser_temperature` the reflux returns in the state of the distillate. If that is mostly vapour, the condenser duty is close to zero and the reboiler duty far too small (0.6 instead of 1,058 MJ/h in a published depropanizer). The reflux must be liquid. | T676, T679 | todo |
+| T1293 | **Dense gas lost in a flash.** Above about 10 MPa the flash of CO₂ and water called both phases liquids and the vapour outlet stayed empty, with 40 % of the feed missing. The phase above its pseudo-critical temperature is the gas; two real liquids leave together with a warning. PSRK finds the pressure at a given temperature and vapour fraction. | T521 | done (Claude Duet, D592) |
+| T1294 | **Flash drum with two liquids.** At a given vapour fraction or duty the drum calculates one liquid: hexane and water boil at 309 K instead of 335 K. It warns (`flash_one_liquid`). Calculate vapour, liquid and liquid also for these specifications, and give the three-phase flash a vapour fraction and a duty. | T523 | todo |
+| T1295 | **PSRK bubble pressures above the critical point.** For methane or CO₂ with methanol at 300 to 400 K the result can be a state that is not in equilibrium. Test Σ K x = 1 after the flash and say that there is no bubble point. | T521 | todo |
 | T1200 | **Rows with many settings.** In the flare header and the pressure network the tables with five to seven columns are wider than the form, so that values are cut off; each row becomes a block of its own fields, like the steps of the batch rectifier. | T499, T456 | done (Claude, 2026-12-24) |

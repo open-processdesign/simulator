@@ -157,6 +157,8 @@
     "gibbs_missing_formula": "{{target}} için seçilen bir türün element formülü eksik.",
     "gibbs_not_converged": "{{target}} için element dengeleri korunarak Gibbs enerjisi en aza indirilemedi.",
     "multiphase_package": "{{target}} için NRTL, UNIQUAC, UNIFAC veya Dortmund UNIFAC gereklidir.",
+    "flash_one_liquid": "{{target}}: sıvı ikiye ayrılırdı, ama bu ünite tek sıvı hesaplıyor. Sıcaklığı ve buharı yanlış olabilir. Üç fazlı flaş kullanın.",
+    "flash_two_liquids": "{{target}}: besleme burada iki sıvıya ayrılıyor ve ikisi de sıvı çıkışından çıkıyor. Ayırmak için dekantör veya üç fazlı flaş kullanın.",
     "decanter_vapour": "{{target}} buhar üretti. Üç fazlı flaş kullanın veya çıkış koşullarını değiştirin.",
     "unsupported_unit": "{{target}}: \"{{type}}\" ünite tipi {{engine}} motorunda henüz yok.",
     "pipe_pressure": "{{target}}: basınç girişten yaklaşık {{position}} m sonra sıfıra iniyor; hat bu debi için çok uzun ya da çok dar.",

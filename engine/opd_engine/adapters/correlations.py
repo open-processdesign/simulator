@@ -11,6 +11,10 @@
 - the estimating methods below. Compared with data for the components that have both, the new ones
   have a clearly smaller median error.
 
+Measurements of the NIST ThermoML archive come before these (`data/property_fits.py`, T371-T376): a
+vapour pressure equation fitted to them, or for the other liquid properties the method above times
+a ratio that depends on temperature.
+
 A document can also bring its own equation for a property (`Component.correlations`), which comes
 before everything else. The equations are the common ones of handbooks: DIPPR 100 to 127, Antoine
 and Wagner. `overview` lists what is used, for display.
@@ -27,9 +31,11 @@ from thermo import ChemicalConstantsPackage, chemical_package
 from ..data.correlation_methods import AMBROSE_WALTON_OMEGA, DIPPR101, METHODS
 from ..data.critical_points import BOILING, CRITICAL
 from ..data.gas_heat_capacity import NASA_GAS
+from ..data.property_fits import RATIOS, VAPOR_PRESSURES
 from ..models import Component, PropertyCorrelation
 from .petroleum import component_packages
 
+MEASURED = "THERMOML"
 # property: (first choice of thermo, better estimate), median errors against data from 0.7 Tb to 0.8 Tc
 _ESTIMATES = {
     "HeatCapacityLiquids": ("DADGOSTAR_SHAW", "ROWLINSON_POLING"),  # 10 % → 2 %
@@ -58,19 +64,20 @@ def _critical_points() -> None:
 _critical_points()
 
 
-def property_data(components: list[Component]) -> tuple[Any, Any]:
-    """Constants and correlations of the components of a document."""
+def property_data(components: list[Component], measured: bool = True) -> tuple[Any, Any]:
+    """Constants and correlations of the components of a document; without `measured`, as before the
+    corrections to the ThermoML measurements (for the script that fits these)."""
     cas = [c.cas for c in components]
     if None in cas:
         constants, props = component_packages(components)
     else:
         constants, props = ChemicalConstantsPackage.from_IDs(cas)
-    correct(constants, props, cas)
+    correct(constants, props, cas, measured)
     apply_entered(components, constants, props)
     return constants, props
 
 
-def correct(constants: Any, props: Any, cas_numbers: list[str | None]) -> None:
+def correct(constants: Any, props: Any, cas_numbers: list[str | None], measured: bool = True) -> None:
     """Set the methods of a `PropertyCorrelationsPackage`."""
     for k, cas in enumerate(cas_numbers):
         if not cas:
@@ -100,6 +107,35 @@ def correct(constants: Any, props: Any, cas_numbers: list[str | None]) -> None:
                 method = _ESTIMATES[name][1]
             if method in correlation.all_methods:
                 correlation.method = method
+        if measured:
+            _measured(props, k, cas)
+
+
+def _measured(props: Any, k: int, cas: str) -> None:
+    if cas in VAPOR_PRESSURES:
+        T_min, T_max, A, B, C, D = VAPOR_PRESSURES[cas][0]
+        props.VaporPressures[k].add_correlation(name=MEASURED, model="DIPPR101", Tmin=T_min, Tmax=T_max, A=A, B=B, C=C, D=D, E=6.0)
+        props.VaporPressures[k].method = MEASURED
+    for name, fits in RATIOS.items():
+        if cas in fits:
+            target = getattr(props, name)[k]
+            low, high = target.T_limits[target.method]
+            T_min, T_max = fits[cas][0][:2]
+            target.add_method(_scaled(target, target.method, fits[cas][0]), Tmin=min(low, T_min), Tmax=max(high, T_max), name=MEASURED)
+            target.method = MEASURED
+
+
+def _scaled(target: Any, method: str, fit: tuple[float, ...]) -> Any:
+    """The method times exp(a + b x + c x²), x = (T - T_min) / 100 with T kept in the measured range."""
+    T_min, T_max, *coefficients = fit
+    low, high = target.T_limits[method]
+
+    def value(T: float) -> float:
+        x = (min(max(T, T_min), T_max) - T_min) / 100
+        old = target.calculate(T, method) if low <= T <= high else target.extrapolate(T, method)
+        return old * math.exp(sum(a * x**n for n, a in enumerate(coefficients)))
+
+    return value
 
 
 def _hot_gas_heat_capacity(gas: Any, cas: str) -> None:

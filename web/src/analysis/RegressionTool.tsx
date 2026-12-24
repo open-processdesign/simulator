@@ -10,7 +10,7 @@ import { XYChart, type Line } from "./charts";
 import { readData, readFile, type FileProblem, type Layout } from "./regressionData";
 import { Card, Choice, KeyFigures, ToolLayout, pointsOf, useCalculation } from "./shared";
 
-const SYMBOL: Record<string, string> = { nrtl_alpha: "α", nrtl_b: "b", wilson_a: "a", wilson_b: "b", uniquac_b: "b", margules_a: "A", vanlaar_a: "A", kij: "k" };
+const SYMBOL: Record<string, string> = { nrtl_alpha: "α", nrtl_a: "a", nrtl_b: "b", wilson_a: "a", wilson_b: "b", uniquac_b: "b", margules_a: "A", vanlaar_a: "A", kij: "k" };
 
 /** Fits the binary parameters of the document's property method to measured VLE data (T150B). */
 export function RegressionTool() {

@@ -1,0 +1,147 @@
+{
+  "id": "ethanol-glycol-water-1atm",
+  "order": 25,
+  "group": "vle",
+  "title": {
+    "en": "Ethanol, ethylene glycol and water at 101.3 kPa",
+    "tr": "101,3 kPa'da etanol, etilen glikol ve su"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "Kamihama, Matsuda, Kurihara, Tochigi, Oba, J. Chem. Eng. Data 57 (2012) 339–344",
+    "url": "https://doi.org/10.1021/je2008704",
+    "data": "https://trc.nist.gov/ThermoML/10.1021/je2008704.html"
+  },
+  "note": {
+    "en": "The mixture of extractive distillation. The binary parameters were fitted to binary measurements only; these ternary points took no part.",
+    "tr": "Ekstraktif damıtmanın karışımı. İkili parametreler yalnızca ikili ölçümlere uyduruldu; bu üçlü noktalar kullanılmadı."
+  },
+  "kind": "bubble",
+  "components": [
+    {
+      "id": "ethanol",
+      "name": "Ethanol",
+      "cas": "64-17-5"
+    },
+    {
+      "id": "glycol",
+      "name": "Ethylene glycol",
+      "cas": "107-21-1"
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "cas": "7732-18-5"
+    }
+  ],
+  "models": [
+    "NRTL",
+    "WILSON",
+    "UNIQUAC"
+  ],
+  "fixed": {
+    "pressure": {
+      "value": 101.3,
+      "unit": "kPa"
+    }
+  },
+  "units": {
+    "temperature": "K"
+  },
+  "tolerances": {
+    "temperature": 1.0,
+    "y": 0.02
+  },
+  "points": [
+    {
+      "x": {
+        "ethanol": 0.078,
+        "glycol": 0.169,
+        "water": 0.753
+      },
+      "temperature": 365.94,
+      "y": {
+        "ethanol": 0.401,
+        "water": 0.598
+      }
+    },
+    {
+      "x": {
+        "ethanol": 0.192,
+        "glycol": 0.387,
+        "water": 0.421
+      },
+      "temperature": 367.63,
+      "y": {
+        "ethanol": 0.618,
+        "water": 0.377
+      }
+    },
+    {
+      "x": {
+        "ethanol": 0.255,
+        "glycol": 0.267,
+        "water": 0.478
+      },
+      "temperature": 361.83,
+      "y": {
+        "ethanol": 0.629,
+        "water": 0.369
+      }
+    },
+    {
+      "x": {
+        "ethanol": 0.393,
+        "glycol": 0.367,
+        "water": 0.24
+      },
+      "temperature": 362.39,
+      "y": {
+        "ethanol": 0.787,
+        "water": 0.21
+      }
+    },
+    {
+      "x": {
+        "ethanol": 0.508,
+        "glycol": 0.393,
+        "water": 0.099
+      },
+      "temperature": 362.39,
+      "y": {
+        "ethanol": 0.907,
+        "water": 0.089
+      }
+    },
+    {
+      "x": {
+        "ethanol": 0.678,
+        "glycol": 0.199,
+        "water": 0.123
+      },
+      "temperature": 356.24,
+      "y": {
+        "ethanol": 0.889,
+        "water": 0.11
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "model": "UNIQUAC",
+      "quantity": "temperature",
+      "note": {
+        "en": "One point, at x(ethanol) = 0.078: the interactions of ethanol with water and with glycol, each right in its binary mixture, give an ethanol activity about 10 % too low when both solvents are present.",
+        "tr": "Tek nokta, x(etanol) = 0,078: etanolün su ve glikol ile etkileşimleri kendi ikili karışımlarında doğru, ama iki çözücü birlikteyken etanolün aktifliği yaklaşık %10 düşük çıkıyor."
+      }
+    },
+    {
+      "model": "UNIQUAC",
+      "quantity": "y",
+      "note": {
+        "en": "One point, at x(ethanol) = 0.078: the interactions of ethanol with water and with glycol, each right in its binary mixture, give an ethanol activity about 10 % too low when both solvents are present.",
+        "tr": "Tek nokta, x(etanol) = 0,078: etanolün su ve glikol ile etkileşimleri kendi ikili karışımlarında doğru, ama iki çözücü birlikteyken etanolün aktifliği yaklaşık %10 düşük çıkıyor."
+      }
+    }
+  ]
+}

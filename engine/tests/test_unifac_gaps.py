@@ -65,3 +65,30 @@ def test_nrtl_estimate_uses_the_completed_table_last():
     rows = runtime.binary_parameters({"thermo": {"package": "WILSON"}, "components": [
         {"id": n, "name": n, "cas": CAS[n]} for n in ("limonene", "acrylonitrile")]})
     assert {(r["source"], r["reference"]) for r in rows} <= {("estimated", "Dortmund UNIFAC 2.0"), ("estimated", "UNIFAC"), ("estimated", "UNIFAC 2.0")}
+
+
+# T/K, P/Pa, mole fraction of the first; NIST ThermoML records of the articles named
+@pytest.mark.parametrize(("package", "cas", "T", "P", "x", "groups"), [
+    ("UNIFAC", ("107-06-2", "60-29-7"), 255.54, 6620.0, 0.3603, "CCL–CH2O"),  # 1,2-dichloroethane, diethyl ether; 10.1016/j.fluid.2008.03.015
+    ("UNIFAC", ("107-31-3", "75-65-0"), 320.60, 101320.0, 0.4029, "HCOO–OH"),  # methyl formate, tert-butanol; 10.1021/je034290l
+    ("UNIFAC_DORTMUND", ("616-44-4", "96-37-7"), 343.15, 73750.0, 0.380, "ACS–CY-CH2"),  # 3-methylthiophene, methylcyclopentane; 10.1016/j.fluid.2009.11.004
+    ("UNIFAC_DORTMUND", ("110-82-7", "591-22-0"), 283.15, 4780.0, 0.4844, "CY-CH2–PYRIDINE"),  # cyclohexane, 3,5-dimethylpyridine; 10.1016/j.fluid.2014.04.004
+])
+def test_interactions_that_measurements_contradict(package, cas, T, P, x, groups):
+    """The completed table meets the bubble pressure within 6 %; the published interactions miss it by more than twice as much (D435)."""
+    th = _Thermo(Flowsheet.model_validate({
+        "format": "opd-flowsheet", "version": "0.1", "name": "t", "units": [], "streams": [], "thermo": {"package": package},
+        "components": [{"id": f"c{k}", "name": c, "cas": c} for k, c in enumerate(cas)]}))
+    assert [(i.code, i.params["groups"]) for i in th.issues] == [("unifac_contradicted", groups)]
+    liquid = th.flasher.liquid.to(T=T, P=P, zs=[x, 1 - x])
+    dortmund = package == "UNIFAC_DORTMUND"
+    published = group_models.model([group_models.groups(c, dortmund) for c in cas], dortmund, T, False).to_T_xs(T, [x, 1 - x])
+    off, before = (abs(sum(z * g * p for z, g, p in zip((x, 1 - x), gammas, liquid.Psats())) / P - 1) for gammas in (liquid.gammas(), published.gammas()))
+    assert off < 0.06 and before > 2 * off
+
+
+def test_groups_inside_one_molecule_do_not_count():
+    """Two molecules that both carry the pair meet no new contact: the comparison said nothing about them."""
+    both = {21: 1, 14: 1}  # CCOO and OH in each
+    assert group_models.contradicted([both, both], False) == []
+    assert group_models.contradicted([{44: 1}, {24: 1}], False) == [("CCL", "CH2O")]

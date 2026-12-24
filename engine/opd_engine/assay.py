@@ -21,9 +21,11 @@ from .models import PetroleumProperties
 
 
 _ANCHORS = (0.0, 0.1, 0.3, 0.5, 0.7, 0.9, 1.0)
-# Interval coefficient, exponent and largest measured interval (K), from the light end.
+# Interval coefficient, exponent and largest measured interval (K), from the light end. The last coefficient is that of the API method,
+# 0.11798 for °F (0.11798 · 1.8^0.6606 = 0.1740 K), as in Fahim et al. (2010), Table 3.3, and the slides of J. Jechura, Colorado School
+# of Mines. It was 0.1403 here, which does not belong to the same equation (T581, D700).
 _DAUBERT_INTERVALS = ((5.8589, 0.6024, 55), (4.1481, 0.7164, 140), (2.6956, 0.8008, 140),
-                      (2.2744, 0.8200, 85), (2.6339, 0.7550, 55), (0.1403, 1.6606, None))
+                      (2.2744, 0.8200, 85), (2.6339, 0.7550, 55), (0.1740, 1.6606, None))
 _PSI_PA = 6894.757293168
 _FT3_LBMOL_TO_M3_MOL = 0.028316846592 / 453.59237
 

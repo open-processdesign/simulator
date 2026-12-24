@@ -2301,3 +2301,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found, not fixed: T1310 (vapour pressures of Lee–Kesler–Plöcker), T1311 (its pair parameters; methane and hydrogen dissolve far too little). Exactly at an azeotrope the flash at a given vapour fraction fails or gives another fraction; T515 (#308) repairs this for a given pressure, a given temperature should be tested there too.
 - not checked: Grayson–Streed against measured K-values; T595 waits for T333.
 - next / blockers: T1310, T1311.
+
+## 2026-12-24 · T562, T563, T565 to T567, T570 to T573, T581 to T587 · Claude (Duet, thread H)
+- done: 185 of 193 planned cases of these 16 suites linked to tests that run (was 16); the other 8 have a reason in `docs/validation_case_plan.csv`.
+- found and corrected: the D86 conversion above 90 % (D700); "no fit found" for Wilson parameters of an ideal mixture although the data were met.
+- found and left as known limits (`docs/VALIDATION.md`): heat capacity of steam with cubic equations and of liquids near the critical point, some cold liquids, viscosity of benzene with methylcyclohexane 15 % too high.
+- open: T1300 (density of a liquid above 0.9 Tc).
+- next / blockers: none.

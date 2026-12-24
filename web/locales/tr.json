@@ -175,7 +175,7 @@
     "invalid_split": "{{target}}: bölme oranları 0 ile 1 arasında olmalı ve toplamı en fazla 1 olmalı (şu an {{sum}}).",
     "out_of_range": "{{target}}: {{spec}} izin verilen aralığın dışında.",
     "recycle_not_supported": "{{target}}: bir geri döngü (recycle) içinde; {{engine}} motoru geri döngüleri henüz desteklemiyor.",
-    "calculation_failed": "{{target}}: hesap yakınsamadı ({{detail}}).", "solids_unit": "{{target}} katı taşıyamaz. Katıları önce bir filtreyle ayırın.", "solids_recycle": "{{target}} katı alan bir geri döngünün içinde; bu henüz çözülemiyor. Katıları döngüden önce ayırın.", "solids_filter_liquid": "{{target}}: filtrenin beslemesi buhar içermeyen tek bir sıvı olmalıdır.", "solids_specific_heat": "{{target}} sıcaklığı değiştiriyor, bu yüzden içindeki her katının özgül ısısı gerekir. Beslemede girin.",
+    "calculation_failed": "{{target}}: hesap yakınsamadı ({{detail}}).", "solids_unit": "{{target}} katı taşıyamaz. Katıları önce bir filtreyle ayırın.", "solids_recycle": "{{target}}: katı dengesi güvenilir biçimde çözülemedi. Tahliye ve katı geri kazanım oranlarını kontrol edin.", "solids_filter_liquid": "{{target}}: filtrenin beslemesi buhar içermeyen tek bir sıvı olmalıdır.", "solids_specific_heat": "{{target}} sıcaklığı değiştiriyor, bu yüzden içindeki her katının özgül ısısı gerekir. Beslemede girin.",
     "unknown_component_data": "Bir bileşen için özellik verisi bulunamadı ({{detail}}).",
     "recycle_converged": "Geri döngü {{iterations}} iterasyonda yakınsadı (yırtılan akımlar {{streams}}, {{method}}).",
     "recycle_not_converged": "{{target}}: geri döngü {{iterations}} iterasyonda yakınsamadı (en büyük değişim {{residual}}). Geri döngü ayarlarını kontrol edin veya {{streams}} akımına bir başlangıç tahmini verin.",

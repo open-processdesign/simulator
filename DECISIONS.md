@@ -888,3 +888,27 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Left out, with the reason in the case: the 1,2-dichlorobenzene system (a third solid phase, which the model excludes) and two diffusion points that cannot be read without doubt.
 - Cases call the functions through JSON, exactly as the app does. A run may bring its own document.
 - The smooth pipe case found an error: the pipe line tool refused a roughness of zero. Fixed.
+
+**T318 · 2026-12-24 · Interpret the last run on demand.** Use a separate JSON response so saved flowsheets remain unchanged. Suppress all saved results on failure. Check identifiers suggest inspections and do not assert a root cause.
+
+**T159B2 recycle balance.** For inert solids each incoming feed contributes independently through fixed splits. Solve one linear system per cyclic block before the fluid iteration. This does not model phase transfer.
+
+**T187B · 2026-12-24** Use an imposed water removal fraction and outlet temperature. Re-equilibrate the total analytical salt including crystals at every stage. Pressure is carried through, not a boiling constraint.
+
+**T159H · 2026-12-24** Use the OPD correction convention, with teqp multiplier equal to one minus the OPD parameter. No fitted pair database.
+
+**T191 · 2026-12-24** Use the low-pressure virial form with explicit pure and cross parameters. Reject missing pairs.
+
+**T195 · 2026-12-24** Interpolate log pressure against reciprocal temperature between measured three-phase points, never extrapolate.
+
+**T299 · 2026-12-24** Keep geometric factors separate from empirical pressure-drop factors.
+
+**T212 · 2026-12-24** Reject conflicting manual geometry when a catalog record is selected.
+
+**T300 · 2026-12-24** Keep the measured domain of each supplied curve and omit undefined shutoff efficiency.
+
+**T301 · 2026-12-24** Expose the source speed interval and keep the map solver extrapolation guard.
+
+**T266 · 2026-12-24** Use exact service matching. A missing record is unknown and never compatibility.
+
+**T311 · 2026-12-24** Distinguish individual measurements from evaluated regressions and expose CAS and source per series.

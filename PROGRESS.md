@@ -1980,6 +1980,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: equations against the textbook form, derivatives numerically, all engine and web tests.
 - next: T336 (Flory–Huggins), then T326 (PRSV on the flowsheet).
 
+## 2026-12-24 · T1027, T1032 · Claude (general gaps)
+- done: Analysis tool "Methane hydrate"; data library sets "Solubility of a solid" and "Corrosion in sulphuric acid"; published example curves in the pump and compressor tools; examples in `docs/engine-requests.md`.
+- LKP was already on the property method page.
+- checked: engine and web tests, all four screens opened with the real engine.
+- next: T318 (explanations beside the messages), T1025.
+
 ## 2026-12-24 · T326 · Claude
 - done: PRSV in the flowsheet, diagrams, envelope, regression and model comparison; κ1 fitted when the method is loaded (0.1 s per component, kept).
 - checked: IAPWS-95 vapour pressures, Gibbs–Duhem, heat capacity against enthalpy, flash drum, CO₂–propane cases.
@@ -2080,8 +2086,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: Vitest; `e2e/crash.spec.ts` in Chrome with a stored flowsheet that cannot be drawn.
 - next: T1029 (file compatibility), then the screens of T1027 and T318.
 
-## 2026-12-24 · T1027, T1032 · Claude (general gaps)
-- done: Analysis tool "Methane hydrate"; data library sets "Solubility of a solid" and "Corrosion in sulphuric acid"; published example curves in the pump and compressor tools; examples in `docs/engine-requests.md`.
-- LKP was already on the property method page.
-- checked: engine and web tests, all four screens opened with the real engine.
-- next: T318 (explanations beside the messages), T1025.
+## 2026-12-24 · T396 to T406 · Claude (Duet)
+- done: Analysis tools "Batch rectifier" (stages with energy balances and liquid holdup, steps with ending conditions, changing reflux, purity control, cuts) and "Best batch cycle"; the batch reactor takes feeds, a withdrawal, a jacket or coil with coolant holdup and control, and a changing volume (`semibatch.py`).
+- web: calculators can have stacked rows (one block per row, settings that show only where they apply), a component choice and charts of all components.
+- checked: a published ethanol and water batch, the start-up of Fogler's reactor from the COMSOL library, exact limits and balances; `docs/VALIDATION.md`.
+- limits: one liquid phase, uniform pressure, no heat of the metal in the column.
+- next: dynamics, T471 to T490.

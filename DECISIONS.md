@@ -944,6 +944,13 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - k_ij are those of Peng–Robinson; they can be fitted to data for PRSV in the regression tool. With water and an alcohol, one k_ij is still not enough: NRTL stays the suggestion there.
 - Check: vapour pressure of water within 1 % of IAPWS-95 from 330 to 550 K, closer than Peng–Robinson.
 
+**D472 · 2026-12-24 · Data without a calculation go to the data library, a boundary becomes a calculator, and two screens wait (T1027, T1032).** — accepted
+- Solubility and corrosion records answer like the other data modules (`ok`, `records`, `issues`, a source per record) and are read in the data library. Measured services are never interpolated.
+- Methane hydrate is a calculator with its curve. Its old entry point was removed; no screen used it.
+- The pump and compressor records fill the existing tools with one button and name their source; they are examples, not machines for sale. The packing table stays out (D404).
+- Constants are typed a second time in the tests. The solubility coefficients were compared with the pages of the NIST database; the hydrate and corrosion pages could not be opened from here.
+- Not done: Pitzer brines on the flowsheet wait for T347, which changes their inputs; Hayden–O'Connell needs pair parameters no user has.
+
 **D404 · 2026-12-24 · A loop is torn where its feeds can still come in, and a table without an open source goes out (T1041, T299).** — accepted
 - The tear search now tries every entry unit of a loop and keeps the plan with the fewest tears that lets the feeds reach the most units on the first pass. Before, the order of the units in the file decided, and in the HDA template a tear could cut off the toluene feed: the column had nothing to separate on the first pass.
 - The five packings of #278 cited an upload page. No publication of the Stichlmair constants that can be opened was found, so the table, `packings_json` and the `packing_id` option were removed. No screen used them. Constants entered by hand work as before; T299 and T212 wait for a source.
@@ -1002,9 +1009,8 @@ A size distribution is a list of class limits with the mass finer than each. Uni
 - The page guard also offers files that the app itself refuses to read, because these are the ones a user may want to keep or send.
 - "Start without the open flowsheets" moves them to another storage key. Nothing is sent anywhere.
 
-**D472 · 2026-12-24 · Data without a calculation go to the data library, a boundary becomes a calculator, and two screens wait (T1027, T1032).** — accepted
-- Solubility and corrosion records answer like the other data modules (`ok`, `records`, `issues`, a source per record) and are read in the data library. Measured services are never interpolated.
-- Methane hydrate is a calculator with its curve. Its old entry point was removed; no screen used it.
-- The pump and compressor records fill the existing tools with one button and name their source; they are examples, not machines for sale. The packing table stays out (D404).
-- Constants are typed a second time in the tests. The solubility coefficients were compared with the pages of the NIST database; the hydrate and corrosion pages could not be opened from here.
-- Not done: Pitzer brines on the flowsheet wait for T347, which changes their inputs; Hayden–O'Connell needs pair parameters no user has.
+## D504 — Batch and dynamic columns use their own equilibrium at one pressure (Claude, Duet; T396)
+
+A column over time needs some 10⁵ bubble points, too many for the general flash in the browser. `calc/boiling.py` prepares them once for the pressure of the column: splines through 161 rigorous bubble points for two components; for more, splines in temperature plus polynomials of the deviation on the composition triangle. The fit is accepted only if points outside it agree within 0.3 % in K and 0.05 K, the app shows the largest difference, and mixtures that fail are solved rigorously point by point.
+
+The stage energy balances use the derivative of the saturated-liquid enthalpy with composition, so the vapour flows follow from a linear system and no differential-algebraic solver is needed.

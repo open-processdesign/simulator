@@ -11,6 +11,7 @@ import { EditTable } from "../EditTable";
 import { FieldHeading } from "../fields";
 import { Card, Choice, KeyFigures, ToolLayout, useCalculation } from "../shared";
 import { last, useLabel } from "./label";
+import { StackedRows } from "./StackedRows";
 import { buildRequest, isShown, startForm, startRows, type PerComponent, type Rows } from "./request";
 import type { Field, Figure, Form, ModelDef } from "./types";
 
@@ -46,7 +47,7 @@ export function ModelTool({ def }: { def: ModelDef }) {
     });
   const source = sources.find((s) => s.id === chosen)?.id ?? sources[0]?.id ?? "";
   const kindOfSource = from && "units" in from ? "unit" : "stream";
-  const blocked = !from ? undefined : !results ? t("analysis.hydraulics.need_run") : source ? undefined : label("no_source");
+  const blocked = doc.components.length < (def.components ?? 0) ? t("analysis.need_components", { count: def.components }) : !from ? undefined : !results ? t("analysis.hydraulics.need_run") : source ? undefined : label("no_source");
   const set = (key: string, value: Form[string]) => setForm((old) => ({ ...old, [key]: value }));
 
   const input = (field: Field): ReactNode => {
@@ -59,6 +60,9 @@ export function ModelTool({ def }: { def: ModelDef }) {
         <input type="checkbox" checked={form[field.key] === true} onChange={(e) => set(field.key, e.target.checked)} />{label(field.key)}
       </label>
     );
+    if ("component" in field) return <Choice key={field.key} label={label(field.key)} value={String(form[field.key] ?? doc.components[0]?.id ?? "")} onChange={(v) => set(field.key, v)}
+      options={doc.components.map((c) => ({ value: c.id, label: c.name }))} />;
+    if ("rows" in field && field.stacked) return <StackedRows key={field.key} field={field} rows={rows[field.key]} components={doc.components} label={label} onChange={(next) => setRows({ ...rows, [field.key]: next })} />;
     if ("rows" in field) return (
       <Fragment key={field.key}>
         <FieldHeading>{label(field.key)}</FieldHeading>
@@ -119,16 +123,17 @@ function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
       )}
       {def.charts?.map((c) => {
         const x = result.columns?.[c.x];
-        const lines = c.y.flatMap((key, k) => {
+        const names = c.y.flatMap((key) => (key.endsWith("*") ? Object.keys(result.columns ?? {}).filter((name) => name.startsWith(key.slice(0, -1))) : [key]));
+        const lines = names.flatMap((key, k) => {
           const y = result.columns?.[key];
-          return x && y ? [{ id: key, name: y.label ?? label(key), color: `var(--opd-series-${k + 1})`,
+          return x && y ? [{ id: key, name: y.label ?? label(key), color: `var(--opd-series-${(k % 8) + 1})`,
             points: x.values.flatMap((v, i) => (v == null || y.values[i] == null ? [] : [[units.toDisplay(c.xKind, v), units.toDisplay(c.yKind, y.values[i])] as [number, number]])) }] : [];
         });
         return lines.length > 0 && <Card key={c.key} title={label(c.key)}><XYChart title={label(c.key)} xLabel={axis(c.x, c.xKind)} yLabel={axis(c.key, c.yKind)} lines={lines} /></Card>;
       })}
       {Object.entries(result.tables ?? {}).map(([name, table]) => (
         <Card key={name} title={label(name)}>
-          <Grid headers={table.columns.map((c) => axis(c.key, KIND[c.unit] ?? "number"))}
+          <Grid headers={table.columns.map((c) => c.label ?? axis(c.key, KIND[c.unit] ?? "number"))}
             rows={table.rows.map((row, k) => ({ key: String(k), cells: row.map((v, j) => (typeof v === "string" ? table.columns[j].unit === "name" ? v : t([`analysis.${def.tool}.${v}`, `quantities.${v}`], { defaultValue: v }) : v === null ? "–" : table.columns[j].unit === "free" ? free(v, i18n.resolvedLanguage) : show(KIND[table.columns[j].unit] ?? "number", v))) }))} />
         </Card>
       ))}

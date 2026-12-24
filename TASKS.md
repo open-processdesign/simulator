@@ -593,17 +593,17 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T396 | Implement equilibrium-stage rigorous batch rectifier beyond simple batch distillation. | T151 | todo |
-| T397 | Implement time-variable reflux for the rigorous batch rectifier. | T151 | todo |
-| T398 | Implement constant product-purity control in batch distillation. | T151 | todo |
-| T399 | Model tray/packing liquid inventory during batch separation. | T151 | todo |
-| T400 | Model batch reflux drum and reboiler inventory and energy dynamics. | T151 | todo |
-| T401 | Calculate product cut composition, mass, duration and transitions. | T151 | todo |
-| T402 | Support batch operation step scheduling and termination conditions. | T151 | todo |
-| T403 | Optimize batch cycle duration subject to product and operating constraints. | T151, T155 | todo |
-| T404 | Add semi-batch reactors with time-dependent feed and closed balances. | T151 | todo |
-| T405 | Add jacket/coil heat transfer and thermal response to batch reactor. | T151 | todo (extend; audit existing implementation) |
-| T406 | Extend batch reactor to variable inventory and feed/withdrawal with mass and volume consistency. | T151 | todo (extend; audit existing implementation) |
+| T396 | Implement equilibrium-stage rigorous batch rectifier beyond simple batch distillation. | T151 | done (Claude, 2026-12-24) |
+| T397 | Implement time-variable reflux for the rigorous batch rectifier. | T151 | done (Claude, 2026-12-24) |
+| T398 | Implement constant product-purity control in batch distillation. | T151 | done (Claude, 2026-12-24) |
+| T399 | Model tray/packing liquid inventory during batch separation. | T151 | done (Claude, 2026-12-24) |
+| T400 | Model batch reflux drum and reboiler inventory and energy dynamics. | T151 | done (Claude, 2026-12-24) |
+| T401 | Calculate product cut composition, mass, duration and transitions. | T151 | done (Claude, 2026-12-24) |
+| T402 | Support batch operation step scheduling and termination conditions. | T151 | done (Claude, 2026-12-24) |
+| T403 | Optimize batch cycle duration subject to product and operating constraints. | T151, T155 | done (Claude, 2026-12-24) |
+| T404 | Add semi-batch reactors with time-dependent feed and closed balances. | T151 | done (Claude, 2026-12-24) |
+| T405 | Add jacket/coil heat transfer and thermal response to batch reactor. | T151 | done (Claude, 2026-12-24) |
+| T406 | Extend batch reactor to variable inventory and feed/withdrawal with mass and volume consistency. | T151 | done (Claude, 2026-12-24) |
 
 ### Reactors (P1)
 
@@ -1336,7 +1336,7 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1016 | **Work split.** Record who does what, the exception to the lock rule, and the tasks below. | – | done (Claude, D400) |
 | T1017 | **End-to-end tests in a browser.** Open the built site with the real engine: load an example, run it, read the stream table, edit and run again, save and reopen a file, both languages. Runs on every pull request. | – | done (Claude, D401) |
 | T1018 | **Same tests in Firefox and WebKit** (Safari), on a schedule, so that a browser difference is seen. | T1017 | todo |
-| T1019 | **Crash screen.** Today an error in one view leaves an empty page. Catch it, keep the flowsheet, offer to save it and to reload. | – | todo |
+| T1019 | **Crash screen.** Today an error in one view leaves an empty page. Catch it, keep the flowsheet, offer to save it and to reload. | – | done (Claude, D470) |
 | T1020 | **"Report a wrong result".** Opens a prepared GitHub issue with the unit, the value and the versions. The user sees the text and decides whether the flowsheet is included; nothing is sent by itself. Adds issue templates. | – | todo |
 | T1021 | **Theory manual.** For every unit and property method: equations, assumptions, limits, sources, English and Turkish. Built from the trace catalogue where it exists, so that text and calculation agree. | T312 | todo |
 | T1022 | **Accessibility (WCAG 2.2 AA).** Audit keyboard, focus, contrast, names and tables; fix; automatic check inside T1017. | T1017 | todo |

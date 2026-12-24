@@ -70,6 +70,8 @@ export const TOOLS = [
   "equipment_price",
   "operating_cost",
   "economic_risk",
+  "batch_rectifier",
+  "batch_cycle",
 ] as const;
 export type ToolName = (typeof TOOLS)[number];
 const isTool = (name: string): name is ToolName => (TOOLS as readonly string[]).includes(name);
@@ -258,7 +260,7 @@ export interface AnalysisResult {
   /** Plate heat exchanger: values of the hot and the cold side (T209). */
   sides?: Record<"hot" | "cold", Values>;
   /** Rows of a calculator (D500); a number has the unit of its column. */
-  tables?: Record<string, { columns: { key: string; unit: string }[]; rows: (number | string | null)[][] }>;
+  tables?: Record<string, { columns: { key: string; unit: string; label?: string }[]; rows: (number | string | null)[][] }>;
   /** Cooling tower: saturated and operating-line air enthalpy (J/kg dry air) along the water temperature (T216). */
   profile?: { temperature: number; saturated_enthalpy: number; air_enthalpy: number }[];
   azeotropes?: Values[];

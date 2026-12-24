@@ -888,6 +888,25 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 - **Relief.** Flashing flow of boiling water against homogeneous equilibrium with IAPWS-95: the mass flux with Peng and Robinson's equation is 3.0 % low at 5 bar, 4.4 % at 20 bar and 6.4 % at 60 bar, which gives an area that much larger. The liquid volume comes from a density correlation and not from the equation of state; for boiling water ∫v dP and the enthalpy difference to the throat therefore differ by about 11 %. The flux uses ∫v dP.
 - **Found and fixed.** (1) An absent component swings around zero within the tolerance; cutting it off there bent the equations, and the exchanger example needed 1,285 steps and 88 s instead of 33 steps and 3 s. (2) A tank that ran empty stopped the integration; now a film of 1e-5 of the first contents stays. (3) A front that left one dead-time line and entered a second one was smeared over a step of the solver; it is now located.
 
+## Columns against plants, tests and other simulators (T395, T526 to T528, T676 to T712, T718, T719, T731 to T733; `engine/tests/test_val_columns.py`)
+
+Five cases are in the Validation Center, the rest in the tests. Nothing was fitted.
+
+| Column | Reference | Result |
+|---|---|---|
+| Oil absorber, 20 trays, 232 psia, 8 components | field test, Phillips Petroleum (thesis, Oklahoma State University) | nitrogen to propane in the lean gas within 0.8 %; temperatures within 1.8 K; the C5 fraction, 0.5 lbmol/h, comes out too low |
+| Oil absorber, 24 trays, 400 psia, 7 components | field test, N.G.A.A. unit 3 (same thesis) | methane 0.9 %, CO₂ 3.5 %, ethane and propane 8 and 9 % too low; temperatures within 2.6 K |
+| Isobutane and n-butane, 74 valve trays, 8 components | plant data of Ilme; ChemSep with Peng–Robinson | main products within 0.7 %, two tray temperatures within 0.7 K, one 1.7 K off; impurities 0.6 % where the plant has 0.2 and 0.3 %, because real trays of this size work better than ideal stages. ChemSep: within 0.15 percentage points and 0.7 K |
+| Depropanizer, 24 stages, partial condenser, 6 components | CHEMCAD with SRK (Chem. Eng. Educ. 55 (2021) 104) | key components within 2.4 %; condenser 0.9 K, reboiler 1.5 K; K-values of the feed within 6 % |
+| Decanter for ethanol, water and cyclohexane, 45 °C | ProSimPlus with Dortmund UNIFAC | water-rich phase within 1e-4 in mass fraction |
+| Sheet packings at total reflux, cyclohexane and n-heptane | HETP measured at FRI and SRP (Distillation & Absorption 2006, paper 22) | within 15 % with the whole surface wetted, Mellapak at 0.33 bar 20 to 25 % too low; 1.6 to 2.1 times too tall with the default for gauze (T1291) |
+
+- **Inputs that the sources leave open.** The absorber tests give only a molar mass for the oil (223 and 207): it is n-hexadecane and n-pentadecane here. One ideal stage stands for three trays; propane and lighter components do not depend on that. The corrugations of the packings are right-angled, with a height that follows from 250 m²/m³. The splitter gets its measured reboiler duty, because its reflux is 29 K below the boiling point, which the column unit cannot take.
+- **Shortcut method, McCabe–Thiele and the column units** are compared with Fenske's, Underwood's, Gilliland's (Molokanov) and Kremser's equations written out in the test, for three mixtures, three feed conditions and several column sizes; stages of the four published columns are flashed again one by one.
+- **Two liquids (T395).** No column unit calculates a second liquid. ProSim's azeotropic column of the same plant does not converge here or gives a product with 20 % water, a different steady state. The stage liquids are now tested for stability (Michelsen's tangent plane) and the result carries a warning; the test itself agrees with the measured tie line of 1-butanol and water.
+- **Found, not changed.** Duties of the shortcut column with a vapour distillate (T1292).
+- **Not found with complete data:** a measured stripper, sieve-tray column, side-draw column, pumparound, reactive column or heteroazeotropic column. The sources we could open show such data only as plots.
+
 ## Membranes and adsorption (T450 to T455)
 
 Tests: `engine/tests/test_membranes.py`, `engine/tests/test_adsorption.py`; six cases in the Validation Center.
@@ -961,6 +980,26 @@ What this means:
 | Drop and cut of cyclones and hydrocyclones, speed of a centrifuge | Exponents of the published laws | exact to 6 % |
 
 `docs/validation_case_plan.csv` names the test of each of the 300 cases.
+
+## Process control campaign (T850 to T863; `engine/tests/test_val_control.py`, `test_control.py`, `test_dynamics.py`)
+
+All 126 planned cases are linked to tests. The reference is never the engine's own step scheme.
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Single loop: 24 combinations of rule, mode and process, with a setpoint and a load step | inverse Laplace transform of the closed loop, dead time exact | 0.5 % of the step for P and PI, 2 % for PID |
+| Integrated error of seven PI settings | Skogestad and Grimholt, chapter 5 of "PID Control in the Third Millennium" | 2 % (the settings are printed to two or three digits) |
+| Gain and phase margins of the SIMC rule | the same: 3.14 and 61.4°, integrating process 2.96 and 46.9° | 0.006 and 0.06° |
+| SIMC settings, PI and PID | the same, example E2 | 6e-4 |
+| Ziegler and Nichols, both methods | lecture of F.-L. Lian (National Taiwan University), heat exchanger of examples 4.8 and 4.9 | last printed digit |
+| Cohen and Coon | a worked example (zeroandspan.com), and the aim of the rule: the slowest swing decays to a quarter per period | 0.05; 0.03 |
+| Flowsheet with vessels and 17 controllers: PI, cascade, feedforward, split range, actuator and sensor lags, dead time | inverse Laplace transform; at limits SciPy with the written-out equations | below |
+| Ramps, hold-up, recycle | exact solutions of the first order | 1e-6; recycle 0.02 mol/s of 75 |
+| Overshoot, settling time, integrated error | formulas of the second-order system and of a decaying cosine | 1e-4; 0.006 s; 1e-5 |
+
+- **Steps of the dynamic flowsheet.** A controller acts once per step, so its first move comes one step late. At steps of 6 s and residence times of 20 and 100 s a stream is off by up to 12 % of the disturbance for a moment; the error halves with the step. Without a controller it falls with the square of the step.
+- **Found and fixed.** (1) A move of a controller entered the vessels as a slope carried on from the step before: responses were twice as far off, the material balance was off by 0.04 %, and a cascade that settles by theory diverged. The inflow is now calculated again after a move, which costs one more solution of the flowsheet per step. (2) The margins of a single loop were reported as unlimited when the time constant was more than about 67,000 dead times. (3) The steps of the single loop are five times finer: the error of PID falls from 3 % to below 2 %. (4) The dead time of a sensor was rounded to whole steps. (5) A controlled value that comes back to its start was given an overshoot of thousands of per cent; it has none now.
+- **Not compared:** a measured response of a plant.
 
 ## Large flowsheets and the solver (T513, T517, T518, T520, T535, T1024; T957 to T973; `engine/tests/test_large_flowsheets.py`, `test_val_solver.py`, `test_steady_states.py`, `test_val_optimize.py`)
 

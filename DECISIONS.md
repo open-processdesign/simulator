@@ -1053,6 +1053,10 @@ One nozzle model serves gas, liquid and two-phase flow: the largest mass flux al
 
 Every answer of these tools carries the warning that it is preliminary. Cases that need an independent expert (reaction, two-phase lines and networks, headers over time) are refused, not approximated.
 
+## D507 — A move of a controller is a jump of the inflow (Claude, Duet; T855)
+
+Controllers of the dynamic flowsheet act once per step. When one moved an input, the flowsheet is solved again at the start of the step, and only the smooth part of the inflow of the last step is carried on as a slope. This doubles the solutions of a run with controllers (a second or two more for 150 steps of a small flowsheet) and keeps the material balance. The other way, one implicit system with the controllers inside, is the dynamic plant of D505.
+
 ## D611 — Worked examples that disagree with themselves (Claude, Duet; T734 to T769)
 
 When a published example prints a number that its own data do not give (coarse integration, a misprint), the test holds the engine to the exact value, checked by a separate integration or fit, and to the printed value within its error. The docstring and `docs/VALIDATION.md` name the difference. The tolerance is never widened without that second, exact check.
@@ -1077,6 +1081,14 @@ Without a roughness, the pipe unit, the liquid and the pressure network, the pum
 Two streams with different size tables were mixed as step curves: a class counted as if all of it had the size of its upper limit. The solids units read the same tables as lines in the logarithm of the size. A mixed stream therefore looked coarser to the next unit than its parts (3.8 % instead of 9.1 % below 2 µm in the test). Mixing now reads the curves as the units do; streams with equal tables, and solids of one single size, give the same result as before.
 
 A mixer whose solids and liquid already have one temperature could fail with "f(a) and f(b) must have different signs", because both ends of the search were zero but for rounding. The end with the smaller error is now taken; the check of the energy balance behind it is unchanged.
+
+## D590 — Columns warn where the liquid would split (Claude, Duet; T395)
+
+Every column unit calculates one liquid on a stage. With an activity model that can split (NRTL, UNIQUAC, UNIFAC, Margules, Van Laar, regular solution) the liquid of every stage is now tested with Michelsen's tangent plane criterion after the column has converged, and `column_two_liquids` names the stages. It is a warning and not an error: saved files keep their results, and a split near the condenser often leaves the rest of the column usable. A three-phase column is a task of its own (T1290).
+
+## D591 — Published columns with an unknown number of ideal stages (Claude, Duet; T526, T527)
+
+Field tests give trays, not stages. The cases take one ideal stage for three trays of an oil absorber and one for each tray of a large light-hydrocarbon splitter, and say so. The stage number is not adjusted until the products agree; what depends on it is marked as a known gap with its cause.
 
 ## D640 — An extrapolated stream may not stop a run (Claude, Duet; T518)
 

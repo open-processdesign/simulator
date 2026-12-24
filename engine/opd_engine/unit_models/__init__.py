@@ -54,6 +54,7 @@ class UnitModel:
     options: dict[str, tuple[str, ...]] = field(default_factory=dict)  # the first one is the default
     components: tuple[str, ...] = ()  # options that name one component of the flowsheet; required
     other_options: tuple[str, ...] = ()  # checked by the solver
+    tables: tuple[str, ...] = ()  # options that hold rows of numbers ([{column: value}]); checked by the solver
     optional_ports: tuple[str, ...] = ()
     verify: str = ""  # "module:function" of (u, ins, outs) that returns further [(code, params)]
     reaction: bool = False  # components are made and consumed
@@ -68,6 +69,7 @@ ONE_THERMAL = (("temperature", "duty"), True)
 _DECAY = {"time_on_stream": Spec("s", low=0.0), "decay_rate": Spec("1/s", low=0.0), "decay_order": Spec("1", 1.0, 0.0, 5.0)}
 _KINETICS = {"other_options": ("reactions", "phase"), "verify": "beds:verify", "reaction": True}
 _GAS_LIQUID = (("gas_in", "liquid_in"), ("vapor", "liquid"))
+_LINES = tuple(f"out{k}" for k in range(1, 4))
 _SIDES = ("hot_1", "hot_2", "hot_3", "cold_1", "cold_2", "cold_3")
 
 MODELS: dict[str, UnitModel] = {
@@ -109,6 +111,24 @@ MODELS: dict[str, UnitModel] = {
         {"temperature": positive("K", required=True), "pressure_drop": Spec("Pa", low=0.0), "liquid_volume": positive("m3", required=True), "gas_liquid_transfer": positive("1/s", required=True),
          "interfacial_area": positive("1/m", required=True), "gas_reactant_diffusivity": positive("m2/s", required=True), "liquid_reactant_diffusivity": positive("m2/s", required=True)},
         components=("gas_reactant", "liquid_reactant"), **_KINETICS),
+    "rated_pump": UnitModel(
+        ("in",), ("out",), "pressure:rated_pump",
+        {"pressure": positive("Pa"), "speed_ratio": Spec("1", 1.0, 0.2, 2.0), "efficiency": positive("1", high=1.0), "pumps_parallel": positive("1", 1, 100, whole=True), "pumps_series": positive("1", 1, 100, whole=True)},
+        ((("speed_ratio", "pressure"), False),), tables=("curve",)),
+    "rated_compressor": UnitModel(
+        ("in",), ("out",), "pressure:rated_compressor",
+        {"speed": positive("1"), "pressure": positive("Pa"), "map_temperature": positive("K"), "map_molar_mass": positive("kg/mol"), "map_compressibility": positive("1", 1.0, 3.0)},
+        ((("speed", "pressure"), True),), tables=("map",)),
+    "rated_valve": UnitModel(
+        ("in",), ("out",), "pressure:rated_valve",
+        {**PRESSURE, "opening": Spec("1", low=0.0, high=1.0), "valve_kv_full": positive("m3/s", required=True), "valve_size": positive("m", required=True), "valve_diameter": positive("m"), "rangeability": Spec("1", 50.0, 1.0, 1000.0, above=True),
+         "valve_fl": positive("1", 0.9, 1.0), "valve_fd": positive("1", 0.46, 1.0), "valve_xt": positive("1", 0.7, 1.0), "cavitation_limit": Spec("1", low=1.0)},
+        ((("opening", "pressure", "pressure_drop"), True),), {"characteristic": ("equal_percentage", "linear")}),
+    "line_manifold": UnitModel(
+        ("in1", "in2", "in3"), _LINES, "pressure:line_manifold",
+        {**{f"end_pressure_{p}": positive("Pa") for p in _LINES}, **{f"line_length_{p}": positive("m") for p in _LINES}, **{f"line_diameter_{p}": positive("m") for p in _LINES},
+         **{f"line_loss_{p}": Spec("1", 0.0, 0.0) for p in _LINES}, **{f"line_rise_{p}": Spec("m", 0.0) for p in _LINES}, "line_roughness": Spec("m", 4.6e-5, 0.0)},
+        optional_ports=("in2", "in3", "out2", "out3")),
 }
 
 
@@ -120,7 +140,7 @@ def settings(u: Any) -> dict[str, Any]:
     model = MODELS[u.type]
     values: dict[str, Any] = {name: float(u.specs[name].value) if name in u.specs else s.default for name, s in model.specs.items()}
     values.update({name: u.options.get(name, allowed[0]) for name, allowed in model.options.items()})
-    values.update({name: u.options.get(name) for name in (*model.components, *model.other_options)})
+    values.update({name: u.options.get(name) for name in (*model.components, *model.other_options, *model.tables)})
     return values
 
 

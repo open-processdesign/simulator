@@ -2035,3 +2035,14 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: exact limits, Mayo, Flory; the α-pinene benchmark.
 - limits: no gel effect, no copolymers, no measured distribution to compare with.
 - reactors (T407 to T417) are finished but for the linked T415 and T416. Next: hydraulics, T456 to T470.
+
+## 2026-12-24 · T456, T457, T458, T463, T464 · Claude (Duet)
+- done: Analysis tool "Pressure network": one Newton solver for liquid, compressible gas and two-phase lines with pumps, check valves and reverse flow.
+- checked: Çengel example 8-8, the older liquid solver, `fluids`, step-by-step integration, closed solutions for pump arrangements.
+- open: no published gas or two-phase network with complete data.
+- next: T460 to T462, T467, T468 on the flowsheet; T459, T466; T465 needs a source.
+
+## 2026-12-24 · T459 to T462, T465 to T468 · Claude (Duet)
+- done: flowsheet units pump with curve, compressor with map, control valve (Kv) and header with lines; Analysis tools for pipe transients, flow meters and the steam-jet ejector. Units can now have tables of numbers (`tables` in `unit_models`, `RowsEditor` in the web app).
+- checked: IEC 60534 examples 1 and 3, measured water hammer (Adelaide), Geankoplis 3.2-2, Chen and Sun (1997), exact limits and balances.
+- hydraulics (T456 to T470) is finished but for the linked T469 and T470. Next: solids, T433 to T449.

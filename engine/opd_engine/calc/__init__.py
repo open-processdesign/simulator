@@ -21,6 +21,10 @@ TOOLS: dict[str, str] = {  # name: "module:function"
     "reboiler": "reboiler:reboiler",
     "polymerization": "polymerization:polymerization",
     "network_fit": "network_fit:network_fit",
+    "pressure_network": "pressure_network:pressure_network",
+    "pipe_transient": "pipe_transient:pipe_transient",
+    "flow_meter": "flow_meter:flow_meter",
+    "steam_ejector": "steam_ejector:steam_ejector",
 }
 
 

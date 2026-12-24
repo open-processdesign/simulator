@@ -23,8 +23,8 @@ gas, V dP/dt = −S P + Q; O'Hanlon, *A User's Guide to Vacuum Technology*, 3rd 
 t = (V/S) ln((P0 − Q/S)/(P − Q/S)). The speed cannot hold P when S P ≤ Q.
 
 Liquid jet pump: the one-dimensional momentum model of `fluids.liquid_jet_pump` (Karassik et al.,
-*Pump Handbook*, and ESDU 85032); the two unknowns are solved from the five values given. Steam jet
-ejectors are not modelled: their motive steam needs vendor or HEI performance data.
+*Pump Handbook*, and ESDU 85032); the two unknowns are solved from the five values given. Steam-jet
+ejectors: `calc/steam_ejector.py`.
 """
 
 from __future__ import annotations

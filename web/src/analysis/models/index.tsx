@@ -1,6 +1,7 @@
 import { DOUBLE_PIPE, PHASE_CHANGE, REBOILER } from "./heat";
 import { POLYMER_SOLUTION } from "./equilibrium";
 import { NETWORK_FIT, POLYMERIZATION } from "./reactors";
+import { FLOW_METER, PIPE_TRANSIENT, PRESSURE_NETWORK, STEAM_EJECTOR } from "./hydraulics";
 import { ModelTool } from "./ModelTool";
 import type { ModelDef } from "./types";
 
@@ -9,7 +10,7 @@ const tool = (def: ModelDef) => function Tool() { return <ModelTool def={def} />
 /** Calculators drawn from their definitions, by the group of the Analysis page they belong to. */
 export const DEFINITIONS: Record<string, ModelDef[]> = {
   mixture: [POLYMER_SOLUTION],
-  equipment: [DOUBLE_PIPE, PHASE_CHANGE, REBOILER],
+  equipment: [DOUBLE_PIPE, PHASE_CHANGE, REBOILER, PRESSURE_NETWORK, PIPE_TRANSIENT, FLOW_METER, STEAM_EJECTOR],
   reactors: [NETWORK_FIT, POLYMERIZATION],
 };
 export const MODELS: Record<string, Record<string, () => React.JSX.Element>> = Object.fromEntries(

@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { MODELS } from "./models.js";
+const SIZE = 480, SS = 2;
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setSize(SIZE * SS, SIZE * SS); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.03).texture;
+const out = document.createElement("canvas"); out.width = out.height = SIZE;
+/** Draws one model and returns a WebP data address. */
+window.draw = (name) => {
+  const scene = new THREE.Scene(); scene.environment = env; scene.environmentIntensity = 0.75;
+  const model = MODELS[name](); scene.add(model);
+  model.traverse((o) => { if (o.isMesh) { const clear = o.material.transparent; o.castShadow = !clear; o.receiveShadow = !clear; } });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.22 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const box = new THREE.Box3().setFromObject(model, true), mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()).length();
+  const sun = new THREE.DirectionalLight("#fff6ea", 2.6); sun.position.copy(mid).add(new THREE.Vector3(-0.25, 1, 0.75).multiplyScalar(size * 2)); sun.target.position.copy(mid); scene.add(sun, sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.015;
+  Object.assign(sun.shadow.camera, { left: -size * 0.7, right: size * 0.7, top: size * 0.7, bottom: -size * 0.7, near: 0.1, far: size * 5 });
+  const dir = new THREE.Vector3(Math.sin(0.55), 0.42, Math.cos(0.55)).normalize(), cam = new THREE.PerspectiveCamera(20, 1, 0.1, 200);
+  // Move the camera until the corners of the model fill the picture.
+  const pts = []; model.updateMatrixWorld(true); const v = new THREE.Vector3();
+  model.traverse((o) => { if (!o.isMesh || o.isInstancedMesh) return; const p = o.geometry.attributes.position, step = Math.max(1, Math.floor(p.count / 400)); for (let i = 0; i < p.count; i += step) pts.push(v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).clone()); });
+  let d = size * 3; const target = mid.clone();
+  for (let k = 0; k < 12; k++) {
+    cam.position.copy(target).addScaledVector(dir, d); cam.lookAt(target); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+    let x1 = 9, x2 = -9, y1 = 9, y2 = -9; for (const p of pts) { v.copy(p).project(cam); x1 = Math.min(x1, v.x); x2 = Math.max(x2, v.x); y1 = Math.min(y1, v.y); y2 = Math.max(y2, v.y); }
+    const h = Math.tan(cam.fov * Math.PI / 360) * d, right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+    target.addScaledVector(right, (x1 + x2) / 2 * h).addScaledVector(up, (y1 + y2) / 2 * h); d *= Math.max(x2 - x1, y2 - y1) / 2 / 0.93;
+  }
+  r.setClearColor(0, 0); r.render(scene, cam);
+  const g = out.getContext("2d"); g.clearRect(0, 0, SIZE, SIZE); g.imageSmoothingQuality = "high"; g.drawImage(r.domElement, 0, 0, SIZE, SIZE);
+  // Shadows run out softly at the border.
+  g.globalCompositeOperation = "destination-in";
+  for (const to of [[SIZE, 0], [0, SIZE]]) { const f = g.createLinearGradient(0, 0, ...to); f.addColorStop(0, "#0000"); f.addColorStop(0.035, "#000"); f.addColorStop(0.965, "#000"); f.addColorStop(1, "#0000"); g.fillStyle = f; g.fillRect(0, 0, SIZE, SIZE); }
+  g.globalCompositeOperation = "source-over";
+  model.traverse((o) => o.isMesh && o.geometry.dispose()); sun.shadow.dispose?.();
+  return out.toDataURL("image/webp", 0.86);
+};
+window.names = Object.keys(MODELS); window.ready = true;
+</script>

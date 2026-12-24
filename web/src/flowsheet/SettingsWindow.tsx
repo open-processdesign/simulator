@@ -10,8 +10,9 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import type { SettingsTab, SettingsTarget } from "@/state/SelectionProvider";
 import { UnitSymbol, symbolKey } from "./icons";
+import { pictureOf } from "./pictures";
 import { StreamInputs, StreamResults, UnitInputs, UnitIssues, UnitSpecific, hasSpecific } from "./SidePanel";
-import { SymbolChoice } from "./SymbolPicker";
+import { SymbolChoice, currentSubtype } from "./SymbolPicker";
 
 const WIDTH = 460;
 
@@ -50,6 +51,7 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
     : [...(isFeed ? ["inputs" as const] : []), "results"];
   const wanted = target.tab ?? (unit && hasSpecific(unit.type) ? "specific" : tabs[0]);
   const tab = tabs.includes(wanted) ? wanted : tabs[0];
+  const picture = unit && pictureOf(unit.type, currentSubtype(unit, doc.layout?.[unit.id]?.symbol));
   const none = <p className="text-sm text-muted">{stale ? t("results.stale") : t("dock.empty")}</p>;
 
   const drag = (e: PointerEvent<HTMLElement>) => {
@@ -72,9 +74,10 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
       className={cn("nokey settings-window fixed z-40 flex flex-col overflow-hidden bg-surface-muted text-text outline-none",
         !phone && "max-h-[72vh] rounded-md border border-border-strong shadow-[var(--opd-shadow)]")}>
       <header onPointerDown={phone ? undefined : drag} className="flex shrink-0 cursor-move touch-none select-none items-center gap-3 bg-chrome px-3 py-2 text-chrome-text">
-        {unit && <span className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-surface p-0.5 text-text">
-          <UnitSymbol type={symbolKey(unit, unitValues ?? undefined, doc.layout?.[unit.id]?.symbol)} color={doc.layout?.[unit.id]?.color} className="size-full" />
-        </span>}
+        {unit && <button type="button" aria-label={t("symbols.title")} title={t("symbols.title")} onClick={() => onTab("drawing")}
+          className="flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-sm bg-surface p-0.5 text-text">
+          {picture ? <img src={picture} alt="" className="size-full object-contain" /> : <UnitSymbol type={symbolKey(unit, unitValues ?? undefined, doc.layout?.[unit.id]?.symbol)} color={doc.layout?.[unit.id]?.color} className="size-full" />}
+        </button>}
         <div className="min-w-0 flex-1">
           <h2 className="num text-base font-semibold leading-5">{item.id}</h2>
           <p className="truncate text-xs text-chrome-muted">

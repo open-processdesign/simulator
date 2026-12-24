@@ -787,3 +787,5 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A `calculation` case can hold `runs`, so that one salt at several molalities is one case.
 - CaCl2 (Staples and Nuttall, 1977) was left out: the text of its table could not be read without doubt. It would test a 2:1 salt.
 - The tables and the Pitzer parameters partly rest on the same measurements, so this checks the model and its parameters, not the measurements.
+
+**D247 · 2026-12-24 · Equipment pictures from own 3D models (T168).** Every equipment subtype has a picture, drawn beforehand with three.js from models in `tools/equipment-pictures`. The app ships only the pictures (87 WebP files, 1.4 MB), so no 3D library is loaded and phones stay fast. They appear in the settings, not on the flowsheet, where the plain symbols stay readable at small sizes and keep the user's colours. — accepted (maintainer's request; look open to correction)

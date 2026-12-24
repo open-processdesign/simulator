@@ -31,6 +31,8 @@ Phases: vapour, liquid, mixed, solid — see tokens. Status is never colour-only
 
 ## Equipment symbols (T167)
 Own SVG drawings: geometry in `web/src/flowsheet/equipment.tsx`, styles and colours in `icons.tsx`. Nothing is copied or traced from another product.
+
+Pictures of the real equipment (`web/src/flowsheet/pictures`) come from our own 3D models in `tools/equipment-pictures`, in the family colours. Do not edit them by hand; change the model and draw it again.
 - Box 64 wide and 64 high; contact columns 96 and distillation columns 112 high.
 - Every unit type has several equipment subtypes. Each must be recognisable by its shape or internals, not by its label.
 - Soft-black outline of 2 (accent when selected), internals 1.35 and fully opaque. Lines grow up to 1.7 times when the flowsheet is zoomed out.

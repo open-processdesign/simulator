@@ -991,6 +991,12 @@ The engine answers with ids of checks and findings (`assistant.py`); the texts a
 
 **D413 (24 Dec 2026, Claude) — Only tray equations and packing data that a reader can open (T389 to T391, T393).** Coefficients known only from a book or a paywalled paper stay out, also where that leaves a gap (valve and bubble-cap flooding, weep rate). An equation whose open copy is hard to read is used only if it reproduces a worked number of that source. Packing records keep missing dimensions empty instead of estimating them.
 
+**D414 (24 Dec 2026, Claude) — Two liquids on a stage as an option (T1290).** The general column can split the liquid of every stage. Both liquids leave together, so the unknowns stay the same: the split liquid gets one effective fugacity coefficient, ln φ_i = ln(x'_i φ'_i / x_i), and its enthalpy is the sum of both.
+
+- The default stays one liquid with a warning, because a second liquid changes the results of saved files and costs time.
+- The derivatives of both liquids are combined exactly. A stage that was stable and has hardly changed is not tested again until the column has converged; then every stage is tested once more.
+- The liquids are not separated on the stages. A decanter is a unit of its own.
+
 **D412 (24 Dec 2026, Claude) — Rate-based columns count real trays or slices of packing.** `rate_based_column` has the feeds and specifications of `stage_column`, so one form serves both. The interface is in equilibrium, both bulk phases have their own temperature, and the films follow Maxwell and Stefan. Coefficients are found again between Newton solutions.
 - For packing the bulk is the mean of both ends of a slice (error ∝ height²); on a tray the liquid is mixed and the vapour rises in plug flow.
 - AIChE's gas equation takes the liquid rate per average flow *width* (Csjmu lecture notes, "Plate efficiency", with the definition from the manual). The FOSSEE notebook of Treybal divides by the path length; we do not follow it there.

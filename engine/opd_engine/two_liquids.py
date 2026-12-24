@@ -67,16 +67,18 @@ def _refine(ln_phi: LnPhi, z: Any, second: Any) -> Any:
             out[:, k] = (ln_phi(moved) - base) / step
         return (out + np.diag(1 / x) - 1) / total
 
-    n = second
+    n, J, before = second, None, np.inf
     g, share = gap(n)
-    for _ in range(30):
-        if np.abs(g).max() < 1e-11:
+    for _ in range(40):
+        error = np.abs(g).max()
+        if error < 1e-11:
             break
-        J = slopes(n / share, share) + slopes((z - n) / (1 - share), 1 - share)
+        if J is None or error > 0.1 * before:  # the last Jacobian serves again as long as the error falls quickly
+            J = slopes(n / share, share) + slopes((z - n) / (1 - share), 1 - share)
+        before = error
         step = np.linalg.solve(J, -g)
-        t = 1.0
         with np.errstate(divide="ignore"):
-            t = min(t, *(0.9 / np.maximum(np.maximum(-step / n, step / (z - n)), 1e-300)))
+            t = min(1.0, *(0.9 / np.maximum(np.maximum(-step / n, step / (z - n)), 1e-300)))
         n = n + t * step
         g, share = gap(n)
         if np.abs(n / share - (z - n) / (1 - share)).max() < _SAME:

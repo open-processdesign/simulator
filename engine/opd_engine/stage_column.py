@@ -101,6 +101,7 @@ class _Stages:
             self.hf_real[j] += feed.flow * (feed.H + self.formation @ z) / self.F / _H
             self.hf_simple[j] += feed.flow * self.simple(feed.T, sum(feed.vapor) / feed.flow) / self.F / _H
         self.near: list[Any] = [None] * self.N  # the last two liquids of every stage
+        self.stable: list[Any] = [None] * self.N  # composition and temperature at which the stage was last found to have one
         self.blend(1.0)
         self.total = specs.condenser == "total"
         self.first, self.last = int(specs.condenser != "none"), self.N - int(specs.reboiler)  # stages with an energy balance
@@ -114,34 +115,38 @@ class _Stages:
 
     # ---- properties
 
-    def liquids(self, j: int, T: float, x: Any, search: bool) -> tuple[Any, float]:
-        """ln φ and the enthalpy (J/mol) of the liquid x, which may be two. Without `search` it splits only if it did so before."""
-        def at(z: Any) -> Any:
-            return self.th.flasher.liquid.to(T=T, P=float(self.P[j]), zs=[float(a) for a in z])
+    def one(self, liquid: bool, j: int, T: float, flows: Any) -> tuple[Any, float]:
+        """ln φ and the enthalpy flow (W per mol/s of feed) of one phase from the property package."""
+        total = float(flows.sum())
+        model = self.th.flasher.liquid if liquid else self.th.flasher.gas
+        phase = model.to(T=T, P=float(self.P[j]), zs=[float(v) for v in flows / total])
+        return np.array(phase.lnphis()), total * phase.H() + self.formation @ flows
 
-        found = split(lambda z: np.array(at(z).lnphis()), x, self.near[j]) if search or self.near[j] is not None else None
-        if search:
-            self.near[j] = found and found[1:]
-        if found is None:
-            one = at(x)
-            return np.array(one.lnphis()), one.H()
-        share, a, b = found
-        first, second = at(a), at(b)
-        return np.array(first.lnphis()) + np.log(a) - np.log(np.maximum(x, 1e-300)), (1 - share) * first.H() + share * second.H()
+    def two(self, j: int, T: float, flows: Any) -> Any:
+        """The flows of two liquids, or None if the liquid of the stage stays one."""
+        if not self.specs.two_liquids:
+            return None
+        x, P = flows / flows.sum(), float(self.P[j])
+        if self.near[j] is None and self.stable[j] is not None and np.abs(x - self.stable[j][0]).max() < 0.01 and abs(T - self.stable[j][1]) < 1:
+            return None  # close to a stable liquid; `newton` tests again before it ends
+        found = split(lambda z: np.array(self.th.flasher.liquid.to(T=T, P=P, zs=[float(a) for a in z]).lnphis()), x, self.near[j])
+        self.near[j] = found and found[1:]
+        self.stable[j] = None if found else (x, T)
+        return found and (flows.sum() * (1 - found[0]) * found[1], flows.sum() * found[0] * found[2])
 
-    def phase(self, liquid: bool, j: int, T: float, flows: Any, search: bool = True) -> tuple[Any, float]:
-        """ln φ and the enthalpy flow (scaled) of a phase given by its component flows."""
+    def phase(self, liquid: bool, j: int, T: float, flows: Any) -> tuple[Any, float]:
+        """ln φ and the enthalpy flow (scaled) of a phase given by its component flows; a liquid may be two."""
         total = float(flows.sum())
         ln, h = np.log(self.wilson(T, self.P[j])) if liquid else np.zeros(self.c), total * self.simple(T, 0.0 if liquid else 1.0)
-        if self.real and liquid and self.specs.two_liquids:
-            real, H = self.liquids(j, T, flows / total, search)
+        if self.real:
+            pair = self.two(j, T, flows) if liquid else None
+            if pair is None:
+                real, H = self.one(liquid, j, T, flows)
+            else:
+                (real, H), (_, more) = self.one(True, j, T, pair[0]), self.one(True, j, T, pair[1])
+                real, H = real + np.log(pair[0] / pair[0].sum()) - np.log(flows / total), H + more
             ln = (1 - self.real) * ln + self.real * real
-            h = (1 - self.real) * h + self.real * (total * H + self.formation @ flows)
-        elif self.real:
-            model = self.th.flasher.liquid if liquid else self.th.flasher.gas
-            phase = model.to(T=T, P=float(self.P[j]), zs=[float(v) for v in flows / total])
-            ln = (1 - self.real) * ln + self.real * np.array(phase.lnphis())
-            h = (1 - self.real) * h + self.real * (total * phase.H() + self.formation @ flows)
+            h = (1 - self.real) * h + self.real * H
         return ln, h / _H
 
     @staticmethod
@@ -154,19 +159,53 @@ class _Stages:
         self.real = real
         self.hf = real * self.hf_real + (1 - real) * self.hf_simple
 
-    def derived(self, liquid: bool, j: int, T: float, flows: Any) -> tuple[Any, float, Any, Any]:
-        """The same with the derivatives of both by T and by every flow (last axis: T, flows)."""
-        base, h = self.phase(liquid, j, T, flows)
+    def slopes(self, f: Callable[[float, Any], tuple[Any, float]], T: float, flows: Any) -> tuple[Any, float, Any, Any]:
+        """Two values of `f` with their derivatives by T and by every flow (last axis: T, flows)."""
+        base, h = f(T, flows)
         d_ln, d_h = np.empty((self.c, self.c + 1)), np.empty(self.c + 1)
-        up, h_up = self.phase(liquid, j, T + 0.01, flows, False)
+        up, h_up = f(T + 0.01, flows)
         d_ln[:, 0], d_h[0] = (up - base) / 0.01, (h_up - h) / 0.01
         step = 1e-5 * float(flows.sum())
         for k in range(self.c):
             moved = flows.copy()
             moved[k] += step
-            up, h_up = self.phase(liquid, j, T, moved, False)
+            up, h_up = f(T, moved)
             d_ln[:, k + 1], d_h[k + 1] = (up - base) / step, (h_up - h) / step
         return base, h, d_ln, d_h
+
+    def derived(self, liquid: bool, j: int, T: float, flows: Any) -> tuple[Any, float, Any, Any]:
+        """`phase` with its derivatives."""
+        pair = self.two(j, T, flows) if liquid and self.real else None
+        if pair is None:
+            wilson = np.log(self.wilson(T, self.P[j])) if liquid else np.zeros(self.c), np.log(self.wilson(T + 0.01, self.P[j])) if liquid else np.zeros(self.c)
+
+            def value(t: float, n: Any) -> tuple[Any, float]:
+                ln, h = wilson[int(t != T)], n.sum() * self.simple(t, 0.0 if liquid else 1.0)
+                if self.real:
+                    real, H = self.one(liquid, j, t, n)
+                    ln, h = (1 - self.real) * ln + self.real * real, (1 - self.real) * h + self.real * H
+                return ln, h / _H
+
+            return self.slopes(value, T, flows)
+        # Two liquids stay in equilibrium when the stage changes: ln(x φ) is equal in both and their flows add up.
+        (ln, h, A, a), (_, h2, B, b) = (self.slopes(lambda t, n: self.one(True, j, t, n), T, n) for n in pair)
+        A[:, 1:] += np.diag(1 / pair[0]) - 1 / pair[0].sum()
+        B[:, 1:] += np.diag(1 / pair[1]) - 1 / pair[1].sum()
+        first = np.linalg.solve(A[:, 1:] + B[:, 1:], np.column_stack([B[:, 0] - A[:, 0], B[:, 1:]]))  # of the flows of the first liquid
+        second = np.column_stack([np.zeros(self.c), np.eye(self.c)]) - first
+        total, r = flows.sum(), self.real
+        d_ln = A[:, 1:] @ first
+        d_ln[:, 0] += A[:, 0]
+        d_ln[:, 1:] -= np.diag(1 / flows) - 1 / total
+        d_h = a[1:] @ first + b[1:] @ second
+        d_h[0] += a[0] + b[0]
+        ln = ln + np.log(pair[0] / pair[0].sum()) - np.log(flows / total)
+        if r < 1:
+            low = np.log(self.wilson(T, self.P[j]))
+            ln, d_ln = (1 - r) * low + r * ln, r * d_ln
+            d_ln[:, 0] += (1 - r) * (np.log(self.wilson(T + 0.01, self.P[j])) - low) / 0.01
+            d_h = r * d_h + (1 - r) * np.concatenate([[100.0 * total], np.full(self.c, self.simple(T, 0.0))])
+        return ln, (r * (h + h2) + (1 - r) * total * self.simple(T, 0.0)) / _H, d_ln, d_h / _H
 
     def extents(self, j: int, T: float, l: Any) -> Any:  # noqa: E741
         return np.asarray(self.react(j, T, l / l.sum())) / self.F if self.react else np.zeros(0)
@@ -407,11 +446,16 @@ class _Stages:
     def newton(self, X: Any, limit: int = 60) -> tuple[Any, int]:
         is_T, signed = self.kinds(len(X))
         r, scale, J = self.equations(X, True)
-        stuck = 0
+        stuck, fresh = 0, not self.specs.two_liquids
         for iteration in range(1, limit + 1):
             error = float(np.abs(r / scale).max())
-            if error < _TOLERANCE:
+            if error < _TOLERANCE and fresh:
                 return X, iteration
+            if error < _TOLERANCE:  # the test for a second liquid was skipped where the liquid had changed little
+                self.stable, fresh = [None] * self.N, True
+                r, scale, J = self.equations(X, True)
+                if float(np.abs(r / scale).max()) < _TOLERANCE:
+                    return X, iteration
             size = 1 / np.maximum(np.abs(J).max(axis=1), 1e-300)
             step = self.solve(J * size[:, None], -r * size)
             if not np.all(np.isfinite(step)):
@@ -544,9 +588,6 @@ def solve_stages(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, 
     extents = np.array([column.extents(j, T[j], l[j]) for j in range(N)]) * column.F
     second = None
     if specs.two_liquids:
-        second = np.zeros(N)
-        for j in range(N):
-            x = l[j] / l[j].sum()
-            found = split(lambda z: np.array(th.flasher.liquid.to(T=float(T[j]), P=float(P[j]), zs=[float(a) for a in z]).lnphis()), x)  # noqa: B023
-            second[j] = min(found[0], 1 - found[0]) if found else 0.0
+        pairs = [column.two(j, float(T[j]), l[j]) for j in range(N)]
+        second = np.array([min(a.sum(), b.sum()) / (a.sum() + b.sum()) if pair else 0.0 for pair in pairs for a, b in [pair or (0, 0)]])
     return Profile(T, np.asarray(P, float), l * column.F, v * column.F, HL, HV, distillate, extents, used, second=second), X

@@ -26,6 +26,7 @@ export function ProfileCharts({ unitId, profile, doc }: { unitId: string; profil
     return values ? [{ id: phase, name: t(`unit_models.temperature_${phase}`), color: `var(--opd-series-${k + 2})`, values: values.map((v) => units.toDisplay("temperature", v)) }] : [];
   });
   const ofLiquid = others.length ? t("unit_models.temperature_liquid") : t("flowsheet.specs.temperature");
+  const second = profile.series.second_liquid?.values;
   const comps = doc.components
     .map((c, k) => ({ id: c.id, name: c.name, color: `var(--opd-series-${(k % 8) + 1})`, values: profile.series[`x_${c.id}`]?.values }))
     .filter((c): c is { id: string; name: string; color: string; values: number[] } => !!c.values)
@@ -53,6 +54,7 @@ export function ProfileCharts({ unitId, profile, doc }: { unitId: string; profil
                 {others.map((o) => <th key={o.id} className="px-2 py-1 text-right font-medium">T {o.name}</th>)}
                 {isStage && <th className="px-2 py-1 text-right font-medium">L [{units.unit("molar_flow")}]</th>}
                 {isStage && <th className="px-2 py-1 text-right font-medium">V [{units.unit("molar_flow")}]</th>}
+                {second && <th className="px-2 py-1 text-right font-medium">{t("unit_models.second_liquid")}</th>}
                 {comps.map((c) => <th key={c.id} className="px-2 py-1 text-right font-medium">x {c.name}</th>)}
               </tr>
             </thead>
@@ -64,6 +66,7 @@ export function ProfileCharts({ unitId, profile, doc }: { unitId: string; profil
                   {others.map((o) => <td key={o.id} className="num px-2 py-0.5 text-right">{formatNumber(o.values[j], lang, 2)}</td>)}
                   {isStage && <td className="num px-2 py-0.5 text-right">{formatNumber(units.toDisplay("molar_flow", profile.series.liquid_flow?.values[j] ?? 0), lang, 3)}</td>}
                   {isStage && <td className="num px-2 py-0.5 text-right">{formatNumber(units.toDisplay("molar_flow", profile.series.vapor_flow?.values[j] ?? 0), lang, 3)}</td>}
+                  {second && <td className="num px-2 py-0.5 text-right">{formatNumber(second[j], lang, 4)}</td>}
                   {comps.map((c) => <td key={c.id} className="num px-2 py-0.5 text-right">{formatNumber(c.values[j], lang, 4)}</td>)}
                 </tr>
               ))}

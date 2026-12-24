@@ -372,7 +372,7 @@ class Tank(Unit):
         self.heat_in = Q + self.heat.stored(slopes)
         out = sum(left.values())
         d = np.empty(self.size)
-        d[:nc] = flow.n - out * view.out["out"].z
+        d[:nc] = flow.n - out * y[:nc] / N  # see Line.rest
         if self.react.laws:
             d[:nc] += self.made(view)
         d[nc], d[nc + 1:self.k] = flow.H - out * l.h + Q, slopes
@@ -503,12 +503,13 @@ class Line(Unit):
         d = np.empty((self.cells, self.width))
         for k, (s, (N, p)) in enumerate(zip(sources, parts)):
             Q = float(heats[k]) if heats is not None else self.heat(k, s.T, given)
-            d[k, :nc] = F - out[k] * s.z
+            leaves = out[k] * rows[k, :nc] / N  # as counted, also a trace just below 0: cutting it off here would put a bend in the equations
+            d[k, :nc] = F - leaves
             if self.react.laws:
                 d[k, :nc] += self.react.made(s.T, s.P, s.z, p.v, each)
             d[k, nc] = H + Q - out[k] * p.h
             d[k, -1] = (N * p.h + self.metal / self.cells * s.T - rows[k, nc]) / self.E[k]
-            F, H = out[k] * s.z, out[k] * p.h
+            F, H = leaves, out[k] * p.h
         return d.ravel()
 
     def made(self, view: View) -> np.ndarray:

@@ -2176,8 +2176,15 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - blocked: T995, T998, T1003, T1004 wait for an independent expert, like T492, T495, T500, T501.
 - the share of this session (T396 to T406, T471 to T501, T534 and their tests) is complete except for the blocked tasks.
 
+## 2026-12-24 · T1262, T1263 · Claude (Duet, third session)
+- done: water and steam of IF97 in the line, pump, network, economic diameter, tank and relief tools; every line result shows the roughness it used, new pipes and headers are placed with 0.046 mm (D613). Results of saved files do not change.
+- changed: a vapour that is still dry in the throat of a relief nozzle takes the discharge coefficient 0.975 of a gas; before, wetness behind the throat was enough for 0.85.
+- open: relief lines refuse steam that would be wet behind the device.
+- done: T769, T808, T848 and T849 closed with the measurements of T529 to T532 (25 of 29 cases linked, the others have a reason).
+- blocked: T796 waits for T421 (condensation and two-phase friction between plates). It is the only open row of T734 to T849.
+
 ## 2026-12-24 · T850 to T863 (tests of process control) · Claude (Duet)
 - done: all 126 cases linked; `test_val_control.py` compares loops with the inverse Laplace transform and with published settings, margins and integrated errors.
 - found and fixed (D507): controller moves entered the vessels as a slope, unlimited margins for very slow processes, coarse steps of the PID loop, rounded sensor dead times, meaningless overshoot of a value that returns.
-- also: results show "Orifice area" without the hint for an empty field, and the table of standard orifices shows the areas.
+- also: results show "Orifice area" without the hint for an empty field.
 - checked on the site: relief orifice, relief valve with lines, bursting disc and letting down a vessel give the numbers of the engine here.

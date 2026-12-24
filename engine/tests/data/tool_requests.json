@@ -391,7 +391,8 @@
    "steady_outlet_pressure",
    "start_inventory",
    "end_inventory",
-   "volume_error"
+   "volume_error",
+   "roughness"
   ],
   "sides": [],
   "columns": [
@@ -787,7 +788,8 @@
    "built_up_share",
    "outlet_velocity",
    "outlet_mach",
-   "outlet_temperature"
+   "outlet_temperature",
+   "roughness"
   ],
   "sides": [],
   "columns": []
@@ -821,7 +823,8 @@
    "relieving_pressure",
    "marked_limit",
    "burst_low",
-   "burst_high"
+   "burst_high",
+   "roughness"
   ],
   "sides": [],
   "columns": [
@@ -897,7 +900,8 @@
    "highest_mach",
    "tip_mach",
    "mixed_molar_mass",
-   "mixed_temperature"
+   "mixed_temperature",
+   "roughness"
   ],
   "sides": [],
   "columns": []

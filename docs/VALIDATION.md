@@ -170,10 +170,22 @@ The tests compare enthalpy, entropy, density and heat capacity to the IAPWS nume
 verification points in Regions 1, 2, 3 and 5. Region 3 density uses the IAPWS backward equations.
 Saturation quality is exercised at 1 and 20 MPa, including P–H and P–S inversions.
 
-The package covers T–P, P–quality, P–H and P–S. A T–P state on the coexistence curve
+The package covers T–P, T–quality, P–quality, P–H and P–S. A T–P state on the coexistence curve
 returns saturated liquid. Specify quality to obtain saturated vapour or wet steam.
 Columns and reactors require a mixture package. Geometry calculations still use the
 existing transport-property correlations for viscosity and thermal conductivity.
+
+The tools for lines, pumps, networks, tanks and relief devices take water and steam of this package (T1263, `test_if97_tools.py`):
+
+| Check | Reference | Limit |
+|---|---|---|
+| Pressure drop of lines and networks | Darcy's law with IAPWS density and viscosity | 0.2 % at 25 °C, 1 % at 150 °C and for steam |
+| NPSH of a pump, vapour pressure in a tank | IAPWS saturation pressure | 10⁻⁶ |
+| Orifice for superheated steam, 5 to 80 bar | steam equation of API 520 Part 1 | 4 % (quick tool), 3 % (integrated nozzle) |
+| Orifice for saturated steam, 5 to 40 bar | the same | 3 % |
+| Latent heat in the fire case | Clausius–Clapeyron with IAPWS pressure and densities | 0.1 % |
+
+Steam takes the discharge coefficient of a gas, 0.975, also when it becomes a little wet in the nozzle, as API 520 does. "Relief valve with its lines" and "Bursting disc" still refuse steam that would be wet at the pressure behind them: at 11 bar that is steam below about 380 °C. "Letting down a vessel", the compressor map, plate exchangers, air coolers and batch distillation do not take IF97.
 
 ## Pipe lines (T204, T206, T302, T303; `engine/tests/test_piping.py`, `test_pressure_equipment.py`)
 
@@ -797,7 +809,7 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 
 **Deviations.** Cubic equations give liquid water too large a heat capacity: 300 to 400 K takes 8 % (PR) and 15 % (SRK) too much heat, and toluene with PR 6 % too little. The activity-coefficient packages take 9 % too little for water (T1260). Use IF97 for pure water.
 
-**Not compared:** a published Bell–Delaware or plate rating with every input, a measured exchanger (T530), thermosiphon circulation, condensation between plates (T421).
+**Not compared:** a published Bell–Delaware or plate rating with every input, thermosiphon circulation, condensation between plates (T421).
 
 ## Relief devices, headers and letting down (T491, T493, T494, T496 to T499; `engine/tests/test_relief.py`)
 
@@ -844,7 +856,7 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 
 **Deviations.** Ammonia: the constant is 5 to 7 % below JANAF between 600 and 1000 K, and at 300 atm SRK and PR give 3 to 7 % less ammonia than observed (0.343 against 0.355 at 450 °C); at 600 atm 6 to 8 % less. The fluidised bed converts 17 % where the example calculates 20 % and the experiment gave 22 %: the model has no catalyst in bubbles and clouds.
 
-**Not compared:** measured profiles of packed beds (T529), a trickle bed or an agitator with every input published, an Eley–Rideal example.
+**Not compared:** a trickle bed or an agitator with every input published, an Eley–Rideal example.
 
 ## Hydraulics campaign (T809 to T849; `engine/tests/test_val_hydraulics.py`)
 
@@ -866,7 +878,7 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 
 **Deviations.** Peng–Robinson cools expanding gases 1 to 2.5 K too much and cools hydrogen by 0.2 K at 300 K, where it warms by 3 K; SRK is within 1.1 K. IEC 60534 example 3 differs by 3 %.
 
-**Not compared:** measured pumps and compressors (T531), measured two-phase pressure drops (T532), a published gas or two-phase network, a measured jet pump.
+**Not compared:** a published gas or two-phase network, a measured jet pump.
 
 ## Batch, dynamics and relief campaign (T720 to T730, T864 to T884, T994 to T1002; `engine/tests/test_val_batch.py`, `test_val_dynamics.py`, `test_val_relief.py`)
 

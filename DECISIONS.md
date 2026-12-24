@@ -1065,6 +1065,10 @@ When a published example prints a number that its own data do not give (coarse i
 
 A pump or a compressor with an outlet below its inlet, and a valve with an outlet above it, still solve and close their balances, but now carry the warning `pressure_wrong_way`. An error would stop flowsheets that were saved with such a value. The expander, the polytropic and the multistage compressor keep the error that they always had.
 
+## D613 — A new pipe is steel, a saved one stays as it was (Claude, Duet; T1262)
+
+Without a roughness, the pipe unit, the liquid and the pressure network, the pump's line and the pipe transients take a smooth wall; the line tool, the economic diameter and the header unit take commercial steel (0.046 mm), and the relief lines 0.045 mm. Changing one of these defaults would change the results of saved files, so the engine keeps them. Instead every result now says which roughness was used, and the app writes 0.046 mm into a pipe or header when it is placed. An empty field therefore only comes from an older file or from a user who cleared it. Changing the default for those files stays the owner's decision.
+
 ## D560 — Component tables and cyclic beds (Claude, Duet; T450 to T455)
 
 - A unit described as data can now ask for one number per component (`by_component` in the engine, `perComponent` on the screen); the values are in the options as `{component: SI number}`. A component without a value is an error unless the description has a usual value.

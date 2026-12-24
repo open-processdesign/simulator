@@ -30,8 +30,6 @@ def _stream(doc: dict[str, Any], request: dict[str, Any]) -> tuple[Medium, dict[
     state = ((doc.get("results") or {}).get("streams") or {}).get(request.get("stream"))
     if not state or not state.get("mole_fractions") or "mass_flow" not in state:
         raise Problem("solve_first")
-    if (doc.get("thermo") or {}).get("package") == "IAPWS97":
-        raise Problem("unsupported_thermo", package="IAPWS97", engine="reference")
     th = thermo_of(doc)
     return Medium(th, mole_fractions(th, state)), state
 
@@ -72,7 +70,9 @@ def relief_flow(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     t = nozzle(m, start, behind)
     flashing = 0 < start.x < 1 or t.point.x not in (0.0, 1.0) or min(t.qualities) != max(t.qualities)
     boils_after = start.x == 0 and flashing and t.point.P < start.P and t.point.x < 1e-3
-    usual = 0.975 if start.x == 1 and not flashing else 0.65 if start.x == 0 and (not flashing or boils_after) else 0.85
+    # What happens behind the throat does not count for a vapour; API 520 takes saturated and superheated steam as a gas.
+    dry = start.x == 1 and (not flashing or t.point.x == 1.0 or m.th.package == "IAPWS97")
+    usual = 0.975 if dry else 0.65 if start.x == 0 and (not flashing or boils_after) else 0.85
     Kd = number(request, "discharge_coefficient", usual, high=1.0) * (0.9 if request.get("combination") else 1.0)
     area = flow / (Kd * t.flux)
     count = math.ceil(area / API526_A[-1])
@@ -193,7 +193,7 @@ def relief_rating(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any
     return answer({"capacity": q(w, "kg/s"), "capacity_free": q(free, "kg/s"), "load_share": q(needed / w, "1"), "relief_load": q(needed, "kg/s"), "orifice_area": q(A, "m2"),
                    "relieving_pressure": q(P0, "Pa"), "inlet_loss": q(loss, "Pa"), "inlet_loss_share": q(loss / gauge, "1"),
                    "outlet_pressure": q(back, "Pa"), "built_up": q(built, "Pa"), "built_up_share": q(built / gauge, "1"),
-                   "outlet_velocity": q(G * exit_.v, "m/s"), "outlet_mach": q(mach, "1"), "outlet_temperature": q(exit_.T, "K")}, issues)
+                   "outlet_velocity": q(G * exit_.v, "m/s"), "outlet_mach": q(mach, "1"), "outlet_temperature": q(exit_.T, "K"), "roughness": q(rough, "m")}, issues)
 
 
 # ---- T498
@@ -257,7 +257,7 @@ def rupture_disk(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]
     spread = 2 * PSI if marked <= 40 * PSI else 0.05 * marked
     sizes = [D0 * f for f in (0.5, 0.65, 0.8, 1.0, 1.25, 1.5, 2.0)]
     values = {"capacity": q(capacity, "kg/s"), "load_share": q(needed / capacity, "1"), "relief_load": q(needed, "kg/s"), "coefficient_capacity": q(by_coefficient(D0), "kg/s"), "resistance_capacity": q(by_resistance(D0), "kg/s"),
-              "relieving_pressure": q(P0, "Pa"), "burst_low": q(ATM + marked - spread, "Pa"), "burst_high": q(ATM + marked + spread, "Pa"), "marked_limit": q(ATM + limit * design, "Pa")}
+              "relieving_pressure": q(P0, "Pa"), "burst_low": q(ATM + marked - spread, "Pa"), "burst_high": q(ATM + marked + spread, "Pa"), "marked_limit": q(ATM + limit * design, "Pa"), "roughness": q(rough, "m")}
     if least_D:
         values["least_diameter"] = q(least_D, "m")
     return answer(values, issues, columns={"bore": {"unit": "m", "values": sizes}, "by_coefficient": {"unit": "kg/s", "values": [by_coefficient(D) for D in sizes]},
@@ -388,7 +388,7 @@ def flare_header(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]
             issues.append(warning("header_back_pressure", name=name))
     tip = tree[ends[0]]
     return answer({"total_flow": q(tip["w"], "kg/s"), "mixed_molar_mass": q(tip["M"], "kg/mol"), "mixed_temperature": q(tip["T0"], "K"), "highest_pressure": q(max(p["P1"] for p in tree.values()), "Pa"),
-                   "highest_mach": q(max(r[5] for r in rows), "1"), "tip_mach": q(rows[0][5], "1")}, issues,
+                   "highest_mach": q(max(r[5] for r in rows), "1"), "tip_mach": q(rows[0][5], "1"), "roughness": q(rough, "m")}, issues,
                   tables={"header_pipes": {"columns": [{"key": "name", "unit": "name"}, {"key": "mass_flow", "unit": "kg/s"}, {"key": "start_pressure", "unit": "Pa"}, {"key": "end_pressure", "unit": "Pa"},
                                                        {"key": "start_mach", "unit": "1"}, {"key": "end_mach", "unit": "1"}, {"key": "end_velocity", "unit": "m/s"}], "rows": rows},
                           "header_sources": {"columns": [{"key": "name", "unit": "name"}, {"key": "pipe", "unit": "name"}, {"key": "mass_flow", "unit": "kg/s"}, {"key": "device_back_pressure", "unit": "Pa"},

@@ -308,14 +308,14 @@ def pressure_network(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, 
                 raise Problem("network_choked", line=labels[i])
             if fast > 0.3:
                 issues.append(warning("network_fast_gas", line=labels[i], share=round(100 * fast)))
-        pipe_table.append([labels[i], names[a], names[b], m, max(speed, key=abs), P[a] - P[b]])
+        pipe_table.append([labels[i], names[a], names[b], m, max(speed, key=abs), P[a] - P[b], line.eps])
     imbalance = max((abs(net[k]) for k in free), default=0.0)
     node_table = [[names[k], P[k], z[k], (net[k] if k in fixed else outflow[k]), fluid.density(P[k])] for k in range(len(nodes))]
     supply = sum(max(-(net[k] if k in fixed else outflow[k]), 0.0) for k in range(len(nodes)))
     return answer(
         {"supply": q(supply, "kg/s"), "lowest_pressure": q(min(P), "Pa"), "highest_velocity": q(max((abs(r[4]) for r in pipe_table), default=0.0), "m/s"), "mass_imbalance": q(imbalance, "kg/s"),
          "temperature": q(T, "K"), "iterations": q(iteration, "1")}, issues, None,
-        {"pipe_flows": {"columns": [{"key": "line", "unit": "name"}, {"key": "from", "unit": "name"}, {"key": "to", "unit": "name"}, {"key": "mass_flow", "unit": "kg/s"}, {"key": "velocity", "unit": "m/s"}, {"key": "pressure_drop", "unit": "Pa"}], "rows": pipe_table},
+        {"pipe_flows": {"columns": [{"key": "line", "unit": "name"}, {"key": "from", "unit": "name"}, {"key": "to", "unit": "name"}, {"key": "mass_flow", "unit": "kg/s"}, {"key": "velocity", "unit": "m/s"}, {"key": "pressure_drop", "unit": "Pa"}, {"key": "roughness", "unit": "m"}], "rows": pipe_table},
          **({"pump_points": {"columns": [{"key": "line", "unit": "name"}, {"key": "from", "unit": "name"}, {"key": "to", "unit": "name"}, {"key": "mass_flow", "unit": "kg/s"}, {"key": "volume_flow", "unit": "m3/s"}, {"key": "head", "unit": "m"}, {"key": "pressure_rise", "unit": "Pa"}], "rows": pump_table}} if pump_table else {}),
          "node_pressures": {"columns": [{"key": "node", "unit": "name"}, {"key": "pressure", "unit": "Pa"}, {"key": "elevation", "unit": "m"}, {"key": "outflow", "unit": "kg/s"}, {"key": "density", "unit": "kg/m3"}], "rows": node_table}},
         phase=fluid.kind)

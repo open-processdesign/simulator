@@ -3,6 +3,7 @@
  * conventions (DECISIONS.md D013); the engine remains the judge of what is complete.
  */
 import { MODEL_SPEC_UNITS, MODEL_UNITS } from "./models";
+import { STEEL_ROUGHNESS } from "./models/types";
 
 export type Category = "io" | "mixing" | "separation" | "heat" | "pressure" | "reaction" | "solids";
 
@@ -21,6 +22,8 @@ export interface UnitDef {
   outlets: string[];
   groups: SpecGroup[];
   available: boolean; // supported by the demo engine
+  /** Values a newly placed unit starts with, in SI units. A file without them keeps the default of the engine. */
+  start?: Record<string, number>;
 }
 
 const PRESSURE_REQUIRED: SpecGroup = { key: "outlet_pressure", options: ["pressure", "pressure_drop"] };
@@ -76,7 +79,8 @@ export const UNITS: UnitDef[] = [
   { type: "pipe", category: "pressure", prefix: "L", inlets: ["in"], outlets: ["out"],
     groups: [{ key: "pipe_length", options: ["pipe_length"] }, { key: "pipe_diameter", options: ["pipe_diameter"] },
       { key: "pipe_roughness", options: ["pipe_roughness"], optional: true },
-      { key: "pipe_elevation", options: ["pipe_elevation"], optional: true }], available: true },
+      { key: "pipe_elevation", options: ["pipe_elevation"], optional: true }], available: true,
+    start: { pipe_roughness: STEEL_ROUGHNESS } }, // left empty, the pipe is smooth
   { type: "conversion_reactor", category: "reaction", prefix: "R", inlets: ["in"], outlets: ["out"],
     groups: [{ key: "reactor_thermal", options: ["temperature", "duty"] }, PRESSURE_OPTIONAL], available: true },
   { type: "shortcut_column", category: "separation", prefix: "T", inlets: ["in"], outlets: ["distillate", "bottoms"],

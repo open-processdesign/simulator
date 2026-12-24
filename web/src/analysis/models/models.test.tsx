@@ -95,6 +95,25 @@ it("sizes a double-pipe exchanger from typed streams and from the solved flowshe
   expect(calculate.mock.calls[1][2]).not.toHaveProperty("hot");
 });
 
+it("shows the areas of the standard orifices with their digits (T1264)", async () => {
+  const sizes = { columns: [{ key: "letter", unit: "name" }, { key: "count", unit: "1" }, { key: "orifice_area", unit: "m2" }, { key: "capacity", unit: "kg/s" }], rows: [["L", 1, 0.00184064, 2.712]] };
+  const result: AnalysisResult = { ok: true, issues: [], values: { area: q(0.0013574, "m2") }, tables: { sizes } };
+  const doc = structuredClone(EXAMPLES[0].doc);
+  const stream = { T: q(523.15, "K"), P: q(1e6, "Pa"), molar_flow: q(111, "mol/s"), vapor_fraction: q(1) };
+  const results = { converged: true, streams: Object.fromEntries(doc.streams.map((s) => [s.id, stream])), units: {} };
+  const simulate = async () => ({ ms: 1, result: { converged: true, issues: [], document: { ...doc, results } } });
+  renderWithApp(<><RunButton /><AnalysisPage /></>, doc, (): EngineClient => ({ ...fakeEngine(), simulate, calculate: async () => result }) as never);
+  fireEvent.click(screen.getByRole("button", { name: "Relief orifice for any fluid" }));
+  const run = screen.getByRole("button", { name: "Run" });
+  await waitFor(() => expect(run).toBeEnabled());
+  fireEvent.click(run);
+  const button = screen.getByRole("button", { name: "Calculate" });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  const table = await screen.findByRole("region", { name: "Standard orifices around the needed area" });
+  expect(within(table).getAllByRole("cell").map((c) => c.textContent)).toEqual(["L", "1", "0.001841", "2.7120"]);
+});
+
 it("gives an exchanger of the flowsheet a geometry of another type (T418, T422, T423)", () => {
   const Probe = () => <output data-testid="geometry">{JSON.stringify(useFlowsheet().doc.units[0].options?.geometry ?? null)}</output>;
   const doc = { ...structuredClone(EXAMPLES[0].doc), units: [{ id: "E-1", type: "heat_exchanger", specs: {} }], streams: [] };

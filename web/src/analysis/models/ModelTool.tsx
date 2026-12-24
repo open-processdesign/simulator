@@ -20,6 +20,10 @@ import type { Field, Figure, Form, ModelDef } from "./types";
 const KIND: Record<string, string> = { K: "temperature", Pa: "pressure", W: "power", m: "length", m2: "area", m3: "volume", s: "time", kg: "mass", "1": "number", "kg/s": "mass_flow",
   "mol/s": "molar_flow", "m3/s": "volumetric_flow", "m/s": "velocity", "kg/m3": "density", "W/m2/K": "htc", "J/kg": "specific_energy", "W/m2": "heat_flux", "kg/m2/s": "mass_flux", J: "energy", USD: "money", "Pa*s": "viscosity", mol: "amount", "mol/m3": "molar_density", "kg/mol": "molar_mass" };
 
+/** Display kind and decimals of the columns whose SI unit alone does not say them. */
+const COLUMN: Record<string, [kind: string, digits?: number]> = { orifice_area: ["orifice_area"], count: ["number", 0] };
+const columnOf = (c: { key: string; unit: string }) => COLUMN[c.key] ?? [KIND[c.unit] ?? "number"];
+
 /** A constant of any size: scientific notation when it is very large or very small. */
 const free = (v: number, language?: string) =>
   v.toLocaleString(language, v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3) ? { notation: "scientific", maximumFractionDigits: 3 } : { maximumSignificantDigits: 5 });
@@ -138,8 +142,13 @@ function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
       })}
       {Object.entries(result.tables ?? {}).map(([name, table]) => (
         <Card key={name} title={label(name)}>
+<<<<<<< HEAD
           <Grid headers={table.columns.map((c) => c.label ?? axis(c.key, kindOf(c)))}
             rows={table.rows.map((row, k) => ({ key: String(k), cells: row.map((v, j) => (typeof v === "string" ? table.columns[j].unit === "name" ? v : t([`analysis.${def.tool}.${v}`, `quantities.${v}`], { defaultValue: v }) : v === null ? "–" : table.columns[j].unit === "free" ? free(v, i18n.resolvedLanguage) : show(kindOf(table.columns[j]), v))) }))} />
+=======
+          <Grid headers={table.columns.map((c) => c.label ?? axis(c.key, columnOf(c)[0]))}
+            rows={table.rows.map((row, k) => ({ key: String(k), cells: row.map((v, j) => (typeof v === "string" ? table.columns[j].unit === "name" ? v : t([`analysis.${def.tool}.${v}`, `quantities.${v}`], { defaultValue: v }) : v === null ? "–" : table.columns[j].unit === "free" ? free(v, i18n.resolvedLanguage) : show(columnOf(table.columns[j])[0], v, columnOf(table.columns[j])[1]))) }))} />
+>>>>>>> origin/main
         </Card>
       ))}
       <p className="text-xs text-subtle">{t(`analysis.${def.tool}.note`)}</p>

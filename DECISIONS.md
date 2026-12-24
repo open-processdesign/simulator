@@ -472,7 +472,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Water targets now also take fixed sources, fixed sinks and a regeneration. Both modules reproduce the first example of Wang and Smith (90 t/h against 112.5 t/h, pinch 100 ppm).
 - Fresh water dirtier than an inlet limit has no reuse target now, where the old module gave one with a warning. The screen says so before the calculation.
 - Green metrics gain the reaction mass efficiency, the carbon efficiency and the fates aqueous waste and left out.
-- Lost: counting only one component of a product stream as product. An outlet counts whole, impurities included.
+- Counting only one component of a product stream as product is carried over from `green.py`: the rest of the stream is then waste.
 
 — Claude, 24 Dec 2026
 

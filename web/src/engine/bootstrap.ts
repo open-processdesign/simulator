@@ -261,7 +261,7 @@ export interface AnalysisResult {
   /** Exergy of the streams and balance of every unit (T251, T252); rates in W. */
   exergy?: ExergyResult;
   /** Green chemistry metrics (T259): the streams at the boundary in kg/s; ratios are fractions. */
-  boundary?: { feeds: { unit: string; stream: string; mass_flow: number }[]; outlets: { unit: string; stream: string; fate: GreenFate; mass_flow: number }[] };
+  boundary?: { feeds: { unit: string; stream: string; mass_flow: number }[]; outlets: { unit: string; stream: string; fate: GreenFate; mass_flow: number; impurities?: number }[] };
   reactions?: { unit?: string; reaction?: number; desired_product: string; atom_economy: number }[];
   e_factor_with_water?: number;
   e_factor_without_water?: number;

@@ -102,6 +102,21 @@ def test_no_solved_boundary():
     assert not r["ok"] and r["issues"][0]["code"] == "utilities_need_results"
 
 
+def test_product_component_makes_the_rest_of_the_product_stream_waste():
+    fates = {"P": "waste", "W": "product", "A": "water"}
+    r = green_metrics(plant(), {"outlets": fates, "product_components": ["methanol"]})
+    # W carries 32 g/s of methanol and 4.5 g/s of water; the waste is 46 (DME) + 13.5 + 4.5 g/s.
+    assert r["product_mass"] == pytest.approx(.032, rel=.002)
+    assert r["e_factor_with_water"] == pytest.approx(64/32, rel=.002)
+    assert r["e_factor_without_water"] == pytest.approx(46/32, rel=.002)
+    assert r["pmi"] == pytest.approx(1 + r["e_factor_with_water"], abs=1e-7)
+    assert r["carbon_efficiency"] == pytest.approx(1/3, rel=1e-6)
+    row = next(o for o in r["boundary"]["outlets"] if o["unit"] == "W")
+    assert row["impurities"] == pytest.approx(.0045, rel=.002)
+    for wrong in ([], ["ethanol"], "methanol"):
+        assert not green_metrics(plant(), {"outlets": fates, "product_components": wrong})["ok"]
+
+
 def test_runtime_entry_answers_in_json():
     from opd_engine.runtime import green_metrics_json
 

@@ -25,9 +25,10 @@ it("sends the fate of every outlet and the desired product and shows the metrics
   expect(button).toBeDisabled();
   fireEvent.change(screen.getByRole("combobox", { name: /^PROD-2/ }), { target: { value: "product" } });
   fireEvent.change(screen.getByRole("combobox", { name: "Desired product of the reactions" }), { target: { value: "benzene" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Product component" }), { target: { value: "benzene" } });
   await waitFor(() => expect(button).toBeEnabled());
   fireEvent.click(button);
   expect(await screen.findByRole("region", { name: "Atom economy of the reactions" })).toHaveTextContent("benzene");
   expect(screen.getByText("E-factor with water")).toBeInTheDocument();
-  expect(calculate.mock.calls[0][2]).toEqual({ outlets: Object.fromEntries(doc.units.filter((u) => u.type === "product").map((u) => [u.id, u.id === "PROD-2" ? "product" : "waste"])), desired_product: "benzene" });
+  expect(calculate.mock.calls[0][2]).toEqual({ outlets: Object.fromEntries(doc.units.filter((u) => u.type === "product").map((u) => [u.id, u.id === "PROD-2" ? "product" : "waste"])), product_components: ["benzene"], desired_product: "benzene" });
 });

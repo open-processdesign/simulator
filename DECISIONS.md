@@ -790,6 +790,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The time axis shows the whole duration from the start. Tables, measures and the CSV export wait for the final answer.
 - There is no stop button: the worker cannot take a message while Python runs, and shared memory would need cross-origin isolation headers that GitHub Pages does not send.
 
+**D194 · 2026-12-24 · Material property and immersion references (T306, T266).** Preserve the published grades and specimen conditions. Use piecewise linear interpolation within the selected temperature points. Treat single-point properties as available at that temperature only. Report corrosion as average measured mass loss per exposed area and time, with the recorded salt concentration, temperature and duration.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D195 · 2026-12-24 · EPA purchase cost basis (T307).** Use the printed EPA purchased FOB equipment equations with their own size variable, unit, price basis and size limits (2002 for Venturis, second quarter of 1993 for hoods, elbows and dampers). Material factors give a cost range. Different-date estimates require paired caller-supplied values of one index, and the catalogue identifies the design pressure as unspecified.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D246 · 2026-12-24 · Electrolyte benchmarks (T315C, first part).** Mean activity and osmotic coefficients of NaCl, KCl and HCl at 25 °C against the evaluated tables of Hamer and Wu (1972), at 0.1 to 6 mol/kg.
 - The tables are published by NIST and free to read; the values were taken from there. The tolerance is 1 %, and the largest deviation is 0.55 % (NaCl at 6 mol/kg).
 - A `calculation` case can hold `runs`, so that one salt at several molalities is one case.

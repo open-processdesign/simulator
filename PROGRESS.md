@@ -1719,6 +1719,18 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - checked: each tool in Chromium with the real engine; `thermoTools.test.tsx`.
 - next: screens for safety data sheets, GHS and compatibility (T261–T263); their records need a place in the flowsheet file.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T306 and T266
+
+- Done: sourced SI material properties, including wider structural steel expansion coverage and Type 316 specific heat, plus measured mass-loss rates for ten iron–chromium specimens in one salt solution (D194). Range warnings preserve successful lookups.
+- Tests: `test_material_properties.py` covers unit conversion, interpolation, limits, provenance, filters and JSON.
+- Next / blockers: complete the elevated-temperature property matrix for carbon steel, 304 and 316, and verify corrosion rates for four more media.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T307
+
+- Done: EPA purchase-cost correlations cover packaged Venturis, hoods, elbows and dampers, with published size limits, equipment-specific SI units, Venturi material cost ranges and caller-supplied escalation indices (D195).
+- Tests: `test_cost_correlations.py` covers cost calculations, units, escalation, range warnings, provenance, filters and JSON.
+- Next / blockers: the source leaves design pressure unspecified for these correlations. Further equipment families and installed-cost correlations remain outside this catalogue.
+
 ## 2026-12-24 — Claude — T261, T262, T263 (interface)
 
 - done: Analysis tools "Safety data sheets", "GHS classes" and "Chemical compatibility" (`ChemicalSafety.tsx`); records in `safety.chemicals` of the file and the schema (D205).

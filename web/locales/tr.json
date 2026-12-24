@@ -389,6 +389,8 @@
     "colors": "Ekipman renkleri",
     "unit_color": "Bu ünitenin rengi",
     "reset": "Standart renk",
+    "picture": "{{name}}: örnek görünüm",
+    "picture_note": "Gerçek ekipmana bir örnek. Boyutlar ve ayrıntılar tesisten tesise değişir.",
     "drawing_only": "Yalnızca çizimi değiştirir, hesabı değiştirmez.",
     "variants_of": "{{unit}}: ekipman türleri",
     "styles": {"bands": "Keskin gölge", "gloss": "Parlak", "flat": "Düz renk"},

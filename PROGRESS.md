@@ -1691,3 +1691,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - To decide: T256 exists twice, as `water.py` (#225) and `water_pinch.py` (#226); keep one.
 - To tidy after the open pull requests are in: `TASKS.md` lists T248, T249 and T250 twice (the engine part of all three is done), and `docs/USER_GUIDE.md` and `docs/USER_GUIDE.tr.md` repeat several bullets of section 6.
 - Decision numbers: D240–D246 are used. Take D247 or later, or the range of your own session.
+
+## 2026-12-24 — Claude — T168
+
+- Done: 87 pictures of real equipment, covering all 115 equipment subtypes (some share one), shown in the settings window and under Equipment drawing (D247). Models and renderer in `tools/equipment-pictures`.
+- Tests: every subtype has a picture and every picture a model; the picture follows the choice and the pointer.
+- Next / blockers: the maintainer may send videos; correct the models then.

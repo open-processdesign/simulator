@@ -1387,6 +1387,18 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - PR: agent/T245-T247-prices-indices.
 - Next / blockers: records live in their own file, not in the flowsheet; storing them there needs a schema change.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T253
+
+- Done: Added synthesis from explicit streams or solved T120 loads. The LP targets utilities and the MILP minimizes stream pairs within each pinch region. A bounded search lays out pairs in series or parallel, optionally staging one pair. The audited interval fallback merges compatible banks. A shared time budget permits a feasible MILP incumbent or utility-LP fallback, with available pair bounds reported (D176).
+- Tests: 17 passed in 6.44 s. The review case fell from 13 to 5 exchangers at 67.5 kW heating and zero cooling. The seeded 16-stream case returned 282 audited exchangers in 4.66 s. Also covered a known series layout, a forced MILP timeout without an incumbent, and the original pinch and balance cases.
+- Next / blockers: Claude handles branch and PR review. Runtime and interface integration remain for a separate task.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T260
+
+- Done: Added mass, component mass and energy Sankey data. Nodes carry kind, throughput, signed residual and relative residual. Links carry ID, source, target, kind and signed SI rate. Heat and shaft work connect to utility nodes (D177).
+- Tests: 39 passed across the Sankey, T146 balance and steam suites. Covered a solved recycle, hand-checked corrupted mass and energy balances, component sums, the IF97 datum, JSON and bad inputs.
+- Next / blockers: Claude handles branch and PR review. The interface owns drawing and runtime integration.
+
 ## 2026-12-24 — Claude — T286A, T287, T288, T289
 
 - Done: `linear_systems.py` (sparse and dense LU, named singular equations), `autodiff.py` (forward mode with checks), `simultaneous.py` and the Simultaneous solution tool: recycles and design targets as one Newton system, with homotopy (D243, D244).

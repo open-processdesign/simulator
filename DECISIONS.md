@@ -675,6 +675,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A tag is not steady when its least-squares slope is significant (t test, 99 %) and the change over the window exceeds the scatter. Both are asked for, because long records make tiny slopes significant.
 - Plant and model agree within twice the scatter of the readings; meter bias is not known here.
 
+**D176 · 2026-12-24 · Interval transshipment for pinch synthesis (T253).** Port the T120 extraction and cascade from TypeScript. Use the LP for minimum utilities and the MILP for minimum stream pairs in each pinch region under a shared search budget. Accept a feasible incumbent at the limit, or the utility LP if needed, and report proof status and available lower bounds. Try a bounded series and constant-CP parallel layout first, optionally staging one pair in a small network. Fall back to interval banks and merge compatible neighbours. The independent audit checks approaches, stream heat capacities, duties and utilities. Report the realized count alongside the pair count and the connected-network N - 1 benchmark.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D177 · 2026-12-24 · Signed Sankey energy links and node balances (T260).** Recalculate from solved stream and unit results using T146 conventions. Retain the sign of stream enthalpy on the material path and direct utilities according to transfer direction. Use the native IF97 reference for steam. Scale residuals by the larger sum of absolute rates on either side of a node. Report a reacting component's net production because independent closure needs a separate reaction source term.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D242 · 2026-12-24 · Price records and index series (T245, T247).** A Prices and cost indexes tool in the costs group (`price_records.py`).
 - Every record has a currency, a date (year, month or day) and a source; missing sources are listed, not refused.
 - A price is exchanged at the rate of its own date, then escalated with the index in the currency of the result. Escalating first and exchanging at the target date is another convention with another answer, so both factors are shown.

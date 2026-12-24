@@ -433,7 +433,7 @@ def test_feed_of_the_depropanizer_against_another_simulator():
     assert flash(vapor_fraction=n(1e-6))[0]["temperature"] == pytest.approx(217.3, abs=5.0)
 
 
-def hetp(pressure, diameter, factor, share=None, height=3.0, slices=10):
+def hetp(pressure, diameter, factor, share=None, surface="gauze", height=3.0, slices=10):
     """HETP of a sheet packing (250 m²/m³, 45°) for cyclohexane and n-heptane near total reflux: a feed of 1 % of the vapour
     between two equal beds. The ideal stages between the ends are stepped off with separate flashes."""
     comps = [{"id": "a", "name": "Cyclohexane", "cas": "110-82-7"}, {"id": "b", "name": "n-Heptane", "cas": "142-82-5"}]
@@ -441,7 +441,7 @@ def hetp(pressure, diameter, factor, share=None, height=3.0, slices=10):
     rho = pressure * M / 8.314 / T
     V = factor / math.sqrt(rho) * math.pi / 4 * diameter**2 * rho / M
     h = 2 * math.sqrt(2) / 250  # height of right-angled corrugations with this area, the base is twice as long
-    doc = rate_based_column({**FULL, "internals": "structured"}, comps, {"in": st(None, pressure, V / 100, {"a": 0.5, "b": 0.5}, 0.0)}, number_of_stages=n(2 * slices + 2), feed_stage=n(slices + 1),
+    doc = rate_based_column({**FULL, "internals": "structured", "packing_surface": surface}, comps, {"in": st(None, pressure, V / 100, {"a": 0.5, "b": 0.5}, 0.0)}, number_of_stages=n(2 * slices + 2), feed_stage=n(slices + 1),
                             stage_packing_height=q(height / 2 / slices, "m"), column_diameter=q(diameter, "m"), reflux_ratio=n(199), top_rate=q(V / 200, "mol/s"), pressure=q(pressure, "Pa"),
                             packing_area=q(250, "1/m"), voidage=n(0.98), corrugation_height=q(h, "m"), corrugation_base=q(2 * h, "m"), **({"wetted_share": n(share)} if share else {}))
     _, _, result = solved(doc)
@@ -467,6 +467,12 @@ def test_sheet_packing_against_measured_heights(pressure, diameter, measured, to
 def test_wetted_share_of_gauze_makes_sheet_packings_too_tall():
     """Known difference: without `wetted_share` the equation for gauze is used, and the height of sheet metal comes out 1.6 to 2.1 times too large."""
     assert 1.6 < hetp(1.65e5, 1.22, 1.75) / 0.38 < 2.1
+
+
+@pytest.mark.parametrize("pressure,diameter,measured,ratio", [(1.65e5, 1.22, 0.38, 1.10), (1.03e5, 0.43, 0.36, 1.22), (0.33e5, 0.43, 0.36, 1.33), (0.33e5, 1.22, 0.48, 1.0)])
+def test_steel_sheet_is_at_or_above_the_measured_heights(pressure, diameter, measured, ratio):
+    """The same beds with the area of Song, Seibert and Rochelle (2018) for steel sheets (T1291): 0 to 33 % taller than measured."""
+    assert hetp(pressure, diameter, 1.75, surface="steel") / measured == pytest.approx(ratio, abs=0.03)
 
 
 # ---- two liquids on the stages (T395)

@@ -307,16 +307,28 @@ class Accelerator:
     _s: list[float] | None = None
     iterations: int = 0
     patience: int = PATIENCE
+    handed_over: bool = False  # from Wegstein to Broyden
+    _sizes: list[float] = field(default_factory=list)  # how much each pass changed the tears
+    _first: list[float] | None = None
 
     def restart(self) -> None:
         """Forget the last points: the step that was taken from them led nowhere."""
         self._x_prev = self._g_prev = self._h = self._s = None
 
+    def _hand_over(self, x: list[float], g: list[float]) -> None:
+        """Broyden goes on when the patience is over, if the loop is coming to rest at all. In a loop without a way out
+        for a component each pass changes as much as the last one; Broyden would jump to an end that does not exist."""
+        self._first = self._first or scales(x, g)
+        self._sizes.append(max((abs(b - a) / s for a, b, s in zip(x, g, self._first)), default=0.0))
+        if self.iterations > self.patience and self._sizes[-1] < 0.9 * self._sizes[-1 - self.patience // 2]:
+            self.handed_over = True
+            self.restart()
+
     def next(self, x: list[float], g: list[float]) -> list[float]:
         self.iterations += 1
-        if self.method == "wegstein" and self.iterations == self.patience + 1:
-            self.restart()
-        if self.method == "broyden" or (self.method == "wegstein" and self.iterations > self.patience):
+        if self.method == "wegstein" and not self.handed_over:
+            self._hand_over(x, g)
+        if self.method == "broyden" or self.handed_over:
             return self._broyden(x, g)
         if self.method != "wegstein" or self._x_prev is None or self.iterations <= 2:
             new = list(g)

@@ -100,3 +100,31 @@ def test_old_example_saves_unchanged(tmp_path):
     saved = tmp_path / FLASH.name
     saved.write_text(json.dumps(load(FLASH).to_dict(), allow_nan=False), encoding="utf-8")
     assert json.loads(saved.read_text(encoding="utf-8")) == original
+
+
+def test_fixed_bundle_gives_back_the_sized_cooler_and_follows_the_weather():
+    """T424: a bundle sized for one day, rated on others."""
+    def at(**specs):
+        doc = solved(cooler({"pressure_drop": q(5000, "Pa"), **specs}))
+        balance = doc["results"]["balance"]["units"]["AC"]
+        assert abs(balance["energy_error"]["value"]) < 1e-8
+        return {k: v["value"] for k, v in doc["results"]["units"]["AC"].items()}
+
+    sized = at(temperature=q(330, "K"))
+    width = q(sized["width"], "m")
+    same = at(bundle_width=width)
+    assert same["temperature"] == pytest.approx(330, abs=1e-3)
+    for name in ("duty", "air_flow", "air_outlet_temperature", "u_overall", "fan_power", "required_area"):
+        assert same[name] == pytest.approx(sized[name], rel=1e-4)
+    hot, cold, slow = at(bundle_width=width, air_temperature=q(318.15, "K")), at(bundle_width=width, air_temperature=q(288.15, "K")), at(bundle_width=width, face_velocity=q(1.5, "m/s"))
+    assert cold["temperature"] < 330 < hot["temperature"] and slow["temperature"] > 330
+    # nearly constant U and capacity rates: the effectiveness hardly depends on the air temperature
+    share = [(360 - r["temperature"]) / (360 - T) for r, T in ((same, 308.15), (hot, 318.15), (cold, 288.15))]
+    assert max(share) - min(share) < 0.01
+
+
+def test_fixed_bundle_needs_a_width_and_warm_feed():
+    assert "conflicting_specs" in {i["code"] for i in validate(cooler({"bundle_width": q(2, "m"), "duty": q(-1e4, "W")}))}
+    assert "out_of_range" in {i["code"] for i in validate(cooler({"bundle_width": q(0, "m")}))}
+    result = simulate(cooler({"bundle_width": q(2, "m"), "air_temperature": q(333, "K"), "temperature": q(340, "K")}))
+    assert not result["converged"]

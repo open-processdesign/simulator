@@ -93,7 +93,7 @@ from thermo import (
 from thermo.interaction_parameters import IPDB
 from thermo.unifac import UNIFAC_RQ
 
-from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, unit_traces as _ut
+from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, unit_models, unit_traces as _ut
 from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
@@ -203,6 +203,7 @@ _COLUMN_TARGET_BOUNDS = {"purity": ("target_reflux_min", "target_reflux_max"),
 _VESSEL_SIZING = ("vessel_k_factor", "vessel_retention_time", "vessel_height_ratio", "vessel_liquid_level")
 _COLUMN_SIZING = {"trays": ("column_vapor_velocity", "column_tray_spacing", "column_tray_efficiency"),
                   "packing": ("column_vapor_velocity", "column_hetp")}
+UNIT_TYPES |= frozenset(unit_models.MODELS)  # units described as data
 _DRIVER_UNITS = ("pump", "compressor", "polytropic_compressor", "multistage_compressor")
 _DRIVER_SPECS = ("shaft_design_factor", "driver_efficiency")
 _VALVE_SPECS = ("valve_diameter", "valve_fl", "valve_fd")
@@ -1151,7 +1152,8 @@ class ReferenceAdapter:
                 issues.append(_error("gibbs_requires_ideal", "unit", u.id, target=u.id))
             elif steam and u.type in {"shortcut_column", "distillation_column", "conversion_reactor",
                                       "equilibrium_reactor", "cstr", "pfr", "component_splitter",
-                                      "yield_reactor", "air_cooler", *_CONTACT_COLUMNS}:
+                                      "yield_reactor", "air_cooler", *_CONTACT_COLUMNS,
+                                      *(t for t, m in unit_models.MODELS.items() if not m.steam)}:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine="IAPWS-IF97"))
             elif (u.type in _MULTIPHASE_PORTS or u.type == "liquid_liquid_extractor") and (
@@ -1576,7 +1578,8 @@ def _check_si(fs: Flowsheet) -> list[Issue]:
 
     for u in fs.units:
         for name, q in u.specs.items():
-            check("unit", u.id, name, q.unit, AIR_SPECS if u.type == "air_cooler" else None)
+            check("unit", u.id, name, q.unit, AIR_SPECS if u.type == "air_cooler"
+                  else unit_models.spec_units(u.type) if u.type in unit_models.MODELS else None)
     for s in fs.streams:
         if s.state is None:
             continue
@@ -1614,6 +1617,8 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
                                  type=u.type))
 
     t = u.type
+    if t in unit_models.MODELS:
+        return unit_models.check(u, ins, outs, comp_ids or [])
     if t == "filter":
         return slurry._filter_issues(u, ins, outs)
     if t == "feed":
@@ -1663,7 +1668,7 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         need("out", outs)
         no_extra({"in"}, ins)
         no_extra({"out"}, outs)
-        issues += _one_of(u, ("temperature", "duty"), required=True)
+        issues += _one_of(u, ("temperature", "duty", "bundle_width"), required=True)
         for name in sorted(set(u.specs) - {"temperature", "duty", "pressure_drop"} - AIR_SPECS.keys()):
             issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
         for name, minimum in (("temperature", 0), ("pressure_drop", 0), ("duty", None)):
@@ -3747,6 +3752,7 @@ _SOLVERS: dict[str, Solver] = {
     "flash": _solve_flash,
     "decanter": _solve_multiphase,
     "three_phase_flash": _solve_multiphase,
+    **dict.fromkeys(unit_models.MODELS, unit_models.solve),
 }
 
 _adapter.register(ReferenceAdapter())

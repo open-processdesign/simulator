@@ -130,7 +130,7 @@ def _loads(doc: dict[str, Any]) -> list[dict[str, Any]]:
         duty = value("duty")
         if duty and kind not in ("heat_exchanger", "air_cooler"):
             # Only a heater follows its stream from inlet to outlet; vessels work at the outlet temperature.
-            span = ends.get(("out", uid), []) + (ends.get(("in", uid), []) if kind == "heater" else [])
+            span = ends.get(("out", uid), []) + (ends.get(("in", uid), []) if kind in ("heater", "fired_heater") else [])
             add(uid, "duty", "heating" if duty > 0 else "cooling", abs(duty), span)
         for name, port in (("condenser_duty", "distillate"), ("reboiler_duty", "bottoms")):
             duty = value(name)

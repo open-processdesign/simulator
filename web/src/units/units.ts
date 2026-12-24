@@ -11,7 +11,7 @@ export type Kind =
   | "length" | "diameter" | "area" | "orifice_area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
   | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "specific_heat" | "viscosity" | "amount" | "energy" | "percent"
   | "money" | "energy_price" | "emission" | "molar_volume" | "permeance" | "loading" | "rate_constant"
-  | "particle_size" | "growth_rate" | "cake_resistance" | "medium_resistance" | "mass_flux" | "nuclei_rate" | "molar_density" | "surface_tension";
+  | "particle_size" | "growth_rate" | "cake_resistance" | "medium_resistance" | "mass_flux" | "nuclei_rate" | "molar_density" | "surface_tension" | "heat_flux" | "specific_energy";
 
 type Conversion = { unit: string; toDisplay: (si: number) => number; fromDisplay: (v: number) => number; digits: number };
 
@@ -76,6 +76,8 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   medium_resistance: { SI: scale("10⁹/m", 1e-9, 2), METRIC: scale("10⁹/m", 1e-9, 2), ENGLISH: scale("10⁹/ft", 1e-9 / 3.280839895, 2) },
   mass_flux: { SI: id("kg/(m²·s)", 6), METRIC: scale("kg/(m²·h)", 3600, 2), ENGLISH: scale("lb/(h·ft²)", 3600 / LB / 10.76391042, 3) },
   nuclei_rate: { SI: scale("10⁶/s", 1e-6, 2), METRIC: scale("10⁶/s", 1e-6, 2), ENGLISH: scale("10⁶/s", 1e-6, 2) },
+  heat_flux: { SI: id("W/m²", 0), METRIC: scale("kW/m²", 1e-3, 2), ENGLISH: scale("Btu/(h·ft²)", BTU_H / 10.76391042, 0) },
+  specific_energy: { SI: id("J/kg", 0), METRIC: scale("kJ/kg", 1e-3, 1), ENGLISH: scale("Btu/lb", 1 / 2326, 1) },
   rate_constant: { SI: id("1/s", 5), METRIC: id("1/s", 5), ENGLISH: id("1/s", 5) },
   valve_flow_coefficient: { SI: scale("m³/h", 3600, 3), METRIC: scale("m³/h", 3600, 3), ENGLISH: scale("m³/h", 3600, 3) },
 };

@@ -26,7 +26,9 @@ def cooler() -> str:
     return json.dumps(solved["document"])
 
 
-SOLVED = {"double_pipe": (cooler, {"unit": "E-101"})}  # tool: (document, choice) for the form that takes the flowsheet
+SOLVED = {"double_pipe": (cooler, {"unit": "E-101"}), "phase_change": (cooler, {"stream": "S1"}), "reboiler": (cooler, {"stream": "S1"})}  # tool: (document, choice) for the form that takes the flowsheet
+
+SEVERAL_SERVICES = {"phase_change", "reboiler"}  # their figures depend on a choice; the form opens with one of them
 
 
 def test_every_calculator_has_a_form():
@@ -41,10 +43,12 @@ def test_the_form_as_it_opens_gives_an_answer(entry, request_):
         document = build()
     answer = json.loads(tool_json(entry["tool"], document, json.dumps({**source, **request_})))
     assert answer["ok"], answer["issues"]
-    assert set(entry["values"]) <= set(answer["values"])
+    if entry["tool"] not in SEVERAL_SERVICES:
+        assert set(entry["values"]) <= set(answer["values"])
+        assert set(entry["columns"]) <= set(answer.get("columns", {}))
     if entry["sides"]:
         assert all(set(entry["sides"]) <= set(answer["sides"][side]) for side in ("hot", "cold"))
-    assert set(entry["columns"]) <= set(answer.get("columns", {}))
+    assert set(answer["values"]) <= set(entry["values"])  # nothing is calculated and not shown
     texts = json.loads((Path(__file__).resolve().parents[2] / "web" / "locales" / "tools.json").read_text(encoding="utf-8"))["issues"]
     known = json.loads((Path(__file__).resolve().parents[2] / "web" / "locales" / "en.json").read_text(encoding="utf-8"))["issues"]
     assert all(i["code"] in texts or i["code"] in known for i in answer["issues"])

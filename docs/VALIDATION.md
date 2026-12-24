@@ -502,3 +502,29 @@ Peccini et al. put the friction factor of commercial pipe into Gnielinski's equa
 ## Exchanger types on the flowsheet (T422, T423; `engine/tests/test_exchanger_types.py`)
 
 Plates and Bell–Delaware bundles use the equations of the separate calculators (T208, T209), whose own checks are listed above. Here the flowsheet's unit is compared with them on the toluene cooler: area, U, film coefficients and pressure drops agree within 0.2 %, the difference being the last iteration of the pressures.
+
+## Condensing and boiling (T421, T428, T429; `engine/tests/test_calc_phase_change.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Vertical cylinder, wavy film: 66.6 kW, Re 1177 | Incropera et al., example 10.3 | 0.2 % / 0.5 % |
+| Condenser with 20 × 20 tubes: 0.463 kg/(s·m) | the same, example 10.4 | 0.3 % |
+| Critical heat flux of water at 1 atm: 1.26 MW/m² | the same, example 10.1 | 0.3 % |
+| Boyko–Kruzhilin at x = 0.85: 10 599 W/(m²·K) | Hewitt, Shires and Bott, p. 589 (through `ht`) | 1e-6 |
+| Superheat × coefficient | the given heat flux | 1e-9 |
+
+No measured data were compared. The methods differ from each other by 30 % and more, which the tool shows. The friction between plates (homogeneous model with Martin's single-phase factor) has no check against boiling data.
+
+## Reboilers (T425 to T427; `engine/tests/test_calc_reboiler.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Kettle for 5000 kg/h n-butane: critical flux of the bundle 283 224 W/m² | Towler and Sinnott, example 12.11 (Palen and Small) | 0.1 % |
+| The same: vapour 1.389 kg/s, surface velocity 0.06 m/s, its limit 1.3 m/s | the same | rounding |
+| The same: U 1341 W/(m²·K) at 59.2 kW/m² | the same; ours is 1 % lower | 1.5 % |
+| Mostinski coefficient 4855 W/(m²·K) | the same; ours is 4 % lower, because the book prints 0.104 for bar and `ht` has 0.100 | 0.5 % after that ratio |
+| Thermosiphon: head = losses, duty = latent heat of the vapour, sum of the local fluxes | balances | 1e-5 / 0.5 % / 1e-6 |
+| Weight of a homogeneous boiling column | exact logarithmic mean, as in Kern's method | 2 % |
+| Four times as many steps | the same circulation and duty | 1 % |
+
+**Not compared with a published circulation rate:** none with complete data could be read. The critical heat flux in vertical tubes is not calculated; the tool warns above 30 % vapour at the outlet.

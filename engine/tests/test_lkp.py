@@ -51,6 +51,7 @@ def test_volume_derivatives_agree_with_each_other():
     assert phase.d2P_dV2() == pytest.approx((at[0, 1].dP_dV() - at[0, -1].dP_dV()) / (2 * h), rel=2e-3)
     assert phase.d2P_dTdV() == pytest.approx((at[0, 1].dP_dT() - at[0, -1].dP_dT()) / (2 * h), rel=2e-3)
     assert phase.d2P_dT2() == pytest.approx((at[1, 0].dP_dT() - at[-1, 0].dP_dT()) / 2, rel=2e-2)
+    assert phase.dS_dep_dP_T() == pytest.approx((phase.to_TP_zs(300., 2.001e7, phase.zs).S_dep() - phase.to_TP_zs(300., 1.999e7, phase.zs).S_dep()) / 2e4, rel=1e-4)
     assert phase.dH_dep_dP_T() == pytest.approx((phase.to_TP_zs(300., 2.001e7, phase.zs).H_dep() - phase.to_TP_zs(300., 1.999e7, phase.zs).H_dep()) / 2e4, rel=1e-4)
 
 

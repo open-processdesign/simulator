@@ -886,7 +886,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **T159B2 recycle balance.** For inert solids each incoming feed contributes independently through fixed splits. Solve one linear system per cyclic block before the fluid iteration. This does not model phase transfer.
 
-**D260 · 2026-12-24 · Calculations are added, validated and stressed with skills of this repo (T1016).** — accepted
+**D450 · 2026-12-24 · Calculations are added, validated and stressed with skills of this repo (T1040).** — accepted
 - Written for this project, because we found no published skill that covers sources, units and balances of a process simulator. General ones (property-based testing) were not installed; their useful idea, checks that hold for every input, is in `validate-calculation`.
 - Each skill has a script, so that "finished" is measured. Changing every constant by 5 % showed 38 of 40 changes noticed by the tests of one new module and 4 of 31 in another, with all tests passing in both.
 - The scripts report and do not block a merge. Only their own tests run in CI.

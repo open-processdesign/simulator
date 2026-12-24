@@ -762,6 +762,13 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 24 Dec 2026)
 
+**D193 · 2026-12-24 · Aqueous electrolyte NRTL reference and mixing (T197).**
+- Use charge-weighted local cells and zero salt–salt energies. Average water-cell pair contributions by both charge fractions and ion cells by the counterion charge fractions. Subtract the first-order local contribution along each fixed-composition dilution path, then differentiate the entire excess Gibbs energy to preserve Gibbs–Duhem along changing salt ratios.
+- Supply water-pair defaults from Chen and Evans (1986), Table 1, only at 298.15 K. The caller supplies every other water-pair interaction at the requested temperature. The mixed-salt convention has no independent calibration yet.
+- Use water alone and fully dissociated salts. The existing equilibrium solver constructs Pitzer internally, so reactive speciation stays outside this module.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D180 · 2026-12-24 · Constant molar overflow and liquid reaction (T227).**
 - Use a total condenser, partial reboiler, one saturated-liquid feed, fixed relative volatilities and one isomolar reaction. Use ideal-liquid activities for chemical equilibrium and engine concentration-based rate laws for kinetic stages.
 - Solve the stage component and reaction conditions together and verify component closure before reporting a profile.

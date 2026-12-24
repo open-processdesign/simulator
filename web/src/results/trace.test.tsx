@@ -45,6 +45,33 @@ const solved: EngineResult = {
 
 const engine = (): EngineClient => ({ ...fakeEngine(), simulate: async () => ({ result: solved, ms: 5 }) });
 
+describe("reading a result (T318)", () => {
+  beforeEach(async () => { await i18n.changeLanguage("en"); window.location.hash = ""; });
+
+  it("says what to look at under a message and what a step shows", async () => {
+    const user = userEvent.setup();
+    const warned: EngineResult = { ...solved, issues: [{ code: "pump.vapor_inlet", severity: "warning", message_key: "x", target: { kind: "unit", id: "F-1" }, params: {} }] };
+    const asked: unknown[] = [];
+    const explaining = (): EngineClient => ({
+      ...fakeEngine(),
+      simulate: async () => ({ result: warned, ms: 5 }),
+      calculate: async (tool, _doc, request) => {
+        if (tool === "explain") asked.push(request);
+        return { diagnostics: [{ issue: warned.issues[0], checks: ["inspect_inlet_phase"] }], units: { "F-1": { findings: [{ key: "two_phase", step: 2, quantity: "vapor_fraction" }] } } } as never;
+      },
+    });
+    renderWithApp(<><RunButton /><ResultsPage /></>, doc, explaining);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    expect(await screen.findByText(en.assistant.title)).toBeInTheDocument();
+    expect(screen.getByText(en.assistant.checks.inspect_inlet_phase)).toBeInTheDocument();
+    expect(asked[0]).toMatchObject({ converged: true, issues: warned.issues });
+    await user.click(await screen.findByRole("button", { name: "Calculation steps" }));
+    const finding = await screen.findByText(en.assistant.findings.two_phase);
+    expect(finding.closest("li")).toHaveTextContent("Rachford");
+  });
+});
+
 describe("show the calculation (T130)", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("en");

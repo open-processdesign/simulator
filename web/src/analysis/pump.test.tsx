@@ -45,3 +45,16 @@ describe("pump and system curve (T200, T201)", () => {
     expect(request).toMatchObject({ type: "operating_point", static_head: 15, line: { length: 100, diameter: 0.1023 }, suction: { height: 2 } });
   });
 });
+
+it("fills in the published curve with its source (T300)", async () => {
+  const record = { id: "x", source: "https://example.org/curve", curve: [{ flow: 0.01, head: 40, efficiency: 0.5, npsh: 2 }] };
+  const calculate = vi.fn(async (..._: unknown[]) => ({ ok: true, issues: [], records: [record] }));
+  renderWithApp(<AnalysisPage />, structuredClone(flash), (): EngineClient => ({ ...fakeEngine(), calculate }) as never);
+  fireEvent.click(screen.getByRole("button", { name: "Pump and system curve" }));
+  const button = screen.getByRole("button", { name: "Use the published example" });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  expect(await screen.findByRole("link", { name: "Published example" })).toHaveAttribute("href", record.source);
+  expect(calculate).toHaveBeenCalledWith("pump_catalog", null, {});
+  expect((screen.getAllByRole("textbox").find((b) => b.tagName === "TEXTAREA") as HTMLTextAreaElement).value).toBe("0.01\t40\t50\t2");
+});

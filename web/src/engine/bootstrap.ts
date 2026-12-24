@@ -49,8 +49,8 @@ export interface OwnComponentRow {
 
 /** Records with their sources that the data library reads (T323); they need no document. */
 export const LIBRARY = ["kinetics_library", "catalyst_data", "fouling", "material_properties", "cost_correlations", "find_emission_factors",
-  "list_tray_geometry", "diffusion_data"] as const;
-const EQUATIONS = ["list_mass_transfer_correlations", "compare_mass_transfer_correlations", "evaluate_tray_correlation", "electrolyte_nrtl", "explain"] as const;
+  "list_tray_geometry", "diffusion_data", "solubility_data", "corrosion"] as const;
+const EQUATIONS = ["list_mass_transfer_correlations", "compare_mass_transfer_correlations", "evaluate_tray_correlation", "electrolyte_nrtl", "explain", "pump_catalog", "compressor_catalog"] as const;
 type LibraryCall = (typeof LIBRARY)[number] | (typeof EQUATIONS)[number];
 const isLibrary = (name: string): name is LibraryCall => ([...LIBRARY, ...EQUATIONS] as string[]).includes(name);
 
@@ -70,6 +70,7 @@ export const TOOLS = [
   "equipment_price",
   "operating_cost",
   "economic_risk",
+  "methane_hydrate",
   "batch_rectifier",
   "batch_cycle",
 ] as const;
@@ -490,6 +491,10 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       list_tray_geometry: runtime.list_tray_geometry_json as (request: string) => string,
       diffusion_data: runtime.diffusion_data_json as (request: string) => string,
       explain: runtime.explain_json as (request: string) => string,
+      solubility_data: runtime.solubility_data_json as (request: string) => string,
+      corrosion: runtime.corrosion_json as (request: string) => string,
+      pump_catalog: runtime.pump_catalog_json as (request: string) => string,
+      compressor_catalog: runtime.compressor_catalog_json as (request: string) => string,
       solid_liquid: runtime.solid_liquid_json as (doc: string, request: string) => string,
       envelope_lines: runtime.envelope_lines_json as (doc: string, request: string) => string,
       prsv: runtime.prsv_json as (doc: string, request: string) => string,

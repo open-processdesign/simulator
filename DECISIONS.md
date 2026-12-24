@@ -952,6 +952,13 @@ The engine answers with ids of checks and findings (`assistant.py`); the texts a
 - k_ij are those of Peng–Robinson; they can be fitted to data for PRSV in the regression tool. With water and an alcohol, one k_ij is still not enough: NRTL stays the suggestion there.
 - Check: vapour pressure of water within 1 % of IAPWS-95 from 330 to 550 K, closer than Peng–Robinson.
 
+**D472 · 2026-12-24 · Data without a calculation go to the data library, a boundary becomes a calculator, and two screens wait (T1027, T1032).** — accepted
+- Solubility and corrosion records answer like the other data modules (`ok`, `records`, `issues`, a source per record) and are read in the data library. Measured services are never interpolated.
+- Methane hydrate is a calculator with its curve. Its old entry point was removed; no screen used it.
+- The pump and compressor records fill the existing tools with one button and name their source; they are examples, not machines for sale. The packing table stays out (D404).
+- Constants are typed a second time in the tests. The solubility coefficients were compared with the pages of the NIST database; the hydrate and corrosion pages could not be opened from here.
+- Not done: Pitzer brines on the flowsheet wait for T347, which changes their inputs; Hayden–O'Connell needs pair parameters no user has.
+
 **D404 · 2026-12-24 · A loop is torn where its feeds can still come in, and a table without an open source goes out (T1041, T299).** — accepted
 - The tear search now tries every entry unit of a loop and keeps the plan with the fewest tears that lets the feeds reach the most units on the first pass. Before, the order of the units in the file decided, and in the HDA template a tear could cut off the toluene feed: the column had nothing to separate on the first pass.
 - The five packings of #278 cited an upload page. No publication of the Stichlmair constants that can be opened was found, so the table, `packings_json` and the `packing_id` option were removed. No screen used them. Constants entered by hand work as before; T299 and T212 wait for a source.

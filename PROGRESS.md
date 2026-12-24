@@ -1986,6 +1986,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: equations against the textbook form, derivatives numerically, all engine and web tests.
 - next: T336 (Flory–Huggins), then T326 (PRSV on the flowsheet).
 
+## 2026-12-24 · T1027, T1032 · Claude (general gaps)
+- done: Analysis tool "Methane hydrate"; data library sets "Solubility of a solid" and "Corrosion in sulphuric acid"; published example curves in the pump and compressor tools; examples in `docs/engine-requests.md`.
+- LKP was already on the property method page.
+- checked: engine and web tests, all four screens opened with the real engine.
+- next: T318 (explanations beside the messages), T1025.
+
 ## 2026-12-24 · T326 · Claude
 - done: PRSV in the flowsheet, diagrams, envelope, regression and model comparison; κ1 fitted when the method is loaded (0.1 s per component, kept).
 - checked: IAPWS-95 vapour pressures, Gibbs–Duhem, heat capacity against enthalpy, flash drum, CO₂–propane cases.

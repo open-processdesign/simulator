@@ -1969,3 +1969,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits: no fins, no phase change, one tube per pipe. The loss per hairpin is an assumption.
 - status rows of T418 and later are updated in `TASKS.md` once #284 has brought them to `main`.
 - next: T422 (plate geometry in the flowsheet), T423.
+
+## 2026-12-24 · T422, T423 · Claude (Duet)
+- done: the flowsheet's heat exchanger takes chevron plates or a Bell–Delaware bundle as its geometry. With the bundle, leakage and bypass now also correct the shell-side pressure drop; the older `bell` option corrects only the film coefficient and stays as it is.
+- checked: against the separate calculators on the toluene cooler; web tests of the settings.
+- limits: single phase; no vibration result on the flowsheet, only its warnings.
+- next: T428, T429, T421 (condensing and boiling).

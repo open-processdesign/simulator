@@ -1,0 +1,12 @@
+{
+ "adapter:EngineAdapter.capabilities": "declaration of the interface; every adapter has its own",
+ "adapter:EngineAdapter.simulate": "declaration of the interface; every adapter has its own",
+ "adapter:EngineAdapter.validate": "declaration of the interface; every adapter has its own",
+ "adapter:EngineAdapter.version": "declaration of the interface; every adapter has its own",
+ "assay:main": "command line; test_assay.py runs it in a process of its own, which the record does not see",
+ "inventory.units:Unit.check": "declaration for the dynamic units; every unit has its own",
+ "inventory.units:Unit.content": "declaration for the dynamic units; every unit has its own",
+ "inventory.units:Unit.own_flows": "declaration for the dynamic units; units without own flows return nothing",
+ "inventory.units:Unit.rest": "declaration for the dynamic units; every unit has its own",
+ "inventory.units:Unit.view": "declaration for the dynamic units; every unit has its own"
+}

@@ -20,7 +20,50 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev,reference]"
-      - run: pytest -q -n auto --shard ${{ matrix.part }}/4
+      - run: pytest -q -n auto --shard ${{ matrix.part }}/4 --campaign-record record
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: campaign-record-${{ matrix.part }}
+          path: engine/record
+          retention-days: 14
+  # Which calculations the tests entered and what became of every planned case (T539, T541).
+  campaign:
+    needs: part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[reference]"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: campaign-record-*
+          path: engine/record
+      - name: Functions of the engine without a test
+        shell: bash
+        run: |
+          echo "## Coverage of the calculations" >> "$GITHUB_STEP_SUMMARY"
+          python scripts/campaign.py inventory record --json inventory.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Planned cases
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          echo "## Planned cases of the validation campaign" >> "$GITHUB_STEP_SUMMARY"
+          python scripts/campaign.py cases record --json cases.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: campaign-summary
+          path: |
+            engine/inventory.json
+            engine/cases.json
+          retention-days: 90
   reports:
     runs-on: ubuntu-latest
     defaults:
@@ -46,10 +89,10 @@ jobs:
         run: |
           echo "## Recycle methods" >> "$GITHUB_STEP_SUMMARY"
           python scripts/compare_recycle_methods.py --markdown | tee -a "$GITHUB_STEP_SUMMARY"
-  # The check that `main` requires: green only when every part and the reports are.
+  # The check that `main` requires: green only when every part, the campaign and the reports are.
   test:
-    needs: [part, reports]
+    needs: [part, campaign, reports]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.part.result }} ${{ needs.reports.result }}" = "success success"
+      - run: test "${{ needs.part.result }} ${{ needs.campaign.result }} ${{ needs.reports.result }}" = "success success success"

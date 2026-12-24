@@ -1,0 +1,118 @@
+{
+  "id": "rankine-turbine",
+  "order": 91,
+  "group": "units",
+  "title": {
+    "en": "Steam turbine from 25 MPa to 5 kPa",
+    "tr": "25 MPa'dan 5 kPa'ya buhar türbini"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "Borgnakke and Sonntag, Fundamentals of Thermodynamics, problem 11.14, solution of course 24-221 of Carnegie Mellon University",
+    "url": "https://www.andrew.cmu.edu/course/24-221/extra-sol11.pdf"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Steam turbine from 25 MPa to 5 kPa",
+    "components": [
+      {
+        "id": "w",
+        "name": "Water",
+        "cas": "7732-18-5"
+      }
+    ],
+    "thermo": {
+      "package": "IAPWS97"
+    },
+    "units": [
+      {
+        "id": "F1",
+        "type": "feed"
+      },
+      {
+        "id": "U1",
+        "type": "expander",
+        "specs": {
+          "pressure": {
+            "value": 5000,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 1,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "P1",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "A1",
+        "from": {
+          "unit": "F1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "U1",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 773.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 25000000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 55.508435,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "w": 1
+          }
+        }
+      },
+      {
+        "id": "B1",
+        "from": {
+          "unit": "U1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P1",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Power for 1 kg/s",
+        "tr": "1 kg/s için güç"
+      },
+      "path": "units.U1.power",
+      "reference": 1346400.0,
+      "unit": "W",
+      "tolerance": 0.003,
+      "relative": true
+    },
+    {
+      "label": {
+        "en": "Vapour fraction at the outlet",
+        "tr": "Çıkışta buhar kesri"
+      },
+      "path": "streams.B1.vapor_fraction",
+      "reference": 0.6924,
+      "unit": "1",
+      "tolerance": 0.001
+    }
+  ]
+}

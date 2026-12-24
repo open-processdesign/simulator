@@ -2509,6 +2509,11 @@ def _solve_heater(u, inlets, outs, th, fs):
     }
 
 
+def _wrong_way(u: Unit, wrong: bool) -> dict[str, Any]:
+    """Warn when a pump or compressor lowers the pressure or a valve raises it: the balance closes, the machine does not exist."""
+    return {_WARNINGS: [_issue(Severity.WARNING, "pressure_wrong_way", "unit", u.id, target=u.id)]} if wrong else {}
+
+
 def _solve_valve(u, inlets, outs, th, fs):
     feed = inlets["in"]
     P = _outlet_pressure(u, feed.P)
@@ -2517,6 +2522,7 @@ def _solve_valve(u, inlets, outs, th, fs):
         return {"out": _empty(feed.T, P)}, {}
     out = _scaled(th.flash(feed.zs, P=P, H=feed.H), feed.F)  # type: ignore[arg-type]
     return {"out": out}, {
+        **_wrong_way(u, P > feed.P * (1 + 1e-9)),
         **_valve_rating(u, feed, out, th),
         _TRACE: (_ut._valve, u, feed, out),
         "temperature": _q(out.T, "K"),
@@ -2829,6 +2835,7 @@ def _solve_pump(u, inlets, outs, th, fs):
     out = _scaled(th.flash(feed.zs, P=P, H=H), feed.F)
     del issues
     return {"out": out}, {
+        **_wrong_way(u, P < feed.P * (1 - 1e-9)),
         _TRACE: (_ut._pump, u, feed, out, V, eta, power, H),
         "power": _q(power, "W"),
         "pressure_increase": _q(P - feed.P, "Pa"),
@@ -2850,6 +2857,7 @@ def _solve_compressor(u, inlets, outs, th, fs):
                                  vapor_fraction=round(feed.VF or 0.0, 4)))
     out, power, iso = _isentropic_machine(th, feed, P, 1 / eta)
     return {"out": out}, {
+        **_wrong_way(u, P < feed.P * (1 - 1e-9)),
         _TRACE: (_ut._isentropic, u, feed, out, eta, power, iso, False),
         "power": _q(power, "W"),
         "temperature": _q(out.T, "K"),

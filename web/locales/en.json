@@ -141,6 +141,7 @@
     "pressure_gas_required": "{{target}} requires a vapour inlet and vapour between compressor stages.",
     "expander_pressure": "{{target}} requires an outlet pressure at or below the inlet pressure.",
     "compressor_pressure": "{{target}} requires an outlet pressure at or above the inlet pressure.",
+    "pressure_wrong_way": "{{target}}: the outlet pressure is on the wrong side of the inlet pressure. A pump or compressor raises the pressure and a valve lowers it; check the specified pressure.",
     "pipe_liquid_required": "{{target}} requires a single liquid phase throughout the pipe.",
     "pipe_missing_properties": "{{target}} needs valid density and viscosity of each phase.",
     "pump_curve_points": "The pump curve needs at least three points with different flows, positive heads, efficiencies between 0 and 1 and NPSH values that are not negative.",

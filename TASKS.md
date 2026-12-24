@@ -519,7 +519,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T339 | Audit user-defined K-value correlations and safe extension interfaces. | T159K | done (PR of `agent/T339-k-values`, D407): `thermo.k_values` per component; code of the user stays in Python (D133) |
 | T340 | Audit polynomial K-value correlations with documented units and range checks. | — | done (PR of `agent/T339-k-values`, D407) |
 | T341 | Audit tabulated K-value interpolation with bounds and warnings. | — | done (PR of `agent/T339-k-values`, D407) |
-| T342 | Extend GERG-2008 beyond the current single-phase analysis tool where validated phase-equilibrium and flowsheet use is supported. | T190 | todo (extend; audit existing implementation) |
+| T342 | Extend GERG-2008 beyond the current single-phase analysis tool where validated phase-equilibrium and flowsheet use is supported. | T190 | done (PR of `agent/T342-gerg-flowsheet`, D408): package GERG2008 with phase equilibrium |
 | T343 | Audit separate equilibrium and enthalpy model selection; validate consistent reference states. | — | done (PR of `agent/T339-k-values`, D407): `thermo.enthalpy` |
 | T344 | Audit local unit-level thermodynamic model overrides and stream reflashing. | — | todo (audit first) |
 | T345 | Audit multiple BIP sets and selection per model/unit. | T180, T181 | todo (audit first) |

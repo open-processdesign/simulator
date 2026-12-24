@@ -1997,6 +1997,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Property methods "Your own K-values" and Grayson–Streed; a choice of method for enthalpy, entropy and volume beside every equilibrium method (D407).
 - Next in this group: T342 (GERG-2008 on the flowsheet), T344/T345 (model and parameters per unit), then report to the coordinator.
 
+## 2026-12-24 · T342 · Claude
+- Property method GERG-2008 with phase equilibrium on the flowsheet, checked against `teqp` (D408). Next: T344/T345.
+
 ## 2026-12-24 · T418 · Claude (Duet)
 - done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).
 - checked: engine and web tests; the form's own requests answered by the real calculator. Not opened in a browser before the merge.

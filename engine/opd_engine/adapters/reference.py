@@ -99,7 +99,7 @@ from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, group_models, k_models, prsv_mix, saft, translated_pr
+from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, prsv_mix, saft, translated_pr
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash
@@ -141,7 +141,7 @@ THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILS
 # Equations of state for both phases, with one k_ij per pair.
 EOS_PACKAGES = frozenset({"PR", "PRSV", "TCPR", "SRK"}) | saft.HELMHOLTZ_PACKAGES
 # Methods chosen for their liquid volumes, which then replace the liquid-volume correlations.
-_OWN_VOLUME = frozenset({"TCPR", "BWRS"})
+_OWN_VOLUME = frozenset({"TCPR", "BWRS", "GERG2008"})
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -1012,7 +1012,7 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
         return _uniquac_rows(fs)
     if fs.thermo.package in classic_activity.BINARY:
         return classic_activity.rows(fs, _uniquac_size)
-    if fs.thermo.package not in EOS_PACKAGES:
+    if fs.thermo.package not in EOS_PACKAGES or fs.thermo.package == "GERG2008":  # its pairs are part of the equation
         return []
     given = {}
     for p in fs.thermo.binary_parameters:
@@ -1150,6 +1150,9 @@ class ReferenceAdapter:
         for method in {fs.thermo.package, fs.thermo.enthalpy} & saft.CORRESPONDING_STATES:
             if any(c.cas in saft.BONDED for c in fs.components):
                 issues.append(_error("unsupported_thermo", "thermo", None, package=method, engine=self.name))
+        if "GERG2008" in (fs.thermo.package, fs.thermo.enthalpy):
+            outside = [c for c in fs.components if c.cas not in gerg_mixture.COMPONENTS]
+            issues += [_error("gerg_component", "component", c.id, component=c.name) for c in outside]
         if fs.thermo.package == "KVALUE":
             ids = [c.id for c in fs.components]
             unknown = sorted({row.component for row in fs.thermo.k_values} - set(ids))
@@ -1325,6 +1328,12 @@ class ReferenceAdapter:
                     del traces[uid]
                 else:
                     traces[uid] = built
+        if "GERG2008" in (fs.thermo.package, fs.thermo.enthalpy):
+            low, high = gerg_mixture.T_RANGE
+            outside = [sid for sid, st in states.items() if st.F > _ZERO_FLOW and not (low <= st.T <= high and st.P <= gerg_mixture.P_MAX)]
+            if outside:
+                issues.append(_issue(Severity.WARNING, "gerg_range", "thermo", None, streams=", ".join(outside[:5]),
+                                     min=low, max=high, pressure=gerg_mixture.P_MAX / 1e6))
         for cid, curve in zip(th.ids, th.k_curves):
             outside = [sid for sid, st in states.items() if curve and st.zs and st.F > _ZERO_FLOW and not curve.covers(st.T)]
             if outside:

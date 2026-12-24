@@ -77,7 +77,7 @@ function Entry({ id, name, row, onSet }: { id: string; name: string; row: KValue
   );
 }
 
-const ENTHALPY: ThermoPackage[] = ["IDEAL", "PR", "SRK", "PRSV", "TCPR", "PCSAFT", "CPA", "LKP", "BWRS"];
+const ENTHALPY: ThermoPackage[] = ["IDEAL", "PR", "SRK", "PRSV", "TCPR", "PCSAFT", "CPA", "LKP", "BWRS", "GERG2008"];
 /** What a method uses when nothing is chosen; the others use their own. */
 const DEFAULT: Partial<Record<ThermoPackage, ThermoPackage>> = { KVALUE: "IDEAL", GRAYSON: "SRK" };
 

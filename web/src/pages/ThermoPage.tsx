@@ -32,6 +32,7 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
   { id: "MARGULES", available: true },
   { id: "VANLAAR", available: true },
   { id: "REGULAR", available: true },
+  { id: "GERG2008", available: true },
   { id: "FLORY", available: true },
   { id: "GRAYSON", available: true },
   { id: "KVALUE", available: true },
@@ -210,7 +211,7 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
       <h2 className="text-base font-semibold">{t(keyFor("thermo.binary_title", pkg))}</h2>
       {!columns ? (
         <p className="text-sm text-muted">
-          {t(pkg === "IDEAL" ? "thermo.binary_not_needed" : pkg === "GRAYSON" ? "thermo.binary_solubility"
+          {t(pkg === "IDEAL" ? "thermo.binary_not_needed" : pkg === "GRAYSON" ? "thermo.binary_solubility" : pkg === "GERG2008" ? "thermo.binary_in_equation"
             : pkg === "IAPWS97" ? "thermo.water_parameters" : "thermo.group_parameters")}
         </p>
       ) : n < 2 ? (

@@ -199,7 +199,7 @@
       "tolerance": 0.003
     },
     {"label": {"en": "E-5, duty", "tr": "E-5, ısı yükü"}, "path": "units.E-5.duty", "reference": 13.0288, "unit": "MMBtu/h", "tolerance": 0.01},
-    {"label": {"en": "R-6, duty", "tr": "R-6, ısı yükü"}, "path": "units.R-6.duty", "reference": -1.39, "unit": "MMBtu/h", "tolerance": 0.01},
+    {"label": {"en": "R-6, duty", "tr": "R-6, ısı yükü"}, "path": "units.R-6.duty", "reference": -1.39, "unit": "MMBtu/h", "tolerance": 0.01, "gap": {"en": "CHEMCAD's heat of reaction is 1.1 % larger. NASA's formation enthalpies and heat capacities (TM-4513) give -1.377 MMBtu/h for the same outlet, within 0.2 % of this engine.", "tr": "CHEMCAD'in tepkime ısısı %1,1 daha büyük. NASA'nın oluşum entalpileri ve ısı kapasiteleri (TM-4513) aynı çıkış için -1,377 MMBtu/sa verir; bu motor bununla %0,2 içinde tutar."}},
     {"label": {"en": "E-8, duty", "tr": "E-8, ısı yükü"}, "path": "units.E-8.duty", "reference": -13.8518, "unit": "MMBtu/h", "tolerance": 0.01},
     {"label": {"en": "K-2, power", "tr": "K-2, güç"}, "path": "units.K-2.power", "reference": 419.638, "unit": "hp", "tolerance": 0.01},
     {"label": {"en": "K-11, power", "tr": "K-11, güç"}, "path": "units.K-11.power", "reference": 2.59608, "unit": "hp", "tolerance": 0.01}

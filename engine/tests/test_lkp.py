@@ -25,3 +25,36 @@ def test_flash():
     result = ENGINE.simulate(doc)
     assert result.converged, result.issues
     assert 0 <= result.document["results"]["units"]["F-101"]["vapor_fraction"]["value"] <= 1
+
+
+def test_partial_derivatives_at_fixed_volume():
+    model = LKP([190.564, 126.192], [4.5992e6, 3.3958e6], [.011, .037],
+                [[0, .023], [.023, 0]])
+    for v in (1/8000.1, .002):
+        n = np.array([.8, .2])
+        _, _, derivatives, _ = model.terms(300, v, n)
+        for i, step in enumerate(np.eye(2)*1e-5):
+            delta = model._energy(300, v, n+step)[0] - model._energy(300, v, n-step)[0]
+            assert derivatives[i] == pytest.approx(delta/2e-5, rel=1e-6)
+
+
+def test_helmholtz_identity():
+    from test_saft import thermo
+    th = thermo("LKP", "methane", "propane")
+    phase = th.flasher.gas.to_TP_zs(350., 5e4, [.4, .6])
+    assert phase.H_dep() - 350*phase.S_dep() == pytest.approx(8.31446261815324*350*phase.lnphi())
+
+
+@pytest.mark.parametrize("temp,p_limit,y_limit", [(273, .093, .056), (313, .065, .02)])
+def test_propane_butane_regression_ceiling(temp, p_limit, y_limit):
+    """Keep known deviations bounded even when the validation center flags a gap."""
+    import json
+    from pathlib import Path
+    from opd_engine.runtime import benchmark
+
+    path = Path(__file__).resolve().parents[2] / "validation" / f"propane-butane-{temp}k.case.json"
+    case = json.loads(path.read_text(encoding="utf8"))
+    rows = [row for row in benchmark(None, case)["rows"] if row["model"] == "LKP"]
+    assert len(rows) == 10
+    for row in rows:
+        assert abs(row["deviation"]) <= {"pressure": p_limit, "y": y_limit}[row["quantity"]]

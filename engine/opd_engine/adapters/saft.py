@@ -26,7 +26,8 @@ from .association_eos import Cpa, HelmholtzPhase, PcSaft
 
 from .lkp import LKP
 
-PACKAGES = frozenset({"PCSAFT", "CPA", "LKP"})
+PACKAGES = frozenset({"PCSAFT", "CPA"})
+HELMHOLTZ_PACKAGES = PACKAGES | {"LKP"}
 _WATER = "7732-18-5"
 _KEYS = ("m", "sigma", "epsilon", "mu", "donors", "acceptors", "kappa", "energy")
 _CPA_KEYS = ("a0", "b", "c1", "Tc", "donors", "acceptors", "dimers", "beta", "energy")

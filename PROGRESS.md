@@ -1927,3 +1927,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T300 · ChatGPT · Source attributed pump curve data
 - Added pump_catalog_json and curve_id selection for a 2900 rpm water example. Eleven tests passed including the published power check.
 - Next / blockers: Illustrative curve only, no certified vendor data.
+
+## 2026-12-24 · T301 · ChatGPT · Compressor maps and operating envelopes

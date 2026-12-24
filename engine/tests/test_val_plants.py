@@ -55,22 +55,26 @@ DWSIM_PRESSURE = {("mixer–splitter recycle", sid) for sid in ("S1", "R1", "P1"
 DWSIM_DUTY = {"specified-temperature water-gas shift": 0.013}
 
 
-#: DWSIM takes methanol and water from ChemSep; ours come from measurements (D434). The engines are compared with the same parameters.
-def with_chemsep(doc):
+def same_parameters(doc):
+    """The engines are compared with the same binary parameters, those of ChemSep for methanol and water. Ours come from measurements
+    (D430, D434); benzene and toluene boil so close together that a k_ij of −0.002 instead of 0 moves the vapour fraction of a drum by 0.04."""
     ids = {c["cas"]: c["id"] for c in doc["components"]}
-    if doc["thermo"]["package"] != "NRTL" or set(ids) != {"67-56-1", "7732-18-5"}:
+    m, w, b, t = (ids.get(cas) for cas in ("67-56-1", "7732-18-5", "71-43-2", "108-88-3"))
+    if doc["thermo"]["package"] == "PR" and b and t:
+        values = [(b, t, "kij", 0.0)]
+    elif doc["thermo"]["package"] == "NRTL" and m and w:
+        values = [(m, w, "nrtl_b", -95.13), (w, m, "nrtl_b", 398.95), (m, w, "nrtl_alpha", 0.2999)]
+    else:
         return doc
-    m, w = ids["67-56-1"], ids["7732-18-5"]
-    values = ((m, w, "nrtl_b", -95.13), (w, m, "nrtl_b", 398.95), (m, w, "nrtl_alpha", 0.2999))
-    parameters = [{"i": i, "j": j, "name": name, "value": value, "source": "user"} for i, j, name, value in values]
-    return {**doc, "thermo": {**doc["thermo"], "binary_parameters": parameters}}
+    own = [{"i": i, "j": j, "name": name, "value": value, "source": "user"} for i, j, name, value in values]
+    return {**doc, "thermo": {**doc["thermo"], "binary_parameters": [*doc["thermo"].get("binary_parameters", []), *own]}}
 
 
 @pytest.mark.parametrize("title", DWSIM)
 def test_dwsim_results(title):
     """Limits: 1.5 K, 0.02 for fractions, 1 % for flows of one phase, powers and duties. The flow of a phase and the
     duty of a drum follow from the vapour fraction, so 0.02 of the feed and its heat of vaporization (35 kJ/mol) are added."""
-    doc = with_chemsep(CASES[title])
+    doc = same_parameters(CASES[title])
     ours = solve(doc)
     feed = sum(s["state"]["molar_flow"]["value"] for s in doc["streams"] if s.get("state"))
     drums = any(u["type"] == "flash" for u in doc["units"])

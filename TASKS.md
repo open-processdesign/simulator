@@ -466,7 +466,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | wip (Claude: electrolytes D246; gases, pipe friction, diffusion, melting curves, cooling tower, water, vessel and pump cost D251; reactors, columns and DWSIM are free) |
 | T316 | Persistent process revision history and restore. | T171 | done (Claude) |
 | T317 | Compare two process documents including inputs, results and units. | T171 | done (Claude) |
-| T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | todo (Claude UI, engine ready in #272) |
+| T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | done (Claude, D473) |
 | T319 | Python API and extension points for custom units. Needs the safety decision of T159K2. | T159K2 | linked |
 | T320 | Extend instructor tools (T131) with several assignments and class management; accounts would need a server (D011). | T131, T158 | done without accounts (2026-12-23) |
 | T321 | Digital twin pilot with read-only plant data mapping and timestamp handling. | – | done, pilot (Claude; D241). Reads files only; a live link to a plant historian would be a new task. |
@@ -1344,12 +1344,14 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1024 | **Large flowsheets.** Measure drawing and solving with 50, 100 and 200 units; fix what is slow; keep the measurement as a test. | T1017 | todo |
 | T1025 | **Read stream data from Excel and CSV.** Feeds (flow, composition, temperature, pressure) with units, with a preview before anything changes. | – | todo |
 | T1026 | **Open DWSIM files.** Read the XML of the user's own `.dwxmz`/`.dwxml` file: components, streams, connections and the units that exist here; list what was left out. No DWSIM code is copied. | – | todo |
-| T1027 | **Screens for the engine work of #274–#283.** Evaporator, crystalliser, PITZER and LKP on the flowsheet; packing, pump and compressor records to choose from; Hayden–O'Connell, methane hydrate, corrosion and solubility data. Split when started. | T187B, T159H, T191, T195, T212, T266, T299–T301, T311 | todo |
+| T1027 | **Screens for the engine work of #274–#283.** Evaporator, crystalliser, PITZER and LKP on the flowsheet; packing, pump and compressor records to choose from; Hayden–O'Connell, methane hydrate, corrosion and solubility data. Split when started. | T187B, T159H, T191, T195, T212, T266, T299–T301, T311 | done (Claude, D472; rest in T1027B, T1027C) |
+| T1027B | **Pitzer brines on the flowsheet** (#274): property method, evaporator and crystalliser with imposed water removal. The flowsheet has a multiple-effect evaporator and a solution crystalliser meanwhile (T431, T444). | T347 | blocked: T347 gives these units their duties and recycles first, so that the inputs are chosen once |
+| T1027C | **Hayden–O’Connell on a screen** (#276). The engine takes effective pair parameters, which users do not have. Needs the correlations from critical data and dipole moment, from a source that can be opened. | T191 | blocked: source |
 | T1028 | **JOSS paper draft** (`paper.md`, `paper.bib`): need, features, validation results. Submission is the maintainer's decision. | T1017, T1021 | todo |
-| T1029 | **File compatibility.** The format is fixed at version 0.1. Keep a set of saved files from every release and test that each still opens and gives the same result; define how a version step is migrated. | – | todo |
+| T1029 | **File compatibility.** The format is fixed at version 0.1. Keep a set of saved files from every release and test that each still opens and gives the same result; define how a version step is migrated. | – | done (Claude, D471) |
 | T1030 | **Dependency and licence check.** Known vulnerabilities and licences of npm and Python packages, reported on a schedule. | – | todo |
 | T1031 | **Worked course problems.** Complete exercises with a hand solution beside the program's steps, one per main topic (balances, flash, distillation, exchanger, reactor, piping). Openly licensed or own problems only. | T1021 | todo |
-| T1032 | **Harden the data modules of #274–#283.** Methane hydrate and solubility answer with `ok` and `issues` instead of an exception; tests that notice a changed constant; an openly readable source for the packing table (it cites a Scribd upload); examples in `docs/engine-requests.md`. | T195, T299, T311 | todo |
+| T1032 | **Harden the data modules of #274–#283.** Methane hydrate and solubility answer with `ok` and `issues` instead of an exception; tests that notice a changed constant; an openly readable source for the packing table (it cites a Scribd upload); examples in `docs/engine-requests.md`. | T195, T299, T311 | done (Claude, D472) |
 
 ### Found while testing (Claude Duet, T1260–T1299)
 

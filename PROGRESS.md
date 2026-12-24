@@ -2019,6 +2019,25 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - PSRK as a property method (D410); T110b and T192 closed with it. The group T326–T345 is done except T333 (Hayden–O'Connell on the flowsheet): the source and what it needs are in its row of TASKS.md.
 - Next groups for Claude: distillation T379–T395, solver T510–T520, data T360–T378, electrolytes T346–T359.
 
+## 2026-12-24 · T1029 · Claude (general gaps)
+- done: files, results and schemas of 0.1.0 to 0.1.3 and of today; upgrade steps in the engine and the web app (none needed yet); a file of a newer version is named as such.
+- checked: all 18 kept files reproduce their old results.
+- with every release: run `engine/scripts/keep_saved_files.py`.
+- next: the screens of T1027 and T318.
+
+
+## 2026-12-24 · T1027, T1032 · Claude (general gaps)
+- done: Analysis tool "Methane hydrate"; data library sets "Solubility of a solid" and "Corrosion in sulphuric acid"; published example curves in the pump and compressor tools; examples in `docs/engine-requests.md`.
+- LKP was already on the property method page.
+- checked: engine and web tests, all four screens opened with the real engine.
+- next: T318 (explanations beside the messages), T1025.
+
+## 2026-12-24 · T318 · Claude (project)
+
+- Messages (bottom panel and Results summary) show "What to look at"; calculation steps show what the number means, in both languages (D473).
+- Fixed on the way: Run on a new, empty document showed a Python traceback.
+- Tests: every id the engine can send has a text in both locales; the closest end of an exchanger; the empty flowsheet; the screen with a scripted engine. Opened with the real engine in Chrome.
+
 ## 2026-12-24 · T418 · Claude (Duet)
 - done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).
 - checked: engine and web tests; the form's own requests answered by the real calculator. Not opened in a browser before the merge.
@@ -2100,7 +2119,7 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - next: dynamics, T471 to T490.
 
 ## 2026-12-24 · T770 to T808 (tests of heat transfer) · Claude (Duet, third session)
-- done: 38 suites linked to their evidence in `docs/validation_case_plan.csv` (255 of 300 cases; the others have a reason); 130 new tests in `test_val_heat_streams.py` and `test_val_heat_equipment.py`; three new cases in the Validation Center.
+- done: 37 suites closed and 39 linked to their evidence in `docs/validation_case_plan.csv` (255 of 300 cases; the others have a reason); 130 new tests in `test_val_heat_streams.py` and `test_val_heat_equipment.py`; three new cases in the Validation Center.
 - wrong results found and fixed: the water dew point of flue gas was 0.7 to 1.3 K low; the Bell–Delaware calculator stopped with zero clearances.
 - found outside this range, not changed: T1260 (liquid enthalpy with activity models) and T1261 (GERG-2008 and liquid water).
 - blocked: T796 waits for T421 (plates with two phases), T808 for T530 (measured exchanger).

@@ -2067,3 +2067,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: pictures of the new equipment (they use the nearest existing ones); a published hydrocyclone case with every input.
 - T434 is linked and stays with its owner.
 - next: economics, T502 to T509.
+
+## 2026-12-24 · T1019 · Claude (general gaps)
+- done: crash screen for a view, a tool and the whole page, with save, retry and reload (`web/src/components/CrashScreen.tsx`).
+- checked: Vitest; `e2e/crash.spec.ts` in Chrome with a stored flowsheet that cannot be drawn.
+- next: T1029 (file compatibility), then the screens of T1027 and T318.

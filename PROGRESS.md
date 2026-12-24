@@ -1948,6 +1948,6 @@ The session that worked on the night of 23–24 December has stopped. None of it
 
 ## 2026-12-24 · T1040 · Claude · Skills for calculations
 - Done: skills `add-calculation` (`check.py`), `validate-calculation` (`mutate.py`) and `stress-flowsheet` (`stress.py`), linked from AGENTS.md §5. Tried on the modules of `main`, on the 15 examples and on the new modules of the open PRs #274–#283.
-- Found, not fixed: T1041 (order of units in the HDA template) and T1042 (missing text). In the open PRs, `packing_data`, `hydrate`, `solubility_data` and `corrosion` have no screen and no request example; `methane_hydrate_json` and `solubility_data_json` do not answer with `ok` and `issues`; the packing table cites an upload page.
+- Found, not fixed: T1041 (order of units in the HDA template) and T1042 (missing text). In the new modules of #274–#283, `packing_data`, `hydrate`, `solubility_data` and `corrosion` have no screen and no request example; `methane_hydrate_json` and `solubility_data_json` do not answer with `ok` and `issues`; the packing table cites an upload page.
 - Tests: the scripts have their own, run in the engine workflow.
-- Next / blockers: run `check.py` and `mutate.py` on #274–#283 before they are merged. IDs T326–T1015 are reserved by #284 and #285.
+- Next / blockers: #274–#283 were merged meanwhile; the points above still have to be fixed in their modules. IDs T326–T1015 are reserved by #284 and #285.

@@ -56,6 +56,7 @@ class UnitModel:
     other_options: tuple[str, ...] = ()  # checked by the solver
     optional_ports: tuple[str, ...] = ()
     verify: str = ""  # "module:function" of (u, ins, outs) that returns further [(code, params)]
+    reaction: bool = False  # components are made and consumed
     steam: bool = False  # works with IAPWS-IF97, which has only water
 
 
@@ -64,6 +65,9 @@ THERMAL = {"temperature": positive("K"), "duty": Spec("W")}
 ONE_PRESSURE = (("pressure", "pressure_drop"), False)
 ONE_THERMAL = (("temperature", "duty"), True)
 
+_DECAY = {"time_on_stream": Spec("s", low=0.0), "decay_rate": Spec("1/s", low=0.0), "decay_order": Spec("1", 1.0, 0.0, 5.0)}
+_KINETICS = {"other_options": ("reactions", "phase"), "verify": "beds:verify", "reaction": True}
+_GAS_LIQUID = (("gas_in", "liquid_in"), ("vapor", "liquid"))
 _SIDES = ("hot_1", "hot_2", "hot_3", "cold_1", "cold_2", "cold_3")
 
 MODELS: dict[str, UnitModel] = {
@@ -84,6 +88,27 @@ MODELS: dict[str, UnitModel] = {
          "last_pressure": positive("Pa", 2e4, 1e7), "first_coefficient": positive("W/m2/K", 2500.0), "last_coefficient": positive("W/m2/K", 1200.0),
          "boiling_point_rise": Spec("K", low=0.0, high=100.0)},
         ((("product_fraction", "effect_area"), True),), {"arrangement": ("forward", "backward")}, ("solvent",), optional_ports=("condensate",)),
+    "packed_bed_reactor": UnitModel(
+        ("in",), ("out",), "beds:packed_bed_reactor",
+        {"temperature": positive("K"), "coolant_temperature": positive("K"), "bed_length": positive("m", required=True), "bed_diameter": positive("m", required=True),
+         "tubes": positive("1", 1, 1e5, whole=True), "particle_diameter": positive("m", required=True), "voidage": Spec("1", 0.4, 0.2, 0.95), "catalyst_density": positive("kg/m3"),
+         "wall_coefficient": Spec("W/m2/K", 50.0, 0.0), "gas_diffusivity": positive("m2/s"), "effective_diffusivity": positive("m2/s"), **_DECAY},
+        ((("temperature", "coolant_temperature"), False),), {"transfer": ("none", "film_and_pores")}, **_KINETICS),
+    "fluidised_bed_reactor": UnitModel(
+        ("in",), ("out",), "beds:fluidised_bed_reactor",
+        {"temperature": positive("K", required=True), "bed_height": positive("m", required=True), "bed_diameter": positive("m", required=True), "particle_diameter": positive("m", required=True),
+         "particle_density": positive("kg/m3", required=True), "bubble_diameter": positive("m", required=True), "minimum_voidage": Spec("1", 0.45, 0.2, 0.95),
+         "gas_diffusivity": positive("m2/s", required=True), **_DECAY}, **_KINETICS),
+    "trickle_bed_reactor": UnitModel(
+        *_GAS_LIQUID, "beds:trickle_bed_reactor",
+        {"temperature": positive("K", required=True), "pressure_drop": Spec("Pa", low=0.0), "bed_length": positive("m", required=True), "bed_diameter": positive("m", required=True),
+         "catalyst_density": positive("kg/m3", required=True), "gas_liquid_transfer": positive("1/s", required=True), "liquid_solid_transfer": positive("1/s", required=True),
+         "effectiveness": positive("1", 1.0, 1.0), "wetting": positive("1", 1.0, 1.0), **_DECAY}, **_KINETICS),
+    "gas_liquid_reactor": UnitModel(
+        *_GAS_LIQUID, "beds:gas_liquid_reactor",
+        {"temperature": positive("K", required=True), "pressure_drop": Spec("Pa", low=0.0), "liquid_volume": positive("m3", required=True), "gas_liquid_transfer": positive("1/s", required=True),
+         "interfacial_area": positive("1/m", required=True), "gas_reactant_diffusivity": positive("m2/s", required=True), "liquid_reactant_diffusivity": positive("m2/s", required=True)},
+        components=("gas_reactant", "liquid_reactant"), **_KINETICS),
 }
 
 

@@ -19,6 +19,28 @@ export const DRAWINGS: Record<string, Drawing> = {
       </>
     ),
   },
+  trickle: {
+    ports: { liquid_in: ["left", 16, 12], gas_in: ["right", 48, 12], vapor: ["right", 48, 48], liquid: ["bottom", 32, 62] },
+    body: (p) => (
+      <>
+        <path d="M16 10 A16 7 0 0 1 48 10 V54 A16 7 0 0 1 16 54 Z" fill={p.paint("reactor")} />
+        <path d="M16 20 H48 M16 42 H48" {...p.bold} />
+        <path d="M16 42 L27 20 M22 42 L33 20 M28 42 L39 20 M34 42 L45 20 M40 42 L48 26 M16 30 L21 20" {...p.thin} />
+        <path d="M24 13 V18 M32 13 V18 M40 13 V18" {...p.cold} />
+      </>
+    ),
+  },
+  sparged: {
+    ports: { liquid_in: ["left", 14, 18], gas_in: ["left", 14, 52], vapor: ["top", 32, 4], liquid: ["right", 50, 46] },
+    body: (p) => (
+      <>
+        <path d="M14 12 A18 8 0 0 1 50 12 V52 A18 8 0 0 1 14 52 Z" fill={p.paint("reactor")} />
+        <path d="M14 24 H50 V52 A18 8 0 0 1 14 52 Z" {...p.liquid} />
+        <path d="M14 52 H40" {...p.bold} />
+        <path d="M22 46 V45 M30 42 V41 M38 46 V45 M26 36 V35 M34 34 V33 M42 38 V37 M30 29 V28" {...p.bold} />
+      </>
+    ),
+  },
   effects: {
     ports: { in: ["left", 4, 32], vapor: ["right", 60, 14], condensate: ["right", 60, 32], concentrate: ["right", 60, 50] },
     body: (p) => (

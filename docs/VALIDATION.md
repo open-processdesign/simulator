@@ -548,3 +548,37 @@ No measured data were compared. The methods differ from each other by 30 % and m
 | Air cooler: a sized bundle, rated | the same outlet | 0.001 K |
 
 The LNG paper uses Peng–Robinson with the binary parameters of Aspen Plus; ours are zero, which we take to be the reason for the 6 %, but did not prove. The multistream model has no heat leak and no geometry. The fired heater has no radiant section model: the stack temperature is an input.
+
+## Catalytic beds and the gas–liquid reactor on the flowsheet (T407 to T411, T417; `engine/tests/test_beds.py`, `test_unit_models.py`)
+
+| Check | Reference | Difference |
+|---|---|---|
+| Packed bed with an expanding gas, A → 4 R: 140 kg of catalyst for 35 % conversion | Levenspiel, Chemical Reaction Engineering, 3rd ed., example 18.4 | conversion 5e-4 |
+| Effectiveness of a pellet at a Thiele modulus of 64.4: 0.0155 | the same, example 22.1 | 1e-4 |
+| Enhancement factors for Ha = 15.84 and 5.01 | the same, example 24.6 | 2 %; 5 % (the book reads them as fast reactions, E = Ha) |
+| Enhancement: 1, Ha/tanh Ha and E_i | limits of the film model | 1e-4; 1e-6; 1e-3 |
+| Cooled packed bed | the calculator with constant properties, whose exact cases are tested apart | conversion 3 %, hot-spot rise 7 %, pressure drop 5 % |
+| Adiabatic packed bed | outlet temperature of the enthalpy balance | 1 K |
+| Bed limited by the film only | exact 1 − exp(−k_c a V/Q) | 5 % |
+| Aged catalyst, first order: ln(1 − X) in proportion to the activity | exact | 1 % |
+| Fluidised and trickle beds | the calculators of T225 and T226 with the same numbers | 1 %; 1e-6 |
+| Mass and energy balance of all four | flowsheet balance check | 1e-6 |
+
+Limits: one reaction of first order in a dilute reactant for the fluidised and trickle beds; the pellet has the temperature of the gas; the whole bed has one activity; the gas side of the gas–liquid film has no resistance. No measured plant or pilot data were compared.
+
+## Polymerization and kinetics of several reactions (T412 to T414; `engine/tests/test_calc_polymerization.py`, `test_calc_network_fit.py`)
+
+| Check | Reference | Difference |
+|---|---|---|
+| k_p at 50 °C from the stored factors: styrene 237, methyl methacrylate 642 L/(mol s) | values that these factors give; a check of the units, not of the source | 1 % |
+| Conversion against time with a decaying initiator | exact solution (dead-end polymerization) | 1e-5 |
+| Dispersity 1.5 for combination and 2 for disproportionation; chain length from the kinetic chain length | exact limits for long chains | 0.2 % |
+| Chain transfer | Mayo's equation | 0.2 % |
+| Moments of the dead chains | direct sum over 2000 chain lengths | 1e-9 |
+| Area, Mₙ and M_w of the distribution curve | the moments | 0.5 %; 2 %; 2 % |
+| Step growth at 99 % conversion: X_n 100, X_w 199, dispersity 1.99 | Flory | rounding |
+| α-Pinene, five constants from 40 measurements: sum of squares 19.8721 | COPS 3.0 benchmark set, problem 5 (data of Fuguitt and Hawkins, 1947) | 1e-3 |
+| A → B → C at three temperatures: both k and both activation energies | exact data | 1e-5; 1e-4 |
+| Two parallel paths of which only the reactant is measured | the tool says that k₁ and k₂ cannot be told apart; their sum is right | 1e-4 |
+
+No measured molar-mass distribution was compared. There is no gel effect, so bulk results above about 20 % conversion are too low, and the tool says so. The propagation constants are from table 1 of D'hooge et al., Polymers 7 (2015) 1789 (CC BY). The benchmark report gives the sum of squares but not the constants; ours (5.93, 2.96, 2.05, 27.5 and 4.00 · 10⁻⁵ 1/s) are therefore only kept against changes. The intervals are linear approximations.

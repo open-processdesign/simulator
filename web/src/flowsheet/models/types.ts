@@ -24,6 +24,8 @@ export interface UnitModelDef {
   /** SI unit and kind of every specification that the catalogue does not have. */
   specs: Record<string, [unit: string, kind: string]>;
   settings: Setting[];
+  /** Takes the reactions of the kinetic reactors. */
+  kinetics?: true;
   /** Kinds of the results that have no kind yet. */
   results: Record<string, string>;
   family: Family;

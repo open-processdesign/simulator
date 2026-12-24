@@ -609,37 +609,37 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T407 | Integrate packed-bed reactor as a flowsheet unit using solved inlet states. | T224 | todo (extend; audit existing implementation) |
-| T408 | Integrate fluidized-bed reactor as a flowsheet unit using solved inlet states. | T225 | todo (extend; audit existing implementation) |
-| T409 | Integrate trickle-bed reactor as a flowsheet unit using solved inlet states. | T226 | todo (extend; audit existing implementation) |
-| T410 | Extend gas-liquid kinetics with coupled mass transfer and phase equilibrium. | T17, T226 | todo (extend; audit existing implementation) |
-| T411 | Extend gas-liquid-solid heterogeneous kinetics and transfer limitations. | T224, T226 | todo (extend; audit existing implementation) |
-| T412 | Model polymerization kinetics using independently documented rate laws. | T17, T148 | todo |
-| T413 | Calculate polymer molecular-weight distribution and moments with a benchmark. | T17 | todo |
-| T414 | Extend kinetic parameter estimation to multiple coupled reactions with uncertainty and identifiability checks. | T293 | todo (extend; audit existing implementation) |
+| T407 | Integrate packed-bed reactor as a flowsheet unit using solved inlet states. | T224 | done (Claude, 2026-12-24) |
+| T408 | Integrate fluidized-bed reactor as a flowsheet unit using solved inlet states. | T225 | done (Claude, 2026-12-24) |
+| T409 | Integrate trickle-bed reactor as a flowsheet unit using solved inlet states. | T226 | done (Claude, 2026-12-24) |
+| T410 | Extend gas-liquid kinetics with coupled mass transfer and phase equilibrium. | T17, T226 | done (Claude, 2026-12-24) |
+| T411 | Extend gas-liquid-solid heterogeneous kinetics and transfer limitations. | T224, T226 | done (Claude, 2026-12-24) |
+| T412 | Model polymerization kinetics using independently documented rate laws. | T17, T148 | done (Claude, 2026-12-24) |
+| T413 | Calculate polymer molecular-weight distribution and moments with a benchmark. | T17 | done (Claude, 2026-12-24) |
+| T414 | Extend kinetic parameter estimation to multiple coupled reactions with uncertainty and identifiability checks. | T293 | done (Claude, 2026-12-24) |
 | T415 | Extend sourced kinetic rate-constant data under the existing task. | T220, T297 | linked (existing task; do not duplicate) |
 | T416 | Expand catalyst physical and kinetic records with provenance and applicable conditions. | T298 | linked (existing task; do not duplicate) |
-| T417 | Couple catalyst deactivation and changing reaction rates to the flowsheet. | T223, T229 | todo (extend; audit existing implementation) |
+| T417 | Couple catalyst deactivation and changing reaction rates to the flowsheet. | T223, T229 | done (Claude, 2026-12-24) |
 
 ### Heat transfer and thermal equipment (P1)
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T418 | Implement double-pipe exchanger sizing and fixed-geometry rating. | T118 | todo |
-| T419 | Implement multistream heat exchanger with coupled energy balance and temperature constraints. | T20, T22 | todo |
-| T420 | Extend multistream heat exchanger to LNG cryogenic/phase-change service with reference benchmarks. | T20, T22 | todo |
-| T421 | Extend plate exchanger rating to two-phase heat transfer and pressure losses. | T209 | todo |
-| T422 | Integrate plate exchanger design/rating into flowsheet. | T209 | todo (extend; audit existing implementation) |
-| T423 | Integrate detailed Bell-Delaware geometry and pressure losses with flowsheet rating. | T208 | todo (extend; audit existing implementation) |
-| T424 | Implement fixed-bundle air-cooler off-design rating rather than required-area sizing only. | T210 | todo (extend; audit existing implementation) |
-| T425 | Extend kettle reboiler thermal sizing and geometry-based rating. | T115E, T118 | todo (extend; audit existing implementation) |
-| T426 | Couple thermosiphon circulation hydraulics and thermal duty. | T115E | todo (extend; audit existing implementation) |
-| T427 | Audit forced-circulation reboiler rating; add validated mode if absent. | T115E | todo (audit first) |
-| T428 | Expand validated film-condensation heat transfer and pressure-loss correlations. | T22, T208 | todo (extend; audit existing implementation) |
-| T429 | Expand validated flow-boiling heat transfer and pressure-loss correlations. | T22, T208 | todo (extend; audit existing implementation) |
+| T418 | Implement double-pipe exchanger sizing and fixed-geometry rating. | T118 | done (Claude, 2026-12-24) |
+| T419 | Implement multistream heat exchanger with coupled energy balance and temperature constraints. | T20, T22 | done (Claude, 2026-12-24) |
+| T420 | Extend multistream heat exchanger to LNG cryogenic/phase-change service with reference benchmarks. | T20, T22 | done (Claude, 2026-12-24) |
+| T421 | Extend plate exchanger rating to two-phase heat transfer and pressure losses. | T209 | partly done (Claude, 2026-12-24): boiling between plates; blocked: no readable source for condensation and two-phase friction between plates |
+| T422 | Integrate plate exchanger design/rating into flowsheet. | T209 | done (Claude, 2026-12-24) |
+| T423 | Integrate detailed Bell-Delaware geometry and pressure losses with flowsheet rating. | T208 | done (Claude, 2026-12-24) |
+| T424 | Implement fixed-bundle air-cooler off-design rating rather than required-area sizing only. | T210 | done (Claude, 2026-12-24) |
+| T425 | Extend kettle reboiler thermal sizing and geometry-based rating. | T115E, T118 | done (Claude, 2026-12-24) |
+| T426 | Couple thermosiphon circulation hydraulics and thermal duty. | T115E | done (Claude, 2026-12-24) |
+| T427 | Audit forced-circulation reboiler rating; add validated mode if absent. | T115E | done (Claude, 2026-12-24) |
+| T428 | Expand validated film-condensation heat transfer and pressure-loss correlations. | T22, T208 | done (Claude, 2026-12-24) |
+| T429 | Expand validated flow-boiling heat transfer and pressure-loss correlations. | T22, T208 | done (Claude, 2026-12-24) |
 | T430 | Expand fouling resistance data with service conditions and applicability under existing task. | T304 | linked (existing task; do not duplicate) |
-| T431 | Integrate fired-heater process heat, combustion and efficiency model as a flowsheet unit. | T159D | todo (extend; audit existing implementation) |
-| T432 | Integrate multiple-effect evaporator balances as a flowsheet unit. | T157, T217 | todo (extend; audit existing implementation) |
+| T431 | Integrate fired-heater process heat, combustion and efficiency model as a flowsheet unit. | T159D | done (Claude, 2026-12-24) |
+| T432 | Integrate multiple-effect evaporator balances as a flowsheet unit. | T157, T217 | done (Claude, 2026-12-24) |
 
 ### Solids and mechanical separation (P1)
 

@@ -2120,7 +2120,7 @@ The session that worked on the night of 23–24 December has stopped. None of it
 
 ## 2026-12-24 · T514, T515, T516 (part 2) · Claude (solver)
 - done: search for two liquids in every stream (D452); three-phase energy and entropy flashes; decanter and three-phase flash with equations of state; the drum of T1294.
-- open: T1070 (cryogenic mixtures), T1290 (columns with two liquids), T1294 (vapour fraction and duty for the three-phase flash).
+- open: T1070 (cryogenic mixtures). T1290 and T1294 are done (PR #335, D455).
 - next: T286, T511, T512: all streams as unknowns.
 
 ## 2026-12-24 · T286, T511, T512 · Claude (solver)

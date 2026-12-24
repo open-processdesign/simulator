@@ -1655,6 +1655,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: 12 passed in tests/test_solid_liquid.py.
 - Next / blockers: Claude review and any runtime integration. T191 still needs a verified Hayden-O'Connell implementation or the complete published equations.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T308 emission factors
+
+- Done: 125 attributed EPA and DESNZ factors with exact filters and SI conversion (`emission_factors.py`, D190).
+- Tests: `engine/tests/test_emission_factors.py` (15 passed). The entered values were compared with the source documents.
+- Next / blockers: runtime and screen. Upstream factors need a verified published table.
+
 ## 2026-12-24 — Claude — T315C (electrolytes)
 
 - Done: three benchmark cases for electrolytes against the NIST tables of Hamer and Wu; `runs` in calculation cases (D246). They show in the Validation Center and in `opd benchmark`.

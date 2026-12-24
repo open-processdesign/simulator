@@ -6,8 +6,26 @@ const streamPorts = (): Record<string, PortPos> => Object.fromEntries([1, 2, 3].
   [`cold_${n}`, ["right", 56, COLD[i]]], [`cold_${n}_out`, ["left", 8, COLD[i]]],
 ]));
 
+const COLUMN_PORTS: Record<string, PortPos> = { in: ["left", 22, 46], in2: ["left", 22, 14], in3: ["left", 22, 32], top: ["top", 32, 2], bottom: ["bottom", 32, 62] };
+const tower = (p: Parameters<Drawing["body"]>[0]) => (
+  <>
+    <path d="M22 9 A10 7 0 0 1 42 9 V55 A10 7 0 0 1 22 55 Z" fill={p.paint("column")} />
+    <path d="M22 14 H36 M28 20 H42 M22 26 H36 M28 32 H42 M22 38 H36 M28 44 H42 M22 50 H36" {...p.bold} />
+  </>
+);
+
 /** New drawings of the models of D502; other models use the drawing of a related unit. */
 export const DRAWINGS: Record<string, Drawing> = {
+  stages: { ports: COLUMN_PORTS, body: (p) => <>{tower(p)}</> },
+  reactive_stages: {
+    ports: COLUMN_PORTS,
+    body: (p) => (
+      <>
+        {tower(p)}
+        <path d="M23 26 L29 38 M29 26 L35 38 M35 26 L41 38 M29 26 L23 38 M35 26 L29 38 M41 26 L35 38" {...p.thin} />
+      </>
+    ),
+  },
   cold_box: {
     ports: streamPorts(),
     body: (p) => (

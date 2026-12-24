@@ -5,6 +5,7 @@ import { QuantityField } from "@/components/QuantityField";
 import { parseNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
 import { XYChart } from "./charts";
+import { RecordedCurve } from "./RecordedCurve";
 import { useSolvedStream } from "./SafetyTools";
 import { Card, Choice, KeyFigures, ToolLayout, useCalculation } from "./shared";
 
@@ -70,6 +71,7 @@ export function CompressorMap() {
           <input ref={file} type="file" hidden accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label={t("analysis.compressor_map.open_file")}
             onChange={(e) => { void load(e.target.files?.[0]); e.target.value = ""; }} />
         </div>
+        <RecordedCurve set="compressor_catalog" onLoad={(r) => setText((r.lines as SpeedLine[]).flatMap((l) => l.points.map((p) => [l.speed, number(units.toDisplay("volumetric_flow", p.flow)), number(p.head / 1000), number(p.efficiency * 100)].join("\t"))).join("\n"))} />
         <p className="text-xs text-subtle">{t("analysis.compressor_map.rows_help")}</p>
         <fieldset className="flex flex-col gap-2 border-t border-border pt-2">
           <legend className="text-sm font-medium">{t("analysis.compressor_map.reference")}</legend>

@@ -649,6 +649,40 @@ Limits: pump curves are those of water, without a correction for viscosity; the 
 
 Of the ejector equations, the motive pressure for Mach 5.00 has no stated value to check it with. The standard deviation of the equations is 6 to 9 %; the scale-up of the size is our assumption. **T466 (audit):** the orifices of `safety.py` are those of relief valves; no flow meter existed before.
 
+## General column and reactive distillation (T382, T383, T386, T388, T394; `engine/tests/test_stage_column.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Benzene–toluene column, total and partial condenser: profiles, duties, products | `distillation_column`, another algorithm for the same equations | 1e-5 |
+| Dilute absorber, Murphree efficiency 1.0, 0.6 and 0.3 | Kremser's equation with Lewis's exact relation between Murphree and overall efficiency | 0.2 % |
+| Isothermal absorber: duty and outlet | `absorber` (repeated flashes) | 1e-5 |
+| Adiabatic absorber, 4 trays, pentane from methane into oil | Treybal, illustration 8.4 (FOSSEE notebook): 35.5, 36.8, 39.0, 42.3 °C and compositions | 0.3 K; 0.002 in mole fraction |
+| Every pair of specifications | gives back the same column | 1e-5 |
+| Pressure drop of one tray | Sinnott, ch. 11, by hand with an assumed liquid density | 3 % |
+| Reactive stages with a large holdup | equilibrium constant k₁/k₋₁ on every stage | 1 % |
+| No holdup | the column without reaction | 1e-3 |
+| Order of components, twice the size, recycle with disturbed feeds | the same solution | 1e-6; `stress.py` |
+
+In Treybal's example the heat capacity of liquid pentane is taken as 177.53 kJ/(kmol·K); the notebook's 117.53 does not give the book's own 42.3 °C.
+
+Not checked: measured efficiencies, and a published reactive column. The papers we could open leave out holdup, kinetics' units or the operating point. The two units and the older column share the property package.
+
+## Rate-based column (T379 to T381, T384, T385, T387; `engine/tests/test_rate_stage.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Structured packing: k_L, k_V and wetted area at two loads | published calculation for Sulzer DX, Braz. J. Chem. Eng. (SciELO) | 3 %, 4 %, 1 % |
+| Sieve tray transfer units | the equations as in Treybal, with the inputs of illustration 9.11, by hand | 0.1 % |
+| Conductances of a slice and a tray, mass and heat | by hand from the equations | 0.5 % |
+| Very fast transfer | the column of equilibrium stages | 1e-4; 1e-3 K |
+| Dilute absorber with resistance in both films | Colburn's equation for N_OG | 0.3 % |
+| Fluxes of three components with unequal pairs | inverted Maxwell–Stefan matrix of `rate_column.py` | 1e-4 |
+| Packed column, two and three components | the analysis tool "rate-based column" (one temperature, ideal liquid film) | 0.004 in mole fraction, 0.5 % in duty |
+| Air and water | wet-bulb temperature of dry air at 40 °C, psychrometric equation of the cooling tower tool | 1 K |
+| Height of a slice | the error falls by 4 when it is halved | |
+
+Limits: coefficients for low fluxes, no entrainment, sieve trays only among the trays, and the wetted area of structured packing is that of metal gauze unless it is given. A column of fixed diameter is a real piece of equipment, so twice the flow gives another separation. No measured column is compared: we found none with complete data in an open source.
+
 ## Solids units of the flowsheet (T433 to T449)
 
 Tests: `engine/tests/test_solids_units.py`. Books by their worked examples as published in the FOSSEE notebooks.

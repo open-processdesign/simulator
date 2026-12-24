@@ -33,6 +33,26 @@
   ]
  },
  {
+  "tool": "methane_hydrate",
+  "from": null,
+  "requests": [
+   {
+    "temperature": 278.15,
+    "pressure": 6000000
+   }
+  ],
+  "values": [
+   "hydrate_pressure",
+   "hydrate_temperature",
+   "margin"
+  ],
+  "sides": [],
+  "columns": [
+   "temperature",
+   "boundary"
+  ]
+ },
+ {
   "tool": "double_pipe",
   "from": {
    "units": [

@@ -2016,12 +2016,43 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T342 · Claude
 - Property method GERG-2008 with phase equilibrium on the flowsheet, checked against `teqp` (D408). Next: T344/T345.
 
+## 2026-12-24 · T379, T380, T381, T384, T385, T387 · Claude
+- done: flowsheet unit "Column, rate-based" (`rate_stage.py`, `unit_models/rate_columns.py`): trays, random or structured packing with separate temperatures of vapour and liquid, Maxwell–Stefan films and heat transfer; absorber, stripper or distillation with up to three feeds.
+- checked: published coefficients for a structured packing, equilibrium limit, Colburn's transfer units, wet-bulb temperature, the older rate-based tool, second order in the slice height. Also added to T382: Treybal's adiabatic absorber.
+- limits: no published column with measured profiles compared; low-flux coefficients; sieve trays only.
+- next in this group: T389 to T391 and T393 (sources first), then T395.
+
+## 2026-12-24 · T382, T383, T386, T388, T394 · Claude
+- done: flowsheet units "Column, general" and "Reactive distillation" (`stage_column.py`, `unit_models/stage_columns.py`): one Newton solver for absorber, stripper, reboiled absorber, refluxed stripper, distillation and reaction; Murphree efficiency; pressure from tray or packing hydraulics. Example "Acetone absorber and stripper with water recycle".
+- checked: the bubble-point column, Kremser with Lewis's efficiency, the contact column, tray drop by hand, chemical equilibrium at large holdup; stress run with recycle.
+- limits: with an equation of state a low Murphree efficiency can leave a vapour too cold to exist; the column then does not converge and says so. No published reactive or adiabatic case with complete data in an open source.
+- next in this group: rate-based columns (T379 to T381, T384, T385, T387), then tray and packing correlations (T389 to T391, T393), then T395.
+
 ## 2026-12-24 · T344, T345 · Claude
 - Property method and parameters per unit (D409), on the Thermodynamics page under "Applies to". With this the group T326–T345 is finished except what other tasks hold: T327 (PSRK mixture derivatives) and T333 (Hayden–O'Connell on the flowsheet).
 
 ## 2026-12-24 · T327 · Claude
 - PSRK as a property method (D410); T110b and T192 closed with it. The group T326–T345 is done except T333 (Hayden–O'Connell on the flowsheet): the source and what it needs are in its row of TASKS.md.
 - Next groups for Claude: distillation T379–T395, solver T510–T520, data T360–T378, electrolytes T346–T359.
+
+## 2026-12-24 · T1029 · Claude (general gaps)
+- done: files, results and schemas of 0.1.0 to 0.1.3 and of today; upgrade steps in the engine and the web app (none needed yet); a file of a newer version is named as such.
+- checked: all 18 kept files reproduce their old results.
+- with every release: run `engine/scripts/keep_saved_files.py`.
+- next: the screens of T1027 and T318.
+
+
+## 2026-12-24 · T1027, T1032 · Claude (general gaps)
+- done: Analysis tool "Methane hydrate"; data library sets "Solubility of a solid" and "Corrosion in sulphuric acid"; published example curves in the pump and compressor tools; examples in `docs/engine-requests.md`.
+- LKP was already on the property method page.
+- checked: engine and web tests, all four screens opened with the real engine.
+- next: T318 (explanations beside the messages), T1025.
+
+## 2026-12-24 · T318 · Claude (project)
+
+- Messages (bottom panel and Results summary) show "What to look at"; calculation steps show what the number means, in both languages (D473).
+- Fixed on the way: Run on a new, empty document showed a Python traceback.
+- Tests: every id the engine can send has a text in both locales; the closest end of an exchanger; the empty flowsheet; the screen with a scripted engine. Opened with the real engine in Chrome.
 
 ## 2026-12-24 · T418 · Claude (Duet)
 - done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).

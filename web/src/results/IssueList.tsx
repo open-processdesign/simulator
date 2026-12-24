@@ -2,10 +2,12 @@ import { useTranslation } from "react-i18next";
 import { AlertTriangle, CircleX, Info } from "lucide-react";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { issueText } from "@/flowsheet/SidePanel";
+import type { RunResults } from "@/state/RunProvider";
 import { showOnCanvas, useSelection, type Selection } from "@/state/SelectionProvider";
+import { useExplanation } from "./useExplanation";
 
 /** Issues with a link to the unit or stream they concern (DESIGN_SYSTEM.md → Messages). */
-export function IssueList({ issues }: { issues: EngineIssue[] }) {
+export function IssueList({ issues, checks }: { issues: EngineIssue[]; /** Things to look at, for each issue. */ checks?: string[][] }) {
   const { t } = useTranslation();
   const { setSelection } = useSelection();
   return (
@@ -18,7 +20,15 @@ export function IssueList({ issues }: { issues: EngineIssue[] }) {
         return (
           <li key={k} className="flex items-start gap-2 text-sm">
             <Icon aria-label={t(`results.severity.${issue.severity}`)} className={`mt-0.5 size-4 shrink-0 ${color}`} />
-            <span className="flex-1">{issueText(t, issue)}</span>
+            <div className="flex-1">
+              <span>{issueText(t, issue)}</span>
+              {checks?.[k]?.length ? (
+                <details className="mt-0.5 text-xs text-muted" open={issue.severity === "error"}>
+                  <summary className="cursor-pointer">{t("assistant.title")}</summary>
+                  <ul className="mt-1 flex max-w-3xl list-disc flex-col gap-0.5 pl-5">{checks[k].map((c) => <li key={c}>{t(`assistant.checks.${c}`)}</li>)}</ul>
+                </details>
+              ) : null}
+            </div>
             {target && (
               <button type="button" className="text-xs text-accent-strong hover:underline" onClick={() => showOnCanvas(setSelection, target)}>
                 {t("results.show_on_canvas", { id: target.id })}
@@ -29,4 +39,10 @@ export function IssueList({ issues }: { issues: EngineIssue[] }) {
       })}
     </ul>
   );
+}
+
+/** The messages of a run or of the input checks, each with what to look at (T318). */
+export function ExplainedIssues({ issues, results }: { issues: EngineIssue[]; results: RunResults | null }) {
+  const explanation = useExplanation(issues, results);
+  return <IssueList issues={issues} checks={explanation?.diagnostics.map((d) => d.checks)} />;
 }

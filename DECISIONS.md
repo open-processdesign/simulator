@@ -931,6 +931,22 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The numbers are checked by balances and by comparing a run with its reopened file, not by stored values: exact results belong to the engine tests.
 - The engine tests run on all cores in CI (`pytest-xdist`), because two sessions wait for them.
 
+**D471 · 2026-12-24 · Files of every release are kept with their results; the interaction parameters of their time belong to them (T1029).** — accepted
+- Each release's examples were solved with that release's own engine. Today's engine gives the same numbers within 1e-6 when it gets the same interaction parameters; without them results differ by up to a few per cent, and traces by more, because of the data bank of D120.
+- The test therefore checks two things: same result with the old parameters, and that the file still solves with the present ones.
+- The format may only grow inside version 0.1; the schemas of the releases are kept and compared. Other changes need a new version with a step in both the engine and the web app (`docs/FILE_FORMAT.md`).
+
+
+**D473 · 2026-12-24 · What to look at stands under the message, written in advance (T318)**
+The engine answers with ids of checks and findings (`assistant.py`); the texts are in the locales, so nothing is written by a language model and nothing leaves the browser. Under an error the list is open, under a warning it is closed. A message without a known check shows nothing extra: a general advice such as "check your input" would only teach people to skip the list. In "Calculation steps" one sentence under a number says what its sign or size means. An empty flowsheet now answers `no_components` / `no_units` when it is run; before, Run on a new document stopped with a Python traceback. The check is made when it is run and not in `validate`, because an empty document is not wrong while it is being drawn.
+
+**D472 · 2026-12-24 · Data without a calculation go to the data library, a boundary becomes a calculator, and two screens wait (T1027, T1032).** — accepted
+- Solubility and corrosion records answer like the other data modules (`ok`, `records`, `issues`, a source per record) and are read in the data library. Measured services are never interpolated.
+- Methane hydrate is a calculator with its curve. Its old entry point was removed; no screen used it.
+- The pump and compressor records fill the existing tools with one button and name their source; they are examples, not machines for sale. The packing table stays out (D404).
+- Constants are typed a second time in the tests. The solubility coefficients were compared with the pages of the NIST database; the hydrate and corrosion pages could not be opened from here.
+- Not done: Pitzer brines on the flowsheet wait for T347, which changes their inputs; Hayden–O'Connell needs pair parameters no user has.
+
 **D402 · 2026-12-24 · Margules, van Laar and regular solutions as property methods (T334, T335, T337).** The models of the thermodynamics course were missing. They join the flowsheet, the diagrams, the regression and the model comparison like NRTL. — accepted
 - Margules (two constants) and van Laar hold for two components only; a third component is an error, not a guess. Extensions to several components need ternary constants that nobody has.
 - Without entered constants both are fitted to ln γ of the pair's ChemSep table, else to UNIFAC, and marked "estimated". One entered constant alone is not combined with an estimate.
@@ -987,6 +1003,15 @@ axe-core (MPL-2.0, only a test tool, not part of the site) checks the views, the
 - Every stream is reported in the method of the flowsheet. The enthalpies of the two methods differ, so the unit reports `method_change` (Σ F ΔH), and the energy balance counts it instead of hiding it.
 - A stream whose vapour fraction differs by more than 0.01 between the methods gives a warning. T and P are kept rather than the phase, because the next unit sees T and P.
 - Not with brine (PITZER), which is solved by its own program. The Analysis tools use the method of the flowsheet.
+
+**D412 (24 Dec 2026, Claude) — Rate-based columns count real trays or slices of packing.** `rate_based_column` has the feeds and specifications of `stage_column`, so one form serves both. The interface is in equilibrium, both bulk phases have their own temperature, and the films follow Maxwell and Stefan. Coefficients are found again between Newton solutions.
+- For packing the bulk is the mean of both ends of a slice (error ∝ height²); on a tray the liquid is mixed and the vapour rises in plug flow.
+- AIChE's gas equation takes the liquid rate per average flow *width* (Csjmu lecture notes, "Plate efficiency", with the definition from the manual). The FOSSEE notebook of Treybal divides by the path length; we do not follow it there.
+- A pure liquid above its critical pressure is labelled a gas by the flash. The column takes a feed denser than its critical density as liquid.
+
+**D411 (24 Dec 2026, Claude) — One stage model beside the bubble-point column.** `distillation_column` (Wang and Henke) cannot do absorbers, and `absorber`/`stripper` work at one temperature. The new unit `stage_column` solves all balances together (Naphtali and Sandholm) and covers them all; the older units stay as they are, so saved flowsheets keep their results.
+- Start: constant molar flows with Wilson's K-values. If that fails, the column is solved for a simple mixture first and moves to the property package in steps. Liquid and vapour of equal composition satisfy the equations too; such a state is refused.
+- Reactions are a unit type of their own, because the balance check of reacting units needs enthalpies of formation.
 
 **D410 (24 Dec 2026, Claude) — PSRK with its own fugacities.** `thermo` 0.6.1 has the tables of PSRK but no fugacities of the mixture (T110b). In amounts and volume the mixing rule gives them in closed form from ln γ of UNIFAC, so `adapters/psrk.py` writes the equation once and uses the phase class of PC-SAFT.
 - The Mathias–Copeman constants are fitted to the vapour pressures of the data bank, like κ1 of PRSV (D403), not copied. Above Tc only the first constant is used.

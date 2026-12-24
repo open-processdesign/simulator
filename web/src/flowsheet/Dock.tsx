@@ -1,11 +1,11 @@
-import type { KeyboardEvent, PointerEvent } from "react";
+import { useMemo, type KeyboardEvent, type PointerEvent } from "react";
 import { openReport } from "@/reportIssue/openReport";
 import { useTranslation } from "react-i18next";
 import { useEngine } from "@/engine/EngineProvider";
 import { ChevronDown, ChevronUp, PanelTop, PanelBottom } from "lucide-react";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { cn } from "@/lib/utils";
-import { IssueList } from "@/results/IssueList";
+import { ExplainedIssues } from "@/results/IssueList";
 import { StreamTable } from "@/results/StreamTable";
 import { UnitResultCards } from "@/results/UnitResults";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
@@ -22,7 +22,7 @@ export function Dock({ issues }: { issues: EngineIssue[] | null }) {
   const done = run.state === "done" && !stale ? run : null;
   const results = done?.results ?? null;
   // Before a run (or after an edit) the messages are the input checks; after it, the run's own.
-  const messages = done ? done.issues : (issues ?? []).filter((i) => i.severity === "error");
+  const messages = useMemo(() => (done ? done.issues : (issues ?? []).filter((i) => i.severity === "error")), [done, issues]);
 
   const drag = (e: PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -99,7 +99,7 @@ export function Dock({ issues }: { issues: EngineIssue[] | null }) {
             : (
               <div className="p-3">
                 {run.state === "failed" && <p role="alert" className="mb-2 text-sm text-error">{t("results.engine_error", { error: run.error })} <button type="button" className="underline" onClick={() => openReport()}>{t("report_issue.short")}</button></p>}
-                {messages.length > 0 ? <IssueList issues={messages} />
+                {messages.length > 0 ? <ExplainedIssues issues={messages} results={results} />
                   : run.state !== "failed" && <p className="text-sm text-muted">{done ? t("dock.no_messages") : issues ? t("run.ready") : t("flowsheet.status.unknown")}</p>}
               </div>
             )}

@@ -6,7 +6,7 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun, type RunResults } from "@/state/RunProvider";
 import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
 import { useUnits } from "@/units/UnitSetProvider";
-import { IssueList } from "./IssueList";
+import { ExplainedIssues } from "./IssueList";
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
@@ -17,7 +17,7 @@ export function Summary({ go }: { go: (section: string) => void }) {
   if (run.state === "idle") return <p className="text-muted">{t("pages.results.empty")}</p>;
   if (run.state === "running") return <p className="text-muted">{t("run.running")}</p>;
   if (run.state === "failed") return <p role="alert" className="text-error">{t("results.engine_error", { error: run.error })} <button type="button" className="underline" onClick={() => openReport()}>{t("report_issue.short")}</button></p>;
-  const messages = run.issues.length > 0 && <Card title={t("results.messages")}><IssueList issues={run.issues} /></Card>;
+  const messages = run.issues.length > 0 && <Card title={t("results.messages")}><ExplainedIssues issues={run.issues} results={run.converged ? run.results : null} /></Card>;
   return (
     <>
       <p role="status" className={run.converged ? "text-sm text-ok" : "text-sm text-error"}>

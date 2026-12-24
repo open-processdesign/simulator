@@ -20,3 +20,13 @@ export const POLYMER_SOLUTION: ModelDef = {
     { key: "stability", x: "fraction", xKind: "fraction", y: ["spinodal_chi"], yKind: "fraction", from: 0 },
   ],
 };
+
+export const METHANE_HYDRATE: ModelDef = {
+  tool: "methane_hydrate",
+  fields: [
+    { key: "temperature", kind: "temperature", start: 278.15 },
+    { key: "pressure", kind: "pressure", start: 6e6 },
+  ],
+  figures: [["hydrate_pressure", "pressure"], ["hydrate_temperature", "temperature"], ["margin", "temperature_difference"]],
+  charts: [{ key: "boundary", x: "temperature", xKind: "temperature", y: ["boundary"], yKind: "pressure", from: 0 }],
+};

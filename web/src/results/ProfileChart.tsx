@@ -20,6 +20,12 @@ export function ProfileCharts({ unitId, profile, doc }: { unitId: string; profil
   const stages = isStage ? profile.axis.values : profile.axis.values.map((v) => units.toDisplay(profile.axis.name, v));
   const axisLabel = isStage ? t("profiles.stage") : `${t(`flowsheet.specs.${profile.axis.name}`, { defaultValue: profile.axis.name })} [${units.unit(profile.axis.name)}]`;
   const temps = profile.series.temperature?.values.map((v) => units.toDisplay("temperature", v)) ?? [];
+  // Rate-based columns: the vapour and the interface have temperatures of their own.
+  const others = (["vapor", "interface"] as const).flatMap((phase, k) => {
+    const values = profile.series[`${phase}_temperature`]?.values;
+    return values ? [{ id: phase, name: t(`unit_models.temperature_${phase}`), color: `var(--opd-series-${k + 2})`, values: values.map((v) => units.toDisplay("temperature", v)) }] : [];
+  });
+  const ofLiquid = others.length ? t("unit_models.temperature_liquid") : t("flowsheet.specs.temperature");
   const comps = doc.components
     .map((c, k) => ({ id: c.id, name: c.name, color: `var(--opd-series-${(k % 8) + 1})`, values: profile.series[`x_${c.id}`]?.values }))
     .filter((c): c is { id: string; name: string; color: string; values: number[] } => !!c.values)
@@ -44,6 +50,7 @@ export function ProfileCharts({ unitId, profile, doc }: { unitId: string; profil
               <tr>
                 <th className="px-2 py-1 text-left font-medium">{axisLabel}</th>
                 <th className="px-2 py-1 text-right font-medium">T [{units.unit("temperature")}]</th>
+                {others.map((o) => <th key={o.id} className="px-2 py-1 text-right font-medium">T {o.name}</th>)}
                 {isStage && <th className="px-2 py-1 text-right font-medium">L [{units.unit("molar_flow")}]</th>}
                 {isStage && <th className="px-2 py-1 text-right font-medium">V [{units.unit("molar_flow")}]</th>}
                 {comps.map((c) => <th key={c.id} className="px-2 py-1 text-right font-medium">x {c.name}</th>)}
@@ -54,6 +61,7 @@ export function ProfileCharts({ unitId, profile, doc }: { unitId: string; profil
                 <tr key={s} className="border-t border-border">
                   <td className="num px-2 py-0.5">{isStage ? s : formatNumber(s, lang, 4)}</td>
                   <td className="num px-2 py-0.5 text-right">{formatNumber(temps[j], lang, 2)}</td>
+                  {others.map((o) => <td key={o.id} className="num px-2 py-0.5 text-right">{formatNumber(o.values[j], lang, 2)}</td>)}
                   {isStage && <td className="num px-2 py-0.5 text-right">{formatNumber(units.toDisplay("molar_flow", profile.series.liquid_flow?.values[j] ?? 0), lang, 3)}</td>}
                   {isStage && <td className="num px-2 py-0.5 text-right">{formatNumber(units.toDisplay("molar_flow", profile.series.vapor_flow?.values[j] ?? 0), lang, 3)}</td>}
                   {comps.map((c) => <td key={c.id} className="num px-2 py-0.5 text-right">{formatNumber(c.values[j], lang, 4)}</td>)}
@@ -67,7 +75,7 @@ export function ProfileCharts({ unitId, profile, doc }: { unitId: string; profil
           <LineChart
             title={`${t("flowsheet.specs.temperature")} [${units.unit("temperature")}]`}
             stages={stages}
-            series={[{ id: "T", name: t("flowsheet.specs.temperature"), color: "var(--opd-series-1)", values: temps }]}
+            series={[{ id: "T", name: ofLiquid, color: "var(--opd-series-1)", values: temps }, ...others]}
             digits={2}
             lang={lang}
             stageLabel={axisLabel}

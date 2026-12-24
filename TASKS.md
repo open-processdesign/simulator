@@ -509,18 +509,18 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T329 | Implement BWRS mixture EOS with independently sourced coefficients and property/flash tests. | — | done (Claude; D405) |
 | T330 | Audit API-SRK support; implement the documented variant only if required and absent. | — | done (Claude, audit; D405): not added, it gives nearly the numbers of SRK |
 | T331 | Audit modified SRK variants and source-backed parameter requirements. | — | done (Claude, audit; D405): not added, PRSV covers the need |
-| T332 | Implement Grayson-Streed petroleum K-value model with applicable range tests. | — | todo |
+| T332 | Implement Grayson-Streed petroleum K-value model with applicable range tests. | — | done (PR of `agent/T339-k-values`, D407): package GRAYSON; components without published liquid constants (N2, CO2, polar) are refused |
 | T333 | Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data. | T191; PR #276 | linked (existing task; do not duplicate) |
 | T334 | Check Van Laar activity model coverage; add binary VLE calculations if absent. | — | done (Claude; D402) |
 | T335 | Check Margules activity model coverage; add supported activity formulations if absent. | — | done (Claude; D402) |
 | T336 | Implement Flory-Huggins solution activity model with polymer/solvent benchmarks. | — | done (Claude; D405, D406) |
 | T337 | Check Scatchard-Hildebrand regular-solution coverage; add validated mixture model if absent. | — | done (Claude; D402) |
 | T338 | Check volume-translated Peng-Robinson density and caloric consistency; close missing functionality. | — | done (Claude; D405) |
-| T339 | Audit user-defined K-value correlations and safe extension interfaces. | T159K | todo (audit first) |
-| T340 | Audit polynomial K-value correlations with documented units and range checks. | — | todo (audit first) |
-| T341 | Audit tabulated K-value interpolation with bounds and warnings. | — | todo (audit first) |
+| T339 | Audit user-defined K-value correlations and safe extension interfaces. | T159K | done (PR of `agent/T339-k-values`, D407): `thermo.k_values` per component; code of the user stays in Python (D133) |
+| T340 | Audit polynomial K-value correlations with documented units and range checks. | — | done (PR of `agent/T339-k-values`, D407) |
+| T341 | Audit tabulated K-value interpolation with bounds and warnings. | — | done (PR of `agent/T339-k-values`, D407) |
 | T342 | Extend GERG-2008 beyond the current single-phase analysis tool where validated phase-equilibrium and flowsheet use is supported. | T190 | todo (extend; audit existing implementation) |
-| T343 | Audit separate equilibrium and enthalpy model selection; validate consistent reference states. | — | todo (audit first) |
+| T343 | Audit separate equilibrium and enthalpy model selection; validate consistent reference states. | — | done (PR of `agent/T339-k-values`, D407): `thermo.enthalpy` |
 | T344 | Audit local unit-level thermodynamic model overrides and stream reflashing. | — | todo (audit first) |
 | T345 | Audit multiple BIP sets and selection per model/unit. | T180, T181 | todo (audit first) |
 

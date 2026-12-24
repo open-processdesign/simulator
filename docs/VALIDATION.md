@@ -486,6 +486,11 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Ramp of the inflow into one vessel | F₀ + a (t − τ (1 − e^(−t/τ))), then the free lag | 1e-9 |
 | Settling time and IAE of a first-order lag | τ ln 50 and 0.5 F₀ [τ (1 − e^(−T/τ)) − T e^(−T/τ)] | 10 s / 0.2 % |
 
+## Given K-values, Grayson–Streed, enthalpy from another method (T339–T341, T332, T343; `engine/tests/test_k_models.py`)
+- **K-values:** a table made from Raoult's law gives the bubble point (0.01 K), vapour composition and enthalpy of Raoult's law back, at the pressure of the table and at 0.7 of it.
+- **Enthalpy method:** NRTL with SRK keeps the equilibrium of NRTL and has the enthalpy of SRK in each phase; Peng–Robinson with its own enthalpy through the same code is Peng–Robinson.
+- **Grayson–Streed:** K of hydrogen and hexane in a separator at 310 K and 30 bar within 20 % of Peng–Robinson. Not checked against measured K-values: no openable table with full conditions was found.
+
 ## BWRS, translated Peng–Robinson, Flory–Huggins (T329, T338, T336; `engine/tests/test_bwrs_tcpr_flory.py`, `test_calc_polymer.py`)
 - **BWRS:** pressure against the equation as printed; vapour pressure and heat of vaporisation of methane, propane and n-butane within 3 % of the data bank at Tr = 0.65 and 0.8; density of methane with 5 % propane within 1 % of GERG-2008 at 20 to 100 bar. Not checked: Starling's k_ij, which are not included.
 - **tc-PR:** liquid density of propane with n-butane within 2.5 % of GERG-2008 at 20 and 50 bar and 3.5 % at 200 bar, closer than Peng–Robinson; the shift leaves the equilibrium unchanged and moves the enthalpy by cP.

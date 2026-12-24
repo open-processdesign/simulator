@@ -20,6 +20,9 @@ Bir özellik yöntemi seçin:
 - **BWRS** ve **Lee–Kesler–Plöcker**: doğal gaz ve yaklaşık oktana kadar hafif hidrokarbonlar. Su ve alkoller için değil. k_ij, siz girene veya uydurana kadar 0'dır.
 - **Margules** ve **van Laar**: bir bileşen çifti için iki sabit, termodinamik dersindeki gibi. Girilir, Analiz'de verinize uydurulur veya tahmin edilir. Yalnız iki bileşen.
 - **Düzenli çözelti**: aktiflik, ikili veri olmadan çözünürlük parametrelerinden. Yalnız apolar sıvılar. **Flory–Huggins** buna farklı boyuttaki moleküllerin karışma entropisini ekler.
+- **Grayson–Streed**: rafineri ayırıcılarında hidrojen ve hidrokarbonların K-değerleri, ikili veri gerekmeden. Azot, karbondioksit ve polar bileşenler reddedilir.
+- **Kendi K-değerleriniz**: her bileşenin K = y/x değeri bir denklemden veya tablodan (K cinsinden sıcaklık ve K, her satıra bir çift; hesap tablosundan iki sütun yapıştırabilirsiniz). Düşük basınç için: K, 1/P ile değişir. Verinizin aralığı dışında sonuç uyarı verir.
+- **Entalpi** (parametrelerin altında): entalpi, entropi ve hacmi başka bir yöntemden alır; örneğin denge için NRTL, sıkıştırılmış gazın entalpisi için SRK. Bir nedeniniz yoksa değiştirmeyin.
 - **CPA**: hidrojen bağlı SRK; su, alkoller, glikoller ve asitlerin hidrokarbon ve gazlarla karışımları, yüksek basınçta da; su ile hidrokarbonların karşılıklı çözünürlüğü dahil.
 - **PC-SAFT**: bağ ve dipol taşıyan zincir moleküller; 914 bileşenin parametresi var. Sıvı yoğunlukları iyidir. Suda çözünen hidrokarbonları olduğundan az, buhardaki asetik asidi dimersiz verir; bunlar için CPA kullanın. İkisi de kübik denklemlerden yavaştır.
 

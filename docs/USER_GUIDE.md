@@ -20,6 +20,9 @@ Choose a property method:
 - **BWRS** and **Lee–Kesler–Plöcker** — natural gas and light hydrocarbons, up to about octane. Not for water or alcohols. Their k_ij is 0 until you enter or fit one.
 - **Margules** and **van Laar** — two constants for one pair of components, as in the thermodynamics course. Entered, fitted to your data in Analysis, or estimated. Two components only.
 - **Regular solution** — activity from solubility parameters, without binary data. Non-polar liquids only. **Flory–Huggins** adds the entropy of mixing molecules of different size.
+- **Grayson–Streed** — K-values of hydrogen and hydrocarbons in refinery separators, without binary data. Nitrogen, carbon dioxide and polar components are refused.
+- **Your own K-values** — K = y/x of each component from an equation or a table (temperature in K and K, one pair per line; you can paste two columns from a spreadsheet). For low pressure: K changes with 1/P. Outside the range of your data the result has a warning.
+- **Enthalpy** (below the parameters) — takes enthalpy, entropy and volume from another method, for example NRTL for the equilibrium and SRK for the enthalpy of a compressed gas. Leave it alone without a reason.
 - **CPA** — SRK with hydrogen bonds: water, alcohols, glycols and acids with hydrocarbons and gases, also at high pressure, including the mutual solubility of water and hydrocarbons.
 - **PC-SAFT** — chain molecules with bonds and dipoles; 914 components have parameters. Good liquid densities. It underestimates hydrocarbons dissolved in water and leaves acetic acid without dimers in the vapour; use CPA there. Both take longer than the cubic equations.
 

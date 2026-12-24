@@ -1993,6 +1993,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Done: property methods BWRS, TCPR (translated Peng–Robinson) and FLORY, and LKP on the property page; audits of API-SRK and modified SRK (D405); calculator for polymer solutions in Analysis → Mixture (D406).
 - Next: T332 and T339–T345.
 
+## 2026-12-24 · T332, T339–T341, T343 · Claude
+- Property methods "Your own K-values" and Grayson–Streed; a choice of method for enthalpy, entropy and volume beside every equilibrium method (D407).
+- Next in this group: T342 (GERG-2008 on the flowsheet), T344/T345 (model and parameters per unit), then report to the coordinator.
+
 ## 2026-12-24 · T418 · Claude (Duet)
 - done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).
 - checked: engine and web tests; the form's own requests answered by the real calculator. Not opened in a browser before the merge.

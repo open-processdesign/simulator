@@ -11,7 +11,7 @@
   },
   "kind": "bubble",
   "components": [{"id": "cyclohexane", "name": "Cyclohexane", "cas": "110-82-7"}, {"id": "nonane", "name": "n-Nonane", "cas": "111-84-2"}],
-  "models": ["REGULAR"],
+  "models": ["REGULAR", "FLORY"],
   "fixed": {"pressure": {"value": 101.3, "unit": "kPa"}},
   "units": {"temperature": "K"},
   "tolerances": {"temperature": 1.0, "y": 0.02},

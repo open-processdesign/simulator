@@ -42,3 +42,20 @@ it("solves the cases one after another and explains deviations", async () => {
   fireEvent.click(within(list).getByRole("button", { name: third.title.en }));
   expect(screen.getByRole("alert")).toHaveTextContent("engine stopped");
 });
+
+it("shows what became of the planned cases, by category and calculation (T543)", async () => {
+  renderWithApp(<AnalysisPage />);
+  fireEvent.click(screen.getByRole("button", { name: "Validation Center" }));
+  const card = await screen.findByRole("region", { name: "Coverage of the test campaign" });
+  const numbers = (row: HTMLElement) => within(row).getAllByRole("cell").slice(1).map((c) => Number(c.textContent!.replaceAll(",", "")));
+  const [, ...rows] = within(card).getAllByRole("row");
+  const total = numbers(rows.pop()!);
+  // Every category is in the table, and each planned case has one status.
+  rows.map(numbers).reduce((all, row) => all.map((n, k) => n + row[k]), total.map(() => 0)).forEach((n, k) => expect(n).toBe(total[k]));
+  expect(total.slice(2).reduce((a, b) => a + b)).toBe(total[1]);
+  expect(card).toHaveTextContent(`of ${total[1].toLocaleString("en")} planned cases passed`);
+  fireEvent.click(within(card).getByRole("button", { name: "Economics" }));
+  const list = screen.getByRole("region", { name: "Calculations: Economics" });
+  const economics = numbers(rows.find((r) => within(r).queryByRole("button", { name: "Economics" }))!);
+  expect(within(list).getAllByRole("row")).toHaveLength(economics[0] + 1);
+});

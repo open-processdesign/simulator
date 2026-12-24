@@ -50,7 +50,7 @@ Every approved fixture has a unique case ID, model/spec mode, inputs/units, docu
 4. Validation Center displays actual scenario status and per-quantity errors with source links. Show total planned vs. implemented vs. executed vs. passed with unique-case counting; preserve failed/cannot-run states. Run on native engine and representative browser fixtures where applicable.
 5. Release report summarises coverage by calculation, confidence/limitations, experimental versus analytic/simulator cases, convergence and independent engineering review. No blanket CHEMCAD equivalence or certified industrial safety claims.
 
-## Tools (T539–T541)
+## Tools (T539–T546)
 
 | Question | Answer |
 |---|---|
@@ -58,12 +58,22 @@ Every approved fixture has a unique case ID, model/spec mode, inputs/units, docu
 | Only its refusals, balances, references or variations? | add `--check negative`, `balance`, `reference` or `variation`; the kind follows from the intent in the plan |
 | Does every planned case still pass? | summary of the `engine` workflow, job `campaign`; locally `pytest -n auto --campaign-record /tmp/record`, then `python scripts/campaign.py cases /tmp/record` |
 | What does no test touch? | the same record: `python scripts/campaign.py inventory /tmp/record` |
+| Does it still hold away from the design point? | workflow `campaign`, every Saturday or by hand; locally `python scripts/stress_campaign.py --runs 5` (2 minutes) |
+| Does it agree with another program? | `opd compare flowsheet.opd.json table.csv`; format in `validation/programs/README.md` |
+| What did the last published run cover? | `VALIDATION_REPORT.md` and *Analysis → Validation Center* |
+
+To renew the published report, in `engine/` on an unchanged `main`:
+
+    pytest -n auto --campaign-record /tmp/record
+    python scripts/campaign.py report /tmp/record --commit $(git rev-parse HEAD) --json ../validation/coverage.json > ../docs/VALIDATION_REPORT.md
 
 `passed` means that the linked test passed in that run. `absent` means that the plan names a test that does not exist, `web` that the workflow of the web app runs it. Cases may share a test, so the reports also count distinct tests.
 
 A new public function of the engine needs a test. If one makes no sense (a declaration that others fill in), give the reason in `docs/validation_untested.json`.
 
 The files of the Validation Center follow `schema/validation-case.schema.json`. Two fields are optional: `uncertainty`, if the source states one, and `source.rights` (`extract`, `open` or `supplied`). The same value compared twice at the same conditions is refused.
+
+The browser is held to Python and to its own time limits by `web/e2e/native.spec.ts` and `web/e2e/large.spec.ts` on every pull request. Runs with another seed are new problems; the same problem solved again is not counted twice.
 
 ## Dependencies and task status
 

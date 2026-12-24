@@ -457,7 +457,7 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T312 | Extend calculation traces from flash, heater, mixer and splitter (T130) to the other units. | T130 | done (engine; 2026-12-23) |
+| T312 | Extend calculation traces from flash, heater, mixer and splitter (T130) to the other units. | T130 | done (2026-12-24) |
 | T313 | Side-by-side PR, SRK, NRTL, Wilson and UNIQUAC comparisons. | T199 | done |
 | T314 | Data quality indicators for measured, regressed, estimated and missing inputs. | T180, T181 | done |
 | T315 | Validation Center. Split into T315A–T315C. | T146 | wip (Claude) |

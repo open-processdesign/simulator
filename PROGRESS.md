@@ -1644,6 +1644,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - PR: agent/T315C-electrolyte-cases.
 - Next / blockers: reactors, hydraulics, costing and DWSIM results; a 2:1 salt.
 
+## 2026-12-24 — Claude — T312 (interface)
+
+- Done: the 43 steps of the engine part have titles, texts, values and sources in both languages, and equations in `web/src/results/traceCatalog.ts`. New units of the numbers, whole counts and row names (stage, point, reaction, product) are shown properly.
+- Tests: `web/src/results/trace.test.tsx` reads the engine's sources and fails if a step, value or column has no text. All examples were solved and every key was known; the PFR, exchanger and shortcut column were looked at in Chromium.
+- Next / blockers: units with zero feed give no steps. T318 (explanations from these steps) can start.
+
 ## 2026-12-24 — Claude — hand-over
 
 The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.

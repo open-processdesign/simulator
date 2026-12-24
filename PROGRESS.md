@@ -1831,3 +1831,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Done: 87 pictures of real equipment, covering all 115 equipment subtypes (some share one), shown in the settings window and under Equipment drawing (D247). Models and renderer in `tools/equipment-pictures`.
 - Tests: every subtype has a picture and every picture a model; the picture follows the choice and the pointer.
 - Next / blockers: the maintainer may send videos; correct the models then.
+
+## 2026-12-24 · T285 · Claude
+- done: design report in Results → Documents, as PDF and Word: components, PFD, P&ID, streams, units, balance, equipment, line and instrument lists, materials schedule, calculation steps with equations and sources, messages. Parts can be left out.
+- done: wide tables go on landscape pages, and a stream table with many streams is cut into several that repeat the first columns. This also helps the short report.
+- checked: web tests, and a real run of the HDA example in Chromium with both files opened (12 pages as PDF, 11 as Word through LibreOffice). Not opened in Microsoft Word.
+- limits: the safety dossier keeps its own report; costs are not in the design report yet.
+- next: interface of the air cooler unit (T210), then the screen of T318.

@@ -6,6 +6,7 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import { sectionFromHash } from "@/steps";
 import { BalanceSection } from "./BalanceSection";
+import { DesignReport } from "./DesignReport";
 import { DocumentsSection } from "./DocumentsSection";
 import { EconomicsSection } from "./EconomicsSection";
 import { InstrumentList } from "./InstrumentList";
@@ -24,7 +25,7 @@ const GROUPS = [
   { key: "results", sections: ["summary", "streams", "units", "profiles"] },
   { key: "check", sections: ["balance", "steps"] },
   { key: "evaluation", sections: ["studies", "heat", "economics"] },
-  { key: "documents", sections: ["equipment", "lines", "instruments"] },
+  { key: "documents", sections: ["report", "equipment", "lines", "instruments"] },
   { key: "course", sections: ["assignment"] },
 ] as const;
 type Section = (typeof GROUPS)[number]["sections"][number];
@@ -70,6 +71,7 @@ export function ResultsPage() {
     if (doc.units.some((u) => u.type !== "feed" && u.type !== "product")) views.equipment = <DocumentsSection doc={doc} results={results} kind="equipment" />;
     if (some(results.streams)) views.lines = <DocumentsSection doc={doc} results={results} kind="lines" />;
   }
+  if (current) views.report = <DesignReport doc={doc} results={current} />;
   if (doc.pid && doc.pid.instruments.length + doc.pid.valves.length > 0) views.instruments = <InstrumentList doc={doc} results={current} />;
   if (!doc.assignment) {
     views.economics = <EconomicsSection unitResults={current?.units} />;

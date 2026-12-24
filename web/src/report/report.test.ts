@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import i18n from "@/i18n";
+import { DEFAULT_MARGINS } from "@/results/documents";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
 import { conversion, kindOf } from "@/units/units";
 import { flowsheetSvg } from "./figure";
 import { buildReport, type Units } from "./model";
+import { availableParts, designParts, inOrder, splitTable, standardParts } from "./parts";
 import { reportDocx, reportHtml } from "./render";
 
 const q = (value: number, unit: string) => ({ value, unit });
@@ -67,12 +69,53 @@ describe("report (T132)", () => {
 
   it("renders printable HTML and a Word file", async () => {
     const m = buildReport(doc, results, [issue], i18n.t, metric, "en");
-    const html = reportHtml(m, flowsheetSvg(doc).svg, "en");
+    const html = reportHtml(m, standardParts(m, flowsheetSvg(doc)), "en");
     expect(html).toContain("<title>Flash drum</title>");
     expect(html).toContain("@page { size: A4");
     expect(html).toContain("<td class=\"n\">1,653.37</td>");
-    const blob = await reportDocx(m, null, { width: 500, height: 200 });
+    const blob = await reportDocx(m, standardParts(m, flowsheetSvg(doc)));
     const bytes = new Uint8Array(await blob.arrayBuffer());
     expect(String.fromCharCode(bytes[0], bytes[1])).toBe("PK"); // a .docx is a zip file
+  });
+});
+
+describe("design report (T285)", () => {
+  const full: Flowsheet = { ...doc,
+    pid: { instruments: [{ id: "TI-101", variable: "T", function: "I", measures: { kind: "stream", id: "S1" }, place: "field" }], valves: [] } as unknown as Flowsheet["pid"],
+    safety: { materials: [{ node: { kind: "unit", id: "F-1" }, part: "shell", material: "Example steel <A>", grade: "", corrosion_allowance: 0.003, design_temperature: 400,
+      reference: { document: "Example standard", edition: "1", clause: "2.1", page: "" }, status: "checked" }] } as unknown as Flowsheet["safety"] };
+  const traced: RunResults = { ...results, traces: { "F-1": { references: ["example source"], steps: [
+    { key: "common.pressure_drop", values: { pressure: q(101325, "Pa") } },
+    { key: "mixer.composition", table: { columns: [{ name: "molar_flow", unit: "mol/s" }], rows: [{ label: "benzene", values: [50] }] } }] } } };
+
+  it("offers only the parts this process can fill", async () => {
+    await i18n.changeLanguage("en");
+    expect(availableParts(doc, results)).toEqual(["components", "flowsheet", "streams", "units", "equipment", "lines", "issues"]);
+    expect(availableParts(full, traced)).toEqual(expect.arrayContaining(["pid", "instruments", "materials", "calculations"]));
+  });
+
+  it("puts lists, materials and calculations in order, and leaves out what is not wanted", async () => {
+    await i18n.changeLanguage("en");
+    const m = buildReport(full, traced, [issue], i18n.t, metric, "en");
+    const parts = [...standardParts(m, flowsheetSvg(full)), ...designParts(full, traced, DEFAULT_MARGINS, flowsheetSvg(full), i18n.t, metric, "en")];
+    expect(inOrder(parts, availableParts(full, traced)).map((p) => p.key)).toEqual(availableParts(full, traced));
+    const html = reportHtml(m, inOrder(parts, ["equipment", "instruments", "materials", "calculations"]), "en");
+    expect(html).not.toContain("<h2>Stream table</h2>");
+    expect(html).toContain('<section class="wide"><h2>Equipment list</h2>');
+    expect(html).toContain("Drum &lt;1&gt;");
+    expect(html).toContain("TI-101");
+    expect(html).toContain("Example steel &lt;A&gt;");
+    expect(html).toContain('<td class="n">126.85</td>'); // 400 K design temperature
+    expect(html).toContain("P_out = P_in − ΔP");
+    expect(html).toContain("Outlet pressure P_out = 1.013");
+    expect(html).toContain("<li>example source</li>");
+    const bytes = new Uint8Array(await (await reportDocx(m, inOrder(parts, availableParts(full, traced)))).arrayBuffer());
+    expect(String.fromCharCode(bytes[0], bytes[1])).toBe("PK");
+  });
+
+  it("cuts a table that is wider than the page and repeats its first columns", () => {
+    const table = { head: ["Stream", "Unit", "S1", "S2", "S3"], rows: [["T", "K", "1", "2", "3"]] };
+    expect(splitTable(table, 2, 2)).toMatchObject([{ head: ["Stream", "Unit", "S1", "S2"], rows: [["T", "K", "1", "2"]] }, { head: ["Stream", "Unit", "S3"], rows: [["T", "K", "3"]] }]);
+    expect(splitTable(table, 2, 3)).toEqual([table]);
   });
 });

@@ -4,21 +4,32 @@ import type { EngineIssue } from "@/engine/bootstrap";
 import type { Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
 import { fileName } from "@/state/persistence";
+import type { Margins } from "@/results/documents";
 import { buildReport, type Units } from "./model";
+import type { Figure, PartKey } from "./parts";
 
-/** Build and hand over the report: print dialog (PDF) or a .docx download. */
+/** What the design report adds to the run: the parts wanted, the margins and how values read on the P&ID. */
+export interface DesignOptions { parts: readonly PartKey[]; margins: Margins; value: DrawingValue }
+
+/** Build and hand over the report: print dialog (PDF) or a .docx download. With `design` it is the design report (T285). */
 export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results: RunResults, issues: EngineIssue[],
-  t: TFunction, units: Units, lang: string | undefined): Promise<void> {
-  const [{ flowsheetSvg, svgToPng }, render] = await Promise.all([import("./figure"), import("./render")]);
+  t: TFunction, units: Units, lang: string | undefined, design?: DesignOptions): Promise<void> {
+  const [{ flowsheetSvg, svgToPng }, render, { designParts, hasPid, inOrder, standardParts, PARTS }] =
+    await Promise.all([import("./figure"), import("./render"), import("./parts")]);
   const model = buildReport(doc, results, issues, t, units, lang);
-  const figure = flowsheetSvg(doc, results, getWorkspace());
-  if (kind === "pdf") {
-    render.printHtml(render.reportHtml(model, figure.svg, lang ?? "en"));
-    return;
+  if (design) model.subtitle = t("report.design");
+  const figure = async (drawn: ReturnType<typeof flowsheetSvg>): Promise<Figure> =>
+    ({ ...drawn, png: kind === "docx" ? await svgToPng(drawn.svg, drawn.width, drawn.height).catch(() => null) : null });
+  const look = getWorkspace();
+  const wanted = design ? design.parts : PARTS;
+  const parts = standardParts(model, await figure(flowsheetSvg(doc, results, look)));
+  if (design) {
+    const pid = hasPid(doc) && wanted.includes("pid") ? await figure(flowsheetSvg(doc, results, look, { value: design.value })) : null;
+    parts.push(...designParts(doc, results, design.margins, pid, t, units, lang));
   }
-  const png = await svgToPng(figure.svg, figure.width, figure.height).catch(() => null);
-  const blob = await render.reportDocx(model, png, figure);
-  save(blob, fileName(doc).replace(/\.opd\.json$/, "-report.docx"));
+  const chosen = inOrder(parts, wanted);
+  if (kind === "pdf") render.printHtml(render.reportHtml(model, chosen, lang ?? "en"));
+  else save(await render.reportDocx(model, chosen), fileName(doc).replace(/\.opd\.json$/, design ? "-design-report.docx" : "-report.docx"));
 }
 
 function save(blob: Blob, name: string) {

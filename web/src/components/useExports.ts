@@ -2,6 +2,9 @@ import { useTranslation } from "react-i18next";
 import { exportDatasheets, exportDrawing, exportReport, type DrawingFormat } from "@/report/export";
 import { formatNumber } from "@/lib/format";
 import { downloadCsv } from "@/results/csv";
+import type { Units } from "@/report/model";
+import type { PartKey } from "@/report/parts";
+import { getWorkspace } from "@/state/workspace";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
@@ -15,9 +18,12 @@ export function useExports() {
   const lang = i18n.resolvedLanguage;
   if (run.state !== "done" || stale || !run.results) return null;
   const { results, issues } = run;
+  const design = (format: "pdf" | "docx", parts: readonly PartKey[]) => exportReport(format, doc, results, issues, t, units, lang,
+    { parts, margins: getWorkspace().margins, value: drawingValue(units, lang) });
   return {
     csv: () => downloadCsv(doc, results, t, units, lang),
     report: (format: "pdf" | "docx") => void exportReport(format, doc, results, issues, t, units, lang),
+    design,
     datasheets: () => void exportDatasheets(doc, results, issues, t, units, lang),
   };
 }
@@ -30,8 +36,11 @@ export function useDrawingExport() {
   const units = useUnits();
   if (!doc.units.length) return null;
   const results = run.state === "done" && !stale ? run.results ?? undefined : undefined;
-  return (format: DrawingFormat) => exportDrawing(format, doc, results, (name, si) => {
-    const value = units.toDisplay(name, si);
-    return `${formatNumber(value, i18n.resolvedLanguage, Math.abs(value) >= 1000 ? 0 : 1)} ${units.unit(name)}`;
-  });
+  return (format: DrawingFormat) => exportDrawing(format, doc, results, drawingValue(units, i18n.resolvedLanguage));
 }
+
+/** Values beside the instruments of the P&ID, with fewer digits than a table. */
+const drawingValue = (units: Units, lang: string | undefined) => (name: string, si: number) => {
+  const value = units.toDisplay(name, si);
+  return `${formatNumber(value, lang, Math.abs(value) >= 1000 ? 0 : 1)} ${units.unit(name)}`;
+};

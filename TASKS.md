@@ -414,7 +414,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T282 | Line list linked to streams and piping. | – | done (Claude; D156) |
 | T283 | Instrument list linked to control devices. | T272 | done (2026-12-24) |
 | T284 | Materials selection schedule with references. | T266 | done (engine 2026-12-24; screen, Claude, 2026-12-24) |
-| T285 | Consolidated engineering design report. The report export exists (T132); add lists and calculations. | T132, T281–T284 | todo |
+| T285 | Consolidated engineering design report. The report export exists (T132); add lists and calculations. | T132, T281–T284 | done |
 
 ### Solver and computation
 

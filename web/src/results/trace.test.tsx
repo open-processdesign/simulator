@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -82,5 +84,32 @@ describe("show the calculation (T130)", () => {
         expect(steps[group]?.[name]?.text, `${key}`).toBeTruthy();
       }
     }
+  });
+
+  it("knows every step, value and source that the engine writes (T312)", () => {
+    const python = ["unit_traces.py", "adapters/trace.py"].map((f) => readFileSync(resolve(__dirname, "../../../engine/opd_engine", f), "utf8")).join("\n");
+    const keys = [...python.matchAll(/"((?:common|valve|machine|pump|exchanger|separator|pipe|reactor|column|flash|mixer|splitter)\.[a-z_]+)"/g)].map((m) => m[1]);
+    expect(new Set(keys).size).toBeGreaterThan(40);
+    for (const key of keys) expect(TRACE_STEPS[key], key).toBeTruthy();
+    const names = [...python.matchAll(/"(\w+)": q\(/g), ...python.matchAll(/\("(\w+)", "[\w/]+"\)/g)].map((m) => m[1]);
+    for (const { trace } of [en, tr] as unknown as { trace: { values: Record<string, string> } }[]) {
+      for (const name of names) expect(trace.values[name], name).toBeTruthy();
+    }
+  });
+
+  it("shows counts whole, differences without the zero offset and very large constants short", async () => {
+    const user = userEvent.setup();
+    const steps = [{ key: "exchanger.zoned_ua", values: { zones: q(41, "1"), minimum_approach: q(10, "K") },
+      table: { columns: [{ name: "Q", unit: "W" }, { name: "ν_1", unit: "1" }, { name: "equilibrium_constant", unit: "1" }], rows: [{ label: "0", values: [0, -1, 2.5e9] }] } }];
+    const results = { ...(solved.document as { results: object }).results, traces: { "H-1": { steps } } };
+    renderWithApp(<><RunButton /><ResultsPage /></>, doc, () => ({ ...fakeEngine(), simulate: async () => ({ result: { ...solved, document: { results } } as EngineResult, ms: 5 }) }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    await user.click(await screen.findByRole("button", { name: "Calculation steps" }));
+    const panel = screen.getByRole("tabpanel", { name: "Calculation of H-1" });
+    expect(within(panel).getByText("41")).toBeInTheDocument();
+    expect(within(panel).getByText("10.00")).toBeInTheDocument();
+    expect(within(panel).getByRole("columnheader", { name: "Stoichiometric coefficient, reaction 1" })).toBeInTheDocument();
+    expect(within(panel).getByText("2.500e+9")).toBeInTheDocument();
   });
 });

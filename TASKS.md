@@ -228,7 +228,7 @@ Layout patterns of commercial simulators in our own design system and artwork. O
 | T165 | **Unit panel with results.** Inputs and Results tabs for the selected unit or stream, with the equipment symbol in the header. | T161 | done (Claude), PR #124 |
 | T166 | **Results view.** Section list (summary, streams, units, profiles, heat integration, economics, calculation), messages no longer first. | T163 | done (Claude) |
 | T167 | **New 2D equipment symbols.** Redraw all symbols: simplified, better looking, one stroke system, own artwork; ports keep their names. A drawing per equipment subtype, drawing styles, colours the user can change. | – | done (Claude), PR #124 |
-| T168 | **3D-looking equipment pictures.** Own renders of the real equipment, shown as 2D images in the unit panel. | T165, T167 | blocked: waiting for the maintainer's example images |
+| T168 | **3D-looking equipment pictures.** Own renders of the real equipment, shown as 2D images in the unit panel. | T165, T167 | done (Claude) |
 | T169 | **Right-click menus and settings window.** Menus on units, streams and the empty flowsheet, with adding a connected unit or one inside a stream; double click opens a settings window that starts on what is special to the equipment. | T165 | done (Claude), PR #151 |
 | T170 | **Layout after CHEMCAD and Aspen Plus.** Quick access and ribbon tabs, explorer with the views in every view, palette and properties on the right. Built on PR #147. | T169 | done (Claude), PR #151 |
 | T171 | **Process tabs.** Several processes open at once, each with its own history and results; example library; drafts restored after a reload. From PR #147. | T170 | done (ChatGPT, Claude), PR #154 |
@@ -412,7 +412,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T276 | Reusable modular process blocks. | T275 | todo |
 | T277 | Drawing layers with visibility and locking. | T271 | todo |
 | T278 | Drawing notes, callouts and dimensions. | – | todo |
-| T279 | Three-dimensional equipment illustrations. | T168 | linked |
+| T279 | Three-dimensional equipment illustrations. | T168 | done as T168 |
 | T280 | SVG, DXF and high-resolution drawing exports. | – | todo |
 | T281 | Equipment list with tags and design conditions. | – | done (Claude; D156) |
 | T282 | Line list linked to streams and piping. | – | done (Claude; D156) |

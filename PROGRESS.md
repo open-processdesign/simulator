@@ -2325,8 +2325,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 
 ## 2026-12-24 · T539 to T541 · Claude (test infrastructure)
 - done: recorded coverage, a report of every planned case after each run, JSON Schema for the cases of the Validation Center, `pytest --suite T572`, `--suite VAL-TH-0001`, `--check negative`. How to use them: `docs/VALIDATION_CAMPAIGN.md`.
-- first record: 956 public functions, 926 entered by a test; 2,985 of 3,900 planned cases passed in the engine tests, 30 run with the web tests, 885 have no test. The 2,460 distinct links are the number to quote, because some cases share a test.
-- found: one link to a test that no longer existed (VAL-ST-0448, now `[dense]`), 14 functions without a test (tested now in `test_val_remaining.py`), three functions that nothing called (`inventory/fluid.solve_temperature`, `particles.scaled`, `pitzer.Solution.osmotic_coefficient`; removed).
+- record of 24 December: 981 public functions, all entered by a test or explained; 3,029 of 3,900 planned cases passed in the engine tests, 30 run with the web tests, 841 have no test. The 2,498 distinct links are the number to quote, because some cases share a test.
+- found: one link to a test that no longer existed (VAL-ST-0448, now `[dense]`), 14 functions without a test (tested now in `test_val_remaining.py`), four functions that nothing called (`inventory/fluid.solve_temperature`, `particles.scaled`, `pitzer.Solution.osmotic_coefficient`, `pressure_equipment.pipe_friction`; removed), and test processes that blocked each other (D492): the suite computes less than half as long now.
 - open: T1033, about 100 specifications that no solved test uses.
 - next / blockers: T542, T545, then T543, T544, T546.
 

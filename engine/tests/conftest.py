@@ -1,6 +1,12 @@
 """`--shard k/n` runs every n-th test from the k-th on, so that n jobs share the suite (D483)."""
 
-import pytest
+import os
+
+# Before anything loads numpy: the processes of `-n auto` share the cores, and matrix routines that each start a
+# thread per core then wait for each other. Four runs of one example at once took minutes instead of 4 s (D492).
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
+import pytest  # noqa: E402
 
 pytest_plugins = ["campaign_plugin"]
 

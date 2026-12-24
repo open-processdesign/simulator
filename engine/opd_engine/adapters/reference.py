@@ -115,7 +115,7 @@ from .henry import NAMES as HENRY_NAMES, henry
 from .kinetics import KineticsError, _eley_rideal_terms, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, falling, newton_step, solve_plan
 from .balance import METHOD_CHANGE, balance_issues as _balance_issues, flowsheet_balance
-from .pressure_equipment import pipe_friction, polytropic_enthalpy
+from .pressure_equipment import polytropic_enthalpy
 from .study import StudyError, StudyRunner
 from .steam import SteamFlasher
 from .vessel_sizing import vertical_separator

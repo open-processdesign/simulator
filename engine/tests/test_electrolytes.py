@@ -166,7 +166,7 @@ def test_messages():
         assert not result["ok"]
         return result["issues"][0]["code"]
 
-    assert code(type="other") == "invalid_spec"
+    assert code(type="other") == "invalid_option"
     assert code(substances=[{"formula": "XYZ", "molality": 1}]) == "unknown_substance"
     assert code(substances=[]) == "missing_spec"
     assert code(substances=[{"formula": "NaCl", "molality": 0}]) == "out_of_range"

@@ -6,9 +6,9 @@ Two parts, both engine-independent:
    The components are solved in topological order. A component with more than one unit
    (or a unit feeding itself) is a recycle loop: some of its streams are *torn* and
    converged iteratively. Tear streams are the back edges of a depth-first search that
-   starts at the loop's entry units (those fed from outside the loop), which breaks every
-   cycle (Westerberg, Hutchison, Motard and Winter, *Process Flowsheeting*, Cambridge
-   University Press, 1979, ch. 3).
+   starts at the loop's entry units (those fed from outside the loop), so chosen that the
+   feeds reach the loop on the first pass, which breaks every cycle (Westerberg, Hutchison,
+   Motard and Winter, *Process Flowsheeting*, Cambridge University Press, 1979, ch. 3).
 
 2. **Convergence.** Successive substitution x ← g(x), optionally accelerated with the
    bounded Wegstein method (J. H. Wegstein, "Accelerating convergence of iterative
@@ -153,16 +153,41 @@ def solve_plan(units: list[str], edges: list[Edge]) -> list[Block]:
         if len(comp) == 1 and not internal:
             blocks.append(Block(comp))
             continue
-        tears = _tear_streams(comp, internal, edges)
-        order = _order_without(comp, internal, set(tears))
-        blocks.append(Block(order, tears))
+        blocks.append(_loop(comp, internal, edges))
     return blocks
 
 
-def _tear_streams(comp: list[str], internal: list[Edge], edges: list[Edge]) -> list[str]:
-    """Back edges of a DFS from the loop's entry units; removing them leaves no cycle."""
+def _loop(comp: list[str], internal: list[Edge], edges: list[Edge]) -> Block:
+    """The plan of one loop: the search starts at each entry unit in turn and the best plan is kept.
+
+    A tear stream is empty on the first pass. A search that starts at the second of two feeds can tear the
+    stream that brings the first feed in, and then a column downstream gets nothing at all (T1041). So, after the
+    number of tears, the plan in which the feeds reach the most units on the first pass wins; document order only
+    breaks ties."""
     members = set(comp)
-    entries = [u for u in comp if any(e.target == u and e.source not in members for e in edges)]
+    fed: dict[str, set[str]] = {u: set() for u in comp}
+    for e in edges:
+        if e.target in members and e.source not in members:
+            fed[e.target].add(e.stream)
+    entries = [u for u in comp if fed[u]]
+    best: tuple[tuple[int, int], Block] | None = None
+    for first in entries or comp[:1]:
+        tears = _tear_streams(comp, internal, [first] + [u for u in entries if u != first])
+        order = _order_without(comp, internal, set(tears))
+        reached = {u: set(feeds) for u, feeds in fed.items()}
+        for unit in order:
+            for e in internal:
+                if e.source == unit and e.stream not in tears:
+                    reached[e.target] |= reached[unit]
+        cost = (len(tears), -sum(map(len, reached.values())))
+        if best is None or cost < best[0]:
+            best = cost, Block(order, tears)
+    assert best is not None
+    return best[1]
+
+
+def _tear_streams(comp: list[str], internal: list[Edge], entries: list[str]) -> list[str]:
+    """Back edges of a DFS from the loop's entry units; removing them leaves no cycle."""
     out: dict[str, list[Edge]] = {u: [] for u in comp}
     for e in internal:
         out[e.source].append(e)

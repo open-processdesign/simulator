@@ -944,6 +944,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - k_ij are those of Peng–Robinson; they can be fitted to data for PRSV in the regression tool. With water and an alcohol, one k_ij is still not enough: NRTL stays the suggestion there.
 - Check: vapour pressure of water within 1 % of IAPWS-95 from 330 to 550 K, closer than Peng–Robinson.
 
+**D404 · 2026-12-24 · A loop is torn where its feeds can still come in, and a table without an open source goes out (T1041, T299).** — accepted
+- The tear search now tries every entry unit of a loop and keeps the plan with the fewest tears that lets the feeds reach the most units on the first pass. Before, the order of the units in the file decided, and in the HDA template a tear could cut off the toluene feed: the column had nothing to separate on the first pass.
+- The five packings of #278 cited an upload page. No publication of the Stichlmair constants that can be opened was found, so the table, `packings_json` and the `packing_id` option were removed. No screen used them. Constants entered by hand work as before; T299 and T212 wait for a source.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

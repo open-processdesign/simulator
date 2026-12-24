@@ -1985,6 +1985,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: IAPWS-95 vapour pressures, Gibbs–Duhem, heat capacity against enthalpy, flash drum, CO₂–propane cases.
 - next: T336 (Flory–Huggins), T338 (volume translation), then the audits T330, T331, T339–T345.
 
+## 2026-12-24 · T1041, T1042 · Claude
+- Done: recycle loops no longer depend on the order of the units in the file (HDA template: 8 of 8 orders solve, 4 of 8 before). The packing table with an upload page as its only source is out; T299 and T212 are blocked until there is a source that can be opened. `invalid_spec` replaced by a code that has a text.
+- Next: T326–T345.
+
 ## 2026-12-24 · T418 · Claude (Duet)
 - done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).
 - checked: engine and web tests; the form's own requests answered by the real calculator. Not opened in a browser before the merge.

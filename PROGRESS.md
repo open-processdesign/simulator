@@ -1308,3 +1308,10 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: `engine/tests/test_price_records.py` (periods, series by period, mean and line, escalation and exchange by hand, amounts by unit), `web/src/analysis/priceRecords.test.tsx`.
 - PR: agent/T245-T247-prices-indices.
 - Next / blockers: records live in their own file, not in the flowsheet; storing them there needs a schema change.
+
+## 2026-12-24 — Claude — T286A, T287, T288, T289
+
+- Done: `linear_systems.py` (sparse and dense LU, named singular equations), `autodiff.py` (forward mode with checks), `simultaneous.py` and the Simultaneous solution tool: recycles and design targets as one Newton system, with homotopy (D243, D244).
+- Tests: `engine/tests/test_autodiff_and_linear_systems.py`, `engine/tests/test_simultaneous.py` (same answers as the nested study with both methods, targets that do not react or cannot be reached, iteration limit), `web/src/analysis/simultaneous.test.tsx`. Benchmark: `engine/scripts/benchmark_linear_systems.py`.
+- PR: agent/T286-T289-simultaneous-solver.
+- Next / blockers: open the unit models (rest of T286), first flash, mixer and heater, with derivatives from `autodiff.py`; take linked inputs and formulas into the system.

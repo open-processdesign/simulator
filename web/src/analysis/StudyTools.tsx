@@ -253,7 +253,7 @@ export function Targets() {
   );
 }
 
-function Values({ rows, names }: { rows: { variable: StudyVariable; q: { value: number; unit: string }; note?: string }[]; names: ReturnType<typeof useNames> }) {
+export function Values({ rows, names }: { rows: { variable: StudyVariable; q: { value: number; unit: string }; note?: string }[]; names: ReturnType<typeof useNames> }) {
   const { i18n } = useTranslation();
   return (
     <table className="max-w-xl text-sm"><tbody>

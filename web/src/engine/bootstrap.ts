@@ -7,7 +7,7 @@
 import type { PyodideAPI } from "pyodide";
 import { finishBytecode, restoreBytecode, type BytecodeStore } from "./bytecode";
 import { PYPI_WHEELS } from "./versions";
-import type { BinaryParameter, Component, Quantity } from "@/opd/types";
+import type { BinaryParameter, Component, Quantity, StudyVariable } from "@/opd/types";
 
 /** Packages built into the Pyodide distribution (compiled to WebAssembly). */
 export const PYODIDE_PACKAGES = ["micropip", "numpy", "scipy", "pandas", "pydantic"];
@@ -50,6 +50,7 @@ export interface OwnComponentRow {
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
 export type Calculation =
   | "diagram"
+  | "simultaneous"
   | "price_records"
   | "plant_data"
   | "compressor_map"
@@ -219,6 +220,9 @@ export interface AnalysisResult {
   surfaces?: { group: string; surface: string; low: number | null; high: number | null; mean: number | null }[];
   fittings?: { method: "2K" | "3K"; name: string }[];
   methods?: string[];
+  /** Recycles and design targets solved as one system (T286A, T289). */
+  simultaneous?: { method: "newton" | "homotopy" | null; history: { iteration: number; residual: number; homotopy: number }[];
+    adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[] };
   /** Dated prices and costs in one currency (T245, T247). */
   price_records?: { currency: string; date: string; index: string | null; prices: PriceRow[]; costs: (PriceBase & { name: string })[] };
   /** Averages of plant tags beside the run (T321); series in s since the start of the window. */
@@ -366,6 +370,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       compressor_map: runtime.compressor_map_json as (doc: string, request: string) => string,
       plant_data: runtime.plant_data_json as (doc: string, request: string) => string,
       price_records: runtime.price_records_json as (doc: string, request: string) => string,
+      simultaneous: runtime.simultaneous_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,
       rate_column: runtime.rate_column_json as (doc: string, request: string) => string,
       utilities: runtime.utilities_json as (doc: string, request: string) => string,

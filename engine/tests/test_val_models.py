@@ -494,3 +494,29 @@ def test_two_units_with_two_sets_in_one_flowsheet():
         assert streams[gas]["mole_fractions"]["methane"] == pytest.approx(direct.gas.zs[0], rel=1e-8)
         assert streams[liquid]["mole_fractions"]["methane"] == pytest.approx(direct.liquid0.zs[0], rel=1e-8)
         feed = direct.liquid0.zs
+
+
+def test_liquid_constants_of_the_light_hydrocarbons():
+    """Volumes and solubility parameters printed by Chao and Seader for butane to hexane are those of the real liquids at 25 °C, so the data bank
+    must agree; heavier gases of the table are fitted values, which grow steadily along the series."""
+    from opd_engine.adapters.k_models import solubility
+    names = ("ethane", "propane", "butane", "pentane", "hexane")
+    th = method("GRAYSON", *names)
+    volumes, deltas = zip(*solubility(th.constants, th.props))
+    assert list(volumes) == sorted(volumes) and list(deltas) == sorted(deltas)
+    for k in (2, 3, 4):
+        V, H = th.props.VolumeLiquids[k](298.15, 5e5), th.props.EnthalpyVaporizations[k](298.15)
+        assert volumes[k] == pytest.approx(V, rel=.015)
+        assert deltas[k] == pytest.approx(math.sqrt((H - R * 298.15) / V), rel=.02)
+
+
+def test_gases_of_psrk_carry_their_own_group():
+    """Each gas is one group of the published table; the name of the group must be the formula of the gas."""
+    from thermo.unifac import PSRKSG
+
+    from opd_engine.adapters.psrk import GASES
+    formula = {"7664-41-7": "NH3", "630-08-0": "CO", "1333-74-0": "H2", "7783-06-4": "H2S", "7727-37-9": "N2", "7440-37-1": "Ar", "74-82-8": "CH4", "7782-44-7": "O2",
+               "7446-09-5": "SO2", "10102-43-9": "NO", "10024-97-2": "N2O", "2551-62-4": "SF6", "7440-01-9": "Ne", "7439-90-9": "Kr", "7440-63-3": "Xe",
+               "7647-01-0": "HCl", "463-58-1": "COS", "7440-59-7": "He"}
+    assert set(formula) <= set(GASES)
+    assert {cas: PSRKSG[GASES[cas]].group.upper() for cas in formula} == {cas: name.upper() for cas, name in formula.items()}

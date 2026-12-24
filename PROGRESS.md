@@ -1911,3 +1911,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T191 · ChatGPT · Hayden-OConnell vapour fugacity
 - Added hoc_json with pair contributions, mixture virial, compressibility and log fugacity coefficients. Two tests cover hand arithmetic, mixture consistency and missing pairs.
 - Next / blockers: Requires effective pair inputs. No acid chemical theory, pair estimation or flowsheet coupling.
+
+## 2026-12-24 · T195 · ChatGPT · Methane hydrate equilibrium boundary

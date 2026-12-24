@@ -71,7 +71,7 @@ export const PHASE_CHANGE: ModelDef = {
     ...SATURATED,
   ],
   figures: [["h", "htc", 0], ["superheat", "temperature_difference", 1], ["heat_flux", "heat_flux"], ["condensation_rate", "mass_flux"], ["film_reynolds", "number", 0],
-    ["critical_heat_flux", "heat_flux"], ["mass_flux", "mass_flux"], ["liquid_reynolds", "number", 0], ["pressure_drop", "pressure_difference"], ["friction_drop", "pressure_difference"],
+    ["critical_heat_flux", "heat_flux"], ["mass_flux", "mass_flux", 2], ["liquid_reynolds", "number", 0], ["pressure_drop", "pressure_difference"], ["friction_drop", "pressure_difference"],
     ["acceleration_drop", "pressure_difference"], ["heat_flux_from_balance", "heat_flux"], ["saturation_temperature", "temperature"], ["latent_heat", "specific_energy"]],
   charts: [{ key: "h", x: "quality", xKind: "fraction", y: ["shah", "cavallini", "boyko", "akers", "liu_winterton", "chen", "amalfi", "han_lee_kim", "yan_lin"], yKind: "htc", from: 0 }],
   // Usual ends when the user leaves them open: all the vapour condenses, or most of the liquid boils.
@@ -113,7 +113,7 @@ export const REBOILER: ModelDef = {
   ],
   figures: [["available_duty", "power"], ["duty_share", "fraction", 2], ["area", "area", 2], ["u_overall", "htc", 0], ["heat_flux", "heat_flux"], ["h_boiling", "htc", 0],
     ["allowed_heat_flux", "heat_flux"], ["critical_heat_flux", "heat_flux"], ["surface_velocity", "velocity"], ["surface_velocity_limit", "velocity"],
-    ["circulation", "mass_flow"], ["circulation_ratio", "number", 1], ["outlet_quality", "fraction"], ["vapor_mass_flow", "mass_flow"], ["mass_flux", "mass_flux"], ["sensible_length", "length", 2],
+    ["circulation", "mass_flow"], ["circulation_ratio", "number", 1], ["outlet_quality", "fraction"], ["vapor_mass_flow", "mass_flow"], ["mass_flux", "mass_flux", 2], ["sensible_length", "length", 2],
     ["liquid_head_pressure", "pressure_difference"], ["feed_line_drop", "pressure_difference"], ["static_drop", "pressure_difference"], ["friction_drop", "pressure_difference"],
     ["acceleration_drop", "pressure_difference"], ["return_line_drop", "pressure_difference"], ["pump_pressure", "pressure_difference"], ["saturation_temperature", "temperature"]],
   charts: [{ key: "coefficient", x: "height", xKind: "length", y: ["coefficient"], yKind: "htc", from: 0 }, { key: "quality", x: "height", xKind: "length", y: ["quality"], yKind: "fraction", from: 0 }],

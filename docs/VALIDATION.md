@@ -691,3 +691,26 @@ Differences and limits:
 - Washing: compared with the exact series for constant underflow. In Coulson and Richardson 10.3 the liquid held changes with the strength, which the unit does not do.
 - No energy balance is checked over the crystalliser, because the property method has no solid phase.
 - Not included: hindered settling in the centrifuge, size-dependent bag efficiency, growth and breakage of crystals, zones in the dryer.
+
+## Equipment prices, operating cost and economic risk (T502 to T509)
+
+Data: DOE/NETL-2002/1169, *Process Equipment Cost Estimation*, appendix B (1998, ICARUS), tables 2 to 7; EPA Air Pollution Control Cost Manual, section 5.2, chapter 1. Both are U.S. government works. The numbers were copied from the text of the reports; every point is tested to come back and to cost more installed than purchased.
+
+| Check | Reference | Result |
+|---|---|---|
+| 5,000 ft² gas-gas exchanger, installed from the factors, item by item | NETL appendix A, 150,245 USD | within 1 USD |
+| The same exchanger as printed in appendix B | 62,100 and 141,800 USD | exact (a point of the table) |
+| Packed tower absorber, 836 ft² | EPA example, 96,140 USD | exact |
+| Yearly cost of that absorber, 12 rows | EPA table 1.6, 423,140 USD | 423,106 USD (the table rounds each row) |
+| Mean and variance of the NPV | exact moments of triangular distributions | mean within 0.05 of 150, deviation within 2 % |
+| Fully correlated estimates | sum of the quantiles | within 0.2 % |
+| NPV, rate of return and payback at the base values | `economics.profitability` | equal |
+| Outlet temperature of a preheater at the lowest yearly cost | scan with separately added utilities and capital | within 1 K, cost not higher; a limit on the size binds |
+
+**Two sources side by side.** Purchased shell-and-tube exchangers of 20 to 500 m² by Turton's equation and by NETL differ by less than the accuracy of such estimates (+50/−30 %). At 900 m² Turton is 42 % lower. Vertical vessels at atmospheric pressure differ much more: at 2 m³ NETL is 2.3 times Turton, at 15 m³ 1.3 times. The two do not describe the same scope, and neither was changed. The app shows both.
+
+**Installed costs also disagree inside the report**: small items cost far more installed in appendix B than by the factors of tables 2 to 6 (vessel of 5 m³: 5.9 against 2.2 times the purchased cost).
+
+**Left out because the source is not clear:** installed costs printed below any plausible value (horizontal vessel of 3,000 and 5,000 gal at 15 psig, furnace of 2 MMBtu/h); the inline pump, printed with the numbers of the rotary pump; fan and blower, whose capacity is labelled in gal/min. The spiral plate exchanger falls in price between 700 and 800 ft² as printed.
+
+**Limits.** Pressure factors exist for vessels and tray columns from 15 to 150 psig only; Turton's equations in "Equipment cost" cover higher pressure. Material factors are single numbers without a stated range of size. No present cost index is distributed. Cyclones, precipitators, thickeners, screens, centrifuges, crystallisers, tunnel dryers and fluidised beds still have no price on the flowsheet, and the estimate says so.

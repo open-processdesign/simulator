@@ -19,6 +19,10 @@ Our assumptions: a heater, cooler, condenser or reboiler gets an area from the u
 `utilities` picks, the log-mean temperature difference and one heat transfer coefficient
 (500 W/m²/K); reactor vessels have a height of three diameters; a column has 4 m on top of its
 active height. Vessels stand upright.
+
+Equipment that the book's table here lacks (T502) is priced from DOE/NETL-2002/1169 (`calc/equipment_price.py`): crushers, ball mills,
+bag filters, rotary and tray dryers and evaporators, with the installed cost printed there as the bare module cost. A rotary dryer is sized
+by the surface of its shell. Packed, trickle and stirred gas-liquid reactors are vessels of the bed or liquid volume, without catalyst.
 """
 
 from __future__ import annotations
@@ -60,6 +64,9 @@ _DATA: dict[str, dict[str, Any]] = {
 }
 _COMPRESSORS = {"compressor", "polytropic_compressor", "multistage_compressor", "rated_compressor"}
 _REACTORS = {"cstr", "pfr"}
+#: Units priced from the open tables: (equipment, result that sizes it).
+_OPEN = {"bag_filter": ("fabric_filter", "filter_area"), "crusher": ("gyratory_crusher", "power"), "ball_mill": ("ball_mill", "power"),
+         "batch_dryer": ("tray_dryer", "drying_surface")}
 
 
 def _base_cost(data: dict[str, Any], size: float) -> float:
@@ -176,6 +183,27 @@ class _Costing:
         ends = (abs(supply - high), abs(back - low)) if load["kind"] == "heating" else (abs(high - back), abs(low - supply))
         self.add(unit, kind, load["duty"]["value"] / (self.coefficient * _log_mean(*ends)))
 
+    def price(self, unit: str, kind: str, size: float, count: int = 1) -> None:
+        """One line from the open tables of 1998; `size` in the SI unit of the table."""
+        from .calc.equipment_price import base_costs, limits
+        from .data.netl_costs import BASE_INDEX, CURVES, MATERIALS
+
+        smallest, largest, si = limits(kind)
+        parallel = max(1, math.ceil(size / largest - 1e-9))
+        each, extrapolated = size / parallel, size < smallest
+        purchase, installed, _ = base_costs(kind, max(each, smallest))
+        scale = count * parallel * self.cepci / BASE_INDEX * ((each / smallest) ** 0.6 if extrapolated else 1.0)
+        table = MATERIALS.get(CURVES[kind][2] or "", {})
+        chosen = self.materials.get(unit, "CS")
+        extra = purchase * (table.get("ss304", 1.0) - 1) if chosen == "SS" else 0.0
+        shown = 1000.0 if si == "W" else 1.0
+        self.rows.append({
+            "unit": unit, "equipment": kind, "items": count * parallel, "size": _q(each / shown, "kW" if si == "W" else si), "material": chosen if table else "CS",
+            "extrapolated": extrapolated, "pressure_factor": _q(1.0, "1"), "purchase_cost": _q((purchase + extra) * scale, "USD"),
+            "bare_module_cost": _q((installed + extra) * scale, "USD"), "base_module_cost": _q(installed * scale, "USD")})
+        if extrapolated:
+            self.warn("cost_extrapolated", unit, equipment=kind, size=float(f"{size / shown:.3g}"), min=float(f"{smallest / shown:.3g}"), dimension="kW" if si == "W" else si)
+
     def vessel(self, unit: str, volume: float, diameter: float) -> None:
         gauge = self.pressures.get(unit, 0.0) / 1e5 - 1.01325
         parallel = max(1, math.ceil(volume / _DATA["vertical_vessel"]["range"][1] - 1e-9))
@@ -184,6 +212,7 @@ class _Costing:
 
     def unit(self, u: dict[str, Any]) -> None:
         uid, kind, res = u["id"], u["type"], self.results.get(u["id"], {})
+        specs = u.get("specs") or {}
 
         def value(name: str) -> float | None:
             return (res.get(name) or {}).get("value")
@@ -228,6 +257,20 @@ class _Costing:
                 self.add(uid, "sieve_trays", area, count=round(trays), quantity_factor=_tray_factor(trays))
             else:
                 self.add(uid, "loose_packing", area * height)
+        elif kind == "fired_heater":
+            self.add(uid, "fired_heater", (value("duty") or 0.0) / 1000)
+        elif kind in _OPEN and value(_OPEN[kind][1]):
+            self.price(uid, _OPEN[kind][0], value(_OPEN[kind][1]))
+        elif kind == "rotary_dryer":
+            self.price(uid, "direct_rotary_dryer", math.pi * value("equipment_diameter") * value("equipment_length"))
+        elif kind == "multi_effect_evaporator":
+            self.price(uid, "vertical_tube_evaporator", value("effect_area"), count=max(1, round(value("total_area") / value("effect_area"))))
+        elif kind in ("packed_bed_reactor", "trickle_bed_reactor") and "bed_diameter" in specs and "bed_length" in specs:
+            D = specs["bed_diameter"]["value"]
+            self.vessel(uid, math.pi / 4 * D * D * specs["bed_length"]["value"], D)
+        elif kind == "gas_liquid_reactor" and "liquid_volume" in specs:
+            volume = specs["liquid_volume"]["value"]
+            self.vessel(uid, volume, (4 * volume / (3 * math.pi)) ** (1 / 3))
         elif kind not in ("feed", "product", "mixer", "splitter", "valve", "pipe", "rated_valve", "line_manifold"):
             self.warn("cost_size_missing", uid)
 

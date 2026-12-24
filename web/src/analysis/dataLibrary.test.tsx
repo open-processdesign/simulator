@@ -30,3 +30,13 @@ it("shows each record with its source and asks the engine again for a temperatur
   await waitFor(() => expect(calculate.mock.lastCall![2]).toEqual({ temperature: 400 }));
   expect(new Set(within(screen.getByLabelText("Data")).getAllByRole("option").map((o) => (o as HTMLOptionElement).value))).toEqual(new Set(LIBRARY));
 });
+
+it("lists structured packings and marks what the source leaves out (T393)", async () => {
+  const packing = { source, name: "Example 250", specific_area: 250, voidage: 0.98, corrugation_angle: Math.PI / 4, corrugation_height: 0.0113, corrugation_base: 0.0226, corrugation_side: null };
+  const calculate = vi.fn(async (name: string) => ({ ok: true, issues: [], records: name === "structured_packings" ? [packing] : [kinetics] }));
+  renderWithApp(<AnalysisPage />, emptyFlowsheet("x"), (): EngineClient => ({ ...fakeEngine(), calculate }) as never);
+  fireEvent.click(screen.getByRole("button", { name: "Data library" }));
+  fireEvent.change(await screen.findByLabelText("Data"), { target: { value: "structured_packings" } });
+  const row = within(await screen.findByRole("table", { name: "Structured packings" })).getByRole("row", { name: /Example 250/ });
+  expect(within(row).getAllByRole("cell").slice(0, 7).map((cell) => cell.textContent)).toEqual(["Example 250", "250", "0.98", "45", "0.0113", "0.0226", "–"]);
+});

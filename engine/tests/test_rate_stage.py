@@ -224,6 +224,19 @@ def test_reboiled_absorber_keeps_its_heavy_solvent():
     assert states["top"]["mole_fractions"]["c12"] < 1e-3
 
 
+def test_surface_of_a_sheet_packing_sets_the_wetted_area():
+    """The equation for sheets replaces the one for gauze; a wetted share given by the user wins over both."""
+    left = {}
+    shape = {"stage_packing_height": q(0.2, "m"), "packing_area": q(250, "1/m"), "voidage": n(0.988), "corrugation_height": q(0.0113, "m"),
+             "corrugation_base": q(0.0226, "m")}
+    for surface, given in (("gauze", {}), ("steel", {}), ("plastic", {}), ("plastic", {"wetted_share": n(0.9)}), ("steel", {"wetted_share": n(0.9)})):
+        _, states, _ = solved(acetone(options={"internals": "structured", "packing_surface": surface}, **shape, **given))
+        left[surface, bool(given)] = states["top"]["mole_fractions"]["ac"]
+    assert left["steel", False] < left["plastic", False]  # more area, less acetone in the gas
+    assert left["steel", False] != pytest.approx(left["gauze", False], rel=1e-3)
+    assert left["steel", True] == pytest.approx(left["plastic", True], rel=1e-6)
+
+
 def test_missing_values_are_named():
     for options, missing in (({"internals": "random"}, "stage_packing_height"), ({"internals": "structured"}, "corrugation_height"),
                              ({"internals": "random", "pressure_profile": "calculated"}, "packing_c1")):

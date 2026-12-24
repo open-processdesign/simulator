@@ -4,7 +4,8 @@ Mass and sensible-energy balances follow Felder & Rousseau, Elementary
 Principles of Chemical Processes. Solids share the carrier temperature. Constant
 specific heat, additive particle volume, no solid pressure enthalpy, reaction,
 dissolution or particle growth. Pump hydraulics use carrier volume only.
-A PSD is a step CDF, mixed on a mass basis at the union of sizes.
+A PSD is mixed on a mass basis at the union of sizes; between two sizes it is
+linear in the logarithm of the size, as in the solids units (D561).
 
 The isothermal, isobaric filter partitions a single-liquid carrier. Recovery
 applies to every particle size and solid species. Cake liquid is specified as
@@ -19,6 +20,7 @@ from typing import Any
 
 from .adapter import Issue, Severity, Target
 from .adapters.recycle import Edge, solve_plan
+from .unit_models.particles import finer
 
 FRACTIONS = ("solids_recovery", "cake_liquid_fraction")
 CARRIERS = {"mixer", "splitter", "valve", "pump", "heater", "filter", "product"}
@@ -80,9 +82,7 @@ def _mix(parts: list[dict]) -> dict:
         if all("psd" in s for s in solids):
             sizes = sorted({p["size"] for s in solids for p in s["psd"]})
             entry["psd"] = [
-                {"size": size, "passing": min(1.0, math.fsum(
-                    x * max((p["passing"] for p in s["psd"] if p["size"] <= size), default=0.0)
-                    for x, s in zip(fractions, solids)))}
+                {"size": size, "passing": min(1.0, math.fsum(x * finer(s, size) for x, s in zip(fractions, solids)))}
                 for size in sizes
             ]
             entry["psd"][-1]["passing"] = 1.0

@@ -1895,3 +1895,7 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Added runtime.explain_json(run_json) for the existing simulate_json response. Render ordered steps through the trace catalog. Findings point into steps by index and quantity. Diagnostics pair the original issue with suggested checks.
 - Checked 44 assistant and trace tests including a reference flash.
 - Next / blockers: Claude UI and localization. Specific findings cover energy duty and flash phase only. Other steps retain their existing catalog explanations.
+
+## 2026-12-24 · T159B2 · ChatGPT · Inert solids in recycle loops
+- Solved fixed-split inert solid recycles, including mixed feed contributions. Reject singular or ill-conditioned systems. Checked all 28 flowsheet solids tests including a 75% recycle and a zero purge. No live DWSIM test.
+- Next / blockers: crystalliser, dryer and cyclone need phase and outlet contracts.

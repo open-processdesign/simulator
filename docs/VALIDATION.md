@@ -200,7 +200,7 @@ Steam takes the discharge coefficient of a gas, 0.975, also when it becomes a li
 | Flashing line | constant enthalpy, falling pressure | 1e-6 J/mol |
 | Two-phase segment | Beggs and Brill in `fluids` | exact |
 
-Not checked against measurements: two-phase pressure drop and flow regime depend on the correlation, which can differ by a factor of two.
+Two-phase pressure drop was compared with 53 measurements in a small level pipe, see "Equipment against measurements"; the correlations differ by a factor of two. The flow regime was not checked.
 
 ## PC-SAFT and CPA (T188, `engine/tests/test_saft.py`)
 
@@ -809,7 +809,7 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 
 **Deviations.** Cubic equations give liquid water too large a heat capacity: 300 to 400 K takes 8 % (PR) and 15 % (SRK) too much heat, and toluene with PR 6 % too little. The activity-coefficient packages take 9 % too little for water (T1260). Use IF97 for pure water.
 
-**Not compared:** a published Bell–Delaware or plate rating with every input, a measured exchanger (T530), thermosiphon circulation, condensation between plates (T421).
+**Not compared:** a published Bell–Delaware or plate rating with every input, thermosiphon circulation, condensation between plates (T421).
 
 ## Relief devices, headers and letting down (T491, T493, T494, T496 to T499; `engine/tests/test_relief.py`)
 
@@ -856,7 +856,7 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 
 **Deviations.** Ammonia: the constant is 5 to 7 % below JANAF between 600 and 1000 K, and at 300 atm SRK and PR give 3 to 7 % less ammonia than observed (0.343 against 0.355 at 450 °C); at 600 atm 6 to 8 % less. The fluidised bed converts 17 % where the example calculates 20 % and the experiment gave 22 %: the model has no catalyst in bubbles and clouds.
 
-**Not compared:** measured profiles of packed beds (T529), a trickle bed or an agitator with every input published, an Eley–Rideal example.
+**Not compared:** a trickle bed or an agitator with every input published, an Eley–Rideal example.
 
 ## Hydraulics campaign (T809 to T849; `engine/tests/test_val_hydraulics.py`)
 
@@ -878,7 +878,7 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 
 **Deviations.** Peng–Robinson cools expanding gases 1 to 2.5 K too much and cools hydrogen by 0.2 K at 300 K, where it warms by 3 K; SRK is within 1.1 K. IEC 60534 example 3 differs by 3 %.
 
-**Not compared:** measured pumps and compressors (T531), measured two-phase pressure drops (T532), a published gas or two-phase network, a measured jet pump.
+**Not compared:** a published gas or two-phase network, a measured jet pump.
 
 ## Membranes and adsorption (T450 to T455)
 
@@ -908,3 +908,48 @@ Limits and what is not checked:
 - Reverse osmosis: one osmotic coefficient for all solutes, volumes of pure water, no scaling and no correlation for the film coefficient. The film coefficient of the measured plant was read as the middle of the paper's figures.
 - The minor component of a mixture is predicted worse than the total: nitrogen beside methane is up to 12 % off, CO₂ beside much methane up to 32 %. The extended Langmuir equation is worse for methane beside CO₂ (20 % on average against 6 %).
 - **Adsorption beds are the best case:** the bed is at the feed temperature while it adsorbs, and regeneration reaches equilibrium. No published cycle with every input was found, so the unit is checked by balances, by hand calculations of the heat and by its limits only.
+
+## Equipment against measurements (T529 to T533, T536; `engine/tests/test_measured_equipment.py`)
+
+The predictions use only the inputs that the source states. Misses are part of the tests with their size.
+
+| Equipment | Measurement | Result |
+|---|---|---|
+| Packed bed, ammonia synthesis | 84 gas samples along a bed at 10 to 80 bar and 346 to 450 °C, doi 10.1039/d4se00254g | root mean square error 0.47 % NH₃, largest 1.3 %; the authors' own program reaches 0.43 % |
+| Fluidised bed, ammonia oxidation | Massimilla and Johnstone, conversion 22 % (in Fogler, example R12-2) | 17.4 %; Fogler by hand 20 % |
+| Shell and tube, two molten salts | Molten Salt Reactor Experiment, U = 656 Btu/(h ft² °F), ORNL-TM-3002 | Kern 621 (−5 %), Bell–Delaware 709 (+8 %) |
+| Water in plain tubes | OTEC evaporator, Argonne: film 1295 Btu/(h ft² °F), 4.0 psi | film −21 %; 2.9 psi without nozzles and heads |
+| Compressor stage, air | NASA TP-1974, eight points from 50 to 100 % speed | temperature behind the stage within 0.5 K |
+| Similarity laws, compressor | the same stage at 80 % speed, from the line at 100 % | pressure ratio +1.0 %, temperature rise +5.8 % |
+| Affinity laws, pump | ORNL-TM-79, 11-inch impeller at two speeds in water | head within 1 %, efficiency within 0.022 |
+| Two phases, level 1-inch pipe | 53 runs with air and water, Gossage, Georgia Tech (1957) | calculated over measured drop, mean (range): Beggs–Brill 1.34 (1.04 to 1.96), Lockhart–Martinelli 0.82 (0.63 to 1.08), Friedel 1.38, Chisholm 1.52, Müller-Steinhagen–Heck 1.57 |
+| Cyclone | Texas A&M, 0.15 m, 15 velocities, four dusts | above 10 m/s the drop is 13 to 33 % high; cut size 3.3 µm against 2.7 to 4.4 µm |
+| Hydrocyclone, 250 mm | Rajamani and Devulapalli (1994), two outlets | drop +11 % and +64 %; flow to the underflow 1.7 to 1.9 times the measured one |
+| Purchase prices | contractor's figures in NREL/SR-510-39943 (2002 dollars) | drum of 331 m³ −5 %; compressor of 1.2 MW −47 %; compressor of 3 MW −75 %; drum of 3.3 m³ −85 % (Turton), −64 % (DOE/NETL) |
+
+What this means:
+
+- **Beggs–Brill, the method the piping page opens with, errs on the safe side** in a small level pipe. Lockhart–Martinelli is closer and errs on the other side. Vertical and large pipes were not compared.
+- **Plitt's hydrocyclone** should not be used for the split of a dilute slurry without a test; the `cut_factor` of the unit corrects the cut only.
+- **Prices of small vessels and of compressors** are far below what a contractor quoted. The small drum of the source weighs 9 t, so it is a much heavier vessel than the equation means; for the compressors, the quoted scope (driver, skid) is not stated. A price from the app remains an order of magnitude.
+- The pump speeds are not readable in the scan. The ratio that fits the heads, 0.886, is that of two speeds named in the text (1150 and 1300 rev/min, 0.885).
+- The rate constants of the ammonia case were fitted by its authors to the same measurements, and the efficiency of the compressor stage was calculated from the same temperatures. These two check our integration and energy balance, not the constants.
+- The baffle cut of the salt exchanger (25 %) is assumed; Kern's equation does not use it.
+
+**Looked for and not used:** field tests of two gas compressors (the stated efficiency does not follow from the stated temperatures), a flow-boiling and a slug-flow study with results in figures only, shell-side tests with values in figures only. No measured case with every input was found for a trickle bed, bag filter, precipitator or thickener.
+
+## Solids, costs and economics at second conditions (T885 to T940; `engine/tests/test_val_solids.py`, `engine/tests/test_val_economics.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| NPV and IRR of ten equal years; of seven rising years | OpenStax, Principles of Finance, section 16.6: 121,685.07 and 13.43 %; 26,947 and 27.7 % | 0.005 and 0.005 points; 0.5 and 0.05 points |
+| IRR after 2, 4 and 5 years | Example of Excel's IRR function: −44.4 %, −2.1 %, 8.7 % | 0.05 points |
+| Sum-of-years and double-declining depreciation | Examples of Excel's SYD and DDB functions | 0.005 |
+| MACRS for 3, 10, 15 and 20 years | IRS Publication 946, table A-1 | 0.015 points (the table is rounded) |
+| Cash flow, loan and tax of random plants | The same flows from a second program; IRR from the roots of the polynomial | 1e-6 |
+| Item, module and plant costs | The correlations with constants entered again | 1e-6 |
+| Uncertainty of the NPV | 400,000 random samples | 2 (NPV), 0.01 (chance of loss) |
+| Crystals, washing, recycles, screens, dryers, filters | Linear balances, series and integrals worked out in the test | 1e-6 to 2 % |
+| Drop and cut of cyclones and hydrocyclones, speed of a centrifuge | Exponents of the published laws | exact to 6 % |
+
+`docs/validation_case_plan.csv` names the test of each of the 300 cases.

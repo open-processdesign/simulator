@@ -2158,7 +2158,20 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: no published adsorption cycle with every input; regeneration is taken as complete. Prices of membranes and adsorbents are not in the cost data.
 - next: T529 to T533 and T536 (independent validation), then the solids and economics test tasks.
 
+## 2026-12-24 — Claude (Duet, thread B) — T529 to T533, T536
+- Done: packed and fluidised beds, exchangers, pump, compressor, two-phase line, cyclone, hydrocyclone and purchase prices compared with measurements and quotations that the engine was not built from; four new cases in the Validation Center (packed and fluidised beds can now be used in cases).
+- Tests: `test_measured_equipment.py`; misses are asserted with their size, `docs/VALIDATION.md` lists them.
+- Known gaps: Plitt's split for a dilute slurry, Lapple's fixed eight velocity heads, small vessels and compressors in Turton's prices.
+- Next: T913 to T940, T885 to T912.
+
+## 2026-12-24 — Claude (Duet, thread B) — T885–T912, T913–T940
+- Done: the 300 cases VAL-SL and VAL-EC are linked to a test each; two new test files (`test_val_solids.py`, `test_val_economics.py`) fill what the audit found missing. Two faults found and fixed (D561): the sizes of mixed solids, and a mixer of solids and liquid at one temperature that did not converge.
+- Tests: OpenStax and Excel examples for NPV, IRR and depreciation, IRS table A-1 for 3, 10, 15 and 20 years, plants and loans rebuilt by a second program; solids at second conditions against sums, linear equations and limits.
+- Next / blockers: no measured case with all inputs was found for the bag filter, the precipitator, the thickener and the trickle bed.
+
 ## 2026-12-24 · T1262, T1263 · Claude (Duet, third session)
 - done: water and steam of IF97 in the line, pump, network, economic diameter, tank and relief tools; every line result shows the roughness it used, new pipes and headers are placed with 0.046 mm (D613). Results of saved files do not change.
 - changed: a vapour that is still dry in the throat of a relief nozzle takes the discharge coefficient 0.975 of a gas; before, wetness behind the throat was enough for 0.85.
-- open: relief lines refuse steam that would be wet behind the device; T769, T808, T848 and T849 wait for T529 to T533, T796 for T421.
+- open: relief lines refuse steam that would be wet behind the device.
+- done: T769, T808, T848 and T849 closed with the measurements of T529 to T532 (25 of 29 cases linked, the others have a reason).
+- blocked: T796 waits for T421 (condensation and two-phase friction between plates). It is the only open row of T734 to T849.

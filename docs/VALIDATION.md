@@ -882,3 +882,19 @@ What this means:
 - The baffle cut of the salt exchanger (25 %) is assumed; Kern's equation does not use it.
 
 **Looked for and not used:** field tests of two gas compressors (the stated efficiency does not follow from the stated temperatures), a flow-boiling and a slug-flow study with results in figures only, shell-side tests with values in figures only. No measured case with every input was found for a trickle bed, bag filter, precipitator or thickener.
+
+## Solids, costs and economics at second conditions (T885 to T940; `engine/tests/test_val_solids.py`, `engine/tests/test_val_economics.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| NPV and IRR of ten equal years; of seven rising years | OpenStax, Principles of Finance, section 16.6: 121,685.07 and 13.43 %; 26,947 and 27.7 % | 0.005 and 0.005 points; 0.5 and 0.05 points |
+| IRR after 2, 4 and 5 years | Example of Excel's IRR function: −44.4 %, −2.1 %, 8.7 % | 0.05 points |
+| Sum-of-years and double-declining depreciation | Examples of Excel's SYD and DDB functions | 0.005 |
+| MACRS for 3, 10, 15 and 20 years | IRS Publication 946, table A-1 | 0.015 points (the table is rounded) |
+| Cash flow, loan and tax of random plants | The same flows from a second program; IRR from the roots of the polynomial | 1e-6 |
+| Item, module and plant costs | The correlations with constants entered again | 1e-6 |
+| Uncertainty of the NPV | 400,000 random samples | 2 (NPV), 0.01 (chance of loss) |
+| Crystals, washing, recycles, screens, dryers, filters | Linear balances, series and integrals worked out in the test | 1e-6 to 2 % |
+| Drop and cut of cyclones and hydrocyclones, speed of a centrifuge | Exponents of the published laws | exact to 6 % |
+
+`docs/validation_case_plan.csv` names the test of each of the 300 cases.

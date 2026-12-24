@@ -9,7 +9,6 @@ import copy
 import json
 import math
 import random
-from pathlib import Path
 
 import pytest
 
@@ -25,11 +24,11 @@ from opd_engine.calc.reboiler import climb
 from opd_engine.cooling_tower import cooling_tower, humidity_from_wet_bulb, saturation_ratio
 from opd_engine.exchanger_network import synthesise
 from opd_engine.heat_equipment import _air_side, _sensible
-from opd_engine.plate_exchanger import plate_exchanger, side
+from opd_engine.plate_exchanger import plate_exchanger
 from opd_engine.runtime import evaporator, shell_tube, simulate
 from opd_engine.shell_tube import added_mass
 from test_calc_double_pipe import OIL, WATER as COLD_WATER
-from test_calc_phase_change import STEAM, solve as film
+from test_calc_phase_change import solve as film
 from test_calc_reboiler import BUTANE, KETTLE, LOOP, TUBES
 from test_exchanger_types import BUNDLE, EXAMPLE
 from test_heat_equipment import COOL, HEAT, run as equipment

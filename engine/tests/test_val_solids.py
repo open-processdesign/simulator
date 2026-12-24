@@ -15,7 +15,7 @@ from opd_engine.unit_models import particles
 from test_solids import CRYSTAL as BATCH
 from test_solids import FILTER
 from test_solids import run as calculator
-from test_solids_units import (AIR, ASH, CURVE, DISCS, DRYER, EXAMPLES, FINE, GAS, HYDRO, LIQUID, MOVING, ORE, RATE, ROCK, SAND, SETTLING, TUBE, W, case, code, crystals, filtered, humid, psd,
+from test_solids_units import (ASH, DISCS, DRYER, EXAMPLES, FINE, GAS, HYDRO, LIQUID, MOVING, ORE, RATE, ROCK, SAND, SETTLING, TUBE, W, case, code, crystals, filtered, humid, psd,
                                solved)
 from test_units_t09 import WATER, one_unit, q, st
 
@@ -293,7 +293,7 @@ def test_thickener_area_from_the_flux_curve():
     """Largest G (1/C − 1/C_u)/v over the table between feed and underflow; twice the solids at the same strength need twice the area."""
     v, *_ = solved(EXAMPLES["thickener"]())
     rows = [10 * (1 / r["concentration"] - 1 / 700) / r["velocity"] for r in SETTLING]
-    assert v["thickener_area"] >= max(rows) * (1 - 1e-9) or v["thickener_area"] == pytest.approx(max(rows), rel=0.05)
+    assert v["thickener_area"] == pytest.approx(max(rows)) and v["limiting_concentration"] == 500
     double, *_ = solved(case("thickener", {"underflow_concentration": 700}, {"in": st(300, 3e5, 4000, W)}, {"ore": {**ORE["ore"], "mass_flow": 20}}, settling=SETTLING))
     assert double["thickener_area"] == pytest.approx(2 * v["thickener_area"], rel=1e-6)
 

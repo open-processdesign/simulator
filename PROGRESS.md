@@ -2150,3 +2150,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Tests: `test_measured_equipment.py`; misses are asserted with their size, `docs/VALIDATION.md` lists them.
 - Known gaps: Plitt's split for a dilute slurry, Lapple's fixed eight velocity heads, small vessels and compressors in Turton's prices.
 - Next: T913 to T940, T885 to T912.
+
+## 2026-12-24 — Claude (Duet, thread B) — T885–T912, T913–T940
+- Done: the 300 cases VAL-SL and VAL-EC are linked to a test each; two new test files (`test_val_solids.py`, `test_val_economics.py`) fill what the audit found missing. Two faults found and fixed (D561): the sizes of mixed solids, and a mixer of solids and liquid at one temperature that did not converge.
+- Tests: OpenStax and Excel examples for NPV, IRR and depreciation, IRS table A-1 for 3, 10, 15 and 20 years, plants and loans rebuilt by a second program; solids at second conditions against sums, linear equations and limits.
+- Next / blockers: no measured case with all inputs was found for the bag filter, the precipitator, the thickener and the trickle bed.

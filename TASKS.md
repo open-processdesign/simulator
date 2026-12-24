@@ -1180,67 +1180,67 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 
 | ID | Calculation-specific validation suite | Source calculation/task | Planned case IDs | Status |
 |---|---|---|---|---|
-| T885 | Existing/in-flight calculation test: Equipment purchase-cost correlation and factors for pumps | T119,T154 | VAL-EC-0001–VAL-EC-0006 (6) | todo (audit existing fixtures first) |
-| T886 | Existing/in-flight calculation test: Equipment purchase-cost correlation for compressors/expanders | T154 | VAL-EC-0007–VAL-EC-0012 (6) | todo (audit existing fixtures first) |
-| T887 | Existing/in-flight calculation test: Equipment purchase-cost correlation for exchangers | T154 | VAL-EC-0013–VAL-EC-0018 (6) | todo (audit existing fixtures first) |
-| T888 | Existing/in-flight calculation test: Equipment purchase-cost correlation for heaters | T154 | VAL-EC-0019–VAL-EC-0024 (6) | todo (audit existing fixtures first) |
-| T889 | Existing/in-flight calculation test: Equipment purchase-cost correlation for vessels/columns/reactors | T154 | VAL-EC-0025–VAL-EC-0030 (6) | todo (audit existing fixtures first) |
-| T890 | Existing/in-flight calculation test: Bare-module, total-module and grassroots CAPEX | T154 | VAL-EC-0031–VAL-EC-0036 (6) | todo (audit existing fixtures first) |
-| T891 | Existing/in-flight calculation test: Annual OPEX, utility cost and revenue | T119,T153 | VAL-EC-0037–VAL-EC-0042 (6) | todo (audit existing fixtures first) |
-| T892 | Existing/in-flight calculation test: Discounted annual cash flow and NPV | T119,T241 | VAL-EC-0043–VAL-EC-0048 (6) | todo (audit existing fixtures first) |
-| T893 | Existing/in-flight calculation test: IRR, ROI and payback with documented conventions | T242 | VAL-EC-0049–VAL-EC-0054 (6) | todo (audit existing fixtures first) |
-| T894 | Existing/in-flight calculation test: Straight-line and declining-balance depreciation | T243 | VAL-EC-0055–VAL-EC-0060 (6) | todo (audit existing fixtures first) |
-| T895 | Existing/in-flight calculation test: Sum-of-years-digits and MACRS depreciation schedules | T243 | VAL-EC-0061–VAL-EC-0065 (5) | todo (audit existing fixtures first) |
-| T896 | Existing/in-flight calculation test: Tax and financing cash flow with loans and loss treatment | T244 | VAL-EC-0066–VAL-EC-0070 (5) | todo (audit existing fixtures first) |
-| T897 | Existing/in-flight calculation test: Price, currency exchange and time-basis conversion | T245 | VAL-EC-0071–VAL-EC-0075 (5) | todo (audit existing fixtures first) |
-| T898 | Existing/in-flight calculation test: Location factor calculation | T246 | VAL-EC-0076–VAL-EC-0080 (5) | todo (audit existing fixtures first) |
-| T899 | Existing/in-flight calculation test: Cost index escalation with user-supplied lawful indices | T247 | VAL-EC-0081–VAL-EC-0085 (5) | todo (audit existing fixtures first) |
-| T900 | Existing/in-flight calculation test: Minimum selling price to meet return target | T248 | VAL-EC-0086–VAL-EC-0090 (5) | todo (audit existing fixtures first) |
-| T901 | Existing/in-flight calculation test: Economic break-even production and price | T249 | VAL-EC-0091–VAL-EC-0095 (5) | todo (audit existing fixtures first) |
-| T902 | Existing/in-flight calculation test: Economic scenario comparison on common basis | T250 | VAL-EC-0096–VAL-EC-0100 (5) | todo (audit existing fixtures first) |
-| T903 | Existing/in-flight calculation test: Sourced cost correlations, unit and range checks | T307 | VAL-EC-0101–VAL-EC-0105 (5) | todo (audit existing fixtures first) |
-| T904 | Parity verification/coverage: Expand independently sourced equipment purchase-cost correlations and range coverage. | T502 | VAL-EC-0106–VAL-EC-0110 (5) | todo (after/with source calculation; audit first) |
-| T905 | Parity verification/coverage: Expand material correction factors with documented bases and limits. | T503 | VAL-EC-0111–VAL-EC-0115 (5) | todo (after/with source calculation; audit first) |
-| T906 | Parity verification/coverage: Expand pressure correction factors with documented bases and limits. | T504 | VAL-EC-0116–VAL-EC-0120 (5) | todo (after/with source calculation; audit first) |
-| T907 | Parity verification/coverage: Extend installed-cost factors by equipment class and size; distinguish purchase and installed estimates. | T505 | VAL-EC-0121–VAL-EC-0125 (5) | todo (after/with source calculation; audit first) |
-| T908 | Parity verification/coverage: Extend preliminary piping and instrumentation cost estimates. | T506 | VAL-EC-0126–VAL-EC-0130 (5) | todo (after/with source calculation; audit first) |
-| T909 | Parity verification/coverage: Expand operating and maintenance cost scenarios, with user-supplied sourced assumptions. | T507 | VAL-EC-0131–VAL-EC-0135 (5) | todo (after/with source calculation; audit first) |
-| T910 | Parity verification/coverage: Apply uncertainty propagation to project capital cost and economics. | T508 | VAL-EC-0136–VAL-EC-0140 (5) | todo (after/with source calculation; audit first) |
-| T911 | Parity verification/coverage: Couple equipment sizing/rating with economic constrained optimization. | T509 | VAL-EC-0141–VAL-EC-0145 (5) | todo (after/with source calculation; audit first) |
-| T912 | Parity verification/coverage: Validate equipment costing against independent source examples on comparable cost bases. | T536 | VAL-EC-0146–VAL-EC-0150 (5) | todo (after/with source calculation; audit first) |
+| T885 | Existing/in-flight calculation test: Equipment purchase-cost correlation and factors for pumps | T119,T154 | VAL-EC-0001–VAL-EC-0006 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T886 | Existing/in-flight calculation test: Equipment purchase-cost correlation for compressors/expanders | T154 | VAL-EC-0007–VAL-EC-0012 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T887 | Existing/in-flight calculation test: Equipment purchase-cost correlation for exchangers | T154 | VAL-EC-0013–VAL-EC-0018 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T888 | Existing/in-flight calculation test: Equipment purchase-cost correlation for heaters | T154 | VAL-EC-0019–VAL-EC-0024 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T889 | Existing/in-flight calculation test: Equipment purchase-cost correlation for vessels/columns/reactors | T154 | VAL-EC-0025–VAL-EC-0030 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T890 | Existing/in-flight calculation test: Bare-module, total-module and grassroots CAPEX | T154 | VAL-EC-0031–VAL-EC-0036 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T891 | Existing/in-flight calculation test: Annual OPEX, utility cost and revenue | T119,T153 | VAL-EC-0037–VAL-EC-0042 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T892 | Existing/in-flight calculation test: Discounted annual cash flow and NPV | T119,T241 | VAL-EC-0043–VAL-EC-0048 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T893 | Existing/in-flight calculation test: IRR, ROI and payback with documented conventions | T242 | VAL-EC-0049–VAL-EC-0054 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T894 | Existing/in-flight calculation test: Straight-line and declining-balance depreciation | T243 | VAL-EC-0055–VAL-EC-0060 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T895 | Existing/in-flight calculation test: Sum-of-years-digits and MACRS depreciation schedules | T243 | VAL-EC-0061–VAL-EC-0065 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T896 | Existing/in-flight calculation test: Tax and financing cash flow with loans and loss treatment | T244 | VAL-EC-0066–VAL-EC-0070 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T897 | Existing/in-flight calculation test: Price, currency exchange and time-basis conversion | T245 | VAL-EC-0071–VAL-EC-0075 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T898 | Existing/in-flight calculation test: Location factor calculation | T246 | VAL-EC-0076–VAL-EC-0080 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T899 | Existing/in-flight calculation test: Cost index escalation with user-supplied lawful indices | T247 | VAL-EC-0081–VAL-EC-0085 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T900 | Existing/in-flight calculation test: Minimum selling price to meet return target | T248 | VAL-EC-0086–VAL-EC-0090 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T901 | Existing/in-flight calculation test: Economic break-even production and price | T249 | VAL-EC-0091–VAL-EC-0095 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T902 | Existing/in-flight calculation test: Economic scenario comparison on common basis | T250 | VAL-EC-0096–VAL-EC-0100 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T903 | Existing/in-flight calculation test: Sourced cost correlations, unit and range checks | T307 | VAL-EC-0101–VAL-EC-0105 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T904 | Parity verification/coverage: Expand independently sourced equipment purchase-cost correlations and range coverage. | T502 | VAL-EC-0106–VAL-EC-0110 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T905 | Parity verification/coverage: Expand material correction factors with documented bases and limits. | T503 | VAL-EC-0111–VAL-EC-0115 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T906 | Parity verification/coverage: Expand pressure correction factors with documented bases and limits. | T504 | VAL-EC-0116–VAL-EC-0120 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T907 | Parity verification/coverage: Extend installed-cost factors by equipment class and size; distinguish purchase and installed estimates. | T505 | VAL-EC-0121–VAL-EC-0125 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T908 | Parity verification/coverage: Extend preliminary piping and instrumentation cost estimates. | T506 | VAL-EC-0126–VAL-EC-0130 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T909 | Parity verification/coverage: Expand operating and maintenance cost scenarios, with user-supplied sourced assumptions. | T507 | VAL-EC-0131–VAL-EC-0135 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T910 | Parity verification/coverage: Apply uncertainty propagation to project capital cost and economics. | T508 | VAL-EC-0136–VAL-EC-0140 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T911 | Parity verification/coverage: Couple equipment sizing/rating with economic constrained optimization. | T509 | VAL-EC-0141–VAL-EC-0145 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T912 | Parity verification/coverage: Validate equipment costing against independent source examples on comparable cost bases. | T536 | VAL-EC-0146–VAL-EC-0150 (5) | done (Claude Duet): 5 of 5 cases linked |
 
 ### Validation suites: Solids handling (150 planned scenarios)
 
 | ID | Calculation-specific validation suite | Source calculation/task | Planned case IDs | Status |
 |---|---|---|---|---|
-| T913 | Existing/in-flight calculation test: Inert solid feed mass, density and sensible energy | T159B2 | VAL-SL-0001–VAL-SL-0006 (6) | todo (audit existing fixtures first) |
-| T914 | Existing/in-flight calculation test: Inert solid mixer routing and balance | T159B2 | VAL-SL-0007–VAL-SL-0012 (6) | todo (audit existing fixtures first) |
-| T915 | Existing/in-flight calculation test: Inert solid splitter routing and balance | T159B2 | VAL-SL-0013–VAL-SL-0018 (6) | todo (audit existing fixtures first) |
-| T916 | Existing/in-flight calculation test: Inert solids in supported valves, heaters and pumps | T159B2 | VAL-SL-0019–VAL-SL-0024 (6) | todo (audit existing fixtures first) |
-| T917 | Existing/in-flight calculation test: Fixed-recovery filter cake and liquid carryover | T159B2 | VAL-SL-0025–VAL-SL-0030 (6) | todo (audit existing fixtures first) |
-| T918 | Existing/in-flight calculation test: Solid recycle fixed-split routing when merged | T159B2 | VAL-SL-0031–VAL-SL-0036 (6) | todo (audit existing fixtures first) |
-| T919 | Existing/in-flight calculation test: Crystallizer yield, crystal size and solids balance | T159B | VAL-SL-0037–VAL-SL-0042 (6) | todo (audit existing fixtures first) |
-| T920 | Existing/in-flight calculation test: Filter area/time calculation | T159B | VAL-SL-0043–VAL-SL-0048 (6) | todo (audit existing fixtures first) |
-| T921 | Existing/in-flight calculation test: Batch dryer moisture and drying time | T159B | VAL-SL-0049–VAL-SL-0054 (6) | todo (audit existing fixtures first) |
-| T922 | Existing/in-flight calculation test: Cyclone size, collection efficiency and pressure drop | T159B | VAL-SL-0055–VAL-SL-0060 (6) | todo (audit existing fixtures first) |
-| T923 | Parity verification/coverage: Expose and use particle-size distributions in flowsheet solids models. | T433 | VAL-SL-0061–VAL-SL-0065 (5) | todo (after/with source calculation; audit first) |
-| T924 | Parity verification/coverage: Complete and validate solid recycle under the existing task, including limitations beyond fixed split. | T434 | VAL-SL-0066–VAL-SL-0070 (5) | todo (after/with source calculation; audit first) |
-| T925 | Parity verification/coverage: Integrate crystallizer material and energy balances and PSD into flowsheet. | T435 | VAL-SL-0071–VAL-SL-0075 (5) | todo (after/with source calculation; audit first) |
-| T926 | Parity verification/coverage: Implement rotary dryer design/rating with solids moisture and heat balance. | T436 | VAL-SL-0076–VAL-SL-0080 (5) | todo (after/with source calculation; audit first) |
-| T927 | Parity verification/coverage: Implement continuous solids dryer with gas/solids balances. | T437 | VAL-SL-0081–VAL-SL-0085 (5) | todo (after/with source calculation; audit first) |
-| T928 | Parity verification/coverage: Integrate batch drying results and solids inventory with flowsheet. | T438 | VAL-SL-0086–VAL-SL-0090 (5) | todo (after/with source calculation; audit first) |
-| T929 | Parity verification/coverage: Integrate cyclone separation and pressure drop with flowsheet and PSD. | T439 | VAL-SL-0091–VAL-SL-0095 (5) | todo (after/with source calculation; audit first) |
-| T930 | Parity verification/coverage: Implement hydrocyclone grade-efficiency and pressure-loss model. | T440 | VAL-SL-0096–VAL-SL-0100 (5) | todo (after/with source calculation; audit first) |
-| T931 | Parity verification/coverage: Implement centrifuge solids separation and energy/throughput model. | T441 | VAL-SL-0101–VAL-SL-0105 (5) | todo (after/with source calculation; audit first) |
-| T932 | Parity verification/coverage: Implement baghouse filtration efficiency and pressure drop. | T442 | VAL-SL-0106–VAL-SL-0110 (5) | todo (after/with source calculation; audit first) |
-| T933 | Parity verification/coverage: Implement electrostatic precipitator collection efficiency with justified model. | T443 | VAL-SL-0111–VAL-SL-0115 (5) | todo (after/with source calculation; audit first) |
-| T934 | Parity verification/coverage: Implement crusher size reduction and power requirement. | T444 | VAL-SL-0116–VAL-SL-0120 (5) | todo (after/with source calculation; audit first) |
-| T935 | Parity verification/coverage: Implement grinder product PSD and energy demand. | T445 | VAL-SL-0121–VAL-SL-0125 (5) | todo (after/with source calculation; audit first) |
-| T936 | Parity verification/coverage: Implement screening/classification with size-dependent split. | T446 | VAL-SL-0126–VAL-SL-0130 (5) | todo (after/with source calculation; audit first) |
-| T937 | Parity verification/coverage: Implement sedimentation/thickener solids and liquid balances. | T447 | VAL-SL-0131–VAL-SL-0135 (5) | todo (after/with source calculation; audit first) |
-| T938 | Parity verification/coverage: Implement solids washing with liquid/solute recovery balances. | T448 | VAL-SL-0136–VAL-SL-0140 (5) | todo (after/with source calculation; audit first) |
-| T939 | Parity verification/coverage: Couple filter geometry, cake resistance and duty/time/throughput to the existing filter unit. | T449 | VAL-SL-0141–VAL-SL-0145 (5) | todo (after/with source calculation; audit first) |
-| T940 | Parity verification/coverage: Validate solids separation equipment against measured cases. | T533 | VAL-SL-0146–VAL-SL-0150 (5) | todo (after/with source calculation; audit first) |
+| T913 | Existing/in-flight calculation test: Inert solid feed mass, density and sensible energy | T159B2 | VAL-SL-0001–VAL-SL-0006 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T914 | Existing/in-flight calculation test: Inert solid mixer routing and balance | T159B2 | VAL-SL-0007–VAL-SL-0012 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T915 | Existing/in-flight calculation test: Inert solid splitter routing and balance | T159B2 | VAL-SL-0013–VAL-SL-0018 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T916 | Existing/in-flight calculation test: Inert solids in supported valves, heaters and pumps | T159B2 | VAL-SL-0019–VAL-SL-0024 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T917 | Existing/in-flight calculation test: Fixed-recovery filter cake and liquid carryover | T159B2 | VAL-SL-0025–VAL-SL-0030 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T918 | Existing/in-flight calculation test: Solid recycle fixed-split routing when merged | T159B2 | VAL-SL-0031–VAL-SL-0036 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T919 | Existing/in-flight calculation test: Crystallizer yield, crystal size and solids balance | T159B | VAL-SL-0037–VAL-SL-0042 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T920 | Existing/in-flight calculation test: Filter area/time calculation | T159B | VAL-SL-0043–VAL-SL-0048 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T921 | Existing/in-flight calculation test: Batch dryer moisture and drying time | T159B | VAL-SL-0049–VAL-SL-0054 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T922 | Existing/in-flight calculation test: Cyclone size, collection efficiency and pressure drop | T159B | VAL-SL-0055–VAL-SL-0060 (6) | done (Claude Duet): 6 of 6 cases linked |
+| T923 | Parity verification/coverage: Expose and use particle-size distributions in flowsheet solids models. | T433 | VAL-SL-0061–VAL-SL-0065 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T924 | Parity verification/coverage: Complete and validate solid recycle under the existing task, including limitations beyond fixed split. | T434 | VAL-SL-0066–VAL-SL-0070 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T925 | Parity verification/coverage: Integrate crystallizer material and energy balances and PSD into flowsheet. | T435 | VAL-SL-0071–VAL-SL-0075 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T926 | Parity verification/coverage: Implement rotary dryer design/rating with solids moisture and heat balance. | T436 | VAL-SL-0076–VAL-SL-0080 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T927 | Parity verification/coverage: Implement continuous solids dryer with gas/solids balances. | T437 | VAL-SL-0081–VAL-SL-0085 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T928 | Parity verification/coverage: Integrate batch drying results and solids inventory with flowsheet. | T438 | VAL-SL-0086–VAL-SL-0090 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T929 | Parity verification/coverage: Integrate cyclone separation and pressure drop with flowsheet and PSD. | T439 | VAL-SL-0091–VAL-SL-0095 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T930 | Parity verification/coverage: Implement hydrocyclone grade-efficiency and pressure-loss model. | T440 | VAL-SL-0096–VAL-SL-0100 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T931 | Parity verification/coverage: Implement centrifuge solids separation and energy/throughput model. | T441 | VAL-SL-0101–VAL-SL-0105 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T932 | Parity verification/coverage: Implement baghouse filtration efficiency and pressure drop. | T442 | VAL-SL-0106–VAL-SL-0110 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T933 | Parity verification/coverage: Implement electrostatic precipitator collection efficiency with justified model. | T443 | VAL-SL-0111–VAL-SL-0115 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T934 | Parity verification/coverage: Implement crusher size reduction and power requirement. | T444 | VAL-SL-0116–VAL-SL-0120 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T935 | Parity verification/coverage: Implement grinder product PSD and energy demand. | T445 | VAL-SL-0121–VAL-SL-0125 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T936 | Parity verification/coverage: Implement screening/classification with size-dependent split. | T446 | VAL-SL-0126–VAL-SL-0130 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T937 | Parity verification/coverage: Implement sedimentation/thickener solids and liquid balances. | T447 | VAL-SL-0131–VAL-SL-0135 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T938 | Parity verification/coverage: Implement solids washing with liquid/solute recovery balances. | T448 | VAL-SL-0136–VAL-SL-0140 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T939 | Parity verification/coverage: Couple filter geometry, cake resistance and duty/time/throughput to the existing filter unit. | T449 | VAL-SL-0141–VAL-SL-0145 (5) | done (Claude Duet): 5 of 5 cases linked |
+| T940 | Parity verification/coverage: Validate solids separation equipment against measured cases. | T533 | VAL-SL-0146–VAL-SL-0150 (5) | done (Claude Duet): 5 of 5 cases linked |
 
 ### Validation suites: Integrated plant flowsheets (100 planned scenarios)
 

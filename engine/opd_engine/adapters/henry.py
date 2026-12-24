@@ -9,8 +9,9 @@ dilution. In water, in this order:
 2. Sander's compilation of 2023 (`data/henry_water.py`). It rests on data for most substances; its
    predictions (QSPR) are marked as estimates.
 
-In other solvents the constant is an estimate: H = φ_i^∞ P of the saturated liquid solvent with
-Peng–Robinson and the k_ij of `cubic_kij`. It exists where a k_ij exists.
+In other solvents the constants measured in the NIST ThermoML archive come first (`data/henry_solvents.py`,
+T368; they also replace predictions in water). Else the constant is an estimate: H = φ_i^∞ P of the
+saturated liquid solvent with Peng–Robinson and the k_ij of `cubic_kij`. It exists where a k_ij exists.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from chemicals import Pc, Tc, omega
 from thermo import PR, PRMIX
 from thermo.interaction_parameters import IPDB
 
+from ..data import henry_solvents
 from ..data.henry_water import HENRY
 from .cubic_kij import kij
 
@@ -61,6 +63,23 @@ def _in_water(cas: str) -> Henry | None:
     return sander
 
 
+@lru_cache(maxsize=1)
+def _measured_rows() -> dict[str, str]:
+    return {head: rest for line in henry_solvents.ROWS.splitlines() for head, _, rest in [line.partition("|")]}
+
+
+def _measured(cas_i: str, cas_j: str) -> Henry | None:
+    row = _measured_rows().get(f"{cas_i} {cas_j}")
+    if row is None:
+        return None
+    numbers, dois = row.split("|")
+    a, b, c, _, low, high, _ = numbers.split()
+    span = f"{low} K" if low == high else f"{low}–{high} K"
+    names = dois.split()
+    more = f" + {len(names) - 2}" if len(names) > 2 else ""
+    return Henry((float(a), float(b.rstrip("*")), float(c), 0.0), "database", f"NIST ThermoML, {span}, doi {', '.join(names[:2])}{more}")
+
+
 def _by_equation_of_state(cas_i: str, cas_j: str) -> Henry | None:
     interaction = kij("PR", cas_i, cas_j)
     if interaction is None:
@@ -88,4 +107,7 @@ def henry(cas_i: str | None, cas_j: str | None) -> Henry | None:
     """Constants of solute i in solvent j, or None."""
     if not cas_i or not cas_j:
         return None
-    return _in_water(cas_i) if cas_j == _WATER else _by_equation_of_state(cas_i, cas_j)
+    if cas_j != _WATER:
+        return _measured(cas_i, cas_j) or _by_equation_of_state(cas_i, cas_j)
+    found = _in_water(cas_i)
+    return found if found and found.source == "database" else _measured(cas_i, cas_j) or found

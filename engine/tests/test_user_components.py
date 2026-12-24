@@ -29,9 +29,10 @@ def values(component):
     return {p["name"]: p["value"] for p in row["properties"]}, {p["name"]: p["source"] for p in row["properties"]}
 
 
-def flasher(components, package="PR"):
+def flasher(components, package="PR", parameters=()):
     return _Thermo(Flowsheet.model_validate({"format": "opd-flowsheet", "version": "0.1", "name": "t", "units": [],
-                                             "streams": [], "components": components, "thermo": {"package": package}}))
+                                             "streams": [], "components": components,
+                                             "thermo": {"package": package, "binary_parameters": list(parameters)}}))
 
 
 def test_joback_example_for_acetone():
@@ -57,9 +58,10 @@ def test_an_entered_value_wins_over_an_estimate():
 
 def test_a_user_copy_of_benzene_behaves_like_the_database_component():
     user = flasher([{"id": "b", "name": "b", "user": BENZENE}, TOLUENE])
-    known = flasher([{"id": "b", "name": "b", "cas": "71-43-2"}, TOLUENE])
-    a, b = (th.flash_raw([0.5, 0.5], T=370.0, P=101325.0) for th in (user, known))
     # The database pair has a small k_ij, which the user component cannot have.
+    known = flasher([{"id": "b", "name": "b", "cas": "71-43-2"}, TOLUENE],
+                    parameters=[{"i": "b", "j": TOLUENE["id"], "name": "kij", "value": 0.0, "source": "user"}])
+    a, b = (th.flash_raw([0.5, 0.5], T=370.0, P=101325.0) for th in (user, known))
     assert [i.code for i in user.issues] == ["missing_binary_parameter"]
     assert a.VF == pytest.approx(b.VF, abs=0.02)
     assert a.gas.zs[0] == pytest.approx(b.gas.zs[0], abs=0.005)

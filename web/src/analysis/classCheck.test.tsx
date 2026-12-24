@@ -16,7 +16,7 @@ it("takes only the open inputs from a student file (T320)", () => {
   expect(open).toMatchObject({ kind: "unit", name: "temperature" });
   expect(emptyInputs(given, given)).toHaveLength(given.assignment.inputs.length);
   expect(changedInputs(given, answer(368))).toEqual([]);
-  const cheat = answer(368, { thermo: { package: "ideal" as never } });
+  const cheat = answer(368, { thermo: { ...given.thermo, package: "ideal" as never } });
   expect(changedInputs(given, cheat)).toHaveLength(1);
   const solved = withAnswers(given, cheat);
   expect(solved.thermo).toEqual(given.thermo);
@@ -47,7 +47,7 @@ it("checks the files of a class", async () => {
   choose("Open assignments", [file("mine.opd.json", mine), file("plain.opd.json", { ...given, assignment: undefined })]);
   expect(await screen.findByText("plain.opd.json is not an assignment.")).toBeInTheDocument();
   const done = (T: number, over = {}) => ({ ...answer(T, over), assignment: mine.assignment });
-  choose("Open student files", [file("ada.opd.json", done(368)), file("ben.opd.json", done(400, { thermo: { package: "ideal" } })), file("cem.opd.json", mine), file("other.opd.json", given)]);
+  choose("Open student files", [file("ada.opd.json", done(368)), file("ben.opd.json", done(400, { thermo: { ...given.thermo, package: "ideal" } })), file("cem.opd.json", mine), file("other.opd.json", given)]);
   expect(await screen.findByText("other.opd.json belongs to none of these assignments.")).toBeInTheDocument();
   const check = screen.getByRole("button", { name: "Check all" });
   await waitFor(() => expect(check).toBeEnabled());

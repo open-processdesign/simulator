@@ -63,6 +63,40 @@ def test_extractive_columns_against_another_simulator(solvent, stages):
     assert duty == pytest.approx(published_duty, rel=0.04)
 
 
+# Gil, García and Rodríguez, Braz. J. Chem. Eng. 31 (2014) 259, table 1: τ_ij = a + b/T.
+WITH_CONSTANT = [("w", "et", 3.4578, -0.8009, -586.0809, 246.18, 0.3), ("w", "gl", -1.2515, -0.7318, 272.6075, 170.9167, 0.3), ("w", "eg", 0.3479, -0.0567, 34.8234, -147.1373, 0.3),
+                 ("et", "gl", 0.0, 0.0, 442.713, 36.139, 0.3), ("et", "eg", 14.842, -0.1115, -4664.4058, 157.5937, 0.47), ("gl", "eg", 0.0, 0.0, -347.5824, 298.1435, 0.3)]
+# table 4: feed stage, reflux ratio, feed temperature (K) or vapour fraction, then reboiler and condenser duty (kJ per kg of ethanol) and ethanol in the distillate
+ASPEN = [(12, 0.5, 293.15, 1797, 1268, 0.99926), (16, 0.5, 293.15, 1799, 1268, 0.9998), (16, 0.4, 293.15, 1714, 1184, 0.9997), (16, 0.4, 351.35, 1526, 1184, 0.9997)]
+
+
+def two_solvents(feed_stage, reflux, temperature):
+    """20 stages, 100 kmol/h with 88 % ethanol, 80 kmol/h of ethylene glycol and glycerol (6:4) at 75 °C on stage 4."""
+    comps = [{"id": i, "name": SPECIES[i][0], "cas": SPECIES[i][1]} for i in ("w", "et", "gl", "eg")]
+    doc = stage_column(FULL, comps, {"in": st(temperature, 101325, 100 * KMOL_H, {"et": 0.88, "w": 0.12}), "in2": st(348.15, 101325, 80 * KMOL_H, {"eg": 0.6, "gl": 0.4})}, "NRTL",
+                       number_of_stages=n(20), feed_stage=n(feed_stage), feed_stage_in2=n(4), reflux_ratio=n(reflux), top_rate=q(86.8 * KMOL_H, "mol/s"), pressure=q(101325, "Pa"))
+    doc["thermo"]["binary_parameters"] = [{"i": x, "j": y, "name": name, "value": value, "source": "literature"} for i, j, aij, aji, bij, bji, alpha in WITH_CONSTANT
+                                          for x, y, name, value in ((i, j, "nrtl_a", aij), (j, i, "nrtl_a", aji), (i, j, "nrtl_b", bij), (j, i, "nrtl_b", bji), (i, j, "nrtl_alpha", alpha))]
+    values, states, _ = solved(doc)
+    ethanol = states["top"]["molar_flow"]["value"] * states["top"]["mole_fractions"]["et"] * 0.046069  # kg/s
+    return values["reboiler_duty"] / ethanol / 1000, values["condenser_duty"] / ethanol / 1000, values, states
+
+
+@pytest.mark.parametrize("feed_stage,reflux,temperature,boiled,condensed,purity", ASPEN)
+def test_a_column_with_two_solvents_against_another_simulator(feed_stage, reflux, temperature, boiled, condensed, purity):
+    """Aspen Plus: duties within 4 %, purity within 0.0005."""
+    reboiler, condenser, _, states = two_solvents(feed_stage, reflux, temperature)
+    assert reboiler == pytest.approx(boiled, rel=0.04) and abs(condenser) == pytest.approx(condensed, rel=0.04)
+    assert states["top"]["mole_fractions"]["et"] == pytest.approx(purity, abs=0.0005)
+
+
+def test_bottom_product_with_two_solvents():
+    """The same paper: 156.72 °C and the composition of the bottoms."""
+    *_, values, states = two_solvents(12, 0.5, 293.15)
+    assert values["bottom_temperature"] == pytest.approx(156.724 + 273.15, abs=1.0)
+    assert states["bottom"]["mole_fractions"] == pytest.approx({"et": 0.0131, "w": 0.1286, "eg": 0.5149, "gl": 0.3433}, abs=0.001)
+
+
 def test_purity_follows_the_solvent_and_the_solvent_heat():
     base, duty, values, states = dehydration("eg", 25)
     assert dehydration("eg", 25, ratio=0.7)[0] < base - 0.002  # half the solvent, less dry ethanol

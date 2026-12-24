@@ -380,7 +380,6 @@ class HelmholtzPhase(IdealGasDeparturePhase):
     """A phase of `thermo` whose departures come from one of the models above."""
 
     ideal_gas_basis = True
-    force_phase: str | None = None
     pure_references = ("HeatCapacityGases",)
     model_attributes = ("Hfs", "Gfs", "Sfs", "model", "liquid") + pure_references
     __slots__ = ("model", "_V", "_x", "_F", "_dn")
@@ -420,6 +419,9 @@ class HelmholtzPhase(IdealGasDeparturePhase):
         order = (self.model.dense, None) if self.liquid else (None, self.model.dense)
         for start in order:
             V = self._newton(T, P, n, limit, start, curve)
+            if V is not None and start is None and hasattr(self.model, "first_branch"):
+                if not self.model.first_branch(T, V, n, lambda rho: self._pressure(T, 1 / rho, n, curve)[1]):
+                    continue
             if V is not None:
                 if self.liquid and start and limit / V > 0.25 * self.model.dense:
                     self.model.last_liquid = limit / V
@@ -491,6 +493,12 @@ class HelmholtzPhase(IdealGasDeparturePhase):
         T = brentq(lambda t: self._pressure(t, V, n)[0] - P, 50.0, 3000.0, xtol=1e-9)
         new._set(T, P, zs, V)
         return new
+
+    @property
+    def force_phase(self) -> str | None:
+        """The name of a single phase, where the model can tell it."""
+        name = getattr(self.model, "name", None)
+        return name(self.T, self._V, np.array(self.zs, dtype=float)) if name else None
 
     def V(self) -> float:
         return self._V

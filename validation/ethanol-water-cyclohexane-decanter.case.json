@@ -1,0 +1,82 @@
+{
+  "id": "ethanol-water-cyclohexane-decanter",
+  "order": 175,
+  "group": "units",
+  "title": {"en": "Decanter of an ethanol dehydration plant with cyclohexane, 45 °C", "tr": "Sikloheksanla etanol kurutma tesisinin dekantörü, 45 °C"},
+  "source": {"kind": "simulator", "text": "ProSimPlus application example, heterogeneous azeotropic distillation, modified (Dortmund) UNIFAC", "url": "https://www.prosim.net/wp-content/uploads/2019/12/PSPS_EX_EN-Heterogeneous-Azeotropic-Distillation.pdf"},
+  "note": {
+    "en": "The feed is the overhead of the azeotropic column from the balance of the published streams; the water-rich phase is compared with the sum of the two streams that leave the second column. The azeotropic column itself is not compared: this program calculates one liquid on every stage.",
+    "tr": "Besleme, yayımlanan akımların denkliğinden bulunan azeotrop kolonu üst ürünüdür; suca zengin faz, ikinci kolondan çıkan iki akımın toplamıyla karşılaştırılır. Azeotrop kolonunun kendisi karşılaştırılmadı: bu program her kademede tek sıvı hesaplar."
+  },
+  "kind": "flowsheet",
+  "checks": [
+    {
+      "label": {"en": "Water in the water-rich phase, mass fraction", "tr": "Suca zengin fazda su, kütle kesri"},
+      "path": "streams.OUT1.mass_fractions.w",
+      "reference": 0.07415,
+      "unit": "1",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Ethanol in the water-rich phase, mass fraction", "tr": "Suca zengin fazda etanol, kütle kesri"},
+      "path": "streams.OUT1.mass_fractions.e",
+      "reference": 0.60128,
+      "unit": "1",
+      "tolerance": 0.005
+    },
+    {
+      "label": {"en": "Cyclohexane in the water-rich phase, mass fraction", "tr": "Suca zengin fazda sikloheksan, kütle kesri"},
+      "path": "streams.OUT1.mass_fractions.c",
+      "reference": 0.32455,
+      "unit": "1",
+      "tolerance": 0.005
+    }
+  ],
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "ethanol-water-cyclohexane-decanter",
+    "components": [
+      {"id": "w", "name": "Water", "cas": "7732-18-5"},
+      {"id": "e", "name": "Ethanol", "cas": "64-17-5"},
+      {"id": "c", "name": "Cyclohexane", "cas": "110-82-7"}
+    ],
+    "thermo": {"package": "UNIFAC_DORTMUND"},
+    "units": [
+      {
+        "id": "U",
+        "type": "decanter",
+        "specs": {
+          "temperature": {"value": 318.15, "unit": "K"},
+          "pressure": {"value": 101325, "unit": "Pa"}
+        }
+      },
+      {"id": "FEED0", "type": "feed"},
+      {"id": "PROD0", "type": "product"},
+      {"id": "PROD1", "type": "product"}
+    ],
+    "streams": [
+      {
+        "id": "IN0",
+        "from": {"unit": "FEED0", "port": "out"},
+        "to": {"unit": "U", "port": "in"},
+        "state": {
+          "pressure": {"value": 101325, "unit": "Pa"},
+          "molar_flow": {"value": 15.91048, "unit": "mol/s"},
+          "mole_fractions": {"w": 0.119376, "e": 0.4115633, "c": 0.4690607},
+          "temperature": {"value": 318.15, "unit": "K"}
+        }
+      },
+      {
+        "id": "OUT0",
+        "from": {"unit": "U", "port": "light_liquid"},
+        "to": {"unit": "PROD0", "port": "in"}
+      },
+      {
+        "id": "OUT1",
+        "from": {"unit": "U", "port": "heavy_liquid"},
+        "to": {"unit": "PROD1", "port": "in"}
+      }
+    ]
+  }
+}

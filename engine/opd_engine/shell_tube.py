@@ -109,12 +109,12 @@ def _shell(g: dict[str, float], f: dict[str, float], geo: dict[str, float]) -> d
     total_rows = max(int(round((geo["crossflow_rows"] + geo["window_rows"]) * (geo["baffles"] + 1))), rows)
     h_ideal = Nu_Zukauskas_Bejan(re, pr, rows, geo["flow_pitch"], pt) * f["conductivity"] / do
     jc = baffle_correction_Bell(geo["crossflow_tube_fraction"])
-    jl = baffle_leakage_Bell(geo["shell_leakage_area"], geo["tube_leakage_area"], sm)
     ratio = g["seal_strips"] / geo["crossflow_rows"]
     jb = bundle_bypassing_Bell(geo["bundle_bypass_fraction"], int(g["seal_strips"]), rows, laminar=re < 100) \
         if geo["bundle_bypass_fraction"] > 0 else 1.0
     jr = laminar_correction_Bell(re, total_rows)
     leak = geo["shell_leakage_area"] + geo["tube_leakage_area"]
+    jl = baffle_leakage_Bell(geo["shell_leakage_area"], geo["tube_leakage_area"], sm) if leak > 0 else 1.0
     rs = geo["shell_leakage_area"] / leak if leak > 0 else 0.0
     rlm = leak / sm
     rl = math.exp(-1.33 * (1 + rs) * rlm ** (0.8 - 0.15 * (1 + rs))) if rlm > 0 else 1.0

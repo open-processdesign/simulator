@@ -1,0 +1,289 @@
+{
+  "id": "ammonia-equilibrium",
+  "order": 41,
+  "group": "reaction",
+  "title": {
+    "en": "Ammonia synthesis equilibrium at 300 atm",
+    "tr": "300 atm'de amonyak sentezi dengesi"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "Observed percentages of ammonia from 3 H2 + N2 at 300 atm",
+    "url": "https://nitrogen.atomistry.com/ammonia_equilibrium.html"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Ammonia synthesis equilibrium at 300 atm",
+    "components": [
+      {
+        "id": "n2",
+        "name": "Nitrogen",
+        "cas": "7727-37-9"
+      },
+      {
+        "id": "h2",
+        "name": "Hydrogen",
+        "cas": "1333-74-0"
+      },
+      {
+        "id": "nh3",
+        "name": "Ammonia",
+        "cas": "7664-41-7"
+      }
+    ],
+    "thermo": {
+      "package": "SRK"
+    },
+    "units": [
+      {
+        "id": "F450",
+        "type": "feed"
+      },
+      {
+        "id": "R450",
+        "type": "equilibrium_reactor",
+        "specs": {
+          "temperature": {
+            "value": 723.15,
+            "unit": "K"
+          }
+        },
+        "options": {
+          "reactions": [
+            {
+              "stoichiometry": {
+                "n2": -1,
+                "h2": -3,
+                "nh3": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "P450",
+        "type": "product"
+      },
+      {
+        "id": "F475",
+        "type": "feed"
+      },
+      {
+        "id": "R475",
+        "type": "equilibrium_reactor",
+        "specs": {
+          "temperature": {
+            "value": 748.15,
+            "unit": "K"
+          }
+        },
+        "options": {
+          "reactions": [
+            {
+              "stoichiometry": {
+                "n2": -1,
+                "h2": -3,
+                "nh3": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "P475",
+        "type": "product"
+      },
+      {
+        "id": "F500",
+        "type": "feed"
+      },
+      {
+        "id": "R500",
+        "type": "equilibrium_reactor",
+        "specs": {
+          "temperature": {
+            "value": 773.15,
+            "unit": "K"
+          }
+        },
+        "options": {
+          "reactions": [
+            {
+              "stoichiometry": {
+                "n2": -1,
+                "h2": -3,
+                "nh3": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "P500",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "A450",
+        "from": {
+          "unit": "F450",
+          "port": "out"
+        },
+        "to": {
+          "unit": "R450",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 700,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 30397500.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 1,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.25,
+            "h2": 0.75,
+            "nh3": 0
+          }
+        }
+      },
+      {
+        "id": "B450",
+        "from": {
+          "unit": "R450",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P450",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A475",
+        "from": {
+          "unit": "F475",
+          "port": "out"
+        },
+        "to": {
+          "unit": "R475",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 700,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 30397500.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 1,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.25,
+            "h2": 0.75,
+            "nh3": 0
+          }
+        }
+      },
+      {
+        "id": "B475",
+        "from": {
+          "unit": "R475",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P475",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A500",
+        "from": {
+          "unit": "F500",
+          "port": "out"
+        },
+        "to": {
+          "unit": "R500",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 700,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 30397500.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 1,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.25,
+            "h2": 0.75,
+            "nh3": 0
+          }
+        }
+      },
+      {
+        "id": "B500",
+        "from": {
+          "unit": "R500",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P500",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Ammonia at 450 °C, mole fraction",
+        "tr": "450 °C'de amonyak, mol kesri"
+      },
+      "path": "streams.B450.mole_fractions.nh3",
+      "reference": 0.355,
+      "unit": "1",
+      "tolerance": 0.075,
+      "relative": true
+    },
+    {
+      "label": {
+        "en": "Ammonia at 475 °C, mole fraction",
+        "tr": "475 °C'de amonyak, mol kesri"
+      },
+      "path": "streams.B475.mole_fractions.nh3",
+      "reference": 0.31,
+      "unit": "1",
+      "tolerance": 0.075,
+      "relative": true
+    },
+    {
+      "label": {
+        "en": "Ammonia at 500 °C, mole fraction",
+        "tr": "500 °C'de amonyak, mol kesri"
+      },
+      "path": "streams.B500.mole_fractions.nh3",
+      "reference": 0.262,
+      "unit": "1",
+      "tolerance": 0.075,
+      "relative": true
+    }
+  ]
+}

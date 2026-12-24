@@ -26,6 +26,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -64,6 +65,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -95,6 +97,7 @@
   "components": [
    "solvent"
   ],
+  "by_component": [],
   "tables": []
  },
  {
@@ -128,6 +131,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -153,6 +157,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -181,6 +186,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -207,6 +213,7 @@
    "gas_reactant",
    "liquid_reactant"
   ],
+  "by_component": [],
   "tables": []
  },
  {
@@ -226,6 +233,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": [
    "curve"
   ]
@@ -247,6 +255,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": [
    "map"
   ]
@@ -279,6 +288,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -313,6 +323,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -372,6 +383,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -440,6 +452,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -503,6 +516,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -522,6 +536,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -545,6 +560,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -564,6 +580,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": [
    "migration"
   ]
@@ -588,6 +605,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -616,6 +634,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -634,6 +653,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": [
    "settling"
   ]
@@ -654,6 +674,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -679,6 +700,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -705,6 +727,7 @@
   },
   "options": {},
   "components": [],
+  "by_component": [],
   "tables": []
  },
  {
@@ -732,6 +755,7 @@
    ]
   },
   "components": [],
+  "by_component": [],
   "tables": [
    "partition"
   ]
@@ -761,6 +785,7 @@
    "solute",
    "crystal_solvent"
   ],
+  "by_component": [],
   "tables": [
    "solubility"
   ]
@@ -789,6 +814,7 @@
   "components": [
    "moisture"
   ],
+  "by_component": [],
   "tables": []
  },
  {
@@ -819,6 +845,7 @@
   "components": [
    "moisture"
   ],
+  "by_component": [],
   "tables": []
  },
  {
@@ -845,6 +872,120 @@
   "options": {},
   "components": [
    "moisture"
+  ],
+  "by_component": [],
+  "tables": []
+ },
+ {
+  "type": "gas_membrane",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "permeate",
+   "retentate"
+  ],
+  "specs": {
+   "fibre_inner_diameter": "m",
+   "fibre_length": "m",
+   "fibre_outer_diameter": "m",
+   "membrane_area": "m2",
+   "permeate_pressure": "Pa",
+   "pressure_drop": "Pa",
+   "stage_cut": "1"
+  },
+  "options": {
+   "flow_pattern": [
+    "counter",
+    "cross",
+    "parallel",
+    "mixed"
+   ]
+  },
+  "components": [],
+  "by_component": [
+   "permeances"
+  ],
+  "tables": []
+ },
+ {
+  "type": "reverse_osmosis",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "concentrate",
+   "permeate"
+  ],
+  "specs": {
+   "concentrate_pressure": "Pa",
+   "efficiency": "1",
+   "feed_pressure": "Pa",
+   "film_velocity": "m/s",
+   "membrane_area": "m2",
+   "osmotic_coefficient": "1",
+   "permeate_pressure": "Pa",
+   "pressure_drop": "Pa",
+   "recovery": "1",
+   "recovery_efficiency": "1",
+   "water_permeability": "m/s/Pa"
+  },
+  "options": {},
+  "components": [
+   "solvent"
+  ],
+  "by_component": [
+   "solute_permeability",
+   "ions"
+  ],
+  "tables": []
+ },
+ {
+  "type": "adsorption_beds",
+  "inlets": [
+   "in",
+   "regeneration_in"
+  ],
+  "outlets": [
+   "regeneration_out",
+   "treated"
+  ],
+  "specs": {
+   "adsorbent_heat_capacity": "J/kg/K",
+   "adsorbent_mass": "kg",
+   "adsorption_time": "s",
+   "bed_diameter": "m",
+   "bed_voidage": "1",
+   "beds": "1",
+   "bulk_density": "kg/m3",
+   "heat_loss": "1",
+   "heating_share": "1",
+   "isotherm_temperature": "K",
+   "outlet_limit": "1",
+   "pressure_drop": "Pa",
+   "regenerating_beds": "1",
+   "regeneration_pressure": "Pa",
+   "regeneration_temperature": "K",
+   "vessel_heat_capacity": "J/K"
+  },
+  "options": {
+   "regeneration": [
+    "temperature",
+    "pressure"
+   ],
+   "mixture_rule": [
+    "extended",
+    "ideal"
+   ]
+  },
+  "components": [
+   "key_component"
+  ],
+  "by_component": [
+   "adsorption_capacity",
+   "adsorption_affinity",
+   "adsorption_heat",
+   "uptake_rate"
   ],
   "tables": []
  }

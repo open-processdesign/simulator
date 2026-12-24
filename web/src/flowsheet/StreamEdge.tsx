@@ -2,7 +2,7 @@ import { createContext, memo, useContext, useMemo } from "react";
 import { BaseEdge, EdgeLabelRenderer, useViewport, type Edge, type EdgeProps } from "@xyflow/react";
 import { cn } from "@/lib/utils";
 import { PipeItems, type PipePid } from "@/pid/PipeItems";
-import { pathOf, routePipe, type Box } from "./route";
+import { boxesNear, pathOf, routePipe, type Box } from "./route";
 
 export type StreamEdgeData = { values: string[]; onSelect: () => void; onOpen: () => void; pid?: PipePid };
 export type StreamEdgeType = Edge<StreamEdgeData, "stream">;
@@ -16,10 +16,11 @@ export const tagScale = (zoom: number) => Math.min(1.5, Math.max(1, 0.85 / zoom)
 /** A stream: pipe, number in a square tag, and the values chosen in the command bar (T164). */
 function StreamEdgeView({ id, data, selected, style, markerEnd, sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition }: EdgeProps<StreamEdgeType>) {
   const scale = tagScale(useViewport().zoom);
-  const boxes = useContext(Obstacles);
+  // While a unit is dragged, only the pipes near it look for a new way.
+  const near = JSON.stringify(boxesNear({ x: sourceX, y: sourceY }, { x: targetX, y: targetY }, useContext(Obstacles)));
   const { points, label: { x, y } } = useMemo(
-    () => routePipe({ x: sourceX, y: sourceY, position: sourcePosition }, { x: targetX, y: targetY, position: targetPosition }, boxes),
-    [sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, boxes]);
+    () => routePipe({ x: sourceX, y: sourceY, position: sourcePosition }, { x: targetX, y: targetY, position: targetPosition }, JSON.parse(near) as Box[]),
+    [sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, near]);
   // On a vertical run the values go beside the pipe, not on it.
   const vertical = points.slice(1).some((b, k) => {
     const a = points[k];

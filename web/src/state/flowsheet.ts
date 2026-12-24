@@ -1,4 +1,4 @@
-import { unitDef } from "@/flowsheet/catalog";
+import { specUnit, unitDef } from "@/flowsheet/catalog";
 import type { SafetyRecord } from "@/safety/record";
 import { pruneNotes, type DrawingRecord } from "@/drawing/model";
 import { insertBlock } from "@/subflowsheets/blocks";
@@ -254,7 +254,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       const id = nextId(def.prefix, doc.units.map((u) => u.id));
       const added: Flowsheet = {
         ...putInSheet(doc, action.sheet, [id]),
-        units: [...doc.units, { id, type: action.unitType }],
+        units: [...doc.units, { id, type: action.unitType,
+          ...(def.start ? { specs: Object.fromEntries(Object.entries(def.start).map(([name, value]) => [name, { value, unit: specUnit(name) }])) } : {}) }],
         layout: { ...doc.layout, [id]: { x: action.x, y: action.y, ...(action.symbol ? { symbol: action.symbol } : {}) } },
       };
       const line = nextId("S", doc.streams.map((s) => s.id), "");

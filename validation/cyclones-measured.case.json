@@ -1,0 +1,409 @@
+{
+  "id": "cyclones-measured",
+  "order": 170,
+  "group": "units",
+  "title": {
+    "en": "Cyclone and hydrocyclone against measurements",
+    "tr": "Ölçümlere karşı siklon ve hidrosiklon"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "L. Wang, Theoretical Study of Cyclone Design, Texas A&M University (2004), tables 14 and 16 (cyclone 2D2D); Rajamani and Devulapalli, KONA 12 (1994), tables I and II (250 mm hydrocyclone, 10 % limestone)",
+    "url": "https://oaktrust.library.tamu.edu/server/api/core/bitstreams/1e8e1d04-b796-42b6-bef4-fa68f325e55e/content"
+  },
+  "note": {
+    "en": "The cyclone has Lapple's proportions. The density of the limestone is taken as 2700 kg/m³.",
+    "tr": "Siklon Lapple oranlarındadır. Kireç taşının yoğunluğu 2700 kg/m³ alındı."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Cyclones",
+    "components": [
+      {
+        "id": "n2",
+        "name": "Nitrogen",
+        "cas": "7727-37-9"
+      },
+      {
+        "id": "o2",
+        "name": "Oxygen",
+        "cas": "7782-44-7"
+      },
+      {
+        "id": "water",
+        "name": "Water",
+        "cas": "7732-18-5"
+      }
+    ],
+    "thermo": {
+      "package": "PR"
+    },
+    "units": [
+      {
+        "id": "CY",
+        "type": "gas_cyclone",
+        "specs": {
+          "cyclone_diameter": {
+            "value": 0.15,
+            "unit": "m"
+          }
+        },
+        "options": {}
+      },
+      {
+        "id": "CY-FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "CY-PROD0",
+        "type": "product"
+      },
+      {
+        "id": "CY-PROD1",
+        "type": "product"
+      },
+      {
+        "id": "H1",
+        "type": "hydrocyclone",
+        "specs": {
+          "cyclone_diameter": {
+            "value": 0.25,
+            "unit": "m"
+          },
+          "feed_opening": {
+            "value": 0.075,
+            "unit": "m"
+          },
+          "overflow_opening": {
+            "value": 0.1,
+            "unit": "m"
+          },
+          "underflow_opening": {
+            "value": 0.05,
+            "unit": "m"
+          },
+          "vortex_height": {
+            "value": 1.2039,
+            "unit": "m"
+          }
+        },
+        "options": {}
+      },
+      {
+        "id": "H1-FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "H1-PROD0",
+        "type": "product"
+      },
+      {
+        "id": "H1-PROD1",
+        "type": "product"
+      },
+      {
+        "id": "H2",
+        "type": "hydrocyclone",
+        "specs": {
+          "cyclone_diameter": {
+            "value": 0.25,
+            "unit": "m"
+          },
+          "feed_opening": {
+            "value": 0.075,
+            "unit": "m"
+          },
+          "overflow_opening": {
+            "value": 0.0625,
+            "unit": "m"
+          },
+          "underflow_opening": {
+            "value": 0.04375,
+            "unit": "m"
+          },
+          "vortex_height": {
+            "value": 1.2337,
+            "unit": "m"
+          }
+        },
+        "options": {}
+      },
+      {
+        "id": "H2-FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "H2-PROD0",
+        "type": "product"
+      },
+      {
+        "id": "H2-PROD1",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "CY-IN0",
+        "from": {
+          "unit": "CY-FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "CY",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 1.771127,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "n2": 0.79,
+            "o2": 0.21
+          },
+          "temperature": {
+            "value": 294.15,
+            "unit": "K"
+          },
+          "solids": {
+            "dust": {
+              "mass_flow": 1e-05,
+              "density": 1000,
+              "specific_heat": 1000,
+              "psd": [
+                {
+                  "size": 1e-06,
+                  "passing": 0.1
+                },
+                {
+                  "size": 1e-05,
+                  "passing": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "CY-OUT0",
+        "from": {
+          "unit": "CY",
+          "port": "gas"
+        },
+        "to": {
+          "unit": "CY-PROD0",
+          "port": "in"
+        }
+      },
+      {
+        "id": "CY-OUT1",
+        "from": {
+          "unit": "CY",
+          "port": "dust"
+        },
+        "to": {
+          "unit": "CY-PROD1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "H1-IN0",
+        "from": {
+          "unit": "H1-FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H1",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 300000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 457.9441,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "water": 1
+          },
+          "temperature": {
+            "value": 293.15,
+            "unit": "K"
+          },
+          "solids": {
+            "lime": {
+              "mass_flow": 0.916667,
+              "density": 2700,
+              "specific_heat": 900,
+              "psd": [
+                {
+                  "size": 1e-05,
+                  "passing": 0.2
+                },
+                {
+                  "size": 0.0001,
+                  "passing": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "H1-OUT0",
+        "from": {
+          "unit": "H1",
+          "port": "overflow"
+        },
+        "to": {
+          "unit": "H1-PROD0",
+          "port": "in"
+        }
+      },
+      {
+        "id": "H1-OUT1",
+        "from": {
+          "unit": "H1",
+          "port": "underflow"
+        },
+        "to": {
+          "unit": "H1-PROD1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "H2-IN0",
+        "from": {
+          "unit": "H2-FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H2",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 300000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 463.7725,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "water": 1
+          },
+          "temperature": {
+            "value": 293.15,
+            "unit": "K"
+          },
+          "solids": {
+            "lime": {
+              "mass_flow": 0.928333,
+              "density": 2700,
+              "specific_heat": 900,
+              "psd": [
+                {
+                  "size": 1e-05,
+                  "passing": 0.2
+                },
+                {
+                  "size": 0.0001,
+                  "passing": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "H2-OUT0",
+        "from": {
+          "unit": "H2",
+          "port": "overflow"
+        },
+        "to": {
+          "unit": "H2-PROD0",
+          "port": "in"
+        }
+      },
+      {
+        "id": "H2-OUT1",
+        "from": {
+          "unit": "H2",
+          "port": "underflow"
+        },
+        "to": {
+          "unit": "H2-PROD1",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Cyclone at 15.2 m/s: pressure drop",
+        "tr": "Siklon, 15,2 m/s: basınç düşümü"
+      },
+      "path": "units.CY.pressure_drop",
+      "reference": 909,
+      "unit": "Pa",
+      "tolerance": 0.1,
+      "gap": {
+        "en": "The app takes Lapple's eight velocity heads at every velocity; this cyclone had 6.6.",
+        "tr": "Uygulama her hızda Lapple'ın sekiz hız yükünü alır; bu siklonda 6,6 ölçüldü."
+      }
+    },
+    {
+      "label": {
+        "en": "Cyclone: cut size of fly ash, aerodynamic",
+        "tr": "Siklon: uçucu külün kesme boyutu, aerodinamik"
+      },
+      "path": "units.CY.cut_size",
+      "reference": 0.0044,
+      "unit": "mm",
+      "tolerance": 0.1,
+      "gap": {
+        "en": "Lapple's equation has no influence of the dust. The other three dusts of the source were cut at 2.74, 3.75 and 3.60 µm.",
+        "tr": "Lapple denkleminde tozun etkisi yoktur. Kaynağın diğer üç tozunda kesme 2,74, 3,75 ve 3,60 µm'dir."
+      }
+    },
+    {
+      "label": {
+        "en": "Hydrocyclone, outlets of 100.0 and 50.0 mm: pressure drop",
+        "tr": "Hidrosiklon, 100,0 ve 50,0 mm çıkış: basınç düşümü"
+      },
+      "path": "units.H1.pressure_drop",
+      "reference": 21,
+      "unit": "kPa",
+      "tolerance": 0.1,
+      "gap": {
+        "en": "Plitt's equation comes from smaller cyclones and denser slurries; for this one it gives too high a drop.",
+        "tr": "Plitt denklemi daha küçük siklonlardan ve daha yoğun çamurlardan gelir; burada düşümü fazla verir."
+      }
+    },
+    {
+      "label": {
+        "en": "Hydrocyclone, outlets of 62.5 and 43.8 mm: pressure drop",
+        "tr": "Hidrosiklon, 62,5 ve 43,8 mm çıkış: basınç düşümü"
+      },
+      "path": "units.H2.pressure_drop",
+      "reference": 28,
+      "unit": "kPa",
+      "tolerance": 0.1,
+      "gap": {
+        "en": "Plitt's equation comes from smaller cyclones and denser slurries; for this one it gives too high a drop.",
+        "tr": "Plitt denklemi daha küçük siklonlardan ve daha yoğun çamurlardan gelir; burada düşümü fazla verir."
+      }
+    }
+  ]
+}

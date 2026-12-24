@@ -1,0 +1,122 @@
+{
+  "id": "sour-water-sweq",
+  "order": 35,
+  "group": "vle",
+  "title": {
+    "en": "Sour water against the program of the EPA",
+    "tr": "EPA programına karşı ekşi su"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "G. M. Wilson, EPA-600/2-80-067 (1980), table 24, column API",
+    "url": "https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=9101B309.TXT"
+  },
+  "note": {
+    "en": "The same equations in another program: this checks our coefficients and balances, not the model. Its author gives average errors of 11 % at low to 29 % at high temperature against measurements.",
+    "tr": "Aynı denklemlerin başka bir programdaki sonucu: katsayılarımızı ve denkliklerimizi denetler, modeli değil. Yazarına göre ölçümlerden ortalama sapma düşük sıcaklıkta % 11, yüksek sıcaklıkta % 29."
+  },
+  "kind": "calculation",
+  "calculation": "sour_water",
+  "runs": [
+    {
+      "request": {
+        "temperature": 353.15,
+        "nh3_fraction": 0.09547309512,
+        "co2_fraction": 0.06535410750000001,
+        "h2s_fraction": 0.10224269999999999
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 °C, 5.606 NH₃, 1.485 CO₂, 3.0 H₂S mol/kg: ammonia",
+            "tr": "80 °C, 5.606 NH₃, 1.485 CO₂, 3.0 H₂S mol/kg: amonyak"
+          },
+          "path": "tables.volatility.rows.1.2",
+          "reference": 14465.5,
+          "unit": "Pa",
+          "tolerance": 0.012
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 353.15,
+        "nh3_fraction": 0.03343091076,
+        "co2_fraction": 0.0011882565,
+        "h2s_fraction": 0.0056233485
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 °C, 1.963 NH₃, 0.027 CO₂, 0.165 H₂S mol/kg: ammonia",
+            "tr": "80 °C, 1.963 NH₃, 0.027 CO₂, 0.165 H₂S mol/kg: amonyak"
+          },
+          "path": "tables.volatility.rows.1.2",
+          "reference": 26117.9,
+          "unit": "Pa",
+          "tolerance": 0.012
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 353.15,
+        "nh3_fraction": 0.06984216252,
+        "co2_fraction": 0.0879749905,
+        "h2s_fraction": 0.0506782983
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 °C, 4.101 NH₃, 1.999 CO₂, 1.487 H₂S mol/kg: ammonia",
+            "tr": "80 °C, 4.101 NH₃, 1.999 CO₂, 1.487 H₂S mol/kg: amonyak"
+          },
+          "path": "tables.volatility.rows.1.2",
+          "reference": 6319.5,
+          "unit": "Pa",
+          "tolerance": 0.012
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 353.15,
+        "nh3_fraction": 0.01784798496,
+        "co2_fraction": 0.008977938,
+        "h2s_fraction": 0.0028287146999999998
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 °C, 1.048 NH₃, 0.204 CO₂, 0.083 H₂S mol/kg: ammonia",
+            "tr": "80 °C, 1.048 NH₃, 0.204 CO₂, 0.083 H₂S mol/kg: amonyak"
+          },
+          "path": "tables.volatility.rows.1.2",
+          "reference": 9839.2,
+          "unit": "Pa",
+          "tolerance": 0.012
+        }
+      ]
+    },
+    {
+      "request": {
+        "temperature": 353.15,
+        "nh3_fraction": 0.00923054184,
+        "co2_fraction": 0.02024437,
+        "h2s_fraction": 0.0031695237
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 °C, 0.542 NH₃, 0.46 CO₂, 0.093 H₂S mol/kg: ammonia",
+            "tr": "80 °C, 0.542 NH₃, 0.46 CO₂, 0.093 H₂S mol/kg: amonyak"
+          },
+          "path": "tables.volatility.rows.1.2",
+          "reference": 573.3,
+          "unit": "Pa",
+          "tolerance": 0.012
+        }
+      ]
+    }
+  ]
+}

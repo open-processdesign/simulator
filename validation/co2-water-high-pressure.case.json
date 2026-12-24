@@ -1,0 +1,525 @@
+{
+  "id": "co2-water-high-pressure",
+  "order": 181,
+  "group": "vle",
+  "title": {"en": "Carbon dioxide and water, 25 to 150 °C, up to 17.5 MPa", "tr": "Karbondioksit ve su, 25–150 °C, 17,5 MPa'ya kadar"},
+  "source": {"kind": "experiment", "text": "Hou, Maitland, Trusler, measurement and modelling of the phase behaviour of (carbon dioxide + water) at 298.15–448.15 K, J. Supercrit. Fluids 73 (2013) 87–96", "url": "https://core.ac.uk/download/76990923.pdf"},
+  "note": {"en": "Ten of the measured points, each as a flash of an equal mixture; predicted by PSRK from its groups.", "tr": "Ölçümlerin onu; her biri eşit karışımın flash hesabı. PSRK gruplarından tahmin."},
+  "kind": "flowsheet",
+  "checks": [
+    {
+      "label": {"en": "298.15 K, 3.26 MPa: CO₂ in the water", "tr": "298,15 K, 3,26 MPa: suda CO₂"},
+      "path": "streams.L1.mole_fractions.c",
+      "reference": 0.0154,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "298.15 K, 3.26 MPa: water in the gas", "tr": "298,15 K, 3,26 MPa: gazda su"},
+      "path": "streams.G1.mole_fractions.w",
+      "reference": 0.0016,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "323.15 K, 2.98 MPa: CO₂ in the water", "tr": "323,15 K, 2,98 MPa: suda CO₂"},
+      "path": "streams.L2.mole_fractions.c",
+      "reference": 0.00901,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "323.15 K, 2.98 MPa: water in the gas", "tr": "323,15 K, 2,98 MPa: gazda su"},
+      "path": "streams.G2.mole_fractions.w",
+      "reference": 0.00507,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "323.15 K, 10.02 MPa: CO₂ in the water", "tr": "323,15 K, 10,02 MPa: suda CO₂"},
+      "path": "streams.L3.mole_fractions.c",
+      "reference": 0.02054,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "323.15 K, 10.02 MPa: water in the gas", "tr": "323,15 K, 10,02 MPa: gazda su"},
+      "path": "streams.G3.mole_fractions.w",
+      "reference": 0.00403,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true,
+      "gap": {
+        "en": "PSRK puts too much water into the dense gas: its group parameters were fitted to low-pressure data. The associating CPA method is within about 10 % here but dissolves too much CO₂ in the water.",
+        "tr": "PSRK, yoğun gaza fazla su koyuyor: grup parametreleri düşük basınç verisine uydurulmuş. Çağrışımlı CPA yöntemi burada yaklaşık %10 içinde, ama suda fazla CO₂ çözüyor."
+      }
+    },
+    {
+      "label": {"en": "323.15 K, 17.53 MPa: CO₂ in the water", "tr": "323,15 K, 17,53 MPa: suda CO₂"},
+      "path": "streams.L4.mole_fractions.c",
+      "reference": 0.02255,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "323.15 K, 17.53 MPa: water in the gas", "tr": "323,15 K, 17,53 MPa: gazda su"},
+      "path": "streams.G4.mole_fractions.w",
+      "reference": 0.00614,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true,
+      "gap": {
+        "en": "PSRK puts too much water into the dense gas: its group parameters were fitted to low-pressure data. The associating CPA method is within about 10 % here but dissolves too much CO₂ in the water.",
+        "tr": "PSRK, yoğun gaza fazla su koyuyor: grup parametreleri düşük basınç verisine uydurulmuş. Çağrışımlı CPA yöntemi burada yaklaşık %10 içinde, ama suda fazla CO₂ çözüyor."
+      }
+    },
+    {
+      "label": {"en": "373.15 K, 2.43 MPa: CO₂ in the water", "tr": "373,15 K, 2,43 MPa: suda CO₂"},
+      "path": "streams.L5.mole_fractions.c",
+      "reference": 0.0039,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "373.15 K, 2.43 MPa: water in the gas", "tr": "373,15 K, 2,43 MPa: gazda su"},
+      "path": "streams.G5.mole_fractions.w",
+      "reference": 0.04691,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "373.15 K, 10.23 MPa: CO₂ in the water", "tr": "373,15 K, 10,23 MPa: suda CO₂"},
+      "path": "streams.L6.mole_fractions.c",
+      "reference": 0.01365,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "373.15 K, 10.23 MPa: water in the gas", "tr": "373,15 K, 10,23 MPa: gazda su"},
+      "path": "streams.G6.mole_fractions.w",
+      "reference": 0.01747,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true,
+      "gap": {
+        "en": "PSRK puts too much water into the dense gas: its group parameters were fitted to low-pressure data. The associating CPA method is within about 10 % here but dissolves too much CO₂ in the water.",
+        "tr": "PSRK, yoğun gaza fazla su koyuyor: grup parametreleri düşük basınç verisine uydurulmuş. Çağrışımlı CPA yöntemi burada yaklaşık %10 içinde, ama suda fazla CO₂ çözüyor."
+      }
+    },
+    {
+      "label": {"en": "373.15 K, 17.07 MPa: CO₂ in the water", "tr": "373,15 K, 17,07 MPa: suda CO₂"},
+      "path": "streams.L7.mole_fractions.c",
+      "reference": 0.01872,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "373.15 K, 17.07 MPa: water in the gas", "tr": "373,15 K, 17,07 MPa: gazda su"},
+      "path": "streams.G7.mole_fractions.w",
+      "reference": 0.01712,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true,
+      "gap": {
+        "en": "PSRK puts too much water into the dense gas: its group parameters were fitted to low-pressure data. The associating CPA method is within about 10 % here but dissolves too much CO₂ in the water.",
+        "tr": "PSRK, yoğun gaza fazla su koyuyor: grup parametreleri düşük basınç verisine uydurulmuş. Çağrışımlı CPA yöntemi burada yaklaşık %10 içinde, ama suda fazla CO₂ çözüyor."
+      }
+    },
+    {
+      "label": {"en": "423.15 K, 2.99 MPa: CO₂ in the water", "tr": "423,15 K, 2,99 MPa: suda CO₂"},
+      "path": "streams.L8.mole_fractions.c",
+      "reference": 0.00348,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "423.15 K, 2.99 MPa: water in the gas", "tr": "423,15 K, 2,99 MPa: gazda su"},
+      "path": "streams.G8.mole_fractions.w",
+      "reference": 0.18927,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "423.15 K, 10.01 MPa: CO₂ in the water", "tr": "423,15 K, 10,01 MPa: suda CO₂"},
+      "path": "streams.L9.mole_fractions.c",
+      "reference": 0.01231,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "423.15 K, 10.01 MPa: water in the gas", "tr": "423,15 K, 10,01 MPa: gazda su"},
+      "path": "streams.G9.mole_fractions.w",
+      "reference": 0.07499,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "423.15 K, 17.36 MPa: CO₂ in the water", "tr": "423,15 K, 17,36 MPa: suda CO₂"},
+      "path": "streams.L10.mole_fractions.c",
+      "reference": 0.01905,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true
+    },
+    {
+      "label": {"en": "423.15 K, 17.36 MPa: water in the gas", "tr": "423,15 K, 17,36 MPa: gazda su"},
+      "path": "streams.G10.mole_fractions.w",
+      "reference": 0.05661,
+      "unit": "1",
+      "tolerance": 0.1,
+      "relative": true,
+      "gap": {
+        "en": "PSRK puts too much water into the dense gas: its group parameters were fitted to low-pressure data. The associating CPA method is within about 10 % here but dissolves too much CO₂ in the water.",
+        "tr": "PSRK, yoğun gaza fazla su koyuyor: grup parametreleri düşük basınç verisine uydurulmuş. Çağrışımlı CPA yöntemi burada yaklaşık %10 içinde, ama suda fazla CO₂ çözüyor."
+      }
+    }
+  ],
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "co2-water-high-pressure",
+    "components": [
+      {"id": "c", "name": "Carbon dioxide", "cas": "124-38-9"},
+      {"id": "w", "name": "Water", "cas": "7732-18-5"}
+    ],
+    "thermo": {"package": "PSRK"},
+    "units": [
+      {"id": "FEED1", "type": "feed"},
+      {
+        "id": "CELL1",
+        "type": "flash",
+        "specs": {
+          "temperature": {"value": 298.15, "unit": "K"},
+          "pressure": {"value": 3258000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS1", "type": "product"},
+      {"id": "LIQ1", "type": "product"},
+      {"id": "FEED2", "type": "feed"},
+      {
+        "id": "CELL2",
+        "type": "flash",
+        "specs": {
+          "temperature": {"value": 323.15, "unit": "K"},
+          "pressure": {"value": 2980000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS2", "type": "product"},
+      {"id": "LIQ2", "type": "product"},
+      {"id": "FEED3", "type": "feed"},
+      {
+        "id": "CELL3",
+        "type": "flash",
+        "specs": {
+          "temperature": {"value": 323.15, "unit": "K"},
+          "pressure": {"value": 10021000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS3", "type": "product"},
+      {"id": "LIQ3", "type": "product"},
+      {"id": "FEED4", "type": "feed"},
+      {
+        "id": "CELL4",
+        "type": "flash",
+        "specs": {
+          "temperature": {"value": 323.15, "unit": "K"},
+          "pressure": {"value": 17533000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS4", "type": "product"},
+      {"id": "LIQ4", "type": "product"},
+      {"id": "FEED5", "type": "feed"},
+      {
+        "id": "CELL5",
+        "type": "flash",
+        "specs": {
+          "temperature": {"value": 373.15, "unit": "K"},
+          "pressure": {"value": 2426000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS5", "type": "product"},
+      {"id": "LIQ5", "type": "product"},
+      {"id": "FEED6", "type": "feed"},
+      {
+        "id": "CELL6",
+        "type": "flash",
+        "specs": {
+          "temperature": {"value": 373.15, "unit": "K"},
+          "pressure": {"value": 10235000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS6", "type": "product"},
+      {"id": "LIQ6", "type": "product"},
+      {"id": "FEED7", "type": "feed"},
+      {
+        "id": "CELL7",
+        "type": "flash",
+        "specs": {
+          "temperature": {"value": 373.15, "unit": "K"},
+          "pressure": {"value": 17070000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS7", "type": "product"},
+      {"id": "LIQ7", "type": "product"},
+      {"id": "FEED8", "type": "feed"},
+      {
+        "id": "CELL8",
+        "type": "flash",
+        "specs": {
+          "temperature": {"value": 423.15, "unit": "K"},
+          "pressure": {"value": 2987000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS8", "type": "product"},
+      {"id": "LIQ8", "type": "product"},
+      {"id": "FEED9", "type": "feed"},
+      {
+        "id": "CELL9",
+        "type": "flash",
+        "specs": {
+          "temperature": {"value": 423.15, "unit": "K"},
+          "pressure": {"value": 10014000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS9", "type": "product"},
+      {"id": "LIQ9", "type": "product"},
+      {"id": "FEED10", "type": "feed"},
+      {
+        "id": "CELL10",
+        "type": "flash",
+        "specs": {
+          "temperature": {"value": 423.15, "unit": "K"},
+          "pressure": {"value": 17355000.0, "unit": "Pa"}
+        }
+      },
+      {"id": "GAS10", "type": "product"},
+      {"id": "LIQ10", "type": "product"}
+    ],
+    "streams": [
+      {
+        "id": "F1",
+        "from": {"unit": "FEED1", "port": "out"},
+        "to": {"unit": "CELL1", "port": "in"},
+        "state": {
+          "pressure": {"value": 3258000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c": 0.5, "w": 0.5},
+          "temperature": {"value": 298.15, "unit": "K"}
+        }
+      },
+      {
+        "id": "G1",
+        "from": {"unit": "CELL1", "port": "vapor"},
+        "to": {"unit": "GAS1", "port": "in"}
+      },
+      {
+        "id": "L1",
+        "from": {"unit": "CELL1", "port": "liquid"},
+        "to": {"unit": "LIQ1", "port": "in"}
+      },
+      {
+        "id": "F2",
+        "from": {"unit": "FEED2", "port": "out"},
+        "to": {"unit": "CELL2", "port": "in"},
+        "state": {
+          "pressure": {"value": 2980000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c": 0.5, "w": 0.5},
+          "temperature": {"value": 323.15, "unit": "K"}
+        }
+      },
+      {
+        "id": "G2",
+        "from": {"unit": "CELL2", "port": "vapor"},
+        "to": {"unit": "GAS2", "port": "in"}
+      },
+      {
+        "id": "L2",
+        "from": {"unit": "CELL2", "port": "liquid"},
+        "to": {"unit": "LIQ2", "port": "in"}
+      },
+      {
+        "id": "F3",
+        "from": {"unit": "FEED3", "port": "out"},
+        "to": {"unit": "CELL3", "port": "in"},
+        "state": {
+          "pressure": {"value": 10021000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c": 0.5, "w": 0.5},
+          "temperature": {"value": 323.15, "unit": "K"}
+        }
+      },
+      {
+        "id": "G3",
+        "from": {"unit": "CELL3", "port": "vapor"},
+        "to": {"unit": "GAS3", "port": "in"}
+      },
+      {
+        "id": "L3",
+        "from": {"unit": "CELL3", "port": "liquid"},
+        "to": {"unit": "LIQ3", "port": "in"}
+      },
+      {
+        "id": "F4",
+        "from": {"unit": "FEED4", "port": "out"},
+        "to": {"unit": "CELL4", "port": "in"},
+        "state": {
+          "pressure": {"value": 17533000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c": 0.5, "w": 0.5},
+          "temperature": {"value": 323.15, "unit": "K"}
+        }
+      },
+      {
+        "id": "G4",
+        "from": {"unit": "CELL4", "port": "vapor"},
+        "to": {"unit": "GAS4", "port": "in"}
+      },
+      {
+        "id": "L4",
+        "from": {"unit": "CELL4", "port": "liquid"},
+        "to": {"unit": "LIQ4", "port": "in"}
+      },
+      {
+        "id": "F5",
+        "from": {"unit": "FEED5", "port": "out"},
+        "to": {"unit": "CELL5", "port": "in"},
+        "state": {
+          "pressure": {"value": 2426000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c": 0.5, "w": 0.5},
+          "temperature": {"value": 373.15, "unit": "K"}
+        }
+      },
+      {
+        "id": "G5",
+        "from": {"unit": "CELL5", "port": "vapor"},
+        "to": {"unit": "GAS5", "port": "in"}
+      },
+      {
+        "id": "L5",
+        "from": {"unit": "CELL5", "port": "liquid"},
+        "to": {"unit": "LIQ5", "port": "in"}
+      },
+      {
+        "id": "F6",
+        "from": {"unit": "FEED6", "port": "out"},
+        "to": {"unit": "CELL6", "port": "in"},
+        "state": {
+          "pressure": {"value": 10235000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c": 0.5, "w": 0.5},
+          "temperature": {"value": 373.15, "unit": "K"}
+        }
+      },
+      {
+        "id": "G6",
+        "from": {"unit": "CELL6", "port": "vapor"},
+        "to": {"unit": "GAS6", "port": "in"}
+      },
+      {
+        "id": "L6",
+        "from": {"unit": "CELL6", "port": "liquid"},
+        "to": {"unit": "LIQ6", "port": "in"}
+      },
+      {
+        "id": "F7",
+        "from": {"unit": "FEED7", "port": "out"},
+        "to": {"unit": "CELL7", "port": "in"},
+        "state": {
+          "pressure": {"value": 17070000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c": 0.5, "w": 0.5},
+          "temperature": {"value": 373.15, "unit": "K"}
+        }
+      },
+      {
+        "id": "G7",
+        "from": {"unit": "CELL7", "port": "vapor"},
+        "to": {"unit": "GAS7", "port": "in"}
+      },
+      {
+        "id": "L7",
+        "from": {"unit": "CELL7", "port": "liquid"},
+        "to": {"unit": "LIQ7", "port": "in"}
+      },
+      {
+        "id": "F8",
+        "from": {"unit": "FEED8", "port": "out"},
+        "to": {"unit": "CELL8", "port": "in"},
+        "state": {
+          "pressure": {"value": 2987000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c": 0.5, "w": 0.5},
+          "temperature": {"value": 423.15, "unit": "K"}
+        }
+      },
+      {
+        "id": "G8",
+        "from": {"unit": "CELL8", "port": "vapor"},
+        "to": {"unit": "GAS8", "port": "in"}
+      },
+      {
+        "id": "L8",
+        "from": {"unit": "CELL8", "port": "liquid"},
+        "to": {"unit": "LIQ8", "port": "in"}
+      },
+      {
+        "id": "F9",
+        "from": {"unit": "FEED9", "port": "out"},
+        "to": {"unit": "CELL9", "port": "in"},
+        "state": {
+          "pressure": {"value": 10014000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c": 0.5, "w": 0.5},
+          "temperature": {"value": 423.15, "unit": "K"}
+        }
+      },
+      {
+        "id": "G9",
+        "from": {"unit": "CELL9", "port": "vapor"},
+        "to": {"unit": "GAS9", "port": "in"}
+      },
+      {
+        "id": "L9",
+        "from": {"unit": "CELL9", "port": "liquid"},
+        "to": {"unit": "LIQ9", "port": "in"}
+      },
+      {
+        "id": "F10",
+        "from": {"unit": "FEED10", "port": "out"},
+        "to": {"unit": "CELL10", "port": "in"},
+        "state": {
+          "pressure": {"value": 17355000.0, "unit": "Pa"},
+          "molar_flow": {"value": 1, "unit": "mol/s"},
+          "mole_fractions": {"c": 0.5, "w": 0.5},
+          "temperature": {"value": 423.15, "unit": "K"}
+        }
+      },
+      {
+        "id": "G10",
+        "from": {"unit": "CELL10", "port": "vapor"},
+        "to": {"unit": "GAS10", "port": "in"}
+      },
+      {
+        "id": "L10",
+        "from": {"unit": "CELL10", "port": "liquid"},
+        "to": {"unit": "LIQ10", "port": "in"}
+      }
+    ]
+  }
+}

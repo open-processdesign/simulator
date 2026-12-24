@@ -1047,3 +1047,128 @@ A size distribution is a list of class limits with the mass finer than each. Uni
 A column over time needs some 10⁵ bubble points, too many for the general flash in the browser. `calc/boiling.py` prepares them once for the pressure of the column: splines through 161 rigorous bubble points for two components; for more, splines in temperature plus polynomials of the deviation on the composition triangle. The fit is accepted only if points outside it agree within 0.3 % in K and 0.05 K, the app shows the largest difference, and mixtures that fail are solved rigorously point by point.
 
 The stage energy balances use the derivative of the saturated-liquid enthalpy with composition, so the vapour flows follow from a linear system and no differential-algebraic solver is needed.
+
+## D610 — Evidence of the validation campaign (Claude, Duet; T770 to T808)
+
+A planned case in `docs/validation_case_plan.csv` counts only when it names a test or a case file that runs on every pull request; `engine/tests/test_validation_plan.py` fails when that evidence disappears. One test may serve several slots of a suite if it checks several things; it is one independent scenario. A slot without a source or a distinct condition stays "not run" with its reason, and the planned numbers are not a goal.
+
+Enthalpies, densities and transport properties of pure fluids for these tests come from the published reference equations of state, read from Wolfram ThermodynamicData and typed into `engine/tests/reference_fluids.py`, because no code of the engine uses them.
+
+## D505 — Dynamic simulation is one differential-algebraic system of inventories (Claude, Duet; T471)
+
+Units that hold material have states (moles, enthalpy or internal energy) and algebraic unknowns (temperature, pressure, phase split). All of them form one index-1 system M y' = f(t, y), solved by our own three-stage Radau IIA method with error control, dense output and events (`inventory/dae.py`; the coefficients are derived in the code from the collocation conditions). SciPy's Radau does not take a singular mass matrix.
+
+Flows are set at the outlets of inventories: a given flow, a valve between two pressures, or an outlet that holds level or pressure. Units without inventory only pass moles and enthalpy on, so a recycle needs at least one inventory and the tool names the loop that has none. The material and energy ledger is integrated with the quadrature of the method and reported as an error, separate from the states.
+
+The start is the converged flowsheet. What the cells of a reactor or exchanger change against it is reported, not adjusted. The older "Dynamic flowsheet" stays for quick studies in which the units respond at once.
+
+## D506 — Relief flow by direct integration of the property method (Claude, Duet; T491)
+
+One nozzle model serves gas, liquid and two-phase flow: the largest mass flux along the isentrope, with homogeneous equilibrium between the phases. API 520 allows this beside the omega method, whose result the tool shows for comparison. Lines behind a device use adiabatic flow with friction for the same fluid. Letting down a vessel uses the closed vessel and the solver of D505; the flux is calculated after every step and carried through the step by the equation of a gas with the exponent found there.
+
+Every answer of these tools carries the warning that it is preliminary. Cases that need an independent expert (reaction, two-phase lines and networks, headers over time) are refused, not approximated.
+
+## D507 — A move of a controller is a jump of the inflow (Claude, Duet; T855)
+
+Controllers of the dynamic flowsheet act once per step. When one moved an input, the flowsheet is solved again at the start of the step, and only the smooth part of the inflow of the last step is carried on as a slope. This doubles the solutions of a run with controllers (a second or two more for 150 steps of a small flowsheet) and keeps the material balance. The other way, one implicit system with the controllers inside, is the dynamic plant of D505.
+
+## D611 — Worked examples that disagree with themselves (Claude, Duet; T734 to T769)
+
+When a published example prints a number that its own data do not give (coarse integration, a misprint), the test holds the engine to the exact value, checked by a separate integration or fit, and to the printed value within its error. The docstring and `docs/VALIDATION.md` name the difference. The tolerance is never widened without that second, exact check.
+
+## D612 — Pressure on the wrong side warns, it does not stop (Claude, Duet; T809 to T811)
+
+A pump or a compressor with an outlet below its inlet, and a valve with an outlet above it, still solve and close their balances, but now carry the warning `pressure_wrong_way`. An error would stop flowsheets that were saved with such a value. The expander, the polytropic and the multistage compressor keep the error that they always had.
+
+## D613 — A new pipe is steel, a saved one stays as it was (Claude, Duet; T1262)
+
+Without a roughness, the pipe unit, the liquid and the pressure network, the pump's line and the pipe transients take a smooth wall; the line tool, the economic diameter and the header unit take commercial steel (0.046 mm), and the relief lines 0.045 mm. Changing one of these defaults would change the results of saved files, so the engine keeps them. Instead every result now says which roughness was used, and the app writes 0.046 mm into a pipe or header when it is placed. An empty field therefore only comes from an older file or from a user who cleared it. Changing the default for those files stays the owner's decision.
+
+## D560 — Component tables and cyclic beds (Claude, Duet; T450 to T455)
+
+- A unit described as data can now ask for one number per component (`by_component` in the engine, `perComponent` on the screen); the values are in the options as `{component: SI number}`. A component without a value is an error unless the description has a usual value.
+- Staged membranes are not a unit of their own. The flowsheet already solves recycles, so a stage is one membrane unit and the example shows the plant. A cascade unit would hide compressors and their power.
+- Adsorption beds are solved as a cyclic steady state: the adsorption step is integrated, regeneration is an equilibrium with a heat balance. A full simulation of every step would need tens of cycles inside each pass of a recycle, too slow in the browser.
+- The calculators of `calc/` can be used in cases of the Validation Center by their name.
+
+## D561 — Sizes of mixed solids (Claude, Duet; T914, T923)
+
+Two streams with different size tables were mixed as step curves: a class counted as if all of it had the size of its upper limit. The solids units read the same tables as lines in the logarithm of the size. A mixed stream therefore looked coarser to the next unit than its parts (3.8 % instead of 9.1 % below 2 µm in the test). Mixing now reads the curves as the units do; streams with equal tables, and solids of one single size, give the same result as before.
+
+A mixer whose solids and liquid already have one temperature could fail with "f(a) and f(b) must have different signs", because both ends of the search were zero but for rounding. The end with the smaller error is now taken; the check of the energy balance behind it is unchanged.
+
+## D590 — Columns warn where the liquid would split (Claude, Duet; T395)
+
+Every column unit calculates one liquid on a stage. With an activity model that can split (NRTL, UNIQUAC, UNIFAC, Margules, Van Laar, regular solution) the liquid of every stage is now tested with Michelsen's tangent plane criterion after the column has converged, and `column_two_liquids` names the stages. It is a warning and not an error: saved files keep their results, and a split near the condenser often leaves the rest of the column usable. A three-phase column is a task of its own (T1290).
+
+## D591 — Published columns with an unknown number of ideal stages (Claude, Duet; T526, T527)
+
+Field tests give trays, not stages. The cases take one ideal stage for three trays of an oil absorber and one for each tray of a large light-hydrocarbon splitter, and say so. The stage number is not adjusted until the products agree; what depends on it is marked as a known gap with its cause.
+
+## D660 — Liquid enthalpy from liquid data (Claude, Duet; T1260)
+
+With activity coefficients, the enthalpy of a liquid followed from the vapour pressure and an ideal gas (Gibbs–Helmholtz). That is consistent, but it puts the non-ideality of the vapour into the heat capacity of the liquid: 9 % too little heat for water between 300 and 400 K. The liquid now takes its measured heat capacity, and one heat of vaporization, at the normal boiling point. The price is a small difference between fugacities and enthalpies, 0.2 % of the heat of vaporization of water at 25 °C and 4 % at 150 °C; the fugacities alone decide which phase is stable.
+
+- Where the heat of vaporization and the vapour pressure differ by more than 10 %, the vapour pressure decides, as before. This keeps carboxylic acids as single molecules in the vapour, which the heats of reaction rely on.
+- Henry solutes, and components without a usable heat capacity of the liquid, keep the older equation.
+- Heats of liquids in saved files change with IDEAL, NRTL, Wilson, UNIQUAC, UNIFAC, Margules, van Laar, regular solutions, Flory–Huggins and own K-values: water about +10 %, organic liquids +2 to +15 %, heats of vaporization at 1 atm −1 to −6 %. The files stay readable. An option for the older values would keep a known error alive.
+- Cubic equations stay as they are. A correction would break the relation between their enthalpies and fugacities, on which compressors and flashes under pressure rest. The app names the error where a stream is liquid water and points to the enthalpy of the ideal package.
+
+## D661 — Phase of a multiparameter equation (Claude, Duet; T1261)
+
+`thermo` names a single phase from derivatives of the pressure. Cold water hardly expands, and that test calls it a gas. GERG-2008 now names the phase from the reduced density, and calls everything above the reducing temperature a gas, as the engine already does for single phases. A gas root counts only if the pressure rises with density all the way from zero.
+
+## D680 — Gas treating with the published engineering models (Claude, Duet; T352 to T354, T356, T357)
+
+- Amines use Kent and Eisenberg's model, sour water the SWEQ model of the EPA. Both take apparent equilibrium constants instead of activity coefficients. Newer models (electrolyte NRTL, Pitzer) are better, but need tables of parameters that could not be opened; the answers say how far the simple ones are off.
+- The constant of MDEA was fitted here to five measured pressures, in the form Kent and Eisenberg used. The true dissociation constant (Posey) was tried first and gave loadings up to 25 % low.
+- TEG uses its own two-component Peng–Robinson equation inside the tool, because the published interaction parameter belongs to the constants of that paper, not to those of our data base.
+- Solids are found from equal fugacities with the property method of the flowsheet. Dry ice needs an equation of state; other solids work with the common activity models too. A result with solids stays on the Analysis page for now (T1280).
+
+## D681 — Heats of salt solutions from the same model as their solubility (Claude, Duet; T346, T348 to T350)
+
+- The heat of crystallisation, dilution and reaction is the temperature derivative of the Gibbs energy of the Pitzer model, not a table of heats. Heat and solubility then belong to one Gibbs energy; the price is a heat of solution of KCl 6 % above the measured one.
+- Electrolyte NRTL keeps the published numbers of Chen and Evans for NaCl and KCl and gets our own fits to Hamer and Wu for 15 more. Tables with fitted parameters of others could not be opened; a fit to open measurements can be repeated with the tool.
+- The brine unit of the flowsheet stays as it is: its duties are T347. It can take `calc/electrolyte_flash.py`.
+
+## D640 — An extrapolated stream may not stop a run (Claude, Duet; T518)
+
+Wegstein's and Broyden's methods extrapolate the component flows, the enthalpy flow and the pressure of a tear stream. The result need not exist, or a unit can refuse it, although nothing is wrong with the flowsheet. The run then goes back to what the units gave in the last pass, forgets the points of the extrapolation and goes on with a plain step. Only a stream that the plant itself produced can end a run. The temperature of an extrapolated stream is first sought near the last one (secant method, a few P–T flashes), which halves the flash work of large loops; the general P–H flash follows where that fails.
+
+## D641 — Wegstein first, then Broyden (Claude, Duet; T518)
+
+Wegstein looks at each variable alone. It is the quickest method for one loop and slow where loops feed each other (96 passes for five coupled loops, Broyden 37). A loop that is still open after 25 iterations goes on with Broyden, but only if its changes are getting smaller: in a loop without a way out for a component Broyden would jump to an end that does not exist, and the diagnosis "component builds up" would be lost. Every example converges in fewer than 25 iterations with Wegstein, so their results come about as before.
+
+## D642 — Two loops without an answer say so (Claude, Duet; T518, T960)
+
+- A tear stream that returns at a pressure lower by the same amount in every pass has no steady state. The error `recycle_pressure_falls` names the stream; before, only the unit that got no pressure in the end was named.
+- Newton's method accepted a loop from which nothing can leave: from a Jacobian that was singular but for round-off it stepped to a recycle so large that the feed was within the tolerance. Pivots below 1e-8 of a difference Jacobian now count as zero.
+
+## D643 — Several steady states (Claude, Duet; T517)
+
+- An adiabatic or cooled stirred tank with one reaction is searched for all its steady states; inside a recycle this happens once, after the loop has converged, and changes no result. If there are more, the unit warns with their temperatures. The run keeps showing the cold one, as before; the option `steady_state: "hot"` chooses the burning one. A feed that lights by itself, which the solver could not solve, is now found by the same search.
+- For loops the simultaneous solution has a search from other temperatures of the tear streams. It is an option because it costs several solutions.
+
+## D644 — The optimiser says what is missing (Claude, Duet; T520)
+
+When no point meets the constraints, the message names each limit that the closest point breaks and by how much. When the direct search is still moving at its end, a method with slopes (SLSQP) goes on from there; problems that had come to rest take the same steps as before.
+
+## D662 — One place for transport properties (Claude, Duet; T374 to T376)
+
+`adapters/transport.py` wraps the mixture models of `thermo` in the correlations package, so streams, exchangers, lines, columns and relief tools read the same values and none needs a change of its own. Pressure acts on gases through the density of Peng and Robinson's equation, whatever the property method, and on liquid volumes from 10 bar on; below, liquid volumes of saved files stay as they were. Viscosities, conductivities and what follows from them (film coefficients, pressure drops) change slightly in saved files, by the amounts in `docs/VALIDATION.md`. In the kept files of two plants under pressure the density of liquids moved by up to 0.7 % and the viscosity of gases by up to 15 %; flows, temperatures and duties stayed the same (`TRANSPORT` in `test_saved_files.py`).
+
+Water keeps its low-pressure viscosity under pressure because Lucas' equation, made for ordinary liquids, moves it the wrong way. The surface tension of water with alcohols, acids and ketones uses Tamura's equation; two open papers print it, and the ethanol data confirm its constant and its units.
+
+## D663 — Audit of constants and heat capacities (Claude, Duet; T372, T373)
+
+`thermo` takes the first value of a fixed list of tables. An audit of the 1,347 components of the index looked for values that cannot be right: a liquid with less heat capacity than its gas, Pc·Vc/(R·Tc) far from 0.27, a critical temperature below 1.2 times the boiling point, a vapour pressure from Peng and Robinson's equation that is not near 1 atm at the boiling point. A correction was made only where another table or measured vapour pressures give the value; the rest is T1273.
+
+Liquids without both carbon and hydrogen take Rowlinson and Poling's estimate instead of Dadgostar and Shaw's, which was made for organic liquids: against data of 33 such liquids the median error falls from 57 % to 2 %. If the value measured at 298.15 K is more than 25 % away it is used as a constant. Corrected constants enter `thermo` where it looks them up (`adapters/correlations.py`), so every property follows. Results of saved files with these components change.
+
+## D592 — Which of two dense phases is the gas (Claude, Duet; T521, T1293)
+
+Above the critical pressure `thermo` can call both phases of a flash liquids. The outlets of a drum are "vapour" and "liquid", so one of them must be chosen. A phase above its pseudo-critical temperature (Kay's rule) is a gas; the engine already uses this rule for a single supercritical phase. If one of the two phases meets it, that phase is the vapour outlet: dense CO₂ over water at 50 °C leaves at the top, as in an absorber or a separator. If none does (liquid CO₂ over water at 25 °C), both liquids leave through the liquid outlet with the composition of the feed and a warning points to the decanter. Results where one phase was missing change; all others stay.
+
+## D593 — A drum says when its liquid would split (Claude, Duet; T523, T1294)
+
+The flash drum calculates one liquid. With activity models that can split, the liquid is now tested like that of the columns (D590), and `flash_one_liquid` says that the temperature and the vapour can be wrong. It is a warning, so files keep their results. The Validation Center compares boiling points of two liquids with a small search of its own (`"liquids": 2` in a bubble case): both liquids boil at one temperature, so the liquid is split, the water-rich part is boiled alone, and the split is repeated at that temperature.

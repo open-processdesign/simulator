@@ -673,6 +673,18 @@ function KineticsEditor({ unit }: { unit: Unit }) {
           <option value="liquid">{t("flowsheet.phase_liquid")}</option>
         </select>
       </label>
+      {unit.type === "cstr" && unit.specs?.duty && <>
+        <label className="flex items-center justify-between gap-2 text-sm text-muted">
+          {t("flowsheet.steady_state")}
+          <select value={(unit.options?.steady_state as string | undefined) ?? "cold"}
+            onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { steady_state: e.target.value === "hot" ? "hot" : undefined } })}
+            className="h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text">
+            <option value="cold">{t("flowsheet.steady_cold")}</option>
+            <option value="hot">{t("flowsheet.steady_hot")}</option>
+          </select>
+        </label>
+        <p className="text-xs text-muted">{t("flowsheet.steady_hint")}</p>
+      </>}
       {reactions.some((r) => r.per === "catalyst_mass") && (
         <QuantityField label={t("flowsheet.specs.catalyst_mass")} name="catalyst_mass" value={unit.specs?.catalyst_mass?.value}
           onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name: "catalyst_mass", quantity: value === null ? null : { value, unit: "kg" } })} />

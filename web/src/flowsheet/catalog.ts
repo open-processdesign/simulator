@@ -2,6 +2,8 @@
  * Unit catalogue for the canvas. Ports and spec groups follow the reference engine's
  * conventions (DECISIONS.md D013); the engine remains the judge of what is complete.
  */
+import { MODEL_SPEC_UNITS, MODEL_UNITS } from "./models";
+
 export type Category = "io" | "mixing" | "separation" | "heat" | "pressure" | "reaction";
 
 /** Spec group: the user gives exactly one of `options` (or none if `optional`). */
@@ -55,7 +57,7 @@ export const UNITS: UnitDef[] = [
     outlets: ["light_liquid", "heavy_liquid"], groups: CONTACT_COLUMN_GROUPS, available: true },
   { type: "heater", category: "heat", prefix: "H", inlets: ["in"], outlets: ["out"], groups: [THERMAL, PRESSURE_OPTIONAL], available: true },
   { type: "air_cooler", category: "heat", prefix: "AC", inlets: ["in"], outlets: ["out"],
-    groups: [{ key: "thermal", options: ["temperature", "duty"] }, PRESSURE_OPTIONAL], available: true },
+    groups: [{ key: "thermal", options: ["temperature", "duty", "bundle_width"] }, PRESSURE_OPTIONAL], available: true },
   { type: "valve", category: "pressure", prefix: "V", inlets: ["in"], outlets: ["out"], groups: [PRESSURE_REQUIRED], available: true },
   { type: "heat_exchanger", category: "heat", prefix: "E", inlets: ["hot_in", "cold_in"], outlets: ["hot_out", "cold_out"],
     groups: [
@@ -105,6 +107,7 @@ export const UNITS: UnitDef[] = [
       { key: "distillate_rate", options: ["distillate_rate"] },
       { key: "column_pressure", options: ["pressure"], optional: true },
     ], available: true },
+  ...MODEL_UNITS,
 ];
 
 export const CATEGORIES: Category[] = ["io", "mixing", "separation", "heat", "pressure", "reaction"];
@@ -161,6 +164,7 @@ export const SPEC_UNITS: Record<string, string> = {
   process_coefficient: "W/m2/K",
   face_velocity: "m/s",
   tube_length: "m",
+  bundle_width: "m",
   fan_efficiency: "1",
   rows: "1",
   passes: "1",
@@ -169,5 +173,5 @@ export const SPEC_UNITS: Record<string, string> = {
 };
 
 export function specUnit(name: string): string {
-  return SPEC_UNITS[name] ?? (name.startsWith("split_") ? "1" : "");
+  return SPEC_UNITS[name] ?? MODEL_SPEC_UNITS[name] ?? (name.startsWith("split_") ? "1" : "");
 }

@@ -136,43 +136,84 @@ def _air_settings(request):
     return air_in, h_process, velocity, length, efficiency, rows, passes
 
 
-def _rate_air_cooler(unit, curve, request):
+def _bundle_state(curve, settings, air_out):
+    """Coefficients, air flow and areas of a bundle whose air leaves at `air_out`."""
     from ht import Ft_aircooler
+
+    air_in, h_process, velocity, _, _, rows, passes = settings
+    heat, qs, t_hot = curve
+    d_out = _TUBE["tube_diameter"]
+    wall = d_out * math.log(d_out / (d_out - 2 * _TUBE["tube_thickness"])) / (2 * _K_WALL)
+    h, ratio, drop = _air_side(rows, passes, velocity, 0.5 * (air_in + air_out))
+    u = 1 / (1 / h + wall + 1 / h_process)
+    mass = heat / (_AIR_CP * (air_out - air_in))
+    face = mass / (_STANDARD_DENSITY * velocity)
+    ua, _, _ = _zone_ua(qs, t_hot, [air_in + (air_out - air_in) * k / _ZONES for k in range(_ZONES + 1)])
+    f = float(Ft_aircooler(Thi=t_hot[-1], Tho=t_hot[0], Tci=air_in, Tco=air_out, Ntp=passes, rows=rows)) \
+        if math.isfinite(ua) else 0.0
+    f = min(f, 1.0)
+    needed = ua / f / u if f > 0.05 else math.inf  # bare area from the heat transfer equation
+    return {"h": h, "drop": drop, "u": u, "mass": mass, "face": face, "f": f, "mtd": heat / ua,
+            "needed": needed, "area": ratio * face}
+
+
+def _excess(s):  # from +1 (much area) to −1 (no driving force)
+    return 1.0 if s["needed"] == 0 else -1.0 if math.isinf(s["needed"]) else \
+        (s["area"] - s["needed"]) / (s["area"] + s["needed"])
+
+
+def _rate_air_cooler(unit, curve, request):
     from scipy.optimize import brentq
 
-    air_in, h_process, velocity, length, efficiency, rows, passes = _air_settings(request)
-    heat, qs, t_hot = curve
+    settings = _air_settings(request)
+    air_in = settings[0]
+    heat, _, t_hot = curve
     if not heat > 0:
         raise DiagramError("air_cooler_duty", unit=unit)
     if min(t_hot) <= air_in:
         raise DiagramError("air_cooler_air", unit=unit, outlet=round(min(t_hot), 1), air=round(air_in, 1))
-    d_out = _TUBE["tube_diameter"]
-    wall = d_out * math.log(d_out / (d_out - 2 * _TUBE["tube_thickness"])) / (2 * _K_WALL)
 
-    def state(air_out: float) -> dict[str, float]:
-        h, ratio, drop = _air_side(rows, passes, velocity, 0.5 * (air_in + air_out))
-        u = 1 / (1 / h + wall + 1 / h_process)
-        mass = heat / (_AIR_CP * (air_out - air_in))
-        face = mass / (_STANDARD_DENSITY * velocity)
-        ua, _, _ = _zone_ua(qs, t_hot, [air_in + (air_out - air_in) * k / _ZONES for k in range(_ZONES + 1)])
-        f = float(Ft_aircooler(Thi=t_hot[-1], Tho=t_hot[0], Tci=air_in, Tco=air_out, Ntp=passes, rows=rows)) \
-            if math.isfinite(ua) else 0.0
-        f = min(f, 1.0)
-        needed = ua / f / u if f > 0.05 else math.inf  # bare area from the heat transfer equation
-        return {"h": h, "drop": drop, "u": u, "mass": mass, "face": face, "f": f, "mtd": heat / ua,
-                "needed": needed, "area": ratio * face}
-
-    def excess(air_out: float) -> float:  # falls from +1 (much air) to −1 (no driving force)
-        s = state(air_out)
-        return 1.0 if s["needed"] == 0 else -1.0 if math.isinf(s["needed"]) else \
-            (s["area"] - s["needed"]) / (s["area"] + s["needed"])
+    def excess(air_out: float) -> float:
+        return _excess(_bundle_state(curve, settings, air_out))
 
     low, high = air_in + 1e-3, t_hot[-1] - 1e-6
     air_out = float(brentq(excess, low, high, xtol=1e-7)) if excess(low) > 0 > excess(high) else math.nan
     if not math.isfinite(air_out) or abs(excess(air_out)) > 1e-4:
         raise DiagramError("air_cooler_no_solution", unit=unit)
-    s = state(air_out)
-    width = s["face"] / length
+    s = _bundle_state(curve, settings, air_out)
+    return _bundle_result(unit, heat, s, air_out, s["face"] / settings[3], settings)
+
+
+def _rate_bundle(unit, curve, most, width, request):
+    """What a bundle of `width` removes: `curve(heat)` gives the process side, `most` is the heat down to the air temperature."""
+    from scipy.optimize import brentq
+
+    settings = _air_settings(request)
+    air_in, _, velocity, length, *_ = settings
+    capacity = width * length * _STANDARD_DENSITY * velocity * _AIR_CP
+
+    def state(heat: float):
+        return _bundle_state(curve(heat), settings, air_in + heat / capacity)
+
+    def excess(heat: float) -> float:
+        process = curve(heat)
+        if process[2][0] <= air_in or air_in + heat / capacity >= process[2][-1]:
+            return -1.0
+        return _excess(_bundle_state(process, settings, air_in + heat / capacity))
+
+    low, high = most * 1e-6, most * (1 - 1e-9)
+    if not excess(low) > 0 > excess(high):
+        raise DiagramError("air_cooler_no_solution", unit=unit)
+    heat = float(brentq(excess, low, high, xtol=most * 1e-10, rtol=1e-12))
+    s = state(heat)
+    if abs(_excess(s)) > 1e-4:
+        raise DiagramError("air_cooler_no_solution", unit=unit)
+    return _bundle_result(unit, heat, s, air_in + heat / capacity, width, settings)
+
+
+def _bundle_result(unit, heat, s, air_out, width, settings):
+    air_in, _, _, length, efficiency, rows, _ = settings
+    d_out = _TUBE["tube_diameter"]
     tubes = rows * math.ceil(width / _TUBE["pitch_normal"] - 1e-9)
     volume = s["mass"] * _R * air_in / (_ATM * _AIR_MW)
     issues = []

@@ -107,6 +107,8 @@ from . import activity_estimates, classic_activity, correlations, cubic_kij, for
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash, HelmholtzPhase
+from .checked_flash import CheckedFlash
+from .phase_split import SplitFlash, split_pairs
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .gibbs import equilibrium_flows
 from .group_models import groups
@@ -269,6 +271,7 @@ class _Thermo:
         self.k_curves: list[k_models.KCurve | None] = []
         self._last_T = 300.0  # of the last P–H flash, see _flash_energy
         self._boiling: dict[float, tuple[float, tuple[float, float], tuple[float, float]] | None] = {}  # see _flash_pure
+        self.two_liquids: list[_State] = []  # streams seen by `stream_properties` whose liquid is two liquids
         self.in_loop = False  # set while a recycle loop iterates (see ReferenceAdapter._converge)
         self._fs = fs
         self._pure: dict[int, _Thermo] = {}
@@ -352,6 +355,7 @@ class _Thermo:
 
         if self.package in ("NRTL", "WILSON", "UNIQUAC", *classic_activity.BINARY):
             self._report_estimates(fs)
+        activity = isinstance(liquid, GibbsExcessLiquid) and self.package != "IDEAL"
         if self.package not in ("KVALUE", "GRAYSON") and fs.thermo.enthalpy not in (None, self.package):
             gas, liquid = self._split(fs.thermo.enthalpy, k_models.of_phase(gas), k_models.of_phase(liquid),
                                       self.package in EOS_PACKAGES)
@@ -361,8 +365,23 @@ class _Thermo:
             self.flasher = FlashPureVLS(self.constants, self.props, gas=gas,
                                         liquids=[liquid], solids=[])
         else:
-            flasher = BubbleDewFlash if self._searched else FlashVL
+            flasher = CheckedFlash if activity else BubbleDewFlash if self._searched else FlashVL
             self.flasher = flasher(self.constants, self.props, liquid=liquid, gas=gas)
+            # GERG-2008 is fitted to gases: at high pressure its dense side can have a second root without meaning.
+            if self.package not in ("IDEAL", "KVALUE", "GRAYSON", "GERG2008"):
+                self._look_for_two_liquids()
+
+    def _look_for_two_liquids(self) -> None:
+        """Streams that hold components whose liquids do not mix get the search for both liquids (T514)."""
+        usual = self.flasher
+        self.flasher = SplitFlash(self.constants, self.props, liquid=usual.liquid, gas=usual.gas)
+        self.flasher.usual, self.flasher.skip = usual, self._henry
+
+    def one_liquid(self) -> "_Thermo":
+        """The same without that search, for curves and fits that are defined with one liquid."""
+        if isinstance(self.flasher, SplitFlash):
+            self.flasher = self.flasher.usual
+        return self
 
     def _split(self, package: str, gas: Any, liquid: Any, one_equation: bool = False) -> tuple[Any, Any]:
         """Phases with the fugacities `gas` and `liquid` and the enthalpy, entropy and volume of `package`."""
@@ -569,7 +588,13 @@ class _Thermo:
                                       groups=", ".join(f"{a}–{b}" for a, b in unknown[:5]) + (", …" if len(unknown) > 5 else "")))
         return psrk.Psrk(self.cas, self.constants.Tcs, self.constants.Pcs, psrk.constants_of(self.constants, self.props))
 
-    def entropy(self, zs: list[float], T: float, P: float) -> float:
+    def entropy(self, zs: list[float], T: float, P: float, gas: bool = False) -> float:
+        """`gas`: the stream is known to be a vapour. A flash at the temperature of a saturated vapour can condense
+        some of it when the composition has moved by as little as a rounding error."""
+        nonzero = [k for k, z in enumerate(zs) if z > 0]
+        phase = getattr(self.flasher, "gas", None)
+        if gas and phase is not None and len(nonzero) > 1 and not (any(self._henry) and all(self._henry[k] for k in nonzero)):
+            return float(phase.to(T=T, P=P, zs=list(zs)).S())
         return self.flash_raw(zs, T=T, P=P).S()
 
     def flash_raw(self, zs: list[float], **spec: float) -> Any:
@@ -594,7 +619,8 @@ class _Thermo:
                 zs = [max(z, 1e-12) for z in zs]
                 total = sum(zs)
                 zs = [z / total for z in zs]
-        if self._searched and set(spec) in ({"P", "H"}, {"P", "S"}):
+        both_liquids = len(zs) > 1 and isinstance(self.flasher, SplitFlash) and self.flasher.concerns(zs)
+        if self._searched and not both_liquids and set(spec) in ({"P", "H"}, {"P", "S"}):
             name = "H" if "H" in spec else "S"
             return (self._flash_pure if len(zs) == 1 else self._flash_energy)(zs, spec["P"], name, float(spec[name]))
         kwargs = dict(spec) if len(zs) == 1 else dict(spec, zs=zs)
@@ -610,7 +636,7 @@ class _Thermo:
                 return self._flash_PVF_bisect(zs, spec["P"], spec["VF"])
             if set(spec) == {"P", "VF"} and spec["VF"] in (0.0, 1.0) and len(zs) > 1:
                 return self._flash_PVF_edge(zs, spec["P"], spec["VF"])
-            if set(spec) == {"T", "VF"} and len(zs) > 1 and self._searched and spec["VF"] in (0.0, 1.0) and isinstance(self.flasher.gas, HelmholtzPhase):
+            if set(spec) == {"T", "VF"} and len(zs) > 1 and self._searched and spec["VF"] in (0.0, 1.0) and not both_liquids and isinstance(self.flasher.gas, HelmholtzPhase):
                 return pressure_search.saturation(self.flasher, zs, spec["T"], float(spec["VF"]))
             if set(spec) == {"T", "VF"} and len(zs) > 1:
                 return pressure_search.at_temperature(self.flash_raw, zs, spec["T"], spec["VF"])
@@ -799,6 +825,11 @@ class _Thermo:
     def multiphase_flash(self, zs: list[float], T: float, P: float) -> Any:
         if sum(z > 0 for z in zs) == 1:
             return self.flash_raw(zs, T=T, P=P)
+        if isinstance(self.flasher, SplitFlash) and self.flasher.concerns(zs):
+            both = self.flasher.flash(T=T, P=P, zs=zs)
+            if both.liquids:
+                both.liquid0 = both.liquids[0]
+            return both
         if self._vln is None:
             liquid = self.flasher.liquid
             self._vln = FlashVLN(self.constants, self.props, gas=self.flasher.gas,
@@ -1204,6 +1235,7 @@ class ReferenceAdapter:
         if recycle_method not in RECYCLE_METHODS:
             raise ValueError(f"recycle_method must be one of {', '.join(RECYCLE_METHODS)}")
         self.recycle_method = recycle_method
+        self.solid_start: dict[str, Any] = {}  # by tear stream; a document can hold solids for feeds only
         self.own_units = own_units or {}  # unit id -> function of the user (own_units.py)
         self.max_iterations = max_iterations
         self.tolerance = tolerance  # relative, on tear-stream component flows and pressure
@@ -1224,8 +1256,13 @@ class ReferenceAdapter:
         if fs is None:
             return issues
         if fs.thermo.package == "PITZER":
-            from .brine import calculate
-            return issues or calculate(fs, *_connections(fs), self.own_units)[1]
+            from .brine import check
+            if fs.study is not None:
+                try:
+                    StudyRunner(doc, fs.study)
+                except StudyError as exc:
+                    issues.append(_error("invalid_study", "thermo", None, detail=str(exc)))
+            return issues or check(fs, *_connections(fs), self.own_units)
         if fs.study is not None:
             try:
                 StudyRunner(doc, fs.study)
@@ -1314,7 +1351,9 @@ class ReferenceAdapter:
         for u in units:
             if u.id in self.own_units:
                 continue
-            if u.type not in UNIT_TYPES:
+            if u.type in {"evaporator", "crystallizer"}:
+                issues.append(_error("brine_method", "unit", u.id, target=u.id))
+            elif u.type not in UNIT_TYPES:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine=self.name))
             elif petroleum and u.type not in {"feed", "product", "mixer", "splitter", "flash", "heater", "valve"}:
@@ -1328,7 +1367,7 @@ class ReferenceAdapter:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine="IAPWS-IF97"))
             elif (u.type in _MULTIPHASE_PORTS or u.type == "liquid_liquid_extractor") and (
-                fs.thermo.package not in _MULTIPHASE_PACKAGES
+                fs.thermo.package not in (_MULTIPHASE_PACKAGES | EOS_PACKAGES if u.type in _MULTIPHASE_PORTS else _MULTIPHASE_PACKAGES)
             ):
                 issues.append(_error("multiphase_package", "unit", u.id, target=u.id))
         return issues
@@ -1336,15 +1375,6 @@ class ReferenceAdapter:
     # ------------------------------------------------------------------ simulation
 
     def simulate(self, doc: OPDDocument) -> SimulationResult:
-        if isinstance(doc.get("thermo"), dict) and doc["thermo"].get("package") == "PITZER":
-            from .brine import calculate
-            fs, issues = self._parse(doc)
-            if fs is None or issues:
-                return self._result(doc, False, issues)
-            results, issues = calculate(fs, *_connections(fs), self.own_units)
-            if issues:
-                return self._result(doc, False, issues)
-            return self._result({**copy.deepcopy(doc), "results": results}, True, [])
         if doc.get("study") is None:
             return self._simulate(doc)
         issues = self.validate(doc)
@@ -1365,6 +1395,10 @@ class ReferenceAdapter:
         if any(i.severity is Severity.ERROR for i in issues):
             return self._result(doc, False, issues)
         fs = load(doc)
+        if fs.thermo.package == "PITZER":
+            from .brine import calculate
+            results, found = calculate(fs, *_connections(fs))
+            return self._result({**copy.deepcopy(doc), "results": results} if results else doc, bool(results), issues + found)
         # Not in `validate`: a flowsheet that is still empty is not wrong until somebody runs it.
         if not fs.components or not fs.units:
             empty = [("no_components", "component")] * (not fs.components) + [("no_units", "unit")] * (not fs.units)
@@ -1388,6 +1422,8 @@ class ReferenceAdapter:
             return self._result(doc, False, issues + [exc.issue])
         edges = [Edge(st.id, st.from_.unit, st.to.unit) for st in fs.streams]
         blocks = solve_plan([u.id for u in fs.units], edges)
+        if live:  # start values for the solids of the loops
+            solids.update(copy.deepcopy(self.solid_start))
         states: dict[str, _State] = {}
         unit_results: dict[str, dict[str, dict[str, Any]]] = {}
         profiles: dict[str, dict[str, Any]] = {}
@@ -1398,46 +1434,10 @@ class ReferenceAdapter:
             u = fs.unit(uid)
             assert u is not None
             inlets = {port: states[sid] for port, sid in ins.get(uid, {}).items()}
-            method, mine = own.get(uid, (fs, th))
+            parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
             try:
-                if mine is not th:
-                    mine.in_loop = th.in_loop
-                    outside, inlets = inlets, {port: _in_method(st, th, mine) for port, st in inlets.items()}
-                if uid in self.own_units:
-                    outlets, results = own_units.solve(self.own_units[uid], u, inlets, outs.get(uid, {}), mine)
-                elif unit_models.handles_solids(u.type):
-                    parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
-                    outlets, results = unit_models.solve(u, inlets, outs.get(uid, {}), mine, method, parts)
-                else:
-                    outlets, results = _SOLVERS[u.type](u, inlets, outs.get(uid, {}), mine, method)
-                if live:
-                    if unit_models.handles_solids(u.type):
-                        carried = results.pop(unit_models.SOLIDS, {})
-                    elif u.type == "feed":
-                        carried = {port: solids[sid] for port, sid in outs.get(uid, {}).items() if sid in solids}
-                    else:
-                        incoming = [solids[sid] for sid in ins.get(uid, {}).values() if solids.get(sid)]
-                        carried = slurry.carry(u, incoming, outs.get(uid, {}), uid in self.own_units) if incoming else {}
-                    for port, sid in outs.get(uid, {}).items():
-                        solids.pop(sid, None)
-                        if carried.get(port):
-                            solids[sid] = carried[port]
-                if solids and u.type in {"mixer", "heater", "valve", "pump"}:
-                    parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
-                    if any(parts.values()):
-                        outlets["out"] = _slurry_energy(u, inlets, parts, outlets["out"], results, mine)
-                if uid not in self.own_units and u.type in _DRIVER_UNITS and "shaft_design_factor" in u.specs:
-                    if outlets["out"].P < inlets["in"].P:
-                        raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
-                                                 spec="pressure", min=inlets["in"].P, max=None))
-                    _add_driver_rating(u, results)
-                if mine is not th:
-                    inside, outlets = outlets, {port: _in_method(st, mine, th) for port, st in outlets.items()}
-                    results[METHOD_CHANGE] = _q(_enthalpy_shift(inside, outlets) - _enthalpy_shift(inlets, outside), "W")
-                    moved = [outs[uid][port] for port, st in outlets.items() if st.zs and abs(st.VF - inside[port].VF) > 0.01]
-                    if moved:
-                        results.setdefault(_WARNINGS, []).append(_issue(
-                            Severity.WARNING, "method_phase_change", "unit", u.id, target=u.id, streams=", ".join(moved)))
+                outlets, results, carried = calculate_unit(
+                    u, inlets, outs.get(uid, {}), fs, th, own.get(uid), self.own_units.get(uid), parts, live, solids if u.type == "feed" else {})
             except (_InputError, slurry.SolidsError) as exc:
                 return exc.issue
             except EquilibriumError as exc:  # e.g. a component without formation data in a reactor
@@ -1445,6 +1445,11 @@ class ReferenceAdapter:
             except Exception as exc:  # thermo did not converge or rejected the input
                 return _error("calculation_failed", "unit", u.id, target=u.id,
                               detail=f"{type(exc).__name__}: {exc}")
+            if live:
+                for port, sid in outs.get(uid, {}).items():
+                    solids.pop(sid, None)
+                    if carried.get(port):
+                        solids[sid] = carried[port]
             for port, state in outlets.items():
                 states[outs[uid][port]] = state
             unit_results.pop(uid, None)
@@ -1506,15 +1511,20 @@ class ReferenceAdapter:
                                  detail="The slurry balance is outside the finite numeric range."))
             return self._result(doc, False, issues)
         issues += _balance_issues(balance)
+        streams = {sid: {**_state_out(st, th.ids), **stream_properties(th, st), **({"solids": solids[sid]} if sid in solids else {})}
+                   for sid, st in states.items()}
+        # Drums say it themselves, and a decanter is there for it.
+        apart = {s.id for s in fs.streams for end in (s.from_, s.to) if fs.unit(end.unit).type in {"flash", *_MULTIPHASE_PORTS}}
+        both = [sid for sid, st in states.items() if sid not in apart and any(st is seen for seen in th.two_liquids)]
+        if both:
+            issues.append(_issue(Severity.INFO, "two_liquid_phases", "stream", both[0], target=both[0], streams=", ".join(both[:5]) + (", …" if len(both) > 5 else "")))
         out = copy.deepcopy(doc)
         out["results"] = {
             "engine": self.name,
             "engine_version": self.version(),
             "converged": True,
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "streams": {sid: {**_state_out(st, th.ids), **stream_properties(th, st),
-                              **({"solids": solids[sid]} if sid in solids else {})}
-                        for sid, st in states.items()},
+            "streams": streams,
             "units": unit_results,
             "balance": balance,
             **({"profiles": profiles} if profiles else {}),
@@ -1635,7 +1645,8 @@ def _state_out(st: _State, ids: list[str]) -> dict[str, Any]:
 
 def _stream_phases(th: "_Thermo", st: _State) -> Any:
     """Phases of a solved stream. T and P do not fix a pure or azeotropic stream on its
-    saturation curve, so the flash is accepted only if it returns the stream's enthalpy."""
+    saturation curve, so the flash is accepted only if it returns the stream's enthalpy. While all
+    streams are solved together H and T are separate unknowns, and between two steps T and P decide."""
     specs: list[dict[str, float]] = [{"T": st.T, "P": st.P}, {"P": st.P, "VF": st.VF or 0.0},
                                      {"P": st.P, "H": st.H}]  # type: ignore[dict-item]
     for spec in specs:
@@ -1645,6 +1656,11 @@ def _stream_phases(th: "_Thermo", st: _State) -> Any:
                 return res
         except Exception:  # noqa: BLE001 — try the next specification
             continue
+    if getattr(st, "unsettled", False):
+        try:
+            return th.flash_raw(st.zs, T=st.T, P=st.P)  # type: ignore[arg-type]
+        except Exception:  # noqa: BLE001 — no phases at this point
+            return None
     return None
 
 
@@ -1681,12 +1697,15 @@ def stream_properties(th: "_Thermo", st: _State) -> dict[str, Any]:
         res = _stream_phases(th, st)
         if res is not None:
             vf = _vapor_fraction(res)
+            two_liquids = len(getattr(res, "liquids", None) or []) > 1
+            if two_liquids:
+                th.two_liquids.append(st)
             # A saturated product re-flashes to a trace of the other phase; keep it single-phase.
             if st.VF in (0.0, 1.0) and abs(vf - st.VF) < 1e-4:
                 vf = st.VF
             dense_gas = _supercritical(res)
             gas = res.liquid0 if dense_gas else res.gas
-            props, single_gas, single_liquid = th.props, vf == 1.0, vf == 0.0
+            props, single_gas, single_liquid = th.props, vf == 1.0, vf == 0.0 and not two_liquids
 
             def volume() -> float:
                 total = vf * _phase_volume(th, gas, False, st.T, st.P) if vf > 0 else 0.0
@@ -2390,6 +2409,46 @@ def _check_feed_stream(s: Stream) -> list[Issue]:
     return issues
 
 
+def calculate_unit(u: Unit, inlets: dict[str, _State], outs: dict[str, str], fs: Flowsheet, th: _Thermo, own: Any, custom: Any,
+                   parts: dict[str, dict[str, Any]], live: bool, fed: dict[str, Any]) -> tuple[dict[str, _State], dict[str, Any], dict[str, Any]]:
+    """Outlet states by port, results, and the solids that leave by port. `own` is the flowsheet and property method of a unit
+    with one of its own, `custom` the definition of a unit of the user, `parts` the solids that enter by port. With `live`
+    the solids are calculated with the unit; otherwise they were routed before. `fed` holds those of the feeds, by stream."""
+    method, mine = own or (fs, th)
+    carried: dict[str, Any] = {}
+    if mine is not th:
+        mine.in_loop = th.in_loop
+        outside, inlets = inlets, {port: _in_method(st, th, mine) for port, st in inlets.items()}
+    if custom is not None:
+        outlets, results = own_units.solve(custom, u, inlets, outs, mine)
+    elif unit_models.handles_solids(u.type):
+        outlets, results = unit_models.solve(u, inlets, outs, mine, method, parts)
+    else:
+        outlets, results = _SOLVERS[u.type](u, inlets, outs, mine, method)
+    if live:
+        if unit_models.handles_solids(u.type):
+            carried = results.pop(unit_models.SOLIDS, {})
+        elif u.type == "feed":
+            carried = {port: fed[sid] for port, sid in outs.items() if sid in fed}
+        else:
+            incoming = [part for part in parts.values() if part]
+            carried = slurry.carry(u, incoming, outs, custom is not None) if incoming else {}
+    if u.type in {"mixer", "heater", "valve", "pump"} and any(parts.values()):
+        outlets["out"] = _slurry_energy(u, inlets, parts, outlets["out"], results, mine)
+    if custom is None and u.type in _DRIVER_UNITS and "shaft_design_factor" in u.specs:
+        if outlets["out"].P < inlets["in"].P:
+            raise _InputError(_error("out_of_range", "unit", u.id, target=u.id, spec="pressure", min=inlets["in"].P, max=None))
+        _add_driver_rating(u, results)
+    if mine is not th:
+        inside, outlets = outlets, {port: _in_method(st, mine, th) for port, st in outlets.items()}
+        results[METHOD_CHANGE] = _q(_enthalpy_shift(inside, outlets) - _enthalpy_shift(inlets, outside), "W")
+        moved = [outs[port] for port, st in outlets.items() if st.zs and abs(st.VF - inside[port].VF) > 0.01]
+        if moved:
+            results.setdefault(_WARNINGS, []).append(_issue(
+                Severity.WARNING, "method_phase_change", "unit", u.id, target=u.id, streams=", ".join(moved)))
+    return outlets, results, carried
+
+
 def _settle_solids(block: Block, solids: dict[str, Any], solve_unit: Callable[[str], Issue | None]) -> Issue | None:
     """Repeat a solved loop until the solids of its tear streams, class by class, stop changing."""
     def held() -> list[dict[tuple[str, float], float]]:
@@ -2703,7 +2762,7 @@ def _solve_flash(u, inlets, outs, th, fs):
     }
     duty = feed.F * (overall.H - feed.H)  # type: ignore[operator]
     rating = _vessel_rating(u, res, outlets)
-    if two_dense_liquids(res):
+    if two_dense_liquids(res) or len(getattr(res, "liquids", None) or []) > 1:
         rating[_WARNINGS] = [*rating.get(_WARNINGS, []), _issue(Severity.WARNING, "flash_two_liquids", "unit", u.id, target=u.id)]
     elif one_liquid_splits(th, res):
         rating[_WARNINGS] = [*rating.get(_WARNINGS, []), _issue(Severity.WARNING, "flash_one_liquid", "unit", u.id, target=u.id)]
@@ -2753,7 +2812,9 @@ def _solve_multiphase(u, inlets, outs, th, fs):
         outlets["vapor"] = _State(T, P, feed.F * vf, list(res.gas.zs), res.gas.H(), 1.0)
 
     liquid_fractions = res.betas[int(res.gas is not None):]
-    liquids = sorted(zip(res.liquids, liquid_fractions), key=lambda pair: pair[0].rho_mass())
+    # Volumes as in the stream table: those of a cubic equation can put water above an oil.
+    density = lambda phase: phase.MW() / _phase_volume(th, phase, True, T, P)  # noqa: E731
+    liquids = sorted(zip(res.liquids, liquid_fractions), key=lambda pair: density(pair[0]))
     # A single liquid is sent to the heavy outlet. With two liquids the order is by density.
     ports = ["light_liquid", "heavy_liquid"] if len(liquids) == 2 else ["heavy_liquid"]
     for port, (phase, fraction) in zip(ports, liquids):
@@ -2969,7 +3030,7 @@ def _solve_compressor(u, inlets, outs, th, fs):
 
 
 def _isentropic_machine(th, feed, P, enthalpy_factor):
-    S_in = th.entropy(feed.zs, feed.T, feed.P)
+    S_in = th.entropy(feed.zs, feed.T, feed.P, gas=feed.VF is not None and feed.VF >= 1.0 - 1e-9)
     iso = th.flash_raw(feed.zs, P=P, S=S_in)  # type: ignore[arg-type]
     H_iso = iso.H()
     dH = (H_iso - feed.H) * enthalpy_factor
@@ -3670,7 +3731,8 @@ def _solve_shortcut_column(u, inlets, outs, th, fs):
         raw = th.flash_raw(xD, T=dist.T, P=P) if dist.VF < 1 else th.flash_raw(xD, P=P, VF=1.0)
         if raw.liquid0 is None:
             raise _InputError(_error("column_no_reflux", "unit", u.id, target=u.id))
-        xR = list(raw.liquid0.zs)
+        # below the dew point the whole liquid, which can be two liquids
+        xR = [max(z - dist.VF * y, 0.0) / (1 - dist.VF) for z, y in zip(xD, raw.gas.zs)] if dist.VF < 1 else list(raw.liquid0.zs)
         reflux_H = th.flash(xR, P=P, T=raw.T).H if dist.VF < 1 else th.flash(xR, P=P, VF=0.0).H
         dew = th.flash([(a + R * b) / (R + 1) for a, b in zip(xD, xR)], P=P, VF=1.0)
     q_cond = -D * ((R + 1) * dew.H - dist.H - R * reflux_H)  # type: ignore[operator]

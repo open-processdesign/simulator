@@ -1,0 +1,259 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Salt works with mother liquor recycle",
+  "description": "Sodium chloride from brine: evaporation at 97 °C, cooling to 27 °C, filtration; 90 % of the mother liquor goes back. An exercise with made-up flows; solubility and heat from Pitzer's model.",
+  "components": [
+    {
+      "id": "water",
+      "name": "Water",
+      "cas": "7732-18-5",
+      "formula": "H2O"
+    },
+    {
+      "id": "nacl",
+      "name": "Sodium chloride",
+      "cas": "7647-14-5",
+      "formula": "NaCl"
+    }
+  ],
+  "thermo": {
+    "package": "PITZER"
+  },
+  "units": [
+    {
+      "id": "BRINE",
+      "type": "feed",
+      "label": "Brine"
+    },
+    {
+      "id": "M-1",
+      "type": "mixer",
+      "label": "Mixer"
+    },
+    {
+      "id": "BE-1",
+      "type": "evaporator",
+      "label": "Evaporator",
+      "specs": {
+        "temperature": {
+          "value": 370.15,
+          "unit": "K"
+        },
+        "water_fraction": {
+          "value": 0.5,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "BC-1",
+      "type": "crystallizer",
+      "label": "Crystalliser",
+      "specs": {
+        "temperature": {
+          "value": 300.15,
+          "unit": "K"
+        }
+      }
+    },
+    {
+      "id": "FT-1",
+      "type": "filter",
+      "label": "Filter",
+      "specs": {
+        "solids_recovery": {
+          "value": 0.98,
+          "unit": "1"
+        },
+        "cake_liquid_fraction": {
+          "value": 0.03,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "SP-1",
+      "type": "splitter",
+      "label": "Purge",
+      "specs": {
+        "split_out1": {
+          "value": 0.9,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "VAPOUR",
+      "type": "product",
+      "label": "Water vapour"
+    },
+    {
+      "id": "SALT",
+      "type": "product",
+      "label": "Salt cake"
+    },
+    {
+      "id": "PURGE",
+      "type": "product",
+      "label": "Purge"
+    }
+  ],
+  "streams": [
+    {
+      "id": "S1",
+      "from": {
+        "unit": "BRINE",
+        "port": "out"
+      },
+      "to": {
+        "unit": "M-1",
+        "port": "in1"
+      },
+      "state": {
+        "temperature": {
+          "value": 298.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 100000.0,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 60.0,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "water": 0.9166666667,
+          "nacl": 0.0833333333
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "from": {
+        "unit": "M-1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "BE-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S3",
+      "from": {
+        "unit": "BE-1",
+        "port": "vapor"
+      },
+      "to": {
+        "unit": "VAPOUR",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S4",
+      "from": {
+        "unit": "BE-1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "BC-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S5",
+      "from": {
+        "unit": "BC-1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "FT-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S6",
+      "from": {
+        "unit": "FT-1",
+        "port": "cake"
+      },
+      "to": {
+        "unit": "SALT",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S7",
+      "from": {
+        "unit": "FT-1",
+        "port": "filtrate"
+      },
+      "to": {
+        "unit": "SP-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S8",
+      "from": {
+        "unit": "SP-1",
+        "port": "out1"
+      },
+      "to": {
+        "unit": "M-1",
+        "port": "in2"
+      }
+    },
+    {
+      "id": "S9",
+      "from": {
+        "unit": "SP-1",
+        "port": "out2"
+      },
+      "to": {
+        "unit": "PURGE",
+        "port": "in"
+      }
+    }
+  ],
+  "layout": {
+    "BRINE": {
+      "x": 0,
+      "y": 120
+    },
+    "M-1": {
+      "x": 180,
+      "y": 120
+    },
+    "BE-1": {
+      "x": 340,
+      "y": 120
+    },
+    "BC-1": {
+      "x": 500,
+      "y": 120
+    },
+    "FT-1": {
+      "x": 660,
+      "y": 120
+    },
+    "SP-1": {
+      "x": 500,
+      "y": 300
+    },
+    "VAPOUR": {
+      "x": 500,
+      "y": 0
+    },
+    "SALT": {
+      "x": 860,
+      "y": 120
+    },
+    "PURGE": {
+      "x": 700,
+      "y": 360
+    }
+  }
+}

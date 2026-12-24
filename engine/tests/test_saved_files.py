@@ -36,6 +36,10 @@ TRANSPORT: dict[str, frozenset[str]] = {
     name: frozenset({"density", "volumetric_flow", "viscosity"})
     for name in ("2026-12-24/cumene-unit-800-validation.opd.json", "2026-12-24/hda-chemcad-validation.opd.json")}
 
+#: Results kept with the last digits of an older flash: `thermo` stops when the fugacities agree within about 1e-6, the engine now goes on to 1e-13 (D452).
+#: The vapour fractions there differ by less than 1e-7, which is more than 1e-6 of a small one.
+OLD_DIGITS = {"2026-12-24-2/dme-unit-200-validation.opd.json": 1e-5}
+
 #: Smallest size to which a difference is compared: noise around zero is not a changed result.
 FLOOR = {"W": 1.0, "Pa": 1.0, "K": 1.0, "mol/s": 1e-6}
 
@@ -82,7 +86,7 @@ def test_same_result(kept):
                     pairs = [(quantity, then["value"], now["value"], FLOOR.get(then["unit"], 1e-3))]
                 else:
                     continue
-                wrong += [(item, q, a, b) for q, a, b, floor in pairs if abs(a - b) > 1e-6 * max(abs(a), floor)]
+                wrong += [(item, q, a, b) for q, a, b, floor in pairs if abs(a - b) > OLD_DIGITS.get(key, 1e-6) * max(abs(a), floor)]
     assert not wrong
 
 

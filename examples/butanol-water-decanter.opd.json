@@ -1,0 +1,334 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Butanol and water: heteroazeotropic distillation with decanter",
+  "description": "The vapours of both columns are near the azeotrope; condensed, they split into two liquids, and each liquid goes back to its own column. NRTL parameters fitted to the mutual solubility at 25 °C.",
+  "components": [
+    {
+      "id": "butanol",
+      "name": "1-Butanol",
+      "cas": "71-36-3"
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "cas": "7732-18-5"
+    }
+  ],
+  "thermo": {
+    "package": "NRTL",
+    "binary_parameters": [
+      {
+        "i": "butanol",
+        "j": "water",
+        "name": "nrtl_b",
+        "value": -56.13948499,
+        "source": "user"
+      },
+      {
+        "i": "water",
+        "j": "butanol",
+        "name": "nrtl_b",
+        "value": 1224.10866077,
+        "source": "user"
+      },
+      {
+        "i": "butanol",
+        "j": "water",
+        "name": "nrtl_alpha",
+        "value": 0.3,
+        "source": "user"
+      }
+    ]
+  },
+  "units": [
+    {
+      "id": "WET",
+      "type": "feed",
+      "label": "Wet butanol"
+    },
+    {
+      "id": "M-1",
+      "type": "mixer"
+    },
+    {
+      "id": "D-1",
+      "type": "decanter",
+      "specs": {
+        "temperature": {
+          "value": 313.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        }
+      }
+    },
+    {
+      "id": "C-1",
+      "type": "stage_column",
+      "label": "Butanol column",
+      "options": {
+        "condenser": "none",
+        "reboiler": "kettle",
+        "liquid_phases": "two"
+      },
+      "specs": {
+        "number_of_stages": {
+          "value": 8,
+          "unit": "1"
+        },
+        "feed_stage": {
+          "value": 1,
+          "unit": "1"
+        },
+        "boilup_ratio": {
+          "value": 4.0,
+          "unit": "1"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        }
+      }
+    },
+    {
+      "id": "C-2",
+      "type": "stage_column",
+      "label": "Water column",
+      "options": {
+        "condenser": "none",
+        "reboiler": "kettle",
+        "liquid_phases": "two"
+      },
+      "specs": {
+        "number_of_stages": {
+          "value": 6,
+          "unit": "1"
+        },
+        "feed_stage": {
+          "value": 1,
+          "unit": "1"
+        },
+        "boilup_ratio": {
+          "value": 0.35,
+          "unit": "1"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        }
+      }
+    },
+    {
+      "id": "M-2",
+      "type": "mixer"
+    },
+    {
+      "id": "E-1",
+      "type": "heater",
+      "label": "Condenser of both columns",
+      "specs": {
+        "temperature": {
+          "value": 313.15,
+          "unit": "K"
+        }
+      }
+    },
+    {
+      "id": "BUTANOL",
+      "type": "product"
+    },
+    {
+      "id": "WATER",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "S1",
+      "from": {
+        "unit": "WET",
+        "port": "out"
+      },
+      "to": {
+        "unit": "M-1",
+        "port": "in1"
+      },
+      "state": {
+        "temperature": {
+          "value": 313.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 100,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "butanol": 0.4,
+          "water": 0.6
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "from": {
+        "unit": "M-1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "D-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S3",
+      "from": {
+        "unit": "D-1",
+        "port": "light_liquid"
+      },
+      "to": {
+        "unit": "C-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S4",
+      "from": {
+        "unit": "D-1",
+        "port": "heavy_liquid"
+      },
+      "to": {
+        "unit": "C-2",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S5",
+      "from": {
+        "unit": "C-1",
+        "port": "top"
+      },
+      "to": {
+        "unit": "M-2",
+        "port": "in1"
+      }
+    },
+    {
+      "id": "S6",
+      "from": {
+        "unit": "C-2",
+        "port": "top"
+      },
+      "to": {
+        "unit": "M-2",
+        "port": "in2"
+      }
+    },
+    {
+      "id": "S7",
+      "from": {
+        "unit": "M-2",
+        "port": "out"
+      },
+      "to": {
+        "unit": "E-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S8",
+      "from": {
+        "unit": "E-1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "M-1",
+        "port": "in2"
+      },
+      "state": {
+        "temperature": {
+          "value": 313.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 100,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "butanol": 0.25,
+          "water": 0.75
+        }
+      }
+    },
+    {
+      "id": "S9",
+      "from": {
+        "unit": "C-1",
+        "port": "bottom"
+      },
+      "to": {
+        "unit": "BUTANOL",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S10",
+      "from": {
+        "unit": "C-2",
+        "port": "bottom"
+      },
+      "to": {
+        "unit": "WATER",
+        "port": "in"
+      }
+    }
+  ],
+  "layout": {
+    "WET": {
+      "x": 0,
+      "y": 200
+    },
+    "M-1": {
+      "x": 150,
+      "y": 200
+    },
+    "D-1": {
+      "x": 300,
+      "y": 200
+    },
+    "C-1": {
+      "x": 500,
+      "y": 60
+    },
+    "C-2": {
+      "x": 500,
+      "y": 330
+    },
+    "M-2": {
+      "x": 700,
+      "y": 200
+    },
+    "E-1": {
+      "x": 700,
+      "y": -60
+    },
+    "BUTANOL": {
+      "x": 700,
+      "y": 120
+    },
+    "WATER": {
+      "x": 700,
+      "y": 420
+    }
+  }
+}

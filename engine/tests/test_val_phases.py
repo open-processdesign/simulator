@@ -352,15 +352,17 @@ def test_two_real_liquids_leave_a_drum_together_with_a_warning():
     assert streams["OUT1"]["mole_fractions"] == pytest.approx({"co2": .5, "water": .5}, abs=1e-8)
 
 
-@pytest.mark.parametrize("names, z, warned", [(["hexane", "water"], (.3, .7), True), (["ethanol", "water"], (.3, .7), False)])
-def test_a_drum_says_when_its_single_liquid_would_split(names, z, warned):
-    """T1294: hexane and water boil together at 334.6 K; a drum with one liquid gives 309.3 K."""
+@pytest.mark.parametrize("names, z, split", [(["hexane", "water"], (.3, .7), True), (["ethanol", "water"], (.3, .7), False)])
+def test_a_drum_boils_two_liquids_together_and_says_so(names, z, split):
+    """T1294, T514: hexane and water boil together at 334.6 K; with one liquid the drum gave 309.3 K."""
     r = simulate(one_unit({**DRUM, "specs": {"vapor_fraction": q(.3, "1"), "pressure": q(ATM, "Pa")}}, components(names),
                           {"in": st(300, ATM, 1, dict(zip(names, z)))}, ["vapor", "liquid"], "UNIFAC"))
-    assert ("flash_one_liquid" in {i["code"] for i in r["issues"]}) is warned
-    if warned:
+    codes = {i["code"] for i in r["issues"]}
+    assert ("flash_two_liquids" in codes) is split and "flash_one_liquid" not in codes
+    if split:
         boiling = _boil_two_liquids(thermo("UNIFAC", *names), list(z), ATM)
-        assert boiling.T == pytest.approx(334.6, abs=.1) and r["document"]["results"]["streams"]["OUT1"]["temperature"]["value"] < boiling.T - 20
+        assert boiling.T == pytest.approx(334.6, abs=.1)
+        assert r["document"]["results"]["streams"]["OUT1"]["temperature"]["value"] == pytest.approx(boiling.T, abs=.01)
 
 
 def test_water_in_dense_carbon_dioxide_with_association():

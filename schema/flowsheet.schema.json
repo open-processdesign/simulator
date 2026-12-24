@@ -71,7 +71,8 @@
             "enum": ["feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
                      "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "absorber", "stripper", "liquid_liquid_extractor", "filter", "cstr", "pfr", "equilibrium_reactor",
                      "expander", "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor", "component_splitter", "yield_reactor", "air_cooler", "evaporator", "crystallizer",
-                     "fired_heater", "multistream_exchanger", "multi_effect_evaporator"]
+                     "fired_heater", "multistream_exchanger", "multi_effect_evaporator",
+                     "packed_bed_reactor", "fluidised_bed_reactor", "trickle_bed_reactor", "gas_liquid_reactor"]
           },
           "label": { "type": "string" },
           "specs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },

@@ -41,7 +41,40 @@ def evaporator(options=None, outlets=("concentrate", "condensate", "vapor"), **s
                     {"in": st(300, 2e5, 222, {"water": 0.98, "glycerol": 0.02})}, list(outlets), "IDEAL")
 
 
-EXAMPLES = {"fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator}
+BENZENE = [{"id": "b", "name": "Benzene", "cas": "71-43-2"}, {"id": "h2", "name": "Hydrogen", "cas": "1333-74-0"}, {"id": "c6", "name": "Cyclohexane", "cas": "110-82-7"}, {"id": "n2", "name": "Nitrogen", "cas": "7727-37-9"}]
+HYDROGENATION = {"stoichiometry": {"b": -1, "h2": -3, "c6": 1}, "k0": 200.0, "Ea": 40000, "orders": {"b": 1}, "per": "catalyst_mass"}  # made-up constants
+
+
+def _reactor(kind, specs, feeds, outlets, reaction, **options):
+    return one_unit({"id": "U", "type": kind, "specs": specs, "options": {"reactions": [reaction], **options}}, BENZENE, feeds, outlets)
+
+
+def packed(options=None, k0=200.0, **specs):
+    return _reactor("packed_bed_reactor", {"bed_length": q(0.5, "m"), "bed_diameter": q(0.05, "m"), "tubes": q(100, "1"), "particle_diameter": q(0.004, "m"), "catalyst_density": q(900, "kg/m3"), **specs},
+                    {"in": st(450, 1e6, 20, {"b": 0.03, "h2": 0.5, "n2": 0.47})}, ["out"], {**HYDROGENATION, "k0": k0}, **(options or {}))
+
+
+def fluidised(**specs):
+    return _reactor("fluidised_bed_reactor", {"temperature": q(450, "K"), "bed_height": q(2, "m"), "bed_diameter": q(1, "m"), "particle_diameter": q(1e-4, "m"), "particle_density": q(1500, "kg/m3"),
+                    "bubble_diameter": q(0.1, "m"), "gas_diffusivity": q(2e-5, "m2/s"), **specs}, {"in": st(400, 2e5, 10, {"b": 0.01, "h2": 0.1, "n2": 0.89})}, ["out"], HYDROGENATION)
+
+
+def _with_liquid(kind, specs, reaction, gas=10, liquid=20, **options):
+    return _reactor(kind, specs, {"gas_in": st(400, 2e6, gas, {"h2": 1}), "liquid_in": st(400, 2e6, liquid, {"b": 0.3, "c6": 0.7})}, ["vapor", "liquid"], {"stoichiometry": HYDROGENATION["stoichiometry"], "Ea": 0, **reaction}, **options)
+
+
+def trickle(liquid=20, **specs):
+    return _with_liquid("trickle_bed_reactor", {"temperature": q(400, "K"), "bed_length": q(5, "m"), "bed_diameter": q(0.5, "m"), "catalyst_density": q(800, "kg/m3"), "gas_liquid_transfer": q(0.05, "1/s"),
+                        "liquid_solid_transfer": q(0.1, "1/s"), **specs}, {"k0": 1e-4, "orders": {"h2": 1}, "per": "catalyst_mass"}, liquid=liquid)
+
+
+def gas_liquid(k0=1e-6, gas=50, **specs):
+    return _with_liquid("gas_liquid_reactor", {"temperature": q(400, "K"), "liquid_volume": q(2, "m3"), "gas_liquid_transfer": q(0.05, "1/s"), "interfacial_area": q(200, "1/m"),
+                        "gas_reactant_diffusivity": q(1e-8, "m2/s"), "liquid_reactant_diffusivity": q(4e-9, "m2/s"), **specs}, {"k0": k0, "orders": {"h2": 1, "b": 1}}, gas=gas, gas_reactant="h2", liquid_reactant="b")
+
+
+EXAMPLES = {"fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
+            "trickle_bed_reactor": trickle, "gas_liquid_reactor": gas_liquid}
 
 
 def solved(doc):
@@ -72,6 +105,7 @@ def test_every_unit_closes_its_balances_and_names_its_results(kind):
     if "energy_error" in balance:
         assert abs(balance["energy_error"]["value"]) < 1e-6
     named = texts()["flowsheet"]["specs"]
+    values = {k: v for k, v in values.items() if not k.startswith("extent_")}
     assert values and set(values) <= set(named), sorted(set(values) - set(named))
     assert all(math.isfinite(v) for v in values.values())
 

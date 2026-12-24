@@ -19,6 +19,8 @@ TOOLS: dict[str, str] = {  # name: "module:function"
     "double_pipe": "double_pipe:double_pipe",
     "phase_change": "phase_change:phase_change",
     "reboiler": "reboiler:reboiler",
+    "polymerization": "polymerization:polymerization",
+    "network_fit": "network_fit:network_fit",
 }
 
 

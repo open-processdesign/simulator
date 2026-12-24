@@ -1,8 +1,9 @@
 import type { UnitDef } from "../catalog";
 import { HEAT_MODELS } from "./heat";
+import { REACTOR_MODELS } from "./reactors";
 import type { UnitModelDef } from "./types";
 
-export const UNIT_MODELS: UnitModelDef[] = [...HEAT_MODELS];
+export const UNIT_MODELS: UnitModelDef[] = [...HEAT_MODELS, ...REACTOR_MODELS];
 export const unitModel = (type: string) => UNIT_MODELS.find((m) => m.type === type);
 
 const each = <T>(value: (m: UnitModelDef) => T): Record<string, T> => Object.fromEntries(UNIT_MODELS.map((m) => [m.type, value(m)]));

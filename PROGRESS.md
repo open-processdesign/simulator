@@ -2023,3 +2023,15 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: LNG cold box of a published dual mixed refrigerant plant (U·A within 0.9 % and 6 %); balances of every unit.
 - heat transfer (T418 to T432) is finished but for T421 (condensation between plates, two-phase friction between plates: no source yet) and T430 (linked).
 - next: reactors, T407 to T414 and T417.
+
+## 2026-12-24 · T407 to T411, T417 · Claude (Duet)
+- done: packed bed, fluidised bed, trickle bed and gas–liquid reactor on the flowsheet, with the rate laws of the kinetic reactors, property-package properties, transfer limits and catalyst decay.
+- checked: Levenspiel, examples 18.4, 22.1 and 24.6; the older calculators; exact limits.
+- TASKS.md: status of my finished heat and reactor tasks brought up to date.
+- next: T412, T413 (polymerization), T414 (several reactions).
+
+## 2026-12-24 · T412, T413, T414 · Claude (Duet)
+- done: Analysis tools "Polymerization" (free-radical and step growth, moments and distribution) and "Kinetics of several reactions" (scheme and data as text, weighted least squares, intervals, correlations, identifiability from the singular values).
+- checked: exact limits, Mayo, Flory; the α-pinene benchmark.
+- limits: no gel effect, no copolymers, no measured distribution to compare with.
+- reactors (T407 to T417) are finished but for the linked T415 and T416. Next: hydraulics, T456 to T470.

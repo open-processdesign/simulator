@@ -93,5 +93,113 @@
   "components": [
    "solvent"
   ]
+ },
+ {
+  "type": "packed_bed_reactor",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "out"
+  ],
+  "specs": {
+   "bed_diameter": "m",
+   "bed_length": "m",
+   "catalyst_density": "kg/m3",
+   "coolant_temperature": "K",
+   "decay_order": "1",
+   "decay_rate": "1/s",
+   "effective_diffusivity": "m2/s",
+   "gas_diffusivity": "m2/s",
+   "particle_diameter": "m",
+   "temperature": "K",
+   "time_on_stream": "s",
+   "tubes": "1",
+   "voidage": "1",
+   "wall_coefficient": "W/m2/K"
+  },
+  "options": {
+   "transfer": [
+    "none",
+    "film_and_pores"
+   ]
+  },
+  "components": []
+ },
+ {
+  "type": "fluidised_bed_reactor",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "out"
+  ],
+  "specs": {
+   "bed_diameter": "m",
+   "bed_height": "m",
+   "bubble_diameter": "m",
+   "decay_order": "1",
+   "decay_rate": "1/s",
+   "gas_diffusivity": "m2/s",
+   "minimum_voidage": "1",
+   "particle_density": "kg/m3",
+   "particle_diameter": "m",
+   "temperature": "K",
+   "time_on_stream": "s"
+  },
+  "options": {},
+  "components": []
+ },
+ {
+  "type": "trickle_bed_reactor",
+  "inlets": [
+   "gas_in",
+   "liquid_in"
+  ],
+  "outlets": [
+   "liquid",
+   "vapor"
+  ],
+  "specs": {
+   "bed_diameter": "m",
+   "bed_length": "m",
+   "catalyst_density": "kg/m3",
+   "decay_order": "1",
+   "decay_rate": "1/s",
+   "effectiveness": "1",
+   "gas_liquid_transfer": "1/s",
+   "liquid_solid_transfer": "1/s",
+   "pressure_drop": "Pa",
+   "temperature": "K",
+   "time_on_stream": "s",
+   "wetting": "1"
+  },
+  "options": {},
+  "components": []
+ },
+ {
+  "type": "gas_liquid_reactor",
+  "inlets": [
+   "gas_in",
+   "liquid_in"
+  ],
+  "outlets": [
+   "liquid",
+   "vapor"
+  ],
+  "specs": {
+   "gas_liquid_transfer": "1/s",
+   "gas_reactant_diffusivity": "m2/s",
+   "interfacial_area": "1/m",
+   "liquid_reactant_diffusivity": "m2/s",
+   "liquid_volume": "m3",
+   "pressure_drop": "Pa",
+   "temperature": "K"
+  },
+  "options": {},
+  "components": [
+   "gas_reactant",
+   "liquid_reactant"
+  ]
  }
 ]

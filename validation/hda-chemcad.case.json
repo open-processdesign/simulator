@@ -6,7 +6,8 @@
   "source": {
     "kind": "simulator",
     "text": "CHEMCAD 8.1, the maintainer's design project (KMM4125), stream table of 26 November 2026",
-    "url": "https://github.com/open-processdesign/simulator/blob/main/engine/tests/data/hda_chemcad_case.json"
+    "url": "https://github.com/open-processdesign/simulator/blob/main/engine/tests/data/hda_chemcad_case.json",
+    "rights": "supplied"
   },
   "note": {
     "en": "Duties are differences of the stream enthalpies in the CHEMCAD table; compressor powers come from its dialogs.",

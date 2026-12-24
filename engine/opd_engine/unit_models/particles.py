@@ -101,10 +101,6 @@ def heat_capacity_flow(part: dict[str, dict[str, Any]]) -> float:
     return total
 
 
-def scaled(part: dict[str, dict[str, Any]], factor: float) -> dict[str, dict[str, Any]]:
-    return {n: {**s, "mass_flow": s["mass_flow"] * factor} for n, s in part.items() if s["mass_flow"] * factor > 0}
-
-
 def grid(top: float, count: int, ratio: float = math.sqrt(2)) -> list[float]:
     """Class limits from fine to coarse, each `ratio` times the one before."""
     return [top / ratio ** (count - 1 - k) for k in range(count)]

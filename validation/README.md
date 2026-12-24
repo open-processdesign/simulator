@@ -18,7 +18,9 @@ Each `*.case.json` file is one published case. The engine solves it and every va
 
 ## Format
 
-Common fields: `id` (the file name), `order`, `group` (`vle`, `properties`, `reaction`, `process`, `units`), `title`, `source` (`kind`: `experiment`, `simulator`, `textbook` or `standard`; `text`; `url`; `data`), optional `note`. The three kinds of case are described in `engine/opd_engine/benchmark.py`:
+The files follow `schema/validation-case.schema.json`; the tests check it and refuse a value that is compared twice at the same conditions.
+
+Common fields: `id` (the file name), `order`, `group` (`vle`, `properties`, `reaction`, `process`, `units`), `title`, `source` (`kind`: `experiment`, `simulator`, `textbook` or `standard`; `text`; `url`; `data`; optional `rights`: `extract` for a few cited numbers, the default, `open`, or `supplied` by the person who ran a licensed program), optional `note`. A check, or a bubble case, can state the `uncertainty` of its source in the form of its tolerance. The three kinds of case are described in `engine/opd_engine/benchmark.py`:
 
 | `kind` | Solves | Use for |
 |---|---|---|

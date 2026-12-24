@@ -1002,6 +1002,12 @@ A size distribution is a list of class limits with the mass finer than each. Uni
 - The page guard also offers files that the app itself refuses to read, because these are the ones a user may want to keep or send.
 - "Start without the open flowsheets" moves them to another storage key. Nothing is sent anywhere.
 
+## D504 — Batch and dynamic columns use their own equilibrium at one pressure (Claude, Duet; T396)
+
+A column over time needs some 10⁵ bubble points, too many for the general flash in the browser. `calc/boiling.py` prepares them once for the pressure of the column: splines through 161 rigorous bubble points for two components; for more, splines in temperature plus polynomials of the deviation on the composition triangle. The fit is accepted only if points outside it agree within 0.3 % in K and 0.05 K, the app shows the largest difference, and mixtures that fail are solved rigorously point by point.
+
+The stage energy balances use the derivative of the saturated-liquid enthalpy with composition, so the vapour flows follow from a linear system and no differential-algebraic solver is needed.
+
 **D471 · 2026-12-24 · Files of every release are kept with their results; the interaction parameters of their time belong to them (T1029).** — accepted
 - Each release's examples were solved with that release's own engine. Today's engine gives the same numbers within 1e-6 when it gets the same interaction parameters; without them results differ by up to a few per cent, and traces by more, because of the data bank of D120.
 - The test therefore checks two things: same result with the old parameters, and that the file still solves with the present ones.

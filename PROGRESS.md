@@ -2080,6 +2080,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: Vitest; `e2e/crash.spec.ts` in Chrome with a stored flowsheet that cannot be drawn.
 - next: T1029 (file compatibility), then the screens of T1027 and T318.
 
+## 2026-12-24 · T396 to T406 · Claude (Duet)
+- done: Analysis tools "Batch rectifier" (stages with energy balances and liquid holdup, steps with ending conditions, changing reflux, purity control, cuts) and "Best batch cycle"; the batch reactor takes feeds, a withdrawal, a jacket or coil with coolant holdup and control, and a changing volume (`semibatch.py`).
+- web: calculators can have stacked rows (one block per row, settings that show only where they apply), a component choice and charts of all components.
+- checked: a published ethanol and water batch, the start-up of Fogler's reactor from the COMSOL library, exact limits and balances; `docs/VALIDATION.md`.
+- limits: one liquid phase, uniform pressure, no heat of the metal in the column.
+- next: dynamics, T471 to T490.
+
 ## 2026-12-24 · T1029 · Claude (general gaps)
 - done: files, results and schemas of 0.1.0 to 0.1.3 and of today; upgrade steps in the engine and the web app (none needed yet); a file of a newer version is named as such.
 - checked: all 18 kept files reproduce their old results.

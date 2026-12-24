@@ -13,7 +13,8 @@ A batch has no steady streams, so these are separate calculations next to the fl
 Reactor: dn_i/dt = V Σ_k ν_ik r_k (Fogler, *Elements of Chemical Reaction Engineering*, ch. 2
 and 13). Energy balance on a formation-enthalpy basis: enthalpy changes by the duty at constant
 pressure, internal energy at constant volume. A liquid keeps its charged volume; with
-"constant": "volume" the pressure of a gas follows from its amount and temperature.
+"constant": "volume" the pressure of a gas follows from its amount and temperature. With feeds, a
+withdrawal or a jacket the request goes to `semibatch` (T404-T406).
 
 Distillation: vapour leaves in equilibrium with the well-mixed still (Rayleigh, Phil. Mag. 4
 (1902) 521): dx_i/ds = x_i − y_i with s = ln(L₀/L), at the bubble point of the still.
@@ -24,6 +25,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from . import semibatch
 from .adapter import Severity
 from .adapters.equilibrium import EquilibriumError
 from .adapters.kinetics import parse_rate_laws, rates
@@ -84,6 +86,9 @@ def _reactor(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
             raise DiagramError("unbalanced_reaction", target="batch", reaction=k, imbalance=round(math.fsum(masses), 4))
     catalyst = _number(request, "catalyst_mass") if any(law.per_mass for law in laws) else 0.0
 
+    if any(request.get(k) for k in semibatch.KEYS):
+        volume = _number(request, "volume") if request.get("volume") is not None else None
+        return semibatch.semibatch(th, ids, laws, request, n0, phase, constant, energy, catalyst, volume)
     model = th.flasher.gas if phase == "gas" else th.flasher.liquid
     fixed_volume = constant == "volume" or phase == "liquid"
 

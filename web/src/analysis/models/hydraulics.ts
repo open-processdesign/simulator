@@ -6,10 +6,10 @@ export const PRESSURE_NETWORK: ModelDef = {
   fields: [
     { key: "nodes", named: true, columns: [{ key: "elevation", kind: "length" }, { key: "pressure", kind: "pressure", optional: true }, { key: "outflow", kind: "mass_flow" }],
       rows: [{ name: "A", elevation: 0, pressure: 300000, outflow: 0 }, { name: "B", elevation: 0, pressure: null, outflow: 0 }, { name: "C", elevation: 5, pressure: null, outflow: 1 }, { name: "D", elevation: 2, pressure: 200000, outflow: 0 }] },
-    { key: "pipes", named: true, columns: [{ key: "from", of: "nodes" }, { key: "to", of: "nodes" }, { key: "length", kind: "length" }, { key: "diameter", kind: "diameter" }, { key: "loss_coefficient" }, { key: "flow_direction", options: ["both", "one_way"] }],
+    { key: "pipes", stacked: true, named: true, columns: [{ key: "from", of: "nodes" }, { key: "to", of: "nodes" }, { key: "length", kind: "length" }, { key: "diameter", kind: "diameter" }, { key: "loss_coefficient", kind: "number" }, { key: "flow_direction", options: ["both", "one_way"] }],
       rows: [{ name: "1", from: "A", to: "B", length: 100, diameter: 0.1, loss_coefficient: 0, flow_direction: "both" }, { name: "2", from: "B", to: "C", length: 80, diameter: 0.08, loss_coefficient: 2, flow_direction: "both" },
         { name: "3", from: "C", to: "D", length: 60, diameter: 0.08, loss_coefficient: 0, flow_direction: "both" }] },
-    { key: "pumps", named: true, least: 0, columns: [{ key: "from", of: "nodes" }, { key: "to", of: "nodes" }, { key: "shutoff_head", kind: "length" }, { key: "rated_flow", kind: "volumetric_flow" }, { key: "rated_head", kind: "length" }],
+    { key: "pumps", stacked: true, named: true, least: 0, columns: [{ key: "from", of: "nodes" }, { key: "to", of: "nodes" }, { key: "shutoff_head", kind: "length" }, { key: "rated_flow", kind: "volumetric_flow" }, { key: "rated_head", kind: "length" }],
       rows: [], blank: { from: "A", to: "B", shutoff_head: 30, rated_flow: 0.01, rated_head: 22 } },
     { key: "roughness", kind: "diameter", start: 4.6e-5 },
     { key: "method", options: ["Beggs-Brill", "Lockhart_Martinelli", "Friedel", "Muller_Steinhagen_Heck", "Chisholm"], start: "Beggs-Brill" },

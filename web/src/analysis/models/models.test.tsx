@@ -117,3 +117,19 @@ it("gives an exchanger of the flowsheet a geometry of another type (T418, T422, 
   fireEvent.change(screen.getByRole("combobox", { name: "Type" }), { target: { value: "" } });
   expect(geometry()).toBeNull();
 });
+
+it("gives rows with many settings a block each, with the names of the other table to choose from (T1200)", async () => {
+  const calculate = vi.fn(async (..._: unknown[]): Promise<AnalysisResult> => ({ ok: true, issues: [], values: {} }));
+  renderWithApp(<AnalysisPage />, structuredClone(EXAMPLES[0].doc), (): EngineClient => ({ ...fakeEngine(), calculate }) as never);
+  fireEvent.click(screen.getByRole("button", { name: "Flare and vent header" }));
+  const second = screen.getByRole("group", { name: "PSV-2" });
+  const pipe = within(second).getByRole("combobox", { name: "Enters pipe" });
+  expect(within(pipe).getAllByRole("option").map((o) => o.textContent)).toEqual(["Stack", "Header", "A", "B"]);
+  fireEvent.change(pipe, { target: { value: "Header" } });
+  expect(within(second).getByRole("textbox", { name: "Flow" })).toHaveValue("3");
+  const button = screen.getByRole("button", { name: "Calculate" });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  await waitFor(() => expect(calculate).toHaveBeenCalled());
+  expect(calculate.mock.calls[0][2]).toMatchObject({ sources: [{ name: "PSV-1", pipe: "A" }, { name: "PSV-2", pipe: "Header", allowed: 200000 }] });
+});

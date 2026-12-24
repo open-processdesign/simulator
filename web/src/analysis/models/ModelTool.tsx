@@ -62,7 +62,7 @@ export function ModelTool({ def }: { def: ModelDef }) {
     );
     if ("component" in field) return <Choice key={field.key} label={label(field.key)} value={String(form[field.key] ?? doc.components[0]?.id ?? "")} onChange={(v) => set(field.key, v)}
       options={doc.components.map((c) => ({ value: c.id, label: c.name }))} />;
-    if ("rows" in field && field.stacked) return <StackedRows key={field.key} field={field} rows={rows[field.key]} components={doc.components} label={label} onChange={(next) => setRows({ ...rows, [field.key]: next })} />;
+    if ("rows" in field && field.stacked) return <StackedRows key={field.key} field={field} rows={rows[field.key]} all={rows} components={doc.components} label={label} onChange={(next) => setRows({ ...rows, [field.key]: next })} />;
     if ("rows" in field) return (
       <Fragment key={field.key}>
         <FieldHeading>{label(field.key)}</FieldHeading>

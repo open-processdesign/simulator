@@ -15,7 +15,7 @@ def test_every_linked_case_exists():
         path, _, name = row["reference_fixture"].partition("::")
         if path not in texts:
             texts[path] = (ROOT / path).read_text(encoding="utf-8") if (ROOT / path).is_file() else ""
-        wanted = f"def {name}(" if path.endswith(".py") else name
+        wanted = f"def {name.split('[')[0]}(" if path.endswith(".py") else name
         if not texts[path] or wanted not in texts[path]:
             wrong.append((row["case_id"], row["reference_fixture"]))
     assert rows and not wrong

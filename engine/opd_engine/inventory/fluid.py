@@ -124,9 +124,9 @@ def drive(difference: float) -> float:
 
 
 def running(held: float, last: float) -> float:
-    """1, falling to 0 over the `last` moles, so that a flow ends when nothing is left."""
+    """1, falling to 0 over the `last` moles with a level tangent at both ends, so that a flow ends when nothing is left."""
     s = min(max(held / last, 0.0), 1.0)
-    return s * (2 - s)
+    return s * s * (3 - 2 * s)
 
 
 def opening_share(opening: float, kind: str = "linear", rangeability: float = 50.0) -> float:

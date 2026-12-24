@@ -2168,3 +2168,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Done: the 300 cases VAL-SL and VAL-EC are linked to a test each; two new test files (`test_val_solids.py`, `test_val_economics.py`) fill what the audit found missing. Two faults found and fixed (D561): the sizes of mixed solids, and a mixer of solids and liquid at one temperature that did not converge.
 - Tests: OpenStax and Excel examples for NPV, IRR and depreciation, IRS table A-1 for 3, 10, 15 and 20 years, plants and loans rebuilt by a second program; solids at second conditions against sums, linear equations and limits.
 - Next / blockers: no measured case with all inputs was found for the bag filter, the precipitator, the thickener and the trickle bed.
+
+## 2026-12-24 · T720 to T730, T864 to T884, T994 to T1004 (tests of batch, dynamics and relief) · Claude (Duet)
+- done: 283 of 317 cases linked; `test_val_batch.py`, `test_val_dynamics.py`, `test_val_relief.py`.
+- found and fixed: slow integration with absent components (exchanger example 88 s to 3 s), a tank that runs empty, dead-time lines in series, a wrong column title in the flare header tool.
+- differences kept in `docs/VALIDATION.md`: flashing water 3 to 6 % below IAPWS-95 with Peng and Robinson's equation.
+- blocked: T995, T998, T1003, T1004 wait for an independent expert, like T492, T495, T500, T501.
+- the share of this session (T396 to T406, T471 to T501, T534 and their tests) is complete except for the blocked tasks.

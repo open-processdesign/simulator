@@ -868,6 +868,14 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 
 **Not compared:** measured pumps and compressors (T531), measured two-phase pressure drops (T532), a published gas or two-phase network, a measured jet pump.
 
+## Batch, dynamics and relief campaign (T720 to T730, T864 to T884, T994 to T1002; `engine/tests/test_val_batch.py`, `test_val_dynamics.py`, `test_val_relief.py`)
+
+283 of 317 planned cases are linked to tests. 32 wait with their source tasks for an independent expert (T492, T495, T500, T501), and 2 because no second published transient case with all its data could be opened.
+
+- **Dynamics.** Fifteen small plants (tanks, reactors, exchanger, drums, kettle, condenser, gas vessels, column A, level and pressure loops) go through the same checks: at rest at the steady state (1e-5; column A 2e-3, because it starts from a straight profile), closer with a smaller tolerance, balances (1e-6), and one run in two halves (1e-5). Responses are compared with exact solutions (Erlang's distribution, level ramps, series and reversible reactions, dead times) or with the equations written out for SciPy (column A at four other inputs: 2e-5 in the mole fractions; choked and unchoked vessels: 1e-5; blend temperatures: 1e-4 K).
+- **Relief.** Flashing flow of boiling water against homogeneous equilibrium with IAPWS-95: the mass flux with Peng and Robinson's equation is 3.0 % low at 5 bar, 4.4 % at 20 bar and 6.4 % at 60 bar, which gives an area that much larger. The liquid volume comes from a density correlation and not from the equation of state; for boiling water ∫v dP and the enthalpy difference to the throat therefore differ by about 11 %. The flux uses ∫v dP.
+- **Found and fixed.** (1) An absent component swings around zero within the tolerance; cutting it off there bent the equations, and the exchanger example needed 1,285 steps and 88 s instead of 33 steps and 3 s. (2) A tank that ran empty stopped the integration; now a film of 1e-5 of the first contents stays. (3) A front that left one dead-time line and entered a second one was smeared over a step of the solver; it is now located.
+
 ## Membranes and adsorption (T450 to T455)
 
 Tests: `engine/tests/test_membranes.py`, `engine/tests/test_adsorption.py`; six cases in the Validation Center.

@@ -1247,7 +1247,7 @@
       "help": ["Each pipe leads to another pipe or to the tip. Give the sources that discharge together: one table is one relief case.", "Her boru başka bir boruya veya uca gider. Birlikte boşaltan kaynakları verin: bir tablo bir tahliye durumudur."],
       "note": ["Adiabatic flow with friction of ideal gases (Fanno), solved from the tip back; equal pressure at a junction, no recovery of velocity. Gas only: liquid and two-phase headers need other methods. For preliminary design only: a qualified engineer has to check every relief case.", "İdeal gazların sürtünmeli adyabatik akışı (Fanno), uçtan geriye doğru çözülür; bağlantıda basınçlar eşittir, hız geri kazanılmaz. Yalnızca gaz: sıvı ve iki fazlı hatlar başka yöntem ister. Yalnızca ön tasarım içindir: her tahliye durumunu yetkili bir mühendis denetlemelidir."],
       "roughness": ["Wall roughness", "Cidar pürüzlülüğü"],
-      "mass_flow": ["Flow to relieve (empty: that of the stream)", "Tahliye edilecek akış (boş: akımınki)"],
+      "mass_flow": ["Flow", "Akış"],
       "pipes": ["Pipes", "Borular"],
       "to": ["Leads to", "Gittiği yer"],
       "to_tip": ["Flare tip", "Meşale ucu"],

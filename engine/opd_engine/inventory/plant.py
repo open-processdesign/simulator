@@ -19,7 +19,7 @@ import numpy as np
 
 from . import dae
 from .fluid import Fluid, opening_share, running, valve_flow
-from .units import Flow, Unit, View
+from .units import Flow, R, Unit, View
 
 
 @dataclass
@@ -444,27 +444,42 @@ class Plant:
         watching = [s for s in self.steps if s.at is None]
         stop = None
 
-        def remember(at: float, v: np.ndarray) -> None:
+        def probe(at: float, v: np.ndarray) -> tuple[np.ndarray, list[np.ndarray], list[float]]:
             views = self.views(v)
             streams, _ = self.flows(at, v, views, self._control(at, v, views, self._input(at))[0])
-            for k, link in enumerate(self.lines):
-                a = streams[link[2]]
-                self.past[k].add(float(v[self.passed_at + k]), np.append(a.n, a.H) / max(float(a.n.sum()), 1e-300))
-            for k, c in enumerate(self.loops):
-                if c.dead_time:
-                    self.signals[k].add(at, self.measured(c.measure, views, streams))
+            sources = [streams[link[2]] for link in self.lines]
+            return v, [np.append(a.n, a.H) / max(float(a.n.sum()), 1e-300) for a in sources], [self.measured(c.measure, views, streams) if c.dead_time else 0.0 for c in self.loops]
+
+        def jumps(a: list[np.ndarray], b: list[np.ndarray]) -> bool:
+            size = np.append(np.ones(self.f.nc), 30 * R * 300)
+            return any(np.max(abs(x - y) / size) > 0.01 for x, y in zip(a, b))
 
         def accepted(at: float, v: np.ndarray, piece: tuple[Any, ...]) -> bool | str:
             start, h, y0, q = piece
             book[:] += h * dae.integral((at - start) / h) @ np.array([self.crossing(start + c * h, y0 + c * (q[0] + c * (q[1] + c * q[2]))) for c in dae.C])
             if self.lines or any(c.dead_time for c in self.loops):
-                rows = []
-                for share in (0.25, 0.5, 0.75):  # read with the old history, then store
-                    s = share * (at - start) / h
-                    rows.append((start + s * h, y0 + s * (q[0] + s * (q[1] + s * q[2]))))
-                for row in rows:
-                    remember(*row)
-                remember(at, v)
+                seen = {share: probe(start + share * (at - start), y0 + (c := share * (at - start) / h) * (q[0] + c * (q[1] + c * q[2]))) for share in (0.25, 0.5, 0.75)}
+                seen[1.0] = probe(at, v)
+                if len(self.lines) > 1:  # a front that comes out of one line and enters the next is no step of the solver: find where it is
+                    low = 0.0
+                    for high in list(seen):
+                        a, b = low, high
+                        for _ in range(10):
+                            before = seen[a][1] if a else [h_.v[-1] for h_ in self.past]
+                            if not jumps(before, seen[b][1]):
+                                break
+                            m = 0.5 * (a + b)
+                            c = m * (at - start) / h
+                            seen[m] = probe(start + m * (at - start), y0 + c * (q[0] + c * (q[1] + c * q[2])))
+                            a, b = (a, m) if jumps(before, seen[m][1]) else (m, b)
+                        low = high
+                for share in sorted(seen):  # read with the old history, then store
+                    w, flows, signals = seen[share]
+                    for k in range(len(self.lines)):
+                        self.past[k].add(float(w[self.passed_at + k]), flows[k])
+                    for k, loop in enumerate(self.loops):
+                        if loop.dead_time:
+                            self.signals[k].add(start + share * (at - start), signals[k])
             if progress:
                 progress(at)
             return self._look(at, v)

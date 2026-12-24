@@ -24,7 +24,9 @@ from ..data import saft as data
 from . import cubic_kij, henry
 from .association_eos import Cpa, HelmholtzPhase, PcSaft
 
-PACKAGES = frozenset({"PCSAFT", "CPA"})
+from .lkp import LKP
+
+PACKAGES = frozenset({"PCSAFT", "CPA", "LKP"})
 _WATER = "7732-18-5"
 _KEYS = ("m", "sigma", "epsilon", "mu", "donors", "acceptors", "kappa", "energy")
 _CPA_KEYS = ("a0", "b", "c1", "Tc", "donors", "acceptors", "dimers", "beta", "energy")
@@ -79,6 +81,8 @@ def _table(package: str) -> dict[frozenset[str], list[float]]:
 @lru_cache(maxsize=256)
 def interaction(package: str, cas_i: str, cas_j: str) -> Found | None:
     """k_ij of a pair, or None where nothing is known (the engine then uses 0)."""
+    if package == "LKP":
+        return None
     row = _table(package).get(frozenset((cas_i, cas_j)))
     if row:
         return row[0], "database", "Rehner et al. 2023" if package == "PCSAFT" else _CPA_SOURCE
@@ -91,7 +95,9 @@ def interaction(package: str, cas_i: str, cas_j: str) -> Found | None:
     return None
 
 
-def model(package: str, cas: list[str | None], constants: Any, kij: list[list[float]]) -> PcSaft | Cpa:
+def model(package: str, cas: list[str | None], constants: Any, kij: list[list[float]]) -> PcSaft | Cpa | LKP:
+    if package == "LKP":
+        return LKP(constants.Tcs, constants.Pcs, constants.omegas, kij)
     cross = {}
     table = _table(package)
     for i, first in enumerate(cas):

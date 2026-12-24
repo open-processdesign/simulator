@@ -1905,3 +1905,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Next / blockers: UI, multisalts, recycles and energy duties remain outside this package.
 
 ## 2026-12-24 · T159H · ChatGPT · Lee-Kesler-Plocker mixture equation
+- Implemented LKP through the reference Helmholtz phases. 24 tests passed including the NIST teqp methane-nitrogen TREND check and a flowsheet flash.
+- Next / blockers: UI and wider phase-equilibrium validation remain.

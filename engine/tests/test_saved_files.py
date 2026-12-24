@@ -16,8 +16,11 @@ KEPT = Path(__file__).parent / "saved_files"
 FILES = sorted(KEPT.glob("*/*.opd.json"))
 SCHEMA = json.loads((Path(__file__).parents[2] / "schema" / "flowsheet.schema.json").read_text(encoding="utf-8"))
 
-#: Kept results that a later correction of the engine changed on purpose: {"release/file": "decision and reason"}.
-CORRECTED: dict[str, str] = {}
+#: Kept results that a later correction of the engine changed on purpose:
+#: {"release/file": ({quantities that changed, or "*" for all}, "decision and reason")}. The others are still compared.
+CORRECTED: dict[str, tuple[set[str], str]] = {
+    "2026-12-24/ethanol-extractive-distillation.opd.json": ({"viscosity"}, "D432: viscosity of mixtures follows measured pairs"),
+}
 
 #: Smallest size to which a difference is compared: noise around zero is not a changed result.
 FLOOR = {"W": 1.0, "Pa": 1.0, "K": 1.0, "mol/s": 1e-6}
@@ -44,8 +47,9 @@ def test_opens_unchanged(kept):
 def test_same_result(kept):
     """With the interaction parameters of that time: a better data bank may change a result, the engine may not."""
     key, record = kept
-    if key in CORRECTED:
-        pytest.skip(CORRECTED[key])
+    changed, reason = CORRECTED.get(key, (set(), ""))
+    if "*" in changed:
+        pytest.skip(reason)
     doc = json.loads(json.dumps(record["file"]))
     doc["thermo"]["binary_parameters"] = [{**p, "source": "user"} for p in record["binary_parameters"]]
     run = runtime.simulate(doc)
@@ -55,6 +59,8 @@ def test_same_result(kept):
     for part in ("streams", "units"):
         for item, values in record[part].items():
             for quantity, then in values.items():
+                if quantity in changed:
+                    continue
                 now = results[part][item].get(quantity)
                 if quantity == "mole_fractions":
                     pairs = [(f"{quantity}.{c}", x, now[c], 1e-6) for c, x in then.items()]

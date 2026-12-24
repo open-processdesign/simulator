@@ -449,7 +449,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T306 | Materials and mechanical property data by temperature. | – | in progress (engine; first records) |
 | T307 | Cost correlations, price indices and allowable ranges. | – | done (engine; 2026-12-24) |
 | T308 | Emissions factors by region, year and system boundary. | – | done (engine; 2026-12-24) |
-| T309 | Binary diffusion measurements and correlations. | – | todo (ChatGPT) |
+| T309 | Binary diffusion measurements and correlations. | – | in progress (engine; first records) |
 | T310 | Mass transfer coefficients and validity ranges. | – | done (engine; 2026-12-24) |
 | T311 | Solid solubility data by solvent and temperature. | – | todo (ChatGPT) |
 

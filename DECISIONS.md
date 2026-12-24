@@ -764,6 +764,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 24 Dec 2026)
 
+**D198 · 2026-12-24 · Tracer diffusion in helium (T309).** Use the original NBS chromatographic measurements at the authors' reference pressure. Keep the reported confidence half-width and identify the concentration as tracer because a numerical fraction was unavailable. Compare each measured state with the gas methods already in the engine and average signed relative deviations by method.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D179 · 2026-12-24 · Trickle-bed transfer and catalyst wetting (T226).**
 - Use constant phase flows with dilute Henry-law transfer and an effective first-order surface sink. Wetting scales the liquid-solid coefficient and catalyst rate. Effectiveness scales only the catalyst rate.
 - Report local series resistance shares on the liquid concentration basis. The flowing liquid may carry reactant between axial positions.

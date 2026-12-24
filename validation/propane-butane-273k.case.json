@@ -11,7 +11,7 @@
   },
   "kind": "bubble",
   "components": [{"id": "propane", "name": "Propane", "cas": "74-98-6"}, {"id": "butane", "name": "n-Butane", "cas": "106-97-8"}],
-  "models": ["PR", "SRK"],
+  "models": ["PR", "SRK", "LKP"],
   "fixed": {"temperature": {"value": 273.15, "unit": "K"}},
   "units": {"pressure": "kPa"},
   "tolerances": {"pressure": 0.05, "y": 0.02},
@@ -23,6 +23,8 @@
     {"x": {"propane": 0.912, "butane": 0.088}, "pressure": 442, "y": {"propane": 0.97}}
   ],
   "gaps": [
+    {"model": "LKP", "quantity": "pressure", "note": {"en": "Without a fitted pair parameter LKP overpredicts bubble pressure by up to 9.23% at this temperature.", "tr": "Bu sıcaklıkta ikili parametre ayarlanmadan LKP kabarcık basıncını en çok %9,23 yüksek hesaplıyor."}},
+    {"model": "LKP", "quantity": "y", "note": {"en": "The largest absolute propane vapour mole fraction deviation is 0.0552. The pair correction is zero.", "tr": "Propanın buhardaki mol kesrinin en büyük mutlak sapması 0,0552. İkili düzeltme sıfır."}},
     {
       "model": "PR",
       "quantity": "y",

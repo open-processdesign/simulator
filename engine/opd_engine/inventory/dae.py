@@ -230,10 +230,10 @@ def solve(f: Callable[[float, np.ndarray], np.ndarray], span: tuple[float, float
                 break
             if old:
                 rate = size / old
-                if rate >= 1 or rate ** (NEWTON - count) / (1 - rate) * size > newton_tol:
+                if size > newton_tol and (rate >= 1 or rate ** (NEWTON - count) / (1 - rate) * size > newton_tol):
                     break
             Z = Z + step
-            if size == 0 or (rate is not None and rate / (1 - rate) * size < newton_tol):
+            if size == 0 or (rate is not None and (size < newton_tol if rate >= 0.5 else rate / (1 - rate) * size < newton_tol)):  # near round-off the steps stop shrinking
                 done = True
                 break
             old = size

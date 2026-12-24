@@ -1931,3 +1931,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T301 · ChatGPT · Compressor maps and operating envelopes
 - Added compressor_catalog_json and map_id with Equinor eCalc example lines and SI conversion. Eleven tests passed.
 - Next / blockers: Endpoint limits are illustrative only. No certified surge line or trip settings.
+
+## 2026-12-24 · T266 · ChatGPT · Condition-specific corrosion data

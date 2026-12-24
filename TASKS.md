@@ -440,7 +440,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T297 | Reaction kinetics including Arrhenius parameters, rate basis and reaction orders. | – | in progress (engine; first records) |
 | T298 | Catalyst properties and provenance. | – | done (engine; 2026-12-24) |
 1review (ChatGPT #278) |
-| T300 | Pump head, efficiency and NPSH data. | – | todo (ChatGPT) |
+1review (ChatGPT #280) |
 | T301 | Compressor maps and operating envelopes. | – | todo (ChatGPT) |
 | T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
 | T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |

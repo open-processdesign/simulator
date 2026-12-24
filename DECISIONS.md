@@ -897,3 +897,5 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **T299 · 2026-12-24** Keep geometric factors separate from empirical pressure-drop factors.
 
 **T212 · 2026-12-24** Reject conflicting manual geometry when a catalog record is selected.
+
+**T300 · 2026-12-24** Keep the measured domain of each supplied curve and omit undefined shutoff efficiency.

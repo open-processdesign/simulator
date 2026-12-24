@@ -949,3 +949,9 @@ def packings_json() -> str:
     from .packing_data import packings
 
     return json.dumps(packings(), allow_nan=False)
+
+
+def pump_catalog_json() -> str:
+    from .pumps import pump_catalog
+
+    return json.dumps(pump_catalog(), allow_nan=False)

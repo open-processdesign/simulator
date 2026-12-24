@@ -707,6 +707,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Use spawn and pass seeds in the case. Omit optional wall-clock result timestamps from batch output so equivalent serial and parallel runs compare identically.
 - Retry outstanding cases in fresh individual processes after a pool crash. Fall back to serial execution when the platform cannot start a pool.
 
+**D189 · 2026-12-24 · Homogeneous GERG-2008 density roots (T190).**
+- Use bracketed density inversion on the mechanically stable outer branches and compare their Gibbs energies at the overall composition. Report the density branch and flag near-equal Gibbs energies as possible coexistence.
+- Mixture phase stability and phase splits require a flash with different phase compositions. The properties API reports that limitation with each calculated state.
+
 — proposed (ChatGPT, 24 Dec 2026)
 
 **D242 · 2026-12-24 · Price records and index series (T245, T247).** A Prices and cost indexes tool in the costs group (`price_records.py`).

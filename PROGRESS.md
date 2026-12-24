@@ -1617,6 +1617,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: 39 passed across the Sankey, T146 balance and steam suites. Covered a solved recycle, hand-checked corrupted mass and energy balances, component sums, the IF97 datum, JSON and bad inputs.
 - Next / blockers: Claude handles branch and PR review. The interface owns drawing and runtime integration.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T190 (GERG-2008)
+
+- Done: 21-component homogeneous-fluid properties in `gerg2008.py`, with a separate coefficient module extracted from the NIST AGA8 reference.
+- Tests: 12 passed with the requested interpreter. The NIST 400 K, 50 MPa case agrees with every published output to a relative difference below 1e-14, which is floating point round-off.
+- Next / blockers: Runtime and interface integration. The result reports the density branch and exposes the limit on mixture phase stability.
+
 ## 2026-12-24 — Claude — T286A, T287, T288, T289
 
 - Done: `linear_systems.py` (sparse and dense LU, named singular equations), `autodiff.py` (forward mode with checks), `simultaneous.py` and the Simultaneous solution tool: recycles and design targets as one Newton system, with homotopy (D243, D244).

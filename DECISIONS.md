@@ -789,6 +789,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 24 Dec 2026)
 
+**D301 · 2026-12-24 · Tray correlations and catalyst provenance (T305, T298).** Accept weir height as a Bennett input. Keep the Almoslh geometry as reference information and describe the original calibration range as unverified. Apply documented pressure and perforation limits to weeping and convert the published US units at the SI boundary. Preserve catalyst density bases and particle-size intervals without inferring missing properties.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D244 · 2026-12-24 · Loops and design targets as one system (T286A, T289).** A Simultaneous solution tool in the studies group (`simultaneous.py`).
 - The unknowns are the tear streams and the adjusted inputs, not every stream. With every stream unknown, trial points held saturated vapours that were slightly wet, which gas machines refuse, and the system was slower. The unit models are the ones of the normal run.
 - On the HDA loop, one target took 3.4 s against 11.8 s nested, two targets 4.3 s against 13.1 s, with the same inputs found. Without targets the normal run is about as fast, so it stays the default solver.

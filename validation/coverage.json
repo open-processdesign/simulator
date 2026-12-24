@@ -1,0 +1,5064 @@
+{
+ "date": "2026-12-24",
+ "commit": "468bf1b745e03dfc4d10d97b5597a17570264155",
+ "engine": "0.1.3",
+ "tests": {
+  "passed": 5967,
+  "skipped": 15
+ },
+ "functions": {
+  "public": 987,
+  "entered": 977,
+  "explained": 10
+ },
+ "planned": 3900,
+ "distinct_tests": 2471,
+ "status": {
+  "passed": 3029,
+  "web": 30,
+  "blocked": 32,
+  "not run": 809
+ },
+ "categories": {
+  "thermo": {
+   "passed": 726,
+   "web": 1,
+   "not run": 273
+  },
+  "phase": {
+   "passed": 308,
+   "not run": 192
+  },
+  "distillation": {
+   "passed": 239,
+   "not run": 61
+  },
+  "reactors": {
+   "passed": 212,
+   "not run": 88
+  },
+  "heat": {
+   "passed": 252,
+   "web": 8,
+   "not run": 40
+  },
+  "hydraulics": {
+   "passed": 221,
+   "not run": 79
+  },
+  "dynamics": {
+   "passed": 297,
+   "web": 1,
+   "not run": 2
+  },
+  "economics": {
+   "passed": 150
+  },
+  "solids": {
+   "passed": 150
+  },
+  "plants": {
+   "passed": 81,
+   "not run": 19
+  },
+  "stress": {
+   "passed": 393,
+   "web": 20,
+   "blocked": 32,
+   "not run": 55
+  }
+ },
+ "checks": {
+  "reference": {
+   "passed": 1089,
+   "web": 11,
+   "blocked": 12,
+   "not run": 286
+  },
+  "balance": {
+   "passed": 242,
+   "web": 4,
+   "blocked": 3,
+   "not run": 53
+  },
+  "negative": {
+   "passed": 477,
+   "web": 3,
+   "blocked": 6,
+   "not run": 137
+  },
+  "variation": {
+   "passed": 1221,
+   "web": 12,
+   "blocked": 11,
+   "not run": 333
+  }
+ },
+ "suites": [
+  {
+   "id": "T547",
+   "title": "Ideal gas / Raoult property method; pressure, fugacity and ideal limits",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 2
+   },
+   "reference": 4
+  },
+  {
+   "id": "T548",
+   "title": "Peng-Robinson EOS; Z roots, fugacity, departure enthalpy and density",
+   "category": "thermo",
+   "status": {
+    "passed": 13
+   },
+   "reference": 4
+  },
+  {
+   "id": "T549",
+   "title": "SRK EOS; Z roots, fugacity, departure enthalpy and density",
+   "category": "thermo",
+   "status": {
+    "passed": 13
+   },
+   "reference": 4
+  },
+  {
+   "id": "T550",
+   "title": "NRTL activity coefficients; binary and multicomponent excess properties",
+   "category": "thermo",
+   "status": {
+    "passed": 12,
+    "not run": 1
+   },
+   "reference": 4
+  },
+  {
+   "id": "T551",
+   "title": "UNIQUAC activity coefficients; r/q consistency and excess properties",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 2
+   },
+   "reference": 4
+  },
+  {
+   "id": "T552",
+   "title": "Wilson activity coefficients and miscible liquid limits",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 2
+   },
+   "reference": 4
+  },
+  {
+   "id": "T553",
+   "title": "Original UNIFAC activity coefficients and group assignment",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 4
+   },
+   "reference": 4
+  },
+  {
+   "id": "T554",
+   "title": "Dortmund UNIFAC activity coefficients and group interactions",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 4
+   },
+   "reference": 4
+  },
+  {
+   "id": "T555",
+   "title": "IAPWS-IF97 water and steam properties, regions, enthalpy and saturation",
+   "category": "thermo",
+   "status": {
+    "passed": 10,
+    "not run": 3
+   },
+   "reference": 3
+  },
+  {
+   "id": "T556",
+   "title": "Henry law dissolved gas solubility and temperature response",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 4
+   },
+   "reference": 4
+  },
+  {
+   "id": "T557",
+   "title": "PC-SAFT density, compressibility, fugacity and association",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 4
+   },
+   "reference": 3
+  },
+  {
+   "id": "T558",
+   "title": "CPA mixture association and water-hydrocarbon mutual solubility",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T559",
+   "title": "PRSV pure-component vapor-pressure fitting and saturation",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 4
+   },
+   "reference": 2
+  },
+  {
+   "id": "T560",
+   "title": "GERG-2008 single-phase natural-gas properties",
+   "category": "thermo",
+   "status": {
+    "passed": 12,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T561",
+   "title": "Lee-Kesler-Plocker EOS and caloric derivatives when merged",
+   "category": "thermo",
+   "status": {
+    "passed": 8,
+    "not run": 5
+   },
+   "reference": 4
+  },
+  {
+   "id": "T562",
+   "title": "Hayden-OConnell vapor fugacity when implemented",
+   "category": "thermo",
+   "status": {
+    "passed": 13
+   },
+   "reference": 4
+  },
+  {
+   "id": "T563",
+   "title": "Stream molar mass, molar/mass/volumetric flow transformations",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 3
+  },
+  {
+   "id": "T564",
+   "title": "Mixture density and volume basis, phase-specific densities",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 3
+   },
+   "reference": 3
+  },
+  {
+   "id": "T565",
+   "title": "Mixture enthalpy and entropy reference states, consistency",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 3
+  },
+  {
+   "id": "T566",
+   "title": "Mixture isobaric heat capacity and derivative consistency",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T567",
+   "title": "Mixture viscosity, pure/mixture limits and unsupported phase warnings",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T568",
+   "title": "User-defined pure properties, Joback group estimates and provenance",
+   "category": "thermo",
+   "status": {
+    "passed": 7,
+    "not run": 5
+   },
+   "reference": 3
+  },
+  {
+   "id": "T569",
+   "title": "Vapor pressure: Antoine and supported DIPPR-type correlations",
+   "category": "thermo",
+   "status": {
+    "passed": 6,
+    "not run": 6
+   },
+   "reference": 3
+  },
+  {
+   "id": "T570",
+   "title": "Pure-component liquid and gas heat-capacity correlations",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 3
+  },
+  {
+   "id": "T571",
+   "title": "Pure-component liquid and gas density correlations",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 3
+  },
+  {
+   "id": "T572",
+   "title": "Pure-component viscosity correlations",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T573",
+   "title": "Supported thermal conductivity and other transport-property correlations",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T574",
+   "title": "Formation enthalpy and Gibbs energy data, reaction reference consistency",
+   "category": "thermo",
+   "status": {
+    "passed": 6,
+    "not run": 6
+   },
+   "reference": 3
+  },
+  {
+   "id": "T575",
+   "title": "Fuller gas binary diffusivity",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 3
+  },
+  {
+   "id": "T576",
+   "title": "Chapman-Enskog gas binary diffusivity",
+   "category": "thermo",
+   "status": {
+    "passed": 10,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T577",
+   "title": "Wilke-Chang dilute liquid diffusivity",
+   "category": "thermo",
+   "status": {
+    "passed": 7,
+    "not run": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T578",
+   "title": "Vignes liquid-mixture diffusivity",
+   "category": "thermo",
+   "status": {
+    "passed": 6,
+    "not run": 6
+   },
+   "reference": 1
+  },
+  {
+   "id": "T579",
+   "title": "Sherwood/mass-transfer film correlations by supported geometry",
+   "category": "thermo",
+   "status": {
+    "passed": 10,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T580",
+   "title": "TBP petroleum cut pseudo-component characterization",
+   "category": "thermo",
+   "status": {
+    "passed": 6,
+    "not run": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T581",
+   "title": "ASTM D86 petroleum cut pseudo-component characterization",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 3
+  },
+  {
+   "id": "T582",
+   "title": "Property method model comparison and equivalent-input handling",
+   "category": "thermo",
+   "status": {
+    "passed": 10,
+    "web": 1,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T583",
+   "title": "NRTL binary regression, residuals, uncertainty",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 3
+  },
+  {
+   "id": "T584",
+   "title": "Wilson binary regression, residuals, uncertainty",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 3
+  },
+  {
+   "id": "T585",
+   "title": "UNIQUAC binary regression, residuals, uncertainty",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 3
+  },
+  {
+   "id": "T586",
+   "title": "Cubic-EOS binary interaction regression and uncertainty",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 3
+  },
+  {
+   "id": "T587",
+   "title": "Property data quality, estimated/missing/range warnings",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T588",
+   "title": "Integrate PRSV as a flowsheet property method; validate mixture flashes and caloric results",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 5
+  },
+  {
+   "id": "T589",
+   "title": "Resolve PSRK mixture fugacity derivatives; validate independently before reopening",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 5
+  },
+  {
+   "id": "T590",
+   "title": "Complete Lee-Kesler-Plocker mixture EOS under the existing task; confirm flash and caloric limits",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 5
+  },
+  {
+   "id": "T591",
+   "title": "Implement BWRS mixture EOS with independently sourced coefficients and property/flash tests",
+   "category": "thermo",
+   "status": {
+    "passed": 10,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T592",
+   "title": "Audit API-SRK support; implement the documented variant only if required and absent",
+   "category": "thermo",
+   "status": {
+    "passed": 7,
+    "not run": 5
+   },
+   "reference": 3
+  },
+  {
+   "id": "T593",
+   "title": "Audit modified SRK variants and source-backed parameter requirements",
+   "category": "thermo",
+   "status": {
+    "passed": 7,
+    "not run": 5
+   },
+   "reference": 3
+  },
+  {
+   "id": "T594",
+   "title": "Implement Grayson-Streed petroleum K-value model with applicable range tests",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T595",
+   "title": "Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data",
+   "category": "thermo",
+   "status": {
+    "not run": 12
+   },
+   "reference": 0
+  },
+  {
+   "id": "T596",
+   "title": "Check Van Laar activity model coverage; add binary VLE calculations if absent",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 5
+  },
+  {
+   "id": "T597",
+   "title": "Check Margules activity model coverage; add supported activity formulations if absent",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 5
+  },
+  {
+   "id": "T598",
+   "title": "Implement Flory-Huggins solution activity model with polymer/solvent benchmarks",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T599",
+   "title": "Check Scatchard-Hildebrand regular-solution coverage; add validated mixture model if absent",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 5
+  },
+  {
+   "id": "T600",
+   "title": "Check volume-translated Peng-Robinson density and caloric consistency; close missing functionality",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 5
+  },
+  {
+   "id": "T601",
+   "title": "Audit user-defined K-value correlations and safe extension interfaces",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 3
+   },
+   "reference": 3
+  },
+  {
+   "id": "T602",
+   "title": "Audit polynomial K-value correlations with documented units and range checks",
+   "category": "thermo",
+   "status": {
+    "passed": 8,
+    "not run": 4
+   },
+   "reference": 2
+  },
+  {
+   "id": "T603",
+   "title": "Audit tabulated K-value interpolation with bounds and warnings",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 3
+   },
+   "reference": 3
+  },
+  {
+   "id": "T604",
+   "title": "Extend GERG-2008 beyond the current single-phase analysis tool where validated phase-equilibrium and flowsheet use is supported",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 5
+  },
+  {
+   "id": "T605",
+   "title": "Audit separate equilibrium and enthalpy model selection; validate consistent reference states",
+   "category": "thermo",
+   "status": {
+    "passed": 10,
+    "not run": 2
+   },
+   "reference": 4
+  },
+  {
+   "id": "T606",
+   "title": "Audit local unit-level thermodynamic model overrides and stream reflashing",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 3
+   },
+   "reference": 3
+  },
+  {
+   "id": "T607",
+   "title": "Audit multiple BIP sets and selection per model/unit",
+   "category": "thermo",
+   "status": {
+    "passed": 7,
+    "not run": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T608",
+   "title": "Extend measured/regressed Peng-Robinson BIPs with source, temperature and applicable range",
+   "category": "thermo",
+   "status": {
+    "not run": 12
+   },
+   "reference": 0
+  },
+  {
+   "id": "T609",
+   "title": "Extend measured/regressed SRK BIPs with source, temperature and applicable range",
+   "category": "thermo",
+   "status": {
+    "not run": 12
+   },
+   "reference": 0
+  },
+  {
+   "id": "T610",
+   "title": "Expand NRTL interaction parameter pairs and distinguish estimated values",
+   "category": "thermo",
+   "status": {
+    "not run": 12
+   },
+   "reference": 0
+  },
+  {
+   "id": "T611",
+   "title": "Expand Wilson parameter pairs and applicable temperature ranges",
+   "category": "thermo",
+   "status": {
+    "not run": 12
+   },
+   "reference": 0
+  },
+  {
+   "id": "T612",
+   "title": "Expand UNIQUAC parameter pairs and ensure consistent r/q conventions",
+   "category": "thermo",
+   "status": {
+    "not run": 12
+   },
+   "reference": 0
+  },
+  {
+   "id": "T613",
+   "title": "Expand original and Dortmund UNIFAC groups and interactions with documented provenance",
+   "category": "thermo",
+   "status": {
+    "not run": 12
+   },
+   "reference": 0
+  },
+  {
+   "id": "T614",
+   "title": "Expand temperature-dependent interaction parameters and document equation conventions",
+   "category": "thermo",
+   "status": {
+    "not run": 12
+   },
+   "reference": 0
+  },
+  {
+   "id": "T615",
+   "title": "Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations",
+   "category": "thermo",
+   "status": {
+    "not run": 12
+   },
+   "reference": 0
+  },
+  {
+   "id": "T616",
+   "title": "Extend experimental Henry constants for nonaqueous solvents and temperature ranges",
+   "category": "thermo",
+   "status": {
+    "not run": 12
+   },
+   "reference": 0
+  },
+  {
+   "id": "T617",
+   "title": "Expand sourced standard formation enthalpy records",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 8
+  },
+  {
+   "id": "T618",
+   "title": "Expand sourced Gibbs formation energy records",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 7
+  },
+  {
+   "id": "T619",
+   "title": "Audit and extend pure-component property regression including residuals and uncertainty",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 3
+   },
+   "reference": 4
+  },
+  {
+   "id": "T620",
+   "title": "Expand vapor-pressure correlations and documented validity ranges",
+   "category": "thermo",
+   "status": {
+    "passed": 12
+   },
+   "reference": 8
+  },
+  {
+   "id": "T621",
+   "title": "Expand heat-capacity correlations and documented validity ranges",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 8
+  },
+  {
+   "id": "T622",
+   "title": "Validate density and viscosity of pure fluids and mixtures independently, including pressure effects",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 5
+  },
+  {
+   "id": "T623",
+   "title": "Extend and validate mixture thermal conductivity correlations",
+   "category": "thermo",
+   "status": {
+    "passed": 8,
+    "not run": 4
+   },
+   "reference": 3
+  },
+  {
+   "id": "T624",
+   "title": "Audit and validate surface tension mixture models",
+   "category": "thermo",
+   "status": {
+    "passed": 7,
+    "not run": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T625",
+   "title": "Expand experimental binary diffusion measurements and associated ranges under existing task",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 3
+   },
+   "reference": 5
+  },
+  {
+   "id": "T626",
+   "title": "Expand solvent/temperature solubility records under existing task; no unsupported extrapolation",
+   "category": "thermo",
+   "status": {
+    "passed": 9,
+    "not run": 3
+   },
+   "reference": 5
+  },
+  {
+   "id": "T627",
+   "title": "Benchmark high-pressure gas mixtures against independent measurements",
+   "category": "thermo",
+   "status": {
+    "passed": 11,
+    "not run": 1
+   },
+   "reference": 8
+  },
+  {
+   "id": "T628",
+   "title": "Benchmark natural gas and petroleum-fraction properties against independent data",
+   "category": "thermo",
+   "status": {
+    "passed": 7,
+    "not run": 5
+   },
+   "reference": 5
+  },
+  {
+   "id": "T629",
+   "title": "TP flash, vapor fraction and component closure",
+   "category": "phase",
+   "status": {
+    "passed": 11
+   },
+   "reference": 2
+  },
+  {
+   "id": "T630",
+   "title": "PQ / pressure-vapor-fraction flash, specified fraction",
+   "category": "phase",
+   "status": {
+    "passed": 10,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T631",
+   "title": "PH flash / isenthalpic inversion",
+   "category": "phase",
+   "status": {
+    "passed": 8,
+    "not run": 3
+   },
+   "reference": 1
+  },
+  {
+   "id": "T632",
+   "title": "Bubble point and dew point at fixed pressure",
+   "category": "phase",
+   "status": {
+    "passed": 10,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T633",
+   "title": "Bubble pressure and dew pressure at fixed temperature",
+   "category": "phase",
+   "status": {
+    "passed": 9,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T634",
+   "title": "Three-phase VLLE flash material and phase closure",
+   "category": "phase",
+   "status": {
+    "passed": 7,
+    "not run": 4
+   },
+   "reference": 2
+  },
+  {
+   "id": "T635",
+   "title": "Liquid-liquid decanter tie-line and split",
+   "category": "phase",
+   "status": {
+    "passed": 6,
+    "not run": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T636",
+   "title": "Binary T-x-y diagram and azeotrope",
+   "category": "phase",
+   "status": {
+    "passed": 9,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T637",
+   "title": "Binary P-x-y diagram and azeotrope",
+   "category": "phase",
+   "status": {
+    "passed": 11
+   },
+   "reference": 2
+  },
+  {
+   "id": "T638",
+   "title": "P-T phase envelope critical point and extrema",
+   "category": "phase",
+   "status": {
+    "passed": 10,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T639",
+   "title": "Quality lines and critical locus branch tracking",
+   "category": "phase",
+   "status": {
+    "passed": 9,
+    "not run": 2
+   },
+   "reference": 1
+  },
+  {
+   "id": "T640",
+   "title": "Ternary LLE tie lines and plait point",
+   "category": "phase",
+   "status": {
+    "passed": 8,
+    "not run": 3
+   },
+   "reference": 1
+  },
+  {
+   "id": "T641",
+   "title": "Residue curves, distillation boundaries and heteroazeotropes",
+   "category": "phase",
+   "status": {
+    "passed": 7,
+    "not run": 4
+   },
+   "reference": 2
+  },
+  {
+   "id": "T642",
+   "title": "Solid-liquid eutectic diagram",
+   "category": "phase",
+   "status": {
+    "passed": 6,
+    "not run": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T643",
+   "title": "Solid solubility versus temperature and solvent",
+   "category": "phase",
+   "status": {
+    "passed": 6,
+    "not run": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T644",
+   "title": "Pitzer aqueous activity coefficients and pH",
+   "category": "phase",
+   "status": {
+    "passed": 9,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T645",
+   "title": "Electrolyte solution density and boiling/freezing point",
+   "category": "phase",
+   "status": {
+    "passed": 9,
+    "not run": 2
+   },
+   "reference": 1
+  },
+  {
+   "id": "T646",
+   "title": "Electrolyte precipitation on cooling and evaporation",
+   "category": "phase",
+   "status": {
+    "passed": 9,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T647",
+   "title": "Electrolyte NRTL existing NaCl/KCl scope",
+   "category": "phase",
+   "status": {
+    "passed": 7,
+    "not run": 4
+   },
+   "reference": 2
+  },
+  {
+   "id": "T648",
+   "title": "Methane hydrate equilibrium boundary when implemented",
+   "category": "phase",
+   "status": {
+    "passed": 8,
+    "not run": 3
+   },
+   "reference": 1
+  },
+  {
+   "id": "T649",
+   "title": "Gas membrane component permeation, retentate/permeate closure",
+   "category": "phase",
+   "status": {
+    "passed": 9,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T650",
+   "title": "Fixed-bed adsorption breakthrough curve and time",
+   "category": "phase",
+   "status": {
+    "passed": 10,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T651",
+   "title": "Component recovery splitter with recovery bounds",
+   "category": "phase",
+   "status": {
+    "passed": 8,
+    "not run": 3
+   },
+   "reference": 1
+  },
+  {
+   "id": "T652",
+   "title": "Countercurrent liquid-liquid extraction stages",
+   "category": "phase",
+   "status": {
+    "passed": 10,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T653",
+   "title": "Extend electrolyte NRTL beyond the current limited NaCl/KCl conditions with sourced parameters and tests",
+   "category": "phase",
+   "status": {
+    "passed": 11
+   },
+   "reference": 5
+  },
+  {
+   "id": "T654",
+   "title": "Integrate Pitzer evaporation/crystallisation and remaining duties, mixed salts and recycle support in the existing task",
+   "category": "phase",
+   "status": {
+    "not run": 11
+   },
+   "reference": 0
+  },
+  {
+   "id": "T655",
+   "title": "Extend multicomponent ionic speciation, electroneutrality and activity-based equilibrium with independent benchmarks",
+   "category": "phase",
+   "status": {
+    "passed": 11
+   },
+   "reference": 5
+  },
+  {
+   "id": "T656",
+   "title": "Fit electrolyte interaction and reaction equilibrium parameters to measured data with uncertainty",
+   "category": "phase",
+   "status": {
+    "passed": 8,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T657",
+   "title": "Couple electrolyte VLE with vapor/liquid material and energy balances",
+   "category": "phase",
+   "status": {
+    "passed": 11
+   },
+   "reference": 5
+  },
+  {
+   "id": "T658",
+   "title": "Couple electrolyte solid precipitation and solution equilibria to streams and duties",
+   "category": "phase",
+   "status": {
+    "not run": 11
+   },
+   "reference": 0
+  },
+  {
+   "id": "T659",
+   "title": "Model amine gas sweetening (MEA, DEA, MDEA) with sourced speciation and equilibrium data",
+   "category": "phase",
+   "status": {
+    "passed": 10
+   },
+   "reference": 2
+  },
+  {
+   "id": "T660",
+   "title": "Model sour-water equilibria with dissolved ammonia and acid gases",
+   "category": "phase",
+   "status": {
+    "passed": 8,
+    "not run": 2
+   },
+   "reference": 1
+  },
+  {
+   "id": "T661",
+   "title": "Model TEG gas dehydration with validated water/glycol equilibria",
+   "category": "phase",
+   "status": {
+    "passed": 10
+   },
+   "reference": 2
+  },
+  {
+   "id": "T662",
+   "title": "Extend gas hydrate equilibrium from the current limited methane-water benchmark to justified mixtures/ranges",
+   "category": "phase",
+   "status": {
+    "not run": 10
+   },
+   "reference": 0
+  },
+  {
+   "id": "T663",
+   "title": "Calculate solid CO2 equilibrium with independent phase-boundary data",
+   "category": "phase",
+   "status": {
+    "passed": 9,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T664",
+   "title": "Implement coupled vapor-liquid-solid flash with material and energy closure",
+   "category": "phase",
+   "status": {
+    "passed": 10
+   },
+   "reference": 2
+  },
+  {
+   "id": "T665",
+   "title": "Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data",
+   "category": "phase",
+   "status": {
+    "not run": 10
+   },
+   "reference": 0
+  },
+  {
+   "id": "T666",
+   "title": "Couple pH, speciation and precipitation to flowsheet unit balances and recycles",
+   "category": "phase",
+   "status": {
+    "not run": 10
+   },
+   "reference": 0
+  },
+  {
+   "id": "T667",
+   "title": "Integrate gas membrane permeation and phase/material balances into flowsheet",
+   "category": "phase",
+   "status": {
+    "not run": 10
+   },
+   "reference": 0
+  },
+  {
+   "id": "T668",
+   "title": "Model staged membrane separation with coupled pressure and recycle cases",
+   "category": "phase",
+   "status": {
+    "not run": 10
+   },
+   "reference": 0
+  },
+  {
+   "id": "T669",
+   "title": "Implement reverse-osmosis membrane with water and solute transport and pressure work",
+   "category": "phase",
+   "status": {
+    "not run": 10
+   },
+   "reference": 0
+  },
+  {
+   "id": "T670",
+   "title": "Integrate adsorption column with flowsheet stream states",
+   "category": "phase",
+   "status": {
+    "not run": 10
+   },
+   "reference": 0
+  },
+  {
+   "id": "T671",
+   "title": "Audit competitive multicomponent adsorption and extend where unsupported",
+   "category": "phase",
+   "status": {
+    "not run": 10
+   },
+   "reference": 0
+  },
+  {
+   "id": "T672",
+   "title": "Model adsorbent regeneration and cyclic recovery with energy balances",
+   "category": "phase",
+   "status": {
+    "not run": 10
+   },
+   "reference": 0
+  },
+  {
+   "id": "T673",
+   "title": "Benchmark multicomponent VLE against independent experimental data",
+   "category": "phase",
+   "status": {
+    "not run": 10
+   },
+   "reference": 0
+  },
+  {
+   "id": "T674",
+   "title": "Benchmark multicomponent VLLE against independent experimental data",
+   "category": "phase",
+   "status": {
+    "passed": 7,
+    "not run": 3
+   },
+   "reference": 5
+  },
+  {
+   "id": "T675",
+   "title": "Benchmark electrolyte speciation across documented conditions beyond initial cases",
+   "category": "phase",
+   "status": {
+    "passed": 7,
+    "not run": 3
+   },
+   "reference": 6
+  },
+  {
+   "id": "T676",
+   "title": "Fenske minimum stages",
+   "category": "distillation",
+   "status": {
+    "passed": 6
+   },
+   "reference": 1
+  },
+  {
+   "id": "T677",
+   "title": "Underwood minimum reflux",
+   "category": "distillation",
+   "status": {
+    "passed": 6
+   },
+   "reference": 1
+  },
+  {
+   "id": "T678",
+   "title": "Gilliland stage/reflux relation",
+   "category": "distillation",
+   "status": {
+    "passed": 6
+   },
+   "reference": 1
+  },
+  {
+   "id": "T679",
+   "title": "Shortcut column key recovery, condenser temperature and pressure drop",
+   "category": "distillation",
+   "status": {
+    "passed": 5,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T680",
+   "title": "Rigorous equilibrium-stage MESH column and stage profiles",
+   "category": "distillation",
+   "status": {
+    "passed": 6
+   },
+   "reference": 1
+  },
+  {
+   "id": "T681",
+   "title": "Partial condenser vapor/liquid distribution",
+   "category": "distillation",
+   "status": {
+    "passed": 5,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T682",
+   "title": "Multiple independent feed stages",
+   "category": "distillation",
+   "status": {
+    "passed": 5,
+    "not run": 1
+   },
+   "reference": 0
+  },
+  {
+   "id": "T683",
+   "title": "Liquid and vapor stage side draws",
+   "category": "distillation",
+   "status": {
+    "passed": 5,
+    "not run": 1
+   },
+   "reference": 0
+  },
+  {
+   "id": "T684",
+   "title": "Pumparound heat and mass balance",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 2
+   },
+   "reference": 0
+  },
+  {
+   "id": "T685",
+   "title": "Kettle reboiler equilibrium and duty",
+   "category": "distillation",
+   "status": {
+    "passed": 6
+   },
+   "reference": 1
+  },
+  {
+   "id": "T686",
+   "title": "Thermosiphon reboiler circulation and duty",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 0
+  },
+  {
+   "id": "T687",
+   "title": "Product purity adjustment and unreachable purity behavior",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T688",
+   "title": "Product recovery adjustment and unreachable recovery behavior",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T689",
+   "title": "Isothermal multistage absorber",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T690",
+   "title": "Isothermal multistage stripper",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T691",
+   "title": "Solvent extractive distillation",
+   "category": "distillation",
+   "status": {
+    "passed": 2,
+    "not run": 3
+   },
+   "reference": 1
+  },
+  {
+   "id": "T692",
+   "title": "McCabe-Thiele construction including q-line, stages and minimum reflux",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T693",
+   "title": "Sieve tray flooding and pressure drop",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T694",
+   "title": "Tray weeping and downcomer backup",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T695",
+   "title": "Tray layout geometry, areas, hole patterns and residence time",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T696",
+   "title": "Sieve tray liquid height and pressure-drop equation cases",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T697",
+   "title": "Packing flooding and pressure drop",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T698",
+   "title": "Packing mass-transfer height and HETP",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T699",
+   "title": "Rate-based packed distillation with one feed",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T700",
+   "title": "Reactive distillation phase/reaction equilibrium",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T701",
+   "title": "Simple batch distillation and transient composition",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T702",
+   "title": "Packing catalog-to-hydraulic-calculation consistency",
+   "category": "distillation",
+   "status": {
+    "not run": 5
+   },
+   "reference": 0
+  },
+  {
+   "id": "T703",
+   "title": "Support multiple independent feeds and corresponding energy balances in packed rate-based distillation",
+   "category": "distillation",
+   "status": {
+    "passed": 2,
+    "not run": 3
+   },
+   "reference": 1
+  },
+  {
+   "id": "T704",
+   "title": "Add rate-based absorption with coupled transfer and nonisothermal balance",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T705",
+   "title": "Add rate-based stripping with coupled transfer and nonisothermal balance",
+   "category": "distillation",
+   "status": {
+    "passed": 1,
+    "not run": 4
+   },
+   "reference": 0
+  },
+  {
+   "id": "T706",
+   "title": "Extend isothermal absorber to adiabatic and specified nonisothermal conditions",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T707",
+   "title": "Audit reboiled absorbers and refluxed strippers; add coherent integrated modes if absent",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T708",
+   "title": "Add rate-based tray column with interfacial heat and mass transfer",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T709",
+   "title": "Extend rate-based calculations to structured packing using suitable correlations",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T710",
+   "title": "Audit Murphree stage efficiency and validate the effect on column products and duty",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T711",
+   "title": "Audit multicomponent Maxwell-Stefan transport in rate-based models",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T712",
+   "title": "Couple hydraulic stage pressure profiles with rigorous separation calculation",
+   "category": "distillation",
+   "status": {
+    "passed": 3,
+    "not run": 2
+   },
+   "reference": 1
+  },
+  {
+   "id": "T713",
+   "title": "Expand tray-type-specific flooding correlations and verify validity ranges",
+   "category": "distillation",
+   "status": {
+    "not run": 5
+   },
+   "reference": 0
+  },
+  {
+   "id": "T714",
+   "title": "Extend and validate entrainment correlations by tray type",
+   "category": "distillation",
+   "status": {
+    "not run": 5
+   },
+   "reference": 0
+  },
+  {
+   "id": "T715",
+   "title": "Extend measured-calibrated weeping and dumping correlations; verify original coefficient sources",
+   "category": "distillation",
+   "status": {
+    "not run": 5
+   },
+   "reference": 0
+  },
+  {
+   "id": "T716",
+   "title": "Expand random packing catalogue and integrate selection without duplicating the existing work",
+   "category": "distillation",
+   "status": {
+    "not run": 5
+   },
+   "reference": 0
+  },
+  {
+   "id": "T717",
+   "title": "Expand structured packing geometry and hydraulic/mass-transfer catalogue",
+   "category": "distillation",
+   "status": {
+    "not run": 5
+   },
+   "reference": 0
+  },
+  {
+   "id": "T718",
+   "title": "Integrate the reactive distillation model into flowsheet material and energy balances",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T719",
+   "title": "Audit rigorous heteroazeotropic and three-phase column capability with independent benchmark",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T720",
+   "title": "Implement equilibrium-stage rigorous batch rectifier beyond simple batch distillation",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T721",
+   "title": "Implement time-variable reflux for the rigorous batch rectifier",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T722",
+   "title": "Implement constant product-purity control in batch distillation",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T723",
+   "title": "Model tray/packing liquid inventory during batch separation",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T724",
+   "title": "Model batch reflux drum and reboiler inventory and energy dynamics",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T725",
+   "title": "Calculate product cut composition, mass, duration and transitions",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T726",
+   "title": "Support batch operation step scheduling and termination conditions",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T727",
+   "title": "Optimize batch cycle duration subject to product and operating constraints",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T728",
+   "title": "Add semi-batch reactors with time-dependent feed and closed balances",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T729",
+   "title": "Add jacket/coil heat transfer and thermal response to batch reactor",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T730",
+   "title": "Extend batch reactor to variable inventory and feed/withdrawal with mass and volume consistency",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T731",
+   "title": "Benchmark absorbers and strippers using independent industrial or published cases",
+   "category": "distillation",
+   "status": {
+    "passed": 4,
+    "not run": 1
+   },
+   "reference": 4
+  },
+  {
+   "id": "T732",
+   "title": "Benchmark rigorous multicomponent distillation against independent published results",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 4
+  },
+  {
+   "id": "T733",
+   "title": "Benchmark rate-based columns against independent measurements",
+   "category": "distillation",
+   "status": {
+    "passed": 5
+   },
+   "reference": 4
+  },
+  {
+   "id": "T734",
+   "title": "Conversion reactor specified conversion and stoichiometric balance",
+   "category": "reactors",
+   "status": {
+    "passed": 5,
+    "not run": 4
+   },
+   "reference": 2
+  },
+  {
+   "id": "T735",
+   "title": "Yield reactor mass yield and elemental closure",
+   "category": "reactors",
+   "status": {
+    "passed": 3,
+    "not run": 6
+   },
+   "reference": 1
+  },
+  {
+   "id": "T736",
+   "title": "CSTR first-order kinetics and concentration balance",
+   "category": "reactors",
+   "status": {
+    "passed": 5,
+    "not run": 4
+   },
+   "reference": 1
+  },
+  {
+   "id": "T737",
+   "title": "CSTR higher-order reversible/adiabatic operation",
+   "category": "reactors",
+   "status": {
+    "passed": 8,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T738",
+   "title": "PFR isothermal kinetics and axial profile",
+   "category": "reactors",
+   "status": {
+    "passed": 9
+   },
+   "reference": 3
+  },
+  {
+   "id": "T739",
+   "title": "Adiabatic PFR energy balance and axial temperature",
+   "category": "reactors",
+   "status": {
+    "passed": 8,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T740",
+   "title": "Gas equilibrium reaction K and fugacity relation",
+   "category": "reactors",
+   "status": {
+    "passed": 7,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T741",
+   "title": "Liquid equilibrium reaction activity and K relation",
+   "category": "reactors",
+   "status": {
+    "passed": 6,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T742",
+   "title": "Gibbs minimization and elemental balance",
+   "category": "reactors",
+   "status": {
+    "passed": 7,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T743",
+   "title": "Arrhenius temperature dependence and units",
+   "category": "reactors",
+   "status": {
+    "passed": 6,
+    "not run": 3
+   },
+   "reference": 3
+  },
+  {
+   "id": "T744",
+   "title": "Reversible reaction with explicit reverse rate or equilibrium K",
+   "category": "reactors",
+   "status": {
+    "passed": 7,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T745",
+   "title": "Langmuir-Hinshelwood reaction-rate model",
+   "category": "reactors",
+   "status": {
+    "passed": 5,
+    "not run": 4
+   },
+   "reference": 1
+  },
+  {
+   "id": "T746",
+   "title": "Eley-Rideal reaction-rate model",
+   "category": "reactors",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T747",
+   "title": "Batch reactor isothermal constant-volume calculation",
+   "category": "reactors",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T748",
+   "title": "Batch reactor non-isothermal constant-pressure calculation",
+   "category": "reactors",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 1
+  },
+  {
+   "id": "T749",
+   "title": "Agitator impeller power and motor sizing",
+   "category": "reactors",
+   "status": {
+    "passed": 4,
+    "not run": 4
+   },
+   "reference": 1
+  },
+  {
+   "id": "T750",
+   "title": "Catalyst activity decay model",
+   "category": "reactors",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T751",
+   "title": "Packed-bed reactor pressure drop, heat transfer and conversion profiles",
+   "category": "reactors",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T752",
+   "title": "Fluidized-bed reactor conversion and phase balances",
+   "category": "reactors",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T753",
+   "title": "Trickle-bed reactor transfer and conversion",
+   "category": "reactors",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T754",
+   "title": "Catalyst replacement cycle and lifecycle economics",
+   "category": "reactors",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 1
+  },
+  {
+   "id": "T755",
+   "title": "Kinetic parameter regression and identifiability",
+   "category": "reactors",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T756",
+   "title": "Reaction kinetic data units, ranges and basis",
+   "category": "reactors",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T757",
+   "title": "Catalyst catalog values, provenance and absent properties",
+   "category": "reactors",
+   "status": {
+    "passed": 4,
+    "not run": 4
+   },
+   "reference": 1
+  },
+  {
+   "id": "T758",
+   "title": "Integrate packed-bed reactor as a flowsheet unit using solved inlet states",
+   "category": "reactors",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T759",
+   "title": "Integrate fluidized-bed reactor as a flowsheet unit using solved inlet states",
+   "category": "reactors",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 3
+  },
+  {
+   "id": "T760",
+   "title": "Integrate trickle-bed reactor as a flowsheet unit using solved inlet states",
+   "category": "reactors",
+   "status": {
+    "passed": 4,
+    "not run": 4
+   },
+   "reference": 2
+  },
+  {
+   "id": "T761",
+   "title": "Extend gas-liquid kinetics with coupled mass transfer and phase equilibrium",
+   "category": "reactors",
+   "status": {
+    "passed": 4,
+    "not run": 4
+   },
+   "reference": 2
+  },
+  {
+   "id": "T762",
+   "title": "Extend gas-liquid-solid heterogeneous kinetics and transfer limitations",
+   "category": "reactors",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 3
+  },
+  {
+   "id": "T763",
+   "title": "Model polymerization kinetics using independently documented rate laws",
+   "category": "reactors",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T764",
+   "title": "Calculate polymer molecular-weight distribution and moments with a benchmark",
+   "category": "reactors",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T765",
+   "title": "Extend kinetic parameter estimation to multiple coupled reactions with uncertainty and identifiability checks",
+   "category": "reactors",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T766",
+   "title": "Extend sourced kinetic rate-constant data under the existing task",
+   "category": "reactors",
+   "status": {
+    "passed": 4,
+    "not run": 4
+   },
+   "reference": 2
+  },
+  {
+   "id": "T767",
+   "title": "Expand catalyst physical and kinetic records with provenance and applicable conditions",
+   "category": "reactors",
+   "status": {
+    "passed": 3,
+    "not run": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T768",
+   "title": "Couple catalyst deactivation and changing reaction rates to the flowsheet",
+   "category": "reactors",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 3
+  },
+  {
+   "id": "T769",
+   "title": "Benchmark packed-bed and fluidized-bed reactors against independent data",
+   "category": "reactors",
+   "status": {
+    "passed": 8
+   },
+   "reference": 6
+  },
+  {
+   "id": "T770",
+   "title": "Heater/cooler specified temperature and signed duty",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T771",
+   "title": "Heater/cooler specified duty and outlet state",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T772",
+   "title": "Two-stream exchanger energy balance and temperature specifications",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T773",
+   "title": "UA-LMTD countercurrent rating and zero approach limits",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T774",
+   "title": "Co-current exchanger rating",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T775",
+   "title": "Zoned sensible/latent heat-transfer duty and internal pinch",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T776",
+   "title": "Kern shell-and-tube geometry rating and film coefficients",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T777",
+   "title": "Shell-and-tube preliminary area and exchanger sizing",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T778",
+   "title": "Bell-Delaware leakage, bypass, heat transfer and pressure drop",
+   "category": "heat",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T779",
+   "title": "Tube vibration frequency and supported screening limits",
+   "category": "heat",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 1
+  },
+  {
+   "id": "T780",
+   "title": "Plate heat exchanger sizing and chevron geometry",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T781",
+   "title": "Plate heat exchanger fixed plate-count rating",
+   "category": "heat",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T782",
+   "title": "Air cooler air flow, duty, fan power and finned area",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T783",
+   "title": "Fired heater efficiency, fuel, air and calculated emissions",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T784",
+   "title": "Cooling tower Merkel number, evaporation, drift and makeup",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T785",
+   "title": "Multiple-effect evaporation forward feed",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T786",
+   "title": "Multiple-effect evaporation backward feed",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T787",
+   "title": "Pinch temperature and minimum utility targets",
+   "category": "heat",
+   "status": {
+    "passed": 5,
+    "web": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T788",
+   "title": "Composite and grand composite curves",
+   "category": "heat",
+   "status": {
+    "passed": 1,
+    "web": 5,
+    "not run": 2
+   },
+   "reference": 0
+  },
+  {
+   "id": "T789",
+   "title": "Heat exchanger network synthesis energy targets",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T790",
+   "title": "Utility demand and utility system optimization",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T791",
+   "title": "Steam header and condensate network balance",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T792",
+   "title": "Fouling resistance data and range checks",
+   "category": "heat",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 1
+  },
+  {
+   "id": "T793",
+   "title": "Implement double-pipe exchanger sizing and fixed-geometry rating",
+   "category": "heat",
+   "status": {
+    "passed": 8
+   },
+   "reference": 2
+  },
+  {
+   "id": "T794",
+   "title": "Implement multistream heat exchanger with coupled energy balance and temperature constraints",
+   "category": "heat",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 1
+  },
+  {
+   "id": "T795",
+   "title": "Extend multistream heat exchanger to LNG cryogenic/phase-change service with reference benchmarks",
+   "category": "heat",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 1
+  },
+  {
+   "id": "T796",
+   "title": "Extend plate exchanger rating to two-phase heat transfer and pressure losses",
+   "category": "heat",
+   "status": {
+    "passed": 2,
+    "not run": 6
+   },
+   "reference": 1
+  },
+  {
+   "id": "T797",
+   "title": "Integrate plate exchanger design/rating into flowsheet",
+   "category": "heat",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T798",
+   "title": "Integrate detailed Bell-Delaware geometry and pressure losses with flowsheet rating",
+   "category": "heat",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T799",
+   "title": "Implement fixed-bundle air-cooler off-design rating rather than required-area sizing only",
+   "category": "heat",
+   "status": {
+    "passed": 5,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T800",
+   "title": "Extend kettle reboiler thermal sizing and geometry-based rating",
+   "category": "heat",
+   "status": {
+    "passed": 5,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T801",
+   "title": "Couple thermosiphon circulation hydraulics and thermal duty",
+   "category": "heat",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T802",
+   "title": "Audit forced-circulation reboiler rating; add validated mode if absent",
+   "category": "heat",
+   "status": {
+    "passed": 4,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T803",
+   "title": "Expand validated film-condensation heat transfer and pressure-loss correlations",
+   "category": "heat",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T804",
+   "title": "Expand validated flow-boiling heat transfer and pressure-loss correlations",
+   "category": "heat",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T805",
+   "title": "Expand fouling resistance data with service conditions and applicability under existing task",
+   "category": "heat",
+   "status": {
+    "passed": 3,
+    "not run": 4
+   },
+   "reference": 1
+  },
+  {
+   "id": "T806",
+   "title": "Integrate fired-heater process heat, combustion and efficiency model as a flowsheet unit",
+   "category": "heat",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T807",
+   "title": "Integrate multiple-effect evaporator balances as a flowsheet unit",
+   "category": "heat",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T808",
+   "title": "Verify exchanger design/rating against independently available equipment performance data",
+   "category": "heat",
+   "status": {
+    "passed": 5,
+    "not run": 2
+   },
+   "reference": 4
+  },
+  {
+   "id": "T809",
+   "title": "Isenthalpic valve outlet and pressure specification",
+   "category": "hydraulics",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T810",
+   "title": "Pump pressure rise, efficiency and shaft power",
+   "category": "hydraulics",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T811",
+   "title": "Compressor isentropic pressure/temperature/power",
+   "category": "hydraulics",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T812",
+   "title": "Expander efficiency and energy recovery",
+   "category": "hydraulics",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 1
+  },
+  {
+   "id": "T813",
+   "title": "Polytropic compressor and pressure/enthalpy calculations",
+   "category": "hydraulics",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T814",
+   "title": "Multistage compression with intercooling",
+   "category": "hydraulics",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 1
+  },
+  {
+   "id": "T815",
+   "title": "Single-phase liquid pipe pressure loss",
+   "category": "hydraulics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T816",
+   "title": "Single-phase compressible gas pipe pressure loss",
+   "category": "hydraulics",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T817",
+   "title": "Two-phase pipe pressure loss and regime",
+   "category": "hydraulics",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T818",
+   "title": "Fitting loss coefficients and elevation/static head",
+   "category": "hydraulics",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T819",
+   "title": "Liquid network pressure and flow balance including loops",
+   "category": "hydraulics",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T820",
+   "title": "Economic pipe diameter annual-cost comparison",
+   "category": "hydraulics",
+   "status": {
+    "passed": 3,
+    "not run": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T821",
+   "title": "Pump/system operating point and curve interpolation",
+   "category": "hydraulics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T822",
+   "title": "NPSH margin from sourced or user-entered curves",
+   "category": "hydraulics",
+   "status": {
+    "passed": 7
+   },
+   "reference": 2
+  },
+  {
+   "id": "T823",
+   "title": "Pump speed affinity law response",
+   "category": "hydraulics",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T824",
+   "title": "Compressor map corrected variables, interpolation and limits",
+   "category": "hydraulics",
+   "status": {
+    "passed": 7
+   },
+   "reference": 2
+  },
+  {
+   "id": "T825",
+   "title": "Control-valve Kv/Cv preliminary sizing",
+   "category": "hydraulics",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T826",
+   "title": "Separator vessel diameter/height preliminary sizing",
+   "category": "hydraulics",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T827",
+   "title": "Pump and compressor preliminary equipment sizing",
+   "category": "hydraulics",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T828",
+   "title": "Vacuum air leakage and pumping-load estimation",
+   "category": "hydraulics",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 1
+  },
+  {
+   "id": "T829",
+   "title": "Liquid jet pump model",
+   "category": "hydraulics",
+   "status": {
+    "passed": 2,
+    "not run": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T830",
+   "title": "Pipe size/schedule and roughness table lookup",
+   "category": "hydraulics",
+   "status": {
+    "passed": 5,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T831",
+   "title": "Compressor map source and range checks",
+   "category": "hydraulics",
+   "status": {
+    "passed": 4,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T832",
+   "title": "Pump curve source and range checks",
+   "category": "hydraulics",
+   "status": {
+    "passed": 4,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T833",
+   "title": "Extend simultaneous pressure-flow network from liquid to compressible gas",
+   "category": "hydraulics",
+   "status": {
+    "passed": 5,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T834",
+   "title": "Extend pressure-flow network to validated two-phase flow",
+   "category": "hydraulics",
+   "status": {
+    "passed": 4,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T835",
+   "title": "Audit reverse-flow handling and verify signed pressure losses and mass balances",
+   "category": "hydraulics",
+   "status": {
+    "passed": 5,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T836",
+   "title": "Model time-dependent pipe flow with inventories and independently checked transients",
+   "category": "hydraulics",
+   "status": {
+    "passed": 7
+   },
+   "reference": 2
+  },
+  {
+   "id": "T837",
+   "title": "Integrate pressure/flow network nodes as flowsheet units with consistent pressure specs",
+   "category": "hydraulics",
+   "status": {
+    "passed": 4,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T838",
+   "title": "Embed pump head/efficiency/NPSH curve rating in flowsheet rather than separate analysis",
+   "category": "hydraulics",
+   "status": {
+    "passed": 5,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T839",
+   "title": "Embed compressor speed map and operating limits in flowsheet",
+   "category": "hydraulics",
+   "status": {
+    "passed": 5,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T840",
+   "title": "Audit parallel pump operating points and flow sharing; verify network benchmark",
+   "category": "hydraulics",
+   "status": {
+    "passed": 4,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T841",
+   "title": "Audit series pump operating points; verify network benchmark",
+   "category": "hydraulics",
+   "status": {
+    "passed": 3,
+    "not run": 4
+   },
+   "reference": 1
+  },
+  {
+   "id": "T842",
+   "title": "Implement sourced steam-jet ejector performance model; block until suitable experimental/vendor data are available",
+   "category": "hydraulics",
+   "status": {
+    "passed": 5,
+    "not run": 2
+   },
+   "reference": 1
+  },
+  {
+   "id": "T843",
+   "title": "Audit orifice sizing/rating modes and applicability",
+   "category": "hydraulics",
+   "status": {
+    "passed": 4,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T844",
+   "title": "Integrate control-valve Cv/Kv rating and opening into flowsheet",
+   "category": "hydraulics",
+   "status": {
+    "passed": 5,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T845",
+   "title": "Extend choked-flow and cavitation checks for valves with valid ranges",
+   "category": "hydraulics",
+   "status": {
+    "passed": 4,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T846",
+   "title": "Expand independently sourced pump performance data under existing task; illustrative curves are not certified",
+   "category": "hydraulics",
+   "status": {
+    "passed": 3,
+    "not run": 4
+   },
+   "reference": 1
+  },
+  {
+   "id": "T847",
+   "title": "Expand sourced compressor maps under existing task; distinguish illustrative endpoints from verified surge/choke",
+   "category": "hydraulics",
+   "status": {
+    "passed": 3,
+    "not run": 4
+   },
+   "reference": 1
+  },
+  {
+   "id": "T848",
+   "title": "Validate pump and compressor predicted performance against independently sourced measurements",
+   "category": "hydraulics",
+   "status": {
+    "passed": 7
+   },
+   "reference": 5
+  },
+  {
+   "id": "T849",
+   "title": "Validate two-phase piping against independent measurements",
+   "category": "hydraulics",
+   "status": {
+    "passed": 5,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T850",
+   "title": "Single-loop PID step response and stability margins",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T851",
+   "title": "Ziegler-Nichols tuning",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T852",
+   "title": "Cohen-Coon tuning",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T853",
+   "title": "SIMC tuning",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T854",
+   "title": "Dynamic stream hold-up and first-order response",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T855",
+   "title": "Dynamic PI control loop and recycle response",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T856",
+   "title": "Cascade control response",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T857",
+   "title": "Feedforward control with disturbance response",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T858",
+   "title": "Split-range control with actuator bounds",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T859",
+   "title": "Actuator lag and rate limits",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T860",
+   "title": "Sensor lag and measurement delay",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T861",
+   "title": "Process ramp startup and shutdown scenarios",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T862",
+   "title": "Overshoot, settling time and integrated absolute error",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T863",
+   "title": "Time-series export and time-grid consistency",
+   "category": "dynamics",
+   "status": {
+    "passed": 8,
+    "web": 1
+   },
+   "reference": 4
+  },
+  {
+   "id": "T864",
+   "title": "Implement material and energy inventories inside units, not only upstream stream lags",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T865",
+   "title": "Implement dynamic flash vessel with inventory and pressure coupling",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T866",
+   "title": "Implement dynamic separator phase inventories and outlet flows",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T867",
+   "title": "Implement dynamic storage tank mass, level and thermal balance",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T868",
+   "title": "Implement dynamic CSTR species and energy balances",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T869",
+   "title": "Implement dynamic PFR axial inventories and time integration",
+   "category": "dynamics",
+   "status": {
+    "passed": 9
+   },
+   "reference": 5
+  },
+  {
+   "id": "T870",
+   "title": "Implement dynamic distillation column with stage holdup and energy balances",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 4
+  },
+  {
+   "id": "T871",
+   "title": "Implement dynamic heat exchanger with thermal inventories",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 4
+  },
+  {
+   "id": "T872",
+   "title": "Model dynamic reboiler liquid inventory and duty response",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 4
+  },
+  {
+   "id": "T873",
+   "title": "Model dynamic condenser vapor/liquid inventory and thermal response",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 4
+  },
+  {
+   "id": "T874",
+   "title": "Couple dynamic vessel pressure to material/energy inventories and outlet hydraulics",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 4
+  },
+  {
+   "id": "T875",
+   "title": "Calculate liquid level from inventory, geometry and flow",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 4
+  },
+  {
+   "id": "T876",
+   "title": "Couple dynamic vapor-liquid equilibrium with instantaneous or finite transfer assumptions as validated",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T877",
+   "title": "Integrate full PID behavior including derivative and anti-windup into dynamic flowsheet",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T878",
+   "title": "Implement pressure-driven dynamics with coupled network flows and phase balances",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 4
+  },
+  {
+   "id": "T879",
+   "title": "Add reusable time-delay behavior for process signals/streams as appropriate",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T880",
+   "title": "Extend dynamic schedules to event-based switches and termination conditions",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T881",
+   "title": "Implement a consistent differential-algebraic equation solver for dynamic flowsheets",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 4
+  },
+  {
+   "id": "T882",
+   "title": "Audit stiff numerical integration, error control and event handling against reference solutions",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T883",
+   "title": "Initialize dynamic equipment inventories from a converged steady-state solution and validate consistency",
+   "category": "dynamics",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T884",
+   "title": "Validate dynamic processes against exact and independent published transient cases",
+   "category": "dynamics",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 4
+  },
+  {
+   "id": "T885",
+   "title": "Equipment purchase-cost correlation and factors for pumps",
+   "category": "economics",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T886",
+   "title": "Equipment purchase-cost correlation for compressors/expanders",
+   "category": "economics",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T887",
+   "title": "Equipment purchase-cost correlation for exchangers",
+   "category": "economics",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T888",
+   "title": "Equipment purchase-cost correlation for heaters",
+   "category": "economics",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T889",
+   "title": "Equipment purchase-cost correlation for vessels/columns/reactors",
+   "category": "economics",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T890",
+   "title": "Bare-module, total-module and grassroots CAPEX",
+   "category": "economics",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T891",
+   "title": "Annual OPEX, utility cost and revenue",
+   "category": "economics",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T892",
+   "title": "Discounted annual cash flow and NPV",
+   "category": "economics",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T893",
+   "title": "IRR, ROI and payback with documented conventions",
+   "category": "economics",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T894",
+   "title": "Straight-line and declining-balance depreciation",
+   "category": "economics",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T895",
+   "title": "Sum-of-years-digits and MACRS depreciation schedules",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T896",
+   "title": "Tax and financing cash flow with loans and loss treatment",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T897",
+   "title": "Price, currency exchange and time-basis conversion",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T898",
+   "title": "Location factor calculation",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T899",
+   "title": "Cost index escalation with user-supplied lawful indices",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T900",
+   "title": "Minimum selling price to meet return target",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T901",
+   "title": "Economic break-even production and price",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T902",
+   "title": "Economic scenario comparison on common basis",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T903",
+   "title": "Sourced cost correlations, unit and range checks",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T904",
+   "title": "Expand independently sourced equipment purchase-cost correlations and range coverage",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 3
+  },
+  {
+   "id": "T905",
+   "title": "Expand material correction factors with documented bases and limits",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 3
+  },
+  {
+   "id": "T906",
+   "title": "Expand pressure correction factors with documented bases and limits",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 3
+  },
+  {
+   "id": "T907",
+   "title": "Extend installed-cost factors by equipment class and size; distinguish purchase and installed estimates",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T908",
+   "title": "Extend preliminary piping and instrumentation cost estimates",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T909",
+   "title": "Expand operating and maintenance cost scenarios, with user-supplied sourced assumptions",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T910",
+   "title": "Apply uncertainty propagation to project capital cost and economics",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T911",
+   "title": "Couple equipment sizing/rating with economic constrained optimization",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T912",
+   "title": "Validate equipment costing against independent source examples on comparable cost bases",
+   "category": "economics",
+   "status": {
+    "passed": 5
+   },
+   "reference": 4
+  },
+  {
+   "id": "T913",
+   "title": "Inert solid feed mass, density and sensible energy",
+   "category": "solids",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T914",
+   "title": "Inert solid mixer routing and balance",
+   "category": "solids",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T915",
+   "title": "Inert solid splitter routing and balance",
+   "category": "solids",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T916",
+   "title": "Inert solids in supported valves, heaters and pumps",
+   "category": "solids",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T917",
+   "title": "Fixed-recovery filter cake and liquid carryover",
+   "category": "solids",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T918",
+   "title": "Solid recycle fixed-split routing when merged",
+   "category": "solids",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T919",
+   "title": "Crystallizer yield, crystal size and solids balance",
+   "category": "solids",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T920",
+   "title": "Filter area/time calculation",
+   "category": "solids",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T921",
+   "title": "Batch dryer moisture and drying time",
+   "category": "solids",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T922",
+   "title": "Cyclone size, collection efficiency and pressure drop",
+   "category": "solids",
+   "status": {
+    "passed": 6
+   },
+   "reference": 2
+  },
+  {
+   "id": "T923",
+   "title": "Expose and use particle-size distributions in flowsheet solids models",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T924",
+   "title": "Complete and validate solid recycle under the existing task, including limitations beyond fixed split",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T925",
+   "title": "Integrate crystallizer material and energy balances and PSD into flowsheet",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T926",
+   "title": "Implement rotary dryer design/rating with solids moisture and heat balance",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T927",
+   "title": "Implement continuous solids dryer with gas/solids balances",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T928",
+   "title": "Integrate batch drying results and solids inventory with flowsheet",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T929",
+   "title": "Integrate cyclone separation and pressure drop with flowsheet and PSD",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T930",
+   "title": "Implement hydrocyclone grade-efficiency and pressure-loss model",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T931",
+   "title": "Implement centrifuge solids separation and energy/throughput model",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T932",
+   "title": "Implement baghouse filtration efficiency and pressure drop",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T933",
+   "title": "Implement electrostatic precipitator collection efficiency with justified model",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T934",
+   "title": "Implement crusher size reduction and power requirement",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T935",
+   "title": "Implement grinder product PSD and energy demand",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T936",
+   "title": "Implement screening/classification with size-dependent split",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T937",
+   "title": "Implement sedimentation/thickener solids and liquid balances",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T938",
+   "title": "Implement solids washing with liquid/solute recovery balances",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 1
+  },
+  {
+   "id": "T939",
+   "title": "Couple filter geometry, cake resistance and duty/time/throughput to the existing filter unit",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 2
+  },
+  {
+   "id": "T940",
+   "title": "Validate solids separation equipment against measured cases",
+   "category": "solids",
+   "status": {
+    "passed": 5
+   },
+   "reference": 4
+  },
+  {
+   "id": "T941",
+   "title": "HDA benzene plant CHEMCAD case, matched inputs and all disclosed stream/duty differences",
+   "category": "plants",
+   "status": {
+    "passed": 8,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T942",
+   "title": "Turton cumene Unit 800 published CHEMCAD flowsheet",
+   "category": "plants",
+   "status": {
+    "passed": 6,
+    "not run": 3
+   },
+   "reference": 3
+  },
+  {
+   "id": "T943",
+   "title": "Turton DME Unit 200 published CHEMCAD flowsheet",
+   "category": "plants",
+   "status": {
+    "passed": 3,
+    "not run": 6
+   },
+   "reference": 1
+  },
+  {
+   "id": "T944",
+   "title": "HDA template plausibility and conservation, not independent validation",
+   "category": "plants",
+   "status": {
+    "passed": 6,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T945",
+   "title": "Eligible DWSIM shadow comparisons on supported property methods and equivalent spec",
+   "category": "plants",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T946",
+   "title": "Eligible DWSIM compressor/recycle/exchanger comparison matrices",
+   "category": "plants",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T947",
+   "title": "Eligible DWSIM flash and reactor comparison matrices",
+   "category": "plants",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T948",
+   "title": "Integrated flowsheets composed of mixing, compression, flash and heat duties",
+   "category": "plants",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T949",
+   "title": "Integrated separation flowsheets with multiple coupled recycles and feeds",
+   "category": "plants",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T950",
+   "title": "Integrated plant-level steady/dynamic cases and mass-energy closure",
+   "category": "plants",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T951",
+   "title": "Benchmark large plant flowsheets with multiple coupled recycles",
+   "category": "plants",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 4
+  },
+  {
+   "id": "T952",
+   "title": "Compare equivalent CHEMCAD, DWSIM and independent experimental reference cases where inputs/data/permissions permit; retain documented differences",
+   "category": "plants",
+   "status": {
+    "passed": 8
+   },
+   "reference": 6
+  },
+  {
+   "id": "T953",
+   "title": "Feed validation, composition normalization and SI unit conversions",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "web": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T954",
+   "title": "Mixer total/component mass and enthalpy balances, different inlet states",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T955",
+   "title": "Splitter total/component mass and energy balances",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T956",
+   "title": "Unit and entire flowsheet mass/component/energy closure and sign conventions",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "web": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T957",
+   "title": "Direct-substitution recycle convergence and unreachable cases",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T958",
+   "title": "Wegstein recycle convergence and bounds",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T959",
+   "title": "Broyden recycle convergence",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T960",
+   "title": "Newton recycle convergence",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T961",
+   "title": "Simultaneous recycle and design-target solution",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T962",
+   "title": "Sparse solver scaling and conditioning",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T963",
+   "title": "Automatic differentiation versus independent numerical differences",
+   "category": "stress",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T964",
+   "title": "Continuation/homotopy residual and solution consistency",
+   "category": "stress",
+   "status": {
+    "passed": 2,
+    "not run": 6
+   },
+   "reference": 1
+  },
+  {
+   "id": "T965",
+   "title": "Degrees of freedom and inconsistent specification detection",
+   "category": "stress",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T966",
+   "title": "Measurement reconciliation with uncertainty and gross errors",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T967",
+   "title": "Convergence diagnostics and failed-unit/recycle handling",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T968",
+   "title": "Set formulas, design specifications and Adjust target solver",
+   "category": "stress",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 3
+  },
+  {
+   "id": "T969",
+   "title": "Sensitivity studies with independent perturbation response",
+   "category": "stress",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 3
+  },
+  {
+   "id": "T970",
+   "title": "Single objective constrained optimization",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T971",
+   "title": "Multiobjective Pareto optimization",
+   "category": "stress",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T972",
+   "title": "Parallel independent studies and determinism",
+   "category": "stress",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 1
+  },
+  {
+   "id": "T973",
+   "title": "Latin-hypercube Monte Carlo and rank correlation",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 2
+  },
+  {
+   "id": "T974",
+   "title": "Metric/English/SI and mass-basis feed equivalence",
+   "category": "stress",
+   "status": {
+    "passed": 2,
+    "web": 6
+   },
+   "reference": 1
+  },
+  {
+   "id": "T975",
+   "title": "CLI/Python runtime numerical equivalence",
+   "category": "stress",
+   "status": {
+    "passed": 6,
+    "not run": 2
+   },
+   "reference": 2
+  },
+  {
+   "id": "T976",
+   "title": "Browser/native numerical equivalence including offline runtime",
+   "category": "stress",
+   "status": {
+    "web": 8
+   },
+   "reference": 0
+  },
+  {
+   "id": "T977",
+   "title": "Preliminary storage tank calculation and input validity",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T978",
+   "title": "Preliminary relief valve output applicability and independent review",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T979",
+   "title": "Preliminary vessel shell/head, pressure and mass sizing",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T980",
+   "title": "Stream physical and chemical exergy",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T981",
+   "title": "Exergy destruction, heat boundary and efficiency",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T982",
+   "title": "Water pinch, reuse and regeneration with one contaminant",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T983",
+   "title": "Carbon footprint including feed, utility, flaring/vent boundary",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T984",
+   "title": "E-factor and atom economy, mass intensity and carbon efficiency",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T985",
+   "title": "Energy/material Sankey balance residual consistency",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T986",
+   "title": "Waste-stream mass, organic carbon and oxygen demand",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T987",
+   "title": "Emissions inventory and emission factor source checks",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T988",
+   "title": "Design-limit and alarm arithmetic checks",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T989",
+   "title": "Plant-data timestamps, aggregation and measured/simulated comparisons",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T990",
+   "title": "Calculation trace quantities agree with actual solver outputs",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T991",
+   "title": "Diagnostic explanations do not fabricate numerical results",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T992",
+   "title": "Validation runner negative cases: missing reference, nonconvergence and preserved failed results",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T993",
+   "title": "Nested and copied block solves preserve numerical results and external boundaries",
+   "category": "stress",
+   "status": {
+    "passed": 4,
+    "web": 4
+   },
+   "reference": 1
+  },
+  {
+   "id": "T994",
+   "title": "Extend relief modelling beyond the current preliminary tool to validated multiphase cases",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T995",
+   "title": "Assess DIERS-style reactive/multiphase relief model coverage and implement only with independent qualified review",
+   "category": "stress",
+   "status": {
+    "blocked": 8
+   },
+   "reference": 0
+  },
+  {
+   "id": "T996",
+   "title": "Develop validated emergency depressurization model with standard applicability limits",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T997",
+   "title": "Develop validated transient blowdown calculations with inventory and boundary conditions",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T998",
+   "title": "Develop coupled dynamic relief-network analysis with independent safety review",
+   "category": "stress",
+   "status": {
+    "blocked": 8
+   },
+   "reference": 0
+  },
+  {
+   "id": "T999",
+   "title": "Extend relief device performance rating and applicability checks",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T1000",
+   "title": "Audit coupled relief backpressure support, with independent reference cases",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T1001",
+   "title": "Audit bursting-disc sizing and applicability against appropriate sources",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T1002",
+   "title": "Develop validated flare-header hydraulic analysis for preliminary engineering",
+   "category": "stress",
+   "status": {
+    "passed": 8
+   },
+   "reference": 3
+  },
+  {
+   "id": "T1003",
+   "title": "Extend reactive-system thermal-runaway assessment with independent data and qualified safety review",
+   "category": "stress",
+   "status": {
+    "blocked": 8
+   },
+   "reference": 0
+  },
+  {
+   "id": "T1004",
+   "title": "Develop validated multiphase relief piping network calculations; require independent safety review",
+   "category": "stress",
+   "status": {
+    "blocked": 8
+   },
+   "reference": 0
+  },
+  {
+   "id": "T1005",
+   "title": "Complete full equation-oriented flowsheet solver through the existing task, beyond simultaneous modular recycles and studies",
+   "category": "stress",
+   "status": {
+    "not run": 8
+   },
+   "reference": 0
+  },
+  {
+   "id": "T1006",
+   "title": "Expose unit equations and solve coupled unit constraints simultaneously; coordinate within T286",
+   "category": "stress",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T1007",
+   "title": "Extend verified automatic/analytic Jacobians to open unit equations",
+   "category": "stress",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T1008",
+   "title": "Benchmark sparse solver scaling on increasing flowsheet sizes and stiffness",
+   "category": "stress",
+   "status": {
+    "passed": 5,
+    "not run": 3
+   },
+   "reference": 2
+  },
+  {
+   "id": "T1009",
+   "title": "Audit phase-stability coverage and validate against independent equilibrium cases",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T1010",
+   "title": "Improve multiphase flash convergence while preserving material/energy closure and original tolerances",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T1011",
+   "title": "Audit and verify convergence across phase appearance/disappearance",
+   "category": "stress",
+   "status": {
+    "passed": 7,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T1012",
+   "title": "Audit detection of multiple steady-state solutions with independently reproducible cases",
+   "category": "stress",
+   "status": {
+    "passed": 6,
+    "not run": 1
+   },
+   "reference": 3
+  },
+  {
+   "id": "T1013",
+   "title": "Extend recycle convergence benchmarks to larger coupled loops, with diagnostics",
+   "category": "stress",
+   "status": {
+    "passed": 7
+   },
+   "reference": 3
+  },
+  {
+   "id": "T1014",
+   "title": "Extend simultaneous solver to solids and electrolyte inventory/constraints",
+   "category": "stress",
+   "status": {
+    "passed": 7
+   },
+   "reference": 3
+  },
+  {
+   "id": "T1015",
+   "title": "Extend nonlinear constrained optimization robustness and scaling; validate infeasible cases",
+   "category": "stress",
+   "status": {
+    "passed": 7
+   },
+   "reference": 3
+  }
+ ],
+ "reasons": {
+  "not run": 275,
+  "not run: no case of its own": 83,
+  "not run: no further independent reference or distinct condition; the other cases of this suite cover the model": 52,
+  "blocked: the calculation waits for an independent expert review": 32,
+  "not run: no further mode": 14,
+  "not run: no further independent reference or distinct condition; the other cases of this suite cover the calculation": 13,
+  "not run: no further independent reference": 9,
+  "not run: SI units only": 8,
+  "not run: the low and the high pressure are one test": 5,
+  "not run: no open measurement of a petroleum fraction with all inputs found": 5,
+  "not run: one operating point only": 5,
+  "not run: the packing table was removed because its only source cannot be opened (D404); waits for T299": 5,
+  "not run: algebraic model without a profile": 5,
+  "not run: closed formula": 5,
+  "not run: no boundary case of its own": 4,
+  "not run: API-SRK is not in the engine (D405)": 4,
+  "not run: modified SRK is not in the engine (D405)": 4,
+  "not run: no further boundary": 4,
+  "not run: no further open record": 4,
+  "not run: the equation has no pressure": 3,
+  "not run: tested together with the temperature": 3,
+  "not run: aqueous solutions at one pressure": 3,
+  "not run: a fit of coefficients has no phase that can vanish": 3,
+  "not run: no measured case with readable numbers was found": 3,
+  "not run: one measured system only": 3,
+  "not run: no open table of measured species found": 3,
+  "not run: one column only": 3,
+  "not run: an equilibrium reactor has no volume": 3,
+  "not run: the unit has a constant efficiency at any flow": 3,
+  "not run: a table has no balance": 3,
+  "not run: a CHEMCAD case or published table fixes one operating point; no second one is available": 3,
+  "not run: no low temperature case of its own": 2,
+  "not run: no high temperature case of its own": 2,
+  "not run: the derivatives are part of the limiting case": 2,
+  "not run: no limiting case of its own": 2,
+  "not run: no measured value away from 25 °C": 2,
+  "not run: one pressure only": 2,
+  "not run: no low pressure case of its own": 2,
+  "not run: saturation has no pressure of its own": 2,
+  "not run: a pure component has no composition": 2,
+  "not run: the activity model has no pressure": 2,
+  "not run: the same fixture as VAL-TH-0665": 2,
+  "not run: no further missing mode": 2,
+  "not run: no third independent reference": 2,
+  "not run: no duplicate to link": 2,
+  "not run: solids and liquids at one pressure": 2,
+  "not run: no measured stripper with all inputs found": 2,
+  "not run: one tray and one packing only": 2,
+  "not run: the integration is the one of T738": 2,
+  "not run: the balances are those of T736 and T738": 2,
+  "not run: matrix exponential, without steps": 2,
+  "not run: no published example with every cost was found": 2,
+  "not run: a record has no volume": 2,
+  "not run: a record has no steps": 2,
+  "not run: each record has one source": 2,
+  "not run: the page draws no separate grand composite curve; its values are the cascade": 2,
+  "not run: no second cold box with every stream and its property parameters was found": 2,
+  "not run: the reference values of the first case are the independent data": 2,
+  "not run: no published pair of pumps with complete data was found": 2,
+  "not run: one source": 2,
+  "not run: no second open table of measured drops with every input was found": 2,
+  "not run: no second published transient case with all its data could be opened": 2,
+  "not run: the example has no recycle loop": 2,
+  "not run: no iteration between units": 2,
+  "not run: algebraic formulas; there is nothing to repeat": 2,
+  "not run: no second reference": 2,
+  "not run: no case at the low end of the vapour pressure equations": 1,
+  "not run: no case at the high end of the vapour pressure equations": 1,
+  "not run: water has no composition": 1,
+  "not run: no measured high pressure case": 1,
+  "not run: water only": 1,
+  "not run: units are those of T570": 1,
+  "not run: no consistency relation known for the viscosity of a mixture": 1,
+  "not run: no measured mixture near its dew point": 1,
+  "not run: units are those of T572": 1,
+  "not run: consistency of each method is in T547 to T553 and T565": 1,
+  "not run: a pure component has no pair; asserted beside VAL-TH-0504": 1,
+  "not run: the same fixture as VAL-TH-0522": 1,
+  "not run: the ideal limit is part of VAL-TH-0549": 1,
+  "not run: API-SRK is not in the engine (D405): the variant has no modes of its own": 1,
+  "not run: modified SRK is not in the engine (D405): the variant has no modes of its own": 1,
+  "not run: code of the user stays in Python (D133)": 1,
+  "not run: no open table of published coefficients in this form": 1,
+  "not run: a dependence on pressure other than 1/P is not offered": 1,
+  "not run: a table over pressure is not offered": 1,
+  "not run: the same fixture as VAL-TH-0737": 1,
+  "not run: named sets that a user can switch between are not offered: a set belongs to a method of the flowsheet or of a unit": 1,
+  "not run: estimated and user values are tested once, in T617": 1,
+  "not run: no further limit of the input": 1,
+  "not run: the button that takes the constants over does not exist": 1,
+  "not run: no second set of certified values for a temperature equation found": 1,
+  "not run: a temperature above every equation is not reported": 1,
+  "not run: viscosity of water with alcohols is T1272": 1,
+  "not run: no openly readable table of measured conductivities of liquid mixtures found": 1,
+  "not run: no measured gas mixture other than air found in an open source": 1,
+  "not run: no second measured mixture in an open source found": 1,
+  "not run: no measured hydrocarbon mixture in an open source found": 1,
+  "not run: the repeated reference is linked in T575 and T576": 1,
+  "not run: T377 has not added other pairs yet": 1,
+  "not run: the calculated solubilities are linked in T643": 1,
+  "not run: T378 has not added other solutes yet": 1,
+  "not run: the gaps are part of the two cases": 1,
+  "not run: no measured letdown with all inputs found": 1,
+  "not run: the letdowns start 0.5 K below the bubble point": 1,
+  "not run: the end of two phases is tested at the cricondentherm and the cricondenbar": 1,
+  "not run: no measured quality lines found": 1,
+  "not run: one liquid; nothing to balance": 1,
+  "not run: the vapour pressure is compared with IAPWS-95 in the pressure case": 1,
+  "not run: methane only, T355": 1,
+  "not run: a boundary has no balance": 1,
+  "not run: given recoveries need no measurement": 1,
+  "not run: recoveries are the only specification": 1,
+  "not run: duties with a mostly vapour distillate, T1292": 1,
+  "not run: no published column with several feeds and all inputs found": 1,
+  "not run: no published column with side draws and all inputs found": 1,
+  "not run: no published pumparound with all inputs found": 1,
+  "not run: no measured circulation with all inputs found": 1,
+  "not run: the found reflux is given back in the second and third case": 1,
+  "not run: component balances are part of the second and third case": 1,
+  "not run: measured weeping waits for T391": 1,
+  "not run: measured pressure drops wait for T393": 1,
+  "not run: balances are part of the first case": 1,
+  "not run: no measured column with several feeds and all inputs found": 1,
+  "not run: no published reboiled absorber with all inputs found": 1,
+  "not run: no measured sieve tray with all inputs found": 1,
+  "not run: no measured efficiency with all inputs found": 1,
+  "not run: no measured ternary column with tabulated data found": 1,
+  "not run: no published reactive column with complete data found": 1,
+  "not run: stages with two liquids are not calculated, T1290": 1,
+  "not run: the conversion is given, so the outlet composition does not depend on temperature or pressure": 1,
+  "not run: the conversion is given; the model has no volume": 1,
+  "not run: no published yields with a complete feed and product analysis were found": 1,
+  "not run: the yields are given and do not depend on temperature or pressure": 1,
+  "not run: the model has no volume": 1,
+  "not run: the Arrhenius law is the same code as in the tubular reactor, T743": 1,
+  "not run: covered by the isothermal cases of T738; the energy balance has no other dependence on volume": 1,
+  "not run: invalid stoichiometry is the check of T734": 1,
+  "not run: a rate constant has no balance": 1,
+  "not run: a rate constant has no volume": 1,
+  "not run: the volume follows from the charge at constant pressure": 1,
+  "not run: temperature acts through the viscosity that the user gives": 1,
+  "not run: one power, no balance": 1,
+  "not run: no published example that can be opened gives every input": 1,
+  "not run: an activity has no balance": 1,
+  "not run: the height acts through the catalyst mass, checked in the first case": 1,
+  "not run: the model is isothermal; temperature acts through constants that the user gives": 1,
+  "not run: the length acts through the three transfer numbers, checked in the first case": 1,
+  "not run: the temperature acts through the decay rate, T750": 1,
+  "not run: one gain, no balance": 1,
+  "not run: a record of constants has no balance": 1,
+  "not run: a record has no balance": 1,
+  "not run: radial gradients and dispersion are outside the model": 1,
+  "not run: catalyst in bubbles and clouds, slugging and entrainment are outside the model": 1,
+  "not run: no further mode of the unit": 1,
+  "not run: wetting and transfer coefficients are given by the user; the bed is isothermal": 1,
+  "not run: one reaction of the form k C_A C_B, no resistance on the gas side": 1,
+  "not run: one reaction with film and pores; the pellet has the temperature of the fluid": 1,
+  "not run: temperature acts through the rate constants, T763": 1,
+  "not run: a batch of constant volume": 1,
+  "not run: irreversible steps of power law only; a reverse step is written as a reaction of its own": 1,
+  "not run: same fixtures as T756": 1,
+  "not run: same fixtures as T757": 1,
+  "not run: one activity for the whole bed; decay by poison in the feed that moves along the bed is outside the model": 1,
+  "not run: no published Bell–Delaware example with every clearance and property was found that can be opened": 1,
+  "not run: screening of one phase only; two-phase flow is outside the model": 1,
+  "not run: no published rating of a chevron plate pack with every input was found that can be opened": 1,
+  "not run: the open records are single experiments, not a table over geometry": 1,
+  "not run: the records are for liquid water only": 1,
+  "not run: no second open record that can be compared": 1,
+  "not run: more than three streams on a side are not supported": 1,
+  "not run: condensation between plates: no source with its equations": 1,
+  "not run: two-phase friction between plates is an estimate without a source": 1,
+  "not run: phase change between plates is refused in the flowsheet (T421)": 1,
+  "not run: the flowsheet gives no vibration result": 1,
+  "not run: no measured cooler with its bundle and weather was found": 1,
+  "not run: no recirculation inside the kettle in the model": 1,
+  "not run: no published circulation rate with complete data; no critical flux in vertical tubes": 1,
+  "not run: no published forced-circulation case with complete data": 1,
+  "not run: no method for condensation with inert gas or in enhanced tubes": 1,
+  "not run: critical flux inside tubes is not modelled": 1,
+  "not run: no radiant and convection sections, no dissociation": 1,
+  "not run: crystallising and vapour recompression are not modelled": 1,
+  "not run: both open records are at one operating point": 1,
+  "not run: no third open record with the geometry was found": 1,
+  "not run: the balance is that of T811": 1,
+  "not run: stages are the machine of T811": 1,
+  "not run: the drop has one sign here; signed drops are in T835": 1,
+  "not run: measured pressure drops come with T532": 1,
+  "not run: the independent solver of the second case is the check of the numbers": 1,
+  "not run: one cost, no balance": 1,
+  "not run: the best size is searched in one schedule": 1,
+  "not run: the pressure drop is that of T815": 1,
+  "not run: a list of sizes, no iteration": 1,
+  "not run: the laws have no limit of their own; measured pumps come with T531": 1,
+  "not run: one coefficient, no balance": 1,
+  "not run: one size, no balance": 1,
+  "not run: limits are those of the cost correlations": 1,
+  "not run: no published system with every input was found": 1,
+  "not run: one example with every input is known": 1,
+  "not run: the areas are results of the first case": 1,
+  "not run: the balance is inside the equations of the source": 1,
+  "not run: no measured limit in the source": 1,
+  "not run: a table has no flow": 1,
+  "not run: one sourced map is in the catalogue; more come with T470": 1,
+  "not run: the map has two speeds": 1,
+  "not run: one illustrative curve is in the catalogue; more come with T469": 1,
+  "not run: one speed in the source": 1,
+  "not run: no published gas network with complete data was found": 1,
+  "not run: no published or measured two-phase network was found; pipes are measured in T532": 1,
+  "not run: equipment other than pipes and pumps has one direction": 1,
+  "not run: loops need the pressure network of the Analysis view; the header has one temperature and one-way lines": 1,
+  "not run: no published header with complete data was found": 1,
+  "not run: curves are those of water, without a correction for viscosity": 1,
+  "not run: measured machines come with T531": 1,
+  "not run: the closed solution of the first case is the reference": 1,
+  "not run: the correlation gives flows, no energy balance": 1,
+  "not run: no second open source with every input was found": 1,
+  "not run: relief orifices belong to T159E": 1,
+  "not run: one published example with every input is linked": 1,
+  "not run: flashing mixtures are an estimate outside the standard": 1,
+  "not run: mixtures that flash are outside the standard": 1,
+  "not run: same fixture as T832": 1,
+  "not run: same fixture as T831": 1,
+  "not run: the published stream table is compared in validation/dme-unit-200.case.json, which another suite counts": 1,
+  "not run: the gaps are recorded in that case": 1,
+  "not run: no second published case": 1,
+  "not run: the template is a plausibility case, not a published operating point": 1,
+  "not run: not an independent validation, as the title says; T941 is": 1,
+  "not run: no reference values, so no gaps to record": 1,
+  "not run: no further known deviation of a plant of this kind": 1,
+  "not run: no published plant with several coupled recycles and every input was found": 1,
+  "not run: dynamic plants are covered by T864 to T884": 1,
+  "not run: no published plant with several coupled recycles and every input was found; the exact balances of VAL-PL-0088 stand in its place": 1,
+  "not run: no value lies outside its tolerance": 1,
+  "not run: no second published plant with every input": 1,
+  "not run: a mixer has no input of its own; open ports are tested with T953": 1,
+  "not run: one multiplication; there is nothing to repeat": 1,
+  "not run: a size limit does not exist; the largest system tried is in VAL-ST-0078": 1,
+  "not run: a derivative has no balance of its own": 1,
+  "not run: covered by the 2,000 variables of VAL-ST-0083": 1,
+  "not run: no published path of a flowsheet homotopy was found; the end point is checked in VAL-ST-0095": 1,
+  "not run: counting inputs has no balance": 1,
+  "not run: no published count for the same flowsheets": 1,
+  "not run: no published plant with every measurement and its error was found": 1,
+  "not run: no independent reference for a diagnosis": 1,
+  "not run: the balances belong to the flowsheet and are checked in its own suites": 1,
+  "not run: the bounds of a sweep are the values that the user gives": 1,
+  "not run: the balance of each row is part of VAL-ST-0129": 1,
+  "not run: the order of the rows is part of VAL-ST-0129": 1,
+  "not run: a front has no balance; every point is a solved flowsheet": 1,
+  "not run: parallel runs change no balance": 1,
+  "not run: the same engine runs once; there is nothing to repeat": 1,
+  "not run: VAL-ST-0177 compares the two": 1,
+  "not run: independent safety review of the tool and its limits: open": 1,
+  "not run: ratios of given flows; there is nothing to repeat": 1,
+  "not run: the solved results are only read": 1,
+  "not run: the phases of a flash are not opened; see D453": 1,
+  "not run: covered by the first invalid case": 1,
+  "not run: columns and reactors use moved inlets; see D453": 1,
+  "not run: covered by the absent component": 1,
+  "not run: no mode is missing; the units themselves are not opened yet (T511)": 1,
+  "not run: columns with two liquids are T1290": 1,
+  "not run: mixtures of hydrogen, nitrogen and ammonia below 100 K are T1070": 1,
+  "not run: critical points are covered by the envelope tests": 1,
+  "not run: columns with several steady states and tanks with several reactions are not searched (T1230)": 1
+ },
+ "values": {
+  "cases": 71,
+  "compared": 1186,
+  "within": 1018,
+  "sources": {
+   "experiment": 37,
+   "textbook": 15,
+   "standard": 10,
+   "simulator": 9
+  },
+  "outside": [
+   {
+    "case": "propane-butane-273k",
+    "values": 16,
+    "reason": "Calculated pressures agree, but the measured vapour holds more butane than these pressures allow. At x = 0.543 its partial pressure would be 68.6 kPa, 46 % above Raoult's law, in a mixture that is almost ideal. The vapour analysis is the likely cause, not the model."
+   },
+   {
+    "case": "propane-butane-273k",
+    "values": 3,
+    "reason": "Bubble pressure up to 9.23% too high. The vapour pressures of the pure components are already too high in this form of the equation (T1310); a pair parameter would only hide it."
+   },
+   {
+    "case": "propane-butane-273k",
+    "values": 3,
+    "reason": "The largest absolute propane vapour mole fraction deviation is 0.0552. The pair correction is zero."
+   },
+   {
+    "case": "propane-butane-313k",
+    "values": 1,
+    "reason": "One point lies just outside the limit (0.0202). The measured vapour is leaner in propane than both models say, as at 273.15 K but less."
+   },
+   {
+    "case": "propane-butane-313k",
+    "values": 1,
+    "reason": "Bubble pressure up to 6.44% too high. The vapour pressures of the pure components are already too high in this form of the equation (T1310); a pair parameter would only hide it."
+   },
+   {
+    "case": "ethanol-water-1atm",
+    "values": 1,
+    "reason": "One point: at x = 0.292 the vapour holds 0.03 less ethanol than measured. The method predicts from groups; nothing is fitted to the pair."
+   },
+   {
+    "case": "cyclohexane-nonane-1atm",
+    "values": 4,
+    "reason": "Up to 2.3 K too low. The solubility parameters are nearly equal, and the theory leaves out the difference in molecular size, which lowers the activity here."
+   },
+   {
+    "case": "cyclohexane-nonane-1atm",
+    "values": 3,
+    "reason": "Up to 0.06 too much cyclohexane in the vapour, for the same reason."
+   },
+   {
+    "case": "cyclohexane-nonane-1atm",
+    "values": 3,
+    "reason": "Up to 0.04 too much cyclohexane in the vapour, less than with the regular solution (0.064), for the same reason."
+   },
+   {
+    "case": "cyclohexane-nonane-1atm",
+    "values": 1,
+    "reason": "One point, 1.1 K at x = 0.501. The size term halves the error of the regular solution, which overstates the deviation of this pair."
+   },
+   {
+    "case": "toluene-nonane-1atm",
+    "values": 1,
+    "reason": "One point: at x = 0.293 the vapour holds 0.04 more toluene than measured. The model has no parameter fitted to the pair."
+   },
+   {
+    "case": "toluene-nonane-1atm",
+    "values": 4,
+    "reason": "Up to 1.6 K too high. The size term lowers both activities and so takes back part of the correction of the regular solution; without a constant fitted to the pair neither is exact."
+   },
+   {
+    "case": "toluene-nonane-1atm",
+    "values": 1,
+    "reason": "One point, 0.024 at x = 0.293."
+   },
+   {
+    "case": "toluene-nonane-1atm",
+    "values": 5,
+    "reason": "Raoult's law ignores the positive deviation of an aromatic with an alkane and boils up to 3 K too high; the regular solution corrects it."
+   },
+   {
+    "case": "ethanol-glycol-water-1atm",
+    "values": 3,
+    "reason": "One point, at x(ethanol) = 0.078: the interactions of ethanol with water and with glycol, each right in its binary mixture, give an ethanol activity about 10 % too low when both solvents are present."
+   },
+   {
+    "case": "methanol-ethanol-water-1atm",
+    "values": 25,
+    "reason": "The measurements scatter: NRTL with all six parameters fitted to the 110 points of this article still misses its vapour fractions by 0.018 on average, more than the engine does here (0.012 to 0.014)."
+   },
+   {
+    "case": "ethanol-toluene-water-1atm",
+    "values": 27,
+    "reason": "The archive has no vapour–liquid measurements of water with toluene; that pair is estimated. With all parameters fitted to this article NRTL reaches 0.012 on average, the engine 0.024."
+   },
+   {
+    "case": "heating-srk",
+    "values": 2,
+    "reason": "Cubic equations of state give liquid water too large a heat capacity. Use IAPWS-IF97 for pure water; it agrees within 0.02 %."
+   },
+   {
+    "case": "hda-chemcad",
+    "values": 2,
+    "reason": "Hydrogen and methane dissolved in the liquid. Their amount depends on the binary parameters of SRK, which CHEMCAD and this engine take from different tables."
+   },
+   {
+    "case": "hda-chemcad",
+    "values": 1,
+    "reason": "CHEMCAD's heat of reaction is 1.1 % larger. NASA's formation enthalpies and heat capacities (TM-4513) give -1.377 MMBtu/h for the same outlet, within 0.2 % of this engine."
+   },
+   {
+    "case": "dme-unit-200",
+    "values": 3,
+    "reason": "The methanol–DME and DME–water parameters are estimates from UNIFAC, because no open table has them. Enter fitted ones on the Thermodynamics page for better values."
+   },
+   {
+    "case": "dme-unit-200",
+    "values": 1,
+    "reason": "The methanol–water parameters are fitted to 13 articles between 297 and 397 K and to the heat of mixing. The stream is warmer than these measurements."
+   },
+   {
+    "case": "dme-unit-200",
+    "values": 1,
+    "reason": "Published measurements support the higher temperature: at 1 atm a liquid with 26.8 % methanol boils at 79.1 °C (Gmehling and Onken), which is about 81.5 °C at the pressure of this stream."
+   },
+   {
+    "case": "dme-reactor",
+    "values": 1,
+    "reason": "3.03 K hotter. The heat of reaction rests on formation enthalpies that sources give within 0.4 kJ per mole of dimethyl ether; with NASA's values (TM-4513) the outlet is 2 K colder."
+   },
+   {
+    "case": "gerg-co2-ch4-density",
+    "values": 1,
+    "reason": "Near the critical region the density changes steeply: 0.005 more CO₂ in the gas, or 1 % more pressure, already changes it by about 3 %. Over all 271 points of the source the equation lies above the measurement by at most 7.6 %; the largest differences are at 0.6 to 0.9 CO₂."
+   },
+   {
+    "case": "pipe-friction-smooth",
+    "values": 1,
+    "reason": "Laminar flow: the engine uses the exact solution 64/Re = 0.0632. The measured value lies 6 % above it."
+   },
+   {
+    "case": "pipe-friction-smooth",
+    "values": 3,
+    "reason": "Above a Reynolds number of about 10⁶ the usual equation (Prandtl and Colebrook) runs slightly low. Its constants come from older experiments; the Princeton measurements lie 2 to 4 % above it."
+   },
+   {
+    "case": "gas-diffusion-helium",
+    "values": 1,
+    "reason": "Fuller uses the same power of temperature, 1.75, everywhere. At 77 K this gives too little for nitrogen; Chapman–Enskog follows the molecular forces and is closer."
+   },
+   {
+    "case": "gas-diffusion-helium",
+    "values": 4,
+    "reason": "Fuller describes each gas with one fitted volume. For krypton it gives 6 to 9 % too little at every temperature; Chapman–Enskog stays within 2 %."
+   },
+   {
+    "case": "naphthalene-dichlorobenzene",
+    "values": 1,
+    "reason": "The curve takes an ideal liquid. Close to the eutectic more naphthalene dissolves than an ideal liquid allows, so the measured temperature is lower."
+   },
+   {
+    "case": "cooling-tower-merkel",
+    "values": 1,
+    "reason": "The printed 2.293 does not fit the other rows: cooling from 45 instead of 50 °C saves only a small part of example 1 (3.083). It looks like 2.923 with two digits exchanged; the engine agrees with that within 0.2 %."
+   },
+   {
+    "case": "two-stage-co2-membranes",
+    "values": 1,
+    "reason": "Small beside the CO₂ and sensitive to the pressures of the second stage, which the paper does not state."
+   },
+   {
+    "case": "two-stage-co2-membranes",
+    "values": 1,
+    "reason": "The recycle depends on how completely the second stage strips the CO₂; its permeate pressure is not published."
+   },
+   {
+    "case": "adsorption-ch4-n2",
+    "values": 5,
+    "reason": "The ideal adsorbed solution lets nitrogen displace too much methane here. At low pressure the measured methane is almost what pure methane would give at its partial pressure."
+   },
+   {
+    "case": "ammonia-oxidation-fluidised-bed",
+    "values": 1,
+    "reason": "The model keeps all catalyst in the emulsion. With some of it in the bubbles and clouds the book reaches 0.20."
+   },
+   {
+    "case": "cyclones-measured",
+    "values": 1,
+    "reason": "The app takes Lapple's eight velocity heads at every velocity; this cyclone had 6.6."
+   },
+   {
+    "case": "cyclones-measured",
+    "values": 1,
+    "reason": "Lapple's equation has no influence of the dust. The other three dusts of the source were cut at 2.74, 3.75 and 3.60 µm."
+   },
+   {
+    "case": "cyclones-measured",
+    "values": 2,
+    "reason": "Plitt's equation comes from smaller cyclones and denser slurries; for this one it gives too high a drop."
+   },
+   {
+    "case": "oil-absorber-232psia",
+    "values": 3,
+    "reason": "The heavy end of the lean gas depends on how the lumped fractions and the oil are represented; the source gives only a molar mass for the oil, and the lean oil already brings some of these components."
+   },
+   {
+    "case": "oil-absorber-400psia",
+    "values": 5,
+    "reason": "The oil is known only by its molar mass and is calculated as n-pentadecane, which dissolves light paraffins better than a real absorber oil with rings; the products of the test also differ from its feeds by up to 27 % for single components."
+   },
+   {
+    "case": "butane-splitter-74-trays",
+    "values": 3,
+    "reason": "The 74 real trays separate better than 74 ideal stages: the vapour meets liquid that is not mixed across the large trays. The source finds an overall efficiency of 111 to 119 % with three property methods."
+   },
+   {
+    "case": "depropanizer-24-stages",
+    "values": 1,
+    "reason": "Two thirds of the difference are the property data: the published bottoms boil at 425.6 K here, with this program's binary parameters for SRK. The rest comes from the split, which is 2 % less sharp."
+   },
+   {
+    "case": "natural-gas-dew-points",
+    "values": 2,
+    "reason": "Below 1 MPa the measured dew points lie 2 to 4 K above every method tried here (Soave, Peng–Robinson, PC-SAFT), so the methods agree with each other more than with the measurement."
+   },
+   {
+    "case": "natural-gas-dew-points",
+    "values": 3,
+    "reason": "The Soave equation with the binary parameters of the program closes the two-phase region too early near its highest pressure; no parameter was fitted to these points."
+   },
+   {
+    "case": "co2-water-high-pressure",
+    "values": 5,
+    "reason": "PSRK puts too much water into the dense gas: its group parameters were fitted to low-pressure data. The associating CPA method is within about 10 % here but dissolves too much CO₂ in the water."
+   },
+   {
+    "case": "water-ethanol-hexane-vlle",
+    "values": 8,
+    "reason": "Predicted from groups, nothing fitted. Where the water-rich liquid holds little ethanol, both UNIFAC methods give 0.02 to 0.03 too much water in the vapour."
+   },
+   {
+    "case": "water-ethanol-hexane-vlle",
+    "values": 1,
+    "reason": "Predicted from groups, nothing fitted; the point with the least ethanol lies 1.05 K too high."
+   }
+  ]
+ }
+}

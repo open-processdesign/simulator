@@ -1,8 +1,10 @@
-"""What the tests of the engine cover, from a run that recorded itself (T539, T541; D490).
+"""What the tests of the engine cover, from a run that recorded itself (T539, T541, T546; D490, D494).
 
     pytest -n auto --campaign-record /tmp/record        in engine/; several runs or shards may share the folder
     python scripts/campaign.py inventory /tmp/record    calculations, unit modes and results without a test
     python scripts/campaign.py cases /tmp/record        status of every planned case
+    python scripts/campaign.py report /tmp/record --commit abc1234 --json ../validation/coverage.json > ../docs/VALIDATION_REPORT.md
+                                                        the versioned report (T546), also shown in the Validation Center
 
 `--json FILE` writes the same as data. Exit code 1: a public function that no test enters and that
 `docs/validation_untested.json` does not explain, or a planned case whose test failed or did not run.
@@ -15,9 +17,13 @@ import ast
 import csv
 import hashlib
 import json
+import multiprocessing
+import os
 import re
 import sys
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ENGINE = ROOT / "engine" / "opd_engine"
 PLAN = ROOT / "docs" / "validation_case_plan.csv"
 UNTESTED = ROOT / "docs" / "validation_untested.json"
+TASKS = ROOT / "TASKS.md"
 CASE_TEST = "engine/tests/test_benchmark.py::test_case_is_within_its_limits"
 
 CHECKS = ("reference", "balance", "negative", "variation")
@@ -257,16 +264,117 @@ def cases_markdown(cases: list[dict[str, Any]], record: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# --- The versioned report (T546) -----------------------------------------------------------------
+
+STATUSES = ("passed", "failed", "skipped", "absent", "web", "blocked", "not run")
+
+
+def suite_titles(text: str) -> dict[str, str]:
+    """Name of every suite, from its row in TASKS.md."""
+    rows = re.findall(r"(?m)^\| (T\d+[A-Z]?) \| (?:Existing/in-flight calculation test|Parity verification/coverage): (.+?) \|", text)
+    return {task: title.strip().rstrip(".") for task, title in rows}
+
+
+def _counts(cases: list[dict[str, Any]]) -> dict[str, int]:
+    count = Counter(c["status"] for c in cases)
+    return {s: count[s] for s in STATUSES if count[s]}
+
+
+def _solve_case(path: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    from opd_engine import runtime
+
+    case = json.loads(Path(path).read_text(encoding="utf-8"))
+    example = json.loads((ROOT / "examples" / case["example"]).read_text(encoding="utf-8")) if "example" in case else None
+    return case, runtime.benchmark(example, case)
+
+
+def solve_cases() -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """The Validation Center, one process per core."""
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # D492
+    with ProcessPoolExecutor(mp_context=multiprocessing.get_context("spawn")) as pool:
+        found = list(pool.map(_solve_case, [str(p) for p in (ROOT / "validation").glob("*.case.json")]))
+    return sorted(found, key=lambda pair: pair[0]["order"])
+
+
+def report(record: dict[str, Any], cases: list[dict[str, Any]], found: dict[str, Any], values: list[tuple[dict[str, Any], dict[str, Any]]],
+           titles: dict[str, str], commit: str, engine: str, date: str) -> dict[str, Any]:
+    """The numbers of one run. Planned cases, distinct tests and compared values are three different counts."""
+    suites: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for case in cases:
+        suites[case["suite"]].append(case)
+    rows = [(case, row) for case, answer in values for row in answer["rows"]]
+    outside = Counter((case["id"], row["gap"]["en"] if row["gap"] else "") for case, row in rows if row["status"] not in ("pass", "closed"))
+    outcomes = Counter(t["outcome"] for t in record["tests"].values())
+    return {
+        "date": date, "commit": commit, "engine": engine,
+        "tests": dict(sorted(outcomes.items())),
+        "functions": {"public": len(found["functions"]), "entered": len(found["functions"]) - len(found["untested"]), "explained": len(found["untested"]) - len(found["unexplained"])},
+        "planned": len(cases), "distinct_tests": len({c["fixture"] for c in cases if c["status"] == "passed"}), "status": _counts(cases),
+        "categories": {k: _counts([c for c in cases if c["category"] == k]) for k in dict.fromkeys(c["category"] for c in cases)},
+        "checks": {k: _counts([c for c in cases if c["check"] == k]) for k in CHECKS},
+        "suites": [{"id": k, "title": titles.get(k, k), "category": part[0]["category"], "status": _counts(part),
+                    "reference": sum(c["check"] == "reference" and c["status"] == "passed" for c in part)} for k, part in suites.items()],
+        "reasons": dict(Counter(c["reason"] for c in cases if c["reason"]).most_common()),
+        "values": {"cases": len(values), "compared": len(rows), "within": sum(r["status"] in ("pass", "closed") for _, r in rows),
+                   "sources": dict(Counter(case["source"]["kind"] for case, _ in values).most_common()),
+                   "outside": [{"case": case, "values": n, "reason": why} for (case, why), n in outside.items()]},
+    }
+
+
+def report_markdown(r: dict[str, Any]) -> str:
+    status, values, functions = r["status"], r["values"], r["functions"]
+    unreferenced = [s for s in r["suites"] if s["status"].get("passed") and not s["reference"]]
+    waiting = [s for s in r["suites"] if s["status"].get("blocked")]
+    empty = [s for s in r["suites"] if not s["status"].get("passed") and not s["status"].get("blocked") and not s["status"].get("web")]
+
+    def names(part: list[dict[str, Any]]) -> list[str]:
+        return [f"- {s['id']}: {s['title']}" for s in part] or ["None."]
+
+    lines = [
+        "# Coverage of the validation campaign", "",
+        f"One recorded run of the test suite on {r['date']}, commit `{r['commit']}`, engine {r['engine']}. "
+        "Written by `engine/scripts/campaign.py report`; do not edit. The current state of `main` is in the summary of the `engine` workflow.", "",
+        "## What was run", "",
+        f"- Tests of the engine: {', '.join(f'{n:,} {k}' for k, n in r['tests'].items())}.",
+        f"- Planned cases: {r['planned']:,}. Passed: {status.get('passed', 0):,}, by {r['distinct_tests']:,} distinct tests, because some cases share a test. "
+        f"Failed: {status.get('failed', 0)}. Tested in the web app: {status.get('web', 0)}. Waiting for an expert: {status.get('blocked', 0)}. Not run: {status.get('not run', 0)}.",
+        f"- Public functions of the engine: {functions['public']:,}, entered by a test: {functions['entered']:,}, without a test for a stated reason: {functions['explained']}.",
+        f"- Validation Center: {values['cases']} cases with {values['compared']:,} values, {values['within']:,} within their limits. "
+        f"Sources: {', '.join(f'{k} {n}' for k, n in values['sources'].items())}.", "",
+        "## What it does not say", "",
+        "- It is not a certificate and no claim of parity with a commercial simulator. Comparisons with one cover the plants named in `validation/`.",
+        "- A passed case shows that the calculation is right at its conditions. Ranges and errors of the models are in `VALIDATION.md`.",
+        "- Relief, hazard and other safety calculations need the review of a qualified engineer before use; none has taken place.", ""]
+    for title, key in (("Category", "categories"), ("Kind of check", "checks")):
+        lines += [f"## Planned cases by {title.lower()}", "", f"| {title} | Planned | {' | '.join(STATUSES)} |", "|---" * (len(STATUSES) + 2) + "|"]
+        lines += [f"| {k} | {sum(n.values())} | {' | '.join(str(n.get(s, 0)) for s in STATUSES)} |" for k, n in r[key].items()] + [""]
+    lines += ["## Open", "", "Values of the Validation Center outside their limits, with their number and cause:", "",
+              *([f"- `{o['case']}`, {o['values']}: {o['reason'] or '**not explained**'}" for o in values["outside"]] or ["None."]), "",
+              "Calculations that wait for an independent expert:", "", *names(waiting), "",
+              "Calculations without any passed case:", "", *names(empty), "",
+              "Calculations whose passed cases include no independent reference by the wording of the plan (balances, refusals and variations only):", "", *names(unreferenced), "",
+              "Reasons given for cases that did not run:", "", *(f"- {n} × {why}" for why, n in r["reasons"].items())]
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("what", choices=("inventory", "cases"))
+    parser.add_argument("what", choices=("inventory", "cases", "report"))
     parser.add_argument("record", type=Path, help="folder that --campaign-record wrote")
     parser.add_argument("--json", type=Path, metavar="FILE", help="write the result as data too")
+    parser.add_argument("--commit", default="unknown", help="commit of main that the record belongs to (report)")
     args = parser.parse_args(argv)
     record = read_record(args.record)
     if args.what == "inventory":
         data: Any = inventory(record, json.loads(UNTESTED.read_text(encoding="utf-8")))
         text, bad = inventory_markdown(data), bool(data["unexplained"] or data["stale"])
+    elif args.what == "report":
+        from opd_engine import __version__
+
+        found = inventory(record, json.loads(UNTESTED.read_text(encoding="utf-8")))
+        data = report(record, case_status(record, read_plan()), found, solve_cases(), suite_titles(TASKS.read_text(encoding="utf-8")),
+                      args.commit, __version__, datetime.now(UTC).date().isoformat())
+        text, bad = report_markdown(data), any(data["status"].get(s) for s in ("failed", "skipped", "absent"))
     else:
         data = case_status(record, read_plan())
         text, bad = cases_markdown(data, record), any(c["status"] in ("failed", "skipped", "absent") for c in data)

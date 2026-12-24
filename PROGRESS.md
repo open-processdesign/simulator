@@ -2000,6 +2000,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T342 · Claude
 - Property method GERG-2008 with phase equilibrium on the flowsheet, checked against `teqp` (D408). Next: T344/T345.
 
+## 2026-12-24 · T382, T383, T386, T388, T394 · Claude
+- done: flowsheet units "Column, general" and "Reactive distillation" (`stage_column.py`, `unit_models/stage_columns.py`): one Newton solver for absorber, stripper, reboiled absorber, refluxed stripper, distillation and reaction; Murphree efficiency; pressure from tray or packing hydraulics. Example "Acetone absorber and stripper with water recycle".
+- checked: the bubble-point column, Kremser with Lewis's efficiency, the contact column, tray drop by hand, chemical equilibrium at large holdup; stress run with recycle.
+- limits: with an equation of state a low Murphree efficiency can leave a vapour too cold to exist; the column then does not converge and says so. No published reactive or adiabatic case with complete data in an open source.
+- next in this group: rate-based columns (T379 to T381, T384, T385, T387), then tray and packing correlations (T389 to T391, T393), then T395.
+
 ## 2026-12-24 · T344, T345 · Claude
 - Property method and parameters per unit (D409), on the Thermodynamics page under "Applies to". With this the group T326–T345 is finished except what other tasks hold: T327 (PSRK mixture derivatives) and T333 (Hayden–O'Connell on the flowsheet).
 

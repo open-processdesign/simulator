@@ -973,6 +973,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A stream whose vapour fraction differs by more than 0.01 between the methods gives a warning. T and P are kept rather than the phase, because the next unit sees T and P.
 - Not with brine (PITZER), which is solved by its own program. The Analysis tools use the method of the flowsheet.
 
+**D411 (24 Dec 2026, Claude) — One stage model beside the bubble-point column.** `distillation_column` (Wang and Henke) cannot do absorbers, and `absorber`/`stripper` work at one temperature. The new unit `stage_column` solves all balances together (Naphtali and Sandholm) and covers them all; the older units stay as they are, so saved flowsheets keep their results.
+- Start: constant molar flows with Wilson's K-values. If that fails, the column is solved for a simple mixture first and moves to the property package in steps. Liquid and vapour of equal composition satisfy the equations too; such a state is refused.
+- Reactions are a unit type of their own, because the balance check of reacting units needs enthalpies of formation.
+
 **D410 (24 Dec 2026, Claude) — PSRK with its own fugacities.** `thermo` 0.6.1 has the tables of PSRK but no fugacities of the mixture (T110b). In amounts and volume the mixing rule gives them in closed form from ln γ of UNIFAC, so `adapters/psrk.py` writes the equation once and uses the phase class of PC-SAFT.
 - The Mathias–Copeman constants are fitted to the vapour pressures of the data bank, like κ1 of PRSV (D403), not copied. Above Tc only the first constant is used.
 - Group pairs without a published interaction give a warning. Completed tables (UNIFAC 2.0) are not used: they belong to another set of parameters.

@@ -135,7 +135,7 @@ def _loads(doc: dict[str, Any]) -> list[dict[str, Any]]:
         for name, port in (("condenser_duty", "distillate"), ("reboiler_duty", "bottoms")):
             duty = value(name)
             if duty:
-                T = ports.get((uid, port))
+                T = ports.get((uid, port), value("top_temperature" if name == "condenser_duty" else "bottom_temperature"))
                 add(uid, name, "heating" if duty > 0 else "cooling", abs(duty), [] if T is None else [T])
         duty = value("intercooling_duty")
         if duty:

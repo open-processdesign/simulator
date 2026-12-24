@@ -1,11 +1,12 @@
 import type { UnitDef } from "../catalog";
+import { COLUMN_MODELS } from "./columns";
 import { HEAT_MODELS } from "./heat";
 import { REACTOR_MODELS } from "./reactors";
 import { PRESSURE_MODELS } from "./pressure";
 import { SOLIDS_MODELS } from "./solids";
 import type { UnitModelDef } from "./types";
 
-export const UNIT_MODELS: UnitModelDef[] = [...HEAT_MODELS, ...REACTOR_MODELS, ...PRESSURE_MODELS, ...SOLIDS_MODELS];
+export const UNIT_MODELS: UnitModelDef[] = [...HEAT_MODELS, ...REACTOR_MODELS, ...PRESSURE_MODELS, ...COLUMN_MODELS, ...SOLIDS_MODELS];
 export const unitModel = (type: string) => UNIT_MODELS.find((m) => m.type === type);
 
 const each = <T>(value: (m: UnitModelDef) => T): Record<string, T> => Object.fromEntries(UNIT_MODELS.map((m) => [m.type, value(m)]));

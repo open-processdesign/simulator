@@ -473,6 +473,9 @@ The maintainer put the model comparison before the Validation Center in his list
 | T322 | **Ship to the site.** A skill with a checked script that takes finished work from a branch to the published site. | – | done (Claude) |
 | T323 | Data library: screen for the data modules with sources (kinetics, catalysts, fouling, steels, purchase costs, emission factors, tray dimensions, gas diffusion). | T297–T312 | done |
 | T324 | Screens for the single equations: film mass transfer coefficients, sieve tray equations, and electrolyte NRTL beside Pitzer. | T323 | done |
+| T1040 | **Skills for calculations.** `add-calculation`, `validate-calculation` and `stress-flowsheet`, each with a tested script. | – | done (Claude; D450) |
+| T1041 | `hda-benzene-plant-template` does not solve for some orders of its units (reversed list, and 5 of 12 random orders): `column_empty_feed` at T-101. Found by `stress.py`; the cause is not yet known. | T1040 | todo |
+| T1042 | `invalid_spec`, raised in `electrolytes.py`, has no text in `web/locales/`. Found by `check.py`. | T1040 | todo |
 
 ## Closed without implementation
 

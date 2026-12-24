@@ -5,8 +5,7 @@ import { useEngine } from "@/engine/EngineProvider";
 import { EXAMPLES } from "@/examples";
 import type { Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
-import { useUnits } from "@/units/UnitSetProvider";
-import { applyChange, LESSONS, read, type Direction, type LessonStep } from "./lessonFiles";
+import { applyChange, LESSONS, read, useItemText, type Direction } from "./lessonFiles";
 import { Card, Choice, ToolLayout, type Outcome } from "./shared";
 
 const DIRECTIONS: Direction[] = ["increase", "same", "decrease"];
@@ -15,7 +14,6 @@ const DIRECTIONS: Direction[] = ["increase", "same", "decrease"];
 export function Lessons() {
   const { t, i18n } = useTranslation();
   const { client, status } = useEngine();
-  const units = useUnits();
   const [id, setId] = useState(LESSONS[0].id);
   const [k, setStep] = useState(0);
   const [guess, setGuess] = useState<Direction | null>(null);
@@ -26,6 +24,7 @@ export function Lessons() {
   const lesson = LESSONS.find((l) => l.id === id)!;
   const step = lesson.steps[k];
   const doc = EXAMPLES.find((e) => e.file === lesson.example)!.doc;
+  const { number, label } = useItemText(doc);
   const done = outcome.state === "done" && !!found;
 
   const go = (lessonId: string, index: number) => {
@@ -49,17 +48,6 @@ export function Lessons() {
     }
   };
 
-  const number = (name: string, v: number) => {
-    const unit = units.unit(name);
-    return units.toDisplay(name, v).toLocaleString(i18n.resolvedLanguage, { maximumSignificantDigits: 4 }) + (unit === "–" ? "" : ` ${unit}`);
-  };
-  const label = (item: LessonStep["watch"]) => {
-    const component = doc.components.find((c) => c.id === item.component)?.name;
-    const quantity = item.name.startsWith("extent_") ? t("flowsheet.extent_n", { n: item.name.slice(7) })
-      : item.name.startsWith("split_") ? t("flowsheet.split_to", { port: t(`flowsheet.ports.${item.name.slice(6)}`) })
-      : component ? t("analysis.phase.fraction", { name: component }) : t(`flowsheet.specs.${item.name}`);
-    return `${item.id} · ${quantity}`;
-  };
   const start = (step.change.kind === "unit" ? doc.units.find((u) => u.id === step.change.id)?.specs : doc.streams.find((s) => s.id === step.change.id)?.state as Record<string, { value: number }> | undefined)?.[step.change.name];
   const last = k === lesson.steps.length - 1;
   return (

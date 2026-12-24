@@ -664,6 +664,18 @@ Of the ejector equations, the motive pressure for Mach 5.00 has no stated value 
 
 Not checked: temperatures outside the measurements; infinite dilution; the consistency of each article. A few articles of the archive contradict all others (some ternary sets by 20 % and more), and nothing removes a pair whose only article is wrong.
 
+## k_ij of PC-SAFT and CPA, Henry's constants in organic solvents (T367, T368; `engine/tests/test_saft.py`, `test_henry.py`, `test_henry_solvents.py`)
+
+| Compared | Result (median; 90th percentile) | Before |
+|---|---|---|
+| CPA, articles left out of the fit, pairs without k_ij before (179) | 3.7 %; 11.8 % in P | k_ij = 0 |
+| CPA, the same, pairs with water that had the k_ij of Henry's constant (76) | 3.7 %; 8.2 % | 6.2 %; 13.7 % |
+| PC-SAFT, the same (19) | 8.6 %; 26 % | k_ij = 0 |
+| Nitrogen in hexane, heptane and benzene at 25 °C, evaluation of Battino et al. (1984) | within 15 % | within 35 % |
+| 124 Henry's constants against Peng–Robinson with a k_ij fitted to other data | 4 %; 36 % | |
+
+Not checked: PC-SAFT with strongly polar pairs beyond the few articles above; Henry's constants outside their temperatures. The large differences in the last row (18 pairs above 25 %) are nearly all C3 and C4 hydrocarbons in alcohols, which Peng–Robinson with a constant k_ij does not describe.
+
 ## Solids units of the flowsheet (T433 to T449)
 
 Tests: `engine/tests/test_solids_units.py`. Books by their worked examples as published in the FOSSEE notebooks.

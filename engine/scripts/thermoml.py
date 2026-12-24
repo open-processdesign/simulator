@@ -23,6 +23,8 @@ from typing import Any, NamedTuple
 
 T, P, X = "Temperature, K", "Pressure, kPa", "Mole fraction"
 VAPOR_PRESSURE, BOILING = "Vapor or sublimation pressure, kPa", "Boiling temperature at pressure P, K"
+# Articles whose records are wrong: this one calls its chloroform chloromethane (compare the abstract).
+FAULTY = {"10.1021/je800200j"}
 COMPONENTS = Path(__file__).resolve().parents[2] / "web" / "src" / "data" / "components.json"
 
 
@@ -85,7 +87,7 @@ def datasets(folder: str | Path) -> list[dict[str, Any]]:
 
     cache = Path(folder) / "datasets.pickle"
     if cache.exists():
-        return pickle.loads(cache.read_bytes())
+        return [s for s in pickle.loads(cache.read_bytes()) if s["doi"] not in FAULTY]
     files = sorted(glob.glob(f"{folder}/**/*.json", recursive=True))
     with Pool() as pool:
         sets = [s for article in pool.map(_article, files, chunksize=50) for s in article]
@@ -98,7 +100,7 @@ def datasets(folder: str | Path) -> list[dict[str, Any]]:
     for s in sets:
         s["cas"] = [cas.get(k) for k in s["keys"]]
     cache.write_bytes(pickle.dumps(sets))
-    return sets
+    return [s for s in sets if s["doi"] not in FAULTY]
 
 
 def index() -> dict[str, str]:

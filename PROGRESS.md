@@ -2056,6 +2056,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: articles left out, 151 ternary data sets, the regression tool of the engine.
 - Next / blockers: T366 (NRTL with a_ij), T367 (PC-SAFT, CPA), T368 (Henry), T365, T369 to T378. No blocker.
 
+## 2026-12-24 · T367, T368 · Claude
+- done: k_ij for 160 PC-SAFT and 352 CPA pairs, Henry's constants for 450 pairs, all from the ThermoML archive.
+- checked: articles left out of the fit (CPA); an evaluation of nitrogen solubilities; Peng–Robinson with k_ij from other articles.
+- Next / blockers: T366, T365, T369 to T378.
+
 ## 2026-12-24 · T456, T457, T458, T463, T464 · Claude (Duet)
 - done: Analysis tool "Pressure network": one Newton solver for liquid, compressible gas and two-phase lines with pumps, check valves and reverse flow.
 - checked: Çengel example 8-8, the older liquid solver, `fluids`, step-by-step integration, closed solutions for pump arrangements.

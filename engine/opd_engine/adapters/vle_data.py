@@ -1,4 +1,4 @@
-"""Binary parameters fitted to measured vapour–liquid equilibria (T360–T364, T366).
+"""Binary parameters fitted to measured vapour–liquid equilibria (T360–T364, T367).
 
 `data/vle_parameters.py` holds them with their temperature range, deviations and articles. They come
 after a value in the document and after ChemSep's tables, and before any estimate. The table has a
@@ -65,7 +65,7 @@ def activity(model: str, cas_i: str | None, cas_j: str | None) -> Measured | Non
 
 @lru_cache(maxsize=4096)
 def kij(package: str, cas_i: str, cas_j: str) -> tuple[float, str] | None:
-    """k_ij of "PR" or "SRK" and its reference, or None."""
+    """k_ij of "PR", "SRK", "PCSAFT" or "CPA" and its reference, or None."""
     found = _find(package, cas_i, cas_j)
     if found is None:
         return None

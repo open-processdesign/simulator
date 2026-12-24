@@ -1,4 +1,4 @@
-"""Build `opd_engine/data/vle_parameters.py`: binary parameters fitted to measurements (T360–T364, T366).
+"""Build `opd_engine/data/vle_parameters.py`: binary parameters fitted to measurements (T360–T364, T367).
 
 The measured points come from the NIST ThermoML archive (see `thermoml.py`). Per pair of components
 of the app:
@@ -6,6 +6,7 @@ of the app:
 - NRTL, Wilson and UNIQUAC with the vapour pressures of the engine and an ideal vapour, which is how
   the engine uses them: points up to 5 bar and 0.9 T_c, spread over at least 40 % of the composition.
 - k_ij of Peng–Robinson and SRK: bubble points of any pressure.
+- k_ij of PC-SAFT and CPA, for pairs without a published one: about 16 bubble points per pair.
 
 The sum of a soft-L1 loss of ln(P/P_exp) and y − y_exp is minimised. An article whose own pure
 points miss the vapour pressure of the engine by more than 5 % is not used. A fit is kept only if it
@@ -34,7 +35,8 @@ from scipy.optimize import least_squares
 
 import thermoml
 from opd_engine.adapters import activity_estimates as models
-from opd_engine.adapters import cubic_kij
+from opd_engine.adapters import cubic_kij, saft
+from opd_engine.adapters.association_eos import HelmholtzPhase
 from opd_engine.adapters.reference import _liquid_volumes, _Thermo, _uniquac_size
 from opd_engine.models import load
 from thermo.interaction_parameters import IPDB
@@ -45,16 +47,18 @@ SCALE_P, SCALE_Y = 0.02, 0.01
 MAX_P, MAX_TR, MAX_PURE = 5e5, 0.9, 0.05
 LIMITS = {"activity": (0.04, 0.02), "cubic": (0.08, 0.03)}  # mean |P/P_exp − 1| and |y − y_exp|
 REPLACE = 0.05, 3.0  # a ChemSep entry gives way if its pressures are off by this much, and this many times the fit
-HEADER = '''"""Binary parameters fitted to measurements of the NIST ThermoML archive (T360–T364, T366).
+HEADER = '''"""Binary parameters fitted to measurements of the NIST ThermoML archive (T360–T364, T367).
 
 Written by `engine/scripts/build_vle_parameters.py`; do not edit. Measurements: ThermoML archive,
 National Institute of Standards and Technology, doi 10.18434/mds2-2422; the parameters are ours.
 
 ROWS: CAS i, CAS j, model | b_ij, b_ji (K) and α (NRTL), a_ij = −a_ji (Wilson) or 0 (UNIQUAC); or
-k_ij (PR, SRK); then number of points, lowest and highest temperature (K), mean deviation of the
+k_ij (PR, SRK, PC-SAFT, CPA); then number of points, lowest and highest temperature (K), mean deviation of the
 bubble pressure (%) and of the vapour mole fraction (0.01) | articles, as lines of ARTICLES.
 """
 '''
+SAFT = ("PCSAFT", "CPA")
+MODELS = ("NRTL", "Wilson", "UNIQUAC", "PR", "SRK", *SAFT)
 STARTS = [(0.0, 0.0), (300.0, 300.0), (600.0, -100.0), (-100.0, 600.0), (-200.0, 100.0), (900.0, 600.0)]
 
 
@@ -202,6 +206,77 @@ class Cubic:
         return round(float(fine[int(np.argmin(cost(fine)))]), 3)
 
 
+class Association:
+    """Bubble points of PC-SAFT or CPA, point by point, with the phases of the engine."""
+
+    def __init__(self, model: str, cas: tuple[str, str]) -> None:
+        self.model, self.cas = model, cas
+        self.constants = saft._Constants([f(c) for c in cas] for f in (Tc, Pc, omega))
+        associating = set(saft.data.CPA) & set(cas)
+        self.usable = (all(saft.pcsaft_component(c) for c in cas) if model == "PCSAFT"
+                       else bool(associating) and None not in (*self.constants.Tcs, *self.constants.Pcs, *self.constants.omegas))
+        self.start: dict[tuple[float, ...], tuple[float, float]] = {}
+
+    def deviations(self, kij: float, data: Any) -> tuple[np.ndarray, np.ndarray]:
+        equation = saft.model(self.model, list(self.cas), self.constants, [[0.0, kij], [kij, 0.0]])
+        gas, liquid = (HelmholtzPhase(equation, [None, None], liquid=k) for k in (False, True))
+        out = []
+        for T, P_exp, x, y_exp in zip(*(d.tolist() for d in data)):
+            key = (T, P_exp, x)
+            wilson = [z * pc * math.exp(5.373 * (1 + w) * (1 - tc / T)) for z, tc, pc, w in
+                      zip((x, 1 - x), self.constants.Tcs, self.constants.Pcs, self.constants.omegas)]
+            guess = y_exp if math.isfinite(y_exp) else wilson[0] / sum(wilson)
+            P, y = self.start.get(key, (P_exp, guess))
+            restarts = 0
+            result = (math.nan, math.nan)
+            try:
+                for _ in range(60):
+                    l = liquid.to(T=T, P=P, zs=[x, 1 - x]).lnphis()
+                    v = gas.to(T=T, P=P, zs=[y, 1 - y]).lnphis()
+                    p1, p2 = x * math.exp(l[0] - v[0]), (1 - x) * math.exp(l[1] - v[1])
+                    total, new = p1 + p2, p1 / (p1 + p2)
+                    if not 0.02 < P / P_exp < 50:
+                        break
+                    if max(abs(l[0] - v[0]), abs(l[1] - v[1])) < 1e-3:  # the same phase twice: no gas at this pressure
+                        if restarts == 4:
+                            break
+                        restarts += 1
+                        P, y = P_exp * 0.5**restarts, guess
+                        continue
+                    done = abs(total - 1) < 1e-4 and abs(new - y) < 1e-4
+                    P, y = P * min(max(total, 0.6), 1.6), new
+                    if done:
+                        result = (math.log(P / P_exp), y - y_exp)
+                        self.start[key] = (P, y)
+                        break
+            except (ValueError, ArithmeticError):
+                pass
+            out.append(result)
+        return tuple(np.array(column) for column in zip(*out))
+
+    def fit(self, data: Any) -> float | None:
+        def cost(k: float) -> float:
+            p, y = self.deviations(k, data)
+            p = np.where(np.isfinite(p), p, 1.0) / SCALE_P
+            y = np.where(np.isfinite(y), y, np.where(np.isfinite(data[3]), 1.0, 0.0)) / SCALE_Y
+            return float(np.sum(np.sqrt(1 + p * p) - 1 + np.sqrt(1 + y * y) - 1))
+        found = {k: cost(k) for k in (-0.1, 0.0, 0.1)}
+        for _ in range(12):  # golden rule with a growing bracket
+            best = min(found, key=found.get)
+            below, above = [k for k in found if k < best], [k for k in found if k > best]
+            if not below or not above:
+                k = best + (0.1 if below else -0.1)
+                if abs(k) > 0.6:
+                    return None
+            else:
+                low, high = max(below), min(above)
+                if high - low < 0.004:
+                    break
+                k = best + 0.4 * ((high - best) if high - best > best - low else (low - best))
+            found[k] = cost(k)
+        return round(min(found, key=found.get), 4)
+
+
 def _mean(p: np.ndarray, y: np.ndarray) -> tuple[float, float]:
     """Mean |P/P_exp − 1|, a lost point counting as 100 %, and mean |Δy|."""
     known = np.isfinite(y)
@@ -231,6 +306,9 @@ def _spread(points: list[thermoml.Point], least: float, number: int) -> bool:
 
 def _before(model: str, cas: tuple[str, str]) -> tuple[Any, str] | None:
     """What the engine used without this table, and whether that was measured."""
+    if model in SAFT:
+        found = saft._without_measurements(model, *cas)
+        return found[:2] if found else None
     if model in ("PR", "SRK"):
         found = cubic_kij._without_measurements(model, *cas)
         return (found.value, found.source) if found else None
@@ -253,15 +331,18 @@ def pair(job: tuple[tuple[str, str], list[thermoml.Point], bool, bool]) -> tuple
     inside = [p for p in points if 0 < p.x < 1]
     lowest = min(Tc(c) or 0 for c in cas)
     low = [p for p in inside if p.P <= MAX_P and p.T <= MAX_TR * lowest]
-    for name in ("NRTL", "Wilson", "UNIQUAC", "PR", "SRK"):
-        cubic = name in ("PR", "SRK")
+    for name in MODELS:
+        cubic = name in ("PR", "SRK", *SAFT)
         chosen = inside if cubic else low
-        model: Any = (Cubic if cubic else Activity)(name, cas)
+        model: Any = (Association if name in SAFT else Cubic if cubic else Activity)(name, cas)
         if not model.usable or (name == "Wilson" and has_split):
             continue
         if len(chosen) < 4 if cubic else not _spread(chosen, 0.4, 5):
             continue
-        saturation = None
+        if name in SAFT:
+            if (known := _before(name, cas)) and known[1] == "database":
+                continue  # fitted by the authors of the equation, or taken from the fit for SRK
+            chosen = chosen[:: max(1, len(chosen) // 16)]
 
         def run(train: list[thermoml.Point]) -> Any:
             data = _arrays(train)
@@ -272,8 +353,7 @@ def pair(job: tuple[tuple[str, str], list[thermoml.Point], bool, bool]) -> tuple
         def errors(values: Any, test: list[thermoml.Point]) -> tuple[float, float]:
             data = _arrays(test)
             if cubic:
-                p, y = model.deviations(values, data)
-                return _mean(p[0], y[0])
+                return _mean(*(np.ravel(d) for d in model.deviations(values, data)))
             if len(values) > 3 and values[3]:
                 own, model.a = model.a, values[3]
                 try:
@@ -328,7 +408,7 @@ def write(results: list[Any]) -> None:
             values, n, low, high, dP, dy, old, source, articles = r
             if source == "database" and not (old[0] > REPLACE[0] and old[0] > REPLACE[1] * dP):
                 continue  # ChemSep's entry describes the measurements
-            if name in ("PR", "SRK"):
+            if name in ("PR", "SRK", *SAFT):
                 numbers = f"{values:g}"
             else:
                 third = {"NRTL": values[2], "UNIQUAC": 0.0, "Wilson": Activity("Wilson", cas).a}[name]

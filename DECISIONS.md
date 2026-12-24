@@ -986,6 +986,13 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Articles left out of the fit are predicted better than by the estimates, and ternary mixtures with a median error of 1.8 % instead of 4.6 % (docs/VALIDATION.md). k_ij stays independent of temperature.
 - Results of flowsheets that used an estimate or k_ij = 0 change. The shipped classroom assignment states its k_ij, so its answers stay valid.
 
+**D431 (24 Dec 2026, Claude) — PC-SAFT, CPA and Henry's constants from the same archive (T367, T368).**
+- PC-SAFT and CPA keep the k_ij that their authors published. Pairs without one (160 and 352) take a k_ij fitted to about 16 bubble points each. Cross-association keeps its combining rules: one k_ij cannot also fix a bonding volume.
+- For CPA with water the fit replaces the k_ij from Henry's constant at 25 °C where it exists: articles left out are met within 8 % instead of 14 % (90th percentile).
+- Henry's constants in organic solvents come from the constants and the gas solubilities (x < 0.03, P < 20 bar) of the archive: 450 pairs. Without them the Peng–Robinson estimate stays. Constants in water stay with Sander, except predictions.
+- A pair measured over less than 15 K takes the slope of the Peng–Robinson estimate; without one it is left out.
+- One article of the archive names chloroform chloromethane; `thermoml.FAULTY` excludes it.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

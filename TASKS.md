@@ -554,8 +554,8 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T364 | Expand UNIQUAC parameter pairs and ensure consistent r/q conventions. | T181 | done (Claude; 1,137 pairs from ThermoML, D430) |
 | T365 | Expand original and Dortmund UNIFAC groups and interactions with documented provenance. | T185 | todo (data) |
 | T366 | Expand temperature-dependent interaction parameters and document equation conventions. | T180, T181 | todo (data) |
-| T367 | Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T188 | todo (data) |
-| T368 | Extend experimental Henry constants for nonaqueous solvents and temperature ranges. | T183 | todo (data) |
+| T367 | Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T188 | done (Claude; 160 pairs of PC-SAFT and 352 of CPA, D431) |
+| T368 | Extend experimental Henry constants for nonaqueous solvents and temperature ranges. | T183 | done (Claude; 450 pairs, D431) |
 | T369 | Expand sourced standard formation enthalpy records. | T184 | todo (data) |
 | T370 | Expand sourced Gibbs formation energy records. | T184 | todo (data) |
 | T371 | Audit and extend pure-component property regression including residuals and uncertainty. | T149A, T150, T186 | todo (audit first) |

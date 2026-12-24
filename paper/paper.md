@@ -50,7 +50,7 @@ None of these offers a drawn flowsheet that opens from a link and shows its work
 
 # Validation
 
-About 4,850 automated tests run on every change. Published cases are kept as data files and can be repeated by the user in the program's Validation Center: 68 cases with 972 values from measurements, standards, textbooks and other simulators. At the time of writing 863 values lie within the limits that were set for them. The other 109 are listed, with the reason where it is known; 46 of them belong to four sets of boiling data of hydrocarbon mixtures. A plant for the hydrodealkylation of toluene with two recycles was rebuilt from a CHEMCAD case: the main flows agree within 0.2 % and the duties within 1 %.
+About 5,000 automated tests run on every change. Published cases are kept as data files and can be repeated by the user in the program's Validation Center: 68 cases with 972 values from measurements, standards, textbooks and other simulators. At the time of writing 863 values lie within the limits that were set for them. The other 109 are listed, with the reason where it is known; 46 of them belong to four sets of boiling data of hydrocarbon mixtures. A plant for the hydrodealkylation of toluene with two recycles was rebuilt from a CHEMCAD case: the main flows agree within 0.2 % and the duties within 1 %.
 
 # Research impact statement
 

@@ -1896,3 +1896,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Tests: documentation-only; verified 212 unique contiguous task IDs, no collisions with the existing task list, complete one-to-one numbering, group counts and valid status labels. No engine, web or simulation tests run because no code changed.
 - PR: #284.
 - Next / blockers: retain ongoing original tasks; prioritize P0 thermodynamic/data/solver/validation gaps when assigned. Recheck stacked PRs #271 and #273–#283 before implementation. No pending maintainer decision for recording the backlog.
+
+## 2026-12-24 — ChatGPT — T538
+- Done: added T539–T1015 (8 infrastructure tasks, 257 existing/in-flight calculation-specific suites and 212 parity-specific verification/coverage suites) and docs/validation_case_plan.csv with 3,900 unique planned case IDs across the agreed 11 categories. Each suite points to the calculation and its allotted case IDs; no synthetic expected results. docs/VALIDATION_CAMPAIGN.md explains fixture/test requirements and coverage audit.
+- Tests: documentation/plan only. Verified 477 unique contiguous new task IDs, 469 suite entries, every T326–T537 referenced once, 3,900 unique case IDs mapped to valid tasks, per-category totals and no collisions with T325 branch. No engine or web test suite executed; the CSV is not executable validation data.
+- PR: #285, stacked on #284.
+- Next / blockers: land #284 first, sync/retarget #285. Begin audit T539 and fixture schema T540; implement and validate calculations in parallel with their test suites. Independent reference data, authorized CHEMCAD outputs and qualified review may be required; retain not-run/blocked status until evidence is available.

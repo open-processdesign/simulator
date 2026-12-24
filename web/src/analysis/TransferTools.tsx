@@ -90,13 +90,14 @@ const TRAY: Record<string, { kind: string; inputs: Record<string, [kind: string,
   kister_haas_1990: { kind: "velocity", inputs: { hole_diameter: ["diameter", 0.005], surface_tension: ["surface_tension", 0.02], liquid_density: ["density", 800], gas_density: ["density", 3], tray_spacing: ["length", 0.6], clear_liquid_height: ["diameter", 0.03] } },
   stupin_kister_2002: { kind: "velocity", inputs: { surface_tension: ["surface_tension", 0.02], liquid_density: ["density", 800], gas_density: ["density", 3], liquid_load: ["velocity", 0.01] } },
   ogboja_kuye_1990: { kind: "fraction", inputs: { flow_parameter: ["number", 0.1], flooding_fraction: ["fraction", 0.8] } },
+  souza_2025: { kind: "fraction", inputs: { flow_parameter: ["number", 0.1], flooding_fraction: ["fraction", 0.8] } },
   bennett_entrainment: { kind: "fraction", inputs: { clear_liquid_height: ["diameter", 0.03], hole_diameter: ["diameter", 0.005], hole_velocity: ["velocity", 12], hole_area_fraction: ["fraction", 0.1], liquid_density: ["density", 800], gas_density: ["density", 3], tray_spacing: ["length", 0.6] } },
   hole_froude: { kind: "number", inputs: { hole_velocity: ["velocity", 12], clear_liquid_height: ["diameter", 0.03], liquid_density: ["density", 800], gas_density: ["density", 3] } },
   summers_2010: { kind: "number", inputs: { dry_drop_head: ["diameter", 0.03], clear_liquid_height: ["diameter", 0.03] } },
 };
 
 /** Equations whose answer needs a limit to be read. */
-const NOTED = new Set(["kister_haas_1990", "stupin_kister_2002", "ogboja_kuye_1990", "bennett_entrainment", "hole_froude", "summers_2010"]);
+const NOTED = new Set(["kister_haas_1990", "stupin_kister_2002", "ogboja_kuye_1990", "souza_2025", "bennett_entrainment", "hole_froude", "summers_2010"]);
 
 interface TrayRecord { original: string; source: { publisher: string; title: string; year: number | null; url: string; locator: string } }
 

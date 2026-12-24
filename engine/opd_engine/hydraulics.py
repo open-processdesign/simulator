@@ -246,6 +246,7 @@ def _rate_heights(fs: Flowsheet, stages: list[dict[str, Any]], request: dict[str
 
 
 def _packing(stages: list[dict[str, float]], s: dict[str, float], diameter: float | None) -> tuple[float, dict[str, Any], dict[str, Any], set[str]]:
+    from fluids.numerics import UnconvergedError
     from fluids.packed_tower import Stichlmair_flood, Stichlmair_wet
     from scipy.optimize import brentq
 
@@ -277,7 +278,7 @@ def _packing(stages: list[dict[str, float]], s: dict[str, float], diameter: floa
             mug=r["mu_v"], **packing)) if f < 1 else None for r, f in zip(stages, flooding)]
         if not all(math.isfinite(v) and v > 0 for v in flooding + [d for d in drops if d is not None]):
             raise ValueError("no solution")
-    except (ArithmeticError, ValueError, RuntimeError) as exc:
+    except (ArithmeticError, ValueError, RuntimeError, UnconvergedError) as exc:
         raise DiagramError("packing_hydraulics") from exc
     known = [d for d in drops if d is not None]
     totals = {"height": (len(stages) * s["hetp"], "m")}

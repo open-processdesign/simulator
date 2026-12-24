@@ -34,7 +34,7 @@ def test_clear_height_and_engine_comparison():
 def test_catalog_and_range():
     result = list_tray_correlations({"tray_type": "sieve"})
     records = result["records"]
-    assert len({record["id"] for record in records}) == len(records) == 9
+    assert len({record["id"] for record in records}) == len(records) == 10
     record = records[0]
     assert all(record["source"][key] for key in (
         "publisher", "title", "year", "url", "licence", "attribution", "locator"))

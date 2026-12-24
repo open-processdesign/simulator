@@ -2075,6 +2075,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: prices of cyclones, precipitators, thickeners, screens, centrifuges, crystallisers, tunnel dryers and fluidised beds.
 - next: batch, T396 to T406.
 
+## 2026-12-24 · T1019 · Claude (general gaps)
+- done: crash screen for a view, a tool and the whole page, with save, retry and reload (`web/src/components/CrashScreen.tsx`).
+- checked: Vitest; `e2e/crash.spec.ts` in Chrome with a stored flowsheet that cannot be drawn.
+- next: T1029 (file compatibility), then the screens of T1027 and T318.
+
 ## 2026-12-24 · T1029 · Claude (general gaps)
 - done: files, results and schemas of 0.1.0 to 0.1.3 and of today; upgrade steps in the engine and the web app (none needed yet); a file of a newer version is named as such.
 - checked: all 18 kept files reproduce their old results.

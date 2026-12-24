@@ -740,7 +740,20 @@ Not checked: measured efficiencies, and a published reactive column. The papers 
 | Air and water | wet-bulb temperature of dry air at 40 °C, psychrometric equation of the cooling tower tool | 1 K |
 | Height of a slice | the error falls by 4 when it is halved | |
 
-Limits: coefficients for low fluxes, no entrainment, sieve trays only among the trays, and the wetted area of structured packing is that of metal gauze unless it is given. A column of fixed diameter is a real piece of equipment, so twice the flow gives another separation. No measured column is compared: we found none with complete data in an open source.
+Limits: coefficients for low fluxes, no entrainment, sieve trays only among the trays, and the wetted area of structured packing follows the choice of gauze, steel sheet or plastic sheet unless it is given. A column of fixed diameter is a real piece of equipment, so twice the flow gives another separation. No measured column is compared: we found none with complete data in an open source.
+
+## Tray equations and structured packings (T389 to T391, T393; `engine/tests/test_tray_correlations.py`, `test_structured_packings.py`)
+
+| Check | Reference | Published | Here |
+|---|---|---|---|
+| Kister–Haas flooding coefficient | Ujile and Iminabo (2014), top tray | 0.104 m/s | 0.1037 m/s |
+| Bennett entrainment | Benitez, example 4.8 (FOSSEE notebook) | 0.05 kg/kg | 0.049 kg/kg |
+| System limit, both branches | eq. 18 of Stupin and Kister, by hand | | 1e-9 |
+| Fair's entrainment chart, fit of Ogboja and Kuye | the fit by hand at two points, and its direction | | 1e-4 |
+| Wetted share of sheets | Song et al. (2018), eq. 12 in Zeng et al., by hand | | 1e-4 |
+| Area of Montz-Pak B1-250 and B1-500 | 4 side/(base · height) from their dimensions | 250, 500 m²/m³ | within 1 % |
+
+Limits: only the system limit and the stability factor of Summers et al. go beyond sieve trays. For flooding and entrainment of valve and bubble-cap trays (Glitsch, Bolles) and for a weep rate (Lockett and Banik) we found no openable source with the coefficients, so they are absent. The fit of Fair's chart was not compared with the chart itself. Most open sources give area, angle and void fraction of a packing but not the size of its corrugations.
 
 ## k_ij of PC-SAFT and CPA, Henry's constants in organic solvents (T367, T368; `engine/tests/test_saft.py`, `test_henry.py`, `test_henry_solvents.py`)
 
@@ -998,7 +1011,7 @@ Five cases are in the Validation Center, the rest in the tests. Nothing was fitt
 | Isobutane and n-butane, 74 valve trays, 8 components | plant data of Ilme; ChemSep with Peng–Robinson | main products within 0.7 %, two tray temperatures within 0.7 K, one 1.7 K off; impurities 0.6 % where the plant has 0.2 and 0.3 %, because real trays of this size work better than ideal stages. ChemSep: within 0.15 percentage points and 0.7 K |
 | Depropanizer, 24 stages, partial condenser, 6 components | CHEMCAD with SRK (Chem. Eng. Educ. 55 (2021) 104) | key components within 2.4 %; condenser 0.9 K, reboiler 1.5 K; K-values of the feed within 6 % |
 | Decanter for ethanol, water and cyclohexane, 45 °C | ProSimPlus with Dortmund UNIFAC | water-rich phase within 1e-4 in mass fraction |
-| Sheet packings at total reflux, cyclohexane and n-heptane | HETP measured at FRI and SRP (Distillation & Absorption 2006, paper 22) | within 15 % with the whole surface wetted, Mellapak at 0.33 bar 20 to 25 % too low; 1.6 to 2.1 times too tall with the default for gauze (T1291) |
+| Sheet packings at total reflux, cyclohexane and n-heptane | HETP measured at FRI and SRP (Distillation & Absorption 2006, paper 22) | within 15 % with the whole surface wetted, Mellapak at 0.33 bar 20 to 25 % too low; 0 to 33 % too tall with the choice "steel sheet" (T1291); 1.6 to 2.1 times too tall with the default for gauze |
 
 - **Inputs that the sources leave open.** The absorber tests give only a molar mass for the oil (223 and 207): it is n-hexadecane and n-pentadecane here. One ideal stage stands for three trays; propane and lighter components do not depend on that. The corrugations of the packings are right-angled, with a height that follows from 250 m²/m³. The splitter gets its measured reboiler duty, because its reflux is 29 K below the boiling point, which the column unit cannot take.
 - **Shortcut method, McCabe–Thiele and the column units** are compared with Fenske's, Underwood's, Gilliland's (Molokanov) and Kremser's equations written out in the test, for three mixtures, three feed conditions and several column sizes; stages of the four published columns are flashed again one by one.
@@ -1225,3 +1238,29 @@ Wegstein's method, native Python, both versions run at the same time on one mach
 A dense gas that `thermo` calls a liquid, such as methane at 200 bar, stopped the rating of an exchanger; it is rated as a gas now. A stream of water with an organic component had no viscosity at all, because `thermo` then takes an equation for salts.
 
 **Limits.** Water with alcohols is up to three times as viscous as the mixing rule says; pairs with measurements have terms for this (T1272, section on T371 to T376). The residual equations are for non-polar gases; steam was compared at 10 bar only. Glycols, amines and other organics in water keep the general rule for surface tension.
+
+**Limits.** Water with alcohols is up to three times as viscous as the mixing rule says (2.85 instead of 0.93 mPa s for 40 % ethanol at 25 °C); film coefficients and pressure drops of such mixtures are optimistic (T1272). Mixture conductivities of liquids are not compared with measurements. The residual equations are for non-polar gases; steam was compared at 10 bar only. Glycols, amines and other organics in water keep the general rule for surface tension.
+
+## Whole flowsheets, balances, environment and checks (T945 to T956, T974, T976 to T993; `engine/tests/test_val_plants.py`, `test_val_balances.py`, `test_val_environment.py`, `web/e2e/native.spec.ts`)
+
+230 of 240 planned cases are linked; the others have a reason in `validation_case_plan.csv`.
+
+| What | Compared with | Limit |
+|---|---|---|
+| 27 cases of the DWSIM adapter | printed results of DWSIM 10.3.0 (D760) | 1.5 K, 0.02 for fractions, 1 % for flows, powers and duties; drums also 0.02 of the feed as vapour |
+| Two compressor stages with mixing and cooling | monatomic ideal gas by hand | 0.02 K, 10⁻⁴ |
+| Four drums with three coupled recycles (arrangement of Cavett's problem) | a second program with its own flash and substitution, two feeds | 0.002 of 100 mol/s |
+| Elements and mass of every example; energy of the HDA plants and columns | sums over the boundary, elements from the formulas | 2·10⁻⁵; 2·10⁻³ of the heat and power |
+| Steam into cold water | a printed steam table | 0.2 kJ/kg, 2·10⁻⁴ in the vapour fraction |
+| Chemical exergy of N₂, O₂, H₂ | Szargut et al. (2005) at their partial pressures | 0.01 and 0.1 kJ/mol |
+| Chemical exergy of CO, CO₂, CH₄ | published element exergies and JANAF energies of formation | 0.6 kJ/mol |
+| Water targets with regeneration | published targets: Feng 2007, Kuo and Smith 1998, petrochemical plant of Mann and Liu with 2 and 20 ppm | printed digits |
+| Reuse of water, 26 problems | a linear programme | 10⁻⁶ |
+| Theoretical oxygen demand | ISO 9408 (glucose), equation of glycine | 0.006 g/g |
+| Warming potentials; roofs of tanks | GHG Protocol list of IPCC AR6; 40 CFR 60.112b | printed digits |
+| Relief area for a gas | search for the choked throat | 2·10⁻³ |
+| Browser | results of the engine under Python, four flowsheets, and one without a network | 10⁻⁶ |
+
+**Differences that stay.** (1) Recorded DWSIM results put the mixer–splitter loop at 1 atm instead of the 3 bar of its feed. (2) The duty of the shift reactor at a given temperature is 1.2 % smaller than that of DWSIM; the extent accounts for 0.6 %, the rest is not explained. (3) The vapour fractions of the drums differ by up to 0.0192, and their duties with them.
+
+**Not checked.** The relief tool is tested for its arithmetic only; the independent safety review of T978 is open. The direct reuse target of Mann and Liu (2318 t/d, cited with an unclear basis) was not used: this tool and the linear programme give 2509 t/d. No new CHEMCAD case was added. T1005 waits for the equation-oriented solver.

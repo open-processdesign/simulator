@@ -2122,3 +2122,135 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: a published ethanol and water batch, the start-up of Fogler's reactor from the COMSOL library, exact limits and balances; `docs/VALIDATION.md`.
 - limits: one liquid phase, uniform pressure, no heat of the metal in the column.
 - next: dynamics, T471 to T490.
+
+## 2026-12-24 · T770 to T808 (tests of heat transfer) · Claude (Duet, third session)
+- done: 37 suites closed and 39 linked to their evidence in `docs/validation_case_plan.csv` (255 of 300 cases; the others have a reason); 130 new tests in `test_val_heat_streams.py` and `test_val_heat_equipment.py`; three new cases in the Validation Center.
+- wrong results found and fixed: the water dew point of flue gas was 0.7 to 1.3 K low; the Bell–Delaware calculator stopped with zero clearances.
+- found outside this range, not changed: T1260 (liquid enthalpy with activity models) and T1261 (GERG-2008 and liquid water).
+- blocked: T796 waits for T421 (plates with two phases), T808 for T530 (measured exchanger).
+- next: reactors, T734 to T769, then hydraulics, T809 to T849.
+
+## 2026-12-24 · T471 to T490, T534 · Claude (Duet)
+- done: Analysis tool "Dynamic plant with inventories" (`dynamic_plant.py`, package `inventory/`): own index-1 DAE solver with error control and events; vessels, tanks, reactors, exchangers and columns with material and energy inventories; valves driven by pressure, PID with derivative and back-calculation, cascades, dead time, conditions that switch or end the run. The start is the solved flowsheet.
+- audit of the older "Dynamic flowsheet" (T484, T486, T487, T490): it keeps its PI controllers with a clamped integral, measurement delay and timed changes; units there respond at once. Its files stay valid; derivative action, conditions and inventories are in the new tool.
+- checked: Skogestad's column A, exact solutions, the steady-state solver; `docs/VALIDATION.md`.
+- limits: no reverse flow, one liquid phase, total condensers only.
+- next: safety, T491 to T499 without the blocked T492 and T495.
+
+## 2026-12-24 · T491, T493, T494, T496 to T499 · Claude (Duet)
+- done: Analysis tools "Relief orifice for any fluid", "Relief valve with its lines", "Bursting disc", "Flare and vent header" and "Letting down a vessel" (`calc/expansion.py`, `calc/relief.py`, `calc/blowdown.py`).
+- audit of the older relief tool (T497, T498): it takes the back pressure as given and a disc only as the factor 0.9; it stays for gas, liquid and fire cases, the new tools calculate the lines and the disc.
+- blocked: T492, T495, T500 and T501, independent expert review required.
+- checked: exact equations, a NASA table, makers' examples, a blowdown experiment; `docs/VALIDATION.md`.
+- next: test tasks of these topics (campaign cases of T396 to T406, T471 to T499, T534).
+
+## 2026-12-24 · T734 to T769 (tests of reactors) · Claude (Duet, third session)
+- done: 35 of 36 suites closed (207 of 300 cases linked, the others have a reason); `test_val_reactors.py` with published examples of Fogler and Levenspiel, JANAF tables and measured ammonia equilibria; two new cases in the Validation Center.
+- no wrong result was found in the reactors. Differences kept in `docs/VALIDATION.md`: ammonia 3 to 7 % low at 300 atm, the fluidised bed 17 % against 20 % calculated and 22 % measured.
+- blocked: T769 waits for T529 (measured beds).
+- next: hydraulics, T809 to T849.
+
+## 2026-12-24 · T809 to T849 (tests of hydraulics) · Claude (Duet, third session)
+- done: 39 of 41 suites closed (209 of 300 cases linked, the others have a reason); `test_val_hydraulics.py` with reference equations of state for machines and valves and published examples for turbine, intercooled compressor, gas line, loops and separator; two new cases in the Validation Center.
+- found and fixed: the pipe unit stopped with liquid water and IF97; a pump or compressor that lowers the pressure and a valve that raises it now warn.
+- found, not changed: T1262 (a roughness that is not given means smooth in some tools and steel in others), T1263 (IF97 in the hydraulic tools).
+- blocked: T848 waits for T531 (measured machines), T849 for T532 (measured two-phase flow).
+- the share of this session (T734 to T849) is complete except for the five suites that wait: T769, T796, T808, T848, T849.
+
+## 2026-12-24 · T450 to T455, T667 to T672 · Claude (Duet, second thread)
+- done: gas membrane, reverse osmosis and adsorption beds on the flowsheet; calculator "Adsorption of a mixture"; example of a two-stage CO₂ plant; units described as data can ask for one number per component.
+- checked: Geankoplis (gas membranes and reverse osmosis), a CHEMCAD plant from a paper, a measured brackish-water plant, 16 measured gas mixtures on activated carbon. Six new cases in the Validation Center.
+- open: no published adsorption cycle with every input; regeneration is taken as complete. Prices of membranes and adsorbents are not in the cost data.
+- next: T529 to T533 and T536 (independent validation), then the solids and economics test tasks.
+
+## 2026-12-24 — Claude (Duet, thread B) — T529 to T533, T536
+- Done: packed and fluidised beds, exchangers, pump, compressor, two-phase line, cyclone, hydrocyclone and purchase prices compared with measurements and quotations that the engine was not built from; four new cases in the Validation Center (packed and fluidised beds can now be used in cases).
+- Tests: `test_measured_equipment.py`; misses are asserted with their size, `docs/VALIDATION.md` lists them.
+- Known gaps: Plitt's split for a dilute slurry, Lapple's fixed eight velocity heads, small vessels and compressors in Turton's prices.
+- Next: T913 to T940, T885 to T912.
+
+## 2026-12-24 — Claude (Duet, thread B) — T885–T912, T913–T940
+- Done: the 300 cases VAL-SL and VAL-EC are linked to a test each; two new test files (`test_val_solids.py`, `test_val_economics.py`) fill what the audit found missing. Two faults found and fixed (D561): the sizes of mixed solids, and a mixer of solids and liquid at one temperature that did not converge.
+- Tests: OpenStax and Excel examples for NPV, IRR and depreciation, IRS table A-1 for 3, 10, 15 and 20 years, plants and loans rebuilt by a second program; solids at second conditions against sums, linear equations and limits.
+- Next / blockers: no measured case with all inputs was found for the bag filter, the precipitator, the thickener and the trickle bed.
+
+## 2026-12-24 · T720 to T730, T864 to T884, T994 to T1004 (tests of batch, dynamics and relief) · Claude (Duet)
+- done: 283 of 317 cases linked; `test_val_batch.py`, `test_val_dynamics.py`, `test_val_relief.py`.
+- found and fixed: slow integration with absent components (exchanger example 88 s to 3 s), a tank that runs empty, dead-time lines in series, a wrong column title in the flare header tool.
+- differences kept in `docs/VALIDATION.md`: flashing water 3 to 6 % below IAPWS-95 with Peng and Robinson's equation.
+- blocked: T995, T998, T1003, T1004 wait for an independent expert, like T492, T495, T500, T501.
+- the share of this session (T396 to T406, T471 to T501, T534 and their tests) is complete except for the blocked tasks.
+
+## 2026-12-24 · T1262, T1263 · Claude (Duet, third session)
+- done: water and steam of IF97 in the line, pump, network, economic diameter, tank and relief tools; every line result shows the roughness it used, new pipes and headers are placed with 0.046 mm (D613). Results of saved files do not change.
+- changed: a vapour that is still dry in the throat of a relief nozzle takes the discharge coefficient 0.975 of a gas; before, wetness behind the throat was enough for 0.85.
+- open: relief lines refuse steam that would be wet behind the device.
+- done: T769, T808, T848 and T849 closed with the measurements of T529 to T532 (25 of 29 cases linked, the others have a reason).
+- blocked: T796 waits for T421 (condensation and two-phase friction between plates). It is the only open row of T734 to T849.
+
+## 2026-12-24 · T850 to T863 (tests of process control) · Claude (Duet)
+- done: all 126 cases linked; `test_val_control.py` compares loops with the inverse Laplace transform and with published settings, margins and integrated errors.
+- found and fixed (D507): controller moves entered the vessels as a slope, unlimited margins for very slow processes, coarse steps of the PID loop, rounded sensor dead times, meaningless overshoot of a value that returns.
+- also: results show "Orifice area" without the hint for an empty field.
+- checked on the site: relief orifice, relief valve with lines, bursting disc and letting down a vessel give the numbers of the engine here.
+
+## 2026-12-24 · T395, T526 to T528, T676 to T712, T718, T719, T731 to T733 · Claude (Duet, thread F)
+- done: five new cases in the Validation Center (two field tests of oil absorbers, a butane splitter with plant data, a CHEMCAD depropanizer, a decanter of an ethanol plant); measured heights of sheet packings; 184 of 215 planned column cases linked, the others have a reason.
+- new: a warning where the liquid on a stage would split into two (`liquid_stability.py`, D590); cases can be written in °F and lbmol/h.
+- open: T1290 (stages with two liquids), T1291 (wetted share of sheet packings), T1292 (duties of the shortcut column with a vapour distillate); T702 waits for T392 and T393, T713 to T717 for T389 to T393.
+
+## 2026-12-24 · T1260, T1261, T1270 · Claude (Duet, thread D, interim shift)
+- done: liquid enthalpy of the activity-coefficient packages from liquid data (`adapters/liquid_enthalpy.py`); GERG-2008 names liquid water a liquid and skips roots between the phases; an equation of state with the enthalpy of another method recognises a superheated vapour; P–S flashes of mixtures have a second way when `thermo` fails.
+- results that change: heating and cooling of liquids with activity models, see D660.
+- checked: reference equations of state, IF97, calorimetry in the NIST WebBook; `docs/VALIDATION.md`, one new case in the Validation Center.
+- tests that held values of the older enthalpies now compare with independent ones: Fogler's propylene glycol reactor (its published 337 K uses a heat of reaction of −84.7 kJ/mol; tabulated formation enthalpies give −91.9 and 341 K), a dryer of Geankoplis, a toluene cooler. Six kept files are listed in `test_saved_files.CORRECTED`.
+- the dynamic plant integrates with 3e-7 instead of 1e-6: its energy balance drifted by up to 2e-5 with few steps.
+- found, not changed: T1271.
+- known limits: ideal-gas vapour under pressure; pairs of acids in the vapour; PR and SRK with liquid water (named in the app).
+- next: T371, T374 to T376.
+
+## 2026-12-24 · T352, T353, T354, T356, T357 · Claude (Duet, thread E)
+- done: Analysis tools "Amine gas sweetening", "Sour water", "Gas drying with glycol (TEG)" and "Freezing out: dry ice and other solids" (`calc/acid_gas.py`, `calc/glycol.py`, `calc/solid_flash.py`).
+- checked: measurements for amines, TEG and frost points, printed output of two other programs; list, misses and gaps in `docs/VALIDATION.md`.
+- not checked: H₂S over MDEA (T1282), dry ice from liquid methane, sour water against measurements.
+
+## 2026-12-24 · T346, T348, T349, T350 · Claude (Duet, thread E)
+- done: Analysis tools "Brine evaporator and crystalliser with heat" (`calc/electrolyte_flash.py`) and "Electrolyte parameters from measurements" (`calc/electrolyte_fit.py`); electrolyte NRTL for 15 more electrolytes (`data/hamer_wu.py`); speciation checked against pH standards.
+- not done: T351 and T359. The heat of crystals exists in `calc/electrolyte_flash.py` (`Brine.heat`), but the flowsheet's brine unit does not use it; that belongs to T347.
+- not checked: heats against calorimetry beyond the heats of solution of NaCl and KCl.
+
+## 2026-12-24 · T513, T517, T518, T520, T535, T1024 and tests T941 to T944, T951, T957 to T973, T975, T1008, T1012, T1013, T1015 · Claude (Duet, thread G)
+- done: plants of 48, 98 and 198 units with coupled recycles against exact balances; steadier and faster recycles (D640, D641); messages for loops without a steady state (D642); steady states of a stirred tank and of loops (D643); optimiser (D644); pipes are routed twice as fast and only near a moved unit.
+- found and fixed: an extrapolated stream could end a run; Newton accepted a loop from which nothing leaves; a tank whose feed lights by itself did not solve; a target at its bound was reported as "no solution".
+- tests: 170 of 217 planned cases of these suites are linked, the others have a reason.
+- differences: Broyden needs 16 instead of 11 passes in the HDA template since the enthalpy flash changed in the last digits, Wegstein 11 instead of 14; the results are the same.
+- open: T1230. T511, T512, T519 are untouched and stay with the project session (T286A).
+- next / blockers: none.
+
+## 2026-12-24 · T374, T375, T376 · Claude (Duet, thread D, interim shift)
+- done: effect of pressure on density, viscosity and conductivity; mixing rules that give a pure component its own value; surface tension of water with alcohols, acids and ketones; viscosity of aqueous mixtures, which was missing.
+- checked: 36 states of 17 fluids, air to 200 bar, measured surface tensions of ethanol and water; `docs/VALIDATION.md`.
+- open: T1272 (viscosity of water with alcohols), measured conductivities of liquid mixtures.
+- next: the data tasks T365, T367 to T370, T372, T373.
+
+## 2026-12-24 · T371 · Claude (Duet, thread D, interim shift)
+- found: the engine used entered property equations but could not fit one; only binary VLE and kinetics had a fit.
+- done: `property_fit` on the Analysis page: ten equations, three kinds of weights, standard errors, intervals, band of the curve, checks for outliers and for a wrong shape.
+- open: the constants are copied to *Property data* by hand; a button would save that.
+
+## 2026-12-24 · T372, T373 · Claude (Duet, thread D, interim shift)
+- found by an audit of the component index: liquid heat capacities 30 to 60 % too low for liquids without C and H together, phenol 4 times and phenanthrene 800 times too high, gas values of metal halides 2 to 4 times too high; Tc of phenanthrene 0.869 K, wrong Tc of diphenylamine and maleic acid; four boiling points measured in vacuum.
+- done: corrected in one place, lists rebuilt with `build_correlation_methods.py`.
+- open: T1273, constants for which the tables disagree.
+
+## 2026-12-24 · T369, T370 · Claude (Duet, thread D, interim shift)
+- done: `build_formation.py` uses measured enthalpies and entropies of the liquid (CRC, NIST WebBook) before Joback's estimate.
+- found: the WebBook table of `chemicals` has −1,442 kJ/mol for liquid methyl palmitate, twice the right size; refused.
+- open: T365, T367, T368 were not started. No open source with data that the engine lacks was opened for them.
+
+## 2026-12-24 · T521, T523 to T525, T547 to T560, T627 to T652, T674, T675 · Claude (Duet, thread F)
+- done: six new cases in the Validation Center (dew points of a natural gas, CO₂ and water to 17.5 MPa, a boiling pair of liquids, two natural gas densities, pH of the carbonate buffer); 457 of 696 planned cases of 59 suites (T547 to T586, T627 to T652, T674, T675) linked, the others have a reason. A suite with less than half of its cases linked stays todo (12 of these, and T691, T703, T705).
+- found and fixed (T1293, D592): the dense gas of a flash above about 10 MPa was lost.
+- new: drums warn when their liquid would split (D593); a bubble case can have `"liquids": 2`.
+- open: T1294 (drum with two liquids), T1295 (PSRK above the critical point).
+- next / blockers: T563, T565 to T567, T570 to T573, T582, T587 to T626 and T653 to T673 are not audited yet; those that rest on the heat capacity or duty of liquids should wait for T1260.

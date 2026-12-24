@@ -62,17 +62,30 @@ export const TOOLS = [
   "reboiler",
   "polymerization",
   "network_fit",
+  "property_fit",
   "pressure_network",
   "pipe_transient",
   "flow_meter",
   "steam_ejector",
   "filter_cycle",
+  "adsorption_mixture",
   "equipment_price",
   "operating_cost",
   "economic_risk",
   "methane_hydrate",
   "batch_rectifier",
   "batch_cycle",
+  "relief_flow",
+  "relief_rating",
+  "rupture_disk",
+  "flare_header",
+  "blowdown",
+  "amine_sweetening",
+  "sour_water",
+  "glycol_drying",
+  "solid_flash",
+  "electrolyte_fit",
+  "electrolyte_flash",
 ] as const;
 export type ToolName = (typeof TOOLS)[number];
 const isTool = (name: string): name is ToolName => (TOOLS as readonly string[]).includes(name);
@@ -135,6 +148,7 @@ export type Calculation =
   | "diffusion"
   | "catalyst_life"
   | "dynamics"
+  | "dynamic_plant"
   | "heat_equipment"
   | "plate_exchanger"
   | "cooling_tower"
@@ -307,7 +321,9 @@ export interface AnalysisResult {
   limit_reached?: boolean;
   /** Recycles and design targets solved as one system (T286A, T289). */
   simultaneous?: { method: "newton" | "homotopy" | null; history: { iteration: number; residual: number; homotopy: number }[];
-    adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[] };
+    adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[];
+    /** Every steady state that the search found; the first is the one of the document (T517). */
+    states?: { hottest: string; temperature: Quantity; streams: Record<string, { temperature: Quantity; pressure: Quantity; molar_flow: Quantity }>; inputs: number[] }[] };
   /** Dated prices and costs in one currency (T245, T247). */
   price_records?: { currency: string; date: string; index: string | null; prices: PriceRow[]; costs: (PriceBase & { name: string })[] };
   /** Averages of plant tags beside the run (T321); series in s since the start of the window. */
@@ -517,6 +533,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       cooling_tower: runtime.cooling_tower_json as (request: string) => string,
       pressure_vessel: runtime.pressure_vessel_json as (request: string) => string,
       dynamics: runtime.dynamics_json as (doc: string, request: string, progress?: (text: string) => void) => string,
+      dynamic_plant: runtime.dynamic_plant_json as (doc: string, request: string) => string,
       footprint: runtime.footprint_json as (doc: string, request: string) => string,
       exergy: runtime.exergy_json as (doc: string, request: string) => string,
       green: runtime.green_metrics_json as (doc: string, request: string) => string,

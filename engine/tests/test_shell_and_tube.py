@@ -180,5 +180,11 @@ def test_rating_with_passes_finds_the_duty(water):
     streams = {s["id"]: s for s in doc["streams"]}
     streams["S1"]["state"]["temperature"]["value"] = 368.15
     streams["S2"]["state"]["molar_flow"]["value"] = water
-    result = simulate(doc)["document"]["results"]["units"]["E-101"]
-    assert 7.8e5 < result["duty"]["value"] < 7.9e5
+    results = simulate(doc)["document"]["results"]
+    duty, feed, out = results["units"]["E-101"]["duty"]["value"], results["streams"]["S1"], results["streams"]["S3"]
+    # enthalpy of toluene at 320, 330 and 368.15 K, kJ/kg, from its reference equation of state (Wolfram ThermodynamicData)
+    T = out["temperature"]["value"]
+    assert 320 < T < 330
+    left = -120.1417 + (T - 320) / 10 * (120.1417 - 102.2423)
+    assert duty == pytest.approx(feed["mass_flow"]["value"] * 1e3 * (-30.7138 - left), rel=0.005)
+    assert 8.1e5 < duty < 8.3e5

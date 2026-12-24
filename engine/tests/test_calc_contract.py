@@ -33,13 +33,27 @@ def filtered() -> str:
     return json.dumps(solved_filter())
 
 
-SOLVED = {"filter_cycle": (filtered, {"unit": "U"}), "double_pipe": (cooler, {"unit": "E-101"}), "phase_change": (cooler, {"stream": "S1"}), "reboiler": (cooler, {"stream": "S1"}), "pressure_network": (cooler, {"stream": "S1"})}  # tool: (document, choice) for the form that takes the flowsheet
+@lru_cache
+def drum() -> str:
+    doc = json.loads((EXAMPLES / "flash-drum.opd.json").read_text(encoding="utf-8"))
+    return json.dumps(simulate(doc)["document"])
+
+
+@lru_cache
+def membranes() -> str:
+    doc = json.loads((EXAMPLES / "two-stage-co2-membranes.opd.json").read_text(encoding="utf-8"))
+    return json.dumps(simulate(doc)["document"])
+
+
+_COOLED, _VAPOUR = (cooler, {"stream": "S3"}), (drum, {"stream": "S2", "start_pressure": 1e5 + 101325, "temperature": 420.0})
+_FROZEN = (membranes, {"stream": "S1"})
+SOLVED = {"solid_flash": _FROZEN, "relief_flow": _COOLED, "relief_rating": _COOLED, "rupture_disk": _COOLED, "blowdown": _VAPOUR, "filter_cycle": (filtered, {"unit": "U"}), "double_pipe": (cooler, {"unit": "E-101"}), "phase_change": (cooler, {"stream": "S1"}), "reboiler": (cooler, {"stream": "S1"}), "pressure_network": (cooler, {"stream": "S1"})}  # tool: (document, choice) for the form that takes the flowsheet
 
 #: The process of the tools that need components; the web test calls them a and b.
 PROCESS = json.dumps({"components": [{"id": "a", "name": "Benzene", "cas": "71-43-2"}, {"id": "b", "name": "Toluene", "cas": "108-88-3"}], "thermo": {"package": "IDEAL"}})
 WITH_PROCESS = {"batch_rectifier", "batch_cycle"}
 
-SEVERAL_SERVICES = {"batch_rectifier", "equipment_price", "operating_cost", "polymer_solution", "polymerization", "pipe_transient", "phase_change", "reboiler", "filter_cycle"}  # their figures depend on a choice; the form opens with one of them
+SEVERAL_SERVICES = {"property_fit", "electrolyte_fit", "electrolyte_flash", "glycol_drying", "solid_flash", "relief_flow", "rupture_disk", "blowdown", "batch_rectifier", "equipment_price", "operating_cost", "polymer_solution", "polymerization", "pipe_transient", "phase_change", "reboiler", "filter_cycle", "adsorption_mixture"}  # their figures depend on a choice; the form opens with one of them
 
 
 def test_every_calculator_has_a_form():

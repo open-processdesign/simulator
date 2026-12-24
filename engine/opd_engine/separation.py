@@ -68,38 +68,64 @@ def _mixed(feed: list[float], permeance: list[float], area: float, high: float, 
 def _module(feed: list[float], permeance: list[float], area: float, high: float, low: float,
             flow: str) -> list[float]:
     """Total permeate flow of every component, mol/s."""
+    return module(feed, permeance, area, high, low, flow)["permeate"]
+
+
+def module(feed: list[float], permeance: list[float], area: float, high: float, low: float, flow: str,
+           end: float | None = None, bore: float | None = None) -> dict[str, Any]:
+    """`permeate` flow of every component [mol/s] and the `closed_pressure` of the permeate where its channel begins.
+
+    `end`: pressure of the feed side at its outlet, falling evenly from `high`. `bore`: d(P^2)/ds of the permeate per mol/s of its flow
+    along the relative length s [Pa^2 s/mol]; the permeate then has `low` only at its outlet (counter and parallel flow).
+    """
     import numpy as np
 
+    end = high if end is None else end
     if flow == "mixed":
-        return _mixed(feed, permeance, area, high, low)
+        return {"permeate": _mixed(feed, permeance, area, end, low), "closed_pressure": low}
     a, retentate, profile = area / _CELLS, list(feed), []
-    for _ in range(_CELLS):  # cross flow: every cell keeps its own permeate
-        v = _mixed(retentate, permeance, a, high, low) if sum(retentate) > 1e-9 * sum(feed) else list(retentate)
+    ups = high + (end - high) * (np.arange(_CELLS) + 0.5) / _CELLS
+    for up in ups:  # cross flow: every cell keeps its own permeate
+        v = _mixed(retentate, permeance, a, float(up), low) if sum(retentate) > 1e-9 * sum(feed) else list(retentate)
         retentate = [r - p for r, p in zip(retentate, v)]
         profile.append(retentate)
     if flow == "cross" or sum(retentate) <= 1e-6 * sum(feed):
-        return [f - r for f, r in zip(feed, retentate)]
-    # Counter flow: linear balances of each component for given total flows, repeated until these settle.
+        return {"permeate": [f - r for f, r in zip(feed, retentate)], "closed_pressure": low}
+    # Linear balances of each component for given total flows and pressures, repeated until these settle.
     f, q = np.array(feed), np.array(permeance)
     l = np.array(profile)  # noqa: E741 — retentate leaving cell k
     keep = np.eye(_CELLS, k=-1)  # picks the retentate entering cell k
+    lows = np.full(_CELLS, low)
+    counter = flow == "counter"
     for _ in range(500):
         L = l.sum(axis=1)
         enter = np.concatenate(([f.sum()], L[:-1]))
-        V = np.maximum(enter - L[-1], 1e-300)
+        V = np.maximum(enter - L[-1] if counter else f.sum() - L, 1e-300)  # permeate leaving cell k
+        if bore:
+            before = V[::-1] if counter else V  # from the closed end to the outlet
+            mean = before - np.diff(np.concatenate(([0.0], before))) / 2
+            after = np.cumsum(mean[::-1])[::-1] - mean / 2
+            squares = low**2 + bore * after / _CELLS
+            wanted = np.sqrt(squares[::-1] if counter else squares)
+            lows = 0.5 * (lows + wanted)
         new = np.empty_like(l)
         for i in range(len(f)):
-            up, down = q[i] * a * high / L, q[i] * a * low / V
-            # l_{k−1} − l_k = up_k l_k − down_k (l_{k−1} − l_N), with l_0 = f
-            m = np.diag(1 + up) - (1 + down)[:, None] * keep
-            m[:, -1] += down
+            up, down = q[i] * a * ups / L, q[i] * a * lows / V
             rhs = np.zeros(_CELLS)
-            rhs[0] = (1 + down[0]) * f[i]
+            if counter:  # l_{k−1} − l_k = up_k l_k − down_k (l_{k−1} − l_N), with l_0 = f
+                m = np.diag(1 + up) - (1 + down)[:, None] * keep
+                m[:, -1] += down
+                rhs[0] = (1 + down[0]) * f[i]
+            else:  # l_{k−1} − l_k = up_k l_k − down_k (f − l_k)
+                m = np.diag(1 + up + down) - keep
+                rhs += down * f[i]
+                rhs[0] += f[i]
             new[:, i] = np.linalg.solve(m, rhs)
         change = float(np.abs(new - l).max() / f.sum())
         l = 0.5 * (l + np.maximum(new, 0.0))  # noqa: E741
-        if change < 1e-10:
-            return [float(v) for v in f - l[-1]]
+        if change < 1e-10 and (not bore or float(np.abs(wanted / lows - 1).max()) < 1e-9):
+            closed = lows[-1 if counter else 0] if bore else low
+            return {"permeate": [float(v) for v in f - l[-1]], "closed_pressure": float(closed)}
     raise DiagramError("membrane_not_converged")
 
 

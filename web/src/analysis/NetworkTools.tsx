@@ -68,10 +68,10 @@ export function PipeNetwork() {
     ["D", 8, "-", show("volumetric_flow", 0.003)], ["E", 10, show("pressure", 1.5e5), "-"]].map((r) => r.join("\t")).join("\n"));
   const [pipes, setPipes] = useState(() => [["1", "A", "B", 120, 0.1], ["2", "A", "C", 90, 0.08], ["3", "B", "C", 60, 0.05],
     ["4", "B", "D", 150, 0.065], ["5", "C", "D", 110, 0.05], ["6", "D", "E", 200, 0.08]]
-    .map(([id, a, b, L, D]) => [id, a, b, show("length", Number(L)), show("diameter", Number(D)), show("diameter", 4.6e-5)].join("\t")).join("\n"));
+    .map(([id, a, b, L, D]) => [id, a, b, show("length", Number(L)), show("diameter", Number(D)), show("roughness", 4.6e-5)].join("\t")).join("\n"));
   const toSI = (kind: string, v: number) => units.fromDisplay(kind, v);
   const n = parseRows(nodes, ["id", "elevation", "pressure", "demand"], ["", "length", "pressure", "volumetric_flow"], toSI, 1);
-  const p = parseRows(pipes, ["id", "from", "to", "length", "diameter", "roughness"], ["", "", "", "length", "diameter", "diameter"], toSI, 5);
+  const p = parseRows(pipes, ["id", "from", "to", "length", "diameter", "roughness"], ["", "", "", "length", "diameter", "roughness"], toSI, 5);
   const blocked = notSolved ?? (n.row !== null ? t("analysis.network.bad_node", { row: n.row }) : p.row !== null ? t("analysis.network.bad_pipe", { row: p.row })
     : !n.rows.length || !p.rows.length ? t("analysis.network.need_rows") : undefined);
   return (
@@ -84,7 +84,7 @@ export function PipeNetwork() {
             className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
         </label>
         <label className="flex flex-col gap-1 text-sm text-muted">
-          {t("analysis.network.pipes", { length: u("length"), diameter: u("diameter") })}
+          {t("analysis.network.pipes", { length: u("length"), diameter: u("diameter"), roughness: u("roughness") })}
           <textarea value={pipes} onChange={(e) => setPipes(e.target.value)} rows={7} spellCheck={false}
             className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
         </label>
@@ -97,7 +97,8 @@ export function PipeNetwork() {
               { key: "to", label: t("analysis.network.to") }, { key: "flow", label: t("analysis.network.flow"), kind: "volumetric_flow" },
               { key: "velocity", label: t("analysis.network.velocity"), kind: "velocity", digits: 2 },
               { key: "pressure_drop", label: t("analysis.network.pressure_drop"), kind: "pressure_difference" },
-              { key: "reynolds", label: t("analysis.network.reynolds"), digits: 0 }]} />
+              { key: "reynolds", label: t("analysis.network.reynolds"), digits: 0 },
+              { key: "roughness", label: t("analysis.network.roughness"), kind: "roughness" }]} />
           </Card>
           <Card title={t("analysis.network.node_results")}>
             <Table rows={r.nodes as Row[]} columns={[{ key: "id", label: t("analysis.network.node") },
@@ -131,7 +132,7 @@ export function EconomicDiameter() {
         {field("length", "length")}
         <Choice label={t("analysis.pipeline.schedule")} value={schedule} onChange={setSchedule}
           options={["10S", "40S", "40", "80"].map((v) => ({ value: v, label: v }))} />
-        {field("roughness", "diameter")}
+        {field("roughness", "roughness")}
         {field("hours", "number")}
         {field("power_price", "number")}
         {field("pump_efficiency", "fraction")}

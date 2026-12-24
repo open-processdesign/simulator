@@ -55,6 +55,7 @@ class UnitModel:
     options: dict[str, tuple[str, ...]] = field(default_factory=dict)  # the first one is the default
     components: tuple[str, ...] = ()  # options that name one component of the flowsheet; required
     other_options: tuple[str, ...] = ()  # checked by the solver
+    by_component: dict[str, Spec] = field(default_factory=dict)  # options {component: SI number}; without a default every component needs one
     tables: tuple[str, ...] = ()  # options that hold rows of numbers ([{column: value}]); checked by the solver
     optional_ports: tuple[str, ...] = ()
     verify: str = ""  # "module:function" of (u, ins, outs) that returns further [(code, params)]
@@ -216,6 +217,26 @@ MODELS: dict[str, UnitModel] = {
         components=("moisture",), solids=True),
 }
 
+MODELS |= {
+    "gas_membrane": UnitModel(
+        ("in",), ("permeate", "retentate"), "membranes:gas_membrane",
+        {"membrane_area": positive("m2"), "stage_cut": Spec("1", low=0.0, high=0.99, above=True), "permeate_pressure": positive("Pa", required=True), "pressure_drop": Spec("Pa", 0.0, 0.0),
+         "fibre_inner_diameter": positive("m"), "fibre_outer_diameter": positive("m"), "fibre_length": positive("m")},
+        ((("membrane_area", "stage_cut"), True),), {"flow_pattern": ("counter", "cross", "parallel", "mixed")}, by_component={"permeances": Spec("mol/m2/s/Pa", low=0.0)}),
+    "reverse_osmosis": UnitModel(
+        ("in",), ("permeate", "concentrate"), "membranes:reverse_osmosis",
+        {"membrane_area": positive("m2"), "recovery": Spec("1", low=0.0, high=0.99, above=True), "water_permeability": positive("m/s/Pa", required=True), "film_velocity": positive("m/s"), "osmotic_coefficient": positive("1", 1.0, 3.0),
+         "permeate_pressure": positive("Pa", 101325.0), "pressure_drop": Spec("Pa", 0.0, 0.0), "feed_pressure": positive("Pa"), "efficiency": positive("1", 0.75, 1.0), "recovery_efficiency": share(0.0), "concentrate_pressure": positive("Pa", 101325.0)},
+        ((("membrane_area", "recovery"), True),), components=("solvent",), by_component={"solute_permeability": Spec("m/s", 0.0, 0.0), "ions": Spec("1", 1.0, 1.0, 10.0)}),
+    "adsorption_beds": UnitModel(
+        ("in", "regeneration_in"), ("treated", "regeneration_out"), "adsorbers:adsorption_beds",
+        {"adsorbent_mass": positive("kg", required=True), "adsorption_time": positive("s"), "outlet_limit": Spec("1", low=0.0, high=0.95, above=True), "beds": positive("1", 1, 20, whole=True), "regenerating_beds": positive("1", 1, 20, whole=True),
+         "bulk_density": positive("kg/m3", 650.0), "bed_voidage": Spec("1", 0.4, 0.0, 0.95), "bed_diameter": positive("m"), "isotherm_temperature": positive("K"), "regeneration_temperature": positive("K"), "regeneration_pressure": positive("Pa"),
+         "heating_share": positive("1", 0.5, 1.0), "adsorbent_heat_capacity": positive("J/kg/K"), "vessel_heat_capacity": Spec("J/K", 0.0, 0.0), "heat_loss": Spec("1", 0.0, 0.0, 1.0), "pressure_drop": Spec("Pa", 0.0, 0.0)},
+        ((("adsorption_time", "outlet_limit"), True),), {"regeneration": ("temperature", "pressure"), "mixture_rule": ("extended", "ideal")}, ("key_component",), optional_ports=("regeneration_in",),
+        by_component={"adsorption_capacity": Spec("mol/kg", 0.0, 0.0), "adsorption_affinity": Spec("1/Pa", 0.0, 0.0), "adsorption_heat": Spec("J/mol", 0.0, 0.0), "uptake_rate": Spec("1/s", 0.0, 0.0)}),
+}
+
 
 def handles_solids(kind: str) -> bool:
     return kind in MODELS and MODELS[kind].solids
@@ -225,11 +246,14 @@ def spec_units(kind: str) -> dict[str, set[str]]:
     return {name: {"1", "-", ""} if s.unit == "1" else {s.unit} for name, s in MODELS[kind].specs.items()}
 
 
-def settings(u: Any) -> dict[str, Any]:
+def settings(u: Any, component_ids: Any = ()) -> dict[str, Any]:
     model = MODELS[u.type]
     values: dict[str, Any] = {name: float(u.specs[name].value) if name in u.specs else s.default for name, s in model.specs.items()}
     values.update({name: u.options.get(name, allowed[0]) for name, allowed in model.options.items()})
     values.update({name: u.options.get(name) for name in (*model.components, *model.other_options, *model.tables)})
+    for name, s in model.by_component.items():
+        given = u.options.get(name) or {}
+        values[name] = {c: float(given[c]) if given.get(c) is not None else s.default for c in component_ids}
     return values
 
 
@@ -268,6 +292,18 @@ def check(u: Any, ins: dict[str, str], outs: dict[str, str], component_ids: list
     for name in model.components:
         if u.options.get(name) not in component_ids:
             error("choose_component", option=name)
+    for name, s in model.by_component.items():
+        given = u.options.get(name) or {}
+        if not isinstance(given, dict):
+            error("invalid_option", option=name)
+            continue
+        for c in component_ids:
+            x = given.get(c)
+            if x is None:
+                if s.default is None:
+                    error("component_value", option=name, component=c)
+            elif isinstance(x, bool) or not isinstance(x, (int, float)) or not s.allows(x):
+                error("out_of_range", spec=name, min=s.low if math.isfinite(s.low) else None, max=s.high if math.isfinite(s.high) else None)
     if model.verify and not issues:
         module, function = model.verify.split(":")
         for code, params in getattr(import_module(f".{module}", __package__), function)(u, ins, outs):
@@ -280,6 +316,6 @@ def solve(u: Any, inlets: dict[str, Any], outs: dict[str, str], th: Any, fs: Any
 
     module, function = MODELS[u.type].solve.split(":")
     try:
-        return getattr(import_module(f".{module}", __package__), function)(u, settings(u), inlets, outs, th, fs, *([solids or {}] if MODELS[u.type].solids else []))
+        return getattr(import_module(f".{module}", __package__), function)(u, settings(u, th.ids), inlets, outs, th, fs, *([solids or {}] if MODELS[u.type].solids else []))
     except Problem as exc:
         raise _InputError(_error(exc.code, "unit", u.id, **{"target": u.id, **exc.params})) from exc

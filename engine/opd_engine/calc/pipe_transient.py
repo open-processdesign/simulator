@@ -97,7 +97,7 @@ def _liquid(request: dict[str, Any]) -> dict[str, Any]:
         issues.append(warning("transient_line_packing"))
     return answer(
         {"wave_speed": q(a, "m/s"), "joukowsky_head": q(a * V0 / G, "m"), "highest_head": q(peak, "m"), "highest_pressure": q(rho * G * peak, "Pa"), "lowest_head": q(lowest, "m"), "steady_valve_head": q(H0, "m"),
-         "reflection_time": q(2 * L / a, "s"), "volume_error": q((passed - stored) / (Q0 * L / a), "1")}, issues,
+         "reflection_time": q(2 * L / a, "s"), "roughness": q(eps, "m"), "volume_error": q((passed - stored) / (Q0 * L / a), "1")}, issues,
         {"time": {"unit": "s", "values": [times[k] for k in keep]}, "valve_head": {"unit": "m", "values": [at_valve[k] for k in keep]}, "middle_head": {"unit": "m", "values": [middle[k] for k in keep]},
          "outflow": {"unit": "m3/s", "values": [outflow[k] for k in keep]}})
 
@@ -156,6 +156,6 @@ def _gas(request: dict[str, Any]) -> dict[str, Any]:
         issues.append(warning("transient_gas_fast"))
     return answer(
         {"start_outlet_pressure": q(float(outlet[0]), "Pa"), "end_outlet_pressure": q(float(outlet[-1]), "Pa"), "steady_outlet_pressure": q(math.sqrt(max(final, 0.0)), "Pa"), "start_inventory": q(float(inventory[0]), "kg"),
-         "end_inventory": q(float(inventory[-1]), "kg"), "volume_error": q(float((inventory[-1] - inventory[0] - sol.y[-2][-1] + sol.y[-1][-1]) / inventory[0]), "1")}, issues,
+         "end_inventory": q(float(inventory[-1]), "kg"), "roughness": q(eps, "m"), "volume_error": q(float((inventory[-1] - inventory[0] - sol.y[-2][-1] + sol.y[-1][-1]) / inventory[0]), "1")}, issues,
         {"time": {"unit": "s", "values": [float(t) for t in sol.t]}, "outlet_pressure": {"unit": "Pa", "values": [float(p) for p in outlet]}, "inflow": {"unit": "kg/s", "values": [float(m) for m in inflow]},
          "inventory": {"unit": "kg", "values": [float(m) for m in inventory]}})

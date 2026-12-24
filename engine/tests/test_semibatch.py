@@ -83,16 +83,34 @@ def test_coolant_held_in_the_jacket_delays_the_cooling():
 
 
 def test_published_start_up_of_a_cooled_reactor():
-    """Propylene glycol from propylene oxide in methanol and water (Fogler's CSTR as in the COMSOL model library): fed and drained at the same
-    rate the contents overshoot and settle at 337 K with 472 mol/m³ of oxide. Properties are ours, not those of the reference."""
+    """Propylene glycol from propylene oxide in methanol and water (Fogler's CSTR as in the COMSOL model library), fed and drained at the same rate.
+
+    The reference settles at 337 K with 472 mol/m³ of oxide; it takes −84.67 kJ/mol for the reaction. The formation enthalpies of the liquids in
+    the CRC Handbook give −91.9 kJ/mol, and so does the engine since T1260 (before, the glycol evaporated with 62 instead of 71 kJ/mol, which
+    met the reference by chance). The end is therefore compared with a steady balance written here, with that heat of reaction."""
+    from chemicals import Hfl
+
     v = 3.47e-3
     r = ok(batch(document("IDEAL", "po", "water", "pg", "methanol"), {
         "type": "reactor", "charge": {"water": 55273 * 1.89}, "temperature": 297.0, "pressure": 3e5, "time": 4 * 3600.0, "phase": "liquid", "energy": "duty",
         "reactions": [{"stoichiometry": {"po": -1, "water": -1, "pg": 1}, "k0": 4.71e9, "Ea": 75358.0, "orders": {"po": 1}}],
         "feeds": [{"flows": {"po": 2903 * v, "water": 36291 * v, "methanol": 3629 * v}, "temperature": 297.0}], "withdrawal": {"rate": v},
         "jacket": {"kind": "coil", "coefficient": 8441.0, "area": 1.0, "inlet_temperature": 289.0, "flow": 126 * 0.018015, "heat_capacity": 75.4 / 0.018015}}))
-    assert column(r, "temperature")[-1] == pytest.approx(337.0, abs=1.0) and value(r, "highest_temperature") > 345
-    assert column(r, "n_po")[-1] / column(r, "volume")[-1] == pytest.approx(472, rel=0.03)
+    heat = -(Hfl("57-55-6") - Hfl("75-56-9") - Hfl("7732-18-5"))
+    assert heat == pytest.approx(91.9e3, abs=100)
+    # flows times heat capacities of the liquids as in Fogler's example, J/(mol K); coil as the engine has it
+    carried, coolant = v * (2903 * 146.5 + 36291 * 75.4 + 3629 * 81.6), 126 * 75.4
+    cooled = coolant * (1 - math.exp(-8441.0 / coolant))
+
+    def oxide(T):
+        return 2903 / (1 + 4.71e9 * math.exp(-75358.0 / (8.314462618 * T)) * 1.89 / v)
+
+    low, high = 325.0, 360.0  # the only steady state between them is stable
+    for _ in range(50):
+        T = 0.5 * (low + high)
+        low, high = (T, high) if v * (2903 - oxide(T)) * heat > carried * (T - 297.0) + cooled * (T - 289.0) else (low, T)
+    assert column(r, "temperature")[-1] == pytest.approx(T, abs=1.0) and value(r, "highest_temperature") > 345
+    assert column(r, "n_po")[-1] / column(r, "volume")[-1] == pytest.approx(oxide(column(r, "temperature")[-1]), rel=0.03)
     assert abs(value(r, "mass_error")) < 1e-9
 
 

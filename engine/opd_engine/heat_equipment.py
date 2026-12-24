@@ -253,6 +253,7 @@ def lower_heating_value(fuel: str) -> float:
 
 
 def _fired_heater(unit: str, duty: float, inlet: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    from chemicals.iapws import Tsat_IAPWS
     from scipy.optimize import brentq
 
     fuel = request.get("fuel", "methane")
@@ -280,10 +281,8 @@ def _fired_heater(unit: str, duty: float, inlet: dict[str, Any], request: dict[s
     n = duty / absorbed  # mol/s of fuel
     fuel_mass = n * (c * _MW["C"] + h * _MW["H"])
     air_mass = n * sum(v * _MW[k] for k, v in air.items())
-    # Water dew point of the flue gas at 1 atm (Buck, 1981); acid gases are not considered.
-    water = _ATM * flue["H2O"] / sum(flue.values())
-    x = math.log(water / 611.21)
-    dew = 273.15 + 257.14 * x / (18.678 - x) if x > 0 else 273.15
+    # Water dew point of the flue gas at 1 atm (IAPWS-IF97); acid gases are not considered.
+    dew = float(Tsat_IAPWS(max(_ATM * flue["H2O"] / sum(flue.values()), 611.213)))
     issues = []
     if stack < dew + 20:
         issues.append(_issue(Severity.WARNING, "fired_heater_dew", unit=unit, dew=round(dew, 1)))

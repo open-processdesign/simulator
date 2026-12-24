@@ -1,0 +1,154 @@
+{
+  "id": "glycol-boiling-points",
+  "order": 34,
+  "group": "vle",
+  "title": {
+    "en": "Boiling points of triethylene glycol with water",
+    "tr": "Trietilen glikol ve suyun kaynama noktaları"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "N. Chouireb et al., J. Chem. Eng. Data 63 (2018) 2394; values from NIST ThermoML",
+    "url": "https://doi.org/10.1021/acs.jced.7b00945"
+  },
+  "note": {
+    "en": "The limit is the expanded uncertainty of the measurements, 2.0 to 2.1 K. With less than 0.45 mole fraction of water this series and that of Mostafazadeh et al. (2009) contradict each other by more than 10 K; the model then lies between them.",
+    "tr": "Sınır, ölçümlerin genişletilmiş belirsizliğidir (2,0-2,1 K). Su mol kesri 0,45'in altındayken bu seri ile Mostafazadeh ve ark. (2009) birbirinden 10 K'den fazla ayrılır; model o bölgede ikisinin arasında kalır."
+  },
+  "kind": "calculation",
+  "calculation": "glycol_drying",
+  "runs": [
+    {
+      "request": {
+        "gas_flow": 1000,
+        "pressure": 6000000.0,
+        "temperature": 308.15,
+        "lean_glycol": 0.846955,
+        "glycol_ratio": 100,
+        "reboiler_pressure": 70000.0
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "70 kPa, 84.7 % glycol by weight: boiling point",
+            "tr": "70 kPa, kütlece %84,7 glikol: kaynama noktası"
+          },
+          "path": "values.reboiler_temperature",
+          "reference": 381.32,
+          "unit": "K",
+          "tolerance": 2.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "gas_flow": 1000,
+        "pressure": 6000000.0,
+        "temperature": 308.15,
+        "lean_glycol": 0.879569,
+        "glycol_ratio": 100,
+        "reboiler_pressure": 70000.0
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "70 kPa, 88.0 % glycol by weight: boiling point",
+            "tr": "70 kPa, kütlece %88,0 glikol: kaynama noktası"
+          },
+          "path": "values.reboiler_temperature",
+          "reference": 385.24,
+          "unit": "K",
+          "tolerance": 2.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "gas_flow": 1000,
+        "pressure": 6000000.0,
+        "temperature": 308.15,
+        "lean_glycol": 0.908963,
+        "glycol_ratio": 100,
+        "reboiler_pressure": 70000.0
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "70 kPa, 90.9 % glycol by weight: boiling point",
+            "tr": "70 kPa, kütlece %90,9 glikol: kaynama noktası"
+          },
+          "path": "values.reboiler_temperature",
+          "reference": 393.15,
+          "unit": "K",
+          "tolerance": 2.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "gas_flow": 1000,
+        "pressure": 6000000.0,
+        "temperature": 308.15,
+        "lean_glycol": 0.821681,
+        "glycol_ratio": 100,
+        "reboiler_pressure": 50000.0
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "50 kPa, 82.2 % glycol by weight: boiling point",
+            "tr": "50 kPa, kütlece %82,2 glikol: kaynama noktası"
+          },
+          "path": "values.reboiler_temperature",
+          "reference": 368.6,
+          "unit": "K",
+          "tolerance": 2.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "gas_flow": 1000,
+        "pressure": 6000000.0,
+        "temperature": 308.15,
+        "lean_glycol": 0.875242,
+        "glycol_ratio": 100,
+        "reboiler_pressure": 50000.0
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "50 kPa, 87.5 % glycol by weight: boiling point",
+            "tr": "50 kPa, kütlece %87,5 glikol: kaynama noktası"
+          },
+          "path": "values.reboiler_temperature",
+          "reference": 374.33,
+          "unit": "K",
+          "tolerance": 2.1
+        }
+      ]
+    },
+    {
+      "request": {
+        "gas_flow": 1000,
+        "pressure": 6000000.0,
+        "temperature": 308.15,
+        "lean_glycol": 0.895907,
+        "glycol_ratio": 100,
+        "reboiler_pressure": 50000.0
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "50 kPa, 89.6 % glycol by weight: boiling point",
+            "tr": "50 kPa, kütlece %89,6 glikol: kaynama noktası"
+          },
+          "path": "values.reboiler_temperature",
+          "reference": 378.79,
+          "unit": "K",
+          "tolerance": 2.1
+        }
+      ]
+    }
+  ]
+}

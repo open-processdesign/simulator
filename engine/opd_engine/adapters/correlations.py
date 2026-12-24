@@ -21,9 +21,10 @@ import math
 from typing import Any
 
 from chemicals.elements import simple_formula_parser
-from thermo import ChemicalConstantsPackage
+from thermo import ChemicalConstantsPackage, chemical_package
 
 from ..data.correlation_methods import AMBROSE_WALTON_OMEGA, DIPPR101, METHODS
+from ..data.critical_points import BOILING, CRITICAL
 from ..models import Component, PropertyCorrelation
 from .petroleum import component_packages
 
@@ -36,6 +37,22 @@ _ESTIMATES = {
 # Ambrose–Walton: ln(P/Pc) = Σ (a + ω b + ω² c) τ^n / Tr with n = 1, 1.5, 2.5, 5, a Wagner equation.
 _AMBROSE_WALTON = ((-5.97616, -5.03365, -0.64771), (1.29874, 1.11505, 2.41539),
                    (-0.60394, -5.41217, -4.26979), (-1.06841, -7.46628, 3.25259))
+
+
+def _critical_points() -> None:
+    """Let `thermo` read the corrected critical and boiling points, from which it builds everything else."""
+    boiling = chemical_package.Tb
+    chemical_package.Tb = lambda cas, **options: BOILING[cas] if cas in BOILING and not options else boiling(cas, **options)
+    for place, name in enumerate(("Tc", "Pc", "omega")):
+        original = getattr(chemical_package, name)
+
+        def lookup(cas: str, _original: Any = original, _place: int = place, **options: Any) -> Any:
+            return CRITICAL[cas][_place] if cas in CRITICAL and not options else _original(cas, **options)
+
+        setattr(chemical_package, name, lookup)
+
+
+_critical_points()
 
 
 def property_data(components: list[Component]) -> tuple[Any, Any]:
@@ -55,6 +72,10 @@ def correct(constants: Any, props: Any, cas_numbers: list[str | None]) -> None:
     for k, cas in enumerate(cas_numbers):
         if not cas:
             continue
+        organic = {"C", "H"} <= set(simple_formula_parser(constants.formulas[k] or ""))
+        gas, liquid = props.HeatCapacityGases[k], props.HeatCapacityLiquids[k]
+        if not organic and gas.method == "LASTOVKA_SHAW" and "CRCSTD" in gas.all_methods:
+            gas.method = "CRCSTD"  # the estimate is for organic compounds: 2 to 4 times too high for halides
         if cas in AMBROSE_WALTON_OMEGA:
             w, Tc = AMBROSE_WALTON_OMEGA[cas], constants.Tcs[k]
             a, b, c, d = (p0 + w * p1 + w * w * p2 for p0, p1, p2 in _AMBROSE_WALTON)
@@ -66,14 +87,27 @@ def correct(constants: Any, props: Any, cas_numbers: list[str | None]) -> None:
             props.VaporPressures[k].add_correlation(name="DIPPR101_JOINED", model="DIPPR101", Tmin=T_min, Tmax=T_max,
                                                     A=A, B=B, C=C, D=D, E=6.0)
             props.VaporPressures[k].method = "DIPPR101_JOINED"
-        organic = {"C", "H"} <= set(simple_formula_parser(constants.formulas[k] or ""))
         for name in {*METHODS, *_ESTIMATES}:
             correlation = getattr(props, name)[k]
             method = METHODS.get(name, {}).get(cas)
-            if method is None and organic and name in _ESTIMATES and correlation.method == _ESTIMATES[name][0]:
+            if method is None and name == "HeatCapacityLiquids" and not organic and correlation.method == "DADGOSTAR_SHAW":
+                method = _other_liquid_heat_capacity(gas, liquid)
+            elif method is None and organic and name in _ESTIMATES and correlation.method == _ESTIMATES[name][0]:
                 method = _ESTIMATES[name][1]
             if method in correlation.all_methods:
                 correlation.method = method
+
+
+def _other_liquid_heat_capacity(gas: Any, liquid: Any) -> str | None:
+    """Method for a liquid without hydrogen and carbon together. The equation of Dadgostar and Shaw is for organic liquids;
+    against data of 33 others it is 57 % too low (median), Rowlinson and Poling 2 %. That one adds to the heat capacity of the gas,
+    so it needs a good one; a constant measured at 298.15 K comes first where the two are far apart, as for nitric acid."""
+    measured = liquid.calculate(298.15, "CRCSTD") if "CRCSTD" in liquid.all_methods else None
+    estimate = liquid.calculate(298.15, "ROWLINSON_POLING") if "ROWLINSON_POLING" in liquid.all_methods else None
+    usable = isinstance(estimate, float) and estimate > 0 and gas.method != "LASTOVKA_SHAW"
+    if measured and measured > gas.T_dependent_property(298.15) and not (usable and abs(estimate / measured - 1) < 0.25):
+        return "CRCSTD"
+    return "ROWLINSON_POLING" if usable else None
 
 
 # OPD property: (attribute of the correlations package, SI unit)

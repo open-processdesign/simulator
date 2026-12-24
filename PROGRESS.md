@@ -2131,6 +2131,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - T434 is linked and stays with its owner.
 - next: economics, T502 to T509.
 
+## 2026-12-24 · T1290 · Claude (distillation)
+- done: two liquids on the stages of the general column (option, share in the profile table, example with decanter); `two_liquids.py` splits a liquid, `stage_column.py` combines the derivatives.
+- open: T1033, ProSim's dehydration column. With its published streams no dry steady state exists here; the closed flowsheet is the next step.
+- group T379 to T395 is finished; the next group has its own thread.
+
 ## 2026-12-24 · T389 to T391, T393 · Claude (distillation)
 - done: six more tray equations (Analysis, "Tray equations"), the set "Structured packings" in the data library, and the surface of a structured packing (gauze, steel, plastic) in the rate-based column.
 - open: flooding and entrainment of valve and bubble-cap trays, weep rate, more corrugation sizes; all wait for a source that can be opened.

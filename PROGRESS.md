@@ -1712,6 +1712,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - checked: each tool in Chromium with the real engine (flash drum example); `steamReleases.test.tsx`, `kineticData.test.ts`.
 - next: screens for chemical safety records, solid-liquid equilibrium, envelope lines, PRSV and GERG-2008.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T284
+
+- Done: the materials selection schedule joins rows entered by the user with the solved service conditions of the unit or stream, with checks, runtime function and request example (D187). It gives no material recommendation.
+- Tests: All 57 schedule and runtime module tests passed, including the JSON runtime case with a solved flowsheet.
+- Next / blockers: screen. No material data is linked yet (T306, T266).
+
 ## 2026-12-24 — Claude — T189, T190, T194, T196 (interface)
 
 - done: Analysis tools for solid–liquid equilibrium, quality lines with the critical locus, natural gas (GERG-2008) and PRSV vapour pressures (`ThermoTools.tsx`). The left margin of `XYChart` now grows with long numbers, which were cut off for pressures in Pa.

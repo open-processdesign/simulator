@@ -784,6 +784,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Linked inputs, formulas and plant totals are refused for now.
 - The unit models stay closed, so this is not the full equation-oriented solver of T286.
 
+**D187 · 2026-12-24 · Pressure basis and row identity (T284).** Schedule design pressure uses absolute Pa for direct comparison with the solved stream pressure. A node and part identify one selection, with later entries for that pair flagged as duplicates.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D245 · 2026-12-24 · Live plots of the dynamic flowsheet (T239).** The curves grow while the response is calculated, with the step reached.
 - The engine calls a progress function with the rows that are new since the last call, at most four times a second, so that drawing does not slow the calculation. The final answer is sent whole, as before.
 - The worker passes these on as `partial` messages of the same request. Any other calculation can use them; only the dynamic flowsheet does so far.

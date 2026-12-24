@@ -108,7 +108,7 @@ export function Hazop() {
               const row = sheet.rows[f.row_index ?? -1];
               return (
                 <li key={k}>
-                  {row && <button type="button" className="mr-1 text-accent hover:underline" onClick={() => goTo(f.row_index!)}>
+                  {row && <button type="button" className="mr-1 text-accent-strong hover:underline" onClick={() => goTo(f.row_index!)}>
                     {row.node.id}, {t(`safety.parameters.${row.parameter}`, { defaultValue: row.parameter })}: {t(`safety.guides.${row.guide_word}`, { defaultValue: row.guide_word })}</button>}
                   {t(`safety.checks.${f.check}`, { defaultValue: f.check })}
                 </li>
@@ -233,7 +233,7 @@ function MatrixCard({ sheet, counts, above, onSave, disabled }: {
   const count = (stage: "before" | "after", s: string, l: string) => counts?.[stage][s]?.[l] ?? 0;
   return (
     <Card title={t("safety.matrix.title")}>
-      {matrix.example && <p className="text-sm text-warn">{t("safety.matrix.example")}</p>}
+      {matrix.example && <p className="text-sm text-warn-text">{t("safety.matrix.example")}</p>}
       <div className="flex flex-wrap items-end gap-3">
         <SelectField label={t("safety.matrix.tolerable")} value={sheet.highest_tolerable_class ?? ""} disabled={disabled}
           options={[{ value: "", label: t("safety.matrix.not_set") }, ...matrix.classes.map((c) => ({ value: c.id, label: c.label }))]} onChange={(v) => onSave({ highest_tolerable_class: v || undefined })} />

@@ -1,0 +1,207 @@
+{
+ "id": "flash",
+ "order": 2,
+ "title": {
+  "en": "Flash drum",
+  "tr": "Flaş tamburu"
+ },
+ "statement": {
+  "en": "100 mol/s of an equimolar mixture of benzene and toluene enters a drum at 95 °C and 1 atm. How much evaporates, and what are the compositions? Use Raoult's law with the Antoine equation (mmHg, °C): benzene 6.90565, 1211.033, 220.79; toluene 6.95464, 1344.8, 219.482.",
+  "tr": "Eşit molar benzen–toluen karışımı 100 mol/s ile 95 °C ve 1 atm'deki tambura giriyor. Ne kadarı buharlaşır, bileşimler nedir? Raoult yasasını ve Antoine denklemini (mmHg, °C) kullanın: benzen 6,90565; 1211,033; 220,79; toluen 6,95464; 1344,8; 219,482."
+ },
+ "steps": [
+  {
+   "text": {
+    "en": "Vapour pressures at 95 °C.",
+    "tr": "95 °C'de buhar basınçları."
+   },
+   "equation": "log₁₀ Pˢᵃᵗ = A − B/(C + t):   benzene 1177 mmHg, toluene 476.9 mmHg"
+  },
+  {
+   "text": {
+    "en": "K-values from Raoult's law.",
+    "tr": "Raoult yasasından K değerleri."
+   },
+   "equation": "K = Pˢᵃᵗ/760:   K_B = 1.548,   K_T = 0.6275"
+  },
+  {
+   "text": {
+    "en": "With two components the liquid follows from K alone.",
+    "tr": "İki bileşende sıvı yalnız K değerlerinden bulunur."
+   },
+   "equation": "x_B = (1 − K_T)/(K_B − K_T)",
+   "value": 0.404485,
+   "watch": {
+    "kind": "stream",
+    "id": "S3",
+    "name": "mole_fraction",
+    "component": "benzene"
+   }
+  },
+  {
+   "text": {
+    "en": "Vapour in equilibrium with it.",
+    "tr": "Onunla dengedeki buhar."
+   },
+   "equation": "y_B = K_B x_B",
+   "value": 0.626337,
+   "watch": {
+    "kind": "stream",
+    "id": "S2",
+    "name": "mole_fraction",
+    "component": "benzene"
+   }
+  },
+  {
+   "text": {
+    "en": "Lever rule for the vapour fraction.",
+    "tr": "Buhar oranı için kaldıraç kuralı."
+   },
+   "equation": "V/F = (z_B − x_B)/(y_B − x_B)",
+   "value": 0.430534,
+   "watch": {
+    "kind": "unit",
+    "id": "V-1",
+    "name": "vapor_fraction"
+   }
+  },
+  {
+   "text": {
+    "en": "Vapour flow.",
+    "tr": "Buhar debisi."
+   },
+   "equation": "V = (V/F)·100",
+   "value": 43.0534,
+   "watch": {
+    "kind": "stream",
+    "id": "S2",
+    "name": "molar_flow"
+   }
+  }
+ ],
+ "note": {
+  "en": "The program uses another vapour pressure equation than Antoine's. 0.1 % in the vapour pressure moves the vapour fraction by about ten times as much, because z, x and y lie close together.",
+  "tr": "Program, Antoine yerine başka bir buhar basıncı denklemi kullanır. Buhar basıncındaki %0,1 fark buhar oranını yaklaşık on kat değiştirir, çünkü z, x ve y birbirine yakındır."
+ },
+ "flowsheet": {
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Worked problem: flash drum",
+  "components": [
+   {
+    "id": "benzene",
+    "name": "Benzene",
+    "cas": "71-43-2",
+    "formula": "C6H6"
+   },
+   {
+    "id": "toluene",
+    "name": "Toluene",
+    "cas": "108-88-3",
+    "formula": "C7H8"
+   }
+  ],
+  "thermo": {
+   "package": "IDEAL"
+  },
+  "units": [
+   {
+    "id": "FEED",
+    "type": "feed"
+   },
+   {
+    "id": "V-1",
+    "type": "flash",
+    "specs": {
+     "temperature": {
+      "value": 368.15,
+      "unit": "K"
+     },
+     "pressure": {
+      "value": 101325,
+      "unit": "Pa"
+     }
+    }
+   },
+   {
+    "id": "VAP",
+    "type": "product"
+   },
+   {
+    "id": "LIQ",
+    "type": "product"
+   }
+  ],
+  "streams": [
+   {
+    "id": "S1",
+    "from": {
+     "unit": "FEED",
+     "port": "out"
+    },
+    "to": {
+     "unit": "V-1",
+     "port": "in"
+    },
+    "state": {
+     "temperature": {
+      "value": 350,
+      "unit": "K"
+     },
+     "pressure": {
+      "value": 101325,
+      "unit": "Pa"
+     },
+     "molar_flow": {
+      "value": 100,
+      "unit": "mol/s"
+     },
+     "mole_fractions": {
+      "benzene": 0.5,
+      "toluene": 0.5
+     }
+    }
+   },
+   {
+    "id": "S2",
+    "from": {
+     "unit": "V-1",
+     "port": "vapor"
+    },
+    "to": {
+     "unit": "VAP",
+     "port": "in"
+    }
+   },
+   {
+    "id": "S3",
+    "from": {
+     "unit": "V-1",
+     "port": "liquid"
+    },
+    "to": {
+     "unit": "LIQ",
+     "port": "in"
+    }
+   }
+  ],
+  "layout": {
+   "FEED": {
+    "x": 0,
+    "y": 185
+   },
+   "V-1": {
+    "x": 220,
+    "y": 185
+   },
+   "VAP": {
+    "x": 440,
+    "y": 100
+   },
+   "LIQ": {
+    "x": 440,
+    "y": 270
+   }
+  }
+ }
+}

@@ -83,8 +83,8 @@ export function ValidationCenter() {
       <Card title={chosen.title[language]}>
         <p className="text-sm text-muted">
           {t("analysis.validation.source")}: {chosen.source.url
-            ? <a href={chosen.source.url} target="_blank" rel="noreferrer" className="text-accent underline">{chosen.source.text}</a> : chosen.source.text}
-          {chosen.source.data && <> · <a href={chosen.source.data} target="_blank" rel="noreferrer" className="text-accent underline">{t("analysis.validation.data")}</a></>}
+            ? <a href={chosen.source.url} target="_blank" rel="noreferrer" className="text-accent-strong underline">{chosen.source.text}</a> : chosen.source.text}
+          {chosen.source.data && <> · <a href={chosen.source.data} target="_blank" rel="noreferrer" className="text-accent-strong underline">{t("analysis.validation.data")}</a></>}
         </p>
         {chosen.note && <p className="text-sm text-muted">{chosen.note[language]}</p>}
         {!answer && <p className="text-sm text-muted">{t("analysis.validation.not_run")}</p>}

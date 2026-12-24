@@ -34,7 +34,7 @@ export function GoalGallery() {
         {GOALS.map((g) => (
           <li key={g.id} className="flex flex-col gap-1 rounded-md border border-border bg-surface p-3">
             <h3 className="flex items-center gap-1.5 text-sm font-medium text-text">
-              <Target aria-hidden className="size-4 shrink-0 text-accent" />
+              <Target aria-hidden className="size-4 shrink-0 text-accent-strong" />
               {text(g).title}
             </h3>
             <p className="flex-1 text-xs">{text(g).goal}</p>
@@ -57,7 +57,7 @@ export function GoalCard({ goal, doc }: { goal: DesignGoal; doc: Flowsheet }) {
     <section aria-label={t("goals.current")} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3 text-sm">
       <p className="text-xs text-muted">{t("goals.current")}</p>
       <h2 className="flex items-center gap-1.5 font-semibold">
-        <Target aria-hidden className="size-4 text-accent" />
+        <Target aria-hidden className="size-4 text-accent-strong" />
         {text.title}
       </h2>
       <p>{text.goal}</p>

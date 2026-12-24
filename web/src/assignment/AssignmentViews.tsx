@@ -38,10 +38,10 @@ export function AssignmentBanner() {
   return (
     <div role="region" aria-label={t("assignment.banner_label")} className="flex flex-col gap-1 border-b border-border bg-surface px-4 py-1.5 text-sm">
       <div className="flex items-center gap-2">
-        <GraduationCap aria-hidden className="size-4 text-accent" />
+        <GraduationCap aria-hidden className="size-4 text-accent-strong" />
         <span className="font-medium">{t("assignment.banner", { title: a.title })}</span>
         <span className="text-muted">{t("assignment.banner_help", { n: a.inputs.length })}</span>
-        <a href="#/results" className="ml-auto text-accent hover:underline">{t("assignment.check_link")}</a>
+        <a href="#/results" className="ml-auto text-accent-strong hover:underline">{t("assignment.check_link")}</a>
       </div>
       {a.instructions && <p className="whitespace-pre-line text-muted">{a.instructions}</p>}
     </div>
@@ -70,7 +70,7 @@ export function AssignmentCheck({ doc, results }: { doc: Flowsheet; results: Run
   return (
     <section aria-labelledby="assignment-heading" className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
       <h2 id="assignment-heading" className="flex items-center gap-2 text-base font-semibold">
-        <GraduationCap aria-hidden className="size-4 text-accent" />{t("assignment.check_title", { title: a.title })}
+        <GraduationCap aria-hidden className="size-4 text-accent-strong" />{t("assignment.check_title", { title: a.title })}
       </h2>
       {!results || !status ? (
         <p className="text-sm text-muted">{t("assignment.run_first")}</p>
@@ -132,7 +132,7 @@ export function AssignmentBuilder({ doc, results }: { doc: Flowsheet; results: R
   return (
     <section aria-labelledby="assignment-make" className="rounded-md border border-border bg-surface p-4">
       <h2 id="assignment-make" className="flex items-center gap-2 text-base font-semibold">
-        <GraduationCap aria-hidden className="size-4 text-accent" />{t("assignment.make")}
+        <GraduationCap aria-hidden className="size-4 text-accent-strong" />{t("assignment.make")}
       </h2>
       <div className="mt-3 flex flex-col gap-4 text-sm">
         <p className="text-muted">{t("assignment.make_intro")}</p>
@@ -151,7 +151,7 @@ export function AssignmentBuilder({ doc, results }: { doc: Flowsheet; results: R
             <p className="text-xs text-muted">{t("assignment.inputs_help")}</p>
             <div className="max-h-64 overflow-y-auto rounded-sm border border-border p-2">
               {inputs.map((i) => (
-                <label key={key(i)} className="flex items-center gap-2">
+                <label key={key(i)} className="flex min-h-6 items-center gap-2">
                   <input type="checkbox" checked={open.has(key(i))} onChange={() => toggle(open, setOpen, key(i))} className="accent-[var(--opd-accent)]" />
                   <span className="num">{refLabel(t, i)}</span>
                 </label>
@@ -163,7 +163,7 @@ export function AssignmentBuilder({ doc, results }: { doc: Flowsheet; results: R
             <p className="text-xs text-muted">{t("assignment.targets_help")}</p>
             <div className="max-h-64 overflow-y-auto rounded-sm border border-border p-2">
               {targets.map((r) => (
-                <label key={key(r)} className="flex items-center gap-2">
+                <label key={key(r)} className="flex min-h-6 items-center gap-2">
                   <input type="checkbox" checked={checked.has(key(r))} onChange={() => toggle(checked, setChecked, key(r))} className="accent-[var(--opd-accent)]" />
                   <span className="num">{refLabel(t, r)}</span>
                 </label>

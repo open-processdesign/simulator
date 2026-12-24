@@ -47,6 +47,8 @@
   --color-muted: var(--opd-text-muted);
   --color-subtle: var(--opd-text-subtle);
   --color-accent: var(--opd-accent);
+  --color-accent-fill: var(--opd-accent-fill);
+  --color-warn-text: var(--opd-warn-text);
   --color-accent-hover: var(--opd-accent-hover);
   --color-accent-soft: var(--opd-accent-soft);
   --color-on-accent: var(--opd-on-accent);

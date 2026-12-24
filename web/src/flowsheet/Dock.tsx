@@ -1,4 +1,5 @@
 import { useMemo, type KeyboardEvent, type PointerEvent } from "react";
+import { openReport } from "@/reportIssue/openReport";
 import { useTranslation } from "react-i18next";
 import { useEngine } from "@/engine/EngineProvider";
 import { ChevronDown, ChevronUp, PanelTop, PanelBottom } from "lucide-react";
@@ -97,7 +98,7 @@ export function Dock({ issues }: { issues: EngineIssue[] | null }) {
             : dockTab === "units" ? (results ? <div className="p-3"><UnitResultCards results={results} doc={doc} /></div> : empty)
             : (
               <div className="p-3">
-                {run.state === "failed" && <p role="alert" className="mb-2 text-sm text-error">{t("results.engine_error", { error: run.error })}</p>}
+                {run.state === "failed" && <p role="alert" className="mb-2 text-sm text-error">{t("results.engine_error", { error: run.error })} <button type="button" className="underline" onClick={() => openReport()}>{t("report_issue.short")}</button></p>}
                 {messages.length > 0 ? <ExplainedIssues issues={messages} results={results} />
                   : run.state !== "failed" && <p className="text-sm text-muted">{done ? t("dock.no_messages") : issues ? t("run.ready") : t("flowsheet.status.unknown")}</p>}
               </div>

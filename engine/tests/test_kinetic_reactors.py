@@ -115,3 +115,20 @@ def test_kinetics_input_errors():
         ("missing_spec", "volume"), ("out_of_range", "k0 1")]
     doc = reactor_doc("pfr", {"volume": q(1.0, "m3"), "temperature": q(400.0, "K")}, [ISOM], phase="plasma")
     assert [i.code for i in ENGINE.validate(doc)] == ["invalid_option"]
+
+
+def test_zero_order_reaction_stops_with_its_reactant():
+    # Found with a file of another program (T1026): the reaction went on after the last butane and made 50,000 times
+    # the feed. Half the volume uses it up at 0.5 mol/(m3 s); a slower one is linear: X = k V / F.
+    zero = {**ISOM, "orders": {}}
+    for V, X in [(1.0, 0.5), (4.0, 1.0)]:
+        res = solve(reactor_doc("pfr", {"volume": q(V, "m3"), "temperature": q(400.0, "K")}, [zero]))
+        assert conversion(res) == pytest.approx(X, abs=1e-6)
+        assert res["streams"]["S2"]["molar_flow"]["value"] == pytest.approx(1.0, rel=1e-6)
+
+
+def test_zero_order_reverse_stops_with_its_product():
+    # The way back alone is faster, so nothing is made: the feed leaves as it came.
+    law = {**ISOM, "orders": {}, "k0": 0.1, "reverse": {"k0": 0.5, "orders": {}}}
+    res = solve(reactor_doc("pfr", {"volume": q(4.0, "m3"), "temperature": q(400.0, "K")}, [law]))
+    assert conversion(res) == pytest.approx(0.0, abs=1e-6)

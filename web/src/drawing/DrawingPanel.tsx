@@ -33,11 +33,11 @@ export function DrawingPanel({ selection, picked, onPick, onAdd, onClose }: {
             <div key={layer} className="flex items-center gap-1 rounded-sm border border-border bg-surface py-0.5 pl-2 pr-1 text-sm">
               <span className={cn("flex-1", hidden && "text-muted line-through")}>{name}</span>
               <button type="button" disabled={readOnly} aria-pressed={!!hidden} aria-label={t("drawing.hide", { name })} title={t(hidden ? "drawing.hidden" : "drawing.shown")}
-                onClick={() => save(setLayer(drawing, layer, { hidden: !hidden }))} className={cn("rounded-sm p-1.5 hover:bg-surface-muted disabled:opacity-50", hidden ? "text-accent" : "text-muted")}>
+                onClick={() => save(setLayer(drawing, layer, { hidden: !hidden }))} className={cn("rounded-sm p-1.5 hover:bg-surface-muted disabled:opacity-50", hidden ? "text-accent-strong" : "text-muted")}>
                 {hidden ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>
               <button type="button" disabled={readOnly} aria-pressed={!!locked} aria-label={t("drawing.lock", { name })} title={t(locked ? "drawing.locked" : "drawing.unlocked")}
-                onClick={() => save(setLayer(drawing, layer, { locked: !locked }))} className={cn("rounded-sm p-1.5 hover:bg-surface-muted disabled:opacity-50", locked ? "text-accent" : "text-muted")}>
+                onClick={() => save(setLayer(drawing, layer, { locked: !locked }))} className={cn("rounded-sm p-1.5 hover:bg-surface-muted disabled:opacity-50", locked ? "text-accent-strong" : "text-muted")}>
                 {locked ? <Lock size={15} /> : <LockOpen size={15} />}
               </button>
             </div>

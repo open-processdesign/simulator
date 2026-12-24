@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { DocumentTabs } from "@/state/Documents";
 import { CommandBar } from "@/components/CommandBar";
 import { StatusBar } from "@/components/StatusBar";
@@ -8,11 +9,13 @@ import { TopBar } from "@/components/TopBar";
 import { ComponentsPage } from "@/pages/ComponentsPage";
 import { ThermoPage } from "@/pages/ThermoPage";
 import { FlowsheetPage } from "@/flowsheet/FlowsheetPage";
-import { AnalysisPage } from "@/analysis/AnalysisPage";
-import { ResultsPage } from "@/results/ResultsPage";
+import { AnalysisPage, loadViews, ResultsPage } from "@/views";
+import { useEngine } from "@/engine/EngineProvider";
 import { stepFromHash, type Step } from "@/steps";
 import { ShareBanner } from "@/components/ShareBanner";
 import { AssignmentBanner } from "@/assignment/AssignmentViews";
+import { FeedImport } from "@/feeds/FeedImport";
+import { ReportWindow } from "@/reportIssue/ReportWindow";
 import { Tour } from "@/tour/Tour";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useCanvas } from "@/state/canvas";
@@ -22,12 +25,17 @@ import { commandKey } from "@/lib/shortcuts";
 import { ViewGuard } from "@/components/CrashScreen";
 
 export function App() {
+  const { t } = useTranslation();
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
   const { readOnly: shared, doc, undo, redo } = useFlowsheet();
   const compact = useCompact();
   const phone = usePhone();
   const { focus } = useCanvas();
   const readOnly = shared || !!doc.assignment;
+  // The engine is the largest download; the other views follow it.
+  const { status } = useEngine();
+  const settled = status.state !== "loading";
+  useEffect(() => { if (settled) void loadViews(); }, [settled]);
 
   useEffect(() => {
     const onHashChange = () => setStep(stepFromHash(window.location.hash));
@@ -58,17 +66,21 @@ export function App() {
       {!focus && <DocumentTabs />}
       <main id="process-editor" className="min-h-0 flex-1 overflow-auto">
         <ViewGuard name={step}>
+        <Suspense fallback={<p role="status" className="p-6 text-sm text-muted">{t("run.opening")}</p>}>
         {step === "components" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ComponentsPage /></fieldset>
           : step === "thermo" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ThermoPage /></fieldset>
           : step === "results" ? <ResultsPage />
           : step === "analysis" ? <AnalysisPage />
           : <FlowsheetPage />}
+        </Suspense>
         </ViewGuard>
       </main>
       </div>
       {phone && !focus && <WorkflowNav current={step} onChange={setStep} layout="phone" />}
       </div>
       <Tour />
+      <FeedImport />
+      <ReportWindow />
       {!phone && <StatusBar />}
     </div>
   );

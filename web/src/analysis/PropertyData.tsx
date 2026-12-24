@@ -154,7 +154,7 @@ function Overview({ result, property }: { result: AnalysisResult; property: Corr
                   <th scope="row" className="!bg-transparent px-2 py-1 text-left font-normal">{t(`analysis.properties.names.${row.property}`)}</th>
                   <td className="num whitespace-nowrap px-2 py-1 text-right">{show(k, row.value, digits(k))} {row.value !== null && <span className="text-xs text-muted">{units.unit(k)}</span>}</td>
                   <td className="num whitespace-nowrap px-2 py-1 text-right">{row.T_min === null ? "–" : `${show("temperature", row.T_min, 0)} … ${show("temperature", row.T_max, 0)}`}</td>
-                  <td className="px-2 py-1"><span className={row.kind === "estimate" ? "text-warning" : "text-muted"}>{t(`analysis.properties.kinds.${row.kind}`)}</span>{row.source && ` · ${row.source}`}</td>
+                  <td className="px-2 py-1"><span className={row.kind === "estimate" ? "text-warn-text" : "text-muted"}>{t(`analysis.properties.kinds.${row.kind}`)}</span>{row.source && ` · ${row.source}`}</td>
                 </tr>
               );
             })}</tbody>

@@ -778,7 +778,7 @@ function FlowsheetEditor() {
         </div>
         {!readOnly && !empty && <button aria-label={t("studio.arrange")} title={t(fixed.equipment ? "drawing.locked" : "studio.arrange")} disabled={fixed.equipment} onClick={autoLayout}><Network size={16} /></button>}
         <button aria-label={t("drawing.panel")} title={t("drawing.panel")} aria-pressed={layersOpen && right && !zen} onClick={() => (layersOpen && right && !zen ? setLayersOpen(false) : openLayers())}><Layers size={16} /></button>
-        <button className="num" aria-label={t("studio.fit")} title={t("studio.fit")} onClick={fit}>{Math.round(zoom * 100)}%</button>
+        <button className="num" aria-label={`${t("studio.fit")} ${Math.round(zoom * 100)}%`} title={t("studio.fit")} onClick={fit}>{Math.round(zoom * 100)}%</button>
         <button title={t("studio.focus")} aria-label={t("studio.focus")} aria-pressed={zen} onClick={() => setZen(!zen)}>
           {zen ? <X size={16} /> : <Maximize2 size={16} />}
         </button>
@@ -786,11 +786,11 @@ function FlowsheetEditor() {
       </div>}
       {sheet && (
         <nav aria-label={t("sub.path")} className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border bg-surface-muted px-3 py-1 text-xs">
-          <button type="button" onClick={() => enter(null)} className="rounded-sm px-1 text-accent hover:underline">{t("sub.main")}</button>
+          <button type="button" onClick={() => enter(null)} className="rounded-sm px-1 text-accent-strong hover:underline">{t("sub.main")}</button>
           {pathTo(doc, sheet).map((s) => <span key={s.id} className="flex items-center gap-1">
             <ChevronRight aria-hidden className="size-3 text-muted" />
             {s.id === sheet ? <span aria-current="page" className="px-1 font-medium">{s.name}</span>
-              : <button type="button" onClick={() => enter(s.id)} className="rounded-sm px-1 text-accent hover:underline">{s.name}</button>}
+              : <button type="button" onClick={() => enter(s.id)} className="rounded-sm px-1 text-accent-strong hover:underline">{s.name}</button>}
           </span>)}
         </nav>
       )}
@@ -840,6 +840,13 @@ function FlowsheetEditor() {
             else if (n.type === "instrument") { dispatch({ type: "set_pid", pid: removeItem(pidOf(doc), n.data.instrument.id) }); setPicked(null); }
           })}
           onEdgesDelete={(deleted) => deleted.forEach((e) => dispatch({ type: "remove_stream", id: e.id }))}
+          onKeyDown={(e) => {
+            // Enter does what a click does, and on something already chosen what a double click does (T1022).
+            const item = e.target as Element;
+            if (e.key !== "Enter" || !item.matches(".react-flow__node, .react-flow__edge")) return;
+            const id = item.getAttribute("data-id");
+            item.dispatchEvent(new MouseEvent(selection && id?.endsWith(selection.id) && item.classList.contains("selected") ? "dblclick" : "click", { bubbles: true }));
+          }}
           onNodeClick={(e, node) => {
             if (node.type === "note") return pickNote(node.data.note.id);
             setNoted(null);
@@ -889,7 +896,7 @@ function FlowsheetEditor() {
           </ViewportPortal>}
           {noteLines.length > 0 && <ViewportPortal>
             <svg className="pointer-events-none absolute left-0 top-0 overflow-visible" width={1} height={1}>
-              {noteLines.map(({ note, target }) => <g key={note.id} className={noted === note.id ? "text-accent" : "text-text"}><NoteLine note={note} target={target} /></g>)}
+              {noteLines.map(({ note, target }) => <g key={note.id} className={noted === note.id ? "text-accent-strong" : "text-text"}><NoteLine note={note} target={target} /></g>)}
             </svg>
           </ViewportPortal>}
           {map && !empty && <MiniMap pannable zoomable ariaLabel={t("studio.map")} nodeColor="var(--opd-accent)" />}
@@ -899,7 +906,7 @@ function FlowsheetEditor() {
         {empty && (
           <div className="absolute inset-x-0 top-0 bottom-0 overflow-auto pt-[6%] pb-12 mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted">
             {doc.components.length === 0 && (
-              <a href="#/components" className="pointer-events-auto font-medium text-accent hover:underline">
+              <a href="#/components" className="pointer-events-auto font-medium text-accent-strong hover:underline">
                 {t("flowsheet.start_components")}
               </a>
             )}

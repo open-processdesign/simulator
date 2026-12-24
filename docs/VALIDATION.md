@@ -1001,3 +1001,25 @@ All 126 planned cases are linked to tests. The reference is never the engine's o
 - **Steps of the dynamic flowsheet.** A controller acts once per step, so its first move comes one step late. At steps of 6 s and residence times of 20 and 100 s a stream is off by up to 12 % of the disturbance for a moment; the error halves with the step. Without a controller it falls with the square of the step.
 - **Found and fixed.** (1) A move of a controller entered the vessels as a slope carried on from the step before: responses were twice as far off, the material balance was off by 0.04 %, and a cascade that settles by theory diverged. The inflow is now calculated again after a move, which costs one more solution of the flowsheet per step. (2) The margins of a single loop were reported as unlimited when the time constant was more than about 67,000 dead times. (3) The steps of the single loop are five times finer: the error of PID falls from 3 % to below 2 %. (4) The dead time of a sensor was rounded to whole steps. (5) A controlled value that comes back to its start was given an overshoot of thousands of per cent; it has none now.
 - **Not compared:** a measured response of a plant.
+
+## Density, viscosity, conductivity and surface tension (T374, T375, T376; `engine/tests/test_transport.py`)
+
+`adapters/transport.py` (D662) replaces the mixing and pressure rules; the correlations of the pure components stay. Results against reference equations of state and transport (Wolfram ThermodynamicData) for 17 fluids at 36 states:
+
+| | up to 50 bar | 200 to 500 bar | before |
+|---|---|---|---|
+| Density of liquids | 0.2 % | 0.6 to 1.3 %; ethanol 2.7 % | no effect of pressure: propane 10 % and ethanol 4.5 % low at 300 and 500 bar |
+| Viscosity of gases | 2.5 %; CO₂ at 50 bar 5 % | methane 6 %, nitrogen 6 %, CO₂ 2 % | no effect of pressure: propane at 30 bar 10 % low |
+| Conductivity of gases | 3 % | methane 8 %, CO₂ 7 %, nitrogen 5 % | steam at 10 bar 25 % high, gases at 1 bar up to 6 % high |
+| Viscosity of liquids | 1.5 %; ammonia 3 % | 2 to 7 %; ethanol 10 % | the same but for water: 9 % high at 500 bar |
+| Conductivity of liquids | 0.7 %; ammonia 3 % | 0.5 to 4 %; propane 10 % | 2 % low |
+
+| Check | Reference | Result |
+|---|---|---|
+| Viscosity and conductivity of air, 300 to 600 K, 1 to 200 bar | Lemmon and Jacobsen (2004) | 3 %, 4 % |
+| Residual viscosity of ethylene | worked value of `polykin` | 0.1 % |
+| Surface tension of ethanol and water, eight mixtures at 25 °C | CRC Handbook and Vázquez et al. (1995), as printed by de Goede et al. (2018) | 10 % below 20 % ethanol, 5 % above; before up to 50 % high |
+
+A dense gas that `thermo` calls a liquid, such as methane at 200 bar, stopped the rating of an exchanger; it is rated as a gas now. A stream of water with an organic component had no viscosity at all, because `thermo` then takes an equation for salts.
+
+**Limits.** Water with alcohols is up to three times as viscous as the mixing rule says (2.85 instead of 0.93 mPa s for 40 % ethanol at 25 °C); film coefficients and pressure drops of such mixtures are optimistic (T1272). Mixture conductivities of liquids are not compared with measurements. The residual equations are for non-polar gases; steam was compared at 10 bar only. Glycols, amines and other organics in water keep the general rule for surface tension.

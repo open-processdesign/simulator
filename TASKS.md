@@ -561,9 +561,9 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T371 | Audit and extend pure-component property regression including residuals and uncertainty. | T149A, T150, T186 | todo (audit first) |
 | T372 | Expand vapor-pressure correlations and documented validity ranges. | T186 | todo (data) |
 | T373 | Expand heat-capacity correlations and documented validity ranges. | T186 | todo (data) |
-| T374 | Validate density and viscosity of pure fluids and mixtures independently, including pressure effects. | T186, T188 | todo (extend; audit existing implementation) |
-| T375 | Extend and validate mixture thermal conductivity correlations. | T186 | todo (extend; audit existing implementation) |
-| T376 | Audit and validate surface tension mixture models. | T186 | todo (audit first) |
+| T374 | Validate density and viscosity of pure fluids and mixtures independently, including pressure effects. | T186, T188 | done (Claude, Duet): `adapters/transport.py`, `test_transport.py`; viscosity of aqueous mixtures is T1272 |
+| T375 | Extend and validate mixture thermal conductivity correlations. | T186 | done (Claude, Duet): the same files; liquid mixtures not compared with measurements |
+| T376 | Audit and validate surface tension mixture models. | T186 | done (Claude, Duet): water with alcohols, acids and ketones by Tamura, Kurata and Odani |
 | T377 | Expand experimental binary diffusion measurements and associated ranges under existing task. | T309 | linked (existing task; do not duplicate) |
 | T378 | Expand solvent/temperature solubility records under existing task; no unsupported extrapolation. | T311; PR #283 | linked (existing task; do not duplicate) |
 
@@ -1364,4 +1364,5 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1264 | **Areas of the standard orifices.** The table under the relief orifice tool shows every area as 0.00 m², because the unit alone gives two decimals; seen on the live site. | T491 | done (Claude Duet): areas with six decimals, numbers of valves without decimals |
 | T1270 | **Enthalpy of another method for a superheated vapour.** An equation of state combined with the enthalpy of another method took the enthalpy of its liquid for a vapour with one density: propane from 300 to 360 K at 15 bar needed 80 % too little heat. | T343 | done (Claude, Duet) |
 | T1271 | **A vessel that runs full stops late.** The dynamic plant ends at the end of the step in which the vessel fills, 0.3 to 3 % above full, depending on the accuracy asked for. Locate the event as for the other conditions. Belongs to T471–T490. | T473 | todo |
+| T1272 | **Viscosity of water with alcohols, acids and glycols.** ln μ by mole fractions gives 0.93 mPa s for 40 % ethanol in water at 25 °C; 2.85 is measured. Fit an interaction parameter (Grunberg and Nissan) per pair to open data, for example ThermoML, and say where none exists. | T374 | todo (data) |
 | T1200 | **Rows with many settings.** In the flare header and the pressure network the tables with five to seven columns are wider than the form, so that values are cut off; each row becomes a block of its own fields, like the steps of the batch rectifier. | T499, T456 | done (Claude, 2026-12-24) |

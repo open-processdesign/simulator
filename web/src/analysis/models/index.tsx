@@ -1,5 +1,6 @@
 import { DOUBLE_PIPE, PHASE_CHANGE, REBOILER } from "./heat";
 import { METHANE_HYDRATE, POLYMER_SOLUTION } from "./equilibrium";
+import { PROPERTY_FIT } from "./properties";
 import { NETWORK_FIT, POLYMERIZATION } from "./reactors";
 import { FLOW_METER, PIPE_TRANSIENT, PRESSURE_NETWORK, STEAM_EJECTOR } from "./hydraulics";
 import { BATCH_CYCLE, BATCH_RECTIFIER } from "./batch";
@@ -14,7 +15,7 @@ const tool = (def: ModelDef) => function Tool() { return <ModelTool def={def} />
 
 /** Calculators drawn from their definitions, by the group of the Analysis page they belong to. */
 export const DEFINITIONS: Record<string, ModelDef[]> = {
-  mixture: [POLYMER_SOLUTION, METHANE_HYDRATE],
+  mixture: [PROPERTY_FIT, POLYMER_SOLUTION, METHANE_HYDRATE],
   equipment: [DOUBLE_PIPE, PHASE_CHANGE, REBOILER, PRESSURE_NETWORK, PIPE_TRANSIENT, FLOW_METER, STEAM_EJECTOR, ADSORPTION_MIXTURE],
   reactors: [NETWORK_FIT, POLYMERIZATION],
   solids: [FILTER_CYCLE],

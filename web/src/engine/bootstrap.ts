@@ -62,6 +62,7 @@ export const TOOLS = [
   "reboiler",
   "polymerization",
   "network_fit",
+  "property_fit",
   "pressure_network",
   "pipe_transient",
   "flow_meter",

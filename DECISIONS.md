@@ -1094,3 +1094,9 @@ With activity coefficients, the enthalpy of a liquid followed from the vapour pr
 ## D661 — Phase of a multiparameter equation (Claude, Duet; T1261)
 
 `thermo` names a single phase from derivatives of the pressure. Cold water hardly expands, and that test calls it a gas. GERG-2008 now names the phase from the reduced density, and calls everything above the reducing temperature a gas, as the engine already does for single phases. A gas root counts only if the pressure rises with density all the way from zero.
+
+## D662 — One place for transport properties (Claude, Duet; T374 to T376)
+
+`adapters/transport.py` wraps the mixture models of `thermo` in the correlations package, so streams, exchangers, lines, columns and relief tools read the same values and none needs a change of its own. Pressure acts on gases through the density of Peng and Robinson's equation, whatever the property method, and on liquid volumes from 10 bar on; below, liquid volumes of saved files stay as they were. Viscosities, conductivities and what follows from them (film coefficients, pressure drops) change slightly in saved files, by the amounts in `docs/VALIDATION.md`.
+
+Water keeps its low-pressure viscosity under pressure because Lucas' equation, made for ordinary liquids, moves it the wrong way. The surface tension of water with alcohols, acids and ketones uses Tamura's equation; two open papers print it, and the ethanol data confirm its constant and its units.

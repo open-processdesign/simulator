@@ -2198,3 +2198,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found, not changed: T1271.
 - known limits: ideal-gas vapour under pressure; pairs of acids in the vapour; PR and SRK with liquid water (named in the app).
 - next: T371, T374 to T376.
+
+## 2026-12-24 · T374, T375, T376 · Claude (Duet, thread D, interim shift)
+- done: effect of pressure on density, viscosity and conductivity; mixing rules that give a pure component its own value; surface tension of water with alcohols, acids and ketones; viscosity of aqueous mixtures, which was missing.
+- checked: 36 states of 17 fluids, air to 200 bar, measured surface tensions of ethanol and water; `docs/VALIDATION.md`.
+- open: T1272 (viscosity of water with alcohols), measured conductivities of liquid mixtures.
+- next: T371, then the data tasks T365, T367 to T370, T372, T373.

@@ -6,6 +6,7 @@
     opd solve flowsheet.opd.json --units my_units.py           own Python functions for some units
     opd check flowsheet.opd.json                               inputs only
     opd benchmark validation                                   Validation Center: engine against published values
+    opd compare flowsheet.opd.json table.csv                   the stream table of another program against the engine
 
 Values are in SI units, as in the file. The exit code is 0 when the flowsheet converged (or the
 inputs are complete, or every benchmark is within its limits or a known gap), 1 when not, and 2 when the command or the file cannot be read.
@@ -21,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import Any, TextIO
 
-from . import __version__, own_units, runtime
+from . import __version__, compare_table, own_units, runtime
 
 _FIRST = ("temperature", "pressure", "molar_flow", "vapor_fraction")
 
@@ -146,6 +147,11 @@ def main(argv: list[str] | None = None) -> int:
     solve.add_argument("--units", metavar="FILE.py", help="Python file with your own units; its code is run, so use only files you trust")
     bench = commands.add_parser("benchmark", help="compare the engine with the published values of the Validation Center")
     bench.add_argument("folder", nargs="?", default="validation", help="folder with the *.case.json files (default: validation)")
+    other = commands.add_parser("compare", help="compare the engine with the stream table of another program, as CSV")
+    other.add_argument("file", help="OPD file of the same flowsheet")
+    other.add_argument("table", help="CSV file; its format is described in validation/programs/README.md")
+    for name, text in (("temperature", "K"), ("fraction", "difference of fractions"), ("relative", "share of the value, for everything else")):
+        other.add_argument(f"--{name}", type=float, default=compare_table.LIMITS[name], help=f"limit, {text} (default: %(default)s)")
     args = parser.parse_args(argv)
     try:
         if args.command == "benchmark":
@@ -153,6 +159,15 @@ def main(argv: list[str] | None = None) -> int:
             print(benchmark_markdown(answers))
             return int(any(answer["status"] == "fail" for _, answer in answers))
         doc = _read(args.file)
+        if args.command == "compare":
+            table = compare_table.read_table(Path(args.table).read_text(encoding="utf-8"))
+            result = runtime.simulate(doc)
+            if not result["converged"]:
+                _print_issues(result["issues"])
+                return 1
+            found = compare_table.compare(result["document"], table, {name: getattr(args, name) for name in compare_table.LIMITS})
+            print(compare_table.markdown(found))
+            return int(bool(found["outside"]) or not found["same_problem"])
         for target, value in args.changes:
             set_input(doc, target, value)
         if args.command == "check":
@@ -179,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.quiet:
             _print_table(rows, sys.stdout)
         return 0
-    except (CommandError, own_units.OwnUnitError, OSError) as exc:
+    except (CommandError, compare_table.TableError, own_units.OwnUnitError, OSError) as exc:
         print(f"opd: {exc}", file=sys.stderr)
         return 2
 

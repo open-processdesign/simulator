@@ -2,6 +2,7 @@ import { FilmCoefficients, TrayEquations } from "./TransferTools";
 import { DataLibrary } from "./DataLibrary";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ViewGuard } from "@/components/CrashScreen";
 import { SectionNav } from "@/components/SectionNav";
 import { AlarmLimits } from "./AlarmLimits";
 import { AssayTool } from "./AssayTool";
@@ -98,7 +99,7 @@ export function AnalysisPage() {
       <div className="min-w-0 flex-1 overflow-auto px-6 py-6">
         <h1 className="font-display text-2xl font-medium">{t(`analysis.${tool}.title`)}</h1>
         <p className="mb-5 mt-1 max-w-3xl text-sm text-muted">{t(`analysis.${tool}.intro`)}</p>
-        <Tool key={tool} />
+        <ViewGuard name={tool}><Tool key={tool} /></ViewGuard>
       </div>
     </div>
   );

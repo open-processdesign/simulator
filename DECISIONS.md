@@ -997,6 +997,11 @@ A flowsheet with a unit that sorts, makes, grinds or dries particles carries its
 
 A size distribution is a list of class limits with the mass finer than each. Units take a class at the geometric mean of its limits, the finest at half its limit. Classes are never merged, so the mass of each is conserved. A moist solid is a dry solid and the liquid of its stream. Crystals are a new solid named after the solute; the component balance counts the solute as consumed.
 
+**D470 · 2026-12-24 · An error stops one view, not the page; a flowsheet that breaks the start is set aside, not deleted (T1019).** — accepted
+- Two guards: around each view and Analysis tool (menus, tabs and undo go on; an edit or another view tries again), and around the whole page, which reads the flowsheets straight from the browser's storage.
+- The page guard also offers files that the app itself refuses to read, because these are the ones a user may want to keep or send.
+- "Start without the open flowsheets" moves them to another storage key. Nothing is sent anywhere.
+
 ## D504 — Batch and dynamic columns use their own equilibrium at one pressure (Claude, Duet; T396)
 
 A column over time needs some 10⁵ bubble points, too many for the general flash in the browser. `calc/boiling.py` prepares them once for the pressure of the column: splines through 161 rigorous bubble points for two components; for more, splines in temperature plus polynomials of the deviation on the composition triangle. The fit is accepted only if points outside it agree within 0.3 % in K and 0.05 K, the app shows the largest difference, and mixtures that fail are solved rigorously point by point.

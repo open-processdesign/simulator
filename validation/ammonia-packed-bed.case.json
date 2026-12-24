@@ -1,0 +1,1044 @@
+{
+  "id": "ammonia-packed-bed",
+  "order": 167,
+  "group": "units",
+  "title": {
+    "en": "Ammonia over an iron catalyst",
+    "tr": "Demir katalizörde amonyak sentezi"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "Sustainable Energy & Fuels (2024), doi 10.1039/d4se00254g: table S3 (last sample, 0.363 m) and the rate equation of the iron catalyst",
+    "url": "https://pubs.rsc.org/en/content/articlehtml/2024/se/d4se00254g"
+  },
+  "note": {
+    "en": "9.4 g of catalyst, 2.8 mol/h. The rate constants were fitted by the authors to the same measurements; the case checks the integration of the bed. The conversion follows from the measured mole fraction.",
+    "tr": "9,4 g katalizör, 2,8 mol/h. Hız sabitlerini yazarlar aynı ölçümlere uydurdu; vaka yatağın integrasyonunu denetler. Dönüşüm, ölçülen mol kesrinden hesaplandı."
+  },
+  "kind": "calculation",
+  "calculation": "packed_bed",
+  "runs": [
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00031111111,
+          "h2": 0.00046666667,
+          "nh3": 0
+        },
+        "temperature": 619.15,
+        "pressure": 1101325.0,
+        "mass_flow": 9.6560239755936e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 6.5667823e-11,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.0002380731,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00030659794,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "10 bar gauge, 346 °C, H₂/N₂ = 1.5: nitrogen converted",
+            "tr": "10 bar gösterge, 346 °C, H₂/N₂ = 1,5: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.0259,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00019444444,
+          "h2": 0.00058333333,
+          "nh3": 0
+        },
+        "temperature": 619.15,
+        "pressure": 1101325.0,
+        "mass_flow": 6.6229798687764e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 6.5667823e-11,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.0002380731,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00030659794,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "10 bar gauge, 346 °C, H₂/N₂ = 3: nitrogen converted",
+            "tr": "10 bar gösterge, 346 °C, H₂/N₂ = 3: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.0402,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00031111111,
+          "h2": 0.00046666667,
+          "nh3": 0
+        },
+        "temperature": 669.15,
+        "pressure": 1101325.0,
+        "mass_flow": 9.6560239755936e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 2.5230128e-10,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.0019251034,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00024447268,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "10 bar gauge, 396 °C, H₂/N₂ = 1.5: nitrogen converted",
+            "tr": "10 bar gösterge, 396 °C, H₂/N₂ = 1,5: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.0381,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00019444444,
+          "h2": 0.00058333333,
+          "nh3": 0
+        },
+        "temperature": 669.15,
+        "pressure": 1101325.0,
+        "mass_flow": 6.6229798687764e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 2.5230128e-10,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.0019251034,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00024447268,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "10 bar gauge, 396 °C, H₂/N₂ = 3: nitrogen converted",
+            "tr": "10 bar gösterge, 396 °C, H₂/N₂ = 3: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.062,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00031111111,
+          "h2": 0.00046666667,
+          "nh3": 0
+        },
+        "temperature": 619.15,
+        "pressure": 4601325.0,
+        "mass_flow": 9.6560239755936e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 6.5667823e-11,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.0002380731,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00030659794,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "45 bar gauge, 346 °C, H₂/N₂ = 1.5: nitrogen converted",
+            "tr": "45 bar gösterge, 346 °C, H₂/N₂ = 1,5: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.0561,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00019444444,
+          "h2": 0.00058333333,
+          "nh3": 0
+        },
+        "temperature": 619.15,
+        "pressure": 4601325.0,
+        "mass_flow": 6.6229798687764e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 6.5667823e-11,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.0002380731,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00030659794,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "45 bar gauge, 346 °C, H₂/N₂ = 3: nitrogen converted",
+            "tr": "45 bar gösterge, 346 °C, H₂/N₂ = 3: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.0847,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00031111111,
+          "h2": 0.00046666667,
+          "nh3": 0
+        },
+        "temperature": 669.15,
+        "pressure": 4601325.0,
+        "mass_flow": 9.6560239755936e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 2.5230128e-10,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.0019251034,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00024447268,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "45 bar gauge, 396 °C, H₂/N₂ = 1.5: nitrogen converted",
+            "tr": "45 bar gösterge, 396 °C, H₂/N₂ = 1,5: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.0887,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00031111111,
+          "h2": 0.00046666667,
+          "nh3": 0
+        },
+        "temperature": 720.15,
+        "pressure": 4601325.0,
+        "mass_flow": 9.6560239755936e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 8.1388919e-10,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.012036403,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00020044368,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "45 bar gauge, 447 °C, H₂/N₂ = 1.5: nitrogen converted",
+            "tr": "45 bar gösterge, 447 °C, H₂/N₂ = 1,5: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.0914,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00019444444,
+          "h2": 0.00058333333,
+          "nh3": 0
+        },
+        "temperature": 723.15,
+        "pressure": 4601325.0,
+        "mass_flow": 6.6229798687764e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 8.6724245e-10,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.013299218,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00019828888,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "45 bar gauge, 450 °C, H₂/N₂ = 3: nitrogen converted",
+            "tr": "45 bar gösterge, 450 °C, H₂/N₂ = 3: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.1569,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00031111111,
+          "h2": 0.00046666667,
+          "nh3": 0
+        },
+        "temperature": 619.15,
+        "pressure": 8101325.0,
+        "mass_flow": 9.6560239755936e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 6.5667823e-11,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.0002380731,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00030659794,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 bar gauge, 346 °C, H₂/N₂ = 1.5: nitrogen converted",
+            "tr": "80 bar gösterge, 346 °C, H₂/N₂ = 1,5: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.0716,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00019444444,
+          "h2": 0.00058333333,
+          "nh3": 0
+        },
+        "temperature": 619.15,
+        "pressure": 8101325.0,
+        "mass_flow": 6.6229798687764e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 6.5667823e-11,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.0002380731,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00030659794,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 bar gauge, 346 °C, H₂/N₂ = 3: nitrogen converted",
+            "tr": "80 bar gösterge, 346 °C, H₂/N₂ = 3: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.1043,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00031111111,
+          "h2": 0.00046666667,
+          "nh3": 0
+        },
+        "temperature": 669.15,
+        "pressure": 8101325.0,
+        "mass_flow": 9.6560239755936e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 2.5230128e-10,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.0019251034,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00024447268,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 bar gauge, 396 °C, H₂/N₂ = 1.5: nitrogen converted",
+            "tr": "80 bar gösterge, 396 °C, H₂/N₂ = 1,5: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.1166,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00019444444,
+          "h2": 0.00058333333,
+          "nh3": 0
+        },
+        "temperature": 669.15,
+        "pressure": 8101325.0,
+        "mass_flow": 6.6229798687764e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 2.5230128e-10,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.0019251034,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00024447268,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 bar gauge, 396 °C, H₂/N₂ = 3: nitrogen converted",
+            "tr": "80 bar gösterge, 396 °C, H₂/N₂ = 3: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.1763,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "request": {
+        "length": 0.363,
+        "diameter": 0.008,
+        "particle_diameter": 0.000375,
+        "voidage": 0.4,
+        "inlet_flows": {
+          "n2": 0.00019444444,
+          "h2": 0.00058333333,
+          "nh3": 0
+        },
+        "temperature": 719.15,
+        "pressure": 8101325.0,
+        "mass_flow": 6.6229798687764e-06,
+        "viscosity": 2.5e-05,
+        "molar_cp": 31,
+        "pressure_drop": false,
+        "isothermal": true,
+        "catalyst_density": 515.17096,
+        "reactions": [
+          {
+            "stoichiometry": {
+              "n2": -1,
+              "h2": -3,
+              "nh3": 2
+            },
+            "per": "catalyst_mass",
+            "basis": "partial_pressure",
+            "k0": 7.9674585e-10,
+            "orders": {
+              "n2": 0.5,
+              "h2": 1.5
+            },
+            "reverse": {
+              "k0": 0.011640544,
+              "orders": {
+                "nh3": 1
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 0.0056234133,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.5
+                  }
+                },
+                {
+                  "K0": 0.00020117117,
+                  "orders": {
+                    "h2": 0.75,
+                    "nh3": 0.761
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 bar gauge, 446 °C, H₂/N₂ = 3: nitrogen converted",
+            "tr": "80 bar gösterge, 446 °C, H₂/N₂ = 3: dönüşen azot"
+          },
+          "path": "conversion.n2",
+          "reference": 0.229,
+          "unit": "1",
+          "tolerance": 0.02
+        }
+      ]
+    }
+  ]
+}

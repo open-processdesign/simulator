@@ -776,14 +776,14 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T526 | Benchmark absorbers and strippers using independent industrial or published cases. | T315C, T116A | todo (benchmark) |
 | T527 | Benchmark rigorous multicomponent distillation against independent published results. | T315C, T115 | todo (benchmark) |
 | T528 | Benchmark rate-based columns against independent measurements. | T315C, T159J2 | todo (benchmark) |
-| T529 | Benchmark packed-bed and fluidized-bed reactors against independent data. | T315C, T224, T225 | todo (benchmark) |
-| T530 | Verify exchanger design/rating against independently available equipment performance data. | T315C, T208 | todo (benchmark) |
-| T531 | Validate pump and compressor predicted performance against independently sourced measurements. | T315C, T300, T301 | todo (benchmark) |
-| T532 | Validate two-phase piping against independent measurements. | T315C, T204 | todo (benchmark) |
-| T533 | Validate solids separation equipment against measured cases. | T315C, T159B2 | todo (benchmark) |
+| T529 | Benchmark packed-bed and fluidized-bed reactors against independent data. | T315C, T224, T225 | done (ammonia synthesis within 0.5 % NH₃; fluidised bed 17 % against 22 % measured; `test_measured_equipment.py`) |
+| T530 | Verify exchanger design/rating against independently available equipment performance data. | T315C, T208 | done (MSRE exchanger −5 % (Kern) and +8 % (Bell–Delaware); plain tubes −21 %; `test_measured_equipment.py`) |
+| T531 | Validate pump and compressor predicted performance against independently sourced measurements. | T315C, T300, T301 | done (NASA compressor stage and ORNL pump; similarity laws within 1 %; `test_measured_equipment.py`) |
+| T532 | Validate two-phase piping against independent measurements. | T315C, T204 | done (53 runs with air and water; Beggs–Brill on average 34 % high; `test_measured_equipment.py`) |
+| T533 | Validate solids separation equipment against measured cases. | T315C, T159B2 | done (cyclone drop 13 to 33 % high; hydrocyclone split 1.7 to 1.9 times too high, a known gap; `test_measured_equipment.py`) |
 | T534 | Validate dynamic processes against exact and independent published transient cases. | T315C, T159F2 | done (Claude, 2026-12-24) |
 | T535 | Benchmark large plant flowsheets with multiple coupled recycles. | T315C, T286 | todo (benchmark) |
-| T536 | Validate equipment costing against independent source examples on comparable cost bases. | T315C, T307 | todo (benchmark) |
+| T536 | Validate equipment costing against independent source examples on comparable cost bases. | T315C, T307 | done (NREL contractor prices: −5 to −85 %, known gaps; `test_measured_equipment.py`) |
 | T537 | Compare equivalent CHEMCAD, DWSIM and independent experimental reference cases where inputs/data/permissions permit; retain documented differences. | T315C, T92 | todo (benchmark) |
 
 

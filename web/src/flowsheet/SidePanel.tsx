@@ -21,6 +21,8 @@ import { UnitHints } from "./UnitHints";
 import { RateLawTerms, type RateLaw } from "./RateLawTerms";
 import { AirSideEditor } from "./AirSideEditor";
 import { GeometryTypes, geometryType } from "./GeometryTypes";
+import { unitModel } from "./models";
+import { ModelSettings } from "./models/ModelSettings";
 import { SolidsEditor } from "./SolidsEditor";
 import { SharesEditor } from "./SharesEditor";
 import { massFractions, meanMolarMass, moleFractions, withoutMolarMass } from "@/opd/mass";
@@ -226,7 +228,7 @@ export function UnitInputs({ unit }: { unit: Unit }) {
 /** Unit types with settings of their own: reactions, kinetics, geometry, sizing, column design. */
 const SPECIFIC = new Set(["conversion_reactor", "equilibrium_reactor", "cstr", "pfr", "shortcut_column", "distillation_column",
   "component_splitter", "yield_reactor", "heat_exchanger", "air_cooler", "flash", "valve", "pump", "compressor", "polytropic_compressor", "multistage_compressor"]);
-export const hasSpecific = (type: string) => SPECIFIC.has(type);
+export const hasSpecific = (type: string) => SPECIFIC.has(type) || !!unitModel(type)?.settings.length;
 
 /** Settings only this kind of equipment has. */
 export function UnitSpecific({ unit }: { unit: Unit }) {
@@ -280,6 +282,7 @@ export function UnitSpecific({ unit }: { unit: Unit }) {
         </select>
       </label>
     )}
+    {unitModel(unit.type) && <ModelSettings unit={unit} />}
     {unit.type === "air_cooler" && <AirSideEditor unit={unit} />}
     {unit.type === "heat_exchanger" && !geometryType(unit) && <GeometryEditor unit={unit} />}
     {unit.type === "heat_exchanger" && <GeometryTypes unit={unit} />}

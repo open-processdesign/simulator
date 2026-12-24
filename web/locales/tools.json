@@ -212,7 +212,20 @@
     "reboiler_no_boiling": ["The liquid does not boil in the tubes; it flashes in the return line or the column.", "Sıvı borularda kaynamıyor; dönüş hattında ya da kolonda buharlaşır."],
     "reboiler_quality_high": ["{{quality}} % of the circulating mass is vapour at the outlet; above about 30 % the upper tubes may run dry.", "Çıkışta dolaşan kütlenin %{{quality}} kadarı buhar; yaklaşık %30'un üstünde boruların üst kısmı kuruyabilir."],
     "reboiler_head_enough": ["The liquid head alone carries this circulation, with {{spare}} kPa to spare; no pump is needed.", "Bu dolaşımı sıvı yüksekliği tek başına sağlıyor, {{spare}} kPa artıyor; pompa gerekmez."],
-    "reboiler_too_small": ["The reboiler gives {{share}} % of the duty needed.", "Isıtıcı, gereken yükün %{{share}} kadarını verebiliyor."]
+    "reboiler_too_small": ["The reboiler gives {{share}} % of the duty needed.", "Isıtıcı, gereken yükün %{{share}} kadarını verebiliyor."],
+    "choose_component": ["Choose the component that the unit works on.", "Ünitenin kullandığı bileşeni seçin."],
+    "multistream_sides": ["Connect at least one hot and one cold stream.", "En az bir sıcak ve bir soğuk akım bağlayın."],
+    "multistream_open": ["{{open}} outlet temperatures are empty; {{needed}} must be.", "{{open}} çıkış sıcaklığı boş; {{needed}} tane boş olmalı."],
+    "multistream_no_flow": ["Every connected stream needs a flow.", "Bağlı her akımın debisi olmalı."],
+    "multistream_direction": ["The outlet of {{port}} is on the wrong side of its inlet temperature.", "{{port}} akımının çıkışı, giriş sıcaklığının yanlış tarafında."],
+    "multistream_balance": ["The other streams leave no heat for {{port}}; check their outlet temperatures.", "Diğer akımlar {{port}} için ısı bırakmıyor; çıkış sıcaklıklarını denetleyin."],
+    "multistream_cross": ["The hot side ({{hot}} K) is not warmer than the cold side ({{cold}} K) at one place. Change an outlet temperature or a flow.", "Bir noktada sıcak taraf ({{hot}} K) soğuk taraftan ({{cold}} K) sıcak değil. Bir çıkış sıcaklığını ya da debiyi değiştirin."],
+    "multistream_target": ["No outlet temperature reaches this target.", "Hiçbir çıkış sıcaklığı bu hedefe ulaşmıyor."],
+    "multistream_approach": ["The smallest approach is only {{approach}} K; such an exchanger is very large.", "En küçük yaklaşım yalnızca {{approach}} K; böyle bir ısı değiştirici çok büyük olur."],
+    "evaporator_solvent": ["The solvent must be water.", "Çözücü su olmalı."],
+    "evaporator_feed": ["The feed must hold water and a solute.", "Beslemede su ve bir çözünen olmalı."],
+    "evaporator_volatile": ["{{component}} is too volatile; it would leave with the vapour.", "{{component}} fazla uçucu; buharla birlikte çıkar."],
+    "evaporator_enthalpy": ["The property method and the evaporator's own heat balance differ by {{percent}} %.", "Özellik yöntemi ile buharlaştırıcının kendi ısı denkliği %{{percent}} ayrışıyor."]
   },
   "exchanger_types": {
     "label": ["Other exchanger types", "Diğer ısı değiştirici tipleri"],
@@ -234,7 +247,129 @@
       "reynolds_hot": ["Reynolds number, hot side", "Reynolds sayısı, sıcak taraf"],
       "reynolds_cold": ["Reynolds number, cold side", "Reynolds sayısı, soğuk taraf"],
       "pressure_drop_hot": ["Pressure drop, hot side", "Basınç düşüşü, sıcak taraf"],
-      "pressure_drop_cold": ["Pressure drop, cold side", "Basınç düşüşü, soğuk taraf"]
+      "pressure_drop_cold": ["Pressure drop, cold side", "Basınç düşüşü, soğuk taraf"],
+      "excess_air": ["Excess air", "Hava fazlalığı"],
+      "stack_temperature": ["Stack temperature", "Baca sıcaklığı"],
+      "combustion_air_temperature": ["Combustion air temperature", "Yakma havası sıcaklığı"],
+      "heat_loss": ["Casing loss (share of the fuel)", "Gövde kaybı (yakıtın payı)"],
+      "fuel_energy": ["Fuel energy (lower heating value)", "Yakıt enerjisi (alt ısıl değer)"],
+      "fuel_flow": ["Fuel", "Yakıt"],
+      "combustion_air_flow": ["Combustion air", "Yakma havası"],
+      "flue_flow": ["Flue gas", "Baca gazı"],
+      "co2_flow": ["CO₂ in the flue gas", "Baca gazındaki CO₂"],
+      "flame_temperature": ["Adiabatic flame temperature", "Adyabatik alev sıcaklığı"],
+      "dew_temperature": ["Water dew point of the flue gas", "Baca gazının su çiy noktası"],
+      "stack_loss": ["Heat lost up the stack", "Bacadan kaybolan ısı"],
+      "casing_loss": ["Heat lost through the casing", "Gövdeden kaybolan ısı"],
+      "flue_oxygen": ["O₂ in the dry flue gas", "Kuru baca gazında O₂"],
+      "bundle_width": ["Width of an existing bundle", "Var olan demetin genişliği"],
+      "target_ua": ["Target U·A", "Hedef U·A"],
+      "target_approach": ["Target smallest approach", "Hedef en küçük yaklaşım"],
+      "exchanged_heat": ["Heat exchanged", "Alınıp verilen ısı"],
+      "pinch_temperature_hot": ["Hot side at the pinch", "Pinch noktasında sıcak taraf"],
+      "pinch_temperature_cold": ["Cold side at the pinch", "Pinch noktasında soğuk taraf"],
+      "approach_warm_end": ["Approach, warm end", "Yaklaşım, ılık uç"],
+      "product_fraction": ["Solute in the product (mass)", "Üründe çözünen (kütlece)"],
+      "effect_area": ["Area of one effect", "Bir etkinin alanı"],
+      "effects": ["Number of effects", "Etki sayısı"],
+      "steam_pressure": ["Heating steam pressure", "Isıtma buharı basıncı"],
+      "last_pressure": ["Pressure of the last effect", "Son etkinin basıncı"],
+      "first_coefficient": ["U of the first effect", "İlk etkinin U değeri"],
+      "last_coefficient": ["U of the last effect", "Son etkinin U değeri"],
+      "boiling_point_rise": ["Boiling-point rise of the product", "Ürünün kaynama noktası yükselmesi"],
+      "steam_duty": ["Heat from the steam", "Buhardan alınan ısı"],
+      "steam_mass_flow": ["Heating steam", "Isıtma buharı"],
+      "steam_economy": ["Steam economy", "Buhar ekonomisi"],
+      "total_area": ["Total area", "Toplam alan"],
+      "evaporated_mass_flow": ["Water evaporated", "Buharlaşan su"],
+      "first_effect_pressure": ["Pressure of the first effect", "İlk etkinin basıncı"],
+      "last_effect_temperature": ["Temperature of the last effect", "Son etkinin sıcaklığı"],
+      "outlet_temperature_hot_1": ["Hot 1: outlet temperature", "Sıcak 1: çıkış sıcaklığı"],
+      "pressure_drop_hot_1": ["Hot 1: pressure drop", "Sıcak 1: basınç düşüşü"],
+      "outlet_temperature_hot_2": ["Hot 2: outlet temperature", "Sıcak 2: çıkış sıcaklığı"],
+      "pressure_drop_hot_2": ["Hot 2: pressure drop", "Sıcak 2: basınç düşüşü"],
+      "outlet_temperature_hot_3": ["Hot 3: outlet temperature", "Sıcak 3: çıkış sıcaklığı"],
+      "pressure_drop_hot_3": ["Hot 3: pressure drop", "Sıcak 3: basınç düşüşü"],
+      "outlet_temperature_cold_1": ["Cold 1: outlet temperature", "Soğuk 1: çıkış sıcaklığı"],
+      "pressure_drop_cold_1": ["Cold 1: pressure drop", "Soğuk 1: basınç düşüşü"],
+      "outlet_temperature_cold_2": ["Cold 2: outlet temperature", "Soğuk 2: çıkış sıcaklığı"],
+      "pressure_drop_cold_2": ["Cold 2: pressure drop", "Soğuk 2: basınç düşüşü"],
+      "outlet_temperature_cold_3": ["Cold 3: outlet temperature", "Soğuk 3: çıkış sıcaklığı"],
+      "pressure_drop_cold_3": ["Cold 3: pressure drop", "Soğuk 3: basınç düşüşü"]
+    },
+    "ports": {
+      "concentrate": ["concentrate", "derişik ürün"],
+      "condensate": ["condensate", "yoğuşma suyu"],
+      "hot_1": ["hot 1 in", "sıcak 1 giriş"],
+      "hot_1_out": ["hot 1 out", "sıcak 1 çıkış"],
+      "hot_2": ["hot 2 in", "sıcak 2 giriş"],
+      "hot_2_out": ["hot 2 out", "sıcak 2 çıkış"],
+      "hot_3": ["hot 3 in", "sıcak 3 giriş"],
+      "hot_3_out": ["hot 3 out", "sıcak 3 çıkış"],
+      "cold_1": ["cold 1 in", "soğuk 1 giriş"],
+      "cold_1_out": ["cold 1 out", "soğuk 1 çıkış"],
+      "cold_2": ["cold 2 in", "soğuk 2 giriş"],
+      "cold_2_out": ["cold 2 out", "soğuk 2 çıkış"],
+      "cold_3": ["cold 3 in", "soğuk 3 giriş"],
+      "cold_3_out": ["cold 3 out", "soğuk 3 çıkış"]
+    },
+    "groups": {
+      "exchanger_target": ["Target (leaves two outlets open)", "Hedef (iki çıkış açık kalır)"],
+      "evaporator_target": ["Size or rate", "Boyutlandır ya da değerlendir"]
+    }
+  },
+  "units": {
+    "fired_heater": ["Fired heater", "Yakıtlı fırın"],
+    "multistream_exchanger": ["Multistream exchanger", "Çok akımlı ısı değiştirici"],
+    "multi_effect_evaporator": ["Multiple-effect evaporator", "Çok etkili buharlaştırıcı"]
+  },
+  "symbols": {
+    "fired_heater": {
+      "fired": ["Fired heater", "Yakıtlı fırın"]
+    },
+    "multistream_exchanger": {
+      "cold_box": ["Cold box", "Soğuk kutu"]
+    },
+    "multi_effect_evaporator": {
+      "effects": ["Three effects", "Üç etki"]
+    }
+  },
+  "unit_models": {
+    "settings": ["Settings", "Ayarlar"],
+    "choose": ["Choose", "Seçin"],
+    "empty_help": ["An empty field takes the usual value; the results show what was used.", "Boş alan alışılmış değeri alır; kullanılan değer sonuçlarda görünür."],
+    "fuel": ["Fuel", "Yakıt"],
+    "fuel_methane": ["Methane", "Metan"],
+    "fuel_ethane": ["Ethane", "Etan"],
+    "fuel_propane": ["Propane", "Propan"],
+    "fuel_hydrogen": ["Hydrogen", "Hidrojen"],
+    "solvent": ["Water of the solution", "Çözeltinin suyu"],
+    "arrangement": ["Feed", "Besleme"],
+    "arrangement_forward": ["Forward (to the first effect)", "İleri (ilk etkiye)"],
+    "arrangement_backward": ["Backward (to the last effect)", "Geri (son etkiye)"],
+    "help": {
+      "fired_heater": ["Empty fields: 15 % excess air, 200 °C stack, air at 25 °C, 2 % casing loss.", "Boş alanlar: %15 hava fazlalığı, 200 °C baca, 25 °C hava, %2 gövde kaybı."],
+      "multistream_exchanger": ["Leave exactly one outlet temperature empty; the energy balance gives it. With a target, leave two empty.", "Tam olarak bir çıkış sıcaklığını boş bırakın; onu enerji denkliği verir. Hedef seçilirse ikisini boş bırakın."],
+      "multi_effect_evaporator": ["Empty fields: 3 effects, steam at 2 bar, last effect at 0.2 bar, U from 2500 to 1200 W/(m²·K), boiling-point rise from the property method. All components but water stay in the liquid.", "Boş alanlar: 3 etki, 2 bar buhar, son etki 0,2 bar, U 2500'den 1200 W/(m²·K)'ye, kaynama noktası yükselmesi özellik yönteminden. Su dışındaki bütün bileşenler sıvıda kalır."]
+    }
+  },
+  "hints": {
+    "units": {
+      "fired_heater": {
+        "define": ["Give the outlet temperature or the duty. The unit finds the fuel, the air and the flue gas; they are not streams of the flowsheet.", "Çıkış sıcaklığını ya da ısı yükünü verin. Ünite yakıtı, havayı ve baca gazını hesaplar; bunlar akış şemasında akım değildir."],
+        "ranges": [["Excess air: 10–20 % for gas burners.", "Hava fazlalığı: gaz brülörlerinde %10–20."], ["Efficiency on the lower heating value: 80–92 %.", "Alt ısıl değere göre verim: %80–92."]],
+        "mistakes": [["A stack colder than the entering process stream.", "Giren proses akımından soğuk bir baca."], ["A stack close to the dew point, where water condenses.", "Suyun yoğuştuğu çiy noktasına yakın bir baca."]]
+      },
+      "multistream_exchanger": {
+        "define": ["Connect up to three hot and three cold streams and give all outlet temperatures but one.", "En çok üç sıcak ve üç soğuk akım bağlayın; biri dışında bütün çıkış sıcaklıklarını verin."],
+        "ranges": [["Smallest approach in cryogenic service: 1–3 K; elsewhere 10 K and more.", "Kriyojenik işlerde en küçük yaklaşım 1–3 K; başka yerlerde 10 K ve üstü."]],
+        "mistakes": [["All outlet temperatures given: the energy balance needs one of them.", "Bütün çıkış sıcaklıklarını vermek: enerji denkliği birini belirler."], ["Looking only at the two ends: with condensing mixtures the smallest approach is often inside.", "Yalnızca iki uca bakmak: yoğuşan karışımlarda en küçük yaklaşım çoğu zaman içeridedir."]]
+      },
+      "multi_effect_evaporator": {
+        "define": ["Choose the water component, then give the product's solute fraction or the area of one effect.", "Su bileşenini seçin, sonra ürünün çözünen oranını ya da bir etkinin alanını verin."],
+        "ranges": [["Steam economy: a little below the number of effects.", "Buhar ekonomisi: etki sayısının biraz altında."], ["U: 1000–3000 W/(m²·K), lower for thick solutions.", "U: 1000–3000 W/(m²·K); koyu çözeltilerde daha düşük."]],
+        "mistakes": [["A volatile solute, which would leave with the vapour.", "Buharla birlikte çıkacak uçucu bir çözünen."], ["Many effects with a cold feed and forward feed: the first effect mostly preheats.", "Soğuk beslemede çok etkili ileri akış: ilk etki çoğunlukla ön ısıtma yapar."]]
+      }
     }
   }
 }

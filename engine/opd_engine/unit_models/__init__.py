@@ -1,0 +1,151 @@
+"""Flowsheet units described as data (D502).
+
+`MODELS` names each unit type with its ports, specifications and options. The reference adapter checks the
+unit from this description and calls its solver, so a new unit needs a module here, one line in
+`UnitType` and the schema, and its description in `web/src/flowsheet/models`.
+
+A solver is `solve(u, v, inlets, outs, th, fs) -> (outlets, results)` with `v` the specifications and
+options of the unit (SI numbers, defaults filled in, None where an optional one is missing). It raises
+`calc.core.Problem` for input it cannot use; `results[WARNINGS]` can hold a list of issues.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from importlib import import_module
+from typing import Any
+
+from ..calc.core import Problem
+
+WARNINGS = "__warnings__"  # the key of the reference adapter
+
+
+@dataclass(frozen=True)
+class Spec:
+    unit: str
+    default: float | None = None
+    low: float = -math.inf
+    high: float = math.inf
+    above: bool = False  # `low` itself is not allowed
+    whole: bool = False
+    required: bool = False
+
+    def allows(self, value: float) -> bool:
+        return (math.isfinite(value) and self.low <= value <= self.high and not (self.above and value == self.low)
+                and not (self.whole and value != int(value)))
+
+
+def positive(unit: str, default: float | None = None, high: float = math.inf, required: bool = False, whole: bool = False) -> Spec:
+    return Spec(unit, default, 0.0, high, above=True, required=required, whole=whole)
+
+
+def share(default: float | None = None, required: bool = False, low: float = 0.0, high: float = 1.0) -> Spec:
+    return Spec("1", default, low, high, required=required)
+
+
+@dataclass(frozen=True)
+class UnitModel:
+    inlets: tuple[str, ...]
+    outlets: tuple[str, ...]
+    solve: str  # "module:function" in this package
+    specs: dict[str, Spec]
+    one_of: tuple[tuple[tuple[str, ...], bool], ...] = ()  # (names, required): at most one of them, or exactly one
+    options: dict[str, tuple[str, ...]] = field(default_factory=dict)  # the first one is the default
+    components: tuple[str, ...] = ()  # options that name one component of the flowsheet; required
+    other_options: tuple[str, ...] = ()  # checked by the solver
+    optional_ports: tuple[str, ...] = ()
+    verify: str = ""  # "module:function" of (u, ins, outs) that returns further [(code, params)]
+    steam: bool = False  # works with IAPWS-IF97, which has only water
+
+
+PRESSURE = {"pressure": positive("Pa"), "pressure_drop": Spec("Pa", low=0.0)}
+THERMAL = {"temperature": positive("K"), "duty": Spec("W")}
+ONE_PRESSURE = (("pressure", "pressure_drop"), False)
+ONE_THERMAL = (("temperature", "duty"), True)
+
+_SIDES = ("hot_1", "hot_2", "hot_3", "cold_1", "cold_2", "cold_3")
+
+MODELS: dict[str, UnitModel] = {
+    "fired_heater": UnitModel(
+        ("in",), ("out",), "heating:fired_heater",
+        {**THERMAL, **PRESSURE, "excess_air": Spec("1", 0.15, 0.0, 5.0), "stack_temperature": Spec("K", 473.15, 298.15, 1500.0),
+         "combustion_air_temperature": Spec("K", 298.15, 223.15, 900.0), "heat_loss": Spec("1", 0.02, 0.0, 0.5)},
+        (ONE_THERMAL, ONE_PRESSURE), {"fuel": ("methane", "ethane", "propane", "hydrogen")}, steam=True),
+    "multistream_exchanger": UnitModel(
+        _SIDES, tuple(f"{side}_out" for side in _SIDES), "multistream:multistream_exchanger",
+        {**{f"outlet_temperature_{side}": positive("K") for side in _SIDES}, **{f"pressure_drop_{side}": Spec("Pa", low=0.0) for side in _SIDES},
+         "target_ua": positive("W/K"), "target_approach": positive("K")},
+        ((("target_ua", "target_approach"), False),),
+        optional_ports=(*_SIDES, *(f"{side}_out" for side in _SIDES)), verify="multistream:verify", steam=True),
+    "multi_effect_evaporator": UnitModel(
+        ("in",), ("concentrate", "condensate", "vapor"), "evaporation:multi_effect_evaporator",
+        {"product_fraction": share(high=0.999), "effect_area": positive("m2"), "effects": positive("1", 3, 10, whole=True), "steam_pressure": positive("Pa", 2e5, 1e7),
+         "last_pressure": positive("Pa", 2e4, 1e7), "first_coefficient": positive("W/m2/K", 2500.0), "last_coefficient": positive("W/m2/K", 1200.0),
+         "boiling_point_rise": Spec("K", low=0.0, high=100.0)},
+        ((("product_fraction", "effect_area"), True),), {"arrangement": ("forward", "backward")}, ("solvent",), optional_ports=("condensate",)),
+}
+
+
+def spec_units(kind: str) -> dict[str, set[str]]:
+    return {name: {"1", "-", ""} if s.unit == "1" else {s.unit} for name, s in MODELS[kind].specs.items()}
+
+
+def settings(u: Any) -> dict[str, Any]:
+    model = MODELS[u.type]
+    values: dict[str, Any] = {name: float(u.specs[name].value) if name in u.specs else s.default for name, s in model.specs.items()}
+    values.update({name: u.options.get(name, allowed[0]) for name, allowed in model.options.items()})
+    values.update({name: u.options.get(name) for name in (*model.components, *model.other_options)})
+    return values
+
+
+def check(u: Any, ins: dict[str, str], outs: dict[str, str], component_ids: list[str]) -> list[Any]:
+    from ..adapters.reference import _error, _missing
+
+    model = MODELS[u.type]
+    issues = []
+
+    def error(code: str, **params: Any) -> None:
+        issues.append(_error(code, "unit", u.id, target=u.id, **params))
+
+    for expected, given in ((model.inlets, ins), (model.outlets, outs)):
+        for port in expected:
+            if port not in given and port not in model.optional_ports:
+                error("unconnected_port", port=port)
+        for port in sorted(set(given) - set(expected)):
+            error("unknown_port", port=port, type=u.type)
+    for names, required in model.one_of:
+        given = [n for n in names if n in u.specs]
+        if len(given) > 1:
+            error("conflicting_specs", specs=given)
+        elif required and not given:
+            issues.append(_missing("unit", u.id, " / ".join(names)))
+    for name, spec in model.specs.items():
+        if name not in u.specs:
+            if spec.required:
+                issues.append(_missing("unit", u.id, name))
+        elif not spec.allows(u.specs[name].value):
+            error("out_of_range", spec=name, min=spec.low if math.isfinite(spec.low) else None, max=spec.high if math.isfinite(spec.high) else None)
+    for name in sorted(set(u.specs) - set(model.specs)):
+        error("unknown_spec", spec=name)
+    for name, allowed in model.options.items():
+        if u.options.get(name, allowed[0]) not in allowed:
+            error("invalid_option", option=name)
+    for name in model.components:
+        if u.options.get(name) not in component_ids:
+            error("choose_component", option=name)
+    if model.verify and not issues:
+        module, function = model.verify.split(":")
+        for code, params in getattr(import_module(f".{module}", __package__), function)(u, ins, outs):
+            error(code, **params)
+    return issues
+
+
+def solve(u: Any, inlets: dict[str, Any], outs: dict[str, str], th: Any, fs: Any) -> tuple[dict[str, Any], dict[str, Any]]:
+    from ..adapters.reference import _error, _InputError
+
+    module, function = MODELS[u.type].solve.split(":")
+    try:
+        return getattr(import_module(f".{module}", __package__), function)(u, settings(u), inlets, outs, th, fs)
+    except Problem as exc:
+        raise _InputError(_error(exc.code, "unit", u.id, **{"target": u.id, **exc.params})) from exc

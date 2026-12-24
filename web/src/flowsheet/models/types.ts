@@ -1,0 +1,34 @@
+import type { SpecGroup, UnitDef } from "../catalog";
+import type { Family } from "../equipment";
+import type { HintSource } from "../hints";
+
+export type Setting =
+  /** A specification beside the groups. */
+  | { spec: string; /** Shown only with this option value. */ when?: [option: string, value: string] }
+  | { option: string; values: string[]; when?: [option: string, value: string] }
+  /** Names one component of the flowsheet. */
+  | { component: string };
+
+/**
+ * A flowsheet unit as data (D502), the counterpart of `engine/opd_engine/unit_models`. Texts: `units.<type>`,
+ * `hints.units.<type>`, `symbols.<type>.<subtype>`, `flowsheet.specs.<spec or result>`, `unit_models.<option>`
+ * and `unit_models.<option>_<value>`, all in `tools.json` when they are new.
+ */
+export interface UnitModelDef {
+  type: string;
+  category: UnitDef["category"];
+  prefix: string;
+  inlets: string[];
+  outlets: string[];
+  groups: SpecGroup[];
+  /** SI unit and kind of every specification that the catalogue does not have. */
+  specs: Record<string, [unit: string, kind: string]>;
+  settings: Setting[];
+  /** Kinds of the results that have no kind yet. */
+  results: Record<string, string>;
+  family: Family;
+  /** Drawings by subtype: one of `drawings.tsx`, or `type.subtype` of another unit. */
+  drawings: Record<string, string>;
+  pictures: Record<string, string>;
+  sources: HintSource[];
+}

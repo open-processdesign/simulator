@@ -4,6 +4,8 @@
  * says which textbooks each hint draws on. Hints never fill in values (ROADMAP: the
  * engine computes, guidance only suggests inputs).
  */
+import { MODEL_SOURCES } from "./models";
+
 export type HintSource = "turton" | "seider" | "towler" | "fogler" | "felder" | "wankat";
 
 export const HINT_SOURCES: Record<string, HintSource[]> = {
@@ -37,4 +39,5 @@ export const HINT_SOURCES: Record<string, HintSource[]> = {
   pfr: ["fogler"],
   shortcut_column: ["turton", "wankat"],
   distillation_column: ["seider", "wankat"],
+  ...MODEL_SOURCES,
 };

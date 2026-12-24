@@ -528,3 +528,18 @@ No measured data were compared. The methods differ from each other by 30 % and m
 | Four times as many steps | the same circulation and duty | 1 % |
 
 **Not compared with a published circulation rate:** none with complete data could be read. The critical heat flux in vertical tubes is not calculated; the tool warns above 30 % vapour at the outlet.
+
+## Heat units of the flowsheet (T419, T420, T424, T431, T432; `engine/tests/test_unit_models.py`, `test_air_cooler.py`)
+
+| Check | Reference | Difference |
+|---|---|---|
+| Warm exchanger of a dual mixed refrigerant LNG plant, four streams that condense or boil: refrigerant leaves at 290.15 K, U·A 2.69 MW/K, approach 3.0 K | Vikse et al., Processes 6 (2018) 193, example 1, case I | 0.6 K; 0.9 %; 0.2 K |
+| Cold exchanger of the same plant: 242.15 K, 1.89 MW/K | the same | 1.4 K; 6 % |
+| Two streams | the two-stream exchanger of the engine | U·A 0.1 % |
+| A target U·A or approach | the exchanger it was taken from | 0.02 K |
+| Fired heater: fuel = duty + stack loss + casing loss; 50.0 MJ/kg and 15 % excess air for methane | balances, tabulated heating value | 1e-9; 0.2 % |
+| Evaporator: the train of T157 with the same solution | the separate calculator, itself checked above | 5 % (heat capacity of the solution) |
+| Evaporator rated with the area of a design | the same product | 0.2 % |
+| Air cooler: a sized bundle, rated | the same outlet | 0.001 K |
+
+The LNG paper uses Peng–Robinson with the binary parameters of Aspen Plus; ours are zero, which we take to be the reason for the 6 %, but did not prove. The multistream model has no heat leak and no geometry. The fired heater has no radiant section model: the stack temperature is an input.

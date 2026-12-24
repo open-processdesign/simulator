@@ -934,3 +934,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Numbers D500 to D699 and tasks from T1200 belong to the session that works on T396–T509, T529–T534 and T536.
 
 **D501 · 2026-12-24 · Exchanger geometry has a type (T418).** `options.geometry` of a heat exchanger may name a `type`; without one it is the shell-and-tube bundle as before, so saved files keep working. A typed geometry gives U and both pressure drops and uses the same zoned rating. Its results are named by the hot and the cold side. — accepted
+
+## D502 — Flowsheet units described as data (Claude, Duet; T431)
+
+A new flowsheet unit is a description in `engine/opd_engine/unit_models` (ports, specifications with unit and range, options, solver) and its counterpart in `web/src/flowsheet/models` (settings, result kinds, drawing, hints). One check and one settings panel serve all of them; a test compares both descriptions through `engine/tests/data/unit_models.json` and solves an example of every unit, with its balances. The older units keep their own code. Fuel, air and flue gas of the fired heater, and the steam of the evaporator, are results and not streams, because the flowsheet's component list is that of the process.

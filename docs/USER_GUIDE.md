@@ -31,7 +31,7 @@ Choose a property method:
 
 **Suggested method.** Above the list, the app suggests a method from your components and pressures, with the reason and any warnings (e.g. electrolytes, water with hydrocarbons, missing binary parameters). Rules of thumb: hydrocarbons and light gases → Peng–Robinson; polar liquids such as alcohol–water at low pressure → NRTL; polar components together with light gases (H₂, CO, CO₂) → Peng–Robinson. It never changes your choice; press *Use …* to apply it.
 
-The table shows the binary parameters and where they come from (database, your value, or missing → neutral value). You can type your own value; "use database value" undoes it.
+The table shows the binary parameters and where they come from (database, your value, or missing → neutral value). You can type your own value; "use database value" undoes it. Database values come from ChemSep or were fitted to published measurements in the NIST ThermoML archive (about 1,600 pairs); hover over the source to see the temperatures they cover and the articles. Outside that range check them against data.
 
 **Dissolved gases.** With NRTL or Wilson, tick the gases that only dissolve in the liquid; they then follow Henry's law. Constants in water come from the database.
 

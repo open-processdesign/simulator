@@ -43,27 +43,28 @@ class Estimate(NamedTuple):
     reference: str
 
 
-def _nrtl(b12: float, b21: float, alpha: float, T: float) -> Any:
+def _nrtl(b12: float, b21: float, alpha: float, T: Any, x: Any = _X) -> Any:
+    """ln γ of the first, then of the second component; `T` may be an array beside `x`."""
     t12, t21 = b12 / T, b21 / T
     g12, g21 = np.exp(-alpha * t12), np.exp(-alpha * t21)
-    x1, x2 = _X, 1 - _X
+    x1, x2 = x, 1 - x
     first, second = x1 + x2 * g21, x2 + x1 * g12
     return np.concatenate((x2**2 * (t21 * (g21 / first) ** 2 + t12 * g12 / second**2),
                            x1**2 * (t12 * (g12 / second) ** 2 + t21 * g21 / first**2)))
 
 
-def _wilson(b12: float, b21: float, a: tuple[float, float], T: float) -> Any:
+def _wilson(b12: float, b21: float, a: tuple[float, float], T: Any, x: Any = _X) -> Any:
     l12, l21 = np.exp(a[0] + b12 / T), np.exp(a[1] + b21 / T)
-    x1, x2 = _X, 1 - _X
+    x1, x2 = x, 1 - x
     first, second = x1 + l12 * x2, x2 + l21 * x1
     bracket = l12 / first - l21 / second
     return np.concatenate((-np.log(first) + x2 * bracket, -np.log(second) - x1 * bracket))
 
 
-def _uniquac(b12: float, b21: float, size: tuple[tuple[float, float], tuple[float, float]], T: float) -> Any:
+def _uniquac(b12: float, b21: float, size: tuple[tuple[float, float], tuple[float, float]], T: Any, x: Any = _X) -> Any:
     (r1, r2), (q1, q2) = size
     t12, t21 = np.exp(b12 / T), np.exp(b21 / T)
-    x1, x2 = _X, 1 - _X
+    x1, x2 = x, 1 - x
     out = []
     for xa, xb, ra, rb, qa, qb, tab, tba in ((x1, x2, r1, r2, q1, q2, t12, t21), (x2, x1, r2, r1, q2, q1, t21, t12)):
         r, q = xa * ra + xb * rb, xa * qa + xb * qb

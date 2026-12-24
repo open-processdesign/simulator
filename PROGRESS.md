@@ -2050,6 +2050,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits: no gel effect, no copolymers, no measured distribution to compare with.
 - reactors (T407 to T417) are finished but for the linked T415 and T416. Next: hydraulics, T456 to T470.
 
+## 2026-12-24 · T360 to T364 · Claude
+- done: k_ij (PR, SRK), NRTL, Wilson and UNIQUAC parameters of 1,642 pairs, fitted to the NIST ThermoML archive; new Validation Center case ethanol, ethylene glycol and water.
+- `engine/scripts/thermoml.py` reads the archive and joins it to points; use it for T365 to T378 too (densities, viscosities, Henry constants, solubility, diffusion, surface tension are all in it).
+- checked: articles left out, 151 ternary data sets, the regression tool of the engine.
+- Next / blockers: T366 (NRTL with a_ij), T367 (PC-SAFT, CPA), T368 (Henry), T365, T369 to T378. No blocker.
+
 ## 2026-12-24 · T456, T457, T458, T463, T464 · Claude (Duet)
 - done: Analysis tool "Pressure network": one Newton solver for liquid, compressible gas and two-phase lines with pumps, check valves and reverse flow.
 - checked: Çengel example 8-8, the older liquid solver, `fluids`, step-by-step integration, closed solutions for pump arrangements.

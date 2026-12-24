@@ -978,6 +978,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Group pairs without a published interaction give a warning. Completed tables (UNIFAC 2.0) are not used: they belong to another set of parameters.
 - Checked against measured VLE of five pairs in the Validation Center and Henry constants of CO2, CH4, H2 and N2 in water (4 to 25 %). H2S in water is 40 to 80 % too volatile; the hint on the screen says so.
 
+**D430 (24 Dec 2026, Claude) — Binary parameters fitted to the NIST ThermoML archive (T360–T364).** The archive (doi 10.18434/mds2-2422; NIST open licence, acknowledgement required) holds the measurements of five journals from 2003 to 2019. `engine/scripts/build_vle_parameters.py` fits k_ij (PR, SRK), NRTL, Wilson and UNIQUAC to it; the engine ships only the fitted numbers with temperature range, deviations and DOIs.
+- Order: document, ChemSep, fit to measurements, estimate. A ChemSep entry gives way only where its pressures miss the measurements by more than 5 % and by three times the error of the fit (ethylene glycol and ethanol: 20 %).
+- Such a fit counts as `database`, with its reference, because it rests on measurements like ChemSep's.
+- Conventions stay: τ = b/T, a_ij of Wilson from the liquid volumes, r and q of UNIQUAC from the engine's groups. No parameter was taken from an article, so conventions cannot be mixed.
+- Kept only if the mean deviation is within 4 % and 0.02 in y (k_ij: 8 % and 0.03). A liquid split needs a measured liquid–liquid equilibrium. 1,642 pairs have at least one model.
+- Articles left out of the fit are predicted better than by the estimates, and ternary mixtures with a median error of 1.8 % instead of 4.6 % (docs/VALIDATION.md). k_ij stays independent of temperature.
+- Results of flowsheets that used an estimate or k_ij = 0 change. The shipped classroom assignment states its k_ij, so its answers stay valid.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

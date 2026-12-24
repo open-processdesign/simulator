@@ -547,11 +547,11 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T360 | Extend measured/regressed Peng-Robinson BIPs with source, temperature and applicable range. | T180 | todo (data) |
-| T361 | Extend measured/regressed SRK BIPs with source, temperature and applicable range. | T180 | todo (data) |
-| T362 | Expand NRTL interaction parameter pairs and distinguish estimated values. | T181 | todo (data) |
-| T363 | Expand Wilson parameter pairs and applicable temperature ranges. | T181 | todo (data) |
-| T364 | Expand UNIQUAC parameter pairs and ensure consistent r/q conventions. | T181 | todo (data) |
+| T360 | Extend measured/regressed Peng-Robinson BIPs with source, temperature and applicable range. | T180 | done (Claude; 1,369 pairs from ThermoML, D430) |
+| T361 | Extend measured/regressed SRK BIPs with source, temperature and applicable range. | T180 | done (Claude; 1,405 pairs from ThermoML, D430) |
+| T362 | Expand NRTL interaction parameter pairs and distinguish estimated values. | T181 | done (Claude; 1,195 pairs from ThermoML, D430) |
+| T363 | Expand Wilson parameter pairs and applicable temperature ranges. | T181 | done (Claude; 1,182 pairs from ThermoML, D430) |
+| T364 | Expand UNIQUAC parameter pairs and ensure consistent r/q conventions. | T181 | done (Claude; 1,137 pairs from ThermoML, D430) |
 | T365 | Expand original and Dortmund UNIFAC groups and interactions with documented provenance. | T185 | todo (data) |
 | T366 | Expand temperature-dependent interaction parameters and document equation conventions. | T180, T181 | todo (data) |
 | T367 | Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T188 | todo (data) |

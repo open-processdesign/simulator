@@ -648,3 +648,18 @@ Limits: pump curves are those of water, without a correction for viscosity; the 
 | Entrainment 0.15, 0.35 and 0.40 at a compression ratio of 3.2 | values stated in the same paper | 0.005 |
 
 Of the ejector equations, the motive pressure for Mach 5.00 has no stated value to check it with. The standard deviation of the equations is 6 to 9 %; the scale-up of the size is our assumption. **T466 (audit):** the orifices of `safety.py` are those of relief valves; no flow meter existed before.
+
+## Binary parameters fitted to measurements (T360 to T364; `engine/tests/test_vle_data.py`, `engine/scripts/build_vle_parameters.py --check`)
+
+1,642 pairs, fitted to vapour–liquid equilibria of the NIST ThermoML archive (2003 to 2019). Deviations are means over the points of an article: |P/P_exp − 1| of the bubble pressure at the measured T and x.
+
+| Compared | Result (median; 90th percentile) | Before |
+|---|---|---|
+| Articles left out of the fit, pairs that had an estimate, NRTL (320 articles) | 2.2 %; 6.3 % | 3.1 %; 9.9 % |
+| The same, UNIQUAC (300) and Wilson (304) | 2.2 %; 6.8 % and 2.2 %; 6.7 % | 3.1 %; 11.2 % and 3.2 %; 9.8 % |
+| The same, pairs without any k_ij before, Peng–Robinson (484) and SRK (474) | 3.2 %; 10.8 % and 2.9 %; 10.5 % | k_ij = 0 with a warning |
+| Ternary mixtures, no ternary point used in the fit, NRTL with all three pairs measured (70 data sets) | P 1.8 %; 13 %, y 0.008; 0.074 | P 4.6 %; 15 %, y 0.018; 0.090 |
+| Ethanol, ethylene glycol and water, 101.3 kPa (`validation/ethanol-glycol-water-1atm.case.json`) | NRTL and Wilson within 1 K and 0.02; UNIQUAC misses one point by 1.5 K | |
+| Fits repeated with the regression tool of the engine, 22 pairs | same k_ij within 0.004, same deviations | |
+
+Not checked: temperatures outside the measurements; infinite dilution; the consistency of each article. A few articles of the archive contradict all others (some ternary sets by 20 % and more), and nothing removes a pair whose only article is wrong.

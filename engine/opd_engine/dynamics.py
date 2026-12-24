@@ -21,8 +21,8 @@ Controllers (T232–T236) may add, each optionally:
 
 A change may take "ramp" seconds to reach its value (T237), so start-up and shut-down are a list of
 ramps. Every output gets response measures (T238): the largest deviation, the integral of the
-absolute error from its setpoint (or its final value), the overshoot past the final value and the
-time to settle within 2 % of the change after the last change.
+absolute error from its setpoint (or its final value), the overshoot past the final value (none for
+a value that comes back to within a tenth of its largest deviation) and the time to settle within 2 % of the change after the last change.
 
 Every vessel is well mixed and adiabatic, and its outflow is in proportion to its content, so each
 component flow and the enthalpy flow leave with a first-order lag:
@@ -31,7 +31,8 @@ component flow and the enthalpy flow leave with a first-order lag:
 
 The other units have no hold-up: the steady solver solves them at every step, with the contents of
 the vessels fixed. The lags are integrated exactly for an inflow that changes linearly in a step
-(exponential Adams–Bashforth of second order; one stage more where an input jumps). A stream with
+(exponential Adams–Bashforth of second order; one stage more where an input jumps, and one
+more solution of the flowsheet where a controller moved an input). A stream with
 a vessel stands for what leaves it. Controllers act once per step on the last measured value,
 u = u₀ + K_c (e + ∫e dt/τ_I), and the integral stops at a limit.
 """
@@ -305,7 +306,9 @@ def _run(doc: dict[str, Any], ask: Request, study: Study, engine: EngineAdapter,
             sent, clock = len(times), time.monotonic()
 
     report()
-    entering, before = contents, None
+    # Inflow at the start of a step with the inputs of that step, at the start of the last one, and at its end with the inputs it had.
+    entering, before, arrived = contents, None, contents
+    moved = False
     try:
         for k in range(ask.steps):
             now = k * dt
@@ -328,6 +331,8 @@ def _run(doc: dict[str, Any], ask: Request, study: Study, engine: EngineAdapter,
             ramp_to(now)
             if jump or k == 0 or ramping or kink:
                 entering, before = inflow(solve(point, contents)), None
+            elif moved:  # the inflow jumps with the controllers; its slope is that of the last step
+                entering = inflow(solve(point, contents))
             kink = ramping  # the slope of the inflow changes where a ramp ends
             if ramping:
                 # The inputs move linearly within the step, so the inflow does too: its slope comes from the end.
@@ -343,15 +348,18 @@ def _run(doc: dict[str, Any], ask: Request, study: Study, engine: EngineAdapter,
                 ahead = inflow(solve(point, trial))
                 slopes = [[b - a for a, b in zip(g, h)] for g, h in zip(entering, ahead)]
             else:
-                slopes = [[a - b for a, b in zip(g, h)] for g, h in zip(entering, before)]
+                slopes = [[a - b for a, b in zip(g, h)] for g, h in zip(arrived, before)]
             contents = advance(slopes)
             result = solve(point, contents)
-            before, entering = entering, inflow(result)
+            before, arrived = entering, inflow(result)
+            entering, moved = arrived, False
             times.append((k + 1) * dt)
             found.append([q["value"] for q in read(result)])
             for n, loop in enumerate(loops):
                 for variable, value in zip(loop.c.inputs, loop.step(result)):
-                    runner._input(point, variable)["value"] = value
+                    held = runner._input(point, variable)
+                    moved = moved or abs(value - held["value"]) > 1e-12 * max(1.0, abs(value))
+                    held["value"] = value
                 traces[n].append(loop.trace())
             report()
     except StudyError as exc:
@@ -384,7 +392,7 @@ def _metrics(times: list[float], values: list[float], reference: list[float], fi
     iae = math.fsum(0.5 * (abs(a - ra) + abs(b - rb)) * (t1 - t0)
                     for t0, t1, a, b, ra, rb in zip(times, times[1:], values, values[1:], reference, reference[1:]))
     overshoot = None
-    if abs(change) > 1e-9 * max(1.0, abs(start)):
+    if abs(change) > max(1e-9 * max(1.0, abs(start)), 0.1 * deviation):  # none for a value that comes back to its start
         overshoot = max(0.0, max((y - end) * math.copysign(1.0, change) for y in values) / abs(change))
     band = 0.02 * max(abs(change), deviation)
     outside = [t for t, y in zip(times, values) if abs(y - end) > band and t >= first]
@@ -436,7 +444,7 @@ class _Loop:
         self.setpoints = [self.setpoint]
         self.measured = self.y0
         self.history: list[float] = []
-        self.lag = int(round(c.measurement_delay / dt))
+        self.lag = c.measurement_delay / dt
         self.integral = 0.0
         self.applied = _signal(c.ranges, starting) if c.ranges else starting[0]
         self.rest = self.applied
@@ -462,7 +470,10 @@ class _Loop:
     def step(self, result: Any) -> list[float]:
         c, dt = self.c, self.dt
         self.history.append(self.runner._value(result, self.after(c.measure)))
-        delayed = self.history[-1 - self.lag] if len(self.history) > self.lag else self.y0
+        at = len(self.history) - self.lag  # in steps since the start, where the value was y0
+        k, share = math.floor(at), at - math.floor(at)
+        early, late = (self.history[j - 1] if j > 0 else self.y0 for j in (k, k + 1 if share else k))
+        delayed = early + share * (late - early)
         if c.measurement_time:
             self.measured += (1 - math.exp(-dt / c.measurement_time)) * (delayed - self.measured)
         else:

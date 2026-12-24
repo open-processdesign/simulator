@@ -980,3 +980,23 @@ What this means:
 | Drop and cut of cyclones and hydrocyclones, speed of a centrifuge | Exponents of the published laws | exact to 6 % |
 
 `docs/validation_case_plan.csv` names the test of each of the 300 cases.
+
+## Process control campaign (T850 to T863; `engine/tests/test_val_control.py`, `test_control.py`, `test_dynamics.py`)
+
+All 126 planned cases are linked to tests. The reference is never the engine's own step scheme.
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Single loop: 24 combinations of rule, mode and process, with a setpoint and a load step | inverse Laplace transform of the closed loop, dead time exact | 0.5 % of the step for P and PI, 2 % for PID |
+| Integrated error of seven PI settings | Skogestad and Grimholt, chapter 5 of "PID Control in the Third Millennium" | 2 % (the settings are printed to two or three digits) |
+| Gain and phase margins of the SIMC rule | the same: 3.14 and 61.4°, integrating process 2.96 and 46.9° | 0.006 and 0.06° |
+| SIMC settings, PI and PID | the same, example E2 | 6e-4 |
+| Ziegler and Nichols, both methods | lecture of F.-L. Lian (National Taiwan University), heat exchanger of examples 4.8 and 4.9 | last printed digit |
+| Cohen and Coon | a worked example (zeroandspan.com), and the aim of the rule: the slowest swing decays to a quarter per period | 0.05; 0.03 |
+| Flowsheet with vessels and 17 controllers: PI, cascade, feedforward, split range, actuator and sensor lags, dead time | inverse Laplace transform; at limits SciPy with the written-out equations | below |
+| Ramps, hold-up, recycle | exact solutions of the first order | 1e-6; recycle 0.02 mol/s of 75 |
+| Overshoot, settling time, integrated error | formulas of the second-order system and of a decaying cosine | 1e-4; 0.006 s; 1e-5 |
+
+- **Steps of the dynamic flowsheet.** A controller acts once per step, so its first move comes one step late. At steps of 6 s and residence times of 20 and 100 s a stream is off by up to 12 % of the disturbance for a moment; the error halves with the step. Without a controller it falls with the square of the step.
+- **Found and fixed.** (1) A move of a controller entered the vessels as a slope carried on from the step before: responses were twice as far off, the material balance was off by 0.04 %, and a cascade that settles by theory diverged. The inflow is now calculated again after a move, which costs one more solution of the flowsheet per step. (2) The margins of a single loop were reported as unlimited when the time constant was more than about 67,000 dead times. (3) The steps of the single loop are five times finer: the error of PID falls from 3 % to below 2 %. (4) The dead time of a sensor was rounded to whole steps. (5) A controlled value that comes back to its start was given an overshoot of thousands of per cent; it has none now.
+- **Not compared:** a measured response of a plant.

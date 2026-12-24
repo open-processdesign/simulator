@@ -1159,3 +1159,7 @@ Above the critical pressure `thermo` can call both phases of a flash liquids. Th
 ## D593 — A drum says when its liquid would split (Claude, Duet; T523, T1294)
 
 The flash drum calculates one liquid. With activity models that can split, the liquid is now tested like that of the columns (D590), and `flash_one_liquid` says that the temperature and the vapour can be wrong. It is a warning, so files keep their results. The Validation Center compares boiling points of two liquids with a small search of its own (`"liquids": 2` in a bubble case): both liquids boil at one temperature, so the liquid is split, the water-rich part is boiled alone, and the split is repeated at that temperature.
+
+## D760 — DWSIM is compared with on every pull request, from a record (Claude, Duet; T945 to T947, T952)
+
+The `dwsim-smoke` workflow starts DWSIM itself and runs only when the adapter changes, so a change of the engine was not compared with it. `engine/tests/data/dwsim_shadow.json` keeps what DWSIM 10.3.0 printed for the 27 cases of `scripts/dwsim_shadow.py` (run 51510166640, five digits), and `test_val_plants.py` holds the engine against it. The record holds numbers of a run, no code and no data of DWSIM. Whoever changes a case of the script has to renew the record from a new run.

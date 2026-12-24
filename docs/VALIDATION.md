@@ -1189,3 +1189,27 @@ Wegstein's method, native Python, both versions run at the same time on one mach
 A dense gas that `thermo` calls a liquid, such as methane at 200 bar, stopped the rating of an exchanger; it is rated as a gas now. A stream of water with an organic component had no viscosity at all, because `thermo` then takes an equation for salts.
 
 **Limits.** Water with alcohols is up to three times as viscous as the mixing rule says (2.85 instead of 0.93 mPa s for 40 % ethanol at 25 °C); film coefficients and pressure drops of such mixtures are optimistic (T1272). Mixture conductivities of liquids are not compared with measurements. The residual equations are for non-polar gases; steam was compared at 10 bar only. Glycols, amines and other organics in water keep the general rule for surface tension.
+
+## Whole flowsheets, balances, environment and checks (T945 to T956, T974, T976 to T993; `engine/tests/test_val_plants.py`, `test_val_balances.py`, `test_val_environment.py`, `web/e2e/native.spec.ts`)
+
+230 of 240 planned cases are linked; the others have a reason in `validation_case_plan.csv`.
+
+| What | Compared with | Limit |
+|---|---|---|
+| 27 cases of the DWSIM adapter | printed results of DWSIM 10.3.0 (D760) | 1.5 K, 0.02 for fractions, 1 % for flows, powers and duties; drums also 0.02 of the feed as vapour |
+| Two compressor stages with mixing and cooling | monatomic ideal gas by hand | 0.02 K, 10⁻⁴ |
+| Four drums with three coupled recycles (arrangement of Cavett's problem) | a second program with its own flash and substitution, two feeds | 0.002 of 100 mol/s |
+| Elements and mass of every example; energy of the HDA plants and columns | sums over the boundary, elements from the formulas | 2·10⁻⁵; 2·10⁻³ of the heat and power |
+| Steam into cold water | a printed steam table | 0.2 kJ/kg, 2·10⁻⁴ in the vapour fraction |
+| Chemical exergy of N₂, O₂, H₂ | Szargut et al. (2005) at their partial pressures | 0.01 and 0.1 kJ/mol |
+| Chemical exergy of CO, CO₂, CH₄ | published element exergies and JANAF energies of formation | 0.6 kJ/mol |
+| Water targets with regeneration | published targets: Feng 2007, Kuo and Smith 1998, petrochemical plant of Mann and Liu with 2 and 20 ppm | printed digits |
+| Reuse of water, 26 problems | a linear programme | 10⁻⁶ |
+| Theoretical oxygen demand | ISO 9408 (glucose), equation of glycine | 0.006 g/g |
+| Warming potentials; roofs of tanks | GHG Protocol list of IPCC AR6; 40 CFR 60.112b | printed digits |
+| Relief area for a gas | search for the choked throat | 2·10⁻³ |
+| Browser | results of the engine under Python, four flowsheets, and one without a network | 10⁻⁶ |
+
+**Differences that stay.** (1) Recorded DWSIM results put the mixer–splitter loop at 1 atm instead of the 3 bar of its feed. (2) The duty of the shift reactor at a given temperature is 1.2 % smaller than that of DWSIM; the extent accounts for 0.6 %, the rest is not explained. (3) The vapour fractions of the drums differ by up to 0.0192, and their duties with them.
+
+**Not checked.** The relief tool is tested for its arithmetic only; the independent safety review of T978 is open. The direct reuse target of Mann and Liu (2318 t/d, cited with an unclear basis) was not used: this tool and the linear programme give 2509 t/d. No new CHEMCAD case was added. T1005 waits for the equation-oriented solver.

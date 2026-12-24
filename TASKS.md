@@ -593,17 +593,17 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T396 | Implement equilibrium-stage rigorous batch rectifier beyond simple batch distillation. | T151 | todo |
-| T397 | Implement time-variable reflux for the rigorous batch rectifier. | T151 | todo |
-| T398 | Implement constant product-purity control in batch distillation. | T151 | todo |
-| T399 | Model tray/packing liquid inventory during batch separation. | T151 | todo |
-| T400 | Model batch reflux drum and reboiler inventory and energy dynamics. | T151 | todo |
-| T401 | Calculate product cut composition, mass, duration and transitions. | T151 | todo |
-| T402 | Support batch operation step scheduling and termination conditions. | T151 | todo |
-| T403 | Optimize batch cycle duration subject to product and operating constraints. | T151, T155 | todo |
-| T404 | Add semi-batch reactors with time-dependent feed and closed balances. | T151 | todo |
-| T405 | Add jacket/coil heat transfer and thermal response to batch reactor. | T151 | todo (extend; audit existing implementation) |
-| T406 | Extend batch reactor to variable inventory and feed/withdrawal with mass and volume consistency. | T151 | todo (extend; audit existing implementation) |
+| T396 | Implement equilibrium-stage rigorous batch rectifier beyond simple batch distillation. | T151 | done (Claude, 2026-12-24) |
+| T397 | Implement time-variable reflux for the rigorous batch rectifier. | T151 | done (Claude, 2026-12-24) |
+| T398 | Implement constant product-purity control in batch distillation. | T151 | done (Claude, 2026-12-24) |
+| T399 | Model tray/packing liquid inventory during batch separation. | T151 | done (Claude, 2026-12-24) |
+| T400 | Model batch reflux drum and reboiler inventory and energy dynamics. | T151 | done (Claude, 2026-12-24) |
+| T401 | Calculate product cut composition, mass, duration and transitions. | T151 | done (Claude, 2026-12-24) |
+| T402 | Support batch operation step scheduling and termination conditions. | T151 | done (Claude, 2026-12-24) |
+| T403 | Optimize batch cycle duration subject to product and operating constraints. | T151, T155 | done (Claude, 2026-12-24) |
+| T404 | Add semi-batch reactors with time-dependent feed and closed balances. | T151 | done (Claude, 2026-12-24) |
+| T405 | Add jacket/coil heat transfer and thermal response to batch reactor. | T151 | done (Claude, 2026-12-24) |
+| T406 | Extend batch reactor to variable inventory and feed/withdrawal with mass and volume consistency. | T151 | done (Claude, 2026-12-24) |
 
 ### Reactors (P1)
 

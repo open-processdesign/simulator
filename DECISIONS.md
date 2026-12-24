@@ -996,3 +996,9 @@ A new flowsheet unit is a description in `engine/opd_engine/unit_models` (ports,
 A flowsheet with a unit that sorts, makes, grinds or dries particles carries its solids along with the fluid, unit by unit, because these units need the solved fluid. Other flowsheets, and the DWSIM adapter, keep the linear routing of T159B2. In a recycle the fluid converges first; then the solids of every size class are repeated until they stop changing, up to 1000 passes.
 
 A size distribution is a list of class limits with the mass finer than each. Units take a class at the geometric mean of its limits, the finest at half its limit. Classes are never merged, so the mass of each is conserved. A moist solid is a dry solid and the liquid of its stream. Crystals are a new solid named after the solute; the component balance counts the solute as consumed.
+
+## D504 — Batch and dynamic columns use their own equilibrium at one pressure (Claude, Duet; T396)
+
+A column over time needs some 10⁵ bubble points, too many for the general flash in the browser. `calc/boiling.py` prepares them once for the pressure of the column: splines through 161 rigorous bubble points for two components; for more, splines in temperature plus polynomials of the deviation on the composition triangle. The fit is accepted only if points outside it agree within 0.3 % in K and 0.05 K, the app shows the largest difference, and mixtures that fail are solved rigorously point by point.
+
+The stage energy balances use the derivative of the saturated-liquid enthalpy with composition, so the vapour flows follow from a linear system and no differential-algebraic solver is needed.

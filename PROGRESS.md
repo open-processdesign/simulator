@@ -2074,3 +2074,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits of earlier topics, also in `docs/VALIDATION.md`: no published gas or two-phase network with complete data (T457); IEC 60534 example 3 differs by 3 % because its pipe diameter differs from ours; polymerization has no gel effect, so conversions above 20 % in bulk come out too low (T412).
 - open: prices of cyclones, precipitators, thickeners, screens, centrifuges, crystallisers, tunnel dryers and fluidised beds.
 - next: batch, T396 to T406.
+
+## 2026-12-24 · T396 to T406 · Claude (Duet)
+- done: Analysis tools "Batch rectifier" (stages with energy balances and liquid holdup, steps with ending conditions, changing reflux, purity control, cuts) and "Best batch cycle"; the batch reactor takes feeds, a withdrawal, a jacket or coil with coolant holdup and control, and a changing volume (`semibatch.py`).
+- web: calculators can have stacked rows (one block per row, settings that show only where they apply), a component choice and charts of all components.
+- checked: a published ethanol and water batch, the start-up of Fogler's reactor from the COMSOL library, exact limits and balances; `docs/VALIDATION.md`.
+- limits: one liquid phase, uniform pressure, no heat of the metal in the column.
+- next: dynamics, T471 to T490.

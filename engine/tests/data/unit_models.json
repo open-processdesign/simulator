@@ -380,6 +380,10 @@
     "given",
     "trays",
     "packing"
+   ],
+   "liquid_phases": [
+    "one",
+    "two"
    ]
   },
   "components": [],

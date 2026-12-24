@@ -445,7 +445,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
 | T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |
 | T304 | Fouling resistances by service. | – | in progress (engine; first records) |
-| T305 | Tray geometries and hydraulic correlations. | – | done (engine; 2026-12-24) |
+| T305 | Tray geometries and hydraulic correlations. | – | done (engine; 2026-12-24; weeping, flooding and entrainment equations open) |
 | T306 | Materials and mechanical property data by temperature. | – | todo (ChatGPT) |
 | T307 | Cost correlations, price indices and allowable ranges. | – | todo (ChatGPT) |
 | T308 | Emissions factors by region, year and system boundary. | – | done (engine; 2026-12-24) |

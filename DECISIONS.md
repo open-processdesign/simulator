@@ -789,7 +789,7 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 24 Dec 2026)
 
-**D301 · 2026-12-24 · Tray correlations and catalyst provenance (T305, T298).** Accept weir height as a Bennett input. Keep the Almoslh geometry as reference information and describe the original calibration range as unverified. Apply documented pressure and perforation limits to weeping and convert the published US units at the SI boundary. Preserve catalyst density bases and particle-size intervals without inferring missing properties.
+**D301 · 2026-12-24 · Tray correlations and catalyst provenance (T305, T298).** Accept weir height as a Bennett input. Keep the Almoslh geometry as reference information and describe the original calibration range as unverified. Leave out the Lockett–Banik weeping equations until their coefficients are confirmed in a readable source; `hydraulics.py` keeps its own weep point. Preserve catalyst density bases and particle-size intervals without inferring missing properties.
 
 — proposed (ChatGPT, 24 Dec 2026)
 

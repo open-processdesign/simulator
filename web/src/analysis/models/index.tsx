@@ -1,11 +1,11 @@
-import { DOUBLE_PIPE, PHASE_CHANGE } from "./heat";
+import { DOUBLE_PIPE, PHASE_CHANGE, REBOILER } from "./heat";
 import { ModelTool } from "./ModelTool";
 import type { ModelDef } from "./types";
 
 const tool = (def: ModelDef) => function Tool() { return <ModelTool def={def} />; };
 
 /** Calculators drawn from their definitions, by the group of the Analysis page they belong to. */
-export const DEFINITIONS: Record<string, ModelDef[]> = { equipment: [DOUBLE_PIPE, PHASE_CHANGE] };
+export const DEFINITIONS: Record<string, ModelDef[]> = { equipment: [DOUBLE_PIPE, PHASE_CHANGE, REBOILER] };
 export const MODELS: Record<string, Record<string, () => React.JSX.Element>> = Object.fromEntries(
   Object.entries(DEFINITIONS).map(([group, defs]) => [group, Object.fromEntries(defs.map((def) => [def.tool, tool(def)]))]),
 );

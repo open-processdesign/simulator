@@ -17,6 +17,7 @@ from .core import Problem, issue
 TOOLS: dict[str, str] = {  # name: "module:function"
     "double_pipe": "double_pipe:double_pipe",
     "phase_change": "phase_change:phase_change",
+    "reboiler": "reboiler:reboiler",
 }
 
 

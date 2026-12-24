@@ -26,9 +26,9 @@ def cooler() -> str:
     return json.dumps(solved["document"])
 
 
-SOLVED = {"double_pipe": (cooler, {"unit": "E-101"}), "phase_change": (cooler, {"stream": "S1"})}  # tool: (document, choice) for the form that takes the flowsheet
+SOLVED = {"double_pipe": (cooler, {"unit": "E-101"}), "phase_change": (cooler, {"stream": "S1"}), "reboiler": (cooler, {"stream": "S1"})}  # tool: (document, choice) for the form that takes the flowsheet
 
-SEVERAL_SERVICES = {"phase_change"}  # their figures depend on a choice; the form opens with one of them
+SEVERAL_SERVICES = {"phase_change", "reboiler"}  # their figures depend on a choice; the form opens with one of them
 
 
 def test_every_calculator_has_a_form():

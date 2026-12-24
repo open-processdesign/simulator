@@ -514,3 +514,17 @@ Plates and Bell–Delaware bundles use the equations of the separate calculators
 | Superheat × coefficient | the given heat flux | 1e-9 |
 
 No measured data were compared. The methods differ from each other by 30 % and more, which the tool shows. The friction between plates (homogeneous model with Martin's single-phase factor) has no check against boiling data.
+
+## Reboilers (T425 to T427; `engine/tests/test_calc_reboiler.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Kettle for 5000 kg/h n-butane: critical flux of the bundle 283 224 W/m² | Towler and Sinnott, example 12.11 (Palen and Small) | 0.1 % |
+| The same: vapour 1.389 kg/s, surface velocity 0.06 m/s, its limit 1.3 m/s | the same | rounding |
+| The same: U 1341 W/(m²·K) at 59.2 kW/m² | the same; ours is 1 % lower | 1.5 % |
+| Mostinski coefficient 4855 W/(m²·K) | the same; ours is 4 % lower, because the book prints 0.104 for bar and `ht` has 0.100 | 0.5 % after that ratio |
+| Thermosiphon: head = losses, duty = latent heat of the vapour, sum of the local fluxes | balances | 1e-5 / 0.5 % / 1e-6 |
+| Weight of a homogeneous boiling column | exact logarithmic mean, as in Kern's method | 2 % |
+| Four times as many steps | the same circulation and duty | 1 % |
+
+**Not compared with a published circulation rate:** none with complete data could be read. The critical heat flux in vertical tubes is not calculated; the tool warns above 30 % vapour at the outlet.

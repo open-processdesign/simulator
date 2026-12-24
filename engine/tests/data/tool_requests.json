@@ -137,5 +137,93 @@
    "han_lee_kim",
    "yan_lin"
   ]
+ },
+ {
+  "tool": "reboiler",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "service": "kettle",
+    "heating_temperature": 453.15,
+    "heating_coefficient": 8000,
+    "fouling_heating": 0.0002,
+    "fouling_process": 0.0001,
+    "tubes": 52,
+    "outer_diameter": 0.03,
+    "inner_diameter": 0.025,
+    "length": 2.4,
+    "wall_conductivity": 55,
+    "pitch": 0.045,
+    "layout": "square",
+    "shell_diameter": 0.84,
+    "liquid_level": 0.5,
+    "boiling_method": "mostinski"
+   },
+   {
+    "service": "kettle",
+    "heating_temperature": 453.15,
+    "heating_coefficient": 8000,
+    "fouling_heating": 0.0002,
+    "fouling_process": 0.0001,
+    "tubes": 52,
+    "outer_diameter": 0.03,
+    "inner_diameter": 0.025,
+    "length": 2.4,
+    "wall_conductivity": 55,
+    "pitch": 0.045,
+    "layout": "square",
+    "shell_diameter": 0.84,
+    "liquid_level": 0.5,
+    "boiling_method": "mostinski",
+    "fluid": {
+     "saturation_temperature": 373.15,
+     "pressure": 101325,
+     "critical_pressure": 22064000,
+     "molar_mass": 0.018015,
+     "latent_heat": 2257000,
+     "density_liquid": 958,
+     "density_vapor": 0.596,
+     "viscosity_liquid": 0.000279,
+     "viscosity_vapor": 0.0000123,
+     "conductivity_liquid": 0.68,
+     "specific_heat_liquid": 4217,
+     "surface_tension": 0.0589
+    }
+   }
+  ],
+  "values": [
+   "available_duty",
+   "duty_share",
+   "area",
+   "u_overall",
+   "heat_flux",
+   "h_boiling",
+   "allowed_heat_flux",
+   "critical_heat_flux",
+   "surface_velocity",
+   "surface_velocity_limit",
+   "circulation",
+   "circulation_ratio",
+   "outlet_quality",
+   "vapor_mass_flow",
+   "mass_flux",
+   "sensible_length",
+   "liquid_head_pressure",
+   "feed_line_drop",
+   "static_drop",
+   "friction_drop",
+   "acceleration_drop",
+   "return_line_drop",
+   "pump_pressure",
+   "saturation_temperature"
+  ],
+  "sides": [],
+  "columns": [
+   "height",
+   "coefficient",
+   "quality"
+  ]
  }
 ]

@@ -1,55 +1,19 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NumberCell } from "@/components/NumberCell";
-import { QuantityField } from "@/components/QuantityField";
-import { Button } from "@/components/ui/button";
 import { useUnits } from "@/units/UnitSetProvider";
 import { XYChart } from "./charts";
 import { Grid, useShow } from "./CostTools";
+import { EditTable, mapOf, uniqueNames } from "./EditTable";
+import { FieldHeading, useNumbers } from "./fields";
 import { Card, Choice, KeyFigures, ToolLayout, useCalculation } from "./shared";
 
-type Numbers = Record<string, number>;
 const color = (k: number) => `var(--opd-series-${(k % 8) + 1})`;
-const cell = "h-7 w-full min-w-0 rounded-sm border border-border-strong bg-surface px-1.5 text-sm text-text";
-const heading = "mt-1 border-t border-border pt-2.5 text-xs font-medium text-subtle";
 
-/** Positive numbers of a form: their values and one field for each `[key, unit kind]`. */
-function useNumbers(tool: string, start: Numbers) {
+/** Column of numbers with the header `row_<key>` of the tool. */
+const useColumns = (tool: string) => {
   const { t } = useTranslation();
-  const [values, setValues] = useState(start);
-  const field = (key: string, kind: string, allowed: (v: number) => boolean = (v) => v > 0) => (
-    <QuantityField key={key} label={t(`analysis.${tool}.${key}`)} name={kind} value={values[key]} onCommit={(v) => v !== null && allowed(v) && setValues({ ...values, [key]: v })} />
-  );
-  return { values, field };
-}
-
-/** Rows with a name and numbers; the header names come from the tool's texts. */
-function Rows<T extends { name: string }>({ tool, rows, keys, onChange, blank, least = 1 }: {
-  tool: string; rows: T[]; keys: (keyof T & string)[]; onChange: (rows: T[]) => void; blank: (n: number) => T; least?: number;
-}) {
-  const { t } = useTranslation();
-  const name = (key: string) => t(`analysis.${tool}.${key}`);
-  const edit = (k: number, part: Partial<T>) => onChange(rows.map((r, j) => (j === k ? { ...r, ...part } : r)));
-  return (
-    <>
-      <div className="grid gap-1 text-xs text-muted" style={{ gridTemplateColumns: `3.25rem repeat(${keys.length}, minmax(0, 1fr)) 1rem` }}>
-        <span>{name("name")}</span>{keys.map((key) => <span key={key}>{name(`row_${key}`)}</span>)}<span />
-        {rows.map((r, k) => (
-          <div key={k} className="contents">
-            <input aria-label={`${name("name")} ${k + 1}`} className={cell} value={r.name} onChange={(e) => edit(k, { name: e.target.value } as Partial<T>)} />
-            {keys.map((key) => <NumberCell key={key} label={`${r.name} ${name(`row_${key}`)}`} value={r[key] as number} onCommit={(v) => edit(k, { [key]: v ?? 0 } as Partial<T>)} />)}
-            <button type="button" aria-label={`${t("analysis.reactor.remove")} ${r.name}`} className="text-muted disabled:opacity-40" disabled={rows.length <= least}
-              onClick={() => onChange(rows.filter((_, j) => j !== k))}>×</button>
-          </div>
-        ))}
-      </div>
-      <Button type="button" variant="secondary" className="self-start" onClick={() => onChange([...rows, blank(rows.length + 1)])}>{t("analysis.reactor.add")}</Button>
-    </>
-  );
-}
-
-const unique = (rows: { name: string }[]) => rows.every((r) => r.name) && new Set(rows.map((r) => r.name)).size === rows.length;
-const mapOf = <T extends { name: string }>(rows: T[], key: keyof T) => Object.fromEntries(rows.map((r) => [r.name, r[key] as number]));
+  return <K extends string>(...keys: K[]) => keys.map((key) => ({ key, label: t(`analysis.${tool}.row_${key as string}`) }));
+};
 
 type Species = { name: string; mass: number; flow: number; nu: number; order: number };
 type Bed = { profiles: { position: number[]; temperature: number[]; pressure: number[]; flows: Record<string, number[]>; coolant_temperature?: number[] };
@@ -60,6 +24,7 @@ export function PackedBed() {
   const { t } = useTranslation();
   const units = useUnits();
   const { outcome, run, ready } = useCalculation("packed_bed");
+  const columns = useColumns("packed_bed");
   // An endothermic dehydrogenation in steam, as a start.
   const [species, setSpecies] = useState<Species[]>([{ name: "A", mass: 58, flow: 5, nu: -1, order: 1 }, { name: "B", mass: 56, flow: 0, nu: 1, order: 0 },
     { name: "H2", mass: 2, flow: 0, nu: 1, order: 0 }, { name: "I", mass: 18, flow: 20, nu: 0, order: 0 }]);
@@ -70,7 +35,7 @@ export function PackedBed() {
     density: 1000, k0: 2e6, Ea: 80000, heat: 55000, coolant_temperature: 700, ua_per_length: 500, effective_diffusivity: 1e-6 });
   const name = (key: string) => t(`analysis.packed_bed.${key}`);
   const balance = species.reduce((sum, s) => sum + s.nu * s.mass, 0), size = species.reduce((sum, s) => sum + Math.abs(s.nu) * s.mass, 0);
-  const blocked = !unique(species) || species.some((s) => s.mass <= 0 || s.flow < 0) || !species.some((s) => s.nu < 0 && s.flow > 0) ? name("incomplete")
+  const blocked = !uniqueNames(species) || species.some((s) => s.mass <= 0 || s.flow < 0) || !species.some((s) => s.nu < 0 && s.flow > 0) ? name("incomplete")
     : Math.abs(balance) > 0.005 * size ? name("unbalanced") : undefined;
   const axis = (key: string, kind: string) => `${name(key)} [${units.unit(kind)}]`;
   return (
@@ -82,16 +47,16 @@ export function PackedBed() {
         reactions: [{ stoichiometry: mapOf(species.filter((s) => s.nu !== 0), "nu"), orders: mapOf(species.filter((s) => s.order !== 0), "order"), k0: f.k0, Ea: f.Ea,
           ...(energy === "isothermal" ? {} : { heat_of_reaction: f.heat }) }] })}
       inputs={<>
-        <Rows tool="packed_bed" rows={species} keys={["mass", "flow", "nu", "order"]} onChange={setSpecies} least={2} blank={(n) => ({ name: `X${n}`, mass: 28, flow: 0, nu: 0, order: 0 })} />
+        <EditTable first={name("name")} rows={species} columns={columns("mass", "flow", "nu", "order")} onChange={setSpecies} least={2} blank={(n) => ({ name: `X${n}`, mass: 28, flow: 0, nu: 0, order: 0 })} />
         {field("k0", "number")}{field("Ea", "molar_energy", (v) => v >= 0)}
         <Choice label={name("energy")} value={energy} onChange={(v) => setEnergy(v as "adiabatic")} options={["adiabatic", "coolant", "isothermal"].map((value) => ({ value, label: name(`energies.${value}`) }))} />
         {energy !== "isothermal" && field("heat", "molar_energy", () => true)}
         {energy === "coolant" && <>{field("coolant_temperature", "temperature")}{field("ua_per_length", "number", (v) => v >= 0)}</>}
-        <h3 className={heading}>{name("bed")}</h3>
+        <FieldHeading>{name("bed")}</FieldHeading>
         {field("length", "length")}{field("diameter", "length")}{field("particle_diameter", "diameter")}{field("voidage", "fraction", (v) => v > 0 && v < 1)}
         <label className="flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked={pellet} onChange={(e) => setPellet(e.target.checked)} />{name("pellet")}</label>
         {pellet && field("effective_diffusivity", "number")}
-        <h3 className={heading}>{name("fluid")}</h3>
+        <FieldHeading>{name("fluid")}</FieldHeading>
         <Choice label={name("phase")} value={phase} onChange={(v) => setPhase(v as "gas")} options={["gas", "liquid"].map((value) => ({ value, label: name(value) }))} />
         {phase === "liquid" && field("density", "density")}
         {field("temperature", "temperature")}{field("pressure", "pressure")}{field("viscosity", "viscosity")}{field("molar_cp", "molar_heat_capacity")}
@@ -133,9 +98,9 @@ export function FluidisedBed() {
     <ToolLayout outcome={outcome} ready={ready} onRun={() => void run(null, values)}
       inputs={<>
         {field("superficial_velocity", "velocity")}{field("bed_height", "length")}{field("bed_area", "area")}{field("bubble_diameter", "length")}{field("rate_constant", "number")}
-        <h3 className={heading}>{name("particles")}</h3>
+        <FieldHeading>{name("particles")}</FieldHeading>
         {field("particle_diameter", "particle_size")}{field("particle_density", "density")}{field("minimum_voidage", "fraction", (v) => v > 0 && v < 1)}
-        <h3 className={heading}>{name("gas")}</h3>
+        <FieldHeading>{name("gas")}</FieldHeading>
         {field("gas_density", "density")}{field("gas_viscosity", "viscosity")}{field("gas_diffusivity", "number")}
         <p className="text-xs text-subtle">{name("help")}</p>
       </>}>
@@ -166,11 +131,11 @@ export function TrickleBed() {
     <ToolLayout outcome={outcome} ready={ready} onRun={() => void run(null, values)}
       inputs={<>
         {field("length", "length")}{field("bed_area", "area")}{field("temperature", "temperature")}
-        <h3 className={heading}>{name("feeds")}</h3>
+        <FieldHeading>{name("feeds")}</FieldHeading>
         {field("gas_flow", "volumetric_flow")}{field("gas_concentration", "molar_density", zero)}{field("liquid_flow", "volumetric_flow")}{field("liquid_concentration", "molar_density", zero)}
-        <h3 className={heading}>{name("transfer")}</h3>
+        <FieldHeading>{name("transfer")}</FieldHeading>
         {field("henry_constant", "number")}{field("k_gl_a", "number")}{field("k_ls_a", "number")}{field("wetting_efficiency", "fraction", share)}
-        <h3 className={heading}>{name("catalyst")}</h3>
+        <FieldHeading>{name("catalyst")}</FieldHeading>
         {field("catalyst_density", "density")}{field("rate_constant", "number")}{field("effectiveness_factor", "fraction", share)}
         <p className="text-xs text-subtle">{name("help")}</p>
       </>}>
@@ -196,7 +161,7 @@ export function TrickleBed() {
 }
 
 type Feed = { name: string; feed: number; alpha: number; nu: number };
-type Column = { profile: { stage: number; x: Numbers; extent: number }[]; conversion: Numbers; distillate: Numbers; bottoms: Numbers };
+type Column = { profile: { stage: number; x: Record<string, number>; extent: number }[]; conversion: Record<string, number>; distillate: Record<string, number>; bottoms: Record<string, number> };
 
 /** Column with one equilibrium reaction in the liquid of some stages (T227). */
 export function ReactiveDistillation() {
@@ -204,12 +169,13 @@ export function ReactiveDistillation() {
   const units = useUnits();
   const show = useShow();
   const { outcome, run, ready } = useCalculation("reactive_distillation");
+  const columns = useColumns("reactive_distillation");
   const [rows, setRows] = useState<Feed[]>([{ name: "A", feed: 10, alpha: 1, nu: -1 }, { name: "B", feed: 0, alpha: 2.5, nu: 1 }]);
   const { values: f, field } = useNumbers("reactive_distillation", { stages: 12, feed_stage: 8, distillate_rate: 5, reflux_ratio: 3, first: 6, last: 10, equilibrium_constant: 1 });
   const name = (key: string) => t(`analysis.reactive_distillation.${key}`);
   const whole = (v: number) => Number.isInteger(v) && v >= 1;
   const inside = (v: number) => v >= 2 && v <= f.stages;
-  const blocked = !unique(rows) || rows.some((r) => r.feed < 0 || r.alpha <= 0) || !inside(f.feed_stage) || !inside(f.first) || !inside(f.last) || f.first > f.last ? name("incomplete")
+  const blocked = !uniqueNames(rows) || rows.some((r) => r.feed < 0 || r.alpha <= 0) || !inside(f.feed_stage) || !inside(f.first) || !inside(f.last) || f.first > f.last ? name("incomplete")
     : Math.abs(rows.reduce((sum, r) => sum + r.nu, 0)) > 1e-9 || !rows.some((r) => r.nu < 0) ? name("isomolar") : undefined;
   return (
     <ToolLayout outcome={outcome} ready={ready} blocked={blocked}
@@ -217,15 +183,15 @@ export function ReactiveDistillation() {
         reaction: { stoichiometry: mapOf(rows.filter((r) => r.nu !== 0), "nu") },
         reactive_stages: Array.from({ length: f.last - f.first + 1 }, (_, k) => ({ stage: f.first + k, equilibrium_constant: f.equilibrium_constant })) })}
       inputs={<>
-        <Rows tool="reactive_distillation" rows={rows} keys={["feed", "alpha", "nu"]} onChange={setRows} least={2} blank={(n) => ({ name: `X${n}`, feed: 0, alpha: 1, nu: 0 })} />
+        <EditTable first={name("name")} rows={rows} columns={columns("feed", "alpha", "nu")} onChange={setRows} least={2} blank={(n) => ({ name: `X${n}`, feed: 0, alpha: 1, nu: 0 })} />
         {field("stages", "number", whole)}{field("feed_stage", "number", whole)}{field("distillate_rate", "molar_flow")}{field("reflux_ratio", "number")}
-        <h3 className={heading}>{name("reaction")}</h3>
+        <FieldHeading>{name("reaction")}</FieldHeading>
         {field("first", "number", whole)}{field("last", "number", whole)}{field("equilibrium_constant", "number")}
         <p className="text-xs text-subtle">{name("help")}</p>
       </>}>
       {(result) => {
         const r = result as unknown as Column, ids = Object.keys(r.distillate);
-        const total = (v: Numbers) => Object.values(v).reduce((a, b) => a + b, 0);
+        const total = (v: Record<string, number>) => Object.values(v).reduce((a, b) => a + b, 0);
         return (
           <>
             <KeyFigures items={Object.entries(r.conversion).map(([id, v]) => ({ label: `${name("conversion")} ${id}`, kind: "fraction", value: v, digits: 3 }))} />
@@ -257,6 +223,7 @@ export function Agitator() {
   const units = useUnits();
   const show = useShow();
   const { outcome, run, ready } = useCalculation("agitator");
+  const columns = useColumns("agitator");
   const [impellers, setImpellers] = useState<Impeller[]>([{ name: "1", diameter: 0.8, power_number: 1.3 }]);
   const { values: f, field } = useNumbers("agitator", { liquid_volume: 10, density: 1000, viscosity: 0.001, speed: 90, laminar_constant: 65, laminar_reynolds_max: 10, gear_efficiency: 0.95, motor_efficiency: 0.9, margin: 0.2 });
   const name = (key: string) => t(`analysis.agitator.${key}`);
@@ -266,11 +233,11 @@ export function Agitator() {
       onRun={() => void run(null, { density: f.density, viscosity: f.viscosity, speed: f.speed / 60, liquid_volume: f.liquid_volume, gear_efficiency: f.gear_efficiency, motor_efficiency: f.motor_efficiency, margin: f.margin,
         impellers: impellers.map((i) => ({ diameter: i.diameter, power_number: i.power_number, laminar_constant: f.laminar_constant, laminar_reynolds_max: f.laminar_reynolds_max })), motor_sizes: MOTORS.map((kw) => kw * 1000) })}
       inputs={<>
-        <Rows tool="agitator" rows={impellers} keys={["diameter", "power_number"]} onChange={setImpellers} blank={(n) => ({ name: String(n), diameter: 0.8, power_number: 1.3 })} />
+        <EditTable first={name("name")} rows={impellers} columns={columns("diameter", "power_number")} onChange={setImpellers} blank={(n) => ({ name: String(n), diameter: 0.8, power_number: 1.3 })} />
         {field("speed", "number")}{field("liquid_volume", "volume")}{field("density", "density")}{field("viscosity", "viscosity")}
-        <h3 className={heading}>{name("laminar")}</h3>
+        <FieldHeading>{name("laminar")}</FieldHeading>
         {field("laminar_constant", "number")}{field("laminar_reynolds_max", "number")}
-        <h3 className={heading}>{name("drive")}</h3>
+        <FieldHeading>{name("drive")}</FieldHeading>
         {field("gear_efficiency", "fraction", share)}{field("motor_efficiency", "fraction", share)}{field("margin", "fraction", (v) => v >= 0)}
         <p className="text-xs text-subtle">{name("help")}</p>
       </>}>

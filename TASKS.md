@@ -373,8 +373,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | T251 | Stream exergy and reference environment. | – | done (2026-12-23) |
 | T252 | Exergy destruction and losses by unit. | T251 | done (2026-12-23) |
 | T253 | Heat exchanger network synthesis from pinch targets. | T120 | done (ChatGPT, Claude; engine and screen, 2026-12-24) |
-| T254 | Utility system optimisation. | T153, T155 | done (engine; 2026-12-23) |
-| T255 | Steam header and condensate network balances. | T153 | done (engine; 2026-12-23) |
+| T254 | Utility system optimisation. | T153, T155 | done (engine 2026-12-23; screen, Claude, 2026-12-24) |
+| T255 | Steam header and condensate network balances. | T153 | done (engine 2026-12-23; screen, Claude, 2026-12-24) |
 | T256 | Water pinch and reuse targets. One contaminant; fixed loads, sources and sinks, reuse and regeneration. Several contaminants are not covered. | – | done (ChatGPT, Claude; D161, D204) |
 | T257 | Carbon footprint beyond utility emissions: feeds, burned and vented streams, sharing between products. | T159I2 | done |
 | T258 | Impact categories other than climate change. Needs an open inventory database; the carbon footprint is T159I2. | T159I2, T308 | blocked |
@@ -392,8 +392,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | T265 | Configurable risk matrix linked to worksheet entries. | T264 | done (engine and app; 2026-12-23) |
 | T266 | Materials compatibility and corrosion data with service conditions. | T306 | todo (ChatGPT) |
 | T267 | Design limits and alarm management with units. | – | done (engine and app; 2026-12-23) |
-| T268 | Waste stream characterisation and reporting. | – | done (engine; 2026-12-23) |
-| T269 | Emissions inventory by stream and utility. | T257 | done (engine; 2026-12-23) |
+| T268 | Waste stream characterisation and reporting. | – | done (engine 2026-12-23; screen, Claude, 2026-12-24) |
+| T269 | Emissions inventory by stream and utility. | T257 | done (engine 2026-12-23; screen, Claude, 2026-12-24) |
 | T270 | Process safety report with assumptions and review status. | T264, T265, T267 | done (engine and app; 2026-12-23) |
 
 ### Drawings and engineering documents
@@ -428,7 +428,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T290 | Add Broyden and Newton to the recycle solver (Wegstein and direct substitution exist, T08) and compare all of them on common cases. | T08 | done (Claude; D144) |
 | T291 | Degrees-of-freedom checks and inconsistent specification reporting. | – | done (Claude) |
 | T292 | Measurement reconciliation with uncertainty and mass and energy constraints. | T146 | done (Claude; D212) |
-| T293 | Extend parameter estimation beyond binary VLE fits, first to kinetics. | T150 | done (engine; 2026-12-24) |
+| T293 | Extend parameter estimation beyond binary VLE fits, first to kinetics. | T150 | done (engine 2026-12-24; screen, Claude, 2026-12-24) |
 | T294 | Multi-objective optimisation with Pareto plots. The single-objective optimiser exists (T155). | T155 | done (ChatGPT, Claude; engine and screen, 2026-12-24) |
 | T295 | Parallel execution of independent studies with deterministic results. | – | done (engine; 2026-12-24) |
 | T296 | Convergence diagnostics by equation, unit and recycle residual. | T291 | done (Claude) |

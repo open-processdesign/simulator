@@ -1705,6 +1705,13 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - checked: each tool in Chromium with the real engine and its starting values; `reactors.test.tsx`.
 - next: screens for the steam network, kinetic fit, waste and emissions.
 
+## 2026-12-24 — Claude — T254, T255, T268, T269, T293 (interface)
+
+- done: Analysis tools for the steam network (balance and lowest cost), kinetic fit, waste streams and emissions. `EditTable.tsx` (rows with a name, numbers and choices) and `fields.tsx` are shared by the new tools.
+- limits of the screens: the steam network has no vents, flash drums or lower flow limits; the kinetic fit takes one irreversible power law and SI units; the emission factors of the engine (`factors`) have no input.
+- checked: each tool in Chromium with the real engine (flash drum example); `steamReleases.test.tsx`, `kineticData.test.ts`.
+- next: screens for chemical safety records, solid-liquid equilibrium, envelope lines, PRSV and GERG-2008.
+
 ## 2026-12-24 — Claude — hand-over
 
 The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.

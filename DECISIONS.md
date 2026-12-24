@@ -1033,6 +1033,12 @@ A column over time needs some 10⁵ bubble points, too many for the general flas
 
 The stage energy balances use the derivative of the saturated-liquid enthalpy with composition, so the vapour flows follow from a linear system and no differential-algebraic solver is needed.
 
+## D610 — Evidence of the validation campaign (Claude, Duet; T770 to T808)
+
+A planned case in `docs/validation_case_plan.csv` counts only when it names a test or a case file that runs on every pull request; `engine/tests/test_validation_plan.py` fails when that evidence disappears. One test may serve several slots of a suite if it checks several things; it is one independent scenario. A slot without a source or a distinct condition stays "not run" with its reason, and the planned numbers are not a goal.
+
+Enthalpies, densities and transport properties of pure fluids for these tests come from the published reference equations of state, read from Wolfram ThermodynamicData and typed into `engine/tests/reference_fluids.py`, because no code of the engine uses them.
+
 ## D505 — Dynamic simulation is one differential-algebraic system of inventories (Claude, Duet; T471)
 
 Units that hold material have states (moles, enthalpy or internal energy) and algebraic unknowns (temperature, pressure, phase split). All of them form one index-1 system M y' = f(t, y), solved by our own three-stage Radau IIA method with error control, dense output and events (`inventory/dae.py`; the coefficients are derived in the code from the collocation conditions). SciPy's Radau does not take a singular mass matrix.

@@ -1,0 +1,576 @@
+{
+  "id": "heating-gerg",
+  "order": 32,
+  "group": "properties",
+  "title": {
+    "en": "Heat to warm and evaporate 1 kg/s, GERG-2008",
+    "tr": "1 kg/s akışkanı ısıtma ve buharlaştırma ısısı, GERG-2008"
+  },
+  "source": {
+    "kind": "standard",
+    "text": "Reference equations of state of the pure fluids (Span and Wagner for carbon dioxide, IAPWS-95 for water, and the others), read from Wolfram ThermodynamicData, 24 December 2026"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "heating-gerg",
+    "components": [
+      {
+        "id": "nitrogen",
+        "name": "Nitrogen",
+        "cas": "7727-37-9"
+      },
+      {
+        "id": "methane",
+        "name": "Methane",
+        "cas": "74-82-8"
+      },
+      {
+        "id": "carbon_dioxide",
+        "name": "Carbon dioxide",
+        "cas": "124-38-9"
+      },
+      {
+        "id": "ethane",
+        "name": "Ethane",
+        "cas": "74-84-0"
+      },
+      {
+        "id": "hydrogen",
+        "name": "Hydrogen",
+        "cas": "1333-74-0"
+      },
+      {
+        "id": "propane",
+        "name": "Propane",
+        "cas": "74-98-6"
+      },
+      {
+        "id": "isobutane",
+        "name": "Isobutane",
+        "cas": "75-28-5"
+      }
+    ],
+    "thermo": {
+      "package": "GERG2008"
+    },
+    "units": [
+      {
+        "id": "F_nitrogen_500",
+        "type": "feed"
+      },
+      {
+        "id": "H_nitrogen_500",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 500,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P_nitrogen_500",
+        "type": "product"
+      },
+      {
+        "id": "F_methane_400",
+        "type": "feed"
+      },
+      {
+        "id": "H_methane_400",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 400,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P_methane_400",
+        "type": "product"
+      },
+      {
+        "id": "F_carbon_dioxide_450",
+        "type": "feed"
+      },
+      {
+        "id": "H_carbon_dioxide_450",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 450,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P_carbon_dioxide_450",
+        "type": "product"
+      },
+      {
+        "id": "F_ethane_400",
+        "type": "feed"
+      },
+      {
+        "id": "H_ethane_400",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 400,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P_ethane_400",
+        "type": "product"
+      },
+      {
+        "id": "F_hydrogen_500",
+        "type": "feed"
+      },
+      {
+        "id": "H_hydrogen_500",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 500,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P_hydrogen_500",
+        "type": "product"
+      },
+      {
+        "id": "F_propane_360",
+        "type": "feed"
+      },
+      {
+        "id": "H_propane_360",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 360,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P_propane_360",
+        "type": "product"
+      },
+      {
+        "id": "F_isobutane_350",
+        "type": "feed"
+      },
+      {
+        "id": "H_isobutane_350",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 350,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P_isobutane_350",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "A_nitrogen_500",
+        "from": {
+          "unit": "F_nitrogen_500",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H_nitrogen_500",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 1000000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 35.697202,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 1.0,
+            "methane": 0.0,
+            "carbon_dioxide": 0.0,
+            "ethane": 0.0,
+            "hydrogen": 0.0,
+            "propane": 0.0,
+            "isobutane": 0.0
+          }
+        }
+      },
+      {
+        "id": "B_nitrogen_500",
+        "from": {
+          "unit": "H_nitrogen_500",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P_nitrogen_500",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A_methane_400",
+        "from": {
+          "unit": "F_methane_400",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H_methane_400",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 250,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 3000000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 62.33458,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 0.0,
+            "methane": 1.0,
+            "carbon_dioxide": 0.0,
+            "ethane": 0.0,
+            "hydrogen": 0.0,
+            "propane": 0.0,
+            "isobutane": 0.0
+          }
+        }
+      },
+      {
+        "id": "B_methane_400",
+        "from": {
+          "unit": "H_methane_400",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P_methane_400",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A_carbon_dioxide_450",
+        "from": {
+          "unit": "F_carbon_dioxide_450",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H_carbon_dioxide_450",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 2000000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 22.722367,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 0.0,
+            "methane": 0.0,
+            "carbon_dioxide": 1.0,
+            "ethane": 0.0,
+            "hydrogen": 0.0,
+            "propane": 0.0,
+            "isobutane": 0.0
+          }
+        }
+      },
+      {
+        "id": "B_carbon_dioxide_450",
+        "from": {
+          "unit": "H_carbon_dioxide_450",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P_carbon_dioxide_450",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A_ethane_400",
+        "from": {
+          "unit": "F_ethane_400",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H_ethane_400",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 280,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 1000000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 33.256798,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 0.0,
+            "methane": 0.0,
+            "carbon_dioxide": 0.0,
+            "ethane": 1.0,
+            "hydrogen": 0.0,
+            "propane": 0.0,
+            "isobutane": 0.0
+          }
+        }
+      },
+      {
+        "id": "B_ethane_400",
+        "from": {
+          "unit": "H_ethane_400",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P_ethane_400",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A_hydrogen_500",
+        "from": {
+          "unit": "F_hydrogen_500",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H_hydrogen_500",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 3000000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 496.061273,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 0.0,
+            "methane": 0.0,
+            "carbon_dioxide": 0.0,
+            "ethane": 0.0,
+            "hydrogen": 1.0,
+            "propane": 0.0,
+            "isobutane": 0.0
+          }
+        }
+      },
+      {
+        "id": "B_hydrogen_500",
+        "from": {
+          "unit": "H_hydrogen_500",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P_hydrogen_500",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A_propane_360",
+        "from": {
+          "unit": "F_propane_360",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H_propane_360",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 1500000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 22.677989,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 0.0,
+            "methane": 0.0,
+            "carbon_dioxide": 0.0,
+            "ethane": 0.0,
+            "hydrogen": 0.0,
+            "propane": 1.0,
+            "isobutane": 0.0
+          }
+        }
+      },
+      {
+        "id": "B_propane_360",
+        "from": {
+          "unit": "H_propane_360",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P_propane_360",
+          "port": "in"
+        }
+      },
+      {
+        "id": "A_isobutane_350",
+        "from": {
+          "unit": "F_isobutane_350",
+          "port": "out"
+        },
+        "to": {
+          "unit": "H_isobutane_350",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 290,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 500000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 17.20513,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "nitrogen": 0.0,
+            "methane": 0.0,
+            "carbon_dioxide": 0.0,
+            "ethane": 0.0,
+            "hydrogen": 0.0,
+            "propane": 0.0,
+            "isobutane": 1.0
+          }
+        }
+      },
+      {
+        "id": "B_isobutane_350",
+        "from": {
+          "unit": "H_isobutane_350",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P_isobutane_350",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Nitrogen, 300 to 500 K at 10 bar",
+        "tr": "Azot, 10 bar'da 300 K'den 500 K'e"
+      },
+      "path": "units.H_nitrogen_500.duty",
+      "reference": 210.9,
+      "unit": "kW",
+      "tolerance": 0.003
+    },
+    {
+      "label": {
+        "en": "Methane, 250 to 400 K at 30 bar",
+        "tr": "Metan, 30 bar'da 250 K'den 400 K'e"
+      },
+      "path": "units.H_methane_400.duty",
+      "reference": 371.6,
+      "unit": "kW",
+      "tolerance": 0.003
+    },
+    {
+      "label": {
+        "en": "Carbon dioxide, 300 to 450 K at 20 bar",
+        "tr": "Karbondioksit, 20 bar'da 300 K'den 450 K'e"
+      },
+      "path": "units.H_carbon_dioxide_450.duty",
+      "reference": 149.4,
+      "unit": "kW",
+      "tolerance": 0.003
+    },
+    {
+      "label": {
+        "en": "Ethane, 280 to 400 K at 10 bar",
+        "tr": "Etan, 10 bar'da 280 K'den 400 K'e"
+      },
+      "path": "units.H_ethane_400.duty",
+      "reference": 242.6,
+      "unit": "kW",
+      "tolerance": 0.003
+    },
+    {
+      "label": {
+        "en": "Hydrogen, 300 to 500 K at 30 bar",
+        "tr": "Hidrojen, 30 bar'da 300 K'den 500 K'e"
+      },
+      "path": "units.H_hydrogen_500.duty",
+      "reference": 2900.3,
+      "unit": "kW",
+      "tolerance": 0.003
+    },
+    {
+      "label": {
+        "en": "Propane, 300 to 360 K at 15 bar, evaporating",
+        "tr": "Propan, 15 bar'da 300 K'den 360 K'e, buharlaşarak"
+      },
+      "path": "units.H_propane_360.duty",
+      "reference": 442.4,
+      "unit": "kW",
+      "tolerance": 0.003
+    },
+    {
+      "label": {
+        "en": "Isobutane, 290 to 350 K at 5 bar, evaporating",
+        "tr": "İzobütan, 5 bar'da 290 K'den 350 K'e, buharlaşarak"
+      },
+      "path": "units.H_isobutane_350.duty",
+      "reference": 441.5,
+      "unit": "kW",
+      "tolerance": 0.003
+    }
+  ]
+}

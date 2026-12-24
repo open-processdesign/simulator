@@ -521,8 +521,8 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T341 | Audit tabulated K-value interpolation with bounds and warnings. | — | done (PR of `agent/T339-k-values`, D407) |
 | T342 | Extend GERG-2008 beyond the current single-phase analysis tool where validated phase-equilibrium and flowsheet use is supported. | T190 | done (PR of `agent/T342-gerg-flowsheet`, D408): package GERG2008 with phase equilibrium |
 | T343 | Audit separate equilibrium and enthalpy model selection; validate consistent reference states. | — | done (PR of `agent/T339-k-values`, D407): `thermo.enthalpy` |
-| T344 | Audit local unit-level thermodynamic model overrides and stream reflashing. | — | todo (audit first) |
-| T345 | Audit multiple BIP sets and selection per model/unit. | T180, T181 | todo (audit first) |
+| T344 | Audit local unit-level thermodynamic model overrides and stream reflashing. | — | done (PR of `agent/T344-unit-thermo`, D409): `unit.thermo` |
+| T345 | Audit multiple BIP sets and selection per model/unit. | T180, T181 | done (PR of `agent/T344-unit-thermo`, D409): a parameter set belongs to a method, so each unit can have its own |
 
 ### Electrolytes and special systems (P0)
 

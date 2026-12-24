@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import i18n from "@/i18n";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import type { FlowsheetAction } from "./flowsheet";
@@ -109,6 +109,19 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
       {children}
     </FlowsheetContext.Provider>
   );
+}
+
+/** Inside, the property method is the one of a unit (T344): `doc.thermo` reads it and edits go to it. */
+export function UnitThermoScope({ id, children }: { id: string; children: ReactNode }) {
+  const outer = useFlowsheet();
+  const { doc, dispatch } = outer;
+  const thermo = doc.units.find((u) => u.id === id)?.thermo;
+  const value = useMemo(() => ({
+    ...outer,
+    doc: thermo ? { ...doc, thermo } : doc,
+    dispatch: (action: FlowsheetAction) => dispatch({ type: "in_unit", id, action }),
+  }), [outer, doc, thermo, dispatch, id]);
+  return <FlowsheetContext.Provider value={value}>{children}</FlowsheetContext.Provider>;
 }
 
 export function useFlowsheet() {

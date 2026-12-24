@@ -24,6 +24,7 @@ Bir özellik yöntemi seçin:
 - **Grayson–Streed**: rafineri ayırıcılarında hidrojen ve hidrokarbonların K-değerleri, ikili veri gerekmeden. Azot, karbondioksit ve polar bileşenler reddedilir.
 - **Kendi K-değerleriniz**: her bileşenin K = y/x değeri bir denklemden veya tablodan (K cinsinden sıcaklık ve K, her satıra bir çift; hesap tablosundan iki sütun yapıştırabilirsiniz). Düşük basınç için: K, 1/P ile değişir. Verinizin aralığı dışında sonuç uyarı verir.
 - **Entalpi** (parametrelerin altında): entalpi, entropi ve hacmi başka bir yöntemden alır; örneğin denge için NRTL, sıkıştırılmış gazın entalpisi için SRK. Bir nedeniniz yoksa değiştirmeyin.
+- **Geçerli olduğu yer** (sayfanın üstünde): bir birime kendi yöntemini ve parametrelerini verir; örneğin dekantöre sıvı–sıvı modeli, bir kolona başka ikili parametreler. Akımları aynı sıcaklık ve basınçta yeniden flaşlanır, sonuçlar yöntemler arası entalpi farkını gösterir. Analiz araçları akış şemasının yöntemini kullanır.
 - **CPA**: hidrojen bağlı SRK; su, alkoller, glikoller ve asitlerin hidrokarbon ve gazlarla karışımları, yüksek basınçta da; su ile hidrokarbonların karşılıklı çözünürlüğü dahil.
 - **PC-SAFT**: bağ ve dipol taşıyan zincir moleküller; 914 bileşenin parametresi var. Sıvı yoğunlukları iyidir. Suda çözünen hidrokarbonları olduğundan az, buhardaki asetik asidi dimersiz verir; bunlar için CPA kullanın. İkisi de kübik denklemlerden yavaştır.
 

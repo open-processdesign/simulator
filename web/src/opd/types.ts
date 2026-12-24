@@ -95,6 +95,8 @@ export interface Unit {
   label?: string;
   specs?: Record<string, Quantity>;
   options?: Record<string, unknown>;
+  /** Property method and parameters of this unit alone (T344). */
+  thermo?: Thermo;
 }
 
 export interface StreamState {

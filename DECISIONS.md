@@ -968,6 +968,11 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 **D408 (24 Dec 2026, Claude) — GERG-2008 as a property method.** The equation of the analysis tool is written a second time in amounts and volume (`adapters/gerg_mixture.py`), so its derivatives give exact fugacities, and goes through the phase class of PC-SAFT. Bubble points agree with NIST's `teqp` to 0.002 %. The 21 components of the equation only; others are refused. Ideal-gas heat capacities come from the data bank like in every other method, so enthalpies differ slightly from the single-phase tool. Streams outside 90–450 K or 35 MPa get a warning.
 
+**D409 (24 Dec 2026, Claude) — A property method per unit.** `unit.thermo` has the form of the flowsheet's `thermo`, with its own parameters, so several parameter sets (T345) need nothing more. The unit is solved entirely in its method. Its inlets and outlets are flashed at the same T and P in the method of the other side (a pure stream on its boiling curve: same P and vapour fraction).
+- Every stream is reported in the method of the flowsheet. The enthalpies of the two methods differ, so the unit reports `method_change` (Σ F ΔH), and the energy balance counts it instead of hiding it.
+- A stream whose vapour fraction differs by more than 0.01 between the methods gives a warning. T and P are kept rather than the phase, because the next unit sees T and P.
+- Not with brine (PITZER), which is solved by its own program. The Analysis tools use the method of the flowsheet.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

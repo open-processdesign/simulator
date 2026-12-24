@@ -70,6 +70,7 @@ export function diffProcesses(a: Flowsheet, b: Flowsheet): Difference[] {
       d.user || d.petroleum || d.correlations ? { u: d.user, p: d.petroleum, c: d.correlations } : undefined);
   });
   pairs("unit", a.units, b.units, (u) => u.type, (u, v) => {
+    add("unit", u.id, "unit_thermo", u.thermo && JSON.stringify(u.thermo), v.thermo && JSON.stringify(v.thermo));
     add("unit", u.id, "type", u.type, v.type);
     fields("unit", u.id, u.specs, v.specs);
     fields("unit", u.id, u.options, v.options);

@@ -188,6 +188,7 @@ export function UnitInputs({ unit }: { unit: Unit }) {
         />
       </label>
 
+      {unit.thermo && <p className="text-sm text-muted">{t("thermo.scope.unit", { method: t(`thermo.packages.${unit.thermo.package}.name`) })}</p>}
       <UnitHints type={unit.type} />
       {assigned && <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">{t("assignment.panel_note")}</p>}
 

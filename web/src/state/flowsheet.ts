@@ -5,7 +5,7 @@ import { insertBlock } from "@/subflowsheets/blocks";
 import { pruneSubs, putInSheet, type Subflowsheet } from "@/subflowsheets/model";
 import { prunePid, type PidRecord } from "@/pid/model";
 import { pasteUnits, type Clip } from "./clipboard";
-import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type SolidFlow, type StreamState, type KValue, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
+import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type SolidFlow, type StreamState, type KValue, type Thermo, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
 import { retag } from "./tags";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
@@ -24,6 +24,10 @@ export type FlowsheetAction =
   | { type: "set_package"; package: ThermoPackage; henry?: string[] }
   /** Dissolved gases that follow Henry's law. */
   | { type: "set_henry"; components: string[] }
+  /** Gives a unit its own property method, or takes it away. */
+  | { type: "set_unit_thermo"; id: string; thermo: Thermo | undefined }
+  /** An edit of the property method, applied to the one of a unit. */
+  | { type: "in_unit"; id: string; action: FlowsheetAction }
   | { type: "set_enthalpy"; package: ThermoPackage | undefined }
   | { type: "set_k_values"; rows: KValue[] }
   | { type: "set_kij"; i: string; j: string; value: number }
@@ -113,6 +117,15 @@ const samePair = (p: BinaryParameter, i: string, j: string) =>
   (p.i === i && p.j === j) || (p.i === j && p.j === i);
 
 /** Where a unit without a saved position is drawn. */
+function thermoWithout(thermo: Thermo, id: string): Thermo {
+  return {
+    ...thermo,
+    binary_parameters: (thermo.binary_parameters ?? []).filter((p) => p.i !== id && p.j !== id),
+    ...(thermo.henry_components ? { henry_components: thermo.henry_components.filter((c) => c !== id) } : {}),
+    ...(thermo.k_values ? { k_values: thermo.k_values.filter((row) => row.component !== id) } : {}),
+  };
+}
+
 export const defaultPosition = (index: number) => ({ x: 80 + 160 * index, y: 120 });
 
 /** Pure reducer over the OPD document; the UI never edits the document any other way. */
@@ -150,12 +163,8 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       return {
         ...doc,
         components: doc.components.filter((c) => c.id !== id),
-        thermo: {
-          ...doc.thermo,
-          binary_parameters: (doc.thermo.binary_parameters ?? []).filter((p) => p.i !== id && p.j !== id),
-          ...(doc.thermo.henry_components ? { henry_components: doc.thermo.henry_components.filter((c) => c !== id) } : {}),
-          ...(doc.thermo.k_values ? { k_values: doc.thermo.k_values.filter((row) => row.component !== id) } : {}),
-        },
+        thermo: thermoWithout(doc.thermo, id),
+        ...(doc.units.some((u) => u.thermo) ? { units: doc.units.map((u) => (u.thermo ? { ...u, thermo: thermoWithout(u.thermo, id) } : u)) } : {}),
         // Compositions that mention the component lose that entry; the engine then reports
         // fractions that no longer add up to 1 on the affected stream.
         streams: doc.streams.map((s) => {
@@ -165,6 +174,10 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
         }),
       };
     }
+    case "set_unit_thermo":
+      return mapUnit(doc, action.id, ({ thermo: _, ...unit }) => (action.thermo ? { ...unit, thermo: action.thermo } : unit));
+    case "in_unit":
+      return mapUnit(doc, action.id, (unit) => (unit.thermo ? { ...unit, thermo: flowsheetReducer({ ...doc, thermo: unit.thermo }, action.action).thermo } : unit));
     case "set_enthalpy": {
       const { enthalpy: _, ...thermo } = doc.thermo;
       return { ...doc, thermo: action.package ? { ...thermo, enthalpy: action.package } : thermo };

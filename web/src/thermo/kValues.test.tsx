@@ -50,3 +50,19 @@ it("takes the enthalpy from another method and back", async () => {
   await user.selectOptions(select, "Same method as the equilibrium");
   expect(saved()).not.toHaveProperty("enthalpy");
 });
+
+it("gives one unit its own method and parameters, and takes them away", async () => {
+  const user = userEvent.setup();
+  function Units() { return <output data-testid="units">{JSON.stringify(useFlowsheet().doc.units)}</output>; }
+  const units = () => JSON.parse(screen.getByTestId("units").textContent!) as Flowsheet["units"];
+  renderWithApp(<><ThermoPage /><Saved /><Units /></>, { ...doc({ package: "NRTL" }), units: [{ id: "F-1", type: "flash" }, { id: "FEED", type: "feed" }] });
+  await user.selectOptions(screen.getByRole("combobox", { name: "Applies to" }), "F-1");
+  expect(screen.getByText("F-1 uses the method and parameters of the flowsheet.")).toBeInTheDocument();
+  expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Give this unit its own method" }));
+  await user.click(screen.getByRole("radio", { name: /^SRK|^Soave/ }));
+  expect(units()[0].thermo?.package).toBe("SRK");
+  expect(saved().package).toBe("NRTL");
+  await user.click(screen.getByRole("button", { name: "Use the flowsheet's method again" }));
+  expect(units()[0]).not.toHaveProperty("thermo");
+});

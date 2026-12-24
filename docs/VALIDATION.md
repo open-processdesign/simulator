@@ -486,6 +486,9 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Ramp of the inflow into one vessel | F₀ + a (t − τ (1 − e^(−t/τ))), then the free lag | 1e-9 |
 | Settling time and IAE of a first-order lag | τ ln 50 and 0.5 F₀ [τ (1 − e^(−T/τ)) − T e^(−T/τ)] | 10 s / 0.2 % |
 
+## A property method per unit (T344, T345; `engine/tests/test_unit_method.py`)
+- A drum with its own SRK, Raoult's law or k_ij gives the duty and split of a flowsheet that uses them everywhere; the same method twice changes nothing; energy balances close with the reported change of method, also in a recycle; boiling water keeps its vapour fraction between IAPWS-IF97 and Peng–Robinson.
+
 ## GERG-2008 with phase equilibrium (T342; `engine/tests/test_gerg_mixture.py`)
 - Bubble pressure, vapour composition and both densities of methane with ethane (200 K), nitrogen (130 K) and CO2 (230 K) within 0.002 % of `teqp` 0.23.2 (NIST); density of a five-component gas equal to the single-phase tool; every derivative checked by complex steps.
 

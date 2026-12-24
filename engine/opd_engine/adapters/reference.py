@@ -66,7 +66,7 @@ from __future__ import annotations
 import copy
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Any, Callable
@@ -109,7 +109,7 @@ from .group_models import groups
 from .henry import NAMES as HENRY_NAMES, henry
 from .kinetics import KineticsError, _eley_rideal_terms, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, newton_step, solve_plan
-from .balance import balance_issues as _balance_issues, flowsheet_balance
+from .balance import METHOD_CHANGE, balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import pipe_friction, polytropic_enthalpy
 from .study import StudyError, StudyRunner
 from .steam import SteamFlasher
@@ -1093,6 +1093,50 @@ def _empty(T: float, P: float) -> _State:
     return _State(T, P, 0.0, None, None, None)
 
 
+def _own_method(fs: Flowsheet, u: Any) -> Flowsheet:
+    """The flowsheet as a unit with its own property method sees it (T344)."""
+    return fs.model_copy(update={"thermo": u.thermo})
+
+
+def _in_method(st: _State, old: "_Thermo", new: "_Thermo") -> _State:
+    """The same stream at its T and P in another property method. A pure stream on its boiling curve keeps P and
+    the vapour fraction, because T and P do not fix it."""
+    if st.zs is None or st.F <= _ZERO_FLOW:
+        return st
+    if sum(z > 0 for z in st.zs) == 1:
+        try:
+            boiling = old.flash(st.zs, P=st.P, VF=0.5).T
+        except Exception:  # above the critical pressure there is no boiling point
+            boiling = math.inf
+        if abs(boiling - st.T) < 1e-6 * st.T:
+            return _scaled(new.flash(st.zs, P=st.P, VF=st.VF), st.F)
+    found = _scaled(new.flash(st.zs, T=st.T, P=st.P), st.F)
+    if st.VF is not None and abs(found.VF - st.VF) < 1e-6:  # a saturated stream stays one phase in the same method
+        found.VF = st.VF
+    return found
+
+
+def _enthalpy_shift(before: dict[str, _State], after: dict[str, _State]) -> float:
+    """Σ F (H after − H before), W."""
+    return math.fsum(st.F * (st.H - before[port].H) for port, st in after.items() if st.H is not None)
+
+
+def _range_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State]) -> list[Issue]:
+    """Streams outside the range of the data of the property method."""
+    issues = []
+    if "GERG2008" in (fs.thermo.package, fs.thermo.enthalpy):
+        low, high = gerg_mixture.T_RANGE
+        outside = [sid for sid, st in states.items() if st.F > _ZERO_FLOW and not (low <= st.T <= high and st.P <= gerg_mixture.P_MAX)]
+        if outside:
+            issues.append(_issue(Severity.WARNING, "gerg_range", "thermo", None, streams=", ".join(outside[:5]),
+                                 min=low, max=high, pressure=gerg_mixture.P_MAX / 1e6))
+    for cid, curve in zip(th.ids, th.k_curves):
+        outside = [sid for sid, st in states.items() if curve and st.zs and st.F > _ZERO_FLOW and not curve.covers(st.T)]
+        if outside:
+            issues.append(_issue(Severity.WARNING, "k_value_range", "thermo", None, component=cid, streams=", ".join(outside[:5]),
+                                 min=round(curve.T_min, 2), max=round(curve.T_max, 2) if math.isfinite(curve.T_max) else "∞"))
+    return issues
+
 class ReferenceAdapter:
     """Sequential-modular solver on top of `thermo`, with recycle loops (tear streams)."""
 
@@ -1140,9 +1184,36 @@ class ReferenceAdapter:
             where = ".".join(str(p) for p in first["loc"])
             return None, [_error("invalid_document", "thermo", None, where=where,
                                  detail=first["msg"])]
-        return fs, check_references(fs)
+        issues = check_references(fs)
+        for u in fs.units:  # brine is solved by a program of its own, for the whole flowsheet
+            if u.thermo and "PITZER" in (fs.thermo.package, u.thermo.package):
+                issues.append(_error("unsupported_thermo", "unit", u.id, package=u.thermo.package, engine=self.name))
+        return fs, issues
 
     def _check(self, fs: Flowsheet) -> list[Issue]:
+        issues = self._check_method(fs, [u for u in fs.units if u.thermo is None])
+        for u in fs.units:
+            if u.thermo:
+                issues += [replace(i, target=Target("unit", u.id)) for i in self._check_method(_own_method(fs, u), [u])
+                           if i not in issues]
+        issues += _check_si(fs)
+        if any(i.severity is Severity.ERROR for i in issues):
+            return issues
+
+        ins, outs = _connections(fs)
+        comp_ids = [c.id for c in fs.components]
+        for u in fs.units:
+            if u.id in self.own_units:
+                continue  # the function decides which ports and inputs it needs
+            issues += _check_unit(u, ins.get(u.id, {}), outs.get(u.id, {}), comp_ids)
+        for s in fs.streams:
+            src = fs.unit(s.from_.unit)
+            if src is not None and src.type == "feed":
+                issues += _check_feed_stream(s)
+        return issues
+
+    def _check_method(self, fs: Flowsheet, units: list[Any]) -> list[Issue]:
+        """The property method, its data, and the units that use it."""
         issues: list[Issue] = []
         petroleum = any(c.petroleum is not None for c in fs.components)
         if petroleum and fs.thermo.package not in {"PR", "SRK"}:
@@ -1181,7 +1252,7 @@ class ReferenceAdapter:
         for cid in sorted(henry_solutes(fs)):
             if len(fs.components) > 1 and all(r["source"] == "missing" for r in rows if r["i"] == cid):
                 issues.append(_error("no_henry_constant", "component", cid, component=cid))
-        for u in fs.units:
+        for u in units:
             if u.id in self.own_units:
                 continue
             if u.type not in UNIT_TYPES:
@@ -1200,20 +1271,6 @@ class ReferenceAdapter:
                 fs.thermo.package not in _MULTIPHASE_PACKAGES
             ):
                 issues.append(_error("multiphase_package", "unit", u.id, target=u.id))
-        issues += _check_si(fs)
-        if any(i.severity is Severity.ERROR for i in issues):
-            return issues
-
-        ins, outs = _connections(fs)
-        comp_ids = [c.id for c in fs.components]
-        for u in fs.units:
-            if u.id in self.own_units:
-                continue  # the function decides which ports and inputs it needs
-            issues += _check_unit(u, ins.get(u.id, {}), outs.get(u.id, {}), comp_ids)
-        for s in fs.streams:
-            src = fs.unit(s.from_.unit)
-            if src is not None and src.type == "feed":
-                issues += _check_feed_stream(s)
         return issues
 
     # ------------------------------------------------------------------ simulation
@@ -1250,10 +1307,13 @@ class ReferenceAdapter:
         fs = load(doc)
         try:
             th = _Thermo(fs)
+            own = {u.id: (_own_method(fs, u), _Thermo(_own_method(fs, u))) for u in fs.units if u.thermo and u.type not in ("feed", "product")}
         except ValueError as exc:  # component not in the `chemicals` database
             issues.append(_error("unknown_component_data", "component", None, detail=str(exc)))
             return self._result(doc, False, issues)
         issues += th.issues + _estimated_formation(fs)
+        for uid, (_, local) in own.items():
+            issues += [replace(i, target=Target("unit", uid)) for i in local.issues if i not in th.issues]
 
         ins, outs = _connections(fs)
         try:
@@ -1272,20 +1332,31 @@ class ReferenceAdapter:
             u = fs.unit(uid)
             assert u is not None
             inlets = {port: states[sid] for port, sid in ins.get(uid, {}).items()}
+            method, mine = own.get(uid, (fs, th))
             try:
+                if mine is not th:
+                    mine.in_loop = th.in_loop
+                    outside, inlets = inlets, {port: _in_method(st, th, mine) for port, st in inlets.items()}
                 if uid in self.own_units:
-                    outlets, results = own_units.solve(self.own_units[uid], u, inlets, outs.get(uid, {}), th)
+                    outlets, results = own_units.solve(self.own_units[uid], u, inlets, outs.get(uid, {}), mine)
                 else:
-                    outlets, results = _SOLVERS[u.type](u, inlets, outs.get(uid, {}), th, fs)
+                    outlets, results = _SOLVERS[u.type](u, inlets, outs.get(uid, {}), mine, method)
                 if solids and u.type in {"mixer", "heater", "valve", "pump"}:
                     parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
                     if any(parts.values()):
-                        outlets["out"] = _slurry_energy(u, inlets, parts, outlets["out"], results, th)
+                        outlets["out"] = _slurry_energy(u, inlets, parts, outlets["out"], results, mine)
                 if uid not in self.own_units and u.type in _DRIVER_UNITS and "shaft_design_factor" in u.specs:
                     if outlets["out"].P < inlets["in"].P:
                         raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
                                                  spec="pressure", min=inlets["in"].P, max=None))
                     _add_driver_rating(u, results)
+                if mine is not th:
+                    inside, outlets = outlets, {port: _in_method(st, mine, th) for port, st in outlets.items()}
+                    results[METHOD_CHANGE] = _q(_enthalpy_shift(inside, outlets) - _enthalpy_shift(inlets, outside), "W")
+                    moved = [outs[uid][port] for port, st in outlets.items() if st.zs and abs(st.VF - inside[port].VF) > 0.01]
+                    if moved:
+                        results.setdefault(_WARNINGS, []).append(_issue(
+                            Severity.WARNING, "method_phase_change", "unit", u.id, target=u.id, streams=", ".join(moved)))
             except (_InputError, slurry.SolidsError) as exc:
                 return exc.issue
             except EquilibriumError as exc:  # e.g. a component without formation data in a reactor
@@ -1328,17 +1399,9 @@ class ReferenceAdapter:
                     del traces[uid]
                 else:
                     traces[uid] = built
-        if "GERG2008" in (fs.thermo.package, fs.thermo.enthalpy):
-            low, high = gerg_mixture.T_RANGE
-            outside = [sid for sid, st in states.items() if st.F > _ZERO_FLOW and not (low <= st.T <= high and st.P <= gerg_mixture.P_MAX)]
-            if outside:
-                issues.append(_issue(Severity.WARNING, "gerg_range", "thermo", None, streams=", ".join(outside[:5]),
-                                     min=low, max=high, pressure=gerg_mixture.P_MAX / 1e6))
-        for cid, curve in zip(th.ids, th.k_curves):
-            outside = [sid for sid, st in states.items() if curve and st.zs and st.F > _ZERO_FLOW and not curve.covers(st.T)]
-            if outside:
-                issues.append(_issue(Severity.WARNING, "k_value_range", "thermo", None, component=cid, streams=", ".join(outside[:5]),
-                                     min=round(curve.T_min, 2), max=round(curve.T_max, 2) if math.isfinite(curve.T_max) else "∞"))
+        for uid, (method, local) in {None: (fs, th), **own}.items():
+            near = {sid: states[sid] for ports in (ins, outs) for sid in ports.get(uid, {}).values() if sid in states} if uid else states
+            issues += _range_issues(method, local, near)
         try:
             balance = flowsheet_balance(fs, th, states, unit_results, solids)
             if solids:

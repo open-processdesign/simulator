@@ -9,9 +9,10 @@ import { NUMBER_KEYPAD } from "@/lib/inputMode";
 import { useEngine } from "@/engine/EngineProvider";
 import type { BinaryParameterRow } from "@/engine/bootstrap";
 import type { ThermoPackage } from "@/opd/types";
-import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { UnitThermoScope, useFlowsheet } from "@/state/FlowsheetProvider";
 import { suggestPackage, maxPressure } from "@/thermo/suggest";
 import { HENRY_PACKAGES, HenryGases } from "@/thermo/HenryGases";
+import { SelectField } from "@/analysis/SafetyFields";
 import { EnthalpyMethod, KValues } from "@/thermo/KValues";
 import { ThermoSuggestion } from "@/thermo/ThermoSuggestion";
 
@@ -52,6 +53,37 @@ const SOURCE_STYLE: Record<string, string> = {
 export function ThermoPage() {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
+  const [unitId, setUnitId] = useState("");
+  const units = doc.units.filter((u) => u.type !== "feed" && u.type !== "product");
+  const unit = units.find((u) => u.id === unitId);
+
+  return (
+    <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8">
+      <h1 className="font-display text-2xl font-medium">{t("pages.thermo.title")}</h1>
+      {units.length > 0 && (
+        <section aria-label={t("thermo.scope.label")} className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-end gap-3">
+            <SelectField label={t("thermo.scope.label")} value={unit?.id ?? ""} onChange={setUnitId}
+              options={[{ value: "", label: t("thermo.scope.flowsheet") },
+                ...units.map((u) => ({ value: u.id, label: u.thermo ? t("thermo.scope.own", { unit: u.id, method: t(`thermo.packages.${u.thermo.package}.name`) }) : u.id }))]} />
+            {unit && (
+              <Button size="sm" onClick={() => dispatch({ type: "set_unit_thermo", id: unit.id, thermo: unit.thermo ? undefined : doc.thermo })}>
+                {t(unit.thermo ? "thermo.scope.drop" : "thermo.scope.give")}
+              </Button>
+            )}
+          </div>
+          {unit && <p className="text-sm text-muted">{t(unit.thermo ? "thermo.scope.note" : "thermo.scope.same", { unit: unit.id })}</p>}
+        </section>
+      )}
+      {!unit ? <Method /> : unit.thermo && <UnitThermoScope key={unit.id} id={unit.id}><Method /></UnitThermoScope>}
+    </div>
+  );
+}
+
+/** The method, its parameters and the enthalpy method: of the flowsheet, or of a unit inside `UnitThermoScope`. */
+function Method() {
+  const { t } = useTranslation();
+  const { doc, dispatch } = useFlowsheet();
   const pkg = doc.thermo.package;
   const rows = useBinaryRows();
   const suggestion = suggestPackage(doc.components, maxPressure(doc));
@@ -59,9 +91,7 @@ export function ThermoPage() {
   const missingPairs = rows && columns ? pairs(rows, columns).filter((p) => p.source === "missing").length : 0;
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8">
-      <h1 className="font-display text-2xl font-medium">{t("pages.thermo.title")}</h1>
-
+    <>
       {suggestion && <ThermoSuggestion suggestion={suggestion} current={pkg} henry={doc.thermo.henry_components ?? []} missingPairs={missingPairs}
         onUse={(id, henry) => dispatch({ type: "set_package", package: id, ...(henry ? { henry } : {}) })} />}
 
@@ -104,7 +134,7 @@ export function ThermoPage() {
       {HENRY_PACKAGES.includes(pkg) && doc.components.length > 1 && <HenryGases rows={rows} />}
       {pkg === "KVALUE" ? <KValues /> : <BinaryParameters rows={rows} />}
       <EnthalpyMethod />
-    </div>
+    </>
   );
 }
 

@@ -202,6 +202,7 @@ class Unit(_Strict):
     label: str | None = None
     specs: dict[str, Quantity] = Field(default_factory=dict)
     options: dict[str, Any] = Field(default_factory=dict)
+    thermo: Thermo | None = None  # its own method and parameters; None: those of the flowsheet
 
 
 class Port(_Strict):
@@ -538,14 +539,11 @@ def check_references(doc: Flowsheet) -> list[Issue]:
                     streams=[used_ports[key], s.id])
             used_ports.setdefault(key, s.id)
 
-    for p in doc.thermo.binary_parameters:
-        for cid in (p.i, p.j):
+    for thermo, where in ((doc.thermo, ("thermo", None)), *((u.thermo, ("unit", u.id)) for u in doc.units if u.thermo)):
+        named = [cid for p in thermo.binary_parameters for cid in (p.i, p.j)] + thermo.henry_components
+        for cid in named:
             if cid not in comp_ids:
-                err("unknown_component", "thermo", None, components=[cid])
-
-    for cid in doc.thermo.henry_components:
-        if cid not in comp_ids:
-            err("unknown_component", "thermo", None, components=[cid])
+                err("unknown_component", *where, components=[cid])
 
     for uid in doc.layout:
         if uid not in unit_ids:

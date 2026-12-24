@@ -12,6 +12,7 @@ import type { ThermoPackage } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { suggestPackage, maxPressure } from "@/thermo/suggest";
 import { HENRY_PACKAGES, HenryGases } from "@/thermo/HenryGases";
+import { EnthalpyMethod, KValues } from "@/thermo/KValues";
 import { ThermoSuggestion } from "@/thermo/ThermoSuggestion";
 
 /** Property methods offered in the demo; must match the reference engine's capabilities. */
@@ -32,6 +33,8 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
   { id: "VANLAAR", available: true },
   { id: "REGULAR", available: true },
   { id: "FLORY", available: true },
+  { id: "GRAYSON", available: true },
+  { id: "KVALUE", available: true },
   { id: "UNIFAC", available: true },
   { id: "UNIFAC_DORTMUND", available: true },
   { id: "IAPWS97", available: true },
@@ -98,7 +101,8 @@ export function ThermoPage() {
       </fieldset>
 
       {HENRY_PACKAGES.includes(pkg) && doc.components.length > 1 && <HenryGases rows={rows} />}
-      <BinaryParameters rows={rows} />
+      {pkg === "KVALUE" ? <KValues /> : <BinaryParameters rows={rows} />}
+      <EnthalpyMethod />
     </div>
   );
 }
@@ -206,7 +210,7 @@ function BinaryParameters({ rows }: { rows: BinaryParameterRow[] | null }) {
       <h2 className="text-base font-semibold">{t(keyFor("thermo.binary_title", pkg))}</h2>
       {!columns ? (
         <p className="text-sm text-muted">
-          {t(pkg === "IDEAL" ? "thermo.binary_not_needed"
+          {t(pkg === "IDEAL" ? "thermo.binary_not_needed" : pkg === "GRAYSON" ? "thermo.binary_solubility"
             : pkg === "IAPWS97" ? "thermo.water_parameters" : "thermo.group_parameters")}
         </p>
       ) : n < 2 ? (

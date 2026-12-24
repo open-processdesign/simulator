@@ -24,14 +24,15 @@ LogFugacity = Callable[[float, float, list[float]], list[float]]  # T, P, x → 
 
 class SplitPhase(IdealGasDeparturePhase):
     ideal_gas_basis = True
-    force_phase: str | None = None
     pure_references = ("HeatCapacityGases",)
     model_attributes = ("Hfs", "Gfs", "Sfs", "equilibrium", "liquid") + pure_references
 
-    def __init__(self, equilibrium: LogFugacity, caloric: Any, HeatCapacityGases: list[Any], *, liquid: bool, T: float = 298.15,
+    def __init__(self, equilibrium: LogFugacity, caloric: Any, HeatCapacityGases: list[Any], *, liquid: bool, one_equation: bool, T: float = 298.15,
                  P: float = 101325.0, zs: list[float] | None = None) -> None:
         self.equilibrium, self.caloric, self.HeatCapacityGases, self.liquid = equilibrium, caloric, HeatCapacityGases, liquid
         self.ideal = IdealGas(HeatCapacityGases=HeatCapacityGases)
+        # With one equation of state for both phases a single phase is named by its derivatives; otherwise the model names it.
+        self.force_phase = None if one_equation else "l" if liquid else "g"
         self.N = len(HeatCapacityGases)
         self.vectorized = False
         self.Hfs = self.Gfs = self.Sfs = None
@@ -44,7 +45,7 @@ class SplitPhase(IdealGasDeparturePhase):
 
     def to_TP_zs(self, T: float, P: float, zs: list[float]) -> "SplitPhase":
         new = self.__class__.__new__(self.__class__)
-        for name in ("equilibrium", "caloric", "HeatCapacityGases", "liquid", "ideal", "N", "vectorized", "Hfs", "Gfs", "Sfs"):
+        for name in ("equilibrium", "caloric", "HeatCapacityGases", "liquid", "ideal", "force_phase", "N", "vectorized", "Hfs", "Gfs", "Sfs"):
             setattr(new, name, getattr(self, name))
         new._set(T, P, zs)
         return new
@@ -115,6 +116,15 @@ class SplitPhase(IdealGasDeparturePhase):
     def dP_dT(self) -> float:
         return self._at().dP_dT()
 
+    def d2P_dV2(self) -> float:
+        return self._at().d2P_dV2()
+
+    def d2P_dTdV(self) -> float:
+        return self._at().d2P_dTdV()
+
+    def d2P_dT2(self) -> float:
+        return self._at().d2P_dT2()
+
     def H_dep(self) -> float:
         return self.H() - self.ideal.to(T=self.T, P=self.P, zs=self.zs).H()
 
@@ -172,6 +182,29 @@ def given_k(curves: list[KCurve | None], vapor_pressures: list[Any]) -> LogFugac
 
 HYDROGEN, METHANE = "1333-74-0", "74-82-8"
 _SPECIAL = {HYDROGEN: "hydrogen_coeffs", METHANE: "methane_coeffs"}
+
+
+# δ in (cal/cm³)^½ and V in cm³/mol of Chao and Seader, as printed in J. W. Huggins, Three-phase equilibrium calculations
+# using modified Chao-Seader procedures (M.Sc. thesis, Oklahoma State University, 1977), table VI. For the gases these
+# are fitted values, which no data bank can replace.
+_SOLUBILITY = {HYDROGEN: (3.25, 31.0), METHANE: (5.68, 52.0), "74-84-0": (6.05, 68.0), "74-98-6": (6.40, 84.0), "75-28-5": (6.73, 105.5),
+               "106-97-8": (6.73, 101.4), "109-66-0": (7.02, 116.1), "110-54-3": (7.27, 131.6)}
+_LIQUID_ABOVE = 350.0  # critical temperature, K, from which the liquid at 25 °C of the data bank serves
+
+
+def solubility(constants: Any, props: Any) -> list[tuple[float, float]]:
+    """V (m³/mol) and δ (Pa^½) per component."""
+    out = []
+    for name, cas, Tc, volume, heat in zip(constants.names, constants.CASs, constants.Tcs, props.VolumeLiquids, props.EnthalpyVaporizations):
+        if cas in _SOLUBILITY:
+            delta, V = _SOLUBILITY[cas]
+            out.append((V * 1e-6, delta * math.sqrt(4.184e6)))
+            continue
+        V, H = (volume.T_dependent_property(298.15), heat.T_dependent_property(298.15)) if Tc > _LIQUID_ABOVE else (None, None)
+        if not V or not H or H <= R * 298.15:
+            raise ValueError(f"Grayson–Streed has no solubility parameter for {name}")
+        out.append((float(V), math.sqrt((H - R * 298.15) / V)))
+    return out
 
 
 def grayson_streed(constants: Any, solubility: list[tuple[float, float]]) -> LogFugacity:

@@ -46,6 +46,7 @@ PACKAGE_REFERENCES = {
     "FLORY": "flory_huggins",
     "TCPR": "tcpr",
     "BWRS": "bwrs",
+    "GRAYSON": "grayson_streed",
     "LKP": "lkp",
 }
 

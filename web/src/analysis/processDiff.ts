@@ -54,6 +54,8 @@ export function diffProcesses(a: Flowsheet, b: Flowsheet): Difference[] {
 
   add("process", "", "thermo", a.thermo.package, b.thermo.package);
   add("process", "", "henry", a.thermo.henry_components?.length ? [...a.thermo.henry_components].sort() : undefined, b.thermo.henry_components?.length ? [...b.thermo.henry_components].sort() : undefined);
+  add("process", "", "enthalpy_method", a.thermo.enthalpy, b.thermo.enthalpy);
+  add("process", "", "k_values", a.thermo.k_values?.length ? JSON.stringify(a.thermo.k_values) : undefined, b.thermo.k_values?.length ? JSON.stringify(b.thermo.k_values) : undefined);
   const parameters = (d: Flowsheet) => new Map((d.thermo.binary_parameters ?? []).map((p) => [JSON.stringify([p.i, p.j, p.name]), p.value]));
   const [pa, pb] = [parameters(a), parameters(b)];
   for (const key of new Set([...pa.keys(), ...pb.keys()])) {

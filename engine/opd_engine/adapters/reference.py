@@ -86,6 +86,7 @@ from thermo import (
     GibbsExcessLiquid,
     IdealGas,
     PRMIX,
+    RKMIX,
     SRKMIX,
     IdealSolution,
     Wilson,
@@ -98,7 +99,7 @@ from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, group_models, prsv_mix, saft, translated_pr
+from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, group_models, k_models, prsv_mix, saft, translated_pr
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash
@@ -135,7 +136,7 @@ _CONTACT_COLUMNS = {
     "liquid_liquid_extractor": (("light_liquid_in", "heavy_liquid_in"), ("light_liquid", "heavy_liquid")),
 }
 UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS)
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | saft.HELMHOLTZ_PACKAGES | _GROUP_ACTIVITY_PACKAGES | classic_activity.PACKAGES
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97", "KVALUE", "GRAYSON"}) | saft.HELMHOLTZ_PACKAGES | _GROUP_ACTIVITY_PACKAGES | classic_activity.PACKAGES
 
 # Equations of state for both phases, with one k_ij per pair.
 EOS_PACKAGES = frozenset({"PR", "PRSV", "TCPR", "SRK"}) | saft.HELMHOLTZ_PACKAGES
@@ -254,6 +255,8 @@ class _Thermo:
         self.cas = [c.cas for c in fs.components]
         self.package = fs.thermo.package
         self.issues: list[Issue] = []
+        self._searched = False  # see below
+        self.k_curves: list[k_models.KCurve | None] = []
         self._last_T = 300.0  # of the last P–H flash, see _flash_energy
         self._boiling: dict[float, tuple[float, tuple[float, float], tuple[float, float]] | None] = {}  # see _flash_pure
         self.in_loop = False  # set while a recycle loop iterates (see ReferenceAdapter._converge)
@@ -271,7 +274,9 @@ class _Thermo:
             self.flasher = SteamFlasher()
             return
 
-        if self.package == "IDEAL":
+        if self.package in ("KVALUE", "GRAYSON"):
+            gas, liquid = self._k_phases(fs)
+        elif self.package == "IDEAL":
             # Raoult's law: ideal gas + ideal liquid with pure-component vapour pressures.
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = GibbsExcessLiquid(
@@ -337,12 +342,38 @@ class _Thermo:
 
         if self.package in ("NRTL", "WILSON", "UNIQUAC", *classic_activity.BINARY):
             self._report_estimates(fs)
+        if self.package not in ("KVALUE", "GRAYSON") and fs.thermo.enthalpy not in (None, self.package):
+            gas, liquid = self._split(fs.thermo.enthalpy, k_models.of_phase(gas), k_models.of_phase(liquid),
+                                      self.package in EOS_PACKAGES)
+        # These need the searches of `_flash_energy`: `thermo` solves P–H only for phases of its own.
+        self._searched = self.package in saft.HELMHOLTZ_PACKAGES or isinstance(liquid, k_models.SplitPhase)
         if n == 1:
             self.flasher = FlashPureVLS(self.constants, self.props, gas=gas,
                                         liquids=[liquid], solids=[])
         else:
-            flasher = BubbleDewFlash if self.package in saft.HELMHOLTZ_PACKAGES else FlashVL
+            flasher = BubbleDewFlash if self._searched else FlashVL
             self.flasher = flasher(self.constants, self.props, liquid=liquid, gas=gas)
+
+    def _split(self, package: str, gas: Any, liquid: Any, one_equation: bool = False) -> tuple[Any, Any]:
+        """Phases with the fugacities `gas` and `liquid` and the enthalpy, entropy and volume of `package`."""
+        flasher = _Thermo(self._fs.model_copy(update={"thermo": self._fs.thermo.model_copy(update={
+            "package": package, "enthalpy": None, "k_values": [], "binary_parameters": [], "henry_components": []})})).flasher
+        parts = flasher.gas, flasher.liquids[0] if len(self.ids) == 1 else flasher.liquid
+        return tuple(k_models.SplitPhase(logs, part, self.props.HeatCapacityGases, liquid=k == 1, one_equation=one_equation)
+                     for k, (logs, part) in enumerate(zip((gas, liquid), parts)))
+
+    def _k_phases(self, fs: Flowsheet) -> tuple[Any, Any]:
+        """K-values of the user, or Grayson–Streed with the gas of Redlich and Kwong."""
+        n = len(self.ids)
+        if self.package == "GRAYSON":
+            logs = k_models.grayson_streed(self.constants, k_models.solubility(self.constants, self.props))
+            vapor = CEOSGas(RKMIX, dict(Tcs=self.constants.Tcs, Pcs=self.constants.Pcs, omegas=self.constants.omegas),
+                            HeatCapacityGases=self.props.HeatCapacityGases)
+            return self._split(fs.thermo.enthalpy or "SRK", k_models.of_phase(vapor), logs)
+        given = {row.component: k_models.KCurve(row) for row in fs.thermo.k_values}
+        self.k_curves = [given.get(cid) for cid in self.ids]
+        return self._split(fs.thermo.enthalpy or "IDEAL", lambda T, P, zs: [0.0] * n,
+                           k_models.given_k(self.k_curves, self.props.VaporPressures))
 
     def _report_estimates(self, fs: Flowsheet) -> None:
         """One note that names the pairs whose activity-model parameters are estimates."""
@@ -543,7 +574,7 @@ class _Thermo:
                 zs = [max(z, 1e-12) for z in zs]
                 total = sum(zs)
                 zs = [z / total for z in zs]
-        if self.package in saft.HELMHOLTZ_PACKAGES and set(spec) in ({"P", "H"}, {"P", "S"}):
+        if self._searched and set(spec) in ({"P", "H"}, {"P", "S"}):
             name = "H" if "H" in spec else "S"
             return (self._flash_pure if len(zs) == 1 else self._flash_energy)(zs, spec["P"], name, float(spec[name]))
         kwargs = dict(spec) if len(zs) == 1 else dict(spec, zs=zs)
@@ -551,7 +582,7 @@ class _Thermo:
             return self.flasher.flash(**kwargs)
         except Exception:
             if set(spec) == {"P", "VF"} and 0 < spec["VF"] < 1 and len(zs) > 1:
-                if self.package in saft.HELMHOLTZ_PACKAGES:
+                if self._searched:
                     return self._flash_energy(zs, spec["P"], "VF", spec["VF"])
                 return self._flash_PVF_bisect(zs, spec["P"], spec["VF"])
             if set(spec) == {"P", "VF"} and spec["VF"] in (0.0, 1.0) and len(zs) > 1:
@@ -1116,9 +1147,17 @@ class ReferenceAdapter:
         petroleum = any(c.petroleum is not None for c in fs.components)
         if petroleum and fs.thermo.package not in {"PR", "SRK"}:
             issues.append(_error("petroleum_package", "thermo", None))
-        if fs.thermo.package in saft.CORRESPONDING_STATES and any(c.cas in saft.BONDED for c in fs.components):
-            issues.append(_error("unsupported_thermo", "thermo", None,
-                                 package=fs.thermo.package, engine=self.name))
+        for method in {fs.thermo.package, fs.thermo.enthalpy} & saft.CORRESPONDING_STATES:
+            if any(c.cas in saft.BONDED for c in fs.components):
+                issues.append(_error("unsupported_thermo", "thermo", None, package=method, engine=self.name))
+        if fs.thermo.package == "KVALUE":
+            ids = [c.id for c in fs.components]
+            unknown = sorted({row.component for row in fs.thermo.k_values} - set(ids))
+            if unknown:
+                issues.append(_error("unknown_component", "thermo", None, target="K", components=", ".join(unknown)))
+            plain = [cid for cid in ids if cid not in {row.component for row in fs.thermo.k_values}]
+            if plain:
+                issues.append(_issue(Severity.INFO, "k_value_missing", "thermo", None, components=", ".join(plain)))
         steam = fs.thermo.package == "IAPWS97"
         if steam and [c.cas for c in fs.components] != ["7732-18-5"]:
             issues.append(_error("unknown_component_data", "component", None,
@@ -1286,6 +1325,11 @@ class ReferenceAdapter:
                     del traces[uid]
                 else:
                     traces[uid] = built
+        for cid, curve in zip(th.ids, th.k_curves):
+            outside = [sid for sid, st in states.items() if curve and st.zs and st.F > _ZERO_FLOW and not curve.covers(st.T)]
+            if outside:
+                issues.append(_issue(Severity.WARNING, "k_value_range", "thermo", None, component=cid, streams=", ".join(outside[:5]),
+                                     min=round(curve.T_min, 2), max=round(curve.T_max, 2) if math.isfinite(curve.T_max) else "∞"))
         try:
             balance = flowsheet_balance(fs, th, states, unit_results, solids)
             if solids:

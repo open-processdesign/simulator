@@ -5,7 +5,7 @@ import { insertBlock } from "@/subflowsheets/blocks";
 import { pruneSubs, putInSheet, type Subflowsheet } from "@/subflowsheets/model";
 import { prunePid, type PidRecord } from "@/pid/model";
 import { pasteUnits, type Clip } from "./clipboard";
-import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type SolidFlow, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
+import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type SolidFlow, type StreamState, type KValue, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
 import { retag } from "./tags";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
@@ -24,6 +24,8 @@ export type FlowsheetAction =
   | { type: "set_package"; package: ThermoPackage; henry?: string[] }
   /** Dissolved gases that follow Henry's law. */
   | { type: "set_henry"; components: string[] }
+  | { type: "set_enthalpy"; package: ThermoPackage | undefined }
+  | { type: "set_k_values"; rows: KValue[] }
   | { type: "set_kij"; i: string; j: string; value: number }
   | { type: "clear_kij"; i: string; j: string }
   /** A user binary parameter. `directional` (e.g. NRTL b_ij) keeps i→j distinct from j→i. */
@@ -152,6 +154,7 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
           ...doc.thermo,
           binary_parameters: (doc.thermo.binary_parameters ?? []).filter((p) => p.i !== id && p.j !== id),
           ...(doc.thermo.henry_components ? { henry_components: doc.thermo.henry_components.filter((c) => c !== id) } : {}),
+          ...(doc.thermo.k_values ? { k_values: doc.thermo.k_values.filter((row) => row.component !== id) } : {}),
         },
         // Compositions that mention the component lose that entry; the engine then reports
         // fractions that no longer add up to 1 on the affected stream.
@@ -162,6 +165,12 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
         }),
       };
     }
+    case "set_enthalpy": {
+      const { enthalpy: _, ...thermo } = doc.thermo;
+      return { ...doc, thermo: action.package ? { ...thermo, enthalpy: action.package } : thermo };
+    }
+    case "set_k_values":
+      return { ...doc, thermo: { ...doc.thermo, k_values: action.rows } };
     case "set_package":
       return { ...doc, thermo: { ...doc.thermo, package: action.package, ...(action.henry ? { henry_components: action.henry } : {}) } };
     case "set_henry":

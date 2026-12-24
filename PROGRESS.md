@@ -1935,3 +1935,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T266 · ChatGPT · Condition-specific corrosion data
 - Added corrosion_json with 21 general corrosion class records for three alloys in aerated aqueous sulfuric acid. Six tests passed.
 - Next / blockers: No approval, local attack, mixtures or extrapolation. Confirm service conditions against the original source.
+
+## 2026-12-24 · T311 · ChatGPT · Solubility by solvent and temperature

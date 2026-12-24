@@ -56,6 +56,8 @@ def test_the_loop_closes_and_is_the_same_all_at_once(feed):
     load(known)
     jsonschema.validate(known, SCHEMA)
     closes(known, feed)
+    for entry in (known["results"]["balance"]["overall"], *known["results"]["balance"]["units"].values()):
+        assert abs(entry["mass_error"]["value"]) < 1e-8 and abs(entry["energy_error"]["value"]) < 1e-7
     for unknowns in ("tears", "streams"):
         answer = simultaneous(doc, {"unknowns": unknowns, "method": "newton"})
         assert answer["ok"], answer["issues"]

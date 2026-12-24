@@ -8,9 +8,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from .adapter import Severity, Target
-from .adapters.brine import Salts, solve_unit
-from .simultaneous import _Failed, _issue, _laden, _System
+from .adapters.brine import Salts, _failure, solve_unit
+from .simultaneous import _Failed, _laden, _System
 from .unit_equations import Equations
 
 
@@ -29,7 +28,7 @@ class _Brine(_System):
         try:
             outlets, results = solve_unit(fs.unit(uid), inlets, self.outs.get(uid, {}), fs, self.th)
         except (ValueError, ArithmeticError, KeyError) as exc:
-            raise _Failed(_issue(Severity.ERROR, "calculation_failed", Target("unit", uid), target=uid, detail=str(exc))) from exc
+            raise _Failed(_failure(uid, exc)) from exc
         return {self.outs[uid][port]: state for port, state in outlets.items()}, results
 
     def _open_solids(self, states: dict[str, Any]) -> None:

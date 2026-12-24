@@ -1325,7 +1325,9 @@ class ReferenceAdapter:
         for u in units:
             if u.id in self.own_units:
                 continue
-            if u.type not in UNIT_TYPES:
+            if u.type in {"evaporator", "crystallizer"}:
+                issues.append(_error("brine_method", "unit", u.id, target=u.id))
+            elif u.type not in UNIT_TYPES:
                 issues.append(_error("unsupported_unit", "unit", u.id, target=u.id,
                                      type=u.type, engine=self.name))
             elif petroleum and u.type not in {"feed", "product", "mixer", "splitter", "flash", "heater", "valve"}:

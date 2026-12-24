@@ -15,6 +15,7 @@ Enthalpy (J), zero for liquid water and dissolved ions at infinite dilution at 2
 from __future__ import annotations
 
 import math
+from datetime import datetime, timezone
 from typing import Any
 
 from scipy.optimize import brentq
@@ -22,6 +23,7 @@ from scipy.optimize import brentq
 from ..adapter import Issue, Severity, Target
 from ..data.electrolytes import LALIBERTE
 from ..electrolytes import SUBSTANCES
+from .balance import balance_issues
 from .pitzer import MW_WATER, Solution, equilibrate
 from .recycle import Accelerator, Edge, solve_plan
 
@@ -50,6 +52,14 @@ def number(quantity: Any, unit: str) -> float:
     return quantity.value
 
 
+class BrineError(ValueError):
+    """A reason that the app can say in its own words."""
+
+    def __init__(self, code: str, detail: str, **params: Any) -> None:
+        super().__init__(detail)
+        self.code, self.params = code, params
+
+
 class Salts:
     """Properties of the salt solutions of one flowsheet, with the calls that the solvers use for a fluid (`ids`, `flash`)."""
 
@@ -57,7 +67,7 @@ class Salts:
         self.ids = [c.id for c in fs.components]
         cas = [c.cas for c in fs.components]
         if cas.count(WATER) != 1 or len(cas) < 2 or len(set(cas)) < len(cas) or set(cas) - SALTS.keys() - {WATER}:
-            raise ValueError("Select water with sodium chloride, potassium chloride or both")
+            raise BrineError("brine_components", "Select water with sodium chloride, potassium chloride or both")
         self.water = cas.index(WATER)
         self.salts = [(k, *SALTS[c]) for k, c in enumerate(cas) if c != WATER]
         self.mw = [MW_WATER if c == WATER else SALTS[c][2] for c in cas]
@@ -124,9 +134,9 @@ class Salts:
         if self.in_loop:  # a pass before the loop is full can overshoot what the converged loop keeps to
             T = min(max(T, LOW), HIGH)
         if not (LOW <= T <= HIGH and P > 0):
-            raise ValueError(f"The solution leaves 273.15 to 373.15 K: {T:.2f} K")
+            raise BrineError("brine_range", f"The solution leaves 273.15 to 373.15 K: {T:.2f} K", temperature=round(T - 273.15, 1))
         if not (flows[self.water] > 0 and min(flows) >= 0):
-            raise ValueError("The stream holds no water")
+            raise BrineError("brine_dry", "The stream holds no water")
         liquid, held, found = list(flows), {}, None
         if any(flows[k] > 0 for k, *_ in self.salts):
             found = self.solution(flows, T)
@@ -186,7 +196,7 @@ class Salts:
 
 def _specs(u: Any, src: dict[str, str], dst: dict[str, str]) -> None:
     if u.type not in SPECS or u.options:
-        raise ValueError("This unit or its options are not available with salt solutions")
+        raise BrineError("brine_unit", "This unit is not available with salt solutions")
     needed, allowed = SPECS[u.type]
     given = set(u.specs)
     ports = {"feed": (set(), {"out"}), "product": ({"in"}, set()), "mixer": (set(src), {"out"}), "splitter": ({"in"}, set(dst)),
@@ -199,7 +209,7 @@ def _specs(u: Any, src: dict[str, str], dst: dict[str, str]) -> None:
     if not fits or (u.type == "mixer" and not src):
         raise ValueError("Check brine unit, ports and required specs")
     if "temperature" in given and not LOW <= number(u.specs["temperature"], "K") <= HIGH:
-        raise ValueError("Require 273.15 to 373.15 K")
+        raise BrineError("brine_range", "Require 273.15 to 373.15 K", temperature=round(u.specs["temperature"].value - 273.15, 1))
     if u.type == "evaporator" and not 0 < number(u.specs["water_fraction"], "1") < 1:
         raise ValueError("Water removal must be strictly between zero and one")
     shares = [number(u.specs[name], "1") for name in given if name.startswith("split_") or name in SPECS["filter"][0]]
@@ -214,6 +224,8 @@ def _feed(stream: Any, th: Salts) -> tuple[Any, Solution | None]:
     T, P, F = number(state.temperature, "K"), number(state.pressure, "Pa"), number(state.molar_flow, "mol/s")
     flows = [F * state.mole_fractions.get(cid, 0.0) for cid in th.ids]
     for cid, solid in (state.solids or {}).items():
+        if not solid.mass_flow:
+            continue
         if cid not in th.ids or th.ids.index(cid) == th.water:
             raise ValueError("Only the selected salts can enter as crystals")
         k = th.ids.index(cid)
@@ -254,7 +266,7 @@ def solve_unit(u: Any, inlets: dict[str, Any], outs: dict[str, str], fs: Any, th
             out_states = {}
             for port, (wet, dry) in parts.items():
                 if wet == 0 and dry * sum(held.values()) > 0:
-                    raise ValueError("Crystals leave without any solution; let some liquid go with them")
+                    raise BrineError("brine_dry_cake", "Crystals leave without any solution; let some liquid go with them")
                 out_states[port] = th.laden([n * wet for n in liquid], {k: n * dry for k, n in held.items()}, feed.T, feed.P) if wet > 0 else _empty(feed.T, feed.P)
             return out_states, results
         flows = [math.fsum(n) for n in zip(*(th.flows(s) for s in flowing))]
@@ -296,6 +308,8 @@ def _numbers(out: Any, found: Solution | None) -> dict[str, Any]:
 
 
 def _failure(uid: str | None, exc: Exception) -> Issue:
+    if isinstance(exc, BrineError):
+        return Issue(Severity.ERROR, exc.code, f"issues.{exc.code}", Target("unit", uid) if uid else Target("thermo"), {"target": uid or "PITZER", **exc.params})
     return Issue(Severity.ERROR, "calculation_failed", "issues.calculation_failed", Target("unit", uid) if uid else Target("thermo"),
                  {"target": uid or "PITZER", "detail": str(exc)})
 
@@ -315,6 +329,28 @@ def check(fs: Any, ins: Any, outs: Any, custom: Any) -> list[Issue]:
     except (ValueError, ArithmeticError, KeyError) as exc:
         return [_failure(uid, exc)]
     return []
+
+
+def _balance(fs: Any, th: Salts, states: dict[str, Any], units: dict[str, Any]) -> dict[str, Any]:
+    """Like `balance.flowsheet_balance`; a salt counts with its crystals."""
+
+    def rates(sids: list[str]) -> list[float]:
+        return [math.fsum(n) for n in zip(*(th.flows(states[s]) for s in sids if states[s].F > 0))] or [0.0] * len(th.ids)
+
+    def close(into: list[str], out: list[str], heat: float) -> dict[str, Any]:
+        mass = [math.fsum(f * m for f, m in zip(rates(sids), th.mw)) for sids in (into, out)]
+        energy = [math.fsum(th.heat(states[s]) for s in sids) for sids in (into, out)]
+        scale = max(abs(energy[0]), abs(energy[1]), abs(heat))
+        return {"mass_in": q(mass[0], "kg/s"), "mass_out": q(mass[1], "kg/s"), "mass_error": q((mass[1] - mass[0]) / mass[0] if mass[0] > 0 else 0.0, "1"),
+                "heat": q(heat, "W"), "work": q(0.0, "W"), "enthalpy_in": q(energy[0], "W"), "enthalpy_out": q(energy[1], "W"),
+                "energy_error": q((energy[1] - energy[0] - heat) / scale if scale > 0 else 0.0, "1")}
+
+    kinds = {u.id: u.type for u in fs.units}
+    heats = {uid: units.get(uid, {}).get("duty", {"value": 0.0})["value"] for uid, kind in kinds.items() if kind not in ("feed", "product")}
+    feeds, products = [s.id for s in fs.streams if kinds[s.from_.unit] == "feed"], [s.id for s in fs.streams if kinds[s.to.unit] == "product"]
+    return {"overall": close(feeds, products, math.fsum(heats.values())),
+            "components": {cid: {"in": q(a, "mol/s"), "out": q(b, "mol/s"), "generated": q(0.0, "mol/s"), "error": q(b - a, "mol/s")} for cid, a, b in zip(th.ids, rates(feeds), rates(products))},
+            "units": {uid: close([s.id for s in fs.streams if s.to.unit == uid], [s.id for s in fs.streams if s.from_.unit == uid], heat) for uid, heat in heats.items()}}
 
 
 def calculate(fs: Any, ins: Any, outs: Any) -> tuple[dict[str, Any], list[Issue]]:
@@ -374,7 +410,8 @@ def calculate(fs: Any, ins: Any, outs: Any) -> tuple[dict[str, Any], list[Issue]
             else:
                 return {}, [Issue(Severity.ERROR, "recycle_not_converged", "issues.recycle_not_converged", Target("stream", block.tears[0]),
                                   {"target": block.tears[0], "streams": block.tears, "iterations": _PASSES, "residual": float(f"{residual:.3g}")})]
-        return {"converged": True, "engine": "reference", "units": {k: v for k, v in units.items() if v},
-                "streams": {sid: th.properties(state) for sid, state in states.items()}}, issues
+        balance = _balance(fs, th, states, units)
+        return {"converged": True, "engine": "reference", "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"), "balance": balance, "units": {k: v for k, v in units.items() if v},
+                "streams": {sid: th.properties(state) for sid, state in states.items()}}, issues + balance_issues(balance)
     except (ValueError, ArithmeticError, KeyError) as exc:
         return {}, [_failure(uid, exc)]

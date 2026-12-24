@@ -41,6 +41,7 @@ const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
   { id: "UNIFAC", available: true },
   { id: "UNIFAC_DORTMUND", available: true },
   { id: "IAPWS97", available: true },
+  { id: "PITZER", available: true },
 ];
 
 const SOURCE_STYLE: Record<string, string> = {

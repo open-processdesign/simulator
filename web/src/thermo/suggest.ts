@@ -5,6 +5,7 @@
  * nonpolar → cubic equation of state; polar liquids → activity model (NRTL);
  * water with light gases → NRTL with Henry's law for the gases (the engine has constants for these
  * gases in water only); other polar liquids with light gases → equation of state.
+ * water with sodium or potassium chloride → Pitzer's model.
  * It only suggests: the user's choice is never changed here.
  */
 import type { Component, Flowsheet, ThermoPackage } from "@/opd/types";
@@ -17,6 +18,9 @@ export const ACTIVITY_P_LIMIT = 10e5;
 
 const LIGHT_GASES = new Set(["H2", "N2", "O2", "CO", "CO2", "Ar", "He", "Ne", "H2S", "CH4", "C2H6", "C2H4"]);
 const METALS = new Set(["Li", "Na", "K", "Rb", "Cs", "Mg", "Ca", "Sr", "Ba", "Al", "Fe", "Cu", "Zn", "Ni", "Co", "Mn", "Cr", "Ag", "Pb"]);
+
+/** Components of the method for salt solutions: water, sodium chloride, potassium chloride. */
+const SALT_SOLUTION = new Set(["7732-18-5", "7647-14-5", "7447-40-7"]);
 
 /** Element counts of a formula such as "C2H6O" (no brackets in the component index). */
 export function elements(formula: string): Record<string, number> {
@@ -51,7 +55,7 @@ export function maxPressure(doc: Flowsheet): number | undefined {
   return ps.length ? Math.max(...ps) : undefined;
 }
 
-export type Reason = "nonpolar" | "polar_liquid" | "polar_gases" | "henry_gases" | "petroleum";
+export type Reason = "nonpolar" | "polar_liquid" | "polar_gases" | "henry_gases" | "petroleum" | "salts";
 export type Warning = "electrolyte" | "high_pressure_activity" | "polar_eos" | "water_hydrocarbon" | "unknown";
 
 export interface Suggestion {
@@ -75,6 +79,9 @@ export function suggestPackage(components: Component[], pressure?: number): Sugg
       continue;
     }
     (families[f] ??= []).push(c.name);
+  }
+  if (families.electrolyte && families.water && components.every((c) => SALT_SOLUTION.has(c.cas ?? "")) && (families.water.length === 1)) {
+    return { package: "PITZER", reason: "salts", warnings, families };
   }
   if (families.electrolyte) warnings.push("electrolyte");
   const polar = !!families.polar;

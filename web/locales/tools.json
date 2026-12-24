@@ -2081,6 +2081,11 @@
     "electrolyte_fit_temperature": ["The constant holds from {{low}} to {{high}} °C.", "Sabit, {{low}}-{{high}} °C arasında geçerlidir."],
     "electrolyte_fit_loose": ["At least one parameter is not certain even in its sign: the points do not fix it.", "En az bir parametrenin işareti bile kesin değil: noktalar onu belirlemiyor."],
     "electrolyte_fit_correlated": ["Two parameters move together: use them only as a pair.", "İki parametre birlikte değişiyor: onları yalnız birlikte kullanın."],
+    "brine_components": ["The method for salt solutions needs water and sodium chloride, potassium chloride or both, and nothing else.", "Tuz çözeltisi yöntemi su ile sodyum klorür, potasyum klorür ya da ikisini ister; başka bileşen olmaz."],
+    "brine_unit": ["{{target}}: this unit cannot be calculated with salt solutions. Mixer, splitter, heater, filter, brine evaporator and brine crystalliser can.", "{{target}}: bu ünite tuz çözeltileriyle hesaplanmaz. Karıştırıcı, ayırıcı, ısıtıcı, filtre, tuzlu su buharlaştırıcısı ve kristalizatörü hesaplanır."],
+    "brine_range": ["{{target}}: the salt solution would be at {{temperature}} °C; the method covers 0 to 100 °C.", "{{target}}: tuz çözeltisi {{temperature}} °C olurdu; yöntem 0–100 °C arasını kapsar."],
+    "brine_dry": ["{{target}}: no water is left in the stream.", "{{target}}: akımda su kalmıyor."],
+    "brine_dry_cake": ["{{target}}: crystals cannot leave without any solution. Let some liquid go with them.", "{{target}}: kristaller hiç çözelti olmadan ayrılamaz. Onlarla birlikte biraz sıvı çıksın."],
     "nrtl_range": ["The electrolyte NRTL parameters were fitted up to {{value}} mol/kg; this solution is stronger.", "Elektrolit NRTL parametreleri {{value}} mol/kg'a kadar uydurulmuştur; bu çözelti daha derişiktir."]
   },
   "exchanger_types": {
@@ -2361,6 +2366,9 @@
       "undersize_flow": ["Undersize", "Elek altı"],
       "screen_efficiency": ["Undersize that passes", "Geçen elek altı payı"],
       "evaporated_share": ["Share of the solvent evaporated", "Buharlaşan çözücü payı"],
+      "water_fraction": ["Share of the water evaporated", "Buharlaşan su payı"],
+      "water_activity": ["Water activity", "Su aktifliği"],
+      "ionic_strength": ["Ionic strength (mol/kg)", "İyonik şiddet (mol/kg)"],
       "hydrate_ratio": ["Molar mass of the hydrate over the anhydrous salt", "Hidratın molar kütlesi / susuz tuzunki"],
       "growth_rate": ["Growth rate of the crystals", "Kristal büyüme hızı"],
       "crystal_density": ["Density of the crystals", "Kristal yoğunluğu"],
@@ -2482,6 +2490,7 @@
       "regeneration_out": ["regeneration gas out", "yenileme gazı çıkış"]
     },
     "groups": {
+      "water_fraction": ["Water removal", "Suyun alınması"],
       "exchanger_target": ["Target (leaves two outlets open)", "Hedef (iki çıkış açık kalır)"],
       "evaporator_target": ["Size or rate", "Boyutlandır ya da değerlendir"],
       "bed_thermal": ["Temperature (none: adiabatic)", "Sıcaklık (hiçbiri: adyabatik)"],
@@ -2547,6 +2556,8 @@
     "crusher": ["Crusher", "Kırıcı"],
     "ball_mill": ["Ball mill", "Bilyalı değirmen"],
     "screen": ["Screen", "Elek"],
+    "evaporator": ["Brine evaporator", "Tuzlu su buharlaştırıcısı"],
+    "crystallizer": ["Brine crystalliser", "Tuzlu su kristalizatörü"],
     "solution_crystallizer": ["Crystalliser", "Kristalizatör"],
     "rotary_dryer": ["Rotary dryer", "Döner kurutucu"],
     "tunnel_dryer": ["Tunnel dryer", "Tünel kurutucu"],
@@ -2628,6 +2639,12 @@
     },
     "screen": {
       "deck": ["Deck", "Elek tablası"]
+    },
+    "evaporator": {
+      "mixed": ["Heated vessel", "Isıtmalı kap"]
+    },
+    "crystallizer": {
+      "mixed": ["Mixed vessel", "Karışık kap"]
     },
     "solution_crystallizer": {
       "mixed": ["Mixed vessel", "Karışık kap"]
@@ -2712,6 +2729,8 @@
       "crusher": ["The size distribution of the product is assumed: a straight line on logarithmic axes through the 80 % size (empty slope: 0.5).", "Ürünün boyut dağılımı varsayımdır: logaritmik eksenlerde %80 boyutundan geçen bir doğru (eğim boşsa 0,5)."],
       "ball_mill": ["Empty breakage fields take the values of one laboratory mill and mineral (KONA Powder and Particle Journal 34, 2017, CC BY 4.0). For a design, enter your own test.", "Boş kırılma alanları tek bir laboratuvar değirmeni ve mineralinin değerlerini alır (KONA Powder and Particle Journal 34, 2017, CC BY 4.0). Tasarım için kendi denemenizi girin."],
       "screen": ["With opening and wire, the chance to pass comes from geometry alone. Empty carrier: divided like the solids; 50 chances; sharpness 3.", "Açıklık ve telle geçme olasılığı yalnızca geometriden gelir. Akışkan boşsa katı gibi bölünür; 50 fırsat; keskinlik 3."],
+      "evaporator": ["The pressure is only passed on: the boiling point is not checked. The vapour is pure water. Water with sodium chloride, potassium chloride or both, 0 to 100 °C.", "Basınç yalnızca aktarılır, kaynama noktası denetlenmez. Buhar saf sudur. Su ile sodyum klorür, potasyum klorür ya da ikisi, 0–100 °C."],
+      "crystallizer": ["The outlet holds the solution and its crystals; a filter takes them apart. Water with sodium chloride, potassium chloride or both, 0 to 100 °C.", "Çıkış çözeltiyi ve kristalleri birlikte taşır; filtre ayırır. Su ile sodyum klorür, potasyum klorür ya da ikisi, 0–100 °C."],
       "solution_crystallizer": ["The solubility is yours; the example is urea in water. Without a heat of crystallisation no duty is given.", "Çözünürlük sizden gelir; örnek sudaki üredir. Kristalleşme ısısı verilmezse ısı yükü hesaplanmaz."],
       "rotary_dryer": ["The wet solid is a feed of liquid moisture with the dry solid in it. Empty outlet temperature: that of adiabatic saturation. Heating of the solid has no zone of its own.", "Yaş katı, içinde kuru katı bulunan sıvı nem beslemesidir. Çıkış sıcaklığı boşsa adyabatik doyma sıcaklığı alınır. Katının ısınması ayrı bölge değildir."],
       "tunnel_dryer": ["The wet solid is a feed of liquid moisture with the dry solid in it. Critical moisture and coefficient come from a drying test.", "Yaş katı, içinde kuru katı bulunan sıvı nem beslemesidir. Kritik nem ve ısı katsayısı kurutma deneyinden gelir."],
@@ -2912,6 +2931,16 @@
         "define": ["Splits solids by size, from the opening and wire, from a cut size or from a measured table.", "Katıyı boyuta göre ayırır: açıklık ve telden, kesme boyutundan ya da ölçülmüş tablodan."],
         "ranges": [],
         "mistakes": [["Size limits of the feed too coarse to see the cut", "Beslemenin boyut sınıfları kesmeyi göremeyecek kadar geniş"]]
+      },
+      "evaporator": {
+        "define": ["Boils off a share of the water of a salt solution at a given temperature. Only with the method for salt solutions (Pitzer).", "Tuz çözeltisindeki suyun bir kısmını verilen sıcaklıkta buharlaştırır. Yalnızca tuz çözeltisi yöntemiyle (Pitzer) çalışır."],
+        "ranges": [],
+        "mistakes": [["Share of the water confused with the share of the whole feed", "Suyun payını bütün beslemenin payı sanmak"]]
+      },
+      "crystallizer": {
+        "define": ["Brings a salt solution to a temperature; what it cannot hold settles as crystals. Only with the method for salt solutions (Pitzer).", "Tuz çözeltisini bir sıcaklığa getirir; çözünmeyen kısım kristal olur. Yalnızca tuz çözeltisi yöntemiyle (Pitzer) çalışır."],
+        "ranges": [],
+        "mistakes": [["Sodium chloride expected to settle by cooling: it hardly does, evaporate instead", "Sodyum klorürün soğutmayla çökmesini beklemek: pek çökmez, buharlaştırın"]]
       },
       "solution_crystallizer": {
         "define": ["Crystallises a solute by cooling or evaporation. Give the temperature, the solubility and the growth rate.", "Çözüneni soğutarak ya da buharlaştırarak kristallendirir. Sıcaklığı, çözünürlüğü ve büyüme hızını verin."],

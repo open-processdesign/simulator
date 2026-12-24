@@ -241,7 +241,7 @@ def _reactor(unit, feed, out, ids, incoming, outgoing, H_in, H_out, results, sum
 
 
 def _shortcut(feed, products, results, ids, f, d, b, alpha, lk, hk, r_lk, r_hk,
-              P_m, liquid_fraction, theta, factor, X, Y, ratio, dew_h):
+              P_m, liquid_fraction, theta, factor, X, Y, ratio, dew_h, reflux_h):
     dist, bott = products["distillate"], products["bottoms"]
     # The solver permits absent components with undefined relative volatility.
     rows = [(cid, [fi, di, bi]) for cid, fi, di, bi in zip(ids, f, d, b)]
@@ -270,7 +270,7 @@ def _shortcut(feed, products, results, ids, f, d, b, alpha, lk, hk, r_lk, r_hk,
             "molar_flow": q(feed.F, "mol/s"), "enthalpy_in": q(feed.H, "J/mol"),
             "distillate_flow": q(dist.F, "mol/s"), "distillate_enthalpy": q(dist.H, "J/mol"),
             "bottoms_flow": q(bott.F, "mol/s"), "bottoms_enthalpy": q(bott.H, "J/mol"),
-            "dew_enthalpy": q(dew_h, "J/mol"),
+            "dew_enthalpy": q(dew_h, "J/mol"), "reflux_enthalpy": q(reflux_h, "J/mol"),
             **{k: results[k] for k in ("reflux_ratio", "condenser_duty", "reboiler_duty")},
         }),
     ], ["felder"])

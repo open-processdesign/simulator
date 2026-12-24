@@ -23,7 +23,6 @@
     {"x": {"propane": 0.911, "butane": 0.089}, "pressure": 1269, "y": {"propane": 0.963}}
   ],
   "gaps": [
-    {"model": "LKP", "quantity": "pressure", "note": {"en": "Bubble pressure up to 6.44% too high. The vapour pressures of the pure components are already too high in this form of the equation (T1310); a pair parameter would only hide it.", "tr": "Kabarcık basıncı en çok %6,44 yüksek. Denklemin bu biçiminde saf bileşenlerin buhar basınçları zaten yüksek çıkıyor (T1310); ikili parametre bunu yalnızca gizlerdi."}},
     {
       "model": "SRK",
       "quantity": "y",

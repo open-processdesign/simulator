@@ -41,7 +41,7 @@ _ABSOLUTE = {"1", "K", "degC"}
 _CALCULATIONS = {  # does it take a document?
     "evaporator": False, "separation": True, "solids": True, "electrolytes": False, "gerg2008": False, "piping": True,
     "diffusion": True, "solid_liquid": True, "cooling_tower": False, "water_targets": False, "pressure_vessel": False,
-    "costing": True,
+    "costing": True, "packed_bed": False, "fluidised_bed": False,
 }
 
 

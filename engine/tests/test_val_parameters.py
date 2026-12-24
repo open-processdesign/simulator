@@ -321,3 +321,10 @@ def test_uniquac_convention():
         expected.append(combinatorial + residual)
     gammas = _Thermo(document("UNIQUAC", CAS["acetone"], CAS["benzene"], parameters=own)).flasher.liquid.to(T=T, P=1e5, zs=list(x)).gammas()
     assert [math.log(g) for g in gammas] == pytest.approx(expected, abs=2e-4)
+
+
+def test_henrys_constants_in_water_are_mole_fraction_constants():
+    """Sander's H^cp of nitrogen (6.4e-6) and hydrogen (7.8e-6 mol/(m³ Pa)) with 55.345 mol/L of water at 25 °C."""
+    for gas, solubility_constant in (("nitrogen", 6.4e-6), ("hydrogen", 7.8e-6)):
+        a, b, c, d = henry(CAS[gas], CAS["water"]).coefficients
+        assert math.exp(a + b / 298.15 + c * math.log(298.15) + d * 298.15) == pytest.approx(55345 / solubility_constant, rel=0.015)

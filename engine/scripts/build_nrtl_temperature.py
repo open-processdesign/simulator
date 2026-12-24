@@ -29,6 +29,7 @@ from opd_engine.adapters import vle_data
 warnings.filterwarnings("ignore")
 OUT = Path(__file__).resolve().parents[1] / "opd_engine" / "data" / "nrtl_temperature.py"
 HEAT = "Excess molar enthalpy (molar enthalpy of mixing), kJ/mol"
+MAX_HEAT = 0.08  # above it the curve of the heats has a shape NRTL cannot follow, and the fit pays with its equilibria
 SCALE_A = 3.0  # keeps a_ij small where the measurements say little about it
 STARTS = [(0.0, 0.0, 0.0, 0.0), (300.0, 300.0, 0.0, 0.0), (600.0, -100.0, 0.0, 0.0), (-100.0, 600.0, 0.0, 0.0), (900.0, 600.0, 0.0, 0.0),
           (600.0, 600.0, -1.0, -1.0), (-300.0, -300.0, 1.5, 1.5)]
@@ -161,7 +162,7 @@ def useful(r: dict[str, Any]) -> bool:
         return False
     if r["heat"] is not None:
         old = r["heat_old"] if r["heat_old"] is not None else r["heat_two"]
-        return r["heat"] < 0.12 and r["heat"] < 0.6 * old
+        return r["heat"] < MAX_HEAT and r["heat"] < 0.6 * old
     return r["new"][0] < 0.7 * reference[0] and reference[0] - r["new"][0] > 0.003
 
 

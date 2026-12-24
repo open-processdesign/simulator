@@ -2294,7 +2294,7 @@ The session that worked on the night of 23–24 December has stopped. None of it
 
 ## 2026-12-24 · T366 · Claude (property data)
 - found: NRTL with τ = b/T gave heats of mixing that were off by half; methanol and water released no heat but took it up.
-- done: τ = a + b/T for 372 pairs, 186 of them fitted to measured heats of mixing too; a_ij and a_ji are columns of the parameter table (D434).
+- done: τ = a + b/T for 369 pairs, 183 of them fitted to measured heats of mixing too; a_ij and a_ji are columns of the parameter table (D434).
 - open: the fit tool still fits b_ij only.
 - next: T377, T378.
 

@@ -501,17 +501,18 @@ Left out: acetonitrile, toluene and tetrahydrofuran at 50 °C (10.1016/j.jct.201
 
 ### NRTL with τ_ij = a_ij + b_ij/T (T366; `engine/tests/test_nrtl_temperature.py`, `engine/scripts/build_nrtl_temperature.py --check`)
 
-372 pairs. Heats are compared as the deviation divided by the largest measured heat of mixing of the pair.
+369 pairs. Heats are compared as the deviation divided by the largest measured heat of mixing of the pair.
 
 | Compared | a_ij + b_ij/T (median; 90th percentile) | b_ij/T |
 |---|---|---|
 | Bubble pressure, points used in the fit | 0.8 %; 2.1 % | 1.4 %; 4.1 % |
-| Heat of mixing, points used in the fit (186 pairs) | 1.8 %; 4.4 % | 48 %; 87 % |
-| Bubble pressure, articles left out of the fit (235) | 2.1 %; 8.2 % | 2.5 %; 9.9 % |
-| Heat of mixing, articles left out of the fit (45) | 6.5 %; 23 % | 45 %; 79 % |
+| Heat of mixing, points used in the fit (183 pairs) | 1.8 %; 4.3 % | 49 %; 87 % |
+| Bubble pressure, articles left out of the fit (213) | 2.2 %; 8.5 % | 2.8 %; 10.4 % |
+| Heat of mixing, articles left out of the fit (41) | 6.0 %; 18 % | 44 %; 69 % |
 | Methanol and water at 1 atm, DECHEMA data not used in the fit | P within 2 %, y within 0.012 | |
+| Azeotropes at 52 pressures, mean deviation of the composition | 0.012 | 0.015 |
 
-Limits: ethanol with water and methanol with water keep errors of 50 to 250 J/mol in the heat of mixing, because its curve has a shape that NRTL cannot follow. Heats above the measured temperatures (range in the parameter table) are extrapolated.
+Limits: ethanol with water is left out, because its heat of mixing has a shape that NRTL cannot follow; methanol with water keeps errors of 50 to 130 J/mol. Heats above the measured temperatures (range in the parameter table) are extrapolated.
 
 ### UNIFAC against measured equilibria (T365; `engine/tests/test_unifac_gaps.py`, `engine/scripts/check_unifac.py`)
 
@@ -833,7 +834,7 @@ NIST ThermoML archive, up to 1.1 MPa. Deviation of a component or pair: median o
 |---|---|---|---|
 | Liquid viscosity | 103 components | 80 % → 0.8 % | 94 % → 1.8 %; 6 % |
 | Liquid density | 229 | 3.1 % → 0.03 % | 3.5 % → 0.04 %; 0.3 % |
-| Liquid heat capacity | 62 | 4.0 % → 0.1 % | 5.4 % → 0.5 %; 3 % |
+| Liquid heat capacity | 61 | 4.0 % → 0.1 % | 5.4 % → 0.5 %; 3 % |
 | Vapour pressure | 39 | 12 % → 1.0 % | 26 % → 2.0 %; 15 % |
 | Surface tension | 19 | 5.5 % → 0.1 % | 5.7 % → 0.6 %; 9 % |
 | Liquid thermal conductivity | 11 | 9.7 % → 0.2 % | two articles only: 17 % → 8 % |

@@ -54,6 +54,10 @@ ESTIMATES = {"AMBROSE_WALTON_TB", "AMBROSE_WALTON", "LETSOU_STIEL", "MMSNM0", "R
 Row = tuple[float, float, str]
 
 
+#: 2-methylheptane, heat capacity 5 % below that of Osborne and Ginnings (NBS, 1947)
+FAULTY = {("HeatCapacityLiquids", "10.1016/j.jct.2011.08.012")}
+
+
 def collect(folder: str) -> dict[str, dict[str, list[Row]]]:
     """CAS number → property → (T, value in SI units, article), liquids up to 1.1 MPa."""
     out: dict[str, dict[str, list[Row]]] = defaultdict(lambda: defaultdict(list))
@@ -78,7 +82,8 @@ def collect(folder: str) -> dict[str, dict[str, list[Row]]]:
             if name == thermoml.BOILING:
                 T, v, P = v, P * 1e3, 0.0
             if cas and T is not None and v > 0 and P <= 1100:
-                out[cas][attribute].append((T, v * factor, s["doi"]))
+                if (attribute, s["doi"]) not in FAULTY:
+                    out[cas][attribute].append((T, v * factor, s["doi"]))
     return out
 
 

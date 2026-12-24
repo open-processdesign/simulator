@@ -32,6 +32,8 @@ CORRECTED: dict[str, str] = {
 TRANSPORT: dict[str, frozenset[str]] = {
     name: frozenset({"density", "volumetric_flow", "viscosity"})
     for name in ("2026-12-24/cumene-unit-800-validation.opd.json", "2026-12-24/hda-chemcad-validation.opd.json")}
+TRANSPORT |= {f"2026-12-24-2/{name}.opd.json": frozenset({"viscosity"})  # D432: viscosity of liquids and their mixtures from measurements
+              for name in ("dme-unit-200-validation", "ethanol-extractive-distillation", "methanol-water-column-nrtl", "mtbe-liquid-equilibrium")}
 
 #: Smallest size to which a difference is compared: noise around zero is not a changed result.
 FLOOR = {"W": 1.0, "Pa": 1.0, "K": 1.0, "mol/s": 1e-6}

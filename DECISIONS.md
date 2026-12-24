@@ -1057,8 +1057,9 @@ axe-core (MPL-2.0, only a test tool, not part of the site) checks the views, the
 
 **D434 (24 Dec 2026, Claude) — NRTL takes τ_ij = a_ij + b_ij/T where measurements ask for it.** With τ = b/T the boiling points at one pressure fix the heat of mixing as well, and it came out wrong by half; for methanol and water even its sign was wrong.
 
-- 372 pairs of the NIST ThermoML archive have both terms, 186 of them fitted to boiling points and measured heats of mixing together. The other pairs keep b/T.
-- They come before ChemSep, but only where they meet the equilibria better or as well (36 pairs of ChemSep).
+- 369 pairs of the NIST ThermoML archive have both terms, 183 of them fitted to boiling points and measured heats of mixing together. The other pairs keep b/T.
+- They come before ChemSep, but only where they meet the equilibria better or as well (35 pairs of ChemSep).
+- A pair whose heats of mixing are still missed by more than 8 % of the largest one keeps b/T. Ethanol and water is one: the curve of its heats has a shape NRTL cannot follow, and the fit moved the azeotrope towards ethanol under pressure instead of towards water.
 - A document that gives b_ij and no a_ij means b/T: the pair then has a_ij = 0 and takes the value it does not give from the parameters without a_ij. Saved files with typed values keep their results; the fit tool also gives b/T.
 - Wilson and UNIQUAC stay as they are.
 - Case 200 of the DME unit now differs from its reference by 1.4 K and 0.8 K in two streams of methanol and water. Measurements at 1 atm support the new value for the cooler one; no open measurement was found at 140 °C.
@@ -1072,7 +1073,7 @@ axe-core (MPL-2.0, only a test tool, not part of the site) checks the views, the
 
 **D436 (24 Dec 2026, Claude) — Measured diffusion coefficients and solubilities in the data library (T377, T378).** Both come from the NIST ThermoML archive (doi 10.18434/mds2-2422) and are shown with the article.
 
-- Diffusion: points as measured, 100 pairs of gases or liquids, at most 16 points per article. Three articles are left out because their values are off by powers of ten or lie outside what a real mixture does (neon–argon, argon–xenon, glycerol–acetone).
+- Diffusion: points as measured, 100 pairs of gases or liquids, at most 16 points per article. Articles are left out where their values are off by powers of ten or lie outside what a real mixture does (neon–argon, argon–xenon, glycerol–acetone).
 - Solubility: 427 pairs of a solid and a liquid as ln x = a + b/T + c ln T, used only between the lowest and highest measured temperature. The archive does not name the crystal, so a point counts only where one component is above its melting point and the other below. Pairs whose points deviate by more than 8 % are left out; polymorphs and contradicting articles are the usual reasons.
 - The evaluated regressions of IUPAC for naphthalene stay first.
 

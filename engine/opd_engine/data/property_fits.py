@@ -1162,7 +1162,6 @@ RATIOS: dict[str, dict[str, tuple[tuple[float, ...], tuple[int, ...]]]] = {
         "5131-66-8": ((275.15, 339.15, 0.09537, 0.08641, -0.06159), (168,)),  # 1-butoxy-2-propanol, was ROWLINSON_POLING: 11.7 % → 0.0092 %
         "589-55-9": ((261.3, 379.76, -0.05679, 0.34708, -0.11811), (162, 254,)),  # 4-heptanol, was ROWLINSON_POLING: 11.3 % → 0.72 %
         "589-82-2": ((261.36, 382.85, -0.0573, 0.38036, -0.15818), (162,)),  # 3-heptanol, was ROWLINSON_POLING: 11.4 % → 0.3 %
-        "592-27-8": ((293.15, 313.15, -0.05532), (333,)),  # 2-methylheptane, was ROWLINSON_POLING: 5.53 % → 0.98 %
         "594-20-7": ((260.64, 329.56, 0.02751, -0.04779, 0.01598), (109,)),  # 2,2-dichloropropane, was ROWLINSON_POLING: 1.38 % → 0.11 %
         "60-12-8": ((298.15, 318.15, -0.12983, 0.17813), (784,)),  # 2-phenylethanol, was ROWLINSON_POLING: 11.2 % → 0.024 %
         "616-45-5": ((293.15, 308.15, -0.05498), (401, 934, 943,)),  # 2-pyrrolidinone, was ROWLINSON_POLING: 5.72 % → 0.4 %

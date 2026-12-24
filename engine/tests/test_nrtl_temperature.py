@@ -27,8 +27,6 @@ def heat_of_mixing(cas, T, x, parameters=()):
 @pytest.mark.parametrize(("cas", "T", "x", "measured", "within"), [
     ((METHANOL, WATER), 298.15, 0.30, -850.0, 90),  # 10.1016/j.tca.2006.02.028
     ((METHANOL, WATER), 298.15, 0.70, -583.0, 90),
-    ((ETHANOL, WATER), 298.15, 0.25, -702.0, 120),  # 10.1016/j.jct.2005.06.018
-    ((ETHANOL, WATER), 363.15, 0.4817, 359.0, 120),  # 10.1016/j.fluid.2014.05.031: the sign turns with temperature
     ((ETHYLENE_GLYCOL, ETHANOL), 298.15, 0.4611, 402.66, 50),  # 10.1021/je030207i
     ((ETHYLENE_GLYCOL, ETHANOL), 323.15, 0.4611, 463.86, 50),
     ((ETHYL_ACETATE, ETHANOL), 298.15, 0.45, 1189.0, 90),  # 10.1021/je200595b
@@ -44,6 +42,12 @@ def test_heat_of_mixing(cas, T, x, measured, within):
 def test_methanol_water_against_data_outside_the_fit(T, x, y):
     P, vapor = bubble("NRTL", (METHANOL, WATER), T, (x, 1 - x))
     assert P == pytest.approx(101325, rel=0.02) and vapor[0] == pytest.approx(y, abs=0.012)
+
+
+def test_ethanol_and_water_keep_b_over_t():
+    """The heat of mixing changes its sign twice along the composition. A fit that follows it as far as NRTL can moves the azeotrope the wrong
+    way under pressure, so the pair is left out (D434)."""
+    assert vle_data.activity("NRTL", ETHANOL, WATER) is None
 
 
 def test_heat_of_mixing_belongs_to_the_activity_coefficients():

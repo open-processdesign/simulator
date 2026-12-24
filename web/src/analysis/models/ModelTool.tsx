@@ -114,8 +114,6 @@ export function ModelTool({ def }: { def: ModelDef }) {
 /** A field says what an empty input means, "Orifice area (empty: that of the letter)"; a result has no use for that. */
 const withoutHint = (text: string) => text.replace(/\s*\((?:empty|boş):[^)]*\)/, "");
 
-const kindOf = (column: { key: string; unit: string }) => (column.key === "orifice_area" ? "orifice_area" : KIND[column.unit] ?? "number");
-
 function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
   const { t, i18n } = useTranslation();
   const label = useLabel(def.tool);
@@ -142,13 +140,8 @@ function Answer({ def, result }: { def: ModelDef; result: AnalysisResult }) {
       })}
       {Object.entries(result.tables ?? {}).map(([name, table]) => (
         <Card key={name} title={label(name)}>
-<<<<<<< HEAD
-          <Grid headers={table.columns.map((c) => c.label ?? axis(c.key, kindOf(c)))}
-            rows={table.rows.map((row, k) => ({ key: String(k), cells: row.map((v, j) => (typeof v === "string" ? table.columns[j].unit === "name" ? v : t([`analysis.${def.tool}.${v}`, `quantities.${v}`], { defaultValue: v }) : v === null ? "–" : table.columns[j].unit === "free" ? free(v, i18n.resolvedLanguage) : show(kindOf(table.columns[j]), v))) }))} />
-=======
           <Grid headers={table.columns.map((c) => c.label ?? axis(c.key, columnOf(c)[0]))}
             rows={table.rows.map((row, k) => ({ key: String(k), cells: row.map((v, j) => (typeof v === "string" ? table.columns[j].unit === "name" ? v : t([`analysis.${def.tool}.${v}`, `quantities.${v}`], { defaultValue: v }) : v === null ? "–" : table.columns[j].unit === "free" ? free(v, i18n.resolvedLanguage) : show(columnOf(table.columns[j])[0], v, columnOf(table.columns[j])[1]))) }))} />
->>>>>>> origin/main
         </Card>
       ))}
       <p className="text-xs text-subtle">{t(`analysis.${def.tool}.note`)}</p>

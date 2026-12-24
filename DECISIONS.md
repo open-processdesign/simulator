@@ -1082,6 +1082,12 @@ Two streams with different size tables were mixed as step curves: a class counte
 
 A mixer whose solids and liquid already have one temperature could fail with "f(a) and f(b) must have different signs", because both ends of the search were zero but for rounding. The end with the smaller error is now taken; the check of the energy balance behind it is unchanged.
 
+## D681 — Heats of salt solutions from the same model as their solubility (Claude, Duet; T346, T348 to T350)
+
+- The heat of crystallisation, dilution and reaction is the temperature derivative of the Gibbs energy of the Pitzer model, not a table of heats. Heat and solubility then belong to one Gibbs energy; the price is a heat of solution of KCl 6 % above the measured one.
+- Electrolyte NRTL keeps the published numbers of Chen and Evans for NaCl and KCl and gets our own fits to Hamer and Wu for 15 more. Tables with fitted parameters of others could not be opened; a fit to open measurements can be repeated with the tool.
+- The brine unit of the flowsheet stays as it is: its duties are T347. It can take `calc/electrolyte_flash.py`.
+
 ## D680 — Gas treating with the published engineering models (Claude, Duet; T352 to T354, T356, T357)
 
 - Amines use Kent and Eisenberg's model, sour water the SWEQ model of the EPA. Both take apparent equilibrium constants instead of activity coefficients. Newer models (electrolyte NRTL, Pitzer) are better, but need tables of parameters that could not be opened; the answers say how far the simple ones are off.

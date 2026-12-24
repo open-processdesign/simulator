@@ -83,6 +83,8 @@ export const TOOLS = [
   "sour_water",
   "glycol_drying",
   "solid_flash",
+  "electrolyte_fit",
+  "electrolyte_flash",
 ] as const;
 export type ToolName = (typeof TOOLS)[number];
 const isTool = (name: string): name is ToolName => (TOOLS as readonly string[]).includes(name);

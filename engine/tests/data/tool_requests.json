@@ -197,6 +197,110 @@
   ]
  },
  {
+  "tool": "electrolyte_flash",
+  "from": null,
+  "requests": [
+   {
+    "water_flow": 1,
+    "feed_temperature": 298.15,
+    "substances": [
+     {
+      "formula": "NaCl",
+      "molality": 4
+     }
+    ],
+    "pressure": 101325,
+    "given": "evaporated",
+    "evaporated": 0.6
+   }
+  ],
+  "values": [
+   "end_temperature",
+   "heat",
+   "vapour_flow",
+   "liquid_flow",
+   "crystal_flow",
+   "evaporated",
+   "boiling_rise",
+   "steam_equivalent",
+   "ph",
+   "water_activity",
+   "vapour_pressure",
+   "ionic_strength"
+  ],
+  "sides": [],
+  "columns": []
+ },
+ {
+  "tool": "electrolyte_fit",
+  "from": null,
+  "requests": [
+   {
+    "kind": "nrtl",
+    "formula": "NaCl",
+    "temperature": 298.15,
+    "measurements": [
+     {
+      "molality": 0.1,
+      "osmotic_coefficient": 0.933,
+      "activity_coefficient": 0.779
+     },
+     {
+      "molality": 0.5,
+      "osmotic_coefficient": 0.921,
+      "activity_coefficient": 0.681
+     },
+     {
+      "molality": 1,
+      "osmotic_coefficient": 0.936,
+      "activity_coefficient": 0.657
+     },
+     {
+      "molality": 2,
+      "osmotic_coefficient": 0.984,
+      "activity_coefficient": 0.668
+     },
+     {
+      "molality": 3,
+      "osmotic_coefficient": 1.045,
+      "activity_coefficient": 0.714
+     },
+     {
+      "molality": 4,
+      "osmotic_coefficient": 1.116,
+      "activity_coefficient": 0.783
+     },
+     {
+      "molality": 5,
+      "osmotic_coefficient": 1.191,
+      "activity_coefficient": 0.874
+     },
+     {
+      "molality": 6,
+      "osmotic_coefficient": 1.27,
+      "activity_coefficient": 0.986
+     }
+    ]
+   }
+  ],
+  "values": [
+   "points",
+   "largest_molality",
+   "error_osmotic",
+   "error_activity",
+   "error_ln_k",
+   "pka_25"
+  ],
+  "sides": [],
+  "columns": [
+   "molality",
+   "osmotic_line",
+   "activity_line",
+   "temperature",
+   "pka_line"
+  ]
+ },
+ {
   "tool": "double_pipe",
   "from": {
    "units": [

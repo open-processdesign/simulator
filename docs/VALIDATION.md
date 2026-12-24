@@ -993,6 +993,31 @@ Limits and what is not checked:
 - **TEG with little water:** the two series of boiling points contradict each other by more than 10 K below 0.45 mole fraction of water; our equation lies between them. No measured water content of dried gas was compared. The gas counts as methane, and water in methane from GERG-2008 was not compared with measurements here.
 - Dew points of charts hold for low pressure. At 41 bar the calculated ones are 1.5 to 2.7 K below them, because the fugacity of water in the gas changes with temperature.
 - **Dry ice from liquid methane** was not compared: the published solubilities were only found as figures or behind a supplement.
+## Electrolyte parameters, evaporation with heat and speciation (T346, T348 to T350)
+
+Tests: `engine/tests/test_electrolyte_fit.py`, `test_electrolyte_flash.py`, `test_speciation.py`; two cases in the Validation Center.
+
+| Check | Reference | Result |
+|---|---|---|
+| Electrolyte NRTL of 17 salts, acids and bases at 25 °C, up to 6 mol/kg | Hamer and Wu (1972) | φ within 9 %, γ± within 17 %; the worst are HBr, LiBr and HCl at 5 to 6 mol/kg. A fit, so not independent |
+| Five of the new salts at 1 and 2 mol/kg | our Pitzer model, another fit | within 6 % |
+| The fit of NaCl and KCl | the published values of Chen and Evans (1986) | τ within 0.08 |
+| Pitzer parameters of NaCl from the same table | Pitzer and Mayorga (1973): 0.0765, 0.2664, 0.00127 | within 0.006 |
+| 95 % intervals | 300 sets of made-up points with known scatter | hold the true value in 90 to 99 % |
+| Boiling saturated NaCl at 0.982 and 0.990 bar | Rard (2005): 107.4 to 107.9 °C, uncertainty 0.5 °C | 107.7 and 107.9 °C |
+| Vapour pressure over 0.5 and 1 mol/kg NaCl, 100 °C | Haas (1976) | within 0.2 % |
+| Heat of solution at infinite dilution, 25 °C, from the change of the solubility constants | NaCl 3.85 kJ/mol (Archer 1992), KCl 17.2 kJ/mol (Parker 1965) | 3.74 and 18.3 kJ/mol |
+| pH of the carbonate standard, 0 to 50 °C, 11 temperatures | OIML R 54, NIST SRM 191d | 0.01 to 0.02 low |
+| pH of lime water saturated at 25 °C, 0 to 60 °C, 13 temperatures | OIML R 54 | 0.02 to 0.055 high |
+| Charge, elements and mass action of 25 random mixtures; masses and heat of evaporation | evaluated again outside the solver | rounding |
+
+Limits and what is not checked:
+
+- **Electrolyte NRTL at 25 °C only**, and its mixtures are not fitted. Beyond the molality of the fit it warns.
+- **Heats** of dilution at other temperatures and heats of evaporation were not compared with calorimetry. The heat capacity is Laliberté's correlation; without data for a substance or above its range the heat is left out.
+- **KNO₃ and other salts whose Pitzer data hold only at 25 °C** boil wrongly when saturated: the model finds no boiling point for 20 mol/kg KNO₃, where Rard measured about 115 °C for the saturated solution.
+- Only water evaporates; HCl, NH₃ and CO₂ stay in the liquid, with a warning.
+
 ## Process control campaign (T850 to T863; `engine/tests/test_val_control.py`, `test_control.py`, `test_dynamics.py`)
 
 All 126 planned cases are linked to tests. The reference is never the engine's own step scheme.

@@ -42,6 +42,8 @@ TOOLS: dict[str, str] = {  # name: "module:function"
     "sour_water": "acid_gas:sour_water",
     "glycol_drying": "glycol:glycol_drying",
     "solid_flash": "solid_flash:solid_flash",
+    "electrolyte_fit": "electrolyte_fit:electrolyte_fit",
+    "electrolyte_flash": "electrolyte_flash:electrolyte_flash",
 }
 
 

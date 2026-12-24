@@ -528,12 +528,12 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T346 | Extend electrolyte NRTL beyond the current limited NaCl/KCl conditions with sourced parameters and tests. | T197, T324 | todo (extend; audit existing implementation) |
+| T346 | Extend electrolyte NRTL beyond the current limited NaCl/KCl conditions with sourced parameters and tests. | T197, T324 | done (17 uni-univalent electrolytes at 25 °C, own fit to Hamer and Wu for 15 of them, warning beyond the fitted molality; other temperatures and fitted mixtures: T1283; Claude, Duet) |
 | T347 | Integrate Pitzer evaporation/crystallisation and remaining duties, mixed salts and recycle support in the existing task. | T187B; PR #274 | linked (existing task; do not duplicate) |
-| T348 | Extend multicomponent ionic speciation, electroneutrality and activity-based equilibrium with independent benchmarks. | T187, T197 | todo (extend; audit existing implementation) |
-| T349 | Fit electrolyte interaction and reaction equilibrium parameters to measured data with uncertainty. | T150, T197 | todo |
-| T350 | Couple electrolyte VLE with vapor/liquid material and energy balances. | T187B | todo (extend; audit existing implementation) |
-| T351 | Couple electrolyte solid precipitation and solution equilibria to streams and duties. | T187B, T194 | todo (extend; audit existing implementation) |
+| T348 | Extend multicomponent ionic speciation, electroneutrality and activity-based equilibrium with independent benchmarks. | T187, T197 | done (audited: 8 reactions with Pitzer activities exist since T187; now checked against two pH standards over temperature, and charge, elements and mass action of random mixtures; Claude, Duet) |
+| T349 | Fit electrolyte interaction and reaction equilibrium parameters to measured data with uncertainty. | T150, T197 | done (`calc/electrolyte_fit.py`: electrolyte NRTL, Pitzer, constant of an amine, with 95 % intervals; Claude, Duet) |
+| T350 | Couple electrolyte VLE with vapor/liquid material and energy balances. | T187B | done (`calc/electrolyte_flash.py`: boiling to a temperature, share or heat with balances and crystals; an analysis tool, only water evaporates; Claude, Duet) |
+| T351 | Couple electrolyte solid precipitation and solution equilibria to streams and duties. | T187B, T194 | todo (the crystals and their heat are calculated in `calc/electrolyte_flash.py`; the brine unit of the flowsheet has to take that heat, together with T347) |
 | T352 | Model amine gas sweetening (MEA, DEA, MDEA) with sourced speciation and equilibrium data. | T197 | done (Analysis tool "Amine gas sweetening": Kent and Eisenberg for MEA and DEA, MDEA fitted to five measurements; an equilibrium absorber; Claude, Duet) |
 | T353 | Model sour-water equilibria with dissolved ammonia and acid gases. | T197 | done (Analysis tool "Sour water": the SWEQ model of EPA-600/2-80-067, 20 to 140 °C, with caustic; Claude, Duet) |
 | T354 | Model TEG gas dehydration with validated water/glycol equilibria. | T188 | done (Analysis tool "Gas drying with glycol (TEG)": absorber stages, dew and frost point, reboiler; Claude, Duet) |
@@ -541,7 +541,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T356 | Calculate solid CO2 equilibrium with independent phase-boundary data. | T194 | done (in "Freezing out: dry ice and other solids"; 17 measured frost points within 1.2 K; no SLE data with liquid methane were found with numbers; Claude, Duet) |
 | T357 | Implement coupled vapor-liquid-solid flash with material and energy closure. | T159B2, T194 | done (`calc/solid_flash.py`: gas, liquid and several pure solids at a temperature or for a heat, from a solved stream; an analysis tool, not a unit of the flowsheet: T1280; Claude, Duet) |
 | T358 | Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data. | T112, T159B2, T194 | todo |
-| T359 | Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T187B, T197 | todo (extend; audit existing implementation) |
+| T359 | Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T187B, T197 | todo (waits for T347, which extends the same unit; speciation and heat are ready in `calc/electrolyte_flash.py`) |
 
 ### Physical properties and data (P0)
 
@@ -918,11 +918,11 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T650 | Existing/in-flight calculation test: Fixed-bed adsorption breakthrough curve and time | T159C | VAL-PH-0232–VAL-PH-0242 (11) | todo (audit existing fixtures first) |
 | T651 | Existing/in-flight calculation test: Component recovery splitter with recovery bounds | T145A | VAL-PH-0243–VAL-PH-0253 (11) | todo (audit existing fixtures first) |
 | T652 | Existing/in-flight calculation test: Countercurrent liquid-liquid extraction stages | T116C | VAL-PH-0254–VAL-PH-0264 (11) | todo (audit existing fixtures first) |
-| T653 | Parity verification/coverage: Extend electrolyte NRTL beyond the current limited NaCl/KCl conditions with sourced parameters and tests. | T346 | VAL-PH-0265–VAL-PH-0275 (11) | todo (after/with source calculation; audit first) |
+| T653 | Parity verification/coverage: Extend electrolyte NRTL beyond the current limited NaCl/KCl conditions with sourced parameters and tests. | T346 | VAL-PH-0265–VAL-PH-0275 (11) | done (`test_electrolyte_fit.py`, `test_electrolyte_nrtl.py`; sources and limits in `docs/VALIDATION.md`) |
 | T654 | Parity verification/coverage: Integrate Pitzer evaporation/crystallisation and remaining duties, mixed salts and recycle support in the existing task. | T347 | VAL-PH-0276–VAL-PH-0286 (11) | todo (after/with source calculation; audit first) |
-| T655 | Parity verification/coverage: Extend multicomponent ionic speciation, electroneutrality and activity-based equilibrium with independent benchmarks. | T348 | VAL-PH-0287–VAL-PH-0297 (11) | todo (after/with source calculation; audit first) |
-| T656 | Parity verification/coverage: Fit electrolyte interaction and reaction equilibrium parameters to measured data with uncertainty. | T349 | VAL-PH-0298–VAL-PH-0308 (11) | todo (after/with source calculation; audit first) |
-| T657 | Parity verification/coverage: Couple electrolyte VLE with vapor/liquid material and energy balances. | T350 | VAL-PH-0309–VAL-PH-0319 (11) | todo (after/with source calculation; audit first) |
+| T655 | Parity verification/coverage: Extend multicomponent ionic speciation, electroneutrality and activity-based equilibrium with independent benchmarks. | T348 | VAL-PH-0287–VAL-PH-0297 (11) | done (`test_speciation.py`, `test_electrolytes.py`; sources and limits in `docs/VALIDATION.md`) |
+| T656 | Parity verification/coverage: Fit electrolyte interaction and reaction equilibrium parameters to measured data with uncertainty. | T349 | VAL-PH-0298–VAL-PH-0308 (11) | done (`test_electrolyte_fit.py`; sources and limits in `docs/VALIDATION.md`) |
+| T657 | Parity verification/coverage: Couple electrolyte VLE with vapor/liquid material and energy balances. | T350 | VAL-PH-0309–VAL-PH-0319 (11) | done (`test_electrolyte_flash.py`; sources and limits in `docs/VALIDATION.md`) |
 | T658 | Parity verification/coverage: Couple electrolyte solid precipitation and solution equilibria to streams and duties. | T351 | VAL-PH-0320–VAL-PH-0330 (11) | todo (after/with source calculation; audit first) |
 | T659 | Parity verification/coverage: Model amine gas sweetening (MEA, DEA, MDEA) with sourced speciation and equilibrium data. | T352 | VAL-PH-0331–VAL-PH-0340 (10) | done (`test_acid_gas.py`; sources and limits in `docs/VALIDATION.md`) |
 | T660 | Parity verification/coverage: Model sour-water equilibria with dissolved ammonia and acid gases. | T353 | VAL-PH-0341–VAL-PH-0350 (10) | done (`test_acid_gas.py`; sources and limits in `docs/VALIDATION.md`) |
@@ -1365,4 +1365,5 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1280 | Freezing on the flowsheet: exchangers, valves and separators that warn or split off dry ice and other solids with `calc/solid_flash.py`. | T357 | todo |
 | T1281 | Amine absorber and regenerator on the flowsheet with Kent and Eisenberg's equilibria; needs components for the amines in a gas–liquid column. | T352 | todo |
 | T1282 | Measured H₂S over MDEA (Jou, Mather and Otto 1982, 1993) to check and correct the constant of MDEA; no table with numbers could be opened. | T352 | todo |
+| T1283 | Electrolyte NRTL at other temperatures and for mixtures: parameters over temperature from open measurements with `calc/electrolyte_fit.py`. | T346, T349 | todo |
 | T1200 | **Rows with many settings.** In the flare header and the pressure network the tables with five to seven columns are wider than the form, so that values are cut off; each row becomes a block of its own fields, like the steps of the batch rectifier. | T499, T456 | done (Claude, 2026-12-24) |

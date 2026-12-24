@@ -2193,4 +2193,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: Analysis tools "Amine gas sweetening", "Sour water", "Gas drying with glycol (TEG)" and "Freezing out: dry ice and other solids" (`calc/acid_gas.py`, `calc/glycol.py`, `calc/solid_flash.py`).
 - checked: measurements for amines, TEG and frost points, printed output of two other programs; list, misses and gaps in `docs/VALIDATION.md`.
 - not checked: H₂S over MDEA (T1282), dry ice from liquid methane, sour water against measurements.
-- Next / blockers: T349 and T346 (fit of electrolyte parameters), then T350, T351.
+
+## 2026-12-24 · T346, T348, T349, T350 · Claude (Duet, thread E)
+- done: Analysis tools "Brine evaporator and crystalliser with heat" (`calc/electrolyte_flash.py`) and "Electrolyte parameters from measurements" (`calc/electrolyte_fit.py`); electrolyte NRTL for 15 more electrolytes (`data/hamer_wu.py`); speciation checked against pH standards.
+- not done: T351 and T359. The heat of crystals exists in `calc/electrolyte_flash.py` (`Brine.heat`), but the flowsheet's brine unit does not use it; that belongs to T347.
+- not checked: heats against calorimetry beyond the heats of solution of NaCl and KCl.

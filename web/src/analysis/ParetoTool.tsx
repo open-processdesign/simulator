@@ -80,7 +80,7 @@ export function ParetoTool() {
         return !!points.length && (
           <>
             <KeyFigures items={[{ label: name("points"), kind: "number", value: points.length, digits: 0 }, { label: name("solutions"), kind: "number", value: result.solutions ?? null, digits: 0 }]} />
-            {result.limit_reached && <p className="text-sm text-warn">{name("limit_reached")}</p>}
+            {result.limit_reached && <p className="text-sm text-warn-text">{name("limit_reached")}</p>}
             <Card title={name("chart")}>
               {pairs.map(([a, b]) => (
                 <XYChart key={`${a}${b}`} title={`${name("chart")} ${names.label(objectives[a].objective)} / ${names.label(objectives[b].objective)}`} xLabel={axis(a)} yLabel={axis(b)}

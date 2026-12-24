@@ -61,7 +61,7 @@ export function StreamTable({ results, doc, compact = false }: { results: RunRes
               <button
                 type="button"
                 onClick={() => showOnCanvas(setSelection, { kind: "stream", id })}
-                className={cn("rounded-sm px-1 hover:text-accent", selection?.kind === "stream" && selection.id === id && "bg-accent-soft text-accent")}
+                className={cn("rounded-sm px-1 hover:text-accent-strong", selection?.kind === "stream" && selection.id === id && "bg-accent-soft text-accent-strong")}
               >
                 {id}
               </button>

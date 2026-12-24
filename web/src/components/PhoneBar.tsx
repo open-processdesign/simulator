@@ -57,7 +57,7 @@ function Row({ icon: Icon, label, pressed, disabled, onClick }: {
     <button type="button" aria-pressed={pressed} disabled={disabled} onClick={onClick}
       className={cn("flex min-h-11 items-center gap-2.5 rounded-md border px-3 text-left text-sm disabled:opacity-45",
         pressed ? "border-accent bg-accent-soft" : "border-border")}>
-      <Icon aria-hidden className={cn("size-[18px] shrink-0", pressed ? "text-accent" : "text-muted")} />{label}
+      <Icon aria-hidden className={cn("size-[18px] shrink-0", pressed ? "text-accent-strong" : "text-muted")} />{label}
     </button>
   );
 }

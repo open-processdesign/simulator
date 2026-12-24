@@ -60,7 +60,7 @@ export function WorkflowNav({ current, onChange, layout }: {
                     ? active ? "border-chrome-accent bg-chrome-raised font-medium text-chrome-text" : "border-transparent text-chrome-muted hover:text-chrome-text"
                     : active ? "border-accent bg-accent-soft font-medium text-text" : "border-transparent text-text hover:bg-surface")}
               >
-                <Icon aria-hidden className={cn("size-4 shrink-0", !row && (active ? "text-accent" : "text-muted"))} />
+                <Icon aria-hidden className={cn("size-4 shrink-0", !row && (active ? "text-accent-strong" : "text-muted"))} />
                 {layout !== "rail" && t(`steps.${step}`)}
                 {layout === "list" && badge[step] && <span className="num ml-auto text-xs text-muted">{badge[step]}</span>}
               </a>

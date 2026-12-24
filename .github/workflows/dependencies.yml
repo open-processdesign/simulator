@@ -1,0 +1,33 @@
+# Known vulnerabilities and licences of the packages used (T1030): every week, and when the packages change.
+name: dependencies
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths: ["web/package-lock.json", "engine/pyproject.toml", "web/src/engine/versions.ts", "tools/dependencies/**", ".github/workflows/dependencies.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e "engine[reference]" pip-audit
+      - name: Licences
+        run: python tools/dependencies/check_licences.py --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      # What is shipped must be free of known vulnerabilities; tools of the build from "high" on.
+      - name: Vulnerabilities, npm
+        if: ${{ !cancelled() }}
+        working-directory: web
+        run: npm audit --omit=dev && npm audit --audit-level=high
+      - name: Vulnerabilities, Python
+        if: ${{ !cancelled() }}
+        run: pip-audit --skip-editable --desc off

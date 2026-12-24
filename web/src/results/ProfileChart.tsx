@@ -39,7 +39,7 @@ export function ProfileCharts({ unitId, profile, doc }: { unitId: string; profil
     <section aria-label={t("profiles.title", { id: unitId })} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold"><span className="num">{unitId}</span> · {t(isStage ? "profiles.title_short" : "profiles.title_length")}</h3>
-        <button type="button" className="text-xs text-accent hover:underline" onClick={() => setTable((v) => !v)}>
+        <button type="button" className="text-xs text-accent-strong hover:underline" onClick={() => setTable((v) => !v)}>
           {table ? t("profiles.show_chart") : t("profiles.show_table")}
         </button>
       </div>
@@ -111,7 +111,7 @@ function HeatCurves({ unitId, profile, duties, axisLabel }: { unitId: string; pr
     <section aria-label={t("profiles.title", { id: unitId })} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold"><span className="num">{unitId}</span> · {t("profiles.title_heat")}</h3>
-        <button type="button" className="text-xs text-accent hover:underline" onClick={() => setTable((v) => !v)}>
+        <button type="button" className="text-xs text-accent-strong hover:underline" onClick={() => setTable((v) => !v)}>
           {table ? t("profiles.show_chart") : t("profiles.show_table")}
         </button>
       </div>

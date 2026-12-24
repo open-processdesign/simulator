@@ -10,7 +10,7 @@ export const NODE_PREFIX = "pid:";
 
 function InstrumentNodeView({ data: { instrument: i, value }, selected }: NodeProps<InstrumentNodeType>) {
   return (
-    <div data-instrument={i.id} role="img" aria-label={i.id} title={i.id} className={cn("relative cursor-pointer", selected ? "text-accent" : "text-text")}
+    <div data-instrument={i.id} role="img" aria-label={i.id} title={i.id} className={cn("relative cursor-pointer", selected ? "text-accent-strong" : "text-text")}
       style={{ width: BUBBLE, height: BUBBLE }}>
       {isRelief(i) ? <ReliefValve /> : <Bubble letters={i.variable + i.function} number={i.number} place={i.place} shared={i.shared} />}
       {(value || isRelief(i)) && (

@@ -24,7 +24,7 @@ export function SharesEditor({ unit }: { unit: Unit }) {
           }} />
       ))}
       {option === "yields" && (
-        <span className={Math.abs(sum - 1) > 1e-4 ? "num text-sm text-warn" : "num text-sm text-muted"}>
+        <span className={Math.abs(sum - 1) > 1e-4 ? "num text-sm text-warn-text" : "num text-sm text-muted"}>
           {t("flowsheet.sum", { sum: formatNumber(sum, i18n.resolvedLanguage, 4) })}
         </span>
       )}

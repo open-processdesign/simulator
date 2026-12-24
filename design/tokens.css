@@ -10,19 +10,21 @@
   /* Text — soft black, never #000 */
   --opd-text: #1F1D1A;
   --opd-text-muted: #6B655C;
-  --opd-text-subtle: #9A938A;
+  --opd-text-subtle: #6E685F; /* small text: 4.5:1 on every surface */
 
   /* Accent — the only brand colour */
-  --opd-accent: #D9733B;
-  --opd-accent-hover: #C4632E;
+  --opd-accent: #D9733B;      /* lines, icons and marks, never text */
+  --opd-accent-fill: #B85A26; /* behind white text */
+  --opd-accent-hover: #A84A1C;
   --opd-accent-strong: #A84A1C; /* accent as small text (AA on muted panels) */
   --opd-accent-soft: #F8E6DA;  /* selected rows, focus halo */
   --opd-on-accent: #FFFFFF;
 
   /* Status (dots, badges, messages) */
-  --opd-ok: #4E8A5E;
+  --opd-ok: #3C7549;
   --opd-warn: #C9922E;
-  --opd-error: #C0503F;
+  --opd-warn-text: #855A0D;
+  --opd-error: #B24332;
   --opd-info: #4A7BA8;
 
   /* Stream phases (canvas lines, table tags) */
@@ -120,6 +122,9 @@
   --opd-text-muted: #B3ACA2;
   --opd-text-subtle: #857E74;
   --opd-accent: #E58A55;
+  --opd-accent-fill: #B85A26;
+  --opd-accent-strong: #EF9C6A;
+  --opd-warn-text: #E0B25C;
   --opd-accent-hover: #EF9C6A;
   --opd-accent-soft: #3D2A1F;
 }

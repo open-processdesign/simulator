@@ -90,7 +90,7 @@ export function SafetySheets() {
           <Grid headers={[t("safety.chemicals.component"), name("state"), "CAS", name("newest")]}
             rows={result.components.map((c) => ({ key: c.component, cells: [byId(c.component),
               <Badge key="s" tone={!c.sheets.length ? "error" : c.sheets[0].old ? "warn" : "ok"}>{name(!c.sheets.length ? "missing" : c.sheets[0].old ? "old" : "current")}</Badge>, c.cas ?? "–",
-              c.sheets[0]?.url ? <a key="l" className="text-accent hover:underline" href={c.sheets[0].url} target="_blank" rel="noopener noreferrer">{c.newest_revision}</a> : c.newest_revision ?? "–"] }))} />
+              c.sheets[0]?.url ? <a key="l" className="text-accent-strong hover:underline" href={c.sheets[0].url} target="_blank" rel="noopener noreferrer">{c.newest_revision}</a> : c.newest_revision ?? "–"] }))} />
         </Card>
       )}
       {rows.length > 0 && (
@@ -197,7 +197,7 @@ export function Compatibility() {
       <CheckMessages answer={answer} />
       {result && (
         <Card title={name("matrix")}>
-          {result.missing_composition.length > 0 && <p className="text-sm text-warn">{name("missing_composition", { names: result.missing_composition.join(", ") })}</p>}
+          {result.missing_composition.length > 0 && <p className="text-sm text-warn-text">{name("missing_composition", { names: result.missing_composition.join(", ") })}</p>}
           {result.components.length < 2 ? <p className="text-sm text-muted">{name("need_two")}</p> : <>
             <div className="overflow-x-auto">
               <table className="text-sm">

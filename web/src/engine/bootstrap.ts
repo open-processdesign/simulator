@@ -55,7 +55,7 @@ type LibraryCall = (typeof LIBRARY)[number] | (typeof EQUATIONS)[number];
 const isLibrary = (name: string): name is LibraryCall => ([...LIBRARY, ...EQUATIONS] as string[]).includes(name);
 
 /** Calculators of `opd_engine.calc`; all share one entry point (D500). */
-export const TOOLS = ["double_pipe"] as const;
+export const TOOLS = ["double_pipe", "phase_change"] as const;
 export type ToolName = (typeof TOOLS)[number];
 const isTool = (name: string): name is ToolName => (TOOLS as readonly string[]).includes(name);
 

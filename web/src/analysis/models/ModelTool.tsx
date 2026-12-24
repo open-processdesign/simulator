@@ -17,7 +17,7 @@ import type { Field, Figure, Form, ModelDef } from "./types";
 
 /** Display kind of the SI units in the tables of an answer. */
 const KIND: Record<string, string> = { K: "temperature", Pa: "pressure", W: "power", m: "length", m2: "area", m3: "volume", s: "time", kg: "mass", "1": "number", "kg/s": "mass_flow",
-  "mol/s": "molar_flow", "m3/s": "volumetric_flow", "m/s": "velocity", "kg/m3": "density", "W/m2/K": "htc", "J/kg": "number", J: "energy", USD: "money", "Pa*s": "viscosity", mol: "amount" };
+  "mol/s": "molar_flow", "m3/s": "volumetric_flow", "m/s": "velocity", "kg/m3": "density", "W/m2/K": "htc", "J/kg": "specific_energy", "W/m2": "heat_flux", "kg/m2/s": "mass_flux", J: "energy", USD: "money", "Pa*s": "viscosity", mol: "amount" };
 
 /** Form and answer of one calculator, drawn from its definition. */
 export function ModelTool({ def }: { def: ModelDef }) {

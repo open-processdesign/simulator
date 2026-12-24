@@ -1981,3 +1981,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: against the separate calculators on the toluene cooler; web tests of the settings.
 - limits: single phase; no vibration result on the flowsheet, only its warnings.
 - next: T428, T429, T421 (condensing and boiling).
+
+## 2026-12-24 · T428, T429, T421 (coefficients) · Claude (Duet)
+- done: Analysis tool "Condensing and boiling": six services, eleven published methods from `ht`, local values along the quality, pressure drop, critical heat flux, heat balance of the quality change.
+- checked: Incropera et al., examples 10.1, 10.3 and 10.4.
+- open, T421: condensation between plates has no method in our libraries, and the two-phase friction between plates is an estimate. Needs a source with its equations; leave T421 open for these two parts.
+- next: T425 to T427 (reboilers), which use these coefficients.

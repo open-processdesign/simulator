@@ -60,10 +60,9 @@ def test_equilibrium_material_and_order(z, T, P, phases):
     n = [10 * z["m"], 10 * z["c"]]
     found = flash(fluid, n, [1], T, P)
     s = found.solids.get(1, 0.0)
-    assert s > 0 and found.left[1] + s == pytest.approx(n[1], rel=1e-14)
-    phase = found.fluid.gas or found.fluid.liquid0
-    assert ("V" if found.fluid.gas else "L") == phases[1]
-    assert float(phase.fugacities()[1]) == pytest.approx(fluid.solid(1, T, P)[0], rel=1e-8)
+    assert s > 0 and sum(p.amount * p.xs[1] for p in found.fluids) + s == pytest.approx(n[1], rel=1e-14)
+    assert ("V" if found.gas else "L") == phases[1]
+    assert float(found.fluids[0].phase.fugacities()[1]) == pytest.approx(fluid.solid(1, T, P)[0], rel=1e-8)
 
 
 def test_three_phases_at_once():
@@ -72,13 +71,12 @@ def test_three_phases_at_once():
     found = None
     for T in [150 + 0.5 * k for k in range(10, 60)]:
         trial = flash(fluid, [6.0, 2.0, 2.0], [1], T, 3e6)
-        beta = trial.fluid.VF
-        if trial.solids and beta is not None and 0.02 < beta < 0.98:
+        if trial.solids and trial.gas and trial.liquids and 0.2 < trial.gas.amount < 9.8:
             found = trial
             break
     assert found is not None
     f_solid = fluid.solid(1, found.T, 3e6)[0]
-    assert float(found.fluid.gas.fugacities()[1]) == pytest.approx(f_solid, rel=1e-7) and float(found.fluid.liquid0.fugacities()[1]) == pytest.approx(f_solid, rel=1e-6)
+    assert float(found.gas.phase.fugacities()[1]) == pytest.approx(f_solid, rel=1e-7) and float(found.liquids[0].phase.fugacities()[1]) == pytest.approx(f_solid, rel=1e-6)
 
 
 def test_heat_gives_the_temperature_back_and_counts_the_solid():
@@ -135,8 +133,7 @@ def test_random_mixtures_close():
         T, P = rng.uniform(165, 214), rng.uniform(2e5, 4e6)
         found = flash(fluid, n, [1], T, P)
         s = found.solids.get(1, 0.0)
-        phase = found.fluid.gas or found.fluid.liquid0
-        gap = math.log(float(phase.fugacities()[1]) / fluid.solid(1, T, P)[0])
+        gap = math.log(float(found.fluids[0].phase.fugacities()[1]) / fluid.solid(1, T, P)[0])
         assert abs(gap) < 1e-7 if s else gap < 1e-9
 
 

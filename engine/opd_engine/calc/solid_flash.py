@@ -1,9 +1,11 @@
-"""Vapour, liquid and pure solids in equilibrium (T356 dry ice, T357), SI units.
+"""Vapour, up to two liquids and pure solids in equilibrium (T356 dry ice, T357, T358), SI units.
 
-`solid_flash` cools or heats a stream to a temperature, or by a duty, and gives how much of the chosen components freezes, the gas and liquid that stay, and
-the heat; it also gives the temperature at which the first solid appears.
+`solid_flash` cools or heats a stream to a temperature, or by a duty, and gives how much of the chosen components freezes, the gas and the liquids that stay,
+and the heat; it also gives the temperature at which the first solid appears.
 
 A solid is one pure component. It is present if its fugacity in the fluid would be higher than that of the solid; the amount that freezes makes both equal.
+All phases are found together (`adapters/phase_split.py`, `with_solids`). Where the heat jumps at one temperature, as for two components at a eutectic or
+where a solid, two liquids and gas meet, the answer is the mixture of both ends of the jump that has the heat asked for.
 Fluid: the property method of the flowsheet. Material closes for every component and the heat includes the heat of the phase change.
 
 Carbon dioxide: f = p_sub φ(T, p_sub) exp(v (P − p_sub)/RT). Sublimation pressure from R. Span and W. Wagner, J. Phys. Chem. Ref. Data 25 (1996) 1509,
@@ -17,11 +19,12 @@ of liquid and solid. Pure solids only: no mixed crystals, hydrates or compounds.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from scipy.optimize import brentq
 
+from ..adapters.phase_split import NotSettled, Part, with_solids
 from .core import Problem, answer, choice, known, note, number, q, warning
 from .solved import mole_fractions, thermo_of
 
@@ -50,13 +53,6 @@ class Fluid:
     def __init__(self, th: Any, doc: dict[str, Any] | None = None) -> None:
         self.th, self.pure = th, {}
         self.names = [_name(doc or {}, cid) for cid in th.ids]
-
-    def flash(self, n: list[float], T: float, P: float) -> Any:
-        total = sum(n)
-        try:
-            return self.th.flash_raw([x / total for x in n], T=T, P=P)
-        except Exception as exc:  # noqa: BLE001 — the property library raises many kinds
-            raise Problem("diagram_no_equilibrium") from exc
 
     def phase(self, index: int, T: float, P: float, liquid: bool) -> Any:
         """A phase of the pure component, also where it is not the stable one."""
@@ -94,52 +90,87 @@ class Fluid:
 class Result:
     T: float
     P: float
-    solids: dict[int, float] = field(default_factory=dict)  # mol
-    fluid: Any = None
-    left: list[float] = field(default_factory=list)
-    enthalpy: float = 0.0  # J
+    solids: dict[int, float]  # mol
+    gas: Part | None  # amounts in mol
+    liquids: list[Part]  # the lighter one first
+    enthalpy: float  # J
+
+    @property
+    def fluids(self) -> list[Part]:
+        return [*([self.gas] if self.gas else []), *self.liquids]
+
+
+def _equilibrium(fluid: Fluid, n: list[float], solids: list[int], T: float, P: float) -> tuple[list[Part], dict[int, float], dict[int, float]]:
+    total, flasher = sum(n), fluid.th.flasher
+    limits = {i: math.log(fluid.solid(i, T, P)[0] / P) for i in solids if n[i] > 0 and T < fluid.melts_at(i)}
+    try:
+        return with_solids(flasher.gas, flasher.liquids[0], [x / total for x in n], T, P, limits)
+    except (NotSettled, ArithmeticError, ValueError) as exc:
+        raise Problem("diagram_no_equilibrium") from exc
 
 
 def _excess(fluid: Fluid, n: list[float], index: int, T: float, P: float) -> float:
-    """ln of the fugacity in the fluid over that of the solid; positive if more freezes."""
-    if sum(n) - n[index] <= 1e-12 * n[index]:  # pure: the phase with the lower fugacity is the stable one
-        f = min(float(fluid.phase(index, T, P, liquid).fugacities()[index]) for liquid in (False, True))
-    else:
-        res = fluid.flash(n, T, P)
-        f = float((res.gas or res.liquid0).fugacities()[index])
-    return math.log(f / fluid.solid(index, T, P)[0])
+    """ln of the fugacity in the fluid over that of the solid; positive if some of it freezes."""
+    return _equilibrium(fluid, n, [], T, P)[2][index] - math.log(fluid.solid(index, T, P)[0] / P)
 
 
 def flash(fluid: Fluid, n: list[float], solids: list[int], T: float, P: float) -> Result:
-    """Amounts n (mol) at T and P; each solid in turn until none changes."""
-    frozen = dict.fromkeys(solids, 0.0)
+    """Amounts n (mol) at T and P."""
     whole = sum(n)
-    for _ in range(60):
-        change = 0.0
-        for i in solids:
-            others = [x - frozen.get(k, 0.0) for k, x in enumerate(n)]
+    parts, frozen, _ = _equilibrium(fluid, n, solids, T, P)
+    for part in parts:
+        part.amount *= whole
+    return _result(fluid, T, P, {i: s * whole for i, s in frozen.items()}, parts)
 
-            def excess(s: float, i: int = i, others: list[float] = others) -> float:
-                trial = list(others)
-                trial[i] = n[i] - s
-                return _excess(fluid, trial, i, T, P)
 
-            new = 0.0
-            if n[i] > 0 and T < fluid.melts_at(i) and excess(0.0) > 0:
-                most = n[i] * (1 - 1e-9)
-                if sum(others) - others[i] < 1e-6 * whole:
-                    raise Problem("solid_everything", name=fluid.names[i])
-                new = most if excess(most) > 0 else float(brentq(excess, 0.0, most, xtol=1e-13 * whole, rtol=1e-13))
-            change = max(change, abs(new - frozen[i]))
-            frozen[i] = new
-        if change <= 1e-11 * whole or len(solids) == 1:
-            break
-    else:
-        raise Problem("calculation_failed", detail="solid balance")
-    left = [x - frozen.get(k, 0.0) for k, x in enumerate(n)]
-    res = fluid.flash(left, T, P)
-    H = sum(left) * float(res.H()) + sum(s * fluid.solid(i, T, P)[1] for i, s in frozen.items() if s > 0)
-    return Result(T, P, {i: s for i, s in frozen.items() if s > 0}, res, left, H)
+def _result(fluid: Fluid, T: float, P: float, frozen: dict[int, float], parts: list[Part]) -> Result:
+    H = sum(p.amount * float(p.phase.H()) for p in parts) + sum(s * fluid.solid(i, T, P)[1] for i, s in frozen.items())
+    masses = [float(w) for w in fluid.th.constants.MWs]
+    liquids = sorted((p for p in parts if not p.gas), key=lambda p: sum(x * w for x, w in zip(p.xs, masses)) / float(p.phase.V()))
+    return Result(T, P, frozen, next((p for p in parts if p.gas), None), liquids, H)
+
+
+def _between(fluid: Fluid, low: Result, high: Result, share: float) -> Result:
+    """The mixture of two states at (nearly) one temperature; phases of one kind that are alike are joined."""
+    joined: list[Part] = []
+    for state, weight in ((low, 1 - share), (high, share)):
+        for p in state.fluids:
+            alike = next((k for k, o in enumerate(joined) if o.gas == p.gas and max(abs(x - y) for x, y in zip(o.xs, p.xs)) < 1e-3), None)
+            if alike is None:
+                joined.append(Part(p.gas, weight * p.amount, p.xs, p.phase))
+            else:
+                other = joined[alike]
+                total = other.amount + weight * p.amount
+                xs = [(other.amount * x + weight * p.amount * y) / total for x, y in zip(other.xs, p.xs)]
+                joined[alike] = Part(p.gas, total, xs, p.phase.to(T=high.T, P=high.P, zs=xs))
+    frozen = {i: (1 - share) * low.solids.get(i, 0.0) + share * high.solids.get(i, 0.0) for i in {*low.solids, *high.solids}}
+    return _result(fluid, high.T, high.P, frozen, [p for p in joined if p.amount > 0])
+
+
+def heated(fluid: Fluid, n: list[float], solids: list[int], enthalpy: float, P: float, least: float, start: float) -> Result:
+    """The state with the enthalpy (J) asked for."""
+    ends = [flash(fluid, n, solids, least, P), flash(fluid, n, solids, start, P)]
+    if ends[0].enthalpy > enthalpy:
+        raise Problem("solid_too_cold", low=round(least, 1))
+    while ends[1].enthalpy < enthalpy:
+        ends = [ends[1], flash(fluid, n, solids, ends[1].T + 100.0, P)]
+        if ends[1].T > 1500:
+            raise Problem("calculation_failed", detail="heat balance")
+
+    def miss(T: float) -> float:
+        state = next((e for e in ends if e.T == T), None) or flash(fluid, n, solids, T, P)
+        off = state.enthalpy - enthalpy
+        if off <= 0 and T >= ends[0].T:
+            ends[0] = state
+        if off >= 0 and T <= ends[1].T:
+            ends[1] = state
+        return off
+
+    if ends[0].enthalpy < enthalpy < ends[1].enthalpy:
+        brentq(miss, ends[0].T, ends[1].T, xtol=1e-9, rtol=1e-14)
+    low, high = ends
+    gap = high.enthalpy - low.enthalpy
+    return low if gap <= 0 else _between(fluid, low, high, (enthalpy - low.enthalpy) / gap)
 
 
 def freezing_point(fluid: Fluid, n: list[float], index: int, P: float, low: float) -> float | None:
@@ -195,26 +226,14 @@ def solid_flash(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     else:
         if H_in is None:
             raise Problem("out_of_range", spec="temperature", min=least, max=None)
-        wanted = H_in + number(request, "duty", low=-math.inf)
-
-        def miss(t: float) -> float:
-            return flash(fluid, n, solids, t, P).enthalpy - wanted
-
-        high = max(T_in, 300.0)
-        while miss(high) < 0:
-            high += 100.0
-            if high > 1500:
-                raise Problem("calculation_failed", detail="heat balance")
-        if miss(least) > 0:
-            raise Problem("solid_too_cold", low=round(least, 1))
-        found = flash(fluid, n, solids, float(brentq(miss, least, high, xtol=1e-9)), P)
+        found = heated(fluid, n, solids, H_in + number(request, "duty", low=-math.inf), P, least, max(T_in, 300.0))
     issues = []
     starts = {i: freezing_point(fluid, n, i, P, least) for i in solids}
     first = max((t for t in starts.values() if t is not None), default=None)
-    res = found.fluid
-    beta = float(res.VF) if res.VF is not None else float(res.phase == "V")
-    rest = sum(found.left)
-    amounts = {"solid_flow": sum(found.solids.values()), "gas_flow": rest * beta, "liquid_flow": rest * (1 - beta)}
+    first_liquid, second_liquid = (found.liquids[k] if len(found.liquids) > k else None for k in (0, 1))
+    amounts = {"solid_flow": sum(found.solids.values()), "gas_flow": found.gas.amount if found.gas else 0.0, "liquid_flow": sum(p.amount for p in found.liquids)}
+    if second_liquid:
+        amounts["second_liquid_flow"] = second_liquid.amount
     values = {"end_temperature": q(found.T, "K"), **{k: q(v, "mol/s") for k, v in amounts.items()}, "solid_share": q(amounts["solid_flow"] / flow, "1")}
     if H_in is not None:
         values["heat"] = q(found.enthalpy - H_in, "W")
@@ -227,10 +246,13 @@ def solid_flash(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         issues.append(warning("solid_forms"))
     if any(i not in dry_ice for i in found.solids):
         issues.append(note("solid_fusion_data"))
-    zero = [0.0] * len(n)
-    gas = list(res.gas.zs) if beta > 0 and res.gas else zero
-    liquid = list(res.liquid0.zs) if beta < 1 and res.liquid0 else zero
-    rows = [[_name(doc, cid), n[i], amounts["gas_flow"] * gas[i], amounts["liquid_flow"] * liquid[i], found.solids.get(i, 0.0), starts.get(i)] for i, cid in enumerate(th.ids)]
+    if second_liquid:
+        issues.append(note("solid_two_liquids"))
+    def held(part: Part | None) -> list[float]:
+        return [part.amount * x for x in part.xs] if part else [0.0] * len(n)
+
+    gas, light, heavy = held(found.gas), held(first_liquid), held(second_liquid)
+    rows = [[_name(doc, cid), n[i], gas[i], light[i], *([heavy[i]] if second_liquid else []), found.solids.get(i, 0.0), starts.get(i)] for i, cid in enumerate(th.ids)]
     # Freezing line of the first solid over the pressure.
     lead = max((i for i, t in starts.items() if t is not None), key=lambda i: starts[i], default=None)
     columns = None
@@ -244,4 +266,4 @@ def solid_flash(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
                 line.append(None)
         columns = {"line_pressure": {"unit": "Pa", "values": grid}, "freezing_line": {"unit": "K", "values": line}}
     return answer(values, issues, columns=columns, tables={"phases": {"columns": [{"key": "component", "unit": "name"}, {"key": "feed", "unit": "mol/s"}, {"key": "in_gas", "unit": "mol/s"},
-                  {"key": "in_liquid", "unit": "mol/s"}, {"key": "in_solid", "unit": "mol/s"}, {"key": "freezes_at", "unit": "K"}], "rows": rows}})
+                  {"key": "in_liquid", "unit": "mol/s"}, *([{"key": "in_second_liquid", "unit": "mol/s"}] if second_liquid else []), {"key": "in_solid", "unit": "mol/s"}, {"key": "freezes_at", "unit": "K"}], "rows": rows}})

@@ -446,8 +446,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |
 | T304 | Fouling resistances by service. | – | todo (ChatGPT) |
 | T305 | Tray geometries and hydraulic correlations. | – | todo (ChatGPT) |
-| T306 | Materials and mechanical property data by temperature. | – | todo (ChatGPT) |
-| T307 | Cost correlations, price indices and allowable ranges. | – | todo (ChatGPT) |
+| T306 | Materials and mechanical property data by temperature. | – | in progress (engine; first records) |
+| T307 | Cost correlations, price indices and allowable ranges. | – | done (engine; 2026-12-24) |
 | T308 | Emissions factors by region, year and system boundary. | – | todo (ChatGPT) |
 | T309 | Binary diffusion measurements and correlations. | – | todo (ChatGPT) |
 | T310 | Mass transfer coefficients and validity ranges. | – | todo (ChatGPT) |

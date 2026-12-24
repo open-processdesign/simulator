@@ -933,3 +933,9 @@ def explain_json(run_json: str) -> str:
     from .assistant import explain
 
     return json.dumps(explain(json.loads(run_json)), allow_nan=False)
+
+def hoc_json(request_json: str) -> str:
+    """Low-pressure vapor association from effective HOC pair parameters."""
+    from .adapters.hoc import vapor
+
+    return json.dumps(vapor(**json.loads(request_json)), allow_nan=False)

@@ -889,3 +889,5 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **T187B · 2026-12-24** Use an imposed water removal fraction and outlet temperature. Re-equilibrate the total analytical salt including crystals at every stage. Pressure is carried through, not a boiling constraint.
 
 **T159H · 2026-12-24** Use the OPD correction convention, with teqp multiplier equal to one minus the OPD parameter. No fitted pair database.
+
+**T191 · 2026-12-24** Use the low-pressure virial form with explicit pure and cross parameters. Reject missing pairs.

@@ -1909,3 +1909,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Next / blockers: UI and wider phase-equilibrium validation remain.
 
 ## 2026-12-24 · T191 · ChatGPT · Hayden-OConnell vapour fugacity
+- Added hoc_json with pair contributions, mixture virial, compressibility and log fugacity coefficients. Two tests cover hand arithmetic, mixture consistency and missing pairs.
+- Next / blockers: Requires effective pair inputs. No acid chemical theory, pair estimation or flowsheet coupling.

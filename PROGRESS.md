@@ -1693,6 +1693,7 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 ## 2026-12-24 — Claude — T253, T260, T294 (interface)
 
 - Done: three Analysis tools for engine modules of the PC session. *Sankey diagram*: mass, one component or energy, recycles drawn below, balance of every unit. *Heat exchanger network*: streams from a table or the solved flowsheet, grid diagram and exchanger list. *Several goals (Pareto)*: two or three goals, front, balanced point and CSV.
+- Fixed: the last point of an envelope line (`envelope_lines.py`) could be 0.2 K off the critical point, depending on the processor, which failed a test on CI. The trace now stops a little earlier.
 - The layouts are our own short code (`sankey.ts`, `networkGrid.ts`), no new library.
 - Tests: `web/src/analysis/newScreens.test.tsx`; all three run in Chromium with the real engine.
 - Next / blockers: a Pareto run cannot be stopped; it takes up to the given number of flowsheet runs. The other functions of `docs/engine-requests.md` have no screen yet.

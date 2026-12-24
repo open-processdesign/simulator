@@ -53,6 +53,16 @@ def test_quality_lines_join_critical_locus_and_close_balance(package):
     json.dumps(result, allow_nan=False)
 
 
+def test_end_of_a_line_does_not_depend_on_its_start():
+    doc = {"components": COMPONENTS, "thermo": {"package": "PR"}}
+    for start in (91300, 96500, 101000):  # these ended up to 0.21 K away from the critical point
+        result = envelope_lines(doc, {"mole_fractions": {"e": 0.5, "p": 0.5}, "qualities": [0, 1], "start_pressure": start,
+                                      "critical_locus": True, "locus_points": 11})
+        center = result["critical_locus"][0]["points"][5]
+        for line in result["lines"]:
+            assert line["points"][-1]["temperature"] == pytest.approx(center["temperature"], abs=0.12)
+
+
 @pytest.mark.parametrize(("options", "code"), [
     ({"mole_fractions": {"e": 1}}, "envelope_needs_mixture"),
     ({"mole_fractions": {"e": 0.5, "p": float("inf")}}, "out_of_range"),

@@ -571,15 +571,15 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T379 | Support multiple independent feeds and corresponding energy balances in packed rate-based distillation. | T159J2 | todo (extend; audit existing implementation) |
-| T380 | Add rate-based absorption with coupled transfer and nonisothermal balance. | T116A, T159J2 | todo |
-| T381 | Add rate-based stripping with coupled transfer and nonisothermal balance. | T116A, T159J2 | todo |
+| T379 | Support multiple independent feeds and corresponding energy balances in packed rate-based distillation. | T159J2 | done (up to three feeds, each split into its vapour and liquid, in `rate_based_column`; the analysis tool keeps one feed) |
+| T380 | Add rate-based absorption with coupled transfer and nonisothermal balance. | T116A, T159J2 | done (unit `rate_based_column` without condenser and reboiler) |
+| T381 | Add rate-based stripping with coupled transfer and nonisothermal balance. | T116A, T159J2 | done (the same unit; steam stripping tested) |
 | T382 | Extend isothermal absorber to adiabatic and specified nonisothermal conditions. | T116A | done (unit `stage_column` without exchangers: adiabatic, given stage temperatures or heat loss; `absorber` and `stripper` stay isothermal) |
 | T383 | Audit reboiled absorbers and refluxed strippers; add coherent integrated modes if absent. | T115, T116A | done (neither existed; `stage_column` with a reboiler or a condenser only) |
-| T384 | Add rate-based tray column with interfacial heat and mass transfer. | T156, T159J2 | todo |
-| T385 | Extend rate-based calculations to structured packing using suitable correlations. | T159J, T159J2, T299 | todo (extend; audit existing implementation) |
+| T384 | Add rate-based tray column with interfacial heat and mass transfer. | T156, T159J2 | done (sieve trays with the AIChE transfer units; other tray types have no openable equations yet) |
+| T385 | Extend rate-based calculations to structured packing using suitable correlations. | T159J, T159J2, T299 | done (Bravo, Rocha and Fair (1985) with the wetted area for gauze or a given one; checked with a published calculation for Sulzer DX) |
 | T386 | Audit Murphree stage efficiency and validate the effect on column products and duty. | T15, T156 | done (only the overall tray efficiency existed, for the height; Murphree vapour efficiency in the stage equations, checked with Lewis's exact relation) |
-| T387 | Audit multicomponent Maxwell-Stefan transport in rate-based models. | T159J2, T310 | todo (audit first) |
+| T387 | Audit multicomponent Maxwell-Stefan transport in rate-based models. | T159J2, T310 | done (the matrix of `rate_column.py` is right and agrees with the new solver; it takes the liquid film as ideal and one temperature, which changed a methanol and water column by less than 0.0001 and is left as it is) |
 | T388 | Couple hydraulic stage pressure profiles with rigorous separation calculation. | T156, T115 | done (`pressure_profile` from sieve trays or packing, solved together with the separation) |
 | T389 | Expand tray-type-specific flooding correlations and verify validity ranges. | T305 | todo (extend; audit existing implementation) |
 | T390 | Extend and validate entrainment correlations by tray type. | T305 | todo (extend; audit existing implementation) |

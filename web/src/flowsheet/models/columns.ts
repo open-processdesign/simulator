@@ -3,6 +3,8 @@ import type { Setting, UnitModelDef } from "./types";
 const numbers = (...names: string[]): Setting[] => names.map((spec) => ({ spec }));
 const when = (value: string, ...names: string[]): Setting[] => names.map((spec) => ({ spec, when: ["pressure_profile", value] }));
 
+const inside = (value: string, ...names: string[]): Setting[] => names.map((spec) => ({ spec, when: ["internals", value] }));
+
 const COLUMN: Omit<UnitModelDef, "type" | "category" | "prefix" | "drawings" | "pictures"> = {
   inlets: ["in", "in2", "in3"], outlets: ["top", "bottom"], family: "column",
   groups: [{ key: "number_of_stages", options: ["number_of_stages"] }, { key: "feed_stage", options: ["feed_stage"] }],
@@ -25,9 +27,24 @@ const COLUMN: Omit<UnitModelDef, "type" | "category" | "prefix" | "drawings" | "
   sources: ["seider", "wankat"],
 };
 
-/** Columns of equilibrium stages with any condenser and reboiler (T382, T383, T386, T388, T394). */
+/** Columns of equilibrium stages with any condenser and reboiler (T382, T383, T386, T388, T394), and of transfer rates (T379 to T381, T384, T385). */
 export const COLUMN_MODELS: UnitModelDef[] = [
   { ...COLUMN, type: "stage_column", category: "separation", prefix: "C", drawings: { trays: "stages" }, pictures: { trays: "column_trays" } },
+  {
+    ...COLUMN, type: "rate_based_column", category: "separation", prefix: "C", drawings: { trays: "stages" }, pictures: { trays: "column_trays" },
+    specs: {
+      ...Object.fromEntries(Object.entries(COLUMN.specs).filter(([name]) => name !== "murphree_efficiency")), packing_size: ["m", "diameter"], critical_tension: ["N/m", "surface_tension"], wetted_share: ["1", "fraction"],
+      corrugation_height: ["m", "diameter"], corrugation_base: ["m", "diameter"], corrugation_angle: ["rad", "number"],
+    },
+    settings: [
+      ...numbers("column_diameter"), { option: "internals", values: ["trays", "random", "structured"] },
+      ...inside("trays", "tray_spacing", "weir_height", "downcomer_area_fraction", "tray_hole_diameter", "hole_area_fraction"),
+      ...inside("random", "stage_packing_height", "packing_area", "packing_size", "critical_tension", "voidage", "packing_c1", "packing_c2", "packing_c3"),
+      ...inside("structured", "stage_packing_height", "packing_area", "voidage", "corrugation_height", "corrugation_base", "corrugation_angle", "wetted_share", "packing_c1", "packing_c2", "packing_c3"),
+      ...COLUMN.settings.filter((s) => !("when" in s) && !("option" in s && s.option === "pressure_profile") && !("spec" in s && s.spec === "murphree_efficiency")),
+      { option: "pressure_profile", values: ["given", "calculated"] }, ...when("given", "stage_pressure_drop"),
+    ],
+  },
   {
     ...COLUMN, type: "reactive_column", category: "reaction", prefix: "RC", kinetics: true, drawings: { trays: "reactive_stages" }, pictures: { trays: "column_trays" },
     specs: { ...COLUMN.specs, first_reactive_stage: ["1", "number"], last_reactive_stage: ["1", "number"], stage_holdup: ["m3", "volume"] },

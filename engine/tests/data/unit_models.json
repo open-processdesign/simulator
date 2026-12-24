@@ -375,6 +375,74 @@
   "tables": []
  },
  {
+  "type": "rate_based_column",
+  "inlets": [
+   "in",
+   "in2",
+   "in3"
+  ],
+  "outlets": [
+   "bottom",
+   "top"
+  ],
+  "specs": {
+   "boilup_ratio": "1",
+   "bottom_rate": "mol/s",
+   "bottom_temperature": "K",
+   "column_diameter": "m",
+   "corrugation_angle": "rad",
+   "corrugation_base": "m",
+   "corrugation_height": "m",
+   "critical_tension": "N/m",
+   "downcomer_area_fraction": "1",
+   "feed_stage": "1",
+   "feed_stage_in2": "1",
+   "feed_stage_in3": "1",
+   "hole_area_fraction": "1",
+   "number_of_stages": "1",
+   "packing_area": "1/m",
+   "packing_c1": "1",
+   "packing_c2": "1",
+   "packing_c3": "1",
+   "packing_size": "m",
+   "pressure": "Pa",
+   "reboiler_duty": "W",
+   "reflux_ratio": "1",
+   "stage_heat_loss": "W",
+   "stage_packing_height": "m",
+   "stage_pressure_drop": "Pa",
+   "temperature": "K",
+   "top_rate": "mol/s",
+   "tray_hole_diameter": "m",
+   "tray_spacing": "m",
+   "voidage": "1",
+   "weir_height": "m",
+   "wetted_share": "1"
+  },
+  "options": {
+   "internals": [
+    "trays",
+    "random",
+    "structured"
+   ],
+   "condenser": [
+    "none",
+    "partial",
+    "total"
+   ],
+   "reboiler": [
+    "none",
+    "kettle"
+   ],
+   "pressure_profile": [
+    "given",
+    "calculated"
+   ]
+  },
+  "components": [],
+  "tables": []
+ },
+ {
   "type": "reactive_column",
   "inlets": [
    "in",

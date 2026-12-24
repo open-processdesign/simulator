@@ -147,3 +147,50 @@ describe("rows of the stream table (T140B)", () => {
     expect(screen.queryByRole("rowheader", { name: "Mass flow" })).toBeNull();
   });
 });
+
+describe("air cooler and solids (T210, T159B2)", () => {
+  it("sets the air side in SI and clears it again", () => {
+    const doc = example("flash-drum.opd.json");
+    doc.units.push({ id: "AC-1", type: "air_cooler", specs: { temperature: { value: 330, unit: "K" } } });
+    setWorkspace(DEFAULT_WORKSPACE);
+    panel(doc, "AC-1");
+    type("Air temperature", "303.15");
+    type("Tube rows", "6");
+    const specs = () => now.units.find((u) => u.id === "AC-1")!.specs!;
+    expect(specs().air_temperature).toEqual({ value: 303.15, unit: "K" });
+    expect(specs().rows).toEqual({ value: 6, unit: "1" });
+    type("Tube rows", "");
+    expect(specs().rows).toBeUndefined();
+    expect(screen.getByText(/air at 35 °C/)).toBeInTheDocument();
+  });
+
+  it("adds a solid to a feed, keeps its size distribution and removes it", () => {
+    const doc = example("flash-drum.opd.json");
+    const feed = doc.streams.find((s) => doc.units.find((u) => u.id === s.from.unit)!.type === "feed")!;
+    const psd = [{ size: 1e-5, passing: 0.5 }, { size: 1e-4, passing: 1 }];
+    feed.state!.solids = { sand: { mass_flow: 1, psd } };
+    panel(doc, feed.from.unit);
+    const solids = () => now.streams.find((s) => s.id === feed.id)!.state!.solids;
+    type("Density", "2650");
+    expect(solids()).toEqual({ sand: { mass_flow: 1, density: 2650, psd } });
+    const name = screen.getByLabelText("Name of the solid");
+    fireEvent.change(name, { target: { value: "kum çakıl" } });
+    expect(screen.getByRole("button", { name: "Add" })).toBeDisabled();
+    fireEvent.change(name, { target: { value: "calcite" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    type("Mass flow", "0.3", 1);
+    expect(solids()!.calcite).toEqual({ mass_flow: 0.3 });
+    fireEvent.click(screen.getByRole("button", { name: "Remove sand" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove calcite" }));
+    expect(now.streams.find((s) => s.id === feed.id)!.state).not.toHaveProperty("solids");
+  });
+
+  it("shows the solids in the stream table, zero where there are none", () => {
+    const doc = example("flash-drum.opd.json");
+    const [a, b] = doc.streams;
+    const results: RunResults = { engine: "x", engine_version: "x", converged: true, units: {},
+      streams: { [a.id]: { solids: { calcite: { mass_flow: 0.3 } } }, [b.id]: {} } };
+    renderWithApp(<StreamTable results={results} doc={doc} />, doc);
+    expect(within(screen.getByRole("row", { name: /Solid calcite/ })).getAllByRole("cell").map((c) => c.textContent)).toEqual(expect.arrayContaining(["0.3000", "0.0000"]));
+  });
+});

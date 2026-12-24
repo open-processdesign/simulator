@@ -64,6 +64,7 @@ Duty is heat added to the process stream (W): positive for heating, negative for
 from __future__ import annotations
 
 import copy
+import json
 import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -91,7 +92,7 @@ from thermo import (
 from thermo.interaction_parameters import IPDB
 from thermo.unifac import UNIFAC_RQ
 
-from .. import adapter as _adapter, own_units, unit_traces as _ut
+from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, unit_traces as _ut
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
@@ -111,7 +112,7 @@ from .study import StudyError, StudyRunner
 from .steam import SteamFlasher
 from .vessel_sizing import vertical_separator
 
-UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash",
+UNIT_TYPES = frozenset({"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "filter",
                         "pump", "compressor", "heat_exchanger", "conversion_reactor",
                         "shortcut_column", "distillation_column", "cstr", "pfr",
                         "equilibrium_reactor", "expander", "polytropic_compressor",
@@ -1164,6 +1165,10 @@ class ReferenceAdapter:
         issues += th.issues + _estimated_formation(fs)
 
         ins, outs = _connections(fs)
+        try:
+            solids = slurry._route(fs, ins, outs, frozenset(self.own_units))
+        except slurry.SolidsError as exc:
+            return self._result(doc, False, issues + [exc.issue])
         edges = [Edge(st.id, st.from_.unit, st.to.unit) for st in fs.streams]
         blocks = solve_plan([u.id for u in fs.units], edges)
         states: dict[str, _State] = {}
@@ -1181,12 +1186,16 @@ class ReferenceAdapter:
                     outlets, results = own_units.solve(self.own_units[uid], u, inlets, outs.get(uid, {}), th)
                 else:
                     outlets, results = _SOLVERS[u.type](u, inlets, outs.get(uid, {}), th, fs)
+                if solids and u.type in {"mixer", "heater", "valve", "pump"}:
+                    parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
+                    if any(parts.values()):
+                        outlets["out"] = _slurry_energy(u, inlets, parts, outlets["out"], results, th)
                 if uid not in self.own_units and u.type in _DRIVER_UNITS and "shaft_design_factor" in u.specs:
                     if outlets["out"].P < inlets["in"].P:
                         raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
                                                  spec="pressure", min=inlets["in"].P, max=None))
                     _add_driver_rating(u, results)
-            except _InputError as exc:
+            except (_InputError, slurry.SolidsError) as exc:
                 return exc.issue
             except EquilibriumError as exc:  # e.g. a component without formation data in a reactor
                 return _error(exc.code, "unit", u.id, target=u.id, **exc.params)
@@ -1228,7 +1237,16 @@ class ReferenceAdapter:
                     del traces[uid]
                 else:
                     traces[uid] = built
-        balance = flowsheet_balance(fs, th, states, unit_results)
+        try:
+            balance = flowsheet_balance(fs, th, states, unit_results, solids)
+            if solids:
+                json.dumps(balance, allow_nan=False)
+        except (ArithmeticError, ValueError):
+            if not solids:
+                raise
+            issues.append(_error("calculation_failed", "flowsheet", None, target=fs.name,
+                                 detail="The slurry balance is outside the finite numeric range."))
+            return self._result(doc, False, issues)
         issues += _balance_issues(balance)
         out = copy.deepcopy(doc)
         out["results"] = {
@@ -1236,7 +1254,9 @@ class ReferenceAdapter:
             "engine_version": self.version(),
             "converged": True,
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "streams": {sid: {**_state_out(st, th.ids), **stream_properties(th, st)} for sid, st in states.items()},
+            "streams": {sid: {**_state_out(st, th.ids), **stream_properties(th, st),
+                              **({"solids": solids[sid]} if sid in solids else {})}
+                        for sid, st in states.items()},
             "units": unit_results,
             "balance": balance,
             **({"profiles": profiles} if profiles else {}),
@@ -1545,6 +1565,8 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
                                  type=u.type))
 
     t = u.type
+    if t == "filter":
+        return slurry._filter_issues(u, ins, outs)
     if t == "feed":
         need("out", outs)
         no_extra({"out"}, outs)
@@ -2099,6 +2121,67 @@ def _solve_feed(u, inlets, outs, th, fs):
     else:
         state = th.flash(zs, P=P, VF=st.vapor_fraction.value)  # type: ignore[union-attr]
     return {"out": _scaled(state, F)}, {}
+
+
+def _solve_filter(u, inlets, outs, th, fs):
+    feed = inlets["in"]
+    if feed.F > _ZERO_FLOW:
+        phases = _stream_phases(th, feed)
+        if ((feed.VF or 0.0) > 1e-9 or phases is None or phases.liquid0 is None
+                or len(getattr(phases, "liquids", (phases.liquid0,))) != 1):
+            raise slurry.SolidsError(u.id, "Filter requires a single-liquid carrier.", "solids_filter_liquid")
+    liquid = u.specs["cake_liquid_fraction"].value
+    return {"cake": _scaled(feed, feed.F * liquid),
+            "filtrate": _scaled(feed, feed.F * (1 - liquid))}, {}
+
+
+def _slurry_energy(u, inlets, parts, out, results, th):
+    """Correct the carrier-only solution at fixed duty, or report the slurry duty."""
+    carriers = [(part, inlets[port].T) for port, part in parts.items() if part]
+    if out.F <= _ZERO_FLOW and u.type == "pump":
+        raise slurry.SolidsError(u.id, "A slurry pump requires a flowing liquid carrier.")
+    if out.F <= _ZERO_FLOW and u.type == "heater" and "temperature" not in u.specs:
+        raise slurry.SolidsError(u.id, "This thermal specification requires a flowing fluid carrier.")
+    changes = [out.T - temperature for _, temperature in carriers]
+    if not any(changes):
+        return out
+
+    if u.type == "heater" and "duty" not in u.specs:
+        duty = results["duty"]["value"] + math.fsum(
+            slurry._sensible_change(part, u.id, delta) for (part, _), delta in zip(carriers, changes))
+        if not math.isfinite(duty):
+            raise slurry.SolidsError(u.id, "Slurry duty is outside the finite numeric range.")
+        results["duty"] = _q(duty, "W")
+    else:
+        capacities = [(slurry._heat_capacity(part, u.id), T) for part, T in carriers]
+        total = math.fsum(c for c, _ in capacities)
+        reference = math.fsum((c / total) * T for c, T in capacities)
+        if out.F <= _ZERO_FLOW:
+            out = _empty(reference, out.P)
+        else:
+            from scipy.optimize import brentq
+
+            # Solve in carrier enthalpy so the flash can traverse a latent-heat interval.
+            H = out.H
+            other = th.flash(out.zs, P=out.P, T=reference).H
+
+            def residual(h):
+                st = th.flash(out.zs, P=out.P, H=h)
+                return (h - H) * out.F + total * (st.T - reference)
+
+            lo, hi = sorted((H, other))
+            h = brentq(residual, lo, hi) if lo != hi else H
+            if abs(residual(h)) > 1e-6 * max(1.0, abs(total * (out.T - reference))):
+                raise slurry.SolidsError(u.id, "Could not close the slurry energy balance.")
+            out = _scaled(th.flash(out.zs, P=out.P, H=h), out.F)
+        results["temperature"] = _q(out.T, "K")
+        if "vapor_fraction" in results:
+            results["vapor_fraction"] = _q(out.VF or 0.0, "1")
+        if u.type == "valve":
+            results.update(_valve_rating(u, inlets["in"], out, th))
+    # The carrier-only trace omits the sensible heat of the solid phase.
+    results.pop(_TRACE, None)
+    return out
 
 
 def _solve_product(u, inlets, outs, th, fs):
@@ -3599,6 +3682,7 @@ _SOLVERS: dict[str, Solver] = {
     "product": _solve_product,
     "mixer": _solve_mixer,
     "splitter": _solve_splitter,
+    "filter": _solve_filter,
     "heater": _solve_heater,
     "air_cooler": _solve_air_cooler,
     "valve": _solve_valve,

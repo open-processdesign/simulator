@@ -124,6 +124,10 @@ Feed, product, mixer, splitter, flash, heater/cooler, heat exchanger, valve, pum
 
 **Feeds in mass.** Under *Composition* choose *Mass* to type mass fractions and a mass flow. The file keeps moles.
 
+**Air cooler.** Give the outlet temperature or the duty. The air temperature, tubes and fan are optional; empty fields take usual values. The results hold the area, the size of the bundle, the air flow and the fan power, which also counts in the electricity.
+
+**Solids and the filter.** *Solids in the feed*, below the composition of a feed, adds inert particles by name with their mass flow, density and specific heat. Mixers, splitters, heaters, valves, pumps and the filter carry them, and the stream table has a row for each solid. The filter takes the share of the solids that goes to the cake and the share of the liquid that stays with it. Other units and recycles cannot carry solids yet and say so.
+
 **Component splitter and yield reactor.** The splitter takes the fraction of each component that leaves at the top; the yield reactor takes kg of each component per kg of feed. Both close the balances but do not check that the separation or reaction is possible.
 
 **More rate laws.** In a CSTR or PFR, open *Reversible, catalyst and adsorption terms* below a reaction for partial pressures, rates per kg of catalyst, reverse reactions, equilibrium and Langmuir–Hinshelwood adsorption.

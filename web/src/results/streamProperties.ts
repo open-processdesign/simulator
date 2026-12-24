@@ -18,7 +18,7 @@ export interface PropertyRow {
   key: string;
   /** Name for the unit set; null for a fraction. */
   quantity: string | null;
-  component?: Component;
+  component?: Pick<Component, "id" | "name">;
   value: (id: string) => number | undefined;
 }
 
@@ -27,6 +27,10 @@ export function propertyRows(streams: Record<string, StreamResult>, components: 
   const all = Object.values(streams);
   const rows: PropertyRow[] = STREAM_PROPERTIES.filter((name) => all.some((s) => s[name])).map((name) => ({
     key: name, quantity: name, value: (id) => (streams[id]?.[name] as Quantity | undefined)?.value }));
+  const solids = [...new Set(all.flatMap((s) => Object.keys(s.solids ?? {})))];
+  rows.push(...solids.map((name) => ({ key: "solid_flow", quantity: "mass_flow", component: { id: name, name },
+    // A solved stream without the solid carries none of it.
+    value: (id: string) => (streams[id] ? streams[id].solids?.[name]?.mass_flow ?? 0 : undefined) })));
   if (!all.some((s) => s.mass_fractions)) return rows;
   return [...rows, ...components.map((c) => ({
     key: "mass_fraction", quantity: null, component: c, value: (id: string) => streams[id]?.mass_fractions?.[c.id] }))];

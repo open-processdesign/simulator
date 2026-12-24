@@ -87,6 +87,25 @@ const airCooler = group(range(4, (i) => box(0.12, 1.9, 0.12, iron, i % 2 ? 1.5 :
   box(0.18, 0.5, 1.9, heat, -1.7, 2.15), box(0.18, 0.5, 1.9, heat, 1.7, 2.15), box(3.3, 0.5, 0.06, heat, 0, 2.15, -0.92), box(3.3, 0.12, 0.06, heat, 0, 1.95, 0.92),
   range(3, (k) => range(11, (i) => rod(V(-1.65, 2.02 + k * 0.14, -0.8 + i * 0.16), V(1.65, 2.02 + k * 0.14, -0.8 + i * 0.16), 0.05, copper, 0.05, 12))), range(48, (i) => box(0.012, 0.42, 1.76, steel, -1.55 + i * 0.066, 2.16)),
   [-0.78, 0.78].map((x) => group(at(group(fan(0.66, 0)), x, 1.55, 0), cyl(0.05, 1.05, 1.5, steel, 0.05, x), at(turn(motor(0.17, 0.4), 0, 0, -PI / 2), x, 1.05))), nozzle(-1.7, 2.35, 0.5, 0, 1, 0, 0.4), nozzle(1.7, 2, 0.5, 0, -1, 0, 0.45));
+const airCoolerInduced = group(range(4, (i) => box(0.12, 1.2, 0.12, iron, i % 2 ? 1.5 : -1.5, 0.6, i < 2 ? 0.8 : -0.8)), box(3.2, 0.12, 0.12, iron, 0, 0.55, 0.8), box(3.2, 0.12, 0.12, iron, 0, 0.55, -0.8),
+  box(0.18, 0.5, 1.9, heat, -1.7, 1.45), box(0.18, 0.5, 1.9, heat, 1.7, 1.45), box(3.3, 0.5, 0.06, heat, 0, 1.45, -0.92), box(3.3, 0.12, 0.06, heat, 0, 1.25, 0.92),
+  range(3, (k) => range(11, (i) => rod(V(-1.65, 1.32 + k * 0.14, -0.8 + i * 0.16), V(1.65, 1.32 + k * 0.14, -0.8 + i * 0.16), 0.05, copper, 0.05, 12))), range(48, (i) => box(0.012, 0.42, 1.76, steel, -1.55 + i * 0.066, 1.46)),
+  box(3.3, 0.36, 1.86, heat, 0, 1.9), [-0.8, 0.8].map((x) => at(group(cyl(0.72, 0, 0.14, dark), fan(0.7, 0.3), range(3, (i) => at(turn(box(1.4, 0.03, 0.03, iron), 0, i * PI / 3, 0), 0, 0.5))), x, 2.05, 0)),
+  nozzle(-1.7, 1.65, 0.5, -1, 0, 0, 0.4), nozzle(1.7, 1.3, 0.5, 1, 0, 0, 0.4));
+
+// ---- filters ---------------------------------------------------------------------------------
+
+const filterPress = group(base(4.2, 1.5), box(0.2, 1.7, 1.5, ves, -1.7, 1.3), box(0.2, 1.7, 1.5, ves, 1.75, 1.3), box(0.16, 1.35, 1.3, ves, 0.92, 1.35),
+  [-0.72, 0.72].map((z) => box(3.5, 0.12, 0.1, iron, 0, 1.45, z)), range(18, (i) => group(box(0.07, 1.25, 1.2, white, -1.53 + i * 0.115, 1.35), box(0.035, 1.12, 1.08, i % 3 ? concrete : crude, -1.475 + i * 0.115, 1.35))),
+  lay(at(group(cyl(0.2, 0, 0.75, steel), cyl(0.09, -0.75, 0, steel)), -1.35, 1.7)), [-1.7, 1.75].map((x) => [-0.55, 0.55].map((z) => box(0.16, 0.5, 0.16, iron, x, 0.4, z))),
+  nozzle(-1.8, 1.35, 0, -1, 0, 0, 0.4, 0.15), nozzle(-1.8, 0.75, 0.5, -1, 0, 0, 0.35, 0.1), box(2.1, 0.06, 1.1, steel, -0.55, 0.3), box(2.1, 0.22, 0.05, steel, -0.55, 0.4, 0.55));
+
+/** The drum turns in a trough of slurry; the cake is scraped off on the far side. */
+const drumFilter = group(base(3.6, 2.6), [-1.3, 1.3].map((x) => box(0.16, 1.1, 1.7, iron, x, 0.7)),
+  at(lay(group(cyl(1.0, -1.1, 1.1, white), ring(1.01, 0.05, ves, -1.1), ring(1.01, 0.05, ves, 1.1), ring(1.0, 0.02, dark, -0.37), ring(1.0, 0.02, dark, 0.37), cyl(0.14, -1.75, 1.75, steel),
+    lathe([[1.0, -1.02], [1.09, -1.02], [1.09, 1.02], [1.0, 1.02]], crude, PI * 0.45, PI * 1.05))), 0, 1.45),
+  box(2.5, 0.08, 2.3, ves, 0, 0.42), box(2.5, 0.95, 0.07, ves, 0, 0.87, 1.15), box(2.5, 0.95, 0.07, ves, 0, 0.87, -1.15), box(0.07, 0.95, 2.3, ves, -1.25, 0.87), box(0.07, 0.95, 2.3, ves, 1.25, 0.87),
+  box(2.36, 0.05, 0.12, crude, 0, 1.12, 1.07), at(turn(motor(0.24, 0.6), 0, 0, 0), 1.95, 1.45), box(0.5, 1.1, 0.5, iron, 1.95, 0.65), nozzle(-1.75, 1.45, 0, -1, 0, 0, 0.35, 0.14), nozzle(0, 0.6, 1.15, 0, 0, 1, 0.35, 0.13));
 const uPipe = (y1, y2, x, r, m, dir = 1) => pipe([[x, y1, 0], [x + dir * (y2 - y1) * 0.62, y1, 0], [x + dir * (y2 - y1) * 0.62, y2, 0], [x, y2, 0]], r, m, (y2 - y1) * 0.5);
 
 // ---- valves ----------------------------------------------------------------------------------
@@ -206,6 +225,9 @@ export const MODELS = {
   spiral_exchanger: () => { const sp = (o, m) => new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([...range(200, (_, f) => { const a = f * 5 * 2 * PI + o, r = 0.25 + f * 0.92; return new THREE.Vector2(r * Math.cos(a), r * Math.sin(a)); }), ...range(200, (_, q) => { const f = 1 - q, a = f * 5 * 2 * PI + o, r = 0.29 + f * 0.92; return new THREE.Vector2(r * Math.cos(a), r * Math.sin(a)); })]), { depth: 1, bevelEnabled: false }), m);
     return group(at(turn(wall(1.3, -0.55, 0.55, heat, 0, 0, 0.06), PI / 2), 0, 1.75), at(group(sp(0, copper), sp(PI, steel)), 0, 1.75, -0.5), at(turn(cyl(1.28, -0.02, 0.02, heat), PI / 2), 0, 1.75, -0.53), rod(V(0, 1.75, 0.3), V(0, 1.75, 0.95), 0.18, steel), flange(V(0, 1.75, 0.95), V(0, 0, 1), 0.18), nozzle(0, 3, 0, 0, 1, 0, 0.45, 0.16), nozzle(1.25, 1.75, 0, 1, 0, 0, 0.45, 0.16), saddles(1.3, 1.75, [0]).map((s) => turn(s, 0, PI / 2)), base(2.2, 1.3, 0, 0, 0.08)); },
   air_cooler: () => airCooler,
+  air_cooler_induced: () => airCoolerInduced,
+  filter_press: () => filterPress,
+  filter_drum: () => drumFilter,
   fired_heater: () => group(range(4, (i) => box(0.12, 0.7, 0.12, iron, i % 2 ? 0.95 : -0.95, 0.35, i < 2 ? 0.7 : -0.7)), box(2.3, 0.12, 1.8, heat, 0, 0.75), box(2.3, 2.2, 0.1, heat, 0, 1.9, -0.85), box(0.1, 2.2, 1.8, heat, -1.1, 1.9), box(0.1, 2.2, 1.8, heat, 1.1, 1.9), box(0.3, 2.2, 0.1, heat, -1, 1.9, 0.85), box(0.3, 2.2, 0.1, heat, 1, 1.9, 0.85), box(1.8, 0.25, 0.1, heat, 0, 2.88, 0.85), box(2.1, 2.1, 0.04, paint("#d9c7a8"), 0, 1.9, -0.78),
     range(8, (i) => rod(V(-0.92, 1.1 + i * 0.23, -0.4), V(0.92, 1.1 + i * 0.23, -0.4), 0.06, copper)), range(7, (i) => at(turn(new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.06, 10, 20, PI), copper), 0, 0, i % 2 ? -PI / 2 : PI / 2), i % 2 ? 0.92 : -0.92, 1.215 + i * 0.23, -0.4)), [-0.5, 0, 0.5].map((x) => group(cyl(0.12, 0.8, 0.92, iron, 0.12, x, 0.1), at(lathe([[0, 0], [0.13, 0.1], [0.15, 0.25], [0.08, 0.6], [0, 0.95]], flame), x, 0.9, 0.1))),
     at(turn(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.62, 0.7, 4, 1), heat), 0, PI / 4, 0), 0, 3.35), box(0.8, 0.6, 0.8, heat, 0, 3.9), cyl(0.3, 4.1, 5.9, steel), ring(0.31, 0.03, iron, 5.8), nozzle(1.05, 2.71, -0.4, 1, 0, 0, 0.5, 0.09), nozzle(1.05, 1.1, -0.4, 1, 0, 0, 0.5, 0.09)),

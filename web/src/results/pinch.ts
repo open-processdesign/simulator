@@ -27,7 +27,7 @@ export function processHeatLoads(doc: Flowsheet, results: RunResults): HeatLoad[
   for (const unit of doc.units) {
     const duty = results.units[unit.id]?.duty?.value;
     if (!duty || !Number.isFinite(duty)) continue;
-    const sides = unit.type === "heater"
+    const sides = unit.type === "heater" || unit.type === "air_cooler"
       ? [{ side: duty > 0 ? "cold" as const : "hot" as const, inlet: "in", outlet: "out" }]
       : unit.type === "heat_exchanger"
         ? [{ side: "hot" as const, inlet: "hot_in", outlet: "hot_out" },

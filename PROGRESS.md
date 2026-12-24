@@ -1794,6 +1794,13 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: No tests run because no dataset or lookup module was added.
 - Next / blockers: T301 needs readable experimental tables covering the speed lines and their stall or surge points. T300 needs tabulated flow, head, efficiency and NPSH at 3% head loss or inception for the same pump configuration.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T159B2 (engine part 1)
+
+- Done: optional inert solid streams, pass-through balances, and an isothermal filter in the reference and DWSIM adapters (D310). Filter ports are `in`, `filtrate` and `cake`. Both specs use unit `1`: `solids_recovery` and `cake_liquid_fraction` (share of entering liquid to cake).
+- Interface handoff: add feed editing for `state.solids[id]` (`mass_flow`, optional `density`, `specific_heat` and `psd` points with `size` and `passing`). Show the independent solids block in solved streams and `balance.solid_components` when present. Add the filter symbol, ports, specs and English/Turkish labels. Existing issue codes are reused. Slurry solves suppress carrier-only traces when the energy calculation is corrected.
+- Tests: 238 passed across schema, models, reference and DWSIM adapters, own units, balances, and recycle and simultaneous solvers. All 15 example documents round-trip, and their reference results and issues match HEAD after removing timestamps.
+- Next / blockers: Claude's UI work, then flowsheet crystalliser, dryer and cyclone. A solid-phase tear balance, coupled DWSIM solving, and positive-solids support in the experimental simultaneous solver are future work. Live DWSIM interoperability needs verification.
+
 ## 2026-12-24 — ChatGPT, reviewed by Claude — T305
 
 - Done: five sieve-tray equations cover clear liquid height, dry and capillary pressure drops, effective froth height and downcomer backup. Bennett accepts an input weir height. EPA typical diameters remain available.
@@ -1851,3 +1858,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Done: `find_emission_factors_json`, `list_mass_transfer_correlations_json`, `evaluate_mass_transfer_correlation_json`, `compare_mass_transfer_correlations_json`, `electrolyte_nrtl_json`, `kinetics_library_json`, `fouling_json`, `diffusion_data_json`, `material_properties_json`, `cost_correlations_json`, `list_tray_correlations_json`, `list_tray_geometry_json`, `evaluate_tray_correlation_json`, `compare_tray_correlations_json`, `catalyst_data_json`.
 - Tests: `test_runtime_modules.py` has one case per function. The issues of the tray and catalyst modules now carry `message_key`.
 - Next / blockers: screens.
+
+## 2026-12-24 · T210, T159B2 (screens) · Claude
+- done: air cooler and filter in the palette with drawings, pictures, hints and settings; solids in the feed settings, stream table, CSV, reports and balance check.
+- done: in Turkish, the tag and the name of a unit no longer have the same label.
+- checked: web tests, engine tests of the solids, and a real run in Chromium: feed with calcite, filter, air cooler.
+- limits: no size distribution on screen; the air cooler does not carry solids; no solids in recycles.
+- next: the screen of T318 once its engine part exists (ChatGPT), or T275/T276.

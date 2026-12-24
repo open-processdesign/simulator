@@ -88,6 +88,16 @@ export interface StreamState {
   molar_flow?: Quantity;
   vapor_fraction?: Quantity;
   mole_fractions?: Record<string, number>;
+  /** Inert solids beside the fluid, by name (T159B2). */
+  solids?: Record<string, SolidFlow>;
+}
+
+/** Flow (kg/s), density (kg/m³) and specific heat (J/(kg·K)) of a solid; sizes in m with the mass share passing. */
+export interface SolidFlow {
+  mass_flow: number;
+  density?: number;
+  specific_heat?: number;
+  psd?: { size: number; passing: number }[];
 }
 
 /** Solved stream (T140): the state plus derived properties; one the engine cannot give is absent. */

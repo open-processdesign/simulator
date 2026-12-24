@@ -3,7 +3,7 @@ import type { SafetyRecord } from "@/safety/record";
 import { pruneNotes, type DrawingRecord } from "@/drawing/model";
 import { prunePid, type PidRecord } from "@/pid/model";
 import { pasteUnits, type Clip } from "./clipboard";
-import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
+import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type SolidFlow, type StreamState, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
 import { retag } from "./tags";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
@@ -57,6 +57,7 @@ export type FlowsheetAction =
   | { type: "set_spec"; id: string; name: string; quantity: Quantity | null; exclusive?: string[] }
   | { type: "connect"; from: Endpoint; to: Endpoint }
   | { type: "remove_stream"; id: string }
+  | { type: "set_solids"; id: string; solids: Record<string, SolidFlow> }
   | { type: "set_stream_state"; id: string; field: StateField; quantity: Quantity | null; exclusive?: StateField[] }
   | { type: "set_composition"; id: string; fractions: Record<string, number> | null; molar_flow?: Quantity };
 
@@ -291,6 +292,9 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
         if (action.quantity) next[action.field] = action.quantity;
         return next;
       });
+    case "set_solids":
+      return mapStreamState(doc, action.id, ({ solids: _old, ...rest }) =>
+        Object.keys(action.solids).length ? { ...rest, solids: action.solids } : rest);
     case "set_composition":
       return mapStreamState(doc, action.id, (st) => {
         const { mole_fractions: _old, ...rest } = st;

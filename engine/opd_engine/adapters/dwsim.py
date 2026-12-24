@@ -31,6 +31,7 @@ from typing import Any, Callable
 
 from pydantic import ValidationError
 
+from .. import flowsheet_solids as slurry
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Unit, check_references, load
 from .dwsim_mcp_client import DwsimMcpClient, DwsimMcpError, http_transport
@@ -38,7 +39,7 @@ from .equilibrium import P_REF, correlation_ln_k
 from .recycle import Edge, solve_plan
 
 _REACTORS = frozenset({"conversion_reactor", "equilibrium_reactor", "gibbs_reactor"})
-UNIT_TYPES = _REACTORS | {"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump",
+UNIT_TYPES = _REACTORS | {"feed", "product", "mixer", "splitter", "heater", "valve", "flash", "pump", "filter",
                           "compressor", "heat_exchanger"}
 
 # OPD package → DWSIM property package name, as `dwsim_thermo_list_property_packages` lists it.
@@ -209,10 +210,17 @@ class DwsimAdapter:
         fs = load(doc)
         assert self.client is not None
         try:
+            ins, outs = _connections(fs)
+            solids = slurry._route(fs, ins, outs)
             streams, reactor_duties = self._run(fs)
             ids = {c.name.lower(): c.id for c in fs.components}
             results = {sid: _stream_out(raw, ids) for sid, raw in streams.items()}
             units = _unit_results(fs, streams, results, reactor_duties)
+            _check_slurry_energy(fs, ins, outs, solids, streams, results, units)
+            for sid, part in solids.items():
+                results[sid]["solids"] = part
+        except slurry.SolidsError as exc:
+            return self._result(doc, False, issues + [exc.issue])
         except DwsimMcpError as exc:
             issues.append(_issue("calculation_failed", "thermo", None, detail=str(exc)))
             return self._result(doc, False, issues)
@@ -238,6 +246,8 @@ class DwsimAdapter:
         return SimulationResult(ok, doc, issues, self.name, self.version())
 
     def _check_unit(self, u: Unit, ins: dict[str, str], outs: dict[str, str]) -> list[Issue]:
+        if u.type == "filter":
+            return slurry._filter_issues(u, ins, outs)
         if u.type not in UNIT_TYPES:
             return [_issue("unsupported_unit", "unit", u.id, target=u.id, type=u.type,
                            engine=self.name)]
@@ -639,7 +649,9 @@ def _build_unit(c: DwsimMcpClient, fid: str, u: Unit, ins: dict[str, str],
         for i, port in enumerate(_port_order(ins)):
             connect(feed_stream=ins[port], feed_port=i)
         connect(product_stream=outs["out"], product_port=0)
-    elif t == "splitter":
+    elif t in ("splitter", "filter"):
+        if t == "filter":
+            spec = {"split_cake": spec["cake_liquid_fraction"]}
         add("Splitter")
         connect(feed_stream=ins["in"], feed_port=0)
         # DWSIM's split ratios are positional (SR1, SR2) and the last outlet takes the rest,
@@ -795,6 +807,40 @@ def _stream_out(raw: dict[str, Any], ids: dict[str, str]) -> dict[str, Any]:
             for name, v in mix.get("compounds", {}).items() if name.lower() in ids
         }
     return out
+
+
+def _check_slurry_energy(fs, ins, outs, solids, raw, streams, units):
+    for unit in fs.units:
+        uid = unit.id
+        if unit.type == "filter":
+            sid = ins[uid]["in"]
+            inlet = streams[sid]
+            liquid_count = sum(
+                phase.get("name", "").lower().replace(" ", "") in {"liquid1", "liquid2", "liquid3", "aqueous"}
+                and float(phase.get("fraction", 0.0)) > 1e-9 for phase in raw[sid].get("phases", [])
+            )
+            if liquid_count > 1 or inlet.get("vapor_fraction", {}).get("value", 0.0) > 1e-9:
+                raise slurry.SolidsError(uid, "Filter requires a single-liquid carrier.", "solids_filter_liquid")
+        if unit.type not in {"heater", "mixer", "valve", "pump"}:
+            continue
+        incoming = [sid for sid in ins.get(uid, {}).values() if sid in solids]
+        if not incoming:
+            continue
+        temperature = streams[outs[uid]["out"]]["temperature"]["value"]
+        changes = [slurry._sensible_change(solids[sid], uid,
+                                         temperature - streams[sid]["temperature"]["value"])
+                   for sid in incoming]
+        try:
+            change = math.fsum(changes)
+        except OverflowError as exc:
+            raise slurry.SolidsError(uid, "Slurry sensible heat is outside the finite numeric range.") from exc
+        if unit.type == "heater":
+            duty = units[uid]["duty"]["value"] + change
+            if not math.isfinite(duty):
+                raise slurry.SolidsError(uid, "Slurry duty is outside the finite numeric range.")
+            units[uid]["duty"] = _q(duty, "W")
+        elif abs(change) > 1e-6:
+            raise slurry.SolidsError(uid, "The DWSIM fluid solution does not close the slurry energy balance.")
 
 
 def _enthalpy_flow(raw: dict[str, Any]) -> float:

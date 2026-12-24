@@ -19,6 +19,8 @@ import { issuesForUnit } from "./useIssues";
 import { SymbolPicker } from "./SymbolPicker";
 import { UnitHints } from "./UnitHints";
 import { RateLawTerms, type RateLaw } from "./RateLawTerms";
+import { AirSideEditor } from "./AirSideEditor";
+import { SolidsEditor } from "./SolidsEditor";
 import { SharesEditor } from "./SharesEditor";
 import { massFractions, meanMolarMass, moleFractions, withoutMolarMass } from "@/opd/mass";
 import { GoalCard } from "@/goals/DesignGoals";
@@ -222,7 +224,7 @@ export function UnitInputs({ unit }: { unit: Unit }) {
 
 /** Unit types with settings of their own: reactions, kinetics, geometry, sizing, column design. */
 const SPECIFIC = new Set(["conversion_reactor", "equilibrium_reactor", "cstr", "pfr", "shortcut_column", "distillation_column",
-  "component_splitter", "yield_reactor", "heat_exchanger", "flash", "valve", "pump", "compressor", "polytropic_compressor", "multistage_compressor"]);
+  "component_splitter", "yield_reactor", "heat_exchanger", "air_cooler", "flash", "valve", "pump", "compressor", "polytropic_compressor", "multistage_compressor"]);
 export const hasSpecific = (type: string) => SPECIFIC.has(type);
 
 /** Settings only this kind of equipment has. */
@@ -277,6 +279,7 @@ export function UnitSpecific({ unit }: { unit: Unit }) {
         </select>
       </label>
     )}
+    {unit.type === "air_cooler" && <AirSideEditor unit={unit} />}
     {unit.type === "heat_exchanger" && <GeometryEditor unit={unit} />}
     {unit.type === "heat_exchanger" && <ZonesEditor unit={unit} />}
     {unit.type === "flash" && <VesselSizingEditor unit={unit} />}
@@ -543,6 +546,7 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
           </div>
         </>
       )}
+      <SolidsEditor key={stream.id} stream={stream} disabled={!open("solids")} />
     </fieldset>
   );
 }

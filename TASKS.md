@@ -404,7 +404,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T272 | ISA instrumentation symbols with original artwork. | T271 | done (2026-12-23) |
 | T273 | Configurable equipment tags and collision-free renumbering. | – | done (Claude; D159) |
 | T274 | Automatic orthogonal stream routing around equipment and labels. | T142 | done |
-| T275 | Nested subflowsheets with explicit boundary ports. | – | todo |
+| T275 | Nested subflowsheets with explicit boundary ports. | – | done |
 | T276 | Reusable modular process blocks. | T275 | todo |
 | T277 | Drawing layers with visibility and locking. | T271 | done |
 | T278 | Drawing notes, callouts and dimensions. | – | done |

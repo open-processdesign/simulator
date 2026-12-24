@@ -20,6 +20,8 @@ export interface DrawingNote {
   target?: PidTarget;
   /** End of a dimension line. */
   to?: Point;
+  /** The subflowsheet it is drawn in; the main sheet without one. */
+  sheet?: string;
 }
 export interface DrawingRecord { notes: DrawingNote[]; layers?: Partial<Record<Layer, LayerState>> }
 

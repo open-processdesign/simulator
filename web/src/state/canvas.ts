@@ -24,9 +24,11 @@ interface Canvas {
   actions: CanvasActions | null;
   /** Only the drawing is shown. */
   focus: boolean;
+  /** The subflowsheet that is open on the drawing; null for the main sheet (T275). */
+  sheet: string | null;
 }
 
-let current: Canvas = { actions: null, focus: false };
+let current: Canvas = { actions: null, focus: false, sheet: null };
 const listeners = new Set<() => void>();
 
 export function setCanvas(patch: Partial<Canvas>) {

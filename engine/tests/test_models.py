@@ -183,3 +183,14 @@ def test_drawing_block_is_accepted_and_ignored_by_the_engine():
     }
     jsonschema.validate(doc, SCHEMA)
     assert load(doc).to_dict()["drawing"] == doc["drawing"]
+
+
+def test_subflowsheets_are_accepted_and_ignored_by_the_engine():
+    """Units drawn as one block (T275) pass schema and model unchanged."""
+    doc = flash_dict()
+    doc["subflowsheets"] = [
+        {"id": "SUB-1", "name": "Separation", "units": ["F-101"], "at": {"x": 200, "y": 80}, "ports": [{"unit": "F-101", "port": "vapor", "name": "Light gas"}]},
+        {"id": "SUB-2", "name": "Outer", "units": [], "parent": "SUB-1", "at": {"x": 0, "y": 0}},
+    ]
+    jsonschema.validate(doc, SCHEMA)
+    assert load(doc).to_dict()["subflowsheets"] == doc["subflowsheets"]

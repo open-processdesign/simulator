@@ -428,6 +428,8 @@ class Flowsheet(_Strict):
     pid: dict[str, Any] | None = None
     # Layers, notes, callouts and dimensions of the drawing (D206): read by the web app only.
     drawing: dict[str, Any] | None = None
+    # Parts of the flowsheet drawn as one block (T275, D249): the solver always sees every unit.
+    subflowsheets: list[dict[str, Any]] | None = None
     layout: dict[str, Position] = Field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

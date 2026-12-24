@@ -870,3 +870,9 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **D248 · 2026-12-24 · One data library instead of a screen for each data module (T323).** The modules differ in shape but answer the same question: what is known, from where, and in which range. One screen shows them as tables with the source beside each value. Names of materials, equipment and conditions stay as the source gives them, in English. — accepted
 - Fouling values are measurements of one water, so the screen says that they are not design allowances.
 - Purchase costs stay in the prices of their year; the engine can index them, but only with an index value the user has.
+
+**D249 · 2026-12-24 · Subflowsheets are a way of drawing, not a second model (T275).** `subflowsheets` in the file lists which units are drawn as one block; units and streams stay in one flat list. — accepted
+- The solver, recycles across the boundary, studies, tables and reports work as before, and making a block does not make results out of date.
+- A port of the boundary is a port of a unit inside. Streams that cross it give the ports; the file also keeps those that stay open without a stream, with their names.
+- Not chosen: blocks solved on their own with a stream between levels. They would need a second convergence loop and other results for the same process.
+- The report still draws the whole flowsheet on one sheet.

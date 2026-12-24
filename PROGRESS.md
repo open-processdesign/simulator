@@ -1872,3 +1872,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: web tests, and all eight sets with the real engine in Chromium.
 - limits: mass transfer correlations, tray equations and electrolyte NRTL need input forms and have no screen yet; a kinetic record cannot be sent to a reactor from here.
 - next: T275 or those forms.
+
+## 2026-12-24 · T275 · Claude
+- done: subflowsheets: make, open, nest, copy, ungroup and delete blocks; named boundary ports; path above the drawing; list in the explorer; new units, notes and instruments go to the open sheet.
+- checked: web tests, schema and model test, and the HDA example with two nested blocks in Chromium: the run gives results in the block and results stay valid after grouping.
+- limits: the report draws one sheet with every unit; an instrument on a stream that crosses a boundary keeps one offset for both sheets.
+- next: T276 (saved blocks that can be reused).

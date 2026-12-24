@@ -185,6 +185,8 @@ export interface Flowsheet {
   pid?: import("@/pid/model").PidRecord;
   /** Layers, notes, callouts and dimensions of the drawing (T277, T278). */
   drawing?: import("@/drawing/model").DrawingRecord;
+  /** Parts drawn as one block that opens on its own sheet (T275). */
+  subflowsheets?: import("@/subflowsheets/model").Subflowsheet[];
   layout?: Record<string, UnitLayout>;
 }
 

@@ -98,6 +98,8 @@ def interaction(package: str, cas_i: str, cas_j: str) -> Found | None:
 
 def model(package: str, cas: list[str | None], constants: Any, kij: list[list[float]]) -> PcSaft | Cpa | LKP:
     if package == "LKP":
+        if set(cas) & {"7732-18-5", "67-56-1", "64-17-5"}:
+            raise ValueError("LKP failed validation for water, methanol and ethanol. Use an association model.")
         return LKP(constants.Tcs, constants.Pcs, constants.omegas, kij)
     cross = {}
     table = _table(package)

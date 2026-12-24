@@ -23,7 +23,10 @@ def _fluid(t, y, constants):
     a = (b*y + c*y**2/2 + d*y**5/5
          + tail/(2*gamma) * (-(beta+1)*np.expm1(-g) - g*e))
     z = b*y + c*y**2 + d*y**5 + tail*y**2*(beta+g)*e
-    return a, z
+    # t times the partial derivative of a with respect to t at fixed y.
+    dt = (-t*(b2+2*b3*t+3*b4*t*t)*y + t*(-c2+3*c3*t*t)*y*y/2
+          + d2*t*y**5/5 + 3*tail/(2*gamma)*(-(beta+1)*np.expm1(-g)-g*e))
+    return a, z, dt
 
 
 class LKP:
@@ -57,15 +60,30 @@ class LKP:
         v, tc, w = self._mix(n)
         total = n.sum()
         y = v * total / ((.2905 - .085*w)*V)
-        a, z = _fluid(tc/T, y, _SIMPLE)
-        ar, zr = _fluid(tc/T, y, _REF)
+        a, z, _ = _fluid(tc/T, y, _SIMPLE)
+        ar, zr, _ = _fluid(tc/T, y, _REF)
         return total*(a+w/.3978*(ar-a)), -total*(z+w/.3978*(zr-z))/V
 
     def terms(self, T, V, n, x=None):
-        f, dv = self._energy(T, V, n)
-        h = 1e-24
-        dn = np.array([self._energy(T, V, n + 1j*h*row)[0].imag/h for row in np.eye(len(n))])
-        return f, dv, dn, None
+        # Analytic mole-number gradient preserves the imaginary perturbations
+        # used by HelmholtzPhase to differentiate fugacity at constant pressure.
+        total = n.sum()
+        fractions = n/total
+        v, tc, w = self._mix(n)
+        zc = .2905 - .085*w
+        y = v*total/(zc*V)
+        a, z, dt = _fluid(tc/T, y, _SIMPLE)
+        ar, zr, dtr = _fluid(tc/T, y, _REF)
+        weight = w/.3978
+        alpha = a + weight*(ar-a)
+        pressure = z + weight*(zr-z)
+        slope = dt + weight*(dtr-dt)
+        dw = self.omega - w
+        dlogv = 2*((self.vij @ fractions)/v - 1)
+        dlogt = 2*((self.tij @ fractions)/(tc*v**.25) - 1) - .25*dlogv
+        dlogy = 1 + dlogv + .085*dw/zc
+        dn = alpha + pressure*dlogy + slope*dlogt + (ar-a)*dw/.3978
+        return total*alpha, -total*pressure/V, dn, None
 
     def isotherm(self, T, n):
         return lambda volume: self._energy(T, volume, n)[1]

@@ -299,11 +299,14 @@ def test_grayson_streed_in_the_drum_of_a_hydrodealkylation_plant():
 
 @pytest.mark.parametrize("package", ["SRK", "PR", "TCPR", "PRSV", "PSRK"])
 def test_hydrodealkylation_drum_with_the_equations_of_state(package):
-    """The same example; heavy K-values and the share condensed are those of the published equations."""
+    """The same example; heavy K-values and the share condensed are those of the published equations. Methane is less soluble here than in the book:
+    its interaction with benzene is fitted to measurements at 278 to 348 K (doi 10.1016/j.jct.2014.12.031), of which the coefficient that was
+    used before (0.081) gives bubble pressures 10 % too low on average, 0.101 only 3 % off."""
     state = method(package, "hydrogen", "methane", "benzene", "toluene").flash_raw([.3177, .5894, .0715, .0214], T=322.04, P=3.344e6)
     K = [y / x for y, x in zip(state.gas.zs, state.liquid0.zs)]
     assert 1 - state.VF * sum(state.gas.zs[2:]) / .0929 == pytest.approx(.875, abs=.015)
-    assert K[1:] == pytest.approx([14.5, .0160, .0058], rel=.1)
+    assert K[2:] == pytest.approx([.0160, .0058], rel=.1)
+    assert K[1] == (pytest.approx(14.5, rel=.1) if package == "PSRK" else pytest.approx(16.3, rel=.03))
 
 
 # ------------------------------------------------------------------ K-values of the user

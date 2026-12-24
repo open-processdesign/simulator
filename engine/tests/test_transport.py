@@ -160,7 +160,6 @@ def test_an_aqueous_mixture_has_a_viscosity():
     state = th.flash([0.2, 0.8], T=298.15, P=1e5)
     state.F = 1.0
     mu = stream_properties(th, state)["viscosity"]["value"]
-    parts = [p.T_dependent_property(298.15) for p in th.props.ViscosityLiquids]
-    assert math.log(mu) == pytest.approx(0.2 * math.log(parts[0]) + 0.8 * math.log(parts[1]), rel=1e-4)
-    # Measured: 2.85 mPa s. Hydrogen bonds make the mixture three times as viscous as this rule says (docs/VALIDATION.md, T1272).
-    assert mu == pytest.approx(0.93e-3, rel=0.02)
+    # The rule alone gives 0.93 mPa s; hydrogen bonds make it more viscous. Measured: J. Chem. Thermodyn. 2018, 10.1016/j.jct.2018.02.022 (T1272).
+    assert th.props.ViscosityLiquidMixture.original.mixture_property(298.15, 1e5, [0.2, 0.8], [0.39, 0.61]) == pytest.approx(0.93e-3, rel=0.02)
+    assert mu == pytest.approx(2.37e-3, rel=0.05)

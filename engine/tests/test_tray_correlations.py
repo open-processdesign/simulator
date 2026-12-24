@@ -101,7 +101,7 @@ ETHANOL = {"clear_liquid_height": 0.0173, "hole_diameter": 5e-3, "hole_velocity"
     ({"id": "hole_froude", **{k: v for k, v in ETHANOL.items() if k != "hole_diameter"}}, 18.48 * (1.923 / (986 * 9.80665 * 0.0173)) ** 0.5, 1e-9),
     # d_h²σ/ρ_L = 1 and S/h = 25: 0.0277 · 0.001^0.1 · 5.
     ({"id": "kister_haas_1990", "hole_diameter": 0.01, "surface_tension": 0.01, "liquid_density": 1000, "gas_density": 1, "tray_spacing": 0.5,
-      "clear_liquid_height": 0.02}, 0.0694152, 1e-5),
+      "clear_liquid_height": 0.02}, 0.0694144, 1e-5),
     # Load 0.1 m/s, so the liquid share is e^(−12.55 · 0.1^0.91) = 0.21353. h = d: froth 0.04683 + 2.93892 m, exponent 0.57444;
     # h = 2d: froth 0.09366 + 1.08406 m, exponent 0.18210. Then 0.00335 (froth/0.5)^1.1 √101 (h/froth)^exponent.
     ({"id": "bennett_entrainment", **BENNETT, "clear_liquid_height": 0.01}, 0.0091017, 1e-4),

@@ -234,6 +234,7 @@ class ReactorSolution:
     T: float
     extents: list[float]  # mol/s per reaction (V·r for a CSTR, ∫ r dV for a PFR)
     profile: dict[str, Any] | None = None
+    states: list[float] = field(default_factory=list)  # CSTR: outlet temperatures of all steady states, if they were sought
 
 
 def molar_volume(th: Any, phase: str, T: float, P: float, z: list[float]) -> float:
@@ -242,9 +243,15 @@ def molar_volume(th: Any, phase: str, T: float, P: float, z: list[float]) -> flo
 
 
 def solve_cstr(th: Any, laws: list[RateLaw], flows_in: list[float], P: float, volume: float,
-               phase: str, temperature_of: Callable[[list[float]], float], density: float = 1.0) -> ReactorSolution:
-    """`temperature_of(flows)` gives the outlet T (fixed, or from the energy balance)."""
-    from scipy.optimize import root
+               phase: str, temperature_of: Callable[[list[float]], float], density: float = 1.0,
+               seek: bool = False, hot: bool = False) -> ReactorSolution:
+    """`temperature_of(flows)` gives the outlet T (fixed, or from the energy balance).
+
+    The solver starts without reaction and so ends at the coldest steady state. An exothermic reaction can have
+    three (van Heerden, Ind. Eng. Chem. 45 (1953) 1242: the heat made follows an S-shaped curve, the heat taken
+    away a line). With `seek`, and for `hot`, the extent of a single reaction is searched for all of them;
+    `hot` returns the one with the largest extent."""
+    from scipy.optimize import brentq, root
 
     nc, nr = len(flows_in), len(laws)
     scale = max(sum(flows_in), 1e-12)
@@ -266,20 +273,33 @@ def solve_cstr(th: Any, laws: list[RateLaw], flows_in: list[float], P: float, vo
         _, r = state(flows_of(xi))
         return [(xi[k] - volume * r[k]) / scale for k in range(nr)]
 
+    def search() -> list[float]:
+        """Every extent of a single reaction that solves the equations, from a grid that is fine at both ends."""
+        most = min((n / -v for n, v in zip(flows_in, laws[0].stoichiometry) if v < 0), default=0.0) / scale
+        ends = [most * 10.0**-k for k in range(2, 8)]
+        grid = sorted({0.0, *ends, *(most * k / 24 for k in range(1, 24)), *(most - e for e in ends), most})
+        off = [residual([u])[0] for u in grid]
+        return [a if fa == 0 else float(brentq(lambda u: residual([u])[0], a, b, xtol=1e-14, rtol=1e-13))
+                for a, b, fa, fb in zip(grid, grid[1:], off, off[1:]) if fa * fb < 0 or fa == 0]
+
+    found = search() if (seek or hot) and nr == 1 else []
     sol = None
     for method in ("hybr", "lm"):
         sol = root(residual, [0.0] * nr, method=method)
         if max(abs(v) for v in residual(sol.x)) < 1e-10:
             break
-    else:
-        raise KineticsError("reactor_not_converged", detail=str(sol.message))
-    xi = [float(v) * scale for v in sol.x]
+    else:  # a feed that lights by itself is far from the start without reaction
+        found = found or (search() if nr == 1 else [])
+        if not found:
+            raise KineticsError("reactor_not_converged", detail=str(sol.message))
+        sol.x = found[:1]
+    xi = [float(v) * scale for v in (found[-1:] if hot and found else sol.x)]
     flows = flows_of(xi)
     if min(flows) < -1e-9 * scale:
         raise KineticsError("reactor_not_converged", detail="negative outlet flow")
     flows = [max(f, 0.0) for f in flows]
     T, _ = state(flows)
-    return ReactorSolution(flows, T, xi)
+    return ReactorSolution(flows, T, xi, states=[state(flows_of([u * scale]))[0] for u in found])
 
 
 def solve_pfr(th: Any, laws: list[RateLaw], flows_in: list[float], P: float, volume: float,

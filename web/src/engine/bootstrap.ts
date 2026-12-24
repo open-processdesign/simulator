@@ -320,7 +320,9 @@ export interface AnalysisResult {
   limit_reached?: boolean;
   /** Recycles and design targets solved as one system (T286A, T289). */
   simultaneous?: { method: "newton" | "homotopy" | null; history: { iteration: number; residual: number; homotopy: number }[];
-    adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[] };
+    adjusted: { variable: StudyVariable; observe: StudyVariable; value: Quantity; start: number; observed: Quantity; target: number }[];
+    /** Every steady state that the search found; the first is the one of the document (T517). */
+    states?: { hottest: string; temperature: Quantity; streams: Record<string, { temperature: Quantity; pressure: Quantity; molar_flow: Quantity }>; inputs: number[] }[] };
   /** Dated prices and costs in one currency (T245, T247). */
   price_records?: { currency: string; date: string; index: string | null; prices: PriceRow[]; costs: (PriceBase & { name: string })[] };
   /** Averages of plant tags beside the run (T321); series in s since the start of the window. */

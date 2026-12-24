@@ -1077,3 +1077,30 @@ All 126 planned cases are linked to tests. The reference is never the engine's o
 - **Steps of the dynamic flowsheet.** A controller acts once per step, so its first move comes one step late. At steps of 6 s and residence times of 20 and 100 s a stream is off by up to 12 % of the disturbance for a moment; the error halves with the step. Without a controller it falls with the square of the step.
 - **Found and fixed.** (1) A move of a controller entered the vessels as a slope carried on from the step before: responses were twice as far off, the material balance was off by 0.04 %, and a cascade that settles by theory diverged. The inflow is now calculated again after a move, which costs one more solution of the flowsheet per step. (2) The margins of a single loop were reported as unlimited when the time constant was more than about 67,000 dead times. (3) The steps of the single loop are five times finer: the error of PID falls from 3 % to below 2 %. (4) The dead time of a sensor was rounded to whole steps. (5) A controlled value that comes back to its start was given an overshoot of thousands of per cent; it has none now.
 - **Not compared:** a measured response of a plant.
+
+## Large flowsheets and the solver (T513, T517, T518, T520, T535, T1024; T957 to T973; `engine/tests/test_large_flowsheets.py`, `test_val_solver.py`, `test_steady_states.py`, `test_val_optimize.py`)
+
+`engine/scripts/large_flowsheets.py` draws a row of plant sections of ten units each (mixers, heater, reactor, splitters). Every section has a gas recycle of its own and exchanges gas and liquid with its neighbours, so the whole row is one loop. At fixed temperatures the component balances are linear; numpy solves them without the engine.
+
+| Units | Streams cut | Share of gas that returns | Passes before → now | Time before → now | Largest error of a component flow |
+|---|---|---|---|---|---|
+| 48 | 5 | 0.7 | 17 → 17 | 2.3 → 1.7 s | 5e-10 |
+| 98 | 10 | 0.7 | 20 → 20 | 2.6 → 2.1 s | 1e-8 |
+| 198 | 20 | 0.7 | 27 → 27 | 8.1 → 5.4 s | 1e-8 |
+| 48 | 5 | 0.95 | 23 → 23 | 2.2 → 1.5 s | 5e-8 |
+| 98 | 10 | 0.95 | 36 → 34 | 8.5 → 4.7 s | 3e-8 |
+| 198 | 20 | 0.95 | 51 → 47 | 25.9 → 14.6 s | 1e-8 |
+
+Wegstein's method, native Python, both versions run at the same time on one machine; the errors are shares of the flow of the stream. Drawing: finding the way of all 236 pipes of the 198 units took 120 to 165 ms and takes about 80 ms, and moving a unit now looks for a new way only for the pipes near it. `web/e2e/large.spec.ts` draws, moves and solves the three sizes in a browser on every pull request.
+
+| Check | Reference | Result |
+|---|---|---|
+| Direct substitution, Wegstein, Broyden and Newton, one by one | closed forms of a mixer and a splitter (up to 95 % returned), nested loops, a flash loop, a linear map, the balances above | the same steady state; substitution loses the share that theory gives |
+| The same plant cut at twice as many streams, lists reversed | the balances above | 1e-6; before, one of these plants stopped with "enthalpy below the temperature range" |
+| Coupled hydrodealkylation loops with flashes and compressors | Wegstein, Broyden and the simultaneous solver against each other; carbon rings of the feed | flows 1e-5, rings 1e-6 |
+| Sparse solution of the balances, 48 to 25,000 units | a solution that was chosen beforehand | 1e-13; the time grows with the size (1 to 22 ms), LAPACK needs 190 ms at 2,000 unknowns |
+| Adiabatic stirred tank, ethylene in hydrogen | three states from separate enthalpy integrals and a grid | 0.5 K at the outlet |
+| Adiabatic tube with 60 % returned | three states from a separate integration of the tube | 0.5 K; the search finds all three |
+| Optimiser: small and narrow allowed regions, almost an equation, curved valley, two valleys, objective times 1e-6 and 1e6 | solutions by hand | 1e-4 in general; Rosenbrock's valley ends at 2e-4 instead of 0 (before: 5e-3) |
+
+**Limits.** Newton's method on the tear streams needs one pass per unknown and is meant for small loops: 20 streams with four components are 120 passes for each step. The search for steady states starts from 13 temperatures of the tear streams and proves nothing about states that no start leads to; it does not look into columns or into tanks with several reactions (T1230). No published plant with several coupled recycles and every input was found.

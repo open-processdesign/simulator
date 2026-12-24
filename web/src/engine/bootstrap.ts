@@ -52,6 +52,9 @@ export type Calculation =
   | "diagram"
   | "simultaneous"
   | "sankey"
+  | "sds_links"
+  | "ghs"
+  | "compatibility"
   | "solid_liquid"
   | "envelope_lines"
   | "prsv"
@@ -442,6 +445,9 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       solid_liquid: runtime.solid_liquid_json as (doc: string, request: string) => string,
       envelope_lines: runtime.envelope_lines_json as (doc: string, request: string) => string,
       prsv: runtime.prsv_json as (doc: string, request: string) => string,
+      sds_links: runtime.sds_links_json as (doc: string, request: string) => string,
+      ghs: runtime.ghs_json as (doc: string, request: string) => string,
+      compatibility: runtime.compatibility_json as (doc: string, request: string) => string,
       sankey: runtime.sankey_json as (doc: string, request: string) => string,
       exchanger_network: runtime.exchanger_network_json as (doc: string, request: string) => string,
       pareto: runtime.pareto_json as (doc: string, request: string) => string,

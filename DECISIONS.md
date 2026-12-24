@@ -468,6 +468,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D205 · 2026-12-24 · Chemical safety records belong to the flowsheet file (T261–T263).** Safety data sheets, GHS classes and pairs of components are saved under `safety.chemicals`, next to the HAZOP and alarm records, so they travel with the file and undo works.
+- Sheets and classes refer to a chemical by CAS number, pairs by component ID.
+- The app ships no classification and no compatibility data, and never opens or reads a sheet.
+- An incomplete record is marked and not sent to the engine, because one wrong record would stop the whole check.
+- A pair counts as reviewed only with a name and a date.
+
+— Claude, 24 Dec 2026
+
 **D204 · 2026-12-24 · One module each for water targets and green metrics (T256, T259).** Both existed twice after two sessions worked at the same time. `water.py` (D161) and `green_metrics.py` (D158) stay; `water_pinch.py` (D213) and `green.py` are deleted, and the two screens use the ones that stay.
 - Water targets now also take fixed sources, fixed sinks and a regeneration. Both modules reproduce the first example of Wang and Smith (90 t/h against 112.5 t/h, pinch 100 ppm).
 - Fresh water dirtier than an inlet limit has no reuse target now, where the old module gave one with a warning. The screen says so before the calculation.

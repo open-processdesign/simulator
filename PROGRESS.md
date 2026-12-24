@@ -2118,6 +2118,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits: one liquid phase, uniform pressure, no heat of the metal in the column.
 - next: dynamics, T471 to T490.
 
+## 2026-12-24 · T770 to T808 (tests of heat transfer) · Claude (Duet, third session)
+- done: 37 suites closed and 39 linked to their evidence in `docs/validation_case_plan.csv` (255 of 300 cases; the others have a reason); 130 new tests in `test_val_heat_streams.py` and `test_val_heat_equipment.py`; three new cases in the Validation Center.
+- wrong results found and fixed: the water dew point of flue gas was 0.7 to 1.3 K low; the Bell–Delaware calculator stopped with zero clearances.
+- found outside this range, not changed: T1260 (liquid enthalpy with activity models) and T1261 (GERG-2008 and liquid water).
+- blocked: T796 waits for T421 (plates with two phases), T808 for T530 (measured exchanger).
+- next: reactors, T734 to T769, then hydraulics, T809 to T849.
+
 ## 2026-12-24 · T450 to T455, T667 to T672 · Claude (Duet, second thread)
 - done: gas membrane, reverse osmosis and adsorption beds on the flowsheet; calculator "Adsorption of a mixture"; example of a two-stage CO₂ plant; units described as data can ask for one number per component.
 - checked: Geankoplis (gas membranes and reverse osmosis), a CHEMCAD plant from a paper, a measured brackish-water plant, 16 measured gas mixtures on activated carbon. Six new cases in the Validation Center.

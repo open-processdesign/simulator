@@ -1033,6 +1033,12 @@ A column over time needs some 10⁵ bubble points, too many for the general flas
 
 The stage energy balances use the derivative of the saturated-liquid enthalpy with composition, so the vapour flows follow from a linear system and no differential-algebraic solver is needed.
 
+## D610 — Evidence of the validation campaign (Claude, Duet; T770 to T808)
+
+A planned case in `docs/validation_case_plan.csv` counts only when it names a test or a case file that runs on every pull request; `engine/tests/test_validation_plan.py` fails when that evidence disappears. One test may serve several slots of a suite if it checks several things; it is one independent scenario. A slot without a source or a distinct condition stays "not run" with its reason, and the planned numbers are not a goal.
+
+Enthalpies, densities and transport properties of pure fluids for these tests come from the published reference equations of state, read from Wolfram ThermodynamicData and typed into `engine/tests/reference_fluids.py`, because no code of the engine uses them.
+
 ## D560 — Component tables and cyclic beds (Claude, Duet; T450 to T455)
 
 - A unit described as data can now ask for one number per component (`by_component` in the engine, `perComponent` on the screen); the values are in the options as `{component: SI number}`. A component without a value is an error unless the description has a usual value.

@@ -288,7 +288,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T191 | Hayden–O’Connell vapour association for polar systems. | – | todo (ChatGPT) |
 | T192 | PSRK mixture fugacity derivatives and independent VLE validation. | T110b | blocked |
 | T193 | Lee–Kesler–Plöcker mixture model. | T159H | linked |
-| T194 | Solid–liquid equilibria and solubility curves of molecular solids (salts are in T187). | T187, T311 | todo (ChatGPT) |
+| T194 | Solid–liquid equilibria and solubility curves of molecular solids (salts are in T187). | T187, T311 | done (engine; 2026-12-24) |
 | T195 | Gas hydrate equilibrium boundary and validity limits. | – | todo (ChatGPT) |
 | T196 | Extend the P–T envelope (T143A already has the critical point, cricondentherm and cricondenbar) to critical loci, quality lines and branch tracking. | T143 | todo (ChatGPT) |
 | T197 | Electrolyte NRTL and extensions with speciation benchmarks. The Pitzer model itself is T187. | T187 | todo (ChatGPT) |

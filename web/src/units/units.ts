@@ -9,7 +9,7 @@ export const UNIT_SETS: UnitSet[] = ["SI", "METRIC", "ENGLISH"];
 
 export type Kind =
   | "temperature" | "temperature_difference" | "pressure" | "pressure_difference"
-  | "molar_flow" | "power" | "ua" | "fraction" | "number" | "volume" | "time" | "molar_energy"
+  | "molar_flow" | "power" | "ua" | "fraction" | "ppm" | "number" | "volume" | "time" | "molar_energy"
   | "length" | "diameter" | "roughness" | "area" | "orifice_area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
   | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "specific_heat" | "viscosity" | "amount" | "energy" | "percent"
   | "money" | "energy_price" | "emission" | "molar_volume" | "permeance" | "loading" | "rate_constant"

@@ -1,0 +1,29 @@
+{
+  "id": "cyclohexane-nonane-1atm",
+  "order": 23,
+  "group": "vle",
+  "title": {"en": "Cyclohexane and n-nonane at 101.3 kPa", "tr": "101,3 kPa'da siklohekzan ve n-nonan"},
+  "source": {
+    "kind": "experiment",
+    "text": "Gupta, Lee, Fluid Phase Equilib. 313 (2012) 190–195",
+    "url": "https://doi.org/10.1016/j.fluid.2011.10.009",
+    "data": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2011.10.009.html"
+  },
+  "kind": "bubble",
+  "components": [{"id": "cyclohexane", "name": "Cyclohexane", "cas": "110-82-7"}, {"id": "nonane", "name": "n-Nonane", "cas": "111-84-2"}],
+  "models": ["REGULAR"],
+  "fixed": {"pressure": {"value": 101.3, "unit": "kPa"}},
+  "units": {"temperature": "K"},
+  "tolerances": {"temperature": 1.0, "y": 0.02},
+  "points": [
+    {"x": {"cyclohexane": 0.09, "nonane": 0.91}, "temperature": 410.9, "y": {"cyclohexane": 0.321}},
+    {"x": {"cyclohexane": 0.285, "nonane": 0.715}, "temperature": 389.9, "y": {"cyclohexane": 0.705}},
+    {"x": {"cyclohexane": 0.501, "nonane": 0.499}, "temperature": 376.1, "y": {"cyclohexane": 0.866}},
+    {"x": {"cyclohexane": 0.725, "nonane": 0.275}, "temperature": 364.4, "y": {"cyclohexane": 0.948}},
+    {"x": {"cyclohexane": 0.939, "nonane": 0.061}, "temperature": 354.8, "y": {"cyclohexane": 0.995}}
+  ],
+  "gaps": [
+    {"model": "REGULAR", "quantity": "temperature", "note": {"en": "Up to 2.3 K too low. The solubility parameters are nearly equal, and the theory leaves out the difference in molecular size, which lowers the activity here.", "tr": "En çok 2,3 K düşük. Çözünürlük parametreleri neredeyse eşit; kuram, burada aktifliği düşüren molekül büyüklüğü farkını hesaba katmaz."}},
+    {"model": "REGULAR", "quantity": "y", "note": {"en": "Up to 0.06 too much cyclohexane in the vapour, for the same reason.", "tr": "Aynı nedenle buharda en çok 0,06 fazla siklohekzan."}}
+  ]
+}

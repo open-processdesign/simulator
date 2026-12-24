@@ -1969,6 +1969,26 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked while reviewing: coefficients of Lee–Kesler–Plöcker against the teqp source, the Hayden–O'Connell equations by hand, the brine and solids balances.
 - next: T1017 (browser tests), then T1019, T1020, then the distillation, thermodynamics and solver ranges, coursework subjects first.
 
+## 2026-12-24 · T1017 · Claude
+- done: six browser tests with the real engine (column with save and reopen, recycle plant, second run after a change, all views in English and Turkish, phone width) and `browser.yml`; engine tests in parallel in CI.
+- checked: all six passed locally in Chrome.
+- found by another session: weak tests and one weak source in the data modules of #274–#283, now T1032.
+- next: thermodynamic models T326–T345.
+
+## 2026-12-24 · T334, T335, T337 · Claude
+- done: Margules, van Laar and Scatchard–Hildebrand in the engine, the regression, the model comparison and the property method page; five validation cases extended or added.
+- checked: equations against the textbook form, derivatives numerically, all engine and web tests.
+- next: T336 (Flory–Huggins), then T326 (PRSV on the flowsheet).
+
+## 2026-12-24 · T326 · Claude
+- done: PRSV in the flowsheet, diagrams, envelope, regression and model comparison; κ1 fitted when the method is loaded (0.1 s per component, kept).
+- checked: IAPWS-95 vapour pressures, Gibbs–Duhem, heat capacity against enthalpy, flash drum, CO₂–propane cases.
+- next: T336 (Flory–Huggins), T338 (volume translation), then the audits T330, T331, T339–T345.
+
+## 2026-12-24 · T1041, T1042 · Claude
+- Done: recycle loops no longer depend on the order of the units in the file (HDA template: 8 of 8 orders solve, 4 of 8 before). The packing table with an upload page as its only source is out; T299 and T212 are blocked until there is a source that can be opened. `invalid_spec` replaced by a code that has a text.
+- Next: T326–T345.
+
 ## 2026-12-24 · T418 · Claude (Duet)
 - done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).
 - checked: engine and web tests; the form's own requests answered by the real calculator. Not opened in a browser before the merge.

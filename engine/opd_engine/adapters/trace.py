@@ -33,12 +33,16 @@ _RR_TOL = 1e-10
 PACKAGE_REFERENCES = {
     "IDEAL": "raoult",
     "PR": "peng_robinson",
+    "PRSV": "prsv",
     "SRK": "soave",
     "NRTL": "nrtl",
     "WILSON": "wilson",
     "UNIQUAC": "uniquac",
     "PCSAFT": "pcsaft",
     "CPA": "cpa",
+    "MARGULES": "margules",
+    "VANLAAR": "van_laar",
+    "REGULAR": "regular_solution",
 }
 
 
@@ -69,7 +73,7 @@ def k_value_family(package: str) -> str:
     """Which K-value expression the package uses: ideal, activity or eos."""
     if package == "IDEAL":
         return "ideal"
-    if package in ("NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"):
+    if package in ("NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "MARGULES", "VANLAAR", "REGULAR"):
         return "activity"
     return "eos"
 

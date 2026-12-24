@@ -1,0 +1,29 @@
+{
+  "id": "toluene-nonane-1atm",
+  "order": 24,
+  "group": "vle",
+  "title": {"en": "Toluene and n-nonane at 101.3 kPa", "tr": "101,3 kPa'da toluen ve n-nonan"},
+  "source": {
+    "kind": "experiment",
+    "text": "Gupta, Lee, Fluid Phase Equilib. 313 (2012) 190–195",
+    "url": "https://doi.org/10.1016/j.fluid.2011.10.009",
+    "data": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2011.10.009.html"
+  },
+  "kind": "bubble",
+  "components": [{"id": "toluene", "name": "Toluene", "cas": "108-88-3"}, {"id": "nonane", "name": "n-Nonane", "cas": "111-84-2"}],
+  "models": ["REGULAR", "IDEAL"],
+  "fixed": {"pressure": {"value": 101.3, "unit": "kPa"}},
+  "units": {"temperature": "K"},
+  "tolerances": {"temperature": 1.0, "y": 0.02},
+  "points": [
+    {"x": {"toluene": 0.082, "nonane": 0.918}, "temperature": 416.4, "y": {"toluene": 0.218}},
+    {"x": {"toluene": 0.293, "nonane": 0.707}, "temperature": 405, "y": {"toluene": 0.544}},
+    {"x": {"toluene": 0.516, "nonane": 0.484}, "temperature": 395.4, "y": {"toluene": 0.76}},
+    {"x": {"toluene": 0.664, "nonane": 0.336}, "temperature": 390.5, "y": {"toluene": 0.849}},
+    {"x": {"toluene": 0.922, "nonane": 0.078}, "temperature": 384.5, "y": {"toluene": 0.967}}
+  ],
+  "gaps": [
+    {"model": "REGULAR", "quantity": "y", "note": {"en": "One point: at x = 0.293 the vapour holds 0.04 more toluene than measured. The model has no parameter fitted to the pair.", "tr": "Tek nokta: x = 0,293'te buharda ölçülenden 0,04 fazla toluen var. Modelde bu çifte uydurulmuş bir parametre yok."}},
+    {"model": "IDEAL", "quantity": "temperature", "note": {"en": "Raoult's law ignores the positive deviation of an aromatic with an alkane and boils up to 3 K too high; the regular solution corrects it.", "tr": "Raoult yasası, aromatik ile alkanın pozitif sapmasını hesaba katmaz ve en çok 3 K yüksek kaynatır; düzenli çözelti bunu düzeltir."}}
+  ]
+}

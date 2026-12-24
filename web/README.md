@@ -30,3 +30,17 @@ flash-drum example once during boot so the first real run is fast.
 - Self-hosting / offline: build with `VITE_PYODIDE_URL=/pyodide/` (absolute URL or root-relative path to an unpacked
   Pyodide release) and `VITE_WHEELS=/wheels/thermo-….whl,…` (comma-separated wheel URLs).
 - Load measurement under Node: `PYODIDE_DIST=<unpacked release> WHEEL_DIR=<wheels> npm run spike:engine`.
+
+## End-to-end tests in a browser (T1017)
+
+`e2e/` opens the built site in Chrome with the real engine: it solves examples, checks the balance in the stream table,
+saves and reopens a file, and opens every view in both languages and at phone width. `browser.yml` runs it on every pull request.
+
+```bash
+npx playwright install chromium   # once
+npm run build && npm run test:e2e
+```
+
+Without access to the CDN, build with `VITE_PYODIDE_URL` and `VITE_WHEELS` (above) and copy or link both folders into `dist/`.
+`E2E_CHROME=/usr/bin/google-chrome` uses an installed browser. A new screen needs a test here only if it depends on the
+engine or on several views; the rest belongs in Vitest.

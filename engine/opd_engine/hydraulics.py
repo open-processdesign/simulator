@@ -78,21 +78,6 @@ def weir_length(downcomer: float) -> float:
     return math.sin(angle / 2)
 
 
-def _select_packing(request):
-    """Expand a named packing without silently overriding manual geometry."""
-    from .packing_data import packing_record
-
-    if "packing_id" not in request:
-        return request
-    try:
-        settings = packing_record(request["packing_id"])["settings"]
-    except ValueError as exc:
-        raise DiagramError("invalid_option", target=request.get("unit"), option="packing_id") from exc
-    if any(request.get(k) is not None and request[k] != v for k, v in settings.items()):
-        raise DiagramError("invalid_option", target=request.get("unit"), option="packing_id")
-    return {**request, **settings}
-
-
 def _settings(request: dict[str, Any], table: dict[str, tuple[float | None, float, float]]) -> dict[str, float]:
     out = {}
     for name, (default, low, high) in table.items():
@@ -307,10 +292,7 @@ def _calculate(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     unit = request.get("unit")
     if not any(u.id == unit and u.type == "distillation_column" for u in fs.units):
         raise DiagramError("hydraulics_column")
-    request = _select_packing(request)
-    internals = request.get("internals", "packing" if "packing_id" in request else "trays")
-    if "packing_id" in request and internals != "packing":
-        raise DiagramError("invalid_option", target=unit, option="packing_id")
+    internals = request.get("internals", "trays")
     if internals not in ("trays", "packing"):
         raise DiagramError("invalid_option", target=unit, option="internals")
     source = request.get("height_from", "hetp")

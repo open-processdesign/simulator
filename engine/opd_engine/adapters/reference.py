@@ -87,6 +87,7 @@ from thermo import (
     IdealGas,
     PRMIX,
     SRKMIX,
+    IdealSolution,
     Wilson,
 )
 from thermo.interaction_parameters import IPDB
@@ -97,7 +98,7 @@ from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, correlations, cubic_kij, formation, group_models, saft
+from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, group_models, prsv_mix, saft
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash
@@ -134,10 +135,10 @@ _CONTACT_COLUMNS = {
     "liquid_liquid_extractor": (("light_liquid_in", "heavy_liquid_in"), ("light_liquid", "heavy_liquid")),
 }
 UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS, unit_models.MODELS)
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | saft.HELMHOLTZ_PACKAGES | _GROUP_ACTIVITY_PACKAGES
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97"}) | saft.HELMHOLTZ_PACKAGES | _GROUP_ACTIVITY_PACKAGES | classic_activity.PACKAGES
 
 # Equations of state for both phases, with one k_ij per pair.
-EOS_PACKAGES = frozenset({"PR", "SRK"}) | saft.HELMHOLTZ_PACKAGES
+EOS_PACKAGES = frozenset({"PR", "PRSV", "SRK"}) | saft.HELMHOLTZ_PACKAGES
 
 # SI unit strings accepted per spec name (v0.1 stores SI only).
 _SI = {
@@ -308,6 +309,9 @@ class _Thermo:
         elif self.package in _GROUP_ACTIVITY_PACKAGES:
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = self._activity_liquid(self._unifac_model())
+        elif self.package in classic_activity.PACKAGES:
+            gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
+            liquid = self._activity_liquid(self._classic_model(fs, n))
         elif self.package in saft.HELMHOLTZ_PACKAGES:
             unknown = _without_saft(fs)
             if unknown:
@@ -318,13 +322,15 @@ class _Thermo:
             gas, liquid = saft.phases(self.package, self.cas, self.constants, self.props.HeatCapacityGases, self._kijs(fs, n))
         else:
             kijs = self._kijs(fs, n)
-            eos = PRMIX if self.package == "PR" else SRKMIX
+            eos = {"PR": PRMIX, "PRSV": prsv_mix.PRSVMIX, "SRK": SRKMIX}[self.package]
             kwargs = dict(Tcs=self.constants.Tcs, Pcs=self.constants.Pcs,
                           omegas=self.constants.omegas, kijs=kijs)
+            if self.package == "PRSV":
+                kwargs["kappa1s"] = prsv_mix.kappa1s(self.constants, self.props)
             gas = CEOSGas(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = CEOSLiquid(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
 
-        if self.package in ("NRTL", "WILSON", "UNIQUAC"):
+        if self.package in ("NRTL", "WILSON", "UNIQUAC", *classic_activity.BINARY):
             self._report_estimates(fs)
         if n == 1:
             self.flasher = FlashPureVLS(self.constants, self.props, gas=gas,
@@ -475,6 +481,19 @@ class _Thermo:
             equilibrium_basis="Psat",  # K_i = γ_i Psat_i / P
             **self._henry_options(),
         )
+
+    def _classic_model(self, fs: Flowsheet, n: int) -> Any:
+        """Margules, van Laar (one pair) or regular solutions; see `classic_activity`."""
+        if n == 1:
+            return IdealSolution(T=298.15, xs=[1.0])
+        if self.package == "REGULAR":
+            return classic_activity.regular_model(self.ids, self.props)
+        if n > 2:
+            raise ValueError(f"{self.package} holds for two components; choose NRTL, Wilson or UNIQUAC for more")
+        rows = binary_parameter_table(fs)
+        if any(row["source"] == "missing" for row in rows):
+            self.issues.append(_issue(Severity.WARNING, "missing_binary_parameter", "thermo", None, i=self.ids[0], j=self.ids[1]))
+        return classic_activity.binary_model(self.package, rows)
 
     def _unifac_model(self) -> UNIFAC:
         """Original UNIFAC (Fredenslund et al., 1975) or modified Dortmund (Weidlich and Gmehling, 1987)."""
@@ -938,10 +957,11 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
     PR/SRK/PCSAFT/CPA: one k_ij row per pair, "estimated" where it comes from groups (see `cubic_kij`, `saft`);
     NRTL: b_ij, b_ji and α_ij rows per pair (see `_nrtl_rows`);
     WILSON: a_ij and b_ij in both directions; Henry's law coefficients per solute and solvent.
+    MARGULES/VANLAAR: A_ij and A_ji, the logarithms of the activity coefficients at infinite dilution.
     Order of precedence: a value in the document (its own `source`: user, literature, …),
     then the database, else a neutral value with source "missing". Empty for IDEAL.
     """
-    if fs.thermo.package in ("NRTL", "WILSON", "UNIQUAC") and any(c.petroleum is not None for c in fs.components):
+    if fs.thermo.package in ("NRTL", "WILSON", "UNIQUAC", *classic_activity.BINARY) and any(c.petroleum is not None for c in fs.components):
         return []
     if fs.thermo.package == "NRTL":
         return _with_henry(fs, _nrtl_rows(fs))
@@ -949,6 +969,8 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
         return _with_henry(fs, _wilson_rows(fs))
     if fs.thermo.package == "UNIQUAC":
         return _uniquac_rows(fs)
+    if fs.thermo.package in classic_activity.BINARY:
+        return classic_activity.rows(fs, _uniquac_size)
     if fs.thermo.package not in EOS_PACKAGES:
         return []
     given = {}
@@ -964,7 +986,7 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
                 value, source, reference = given[frozenset((ci.id, cj.id))]
             else:
                 lookup = saft.interaction if fs.thermo.package in saft.HELMHOLTZ_PACKAGES else cubic_kij.kij
-                found = lookup(fs.thermo.package, ci.cas, cj.cas) if ci.cas and cj.cas else None
+                found = lookup({"PRSV": "PR"}.get(fs.thermo.package, fs.thermo.package), ci.cas, cj.cas) if ci.cas and cj.cas else None
                 value, source, reference = found or (0.0, "missing", None)
             rows.append({"i": ci.id, "j": cj.id, "name": "kij", "value": value, "source": source,
                          **({"reference": reference} if reference else {})})

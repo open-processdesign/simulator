@@ -410,7 +410,7 @@ class _BoilingRegion:
 def residue_curves(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
     from scipy.integrate import solve_ivp
 
-    mix = _Mixture(fs, request, ("IDEAL", "WILSON", *_SPLITTING))
+    mix = _Mixture(fs, request, ("IDEAL", "WILSON", "REGULAR", *_SPLITTING))
     P = _number(request, "pressure")
     ids = mix.ids
     starts = request.get("starts")

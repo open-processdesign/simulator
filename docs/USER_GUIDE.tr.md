@@ -15,6 +15,9 @@ Bir özellik yöntemi seçin:
 - **NRTL**: düşük basınçta polar, ideal olmayan sıvılar (alkol–su).
 - **Wilson**: tamamen karışan polar sıvılar (alkol–su, aseton–kloroform); iki sıvı fazı tanımlayamaz.
 - **UNIQUAC**: NRTL gibi; molekül boyutu ve yüzeyi (r, q) UNIFAC gruplarından, çift başına iki parametre.
+- **PRSV**: bileşen başına, motorun buhar basınçlarına uydurduğu bir sabit daha içeren Peng–Robinson. Su, alkol ve diğer polar bileşenler için.
+- **Margules** ve **van Laar**: bir bileşen çifti için iki sabit, termodinamik dersindeki gibi. Girilir, Analiz'de verinize uydurulur veya tahmin edilir. Yalnız iki bileşen.
+- **Düzenli çözelti**: aktiflik, ikili veri olmadan çözünürlük parametrelerinden. Yalnız apolar sıvılar.
 - **CPA**: hidrojen bağlı SRK; su, alkoller, glikoller ve asitlerin hidrokarbon ve gazlarla karışımları, yüksek basınçta da; su ile hidrokarbonların karşılıklı çözünürlüğü dahil.
 - **PC-SAFT**: bağ ve dipol taşıyan zincir moleküller; 914 bileşenin parametresi var. Sıvı yoğunlukları iyidir. Suda çözünen hidrokarbonları olduğundan az, buhardaki asetik asidi dimersiz verir; bunlar için CPA kullanın. İkisi de kübik denklemlerden yavaştır.
 

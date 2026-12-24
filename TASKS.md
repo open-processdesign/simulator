@@ -311,7 +311,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T209 | Plate heat exchanger sizing and pressure loss. | – | done (Claude; D151) |
 | T210 | Bring the air cooler of the Analysis view into the flowsheet as a unit. | T159D | done |
 | T211 | Detailed tray geometry. Flooding, weeping, pressure drop and downcomer backup exist (T156). | T156 | done (Claude; D157) |
-| T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | done (engine; ChatGPT, #279; screen open) |
+| T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | blocked: the table was removed (T1041, D404); entering the constants by hand still works |
 | T213 | Rate-based distillation and absorption. | T159J2 | linked |
 | T214 | Agitator power and motor sizing. | – | done (ChatGPT, Claude; engine and screen, 2026-12-24) |
 | T215 | Vacuum systems and ejector performance. Steam jet ejectors left out: they need vendor or HEI performance data. | – | done (Claude; D211) |
@@ -439,7 +439,7 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T297 | Reaction kinetics including Arrhenius parameters, rate basis and reaction orders. | – | in progress (engine; first records) |
 | T298 | Catalyst properties and provenance. | – | done (engine; 2026-12-24) |
-| T299 | Packing area, void fraction and packing factors. | – | done (engine; ChatGPT, #278; screen open) |
+| T299 | Packing area, void fraction and packing factors. | – | blocked: the Stichlmair constants had only an uploaded book page as source, so the table was removed (D404); needs a source that can be opened |
 | T300 | Pump head, efficiency and NPSH data. | – | done (engine; ChatGPT, #280; screen open) |
 | T301 | Compressor maps and operating envelopes. | – | done (engine; ChatGPT, #281; screen open) |
 | T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
@@ -474,8 +474,8 @@ The maintainer put the model comparison before the Validation Center in his list
 | T323 | Data library: screen for the data modules with sources (kinetics, catalysts, fouling, steels, purchase costs, emission factors, tray dimensions, gas diffusion). | T297–T312 | done |
 | T324 | Screens for the single equations: film mass transfer coefficients, sieve tray equations, and electrolyte NRTL beside Pitzer. | T323 | done |
 | T1040 | **Skills for calculations.** `add-calculation`, `validate-calculation` and `stress-flowsheet`, each with a tested script. | – | done (Claude; D450) |
-| T1041 | `hda-benzene-plant-template` does not solve for some orders of its units (reversed list, and 5 of 12 random orders): `column_empty_feed` at T-101. Found by `stress.py`; the cause is not yet known. | T1040 | todo |
-| T1042 | `invalid_spec`, raised in `electrolytes.py`, has no text in `web/locales/`. Found by `check.py`. | T1040 | todo |
+| T1041 | `hda-benzene-plant-template` does not solve for some orders of its units (reversed list, and 5 of 12 random orders): `column_empty_feed` at T-101. Found by `stress.py`; Cause: the tear stream could be the one that brings a feed in. | T1040 | done (Claude; D404) |
+| T1042 | `invalid_spec`, raised in `electrolytes.py`, has no text in `web/locales/`. Found by `check.py`. | T1040 | done (Claude; the existing text `invalid_option` is used) |
 
 ## Closed without implementation
 
@@ -503,7 +503,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T326 | Integrate PRSV as a flowsheet property method; validate mixture flashes and caloric results. | T189 | todo (extend; audit existing implementation) |
+| T326 | Integrate PRSV as a flowsheet property method; validate mixture flashes and caloric results. | T189 | done (Claude; D403) |
 | T327 | Resolve PSRK mixture fugacity derivatives; validate independently before reopening. | T192, T110b | linked (existing task; do not duplicate) |
 | T328 | Complete Lee-Kesler-Plocker mixture EOS under the existing task; confirm flash and caloric limits. | T159H, T193; PR #275 | linked (existing task; do not duplicate) |
 | T329 | Implement BWRS mixture EOS with independently sourced coefficients and property/flash tests. | — | todo |
@@ -511,10 +511,10 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T331 | Audit modified SRK variants and source-backed parameter requirements. | — | todo (audit first) |
 | T332 | Implement Grayson-Streed petroleum K-value model with applicable range tests. | — | todo |
 | T333 | Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data. | T191; PR #276 | linked (existing task; do not duplicate) |
-| T334 | Check Van Laar activity model coverage; add binary VLE calculations if absent. | — | todo (audit first) |
-| T335 | Check Margules activity model coverage; add supported activity formulations if absent. | — | todo (audit first) |
+| T334 | Check Van Laar activity model coverage; add binary VLE calculations if absent. | — | done (Claude; D402) |
+| T335 | Check Margules activity model coverage; add supported activity formulations if absent. | — | done (Claude; D402) |
 | T336 | Implement Flory-Huggins solution activity model with polymer/solvent benchmarks. | — | todo |
-| T337 | Check Scatchard-Hildebrand regular-solution coverage; add validated mixture model if absent. | — | todo (audit first) |
+| T337 | Check Scatchard-Hildebrand regular-solution coverage; add validated mixture model if absent. | — | done (Claude; D402) |
 | T338 | Check volume-translated Peng-Robinson density and caloric consistency; close missing functionality. | — | todo (audit first) |
 | T339 | Audit user-defined K-value correlations and safe extension interfaces. | T159K | todo (audit first) |
 | T340 | Audit polynomial K-value correlations with documented units and range checks. | — | todo (audit first) |
@@ -1334,7 +1334,7 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | ID | Scope | Related work | Status |
 |---|---|---|---|
 | T1016 | **Work split.** Record who does what, the exception to the lock rule, and the tasks below. | – | done (Claude, D400) |
-| T1017 | **End-to-end tests in a browser.** Open the built site with the real engine: load an example, run it, read the stream table, edit and run again, save and reopen a file, both languages. Runs on every pull request. | – | todo |
+| T1017 | **End-to-end tests in a browser.** Open the built site with the real engine: load an example, run it, read the stream table, edit and run again, save and reopen a file, both languages. Runs on every pull request. | – | done (Claude, D401) |
 | T1018 | **Same tests in Firefox and WebKit** (Safari), on a schedule, so that a browser difference is seen. | T1017 | todo |
 | T1019 | **Crash screen.** Today an error in one view leaves an empty page. Catch it, keep the flowsheet, offer to save it and to reload. | – | todo |
 | T1020 | **"Report a wrong result".** Opens a prepared GitHub issue with the unit, the value and the versions. The user sees the text and decides whether the flowsheet is included; nothing is sent by itself. Adds issue templates. | – | todo |
@@ -1349,3 +1349,4 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1029 | **File compatibility.** The format is fixed at version 0.1. Keep a set of saved files from every release and test that each still opens and gives the same result; define how a version step is migrated. | – | todo |
 | T1030 | **Dependency and licence check.** Known vulnerabilities and licences of npm and Python packages, reported on a schedule. | – | todo |
 | T1031 | **Worked course problems.** Complete exercises with a hand solution beside the program's steps, one per main topic (balances, flash, distillation, exchanger, reactor, piping). Openly licensed or own problems only. | T1021 | todo |
+| T1032 | **Harden the data modules of #274–#283.** Methane hydrate and solubility answer with `ok` and `issues` instead of an exception; tests that notice a changed constant; an openly readable source for the packing table (it cites a Scribd upload); examples in `docs/engine-requests.md`. | T195, T299, T311 | todo |

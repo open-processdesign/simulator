@@ -1047,6 +1047,12 @@ Flows are set at the outlets of inventories: a given flow, a valve between two p
 
 The start is the converged flowsheet. What the cells of a reactor or exchanger change against it is reported, not adjusted. The older "Dynamic flowsheet" stays for quick studies in which the units respond at once.
 
+## D506 — Relief flow by direct integration of the property method (Claude, Duet; T491)
+
+One nozzle model serves gas, liquid and two-phase flow: the largest mass flux along the isentrope, with homogeneous equilibrium between the phases. API 520 allows this beside the omega method, whose result the tool shows for comparison. Lines behind a device use adiabatic flow with friction for the same fluid. Letting down a vessel uses the closed vessel and the solver of D505; the flux is calculated after every step and carried through the step by the equation of a gas with the exponent found there.
+
+Every answer of these tools carries the warning that it is preliminary. Cases that need an independent expert (reaction, two-phase lines and networks, headers over time) are refused, not approximated.
+
 ## D611 — Worked examples that disagree with themselves (Claude, Duet; T734 to T769)
 
 When a published example prints a number that its own data do not give (coarse integration, a misprint), the test holds the engine to the exact value, checked by a separate integration or fit, and to the printed value within its error. The docstring and `docs/VALIDATION.md` name the difference. The tolerance is never widened without that second, exact check.

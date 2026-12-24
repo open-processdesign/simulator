@@ -68,7 +68,7 @@ export function ModelTool({ def }: { def: ModelDef }) {
         <FieldHeading>{label(field.key)}</FieldHeading>
         <EditTable first={field.named ? label("name") : "#"} rows={rows[field.key]} least={field.least} onChange={(next) => setRows({ ...rows, [field.key]: next })}
           columns={field.columns.map((c) => ({ key: c.key as "name", label: label(c.key), kind: c.kind, optional: c.optional,
-            options: c.of ? rows[c.of].map(({ name }) => ({ value: name, label: name })) : c.options?.map((value) => ({ value, label: label(`${c.key}_${value}`) })) }))}
+            options: c.of || c.options ? [...(c.options ?? []).map((value) => ({ value, label: label(`${c.key}_${value}`) })), ...(c.of ? rows[c.of].map(({ name }) => ({ value: name, label: name })) : [])] : undefined }))}
           blank={(n) => ({ ...(field.blank ?? field.rows[field.rows.length - 1]), name: String(n) })} />
       </Fragment>
     );

@@ -678,19 +678,19 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T456 | Extend simultaneous pressure-flow network from liquid to compressible gas. | T205 | todo (extend; audit existing implementation) |
-| T457 | Extend pressure-flow network to validated two-phase flow. | T204, T205 | todo (extend; audit existing implementation) |
-| T458 | Audit reverse-flow handling and verify signed pressure losses and mass balances. | T205 | todo (audit first) |
-| T459 | Model time-dependent pipe flow with inventories and independently checked transients. | T205 | todo |
-| T460 | Integrate pressure/flow network nodes as flowsheet units with consistent pressure specs. | T205 | todo (extend; audit existing implementation) |
-| T461 | Embed pump head/efficiency/NPSH curve rating in flowsheet rather than separate analysis. | T200, T201 | todo (extend; audit existing implementation) |
-| T462 | Embed compressor speed map and operating limits in flowsheet. | T202, T203 | todo (extend; audit existing implementation) |
-| T463 | Audit parallel pump operating points and flow sharing; verify network benchmark. | T201, T205 | todo (audit first) |
-| T464 | Audit series pump operating points; verify network benchmark. | T201, T205 | todo (audit first) |
-| T465 | Implement sourced steam-jet ejector performance model; block until suitable experimental/vendor data are available. | T215 | todo |
-| T466 | Audit orifice sizing/rating modes and applicability. | T118 | todo (audit first) |
-| T467 | Integrate control-valve Cv/Kv rating and opening into flowsheet. | T118, T235 | todo (extend; audit existing implementation) |
-| T468 | Extend choked-flow and cavitation checks for valves with valid ranges. | T118 | todo (extend; audit existing implementation) |
+| T456 | Extend simultaneous pressure-flow network from liquid to compressible gas. | T205 | done (Claude, 2026-12-24) |
+| T457 | Extend pressure-flow network to validated two-phase flow. | T204, T205 | done (Claude, 2026-12-24) |
+| T458 | Audit reverse-flow handling and verify signed pressure losses and mass balances. | T205 | done (Claude, 2026-12-24) |
+| T459 | Model time-dependent pipe flow with inventories and independently checked transients. | T205 | done (Claude, 2026-12-24) |
+| T460 | Integrate pressure/flow network nodes as flowsheet units with consistent pressure specs. | T205 | done (Claude, 2026-12-24) |
+| T461 | Embed pump head/efficiency/NPSH curve rating in flowsheet rather than separate analysis. | T200, T201 | done (Claude, 2026-12-24) |
+| T462 | Embed compressor speed map and operating limits in flowsheet. | T202, T203 | done (Claude, 2026-12-24) |
+| T463 | Audit parallel pump operating points and flow sharing; verify network benchmark. | T201, T205 | done (Claude, 2026-12-24) |
+| T464 | Audit series pump operating points; verify network benchmark. | T201, T205 | done (Claude, 2026-12-24) |
+| T465 | Implement sourced steam-jet ejector performance model; block until suitable experimental/vendor data are available. | T215 | done (Claude, 2026-12-24) |
+| T466 | Audit orifice sizing/rating modes and applicability. | T118 | done (Claude, 2026-12-24) |
+| T467 | Integrate control-valve Cv/Kv rating and opening into flowsheet. | T118, T235 | done (Claude, 2026-12-24) |
+| T468 | Extend choked-flow and cavitation checks for valves with valid ranges. | T118 | done (Claude, 2026-12-24) |
 | T469 | Expand independently sourced pump performance data under existing task; illustrative curves are not certified. | T300; PR #280 | linked (existing task; do not duplicate) |
 | T470 | Expand sourced compressor maps under existing task; distinguish illustrative endpoints from verified surge/choke. | T301; PR #281 | linked (existing task; do not duplicate) |
 

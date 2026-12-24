@@ -58,7 +58,7 @@ _DATA: dict[str, dict[str, Any]] = {
     "loose_packing": {"K": (2.4493, 0.9744, 0.0055), "range": (0.03, 628), "unit": "m3", "B": (0.0, 1.0),
                       "materials": {"CS": 4.1, "SS": 7.1}},
 }
-_COMPRESSORS = {"compressor", "polytropic_compressor", "multistage_compressor"}
+_COMPRESSORS = {"compressor", "polytropic_compressor", "multistage_compressor", "rated_compressor"}
 _REACTORS = {"cstr", "pfr"}
 
 
@@ -188,7 +188,7 @@ class _Costing:
         def value(name: str) -> float | None:
             return (res.get(name) or {}).get("value")
 
-        if kind == "pump":
+        if kind in ("pump", "rated_pump"):
             self.add(uid, "centrifugal_pump", (value("rated_shaft_power") or value("power") or 0.0) / 1000)
         elif kind in _COMPRESSORS:
             power = (value("power") or 0.0) / 1000
@@ -228,7 +228,7 @@ class _Costing:
                 self.add(uid, "sieve_trays", area, count=round(trays), quantity_factor=_tray_factor(trays))
             else:
                 self.add(uid, "loose_packing", area * height)
-        elif kind not in ("feed", "product", "mixer", "splitter", "valve", "pipe"):
+        elif kind not in ("feed", "product", "mixer", "splitter", "valve", "pipe", "rated_valve", "line_manifold"):
             self.warn("cost_size_missing", uid)
 
     def run(self) -> dict[str, Any]:

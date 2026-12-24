@@ -216,8 +216,8 @@ def network_fit(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     return answer(
         {"sum_of_squares": q(total, "1"), "standard_deviation": q(math.sqrt(total / free), "mol/m3"), "points": q(len(observed), "1"), "constants": q(len(names), "1"),
          "condition_number": q(float(singular[0] / max(singular[-1], 1e-300)), "1"), "reference_temperature": q(T_ref, "K")}, issues, None,
-        {"fitted": {"columns": [{"key": "constant", "unit": "1"}, {"key": "value", "unit": "free"}, {"key": "standard_error", "unit": "free"}, {"key": "low_95", "unit": "free"}, {"key": "high_95", "unit": "free"}], "rows": rows},
-         **({"correlations": {"columns": [{"key": "constant", "unit": "1"}, {"key": "with_constant", "unit": "1"}, {"key": "correlation", "unit": "free"}],
+        {"fitted": {"columns": [{"key": "constant", "unit": "name"}, {"key": "value", "unit": "free"}, {"key": "standard_error", "unit": "free"}, {"key": "low_95", "unit": "free"}, {"key": "high_95", "unit": "free"}], "rows": rows},
+         **({"correlations": {"columns": [{"key": "constant", "unit": "name"}, {"key": "with_constant", "unit": "name"}, {"key": "correlation", "unit": "free"}],
                               "rows": [[a, b, c] for _, a, b, c in pairs[:10]]}} if pairs else {}),
-         "comparison": {"columns": [{"key": "temperature", "unit": "K"}, {"key": "time", "unit": "s"}, {"key": "species", "unit": "1"}, {"key": "measured", "unit": "mol/m3"}, {"key": "calculated", "unit": "mol/m3"}],
+         "comparison": {"columns": [{"key": "temperature", "unit": "K"}, {"key": "time", "unit": "s"}, {"key": "species", "unit": "name"}, {"key": "measured", "unit": "mol/m3"}, {"key": "calculated", "unit": "mol/m3"}],
                         "rows": points[:400]}})

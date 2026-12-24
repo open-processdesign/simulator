@@ -3,6 +3,7 @@ import { QuantityField } from "@/components/QuantityField";
 import type { Unit } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { specUnit } from "../catalog";
+import { RowsEditor } from "./RowsEditor";
 import { unitModel } from ".";
 
 const SELECT = "h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text";
@@ -18,8 +19,8 @@ export function ModelSettings({ unit }: { unit: Unit }) {
   const firstOf = (name: string) => model.settings.flatMap((s) => ("option" in s && s.option === name ? s.values[0] : []))[0] ?? "";
   // A specification of one stream (`pressure_drop_hot_1`) shows only when that stream is connected.
   const connected = (spec: string) => {
-    const port = model.inlets.find((p) => p !== "in" && spec.endsWith(`_${p}`));
-    return !port || doc.streams.some((s) => s.to.unit === unit.id && s.to.port === port);
+    const port = [...model.inlets, ...model.outlets].find((p) => p !== "in" && p !== "out" && spec.endsWith(`_${p}`));
+    return !port || doc.streams.some((s) => [s.to, s.from].some((end) => end.unit === unit.id && end.port === port));
   };
   return (
     <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
@@ -29,6 +30,8 @@ export function ModelSettings({ unit }: { unit: Unit }) {
           return <QuantityField key={`${unit.id}-${s.spec}`} label={t(`flowsheet.specs.${s.spec}`)} name={s.spec} value={unit.specs?.[s.spec]?.value}
             onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name: s.spec, quantity: value === null ? null : { value, unit: specUnit(s.spec) } })} />;
         }
+        if ("table" in s) return <RowsEditor key={s.table} title={t(`unit_models.${s.table}`)} setting={s} rows={(unit.options?.[s.table] as Record<string, number>[] | undefined) ?? []}
+          onChange={(rows) => dispatch({ type: "set_options", id: unit.id, options: { [s.table]: rows.length ? rows : undefined } })} />;
         const name = "option" in s ? s.option : s.component;
         return (
           <label key={name} className="flex items-center justify-between gap-2 text-sm text-muted">

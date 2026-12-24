@@ -25,7 +25,8 @@
     "hydrogen"
    ]
   },
-  "components": []
+  "components": [],
+  "tables": []
  },
  {
   "type": "multistream_exchanger",
@@ -62,7 +63,8 @@
    "target_ua": "W/K"
   },
   "options": {},
-  "components": []
+  "components": [],
+  "tables": []
  },
  {
   "type": "multi_effect_evaporator",
@@ -92,7 +94,8 @@
   },
   "components": [
    "solvent"
-  ]
+  ],
+  "tables": []
  },
  {
   "type": "packed_bed_reactor",
@@ -124,7 +127,8 @@
     "film_and_pores"
    ]
   },
-  "components": []
+  "components": [],
+  "tables": []
  },
  {
   "type": "fluidised_bed_reactor",
@@ -148,7 +152,8 @@
    "time_on_stream": "s"
   },
   "options": {},
-  "components": []
+  "components": [],
+  "tables": []
  },
  {
   "type": "trickle_bed_reactor",
@@ -175,7 +180,8 @@
    "wetting": "1"
   },
   "options": {},
-  "components": []
+  "components": [],
+  "tables": []
  },
  {
   "type": "gas_liquid_reactor",
@@ -200,6 +206,113 @@
   "components": [
    "gas_reactant",
    "liquid_reactant"
+  ],
+  "tables": []
+ },
+ {
+  "type": "rated_pump",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "out"
+  ],
+  "specs": {
+   "efficiency": "1",
+   "pressure": "Pa",
+   "pumps_parallel": "1",
+   "pumps_series": "1",
+   "speed_ratio": "1"
+  },
+  "options": {},
+  "components": [],
+  "tables": [
+   "curve"
   ]
+ },
+ {
+  "type": "rated_compressor",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "out"
+  ],
+  "specs": {
+   "map_compressibility": "1",
+   "map_molar_mass": "kg/mol",
+   "map_temperature": "K",
+   "pressure": "Pa",
+   "speed": "1"
+  },
+  "options": {},
+  "components": [],
+  "tables": [
+   "map"
+  ]
+ },
+ {
+  "type": "rated_valve",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "out"
+  ],
+  "specs": {
+   "cavitation_limit": "1",
+   "opening": "1",
+   "pressure": "Pa",
+   "pressure_drop": "Pa",
+   "rangeability": "1",
+   "valve_diameter": "m",
+   "valve_fd": "1",
+   "valve_fl": "1",
+   "valve_kv_full": "m3/s",
+   "valve_size": "m",
+   "valve_xt": "1"
+  },
+  "options": {
+   "characteristic": [
+    "equal_percentage",
+    "linear"
+   ]
+  },
+  "components": [],
+  "tables": []
+ },
+ {
+  "type": "line_manifold",
+  "inlets": [
+   "in1",
+   "in2",
+   "in3"
+  ],
+  "outlets": [
+   "out1",
+   "out2",
+   "out3"
+  ],
+  "specs": {
+   "end_pressure_out1": "Pa",
+   "end_pressure_out2": "Pa",
+   "end_pressure_out3": "Pa",
+   "line_diameter_out1": "m",
+   "line_diameter_out2": "m",
+   "line_diameter_out3": "m",
+   "line_length_out1": "m",
+   "line_length_out2": "m",
+   "line_length_out3": "m",
+   "line_loss_out1": "1",
+   "line_loss_out2": "1",
+   "line_loss_out3": "1",
+   "line_rise_out1": "m",
+   "line_rise_out2": "m",
+   "line_rise_out3": "m",
+   "line_roughness": "m"
+  },
+  "options": {},
+  "components": [],
+  "tables": []
  }
 ]

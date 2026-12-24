@@ -34,7 +34,7 @@ export function ParetoTool() {
   const [variables, setVariables] = useState<Bounded[]>([{}]);
   const [constraints, setConstraints] = useState<Limit[]>([]);
   const [divisions, setDivisions] = useState(4);
-  const [most, setMost] = useState(150);
+  const [most, setMost] = useState(60);
   const name = (key: string) => t(`analysis.pareto.${key}`);
   const ordered = (x: { lower?: number; upper?: number }) => x.lower === undefined || x.upper === undefined || x.lower < x.upper;
   const complete = goals.length > 1 && goals.every((g) => g.objective) && variables.length > 0

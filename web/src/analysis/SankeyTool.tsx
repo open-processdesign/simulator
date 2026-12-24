@@ -23,15 +23,15 @@ function Chart({ nodes, links, limit, title, value }: { nodes: SankeyNode[]; lin
         </ul>
       )}
       <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${plan.width} ${plan.height}`} style={{ minWidth: Math.min(plan.width, 1100) * 0.75, maxWidth: plan.width * 1.3 }} className="w-full" role="img" aria-label={title}>
+        <svg viewBox={`0 0 ${plan.width} ${plan.height}`} style={{ minWidth: Math.min(plan.width, 1100) * 0.62, maxWidth: plan.width * 1.3 }} className="w-full" role="img" aria-label={title}>
           {plan.links.map((l) => (
-            <path key={l.id} d={l.path} fill="none" stroke={COLOR[l.kind]} strokeWidth={l.width} strokeDasharray={l.value < 0 ? "10 3" : undefined}
-              opacity={active === l.id ? 0.75 : 0.38} onMouseEnter={() => setActive(l.id)} onMouseLeave={() => setActive(null)}>
+            <path key={l.id} d={l.path} {...(l.back ? { fill: "none", stroke: COLOR[l.kind], strokeWidth: l.width } : { fill: COLOR[l.kind] })}
+              opacity={active === l.id ? 0.75 : l.value < 0 ? 0.18 : 0.42} onMouseEnter={() => setActive(l.id)} onMouseLeave={() => setActive(null)}>
               <title>{`${l.kind === "stream" ? l.id : name(nodes.find((n) => n.id === l.id) ?? nodes[0])}: ${value(l.value)}`}</title>
             </path>
           ))}
-          {plan.links.filter((l) => l.kind === "stream" && l.width >= 11).map((l) => (
-            <text key={l.id} x={l.at[0]} y={l.at[1]} dy="0.32em" textAnchor="middle" fontSize={10} fill="var(--opd-text)" pointerEvents="none">{l.id}</text>
+          {plan.links.filter((l) => l.kind === "stream" && l.width >= 9).map((l) => (
+            <text key={l.id} x={l.at[0]} y={l.at[1]} dy="0.32em" textAnchor="middle" fontSize={11} fill="var(--opd-text)" pointerEvents="none">{l.id}</text>
           ))}
           {plan.nodes.map((n) => {
             const open = n.relative_residual !== null && Math.abs(n.relative_residual) > limit;
@@ -40,7 +40,7 @@ function Chart({ nodes, links, limit, title, value }: { nodes: SankeyNode[]; lin
                 <rect x={n.x} y={n.y} width={NODE_WIDTH} height={n.height} rx={2} fill={open ? "var(--opd-error)" : "var(--opd-text)"}>
                   <title>{`${n.label === n.id ? n.id : `${n.id} · ${n.label}`}: ${value(n.throughput)}`}</title>
                 </rect>
-                <text x={n.x + NODE_WIDTH / 2} y={n.y - 6} textAnchor="middle" fontSize={11} fill={open ? "var(--opd-error)" : "var(--opd-text)"}
+                <text x={n.x + NODE_WIDTH / 2} y={n.y - 6} textAnchor="middle" fontSize={13} fill={open ? "var(--opd-error)" : "var(--opd-text)"}
                   stroke="var(--opd-surface)" strokeWidth={3} paintOrder="stroke">{name(n)}</text>
               </g>
             );
@@ -50,6 +50,9 @@ function Chart({ nodes, links, limit, title, value }: { nodes: SankeyNode[]; lin
     </figure>
   );
 }
+
+/** Rounding noise beside `scale` as a plain zero. */
+const tidy = (v: number | undefined, scale: number) => (v !== undefined && Math.abs(v) < 1e-7 * scale ? 0 : v);
 
 /** Mass, one component or energy through the solved flowsheet, with the balance of every unit (T260). */
 export function SankeyTool() {
@@ -92,7 +95,7 @@ function Answer({ nodes, links = [], mode, limit = 0, shown, show }: AnalysisRes
         <Grid headers={[name("unit"), name("state"), `${name("throughput")} [${unit}]`, `${name(mode === "component" ? "generation" : "residual")} [${unit}]`, `${name("relative")} [%]`]}
           rows={graph.filter((n) => n.kind === "unit").map((n) => ({ key: n.id, cells: [n.label === n.id ? n.id : `${n.id} · ${n.label}`,
             name(n.relative_residual === null ? "reacts" : Math.abs(n.relative_residual) > limit ? "open" : "closed"), show(kind, n.throughput),
-            show(kind, (mode === "component" ? n.generation : n.residual) ?? undefined), show("number", n.relative_residual === null ? undefined : 100 * n.relative_residual, 4)] }))} />
+            show(kind, tidy((mode === "component" ? n.generation : n.residual) ?? undefined, n.throughput)), show("number", tidy(n.relative_residual === null ? undefined : 100 * n.relative_residual, 500), 4)] }))} />
       </Card>
     </>
   );

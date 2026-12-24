@@ -1,11 +1,11 @@
 import type { SankeyLink, SankeyNode } from "@/engine/bootstrap";
 
 export interface PlacedNode extends SankeyNode { x: number; y: number; height: number }
-export interface PlacedLink extends SankeyLink { path: string; width: number; /** Runs back against the process direction, below the drawing. */ back: boolean; at: [number, number] }
+export interface PlacedLink extends SankeyLink { path: string; width: number; /** Runs back against the process direction, below the drawing: its path is a line to stroke, the others are areas to fill. */ back: boolean; at: [number, number] }
 export interface SankeyLayout { nodes: PlacedNode[]; links: PlacedLink[]; width: number; height: number }
 
 export const NODE_WIDTH = 12;
-const COLUMN = 118, BODY = 300, GAP = 30, TOP = 26, SIDE = 34, LEAST = 1.5;
+const COLUMN = 84, BODY = 150, GAP = 26, TOP = 26, SIDE = 28, LEAST = 1.5;
 
 /** Links that close a cycle, found by walking the graph from its feeds. */
 function backLinks(nodes: SankeyNode[], links: SankeyLink[]): Set<SankeyLink> {
@@ -58,39 +58,46 @@ export function sankeyLayout(nodes: SankeyNode[], all: SankeyLink[]): SankeyLayo
     let top = TOP;
     for (const n of c) { y.set(n.id, top); top += high(n.id) + GAP; }
   }
-  // Each sweep moves the nodes towards the weighted middle of their neighbours, then pushes them apart again.
-  for (let sweep = 0; sweep < 12; sweep += 1) {
+  const starts = new Map<SankeyLink, number>(), ends = new Map<SankeyLink, number>();
+  /** Places the links along the sides of the nodes; recycles at the bottom, so that they do not cross the others. */
+  const dock = () => {
+    for (const n of used) {
+      for (const [own, other, at] of [["source", "target", starts], ["target", "source", ends]] as const) {
+        let offset = 0;
+        for (const l of links.filter((l) => l[own] === n.id).sort((a, b) => Number(back.has(a)) - Number(back.has(b)) || middle(a[other]) - middle(b[other]))) {
+          at.set(l, offset + widthOf(l) / 2);
+          offset += widthOf(l);
+        }
+      }
+    }
+  };
+  // Each sweep moves the nodes so that their links run level, then pushes them apart again.
+  for (let sweep = 0; sweep < 16; sweep += 1) {
+    dock();
     for (const c of sweep % 2 ? [...columns].reverse() : columns) {
       const wanted = new Map(c.map((n) => {
-        const near = ahead.filter((l) => l.source === n.id || l.target === n.id).map((l) => [middle(l.source === n.id ? l.target : l.source), widthOf(l)]);
+        const near = ahead.filter((l) => l.source === n.id || l.target === n.id).map((l) => [l.source === n.id
+          ? y.get(l.target)! + ends.get(l)! - starts.get(l)! : y.get(l.source)! + starts.get(l)! - ends.get(l)!, widthOf(l)]);
         const weight = near.reduce((sum, [, w]) => sum + w, 0);
-        return [n.id, (weight ? near.reduce((sum, [m, w]) => sum + m * w, 0) / weight : middle(n.id)) - high(n.id) / 2];
+        return [n.id, weight ? near.reduce((sum, [top, w]) => sum + top * w, 0) / weight : y.get(n.id)!];
       }));
       c.sort((a, b) => wanted.get(a.id)! + high(a.id) / 2 - wanted.get(b.id)! - high(b.id) / 2);
-      let free = TOP;
+      let free = -Infinity;
       for (const n of c) { y.set(n.id, Math.max(free, wanted.get(n.id)!)); free = y.get(n.id)! + high(n.id) + GAP; }
     }
   }
+  dock();
+  const rise = TOP - Math.min(...y.values());
+  for (const [id, top] of y) y.set(id, top + rise);
   const bottom = Math.max(...used.map((n) => y.get(n.id)! + high(n.id)));
   const margin = SIDE + Math.max(0, ...[...back].map((l) => widthOf(l)));
   const xOf = (id: string) => margin + column.get(id)! * COLUMN;
-
-  const starts = new Map<SankeyLink, number>(), ends = new Map<SankeyLink, number>();
-  for (const n of used) {
-    // Recycles leave and arrive at the bottom of a node, so that they do not cross the other links.
-    const order = (list: SankeyLink[], other: "source" | "target") =>
-      [...list].sort((a, b) => Number(back.has(a)) - Number(back.has(b)) || middle(a[other]) - middle(b[other]));
-    let at = y.get(n.id)!;
-    for (const l of order(links.filter((l) => l.source === n.id), "target")) { starts.set(l, at + widthOf(l) / 2); at += widthOf(l); }
-    at = y.get(n.id)!;
-    for (const l of order(links.filter((l) => l.target === n.id), "source")) { ends.set(l, at + widthOf(l) / 2); at += widthOf(l); }
-  }
   let lane = bottom + 24;
   const placed = links.map((l): PlacedLink => {
-    const w = widthOf(l), x0 = xOf(l.source) + NODE_WIDTH, x1 = xOf(l.target), y0 = starts.get(l)!, y1 = ends.get(l)!;
+    const w = widthOf(l), x0 = xOf(l.source) + NODE_WIDTH, x1 = xOf(l.target), y0 = y.get(l.source)! + starts.get(l)!, y1 = y.get(l.target)! + ends.get(l)!;
     if (!back.has(l)) {
       const half = (x0 + x1) / 2;
-      return { ...l, width: w, back: false, at: [half, (y0 + y1) / 2], path: `M${x0} ${y0}C${half} ${y0} ${half} ${y1} ${x1} ${y1}` };
+      return { ...l, width: w, back: false, at: [half, (y0 + y1) / 2], path: `M${x0} ${y0 - w / 2}C${half} ${y0 - w / 2} ${half} ${y1 - w / 2} ${x1} ${y1 - w / 2}v${w}C${half} ${y1 + w / 2} ${half} ${y0 + w / 2} ${x0} ${y0 + w / 2}z` };
     }
     const r = w / 2 + 8, low = lane + w / 2;
     lane += w + 14;

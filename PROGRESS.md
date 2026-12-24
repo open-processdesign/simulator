@@ -1690,6 +1690,13 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: `test_water.py`, `test_green_metrics.py`, `waterPinch.test.tsx`, `green.test.tsx`; both tools run in Chromium with the real engine.
 - Next / blockers: none.
 
+## 2026-12-24 — Claude — T253, T260, T294 (interface)
+
+- Done: three Analysis tools for engine modules of the PC session. *Sankey diagram*: mass, one component or energy, recycles drawn below, balance of every unit. *Heat exchanger network*: streams from a table or the solved flowsheet, grid diagram and exchanger list. *Several goals (Pareto)*: two or three goals, front, balanced point and CSV.
+- The layouts are our own short code (`sankey.ts`, `networkGrid.ts`), no new library.
+- Tests: `web/src/analysis/newScreens.test.tsx`; all three run in Chromium with the real engine.
+- Next / blockers: a Pareto run cannot be stopped; it takes up to the given number of flowsheet runs. The other functions of `docs/engine-requests.md` have no screen yet.
+
 ## 2026-12-24 — Claude — hand-over
 
 The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.

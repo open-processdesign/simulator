@@ -2138,3 +2138,16 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - blocked: T492, T495, T500 and T501, independent expert review required.
 - checked: exact equations, a NASA table, makers' examples, a blowdown experiment; `docs/VALIDATION.md`.
 - next: test tasks of these topics (campaign cases of T396 to T406, T471 to T499, T534).
+
+## 2026-12-24 · T734 to T769 (tests of reactors) · Claude (Duet, third session)
+- done: 35 of 36 suites closed (207 of 300 cases linked, the others have a reason); `test_val_reactors.py` with published examples of Fogler and Levenspiel, JANAF tables and measured ammonia equilibria; two new cases in the Validation Center.
+- no wrong result was found in the reactors. Differences kept in `docs/VALIDATION.md`: ammonia 3 to 7 % low at 300 atm, the fluidised bed 17 % against 20 % calculated and 22 % measured.
+- blocked: T769 waits for T529 (measured beds).
+- next: hydraulics, T809 to T849.
+
+## 2026-12-24 · T809 to T849 (tests of hydraulics) · Claude (Duet, third session)
+- done: 39 of 41 suites closed (209 of 300 cases linked, the others have a reason); `test_val_hydraulics.py` with reference equations of state for machines and valves and published examples for turbine, intercooled compressor, gas line, loops and separator; two new cases in the Validation Center.
+- found and fixed: the pipe unit stopped with liquid water and IF97; a pump or compressor that lowers the pressure and a valve that raises it now warn.
+- found, not changed: T1262 (a roughness that is not given means smooth in some tools and steel in others), T1263 (IF97 in the hydraulic tools).
+- blocked: T848 waits for T531 (measured machines), T849 for T532 (measured two-phase flow).
+- the share of this session (T734 to T849) is complete except for the five suites that wait: T769, T796, T808, T848, T849.

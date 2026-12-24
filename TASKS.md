@@ -1009,42 +1009,42 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 
 | ID | Calculation-specific validation suite | Source calculation/task | Planned case IDs | Status |
 |---|---|---|---|---|
-| T734 | Existing/in-flight calculation test: Conversion reactor specified conversion and stoichiometric balance | T09 | VAL-RX-0001–VAL-RX-0009 (9) | todo (audit existing fixtures first) |
-| T735 | Existing/in-flight calculation test: Yield reactor mass yield and elemental closure | T145A | VAL-RX-0010–VAL-RX-0018 (9) | todo (audit existing fixtures first) |
-| T736 | Existing/in-flight calculation test: CSTR first-order kinetics and concentration balance | T17 | VAL-RX-0019–VAL-RX-0027 (9) | todo (audit existing fixtures first) |
-| T737 | Existing/in-flight calculation test: CSTR higher-order reversible/adiabatic operation | T17 | VAL-RX-0028–VAL-RX-0036 (9) | todo (audit existing fixtures first) |
-| T738 | Existing/in-flight calculation test: PFR isothermal kinetics and axial profile | T17 | VAL-RX-0037–VAL-RX-0045 (9) | todo (audit existing fixtures first) |
-| T739 | Existing/in-flight calculation test: Adiabatic PFR energy balance and axial temperature | T17 | VAL-RX-0046–VAL-RX-0054 (9) | todo (audit existing fixtures first) |
-| T740 | Existing/in-flight calculation test: Gas equilibrium reaction K and fugacity relation | T18 | VAL-RX-0055–VAL-RX-0063 (9) | todo (audit existing fixtures first) |
-| T741 | Existing/in-flight calculation test: Liquid equilibrium reaction activity and K relation | T23 | VAL-RX-0064–VAL-RX-0072 (9) | todo (audit existing fixtures first) |
-| T742 | Existing/in-flight calculation test: Gibbs minimization and elemental balance | T113 | VAL-RX-0073–VAL-RX-0081 (9) | todo (audit existing fixtures first) |
-| T743 | Existing/in-flight calculation test: Arrhenius temperature dependence and units | T148 | VAL-RX-0082–VAL-RX-0090 (9) | todo (audit existing fixtures first) |
-| T744 | Existing/in-flight calculation test: Reversible reaction with explicit reverse rate or equilibrium K | T148 | VAL-RX-0091–VAL-RX-0099 (9) | todo (audit existing fixtures first) |
-| T745 | Existing/in-flight calculation test: Langmuir-Hinshelwood reaction-rate model | T148,T221 | VAL-RX-0100–VAL-RX-0108 (9) | todo (audit existing fixtures first) |
-| T746 | Existing/in-flight calculation test: Eley-Rideal reaction-rate model | T222 | VAL-RX-0109–VAL-RX-0116 (8) | todo (audit existing fixtures first) |
-| T747 | Existing/in-flight calculation test: Batch reactor isothermal constant-volume calculation | T151A | VAL-RX-0117–VAL-RX-0124 (8) | todo (audit existing fixtures first) |
-| T748 | Existing/in-flight calculation test: Batch reactor non-isothermal constant-pressure calculation | T151A | VAL-RX-0125–VAL-RX-0132 (8) | todo (audit existing fixtures first) |
-| T749 | Existing/in-flight calculation test: Agitator impeller power and motor sizing | T214 | VAL-RX-0133–VAL-RX-0140 (8) | todo (audit existing fixtures first) |
-| T750 | Existing/in-flight calculation test: Catalyst activity decay model | T223 | VAL-RX-0141–VAL-RX-0148 (8) | todo (audit existing fixtures first) |
-| T751 | Existing/in-flight calculation test: Packed-bed reactor pressure drop, heat transfer and conversion profiles | T224 | VAL-RX-0149–VAL-RX-0156 (8) | todo (audit existing fixtures first) |
-| T752 | Existing/in-flight calculation test: Fluidized-bed reactor conversion and phase balances | T225 | VAL-RX-0157–VAL-RX-0164 (8) | todo (audit existing fixtures first) |
-| T753 | Existing/in-flight calculation test: Trickle-bed reactor transfer and conversion | T226 | VAL-RX-0165–VAL-RX-0172 (8) | todo (audit existing fixtures first) |
-| T754 | Existing/in-flight calculation test: Catalyst replacement cycle and lifecycle economics | T229 | VAL-RX-0173–VAL-RX-0180 (8) | todo (audit existing fixtures first) |
-| T755 | Existing/in-flight calculation test: Kinetic parameter regression and identifiability | T293 | VAL-RX-0181–VAL-RX-0188 (8) | todo (audit existing fixtures first) |
-| T756 | Existing/in-flight calculation test: Reaction kinetic data units, ranges and basis | T297 | VAL-RX-0189–VAL-RX-0196 (8) | todo (audit existing fixtures first) |
-| T757 | Existing/in-flight calculation test: Catalyst catalog values, provenance and absent properties | T298 | VAL-RX-0197–VAL-RX-0204 (8) | todo (audit existing fixtures first) |
-| T758 | Parity verification/coverage: Integrate packed-bed reactor as a flowsheet unit using solved inlet states. | T407 | VAL-RX-0205–VAL-RX-0212 (8) | todo (after/with source calculation; audit first) |
-| T759 | Parity verification/coverage: Integrate fluidized-bed reactor as a flowsheet unit using solved inlet states. | T408 | VAL-RX-0213–VAL-RX-0220 (8) | todo (after/with source calculation; audit first) |
-| T760 | Parity verification/coverage: Integrate trickle-bed reactor as a flowsheet unit using solved inlet states. | T409 | VAL-RX-0221–VAL-RX-0228 (8) | todo (after/with source calculation; audit first) |
-| T761 | Parity verification/coverage: Extend gas-liquid kinetics with coupled mass transfer and phase equilibrium. | T410 | VAL-RX-0229–VAL-RX-0236 (8) | todo (after/with source calculation; audit first) |
-| T762 | Parity verification/coverage: Extend gas-liquid-solid heterogeneous kinetics and transfer limitations. | T411 | VAL-RX-0237–VAL-RX-0244 (8) | todo (after/with source calculation; audit first) |
-| T763 | Parity verification/coverage: Model polymerization kinetics using independently documented rate laws. | T412 | VAL-RX-0245–VAL-RX-0252 (8) | todo (after/with source calculation; audit first) |
-| T764 | Parity verification/coverage: Calculate polymer molecular-weight distribution and moments with a benchmark. | T413 | VAL-RX-0253–VAL-RX-0260 (8) | todo (after/with source calculation; audit first) |
-| T765 | Parity verification/coverage: Extend kinetic parameter estimation to multiple coupled reactions with uncertainty and identifiability checks. | T414 | VAL-RX-0261–VAL-RX-0268 (8) | todo (after/with source calculation; audit first) |
-| T766 | Parity verification/coverage: Extend sourced kinetic rate-constant data under the existing task. | T415 | VAL-RX-0269–VAL-RX-0276 (8) | todo (after/with source calculation; audit first) |
-| T767 | Parity verification/coverage: Expand catalyst physical and kinetic records with provenance and applicable conditions. | T416 | VAL-RX-0277–VAL-RX-0284 (8) | todo (after/with source calculation; audit first) |
-| T768 | Parity verification/coverage: Couple catalyst deactivation and changing reaction rates to the flowsheet. | T417 | VAL-RX-0285–VAL-RX-0292 (8) | todo (after/with source calculation; audit first) |
-| T769 | Parity verification/coverage: Benchmark packed-bed and fluidized-bed reactors against independent data. | T529 | VAL-RX-0293–VAL-RX-0300 (8) | todo (after/with source calculation; audit first) |
+| T734 | Existing/in-flight calculation test: Conversion reactor specified conversion and stoichiometric balance | T09 | VAL-RX-0001–VAL-RX-0009 (9) | done (Claude Duet): 5 of 9 cases linked |
+| T735 | Existing/in-flight calculation test: Yield reactor mass yield and elemental closure | T145A | VAL-RX-0010–VAL-RX-0018 (9) | done (Claude Duet): 3 of 9 cases linked |
+| T736 | Existing/in-flight calculation test: CSTR first-order kinetics and concentration balance | T17 | VAL-RX-0019–VAL-RX-0027 (9) | done (Claude Duet): 5 of 9 cases linked |
+| T737 | Existing/in-flight calculation test: CSTR higher-order reversible/adiabatic operation | T17 | VAL-RX-0028–VAL-RX-0036 (9) | done (Claude Duet): 8 of 9 cases linked |
+| T738 | Existing/in-flight calculation test: PFR isothermal kinetics and axial profile | T17 | VAL-RX-0037–VAL-RX-0045 (9) | done (Claude Duet): 9 of 9 cases linked |
+| T739 | Existing/in-flight calculation test: Adiabatic PFR energy balance and axial temperature | T17 | VAL-RX-0046–VAL-RX-0054 (9) | done (Claude Duet): 8 of 9 cases linked |
+| T740 | Existing/in-flight calculation test: Gas equilibrium reaction K and fugacity relation | T18 | VAL-RX-0055–VAL-RX-0063 (9) | done (Claude Duet): 7 of 9 cases linked; the constant of ammonia is 5 to 7 % below JANAF, and 3 to 7 % less ammonia than observed at 300 atm |
+| T741 | Existing/in-flight calculation test: Liquid equilibrium reaction activity and K relation | T23 | VAL-RX-0064–VAL-RX-0072 (9) | done (Claude Duet): 6 of 9 cases linked |
+| T742 | Existing/in-flight calculation test: Gibbs minimization and elemental balance | T113 | VAL-RX-0073–VAL-RX-0081 (9) | done (Claude Duet): 7 of 9 cases linked; ideal gas only |
+| T743 | Existing/in-flight calculation test: Arrhenius temperature dependence and units | T148 | VAL-RX-0082–VAL-RX-0090 (9) | done (Claude Duet): 6 of 9 cases linked |
+| T744 | Existing/in-flight calculation test: Reversible reaction with explicit reverse rate or equilibrium K | T148 | VAL-RX-0091–VAL-RX-0099 (9) | done (Claude Duet): 7 of 9 cases linked |
+| T745 | Existing/in-flight calculation test: Langmuir-Hinshelwood reaction-rate model | T148,T221 | VAL-RX-0100–VAL-RX-0108 (9) | done (Claude Duet): 5 of 9 cases linked |
+| T746 | Existing/in-flight calculation test: Eley-Rideal reaction-rate model | T222 | VAL-RX-0109–VAL-RX-0116 (8) | done (Claude Duet): 6 of 8 cases linked; no published example with numbers was found |
+| T747 | Existing/in-flight calculation test: Batch reactor isothermal constant-volume calculation | T151A | VAL-RX-0117–VAL-RX-0124 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T748 | Existing/in-flight calculation test: Batch reactor non-isothermal constant-pressure calculation | T151A | VAL-RX-0125–VAL-RX-0132 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T749 | Existing/in-flight calculation test: Agitator impeller power and motor sizing | T214 | VAL-RX-0133–VAL-RX-0140 (8) | done (Claude Duet): 4 of 8 cases linked |
+| T750 | Existing/in-flight calculation test: Catalyst activity decay model | T223 | VAL-RX-0141–VAL-RX-0148 (8) | done (Claude Duet): 7 of 8 cases linked |
+| T751 | Existing/in-flight calculation test: Packed-bed reactor pressure drop, heat transfer and conversion profiles | T224 | VAL-RX-0149–VAL-RX-0156 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T752 | Existing/in-flight calculation test: Fluidized-bed reactor conversion and phase balances | T225 | VAL-RX-0157–VAL-RX-0164 (8) | done (Claude Duet): 6 of 8 cases linked; 17 % for an example with 20 % calculated and 22 % measured: the model has no catalyst in bubbles and clouds |
+| T753 | Existing/in-flight calculation test: Trickle-bed reactor transfer and conversion | T226 | VAL-RX-0165–VAL-RX-0172 (8) | done (Claude Duet): 5 of 8 cases linked; no published example of first order with every constant was found |
+| T754 | Existing/in-flight calculation test: Catalyst replacement cycle and lifecycle economics | T229 | VAL-RX-0173–VAL-RX-0180 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T755 | Existing/in-flight calculation test: Kinetic parameter regression and identifiability | T293 | VAL-RX-0181–VAL-RX-0188 (8) | done (Claude Duet): 8 of 8 cases linked; the source of the first case prints 116 kJ/mol beside a table that gives 121.5 |
+| T756 | Existing/in-flight calculation test: Reaction kinetic data units, ranges and basis | T297 | VAL-RX-0189–VAL-RX-0196 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T757 | Existing/in-flight calculation test: Catalyst catalog values, provenance and absent properties | T298 | VAL-RX-0197–VAL-RX-0204 (8) | done (Claude Duet): 4 of 8 cases linked |
+| T758 | Parity verification/coverage: Integrate packed-bed reactor as a flowsheet unit using solved inlet states. | T407 | VAL-RX-0205–VAL-RX-0212 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T759 | Parity verification/coverage: Integrate fluidized-bed reactor as a flowsheet unit using solved inlet states. | T408 | VAL-RX-0213–VAL-RX-0220 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T760 | Parity verification/coverage: Integrate trickle-bed reactor as a flowsheet unit using solved inlet states. | T409 | VAL-RX-0221–VAL-RX-0228 (8) | done (Claude Duet): 4 of 8 cases linked |
+| T761 | Parity verification/coverage: Extend gas-liquid kinetics with coupled mass transfer and phase equilibrium. | T410 | VAL-RX-0229–VAL-RX-0236 (8) | done (Claude Duet): 4 of 8 cases linked |
+| T762 | Parity verification/coverage: Extend gas-liquid-solid heterogeneous kinetics and transfer limitations. | T411 | VAL-RX-0237–VAL-RX-0244 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T763 | Parity verification/coverage: Model polymerization kinetics using independently documented rate laws. | T412 | VAL-RX-0245–VAL-RX-0252 (8) | done (Claude Duet): 8 of 8 cases linked; no gel effect: results above 20 % conversion are too low, a known gap |
+| T764 | Parity verification/coverage: Calculate polymer molecular-weight distribution and moments with a benchmark. | T413 | VAL-RX-0253–VAL-RX-0260 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T765 | Parity verification/coverage: Extend kinetic parameter estimation to multiple coupled reactions with uncertainty and identifiability checks. | T414 | VAL-RX-0261–VAL-RX-0268 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T766 | Parity verification/coverage: Extend sourced kinetic rate-constant data under the existing task. | T415 | VAL-RX-0269–VAL-RX-0276 (8) | done (Claude Duet): 4 of 8 cases linked; same records as T756, not duplicated |
+| T767 | Parity verification/coverage: Expand catalyst physical and kinetic records with provenance and applicable conditions. | T416 | VAL-RX-0277–VAL-RX-0284 (8) | done (Claude Duet): 3 of 8 cases linked; same records as T757, not duplicated |
+| T768 | Parity verification/coverage: Couple catalyst deactivation and changing reaction rates to the flowsheet. | T417 | VAL-RX-0285–VAL-RX-0292 (8) | done (Claude Duet): 5 of 8 cases linked |
+| T769 | Parity verification/coverage: Benchmark packed-bed and fluidized-bed reactors against independent data. | T529 | VAL-RX-0293–VAL-RX-0300 (8) | blocked: waits for T529 (measured beds); three published worked examples are linked already |
 
 ### Validation suites: Heat transfer and utilities (300 planned scenarios)
 
@@ -1094,47 +1094,47 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 
 | ID | Calculation-specific validation suite | Source calculation/task | Planned case IDs | Status |
 |---|---|---|---|---|
-| T809 | Existing/in-flight calculation test: Isenthalpic valve outlet and pressure specification | T04 | VAL-HY-0001–VAL-HY-0008 (8) | todo (audit existing fixtures first) |
-| T810 | Existing/in-flight calculation test: Pump pressure rise, efficiency and shaft power | T09 | VAL-HY-0009–VAL-HY-0016 (8) | todo (audit existing fixtures first) |
-| T811 | Existing/in-flight calculation test: Compressor isentropic pressure/temperature/power | T09 | VAL-HY-0017–VAL-HY-0024 (8) | todo (audit existing fixtures first) |
-| T812 | Existing/in-flight calculation test: Expander efficiency and energy recovery | T117 | VAL-HY-0025–VAL-HY-0032 (8) | todo (audit existing fixtures first) |
-| T813 | Existing/in-flight calculation test: Polytropic compressor and pressure/enthalpy calculations | T117 | VAL-HY-0033–VAL-HY-0040 (8) | todo (audit existing fixtures first) |
-| T814 | Existing/in-flight calculation test: Multistage compression with intercooling | T117 | VAL-HY-0041–VAL-HY-0048 (8) | todo (audit existing fixtures first) |
-| T815 | Existing/in-flight calculation test: Single-phase liquid pipe pressure loss | T117 | VAL-HY-0049–VAL-HY-0056 (8) | todo (audit existing fixtures first) |
-| T816 | Existing/in-flight calculation test: Single-phase compressible gas pipe pressure loss | T204 | VAL-HY-0057–VAL-HY-0064 (8) | todo (audit existing fixtures first) |
-| T817 | Existing/in-flight calculation test: Two-phase pipe pressure loss and regime | T204 | VAL-HY-0065–VAL-HY-0072 (8) | todo (audit existing fixtures first) |
-| T818 | Existing/in-flight calculation test: Fitting loss coefficients and elevation/static head | T206,T303 | VAL-HY-0073–VAL-HY-0080 (8) | todo (audit existing fixtures first) |
-| T819 | Existing/in-flight calculation test: Liquid network pressure and flow balance including loops | T205 | VAL-HY-0081–VAL-HY-0088 (8) | todo (audit existing fixtures first) |
-| T820 | Existing/in-flight calculation test: Economic pipe diameter annual-cost comparison | T207 | VAL-HY-0089–VAL-HY-0096 (8) | todo (audit existing fixtures first) |
-| T821 | Existing/in-flight calculation test: Pump/system operating point and curve interpolation | T200,T201 | VAL-HY-0097–VAL-HY-0104 (8) | todo (audit existing fixtures first) |
-| T822 | Existing/in-flight calculation test: NPSH margin from sourced or user-entered curves | T200,T300 | VAL-HY-0105–VAL-HY-0111 (7) | todo (audit existing fixtures first) |
-| T823 | Existing/in-flight calculation test: Pump speed affinity law response | T201 | VAL-HY-0112–VAL-HY-0118 (7) | todo (audit existing fixtures first) |
-| T824 | Existing/in-flight calculation test: Compressor map corrected variables, interpolation and limits | T202,T203 | VAL-HY-0119–VAL-HY-0125 (7) | todo (audit existing fixtures first) |
-| T825 | Existing/in-flight calculation test: Control-valve Kv/Cv preliminary sizing | T118 | VAL-HY-0126–VAL-HY-0132 (7) | todo (audit existing fixtures first) |
-| T826 | Existing/in-flight calculation test: Separator vessel diameter/height preliminary sizing | T118 | VAL-HY-0133–VAL-HY-0139 (7) | todo (audit existing fixtures first) |
-| T827 | Existing/in-flight calculation test: Pump and compressor preliminary equipment sizing | T118 | VAL-HY-0140–VAL-HY-0146 (7) | todo (audit existing fixtures first) |
-| T828 | Existing/in-flight calculation test: Vacuum air leakage and pumping-load estimation | T215 | VAL-HY-0147–VAL-HY-0153 (7) | todo (audit existing fixtures first) |
-| T829 | Existing/in-flight calculation test: Liquid jet pump model | T215 | VAL-HY-0154–VAL-HY-0160 (7) | todo (audit existing fixtures first) |
-| T830 | Existing/in-flight calculation test: Pipe size/schedule and roughness table lookup | T302 | VAL-HY-0161–VAL-HY-0167 (7) | todo (audit existing fixtures first) |
-| T831 | Existing/in-flight calculation test: Compressor map source and range checks | T301 | VAL-HY-0168–VAL-HY-0174 (7) | todo (audit existing fixtures first) |
-| T832 | Existing/in-flight calculation test: Pump curve source and range checks | T300 | VAL-HY-0175–VAL-HY-0181 (7) | todo (audit existing fixtures first) |
-| T833 | Parity verification/coverage: Extend simultaneous pressure-flow network from liquid to compressible gas. | T456 | VAL-HY-0182–VAL-HY-0188 (7) | todo (after/with source calculation; audit first) |
-| T834 | Parity verification/coverage: Extend pressure-flow network to validated two-phase flow. | T457 | VAL-HY-0189–VAL-HY-0195 (7) | todo (after/with source calculation; audit first) |
-| T835 | Parity verification/coverage: Audit reverse-flow handling and verify signed pressure losses and mass balances. | T458 | VAL-HY-0196–VAL-HY-0202 (7) | todo (after/with source calculation; audit first) |
-| T836 | Parity verification/coverage: Model time-dependent pipe flow with inventories and independently checked transients. | T459 | VAL-HY-0203–VAL-HY-0209 (7) | todo (after/with source calculation; audit first) |
-| T837 | Parity verification/coverage: Integrate pressure/flow network nodes as flowsheet units with consistent pressure specs. | T460 | VAL-HY-0210–VAL-HY-0216 (7) | todo (after/with source calculation; audit first) |
-| T838 | Parity verification/coverage: Embed pump head/efficiency/NPSH curve rating in flowsheet rather than separate analysis. | T461 | VAL-HY-0217–VAL-HY-0223 (7) | todo (after/with source calculation; audit first) |
-| T839 | Parity verification/coverage: Embed compressor speed map and operating limits in flowsheet. | T462 | VAL-HY-0224–VAL-HY-0230 (7) | todo (after/with source calculation; audit first) |
-| T840 | Parity verification/coverage: Audit parallel pump operating points and flow sharing; verify network benchmark. | T463 | VAL-HY-0231–VAL-HY-0237 (7) | todo (after/with source calculation; audit first) |
-| T841 | Parity verification/coverage: Audit series pump operating points; verify network benchmark. | T464 | VAL-HY-0238–VAL-HY-0244 (7) | todo (after/with source calculation; audit first) |
-| T842 | Parity verification/coverage: Implement sourced steam-jet ejector performance model; block until suitable experimental/vendor data are available. | T465 | VAL-HY-0245–VAL-HY-0251 (7) | todo (after/with source calculation; audit first) |
-| T843 | Parity verification/coverage: Audit orifice sizing/rating modes and applicability. | T466 | VAL-HY-0252–VAL-HY-0258 (7) | todo (after/with source calculation; audit first) |
-| T844 | Parity verification/coverage: Integrate control-valve Cv/Kv rating and opening into flowsheet. | T467 | VAL-HY-0259–VAL-HY-0265 (7) | todo (after/with source calculation; audit first) |
-| T845 | Parity verification/coverage: Extend choked-flow and cavitation checks for valves with valid ranges. | T468 | VAL-HY-0266–VAL-HY-0272 (7) | todo (after/with source calculation; audit first) |
-| T846 | Parity verification/coverage: Expand independently sourced pump performance data under existing task; illustrative curves are not certified. | T469 | VAL-HY-0273–VAL-HY-0279 (7) | todo (after/with source calculation; audit first) |
-| T847 | Parity verification/coverage: Expand sourced compressor maps under existing task; distinguish illustrative endpoints from verified surge/choke. | T470 | VAL-HY-0280–VAL-HY-0286 (7) | todo (after/with source calculation; audit first) |
-| T848 | Parity verification/coverage: Validate pump and compressor predicted performance against independently sourced measurements. | T531 | VAL-HY-0287–VAL-HY-0293 (7) | todo (after/with source calculation; audit first) |
-| T849 | Parity verification/coverage: Validate two-phase piping against independent measurements. | T532 | VAL-HY-0294–VAL-HY-0300 (7) | todo (after/with source calculation; audit first) |
+| T809 | Existing/in-flight calculation test: Isenthalpic valve outlet and pressure specification | T04 | VAL-HY-0001–VAL-HY-0008 (8) | done (Claude Duet): 7 of 8 cases linked; a valve that raises the pressure now warns; PR cools gases 1 to 3 K too much and cools hydrogen, which warms |
+| T810 | Existing/in-flight calculation test: Pump pressure rise, efficiency and shaft power | T09 | VAL-HY-0009–VAL-HY-0016 (8) | done (Claude Duet): 6 of 8 cases linked; a pump that lowers the pressure now warns |
+| T811 | Existing/in-flight calculation test: Compressor isentropic pressure/temperature/power | T09 | VAL-HY-0017–VAL-HY-0024 (8) | done (Claude Duet): 6 of 8 cases linked; a compressor that lowers the pressure now warns |
+| T812 | Existing/in-flight calculation test: Expander efficiency and energy recovery | T117 | VAL-HY-0025–VAL-HY-0032 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T813 | Existing/in-flight calculation test: Polytropic compressor and pressure/enthalpy calculations | T117 | VAL-HY-0033–VAL-HY-0040 (8) | done (Claude Duet): 6 of 8 cases linked; no published example of a real gas with every input was found |
+| T814 | Existing/in-flight calculation test: Multistage compression with intercooling | T117 | VAL-HY-0041–VAL-HY-0048 (8) | done (Claude Duet): 6 of 8 cases linked |
+| T815 | Existing/in-flight calculation test: Single-phase liquid pipe pressure loss | T117 | VAL-HY-0049–VAL-HY-0056 (8) | done (Claude Duet): 8 of 8 cases linked; the pipe stopped with IF97 water (fixed) |
+| T816 | Existing/in-flight calculation test: Single-phase compressible gas pipe pressure loss | T204 | VAL-HY-0057–VAL-HY-0064 (8) | done (Claude Duet): 7 of 8 cases linked |
+| T817 | Existing/in-flight calculation test: Two-phase pipe pressure loss and regime | T204 | VAL-HY-0065–VAL-HY-0072 (8) | done (Claude Duet): 7 of 8 cases linked; against the published correlation, not against measurements |
+| T818 | Existing/in-flight calculation test: Fitting loss coefficients and elevation/static head | T206,T303 | VAL-HY-0073–VAL-HY-0080 (8) | done (Claude Duet): 7 of 8 cases linked |
+| T819 | Existing/in-flight calculation test: Liquid network pressure and flow balance including loops | T205 | VAL-HY-0081–VAL-HY-0088 (8) | done (Claude Duet): 7 of 8 cases linked |
+| T820 | Existing/in-flight calculation test: Economic pipe diameter annual-cost comparison | T207 | VAL-HY-0089–VAL-HY-0096 (8) | done (Claude Duet): 3 of 8 cases linked |
+| T821 | Existing/in-flight calculation test: Pump/system operating point and curve interpolation | T200,T201 | VAL-HY-0097–VAL-HY-0104 (8) | done (Claude Duet): 8 of 8 cases linked |
+| T822 | Existing/in-flight calculation test: NPSH margin from sourced or user-entered curves | T200,T300 | VAL-HY-0105–VAL-HY-0111 (7) | done (Claude Duet): 7 of 7 cases linked |
+| T823 | Existing/in-flight calculation test: Pump speed affinity law response | T201 | VAL-HY-0112–VAL-HY-0118 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T824 | Existing/in-flight calculation test: Compressor map corrected variables, interpolation and limits | T202,T203 | VAL-HY-0119–VAL-HY-0125 (7) | done (Claude Duet): 7 of 7 cases linked |
+| T825 | Existing/in-flight calculation test: Control-valve Kv/Cv preliminary sizing | T118 | VAL-HY-0126–VAL-HY-0132 (7) | done (Claude Duet): 6 of 7 cases linked; example 3 differs by 3 % because its pipe diameters differ from ours |
+| T826 | Existing/in-flight calculation test: Separator vessel diameter/height preliminary sizing | T118 | VAL-HY-0133–VAL-HY-0139 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T827 | Existing/in-flight calculation test: Pump and compressor preliminary equipment sizing | T118 | VAL-HY-0140–VAL-HY-0146 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T828 | Existing/in-flight calculation test: Vacuum air leakage and pumping-load estimation | T215 | VAL-HY-0147–VAL-HY-0153 (7) | done (Claude Duet): 6 of 7 cases linked |
+| T829 | Existing/in-flight calculation test: Liquid jet pump model | T215 | VAL-HY-0154–VAL-HY-0160 (7) | done (Claude Duet): 2 of 7 cases linked; the equations are those of `fluids`; no measured jet pump was found |
+| T830 | Existing/in-flight calculation test: Pipe size/schedule and roughness table lookup | T302 | VAL-HY-0161–VAL-HY-0167 (7) | done (Claude Duet): 5 of 7 cases linked; tables of `fluids`; a sample of the sizes is compared with the standard |
+| T831 | Existing/in-flight calculation test: Compressor map source and range checks | T301 | VAL-HY-0168–VAL-HY-0174 (7) | done (Claude Duet): 4 of 7 cases linked; illustrative map: its end points are not a verified surge line |
+| T832 | Existing/in-flight calculation test: Pump curve source and range checks | T300 | VAL-HY-0175–VAL-HY-0181 (7) | done (Claude Duet): 4 of 7 cases linked; illustrative curve, not a certified pump |
+| T833 | Parity verification/coverage: Extend simultaneous pressure-flow network from liquid to compressible gas. | T456 | VAL-HY-0182–VAL-HY-0188 (7) | done (Claude Duet): 5 of 7 cases linked |
+| T834 | Parity verification/coverage: Extend pressure-flow network to validated two-phase flow. | T457 | VAL-HY-0189–VAL-HY-0195 (7) | done (Claude Duet): 4 of 7 cases linked; the correlation is checked, not the network |
+| T835 | Parity verification/coverage: Audit reverse-flow handling and verify signed pressure losses and mass balances. | T458 | VAL-HY-0196–VAL-HY-0202 (7) | done (Claude Duet): 5 of 7 cases linked |
+| T836 | Parity verification/coverage: Model time-dependent pipe flow with inventories and independently checked transients. | T459 | VAL-HY-0203–VAL-HY-0209 (7) | done (Claude Duet): 7 of 7 cases linked |
+| T837 | Parity verification/coverage: Integrate pressure/flow network nodes as flowsheet units with consistent pressure specs. | T460 | VAL-HY-0210–VAL-HY-0216 (7) | done (Claude Duet): 4 of 7 cases linked |
+| T838 | Parity verification/coverage: Embed pump head/efficiency/NPSH curve rating in flowsheet rather than separate analysis. | T461 | VAL-HY-0217–VAL-HY-0223 (7) | done (Claude Duet): 5 of 7 cases linked |
+| T839 | Parity verification/coverage: Embed compressor speed map and operating limits in flowsheet. | T462 | VAL-HY-0224–VAL-HY-0230 (7) | done (Claude Duet): 5 of 7 cases linked |
+| T840 | Parity verification/coverage: Audit parallel pump operating points and flow sharing; verify network benchmark. | T463 | VAL-HY-0231–VAL-HY-0237 (7) | done (Claude Duet): 4 of 7 cases linked |
+| T841 | Parity verification/coverage: Audit series pump operating points; verify network benchmark. | T464 | VAL-HY-0238–VAL-HY-0244 (7) | done (Claude Duet): 3 of 7 cases linked |
+| T842 | Parity verification/coverage: Implement sourced steam-jet ejector performance model; block until suitable experimental/vendor data are available. | T465 | VAL-HY-0245–VAL-HY-0251 (7) | done (Claude Duet): 5 of 7 cases linked; the correlation has a standard deviation of 6 to 9 % |
+| T843 | Parity verification/coverage: Audit orifice sizing/rating modes and applicability. | T466 | VAL-HY-0252–VAL-HY-0258 (7) | done (Claude Duet): 4 of 7 cases linked |
+| T844 | Parity verification/coverage: Integrate control-valve Cv/Kv rating and opening into flowsheet. | T467 | VAL-HY-0259–VAL-HY-0265 (7) | done (Claude Duet): 5 of 7 cases linked |
+| T845 | Parity verification/coverage: Extend choked-flow and cavitation checks for valves with valid ranges. | T468 | VAL-HY-0266–VAL-HY-0272 (7) | done (Claude Duet): 4 of 7 cases linked; the coefficient of incipient cavitation is entered by the user |
+| T846 | Parity verification/coverage: Expand independently sourced pump performance data under existing task; illustrative curves are not certified. | T469 | VAL-HY-0273–VAL-HY-0279 (7) | done (Claude Duet): 3 of 7 cases linked; same record as T832, not duplicated |
+| T847 | Parity verification/coverage: Expand sourced compressor maps under existing task; distinguish illustrative endpoints from verified surge/choke. | T470 | VAL-HY-0280–VAL-HY-0286 (7) | done (Claude Duet): 3 of 7 cases linked; same record as T831, not duplicated |
+| T848 | Parity verification/coverage: Validate pump and compressor predicted performance against independently sourced measurements. | T531 | VAL-HY-0287–VAL-HY-0293 (7) | blocked: waits for T531 (measured pumps and compressors) |
+| T849 | Parity verification/coverage: Validate two-phase piping against independent measurements. | T532 | VAL-HY-0294–VAL-HY-0300 (7) | blocked: waits for T532 (measured two-phase pressure drops) |
 
 ### Validation suites: Dynamic simulation and control (300 planned scenarios)
 
@@ -1359,3 +1359,5 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 |---|---|---|---|
 | T1260 | **Liquid enthalpy of the activity-coefficient packages.** With IDEAL, NRTL and the others, liquid water between 300 and 400 K takes 9 % too little heat: its heat capacity comes out as 4.09 kJ/(kg K) at 295 K, 3.74 at 365 K and 3.23 at 425 K, against 4.18, 4.21 and 4.31 of IF97; toluene is 6 % low between 300 and 370 K. Compare the caloric options of `GibbsExcessLiquid`. Belongs to the thermodynamic range (project Claude). | T770 | todo |
 | T1261 | **GERG-2008 calls liquid water a vapour at 300 K.** Pure water at 300 K and 1 to 50 bar has the density of the liquid (997 kg/m³) but a vapour fraction of 1, so a pump refuses it; at 350 K the fraction is 0. Belongs to T342 (project Claude). | T342, T770 | todo |
+| T1262 | **Roughness that is not given.** The pipe unit, the liquid network and the pump's line take a smooth wall when the roughness is left out; the line tool and the economic diameter take commercial steel (0.046 mm). For 10 L/s of water in 100 mm that is 13 % less friction. Use one rule and say which value was used; saved files with an empty field would change. | T204, T205 | todo |
+| T1263 | **IF97 in the hydraulic tools.** The pipe unit works with IF97 (T815); the line, pump, network and relief tools of the Analysis view still refuse it although density and viscosity are there. | T815 | todo |

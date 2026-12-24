@@ -1052,3 +1052,11 @@ The start is the converged flowsheet. What the cells of a reactor or exchanger c
 One nozzle model serves gas, liquid and two-phase flow: the largest mass flux along the isentrope, with homogeneous equilibrium between the phases. API 520 allows this beside the omega method, whose result the tool shows for comparison. Lines behind a device use adiabatic flow with friction for the same fluid. Letting down a vessel uses the closed vessel and the solver of D505; the flux is calculated after every step and carried through the step by the equation of a gas with the exponent found there.
 
 Every answer of these tools carries the warning that it is preliminary. Cases that need an independent expert (reaction, two-phase lines and networks, headers over time) are refused, not approximated.
+
+## D611 — Worked examples that disagree with themselves (Claude, Duet; T734 to T769)
+
+When a published example prints a number that its own data do not give (coarse integration, a misprint), the test holds the engine to the exact value, checked by a separate integration or fit, and to the printed value within its error. The docstring and `docs/VALIDATION.md` name the difference. The tolerance is never widened without that second, exact check.
+
+## D612 — Pressure on the wrong side warns, it does not stop (Claude, Duet; T809 to T811)
+
+A pump or a compressor with an outlet below its inlet, and a valve with an outlet above it, still solve and close their balances, but now carry the warning `pressure_wrong_way`. An error would stop flowsheets that were saved with such a value. The expander, the polytropic and the multistage compressor keep the error that they always had.

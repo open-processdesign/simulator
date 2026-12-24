@@ -824,3 +824,46 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 **Difference to the bulletin for water.** Fike's velocity follows from its own Bernoulli balance, whose equation is not legible in the copy that could be read; ours counts the velocity head at the end once, inside the exit loss.
 
 **Limits.** Homogeneous equilibrium: short nozzles pass more than this, so orifices for flashing liquid come out large. Reacting contents (T492, T500), two-phase flow in relief lines and networks (T501) and headers that change with time (T495) are left out until an independent expert reviews them; the tools refuse a line in which the fluid changes phase. The curves for balanced valves are the generic ones of the standard. The header treats gases as ideal. A vessel has one temperature for vapour and liquid and one through the thickness of the wall, and the strength of the metal is not calculated. The fire values are those that HydDown gives for the Scandpower guideline; the guideline itself and API 521 could not be opened. No published header with several sources and complete data was found.
+
+## Reactor campaign (T734 to T769; `engine/tests/test_val_reactors.py`)
+
+Which test answers which planned case is in `docs/validation_case_plan.csv`.
+
+| Check | Reference | Result |
+|---|---|---|
+| 2 A → B in a batch, stirred and tubular reactor; reversible; packed bed with pressure drop | Fogler, summary of chapter 5: 90 s, 680.6 and 90.7 dm³, X = 0.9046661 | the printed digits |
+| Hydrodemethylation of toluene, Langmuir–Hinshelwood | Fogler's example as worked in the notes CHE-S402 of CSJM University: 14 151 kg stirred, 5910 kg packed, 69 % with pressure drop | stirred exact; packed 5854 kg and 68.2 %, which separate integrations confirm (the notes integrate coarsely) |
+| Adiabatic liquid isomerization of butane | Fogler, lecture 14: 1.408 m³ for 50 % | 0.5 points |
+| Catalyst that decays over 120 days, three laws | Levenspiel, example 21.2 | conversions 0.0005, means 0.003 |
+| Adiabatic temperatures of batch, stirred and conversion reactors | enthalpies of the NIST-JANAF tables | 1 K |
+| Constants of the shift reaction, 600 to 1000 K; steam reforming, 900 and 1000 K | JANAF; Wagman et al., J. Res. NBS 34 (1945) 143 | 1 %; 2 % |
+| Ammonia constant, 700 to 974 °C at 30 atm | measured by Haber and co-workers | 3 % |
+| Activation energy from a table of k | Fogler, example 3-1 | 121.5 kJ/mol, as a straight line gives. The source prints 28.7 kcal/mol (120) and also 116 kJ/mol, which its own table does not give |
+| Fluidised bed, oxidation of ammonia | Fogler R12-2 | velocities and exchange 1 % |
+| Propagation constants of six monomers | table 1 of Polymers 7 (2015) 1789 | exact |
+
+**Deviations.** Ammonia: the constant is 5 to 7 % below JANAF between 600 and 1000 K, and at 300 atm SRK and PR give 3 to 7 % less ammonia than observed (0.343 against 0.355 at 450 °C); at 600 atm 6 to 8 % less. The fluidised bed converts 17 % where the example calculates 20 % and the experiment gave 22 %: the model has no catalyst in bubbles and clouds.
+
+**Not compared:** measured profiles of packed beds (T529), a trickle bed or an agitator with every input published, an Eley–Rideal example.
+
+## Hydraulics campaign (T809 to T849; `engine/tests/test_val_hydraulics.py`)
+
+Which test answers which planned case is in `docs/validation_case_plan.csv`.
+
+| Check | Reference | Limit |
+|---|---|---|
+| Compressor (8 states) and expander (5) at two efficiencies | reference equations of state (Wolfram ThermodynamicData) | GERG-2008 0.1 %, IF97 0.05 %, SRK 1 %, PR 1.6 % |
+| Pump, four liquids | the same | 0.2 % water with IF97, 1 % others |
+| Outlet temperature of a valve, eight fluids | the same | IF97 0.02 K, GERG-2008 0.05 K, SRK 1.1 K, PR 2.5 K |
+| Steam turbine, 25 MPa to 5 kPa and 3.5 MPa to 45 °C | Borgnakke and Sonntag, problems 11.14 and 11.3 | 0.3 %; quality 0.001 |
+| Two-stage air compressor with intercooler | the same, problem 11.60: 400 kPa, 141.5 kJ/kg per stage | 0.5 % |
+| Isothermal gas line, 20 to 2 bar | Bar-Meir, example 11.17: inlet Mach number 0.0419 | 0.5 % |
+| Two loops, six pipes | Hardy Cross example of SUNY Polytechnic Institute | 0.02 ft³/s of 0.2 to 0.8; the printed flows are those after three corrections and our loops close |
+| Water and steam lines with IF97 | Darcy's law with IAPWS density and viscosity | 1 % |
+| Separator | PetroWiki, example 1: 1.15 ft², 15 in | 0.01 ft² |
+
+**Found and fixed:** the pipe unit stopped with liquid water and IF97; a pump or compressor that lowers the pressure and a valve that raises it gave a result without a word and now warn (`pressure_wrong_way`).
+
+**Deviations.** Peng–Robinson cools expanding gases 1 to 2.5 K too much and cools hydrogen by 0.2 K at 300 K, where it warms by 3 K; SRK is within 1.1 K. IEC 60534 example 3 differs by 3 %.
+
+**Not compared:** measured pumps and compressors (T531), measured two-phase pressure drops (T532), a published gas or two-phase network, a measured jet pump.

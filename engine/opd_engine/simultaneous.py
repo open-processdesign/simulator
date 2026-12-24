@@ -1,0 +1,422 @@
+"""Recycles and design targets of a flowsheet solved together (T286A, T289).
+
+The sequential solver converges each recycle loop and nests the design targets (Adjust of the study)
+around the whole flowsheet: every trial value of an adjusted input costs a converged flowsheet. Here
+all tear streams and all adjusted inputs are the unknowns of one system, solved by Newton's method:
+
+    x_t − g_t(x, p) = 0           for every tear stream t: what goes into the loop comes back
+    y_k(x, p) − target_k = 0      for every design target k, with the adjusted input p_k unknown
+
+x_t holds the component flows, the enthalpy flow and the pressure. g is one pass through the units
+with the unit models of the sequential solver, so both solve the same equations. This is the
+simultaneous modular method (Chen and Stadtherr, AIChE J. 31 (1985) 1843; Biegler, Grossmann and
+Westerberg, *Systematic Methods of Chemical Process Design*, Prentice Hall, 1997, ch. 8). A fully
+equation-oriented flowsheet would also open the units. With every stream as an unknown, trial points
+hold saturated vapours that are slightly wet, which gas machines rightly refuse; streams that a unit
+has just calculated do not have that problem, which is why only the tears are cut here.
+
+The Jacobian comes from forward differences. A change is followed only through the units it reaches,
+and only as far as an equation depends on them. The Jacobian is kept while the residual falls
+tenfold per step. Steps are halved until the residual falls; flows stay non-negative and adjusted
+inputs within their bounds. Linear systems go to `linear_systems.py`, which names an input that no
+target reacts to.
+
+Homotopy (T289). When Newton's method fails from the start values, the fixed-residual (Newton)
+homotopy r(x) = (1 − λ) r(x₀) is followed from λ = 0, where the start values solve it, to λ = 1
+(Allgower and Georg, *Introduction to Numerical Continuation Methods*, SIAM, 2003, ch. 1). A step
+in λ that fails is halved, one that converges easily is doubled.
+
+The answer is handed to the sequential solver as start values. It must confirm it, and writes the
+results, so the document looks the same whichever way it was solved.
+"""
+
+from __future__ import annotations
+
+import copy
+import math
+from typing import Any
+
+from .adapter import Issue, Severity, Target
+from .adapters.recycle import Edge, solve_plan
+from .adapters.reference import (
+    _SOLVERS,
+    ReferenceAdapter,
+    _connections,
+    _from_vector,
+    _initial_guess,
+    _InputError,
+    _state_out,
+    _Thermo,
+    _to_vector,
+    stream_properties,
+)
+from .adapters.study import StudyError, StudyRunner
+from .linear_systems import SingularSystem, solve
+from .models import load
+
+METHODS = ("auto", "newton", "homotopy")
+_STEP = 1e-5  # relative perturbation of the differences
+_HALVINGS = 8
+
+
+def _issue(severity: Severity, code: str, where: Target | None = None, /, **params: Any) -> Issue:
+    return Issue(severity, code, f"issues.{code}", where, params)
+
+
+class _Failed(Exception):
+    def __init__(self, issue: Issue) -> None:
+        super().__init__(issue.code)
+        self.issue = issue
+
+
+class _System:
+    """Equations and unknowns of one document."""
+
+    def __init__(self, doc: dict[str, Any]) -> None:
+        self.adapter = ReferenceAdapter()
+        issues = self.adapter.validate(doc)
+        errors = [i for i in issues if i.severity is Severity.ERROR]
+        if errors:
+            raise _Failed(errors[0])
+        self.doc = {k: v for k, v in doc.items() if k not in ("study", "results")}
+        self.fs = load(self.doc)
+        study = load(doc).study if doc.get("study") else None
+        if study is not None and (study.sets or study.formulas):
+            raise _Failed(_issue(Severity.ERROR, "simultaneous_study"))
+        self.adjust = list(study.adjust) if study is not None else []
+        if study is not None:
+            try:  # the same checks as the sequential solver
+                StudyRunner(doc, study)
+            except StudyError as exc:
+                raise _Failed(_issue(Severity.ERROR, "invalid_study", Target("thermo"), detail=str(exc))) from exc
+        for spec in self.adjust:
+            if spec.observe.kind not in ("unit", "stream"):
+                raise _Failed(_issue(Severity.ERROR, "simultaneous_study"))
+        try:
+            self.th = _Thermo(self.fs)
+        except ValueError as exc:
+            raise _Failed(_issue(Severity.ERROR, "unknown_component_data", Target("component"), detail=str(exc))) from exc
+        self.th.in_loop = True  # flash tolerances of the recycle loops
+        self.ins, self.outs = _connections(self.fs)
+        self.source = {s.id: s.from_.unit for s in self.fs.streams}
+        sink = {s.id: s.to.unit for s in self.fs.streams}
+        self.blocks = solve_plan([u.id for u in self.fs.units], [Edge(s, self.source[s], sink[s]) for s in sink])
+        self.order = [uid for block in self.blocks for uid in block.units]
+        self.tears = [sid for block in self.blocks for sid in block.tears]
+        self.n = len(self.th.ids)
+        self.width = self.n + 2
+        self.evaluations = 0
+        self.values = [float(StudyRunner._input(self.doc, a.variable)["value"]) for a in self.adjust]
+        self.values = [min(max(v, a.lower), a.upper) for v, a in zip(self.values, self.adjust)]
+        # The unit whose model an adjusted input enters.
+        self.owner = [a.variable.id if a.variable.kind == "unit" else self.source[a.variable.id] for a in self.adjust]
+
+    # ---- models
+
+    def flowsheet(self, values: list[float]) -> Any:
+        if not self.adjust:
+            return self.fs
+        doc = copy.deepcopy(self.doc)
+        for spec, v in zip(self.adjust, values):
+            StudyRunner._input(doc, spec.variable)["value"] = float(v)
+        return load(doc)
+
+    def unit(self, uid: str, states: dict[str, Any], fs: Any) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Outlet states by stream id and the results of a unit."""
+        self.evaluations += 1
+        u = fs.unit(uid)
+        inlets = {port: states[sid] for port, sid in self.ins.get(uid, {}).items()}
+        try:
+            outlets, results = _SOLVERS[u.type](u, inlets, self.outs.get(uid, {}), self.th, fs)
+        except _InputError as exc:
+            raise _Failed(exc.issue) from exc
+        except Exception as exc:
+            raise _Failed(_issue(Severity.ERROR, "calculation_failed", Target("unit", uid), target=uid, detail=f"{type(exc).__name__}: {exc}")) from exc
+        return {self.outs[uid][port]: state for port, state in outlets.items()}, results
+
+    def observe(self, k: int, states: dict[str, Any], results: dict[str, dict[str, Any]]) -> float:
+        """Value of the result that target k looks at."""
+        seen = self.adjust[k].observe
+        if seen.kind == "stream":
+            found = _state_out(states[seen.id], self.th.ids)
+            if seen.field not in found:
+                found = stream_properties(self.th, states[seen.id])
+        else:
+            found = results.get(seen.id, {})
+        field = found.get(seen.field)
+        if not isinstance(field, dict) or field.get("value") is None:
+            raise _Failed(_issue(Severity.ERROR, "invalid_study", Target("thermo"), detail=f"result {seen.id}.{seen.field} is unavailable"))
+        if field["unit"] != self.adjust[k].target.unit:
+            raise _Failed(_issue(Severity.ERROR, "invalid_study", Target("thermo"), detail="Adjust result and target units must match"))
+        return float(field["value"])
+
+    # ---- start values and scales
+
+    def start(self, passes: int) -> dict[str, Any]:
+        """Tear streams after a few plain passes through every loop."""
+        fs = self.flowsheet(self.values)
+        states: dict[str, Any] = {}
+        for block in self.blocks:
+            for sid in block.tears:
+                states[sid] = _initial_guess(self.fs.stream(sid), self.th)
+            for _ in range(passes if block.is_loop else 1):
+                for uid in block.units:
+                    states.update(self.unit(uid, states, fs)[0])
+        largest = max(s.F for s in states.values())
+        self.scale: list[float] = []
+        for sid in self.tears:
+            st = states[sid]
+            flow = max(st.F, 1e-3 * largest)
+            self.scale += [flow] * self.n + [max(abs(st.F * (st.H or 0.0)), 1e4 * flow), max(st.P, 1.0)]
+        self.scale += [a.upper - a.lower for a in self.adjust]
+        # Units that some equation depends on, for the Jacobian.
+        needed = {self.source[sid] for sid in self.tears}
+        needed |= {a.observe.id if a.observe.kind == "unit" else self.source[a.observe.id] for a in self.adjust}
+        for _ in self.order:
+            needed |= {self.source[sid] for uid in list(needed) for sid in self.ins.get(uid, {}).values()}
+        self.needed = needed
+        return {sid: states[sid] for sid in self.tears}
+
+    def vector(self, tears: dict[str, Any], values: list[float]) -> list[float]:
+        return [v for sid in self.tears for v in _to_vector(tears[sid], self.n)] + list(values)
+
+    # ---- equations
+
+    def _tear(self, x: list[float], k: int, like: Any) -> Any:
+        sid = self.tears[k]
+        try:
+            return _from_vector(x[k * self.width:(k + 1) * self.width], like, self.th)
+        except Exception as exc:
+            raise _Failed(_issue(Severity.ERROR, "calculation_failed", Target("stream", sid), target=sid, detail=f"{type(exc).__name__}: {exc}")) from exc
+
+    def evaluate(self, x: list[float], like: dict[str, Any], base: dict[str, Any] | None = None, column: int | None = None) -> dict[str, Any]:
+        """One pass at x. With `base` and `column`, only what a change of that unknown reaches."""
+        first = len(self.tears) * self.width
+        values = [float(v) for v in x[first:]]
+        if base is None:
+            tears = {sid: self._tear(x, k, like[sid]) for k, sid in enumerate(self.tears)}
+            fs, states, returned, results = self.flowsheet(values), {}, {}, {}
+            changed: set[str] = set()
+        else:
+            tears, fs = dict(base["tears"]), base["fs"]
+            states, returned, results = dict(base["states"]), dict(base["returned"]), dict(base["results"])
+            assert column is not None
+            if column < first:
+                sid = self.tears[column // self.width]
+                tears[sid] = self._tear(x, column // self.width, like[sid])
+                changed = {sid}
+            else:
+                fs, changed = self.flowsheet(values), set()
+        owner = self.owner[column - first] if column is not None and column >= first else None
+        for uid in self.order:
+            inlets = self.ins.get(uid, {}).values()
+            if base is not None and (uid not in self.needed or (uid != owner and not changed.intersection(inlets))):
+                continue
+            seen = {sid: tears[sid] if sid in tears else states[sid] for sid in inlets}
+            outlets, results[uid] = self.unit(uid, seen, fs)
+            for sid, state in outlets.items():
+                if sid in tears:
+                    returned[sid] = state  # goes back to the start of the loop, which is cut here
+                else:
+                    states[sid] = state
+                    changed.add(sid)
+        g = [v for sid in self.tears for v in _to_vector(returned[sid], self.n)]
+        r = [(a - b) / c for a, b, c in zip(x, g, self.scale)]
+        everything = {**states, **returned}
+        observed = [self.observe(k, everything, results) for k in range(len(self.adjust))]
+        r += [(y - a.target.value) / max(1.0, abs(a.target.value)) for y, a in zip(observed, self.adjust)]
+        return {"r": r, "tears": tears, "states": states, "returned": returned, "fs": fs, "results": results, "observed": observed, "values": values}
+
+    def jacobian(self, x: list[float], point: dict[str, Any]) -> Any:
+        """d r / d (x / scale), one column after the other."""
+        from scipy.sparse import csc_matrix
+
+        first = len(self.tears) * self.width
+        columns = []
+        for column, size in enumerate(self.scale):
+            h = _STEP * size
+            if column < first and column % self.width < self.n:  # a trace component can act strongly: stay within its own size
+                h = min(h, max(1e-2 * x[column], 1e-3 * h))
+            elif column >= first and x[column] + h > self.adjust[column - first].upper:
+                h = -h
+            for step in (h, -h):  # the other side if this one cannot be solved
+                try:
+                    moved = self.evaluate([*x[:column], x[column] + step, *x[column + 1:]], point["tears"], point, column)
+                    break
+                except _Failed:
+                    if step == -h:
+                        raise
+            columns.append([(a - b) / step * size for a, b in zip(moved["r"], point["r"])])
+        n = len(self.scale)
+        entries = [(i, j, v) for j, values in enumerate(columns) for i, v in enumerate(values) if v]
+        rows, cols, data = zip(*entries) if entries else ((), (), ())
+        return csc_matrix((data, (rows, cols)), shape=(n, n))
+
+    def name(self, k: int) -> str:
+        """Unknown k in words of the document."""
+        first = len(self.tears) * self.width
+        if k >= first:
+            v = self.adjust[k - first].variable
+            return f"{v.id}.{v.field}"
+        return self.tears[k // self.width]
+
+
+def _norm(r: list[float]) -> float:
+    return max(map(abs, r), default=0.0)
+
+
+class _Solver:
+    def __init__(self, system: _System, tolerance: float, max_iterations: int) -> None:
+        self.system, self.tolerance, self.limit = system, tolerance, max_iterations
+        self.iterations = 0
+        self.history: list[dict[str, float]] = []
+        self.nonzeros = 0
+
+    def newton(self, x: list[float], point: dict[str, Any], shift: list[float], share: float, tolerance: float, limit: int) -> tuple[list[float], dict[str, Any], int]:
+        """Solves r(x) = shift; raises _Failed."""
+        s = self.system
+        base = len(s.tears) * s.width
+        goal = lambda p: [a - b for a, b in zip(p["r"], shift)]
+        now = goal(point)
+        J, fresh = None, False
+        for count in range(limit + 1):
+            size = _norm(now)
+            if not count or self.history[-1]["residual"] != size:
+                self.history.append({"iteration": self.iterations, "residual": float(size), "homotopy": share})
+            if size <= tolerance:
+                return x, point, count
+            if count == limit or self.iterations >= self.limit:
+                break
+            try:
+                if J is None:
+                    J, fresh = s.jacobian(x, point), True
+                    self.nonzeros = max(self.nonzeros, J.nnz)
+                step = solve(J, [-v for v in now])
+            except SingularSystem as exc:
+                inputs = [k for k in exc.unknowns if k >= base]
+                names = [s.name(k) for k in inputs or exc.unknowns] or [f"{a.variable.id}.{a.variable.field}" for a in s.adjust]
+                raise _Failed(_issue(Severity.ERROR, "simultaneous_singular", items=names)) from exc
+            self.iterations += 1
+            total = math.fsum(v * v for v in now)
+            accepted = False
+            for halving in range(_HALVINGS + 1 if fresh else 1):
+                factor = 0.5**halving
+                trial = [a + factor * d * c for a, d, c in zip(x, step, s.scale)]
+                for k in range(len(s.tears)):
+                    for j in range(s.n):
+                        trial[k * s.width + j] = max(trial[k * s.width + j], 0.0)
+                    trial[k * s.width + s.n + 1] = max(trial[k * s.width + s.n + 1], 0.1 * x[k * s.width + s.n + 1])
+                for k, a in enumerate(s.adjust):
+                    trial[base + k] = min(max(trial[base + k], a.lower), a.upper)
+                try:
+                    found = s.evaluate(trial, point["tears"])
+                except _Failed:
+                    continue
+                new = goal(found)
+                if math.fsum(v * v for v in new) < (1 - 1e-4 * factor) * total:
+                    x, point, now, accepted = trial, found, new, True
+                    break
+            if not accepted and fresh:
+                break
+            # The Jacobian serves as long as the residual falls tenfold with each step.
+            if not accepted or _norm(now) > 0.1 * size:
+                J = None
+            fresh = False
+        stuck = [k for k, a in enumerate(s.adjust) if x[base + k] in (a.lower, a.upper)]
+        if stuck:
+            raise _Failed(_issue(Severity.ERROR, "simultaneous_bound", items=[s.name(base + k) for k in stuck]))
+        raise _Failed(_issue(Severity.ERROR, "simultaneous_failed", iterations=self.iterations, residual=float(f"{_norm(now):.3g}")))
+
+    def homotopy(self, x: list[float], point: dict[str, Any]) -> tuple[list[float], dict[str, Any]]:
+        r0 = list(point["r"])
+        done, step = 0.0, 0.25
+        while done < 1.0:
+            share = min(1.0, done + step)
+            shift = [(1 - share) * v for v in r0]
+            tolerance = self.tolerance if share == 1.0 else 1e-4 * max(_norm(r0), self.tolerance)
+            try:
+                x, point, count = self.newton(x, point, shift, share, tolerance, 8)
+            except _Failed as failure:
+                step /= 2
+                if step < 1e-3 or self.iterations >= self.limit or failure.issue.code == "simultaneous_singular":
+                    raise
+                continue
+            done = share
+            if count <= 3:
+                step *= 2
+        return x, point
+
+
+def simultaneous(doc: dict[str, Any], request: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Solves a document at once. Request, all optional: {"method": "auto" | "newton" | "homotopy",
+    "tolerance": scaled residual, "max_iterations", "passes": plain passes for the start values}."""
+    request = request or {}
+    solver = None
+    issues: list[Issue] = []
+    try:
+        method = request.get("method", "auto")
+        if method not in METHODS:
+            raise _Failed(_issue(Severity.ERROR, "invalid_option", target="simultaneous", option="method"))
+        numbers = {}
+        for name, default, low, high in (("tolerance", 1e-9, 1e-12, 1e-3), ("max_iterations", 40, 1, 1000), ("passes", 3, 1, 50)):
+            value = request.get(name, default)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high or (name != "tolerance" and value != int(value)):
+                raise _Failed(_issue(Severity.ERROR, "out_of_range", target="simultaneous", spec=name, min=low, max=high))
+            numbers[name] = value
+        system = _System(doc)
+        solver = _Solver(system, float(numbers["tolerance"]), int(numbers["max_iterations"]))
+        tears = system.start(int(numbers["passes"]))
+        x0 = system.vector(tears, system.values)
+        first = system.evaluate(x0, tears)
+        used = "newton"
+        try:
+            if method == "homotopy":
+                raise _Failed(_issue(Severity.ERROR, "simultaneous_failed", iterations=0, residual=0.0))
+            x, point, _ = solver.newton(x0, first, [0.0] * len(first["r"]), 1.0, solver.tolerance, solver.limit if method == "newton" else 25)
+        except _Failed as failure:
+            if method == "newton" or failure.issue.code == "simultaneous_singular":
+                raise
+            used = "homotopy"
+            x, point = solver.homotopy(x0, first)
+        spent = system.evaluations
+
+        # The sequential solver starts from the solution and must stay there.
+        start = copy.deepcopy(system.doc)
+        for spec, v in zip(system.adjust, point["values"]):
+            StudyRunner._input(start, spec.variable)["value"] = v
+        for s in start["streams"]:
+            state = point["returned"].get(s["id"])
+            if state is not None and state.F > 0 and state.zs is not None:
+                s["state"] = {k: v for k, v in _state_out(state, system.th.ids).items() if k != "vapor_fraction"}
+        confirmed = ReferenceAdapter().simulate(start)
+        issues += [i for i in confirmed.issues if i.code != "recycle_converged"]
+        gap = None
+        if confirmed.converged:
+            fields = confirmed.document["results"]["streams"]
+            gap = 0.0
+            for sid, state in {**point["states"], **point["returned"]}.items():
+                found = fields[sid]
+                F = found["molar_flow"]["value"]
+                shares = found.get("mole_fractions") or {}
+                other = [F * shares.get(c, 0.0) for c in system.th.ids]
+                own = _to_vector(state, system.n)[: system.n]
+                gap = max(gap, max(abs(a - b) for a, b in zip(own, other)) / max(F, state.F, 1e-12),
+                          abs(found["temperature"]["value"] - state.T) / state.T if F > 0 else 0.0)
+        if gap is None or gap > 1e-5:
+            raise _Failed(_issue(Severity.ERROR, "simultaneous_not_confirmed"))
+        out = copy.deepcopy(doc)
+        out["results"] = confirmed.document["results"]
+        adjusted = [{
+            "variable": {"kind": a.variable.kind, "id": a.variable.id, "field": a.variable.field}, "observe": {"kind": a.observe.kind, "id": a.observe.id, "field": a.observe.field},
+            "value": {"value": v, "unit": StudyRunner._input(system.doc, a.variable)["unit"]}, "start": v0, "observed": {"value": y, "unit": a.target.unit}, "target": a.target.value,
+        } for a, v, v0, y in zip(system.adjust, point["values"], system.values, point["observed"])]
+        q = lambda v: {"value": float(v), "unit": "1"}
+        return {"ok": True, "issues": issues, "values": {
+            "iterations": q(solver.iterations), "unknowns": q(len(x)), "nonzeros": q(solver.nonzeros), "unit_evaluations": q(spent), "residual": q(_norm(point["r"])), "gap": q(gap)},
+            "simultaneous": {"method": used, "history": solver.history, "adjusted": adjusted}, "document": out}
+    except _Failed as failure:
+        found = {"history": solver.history if solver else [], "method": None, "adjusted": []}
+        return {"ok": False, "values": {}, "issues": [*issues, failure.issue], "simultaneous": found}
+
+
+__all__ = ["METHODS", "simultaneous"]

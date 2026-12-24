@@ -622,3 +622,17 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A series is read as the value of the same period, else the mean of the values inside it, else a line between neighbouring periods. It is never extrapolated.
 - No index or price data are shipped: CEPCI is licensed. The user enters the values and the name of the index.
 - Records are saved in their own file (`opd-price-records`), matched by stream name, so no change of the flowsheet format was needed while the drawing work changes it.
+
+**D243 · 2026-12-24 · Linear systems and derivatives for the solvers (T287, T288).** No new dependency.
+- `linear_systems.py` uses SuperLU of SciPy, which Pyodide already ships, with a dense LU for small systems. The rows and columns are scaled. A singular system is not solved approximately: the equations and unknowns that cannot be matched, or that lose rank, are named.
+- `scripts/benchmark_linear_systems.py` measures both on block tridiagonal systems like those of a column. Sparse is faster from about 100 unknowns; at 1920 unknowns it took 6 ms against 67 ms on the machine used.
+- `autodiff.py` is forward mode with sparse gradients: engineering equations have few variables each, and forward mode needs no graph. Every derivative can be checked against differences with `check`.
+- CasADi or JAX were not taken: neither runs in Pyodide without its own build.
+
+**D244 · 2026-12-24 · Loops and design targets as one system (T286A, T289).** A Simultaneous solution tool in the studies group (`simultaneous.py`).
+- The unknowns are the tear streams and the adjusted inputs, not every stream. With every stream unknown, trial points held saturated vapours that were slightly wet, which gas machines refuse, and the system was slower. The unit models are the ones of the normal run.
+- On the HDA loop, one target took 3.4 s against 11.8 s nested, two targets 4.3 s against 13.1 s, with the same inputs found. Without targets the normal run is about as fast, so it stays the default solver.
+- When Newton's method fails, a fixed-residual homotopy is followed. It is not a global method: it can still end at a limit, and then the input at its limit is named.
+- The normal run starts from the solution and must confirm it (1e-5 relative); otherwise nothing is shown. The flowsheet is not changed.
+- Linked inputs, formulas and plant totals are refused for now.
+- The unit models stay closed, so this is not the full equation-oriented solver of T286.

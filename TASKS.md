@@ -424,10 +424,11 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T286 | Equation-oriented simultaneous flowsheet solver. | T291 | todo (ChatGPT) |
-| T287 | Sparse linear algebra backend and scaling benchmarks. | – | todo (ChatGPT) |
-| T288 | Automatic differentiation with numerical derivative checks. | – | todo (ChatGPT) |
-| T289 | Homotopy and continuation for difficult cases. | T286 | todo (ChatGPT) |
+| T286 | Equation-oriented simultaneous flowsheet solver. Split: T286A is done; still open is opening the unit models, with exact derivatives from T288. | T291 | wip (Claude: T286A) |
+| T286A | **Recycles and design targets solved together** (simultaneous modular): tear streams and adjusted inputs are one Newton system. | T286 | done (Claude; D244) |
+| T287 | Sparse linear algebra backend and scaling benchmarks. | – | done (Claude; D243) |
+| T288 | Automatic differentiation with numerical derivative checks. | – | done (Claude; D243) |
+| T289 | Homotopy and continuation for difficult cases. | T286 | done (Claude; D244) |
 | T290 | Add Broyden and Newton to the recycle solver (Wegstein and direct substitution exist, T08) and compare all of them on common cases. | T08 | done (Claude; D144) |
 | T291 | Degrees-of-freedom checks and inconsistent specification reporting. | – | done (Claude) |
 | T292 | Measurement reconciliation with uncertainty and mass and energy constraints. | T146 | done (Claude; D212) |

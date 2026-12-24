@@ -647,3 +647,15 @@ def price_records(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any
 
 def price_records_json(doc_json: str, request_json: str) -> str:
     return json.dumps(price_records(json.loads(doc_json), json.loads(request_json)))
+
+
+def simultaneous(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Recycles and design targets solved as one system (see simultaneous.py)."""
+    from . import simultaneous as module
+
+    result = module.simultaneous(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def simultaneous_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(simultaneous(json.loads(doc_json), json.loads(request_json)), allow_nan=False)

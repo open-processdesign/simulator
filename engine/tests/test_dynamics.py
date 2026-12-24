@@ -136,3 +136,143 @@ def test_refusals(change):
 
 def test_coarse_steps_are_flagged():
     assert codes(dynamics(FLASH, ask(vessels=[{"stream": FEED, "residence_time": 5.0}]))) == ["dynamics_coarse"]
+
+
+# T232–T238: controller extensions, ramps and response measures.
+
+def heaters_in_series(duty1=5e4, duty2=0.0):
+    """FEED → H1 → MID → H2 → OUT → END."""
+    doc = two_in_series()
+    doc["units"] = [doc["units"][0], {"id": "H1", "type": "heater", "specs": {"duty": {"value": duty1, "unit": "W"}, "pressure_drop": {"value": 0.0, "unit": "Pa"}}},
+                    {"id": "H2", "type": "heater", "specs": {"duty": {"value": duty2, "unit": "W"}, "pressure_drop": {"value": 0.0, "unit": "Pa"}}},
+                    {"id": "END", "type": "product"}]
+    feed = doc["streams"][0]
+    feed["to"] = {"unit": "H1", "port": "in"}
+    doc["streams"] = [feed, {"id": "MID", "from": {"unit": "H1", "port": "out"}, "to": {"unit": "H2", "port": "in"}},
+                      {"id": "OUT", "from": {"unit": "H2", "port": "out"}, "to": {"unit": "END", "port": "in"}}]
+    return doc
+
+
+T_FEED = var("stream", FEED, "temperature")
+T_MID, T_OUT = var("stream", "MID", "temperature"), var("stream", "OUT", "temperature")
+COLDER = [{"variable": T_FEED, "value": next(s for s in FLASH["streams"] if s["id"] == FEED)["state"]["temperature"]["value"] - 10}]
+
+
+def test_sensor_lag_and_delay_follow_the_output():
+    """With no gain the controller only measures: a dead time of two steps, then a first-order filter."""
+    vessels = [{"stream": "OUT", "residence_time": 100.0}]
+    r = dynamics(two_in_series(), ask(vessels=vessels, outputs=[var("stream", "OUT", "molar_flow")], controllers=[
+        {"measure": var("stream", "OUT", "molar_flow"), "manipulate": var("unit", "H", "duty"), "gain": 0.0,
+         "measurement_time": 30.0, "measurement_delay": 20.0}]))
+    assert r["ok"], r["issues"]
+    y, seen, dt = col(r, "output_0"), col(r, "measured_0"), 10.0
+    filtered = y[0]
+    for k in range(1, len(y)):
+        delayed = y[k - 2] if k - 2 >= 1 else y[0]
+        filtered += (1 - math.exp(-dt / 30.0)) * (delayed - filtered)
+        assert seen[k] == pytest.approx(filtered, rel=1e-12)
+    assert col(r, "manipulated_0") == [0.0] * len(y)
+
+
+def test_actuator_lag_rate_limit_and_feedforward():
+    doc = heaters_in_series()
+    base = {"vessels": [{"stream": "OUT", "residence_time": 100.0}], "changes": COLDER, "outputs": [T_OUT, T_FEED],
+            "duration": 600.0, "steps": 60}
+    # Feedforward only: the duty follows the feed temperature at once.
+    ff = dynamics(doc, {**base, "controllers": [{"measure": T_OUT, "manipulate": var("unit", "H1", "duty"), "gain": 0.0,
+                                                 "feedforward": {"measure": T_FEED, "gain": -2000.0}}]})
+    assert ff["ok"], ff["issues"]
+    d0 = col(ff, "output_1")[0]
+    for d, u in zip(col(ff, "output_1"), col(ff, "manipulated_0")):
+        assert u == pytest.approx(5e4 - 2000.0 * (d - d0), rel=1e-12)
+    # Through an actuator with a lag and a rate limit the duty moves no faster than 50 W/s.
+    slow = dynamics(doc, {**base, "controllers": [{"measure": T_OUT, "manipulate": var("unit", "H1", "duty"), "gain": 0.0,
+                                                   "feedforward": {"measure": T_FEED, "gain": -2000.0},
+                                                   "actuator_time": 60.0, "rate_limit": 50.0}]})
+    moves = [b - a for a, b in zip(col(slow, "manipulated_0"), col(slow, "manipulated_0")[1:])]
+    assert max(moves) <= 50.0 * 10.0 + 1e-6 and max(moves) > 0
+    assert col(slow, "manipulated_0")[-1] < col(ff, "manipulated_0")[-1]
+
+
+def test_cascade_master_moves_the_inner_setpoint():
+    doc = heaters_in_series()
+    request = {"vessels": [{"stream": "MID", "residence_time": 50.0}, {"stream": "OUT", "residence_time": 200.0}],
+               "changes": COLDER, "outputs": [T_OUT, T_MID], "duration": 4000.0, "steps": 200,
+               "controllers": [{"measure": T_MID, "manipulate": var("unit", "H1", "duty"), "gain": 1e4, "integral_time": 60.0,
+                                "master": {"measure": T_OUT, "gain": 0.5, "integral_time": 300.0}}]}
+    r = dynamics(doc, request)
+    assert r["ok"], r["issues"]
+    start = col(r, "output_0")[0]
+    assert col(r, "output_0")[-1] == pytest.approx(start, abs=0.05)
+    inner = col(r, "setpoint_0")
+    assert inner[0] == pytest.approx(col(r, "output_1")[0]) and abs(inner[-1] - inner[0]) < 0.5
+    assert col(r, "manipulated_0")[-1] > 5e4
+    with pytest.raises(AssertionError):
+        assert dynamics(doc, {**request, "controllers": [{**request["controllers"][0], "setpoint": 300.0}]})["ok"]
+
+
+def test_split_range_moves_the_second_heater_only_after_the_first_is_full():
+    doc = heaters_in_series()
+    ranges = [{"manipulate": var("unit", "H1", "duty"), "signal_low": 0.0, "signal_high": 0.5, "value_low": 0.0, "value_high": 1e5},
+              {"manipulate": var("unit", "H2", "duty"), "signal_low": 0.5, "signal_high": 1.0, "value_low": 0.0, "value_high": 1e5}]
+    r = dynamics(doc, {"vessels": [{"stream": "OUT", "residence_time": 100.0}],
+                       "changes": COLDER, "outputs": [T_OUT],
+                       "duration": 3000.0, "steps": 150,
+                       "controllers": [{"measure": T_OUT, "ranges": ranges, "gain": 0.02, "integral_time": 100.0}]})
+    assert r["ok"], r["issues"]
+    signal, first, second = col(r, "manipulated_0"), col(r, "range_0_0"), col(r, "range_0_1")
+    assert signal[0] == pytest.approx(0.25)
+    assert max(signal) > 0.5 and max(second) > 0
+    for s, a, b in zip(signal, first, second):
+        assert 0 <= s <= 1
+        assert b == 0 or a == pytest.approx(1e5)
+    assert col(r, "output_0")[-1] == pytest.approx(col(r, "output_0")[0], abs=0.05)
+    bad = dynamics(doc, {"vessels": [{"stream": "OUT", "residence_time": 100.0}], "changes": COLDER, "outputs": [T_OUT],
+                         "duration": 300.0, "steps": 30, "controllers": [{"measure": T_OUT, "ranges": [
+                             {**ranges[0], "value_low": 6e4}, ranges[1]], "gain": 0.02}]})
+    assert not bad["ok"] and "outside its range" in bad["issues"][0]["params"]["detail"]
+
+
+def test_ramp_follows_the_first_order_response_to_a_ramp():
+    """Inflow ramping from F0 to 1.5 F0 over R into one vessel: F0 + a (t − τ (1 − e^(−t/τ))) while it ramps."""
+    R, tau = 200.0, 100.0
+    r = dynamics(FLASH, ask(changes=[{"variable": FLOW, "value": 1.5 * F0, "time": 0.0, "ramp": R}], duration=500.0, steps=50))
+    assert r["ok"], r["issues"]
+    a = 0.5 * F0 / R
+    for t, f in zip(col(r, "time"), col(r, "output_0")):
+        if t <= R:
+            assert f == pytest.approx(F0 + a * (t - tau * (1 - math.exp(-t / tau))), rel=1e-9)
+        else:
+            at_end = F0 + a * (R - tau * (1 - math.exp(-R / tau)))
+            assert f == pytest.approx(1.5 * F0 - (1.5 * F0 - at_end) * math.exp(-(t - R) / tau), rel=1e-9)
+
+
+def test_response_measures():
+    r = dynamics(FLASH, ask(duration=1000.0, steps=100))
+    m = r["metrics"][0]
+    y, t = col(r, "output_0"), col(r, "time")
+    assert m["final"]["value"] == y[-1] and m["overshoot"]["value"] == 0.0
+    assert m["max_deviation"]["value"] == pytest.approx(y[-1] - F0)
+    # First-order lag: within 2 % of the change after τ ln 50 ≈ 391 s.
+    assert 380 <= m["settling_time"]["value"] <= 410
+    # ∫ (y_final − y) dt = 0.5 F0 [τ (1 − e^(−T/τ)) − T e^(−T/τ)], by trapezoids on 100 steps.
+    exact = 0.5 * F0 * (100 * (1 - math.exp(-10)) - 1000 * math.exp(-10))
+    assert m["iae"]["value"] == pytest.approx(exact, rel=2e-3)
+
+
+def test_rows_are_reported_while_it_runs(monkeypatch):
+    monkeypatch.setattr("opd_engine.dynamics.PROGRESS_INTERVAL", 0.0)
+    events = []
+    doc, request = json.dumps(example("flash-drum")), ask(steps=10)
+    answer = json.loads(dynamics_json(doc, json.dumps(request), lambda text: events.append(json.loads(text))))
+    assert answer == json.loads(dynamics_json(doc, json.dumps(request)))
+    assert [(e["step"], e["steps"]) for e in events] == [(k, 10) for k in range(11)]
+    for name, column in answer["columns"].items():  # the parts joined are the whole
+        assert [v for e in events for v in e["columns"][name]["values"]] == column["values"]
+
+
+def test_reports_wait_for_the_interval(monkeypatch):
+    monkeypatch.setattr("opd_engine.dynamics.PROGRESS_INTERVAL", 1e9)
+    events = []
+    dynamics(example("flash-drum"), ask(steps=10), progress=events.append)
+    assert [e["step"] for e in events] == [0]

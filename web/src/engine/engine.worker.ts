@@ -57,7 +57,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       return;
     }
     if (request.type === "calculate") {
-      post({ id, type: "calculate", result: engine.calculate(request.name, doc, request.request) });
+      post({ id, type: "calculate", result: engine.calculate(request.name, doc, request.request, (partial) => post({ id, type: "partial", partial })) });
       return;
     }
     if (request.type === "component_properties") {

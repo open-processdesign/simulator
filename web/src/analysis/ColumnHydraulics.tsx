@@ -9,7 +9,13 @@ import { Card, Choice, KeyFigures, ToolLayout, useCalculation, ValueTable } from
 
 const TRAYS: Record<string, [string, number]> = {
   tray_spacing: ["length", 0.6], weir_height: ["diameter", 0.05], hole_diameter: ["diameter", 0.005], hole_area_fraction: ["fraction", 0.1],
-  downcomer_area_fraction: ["fraction", 0.12], tray_efficiency: ["fraction", 0.7], flooding_target: ["fraction", 0.8]};
+  downcomer_area_fraction: ["fraction", 0.12], tray_efficiency: ["fraction", 0.7], flooding_target: ["fraction", 0.8], calming_zone: ["diameter", 0.05]};
+
+/** Layout of one sieve tray (T211): value name and unit kind. */
+const LAYOUT: [string, string, number?][] = [
+  ["column_area", "area"], ["active_area", "area"], ["downcomer_area", "area"], ["perforated_area", "area"], ["hole_area", "area"],
+  ["weir_length", "length", 3], ["weir_ratio", "fraction", 3], ["downcomer_width", "length", 3], ["flow_path_length", "length", 3],
+  ["hole_count", "number", 0], ["hole_pitch", "diameter"], ["downcomer_residence", "time", 1]];
 
 /** The surface and constants are the example packing of Stichlmair, Bravo and Fair (1989); users enter their own. */
 export const PACKING: Record<string, [string, number]> = {
@@ -97,6 +103,9 @@ function Hydraulics({ result }: { result: AnalysisResult }) {
       {c.hetp && <Card title={t("analysis.hydraulics.heights")}>
         <XYChart title={t("analysis.hydraulics.heights")} xLabel={t("profiles.stage")} yLabel="m" lines={["hetp", "gas_height", "liquid_height"].map((n, k) => ({
           id: n, name: t(`analysis.hydraulics.${n}`), color: `var(--opd-series-${k + 1})`, points: stage.map((s, j) => [s, c[n].values[j]!]) }))} />
+      </Card>}
+      {trays && v.hole_pitch && <Card title={t("analysis.hydraulics.layout")}>
+        <KeyFigures items={LAYOUT.map(([key, kind, digits]) => ({ label: t(`analysis.hydraulics.${key}`), kind, value: v[key]?.value ?? null, digits }))} />
       </Card>}
       <Card title={t("analysis.hydraulics.table")}>
         <ValueTable columns={[{ label: t("profiles.stage"), kind: "number", digits: 0 }, ...names.map((n) => ({ label: t(`analysis.hydraulics.${n}`), kind: "fraction", digits: 3 })),

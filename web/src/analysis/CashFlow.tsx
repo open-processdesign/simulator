@@ -12,8 +12,12 @@ type Values = Record<string, number | undefined>;
 const MONEY = ["fixed_capital", "land", "working_capital", "annual_revenue", "variable_opex", "fixed_opex"] as const;
 const REQUIRED = ["fixed_capital", "annual_revenue", "operating_years", "discount_rate"] as const;
 const MILLION = 1e6;
+const METHODS = ["straight_line", "declining_balance", "sum_of_years", "macrs"] as const;
+const LOSSES = ["carry_forward", "immediate", "none"] as const;
+const MACRS = [3, 5, 7, 10, 15, 20];
 
-/** Yearly cash flows of the project from construction to closing (T241, T242). */
+/** Yearly cash flows of the project from construction to closing (T241, T242), with taxes,
+ * depreciation and a loan (T243, T244) and the minimum selling price for a target return (T248). */
 export function CashFlow() {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
@@ -28,6 +32,15 @@ export function CashFlow() {
   const [shares, setShares] = useState<Values>({});
   const [ramp, setRamp] = useState<Values>({});
   const m = Number(building), s = Number(starting);
+  const [taxed, setTaxed] = useState("no");
+  const [tax, setTax] = useState<Values>({ tax_rate: 0.25, life: 10 });
+  const [method, setMethod] = useState<string>("straight_line");
+  const [losses, setLosses] = useState<string>("carry_forward");
+  const [repayment, setRepayment] = useState("annuity");
+  const [pricing, setPricing] = useState("no");
+  const [price, setPrice] = useState<Values>({});
+  const [unit, setUnit] = useState("kg");
+  const [view, setView] = useState("before_tax");
 
   // The last construction year takes what the others leave.
   const early = Array.from({ length: m - 1 }, (_, k) => shares[k] ?? Number((1 / m).toFixed(2)));
@@ -36,14 +49,40 @@ export function CashFlow() {
   const years = values.operating_years;
   const blocked = REQUIRED.some((k) => values[k] === undefined) ? t("analysis.cash_flow.need_inputs")
     : construction[m - 1] < -1e-9 ? t("analysis.cash_flow.bad_shares")
-    : !Number.isInteger(years) || years! < Math.max(1, s) ? t("analysis.cash_flow.bad_years") : undefined;
+    : !Number.isInteger(years) || years! < Math.max(1, s) ? t("analysis.cash_flow.bad_years")
+    : taxed === "yes" && (tax.tax_rate === undefined || tax.life === undefined) ? t("analysis.cash_flow.need_tax")
+    : taxed === "yes" && tax.debt_share && (tax.interest_rate === undefined || tax.term === undefined) ? t("analysis.cash_flow.need_loan")
+    : pricing === "yes" && (price.quantity === undefined || price.target_rate === undefined) ? t("analysis.cash_flow.need_price") : undefined;
+  const taxField = (key: string, kind: string, label: string, scale = 1) => (
+    <QuantityField key={key} label={label} name={kind} value={tax[key] === undefined ? undefined : tax[key] / scale}
+      onCommit={(v) => setTax({ ...tax, [key]: v === null ? undefined : v * scale })} />
+  );
+  const priceField = (key: string, kind: string, label: string, scale = 1) => (
+    <QuantityField key={key} label={label} name={kind} value={price[key] === undefined ? undefined : price[key] / scale}
+      onCommit={(v) => setPrice({ ...price, [key]: v === null ? undefined : v * scale })} />
+  );
+  const taxes = () => {
+    const depreciation: Values & { method?: string } = { life: tax.life };
+    if (method !== "straight_line") Object.assign(depreciation, { method });
+    if (method !== "macrs" && tax.residual_value) depreciation.residual_value = tax.residual_value;
+    if (method === "declining_balance" && tax.factor !== undefined) depreciation.factor = tax.factor;
+    return { tax_rate: tax.tax_rate, losses, depreciation,
+      ...(tax.debt_share ? { financing: { debt_share: tax.debt_share, interest_rate: tax.interest_rate, term: tax.term, repayment } } : {}),
+      ...(tax.equity_discount_rate !== undefined ? { equity_discount_rate: tax.equity_discount_rate } : {}) };
+  };
+  const selling = () => ({ quantity: price.quantity, quantity_unit: unit, target_rate: price.target_rate,
+    ...(price.byproduct_revenue ? { byproduct_revenue: price.byproduct_revenue } : {}),
+    view: taxed === "yes" ? view : "before_tax" });
+  const options = (keys: readonly string[], group: string) => keys.map((k) => ({ value: k, label: t(`analysis.cash_flow.${group}.${k}`) }));
+  const yesNo = [{ value: "no", label: t("analysis.cash_flow.off") }, { value: "yes", label: t("analysis.cash_flow.on") }];
   const field = (key: string, kind: string, label: string, scale = 1) => (
     <QuantityField key={key} label={label} name={kind} value={values[key] === undefined ? undefined : values[key] / scale}
       onCommit={(v) => setValues({ ...values, [key]: v === null ? undefined : v * scale })} />
   );
   const count = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, k) => ({ value: String(from + k), label: String(from + k) }));
   const calculate = () => void run(doc, { currency, construction: construction.map((v) => Math.max(v, 0)), production,
-    ...Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined)) });
+    ...Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined)),
+    ...(taxed === "yes" ? { taxes: taxes() } : {}), ...(pricing === "yes" ? { selling_price: selling() } : {}) });
 
   return (
     <ToolLayout outcome={outcome} ready={ready} blocked={blocked} onRun={calculate}
@@ -62,6 +101,37 @@ export function CashFlow() {
           <QuantityField key={k} label={t("analysis.cash_flow.ramp", { year: m + k })} name="fraction" value={v} onCommit={(x) => setRamp({ ...ramp, [k]: x ?? undefined })} />
         ))}
         <p className="text-xs text-subtle">{t("analysis.cash_flow.help")}</p>
+        <Choice label={t("analysis.cash_flow.taxes")} value={taxed} onChange={setTaxed} options={yesNo} />
+        {taxed === "yes" && <>
+          {taxField("tax_rate", "fraction", t("analysis.cash_flow.tax_rate"))}
+          <Choice label={t("analysis.cash_flow.losses_label")} value={losses} onChange={setLosses} options={options(LOSSES, "losses")} />
+          <Choice label={t("analysis.cash_flow.method_label")} value={method} options={options(METHODS, "methods")}
+            onChange={(v) => { setMethod(v); if (v === "macrs" && !MACRS.includes(tax.life ?? 0)) setTax({ ...tax, life: 7 }); }} />
+          {method === "macrs"
+            ? <Choice label={t("analysis.cash_flow.life")} value={String(tax.life)} onChange={(v) => setTax({ ...tax, life: Number(v) })}
+                options={MACRS.map((n) => ({ value: String(n), label: String(n) }))} />
+            : taxField("life", "number", t("analysis.cash_flow.life"))}
+          {method !== "macrs" && taxField("residual_value", "number", t("analysis.cash_flow.residual_value"), MILLION)}
+          {method === "declining_balance" && taxField("factor", "number", t("analysis.cash_flow.factor"))}
+          <p className="text-xs text-subtle">{t("analysis.cash_flow.tax_help")}</p>
+          {taxField("debt_share", "fraction", t("analysis.cash_flow.debt_share"))}
+          {!!tax.debt_share && <>
+            {taxField("interest_rate", "fraction", t("analysis.cash_flow.interest_rate"))}
+            {taxField("term", "number", t("analysis.cash_flow.term"))}
+            <Choice label={t("analysis.cash_flow.repayment_label")} value={repayment} onChange={setRepayment} options={options(["annuity", "equal_principal"], "repayment")} />
+          </>}
+          {taxField("equity_discount_rate", "fraction", t("analysis.cash_flow.equity_discount_rate"))}
+          <p className="text-xs text-subtle">{t("analysis.cash_flow.loan_help")}</p>
+        </>}
+        <Choice label={t("analysis.cash_flow.selling_price")} value={pricing} onChange={setPricing} options={yesNo} />
+        {pricing === "yes" && <>
+          {priceField("quantity", "number", t("analysis.cash_flow.quantity"))}
+          <Choice label={t("analysis.cash_flow.quantity_unit")} value={unit} onChange={setUnit} options={["kg", "t", "m3", "MWh"].map((u) => ({ value: u, label: u }))} />
+          {priceField("byproduct_revenue", "number", t("analysis.cash_flow.byproduct_revenue"), MILLION)}
+          {priceField("target_rate", "fraction", t("analysis.cash_flow.target_rate"))}
+          {taxed === "yes" && <Choice label={t("analysis.cash_flow.view_label")} value={view} onChange={setView} options={options(["before_tax", "project", "equity"], "views")} />}
+          <p className="text-xs text-subtle">{t("analysis.cash_flow.price_help")}</p>
+        </>}
       </>}>
       {(result) => <Years result={result} />}
     </ToolLayout>
@@ -93,6 +163,8 @@ function Years({ result }: { result: AnalysisResult }) {
           lines={[line("cumulative_cash_flow", 1), line("cumulative_discounted_cash_flow", 2),
             { id: "zero", name: t("analysis.cash_flow.zero"), color: "var(--opd-text-muted)", dashed: true, points: [[0, 0], [last.year, 0]] }]} />
       </Card>
+      {result.minimum_price && <MinimumPrice result={result} />}
+      {result.after_tax && <AfterTax result={result} />}
       <Card title={t("analysis.cash_flow.table", { unit: million })}>
         <Grid headers={[t("analysis.cash_flow.year"), t("analysis.cash_flow.phase"), t("analysis.cash_flow.revenue"), t("analysis.cash_flow.costs"), t("analysis.cash_flow.investment"), t("analysis.cash_flow.net_cash_flow"),
           t("analysis.cash_flow.discounted_cash_flow"), t("analysis.cash_flow.cumulative_discounted_cash_flow")]}
@@ -102,5 +174,54 @@ function Years({ result }: { result: AnalysisResult }) {
         <p className="text-xs text-subtle">{t("analysis.cash_flow.table_help")}</p>
       </Card>
     </>
+  );
+}
+
+function MinimumPrice({ result }: { result: AnalysisResult }) {
+  const { t } = useTranslation();
+  const { price, annual_revenue } = result.minimum_price!;
+  return (
+    <Card title={t("analysis.cash_flow.price_title")}>
+      {price.value === null
+        ? <p className="text-sm text-muted">{t(`analysis.cash_flow.status.${price.status}`)}</p>
+        : <KeyFigures items={[
+            { label: `${t("analysis.cash_flow.price")} [${price.unit}]`, value: price.value, kind: "number", digits: 4 },
+            { label: `${t("analysis.cash_flow.price_revenue")} [${t("analysis.cash_flow.millions", { currency: result.currency })}]`,
+              value: annual_revenue ? annual_revenue.value / MILLION : null, kind: "number", digits: 3 },
+          ]} />}
+    </Card>
+  );
+}
+
+function AfterTax({ result }: { result: AnalysisResult }) {
+  const { t } = useTranslation();
+  const show = useShow();
+  const { years, project, equity } = result.after_tax!;
+  const million = t("analysis.cash_flow.millions", { currency: result.currency });
+  const percent = (m: { value: number | null }) => (m.value === null ? null : m.value * 100);
+  const loan = years.some((y) => y.drawdown || y.interest || y.principal);
+  const cell = (v: number) => (v ? show("number", v / MILLION, 3) : "–");
+  return (
+    <Card title={t("analysis.cash_flow.after_tax_title")}>
+      <KeyFigures items={[
+        { label: `${t("analysis.cash_flow.project_npv")} [${million}]`, value: project.npv.value / MILLION, kind: "number", digits: 2 },
+        { label: t("analysis.cash_flow.project_irr"), value: percent(project.irr), kind: "number", digits: 1 },
+        { label: `${t("analysis.cash_flow.total_tax")} [${million}]`, value: project.total_tax.value / MILLION, kind: "number", digits: 2 },
+        ...(loan ? [
+          { label: `${t("analysis.cash_flow.equity_npv")} [${million}]`, value: equity.npv.value / MILLION, kind: "number", digits: 2 },
+          { label: t("analysis.cash_flow.equity_irr"), value: percent(equity.irr), kind: "number", digits: 1 }] : []),
+      ]} />
+      {[project.irr, ...(loan ? [equity.irr] : [])].some((m) => m.value === null) && (
+        <p className="text-sm text-muted">{t("analysis.cash_flow.irr")}: {t(`analysis.cash_flow.status.${(project.irr.value === null ? project.irr : equity.irr).status}`)}</p>)}
+      <div role="region" aria-label={t("analysis.cash_flow.after_tax_table", { unit: million })}>
+        <Grid headers={[t("analysis.cash_flow.year"), t("analysis.cash_flow.phase"), t("analysis.cash_flow.depreciation"), t("analysis.cash_flow.taxable_income"),
+          t("analysis.cash_flow.tax"), t("analysis.cash_flow.project_cash_flow"),
+          ...(loan ? [t("analysis.cash_flow.interest"), t("analysis.cash_flow.principal"), t("analysis.cash_flow.loan_balance"), t("analysis.cash_flow.equity_cash_flow")] : [])]}
+          rows={years.map((y) => ({ key: String(y.year), cells: [y.year, t(`analysis.cash_flow.${y.phase}`),
+            ...[y.depreciation, y.project_taxable_income, y.project_tax, y.project_cash_flow,
+              ...(loan ? [y.interest, y.principal, y.loan_balance, y.equity_cash_flow] : [])].map(cell)] }))} />
+      </div>
+      <p className="text-xs text-subtle">{t("analysis.cash_flow.after_tax_help")}</p>
+    </Card>
   );
 }

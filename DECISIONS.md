@@ -476,6 +476,109 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Networks are solved by the global gradient algorithm of Todini and Pilati (1988), Newton's method on pipe flows and free-node heads together, with the Colebrook friction factor and 2-K/3-K fittings at the current flow; the Jacobian treats f and K as constant, as in the original method. Nodes have an elevation and either a fixed pressure or a flow that leaves the network; a node that cannot reach a fixed pressure is an error. Pumps and valves inside the network are left for later.
 - The economic diameter compares every steel size of one schedule: pumping energy plus the installed pipe cost C_ref·(D/D_ref)ⁿ annualized with the capital recovery factor. No cost values are built in, because they depend on material, place and year; the user enters them. If the cheapest size is at the end of the schedule, a warning says that the optimum may lie outside.
 
+**D149 · 2026-12-23 · Taxes, loan and minimum selling price in the Cash flow tool (T243, T244, T248).** The engine functions `depreciation`, `after_tax` and `minimum_price` (D-entries of the economics work) reach the app through the existing Cash flow tool, not through new tools, because they share every input of the cash flow table.
+- `runtime.cash_flow` takes two optional parts: `taxes` (the fields of `after_tax`) and `selling_price` (quantity, unit, other revenue, target rate and view). The answer adds `after_tax`, `depreciation` and `minimum_price`; an error in either part makes the whole answer an error, so the app never shows a table that ignores what was entered.
+- The minimum price ignores the annual revenue and the discount rate of the table: it uses the target rate, and for the after-tax views the same taxes and loan. The equity discount rate is not part of it.
+- MACRS offers only the six IRS lives and no residual value; declining balance shows its factor. A loan appears only when a debt share is entered.
+**D150 · 2026-12-23 · Exergy analysis tool (T251, T252).** The stream exergy and exergy balance of `exergy.py` reach the app as one tool in the Utilities and cost group.
+- `runtime.exergy` runs the balance and the stream exergy in one call and returns them under `exergy`, so the names `units`, `streams` and `totals` of other tools keep their meaning. The per-component chemical values stay in the engine; the app shows physical, chemical and total exergy per stream.
+- The tool sends the environment (T₀, P₀, relative humidity), the utility approach, the fate of each outlet and only the boundary temperatures that were entered; every other duty uses the utility that the Utilities tool would choose.
+- Units are listed by destroyed exergy, largest first, with their share of the total, because that is the question the analysis answers.
+**D151 · 2026-12-23 · Plate heat exchanger (T209).** A tool of the Analysis view, not a flowsheet unit: it sizes a gasketed chevron-plate exchanger for a solved two-stream `heat_exchanger`, so the flowsheet keeps one exchanger model and the plate design can be compared with the shell-and-tube one.
+- Martin (1996, 1999 form) for friction and heat transfer as coded in `fluids` and `ht`; ports cost 1.4 velocity heads; one pass, counter-current, channels split as evenly as possible.
+- Sizing takes the fewest plates for which U·A reaches the zoned UA of the solved heat curves and both pressure drops stay under a limit (100 kPa by default). Without the limit the duty alone gives a few plates at absurd velocities and pressure drops.
+- Phase change on either side is refused rather than treated with single-phase correlations. Warnings outside Re 200–10 000 (Martin's data) and channel velocities 0.1–1 m/s.
+- Issue codes carry the side in their name (`…_hot`, `…_cold`) because issue parameters are shown untranslated.
+**D152 · 2026-12-23 · Cooling tower (T216).** A stand-alone tool of the Analysis view for a counter-flow wet tower, because a tower serves many cooling-water users and needs no stream of the flowsheet.
+- Moist air from ASHRAE Fundamentals ch. 1 (humidity ratio, enthalpy, wet-bulb relation) with IAPWS-IF97 saturation pressure, without the enhancement factor (0.4 % on the humidity at 20 °C).
+- Merkel's method with constant c_p = 4.186 kJ/(kg·K), integrated by Simpson's rule on 200 intervals rather than CTI's four Chebyshev points, which are kept as a test.
+- The air flow is given as a multiple of the least air (default 1.3, where the operating line touches the saturation curve) or as L/G.
+- The air leaves saturated; evaporation is the gain in humidity. Blowdown E/(C − 1) − D is never negative and warns when drift alone is enough. An approach below 2.8 K (5 °F) warns.
+**D153 · 2026-12-23 · Preliminary pressure vessel sizing (T218).** A stand-alone Analysis tool for a cylindrical vessel under internal pressure by ASME VIII Division 1: shell UG-27, heads UG-32 (2:1 ellipsoidal, ASME flanged and dished, hemispherical), minimum UG-16, hydrostatic test UG-99.
+- The allowable stress is entered, not looked up: ASME II-D values belong to the code and the material data of T306 are not there yet. The help names one common value as an example.
+- The corrosion allowance enlarges the radius in the formulas and is added to the thickness; plates are rounded up to a step (1 mm by default); the allowed working pressure comes from the rounded thickness by inverting the same formulas.
+- Pressures above the thin-wall limits (0.385 SE, 0.665 SE for hemispheres) and vacuum are refused, not approximated. Every answer carries the sentence that a qualified engineer must review it; that is the "independent review" of the task, together with tests that check the formulas by hand and by inversion.
+**D155 · 2026-12-23 · Control extensions of the dynamic flowsheet (T232–T238, part of T239).** The dynamic flowsheet of T159F2 keeps one controller model and grows optional parts instead of new controller types:
+- Sensor (T236): dead time in whole steps, then a first-order filter; the controller sees the filtered, delayed value. Actuator (T235): a first-order lag and a rate limit between the controller's command and the input.
+- Feedforward (T233): u += K_ff (d − d₀), added before the limits so anti-windup still holds. Cascade (T232): an outer PI loop with its own limits sets the inner setpoint; the inner loop then has no setpoint of its own.
+- Split range (T234): the controller output becomes a signal from 0 to 1 and each input follows it linearly over its own share. The starting signal is the one that reproduces the starting inputs; inputs that match no single signal are refused.
+- Ramps (T237): an input moves linearly, and the step integration stays exact because the inflow slope is taken from the end of each step and recomputed where a ramp ends.
+- Response measures (T238): largest change, integral of the absolute error (from the setpoint where the result is controlled, otherwise from the end value), overshoot past the end value and settling within 2 % of the change after the last change ends.
+- T239: the curves can be saved as CSV; live plotting during the run is left open because the worker answers only at the end.
+**D157 · 2026-12-23 · Sieve tray layout (T211).** The tray answer of the hydraulics tool now gives the layout of one tray, after Sinnott, *Chemical Engineering Design*, ch. 11:
+- Segmental downcomers of the chosen share of the section. The weir is the chord of that segment, (θ − sin θ)/2π = A_d/A_c, and the downcomer width is the segment's height, (D/2)(1 − cos θ/2).
+- Active area A_c − 2A_d; a calming zone (default 50 mm) along each weir is not perforated. Holes sit on a triangular pitch, A_h/A_p = 0.907 (d_h/l_p)²; a pitch outside 2.5–5 hole diameters is a warning.
+- Downcomer residence time A_d h_bc ρ_L / L_w, with h_bc the clear liquid backup of each stage; below 3 s is a warning.
+- Hole count from the hole area and diameter, rounded down. Liquid load is the largest liquid volume flow per metre of weir.
+
+— Claude, 23 Dec 2026
+
+**D158 · 2026-12-23 · Green metrics (T259).** A new tool in the costs group, after `green.py`:
+- Boundary: the flowsheet, gate to gate. Feeds are input; each outlet is product, waste or recycled (default waste, so a product has to be chosen). Recycled leaves the drawing and is neither product nor waste.
+- E-factor (Sheldon 2007) is waste over product; the complete figure counts water, the simple one leaves it out (Roschangar, Sheldon and Senanayake 2015). Solvents are not told apart from other waste.
+- PMI (ACS GCI Pharmaceutical Roundtable) is input over product, with and without water.
+- With a product component, only that component of a product stream is product; the rest is waste.
+- Atom economy (Trost 1991) of each product of every reaction written in a reactor's options; a reaction that does not balance in mass is a warning. An open mass balance at the boundary is a warning too.
+
+— Claude, 23 Dec 2026
+
+**D210 · 2026-12-23 · Bell–Delaware details and tube vibration (T208).** A shell-and-tube tool in the Analysis view (`shell_tube.py`), separate from the flowsheet unit:
+- Leakage, bypass and window geometry from the shell, tube and baffle dimensions by Taborek's equations (HEDH §3.3.5). Defaults: shell–baffle clearance from TEMA RCB-4.3 and tube–baffle hole clearance from TEMA RCB-4.2 (both through `ht`), shell–bundle clearance 15 mm (fixed tubesheet).
+- Heat transfer: Žukauskas ideal bank with J_c, J_l, J_b, J_r from `ht` (Bell's charts), equal baffle spacing. Pressure drop: Žukauskas ideal bank, Taborek's R_l and R_b, window and end zones; nozzles excluded.
+- Vibration screening: pinned spans of one and two baffle spacings, hydrodynamic mass after Blevins, Connors' criterion (K = 3.0, damping ratio 1 % by default) with a warning above half the critical velocity, vortex shedding (St = 0.2) within 20 % of the natural frequency, and TEMA's maximum unsupported span. Gas acoustic resonance is not checked.
+- The tool lists the values of the flowsheet exchanger's `bell` block, so the unit itself does not change.
+
+— Claude, 23 Dec 2026
+
+**D211 · 2026-12-23 · Vacuum systems (T215).** A Vacuum system tool in the Analysis view (`vacuum.py`):
+- Air leakage by the four estimates in `fluids` (HEI 2633, Seider, Ryans and Croll, Coker after Worthington), all shown because they differ widely; the chosen one sets the load. Seider's first constant reads 0.0298 in the printed equation and 0.0289 in `fluids`' code; the code is used.
+- Process gas is added; the gas can leave saturated with water at the suction temperature (IAPWS-95, Dalton's law).
+- Pump-down at a constant speed with the air leak throughput, t = (V/S) ln((P0 − Q/S)/(P − Q/S)) (O'Hanlon); a warning when the speed cannot hold the pressure.
+- Liquid jet pumps by the one-dimensional model of `fluids` (Karassik; ESDU 85032).
+- Steam jet ejectors are not modelled: their motive steam needs vendor or HEI performance data, which are not open.
+
+— Claude, 23 Dec 2026
+
+**D212 · 2026-12-23 · Data reconciliation (T292).** A Data reconciliation tool in the Reliability group (`reconcile.py`):
+- Variables are stream mass flows and the heat plus work each unit takes in. Every unit other than feeds and products gives a mass balance and, optionally, an energy balance with each stream's enthalpy per kg held at the last run, which keeps the problem linear. A unit with neither duty nor power in the run is adiabatic.
+- Weighted least squares with unmeasured variables by Crowe's projection; reconciled values, their standard deviations, the global χ² test and the measurement test (Narasimhan and Jordache, 2000). Redundancy of measurements and observability of unmeasured variables are reported.
+- Component balances and nonlinear (bilinear) reconciliation are not done.
+
+— Claude, 23 Dec 2026
+
+**D213 · 2026-12-23 · Water pinch (T256).** A Water pinch tool in the costs group (`water_pinch.py`): the limiting composite curve of Wang and Smith (1994) for fixed-load operations with one contaminant. The fresh water target is the largest cumulative load over (C − C_w) at the curve's concentrations, which also gives the pinch; waste water equals fresh water with no losses. The tool starts from their first example (90 t/h against 112.5 t/h, pinch 100 ppm), which the tests reproduce. Inputs are in kg/h and ppm on screen and SI in the engine. Regeneration, several contaminants and fixed-flow operations (water cascade analysis) are left for later.
+
+— Claude, 23 Dec 2026
+
+**D214 · 2026-12-23 · Binary diffusion coefficients (T198).** A Diffusion coefficients tool in the Mixture group (`diffusion.py`), from correlations only (measured data are T309):
+- Gas: Fuller with the diffusion volumes already used for rate-based packing, and Chapman–Enskog with Neufeld's collision integral; Lennard-Jones parameters from Poling's table B-1 when listed (the other set in `chemicals`, Magalhães et al., gives very different values for CO2 and water and is not used), else from the critical point (Bird, Stewart and Lightfoot).
+- Liquid: Wilke–Chang at infinite dilution both ways and Vignes' mean at the chosen fraction, with the pure solvent's viscosity at T; no liquid values above a critical temperature.
+- Each method is shown with its range; warnings above 10 bar, for viscous solvents and outside the liquid range.
+- Tests compare the gas values with measured air–water and CO2–N2 coefficients at 298 K (Cussler).
+
+— Claude, 23 Dec 2026
+
+**D215 · 2026-12-23 · Catalyst decay and replacement (T223, T229).** A Catalyst life tool in the Batch group (`catalyst.py`):
+- Separable decay da/dt = −k_d aⁿ with closed forms for every order (Levenspiel ch. 21, Fogler ch. 10); k_d given directly or in Arrhenius form.
+- Effect on the reactor: a first-order reaction in plug flow, X = 1 − exp(−a Da). The reactors of the flowsheet are not changed: activity is a property of the time on stream, which a steady-state run does not have.
+- Replacement: the cycle that maximises the renewal-reward gain per unit time, [v F ∫X dt − C_cat − C_stop]/(t_c + t_s), bounded by the life to a minimum conversion when one is given.
+**D154 · 2026-12-23 · Equipment datasheets (T219).** A print-ready page per unit, built in the browser from the last run like the report (D053), so it needs no engine work and always shows the numbers the user saw.
+- Content: identification, operating conditions of every connected stream, entered specifications, calculated values, options (SI, as stored), basis and assumptions, and an empty revision block. Units are those of the current unit set and every number carries its unit.
+- The assumptions are stated rather than hidden: steady state with the engine version, the property method, and that no design margin is added. The unit's own messages are listed with them.
+- Only PDF through the print dialog for now; a Word file can follow the report's `docx` path if users ask for it.
+**D156 · 2026-12-23 · Equipment and line lists (T281, T282).** Two sections of the Results view under a new Documents group, built in the browser from the last run.
+- Operating values: for a unit, the lowest and highest temperature and the highest pressure of the streams around it, plus its duties (each one named, never added up) and power; for a line, the state of its stream.
+- Design values: gauge pressure (1 + margin) × operating, but at least a fixed margin above it (10 % and 1 bar by default, in the range that design texts such as Sinnott's give), and temperature plus a margin (25 K). A vacuum is counted as zero gauge pressure. The margins are inputs, because they belong to company rules and the vessel code, not to the simulator.
+- Lines are the streams; their pipe sizes come in when the line list is linked to pipe sizing (T302–T204 tools work on one line at a time).
+
+— Claude, 23 Dec 2026
+
+**D159 · 2026-12-23 · Equipment tags are unit ids (T273).** The tag of a unit is its id; no second name is stored.
+- Renaming gives new ids all at once, so tags can be swapped. Stream ends, drawing positions, costed units and `{kind: "unit", id}` references in the study, safety (HAZOP nodes, alarm rows) and assignment blocks follow; stored results are dropped because they name the old ids.
+- A tag must match the format's id pattern and be unique; in an assignment tags are locked.
+- Renumbering: a prefix per unit type (the catalogue's by default), separator, first number and zero padding. Units are numbered per prefix in drawing order (rows of 80 px, then left to right) or in file order. Kept types (feeds and products by default) are untouched and their tags are skipped.
+- The tool is in the Analysis view (Equipment group); a single unit is renamed from its properties.
+
 — Claude, 23 Dec 2026
 
 **D161 · 2026-12-23 · Water targeting assumptions (T256).**
@@ -489,3 +592,59 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - Report reaction mass efficiency for a single reaction when its designated product is absent from the feeds. Carbon efficiency uses carbon in the product outlets and all selected feeds.
 
 — proposed (ChatGPT, 23 Dec 2026)
+
+**D220 · 2026-12-23 · Finished work goes to the site without a further approval (T322).** The maintainer asked for this, with a skill that agents follow. It replaces the human approval of each merge in AGENTS.md §4 and the separate approval of visual changes.
+- The site was already published on every merge. What was done by hand was joining `DECISIONS.md` and `PROGRESS.md`, deciding whether a pull request may merge, and checking that the site was built. `.claude/skills/ship-to-site/ship.py` does these three the same way for every agent.
+- A pull request merges only with all checks green. If `main` changed code in the same top folder (`web`, `engine`, …) since the last sync, it is synced and tested again first, so that two green pull requests do not break `main` together; changes in different folders do not wait for each other.
+- The agent that did the work merges it. A bot that merges by itself was not added: it would need write access for a workflow, and conflicts need an agent anyway.
+- The web tests now also run in pull requests that change the engine or the examples, because the site contains both.
+- Screenshots of visual changes are posted after the merge. A change that is not wanted is reverted.
+
+— Claude, 23 Dec 2026
+
+**D240 · 2026-12-24 · Compressor maps (T202, T203).** A Compressor map tool in the Equipment group (`compressor_map.py`), beside the pump curve and with the same way of entering points:
+- Speed lines of inlet flow, polytropic head and polytropic efficiency. The first and last point of a line are its surge and choke limits, so no separate limit curves are asked for.
+- Corrected flow and speed for another inlet gas at equal machine Mach number, s = √(ZRT/M ratio); the isentropic exponents are taken as equal, and the tool says so.
+- Between two lines, head/N² and efficiency are interpolated at equal relative distance between surge and choke. This meets fan-law lines exactly. Nothing is extrapolated: outside the speeds or beyond choke there is no result.
+- Below surge the machine is shown at the surge limit with the recycle it needs, taken as cooled to the inlet state.
+- The discharge state follows the real-gas polytropic path of the polytropic compressor unit; the tests hold the two together.
+
+**D241 · 2026-12-24 · Plant data pilot (T321).** A Plant data tool in the Reliability group (`plant_data.py`) that reads a file and compares it with the last run. It never writes to the document and contacts no plant system.
+- A stamp with its own offset keeps it. The others take one fixed UTC offset that the user picks, not a named time zone: Pyodide has no time-zone database, and a named zone would still leave the repeated hour of autumn open. Records that step back in time are reported.
+- Dates with slashes are never guessed: the order comes from a day above 12 or from the user.
+- Averages are time-weighted, linear or held; intervals above five times the median are gaps, and the covered share is shown.
+- A tag is not steady when its least-squares slope is significant (t test, 99 %) and the change over the window exceeds the scatter. Both are asked for, because long records make tiny slopes significant.
+- Plant and model agree within twice the scatter of the readings; meter bias is not known here.
+
+**D242 · 2026-12-24 · Price records and index series (T245, T247).** A Prices and cost indexes tool in the costs group (`price_records.py`).
+- Every record has a currency, a date (year, month or day) and a source; missing sources are listed, not refused.
+- A price is exchanged at the rate of its own date, then escalated with the index in the currency of the result. Escalating first and exchanging at the target date is another convention with another answer, so both factors are shown.
+- A series is read as the value of the same period, else the mean of the values inside it, else a line between neighbouring periods. It is never extrapolated.
+- No index or price data are shipped: CEPCI is licensed. The user enters the values and the name of the index.
+- Records are saved in their own file (`opd-price-records`), matched by stream name, so no change of the flowsheet format was needed while the drawing work changes it.
+
+**D243 · 2026-12-24 · Linear systems and derivatives for the solvers (T287, T288).** No new dependency.
+- `linear_systems.py` uses SuperLU of SciPy, which Pyodide already ships, with a dense LU for small systems. The rows and columns are scaled. A singular system is not solved approximately: the equations and unknowns that cannot be matched, or that lose rank, are named.
+- `scripts/benchmark_linear_systems.py` measures both on block tridiagonal systems like those of a column. Sparse is faster from about 100 unknowns; at 1920 unknowns it took 6 ms against 67 ms on the machine used.
+- `autodiff.py` is forward mode with sparse gradients: engineering equations have few variables each, and forward mode needs no graph. Every derivative can be checked against differences with `check`.
+- CasADi or JAX were not taken: neither runs in Pyodide without its own build.
+
+**D244 · 2026-12-24 · Loops and design targets as one system (T286A, T289).** A Simultaneous solution tool in the studies group (`simultaneous.py`).
+- The unknowns are the tear streams and the adjusted inputs, not every stream. With every stream unknown, trial points held saturated vapours that were slightly wet, which gas machines refuse, and the system was slower. The unit models are the ones of the normal run.
+- On the HDA loop, one target took 3.4 s against 11.8 s nested, two targets 4.3 s against 13.1 s, with the same inputs found. Without targets the normal run is about as fast, so it stays the default solver.
+- When Newton's method fails, a fixed-residual homotopy is followed. It is not a global method: it can still end at a limit, and then the input at its limit is named.
+- The normal run starts from the solution and must confirm it (1e-5 relative); otherwise nothing is shown. The flowsheet is not changed.
+- Linked inputs, formulas and plant totals are refused for now.
+- The unit models stay closed, so this is not the full equation-oriented solver of T286.
+
+**D245 · 2026-12-24 · Live plots of the dynamic flowsheet (T239).** The curves grow while the response is calculated, with the step reached.
+- The engine calls a progress function with the rows that are new since the last call, at most four times a second, so that drawing does not slow the calculation. The final answer is sent whole, as before.
+- The worker passes these on as `partial` messages of the same request. Any other calculation can use them; only the dynamic flowsheet does so far.
+- The time axis shows the whole duration from the start. Tables, measures and the CSV export wait for the final answer.
+- There is no stop button: the worker cannot take a message while Python runs, and shared memory would need cross-origin isolation headers that GitHub Pages does not send.
+
+**D246 · 2026-12-24 · Electrolyte benchmarks (T315C, first part).** Mean activity and osmotic coefficients of NaCl, KCl and HCl at 25 °C against the evaluated tables of Hamer and Wu (1972), at 0.1 to 6 mol/kg.
+- The tables are published by NIST and free to read; the values were taken from there. The tolerance is 1 %, and the largest deviation is 0.55 % (NaCl at 6 mol/kg).
+- A `calculation` case can hold `runs`, so that one salt at several molalities is one case.
+- CaCl2 (Staples and Nuttall, 1977) was left out: the text of its table could not be read without doubt. It would test a 2:1 salt.
+- The tables and the Pitzer parameters partly rest on the same measurements, so this checks the model and its parameters, not the measurements.

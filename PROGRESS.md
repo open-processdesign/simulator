@@ -1183,6 +1183,93 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Tests: series and parallel pipes by hand, a five-node network with a loop against an independent solver (bisection per pipe and fsolve on the node balances), continuity at every node, errors; the economic diameter by hand; the tools' requests in the app.
 - Next / blockers: step 7 of the order of work (detailed equipment design, T208–T219) and the screens for the economics (T243–T248) and exergy (T251, T252) engine work.
 
+
+
+## 2026-12-23 — Claude — T243, T244, T248 (interface)
+
+- Done: the Cash flow tool of the Analysis view now has optional taxes, depreciation and a loan, with after-tax and equity NPV, IRR, total tax and a table by year, and an optional minimum selling price for a target return (D149). The engine work was already merged.
+- Tests: the runtime answer against `after_tax`, `depreciation` and `minimum_price` and a before-tax price by hand; bad tax and price inputs; the tool's request and results in the app.
+- Next / blockers: the exergy screens (T251, T252), then step 7 of the order of work (T208–T219).
+## 2026-12-23 — Claude — T251, T252 (interface)
+
+- Done: Exergy analysis tool in the Analysis view: environment, outlet fates and boundary temperatures in; exergy in, products, losses, destruction, efficiency, the balance of each unit, heat transfers and stream exergy out (D150). The engine work was already merged.
+- Tests: the runtime answer against `exergy_balance` and `exergy` on the solved benzene–toluene column and two bad requests; the tool's request and results in the app.
+- Next / blockers: step 7 of the order of work (T208–T219).
+## 2026-12-23 — Claude — T209
+
+- Done: `plate_exchanger.py` and the Plate heat exchanger tool: number of chevron plates, area, U, over-design and the velocity, Reynolds number, film coefficient and pressure drops of both sides for a solved two-stream exchanger (D151).
+- Tests: Martin's friction factor against the Darcy form of the 1996 paper, film coefficient and pressure drops by hand, channel split, the toluene cooler (same zoned UA as the solver, fewest plates, one plate fewer fails, fouling and a stricter limit need more plates), phase change refused, bad requests; the tool in the app.
+- Next / blockers: T214 (agitator power), T215 (vacuum), T216 (cooling tower), T218 (pressure vessel).
+## 2026-12-23 — Claude — T216
+
+- Done: `cooling_tower.py` and the Cooling tower tool: air flow, Merkel number, outlet air, evaporation, drift, blowdown and make-up, with the operating line against the saturation curve (D152).
+- Tests: saturated air against the ASHRAE table, wet bulb equal to dry bulb, heat and water balances, Merkel number against CTI's four-point Chebyshev sum and a fine integration, the least-air limit, cycles and warnings, bad requests; the tool in the app.
+- Next / blockers: T214, T215, T218.
+## 2026-12-23 — Claude — T218
+
+- Done: `pressure_vessel.py` and the Pressure vessel tool: shell and head thickness, allowed working pressure, test pressure, empty mass and volume (D153).
+- Tests: thicknesses by hand, the design pressure recovered by inverting the formulas for every head, head surfaces and volumes against handbook factors, minimum thickness, the radiography warning and refusals; the tool in the app.
+- Next / blockers: T214 (agitator power), T215 (vacuum systems), T219 (datasheets).
+## 2026-12-23 — Claude — T232–T238, part of T239
+
+- Done: sensor lag and dead time, actuator lag and rate limit, feedforward, cascade and split range for the controllers of the dynamic flowsheet; ramped changes for start-up and shut-down; response measures; CSV export of the curves (D155).
+- Tests: the measured value against a hand-made dead time and filter, feedforward exactly, the rate limit, a cascade holding the outlet temperature, a split range that opens the second heater only after the first is full, a ramp into a vessel against the analytic response, settling time and IAE of a first-order lag; the request in SI units and the response table and export in the app.
+- Next / blockers: T239 live plots need progress events from the worker.
+## 2026-12-23 — Claude — T211
+- Done: tray layout in the hydraulics tool (areas, weir and downcomer chord, calming zone, triangular hole pitch, hole count, downcomer residence); two new warnings (D157).
+- Tests: `engine/tests/test_hydraulics.py` (layout by hand and in the tray answer), `web/src/analysis/hydraulics.test.tsx`.
+- PR: agent/T211-tray-layout.
+- Next / blockers: none.
+## 2026-12-23 — Claude — T259
+- Done: green metrics tool: E-factor (complete and simple), PMI, mass yield, atom economy per reaction, boundary table (D158).
+- Tests: `engine/tests/test_green.py` (by hand on the water-gas shift example), `web/src/analysis/green.test.tsx`.
+- PR: agent/T259-green-metrics.
+- Next / blockers: solvents are not told apart from other waste; that needs a solvent flag on components.
+## 2026-12-23 — Claude — T208
+- Done: `shell_tube.py` and the Shell-and-tube (Bell–Delaware) tool: leakage and bypass from geometry, J and R factors, pressure drop by zone, vibration screening, Bell inputs for the flowsheet unit (D210).
+- Tests: `engine/tests/test_shell_tube.py` (geometry, corrections and pressure drop by hand on Sinnott's example 12.2 exchanger, vibration by hand, warnings, errors), `web/src/analysis/shellTube.test.tsx`.
+- PR: agent/T208-shell-tube-details.
+- Next / blockers: an open worked Bell–Delaware example with published h and ΔP would make a benchmark case (T315C).
+## 2026-12-23 — Claude — T215
+- Done: `vacuum.py` and the Vacuum system tool: air leakage by four estimates, process gas and water vapour load, pump-down time, liquid jet pumps (D211).
+- Tests: `engine/tests/test_vacuum.py` (Ryans and Croll and Seider by hand, Dalton, pump-down by hand, the jet pump example of `fluids`), `web/src/analysis/vacuum.test.tsx`.
+- PR: agent/T215-vacuum.
+- Next / blockers: steam jet ejectors need open performance data. T214 (agitators) waits for a power-number table from a source we can cite and check.
+## 2026-12-23 — Claude — T292
+- Done: `reconcile.py` and the Data reconciliation tool: mass and energy balances, Crowe projection, global and measurement tests, redundancy and observability (D212).
+- Tests: `engine/tests/test_reconcile.py` (one balance by hand, gross error, unmeasured flows, an energy balance adding redundancy, duties, a solved HDA loop measured exactly), `web/src/analysis/reconcile.test.tsx`.
+- PR: agent/T292-reconciliation.
+- Next / blockers: component balances (bilinear) would need an iterative solver.
+## 2026-12-23 — Claude — T256
+- Done: `water_pinch.py` and the Water pinch tool: limiting composite curve, fresh water target, pinch, regions of each operation (D213).
+- Tests: `engine/tests/test_water_pinch.py` (Wang and Smith's example 1), `web/src/analysis/waterPinch.test.tsx`.
+- PR: agent/T256-water-pinch.
+- Next / blockers: water cascade analysis for fixed-flow sources and sinks.
+## 2026-12-23 — Claude — T198
+- Done: `diffusion.py` and the Diffusion coefficients tool: Fuller, Chapman–Enskog, Wilke–Chang, Vignes, with ranges and warnings (D214).
+- Tests: `engine/tests/test_diffusion.py` (measured gas pairs, Chapman–Enskog by hand, Wilke–Chang and Vignes, warnings), `web/src/analysis/diffusion.test.tsx`.
+- PR: agent/T198-diffusion.
+- Next / blockers: measured diffusion data (T309).
+## 2026-12-23 — Claude — T223, T229
+- Done: `catalyst.py` and the Catalyst life tool: decay laws, conversion over time, life to a minimum conversion, best replacement cycle (D215).
+- Tests: `engine/tests/test_catalyst.py` (decay law checked numerically for four orders, life by hand, Arrhenius, the optimum against nearby cycles, Simpson against quad), `web/src/analysis/catalyst.test.tsx`.
+- PR: agent/T223-catalyst-life.
+- Next / blockers: catalyst data (T298); decay inside the flowsheet reactors would need time on stream.
+## 2026-12-23 — Claude — T219
+
+- Done: equipment datasheets (D154): a Datasheets tool in the Report group prints one page per unit; each result card prints its own.
+- Tests: the content of a flash drum's datasheet in metric units, options, assumptions and messages, escaping, one page per unit, Turkish; the button on a result card.
+- Next / blockers: T214 (agitator power) and T215 (vacuum systems and ejectors) need sourced correlations; T208 and T211 extend existing models.
+## 2026-12-23 — Claude — T281, T282
+
+- Done: Equipment list and Line list in Results → Documents, with design margins and CSV export (D156).
+- Tests: the design margins by hand, the rows of a flash drum and its three streams, both sections and the export in the app.
+- Next / blockers: T283 (instrument list) needs instrument symbols (T272); T285 can then add these lists to the report.
+## 2026-12-23 — Claude — T273
+- Done: tag field in unit properties; Equipment tags tool with scheme, preview and renumbering; `retag` reducer action (D159).
+- Tests: `web/src/state/tags.test.ts`, `web/src/state/tags.ui.test.tsx`.
+- PR: agent/T273-tag-renumbering.
+- Next / blockers: none.
 ## 2026-12-23 — ChatGPT, reviewed by Claude — T256
 
 - Done: Added single-contaminant direct and regeneration reuse targets, the interval table, limiting composite points and once-through flows (D161).
@@ -1194,3 +1281,63 @@ The maintainer split the work today: Claude takes the interface, ChatGPT the eng
 - Done: Added atom economy, water-inclusive and water-excluding E-factors, gross PMI, boundary stream rates, the mass residual, and reaction mass and carbon efficiencies where available (D162).
 - Tests: 9 passed with the requested interpreter. Checked methanol dehydration, benzene hydrogenation, the PMI identity, an open boundary, invalid inputs and strict JSON.
 - Next / blockers: Runtime and app integration are outside T259.
+
+## 2026-12-23 — Claude — T322
+
+- Done: the `ship-to-site` skill with `ship.py` (`sync`, `check`, `list`, `merge`, `live`), AGENTS.md §4 and the decision behind it (D220). Web checks also run for engine and example changes.
+- Tests: `test_ship.py` covers the merge rules, the joined logs in a real repository, the publish states and the agreement of the site paths with the workflows; it runs in the engine workflow.
+- Next / blockers: none. The lock rule of AGENTS.md §2 was not applied, because the maintainer asked for this while other sessions were working.
+
+## 2026-12-24 — Claude — T202, T203
+
+- Done: `compressor_map.py` and the Compressor map tool: speed lines with surge and choke limits, corrected flow and speed, discharge at a speed or speed for a discharge pressure (D240).
+- Tests: `engine/tests/test_compressor_map.py` (fan-law lines met between speeds, discharge state against the polytropic compressor unit for PR and IDEAL, inversion, corrected values by hand, surge, choke and map limits), `web/src/analysis/compressorMap.test.tsx`.
+- PR: agent/T202-T203-compressor-maps.
+- Next / blockers: the compressor units of the flowsheet do not read a map yet; reference maps are T301.
+
+## 2026-12-24 — Claude — T321
+
+- Done: `plant_data.py` and the Plant data tool: time stamps with offsets, tag mapping with plant units, time-weighted averages, bad readings, gaps, drift, and the comparison with the last run (D241).
+- Tests: `engine/tests/test_plant_data.py` (stamps and slashed dates, clocks set back, averages by hand, gaps and coverage, drift against scatter, units equal to the app's list, unchanged document), `web/src/analysis/plantData.test.tsx`.
+- PR: agent/T321-plant-data.
+- Next / blockers: hand the averages over to Data reconciliation; adjusting model inputs to plant data is not part of the pilot.
+
+## 2026-12-24 — Claude — T245, T247
+
+- Done: `price_records.py` and the Prices and cost indexes tool: price records with currency, unit, date and source, exchange rates, an index series the user enters, yearly revenue and feed cost, and escalation of older estimates (D242).
+- Tests: `engine/tests/test_price_records.py` (periods, series by period, mean and line, escalation and exchange by hand, amounts by unit), `web/src/analysis/priceRecords.test.tsx`.
+- PR: agent/T245-T247-prices-indices.
+- Next / blockers: records live in their own file, not in the flowsheet; storing them there needs a schema change.
+
+## 2026-12-24 — Claude — T286A, T287, T288, T289
+
+- Done: `linear_systems.py` (sparse and dense LU, named singular equations), `autodiff.py` (forward mode with checks), `simultaneous.py` and the Simultaneous solution tool: recycles and design targets as one Newton system, with homotopy (D243, D244).
+- Tests: `engine/tests/test_autodiff_and_linear_systems.py`, `engine/tests/test_simultaneous.py` (same answers as the nested study with both methods, targets that do not react or cannot be reached, iteration limit), `web/src/analysis/simultaneous.test.tsx`. Benchmark: `engine/scripts/benchmark_linear_systems.py`.
+- PR: agent/T286-T289-simultaneous-solver.
+- Next / blockers: open the unit models (rest of T286), first flash, mixer and heater, with derivatives from `autodiff.py`; take linked inputs and formulas into the system.
+
+## 2026-12-24 — Claude — T239
+
+- Done: live curves and the step reached in the Dynamic flowsheet tool; progress events from the engine through the worker (`partial` messages, D245).
+- Tests: `engine/tests/test_dynamics.py` (joined parts equal the whole, interval), `web/src/analysis/dynamics.test.tsx`; a Python function calling a page function was tried in Pyodide.
+- PR: agent/T239-live-plots.
+- Next / blockers: the same events can serve the optimiser and the uncertainty study, which also run long.
+
+## 2026-12-24 — Claude — T315C (electrolytes)
+
+- Done: three benchmark cases for electrolytes against the NIST tables of Hamer and Wu; `runs` in calculation cases (D246). They show in the Validation Center and in `opd benchmark`.
+- Tests: `engine/tests/test_benchmark.py`.
+- PR: agent/T315C-electrolyte-cases.
+- Next / blockers: reactors, hydraulics, costing and DWSIM results; a 2:1 salt.
+
+## 2026-12-24 — Claude — hand-over
+
+The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.
+
+- Merged: #233 (T202, T203 compressor maps), #234 (T321 plant data pilot), #235 (T245, T247 prices and indexes), #236 (T286A, T287, T288, T289 simultaneous solution), #237 (T239 live plots), #238 (T315C, electrolyte cases only), and the pull request with this note.
+- Not touched, still open and behind `main`: #224, #229 and #230 (which contains both), #228 and #232 (which contains #228), and the branch `agent/T312-calculation-traces`. Sync them first (`ship.py sync`). Expect joins in `TASKS.md`, `AnalysisPage.tsx`, `bootstrap.ts`, the locale files and the user guides, where this session added its own lines.
+- Half done: T286. Loops and design targets are solved together; the unit models are still closed. Start in `simultaneous.py`, with derivatives from `autodiff.py`. T315C still needs reactors, hydraulics, costing and DWSIM results with sources.
+- Free now, and in none of the open pull requests: T197 (needs parameters with a source), T210 and T159B2 (change the file format), T284. T159H is the same work as T193.
+- To decide: T256 exists twice, as `water.py` (#225) and `water_pinch.py` (#226); keep one.
+- To tidy after the open pull requests are in: `TASKS.md` lists T248, T249 and T250 twice (the engine part of all three is done), and `docs/USER_GUIDE.md` and `docs/USER_GUIDE.tr.md` repeat several bullets of section 6.
+- Decision numbers: D240–D246 are used. Take D247 or later, or the range of your own session.

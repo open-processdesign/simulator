@@ -151,3 +151,39 @@ def test_needs_a_solved_column(solved):
 
 def test_json_call(solved):
     assert json.loads(hydraulics_json(json.dumps(solved), '{"unit": "T-1"}'))["ok"]
+
+
+def test_tray_layout_by_hand():
+    """Sinnott ch. 11: chord geometry, calming zones, triangular hole pitch and downcomer residence (T211)."""
+    settings = {name: default for name, (default, _, _) in module._TRAYS.items()}
+    layout, warnings = module.tray_layout(2.0, settings, [0.01, 0.02], [0.30, 0.25])
+    v = {k: value for k, (value, _) in layout.items()}
+    area = math.pi
+    assert v["column_area"] == pytest.approx(area)
+    assert v["downcomer_area"] == pytest.approx(0.12 * area) and v["active_area"] == pytest.approx(0.76 * area)
+    # A segment of 12 % of the circle: its chord and height obey (θ − sin θ)/2π = 0.12.
+    theta = 2 * math.asin(v["weir_ratio"])
+    assert (theta - math.sin(theta)) / (2 * math.pi) == pytest.approx(0.12, rel=1e-9)
+    assert v["downcomer_width"] == pytest.approx(1.0 - math.cos(theta / 2))
+    segment = 0.5 * 1.0 ** 2 * (theta - math.sin(theta))
+    assert segment == pytest.approx(v["downcomer_area"], rel=1e-9)
+    weir = 2.0 * v["weir_ratio"]
+    assert v["perforated_area"] == pytest.approx(0.76 * area - 2 * 0.05 * weir)
+    assert v["hole_area"] / v["perforated_area"] == pytest.approx(0.907 * (0.005 / v["hole_pitch"]) ** 2)
+    assert v["hole_count"] == math.floor(0.1 * 0.76 * area / (math.pi / 4 * 0.005 ** 2))
+    assert v["downcomer_residence"] == pytest.approx(min(0.12 * area * 0.30 / 0.01, 0.12 * area * 0.25 / 0.02))
+    assert v["liquid_load"] == pytest.approx(0.02 / weir)
+    assert not warnings
+    _, few = module.tray_layout(2.0, {**settings, "hole_area_fraction": 0.02}, [0.01], [0.3])
+    assert few == {"tray_hole_pitch"}
+    _, short = module.tray_layout(2.0, settings, [1.0], [0.3])
+    assert short == {"downcomer_residence"}
+
+
+def test_layout_values_come_with_the_tray_answer(solved):
+    result = ask(solved, diameter=2.4)
+    v = result["values"]
+    assert v["weir_length"]["value"] == pytest.approx(2.4 * v["weir_ratio"]["value"])
+    assert v["flow_path_length"]["value"] == pytest.approx(2.4 - 2 * v["downcomer_width"]["value"])
+    assert v["hole_count"]["value"] > 1000 and v["downcomer_residence"]["unit"] == "s"
+    assert "column_area" not in ask(solved, **{k: v for k, v in PACKING.items() if k != "unit"})["values"]

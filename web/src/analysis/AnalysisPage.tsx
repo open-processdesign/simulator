@@ -22,7 +22,6 @@ import { ModelComparison } from "./ModelComparison";
 import { PhaseDiagram } from "./PhaseDiagram";
 import { PhaseEnvelope } from "./PhaseEnvelope";
 import { ProcessComparison } from "./ProcessComparison";
-import { ProfileComparison } from "./ProfileComparison";
 import { PropertyData } from "./PropertyData";
 import { RegressionTool } from "./RegressionTool";
 import { ResidueCurves } from "./ResidueCurves";
@@ -33,25 +32,41 @@ import { EconomicDiameter, PipeNetwork } from "./NetworkTools";
 import { SafetyReport } from "./SafetyReport";
 import { ReliefValve, StorageTank } from "./SafetyTools";
 import { Formulas, Optimiser, Sensitivity, Targets } from "./StudyTools";
-import { AirCooler, FiredHeater } from "./HeatTools";
 import { Adsorber, Membrane } from "./SeparationTools";
 import { Crystallizer, Cyclone, Dryer, Filter } from "./SolidsTools";
 import { PidLoop } from "./ControlTool";
 import { Electrolytes } from "./ElectrolyteTool";
 import { Uncertainty } from "./Uncertainty";
 import { ValidationCenter } from "./ValidationCenter";
+import { ExergyTool } from "./ExergyTool";
+import { AirCooler, FiredHeater, PlateExchanger } from "./HeatTools";
+import { CoolingTower } from "./CoolingTower";
+import { PressureVessel } from "./VesselTool";
+import { GreenMetrics } from "./GreenMetrics";
+import { ShellTube } from "./ShellTube";
+import { VacuumTool } from "./VacuumTool";
+import { Reconcile } from "./Reconcile";
+import { WaterPinch } from "./WaterPinch";
+import { DiffusionTool } from "./DiffusionTool";
+import { CatalystLife } from "./CatalystLife";
+import { CompressorMap } from "./CompressorMap";
+import { PlantData } from "./PlantData";
+import { PriceRecords } from "./PriceRecords";
+import { Simultaneous } from "./Simultaneous";
+import { ProfileComparison } from "./ProfileComparison";
+import { TagTool } from "./TagTool";
 
 /** Calculations beside the flowsheet (T141 and later): a list of tools, inputs, then the result. */
-const GROUPS = [
-  { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, assay: AssayTool } },
-  { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, pipeline: PipeLine, pump: PumpCurve, network: PipeNetwork, economic_pipe: EconomicDiameter } },
+export const GROUPS = [
+  { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, residue: ResidueCurves, liquid: LiquidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, assay: AssayTool, diffusion: DiffusionTool } },
+  { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, pipeline: PipeLine, pump: PumpCurve, network: PipeNetwork, economic_pipe: EconomicDiameter, plate: PlateExchanger, cooling_tower: CoolingTower, vessel: PressureVessel, shell_tube: ShellTube, vacuum: VacuumTool, tags: TagTool, compressor_map: CompressorMap } },
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
-  { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
+  { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation, catalyst_life: CatalystLife } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics } },
-  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison, profiles: ProfileComparison, revisions: Revisions } },
-  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint } },
+  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions, profiles: ProfileComparison, simultaneous: Simultaneous } },
+  { key: "costs", tools: { utilities: Utilities, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, exergy: ExergyTool, green: GreenMetrics, water_pinch: WaterPinch, price_records: PriceRecords } },
   { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, safety_report: SafetyReport } },
-  { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter } },
+  { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, validation: ValidationCenter, reconcile: Reconcile, plant_data: PlantData } },
   { key: "learn", tools: { lessons: Lessons, class_check: ClassCheck } },
 ] as const;
 const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROUPS.map((g) => g.tools));

@@ -1,4 +1,4 @@
-import type { AnalysisResult, BinaryParameterRow, OwnComponentRow, Calculation, EngineIssue, EngineResult, Timing } from "./bootstrap";
+import type { AnalysisResult, PartialResult, BinaryParameterRow, OwnComponentRow, Calculation, EngineIssue, EngineResult, Timing } from "./bootstrap";
 import { engineKept } from "@/sw/offline";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 
@@ -16,13 +16,13 @@ export interface EngineClient {
   componentProperties(doc: unknown): Promise<OwnComponentRow[]>;
   validate(doc: unknown): Promise<EngineIssue[]>;
   /** One of the calculations next to the flowsheet, such as a phase diagram. */
-  calculate(name: Calculation, doc: unknown, request: unknown): Promise<AnalysisResult>;
+  calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void): Promise<AnalysisResult>;
   onProgress(listener: (step: string) => void): void;
   terminate(): void;
 }
 
 type WithoutId<T> = T extends unknown ? Omit<T, "id"> : never;
-type Pending = { resolve: (value: never) => void; reject: (error: Error) => void };
+type Pending = { resolve: (value: never) => void; reject: (error: Error) => void; onPartial?: (partial: PartialResult) => void };
 
 /** Start the engine worker. Loading begins immediately and takes several seconds. */
 export function startEngine(): EngineClient {
@@ -63,6 +63,9 @@ export function startEngine(): EngineClient {
       case "result":
         settle(msg.id, { result: msg.result, ms: msg.ms });
         break;
+      case "partial":
+        pending.get(msg.id)?.onPartial?.(msg.partial);
+        break;
       case "validate":
         settle(msg.id, msg.issues);
         break;
@@ -79,10 +82,10 @@ export function startEngine(): EngineClient {
     }
   };
 
-  function call<T>(request: WithoutId<WorkerRequest>): Promise<T> {
+  function call<T>(request: WithoutId<WorkerRequest>, onPartial?: Pending["onPartial"]): Promise<T> {
     const id = nextId++;
     return new Promise<T>((resolve, reject) => {
-      pending.set(id, { resolve: resolve as (value: never) => void, reject });
+      pending.set(id, { resolve: resolve as (value: never) => void, reject, onPartial });
       worker.postMessage({ ...request, id } as WorkerRequest);
     });
   }
@@ -94,7 +97,7 @@ export function startEngine(): EngineClient {
     binaryParameters: (doc) => call({ type: "binary_parameters", doc }),
     componentProperties: (doc) => call({ type: "component_properties", doc }),
     validate: (doc) => call({ type: "validate", doc }),
-    calculate: (name, doc, request) => call({ type: "calculate", name, doc, request }),
+    calculate: (name, doc, request, onPartial) => call({ type: "calculate", name, doc, request }, onPartial),
     terminate: () => worker.terminate(),
   };
 }

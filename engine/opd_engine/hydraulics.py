@@ -29,6 +29,11 @@ Sieve trays with one pass:
 - orifice coefficient for a plate as thick as the holes are wide: 0.88 at 15 % holes (NPTEL),
   changing by 0.777 per unit of hole share (Ogboja and Kuye).
 
+Tray layout (T211), Sinnott ch. 11: segmental downcomers of the chosen share of the section; weir
+length and downcomer width from the chord; a calming zone of `calming_zone` (50 mm) along each
+weir is not perforated; holes on a triangular pitch, A_h/A_p = 0.907 (d_h/l_p)², which should lie
+between 2.5 and 5 hole diameters; downcomer residence time A_d h_bc ρ_L / L_w of at least 3 s.
+
 Packing: Stichlmair, Bravo and Fair (Gas Sep. Purif. 3 (1989) 19) as implemented in `fluids`.
 """
 
@@ -44,7 +49,7 @@ from .models import Flowsheet, load
 _G = 9.80665
 _TRAYS = {"tray_spacing": (0.6, 0.15, 1.5), "weir_height": (0.05, 0.0, 0.15), "hole_diameter": (0.005, 0.0, 0.0254),
           "hole_area_fraction": (0.10, 0.0, 0.2), "downcomer_area_fraction": (0.12, 0.0, 0.3), "tray_efficiency": (0.7, 0.0, 1.0),
-          "foaming_factor": (1.0, 0.0, 1.0), "flooding_target": (0.8, 0.0, 1.0)}
+          "foaming_factor": (1.0, 0.0, 1.0), "flooding_target": (0.8, 0.0, 1.0), "calming_zone": (0.05, 0.0, 0.2)}
 _PACKING = {"hetp": (0.5, 0.0, 5.0), "specific_area": (None, 0.0, 2000.0), "voidage": (None, 0.0, 0.999),
             "c1": (None, 0.0, 1000.0), "c2": (None, 0.0, 1000.0), "c3": (None, 0.0, 1000.0), "flooding_target": (0.7, 0.0, 1.0)}
 
@@ -166,9 +171,46 @@ def _trays(stages: list[dict[str, float]], s: dict[str, float], diameter: float 
     trays = math.ceil(len(stages) / s["tray_efficiency"] - 1e-9)
     units = {"pressure_drop": "Pa"}
     drop = sum(columns["pressure_drop"]) / len(stages) * trays
+    layout, layout_warnings = tray_layout(diameter, s, [r["liquid"] / r["rho_l"] for r in stages],
+                                          [b * 0.5 * (s["tray_spacing"] + s["weir_height"]) for b in columns["downcomer_backup"]])
+    warnings |= layout_warnings
     return diameter, {"flow_parameter": _column("1", parameter), **{k: _column(units.get(k, "1"), v) for k, v in columns.items()}}, {
         "actual_trays": (float(trays), "1"), "weir_length": (weir, "m"), "pressure_drop": (drop, "Pa"),
-        "height": (trays * s["tray_spacing"], "m")}, warnings
+        "height": (trays * s["tray_spacing"], "m"), **layout}, warnings
+
+
+def tray_layout(diameter: float, s: dict[str, float], liquid_volume_flows: list[float],
+                backups: list[float]) -> tuple[dict[str, tuple[float, str]], set[str]]:
+    """Areas, chord widths, holes and downcomer residence of a one-pass sieve tray (Sinnott ch. 11).
+
+    `backups` are the heights of clear liquid in the downcomer on each stage, m."""
+    area = math.pi / 4 * diameter ** 2
+    downcomer = s["downcomer_area_fraction"] * area
+    active = area - 2 * downcomer
+    ratio = weir_length(s["downcomer_area_fraction"])
+    weir = ratio * diameter
+    # Chord height of the segment: (D/2)(1 − cos(θ/2)), with sin(θ/2) = weir / D.
+    width = diameter / 2 * (1 - math.sqrt(1 - ratio ** 2))
+    perforated = active - 2 * s["calming_zone"] * weir
+    holes = s["hole_area_fraction"] * active
+    issues = set()
+    if perforated <= holes:
+        raise DiagramError("out_of_range", target="calming_zone", spec="calming_zone", min=0, max=None)
+    pitch = s["hole_diameter"] * math.sqrt(0.907 * perforated / holes) if s["hole_diameter"] > 0 else 0.0
+    if s["hole_diameter"] > 0 and not 2.5 <= pitch / s["hole_diameter"] <= 5.0:
+        issues.add("tray_hole_pitch")
+    count = holes / (math.pi / 4 * s["hole_diameter"] ** 2) if s["hole_diameter"] > 0 else 0.0
+    # Residence time in the downcomer: A_d h_bc / (volume flow of liquid).
+    residence = min(downcomer * h / q for h, q in zip(backups, liquid_volume_flows))
+    if residence < 3.0:
+        issues.add("downcomer_residence")
+    return {
+        "column_area": (area, "m2"), "active_area": (active, "m2"), "downcomer_area": (downcomer, "m2"),
+        "downcomer_width": (width, "m"), "flow_path_length": (diameter - 2 * width, "m"), "weir_ratio": (ratio, "1"),
+        "perforated_area": (perforated, "m2"), "hole_area": (holes, "m2"), "hole_count": (math.floor(count), "1"),
+        "hole_pitch": (pitch, "m"), "liquid_load": (max(liquid_volume_flows) / weir, "m2/s"),
+        "downcomer_residence": (residence, "s"),
+    }, issues
 
 
 def _rate_heights(fs: Flowsheet, stages: list[dict[str, Any]], request: dict[str, Any], diameter: float,

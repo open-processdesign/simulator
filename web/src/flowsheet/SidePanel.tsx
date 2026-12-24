@@ -25,6 +25,7 @@ import { goalFor } from "@/goals/goals";
 import { isOpen } from "@/assignment/assignment";
 
 import { useSelection, type Selection } from "@/state/SelectionProvider";
+import { tagProblem } from "@/state/tags";
 
 /** Right-hand panel: settings of the selected unit or stream. A double click opens them in a window (T169). */
 export function SidePanel({ selection, issues, onDeleted }: {
@@ -172,6 +173,7 @@ export function UnitInputs({ unit }: { unit: Unit }) {
   return (
     <>
 
+      <TagField unit={unit} />
       <label className="flex items-center justify-between gap-2 text-sm text-muted">
         {t("flowsheet.label")}
         <input
@@ -974,5 +976,33 @@ function GeometryEditor({ unit }: { unit: Unit }) {
         </>
       )}
     </fieldset>
+  );
+}
+
+/** The unit's tag (its id); a change renames it everywhere (T273). */
+function TagField({ unit }: { unit: Unit }) {
+  const { t } = useTranslation();
+  const { doc, dispatch, readOnly } = useFlowsheet();
+  const { setSelection } = useSelection();
+  const [problem, setProblem] = useState<string | null>(null);
+  const commit = (value: string) => {
+    const next = value.trim();
+    if (next === unit.id) return setProblem(null);
+    const found = tagProblem(doc, unit.id, next);
+    setProblem(found);
+    if (found) return;
+    dispatch({ type: "retag", mapping: { [unit.id]: next } });
+    setSelection({ kind: "unit", id: next });
+  };
+  return (
+    <div className="flex flex-col gap-1">
+      <label className="flex items-center justify-between gap-2 text-sm text-muted">
+        {t("tags.tag")}
+        <input key={unit.id} defaultValue={unit.id} disabled={readOnly || !!doc.assignment} aria-invalid={!!problem}
+          onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") commit(e.currentTarget.value); }}
+          className="h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text" />
+      </label>
+      {problem && <p role="alert" className="text-xs text-error">{t(`tags.problems.${problem}`)}</p>}
+    </div>
   );
 }

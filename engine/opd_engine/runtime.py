@@ -304,18 +304,109 @@ def control_json(request_json: str) -> str:
 
 
 def cash_flow(request: dict[str, Any]) -> dict[str, Any]:
-    """Yearly cash flows of a project with its IRR, ROI and payback (see economics.py)."""
+    """Yearly cash flows of a project with its IRR, ROI and payback (see economics.py).
+
+    Optional parts of the request (T243, T244, T248): ``taxes`` holds the tax
+    rate, loss rule, depreciation, financing and equity rate of ``after_tax``;
+    ``selling_price`` holds the quantity sold per year, its unit, by-product
+    revenue, the target rate and the view of ``minimum_price``. Their results
+    come back as ``after_tax``, ``depreciation`` and ``minimum_price``.
+    """
     from . import economics as module
 
+    request = dict(request)
+    taxes = request.pop("taxes", None)
+    selling = request.pop("selling_price", None)
     table = module.cash_flow(request)
-    if table["ok"]:
-        found = module.profitability(request)
-        table["measures"] = {k: found[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    if not table["ok"]:
+        return table
+    found = module.profitability(request)
+    table["measures"] = {k: found[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    if taxes is not None:
+        if not isinstance(taxes, dict):
+            taxes = {"taxes": taxes}  # let after_tax name the bad option
+        taxed = module.after_tax({**request, **taxes})
+        if not taxed["ok"]:
+            return {**table, "ok": False, "issues": taxed["issues"]}
+        table["after_tax"] = {k: taxed[k] for k in ("years", "project", "equity")}
+        dep = taxes.get("depreciation")
+        schedule = module.depreciation({**dep, "basis": request["fixed_capital"], "currency": table["currency"]})
+        table["depreciation"] = {k: schedule[k] for k in ("method", "years", "total")}
+    if selling is not None:
+        if not isinstance(selling, dict):
+            selling = {"selling_price": selling}
+        view = selling.get("view", "before_tax")
+        inputs = {k: v for k, v in request.items() if k not in ("annual_revenue", "discount_rate")}
+        if view != "before_tax" and taxes is not None:
+            inputs.update({k: v for k, v in taxes.items() if k != "equity_discount_rate"})
+        price = module.minimum_price({**inputs, **selling})
+        if not price["ok"]:
+            return {**table, "ok": False, "issues": price["issues"]}
+        table["minimum_price"] = {k: price[k] for k in ("price", "annual_revenue", "npv")}
     return table
 
 
 def cash_flow_json(request_json: str) -> str:
     return json.dumps(cash_flow(json.loads(request_json)))
+
+
+def exergy(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Stream exergy and the exergy balance of every unit of a solved document (T251, T252).
+
+    The answer keeps the calculation under ``exergy``: the environment, the
+    balance of each unit and outlet, the plant totals and the exergy of every
+    stream (see exergy.py).
+    """
+    from . import exergy as module
+
+    balance = module.exergy_balance(doc, request)
+    if not balance["ok"]:
+        return {"ok": False, "issues": balance["issues"]}
+    streams = module.exergy(doc, {k: v for k, v in request.items() if k in ("T0", "P0", "relative_humidity", "dry_air_mole_fractions")})
+    issues = balance["issues"]
+    return {"ok": True, "issues": issues, "exergy": {
+        **{k: balance[k] for k in ("complete", "environment", "units", "outlets", "totals")},
+        "streams": {sid: {k: v for k, v in s.items() if k != "chemical_components"} for sid, s in streams["streams"].items()}}}
+
+
+def exergy_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(exergy(json.loads(doc_json), json.loads(request_json)))
+
+
+def plate_exchanger(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Plate heat exchanger for a solved two-stream exchanger (see plate_exchanger.py)."""
+    from . import plate_exchanger as module
+
+    result = module.plate_exchanger(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def plate_exchanger_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(plate_exchanger(json.loads(doc_json), json.loads(request_json)))
+
+
+def cooling_tower(request: dict[str, Any]) -> dict[str, Any]:
+    """Heat and water balances of a wet cooling tower (see cooling_tower.py)."""
+    from . import cooling_tower as module
+
+    result = module.cooling_tower(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def cooling_tower_json(request_json: str) -> str:
+    return json.dumps(cooling_tower(json.loads(request_json)))
+
+
+def pressure_vessel(request: dict[str, Any]) -> dict[str, Any]:
+    """Preliminary wall thickness and mass of a pressure vessel (see pressure_vessel.py)."""
+    from . import pressure_vessel as module
+
+    result = module.pressure_vessel(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def pressure_vessel_json(request_json: str) -> str:
+    return json.dumps(pressure_vessel(json.loads(request_json)))
 
 
 def footprint(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
@@ -358,6 +449,90 @@ def safety_report_json(doc_json: str, request_json: str) -> str:
     return json.dumps(safety_report(json.loads(doc_json), json.loads(request_json)))
 
 
+def green_metrics(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """E-factor, process mass intensity and atom economy of a solved document (see green.py)."""
+    from . import green as module
+
+    result = module.green_metrics(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def green_metrics_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(green_metrics(json.loads(doc_json), json.loads(request_json)))
+
+
+def shell_tube(request: dict[str, Any]) -> dict[str, Any]:
+    """Bell–Delaware shell side and vibration checks of a shell-and-tube exchanger (see shell_tube.py)."""
+    from . import shell_tube as module
+
+    result = module.shell_tube(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def shell_tube_json(request_json: str) -> str:
+    return json.dumps(shell_tube(json.loads(request_json)))
+
+
+def vacuum(request: dict[str, Any]) -> dict[str, Any]:
+    """Vacuum system load, pump-down time or a liquid jet pump (see vacuum.py)."""
+    from . import vacuum as module
+
+    result = module.vacuum(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def vacuum_json(request_json: str) -> str:
+    return json.dumps(vacuum(json.loads(request_json)))
+
+
+def reconcile(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Reconciled measurements with gross error tests (see reconcile.py)."""
+    from . import reconcile as module
+
+    result = module.reconcile(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def reconcile_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(reconcile(json.loads(doc_json), json.loads(request_json)))
+
+
+def water_pinch(request: dict[str, Any]) -> dict[str, Any]:
+    """Fresh water target of fixed-load operations (see water_pinch.py)."""
+    from . import water_pinch as module
+
+    result = module.water_pinch(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def water_pinch_json(request_json: str) -> str:
+    return json.dumps(water_pinch(json.loads(request_json)))
+
+
+def diffusion(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Binary diffusion coefficients of two components (see diffusion.py)."""
+    from . import diffusion as module
+
+    result = module.diffusion(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def diffusion_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(diffusion(json.loads(doc_json), json.loads(request_json)))
+
+
+def catalyst_life(request: dict[str, Any]) -> dict[str, Any]:
+    """Catalyst decay and the best replacement cycle (see catalyst.py)."""
+    from . import catalyst as module
+
+    result = module.catalyst_life(request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def catalyst_life_json(request_json: str) -> str:
+    return json.dumps(catalyst_life(json.loads(request_json)))
+
+
 def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
     """Monte Carlo spread of results from uncertain inputs (see uncertainty.py)."""
     from . import uncertainty as module
@@ -370,16 +545,18 @@ def uncertainty_json(doc_json: str, request_json: str) -> str:
     return json.dumps(uncertainty(json.loads(doc_json), json.loads(request_json)))
 
 
-def dynamics(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference") -> dict[str, Any]:
+def dynamics(doc: dict[str, Any], request: dict[str, Any], engine: str = "reference", progress: Any = None) -> dict[str, Any]:
     """Response over time with hold-up in streams and controllers (see dynamics.py)."""
     from . import dynamics as module
 
-    result = module.dynamics(doc, request, _load_engine(engine))
+    result = module.dynamics(doc, request, _load_engine(engine), progress)
     return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
 
 
-def dynamics_json(doc_json: str, request_json: str) -> str:
-    return json.dumps(dynamics(json.loads(doc_json), json.loads(request_json)))
+def dynamics_json(doc_json: str, request_json: str, progress: Any = None) -> str:
+    """`progress` takes a JSON text while the calculation runs."""
+    report = None if progress is None else lambda event: progress(json.dumps(event))
+    return json.dumps(dynamics(json.loads(doc_json), json.loads(request_json), progress=report))
 
 
 def properties(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
@@ -436,3 +613,51 @@ def electrolytes(request: dict[str, Any]) -> dict[str, Any]:
 
 def electrolytes_json(request_json: str) -> str:
     return json.dumps(electrolytes(json.loads(request_json)))
+
+
+def compressor_map(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Operating point of a compressor on its performance map (see compressor_map.py)."""
+    from . import compressor_map as module
+
+    result = module.compressor_map(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def compressor_map_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(compressor_map(json.loads(doc_json), json.loads(request_json)))
+
+
+def plant_data(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Averages of mapped plant tags against the last run (see plant_data.py)."""
+    from . import plant_data as module
+
+    result = module.plant_data(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def plant_data_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(plant_data(json.loads(doc_json), json.loads(request_json)))
+
+
+def price_records(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Dated prices and costs in one currency (see price_records.py)."""
+    from . import price_records as module
+
+    result = module.price_records(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def price_records_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(price_records(json.loads(doc_json), json.loads(request_json)))
+
+
+def simultaneous(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Recycles and design targets solved as one system (see simultaneous.py)."""
+    from . import simultaneous as module
+
+    result = module.simultaneous(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def simultaneous_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(simultaneous(json.loads(doc_json), json.loads(request_json)), allow_nan=False)

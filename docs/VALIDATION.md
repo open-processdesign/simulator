@@ -649,6 +649,21 @@ Limits: pump curves are those of water, without a correction for viscosity; the 
 
 Of the ejector equations, the motive pressure for Mach 5.00 has no stated value to check it with. The standard deviation of the equations is 6 to 9 %; the scale-up of the size is our assumption. **T466 (audit):** the orifices of `safety.py` are those of relief valves; no flow meter existed before.
 
+## General column and reactive distillation (T382, T383, T386, T388, T394; `engine/tests/test_stage_column.py`)
+
+| Check | Reference | Tolerance |
+|---|---|---|
+| Benzene–toluene column, total and partial condenser: profiles, duties, products | `distillation_column`, another algorithm for the same equations | 1e-5 |
+| Dilute absorber, Murphree efficiency 1.0, 0.6 and 0.3 | Kremser's equation with Lewis's exact relation between Murphree and overall efficiency | 0.2 % |
+| Isothermal absorber: duty and outlet | `absorber` (repeated flashes) | 1e-5 |
+| Every pair of specifications | gives back the same column | 1e-5 |
+| Pressure drop of one tray | Sinnott, ch. 11, by hand with an assumed liquid density | 3 % |
+| Reactive stages with a large holdup | equilibrium constant k₁/k₋₁ on every stage | 1 % |
+| No holdup | the column without reaction | 1e-3 |
+| Order of components, twice the size, recycle with disturbed feeds | the same solution | 1e-6; `stress.py` |
+
+Not checked: measured efficiencies, and a published adiabatic absorber or reactive column. The papers we could open leave out holdup, kinetics' units or the operating point. The two units and the older column share the property package.
+
 ## Solids units of the flowsheet (T433 to T449)
 
 Tests: `engine/tests/test_solids_units.py`. Books by their worked examples as published in the FOSSEE notebooks.
@@ -699,3 +714,23 @@ Data: DOE/NETL-2002/1169, *Process Equipment Cost Estimation*, appendix B (1998,
 **Left out because the source is not clear:** installed costs printed below any plausible value (horizontal vessel of 3,000 and 5,000 gal at 15 psig, furnace of 2 MMBtu/h); the inline pump, printed with the numbers of the rotary pump; fan and blower, whose capacity is labelled in gal/min. The spiral plate exchanger falls in price between 700 and 800 ft² as printed.
 
 **Limits.** Pressure factors exist for vessels and tray columns from 15 to 150 psig only; Turton's equations in "Equipment cost" cover higher pressure. Material factors are single numbers without a stated range of size. No present cost index is distributed. Cyclones, precipitators, thickeners, screens, centrifuges, crystallisers, tunnel dryers and fluidised beds still have no price on the flowsheet, and the estimate says so.
+
+## Batch rectifier and batch reactor with feeds (T396 to T406)
+
+| Check | Reference | Result |
+|---|---|---|
+| Ethanol and water, 50 kmol with 32 %, still and two stages, L/D 2/3, to 4.5 % in the still | 27.21 kmol left, graphical, constant molar overflow (Wankat's example as solved in the course notes of the University of Trieste) | 27.30 kmol (0.3 %; NRTL, energy balance, 5 mol held per stage) |
+| Total reflux with constant relative volatility | Fenske's equation | 1e-6 |
+| Constant reflux with nearly no holdup | ln(W₀/W) = ∫dx/(x_D − x_W), x_D by stepping equilibrium and operating line | 0.02 % |
+| Every run: material, energy | closed balances | 1e-9, 1e-7 to 1e-5 of the heat put in |
+| Purity control | setpoint | within 0.003 after the first quarter of the step |
+| Liquid on trays and in packing | Francis' weir equation and a laminar film by hand | 12 to 15 % (hand values use one density and flow) |
+| Fast equilibrium | flash of the property method: T, vapour, enthalpies | 0.05 K, 0.002, 60 J/mol |
+| Best cycle | the same batch calculated with the other tool | product 0.1 % |
+| Reactor with a first-order reaction and a feed that stops | exact solution | 1e-6 |
+| Wash-out at constant volume | e^(−qt/V) | 0.1 % |
+| Cooling by jacket or coil | ∫ n Cp dT/Q(T) = t | 1e-4 |
+| Start-up of a cooled reactor for propylene glycol, fed and drained | COMSOL model library (Fogler's CSTR): 337 K, 472 mol/m³ of oxide | 336.9 K, 472 mol/m³, with our own properties |
+| Filling a closed vessel with gas | energy balance, enthalpy in and internal energy left | 0.5 J |
+
+Limits: uniform pressure, no vapour holdup, no heat of the metal and no heat losses in the column; one liquid phase (a still that splits into two liquids is not recognised). The published batch case has no holdup and no times, so times and holdups were compared with exact limits only. The best cycle is the best of a constant reflux ratio for one product.

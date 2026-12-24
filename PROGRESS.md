@@ -2000,6 +2000,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 ## 2026-12-24 · T342 · Claude
 - Property method GERG-2008 with phase equilibrium on the flowsheet, checked against `teqp` (D408). Next: T344/T345.
 
+## 2026-12-24 · T382, T383, T386, T388, T394 · Claude
+- done: flowsheet units "Column, general" and "Reactive distillation" (`stage_column.py`, `unit_models/stage_columns.py`): one Newton solver for absorber, stripper, reboiled absorber, refluxed stripper, distillation and reaction; Murphree efficiency; pressure from tray or packing hydraulics. Example "Acetone absorber and stripper with water recycle".
+- checked: the bubble-point column, Kremser with Lewis's efficiency, the contact column, tray drop by hand, chemical equilibrium at large holdup; stress run with recycle.
+- limits: with an equation of state a low Murphree efficiency can leave a vapour too cold to exist; the column then does not converge and says so. No published reactive or adiabatic case with complete data in an open source.
+- next in this group: rate-based columns (T379 to T381, T384, T385, T387), then tray and packing correlations (T389 to T391, T393), then T395.
+
 ## 2026-12-24 · T344, T345 · Claude
 - Property method and parameters per unit (D409), on the Thermodynamics page under "Applies to". With this the group T326–T345 is finished except what other tasks hold: T327 (PSRK mixture derivatives) and T333 (Hayden–O'Connell on the flowsheet).
 
@@ -2084,3 +2090,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: crash screen for a view, a tool and the whole page, with save, retry and reload (`web/src/components/CrashScreen.tsx`).
 - checked: Vitest; `e2e/crash.spec.ts` in Chrome with a stored flowsheet that cannot be drawn.
 - next: T1029 (file compatibility), then the screens of T1027 and T318.
+
+## 2026-12-24 · T396 to T406 · Claude (Duet)
+- done: Analysis tools "Batch rectifier" (stages with energy balances and liquid holdup, steps with ending conditions, changing reflux, purity control, cuts) and "Best batch cycle"; the batch reactor takes feeds, a withdrawal, a jacket or coil with coolant holdup and control, and a changing volume (`semibatch.py`).
+- web: calculators can have stacked rows (one block per row, settings that show only where they apply), a component choice and charts of all components.
+- checked: a published ethanol and water batch, the start-up of Fogler's reactor from the COMSOL library, exact limits and balances; `docs/VALIDATION.md`.
+- limits: one liquid phase, uniform pressure, no heat of the metal in the column.
+- next: dynamics, T471 to T490.

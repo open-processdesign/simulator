@@ -574,36 +574,36 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T379 | Support multiple independent feeds and corresponding energy balances in packed rate-based distillation. | T159J2 | todo (extend; audit existing implementation) |
 | T380 | Add rate-based absorption with coupled transfer and nonisothermal balance. | T116A, T159J2 | todo |
 | T381 | Add rate-based stripping with coupled transfer and nonisothermal balance. | T116A, T159J2 | todo |
-| T382 | Extend isothermal absorber to adiabatic and specified nonisothermal conditions. | T116A | todo (extend; audit existing implementation) |
-| T383 | Audit reboiled absorbers and refluxed strippers; add coherent integrated modes if absent. | T115, T116A | todo (audit first) |
+| T382 | Extend isothermal absorber to adiabatic and specified nonisothermal conditions. | T116A | done (unit `stage_column` without exchangers: adiabatic, given stage temperatures or heat loss; `absorber` and `stripper` stay isothermal) |
+| T383 | Audit reboiled absorbers and refluxed strippers; add coherent integrated modes if absent. | T115, T116A | done (neither existed; `stage_column` with a reboiler or a condenser only) |
 | T384 | Add rate-based tray column with interfacial heat and mass transfer. | T156, T159J2 | todo |
 | T385 | Extend rate-based calculations to structured packing using suitable correlations. | T159J, T159J2, T299 | todo (extend; audit existing implementation) |
-| T386 | Audit Murphree stage efficiency and validate the effect on column products and duty. | T15, T156 | todo (audit first) |
+| T386 | Audit Murphree stage efficiency and validate the effect on column products and duty. | T15, T156 | done (only the overall tray efficiency existed, for the height; Murphree vapour efficiency in the stage equations, checked with Lewis's exact relation) |
 | T387 | Audit multicomponent Maxwell-Stefan transport in rate-based models. | T159J2, T310 | todo (audit first) |
-| T388 | Couple hydraulic stage pressure profiles with rigorous separation calculation. | T156, T115 | todo (extend; audit existing implementation) |
+| T388 | Couple hydraulic stage pressure profiles with rigorous separation calculation. | T156, T115 | done (`pressure_profile` from sieve trays or packing, solved together with the separation) |
 | T389 | Expand tray-type-specific flooding correlations and verify validity ranges. | T305 | todo (extend; audit existing implementation) |
 | T390 | Extend and validate entrainment correlations by tray type. | T305 | todo (extend; audit existing implementation) |
 | T391 | Extend measured-calibrated weeping and dumping correlations; verify original coefficient sources. | T305 | todo (extend; audit existing implementation) |
 | T392 | Expand random packing catalogue and integrate selection without duplicating the existing work. | T299, T212; PRs #278–279 | linked (existing task; do not duplicate) |
 | T393 | Expand structured packing geometry and hydraulic/mass-transfer catalogue. | T299, T212 | todo (extend; audit existing implementation) |
-| T394 | Integrate the reactive distillation model into flowsheet material and energy balances. | T227 | todo (extend; audit existing implementation) |
+| T394 | Integrate the reactive distillation model into flowsheet material and energy balances. | T227 | done (unit `reactive_column` with the rate laws of the reactors and formation enthalpies; no published case with complete data found, see VALIDATION.md) |
 | T395 | Audit rigorous heteroazeotropic and three-phase column capability with independent benchmark. | T112, T115, T152C | todo (audit first) |
 
 ### Batch processes (P2)
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T396 | Implement equilibrium-stage rigorous batch rectifier beyond simple batch distillation. | T151 | todo |
-| T397 | Implement time-variable reflux for the rigorous batch rectifier. | T151 | todo |
-| T398 | Implement constant product-purity control in batch distillation. | T151 | todo |
-| T399 | Model tray/packing liquid inventory during batch separation. | T151 | todo |
-| T400 | Model batch reflux drum and reboiler inventory and energy dynamics. | T151 | todo |
-| T401 | Calculate product cut composition, mass, duration and transitions. | T151 | todo |
-| T402 | Support batch operation step scheduling and termination conditions. | T151 | todo |
-| T403 | Optimize batch cycle duration subject to product and operating constraints. | T151, T155 | todo |
-| T404 | Add semi-batch reactors with time-dependent feed and closed balances. | T151 | todo |
-| T405 | Add jacket/coil heat transfer and thermal response to batch reactor. | T151 | todo (extend; audit existing implementation) |
-| T406 | Extend batch reactor to variable inventory and feed/withdrawal with mass and volume consistency. | T151 | todo (extend; audit existing implementation) |
+| T396 | Implement equilibrium-stage rigorous batch rectifier beyond simple batch distillation. | T151 | done (Claude, 2026-12-24) |
+| T397 | Implement time-variable reflux for the rigorous batch rectifier. | T151 | done (Claude, 2026-12-24) |
+| T398 | Implement constant product-purity control in batch distillation. | T151 | done (Claude, 2026-12-24) |
+| T399 | Model tray/packing liquid inventory during batch separation. | T151 | done (Claude, 2026-12-24) |
+| T400 | Model batch reflux drum and reboiler inventory and energy dynamics. | T151 | done (Claude, 2026-12-24) |
+| T401 | Calculate product cut composition, mass, duration and transitions. | T151 | done (Claude, 2026-12-24) |
+| T402 | Support batch operation step scheduling and termination conditions. | T151 | done (Claude, 2026-12-24) |
+| T403 | Optimize batch cycle duration subject to product and operating constraints. | T151, T155 | done (Claude, 2026-12-24) |
+| T404 | Add semi-batch reactors with time-dependent feed and closed balances. | T151 | done (Claude, 2026-12-24) |
+| T405 | Add jacket/coil heat transfer and thermal response to batch reactor. | T151 | done (Claude, 2026-12-24) |
+| T406 | Extend batch reactor to variable inventory and feed/withdrawal with mass and volume consistency. | T151 | done (Claude, 2026-12-24) |
 
 ### Reactors (P1)
 

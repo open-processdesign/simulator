@@ -69,7 +69,7 @@
           "id": { "$ref": "#/$defs/id" },
           "type": {
             "enum": ["feed", "product", "mixer", "splitter", "flash", "decanter", "three_phase_flash", "heater", "heat_exchanger",
-                     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "absorber", "stripper", "liquid_liquid_extractor", "cstr", "pfr", "equilibrium_reactor",
+                     "pump", "compressor", "valve", "conversion_reactor", "shortcut_column", "distillation_column", "absorber", "stripper", "liquid_liquid_extractor", "filter", "cstr", "pfr", "equilibrium_reactor",
                      "expander", "polytropic_compressor", "multistage_compressor", "pipe", "gibbs_reactor", "component_splitter", "yield_reactor", "air_cooler"]
           },
           "label": { "type": "string" },
@@ -373,10 +373,31 @@
       "properties": {
         "overall": { "$ref": "#/$defs/balanceEntry" },
         "components": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } } },
+        "solid_components": { "type": "object", "additionalProperties": { "$ref": "#/$defs/balanceEntry" } },
         "units": { "type": "object", "additionalProperties": { "$ref": "#/$defs/balanceEntry" } }
       }
     },
     "balanceEntry": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } },
+    "solids": {
+      "type": "object",
+      "description": "Inert solid flows keyed by solid ID, independent of the fluid component list.",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["mass_flow"],
+        "properties": {
+          "mass_flow": { "description": "kg/s", "type": "number", "minimum": 0 },
+          "density": { "description": "kg/m3", "type": "number", "exclusiveMinimum": 0 },
+          "specific_heat": { "description": "J/(kg K)", "type": "number", "exclusiveMinimum": 0 },
+          "psd": { "type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": false, "required": ["size", "passing"],
+            "properties": {
+              "size": { "description": "Particle size in m", "type": "number", "exclusiveMinimum": 0 },
+              "passing": { "description": "Cumulative mass fraction", "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          } }
+        }
+      }
+    },
     "streamResult": {
       "type": "object",
       "description": "Solved stream (T140): its state plus derived properties. A property the engine cannot give is absent.",
@@ -395,6 +416,7 @@
         "molar_entropy": { "$ref": "#/$defs/quantity" },
         "molar_heat_capacity": { "$ref": "#/$defs/quantity" },
         "viscosity": { "$ref": "#/$defs/quantity" },
+        "solids": { "$ref": "#/$defs/solids" },
         "mole_fractions": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
         "mass_fractions": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } }
       }
@@ -407,6 +429,7 @@
         "pressure": { "$ref": "#/$defs/quantity" },
         "molar_flow": { "$ref": "#/$defs/quantity" },
         "vapor_fraction": { "$ref": "#/$defs/quantity" },
+        "solids": { "$ref": "#/$defs/solids" },
         "mole_fractions": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } }
       }
     }

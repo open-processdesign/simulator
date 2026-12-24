@@ -25,9 +25,11 @@ CARRIERS = {"mixer", "splitter", "valve", "pump", "heater", "filter", "product"}
 
 
 class SolidsError(ValueError):
-    def __init__(self, uid: str, detail: str):
+    """`text` names the message shown in the app; without one it shows `detail` as it is."""
+
+    def __init__(self, uid: str, detail: str, text: str = "calculation_failed"):
         super().__init__(detail)
-        self.issue = Issue(Severity.ERROR, "calculation_failed", "issues.calculation_failed",
+        self.issue = Issue(Severity.ERROR, "calculation_failed", f"issues.{text}",
                            Target("unit", uid), {"target": uid, "detail": detail})
 
 
@@ -101,16 +103,17 @@ def _route(fs: Any, ins: dict, outs: dict, custom: frozenset[str] = frozenset())
     edges = [Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]
     for block in solve_plan([u.id for u in fs.units], edges):
         if block.is_loop and any(sid in flows for uid in block.units for sid in ins.get(uid, {}).values()):
-            raise SolidsError(block.units[0], "A recycle receiving solids requires a solid-phase tear balance.")
+            raise SolidsError(block.units[0], "A recycle receiving solids requires a solid-phase tear balance.",
+                              "solids_recycle")
         for uid in block.units:
             incoming = [flows[sid] for sid in ins.get(uid, {}).values() if sid in flows]
             if uid in custom and (incoming or any(sid in flows for sid in outs.get(uid, {}).values())):
-                raise SolidsError(uid, "This custom unit cannot carry solids.")
+                raise SolidsError(uid, "This custom unit cannot carry solids.", "solids_unit")
             if not incoming:
                 continue
             unit = fs.unit(uid)
             if unit.type not in CARRIERS:
-                raise SolidsError(uid, "This unit cannot carry solids.")
+                raise SolidsError(uid, "This unit cannot carry solids.", "solids_unit")
             if unit.type == "product":
                 continue
             ports = outs.get(uid, {})
@@ -139,7 +142,8 @@ def _route(fs: Any, ins: dict, outs: dict, custom: frozenset[str] = frozenset())
 
 def _heat_capacity(part: dict, uid: str) -> float:
     if any("specific_heat" not in s for s in part.values()):
-        raise SolidsError(uid, "Positive solid flows need specific heat for a temperature change.")
+        raise SolidsError(uid, "Positive solid flows need specific heat for a temperature change.",
+                          "solids_specific_heat")
     try:
         rate = math.fsum(s["mass_flow"] * s["specific_heat"] for s in part.values())
     except OverflowError:

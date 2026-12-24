@@ -36,6 +36,16 @@ export function balanceTable(balance: Balance, t: TFunction, units: UnitFormat, 
   };
 }
 
+/** Mass flow of each solid entering and leaving the flowsheet. */
+export function solidsTable(balance: Balance, t: TFunction, units: UnitFormat, lang: string | undefined): BalanceTable {
+  const flow = (v?: number) => (v === undefined ? "–" : formatNumber(units.toDisplay("mass_flow", v), lang, units.digits("mass_flow")));
+  const u = units.unit("mass_flow");
+  return {
+    head: [t("balance.solid"), `${t("balance.in")} (${u})`, `${t("balance.out")} (${u})`],
+    rows: Object.entries(balance.solid_components ?? {}).map(([name, e]) => [name, flow(e.in?.value), flow(e.out?.value)]),
+  };
+}
+
 /** Component flows entering, formed by reaction and leaving the flowsheet. */
 export function componentTable(balance: Balance, components: Component[], t: TFunction, units: UnitFormat,
   lang: string | undefined): BalanceTable {

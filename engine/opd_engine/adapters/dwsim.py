@@ -820,7 +820,7 @@ def _check_slurry_energy(fs, ins, outs, solids, raw, streams, units):
                 and float(phase.get("fraction", 0.0)) > 1e-9 for phase in raw[sid].get("phases", [])
             )
             if liquid_count > 1 or inlet.get("vapor_fraction", {}).get("value", 0.0) > 1e-9:
-                raise slurry.SolidsError(uid, "Filter requires a single-liquid carrier.")
+                raise slurry.SolidsError(uid, "Filter requires a single-liquid carrier.", "solids_filter_liquid")
         if unit.type not in {"heater", "mixer", "valve", "pump"}:
             continue
         incoming = [sid for sid in ins.get(uid, {}).values() if sid in solids]

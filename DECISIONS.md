@@ -861,3 +861,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The lists on screen, in the CSV files and in the report share their columns (`web/src/results/lists.ts`).
 - Design margins and the parts left out are kept per browser, not in the document: they are working habits, and the report prints the margins it used.
 - The messages of the run cannot be left out, since they say what is uncertain in the numbers.
+
+**D209 · 2026-12-24 · Air cooler, filter and solids on screen (T210, T159B2).** Solids are entered in the feed that brings them, by name, because the format keeps them apart from the fluid components. A size distribution in a file is kept but cannot be edited yet: no unit of the flowsheet uses it. Solved streams without a solid show 0, not a dash. — accepted
+- The messages about solids have their own texts, so that the app can explain them in both languages; their code stays `calculation_failed`.
+- New drawings and pictures (own models): air cooler with the fan above the tubes, filter press, rotary drum filter.
+- Heat integration counts the process side of an air cooler as a stream to be cooled.

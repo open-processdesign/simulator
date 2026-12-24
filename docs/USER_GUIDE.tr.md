@@ -124,6 +124,10 @@ Besleme, ürün, karıştırıcı, ayırıcı, flaş, ısıtıcı/soğutucu, ıs
 
 **Kütle bazlı besleme.** *Bileşim* altında *Kütle*yi seçerek kütle kesri ve kütle debisi girin. Dosyada mol değerleri saklanır.
 
+**Havalı soğutucu.** Çıkış sıcaklığını veya ısı yükünü verin. Hava sıcaklığı, borular ve fan isteğe bağlıdır; boş alanlarda alışılmış değerler kullanılır. Sonuçlarda alan, demet ölçüleri, hava debisi ve fan gücü bulunur; fan gücü elektrik tüketimine de eklenir.
+
+**Katılar ve filtre.** Beslemenin bileşiminin altındaki *Beslemedeki katılar* bölümünden tepkimeye girmeyen tanecikler adı, kütle debisi, yoğunluğu ve özgül ısısıyla eklenir. Karıştırıcı, ayırıcı, ısıtıcı, vana, pompa ve filtre katı taşır; akım tablosunda her katının bir satırı olur. Filtreye katının keke geçen oranı ile sıvının kekte kalan oranı girilir. Diğer üniteler ve geri döngüler henüz katı taşıyamaz ve bunu bildirir.
+
 **Bileşen ayırıcı ve verim reaktörü.** Ayırıcıya her bileşenin üstten çıkan kesri, verim reaktörüne besleme kg'ı başına oluşan bileşen kg'ı girilir. İkisi de denklikleri kapatır ama ayırmanın veya tepkimenin mümkün olup olmadığını denetlemez.
 
 **Diğer hız denklemleri.** CSTR veya PFR'de tepkimenin altındaki tersinir, katalizör ve adsorpsiyon terimlerini açarak kısmi basınç, kg katalizör başına hız, ters tepkime, denge ve Langmuir–Hinshelwood adsorpsiyonu girin.

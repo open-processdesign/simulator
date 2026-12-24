@@ -39,6 +39,8 @@ export interface Balance {
   overall: Record<string, Quantity>;
   components: Record<string, Record<string, Quantity>>;
   units: Record<string, Record<string, Quantity>>;
+  /** Mass flow of each solid in and out (T159B2). */
+  solid_components?: Record<string, Record<string, Quantity>>;
 }
 
 export interface TraceStep {

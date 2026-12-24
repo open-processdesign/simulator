@@ -474,6 +474,36 @@ const tube = (inner: Body): Drawing => ({ ports: PFR_PORTS, body: (p) => <>{lie(
 
 // ---- the table ----------------------------------------------------------------------------------
 
+/** Air cooler with the fan under the bundle; also a way to draw a cooler that uses air. */
+const forcedDraft: Drawing = {
+  ports: { in: ["left", 5, 32], out: ["right", 59, 32] },
+  body: (p) => (
+    <>
+      <path d="M12 38 V61 M52 38 V61" {...p.bold} />
+      <rect x="5" y="22" width="54" height="17" fill={p.paint("heat", "flat")} />
+      <path d={posts(22, 39, [11, 16, 21, 26, 38, 43, 48, 53])} {...p.thin} />
+      <path data-part="heat-out" d="M32 38 V9 M26.5 15 L32 9 L37.5 15" {...p.cold} />
+      <path d="M32 50 Q24 43 17 49 Q24 55 32 50 Q40 57 47 51 Q40 45 32 50 Z" fill={p.paint("mixing", "flat")} />
+    </>
+  ),
+};
+
+/** Air cooler with the fan in a stack above the bundle. */
+const inducedDraft: Drawing = {
+  ports: { in: ["left", 5, 32], out: ["right", 59, 32] },
+  body: (p) => (
+    <>
+      <path d="M12 40 V61 M52 40 V61" {...p.bold} />
+      <path d="M5 24 L18 12 H46 L59 24 Z" fill={p.paint("mixing", "flat")} />
+      <rect x="18" y="2" width="28" height="10" fill={p.paint("mixing")} />
+      <path d="M32 7 Q26 2 20 6 Q25 11 32 7 Q38 12 44 8 Q39 3 32 7 Z" fill={p.paint("rotating", "flat")} />
+      <rect x="5" y="24" width="54" height="16" fill={p.paint("heat", "flat")} />
+      <path d={posts(24, 40, [11, 16, 21, 26, 38, 43, 48, 53])} {...p.thin} />
+      <path data-part="heat-out" d="M32 58 V29 M26.5 35 L32 29 L37.5 35" {...p.cold} />
+    </>
+  ),
+};
+
 /** Every unit type with its subtypes. The first subtype is the one a new unit gets. */
 export const EQUIPMENT: Record<string, Record<string, Drawing>> = {
   feed: {
@@ -597,6 +627,34 @@ export const EQUIPMENT: Record<string, Record<string, Drawing>> = {
       ),
     },
   },
+  filter: {
+    press: {
+      ports: { in: ["left", 6, 38], filtrate: ["right", 58, 22], cake: ["bottom", 48, 56] },
+      body: (p) => (
+        <>
+          <path d="M10 50 V61 M7 61 H13 M57 50 V61 M54 61 H60" {...p.bold} />
+          <path d="M16 49 H52 V56 H44 Z" fill={p.paint("mixing", "flat")} />
+          <rect x="15" y="13" width="34" height="33" fill={p.paint("product", "flat")} />
+          <path d={posts(13, 46, [20, 25, 30, 35, 40, 45])} {...p.bold} />
+          <rect x="6" y="8" width="9" height="42" fill={p.paint("vessel")} />
+          <rect x="49" y="8" width="9" height="42" fill={p.paint("vessel")} />
+        </>
+      ),
+    },
+    drum: {
+      ports: { in: ["left", 5, 38], filtrate: ["right", 59, 22], cake: ["bottom", 48, 57] },
+      body: (p) => (
+        <>
+          <path d="M5 30 H43 V52 H11 Z" fill={p.paint("mixing", "flat")} />
+          <path d="M26 22 H59" {...p.bold} />
+          <circle cx="26" cy="22" r="18" fill={p.paint("vessel", "ball")} />
+          <path d="M26 4 V40 M10.4 13 L41.6 31 M41.6 13 L10.4 31" {...p.thin} />
+          <circle cx="26" cy="22" r="4.5" fill={p.paint("mixing", "ball")} />
+          <path d="M44 27 L56 36 V44 L52 48 V57 H44 V46 L48 42 Z" fill={p.paint("product", "flat")} />
+        </>
+      ),
+    },
+  },
   flash: {
     vertical: {
       ports: FLASH_PORTS,
@@ -697,19 +755,9 @@ export const EQUIPMENT: Record<string, Record<string, Drawing>> = {
         </>
       ),
     },
-    air_cooler: {
-      ports: { in: ["left", 5, 32], out: ["right", 59, 32] },
-      body: (p) => (
-        <>
-          <path d="M12 38 V61 M52 38 V61" {...p.bold} />
-          <rect x="5" y="22" width="54" height="17" fill={p.paint("heat", "flat")} />
-          <path d={posts(22, 39, [11, 16, 21, 26, 38, 43, 48, 53])} {...p.thin} />
-          <path data-part="heat-out" d="M32 38 V9 M26.5 15 L32 9 L37.5 15" {...p.cold} />
-          <path d="M32 50 Q24 43 17 49 Q24 55 32 50 Q40 57 47 51 Q40 45 32 50 Z" fill={p.paint("mixing", "flat")} />
-        </>
-      ),
-    },
+    air_cooler: forcedDraft,
   },
+  air_cooler: { forced: forcedDraft, induced: inducedDraft },
   heat_exchanger: {
     fixed_tubes: {
       // Shell side (hot) top to bottom, tube side (cold) left to right.

@@ -1858,3 +1858,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Done: `find_emission_factors_json`, `list_mass_transfer_correlations_json`, `evaluate_mass_transfer_correlation_json`, `compare_mass_transfer_correlations_json`, `electrolyte_nrtl_json`, `kinetics_library_json`, `fouling_json`, `diffusion_data_json`, `material_properties_json`, `cost_correlations_json`, `list_tray_correlations_json`, `list_tray_geometry_json`, `evaluate_tray_correlation_json`, `compare_tray_correlations_json`, `catalyst_data_json`.
 - Tests: `test_runtime_modules.py` has one case per function. The issues of the tray and catalyst modules now carry `message_key`.
 - Next / blockers: screens.
+
+## 2026-12-24 · T210, T159B2 (screens) · Claude
+- done: air cooler and filter in the palette with drawings, pictures, hints and settings; solids in the feed settings, stream table, CSV, reports and balance check.
+- done: in Turkish, the tag and the name of a unit no longer have the same label.
+- checked: web tests, engine tests of the solids, and a real run in Chromium: feed with calcite, filter, air cooler.
+- limits: no size distribution on screen; the air cooler does not carry solids; no solids in recycles.
+- next: the screen of T318 once its engine part exists (ChatGPT), or T275/T276.

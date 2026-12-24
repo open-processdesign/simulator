@@ -9,7 +9,7 @@ export type Kind =
   | "temperature" | "temperature_difference" | "pressure" | "pressure_difference"
   | "molar_flow" | "power" | "ua" | "fraction" | "number" | "volume" | "time" | "molar_energy"
   | "length" | "diameter" | "area" | "orifice_area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
-  | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "viscosity" | "amount" | "energy" | "percent"
+  | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "specific_heat" | "viscosity" | "amount" | "energy" | "percent"
   | "money" | "energy_price" | "emission" | "molar_volume" | "permeance" | "loading" | "rate_constant"
   | "particle_size" | "growth_rate" | "cake_resistance" | "medium_resistance" | "mass_flux" | "nuclei_rate" | "molar_density" | "surface_tension";
 
@@ -58,6 +58,7 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   molar_mass: { SI: id("kg/mol", 5), METRIC: scale("g/mol", 1e3, 3), ENGLISH: scale("lb/lbmol", 1e3, 3) },
   density: { SI: id("kg/m³", 3), METRIC: id("kg/m³", 3), ENGLISH: scale("lb/ft³", 1 / (LB * FT3), 4) },
   molar_heat_capacity: { SI: id("J/(mol·K)", 2), METRIC: id("J/(mol·K)", 2), ENGLISH: scale("Btu/(lbmol·°F)", 0.429922614 / 1.8, 3) },
+  specific_heat: { SI: id("J/(kg·K)", 1), METRIC: scale("kJ/(kg·K)", 1e-3, 4), ENGLISH: scale("Btu/(lb·°F)", 1 / 4186.8, 4) },
   viscosity: { SI: id("Pa·s", 8), METRIC: scale("mPa·s", 1e3, 5), ENGLISH: scale("cP", 1e3, 5) },
   amount: { SI: id("mol", 2), METRIC: id("mol", 2), ENGLISH: scale("lbmol", 1 / LBMOL, 4) },
   energy: { SI: id("J", 0), METRIC: scale("kJ", 1e-3, 1), ENGLISH: scale("Btu", BTU_H / 3600, 1) },
@@ -201,6 +202,21 @@ const KIND_BY_NAME: Record<string, Kind> = {
   volumetric_flow: "volumetric_flow",
   molar_mass: "molar_mass",
   density: "density",
+  specific_heat: "specific_heat",
+  air_temperature: "temperature",
+  air_outlet_temperature: "temperature",
+  process_coefficient: "htc",
+  air_coefficient: "htc",
+  rows: "number",
+  passes: "number",
+  tubes: "number",
+  face_velocity: "velocity",
+  required_area: "area",
+  available_area: "area",
+  width: "length",
+  air_flow: "mass_flow",
+  air_pressure_drop: "pressure_difference",
+  fan_power: "power",
   molar_enthalpy: "molar_energy",
   enthalpy_flow: "power",
   molar_entropy: "molar_heat_capacity",

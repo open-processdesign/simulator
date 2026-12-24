@@ -2129,7 +2129,7 @@ def _solve_filter(u, inlets, outs, th, fs):
         phases = _stream_phases(th, feed)
         if ((feed.VF or 0.0) > 1e-9 or phases is None or phases.liquid0 is None
                 or len(getattr(phases, "liquids", (phases.liquid0,))) != 1):
-            raise slurry.SolidsError(u.id, "Filter requires a single-liquid carrier.")
+            raise slurry.SolidsError(u.id, "Filter requires a single-liquid carrier.", "solids_filter_liquid")
     liquid = u.specs["cake_liquid_fraction"].value
     return {"cake": _scaled(feed, feed.F * liquid),
             "filtrate": _scaled(feed, feed.F * (1 - liquid))}, {}

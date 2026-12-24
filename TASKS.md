@@ -1246,10 +1246,10 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 
 | ID | Calculation-specific validation suite | Source calculation/task | Planned case IDs | Status |
 |---|---|---|---|---|
-| T941 | Existing/in-flight calculation test: HDA benzene plant CHEMCAD case, matched inputs and all disclosed stream/duty differences | T29,T31 | VAL-PL-0001–VAL-PL-0009 (9) | todo (audit existing fixtures first) |
-| T942 | Existing/in-flight calculation test: Turton cumene Unit 800 published CHEMCAD flowsheet | T25 | VAL-PL-0010–VAL-PL-0018 (9) | todo (audit existing fixtures first) |
-| T943 | Existing/in-flight calculation test: Turton DME Unit 200 published CHEMCAD flowsheet | T26 | VAL-PL-0019–VAL-PL-0027 (9) | todo (audit existing fixtures first) |
-| T944 | Existing/in-flight calculation test: HDA template plausibility and conservation, not independent validation | T27 | VAL-PL-0028–VAL-PL-0036 (9) | todo (audit existing fixtures first) |
+| T941 | Existing/in-flight calculation test: HDA benzene plant CHEMCAD case, matched inputs and all disclosed stream/duty differences | T29,T31 | VAL-PL-0001–VAL-PL-0009 (9) | done (Claude Duet): 8 of 9 cases linked |
+| T942 | Existing/in-flight calculation test: Turton cumene Unit 800 published CHEMCAD flowsheet | T25 | VAL-PL-0010–VAL-PL-0018 (9) | done (Claude Duet): 6 of 9 cases linked |
+| T943 | Existing/in-flight calculation test: Turton DME Unit 200 published CHEMCAD flowsheet | T26 | VAL-PL-0019–VAL-PL-0027 (9) | done (Claude Duet): 3 of 9 cases linked |
+| T944 | Existing/in-flight calculation test: HDA template plausibility and conservation, not independent validation | T27 | VAL-PL-0028–VAL-PL-0036 (9) | done (Claude Duet): 6 of 9 cases linked |
 | T945 | Existing/in-flight calculation test: Eligible DWSIM shadow comparisons on supported property methods and equivalent spec | T92A,T92H | VAL-PL-0037–VAL-PL-0044 (8) | todo (audit existing fixtures first) |
 | T946 | Existing/in-flight calculation test: Eligible DWSIM compressor/recycle/exchanger comparison matrices | T92B,T92C,T92D,T92E,T92F,T92G | VAL-PL-0045–VAL-PL-0052 (8) | todo (audit existing fixtures first) |
 | T947 | Existing/in-flight calculation test: Eligible DWSIM flash and reactor comparison matrices | T92J,T92K,T92L,T92M,T92N,T92O,T92P,T92Q | VAL-PL-0053–VAL-PL-0060 (8) | todo (audit existing fixtures first) |
@@ -1279,13 +1279,13 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T966 | Existing/in-flight calculation test: Measurement reconciliation with uncertainty and gross errors | T292 | VAL-ST-0105–VAL-ST-0112 (8) | done (Claude Duet): 7 of 8 cases linked |
 | T967 | Existing/in-flight calculation test: Convergence diagnostics and failed-unit/recycle handling | T296 | VAL-ST-0113–VAL-ST-0120 (8) | done (Claude Duet): 7 of 8 cases linked |
 | T968 | Existing/in-flight calculation test: Set formulas, design specifications and Adjust target solver | T114 | VAL-ST-0121–VAL-ST-0128 (8) | done (Claude Duet): 6 of 8 cases linked |
-| T969 | Existing/in-flight calculation test: Sensitivity studies with independent perturbation response | T114,T155 | VAL-ST-0129–VAL-ST-0136 (8) | todo (audit existing fixtures first) |
+| T969 | Existing/in-flight calculation test: Sensitivity studies with independent perturbation response | T114,T155 | VAL-ST-0129–VAL-ST-0136 (8) | done (Claude Duet): 5 of 8 cases linked |
 | T970 | Existing/in-flight calculation test: Single objective constrained optimization | T155 | VAL-ST-0137–VAL-ST-0144 (8) | done (Claude Duet): 8 of 8 cases linked |
 | T971 | Existing/in-flight calculation test: Multiobjective Pareto optimization | T294 | VAL-ST-0145–VAL-ST-0152 (8) | done (Claude Duet): 5 of 8 cases linked |
 | T972 | Existing/in-flight calculation test: Parallel independent studies and determinism | T295 | VAL-ST-0153–VAL-ST-0160 (8) | done (Claude Duet): 5 of 8 cases linked |
 | T973 | Existing/in-flight calculation test: Latin-hypercube Monte Carlo and rank correlation | T159I1 | VAL-ST-0161–VAL-ST-0168 (8) | done (Claude Duet): 7 of 8 cases linked |
 | T974 | Existing/in-flight calculation test: Metric/English/SI and mass-basis feed equivalence | T13,T140B | VAL-ST-0169–VAL-ST-0176 (8) | todo (audit existing fixtures first) |
-| T975 | Existing/in-flight calculation test: CLI/Python runtime numerical equivalence | T159K | VAL-ST-0177–VAL-ST-0184 (8) | todo (audit existing fixtures first) |
+| T975 | Existing/in-flight calculation test: CLI/Python runtime numerical equivalence | T159K | VAL-ST-0177–VAL-ST-0184 (8) | done (Claude Duet): 6 of 8 cases linked |
 | T976 | Existing/in-flight calculation test: Browser/native numerical equivalence including offline runtime | T03,T173 | VAL-ST-0185–VAL-ST-0192 (8) | todo (audit existing fixtures first) |
 | T977 | Existing/in-flight calculation test: Preliminary storage tank calculation and input validity | T159E | VAL-ST-0193–VAL-ST-0200 (8) | todo (audit existing fixtures first) |
 | T978 | Existing/in-flight calculation test: Preliminary relief valve output applicability and independent review | T159E | VAL-ST-0201–VAL-ST-0208 (8) | todo (audit existing fixtures first) |

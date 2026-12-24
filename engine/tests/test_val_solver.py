@@ -1,4 +1,4 @@
-"""The recycle methods, one by one, and the simultaneous solver against closed forms (T957 to T961).
+"""The recycle methods, one by one, the simultaneous solver, sensitivity studies and the command line (T957 to T961, T969, T975).
 
 Every method solves the same cases. The expected values are written down by hand or come from balances that
 numpy solves without the engine (`scripts/large_flowsheets.py`); none is a result that the engine gave before.
@@ -7,6 +7,7 @@ numpy solves without the engine (`scripts/large_flowsheets.py`); none is a resul
 from __future__ import annotations
 
 import copy
+import json
 import math
 import sys
 from pathlib import Path
@@ -183,3 +184,50 @@ def test_target_inside_a_plant_against_its_linear_balances():
     assert r["ok"], r["issues"]
     assert r["simultaneous"]["adjusted"][0]["value"]["value"] == pytest.approx(0.7, rel=1e-7)
     assert error(r["document"], exact(2, inner=0.7)) < 1e-8
+
+
+# ---------------------------------------------------------------- sensitivity (T969), command line (T975)
+
+def sweep(doc, unit, field, values, *observe):
+    doc = copy.deepcopy(doc)
+    doc["study"] = {"sensitivity": {"variable": {"kind": "unit", "id": unit, "field": field}, "values": values,
+                                    "observe": [dict(zip(("kind", "id", "field"), o)) for o in observe]}}
+    result = ReferenceAdapter().simulate(doc)
+    assert result.converged, result.issues
+    return result.document["results"]["study"]["sensitivity"]["rows"]
+
+
+def test_response_of_a_recycle_to_its_share():
+    """R = r F / (1 - r) for each row, whatever the row before it was; the values are given up and down."""
+    shares = [0.1, 0.8, 0.5, 0.0, 0.9, 0.5]
+    rows = sweep(mixer_splitter_loop(0.3), "SP", "split_back", shares, ("stream", "S3", "molar_flow"), ("stream", "S4", "molar_flow"))
+    assert [row["input"]["value"] for row in rows] == shares
+    assert [row["outputs"][0]["value"] for row in rows] == pytest.approx([100 * r / (1 - r) for r in shares], rel=1e-6, abs=1e-6)
+    assert [row["outputs"][1]["value"] for row in rows] == pytest.approx([100.0] * 6, rel=1e-6)  # what enters leaves
+
+
+def test_response_of_a_plant_to_one_of_its_recycles():
+    """The balances that numpy solves have one share for all sections, so the plant has a single section."""
+    shares = [0.2, 0.5, 0.8]
+    rows = sweep(plant(1), "G-0", "split_out1", shares, ("stream", "mixed0", "molar_flow"), ("stream", "gas0", "molar_flow"))
+    for r, row in zip(shares, rows):
+        known = exact(1, inner=r)
+        assert row["outputs"][0]["value"] == pytest.approx(sum(known["mixed0"].values()), rel=1e-6)
+        assert row["outputs"][1]["value"] == pytest.approx(sum(known["gas0"].values()), rel=1e-6)
+
+
+def test_a_share_without_a_solution_leaves_the_other_rows():
+    rows = sweep(mixer_splitter_loop(0.3), "SP", "split_back", [0.5, 1.0, 0.75], ("stream", "S3", "molar_flow"))
+    assert "error" in rows[1] and [rows[k]["outputs"][0]["value"] for k in (0, 2)] == pytest.approx([100.0, 300.0], rel=1e-6)
+
+
+def test_command_line_and_python_give_the_same_numbers(tmp_path):
+    from opd_engine import runtime
+    from opd_engine.__main__ import main
+
+    source, solved = tmp_path / "plant.opd.json", tmp_path / "solved.opd.json"
+    source.write_text(json.dumps(plant(2)), encoding="utf-8")
+    assert main(["solve", str(source), "-q", "-o", str(solved)]) == 0
+    first = json.loads(solved.read_text(encoding="utf-8"))
+    assert first["results"]["streams"] == runtime.simulate(plant(2))["document"]["results"]["streams"]
+    assert error(first, exact(2)) < 1e-6

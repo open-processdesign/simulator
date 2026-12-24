@@ -1878,3 +1878,15 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: web tests, schema and model test, and the HDA example with two nested blocks in Chromium: the run gives results in the block and results stay valid after grouping.
 - limits: the report draws one sheet with every unit; an instrument on a stream that crosses a boundary keeps one offset for both sheets.
 - next: T276 (saved blocks that can be reused).
+
+## 2026-12-24 · T276 · Claude
+- done: save a subflowsheet as a block, add it from the palette by click or drag, save it to a file and read it back.
+- checked: web tests, and in Chromium the reactor section of the HDA example saved and added to an empty process with its four components.
+- limits: blocks live in one browser; copies do not follow later changes; binary parameters are not taken along.
+- next: input forms for mass transfer correlations, tray equations and electrolyte NRTL, or the screen of T318 after its engine part.
+
+## 2026-12-24 · T324 · Claude
+- done: Analysis tools "Mass transfer coefficients" and "Sieve tray equations"; electrolyte NRTL beside the Pitzer results for NaCl and KCl at 25 °C.
+- checked: web tests, and every surface and equation with the real engine in Chromium.
+- limits: the tray equations carry a warning, because the ranges of the original papers are not confirmed; parameters of other salts cannot be entered for NRTL yet.
+- next: the screen of T318 after its engine part (ChatGPT), T315C.

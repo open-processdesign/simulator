@@ -5,6 +5,7 @@ import type { AnalysisResult } from "@/engine/bootstrap";
 import { formatNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
 import { List } from "./StudyTools";
+import { NrtlComparison } from "./TransferTools";
 import { XYChart } from "./charts";
 import { Card, Choice, KeyFigures, ToolLayout, pointsOf, useCalculation } from "./shared";
 
@@ -32,7 +33,7 @@ export function Electrolytes() {
   const { t } = useTranslation();
   const { outcome, run, ready } = useCalculation("electrolytes");
   const [kind, setKind] = useState<string>("activity");
-  const [asked, setAsked] = useState(kind);
+  const [asked, setAsked] = useState<{ kind: string; rows: Row[] }>({ kind, rows: [] });
   const [rows, setRows] = useState<Row[]>([{ formula: "NaCl", molality: 1 }]);
   const [T, setT] = useState(298.15);
   const [end, setEnd] = useState(353.15);
@@ -41,7 +42,7 @@ export function Electrolytes() {
   const blocked = !rows.length || rows.some((r) => !r.molality) ? t("analysis.electrolytes.missing") : undefined;
   return (
     <ToolLayout outcome={outcome} ready={ready} blocked={blocked}
-      onRun={() => { setAsked(kind); void run(null, { type: kind, substances: rows, temperature: T, pressure: P, ...(path ? { end_temperature: end } : {}) }); }}
+      onRun={() => { setAsked({ kind, rows }); void run(null, { type: kind, substances: rows, temperature: T, pressure: P, ...(path ? { end_temperature: end } : {}) }); }}
       inputs={<>
         <Choice label={t("analysis.electrolytes.curve")} value={kind} onChange={setKind} options={KINDS.map((v) => ({ value: v, label: t(`analysis.electrolytes.kinds.${v}`) }))} />
         <p className="-mt-1 text-xs text-subtle">{t(`analysis.electrolytes.help.${kind}`)}</p>
@@ -55,7 +56,7 @@ export function Electrolytes() {
         {path && <QuantityField label={t("analysis.electrolytes.to")} name="temperature" value={end} onCommit={(v) => v !== null && setEnd(v)} />}
         <QuantityField label={t("analysis.electrolytes.pressure")} name="pressure" value={P} onCommit={(v) => v !== null && v > 0 && setP(v)} />
       </>}>
-      {(r) => <State result={r} kind={asked} />}
+      {(r) => <State result={r} kind={asked.kind} rows={asked.rows} />}
     </ToolLayout>
   );
 }
@@ -64,7 +65,7 @@ const FIGURES = [["ph", "number", 2], ["mean_activity_coefficient", "number", 3]
   ["ionic_strength", "number", 3], ["vapor_pressure", "pressure"], ["boiling_point", "temperature", 2], ["freezing_point", "temperature", 2],
   ["osmotic_pressure", "pressure"], ["density", "density", 1], ["viscosity", "viscosity", 5], ["specific_heat", "number", 0], ["water_left", "number", 3]] as const;
 
-function State({ result, kind }: { result: AnalysisResult; kind: string }) {
+function State({ result, kind, rows }: { result: AnalysisResult; kind: string; rows: Row[] }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   const show = (v: number | null | undefined, digits: number) => (v == null ? "–" : v !== 0 && Math.abs(v) < 1e-3 ? v.toExponential(2) : formatNumber(v, i18n.resolvedLanguage, digits));
@@ -76,6 +77,8 @@ function State({ result, kind }: { result: AnalysisResult; kind: string }) {
       <Curves result={result} kind={kind} />
       <h2 className="text-sm font-semibold">{t("analysis.electrolytes.state", { temperature: `${formatNumber(units.toDisplay("temperature", result.temperature!), i18n.resolvedLanguage, 1)} ${units.unit("temperature")}` })}</h2>
       <KeyFigures items={FIGURES.filter(([key]) => result.values![key]).map(([key, unit, digits]) => ({ label: t(`analysis.electrolytes.${key}`), kind: unit, value: result.values![key]!.value, digits }))} />
+      {/* Its parameters are for 25 °C only. */}
+      {kind === "activity" && Math.abs(result.temperature! - 298.15) < 0.01 && <NrtlComparison substances={rows} />}
       {result.minerals!.length > 0 && (
         <Card title={t("analysis.electrolytes.solids")}>
           <div className="overflow-x-auto"><table className="w-full text-sm">

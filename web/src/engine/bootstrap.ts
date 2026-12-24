@@ -50,8 +50,9 @@ export interface OwnComponentRow {
 /** Records with their sources that the data library reads (T323); they need no document. */
 export const LIBRARY = ["kinetics_library", "catalyst_data", "fouling", "material_properties", "cost_correlations", "find_emission_factors",
   "list_tray_geometry", "diffusion_data"] as const;
-type LibraryCall = (typeof LIBRARY)[number];
-const isLibrary = (name: string): name is LibraryCall => (LIBRARY as readonly string[]).includes(name);
+const EQUATIONS = ["list_mass_transfer_correlations", "compare_mass_transfer_correlations", "evaluate_tray_correlation", "electrolyte_nrtl"] as const;
+type LibraryCall = (typeof LIBRARY)[number] | (typeof EQUATIONS)[number];
+const isLibrary = (name: string): name is LibraryCall => ([...LIBRARY, ...EQUATIONS] as string[]).includes(name);
 
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
 export type Calculation =
@@ -449,6 +450,10 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       optimise_steam_network: runtime.optimise_steam_network_json as (request: string) => string,
       waste: runtime.waste_json as (doc: string, request: string) => string,
       emissions: runtime.emissions_json as (doc: string, request: string) => string,
+      list_mass_transfer_correlations: runtime.list_mass_transfer_correlations_json as (request: string) => string,
+      compare_mass_transfer_correlations: runtime.compare_mass_transfer_correlations_json as (request: string) => string,
+      evaluate_tray_correlation: runtime.evaluate_tray_correlation_json as (request: string) => string,
+      electrolyte_nrtl: runtime.electrolyte_nrtl_json as (request: string) => string,
       gerg2008: runtime.gerg2008_json as (request: string) => string,
       kinetics_library: runtime.kinetics_library_json as (request: string) => string,
       catalyst_data: runtime.catalyst_data_json as (request: string) => string,

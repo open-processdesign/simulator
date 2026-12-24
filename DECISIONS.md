@@ -876,3 +876,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - A port of the boundary is a port of a unit inside. Streams that cross it give the ports; the file also keeps those that stay open without a stream, with their names.
 - Not chosen: blocks solved on their own with a stream between levels. They would need a second convergence loop and other results for the same process.
 - The report still draws the whole flowsheet on one sheet.
+
+**D250 · 2026-12-24 · A saved block is a small flowsheet file (T276).** It holds one subflowsheet, its units and streams, and the components they name. — accepted
+- No second format: the file passes the same schema, opens as a process, and any process can be read as a block.
+- Components are matched by CAS number, else by id and name; missing ones are added. Binary parameters are not brought in, because they belong to the property method of the process.
+- A block put into a process is a copy. Changing the saved block later does not change processes that use it.

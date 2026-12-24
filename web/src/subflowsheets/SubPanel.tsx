@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { FolderOpen, Trash2, Ungroup } from "lucide-react";
+import { BookmarkPlus, FolderOpen, Trash2, Ungroup } from "lucide-react";
 import { SelectField, TextField } from "@/analysis/SafetyFields";
 import { Button } from "@/components/ui/button";
 import type { Flowsheet } from "@/opd/types";
@@ -7,7 +7,7 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { editSub, freePorts, portsOf, type OpenPort, type Subflowsheet } from "./model";
 
 /** Properties of a subflowsheet (T275): its name and the ports of its boundary. */
-export function SubPanel({ sub, onOpen, onDissolve, readOnly }: { sub: Subflowsheet; onOpen: () => void; onDissolve: () => void; readOnly: boolean }) {
+export function SubPanel({ sub, onOpen, onDissolve, onKeep, kept, readOnly }: { sub: Subflowsheet; onOpen: () => void; onDissolve: () => void; onKeep: () => void; /** Whether saving it as a block worked. */ kept?: boolean; readOnly: boolean }) {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
   const save = (next: Flowsheet) => dispatch({ type: "set_subflowsheets", subflowsheets: next.subflowsheets });
@@ -21,7 +21,9 @@ export function SubPanel({ sub, onOpen, onDissolve, readOnly }: { sub: Subflowsh
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={onOpen}><FolderOpen aria-hidden className="size-4" />{t("sub.open")}</Button>
         <Button size="sm" variant="secondary" disabled={readOnly} onClick={onDissolve}><Ungroup aria-hidden className="size-4" />{t("sub.dissolve")}</Button>
+        <Button size="sm" variant="secondary" onClick={onKeep}><BookmarkPlus aria-hidden className="size-4" />{t("sub.keep")}</Button>
       </div>
+      {kept !== undefined && <p role="status" className={kept ? "text-xs text-ok" : "text-xs text-error"}>{t(kept ? "sub.kept" : "sub.no_room", { name: sub.name })}</p>}
       {(["in", "out"] as const).map((side) => (
         <section key={side} className="flex flex-col gap-2">
           <h3 className="text-xs font-medium text-muted">{t(`sub.${side}`)}</h3>

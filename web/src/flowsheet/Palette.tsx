@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CATEGORIES, UNITS } from "./catalog";
+import { MyBlocks } from "@/subflowsheets/MyBlocks";
 import { UnitSymbol, subtypesOf } from "./icons";
 
 export const DRAG_TYPE = "application/opd-unit";
@@ -87,6 +88,7 @@ export function Palette({ onAdd }: { onAdd: (unitType: string) => void }) {
             </details>
           );
         })}
+        {!category && <MyBlocks query={wanted} onAdd={onAdd} />}
       </div>
     </div>
   );

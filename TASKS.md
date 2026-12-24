@@ -405,7 +405,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T273 | Configurable equipment tags and collision-free renumbering. | – | done (Claude; D159) |
 | T274 | Automatic orthogonal stream routing around equipment and labels. | T142 | done |
 | T275 | Nested subflowsheets with explicit boundary ports. | – | done |
-| T276 | Reusable modular process blocks. | T275 | todo |
+| T276 | Reusable modular process blocks. | T275 | done |
 | T277 | Drawing layers with visibility and locking. | T271 | done |
 | T278 | Drawing notes, callouts and dimensions. | – | done |
 | T279 | Three-dimensional equipment illustrations. | T168 | done as T168 |
@@ -472,6 +472,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T321 | Digital twin pilot with read-only plant data mapping and timestamp handling. | – | done, pilot (Claude; D241). Reads files only; a live link to a plant historian would be a new task. |
 | T322 | **Ship to the site.** A skill with a checked script that takes finished work from a branch to the published site. | – | done (Claude) |
 | T323 | Data library: screen for the data modules with sources (kinetics, catalysts, fouling, steels, purchase costs, emission factors, tray dimensions, gas diffusion). | T297–T312 | done |
+| T324 | Screens for the single equations: film mass transfer coefficients, sieve tray equations, and electrolyte NRTL beside Pitzer. | T323 | done |
 
 ## Closed without implementation
 

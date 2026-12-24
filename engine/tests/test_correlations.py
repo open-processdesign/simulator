@@ -35,8 +35,9 @@ def test_vapour_pressure_is_one_atmosphere_at_the_boiling_point(cas):
 
 def test_estimated_vapour_pressure_passes_through_boiling_and_critical_point():
     from opd_engine.data.correlation_methods import AMBROSE_WALTON_OMEGA
+    from opd_engine.data.property_fits import VAPOR_PRESSURES
 
-    for cas in list(AMBROSE_WALTON_OMEGA)[::40]:
+    for cas in [c for c in AMBROSE_WALTON_OMEGA if c not in VAPOR_PRESSURES][::40]:  # measured ones: test_property_fits.py
         constants, props = pure(cas)
         p = props.VaporPressures[0]
         assert p.method == "AMBROSE_WALTON_TB"
@@ -46,8 +47,9 @@ def test_estimated_vapour_pressure_passes_through_boiling_and_critical_point():
 
 def test_joined_equations_rise_up_to_the_critical_point():
     from opd_engine.data.correlation_methods import DIPPR101
+    from opd_engine.data.property_fits import VAPOR_PRESSURES
 
-    for cas in list(DIPPR101)[::10]:
+    for cas in [c for c in DIPPR101 if c not in VAPOR_PRESSURES][::10]:
         constants, props = pure(cas)
         p, Tc = props.VaporPressures[0], constants.Tcs[0]
         assert p.method == "DIPPR101_JOINED"

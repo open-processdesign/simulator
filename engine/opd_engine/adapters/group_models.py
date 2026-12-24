@@ -1,4 +1,4 @@
-"""UNIFAC group assignments and interactions (T181, T185).
+"""UNIFAC group assignments and interactions (T181, T185, T365).
 
 Groups: DDBST's published assignments, else the split by structure in `data/unifac_groups.py`.
 
@@ -7,7 +7,8 @@ gaps, and `thermo` computes a gap as "no interaction" without saying so. A mixtu
 therefore takes all its interactions from UNIFAC 2.0 (Hayer et al., Chem. Eng. J. 504 (2025)
 158667) or modified UNIFAC 2.0 (Hayer, Hasse & Jirasek, Ind. Eng. Chem. Res. 64 (2025) 10304),
 which complete the tables by matrix completion. The two sets are not mixed: a completed value fits
-the others of its own set.
+the others of its own set. The same goes for a mixture with an interaction that is published but
+misses measured equilibria (`data/unifac_contradicted.py`, D435).
 """
 
 from __future__ import annotations
@@ -18,7 +19,10 @@ from typing import Any
 from thermo import unifac as unifac_data
 from thermo.unifac import UNIFAC, UNIFAC_group_assignment_DDBST
 
-from ..data import unifac_groups
+from ..data import unifac_contradicted, unifac_groups
+
+#: (Dortmund, main group, main group) by name, in alphabetical order
+CONTRADICTED = {(dortmund, *pair) for dortmund, table in ((False, unifac_contradicted.UNIFAC), (True, unifac_contradicted.DORTMUND)) for pair in table}
 
 
 @lru_cache(maxsize=4096)
@@ -48,6 +52,15 @@ def gaps(assigned: list[dict[int, int]], dortmund: bool) -> list[tuple[str, str]
             if b not in published.get(a, {}) or a not in published.get(b, {})]
 
 
+def contradicted(assigned: list[dict[int, int]], dortmund: bool) -> list[tuple[str, str]]:
+    """Pairs of main groups that meet between two components and whose published interaction misses the measurements."""
+    table = subgroups(dortmund)
+    names = [{table[k].main_group for k in counts} for counts in assigned]
+    pairs = {(min(a, b), max(a, b)) for i, one in enumerate(names) for other in names[i + 1:] for a in one for b in other
+             if not ({a, b} <= one and {a, b} <= other)}
+    return sorted(p for p in pairs if (dortmund, *p) in CONTRADICTED)
+
+
 def model(assigned: list[dict[int, int]], dortmund: bool, T: float, completed: bool) -> UNIFAC:
     """The method for a mixture, with the published or the completed interactions."""
     if completed:
@@ -64,5 +77,5 @@ def binary_model(cas_i: str, cas_j: str, dortmund: bool, T: float) -> tuple[UNIF
     assigned = [groups(cas_i, dortmund), groups(cas_j, dortmund)]
     if not all(assigned):
         return None
-    completed = bool(gaps(assigned, dortmund))
+    completed = bool(gaps(assigned, dortmund) or contradicted(assigned, dortmund))
     return model(assigned, dortmund, T, completed), completed

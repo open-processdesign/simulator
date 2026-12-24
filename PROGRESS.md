@@ -1710,6 +1710,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: `web/src/analysis/newScreens.test.tsx`; all three run in Chromium with the real engine.
 - Next / blockers: a Pareto run cannot be stopped; it takes up to the given number of flowsheet runs. The other functions of `docs/engine-requests.md` have no screen yet.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T309 (first records)
+
+- Done: 14 measured diffusion coefficients of argon, nitrogen, krypton and oxygen in helium, with the deviations of Fuller and Chapman-Enskog at the reported states (D198). All values were compared with the PubMed Central copy of the NBS paper.
+- Tests: `test_diffusion_data.py` covers units, comparisons, filters, limits and JSON.
+- Next / blockers: more pairs and a liquid pair. Two rows of the table were left out because the uncertainty or the temperature is ambiguous.
+
 ## 2026-12-24 — Claude — T214, T224, T225, T226, T227 (interface)
 
 - done: five Analysis tools in a new section "Reactors": packed bed, fluidised bed, trickle bed, reactive distillation and agitator (`ReactorTools.tsx`). Catalyst life moved there from "Batch".
@@ -1735,6 +1741,24 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - limits of the screens: the steam network has no vents, flash drums or lower flow limits; the kinetic fit takes one irreversible power law and SI units; the emission factors of the engine (`factors`) have no input.
 - checked: each tool in Chromium with the real engine (flash drum example); `steamReleases.test.tsx`, `kineticData.test.ts`.
 - next: screens for chemical safety records, solid-liquid equilibrium, envelope lines, PRSV and GERG-2008.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T284
+
+- Done: the materials selection schedule joins rows entered by the user with the solved service conditions of the unit or stream, with checks, runtime function and request example (D187). It gives no material recommendation.
+- Tests: All 57 schedule and runtime module tests passed, including the JSON runtime case with a solved flowsheet.
+- Next / blockers: screen. No material data is linked yet (T306, T266).
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T306 (first records)
+
+- Done: thermal conductivity of stainless steel 304, 316 and SRM 735 by temperature, with source and specimen condition (D194). All values were compared with the NBS reports.
+- Tests: `test_material_properties.py` covers unit conversion, interpolation, limits, provenance, filters and JSON.
+- Next / blockers: expansion, strength, specific heat and corrosion records (T266) are drafted on `agent/T306-T307-materials-costs` and wait for a comparison with their sources.
+
+## 2026-12-24 — ChatGPT, reviewed by Claude — T307
+
+- Done: EPA purchase-cost correlations cover packaged Venturis, hoods, elbows and dampers, with published size limits, equipment-specific SI units, Venturi material cost ranges and caller-supplied escalation indices (D195).
+- Tests: `test_cost_correlations.py` covers cost calculations, units, escalation, range warnings, provenance, filters and JSON.
+- Next / blockers: the source leaves design pressure unspecified for these correlations. Further equipment families and installed-cost correlations remain outside this catalogue.
 
 ## 2026-12-24 — Claude — T189, T190, T194, T196 (interface)
 

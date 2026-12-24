@@ -764,6 +764,10 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 24 Dec 2026)
 
+**D198 · 2026-12-24 · Tracer diffusion in helium (T309).** Use the original NBS chromatographic measurements at the authors' reference pressure. Keep the reported confidence half-width and identify the concentration as tracer because a numerical fraction was unavailable. Compare each measured state with the gas methods already in the engine and average signed relative deviations by method.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D179 · 2026-12-24 · Trickle-bed transfer and catalyst wetting (T226).**
 - Use constant phase flows with dilute Henry-law transfer and an effective first-order surface sink. Wetting scales the liquid-solid coefficient and catalyst rate. Effectiveness scales only the catalyst rate.
 - Report local series resistance shares on the liquid concentration basis. The flowing liquid may carry reactant between axial positions.
@@ -789,6 +793,14 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — proposed (ChatGPT, 24 Dec 2026)
 
+**D194 · 2026-12-24 · Material property references (T306).** Preserve the published grade and specimen condition. Interpolate linearly between the printed temperature points and never outside them. Only values compared with the source document are distributed.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D195 · 2026-12-24 · EPA purchase cost basis (T307).** Use the printed EPA purchased FOB equipment equations with their own size variable, unit, price basis and size limits (2002 for Venturis, second quarter of 1993 for hoods, elbows and dampers). Material factors give a cost range. Different-date estimates require paired caller-supplied values of one index, and the catalogue identifies the design pressure as unspecified.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D244 · 2026-12-24 · Loops and design targets as one system (T286A, T289).** A Simultaneous solution tool in the studies group (`simultaneous.py`).
 - The unknowns are the tear streams and the adjusted inputs, not every stream. With every stream unknown, trial points held saturated vapours that were slightly wet, which gas machines refuse, and the system was slower. The unit models are the ones of the normal run.
 - On the HDA loop, one target took 3.4 s against 11.8 s nested, two targets 4.3 s against 13.1 s, with the same inputs found. Without targets the normal run is about as fast, so it stays the default solver.
@@ -796,6 +808,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - The normal run starts from the solution and must confirm it (1e-5 relative); otherwise nothing is shown. The flowsheet is not changed.
 - Linked inputs, formulas and plant totals are refused for now.
 - The unit models stay closed, so this is not the full equation-oriented solver of T286.
+
+**D187 · 2026-12-24 · Pressure basis and row identity (T284).** Schedule design pressure uses absolute Pa for direct comparison with the solved stream pressure. A node and part identify one selection, with later entries for that pair flagged as duplicates.
 
 **D191 · 2026-12-24 · Sherwood correlation applicability (T310).**
 - Evaluation warns for each exceeded bound. Comparison returns applicable correlations and reports exclusions within the chosen geometry.

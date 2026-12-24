@@ -21,7 +21,11 @@ CORRECTED: dict[str, str] = {
     name: "D660: heat capacity and heat of vaporization of liquids from their own data, not from an ideal gas"
     for name in ("0.1.0/dme-unit-200-validation.opd.json", "0.1.0/methanol-water-column-nrtl.opd.json", "0.1.0/mtbe-liquid-equilibrium.opd.json",
                  "0.1.0/steam-vaporizer-zones.opd.json", "0.1.0/toluene-cooler-shell-and-tube.opd.json",
-                 "2026-12-24/ethanol-extractive-distillation.opd.json")}
+                 "2026-12-24/ethanol-extractive-distillation.opd.json")} | {
+    name: "D740: heat capacities of hot gases from TRC, NASA or Shomate above the range of the reference equation of state"
+    for name in ("0.1.0/cumene-unit-800-validation.opd.json", "0.1.0/ethane-cracking-pfr.opd.json", "0.1.0/hda-benzene-plant-template.opd.json",
+                 "0.1.0/hda-recycle-loop.opd.json", "0.1.0/water-gas-shift-equilibrium.opd.json", "0.1.1/hda-chemcad-validation.opd.json",
+                 "0.1.2/hda-chemcad-validation.opd.json", "2026-12-24/cumene-unit-800-validation.opd.json", "2026-12-24/hda-chemcad-validation.opd.json")}
 
 #: Quantities that a correction changed while everything else stays: D662, effect of pressure on density and viscosity of streams
 #: (density of compressed liquids up to 0.7 %, viscosity of gases under pressure up to 15 %).

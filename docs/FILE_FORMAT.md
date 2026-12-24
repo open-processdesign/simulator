@@ -29,4 +29,4 @@ A file of a later version than the program is not guessed at: the web app asks t
 
 Run `python engine/scripts/keep_saved_files.py <version>` and commit the new folder. Files that did not change since an earlier release are not kept twice.
 
-If a kept result changes because the engine was wrong before, do not edit the file: add it to `CORRECTED` in the test, with the decision that explains the change.
+If a kept result changes because the engine was wrong before, do not edit the file: add it to `CORRECTED` in the test, with the decision that explains the change, then run the script again so that the new results are kept from then on.

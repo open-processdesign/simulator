@@ -38,7 +38,7 @@ Saturated volume from the correlation of the component, pressure from 10 bar on 
 
 ## Viscosity
 
-- **Gas:** Brokaw's mixing rule at low pressure. Under pressure (Jossi, Stiel and Thodos, AIChE J. 8 (1962) 59):
+- **Gas:** Brokaw's mixing rule (NASA TN D-4496, 1968) at low pressure, with the polar parameter $\delta = 1940\,\mu^2/(V_b T_b)$ of each component, zero for non-polar gases. Under pressure (Jossi, Stiel and Thodos, AIChE J. 8 (1962) 59):
 
 $$\left[(\mu-\mu^\circ)\,\xi + 1\right]^{1/4} = 1.0230 + 0.23364\rho_r + 0.58533\rho_r^2 - 0.40758\rho_r^3 + 0.093324\rho_r^4$$
 

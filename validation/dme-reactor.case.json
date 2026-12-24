@@ -17,7 +17,8 @@
       "path": "streams.S6.temperature",
       "reference": 365.65,
       "unit": "degC",
-      "tolerance": 3.0
+      "tolerance": 3.0,
+      "gap": {"en": "3.03 K hotter. The heat of reaction rests on formation enthalpies that sources give within 0.4 kJ per mole of dimethyl ether; with NASA's values (TM-4513) the outlet is 2 K colder.", "tr": "3,03 K daha sıcak. Tepkime ısısı oluşum entalpilerine dayanır; kaynaklar bunlarda dimetil eterin molü başına 0,4 kJ ayrışır. NASA değerleriyle (TM-4513) çıkış 2 K daha soğuktur."}
     }
   ]
 }

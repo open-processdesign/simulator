@@ -564,8 +564,8 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T374 | Validate density and viscosity of pure fluids and mixtures independently, including pressure effects. | T186, T188 | done (Claude, Duet): `adapters/transport.py`, `test_transport.py`; viscosity of aqueous mixtures was T1272. Then (Claude): 1,152 viscosity and 2,295 density pairs compared, terms for the pairs that mixing misses, D432 |
 | T375 | Extend and validate mixture thermal conductivity correlations. | T186 | done (Claude, Duet): the same files; liquid mixtures not compared with measurements. Then (Claude): all 7 measured liquid pairs of the archive, D432 |
 | T376 | Audit and validate surface tension mixture models. | T186 | done (Claude, Duet): water with alcohols, acids and ketones by Tamura, Kurata and Odani. Then (Claude): 318 measured pairs, D432 |
-| T377 | Expand experimental binary diffusion measurements and associated ranges under existing task. | T309 | linked (existing task; do not duplicate) |
-| T378 | Expand solvent/temperature solubility records under existing task; no unsupported extrapolation. | T311; PR #283 | linked (existing task; do not duplicate) |
+| T377 | Expand experimental binary diffusion measurements and associated ranges under existing task. | T309 | done (Claude; 100 pairs, D436) |
+| T378 | Expand solvent/temperature solubility records under existing task; no unsupported extrapolation. | T311; PR #283 | done (Claude; 427 pairs, D436) |
 
 ### Distillation and mass transfer (P1)
 

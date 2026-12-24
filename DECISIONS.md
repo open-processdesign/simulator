@@ -1044,6 +1044,12 @@ The engine answers with ids of checks and findings (`assistant.py`); the texts a
 - An interaction enters the list with at least three mixtures, two articles, a median above 8 % and a completed table that halves it. Carboxylic acids are left out: their vapour is not ideal, and that would be blamed on the liquid.
 - UNIFAC 2.0 was fitted to a data bank that probably holds many of these articles, so this shows which table describes the data, not how well it predicts new ones.
 
+**D436 (24 Dec 2026, Claude) — Measured diffusion coefficients and solubilities in the data library (T377, T378).** Both come from the NIST ThermoML archive (doi 10.18434/mds2-2422) and are shown with the article.
+
+- Diffusion: points as measured, 100 pairs of gases or liquids, at most 16 points per article. Three articles are left out because their values are off by powers of ten or lie outside what a real mixture does (neon–argon, argon–xenon, glycerol–acetone).
+- Solubility: 427 pairs of a solid and a liquid as ln x = a + b/T + c ln T, used only between the lowest and highest measured temperature. The archive does not name the crystal, so a point counts only where one component is above its melting point and the other below. Pairs whose points deviate by more than 8 % are left out; polymorphs and contradicting articles are the usual reasons.
+- The evaluated regressions of IUPAC for naphthalene stay first.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

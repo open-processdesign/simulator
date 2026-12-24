@@ -2256,6 +2256,11 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: the fit tool still fits b_ij only.
 - next: T377, T378.
 
+## 2026-12-24 · T377, T378 · Claude (property data)
+- done: measured diffusion coefficients of 100 pairs and solubilities of 86 solids in the data library (Analysis), each with its article (D436).
+- found: two articles of the archive give diffusion coefficients that are wrong by powers of ten.
+- next / blockers: T360 to T378 are finished; T1273 (boiling points without a second source) is open.
+
 ## 2026-12-24 · T365 · Claude (property data)
 - done: both UNIFAC tables compared with 1,528 measured mixtures; eleven published interactions that miss the measurements are replaced by those of UNIFAC 2.0, with a note (D435).
 - open: groups for refrigerants, dissolved gases, furan, pyrrole and anhydrides do not exist in either table.

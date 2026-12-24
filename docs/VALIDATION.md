@@ -528,6 +528,16 @@ Mean deviation of the bubble pressure per mixture, below 10 bar, without carboxy
 
 One mixture in ten is off by 20 % or more: UNIFAC is an estimate. NRTL with fitted parameters meets the same archive within 2 % (above).
 
+### Diffusion and solubility from the archive (T377, T378; `engine/tests/test_diffusion_data.py`, `engine/tests/test_solubility_data.py`)
+
+| Compared | Reference | Result |
+|---|---|---|
+| Fuller's equation, 18 sets of gas pairs | NIST ThermoML | 6 % (median) |
+| Wilke–Chang with Vignes' mean, 90 sets of liquid pairs | NIST ThermoML | factor 1.16 (median), 2.1 (90th percentile): the thermodynamic factor is missing |
+| Fitted solubilities, 427 pairs | their own measurements | 1.4 % (median), at most 8 % |
+| Benzoic acid in water, 25 and 40 °C | CRC Handbook, 3.4 and 5.5 g/kg | within 10 % |
+| Naphthalene in benzene, cyclohexane and ethanol | IUPAC-NIST Solubility Database, volume 59 | within 8 to 12 % |
+
 ## Pressure vessel (T218; `engine/tests/test_pressure_vessel.py`)
 
 | Check | Reference | Tolerance |

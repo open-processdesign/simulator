@@ -789,3 +789,31 @@ def parallel_json(request_json: str) -> str:
     from .parallel import run_parallel
 
     return json.dumps(run_parallel(json.loads(request_json)), allow_nan=False)
+
+
+def solid_liquid_json(doc_json: str, request_json: str) -> str:
+    """Solubility, freezing point or eutectic of solids in a liquid (see solid_liquid.py)."""
+    from .solid_liquid import solid_liquid
+
+    return json.dumps(solid_liquid(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def envelope_lines_json(doc_json: str, request_json: str) -> str:
+    """Quality lines and the critical locus of a mixture (see envelope_lines.py)."""
+    from .envelope_lines import envelope_lines
+
+    return json.dumps(envelope_lines(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def prsv_json(doc_json: str, request_json: str) -> str:
+    """PRSV beside PR for the components of a document (see prsv.py)."""
+    from .prsv import prsv
+
+    return json.dumps(prsv({**json.loads(doc_json), "prsv": json.loads(request_json)}), allow_nan=False)
+
+
+def gerg2008_json(request_json: str) -> str:
+    """Properties of a natural gas from GERG-2008 (see gerg2008.py)."""
+    from .gerg2008 import properties as gerg2008
+
+    return json.dumps(gerg2008(json.loads(request_json)), allow_nan=False)

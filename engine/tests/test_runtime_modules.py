@@ -40,7 +40,10 @@ _STEAM = {"headers": [{"id": "HP", "pressure": 1e6, "balance": "B"}],
           "users": [{"id": "U", "header": "HP", "duty": 2e6, "condensate_temperature": 300, "return_share": 0.75}],
           "deaerator": {"pressure": 1e6, "temperature": 300, "makeup_temperature": 300}}
 
-# name: (needs a document, request, a key that must be in the answer)
+_GAS = {"name": "Ethane and propane", "thermo": {"package": "PR"}, "units": [], "streams": [], "components": [
+    {"id": "ethane", "name": "Ethane", "cas": "74-84-0"}, {"id": "propane", "name": "Propane", "cas": "74-98-6"}]}
+
+# name: (needs a document, or the document itself, request, a key that must be in the answer)
 CASES = {
     "sankey": (True, {"mode": "mass"}, "links"),
     "exchanger_network": (True, {"approach": 10, "streams": _STREAMS}, None),
@@ -86,12 +89,19 @@ CASES = {
         {"diameter": 0.5, "power_number": 4, "laminar_constant": 125, "laminar_reynolds_max": 150}],
         "gear_efficiency": 0.9, "motor_efficiency": 0.8, "margin": 0.2, "motor_sizes": [1000, 1500, 2000]}, "motor_size"),
     "parallel": (False, {"document": _feed(), "cases": [{"inputs": [{"variable": _T, "value": 320}]}]}, "results"),
+    "solid_liquid": (True, {"type": "solubility", "components": ["water", "methanol"], "t_min": 253, "t_max": 273, "points": 5}, "columns"),
+    "envelope_lines": (_GAS, {"mole_fractions": {"ethane": 0.5, "propane": 0.5}, "qualities": [0, 0.5, 1],
+                              "critical_locus": True, "locus_points": 11}, "critical_locus"),
+    "prsv": (_GAS, {"compounds": {"ethane": {"kappa1": 0.02, "temperatures": [220]}, "propane": {"kappa1": 0.03}},
+                    "mixture": {"mole_fractions": {"ethane": 0.5, "propane": 0.5}, "temperatures": [260]}}, "mixture"),
+    "gerg2008": (False, {"temperature": 300, "pressure": 5e6, "composition": {"methane": 0.9, "ethane": 0.06, "nitrogen": 0.04}}, "z"),
 }
 
 
 def answer(name, request, doc):
     call = getattr(runtime, f"{name}_json")
-    args = [json.dumps(doc)] if CASES[name][0] else []
+    needs = CASES[name][0]
+    args = [json.dumps(needs if isinstance(needs, dict) else doc)] if needs else []
     return json.loads(call(*args, json.dumps(request)))
 
 

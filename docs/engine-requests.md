@@ -1,6 +1,6 @@
 # Requests and answers of the engine modules
 
-One example per function of `engine/opd_engine/runtime.py` that has no screen yet. `doc` is the solved document, a feed, a heater and a product with water and methanol. The first line is the request, the second one the answer. Numbers are rounded and long lists are cut here. All values are in SI units. The full list of options is at the top of each module, and the same requests run in `engine/tests/test_runtime_modules.py`.
+One example per function of `engine/opd_engine/runtime.py` that has no screen yet. `doc` is the solved document, a feed, a heater and a product with water and methanol. `envelope_lines` and `prsv` use a document with ethane and propane and the PR package, with made-up values of `kappa1`. The first line is the request, the second one the answer. Numbers are rounded and long lists are cut here. All values are in SI units. The full list of options is at the top of each module, and the same requests run in `engine/tests/test_runtime_modules.py`.
 
 `sankey_json(doc, request)`
 
@@ -119,4 +119,32 @@ One example per function of `engine/opd_engine/runtime.py` that has no screen ye
 ```json
 {"document": "<document>", "cases": [{"inputs": [{"variable": {"kind": "unit", "id": "H", "field": "temperature"}, "value": 320}]}]}
 {"ok": true, "results": [{"converged": true, "engine": "reference", "engine_version": "opd-reference 0.1 (thermo 0.6.1)", "document": "<document>", "issues": [], "ok": true}], "issues": []}
+```
+
+`solid_liquid_json(doc, request)`
+
+```json
+{"type": "solubility", "components": ["water", "methanol"], "t_min": 253, "t_max": 273, "points": 5}
+{"ok": true, "type": "solubility", "activity_model": "IDEAL", "fusion": {"water": {"tm": {"value": 273.15, "unit": "K", "source": "engine: thermo.ChemicalConstantsPackage.Tms"}, "hfus": {"value": 6010.0, "unit": "J/mol", "source": "engine: thermo.ChemicalConstantsPackage.Hfus_Tms"}, "delta_cp": {"value": 0.0, "unit": "J/(mol*K)", "source": "neglected"}}}, "solid_model": "separate pure solids", "issues": [], "columns": {"temperature": {"unit": "K", "values": [253.0, 258.0, "..."]}, "x": {"unit": "1", "values": [0.80997, 0.85608, "..."]}}}
+```
+
+`envelope_lines_json(doc, request)`
+
+```json
+{"mole_fractions": {"ethane": 0.5, "propane": 0.5}, "qualities": [0, 0.5, 1], "critical_locus": true, "locus_points": 11}
+{"ok": true, "components": ["ethane", "propane"], "lines": [{"quality": 0.0, "label": "bubble", "points": [{"temperature": 196.53, "pressure": 100000.0, "liquid": [0.5, 0.5], "vapor": [0.91256, 0.087444], "residual": 2.2204e-15}, "... 43 more"], "stop": {"reason": "near_critical", "at": {"temperature": 343.6, "pressure": 4951700.0, "liquid": [0.5, 0.5], "vapor": [0.50041, 0.49959], "residual": 2.5424e-11}}}, "... 2 more"], "critical_locus": [{"points": [{"mole_fraction": 0.0, "temperature": 369.89, "pressure": 4251200.0}, "... 10 more"], "stop": {"reason": "pure_endpoint", "at": {"mole_fraction": 1.0, "temperature": 305.32, "pressure": 4872200.0}}}], "issues": []}
+```
+
+`prsv_json(doc, request)`
+
+```json
+{"compounds": {"ethane": {"kappa1": 0.02, "temperatures": [220]}, "propane": {"kappa1": 0.03}}, "mixture": {"mole_fractions": {"ethane": 0.5, "propane": 0.5}, "temperatures": [260]}}
+{"ok": true, "compounds": {"ethane": {"kappa1": 0.02, "fit": null, "saturation": [{"temperature": 220.0, "reference_pressure": 492050.0, "reference_source": "engine", "prsv": {"pressure": 492460.0, "liquid_volume": 5.6263e-05, "vapor_volume": 0.003342, "residual": 1.707e-15, "relative_deviation": 0.00085041}, "pr": {"pressure": 491950.0, "liquid_volume": 5.6257e-05, "vapor_volume": 0.0033458, "residual": 3.6082e-16, "relative_deviation": -0.00019482}}]}, "propane": {"kappa1": 0.03, "fit": null, "saturation": []}}, "mixture": [{"temperature": 260.0, "prsv": {"bubble": {"pressure": 957530.0, "residual": 6.4263e-10}, "dew": {"pressure": 540600.0, "residual": 4.9715e-09}}, "pr": {"bubble": {"pressure": 954550.0, "residual": 7.197e-10}, "dew": {"pressure": 539150.0, "residual": 4.5225e-09}}}], "issues": []}
+```
+
+`gerg2008_json(request)`
+
+```json
+{"temperature": 300, "pressure": 5000000.0, "composition": {"methane": 0.9, "ethane": 0.06, "nitrogen": 0.04}}
+{"ok": true, "issues": [], "phase": "vapor_like", "two_phase_calculated": false, "mixture_phase_stability_checked": false, "pressure": 5000000.0, "z": 0.91157, "molar_density": 2199.0, "molar_mass": 0.017363, "helmholtz_energy": 6246.6, "gibbs_energy": 8520.3, "internal_energy": -3068.9, "enthalpy": -795.17, "entropy": -31.052, "cv": 29.138, "cp": 42.569, "speed_of_sound": 418.83, "joule_thomson": 4.1684e-06, "dp_drho": 2084.8, "d2p_drho2": -0.14277, "dp_dt": 21245.0, "isentropic_exponent": 1.3395}
 ```

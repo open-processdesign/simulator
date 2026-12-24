@@ -35,7 +35,11 @@ def filtered() -> str:
 
 SOLVED = {"filter_cycle": (filtered, {"unit": "U"}), "double_pipe": (cooler, {"unit": "E-101"}), "phase_change": (cooler, {"stream": "S1"}), "reboiler": (cooler, {"stream": "S1"}), "pressure_network": (cooler, {"stream": "S1"})}  # tool: (document, choice) for the form that takes the flowsheet
 
-SEVERAL_SERVICES = {"polymer_solution", "polymerization", "pipe_transient", "phase_change", "reboiler", "filter_cycle"}  # their figures depend on a choice; the form opens with one of them
+#: The process of the tools that need components; the web test calls them a and b.
+PROCESS = json.dumps({"components": [{"id": "a", "name": "Benzene", "cas": "71-43-2"}, {"id": "b", "name": "Toluene", "cas": "108-88-3"}], "thermo": {"package": "IDEAL"}})
+WITH_PROCESS = {"batch_rectifier", "batch_cycle"}
+
+SEVERAL_SERVICES = {"batch_rectifier", "equipment_price", "operating_cost", "polymer_solution", "polymerization", "pipe_transient", "phase_change", "reboiler", "filter_cycle"}  # their figures depend on a choice; the form opens with one of them
 
 
 def test_every_calculator_has_a_form():
@@ -44,7 +48,7 @@ def test_every_calculator_has_a_form():
 
 @pytest.mark.parametrize(("entry", "request_"), [(e, r) for e in CONTRACT for r in e["requests"]], ids=lambda v: v.get("tool", "form"))
 def test_the_form_as_it_opens_gives_an_answer(entry, request_):
-    document, source = "null", {}
+    document, source = PROCESS if entry["tool"] in WITH_PROCESS else "null", {}
     if entry["from"] and request_ == entry["requests"][0]:
         build, source = SOLVED[entry["tool"]]
         document = build()

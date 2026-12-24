@@ -390,7 +390,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T263 | Chemical compatibility matrix with reviewed evidence. | – | done (engine 2026-12-23; screen, Claude, 2026-12-24) |
 | T264 | HAZOP worksheet with review and action tracking. | – | done (engine and app; 2026-12-23) |
 | T265 | Configurable risk matrix linked to worksheet entries. | T264 | done (engine and app; 2026-12-23) |
-| T266 | Materials compatibility and corrosion data with service conditions. | T306 | todo (ChatGPT) |
+1review (ChatGPT #282) |
 | T267 | Design limits and alarm management with units. | – | done (engine and app; 2026-12-23) |
 | T268 | Waste stream characterisation and reporting. | – | done (engine 2026-12-23; screen, Claude, 2026-12-24) |
 | T269 | Emissions inventory by stream and utility. | T257 | done (engine 2026-12-23; screen, Claude, 2026-12-24) |

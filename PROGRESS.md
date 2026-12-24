@@ -1933,3 +1933,5 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Next / blockers: Endpoint limits are illustrative only. No certified surge line or trip settings.
 
 ## 2026-12-24 · T266 · ChatGPT · Condition-specific corrosion data
+- Added corrosion_json with 21 general corrosion class records for three alloys in aerated aqueous sulfuric acid. Six tests passed.
+- Next / blockers: No approval, local attack, mixtures or extrapolation. Confirm service conditions against the original source.

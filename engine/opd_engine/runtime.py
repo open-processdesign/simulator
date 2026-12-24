@@ -961,3 +961,8 @@ def compressor_catalog_json() -> str:
     from .compressor_map import compressor_catalog
 
     return json.dumps(compressor_catalog(), allow_nan=False)
+
+def corrosion_json(request_json: str) -> str:
+    from .corrosion import corrosion
+
+    return json.dumps(corrosion(**json.loads(request_json)), allow_nan=False)

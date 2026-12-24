@@ -901,3 +901,5 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 **T300 · 2026-12-24** Keep the measured domain of each supplied curve and omit undefined shutoff efficiency.
 
 **T301 · 2026-12-24** Expose the source speed interval and keep the map solver extrapolation guard.
+
+**T266 · 2026-12-24** Use exact service matching. A missing record is unknown and never compatibility.

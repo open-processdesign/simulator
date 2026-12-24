@@ -996,3 +996,10 @@ A new flowsheet unit is a description in `engine/opd_engine/unit_models` (ports,
 A flowsheet with a unit that sorts, makes, grinds or dries particles carries its solids along with the fluid, unit by unit, because these units need the solved fluid. Other flowsheets, and the DWSIM adapter, keep the linear routing of T159B2. In a recycle the fluid converges first; then the solids of every size class are repeated until they stop changing, up to 1000 passes.
 
 A size distribution is a list of class limits with the mass finer than each. Units take a class at the geometric mean of its limits, the finest at half its limit. Classes are never merged, so the mass of each is conserved. A moist solid is a dry solid and the liquid of its stream. Crystals are a new solid named after the solute; the component balance counts the solute as consumed.
+
+## D560 — Component tables and cyclic beds (Claude, Duet; T450 to T455)
+
+- A unit described as data can now ask for one number per component (`by_component` in the engine, `perComponent` on the screen); the values are in the options as `{component: SI number}`. A component without a value is an error unless the description has a usual value.
+- Staged membranes are not a unit of their own. The flowsheet already solves recycles, so a stage is one membrane unit and the example shows the plant. A cascade unit would hide compressors and their power.
+- Adsorption beds are solved as a cyclic steady state: the adsorption step is integrated, regeneration is an equilibrium with a heat balance. A full simulation of every step would need tens of cycles inside each pass of a recycle, too slow in the browser.
+- The calculators of `calc/` can be used in cases of the Validation Center by their name.

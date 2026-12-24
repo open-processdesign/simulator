@@ -699,3 +699,32 @@ Data: DOE/NETL-2002/1169, *Process Equipment Cost Estimation*, appendix B (1998,
 **Left out because the source is not clear:** installed costs printed below any plausible value (horizontal vessel of 3,000 and 5,000 gal at 15 psig, furnace of 2 MMBtu/h); the inline pump, printed with the numbers of the rotary pump; fan and blower, whose capacity is labelled in gal/min. The spiral plate exchanger falls in price between 700 and 800 ft² as printed.
 
 **Limits.** Pressure factors exist for vessels and tray columns from 15 to 150 psig only; Turton's equations in "Equipment cost" cover higher pressure. Material factors are single numbers without a stated range of size. No present cost index is distributed. Cyclones, precipitators, thickeners, screens, centrifuges, crystallisers, tunnel dryers and fluidised beds still have no price on the flowsheet, and the estimate says so.
+
+## Membranes and adsorption (T450 to T455)
+
+Tests: `engine/tests/test_membranes.py`, `engine/tests/test_adsorption.py`; six cases in the Validation Center.
+
+| Check | Reference | Result |
+|---|---|---|
+| Three gases, mixed cell: six mole fractions, 354 m² | Geankoplis, example 13.5-1 | within 0.0001 and 0.01 % |
+| Oxygen from air, mixed and cross flow | Geankoplis, examples 13.4-2 and 13.6-1 (hand integration) | y within 0.001, area within 0.4 % |
+| Leanest reject of a mixed cell | Geankoplis, example 13.4-3, 0.1932 and 0.28 | within 0.001 |
+| Two-stage CO₂ plant with a recycle | Alabid and Dinca (2023), calculated with CHEMCAD | captured CO₂ 0.05 %, CO₂ to the stack 1.3 %, nitrogen 0.1 %; the small nitrogen flow in the product 11 % and the recycle 7 % off |
+| Pressure drop in hollow fibres | marching solution written in the test | 2 % (viscosity of nitrogen from NIST) |
+| Osmotic pressure of 0.1 mol/kg NaCl | Geankoplis, example 13.9-1, 4.88 atm (van 't Hoff) | within 0.01 atm |
+| Water flux and rejection | Geankoplis, example 13.10-1 | 0.3 %; 0.001 |
+| Brackish water plant, measured: recovery 70.1 %, rejection 95.5 % | Al-Obaidi et al. (2018) | 71.2 % and 95.2 % |
+| Area for a salt that cannot pass | integral of dV/(ΔP − π) | 1e-4 |
+| Methane with nitrogen on activated carbon, measured, 8 points | Gasem and Robinson (2001), DOE | total 2 to 7 % low; larger component within 14 % |
+| Methane with CO₂, 8 points | the same | total within 3 %; larger component within 9 % |
+| Ideal adsorbed solution, 25 random mixtures | numerical integrals of the pure isotherms | 1e-5 |
+| Breakthrough of a trace component | the second-order solution of `separation.py` | 2 % |
+| Two fronts, plateau above the feed | balances over a front | 1 % |
+
+Limits and what is not checked:
+
+- The two-stage paper does not state the flow pattern, the permeate pressure and the permeance of oxygen. Counter-current flow at 1.013 bar was taken because it is the usual module; the other patterns capture 12 to 47 % less CO₂.
+- Permeances do not depend on pressure, temperature or the other gases. There is no sweep gas.
+- Reverse osmosis: one osmotic coefficient for all solutes, volumes of pure water, no scaling and no correlation for the film coefficient. The film coefficient of the measured plant was read as the middle of the paper's figures.
+- The minor component of a mixture is predicted worse than the total: nitrogen beside methane is up to 12 % off, CO₂ beside much methane up to 32 %. The extended Langmuir equation is worse for methane beside CO₂ (20 % on average against 6 %).
+- **Adsorption beds are the best case:** the bed is at the feed temperature while it adsorbs, and regeneration reaches equilibrium. No published cycle with every input was found, so the unit is checked by balances, by hand calculations of the heat and by its limits only.

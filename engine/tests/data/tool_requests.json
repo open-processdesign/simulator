@@ -442,6 +442,54 @@
   "columns": []
  },
  {
+  "tool": "adsorption_mixture",
+  "from": null,
+  "requests": [
+   {
+    "rule": "iast",
+    "temperature": 318.15,
+    "pressure": 700000,
+    "components": [
+     {
+      "name": "CH4",
+      "fraction": 0.4,
+      "capacity": 6.0162,
+      "affinity": 7.015937777491796e-7,
+      "sips_exponent": 0.87,
+      "rate": 0.1
+     },
+     {
+      "name": "N2",
+      "fraction": 0.6,
+      "capacity": 5.0946,
+      "affinity": 2.865570432011065e-7,
+      "sips_exponent": 0.87,
+      "rate": 0.1
+     }
+    ],
+    "with_bed": true,
+    "molar_flow": 10,
+    "adsorbent_mass": 1000,
+    "bulk_density": 450,
+    "bed_voidage": 0.4,
+    "breakthrough": 0.05
+   }
+  ],
+  "values": [
+   "total_loading"
+  ],
+  "sides": [],
+  "columns": [
+   "time",
+   "outlet_1",
+   "outlet_2",
+   "outlet_3",
+   "outlet_4",
+   "outlet_5",
+   "outlet_6"
+  ]
+ },
+ {
   "tool": "network_fit",
   "from": null,
   "requests": [

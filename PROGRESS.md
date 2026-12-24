@@ -2074,3 +2074,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits of earlier topics, also in `docs/VALIDATION.md`: no published gas or two-phase network with complete data (T457); IEC 60534 example 3 differs by 3 % because its pipe diameter differs from ours; polymerization has no gel effect, so conversions above 20 % in bulk come out too low (T412).
 - open: prices of cyclones, precipitators, thickeners, screens, centrifuges, crystallisers, tunnel dryers and fluidised beds.
 - next: batch, T396 to T406.
+
+## 2026-12-24 · T450 to T455, T667 to T672 · Claude (Duet, second thread)
+- done: gas membrane, reverse osmosis and adsorption beds on the flowsheet; calculator "Adsorption of a mixture"; example of a two-stage CO₂ plant; units described as data can ask for one number per component.
+- checked: Geankoplis (gas membranes and reverse osmosis), a CHEMCAD plant from a paper, a measured brackish-water plant, 16 measured gas mixtures on activated carbon. Six new cases in the Validation Center.
+- open: no published adsorption cycle with every input; regeneration is taken as complete. Prices of membranes and adsorbents are not in the cost data.
+- next: T529 to T533 and T536 (independent validation), then the solids and economics test tasks.

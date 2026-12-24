@@ -99,9 +99,11 @@ def manifold(ends=(1.5e5, 1.2e5), feeds=1, package="PR", state=None, **specs):
                     [f"out{k}" for k in range(1, len(ends) + 1)], package)
 
 
+from test_adsorption import EXAMPLES as ADSORPTION_EXAMPLES  # noqa: E402
+from test_membranes import EXAMPLES as MEMBRANE_EXAMPLES  # noqa: E402
 from test_solids_units import EXAMPLES as SOLIDS_EXAMPLES  # noqa: E402
 
-EXAMPLES = {**SOLIDS_EXAMPLES, "rated_pump": rated_pump, "rated_compressor": rated_compressor, "rated_valve": rated_valve, "line_manifold": manifold, "fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
+EXAMPLES = {**SOLIDS_EXAMPLES, **MEMBRANE_EXAMPLES, **ADSORPTION_EXAMPLES, "rated_pump": rated_pump, "rated_compressor": rated_compressor, "rated_valve": rated_valve, "line_manifold": manifold, "fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
             "trickle_bed_reactor": trickle, "gas_liquid_reactor": gas_liquid}
 
 
@@ -120,7 +122,7 @@ def test_web_and_engine_describe_the_same_units():
         web = WEB[kind]
         assert web["inlets"] == sorted(model.inlets) and web["outlets"] == sorted(model.outlets), kind
         assert web["specs"] == {name: s.unit for name, s in sorted(model.specs.items())}, kind
-        assert web["options"] == {k: list(v) for k, v in model.options.items()} and web["components"] == list(model.components) and web["tables"] == list(model.tables), kind
+        assert web["options"] == {k: list(v) for k, v in model.options.items()} and web["components"] == list(model.components) and web["tables"] == list(model.tables) and web["by_component"] == list(model.by_component), kind
 
 
 @pytest.mark.parametrize("kind", sorted(MODELS))

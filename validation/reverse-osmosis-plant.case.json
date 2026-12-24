@@ -1,0 +1,237 @@
+{
+  "id": "reverse-osmosis-plant",
+  "order": 164,
+  "group": "units",
+  "title": {
+    "en": "Brackish water by reverse osmosis: a measured plant",
+    "tr": "Ters ozmozla acı su: ölçülmüş tesis"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "M. A. Al-Obaidi et al., Performance analysis of a medium-sized industrial reverse osmosis brackish water desalination plant, Desalination 443 (2018) 272, tables 3 and 4, pass 1",
+    "url": "https://core.ac.uk/download/159106607.pdf"
+  },
+  "note": {
+    "en": "Vessels 4:2 with six elements of 37.2 m². Permeabilities, friction and osmotic pressure are those of the paper; the film coefficient, 1.15·10⁻⁴ m/s, is the middle of its figures. Measured: recovery 70.0 to 70.2 %, rejection 95.4 to 95.7 %.",
+    "tr": "Kaplar 4:2, her birinde 37,2 m²'lik altı eleman. Geçirgenlikler, sürtünme ve osmotik basınç makaleden; film katsayısı (1,15·10⁻⁴ m/s) grafiklerinin ortasıdır. Ölçülen: geri kazanım %70,0–70,2, tuz tutma %95,4–95,7."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Brackish water plant, first pass",
+    "components": [
+      {
+        "id": "w",
+        "name": "Water",
+        "cas": "7732-18-5"
+      },
+      {
+        "id": "s",
+        "name": "Sodium chloride",
+        "cas": "7647-14-5"
+      }
+    ],
+    "thermo": {
+      "package": "IDEAL"
+    },
+    "units": [
+      {
+        "id": "FEED",
+        "type": "feed"
+      },
+      {
+        "id": "RO-1",
+        "type": "reverse_osmosis",
+        "specs": {
+          "membrane_area": {
+            "value": 892.8000000000001,
+            "unit": "m2"
+          },
+          "water_permeability": {
+            "value": 9.494497902788059e-12,
+            "unit": "m/s/Pa"
+          },
+          "pressure_drop": {
+            "value": 38000.0,
+            "unit": "Pa"
+          },
+          "film_velocity": {
+            "value": 0.000115,
+            "unit": "m/s"
+          },
+          "osmotic_coefficient": {
+            "value": 0.9548,
+            "unit": "1"
+          }
+        },
+        "options": {
+          "solvent": "w",
+          "solute_permeability": {
+            "s": 1.61277e-07
+          },
+          "ions": {
+            "s": 2
+          }
+        }
+      },
+      {
+        "id": "RO-2",
+        "type": "reverse_osmosis",
+        "specs": {
+          "membrane_area": {
+            "value": 446.4,
+            "unit": "m2"
+          },
+          "water_permeability": {
+            "value": 9.494497902788059e-12,
+            "unit": "m/s/Pa"
+          },
+          "pressure_drop": {
+            "value": 33900.0,
+            "unit": "Pa"
+          },
+          "film_velocity": {
+            "value": 0.000115,
+            "unit": "m/s"
+          },
+          "osmotic_coefficient": {
+            "value": 0.9548,
+            "unit": "1"
+          }
+        },
+        "options": {
+          "solvent": "w",
+          "solute_permeability": {
+            "s": 1.61277e-07
+          },
+          "ions": {
+            "s": 2
+          }
+        }
+      },
+      {
+        "id": "M",
+        "type": "mixer"
+      },
+      {
+        "id": "PERM",
+        "type": "product"
+      },
+      {
+        "id": "CONC",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "S1",
+        "from": {
+          "unit": "FEED",
+          "port": "out"
+        },
+        "to": {
+          "unit": "RO-1",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 934216.5000000001,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 645.8546396585141,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "w": 0.9996918411369745,
+            "s": 0.0003081588630254798
+          },
+          "temperature": {
+            "value": 298.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "S2",
+        "from": {
+          "unit": "RO-1",
+          "port": "permeate"
+        },
+        "to": {
+          "unit": "M",
+          "port": "in1"
+        }
+      },
+      {
+        "id": "S3",
+        "from": {
+          "unit": "RO-1",
+          "port": "concentrate"
+        },
+        "to": {
+          "unit": "RO-2",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S4",
+        "from": {
+          "unit": "RO-2",
+          "port": "permeate"
+        },
+        "to": {
+          "unit": "M",
+          "port": "in2"
+        }
+      },
+      {
+        "id": "S5",
+        "from": {
+          "unit": "RO-2",
+          "port": "concentrate"
+        },
+        "to": {
+          "unit": "CONC",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S6",
+        "from": {
+          "unit": "M",
+          "port": "out"
+        },
+        "to": {
+          "unit": "PERM",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Water recovery",
+        "tr": "Su geri kazanımı"
+      },
+      "path": "streams.S6.molar_flow",
+      "per": "streams.S1.molar_flow",
+      "reference": 0.7008,
+      "unit": "1",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "Salt passage: permeate over feed",
+        "tr": "Tuz geçişi: süzüntü / besleme"
+      },
+      "path": "streams.S6.mole_fractions.s",
+      "per": "streams.S1.mole_fractions.s",
+      "reference": 0.04534,
+      "unit": "1",
+      "tolerance": 0.005
+    }
+  ]
+}

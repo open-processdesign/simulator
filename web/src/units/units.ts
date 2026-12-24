@@ -14,7 +14,7 @@ export type Kind =
   | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "specific_heat" | "viscosity" | "amount" | "energy" | "percent"
   | "money" | "energy_price" | "emission" | "molar_volume" | "permeance" | "loading" | "rate_constant"
   | "particle_size" | "growth_rate" | "settling_velocity" | "cake_resistance" | "medium_resistance" | "mass_flux" | "nuclei_rate" | "molar_density" | "surface_tension" | "heat_flux" | "specific_energy"
-  | "rate_factor" | "diffusivity" | "reaction_rate" | "henry_volume" | "specific_area";
+  | "rate_factor" | "diffusivity" | "reaction_rate" | "henry_volume" | "specific_area" | "membrane_flux" | "water_permeability" | "affinity" | "volume_energy" | "heat_capacity";
 
 type Conversion = { unit: string; toDisplay: (si: number) => number; fromDisplay: (v: number) => number; digits: number };
 
@@ -85,6 +85,11 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   reaction_rate: { SI: id("mol/(m³·s)", 4), METRIC: scale("kmol/(m³·h)", 3.6, 4), ENGLISH: scale("lbmol/(ft³·h)", 3600 / (LBMOL * FT3), 5) },
   henry_volume: { SI: id("Pa·m³/mol", 1), METRIC: scale("bar·m³/kmol", 1e-2, 3), ENGLISH: scale("psi·ft³/lbmol", (LBMOL * FT3) / PSI, 1) },
   specific_area: { SI: id("m²/m³", 1), METRIC: id("m²/m³", 1), ENGLISH: scale("ft²/ft³", 0.3048, 1) },
+  membrane_flux: { SI: scale("L/(m²·h)", 3.6e6, 3), METRIC: scale("L/(m²·h)", 3.6e6, 3), ENGLISH: scale("gal/(ft²·d)", 2.12061e6, 3) },
+  water_permeability: { SI: scale("L/(m²·h·bar)", 3.6e11, 3), METRIC: scale("L/(m²·h·bar)", 3.6e11, 3), ENGLISH: scale("gal/(ft²·d·psi)", 2.12061e6 * PSI, 4) },
+  affinity: { SI: scale("1/bar", 1e5, 5), METRIC: scale("1/bar", 1e5, 5), ENGLISH: scale("1/psi", PSI, 6) },
+  volume_energy: { SI: scale("kWh/m³", 1 / 3.6e6, 3), METRIC: scale("kWh/m³", 1 / 3.6e6, 3), ENGLISH: scale("kWh/1000 gal", 3.785411784 / 3.6e6, 3) },
+  heat_capacity: { SI: id("J/K", 0), METRIC: scale("kJ/K", 1e-3, 1), ENGLISH: scale("Btu/°F", 1 / 1899.1005, 1) },
   heat_flux: { SI: id("W/m²", 0), METRIC: scale("kW/m²", 1e-3, 2), ENGLISH: scale("Btu/(h·ft²)", BTU_H / 10.76391042, 0) },
   specific_energy: { SI: id("J/kg", 0), METRIC: scale("kJ/kg", 1e-3, 1), ENGLISH: scale("Btu/lb", 1 / 2326, 1) },
   rate_constant: { SI: id("1/s", 5), METRIC: id("1/s", 5), ENGLISH: id("1/s", 5) },

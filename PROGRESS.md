@@ -2273,6 +2273,7 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found and fixed: heat capacities of hot gases (D740), viscosity of gas mixtures (D741), critical point of an envelope (D742), a bubble point that failed at random on some processors (T1321).
 - results that change: flowsheets above about 500 K (duties by up to 2.5 % in the kept files), viscosities of gas mixtures by up to 12 %.
 - tests changed: the comparisons of the DME reactor outlet and the HDA reactor duty with CHEMCAD are now known gaps in their case files; the tests beside them compare with NASA's data.
+- kept files: the corrected plants have new records in `saved_files/2026-12-24-2`, also for the comparison of the browser with Python; `keep_saved_files.py` makes them for files in `CORRECTED`.
 - not done: T716 has no packing table (D404, T299); conductivity of liquid mixtures and surface tension of hydrocarbon mixtures have no open measurements.
 - open: T1323.
 - next / blockers: none.

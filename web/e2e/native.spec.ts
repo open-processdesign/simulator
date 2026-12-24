@@ -12,8 +12,9 @@ type State = Record<string, Quantity | Record<string, number>>;
 type Results = { streams: Record<string, State>; units: Record<string, State> };
 type Kept = Results & { file: { thermo: object; name: string }; binary_parameters: object[] };
 
-const FOLDER = fileURLToPath(new URL("../../engine/tests/saved_files/0.1.0/", import.meta.url));
-const NAMES = ["flash-drum", "hda-recycle-loop", "water-gas-shift-equilibrium", "benzene-toluene-column"];
+const FOLDER = fileURLToPath(new URL("../../engine/tests/saved_files/", import.meta.url));
+// The two hot plants from the later folder: a correction of the engine changed their first results (D740).
+const NAMES = ["0.1.0/flash-drum", "2026-12-24-2/hda-recycle-loop", "2026-12-24-2/water-gas-shift-equilibrium", "0.1.0/benzene-toluene-column"];
 /** Noise around zero is not a different result; as in test_saved_files.py. */
 const FLOOR: Record<string, number> = { W: 1, Pa: 1, K: 1, "mol/s": 1e-6 };
 
@@ -63,7 +64,7 @@ function differences(now: Results, then: Results) {
 }
 
 test("gives the numbers of the engine under Python", async ({ page }) => {
-  expect(readdirSync(FOLDER)).toEqual(expect.arrayContaining(NAMES.map((name) => `${name}.opd.json`)));
+  expect(readdirSync(FOLDER, { recursive: true }).map((name) => String(name).replace(/\\/g, "/"))).toEqual(expect.arrayContaining(NAMES.map((name) => `${name}.opd.json`)));
   const errors = watchErrors(page);
   await listen(page);
   await page.goto("./");

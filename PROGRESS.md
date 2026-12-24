@@ -1963,6 +1963,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked while reviewing: coefficients of Lee–Kesler–Plöcker against the teqp source, the Hayden–O'Connell equations by hand, the brine and solids balances.
 - next: T1017 (browser tests), then T1019, T1020, then the distillation, thermodynamics and solver ranges, coursework subjects first.
 
+## 2026-12-24 · T418 · Claude (Duet)
+- done: double-pipe exchanger, sizing and rating: Analysis tool and geometry type of the flowsheet's exchanger (D500, D501).
+- checked: engine and web tests; the form's own requests answered by the real calculator. Not opened in a browser before the merge.
+- limits: no fins, no phase change, one tube per pipe. The loss per hairpin is an assumption.
+- status rows of T418 and later are updated in `TASKS.md` once #284 has brought them to `main`.
+- next: T422 (plate geometry in the flowsheet), T423.
+
 ## 2026-12-24 · T1040 · Claude · Skills for calculations
 - Done: skills `add-calculation` (`check.py`), `validate-calculation` (`mutate.py`) and `stress-flowsheet` (`stress.py`), linked from AGENTS.md §5. Tried on the modules of `main`, on the 15 examples and on the new modules of the open PRs #274–#283.
 - Found, not fixed: T1041 (order of units in the HDA template) and T1042 (missing text). In the new modules of #274–#283, `packing_data`, `hydrate`, `solubility_data` and `corrosion` have no screen and no request example; `methane_hydrate_json` and `solubility_data_json` do not answer with `ok` and `issues`; the packing table cites an upload page.

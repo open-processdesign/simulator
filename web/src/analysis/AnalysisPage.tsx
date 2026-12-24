@@ -67,9 +67,10 @@ import { Compatibility, HazardClasses, SafetySheets } from "./ChemicalSafety";
 import { MaterialSchedule } from "./MaterialSchedule";
 import { SankeyTool } from "./SankeyTool";
 import { TagTool } from "./TagTool";
+import { MODELS } from "./models";
 
 /** Calculations beside the flowsheet (T141 and later): a list of tools, inputs, then the result. */
-export const GROUPS = [
+const OWN = [
   { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, quality_lines: QualityLines, residue: ResidueCurves, liquid: LiquidLiquid, solid_liquid: SolidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, gerg: NaturalGas, prsv: PrsvTool, assay: AssayTool, diffusion: DiffusionTool, film: FilmCoefficients } },
   { key: "equipment", tools: { mccabe: McCabeThiele, hydraulics: ColumnHydraulics, tray_equations: TrayEquations, rate_column: RateColumn, evaporator: EvaporatorTool, air_cooler: AirCooler, fired_heater: FiredHeater, membrane: Membrane, adsorber: Adsorber, relief: ReliefValve, tank: StorageTank, pipeline: PipeLine, pump: PumpCurve, network: PipeNetwork, economic_pipe: EconomicDiameter, plate: PlateExchanger, cooling_tower: CoolingTower, vessel: PressureVessel, shell_tube: ShellTube, vacuum: VacuumTool, tags: TagTool, material_schedule: MaterialSchedule, compressor_map: CompressorMap } },
   { key: "solids", tools: { crystallizer: Crystallizer, filter: Filter, dryer: Dryer, cyclone: Cyclone } },
@@ -82,6 +83,8 @@ export const GROUPS = [
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, data_library: DataLibrary, validation: ValidationCenter, reconcile: Reconcile, plant_data: PlantData } },
   { key: "learn", tools: { lessons: Lessons, class_check: ClassCheck } },
 ] as const;
+/** The tools above and the calculators drawn from their definitions (D500). */
+export const GROUPS = OWN.map(({ key, tools }) => ({ key, tools: { ...tools, ...MODELS[key] } as Record<string, () => React.JSX.Element> }));
 const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROUPS.map((g) => g.tools));
 
 export function AnalysisPage() {

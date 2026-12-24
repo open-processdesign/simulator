@@ -1,0 +1,84 @@
+{
+  "id": "water-ethanol-hexane-vlle",
+  "order": 182,
+  "group": "vle",
+  "title": {"en": "Water, ethanol and n-hexane with two liquids, 101.3 kPa", "tr": "Su, etanol ve n-hekzan, iki sıvı fazla, 101,3 kPa"},
+  "source": {"kind": "experiment", "text": "Gomis, Font, Pedraza, Saquete, Fluid Phase Equilib. 259 (2007) 66–70", "url": "https://doi.org/10.1016/j.fluid.2007.04.011", "data": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2007.04.011.html"},
+  "note": {"en": "Boiling temperature and vapour of two liquids in equilibrium; each point is an equal mixture of the two measured liquids. The measured liquids are not compared here.", "tr": "Denge hâlindeki iki sıvının kaynama sıcaklığı ve buharı; her nokta ölçülen iki sıvının eşit karışımıdır. Ölçülen sıvı bileşimleri burada karşılaştırılmadı."},
+  "kind": "bubble",
+  "components": [
+    {"id": "water", "name": "Water", "cas": "7732-18-5"},
+    {"id": "ethanol", "name": "Ethanol", "cas": "64-17-5"},
+    {"id": "hexane", "name": "n-Hexane", "cas": "110-54-3"}
+  ],
+  "models": [
+    "UNIFAC",
+    "UNIFAC_DORTMUND"
+  ],
+  "fixed": {
+    "pressure": {"value": 101.3, "unit": "kPa"}
+  },
+  "units": {"temperature": "K"},
+  "tolerances": {"temperature": 1.0, "y": 0.02},
+  "gaps": [
+    {
+      "model": "UNIFAC",
+      "quantity": "y",
+      "note": {"en": "Predicted from groups, nothing fitted. Where the water-rich liquid holds little ethanol, both UNIFAC methods give 0.02 to 0.03 too much water in the vapour.", "tr": "Gruplardan tahmin; hiçbir değer uydurulmadı. Suca zengin sıvıda az etanol varken iki UNIFAC yöntemi de buhara 0,02–0,03 fazla su veriyor."}
+    },
+    {
+      "model": "UNIFAC_DORTMUND",
+      "quantity": "y",
+      "note": {"en": "Predicted from groups, nothing fitted. Where the water-rich liquid holds little ethanol, both UNIFAC methods give 0.02 to 0.03 too much water in the vapour.", "tr": "Gruplardan tahmin; hiçbir değer uydurulmadı. Suca zengin sıvıda az etanol varken iki UNIFAC yöntemi de buhara 0,02–0,03 fazla su veriyor."}
+    },
+    {
+      "model": "UNIFAC_DORTMUND",
+      "quantity": "temperature",
+      "note": {"en": "Predicted from groups, nothing fitted; the point with the least ethanol lies 1.05 K too high.", "tr": "Gruplardan tahmin; hiçbir değer uydurulmadı. Etanolü en az olan nokta 1,05 K yüksek."}
+    }
+  ],
+  "points": [
+    {
+      "x": {"water": 0.4475, "ethanol": 0.0605, "hexane": 0.492},
+      "liquids": 2,
+      "temperature": 330.8,
+      "y": {"water": 0.139, "ethanol": 0.15}
+    },
+    {
+      "x": {"water": 0.397, "ethanol": 0.118, "hexane": 0.485},
+      "liquids": 2,
+      "temperature": 330.05,
+      "y": {"water": 0.128, "ethanol": 0.185}
+    },
+    {
+      "x": {"water": 0.34, "ethanol": 0.1935, "hexane": 0.4665},
+      "liquids": 2,
+      "temperature": 329.71,
+      "y": {"water": 0.12, "ethanol": 0.207}
+    },
+    {
+      "x": {"water": 0.267, "ethanol": 0.281, "hexane": 0.452},
+      "liquids": 2,
+      "temperature": 329.48,
+      "y": {"water": 0.112, "ethanol": 0.225}
+    },
+    {
+      "x": {"water": 0.223, "ethanol": 0.337, "hexane": 0.44},
+      "liquids": 2,
+      "temperature": 329.42,
+      "y": {"water": 0.107, "ethanol": 0.235}
+    },
+    {
+      "x": {"water": 0.1875, "ethanol": 0.3825, "hexane": 0.43},
+      "liquids": 2,
+      "temperature": 329.28,
+      "y": {"water": 0.103, "ethanol": 0.242}
+    },
+    {
+      "x": {"water": 0.1445, "ethanol": 0.453, "hexane": 0.4025},
+      "liquids": 2,
+      "temperature": 329.55,
+      "y": {"water": 0.096, "ethanol": 0.254}
+    }
+  ]
+}

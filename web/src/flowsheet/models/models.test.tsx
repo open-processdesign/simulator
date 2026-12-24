@@ -15,7 +15,7 @@ describe("units described as data (D502)", () => {
       const keys = [`units.${m.type}`, `hints.units.${m.type}.define`, ...m.groups.flatMap((g) => [`flowsheet.groups.${g.key}`, ...g.options.map((o) => `flowsheet.specs.${o}`)]),
         ...[...m.inlets, ...m.outlets].map((p) => `flowsheet.ports.${p}`), ...[...Object.keys(m.specs), ...Object.keys(m.results)].map((k) => `flowsheet.specs.${k}`),
         ...Object.keys(m.drawings).map((d) => `symbols.${m.type}.${d}`),
-        ...m.settings.flatMap((s) => ("spec" in s ? [`flowsheet.specs.${s.spec}`] : "option" in s ? [`unit_models.${s.option}`, ...s.values.map((v) => `unit_models.${s.option}_${v}`)] : "table" in s ? [`unit_models.${s.table}`, ...s.columns.map((c) => `unit_models.columns.${c.key}`)] : [`unit_models.${s.component}`]))];
+        ...m.settings.flatMap((s) => ("spec" in s ? [`flowsheet.specs.${s.spec}`] : "option" in s ? [`unit_models.${s.option}`, ...s.values.map((v) => `unit_models.${s.option}_${v}`)] : "table" in s ? [`unit_models.${s.table}`, ...s.columns.map((c) => `unit_models.columns.${c.key}`)] : "perComponent" in s ? [`unit_models.${s.perComponent}`, ...s.columns.map((c) => `unit_models.columns.${c.key}`)] : [`unit_models.${s.component}`]))];
       expect(keys.filter((k) => !i18n.exists(k, { lng: lang, fallbackLng: [] })), `${lang} ${m.type}`).toEqual([]);
     }
   });
@@ -31,7 +31,7 @@ describe("units described as data (D502)", () => {
   it("writes what the engine tests compare with their own description", async () => {
     const contract = UNIT_MODELS.map((m) => ({ type: m.type, inlets: [...m.inlets].sort(), outlets: [...m.outlets].sort(),
       specs: Object.fromEntries([...new Set([...m.groups.flatMap((g) => g.options), ...m.settings.flatMap((s) => ("spec" in s ? [s.spec] : []))])].sort().map((s) => [s, specUnit(s)])),
-      options: Object.fromEntries(m.settings.flatMap((s) => ("option" in s ? [[s.option, s.values]] : []))), components: m.settings.flatMap((s) => ("component" in s ? [s.component] : [])), tables: m.settings.flatMap((s) => ("table" in s ? [s.table] : [])) }));
+      options: Object.fromEntries(m.settings.flatMap((s) => ("option" in s ? [[s.option, s.values]] : []))), components: m.settings.flatMap((s) => ("component" in s ? [s.component] : [])), by_component: m.settings.flatMap((s) => ("perComponent" in s ? s.columns.map((c) => c.key) : [])), tables: m.settings.flatMap((s) => ("table" in s ? [s.table] : [])) }));
     await expect(`${JSON.stringify(contract, null, 1)}\n`).toMatchFileSnapshot("../../../../engine/tests/data/unit_models.json");
   });
 

@@ -16,7 +16,9 @@ energy including the mixing weights. Mixed salts are uncalibrated.
 Request: substances [{formula, molality}], temperature in K, and tau
 {salt formula: [water_to_pair, pair_to_water]}; alpha is 0.2. Every
 present cation–anion pair needs tau at the requested temperature.
-Defaults at 298.15 K only: Chen & Evans (1986), Table 1, p. 448.
+Defaults at 298.15 K only: Chen & Evans (1986), Table 1, p. 448, for
+NaCl and KCl; own fits to Hamer & Wu (1972) for 15 more uni-univalent
+electrolytes. A warning follows beyond the molality of the fit.
 Water density and permittivity enter through the Pitzer adapter's
 Debye–Hückel slope. Born transfer vanishes with water alone.
 No chemical equilibrium or solids. Ionic coefficients use infinite
@@ -32,9 +34,21 @@ from .adapters.pitzer import MW_WATER, T0, WATER, charge, debye_huckel_slope
 from .autodiff import Dual, log, sqrt as dual_sqrt
 from .electrolytes import SUBSTANCES, _HIGH, _LOW, _amounts, _formula, _issue
 
-_DEFAULT = {"NaCl": (9.0234, -4.5916), "KCl": (8.1354, -4.1341)}
+#: tau at 298.15 K and the largest molality they were fitted to. NaCl and KCl: Chen & Evans. The other salts: `calc/electrolyte_fit.py` with the
+#: osmotic and activity coefficients of Hamer & Wu (`data/hamer_wu.py`), from 0.1 mol/kg; rms error in ln gamma 0.002 to 0.06.
+_DEFAULT = {
+    "NaCl": (9.0234, -4.5916, 6.0), "KCl": (8.1354, -4.1341, 4.0),
+    "HCl": (10.2584, -5.2645, 6.0), "HBr": (10.9214, -5.5587, 6.0), "HNO3": (8.4319, -4.4550, 6.0),
+    "LiCl": (10.2208, -5.2134, 6.0), "LiBr": (10.6269, -5.4014, 6.0), "LiNO3": (9.0396, -4.7231, 6.0),
+    "NaBr": (9.3102, -4.7604, 6.0), "NaI": (9.5765, -4.9213, 6.0), "NaNO3": (7.3052, -3.6233, 6.0), "NaOH": (9.5420, -4.8380, 6.0),
+    "KF": (9.1574, -4.6444, 6.0), "KBr": (8.1136, -4.1507, 5.0), "KI": (7.7678, -4.0552, 4.0), "KNO3": (7.6551, -3.4707, 3.0), "KOH": (10.0450, -5.1184, 6.0),
+}
 _ALPHA = 0.2
 _CLOSEST = 14.9
+
+
+def ionic_strength(ions):
+    return sum(m * charge(i)**2 for i, m in ions.items()) / 2
 
 
 def _failure(code, **params):
@@ -90,13 +104,15 @@ def electrolyte_nrtl(request: dict) -> dict:
         supplied = request.get("tau", {})
         if not isinstance(supplied, dict):
             raise ValueError
-        pairs = {}
+        pairs, limits = {}, []
         for c in (i for i in ions if charge(i) > 0):
             for a in (i for i in ions if charge(i) < 0):
                 formula = _formula(c, a)
                 option = f"tau.{formula}"
                 default = _DEFAULT.get(formula) if temperature == T0 else None
-                raw = supplied.get(formula, default)
+                raw = supplied.get(formula, default and default[:2])
+                if formula not in supplied and default:
+                    limits.append(default[2])
                 if not isinstance(raw, (list, tuple)):
                     raise ValueError
                 forward, reverse = map(float, raw)
@@ -123,7 +139,10 @@ def electrolyte_nrtl(request: dict) -> dict:
         phi = -ln_aw / (MW_WATER * total) if total else 1.0
         if not all(map(isfinite, (total, ln_aw, phi))):
             raise ValueError
-        return {"ok": True, "issues": [], "ion_molalities": ions, "mean_activity_coefficients": means,
+        issues = []
+        if limits and ionic_strength(ions) > min(limits):
+            issues.append(asdict(_issue("nrtl_range", Severity.WARNING, value=min(limits))))
+        return {"ok": True, "issues": issues, "ion_molalities": ions, "mean_activity_coefficients": means,
                 "osmotic_coefficient": phi, "water_activity": exp(ln_aw), "log_water_activity": ln_aw}
     except (AttributeError, KeyError, TypeError, ValueError, ArithmeticError):
         return _failure("invalid_option", target=target, option=option)

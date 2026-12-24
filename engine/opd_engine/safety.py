@@ -102,7 +102,10 @@ def _relief(th: _Thermo, zs: list[float], stream: dict[str, Any], request: dict[
     else:
         capacity = sum(z * c.T_dependent_property(T) for z, c in zip(zs, th.props.HeatCapacityGases) if z > 0)
         k = capacity / (capacity - _R)
-        Z = float(th.flasher.gas.to(T=T, P=relieving, zs=zs).Z())
+        if th.package == "IAPWS97":
+            Z = relieving * float(_flash(th, zs, **({"P": relieving, "VF": 1.0} if case == "fire" else {"T": T, "P": relieving})).gas.V()) / (_R * T)
+        else:
+            Z = float(th.flasher.gas.to(T=T, P=relieving, zs=zs).Z())
         needed = API520_A_g(m=flow, T=T, Z=Z, MW=1000 * molar_mass, k=k, P1=relieving, P2=back, Kc=disk)
         critical = bool(is_critical_flow(relieving, back, k))
         extra.update(heat_capacity_ratio={"value": k, "unit": "1"}, compressibility={"value": Z, "unit": "1"})
@@ -183,8 +186,6 @@ def safety(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         fs = load({"format": "opd-flowsheet", "version": "0.1", "name": doc.get("name") or "draft",
                    "components": doc.get("components", []), "thermo": doc.get("thermo", {"package": "PR"}),
                    "units": [], "streams": []})
-        if fs.thermo.package == "IAPWS97":
-            raise DiagramError("unsupported_thermo", package="IAPWS97", engine="reference")
         th = _Thermo(fs)
         zs = [max(stream["mole_fractions"].get(cid, 0.0), 0.0) for cid in th.ids]
         zs = [z / sum(zs) for z in zs]

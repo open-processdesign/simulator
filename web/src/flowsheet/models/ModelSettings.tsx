@@ -3,6 +3,7 @@ import { QuantityField } from "@/components/QuantityField";
 import type { Unit } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { specUnit } from "../catalog";
+import { ComponentEditor } from "./ComponentEditor";
 import { RowsEditor } from "./RowsEditor";
 import { unitModel } from ".";
 
@@ -32,6 +33,8 @@ export function ModelSettings({ unit }: { unit: Unit }) {
         }
         if ("table" in s) return <RowsEditor key={s.table} title={t(`unit_models.${s.table}`)} setting={s} rows={(unit.options?.[s.table] as Record<string, number>[] | undefined) ?? []}
           onChange={(rows) => dispatch({ type: "set_options", id: unit.id, options: { [s.table]: rows.length ? rows : undefined } })} />;
+        if ("perComponent" in s) return <ComponentEditor key={s.perComponent} setting={s} components={doc.components} options={unit.options ?? {}}
+          onChange={(options) => dispatch({ type: "set_options", id: unit.id, options })} />;
         const name = "option" in s ? s.option : s.component;
         return (
           <label key={name} className="flex items-center justify-between gap-2 text-sm text-muted">

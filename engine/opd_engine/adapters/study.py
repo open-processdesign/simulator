@@ -349,11 +349,21 @@ class StudyRunner:
                 result = trial(point)
                 return worst / scale + 1e3 if result is None else result[0] / scale
 
+            before = merit(best)
             for radius in (0.15, 0.03):
+                before = merit(best)
                 minimize(objective, best, method="COBYLA", constraints=limits, options={"rhobeg": radius, "maxiter": 150, "tol": 1e-6})
                 best = min((list(p) for p in seen), key=merit)
+            if before - merit(best) > 1e-6:
+                # Still on its way, as in a long curved valley: a method that uses slopes goes on from here (T520).
+                # The step is wide against the tolerance of a converged flowsheet.
+                minimize(objective, best, method="SLSQP", bounds=[(0.0, 1.0)] * n, constraints=limits[:sides],
+                         options={"eps": 1e-4, "maxiter": 60, "ftol": 1e-10})
+                best = min((list(p) for p in seen), key=merit)
         if not allowed(best):
-            raise StudyError("no point within the bounds meets the constraints")
+            closest = trial(best)
+            missed = "" if closest is None else self._missed(spec.constraints, closest[1])
+            raise StudyError("no point within the bounds meets the constraints" + missed)
         self.base = copy.deepcopy(self.base)  # it shares its parts with the caller's document
         place(self.base, best)
         value, slack = trial(best)
@@ -365,6 +375,18 @@ class StudyRunner:
             "objective": {"output": spec.objective.model_dump(), "value": sign * value},
             "active_constraints": sum(s < 1e-4 for s in slack),
         }
+
+    @staticmethod
+    def _missed(constraints, slack):
+        """Which limits the closest point still breaks, and by how much: where to give way."""
+        parts, rest = [], iter(slack)
+        for c in constraints:
+            size = max(abs(c.lower or 0.0), abs(c.upper or 0.0)) or 1.0
+            for limit, word in ((c.lower, "above"), (c.upper, "below")):
+                if limit is not None and (short := next(rest)) < -1e-6:
+                    name = c.observe.id if c.observe.kind == "formula" else f"{c.observe.id} {c.observe.field}"
+                    parts.append(f"{name} must be {word} {limit:g} and misses it by {-short * size:.3g}")
+        return "; at the closest point " + ", ".join(parts) if parts else ""
 
     def _sweep(self, simulate):
         sweep = self.study.sensitivity

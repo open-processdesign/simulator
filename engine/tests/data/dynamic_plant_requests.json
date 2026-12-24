@@ -1,0 +1,99 @@
+[
+ {
+  "file": "flash-drum.opd.json",
+  "request": {
+   "units": {
+    "F-101": {
+     "diameter": 1.5,
+     "length": 3,
+     "level": 0.5
+    }
+   },
+   "streams": {
+    "S2": {
+     "model": "line",
+     "volume": 0.1,
+     "cells": 5
+    }
+   },
+   "outlets": {
+    "S3": {
+     "kind": "valve",
+     "opening": 0.5,
+     "pressure_behind": 50000
+    }
+   },
+   "changes": [
+    {
+     "target": "feed:S1:flow",
+     "value": 110,
+     "time": 60,
+     "ramp": 60
+    }
+   ],
+   "controllers": [
+    {
+     "measure": "unit:F-101:level",
+     "output": "outlet:F-101:liquid",
+     "gain": -1,
+     "integral_time": 300
+    }
+   ],
+   "duration": 1200
+  }
+ },
+ {
+  "file": "benzene-toluene-rigorous-column.opd.json",
+  "request": {
+   "units": {
+    "T-1": {
+     "drum_diameter": 1.5,
+     "drum_length": 3,
+     "sump_diameter": 1.5,
+     "sump_length": 3,
+     "stage_holdup": 200,
+     "stage_time": 5
+    }
+   },
+   "streams": {},
+   "outlets": {},
+   "changes": [
+    {
+     "target": "unit:T-1:reflux",
+     "value": 90,
+     "time": 60
+    }
+   ],
+   "controllers": [],
+   "duration": 1200
+  }
+ },
+ {
+  "file": "toluene-cooler-shell-and-tube.opd.json",
+  "request": {
+   "units": {
+    "E-101": {
+     "hot_volume": 0.1,
+     "cold_volume": 0.1,
+     "wall_heat_capacity": 200000,
+     "cells": 10
+    }
+   },
+   "streams": {},
+   "outlets": {},
+   "changes": [
+    {
+     "target": "feed:S1:temperature",
+     "value": 375,
+     "when": {
+      "measure": "unit:E-101:hot_temperature",
+      "above": true,
+      "value": 300
+     }
+    }
+   ],
+   "controllers": [],
+   "duration": 1200
+  }
+ }
+]

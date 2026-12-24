@@ -84,7 +84,7 @@ export function PipeLine() {
         <Choice label={t("analysis.pipeline.surface_group")} value={group}
           onChange={(v) => { setGroup(v); setSurface(tables?.surfaces.find((s) => s.group === v)?.surface ?? ""); }}
           options={[...groups.map((g) => ({ value: g, label: g })), { value: ENTERED, label: t("analysis.pipeline.entered") }]} />
-        {group === ENTERED ? field("roughness", "diameter")
+        {group === ENTERED ? field("roughness", "roughness")
           : <Choice label={t("analysis.pipeline.surface")} value={surface} onChange={setSurface}
             options={surfaces.map((s) => ({ value: s.surface, label: s.surface }))} />}
         {field("rise", "length")}
@@ -125,7 +125,7 @@ export function PipeLine() {
               figure("outlet_vapor_fraction", "fraction", 3), figure("diameter", "diameter"),
               figure("velocity_in", "velocity", 2), figure("velocity_max", "velocity", 2),
               figure("erosional_velocity", "velocity", 1), figure("reynolds", "number", 0),
-              figure("darcy_factor", "number", 4), figure("fittings_k", "number", 2),
+              figure("darcy_factor", "number", 4), figure("fittings_k", "number", 2), figure("roughness", "roughness"),
             ]} />
             {r.regime && <Card title={t("analysis.pipeline.regime")}><p className="text-lg font-medium">{t(`analysis.pipeline.regimes.${r.regime}`, { defaultValue: r.regime })}</p>
               <p className="text-sm text-muted">{t("analysis.pipeline.regime_help")}</p></Card>}

@@ -2,19 +2,19 @@
 
 Only components for which the first choice of `chemicals` is wrong, an estimate or missing.
 CAS number: (ΔHf, ΔGf in J/mol at 298.15 K and 1 bar, source of ΔHf, source of the entropy).
-"Joback" and "structure" are estimates.
+"Joback" and "structure" are estimates; "liquid" stands for a measured value of the liquid and the heat of vaporization.
 """
 
 FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
-    "100-68-5": (97473, 160473, "NIST WebBook", "Joback"),  # thioanisole
+    "100-68-5": (97473, 164247, "NIST WebBook", "NIST WebBook, liquid"),  # thioanisole
     "100-71-0": (78500, 185542, "Yaws", "Yaws"),  # 2-ethylpyridine
-    "100-84-5": (-115610, 14260, "Joback", "Joback"),  # 3-methylanisole
+    "100-84-5": (-104555, 25315, "NIST WebBook, liquid", "Joback"),  # 3-methylanisole
     "10025-78-2": (-496220, -464944, "NIST WebBook", "CRC Handbook"),  # trichlorosilane
     "101-68-8": (189000, 351785, "NIST WebBook", "structure"),  # 4,4'-diphenylmethane diisocyanate
     "101-81-5": (163880, 289789, "NIST WebBook", "NIST WebBook"),  # diphenylmethane
-    "1012-72-2": (-124730, 175460, "Joback", "Joback"),  # 1,4-di-tert-butylbenzene
+    "1012-72-2": (-127647, 172543, "NIST WebBook, liquid", "Joback"),  # 1,4-di-tert-butylbenzene
     "10124-86-4": (-260550, -3073, "Joback", "structure"),  # 1,8-diisocyanatooctane
-    "103-49-1": (194240, 381210, "Joback", "Joback"),  # dibenzylamine
+    "103-49-1": (156961, 343931, "NIST WebBook, liquid", "Joback"),  # dibenzylamine
     "103-69-5": (56300, 193030, "CRC Handbook", "Joback"),  # n-ethylaniline
     "103-82-2": (-322190, -215020, "Joback", "Joback"),  # phenylacetic acid
     "104-12-1": (16100, 81324, "Joback", "structure"),  # 4-chlorophenyl isocyanate
@@ -35,11 +35,11 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "1072-85-1": (-111890, -74422, "Joback", "structure"),  # 1-bromo-2-fluorobenzene
     "1073-06-9": (-111890, -74422, "Joback", "structure"),  # 1-bromo-3-fluorobenzene
     "1078-04-2": (-62500, 175719, "NIST WebBook", "structure"),  # 1h-indene, 2,3-dihydro-1,1,4,7-tetramethyl-
-    "108-32-7": (-582500, -462320, "CRC Handbook", "structure"),  # propylene carbonate
+    "108-32-7": (-582500, -471033, "CRC Handbook", "NIST WebBook, liquid"),  # propylene carbonate
     "108-59-8": (-737800, -586230, "NIST WebBook", "Joback"),  # dimethyl malonate
     "108-65-6": (-621950, -418170, "Joback", "Joback"),  # 1-methoxy-2-propyl acetate
     "108-75-8": (20000, 158935, "Yaws", "Yaws"),  # 2,4,6-trimethylpyridine
-    "109-05-7": (-84500, 104593, "NIST WebBook", "structure"),  # 2-methylpiperidine
+    "109-05-7": (-84500, 104106, "NIST WebBook", "NIST WebBook, liquid"),  # 2-methylpiperidine
     "109-08-0": (155580, 257730, "Joback", "Joback"),  # 2-methylpyrazine
     "109-49-9": (-154320, -41440, "Joback", "Joback"),  # 5-hexen-2-one
     "109-76-2": (-37670, 107280, "Joback", "Joback"),  # 1,3-diaminopropane
@@ -51,7 +51,7 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "110-61-2": (209700, 254990, "CRC Handbook", "Joback"),  # succinonitrile
     "110-74-7": (-404410, -290418, "API TDB", "Yaws"),  # propyl formate
     "110-87-2": (-112810, -9165, "NIST WebBook", "structure"),  # 3,4-dihydro-2h-pyran
-    "111-01-3": (-694210, 187080, "Joback", "Joback"),  # squalane
+    "111-01-3": (-714108, 167182, "NIST WebBook, liquid", "Joback"),  # squalane
     "111-11-5": (-533900, -273000, "CRC Handbook", "Joback"),  # methyl octanoate
     "111-16-0": (-888350, -679760, "Joback", "Joback"),  # pimelic acid
     "111-26-2": (-133300, 65572, "Yaws", "Yaws"),  # hexylamine
@@ -69,7 +69,7 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "112-70-9": (-460100, -75266, "Yaws", "Yaws"),  # 1-tridecanol
     "112-85-6": (-847680, -209550, "Joback", "Joback"),  # docosanoic acid
     "112-92-5": (-563800, -33794, "Yaws", "Yaws"),  # 1-octadecanol
-    "1120-72-5": (-244390, -108436, "Joback", "structure"),  # 2-methylcyclopentanone
+    "1120-72-5": (-222319, -86365, "CRC Handbook, liquid", "structure"),  # 2-methylcyclopentanone
     "1125-80-0": (199190, 319800, "Joback", "Joback"),  # 3-methylisoquinoline
     "1127-76-0": (96650, 225871, "Yaws", "Yaws"),  # 1-ethylnaphthalene
     "116-11-0": (-148600, -49040, "NIST WebBook", "Joback"),  # 2-methoxypropene
@@ -77,7 +77,7 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "117-84-0": (-966720, -385290, "Yaws", "Joback"),  # dioctyl phthalate
     "1192-22-9": (-231470, -61992, "Joback", "structure"),  # pentane, 2,3-epoxy-2-methyl-
     "122-39-4": (202000, 344888, "NIST WebBook", "Yaws"),  # diphenylamine
-    "122-60-1": (-107414, 40651, "NIST WebBook", "structure"),  # glycidyl phenyl ether
+    "122-60-1": (-107414, 39189, "NIST WebBook", "NIST WebBook, liquid"),  # glycidyl phenyl ether
     "122-79-2": (-279765, -172045, "NIST WebBook", "Joback"),  # phenyl acetate
     "122-97-4": (-144790, 490, "Joback", "Joback"),  # benzenepropanol
     "123-29-5": (-590000, -270980, "NIST WebBook", "Joback"),  # ethyl nonanoate
@@ -94,7 +94,7 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "126-98-7": (98030, 138670, "Yaws", "Joback"),  # methacrylonitrile
     "126-99-8": (27400, 71470, "Yaws", "Yaws"),  # chloroprene
     "13019-20-0": (-326310, -114880, "Joback", "Joback"),  # 2-methyl-3-heptanone
-    "131-11-3": (-663000, -488410, "Yaws", "Joback"),  # dimethyl phthalate
+    "131-11-3": (-663000, -477882, "Yaws", "NIST WebBook, liquid"),  # dimethyl phthalate
     "131-16-8": (-741790, -450960, "Joback", "Joback"),  # dipropyl phthalate
     "131-18-0": (-824350, -417280, "Joback", "Joback"),  # dipentyl phthalate
     "132-65-0": (205100, 283510, "CRC Handbook", "Joback"),  # dibenzothiophene
@@ -122,11 +122,11 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "1534-27-6": (-403590, -78760, "Joback", "Joback"),  # 3-dodecanone
     "156053-88-2": (-1853240, -1680315, "Joback", "structure"),  # 1,1,1,2,2-pentafluoro-2-(2,2,2-trifluoroethoxy)ethane
     "1569-01-3": (-456900, -244620, "Joback", "Joback"),  # 1-propoxy-2-propanol
-    "1569-69-3": (-96200, 55512, "CRC Handbook", "structure"),  # cyclohexanethiol
-    "1636-39-1": (-128770, 119602, "Joback", "structure"),  # bicyclopentyl
+    "1569-69-3": (-96200, 49530, "CRC Handbook", "CRC Handbook, liquid"),  # cyclohexanethiol
+    "1636-39-1": (-129147, 119225, "CRC Handbook, liquid", "structure"),  # bicyclopentyl
     "1678-98-4": (-136740, 134297, "API TDB", "structure"),  # isobutylcyclohexane
     "1680-51-9": (30200, 203801, "Joback", "structure"),  # 6-methyltetralin
-    "1685-82-1": (-5800, 167801, "NIST WebBook", "structure"),  # 4,6-dimethylindan
+    "1685-82-1": (-5800, 158867, "NIST WebBook", "NIST WebBook, liquid"),  # 4,6-dimethylindan
     "1691-17-4": (-1011830, -926222, "Joback", "structure"),  # 1,1′-Oxybis[1,1-difluoromethane]
     "1706-11-2": (-147720, 13050, "Joback", "Joback"),  # 2,5-dimethylanisole
     "1717-00-6": (-339700, -276567, "Yaws", "CRC Handbook"),  # 1,1-dichloro-1-fluoroethane
@@ -134,7 +134,7 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "1732-09-8": (-884290, -587420, "Joback", "Joback"),  # dimethyl suberate
     "1732-13-4": (40700, 250451, "NIST WebBook", "structure"),  # 1,2,3,6,7,8-hexahydropyrene
     "1795-01-3": (62900, 130866, "Yaws", "Yaws"),  # 3-ethylthiophene
-    "1795-09-1": (-63890, 55513, "NIST WebBook", "structure"),  # 2-Methyltetrahydrothiophene
+    "1795-09-1": (-63890, 44651, "NIST WebBook", "NIST WebBook, liquid"),  # 2-Methyltetrahydrothiophene
     "1805-22-7": (-2473920, -2257510, "Joback", "structure"),  # 1805-22-7
     "1821-12-1": (-363470, -198180, "Joback", "Joback"),  # 4-phenylbutyric acid
     "18435-45-5": (-310040, 196960, "API TDB", "Joback"),  # 1-nonadecene
@@ -160,11 +160,11 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "2270-20-4": (-384110, -189760, "Joback", "Joback"),  # 5-phenylvaleric acid
     "2315-68-6": (-330480, -164640, "Joback", "Joback"),  # propyl benzoate
     "2356-61-8": (-1633020, -1498078, "Joback", "structure"),  # ctk4f1790
-    "2367-82-0": (-749490, -688813, "Joback", "structure"),  # 1,2,3,5-tetrafluorobenzene
+    "2367-82-0": (-749490, -686455, "Joback", "NIST WebBook, liquid"),  # 1,2,3,5-tetrafluorobenzene
     "2367-91-1": (-361540, -305670, "Joback", "structure"),  # 1-chloro-2,5-difluorobenzene
     "2473-01-0": (-254890, 12923, "Yaws", "Yaws"),  # 1-chlorononane
     "260-94-6": (273900, 397270, "CRC Handbook", "Joback"),  # acridine
-    "26171-83-5": (-435630, -293280, "Joback", "Joback"),  # 1,2-butanediol
+    "26171-83-5": (-454499, -312149, "CRC Handbook, liquid", "Joback"),  # 1,2-butanediol
     "26198-63-0": (-162800, -72710, "CRC Handbook", "Joback"),  # 1,2-dichloropropane
     "262-20-4": (125800, 223281, "NIST WebBook", "structure"),  # phenoxathiin
     "26215-90-7": (-424230, -70340, "Joback", "Joback"),  # 4-tridecanone
@@ -196,21 +196,21 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "313-72-4": (-1482770, -1369633, "Joback", "structure"),  # octafluoronaphthalene
     "3178-22-1": (-125940, 151605, "API TDB", "structure"),  # tert-butylcyclohexane
     "319-88-0": (-623540, -548907, "Joback", "structure"),  # 1,3,5-trichloro-2,4,6-trifluorobenzene
-    "327-54-8": (-646800, -586123, "NIST WebBook", "structure"),  # 1,2,4,5-tetrafluorobenzene
+    "327-54-8": (-646800, -582273, "NIST WebBook", "NIST WebBook, liquid"),  # 1,2,4,5-tetrafluorobenzene
     "33083-83-9": (-382950, -87180, "Joback", "Joback"),  # 5-undecanone
     "3320-83-0": (16100, 81324, "Joback", "structure"),  # 2-chlorophenyl isocyanate
     "333-36-8": (-1452270, -1290695, "Joback", "structure"),  # flurothyl
     "335-27-3": (-3319650, -3015922, "Joback", "structure"),  # perfluoro-1,3-dimethylcyclohexane
     "335-36-4": (-3452790, -3134403, "Joback", "structure"),  # perfluoro-2-butyltetrahydrofuran
     "335-48-8": (-1677110, -1544226, "Joback", "structure"),  # 1,4-dibromooctafluorobutane
-    "335-57-9": (-3383600, -3099278, "CRC Handbook", "structure"),  # hexadecafluoroheptane
+    "335-57-9": (-3383600, -3085099, "CRC Handbook", "CRC Handbook, liquid"),  # hexadecafluoroheptane
     "335-99-9": (-2742390, -2462854, "Joback", "structure"),  # 1h,1h,7h-dodecafluoro-1-heptanol
     "3360-41-6": (-165430, 8910, "Joback", "Joback"),  # benzenebutanol
     "338-75-0": (-739090, -634928, "Joback", "structure"),  # 2,3-dichloro-1,1,1-trifluoropropane
     "338-83-0": (-4358620, -3947030, "Joback", "structure"),  # perfluorotripropylamine
     "33966-50-6": (-104600, 39590, "CRC Handbook", "Joback"),  # sec-butylamine
     "344-04-7": (-784689, -724520, "NIST WebBook", "structure"),  # bromopentafluorobenzene
-    "344-07-0": (-809300, -736405, "CRC Handbook", "structure"),  # chloropentafluorobenzene
+    "344-07-0": (-809300, -736510, "CRC Handbook", "NIST WebBook, liquid"),  # chloropentafluorobenzene
     "34713-94-5": (-301400, -145400, "CRC Handbook", "Joback"),  # 2-methyl-1-butanol
     "348-51-6": (-153960, -103765, "Joback", "structure"),  # 1-chloro-2-fluorobenzene
     "352-33-0": (-153960, -103765, "Joback", "structure"),  # 1-chloro-4-fluorobenzene
@@ -232,7 +232,7 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "355-93-1": (-2031140, -1758821, "Joback", "structure"),  # 1h,1h,5h-octafluoropentyl methacrylate
     "359-35-3": (-892400, -824613, "Yaws", "Yaws"),  # 1,1,2,2-Tetrafluoroethane
     "359-58-0": (-1320430, -1205787, "Joback", "structure"),  # 1-chloro-1,1,2,3,3,3-hexafluoropropane
-    "363-72-4": (-806500, -740148, "CRC Handbook", "structure"),  # pentafluorobenzene
+    "363-72-4": (-806500, -738987, "CRC Handbook", "NIST WebBook, liquid"),  # pentafluorobenzene
     "3648-20-2": (-1072030, -316240, "Joback", "Joback"),  # diundecyl phthalate
     "3648-21-3": (-906910, -383600, "Joback", "Joback"),  # diheptyl phthalate
     "367-23-7": (-541910, -486908, "Joback", "structure"),  # 1,2,4-trifluorobenzene
@@ -262,7 +262,7 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "4128-31-8": (-365960, -122780, "Joback", "Joback"),  # 2-octanol
     "421-14-7": (-813910, -727469, "Joback", "structure"),  # trifluoromethoxymethane
     "422-02-6": (-1119040, -1010072, "Joback", "structure"),  # 3-chloro-1,1,1,2,2-pentafluoropropane
-    "422-05-9": (-1255530, -1128684, "Joback", "structure"),  # 2,2,3,3,3-pentafluoro-1-propanol
+    "422-05-9": (-1315409, -1188564, "NIST WebBook, liquid", "structure"),  # 2,2,3,3,3-pentafluoro-1-propanol
     "422-48-0": (-1140060, -1024548, "Joback", "structure"),  # hcfc-225ba
     "422-56-0": (-1140060, -1024548, "Joback", "structure"),  # 3,3-dichloro-1,1,1,2,2-pentafluoropropane
     "425-82-1": (-1342230, -1232375, "Joback", "structure"),  # hexafluorooxetane
@@ -271,7 +271,7 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "431-86-7": (-1140060, -1024548, "Joback", "structure"),  # 1,2-dichloro-1,1,3,3,3-pentafluoropropane
     "431-87-8": (-1320430, -1202533, "Joback", "structure"),  # 2-chloro-1,1,1,3,3,3-hexafluoropropane
     "431-89-0": (-1500800, -1383772, "Joback", "structure"),  # 1,1,1,2,3,3,3-Heptafluoropropane
-    "434-64-0": (-1461691, -1346006, "NIST WebBook", "structure"),  # octafluorotoluene
+    "434-64-0": (-1461691, -1345397, "NIST WebBook", "CRC Handbook, liquid"),  # octafluorotoluene
     "434-90-2": (-1264200, -1115127, "NIST WebBook", "structure"),  # decafluorobiphenyl
     "4390-04-9": (-405100, 89920, "Joback", "Joback"),  # 2,2,4,4,6,8,8-heptamethylnonane
     "443-84-5": (-366440, -284805, "Joback", "structure"),  # 2,6-difluorotoluene
@@ -283,11 +283,11 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "460-43-5": (-834550, -719054, "Joback", "structure"),  # 2,2,2-trifluoroethyl methyl ether
     "462-18-0": (-424230, -70340, "Joback", "Joback"),  # 7-tridecanone
     "462-95-3": (-414700, -222510, "CRC Handbook", "Joback"),  # diethoxymethane
-    "4740-00-5": (-60540, 58863, "NIST WebBook", "structure"),  # 3-methylthiolane
-    "4912-92-9": (-1600, 172001, "CRC Handbook", "structure"),  # 1,1-dimethylindan
+    "4740-00-5": (-60540, 49570, "NIST WebBook", "NIST WebBook, liquid"),  # 3-methylthiolane
+    "4912-92-9": (-1600, 169404, "CRC Handbook", "NIST WebBook, liquid"),  # 1,1-dimethylindan
     "496-14-0": (-30100, 70996, "NIST WebBook", "structure"),  # phthalan
     "501-52-0": (-342830, -206600, "Joback", "Joback"),  # hydrocinnamic acid
-    "502-56-7": (-344900, -107250, "CRC Handbook", "Joback"),  # 5-nonanone
+    "502-56-7": (-344900, -104932, "CRC Handbook", "CRC Handbook, liquid"),  # 5-nonanone
     "505-48-6": (-908990, -671340, "Joback", "Joback"),  # octanedioic acid
     "507-20-0": (-179900, -59218, "NIST WebBook", "Yaws"),  # 2-chloro-2-methylpropane
     "507-55-1": (-1140060, -1027802, "Joback", "structure"),  # 1,3-dichloro-1,1,2,2,3-pentafluoropropane
@@ -313,9 +313,9 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "544-02-5": (-221500, 58480, "CRC Handbook", "Joback"),  # 1,1′-Thiobis[3-methylbutane]
     "544-10-5": (-182910, -12320, "Yaws", "Yaws"),  # 1-chlorohexane
     "547-63-7": (-469090, -321590, "Joback", "Joback"),  # methyl isobutyrate
-    "551-62-2": (-749490, -688813, "Joback", "structure"),  # 1,2,3,4-tetrafluorobenzene
+    "551-62-2": (-749490, -686601, "Joback", "NIST WebBook, liquid"),  # 1,2,3,4-tetrafluorobenzene
     "553-90-2": (-708900, -586390, "CRC Handbook", "Joback"),  # dimethyl oxalate
-    "556-52-5": (-316680, -219707, "Joback", "structure"),  # glycidol
+    "556-52-5": (-245198, -148225, "NIST WebBook, liquid", "structure"),  # glycidol
     "556-67-2": (-2110000, -1654528, "Yaws", "structure"),  # octamethylcyclotetrasiloxane
     "557-00-6": (-531010, -296330, "Joback", "Joback"),  # isovaleric acid, propyl ester
     "557-31-3": (-153320, -25940, "Joback", "Joback"),  # allyl ethyl ether
@@ -347,11 +347,11 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "623-70-1": (-375600, -238880, "CRC Handbook", "Joback"),  # ethyl crotonate
     "624-16-8": (-362310, -95600, "Joback", "Joback"),  # 4-decanone
     "624-24-8": (-471100, -297380, "CRC Handbook", "Joback"),  # methyl valerate
-    "624-89-5": (-59600, 11280, "CRC Handbook", "Joback"),  # ethyl methyl sulfide
+    "624-89-5": (-59600, 11479, "CRC Handbook", "CRC Handbook, liquid"),  # ethyl methyl sulfide
     "625-60-5": (-228100, -144500, "CRC Handbook", "Joback"),  # ethyl thioacetate
-    "625-84-3": (39800, 167990, "CRC Handbook", "Joback"),  # 2,5-dimethylpyrrole
+    "625-84-3": (39800, 153092, "CRC Handbook", "NIST WebBook, liquid"),  # 2,5-dimethylpyrrole
     "625-98-9": (-153960, -103765, "Joback", "structure"),  # 1-chloro-3-fluorobenzene
-    "627-93-0": (-843010, -604260, "Joback", "Joback"),  # dimethyl adipate
+    "627-93-0": (-796336, -557586, "NIST WebBook, liquid", "Joback"),  # dimethyl adipate
     "628-55-7": (-351230, -93400, "Joback", "Joback"),  # isobutyl ether
     "628-73-9": (-9600, 123059, "Yaws", "Yaws"),  # hexanenitrile
     "628-76-2": (-200000, -54630, "Yaws", "Joback"),  # 1,5-dichloropentane
@@ -395,9 +395,9 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "702-79-4": (-219000, 82183, "NIST WebBook", "structure"),  # 1,3-dimethyladamantane
     "7058-01-7": (-114520, 156517, "API TDB", "structure"),  # sec-butylcyclohexane
     "7098-22-8": (-951490, 319600, "Joback", "Joback"),  # tetratetracontane
-    "7133-36-0": (-64700, 83758, "CRC Handbook", "structure"),  # cyclopentylmethylsulfide
+    "7133-36-0": (-64700, 71696, "CRC Handbook", "NIST WebBook, liquid"),  # cyclopentylmethylsulfide
     "7133-46-2": (-140500, 172637, "Joback", "structure"),  # dicyclohexylsulphide
-    "7289-52-3": (-381100, -41770, "NIST WebBook", "Joback"),  # 1-methoxydecane
+    "7289-52-3": (-381100, -49365, "NIST WebBook", "NIST WebBook, liquid"),  # 1-methoxydecane
     "73563-15-2": (-1629380, -1469148, "Joback", "structure"),  # difluoromethylbis(trifluoromethyl)amine
     "7383-71-3": (-1157490, -998289, "Joback", "structure"),  # 2,2,3,3-tetrafluoropropyl acrylate
     "74683-66-2": (-386600, -114360, "Joback", "Joback"),  # 2-nonanol
@@ -413,7 +413,7 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "76-37-9": (-1061300, -943383, "CRC Handbook", "structure"),  # 2,2,3,3-tetrafluoro-1-propanol
     "77-73-6": (126020, 278171, "API TDB", "structure"),  # dicyclopentadiene
     "77-76-9": (-429900, -226120, "CRC Handbook", "Joback"),  # 2,2-dimethoxypropane
-    "771-56-2": (-842700, -744040, "CRC Handbook", "structure"),  # 2,3,4,5,6-pentafluorotoluene
+    "771-56-2": (-842700, -745198, "CRC Handbook", "CRC Handbook, liquid"),  # 2,3,4,5,6-pentafluorotoluene
     "771-61-9": (-957100, -866327, "NIST WebBook", "structure"),  # pentafluorophenol
     "7727-15-3": (-410450, -438121, "NIST WebBook", "NIST WebBook"),  # aluminum bromide
     "773-14-8": (-1766350, -1612836, "Joback", "structure"),  # octafluorotetrahydrofuran
@@ -430,7 +430,7 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "820-29-1": (-362310, -95600, "Joback", "Joback"),  # 5-decanone
     "821-38-5": (-1032830, -620820, "Joback", "Joback"),  # tetradecanedioic acid
     "822-06-0": (-219270, -19903, "Joback", "structure"),  # 1,6-diisocyanatohexane
-    "84-66-2": (-688400, -455690, "CRC Handbook", "Joback"),  # diethyl phthalate
+    "84-66-2": (-688400, -445392, "CRC Handbook", "CRC Handbook, liquid"),  # diethyl phthalate
     "84-74-2": (-750900, -401950, "CRC Handbook", "Joback"),  # dibutyl phthalate
     "84-75-3": (-865630, -400440, "Joback", "Joback"),  # dihexyl phthalate
     "84-76-4": (-989470, -349920, "Joback", "Joback"),  # dinonyl phthalate
@@ -438,15 +438,15 @@ FORMATION: dict[str, tuple[int, int | None, str, str | None]] = {
     "86-73-7": (183300, 286576, "Yaws", "Yaws"),  # fluorene
     "86-74-8": (200700, 334410, "CRC Handbook", "Joback"),  # carbazole
     "865-71-4": (-2965210, -2718039, "Joback", "structure"),  # 1,1,1,2,2,3,4,4,5,5,5-undecafluoro-3-(trifluoromethyl)pentane
-    "87-62-7": (38930, 176080, "Joback", "Joback"),  # 2,6-dimethylaniline
+    "87-62-7": (38930, 182371, "Joback", "NIST WebBook, liquid"),  # 2,6-dimethylaniline
     "872-55-9": (64900, 132866, "Yaws", "Yaws"),  # 2-ethylthiophene
     "90-04-0": (-61180, 72290, "Joback", "Joback"),  # o-anisidine
     "90-15-3": (-30400, 66800, "CRC Handbook", "Joback"),  # 1-naphthol
     "90-41-5": (184400, 311830, "CRC Handbook", "Joback"),  # 2-aminobiphenyl
     "90-42-6": (-324000, -23367, "NIST WebBook", "structure"),  # 2-cyclohexylcyclohexanone
-    "91-17-8": (-128770, 122856, "Joback", "structure"),  # decalin
+    "91-17-8": (-128770, 127795, "Joback", "NIST WebBook, liquid"),  # decalin
     "918-84-3": (-191660, -9481, "Yaws", "Yaws"),  # 3-chloro-3-methylpentane
-    "919-94-8": (-328780, -94100, "Joback", "Joback"),  # ethyl tert-amyl ether
+    "919-94-8": (-341783, -107103, "NIST WebBook, liquid", "Joback"),  # ethyl tert-amyl ether
     "92-69-3": (4356, 119976, "NIST WebBook", "Joback"),  # 4-phenylphenol
     "92-85-3": (286000, 362461, "CRC Handbook", "structure"),  # thianthrene
     "925-78-0": (-341670, -104020, "Joback", "Joback"),  # 3-nonanone

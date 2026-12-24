@@ -29,3 +29,18 @@ it("solves loops and targets together and shows the input found (T286A, T289)", 
   expect(calculate.mock.calls[0][0]).toBe("simultaneous");
   expect(calculate.mock.calls[0][2]).toEqual({ method: "homotopy" });
 });
+
+it("lists every steady state that the search found (T517)", async () => {
+  const state = (T: number) => ({ hottest: "S5", temperature: q(T, "K"), streams: { S11: { temperature: q(T - 100, "K"), pressure: q(1e5, "Pa"), molar_flow: q(1.5, "mol/s") } }, inputs: [] });
+  const result: AnalysisResult = { ok: true, issues: [], values: {}, simultaneous: { method: "newton", history: [], adjusted: [], states: [state(350), state(700)] } };
+  const calculate = vi.fn(async (..._: unknown[]) => result);
+  renderWithApp(<AnalysisPage />, structuredClone(loop), (): EngineClient => ({ ...fakeEngine(), calculate }) as never);
+  fireEvent.click(screen.getByRole("button", { name: "Simultaneous solution" }));
+  fireEvent.click(screen.getByLabelText("Also look for other steady states"));
+  const button = screen.getByRole("button", { name: "Calculate" });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  expect(await screen.findByText("Steady states")).toBeInTheDocument();
+  expect(screen.getByText(/recycle stream S11/)).toBeInTheDocument();
+  expect(calculate.mock.calls[0][2]).toEqual({ method: "auto", search: true });
+});

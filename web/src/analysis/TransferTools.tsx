@@ -151,6 +151,7 @@ export function NrtlComparison({ substances }: { substances: { formula: string; 
         ...Object.entries(r.mean_activity_coefficients!).map(([salt, g]) => [`γ± · ${salt}`, <span className="num">{number(g.molality, 3)}</span>]),
         [t("analysis.electrolytes.osmotic_coefficient"), <span className="num">{number(r.osmotic_coefficient, 3)}</span>],
         [t("analysis.electrolytes.water_activity"), <span className="num">{number(r.water_activity, 4)}</span>]]} />
+      {answer.result!.issues.map((issue) => <p key={issue.code} className="text-xs text-warning">{t(`issues.${issue.code}`, issue.params)}</p>)}
       <p className="text-xs text-subtle">{t("analysis.electrolytes.nrtl_help")}</p>
     </Card>
   );

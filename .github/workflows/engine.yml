@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev,reference]"
-      - run: pytest -q
+      - run: pytest -q -n auto
       # The scripts agents use to check a calculation (D450) and before they merge (D220).
       - run: pytest -q ../.claude/skills
       # Validation Center (T315): the limits are enforced by the tests above; this publishes the errors.

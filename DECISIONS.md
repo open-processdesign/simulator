@@ -926,6 +926,28 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - By subject and not by layer (engine or interface), so that each session finishes a calculation with its screen and its case, and nobody waits.
 - Task and decision numbers are given out in blocks, because parallel branches cannot see each other's.
 
+**D401 · 2026-12-24 · Browser tests use the built site, the public engine files and an installed-browser option (T1017).** Playwright (Apache-2.0) opens the production build, so a missing file, a broken worker or an error in a view is found before the merge. Only Chrome runs on pull requests; other browsers follow in T1018. — accepted
+- Python comes from the same CDN as on the site. One retry covers a network fault; a wrong number fails twice.
+- The numbers are checked by balances and by comparing a run with its reopened file, not by stored values: exact results belong to the engine tests.
+- The engine tests run on all cores in CI (`pytest-xdist`), because two sessions wait for them.
+
+**D402 · 2026-12-24 · Margules, van Laar and regular solutions as property methods (T334, T335, T337).** The models of the thermodynamics course were missing. They join the flowsheet, the diagrams, the regression and the model comparison like NRTL. — accepted
+- Margules (two constants) and van Laar hold for two components only; a third component is an error, not a guess. Extensions to several components need ternary constants that nobody has.
+- Without entered constants both are fitted to ln γ of the pair's ChemSep table, else to UNIFAC, and marked "estimated". One entered constant alone is not combined with an estimate.
+- The constants do not depend on temperature, so the heat of mixing is zero; in the regular solution it equals the excess Gibbs energy.
+- Solubility parameters and volumes are calculated at 25 °C from the heat of vaporisation and the liquid volume of the data bank; gases at 25 °C are refused.
+- Decanters and three-phase flashes still ask for NRTL, UNIQUAC or UNIFAC.
+- Cases: both two-constant models meet the limits for the three polar systems at 101.3 kPa. Toluene with nonane shows what the regular solution adds to Raoult's law, cyclohexane with nonane where it fails (molecules of different size).
+
+**D403 · 2026-12-24 · PRSV fits its constant to the data bank (T326).** κ1 of each component is found from the vapour pressures of the data bank at six temperatures between Tr = 0.5 and 0.95, not copied from a table: every component gets one, and nothing has to be licensed or typed. — accepted
+- κ1 stays zero below a critical temperature of 25 °C, where the component is a gas and the term has no upper limit.
+- k_ij are those of Peng–Robinson; they can be fitted to data for PRSV in the regression tool. With water and an alcohol, one k_ij is still not enough: NRTL stays the suggestion there.
+- Check: vapour pressure of water within 1 % of IAPWS-95 from 330 to 550 K, closer than Peng–Robinson.
+
+**D404 · 2026-12-24 · A loop is torn where its feeds can still come in, and a table without an open source goes out (T1041, T299).** — accepted
+- The tear search now tries every entry unit of a loop and keeps the plan with the fewest tears that lets the feeds reach the most units on the first pass. Before, the order of the units in the file decided, and in the HDA template a tear could cut off the toluene feed: the column had nothing to separate on the first pass.
+- The five packings of #278 cited an upload page. No publication of the Stichlmair constants that can be opened was found, so the table, `packings_json` and the `packing_id` option were removed. No screen used them. Constants entered by hand work as before; T299 and T212 wait for a source.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

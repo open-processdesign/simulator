@@ -11,7 +11,7 @@
   },
   "kind": "bubble",
   "components": [{"id": "ethanol", "name": "Ethanol", "cas": "64-17-5"}, {"id": "water", "name": "Water", "cas": "7732-18-5"}],
-  "models": ["NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"],
+  "models": ["NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "MARGULES", "VANLAAR"],
   "fixed": {"pressure": {"value": 101.3, "unit": "kPa"}},
   "units": {"temperature": "K"},
   "tolerances": {"temperature": 1.0, "y": 0.02},

@@ -11,7 +11,7 @@
   },
   "kind": "bubble",
   "components": [{"id": "methanol", "name": "Methanol", "cas": "67-56-1"}, {"id": "acetonitrile", "name": "Acetonitrile", "cas": "75-05-8"}],
-  "models": ["NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"],
+  "models": ["NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "MARGULES", "VANLAAR"],
   "fixed": {"pressure": {"value": 101.3, "unit": "kPa"}},
   "units": {"temperature": "K"},
   "tolerances": {"temperature": 1.0, "y": 0.02},

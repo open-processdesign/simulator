@@ -25,7 +25,7 @@ export function PhaseEnvelope() {
   const used = doc.components.filter((c) => (fractions[c.id] ?? 0) > 0);
   return (
     <ToolLayout outcome={outcome} ready={ready} onRun={() => void run(doc, { type: "envelope", mole_fractions: fractions })}
-      blocked={!["PR", "SRK", "PCSAFT", "CPA"].includes(doc.thermo.package) ? t("issues.envelope_needs_eos") : used.length < 2 ? t("issues.envelope_needs_mixture") : undefined}
+      blocked={!["PR", "PRSV", "SRK", "PCSAFT", "CPA"].includes(doc.thermo.package) ? t("issues.envelope_needs_eos") : used.length < 2 ? t("issues.envelope_needs_mixture") : undefined}
       inputs={<>
         {doc.components.map((c) => (
           <QuantityField key={c.id} label={c.name} name="fraction" value={fractions[c.id]} onCommit={(v) => setFractions({ ...fractions, [c.id]: v ?? 0 })} />

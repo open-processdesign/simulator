@@ -43,9 +43,9 @@ class Estimate(NamedTuple):
     reference: str
 
 
-def _nrtl(b12: float, b21: float, alpha: float, T: Any, x: Any = _X) -> Any:
-    """ln γ of the first, then of the second component; `T` may be an array beside `x`."""
-    t12, t21 = b12 / T, b21 / T
+def _nrtl(b12: float, b21: float, alpha: float, T: Any, x: Any = _X, a: tuple[float, float] = (0.0, 0.0)) -> Any:
+    """ln γ of the first, then of the second component, τ = a + b/T; `T` may be an array beside `x`."""
+    t12, t21 = a[0] + b12 / T, a[1] + b21 / T
     g12, g21 = np.exp(-alpha * t12), np.exp(-alpha * t21)
     x1, x2 = x, 1 - x
     first, second = x1 + x2 * g21, x2 + x1 * g12

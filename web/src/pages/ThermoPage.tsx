@@ -151,6 +151,8 @@ const COLUMNS: Partial<Record<ThermoPackage, Column[]>> = {
   LKP: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
   CPA: [{ name: "kij", direction: "pair", label: "k_ij", digits: 4 }],
   NRTL: [
+    { name: "nrtl_a", direction: "ij", label: "a_ij", digits: 4 },
+    { name: "nrtl_a", direction: "ji", label: "a_ji", digits: 4 },
     { name: "nrtl_b", direction: "ij", label: "b_ij [K]", digits: 2 },
     { name: "nrtl_b", direction: "ji", label: "b_ji [K]", digits: 2 },
     { name: "nrtl_alpha", direction: "pair", label: "α_ij", digits: 4 },

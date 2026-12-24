@@ -55,11 +55,22 @@ DWSIM_PRESSURE = {("mixer–splitter recycle", sid) for sid in ("S1", "R1", "P1"
 DWSIM_DUTY = {"specified-temperature water-gas shift": 0.013}
 
 
+#: DWSIM takes methanol and water from ChemSep; ours come from measurements (D434). The engines are compared with the same parameters.
+def with_chemsep(doc):
+    ids = {c["cas"]: c["id"] for c in doc["components"]}
+    if doc["thermo"]["package"] != "NRTL" or set(ids) != {"67-56-1", "7732-18-5"}:
+        return doc
+    m, w = ids["67-56-1"], ids["7732-18-5"]
+    values = ((m, w, "nrtl_b", -95.13), (w, m, "nrtl_b", 398.95), (m, w, "nrtl_alpha", 0.2999))
+    parameters = [{"i": i, "j": j, "name": name, "value": value, "source": "user"} for i, j, name, value in values]
+    return {**doc, "thermo": {**doc["thermo"], "binary_parameters": parameters}}
+
+
 @pytest.mark.parametrize("title", DWSIM)
 def test_dwsim_results(title):
     """Limits: 1.5 K, 0.02 for fractions, 1 % for flows of one phase, powers and duties. The flow of a phase and the
     duty of a drum follow from the vapour fraction, so 0.02 of the feed and its heat of vaporization (35 kJ/mol) are added."""
-    doc = CASES[title]
+    doc = with_chemsep(CASES[title])
     ours = solve(doc)
     feed = sum(s["state"]["molar_flow"]["value"] for s in doc["streams"] if s.get("state"))
     drums = any(u["type"] == "flash" for u in doc["units"])

@@ -86,10 +86,10 @@ describe("Thermodynamics page", () => {
     const user = userEvent.setup();
     const doc = withComponents(["methanol", "methanol", "67-56-1"], ["water", "water", "7732-18-5"], ["benzene", "benzene", "71-43-2"]);
     renderWithApp(<ThermoPage />, { ...doc, thermo: { package: "NRTL" } });
-    expect(screen.getByText("NRTL binary parameters (τ_ij = b_ij / T)")).toBeInTheDocument();
+    expect(screen.getByText("NRTL binary parameters (τ_ij = a_ij + b_ij / T)")).toBeInTheDocument();
     const table = await screen.findByRole("table");
     expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(
-      ["Pair", "b_ij [K]", "b_ji [K]", "α_ij", "Source", ""]);
+      ["Pair", "a_ij", "a_ji", "b_ij [K]", "b_ji [K]", "α_ij", "Source", ""]);
     const rows = within(table).getAllByRole("row").slice(1);
     expect(within(rows[0]).getByRole("textbox", { name: "b_ij [K] for methanol–water" })).toHaveValue("-95.13");
     expect(within(rows[0]).getByRole("textbox", { name: "b_ji [K] for water–methanol" })).toHaveValue("398.95");

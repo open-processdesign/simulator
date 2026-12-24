@@ -553,7 +553,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T363 | Expand Wilson parameter pairs and applicable temperature ranges. | T181 | done (Claude; 1,182 pairs from ThermoML, D430) |
 | T364 | Expand UNIQUAC parameter pairs and ensure consistent r/q conventions. | T181 | done (Claude; 1,137 pairs from ThermoML, D430) |
 | T365 | Expand original and Dortmund UNIFAC groups and interactions with documented provenance. | T185 | todo (data) |
-| T366 | Expand temperature-dependent interaction parameters and document equation conventions. | T180, T181 | todo (data) |
+| T366 | Expand temperature-dependent interaction parameters and document equation conventions. | T180, T181 | done (D434) |
 | T367 | Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T188 | done (Claude; 160 pairs of PC-SAFT and 353 of CPA, D431) |
 | T368 | Extend experimental Henry constants for nonaqueous solvents and temperature ranges. | T183 | done (Claude; 450 pairs, D431) |
 | T369 | Expand sourced standard formation enthalpy records. | T184 | done (Claude, Duet): measured liquids replace estimates of the gas; 242 enthalpies and 358 entropies of the index remain estimates and are marked so in the app |

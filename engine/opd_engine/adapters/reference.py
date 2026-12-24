@@ -292,11 +292,11 @@ class _Thermo:
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
             liquid = liquid_enthalpy.activity_liquid(self.constants, self.props)  # K_i = Psat_i / P
         elif self.package == "NRTL":
-            # Modified Raoult: ideal gas + NRTL liquid, τ_ij = b_ij / T (Renon & Prausnitz,
-            # AIChE J. 14 (1968) 135). Parameters: document → ChemSep NRTL table → ideal pair.
-            tau_bs, alphas = self._nrtl(fs, n)
+            # Modified Raoult: ideal gas + NRTL liquid, τ_ij = a_ij + b_ij / T (Renon & Prausnitz,
+            # AIChE J. 14 (1968) 135). Parameters: see `_nrtl_rows`.
+            tau_as, tau_bs, alphas = self._nrtl(fs, n)
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
-            model = NRTL(T=298.15, xs=[1.0 / n] * n, tau_bs=tau_bs, alpha_cs=alphas)
+            model = NRTL(T=298.15, xs=[1.0 / n] * n, tau_as=tau_as, tau_bs=tau_bs, alpha_cs=alphas)
             liquid = self._activity_liquid(model)
         elif self.package == "WILSON":
             # Modified Raoult with Wilson (J. Am. Chem. Soc. 86 (1964) 127),
@@ -411,16 +411,17 @@ class _Thermo:
                                           "thermo", None, i=row["i"], j=row["j"]))
         return kij
 
-    def _nrtl(self, fs: Flowsheet, n: int) -> tuple[list[list[float]], list[list[float]]]:
-        """NRTL b_ij (K) and α_ij matrices; a pair without data is treated as ideal (warning)."""
+    def _nrtl(self, fs: Flowsheet, n: int) -> tuple[list[list[float]], ...]:
+        """NRTL a_ij, b_ij (K) and α_ij matrices, τ_ij = a_ij + b_ij/T; a pair without data is treated as ideal (warning)."""
         index = {cid: k for k, cid in enumerate(self.ids)}
-        b = [[0.0] * n for _ in range(n)]
-        alpha = [[0.0] * n for _ in range(n)]
+        a, b, alpha = ([[0.0] * n for _ in range(n)] for _ in range(3))
         missing: set[frozenset[str]] = set()
         for row in binary_parameter_table(fs):
             i, j = index[row["i"]], index[row["j"]]
             if row["name"] == "nrtl_b":
                 b[i][j] = row["value"]
+            elif row["name"] == "nrtl_a":
+                a[i][j] = row["value"]
             elif row["name"] == "nrtl_alpha":
                 alpha[i][j] = alpha[j][i] = row["value"]
             else:  # Henry's law row
@@ -431,7 +432,7 @@ class _Thermo:
             i, j = sorted(pair, key=index.__getitem__)
             self.issues.append(_issue(Severity.WARNING, "missing_binary_parameter", "thermo", None,
                                       i=i, j=j))
-        return b, alpha
+        return a, b, alpha
 
     def _wilson(self, fs: Flowsheet, n: int) -> tuple[list[list[float]], list[list[float]]]:
         """Wilson a_ij and b_ij (K) matrices; a pair without data is treated as ideal (warning)."""
@@ -854,17 +855,19 @@ def _square(pair: tuple[float, float]) -> list[list[float]]:
 
 
 def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
-    """Per pair a < b: rows nrtl_b (a→b), nrtl_b (b→a) and nrtl_alpha, with sources.
+    """Per pair a < b: rows nrtl_b (a→b), nrtl_b (b→a), nrtl_a in both directions and nrtl_alpha, with sources.
 
-    A pair takes document values first; otherwise the ChemSep NRTL table (b_ij in K,
-    τ_ij = b_ij/T); otherwise a fit to measurements (`vle_data`); otherwise an estimate (see `activity_estimates`); otherwise b = 0
-    (ideal pair) and α = 0.3, marked "missing".
+    τ_ij = a_ij + b_ij/T. A pair takes document values first; otherwise a fit to measurements that
+    contradict ChemSep or give a_ij too (`vle_data`); otherwise the ChemSep NRTL table (a_ij = 0);
+    otherwise an estimate (see `activity_estimates`); otherwise b = 0 (ideal pair) and α = 0.3,
+    marked "missing". A document that gives b_ij but no a_ij means τ_ij = b_ij/T: the pair then has
+    a_ij = 0 and takes the values it does not give from the parameters without a_ij.
     """
     given: dict[tuple[str, str, str], tuple[float, str]] = {}
     for p in fs.thermo.binary_parameters:
         name = p.name.lower()
-        if name == "nrtl_b":
-            given[("nrtl_b", p.i, p.j)] = (p.value, p.source)
+        if name in ("nrtl_a", "nrtl_b"):
+            given[(name, p.i, p.j)] = (p.value, p.source)
         elif name == "nrtl_alpha":
             given[("nrtl_alpha", p.i, p.j)] = given[("nrtl_alpha", p.j, p.i)] = (p.value, p.source)
     rows = []
@@ -873,7 +876,9 @@ def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
         for c in range(a + 1, len(comps)):
             ci, cj = comps[a], comps[c]
             pair = [ci.cas, cj.cas]
-            measured = vle_data.activity("NRTL", *pair)
+            both = ((ci.id, cj.id), (cj.id, ci.id))
+            plain = any(("nrtl_b", *p) in given for p in both) and not any(("nrtl_a", *p) in given for p in both)
+            measured = vle_data.activity("NRTL", *pair, wide=not plain)
             in_db = _in_database(_NRTL_TABLE, pair, "bij") and not measured
             db_b = IPDB.get_ip_asymmetric_matrix(_NRTL_TABLE, pair, "bij") if in_db else _square(measured.b) if measured else None
             db_alpha = IPDB.get_ip_specific(_NRTL_TABLE, pair, "alphaij") if in_db else measured.alpha if measured else None
@@ -888,6 +893,10 @@ def _nrtl_rows(fs: Flowsheet) -> list[dict[str, Any]]:
                 else:
                     value, source = 0.0, "missing"
                 rows.append(_row(x.id, y.id, "nrtl_b", value, source, guess, measured))
+            sources = [row["source"] for row in rows[-2:]]
+            for (x, y, k) in ((ci, cj, 0), (cj, ci, 1)):
+                value, source = given.get(("nrtl_a", x.id, y.id), (measured.a[k] if measured else 0.0, sources[k]))
+                rows.append(_row(x.id, y.id, "nrtl_a", value, source, guess, measured))
             if ("nrtl_alpha", ci.id, cj.id) in given:
                 value, source = given[("nrtl_alpha", ci.id, cj.id)]
             elif db_alpha is not None:

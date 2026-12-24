@@ -2250,6 +2250,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1272 (viscosity of water with alcohols), measured conductivities of liquid mixtures.
 - next: the data tasks T365, T367 to T370, T372, T373.
 
+## 2026-12-24 · T366 · Claude (property data)
+- found: NRTL with τ = b/T gave heats of mixing that were off by half; methanol and water released no heat but took it up.
+- done: τ = a + b/T for 372 pairs, 186 of them fitted to measured heats of mixing too; a_ij and a_ji are columns of the parameter table (D434).
+- open: the fit tool still fits b_ij only.
+- next: T365, T377, T378.
+
 ## 2026-12-24 · T371 · Claude (Duet, thread D, interim shift)
 - found: the engine used entered property equations but could not fit one; only binary VLE and kinetics had a fit.
 - done: `property_fit` on the Analysis page: ten equations, three kinds of weights, standard errors, intervals, band of the curve, checks for outliers and for a wrong shape.

@@ -32,7 +32,7 @@ Bir özellik yöntemi seçin:
 
 **Önerilen yöntem.** Listenin üstünde uygulama, bileşenlerinize ve basınçlarınıza göre bir yöntem önerir; nedeni ve uyarıları (ör. elektrolitler, su ile hidrokarbonlar, eksik ikili parametreler) gösterilir. Pratik kurallar: hidrokarbonlar ve hafif gazlar → Peng–Robinson; düşük basınçta alkol–su gibi polar sıvılar → NRTL; hafif gazlarla (H₂, CO, CO₂) birlikte polar bileşenler → Peng–Robinson. Seçiminizi asla kendisi değiştirmez; uygulamak için *… kullan* düğmesine basın.
 
-Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değeriniz veya yok → nötr değer). Kendi değerinizi yazabilirsiniz; "veritabanı değerini kullan" geri alır. Veritabanı değerleri ChemSep'ten gelir ya da NIST ThermoML arşivindeki yayımlanmış ölçümlere uydurulmuştur (yaklaşık 1.600 çift); kapsadıkları sıcaklıkları ve makaleleri görmek için kaynağın üzerine gelin. Bu aralığın dışında ölçümle karşılaştırın.
+Tablo ikili parametreleri ve kaynağını gösterir (veritabanı, sizin değeriniz veya yok → nötr değer). Kendi değerinizi yazabilirsiniz; "veritabanı değerini kullan" geri alır. Veritabanı değerleri ChemSep'ten gelir ya da NIST ThermoML arşivindeki yayımlanmış ölçümlere uydurulmuştur (yaklaşık 1.600 çift); kapsadıkları sıcaklıkları ve makaleleri görmek için kaynağın üzerine gelin. Bu aralığın dışında ölçümle karşılaştırın. NRTL τ_ij = a_ij + b_ij/T kullanır; karışma ısısı ölçülmüş çiftlerde a_ij karışma ısısını da doğru verir. Kitapta yalnızca b_ij varsa b_ij yazın: a_ij o zaman 0 olur.
 
 **Çözünmüş gazlar.** NRTL veya Wilson ile, sıvıda yalnızca çözünen gazları işaretleyin; bunlar Henry yasasına uyar. Sudaki sabitler veritabanından gelir.
 

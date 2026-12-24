@@ -1029,6 +1029,14 @@ The engine answers with ids of checks and findings (`assistant.py`); the texts a
 
 **D433 (24 Dec 2026, Claude) — A recycle that grows without end has not converged.** The tolerance of a recycle is relative to its tear streams. In a loop without a way out these grow by the feed in every pass, and once an accelerated step had made them 10¹⁴ times the feed, the change fell below the tolerance and the run counted as solved with a balance open by 100 %. Now the change of a tear stream must also stay below 0.1 % of what enters the loop.
 
+**D434 (24 Dec 2026, Claude) — NRTL takes τ_ij = a_ij + b_ij/T where measurements ask for it.** With τ = b/T the boiling points at one pressure fix the heat of mixing as well, and it came out wrong by half; for methanol and water even its sign was wrong.
+
+- 372 pairs of the NIST ThermoML archive have both terms, 186 of them fitted to boiling points and measured heats of mixing together. The other pairs keep b/T.
+- They come before ChemSep, but only where they meet the equilibria better or as well (36 pairs of ChemSep).
+- A document that gives b_ij and no a_ij means b/T: the pair then has a_ij = 0 and takes the value it does not give from the parameters without a_ij. Saved files with typed values keep their results; the fit tool also gives b/T.
+- Wilson and UNIQUAC stay as they are.
+- Case 200 of the DME unit now differs from its reference by 1.4 K and 0.8 K in two streams of methanol and water. Measurements at 1 atm support the new value for the cooler one; no open measurement was found at 140 °C.
+
 **D500 · 2026-12-24 · Calculators as definitions with one entry point (T418).** New calculators live in `engine/opd_engine/calc/` and are called by name through `runtime.tool_json`. Their screens are data (`web/src/analysis/models`): fields, figures and charts, drawn by one component. — accepted
 - Why: about a hundred calculations are planned. One function, one screen and one set of wiring for each would make every pull request touch the same shared files, while two sessions work in parallel.
 - Texts are in `web/locales/tools.json`, English and Turkish side by side, so that one cannot be forgotten. They are joined to `en.json` and `tr.json` when the app starts and may not replace a text there.

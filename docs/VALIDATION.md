@@ -499,6 +499,20 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 
 Left out: acetonitrile, toluene and tetrahydrofuran at 50 °C (10.1016/j.jct.2012.01.020), where the engine gives pressures 14 % above the article; its pressures come from head-space gas analysis, not from a gauge, and there is no second article to decide. Not checked: temperatures outside the measurements; infinite dilution; the consistency of each article. A few articles of the archive contradict all others (some ternary sets by 20 % and more), and nothing removes a pair whose only article is wrong.
 
+### NRTL with τ_ij = a_ij + b_ij/T (T366; `engine/tests/test_nrtl_temperature.py`, `engine/scripts/build_nrtl_temperature.py --check`)
+
+372 pairs. Heats are compared as the deviation divided by the largest measured heat of mixing of the pair.
+
+| Compared | a_ij + b_ij/T (median; 90th percentile) | b_ij/T |
+|---|---|---|
+| Bubble pressure, points used in the fit | 0.8 %; 2.1 % | 1.4 %; 4.1 % |
+| Heat of mixing, points used in the fit (186 pairs) | 1.8 %; 4.4 % | 48 %; 87 % |
+| Bubble pressure, articles left out of the fit (235) | 2.1 %; 8.2 % | 2.5 %; 9.9 % |
+| Heat of mixing, articles left out of the fit (45) | 6.5 %; 23 % | 45 %; 79 % |
+| Methanol and water at 1 atm, DECHEMA data not used in the fit | P within 2 %, y within 0.012 | |
+
+Limits: ethanol with water and methanol with water keep errors of 50 to 250 J/mol in the heat of mixing, because its curve has a shape that NRTL cannot follow. Heats above the measured temperatures (range in the parameter table) are extrapolated.
+
 ## Pressure vessel (T218; `engine/tests/test_pressure_vessel.py`)
 
 | Check | Reference | Tolerance |
@@ -1011,7 +1025,7 @@ Five cases are in the Validation Center, the rest in the tests. Nothing was fitt
 | Isobutane and n-butane, 74 valve trays, 8 components | plant data of Ilme; ChemSep with Peng–Robinson | main products within 0.7 %, two tray temperatures within 0.7 K, one 1.7 K off; impurities 0.6 % where the plant has 0.2 and 0.3 %, because real trays of this size work better than ideal stages. ChemSep: within 0.15 percentage points and 0.7 K |
 | Depropanizer, 24 stages, partial condenser, 6 components | CHEMCAD with SRK (Chem. Eng. Educ. 55 (2021) 104) | key components within 2.4 %; condenser 0.9 K, reboiler 1.5 K; K-values of the feed within 6 % |
 | Decanter for ethanol, water and cyclohexane, 45 °C | ProSimPlus with Dortmund UNIFAC | water-rich phase within 1e-4 in mass fraction |
-| Sheet packings at total reflux, cyclohexane and n-heptane | HETP measured at FRI and SRP (Distillation & Absorption 2006, paper 22) | within 15 % with the whole surface wetted, Mellapak at 0.33 bar 20 to 25 % too low; 0 to 33 % too tall with the choice "steel sheet" (T1291); 1.6 to 2.1 times too tall with the default for gauze |
+| Sheet packings at total reflux, cyclohexane and n-heptane | HETP measured at FRI and SRP (Distillation & Absorption 2006, paper 22) | within 15 % with the whole surface wetted, Mellapak at 0.33 bar 20 to 25 % too low; 4 % too low to 28 % too tall with the choice "steel sheet" (T1291); 1.6 to 2.1 times too tall with the default for gauze |
 
 - **Inputs that the sources leave open.** The absorber tests give only a molar mass for the oil (223 and 207): it is n-hexadecane and n-pentadecane here. One ideal stage stands for three trays; propane and lighter components do not depend on that. The corrugations of the packings are right-angled, with a height that follows from 250 m²/m³. The splitter gets its measured reboiler duty, because its reflux is 29 K below the boiling point, which the column unit cannot take.
 - **Shortcut method, McCabe–Thiele and the column units** are compared with Fenske's, Underwood's, Gilliland's (Molokanov) and Kremser's equations written out in the test, for three mixtures, three feed conditions and several column sizes; stages of the four published columns are flashed again one by one.

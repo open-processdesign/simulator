@@ -2152,6 +2152,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - blocked: T848 waits for T531 (measured machines), T849 for T532 (measured two-phase flow).
 - the share of this session (T734 to T849) is complete except for the five suites that wait: T769, T796, T808, T848, T849.
 
+## 2026-12-24 · T450 to T455, T667 to T672 · Claude (Duet, second thread)
+- done: gas membrane, reverse osmosis and adsorption beds on the flowsheet; calculator "Adsorption of a mixture"; example of a two-stage CO₂ plant; units described as data can ask for one number per component.
+- checked: Geankoplis (gas membranes and reverse osmosis), a CHEMCAD plant from a paper, a measured brackish-water plant, 16 measured gas mixtures on activated carbon. Six new cases in the Validation Center.
+- open: no published adsorption cycle with every input; regeneration is taken as complete. Prices of membranes and adsorbents are not in the cost data.
+- next: T529 to T533 and T536 (independent validation), then the solids and economics test tasks.
+
 ## 2026-12-24 · T720 to T730, T864 to T884, T994 to T1004 (tests of batch, dynamics and relief) · Claude (Duet)
 - done: 283 of 317 cases linked; `test_val_batch.py`, `test_val_dynamics.py`, `test_val_relief.py`.
 - found and fixed: slow integration with absent components (exchanger example 88 s to 3 s), a tank that runs empty, dead-time lines in series, a wrong column title in the flare header tool.

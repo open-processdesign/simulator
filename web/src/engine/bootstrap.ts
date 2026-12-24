@@ -67,6 +67,7 @@ export const TOOLS = [
   "flow_meter",
   "steam_ejector",
   "filter_cycle",
+  "adsorption_mixture",
   "equipment_price",
   "operating_cost",
   "economic_risk",

@@ -1,0 +1,130 @@
+{
+  "id": "membrane-three-gases",
+  "order": 161,
+  "group": "units",
+  "title": {
+    "en": "Three gases through a membrane, completely mixed",
+    "tr": "Membrandan üç gaz, tam karışmış"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "C. J. Geankoplis, Transport Processes and Unit Operations, example 13.5-1 (answers of the FOSSEE textbook companion)",
+    "url": "https://tbc-python.fossee.in/convert-notebook/TRANSPORT_PROCESSES_AND_UNIT_OPERATIONS/GeankoplisChapter13.ipynb"
+  },
+  "kind": "calculation",
+  "calculation": "separation",
+  "document": {
+    "results": {
+      "converged": true,
+      "streams": {
+        "S1": {
+          "temperature": {
+            "value": 300.0,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 399967.11,
+            "unit": "Pa"
+          },
+          "vapor_fraction": {
+            "value": 1.0,
+            "unit": "1"
+          },
+          "molar_flow": {
+            "value": 0.446149727849,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "a": 0.25,
+            "b": 0.55,
+            "c": 0.2
+          }
+        }
+      }
+    }
+  },
+  "request": {
+    "stream": "S1",
+    "type": "membrane",
+    "flow": "mixed",
+    "stage_cut": 0.25,
+    "permeances": {
+      "a": 2.63495914681e-09,
+      "b": 6.58739786703e-10,
+      "c": 3.29369893351e-10
+    },
+    "permeate_pressure": 39996.711
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Component A in the permeate",
+        "tr": "Geçen akımda A"
+      },
+      "path": "fractions.permeate.0",
+      "reference": 0.4553,
+      "unit": "1",
+      "tolerance": 0.002
+    },
+    {
+      "label": {
+        "en": "Component B in the permeate",
+        "tr": "Geçen akımda B"
+      },
+      "path": "fractions.permeate.1",
+      "reference": 0.4503,
+      "unit": "1",
+      "tolerance": 0.002
+    },
+    {
+      "label": {
+        "en": "Component C in the permeate",
+        "tr": "Geçen akımda C"
+      },
+      "path": "fractions.permeate.2",
+      "reference": 0.0944,
+      "unit": "1",
+      "tolerance": 0.002
+    },
+    {
+      "label": {
+        "en": "Component A in the retentate",
+        "tr": "Kalan akımda A"
+      },
+      "path": "fractions.retentate.0",
+      "reference": 0.1816,
+      "unit": "1",
+      "tolerance": 0.002
+    },
+    {
+      "label": {
+        "en": "Component B in the retentate",
+        "tr": "Kalan akımda B"
+      },
+      "path": "fractions.retentate.1",
+      "reference": 0.5832,
+      "unit": "1",
+      "tolerance": 0.002
+    },
+    {
+      "label": {
+        "en": "Component C in the retentate",
+        "tr": "Kalan akımda C"
+      },
+      "path": "fractions.retentate.2",
+      "reference": 0.2352,
+      "unit": "1",
+      "tolerance": 0.002
+    },
+    {
+      "label": {
+        "en": "Membrane area",
+        "tr": "Membran alanı"
+      },
+      "path": "values.area",
+      "reference": 3541800.0,
+      "unit": "cm2",
+      "tolerance": 0.01
+    }
+  ]
+}

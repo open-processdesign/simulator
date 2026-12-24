@@ -1330,6 +1330,45 @@
       "hottest_wall": ["Hottest part of the wall", "Duvarın en sıcak yeri"],
       "flow": ["Flow", "Akış"],
       "liquid_level": ["Liquid level", "Sıvı seviyesi"]
+    },
+    "adsorption_mixture": {
+      "title": ["Adsorption of a mixture", "Karışımın adsorpsiyonu"],
+      "intro": ["Loadings of competing gases from their own isotherms, and the order in which they break through a bed.", "Yarışan gazların kendi izotermlerinden yüklemeleri ve yataktan kaçış sırası."],
+      "rule": ["Mixture", "Karışım"],
+      "rule_iast": ["Ideal adsorbed solution (IAST)", "İdeal adsorplanmış çözelti (IAST)"],
+      "rule_extended": ["Extended Langmuir", "Genişletilmiş Langmuir"],
+      "components": ["Components", "Bileşenler"],
+      "fraction": ["Mole fraction", "Mol kesri"],
+      "capacity": ["Largest loading", "En büyük yükleme"],
+      "affinity": ["Affinity b", "Afinite b"],
+      "sips_exponent": ["Exponent n", "Üs n"],
+      "second_capacity": ["2nd site: loading", "2. bölge: yükleme"],
+      "second_affinity": ["2nd site: b", "2. bölge: b"],
+      "heat": ["Heat of adsorption", "Adsorpsiyon ısısı"],
+      "rate": ["Rate k", "Hız k"],
+      "reference_temperature": ["Temperature of the isotherms (if another)", "İzotermlerin sıcaklığı (farklıysa)"],
+      "with_bed": ["Calculate a fixed bed", "Sabit yatak hesapla"],
+      "molar_flow": ["Gas flow", "Gaz debisi"],
+      "adsorbent_mass": ["Adsorbent", "Adsorbent"],
+      "bulk_density": ["Bulk density", "Yığın yoğunluğu"],
+      "bed_voidage": ["Void fraction of the bed", "Yatak boşluk oranı"],
+      "breakthrough": ["Breakthrough at c/c₀", "Kaçış sınırı c/c₀"],
+      "end_time": ["Shown time", "Gösterilen süre"],
+      "total_loading": ["Total loading [mol/kg]", "Toplam yükleme [mol/kg]"],
+      "outlet": ["Outlet / inlet mole fraction", "Çıkış / giriş mol kesri"],
+      "equilibrium": ["Equilibrium", "Denge"],
+      "loading": ["Loading [mol/kg]", "Yükleme [mol/kg]"],
+      "loading_alone": ["Alone at its partial pressure [mol/kg]", "Kısmi basıncında tek başına [mol/kg]"],
+      "loading_other": ["With the other rule [mol/kg]", "Diğer kuralla [mol/kg]"],
+      "adsorbed_fraction": ["Mole fraction adsorbed", "Adsorplanan mol kesri"],
+      "selectivity": ["Selectivity over the least adsorbed", "En az tutulana göre seçicilik"],
+      "breakthrough_times": ["Fixed bed", "Sabit yatak"],
+      "stoichiometric_time": ["Stoichiometric time", "Stokiyometrik süre"],
+      "breakthrough_time": ["Breakthrough", "Kaçış"],
+      "highest_ratio": ["Highest c/c₀", "En yüksek c/c₀"],
+      "mean_loading": ["Mean loading at the end [mol/kg]", "Sonda ortalama yükleme [mol/kg]"],
+      "help": ["q = q₁(b₁p)ⁿ/(1 + (b₁p)ⁿ) + q₂b₂p/(1 + b₂p) for each component alone; leave n and the second site empty for Langmuir. What the mole fractions leave open is an inert gas. The example is methane and nitrogen on activated carbon (Gasem and Robinson, 2001); its rate k is made up.", "Her bileşen tek başına: q = q₁(b₁p)ⁿ/(1 + (b₁p)ⁿ) + q₂b₂p/(1 + b₂p); Langmuir için n'yi ve ikinci bölgeyi boş bırakın. Mol kesirlerinin 1'e tamamlanmayan kısmı inert gazdır. Örnek, aktif karbonda metan ve azottur (Gasem ve Robinson, 2001); k hızı uydurmadır."],
+      "note": ["The bed is isothermal, at one pressure, with ideal gas and a linear driving force. A component that breaks through first can leave richer than it entered, because a stronger one pushes it off.", "Yatak izotermal ve tek basınçtadır; gaz ideal, kütle aktarımı doğrusal itici güçledir. Önce kaçan bileşen girişten daha derişik çıkabilir, çünkü daha güçlü tutulan onu yerinden iter."]
     }
   },
   "issues": {
@@ -1573,7 +1612,44 @@
     "blowdown_slow": ["{{pressure}} bar is not reached within {{time}} s.", "{{time}} s içinde {{pressure}} bar'a ulaşılmıyor."],
     "blowdown_hot_wall": ["The wall reaches {{temperature}} °C. Steel is weak at that temperature; whether the vessel holds is not calculated.", "Duvar {{temperature}} °C'ye ulaşıyor. Çelik bu sıcaklıkta zayıftır; kabın dayanıp dayanmadığı hesaplanmaz."],
     "blowdown_cold": ["{{temperature}} °C is reached: check the lowest temperature the metal is allowed.", "{{temperature}} °C'ye iniliyor: metalin izin verilen en düşük sıcaklığını denetleyin."],
-    "blowdown_one_temperature": ["Vapour and liquid share one temperature here. In a real vessel the liquid can be colder and the gas warmer.", "Burada buhar ve sıvı tek sıcaklıktadır. Gerçek kapta sıvı daha soğuk, gaz daha sıcak olabilir."]
+    "blowdown_one_temperature": ["Vapour and liquid share one temperature here. In a real vessel the liquid can be colder and the gas warmer.", "Burada buhar ve sıvı tek sıcaklıktadır. Gerçek kapta sıvı daha soğuk, gaz daha sıcak olabilir."],
+    "component_value": ["{{target}}: a value is missing for {{component}} ({{option}}).", "{{target}}: {{component}} için bir değer eksik ({{option}})."],
+    "membrane_pressures": ["{{target}}: the permeate at {{permeate}} bar must be below the feed side, which ends at {{feed}} bar.", "{{target}}: {{permeate}} bar olan süzüntü, {{feed}} bar ile biten besleme tarafının altında olmalı."],
+    "membrane_gas": ["{{target}} takes gas only; heat the feed or take out its liquid.", "{{target}} yalnızca gazla çalışır; beslemeyi ısıtın ya da sıvısını ayırın."],
+    "membrane_permeance": ["{{target}}: no component of the feed passes the membrane; enter permeances.", "{{target}}: beslemenin hiçbir bileşeni membrandan geçmiyor; geçirgenlik girin."],
+    "membrane_fibre": ["{{target}}: give all three fibre sizes, or none.", "{{target}}: üç lif ölçüsünün hepsini girin ya da hiçbirini girmeyin."],
+    "membrane_fibre_wall": ["{{target}}: the fibre's inner diameter must be below its outer one.", "{{target}}: lifin iç çapı dış çapından küçük olmalı."],
+    "membrane_fibre_flow": ["{{target}}: pressure drop inside fibres needs counter-current or co-current flow.", "{{target}}: lif içi basınç düşüşü ters ya da paralel akış ister."],
+    "membrane_cut": ["{{target}}: at most {{most}} % of this feed can permeate.", "{{target}}: bu beslemenin en çok %{{most}} kadarı geçebilir."],
+    "membrane_all_through": ["{{target}}: the area is so large that the whole feed permeates.", "{{target}}: alan o kadar büyük ki beslemenin tamamı geçiyor."],
+    "membrane_condenses": ["{{target}}: the retentate begins to condense; a real module would be damaged or work worse.", "{{target}}: kalan akım yoğuşmaya başlıyor; gerçek modül zarar görür ya da kötü çalışır."],
+    "membrane_bore_drop": ["{{target}}: the permeate loses {{percent}} % of its outlet pressure inside the fibres. Use shorter or wider fibres.", "{{target}}: süzüntü, lif içinde çıkış basıncının %{{percent}} kadarını kaybediyor. Daha kısa ya da daha geniş lif kullanın."],
+    "osmosis_feed": ["{{target}} needs a liquid feed that is mostly water.", "{{target}} çoğu su olan sıvı bir besleme ister."],
+    "osmosis_recovery": ["{{target}}: this recovery cannot be reached; the osmotic pressure rises to the feed pressure. Raise the pressure or lower the recovery.", "{{target}}: bu geri kazanıma ulaşılamaz; osmotik basınç besleme basıncına çıkıyor. Basıncı artırın ya da geri kazanımı düşürün."],
+    "osmosis_dry": ["{{target}}: more than 99.5 % of the water passes. Use less area.", "{{target}}: suyun %99,5'inden fazlası geçiyor. Daha az alan kullanın."],
+    "osmosis_no_flux": ["{{target}}: no water passes; the feed's osmotic pressure is {{osmotic}} bar.", "{{target}}: su geçmiyor; beslemenin osmotik basıncı {{osmotic}} bar."],
+    "osmosis_polarisation": ["{{target}}: solutes gather at the membrane to {{factor}} times the bulk concentration, so scaling is likely.", "{{target}}: çözünenler membranda ana akımın {{factor}} katına birikiyor; kireçlenme olasıdır."],
+    "adsorption_not_converged": ["The adsorption bed did not converge. Change the time or the amounts.", "Adsorpsiyon yatağı yakınsamadı. Süreyi ya da miktarları değiştirin."],
+    "adsorption_no_carrier": ["The bed takes up all the gas, so nothing leaves it. Use more gas, less adsorbent or an inert component.", "Yatak bütün gazı tutuyor, çıkan bir şey yok. Daha çok gaz, daha az adsorbent ya da tutulmayan bir bileşen kullanın."],
+    "adsorption_components": ["Enter 1 to {{most}} components.", "1 ile {{most}} arasında bileşen girin."],
+    "adsorption_names": ["Two components have the same name.", "İki bileşenin adı aynı."],
+    "adsorption_fractions": ["The mole fractions add up to more than 1.", "Mol kesirlerinin toplamı 1'den büyük."],
+    "adsorption_nothing": ["No component adsorbs; enter a largest loading and an affinity.", "Hiçbir bileşen adsorplanmıyor; en büyük yükleme ve afinite girin."],
+    "adsorption_capacities": ["The largest loadings differ, so the extended Langmuir equation is not consistent with thermodynamics; compare with the ideal adsorbed solution.", "En büyük yüklemeler farklı; genişletilmiş Langmuir denklemi termodinamikle tutarlı değil. İdeal adsorplanmış çözeltiyle karşılaştırın."],
+    "adsorption_without_inert": ["Every component adsorbs. The bed starts full of {{component}}, the least adsorbed one.", "Bütün bileşenler adsorplanıyor. Yatak başta en az tutulan bileşenle ({{component}}) doludur."],
+    "adsorption_no_breakthrough": ["{{component}} does not break through in the time shown.", "{{component}} gösterilen sürede kaçmıyor."],
+    "adsorber_no_purge": ["{{target}}: regeneration by temperature needs a gas on its regeneration inlet.", "{{target}}: sıcaklıkla yenileme, yenileme girişinde bir gaz ister."],
+    "adsorber_temperature": ["{{target}}: the regeneration temperature must be above the feed ({{feed}} K) and above the regeneration gas.", "{{target}}: yenileme sıcaklığı beslemeden ({{feed}} K) ve yenileme gazından yüksek olmalı."],
+    "adsorber_pressure": ["{{target}}: the regeneration pressure must be below the treated gas and not above the regeneration gas ({{feed}} bar).", "{{target}}: yenileme basıncı temizlenen gazın altında olmalı ve yenileme gazını ({{feed}} bar) aşmamalı."],
+    "adsorber_no_feed": ["{{target}} has no feed.", "{{target}} beslemesi yok."],
+    "adsorber_rate": ["{{target}}: enter the rate k of {{component}}.", "{{target}}: {{component}} için k hızını girin."],
+    "adsorber_key": ["{{target}}: the key component must be in the feed and adsorb.", "{{target}}: anahtar bileşen beslemede bulunmalı ve adsorplanmalı."],
+    "adsorber_no_capacity": ["{{target}}: this regeneration takes nothing off the bed. Use more heat, less pressure or a cleaner gas.", "{{target}}: bu yenileme yataktan bir şey almıyor. Daha çok ısı, daha düşük basınç ya da daha temiz gaz kullanın."],
+    "adsorber_slips": ["{{target}}: the key component leaves the bed from the start. Use more adsorbent or a better regeneration.", "{{target}}: anahtar bileşen yataktan baştan beri çıkıyor. Daha çok adsorbent ya da daha iyi yenileme kullanın."],
+    "adsorber_no_product": ["{{target}}: filling the bed takes all the treated gas. Use a longer adsorption time or less adsorbent.", "{{target}}: yatağın doldurulması temizlenen gazın hepsini alıyor. Daha uzun adsorpsiyon süresi ya da daha az adsorbent kullanın."],
+    "adsorber_heat_short": ["{{target}}: the regeneration gas brings too little heat: {{given}} mol/s flow, {{needed}} mol/s are needed.", "{{target}}: yenileme gazı yeterli ısı getirmiyor: debi {{given}} mol/s, gereken {{needed}} mol/s."],
+    "adsorber_warm": ["{{target}}: the heat of adsorption warms the treated gas by {{rise}} K; the bed is calculated at the feed temperature, so it holds less in reality.", "{{target}}: adsorpsiyon ısısı temizlenen gazı {{rise}} K ısıtıyor; yatak besleme sıcaklığında hesaplanır, gerçekte daha az tutar."],
+    "adsorber_swing": ["{{target}}: the bed would warm and cool by up to {{rise}} K in a cycle; the calculation keeps it at one temperature and is too favourable.", "{{target}}: yatak bir çevrimde {{rise}} K'e kadar ısınıp soğur; hesap onu tek sıcaklıkta tutar ve fazla iyimserdir."]
   },
   "exchanger_types": {
     "label": ["Other exchanger types", "Diğer ısı değiştirici tipleri"],
@@ -1889,7 +1965,58 @@
       "batches_per_day": ["Batches per day", "Günlük parti"],
       "wash_stages": ["Stages", "Kademe sayısı"],
       "equipment_diameter": ["Diameter", "Çap"],
-      "equipment_length": ["Length", "Uzunluk"]
+      "equipment_length": ["Length", "Uzunluk"],
+      "membrane_area": ["Membrane area", "Membran alanı"],
+      "stage_cut": ["Stage cut (share that permeates)", "Kesim oranı (geçen pay)"],
+      "permeate_pressure": ["Permeate pressure", "Süzüntü basıncı"],
+      "fibre_inner_diameter": ["Fibre inner diameter", "Lif iç çapı"],
+      "fibre_outer_diameter": ["Fibre outer diameter", "Lif dış çapı"],
+      "fibre_length": ["Fibre length", "Lif uzunluğu"],
+      "pressure_ratio": ["Pressure ratio", "Basınç oranı"],
+      "fibres": ["Number of fibres", "Lif sayısı"],
+      "bore_drop": ["Pressure drop in the bores", "Lif içi basınç düşüşü"],
+      "recovery": ["Water recovery", "Su geri kazanımı"],
+      "water_permeability": ["Water permeability", "Su geçirgenliği"],
+      "film_velocity": ["Film coefficient of the feed side", "Besleme tarafı film katsayısı"],
+      "osmotic_coefficient": ["Osmotic coefficient", "Osmotik katsayı"],
+      "feed_pressure": ["Pressure after the feed pump", "Besleme pompası sonrası basınç"],
+      "recovery_efficiency": ["Efficiency of energy recovery", "Enerji geri kazanım verimi"],
+      "concentrate_pressure": ["Concentrate pressure after recovery", "Geri kazanım sonrası derişik basıncı"],
+      "water_flux": ["Mean flux", "Ortalama akı"],
+      "first_flux": ["Flux at the inlet", "Girişte akı"],
+      "last_flux": ["Flux at the end", "Sonda akı"],
+      "osmotic_pressure": ["Osmotic pressure of the feed", "Beslemenin osmotik basıncı"],
+      "concentrate_osmotic_pressure": ["Osmotic pressure of the concentrate", "Derişiğin osmotik basıncı"],
+      "salt_rejection": ["Rejection of solutes", "Çözünenlerin tutulması"],
+      "polarisation": ["Concentration at the membrane / in the bulk", "Membrandaki / ana akımdaki derişim"],
+      "least_energy": ["Least work for this recovery", "Bu geri kazanım için en az iş"],
+      "specific_energy": ["Work per volume of permeate", "Süzüntü hacmi başına iş"],
+      "pump_power": ["Feed pump power", "Besleme pompası gücü"],
+      "recovered_power": ["Recovered power", "Geri kazanılan güç"],
+      "adsorbent_mass": ["Adsorbent per bed", "Yatak başına adsorbent"],
+      "adsorption_time": ["Adsorption time", "Adsorpsiyon süresi"],
+      "outlet_limit": ["Outlet / inlet of the key component", "Anahtar bileşen: çıkış / giriş"],
+      "beds": ["Beds that adsorb", "Adsorplayan yatak"],
+      "regenerating_beds": ["Beds that are regenerated", "Yenilenen yatak"],
+      "bed_voidage": ["Void fraction of the bed", "Yatak boşluk oranı"],
+      "isotherm_temperature": ["Temperature of the isotherms", "İzotermlerin sıcaklığı"],
+      "regeneration_temperature": ["Regeneration temperature", "Yenileme sıcaklığı"],
+      "regeneration_pressure": ["Regeneration pressure", "Yenileme basıncı"],
+      "heating_share": ["Share of the time spent heating", "Isıtmaya ayrılan süre payı"],
+      "adsorbent_heat_capacity": ["Heat capacity of the adsorbent", "Adsorbentin ısı kapasitesi"],
+      "vessel_heat_capacity": ["Heat capacity of one vessel", "Bir kabın ısı kapasitesi"],
+      "regeneration_heat": ["Heater of the regeneration gas", "Yenileme gazı ısıtıcısı"],
+      "bed_heat": ["Heat per bed and cycle", "Yatak ve çevrim başına ısı"],
+      "least_regeneration_flow": ["Least regeneration gas", "En az yenileme gazı"],
+      "heat_use": ["Used share of the hot gas's heat", "Sıcak gaz ısısının kullanılan payı"],
+      "bed_swing": ["Adiabatic temperature swing of the bed", "Yatağın adyabatik sıcaklık salınımı"],
+      "working_capacity": ["Working capacity (key)", "Çalışma kapasitesi (anahtar)"],
+      "residual_loading": ["Loading at the start of adsorption (key)", "Adsorpsiyon başında yükleme (anahtar)"],
+      "saturation_loading": ["Loading at saturation", "Doygunlukta yükleme"],
+      "bed_use": ["Used share of the bed", "Yatağın kullanılan payı"],
+      "key_removal": ["Removal of the key component", "Anahtar bileşenin giderimi"],
+      "product_yield": ["Treated gas per feed", "Temizlenen gaz / besleme"],
+      "total_adsorbent": ["Adsorbent in all beds", "Bütün yataklardaki adsorbent"]
     },
     "ports": {
       "concentrate": ["concentrate", "derişik ürün"],
@@ -1915,7 +2042,12 @@
       "oversize": ["oversize", "elek üstü"],
       "undersize": ["undersize", "elek altı"],
       "slurry": ["slurry", "bulamaç"],
-      "solid": ["dried solid", "kurutulmuş katı"]
+      "solid": ["dried solid", "kurutulmuş katı"],
+      "permeate": ["permeate", "süzüntü"],
+      "retentate": ["retentate", "kalan"],
+      "treated": ["treated gas", "temizlenmiş gaz"],
+      "regeneration_in": ["regeneration gas in", "yenileme gazı giriş"],
+      "regeneration_out": ["regeneration gas out", "yenileme gazı çıkış"]
     },
     "groups": {
       "exchanger_target": ["Target (leaves two outlets open)", "Hedef (iki çıkış açık kalır)"],
@@ -1931,7 +2063,12 @@
       "product_size": ["Product", "Ürün"],
       "mill_time": ["Time in the mill", "Değirmendeki süre"],
       "outlet_moisture": ["Product", "Ürün"],
-      "batch_mass": ["Batch", "Parti"]
+      "batch_mass": ["Batch", "Parti"],
+      "membrane_target": ["Size or rate", "Boyutlandır ya da değerlendir"],
+      "permeate_pressure": ["Permeate", "Süzüntü"],
+      "water_permeability": ["Membrane", "Membran"],
+      "adsorption_end": ["End of adsorption", "Adsorpsiyonun sonu"],
+      "adsorbent_mass": ["Bed", "Yatak"]
     },
     "none_label": {
       "bed_thermal": ["Adiabatic", "Adyabatik"]
@@ -1981,7 +2118,10 @@
     "solution_crystallizer": ["Crystalliser", "Kristalizatör"],
     "rotary_dryer": ["Rotary dryer", "Döner kurutucu"],
     "tunnel_dryer": ["Tunnel dryer", "Tünel kurutucu"],
-    "batch_dryer": ["Batch dryer", "Kesikli kurutucu"]
+    "batch_dryer": ["Batch dryer", "Kesikli kurutucu"],
+    "gas_membrane": ["Gas membrane", "Gaz membranı"],
+    "reverse_osmosis": ["Reverse osmosis", "Ters ozmoz"],
+    "adsorption_beds": ["Adsorption beds", "Adsorpsiyon yatakları"]
   },
   "symbols": {
     "stage_column": {
@@ -2068,6 +2208,15 @@
     },
     "batch_dryer": {
       "trays": ["Trays", "Tepsiler"]
+    },
+    "gas_membrane": {
+      "module": ["Membrane module", "Membran modülü"]
+    },
+    "reverse_osmosis": {
+      "module": ["Membrane module", "Membran modülü"]
+    },
+    "adsorption_beds": {
+      "beds": ["Two beds in turn", "Sırayla çalışan iki yatak"]
     }
   },
   "unit_models": {
@@ -2130,7 +2279,10 @@
       "solution_crystallizer": ["The solubility is yours; the example is urea in water. Without a heat of crystallisation no duty is given.", "Çözünürlük sizden gelir; örnek sudaki üredir. Kristalleşme ısısı verilmezse ısı yükü hesaplanmaz."],
       "rotary_dryer": ["The wet solid is a feed of liquid moisture with the dry solid in it. Empty outlet temperature: that of adiabatic saturation. Heating of the solid has no zone of its own.", "Yaş katı, içinde kuru katı bulunan sıvı nem beslemesidir. Çıkış sıcaklığı boşsa adyabatik doyma sıcaklığı alınır. Katının ısınması ayrı bölge değildir."],
       "tunnel_dryer": ["The wet solid is a feed of liquid moisture with the dry solid in it. Critical moisture and coefficient come from a drying test.", "Yaş katı, içinde kuru katı bulunan sıvı nem beslemesidir. Kritik nem ve ısı katsayısı kurutma deneyinden gelir."],
-      "batch_dryer": ["The streams are averages over a cycle. The gas reaches all trays at its inlet state.", "Akımlar bir çevrimin ortalamasıdır. Gaz bütün tepsilere giriş koşulunda ulaşır."]
+      "batch_dryer": ["The streams are averages over a cycle. The gas reaches all trays at its inlet state.", "Akımlar bir çevrimin ortalamasıdır. Gaz bütün tepsilere giriş koşulunda ulaşır."],
+      "gas_membrane": ["Every component needs a permeance; 0 means it does not pass. Give the three fibre sizes to include the pressure drop inside the fibres. Join stages with compressors and recycles on the flowsheet.", "Her bileşenin bir geçirgenliği olmalı; 0 geçmez demektir. Lif içindeki basınç düşüşü için üç lif ölçüsünü de girin. Kademeleri akış şemasında kompresör ve geri döngülerle bağlayın."],
+      "reverse_osmosis": ["Osmotic pressure π = φ·R·T·Σ ν·c. Empty fields: φ 1 (sodium chloride: about 0.93), permeate at 1.013 bar, no film resistance, no energy recovery, pump efficiency 0.75. NaCl has 2 ions. Without a pump pressure the module works at the pressure of the feed stream.", "Osmotik basınç π = φ·R·T·Σ ν·c. Boş alanlar: φ 1 (sodyum klorür: yaklaşık 0,93), süzüntü 1,013 bar, film direnci yok, enerji geri kazanımı yok, pompa verimi 0,75. NaCl'de 2 iyon var. Pompa basıncı girilmezse modül besleme akımının basıncında çalışır."],
+      "adsorption_beds": ["Langmuir isotherm q = q_m·b·p/(1 + b·p) for every component; a component without a largest loading does not adsorb. Empty fields: 1 + 1 beds, 650 kg/m³, void fraction 0.4, isotherms at the feed temperature, half of the regeneration time for heating. Regeneration is taken as complete.", "Her bileşen için Langmuir izotermi q = q_m·b·p/(1 + b·p); en büyük yüklemesi girilmeyen bileşen adsorplanmaz. Boş alanlar: 1 + 1 yatak, 650 kg/m³, 0,4 boşluk, izotermler besleme sıcaklığında, yenileme süresinin yarısı ısıtma. Yenileme tam sayılır."]
     },
     "transfer": ["Film and pore resistance", "Film ve gözenek direnci"],
     "transfer_none": ["None", "Yok"],
@@ -2154,7 +2306,14 @@
       "concentration": ["Concentration", "Derişim"],
       "share": ["Share", "Pay"],
       "temperature": ["Temperature", "Sıcaklık"],
-      "solubility": ["Solubility", "Çözünürlük"]
+      "solubility": ["Solubility", "Çözünürlük"],
+      "permeances": ["Permeance", "Geçirgenlik"],
+      "solute_permeability": ["Permeability", "Geçirgenlik"],
+      "ions": ["Ions per formula", "Formül başına iyon"],
+      "adsorption_capacity": ["Largest loading", "En büyük yükleme"],
+      "adsorption_affinity": ["Affinity b", "Afinite b"],
+      "adsorption_heat": ["Heat of adsorption", "Adsorpsiyon ısısı"],
+      "uptake_rate": ["Rate k", "Hız k"]
     },
     "characteristic": ["Characteristic", "Karakteristik"],
     "characteristic_equal_percentage": ["Equal percentage", "Eşit yüzdeli"],
@@ -2179,7 +2338,22 @@
     "screen_model_table": ["Measured table", "Ölçülmüş tablo"],
     "gas_direction": ["Gas", "Gaz"],
     "gas_direction_counter": ["Against the solid", "Katıya karşı"],
-    "gas_direction_along": ["With the solid", "Katıyla aynı yönde"]
+    "gas_direction_along": ["With the solid", "Katıyla aynı yönde"],
+    "flow_pattern": ["Flow", "Akış"],
+    "flow_pattern_counter": ["Counter-current", "Ters akış"],
+    "flow_pattern_cross": ["Cross flow", "Çapraz akış"],
+    "flow_pattern_parallel": ["Co-current", "Paralel akış"],
+    "flow_pattern_mixed": ["Perfectly mixed", "Tam karışmış"],
+    "membrane_components": ["Permeance of the components", "Bileşenlerin geçirgenliği"],
+    "osmosis_components": ["Dissolved components", "Çözünmüş bileşenler"],
+    "adsorption_components": ["Isotherm and rate of the components", "Bileşenlerin izotermi ve hızı"],
+    "key_component": ["Key component", "Anahtar bileşen"],
+    "regeneration": ["Regeneration", "Yenileme"],
+    "regeneration_temperature": ["By temperature (hot gas)", "Sıcaklıkla (sıcak gaz)"],
+    "regeneration_pressure": ["By pressure", "Basınçla"],
+    "mixture_rule": ["Mixture", "Karışım"],
+    "mixture_rule_extended": ["Extended Langmuir", "Genişletilmiş Langmuir"],
+    "mixture_rule_ideal": ["Ideal adsorbed solution", "İdeal adsorplanmış çözelti"]
   },
   "hints": {
     "units": {
@@ -2322,12 +2496,29 @@
         "define": ["Dries batches on trays; the flowsheet sees the average flows, the results give cycle, chambers and inventory.", "Partileri tepsilerde kurutur; akış şeması ortalama debileri görür, sonuçlar çevrimi, bölmeleri ve stoku verir."],
         "ranges": [["Published example: 1.51 kg/(m²·h) in the constant-rate period", "Yayımlanmış örnek: sabit hız döneminde 1,51 kg/(m²·sa)"]],
         "mistakes": [["Forgetting the time to load and unload", "Doldurma ve boşaltma süresini unutmak"]]
+      },
+      "gas_membrane": {
+        "define": ["Splits a gas by how fast its components pass a membrane.", "Bir gazı, bileşenlerinin membrandan geçme hızına göre ayırır."],
+        "ranges": [],
+        "mistakes": [["A permeance measured with a pure gas can be far from that in a mixture", "Saf gazla ölçülen geçirgenlik, karışımdakinden çok farklı olabilir"], ["The pressure ratio limits the purity as much as the selectivity does", "Saflığı seçicilik kadar basınç oranı da sınırlar"]]
+      },
+      "reverse_osmosis": {
+        "define": ["Presses water through a membrane that holds back the dissolved substances.", "Suyu, çözünmüş maddeleri tutan bir membrandan basınçla geçirir."],
+        "ranges": [],
+        "mistakes": [["The osmotic pressure rises along the module; high recovery needs a higher feed pressure", "Osmotik basınç modül boyunca artar; yüksek geri kazanım daha yüksek besleme basıncı ister"], ["Without a film coefficient the salt that gathers at the membrane is ignored", "Film katsayısı girilmezse membranda biriken tuz hesaba katılmaz"]]
+      },
+      "adsorption_beds": {
+        "define": ["Takes components out of a gas on beds that adsorb and are regenerated in turn.", "Bir gazdaki bileşenleri, sırayla adsorplayan ve yenilenen yataklarda tutar."],
+        "ranges": [],
+        "mistakes": [["Regeneration is taken as complete; a real bed keeps more", "Yenileme tam sayılır; gerçek yatakta daha çok madde kalır"], ["Isotherm constants hold for one adsorbent and near their temperature only", "İzoterm sabitleri yalnızca bir adsorbent ve ölçüldükleri sıcaklık çevresi için geçerlidir"]]
       }
     },
     "refs": {
       "coulson": ["Coulson and Richardson, Chemical Engineering, vol. 2", "Coulson ve Richardson, Chemical Engineering, cilt 2"],
       "epa": ["US EPA, Air Pollution Control Cost Manual, 6th ed.", "ABD EPA, Air Pollution Control Cost Manual, 6. baskı"],
-      "nptel": ["NPTEL, Mass Transfer Operations, design of dryers", "NPTEL, Mass Transfer Operations, kurutucu tasarımı"]
+      "nptel": ["NPTEL, Mass Transfer Operations, design of dryers", "NPTEL, Mass Transfer Operations, kurutucu tasarımı"],
+      "geankoplis": ["Geankoplis, Transport Processes and Separation Process Principles, ch. 13", "Geankoplis, Transport Processes and Separation Process Principles, bölüm 13"],
+      "ruthven": ["Ruthven, Principles of Adsorption and Adsorption Processes, 1984", "Ruthven, Principles of Adsorption and Adsorption Processes, 1984"]
     }
   },
   "properties": {

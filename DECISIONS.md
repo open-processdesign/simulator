@@ -1060,3 +1060,10 @@ When a published example prints a number that its own data do not give (coarse i
 ## D612 — Pressure on the wrong side warns, it does not stop (Claude, Duet; T809 to T811)
 
 A pump or a compressor with an outlet below its inlet, and a valve with an outlet above it, still solve and close their balances, but now carry the warning `pressure_wrong_way`. An error would stop flowsheets that were saved with such a value. The expander, the polytropic and the multistage compressor keep the error that they always had.
+
+## D560 — Component tables and cyclic beds (Claude, Duet; T450 to T455)
+
+- A unit described as data can now ask for one number per component (`by_component` in the engine, `perComponent` on the screen); the values are in the options as `{component: SI number}`. A component without a value is an error unless the description has a usual value.
+- Staged membranes are not a unit of their own. The flowsheet already solves recycles, so a stage is one membrane unit and the example shows the plant. A cascade unit would hide compressors and their power.
+- Adsorption beds are solved as a cyclic steady state: the adsorption step is integrated, regeneration is an equilibrium with a heat balance. A full simulation of every step would need tens of cycles inside each pass of a recycle, too slow in the browser.
+- The calculators of `calc/` can be used in cases of the Validation Center by their name.

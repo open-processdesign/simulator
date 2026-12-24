@@ -875,3 +875,32 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 - **Dynamics.** Fifteen small plants (tanks, reactors, exchanger, drums, kettle, condenser, gas vessels, column A, level and pressure loops) go through the same checks: at rest at the steady state (1e-5; column A 2e-3, because it starts from a straight profile), closer with a smaller tolerance, balances (1e-6), and one run in two halves (1e-5). Responses are compared with exact solutions (Erlang's distribution, level ramps, series and reversible reactions, dead times) or with the equations written out for SciPy (column A at four other inputs: 2e-5 in the mole fractions; choked and unchoked vessels: 1e-5; blend temperatures: 1e-4 K).
 - **Relief.** Flashing flow of boiling water against homogeneous equilibrium with IAPWS-95: the mass flux with Peng and Robinson's equation is 3.0 % low at 5 bar, 4.4 % at 20 bar and 6.4 % at 60 bar, which gives an area that much larger. The liquid volume comes from a density correlation and not from the equation of state; for boiling water ∫v dP and the enthalpy difference to the throat therefore differ by about 11 %. The flux uses ∫v dP.
 - **Found and fixed.** (1) An absent component swings around zero within the tolerance; cutting it off there bent the equations, and the exchanger example needed 1,285 steps and 88 s instead of 33 steps and 3 s. (2) A tank that ran empty stopped the integration; now a film of 1e-5 of the first contents stays. (3) A front that left one dead-time line and entered a second one was smeared over a step of the solver; it is now located.
+
+## Membranes and adsorption (T450 to T455)
+
+Tests: `engine/tests/test_membranes.py`, `engine/tests/test_adsorption.py`; six cases in the Validation Center.
+
+| Check | Reference | Result |
+|---|---|---|
+| Three gases, mixed cell: six mole fractions, 354 m² | Geankoplis, example 13.5-1 | within 0.0001 and 0.01 % |
+| Oxygen from air, mixed and cross flow | Geankoplis, examples 13.4-2 and 13.6-1 (hand integration) | y within 0.001, area within 0.4 % |
+| Leanest reject of a mixed cell | Geankoplis, example 13.4-3, 0.1932 and 0.28 | within 0.001 |
+| Two-stage CO₂ plant with a recycle | Alabid and Dinca (2023), calculated with CHEMCAD | captured CO₂ 0.05 %, CO₂ to the stack 1.3 %, nitrogen 0.1 %; the small nitrogen flow in the product 11 % and the recycle 7 % off |
+| Pressure drop in hollow fibres | marching solution written in the test | 2 % (viscosity of nitrogen from NIST) |
+| Osmotic pressure of 0.1 mol/kg NaCl | Geankoplis, example 13.9-1, 4.88 atm (van 't Hoff) | within 0.01 atm |
+| Water flux and rejection | Geankoplis, example 13.10-1 | 0.3 %; 0.001 |
+| Brackish water plant, measured: recovery 70.1 %, rejection 95.5 % | Al-Obaidi et al. (2018) | 71.2 % and 95.2 % |
+| Area for a salt that cannot pass | integral of dV/(ΔP − π) | 1e-4 |
+| Methane with nitrogen on activated carbon, measured, 8 points | Gasem and Robinson (2001), DOE | total 2 to 7 % low; larger component within 14 % |
+| Methane with CO₂, 8 points | the same | total within 3 %; larger component within 9 % |
+| Ideal adsorbed solution, 25 random mixtures | numerical integrals of the pure isotherms | 1e-5 |
+| Breakthrough of a trace component | the second-order solution of `separation.py` | 2 % |
+| Two fronts, plateau above the feed | balances over a front | 1 % |
+
+Limits and what is not checked:
+
+- The two-stage paper does not state the flow pattern, the permeate pressure and the permeance of oxygen. Counter-current flow at 1.013 bar was taken because it is the usual module; the other patterns capture 12 to 47 % less CO₂.
+- Permeances do not depend on pressure, temperature or the other gases. There is no sweep gas.
+- Reverse osmosis: one osmotic coefficient for all solutes, volumes of pure water, no scaling and no correlation for the film coefficient. The film coefficient of the measured plant was read as the middle of the paper's figures.
+- The minor component of a mixture is predicted worse than the total: nitrogen beside methane is up to 12 % off, CO₂ beside much methane up to 32 %. The extended Langmuir equation is worse for methane beside CO₂ (20 % on average against 6 %).
+- **Adsorption beds are the best case:** the bed is at the feed temperature while it adsorbs, and regeneration reaches equilibrium. No published cycle with every input was found, so the unit is checked by balances, by hand calculations of the heat and by its limits only.

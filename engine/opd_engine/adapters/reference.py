@@ -1427,6 +1427,16 @@ class ReferenceAdapter:
                 problem = self._converge(block, fs, th, states, solve_unit, issues)
                 if problem is None and live:
                     problem = _settle_solids(block, solids, solve_unit)
+                if problem is None and not live:
+                    # The loop left out the search for other steady states of its tanks: only the warning is wanted (D643).
+                    for uid in block.units:
+                        tank = fs.unit(uid)
+                        if tank.type == "cstr" and uid not in self.own_units and "temperature" not in tank.specs:
+                            kept = [(table, dict(table)) for table in (states, unit_results, profiles, traces)]
+                            solve_unit(uid)
+                            for table, before in kept:
+                                table.clear()
+                                table.update(before)
             if problem is not None:
                 issues.append(problem)
                 return self._result(doc, False, issues)

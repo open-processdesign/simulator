@@ -1105,7 +1105,7 @@ Wegstein looks at each variable alone. It is the quickest method for one loop an
 
 ## D643 — Several steady states (Claude, Duet; T517)
 
-- An adiabatic or cooled stirred tank with one reaction is searched for all its steady states after the flowsheet is solved. If there are more, the unit warns with their temperatures. The run keeps showing the cold one, as before; the option `steady_state: "hot"` chooses the burning one. A feed that lights by itself, which the solver could not solve, is now found by the same search.
+- An adiabatic or cooled stirred tank with one reaction is searched for all its steady states; inside a recycle this happens once, after the loop has converged, and changes no result. If there are more, the unit warns with their temperatures. The run keeps showing the cold one, as before; the option `steady_state: "hot"` chooses the burning one. A feed that lights by itself, which the solver could not solve, is now found by the same search.
 - For loops the simultaneous solution has a search from other temperatures of the tear streams. It is an option because it costs several solutions.
 
 ## D644 — The optimiser says what is missing (Claude, Duet; T520)

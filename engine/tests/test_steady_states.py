@@ -90,6 +90,18 @@ def test_a_single_state_gives_no_warning(T_in):
         assert T == pytest.approx(known[0], abs=0.5) and not warnings
 
 
+def test_a_tank_inside_a_recycle_warns_too():
+    """A tenth of the outlet comes back. The warning changes nothing in the results: the balance of the tank stays closed."""
+    doc = tank(380.0)
+    feed, reactor, product = doc["units"]
+    doc["units"] = [feed, {"id": "M", "type": "mixer"}, reactor, {"id": "SP", "type": "splitter", "specs": {"split_back": q(0.1, "1")}}, product]
+    link = lambda id_, a, out, b, port, **more: {"id": id_, "from": {"unit": a, "port": out}, "to": {"unit": b, "port": port}, **more}
+    doc["streams"] = [link("S1", "FEED", "out", "M", "in1", state=doc["streams"][0]["state"]), link("S0", "M", "out", "R-1", "in"),
+                      link("S2", "R-1", "out", "SP", "in"), link("BACK", "SP", "back", "M", "in2"), link("S4", "SP", "out", "P", "in")]
+    T, [warning] = run(doc)
+    assert warning.params["count"] == 3 and warning.params["shown"] == f"{T:.1f} K"
+
+
 def test_a_fixed_temperature_and_a_wrong_choice():
     doc = tank(380.0)
     doc["units"][1]["specs"] = {"volume": q(V, "m3"), "temperature": q(600, "K")}

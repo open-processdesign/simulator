@@ -297,6 +297,12 @@ def test_loss_coefficient_alone_and_roughness_not_given():
     assert s["flows"][0] == pytest.approx(math.pi * 0.0025 * math.sqrt(2 * 2e5 / 1000 / K), rel=1e-3)
     bare = {"id": "1", "from": "A", "to": "B", "length": 100, "diameter": 0.1}
     assert _Pipe(bare, 997.0, 8.9e-4).head_loss(0.01) == _Pipe({**bare, "roughness": 0.0}, 997.0, 8.9e-4).head_loss(0.01)
+    pipe_specs = {"pipe_diameter": q(0.1, "m"), "pipe_length": q(100, "m")}
+    empty, _ = run("pipe", pipe_specs, 298.15, 5e5, "IAPWS97", component("water"), flow=500.0)
+    smooth, _ = run("pipe", {**pipe_specs, "pipe_roughness": q(0.0, "m")}, 298.15, 5e5, "IAPWS97", component("water"), flow=500.0)
+    steel, _ = run("pipe", {**pipe_specs, "pipe_roughness": q(4.6e-5, "m")}, 298.15, 5e5, "IAPWS97", component("water"), flow=500.0)
+    assert empty == smooth and empty["roughness"] == 0.0 and steel["roughness"] == 4.6e-5
+    assert empty["pressure_drop"] < 0.9 * steel["pressure_drop"]
 
 
 def test_margin_against_cavitation():

@@ -2175,3 +2175,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - differences kept in `docs/VALIDATION.md`: flashing water 3 to 6 % below IAPWS-95 with Peng and Robinson's equation.
 - blocked: T995, T998, T1003, T1004 wait for an independent expert, like T492, T495, T500, T501.
 - the share of this session (T396 to T406, T471 to T501, T534 and their tests) is complete except for the blocked tasks.
+
+## 2026-12-24 · T1262, T1263 · Claude (Duet, third session)
+- done: water and steam of IF97 in the line, pump, network, economic diameter, tank and relief tools; every line result shows the roughness it used, new pipes and headers are placed with 0.046 mm (D613). Results of saved files do not change.
+- changed: a vapour that is still dry in the throat of a relief nozzle takes the discharge coefficient 0.975 of a gas; before, wetness behind the throat was enough for 0.85.
+- open: relief lines refuse steam that would be wet behind the device.
+- done: T769, T808, T848 and T849 closed with the measurements of T529 to T532 (25 of 29 cases linked, the others have a reason).
+- blocked: T796 waits for T421 (condensation and two-phase friction between plates). It is the only open row of T734 to T849.

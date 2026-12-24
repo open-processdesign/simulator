@@ -3004,7 +3004,7 @@ def _solve_pipe(u, inlets, outs, th, fs):
     P = feed.P - r["pressure_drop"]
     _require_positive_pressure(u, P)
     out = _scaled(th.flash(feed.zs, P=P, H=feed.H), feed.F)
-    results = {"pressure_drop": _q(r["pressure_drop"], "Pa"), "velocity": _q(r["velocity_in"], "m/s")}
+    results = {"pressure_drop": _q(r["pressure_drop"], "Pa"), "velocity": _q(r["velocity_in"], "m/s"), "roughness": _q(roughness, "m")}
     results[_TRACE] = (_ut._pipe, feed, out, spec, mass_flow, method, r, results["pressure_drop"])
     if r["reynolds"] is not None:
         results.update(reynolds=_q(r["reynolds"], "1"), darcy_factor=_q(r["darcy_factor"], "1"))

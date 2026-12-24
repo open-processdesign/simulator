@@ -13,6 +13,9 @@ export type Setting =
   /** Names one component of the flowsheet. */
   | { component: string };
 
+/** Commercial steel (Moody 1944), in m. */
+export const STEEL_ROUGHNESS = 4.6e-5;
+
 /**
  * A flowsheet unit as data (D502), the counterpart of `engine/opd_engine/unit_models`. Texts: `units.<type>`,
  * `hints.units.<type>`, `symbols.<type>.<subtype>`, `flowsheet.specs.<spec or result>`, `unit_models.<option>`
@@ -37,4 +40,6 @@ export interface UnitModelDef {
   drawings: Record<string, string>;
   pictures: Record<string, string>;
   sources: HintSource[];
+  /** See `UnitDef`. */
+  start?: UnitDef["start"];
 }

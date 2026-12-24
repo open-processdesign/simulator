@@ -1044,7 +1044,7 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T766 | Parity verification/coverage: Extend sourced kinetic rate-constant data under the existing task. | T415 | VAL-RX-0269–VAL-RX-0276 (8) | done (Claude Duet): 4 of 8 cases linked; same records as T756, not duplicated |
 | T767 | Parity verification/coverage: Expand catalyst physical and kinetic records with provenance and applicable conditions. | T416 | VAL-RX-0277–VAL-RX-0284 (8) | done (Claude Duet): 3 of 8 cases linked; same records as T757, not duplicated |
 | T768 | Parity verification/coverage: Couple catalyst deactivation and changing reaction rates to the flowsheet. | T417 | VAL-RX-0285–VAL-RX-0292 (8) | done (Claude Duet): 5 of 8 cases linked |
-| T769 | Parity verification/coverage: Benchmark packed-bed and fluidized-bed reactors against independent data. | T529 | VAL-RX-0293–VAL-RX-0300 (8) | blocked: waits for T529 (measured beds); three published worked examples are linked already |
+| T769 | Parity verification/coverage: Benchmark packed-bed and fluidized-bed reactors against independent data. | T529 | VAL-RX-0293–VAL-RX-0300 (8) | done (Claude Duet): 8 of 8 cases linked; 14 measured ammonia profiles within 0.5 % NH₃ (root mean square); the fluidised bed gives 17 % where 22 % was measured |
 
 ### Validation suites: Heat transfer and utilities (300 planned scenarios)
 
@@ -1088,7 +1088,7 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T805 | Parity verification/coverage: Expand fouling resistance data with service conditions and applicability under existing task. | T430 | VAL-HT-0273–VAL-HT-0279 (7) | done (Claude Duet): 3 of 7 cases linked; only what the open source covers; more data wait for T304 |
 | T806 | Parity verification/coverage: Integrate fired-heater process heat, combustion and efficiency model as a flowsheet unit. | T431 | VAL-HT-0280–VAL-HT-0286 (7) | done (Claude Duet): 6 of 7 cases linked |
 | T807 | Parity verification/coverage: Integrate multiple-effect evaporator balances as a flowsheet unit. | T432 | VAL-HT-0287–VAL-HT-0293 (7) | done (Claude Duet): 6 of 7 cases linked |
-| T808 | Parity verification/coverage: Verify exchanger design/rating against independently available equipment performance data. | T530 | VAL-HT-0294–VAL-HT-0300 (7) | blocked: waits for T530 (measured performance of an exchanger); no open source with geometry and all four temperatures found |
+| T808 | Parity verification/coverage: Verify exchanger design/rating against independently available equipment performance data. | T530 | VAL-HT-0294–VAL-HT-0300 (7) | done (Claude Duet): 5 of 7 cases linked; measured overall coefficient −5 % (Kern) and +8 % (Bell–Delaware); film in plain tubes 21 % low |
 
 ### Validation suites: Hydraulics and pressure equipment (300 planned scenarios)
 
@@ -1133,8 +1133,8 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T845 | Parity verification/coverage: Extend choked-flow and cavitation checks for valves with valid ranges. | T468 | VAL-HY-0266–VAL-HY-0272 (7) | done (Claude Duet): 4 of 7 cases linked; the coefficient of incipient cavitation is entered by the user |
 | T846 | Parity verification/coverage: Expand independently sourced pump performance data under existing task; illustrative curves are not certified. | T469 | VAL-HY-0273–VAL-HY-0279 (7) | done (Claude Duet): 3 of 7 cases linked; same record as T832, not duplicated |
 | T847 | Parity verification/coverage: Expand sourced compressor maps under existing task; distinguish illustrative endpoints from verified surge/choke. | T470 | VAL-HY-0280–VAL-HY-0286 (7) | done (Claude Duet): 3 of 7 cases linked; same record as T831, not duplicated |
-| T848 | Parity verification/coverage: Validate pump and compressor predicted performance against independently sourced measurements. | T531 | VAL-HY-0287–VAL-HY-0293 (7) | blocked: waits for T531 (measured pumps and compressors) |
-| T849 | Parity verification/coverage: Validate two-phase piping against independent measurements. | T532 | VAL-HY-0294–VAL-HY-0300 (7) | blocked: waits for T532 (measured two-phase pressure drops) |
+| T848 | Parity verification/coverage: Validate pump and compressor predicted performance against independently sourced measurements. | T531 | VAL-HY-0287–VAL-HY-0293 (7) | done (Claude Duet): 7 of 7 cases linked; a compressor stage at four speeds and a pump at two; the rise of temperature at another speed is 6 % high |
+| T849 | Parity verification/coverage: Validate two-phase piping against independent measurements. | T532 | VAL-HY-0294–VAL-HY-0300 (7) | done (Claude Duet): 5 of 7 cases linked; 53 runs with air and water: Beggs–Brill 34 % high on average and never low, Lockhart–Martinelli 18 % low |
 
 ### Validation suites: Dynamic simulation and control (300 planned scenarios)
 
@@ -1359,6 +1359,6 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 |---|---|---|---|
 | T1260 | **Liquid enthalpy of the activity-coefficient packages.** With IDEAL, NRTL and the others, liquid water between 300 and 400 K takes 9 % too little heat: its heat capacity comes out as 4.09 kJ/(kg K) at 295 K, 3.74 at 365 K and 3.23 at 425 K, against 4.18, 4.21 and 4.31 of IF97; toluene is 6 % low between 300 and 370 K. Compare the caloric options of `GibbsExcessLiquid`. Belongs to the thermodynamic range (project Claude). | T770 | todo |
 | T1261 | **GERG-2008 calls liquid water a vapour at 300 K.** Pure water at 300 K and 1 to 50 bar has the density of the liquid (997 kg/m³) but a vapour fraction of 1, so a pump refuses it; at 350 K the fraction is 0. Belongs to T342 (project Claude). | T342, T770 | todo |
-| T1262 | **Roughness that is not given.** The pipe unit, the liquid network and the pump's line take a smooth wall when the roughness is left out; the line tool and the economic diameter take commercial steel (0.046 mm). For 10 L/s of water in 100 mm that is 13 % less friction. Use one rule and say which value was used; saved files with an empty field would change. | T204, T205 | todo |
-| T1263 | **IF97 in the hydraulic tools.** The pipe unit works with IF97 (T815); the line, pump, network and relief tools of the Analysis view still refuse it although density and viscosity are there. | T815 | todo |
+| T1262 | **Roughness that is not given.** The pipe unit, the liquid network and the pump's line take a smooth wall when the roughness is left out; the line tool and the economic diameter take commercial steel (0.046 mm). For 10 L/s of water in 100 mm that is 13 % less friction. Use one rule and say which value was used; saved files with an empty field would change. | T204, T205 | done (Claude Duet; D613): results show the roughness used and new pipes start with steel; empty fields of saved files keep their value |
+| T1263 | **IF97 in the hydraulic tools.** The pipe unit works with IF97 (T815); the line, pump, network and relief tools of the Analysis view still refuse it although density and viscosity are there. | T815 | done (Claude Duet): `test_if97_tools.py`; relief lines need steam that stays dry |
 | T1200 | **Rows with many settings.** In the flare header and the pressure network the tables with five to seven columns are wider than the form, so that values are cut off; each row becomes a block of its own fields, like the steps of the batch rectifier. | T499, T456 | done (Claude, 2026-12-24) |

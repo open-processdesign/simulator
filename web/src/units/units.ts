@@ -10,7 +10,7 @@ export const UNIT_SETS: UnitSet[] = ["SI", "METRIC", "ENGLISH"];
 export type Kind =
   | "temperature" | "temperature_difference" | "pressure" | "pressure_difference"
   | "molar_flow" | "power" | "ua" | "fraction" | "number" | "volume" | "time" | "molar_energy"
-  | "length" | "diameter" | "area" | "orifice_area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
+  | "length" | "diameter" | "roughness" | "area" | "orifice_area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
   | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "specific_heat" | "viscosity" | "amount" | "energy" | "percent"
   | "money" | "energy_price" | "emission" | "molar_volume" | "permeance" | "loading" | "rate_constant"
   | "particle_size" | "growth_rate" | "settling_velocity" | "cake_resistance" | "medium_resistance" | "mass_flux" | "nuclei_rate" | "molar_density" | "surface_tension" | "heat_flux" | "specific_energy"
@@ -45,6 +45,7 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   molar_energy: { SI: id("J/mol", 0), METRIC: scale("kJ/mol", 1e-3, 3), ENGLISH: scale("Btu/lbmol", 0.429922614, 1) },
   fraction: { SI: id("–", 4), METRIC: id("–", 4), ENGLISH: id("–", 4) },
   length: { SI: id("m", 3), METRIC: id("m", 3), ENGLISH: scale("ft", 3.280839895, 3) },
+  roughness: { SI: id("m", 6), METRIC: scale("mm", 1e3, 4), ENGLISH: scale("in", 39.37007874, 6) },
   diameter: { SI: id("m", 4), METRIC: scale("mm", 1e3, 2), ENGLISH: scale("in", 39.37007874, 3) },
   area: { SI: id("m²", 2), METRIC: id("m²", 2), ENGLISH: scale("ft²", 10.76391042, 1) },
   orifice_area: { SI: id("m²", 6), METRIC: scale("mm²", 1e6, 0), ENGLISH: scale("in²", 1550.0031, 3) },
@@ -138,7 +139,7 @@ const KIND_BY_NAME: Record<string, Kind> = {
   tube_length: "length",
   pipe_length: "length",
   pipe_diameter: "diameter",
-  pipe_roughness: "diameter",
+  pipe_roughness: "roughness",
   pipe_elevation: "length",
   static_pressure_drop: "pressure_difference",
   fittings_pressure_drop: "pressure_difference",

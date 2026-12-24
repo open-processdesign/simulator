@@ -404,8 +404,6 @@ def piping(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         fs = load({"format": "opd-flowsheet", "version": "0.1", "name": doc.get("name") or "draft",
                    "components": doc.get("components", []), "thermo": doc.get("thermo", {"package": "PR"}),
                    "units": [], "streams": []})
-        if fs.thermo.package == "IAPWS97":
-            raise DiagramError("unsupported_thermo", package="IAPWS97", engine="reference")
         th = _Thermo(fs)
         zs = [max(stream["mole_fractions"].get(cid, 0.0), 0.0) for cid in th.ids]
         zs = [z / sum(zs) for z in zs]

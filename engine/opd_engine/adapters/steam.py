@@ -119,10 +119,14 @@ def _at_tp(T: float, P: float) -> _State:
 
 
 class SteamFlasher:
-    """IF97 T–P, P–vapour quality, P–enthalpy and P–entropy flashes."""
+    """IF97 T–P, T–vapour quality, P–vapour quality, P–enthalpy and P–entropy flashes."""
 
-    def flash(self, *, P: float, T: float | None = None, VF: float | None = None,
+    def flash(self, *, P: float | None = None, T: float | None = None, VF: float | None = None,
               H: float | None = None, S: float | None = None) -> _State:
+        if P is None:
+            if T is None or VF is None or not _T_MIN <= T < _TC:
+                raise ValueError("IF97 needs a pressure, or a temperature on the saturation curve with a vapour quality")
+            P, T = max(eq.Psat_IAPWS(T), _P_MIN_SAT), None
         if not 0 < P <= 100e6:
             raise ValueError("IF97 pressure must be positive and at most 100 MPa")
         if T is not None:

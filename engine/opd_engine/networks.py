@@ -170,7 +170,8 @@ def _network(rho: float, mu: float, request: dict[str, Any]) -> dict[str, Any]:
                           "velocity": {"value": Q / p.area, "unit": "m/s"},
                           "head_loss": {"value": p.head_loss(Q), "unit": "m"},
                           "pressure_drop": {"value": rho * _G * p.head_loss(Q), "unit": "Pa"},
-                          "reynolds": {"value": Re, "unit": "1"}, "darcy_factor": {"value": f, "unit": "1"}})
+                          "reynolds": {"value": Re, "unit": "1"}, "darcy_factor": {"value": f, "unit": "1"},
+                          "roughness": {"value": p.eps, "unit": "m"}})
     supplied = [0.0] * len(nodes)
     for Q, (a, b) in zip(s["flows"], s["ends"]):
         supplied[a] -= Q
@@ -236,7 +237,8 @@ def _economic(rho: float, mu: float, stream: dict[str, Any], request: dict[str, 
     return {"ok": True, "issues": issues, "diameters": rows, "best": best["nps"],
             "values": {"flow": {"value": flow, "unit": "m3/s"}, "annual_factor": {"value": factor, "unit": "1"},
                        "diameter": best["diameter"], "velocity": best["velocity"], "total_cost": best["total_cost"],
-                       "pressure_drop": best["pressure_drop"], "power": best["power"]}}
+                       "pressure_drop": best["pressure_drop"], "power": best["power"],
+                       "roughness": {"value": roughness, "unit": "m"}}}
 
 
 # ---------------------------------------------------------------------- tool
@@ -248,8 +250,6 @@ def _liquid(doc: dict[str, Any], stream: dict[str, Any]) -> tuple[float, float]:
     fs = load({"format": "opd-flowsheet", "version": "0.1", "name": doc.get("name") or "draft",
                "components": doc.get("components", []), "thermo": doc.get("thermo", {"package": "PR"}),
                "units": [], "streams": []})
-    if fs.thermo.package == "IAPWS97":
-        raise DiagramError("unsupported_thermo", package="IAPWS97", engine="reference")
     th = _Thermo(fs)
     zs = [max(stream["mole_fractions"].get(cid, 0.0), 0.0) for cid in th.ids]
     zs = [z / sum(zs) for z in zs]
@@ -260,7 +260,7 @@ def _liquid(doc: dict[str, Any], stream: dict[str, Any]) -> tuple[float, float]:
         raise DiagramError("diagram_no_equilibrium") from exc
     if res.VF is not None and float(res.VF) > 1e-6:
         raise DiagramError("pump_liquid_required")
-    liquid = res.liquids[0] if getattr(res, "liquids", None) else res
+    liquid = res.liquids[0] if getattr(res, "liquids", None) else res.liquid0 or res
     masses = th.constants.MWs
     mw = sum(z * m for z, m in zip(zs, masses))
     mu = th.props.ViscosityLiquidMixture.mixture_property(T, P, zs, [z * m / mw for z, m in zip(zs, masses)])

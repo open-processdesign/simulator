@@ -1047,6 +1047,12 @@ Flows are set at the outlets of inventories: a given flow, a valve between two p
 
 The start is the converged flowsheet. What the cells of a reactor or exchanger change against it is reported, not adjusted. The older "Dynamic flowsheet" stays for quick studies in which the units respond at once.
 
+## D506 — Relief flow by direct integration of the property method (Claude, Duet; T491)
+
+One nozzle model serves gas, liquid and two-phase flow: the largest mass flux along the isentrope, with homogeneous equilibrium between the phases. API 520 allows this beside the omega method, whose result the tool shows for comparison. Lines behind a device use adiabatic flow with friction for the same fluid. Letting down a vessel uses the closed vessel and the solver of D505; the flux is calculated after every step and carried through the step by the equation of a gas with the exponent found there.
+
+Every answer of these tools carries the warning that it is preliminary. Cases that need an independent expert (reaction, two-phase lines and networks, headers over time) are refused, not approximated.
+
 ## D560 — Component tables and cyclic beds (Claude, Duet; T450 to T455)
 
 - A unit described as data can now ask for one number per component (`by_component` in the engine, `perComponent` on the screen); the values are in the options as `{component: SI number}`. A component without a value is an error unless the description has a usual value.

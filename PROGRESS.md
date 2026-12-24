@@ -2132,6 +2132,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - limits: no reverse flow, one liquid phase, total condensers only.
 - next: safety, T491 to T499 without the blocked T492 and T495.
 
+## 2026-12-24 · T491, T493, T494, T496 to T499 · Claude (Duet)
+- done: Analysis tools "Relief orifice for any fluid", "Relief valve with its lines", "Bursting disc", "Flare and vent header" and "Letting down a vessel" (`calc/expansion.py`, `calc/relief.py`, `calc/blowdown.py`).
+- audit of the older relief tool (T497, T498): it takes the back pressure as given and a disc only as the factor 0.9; it stays for gas, liquid and fire cases, the new tools calculate the lines and the disc.
+- blocked: T492, T495, T500 and T501, independent expert review required.
+- checked: exact equations, a NASA table, makers' examples, a blowdown experiment; `docs/VALIDATION.md`.
+- next: test tasks of these topics (campaign cases of T396 to T406, T471 to T499, T534).
+
 ## 2026-12-24 · T450 to T455, T667 to T672 · Claude (Duet, second thread)
 - done: gas membrane, reverse osmosis and adsorption beds on the flowsheet; calculator "Adsorption of a mixture"; example of a two-stage CO₂ plant; units described as data can ask for one number per component.
 - checked: Geankoplis (gas membranes and reverse osmosis), a CHEMCAD plant from a paper, a measured brackish-water plant, 16 measured gas mixtures on activated carbon. Six new cases in the Validation Center.

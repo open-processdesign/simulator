@@ -723,17 +723,17 @@ T325 records the complete 212-point gap review as individually trackable work it
 
 | ID | Scope | Related work | Status |
 |---|---|---|---|
-| T491 | Extend relief modelling beyond the current preliminary tool to validated multiphase cases. | T159E, T205 | todo (extend; audit existing implementation) |
-| T492 | Assess DIERS-style reactive/multiphase relief model coverage and implement only with independent qualified review. | T159E | todo |
-| T493 | Develop validated emergency depressurization model with standard applicability limits. | T159F2, T159E | todo |
-| T494 | Develop validated transient blowdown calculations with inventory and boundary conditions. | T159F2, T159E | todo |
-| T495 | Develop coupled dynamic relief-network analysis with independent safety review. | T205, T159F2 | todo |
-| T496 | Extend relief device performance rating and applicability checks. | T159E | todo (extend; audit existing implementation) |
-| T497 | Audit coupled relief backpressure support, with independent reference cases. | T159E | todo (audit first) |
-| T498 | Audit bursting-disc sizing and applicability against appropriate sources. | T159E | todo (audit first) |
-| T499 | Develop validated flare-header hydraulic analysis for preliminary engineering. | T205, T159E | todo |
-| T500 | Extend reactive-system thermal-runaway assessment with independent data and qualified safety review. | T151, T159F2 | todo (extend; audit existing implementation) |
-| T501 | Develop validated multiphase relief piping network calculations; require independent safety review. | T205, T159E | todo |
+| T491 | Extend relief modelling beyond the current preliminary tool to validated multiphase cases. | T159E, T205 | done (Claude, 2026-12-24) |
+| T492 | Assess DIERS-style reactive/multiphase relief model coverage and implement only with independent qualified review. | T159E | blocked: independent expert review required |
+| T493 | Develop validated emergency depressurization model with standard applicability limits. | T159F2, T159E | done (Claude, 2026-12-24) |
+| T494 | Develop validated transient blowdown calculations with inventory and boundary conditions. | T159F2, T159E | done (Claude, 2026-12-24) |
+| T495 | Develop coupled dynamic relief-network analysis with independent safety review. | T205, T159F2 | blocked: independent expert review required |
+| T496 | Extend relief device performance rating and applicability checks. | T159E | done (Claude, 2026-12-24) |
+| T497 | Audit coupled relief backpressure support, with independent reference cases. | T159E | done (Claude, 2026-12-24) |
+| T498 | Audit bursting-disc sizing and applicability against appropriate sources. | T159E | done (Claude, 2026-12-24) |
+| T499 | Develop validated flare-header hydraulic analysis for preliminary engineering. | T205, T159E | done (Claude, 2026-12-24) |
+| T500 | Extend reactive-system thermal-runaway assessment with independent data and qualified safety review. | T151, T159F2 | blocked: independent expert review required |
+| T501 | Develop validated multiphase relief piping network calculations; require independent safety review. | T205, T159E | blocked: independent expert review required |
 
 ### Economics (P1)
 

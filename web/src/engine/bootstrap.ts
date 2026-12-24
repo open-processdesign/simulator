@@ -47,8 +47,15 @@ export interface OwnComponentRow {
   code: string | null;
 }
 
+/** Records with their sources that the data library reads (T323); they need no document. */
+export const LIBRARY = ["kinetics_library", "catalyst_data", "fouling", "material_properties", "cost_correlations", "find_emission_factors",
+  "list_tray_geometry", "diffusion_data"] as const;
+type LibraryCall = (typeof LIBRARY)[number];
+const isLibrary = (name: string): name is LibraryCall => (LIBRARY as readonly string[]).includes(name);
+
 /** Calculations of `opd_engine.runtime` that take a request beside the document. */
 export type Calculation =
+  | LibraryCall
   | "diagram"
   | "simultaneous"
   | "sankey"
@@ -443,6 +450,14 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       waste: runtime.waste_json as (doc: string, request: string) => string,
       emissions: runtime.emissions_json as (doc: string, request: string) => string,
       gerg2008: runtime.gerg2008_json as (request: string) => string,
+      kinetics_library: runtime.kinetics_library_json as (request: string) => string,
+      catalyst_data: runtime.catalyst_data_json as (request: string) => string,
+      fouling: runtime.fouling_json as (request: string) => string,
+      material_properties: runtime.material_properties_json as (request: string) => string,
+      cost_correlations: runtime.cost_correlations_json as (request: string) => string,
+      find_emission_factors: runtime.find_emission_factors_json as (request: string) => string,
+      list_tray_geometry: runtime.list_tray_geometry_json as (request: string) => string,
+      diffusion_data: runtime.diffusion_data_json as (request: string) => string,
       solid_liquid: runtime.solid_liquid_json as (doc: string, request: string) => string,
       envelope_lines: runtime.envelope_lines_json as (doc: string, request: string) => string,
       prsv: runtime.prsv_json as (doc: string, request: string) => string,
@@ -514,6 +529,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     },
     calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void): AnalysisResult {
       const body = JSON.stringify(request);
+      if (isLibrary(name)) return JSON.parse(api[name](body)) as AnalysisResult;
       if (name === "dynamics" && onPartial) return JSON.parse(api.dynamics(JSON.stringify(doc), body, (text) => onPartial(JSON.parse(text) as PartialResult))) as AnalysisResult;
       return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" || name === "vacuum" || name === "water_pinch" || name === "packed_bed" || name === "fluidised_bed" || name === "trickle_bed" || name === "reactive_distillation" || name === "agitator" || name === "kinetic_regression" || name === "steam_network" || name === "optimise_steam_network" || name === "gerg2008" || name === "catalyst_life" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },

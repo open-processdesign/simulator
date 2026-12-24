@@ -1865,3 +1865,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - checked: web tests, engine tests of the solids, and a real run in Chromium: feed with calcite, filter, air cooler.
 - limits: no size distribution on screen; the air cooler does not carry solids; no solids in recycles.
 - next: the screen of T318 once its engine part exists (ChatGPT), or T275/T276.
+
+## 2026-12-24 · T323 · Claude
+- done: Analysis → Reliability → Data library, for the data modules wired in #262.
+- fixed: a check that ran automatically kept the last answer when only the kind of calculation changed; its key now holds the name.
+- checked: web tests, and all eight sets with the real engine in Chromium.
+- limits: mass transfer correlations, tray equations and electrolyte NRTL need input forms and have no screen yet; a kinetic record cannot be sent to a reactor from here.
+- next: T275 or those forms.

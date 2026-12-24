@@ -312,3 +312,48 @@ def test_margin_against_cavitation():
         out = pumps(doc, {**request, "suction": {"pressure": 1e5, "height": required + margin - found}})
         assert out["values"]["npsh_margin"]["value"] == pytest.approx(margin)
         assert bool(out["issues"]) is warned, (required, margin, out["issues"])
+
+
+def test_limits_of_the_orifice_standard():
+    """ISO 5167-2: bore from 12.5 mm, pipe 50 to 1000 mm, β 0.1 to 0.75, Re from 5000 (from 16 000 β² above β = 0.56), 250 kPa at most."""
+    from opd_engine.calc import run as calc
+
+    base = {"meter": "orifice", "taps": "corner", "fluid": "liquid", "pipe_diameter": 0.1, "bore": 0.05, "pressure_difference": 2e4, "inlet_pressure": 1e6, "density": 1000.0, "viscosity": 1e-3}
+
+    def meter(**change):
+        out = calc("flow_meter", None, {**base, **change})
+        assert out["ok"], out["issues"]
+        return {k: v["value"] for k, v in out["values"].items()}, bool(out["issues"])
+
+    v, warned = meter()
+    assert not warned and v["reynolds"] == pytest.approx(4 * v["mass_flow"] / math.pi / 0.1 / 1e-3) and v["pipe_velocity"] == pytest.approx(v["mass_flow"] / 1000 / (math.pi * 0.0025))
+    for beta, least in ((0.5, 5000), (0.7, 16000 * 0.49)):
+        for share, outside in ((0.98, True), (1.02, False)):
+            Re = meter(bore=0.1 * beta)[0]["reynolds"]
+            # the flow hardly changes with the viscosity, so two corrections reach the wanted Reynolds number
+            mu = 1e-3
+            for _ in range(8):
+                mu *= Re / (share * least)
+                (v, warned) = meter(bore=0.1 * beta, viscosity=mu)
+                Re = v["reynolds"]
+            assert Re == pytest.approx(share * least, rel=1e-3) and warned is outside, (beta, share)
+    for change, outside in (({"pipe_diameter": 0.049, "bore": 0.02}, True), ({"pipe_diameter": 0.051, "bore": 0.02}, False), ({"bore": 0.0755}, True), ({"bore": 0.0745}, False), ({"bore": 0.0122}, True),
+                            ({"bore": 0.0128}, False), ({"pressure_difference": 2.52e5}, True), ({"pressure_difference": 2.48e5}, False)):
+        assert meter(**change)[1] is outside, change
+
+
+def test_choked_gas_valve_with_an_opening():
+    """IEC 60534: the flow does not grow beyond x = F_γ x_T, F_γ = γ/1.4, so the coefficient stays the same when the outlet pressure falls further."""
+    from test_unit_models import rated_valve
+
+    argon = [{"id": "ar", "name": "Argon", "cas": "7440-37-1"}]
+    base = {"comps": argon, "fractions": {"ar": 1}, "flow": 30, "package": "IDEAL", "valve_xt": q(0.5, "1")}
+    choke = 6e5 * (1 - 5 / 3 / 1.4 * 0.5)
+    kv = {}
+    for P2 in (choke * 1.1, choke * 0.99, choke * 0.5):
+        out = simulate(rated_valve(**base, pressure=q(P2, "Pa")))
+        values = out["document"]["results"]["units"]["U"]
+        kv[P2] = values["valve_kv"]["value"]
+        assert ("rated_valve_choked" in {i["code"] for i in out["issues"]}) is (P2 < choke)
+    a, b, c = kv.values()
+    assert a > b == pytest.approx(c, rel=1e-3)

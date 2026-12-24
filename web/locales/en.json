@@ -298,6 +298,7 @@
     "psrk_component": "PSRK has no groups for {{component}}.",
     "psrk_gaps": "PSRK has no published interaction for {{groups}}; the mixture is calculated without it.",
     "gerg_component": "GERG-2008 does not cover {{component}}. It knows methane to decane, isobutane, isopentane, N2, CO2, H2, O2, CO, H2O, H2S, He and Ar.",
+    "liquid_water_heat": "{{streams}}: liquid water. {{method}} gives liquid water a heat capacity about {{percent}} % too large, so heating and cooling duties come out too large. Under Thermodynamics, set Enthalpy to Ideal (Raoult's law), or use IAPWS-IF97 for pure water.",
     "gerg_range": "{{streams}}: outside the normal range of GERG-2008 ({{min}} to {{max}} K, up to {{pressure}} MPa).",
     "k_value_missing": "No K-values for {{components}}: Raoult's law is used there.",
     "k_value_range": "{{component}}: the temperature of {{streams}} is outside the range of its K-values ({{min}} to {{max}} K).",

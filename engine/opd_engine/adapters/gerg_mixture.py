@@ -78,6 +78,36 @@ class Gerg:
         n = np.real(n)
         return float(self._sum(n, self.v, self.volumes)[0] / n.sum() / 4.5)
 
+    def name(self, T: float, V: float, n: np.ndarray) -> str | None:
+        """The name "l" or "g" where the density settles it, else None (`thermo` then judges from derivatives of P).
+
+        Cold liquid water has a density that hardly changes with temperature, and there those derivatives name it a gas."""
+        n = np.real(n)
+        N = n.sum()
+        dense = float(self._sum(n, self.v, self.volumes)[0] / (N * V))
+        cold = T * N * N / float(self._sum(n, self.Tc, self.temperatures)[0])
+        if cold >= 1.0:  # a dense gas beside water, for example, is no second liquid
+            return "g"
+        pure = np.count_nonzero(n) == 1
+        if cold < (1.0 if pure else 0.9):
+            if dense > (1.0 if pure else 1.3):
+                return "l"
+            if dense < (1.0 if pure else 0.6):
+                return "g"
+        return None
+
+    def first_branch(self, T: float, V: float, n: np.ndarray, slope: Callable[[float], float]) -> bool:
+        """False for a "gas" beyond the point where the pressure of the gas stops rising with density.
+
+        Below the critical temperature the isotherm of a multiparameter equation swings several times between gas and
+        liquid. A root on such a swing is no state of the fluid, though its Gibbs energy may be the lowest."""
+        n = np.real(n)
+        N = n.sum()
+        dense = float(self._sum(n, self.v, self.volumes)[0] / (N * V))
+        if dense < 0.05 or T * N * N >= float(self._sum(n, self.Tc, self.temperatures)[0]):
+            return True
+        return all(slope(k / 24 / V) > 0 for k in range(1, 25))
+
     def terms(self, T: Any, V: Any, n: np.ndarray, x: np.ndarray | None = None) -> tuple[Any, Any, np.ndarray, np.ndarray | None]:
         """F = A_res/RT, ∂F/∂V and ∂F/∂n_i."""
         N, delta, ddelta, tau, dtau = self._reduced(T, V, n)

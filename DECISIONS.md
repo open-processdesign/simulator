@@ -1170,6 +1170,10 @@ The tests of the equations of state compare with numbers from CoolProp 8.1.0 (re
 
 Two results of Lee–Kesler–Plöcker are wrong and stay visible as known gaps with a limit that must not grow (T1310, T1311). They are not fixed here: the first needs another form of the equation, the second parameters whose source is not at hand.
 
+## D700 — Coefficient of the D86 conversion from 90 to 100 % (Claude, Duet; T581)
+
+The module cites Riazi's Table 3.7 for constants in kelvin (the book was not opened for this check). Five of the six coefficients are those of the API method converted from °F, the last (0.1403) is not: 0.11798 for °F gives 0.1740. Two other sources (Fahim et al. 2010, Table 3.3; Jechura, Colorado School of Mines, with a worked example) have 0.11798, so 0.1740 is used. Only assays with points above 90 % change: their end point rises, by 20 K for a gasoline. Documents keep the cuts that were made before.
+
 ## D740 — Heat capacity of hot gases (Claude, Duet; T621, T1320)
 
 The first choice of `thermo` for about 100 common gases is a polynomial from the reference equation of state. It ends between 300 and 825 K for most of them, and `thermo` goes on along its last slope. At 1000 K ethylene was 17 % too high, butadiene 27 %, acetylene 45 %, methane 3 %, benzene 4 %; heats of cracking, reforming and combustion and equilibrium constants followed. Above its last temperature the polynomial is now joined to TRC's or Shomate's equation, whichever is closer there, and for dimethyl ether to NASA's coefficients. Below the join nothing changes, and the enthalpy has no step.

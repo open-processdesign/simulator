@@ -2268,6 +2268,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - not checked: Grayson–Streed against measured K-values; T595 waits for T333.
 - next / blockers: T1310, T1311.
 
+## 2026-12-24 · T562, T563, T565 to T567, T570 to T573, T581 to T587 · Claude (Duet, thread H)
+- done: 185 of 193 planned cases of these 16 suites linked to tests that run (was 16); the other 8 have a reason in `docs/validation_case_plan.csv`.
+- found and corrected: the D86 conversion above 90 % (D700); "no fit found" for Wilson parameters of an ideal mixture although the data were met.
+- found and left as known limits (`docs/VALIDATION.md`): heat capacity of steam with cubic equations and of liquids near the critical point, some cold liquids, viscosity of benzene with methylcyclohexane 15 % too high.
+- open: T1300 (density of a liquid above 0.9 Tc).
+- next / blockers: none.
+
 ## 2026-12-24 · T617 to T626, T637 to T639, T645, T651, T652, T1320 to T1322, T1324 · Claude (Duet, thread K)
 - done: 156 of 191 planned cases of property data, phase diagrams, brines, component splitter and extraction linked; three new test files; references that the engine does not use (NASA TM-4513, NBS, NASA TN D-4496, Rogers and Pitzer).
 - found and fixed: heat capacities of hot gases (D740), viscosity of gas mixtures (D741), critical point of an envelope (D742), a bubble point that failed at random on some processors (T1321).

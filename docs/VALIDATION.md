@@ -1233,6 +1233,37 @@ A dense gas that `thermo` calls a liquid, such as methane at 200 bar, stopped th
 
 **Limits.** WILSON moves the azeotrope of ethanol and water the wrong way with pressure (T1323). Acetylene is 3.5 % high in heat capacity at 300 K, as in its reference equation of state. Two reactor results are outside the limit of the comparison with CHEMCAD: the outlet of the dimethyl ether reactor 3.03 K hotter (limit 3 K) and the duty of the HDA reactor 1.1 % smaller (limit 1 %); with NASA's data the first would be 2 K colder and the second is confirmed within 0.2 %. No openly readable measurements were found for the conductivity of liquid mixtures, the surface tension of hydrocarbon mixtures and quality lines. The packing catalogue (T716) has no data to test (D404).
 
+## Properties of streams and pure components (T563, T565 to T567, T570 to T573, T582, T587; `engine/tests/test_val_properties.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| Density, heat capacity, viscosity and conductivity of 21 pure fluids at 65 states: cold and hot liquids, thin and hot gases, gases under pressure | reference equations of state (Wolfram ThermodynamicData) | density 1 % (gas under pressure 3 %), heat capacity 3 %, viscosity 3 % for a gas and 5 % for a liquid, conductivity 5 %, except those below |
+| Density and heat capacity of five mixtures at 22 states, 200 to 900 K, up to 100 bar, with PR and SRK | Helmholtz-energy mixture models (CoolProp 8.1) | 1 % (gas under pressure 3 %); 3 % |
+| Enthalpy and entropy between two states of these mixtures, evaporation included | the same | gas 2 %; from a liquid 6 % with cubic equations, 3 % with IDEAL |
+| Viscosity of air, 150 to 1000 K and at 100 bar | Lemmon and Jacobsen (2004) | 3 % |
+| Viscosity of dimethyl ether with nitrogen, 298 and 323 K, 1 and 9 bar | J. Chem. Eng. Data 54 (2009) 1343, NIST ThermoML | 4 %; 4.5 % at 9 bar |
+| Viscosity of liquid benzene with methylcyclohexane | J. Chem. Thermodyn. 38 (2006) 1717, NIST ThermoML | 2 to 15 % too high |
+
+Closed forms: molar mass and flows by hand, cp = ∂H/∂T, Maxwell's relations, ideal gas and noble gas, entropy of mixing, Eucken's factor, ΔH = T ΔS at the boiling point.
+
+**Outside the limits, and left so.** Steam at 600 K and 50 bar with Peng–Robinson: heat capacity 16 % too low, viscosity 5 % too high (use IAPWS97). Propane at 340 K and 40 bar and ammonia at 360 K and 100 bar: heat capacity of the liquid 8.5 % too high, because the value of the saturated liquid is used at every pressure. Near freezing: viscosity of acetone 12 % and hexane 11 % too low, conductivity of ammonia 24 % and methanol 13 % too low. Densities of pure liquids are extrapolated above 0.9 Tc: water is 5 % too heavy at 620 K and 21 % at 640 K (T1300).
+
+## Fitted parameters, petroleum cuts, Hayden–O'Connell (T562, T581, T583 to T586; `engine/tests/test_val_fits.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| Parameters of NRTL, Wilson, UNIQUAC from data at 260, 340 and 430 K, 2 kPa and 1 MPa | data from the equations written a second time | 0.2 % |
+| k_ij of PR and SRK, five pairs, 180 to 390 K, up to 5 MPa and more | the same | 0.0002 |
+| Standard errors with scattered data | covariance from the derivatives of the second calculation | 1 %; k_ij 2 % |
+| Acetone–methanol and methanol–acetonitrile at 1 atm; carbon dioxide–propane at 273 and 303 K; propane–butane | measured, NIST ThermoML | P 1.5 %, y 0.01; with k_ij 3 %, 0.015 |
+| ASTM D86 to TBP of a gasoline, 0 to 100 % | worked example of J. Jechura, Colorado School of Mines | 0.3 °F |
+| Constants of 11 compounds from C6 to C20 taken as narrow cuts | CRC Handbook, NIST | 3 % on average; single ones molar mass 8 %, Pc 10 %, Tc 2 % |
+| Second virial coefficients of ethanol, water and the pair, three contributions, 303 to 363 K | Lawrence Berkeley Laboratory report (escholarship 2d2148bx), Table 4 | 0.4 % of the sums |
+
+**Found by these tests and corrected.** The last interval of the D86 conversion (90 to 100 %) had 0.1403 as its coefficient; two other sources give 0.11798 for °F, which is 0.1740 for K. The end point of the example came out 36 °F too low (D700). And a fit of Wilson's equation to data of an ideal mixture ended in "no fit found" although the data were met exactly.
+
+Not checked: the parameters a user needs for Hayden–O'Connell in the app (T333), D86 data beyond the 90 % point against measurements.
+
 ## Whole flowsheets, balances, environment and checks (T945 to T956, T974, T976 to T993; `engine/tests/test_val_plants.py`, `test_val_balances.py`, `test_val_environment.py`, `web/e2e/native.spec.ts`)
 
 230 of 240 planned cases are linked; the others have a reason in `validation_case_plan.csv`.

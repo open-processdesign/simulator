@@ -78,7 +78,7 @@ test("gives the numbers of the engine under Python", async ({ page }) => {
 });
 
 test("solves without a network after one visit, with the same numbers", async ({ page, context }) => {
-  const record = kept("flash-drum");
+  const record = kept("0.1.0/flash-drum");
   await listen(page);
   await page.goto("./");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });

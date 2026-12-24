@@ -1,0 +1,27 @@
+name: Wrong result
+description: A calculated value looks wrong. In the app, "File > Report a wrong result" fills in most of this.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: Which unit or stream, which value, and what you did before it. English or Turkish.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected value and where it comes from
+      description: A book with its page, a measurement, another program with its version, or your own calculation.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Shown in the report the app prepares, or under the results of a run.
+  - type: textarea
+    id: flowsheet
+    attributes:
+      label: Flowsheet
+      description: Optional. Attach the file from "File > Save as file". Issues are public, so leave out anything confidential.

@@ -15,13 +15,13 @@ export function OfflineInfo({ onAction }: { onAction?: () => void }) {
       {install && (
         <button type="button" onClick={() => { onAction?.(); install(); }}
           className="flex min-h-9 items-center gap-2 rounded-md border border-border-strong px-3 text-left text-sm text-text hover:bg-surface-muted">
-          <MonitorDown aria-hidden className="size-[18px] shrink-0 text-accent" />{t("offline.install")}
+          <MonitorDown aria-hidden className="size-[18px] shrink-0 text-accent-strong" />{t("offline.install")}
         </button>
       )}
       {hint && <p>{t("offline.install_apple")}</p>}
       {(ready || !online) && (
         <p className="flex items-center gap-2">
-          {ready ? <CircleCheck aria-hidden className="size-4 shrink-0 text-ok" /> : <CloudOff aria-hidden className="size-4 shrink-0 text-warn" />}
+          {ready ? <CircleCheck aria-hidden className="size-4 shrink-0 text-ok" /> : <CloudOff aria-hidden className="size-4 shrink-0 text-warn-text" />}
           {t(ready ? "offline.ready" : "offline.not_ready")}
         </p>
       )}

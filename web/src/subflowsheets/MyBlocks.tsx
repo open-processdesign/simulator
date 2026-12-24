@@ -29,7 +29,7 @@ export function MyBlocks({ query, onAdd }: { query: string; onAdd: (type: string
             <button type="button" draggable title={t("sub.add_block", { name: b.name })} onClick={() => onAdd(BLOCK_TYPE + b.id)}
               onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, BLOCK_TYPE + b.id); e.dataTransfer.effectAllowed = "move"; }}
               className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left">
-              <Boxes aria-hidden className="size-4 shrink-0 text-accent" />
+              <Boxes aria-hidden className="size-4 shrink-0 text-accent-strong" />
               <span className="truncate font-medium">{b.name}</span>
               <span className="ml-auto shrink-0 text-muted">{t("menu.units", { n: b.doc.units.length })}</span>
             </button>
@@ -40,7 +40,7 @@ export function MyBlocks({ query, onAdd }: { query: string; onAdd: (type: string
         ))}
       </ul>
       {!all.length && <p className="px-1 text-xs text-subtle">{t("sub.mine_empty")}</p>}
-      <button type="button" onClick={() => picker.current?.click()} className="mt-1 flex items-center gap-1.5 rounded-sm px-1 py-0.5 text-xs text-accent hover:underline">
+      <button type="button" onClick={() => picker.current?.click()} className="mt-1 flex items-center gap-1.5 rounded-sm px-1 py-0.5 text-xs text-accent-strong hover:underline">
         <FolderOpen aria-hidden size={13} />{t("sub.read_file")}
       </button>
       <input ref={picker} type="file" hidden accept=".json,application/json" aria-label={t("sub.read_file")} onChange={(e) => { const file = e.target.files?.[0]; if (file) void read(file); e.target.value = ""; }} />

@@ -35,7 +35,7 @@ function StreamEdgeView({ id, data, selected, style, markerEnd, sourceX, sourceY
           style={{ transform: `translate(${x}px, ${y}px) scale(${scale})`, zIndex: selected ? 2 : 1 }} onClick={data?.onSelect} onDoubleClick={data?.onOpen}
           data-stream={id}>
           <span className={cn("num absolute -translate-x-1/2 -translate-y-1/2 border bg-surface px-1 text-[10px] font-medium leading-[14px]",
-            selected ? "border-accent text-accent" : "border-text/70 text-text")}>{id}</span>
+            selected ? "border-accent text-accent-strong" : "border-text/70 text-text")}>{id}</span>
           {data && data.values.length > 0 && (
             <span data-testid={`values-${id}`} className={cn("num absolute flex flex-col whitespace-nowrap bg-bg/85 px-0.5 text-[9px] leading-[11px] text-muted",
               vertical ? "left-1 top-2" : "top-2 -translate-x-1/2 text-center")}>

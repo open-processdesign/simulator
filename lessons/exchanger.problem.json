@@ -1,0 +1,216 @@
+{
+ "id": "exchanger",
+ "order": 4,
+ "title": {
+  "en": "Heat exchanger",
+  "tr": "Isı değiştirici"
+ },
+ "statement": {
+  "en": "10 kg/s of water is cooled from 90 to 60 °C in counter flow with 15 kg/s of water at 20 °C. Find the duty, the outlet temperature of the cooling water, the logarithmic mean temperature difference and U·A. Heat capacity of water: 4.19 kJ/(kg K).",
+  "tr": "10 kg/s su, ters akışta 20 °C'deki 15 kg/s suyla 90 °C'den 60 °C'ye soğutuluyor. Isı yükünü, soğutma suyunun çıkış sıcaklığını, logaritmik ortalama sıcaklık farkını ve U·A değerini bulun. Suyun ısı kapasitesi: 4,19 kJ/(kg K)."
+ },
+ "steps": [
+  {
+   "text": {
+    "en": "Heat given off by the hot water.",
+    "tr": "Sıcak suyun verdiği ısı."
+   },
+   "equation": "Q = 10·4.19·(90 − 60) kW",
+   "value": 1257000.0,
+   "watch": {
+    "kind": "unit",
+    "id": "E-1",
+    "name": "duty"
+   }
+  },
+  {
+   "text": {
+    "en": "The cold water takes it up.",
+    "tr": "Soğuk su bu ısıyı alır."
+   },
+   "equation": "T_c,out = 20 °C + Q/(15·4.19)",
+   "value": 313.15,
+   "watch": {
+    "kind": "unit",
+    "id": "E-1",
+    "name": "cold_outlet_temperature"
+   }
+  },
+  {
+   "text": {
+    "en": "Temperature differences at both ends and their logarithmic mean.",
+    "tr": "İki uçtaki sıcaklık farkları ve logaritmik ortalamaları."
+   },
+   "equation": "ΔT₁ = 90 − 40 = 50 K,   ΔT₂ = 60 − 20 = 40 K,   ΔT_lm = (ΔT₁ − ΔT₂)/ln(ΔT₁/ΔT₂)",
+   "value": 44.8142,
+   "watch": {
+    "kind": "unit",
+    "id": "E-1",
+    "name": "lmtd"
+   }
+  },
+  {
+   "text": {
+    "en": "Size of the exchanger.",
+    "tr": "Eşanjörün büyüklüğü."
+   },
+   "equation": "UA = Q/ΔT_lm",
+   "value": 28049.1,
+   "watch": {
+    "kind": "unit",
+    "id": "E-1",
+    "name": "ua"
+   }
+  }
+ ],
+ "note": {
+  "en": "The program takes the enthalpy of water from the steam tables, where the heat capacity changes a little with temperature.",
+  "tr": "Program suyun entalpisini buhar tablolarından alır; orada ısı kapasitesi sıcaklıkla biraz değişir."
+ },
+ "flowsheet": {
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Worked problem: heat exchanger",
+  "components": [
+   {
+    "id": "water",
+    "name": "Water",
+    "cas": "7732-18-5",
+    "formula": "H2O"
+   }
+  ],
+  "thermo": {
+   "package": "IAPWS97"
+  },
+  "units": [
+   {
+    "id": "HOT",
+    "type": "feed"
+   },
+   {
+    "id": "COLD",
+    "type": "feed"
+   },
+   {
+    "id": "E-1",
+    "type": "heat_exchanger",
+    "specs": {
+     "hot_outlet_temperature": {
+      "value": 333.15,
+      "unit": "K"
+     }
+    }
+   },
+   {
+    "id": "HO",
+    "type": "product"
+   },
+   {
+    "id": "CO",
+    "type": "product"
+   }
+  ],
+  "streams": [
+   {
+    "id": "S1",
+    "from": {
+     "unit": "HOT",
+     "port": "out"
+    },
+    "to": {
+     "unit": "E-1",
+     "port": "hot_in"
+    },
+    "state": {
+     "temperature": {
+      "value": 363.15,
+      "unit": "K"
+     },
+     "pressure": {
+      "value": 200000.0,
+      "unit": "Pa"
+     },
+     "molar_flow": {
+      "value": 555.0843506179199,
+      "unit": "mol/s"
+     },
+     "mole_fractions": {
+      "water": 1
+     }
+    }
+   },
+   {
+    "id": "S2",
+    "from": {
+     "unit": "COLD",
+     "port": "out"
+    },
+    "to": {
+     "unit": "E-1",
+     "port": "cold_in"
+    },
+    "state": {
+     "temperature": {
+      "value": 293.15,
+      "unit": "K"
+     },
+     "pressure": {
+      "value": 200000.0,
+      "unit": "Pa"
+     },
+     "molar_flow": {
+      "value": 832.6265259268798,
+      "unit": "mol/s"
+     },
+     "mole_fractions": {
+      "water": 1
+     }
+    }
+   },
+   {
+    "id": "S3",
+    "from": {
+     "unit": "E-1",
+     "port": "hot_out"
+    },
+    "to": {
+     "unit": "HO",
+     "port": "in"
+    }
+   },
+   {
+    "id": "S4",
+    "from": {
+     "unit": "E-1",
+     "port": "cold_out"
+    },
+    "to": {
+     "unit": "CO",
+     "port": "in"
+    }
+   }
+  ],
+  "layout": {
+   "HOT": {
+    "x": 0,
+    "y": 100
+   },
+   "COLD": {
+    "x": 0,
+    "y": 270
+   },
+   "E-1": {
+    "x": 220,
+    "y": 185
+   },
+   "HO": {
+    "x": 440,
+    "y": 100
+   },
+   "CO": {
+    "x": 440,
+    "y": 270
+   }
+  }
+ }
+}

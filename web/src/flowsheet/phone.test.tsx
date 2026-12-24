@@ -51,10 +51,10 @@ describe("phone layout (T172)", () => {
     expect(screen.getByRole("dialog", { name: "Diğer" })).toBeInTheDocument();
   });
 
-  it("chooses an analysis tool from a list", () => {
+  it("chooses an analysis tool from a list", async () => {
     window.location.hash = "#/analysis";
     renderWithApp(<App />, flash());
-    fireEvent.change(screen.getByRole("combobox", { name: i18n.t("analysis.tools_label") }), { target: { value: "tank" } });
+    fireEvent.change(await screen.findByRole("combobox", { name: i18n.t("analysis.tools_label") }), { target: { value: "tank" } });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(i18n.t("analysis.tank.title"));
   });
 });

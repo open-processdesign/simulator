@@ -121,7 +121,7 @@ describe("instructor and student views", () => {
     const theirEngine = (): EngineClient => ({ ...fakeEngine(), simulate: async () => ({ result: theirs, ms: 3 }) });
     renderWithApp(<App />, student, theirEngine);
     expect(screen.getByText("Assignment: Flash homework", { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByText("Run the simulation, then your results are checked here.")).toBeInTheDocument();
+    expect(await screen.findByText("Run the simulation, then your results are checked here.")).toBeInTheDocument();
     expect(screen.queryByText("Make an assignment (for instructors)")).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Run" })[0]).toBeEnabled());
     await user.click(screen.getAllByRole("button", { name: "Run" })[0]);

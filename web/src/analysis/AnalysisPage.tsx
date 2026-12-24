@@ -19,6 +19,7 @@ import { Dynamics } from "./Dynamics";
 import { Footprint } from "./Footprint";
 import { Hazop } from "./Hazop";
 import { Lessons } from "./Lessons";
+import { WorkedProblems } from "./WorkedProblems";
 import { LiquidLiquid } from "./LiquidLiquid";
 import { McCabeThiele } from "./McCabeThiele";
 import { ModelComparison } from "./ModelComparison";
@@ -83,7 +84,7 @@ const OWN = [
   { key: "costs", tools: { utilities: Utilities, steam: SteamTool, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, emissions: Emissions, waste: Waste, sankey: SankeyTool, exchanger_network: ExchangerNetwork, exergy: ExergyTool, green: GreenMetrics, water_pinch: WaterPinch, price_records: PriceRecords } },
   { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, sheets: SafetySheets, hazards: HazardClasses, compatibility: Compatibility, safety_report: SafetyReport } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, data_library: DataLibrary, validation: ValidationCenter, reconcile: Reconcile, plant_data: PlantData } },
-  { key: "learn", tools: { lessons: Lessons, class_check: ClassCheck } },
+  { key: "learn", tools: { lessons: Lessons, problems: WorkedProblems, class_check: ClassCheck } },
 ] as const;
 /** The tools above and the calculators drawn from their definitions (D500). */
 export const GROUPS = OWN.map(({ key, tools }) => ({ key, tools: { ...tools, ...MODELS[key] } as Record<string, () => React.JSX.Element> }));

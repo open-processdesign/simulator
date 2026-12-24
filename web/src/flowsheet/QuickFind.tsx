@@ -23,7 +23,7 @@ export function QuickFind({ commands, label }: { commands: Command[]; label?: st
   const matches = commands.filter(c => normalize(c.label).includes(normalize(query.trim())));
   const execute = (command: Command) => { dialog.current?.close(); command.run(); };
   return <>
-    <button type="button" title={t("studio.find") + " (Ctrl+K)"} aria-label={t("studio.find")} onClick={open}>
+    <button type="button" title={t("studio.find") + " (Ctrl+K)"} aria-label={label ?? `${t("studio.find")} Ctrl K`} onClick={open}>
       {label ? <><Search size={20} /><span>{label}</span></> : <><Search size={16} /><kbd>Ctrl K</kbd></>}
     </button>
     <dialog ref={dialog} aria-label={t("studio.find")} className="quick-find" onClick={e => {

@@ -1,0 +1,228 @@
+{
+ "id": "pipe",
+ "order": 6,
+ "title": {
+  "en": "Pump and pipe",
+  "tr": "Pompa ve boru"
+ },
+ "statement": {
+  "en": "A pump raises the pressure of 15 kg/s of water at 20 °C from 1.013 bar by 3 bar with an efficiency of 70 %. The water then flows through 200 m of steel pipe with an inside diameter of 100 mm and a roughness of 0.046 mm, whose end lies 10 m higher. Find the power of the pump and the pressure drop of the pipe. Density 998.2 kg/m³, viscosity 1.002 mPa s.",
+  "tr": "Bir pompa 20 °C'deki 15 kg/s suyun basıncını 1,013 bar'dan 3 bar yükseltiyor; verimi %70. Su sonra iç çapı 100 mm, pürüzlülüğü 0,046 mm olan 200 m çelik borudan akıyor; borunun sonu 10 m yukarıda. Pompanın gücünü ve borunun basınç düşüşünü bulun. Yoğunluk 998,2 kg/m³, viskozite 1,002 mPa s."
+ },
+ "steps": [
+  {
+   "text": {
+    "en": "Shaft power of the pump.",
+    "tr": "Pompanın mil gücü."
+   },
+   "equation": "W = (ṁ/ρ)·ΔP/η = (15/998.2)·300000/0.70",
+   "value": 6440.16,
+   "watch": {
+    "kind": "unit",
+    "id": "P-1",
+    "name": "power"
+   }
+  },
+  {
+   "text": {
+    "en": "Velocity in the pipe.",
+    "tr": "Borudaki hız."
+   },
+   "equation": "v = ṁ/(ρ·πD²/4)",
+   "value": 1.9133,
+   "watch": {
+    "kind": "unit",
+    "id": "L-1",
+    "name": "velocity"
+   }
+  },
+  {
+   "text": {
+    "en": "Reynolds number: turbulent.",
+    "tr": "Reynolds sayısı: türbülanslı."
+   },
+   "equation": "Re = ρvD/µ",
+   "value": 190605.0,
+   "watch": {
+    "kind": "unit",
+    "id": "L-1",
+    "name": "reynolds"
+   }
+  },
+  {
+   "text": {
+    "en": "Friction factor (Darcy) from Swamee and Jain.",
+    "tr": "Swamee ve Jain'den sürtünme katsayısı (Darcy)."
+   },
+   "equation": "f = 0.25/[log₁₀(ε/(3.7D) + 5.74/Re^0.9)]²",
+   "value": 0.0188056,
+   "watch": {
+    "kind": "unit",
+    "id": "L-1",
+    "name": "darcy_factor"
+   }
+  },
+  {
+   "text": {
+    "en": "Pressure drop by height.",
+    "tr": "Yükseklikten gelen basınç düşüşü."
+   },
+   "equation": "ΔP_h = ρg·10 m",
+   "value": 97923.4,
+   "watch": {
+    "kind": "unit",
+    "id": "L-1",
+    "name": "static_pressure_drop"
+   }
+  },
+  {
+   "text": {
+    "en": "Friction and height together.",
+    "tr": "Sürtünme ve yükseklik birlikte."
+   },
+   "equation": "ΔP = f·(L/D)·ρv²/2 + ΔP_h,   ΔP_f = 0.6872 bar",
+   "value": 166642.0,
+   "watch": {
+    "kind": "unit",
+    "id": "L-1",
+    "name": "pressure_drop"
+   }
+  }
+ ],
+ "note": {
+  "en": "The program solves Colebrook's equation; Swamee and Jain approximate it within about 1 %.",
+  "tr": "Program Colebrook denklemini çözer; Swamee ve Jain ona yaklaşık %1 içinde yaklaşır."
+ },
+ "flowsheet": {
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Worked problem: pump and pipe",
+  "components": [
+   {
+    "id": "water",
+    "name": "Water",
+    "cas": "7732-18-5",
+    "formula": "H2O"
+   }
+  ],
+  "thermo": {
+   "package": "IAPWS97"
+  },
+  "units": [
+   {
+    "id": "FEED",
+    "type": "feed"
+   },
+   {
+    "id": "P-1",
+    "type": "pump",
+    "specs": {
+     "pressure_increase": {
+      "value": 300000.0,
+      "unit": "Pa"
+     },
+     "efficiency": {
+      "value": 0.7,
+      "unit": "1"
+     }
+    }
+   },
+   {
+    "id": "L-1",
+    "type": "pipe",
+    "specs": {
+     "pipe_diameter": {
+      "value": 0.1,
+      "unit": "m"
+     },
+     "pipe_length": {
+      "value": 200,
+      "unit": "m"
+     },
+     "pipe_roughness": {
+      "value": 4.6e-05,
+      "unit": "m"
+     },
+     "pipe_elevation": {
+      "value": 10,
+      "unit": "m"
+     }
+    }
+   },
+   {
+    "id": "OUT",
+    "type": "product"
+   }
+  ],
+  "streams": [
+   {
+    "id": "S1",
+    "from": {
+     "unit": "FEED",
+     "port": "out"
+    },
+    "to": {
+     "unit": "P-1",
+     "port": "in"
+    },
+    "state": {
+     "temperature": {
+      "value": 293.15,
+      "unit": "K"
+     },
+     "pressure": {
+      "value": 101325.0,
+      "unit": "Pa"
+     },
+     "molar_flow": {
+      "value": 832.6265259268798,
+      "unit": "mol/s"
+     },
+     "mole_fractions": {
+      "water": 1
+     }
+    }
+   },
+   {
+    "id": "S2",
+    "from": {
+     "unit": "P-1",
+     "port": "out"
+    },
+    "to": {
+     "unit": "L-1",
+     "port": "in"
+    }
+   },
+   {
+    "id": "S3",
+    "from": {
+     "unit": "L-1",
+     "port": "out"
+    },
+    "to": {
+     "unit": "OUT",
+     "port": "in"
+    }
+   }
+  ],
+  "layout": {
+   "FEED": {
+    "x": 0,
+    "y": 100
+   },
+   "P-1": {
+    "x": 220,
+    "y": 100
+   },
+   "L-1": {
+    "x": 440,
+    "y": 100
+   },
+   "OUT": {
+    "x": 660,
+    "y": 100
+   }
+  }
+ }
+}

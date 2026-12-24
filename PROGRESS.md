@@ -1655,6 +1655,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - Tests: 12 passed in tests/test_solid_liquid.py.
 - Next / blockers: Claude review and any runtime integration. T191 still needs a verified Hayden-O'Connell implementation or the complete published equations.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T310
+
+- Done: mass_transfer_correlations.py lists and evaluates seven Sherwood correlations with applicability warnings and comparison by geometry (D191).
+- Tests: engine/tests/test_mass_transfer_correlations.py (20 passed).
+- Next / blockers: runtime and screen. T195 still needs a verified single-source model with temperature and pressure limits and experimental validation.
+
 ## 2026-12-24 — Claude — T315C (electrolytes)
 
 - Done: three benchmark cases for electrolytes against the NIST tables of Hamer and Wu; `runs` in calculation cases (D246). They show in the Validation Center and in `opd benchmark`.

@@ -324,7 +324,7 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T220 | Searchable reaction kinetic data and applicability ranges. | T297 | todo (ChatGPT) |
+| T220 | Searchable reaction kinetic data and applicability ranges. | T297 | in progress (engine; first records) |
 | T221 | Langmuir–Hinshelwood rate laws (done in T148). What is left, benchmark parameter sets, is part of T220. | T148 | done |
 | T222 | Eley–Rideal kinetics with unit checks. | T148 | done (engine; 2026-12-24) |
 | T223 | Catalyst activity decay over time. Decay laws only; catalyst data stay with T298. | T298 | done (Claude; D215) |
@@ -437,14 +437,14 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T297 | Reaction kinetics including Arrhenius parameters, rate basis and reaction orders. | – | todo (ChatGPT) |
+| T297 | Reaction kinetics including Arrhenius parameters, rate basis and reaction orders. | – | in progress (engine; first records) |
 | T298 | Catalyst properties and provenance. | – | todo (ChatGPT) |
 | T299 | Packing area, void fraction and packing factors. | – | todo (ChatGPT) |
 | T300 | Pump head, efficiency and NPSH data. | – | todo (ChatGPT) |
 | T301 | Compressor maps and operating envelopes. | – | todo (ChatGPT) |
 | T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
 | T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |
-| T304 | Fouling resistances by service. | – | todo (ChatGPT) |
+| T304 | Fouling resistances by service. | – | in progress (engine; first records) |
 | T305 | Tray geometries and hydraulic correlations. | – | todo (ChatGPT) |
 | T306 | Materials and mechanical property data by temperature. | – | todo (ChatGPT) |
 | T307 | Cost correlations, price indices and allowable ranges. | – | todo (ChatGPT) |

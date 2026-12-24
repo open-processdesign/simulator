@@ -1705,6 +1705,12 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - checked: each tool in Chromium with the real engine and its starting values; `reactors.test.tsx`.
 - next: screens for the steam network, kinetic fit, waste and emissions.
 
+## 2026-12-24 — ChatGPT, reviewed by Claude — T297, T220 and T304
+
+- Done: `kinetics_library.py` searches published rate laws and returns the reaction in the form the reactors take (D196). `fouling.py` searches measured fouling resistances (D197). First records: four reversible esterifications of fatty acids with methanol, and six measurements with calcium carbonate scaling water.
+- Tests: `engine/tests/test_kinetics_library.py` and `engine/tests/test_fouling.py` (16 passed). The entered values were compared with the two papers.
+- Next / blockers: more reactions and more services from sources with an open licence, then runtime and screen. The three rows stay in progress until then.
+
 ## 2026-12-24 — Claude — T254, T255, T268, T269, T293 (interface)
 
 - done: Analysis tools for the steam network (balance and lowest cost), kinetic fit, waste streams and emissions. `EditTable.tsx` (rows with a name, numbers and choices) and `fields.tsx` are shared by the new tools.

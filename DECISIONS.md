@@ -468,6 +468,8 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D207 · 2026-12-24 · The materials schedule is saved with the safety records (T284).** The rows are in `safety.materials`, beside the chemical records, so a new tag of a unit reaches them and undo works. A row is sent to the engine once it has a material and its three numbers; until then it is marked incomplete. The numbers start empty, not at the operating values, because a design value is a choice of the user.
+
 **D206 · 2026-12-24 · Layers and notes belong to the flowsheet file (T277, T278).** They are saved in an optional block `drawing`, beside `pid`, so a shared file looks the same for everyone and undo works. The engine ignores the block, and a change to it does not make results old.
 - Four fixed layers: equipment, pipes, instruments, notes. Own layers can follow when someone needs them.
 - A hidden layer is left out of the report and the SVG, PNG and DXF files too, so that what is shown is what is printed.

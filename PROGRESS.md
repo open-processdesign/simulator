@@ -1788,6 +1788,13 @@ Equation symbols use `P, T, h, F, Q, W` for pressure, temperature, molar enthalp
 - checked: adding, dragging, locking, hiding and undo in Chromium; `drawing.test.tsx`; schema and model test.
 - next: screen for the materials schedule (T284), then T285, T318, T275.
 
+## 2026-12-24 — Claude — T284 (interface)
+
+- done: Analysis tool "Materials schedule" (`MaterialSchedule.tsx`), rows in `safety.materials` (D207).
+- limits: the schedule is not yet in the printed report (T285).
+- checked: with the real engine in Chromium on the HDA example; `materialSchedule.test.tsx`.
+- next: T285, T318, T275.
+
 ## 2026-12-24 — Claude — hand-over
 
 The session that worked on the night of 23–24 December has stopped. None of its pull requests waits for work, and nothing of it runs or merges by itself.

@@ -175,6 +175,7 @@
         "chemicals": { "type": "object", "additionalProperties": false, "description": "Safety data sheets, GHS classes and pairs of components, checked by chemical_safety.py",
           "properties": { "sheets": { "type": "array", "items": { "type": "object" } }, "max_age_days": { "type": "integer", "minimum": 0 },
             "hazards": { "type": "array", "items": { "type": "object" } }, "pairs": { "type": "array", "items": { "type": "object" } } } },
+        "materials": { "type": "array", "items": { "type": "object" }, "description": "Materials schedule, checked by material_schedule.py" },
         "assumptions": { "type": "array", "items": { "type": "string" } },
         "documents": { "type": "array", "items": { "type": "string" } },
         "reviewers": { "type": "array", "items": { "type": "string" } },

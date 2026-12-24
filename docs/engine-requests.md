@@ -1,0 +1,122 @@
+# Requests and answers of the engine modules
+
+One example per function of `engine/opd_engine/runtime.py` that has no screen yet. `doc` is the solved document, a feed, a heater and a product with water and methanol. The first line is the request, the second one the answer. Numbers are rounded and long lists are cut here. All values are in SI units. The full list of options is at the top of each module, and the same requests run in `engine/tests/test_runtime_modules.py`.
+
+`sankey_json(doc, request)`
+
+```json
+{"mode": "mass"}
+{"ok": true, "mode": "mass", "component": null, "unit": "kg/s", "reference": null, "limit": 0.0001, "nodes": [{"id": "F", "label": "F", "kind": "feed", "external": 0.20821, "generation": null, "throughput": 0.20821, "residual": 0.0, "relative_residual": 0.0}, "... 2 more"], "links": [{"source": "F", "target": "H", "kind": "stream", "id": "S1", "value": 0.20821, "label": "S1"}, {"source": "H", "target": "P", "kind": "stream", "id": "S2", "value": 0.20821, "label": "S2"}], "issues": []}
+```
+
+`exchanger_network_json(doc, request)`
+
+```json
+{"approach": 10, "streams": [{"id": "H1", "side": "hot", "supply_temperature": 450, "target_temperature": 350, "heat_capacity_flow": 2000}, {"id": "C1", "side": "cold", "supply_temperature": 300, "target_temperature": 420, "heat_capacity_flow": 1500}]}
+{"ok": true, "utilities": {"heating": 0.0, "cooling": 20000.0}, "utility_excess": {"heating": 0.0, "cooling": 0.0}, "issues": [], "matches": [{"hot": "H1", "cold": "C1", "duty": 180000.0, "hot_interval": null, "cold_interval": null, "hot_fraction": 1.0, "cold_fraction": 1.0, "cold_in": 300.0, "cold_out": 420.0, "hot_in": 450.0, "hot_out": 360.0, "area": null, "region": 0}, {"hot": "H1", "cold": null, "cold_in": 340.0, "cold_out": 340.0, "duty": 20000.0, "hot_interval": null, "cold_interval": null, "hot_fraction": 1.0, "cold_fraction": null, "hot_in": 360.0, "hot_out": 350.0, "area": null, "region": 0}], "targets": {"heating": 0.0, "cooling": 20000.0, "pinches": [{"hot": 450.0, "cold": 440.0}]}, "regions": [{"region": 0, "units": 2, "n_minus_one": 2, "pairs": 2, "minimum_pairs": 2, "pairs_proven_minimum": true, "pair_lower_bound": 2, "pair_source": "milp", "realization": "one_per_pair"}], "units": 2, "n_minus_one": 2, "pairs": 2, "minimum_pairs": 2}
+```
+
+`pareto_json(doc, request)`
+
+```json
+{"variables": [{"variable": {"kind": "unit", "id": "H", "field": "temperature"}, "lower": 310, "upper": 330}], "divisions": 2, "objectives": [{"objective": {"kind": "unit", "id": "H", "field": "duty"}, "goal": "minimize"}, {"objective": {"kind": "stream", "id": "S2", "field": "temperature"}, "goal": "maximize"}]}
+{"ok": true, "objectives": [{"objective": {"kind": "unit", "id": "H", "field": "duty"}, "goal": "minimize"}, {"objective": {"kind": "stream", "id": "S2", "field": "temperature"}, "goal": "maximize"}], "variables": [{"kind": "unit", "id": "H", "field": "temperature"}], "points": [{"variables": [{"value": 310.0, "unit": "K"}], "objectives": [{"value": 7317.6, "unit": "W"}, {"value": 310.0, "unit": "K"}]}, "... 76 more"], "ideal": [{"value": 7317.6, "unit": "W"}, {"value": 330.0, "unit": "K"}], "nadir": [{"value": 21770.0, "unit": "W"}, {"value": 310.0, "unit": "K"}], "knee": {"variables": [{"value": 319.98, "unit": "K"}], "objectives": [{"value": 14559.0, "unit": "W"}, {"value": 319.98, "unit": "K"}]}, "failed_points": [], "failed_runs": [], "solutions": 77, "limit_reached": false, "issues": []}
+```
+
+`kinetic_regression_json(request)`
+
+```json
+{"reaction": {"stoichiometry": {"A": -1, "B": 1}, "k0": 0.2, "Ea": 0, "orders": {"A": 1}}, "experiments": [{"temperature": 300, "initial": {"A": 6, "B": 0}, "points": [{"time": 2, "concentrations": {"A": 4.9124}}, "... 3 more"]}], "fit": ["k0"]}
+{"ok": true, "parameters": {"k0": 0.1}, "parameter_order": ["k0"], "standard_errors": {"k0": 7.9165e-14}, "correlation": [[1.0]], "intervals_95": {"k0": [0.1, 0.1]}, "reference_temperature": 300.0, "k_ref": 0.1, "rmse": 2.3536e-12, "experiments": [{"temperature": 300.0, "points": [{"time": 2.0, "measured": {"A": 4.9124}, "calculated": {"A": 4.9124}, "residuals": {"A": -2.2649e-13}}, "... 3 more"]}], "issues": []}
+```
+
+`waste_json(doc, request)`
+
+```json
+{"operating_time": 28800000, "outlets": {"P": {"type": "liquid", "limits": [{"metric": "total_organic_carbon", "max": 11}]}}}
+{"ok": true, "operating_time": {"value": 28800000.0, "unit": "s"}, "outlets": [{"outlet": "P", "stream": "S2", "type": "liquid", "classification": null, "totals": {"concentration": {"value": 900.83, "unit": "kg/m3"}, "mass_flow": {"value": 0.20821, "unit": "kg/s"}, "annual_mass": {"value": 5996300.0, "unit": "kg"}, "volumetric_flow": {"value": 0.00023113, "unit": "m3/s"}, "annual_volume": {"value": 6656.4, "unit": "m3"}, "higher_heating_value": {"value": 6980800.0, "unit": "J/kg"}, "total_organic_carbon": {"value": 103.93, "unit": "kg/m3"}, "total_organic_carbon_flow": {"value": 0.024021, "unit": "kg/s"}, "total_organic_carbon_annual_mass": {"value": 691820.0, "unit": "kg"}, "theoretical_oxygen_demand": {"value": 415.34, "unit": "kg/m3"}, "theoretical_oxygen_demand_flow": {"value": 0.095996, "unit": "kg/s"}, "theoretical_oxygen_demand_annual_mass": {"value": 2764700.0, "unit": "kg"}, "temperature": {"value": 330.0, "unit": "K"}, "pressure": {"value": 101320.0, "unit": "Pa"}, "phase": "liquid"}, "components": {"water": {"concentration": {"value": 623.57, "unit": "kg/m3"}, "mass_flow": {"value": 0.14412, "unit": "kg/s"}, "annual_mass": {"value": 4150700.0, "unit": "kg"}, "mass_fraction": {"value": 0.69221, "unit": "1"}, "organic": false, "total_organic_carbon": {"value": 0.0, "unit": "kg/m3"}, "total_organic_carbon_flow": {"value": 0.0, "unit": "kg/s"}, "total_organic_carbon_annual_mass": {"value": 0.0, "unit": "kg"}, "theoretical_oxygen_demand": {"value": 0.0, "unit": "kg/m3"}, "theoretical_oxygen_demand_flow": {"value": 0.0, "unit": "kg/s"}, "theoretical_oxygen_demand_annual_mass": {"value": 0.0, "unit": "kg"}}, "methanol": {"concentration": {"value": 277.27, "unit": "kg/m3"}, "mass_flow": {"value": 0.064084, "unit": "kg/s"}, "annual_mass": {"value": 1845600.0, "unit": "kg"}, "mass_fraction": {"value": 0.30779, "unit": "1"}, "organic": true, "total_organic_carbon": {"value": 103.93, "unit": "kg/m3"}, "total_organic_carbon_flow": {"value": 0.024021, "unit": "kg/s"}, "total_organic_carbon_annual_mass": {"value": 691820.0, "unit": "kg"}, "theoretical_oxygen_demand": {"value": 415.34, "unit": "kg/m3"}, "theoretical_oxygen_demand_flow": {"value": 0.095996, "unit": "kg/s"}, "theoretical_oxygen_demand_annual_mass": {"value": 2764700.0, "unit": "kg"}}}, "missing": [], "limits": [{"metric": "total_organic_carbon", "component": null, "max": {"value": 11.0, "unit": "kg/m3"}, "actual": {"value": 103.93, "unit": "kg/m3"}, "exceeded": true}]}], "exceedances": [{"outlet": "P", "metric": "total_organic_carbon", "component": null, "max": {"value": 11.0, "unit": "kg/m3"}, "actual": {"value": 103.93, "unit": "kg/m3"}, "exceeded": true}], "theoretical_oxygen_demand_definition": "Complete oxidation to CO2 and H2O with nitrogen as NH3", "issues": []}
+```
+
+`emissions_json(doc, request)`
+
+```json
+{"operating_time": 28800000, "outlets": {"P": "water"}}
+{"ok": true, "operating_time": {"value": 28800000.0, "unit": "s"}, "sources": [{"source": "water", "id": "S2", "medium": "water", "annual_mass": {"7732-18-5": {"value": 4150700.0, "unit": "kg"}, "67-56-1": {"value": 1845600.0, "unit": "kg"}}, "total_mass": {"value": 5996300.0, "unit": "kg"}, "outlet": "P"}, {"source": "utility", "id": "lp_steam", "medium": "air", "annual_mass": {"124-38-9": {"value": 41380.0, "unit": "kg"}}, "total_mass": {"value": 41380.0, "unit": "kg"}}], "totals": {"air": {"124-38-9": {"value": 41380.0, "unit": "kg"}}, "water": {"7732-18-5": {"value": 4150700.0, "unit": "kg"}, "67-56-1": {"value": 1845600.0, "unit": "kg"}}}, "complete": true, "missing": [], "not_covered": ["unselected_releases", "solid_releases", "upstream_except_utility_co2", "utility_non_co2_without_factor", "combustion_nox_without_factor", "combustion_co_without_factor", "combustion_dust_without_factor", "other_combustion_species_without_factor"], "issues": []}
+```
+
+`sds_links_json(doc, request)`
+
+```json
+{"as_of": "2024-03-01", "max_age_days": 365, "records": [{"cas": "67-56-1", "supplier": "Example supplier", "product_name": "Example product", "language": "en", "jurisdiction": "Example", "revision_date": "2024-02-29", "version": "2", "url": "https://example.invalid/sds.pdf"}]}
+{"ok": true, "issues": [], "components": [{"component": "water", "cas": "7732-18-5", "sheets": [], "newest_revision": null, "old_sheets": []}, {"component": "methanol", "cas": "67-56-1", "sheets": [{"cas": "67-56-1", "supplier": "Example supplier", "product_name": "Example product", "language": "en", "jurisdiction": "Example", "version": "2", "url": "https://example.invalid/sds.pdf", "revision_date": "2024-02-29", "age_days": 1, "old": false}], "newest_revision": "2024-02-29", "old_sheets": []}], "missing_components": ["water"]}
+```
+
+`ghs_json(doc, request)`
+
+```json
+{"records": [{"cas": "67-56-1", "jurisdiction": "Example", "hazard_class": "Example class", "category": "2", "h_code": "H225", "pictogram": "GHS02", "signal_word": "Danger", "source": "Example", "date": "2024-02-29"}]}
+{"ok": true, "issues": [], "jurisdictions": ["Example"], "components": [{"component": "water", "cas": "7732-18-5", "by_jurisdiction": {"Example": []}, "missing_jurisdictions": ["Example"]}, {"component": "methanol", "cas": "67-56-1", "by_jurisdiction": {"Example": [{"cas": "67-56-1", "jurisdiction": "Example", "hazard_class": "Example class", "category": "2", "source": "Example", "h_code": "H225", "pictogram": "GHS02", "signal_word": "danger", "date": "2024-02-29"}]}, "missing_jurisdictions": []}], "missing_components": ["water"], "disagreements": []}
+```
+
+`compatibility_json(doc, request)`
+
+```json
+{"records": [{"kind": "component", "pair": ["water", "methanol"], "result": "caution", "hazard_text": "Example text", "evidence": {"source": "Example", "date": "2024-02-29"}, "review": {"name": "Example reviewer", "date": "2024-03-01", "status": "reviewed"}}]}
+{"ok": true, "issues": [], "components": ["water", "methanol"], "matrix": {"water": {"water": null, "methanol": {"status": "reviewed", "result": "caution", "records": [{"kind": "component", "pair": ["methanol", "water"], "result": "caution", "hazard_text": "Example text", "evidence": {"source": "Example", "date": "2024-02-29"}, "review": {"status": "reviewed", "name": "Example reviewer", "date": "2024-03-01"}}], "unreviewed_count": 0}}, "methanol": {"methanol": null, "water": {"status": "reviewed", "result": "caution", "records": [{"kind": "component", "pair": ["methanol", "water"], "result": "caution", "hazard_text": "Example text", "evidence": {"source": "Example", "date": "2024-02-29"}, "review": {"status": "reviewed", "name": "Example reviewer", "date": "2024-03-01"}}], "unreviewed_count": 0}}}, "missing_composition": [], "findings": []}
+```
+
+`packed_bed_json(request)`
+
+```json
+{"length": 2.0, "diameter": 0.3, "particle_diameter": 0.01, "voidage": 0.45, "temperature": 300, "pressure": 300000, "mass_flow": 2, "viscosity": 0.001, "molar_cp": 40, "phase": "liquid", "density": 1000, "inlet_flows": {"A": 1, "B": 0}, "reactions": [{"stoichiometry": {"A": -1, "B": 1}, "k0": 1, "orders": {"A": 1}, "heat_of_reaction": -2000}]}
+{"ok": true, "profiles": {"position": [0.0, 0.05, "..."], "temperature": [300.0, 341.46, "..."], "pressure": [300000.0, 299950.0, "..."], "flows": {"A": [1.0, 0.17082, "..."], "B": [0.0, 0.82918, "..."]}}, "outlet_pressure": 298030.0, "hot_spot": {"position": 0.95, "temperature": 350.0}, "conversion": {"A": 1.0}, "issues": []}
+```
+
+`fluidised_bed_json(request)`
+
+```json
+{"superficial_velocity": 0.005, "bed_height": 3, "bed_area": 2, "particle_diameter": 0.001, "bubble_diameter": 0.01, "particle_density": 101, "gas_density": 1, "gas_viscosity": 0.001, "minimum_voidage": 0.5, "rate_constant": 2e-05, "gas_diffusivity": 1e-05}
+{"ok": true, "regime": "bubbling", "minimum_fluidisation_velocity": 0.0016344, "terminal_velocity": 0.054089, "bubble_velocity": 0.22602, "bubble_fraction": 0.014891, "exchange_coefficient": 4.3642, "catalyst_mass": 298.49, "pressure_drop": 1449.1, "conversion": 0.44726, "bubble_outlet_ratio": 0.55459, "emulsion_outlet_ratio": 0.54892, "issues": []}
+```
+
+`trickle_bed_json(request)`
+
+```json
+{"length": 1, "bed_area": 1, "gas_flow": 1, "liquid_flow": 1, "gas_concentration": 1, "liquid_concentration": 0, "temperature": 300, "henry_constant": 2500, "k_gl_a": 2, "k_ls_a": 12, "catalyst_density": 2, "rate_constant": 12, "wetting_efficiency": 0.5, "effectiveness_factor": 0.5}
+{"ok": true, "profile": [{"distance": 0.0, "gas_reactant_flow": 1.0, "liquid_reactant_flow": 0.0, "gas_concentration": 1.0, "liquid_concentration": 0.0}, "... 20 more"], "conversion": 0.55836, "reaction_extent": 0.55836, "resistance_shares": {"gas_liquid": 0.6, "liquid_solid": 0.2, "reaction": 0.2}, "component_balance_residual": 2.2204e-16, "issues": []}
+```
+
+`reactive_distillation_json(request)`
+
+```json
+{"feed": {"A": 1, "B": 1}, "relative_volatilities": {"A": 2, "B": 1}, "stages": 2, "feed_stage": 2, "distillate_rate": 1, "reflux_ratio": 1, "reaction": {"stoichiometry": {"A": -1, "B": 1}}, "reactive_stages": [{"stage": 2, "equilibrium_constant": 2}]}
+{"ok": true, "model": "constant_molar_overflow", "profile": [{"stage": 1, "liquid_flow": 1.0, "vapour_flow": 0.0, "x": {"A": 0.5, "B": 0.5}, "y": null, "extent": 0.0, "component_residuals": {"A": 0.0, "B": 0.0}}, {"stage": 2, "liquid_flow": 1.0, "vapour_flow": 2.0, "x": {"A": 0.33333, "B": 0.66667}, "y": {"A": 0.5, "B": 0.5}, "extent": 0.16667, "component_residuals": {"A": 0.0, "B": -5.5511e-17}}], "conversion": {"A": 0.16667}, "distillate": {"A": 0.5, "B": 0.5}, "bottoms": {"A": 0.33333, "B": 0.66667}, "component_residuals": {"A": 0.0, "B": -1.1102e-16}, "issues": []}
+```
+
+`steam_network_json(request)`
+
+```json
+{"headers": [{"id": "HP", "pressure": 1000000.0, "balance": "B"}], "boilers": [{"id": "B", "header": "HP", "efficiency": 0.8, "heating_value": 50000000.0}], "users": [{"id": "U", "header": "HP", "duty": 2000000.0, "condensate_temperature": 300, "return_share": 0.75}], "deaerator": {"pressure": 1000000.0, "temperature": 300, "makeup_temperature": 300}}
+{"ok": true, "issues": [], "equipment": {"B": {"kind": "boilers", "inlet_enthalpy": 2777100.0, "header": "HP", "feed_flow": 0.75086, "feed_enthalpy": 113490.0, "blowdown_flow": 0.0, "blowdown_enthalpy": null, "fuel_energy": 2500000.0, "fuel_flow": 0.05, "flow": 0.75086}, "U": {"kind": "users", "inlet_enthalpy": 2777100.0, "header": "HP", "duty": 2000000.0, "condensate_enthalpy": 113490.0, "return_flow": 0.56314, "flow": 0.75086}}, "totals": {"power": 0.0, "fuel_energy": 2500000.0, "fuel_flow": 0.05, "makeup_flow": 0.18771, "spray_flow": 0.0}, "headers": {"HP": {"pressure": 1000000.0, "temperature": 453.04, "enthalpy": 2777100.0, "mass_residual": 0.0, "energy_residual": 0.0}}, "deaerator": {"feed_flow": 0.75086, "feed_enthalpy": 113490.0, "makeup_enthalpy": 113490.0, "makeup_flow": 0.18771, "return_flow": 0.56314, "return_energy": 63912.0, "steam_flow": 0.0, "steam_header": null, "steam_enthalpy": null, "heat_duty": 0.0, "mass_residual": 0.0, "energy_residual": 0.0}}
+```
+
+`optimise_steam_network_json(request)`
+
+```json
+{"headers": [{"id": "HP", "pressure": 1000000.0, "balance": "B"}], "boilers": [{"id": "B", "header": "HP", "efficiency": 0.8, "heating_value": 50000000.0}], "users": [{"id": "U", "header": "HP", "duty": 2000000.0, "condensate_temperature": 300, "return_share": 0.75}], "deaerator": {"pressure": 1000000.0, "temperature": 300, "makeup_temperature": 300}, "prices": {"fuel": 1e-08, "water": 0.002, "buy_power": 3e-08, "sell_power": 2e-08}}
+{"ok": true, "issues": [], "equipment": {"B": {"kind": "boilers", "inlet_enthalpy": 2777100.0, "header": "HP", "feed_flow": 0.75086, "feed_enthalpy": 113490.0, "blowdown_flow": 0.0, "blowdown_enthalpy": null, "fuel_energy": 2500000.0, "fuel_flow": 0.05, "flow": 0.75086}, "U": {"kind": "users", "inlet_enthalpy": 2777100.0, "header": "HP", "duty": 2000000.0, "condensate_enthalpy": 113490.0, "return_flow": 0.56314, "flow": 0.75086}}, "totals": {"power": 0.0, "fuel_energy": 2500000.0, "fuel_flow": 0.05, "makeup_flow": 0.18771, "spray_flow": 0.0}, "headers": {"HP": {"pressure": 1000000.0, "temperature": 453.04, "enthalpy": 2777100.0, "mass_residual": 0.0, "energy_residual": 0.0}}, "deaerator": {"feed_flow": 0.75086, "feed_enthalpy": 113490.0, "makeup_enthalpy": 113490.0, "makeup_flow": 0.18771, "return_flow": 0.56314, "return_energy": 63912.0, "steam_flow": 0.0, "steam_header": null, "steam_enthalpy": null, "heat_duty": 0.0, "mass_residual": 0.0, "energy_residual": 0.0}, "active_limits": {}, "operating_cost": 0.025375, "bought_power": 0.0, "sold_power": 0.0}
+```
+
+`agitator_json(request)`
+
+```json
+{"density": 1000, "viscosity": 1, "speed": 2, "liquid_volume": 2, "impellers": [{"diameter": 0.5, "power_number": 4, "laminar_constant": 125, "laminar_reynolds_max": 150}], "gear_efficiency": 0.9, "motor_efficiency": 0.8, "margin": 0.2, "motor_sizes": [1000, 1500, 2000]}
+{"ok": true, "impellers": [{"reynolds": 500.0, "power_number": 4.0, "power": 1000.0, "tip_speed": 3.1416, "torque": 79.577}], "shaft_power": 1000.0, "power_per_volume": 500.0, "shaft_torque": 79.577, "motor_output_required": 1333.3, "motor_electrical_input": 1666.7, "motor_size": 1500.0, "issues": []}
+```
+
+`parallel_json(request)`
+
+```json
+{"document": "<document>", "cases": [{"inputs": [{"variable": {"kind": "unit", "id": "H", "field": "temperature"}, "value": 320}]}]}
+{"ok": true, "results": [{"converged": true, "engine": "reference", "engine_version": "opd-reference 0.1 (thermo 0.6.1)", "document": "<document>", "issues": [], "ok": true}], "issues": []}
+```

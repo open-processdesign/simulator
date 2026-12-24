@@ -1083,6 +1083,9 @@ class ReferenceAdapter:
         petroleum = any(c.petroleum is not None for c in fs.components)
         if petroleum and fs.thermo.package not in {"PR", "SRK"}:
             issues.append(_error("petroleum_package", "thermo", None))
+        if fs.thermo.package == "LKP" and any(c.cas in {"7732-18-5", "67-56-1", "64-17-5"} for c in fs.components):
+            issues.append(_error("unsupported_thermo", "thermo", None,
+                                 package="LKP", engine=self.name))
         steam = fs.thermo.package == "IAPWS97"
         if steam and [c.cas for c in fs.components] != ["7732-18-5"]:
             issues.append(_error("unknown_component_data", "component", None,

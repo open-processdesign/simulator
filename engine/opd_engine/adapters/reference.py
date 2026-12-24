@@ -1335,7 +1335,9 @@ class ReferenceAdapter:
 
         ins, outs = _connections(fs)
         try:
-            solids = slurry._route(fs, ins, outs, frozenset(self.own_units))
+            # Units that sort, make or change particles need the solved fluid, so solids then go along with it.
+            live = any(unit_models.handles_solids(u.type) for u in fs.units)
+            solids = slurry.feeds(fs) if live else slurry._route(fs, ins, outs, frozenset(self.own_units))
         except slurry.SolidsError as exc:
             return self._result(doc, False, issues + [exc.issue])
         edges = [Edge(st.id, st.from_.unit, st.to.unit) for st in fs.streams]
@@ -1357,8 +1359,23 @@ class ReferenceAdapter:
                     outside, inlets = inlets, {port: _in_method(st, th, mine) for port, st in inlets.items()}
                 if uid in self.own_units:
                     outlets, results = own_units.solve(self.own_units[uid], u, inlets, outs.get(uid, {}), mine)
+                elif unit_models.handles_solids(u.type):
+                    parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
+                    outlets, results = unit_models.solve(u, inlets, outs.get(uid, {}), mine, method, parts)
                 else:
                     outlets, results = _SOLVERS[u.type](u, inlets, outs.get(uid, {}), mine, method)
+                if live:
+                    if unit_models.handles_solids(u.type):
+                        carried = results.pop(unit_models.SOLIDS, {})
+                    elif u.type == "feed":
+                        carried = {port: solids[sid] for port, sid in outs.get(uid, {}).items() if sid in solids}
+                    else:
+                        incoming = [solids[sid] for sid in ins.get(uid, {}).values() if solids.get(sid)]
+                        carried = slurry.carry(u, incoming, outs.get(uid, {}), uid in self.own_units) if incoming else {}
+                    for port, sid in outs.get(uid, {}).items():
+                        solids.pop(sid, None)
+                        if carried.get(port):
+                            solids[sid] = carried[port]
                 if solids and u.type in {"mixer", "heater", "valve", "pump"}:
                     parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
                     if any(parts.values()):
@@ -1403,6 +1420,8 @@ class ReferenceAdapter:
                 problem = solve_unit(block.units[0])
             else:
                 problem = self._converge(block, fs, th, states, solve_unit, issues)
+                if problem is None and live:
+                    problem = _settle_solids(block, solids, solve_unit)
             if problem is not None:
                 issues.append(problem)
                 return self._result(doc, False, issues)
@@ -2269,6 +2288,29 @@ def _check_feed_stream(s: Stream) -> list[Issue]:
         issues.append(_error("out_of_range", "stream", s.id, target=s.id, spec="molar_flow",
                              min=0, max=None))
     return issues
+
+
+def _settle_solids(block: Block, solids: dict[str, Any], solve_unit: Callable[[str], Issue | None]) -> Issue | None:
+    """Repeat a solved loop until the solids of its tear streams, class by class, stop changing."""
+    def held() -> list[dict[tuple[str, float], float]]:
+        return [{(name, p["size"]): s["mass_flow"] * p["passing"] for name, s in solids.get(sid, {}).items() for p in (s.get("psd") or [{"size": 0.0, "passing": 1.0}])}
+                for sid in block.tears]
+
+    before = held()
+    for _ in range(1000):
+        for uid in block.units:
+            problem = solve_unit(uid)
+            if problem is not None:
+                return problem
+        now = held()
+        scale = max([v for row in now for v in row.values()] + [1e-12])
+        change = max((abs(a.get(k, 0.0) - b.get(k, 0.0)) for a, b in zip(now, before) for k in a.keys() | b.keys()), default=0.0)
+        if not math.isfinite(scale) or scale > 1e9:
+            break
+        if change <= 1e-9 * scale:
+            return None
+        before = now
+    return slurry.SolidsError(block.units[0], "A recycle receiving solids needs a finite purge.", "solids_recycle").issue
 
 
 def _outlet_pressure(u: Unit, P_in: float) -> float:

@@ -6,7 +6,7 @@
  */
 import { MODEL_SOURCES } from "./models";
 
-export type HintSource = "turton" | "seider" | "towler" | "fogler" | "felder" | "wankat";
+export type HintSource = "turton" | "seider" | "towler" | "fogler" | "felder" | "wankat" | "coulson" | "epa" | "nptel";
 
 export const HINT_SOURCES: Record<string, HintSource[]> = {
   feed: ["felder"],

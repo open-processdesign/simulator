@@ -648,3 +648,31 @@ Limits: pump curves are those of water, without a correction for viscosity; the 
 | Entrainment 0.15, 0.35 and 0.40 at a compression ratio of 3.2 | values stated in the same paper | 0.005 |
 
 Of the ejector equations, the motive pressure for Mach 5.00 has no stated value to check it with. The standard deviation of the equations is 6 to 9 %; the scale-up of the size is our assumption. **T466 (audit):** the orifices of `safety.py` are those of relief valves; no flow meter existed before.
+
+## Solids units of the flowsheet (T433 to T449)
+
+Tests: `engine/tests/test_solids_units.py`. Books by their worked examples as published in the FOSSEE notebooks.
+
+| Unit | Reference | Published | Here |
+|---|---|---|---|
+| Collection by size class | Coulson and Richardson, vol. 2, ex. 1.5 and 1.6 | 65.7 %, 73.5 % | same |
+| Bag filter | EPA Air Pollution Control Cost Manual, s. 6 ch. 1 | 3.32 in H₂O | 3.32 (the cake resistance of 15 was found from this figure, so it checks the equation only) |
+| Precipitator | same manual, ch. 3 | 43.2 s/m | 43.2 |
+| Centrifuge, tubular | Geankoplis 14.4-2 | 0.7468 µm | 0.7468 µm |
+| Thickener | Coulson and Richardson, ex. 5.1 and 5.2 | 31.12 and 202 m² | within 0.2 % and 1 % |
+| Crusher | Coulson and Richardson 2.1; Geankoplis 14.5-1 | 4.333 and 8.874 kJ/kg; 24.1 hp | within 0.1 %; 0.5 % |
+| Crystal yield | Coulson and Richardson 15.3 | 1432 kg | within 0.2 % (the equation; the unit is compared with that equation for another salt) |
+| Dryer heat balance | Geankoplis 9.10-2 | outlet gas 37.8 °C, humidity 0.0247 | within 0.6 K and 0.0001 |
+| Rotary dryer | NPTEL, module 4, ex. 2.1 | 59.6 °C, 41.3 °C, U·a 115, 1.53 units, 13.8 m | 1 K, 1 K, 2 %; units and length within 8 % |
+| Drying times | Geankoplis 9.6-2 and 9.7-2 | 1.85 h, 4.39 h | within 0.01 h |
+| Filter | Geankoplis 14.2-1 to 14.2-3 | K, B, 269.7 s, 194 s | within 2 %; 0.1 % |
+
+Differences and limits:
+
+- Rotary dryer: the published design has three zones; this one has a single zone against the saturation temperature, which gives a longer dryer.
+- With the Peng–Robinson equation the saturation temperature of air and water comes out 1 to 2 K too high, because the equation gives water a lower vapour pressure. An activity-coefficient or ideal method agrees with the psychrometric wet bulb within 0.5 K.
+- Hydrocyclone: Plitt's equations are checked by hand calculation and by the volume balance only. No published case with every input was found.
+- Ball mill: the balance is checked against exact solutions; the breakage constants are those of one laboratory mill.
+- Washing: compared with the exact series for constant underflow. In Coulson and Richardson 10.3 the liquid held changes with the strength, which the unit does not do.
+- No energy balance is checked over the crystalliser, because the property method has no solid phase.
+- Not included: hindered settling in the centrifuge, size-dependent bag efficiency, growth and breakage of crystals, zones in the dryer.

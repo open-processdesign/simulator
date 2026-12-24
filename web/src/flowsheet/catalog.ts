@@ -4,7 +4,7 @@
  */
 import { MODEL_SPEC_UNITS, MODEL_UNITS } from "./models";
 
-export type Category = "io" | "mixing" | "separation" | "heat" | "pressure" | "reaction";
+export type Category = "io" | "mixing" | "separation" | "heat" | "pressure" | "reaction" | "solids";
 
 /** Spec group: the user gives exactly one of `options` (or none if `optional`). */
 export interface SpecGroup {
@@ -110,7 +110,7 @@ export const UNITS: UnitDef[] = [
   ...MODEL_UNITS,
 ];
 
-export const CATEGORIES: Category[] = ["io", "mixing", "separation", "heat", "pressure", "reaction"];
+export const CATEGORIES: Category[] = ["io", "mixing", "separation", "heat", "pressure", "reaction", "solids"];
 
 export function unitDef(type: string): UnitDef | undefined {
   return UNITS.find((u) => u.type === type);

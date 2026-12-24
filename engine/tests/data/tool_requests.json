@@ -501,5 +501,50 @@
    "time",
    "conversion_curve"
   ]
+ },
+ {
+  "tool": "filter_cycle",
+  "from": {
+   "units": [
+    "filter"
+   ]
+  },
+  "requests": [
+   {
+    "mode": "batch",
+    "pressure_drop": 200000,
+    "cake_resistance": 50000000000,
+    "compressibility": 0,
+    "medium_resistance": 100000000000,
+    "cake_porosity": 0.4,
+    "filtration_time": 1800,
+    "filters": 1,
+    "wash_ratio": 0.1,
+    "wash_rate_share": 1,
+    "turnaround_time": 1200
+   }
+  ],
+  "values": [
+   "filter_area",
+   "filtration_time",
+   "washing_time",
+   "cycle_time",
+   "filtrate_per_cycle",
+   "cake_per_cycle",
+   "best_time",
+   "least_area",
+   "cake_thickness",
+   "cake_load",
+   "filtrate_flux",
+   "specific_cake_resistance",
+   "medium_share"
+  ],
+  "sides": [],
+  "columns": [
+   "time",
+   "filtrate",
+   "drum_turn_time",
+   "filter_area"
+  ]
  }
 ]

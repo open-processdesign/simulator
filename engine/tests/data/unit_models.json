@@ -314,5 +314,348 @@
   "options": {},
   "components": [],
   "tables": []
+ },
+ {
+  "type": "gas_cyclone",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "dust",
+   "gas"
+  ],
+  "specs": {
+   "count": "1",
+   "cyclone_diameter": "m",
+   "inlet_velocity": "m/s",
+   "turns": "1"
+  },
+  "options": {},
+  "components": [],
+  "tables": []
+ },
+ {
+  "type": "bag_filter",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "dust",
+   "gas"
+  ],
+  "specs": {
+   "cleaning_interval": "s",
+   "cloth_area": "m2",
+   "cloth_velocity": "m/s",
+   "dust_cake_resistance": "1/s",
+   "dust_efficiency": "1",
+   "fabric_drag": "Pa*s/m",
+   "housing_drop": "Pa",
+   "pulse_pressure": "Pa"
+  },
+  "options": {},
+  "components": [],
+  "tables": []
+ },
+ {
+  "type": "electrostatic_precipitator",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "dust",
+   "gas"
+  ],
+  "specs": {
+   "collecting_area": "m2",
+   "dust_efficiency": "1",
+   "migration_velocity": "m/s",
+   "pressure_drop": "Pa"
+  },
+  "options": {},
+  "components": [],
+  "tables": [
+   "migration"
+  ]
+ },
+ {
+  "type": "hydrocyclone",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "overflow",
+   "underflow"
+  ],
+  "specs": {
+   "count": "1",
+   "cut_factor": "1",
+   "cyclone_diameter": "m",
+   "feed_opening": "m",
+   "overflow_opening": "m",
+   "underflow_opening": "m",
+   "vortex_height": "m"
+  },
+  "options": {},
+  "components": [],
+  "tables": []
+ },
+ {
+  "type": "sedimenting_centrifuge",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "cake",
+   "centrate"
+  ],
+  "specs": {
+   "bowl_length": "m",
+   "cake_liquid_ratio": "1",
+   "count": "1",
+   "disc_angle": "rad",
+   "discs": "1",
+   "inner_radius": "m",
+   "outer_radius": "m",
+   "rotation_speed": "1/s"
+  },
+  "options": {
+   "bowl": [
+    "tubular",
+    "disc"
+   ]
+  },
+  "components": [],
+  "tables": []
+ },
+ {
+  "type": "thickener",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "overflow",
+   "underflow"
+  ],
+  "specs": {
+   "area_factor": "1",
+   "thickener_diameter": "m",
+   "underflow_concentration": "kg/m3"
+  },
+  "options": {},
+  "components": [],
+  "tables": [
+   "settling"
+  ]
+ },
+ {
+  "type": "washing_thickeners",
+  "inlets": [
+   "in",
+   "wash_in"
+  ],
+  "outlets": [
+   "overflow",
+   "underflow"
+  ],
+  "specs": {
+   "underflow_liquid_ratio": "1",
+   "wash_stages": "1"
+  },
+  "options": {},
+  "components": [],
+  "tables": []
+ },
+ {
+  "type": "crusher",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "out"
+  ],
+  "specs": {
+   "kick_constant": "J/kg",
+   "product_size": "m",
+   "rittinger_constant": "J*m/kg",
+   "size_slope": "1",
+   "work_index": "J/kg"
+  },
+  "options": {
+   "law": [
+    "bond",
+    "rittinger",
+    "kick"
+   ]
+  },
+  "components": [],
+  "tables": []
+ },
+ {
+  "type": "ball_mill",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "out"
+  ],
+  "specs": {
+   "breakage_exponent": "1",
+   "breakage_fall": "1",
+   "breakage_peak_size": "m",
+   "breakage_rate": "1/s",
+   "coarse_exponent": "1",
+   "fines_exponent": "1",
+   "fines_share": "1",
+   "mill_holdup": "kg",
+   "mill_power": "W",
+   "mill_tanks": "1",
+   "residence_time": "s",
+   "work_index": "J/kg"
+  },
+  "options": {},
+  "components": [],
+  "tables": []
+ },
+ {
+  "type": "screen",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "oversize",
+   "undersize"
+  ],
+  "specs": {
+   "chances": "1",
+   "liquid_to_oversize": "1",
+   "screen_cut": "m",
+   "screen_opening": "m",
+   "screen_sharpness": "1",
+   "wire_diameter": "m"
+  },
+  "options": {
+   "screen_model": [
+    "opening",
+    "cut_size",
+    "table"
+   ]
+  },
+  "components": [],
+  "tables": [
+   "partition"
+  ]
+ },
+ {
+  "type": "solution_crystallizer",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "slurry",
+   "vapor"
+  ],
+  "specs": {
+   "crystal_density": "kg/m3",
+   "crystal_heat_capacity": "J/kg/K",
+   "crystallisation_heat": "J/kg",
+   "evaporated_share": "1",
+   "growth_rate": "m/s",
+   "hydrate_ratio": "1",
+   "pressure": "Pa",
+   "residence_time": "s",
+   "temperature": "K"
+  },
+  "options": {},
+  "components": [
+   "solute",
+   "crystal_solvent"
+  ],
+  "tables": [
+   "solubility"
+  ]
+ },
+ {
+  "type": "rotary_dryer",
+  "inlets": [
+   "gas_in",
+   "in"
+  ],
+  "outlets": [
+   "gas",
+   "solid"
+  ],
+  "specs": {
+   "bulk_density": "kg/m3",
+   "dryer_diameter": "m",
+   "dryer_heat_loss": "W",
+   "dryer_length": "m",
+   "gas_mass_velocity": "kg/m2/s",
+   "outlet_moisture": "1",
+   "solid_temperature": "K",
+   "solids_fill": "1"
+  },
+  "options": {},
+  "components": [
+   "moisture"
+  ],
+  "tables": []
+ },
+ {
+  "type": "tunnel_dryer",
+  "inlets": [
+   "gas_in",
+   "in"
+  ],
+  "outlets": [
+   "gas",
+   "solid"
+  ],
+  "specs": {
+   "critical_moisture": "1",
+   "dryer_heat_loss": "W",
+   "equilibrium_moisture": "1",
+   "film_coefficient": "W/m2/K",
+   "outlet_moisture": "1",
+   "solid_temperature": "K",
+   "solids_loading": "kg/m2"
+  },
+  "options": {
+   "gas_direction": [
+    "counter",
+    "along"
+   ]
+  },
+  "components": [
+   "moisture"
+  ],
+  "tables": []
+ },
+ {
+  "type": "batch_dryer",
+  "inlets": [
+   "gas_in",
+   "in"
+  ],
+  "outlets": [
+   "gas",
+   "solid"
+  ],
+  "specs": {
+   "batch_mass": "kg",
+   "critical_moisture": "1",
+   "dryer_heat_loss": "W",
+   "equilibrium_moisture": "1",
+   "film_coefficient": "W/m2/K",
+   "outlet_moisture": "1",
+   "solid_temperature": "K",
+   "solids_loading": "kg/m2",
+   "turnaround_time": "s"
+  },
+  "options": {},
+  "components": [
+   "moisture"
+  ],
+  "tables": []
  }
 ]

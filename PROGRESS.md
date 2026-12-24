@@ -2060,3 +2060,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: flowsheet units pump with curve, compressor with map, control valve (Kv) and header with lines; Analysis tools for pipe transients, flow meters and the steam-jet ejector. Units can now have tables of numbers (`tables` in `unit_models`, `RowsEditor` in the web app).
 - checked: IEC 60534 examples 1 and 3, measured water hammer (Adelaide), Geankoplis 3.2-2, Chen and Sun (1997), exact limits and balances.
 - hydraulics (T456 to T470) is finished but for the linked T469 and T470. Next: solids, T433 to T449.
+
+## 2026-12-24 · T433, T435 to T449 · Claude (Duet)
+- done: particle sizes in the feed editor and the stream table; solids carried with the fluid through units that sort, make, grind or dry them, in recycles too; 14 units of the new group Solids; filter cycle and area for the filter of the flowsheet.
+- checked: worked examples of Coulson and Richardson, Geankoplis, the EPA cost manual and NPTEL; list and differences in `docs/VALIDATION.md`.
+- open: pictures of the new equipment (they use the nearest existing ones); a published hydrocyclone case with every input.
+- T434 is linked and stays with its owner.
+- next: economics, T502 to T509.

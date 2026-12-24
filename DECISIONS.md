@@ -477,8 +477,6 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
-
-
 **D147 · 2026-12-23 · Pump curves and the operating point (T200, T201).** The Pump and system curve tool of the Analysis view takes a pump curve that the user enters or reads from a CSV file; no curves of real pumps are shipped until an open source for them is found (T300).
 - Head, efficiency and NPSH required are interpolated with monotone cubic Hermite splines (Fritsch and Carlson 1980): the curve passes through every point and a falling curve does not wiggle. Nothing is extrapolated beyond the points, so a system that the curve cannot reach gives no operating point instead of a guessed one.
 - Speed changes follow the affinity laws (Q ∝ n, H and NPSHr ∝ n², efficiency unchanged).
@@ -486,8 +484,6 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 - NPSH available uses the bubble-point pressure of the stream as its vapour pressure. NPSHa below NPSHr is an error; a margin below 10 % or 0.6 m is a warning.
 
 — Claude, 23 Dec 2026
-
-
 
 **D148 · 2026-12-23 · Pipe networks and the economic diameter (T205, T207).** Two tools of the Analysis view for the liquid of a solved stream, taken as incompressible and isothermal.
 - Networks are solved by the global gradient algorithm of Todini and Pilati (1988), Newton's method on pipe flows and free-node heads together, with the Colebrook friction factor and 2-K/3-K fittings at the current flow; the Jacobian treats f and K as constant, as in the original method. Nodes have an elevation and either a fixed pressure or a flow that leaves the network; a node that cannot reach a fixed pressure is an error. Pumps and valves inside the network are left for later.
@@ -598,15 +594,61 @@ The maintainer approved the look of the Analysis view (D087) for the remaining t
 
 — Claude, 23 Dec 2026
 
+**D163 · 2026-12-23 · Waste analytical and reporting conventions (T268).** Use the solved bulk volume at stream conditions for concentrations and the caller's operating time for annual quantities. Compare caller-supplied maxima and retain the supplied waste type and classification text.
+
+- Balance theoretical oxygen demand to CO2, H2O and NH3 for CHON organics. Use a formula-based organic carbon screen with caller overrides. Name missing formulas, ambiguous classifications and unavailable results.
+- Report the mass-weighted higher heating value when the engine's component data cover the stream.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D164 · 2026-12-23 · Emissions inventory scope and factor bases (T269).** Vents and water outlets release their solved composition. Burned outlets assign carbon to CO2, hydrogen to water and sulfur to SO2. Use the same physical stream CO2 calculation as footprint and include the utility module's annual CO2 with any generation credits.
+
+- User factors are additive. Each names its source reference and specifies a release rate or a factor per kilogram of stream throughput. Keep calculable releases in the totals and flag missing contributions.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D166 · 2026-12-23 · SDS revision identity and age (T261).** The caller supplies the reference date and age limit in calendar days. A sheet at the age limit is current for this report. The duplicate check uses CAS, supplier, product, language, jurisdiction, revision date and version. The link is metadata, so two links for the same revision are duplicates.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D167 · 2026-12-23 · GHS comparisons by jurisdiction (T262).** The module validates hazard statement and pictogram identifiers against the cited UN GHS and EU CLP references. Each jurisdiction keeps its entered records and sources. Differences are reported by hazard class. Combined statements are compared as their individual codes, and missing classes are flagged as differences in coverage. Classification records come from the caller.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D168 · 2026-12-23 · Compatibility evidence and review (T263).** Each distinct component pair appears in both orientations. Direct and group evidence is displayed together. Contradictory results are flagged without resolving the outcome. An outcome requires agreeing evidence with at least one reviewed record. Scoped checks use known positive mole fractions and report streams whose composition is missing.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
 **D161 · 2026-12-23 · Water targeting assumptions (T256).**
 - Use constant aqueous mass flows and a single contaminant. Fixed-flow sinks take water out of the balance. The once-through comparison feeds each demand separately with fresh water and discards the fixed sources.
 - Regeneration minimizes fresh flow first and treated flow second. In the fixed-flow cascade, treatment draws from declared sources. With fixed loads, regeneration uses a common pool and assumes unrestricted blending and zero reject-water flow.
 
 — proposed (ChatGPT, 23 Dec 2026)
 
+**D171 · 2026-12-24 · Impeller data and motor output ratings (T214).**
+- Use entered impeller power numbers or laminar constants. When both apply, use the entered Reynolds cutoff. Add impeller shaft loads, correct the design load for gearbox efficiency and reserve, and select the smallest entered mechanical motor rating that meets it. Report electrical demand separately using motor efficiency.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D181 · 2026-12-24 · Eley-Rideal rate constants and basis units (T222).**
+- Fold the numerator adsorption contribution into the apparent Arrhenius constants. Hold these constants fixed for the power-law limit as denominator adsorption goes to zero. Competitive adsorption terms are linear in the chosen basis and optional unit labels are checked against its SI dimensions.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
+**D175 · 2026-12-24 · Packed-bed properties and pellet effectiveness (T224).**
+- Use constant entered mixture viscosity and molar heat capacity, with ideal-gas volumetric flow or constant-density liquid flow. Integrate normalized squared gas pressure to detect zero pressure. Use the analytical spherical factor only for the irreversible first-order concentration case with one consumed species; use a supplied factor for other rate laws.
+
+— proposed (ChatGPT, 24 Dec 2026)
+
 **D162 · 2026-12-23 · Material efficiency boundary and water accounting (T259).**
 - Use selected feed streams and outlet fates to define the material boundary. The water-inclusive E-factor counts water fates and waste streams. The water-excluding E-factor also deducts water from mixed waste. Gross PMI includes all feed mass, so recovered outlets and the signed balance residual reconcile it with the water-inclusive E-factor.
 - Report reaction mass efficiency for a single reaction when its designated product is absent from the feeds. Carbon efficiency uses carbon in the product outlets and all selected feeds.
+
+— proposed (ChatGPT, 23 Dec 2026)
+
+**D169 · 2026-12-23 · Fixed header states for steam networks and dispatch (T254, T255).** Header enthalpies come from IF97, with dry saturation available by pressure alone. A spray-equipped delivery uses an adiabatic water balance to reach the receiving state when the inlet enthalpy is higher. The model checks mass and energy at each header and reports incompatible state specifications.
+- The deaerator uses a specified liquid outlet state. An entered fixed heat duty or direct injection from a selected header supplies heating. The feed, return and makeup balances stay linear. Liquid pumping work and line losses are neglected.
+- HiGHS solves the dispatch over separate purchase and sale regions of grid exchange. This prices net power without simultaneous buying and selling, even when the sale price exceeds the purchase price.
 
 — proposed (ChatGPT, 23 Dec 2026)
 

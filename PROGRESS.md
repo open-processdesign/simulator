@@ -2145,6 +2145,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 
 - Draft of the JOSS paper (`paper/paper.md`, `paper/paper.bib`), about 1,080 words; nothing submitted.
 
+## 2026-12-24 · Pressure search · Claude (general gaps)
+
+- A search for a pressure that does not exist could end with an error of `chemicals` instead of a `ValueError`, depending on the last digits of the processor; one test failed in one CI run. All failures of `thermo` in the search are a `ValueError` now.
+
 ## 2026-12-24 · Engine tests in four parts · Claude (general gaps)
 
 - `.github/workflows/engine.yml`: the suite is split with `pytest --shard k/4`; no test was left out.

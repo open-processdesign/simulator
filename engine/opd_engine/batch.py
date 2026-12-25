@@ -28,7 +28,7 @@ from typing import Any
 from . import semibatch
 from .adapter import Severity
 from .adapters.equilibrium import EquilibriumError
-from .adapters.kinetics import KineticsError, check_feed, parse_rate_laws, rates
+from .adapters.kinetics import KineticsError, check_feed, molar_volume, parse_rate_laws, rates
 from .adapters.reference import _check_kinetics, _Thermo
 from .diagrams import DiagramError, _column, _issue, _number
 from .models import Flowsheet, Unit, load
@@ -100,7 +100,12 @@ def _reactor(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
         total = sum(n)
         return model.to(T=T, P=P, zs=[v / total for v in n])
 
-    V0 = sum(n0) * state(T0, P0, n0).V()
+    def contents(T: float, n: list[float]) -> float:
+        """Volume of the contents at the starting pressure."""
+        total = sum(n)
+        return total * molar_volume(th, phase, T, P0, [v / total for v in n])
+
+    V0 = contents(T0, n0)
     if "volume" in request and request["volume"] is not None:
         V0 = _number(request, "volume")
         if phase == "gas" and constant == "volume":
@@ -109,7 +114,7 @@ def _reactor(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
     def conditions(T: float, n: list[float]) -> tuple[float, float]:
         """(P, V) of the contents."""
         if not fixed_volume:
-            return P0, sum(n) * state(T, P0, n).V()
+            return P0, contents(T, n)
         return (_pressure(state, T, n, V0, P0) if phase == "gas" else P0), V0
 
     def content(T: float, n: list[float]) -> float:

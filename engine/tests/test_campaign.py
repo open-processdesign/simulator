@@ -82,8 +82,16 @@ def test_inventory_names_what_no_test_enters():
     found = campaign.inventory(record, {"runtime:simulate": "why", "gone:function": "old", "runtime:validate": "tested"})
     assert found["untested"] == ["runtime:simulate", "water:water_targets"] and found["unexplained"] == ["water:water_targets"]
     assert found["stale"] == ["gone:function", "runtime:validate"]
-    assert found["units"]["flash"] == {"tests": 1, "packages": ["PR"], "spec_sets": 1, "specs_never_solved": [], "outputs": ["duty"]}
+    assert found["units"]["flash"] == {"tests": 1, "packages": ["PR"], "spec_sets": 1, "specs_never_solved": ["duty", "pressure", "pressure_drop", "vapor_fraction"], "outputs": ["duty"]}
     assert "stage_column" in campaign.inventory_markdown(found)
+
+
+def test_every_unit_has_its_specifications_in_the_inventory():
+    pytest.importorskip("thermo")
+    from opd_engine import unit_models
+    from opd_engine.adapters.reference import UNIT_TYPES
+
+    assert set(campaign.OLDER_SPECS) == set(UNIT_TYPES) - set(unit_models.MODELS) - {"feed", "product", "splitter"}
 
 
 def test_every_exception_has_a_reason():

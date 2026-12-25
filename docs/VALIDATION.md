@@ -803,7 +803,7 @@ The standard errors of the nonlinear equations rest on the noise test, not on ce
 
 **T458, T463, T464 (audits):** the older tools had signed flows and losses in `networks.py`, but no test with a reversed pipe, and one pump only. The tests above close both. No published result of a gas or two-phase network with complete data was found; the two-phase check shows that the correlation is applied correctly, not that it agrees with measurements.
 
-Limits: one temperature and composition, no acceleration in two-phase lines, fittings on the homogeneous mixture. Peng–Robinson gives water a density about 15 % too low; choose a suitable property method for liquids.
+Limits: one temperature and composition, no acceleration in two-phase lines, fittings on the homogeneous mixture. Liquids have the density of the stream table with every property method (D830); before, Peng–Robinson made water 15 % too light here.
 
 ## Pumps, compressors, control valves and headers on the flowsheet (T460 to T462, T467, T468; `engine/tests/test_pressure_units.py`)
 
@@ -869,6 +869,7 @@ Not checked: measured efficiencies, and a published reactive column. The papers 
 | Packed column, two and three components | the analysis tool "rate-based column" (one temperature, ideal liquid film) | 0.004 in mole fraction, 0.5 % in duty |
 | Air and water | wet-bulb temperature of dry air at 40 °C, psychrometric equation of the cooling tower tool | 1 K |
 | Height of a slice | the error falls by 4 when it is halved | |
+| High slices (1 and 4 m) and very pure products | converge; before, there was no solution above about two transfer units per slice (D831) | |
 
 Limits: coefficients for low fluxes, no entrainment, sieve trays only among the trays, and the wetted area of structured packing follows the choice of gauze, steel sheet or plastic sheet unless it is given. A column of fixed diameter is a real piece of equipment, so twice the flow gives another separation. No measured column is compared: we found none with complete data in an open source.
 
@@ -1674,3 +1675,17 @@ Known limits that the new tests hold in place:
 - **Petroleum cuts (Riazi and Daubert) of pure hydrocarbons:** molar mass up to 7 % high, vapour pressures at low pressure up to 20 % high.
 - **Diffusion in liquids:** Wilke–Chang gives water in methanol 2.6 times too fast. The Vignes mean leaves out the thermodynamic factor, so in the middle of alcohols or acetone with water it is 3 to 5 times too high (T1347).
 - The vapour-pressure curves of the library come from the same reference equations as those of CoolProp for many substances; agreement of the two is not an independent check and is not counted as one.
+
+## Every specification of every unit (T1071; `engine/tests/test_val_specifications.py`)
+
+The coverage record showed about 100 optional specifications that no converged test set. Each one is now solved, and all balances must close. What it is compared with:
+
+| Kind of check | Examples | Tolerance |
+|---|---|---|
+| The same plant described in another way | feeds that already have the pressure, a feed split in two, boil-up ratio or duty of a solved column given back, a rate per kilogram of catalyst | 1e-4 to 1e-9 |
+| Exact relation | decay of a catalyst as a slower reaction, Langmuir's equation at another temperature, machine numbers of a compressor map, opening of a valve | 1e-4 to 1e-9 |
+| Hand calculation in the test | three water lines by Darcy and Colebrook, evaporator areas with Antoine's equation, flue gas and preheated air of a fired heater, Ergun's equation, a cooled tube | 1 to 3 % |
+| The analysis tool with its own tests | geometry of trays and constants of packings in three kinds of column | 5 % in pressure drop, 1.5 % in the change of flooding |
+| Direction only, no reference | recovery of a bag filter with a housing drop, drying time with a heat loss, conversion with a lower tray efficiency | |
+
+Errors that this found: the density of liquids with cubic equations (D830), high slices of packing (D831), and an outlet pressure that the app offers for the air cooler and the engine refused. `python scripts/campaign.py inventory` fails in CI when a specification is not solved by any test.

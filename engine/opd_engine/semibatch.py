@@ -83,7 +83,7 @@ def semibatch(th: Any, ids: list[str], laws: list[Any], request: dict[str, Any],
     from scipy.integrate import solve_ivp
     from scipy.optimize import brentq
 
-    from .adapters.kinetics import rates
+    from .adapters.kinetics import molar_volume, rates
     from .batch import _POINTS, _has_formation, _pressure
 
     T0, P0, t_end = (_number(request, k) for k in ("temperature", "pressure", "time"))
@@ -95,12 +95,16 @@ def semibatch(th: Any, ids: list[str], laws: list[Any], request: dict[str, Any],
         total = math.fsum(n)
         return model.to(T=T, P=P, zs=[v / total for v in n])
 
-    V0 = volume if volume is not None else math.fsum(n0) * state(T0, P0, n0).V()
+    def contents(T: float, P: float, n: list[float]) -> float:
+        total = math.fsum(n)
+        return total * molar_volume(th, phase, T, P, [v / total for v in n])
+
+    V0 = volume if volume is not None else contents(T0, P0, n0)
     if closed and volume is not None:
         P0 = _pressure(state, T0, n0, V0, P0)
 
     def conditions(T: float, n: list[float]) -> tuple[float, float]:
-        return (_pressure(state, T, n, V0, P0), V0) if closed else (P0, math.fsum(n) * state(T, P0, n).V())
+        return (_pressure(state, T, n, V0, P0), V0) if closed else (P0, contents(T, P0, n))
 
     feeds = []
     for k, feed in enumerate(request.get("feeds") or [], start=1):

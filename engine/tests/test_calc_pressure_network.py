@@ -65,7 +65,8 @@ def test_reservoir_of_cengel():
     with loss coefficients of 2.36 (entrance, two elbows, valve, exit with 1.06)."""
     cold = document(WATER, 283.15, {"w": 1.0})
     flows, _, _, out = solved(cold, [node("A", 1e5, 31.8), node("B", 1e5, 4.0)], [pipe("1", "A", "B", 89.0, 0.05, 0.00026, 2.36)])
-    rho = out["tables"]["node_pressures"]["rows"][0][4]  # Peng–Robinson gives water a low density; the volume flow does not depend on it
+    rho = out["tables"]["node_pressures"]["rows"][0][4]  # as the stream table has it, also with Peng–Robinson (D830)
+    assert rho == pytest.approx(999.7, rel=0.002)
     assert flows["1"][0] / rho == pytest.approx(0.006, rel=0.01)
 
 

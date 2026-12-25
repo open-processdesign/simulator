@@ -2463,6 +2463,14 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1348 (mixed crystals of varying composition), T1349 (carbamate).
 - next / blockers: none.
 
+## 2026-12-25 · T1071 · Claude
+- done: every optional specification of every unit is solved by a test (64 new tests); the inventory of the campaign covers the older units too and fails in CI when one is missing.
+- found and corrected: liquid density of cubic equations in pipes, networks, pumps, valves, vessels, columns, extractors and liquid reactors (D830); high slices of packing in the rate-based column (D831); an outlet pressure for the air cooler, which the app offers and the engine refused.
+- results that change: the units of D830 with PR, SRK and other cubic equations (for water 17 % in density and velocity); rate-based packed columns by less than the error of their slices.
+- not checked: measured equipment. Three specifications are checked only for their direction (`docs/VALIDATION.md`).
+- for T1275: measured let-downs with full traces are in the MIT-licensed HydDown repository (`validation/*.yml`, github.com/andr1976/HydDown): Haque I1, hydrogen of Byrnes, Reid and Ruccia (1964, three runs), air at 7.9 bar, hydrogen at 100 bar, natural gas at 120 bar. HydDown itself uses Nu = 0.13 Ra^⅓. Nothing is compared yet.
+- next / blockers: none.
+
 ## 2026-12-25 · T1346, T1345 · Claude
 - done: 211 planned cases of the validation campaign linked (230 new tests, the rest covered by tests that existed); open cases went from 611 to 399, each with its reason.
 - found and corrected: gases in water above about 60 °C, nitrogen 7 times too high at 200 °C (D810).

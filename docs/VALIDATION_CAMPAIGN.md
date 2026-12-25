@@ -69,7 +69,7 @@ To renew the published report, in `engine/` on an unchanged `main`:
 
 `passed` means that the linked test passed in that run. `absent` means that the plan names a test that does not exist, `web` that the workflow of the web app runs it. Cases may share a test, so the reports also count distinct tests.
 
-A new public function of the engine needs a test. If one makes no sense (a declaration that others fill in), give the reason in `docs/validation_untested.json`.
+A new public function of the engine needs a test. If one makes no sense (a declaration that others fill in), give the reason in `docs/validation_untested.json`. A new specification of a unit needs a test that solves it; the same job names those without one.
 
 The files of the Validation Center follow `schema/validation-case.schema.json`. Two fields are optional: `uncertainty`, if the source states one, and `source.rights` (`extract`, `open` or `supplied`). The same value compared twice at the same conditions is refused.
 

@@ -56,8 +56,7 @@ def build(doc: dict[str, Any], request: dict[str, Any], receivers: int) -> tuple
         holdup: dict[str, Any] = {"kind": kind, "moles": number(request, "stage_holdup")}
     else:
         T = boiling(z[None, :])[0][0]
-        phase = th.flasher.liquid.to(T=float(T), P=boiling.P, zs=boiling._full(z))
-        holdup = {"kind": kind, "molar_volume": float(phase.V())}
+        holdup = {"kind": kind, "molar_volume": th.liquid_molar_volume(list(boiling._full(z)), float(T), boiling.P)}
         if kind == "weir":
             holdup |= {"area": number(request, "tray_area"), "weir_length": number(request, "weir_length"), "weir_height": number(request, "weir_height", closed=True)}
         else:

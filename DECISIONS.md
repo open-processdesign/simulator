@@ -1366,6 +1366,14 @@ With `condenser_temperature` the reflux had the state of the distillate; with a 
 
 The share filled is an event of the integrator like the other limits; the run ends at the moment the vessel is full, whatever the accuracy.
 
+## D830 — One density of liquids (Claude; T1071)
+
+Streams, pumps and exchangers took liquid volumes from correlations below every critical temperature, because cubic equations of state are poor there. Pipes, line manifolds, pressure networks, the pump and network tools, valve and vessel sizing, column hydraulics, batch and liquid reactors and the order of two liquids in an extractor took the equation itself: 850 instead of 997 kg/m³ for water at 25 °C with Peng–Robinson. All now use `_Thermo.liquid_molar_volume`. The price is that volume and fugacity of a cubic equation no longer belong to one function in these units; that was already so in the stream table. TCPR, BWRS, GERG-2008 and IAPWS-IF97 keep their own volumes.
+
+## D831 — Logarithmic mean in a slice of packing (Claude; T1071)
+
+With the mean of both ends as bulk, a slice of more than about two transfer units needs a negative outlet, so high slices and very pure products did not converge. A component that a phase loses now counts with the logarithmic mean, which is exact for an exponential profile and never negative; one that it takes up keeps the arithmetic mean, because its inlet may be zero. Value and slope agree where both ends are equal, so the error still falls with the square of the slice. A share that follows from the transfer units of the film alone was tried and rejected: beside a changing interface it understates the separation of a distillation many times.
+
 ## D820 — Gas over a salt solution is ideal and holds steam, CO₂ and NH₃ (Claude; T1340)
 
 Solution, crystals and gas are brought to equilibrium with Pitzer's activities and the Henry constants that belong to the same tables (PHREEQC), not those of `henry.py`. The gas is ideal: at 5 bar CO₂ is some 3 % away from that, and a warning says so above. The unknown is the volume of the gas, because the pressure then has one root. A gas leaves only if its component is in the list; otherwise a warning names it.

@@ -166,6 +166,29 @@ def read_record(folder: Path) -> dict[str, Any]:
     return {"tests": tests, "calls": calls, "imported": imported, "outputs": outputs, "solved": solved}
 
 
+_PRESSURE, _THERMAL = ("pressure", "pressure_drop"), ("temperature", "duty")
+_MACHINE = ("pressure", "pressure_increase", "efficiency")
+_VALVE = ("valve_diameter", "valve_fl", "valve_fd", "valve_xt")
+_DRIVER = ("shaft_design_factor", "driver_efficiency")
+#: What the units take that are not described in `unit_models.MODELS`; those are checked in `adapters/reference.py` and offered in `web/src/flowsheet/catalog.ts`.
+OLDER_SPECS: dict[str, tuple[str, ...]] = {
+    "mixer": ("pressure",), "component_splitter": ("temperature", *_PRESSURE), "filter": ("solids_recovery", "cake_liquid_fraction"),
+    "flash": (*_THERMAL, "vapor_fraction", *_PRESSURE), "decanter": ("temperature", *_PRESSURE), "three_phase_flash": (*_THERMAL, "vapor_fraction", *_PRESSURE),
+    **{kind: ("number_of_stages", "temperature", "pressure") for kind in ("absorber", "stripper", "liquid_liquid_extractor")},
+    "heater": (*_THERMAL, "vapor_fraction", *_PRESSURE), "valve": (*_PRESSURE, *_VALVE),
+    "air_cooler": (*_THERMAL, *_PRESSURE, "bundle_width", "air_temperature", "process_coefficient", "rows", "passes", "face_velocity", "tube_length", "fan_efficiency"),
+    "heat_exchanger": ("hot_outlet_temperature", "cold_outlet_temperature", "duty", "ua", "hot_pressure_drop", "cold_pressure_drop"),
+    "pump": (*_MACHINE, *_DRIVER), "compressor": (*_MACHINE, *_DRIVER), "polytropic_compressor": (*_MACHINE, *_DRIVER),
+    "multistage_compressor": (*_MACHINE, "number_of_stages", "intercool_temperature", *_DRIVER), "expander": (*_PRESSURE, "efficiency"),
+    "pipe": ("pipe_length", "pipe_diameter", "pipe_roughness", "pipe_elevation"),
+    "conversion_reactor": (*_THERMAL, *_PRESSURE), "equilibrium_reactor": (*_THERMAL, *_PRESSURE), "yield_reactor": (*_THERMAL, *_PRESSURE), "gibbs_reactor": ("temperature", *_PRESSURE),
+    "cstr": ("volume", "catalyst_mass", *_THERMAL, *_PRESSURE), "pfr": ("volume", "catalyst_mass", *_THERMAL, *_PRESSURE),
+    "shortcut_column": ("lk_recovery", "hk_recovery", "reflux_ratio_factor", *_PRESSURE, "condenser_temperature"),
+    "distillation_column": ("number_of_stages", "feed_stage", "feed_stage_in2", "feed_stage_in3", "reflux_ratio", "distillate_rate", "pressure", "liquid_side_draw_stage", "liquid_side_draw_rate",
+                            "vapor_side_draw_stage", "vapor_side_draw_rate", "column_target_fraction"),
+}
+
+
 def inventory(record: dict[str, Any], explained: dict[str, str]) -> dict[str, Any]:
     from opd_engine import unit_models
     from opd_engine.adapters.reference import UNIT_TYPES
@@ -177,7 +200,7 @@ def inventory(record: dict[str, Any], explained: dict[str, str]) -> dict[str, An
     for kind in sorted(UNIT_TYPES):
         runs = [(package, specs, ids) for (k, package, specs), ids in record["solved"].items() if k == kind]
         used = {s for _, specs, _ in runs for s in specs}
-        known = set(unit_models.MODELS[kind].specs) if kind in unit_models.MODELS else set()
+        known = set(unit_models.MODELS[kind].specs) if kind in unit_models.MODELS else set(OLDER_SPECS.get(kind, ()))
         by_unit[kind] = {"tests": len({t for *_, ids in runs for t in ids}), "packages": sorted({str(p) for p, *_ in runs}),
                          "spec_sets": len({specs for _, specs, _ in runs}), "specs_never_solved": sorted(known - used),
                          "outputs": sorted(o.partition(".")[2] for o in record["outputs"] if o.startswith(f"{kind}."))}
@@ -210,7 +233,7 @@ def inventory_markdown(found: dict[str, Any]) -> str:
             lines += [f"{title}:", "", *(f"- `{f}` {functions[f]['at'] if f in functions else ''}".rstrip() for f in found[key]), ""]
     rows = [(k, u["specs_never_solved"]) for k, u in units.items() if u["specs_never_solved"]]
     if rows:
-        lines += ["Specifications that no converged test uses:", "", *(f"- `{k}`: {', '.join(names)}" for k, names in rows), ""]
+        lines += ["Specifications that no converged test uses. Solve each one in a test, for example in `tests/test_val_specifications.py`:", "", *(f"- `{k}`: {', '.join(names)}" for k, names in rows), ""]
     return "\n".join(lines)
 
 
@@ -367,7 +390,7 @@ def main(argv: list[str] | None = None) -> int:
     record = read_record(args.record)
     if args.what == "inventory":
         data: Any = inventory(record, json.loads(UNTESTED.read_text(encoding="utf-8")))
-        text, bad = inventory_markdown(data), bool(data["unexplained"] or data["stale"])
+        text, bad = inventory_markdown(data), bool(data["unexplained"] or data["stale"] or any(u["specs_never_solved"] for u in data["units"].values()))
     elif args.what == "report":
         from opd_engine import __version__
 

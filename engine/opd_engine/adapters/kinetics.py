@@ -276,8 +276,7 @@ class ReactorSolution:
 
 
 def molar_volume(th: Any, phase: str, T: float, P: float, z: list[float]) -> float:
-    model = th.flasher.gas if phase == "gas" else th.flasher.liquid
-    return model.to(T=T, P=P, zs=z).V()
+    return th.flasher.gas.to(T=T, P=P, zs=z).V() if phase == "gas" else th.liquid_molar_volume(z, T, P)
 
 
 def solve_cstr(th: Any, laws: list[RateLaw], flows_in: list[float], P: float, volume: float,

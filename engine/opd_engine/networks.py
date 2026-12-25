@@ -264,7 +264,7 @@ def _liquid(doc: dict[str, Any], stream: dict[str, Any]) -> tuple[float, float]:
     masses = th.constants.MWs
     mw = sum(z * m for z, m in zip(zs, masses))
     mu = th.props.ViscosityLiquidMixture.mixture_property(T, P, zs, [z * m / mw for z, m in zip(zs, masses)])
-    rho = float(liquid.rho_mass())
+    rho = mw / 1000 / th.liquid_molar_volume(zs, T, P, liquid)
     if not (mu and math.isfinite(mu) and mu > 0 and rho > 0):
         raise DiagramError("pipe_missing_properties")
     return rho, float(mu)

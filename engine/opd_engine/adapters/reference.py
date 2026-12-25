@@ -113,7 +113,7 @@ from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, so
 from .gibbs import equilibrium_flows
 from .group_models import groups
 from .henry import NAMES as HENRY_NAMES, henry
-from .kinetics import KineticsError, _eley_rideal_terms, check_feed, parse_rate_laws, solve_cstr, solve_pfr
+from .kinetics import KineticsError, _eley_rideal_terms, check_feed, molar_volume, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, falling, newton_step, solve_plan, with_start
 from .balance import METHOD_CHANGE, balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import polytropic_enthalpy
@@ -553,6 +553,21 @@ class _Thermo:
         c = self.constants
         return sum(z * near_critical.molar_volume(vl, T, c.Tcs[i], c.Vcs[i]) * transport.compression(T, P, c.Tcs[i], c.Pcs[i], c.omegas[i], self.props.VaporPressures[i])
                    for i, (z, vl) in enumerate(zip(zs, self.props.VolumeLiquids)) if z > 0)
+
+    def liquid_molar_volume(self, zs: list[float], T: float, P: float, phase: Any = None) -> float:
+        """Molar volume of a liquid, m³/mol, as the stream table gives it and as every calculation should take it (D830): the liquid-volume
+        correlations below every critical temperature, because cubic equations of state are poor there (Peng–Robinson makes water at 25 °C
+        15 % too light), and the property method above. `phase` is the liquid of the property method, where the caller has it."""
+        if self.package != "IAPWS97" and all(z <= 1e-9 or T < tc for z, tc in zip(zs, self.constants.Tcs)):
+            try:
+                V = self.liquid_volume(zs, T, P)
+                if math.isfinite(V) and V > 0:
+                    return V
+            except Exception:  # noqa: BLE001 — no correlation: use the property method
+                pass
+        if phase is None:
+            phase = self.flasher.liquid.to(T=T, P=P, zs=zs) if hasattr(self.flasher, "liquid") else self.flash_raw(zs, T=T, P=P).liquid0
+        return float(phase.V())
 
     def _activity_liquid(self, model: Any) -> GibbsExcessLiquid:
         return liquid_enthalpy.activity_liquid(self.constants, self.props, GibbsExcessModel=model,  # K_i = γ_i Psat_i / P
@@ -1738,17 +1753,8 @@ def _stream_phases(th: "_Thermo", st: _State) -> Any:
 
 
 def _phase_volume(th: "_Thermo", phase: Any, liquid: bool, T: float, P: float) -> float:
-    """Molar volume, m³/mol. Liquids below every critical temperature use the liquid-volume
-    correlations, like the pump and exchanger models; cubic equations of state are poor there."""
-    if liquid and th.package != "IAPWS97":
-        if all(z <= 1e-9 or T < tc for z, tc in zip(phase.zs, th.constants.Tcs)):
-            try:
-                V = th.liquid_volume(phase.zs, T, P)
-                if math.isfinite(V) and V > 0:
-                    return V
-            except Exception:  # noqa: BLE001 — no correlation: use the property method
-                pass
-    return phase.V()
+    """Molar volume, m³/mol; see `_Thermo.liquid_molar_volume` for liquids."""
+    return th.liquid_molar_volume(phase.zs, T, P, phase) if liquid else phase.V()
 
 
 def stream_properties(th: "_Thermo", st: _State) -> dict[str, Any]:
@@ -2012,13 +2018,14 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         no_extra({"in"}, ins)
         no_extra({"out"}, outs)
         issues += _one_of(u, ("temperature", "duty", "bundle_width"), required=True)
-        for name in sorted(set(u.specs) - {"temperature", "duty", "pressure_drop"} - AIR_SPECS.keys()):
+        issues += _one_of(u, ("pressure", "pressure_drop"), required=False)
+        for name in sorted(set(u.specs) - {"temperature", "duty", "pressure", "pressure_drop"} - AIR_SPECS.keys()):
             issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
-        for name, minimum in (("temperature", 0), ("pressure_drop", 0), ("duty", None)):
+        for name, minimum in (("temperature", 0), ("pressure", 0), ("pressure_drop", 0), ("duty", None)):
             q = u.specs.get(name)
             maximum = 0 if name == "duty" else None
             if q is not None and (not math.isfinite(q.value) or
-                                  (name == "temperature" and q.value <= 0) or
+                                  (name in ("temperature", "pressure") and q.value <= 0) or
                                   (name == "pressure_drop" and q.value < 0) or
                                   (name == "duty" and q.value >= 0)):
                 issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name,
@@ -2802,11 +2809,11 @@ def _valve_rating(u: Unit, feed: _State, out: _State, th: _Thermo) -> dict[str, 
             psat = th.props.VaporPressures[i](feed.T)
             pc = th.constants.Pcs[i]
             viscosity = liquid.mu()
-            volume = liquid.V()
+            volume = th.liquid_molar_volume(liquid.zs, feed.T, feed.P, liquid)
             if not all(math.isfinite(v) and v > 0 for v in (psat, pc, viscosity, volume)) or psat >= pc:
                 return unavailable("valve_sizing_properties")
             result = size_control_valve_l(
-                rho=liquid.rho_mass(), Psat=psat, Pc=pc, mu=viscosity, Q=feed.F * volume, **args,
+                rho=liquid.MW() / 1000 / volume, Psat=psat, Pc=pc, mu=viscosity, Q=feed.F * volume, **args,
             )
         kv = float(result["Kv"])
     except (AttributeError, ArithmeticError, KeyError, TypeError, ValueError):
@@ -2826,7 +2833,7 @@ def _solve_flash(u, inlets, outs, th, fs):
     if feed.F <= _ZERO_FLOW:
         T = u.specs["temperature"].value if "temperature" in u.specs else feed.T
         return {"vapor": _empty(T, P), "liquid": _empty(T, P)}, {
-            "duty": _q(0.0, "W"), **_vessel_rating(u, None, None),
+            "duty": _q(0.0, "W"), **_vessel_rating(u, th, None, None),
         }
     spec = _thermal_spec(u, feed, P)
     res = th.flash_raw(feed.zs, **spec)  # type: ignore[arg-type]
@@ -2837,7 +2844,7 @@ def _solve_flash(u, inlets, outs, th, fs):
         "liquid": _scaled(liq, feed.F * liq.F) if liq else _empty(overall.T, P),
     }
     duty = feed.F * (overall.H - feed.H)  # type: ignore[operator]
-    rating = _vessel_rating(u, res, outlets)
+    rating = _vessel_rating(u, th, res, outlets)
     if two_dense_liquids(res) or len(getattr(res, "liquids", None) or []) > 1:
         rating[_WARNINGS] = [*rating.get(_WARNINGS, []), _issue(Severity.WARNING, "flash_two_liquids", "unit", u.id, target=u.id)]
     elif one_liquid_splits(th, res):
@@ -2852,16 +2859,17 @@ def _solve_flash(u, inlets, outs, th, fs):
     }
 
 
-def _vessel_rating(u, res, outlets):
+def _vessel_rating(u, th, res, outlets):
     if u.options.get("vessel_sizing") is not True:
         return {}
     if res is not None and res.gas is not None and res.liquid0 is not None:
         gas, liquid = res.gas, res.liquid0
         gas_flow = outlets["vapor"].F * gas.V()
-        liquid_flow = outlets["liquid"].F * liquid.V()
+        volume = th.liquid_molar_volume(liquid.zs, res.T, res.P, liquid)
+        liquid_flow = outlets["liquid"].F * volume
         try:
             diameter, height, volume, velocity = vertical_separator(
-                gas_flow, liquid_flow, gas.rho_mass(), liquid.rho_mass(),
+                gas_flow, liquid_flow, gas.rho_mass(), liquid.MW() / 1000 / volume,
                 *(u.specs[name].value for name in _VESSEL_SIZING),
             )
             return {"vessel_diameter": _q(diameter, "m"), "vessel_height": _q(height, "m"),
@@ -2952,7 +2960,7 @@ def _solve_contact_column(u, inlets, outs, th, fs):
         if _vapor_fraction(result) > _ZERO_FLOW or len(result.liquids) != 2:
             raise _InputError(_error("column_extraction_split", "unit", u.id, target=u.id, stage=stage))
         fractions = result.betas[int(result.gas is not None):]
-        phases = sorted(zip(result.liquids, fractions), key=lambda pair: pair[0].rho_mass())
+        phases = sorted(zip(result.liquids, fractions), key=lambda pair: pair[0].MW() / _phase_volume(th, pair[0], True, T, P))
         return tuple(_State(T, P, fraction, list(phase.zs), phase.H(), 0.0) for phase, fraction in phases)
 
     top_feed, bottom_feed = rates(upper_feed), rates(lower_feed)
@@ -3895,7 +3903,6 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
     out = _scaled(th.flash(zs, T=sol.T, P=P), F)
     H_out = F * (out.H + th.Hf(zs))
     duty = H_out - H_in
-    Vm_in = th.flasher.gas.to(T=feed.T, P=P, zs=feed.zs) if phase == "gas" else th.flasher.liquid.to(T=feed.T, P=P, zs=feed.zs)
     results: dict[str, Any] = {f"extent_{k + 1}": _q(e, "mol/s") for k, e in enumerate(sol.extents)}
     results.update({
         "duty": _q(duty, "W"),
@@ -3907,7 +3914,7 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
         results[_WARNINGS] = [_issue(Severity.WARNING, "reactor_steady_states", "unit", u.id, target=u.id, count=len(sol.states),
                                      temperatures=", ".join(f"{T:.1f} K" for T in sol.states), shown=f"{out.T:.1f} K")]
     if has_volume:
-        results["space_time"] = _q(V / (feed.F * Vm_in.V()), "s")
+        results["space_time"] = _q(V / (feed.F * molar_volume(th, phase, feed.T, P, feed.zs)), "s")
     if sol.profile is not None:
         prof = sol.profile
         results[_PROFILE] = {

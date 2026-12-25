@@ -1390,6 +1390,8 @@ class ReferenceAdapter:
                 continue  # the function decides which ports and inputs it needs
             issues += _check_unit(u, ins.get(u.id, {}), outs.get(u.id, {}), comp_ids)
         issues += [_error(code, "unit", uid, target=uid, **params) for code, uid, params in freezing.check_destinations(fs)]
+        issues += [_error("makeup_feed", "unit", s.to.unit, target=s.to.unit, stream=s.id) for s in fs.streams
+                   if s.to.port == "makeup" and fs.unit(s.to.unit).type == "solvent_makeup" and fs.unit(s.from_.unit).type != "feed"]
         for s in fs.streams:
             src = fs.unit(s.from_.unit)
             if src is not None and src.type == "feed":
@@ -1546,6 +1548,8 @@ class ReferenceAdapter:
                         solids[sid] = carried[port]
             for port, state in outlets.items():
                 states[outs[uid][port]] = state
+            for port, state in results.pop(unit_models.INLETS, {}).items():
+                states[ins[uid][port]] = state
             unit_results.pop(uid, None)
             profile = results.pop(_PROFILE, None)
             if profile is not None:
@@ -2548,6 +2552,8 @@ def calculate_unit(u: Unit, inlets: dict[str, _State], outs: dict[str, str], fs:
         _add_driver_rating(u, results)
     if mine is not th:
         inside, outlets = outlets, {port: _in_method(st, mine, th) for port, st in outlets.items()}
+        if unit_models.INLETS in results:
+            results[unit_models.INLETS] = {port: _in_method(st, mine, th) for port, st in results[unit_models.INLETS].items()}
         results[METHOD_CHANGE] = _q(_enthalpy_shift(inside, outlets) - _enthalpy_shift(inlets, outside), "W")
         moved = [outs[port] for port, st in outlets.items() if st.zs and abs(st.VF - inside[port].VF) > 0.01]
         if moved:

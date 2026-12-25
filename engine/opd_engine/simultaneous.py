@@ -175,7 +175,8 @@ class _System:
             raise _Failed(_issue(Severity.ERROR, "calculation_failed", Target("unit", uid), target=uid, detail=f"{type(exc).__name__}: {exc}")) from exc
         if self.live:
             outlets = {port: _laden(state, carried.get(port)) for port, state in outlets.items()}
-        return {self.outs[uid][port]: state for port, state in outlets.items()}, results
+        drawn = {self.ins[uid][port]: state for port, state in results.pop(unit_models.INLETS, {}).items()}
+        return {**{self.outs[uid][port]: state for port, state in outlets.items()}, **drawn}, results
 
     def observe(self, k: int, states: dict[str, Any], results: dict[str, dict[str, Any]]) -> float:
         """Value of the result that target k looks at."""

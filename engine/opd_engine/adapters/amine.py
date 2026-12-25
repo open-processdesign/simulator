@@ -99,14 +99,29 @@ class AmineLiquid(SplitPhase):
     def __init__(self, solution: "Solution", caloric: Any, gases: list[Any]) -> None:
         super().__init__(solution.ln_phis, caloric, gases, liquid=True, one_equation=False)
         self.solution = solution
+        self.parts = self.h = None
 
     def to_TP_zs(self, T: float, P: float, zs: list[float]) -> "AmineLiquid":
         new = super().to_TP_zs(T, P, zs)
         new.solution = self.solution
+        new.parts = new.h = None
         return new
 
+    def _parts(self) -> Any:
+        """The solvents and the species, which the fugacities and the enthalpy share."""
+        if self.parts is None:
+            self.parts = self.solution.parts(self.T, self.P, self.zs)
+        return self.parts
+
+    def lnphis(self) -> list[float]:
+        if self._lnphis is None:
+            self._lnphis = self.solution.ln_phis(self.T, self.P, self.zs, self._parts())
+        return self._lnphis
+
     def H(self) -> float:
-        return self.solution.enthalpy(self.T, self.P, self.zs)
+        if self.h is None:
+            self.h = self.solution.enthalpy(self.T, self.P, self.zs, self._parts())
+        return self.h
 
     def S(self) -> float:
         return (self.H() - self.G()) / self.T
@@ -160,10 +175,13 @@ class Solution:
             self._saturated[T] = _saturation(self.gas, self.psat, T, 0.0, [float(k == self.water) for k in range(len(self.cas))], self.water)
         return self._saturated[T] + _V_WATER * P / (R * T)
 
-    def ln_phis(self, T: float, P: float, zs: list[float]) -> list[float]:
+    def parts(self, T: float, P: float, zs: list[float]) -> tuple[Any, float, Speciation, float]:
         rest, share = self.without_gas(zs)
-        out = [float(v) for v in self.base.to(T=T, P=P, zs=rest).lnphis()]  # γ Psat/P, or Henry's constant over P
-        s, litres = self.species(T, zs)
+        return (self.base.to(T=T, P=P, zs=rest), share, *self.species(T, zs))
+
+    def ln_phis(self, T: float, P: float, zs: list[float], parts: Any = None) -> list[float]:
+        base, share, s, litres = parts or self.parts(T, P, zs)
+        out = [float(v) for v in base.lnphis()]  # γ Psat/P, or Henry's constant over P
         ln_k = _at(self.kind, T)[0]
         # Mole fractions among the species that are there: each bicarbonate and carbonate has taken a molecule of water, each carbamate one of amine.
         solvent = zs[self.water] + max(zs[self.amine], 0.0)
@@ -177,11 +195,10 @@ class Solution:
             out[self.h2s] = ln_k[7] + math.log(s.free_h2s / litres / P)
         return out
 
-    def enthalpy(self, T: float, P: float, zs: list[float]) -> float:
-        rest, share = self.without_gas(zs)
-        s, litres = self.species(T, zs)
+    def enthalpy(self, T: float, P: float, zs: list[float], parts: Any = None) -> float:
+        base, share, s, litres = parts or self.parts(T, P, zs)
         heats = _at(self.kind, T)[1]
-        h = share * self.base.to(T=T, P=P, zs=rest).H() + litres * sum(e * q for e, q in zip(s.extents(), heats))
+        h = share * base.H() + litres * sum(e * q for e, q in zip(s.extents(), heats))
         for k, q in ((self.co2, heats[6]), (self.h2s, heats[7])):
             if k is not None and zs[k] > 0:
                 h += zs[k] * (float(self.gases[k].T_dependent_property_integral(298.15, T)) - q)
@@ -284,13 +301,13 @@ class AmineFlash(FlashVL):
             return 1.0
         return float(brentq(f, 0.0, 1.0, xtol=1e-15, rtol=1e-14))
 
-    def _liquid_beside(self, T: float, P: float, z: Any) -> tuple[Any, float]:
+    def _liquid_beside(self, T: float, P: float, z: Any, start: Any = None) -> tuple[Any, float]:
         """The liquid that would condense first from a gas z, and Σ x (above 1: it does condense)."""
         ln_v = self._logs(False, T, P, z)
         x = np.zeros(len(z))
         solvents = [self.liquid.solution.water, self.liquid.solution.amine]
         x[solvents] = z[solvents] + 1e-300
-        x /= x.sum()
+        x = start.copy() if start is not None else x / x.sum()
         total, before = 0.0, None
         for _ in range(200):
             new = z * np.exp(np.clip(ln_v - self._logs(True, T, P, x), -300, 300))
@@ -385,21 +402,30 @@ class AmineFlash(FlashVL):
 
     # ---- specifications
 
-    def _tp(self, zs: list[float], T: float, P: float) -> Any:
-        z = np.array(zs)
-        # A liquid without vapour?
+    def _boiling(self, z: Any, T: float, P: float) -> float:
+        """Σ z K of a liquid z: above 1 it gives off vapour."""
         ln_l = self._logs(True, T, P, z)
         y = z * np.exp(np.clip(ln_l, -300, 300))
+        if y.sum() < 0.5:
+            return float(y.sum())
         for _ in range(4):
-            total = y.sum()
-            y = z * np.exp(np.clip(ln_l - self._logs(False, T, P, y / total), -300, 300))
-        if y.sum() <= 1:
+            y = z * np.exp(np.clip(ln_l - self._logs(False, T, P, y / y.sum()), -300, 300))
+        return float(y.sum())
+
+    def _tp(self, zs: list[float], T: float, P: float) -> Any:
+        z = np.array(zs)
+        if self._boiling(z, T, P) <= 1:
             return self._state(zs, T, P, 0.0, x=z)
         x, condensing = self._liquid_beside(T, P, z)
         if condensing <= 1:
             return self._state(zs, T, P, 1.0, y=z)
         ln_k, v = self._start(z, T, P)
         ln_k, v, _, _ = self._newton(z, ln_k, min(max(v, 1e-9), 1 - 1e-9), T, P)
+        return self._both(zs, z, ln_k, v, T, P)
+
+    def _both(self, zs: list[float], z: Any, ln_k: Any, v: float, T: float, P: float) -> Any:
+        self.last = T
+        self.near = (z, ln_k, v, T, P)
         x, y = self._split(z, ln_k, v)
         return self._state(zs, T, P, v, x / x.sum(), y / y.sum())
 
@@ -418,9 +444,12 @@ class AmineFlash(FlashVL):
                 y = z * np.exp(np.clip(ln_l - self._logs(False, t, p, y / y.sum()), -300, 300))
             return math.log(y.sum())
 
+        dew: list[Any] = [None]
+
         def dry(u: float) -> float:
             t, p = at(u)
-            return -math.log(self._liquid_beside(t, p, z)[1])
+            dew[0], total = self._liquid_beside(t, p, z, dew[0])
+            return -math.log(total)
 
         def crossing(f: Any) -> float:
             """Both rise with temperature and with falling pressure."""
@@ -453,16 +482,61 @@ class AmineFlash(FlashVL):
         found = self._tp(zs, *at(u))
         return found if found.phase_count == 2 else self._state(zs, *at(u), v, z, z)
 
+    def _alone(self, liquid: bool, z: Any, P: float, name: str, value: float) -> float:
+        """The temperature at which one phase alone has the value of H or S."""
+        phase, T = self.liquid if liquid else self.gas, getattr(self, "last", 330.0)
+        zs = [float(v) for v in z]
+
+        def miss(t: float) -> float:
+            return float(getattr(phase.to(T=t, P=P, zs=zs), name)() - value)
+
+        f, slope = miss(T), 80.0 if name == "H" else 80.0 / T
+        for _ in range(40):
+            new = min(max(T - min(max(f / slope, -60.0), 60.0), 180.0), 1500.0)
+            if abs(new - T) < 1e-10 * T:
+                return new
+            g = miss(new)
+            if new == T or (g - f) / (new - T) <= 0:
+                break
+            T, f, slope = new, g, (g - f) / (new - T)
+        raise _NotFound(name)
+
     def _energy(self, zs: list[float], P: float, name: str, value: float) -> Any:
-        """The temperature at which H or S is `value`; both rise with it."""
+        """The state with the given H or S: one phase if it is stable at its temperature, otherwise two."""
+        z = np.array(zs)
+        for liquid in (True, False):
+            try:
+                T = self._alone(liquid, z, P, name, value)
+                if liquid and self._boiling(z, T, P) <= 1 or not liquid and self._liquid_beside(T, P, z)[1] <= 1:
+                    self.last = T
+                    return self._state(zs, T, P, 0.0, x=z) if liquid else self._state(zs, T, P, 1.0, y=z)
+            except (ValueError, ArithmeticError):
+                continue
+
+        class Balance:
+            unknown = "T"
+
+            def __call__(balance, x: Any, y: Any, v: float, t: float, p: float) -> float:
+                parts = [getattr(phase.to(T=t, P=p, zs=[float(a) for a in c]), name)() for phase, c in ((self.liquid, x), (self.gas, y))]
+                return float(((1 - v) * parts[0] + v * parts[1] - value) / (R * 300 if name == "H" else R))
+
+        def settled(ln_k: Any, v: float, T: float) -> Any:
+            ln_k, v, T, _ = self._newton(z, ln_k, v, T, P, Balance())
+            return self._both(zs, z, ln_k, v, T, P)
+
+        near = getattr(self, "near", None)
+        if near is not None and np.abs(near[0] - z).max() < 0.1 and 0.5 < near[4] / P < 2:
+            try:
+                return settled(near[1], near[2], near[3])
+            except (_NotFound, np.linalg.LinAlgError, ValueError, ArithmeticError):
+                pass
         scale = 75.0 if name == "H" else 0.2
 
         def miss(t: float) -> float:
             return float((getattr(self._tp(zs, t, P), name)() - value) / scale)
 
         T = getattr(self, "last", 320.0)
-        f = miss(T)
-        step = 5.0
+        f, step = miss(T), 5.0
         low = high = T
         while f and (miss(low) > 0 if f > 0 else miss(high) < 0):
             if f > 0:
@@ -472,28 +546,12 @@ class AmineFlash(FlashVL):
             step *= 2
             if step > 5000:
                 raise ValueError(f"no temperature with this {name}")
-        if f > 0:
-            high = min(high, T)
-        elif f < 0:
-            low = max(low, T)
         T = float(brentq(miss, low, high, xtol=2.0, rtol=1e-14)) if high > low else T
         state = self._tp(zs, T, P)
         if state.phase_count == 2:
-            class Balance:
-                unknown = "T"
-
-                def __call__(balance, x: Any, y: Any, v: float, t: float, p: float) -> float:
-                    parts = [getattr(phase.to(T=t, P=p, zs=[float(a) for a in c]), name)() for phase, c in ((self.liquid, x), (self.gas, y))]
-                    return float(((1 - v) * parts[0] + v * parts[1] - value) / (R * 300 if name == "H" else R))
             try:
-                z = np.array(zs)
-                x, y = np.array(state.liquid0.zs), np.array(state.gas.zs)
-                ln_k = self._logs(True, T, P, x) - self._logs(False, T, P, y)
-                ln_k, v, T, _ = self._newton(z, ln_k, state.VF, T, P, Balance())
-                x, y = self._split(z, ln_k, v)
-                self.last = T
-                return self._state(zs, T, P, v, x / x.sum(), y / y.sum())
-            except (_NotFound, np.linalg.LinAlgError):
+                return settled(self.near[1], self.near[2], T)
+            except (_NotFound, np.linalg.LinAlgError, ValueError, ArithmeticError):
                 pass
         T = self.last = float(brentq(miss, low, high, xtol=1e-11, rtol=1e-14)) if high > low else T
         return self._tp(zs, T, P)

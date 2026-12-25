@@ -824,7 +824,7 @@ class _Thermo:
     def multiphase_flash(self, zs: list[float], T: float, P: float) -> Any:
         if sum(z > 0 for z in zs) == 1:
             return self.flash_raw(zs, T=T, P=P)
-        if isinstance(self.flasher, SplitFlash) and self.flasher.concerns(zs):
+        if isinstance(self.flasher, SplitFlash) and self.flasher.concerns(zs, T):
             both = self.flasher.flash(T=T, P=P, zs=zs)
             if both.liquids:
                 both.liquid0 = both.liquids[0]

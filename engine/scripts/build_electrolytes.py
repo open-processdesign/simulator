@@ -6,6 +6,7 @@ Sources:
   Møller & Weare (1984) with later temperature functions of Appelo (2015), and more ions.
 - `data0.ypf.R0`, the Pitzer database of the Yucca Mountain Project (US Department of Energy, ANL-EBS-MD-000045),
   distributed with EQ3/6: nitrates, ammonium, iodides, fluorides, caesium, chromates.
+- ammonia with other species: Clegg and Brimblecombe (1989), see `AMMONIA`.
 - the tables of the `chemicals` package (MIT): standard properties of ions (CRC Handbook), limiting conductivities
   (Marcus 1997, CRC Handbook) and the coefficients of Laliberté (J. Chem. Eng. Data 54 (2009) 1725) for density,
   viscosity and heat capacity of solutions.
@@ -72,6 +73,15 @@ SOLUBILITY: dict[str, tuple[str, dict[str, float], float, dict[float, float]]] =
 # (−17.6 kJ/mol for lime; −31.0 kcal/mol with two H+ in PHREEQC's wateq4f.dat is −18.0 kJ/mol). The handbook's solubility of lime is not used:
 # at 25 °C it is 10 % above that of the pH standard made of it (0.0203 mol/kg).
 HEATS = {"Portlandite": (-17600.0, (-10, 110))}
+# Constants not taken from the first source. Syngenite: pitzer.dat has log K -6.43 at 25 °C and gypsum with syngenite at 0.67 mol/kg K2SO4, next to
+# saturation with K2SO4 itself. ColdChem.dat of the same package (Toner and Catling) has -7.47, Thermoddem -7.44, Cemdata07 -7.20. With ColdChem's
+# function both are together at 4.1 % K2SO4 at 40 °C; US patent 4554139 says "more than about 4 %".
+OTHERS = {"Syngenite": [254.391866, -0.129225053, -26013.7019, -63.2157717, 1278096.3, 6.71236125e-05]}
+# Ammonia with ions and with itself, λ at 25 °C (the latter from 0 to 40 °C): S. L. Clegg and P. Brimblecombe, J. Phys. Chem. 93 (1989) 7237, as listed
+# by G. M. Marion et al., Icarus 220 (2012) 932, table 3 and equation 11. PHREEQC and the Yucca Mountain Project have none.
+AMMONIA = {"Na+": 0.031, "K+": 0.0454, "NH4+": 0.0, "Mg+2": 0.21, "Ca+2": 0.081, "Sr+2": 0.041, "Cl-": 0.0, "F-": 0.091, "Br-": 0.022, "NO3-": 0.01, "OH-": 0.103,
+           "CO3-2": 0.18, "SO4-2": 0.14}
+AMMONIA_ITSELF = (0.033161, -21.12816, 4665.1461)  # a + b/T + c/T²
 WIDE, NEAR_25 = (-10, 150), (10, 40)  # °C where a constant is used: with, and without, a function of temperature
 
 
@@ -296,6 +306,12 @@ def salt_formula(cation: str, zc: int, anion: str, za: int) -> str:
     return c + a
 
 
+def ammonia() -> dict[tuple[str, str], list[float]]:
+    a, b, c = AMMONIA_ITSELF
+    itself = [a + b / T0 + c / T0**2, b, 0.0, 0.0, 0.0, c]
+    return {("NH3", "NH3"): itself, **{("NH3", ion): [v, 0.0, 0.0, 0.0, 0.0, 0.0] for ion, v in AMMONIA.items() if v}}
+
+
 def short(values: list[float]) -> str:
     return "(" + ", ".join(f"{v + 0.0:.8g}" for v in values) + ")"
 
@@ -347,7 +363,7 @@ def main() -> None:
     lines += [f"    {k!r}: ({v[0]!r}, {', '.join(short(x) for x in v[1:5])}, {v[5]})," for k, v in pairs.items()]
     lines += ["}", ""]
     for table, comment in (("THETA", "like-charged ions: θ"), ("PSI", "three ions: ψ"), ("LAMBDA", "neutral and ion: λ"), ("ZETA", "neutral, cation, anion: ζ")):
-        merged = {**second[table], **first[table]}
+        merged = {**second[table], **first[table], **(ammonia() if table == "LAMBDA" else {})}
         lines += [f"# {comment}", f"{table} = {{", *(f"    {k!r}: {short(v)}," for k, v in sorted(merged.items())), "}", ""]
     lines += ["# species: ({ion: number that makes it}, log K of formation)", "SPECIES = {"]
     lines += [f"    {n!r}: ({r!r}, {short(k)})," for n, (r, k) in species.items()]
@@ -355,6 +371,7 @@ def main() -> None:
     lines += ["}", "", "# (cation, anion): Laliberté's coefficients for density, viscosity, heat capacity; largest mass fraction fitted", "LALIBERTE = {", *laliberte_rows()]
     lines += ["}", "", "# name: (formula, {species: number that it gives on dissolving}, log K, forms in process times, °C where the constant holds)", "SOLIDS = {"]
     ready = {n: (f, r, k, WIDE if any(k[1:]) else NEAR_25) for n, (f, r, k) in solids.items()}
+    ready |= {n: (*solids[n][:2], k, WIDE) for n, k in OTHERS.items()}
     ready |= {n: (*solids[n][:2], with_heat(solids[n][2][0], heat), span) for n, (heat, span) in HEATS.items()}
 
     def write() -> None:

@@ -53,10 +53,13 @@ class BrineEquations(_Brine, Equations):
     """Unknowns of every stream."""
 
     def usual(self, x: list[float]) -> list[float]:
-        """A step past the point of neutralisation leaves less than no acid, which is a base (T1342). Every stream is written as `Reactions.settle` does, before
-        negative flows are cut off: the amounts of the ions, which are what the step solved for, then stay what they were."""
+        """A step past the point of neutralisation leaves less than no acid, which is a base (T1342). Such a stream is written as `Reactions.settle` does, before
+        negative flows are cut off: the amounts of the ions, which are what the step solved for, then stay what they were. Streams without negative flows stay
+        as they are, because gas beside a solution is not written in that way."""
         x = list(x)
         for k in range(0, len(self.tears) * self.width, self.width):
+            if min(x[k:k + self.n]) >= 0:
+                continue
             try:
                 x[k:k + self.n] = self.th.reactions.settle(x[k:k + self.n])
             except Incomplete:

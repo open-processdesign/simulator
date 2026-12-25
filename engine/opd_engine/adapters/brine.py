@@ -644,9 +644,8 @@ def _notes(th: Salts, states: dict[str, Any]) -> list[Issue]:
             name = max(over, key=over.__getitem__)
             part = next(p for p in COMPONENTS.values() if p.formula == name)
             issues.append(_warn("brine_gas_escapes", sid=sid, target=sid, component=f"{part.name} ({part.formula})", pressure=round(over[name] / 1e5, 2)))
-        if states[sid].VF and states[sid].P > salt_gas.HIGH_PRESSURE:
-            issues.append(_warn("brine_gas_ideal", sid=sid, target=sid, pressure=round(states[sid].P / 1e5, 1)))
         carbamate |= all(s.molality[s.names.index(n)] > 0.1 for n in ("NH3", "HCO3-") if n in s.names) and {"NH3", "HCO3-"} <= set(s.names)
+    issues += [_warn("brine_gas_ideal", sid=sid, target=sid, pressure=round(s.P / 1e5, 1)) for sid, s in states.items() if s.F > 0 and s.VF and s.P > salt_gas.HIGH_PRESSURE]
     if carbamate:
         issues.append(_warn("brine_carbamate"))
     if missing:

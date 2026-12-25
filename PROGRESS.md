@@ -2453,6 +2453,16 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - not checked: the rate laws against measured conversions.
 - next / blockers: none.
 
+## 2026-12-25 · T1346, T1345 · Claude
+- done: 211 planned cases of the validation campaign linked (230 new tests, the rest covered by tests that existed); open cases went from 611 to 399, each with its reason.
+- found and corrected: gases in water above about 60 °C, nitrogen 7 times too high at 200 °C (D810).
+- done: pairs without a table follow PC-SAFT with a published k_ij before UNIFAC or zero (D811); warning when a separation is more than 50 K outside the measurements of its parameters (D812).
+- found: the boiling temperatures of the ternary article of `benzene-cyclohexane-chlorobenzene-1atm` do not belong to its pressure; its vapour compositions are met.
+- results that change: dissolved gases in water; flowsheets with estimated pairs of NRTL, Wilson, UNIQUAC, Peng–Robinson and SRK.
+- not checked: measurements of cyclohexane with chlorobenzene themselves (not open).
+- open: T1347 (diffusion in liquids far from ideal); T595 and T716 as before.
+- next / blockers: none.
+
 ## 2026-12-25 · T1280 · Claude (Duet)
 - done: the flowsheet warns when a component would freeze in a stream; dry ice agrees with four measured frost points within 2 K.
 - open: T1301 (solid outlet).

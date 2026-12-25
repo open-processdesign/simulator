@@ -53,7 +53,7 @@ $$P = \frac{RT}{V-b} - \frac{a\,\alpha(T)}{V(V+b)+b(V-b)} \qquad\qquad P = \frac
 
 $$\alpha = \left[1+\kappa(\omega)\left(1-\sqrt{T_r}\right)\right]^2 \qquad a = \sum_i\sum_j x_i x_j \sqrt{a_i a_j}\,(1-k_{ij}) \qquad b = \sum_i x_i b_i$$
 
-- $k_{ij}$, in this order: your own value; ChemSep's table; an estimate from groups with E-PPR78 at 298.15 K (Qian, Jaubert and Privat, 2013); else 0 with a warning. Values of PR are converted for SRK (Jaubert and Privat, 2010).
+- $k_{ij}$, in this order: your own value; ChemSep's table; an estimate from groups with E-PPR78 at 298.15 K (Qian, Jaubert and Privat, 2013); the value whose liquid is nearest to PC-SAFT with its published $k_{ij}$ (Rehner, Bardow and Gross, 2023), not with water; else 0 with a warning. ChemSep's and E-PPR78's values are converted for SRK (Jaubert and Privat, 2010).
 - `PRSV` (Stryjek and Vera, 1986) adds one constant $\kappa_1$ to $\kappa = \kappa_0(\omega) + \kappa_1(1+\sqrt{T_r})(0.7-T_r)$. It is fitted here to the vapour pressures of the data bank from $T_r$ = 0.5 to 0.95 and is 0 for gases with $T_c$ below 25 °C.
 - `TCPR` (Le Guennec, Privat and Jaubert, 2016) has the alpha function of Twu and moves the volume, $V = V_{PR} - c$, so that the saturated liquid at $T_r$ = 0.8 has the measured volume. The shift does not change the phase equilibrium.
 
@@ -108,7 +108,7 @@ $$\frac{g^E}{RT} = -\sum_i x_i\ln\sum_j x_j\Lambda_{ij},\quad \Lambda_{ij} = e^{
 
 $$\frac{g^E}{RT} = \sum_i x_i\ln\frac{\Phi_i}{x_i} + 5\sum_i q_ix_i\ln\frac{\theta_i}{\Phi_i} - \sum_i q_ix_i\ln\sum_j\theta_j\tau_{ji}$$
 
-- Parameters: your own value; ChemSep's table; else an estimate, fitted to one of the other models or to UNIFAC. The result names the estimated pairs.
+- Parameters: your own value; ChemSep's table; a fit to measurements of the NIST ThermoML archive; else an estimate, fitted to one of the other models, to PC-SAFT with a published $k_{ij}$ (not with water) or to UNIFAC. The result names the estimated pairs, and warns when a separation is more than 50 K outside the measurements of a fit.
 - `WILSON` cannot describe two liquids and is refused in units with two liquid phases.
 
 `UNIFAC` and `UNIFAC_DORTMUND` (modified, with temperature-dependent interactions) build $\gamma_i$ from the groups $k$ of the molecules:
@@ -129,7 +129,7 @@ With an activity model a component can follow Henry's law, $y_iP = x_iH_i$, for 
 
 $$\ln\frac{H_{ij}}{\mathrm{Pa}} = a + \frac{b}{T} + c\ln T + d\,T$$
 
-Constants in water come from ChemSep where they agree with the compilation of Sander (2023), else from Sander; in other solvents they are estimates from Peng–Robinson. **Limit:** dilute solutions, a few mole per cent.
+Constants in water of 14 common gases follow the equation of IAPWS (Fernández-Prini and others, 2003), from 0 to 200 °C; the others come from ChemSep where they agree with the compilation of Sander (2023), else from Sander; in other solvents they are estimates from Peng–Robinson. **Limit:** dilute solutions, a few mole per cent.
 
 ## K-values
 

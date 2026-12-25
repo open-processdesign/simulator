@@ -5,6 +5,9 @@ of several thousand pairs. Where a pair has no entry in the tables of an activit
 equation, its liquid by PC-SAFT is closer to the measurements than a group method, and much closer than
 k_ij = 0 (figures in docs/VALIDATION.md). `ln_gammas` gives that liquid; `kij` the k_ij with which
 Peng–Robinson or SRK comes nearest to it.
+
+Pairs with water are left out: their k_ij describe equilibria at finite compositions, and substances that
+hardly dissolve in water, such as toluene, come out 10 to 100 times too soluble. UNIFAC is better there.
 """
 
 from __future__ import annotations
@@ -26,6 +29,7 @@ _PURE = 1e-9  # mole fraction of the other component in a "pure" liquid
 _P = 1e6  # Pa, enough to keep both liquids; it changes ln γ by less than 0.01
 _HOTTEST = 0.9  # of the lower critical temperature
 _LARGEST_KIJ = 0.4
+_WATER = "7732-18-5"
 
 
 def temperature(cas_i: str, cas_j: str) -> float | None:
@@ -36,7 +40,9 @@ def temperature(cas_i: str, cas_j: str) -> float | None:
 
 @lru_cache(maxsize=1024)
 def ln_gammas(cas_i: str, cas_j: str, T: float) -> tuple[float, ...] | None:
-    """ln γ of i, then of j, at the mole fractions X of i; None without a published k_ij or near a critical point."""
+    """ln γ of i, then of j, at the mole fractions X of i; None with water, without a published k_ij or near a critical point."""
+    if _WATER in (cas_i, cas_j):
+        return None
     value = saft.published_kij(cas_i, cas_j)
     critical = [[f(c) for c in (cas_i, cas_j)] for f in (Tc, Pc, omega)]
     if value is None or any(v is None for row in critical for v in row) or T > _HOTTEST * min(critical[0]):

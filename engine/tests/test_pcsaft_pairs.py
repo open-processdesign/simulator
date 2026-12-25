@@ -1,6 +1,7 @@
 """Estimates of pairs from PC-SAFT with a published k_ij, and separations far from the measurements of a pair (T1345)."""
 
 import copy
+import csv
 import json
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import pytest
 pytest.importorskip("thermo")
 
 from chemicals import Pc, Tc, omega  # noqa: E402
+from scipy.optimize import least_squares  # noqa: E402
 from thermo import ChemicalConstantsPackage, PRMIX, SRKMIX  # noqa: E402
 
 from opd_engine import runtime  # noqa: E402
@@ -100,6 +102,37 @@ def test_no_estimate_without_a_published_value_or_near_a_critical_point():
     assert pcsaft_pairs.ln_gammas(CYCLOHEXANE, CHLOROBENZENE, 0.91 * min(Tc(CYCLOHEXANE), Tc(CHLOROBENZENE))) is None
     methane = "74-82-8"
     assert saft.published_kij(methane, BENZENE) is not None and pcsaft_pairs.kij("PR", methane, BENZENE) is None
+
+
+def test_pairs_with_water_keep_unifac():
+    """γ of toluene at infinite dilution in water at 25 °C is 8954 (10.1016/j.fluid.2006.02.022); PC-SAFT is 90 times too low there."""
+    water, toluene = "7732-18-5", "108-88-3"
+    assert saft.published_kij(water, toluene) is not None and pcsaft_pairs.ln_gammas(toluene, water, 298.15) is None
+    guess = activity_estimates.estimate("NRTL", toluene, water)
+    assert "UNIFAC" in guess.reference
+    assert activity_estimates._nrtl(*guess.b, guess.alpha, 298.15, np.array([1e-9]))[0] == pytest.approx(np.log(8954), abs=0.7)
+
+
+def test_dilute_solutes_no_fit_has_seen():
+    """`data/dilute_pairs.csv`: one point of each of the 144 series of the NIST ThermoML archive (doi 10.18434/mds2-2422) for a pair
+    without water that has a published k_ij and no table of its own; nearly all at infinite dilution, from gas chromatography."""
+    errors = []
+    with open(Path(__file__).parent / "data" / "dilute_pairs.csv", encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            cas, T = (row["solute_cas"], row["solvent_cas"]), float(row["temperature_K"])
+            x = np.array([max(float(row["solute_mole_fraction"]), 1e-7)])
+            at = pcsaft_pairs.temperature(*cas)
+            groups = binary_model(*cas, True, at)[0]
+            unifac = np.log(np.array([groups.to_T_xs(at, [float(v), float(1 - v)]).gammas() for v in pcsaft_pairs.X]).T.reshape(-1))
+            found = []
+            for wanted in (pcsaft_pairs.ln_gammas(*cas, at), unifac):
+                fit = min((least_squares(lambda b: activity_estimates._nrtl(*b, 0.3, at) - wanted, start, x_scale=300.0)
+                           for start in activity_estimates._STARTS), key=lambda f: f.cost)
+                found.append(abs(activity_estimates._nrtl(*fit.x, 0.3, T, x)[0] - np.log(float(row["activity_coefficient"]))))
+            errors.append(found)
+    ours, unifac = np.median(errors, axis=0)
+    assert len(errors) == 144
+    assert ours < 0.23 and ours < 0.8 * unifac
 
 
 @pytest.mark.parametrize("package", ["NRTL", "WILSON", "UNIQUAC", "PR", "SRK"])

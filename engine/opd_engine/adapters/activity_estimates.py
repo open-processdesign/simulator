@@ -3,7 +3,7 @@
 The activity coefficients of the pair come from the first of these that knows it:
 
 1. ChemSep's table of another of the three models, which was fitted to measurements;
-2. PC-SAFT with the k_ij that Rehner et al. fitted to measurements of the pair (`pcsaft_pairs`, D811);
+2. PC-SAFT with the k_ij that Rehner et al. fitted to measurements of the pair, without water (`pcsaft_pairs`, D811);
 3. modified UNIFAC (Dortmund), then original UNIFAC, then the same two with the completed
    interactions of UNIFAC 2.0 (see `group_models`).
 

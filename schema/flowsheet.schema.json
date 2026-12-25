@@ -46,7 +46,7 @@
                      "packed_bed_reactor", "fluidised_bed_reactor", "trickle_bed_reactor", "gas_liquid_reactor",
                      "rated_pump", "rated_compressor", "rated_valve", "line_manifold", "stage_column", "rate_based_column", "reactive_column",
                      "gas_cyclone", "bag_filter", "electrostatic_precipitator", "hydrocyclone", "sedimenting_centrifuge", "thickener", "washing_thickeners",
-                     "gas_membrane", "reverse_osmosis", "adsorption_beds",
+                     "gas_membrane", "reverse_osmosis", "adsorption_beds", "freeze_out_drum", "solvent_makeup",
                      "crusher", "ball_mill", "screen", "solution_crystallizer", "rotary_dryer", "tunnel_dryer", "batch_dryer"]
           },
           "label": { "type": "string" },
@@ -261,7 +261,7 @@
       "required": ["package"],
       "additionalProperties": false,
       "properties": {
-        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97", "PITZER", "LKP", "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY", "KVALUE", "GRAYSON", "GERG2008", "PSRK"] },
+        "package": { "enum": ["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97", "PITZER", "LKP", "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY", "KVALUE", "AMINE", "GRAYSON", "GERG2008", "PSRK"] },
         "enthalpy": {
           "enum": ["IDEAL", "PR", "PRSV", "TCPR", "SRK", "PCSAFT", "CPA", "LKP", "BWRS", "GERG2008", "PSRK"],
           "description": "Takes enthalpy, entropy and volume from another method; without it the method uses its own"

@@ -140,8 +140,8 @@
     "gas_hydrate": {
       "title": ["Hydrate of a gas mixture", "Gaz karışımı hidratı"],
       "intro": ["The temperature and pressure at which a wet gas forms solid hydrate that can plug a line.", "Islak bir gazın hattı tıkayabilen katı hidrat oluşturduğu sıcaklık ve basınç."],
-      "help": ["Takes the composition of a solved stream without its water. Range: 0 to 25 °C, up to 400 bar.", "Çözülmüş bir akımın bileşimini suyu olmadan alır. Aralık: 0-25 °C, en çok 400 bar."],
-      "note": ["Van der Waals and Platteeuw with the constants of NeqSim and Soave–Redlich–Kwong. Within 4 % in pressure of measurements for methane and for carbon dioxide, 7 % for carbon dioxide with 10 % methane. Mixtures with ethane, propane, butanes, nitrogen or hydrogen sulfide were not compared with measurements. Enough liquid water is assumed; ice, structure H and the speed of formation are left out. Keep a margin of several kelvins in a design.", "Van der Waals ve Platteeuw modeli; NeqSim'in sabitleri ve Soave–Redlich–Kwong ile. Basınç, metan ve karbondioksit ölçümlerinden en çok %4, %10 metanlı karbondioksit ölçümlerinden en çok %7 sapar. Etan, propan, bütan, azot ya da hidrojen sülfürlü karışımlar ölçümle karşılaştırılmadı. Yeterince sıvı su olduğu varsayılır; buz, H yapısı ve oluşum hızı dahil değildir. Tasarımda birkaç kelvin pay bırakın."],
+      "help": ["Takes the composition of a solved stream without its water. Range: −83 to 25 °C, up to 400 bar; below the ice point beside ice.", "Çözülmüş bir akımın bileşimini suyu olmadan alır. Aralık: −83 ile 25 °C arası, en çok 400 bar; donma noktasının altında buz yanında."],
+      "note": ["Van der Waals and Platteeuw with the constants of NeqSim and Soave–Redlich–Kwong. Measured hydrate temperatures are met within 1 K for methane, CO₂, methane with CO₂ or up to 20 % nitrogen, CO₂ with up to 8 % H₂S, and most natural gases. Known differences: about 1.7 K too low with 70 % ethane, up to 1.5 K too low with much nitrogen near 50 bar. Methane with H₂S and mixtures with butanes were not compared. Enough water is assumed; structure H and the speed of formation are left out. Keep a margin of several kelvins in a design.", "Van der Waals ve Platteeuw modeli; NeqSim'in sabitleri ve Soave–Redlich–Kwong ile. Metan, CO₂, CO₂ ya da en çok %20 azot içeren metan, en çok %8 H₂S içeren CO₂ ve çoğu doğal gaz için ölçülen hidrat sıcaklıkları 1 K içinde tutuyor. Bilinen farklar: %70 etanla yaklaşık 1,7 K düşük; çok azotla 50 bar yakınında 1,5 K'ye kadar düşük. H₂S içeren metan ve bütanlı karışımlar karşılaştırılmadı. Yeterince su olduğu varsayılır; H yapısı ve oluşum hızı dahil değildir. Tasarımda birkaç kelvin pay bırakın."],
       "no_source": ["Solve the flowsheet and choose a stream.", "Akış şemasını çözün ve bir akım seçin."],
       "temperature": ["Lowest temperature of the line (empty: that of the stream)", "Hattın en düşük sıcaklığı (boş: akımınki)"],
       "pressure": ["Pressure (empty: that of the stream)", "Basınç (boş: akımınki)"],
@@ -150,6 +150,7 @@
       "margin": ["Distance from the hydrate temperature", "Hidrat sıcaklığına uzaklık"],
       "hydrate_pressure": ["Hydrate pressure at this temperature", "Bu sıcaklıkta hidrat basıncı"],
       "structure": ["Structure (1 or 2)", "Yapı (1 ya da 2)"],
+      "hydration_number": ["Water molecules per gas molecule", "Gaz molekülü başına su molekülü"],
       "line_temperature": ["Temperature", "Sıcaklık"],
       "boundary": ["Hydrate boundary", "Hidrat sınırı"]
     },
@@ -1783,7 +1784,8 @@
     "hydrate_stable": ["Hydrate is stable here: a wet gas line can plug at this temperature and pressure.", "Hidrat burada kararlıdır: ıslak bir gaz hattı bu sıcaklık ve basınçta tıkanabilir."],
     "hydrate_free": ["No hydrate of this gas at this temperature and pressure.", "Bu sıcaklık ve basınçta bu gazın hidratı oluşmaz."],
     "hydrate_no_former": ["The stream has no gas that forms hydrate here: methane, ethane, propane, butanes, nitrogen, carbon dioxide or hydrogen sulfide.", "Akımda burada hidrat oluşturan bir gaz yok: metan, etan, propan, bütanlar, azot, karbondioksit ya da hidrojen sülfür."],
-    "hydrate_outside": ["No hydrate temperature between 0 and 25 °C at this pressure.", "Bu basınçta 0 ile 25 °C arasında hidrat sıcaklığı yok."],
+    "hydrate_outside": ["No hydrate temperature between −83 and 25 °C at this pressure.", "Bu basınçta −83 ile 25 °C arasında hidrat sıcaklığı yok."],
+    "hydrate_ice": ["The water is ice at this temperature: hydrate forms from ice and gas, which can take days.", "Bu sıcaklıkta su buzdur: hidrat buz ve gazdan oluşur; bu günler sürebilir."],
     "hydrate_inert": ["Counted as gas that enters no hydrate: {{components}}.", "Hidrata girmeyen gaz sayıldı: {{components}}."],
     "polymer_short_chain": ["The polymer is smaller than one solvent molecule (r = {{chain_length}}). Check the molar mass, the density and the molar volume.", "Polimer bir çözücü molekülünden küçük (r = {{chain_length}}). Mol kütlesini, yoğunluğu ve molar hacmi kontrol edin."],
     "polymer_two_liquids": ["This mixture separates into two liquids. The activity and the osmotic pressure are those of the single liquid before it separates.", "Bu karışım iki sıvıya ayrılır. Aktiflik ve osmotik basınç, ayrılmadan önceki tek sıvınındır."],
@@ -2084,6 +2086,9 @@
     "solid_two_liquids": ["The liquid splits in two. The first column of the table is the lighter one.", "Sıvı ikiye ayrılır. Tablodaki ilk sıvı sütunu hafif olanıdır."],
     "solid_none": ["None of the chosen components freezes above {{low}} K at this pressure.", "Seçilen bileşenlerin hiçbiri bu basınçta {{low}} K üstünde donmaz."],
     "solid_fusion_data": ["Solids other than dry ice come from melting point and heat of fusion alone, with equal heat capacities of liquid and solid.", "Kuru buz dışındaki katılar yalnız erime noktası ve erime ısısından bulunur; sıvı ve katının ısı kapasiteleri eşit alınır."],
+    "frozen_destination": ["{{target}}: the frozen solid of {{stream}} cannot enter this unit. Lead it to a product, or to a heater that melts it.", "{{target}}: {{stream}} akımındaki donmuş katı bu üniteye giremez. Onu bir ürüne ya da eriten bir ısıtıcıya bağlayın."],
+    "frozen_nothing": ["{{target}}: nothing freezes at this temperature and pressure.", "{{target}}: bu sıcaklık ve basınçta hiçbir şey donmaz."],
+    "frozen_all": ["{{target}}: everything freezes; no gas or liquid leaves the drum.", "{{target}}: her şey donuyor; tamburdan gaz ya da sıvı çıkmıyor."],
     "solid_no_co2": ["The stream holds no carbon dioxide. Choose \"Every component\".", "Akımda karbondioksit yok. \"Bütün bileşenler\"i seçin."],
     "solid_package": ["This calculation cannot use the property method of the flowsheet. Choose Peng–Robinson or SRK.", "Bu hesap, akış şemasının özellik yöntemini kullanamıyor. Peng–Robinson ya da SRK seçin."],
     "solid_no_fusion_data": ["{{name}} has no melting point or heat of fusion in the data.", "{{name}} için verilerde erime noktası ya da erime ısısı yok."],
@@ -2137,6 +2142,10 @@
   },
   "flowsheet": {
     "specs": {
+      "frozen_flow": ["Solid flow", "Katı debisi"],
+      "frozen_mass_flow": ["Solid flow by mass", "Katının kütlesel debisi"],
+      "frozen_share": ["Frozen share of the feed", "Beslemenin donan payı"],
+      "freezing_point": ["Freezing begins at", "Donmanın başladığı sıcaklık"],
       "reflux_mass_rate": ["Mass of the reflux", "Geri akışın kütlesel debisi"],
       "boilup_ratio": ["Boil-up ratio (vapour / bottoms)", "Buhar oranı (buhar / dip ürün)"],
       "top_rate": ["Top product rate", "Üst ürün debisi"],
@@ -2524,6 +2533,7 @@
       "retentate": ["retentate", "kalan"],
       "treated": ["treated gas", "temizlenmiş gaz"],
       "regeneration_in": ["regeneration gas in", "yenileme gazı giriş"],
+      "frozen": ["frozen solid", "donmuş katı"],
       "regeneration_out": ["regeneration gas out", "yenileme gazı çıkış"]
     },
     "groups": {
@@ -2601,7 +2611,8 @@
     "batch_dryer": ["Batch dryer", "Kesikli kurutucu"],
     "gas_membrane": ["Gas membrane", "Gaz membranı"],
     "reverse_osmosis": ["Reverse osmosis", "Ters ozmoz"],
-    "adsorption_beds": ["Adsorption beds", "Adsorpsiyon yatakları"]
+    "adsorption_beds": ["Adsorption beds", "Adsorpsiyon yatakları"],
+    "freeze_out_drum": ["Freeze-out drum", "Dondurma tamburu"]
   },
   "symbols": {
     "stage_column": {
@@ -2701,11 +2712,17 @@
     "reverse_osmosis": {
       "module": ["Membrane module", "Membran modülü"]
     },
+    "freeze_out_drum": {
+      "drum": ["Drum with a solid outlet", "Katı çıkışlı tambur"]
+    },
     "adsorption_beds": {
       "beds": ["Two beds in turn", "Sırayla çalışan iki yatak"]
     }
   },
   "unit_models": {
+    "solids": ["Components that can freeze", "Donabilen bileşenler"],
+    "solids_all": ["Every component with data", "Verisi olan bütün bileşenler"],
+    "solids_co2": ["Only carbon dioxide", "Yalnızca karbondioksit"],
     "condenser": ["Condenser", "Yoğuşturucu"],
     "condenser_none": ["None", "Yok"],
     "condenser_partial": ["Partial", "Kısmi"],
@@ -2782,6 +2799,7 @@
       "batch_dryer": ["The streams are averages over a cycle. The gas reaches all trays at its inlet state.", "Akımlar bir çevrimin ortalamasıdır. Gaz bütün tepsilere giriş koşulunda ulaşır."],
       "gas_membrane": ["Every component needs a permeance; 0 means it does not pass. Give the three fibre sizes to include the pressure drop inside the fibres. Join stages with compressors and recycles on the flowsheet.", "Her bileşenin bir geçirgenliği olmalı; 0 geçmez demektir. Lif içindeki basınç düşüşü için üç lif ölçüsünü de girin. Kademeleri akış şemasında kompresör ve geri döngülerle bağlayın."],
       "reverse_osmosis": ["Osmotic pressure π = φ·R·T·Σ ν·c. Empty fields: φ 1 (sodium chloride: about 0.93), permeate at 1.013 bar, no film resistance, no energy recovery, pump efficiency 0.75. NaCl has 2 ions. Without a pump pressure the module works at the pressure of the feed stream.", "Osmotik basınç π = φ·R·T·Σ ν·c. Boş alanlar: φ 1 (sodyum klorür: yaklaşık 0,93), süzüntü 1,013 bar, film direnci yok, enerji geri kazanımı yok, pompa verimi 0,75. NaCl'de 2 iyon var. Pompa basıncı girilmezse modül besleme akımının basıncında çalışır."],
+      "freeze_out_drum": ["Gas, liquids and pure solids in equilibrium at the temperature of the drum. The solid leaves dry; lead it to a product or to a heater that melts it. Dry ice needs an equation of state, such as Peng–Robinson.", "Tambur sıcaklığında gaz, sıvılar ve saf katılar dengededir. Katı kuru çıkar; onu bir ürüne ya da eriten bir ısıtıcıya bağlayın. Kuru buz için Peng–Robinson gibi bir hal denklemi gerekir."],
       "adsorption_beds": ["Langmuir isotherm q = q_m·b·p/(1 + b·p) for every component; a component without a largest loading does not adsorb. Empty fields: 1 + 1 beds, 650 kg/m³, void fraction 0.4, isotherms at the feed temperature, half of the regeneration time for heating. Regeneration is taken as complete.", "Her bileşen için Langmuir izotermi q = q_m·b·p/(1 + b·p); en büyük yüklemesi girilmeyen bileşen adsorplanmaz. Boş alanlar: 1 + 1 yatak, 650 kg/m³, 0,4 boşluk, izotermler besleme sıcaklığında, yenileme süresinin yarısı ısıtma. Yenileme tam sayılır."]
     },
     "transfer": ["Film and pore resistance", "Film ve gözenek direnci"],
@@ -3016,6 +3034,11 @@
         "define": ["Presses water through a membrane that holds back the dissolved substances.", "Suyu, çözünmüş maddeleri tutan bir membrandan basınçla geçirir."],
         "ranges": [],
         "mistakes": [["The osmotic pressure rises along the module; high recovery needs a higher feed pressure", "Osmotik basınç modül boyunca artar; yüksek geri kazanım daha yüksek besleme basıncı ister"], ["Without a film coefficient the salt that gathers at the membrane is ignored", "Film katsayısı girilmezse membranda biriken tuz hesaba katılmaz"]]
+      },
+      "freeze_out_drum": {
+        "define": ["Cools a stream until components freeze, and leads the solid to its own outlet.", "Akımı bileşenler donana kadar soğutur ve katıyı kendi çıkışından alır."],
+        "ranges": [["Dry ice at 1 atm: a gas with 15 % CO₂ begins to freeze at about −99 °C; 90 % of the CO₂ is solid at about −119 °C", "1 atm'de kuru buz: %15 CO₂'li gaz yaklaşık −99 °C'de donmaya başlar; −119 °C'de CO₂'nin %90'ı katıdır"]],
+        "mistakes": [["The solid is taken as dry; a real filter keeps liquid between the crystals", "Katı kuru sayılır; gerçek süzgeçte kristallerin arasında sıvı kalır"], ["Exchangers in front of the drum can plug: look for the freezing warning in their outlets", "Tamburdan önceki eşanjörler tıkanabilir: çıkışlarındaki donma uyarısına bakın"]]
       },
       "adsorption_beds": {
         "define": ["Takes components out of a gas on beds that adsorb and are regenerated in turn.", "Bir gazdaki bileşenleri, sırayla adsorplayan ve yenilenen yataklarda tutar."],

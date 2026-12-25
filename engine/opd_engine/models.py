@@ -23,7 +23,7 @@ from .migrate import upgrade
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 
-ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97", "PITZER", "LKP", "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY", "KVALUE", "GRAYSON", "GERG2008", "PSRK"]
+ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97", "PITZER", "LKP", "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY", "KVALUE", "AMINE", "GRAYSON", "GERG2008", "PSRK"]
 # Models whose enthalpy may be combined with the equilibrium of another method (T343).
 EnthalpyPackage = Literal["IDEAL", "PR", "PRSV", "TCPR", "SRK", "PCSAFT", "CPA", "LKP", "BWRS", "GERG2008", "PSRK"]
 UnitType = Literal[
@@ -36,7 +36,7 @@ UnitType = Literal[
     "packed_bed_reactor", "fluidised_bed_reactor", "trickle_bed_reactor", "gas_liquid_reactor",
     "rated_pump", "rated_compressor", "rated_valve", "line_manifold", "stage_column", "rate_based_column", "reactive_column",
     "gas_cyclone", "bag_filter", "electrostatic_precipitator", "hydrocyclone", "sedimenting_centrifuge", "thickener", "washing_thickeners",
-    "gas_membrane", "reverse_osmosis", "adsorption_beds",
+    "gas_membrane", "reverse_osmosis", "adsorption_beds", "freeze_out_drum", "solvent_makeup",
     "crusher", "ball_mill", "screen", "solution_crystallizer", "rotary_dryer", "tunnel_dryer", "batch_dryer",
 ]
 ParameterSource = Literal["database", "user", "literature", "regression", "default"]

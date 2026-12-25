@@ -2473,6 +2473,23 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1347 (diffusion in liquids far from ideal); T595 and T716 as before.
 - next / blockers: none.
 
+## 2026-12-25 · T1281 · Claude (stopped half done, not merged)
+
+- Stopped on the maintainer's request. T1282, T1283 and T1273 were not started.
+- Done in the engine: property method `AMINE` (`adapters/amine.py`): Kent and Eisenberg's species, fugacities and heats for water with one of MEA, DEA or MDEA, CO₂, H₂S and other gases, SRK gas, own flash. Unit `solvent_makeup` (`unit_models/makeup.py`): holds circulation and strength of a loop; it decides the flow of the feed at `makeup` (`unit_models.INLETS`).
+- Tried in scratch scripts only: absorber and regenerator with `stage_column` converge; a closed MEA plant (absorber, exchanger, regenerator, make-up) converges in 11 passes and 9 s. The heat of absorption from the enthalpies equals that from the slope of the pressures (74.2 kJ/mol at 40 °C, loading 0.45).
+- Not checked: no test exists yet, no comparison with a measured plant, the full test suite was not run, H₂S and DEA/MDEA columns were not tried.
+- Left: tests; web (method in `ThermoPage.tsx` and `types.ts`, unit description, drawing, texts of `amine_components`, `amine_range`, `amine_overloaded`, `makeup_components`, `makeup_feed`, contract snapshot, method suggestion); an example plant; guide, theory and validation; decision D842; speed (each dew point takes about 80 ms).
+
+## 2026-12-25 · T1301, T1302 · Claude
+
+- Done: freeze-out drum with an outlet for dry ice and other pure solids (`unit_models/freeze_out.py`, D840); hydrate beside ice down to −83 °C and with the number of water molecules per gas molecule (`calc/gas_hydrate.py`, D841); three cases in the Validation Center.
+- Results that change: none above 0 °C. Below, the hydrate tool answers instead of refusing.
+- Not checked: no measured drum; hydrate of methane with H₂S and of butanes (T1360, no open table).
+- Open: gas with much ethane or nitrogen comes out 1.5 to 1.7 K low.
+- Next: T1281, T1283, T1282, T1273.
+- Blockers: none.
+
 ## 2026-12-25 · T1280 · Claude (Duet)
 - done: the flowsheet warns when a component would freeze in a stream; dry ice agrees with four measured frost points within 2 K.
 - open: T1301 (solid outlet).

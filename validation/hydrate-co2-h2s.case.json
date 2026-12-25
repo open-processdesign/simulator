@@ -1,0 +1,470 @@
+{
+  "id": "hydrate-co2-h2s",
+  "order": 207,
+  "group": "vle",
+  "title": {
+    "en": "Hydrate of CO₂ with H₂S, also beside ice",
+    "tr": "H₂S içeren CO₂ hidratı, buz yanında da"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "Chen et al., Ind. Eng. Chem. Res. (2015); accepted manuscript of the National Research Council Canada",
+    "url": "https://doi.org/10.1021/acs.iecr.5b00350"
+  },
+  "note": {
+    "en": "Gas analysed beside the hydrate. The two coldest points lie below the ice point. Nothing was fitted to these data.",
+    "tr": "Gaz, hidratın yanında analiz edildi. En soğuk iki nokta buzun donma noktasının altındadır. Bu verilere hiçbir şey uydurulmadı."
+  },
+  "kind": "calculation",
+  "calculation": "gas_hydrate",
+  "runs": [
+    {
+      "document": {
+        "components": [
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "h2s",
+            "name": "Hydrogen sulfide",
+            "cas": "7783-06-4"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 263.15,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 730000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "co2": 0.998,
+                "h2s": 0.002
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "99.8 % CO₂ + 0.2 % H₂S, 0.73 MPa: hydrate temperature",
+            "tr": "%99,8 CO₂ + %0,2 H₂S, 0,73 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 263.15,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "h2s",
+            "name": "Hydrogen sulfide",
+            "cas": "7783-06-4"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 268.15,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 870000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "co2": 0.9951,
+                "h2s": 0.0049
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "99.51 % CO₂ + 0.49 % H₂S, 0.87 MPa: hydrate temperature",
+            "tr": "%99,51 CO₂ + %0,49 H₂S, 0,87 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 268.15,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "h2s",
+            "name": "Hydrogen sulfide",
+            "cas": "7783-06-4"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 273.15,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 1160000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "co2": 0.9933,
+                "h2s": 0.0067
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "99.33 % CO₂ + 0.67 % H₂S, 1.16 MPa: hydrate temperature",
+            "tr": "%99,33 CO₂ + %0,67 H₂S, 1,16 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 273.15,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "h2s",
+            "name": "Hydrogen sulfide",
+            "cas": "7783-06-4"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 278.15,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 2060000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "co2": 0.9883,
+                "h2s": 0.0117
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "98.83 % CO₂ + 1.17 % H₂S, 2.06 MPa: hydrate temperature",
+            "tr": "%98,83 CO₂ + %1,17 H₂S, 2,06 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 278.15,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "h2s",
+            "name": "Hydrogen sulfide",
+            "cas": "7783-06-4"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 283.15,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 3590000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "co2": 0.9815,
+                "h2s": 0.0185
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "98.15 % CO₂ + 1.85 % H₂S, 3.59 MPa: hydrate temperature",
+            "tr": "%98,15 CO₂ + %1,85 H₂S, 3,59 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 283.15,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "h2s",
+            "name": "Hydrogen sulfide",
+            "cas": "7783-06-4"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 278.15,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 1820000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "co2": 0.9733,
+                "h2s": 0.0267
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "97.33 % CO₂ + 2.67 % H₂S, 1.82 MPa: hydrate temperature",
+            "tr": "%97,33 CO₂ + %2,67 H₂S, 1,82 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 278.15,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "h2s",
+            "name": "Hydrogen sulfide",
+            "cas": "7783-06-4"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 281.15,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 2210000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "co2": 0.9624,
+                "h2s": 0.0376
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "96.24 % CO₂ + 3.76 % H₂S, 2.21 MPa: hydrate temperature",
+            "tr": "%96,24 CO₂ + %3,76 H₂S, 2,21 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 281.15,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "h2s",
+            "name": "Hydrogen sulfide",
+            "cas": "7783-06-4"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 284.15,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 2290000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "co2": 0.9237,
+                "h2s": 0.0763
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "92.37 % CO₂ + 7.63 % H₂S, 2.29 MPa: hydrate temperature",
+            "tr": "%92,37 CO₂ + %7,63 H₂S, 2,29 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 284.15,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    }
+  ]
+}

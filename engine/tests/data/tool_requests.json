@@ -98,7 +98,8 @@
    "hydrate_temperature",
    "margin",
    "hydrate_pressure",
-   "structure"
+   "structure",
+   "hydration_number"
   ],
   "sides": [],
   "columns": [

@@ -120,7 +120,7 @@ export const SOLIDS_MODELS: UnitModelDef[] = [
   // Salt solutions, with the property method PITZER (T347).
   {
     type: "evaporator", category: "solids", prefix: "BE", inlets: ["in"], outlets: ["vapor", "out"], family: "vessel",
-    groups: given("temperature", "water_fraction"), specs: { water_fraction: ["1", "fraction"] }, settings: [], results: BRINE,
+    groups: given("temperature", "water_fraction"), specs: { water_fraction: ["1", "fraction"] }, settings: [], results: { ...BRINE, pressure: "pressure" },
     drawings: { mixed: "brine_evaporator" }, pictures: { mixed: "cstr_closed" }, sources: ["coulson"], method: "PITZER",
   },
   {

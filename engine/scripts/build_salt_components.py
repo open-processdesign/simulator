@@ -27,6 +27,9 @@ SYNONYMS = {
     "(NH4)2SO4": ["ammonium sulphate"], "MgSO4": ["magnesium sulphate"], "MgSO4:H2O": ["kieserite"], "MgSO4:7H2O": ["epsom salt", "epsomite"], "MgSO4:6H2O": ["hexahydrite"],
     "Na2CO3": ["soda ash", "washing soda"], "Na2CO3:10H2O": ["natron", "washing soda crystals"], "Na2CO3:H2O": ["thermonatrite"], "K2CO3": ["pearl ash"],
     "NaHCO3": ["baking soda", "sodium hydrogen carbonate"], "KHCO3": ["potassium hydrogen carbonate"], "MgCl2:6H2O": ["bischofite"], "Ca(NO3)2:4H2O": ["norwegian saltpetre"],
+    "NaK3(SO4)2": ["glaserite", "aphthitalite", "potassium sodium sulphate"], "Na2Mg(SO4)2:4H2O": ["astrakanite", "bloedite", "blödite"], "K2Mg(SO4)2:6H2O": ["schoenite", "picromerite"],
+    "K2Mg(SO4)2:4H2O": ["leonite"], "KMgCl3:6H2O": ["carnallite"], "KMgClSO4:3H2O": ["kainite"], "K2Ca(SO4)2:H2O": ["syngenite"], "Na2Ca(SO4)2": ["glauberite"],
+    "Na3H(CO3)2:2H2O": ["trona", "sesquicarbonate"],
     "HCl": ["hydrogen chloride", "muriatic acid"], "HNO3": ["aqua fortis"], "H2SO4": ["sulphuric acid", "oil of vitriol"], "NaOH": ["caustic soda", "lye"], "KOH": ["caustic potash"],
 }
 

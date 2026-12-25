@@ -164,9 +164,14 @@ class Equations(_System):
             step = 1e-6 * self.scale[self.place[sid] + j]
             if j == self.n + 3 and row[j] + step > 1.0:
                 step = -step
-            moved = row.copy()
-            moved[j] += step
-            value = self._target(k, {sid: self._state(sid, moved)}, {}, point) / step
+            for _ in range(12):  # a pH can jump over a millionth of a flow: then a smaller step
+                moved = row.copy()
+                moved[j] += step
+                change = self._target(k, {sid: self._state(sid, moved)}, {}, point)
+                if abs(change) < 1e-4:
+                    break
+                step *= 0.1 if abs(change) < 1e-2 else 0.01
+            value = change / step
             if value:
                 entries.append((first + k, self.place[sid] + j, value))
 

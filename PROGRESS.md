@@ -2453,6 +2453,16 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - not checked: the rate laws against measured conversions.
 - next / blockers: none.
 
+## 2026-12-25 · T1340, T1342, T1341 · Claude
+- done: CO₂, NH₃ and steam leave salt solutions in valve, heater, flash drum and brine evaporator, also in recycles (D820, D821).
+- done: pH targets converge with every stream as an unknown (D824); nine double salts as components (D822, D823).
+- example `baking-soda-carbonation`: soda ash with CO₂, crystals of baking soda, mother liquor back.
+- checked against: measured CO₂ and ammonia pressures (ThermoML), IAPWS, a USGS table of salt equilibria, a patent on syngenite.
+- results that change: PITZER flowsheets with ammonia; syngenite; streams whose gas used to stay dissolved now have two phases.
+- not checked: a measured plant. Weak: ammonia over strong alkali, CO₂ over strong brines at high pressure (figures in `docs/VALIDATION.md`).
+- open: T1348 (mixed crystals of varying composition), T1349 (carbamate).
+- next / blockers: none.
+
 ## 2026-12-25 · T1346, T1345 · Claude
 - done: 211 planned cases of the validation campaign linked (230 new tests, the rest covered by tests that existed); open cases went from 611 to 399, each with its reason.
 - found and corrected: gases in water above about 60 °C, nitrogen 7 times too high at 200 °C (D810).

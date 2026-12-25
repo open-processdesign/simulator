@@ -531,6 +531,8 @@ Activity coefficients at infinite dilution of the archive, from articles that no
 
 So at infinite dilution Dortmund UNIFAC is better than parameters fitted to equilibria at finite compositions. For bubble pressures the fitted parameters are better: 2.2 % against 4.0 % (above and below).
 
+The Wilson parameters of ethanol and water fitted in D743 pass this check better than ChemSep's: ln(γ/γ_exp) of dilute ethanol at 298 to 303 K falls from 0.53–0.85 to 0.17–0.46.
+
 **Pairs taken out (D790).** Five pairs rested on articles that miss these measurements by a factor of 3 to 20: o-, m- and p-xylene with N-methylformamide, 2-butanone with dimethyl sulfoxide, and isopropanol with N-methylpyrrolidone. The limit was drawn after the comparison had been seen; the five lie at 1.16 to 1.39 on its scale, all others below 0.51. The estimates that take their place agree with the measurements for the first four. For isopropanol and N-methylpyrrolidone the estimate is no better (−1.5 instead of −1.3 in ln γ), because it is made at the mean boiling point, 416 K.
 
 **Limits.** 26 articles of one group at about 95 kPa (182 pairs, 120 of them with no other article) miss Dortmund UNIFAC by 8 % (median) where other articles miss it by 3 %; they stay in use. Three tables that were published twice count as two articles. A temperature outside the range of a parameter gives no warning; the range is in its reference.

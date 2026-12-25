@@ -168,7 +168,7 @@ ACTIVITY_OUTSIDE = {
         "ethylbenzene in 1-hexanol 323.15": -0.85, "methylcyclohexane in 2-methoxyethanol 298": -0.72, "toluene in amyl acetate 298.15": -0.42,
         "hexane in n-methylformamide 298.15": -3.65, "1-hexanol in ethylbenzene 409.15": -0.45, "tetrachloroethylene in dimethyl sulfoxide 298": -1.35,
         "ethyl acetate in dimethyl sulfoxide 298.15": -0.87, "2-chloro-2-methylpropane in heptane 298.15": 0.43, "ethanol in glycerol 333.15": -0.98,
-        "ethanol in water 303.15": 0.73, "ethanol in water 298.15": 0.85, "ethanol in water 303.25": 0.53, "methanol in water 313.15": 0.47,
+        "ethanol in water 298.15": 0.46, "methanol in water 313.15": 0.47,
         "isopropanol in 1-methyl-2-pyrrolidinone 363.2": -1.65, "1-propanol in water 303.15": 0.54, "1-propanol in water 298.1": 0.71,
         "1-butanol in heptane 313.15": -0.51, "tert-butanol in water 353.15": 0.43, "1-methyl-2-pyrrolidinone in water 343.15": -0.88,
     },

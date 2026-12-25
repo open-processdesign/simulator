@@ -74,6 +74,18 @@ export const GLYCOL_DRYING: ModelDef = {
   ],
 };
 
+/** Hydrate of a gas mixture with liquid water (T355). */
+export const GAS_HYDRATE: ModelDef = {
+  tool: "gas_hydrate", from: { stream: "any" },
+  fields: [
+    { key: "temperature", kind: "temperature", start: 278.15 },
+    { key: "pressure", kind: "pressure" },
+    { key: "water_activity", kind: "fraction", start: 1 },
+  ],
+  figures: [["hydrate_temperature", "temperature", 1], ["margin", "temperature_difference", 1], ["hydrate_pressure", "pressure"], ["structure", "number", 0]],
+  charts: [{ key: "boundary", x: "line_temperature", xKind: "temperature", y: ["boundary"], yKind: "pressure", from: 0 }],
+};
+
 /** Dry ice and other pure solids beside gas and liquid (T356, T357). */
 export const SOLID_FLASH: ModelDef = {
   tool: "solid_flash", from: { stream: "any" },

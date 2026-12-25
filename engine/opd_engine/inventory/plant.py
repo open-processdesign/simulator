@@ -510,6 +510,7 @@ class Plant:
             events = [self._watch(s) for s in watching]
             kept = [uid for uid, unit in self.units.items() if unit.margins(y[self.slices[uid]], self.views(y)[uid])]
             events += [lambda at, v, uid=uid: self.units[uid].margins(v[self.slices[uid]], self.views(v)[uid])[0] for uid in kept]
+            events.append(self._fullest)
             line = min([link[3] / max(self._through(t, y, link), 1e-300) for link in self.lines] + [math.inf]) * 0.95
             piece = dae.solve(self.f_, (t, until), y, self.mass, rtol, atol, events, max_step=min(quickest, line, max_step), accepted=accepted, typical=typical, pattern=pattern)
             out.add(piece, dict(self.inputs), list(self.ramps), {uid: getattr(unit, "two", None) for uid, unit in self.units.items()})
@@ -556,6 +557,10 @@ class Plant:
 
         g.direction = 1 if s.above else -1  # type: ignore[attr-defined]
         return g
+
+    def _fullest(self, t: float, y: np.ndarray) -> float:
+        views = self.views(y)
+        return max(unit.fullness(views[uid]) for uid, unit in self.units.items())
 
     def _look(self, t: float, y: np.ndarray) -> bool | str:
         """Checks of the units after a step; true if the integration has to stop here, "again" if a unit has changed its equations."""

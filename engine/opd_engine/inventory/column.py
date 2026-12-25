@@ -199,9 +199,11 @@ class ColumnUnit(Unit):
         tail = ([slope, *((V[0] - condensed) * w[1]), (V[0] - condensed) * H[1]] if self.moving else []) + ([(utility - heat) / self.wall] if self.wall else [])
         return np.concatenate([d.ravel(), tail])
 
+    def fullness(self, view: View) -> float:
+        return max(view.values["filled"], view.values["drum_filled"]) - 1
+
     def check(self, y: np.ndarray, view: View) -> tuple[str, Any] | None:
-        v = view.values
-        if max(v["filled"], v["drum_filled"]) > 1:
+        if self.fullness(view) > -1e-6:
             return "stop", "inventory_full"
         return None
 

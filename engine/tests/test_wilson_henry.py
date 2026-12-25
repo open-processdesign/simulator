@@ -46,6 +46,20 @@ def test_wilson_describes_a_maximum_boiling_azeotrope():
     assert r.T == pytest.approx(337.6, abs=0.8)
 
 
+# T (K), P (Pa), x and y of ethanol: doi:10.1016/j.fluid.2011.06.009 (NIST ThermoML)
+@pytest.mark.parametrize("T, P, x, y", [(310.70, 13150, .241, .567), (307.70, 13150, .771, .812), (318.05, 19710, .260, .592), (315.29, 19710, .799, .826),
+                                        (330.96, 32860, .150, .494), (325.67, 32860, .760, .792)])
+def test_wilson_for_ethanol_and_water_at_low_pressure(T, P, x, y):
+    r = flasher("WILSON", ["water", "ethanol"]).flash_raw([1 - x, x], P=P, VF=0)
+    assert r.T == pytest.approx(T, abs=0.6) and r.gas.zs[1] == pytest.approx(y, abs=0.02)
+
+
+def test_own_values_of_a_pair_keep_the_table_they_were_entered_against():
+    given = {"i": "ethanol", "j": "water", "name": "wilson_b", "value": -200.0, "source": "user"}
+    rows = binary_parameter_table(Flowsheet.model_validate(document("WILSON", ["ethanol", "water"], params=[given])))
+    assert [r["value"] for r in rows if r["name"] == "wilson_a"] == pytest.approx([-1.1769, 1.1769], abs=1e-3)
+
+
 def test_wilson_parameters_report_their_source():
     given = {"i": "ethanol", "j": "water", "name": "wilson_b", "value": -200.0, "source": "user"}
     rows = binary_parameter_table(Flowsheet.model_validate(document("WILSON", ["ethanol", "water"], params=[given])))

@@ -23,8 +23,7 @@
     {"x": {"propane": 0.912, "butane": 0.088}, "pressure": 442, "y": {"propane": 0.97}}
   ],
   "gaps": [
-    {"model": "LKP", "quantity": "pressure", "note": {"en": "Bubble pressure up to 9.23% too high. The vapour pressures of the pure components are already too high in this form of the equation (T1310); a pair parameter would only hide it.", "tr": "Kabarcık basıncı en çok %9,23 yüksek. Denklemin bu biçiminde saf bileşenlerin buhar basınçları zaten yüksek çıkıyor (T1310); ikili parametre bunu yalnızca gizlerdi."}},
-    {"model": "LKP", "quantity": "y", "note": {"en": "The largest absolute propane vapour mole fraction deviation is 0.0552. The pair correction is zero.", "tr": "Propanın buhardaki mol kesrinin en büyük mutlak sapması 0,0552. İkili düzeltme sıfır."}},
+    {"model": "LKP", "quantity": "y", "note": {"en": "The largest absolute propane vapour mole fraction deviation is 0.060. The other methods show the same: at x = 0.543 the measured vapour holds more butane than the measured pressure allows.", "tr": "Propanın buhardaki mol kesrinin en büyük mutlak sapması 0,060. Öbür yöntemlerde de aynı: x = 0,543'te ölçülen buharda, ölçülen basıncın izin verdiğinden daha çok bütan var."}},
     {
       "model": "PR",
       "quantity": "y",

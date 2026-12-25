@@ -75,7 +75,8 @@ def test_srk_gives_the_mixture_of_peng_robinson(light, heavy, T):
 def test_no_estimate_without_published_groups():
     assert cubic_kij.eppr78(ETHANOL, HEXANE) is None  # no alcohol group
     assert "74-93-1" in GROUPS and cubic_kij.eppr78("74-93-1", CO2) is None  # SH–CO2 not in the parameter table
-    assert cubic_kij.kij("SRK", ETHANOL, HEXANE) is None
+    assert cubic_kij.kij("SRK", ETHANOL, HEXANE).reference == "PC-SAFT, Rehner et al. 2023"
+    assert cubic_kij.kij("SRK", "56-81-5", HEXANE) is None  # glycerol: no published k_ij of PC-SAFT either
 
 
 def test_thermo_keeps_the_eppr78_value_of_its_own_table():

@@ -8,6 +8,7 @@ Peng–Robinson or SRK comes nearest to it.
 
 Pairs with water are left out: their k_ij describe equilibria at finite compositions, and substances that
 hardly dissolve in water, such as toluene, come out 10 to 100 times too soluble. UNIFAC is better there.
+Two more pairs are left out because activity coefficients of other laboratories contradict the boiling points (D790).
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ _P = 1e6  # Pa, enough to keep both liquids; it changes ln γ by less than 0.01
 _HOTTEST = 0.9  # of the lower critical temperature
 _LARGEST_KIJ = 0.4
 _WATER = "7732-18-5"
+_CONTRADICTED = ({"67-68-5", "78-93-3"}, {"67-63-0", "872-50-4"})  # dimethyl sulfoxide with 2-butanone, isopropanol with N-methylpyrrolidone
 
 
 def temperature(cas_i: str, cas_j: str) -> float | None:
@@ -40,8 +42,8 @@ def temperature(cas_i: str, cas_j: str) -> float | None:
 
 @lru_cache(maxsize=1024)
 def ln_gammas(cas_i: str, cas_j: str, T: float) -> tuple[float, ...] | None:
-    """ln γ of i, then of j, at the mole fractions X of i; None with water, without a published k_ij or near a critical point."""
-    if _WATER in (cas_i, cas_j):
+    """ln γ of i, then of j, at the mole fractions X of i; None for a pair left out, without a published k_ij or near a critical point."""
+    if _WATER in (cas_i, cas_j) or {cas_i, cas_j} in _CONTRADICTED:
         return None
     value = saft.published_kij(cas_i, cas_j)
     critical = [[f(c) for c in (cas_i, cas_j)] for f in (Tc, Pc, omega)]

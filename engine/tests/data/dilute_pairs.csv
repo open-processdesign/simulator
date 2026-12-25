@@ -105,7 +105,6 @@ methanol,67-56-1,cyclohexylamine,108-91-8,298.15,0,0.33,10.1016/j.tca.2012.02.00
 methanol,67-56-1,butylamine,109-73-9,298.15,0,0.35,10.1016/j.tca.2012.02.005
 methanol,67-56-1,diethylene glycol,111-46-6,333.2,0,0.988,10.1016/j.jct.2013.05.011
 methanol,67-56-1,dipropylamine,142-84-7,298.15,0,0.69,10.1016/j.tca.2012.02.005
-isopropanol,67-63-0,1-methyl-2-pyrrolidinone,872-50-4,333.2,0,0.627,10.1016/j.jct.2013.02.006
 acetone,67-64-1,pyridine,110-86-1,298.15,0,1.18,10.1016/j.fluid.2016.10.009
 acetone,67-64-1,dimethyl sulfoxide,67-68-5,298.15,0,2.04,10.1021/je030122h
 chloroform,67-66-3,dimethyl sulfoxide,67-68-5,298.15,0,0.46,10.1021/je030122h
@@ -135,7 +134,6 @@ dichloromethane,75-09-2,dimethyl sulfoxide,67-68-5,298.15,0,0.559,10.1021/je0301
 dichloromethane,75-09-2,1-propanol,71-23-8,323.15,0,2.04,10.1016/j.fluid.2015.11.037
 isobutane,75-28-5,1-propanol,71-23-8,320,0,5.14,10.1016/j.jct.2003.08.018
 isobutane,75-28-5,1-butanol,71-36-3,330,0,4.1,10.1021/je034265f
-2-butanone,78-93-3,dimethyl sulfoxide,67-68-5,298.15,0,2.58,10.1021/je030122h
 naphthalene,91-20-3,ethylene glycol,107-21-1,298,0,238,10.1016/j.fluid.2013.06.028
 o-xylene,95-47-6,2-methoxyethanol,109-86-4,298,0,5,10.1016/j.jct.2014.06.006
 o-xylene,95-47-6,sulfolane,126-33-0,333.15,0,4.568,10.1021/je700139p

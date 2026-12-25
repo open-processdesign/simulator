@@ -113,8 +113,14 @@ def test_pairs_with_water_keep_unifac():
     assert activity_estimates._nrtl(*guess.b, guess.alpha, 298.15, np.array([1e-9]))[0] == pytest.approx(np.log(8954), abs=0.7)
 
 
+def test_pairs_with_contradicted_measurements_are_left_out():
+    """D790: the boiling points of these pairs miss measured activity coefficients by a factor of 3 to 20."""
+    for pair in (("67-68-5", "78-93-3"), ("67-63-0", "872-50-4")):
+        assert saft.published_kij(*pair) is not None and pcsaft_pairs.ln_gammas(*pair, 350.0) is pcsaft_pairs.ln_gammas(*pair[::-1], 350.0) is None
+
+
 def test_dilute_solutes_no_fit_has_seen():
-    """`data/dilute_pairs.csv`: one point of each of the 144 series of the NIST ThermoML archive (doi 10.18434/mds2-2422) for a pair
+    """`data/dilute_pairs.csv`: one point of each of the 142 series of the NIST ThermoML archive (doi 10.18434/mds2-2422) for a pair
     without water that has a published k_ij and no table of its own; nearly all at infinite dilution, from gas chromatography."""
     errors = []
     with open(Path(__file__).parent / "data" / "dilute_pairs.csv", encoding="utf-8") as file:
@@ -131,7 +137,7 @@ def test_dilute_solutes_no_fit_has_seen():
                 found.append(abs(activity_estimates._nrtl(*fit.x, 0.3, T, x)[0] - np.log(float(row["activity_coefficient"]))))
             errors.append(found)
     ours, unifac = np.median(errors, axis=0)
-    assert len(errors) == 144
+    assert len(errors) == 142
     assert ours < 0.23 and ours < 0.8 * unifac
 
 

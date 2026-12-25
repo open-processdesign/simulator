@@ -553,12 +553,16 @@ Rehner, Bardow and Gross (2023) fitted k_ij of PC-SAFT to equilibria of some 6,8
 |---|---|---|
 | ln γ over the whole composition against NRTL fitted to measurements, 1,110 pairs (rms) | 0.06; 0.19 | UNIFAC 0.10; 0.31 |
 | The same, neither substance bonds to itself (590) | 0.04; 0.13 | 0.09; 0.29 |
-| Activity coefficients at infinite dilution, 144 series for pairs without a table, NRTL (`tests/data/dilute_pairs.csv`) | 0.20; 0.74 | 0.31; 0.94 |
+| Activity coefficients at infinite dilution, 142 series for pairs without a table, NRTL (`tests/data/dilute_pairs.csv`) | 0.20; 0.73 | 0.31; 0.90 |
+| The same with Peng–Robinson, 119 series without E-PPR78 | 0.30; 1.10 | 0.79; 1.83 with k_ij = 0 |
 | k_ij of Peng–Robinson against the one fitted to measurements, 1,105 pairs without E-PPR78 | off by 0.005 to 0.009; 0.02 to 0.03 | zero is off by 0.02 to 0.04; 0.07 to 0.09 |
 
-- The first, second and fourth rows are not independent: the k_ij of PC-SAFT were fitted to equilibria too, partly perhaps to the same articles. The third row is.
+- The rows at infinite dilution are independent. The others are not: the k_ij of PC-SAFT were fitted to equilibria too, partly perhaps to the same articles.
+- The more the two methods differ, the more often PC-SAFT is right: in 88 to 100 % of the 104 pairs whose ln γ differ by more than 0.3 (rms).
+- Two pairs stay out, because their boiling points are contradicted (D790): dimethyl sulfoxide with 2-butanone, isopropanol with N-methylpyrrolidone.
+- **Alkanes in methanol** with a cubic equation: at 25 °C and 1 atm propane dissolves 47 %, butane 71 % and isobutane 59 % too little (IUPAC); with zero it was −34 to +15 %. One k_ij cannot serve a trace and the whole range where hydrogen bonds matter. PC-SAFT and Henry's constants do better.
 - **With water PC-SAFT is worse** at infinite dilution (35 series for pairs without a table: 90 % within a factor of 43, UNIFAC within 2.9); toluene comes out 90 times too soluble. These pairs keep UNIFAC.
-- UNIFAC stays better for single polar solvents: 2-butanone in dimethyl sulfoxide (a factor of 10), cyclopentane in N-methylpyrrolidone (4).
+- UNIFAC stays better for single polar solvents: PC-SAFT is off by a factor of 16 for naphthalene in ethylene glycol and of 4 for cyclopentane in N-methylpyrrolidone.
 - **Cyclohexane with chlorobenzene.** No binary measurement can be opened: the archive has none, and the article that measured it (doi 10.1021/je000059l) is not open. With PC-SAFT the vapour of the ternary mixtures with benzene is met within 0.02, and no point of them was used.
 - **The temperatures of that ternary article (10.1016/j.jct.2005.12.003) contradict themselves.** Benzene with 3.2 % cyclohexane boils 1.6 K above its own pure benzene, although the azeotrope of the article boils 2.6 K below. PC-SAFT puts the 95 mixtures at 103.5 (2), 107.5 (24) or 114.8 kPa (69) instead of 101.3, each within 0.5 %. The one binary point of the article that had entered the fit for benzene with cyclohexane is taken out; the change is below 0.1 % in pressure.
 

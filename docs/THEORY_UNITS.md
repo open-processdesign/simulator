@@ -164,6 +164,8 @@ Solids carry a table of particle sizes; a unit treats each size class by itself,
 
 $$\frac{\partial\bar q_i}{\partial t} = k_i\,(q_i^*-\bar q_i)$$
 
+- **Freeze-out drum** (`freeze_out_drum`): gas, up to two liquids and pure solids with equal fugacities, $f_i^{fluid} = f_i^{solid}$. Dry ice from its sublimation pressure (Span and Wagner), other solids from $\ln\frac{f^{solid}}{f^{liquid}} = -\frac{\Delta h_{fus}}{R}\left(\frac{1}{T}-\frac{1}{T_m}\right)$. The solid leaves dry through its own outlet with its own enthalpy, so a heater behind it needs the heat of melting or sublimation.
+
 **Limits.** Permeances do not change with pressure or with other gases. The bed is isothermal while it adsorbs, and regeneration reaches equilibrium, which is the best case.
 
 ## Sources

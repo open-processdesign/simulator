@@ -234,6 +234,18 @@ export const DRAWINGS: Record<string, Drawing> = {
       </>
     ),
   },
+  freeze_out: {
+    ports: { in: ["left", 14, 26], vapor: ["top", 32, 4], liquid: ["right", 50, 38], frozen: ["bottom", 32, 61] },
+    body: (p) => (
+      <>
+        <path d="M14 14 A18 9 0 0 1 50 14 V40 L36 56 H28 L14 40 Z" fill={p.paint("vessel")} />
+        <path d="M14 34 H50 V40 L36 56 H28 L14 40 Z" {...p.liquid} />
+        <path d="M28 56 V61 H36 V56" {...p.bold} />
+        <path d="M32 11 V29 M24.2 15.5 L39.8 24.5 M39.8 15.5 L24.2 24.5" {...p.cold} />
+        <path d="M24 41 L27 44 L24 47 L21 44 Z M39 41 L42 44 L39 47 L36 44 Z M32 47 L35 50 L32 53 L29 50 Z" {...p.thin} />
+      </>
+    ),
+  },
   crystallizer: {
     ports: { in: ["left", 12, 26], vapor: ["top", 32, 4], slurry: ["bottom", 32, 61] },
     body: (p) => (

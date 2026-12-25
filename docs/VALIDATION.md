@@ -1349,6 +1349,20 @@ Limits and what is not checked:
 - **TEG with little water:** the two series of boiling points contradict each other by more than 10 K below 0.45 mole fraction of water; our equation lies between them. No measured water content of dried gas was compared. The gas counts as methane, and water in methane from GERG-2008 was not compared with measurements here.
 - Dew points of charts hold for low pressure. At 41 bar the calculated ones are 1.5 to 2.7 K below them, because the fugacity of water in the gas changes with temperature.
 - **Dry ice from liquid methane** is compared in the next section.
+## Freeze-out drum (T1301)
+
+Tests: `engine/tests/test_freeze_out.py`. Nothing was fitted.
+
+| Check | Reference | Result |
+|---|---|---|
+| CO₂ left in flue gas at 1 atm, 155 and 160 K, feeds of 5, 15 and 40 % | sublimation pressures of Giauque and Egan (1937, NIST WebBook), ideal gas | within 3.5 % |
+| Heat from gas at 300 K to dry ice at 194.6 K | their calorimeter (25.2 kJ/mol) and heat capacities of NIST-JANAF | within 1.5 % |
+| Entropy of sublimation | ΔH/T at equilibrium | 1e-4 |
+| Naphthalene from benzene, 290 and 305 K | ideal solubility with NIST WebBook data | within 1 % |
+| Temperature or heat given, twice the flow, loop, all streams as unknowns | each other | 1e-3 K, 1e-9, 1e-5 |
+
+Not checked: a measured drum. The crystals are taken as dry; liquid between them, growth and plugging are not calculated.
+
 ## Gas, two liquids and solids together (T358, T665)
 
 Tests: `engine/tests/test_val_four_phases.py`, `test_solid_flash.py`; two cases in the Validation Center. Nothing was fitted.

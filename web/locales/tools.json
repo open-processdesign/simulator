@@ -2084,6 +2084,9 @@
     "solid_two_liquids": ["The liquid splits in two. The first column of the table is the lighter one.", "Sıvı ikiye ayrılır. Tablodaki ilk sıvı sütunu hafif olanıdır."],
     "solid_none": ["None of the chosen components freezes above {{low}} K at this pressure.", "Seçilen bileşenlerin hiçbiri bu basınçta {{low}} K üstünde donmaz."],
     "solid_fusion_data": ["Solids other than dry ice come from melting point and heat of fusion alone, with equal heat capacities of liquid and solid.", "Kuru buz dışındaki katılar yalnız erime noktası ve erime ısısından bulunur; sıvı ve katının ısı kapasiteleri eşit alınır."],
+    "frozen_destination": ["{{target}}: the frozen solid of {{stream}} cannot enter this unit. Lead it to a product, or to a heater that melts it.", "{{target}}: {{stream}} akımındaki donmuş katı bu üniteye giremez. Onu bir ürüne ya da eriten bir ısıtıcıya bağlayın."],
+    "frozen_nothing": ["{{target}}: nothing freezes at this temperature and pressure.", "{{target}}: bu sıcaklık ve basınçta hiçbir şey donmaz."],
+    "frozen_all": ["{{target}}: everything freezes; no gas or liquid leaves the drum.", "{{target}}: her şey donuyor; tamburdan gaz ya da sıvı çıkmıyor."],
     "solid_no_co2": ["The stream holds no carbon dioxide. Choose \"Every component\".", "Akımda karbondioksit yok. \"Bütün bileşenler\"i seçin."],
     "solid_package": ["This calculation cannot use the property method of the flowsheet. Choose Peng–Robinson or SRK.", "Bu hesap, akış şemasının özellik yöntemini kullanamıyor. Peng–Robinson ya da SRK seçin."],
     "solid_no_fusion_data": ["{{name}} has no melting point or heat of fusion in the data.", "{{name}} için verilerde erime noktası ya da erime ısısı yok."],
@@ -2132,6 +2135,10 @@
   },
   "flowsheet": {
     "specs": {
+      "frozen_flow": ["Solid flow", "Katı debisi"],
+      "frozen_mass_flow": ["Solid flow by mass", "Katının kütlesel debisi"],
+      "frozen_share": ["Frozen share of the feed", "Beslemenin donan payı"],
+      "freezing_point": ["Freezing begins at", "Donmanın başladığı sıcaklık"],
       "reflux_mass_rate": ["Mass of the reflux", "Geri akışın kütlesel debisi"],
       "boilup_ratio": ["Boil-up ratio (vapour / bottoms)", "Buhar oranı (buhar / dip ürün)"],
       "top_rate": ["Top product rate", "Üst ürün debisi"],
@@ -2519,6 +2526,7 @@
       "retentate": ["retentate", "kalan"],
       "treated": ["treated gas", "temizlenmiş gaz"],
       "regeneration_in": ["regeneration gas in", "yenileme gazı giriş"],
+      "frozen": ["frozen solid", "donmuş katı"],
       "regeneration_out": ["regeneration gas out", "yenileme gazı çıkış"]
     },
     "groups": {
@@ -2596,7 +2604,8 @@
     "batch_dryer": ["Batch dryer", "Kesikli kurutucu"],
     "gas_membrane": ["Gas membrane", "Gaz membranı"],
     "reverse_osmosis": ["Reverse osmosis", "Ters ozmoz"],
-    "adsorption_beds": ["Adsorption beds", "Adsorpsiyon yatakları"]
+    "adsorption_beds": ["Adsorption beds", "Adsorpsiyon yatakları"],
+    "freeze_out_drum": ["Freeze-out drum", "Dondurma tamburu"]
   },
   "symbols": {
     "stage_column": {
@@ -2696,11 +2705,17 @@
     "reverse_osmosis": {
       "module": ["Membrane module", "Membran modülü"]
     },
+    "freeze_out_drum": {
+      "drum": ["Drum with a solid outlet", "Katı çıkışlı tambur"]
+    },
     "adsorption_beds": {
       "beds": ["Two beds in turn", "Sırayla çalışan iki yatak"]
     }
   },
   "unit_models": {
+    "solids": ["Components that can freeze", "Donabilen bileşenler"],
+    "solids_all": ["Every component with data", "Verisi olan bütün bileşenler"],
+    "solids_co2": ["Only carbon dioxide", "Yalnızca karbondioksit"],
     "condenser": ["Condenser", "Yoğuşturucu"],
     "condenser_none": ["None", "Yok"],
     "condenser_partial": ["Partial", "Kısmi"],
@@ -2777,6 +2792,7 @@
       "batch_dryer": ["The streams are averages over a cycle. The gas reaches all trays at its inlet state.", "Akımlar bir çevrimin ortalamasıdır. Gaz bütün tepsilere giriş koşulunda ulaşır."],
       "gas_membrane": ["Every component needs a permeance; 0 means it does not pass. Give the three fibre sizes to include the pressure drop inside the fibres. Join stages with compressors and recycles on the flowsheet.", "Her bileşenin bir geçirgenliği olmalı; 0 geçmez demektir. Lif içindeki basınç düşüşü için üç lif ölçüsünü de girin. Kademeleri akış şemasında kompresör ve geri döngülerle bağlayın."],
       "reverse_osmosis": ["Osmotic pressure π = φ·R·T·Σ ν·c. Empty fields: φ 1 (sodium chloride: about 0.93), permeate at 1.013 bar, no film resistance, no energy recovery, pump efficiency 0.75. NaCl has 2 ions. Without a pump pressure the module works at the pressure of the feed stream.", "Osmotik basınç π = φ·R·T·Σ ν·c. Boş alanlar: φ 1 (sodyum klorür: yaklaşık 0,93), süzüntü 1,013 bar, film direnci yok, enerji geri kazanımı yok, pompa verimi 0,75. NaCl'de 2 iyon var. Pompa basıncı girilmezse modül besleme akımının basıncında çalışır."],
+      "freeze_out_drum": ["Gas, liquids and pure solids in equilibrium at the temperature of the drum. The solid leaves dry; lead it to a product or to a heater that melts it. Dry ice needs an equation of state, such as Peng–Robinson.", "Tambur sıcaklığında gaz, sıvılar ve saf katılar dengededir. Katı kuru çıkar; onu bir ürüne ya da eriten bir ısıtıcıya bağlayın. Kuru buz için Peng–Robinson gibi bir hal denklemi gerekir."],
       "adsorption_beds": ["Langmuir isotherm q = q_m·b·p/(1 + b·p) for every component; a component without a largest loading does not adsorb. Empty fields: 1 + 1 beds, 650 kg/m³, void fraction 0.4, isotherms at the feed temperature, half of the regeneration time for heating. Regeneration is taken as complete.", "Her bileşen için Langmuir izotermi q = q_m·b·p/(1 + b·p); en büyük yüklemesi girilmeyen bileşen adsorplanmaz. Boş alanlar: 1 + 1 yatak, 650 kg/m³, 0,4 boşluk, izotermler besleme sıcaklığında, yenileme süresinin yarısı ısıtma. Yenileme tam sayılır."]
     },
     "transfer": ["Film and pore resistance", "Film ve gözenek direnci"],
@@ -3011,6 +3027,11 @@
         "define": ["Presses water through a membrane that holds back the dissolved substances.", "Suyu, çözünmüş maddeleri tutan bir membrandan basınçla geçirir."],
         "ranges": [],
         "mistakes": [["The osmotic pressure rises along the module; high recovery needs a higher feed pressure", "Osmotik basınç modül boyunca artar; yüksek geri kazanım daha yüksek besleme basıncı ister"], ["Without a film coefficient the salt that gathers at the membrane is ignored", "Film katsayısı girilmezse membranda biriken tuz hesaba katılmaz"]]
+      },
+      "freeze_out_drum": {
+        "define": ["Cools a stream until components freeze, and leads the solid to its own outlet.", "Akımı bileşenler donana kadar soğutur ve katıyı kendi çıkışından alır."],
+        "ranges": [["Dry ice at 1 atm: a gas with 15 % CO₂ begins to freeze at about −99 °C; 90 % of the CO₂ is solid at about −119 °C", "1 atm'de kuru buz: %15 CO₂'li gaz yaklaşık −99 °C'de donmaya başlar; −119 °C'de CO₂'nin %90'ı katıdır"]],
+        "mistakes": [["The solid is taken as dry; a real filter keeps liquid between the crystals", "Katı kuru sayılır; gerçek süzgeçte kristallerin arasında sıvı kalır"], ["Exchangers in front of the drum can plug: look for the freezing warning in their outlets", "Tamburdan önceki eşanjörler tıkanabilir: çıkışlarındaki donma uyarısına bakın"]]
       },
       "adsorption_beds": {
         "define": ["Takes components out of a gas on beds that adsorb and are regenerated in turn.", "Bir gazdaki bileşenleri, sırayla adsorplayan ve yenilenen yataklarda tutar."],

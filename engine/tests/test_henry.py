@@ -53,8 +53,13 @@ def test_the_estimate_is_the_infinite_dilution_limit_of_the_equation_of_state():
 
 
 def test_wrong_chemsep_entries_are_not_used():
-    assert henry(N2, WATER).reference == henry("78-79-5", WATER).reference == "Sander 2023"
-    assert henry("124-38-9", WATER).reference == "ChemSep"
+    assert henry("78-79-5", WATER).reference == "Sander 2023"
+    assert henry("7664-41-7", WATER).reference == "ChemSep"
+
+
+def test_gases_with_an_equation_of_iapws_use_it():
+    """T1346: the two constants of Sander's list turn nitrogen in hot water 77 % too insoluble at 100 °C."""
+    assert {henry(cas, WATER).reference for cas in (N2, "7782-44-7", "124-38-9", "74-82-8")} == {"IAPWS G7-04"}
 
 
 def test_predictions_of_the_compilation_are_marked():
@@ -71,5 +76,5 @@ def test_rows_name_their_source():
                 "thermo": {"package": "NRTL", "henry_components": ["nitrogen"]}}
     rows = [r for r in runtime.binary_parameters(document) if r["i"] == "nitrogen"]
     assert {(r["j"], r["source"], r["reference"]) for r in rows} == {
-        ("water", "database", "Sander 2023"), ("toluene", "database", "IUPAC Solubility Data Series 10, 283–313 K"),
+        ("water", "database", "IAPWS G7-04"), ("toluene", "database", "IUPAC Solubility Data Series 10, 283–313 K"),
         ("ethylbenzene", "estimated", "Peng–Robinson, k_ij E-PPR78")}

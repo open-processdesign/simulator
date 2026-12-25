@@ -80,7 +80,7 @@ export const TRACE_STEPS: Record<string, StepInfo> = {
   "column.distribution": { equation: "s_i = α_i^N_min (1 − r_HK)/r_HK;   d_i = f_i s_i/(1 + s_i);   b_i = f_i − d_i", rows: "component" },
   "column.underwood": { equation: "Σ_i α_i z_i/(α_i − θ) = 1 − q;   R_min = Σ_i α_i x_D,i/(α_i − θ) − 1;   R = m R_min", rows: "component" },
   "column.gilliland_kirkbride": { equation: "X = (R − R_min)/(R + 1);   Y = 1 − exp[(1 + 54.4X)(X − 1)/((11 + 117.2X)√X)];   N = (N_min + Y)/(1 − Y);   ρ = [(z_HK/z_LK)(x_B,LK/x_D,HK)² B/D]^0.206;   N_feed = Nρ/(1 + ρ)" },
-  "column.shortcut_duties": { equation: "Q_c = (R + 1)D(h_D − h_dew);   Q_r = D h_D + B h_B − F h_F − Q_c" },
+  "column.shortcut_duties": { equation: "Q_c = D h_D + R D h_R − (R + 1)D h_dew;   Q_r = D h_D + B h_B − F h_F − Q_c" },
   "column.bubble_point_stages": { equation: "y_i,j = K_i,j x_i,j;   Σ_i y_i,j = 1", rows: "stage" },
   "column.total_duties": { equation: "ΣF_in = ΣF_out;   Q_c = L_1 h_L,1 + D h_L,1 − V_2 h_V,2;   Q_r = Σ_out F h − Σ_in F h − Q_c", rows: "stream" },
   "column.partial_duties": { equation: "ΣF_in = ΣF_out;   Q_c = L_1 h_L,1 + D h_V,1 − V_2 h_V,2;   Q_r = Σ_out F h − Σ_in F h − Q_c", rows: "stream" },

@@ -992,7 +992,13 @@ axe-core (MPL-2.0, only a test tool, not part of the site) checks the views, the
 
 **D490 (24 Dec 2026, Claude) — Coverage is recorded, not declared (T539–T541).** The tests note which public functions of the engine they enter, which units with which specifications they solve, and how they end (`engine/tests/campaign_plugin.py`; about no extra time, `sys.monitoring` of Python 3.12). The job `campaign` of the engine workflow joins the four parts and fails if a public function has neither a test nor a reason in `docs/validation_untested.json`, or if a linked case of `docs/validation_case_plan.csv` did not pass. No list of functions is kept in the repository: it would be out of date after every pull request and conflict between the sessions. "Entered by a test" does not mean "correct"; for that see the kinds of check in the same report.
 
+**D491 (24 Dec 2026, Claude) — Other programs are compared through a table that their user exports (T542).** `opd compare` reads a CSV with the stream table of any simulator (`validation/programs/README.md`), first checks that feeds and property method are the same problem, and then lists the differences. Enthalpies are compared as changes, because every program has its own zero. Nothing is fetched from a program and no databank is stored. Limits of the command are for reading; what must hold stays in the tests and the Validation Center.
+
 **D492 (24 Dec 2026, Claude) — One thread for matrix routines in every process that shares the machine.** OpenBLAS starts a thread per core in every process, and these wait for each other in a loop. One run of the example `two-stage-co2-membranes` takes 2 s; four at once on four cores took more than 200 s, and 4 s with `OPENBLAS_NUM_THREADS=1`. The matrices here are small, so one process alone loses nothing. The variable is set in `conftest.py`, in `parallel.py` for the time of a pool, and in the stress script; a value set by the user stays. The whole suite then takes 8 minutes on four cores with 1,764 s of computing, against 3,905 s before.
+
+**D493 (24 Dec 2026, Claude) — Stress every week, not on every pull request (T544, T545).** `engine/scripts/stress_campaign.py` solves every example in other orders, sizes and recycle methods and with disturbed feeds, repeats every calculator request in another process, refines the grids and holds time and memory to `validation/stress-budgets.json`. It takes minutes and depends on the machine, so `campaign.yml` runs it on Saturdays in four parts with a new seed, and nothing is retried. Problems are counted by content; the same one solved twice counts once. A disturbed problem may have no solution: it may stop with a reason, never without one or with an open balance.
+
+**D494 (24 Dec 2026, Claude) — The published coverage is one recorded run with its date and commit (T543, T546).** `campaign.py report` writes `validation/coverage.json`, shown in the Validation Center, and `docs/VALIDATION_REPORT.md`. It counts planned cases, distinct tests and compared values apart, names what is open, and claims neither certification nor parity with a commercial simulator. The file is not renewed by every pull request, which would conflict between the sessions; the job `campaign` shows the present state. Renew it for a release: record a full run of `main`, then run the command in `docs/VALIDATION_CAMPAIGN.md`.
 
 **D405 · 2026-12-24 · BWRS, translated Peng–Robinson and Flory–Huggins as property methods; API-SRK and modified SRK are not added (T329–T331, T336, T338).** — accepted
 - BWRS uses the generalised constants of Han and Starling. Vapour pressures and heats of vaporisation of methane, propane and n-butane agree with the data bank within 3 %, natural gas densities with GERG-2008 within 1 %. Starling's k_ij have no source that can be opened: k_ij is 0 until entered. Water, methanol and ethanol are refused, as with LKP: the vapour pressure of water is up to 18 % off.
@@ -1286,3 +1292,35 @@ Results of hot flowsheets change: nine kept files are listed in `test_saved_file
 ## D742 — Critical point of a phase envelope (Claude, Duet; T638, T1322)
 
 The point where the dew and the bubble curve meet was read from a straight line between two traced points, up to 0.9 K and 1.2 % off. It is now a cubic with the slopes at both points; the critical conditions of Heidemann and Khalil, solved elsewhere in the engine, agree within 0.05 K.
+
+## D701 — Density of liquids between 0.9 Tc and the critical point (Claude, Duet; T1300)
+
+The density correlations end at 0.9 Tc and were extrapolated: water 21 % too heavy at 640 K. Above the end the density now follows ρc + (ρ0 − ρc)·((Tc − T)/(Tc − T0))^β, with β from the slope of the correlation at its end. The volume of the equation of state was the alternative; cubic equations are 6 to 20 % off there.
+
+## D721 — Lee–Kesler–Plöcker in reduced temperature and pressure, with its pair parameters (Claude, Duet; T1310, T1311)
+
+Both fluids are taken at one Tr and Pr, as Lee and Kesler wrote it, no longer at one reduced volume as in `teqp`. Where one fluid has no liquid or gas at that state, its isotherm goes on from the spinodal with constant volume, which keeps ln φ, V and H consistent. The tests against `teqp` are gone with the form that they tested; the equation of 1975 written a second time takes their place. κij: the published table, read from ThermoPack (Apache-2.0, attribution in `data/lkp_pairs.py`); its value for propane with nonane does not fit its neighbours and is left out. Hydrocarbons outside the table get an estimate from the trend of the table with Tc·Vc, marked as such. Hydrogen uses effective constants (43.6 K, 20.5 bar, ω = 0). They were not read in a source; they are kept because GERG-2008 and measured solubilities lead to nearly the same values (44.2 K, 20.6 bar).
+
+## D722 — Bubble and dew points are tested for equilibrium (Claude, Duet; T1295)
+
+For the equations of state that `thermo` does not know, its answer at given T and vapour fraction 0 or 1 is accepted only if Σ K x = 1. Otherwise successive substitution follows the line from low pressure, and an error says that the mixture is above its critical point.
+
+## D743 — Own Wilson parameters for ethanol and water (Claude, Duet; T1323)
+
+ChemSep's set comes from one pressure and has the wrong slope with temperature. A fit of all four constants to 50 measured points from 13 to 101 kPa replaces it. A file with own values for the pair keeps the table against which they were entered.
+
+## D761 — The reflux of the shortcut column is liquid (Claude, Duet; T1292)
+
+With `condenser_temperature` the reflux had the state of the distillate; with a vapour distillate the duties were close to zero. The reflux is now the liquid of the drum, or the liquid in equilibrium with the distillate at its dew point. The benzene column of the HDA plant, whose distillate carries some gas, changes by 0.15 %.
+
+## D762 — The end of a full vessel is located (Claude, Duet; T1271)
+
+The share filled is an event of the integrator like the other limits; the run ends at the moment the vessel is full, whatever the accuracy.
+
+## D763 — Every stream is asked whether it freezes (Claude, Duet; T1280)
+
+After the flowsheet has converged each stream is tested with the fugacities of `calc/solid_flash.py`; a component whose solid would form gives a warning with its streams. The result itself does not change. Methods without fugacities of a liquid or with salts of their own (KVALUE, GRAYSON, IAPWS97, PITZER) are left out, and so are components without melting point or heat of fusion. A separate outlet for the solid is T1301.
+
+## D764 — Hydrate of gas mixtures (Claude, Duet; T355)
+
+Van der Waals and Platteeuw with the Langmuir constants and lattice data that NeqSim ships (Apache-2.0), SRK for the gas and Henry's constants for the gas in the water. Pressures agree within 4 % with measurements for methane (273 to 293 K) and carbon dioxide, and within 7 % for carbon dioxide with 10 % methane up to 282.6 K; at 285 K, close to the point where the gas condenses, the model is 20 % high. The nitrogen mixtures of the same article (Energies 11 (2018) 1984) were measured in a closed vessel with excess water, where the gas differs from the feed that is printed; they are not used as a reference. The table for pure methane (T195) stays.

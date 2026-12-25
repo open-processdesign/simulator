@@ -1,0 +1,51 @@
+# The slow part of the validation campaign (T544): every week and on demand. Pull requests run the whole test suite and the
+# coverage of the plan (engine.yml); this adds many disturbed flowsheets, repeated answers, refined grids and budgets (T545).
+# A failure stays red here and in the summary; nothing is retried. The same seed gives the same problems again.
+name: campaign
+on:
+  schedule:
+    - cron: "17 3 * * 6"
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Disturbed runs of every flowsheet
+        default: "25"
+      seed:
+        description: Seed of the disturbances (empty = number of this run)
+        default: ""
+  pull_request:
+    paths: [".github/workflows/campaign.yml", "engine/scripts/stress_campaign.py", "validation/stress-budgets.json"]
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    defaults:
+      run:
+        working-directory: engine
+    env:
+      # A pull request only shows that the campaign works; the schedule searches.
+      RUNS: ${{ github.event_name == 'pull_request' && '3' || inputs.runs || '25' }}
+      SEED: ${{ inputs.seed || github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[reference]"
+      - name: Stress, repeatability, refinement and budgets
+        shell: bash
+        run: |
+          echo "## Stress campaign, part ${{ matrix.part }} of 4" >> "$GITHUB_STEP_SUMMARY"
+          python scripts/stress_campaign.py --runs "$RUNS" --seed "$SEED" --shard ${{ matrix.part }}/4 --json stress.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: stress-summary-${{ matrix.part }}
+          path: engine/stress.json
+          retention-days: 90

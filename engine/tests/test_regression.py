@@ -7,6 +7,7 @@ import pytest
 
 pytest.importorskip("thermo")
 
+from opd_engine.adapters.reference import binary_parameter_table  # noqa: E402
 from opd_engine.models import BinaryParameter, load
 from opd_engine.regression import _bubble, _with_parameters
 from opd_engine.runtime import binary_parameters, regress, regress_json
@@ -55,6 +56,8 @@ def test_known_parameters_are_recovered(package, name, true):
     doc = document(package, "ethanol", "water")
     fs = load({"format": "opd-flowsheet", "version": "0.1", "name": "t", "units": [], "streams": [], **doc})
     fixed = [BinaryParameter(i="ethanol", j="water", name="nrtl_alpha", value=0.3, source="user")] if name == "nrtl_b" else []
+    if name == "wilson_b":  # the fit keeps the a_ij of the pair
+        fixed = [BinaryParameter(i=r["i"], j=r["j"], name="wilson_a", value=r["value"], source="user") for r in binary_parameter_table(fs) if r["name"] == "wilson_a"]
     th = _with_parameters(fs, name, true, fixed)
     data = []
     # One k_ij: four points are enough and make the PC-SAFT fit faster.

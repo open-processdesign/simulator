@@ -2362,6 +2362,17 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1033, about 100 specifications that no solved test uses.
 - next / blockers: T542, T545, then T543, T544, T546.
 
+## 2026-12-24 · T542, T544, T545 · Claude (test infrastructure)
+- done: `opd compare` against the stream table of another program, the stress campaign and its weekly workflow (`campaign.yml`), budgets for time and memory.
+- checked: 182 runs of 135 distinct flowsheet problems and 33 repeated calculator requests, no defect; grids of the gas line and the rate-based column converge with orders 1.97 and 2.03 (theory 2); plants of 48, 98 and 198 units solve in 1.8, 2.2 and 4.5 s.
+- found: against CHEMCAD the hydrogen dissolved in the light ends of the HDA plant is up to 72 % off, a trace flow; temperatures are within 1 K for 21 of 22 streams, enthalpy changes within 0.2 %.
+- next / blockers: T546, T543. The weekly run needs no secret and no new permission.
+
+## 2026-12-24 · T543, T546 · Claude (test infrastructure)
+- done: the coverage of the campaign in the Validation Center, by category and calculation, and `docs/VALIDATION_REPORT.md`, both from one recorded run of `main` (468bf1b): 5,967 tests passed, 15 skipped; 3,029 of 3,900 planned cases passed, by 2,471 distinct tests.
+- open, named in the report: 809 planned cases without a test, 32 that wait for an independent expert (T492, T495, T500, T501), 168 of 1,186 published values outside their limits with a stated cause.
+- next / blockers: T1033; renew the report for the next release (`docs/VALIDATION_CAMPAIGN.md`).
+
 ## 2026-12-24 · T519, T347, T351, T1014 · Claude
 - done: the simultaneous solver takes solids (mass of every size class) and salt solutions (water, dissolved salt, crystals) as unknowns, with design targets. PITZER flowsheets can hold mixers, splitters, filters, heaters and recycles, NaCl and KCl together, and give heat duties.
 - found and fixed: the size classes that a design input moves; round-off in the vapour share of a stream; solids of units with a method of their own in the simultaneous solver.
@@ -2392,3 +2403,22 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - not done: T716 has no packing table (D404, T299); conductivity of liquid mixtures and surface tension of hydrocarbon mixtures have no open measurements.
 - open: T1323.
 - next / blockers: none.
+
+## 2026-12-25 · T1271, T1292, T1295, T1300, T1310, T1311, T1323 · Claude (Duet)
+- done: the seven wrong results found by the tests are corrected; decisions D701, D721, D722, D743, D761, D762.
+- results that change: LKP throughout; shortcut columns with `condenser_temperature` and a partly vapour distillate (HDA benzene column +0.15 % in both duties); WILSON for ethanol and water; densities of liquids above 0.9 Tc.
+- kept files: three plants have new records in `saved_files/2026-12-24-3`.
+- not checked: hydrogen with LKP away from 303 K; WILSON for ethanol and water above 1 atm.
+- next / blockers: T1280, T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.
+
+## 2026-12-25 · T1280 · Claude (Duet)
+- done: the flowsheet warns when a component would freeze in a stream; dry ice agrees with four measured frost points within 2 K.
+- open: T1301 (solid outlet).
+- next / blockers: T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.
+
+## 2026-12-25 · T355, T662 · Claude (Duet)
+- done: *Hydrate of a gas mixture* on the Analysis page; 8 of 10 planned cases linked.
+- blocked: T333 and T595, no readable source of the full Hayden–O'Connell correlation (reason in `TASKS.md`).
+- open: T1302 (ice, measurements of more mixtures).
+- next / blockers: T1273, T1275, T1281, T1282, T1283 are not begun; the Claude Duet credit of this round is nearly used up.
+- end of Duet's round: every branch of it is in pull request #341, nothing half done is left elsewhere. The five tasks above, T1301 and T1302 are free for the project session.

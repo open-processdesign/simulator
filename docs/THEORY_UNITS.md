@@ -119,7 +119,7 @@ The rigorous columns solve on every stage $j$ the balance of each component, equ
 $$l_{ij}+v_{ij} = l_{i,j-1}+v_{i,j+1}+f_{ij} \qquad y_{ij} = E\,K_{ij}x_{ij}+(1-E)\,y_{i,j+1} \qquad L_jh^L_j+V_jh^V_j = L_{j-1}h^L_{j-1}+V_{j+1}h^V_{j+1}+F_jh_{F,j}+Q_j$$
 
 - **Distillation column** (`distillation_column`): bubble-point method of Wang and Henke (1966), at one pressure and with ideal stages.
-- **Column, general (stages)** (`stage_column`): all equations together by Newton's method (Naphtali and Sandholm, 1971), with any combination of condenser and reboiler, efficiency and the pressure drop of trays or packing.
+- **Column, general (stages)** (`stage_column`): all equations together by Newton's method (Naphtali and Sandholm, 1971), with any combination of condenser and reboiler, efficiency and the pressure drop of trays or packing. Several steady states with the same values are found on request by following the curve of one specification through its turning points (Keller, 1977).
 - **Reactive distillation** (`reactive_column`): the same with reactions in the liquid holdup of chosen stages.
 - **Column, rate-based** (`rate_based_column`): real trays or slices of packing. Mass and heat cross two films by the Maxwell–Stefan equations; only the interface is in equilibrium. Coefficients: the AIChE method for sieve trays, Onda for random and Bravo, Rocha and Fair for structured packing.
 

@@ -1,0 +1,337 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Baking soda from soda ash and carbon dioxide",
+  "description": "2.5 mol/s sodium carbonate takes up carbon dioxide and gives sodium bicarbonate, which settles, is cooled to 25 °C and filtered off. The gas that is left bubbles out in the separator with some steam; 80 % of the mother liquor goes back. An exercise with made-up flows; gas pressures, solubility, pH and heat from Pitzer's model.",
+  "components": [
+    {
+      "id": "water",
+      "name": "Water",
+      "cas": "7732-18-5",
+      "formula": "H2O"
+    },
+    {
+      "id": "na2co3",
+      "name": "Sodium carbonate",
+      "cas": "497-19-8",
+      "formula": "Na2CO3"
+    },
+    {
+      "id": "nahco3",
+      "name": "Sodium bicarbonate",
+      "cas": "144-55-8",
+      "formula": "NaHCO3"
+    },
+    {
+      "id": "co2",
+      "name": "Carbon dioxide",
+      "cas": "124-38-9",
+      "formula": "CO2"
+    },
+    {
+      "id": "na2co3_1w",
+      "name": "Sodium carbonate monohydrate",
+      "cas": "5968-11-6",
+      "formula": "Na2CO3:H2O"
+    },
+    {
+      "id": "na2co3_10w",
+      "name": "Sodium carbonate decahydrate",
+      "cas": "6132-02-1",
+      "formula": "Na2CO3:10H2O"
+    },
+    {
+      "id": "trona",
+      "name": "Sodium sesquicarbonate dihydrate (trona)",
+      "cas": "6106-20-3",
+      "formula": "Na3H(CO3)2:2H2O"
+    }
+  ],
+  "thermo": {
+    "package": "PITZER"
+  },
+  "units": [
+    {
+      "id": "SODA",
+      "type": "feed",
+      "label": "Soda ash solution"
+    },
+    {
+      "id": "GAS",
+      "type": "feed",
+      "label": "Carbon dioxide"
+    },
+    {
+      "id": "M-1",
+      "type": "mixer",
+      "label": "Carbonator"
+    },
+    {
+      "id": "F-1",
+      "type": "flash",
+      "label": "Gas separator",
+      "specs": {
+        "temperature": {
+          "value": 308.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 100000.0,
+          "unit": "Pa"
+        }
+      }
+    },
+    {
+      "id": "BC-1",
+      "type": "crystallizer",
+      "label": "Crystalliser",
+      "specs": {
+        "temperature": {
+          "value": 298.15,
+          "unit": "K"
+        }
+      }
+    },
+    {
+      "id": "FT-1",
+      "type": "filter",
+      "label": "Filter",
+      "specs": {
+        "solids_recovery": {
+          "value": 0.99,
+          "unit": "1"
+        },
+        "cake_liquid_fraction": {
+          "value": 0.03,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "SP-1",
+      "type": "splitter",
+      "label": "Purge",
+      "specs": {
+        "split_out1": {
+          "value": 0.8,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "VENT",
+      "type": "product",
+      "label": "Vent"
+    },
+    {
+      "id": "CAKE",
+      "type": "product",
+      "label": "Baking soda"
+    },
+    {
+      "id": "PURGE",
+      "type": "product",
+      "label": "Purge"
+    }
+  ],
+  "streams": [
+    {
+      "id": "S1",
+      "from": {
+        "unit": "SODA",
+        "port": "out"
+      },
+      "to": {
+        "unit": "M-1",
+        "port": "in1"
+      },
+      "state": {
+        "temperature": {
+          "value": 323.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 100000.0,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 62.5,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "water": 0.96,
+          "na2co3": 0.04,
+          "nahco3": 0,
+          "co2": 0,
+          "na2co3_1w": 0,
+          "na2co3_10w": 0,
+          "trona": 0
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "from": {
+        "unit": "GAS",
+        "port": "out"
+      },
+      "to": {
+        "unit": "M-1",
+        "port": "in2"
+      },
+      "state": {
+        "temperature": {
+          "value": 298.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 100000.0,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 3.0,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "water": 0,
+          "na2co3": 0,
+          "nahco3": 0,
+          "co2": 1,
+          "na2co3_1w": 0,
+          "na2co3_10w": 0,
+          "trona": 0
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "from": {
+        "unit": "M-1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "F-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S4",
+      "from": {
+        "unit": "F-1",
+        "port": "vapor"
+      },
+      "to": {
+        "unit": "VENT",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S5",
+      "from": {
+        "unit": "F-1",
+        "port": "liquid"
+      },
+      "to": {
+        "unit": "BC-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S6",
+      "from": {
+        "unit": "BC-1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "FT-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S7",
+      "from": {
+        "unit": "FT-1",
+        "port": "cake"
+      },
+      "to": {
+        "unit": "CAKE",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S8",
+      "from": {
+        "unit": "FT-1",
+        "port": "filtrate"
+      },
+      "to": {
+        "unit": "SP-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S9",
+      "from": {
+        "unit": "SP-1",
+        "port": "out1"
+      },
+      "to": {
+        "unit": "M-1",
+        "port": "in3"
+      }
+    },
+    {
+      "id": "S10",
+      "from": {
+        "unit": "SP-1",
+        "port": "out2"
+      },
+      "to": {
+        "unit": "PURGE",
+        "port": "in"
+      }
+    }
+  ],
+  "layout": {
+    "SODA": {
+      "x": 0,
+      "y": 120
+    },
+    "GAS": {
+      "x": 0,
+      "y": 280
+    },
+    "M-1": {
+      "x": 200,
+      "y": 200
+    },
+    "F-1": {
+      "x": 380,
+      "y": 180
+    },
+    "VENT": {
+      "x": 580,
+      "y": 40
+    },
+    "BC-1": {
+      "x": 560,
+      "y": 220
+    },
+    "FT-1": {
+      "x": 740,
+      "y": 220
+    },
+    "CAKE": {
+      "x": 940,
+      "y": 220
+    },
+    "SP-1": {
+      "x": 560,
+      "y": 400
+    },
+    "PURGE": {
+      "x": 800,
+      "y": 460
+    }
+  }
+}

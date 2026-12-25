@@ -1265,7 +1265,27 @@ Not checked: measured heats of whole evaporators. The heat capacity of nearly sa
 | 80 random mixers, coolers and duties of eight chemical systems; loop with neutralisation | balance of mass, ions, charge and heat | 1e-9; loop 1e-8 |
 | The same loop with recycle streams and with all streams as unknowns | repeated passes | 1e-6 |
 
-Known limits: carbon dioxide and ammonia stay in the solution, a warning gives the pressure that they need; double salts are named and not calculated; KNO₃ has no crystals above 70 °C; the heats of crystallisation of natron, MgCl₂·6H₂O, Ca(NO₃)₂·4H₂O and MgSO₄ with one or six waters come from the slope of the solubility and are marked as estimates. A pH target is solved by the sequential solver and with the recycle streams as unknowns; with all streams as unknowns it does not converge. No measured plant was compared.
+Known limits: KNO₃ has no crystals above 70 °C; the heats of crystallisation of natron, MgCl₂·6H₂O, Ca(NO₃)₂·4H₂O and MgSO₄ with one or six waters come from the slope of the solubility and are marked as estimates. Gases and double salts follow in the next section. No measured plant was compared.
+
+## Gases and double salts of salt flowsheets (T1340 to T1342; `engine/tests/test_salt_gas.py`, `engine/tests/test_double_salts.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| CO₂ in water, nine points, 288 to 323 K, 1 to 4.7 bar | J. Chem. Thermodyn. 2007, 10.1016/j.jct.2007.05.013; Fluid Phase Equilib. 2006, 10.1016/j.fluid.2006.04.017 | within 5 % |
+| Pressure over ammonia in water, 19 points, 293 to 353 K, up to 25 mol/kg | J. Chem. Eng. Data 2004, 10.1021/je049708+ | within 10 %, mean within 3 % |
+| Pressure over NaHCO₃ with CO₂, 11 points, 313 to 333 K | J. Chem. Eng. Data 2011, 10.1021/je1011168; its points scatter by some 10 % | mean within 5 %, largest 30 % |
+| Heats of dissolution of CO₂ and NH₃ | enthalpies of formation against the slope of Henry's constant, Sander 2023 | within 2 kJ/mol |
+| Steam from hot water in a drum | IAPWS | within 1 % |
+| Four salts at once in the system Na, K, Mg with Cl, SO₄ at 25 °C, eight invariant points | U.S. Geological Survey Professional Paper 440-Y, table 13 | every saturation index within 0.2 (log₁₀), vapour pressure within 9 % |
+| K₂SO₄ in water with syngenite and gypsum, 40 °C | US patent 4554139: about 4 % | 4.1 % |
+| pH target with every stream as an unknown, 18 starts, targets and recycles | sequential solver | all converge to the same answer (five are tests) |
+| Random drums, soda and ammonia loops | balance of mass, ions, charge and heat; equal partial pressures | 1e-8, loops 1e-7 |
+
+Measured limits: ammonia above 30 mol/kg, pressure 19 % too high (median); ammonia over free NaOH or KOH, 10 to 25 % too high below 2 mol/kg of the alkali and 1.4 to 1.7 times at 2 to 4 mol/kg; CO₂ over NaCl brines of 1 to 6 mol/kg at 30 to 300 bar, salting-out 9 to 15 % too weak, CaCl₂ worse. K₂SO₄ with syngenite and gypsum at 100 °C: 8 % against 11 %.
+
+Not used in the tests: five more points of the USGS table, which miss by up to one log₁₀ unit; the scan is hard to read and kieserite settles slowly in the laboratory. ThermoML sets for CO₂ in brines and K₂CO₃ that contradict the others.
+
+Not calculated: crystals of varying composition (T1348), carbamate (T1349), and the double salts darapskite, burkeite, gaylussite and pirssonite. The constants of bloedite, schoenite, leonite, kainite and trona are known for 10 to 40 °C only. The CAS numbers of bloedite and leonite could not be confirmed in an open list.
 
 ## Membranes and adsorption (T450 to T455)
 

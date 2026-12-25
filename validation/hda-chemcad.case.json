@@ -112,22 +112,14 @@
       "path": "streams.S17.molar_flow",
       "reference": 2.0772,
       "unit": "kmol/h",
-      "tolerance": 0.02,
-      "gap": {
-        "en": "Hydrogen and methane dissolved in the liquid. Their amount depends on the binary parameters of SRK, which CHEMCAD and this engine take from different tables.",
-        "tr": "Sıvıda çözünmüş hidrojen ve metan. Miktarları SRK ikili parametrelerine bağlıdır; CHEMCAD ve bu motor bunları farklı tablolardan alır."
-      }
+      "tolerance": 0.02
     },
     {
       "label": {"en": "Stream 25, flow", "tr": "Akım 25, debi"},
       "path": "streams.S25.molar_flow",
       "reference": 0.076,
       "unit": "kmol/h",
-      "tolerance": 0.02,
-      "gap": {
-        "en": "Hydrogen and methane dissolved in the liquid. Their amount depends on the binary parameters of SRK, which CHEMCAD and this engine take from different tables.",
-        "tr": "Sıvıda çözünmüş hidrojen ve metan. Miktarları SRK ikili parametrelerine bağlıdır; CHEMCAD ve bu motor bunları farklı tablolardan alır."
-      }
+      "tolerance": 0.02
     },
     {
       "label": {"en": "Stream 2, temperature", "tr": "Akım 2, sıcaklık"},

@@ -365,30 +365,48 @@ with SRK. Both recycles converge
 
 | Quantity | CHEMCAD | Engine | Deviation | ε |
 |---|---|---|---|---|
-| Reactor feed, Stream 6 | 421.70 kmol/h, 89.60 °C, VF 0.9181 | 421.38 kmol/h, 89.49 °C, VF 0.9181 | −0.08 %, −0.11 K | 0.5 %, 0.3 K, 0.003 |
-| Gas recycle, Stream 15 | 324.06 kmol/h | 323.75 kmol/h | −0.10 % | 0.5 % |
-| Toluene recycle, Stream 24 | 9.480 kmol/h, 138.29 °C | 9.472 kmol/h, 138.26 °C | −0.08 %, −0.03 K | 0.5 %, 0.2 K |
-| Purge (fuel gas), Stream 14 | 57.19 kmol/h | 57.13 kmol/h | −0.10 % | 0.5 % |
-| HP flash liquid, Stream 11 | 40.446 kmol/h | 40.494 kmol/h | +0.12 % | 0.5 % |
-| Let-down to 2 bar, Stream 16 | 37.43 °C, VF 0.0512 | 37.40 °C, VF 0.0531 | −0.03 K, +0.002 | 0.2 K, 0.003 |
-| Benzene product, Stream 20 | 28.493 kmol/h, x_B 0.9942 | 28.471 kmol/h, x_B 0.9942 | −0.08 % | 0.5 %, 5e-4 |
-| Biphenyl, Stream 22 | 0.320 kmol/h, 290.79 °C | 0.321 kmol/h, 290.78 °C | +0.17 % | 0.5 %, 0.2 K |
+| Reactor feed, Stream 6 | 421.70 kmol/h, 89.60 °C, VF 0.9181 | 421.75 kmol/h, 89.56 °C, VF 0.9182 | +0.01 %, −0.04 K | 0.5 %, 0.3 K, 0.003 |
+| Gas recycle, Stream 15 | 324.06 kmol/h | 324.11 kmol/h | +0.02 % | 0.5 % |
+| Toluene recycle, Stream 24 | 9.480 kmol/h, 138.29 °C | 9.480 kmol/h, 138.26 °C | 0.00 %, −0.03 K | 0.5 %, 0.2 K |
+| Purge (fuel gas), Stream 14 | 57.19 kmol/h | 57.20 kmol/h | +0.02 % | 0.5 % |
+| HP flash liquid, Stream 11 | 40.446 kmol/h | 40.437 kmol/h | −0.02 % | 0.5 % |
+| Let-down to 2 bar, Stream 16 | 37.43 °C, VF 0.0512 | 37.44 °C, VF 0.0510 | +0.01 K, 0.000 | 0.2 K, 0.003 |
+| Benzene product, Stream 20 | 28.493 kmol/h, x_B 0.9942 | 28.493 kmol/h, x_B 0.9941 | 0.00 % | 0.5 %, 5e-4 |
+| Biphenyl, Stream 22 | 0.320 kmol/h, 290.79 °C | 0.320 kmol/h, 290.78 °C | 0.0 % | 0.5 %, 0.2 K |
 | Column 15 bottoms, Stream 21 | 139.95 °C | 139.90 °C | −0.05 K | 0.2 K |
 | Column 16 distillate, Stream 23 | 136.54 °C | 136.50 °C | −0.04 K | 0.2 K |
-| H2 compressor outlet, Stream 2 | 654.01 °C | 652.71 °C | −1.3 K | 2 K |
-| Fired heater E-5 duty | 3818 kW | 3830 kW | +0.31 % | 1 % |
-| Reactor R-6 heat removed (CHEMCAD units 6 + 7) | 407.4 kW | 404.5 kW | −0.71 % | 1 % |
-| Cooler E-8 duty | 4060 kW | 4070 kW | +0.26 % | 1 % |
+| H2 compressor outlet, Stream 2 | 654.01 °C | 652.97 °C | −1.0 K | 2 K |
+| Fired heater E-5 duty | 3818 kW | 3821 kW | +0.1 % | 1 % |
+| Reactor R-6 heat removed (CHEMCAD units 6 + 7) | 407.4 kW | 403.1 kW | −1.0 % | 1 % |
+| Cooler E-8 duty | 4060 kW | 4063 kW | +0.1 % | 1 % |
 | H2 compressor K-2 power (dialog: 419.638 hp) | 312.9 kW | 312.6 kW | −0.09 % | 1 % |
-| Recycle compressor K-11 power (dialog: 2.59608 hp) | 1.936 kW | 1.933 kW | −0.17 % | 1 % |
+| Recycle compressor K-11 power (dialog: 2.59608 hp) | 1.936 kW | 1.935 kW | −0.03 % | 1 % |
 | Pumps P-1 / P-17 power | 3.64 / 1.29 kW | 3.64 / 1.29 kW | +0.15 / −0.20 % | 1 % |
-| Light ends, Stream 17 | 2.077 kmol/h | 2.158 kmol/h | +3.9 % | 6 % |
-| Column off-gas, Stream 25 | 0.076 kmol/h | 0.072 kmol/h | −5.5 % | 8 % |
+| Light ends, Stream 17 | 2.077 kmol/h | 2.070 kmol/h | −0.4 % | 2 % |
+| Column off-gas, Stream 25 | 0.0760 kmol/h | 0.0747 kmol/h | −1.7 % | 2 % |
 
-Streams 17 and 25 carry only the H2 and CH4 dissolved in the liquid (2 and 0.08 kmol/h); they
-depend on gas solubilities, i.e. on the SRK binary parameters, which CHEMCAD and the ChemSep
-table shipped with `thermo` do not share (missing pairs are reported). Their deviations are
-recorded rather than hidden by loose tolerances on the main streams.
+Streams 17 and 25 carry the hydrogen and methane dissolved in the liquid (2 and 0.08 kmol/h), so they depend on the k_ij. CHEMCAD's are not printed. The file has zero for all pairs except hydrogen with benzene, which is fitted to measurements, and with toluene, an estimate of E-PPR78 (next section, D793).
+
+### CHEMCAD, DWSIM and the engine against measurements (T537; `engine/tests/test_programs.py`)
+
+Agreement of two programs does not say who is right. Where measurements exist at the conditions of a recorded result, all are held against them.
+
+| Compared with | CHEMCAD 8.1 | Engine, its own k_ij |
+|---|---|---|
+| Hydrogen dissolved in benzene and toluene, 38 °C, 31.8 bar (Henry's constants from IUPAC and ThermoML) | +7 % | +10 % |
+| Methane, the same drum | +35 % | −6 % |
+| Methane, drums at 2 bar, 38 and 50 °C | +39 %, +35 % | −3 %, −4 % |
+
+CHEMCAD's stream table is met with k_ij = 0 for methane and with the engine's own k_ij for hydrogen with benzene (measured) and toluene (estimated): 104 of 110 component flows within 2 % (84 with zero for hydrogen too), the largest difference 7 % instead of 72 %. So in this design about a third more methane leaves with the liquid than measurements say. The example keeps CHEMCAD's values, because it exists to be compared; delete the rows of methane on the *Thermodynamics* page for the measured ones. The effect of 31.8 bar on the liquid, a few per cent, is not counted. The k_ij of methane with benzene is fitted to measurements; that with toluene, a quarter of the liquid, comes from ChemSep, and so does the Henry's constant used for it.
+
+| Compared with | DWSIM 10.3.0, its parameters from ChemSep | Engine |
+|---|---|---|
+| Methanol and water, NRTL, four points at 1 atm (DECHEMA) | T within 0.4 K, y within 0.004 | T within 0.5 K, y within 0.013 |
+| Benzene and toluene, Peng–Robinson, four points at 1 atm | T within 0.13 K, y within 0.004 | T within 0.2 K, y within 0.005 |
+
+DWSIM's parameters are used in the engine here; `test_val_plants.py` shows that the engine then gives what DWSIM printed. They are a little closer to these eight points than the engine's own, which come from many articles.
+
+**Open.** New results of CHEMCAD need a person with a licence; `validation/programs/README.md` says how to add a table. Without them only the HDA plant and published tables (cumene, dimethyl ether, a depropanizer, membranes) are compared.
 
 ### HDA plant template — sanity against Turton et al., ch. 1
 
@@ -484,7 +502,7 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Largest L/G | operating line touches the saturation curve | 0.1 % |
 ## Binary parameters fitted to measurements (T360 to T364; `engine/tests/test_vle_data.py`, `engine/scripts/build_vle_parameters.py --check`)
 
-1,642 pairs, fitted to vapour–liquid equilibria of the NIST ThermoML archive (2003 to 2019). Deviations are means over the points of an article: |P/P_exp − 1| of the bubble pressure at the measured T and x.
+1,670 pairs (with PC-SAFT and CPA 1,738), fitted to vapour–liquid equilibria of the NIST ThermoML archive (2003 to 2019). Deviations are means over the points of an article: |P/P_exp − 1| of the bubble pressure at the measured T and x.
 
 | Compared | Result (median; 90th percentile) | Before |
 |---|---|---|
@@ -497,11 +515,39 @@ At 298.15 K the one-stage extractor uses the same fitted 1-butanol–water NRTL 
 | Ethanol, toluene and water, 101.3 kPa (`ethanol-toluene-water-1atm`, T522) | T 0.8 K, y 0.024 on average; the pair water–toluene is an estimate | |
 | Fits repeated with the regression tool of the engine, 22 pairs | same k_ij within 0.004, same deviations | |
 
-Left out: acetonitrile, toluene and tetrahydrofuran at 50 °C (10.1016/j.jct.2012.01.020), where the engine gives pressures 14 % above the article; its pressures come from head-space gas analysis, not from a gauge, and there is no second article to decide. Not checked: temperatures outside the measurements; infinite dilution; the consistency of each article. A few articles of the archive contradict all others (some ternary sets by 20 % and more), and nothing removes a pair whose only article is wrong.
+Left out: acetonitrile, toluene and tetrahydrofuran at 50 °C (10.1016/j.jct.2012.01.020), where the engine gives pressures 14 % above the article; its pressures come from head-space gas analysis, not from a gauge, and there is no second article to decide. Not checked: temperatures outside the measurements; infinite dilution; the consistency of each article. A few articles of the archive contradict all others (some ternary sets by 20 % and more).
+
+### The same parameters against independent measurements (T608 to T616; `engine/tests/test_val_parameters.py`, `engine/scripts/check_activity.py`)
+
+Activity coefficients at infinite dilution of the archive, from articles that no fit used. |ln(γ/γ_exp)| per series; 0.41 is a factor of 1.5.
+
+| Method | Series | Median | 75 % | 90 % |
+|---|---|---|---|---|
+| NRTL | 49 | 0.20 | 0.35 | 0.67 |
+| Wilson | 47 | 0.22 | 0.37 | 0.74 |
+| UNIQUAC | 45 | 0.21 | 0.38 | 0.79 |
+| UNIFAC | 78 | 0.24 | 0.41 | 0.54 |
+| UNIFAC (Dortmund) | 80 | 0.11 | 0.25 | 0.41 |
+
+So at infinite dilution Dortmund UNIFAC is better than parameters fitted to equilibria at finite compositions. For bubble pressures the fitted parameters are better: 2.2 % against 4.0 % (above and below).
+
+The Wilson parameters of ethanol and water fitted in D743 pass this check better than ChemSep's: ln(γ/γ_exp) of dilute ethanol at 298 to 303 K falls from 0.53–0.85 to 0.17–0.46.
+
+**Pairs taken out (D790).** Five pairs rested on articles that miss these measurements by a factor of 3 to 20: o-, m- and p-xylene with N-methylformamide, 2-butanone with dimethyl sulfoxide, and isopropanol with N-methylpyrrolidone. The limit was drawn after the comparison had been seen; the five lie at 1.16 to 1.39 on its scale, all others below 0.51. The estimates that take their place agree with the measurements for the first four. For isopropanol and N-methylpyrrolidone the estimate is no better (−1.5 instead of −1.3 in ln γ), because it is made at the mean boiling point, 416 K.
+
+**Limits.** 26 articles of one group at about 95 kPa (182 pairs, 120 of them with no other article) miss Dortmund UNIFAC by 8 % (median) where other articles miss it by 3 %; they stay in use. Three tables that were published twice count as two articles. A temperature outside the range of a parameter gives no warning; the range is in its reference.
+
+**Measured ternary mixtures (T673).** No point of them took part in a fit.
+
+| Mixture | Result |
+|---|---|
+| Acetone, ethanol and isooctane, 1 atm | T within 1 K (NRTL 1.4 K, Wilson 2.7 K), y up to 0.04 off (Wilson 0.065); four methods err alike |
+| Benzene, cyclohexane and chlorobenzene, 1 atm | T up to 8 K too low with estimates, 3 K with cubic equations: there are no data for cyclohexane with chlorobenzene (T1345) |
+| Difluoromethane, pentafluoroethane and propane, 278 K | P within 3 %, y up to 0.06 off |
 
 ### NRTL with τ_ij = a_ij + b_ij/T (T366; `engine/tests/test_nrtl_temperature.py`, `engine/scripts/build_nrtl_temperature.py --check`)
 
-369 pairs. Heats are compared as the deviation divided by the largest measured heat of mixing of the pair.
+368 pairs. Heats are compared as the deviation divided by the largest measured heat of mixing of the pair.
 
 | Compared | a_ij + b_ij/T (median; 90th percentile) | b_ij/T |
 |---|---|---|
@@ -829,8 +875,13 @@ Limits: only the system limit and the stability factor of Summers et al. go beyo
 | PC-SAFT, the same (19) | 8.6 %; 26 % | k_ij = 0 |
 | Nitrogen in hexane, heptane and benzene at 25 °C, evaluation of Battino et al. (1984) | within 15 % | within 35 % |
 | 124 Henry's constants against Peng–Robinson with a k_ij fitted to other data | 4 %; 36 % | |
+| 11 states of PC-SAFT and CPA (liquids and gases, with and without hydrogen bonds) against feos 0.12.0, a second program, with the same parameters | volumes and fugacities the same to six digits or more | |
 
 Not checked: PC-SAFT with strongly polar pairs beyond the few articles above; Henry's constants outside their temperatures. The large differences in the last row (18 pairs above 25 %) are nearly all C3 and C4 hydrocarbons in alcohols, which Peng–Robinson with a constant k_ij does not describe.
+
+**Critical evaluations (T616, D791, D792).** The IUPAC Solubility Data Series evaluates the measurements of many laboratories. Its equations for hydrogen, nitrogen, methane, propane and the butanes in 13 pairs with solvents now stand in the table. Before, the points of propane and the butanes in methanol came from 374 to 513 K, near the critical point of methanol, and gave a constant wrong by a factor of 5 at 298 K; points above 0.85 Tc of the solvent are no longer used.
+
+Pairs from other sources that miss the evaluations by more than 10 %, x calculated/evaluated − 1: hydrogen in toluene at 258 K −20 % (data begin at 293 K), hydrogen in methanol at 253 K −14 %, nitrogen in decane +11 %, methane in methanol +15 and +25 %. Equations of state with their k_ij: Peng–Robinson with nitrogen in decane +35 %, hydrogen in hexane +26 %, propane in benzene +21 %, nitrogen in toluene +19 %, SRK about the same; PC-SAFT with methane in benzene +16 %; CPA with propane in methanol −38 %. All stand in the test with their size.
 
 ## Pure liquids and liquid mixtures against measurements (T371 to T376; `engine/tests/test_property_fits.py`, `test_mixture_rules.py`)
 
@@ -1135,7 +1186,14 @@ Six cases are in the Validation Center, the rest in the tests. Nothing was fitte
 | Boiling point of water with hexane, benzene and toluene, 1 atm | temperature where the vapour pressures of the pure components add up to 1 atm | within 0.2 K |
 | Flash at given H and S through three phases | the T–P and P–VF answers | H within 1e-2 J/mol; one temperature while three phases exist |
 | Drum with hexane and water, UNIFAC, 30 % vapour | three-phase boiling point, solved separately | 334.6 K, within 0.01 K; before 309.3 K |
-| T–P, P–VF, P–H and P–S answers of 26 mixtures from bubble to dew point | each other | agree; exception: mixtures of hydrogen, nitrogen and ammonia below 100 K (T1070) |
+| T–P, P–VF, P–H and P–S answers of 26 mixtures from bubble to dew point | each other | agree |
+| Nitrogen with ammonia and with ethane, 70 to 115 K, 10 to 100 bar (PR, SRK; T1070) | convex hull as above | same phases; Gibbs energy within 5e-6 RT |
+| 482 random states of nitrogen or methane with ammonia, ethane, hexane or water, 65 to 200 K, 1 to 200 bar (PR, SRK; T1070) | convex hull as above | none above the lowest Gibbs energy by more than 1e-6 RT |
+| Hydrogen, nitrogen and ammonia, 65 to 180 K, 10 and 100 bar (PR, SRK; T1070) | tangent plane over a grid of compositions for both models | no phase is missing; before, the nitrogen-rich liquid was, up to 0.45 RT above the equilibrium |
+| The same at 100 bar, 200 and 240 K, vapour fraction given (T1070) | the T–P answer | temperature within 1e-3 K; before up to 95 K off, with phases that did not add up to the mixture |
+| About 3,000 random states of hexane, water and methane with NRTL, 125 to 170 K, 0.2 to 10 bar (T1070) | whether the search for the phases settles | all but 1; before about 1 in 100 did not, and one liquid was returned |
+
+**One vapour fraction, many temperatures.** Hydrogen, nitrogen and ammonia at 1 bar have all ammonia in the liquid and all the rest in the gas from about 85 to 130 K. The vapour fraction stays the same to six digits, so a flash at that fraction may return any of these temperatures. Both answers of the earlier scan are right there; give the temperature instead. Ammonia is solid at these temperatures, which the flowsheet reports (D763).
 
 **Not covered.** The cubic equations give mutual solubilities of water and hydrocarbon that are far too low in the water phase; the number of phases and the boiling point do not depend on that. Columns still calculate one liquid per stage (T1290).
 
@@ -1161,10 +1219,27 @@ Time for a cold start, one core, recycle streams against all streams as unknowns
 | Salt works: evaporator, crystalliser, filter, recycle; NaCl, and NaCl with KCl | balance of each component, repeated passes | 1e-7; 1e-6 |
 | All mother liquor back | all salt of the feed leaves as cake | within 1e-7 |
 | Mixed brine cooled from 95 to 25 °C | only KCl settles, as in the hot leaching of potash | yes |
-| Heat of solution at infinite dilution, 25 °C | CRC Handbook: NaCl 3.88, KCl 17.22 kJ/mol | 3.74 and 18.31 kJ/mol; the KCl value is 6 % high, because it comes from the slope of the solubility product |
+| Heat of solution at infinite dilution, 25 °C | CRC Handbook: NaCl 3.88, KCl 17.22 kJ/mol | 3.88 and 16.9 kJ/mol, from the enthalpies of formation since T359 (3.74 and 18.3 from the slope of the solubility constants before) |
 | Heat of a stage with and without crystals, 280 to 360 K | `calc/electrolyte_flash.py`, another path with the same activity model | within 3 % |
 
 Not checked: measured heats of whole evaporators. The heat capacity of nearly saturated hot solutions lies slightly beyond the range of Laliberté's fit.
+
+## pH, reactions and precipitation in flowsheets (T359; suites T654, T658, T666; `engine/tests/test_ph_flowsheets.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| Buffer of 0.025 mol/kg NaHCO₃ and Na₂CO₃, made of bicarbonate and caustic soda in a mixer, 0 to 50 °C | OIML R 54 (1981); NIST SRM 191d | pH within 0.025 |
+| pH of water at 25 and 60 °C | IAPWS R11-07 | within 0.02 |
+| Duty of dilute neutralisations at 25 °C: HCl, NaHCO₃ and CO₂ with NaOH | CODATA enthalpies of formation of the species that appear and vanish | within 2.5 % (ion product of water: −56.4 against −55.8 kJ/mol) |
+| 1 mol/kg HCl with 1 mol/kg NaOH, adiabatic | 55.8 kJ and the heat capacity of the salt water | 7.0 K, within 3 % |
+| Heats of solution of nine salts | enthalpies of formation against the slope of the solubility constant, two kinds of measurement | within 1 to 2.5 kJ/mol; Na₂SO₄·10H₂O 79.0 against 73.5 |
+| Na₂SO₄·10H₂O loses its water | 32.374 °C, Magin et al., J. Res. NBS 86 (1981) 181 | 33.1 °C |
+| Mother liquor of Na₂SO₄, K₂SO₄, MgSO₄ and KNO₃, 10 to 80 °C, ten points | handbook solubilities as listed in Wikipedia, "Solubility table"; nothing was fitted to them for these salts | within 5 % |
+| Gypsum from acid and lime, Mg(OH)₂, CaCO₃, CO₂ in caustic soda, Na₂SO₄ with NaCl; 25 and 50 °C | PHREEQC 3 with an earlier edition of the same Pitzer data: another program, not another measurement | pH within 0.1, crystals within 1 %, main ions within 2 % |
+| 80 random mixers, coolers and duties of eight chemical systems; loop with neutralisation | balance of mass, ions, charge and heat | 1e-9; loop 1e-8 |
+| The same loop with recycle streams and with all streams as unknowns | repeated passes | 1e-6 |
+
+Known limits: carbon dioxide and ammonia stay in the solution, a warning gives the pressure that they need; double salts are named and not calculated; KNO₃ has no crystals above 70 °C; the heats of crystallisation of natron, MgCl₂·6H₂O, Ca(NO₃)₂·4H₂O and MgSO₄ with one or six waters come from the slope of the solubility and are marked as estimates. A pH target is solved by the sequential solver and with the recycle streams as unknowns; with all streams as unknowns it does not converge. No measured plant was compared.
 
 ## Membranes and adsorption (T450 to T455)
 

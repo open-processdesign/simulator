@@ -2430,10 +2430,26 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - not checked: hydrogen with LKP away from 303 K; WILSON for ethanol and water above 1 atm.
 - next / blockers: T1280, T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.
 
+## 2026-12-25 · T608 to T616, T673, T537 · Claude
+- done: 114 of 118 planned cases of interaction parameters, Henry's constants and multicomponent equilibria linked, the other four have a reason; CHEMCAD, DWSIM and the engine against measurements (`docs/VALIDATION.md`).
+- found and corrected: five pairs fitted to articles that other laboratories contradict (D790); Henry's constants of propane and the butanes in methanol, a factor of 5 (D791); 13 pairs from IUPAC evaluations (D792); hydrogen in the HDA comparison with CHEMCAD, 72 % off, now at most 7 % (D793).
+- found: CHEMCAD's table of the HDA plant has a third more dissolved methane than measurements say.
+- results that change: flowsheets with the five pairs, gases in the solvents of D791 and D792, the example `hda-chemcad-validation`.
+- open: T1345; new CHEMCAD results need a person with a licence.
+- next / blockers: none.
+
 ## 2026-12-25 · T1280 · Claude (Duet)
 - done: the flowsheet warns when a component would freeze in a stream; dry ice agrees with four measured frost points within 2 K.
 - open: T1301 (solid outlet).
 - next / blockers: T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.
+
+## 2026-12-25 · T359, T666, T654, T658, T1070 · Claude
+- done: PITZER flowsheets take 38 salts, acids, bases and crystals with water; pH, ionic strength and species of every stream; neutralisation, precipitation and recycles with heat (D780, D781). Example `glauber-salt-neutralisation`, tried with the engine in a browser. All 32 planned cases of the three suites are linked.
+- done: cold mixtures with nitrogen get their second liquid; a flash at a given vapour fraction at high pressure no longer returns phases that do not add up (D782).
+- checked against: OIML and NIST buffers, IAPWS, CODATA, handbook solubilities, PHREEQC 3.
+- results that change: heats of the salt works (KCl 6 %), cold streams with nitrogen below about 130 K.
+- not checked: a measured plant. Open: T1340 (gases that leave), T1341 (double salts), T1342 (pH target with all streams as unknowns).
+- next / blockers: none.
 
 ## 2026-12-25 · T355, T662 · Claude (Duet)
 - done: *Hydrate of a gas mixture* on the Analysis page; 8 of 10 planned cases linked.

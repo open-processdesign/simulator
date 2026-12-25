@@ -15,16 +15,18 @@ def two_liquids(state: Any) -> bool:
 
 
 def as_gas(state: Any) -> Any:
-    if not two_liquids(state):
+    liquids = list(getattr(state, "liquids", None) or ())
+    if getattr(state, "gas", None) is not None or len(liquids) < 2:
         return state
     from thermo import EquilibriumState
 
-    first, second = state.liquids
-    dense = [phase for phase in (first, second) if state.T > sum(x * T for x, T in zip(phase.zs, state.constants.Tcs))]
+    dense = [k for k, phase in enumerate(liquids) if state.T > sum(x * T for x, T in zip(phase.zs, state.constants.Tcs))]
     if len(dense) != 1:
         return state
-    gas, liquid = dense[0], second if dense[0] is first else first
-    betas = dict(zip((id(first), id(second)), state.betas))
-    return EquilibriumState(state.T, state.P, state.zs, gas=gas, liquids=[liquid], solids=[], betas=[betas[id(gas)], betas[id(liquid)]],
-                            flash_specs=state.flash_specs, flash_convergence=state.flash_convergence, constants=state.constants,
-                            correlations=state.correlations, settings=state.settings, flasher=state.flasher)
+    order = dense + [k for k in range(len(liquids)) if k not in dense]
+    out = EquilibriumState(state.T, state.P, state.zs, gas=liquids[order[0]], liquids=[liquids[k] for k in order[1:]], solids=[],
+                           betas=[state.betas[k] for k in order], flash_specs=state.flash_specs, flash_convergence=state.flash_convergence,
+                           constants=state.constants, correlations=state.correlations, settings=state.settings, flasher=state.flasher)
+    if len(liquids) > 2:
+        out.liquid0 = out.liquid_bulk  # both together, as in `phase_split`
+    return out

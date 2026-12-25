@@ -259,6 +259,9 @@ class StreamResult(StreamState):
     molar_heat_capacity: Quantity | None = None
     viscosity: Quantity | None = None
     mass_fractions: dict[str, Fraction] | None = None
+    ph: Quantity | None = None  # of the liquid of a salt solution, with the molality of its ions and molecules (T359)
+    ionic_strength: Quantity | None = None
+    species: dict[str, Quantity] | None = None
 
 
 class Stream(_Strict):

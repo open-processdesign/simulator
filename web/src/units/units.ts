@@ -11,7 +11,7 @@ export type Kind =
   | "temperature" | "temperature_difference" | "pressure" | "pressure_difference"
   | "molar_flow" | "power" | "ua" | "fraction" | "ppm" | "number" | "volume" | "time" | "molar_energy"
   | "length" | "diameter" | "roughness" | "area" | "orifice_area" | "htc" | "fouling" | "velocity" | "conductivity" | "valve_flow_coefficient"
-  | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "density" | "molar_heat_capacity" | "specific_heat" | "viscosity" | "amount" | "energy" | "percent"
+  | "mass" | "mass_flow" | "volumetric_flow" | "molar_mass" | "molality" | "density" | "molar_heat_capacity" | "specific_heat" | "viscosity" | "amount" | "energy" | "percent"
   | "money" | "energy_price" | "emission" | "molar_volume" | "permeance" | "loading" | "rate_constant"
   | "particle_size" | "growth_rate" | "settling_velocity" | "cake_resistance" | "medium_resistance" | "mass_flux" | "nuclei_rate" | "molar_density" | "surface_tension" | "heat_flux" | "specific_energy"
   | "rate_factor" | "diffusivity" | "reaction_rate" | "henry_volume" | "specific_area" | "membrane_flux" | "water_permeability" | "affinity" | "volume_energy" | "heat_capacity";
@@ -61,6 +61,7 @@ const TABLE: Record<Kind, Record<UnitSet, Conversion>> = {
   molar_density: { SI: id("mol/m³", 1), METRIC: scale("kmol/m³", 1e-3, 4), ENGLISH: scale("lbmol/ft³", 1 / (LBMOL * FT3), 4) },
   surface_tension: { SI: id("N/m", 5), METRIC: scale("mN/m", 1e3, 2), ENGLISH: scale("dyn/cm", 1e3, 2) },
   molar_mass: { SI: id("kg/mol", 5), METRIC: scale("g/mol", 1e3, 3), ENGLISH: scale("lb/lbmol", 1e3, 3) },
+  molality: { SI: id("mol/kg", 5), METRIC: id("mol/kg", 5), ENGLISH: id("mol/kg", 5) },
   density: { SI: id("kg/m³", 3), METRIC: id("kg/m³", 3), ENGLISH: scale("lb/ft³", 1 / (LB * FT3), 4) },
   molar_heat_capacity: { SI: id("J/(mol·K)", 2), METRIC: id("J/(mol·K)", 2), ENGLISH: scale("Btu/(lbmol·°F)", 0.429922614 / 1.8, 3) },
   specific_heat: { SI: id("J/(kg·K)", 1), METRIC: scale("kJ/(kg·K)", 1e-3, 4), ENGLISH: scale("Btu/(lb·°F)", 1 / 4186.8, 4) },
@@ -228,6 +229,8 @@ const KIND_BY_NAME: Record<string, Kind> = {
   mass_flow: "mass_flow",
   volumetric_flow: "volumetric_flow",
   molar_mass: "molar_mass",
+  ph: "number",
+  molality: "molality",
   density: "density",
   specific_heat: "specific_heat",
   air_temperature: "temperature",

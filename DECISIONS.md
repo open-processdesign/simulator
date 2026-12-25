@@ -1324,6 +1324,22 @@ For the equations of state that `thermo` does not know, its answer at given T an
 
 ChemSep's set comes from one pressure and has the wrong slope with temperature. A fit of all four constants to 50 measured points from 13 to 101 kPa replaces it. A file with own values for the pair keeps the table against which they were entered.
 
+## D790 — Five pairs whose only measurements are contradicted (Claude; T608, T610 to T612)
+
+Activity coefficients at infinite dilution from other laboratories differ by a factor of 3 to 20 from what the fitted parameters of five pairs give (list `CONTRADICTED` in `engine/scripts/thermoml.py`, comparison `check_activity.py`). The articles behind them are left out, and the pairs go back to estimates. A pair counts as contradicted if every method misses by more than a factor of 2 after an allowance of 25 kJ/mol for the distance in temperature. That rule was written after the comparison; the gap between the five (1.16 to 1.39) and all others (below 0.51) is why it was not made finer. All other parameters are unchanged.
+
+## D791 — No Henry's constant from data near the critical point of the solvent (Claude; T616)
+
+Points above 0.85 Tc of the solvent are left out. There the solvent expands, ln H turns, and an extrapolation to room temperature was wrong by a factor of 5 for propane and butane in methanol.
+
+## D792 — IUPAC evaluations replace single articles in the Henry table (Claude; T616)
+
+For 13 pairs the Solubility Data Series gives an equation or value from all measurements known then. It takes the place of the points of the archive. Only the numbers of the equations are taken, with the volume as reference; pages were checked by eye because the scans read badly.
+
+## D793 — The HDA example no longer sets the k_ij of hydrogen to zero (Claude; T537)
+
+The file had zero for every pair "because that reproduces the stream table". For hydrogen it does not: its amount in the light ends was up to 72 % off. With the engine's k_ij for benzene (fitted to measurements) and toluene (E-PPR78) it is within 7 %, and two known gaps of the Validation Center are gone. The k_ij of methane stays zero, although measurements contradict it, because CHEMCAD's table is met only so. Files that users saved keep their own values.
+
 ## D761 — The reflux of the shortcut column is liquid (Claude, Duet; T1292)
 
 With `condenser_temperature` the reflux had the state of the distillate; with a vapour distillate the duties were close to zero. The reflux is now the liquid of the drum, or the liquid in equilibrium with the distillate at its dew point. The benzene column of the HDA plant, whose distillate carries some gas, changes by 0.15 %.
@@ -1331,6 +1347,18 @@ With `condenser_temperature` the reflux had the state of the distillate; with a 
 ## D762 — The end of a full vessel is located (Claude, Duet; T1271)
 
 The share filled is an event of the integrator like the other limits; the run ends at the moment the vessel is full, whatever the accuracy.
+
+## D780 — Salts, acids and bases are components; the ions follow (Claude; T359)
+
+PITZER flowsheets take water with the salts, acids and bases of a list, and a stream keeps them as its components. The solution, its pH and all species are calculated from them. One solution can be written with several sets of components (HCl and NaOH, or NaCl and water), so every solution is written in one way: the set of flows that costs least, where free acids and bases cost most and salts least. Neutralisation and precipitation then show in the flows, streams can be added and compared, and both solvers can use them as unknowns. A crystal that could form but is not in the list stops the calculation with its name; leaving it out silently would give a supersaturated solution. Balances of a unit show what a reaction made beside what is missing.
+
+## D781 — Heats of crystals come from tables of enthalpies of formation (Claude; T359)
+
+Before, the heat of solution came from the slope of the solubility constant, which was 6 % off for KCl. It now comes from the enthalpies of formation of crystal and ions (CRC Handbook; hydrates from U.S. Geological Survey Bulletin 2131). Where the tables have no value the slope is still used and the result says that it is an estimate. The solubility constants follow their own data over temperature; both agree within 1 to 2.5 kJ/mol for the salts that have both.
+
+## D782 — A second liquid in cold mixtures (Claude; T1070)
+
+Nitrogen and similar gases can form a liquid of their own only near or below their critical temperature. The search for two liquids tried its pairs at 280 K and above and never saw them, so cold mixtures with ammonia or ethane lacked a phase. Such pairs are now tried at 0.6 and 0.85 of the lower critical temperature, and count only below 1.05 of it: warm natural gas keeps the fast flash. A phase with one volume root counts as gas only if it can also be compressed; cold liquid at 100 bar has a P V/RT like a gas. This replaces the critical volume of D496 as the criterion: it also holds for liquids of large molecules, and dense hydrogen stays a gas. A flash at a given vapour fraction whose phases do not add up to the mixture is rejected and solved again with flashes at given temperature. The vapour fraction can be the same over 50 K where one component is all liquid and the rest all gas; the flash may then return any of these temperatures.
 
 ## D763 — Every stream is asked whether it freezes (Claude, Duet; T1280)
 

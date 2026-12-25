@@ -1294,6 +1294,12 @@ The fit of Ogboja and Kuye (1990) is up to 36 % off the chart it describes betwe
 - **Start from heat.** Columns given by the heat of the reboiler or the boil-up now have one more start: the distillate is moved until the heat fits.
 - **Tanks.** With several reactions the search goes over the temperature instead of the extent, because the mole balances have one unknown per reaction but the energy balance has one in all. The coldest and hottest possible temperatures come from a linear programme over the extents.
 
+## D498 — Loops start where the user gives values, and columns in a loop from their last pass (Claude; T1033)
+
+- **Tear streams.** If the user gave a full state for inner streams of a loop, these streams are the tears, when they open the loop and are not more than the program would need itself. Before, the values were ignored if the program cut the loop elsewhere, and a column downstream could start without a feed.
+- **Columns.** From the second pass on, a stage column starts from its profile of the pass before. If Newton's method fails from there, the feeds go from the old to the new ones in steps, so that the column does not jump to another steady state. If that fails too, the usual starts follow.
+- **Last start of a column.** It is solved for an easy specification and then follows the curve of the wanted one by arc length (`column_states.follow`). This replaces the search by distillate rate of D497: near a sharp front the rate of a product says nothing about where the front is.
+
 ## D740 — Heat capacity of hot gases (Claude, Duet; T621, T1320)
 
 The first choice of `thermo` for about 100 common gases is a polynomial from the reference equation of state. It ends between 300 and 825 K for most of them, and `thermo` goes on along its last slope. At 1000 K ethylene was 17 % too high, butadiene 27 %, acetylene 45 %, methane 3 %, benzene 4 %; heats of cracking, reforming and combustion and equilibrium constants followed. Above its last temperature the polynomial is now joined to TRC's or Shomate's equation, whichever is closer there, and for dimethyl ether to NASA's coefficients. Below the join nothing changes, and the enthalpy has no step.

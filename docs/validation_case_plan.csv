@@ -1728,7 +1728,7 @@
 "VAL-DS-0227","T719","T395","distillation","Distinct supported mode or condition","new","engine/tests/test_val_columns.py::test_stability_agrees_with_the_measured_tie_line[0.05-True]","runs on every pull request"
 "VAL-DS-0228","T719","T395","distillation","Boundary/invalid condition where supported","new","engine/tests/test_val_columns.py::test_stability_agrees_with_the_measured_tie_line[0.6-False]","runs on every pull request"
 "VAL-DS-0229","T719","T395","distillation","Verify output and independent reference coverage","new","engine/tests/test_val_columns.py::test_a_second_liquid_on_the_stages_is_reported","runs on every pull request"
-"VAL-DS-0230","T719","T395","distillation","Inspect missing modes and document blocker","no fixture","","not run: stages with two liquids are not calculated, T1290"
+"VAL-DS-0230","T719","T395","distillation","Inspect missing modes and document blocker","new","validation/ethanol-dehydration-cyclohexane.case.json","runs on every pull request"
 "VAL-DS-0231","T720","T396","distillation","Independent nominal column or separation result","new","engine/tests/test_val_batch.py::test_fenske_at_other_volatilities[1.3-10]","runs on every pull request"
 "VAL-DS-0232","T720","T396","distillation","Second operating or feed condition","new","engine/tests/test_val_batch.py::test_quasi_steady_batch_at_other_ratios[4.0-1.8-6]","runs on every pull request"
 "VAL-DS-0233","T720","T396","distillation","Recovery/purity or split variation","new","engine/tests/test_val_batch.py::test_fenske_at_other_volatilities[1.8-6]","runs on every pull request"

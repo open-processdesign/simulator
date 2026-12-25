@@ -5,8 +5,8 @@
   "title": {"en": "Decanter of an ethanol dehydration plant with cyclohexane, 45 °C", "tr": "Sikloheksanla etanol kurutma tesisinin dekantörü, 45 °C"},
   "source": {"kind": "simulator", "text": "ProSimPlus application example, heterogeneous azeotropic distillation, modified (Dortmund) UNIFAC", "url": "https://www.prosim.net/wp-content/uploads/2019/12/PSPS_EX_EN-Heterogeneous-Azeotropic-Distillation.pdf"},
   "note": {
-    "en": "The feed is the overhead of the azeotropic column from the balance of the published streams; the water-rich phase is compared with the sum of the two streams that leave the second column. The azeotropic column itself is not compared: this program calculates one liquid on every stage.",
-    "tr": "Besleme, yayımlanan akımların denkliğinden bulunan azeotrop kolonu üst ürünüdür; suca zengin faz, ikinci kolondan çıkan iki akımın toplamıyla karşılaştırılır. Azeotrop kolonunun kendisi karşılaştırılmadı: bu program her kademede tek sıvı hesaplar."
+    "en": "The feed is the overhead of the azeotropic column from the balance of the published streams; the water-rich phase is compared with the sum of the two streams that leave the second column. The whole plant is a case of its own.",
+    "tr": "Besleme, yayımlanan akımların denkliğinden bulunan azeotrop kolonu üst ürünüdür; suca zengin faz, ikinci kolondan çıkan iki akımın toplamıyla karşılaştırılır. Tesisin tamamı ayrı bir karşılaştırmadır."
   },
   "kind": "flowsheet",
   "checks": [

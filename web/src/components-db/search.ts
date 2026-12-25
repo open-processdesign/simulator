@@ -1,16 +1,24 @@
 import data from "@/data/components.json";
+import salts from "@/data/salts.json";
 
-/** One entry of the component index (built by engine/scripts/build_component_index.py). */
+/** One entry of the component index (built by engine/scripts/build_component_index.py), or of the salts (build_salt_components.py). */
 export interface ComponentEntry {
   cas: string;
   name: string;
   formula: string;
   mw: number; // g/mol
-  tb: number; // K, normal boiling point
+  tb?: number; // K, normal boiling point; salts have none
   synonyms: string[];
 }
 
-export const COMPONENTS: ComponentEntry[] = (data as { components: ComponentEntry[] }).components;
+const SALTS: ComponentEntry[] = salts.components;
+export const COMPONENTS: ComponentEntry[] = [...(data as { components: ComponentEntry[] }).components, ...SALTS];
+
+/** Salts, strong bases and sulfuric acid: only the method for salt solutions (PITZER) takes them. */
+export const SALT_CAS: ReadonlySet<string> = new Set(SALTS.map((c) => c.cas));
+/** Everything that this method takes, with water and dissolved gases. */
+export const SALT_SOLUTION: ReadonlySet<string> = new Set(salts.method);
+
 export const COMPONENT_SOURCE: string = (data as { source: string }).source;
 
 const fold = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

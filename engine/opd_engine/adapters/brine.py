@@ -1,15 +1,17 @@
-"""Flowsheets of salt solutions with crystals: mixing, evaporation, cooling, filtration and recycles (T187B, T519).
+"""Flowsheets of salts, acids and bases in water: mixing, neutralisation, precipitation, evaporation, cooling, filtration and recycles (T187B, T519, T359).
 
-Every stream holds water, dissolved salt and crystals in equilibrium at its temperature (`adapters/pitzer.py`, PHREEQC's data).
-Salts are counted as formula units. The salts below share an ion and settle without water of crystallisation, so the crystals of
-every salt are known from the balances. Evaporation is an input, not a prediction of the boiling rate; the vapour is pure water.
+Every stream holds water, dissolved components and crystals in equilibrium at its temperature, with pH and all species (`adapters/pitzer.py`, PHREEQC's
+data). Components, their crystals and the reactions between them: `adapters/salt_components.py`. A salt that can settle must be in the list of components;
+otherwise the engine names it. Evaporation is an input, not a prediction of the boiling rate; the vapour is pure water and dissolved gases stay in the
+liquid.
 
-Enthalpy (J), zero for liquid water and dissolved ions at infinite dilution at 298.15 K, so that it can be added and split like mass:
+Enthalpy (J), zero for liquid water and the dissolved ions of `pitzer` at infinite dilution at 298.15 K. Reactions between them need no term of their own, and
+the enthalpy of a stream can be added and split like its mass:
 
-- solution: excess enthalpy at 298.15 K from Pitzer's model, −R T² ∂(G/RT)/∂T, then the heat capacity of Laliberté
-  (J. Chem. Eng. Data 54 (2009) 1725) from 298.15 K to T at constant composition;
-- crystals: minus the heat of solution at infinite dilution at 298.15 K, from the solubility product, then their heat capacity
-  (CRC Handbook of Chemistry and Physics, 298.15 K);
+- solution: enthalpy at 298.15 K from Pitzer's model and the constants of the reactions, −R T² ∂(G/RT)/∂T, then the heat capacity of Laliberté
+  (J. Chem. Eng. Data 54 (2009) 1725) from 298.15 K to T at constant composition; salts without his coefficients count with the heat
+  capacity of their crystals, dissolved gases with that of water;
+- crystals: minus the heat of solution at infinite dilution at 298.15 K, then their heat capacity;
 - vapour: liquid water at T and the heat of vaporisation (IAPWS-95).
 """
 from __future__ import annotations
@@ -21,19 +23,20 @@ from typing import Any
 from scipy.optimize import brentq
 
 from ..adapter import Issue, Severity, Target
-from ..data.electrolytes import LALIBERTE
-from ..electrolytes import SUBSTANCES
+from ..data.electrolytes import LALIBERTE, SOLIDS
 from .balance import balance_issues
-from .pitzer import MW_WATER, Solution, equilibrate
+from .pitzer import MW_WATER, Solution, charge, equilibrate, vapour_pressure
 from .recycle import Accelerator, Edge, solve_plan
+from .salt_components import COMPONENTS, GASES, WATER, Incomplete, Reactions, crystal_enthalpy, masters, missing_component
 
 R = 8.314462618
 T0 = 298.15
 LOW, HIGH = 273.15, 373.15
-WATER = "7732-18-5"
-# CAS number: formula, crystals, kg/mol, heat capacity of the crystals in J/(mol K)
-SALTS = {"7647-14-5": ("NaCl", "Halite", 0.058443, 50.5), "7447-40-7": ("KCl", "Sylvite", 0.074551, 51.3)}
 _TOLERANCE, _PASSES = 1e-10, 500
+# Laliberté's heat capacities leave the range of measurements near 0 or 100 °C for these pairs.
+_NO_CP = {("Ca+2", "SO4-2"), ("NH4+", "Cl-"), ("NH4+", "NO3-")}
+_LIQUID = {*GASES, "HCl", "HNO3", "H2SO4", "NaOH", "KOH"}  # stay dissolved within the range of the model
+_SALT_CP = 1000.0  # J/(kg K), for pairs of ions without a component of their own; the salts of the table have 500 to 1500
 
 SPECS = {"feed": ((), ()), "product": ((), ()), "mixer": ((), ("pressure",)), "splitter": ((), ()), "heater": ((), ("temperature", "duty")),
          "filter": (("solids_recovery", "cake_liquid_fraction"), ()), "crystallizer": (("temperature",), ()),
@@ -61,39 +64,39 @@ class BrineError(ValueError):
 
 
 class Salts:
-    """Properties of the salt solutions of one flowsheet, with the calls that the solvers use for a fluid (`ids`, `flash`)."""
+    """Properties of the solutions of one flowsheet, with the calls that the solvers use for a fluid (`ids`, `flash`)."""
 
     def __init__(self, fs: Any) -> None:
         self.ids = [c.id for c in fs.components]
+        self.names = {c.id: c.name for c in fs.components}
         cas = [c.cas for c in fs.components]
-        if cas.count(WATER) != 1 or len(cas) < 2 or len(set(cas)) < len(cas) or set(cas) - SALTS.keys() - {WATER}:
-            raise BrineError("brine_components", "Select water with sodium chloride, potassium chloride or both")
+        unknown = [c.name for c in fs.components if c.cas not in COMPONENTS]
+        if unknown or cas.count(WATER) != 1 or len(cas) < 2 or len(set(cas)) < len(cas):
+            raise BrineError("brine_components", "Select water and salts, acids or bases of the method", components=", ".join(unknown) or "–")
         self.water = cas.index(WATER)
-        self.salts = [(k, *SALTS[c]) for k, c in enumerate(cas) if c != WATER]
-        self.mw = [MW_WATER if c == WATER else SALTS[c][2] for c in cas]
+        self.parts = [COMPONENTS[c] for c in cas]
+        self.salts = [k for k in range(len(cas)) if k != self.water]
+        self.crystalline = [k for k, p in enumerate(self.parts) if p.crystals]
+        self.mw = [p.mw for p in self.parts]
+        self.reactions = Reactions(self.parts)
         self.in_loop = False
-        self.solid0 = {k: self._solid_enthalpy(crystal) for k, _, crystal, _, _ in self.salts}
+        self.solid0 = {k: crystal_enthalpy(cas[k]) for k in self.crystalline}
+        self.holder = {name: k for k in self.crystalline for name in self.parts[k].crystals}
         self._excess: dict[tuple[float, ...], float] = {}
-
-    @staticmethod
-    def _solid_enthalpy(crystal: str) -> float:
-        from ..calc.electrolyte_flash import _solid_ln_k
-
-        d = 0.05
-        return -R * T0 * T0 * (_solid_ln_k(crystal, T0 + d) - _solid_ln_k(crystal, T0 - d)) / (2 * d)
 
     def solution(self, flows: list[float], T: float, precipitate: bool = True) -> Solution:
         ions: dict[str, float] = {}
-        for k, formula, *_ in self.salts:
-            for ion, count in SUBSTANCES[formula].items():
-                ions[ion] = ions.get(ion, 0.0) + count * flows[k]
+        for k in self.salts:
+            for ion, count in self.parts[k].ions.items():
+                if flows[k] > 0:
+                    ions[ion] = ions.get(ion, 0.0) + count * flows[k]
         return equilibrate(ions, flows[self.water] * MW_WATER, T, precipitate=precipitate)
 
     def excess(self, zs: list[float]) -> float:
         """J per mol of solution at 298.15 K."""
         from ..calc.electrolyte_flash import gibbs
 
-        if not any(zs[k] > 0 for k, *_ in self.salts):
+        if not any(zs[k] > 0 for k in self.salts):
             return 0.0
         key = tuple(zs)
         if key not in self._excess:
@@ -107,18 +110,37 @@ class Salts:
         """J per mol of solution from 298.15 K to T (Simpson's rule)."""
         from thermo.electrochem import Laliberte_heat_capacity_mix
 
-        mass = [z * m for z, m in zip(zs, self.mw)]
-        held = [(mass[k] / sum(mass), LALIBERTE[("Na+" if formula == "NaCl" else "K+", "Cl-")][2]) for k, formula, *_ in self.salts if zs[k] > 0]
-        columns = [list(c) for c in zip(*(row for _, row in held))] or [[]] * 6
-        cp = [Laliberte_heat_capacity_mix(T0 + (T - T0) * k / 4, [w for w, _ in held], *columns) for k in range(5)]
-        return sum(mass) * (T - T0) / 12 * (cp[0] + 4 * cp[1] + 2 * cp[2] + 4 * cp[3] + cp[4])
+        solvent = zs[self.water] * self.mw[self.water]
+        ions: dict[str, float] = {}
+        for k in self.salts:
+            solvent += zs[k] * (self.mw[k] if self.parts[k].formula in GASES else self.parts[k].ions.get("H2O", 0.0) * self.mw[self.water])
+            if self.parts[k].formula not in GASES and zs[k] > 0:
+                for ion, n in self.parts[k].ions.items():
+                    if ion != "H2O":
+                        ions[ion] = ions.get(ion, 0.0) + n * zs[k]
+        fitted, extra = [], 0.0  # mass and coefficients; J/K of the others
+        plus = {i: n * charge(i) for i, n in ions.items() if charge(i) > 0}
+        minus = {i: -n * charge(i) for i, n in ions.items() if charge(i) < 0}
+        whole = sum(minus.values())
+        for c, a in ((c, a) for c in plus for a in minus):
+            equivalents = plus[c] * minus[a] / whole  # every pair of ions by its shares of the charge
+            mass = equivalents * (_ion_mass(c) / charge(c) - _ion_mass(a) / charge(a))
+            row = LALIBERTE.get((c, a))
+            if row and row[2] and (c, a) not in _NO_CP:
+                fitted.append((mass, row[2]))
+            else:
+                extra += _pair_cp(c, a, equivalents, mass)
+        mass = solvent + sum(m for m, _ in fitted)
+        columns = [list(c) for c in zip(*(row for _, row in fitted))] or [[]] * 6
+        cp = [Laliberte_heat_capacity_mix(T0 + (T - T0) * k / 4, [m / mass for m, _ in fitted], *columns) for k in range(5)]
+        return (T - T0) * (mass * (cp[0] + 4 * cp[1] + 2 * cp[2] + 4 * cp[3] + cp[4]) / 12 + extra)
 
     def enthalpy(self, zs: list[float], T: float) -> float:
         return self.excess(zs) + self.warming(zs, T)
 
     def crystals(self, held: dict[int, float], T: float) -> float:
         """W of crystal flows (mol/s, by component)."""
-        return sum(held.get(k, 0.0) * (self.solid0[k] + cp * (T - T0)) for k, _, _, _, cp in self.salts)
+        return sum(held.get(k, 0.0) * (self.solid0[k] + self.parts[k].cp * (T - T0)) for k in self.crystalline)
 
     def flash(self, zs: list[float], T: float | None = None, P: float = 101325.0, H: float | None = None) -> Any:
         """The solution alone, as it is, at T or at an enthalpy."""
@@ -137,28 +159,51 @@ class Salts:
             raise BrineError("brine_range", f"The solution leaves 273.15 to 373.15 K: {T:.2f} K", temperature=round(T - 273.15, 1))
         if not (flows[self.water] > 0 and min(flows) >= 0):
             raise BrineError("brine_dry", "The stream holds no water")
-        liquid, held, found = list(flows), {}, None
-        if any(flows[k] > 0 for k, *_ in self.salts):
+        held, found = {}, None
+        if any(flows[k] > 0 for k in self.salts):
             found = self.solution(flows, T)
-            known = {crystal: k for k, _, crystal, _, _ in self.salts}
-            if found.solids.keys() - known.keys():
-                raise ValueError("Unexpected crystalline phase")
-            held = {known[name]: n for name, n in found.solids.items() if n > 0}
+            for name, n in found.solids.items():
+                if n > 0:
+                    if name not in self.holder:
+                        self._name_crystals(name)
+                    held[self.holder[name]] = held.get(self.holder[name], 0.0) + n
+        try:
+            liquid = self.reactions.settle([n - held.get(k, 0.0) for k, n in enumerate(flows)])
+        except Incomplete:
+            left = masters(self._ions(flows))
             for k, n in held.items():
-                liquid[k] = max(liquid[k] - n, 0.0)
+                for ion, m in masters(self.parts[k].ions).items():
+                    left[ion] = left.get(ion, 0.0) - n * m
+            part = missing_component(self.parts, left)
+            raise BrineError("brine_incomplete", "The list of components cannot hold what is left in the solution",
+                             component=f"{part.name} ({part.formula})" if part else "–") from None
         return self.laden(liquid, held, T, P), found
+
+    def _ions(self, flows: list[float]) -> dict[str, float]:
+        out: dict[str, float] = {}
+        for part, n in zip(self.parts, flows):
+            for ion, m in part.ions.items():
+                out[ion] = out.get(ion, 0.0) + n * m
+        return out
+
+    @staticmethod
+    def _name_crystals(name: str) -> None:
+        part = next((p for p in COMPONENTS.values() if name in p.crystals), None)
+        if part:
+            raise BrineError("brine_missing_crystal", f"{part.name} settles and is not in the list of components", component=f"{part.name} ({part.formula})")
+        raise BrineError("brine_double_salt", f"{name} settles; it is not among the components", component=f"{name} ({SOLIDS[name][0]})")
 
     def laden(self, liquid: list[float], held: dict[int, float], T: float, P: float) -> Any:
         F = sum(liquid)
         state = self.flash([n / F for n in liquid], T=T, P=P)
         state.F = F
-        state.solids = {self.ids[k]: {"mass_flow": held.get(k, 0.0) * self.mw[k]} for k, *_ in self.salts}
+        state.solids = {self.ids[k]: {"mass_flow": held.get(k, 0.0) * self.mw[k]} for k in self.crystalline}
         return state
 
     def held(self, state: Any) -> dict[int, float]:
         """Crystals of a stream, mol/s."""
         solids = getattr(state, "solids", None) or {}
-        return {k: solids[self.ids[k]]["mass_flow"] / self.mw[k] for k, *_ in self.salts if solids.get(self.ids[k])}
+        return {k: solids[self.ids[k]]["mass_flow"] / self.mw[k] for k in self.crystalline if solids.get(self.ids[k])}
 
     def flows(self, state: Any) -> list[float]:
         """All that a stream holds, mol/s."""
@@ -180,7 +225,10 @@ class Salts:
             if a == b:
                 return self.state(flows, LOW - 1 if b == LOW else HIGH + 1, P)  # not possible, or the limit within a loop
             last = off(b)
-        return self.state(flows, a if first == 0 else brentq(off, a, b, xtol=1e-10, rtol=1e-14), P)
+        T = a if first == 0 else brentq(off, a, b, xtol=1e-10, rtol=1e-14)
+        if not self.in_loop and abs(off(T)) > 1e-5:  # the heat jumps where the data of a salt begin or end
+            raise BrineError("brine_heat_jump", f"The data of the crystals end at {T - 273.15:.1f} °C", temperature=round(T - 273.15, 1))
+        return self.state(flows, T, P)
 
     def properties(self, state: Any) -> dict[str, Any]:
         """Results of a stream."""
@@ -191,7 +239,31 @@ class Salts:
             solids = {cid: s for cid, s in (getattr(state, "solids", None) or {}).items() if s["mass_flow"] > 0}
             if solids:
                 out["solids"] = solids
+            if state.VF < 0.5:  # a solver step can leave round-off in the share of vapour, which is 0 or 1 here
+                out |= self.chemistry(state)
         return out
+
+    def chemistry(self, state: Any) -> dict[str, Any]:
+        """pH and species of the liquid of a stream."""
+        s = self.solution([state.F * z for z in state.zs], state.T, precipitate=False)
+        species = {name: q(m, "mol/kg") for name, m in sorted(zip(s.names, map(float, s.molality)), key=lambda r: -r[1]) if m > 1e-12}
+        return {"ph": q(s.pH, "1"), "ionic_strength": q(s.ionic_strength, "mol/kg"), "species": species}
+
+
+def _ion_mass(ion: str) -> float:
+    """kg/mol"""
+    from chemicals.elements import molecular_weight, nested_formula_parser
+
+    return molecular_weight(nested_formula_parser(ion.rstrip("0123456789").rstrip("+-") if ion[-1].isdigit() else ion.rstrip("+-"))) / 1000
+
+
+def _pair_cp(cation: str, anion: str, equivalents: float, mass: float) -> float:
+    """J/K of a salt without coefficients of Laliberté: as much as its crystals."""
+    ratio = -charge(anion) / charge(cation)
+    for part in COMPONENTS.values():
+        if part.cp and "H2O" not in part.ions and set(part.ions) == {cation, anion} and math.isclose(part.ions[cation] / part.ions[anion], ratio):
+            return part.cp * equivalents / (part.ions[cation] * charge(cation))
+    return _SALT_CP * mass
 
 
 def _specs(u: Any, src: dict[str, str], dst: dict[str, str]) -> None:
@@ -226,8 +298,8 @@ def _feed(stream: Any, th: Salts) -> tuple[Any, Solution | None]:
     for cid, solid in (state.solids or {}).items():
         if not solid.mass_flow:
             continue
-        if cid not in th.ids or th.ids.index(cid) == th.water:
-            raise ValueError("Only the selected salts can enter as crystals")
+        if cid not in th.ids or th.ids.index(cid) not in th.crystalline:
+            raise BrineError("brine_solid_feed", "Only salts with known crystals can enter as crystals", component=th.names.get(cid, cid))
         k = th.ids.index(cid)
         flows[k] += solid.mass_flow / th.mw[k]
     return th.state(flows, T, P)
@@ -348,9 +420,60 @@ def _balance(fs: Any, th: Salts, states: dict[str, Any], units: dict[str, Any]) 
     kinds = {u.id: u.type for u in fs.units}
     heats = {uid: units.get(uid, {}).get("duty", {"value": 0.0})["value"] for uid, kind in kinds.items() if kind not in ("feed", "product")}
     feeds, products = [s.id for s in fs.streams if kinds[s.from_.unit] == "feed"], [s.id for s in fs.streams if kinds[s.to.unit] == "product"]
+    entering, leaving = rates(feeds), rates(products)
     return {"overall": close(feeds, products, math.fsum(heats.values())),
-            "components": {cid: {"in": q(a, "mol/s"), "out": q(b, "mol/s"), "generated": q(0.0, "mol/s"), "error": q(b - a, "mol/s")} for cid, a, b in zip(th.ids, rates(feeds), rates(products))},
+            "components": {cid: {"in": q(a, "mol/s"), "out": q(b, "mol/s"), "generated": q(g, "mol/s"), "error": q(e, "mol/s")}
+                           for cid, a, b, g, e in zip(th.ids, entering, leaving, *th.reactions.split([b - a for a, b in zip(entering, leaving)]))},
             "units": {uid: close([s.id for s in fs.streams if s.to.unit == uid], [s.id for s in fs.streams if s.from_.unit == uid], heat) for uid, heat in heats.items()}}
+
+
+def _warn(code: str, severity: Severity = Severity.WARNING, sid: str | None = None, **params: Any) -> Issue:
+    return Issue(severity, code, f"issues.{code}", Target("stream", sid) if sid else Target("thermo"), params)
+
+
+def _notes(th: Salts, states: dict[str, Any]) -> list[Issue]:
+    """What the user should know about the data behind the streams, each once."""
+    from ..data.henry_water import HENRY
+
+    issues: list[Issue] = []
+    solutions = {sid: th.solution([s.F * z for z in s.zs], s.T, precipitate=False) for sid, s in states.items() if s.F > 0 and not s.VF}
+    missing, fixed, gone = {}, {}, {}
+    for sid, s in solutions.items():
+        present = {n for n, m in zip(s.names, s.molality) if m > 1e-2}
+        missing |= {f"{c} – {a}": 0 for c, a in s.model.missing if c in present and a in present}
+        if abs(s.T - T0) > 10:
+            fixed |= {f"{c} – {a}": 0 for c, a in s.model.only_25 if c in present and a in present}
+        for k in th.crystalline:
+            limits = [SOLIDS[n][4] for n in th.parts[k].crystals]
+            if states[sid].zs[k] > 1e-4 and not any(low <= s.T - T0 + 25 <= high for low, high in limits):
+                gone[f"{th.parts[k].name} ({min(low for low, _ in limits)}–{max(high for _, high in limits)} °C)"] = 0
+        gases = [k for k in th.salts if th.parts[k].formula in GASES and th.parts[k].formula in s.names]
+        if gases:
+            pressure = vapour_pressure(s)
+            for k in gases:
+                h, slope, _ = HENRY[th.parts[k].cas]
+                at = s.names.index(th.parts[k].formula)
+                pressure += float(s.molality[at]) * math.exp(s.ln_gamma[at]) * 997.0 / (h * math.exp(slope * (1 / s.T - 1 / T0)))
+            if pressure > states[sid].P:
+                issues.append(_warn("brine_gas_escapes", sid=sid, target=sid, pressure=round(pressure / 1e5, 2)))
+    if missing:
+        issues.append(_warn("electrolyte_pair_missing", pairs=", ".join(missing)))
+    if fixed:
+        issues.append(_warn("electrolyte_only_25", pairs=", ".join(fixed)))
+    if gone:
+        issues.append(_warn("brine_crystal_range", components=", ".join(gone)))
+    strong = max((float(s.molality.max()) for s in solutions.values()), default=0.0)
+    if strong > 12:
+        issues.append(_warn("electrolyte_concentrated", Severity.INFO, value=round(strong, 1)))
+    dry = lambda part: {i: n for i, n in masters(part.ions).items() if i != "H2O"}
+    known = [dry(p) for p in COMPONENTS.values() if p.crystals]
+    unknown = [th.parts[k].name for k in th.salts if th.parts[k].formula not in _LIQUID and dry(th.parts[k]) not in known]
+    if unknown:
+        issues.append(_warn("brine_no_crystals", Severity.INFO, components=", ".join(unknown)))
+    rough = [p.name for k, p in enumerate(th.parts) if p.estimated and any(th.held(s).get(k, 0.0) > 0 for s in states.values())]
+    if rough:
+        issues.append(_warn("brine_heat_estimated", Severity.INFO, components=", ".join(rough)))
+    return issues
 
 
 def calculate(fs: Any, ins: Any, outs: Any) -> tuple[dict[str, Any], list[Issue]]:
@@ -372,13 +495,13 @@ def calculate(fs: Any, ins: Any, outs: Any) -> tuple[dict[str, Any], list[Issue]
         def row(state: Any) -> list[float]:
             held = th.held(state)
             liquid = [state.F * z for z in state.zs] if state.F > 0 else [0.0] * len(th.ids)
-            return [*liquid, *(held.get(k, 0.0) for k, *_ in th.salts), state.T, state.P]
+            return [*liquid, *(held.get(k, 0.0) for k in th.crystalline), state.T, state.P]
 
         def back(v: list[float]) -> Any:
             n = len(th.ids)
             if min(v) < 0 or not v[th.water] > 0:
                 raise ValueError("overshot")
-            return th.laden(v[:n], {k: m for (k, *_), m in zip(th.salts, v[n:])}, v[-2], v[-1])
+            return th.laden(v[:n], dict(zip(th.crystalline, v[n:-2])), v[-2], v[-1])
 
         for block in solve_plan([u.id for u in fs.units], [Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]):
             if not block.is_loop:
@@ -386,7 +509,7 @@ def calculate(fs: Any, ins: Any, outs: Any) -> tuple[dict[str, Any], list[Issue]
                 solve(uid)
                 continue
             states.update({sid: _empty(T0, 101325.0) for sid in block.tears})
-            accelerator, width = Accelerator(method="wegstein"), len(th.ids) + len(th.salts) + 2
+            accelerator, width = Accelerator(method="wegstein"), len(th.ids) + len(th.crystalline) + 2
             th.in_loop = True
             for count in range(1, _PASSES + 1):
                 x = [v for sid in block.tears for v in row(states[sid])]
@@ -410,8 +533,9 @@ def calculate(fs: Any, ins: Any, outs: Any) -> tuple[dict[str, Any], list[Issue]
             else:
                 return {}, [Issue(Severity.ERROR, "recycle_not_converged", "issues.recycle_not_converged", Target("stream", block.tears[0]),
                                   {"target": block.tears[0], "streams": block.tears, "iterations": _PASSES, "residual": float(f"{residual:.3g}")})]
+        uid = None
         balance = _balance(fs, th, states, units)
         return {"converged": True, "engine": "reference", "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"), "balance": balance, "units": {k: v for k, v in units.items() if v},
-                "streams": {sid: th.properties(state) for sid, state in states.items()}}, issues + balance_issues(balance)
+                "streams": {sid: th.properties(state) for sid, state in states.items()}}, issues + _notes(th, states) + balance_issues(balance)
     except (ValueError, ArithmeticError, KeyError) as exc:
         return {}, [_failure(uid, exc)]

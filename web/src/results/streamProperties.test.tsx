@@ -8,6 +8,7 @@ import { renderWithApp } from "@/test/render";
 import { conversion, kindOf } from "@/units/units";
 import { resultsCsv } from "./csv";
 import { StreamTable } from "./StreamTable";
+import { ionName, propertyRows } from "./streamProperties";
 
 const q = (value: number, unit: string) => ({ value, unit });
 const doc: Flowsheet = {
@@ -28,6 +29,27 @@ const metric = {
   digits: (n: string) => conversion(kindOf(n), "METRIC").digits,
   toDisplay: (n: string, v: number) => conversion(kindOf(n), "METRIC").toDisplay(v),
 };
+
+describe("salt solutions (T359)", () => {
+  it("writes the charge of an ion as chemists do", () => {
+    expect(["SO4-2", "Na+", "HCO3-", "CO2", "Ca+2"].map(ionName)).toEqual(["SO₄²⁻", "Na⁺", "HCO₃⁻", "CO₂", "Ca²⁺"]);
+  });
+
+  it("shows pH, ionic strength and the ions that matter, the most common first", () => {
+    const s = { ...results.streams.S1, ph: q(7.19, "1"), ionic_strength: q(3.75, "mol/kg"),
+      species: { "SO4-2": q(1.25, "mol/kg"), "Na+": q(2.5, "mol/kg"), "H+": q(6e-8, "mol/kg"), "OH-": q(2e-5, "mol/kg") } };
+    const salty = { ...results, streams: { S1: s } };
+    expect(propertyRows(salty.streams, doc.components).filter((r) => r.key === "species").map((r) => r.component?.name)).toEqual(["Na⁺", "SO₄²⁻", "OH⁻"]);
+    renderWithApp(<StreamTable doc={doc} results={salty} />, doc);
+    expect(screen.getByRole("row", { name: /pH – 7\.19/ })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /m SO₄²⁻ mol\/kg 1\.25000/ })).toBeInTheDocument();
+  });
+
+  it("names crystals like their component", () => {
+    const salty = { S1: { ...results.streams.S1, solids: { water: { mass_flow: 0.1 }, sand: { mass_flow: 0.2 } } } };
+    expect(propertyRows(salty, [{ id: "water", name: "Ice" }]).filter((r) => r.key === "solid_flow").map((r) => r.component?.name)).toEqual(["Ice", "sand"]);
+  });
+});
 
 describe("stream properties (T140)", () => {
   beforeEach(async () => { await i18n.changeLanguage("en"); });

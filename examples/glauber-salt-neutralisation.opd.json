@@ -1,0 +1,265 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Glauber's salt from sulfuric acid and caustic soda",
+  "description": "Neutralisation of 4 mol/s sulfuric acid with 8 mol/s caustic soda, cooling to 10 °C, filtration of the sodium sulfate decahydrate; 80 % of the mother liquor goes back and takes up the heat of neutralisation. pH and ions stand in the stream table. An exercise with made-up flows; pH, solubility and heat from Pitzer's model.",
+  "components": [
+    {
+      "id": "water",
+      "name": "Water",
+      "cas": "7732-18-5",
+      "formula": "H2O"
+    },
+    {
+      "id": "h2so4",
+      "name": "Sulfuric acid",
+      "cas": "7664-93-9",
+      "formula": "H2SO4"
+    },
+    {
+      "id": "naoh",
+      "name": "Sodium hydroxide",
+      "cas": "1310-73-2",
+      "formula": "NaOH"
+    },
+    {
+      "id": "na2so4",
+      "name": "Sodium sulfate",
+      "cas": "7757-82-6",
+      "formula": "Na2SO4"
+    },
+    {
+      "id": "glauber",
+      "name": "Sodium sulfate decahydrate",
+      "cas": "7727-73-3",
+      "formula": "Na2SO4:10H2O"
+    }
+  ],
+  "thermo": {
+    "package": "PITZER"
+  },
+  "units": [
+    {
+      "id": "ACID",
+      "type": "feed",
+      "label": "Sulfuric acid"
+    },
+    {
+      "id": "CAUSTIC",
+      "type": "feed",
+      "label": "Caustic soda"
+    },
+    {
+      "id": "M-1",
+      "type": "mixer",
+      "label": "Neutraliser"
+    },
+    {
+      "id": "BC-1",
+      "type": "crystallizer",
+      "label": "Crystalliser",
+      "specs": {
+        "temperature": {
+          "value": 283.15,
+          "unit": "K"
+        }
+      }
+    },
+    {
+      "id": "FT-1",
+      "type": "filter",
+      "label": "Filter",
+      "specs": {
+        "solids_recovery": {
+          "value": 0.99,
+          "unit": "1"
+        },
+        "cake_liquid_fraction": {
+          "value": 0.03,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "SP-1",
+      "type": "splitter",
+      "label": "Purge",
+      "specs": {
+        "split_out1": {
+          "value": 0.8,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "SALT",
+      "type": "product",
+      "label": "Glauber's salt"
+    },
+    {
+      "id": "PURGE",
+      "type": "product",
+      "label": "Purge"
+    }
+  ],
+  "streams": [
+    {
+      "id": "S1",
+      "from": {
+        "unit": "ACID",
+        "port": "out"
+      },
+      "to": {
+        "unit": "M-1",
+        "port": "in1"
+      },
+      "state": {
+        "temperature": {
+          "value": 298.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 100000.0,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 44.0,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "water": 0.9090909091,
+          "h2so4": 0.0909090909
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "from": {
+        "unit": "CAUSTIC",
+        "port": "out"
+      },
+      "to": {
+        "unit": "M-1",
+        "port": "in2"
+      },
+      "state": {
+        "temperature": {
+          "value": 298.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 100000.0,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 48.0,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "water": 0.8333333333,
+          "naoh": 0.1666666667
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "from": {
+        "unit": "M-1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "BC-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S4",
+      "from": {
+        "unit": "BC-1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "FT-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S5",
+      "from": {
+        "unit": "FT-1",
+        "port": "cake"
+      },
+      "to": {
+        "unit": "SALT",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S6",
+      "from": {
+        "unit": "FT-1",
+        "port": "filtrate"
+      },
+      "to": {
+        "unit": "SP-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S7",
+      "from": {
+        "unit": "SP-1",
+        "port": "out1"
+      },
+      "to": {
+        "unit": "M-1",
+        "port": "in3"
+      }
+    },
+    {
+      "id": "S8",
+      "from": {
+        "unit": "SP-1",
+        "port": "out2"
+      },
+      "to": {
+        "unit": "PURGE",
+        "port": "in"
+      }
+    }
+  ],
+  "layout": {
+    "ACID": {
+      "x": 0,
+      "y": 40
+    },
+    "CAUSTIC": {
+      "x": 0,
+      "y": 200
+    },
+    "M-1": {
+      "x": 200,
+      "y": 120
+    },
+    "BC-1": {
+      "x": 380,
+      "y": 120
+    },
+    "FT-1": {
+      "x": 560,
+      "y": 120
+    },
+    "SP-1": {
+      "x": 400,
+      "y": 300
+    },
+    "SALT": {
+      "x": 760,
+      "y": 120
+    },
+    "PURGE": {
+      "x": 640,
+      "y": 360
+    }
+  }
+}

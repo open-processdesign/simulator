@@ -129,6 +129,10 @@ export interface StreamResult extends StreamState {
   molar_heat_capacity?: Quantity;
   viscosity?: Quantity;
   mass_fractions?: Record<string, number>;
+  /** Salt solutions (T359): pH, ionic strength and the molality of every ion and molecule in the water. */
+  ph?: Quantity;
+  ionic_strength?: Quantity;
+  species?: Record<string, Quantity>;
 }
 
 export interface Stream {

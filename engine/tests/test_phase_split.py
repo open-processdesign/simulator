@@ -12,11 +12,12 @@ from test_checked_flash import document
 
 import test_checked_flash
 from opd_engine import runtime
-from opd_engine.adapters.phase_split import equilibrium, split_pairs
+from opd_engine.adapters.phase_split import closes, cold_pairs, equilibrium, split_pairs
 from opd_engine.adapters.reference import _Thermo, _vapor_fraction
 from opd_engine.models import load
 
-test_checked_flash.CAS.update({"hexane": "110-54-3", "decane": "124-18-5", "methane": "74-82-8"})
+test_checked_flash.CAS.update({"hexane": "110-54-3", "decane": "124-18-5", "methane": "74-82-8", "hydrogen": "1333-74-0", "nitrogen": "7727-37-9",
+                                "ammonia": "7664-41-7", "ethane": "74-84-0"})
 ATM = 101325.0
 
 
@@ -146,3 +147,87 @@ def test_condensed_steam_and_hydrocarbon_on_the_flowsheet():
     doc["units"] = [u for u in doc["units"] if u["id"] not in "BD"]
     doc["streams"] = [doc["streams"][0], {**doc["streams"][1], "to": {"unit": "A", "port": "in"}}]
     assert [i["params"]["streams"] for i in runtime.simulate(doc)["issues"] if i["code"] == "two_liquid_phases"] == ["S2"]
+
+
+@pytest.mark.parametrize("package, z, T, P, phases", [
+    ("PR", {"nitrogen": 0.6, "ammonia": 0.4}, 75.0, 1e6, "LL"),
+    ("PR", {"nitrogen": 0.6, "ammonia": 0.4}, 110.0, 1e6, "GL"),
+    ("SRK", {"nitrogen": 0.3, "ammonia": 0.7}, 70.0, 1e7, "LL"),  # liquid ammonia: P V/RT = 0.46, and yet no gas
+    ("PR", {"nitrogen": 0.6, "ethane": 0.4}, 115.0, 3e6, "LL"),
+])
+def test_cold_mixtures_of_a_light_gas_have_two_liquids(package, z, T, P, phases):
+    th, zs = model(package, **z)
+    found = th.flash_raw(zs, T=T, P=P)
+    assert "G" * (found.gas is not None) + "L" * len(found.liquids) == phases and closes(found)
+    total = sum(b * gibbs(p.zs, p.lnphis()) for b, p in zip(found.betas, found.phases))
+    assert total == pytest.approx(hull(th, zs[0], T, P), abs=5e-6)
+
+
+@pytest.mark.parametrize("package", ["PR", "SRK"])
+@pytest.mark.parametrize("T, P, liquids", [(65.0, 1e6, 2), (75.0, 1e6, 2), (85.0, 1e7, 2), (95.0, 1e6, 1), (180.0, 1e7, 1)])
+def test_hydrogen_nitrogen_and_ammonia(package, T, P, liquids):
+    """T1070: `thermo` alone leaves the nitrogen in the gas, 0.45 RT above the equilibrium. No phase may be missing."""
+    th, zs = model(package, hydrogen=0.74, nitrogen=0.24, ammonia=0.02)
+    found = th.flash_raw(zs, T=T, P=P)
+    assert found.gas is not None and len(found.liquids) == liquids and closes(found)
+    fugacities = [np.array(p.lnfugacities()) for p in found.phases]
+    trace = [min(p.zs[i] for p in found.phases) for i in range(3)]
+    assert all(abs(f[i] - fugacities[0][i]) < 1e-6 for f in fugacities for i in range(3) if trace[i] > 1e-12)
+    # The tangent plane lies below both models everywhere on a grid of compositions.
+    grid = np.linspace(0.005, 0.99, 24)
+    for a in grid:
+        for b in grid[grid < 0.999 - a]:
+            x = np.array([a, b, 1 - a - b])
+            for phase in (th.flasher.gas, th.flasher.liquid):
+                assert float(x @ (np.log(x * P) + phase.to(T=T, P=P, zs=list(x)).lnphis() - fugacities[0])) > -1e-7
+
+
+def test_cold_mixture_with_its_vapour_fraction_or_enthalpy():
+    th, zs = model("PR", hydrogen=0.74, nitrogen=0.24, ammonia=0.02)
+    for T in (68.0, 75.0):
+        state = th.flash_raw(zs, T=T, P=1e6)
+        for spec in ({"VF": _vapor_fraction(state)}, {"H": state.H()}, {"S": state.S()}):
+            assert th.flash_raw(zs, P=1e6, **spec).T == pytest.approx(T, abs=1e-4)
+
+
+def test_a_vapour_fraction_can_hold_at_many_temperatures():
+    """All ammonia is liquid and all the rest is gas from 85 to 130 K: a P–VF flash may return any of these temperatures."""
+    th, zs = model("PR", hydrogen=0.74, nitrogen=0.24, ammonia=0.02)
+    fractions = [_vapor_fraction(th.flash_raw(zs, T=T, P=1e5)) for T in (85.0, 95.0, 105.0, 115.0)]
+    assert max(fractions) - min(fractions) < 1e-6 and fractions[0] == pytest.approx(0.98, abs=1e-6)
+    found = th.flash_raw(zs, P=1e5, VF=fractions[0])
+    assert closes(found) and 80.0 < found.T < 130.0
+    assert _vapor_fraction(th.flash_raw(zs, T=found.T, P=1e5)) == pytest.approx(0.98, abs=1e-6)
+
+
+@pytest.mark.parametrize("package", ["PR", "SRK"])
+def test_the_vapour_fraction_of_a_dense_gas(package):
+    """`thermo` 0.6.1 returns phases that do not add up to the mixture here, tens of kelvin from the answer."""
+    th, zs = model(package, hydrogen=0.6, nitrogen=0.2, ammonia=0.2)
+    for T in (200.0, 240.0):
+        VF = _vapor_fraction(th.flash_raw(zs, T=T, P=1e7))
+        found = th.flash_raw(zs, P=1e7, VF=VF)
+        assert found.T == pytest.approx(T, abs=1e-3) and closes(found)
+
+
+def test_a_light_gas_counts_only_where_it_can_be_a_liquid():
+    th, zs = model("PR", nitrogen=0.1, methane=0.7, ethane=0.2)
+    assert th.flasher.pairs == [] and not th.flasher.concerns(zs)
+    limit = th.flasher.cold_below(zs)
+    assert limit == pytest.approx(1.05 * 126.2, abs=0.2)  # nitrogen beside ethane; methane mixes with both
+    assert th.flasher.concerns(zs, 0.99 * limit) and not th.flasher.concerns(zs, 1.01 * limit)
+    assert th.flasher.cold_below([0.3, 0.7, 0.0]) == 0.0
+    assert set(cold_pairs(th.flasher.liquid, th.constants.Tcs, [False] * 3)) == {(0, 2)}
+
+
+@pytest.mark.parametrize("z, T, P", [  # hexane, water, methane with NRTL
+    ((0.003980177, 0.077566705, 0.918453118), 163.36346288, 25851.349),  # went back and forth between two states
+    ((0.526998192, 0.129789392, 0.343212416), 166.0292429, 323024.28),  # stopped by the round-off of the amounts
+    ((0.3951565393754071, 0.268147244795956, 0.3366962158286369), 165.40591272366996, 374037.2782191907),  # two slow directions
+])
+def test_the_search_settles_where_liquids_are_close_to_mixing(z, T, P):
+    th, zs = model("NRTL", **dict(zip(("hexane", "water", "methane"), (z[0], z[1], 1 - z[0] - z[1]))))
+    parts = equilibrium(th.flasher.gas, th.flasher.liquid, zs, T, P)
+    assert sum(p.amount * np.array(p.xs) for p in parts) == pytest.approx(np.array(zs), abs=1e-7)
+    logs = [np.log(p.xs) + p.phase.lnphis() for p in parts]
+    assert len(parts) >= 2 and all(np.abs(a - logs[0]).max() < 1e-6 for a in logs)

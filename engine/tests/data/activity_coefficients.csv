@@ -1,0 +1,86 @@
+solute,solute_cas,solvent,solvent_cas,temperature_K,solute_mole_fraction,activity_coefficient,doi
+ethylbenzene,100-41-4,2-methoxyethanol,109-86-4,298,0,4.9,10.1016/j.jct.2014.06.006
+ethylbenzene,100-41-4,1-hexanol,111-27-3,323.15,0,2.77,10.1016/j.fluid.2007.09.021
+ethylbenzene,100-41-4,4-formylmorpholine,4394-85-8,363.2,0,3.21,10.1016/j.jct.2013.02.006
+ethylbenzene,100-41-4,amyl acetate,628-63-7,298.15,0,0.98,10.1016/j.jct.2018.05.003
+ethylbenzene,100-41-4,1-butanol,71-36-3,323.15,0,3.84,10.1016/j.fluid.2007.09.021
+p-xylene,106-42-3,n-methylformamide,123-39-7,298.15,0,10.4,10.1016/j.tca.2015.11.010
+butane,106-97-8,isopropanol,67-63-0,330,0,4.6,10.1021/je0342116
+butane,106-97-8,1-propanol,71-23-8,320.05,0,4.88,10.1016/j.jct.2003.08.018
+butane,106-97-8,1-butanol,71-36-3,330,0,3.9,10.1021/je034265f
+butane,106-97-8,tert-butanol,75-65-0,330,0,3.11,10.1016/j.jct.2004.05.010
+butane,106-97-8,2-butanol,78-92-2,330,0,3.6,10.1021/je034265f
+1-butene,106-98-9,isopropanol,67-63-0,330,0,3.9,10.1021/je0342116
+1-butene,106-98-9,1-propanol,71-23-8,320.03,0,4.05,10.1016/j.jct.2003.08.018
+1-butene,106-98-9,1-butanol,71-36-3,330,0,3.2,10.1021/je034265f
+m-xylene,108-38-3,n-methylformamide,123-39-7,298.15,0,10.8,10.1016/j.tca.2015.11.010
+methylcyclohexane,108-87-2,2-methoxyethanol,109-86-4,298,0,14.7,10.1016/j.jct.2014.06.006
+toluene,108-88-3,2-methoxyethanol,109-86-4,298,0,3.6,10.1016/j.jct.2014.06.006
+toluene,108-88-3,sulfolane,126-33-0,373.15,0,3.197,10.1021/je700139p
+toluene,108-88-3,4-formylmorpholine,4394-85-8,363.2,0,2.55,10.1016/j.jct.2013.02.006
+toluene,108-88-3,amyl acetate,628-63-7,298.15,0,0.86,10.1016/j.jct.2018.05.003
+toluene,108-88-3,acetonitrile,75-05-8,298.15,0,3.95,10.1016/j.jct.2015.12.034
+cyclohexylamine,108-91-8,octane,111-65-9,353.15,0,1.61,10.1021/je050316s
+cyclohexylamine,108-91-8,aniline,62-53-3,383.15,0,0.84,10.1021/je050316s
+diethylamine,109-89-7,methanol,67-56-1,298.15,0,0.33,10.1016/j.tca.2012.02.005
+hexane,110-54-3,n-methylformamide,123-39-7,298.15,0,38.6,10.1016/j.tca.2015.11.010
+hexane,110-54-3,tetrahydropyran,142-68-7,330.02,0,1.61,10.1021/je700270d
+cyclohexane,110-82-7,2-methoxyethanol,109-86-4,298,0,11.4,10.1016/j.jct.2014.06.006
+cyclohexene,110-83-8,2-methoxyethanol,109-86-4,298,0,7.4,10.1016/j.jct.2014.06.006
+1-hexanol,111-27-3,ethylbenzene,100-41-4,409.15,0,2.11,10.1016/j.fluid.2007.09.021
+octane,111-65-9,cyclohexylamine,108-91-8,353.15,0,1.36,10.1021/je050316s
+propene,115-07-1,isopropanol,67-63-0,310,0,3.6,10.1021/je0342116
+dimethyl ether,115-10-6,toluene,108-88-3,329.99,0,1.17,10.1021/je060395n
+dimethyl ether,115-10-6,methanol,67-56-1,330,0,2.27,10.1016/j.jct.2005.08.004
+dimethyl ether,115-10-6,1-propanol,71-23-8,309.99,0,1.75,10.1016/j.jct.2005.08.004
+dimethyl ether,115-10-6,1-butanol,71-36-3,330.01,0,1.44,10.1016/j.jct.2005.08.004
+dimethyl ether,115-10-6,benzene,71-43-2,329.99,0,1.26,10.1021/je060395n
+isobutene,115-11-7,methanol,67-56-1,374,0,6.5,10.1016/j.fluid.2006.06.024
+isobutene,115-11-7,isopropanol,67-63-0,330,0,3.8,10.1021/je0342116
+isobutene,115-11-7,1-propanol,71-23-8,340.16,0,3.94,10.1016/j.jct.2003.08.018
+isobutene,115-11-7,tert-butanol,75-65-0,320,0,2.77,10.1016/j.jct.2004.05.010
+isobutene,115-11-7,2-butanol,78-92-2,330,0,3,10.1021/je034265f
+"1,4-dioxane",123-91-1,water,7732-18-5,288.15,0,4.75,10.1016/j.fluid.2007.08.013
+tetrachloroethylene,127-18-4,dimethyl sulfoxide,67-68-5,298,0,10.5,10.1016/j.jct.2010.04.011
+ethyl acetate,141-78-6,dimethyl sulfoxide,67-68-5,298.15,0,4,10.1021/je030122h
+2-chloro-2-methylpropane,507-20-0,heptane,142-82-5,298.15,0,1.02,10.1016/j.fluid.2014.09.011
+cis-2-butene,590-18-1,methanol,67-56-1,330,0,8.73,10.1016/j.jct.2005.08.004
+cis-2-butene,590-18-1,isopropanol,67-63-0,330.01,0,3.63,10.1016/j.jct.2005.08.004
+cis-2-butene,590-18-1,1-propanol,71-23-8,330,0,3.81,10.1016/j.jct.2005.08.004
+cis-2-butene,590-18-1,tert-butanol,75-65-0,330,0,2.59,10.1016/j.jct.2005.08.004
+cis-2-butene,590-18-1,2-butanol,78-92-2,330,0,2.86,10.1016/j.jct.2005.08.004
+trans-2-butene,624-64-6,methanol,67-56-1,375.2,0,7.3,10.1016/j.fluid.2006.06.024
+trans-2-butene,624-64-6,isopropanol,67-63-0,330,0,3.9,10.1021/je0342116
+trans-2-butene,624-64-6,1-propanol,71-23-8,340.06,0,3.98,10.1016/j.jct.2003.08.018
+trans-2-butene,624-64-6,tert-butanol,75-65-0,330,0,2.75,10.1016/j.jct.2004.05.010
+trans-2-butene,624-64-6,2-butanol,78-92-2,330,0,3.1,10.1021/je034265f
+ethanol,64-17-5,glycerol,56-81-5,333.15,0.0,3.98,10.1021/acs.jced.5b00116
+ethanol,64-17-5,water,7732-18-5,303.15,0,4.14,10.1016/j.fluid.2005.08.018
+ethanol,64-17-5,water,7732-18-5,323.15,0,5.17,10.1016/j.fluid.2016.08.030
+ethanol,64-17-5,water,7732-18-5,298.15,0,3.77,10.1021/je0495942
+ethanol,64-17-5,water,7732-18-5,303.25,0,5.03,10.1021/je049875+
+methanol,67-56-1,diethylamine,109-89-7,298.15,0,0.51,10.1016/j.tca.2012.02.005
+methanol,67-56-1,tert-butylamine,75-64-9,298.15,0,0.29,10.1016/j.tca.2012.02.005
+methanol,67-56-1,water,7732-18-5,313.15,0,1.88,10.1016/j.fluid.2005.08.018
+methanol,67-56-1,1-methyl-2-pyrrolidinone,872-50-4,363.2,0,0.511,10.1016/j.jct.2013.02.006
+isopropanol,67-63-0,water,7732-18-5,353.15,0,12.5,10.1021/je600567z
+isopropanol,67-63-0,1-methyl-2-pyrrolidinone,872-50-4,363.2,0,0.632,10.1016/j.jct.2013.02.006
+1-propanol,71-23-8,water,7732-18-5,303.15,0,15.3,10.1016/j.fluid.2005.08.018
+1-propanol,71-23-8,water,7732-18-5,298.1,0,13.4,10.1021/je0495942
+1-butanol,71-36-3,ethylbenzene,100-41-4,398.15,0,2.55,10.1016/j.fluid.2007.09.021
+1-butanol,71-36-3,heptane,142-82-5,313.15,0,24.5,10.1021/je0302295
+benzene,71-43-2,n-methylformamide,123-39-7,298.15,0,4.8,10.1016/j.tca.2015.11.010
+benzene,71-43-2,4-formylmorpholine,4394-85-8,363.2,0,1.81,10.1016/j.jct.2013.02.006
+propane,74-98-6,1-propanol,71-23-8,320.03,0,4.61,10.1016/j.jct.2003.08.018
+acetonitrile,75-05-8,water,7732-18-5,298.15,0,12.04,10.1016/j.fluid.2008.09.011
+isobutane,75-28-5,isopropanol,67-63-0,330,0,4.7,10.1021/je0342116
+isobutane,75-28-5,1-propanol,71-23-8,320,0,5.14,10.1016/j.jct.2003.08.018
+isobutane,75-28-5,tert-butanol,75-65-0,320,0,3.35,10.1016/j.jct.2004.05.010
+isobutane,75-28-5,2-butanol,78-92-2,330,0,3.8,10.1021/je034265f
+tert-butylamine,75-64-9,methanol,67-56-1,298.15,0,0.25,10.1016/j.tca.2012.02.005
+tert-butanol,75-65-0,water,7732-18-5,353.15,0,25.4,10.1021/je600567z
+water,7732-18-5,acetonitrile,75-05-8,298.15,0,8.19,10.1016/j.fluid.2008.09.011
+2-butanone,78-93-3,dimethyl sulfoxide,67-68-5,298.15,0,2.58,10.1021/je030122h
+1-methyl-2-pyrrolidinone,872-50-4,water,7732-18-5,343.15,0,1.56,10.1016/j.fluid.2009.05.005
+o-xylene,95-47-6,n-methylformamide,123-39-7,298.15,0,9.8,10.1016/j.tca.2015.11.010
+ethylene carbonate,96-49-1,methanol,67-56-1,343.15,0.0,3.033,10.1021/je0102107

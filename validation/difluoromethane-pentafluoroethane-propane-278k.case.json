@@ -1,0 +1,165 @@
+{
+ "id": "difluoromethane-pentafluoroethane-propane-278k",
+ "order": 14,
+ "group": "vle",
+ "title": {
+  "en": "Difluoromethane, pentafluoroethane and propane at 278.15 K",
+  "tr": "278,15 K'de diflorometan, pentafloroetan ve propan"
+ },
+ "source": {
+  "kind": "experiment",
+  "text": "Hou and Duan, Fluid Phase Equilib. 298 (2010) 106–112",
+  "url": "https://doi.org/10.1016/j.fluid.2010.07.018",
+  "data": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2010.07.018.html"
+ },
+ "note": {
+  "en": "The binary parameters come from binary measurements only; these ternary points took no part. All seven points of the article at this temperature.",
+  "tr": "İkili parametreler yalnızca ikili ölçümlerden gelir; bu üçlü noktalar kullanılmadı. Makalenin bu sıcaklıktaki yedi noktasının tümü."
+ },
+ "kind": "bubble",
+ "components": [
+  {
+   "id": "r32",
+   "name": "Difluoromethane",
+   "cas": "75-10-5"
+  },
+  {
+   "id": "r125",
+   "name": "Pentafluoroethane",
+   "cas": "354-33-6"
+  },
+  {
+   "id": "propane",
+   "name": "Propane",
+   "cas": "74-98-6"
+  }
+ ],
+ "models": [
+  "PR",
+  "SRK"
+ ],
+ "fixed": {
+  "temperature": {
+   "value": 278.15,
+   "unit": "K"
+  }
+ },
+ "units": {
+  "pressure": "kPa"
+ },
+ "tolerances": {
+  "pressure": 0.05,
+  "y": 0.02
+ },
+ "gaps": [
+  {
+   "model": "PR",
+   "quantity": "y",
+   "note": {
+    "en": "The pressures agree within 3 %. The three pairs are described within 0.02 to 0.03 in y with one k_ij each, but in the mixture of three the vapour gets up to 0.06 too much propane at small propane contents. Whether the quadratic mixing rule or the measurements are the cause is open.",
+    "tr": "Basınçlar %3 içinde uyuşuyor. Her çift tek bir k_ij ile y'de 0,02–0,03 içinde tanımlanıyor; üçlü karışımda ise az propan varken buhara 0,06'ya kadar fazla propan çıkıyor. Nedenin ikinci dereceden karışım kuralı mı ölçümler mi olduğu açık."
+   }
+  },
+  {
+   "model": "SRK",
+   "quantity": "y",
+   "note": {
+    "en": "The pressures agree within 3 %. The three pairs are described within 0.02 to 0.03 in y with one k_ij each, but in the mixture of three the vapour gets up to 0.06 too much propane at small propane contents. Whether the quadratic mixing rule or the measurements are the cause is open.",
+    "tr": "Basınçlar %3 içinde uyuşuyor. Her çift tek bir k_ij ile y'de 0,02–0,03 içinde tanımlanıyor; üçlü karışımda ise az propan varken buhara 0,06'ya kadar fazla propan çıkıyor. Nedenin ikinci dereceden karışım kuralı mı ölçümler mi olduğu açık."
+   }
+  }
+ ],
+ "points": [
+  {
+   "x": {
+    "r32": 0.3841,
+    "r125": 0.2276,
+    "propane": 0.3883
+   },
+   "pressure": 1127.3,
+   "y": {
+    "r32": 0.4261,
+    "r125": 0.2177,
+    "propane": 0.3562
+   }
+  },
+  {
+   "x": {
+    "r32": 0.4595,
+    "r125": 0.2575,
+    "propane": 0.283
+   },
+   "pressure": 1134.4,
+   "y": {
+    "r32": 0.4756,
+    "r125": 0.2333,
+    "propane": 0.2911
+   }
+  },
+  {
+   "x": {
+    "r32": 0.4765,
+    "r125": 0.282,
+    "propane": 0.2415
+   },
+   "pressure": 1129.3,
+   "y": {
+    "r32": 0.4854,
+    "r125": 0.252,
+    "propane": 0.2626
+   }
+  },
+  {
+   "x": {
+    "r32": 0.5409,
+    "r125": 0.3338,
+    "propane": 0.1253
+   },
+   "pressure": 1089.6,
+   "y": {
+    "r32": 0.541,
+    "r125": 0.2979,
+    "propane": 0.1611
+   }
+  },
+  {
+   "x": {
+    "r32": 0.5578,
+    "r125": 0.3557,
+    "propane": 0.0865
+   },
+   "pressure": 1054.8,
+   "y": {
+    "r32": 0.5603,
+    "r125": 0.3235,
+    "propane": 0.1162
+   }
+  },
+  {
+   "x": {
+    "r32": 0.5982,
+    "r125": 0.1985,
+    "propane": 0.2033
+   },
+   "pressure": 1153.3,
+   "y": {
+    "r32": 0.5913,
+    "r125": 0.1774,
+    "propane": 0.2313
+   }
+  },
+  {
+   "x": {
+    "r32": 0.7035,
+    "r125": 0.1571,
+    "propane": 0.1394
+   },
+   "pressure": 1144.5,
+   "y": {
+    "r32": 0.6821,
+    "r125": 0.141,
+    "propane": 0.1769
+   }
+  }
+ ]
+}

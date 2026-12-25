@@ -1,0 +1,261 @@
+{
+  "id": "extractive-ethanol-glycerol-25",
+  "order": 187,
+  "group": "units",
+  "title": {
+    "en": "Ethanol dried with glycerol, 25 stages",
+    "tr": "Etanolün gliserolle kurutulması, 25 kademe"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "ProSimPlus with NRTL, in Benyahia, Benyounes and Shen, Chem. Eng. Technol. 37 (2014) 987, tables 1 and 2",
+    "url": "https://core.ac.uk/download/163104913.pdf"
+  },
+  "note": {
+    "en": "Ethanol and water, 1:1 and boiling, on stage 22; 0.44 mol of glycerol per mol of feed on stage 4; reflux ratio 1.6. The paper gives the NRTL parameters (DECHEMA) used here. It does not print the distillate rate and the temperature of the solvent: all the ethanol fed and 25 °C are taken.",
+    "tr": "Etanol ve su, 1:1 ve kaynama noktasında, 22. kademeye; mol besleme başına 0,44 mol gliserol 4. kademeye; geri akış oranı 1,6. NRTL parametreleri (DECHEMA) makaledendir. Üst ürün debisi ve çözücünün sıcaklığı makalede yok: beslenen etanolün tamamı ve 25 °C alındı."
+  },
+  "kind": "flowsheet",
+  "checks": [
+    {
+      "label": {
+        "en": "Ethanol in the distillate",
+        "tr": "Üst üründe etanol"
+      },
+      "path": "streams.OUT0.mole_fractions.et",
+      "reference": 0.9954,
+      "unit": "1",
+      "tolerance": 0.005
+    },
+    {
+      "label": {
+        "en": "Reboiler duty per kmol of feed",
+        "tr": "Kmol besleme başına kaynatıcı ısısı"
+      },
+      "path": "units.U.reboiler_duty",
+      "per": "streams.IN0.molar_flow",
+      "reference": 62571.1,
+      "unit": "kJ/kmol",
+      "tolerance": 0.04
+    }
+  ],
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "extractive-ethanol-glycerol-25",
+    "components": [
+      {
+        "id": "et",
+        "name": "Ethanol",
+        "cas": "64-17-5"
+      },
+      {
+        "id": "w",
+        "name": "Water",
+        "cas": "7732-18-5"
+      },
+      {
+        "id": "gl",
+        "name": "Glycerol",
+        "cas": "56-81-5"
+      }
+    ],
+    "thermo": {
+      "package": "NRTL",
+      "binary_parameters": [
+        {
+          "i": "et",
+          "j": "w",
+          "name": "nrtl_b",
+          "value": -55.16981094096749,
+          "source": "literature"
+        },
+        {
+          "i": "w",
+          "j": "et",
+          "name": "nrtl_b",
+          "value": 670.4424796574091,
+          "source": "literature"
+        },
+        {
+          "i": "et",
+          "j": "w",
+          "name": "nrtl_alpha",
+          "value": 0.303,
+          "source": "literature"
+        },
+        {
+          "i": "et",
+          "j": "gl",
+          "name": "nrtl_b",
+          "value": 360.6770296043196,
+          "source": "literature"
+        },
+        {
+          "i": "gl",
+          "j": "et",
+          "name": "nrtl_b",
+          "value": -226.9246833500234,
+          "source": "literature"
+        },
+        {
+          "i": "et",
+          "j": "gl",
+          "name": "nrtl_alpha",
+          "value": 0.3,
+          "source": "literature"
+        },
+        {
+          "i": "w",
+          "j": "gl",
+          "name": "nrtl_b",
+          "value": -453.56454526698235,
+          "source": "literature"
+        },
+        {
+          "i": "gl",
+          "j": "w",
+          "name": "nrtl_b",
+          "value": 246.91099581825776,
+          "source": "literature"
+        },
+        {
+          "i": "w",
+          "j": "gl",
+          "name": "nrtl_alpha",
+          "value": 0.47,
+          "source": "literature"
+        }
+      ]
+    },
+    "units": [
+      {
+        "id": "U",
+        "type": "stage_column",
+        "specs": {
+          "number_of_stages": {
+            "value": 25,
+            "unit": "1"
+          },
+          "feed_stage": {
+            "value": 22,
+            "unit": "1"
+          },
+          "feed_stage_in2": {
+            "value": 4,
+            "unit": "1"
+          },
+          "reflux_ratio": {
+            "value": 1.6,
+            "unit": "1"
+          },
+          "top_rate": {
+            "value": 13.88888888888889,
+            "unit": "mol/s"
+          }
+        },
+        "options": {
+          "condenser": "total",
+          "reboiler": "kettle"
+        }
+      },
+      {
+        "id": "FEED0",
+        "type": "feed"
+      },
+      {
+        "id": "FEED1",
+        "type": "feed"
+      },
+      {
+        "id": "PROD0",
+        "type": "product"
+      },
+      {
+        "id": "PROD1",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "IN0",
+        "from": {
+          "unit": "FEED0",
+          "port": "out"
+        },
+        "to": {
+          "unit": "U",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 27.77777777777778,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "et": 0.5,
+            "w": 0.5
+          },
+          "vapor_fraction": {
+            "value": 0.0,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "IN1",
+        "from": {
+          "unit": "FEED1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "U",
+          "port": "in2"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 12.222222222222223,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "gl": 1
+          },
+          "temperature": {
+            "value": 298.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "OUT0",
+        "from": {
+          "unit": "U",
+          "port": "top"
+        },
+        "to": {
+          "unit": "PROD0",
+          "port": "in"
+        }
+      },
+      {
+        "id": "OUT1",
+        "from": {
+          "unit": "U",
+          "port": "bottom"
+        },
+        "to": {
+          "unit": "PROD1",
+          "port": "in"
+        }
+      }
+    ]
+  }
+}

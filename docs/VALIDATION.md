@@ -811,10 +811,14 @@ Limits: coefficients for low fluxes, no entrainment, sieve trays only among the 
 | Bennett entrainment | Benitez, example 4.8 (FOSSEE notebook) | 0.05 kg/kg | 0.049 kg/kg |
 | System limit, both branches | eq. 18 of Stupin and Kister, by hand | | 1e-9 |
 | Fair's entrainment chart, fit of Ogboja and Kuye | the fit by hand at two points, and its direction | | 1e-4 |
+| Fair's entrainment chart, fit of Ogboja and Kuye against the newer fit | mean error against the chart, Souza et al. (2025), table 13 | 1.5 to 36 % | the same within 10 percentage points |
+| Entrainment at 80 % of flooding, flow parameter 0.0622 | Treybal, illustration 6.3, read from the chart | 0.05 | 0.043 (newer fit), 0.056 |
+| Flooding velocity on Fair's chart | Ujile and Iminabo (2014), two tensions | 0.133, 0.121 m/s | 0.1330, 0.1210 m/s |
+| Limits against weeping | weep points measured with air and water, Keskinen et al. (2006), four trays | | the limits ask for more vapour than the trays needed |
 | Wetted share of sheets | Song et al. (2018), eq. 12 in Zeng et al., by hand | | 1e-4 |
 | Area of Montz-Pak B1-250 and B1-500 | 4 side/(base · height) from their dimensions | 250, 500 m²/m³ | within 1 % |
 
-Limits: only the system limit and the stability factor of Summers et al. go beyond sieve trays. For flooding and entrainment of valve and bubble-cap trays (Glitsch, Bolles) and for a weep rate (Lockett and Banik) we found no openable source with the coefficients, so they are absent. The fit of Fair's chart was not compared with the chart itself. Most open sources give area, angle and void fraction of a packing but not the size of its corrugations.
+Limits: only the system limit and the stability factor of Summers et al. go beyond sieve trays. For flooding and entrainment of valve and bubble-cap trays (Glitsch, Bolles) and for a weep rate (Lockett and Banik) we found no openable source with the coefficients, so they are absent. The fit of Ogboja and Kuye is up to 36 % off the chart between 60 and 80 % of flooding; the fit of Souza, Bagajewicz and Costa follows it within 3 % and holds from 30 to 90 %. Most open sources give area, angle and void fraction of a packing but not the size of its corrugations.
 
 ## k_ij of PC-SAFT and CPA, Henry's constants in organic solvents (T367, T368; `engine/tests/test_saft.py`, `test_henry.py`, `test_henry_solvents.py`)
 
@@ -1081,6 +1085,24 @@ Five cases are in the Validation Center, the rest in the tests. Nothing was fitt
 - **Two liquids elsewhere (T395).** The other column units calculate one liquid. The stage liquids are tested for stability (Michelsen's tangent plane) and the result carries a warning; the test itself agrees with the measured tie line of 1-butanol and water.
 - **Fixed (T1292).** The reflux of the shortcut column is liquid, also when the distillate is partly or wholly vapour.
 - **Not found with complete data:** a measured stripper, sieve-tray column, side-draw column, pumparound, reactive column or heteroazeotropic column. The sources we could open show such data only as plots.
+
+## Extractive columns, strippers and internals (T691, T702, T703, T705, T713 to T715, T717; `engine/tests/test_val_internals.py`)
+
+Three cases are in the Validation Center, the rest in the tests. Nothing was fitted.
+
+| System | Reference | Result |
+|---|---|---|
+| Ethanol dried with ethylene glycol and glycerol together, 20 stages | Aspen Plus with the same NRTL parameters (Gil et al. 2014), four operating points | duties within 2.3 %, ethanol in the distillate within 1e-4, bottoms 0.5 K |
+| Ethanol dried with ethylene glycol (35 and 25 stages) and glycerol (35 and 25 stages) | ProSimPlus with the same NRTL parameters (Benyahia et al. 2014) | reboiler duty within 2.1 %, ethanol in the distillate within 0.004 |
+| Trichloroethylene stripped from water with air, 2.2 m of 16 mm plastic Pall rings | measured, Gossett (1983), report ESL-TR-81-38 | K_L a 14 to 33 % too high from 10 to 30 °C (Onda's equations). The air rate hardly matters, as measured. The water rate matters here (60 % over the range), and the measurements show no effect |
+| Volatility of trichloroethylene in water | the same report | 13 to 15 % higher here (Sander's compilation of 2023) |
+| Packed absorber with two liquid feeds | the linear differential equations, solved with matrix exponentials | 0.3 % |
+| Water cooled by dry air | heat balance by hand, with the heat of the dissolving gases | 2 % |
+| Pressure drop of seven structured packings | Stichlmair's equations by hand | 1e-6 |
+
+- **Inputs that the sources leave open.** Benyahia et al. do not print the distillate rate and the temperature of the solvent: all the ethanol fed and 25 °C are taken. Gossett names the packing only by its size; 350 m²/m³ comes from a maker's catalogue for 15 mm rings. The weep points do not say to which area the air velocity refers; the bubbling area is taken.
+- **Found and corrected.** The hydraulics of a packing with nearly no liquid ended in an unexplained error, because the flooding velocity then has no solution. It is now reported like the other cases without a solution.
+- **Not found:** flooding and entrainment of valve and bubble-cap trays, a weep rate, a measured packed column with several feeds, and pressure drop constants of structured packings.
 
 ## Gases under pressure, two liquids, pH and phase equilibrium (T521, T523 to T525, T547 to T560, T627 to T652, T674, T675; `engine/tests/test_val_phases.py`)
 

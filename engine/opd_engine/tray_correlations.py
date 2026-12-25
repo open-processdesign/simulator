@@ -18,6 +18,8 @@ Flooding, entrainment and weeping (T389 to T391, D413):
   0.0277 (d_h² σ/ρ_L)^0.125 (ρ_G/ρ_L)^0.1 (S/h_ct)^0.5 with d_h, S and h_ct in mm, σ in mN/m;
 - Stupin and Kister (2002): the system limit, which no tray or packing can pass, whatever its make;
 - Ogboja and Kuye (1990): the entrainment chart of Fair, moles entrained per mole of gross downflow;
+- Souza et al. (2025): the same equation with constants fitted again to points of the chart, 30 to 90 %
+  of flooding only; the authors find a mean error of up to 36 % for the constants of 1990 and below 3 % for theirs;
 - Bennett, as in the book of Benitez: entrainment in kg per kg of vapour, from the froth height;
 - Froude number of the holes, and the stability factor of Summers et al. (2010), which also holds
   for fixed and moving valves.
@@ -87,6 +89,12 @@ _UERJ = {
     "url": "https://www.bdtd.uerj.br:8443/bitstream/1/22087/6/Tese%20-%20Aline%20Rayboltt%20da%20Cruz%20Souza%20-%202022%20-%20Completa.pdf",
     "attribution": "Aline Rayboltt da Cruz Souza",
 }
+_SOUZA = {
+    "publisher": "Industrial & Engineering Chemistry Research (copy of the University of Oklahoma)", "year": 2025, "licence": None,
+    "title": "Improved Correlations for Threshold Flooding and Entrainment in Sieve Trays in Distillation/Absorption Columns",
+    "url": "https://www.ou.edu/class/che-design/pub-papers/Improved%20Correlations%20for%20Threshold%20Flooding%20and%20Entrainment%20in%20Sieve%20Trays%20in%20Distillation-Absorption%20Columns(Souza%20et%20al)-25.pdf",
+    "attribution": "A. R. C. Souza, M. J. Bagajewicz and A. L. H. Costa",
+}
 _BENITEZ = {
     "publisher": "FOSSEE, IIT Bombay", "year": None, "licence": None,
     "title": "Textbook companion to J. Benitez, Principles and Modern Applications of Mass Transfer Operations",
@@ -131,6 +139,10 @@ _EXTRA = {
         "fractional_entrainment", "1", "Ogboja and Kuye (1990), fit of the chart of Fair (1961)",
         _UERJ, "entrainment constraint of the sieve tray model", ("flow_parameter", "flooding_fraction"),
     ),
+    "souza_2025": (
+        "fractional_entrainment", "1", "Souza et al. (2025), new fit of the chart of Fair (1961)",
+        _SOUZA, "eq. 14, table 27", ("flow_parameter", "flooding_fraction"),
+    ),
     "bennett_entrainment": (
         "entrainment", "1", "Bennett entrainment equation, as Benitez uses it",
         _BENITEZ, "chapter 4, example 4.8",
@@ -146,6 +158,12 @@ _EXTRA = {
     ),
 }
 _TYPES = {"stupin_kister_2002": "any", "summers_2010": "sieve_or_valve"}
+# Constants θ1 to θ8 of the entrainment chart: Ogboja and Kuye; Souza et al. up to and above a flow parameter of 0.15, and below half of flooding.
+_CHART = (-7.9196, 1.0891, 0.0705, 2.1916, 0.046, -0.605, 1.2669, -0.9563)
+_CHART_LOW = (-7.395, 0.324, -0.222, 2.516, 0.146, -0.430, 0.234, -0.153)
+_CHART_HIGH = (-7.743, 0.270, -0.170, 3.001, 0.927, -3.806, 4.706, -2.217)
+_CHART_SLOW = (-7.903, 1.135, 0.073, 2.066, -0.647, 4.309, -10.301, 8.308)
+_CHART_RANGE = (0.3, 0.9)  # share of flooding covered by the chart
 _DIVIDE_BY_CLEAR = {"kister_haas_1990", "bennett_entrainment", "hole_froude", "summers_2010"}
 _POSITIVE = {"weir_length", "liquid_density", "gas_density", "hole_diameter", "hole_area_fraction", "froth_liquid_fraction",
              "tray_spacing", "flow_parameter", "flooding_fraction"}
@@ -234,7 +252,7 @@ def evaluate_tray_correlation(request: dict) -> dict:
         if key != "bennett_1983":
             if values.get("gas_density", 0) >= values.get("liquid_density", float("inf")):
                 return _invalid("gas_density")
-            if values.get("flooding_fraction", 0) > 1:
+            if values.get("flooding_fraction", 0) > 1 or key == "souza_2025" and not _CHART_RANGE[0] <= values["flooding_fraction"] <= _CHART_RANGE[1]:
                 return _invalid("flooding_fraction")
             value = _evaluate_extra(key, values)
             if not isfinite(value):
@@ -277,10 +295,12 @@ def _evaluate_extra(key, x):
         gas_share = 1 - 1 / (1 + 1.4 * sqrt(difference / x["gas_density"]))
         dry = 0.445 * gas_share * (x["surface_tension"] * 1e3 / difference) ** 0.25
         return max(min(dry - 1.4 * x["liquid_load"], 0.8 * dry), 0.0)
-    if key == "ogboja_kuye_1990":
+    if key in ("ogboja_kuye_1990", "souza_2025"):
         f, line = x["flooding_fraction"], log(x["flow_parameter"])
-        return exp(-7.9196 + 1.0891 * f - (0.0705 + 2.1916 * f) * line
-                   + (0.046 - 0.605 * f + 1.2669 * f**2 - 0.9563 * f**3) * line**2)
+        c = _CHART
+        if key == "souza_2025":
+            c = _CHART_SLOW if f < 0.5 else _CHART_LOW if x["flow_parameter"] <= 0.15 else _CHART_HIGH
+        return exp(c[0] + c[1] * f - (c[2] + c[3] * f) * line + (c[4] + c[5] * f + c[6] * f**2 + c[7] * f**3) * line**2)
     if key == "bennett_entrainment":
         fraction, clear = x["hole_area_fraction"], x["clear_liquid_height"]
         if fraction > 1:

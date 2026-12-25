@@ -83,22 +83,23 @@ def flash(amounts: dict[str, float], water: float, T: float, P: float, *, precip
     def off(size: float) -> float:
         nonlocal guess
         guess = equilibrate(amounts, water, T, precipitate=precipitate, guess=guess, space=Space(size, species=species))
-        return 1 - total_pressure(guess, species) / P
+        return P / total_pressure(guess, species) - 1  # a straight line over the size for a gas that is hardly soluble
 
     steam = partial_pressures(still)["H2O"] if still else 0.0
     gases = sum(n * in_masters(name).get(MASTER[s], 0.0) for name, n in amounts.items() for s in species)
     # The space that all gases need at the pressure that the water leaves them is an upper bound, unless the water boils by itself.
     first = gases / (P - steam) if gases > 0 and steam < 0.98 * P else 0.02 * water / MW_WATER / P
-    rising_root(off, first, 1e-12, (0.0, 1 - total_pressure(still, species) / P) if still else None)
+    rising_root(off, first, 1e-12, (0.0, P / total_pressure(still, species) - 1) if still else None)
     return guess
 
 
-def rising_root(f: Callable[[float], float], x: float, tolerance: float, below: tuple[float, float] | None = None) -> float:
+def rising_root(f: Callable[[float], float], x: float, tolerance: float, below: tuple[float, float] | None = None,
+                above: tuple[float, float] | None = None) -> float:
     """Root x > 0 of a rising function: secants, kept between the bounds that are known. Where f cannot be calculated x counts as too large, and if the root
     does not lie before that, `Dry` is raised. The last call of f is the one at the root."""
-    low, high, blocked = below[0] if below else 0.0, math.inf, False
-    points = [below] if below else []
-    for count in range(100):
+    low, high, blocked = below[0] if below else 0.0, above[0] if above else math.inf, False
+    points = [p for p in (below, above) if p]
+    for count in range(120):
         try:
             y = f(x)
         except (ElectrolyteError, ArithmeticError):
@@ -111,15 +112,15 @@ def rising_root(f: Callable[[float], float], x: float, tolerance: float, below: 
                 low = x
             else:
                 high, blocked = x, False
-            points = [*points[-1:], (x, y)]
-            new = math.nan
-            if len(points) == 2 and points[0][1] != points[1][1]:
+            points = [*sorted(points, key=lambda p: abs(p[1]))[:1], (x, y)]
+            new = x * (0.8 if y > 0 else 1.25)
+            if len(points) == 2 and points[0][1] != y:
                 (a, ya), (b, yb) = points
                 new = b - yb * (b - a) / (yb - ya)
-            if not low < new < high or count % 4 == 3 and high < math.inf:
-                new = 0.5 * (low + high) if high < math.inf else 4 * x
-            if high == math.inf:
-                new = min(new, 10 * x)
+            if high < math.inf and (not low < new < high or count > 8 and count % 2):  # a jump leaves only halving
+                new = 0.5 * (low + high)
+            elif high == math.inf:
+                new = min(new, 10 * x) if new > low else 4 * x
             x = new
         if high < math.inf and high - low <= 1e-14 * high:
             if blocked:

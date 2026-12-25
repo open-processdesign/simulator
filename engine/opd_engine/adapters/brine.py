@@ -36,6 +36,7 @@ R = 8.314462618
 T0 = 298.15
 LOW, HIGH = 273.15, 373.15
 _TOLERANCE, _PASSES = 1e-10, 500
+_HEAT = 1e-11  # share of the enthalpy flow
 _NO_GAS = 1e12  # Pa, a pressure at which nothing boils
 # Laliberté's heat capacities leave the range of measurements near 0 or 100 °C for these pairs.
 _NO_CP = {("Ca+2", "SO4-2"), ("NH4+", "Cl-"), ("NH4+", "NO3-")}
@@ -304,14 +305,18 @@ class Salts:
         boils = self.may_boil(flows, HIGH, P)
         salty = any(flows[k] > 0 for k in self.salts if k not in self.gases.values())
         if boils and salty:  # as a liquid first, and if that would boil, over the amount of steam
+            steam = None
             try:
                 state, found = self.settle(flows, H, _NO_GAS, near, precipitate)
                 if salt_gas.total_pressure(found, tuple(self.gases)) <= P * (1 + 1e-9):
                     return self.laden(self.liquid(state), self.held(state), state.T, P), found
-            except (BrineError, ElectrolyteError, ArithmeticError) as exc:
+                near = state.T
+                if vapour_pressure(found) < 0.8 * P:
+                    steam = salt_gas.flash(self._amounts(flows), flows[self.water] * MW_WATER, near, P, precipitate=precipitate, species=tuple(self.gases)).gas.get("H2O")
+            except (BrineError, ElectrolyteError, ArithmeticError, salt_gas.Dry) as exc:
                 if isinstance(exc, BrineError) and not (exc.code == "brine_range" and exc.params["temperature"] > 100):
                     raise
-            return self._boil(flows, H, P, near, precipitate)
+            return self._boil(flows, H, P, near, precipitate, steam)
         at = lambda T: self.state(flows, T, P, precipitate)
         off = lambda T: (self.heat(at(T)[0]) - H) / size
         a = b = min(max(near, LOW), HIGH)
@@ -321,7 +326,11 @@ class Salts:
             if a == b:
                 return at(LOW - 1 if b == LOW else HIGH + 1)  # not possible, or the limit within a loop
             last = off(b)
-        T = a if first == 0 else brentq(off, a, b, xtol=1e-13, rtol=1e-15)
+        if last == 0 or first == 0:
+            T = b if last == 0 else a
+        else:
+            ends = sorted([(a, first), (b, last)])
+            T = salt_gas.rising_root(off, ends[0][0] - ends[0][1] * (ends[1][0] - ends[0][0]) / (ends[1][1] - ends[0][1]), 1e-10, *ends)
         if boils and abs(off(T)) > 1e-9:
             boiled = self._boil_pure(flows, H, T, P, size)
             if boiled:
@@ -330,7 +339,7 @@ class Salts:
             raise BrineError("brine_heat_jump", f"The data of the crystals end at {T - 273.15:.1f} °C", temperature=round(T - 273.15, 1))
         return at(T)
 
-    def _boil(self, flows: list[float], H: float, P: float, near: float, precipitate: bool) -> tuple[Any, Solution | None]:
+    def _boil(self, flows: list[float], H: float, P: float, near: float, precipitate: bool, guess: float | None) -> tuple[Any, Solution | None]:
         """Solution and gas at P and an enthalpy flow. Every amount of steam has its boiling temperature, and both rise with the heat."""
         species, T, found = tuple(self.gases), min(max(near, LOW), HIGH), None
         amounts, water = self._amounts(flows), flows[self.water] * MW_WATER
@@ -345,7 +354,7 @@ class Salts:
                 T = 1 / u
                 found = equilibrate(amounts, water, T, precipitate=precipitate, guess=found, space=Space(steam=steam, species=species))
                 y = math.log(salt_gas.total_pressure(found, species) / P)
-                if abs(y) < 1e-12 or high - low < 1e-15 * high:
+                if abs(y) < 1e-11 or high - low < 1e-15 * high:
                     return
                 low, high = (u, high) if y > 0 else (low, u)
                 points = [*points[-1:], (u, y)]
@@ -362,10 +371,13 @@ class Salts:
             return (self.heat(self._split(flows, found, T, P)) - H) / scale
 
         try:
-            start = 1e-7 * flows[self.water]
-            first = off(start)
-            if abs(first) > 1e-12:
-                salt_gas.rising_root(off, start - first * scale / 44000.0 if first < 0 else 0.5 * start, 1e-12, (start, first) if first < 0 else None)
+            if guess:
+                salt_gas.rising_root(off, guess, _HEAT)
+            else:
+                start = 1e-7 * flows[self.water]
+                first = off(start)
+                if abs(first) > _HEAT:
+                    salt_gas.rising_root(off, start - first * scale / 44000.0 if first < 0 else 0.5 * start, _HEAT, (start, first) if first < 0 else None)
         except salt_gas.Dry:
             raise BrineError("brine_boils_dry", "All water evaporates", temperature=round(T - 273.15, 1), pressure=round(P / 1e5, 3)) from None
         if not self.in_loop and abs(math.log(salt_gas.total_pressure(found, species) / P)) > 1e-6:

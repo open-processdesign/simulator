@@ -439,6 +439,8 @@ def _specs(u: Any, src: dict[str, str], dst: dict[str, str]) -> None:
         raise BrineError("brine_unit", "This unit is not available with salt solutions")
     needed, allowed = SPECS[u.type]
     given = set(u.specs)
+    if "vapor_fraction" in given:
+        raise BrineError("brine_vapor_fraction", "Give a temperature or a duty")
     ports = {"feed": (set(), {"out"}), "product": ({"in"}, set()), "mixer": (set(src), {"out"}), "splitter": ({"in"}, set(dst)),
              "filter": ({"in"}, {"cake", "filtrate"}), "evaporator": ({"in"}, {"out", "vapor"}), "flash": ({"in"}, {"vapor", "liquid"})}.get(u.type, ({"in"}, {"out"}))
     fits = (set(src), set(dst)) == ports and set(needed) <= given and (u.type == "splitter" or given <= {*needed, *allowed})

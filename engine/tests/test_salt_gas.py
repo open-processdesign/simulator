@@ -263,6 +263,12 @@ def test_a_filter_does_not_take_gas():
     assert not result.converged and result.issues[-1].code == "brine_gas_filter"
 
 
+@pytest.mark.parametrize("kind", ["flash", "heater", "evaporator"])
+def test_a_vapour_fraction_is_refused(kind):
+    result = ReferenceAdapter().simulate(vessel(["H2O", "NaCl"], [(360, {"H2O": KG, "NaCl": 1})], kind, vapor_fraction=q(0.2, "1")))
+    assert not result.converged and result.issues[-1].code == "brine_vapor_fraction"
+
+
 def test_boiling_dry_is_refused():
     result = ReferenceAdapter().simulate(vessel(["H2O", "NaCl"], [(360, {"H2O": KG, "NaCl": 1})], duty=q(2.6e6, "W"), pressure=q(0.2 * 1e5, "Pa")))
     assert not result.converged and result.issues[-1].code == "brine_boils_dry"

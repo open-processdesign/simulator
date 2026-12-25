@@ -1279,6 +1279,10 @@ Two results of Lee–Kesler–Plöcker are wrong and stay visible as known gaps 
 
 The module cites Riazi's Table 3.7 for constants in kelvin (the book was not opened for this check). Five of the six coefficients are those of the API method converted from °F, the last (0.1403) is not: 0.11798 for °F gives 0.1740. Two other sources (Fahim et al. 2010, Table 3.3; Jechura, Colorado School of Mines, with a worked example) have 0.11798, so 0.1740 is used. Only assays with points above 90 % change: their end point rises, by 20 K for a gasoline. Documents keep the cuts that were made before.
 
+## D495 — A second fit of Fair's entrainment chart (Claude; T714)
+
+The fit of Ogboja and Kuye (1990) is up to 36 % off the chart it describes between 60 and 80 % of flooding (Souza, Bagajewicz and Costa, Ind. Eng. Chem. Res. 64 (2025) 2256, table 13). Their own fit follows the chart within 3 % and is offered beside it as `souza_2025`. It exists only from 30 to 90 % of flooding, so other values are refused instead of extrapolated. The older fit stays, because saved requests name it. The distance between the two fits agrees with the published error at all nine shares of flooding, which checks both transcriptions.
+
 ## D740 — Heat capacity of hot gases (Claude, Duet; T621, T1320)
 
 The first choice of `thermo` for about 100 common gases is a polynomial from the reference equation of state. It ends between 300 and 825 K for most of them, and `thermo` goes on along its last slope. At 1000 K ethylene was 17 % too high, butadiene 27 %, acetylene 45 %, methane 3 %, benzene 4 %; heats of cracking, reforming and combustion and equilibrium constants followed. Above its last temperature the polynomial is now joined to TRC's or Shomate's equation, whichever is closer there, and for dimethyl ether to NASA's coefficients. Below the join nothing changes, and the enthalpy has no step.

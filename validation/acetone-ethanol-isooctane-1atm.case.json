@@ -1,0 +1,212 @@
+{
+ "id": "acetone-ethanol-isooctane-1atm",
+ "order": 28,
+ "group": "vle",
+ "title": {
+  "en": "Acetone, ethanol and isooctane at 101.3 kPa",
+  "tr": "101,3 kPa'da aseton, etanol ve izooktan"
+ },
+ "source": {
+  "kind": "experiment",
+  "text": "Ku and Tu, Fluid Phase Equilib. 231 (2005) 99–108",
+  "url": "https://doi.org/10.1016/j.fluid.2005.01.007",
+  "data": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2005.01.007.html"
+ },
+ "note": {
+  "en": "The binary parameters come from binary measurements only, some of them from the same article; these ternary points took no part. Eight points, evenly spaced through the table of the article.",
+  "tr": "İkili parametreler yalnızca ikili ölçümlerden gelir, bir bölümü aynı makaleden; bu üçlü noktalar kullanılmadı. Makalenin tablosundan eşit aralıklarla alınmış sekiz nokta."
+ },
+ "kind": "bubble",
+ "components": [
+  {
+   "id": "acetone",
+   "name": "Acetone",
+   "cas": "67-64-1"
+  },
+  {
+   "id": "ethanol",
+   "name": "Ethanol",
+   "cas": "64-17-5"
+  },
+  {
+   "id": "isooctane",
+   "name": "2,2,4-Trimethylpentane",
+   "cas": "540-84-1"
+  }
+ ],
+ "models": [
+  "NRTL",
+  "WILSON",
+  "UNIQUAC",
+  "UNIFAC_DORTMUND"
+ ],
+ "fixed": {
+  "pressure": {
+   "value": 101.3,
+   "unit": "kPa"
+  }
+ },
+ "units": {
+  "temperature": "K"
+ },
+ "tolerances": {
+  "temperature": 1.0,
+  "y": 0.02
+ },
+ "gaps": [
+  {
+   "model": "NRTL",
+   "quantity": "y",
+   "note": {
+    "en": "Four methods, among them Dortmund UNIFAC, which is not fitted here, differ from the measured vapour in the same direction, by up to 0.04 (too much acetone, too little isooctane), and agree with each other within 0.02 at most points. That speaks for the measurements as part of the cause.",
+    "tr": "Dört yöntem (aralarında burada uydurulmamış olan Dortmund UNIFAC) ölçülen buhardan aynı yönde, en çok 0,04 sapıyor (fazla aseton, az izooktan); çoğu noktada kendi aralarında 0,02 içinde uyuşuyorlar. Bu, nedenin bir bölümünün ölçümler olduğunu düşündürür."
+   }
+  },
+  {
+   "model": "NRTL",
+   "quantity": "temperature",
+   "note": {
+    "en": "Four methods, among them Dortmund UNIFAC, which is not fitted here, differ from the measured vapour in the same direction, by up to 0.04 (too much acetone, too little isooctane), and agree with each other within 0.02 at most points. That speaks for the measurements as part of the cause.",
+    "tr": "Dört yöntem (aralarında burada uydurulmamış olan Dortmund UNIFAC) ölçülen buhardan aynı yönde, en çok 0,04 sapıyor (fazla aseton, az izooktan); çoğu noktada kendi aralarında 0,02 içinde uyuşuyorlar. Bu, nedenin bir bölümünün ölçümler olduğunu düşündürür."
+   }
+  },
+  {
+   "model": "WILSON",
+   "quantity": "y",
+   "note": {
+    "en": "At the points rich in isooctane Wilson gives up to 0.065 too much ethanol and boils 2.7 K too low; its fit of ethanol with isooctane is steep at small ethanol contents. Elsewhere it deviates like the other methods, by up to 0.04.",
+    "tr": "İzooktanca zengin noktalarda Wilson buhara 0,065'e kadar fazla etanol veriyor ve 2,7 K erken kaynıyor; etanol–izooktan uydurması az etanolde diktir. Öteki noktalarda sapması diğer yöntemlerinki gibi, en çok 0,04."
+   }
+  },
+  {
+   "model": "WILSON",
+   "quantity": "temperature",
+   "note": {
+    "en": "At the points rich in isooctane Wilson gives up to 0.065 too much ethanol and boils 2.7 K too low; its fit of ethanol with isooctane is steep at small ethanol contents. Elsewhere it deviates like the other methods, by up to 0.04.",
+    "tr": "İzooktanca zengin noktalarda Wilson buhara 0,065'e kadar fazla etanol veriyor ve 2,7 K erken kaynıyor; etanol–izooktan uydurması az etanolde diktir. Öteki noktalarda sapması diğer yöntemlerinki gibi, en çok 0,04."
+   }
+  },
+  {
+   "model": "UNIQUAC",
+   "quantity": "y",
+   "note": {
+    "en": "Four methods, among them Dortmund UNIFAC, which is not fitted here, differ from the measured vapour in the same direction, by up to 0.04 (too much acetone, too little isooctane), and agree with each other within 0.02 at most points. That speaks for the measurements as part of the cause.",
+    "tr": "Dört yöntem (aralarında burada uydurulmamış olan Dortmund UNIFAC) ölçülen buhardan aynı yönde, en çok 0,04 sapıyor (fazla aseton, az izooktan); çoğu noktada kendi aralarında 0,02 içinde uyuşuyorlar. Bu, nedenin bir bölümünün ölçümler olduğunu düşündürür."
+   }
+  },
+  {
+   "model": "UNIFAC_DORTMUND",
+   "quantity": "y",
+   "note": {
+    "en": "Four methods, among them Dortmund UNIFAC, which is not fitted here, differ from the measured vapour in the same direction, by up to 0.04 (too much acetone, too little isooctane), and agree with each other within 0.02 at most points. That speaks for the measurements as part of the cause.",
+    "tr": "Dört yöntem (aralarında burada uydurulmamış olan Dortmund UNIFAC) ölçülen buhardan aynı yönde, en çok 0,04 sapıyor (fazla aseton, az izooktan); çoğu noktada kendi aralarında 0,02 içinde uyuşuyorlar. Bu, nedenin bir bölümünün ölçümler olduğunu düşündürür."
+   }
+  }
+ ],
+ "points": [
+  {
+   "x": {
+    "acetone": 0.9,
+    "ethanol": 0.049,
+    "isooctane": 0.051
+   },
+   "temperature": 329.2,
+   "y": {
+    "acetone": 0.901,
+    "ethanol": 0.036,
+    "isooctane": 0.063
+   }
+  },
+  {
+   "x": {
+    "acetone": 0.598,
+    "ethanol": 0.245,
+    "isooctane": 0.157
+   },
+   "temperature": 331.39,
+   "y": {
+    "acetone": 0.682,
+    "ethanol": 0.174,
+    "isooctane": 0.144
+   }
+  },
+  {
+   "x": {
+    "acetone": 0.385,
+    "ethanol": 0.35,
+    "isooctane": 0.265
+   },
+   "temperature": 333.83,
+   "y": {
+    "acetone": 0.536,
+    "ethanol": 0.258,
+    "isooctane": 0.206
+   }
+  },
+  {
+   "x": {
+    "acetone": 0.286,
+    "ethanol": 0.343,
+    "isooctane": 0.371
+   },
+   "temperature": 335.64,
+   "y": {
+    "acetone": 0.444,
+    "ethanol": 0.307,
+    "isooctane": 0.249
+   }
+  },
+  {
+   "x": {
+    "acetone": 0.171,
+    "ethanol": 0.136,
+    "isooctane": 0.693
+   },
+   "temperature": 337.93,
+   "y": {
+    "acetone": 0.409,
+    "ethanol": 0.283,
+    "isooctane": 0.308
+   }
+  },
+  {
+   "x": {
+    "acetone": 0.097,
+    "ethanol": 0.653,
+    "isooctane": 0.25
+   },
+   "temperature": 340.8,
+   "y": {
+    "acetone": 0.177,
+    "ethanol": 0.537,
+    "isooctane": 0.286
+   }
+  },
+  {
+   "x": {
+    "acetone": 0.049,
+    "ethanol": 0.706,
+    "isooctane": 0.245
+   },
+   "temperature": 342.69,
+   "y": {
+    "acetone": 0.105,
+    "ethanol": 0.586,
+    "isooctane": 0.309
+   }
+  },
+  {
+   "x": {
+    "acetone": 0.032,
+    "ethanol": 0.025,
+    "isooctane": 0.943
+   },
+   "temperature": 354.94,
+   "y": {
+    "acetone": 0.186,
+    "ethanol": 0.23,
+    "isooctane": 0.584
+   }
+  }
+ ]
+}

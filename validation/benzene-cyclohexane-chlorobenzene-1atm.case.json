@@ -1,0 +1,262 @@
+{
+ "id": "benzene-cyclohexane-chlorobenzene-1atm",
+ "order": 29,
+ "group": "vle",
+ "title": {
+  "en": "Benzene, cyclohexane and chlorobenzene at 101.3 kPa",
+  "tr": "101,3 kPa'da benzen, sikloheksan ve klorobenzen"
+ },
+ "source": {
+  "kind": "experiment",
+  "text": "Silva, Mattedi, Gonzalez-Olmos and Iglesias, J. Chem. Thermodyn. 38 (2006) 1725–1736",
+  "url": "https://doi.org/10.1016/j.jct.2005.12.003",
+  "data": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2005.12.003.html"
+ },
+ "note": {
+  "en": "The binary parameters come from binary measurements only; these ternary points took no part. Eight points, evenly spaced through the table of the article.",
+  "tr": "İkili parametreler yalnızca ikili ölçümlerden gelir; bu üçlü noktalar kullanılmadı. Makalenin tablosundan eşit aralıklarla alınmış sekiz nokta."
+ },
+ "kind": "bubble",
+ "components": [
+  {
+   "id": "benzene",
+   "name": "Benzene",
+   "cas": "71-43-2"
+  },
+  {
+   "id": "cyclohexane",
+   "name": "Cyclohexane",
+   "cas": "110-82-7"
+  },
+  {
+   "id": "chlorobenzene",
+   "name": "Chlorobenzene",
+   "cas": "108-90-7"
+  }
+ ],
+ "models": [
+  "NRTL",
+  "WILSON",
+  "UNIQUAC",
+  "UNIFAC_DORTMUND",
+  "PR",
+  "SRK"
+ ],
+ "fixed": {
+  "pressure": {
+   "value": 101.3,
+   "unit": "kPa"
+  }
+ },
+ "units": {
+  "temperature": "K"
+ },
+ "tolerances": {
+  "temperature": 1.0,
+  "y": 0.02
+ },
+ "gaps": [
+  {
+   "model": "NRTL",
+   "quantity": "temperature",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
+    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+   }
+  },
+  {
+   "model": "NRTL",
+   "quantity": "y",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
+    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+   }
+  },
+  {
+   "model": "WILSON",
+   "quantity": "temperature",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
+    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+   }
+  },
+  {
+   "model": "WILSON",
+   "quantity": "y",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
+    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+   }
+  },
+  {
+   "model": "UNIQUAC",
+   "quantity": "temperature",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
+    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+   }
+  },
+  {
+   "model": "UNIQUAC",
+   "quantity": "y",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
+    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+   }
+  },
+  {
+   "model": "UNIFAC_DORTMUND",
+   "quantity": "temperature",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
+    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+   }
+  },
+  {
+   "model": "UNIFAC_DORTMUND",
+   "quantity": "y",
+   "note": {
+    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
+    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+   }
+  },
+  {
+   "model": "PR",
+   "quantity": "y",
+   "note": {
+    "en": "Neither ChemSep nor the archive has k_ij of chlorobenzene with benzene or cyclohexane; both are zero. The boiling points come out up to 3 K too low.",
+    "tr": "Klorobenzenin benzen ve sikloheksanla k_ij değeri ne ChemSep'te ne arşivde var; ikisi de sıfır. Kaynama noktaları 3 K'e kadar düşük çıkıyor."
+   }
+  },
+  {
+   "model": "PR",
+   "quantity": "temperature",
+   "note": {
+    "en": "Neither ChemSep nor the archive has k_ij of chlorobenzene with benzene or cyclohexane; both are zero. The boiling points come out up to 3 K too low.",
+    "tr": "Klorobenzenin benzen ve sikloheksanla k_ij değeri ne ChemSep'te ne arşivde var; ikisi de sıfır. Kaynama noktaları 3 K'e kadar düşük çıkıyor."
+   }
+  },
+  {
+   "model": "SRK",
+   "quantity": "y",
+   "note": {
+    "en": "Neither ChemSep nor the archive has k_ij of chlorobenzene with benzene or cyclohexane; both are zero. The boiling points come out up to 3 K too low.",
+    "tr": "Klorobenzenin benzen ve sikloheksanla k_ij değeri ne ChemSep'te ne arşivde var; ikisi de sıfır. Kaynama noktaları 3 K'e kadar düşük çıkıyor."
+   }
+  },
+  {
+   "model": "SRK",
+   "quantity": "temperature",
+   "note": {
+    "en": "Neither ChemSep nor the archive has k_ij of chlorobenzene with benzene or cyclohexane; both are zero. The boiling points come out up to 3 K too low.",
+    "tr": "Klorobenzenin benzen ve sikloheksanla k_ij değeri ne ChemSep'te ne arşivde var; ikisi de sıfır. Kaynama noktaları 3 K'e kadar düşük çıkıyor."
+   }
+  }
+ ],
+ "points": [
+  {
+   "x": {
+    "benzene": 0.012,
+    "cyclohexane": 0.111,
+    "chlorobenzene": 0.877
+   },
+   "temperature": 394.6,
+   "y": {
+    "benzene": 0.033,
+    "cyclohexane": 0.387,
+    "chlorobenzene": 0.58
+   }
+  },
+  {
+   "x": {
+    "benzene": 0.361,
+    "cyclohexane": 0.497,
+    "chlorobenzene": 0.142
+   },
+   "temperature": 358.86,
+   "y": {
+    "benzene": 0.412,
+    "cyclohexane": 0.554,
+    "chlorobenzene": 0.034
+   }
+  },
+  {
+   "x": {
+    "benzene": 0.231,
+    "cyclohexane": 0.166,
+    "chlorobenzene": 0.603
+   },
+   "temperature": 376.88,
+   "y": {
+    "benzene": 0.406,
+    "cyclohexane": 0.359,
+    "chlorobenzene": 0.235
+   }
+  },
+  {
+   "x": {
+    "benzene": 0.391,
+    "cyclohexane": 0.369,
+    "chlorobenzene": 0.24
+   },
+   "temperature": 361.75,
+   "y": {
+    "benzene": 0.468,
+    "cyclohexane": 0.473,
+    "chlorobenzene": 0.059
+   }
+  },
+  {
+   "x": {
+    "benzene": 0.249,
+    "cyclohexane": 0.226,
+    "chlorobenzene": 0.525
+   },
+   "temperature": 372.77,
+   "y": {
+    "benzene": 0.394,
+    "cyclohexane": 0.426,
+    "chlorobenzene": 0.18
+   }
+  },
+  {
+   "x": {
+    "benzene": 0.142,
+    "cyclohexane": 0.528,
+    "chlorobenzene": 0.33
+   },
+   "temperature": 365.37,
+   "y": {
+    "benzene": 0.195,
+    "cyclohexane": 0.707,
+    "chlorobenzene": 0.098
+   }
+  },
+  {
+   "x": {
+    "benzene": 0.927,
+    "cyclohexane": 0.042,
+    "chlorobenzene": 0.031
+   },
+   "temperature": 355.58,
+   "y": {
+    "benzene": 0.934,
+    "cyclohexane": 0.059,
+    "chlorobenzene": 0.007
+   }
+  },
+  {
+   "x": {
+    "benzene": 0.561,
+    "cyclohexane": 0.43,
+    "chlorobenzene": 0.009
+   },
+   "temperature": 351.54,
+   "y": {
+    "benzene": 0.561,
+    "cyclohexane": 0.437,
+    "chlorobenzene": 0.002
+   }
+  }
+ ]
+}

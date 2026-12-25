@@ -1324,6 +1324,22 @@ For the equations of state that `thermo` does not know, its answer at given T an
 
 ChemSep's set comes from one pressure and has the wrong slope with temperature. A fit of all four constants to 50 measured points from 13 to 101 kPa replaces it. A file with own values for the pair keeps the table against which they were entered.
 
+## D790 — Five pairs whose only measurements are contradicted (Claude; T608, T610 to T612)
+
+Activity coefficients at infinite dilution from other laboratories differ by a factor of 3 to 20 from what the fitted parameters of five pairs give (list `CONTRADICTED` in `engine/scripts/thermoml.py`, comparison `check_activity.py`). The articles behind them are left out, and the pairs go back to estimates. A pair counts as contradicted if every method misses by more than a factor of 2 after an allowance of 25 kJ/mol for the distance in temperature. That rule was written after the comparison; the gap between the five (1.16 to 1.39) and all others (below 0.51) is why it was not made finer. All other parameters are unchanged.
+
+## D791 — No Henry's constant from data near the critical point of the solvent (Claude; T616)
+
+Points above 0.85 Tc of the solvent are left out. There the solvent expands, ln H turns, and an extrapolation to room temperature was wrong by a factor of 5 for propane and butane in methanol.
+
+## D792 — IUPAC evaluations replace single articles in the Henry table (Claude; T616)
+
+For 13 pairs the Solubility Data Series gives an equation or value from all measurements known then. It takes the place of the points of the archive. Only the numbers of the equations are taken, with the volume as reference; pages were checked by eye because the scans read badly.
+
+## D793 — The HDA example no longer sets the k_ij of hydrogen to zero (Claude; T537)
+
+The file had zero for every pair "because that reproduces the stream table". For hydrogen it does not: its amount in the light ends was up to 72 % off. With the engine's k_ij for benzene (fitted to measurements) and toluene (E-PPR78) it is within 7 %, and two known gaps of the Validation Center are gone. The k_ij of methane stays zero, although measurements contradict it, because CHEMCAD's table is met only so. Files that users saved keep their own values.
+
 ## D761 — The reflux of the shortcut column is liquid (Claude, Duet; T1292)
 
 With `condenser_temperature` the reflux had the state of the distillate; with a vapour distillate the duties were close to zero. The reflux is now the liquid of the drum, or the liquid in equilibrium with the distillate at its dew point. The benzene column of the HDA plant, whose distillate carries some gas, changes by 0.15 %.

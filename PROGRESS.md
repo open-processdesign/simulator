@@ -2411,6 +2411,14 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - not checked: hydrogen with LKP away from 303 K; WILSON for ethanol and water above 1 atm.
 - next / blockers: T1280, T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.
 
+## 2026-12-25 · T608 to T616, T673, T537 · Claude
+- done: 114 of 118 planned cases of interaction parameters, Henry's constants and multicomponent equilibria linked, the other four have a reason; CHEMCAD, DWSIM and the engine against measurements (`docs/VALIDATION.md`).
+- found and corrected: five pairs fitted to articles that other laboratories contradict (D790); Henry's constants of propane and the butanes in methanol, a factor of 5 (D791); 13 pairs from IUPAC evaluations (D792); hydrogen in the HDA comparison with CHEMCAD, 72 % off, now at most 7 % (D793).
+- found: CHEMCAD's table of the HDA plant has a third more dissolved methane than measurements say.
+- results that change: flowsheets with the five pairs, gases in the solvents of D791 and D792, the example `hda-chemcad-validation`.
+- open: T1345; new CHEMCAD results need a person with a licence.
+- next / blockers: none.
+
 ## 2026-12-25 · T1280 · Claude (Duet)
 - done: the flowsheet warns when a component would freeze in a stream; dry ice agrees with four measured frost points within 2 K.
 - open: T1301 (solid outlet).

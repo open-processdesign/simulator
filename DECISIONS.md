@@ -1366,6 +1366,18 @@ With `condenser_temperature` the reflux had the state of the distillate; with a 
 
 The share filled is an event of the integrator like the other limits; the run ends at the moment the vessel is full, whatever the accuracy.
 
+## D810 — Gases in water follow IAPWS (Claude; T1346)
+
+Tests over the whole temperature range showed Henry's constants in water up to 22 times too high at 200 °C, because fits near room temperature were extrapolated. For the 14 gases of the IAPWS guideline G7-04 its equation comes first (built by `scripts/build_henry_iapws.py`, own fit of the form the engine uses, within 0.22 %); Sander's compilation and ChemSep serve the rest. The limit of the PSRK test for nitrogen at 25 °C went from 25 to 26 %, because its reference value changed.
+
+## D811 — Pairs without a table follow PC-SAFT before UNIFAC (Claude; T1345)
+
+The k_ij of Rehner, Bardow and Gross were in the engine for PC-SAFT only, though they carry measurements of some 6,800 pairs. An activity model without a table for a pair is now fitted to the liquid of PC-SAFT with that k_ij, and a cubic equation without ChemSep or E-PPR78 takes the k_ij whose liquid is nearest, instead of zero. Against measurements at infinite dilution that no fit had seen, the median error in ln γ falls from 0.31 to 0.20. Pairs with water keep UNIFAC (or zero): there PC-SAFT was worse, up to a factor of 90. Two pairs whose boiling points D790 found contradicted are left out too. The source stays "estimated", because the parameters of the chosen model were not fitted to measurements themselves. Results of flowsheets with estimated pairs change; values saved in a file do not.
+
+## D812 — A warning 50 K outside the measurements of a pair (Claude; T1345)
+
+The limit is where the typical error of γ passes 10 % (figures in `docs/VALIDATION.md`). It counts only for streams whose composition follows from an equilibrium, and only for parameters fitted by this project, whose temperatures are known. A cold liquid feed gives none: nothing separates there. The warning does not change a result.
+
 ## D780 — Salts, acids and bases are components; the ions follow (Claude; T359)
 
 PITZER flowsheets take water with the salts, acids and bases of a list, and a stream keeps them as its components. The solution, its pH and all species are calculated from them. One solution can be written with several sets of components (HCl and NaOH, or NaCl and water), so every solution is written in one way: the set of flows that costs least, where free acids and bases cost most and salts least. Neutralisation and precipitation then show in the flows, streams can be added and compared, and both solvers can use them as unknowns. A crystal that could form but is not in the list stops the calculation with its name; leaving it out silently would give a supersaturated solution. Balances of a unit show what a reaction made beside what is missing.

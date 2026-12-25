@@ -1,4 +1,4 @@
-"""k_ij of the cubic equations of state (T180): measured values, group estimates, PR → SRK.
+"""k_ij of the cubic equations of state (T180): measured values, estimates, PR → SRK.
 
 Order for a pair without a value in the document:
 
@@ -6,8 +6,9 @@ Order for a pair without a value in the document:
 1. ChemSep's Peng–Robinson table (fits to the DECHEMA data collection; shipped with `thermo`).
 2. E-PPR78, the group-contribution method of Jaubert and co-workers, at 298.15 K (Qian, Jaubert &
    Privat, Fluid Phase Equilib. 354 (2013) 212; parameters shipped with `thermo`, MIT).
+3. The value whose liquid is nearest to PC-SAFT with its published k_ij (`pcsaft_pairs`, D811).
 
-SRK takes the same values, converted with the relation of Jaubert & Privat (Fluid Phase Equilib.
+SRK takes the values of 1 and 2, converted with the relation of Jaubert & Privat (Fluid Phase Equilib.
 295 (2010) 26): two cubic equations give the same excess Helmholtz energy at infinite pressure if
 
     E_ij(SRK) = ξ E_ij(PR),   E_ij = δ_i² + δ_j² − 2 δ_i δ_j (1 − k_ij),   δ = √a / b,
@@ -65,12 +66,17 @@ def eppr78(cas_i: str, cas_j: str, T: float = T_REF) -> float | None:
     return PPR78_kij(T, gi, gj, *critical, version="extended")
 
 
-def _delta(package: str, cas: str, T: float) -> float:
-    """√a / b of a pure component, Pa^0.5."""
+def attraction_and_size(package: str, cas: str, T: float) -> tuple[float, float]:
+    """a (J·m³/mol²) and b (m³/mol) of a pure component."""
     tc, pc, w = Tc(cas), Pc(cas), omega(cas)
     m = (0.37464 + 1.54226 * w - 0.26992 * w * w) if package == "PR" else (0.480 + 1.574 * w - 0.176 * w * w)
-    root_alpha = abs(1 + m * (1 - math.sqrt(T / tc)))
-    return math.sqrt(_OMEGA_A[package] / pc) * R * tc * root_alpha / (_OMEGA_B[package] * R * tc / pc)
+    return _OMEGA_A[package] * (R * tc * (1 + m * (1 - math.sqrt(T / tc)))) ** 2 / pc, _OMEGA_B[package] * R * tc / pc
+
+
+def _delta(package: str, cas: str, T: float) -> float:
+    """√a / b of a pure component, Pa^0.5."""
+    a, b = attraction_and_size(package, cas, T)
+    return math.sqrt(a) / b
 
 
 def srk_from_pr(kij: float, cas_i: str, cas_j: str, T: float = T_REF) -> float:
@@ -83,7 +89,7 @@ def srk_from_pr(kij: float, cas_i: str, cas_j: str, T: float = T_REF) -> float:
 
 @lru_cache(maxsize=4096)
 def _without_measurements(package: str, cas_i: str, cas_j: str) -> Kij | None:
-    """k_ij from ChemSep's table or from groups."""
+    """k_ij from ChemSep's table, from groups or from PC-SAFT."""
     pair: Any = [cas_i, cas_j]
     measured = float(IPDB.get_ip_specific(_TABLE, pair, "kij")) if IPDB.has_ip_specific(_TABLE, pair, "kij") else None
     estimate = eppr78(cas_i, cas_j)
@@ -92,7 +98,10 @@ def _without_measurements(package: str, cas_i: str, cas_j: str) -> Kij | None:
     elif estimate is not None:
         found = Kij(round(estimate, 4), "estimated", "E-PPR78")
     else:
-        return None
+        from . import pcsaft_pairs  # it needs this module
+
+        nearest = pcsaft_pairs.kij(package, cas_i, cas_j)
+        return Kij(nearest, "estimated", pcsaft_pairs.REFERENCE) if nearest is not None else None
     if package == "PR":
         return found
     return Kij(round(srk_from_pr(found.value, cas_i, cas_j), 4), found.source, f"{found.reference}, PR → SRK")

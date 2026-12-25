@@ -535,15 +535,38 @@ The Wilson parameters of ethanol and water fitted in D743 pass this check better
 
 **Pairs taken out (D790).** Five pairs rested on articles that miss these measurements by a factor of 3 to 20: o-, m- and p-xylene with N-methylformamide, 2-butanone with dimethyl sulfoxide, and isopropanol with N-methylpyrrolidone. The limit was drawn after the comparison had been seen; the five lie at 1.16 to 1.39 on its scale, all others below 0.51. The estimates that take their place agree with the measurements for the first four. For isopropanol and N-methylpyrrolidone the estimate is no better (−1.5 instead of −1.3 in ln γ), because it is made at the mean boiling point, 416 K.
 
-**Limits.** 26 articles of one group at about 95 kPa (182 pairs, 120 of them with no other article) miss Dortmund UNIFAC by 8 % (median) where other articles miss it by 3 %; they stay in use. Three tables that were published twice count as two articles. A temperature outside the range of a parameter gives no warning; the range is in its reference.
+**Limits.** 26 articles of one group at about 95 kPa (182 pairs, 120 of them with no other article) miss Dortmund UNIFAC by 8 % (median) where other articles miss it by 3 %; they stay in use. Three tables that were published twice count as two articles.
 
 **Measured ternary mixtures (T673).** No point of them took part in a fit.
 
 | Mixture | Result |
 |---|---|
 | Acetone, ethanol and isooctane, 1 atm | T within 1 K (NRTL 1.4 K, Wilson 2.7 K), y up to 0.04 off (Wilson 0.065); four methods err alike |
-| Benzene, cyclohexane and chlorobenzene, 1 atm | T up to 8 K too low with estimates, 3 K with cubic equations: there are no data for cyclohexane with chlorobenzene (T1345) |
+| Benzene, cyclohexane and chlorobenzene, 1 atm | y within 0.02 (0.004 on average; Dortmund UNIFAC 0.06 and 0.017); T up to 5 K below the article, whose temperatures do not belong to its pressure (next section) |
 | Difluoromethane, pentafluoroethane and propane, 278 K | P within 3 %, y up to 0.06 off |
+
+### Estimates from PC-SAFT with a published k_ij (T1345; `engine/tests/test_pcsaft_pairs.py`)
+
+Rehner, Bardow and Gross (2023) fitted k_ij of PC-SAFT to equilibria of some 6,800 pairs of the app. Where a pair has no table of its own, the activity models now follow this liquid before UNIFAC, and Peng–Robinson and SRK follow it where k_ij was zero (D811). Pairs with water are left out.
+
+| Compared (without water) | PC-SAFT, median; 90 % | Before |
+|---|---|---|
+| ln γ over the whole composition against NRTL fitted to measurements, 1,110 pairs (rms) | 0.06; 0.19 | UNIFAC 0.10; 0.31 |
+| The same, neither substance bonds to itself (590) | 0.04; 0.13 | 0.09; 0.29 |
+| Activity coefficients at infinite dilution, 142 series for pairs without a table, NRTL (`tests/data/dilute_pairs.csv`) | 0.20; 0.73 | 0.31; 0.90 |
+| The same with Peng–Robinson, 119 series without E-PPR78 | 0.30; 1.10 | 0.79; 1.83 with k_ij = 0 |
+| k_ij of Peng–Robinson against the one fitted to measurements, 1,105 pairs without E-PPR78 | off by 0.005 to 0.009; 0.02 to 0.03 | zero is off by 0.02 to 0.04; 0.07 to 0.09 |
+
+- The rows at infinite dilution are independent. The others are not: the k_ij of PC-SAFT were fitted to equilibria too, partly perhaps to the same articles.
+- The more the two methods differ, the more often PC-SAFT is right: in 88 to 100 % of the 104 pairs whose ln γ differ by more than 0.3 (rms).
+- Two pairs stay out, because their boiling points are contradicted (D790): dimethyl sulfoxide with 2-butanone, isopropanol with N-methylpyrrolidone.
+- **Alkanes in methanol** with a cubic equation: at 25 °C and 1 atm propane dissolves 47 %, butane 71 % and isobutane 59 % too little (IUPAC); with zero it was −34 to +15 %. One k_ij cannot serve a trace and the whole range where hydrogen bonds matter. PC-SAFT and Henry's constants do better.
+- **With water PC-SAFT is worse** at infinite dilution (35 series for pairs without a table: 90 % within a factor of 43, UNIFAC within 2.9); toluene comes out 90 times too soluble. These pairs keep UNIFAC.
+- UNIFAC stays better for single polar solvents: PC-SAFT is off by a factor of 16 for naphthalene in ethylene glycol and of 4 for cyclopentane in N-methylpyrrolidone.
+- **Cyclohexane with chlorobenzene.** No binary measurement can be opened: the archive has none, and the article that measured it (doi 10.1021/je000059l) is not open. With PC-SAFT the vapour of the ternary mixtures with benzene is met within 0.02, and no point of them was used.
+- **The temperatures of that ternary article (10.1016/j.jct.2005.12.003) contradict themselves.** Benzene with 3.2 % cyclohexane boils 1.6 K above its own pure benzene, although the azeotrope of the article boils 2.6 K below. PC-SAFT puts the 95 mixtures at 103.5 (2), 107.5 (24) or 114.8 kPa (69) instead of 101.3, each within 0.5 %. The one binary point of the article that had entered the fit for benzene with cyclohexane is taken out; the change is below 0.1 % in pressure.
+
+**Far from the measurements (D812).** NRTL with b_ij alone, matched at one end of the range of the 182 pairs of the next section that were measured over 50 K or more, leaves an rms error in ln γ of 0.05 at 20 K, 0.10 at 40 K, 0.13 at 50 K, 0.21 at 75 K (median; 90th percentile 0.11, 0.23, 0.29, 0.45). These pairs were chosen because temperature matters for them, so others do better. A separation more than 50 K outside the measurements gives a warning. Values of ChemSep name no temperatures and give none.
 
 ### NRTL with τ_ij = a_ij + b_ij/T (T366; `engine/tests/test_nrtl_temperature.py`, `engine/scripts/build_nrtl_temperature.py --check`)
 
@@ -553,7 +576,7 @@ The Wilson parameters of ethanol and water fitted in D743 pass this check better
 |---|---|---|
 | Bubble pressure, points used in the fit | 0.8 %; 2.1 % | 1.4 %; 4.1 % |
 | Heat of mixing, points used in the fit (183 pairs) | 1.8 %; 4.3 % | 49 %; 87 % |
-| Bubble pressure, articles left out of the fit (213) | 2.2 %; 8.5 % | 2.8 %; 10.4 % |
+| Bubble pressure, articles left out of the fit (210) | 2.2 %; 8.5 % | 2.9 %; 10.4 % |
 | Heat of mixing, articles left out of the fit (41) | 6.0 %; 18 % | 44 %; 69 % |
 | Methanol and water at 1 atm, DECHEMA data not used in the fit | P within 2 %, y within 0.012 | |
 | Azeotropes at 52 pressures, mean deviation of the composition | 0.012 | 0.015 |
@@ -1577,3 +1600,25 @@ These DWSIM cases show that two programs agree with the same parameters, not tha
 | Carbon dioxide with 10 % methane, 280.9 and 282.6 K | Energies 11 (2018) 1984 | 6 %, 0.5 K |
 
 **Limits.** The same mixture at 285.0 K comes out 20 % high. Mixtures with ethane, propane, butanes, nitrogen or H₂S were not compared with measurements. Only with liquid water, from 0 to 25 °C.
+
+## Planned cases that had no test (T1346; `engine/tests/test_val_method_ranges.py`, `test_val_phase_cases.py`, `test_val_unit_cases.py`)
+
+211 planned cases are linked to a test that existed or was written for them; 399 stay open, each with its reason in `docs/validation_case_plan.csv` (mostly no measured data that can be opened, or an independent expert).
+
+**Corrected: gases in water (D810).** Henry's constants of 14 gases in water now follow IAPWS G7-04 (Fernández-Prini, Alvarez, Harvey, J. Phys. Chem. Ref. Data 32 (2003) 903) from 0 to 200 °C. Before, a fit near room temperature was extrapolated.
+
+| Gas | Old constant against IAPWS |
+|---|---|
+| Nitrogen | +42 % at 80 °C, +77 % at 100 °C, +246 % at 150 °C, 7 times at 200 °C |
+| Hydrogen | +40 % at 100 °C, +270 % at 200 °C |
+| Krypton | −38 % at 80 °C, −98 % at 200 °C |
+| SF₆ | 22 times at 200 °C |
+| CO₂, O₂, CH₄, CO, H₂S, ethane | within about 17 % |
+
+Known limits that the new tests hold in place:
+
+- **Vapour pressures at low temperature** (0.45 T_c, against the reference equations): Lee–Kesler–Plöcker 4 to 12 % low, CPA 3 to 15 % low, PRSV 8 % low for ethanol and 4.6 % for methanol; Peng–Robinson 11 % high for benzene at 5 kPa.
+- **Liquid densities:** CPA 4 to 10 % low for alkanes; Lee–Kesler–Plöcker and PC-SAFT within 3 %.
+- **Petroleum cuts (Riazi and Daubert) of pure hydrocarbons:** molar mass up to 7 % high, vapour pressures at low pressure up to 20 % high.
+- **Diffusion in liquids:** Wilke–Chang gives water in methanol 2.6 times too fast. The Vignes mean leaves out the thermodynamic factor, so in the middle of alcohols or acetone with water it is 3 to 5 times too high (T1347).
+- The vapour-pressure curves of the library come from the same reference equations as those of CoolProp for many substances; agreement of the two is not an independent check and is not counted as one.

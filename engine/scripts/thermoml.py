@@ -26,13 +26,15 @@ VAPOR_PRESSURE, BOILING = "Vapor or sublimation pressure, kPa", "Boiling tempera
 # Articles whose records are wrong: this one calls its chloroform chloromethane (compare the abstract).
 FAULTY = {"10.1021/je800200j"}
 # Boiling points and pressures that activity coefficients at infinite dilution of other laboratories contradict by a
-# factor of 3 to 20 (`check_activity.py`, D790). The two articles on N-methylformamide print the same table.
+# factor of 3 to 20 (`check_activity.py`, D790), or that contradict themselves. The two articles on N-methylformamide print the same table.
 CONTRADICTED = {
     ("106-42-3", "123-39-7"): {"10.1016/j.fluid.2009.12.002", "10.1021/je100517z"},  # p-xylene, N-methylformamide
     ("108-38-3", "123-39-7"): {"10.1016/j.fluid.2009.12.002", "10.1021/je100517z"},  # m-xylene, N-methylformamide
     ("123-39-7", "95-47-6"): {"10.1016/j.fluid.2009.12.002", "10.1021/je100517z"},  # N-methylformamide, o-xylene
     ("67-68-5", "78-93-3"): {"10.1016/j.jct.2007.04.004"},  # dimethyl sulfoxide, 2-butanone
     ("67-63-0", "872-50-4"): {"10.1016/j.jct.2008.09.021"},  # isopropanol, N-methylpyrrolidone
+    # Cyclohexane, benzene: boils 1.6 K above pure benzene at x = 0.032, though the azeotrope of the same article boils below both (D811).
+    ("110-82-7", "71-43-2"): {"10.1016/j.jct.2005.12.003"},
 }
 COMPONENTS = Path(__file__).resolve().parents[2] / "web" / "src" / "data" / "components.json"
 

@@ -103,7 +103,7 @@ from ..data import wilson_pairs
 from . import freezing, near_critical, pressure_search
 from .dense_phases import as_gas, two_liquids as two_dense_liquids
 from .column import ColumnDraw, ColumnError, ColumnFeed, solve_column
-from . import activity_estimates, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, liquid_enthalpy, mixture_rules, prsv_mix, psrk, saft, translated_pr, transport, vle_data
+from . import activity_estimates, amine, classic_activity, correlations, cubic_kij, formation, gerg_mixture, group_models, k_models, liquid_enthalpy, mixture_rules, prsv_mix, psrk, saft, translated_pr, transport, vle_data
 from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash, HelmholtzPhase
@@ -142,12 +142,12 @@ _CONTACT_COLUMNS = {
     "liquid_liquid_extractor": (("light_liquid_in", "heavy_liquid_in"), ("light_liquid", "heavy_liquid")),
 }
 UNIT_TYPES = UNIT_TYPES.union(_MULTIPHASE_PORTS, _CONTACT_COLUMNS)
-THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97", "KVALUE", "GRAYSON"}) | saft.HELMHOLTZ_PACKAGES | _GROUP_ACTIVITY_PACKAGES | classic_activity.PACKAGES
+THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILSON", "UNIQUAC", "IAPWS97", "KVALUE", "GRAYSON", "AMINE"}) | saft.HELMHOLTZ_PACKAGES | _GROUP_ACTIVITY_PACKAGES | classic_activity.PACKAGES
 
 # Equations of state for both phases, with one k_ij per pair.
 EOS_PACKAGES = frozenset({"PR", "PRSV", "TCPR", "SRK"}) | saft.HELMHOLTZ_PACKAGES
 # Methods chosen for their liquid volumes, which then replace the liquid-volume correlations.
-_OWN_VOLUME = frozenset({"TCPR", "BWRS", "GERG2008"})
+_OWN_VOLUME = frozenset({"TCPR", "BWRS", "GERG2008", "AMINE"})
 
 # Units whose products follow from phase equilibrium, and the mole fraction below which a pair is not looked at there.
 _EQUILIBRIUM_UNITS = frozenset({"flash", "shortcut_column", "distillation_column", *_MULTIPHASE_PORTS, *_CONTACT_COLUMNS})
@@ -295,6 +295,8 @@ class _Thermo:
 
         if self.package in ("KVALUE", "GRAYSON"):
             gas, liquid = self._k_phases(fs)
+        elif self.package == "AMINE":
+            gas, liquid = self._amine_phases(fs)
         elif self.package == "IDEAL":
             # Raoult's law: ideal gas + ideal liquid with pure-component vapour pressures.
             gas = IdealGas(HeatCapacityGases=self.props.HeatCapacityGases)
@@ -361,14 +363,16 @@ class _Thermo:
         if self.package in ("NRTL", "WILSON", "UNIQUAC", *classic_activity.BINARY):
             self._report_estimates(fs)
         activity = isinstance(liquid, GibbsExcessLiquid) and self.package != "IDEAL"
-        if self.package not in ("KVALUE", "GRAYSON") and fs.thermo.enthalpy not in (None, self.package):
+        if self.package not in ("KVALUE", "GRAYSON", "AMINE") and fs.thermo.enthalpy not in (None, self.package):
             gas, liquid = self._split(fs.thermo.enthalpy, k_models.of_phase(gas), k_models.of_phase(liquid),
                                       self.package in EOS_PACKAGES)
         # These need the searches of `_flash_energy`: `thermo` solves P–H only for phases of its own.
-        self._searched = self.package in saft.HELMHOLTZ_PACKAGES or isinstance(liquid, k_models.SplitPhase)
+        self._searched = self.package in saft.HELMHOLTZ_PACKAGES or isinstance(liquid, k_models.SplitPhase) and not isinstance(liquid, amine.AmineLiquid)
         if n == 1:
             self.flasher = FlashPureVLS(self.constants, self.props, gas=gas,
                                         liquids=[liquid], solids=[])
+        elif isinstance(liquid, amine.AmineLiquid):
+            self.flasher = amine.AmineFlash(self.constants, self.props, liquid=liquid, gas=gas)
         else:
             flasher = CheckedFlash if activity else BubbleDewFlash if self._searched else FlashVL
             self.flasher = flasher(self.constants, self.props, liquid=liquid, gas=gas)
@@ -399,6 +403,20 @@ class _Thermo:
             for phase in split:
                 phase.twins = k_models.single_root(gas, liquid, parts, self.constants.Tcs, self.constants.Vcs)
         return split
+
+    def _amine_phases(self, fs: Flowsheet) -> tuple[Any, Any]:
+        """Kent and Eisenberg's solution under the gas of Soave, Redlich and Kwong; its solvents mix as in the NRTL package."""
+        solvents = _Thermo(fs.model_copy(update={"thermo": fs.thermo.model_copy(update={"package": "NRTL", "enthalpy": None, "henry_components": sorted(henry_solutes(fs))})}))
+        used = {(row["i"], row["j"]) for row in binary_parameter_table(fs)}
+        self.issues += [i for i in solvents.issues if (i.params.get("i"), i.params.get("j")) in used]
+        gas = CEOSGas(SRKMIX, dict(Tcs=self.constants.Tcs, Pcs=self.constants.Pcs, omegas=self.constants.omegas), HeatCapacityGases=self.props.HeatCapacityGases)
+        if len(self.ids) > 1:
+            solution = amine.Solution(self.cas, solvents.flasher.liquid, gas, self.constants, self.props)
+            return gas, amine.AmineLiquid(solution, solvents.flasher.liquid, self.props.HeatCapacityGases)
+        liquid = solvents.flasher.liquids[0]
+        logs = amine.pure_liquid(liquid, gas, self.props.VaporPressures[0]) if self.cas[0] == amine.WATER else k_models.of_phase(liquid)
+        return tuple(k_models.SplitPhase(f, part, self.props.HeatCapacityGases, liquid=k == 1, one_equation=False)
+                     for k, (f, part) in enumerate(((k_models.of_phase(gas), gas), (logs, liquid))))
 
     def _k_phases(self, fs: Flowsheet) -> tuple[Any, Any]:
         """K-values of the user, or Grayson–Streed with the gas of Redlich and Kwong."""
@@ -621,7 +639,7 @@ class _Thermo:
             if len(nonzero) == 1:
                 return _PureResult(self._pure_thermo(nonzero[0]).flash_raw([1.0], **spec),
                                    nonzero[0], len(zs))
-            if any(self._henry) and all(self._henry[k] for k in nonzero):
+            if any(self._henry) and all(self._henry[k] for k in nonzero) and self.package != "AMINE":
                 return self._gas_thermo().flash_raw(zs, **spec)
             if self.package == "UNIQUAC" and len(nonzero) < len(zs):
                 # thermo's UNIQUAC divides by x_i: absent components get a trace (1e-12).
@@ -1075,6 +1093,8 @@ def _without_saft(fs: Flowsheet) -> list[Any]:
 
 
 def henry_solutes(fs: Flowsheet) -> set[str]:
+    if fs.thermo.package == "AMINE":  # all but the solvents
+        return {c.id for c in fs.components if c.cas != amine.WATER and c.cas not in amine.AMINE_CAS} if len(fs.components) > 1 else set()
     return set(fs.thermo.henry_components) if fs.thermo.package in _HENRY_PACKAGES else set()
 
 
@@ -1120,6 +1140,10 @@ def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
     """
     if fs.thermo.package in ("NRTL", "WILSON", "UNIQUAC", *classic_activity.BINARY) and any(c.petroleum is not None for c in fs.components):
         return []
+    if fs.thermo.package == "AMINE":
+        acid = {c.id for c in fs.components if c.cas in amine.ACID}  # their constants belong to the model
+        water = {c.id for c in fs.components if c.cas == amine.WATER}
+        return [row for row in _with_henry(fs, _nrtl_rows(fs)) if row["i"] not in acid and not (row["name"] in HENRY_NAMES and row["source"] == "missing" and row["j"] not in water)]
     if fs.thermo.package == "NRTL":
         return _with_henry(fs, _nrtl_rows(fs))
     if fs.thermo.package == "WILSON":
@@ -1246,6 +1270,9 @@ def _range_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State]) -> li
         if outside:
             issues.append(_issue(Severity.WARNING, "gerg_range", "thermo", None, streams=", ".join(outside[:5]),
                                  min=low, max=high, pressure=gerg_mixture.P_MAX / 1e6))
+    if fs.thermo.package == "AMINE":
+        found = amine.range_issues(th, {sid: st for sid, st in states.items() if st.zs and st.F > _ZERO_FLOW})
+        issues += [_issue(Severity.WARNING, code, "thermo", None, **params) for code, params in found]
     caloric = fs.thermo.enthalpy or fs.thermo.package
     if caloric in _WATER_HEAT_ERROR and _WATER in th.cas:
         water = th.cas.index(_WATER)
@@ -1389,6 +1416,10 @@ class ReferenceAdapter:
             plain = [cid for cid in ids if cid not in {row.component for row in fs.thermo.k_values}]
             if plain:
                 issues.append(_issue(Severity.INFO, "k_value_missing", "thermo", None, components=", ".join(plain)))
+        if fs.thermo.package == "AMINE":
+            found = [c.cas for c in fs.components]
+            if amine.WATER not in found or sum(c in amine.AMINE_CAS for c in found) != 1:
+                issues.append(_error("amine_components", "thermo", None))
         steam = fs.thermo.package == "IAPWS97"
         if steam and [c.cas for c in fs.components] != ["7732-18-5"]:
             issues.append(_error("unknown_component_data", "component", None,
@@ -1408,7 +1439,7 @@ class ReferenceAdapter:
         if "PSRK" in (fs.thermo.package, fs.thermo.enthalpy):
             issues += [_error("psrk_component", "component", c.id, component=c.name) for c in fs.components if c.cas and not psrk.groups(c.cas)]
         rows = _henry_rows(fs) if henry_solutes(fs) and not petroleum else []
-        for cid in sorted(henry_solutes(fs)):
+        for cid in sorted(henry_solutes(fs) - {c.id for c in fs.components if c.cas in amine.ACID and fs.thermo.package == "AMINE"}):
             if len(fs.components) > 1 and all(r["source"] == "missing" for r in rows if r["i"] == cid):
                 issues.append(_error("no_henry_constant", "component", cid, component=cid))
         for u in units:

@@ -23,7 +23,7 @@ from .migrate import upgrade
 Id = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 
-ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97", "PITZER", "LKP", "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY", "KVALUE", "GRAYSON", "GERG2008", "PSRK"]
+ThermoPackage = Literal["IDEAL", "PR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "PCSAFT", "CPA", "IAPWS97", "PITZER", "LKP", "MARGULES", "VANLAAR", "REGULAR", "PRSV", "TCPR", "BWRS", "FLORY", "KVALUE", "AMINE", "GRAYSON", "GERG2008", "PSRK"]
 # Models whose enthalpy may be combined with the equilibrium of another method (T343).
 EnthalpyPackage = Literal["IDEAL", "PR", "PRSV", "TCPR", "SRK", "PCSAFT", "CPA", "LKP", "BWRS", "GERG2008", "PSRK"]
 UnitType = Literal[

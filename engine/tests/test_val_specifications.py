@@ -9,8 +9,14 @@ import math
 import pytest
 
 import test_adsorption as adsorption
+import test_air_cooler as air
+import test_contact_columns as contact
+import test_gibbs_reactor as gibbs
+import test_kinetic_reactors as kinetic
+import test_multiphase as liquids
 import test_rate_stage as rate_stage
 import test_solids_units as solids
+import test_splitter_yield as yields
 import test_unit_models as units
 from opd_engine.hydraulics import hydraulics
 from opd_engine.runtime import simulate
@@ -579,3 +585,83 @@ def test_reactive_column_catalyst_density_and_third_feed():
     assert halves["extent_1"] == pytest.approx(base["extent_1"], rel=1e-8) and at(out["top"]) == pytest.approx(at(states["top"]), abs=1e-6)
     less, _ = solve(column("reactive_column", murphree_efficiency=q(0.6, "1")), 1e-5)
     assert less["extent_1"] < base["extent_1"]
+
+
+# ---- the first units: outlet pressure given in each way
+
+ISOMERS = {"stoichiometry": {"nbutane": -1, "ibutane": 1}, "k0": 1e6, "Ea": 60000, "orders": {"nbutane": 1}}
+REFORMING = [*gibbs.WGS, {"id": "ch4", "name": "methane", "cas": "74-82-8"}]
+STEAM_REFORMING = {"stoichiometry": {"ch4": -1, "h2o": -1, "co": 1, "h2": 3}}
+OLDER = {
+    "absorber": lambda: contact.contactor("absorber", 3), "stripper": lambda: contact.contactor("stripper", 3), "liquid_liquid_extractor": lambda: contact.extractor(3, ternary=True),
+    "cstr": lambda: kinetic.reactor_doc("cstr", {"temperature": q(400, "K"), "volume": q(0.05, "m3")}, [ISOMERS]),
+    "pfr": lambda: kinetic.reactor_doc("pfr", {"temperature": q(400, "K"), "volume": q(0.05, "m3")}, [ISOMERS]),
+    "equilibrium_reactor": lambda: gibbs.doc(REFORMING, [STEAM_REFORMING], {"ch4": 0.25, "h2o": 0.75}, {"temperature": q(900, "K")}, T=900, P=2e5),
+    "gibbs_reactor": lambda: gibbs.gibbs_doc(REFORMING, {"ch4": 0.25, "h2o": 0.75}, 900, P=2e5),
+    "decanter": lambda: liquids.separation("decanter", "UNIFAC", {"butanol": 0.25, "water": 0.75}, temperature=298.15, pressure=2e5),
+    "three_phase_flash": lambda: liquids.separation("three_phase_flash", "UNIFAC", {"butanol": 0.25, "water": 0.75}, temperature=366.0, pressure=2e5),
+    **{kind: lambda kind=kind: one_unit({"id": "U", "type": kind, "specs": {}}, N2, {"in": st(400, 2e5, 10, {"n2": 1})}, ["out"], "PR") for kind in ("compressor", "polytropic_compressor", "multistage_compressor", "expander")},
+}
+STAGED = {"number_of_stages": q(2, "1"), "intercool_temperature": q(320, "K")}
+
+
+def given(kind, feed=None, **pressures):
+    doc = copy.deepcopy(OLDER[kind]())
+    unit = next(u for u in doc["units"] if u["type"] == kind)
+    for name in ("pressure", "pressure_drop"):
+        unit["specs"].pop(name, None)
+    unit["specs"].update({k: q(v, "Pa") for k, v in pressures.items()}, **(STAGED if kind == "multistage_compressor" else {}))
+    for s in doc["streams"]:
+        if feed and "state" in s:
+            s["state"]["pressure"] = q(feed, "Pa")
+    result = simulate(doc)
+    assert result["converged"], result["issues"]
+    found = result["document"]["results"]
+    balance = found["balance"]["units"][unit["id"]]
+    assert abs(balance["mass_error"]["value"]) < 1e-8 and abs(balance.get("energy_error", {"value": 0.0})["value"]) < 1e-3
+    return found["units"][unit["id"]], [found["streams"][s["id"]] for s in doc["streams"] if s["from"]["unit"] == unit["id"]]
+
+
+def same(one, other, tolerance=1e-9):
+    for a, b in zip(one, other, strict=True):
+        assert at(a, "pressure") == pytest.approx(at(b, "pressure"), rel=1e-12) and at(a, "molar_flow") == pytest.approx(at(b, "molar_flow"), rel=tolerance)
+        assert at(a) == pytest.approx(at(b), rel=tolerance) and a.get("mole_fractions", {}) == pytest.approx(b.get("mole_fractions", {}), abs=tolerance)
+
+
+@pytest.mark.parametrize("kind", ["absorber", "stripper", "liquid_liquid_extractor", "cstr", "pfr", "equilibrium_reactor", "gibbs_reactor", "decanter", "three_phase_flash"])
+def test_pressure_of_a_unit_is_the_pressure_of_its_products(kind):
+    """A unit at a given temperature works at its outlet pressure: feeds that already have it, and a drop that leads to it, give the same products."""
+    own = 1e5 if kind == "liquid_liquid_extractor" else 1.5e5 if kind in ("absorber", "stripper") else 2e5
+    lower = 0.8 * own
+    _, asked = given(kind, pressure=lower)
+    _, fed = given(kind, feed=lower, **({"pressure_drop": 0.0} if kind == "three_phase_flash" else {}))
+    same(asked, fed, 1e-7)
+    assert all(at(s, "pressure") == pytest.approx(lower) for s in asked)
+    if kind not in ("absorber", "stripper", "liquid_liquid_extractor"):
+        same(asked, given(kind, pressure_drop=own - lower)[1])
+    if kind not in ("decanter", "liquid_liquid_extractor"):  # the liquids hardly notice it; gases do
+        before = given(kind, pressure=own)[1]
+        assert any(abs(at(a, "molar_flow") - at(b, "molar_flow")) > 1e-4 or a.get("mole_fractions") != pytest.approx(b.get("mole_fractions"), abs=1e-4) for a, b in zip(asked, before))
+
+
+@pytest.mark.parametrize("specs", [{"temperature": q(1100.0, "K")}, {"duty": q(5e5, "W")}])
+def test_yield_reactor_pressures(specs):
+    """The yields do not depend on it, and an ideal gas keeps its temperature."""
+    base, a, b = (yields.crack(yields.ethane_yields(0.6), **specs, **more)["document"]["results"]["streams"]["S_out"] for more in ({}, {"pressure": q(1.4e5, "Pa")}, {"pressure_drop": q(0.6e5, "Pa")}))
+    assert at(a, "pressure") == at(b, "pressure") == pytest.approx(1.4e5) and at(a) == at(b) == pytest.approx(at(base), abs=0.1)
+    assert a["mole_fractions"] == pytest.approx(base["mole_fractions"])
+
+
+@pytest.mark.parametrize("kind, names, target", [("compressor", ("pressure_increase",), 5e5), ("polytropic_compressor", ("pressure_increase",), 5e5), ("multistage_compressor", ("pressure_increase",), 5e5), ("expander", ("pressure_drop",), 1.2e5)])
+def test_machine_given_by_its_difference(kind, names, target):
+    (plain, out), (other, again) = given(kind, pressure=target), given(kind, **{names[0]: abs(target - 2e5)})
+    same(out, again, 1e-12)
+    assert plain["power"]["value"] == other["power"]["value"]
+    assert plain["power"]["value"] > 0 and (at(out[0]) < 400) == (kind != "compressor" and kind != "polytropic_compressor")  # the last stage of two starts at 320 K
+
+
+def test_air_cooler_process_film():
+    """1/U = 1/h_process + the rest of the resistance, which stays: areas per duty of two coolers on the same air."""
+    found = [simulate(air.cooler({"temperature": q(330, "K"), "process_coefficient": q(h, "W/m2/K")}))["document"]["results"]["units"]["AC"] for h in (1000, 200, 100)]
+    a, b, c = (1 / v["u_overall"]["value"] for v in found)
+    assert (b - a, c - b) == pytest.approx((1 / 200 - 1 / 1000, 1 / 100 - 1 / 200), rel=0.02)

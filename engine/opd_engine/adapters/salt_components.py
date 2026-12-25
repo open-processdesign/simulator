@@ -94,11 +94,6 @@ class Component:
     cp: float | None  # of the crystals, J/(mol K)
     estimated: bool  # heat of solution from the slope of the solubility constant
 
-    @property
-    def neutral(self) -> bool:
-        return self.formula in GASES or self.formula == "H2O"
-
-
 def _component(cas: str) -> Component:
     if cas == WATER:
         return Component(cas, "Water", "H2O", {"H2O": 1.0}, molar_mass("H2O"), (), None, False)

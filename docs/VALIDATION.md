@@ -1646,7 +1646,7 @@ Known limits that the new tests hold in place:
 
 ## Every specification of every unit (T1071; `engine/tests/test_val_specifications.py`)
 
-The coverage record showed about 100 optional specifications in 40 unit types that no converged test set. Each one is now solved, and all balances must close. What it is compared with:
+The coverage record showed about 100 optional specifications that no converged test set. Each one is now solved, and all balances must close. What it is compared with:
 
 | Kind of check | Examples | Tolerance |
 |---|---|---|
@@ -1654,6 +1654,6 @@ The coverage record showed about 100 optional specifications in 40 unit types th
 | Exact relation | decay of a catalyst as a slower reaction, Langmuir's equation at another temperature, machine numbers of a compressor map, opening of a valve | 1e-4 to 1e-9 |
 | Hand calculation in the test | three water lines by Darcy and Colebrook, evaporator areas with Antoine's equation, flue gas and preheated air of a fired heater, Ergun's equation, a cooled tube | 1 to 3 % |
 | The analysis tool with its own tests | geometry of trays and constants of packings in three kinds of column | 5 % in pressure drop, 1.5 % in the change of flooding |
-| Direction only, no reference | recovery of a bag filter with a housing drop, some specifications of mills and dryers | |
+| Direction only, no reference | recovery of a bag filter with a housing drop, drying time with a heat loss, conversion with a lower tray efficiency | |
 
 Errors that this found: the density of liquids with cubic equations (D830), high slices of packing (D831), and an outlet pressure that the app offers for the air cooler and the engine refused. `python scripts/campaign.py inventory` fails in CI when a specification is not solved by any test.

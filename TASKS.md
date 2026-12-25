@@ -1,7 +1,7 @@
 # TASKS
 
 Status: `todo` · `wip` · `review` · `done` · `blocked`. Tag `[handoff-ok]` = ChatGPT may take it. The maintainer can also assign tasks directly (D037). Active statuses include the assigned agent.
-Agents take the **first unblocked `todo`** from top to bottom (see `AGENTS.md`).
+Agents take the **first unblocked `todo`** from top to bottom (see `AGENTS.md`). Rows in the last section, *Archive*, are set aside: do not start them unless the maintainer asks.
 
 Work happens in manual sessions that Berkay starts; there are no scheduled night sessions (D034). No server: the demo runs fully in the browser (D011).
 
@@ -213,7 +213,6 @@ Visual redesign tasks are kept separately, from T160.
 ## M2 / M3 — later (to be detailed after the demo)
 - Done in M2: rigorous column (T14), kinetic reactors (T17), equilibrium reactor (T18), HX rating (T20), unit sets, CSV export, docs (T19), UNIQUAC (T21), zoned HX (T22).
 - Validation: HDA vs. CHEMCAD done (T29); cumene and DME done (T25, T26). HDA columns stay FUG shortcut columns (Q9 closed: CHEMCAD column specs not available).
-- Demo video.
 
 ## Workspace redesign (maintainer-requested 23 Dec 2026; study: `docs/UI_STUDY.md`)
 Layout patterns of commercial simulators in our own design system and artwork. One PR per task.
@@ -311,7 +310,6 @@ The maintainer put the model comparison before the Validation Center in his list
 | T209 | Plate heat exchanger sizing and pressure loss. | – | done (Claude; D151) |
 | T210 | Bring the air cooler of the Analysis view into the flowsheet as a unit. | T159D | done |
 | T211 | Detailed tray geometry. Flooding, weeping, pressure drop and downcomer backup exist (T156). | T156 | done (Claude; D157) |
-| T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | blocked: the table was removed (T1041, D404); entering the constants by hand still works |
 | T213 | Rate-based distillation and absorption. | T159J2 | linked |
 | T214 | Agitator power and motor sizing. | – | done (ChatGPT, Claude; engine and screen, 2026-12-24) |
 | T215 | Vacuum systems and ejector performance. Steam jet ejectors left out: they need vendor or HEI performance data. | – | done (Claude; D211) |
@@ -377,7 +375,6 @@ The maintainer put the model comparison before the Validation Center in his list
 | T255 | Steam header and condensate network balances. | T153 | done (engine 2026-12-23; screen, Claude, 2026-12-24) |
 | T256 | Water pinch and reuse targets. One contaminant; fixed loads, sources and sinks, reuse and regeneration. Several contaminants are not covered. | – | done (ChatGPT, Claude; D161, D204) |
 | T257 | Carbon footprint beyond utility emissions: feeds, burned and vented streams, sharing between products. | T159I2 | done |
-| T258 | Impact categories other than climate change. Needs an open inventory database; the carbon footprint is T159I2. | T159I2, T308 | blocked |
 | T259 | E-factor and atom economy with boundary definitions. | – | done (ChatGPT, Claude; D158, D204) |
 | T260 | Energy and material Sankey diagrams with balance residuals. | T146 | done (ChatGPT, Claude; engine and screen, 2026-12-24) |
 
@@ -439,12 +436,10 @@ The maintainer put the model comparison before the Validation Center in his list
 |---|---|---|---|
 | T297 | Reaction kinetics including Arrhenius parameters, rate basis and reaction orders. | – | done (Claude, D800): Arrhenius, power, reversible and Langmuir–Hinshelwood laws in published units; 14 laws of open articles. Methanation is left out (article CC BY-NC) |
 | T298 | Catalyst properties and provenance. | – | done (engine; 2026-12-24) |
-| T299 | Packing area, void fraction and packing factors. | – | blocked: the Stichlmair constants had only an uploaded book page as source, so the table was removed (D404); needs a source that can be opened |
 | T300 | Pump head, efficiency and NPSH data. | – | done (engine; ChatGPT, #280; screen open) |
 | T301 | Compressor maps and operating envelopes. | – | done (engine; ChatGPT, #281; screen open) |
 | T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
 | T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |
-| T304 | Fouling resistances by service. | – | blocked (data): one open measurement series (six records). Design tables belong to TEMA; reports and articles that repeat them have no open licence; the tables of gas-side values in JPL 83-74 could not be read. Needs an openly licensed source |
 | T305 | Tray geometries and hydraulic correlations. | – | done (engine; 2026-12-24; weeping, flooding and entrainment equations open) |
 | T306 | Materials and mechanical property data by temperature. | – | done (Claude, D801): conductivity, specific heat, elastic modulus, expansion and retained yield strength of 11 metals, 28 records from NBS and NIST. Allowable stresses stay the user's (code tables are not free) |
 | T307 | Cost correlations, price indices and allowable ranges. | – | done (engine; 2026-12-24) |
@@ -511,7 +506,6 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T330 | Audit API-SRK support; implement the documented variant only if required and absent. | — | done (Claude, audit; D405): not added, it gives nearly the numbers of SRK |
 | T331 | Audit modified SRK variants and source-backed parameter requirements. | — | done (Claude, audit; D405): not added, PRSV covers the need |
 | T332 | Implement Grayson-Streed petroleum K-value model with applicable range tests. | — | done (PR of `agent/T339-k-values`, D407): package GRAYSON; components without published liquid constants (N2, CO2, polar) are refused |
-| T333 | Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data. | T191; PR #276 | blocked (Duet, 25 December: the equations of Appendix A come out garbled in the text of the PDF and its host is closed to the session, so no constant could be read with certainty; no other open source found): not on the flowsheet yet. Openable source for the full correlation found: Appendix A (p. 45–48) of https://backend.orbit.dtu.dk/ws/files/162276269/Solubility_of_syngas_components_in_water_acetic_acid_and_alcohol_using_new_standard_fugacity_methodology.pdf; it has parameters only for a few components (acetic acid, CO2, CO, CH4, N2). NRTL parameters must be fitted with the same vapour, so the regression needs the option too |
 | T334 | Check Van Laar activity model coverage; add binary VLE calculations if absent. | — | done (Claude; D402) |
 | T335 | Check Margules activity model coverage; add supported activity formulations if absent. | — | done (Claude; D402) |
 | T336 | Implement Flory-Huggins solution activity model with polymer/solvent benchmarks. | — | done (Claude; D405, D406) |
@@ -632,7 +626,6 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T418 | Implement double-pipe exchanger sizing and fixed-geometry rating. | T118 | done (Claude, 2026-12-24) |
 | T419 | Implement multistream heat exchanger with coupled energy balance and temperature constraints. | T20, T22 | done (Claude, 2026-12-24) |
 | T420 | Extend multistream heat exchanger to LNG cryogenic/phase-change service with reference benchmarks. | T20, T22 | done (Claude, 2026-12-24) |
-| T421 | Extend plate exchanger rating to two-phase heat transfer and pressure losses. | T209 | partly done (Claude, 2026-12-24): boiling between plates; blocked: no readable source for condensation and two-phase friction between plates |
 | T422 | Integrate plate exchanger design/rating into flowsheet. | T209 | done (Claude, 2026-12-24) |
 | T423 | Integrate detailed Bell-Delaware geometry and pressure losses with flowsheet rating. | T208 | done (Claude, 2026-12-24) |
 | T424 | Implement fixed-bundle air-cooler off-design rating rather than required-area sizing only. | T210 | done (Claude, 2026-12-24) |
@@ -641,7 +634,6 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T427 | Audit forced-circulation reboiler rating; add validated mode if absent. | T115E | done (Claude, 2026-12-24) |
 | T428 | Expand validated film-condensation heat transfer and pressure-loss correlations. | T22, T208 | done (Claude, 2026-12-24) |
 | T429 | Expand validated flow-boiling heat transfer and pressure-loss correlations. | T22, T208 | done (Claude, 2026-12-24) |
-| T430 | Expand fouling resistance data with service conditions and applicability under existing task. | T304 | blocked with T304 |
 | T431 | Integrate fired-heater process heat, combustion and efficiency model as a flowsheet unit. | T159D | done (Claude, 2026-12-24) |
 | T432 | Integrate multiple-effect evaporator balances as a flowsheet unit. | T157, T217 | done (Claude, 2026-12-24) |
 
@@ -728,16 +720,12 @@ T325 records the complete 212-point gap review as individually trackable work it
 | ID | Scope | Related work | Status |
 |---|---|---|---|
 | T491 | Extend relief modelling beyond the current preliminary tool to validated multiphase cases. | T159E, T205 | done (Claude, 2026-12-24) |
-| T492 | Assess DIERS-style reactive/multiphase relief model coverage and implement only with independent qualified review. | T159E | blocked: independent expert review required |
 | T493 | Develop validated emergency depressurization model with standard applicability limits. | T159F2, T159E | done (Claude, 2026-12-24) |
 | T494 | Develop validated transient blowdown calculations with inventory and boundary conditions. | T159F2, T159E | done (Claude, 2026-12-24) |
-| T495 | Develop coupled dynamic relief-network analysis with independent safety review. | T205, T159F2 | blocked: independent expert review required |
 | T496 | Extend relief device performance rating and applicability checks. | T159E | done (Claude, 2026-12-24) |
 | T497 | Audit coupled relief backpressure support, with independent reference cases. | T159E | done (Claude, 2026-12-24) |
 | T498 | Audit bursting-disc sizing and applicability against appropriate sources. | T159E | done (Claude, 2026-12-24) |
 | T499 | Develop validated flare-header hydraulic analysis for preliminary engineering. | T205, T159E | done (Claude, 2026-12-24) |
-| T500 | Extend reactive-system thermal-runaway assessment with independent data and qualified safety review. | T151, T159F2 | blocked: independent expert review required |
-| T501 | Develop validated multiphase relief piping network calculations; require independent safety review. | T205, T159E | blocked: independent expert review required |
 
 ### Economics (P1)
 
@@ -859,7 +847,6 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T592 | Parity verification/coverage: Audit API-SRK support; implement the documented variant only if required and absent. | T330 | VAL-TH-0557–VAL-TH-0568 (12) | done (Claude Duet): 7 of 12 cases linked; API-SRK is not in the engine (D405), the cases test the reason |
 | T593 | Parity verification/coverage: Audit modified SRK variants and source-backed parameter requirements. | T331 | VAL-TH-0569–VAL-TH-0580 (12) | done (Claude Duet): 7 of 12 cases linked; modified SRK is not in the engine (D405), the cases test the reason |
 | T594 | Parity verification/coverage: Implement Grayson-Streed petroleum K-value model with applicable range tests. | T332 | VAL-TH-0581–VAL-TH-0592 (12) | done (Claude Duet): 12 of 12 cases linked; no measured K-values found that can be opened; 6 % too high vapour pressure at 0.9 Tc |
-| T595 | Parity verification/coverage: Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data. | T333 | VAL-TH-0593–VAL-TH-0604 (12) | blocked by T333 |
 | T596 | Parity verification/coverage: Check Van Laar activity model coverage; add binary VLE calculations if absent. | T334 | VAL-TH-0605–VAL-TH-0616 (12) | done (Claude Duet): 12 of 12 cases linked; exactly at an azeotrope the bubble point needs T515 (#308) |
 | T597 | Parity verification/coverage: Check Margules activity model coverage; add supported activity formulations if absent. | T335 | VAL-TH-0617–VAL-TH-0628 (12) | done (Claude Duet): 12 of 12 cases linked |
 | T598 | Parity verification/coverage: Implement Flory-Huggins solution activity model with polymer/solvent benchmarks. | T336 | VAL-TH-0629–VAL-TH-0640 (12) | done (Claude Duet): 10 of 12 cases linked |
@@ -990,7 +977,6 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T713 | Parity verification/coverage: Expand tray-type-specific flooding correlations and verify validity ranges. | T389 | VAL-DS-0196–VAL-DS-0200 (5) | done (Claude): 5 of 5 cases linked |
 | T714 | Parity verification/coverage: Extend and validate entrainment correlations by tray type. | T390 | VAL-DS-0201–VAL-DS-0205 (5) | done (Claude): 5 of 5 cases linked |
 | T715 | Parity verification/coverage: Extend measured-calibrated weeping and dumping correlations; verify original coefficient sources. | T391 | VAL-DS-0206–VAL-DS-0210 (5) | done (Claude): 4 of 5 cases linked |
-| T716 | Parity verification/coverage: Expand random packing catalogue and integrate selection without duplicating the existing work. | T392 | VAL-DS-0211–VAL-DS-0215 (5) | blocked: no case can run; the packing table was removed for want of a source that can be opened (D404), waits for T299 and T392 |
 | T717 | Parity verification/coverage: Expand structured packing geometry and hydraulic/mass-transfer catalogue. | T393 | VAL-DS-0216–VAL-DS-0220 (5) | done (Claude): 4 of 5 cases linked |
 | T718 | Parity verification/coverage: Integrate the reactive distillation model into flowsheet material and energy balances. | T394 | VAL-DS-0221–VAL-DS-0225 (5) | done (Claude Duet): 4 of 5 cases linked |
 | T719 | Parity verification/coverage: Audit rigorous heteroazeotropic and three-phase column capability with independent benchmark. | T395 | VAL-DS-0226–VAL-DS-0230 (5) | done (Claude Duet): 4 of 5 cases linked |
@@ -1080,7 +1066,6 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T793 | Parity verification/coverage: Implement double-pipe exchanger sizing and fixed-geometry rating. | T418 | VAL-HT-0185–VAL-HT-0192 (8) | done (Claude Duet): 8 of 8 cases linked |
 | T794 | Parity verification/coverage: Implement multistream heat exchanger with coupled energy balance and temperature constraints. | T419 | VAL-HT-0193–VAL-HT-0200 (8) | done (Claude Duet): 5 of 8 cases linked |
 | T795 | Parity verification/coverage: Extend multistream heat exchanger to LNG cryogenic/phase-change service with reference benchmarks. | T420 | VAL-HT-0201–VAL-HT-0208 (8) | done (Claude Duet): 6 of 8 cases linked; the cold exchanger differs from its source by 6 % in U·A and 1.4 K, because the binary parameters of the source are not published |
-| T796 | Parity verification/coverage: Extend plate exchanger rating to two-phase heat transfer and pressure losses. | T421 | VAL-HT-0209–VAL-HT-0216 (8) | blocked: waits for T421 (condensation and two-phase friction between plates have no source yet); 2 of 8 cases linked |
 | T797 | Parity verification/coverage: Integrate plate exchanger design/rating into flowsheet. | T422 | VAL-HT-0217–VAL-HT-0223 (7) | done (Claude Duet): 6 of 7 cases linked |
 | T798 | Parity verification/coverage: Integrate detailed Bell-Delaware geometry and pressure losses with flowsheet rating. | T423 | VAL-HT-0224–VAL-HT-0230 (7) | done (Claude Duet): 6 of 7 cases linked |
 | T799 | Parity verification/coverage: Implement fixed-bundle air-cooler off-design rating rather than required-area sizing only. | T424 | VAL-HT-0231–VAL-HT-0237 (7) | done (Claude Duet): 5 of 7 cases linked |
@@ -1309,16 +1294,12 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T992 | Existing/in-flight calculation test: Validation runner negative cases: missing reference, nonconvergence and preserved failed results | T315A,T315B,T315C | VAL-ST-0313–VAL-ST-0320 (8) | done (Claude Duet): 8 of 8 cases linked |
 | T993 | Existing/in-flight calculation test: Nested and copied block solves preserve numerical results and external boundaries | T275,T276 | VAL-ST-0321–VAL-ST-0328 (8) | done (Claude Duet): 8 of 8 cases linked |
 | T994 | Parity verification/coverage: Extend relief modelling beyond the current preliminary tool to validated multiphase cases. | T491 | VAL-ST-0329–VAL-ST-0336 (8) | done (Claude Duet): 8 of 8 cases linked |
-| T995 | Parity verification/coverage: Assess DIERS-style reactive/multiphase relief model coverage and implement only with independent qualified review. | T492 | VAL-ST-0337–VAL-ST-0344 (8) | blocked: T492 waits for an independent expert review |
 | T996 | Parity verification/coverage: Develop validated emergency depressurization model with standard applicability limits. | T493 | VAL-ST-0345–VAL-ST-0352 (8) | done (Claude Duet): 8 of 8 cases linked |
 | T997 | Parity verification/coverage: Develop validated transient blowdown calculations with inventory and boundary conditions. | T494 | VAL-ST-0353–VAL-ST-0360 (8) | done (Claude Duet): 8 of 8 cases linked |
-| T998 | Parity verification/coverage: Develop coupled dynamic relief-network analysis with independent safety review. | T495 | VAL-ST-0361–VAL-ST-0368 (8) | blocked: T495 waits for an independent expert review |
 | T999 | Parity verification/coverage: Extend relief device performance rating and applicability checks. | T496 | VAL-ST-0369–VAL-ST-0376 (8) | done (Claude Duet): 8 of 8 cases linked |
 | T1000 | Parity verification/coverage: Audit coupled relief backpressure support, with independent reference cases. | T497 | VAL-ST-0377–VAL-ST-0384 (8) | done (Claude Duet): 8 of 8 cases linked |
 | T1001 | Parity verification/coverage: Audit bursting-disc sizing and applicability against appropriate sources. | T498 | VAL-ST-0385–VAL-ST-0392 (8) | done (Claude Duet): 8 of 8 cases linked |
 | T1002 | Parity verification/coverage: Develop validated flare-header hydraulic analysis for preliminary engineering. | T499 | VAL-ST-0393–VAL-ST-0400 (8) | done (Claude Duet): 8 of 8 cases linked |
-| T1003 | Parity verification/coverage: Extend reactive-system thermal-runaway assessment with independent data and qualified safety review. | T500 | VAL-ST-0401–VAL-ST-0408 (8) | blocked: T500 waits for an independent expert review |
-| T1004 | Parity verification/coverage: Develop validated multiphase relief piping network calculations; require independent safety review. | T501 | VAL-ST-0409–VAL-ST-0416 (8) | blocked: T501 waits for an independent expert review |
 | T1005 | Parity verification/coverage: Complete full equation-oriented flowsheet solver through the existing task, beyond simultaneous modular recycles and studies. | T510 | VAL-ST-0417–VAL-ST-0424 (8) | done (Claude, T1346): 8 of 8 cases linked; `test_unit_equations.py`, `test_large_flowsheets.py` |
 | T1006 | Parity verification/coverage: Expose unit equations and solve coupled unit constraints simultaneously; coordinate within T286. | T511 | VAL-ST-0425–VAL-ST-0432 (8) | done (Claude): 5 of 8 cases linked |
 | T1007 | Parity verification/coverage: Extend verified automatic/analytic Jacobians to open unit equations. | T512 | VAL-ST-0433–VAL-ST-0440 (8) | done (Claude): 5 of 8 cases linked |
@@ -1350,8 +1331,6 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1026 | **Open DWSIM files.** Read the XML of the user's own `.dwxmz`/`.dwxml` file: components, streams, connections and the units that exist here; list what was left out. No DWSIM code is copied. | – | done (Claude, D479) |
 | T1027 | **Screens for the engine work of #274–#283.** Evaporator, crystalliser, PITZER and LKP on the flowsheet; packing, pump and compressor records to choose from; Hayden–O'Connell, methane hydrate, corrosion and solubility data. Split when started. | T187B, T159H, T191, T195, T212, T266, T299–T301, T311 | done (Claude, D472; rest in T1027B, T1027C) |
 | T1027B | **Pitzer brines on the flowsheet** (#274): property method, evaporator and crystalliser with imposed water removal. The flowsheet has a multiple-effect evaporator and a solution crystalliser meanwhile (T431, T444). | T347 | done by T347: *Salt solutions (Pitzer)* with evaporator and crystalliser, their duties and recycles (example `salt-works-recycle`) |
-| T1027C | **Hayden–O’Connell on a screen** (#276). The engine takes effective pair parameters, which users do not have. Needs the correlations from critical data and dipole moment, from a source that can be opened. | T191 | blocked: source |
-| T1028 | **JOSS paper draft** (`paper.md`, `paper.bib`): need, features, validation results. Submission is the maintainer's decision. | T1017, T1021 | draft done (Claude, D482): `paper/`; not submitted, open points for the maintainer in `paper/README.md` |
 | T1029 | **File compatibility.** The format is fixed at version 0.1. Keep a set of saved files from every release and test that each still opens and gives the same result; define how a version step is migrated. | – | done (Claude, D471) |
 | T1030 | **Dependency and licence check.** Known vulnerabilities and licences of npm and Python packages, reported on a schedule. | – | done (Claude, D478) |
 | T1031 | **Worked course problems.** Complete exercises with a hand solution beside the program's steps, one per main topic (balances, flash, distillation, exchanger, reactor, piping). Openly licensed or own problems only. | T1021 | done (Claude): `lessons/*.problem.json`, *Analysis → Worked problems* (D481) |
@@ -1373,14 +1352,8 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1280 | Freezing on the flowsheet: exchangers, valves and separators that warn or split off dry ice and other solids with `calc/solid_flash.py`. | T357 | done (Duet, D763; every stream warns, splitting is T1301) |
 | T1301 | **Solid outlet for dry ice and other frozen components.** A drum or cooler that leads the solid of `calc/solid_flash.py` to its own outlet, with its heat in the duty. Until then the flowsheet warns (`stream_freezes`) and the Analysis page gives the amount. | T1280 | done (Claude, D840: unit `freeze_out_drum`) |
 | T1302 | **Hydrate: ice and more measurements.** Extend `calc/gas_hydrate.py` below 273.15 K, and compare mixtures with ethane, propane, nitrogen and H₂S with measured points. | T355 | done (Claude, D841; what no open table covers is T1360) |
-| T1360 | **Hydrate: sour natural gas, butanes and ethane-rich gas.** Compare methane with H₂S (Noaker and Katz 1954) and mixtures with butanes with measured points, and correct the constants for gas with much ethane (1.7 K low) or nitrogen (1.5 K low at 5 MPa). | T1302 | blocked (no openly readable table found) |
-| T1281 | Amine absorber and regenerator on the flowsheet with Kent and Eisenberg's equilibria; needs components for the amines in a gas–liquid column. | T352 | wip (Claude) |
-| T1282 | Measured H₂S over MDEA (Jou, Mather and Otto 1982, 1993) to check and correct the constant of MDEA; no table with numbers could be opened. | T352 | wip (Claude) |
-| T1283 | Electrolyte NRTL at other temperatures and for mixtures: parameters over temperature from open measurements with `calc/electrolyte_fit.py`. | T346, T349 | wip (Claude) |
 | T1272 | **Viscosity of water with alcohols, acids and glycols.** ln μ by mole fractions gives 0.93 mPa s for 40 % ethanol in water at 25 °C; 2.85 is measured. Fit an interaction parameter (Grunberg and Nissan) per pair to open data, for example ThermoML, and say where none exists. | T374 | done (Claude; `adapters/mixture_rules.py`, 989 pairs from ThermoML, D432) |
-| T1273 | **Boiling and critical points without a second source.** With these constants Peng and Robinson's equation misses the boiling point by more than a factor of two in pressure, and the tables at hand disagree: 1,6-diisocyanatohexane (400, 486 or 528 K), 3-chlorophenyl isocyanate, 9,10-dihydrophenanthrene, 1,2-naphthalenediol, lactide, 1,6-hexanediol, succinic and glutaric acid, the zirconium halides, potassium iodide. Find measured values in open papers (ThermoML). | T372 | todo (data) |
 | T1274 | **Theory manual, first part.** Enthalpy, heat capacity, formation data, density, transport properties and fitted equations, English and Turkish (`docs/THEORY.md`). Phase equilibrium and units remain in T1021. | T1021 | done (Claude, Duet) |
-| T1275 | **Film inside a vessel that is let down.** Free convection by Churchill and Chu follows Haque's nitrogen experiment only with viscosity and conductivity that leave out pressure; with values that agree with the reference equation within 1 % the gas comes out 4 K too cold on average (193 K; measured 188 at the bottom to 207 at the top). Compare with more experiments and choose the film for them; until then the tool keeps the old values. | T494, T374 | todo |
 | T1290 | **Stages with two liquids.** The columns calculate one liquid; heteroazeotropic columns end in a wrong steady state or do not converge (dehydration of ethanol with cyclohexane: ProSim's column of 45 stages). Needed: a three-phase flash on the stages and starts for several steady states. | T395 | done for the stages (option "liquids on a stage" of the general column, example of butanol and water with a decanter, D414); ProSim's column and starts for several steady states followed in T1033 and T1230 |
 | T1033 | **Dehydration columns with an entrainer.** ProSim's column of 45 stages is not reproduced with its published streams (see docs/VALIDATION.md): the cyclohexane balance of a dry column does not close with them. Needed: the closed flowsheet with decanter and make-up, and a start from a column filled with the entrainer, to find the dry steady state. | T1290 | done: the closed plant agrees with ProSim (`ethanol-dehydration-cyclohexane` in the Validation Center, D498); the published streams had been misread |
 | T1291 | **Wetted share of sheet packings.** Without `wetted_share` the rate-based column takes the equation for gauze also for sheet metal, and the packed height comes out 1.6 to 2 times the measured one. A new default would change saved files; ask for the material instead. | T528 | done (option "surface of the packing": gauze, steel or plastic sheet; steel gives 1.0 to 1.33 times four measured heights) |
@@ -1396,9 +1369,58 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1324 | **Viscosity of gas mixtures.** Brokaw's equation got molecular diameters in place of polar parameters; mixtures with CO₂ were 4 to 12 % too viscous (D741). | T374 | done (Claude Duet, 2026-12-24) |
 | T1345 | **Cyclohexane with chlorobenzene, and a warning outside the range of a parameter.** The estimate for this pair makes benzene–cyclohexane–chlorobenzene boil up to 8 K too low (`validation/benzene-cyclohexane-chlorobenzene-1atm.case.json`): find measurements. And say so when a flash lies far outside the temperatures of a fitted parameter; today only its reference shows the range. | T361, T673 | done (Claude): the article's own temperatures do not belong to its pressure; pairs without a table follow PC-SAFT with its published k_ij (D811); warning `fitted_range` (D812) |
 | T1346 | **Planned cases without a test.** The campaign counted 611 planned cases without a test or an agreed reason. Link each to the test that covers it, or write the test; keep the reason where no open data exist. | T539–T546 | done (Claude): 211 cases linked, 399 open with their reason; gases in water corrected (D810) |
-| T1347 | **Diffusion in liquids that are far from ideal.** The Vignes mean leaves out the thermodynamic factor: in the middle of alcohol or acetone with water it is 3 to 5 times the measured mutual diffusivity. Take the factor from the activity model of the flowsheet, or say when it is missing. | T198, T578 | todo |
-| T1348 | **Mixed crystals of varying composition** on PITZER flowsheets (potassium with ammonium sulfate, for example). Needs open measurements of both phases. | T1341 | todo |
-| T1349 | **Carbamate** on PITZER flowsheets, for solutions with much ammonia and CO₂. Today a warning says that it is left out. | T1340 | todo |
 | T1300 | **Density of a pure liquid above 0.9 Tc.** The correlations of the library end there and are extrapolated without a word: liquid water with a cubic or activity method is 5 % too heavy at 620 K and 21 % at 640 K. Join them with the critical density, or take the volume of the equation of state, and say so in the results. | T571 | done (Duet, D701) |
 | T1310 | **Vapour pressures of Lee–Kesler–Plöcker.** The engine (like NIST's `teqp`) takes the simple and the reference fluid at one reduced volume. Lee and Kesler take them at one reduced temperature and pressure, and then propane and hexane boil within 1.5 % of the reference equations; ours are 5 to 7 % high at 0.7 Tc and 9 to 11 % at 0.6 Tc, and heats of vaporisation 3 to 4 % low. Write ln φ, H and V of both fluids at the same Tr and Pr, with a rule for the phase that one of them does not have there. `test_known_gap_of_lkp_vapour_pressures` holds the numbers. | T328 | done (Duet, D721) |
 | T1311 | **Pair parameters of Lee–Kesler–Plöcker.** Without them light gases dissolve far too little: K of methane over benzene and toluene at 322 K and 33 bar is 333 instead of 17.4 (Seader and Henley, example 2.6), and hydrogen leaves the liquid completely. The app says only that a parameter is missing. A k_ij of −0.25 brings methane back. Find an openable source for Plöcker's table or its correlation with Tc·Vc, or fit to measured data; until then warn clearly for hydrogen and methane with heavy components. | T328 | done (Duet, D721) |
+
+## Archive: open tasks set aside (maintainer, 25 Dec 2026)
+
+The maintainer put every open and blocked task aside to concentrate on what exists. **Do not start these**; they are resumed only when the maintainer asks. Nothing was deleted: number, text and reason are unchanged, and *From* names the section each row came from. To resume one, move its row back and set its status. Planned validation cases without a test keep their reasons in `docs/validation_case_plan.csv`.
+
+### Started, not finished
+
+| ID | Task | Depends / cases | From | Status |
+|---|---|---|---|---|
+| T1028 | **JOSS paper draft** (`paper.md`, `paper.bib`): need, features, validation results. Submission is the maintainer's decision. | T1017, T1021 | General gaps | draft done (Claude, D482): `paper/`; not submitted, open points for the maintainer in `paper/README.md` |
+| T1281 | Amine absorber and regenerator on the flowsheet with Kent and Eisenberg's equilibria; needs components for the amines in a gas–liquid column. | T352 | Found while testing | half done, stopped at the maintainer's request (Claude): draft pull request [#354](https://github.com/open-processdesign/simulator/pull/354), branch `agent/T1281-amine`, not merged. What works and what is left: `PROGRESS.md` on that branch |
+
+### Ready to start
+
+| ID | Task | Depends / cases | From | Status |
+|---|---|---|---|---|
+| T1282 | Measured H₂S over MDEA (Jou, Mather and Otto 1982, 1993) to check and correct the constant of MDEA; no table with numbers could be opened. | T352 | Found while testing | todo, not started. Candidate source, reported, not checked: Skylogianni et al. 2020, "Hydrogen sulfide solubility in 50 wt% and 70 wt% aqueous methyldiethanolamine at temperatures from 283 to 393 K and total pressures from 500 to 10000 kPa", Fluid Phase Equilibria 511, 112498, Tables 8 and 9, reported as CC BY 4.0, [repository entry](https://ntnuopen.ntnu.no/ntnu-xmlui/handle/11250/2650436); the measurements contain methane |
+| T1283 | Electrolyte NRTL at other temperatures and for mixtures: parameters over temperature from open measurements with `calc/electrolyte_fit.py`. | T346, T349 | Found while testing | todo, not started |
+| T1273 | **Boiling and critical points without a second source.** With these constants Peng and Robinson's equation misses the boiling point by more than a factor of two in pressure, and the tables at hand disagree: 1,6-diisocyanatohexane (400, 486 or 528 K), 3-chlorophenyl isocyanate, 9,10-dihydrophenanthrene, 1,2-naphthalenediol, lactide, 1,6-hexanediol, succinic and glutaric acid, the zirconium halides, potassium iodide. Find measured values in open papers (ThermoML). | T372 | Found while testing | todo (data) |
+| T1275 | **Film inside a vessel that is let down.** Free convection by Churchill and Chu follows Haque's nitrogen experiment only with viscosity and conductivity that leave out pressure; with values that agree with the reference equation within 1 % the gas comes out 4 K too cold on average (193 K; measured 188 at the bottom to 207 at the top). Compare with more experiments and choose the film for them; until then the tool keeps the old values. | T494, T374 | Found while testing | todo |
+| T1347 | **Diffusion in liquids that are far from ideal.** The Vignes mean leaves out the thermodynamic factor: in the middle of alcohol or acetone with water it is 3 to 5 times the measured mutual diffusivity. Take the factor from the activity model of the flowsheet, or say when it is missing. | T198, T578 | Found while testing | todo |
+| T1348 | **Mixed crystals of varying composition** on PITZER flowsheets (potassium with ammonium sulfate, for example). Needs open measurements of both phases. | T1341 | Found while testing | todo |
+| T1349 | **Carbamate** on PITZER flowsheets, for solutions with much ammonia and CO₂. Today a warning says that it is left out. | T1340 | Found while testing | todo |
+
+### Blocked: needs a source that can be opened, or an independent expert
+
+| ID | Task | Depends / cases | From | Status |
+|---|---|---|---|---|
+| T212 | Packing constants chosen from a database instead of entered; hydraulics and mass-transfer height exist (T156, T159J). | T299 | Equipment and mechanical design | blocked: the table was removed (T1041, D404); entering the constants by hand still works |
+| T258 | Impact categories other than climate change. Needs an open inventory database; the carbon footprint is T159I2. | T159I2, T308 | Energy and sustainability | blocked |
+| T299 | Packing area, void fraction and packing factors. | – | Reference datasets | blocked: the Stichlmair constants had only an uploaded book page as source, so the table was removed (D404); needs a source that can be opened |
+| T304 | Fouling resistances by service. | – | Reference datasets | blocked (data): one open measurement series (six records). Design tables belong to TEMA; reports and articles that repeat them have no open licence; the tables of gas-side values in JPL 83-74 could not be read. Needs an openly licensed source |
+| T333 | Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data. | T191; PR #276 | Thermodynamic models | blocked (Duet, 25 December: the equations of Appendix A come out garbled in the text of the PDF and its host is closed to the session, so no constant could be read with certainty; no other open source found): not on the flowsheet yet. Openable source for the full correlation found: Appendix A (p. 45–48) of https://backend.orbit.dtu.dk/ws/files/162276269/Solubility_of_syngas_components_in_water_acetic_acid_and_alcohol_using_new_standard_fugacity_methodology.pdf; it has parameters only for a few components (acetic acid, CO2, CO, CH4, N2). NRTL parameters must be fitted with the same vapour, so the regression needs the option too |
+| T421 | Extend plate exchanger rating to two-phase heat transfer and pressure losses. | T209 | Heat transfer and thermal equipment | partly done (Claude, 2026-12-24): boiling between plates; blocked: no readable source for condensation and two-phase friction between plates |
+| T430 | Expand fouling resistance data with service conditions and applicability under existing task. | T304 | Heat transfer and thermal equipment | blocked with T304 |
+| T492 | Assess DIERS-style reactive/multiphase relief model coverage and implement only with independent qualified review. | T159E | Process safety and operability | blocked: independent expert review required |
+| T495 | Develop coupled dynamic relief-network analysis with independent safety review. | T205, T159F2 | Process safety and operability | blocked: independent expert review required |
+| T500 | Extend reactive-system thermal-runaway assessment with independent data and qualified safety review. | T151, T159F2 | Process safety and operability | blocked: independent expert review required |
+| T501 | Develop validated multiphase relief piping network calculations; require independent safety review. | T205, T159E | Process safety and operability | blocked: independent expert review required |
+| T595 | Parity verification/coverage: Complete Hayden-OConnell vapor association, including flowsheet coupling and independently validated association data. | T333; VAL-TH-0593–VAL-TH-0604 (12) | Validation suites: Thermodynamic and physical properties | blocked by T333 |
+| T716 | Parity verification/coverage: Expand random packing catalogue and integrate selection without duplicating the existing work. | T392; VAL-DS-0211–VAL-DS-0215 (5) | Validation suites: Distillation, mass transfer and batch separation | blocked: no case can run; the packing table was removed for want of a source that can be opened (D404), waits for T299 and T392 |
+| T796 | Parity verification/coverage: Extend plate exchanger rating to two-phase heat transfer and pressure losses. | T421; VAL-HT-0209–VAL-HT-0216 (8) | Validation suites: Heat transfer and utilities | blocked: waits for T421 (condensation and two-phase friction between plates have no source yet); 2 of 8 cases linked |
+| T995 | Parity verification/coverage: Assess DIERS-style reactive/multiphase relief model coverage and implement only with independent qualified review. | T492; VAL-ST-0337–VAL-ST-0344 (8) | Validation suites: Solver, stress/edge, safety and other engineering calculations | blocked: T492 waits for an independent expert review |
+| T998 | Parity verification/coverage: Develop coupled dynamic relief-network analysis with independent safety review. | T495; VAL-ST-0361–VAL-ST-0368 (8) | Validation suites: Solver, stress/edge, safety and other engineering calculations | blocked: T495 waits for an independent expert review |
+| T1003 | Parity verification/coverage: Extend reactive-system thermal-runaway assessment with independent data and qualified safety review. | T500; VAL-ST-0401–VAL-ST-0408 (8) | Validation suites: Solver, stress/edge, safety and other engineering calculations | blocked: T500 waits for an independent expert review |
+| T1004 | Parity verification/coverage: Develop validated multiphase relief piping network calculations; require independent safety review. | T501; VAL-ST-0409–VAL-ST-0416 (8) | Validation suites: Solver, stress/edge, safety and other engineering calculations | blocked: T501 waits for an independent expert review |
+| T1027C | **Hayden–O’Connell on a screen** (#276). The engine takes effective pair parameters, which users do not have. Needs the correlations from critical data and dipole moment, from a source that can be opened. | T191 | General gaps | blocked: source |
+| T1360 | **Hydrate: sour natural gas, butanes and ethane-rich gas.** Compare methane with H₂S (Noaker and Katz 1954) and mixtures with butanes with measured points, and correct the constants for gas with much ethane (1.7 K low) or nitrogen (1.5 K low at 5 MPa). | T1302 | Found while testing | blocked (no openly readable table found). Candidate sources, reported, not checked, no reuse licence confirmed: Smith, Pack and Barifcani 2017, [doi 10.1016/j.jct.2017.08.013](https://doi.org/10.1016/j.jct.2017.08.013), Table 3 (methane with n-butane and isobutane); Bülbül 2007, METU thesis, Tables 8.1 and 8.2 (low H₂S, gauge pressures) |
+
+### Without a number
+
+- Demo video (from M2 / M3).

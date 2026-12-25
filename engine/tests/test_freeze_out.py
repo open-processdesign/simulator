@@ -155,3 +155,14 @@ def test_an_empty_feed():
     result = simulate(drum(flow=0.0))
     assert result["converged"] and result["document"]["results"]["units"]["U"]["duty"]["value"] == 0
     assert all(result["document"]["results"]["streams"][s["id"]]["molar_flow"]["value"] == 0 for s in result["document"]["streams"])
+
+
+def test_outlet_pressure_and_pressure_drop():
+    """The drum works at its outlet pressure: a feed that already has it gives the same products; a higher pressure freezes more."""
+    cold = {"temperature": q(155, "K")}
+    given, drop, fed = (solved(drum(P=P, **cold, **more)) for P, more in ((3e5, {"pressure": q(1.2e5, "Pa")}), (3e5, {"pressure_drop": q(1.8e5, "Pa")}), (1.2e5, {})))
+    for _, out, _ in (given, drop):
+        assert all(s["pressure"]["value"] == pytest.approx(1.2e5) for s in out.values())
+        assert out["vapor"]["mole_fractions"]["co2"] == pytest.approx(fed[1]["vapor"]["mole_fractions"]["co2"], rel=1e-8)
+        assert out["frozen"]["molar_flow"]["value"] == pytest.approx(fed[1]["frozen"]["molar_flow"]["value"], rel=1e-8)
+    assert solved(drum(P=3e5, **cold))[0]["frozen_flow"] > given[0]["frozen_flow"] > 0

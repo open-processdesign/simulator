@@ -535,15 +535,38 @@ The Wilson parameters of ethanol and water fitted in D743 pass this check better
 
 **Pairs taken out (D790).** Five pairs rested on articles that miss these measurements by a factor of 3 to 20: o-, m- and p-xylene with N-methylformamide, 2-butanone with dimethyl sulfoxide, and isopropanol with N-methylpyrrolidone. The limit was drawn after the comparison had been seen; the five lie at 1.16 to 1.39 on its scale, all others below 0.51. The estimates that take their place agree with the measurements for the first four. For isopropanol and N-methylpyrrolidone the estimate is no better (−1.5 instead of −1.3 in ln γ), because it is made at the mean boiling point, 416 K.
 
-**Limits.** 26 articles of one group at about 95 kPa (182 pairs, 120 of them with no other article) miss Dortmund UNIFAC by 8 % (median) where other articles miss it by 3 %; they stay in use. Three tables that were published twice count as two articles. A temperature outside the range of a parameter gives no warning; the range is in its reference.
+**Limits.** 26 articles of one group at about 95 kPa (182 pairs, 120 of them with no other article) miss Dortmund UNIFAC by 8 % (median) where other articles miss it by 3 %; they stay in use. Three tables that were published twice count as two articles.
 
 **Measured ternary mixtures (T673).** No point of them took part in a fit.
 
 | Mixture | Result |
 |---|---|
 | Acetone, ethanol and isooctane, 1 atm | T within 1 K (NRTL 1.4 K, Wilson 2.7 K), y up to 0.04 off (Wilson 0.065); four methods err alike |
-| Benzene, cyclohexane and chlorobenzene, 1 atm | T up to 8 K too low with estimates, 3 K with cubic equations: there are no data for cyclohexane with chlorobenzene (T1345) |
+| Benzene, cyclohexane and chlorobenzene, 1 atm | y within 0.02 (0.004 on average; Dortmund UNIFAC 0.06 and 0.017); T up to 5 K below the article, whose temperatures do not belong to its pressure (next section) |
 | Difluoromethane, pentafluoroethane and propane, 278 K | P within 3 %, y up to 0.06 off |
+
+### Estimates from PC-SAFT with a published k_ij (T1345; `engine/tests/test_pcsaft_pairs.py`)
+
+Rehner, Bardow and Gross (2023) fitted k_ij of PC-SAFT to equilibria of some 6,800 pairs of the app. Where a pair has no table of its own, the activity models now follow this liquid before UNIFAC, and Peng–Robinson and SRK follow it where k_ij was zero (D811). Pairs with water are left out.
+
+| Compared (without water) | PC-SAFT, median; 90 % | Before |
+|---|---|---|
+| ln γ over the whole composition against NRTL fitted to measurements, 1,110 pairs (rms) | 0.06; 0.19 | UNIFAC 0.10; 0.31 |
+| The same, neither substance bonds to itself (590) | 0.04; 0.13 | 0.09; 0.29 |
+| Activity coefficients at infinite dilution, 142 series for pairs without a table, NRTL (`tests/data/dilute_pairs.csv`) | 0.20; 0.73 | 0.31; 0.90 |
+| The same with Peng–Robinson, 119 series without E-PPR78 | 0.30; 1.10 | 0.79; 1.83 with k_ij = 0 |
+| k_ij of Peng–Robinson against the one fitted to measurements, 1,105 pairs without E-PPR78 | off by 0.005 to 0.009; 0.02 to 0.03 | zero is off by 0.02 to 0.04; 0.07 to 0.09 |
+
+- The rows at infinite dilution are independent. The others are not: the k_ij of PC-SAFT were fitted to equilibria too, partly perhaps to the same articles.
+- The more the two methods differ, the more often PC-SAFT is right: in 88 to 100 % of the 104 pairs whose ln γ differ by more than 0.3 (rms).
+- Two pairs stay out, because their boiling points are contradicted (D790): dimethyl sulfoxide with 2-butanone, isopropanol with N-methylpyrrolidone.
+- **Alkanes in methanol** with a cubic equation: at 25 °C and 1 atm propane dissolves 47 %, butane 71 % and isobutane 59 % too little (IUPAC); with zero it was −34 to +15 %. One k_ij cannot serve a trace and the whole range where hydrogen bonds matter. PC-SAFT and Henry's constants do better.
+- **With water PC-SAFT is worse** at infinite dilution (35 series for pairs without a table: 90 % within a factor of 43, UNIFAC within 2.9); toluene comes out 90 times too soluble. These pairs keep UNIFAC.
+- UNIFAC stays better for single polar solvents: PC-SAFT is off by a factor of 16 for naphthalene in ethylene glycol and of 4 for cyclopentane in N-methylpyrrolidone.
+- **Cyclohexane with chlorobenzene.** No binary measurement can be opened: the archive has none, and the article that measured it (doi 10.1021/je000059l) is not open. With PC-SAFT the vapour of the ternary mixtures with benzene is met within 0.02, and no point of them was used.
+- **The temperatures of that ternary article (10.1016/j.jct.2005.12.003) contradict themselves.** Benzene with 3.2 % cyclohexane boils 1.6 K above its own pure benzene, although the azeotrope of the article boils 2.6 K below. PC-SAFT puts the 95 mixtures at 103.5 (2), 107.5 (24) or 114.8 kPa (69) instead of 101.3, each within 0.5 %. The one binary point of the article that had entered the fit for benzene with cyclohexane is taken out; the change is below 0.1 % in pressure.
+
+**Far from the measurements (D812).** NRTL with b_ij alone, matched at one end of the range of the 182 pairs of the next section that were measured over 50 K or more, leaves an rms error in ln γ of 0.05 at 20 K, 0.10 at 40 K, 0.13 at 50 K, 0.21 at 75 K (median; 90th percentile 0.11, 0.23, 0.29, 0.45). These pairs were chosen because temperature matters for them, so others do better. A separation more than 50 K outside the measurements gives a warning. Values of ChemSep name no temperatures and give none.
 
 ### NRTL with τ_ij = a_ij + b_ij/T (T366; `engine/tests/test_nrtl_temperature.py`, `engine/scripts/build_nrtl_temperature.py --check`)
 
@@ -553,7 +576,7 @@ The Wilson parameters of ethanol and water fitted in D743 pass this check better
 |---|---|---|
 | Bubble pressure, points used in the fit | 0.8 %; 2.1 % | 1.4 %; 4.1 % |
 | Heat of mixing, points used in the fit (183 pairs) | 1.8 %; 4.3 % | 49 %; 87 % |
-| Bubble pressure, articles left out of the fit (213) | 2.2 %; 8.5 % | 2.8 %; 10.4 % |
+| Bubble pressure, articles left out of the fit (210) | 2.2 %; 8.5 % | 2.9 %; 10.4 % |
 | Heat of mixing, articles left out of the fit (41) | 6.0 %; 18 % | 44 %; 69 % |
 | Methanol and water at 1 atm, DECHEMA data not used in the fit | P within 2 %, y within 0.012 | |
 | Azeotropes at 52 pressures, mean deviation of the composition | 0.012 | 0.015 |
@@ -1118,7 +1141,7 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 
 ## Columns against plants, tests and other simulators (T395, T526 to T528, T676 to T712, T718, T719, T731 to T733; `engine/tests/test_val_columns.py`)
 
-Five cases are in the Validation Center, the rest in the tests. Nothing was fitted.
+Six cases are in the Validation Center, the rest in the tests. Nothing was fitted.
 
 | Column | Reference | Result |
 |---|---|---|
@@ -1127,12 +1150,15 @@ Five cases are in the Validation Center, the rest in the tests. Nothing was fitt
 | Isobutane and n-butane, 74 valve trays, 8 components | plant data of Ilme; ChemSep with Peng–Robinson | main products within 0.7 %, two tray temperatures within 0.7 K, one 1.7 K off; impurities 0.6 % where the plant has 0.2 and 0.3 %, because real trays of this size work better than ideal stages. ChemSep: within 0.15 percentage points and 0.7 K |
 | Depropanizer, 24 stages, partial condenser, 6 components | CHEMCAD with SRK (Chem. Eng. Educ. 55 (2021) 104) | key components within 2.4 %; condenser 0.9 K, reboiler 1.5 K; K-values of the feed within 6 % |
 | Decanter for ethanol, water and cyclohexane, 45 °C | ProSimPlus with Dortmund UNIFAC | water-rich phase within 1e-4 in mass fraction |
+| Plant that dries ethanol with cyclohexane: columns of 45 and 25 stages, decanter, two recycles | ProSimPlus with Dortmund UNIFAC | overhead within 0.003 in mass fraction and 2.4 % in flow; ethanol dry in both |
 | Sheet packings at total reflux, cyclohexane and n-heptane | HETP measured at FRI and SRP (Distillation & Absorption 2006, paper 22) | within 15 % with the whole surface wetted, Mellapak at 0.33 bar 20 to 25 % too low; 4 % too low to 28 % too tall with the choice "steel sheet" (T1291); 1.6 to 2.1 times too tall with the default for gauze |
 
 - **Inputs that the sources leave open.** The absorber tests give only a molar mass for the oil (223 and 207): it is n-hexadecane and n-pentadecane here. One ideal stage stands for three trays; propane and lighter components do not depend on that. The corrugations of the packings are right-angled, with a height that follows from 250 m²/m³. The splitter gets its measured reboiler duty, because its reflux is 29 K below the boiling point, which the column unit cannot take.
 - **Shortcut method, McCabe–Thiele and the column units** are compared with Fenske's, Underwood's, Gilliland's (Molokanov) and Kremser's equations written out in the test, for three mixtures, three feed conditions and several column sizes; stages of the four published columns are flashed again one by one.
 - **Stages with two liquids (T1290).** With *Two if they form* the general column splits the liquid of a stage. The split of a symmetric mixture agrees with the binodal found by bisection; for ethanol, benzene and water the decanter finds the same amounts of both liquids on a stage within 0.2 %, and the three-phase flash makes the first vapour within 0.1 K of the stage temperature.
-- **Open: ProSim's azeotropic column of 45 stages (T1033).** With its published streams as feeds and two liquids on the stages, our product holds about 20 mol% water; ProSim reports 0.36 ppm by mass. The start is not the reason: a column filled with dry ethanol and cyclohexane and followed through time also ends there. While its bottom is dry, the vapour leaves with 8.64 mol/s cyclohexane and the feeds bring 7.46, so the cyclohexane is lost and water reaches the bottom. The heat balance of the published streams also needs about 515,000 kcal/h here, where the document names 420,000. We could not find out which input differs.
+- **Dehydration plant with cyclohexane (T1033).** ProSim's whole flowsheet, closed: a column of 45 stages with a reboiler alone, half of its condensed overhead as reflux, a decanter and a second column that returns its overhead. With the published heat of both reboilers (420,000 and 1,000,000 kcal/h) the ethanol leaves dry, with 0.02 ppm of water by mass; ProSim reports 0.36 ppm. The overhead agrees within 0.003 in every mass fraction and is 2.4 % larger; the recycle from the second column is 1.2 % larger and its temperature agrees within 0.01 K; the water leaves with 99.98 % (99.99 %). An earlier note here said that the published streams cannot close the balance. That was a wrong reading: the stream on the first stage is only one half of the overhead, the other half goes to the decanter.
+- **What the source leaves open.** The make-up of cyclohexane, 1 kg/h here; it leaves with the ethanol (0.3 % by mass). A steady plant cannot do without it.
+- **Limit of this plant.** The dry column stands beside a wet one with about 12 mol% water in its product. The loop finds the dry one from starting values near it, with enough cyclohexane; from ProSim's smaller overhead it did not settle, with the column in its wet state. Direct substitution and Broyden's method stay in the dry state from farther away than Wegstein's.
 - **Two liquids elsewhere (T395).** The other column units calculate one liquid. The stage liquids are tested for stability (Michelsen's tangent plane) and the result carries a warning; the test itself agrees with the measured tie line of 1-butanol and water.
 - **Fixed (T1292).** The reflux of the shortcut column is liquid, also when the distillate is partly or wholly vapour.
 - **Not found with complete data:** a measured stripper, sieve-tray column, side-draw column, pumparound, reactive column or heteroazeotropic column. The sources we could open show such data only as plots.
@@ -1574,3 +1600,25 @@ These DWSIM cases show that two programs agree with the same parameters, not tha
 | Carbon dioxide with 10 % methane, 280.9 and 282.6 K | Energies 11 (2018) 1984 | 6 %, 0.5 K |
 
 **Limits.** The same mixture at 285.0 K comes out 20 % high. Mixtures with ethane, propane, butanes, nitrogen or H₂S were not compared with measurements. Only with liquid water, from 0 to 25 °C.
+
+## Planned cases that had no test (T1346; `engine/tests/test_val_method_ranges.py`, `test_val_phase_cases.py`, `test_val_unit_cases.py`)
+
+211 planned cases are linked to a test that existed or was written for them; 399 stay open, each with its reason in `docs/validation_case_plan.csv` (mostly no measured data that can be opened, or an independent expert).
+
+**Corrected: gases in water (D810).** Henry's constants of 14 gases in water now follow IAPWS G7-04 (Fernández-Prini, Alvarez, Harvey, J. Phys. Chem. Ref. Data 32 (2003) 903) from 0 to 200 °C. Before, a fit near room temperature was extrapolated.
+
+| Gas | Old constant against IAPWS |
+|---|---|
+| Nitrogen | +42 % at 80 °C, +77 % at 100 °C, +246 % at 150 °C, 7 times at 200 °C |
+| Hydrogen | +40 % at 100 °C, +270 % at 200 °C |
+| Krypton | −38 % at 80 °C, −98 % at 200 °C |
+| SF₆ | 22 times at 200 °C |
+| CO₂, O₂, CH₄, CO, H₂S, ethane | within about 17 % |
+
+Known limits that the new tests hold in place:
+
+- **Vapour pressures at low temperature** (0.45 T_c, against the reference equations): Lee–Kesler–Plöcker 4 to 12 % low, CPA 3 to 15 % low, PRSV 8 % low for ethanol and 4.6 % for methanol; Peng–Robinson 11 % high for benzene at 5 kPa.
+- **Liquid densities:** CPA 4 to 10 % low for alkanes; Lee–Kesler–Plöcker and PC-SAFT within 3 %.
+- **Petroleum cuts (Riazi and Daubert) of pure hydrocarbons:** molar mass up to 7 % high, vapour pressures at low pressure up to 20 % high.
+- **Diffusion in liquids:** Wilke–Chang gives water in methanol 2.6 times too fast. The Vignes mean leaves out the thermodynamic factor, so in the middle of alcohols or acetone with water it is 3 to 5 times too high (T1347).
+- The vapour-pressure curves of the library come from the same reference equations as those of CoolProp for many substances; agreement of the two is not an independent check and is not counted as one.

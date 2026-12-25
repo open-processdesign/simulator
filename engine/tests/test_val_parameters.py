@@ -55,13 +55,16 @@ HENRY_OUTSIDE = {
     ("methane", "methanol", 283.15): 0.149, ("methane", "methanol", 298.15): 0.252,
 }
 # Equations of state: ChemSep's k_ij of nitrogen with heptane and decane and of propane with benzene, estimates from groups (E-PPR78) for
-# hydrogen in hexane and nitrogen in toluene, and PC-SAFT's published k_ij of methane and propane with benzene.
+# hydrogen in hexane and nitrogen in toluene, and PC-SAFT's published k_ij of methane and propane with benzene. The cubic equations know no
+# hydrogen bonds: one k_ij cannot serve a trace of alkane in methanol and the whole range (zero would give -34 to +15 % here, but is worse in general).
 SOLUBILITY_OUTSIDE = {
     ("PR", "hydrogen", "hexane", 298.15): 0.261, ("PR", "nitrogen", "toluene", 298.15): 0.194, ("PR", "nitrogen", "decane", 298.15): 0.354,
     ("PR", "propane", "benzene", 298.15): 0.214,
     ("SRK", "hydrogen", "toluene", 298.15): 0.117, ("SRK", "hydrogen", "hexane", 298.15): 0.319, ("SRK", "nitrogen", "toluene", 298.15): 0.216,
     ("SRK", "nitrogen", "heptane", 298.15): 0.110, ("SRK", "nitrogen", "decane", 298.15): 0.373, ("SRK", "propane", "benzene", 298.15): 0.188,
     ("SRK", "propane", "ethylbenzene", 298.15): -0.112,
+    ("PR", "propane", "methanol", 298.15): -0.47, ("PR", "butane", "methanol", 298.15): -0.71, ("PR", "isobutane", "methanol", 298.15): -0.59,
+    ("SRK", "propane", "methanol", 298.15): -0.48, ("SRK", "butane", "methanol", 298.15): -0.71, ("SRK", "isobutane", "methanol", 298.15): -0.59,
     ("PCSAFT", "methane", "benzene", 298.15): 0.158, ("PCSAFT", "methane", "benzene", 323.15): 0.143, ("PCSAFT", "propane", "benzene", 298.15): 0.104,
     ("PCSAFT", "butane", "methanol", 298.15): -0.191, ("CPA", "propane", "methanol", 298.15): -0.384,
 }
@@ -159,7 +162,7 @@ ACTIVITY_OUTSIDE = {
     "NRTL": {
         "ethylbenzene in 1-hexanol 323.15": -0.88, "methylcyclohexane in 2-methoxyethanol 298": -0.69, "diethylamine in methanol 298.15": -0.51,
         "cyclohexane in 2-methoxyethanol 298": 0.56, "1-hexanol in ethylbenzene 409.15": -0.46, "1,4-dioxane in water 288.15": 0.42,
-        "tetrachloroethylene in dimethyl sulfoxide 298": -1.25, "2-chloro-2-methylpropane in heptane 298.15": 0.43, "ethanol in glycerol 333.15": -1.08,
+        "tetrachloroethylene in dimethyl sulfoxide 298": -1.25, "2-chloro-2-methylpropane in heptane 298.15": 0.43, "ethanol in glycerol 333.15": -0.45,
         "ethanol in water 303.15": 0.54, "ethanol in water 298.15": 0.67, "isopropanol in 1-methyl-2-pyrrolidinone 363.2": -1.52,
         "1-propanol in water 298.1": 0.56, "1-butanol in heptane 313.15": -0.57, "benzene in 4-formylmorpholine 363.2": -0.43,
         "1-methyl-2-pyrrolidinone in water 343.15": -0.98, "o-xylene in n-methylformamide 298.15": 0.46,
@@ -167,15 +170,15 @@ ACTIVITY_OUTSIDE = {
     "WILSON": {
         "ethylbenzene in 1-hexanol 323.15": -0.85, "methylcyclohexane in 2-methoxyethanol 298": -0.72, "toluene in amyl acetate 298.15": -0.42,
         "hexane in n-methylformamide 298.15": -3.65, "1-hexanol in ethylbenzene 409.15": -0.45, "tetrachloroethylene in dimethyl sulfoxide 298": -1.35,
-        "ethyl acetate in dimethyl sulfoxide 298.15": -0.87, "2-chloro-2-methylpropane in heptane 298.15": 0.43, "ethanol in glycerol 333.15": -0.98,
+        "ethyl acetate in dimethyl sulfoxide 298.15": -0.87, "2-chloro-2-methylpropane in heptane 298.15": 0.43,
         "ethanol in water 298.15": 0.46, "methanol in water 313.15": 0.47,
         "isopropanol in 1-methyl-2-pyrrolidinone 363.2": -1.65, "1-propanol in water 303.15": 0.54, "1-propanol in water 298.1": 0.71,
         "1-butanol in heptane 313.15": -0.51, "tert-butanol in water 353.15": 0.43, "1-methyl-2-pyrrolidinone in water 343.15": -0.88,
     },
     "UNIQUAC": {
-        "ethylbenzene in 1-hexanol 323.15": -1.07, "methylcyclohexane in 2-methoxyethanol 298": -0.86, "cyclohexane in 2-methoxyethanol 298": -0.75,
+        "ethylbenzene in 1-hexanol 323.15": -1.07, "methylcyclohexane in 2-methoxyethanol 298": -0.86,
         "cyclohexene in 2-methoxyethanol 298": -0.41, "1-hexanol in ethylbenzene 409.15": -0.42, "tetrachloroethylene in dimethyl sulfoxide 298": -1.44,
-        "ethyl acetate in dimethyl sulfoxide 298.15": -0.99, "2-chloro-2-methylpropane in heptane 298.15": 0.43, "ethanol in glycerol 333.15": -0.86,
+        "ethyl acetate in dimethyl sulfoxide 298.15": -0.99, "2-chloro-2-methylpropane in heptane 298.15": 0.43,
         "ethanol in water 298.15": 0.45, "isopropanol in 1-methyl-2-pyrrolidinone 363.2": -1.61, "1-propanol in water 298.1": 0.46,
         "1-butanol in heptane 313.15": -0.89,
     },

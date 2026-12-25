@@ -114,7 +114,7 @@ from .gibbs import equilibrium_flows
 from .group_models import groups
 from .henry import NAMES as HENRY_NAMES, henry
 from .kinetics import KineticsError, _eley_rideal_terms, check_feed, parse_rate_laws, solve_cstr, solve_pfr
-from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, falling, newton_step, solve_plan
+from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, falling, newton_step, solve_plan, with_start
 from .balance import METHOD_CHANGE, balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import polytropic_enthalpy
 from .study import StudyError, StudyRunner
@@ -148,6 +148,10 @@ THERMO_PACKAGES = frozenset({"IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILS
 EOS_PACKAGES = frozenset({"PR", "PRSV", "TCPR", "SRK"}) | saft.HELMHOLTZ_PACKAGES
 # Methods chosen for their liquid volumes, which then replace the liquid-volume correlations.
 _OWN_VOLUME = frozenset({"TCPR", "BWRS", "GERG2008"})
+
+# Units whose products follow from phase equilibrium, and the mole fraction below which a pair is not looked at there.
+_EQUILIBRIUM_UNITS = frozenset({"flash", "shortcut_column", "distillation_column", *_MULTIPHASE_PORTS, *_CONTACT_COLUMNS})
+_PAIR_AMOUNT = 1e-3
 
 _WATER = "7732-18-5"
 # Heat to warm liquid water from 300 to 400 K against IF97, % too much (T1260): a property of these equations, whose α(T)
@@ -1107,7 +1111,7 @@ def _with_henry(fs: Flowsheet, rows: list[dict[str, Any]]) -> list[dict[str, Any
 def binary_parameter_table(fs: Flowsheet) -> list[dict[str, Any]]:
     """Binary parameters the engine will use, with where each comes from.
 
-    PR/SRK/PCSAFT/CPA: one k_ij row per pair, "estimated" where it comes from groups (see `cubic_kij`, `saft`);
+    PR/SRK/PCSAFT/CPA: one k_ij row per pair, "estimated" where it comes from groups or from PC-SAFT (see `cubic_kij`, `saft`);
     NRTL: b_ij, b_ji and α_ij rows per pair (see `_nrtl_rows`);
     WILSON: a_ij and b_ij in both directions; Henry's law coefficients per solute and solvent.
     MARGULES/VANLAAR: A_ij and A_ji, the logarithms of the activity coefficients at infinite dilution.
@@ -1254,7 +1258,34 @@ def _range_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State]) -> li
         if outside:
             issues.append(_issue(Severity.WARNING, "k_value_range", "thermo", None, component=cid, streams=", ".join(outside[:5]),
                                  min=round(curve.T_min, 2), max=round(curve.T_max, 2) if math.isfinite(curve.T_max) else "∞"))
+    return issues + _fit_range_issues(fs, th, states)
+
+
+def _fit_range_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State]) -> list[Issue]:
+    """Separations far outside the temperatures at which the binary parameters of an activity model were fitted (T1345).
+
+    Only streams whose composition follows from an equilibrium count: two phases, or a product of a separator.
+    A cold liquid feed is the same with any parameters, apart from its small heat of mixing."""
+    model = {"NRTL": "NRTL", "WILSON": "Wilson", "UNIQUAC": "UNIQUAC"}.get(fs.thermo.package)
+    if model is None:
+        return []
+    products = {s.id for s in fs.streams if fs.unit(s.from_.unit).type in _EQUILIBRIUM_UNITS}
+    seen = {sid: st for sid, st in states.items()
+            if st.zs and st.F > _ZERO_FLOW and (sid in products or st.VF is not None and 0 < st.VF < 1)}
+    issues = []
+    used = {(row["i"], row["j"]): row["reference"] for row in binary_parameter_table(fs) if row["source"] == "database" and "reference" in row} if seen else {}
+    for (i, j), reference in used.items():
+        a, b = th.ids.index(i), th.ids.index(j)
+        fits = [f for wide in (True, False) if (f := vle_data.activity(model, th.cas[a], th.cas[b], wide)) and f.reference == reference]
+        if a > b or not fits:
+            continue
+        low, high = fits[0].span
+        far = [sid for sid, st in seen.items() if min(st.zs[a], st.zs[b]) > _PAIR_AMOUNT and not low - vle_data.FAR <= st.T <= high + vle_data.FAR]
+        if far:
+            issues.append(_issue(Severity.WARNING, "fitted_range", "thermo", None, i=i, j=j, min=low, max=high,
+                                 streams=", ".join(far[:5]) + (", …" if len(far) > 5 else "")))
     return issues
+
 
 class ReferenceAdapter:
     """Sequential-modular solver on top of `thermo`, with recycle loops (tear streams)."""
@@ -1452,7 +1483,7 @@ class ReferenceAdapter:
         except slurry.SolidsError as exc:
             return self._result(doc, False, issues + [exc.issue])
         edges = [Edge(st.id, st.from_.unit, st.to.unit) for st in fs.streams]
-        blocks = solve_plan([u.id for u in fs.units], edges)
+        blocks = solve_plan([u.id for u in fs.units], edges, with_start(fs.streams))
         if live:  # start values for the solids of the loops
             solids.update(copy.deepcopy(self.solid_start))
         states: dict[str, _State] = {}

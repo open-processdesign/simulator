@@ -53,7 +53,7 @@ $$P = \frac{RT}{V-b} - \frac{a\,\alpha(T)}{V(V+b)+b(V-b)} \qquad\qquad P = \frac
 
 $$\alpha = \left[1+\kappa(\omega)\left(1-\sqrt{T_r}\right)\right]^2 \qquad a = \sum_i\sum_j x_i x_j \sqrt{a_i a_j}\,(1-k_{ij}) \qquad b = \sum_i x_i b_i$$
 
-- $k_{ij}$ şu sırayla alınır: sizin değeriniz; ChemSep tablosu; E-PPR78 gruplarından 298,15 K'de tahmin (Qian, Jaubert ve Privat, 2013); yoksa uyarıyla 0. PR değerleri SRK için dönüştürülür (Jaubert ve Privat, 2010).
+- $k_{ij}$ şu sırayla alınır: sizin değeriniz; ChemSep tablosu; E-PPR78 gruplarından 298,15 K'de tahmin (Qian, Jaubert ve Privat, 2013); sıvısı, yayımlanmış $k_{ij}$ değeriyle (Rehner, Bardow ve Gross, 2023) PC-SAFT'a en yakın olan değer (su hariç); yoksa uyarıyla 0. ChemSep ve E-PPR78 değerleri SRK için dönüştürülür (Jaubert ve Privat, 2010).
 - `PRSV` (Stryjek ve Vera, 1986) bir sabit ($\kappa_1$) ekler: $\kappa = \kappa_0(\omega) + \kappa_1(1+\sqrt{T_r})(0.7-T_r)$. Sabit burada $T_r$ = 0,5–0,95 arasında veri bankasının buhar basınçlarına uydurulur; $T_c$ değeri 25 °C'nin altında olan gazlarda 0'dır.
 - `TCPR` (Le Guennec, Privat ve Jaubert, 2016) Twu'nun alfa fonksiyonunu kullanır ve hacmi kaydırır, $V = V_{PR} - c$; böylece $T_r$ = 0,8'de doymuş sıvının hacmi ölçülen hacim olur. Kaydırma faz dengesini değiştirmez.
 
@@ -108,7 +108,7 @@ $$\frac{g^E}{RT} = -\sum_i x_i\ln\sum_j x_j\Lambda_{ij},\quad \Lambda_{ij} = e^{
 
 $$\frac{g^E}{RT} = \sum_i x_i\ln\frac{\Phi_i}{x_i} + 5\sum_i q_ix_i\ln\frac{\theta_i}{\Phi_i} - \sum_i q_ix_i\ln\sum_j\theta_j\tau_{ji}$$
 
-- Parametreler: sizin değeriniz; ChemSep tablosu; yoksa diğer modellerden birine veya UNIFAC'a uydurulmuş tahmin. Sonuç, tahmin edilen çiftleri adıyla bildirir.
+- Parametreler: sizin değeriniz; ChemSep tablosu; NIST ThermoML arşivindeki ölçümlere uydurulmuş değer; yoksa diğer modellerden birine, yayımlanmış $k_{ij}$ değeriyle PC-SAFT'a (su hariç) veya UNIFAC'a uydurulmuş tahmin. Sonuç, tahmin edilen çiftleri adıyla bildirir ve bir ayırma, uydurmanın dayandığı ölçümlerin 50 K'den fazla dışındaysa uyarır.
 - `WILSON` iki sıvıyı anlatamaz ve iki sıvı fazlı ünitelerde kabul edilmez.
 
 `UNIFAC` ve `UNIFAC_DORTMUND` (değiştirilmiş, etkileşimleri sıcaklığa bağlı) $\gamma_i$ değerini moleküllerin gruplarından ($k$) kurar:
@@ -129,7 +129,7 @@ Aktiflik modeliyle bir bileşen Henry yasasına uyabilir, $y_iP = x_iH_i$; örne
 
 $$\ln\frac{H_{ij}}{\mathrm{Pa}} = a + \frac{b}{T} + c\ln T + d\,T$$
 
-Sudaki sabitler, Sander derlemesiyle (2023) uyuştuğu yerde ChemSep'ten, yoksa Sander'den gelir; diğer çözücülerde Peng–Robinson ile tahmin edilir. **Sınır:** seyreltik çözeltiler, birkaç mol yüzdesi.
+14 yaygın gazın sudaki sabitleri 0–200 °C arasında IAPWS denklemini izler (Fernández-Prini ve diğerleri, 2003); ötekiler, Sander derlemesiyle (2023) uyuştuğu yerde ChemSep'ten, yoksa Sander'den gelir; diğer çözücülerde Peng–Robinson ile tahmin edilir. **Sınır:** seyreltik çözeltiler, birkaç mol yüzdesi.
 
 ## K değerleri
 

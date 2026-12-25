@@ -41,7 +41,7 @@ from typing import Any
 
 from .adapter import Issue, Severity, Target
 from . import flowsheet_solids as slurry, unit_models
-from .adapters.recycle import Edge, solve_plan
+from .adapters.recycle import Edge, solve_plan, with_start
 from .adapters.reference import (
     ReferenceAdapter,
     _connections,
@@ -116,7 +116,7 @@ class _System:
         self.ins, self.outs = _connections(self.fs)
         self.source = {s.id: s.from_.unit for s in self.fs.streams}
         sink = {s.id: s.to.unit for s in self.fs.streams}
-        self.blocks = solve_plan([u.id for u in self.fs.units], [Edge(s, self.source[s], sink[s]) for s in sink])
+        self.blocks = solve_plan([u.id for u in self.fs.units], [Edge(s, self.source[s], sink[s]) for s in sink], with_start(self.fs.streams))
         self.order = [uid for block in self.blocks for uid in block.units]
         self.tears = self.loops = [sid for block in self.blocks for sid in block.tears]
         self.n = len(self.th.ids)

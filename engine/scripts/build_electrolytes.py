@@ -46,6 +46,7 @@ UNREAL = {"CaBr2", "CaI2", "MgBr2", "MgI2", "SrBr2", "SrI2", "Mg(NO3)2", "Ca(NO3
 # Seidell), as tabulated by Sigma-Aldrich and in the open "Solubility table" of Wikipedia. The constants of
 # the second source for these salts come from heats of formation, not from solutions, and miss the solubility by up
 # to a factor of two; the constant is therefore fitted to the solubility with the activity coefficients of this model.
+# The first source has the bicarbonates at 25 °C only (log K −10.742 and −9.94; these fits give −10.84 and −9.92).
 SOLUBILITY: dict[str, tuple[str, dict[str, float], float, dict[float, float]]] = {
     "KBr": ("KBr", {"K+": 1, "Br-": 1}, 119.002, {0: 54, 20: 65.85, 40: 76.1, 60: 85.9, 80: 95.3, 100: 104.9}),
     "KI": ("KI", {"K+": 1, "I-": 1}, 166.003, {0: 127.8, 20: 144.51, 40: 161, 60: 176.2, 80: 191.5, 100: 208}),
@@ -59,12 +60,18 @@ SOLUBILITY: dict[str, tuple[str, dict[str, float], float, dict[float, float]]] =
     "Mascagnite": ("(NH4)2SO4", {"NH4+": 2, "SO4-2": 1}, 132.14, {0: 70.6, 20: 75.4, 40: 81.2, 60: 87.4, 80: 94.1, 100: 103}),
     "Tarapacaite": ("K2CrO4", {"K+": 2, "CrO4-2": 1}, 194.19, {0: 59, 20: 63.68, 40: 67, 60: 70.9, 80: 75.1, 100: 79.2}),
     "Arcanite": ("K2SO4", {"K+": 2, "SO4-2": 1}, 174.26, {0: 7.33, 20: 11.11, 40: 14.79, 60: 18.2, 80: 21.29, 100: 24.1}),
-    "Natron": ("Na2CO3:10H2O", {"Na+": 2, "CO3-2": 1, "H2O": 10}, 105.988, {0: 7.1, 20: 21.4}),
+    "Natron": ("Na2CO3:10H2O", {"Na+": 2, "CO3-2": 1, "H2O": 10}, 105.988, {0: 7.1, 10: 12.5, 20: 21.4, 30: 39.7}),
     "Thermonatrite": ("Na2CO3:H2O", {"Na+": 2, "CO3-2": 1, "H2O": 1}, 105.988, {40: 48.5, 60: 46.5, 80: 45.8, 100: 45.5}),
-    "Antarcticite": ("CaCl2:6H2O", {"Ca+2": 1, "Cl-": 2, "H2O": 6}, 110.98, {0: 59.5, 20: 74.5}),
-    "Sinjarite": ("CaCl2:2H2O", {"Ca+2": 1, "Cl-": 2, "H2O": 2}, 110.98, {60: 137, 80: 147, 100: 159}),
+    "Antarcticite": ("CaCl2:6H2O", {"Ca+2": 1, "Cl-": 2, "H2O": 6}, 110.98, {0: 59.5, 10: 64.7, 20: 74.5, 30: 100}),
+    "Sinjarite": ("CaCl2:2H2O", {"Ca+2": 1, "Cl-": 2, "H2O": 2}, 110.98, {40: 128, 60: 137, 80: 147, 100: 159}),
+    "Nahcolite": ("NaHCO3", {"Na+": 1, "H+": 1, "CO3-2": 1}, 84.007, {0: 7.0, 10: 8.1, 20: 9.6, 30: 11.1, 40: 12.7, 60: 16.0}),
+    "Kalicinite": ("KHCO3", {"K+": 1, "H+": 1, "CO3-2": 1}, 100.115, {0: 22.5, 10: 27.4, 20: 33.7, 30: 39.9, 40: 47.5, 60: 65.6}),
     "Ca(NO3)2:4H2O": ("Ca(NO3)2:4H2O", {"Ca+2": 1, "NO3-": 2, "H2O": 4}, 164.088, {0: 102, 20: 129, 40: 191}),
 }
+# Constant at 25 °C from the first source, over temperature with the heat of the reaction in J/mol: enthalpies of formation of the CRC Handbook
+# (−17.6 kJ/mol for lime; −31.0 kcal/mol with two H+ in PHREEQC's wateq4f.dat is −18.0 kJ/mol). The handbook's solubility of lime is not used:
+# at 25 °C it is 10 % above that of the pH standard made of it (0.0203 mol/kg).
+HEATS = {"Portlandite": (-17600.0, (-10, 110))}
 WIDE, NEAR_25 = (-10, 150), (10, 40)  # °C where a constant is used: with, and without, a function of temperature
 
 
@@ -227,6 +234,12 @@ def from_solubility() -> dict[str, tuple[str, dict[str, float], list[float], tup
     return out
 
 
+def with_heat(log_k25: float, heat: float) -> list[float]:
+    """Van 't Hoff's equation with a constant heat."""
+    slope = -heat / R_LN10
+    return [log_k25 - slope / T0, 0.0, slope, 0.0, 0.0, 0.0]
+
+
 def number(text: str) -> float | None:
     return float(text) if text.strip() else None
 
@@ -342,6 +355,7 @@ def main() -> None:
     lines += ["}", "", "# (cation, anion): Laliberté's coefficients for density, viscosity, heat capacity; largest mass fraction fitted", "LALIBERTE = {", *laliberte_rows()]
     lines += ["}", "", "# name: (formula, {species: number that it gives on dissolving}, log K, forms in process times, °C where the constant holds)", "SOLIDS = {"]
     ready = {n: (f, r, k, WIDE if any(k[1:]) else NEAR_25) for n, (f, r, k) in solids.items()}
+    ready |= {n: (*solids[n][:2], with_heat(solids[n][2][0], heat), span) for n, (heat, span) in HEATS.items()}
 
     def write() -> None:
         rows = [f"    {n!r}: ({f!r}, {r!r}, {short(k)}, {n not in SLOW}, {span})," for n, (f, r, k, span) in ready.items()]

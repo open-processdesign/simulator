@@ -1186,7 +1186,14 @@ Six cases are in the Validation Center, the rest in the tests. Nothing was fitte
 | Boiling point of water with hexane, benzene and toluene, 1 atm | temperature where the vapour pressures of the pure components add up to 1 atm | within 0.2 K |
 | Flash at given H and S through three phases | the T–P and P–VF answers | H within 1e-2 J/mol; one temperature while three phases exist |
 | Drum with hexane and water, UNIFAC, 30 % vapour | three-phase boiling point, solved separately | 334.6 K, within 0.01 K; before 309.3 K |
-| T–P, P–VF, P–H and P–S answers of 26 mixtures from bubble to dew point | each other | agree; exception: mixtures of hydrogen, nitrogen and ammonia below 100 K (T1070) |
+| T–P, P–VF, P–H and P–S answers of 26 mixtures from bubble to dew point | each other | agree |
+| Nitrogen with ammonia and with ethane, 70 to 115 K, 10 to 100 bar (PR, SRK; T1070) | convex hull as above | same phases; Gibbs energy within 5e-6 RT |
+| 482 random states of nitrogen or methane with ammonia, ethane, hexane or water, 65 to 200 K, 1 to 200 bar (PR, SRK; T1070) | convex hull as above | none above the lowest Gibbs energy by more than 1e-6 RT |
+| Hydrogen, nitrogen and ammonia, 65 to 180 K, 10 and 100 bar (PR, SRK; T1070) | tangent plane over a grid of compositions for both models | no phase is missing; before, the nitrogen-rich liquid was, up to 0.45 RT above the equilibrium |
+| The same at 100 bar, 200 and 240 K, vapour fraction given (T1070) | the T–P answer | temperature within 1e-3 K; before up to 95 K off, with phases that did not add up to the mixture |
+| About 3,000 random states of hexane, water and methane with NRTL, 125 to 170 K, 0.2 to 10 bar (T1070) | whether the search for the phases settles | all but 1; before about 1 in 100 did not, and one liquid was returned |
+
+**One vapour fraction, many temperatures.** Hydrogen, nitrogen and ammonia at 1 bar have all ammonia in the liquid and all the rest in the gas from about 85 to 130 K. The vapour fraction stays the same to six digits, so a flash at that fraction may return any of these temperatures. Both answers of the earlier scan are right there; give the temperature instead. Ammonia is solid at these temperatures, which the flowsheet reports (D763).
 
 **Not covered.** The cubic equations give mutual solubilities of water and hydrocarbon that are far too low in the water phase; the number of phases and the boiling point do not depend on that. Columns still calculate one liquid per stage (T1290).
 
@@ -1212,10 +1219,27 @@ Time for a cold start, one core, recycle streams against all streams as unknowns
 | Salt works: evaporator, crystalliser, filter, recycle; NaCl, and NaCl with KCl | balance of each component, repeated passes | 1e-7; 1e-6 |
 | All mother liquor back | all salt of the feed leaves as cake | within 1e-7 |
 | Mixed brine cooled from 95 to 25 °C | only KCl settles, as in the hot leaching of potash | yes |
-| Heat of solution at infinite dilution, 25 °C | CRC Handbook: NaCl 3.88, KCl 17.22 kJ/mol | 3.74 and 18.31 kJ/mol; the KCl value is 6 % high, because it comes from the slope of the solubility product |
+| Heat of solution at infinite dilution, 25 °C | CRC Handbook: NaCl 3.88, KCl 17.22 kJ/mol | 3.88 and 16.9 kJ/mol, from the enthalpies of formation since T359 (3.74 and 18.3 from the slope of the solubility constants before) |
 | Heat of a stage with and without crystals, 280 to 360 K | `calc/electrolyte_flash.py`, another path with the same activity model | within 3 % |
 
 Not checked: measured heats of whole evaporators. The heat capacity of nearly saturated hot solutions lies slightly beyond the range of Laliberté's fit.
+
+## pH, reactions and precipitation in flowsheets (T359; suites T654, T658, T666; `engine/tests/test_ph_flowsheets.py`)
+
+| Check | Reference | Result |
+|---|---|---|
+| Buffer of 0.025 mol/kg NaHCO₃ and Na₂CO₃, made of bicarbonate and caustic soda in a mixer, 0 to 50 °C | OIML R 54 (1981); NIST SRM 191d | pH within 0.025 |
+| pH of water at 25 and 60 °C | IAPWS R11-07 | within 0.02 |
+| Duty of dilute neutralisations at 25 °C: HCl, NaHCO₃ and CO₂ with NaOH | CODATA enthalpies of formation of the species that appear and vanish | within 2.5 % (ion product of water: −56.4 against −55.8 kJ/mol) |
+| 1 mol/kg HCl with 1 mol/kg NaOH, adiabatic | 55.8 kJ and the heat capacity of the salt water | 7.0 K, within 3 % |
+| Heats of solution of nine salts | enthalpies of formation against the slope of the solubility constant, two kinds of measurement | within 1 to 2.5 kJ/mol; Na₂SO₄·10H₂O 79.0 against 73.5 |
+| Na₂SO₄·10H₂O loses its water | 32.374 °C, Magin et al., J. Res. NBS 86 (1981) 181 | 33.1 °C |
+| Mother liquor of Na₂SO₄, K₂SO₄, MgSO₄ and KNO₃, 10 to 80 °C, ten points | handbook solubilities as listed in Wikipedia, "Solubility table"; nothing was fitted to them for these salts | within 5 % |
+| Gypsum from acid and lime, Mg(OH)₂, CaCO₃, CO₂ in caustic soda, Na₂SO₄ with NaCl; 25 and 50 °C | PHREEQC 3 with an earlier edition of the same Pitzer data: another program, not another measurement | pH within 0.1, crystals within 1 %, main ions within 2 % |
+| 80 random mixers, coolers and duties of eight chemical systems; loop with neutralisation | balance of mass, ions, charge and heat | 1e-9; loop 1e-8 |
+| The same loop with recycle streams and with all streams as unknowns | repeated passes | 1e-6 |
+
+Known limits: carbon dioxide and ammonia stay in the solution, a warning gives the pressure that they need; double salts are named and not calculated; KNO₃ has no crystals above 70 °C; the heats of crystallisation of natron, MgCl₂·6H₂O, Ca(NO₃)₂·4H₂O and MgSO₄ with one or six waters come from the slope of the solubility and are marked as estimates. A pH target is solved by the sequential solver and with the recycle streams as unknowns; with all streams as unknowns it does not converge. No measured plant was compared.
 
 ## Membranes and adsorption (T450 to T455)
 

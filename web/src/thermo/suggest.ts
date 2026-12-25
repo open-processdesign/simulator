@@ -5,11 +5,11 @@
  * nonpolar → cubic equation of state; polar liquids → activity model (NRTL);
  * water with light gases → NRTL with Henry's law for the gases (the engine has constants for these
  * gases in water only); other polar liquids with light gases → equation of state.
- * water with sodium or potassium chloride → Pitzer's model.
+ * water with salts, acids and bases that Pitzer's model knows → that model.
  * It only suggests: the user's choice is never changed here.
  */
 import type { Component, Flowsheet, ThermoPackage } from "@/opd/types";
-import { COMPONENTS } from "@/components-db/search";
+import { COMPONENTS, SALT_CAS, SALT_SOLUTION } from "@/components-db/search";
 
 export type Family = "water" | "light_gas" | "hydrocarbon" | "polar" | "electrolyte";
 
@@ -19,10 +19,7 @@ export const ACTIVITY_P_LIMIT = 10e5;
 const LIGHT_GASES = new Set(["H2", "N2", "O2", "CO", "CO2", "Ar", "He", "Ne", "H2S", "CH4", "C2H6", "C2H4"]);
 const METALS = new Set(["Li", "Na", "K", "Rb", "Cs", "Mg", "Ca", "Sr", "Ba", "Al", "Fe", "Cu", "Zn", "Ni", "Co", "Mn", "Cr", "Ag", "Pb"]);
 
-/** Components of the method for salt solutions: water, sodium chloride, potassium chloride. */
-const SALT_SOLUTION = new Set(["7732-18-5", "7647-14-5", "7447-40-7"]);
-
-/** Element counts of a formula such as "C2H6O" (no brackets in the component index). */
+/** Element counts of a formula such as "C2H6O"; no brackets, which only salts have. */
 export function elements(formula: string): Record<string, number> {
   const out: Record<string, number> = {};
   for (const [, el, n] of formula.matchAll(/([A-Z][a-z]?)(\d*)/g)) out[el] = (out[el] ?? 0) + (n ? Number(n) : 1);
@@ -35,6 +32,7 @@ function formulaOf(c: Component): string | undefined {
 
 export function classify(c: Component): Family | undefined {
   if (c.petroleum) return "hydrocarbon";
+  if (c.cas && SALT_CAS.has(c.cas)) return "electrolyte";
   const f = formulaOf(c);
   if (!f) return undefined;
   if (/[+-]/.test(f)) return "electrolyte";

@@ -2437,6 +2437,14 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1301 (solid outlet).
 - next / blockers: T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.
 
+## 2026-12-25 · T359, T666, T654, T658, T1070 · Claude
+- done: PITZER flowsheets take 38 salts, acids, bases and crystals with water; pH, ionic strength and species of every stream; neutralisation, precipitation and recycles with heat (D780, D781). Example `glauber-salt-neutralisation`, tried with the engine in a browser. All 32 planned cases of the three suites are linked.
+- done: cold mixtures with nitrogen get their second liquid; a flash at a given vapour fraction at high pressure no longer returns phases that do not add up (D782).
+- checked against: OIML and NIST buffers, IAPWS, CODATA, handbook solubilities, PHREEQC 3.
+- results that change: heats of the salt works (KCl 6 %), cold streams with nitrogen below about 130 K.
+- not checked: a measured plant. Open: T1340 (gases that leave), T1341 (double salts), T1342 (pH target with all streams as unknowns).
+- next / blockers: none.
+
 ## 2026-12-25 · T355, T662 · Claude (Duet)
 - done: *Hydrate of a gas mixture* on the Analysis page; 8 of 10 planned cases linked.
 - blocked: T333 and T595, no readable source of the full Hayden–O'Connell correlation (reason in `TASKS.md`).

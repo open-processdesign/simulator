@@ -5,7 +5,7 @@ const numbers = (...names: string[]): Setting[] => names.map((spec) => ({ spec }
 const choice = (key: string, ...options: string[]): SpecGroup => ({ key, options });
 const TEMPERATURE: [string, string] = ["regeneration", "temperature"];
 
-/** Membranes and adsorption beds (T450 to T455). */
+/** Membranes, adsorption beds (T450 to T455) and the freeze-out drum (T1301). */
 export const MEMBRANE_MODELS: UnitModelDef[] = [
   {
     type: "gas_membrane", category: "separation", prefix: "GM", inlets: ["in"], outlets: ["retentate", "permeate"], family: "vessel",
@@ -38,5 +38,12 @@ export const MEMBRANE_MODELS: UnitModelDef[] = [
     results: { regeneration_heat: "power", bed_heat: "energy", least_regeneration_flow: "molar_flow", heat_use: "fraction", bed_swing: "temperature_difference", working_capacity: "loading", residual_loading: "loading", saturation_loading: "loading",
       bed_use: "fraction", key_removal: "fraction", product_yield: "fraction", total_adsorbent: "mass" },
     drawings: { beds: "adsorption_beds" }, pictures: { beds: "adsorber_beds" }, sources: ["ruthven"],
+  },
+  {
+    type: "freeze_out_drum", category: "separation", prefix: "FO", inlets: ["in"], outlets: ["vapor", "liquid", "frozen"], family: "vessel",
+    groups: [{ key: "thermal", options: ["temperature", "duty"] }, { key: "outlet_pressure", options: ["pressure", "pressure_drop"], optional: true }], specs: {},
+    settings: [{ option: "solids", values: ["all", "co2"] }],
+    results: { frozen_flow: "molar_flow", frozen_mass_flow: "mass_flow", frozen_share: "fraction", freezing_point: "temperature" },
+    drawings: { drum: "freeze_out" }, pictures: { drum: "drum_upright" }, sources: ["seider"],
   },
 ];

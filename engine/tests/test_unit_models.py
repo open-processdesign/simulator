@@ -121,12 +121,13 @@ def reactive_column(holdup=0.01, reaction=ESTERIFICATION, **specs):
 
 
 from test_adsorption import EXAMPLES as ADSORPTION_EXAMPLES  # noqa: E402
+from test_freeze_out import EXAMPLES as FREEZING_EXAMPLES  # noqa: E402
 from test_membranes import EXAMPLES as MEMBRANE_EXAMPLES  # noqa: E402
 from test_solids_units import EXAMPLES as SOLIDS_EXAMPLES  # noqa: E402
 
 EXAMPLES = {**SOLIDS_EXAMPLES, "stage_column": stage_column, "rate_based_column": rate_based_column, "reactive_column": reactive_column, "rated_pump": rated_pump, "rated_compressor": rated_compressor, "rated_valve": rated_valve, "line_manifold": manifold, "fired_heater": fired, "multistream_exchanger": multistream, "multi_effect_evaporator": evaporator, "packed_bed_reactor": packed, "fluidised_bed_reactor": fluidised,
             "trickle_bed_reactor": trickle, "gas_liquid_reactor": gas_liquid}
-EXAMPLES |= {**MEMBRANE_EXAMPLES, **ADSORPTION_EXAMPLES}
+EXAMPLES |= {**MEMBRANE_EXAMPLES, **ADSORPTION_EXAMPLES, **FREEZING_EXAMPLES}
 
 
 def solved(doc):

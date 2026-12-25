@@ -1362,6 +1362,7 @@ class ReferenceAdapter:
             if u.id in self.own_units:
                 continue  # the function decides which ports and inputs it needs
             issues += _check_unit(u, ins.get(u.id, {}), outs.get(u.id, {}), comp_ids)
+        issues += [_error(code, "unit", uid, target=uid, **params) for code, uid, params in freezing.check_destinations(fs)]
         for s in fs.streams:
             src = fs.unit(s.from_.unit)
             if src is not None and src.type == "feed":
@@ -1576,6 +1577,9 @@ class ReferenceAdapter:
         issues += _balance_issues(balance)
         streams = {sid: {**_state_out(st, th.ids), **stream_properties(th, st), **({"solids": solids[sid]} if sid in solids else {})}
                    for sid, st in states.items()}
+        for s in freezing.frozen_streams(fs):
+            if s.id in states:
+                streams[s.id] |= freezing.solid_properties(own[s.from_.unit][1] if s.from_.unit in own else th, states[s.id])
         # Drums say it themselves, and a decanter is there for it.
         apart = {s.id for s in fs.streams for end in (s.from_, s.to) if fs.unit(end.unit).type in {"flash", *_MULTIPHASE_PORTS}}
         both = [sid for sid, st in states.items() if sid not in apart and any(st is seen for seen in th.two_liquids)]

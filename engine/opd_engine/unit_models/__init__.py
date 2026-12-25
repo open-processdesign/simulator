@@ -239,6 +239,8 @@ MODELS |= {
          "heating_share": positive("1", 0.5, 1.0), "adsorbent_heat_capacity": positive("J/kg/K"), "vessel_heat_capacity": Spec("J/K", 0.0, 0.0), "heat_loss": Spec("1", 0.0, 0.0, 1.0), "pressure_drop": Spec("Pa", 0.0, 0.0)},
         ((("adsorption_time", "outlet_limit"), True),), {"regeneration": ("temperature", "pressure"), "mixture_rule": ("extended", "ideal")}, ("key_component",), optional_ports=("regeneration_in",),
         by_component={"adsorption_capacity": Spec("mol/kg", 0.0, 0.0), "adsorption_affinity": Spec("1/Pa", 0.0, 0.0), "adsorption_heat": Spec("J/mol", 0.0, 0.0), "uptake_rate": Spec("1/s", 0.0, 0.0)}),
+    "freeze_out_drum": UnitModel(
+        ("in",), ("vapor", "liquid", "frozen"), "freeze_out:freeze_out_drum", {**THERMAL, **PRESSURE}, (ONE_THERMAL, ONE_PRESSURE), {"solids": ("all", "co2")}, optional_ports=("vapor", "liquid")),
 }
 
 

@@ -164,6 +164,8 @@ Katılar bir tane boyutu tablosu taşır; ünite her boyut sınıfını ayrı i�
 
 $$\frac{\partial\bar q_i}{\partial t} = k_i\,(q_i^*-\bar q_i)$$
 
+- **Dondurma tamburu** (`freeze_out_drum`): gaz, en çok iki sıvı ve saf katılar eşit fugasitede, $f_i^{akışkan} = f_i^{katı}$. Kuru buz süblimleşme basıncından (Span ve Wagner), öteki katılar $\ln\frac{f^{katı}}{f^{sıvı}} = -\frac{\Delta h_{erime}}{R}\left(\frac{1}{T}-\frac{1}{T_m}\right)$ bağıntısından bulunur. Katı, kendi çıkışından kuru olarak ve kendi entalpisiyle ayrılır; arkasındaki ısıtıcı bu yüzden erime ya da süblimleşme ısısını da verir.
+
 **Sınırlar.** Geçirgenlik basınçla veya diğer gazlarla değişmez. Yatak adsorpsiyonda izotermaldir ve rejenerasyon dengeye ulaşır; bu en iyi durumdur.
 
 ## Kaynaklar

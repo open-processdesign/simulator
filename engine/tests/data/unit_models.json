@@ -1010,5 +1010,31 @@
    "uptake_rate"
   ],
   "tables": []
+ },
+ {
+  "type": "freeze_out_drum",
+  "inlets": [
+   "in"
+  ],
+  "outlets": [
+   "frozen",
+   "liquid",
+   "vapor"
+  ],
+  "specs": {
+   "duty": "W",
+   "pressure": "Pa",
+   "pressure_drop": "Pa",
+   "temperature": "K"
+  },
+  "options": {
+   "solids": [
+    "all",
+    "co2"
+   ]
+  },
+  "components": [],
+  "by_component": [],
+  "tables": []
  }
 ]

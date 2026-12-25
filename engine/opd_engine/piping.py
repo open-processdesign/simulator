@@ -137,7 +137,7 @@ def _phases(th: Any, zs: list[float], T: float | None, P: float, H: float | None
     def props(phase: Any, kind: str) -> tuple[float, float, float]:
         mw = sum(z * m for z, m in zip(phase.zs, masses))
         ws = [z * m / mw for z, m in zip(phase.zs, masses)]
-        rho = float(phase.rho_mass())
+        rho = float(phase.rho_mass()) if kind == "gas" else mw / 1000 / th.liquid_molar_volume(phase.zs, out["T"], P, phase)
         if kind == "gas":
             mu = th.props.ViscosityGasMixture.mixture_property(out["T"], P, phase.zs, ws)
         else:

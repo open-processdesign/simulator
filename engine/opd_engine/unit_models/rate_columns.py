@@ -126,7 +126,7 @@ def rate_based_column(u, v, inlets, outs, th, fs):
     v = {**v, "pressure_profile": "given" if v["pressure_profile"] == "given" else "trays" if trays else "packing"}
 
     def solver(th, feeds, pressures, specs, *, react=None, nu=None, start=None):
-        return solve_rates(th, feeds, pressures, specs, transfer_model(fs, th, v, pressures), plug=0.0 if trays else 0.5, start=start)
+        return solve_rates(th, feeds, pressures, specs, transfer_model(fs, th, v, pressures), plug=not trays, start=start)
 
     states, results, _ = _solve(u, v, inlets, th, fs, solver=solver)
     return states, results

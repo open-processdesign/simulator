@@ -13,8 +13,10 @@ temperatures and meet only at the interface, which is in equilibrium:
 
 - N counts from the vapour to the liquid; g = c k_ik a (mol/s) of every pair of components; w is the mean composition of the film.
 - The driving force of the liquid includes the nonideality (thermodynamic factor), as the difference of ln γ over the film.
-- `plug`: share of the entering stream in the bulk composition and temperature. ½ (the mean of both ends) for a slice of
-  packing, where both phases flow without mixing: the error then falls with the square of the slice. 0 for a tray.
+- `plug`: the phases flow through a slice of packing without mixing, and are mixed on a tray. The bulk composition and temperature
+  of a slice are the means of both ends, so the error falls with the square of the slice. A component that a phase loses on its way
+  counts with the logarithmic mean instead: its profile is exponential, and a straight line through a slice with more than two transfer
+  units would end below zero, which left high slices and very pure products without a solution. On a tray the bulk is the leaving stream.
 - Condenser and reboiler are equilibrium stages.
 
 Coefficients, partial enthalpies and w are fixed while Newton's method solves the equations, then found again until nothing
@@ -45,12 +47,12 @@ class Transfer:
 
 
 class _Rates(_Stages):
-    def __init__(self, th: Any, feeds: list[StageFeed], P: Any, specs: Specs, plug: float) -> None:
+    def __init__(self, th: Any, feeds: list[StageFeed], P: Any, specs: Specs, plug: bool) -> None:
         super().__init__(th, feeds, P, specs, None, None)
         c = self.c
         self.width, self.tv, self.l0, self.tl = 4 * c + 3, c, c + 1, 2 * c + 1
         self.n0, self.ti, self.x0 = 2 * c + 2, 3 * c + 2, 3 * c + 3
-        self.most, self.plug, self.share = plug, plug, 1.0
+        self.mean, self.share = float(plug), 1.0  # share of the mean of both ends in the bulk, and of the resistances
         self.hfv = np.zeros(self.N)
         self.fT = np.zeros((self.N, 2))  # flow times temperature of the vapour and the liquid of the feeds
         for f in feeds:
@@ -91,12 +93,17 @@ class _Rates(_Stages):
         near = j - 1 if liquid else j + 1
         feed = self.f[j] - self.fv[j] if liquid else self.fv[j]
         enters = feed + (flows[near] if 0 <= near < self.N else 0.0)
-        own, total, share = flows[j].sum(), float(enters.sum()), self.plug
+        own, total = flows[j].sum(), float(enters.sum())
         z, eye = flows[j] / own, np.eye(self.c)
-        if total <= 1e-9 or not share:
+        if total <= 1e-9 or not self.mean:
             return z, (eye - z[:, None]) / own, 0 * eye, own, own
         a = enters / total
-        return (1 - share) * z + share * a, (1 - share) * (eye - z[:, None]) / own, share * (eye - a[:, None]) / total, own, total
+        middle, by_own, by_near = _middle(z, a)
+        whole = middle.sum()
+        middle = middle / whole
+        scaled = (eye - middle[:, None]) / whole
+        return ((1 - self.mean) * z + self.mean * middle, (1 - self.mean) * (eye - z[:, None]) / own + self.mean * (scaled * by_own) @ (eye - z[:, None]) / own,
+                self.mean * (scaled * by_near) @ (eye - a[:, None]) / total, own, total)
 
     def refresh(self, X: Any, transfer: Callable[..., Transfer]) -> None:
         """Conductances, film compositions and partial enthalpies at the profile X."""
@@ -106,8 +113,8 @@ class _Rates(_Stages):
             for k, (own, total, near, T) in enumerate(((Vo, Vi, j + 1, Tv), (Lo, Li, j - 1, Tl))):
                 neighbour = float((v if k == 0 else l)[near].sum()) if 0 <= near < self.N else 0.0
                 fed = self.fT[j, k]
-                enters = total if self.plug and total != own else 0.0
-                p = self.plug if enters else 0.0
+                enters = total if self.mean and total != own else 0.0
+                p = 0.5 * self.mean if enters else 0.0
                 self.mix[j, k] = 1 - p, p * neighbour / total if enters else 0.0, p * fed / total if enters else 0.0
             T_gas, T_liquid = self.temperatures(j, Tv, Tl)
             g = transfer(j, T_gas, T_liquid, x, y, 0.5 * (Lo + Li) * self.F, 0.5 * (Vo + Vi) * self.F)
@@ -268,7 +275,20 @@ class _Rates(_Stages):
         return r, scale, J
 
 
-def solve_rates(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, transfer: Callable[..., Transfer], *, plug: float = 0.0,
+def _middle(leaves: Any, enters: Any) -> tuple[Any, Any, Any]:
+    """Mean composition of a phase in plug flow, and its derivatives by both ends: arithmetic for a component that it takes up,
+    logarithmic for one that it loses. Both have the same value and slope where the ends are equal."""
+    a, b = np.maximum(leaves, 1e-30), np.maximum(enters, 1e-30)
+    u = np.minimum(np.log(a / b), 0.0)
+    small = u > -1e-2
+    w = np.where(small, -1.0, u)
+    value = np.where(small, 0.5 * (a + b) * (1 - u * u / 12), b * np.expm1(w) / w)
+    by_leaving = np.where(small, 0.5 - u / 6 + u * u / 24, (w + np.expm1(-w)) / w**2)
+    by_entering = np.where(small, 0.5 + u / 6 + u * u / 24, (np.expm1(w) - w) / w**2)
+    return value, by_leaving, by_entering
+
+
+def solve_rates(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, transfer: Callable[..., Transfer], *, plug: bool = False,
                 start: Any = None) -> tuple[Profile, Any]:
     """The converged profile and its unknowns, which `start` takes for a neighbouring problem.
 
@@ -304,9 +324,17 @@ def solve_rates(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, t
     for shares in ((1.0,), (0.02, 0.1, 0.3, 1.0), (0.003, 0.01, 0.02, 0.05, 0.1, 0.18, 0.3, 0.45, 0.65, 0.85, 1.0)):
         X = start
         try:
-            for share in shares:
-                column.share, column.plug = share, column.most * share
-                X, more = settle(X, 40, 1e-7 if share == 1.0 else 1e-2)
+            ahead, reached = list(shares), 0.0
+            while ahead:
+                column.share, column.mean = ahead[0], ahead[0] if plug else 0.0
+                try:
+                    X, more = settle(X, 40, 1e-7 if ahead[0] == 1.0 else 1e-2)
+                except (ArithmeticError, ValueError, RuntimeError, np.linalg.LinAlgError):
+                    if len(shares) < 11 or ahead[0] - reached < 0.01:
+                        raise
+                    ahead.insert(0, 0.5 * (reached + ahead[0]))  # the last way halves a step that is too long
+                    continue
+                reached = ahead.pop(0)
                 used += more
             found = X
             break

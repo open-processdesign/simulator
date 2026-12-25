@@ -9,8 +9,8 @@ dilution. In water, in this order:
 2. Sander's compilation of 2023 (`data/henry_water.py`). It rests on data for most substances; its
    predictions (QSPR) are marked as estimates.
 
-In other solvents the constants measured in the NIST ThermoML archive come first (`data/henry_solvents.py`,
-T368; they also replace predictions in water). Else the constant is an estimate: H = φ_i^∞ P of the
+In other solvents the constants measured in the NIST ThermoML archive and, for a few pairs, evaluated by IUPAC come first
+(`data/henry_solvents.py`, T368, T616; they also replace predictions in water). Else the constant is an estimate: H = φ_i^∞ P of the
 saturated liquid solvent with Peng–Robinson and the k_ij of `cubic_kij`. It exists where a k_ij exists.
 """
 
@@ -75,9 +75,12 @@ def _measured(cas_i: str, cas_j: str) -> Henry | None:
     numbers, dois = row.split("|")
     a, b, c, _, low, high, _ = numbers.split()
     span = f"{low} K" if low == high else f"{low}–{high} K"
-    names = dois.split()
+    names = [n for n in dois.split() if not n.startswith("IUPAC")]
+    volumes = [n.removeprefix("IUPAC-") for n in dois.split() if n.startswith("IUPAC")]
     more = f" + {len(names) - 2}" if len(names) > 2 else ""
-    return Henry((float(a), float(b.rstrip("*")), float(c), 0.0), "database", f"NIST ThermoML, {span}, doi {', '.join(names[:2])}{more}")
+    sources = [f"IUPAC Solubility Data Series {v}" for v in volumes] + ["NIST ThermoML"] * bool(names)
+    reference = f"{' and '.join(sources)}, {span}" + (f", doi {', '.join(names[:2])}{more}" if names else "")
+    return Henry((float(a), float(b.rstrip("*")), float(c), 0.0), "database", reference)
 
 
 def _by_equation_of_state(cas_i: str, cas_j: str) -> Henry | None:

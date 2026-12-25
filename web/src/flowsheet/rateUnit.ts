@@ -1,6 +1,5 @@
-import type { RateLaw } from "./RateLawTerms";
-
-type Basis = Pick<RateLaw, "basis" | "per">;
+/** `basis` "partial_pressure" and `per` "catalyst_mass"; anything else is a concentration and a volume. */
+interface Basis { basis?: string; per?: string }
 
 const SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 

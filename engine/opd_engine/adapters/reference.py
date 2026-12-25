@@ -108,7 +108,7 @@ from . import hx_geometry
 from . import trace as _tr
 from .association_eos import BubbleDewFlash, HelmholtzPhase
 from .checked_flash import CheckedFlash
-from .phase_split import SplitFlash, split_pairs
+from .phase_split import SplitFlash, closes
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .gibbs import equilibrium_flows
 from .group_models import groups
@@ -633,6 +633,8 @@ class _Thermo:
             state = as_gas(self.flasher.flash(**kwargs))
             if self._searched and len(zs) > 1 and spec.get("VF") in (0.0, 1.0) and not pressure_search.in_equilibrium(state, zs, spec["VF"]):
                 raise ValueError("no bubble or dew point")  # above the critical point (T1295)
+            if len(zs) > 1 and 0 < spec.get("VF", 0) < 1 and not closes(state):
+                raise ValueError("phases that do not add up to the mixture")  # `thermo` 0.6.1 at high pressure (T1070)
             return state
         except Exception:
             if set(spec) == {"P", "VF"} and 0 < spec["VF"] < 1 and len(zs) > 1:
@@ -657,7 +659,7 @@ class _Thermo:
         from scipy.optimize import brentq
 
         def rest(T: float) -> float:
-            state = self.flasher.flash(T=T, P=P, zs=zs)
+            state = as_gas(self.flasher.flash(T=T, P=P, zs=zs))
             off = (_vapor_fraction(state) if name == "VF" else float(getattr(state, name)())) - value
             return off if abs(off) > 1e-8 * max(1.0, abs(value)) else 0.0
 
@@ -676,7 +678,7 @@ class _Thermo:
                 raise ValueError(f"P–{name} flash: no temperature found")
         T = low if f_low == 0 else high if f_high == 0 else float(brentq(rest, low, high, xtol=1e-9, rtol=1e-12))
         self._last_T = T
-        return self.flasher.flash(T=T, P=P, zs=zs)
+        return as_gas(self.flasher.flash(T=T, P=P, zs=zs))
 
     def _flash_pure(self, zs: list[float], P: float, name: str, value: float) -> Any:
         """P–H or P–S flash of a pure component: `thermo` 0.6.1 does not find these for
@@ -713,7 +715,7 @@ class _Thermo:
         """P–H flash by bisection on T with P–T flashes (H rises with T at fixed P and z).
         Fallback for `thermo` 0.6.1 two-phase P–H failures near phase boundaries."""
         def h(T: float) -> float:
-            return self.flasher.flash(T=T, P=P, zs=zs).H()
+            return as_gas(self.flasher.flash(T=T, P=P, zs=zs)).H()
 
         lo, hi = 300.0, 300.0
         while h(lo) > H:
@@ -741,7 +743,7 @@ class _Thermo:
         between a single-phase and a two-phase temperature found by scanning; returns the P–T
         state just inside the two-phase region (vapour fraction within 1e-9 of the edge)."""
         def vf(T: float) -> float:
-            return _vapor_fraction(self.flasher.flash(T=T, P=P, zs=zs))
+            return _vapor_fraction(as_gas(self.flasher.flash(T=T, P=P, zs=zs)))
 
         def outside(v: float) -> bool:  # on the single-phase side of the edge
             return v <= 0.0 if VF == 0.0 else v >= 1.0
@@ -813,13 +815,18 @@ class _Thermo:
         res = None
         for _ in range(100):
             T = 0.5 * (lo + hi)
-            res = self.flasher.flash(T=T, P=P, zs=zs)
+            res = as_gas(self.flasher.flash(T=T, P=P, zs=zs))
             if _vapor_fraction(res) < VF:
                 lo = T
             else:
                 hi = T
             if hi - lo < 1e-9 * T:
                 break
+        if abs(_vapor_fraction(res) - VF) > 1e-4:  # a dense gas has no bubble point to start from
+            try:
+                return self._flash_energy(zs, P, "VF", VF)
+            except ValueError:
+                pass
         return res
 
     def flash(self, zs: list[float], **spec: float) -> _State:

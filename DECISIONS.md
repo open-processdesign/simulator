@@ -1317,6 +1317,18 @@ With `condenser_temperature` the reflux had the state of the distillate; with a 
 
 The share filled is an event of the integrator like the other limits; the run ends at the moment the vessel is full, whatever the accuracy.
 
+## D780 — Salts, acids and bases are components; the ions follow (Claude; T359)
+
+PITZER flowsheets take water with the salts, acids and bases of a list, and a stream keeps them as its components. The solution, its pH and all species are calculated from them. One solution can be written with several sets of components (HCl and NaOH, or NaCl and water), so every solution is written in one way: the set of flows that costs least, where free acids and bases cost most and salts least. Neutralisation and precipitation then show in the flows, streams can be added and compared, and both solvers can use them as unknowns. A crystal that could form but is not in the list stops the calculation with its name; leaving it out silently would give a supersaturated solution. Balances of a unit show what a reaction made beside what is missing.
+
+## D781 — Heats of crystals come from tables of enthalpies of formation (Claude; T359)
+
+Before, the heat of solution came from the slope of the solubility constant, which was 6 % off for KCl. It now comes from the enthalpies of formation of crystal and ions (CRC Handbook; hydrates from U.S. Geological Survey Bulletin 2131). Where the tables have no value the slope is still used and the result says that it is an estimate. The solubility constants follow their own data over temperature; both agree within 1 to 2.5 kJ/mol for the salts that have both.
+
+## D782 — A second liquid in cold mixtures (Claude; T1070)
+
+Nitrogen and similar gases can form a liquid of their own only near or below their critical temperature. The search for two liquids tried its pairs at 280 K and above and never saw them, so cold mixtures with ammonia or ethane lacked a phase. Such pairs are now tried at 0.6 and 0.85 of the lower critical temperature, and count only below 1.05 of it: warm natural gas keeps the fast flash. A phase with one volume root counts as gas only if it can also be compressed; cold liquid at 100 bar has a P V/RT like a gas. A flash at a given vapour fraction whose phases do not add up to the mixture is rejected and solved again with flashes at given temperature. The vapour fraction can be the same over 50 K where one component is all liquid and the rest all gas; the flash may then return any of these temperatures.
+
 ## D763 — Every stream is asked whether it freezes (Claude, Duet; T1280)
 
 After the flowsheet has converged each stream is tested with the fugacities of `calc/solid_flash.py`; a component whose solid would form gives a warning with its streams. The result itself does not change. Methods without fugacities of a liquid or with salts of their own (KVALUE, GRAYSON, IAPWS97, PITZER) are left out, and so are components without melting point or heat of fusion. A separate outlet for the solid is T1301.

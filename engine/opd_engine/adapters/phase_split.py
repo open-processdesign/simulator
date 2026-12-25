@@ -31,6 +31,8 @@ import numpy as np
 from thermo import EquilibriumState, FlashVL
 from thermo.phase_identification import identify_sort_phases
 
+from .dense_phases import as_gas
+
 _UNSTABLE = 1e-9
 _SETTLED = 1e-13  # change of ln φ
 _ACCEPTED = 1e-8  # the same, when round-off of the model stops the iteration earlier
@@ -308,6 +310,11 @@ def split_pairs(liquid: Any, tcs: list[float], skip: list[bool], shares: tuple[f
     return pairs
 
 
+def closes(state: Any) -> bool:
+    """Whether the phases of a flash result add up to the mixture."""
+    return bool(np.abs(np.dot(state.betas, [p.zs for p in state.phases]) - np.array(state.zs)).max() <= 1e-7)
+
+
 def cold_pairs(liquid: Any, tcs: list[float], skip: list[bool]) -> dict[tuple[int, int], float]:
     """Pairs whose lighter component is above its critical temperature at the temperatures of `split_pairs`, and the
     temperature up to which two liquids are possible. Hydrogen and helium are liquids only below all that is calculated here."""
@@ -349,9 +356,9 @@ class SplitFlash(FlashVL):
             limit = 0.0 if "T" in names else self.cold_below(zs)
             try:
                 found = self.usual.flash(zs=zs, **spec)
-                if found.T >= limit or self._holds(found):
+                if not limit or found.T >= limit and closes(found) or self._holds(found):
                     return found
-                self._near = found.T
+                self._near = min(max(found.T, 1.2 * _COLDEST), limit)
             except Exception:
                 if not limit:
                     raise
@@ -370,7 +377,7 @@ class SplitFlash(FlashVL):
 
     def _holds(self, found: Any) -> bool:
         """Whether an answer with one liquid is the equilibrium: its phases add up to the mixture and none is missing."""
-        if np.abs(np.dot(found.betas, [p.zs for p in found.phases]) - np.array(found.zs)).max() > 1e-7:
+        if not closes(found):
             return False  # `thermo` 0.6.1 can return the bubble point of water alone for water with a hydrocarbon
         known = [(found.gas is not None and k == 0, p) for k, p in enumerate(found.phases)]
         mix = _Mixture(self.gas, self.liquid, found.zs, found.T, found.P)
@@ -383,7 +390,7 @@ class SplitFlash(FlashVL):
         try:
             parts = equilibrium(self.gas, self.liquid, zs, T, P)
         except (NotSettled, ArithmeticError):
-            return self.usual.flash(zs=zs, T=T, P=P)
+            return as_gas(self.usual.flash(zs=zs, T=T, P=P))
         return self._state(zs, T, P, [p.phase for p in parts], [p.amount for p in parts])
 
     def _state(self, zs: Any, T: float, P: float, phases: list[Any], amounts: list[float]) -> Any:
@@ -393,7 +400,7 @@ class SplitFlash(FlashVL):
             flash_convergence={"iterations": 0, "err": 0.0}, constants=self.constants, correlations=self.correlations, settings=self.settings, flasher=self)
         if len(liquids) > 1:
             state.liquid0 = state.liquid_bulk  # both together, for all that asks for "the liquid"
-        return state
+        return as_gas(state)
 
     def _search(self, zs: Any, P: float, name: str, value: float) -> Any:
         share = name == "VF"
@@ -465,4 +472,4 @@ class SplitFlash(FlashVL):
         return self._state(zs, T, P, [(self.gas if g else self.liquid).to(T=T, P=P, zs=xs) for g, _, xs in parts], [amount for _, amount, _ in parts])
 
 
-__all__ = ["NotSettled", "Part", "SplitFlash", "equilibrium", "split_pairs"]
+__all__ = ["NotSettled", "Part", "SplitFlash", "closes", "cold_pairs", "equilibrium", "split_pairs"]

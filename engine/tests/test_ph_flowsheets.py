@@ -408,3 +408,32 @@ def test_water_alone_and_twice_the_flow():
     th = Salts(load(plant(names, feeds)))
     assert th.enthalpy([1.0, 0, 0, 0], 298.15) == 0 and th.enthalpy([1.0, 0, 0, 0], 348.15) == pytest.approx(50 * 75.4, rel=0.01)
     assert math.isclose(COMPONENTS[WATER].mw, MW_WATER, rel_tol=1e-5)
+
+
+def test_table_of_crystals_against_a_second_one():
+    """Without water: the CRC table of the `chemicals` package. With water: what each molecule of water adds is close to ice."""
+    from chemicals.heat_capacity import CRC_standard_data
+    from chemicals.reaction import Hfs
+
+    from opd_engine.adapters.salt_components import _H_WATER, _TABLE
+
+    dry = {formula: (cas, h, cp) for cas, (_, formula, h, cp) in _TABLE.items() if ":" not in formula}
+    compared = 0
+    for formula, (cas, h, cp) in dry.items():
+        if h is not None:
+            assert h == pytest.approx(Hfs(cas), abs=1.0), formula
+            compared += 1
+        if cp is not None:
+            assert cp == pytest.approx(float(CRC_standard_data.loc[cas, "Cps"]), abs=0.01), formula
+            compared += 1
+    assert compared > 30
+    for cas, (_, formula, h, cp) in _TABLE.items():
+        if ":" not in formula:
+            continue
+        salt, water = formula.split(":")
+        n = int(water.removesuffix("H2O") or 1)
+        base, _, base_cp = dry[salt]
+        if h is not None:
+            assert 0 < (Hfs(base) + n * _H_WATER - h) / n < 25e3, formula  # binding the water gives heat, less than about half of what condensing it gives
+        if cp is not None:
+            assert 35 < (cp - base_cp) / n < 50, formula  # ice: 37.9 J/(mol K)

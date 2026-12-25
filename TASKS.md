@@ -476,7 +476,7 @@ The maintainer put the model comparison before the Validation Center in his list
 | T1040 | **Skills for calculations.** `add-calculation`, `validate-calculation` and `stress-flowsheet`, each with a tested script. | – | done (Claude; D450) |
 | T1041 | `hda-benzene-plant-template` does not solve for some orders of its units (reversed list, and 5 of 12 random orders): `column_empty_feed` at T-101. Found by `stress.py`; Cause: the tear stream could be the one that brings a feed in. | T1040 | done (Claude; D404) |
 | T1042 | `invalid_spec`, raised in `electrolytes.py`, has no text in `web/locales/`. Found by `check.py`. | T1040 | done (Claude; the existing text `invalid_option` is used) |
-| T1070 | **Flash of cryogenic mixtures.** In a scan of 26 mixtures, a few flashes of hydrogen, nitrogen and ammonia below 100 K, where ammonia would be solid, still disagree between T–P and P–VF. Find out which answer is wrong. Also hexane, water and methane with NRTL near 145 K, where the search for two liquids gives up and one liquid is returned. | T514 | todo |
+| T1070 | **Flash of cryogenic mixtures.** In a scan of 26 mixtures, a few flashes of hydrogen, nitrogen and ammonia below 100 K, where ammonia would be solid, still disagree between T–P and P–VF. Find out which answer is wrong. Also hexane, water and methane with NRTL near 145 K, where the search for two liquids gives up and one liquid is returned. | T514 | done (Claude, 2026-12-25): the T–P answer lacked a nitrogen-rich liquid below about 95 K; above that both answers were right, because the vapour fraction does not change with temperature; D782 |
 
 ## Closed without implementation
 
@@ -542,7 +542,10 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T356 | Calculate solid CO2 equilibrium with independent phase-boundary data. | T194 | done (in "Freezing out: dry ice and other solids"; 17 measured frost points within 1.2 K; no SLE data with liquid methane were found with numbers; Claude, Duet) |
 | T357 | Implement coupled vapor-liquid-solid flash with material and energy closure. | T159B2, T194 | done (`calc/solid_flash.py`: gas, liquid and several pure solids at a temperature or for a heat, from a solved stream; an analysis tool, not a unit of the flowsheet: T1280; Claude, Duet) |
 | T358 | Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data. | T112, T159B2, T194 | todo |
-| T359 | Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T187B, T197 | todo (waits for T347, which extends the same unit; speciation and heat are ready in `calc/electrolyte_flash.py`) |
+| T359 | Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T187B, T197 | done (Claude, 2026-12-25): salts, acids, bases and crystals with water on PITZER flowsheets, pH and species of every stream, recycles, heat (D780, D781). Open: T1340 to T1342 |
+| T1340 | Carbon dioxide and ammonia that leave a PITZER flowsheet as gas: today both stay dissolved, and the stream is marked when their pressure would exceed that of the stream. | T359 | todo |
+| T1341 | Double salts and mixed crystals on PITZER flowsheets (glaserite, astrakanite, carnallite). | T359 | todo |
+| T1342 | A target for the pH of a stream when all streams are unknowns of the simultaneous solver. | T359, T512 | todo |
 
 ### Physical properties and data (P0)
 
@@ -920,11 +923,11 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T651 | Existing/in-flight calculation test: Component recovery splitter with recovery bounds | T145A | VAL-PH-0243–VAL-PH-0253 (11) | done (Claude Duet): 8 of 11 cases linked |
 | T652 | Existing/in-flight calculation test: Countercurrent liquid-liquid extraction stages | T116C | VAL-PH-0254–VAL-PH-0264 (11) | done (Claude Duet): 10 of 11 cases linked |
 | T653 | Parity verification/coverage: Extend electrolyte NRTL beyond the current limited NaCl/KCl conditions with sourced parameters and tests. | T346 | VAL-PH-0265–VAL-PH-0275 (11) | done (`test_electrolyte_fit.py`, `test_electrolyte_nrtl.py`; sources and limits in `docs/VALIDATION.md`) |
-| T654 | Parity verification/coverage: Integrate Pitzer evaporation/crystallisation and remaining duties, mixed salts and recycle support in the existing task. | T347 | VAL-PH-0276–VAL-PH-0286 (11) | todo (after/with source calculation; audit first) |
+| T654 | Parity verification/coverage: Integrate Pitzer evaporation/crystallisation and remaining duties, mixed salts and recycle support in the existing task. | T347 | VAL-PH-0276–VAL-PH-0286 (11) | done (Claude, 2026-12-25): all 11 cases linked |
 | T655 | Parity verification/coverage: Extend multicomponent ionic speciation, electroneutrality and activity-based equilibrium with independent benchmarks. | T348 | VAL-PH-0287–VAL-PH-0297 (11) | done (`test_speciation.py`, `test_electrolytes.py`; sources and limits in `docs/VALIDATION.md`) |
 | T656 | Parity verification/coverage: Fit electrolyte interaction and reaction equilibrium parameters to measured data with uncertainty. | T349 | VAL-PH-0298–VAL-PH-0308 (11) | done (`test_electrolyte_fit.py`; sources and limits in `docs/VALIDATION.md`) |
 | T657 | Parity verification/coverage: Couple electrolyte VLE with vapor/liquid material and energy balances. | T350 | VAL-PH-0309–VAL-PH-0319 (11) | done (`test_electrolyte_flash.py`; sources and limits in `docs/VALIDATION.md`) |
-| T658 | Parity verification/coverage: Couple electrolyte solid precipitation and solution equilibria to streams and duties. | T351 | VAL-PH-0320–VAL-PH-0330 (11) | todo (after/with source calculation; audit first) |
+| T658 | Parity verification/coverage: Couple electrolyte solid precipitation and solution equilibria to streams and duties. | T351 | VAL-PH-0320–VAL-PH-0330 (11) | done (Claude, 2026-12-25): all 11 cases linked |
 | T659 | Parity verification/coverage: Model amine gas sweetening (MEA, DEA, MDEA) with sourced speciation and equilibrium data. | T352 | VAL-PH-0331–VAL-PH-0340 (10) | done (`test_acid_gas.py`; sources and limits in `docs/VALIDATION.md`) |
 | T660 | Parity verification/coverage: Model sour-water equilibria with dissolved ammonia and acid gases. | T353 | VAL-PH-0341–VAL-PH-0350 (10) | done (`test_acid_gas.py`; sources and limits in `docs/VALIDATION.md`) |
 | T661 | Parity verification/coverage: Model TEG gas dehydration with validated water/glycol equilibria. | T354 | VAL-PH-0351–VAL-PH-0360 (10) | done (`test_glycol.py`; sources and limits in `docs/VALIDATION.md`) |
@@ -932,7 +935,7 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T663 | Parity verification/coverage: Calculate solid CO2 equilibrium with independent phase-boundary data. | T356 | VAL-PH-0371–VAL-PH-0380 (10) | done (`test_solid_flash.py`; sources and limits in `docs/VALIDATION.md`) |
 | T664 | Parity verification/coverage: Implement coupled vapor-liquid-solid flash with material and energy closure. | T357 | VAL-PH-0381–VAL-PH-0390 (10) | done (`test_solid_flash.py`; sources and limits in `docs/VALIDATION.md`) |
 | T665 | Parity verification/coverage: Implement coupled vapor-liquid-liquid-solid equilibrium where supported by data. | T358 | VAL-PH-0391–VAL-PH-0400 (10) | todo (after/with source calculation; audit first) |
-| T666 | Parity verification/coverage: Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T359 | VAL-PH-0401–VAL-PH-0410 (10) | todo (after/with source calculation; audit first) |
+| T666 | Parity verification/coverage: Couple pH, speciation and precipitation to flowsheet unit balances and recycles. | T359 | VAL-PH-0401–VAL-PH-0410 (10) | done (Claude, 2026-12-25): all 10 cases linked |
 | T667 | Parity verification/coverage: Integrate gas membrane permeation and phase/material balances into flowsheet. | T450 | VAL-PH-0411–VAL-PH-0420 (10) | done (`test_membranes.py`; sources and limits in `docs/VALIDATION.md`) |
 | T668 | Parity verification/coverage: Model staged membrane separation with coupled pressure and recycle cases. | T451 | VAL-PH-0421–VAL-PH-0430 (10) | done (`test_membranes.py`; sources and limits in `docs/VALIDATION.md`) |
 | T669 | Parity verification/coverage: Implement reverse-osmosis membrane with water and solute transport and pressure work. | T452 | VAL-PH-0431–VAL-PH-0440 (10) | done (`test_membranes.py`; sources and limits in `docs/VALIDATION.md`) |

@@ -139,6 +139,15 @@ def test_heat_agrees_with_the_flash_of_the_analysis_page(salt, molality, T):
     assert duty == pytest.approx(tool["values"]["heat"]["value"], rel=0.03)
 
 
+@pytest.mark.parametrize("celsius, latent", [(40, 2406.0), (90, 2282.5)])
+def test_an_evaporator_of_nearly_pure_water(celsius, latent):
+    """The duty is the latent heat of the steam tables, kJ/kg."""
+    doc = document([WATER, SALT], [("F", "feed", {}), ("E", "evaporator", {"specs": {"water_fraction": q(0.5, "1"), "temperature": q(celsius + 273.15, "K")}}), ("V", "product", {}), ("L", "product", {})],
+                   [link("A", "F", "out", "E", "in", st(celsius + 273.15, 1e5, 10, {"w": 1 - 1e-5, "s": 1e-5})), link("B", "E", "vapor", "V", "in"), link("C", "E", "out", "L", "in")], "PITZER")
+    results = run(doc)["results"]
+    assert results["units"]["E"]["duty"]["value"] / results["streams"]["B"]["mass_flow"]["value"] / 1000 == pytest.approx(latent, rel=1e-3)
+
+
 def test_a_duty_gives_the_temperature_back():
     doc = saltworks()
     known = run(doc)["results"]

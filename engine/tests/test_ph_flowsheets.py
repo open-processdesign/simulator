@@ -171,6 +171,18 @@ def test_glaubers_salt_loses_its_water_at_the_fixed_point():
     assert low == pytest.approx(32.374, abs=1.0)
 
 
+def test_glaubers_salt_loses_its_water_earlier_in_brine():
+    """17.9 °C beside sodium chloride crystals: Shuttleworth (1963), quoted by Dort and Dort, "Low temperature origin of sodium sulfate deposits"."""
+    low, high = 10.0, 28.0
+    while high - low > 0.01:
+        middle = (low + high) / 2
+        out = product([*GLAUBER, "NaCl"], [(310.0, {"H2O": KG, "Na2SO4": 2.5, "NaCl": 7.0})], at(middle))
+        dry = crystals(out, "Na2SO4") > 0
+        low, high = (low, middle) if dry else (middle, high)
+    assert crystals(out, "NaCl") > 0
+    assert low == pytest.approx(17.9, abs=1.0)
+
+
 @pytest.mark.parametrize("salt, solid, celsius, grams", [
     ("Na2SO4", "Na2SO4:10H2O", 10, 9.1), ("Na2SO4", "Na2SO4:10H2O", 20, 19.5), ("Na2SO4", "Na2SO4", 40, 48.8), ("Na2SO4", "Na2SO4", 80, 43.7), ("K2SO4", "K2SO4", 20, 11.1),
     ("K2SO4", "K2SO4", 80, 21.4), ("MgSO4", "MgSO4:7H2O", 20, 35.1), ("MgSO4", "MgSO4:7H2O", 40, 44.7), ("KNO3", "KNO3", 20, 31.6), ("KNO3", "KNO3", 60, 110.0)])
@@ -375,11 +387,16 @@ def test_unknown_components_are_named():
     assert not result.converged and result.issues[-1].code == "brine_components" and result.issues[-1].params["components"] == "ethanol"
 
 
+def test_a_stream_without_water_is_refused():
+    result = ReferenceAdapter().simulate(plant(["H2O", "NaCl"], [(298.15, {"H2O": 0.0, "NaCl": 1.0})]))
+    assert not result.converged and result.issues[-1].code == "brine_dry"
+
+
 def test_crystals_of_a_gas_cannot_be_fed():
     doc = plant(["H2O", "NaCl", "HCl"], [(298.15, {"H2O": KG, "NaCl": 1.0})])
     doc["streams"][0]["state"]["solids"] = {cid("HCl"): {"mass_flow": 0.1}}
     result = ReferenceAdapter().simulate(doc)
-    assert not result.converged and result.issues[-1].code == "brine_solid_feed"
+    assert not result.converged and result.issues[-1].code == "brine_solid_feed" and result.issues[-1].params["component"] == "Hydrochloric acid"
 
 
 def test_water_alone_and_twice_the_flow():

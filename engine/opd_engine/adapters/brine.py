@@ -68,6 +68,7 @@ class Salts:
 
     def __init__(self, fs: Any) -> None:
         self.ids = [c.id for c in fs.components]
+        self.names = {c.id: c.name for c in fs.components}
         cas = [c.cas for c in fs.components]
         unknown = [c.name for c in fs.components if c.cas not in COMPONENTS]
         if unknown or cas.count(WATER) != 1 or len(cas) < 2 or len(set(cas)) < len(cas):
@@ -298,7 +299,7 @@ def _feed(stream: Any, th: Salts) -> tuple[Any, Solution | None]:
         if not solid.mass_flow:
             continue
         if cid not in th.ids or th.ids.index(cid) not in th.crystalline:
-            raise BrineError("brine_solid_feed", "Only salts with known crystals can enter as crystals", component=next((c.name for c in fs.components if c.id == cid), cid))
+            raise BrineError("brine_solid_feed", "Only salts with known crystals can enter as crystals", component=th.names.get(cid, cid))
         k = th.ids.index(cid)
         flows[k] += solid.mass_flow / th.mw[k]
     return th.state(flows, T, P)

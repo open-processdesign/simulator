@@ -44,6 +44,11 @@ describe("salt solutions (T359)", () => {
     expect(screen.getByRole("row", { name: /pH – 7\.19/ })).toBeInTheDocument();
     expect(screen.getByRole("row", { name: /m SO₄²⁻ mol\/kg 1\.25000/ })).toBeInTheDocument();
   });
+
+  it("names crystals like their component", () => {
+    const salty = { S1: { ...results.streams.S1, solids: { water: { mass_flow: 0.1 }, sand: { mass_flow: 0.2 } } } };
+    expect(propertyRows(salty, [{ id: "water", name: "Ice" }]).filter((r) => r.key === "solid_flow").map((r) => r.component?.name)).toEqual(["Ice", "sand"]);
+  });
 });
 
 describe("stream properties (T140)", () => {

@@ -35,12 +35,14 @@ export function propertyRows(streams: Record<string, StreamResult>, components: 
   const all = Object.values(streams);
   const rows: PropertyRow[] = STREAM_PROPERTIES.filter((name) => all.some((s) => s[name])).map((name) => ({
     key: name, quantity: name, value: (id) => (streams[id]?.[name] as Quantity | undefined)?.value }));
+  // Crystals of a component go by its name; other solids have only the name that the user gave them.
+  const solidName = (id: string) => components.find((c) => c.id === id)?.name ?? id;
   const solids = [...new Set(all.flatMap((s) => Object.keys(s.solids ?? {})))];
-  rows.push(...solids.map((name) => ({ key: "solid_flow", quantity: "mass_flow", component: { id: name, name },
+  rows.push(...solids.map((name) => ({ key: "solid_flow", quantity: "mass_flow", component: { id: name, name: solidName(name) },
     // A solved stream without the solid carries none of it.
     value: (id: string) => (streams[id] ? streams[id].solids?.[name]?.mass_flow ?? 0 : undefined) })));
   rows.push(...solids.filter((name) => all.some((s) => s.solids?.[name]?.psd)).flatMap((name) => [0.1, 0.5, 0.9].map((share) => ({
-    key: `solid_d${100 * share}`, quantity: "mean_size", component: { id: name, name },
+    key: `solid_d${100 * share}`, quantity: "mean_size", component: { id: name, name: solidName(name) },
     value: (id: string) => { const psd = streams[id]?.solids?.[name]?.psd; return psd && passingSize(psd, share); } }))));
   if (all.some((s) => s.ph)) rows.push({ key: "ph", quantity: "ph", value: (id) => streams[id]?.ph?.value }, { key: "ionic_strength", quantity: "molality", value: (id) => streams[id]?.ionic_strength?.value });
   // Ions in the order of their amount. What would show as zero everywhere is left out; the pH tells of H⁺.

@@ -7,7 +7,7 @@ import pytest
 
 from opd_engine import column_states
 from opd_engine.runtime import diagram, simulate, validate
-from opd_engine.stage_column import Specs, StageFeed, _Stages, solve_stages
+from opd_engine.stage_column import Specs, StageFeed, _between, _by_curve, _Stages, _walk, solve_stages
 from test_stage_column import n
 from test_unit_models import FULL, solved, stage_column
 from test_units_t09 import q, st
@@ -186,3 +186,56 @@ def test_a_column_in_a_recycle_keeps_the_chosen_state():
         assert warning["params"]["count"] == 3
         seen[state] = states["bottom"]["mole_fractions"]["ac"]
     assert seen["cold"] > 0.1 > 1e-3 > seen["hot"]
+
+
+@pytest.mark.parametrize("given", [{"top_rate": 0.45, "reboiler_duty": 2 * HEAT}, {"bottom_rate": 0.55, "boilup_ratio": 3.0}, {"reflux_ratio": 2.0, "reboiler_duty": HEAT}])
+def test_the_start_along_a_curve_ends_in_the_same_column(given):
+    """The last start (T1033) is only used where the others fail; here it is held against them."""
+    problem = binary(given)
+    column = _Stages(*problem, None, None)
+    X, _ = _by_curve(column)
+    assert column.specs.given == given
+    assert X == pytest.approx(solve_stages(*problem)[1], rel=1e-6, abs=1e-9)
+
+
+def test_the_start_along_a_curve_without_a_condenser():
+    feed = StageFeed(1, 1.0, [0.5, 0.5], 0.0, [0.0, 0.0], 350.0)
+    for given in ({"reboiler_duty": 0.7 * HEAT}, {"bottom_rate": 0.3}, {"top_rate": 0.7}):  # the vapour leaves without a reflux: 0.7 mol/s in all three
+        column = _Stages(_Binary(), [feed], [1e5] * 9, Specs(9, "none", True, given), None, None)
+        X, _ = _by_curve(column)
+        assert X[:2].sum() == pytest.approx(0.7, rel=1e-6)
+    with pytest.raises(ArithmeticError):  # nothing to follow
+        _by_curve(_Stages(_Binary(), [feed, feed], [1e5] * 9, Specs(9, "none", False, {}), None, None))
+
+
+def test_feeds_between_two_feeds_keep_material_and_heat():
+    a, b = StageFeed(4, 1.0, [0.2, 0.8], 100.0, [0.1, 0.2], 340.0, 3e4), StageFeed(4, 3.0, [0.6, 0.4], 500.0, [0.0, 0.0], 360.0)
+    (mid,) = _between([a], [b], 0.25)
+    assert mid.flow == pytest.approx(1.5) and mid.stage == 4
+    assert np.multiply(mid.flow, mid.z) == pytest.approx(0.75 * np.array([0.2, 0.8]) + 0.75 * np.array([0.6, 0.4]))
+    assert mid.flow * mid.H == pytest.approx(0.75 * 100 + 0.75 * 500)
+    assert mid.vapor == pytest.approx([0.075, 0.15])
+    assert _between([a], [b], 1.0)[0].z == pytest.approx(b.z)
+
+
+def test_a_walk_to_other_feeds_stays_in_its_state():
+    """Three states at this reflux; the hot one is followed to another feed by a column that refuses long steps."""
+    th, feeds, P, specs = binary({"reflux_mass_rate": 0.050, "reboiler_duty": 2 * HEAT})
+    _, hot = solve_stages(th, feeds, P, specs, states="hot")
+    after = [StageFeed(6, 1.0, [0.502, 0.498], 0.0, [0.0, 0.0], 350.0)]
+    asked = []
+
+    def build(f):
+        asked.append(f[0].z[0])
+        column = _Stages(th, f, P, specs, None, None)
+        newton = column.newton
+        column.newton = lambda X, limit: newton(X, limit) if abs(asked[-1] - 0.5) < 0.0006 + abs(reached[-1] - 0.5) and not reached.append(asked[-1]) else 1 / 0
+        return column
+
+    reached = [0.5]
+    X, _ = _walk(build, hot, feeds, after)
+    assert asked[-1] == 0.502 and len(reached) > 3
+    states = column_states.steady_states(_Stages(th, after, P, specs, None, None), X)
+    assert len(states) == 3 and X == pytest.approx(states[-1], rel=1e-6, abs=1e-9)
+    with pytest.raises(ArithmeticError, match="stages"):
+        _walk(build, hot, feeds, [StageFeed(5, 1.0, [0.5, 0.5], 0.0, [0.0, 0.0], 350.0)])

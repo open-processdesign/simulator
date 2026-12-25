@@ -523,47 +523,33 @@ def _move(column: _Stages, change: Callable[[float], None], X: Any, step: float)
     return X, used
 
 
-def _by_rates(column: _Stages) -> tuple[Any, int]:
-    """Heat says little about the flows of the first profile, and there may be a turning point between a guess and the solution. With the
-    distillate given instead there is none in most columns: it is moved in steps until the heat passes the wanted one."""
+def _by_curve(column: _Stages) -> tuple[Any, int]:
+    """The last start. Heat says little about the flows of the first profile, and the rates of the products move sharp fronts up and down the column.
+    So the column is solved for half of the feed as distillate, for a reflux ratio of 3 if the rate of a product is given, or with a
+    reboiler alone for a boil-up ratio of 3, and then follows
+    the curve of the wanted specification, through turning points if there are any (`column_states.py`)."""
+    from .column_states import follow
+
     target = dict(column.specs.given)
-    heat = next((n for n in ("reboiler_duty", "boilup_ratio") if n in target), None)
-    if heat is None or len(target) != 2 or {"top_rate", "bottom_rate"} & set(target) or not column.first:
+    alone = not column.first and column.specs.reboiler
+    wanted = next((n for n in ("reboiler_duty", "boilup_ratio", "bottom_rate", "top_rate") if n in target), None)
+    if wanted is None or len(target) != 1 + (not alone) or not (alone or column.first and column.specs.reboiler):
         raise ArithmeticError("no other start")
-    other = next(n for n in target if n != heat)
-    used = 0
-
-    def at(D: float, X: Any) -> tuple[Any, float]:
-        nonlocal used
-        column.specs.given = {other: target[other], "top_rate": D * column.F}
-        if X is None:
-            try:
-                X, more = column.newton(column.start(3), 25)
-            except Exception:  # noqa: BLE001
-                X, more = _approach(column)
-        else:
-            X, more = column.newton(np.maximum(X, 1e-12), 20)
-        used += more
-        return X, column.values(X, [heat])[heat] / target[heat] - 1
-
+    kept = {n: v for n, v in target.items() if n != wanted}
     try:
-        middle, off = at(0.5, None)
-        for way in (1, -1) if off < 0 else (-1, 1):  # more heat, more distillate
-            X, last, D, step = middle, off, 0.5, 0.05
-            while 0.02 < D < 0.98 and step > 1e-3:
-                try:
-                    new, miss = at(min(max(D + way * step, 0.02), 0.98), X)
-                except Exception:  # noqa: BLE001
-                    step /= 2
-                    continue
-                D = min(max(D + way * step, 0.02), 0.98)
-                if miss * last <= 0:
-                    column.specs.given = target
-                    share = last / (last - miss)
-                    X, more = column.newton(np.maximum(X + share * (new - X), 1e-12), 40)
-                    return X, used + more
-                X, last = new, miss
-        raise ArithmeticError("no distillate has this heat")
+        rate = {"top_rate", "bottom_rate"} & set(kept)
+        column.specs.given = {**kept, **({"boilup_ratio": 3.0} if alone else {"reflux_ratio": 3.0} if rate else {"top_rate": 0.5 * column.F})}
+        try:
+            X, used = column.newton(column.start(3), 25)
+        except Exception:  # noqa: BLE001
+            X, used = _approach(column)
+        begin = column.values(X, [wanted])[wanted] / target[wanted]
+        column.specs.given = target
+        found, points = follow(column, X, (0.02, 50.0), name=wanted, at=begin)
+        if not found:
+            raise ArithmeticError("no such column")
+        X, more = column.newton(np.maximum(found[0], 1e-60), 30)
+        return X, used + more + len(points)
     finally:
         column.specs.given = target
 
@@ -600,13 +586,44 @@ def _approach(column: _Stages) -> tuple[Any, int]:
         column.specs.given = target
 
 
+def _between(a: list[StageFeed], b: list[StageFeed], share: float) -> list[StageFeed]:
+    """Feeds that are the share of the way from a to b, stage by stage."""
+    out = []
+    for old, new in zip(a, b):
+        parts = (1 - share) * old.flow, share * new.flow
+        flow = sum(parts)
+        mean = lambda p, q: (parts[0] * p + parts[1] * q) / flow if flow else q  # noqa: B023, E731
+        out.append(StageFeed(new.stage, flow, [mean(p, q) for p, q in zip(old.z, new.z)], mean(old.H, new.H),
+                             [(1 - share) * p + share * q for p, q in zip(old.vapor, new.vapor)], mean(old.T, new.T), mean(old.HV, new.HV)))
+    return out
+
+
+def _walk(build: Callable[[list[StageFeed]], _Stages], X: Any, before: list[StageFeed], feeds: list[StageFeed]) -> tuple[Any, int]:
+    """From the solution X for the feeds `before` to the one for `feeds`, in steps that the column can follow: it stays in its steady state."""
+    if [f.stage for f in before] != [f.stage for f in feeds]:
+        raise ArithmeticError("other stages")
+    share, step, used = 0.0, 0.5, 0
+    while share < 1:
+        ahead = min(share + step, 1.0)
+        try:
+            new, more = build(_between(before, feeds, ahead) if ahead < 1 else feeds).newton(X, 25)
+        except Exception:  # noqa: BLE001 - smaller steps
+            step /= 2
+            if step < 1 / 64:
+                raise
+            continue
+        X, share, used, step = np.maximum(new, 1e-60), ahead, used + more, step * 1.5
+    return new, used
+
+
 def solve_stages(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, *, react: Any = None, nu: Any = None,
-                 start: Any = None, states: str = "") -> tuple[Profile, Any]:
+                 start: Any = None, states: str = "", before: list[StageFeed] | None = None) -> tuple[Profile, Any]:
     """The converged profile and its vector of unknowns, which `start` takes for a neighbouring problem.
 
     `react(j, T, x)` gives the extents (mol/s) of the reactions on stage j (0-based), `nu` their stoichiometric numbers.
     `states`: "cold" or "hot" looks for more steady states and returns the one with the lowest or highest mean
-    temperature; from a `start` that leads to a solution it stays there."""
+    temperature; from a `start` that leads to a solution it stays there. `before` are the feeds that `start` was solved for:
+    if it is too far away, the feeds go from these to the new ones in steps."""
     F = sum(f.flow for f in feeds)
     for name in ("top_rate", "bottom_rate"):
         if name in specs.given and not 0 < specs.given[name] < F and react is None:
@@ -619,13 +636,13 @@ def solve_stages(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, 
     column = _Stages(th, feeds, P, specs, (lambda j, T, x: share * np.asarray(react(j, T, x))) if react else None, nu)
     X, used, stays = None, 0, False
     starts = [start] if start is not None else []
-    for begin in [*starts, 3, None, "rates"]:
+    for begin in [*starts, 3, None, "curve"]:
         try:
             column.blend(1.0)  # a start that failed may have stopped on the way to the property package
             if begin is None or isinstance(begin, (int, str)):
                 if react:  # the column without reaction first, then more and more of it
                     share = 0.0
-                X, used = _by_rates(column) if begin == "rates" else _approach(column) if begin is None else column.newton(column.start(begin), 25)
+                X, used = _by_curve(column) if begin == "curve" else _approach(column) if begin is None else column.newton(column.start(begin), 25)
                 if react:
                     bare = np.maximum(X, 1e-9)
                     for shares in ((1.0,), (0.01, 0.1, 1.0), (1e-4, 1e-3, 0.01, 0.03, 0.1, 0.3, 1.0)):
@@ -640,7 +657,12 @@ def solve_stages(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, 
                                 raise
             else:
                 share = 1.0
-                X, used = column.newton(begin)
+                try:
+                    X, used = column.newton(begin)
+                except Exception:  # noqa: BLE001
+                    if before is None or react:
+                        raise
+                    X, used = _walk(lambda f: _Stages(th, f, P, specs, None, nu), begin, before, feeds)
                 stays = True
             break
         except Exception:  # noqa: BLE001 - the property package may fail at a bad start; try the next one

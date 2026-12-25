@@ -114,7 +114,7 @@ from .gibbs import equilibrium_flows
 from .group_models import groups
 from .henry import NAMES as HENRY_NAMES, henry
 from .kinetics import KineticsError, _eley_rideal_terms, parse_rate_laws, solve_cstr, solve_pfr
-from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, falling, newton_step, solve_plan
+from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, falling, newton_step, solve_plan, with_start
 from .balance import METHOD_CHANGE, balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import polytropic_enthalpy
 from .study import StudyError, StudyRunner
@@ -1445,7 +1445,7 @@ class ReferenceAdapter:
         except slurry.SolidsError as exc:
             return self._result(doc, False, issues + [exc.issue])
         edges = [Edge(st.id, st.from_.unit, st.to.unit) for st in fs.streams]
-        blocks = solve_plan([u.id for u in fs.units], edges)
+        blocks = solve_plan([u.id for u in fs.units], edges, with_start(fs.streams))
         if live:  # start values for the solids of the loops
             solids.update(copy.deepcopy(self.solid_start))
         states: dict[str, _State] = {}

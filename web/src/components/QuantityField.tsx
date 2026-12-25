@@ -12,18 +12,20 @@ import { useUnits } from "@/units/UnitSetProvider";
  * and is shown and typed in the user's unit set. Accepts a decimal comma; commits on blur or
  * Enter; empty clears the value.
  */
-export function QuantityField({ label, name, value, onCommit, compact = false, disabled = false }: {
+export function QuantityField({ label, name, value, onCommit, suffix, compact = false, disabled = false }: {
   label: string;
   name: string;
   value: number | undefined;
   onCommit: (value: number | null) => void;
+  /** Unit to show instead of the one of `name`, where it depends on other inputs. */
+  suffix?: string;
   compact?: boolean;
   disabled?: boolean;
 }) {
   const { i18n } = useTranslation();
   const units = useUnits();
   const id = useId();
-  const unit = units.unit(name);
+  const unit = suffix ?? units.unit(name);
   const display = value === undefined ? undefined : units.toDisplay(name, value);
   const big = display !== undefined && display !== 0 && (Math.abs(display) >= 1e7 || Math.abs(display) < 1e-5);
   const shown = display === undefined ? ""

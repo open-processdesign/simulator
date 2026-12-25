@@ -22,7 +22,7 @@ const COSTS = ["blast_gate_damper", "circular_canopy_hood", "duct_elbow", "high_
   "pneumatic_butterfly_damper", "push_pull_hood", "rectangular_canopy_hood", "side_draft_hood", "slotted_backdraft_hood"];
 const SIZE_KIND: Record<string, string> = { "m3/s": "volumetric_flow", m: "length", m2: "area" };
 /** A quantity of the unit system, or a fixed unit and the factor from SI to it. */
-const METAL_UNITS: Record<string, string | [string, number]> = { thermal_conductivity: "conductivity", specific_heat: "specific_heat", elastic_modulus: ["GPa", 1e-9], thermal_expansion: ["10⁻⁶/K", 1e6], yield_strength_ratio: ["%", 100] };
+const METAL_UNITS: Record<string, string | [string, number]> = { thermal_conductivity: "conductivity", specific_heat: "specific_heat", elastic_modulus: ["GPa", 1e-9], thermal_expansion: ["× 10⁻⁶/K", 1e6], yield_strength_ratio: ["%", 100] };
 const METHANOL_WATER = "67-56-1 7732-18-5", NAPHTHALENE = "91-20-3";
 
 /** Names in the records are identifiers in English; they are shown as words, as the source has them. */
@@ -61,7 +61,8 @@ export function DataLibrary() {
   const solutes = result?.solutes ?? [{ cas: NAPHTHALENE, name: "naphthalene" }];
   const all = current ? result?.records ?? result?.factors ?? [] : [];
   const substances = set === "kinetics_library" ? [...new Map(all.flatMap((r) => Object.entries(r.components as Record<string, string>)))].sort((a, b) => a[1].localeCompare(b[1])) : [];
-  const rows = substance && set === "kinetics_library" ? all.filter((r) => substance in (r.components as object)) : all;
+  const rows = substance && set === "kinetics_library" ? all.filter((r) => substance in (r.components as object))
+    : set === "material_properties" ? [...all].sort((a, b) => Number(a.value === null) - Number(b.value === null)) : all; // metals with a value first
   const unit = (kind: string) => (units.unit(kind) === "–" ? "" : ` [${units.unit(kind)}]`);
   const plain = (v: unknown, digits = 3) => (typeof v === "number" ? (v !== 0 && Math.abs(v) < 1e-3 ? v.toExponential(2).replace(".", lang === "tr" ? "," : ".") : Math.abs(v) < 1 ? v.toLocaleString(lang, { maximumSignificantDigits: 4 }) : formatNumber(v, lang, digits)) : "–");
   const range = (kind: string, r: Range) => (r ? (r[0] === r[1] ? show(kind, r[0]) : `${show(kind, r[0])} … ${show(kind, r[1])}`) : "–");
@@ -195,7 +196,8 @@ function RateText({ row, lang }: { row: Row; lang?: string }) {
   const k = row.reaction as Kinetics;
   const unit = (row.si_units as { A: string }).A.replace("kg_cat", "kg").replace(/\^(\d)(?![\d.])/g, (_, n: string) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(n)]).replace(/ (?=\w+[)^²³]?)/g, "·");
   const constant = (key: "forward" | "reverse", r: { k0: number; Ea: number }) => name(key, { unit, e: formatNumber(r.Ea / 1000, lang, 1),
-    k: r.k0 >= 1e-3 && r.k0 < 1e6 ? r.k0.toLocaleString(lang, { maximumSignificantDigits: 4 }) : r.k0.toExponential(2).replace(".", lang === "tr" ? "," : ".") });
+    k: r.k0 >= 1e-3 && r.k0 < 1e6 ? r.k0.toLocaleString(lang, { maximumSignificantDigits: 4 }) : r.k0.toExponential(2).replace(".", lang === "tr" ? "," : ".") })
+    .replace(/(?<!,) /g, "\u00a0"); // a number stays beside its unit
   const terms = [k.equilibrium && name("equilibrium"), k.adsorption && name("adsorption", { count: k.adsorption.terms.length })].filter(Boolean);
   return <>{constant("forward", k)}{k.reverse && <><br />{constant("reverse", k.reverse)}</>}{terms.length > 0 && <span className="block text-xs text-subtle">{name("terms", { list: terms.join(", ") })}</span>}</>;
 }

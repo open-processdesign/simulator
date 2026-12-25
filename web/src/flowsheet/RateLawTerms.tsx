@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { QuantityField } from "@/components/QuantityField";
 import { Button } from "@/components/ui/button";
 import type { Component } from "@/opd/types";
+import { adsorptionUnit, rateUnit } from "./rateUnit";
 
 type Orders = Record<string, number>;
 interface Term { K0: number; dH?: number; orders?: Orders }
@@ -55,7 +56,7 @@ function OrderFields({ components, orders, onChange }: { components: Component[]
 export function RateLawTerms({ law, gas, components, onChange }: {
   law: RateLaw; gas: boolean; components: Component[]; onChange: (patch: Partial<RateLaw>) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const label = (key: string) => t(`flowsheet.rate_law.${key}`);
   const direction = directionOf(law);
   // Options the phase does not allow stay listed while the file has them, so they can be undone.
@@ -82,7 +83,7 @@ export function RateLawTerms({ law, gas, components, onChange }: {
         {reverse && (
           <fieldset className="flex flex-col gap-1.5 border-l-2 border-border-strong pl-2">
             <legend className="sr-only">{label("reverse")}</legend>
-            <QuantityField label={t("flowsheet.k0")} name="rate_constant" value={reverse.k0} onCommit={(v) => onChange({ reverse: { ...reverse, k0: v ?? 0 } })} />
+            <QuantityField label={t("flowsheet.k0")} name="rate_constant" suffix={rateUnit(law, reverse.orders, i18n.resolvedLanguage)} value={reverse.k0} onCommit={(v) => onChange({ reverse: { ...reverse, k0: v ?? 0 } })} />
             <QuantityField label={t("flowsheet.Ea")} name="activation_energy" value={reverse.Ea ?? 0} onCommit={(v) => onChange({ reverse: { ...reverse, Ea: v ?? 0 } })} />
             <OrderFields components={components} orders={reverse.orders ?? {}} onChange={(orders) => onChange({ reverse: { ...reverse, orders } })} />
           </fieldset>
@@ -114,7 +115,7 @@ export function RateLawTerms({ law, gas, components, onChange }: {
                       onClick={() => onChange({ adsorption: { ...adsorption, terms: adsorption.terms.filter((_, i) => i !== k) } })}><Trash2 aria-hidden /></Button>
                   )}
                 </div>
-                <QuantityField label={label("K0")} name="rate_constant" value={term.K0} onCommit={(v) => setTerm(k, { K0: v ?? 0 })} />
+                <QuantityField label={label("K0")} name="rate_constant" suffix={adsorptionUnit(law, term.orders, i18n.resolvedLanguage)} value={term.K0} onCommit={(v) => setTerm(k, { K0: v ?? 0 })} />
                 <QuantityField label={label("dH")} name="activation_energy" value={term.dH ?? 0} onCommit={(v) => setTerm(k, { dH: v ?? 0 })} />
                 <OrderFields components={components} orders={term.orders ?? {}} onChange={(orders) => setTerm(k, { orders })} />
               </fieldset>

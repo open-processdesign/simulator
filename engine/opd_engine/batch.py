@@ -100,12 +100,12 @@ def _reactor(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
         total = sum(n)
         return model.to(T=T, P=P, zs=[v / total for v in n])
 
-    def size(T: float, n: list[float]) -> float:
+    def contents(T: float, n: list[float]) -> float:
         """Volume of the contents at the starting pressure."""
         total = sum(n)
         return total * molar_volume(th, phase, T, P0, [v / total for v in n])
 
-    V0 = size(T0, n0)
+    V0 = contents(T0, n0)
     if "volume" in request and request["volume"] is not None:
         V0 = _number(request, "volume")
         if phase == "gas" and constant == "volume":
@@ -114,7 +114,7 @@ def _reactor(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
     def conditions(T: float, n: list[float]) -> tuple[float, float]:
         """(P, V) of the contents."""
         if not fixed_volume:
-            return P0, size(T, n)
+            return P0, contents(T, n)
         return (_pressure(state, T, n, V0, P0) if phase == "gas" else P0), V0
 
     def content(T: float, n: list[float]) -> float:

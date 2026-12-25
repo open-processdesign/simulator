@@ -2463,17 +2463,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1348 (mixed crystals of varying composition), T1349 (carbamate).
 - next / blockers: none.
 
-## 2026-12-25 · T1071 (half done), T1275, T1347 (not started) · Claude
-- state: stopped at Berkay's request. Branch `agent/T1071-untested-specs`, draft pull request #353, **not merged**. `main` has nothing of it.
-- done on the branch: `engine/tests/test_val_specifications.py`, 62 tests, 61 pass. They cover the optional specifications that the coverage record lists, with an exact relation, a hand calculation or the same plant described in another way.
-- found and corrected on the branch: with a cubic equation of state, pipes, manifolds, pumps, networks, valves, vessels, columns, extractors, batch and liquid reactors took the liquid density of the equation (water at 25 °C 15 % too light); all now take the volume of the stream table (`_Thermo.liquid_molar_volume`).
-- found and corrected on the branch: a packed rate-based column had no solution above about two transfer units per slice; a component that a phase loses now counts with its logarithmic mean (`rate_stage._middle`), and the last start halves steps that are too long.
-- `campaign.py inventory` now also knows the specifications of the older units (`OLDER_SPECS`).
-- fails: `test_pressure_of_a_unit_is_the_pressure_of_its_products[three_phase_flash]`; the feed of the test does not change with pressure, so the last assertion is wrong for it (choose a temperature with vapour).
-- not checked: the whole suite with the new densities. Read the four `part` jobs of #353; tests and kept files (`saved_files`, `CORRECTED`) that hold old numbers of these units will need new ones.
-- left for T1071: specifications still without a test are `air_cooler` pressure, `mixer` pressure, `reactive_column` temperature and bottom_temperature; make the inventory fail in CI when one is missing; decisions D830 (density) and D831 (slices); `docs/VALIDATION.md`; row in `TASKS.md`.
+## 2026-12-25 · T1071 · Claude
+- done: every optional specification of every unit is solved by a test (64 new tests); the inventory of the campaign covers the older units too and fails in CI when one is missing.
+- found and corrected: liquid density of cubic equations in pipes, networks, pumps, valves, vessels, columns, extractors and liquid reactors (D830); high slices of packing in the rate-based column (D831); an outlet pressure for the air cooler, which the app offers and the engine refused.
+- results that change: the units of D830 with PR, SRK and other cubic equations (for water 17 % in density and velocity); rate-based packed columns by less than the error of their slices.
+- not checked: columns of two or three components with chemical changes against measurements; a few specifications of mills and dryers only for their direction.
 - for T1275: measured let-downs with full traces are in the MIT-licensed HydDown repository (`validation/*.yml`, github.com/andr1976/HydDown): Haque I1, hydrogen of Byrnes, Reid and Ruccia (1964, three runs), air at 7.9 bar, hydrogen at 100 bar, natural gas at 120 bar. HydDown itself uses Nu = 0.13 Ra^⅓. Nothing is compared yet.
-- next / blockers: finish T1071 from this branch, then T1275 and T1347. Decisions D830–D839 and tasks T1350–T1359 are reserved for them and unused.
+- next / blockers: none.
 
 ## 2026-12-25 · T1346, T1345 · Claude
 - done: 211 planned cases of the validation campaign linked (230 new tests, the rest covered by tests that existed); open cases went from 611 to 399, each with its reason.

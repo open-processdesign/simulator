@@ -95,16 +95,16 @@ def semibatch(th: Any, ids: list[str], laws: list[Any], request: dict[str, Any],
         total = math.fsum(n)
         return model.to(T=T, P=P, zs=[v / total for v in n])
 
-    def size(T: float, P: float, n: list[float]) -> float:
+    def contents(T: float, P: float, n: list[float]) -> float:
         total = math.fsum(n)
         return total * molar_volume(th, phase, T, P, [v / total for v in n])
 
-    V0 = volume if volume is not None else size(T0, P0, n0)
+    V0 = volume if volume is not None else contents(T0, P0, n0)
     if closed and volume is not None:
         P0 = _pressure(state, T0, n0, V0, P0)
 
     def conditions(T: float, n: list[float]) -> tuple[float, float]:
-        return (_pressure(state, T, n, V0, P0), V0) if closed else (P0, size(T, P0, n))
+        return (_pressure(state, T, n, V0, P0), V0) if closed else (P0, contents(T, P0, n))
 
     feeds = []
     for k, feed in enumerate(request.get("feeds") or [], start=1):

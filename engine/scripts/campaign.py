@@ -233,7 +233,7 @@ def inventory_markdown(found: dict[str, Any]) -> str:
             lines += [f"{title}:", "", *(f"- `{f}` {functions[f]['at'] if f in functions else ''}".rstrip() for f in found[key]), ""]
     rows = [(k, u["specs_never_solved"]) for k, u in units.items() if u["specs_never_solved"]]
     if rows:
-        lines += ["Specifications that no converged test uses:", "", *(f"- `{k}`: {', '.join(names)}" for k, names in rows), ""]
+        lines += ["Specifications that no converged test uses. Solve each one in a test, for example in `tests/test_val_specifications.py`:", "", *(f"- `{k}`: {', '.join(names)}" for k, names in rows), ""]
     return "\n".join(lines)
 
 
@@ -390,7 +390,7 @@ def main(argv: list[str] | None = None) -> int:
     record = read_record(args.record)
     if args.what == "inventory":
         data: Any = inventory(record, json.loads(UNTESTED.read_text(encoding="utf-8")))
-        text, bad = inventory_markdown(data), bool(data["unexplained"] or data["stale"])
+        text, bad = inventory_markdown(data), bool(data["unexplained"] or data["stale"] or any(u["specs_never_solved"] for u in data["units"].values()))
     elif args.what == "report":
         from opd_engine import __version__
 

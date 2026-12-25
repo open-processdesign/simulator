@@ -2014,13 +2014,14 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         no_extra({"in"}, ins)
         no_extra({"out"}, outs)
         issues += _one_of(u, ("temperature", "duty", "bundle_width"), required=True)
-        for name in sorted(set(u.specs) - {"temperature", "duty", "pressure_drop"} - AIR_SPECS.keys()):
+        issues += _one_of(u, ("pressure", "pressure_drop"), required=False)
+        for name in sorted(set(u.specs) - {"temperature", "duty", "pressure", "pressure_drop"} - AIR_SPECS.keys()):
             issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
-        for name, minimum in (("temperature", 0), ("pressure_drop", 0), ("duty", None)):
+        for name, minimum in (("temperature", 0), ("pressure", 0), ("pressure_drop", 0), ("duty", None)):
             q = u.specs.get(name)
             maximum = 0 if name == "duty" else None
             if q is not None and (not math.isfinite(q.value) or
-                                  (name == "temperature" and q.value <= 0) or
+                                  (name in ("temperature", "pressure") and q.value <= 0) or
                                   (name == "pressure_drop" and q.value < 0) or
                                   (name == "duty" and q.value >= 0)):
                 issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name,

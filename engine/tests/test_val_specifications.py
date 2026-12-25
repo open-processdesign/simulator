@@ -481,12 +481,13 @@ def absorber(kind, **specs):
     doc["units"][0]["type"] = kind
     if kind != "rate_based_column":
         doc["units"][0]["specs"].pop("column_diameter")
-    if kind == "reactive_column":  # a reaction that does not run
-        doc["units"][0]["options"] = {"phase": "liquid", "reactions": [{"stoichiometry": {"ac": -1, "w": 0}, "k0": 0.0, "Ea": 0, "orders": {"ac": 1}}]}
+    if kind == "reactive_column":  # made-up reaction that keeps the mass and does not run
+        doc["units"][0]["options"] = {"phase": "liquid", "reactions": [{"stoichiometry": {"ac": -1, "w": 58.0791 / 18.01528}, "k0": 1e-30, "Ea": 0, "orders": {"ac": 1}}]}
+        doc["units"][0]["specs"].update(first_reactive_stage=q(2, "1"), last_reactive_stage=q(7, "1"), stage_holdup=q(0.01, "m3"))
     return doc
 
 
-@pytest.mark.parametrize("kind", ["rate_based_column", "stage_column"])
+@pytest.mark.parametrize("kind", sorted(COLUMNS))
 def test_column_at_given_temperatures(kind):
     """Even steps from the top to the bottom; the heat that keeps them is the duty, so the balance closes with it."""
     values, _ = solve(absorber(kind, temperature=q(290, "K"), bottom_temperature=q(304, "K")), 1e-5)
@@ -599,7 +600,7 @@ OLDER = {
     "equilibrium_reactor": lambda: gibbs.doc(REFORMING, [STEAM_REFORMING], {"ch4": 0.25, "h2o": 0.75}, {"temperature": q(900, "K")}, T=900, P=2e5),
     "gibbs_reactor": lambda: gibbs.gibbs_doc(REFORMING, {"ch4": 0.25, "h2o": 0.75}, 900, P=2e5),
     "decanter": lambda: liquids.separation("decanter", "UNIFAC", {"butanol": 0.25, "water": 0.75}, temperature=298.15, pressure=2e5),
-    "three_phase_flash": lambda: liquids.separation("three_phase_flash", "UNIFAC", {"butanol": 0.25, "water": 0.75}, temperature=366.0, pressure=2e5),
+    "three_phase_flash": lambda: liquids.separation("three_phase_flash", "UNIFAC", {"butanol": 0.25, "water": 0.75}, temperature=381.0, pressure=2e5),
     **{kind: lambda kind=kind: one_unit({"id": "U", "type": kind, "specs": {}}, N2, {"in": st(400, 2e5, 10, {"n2": 1})}, ["out"], "PR") for kind in ("compressor", "polytropic_compressor", "multistage_compressor", "expander")},
 }
 STAGED = {"number_of_stages": q(2, "1"), "intercool_temperature": q(320, "K")}
@@ -658,6 +659,15 @@ def test_machine_given_by_its_difference(kind, names, target):
     same(out, again, 1e-12)
     assert plain["power"]["value"] == other["power"]["value"]
     assert plain["power"]["value"] > 0 and (at(out[0]) < 400) == (kind != "compressor" and kind != "polytropic_compressor")  # the last stage of two starts at 320 K
+
+
+def test_mixer_and_air_cooler_pressure():
+    """The mixer lets ideal gases down without a change of temperature; the cooler takes the pressure or the drop."""
+    feeds = {"in1": st(350, 3e5, 10, {"n2": 1}), "in2": st(350, 2e5, 5, {"n2": 1})}
+    lowest, asked = (solve(one_unit({"id": "U", "type": "mixer", "specs": specs}, N2, feeds, ["out"], "IDEAL"))[1]["out"] for specs in ({}, {"pressure": q(1.5e5, "Pa")}))
+    assert at(lowest, "pressure") == 2e5 and at(asked, "pressure") == 1.5e5 and at(asked) == pytest.approx(350, abs=1e-6)
+    a, b = (air.solved(air.cooler({"temperature": q(330, "K"), **more}))["results"] for more in ({"pressure": q(1.3e5, "Pa")}, {"pressure_drop": q(0.2e5, "Pa")}))
+    assert at(a["streams"]["OUT0"], "pressure") == 1.3e5 and a["streams"]["OUT0"] == b["streams"]["OUT0"] and a["units"]["AC"]["duty"] == b["units"]["AC"]["duty"]
 
 
 def test_air_cooler_process_film():

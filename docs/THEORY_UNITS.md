@@ -121,7 +121,7 @@ $$l_{ij}+v_{ij} = l_{i,j-1}+v_{i,j+1}+f_{ij} \qquad y_{ij} = E\,K_{ij}x_{ij}+(1-
 - **Distillation column** (`distillation_column`): bubble-point method of Wang and Henke (1966), at one pressure and with ideal stages.
 - **Column, general (stages)** (`stage_column`): all equations together by Newton's method (Naphtali and Sandholm, 1971), with any combination of condenser and reboiler, efficiency and the pressure drop of trays or packing. Several steady states with the same values are found on request by following the curve of one specification through its turning points (Keller, 1977).
 - **Reactive distillation** (`reactive_column`): the same with reactions in the liquid holdup of chosen stages.
-- **Column, rate-based** (`rate_based_column`): real trays or slices of packing. Mass and heat cross two films by the Maxwell–Stefan equations; only the interface is in equilibrium. Coefficients: the AIChE method for sieve trays, Onda for random and Bravo, Rocha and Fair for structured packing.
+- **Column, rate-based** (`rate_based_column`): real trays or slices of packing. Mass and heat cross two films by the Maxwell–Stefan equations; only the interface is in equilibrium. Coefficients: the AIChE method for sieve trays, Onda for random and Bravo, Rocha and Fair for structured packing. In a slice of packing the bulk of a phase is the mean of both ends; a component that the phase loses counts with the logarithmic mean, the exact one for an exponential profile.
 
 $$y_i - y_i^I = \sum_k\frac{w_kN_i-w_iN_k}{g^V_{ik}}$$
 

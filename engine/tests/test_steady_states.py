@@ -204,8 +204,7 @@ def test_five_steady_states_of_reactions_in_series():
         return Tc, [brentq(gap, a, b) for a, b in zip(grid, grid[1:]) if gap(a) * gap(b) < 0]
 
     laws = [RateLaw([-1, 1, 0], 3.3 / 60 * math.exp(E1 / 300), E1 * R, [1, 0, 0]), RateLaw([0, -1, 1], 4.58 / 60 * math.exp(E2 / 500), E2 * R, [0, 1, 0])]
-    liquid = SimpleNamespace(to=lambda T, P, zs: SimpleNamespace(V=lambda: 1e-3 / C0))
-    th = SimpleNamespace(flasher=SimpleNamespace(liquid=liquid))
+    th = SimpleNamespace(liquid_molar_volume=lambda zs, T, P: 1e-3 / C0)
     F = 1000 * C0 / 60  # mol/s
     for T0, count in ((283.0, 5), (350.0, 1)):
         Tc, known = expected(T0)

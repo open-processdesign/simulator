@@ -106,7 +106,7 @@ def _excess(fluid: Fluid, n: list[float], index: int, T: float, P: float) -> flo
         f = min(float(fluid.phase(index, T, P, liquid).fugacities()[index]) for liquid in (False, True))
     else:
         res = fluid.flash(n, T, P)
-        f = float((res.gas or res.liquid0).fugacities()[index])
+        f = float(res.phases[0].fugacities()[index])
     return math.log(f / fluid.solid(index, T, P)[0])
 
 

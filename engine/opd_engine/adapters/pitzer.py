@@ -7,7 +7,8 @@ and its dielectric constant (IAPWS). Parameters and equilibrium constants: `data
 
 `equilibrate` finds the species, pH and precipitated salts of given amounts of ions in water:
 amounts of every ion, of water and of hydrogen balance, every reaction and every salt present is in
-equilibrium, and no other salt is supersaturated.
+equilibrium, and no other salt is supersaturated. With a gas space above the solution (T1340) water,
+carbon dioxide and ammonia are also in equilibrium with an ideal gas in it.
 """
 
 from __future__ import annotations
@@ -25,6 +26,10 @@ from ..data.electrolytes import LAMBDA, MASTERS, PAIRS, PSI, SOLIDS, SPECIES, TH
 T0 = 298.15
 MW_WATER = 0.01801528  # kg/mol
 WATER = 1 / MW_WATER  # mol in 1 kg
+ATM = 101325.0
+# Volatile species: log10 of molality / partial pressure in atm, coefficients of `log_k`. CO2(g) of pitzer.dat and NH3(g) of phreeqc.dat, PHREEQC 3 (USGS,
+# public domain; https://github.com/usgs-coupled/phreeqc3). Water follows its vapour pressure (IAPWS).
+HENRY = {"CO2": (11.74, -2.7311e-2, -4091.3, 0.0, 5.875e5, 2.307e-5), "NH3": (-18.758, 3.367e-4, 2.5113e3, 4.8619, 39.192, 0.0)}
 _B = 1.2
 _E, _K, _NA, _EPS0 = 1.602176634e-19, 1.380649e-23, 6.02214076e23, 8.8541878128e-12
 
@@ -170,6 +175,7 @@ class Solution:
     solids: dict[str, float]  # mol
     saturation: dict[str, float]  # log10 of the saturation ratio of every salt
     model: Pitzer = field(repr=False, default=None)  # type: ignore[assignment]
+    gas: dict[str, float] = field(default_factory=dict)  # mol of H2O, CO2 and NH3 in the gas above it
 
     @property
     def pH(self) -> float | None:
@@ -213,14 +219,28 @@ def _solid_in_masters(name: str) -> dict[str, float]:
     return {k: v for k, v in out.items() if abs(v) > 1e-12}
 
 
+@dataclass(frozen=True)
+class Space:
+    """The gas above a solution: its volume as V/(RT) in mol/Pa, or the water vapour that it holds in mol. Species that are not in `species` stay dissolved."""
+
+    size: float = 0.0
+    steam: float | None = None
+    species: tuple[str, ...] = tuple(HENRY)
+
+
+def henry(name: str, T: float) -> float:
+    """Molality over partial pressure at infinite dilution, mol/(kg Pa)."""
+    return 10 ** log_k(HENRY[name], T) / ATM
+
+
 def equilibrate(amounts: dict[str, float], water: float, T: float, *, precipitate: bool = True,
-                guess: Solution | None = None) -> Solution:
-    """Equilibrium of `amounts` (mol of ions and species) in `water` kg at T.
+                guess: Solution | None = None, space: Space | None = None) -> Solution:
+    """Equilibrium of `amounts` (mol of ions and species) in `water` kg at T, with the gas in `space` if there is one.
 
     Far above saturation the model has no solution to start from; then water is taken away step by step.
     """
     try:
-        return _equilibrate(amounts, water, T, precipitate, guess)
+        return _equilibrate(amounts, water, T, precipitate, guess, space)
     except UnbalancedCharge:
         raise
     except (ElectrolyteError, OverflowError):
@@ -229,14 +249,15 @@ def equilibrate(amounts: dict[str, float], water: float, T: float, *, precipitat
     state = None
     for share in (16, 8, 5, 3.5, 2.5, 2, 1.7, 1.4, 1.2, 1.1, 1):
         try:
-            state = _equilibrate(amounts, water * share, T, True, state)
+            state = _equilibrate(amounts, water * share, T, True, state, space)
         except (ElectrolyteError, OverflowError):
             if share == 1:
                 raise ElectrolyteError("no equilibrium found: the solution is more concentrated than the model can describe") from None
     return state
 
 
-def _equilibrate(amounts: dict[str, float], water: float, T: float, precipitate: bool, guess: Solution | None) -> Solution:
+def _equilibrate(amounts: dict[str, float], water: float, T: float, precipitate: bool, guess: Solution | None,
+                 space: Space | None = None) -> Solution:
     total: dict[str, float] = {}
     for name, n in amounts.items():
         for master, k in in_masters(name).items():
@@ -286,7 +307,7 @@ def _equilibrate(amounts: dict[str, float], water: float, T: float, precipitate:
     amount = np.array([guess.solids[n] for n in active] if guess else [])
     tried: set[tuple[str, ...]] = set()
     for _ in range(40):
-        x, kg, amount, m, gamma, ln_w = _solve(x, kg, amount, active, b, scale, n_water, model, species, made, hydration, vector, salts, salt_k)
+        x, kg, amount, m, gamma, ln_w, gas = _solve(x, kg, amount, active, b, scale, n_water, model, species, made, hydration, vector, salts, salt_k, space)
         ln_master = x + gamma[:len(basis)]
         index = {n: float(vector[n] @ ln_master + salts[n].get("H2O", 0.0) * ln_w - salt_k[n]) for n in salts}
         if len(amount) and amount.min() < -1e-12 * max(1.0, n_water):
@@ -310,7 +331,7 @@ def _equilibrate(amounts: dict[str, float], water: float, T: float, precipitate:
         active.append(new)
         amount = np.append(amount, 0.0)
     return Solution(T, names, m, gamma, ln_w, kg, dict(zip(active, (max(float(a), 0.0) for a in amount))),
-                    {n: v / math.log(10) for n, v in index.items()}, model)
+                    {n: v / math.log(10) for n, v in index.items()}, model, gas)
 
 
 def _start(b, water, names, made, ln_formation, basis) -> np.ndarray:
@@ -340,13 +361,20 @@ def _start(b, water, names, made, ln_formation, basis) -> np.ndarray:
     return np.array(at(0.5 * (low + high))[0])
 
 
-def _solve(x, kg, amount, active, b, scale, n_water, model, species, made, hydration, vector, salts, salt_k):
-    """Newton's method on ln m of the masters, ln kg of water and mol of the active salts."""
+def _solve(x, kg, amount, active, b, scale, n_water, model, species, made, hydration, vector, salts, salt_k, space):
+    """Newton's method on ln m of the masters, ln kg of water and mol of the active salts.
+
+    A volatile species j holds size · p_j mol in the gas, with p_j = m_j γ_j / H_j: it enters the balances like one more dissolved species."""
     size, n_active = len(x), len(active)
     gamma, ln_w = model.ln_gamma(np.exp(np.clip(x, -300, 5)) @ np.eye(size, len(model.names)))
     formula = np.array([vector[n] for n in active]).reshape(n_active, size)
     bound = np.array([salts[n].get("H2O", 0.0) for n in active])
     constant = np.array([salt_k[n] for n in active])
+    volatile = [model.names.index(n) for n in space.species if n in model.names] if space else []
+    solubility = np.array([henry(model.names[j], model.T) for j in volatile])
+    up, up_water = made[volatile], hydration[volatile]
+    p_pure = Psat_IAPWS(model.T) if space else 0.0
+    size_gas, steam, held = 0.0, 0.0, np.zeros(len(volatile))
     previous = math.inf
     for round_ in range(200):
         m = species(x, gamma, ln_w)
@@ -361,14 +389,18 @@ def _solve(x, kg, amount, active, b, scale, n_water, model, species, made, hydra
         before = x
         for _ in range(60):
             m = species(x, gamma, ln_w)
-            balance = (kg * (made.T @ m) + (formula.T @ amount if n_active else 0) - b) / scale
-            hydrate = (kg * WATER + kg * float(hydration @ m) + float(bound @ amount) - n_water) / n_water
+            if space:
+                steam = space.steam if space.steam is not None else space.size * p_pure * math.exp(ln_w)
+                size_gas = steam / (p_pure * math.exp(ln_w))
+                held = size_gas * m[volatile] * np.exp(gamma[volatile]) / solubility
+            balance = (kg * (made.T @ m) + (formula.T @ amount if n_active else 0) + up.T @ held - b) / scale
+            hydrate = (kg * WATER + kg * float(hydration @ m) + float(bound @ amount) + float(up_water @ held) + steam - n_water) / n_water
             saturation = formula @ (x + gamma[:size]) + bound * ln_w - constant if n_active else np.zeros(0)
             residual = np.concatenate([balance, [hydrate], saturation])
             J = np.zeros((size + 1 + n_active,) * 2)
-            J[:size, :size] = kg * (made.T * m) @ made / scale[:, None]
+            J[:size, :size] = (kg * (made.T * m) @ made + (up.T * held) @ up) / scale[:, None]
             J[:size, size] = kg * (made.T @ m) / scale
-            J[size, :size] = kg * (hydration * m) @ made / n_water
+            J[size, :size] = (kg * (hydration * m) @ made + (up_water * held) @ up) / n_water
             J[size, size] = kg * (WATER + float(hydration @ m)) / n_water
             if n_active:
                 J[:size, size + 1:] = formula.T / scale[:, None]
@@ -387,10 +419,22 @@ def _solve(x, kg, amount, active, b, scale, n_water, model, species, made, hydra
         if not (np.all(np.isfinite(x)) and 0 < kg):
             break
         if shift < 1e-9 and abs(new_ln_w - ln_w) < 1e-11 and float(np.max(abs(x - before))) < 1e-8:
-            return x, kg, amount, species(x, gamma, ln_w), gamma, ln_w
+            m = species(x, gamma, ln_w)
+            gas = {"H2O": steam, **{model.names[j]: float(size_gas * m[j] * math.exp(gamma[j]) / h) for j, h in zip(volatile, solubility)}} if space else {}
+            return x, kg, amount, m, gamma, ln_w, gas
         previous = shift
     raise ElectrolyteError(f"no equilibrium found (the activity coefficients still change by {previous:.1g})")
 
 
 def vapour_pressure(solution: Solution) -> float:
     return math.exp(solution.ln_water) * Psat_IAPWS(solution.T)
+
+
+def partial_pressures(solution: Solution) -> dict[str, float]:
+    """Pa of water, carbon dioxide and ammonia over the solution."""
+    out = {"H2O": vapour_pressure(solution)}
+    for name in HENRY:
+        if name in solution.names:
+            k = solution.names.index(name)
+            out[name] = float(solution.molality[k]) * math.exp(solution.ln_gamma[k]) / henry(name, solution.T)
+    return out

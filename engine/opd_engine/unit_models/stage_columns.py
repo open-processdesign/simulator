@@ -4,12 +4,14 @@ stage_column
     Stages from the top (1) to the bottom (N) by simultaneous correction (`stage_column.py`). Without condenser and reboiler it is
     an adiabatic absorber or stripper, with a reboiler a reboiled absorber or stripper, with a condenser a refluxed
     stripper or rectifier, with both a distillation column. Every exchanger asks for one specification: reflux ratio
-    (L₁ over distillate), boil-up ratio (vapour over bottoms), the rate of one product or the duty of the reboiler. Stages work at the balance
+    (L₁ over distillate), mass of the reflux, boil-up ratio (vapour over bottoms), the rate of one product or the duty of the reboiler. Stages work at the balance
     of heat, or at given temperatures (linear from top to bottom). `murphree_efficiency` holds for the vapour of
     every stage but condenser and reboiler; such stages are real trays.
     The pressure rises downwards by `stage_pressure_drop`, or by the drop that the vapour and the liquid of every stage
     have on a sieve tray (`hydraulics.py`: Sinnott, ch. 11) or in a packing (Stichlmair, Bravo and Fair) of the given
     diameter: separation and hydraulics are repeated until the pressures agree within 1 Pa (T388).
+    A column can have several steady states with the same specifications. `steady_state` "cold" or "hot" searches for them
+    (`column_states.py`, T1230), names them in a warning and shows the one with the lowest or highest mean temperature.
 reactive_column
     The same column with the reactions of the kinetic reactors in the liquid of the stages from `first_reactive_stage` to
     `last_reactive_stage`, each with the holdup `stage_holdup`. For equilibrium give the reverse rate and a large holdup.
@@ -29,7 +31,7 @@ from ..stage_column import Specs, StageError, StageFeed, solve_stages
 from . import WARNINGS
 
 FEEDS = {"in": "feed_stage", "in2": "feed_stage_in2", "in3": "feed_stage_in3"}
-PRODUCT_SPECS = ("reflux_ratio", "top_rate", "bottom_rate", "boilup_ratio", "reboiler_duty")
+PRODUCT_SPECS = ("reflux_ratio", "reflux_mass_rate", "top_rate", "bottom_rate", "boilup_ratio", "reboiler_duty")
 _TRAY = {"tray_spacing": "tray_spacing", "weir_height": "weir_height", "hole_diameter": "tray_hole_diameter", "hole_area_fraction": "hole_area_fraction",
          "downcomer_area_fraction": "downcomer_area_fraction"}
 _PACKING = {"hetp": "stage_packing_height", "specific_area": "packing_area", "voidage": "voidage", "c1": "packing_c1", "c2": "packing_c2", "c3": "packing_c3"}
@@ -46,7 +48,7 @@ def verify(u: Any, ins: dict[str, str], outs: dict[str, str]) -> list[tuple[str,
             found.append(("out_of_range", {"spec": name, "min": 1, "max": last}))
     condenser, reboiler = u.options.get("condenser", "none") != "none", u.options.get("reboiler", "none") != "none"
     given = [n for n in PRODUCT_SPECS if n in value]
-    wrong = {"top_rate", "bottom_rate"} <= set(given) or (not condenser and "reflux_ratio" in given) or (
+    wrong = {"top_rate", "bottom_rate"} <= set(given) or (not condenser and {"reflux_ratio", "reflux_mass_rate"} & set(given)) or (
         not reboiler and {"boilup_ratio", "reboiler_duty"} & set(given))
     if len(given) != condenser + reboiler or wrong:
         found.append(("stage_column_specs", {"needed": condenser + reboiler, "given": len(given)}))
@@ -139,8 +141,14 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
                                  vapor.H if share > 0 else 0.0))
         return out
 
+    wanted = v.get("steady_state") or "first"
+    kept = th.__dict__.setdefault("column_starts", {})  # while a recycle iterates, the state that the first pass chose is kept
+    begin = kept.get(u.id) if th.in_loop else None
+    more = {} if wanted == "first" else {"states": wanted, "start": begin}
     try:
-        profile, X = solver(th, entering(pressures), pressures, specs, react=react, nu=nu)
+        profile, X = solver(th, entering(pressures), pressures, specs, react=react, nu=nu, **more)
+        found = profile.states
+        kept[u.id] = X
         flooding = None
         if v["pressure_profile"] != "given":
             for turn in range(20):
@@ -187,6 +195,9 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
         issues.append(warning("stage_column_duty_sign", u.id))
     if profile.second is None:
         issues += two_liquids(u.id, th, profile.T, pressures, l)
+    if len(found) > 1:
+        issues.append(warning("column_steady_states", u.id, count=len(found), shown=1 if wanted == "cold" else len(found),
+                              states="; ".join(f"{k}: {a:.2f} K, {b:.2f} K" for k, (a, b) in enumerate(found, start=1))))
     if flooding is not None:
         results["maximum_flooding"] = q(max(flooding), "1")
     x, y = (f / np.maximum(f.sum(axis=1, keepdims=True), 1e-300) for f in (l, g))

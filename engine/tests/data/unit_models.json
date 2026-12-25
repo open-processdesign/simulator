@@ -355,6 +355,7 @@
    "packing_c3": "1",
    "pressure": "Pa",
    "reboiler_duty": "W",
+   "reflux_mass_rate": "kg/s",
    "reflux_ratio": "1",
    "stage_heat_loss": "W",
    "stage_packing_height": "m",
@@ -384,6 +385,11 @@
    "liquid_phases": [
     "one",
     "two"
+   ],
+   "steady_state": [
+    "first",
+    "cold",
+    "hot"
    ]
   },
   "components": [],
@@ -423,6 +429,7 @@
    "packing_size": "m",
    "pressure": "Pa",
    "reboiler_duty": "W",
+   "reflux_mass_rate": "kg/s",
    "reflux_ratio": "1",
    "stage_heat_loss": "W",
    "stage_packing_height": "m",
@@ -496,6 +503,7 @@
    "packing_c3": "1",
    "pressure": "Pa",
    "reboiler_duty": "W",
+   "reflux_mass_rate": "kg/s",
    "reflux_ratio": "1",
    "stage_heat_loss": "W",
    "stage_holdup": "m3",
@@ -522,6 +530,11 @@
     "given",
     "trays",
     "packing"
+   ],
+   "steady_state": [
+    "first",
+    "cold",
+    "hot"
    ]
   },
   "components": [],

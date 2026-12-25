@@ -21,6 +21,7 @@ Sandholm (AIChE J. 17 (1971) 148), as in Seader, Henley and Roper, *Separation P
 
 The start is a profile at constant molar flows. The step is halved until the residuals fall; a flow that would turn negative
 is reduced by a factor instead. `StageError` if no start converges: the last iterate is never returned.
+With `states` the solution is only the first one: `column_states.py` looks for others with the same specifications (T1230).
 """
 
 from __future__ import annotations
@@ -55,7 +56,7 @@ class StageFeed:
 
 @dataclass
 class Specs:
-    """`given`: as many of reflux_ratio, top_rate, bottom_rate, boilup_ratio (V_N/B) and reboiler_duty as there are exchangers."""
+    """`given`: as many of reflux_ratio, reflux_mass_rate (kg/s), top_rate, bottom_rate, boilup_ratio (V_N/B) and reboiler_duty as there are exchangers."""
 
     stages: int
     condenser: str = "none"  # none, partial, total
@@ -81,6 +82,7 @@ class Profile:
     TV: Any = None  # K, of the vapour where it differs from the liquid (rate-based stages)
     TI: Any = None  # K, of the interface
     second: Any = None  # share of the smaller of two liquids, mol/mol
+    states: list[tuple[float, float]] = field(default_factory=list)  # K at the top and the bottom of every steady state, if they were sought
 
 
 class _Stages:
@@ -100,6 +102,7 @@ class _Stages:
             self.fv[j] += np.asarray(feed.vapor) / self.F
             self.hf_real[j] += feed.flow * (feed.H + self.formation @ z) / self.F / _H
             self.hf_simple[j] += feed.flow * self.simple(feed.T, sum(feed.vapor) / feed.flow) / self.F / _H
+        self.mass = np.array(th.constants.MWs, float) / 1000 if "reflux_mass_rate" in specs.given else None  # kg/mol
         self.near: list[Any] = [None] * self.N  # the last two liquids of every stage
         self.stable: list[Any] = [None] * self.N  # composition and temperature at which the stage was last found to have one
         self.blend(1.0)
@@ -321,6 +324,8 @@ class _Stages:
                 continue
             if name == "boilup_ratio":
                 parts, r[row] = ((VN, 1.0), (LN, -value)), v[-1].sum() - value * l[-1].sum()
+            elif name == "reflux_mass_rate":
+                parts, r[row] = ((L1, self.mass / self.mass.mean()),), (l[0] @ self.mass - value / self.F) / self.mass.mean()
             elif name == "bottom_rate":
                 parts, r[row] = ((LN, 1.0),), l[-1].sum() - value / self.F
             elif name == "top_rate":
@@ -335,6 +340,20 @@ class _Stages:
                     J[row, where] += factor
                 if self.total and name in ("top_rate", "reflux_ratio"):
                     J[row, -1] = l[0].sum() if name == "top_rate" else 1.0
+
+    def values(self, X: Any, names: list[str]) -> dict[str, float]:
+        """What the specifications are at X."""
+        N, c, m = self.N, self.c, self.width
+        rows = X[:N * m].reshape(N, m)
+        v, l, T = rows[:, :c], rows[:, self.l0:self.l0 + c], rows[:, self.tl]  # noqa: E741
+        top = float(X[-1] * l[0].sum() if self.total else v[0].sum())
+        found = {"top_rate": top * self.F, "bottom_rate": float(l[-1].sum()) * self.F, "reflux_ratio": float(l[0].sum()) / top, "boilup_ratio": float(v[-1].sum() / l[-1].sum())}
+        if "reflux_mass_rate" in names:
+            found["reflux_mass_rate"] = float(l[0] @ self.mass) * self.F
+        if "reboiler_duty" in names:
+            heat = [self.phase(liquid, j, T[j], f[j])[1] for liquid, j, f in ((True, N - 1, l), (False, N - 1, v), (True, N - 2, l))]
+            found["reboiler_duty"] = float(heat[0] + heat[1] - heat[2] - self.hf[-1]) * self.F * _H
+        return {n: found[n] for n in names}
 
     # ---- start and iteration
 
@@ -355,6 +374,11 @@ class _Stages:
                 D = (s + vapor.sum()) / (top + s)
             else:
                 D = ((boil or 0.0) + vapor.sum()) / top
+        if "reflux_mass_rate" in g:  # as moles of the feed's mean composition
+            back = g["reflux_mass_rate"] / self.F / float(self.mass @ self.f.sum(axis=0))
+            if "top_rate" not in g and "bottom_rate" not in g:
+                D = ((s + vapor.sum() - back) / (1 + s)) if s is not None else (boil or 0.0) + vapor.sum() - back
+            R = back / min(max(D, 0.02), 0.98)
         D = min(max(D, 0.02), 0.98)
         if self.first:
             if R is None:  # reflux from the vapour that the reboiler makes
@@ -483,6 +507,67 @@ class _Stages:
         raise ArithmeticError("limit")
 
 
+def _move(column: _Stages, change: Callable[[float], None], X: Any, step: float) -> tuple[Any, int]:
+    """From the problem `change(0)`, solved by X, to `change(1)` in steps; a step that fails is halved."""
+    done, used = 0.0, 0
+    while done < 1:
+        share = min(done + step, 1.0)
+        change(share)
+        try:
+            X, more = column.newton(np.maximum(X, 1e-12), 20)
+            used, done, step = used + more, share, 1.5 * step
+        except Exception:  # noqa: BLE001
+            step /= 2
+            if step < 0.02:
+                raise
+    return X, used
+
+
+def _by_rates(column: _Stages) -> tuple[Any, int]:
+    """Heat says little about the flows of the first profile, and there may be a turning point between a guess and the solution. With the
+    distillate given instead there is none in most columns: it is moved in steps until the heat passes the wanted one."""
+    target = dict(column.specs.given)
+    heat = next((n for n in ("reboiler_duty", "boilup_ratio") if n in target), None)
+    if heat is None or len(target) != 2 or {"top_rate", "bottom_rate"} & set(target) or not column.first:
+        raise ArithmeticError("no other start")
+    other = next(n for n in target if n != heat)
+    used = 0
+
+    def at(D: float, X: Any) -> tuple[Any, float]:
+        nonlocal used
+        column.specs.given = {other: target[other], "top_rate": D * column.F}
+        if X is None:
+            try:
+                X, more = column.newton(column.start(3), 25)
+            except Exception:  # noqa: BLE001
+                X, more = _approach(column)
+        else:
+            X, more = column.newton(np.maximum(X, 1e-12), 20)
+        used += more
+        return X, column.values(X, [heat])[heat] / target[heat] - 1
+
+    try:
+        middle, off = at(0.5, None)
+        for way in (1, -1) if off < 0 else (-1, 1):  # more heat, more distillate
+            X, last, D, step = middle, off, 0.5, 0.05
+            while 0.02 < D < 0.98 and step > 1e-3:
+                try:
+                    new, miss = at(min(max(D + way * step, 0.02), 0.98), X)
+                except Exception:  # noqa: BLE001
+                    step /= 2
+                    continue
+                D = min(max(D + way * step, 0.02), 0.98)
+                if miss * last <= 0:
+                    column.specs.given = target
+                    share = last / (last - miss)
+                    X, more = column.newton(np.maximum(X + share * (new - X), 1e-12), 40)
+                    return X, used + more
+                X, last = new, miss
+        raise ArithmeticError("no distillate has this heat")
+    finally:
+        column.specs.given = target
+
+
 def _approach(column: _Stages) -> tuple[Any, int]:
     """From the simple mixture to the property package in steps; a step that fails is halved."""
     column.blend(0.0)
@@ -499,21 +584,7 @@ def _approach(column: _Stages) -> tuple[Any, int]:
                 if not passes:
                     raise
 
-        def follow(change: Callable[[float], None], X: Any, step: float) -> tuple[Any, int]:
-            done, used = 0.0, 0
-            while done < 1:
-                share = min(done + step, 1.0)
-                change(share)
-                try:
-                    X, more = column.newton(np.maximum(X, 1e-12), 20)
-                    used, done, step = used + more, share, 1.5 * step
-                except Exception:  # noqa: BLE001
-                    step /= 2
-                    if step < 0.02:
-                        raise
-            return X, used
-
-        X, more = follow(column.blend, X, 0.5)
+        X, more = _move(column, column.blend, X, 0.5)
         used += more
         if rate:
             c = column.c
@@ -522,7 +593,7 @@ def _approach(column: _Stages) -> tuple[Any, int]:
             def move(share: float) -> None:
                 column.specs.given = {rate: begin + share * (target[rate] - begin)}
 
-            X, more = follow(move, X, 1.0)
+            X, more = _move(column, move, X, 1.0)
             used += more
         return X, used
     finally:
@@ -530,10 +601,12 @@ def _approach(column: _Stages) -> tuple[Any, int]:
 
 
 def solve_stages(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, *, react: Any = None, nu: Any = None,
-                 start: Any = None) -> tuple[Profile, Any]:
+                 start: Any = None, states: str = "") -> tuple[Profile, Any]:
     """The converged profile and its vector of unknowns, which `start` takes for a neighbouring problem.
 
-    `react(j, T, x)` gives the extents (mol/s) of the reactions on stage j (0-based), `nu` their stoichiometric numbers."""
+    `react(j, T, x)` gives the extents (mol/s) of the reactions on stage j (0-based), `nu` their stoichiometric numbers.
+    `states`: "cold" or "hot" looks for more steady states and returns the one with the lowest or highest mean
+    temperature; from a `start` that leads to a solution it stays there."""
     F = sum(f.flow for f in feeds)
     for name in ("top_rate", "bottom_rate"):
         if name in specs.given and not 0 < specs.given[name] < F and react is None:
@@ -544,14 +617,15 @@ def solve_stages(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, 
             raise StageError("stage_column_dry", stage=stage)
     share = 1.0
     column = _Stages(th, feeds, P, specs, (lambda j, T, x: share * np.asarray(react(j, T, x))) if react else None, nu)
-    X, used = None, 0
+    X, used, stays = None, 0, False
     starts = [start] if start is not None else []
-    for begin in [*starts, 3, None]:
+    for begin in [*starts, 3, None, "rates"]:
         try:
-            if begin is None or isinstance(begin, int):
+            column.blend(1.0)  # a start that failed may have stopped on the way to the property package
+            if begin is None or isinstance(begin, (int, str)):
                 if react:  # the column without reaction first, then more and more of it
                     share = 0.0
-                X, used = column.newton(column.start(begin), 25) if begin is not None else _approach(column)
+                X, used = _by_rates(column) if begin == "rates" else _approach(column) if begin is None else column.newton(column.start(begin), 25)
                 if react:
                     bare = np.maximum(X, 1e-9)
                     for shares in ((1.0,), (0.01, 0.1, 1.0), (1e-4, 1e-3, 0.01, 0.03, 0.1, 0.3, 1.0)):
@@ -567,11 +641,18 @@ def solve_stages(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, 
             else:
                 share = 1.0
                 X, used = column.newton(begin)
+                stays = True
             break
         except Exception:  # noqa: BLE001 - the property package may fail at a bad start; try the next one
             X = None
     if X is None:
         raise StageError("column_not_converged", iterations=60, reason="no start converged")
+    others = []
+    if states and specs.given and not stays:  # a neighbouring problem stays in its state
+        from .column_states import steady_states
+
+        others = steady_states(column, X)
+        X = others[-1 if states == "hot" else 0]
     N, c = specs.stages, len(th.ids)
     rows = X[:N * (2 * c + 1)].reshape(N, -1)
     v, T, l = rows[:, :c].copy(), rows[:, c].copy(), rows[:, c + 1:].copy()  # noqa: E741
@@ -590,4 +671,5 @@ def solve_stages(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, 
     if specs.two_liquids:
         pairs = [column.two(j, float(T[j]), l[j]) for j in range(N)]
         second = np.array([min(a.sum(), b.sum()) / (a.sum() + b.sum()) if pair else 0.0 for pair in pairs for a, b in [pair or (0, 0)]])
-    return Profile(T, np.asarray(P, float), l * column.F, v * column.F, HL, HV, distillate, extents, used, second=second), X
+    return Profile(T, np.asarray(P, float), l * column.F, v * column.F, HL, HV, distillate, extents, used, second=second,
+                   states=[(float(Z[c]), float(Z[(N - 1) * (2 * c + 1) + c])) for Z in others]), X

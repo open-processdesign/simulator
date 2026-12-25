@@ -1411,7 +1411,7 @@ All 126 planned cases are linked to tests. The reference is never the engine's o
 - **Found and fixed.** (1) A move of a controller entered the vessels as a slope carried on from the step before: responses were twice as far off, the material balance was off by 0.04 %, and a cascade that settles by theory diverged. The inflow is now calculated again after a move, which costs one more solution of the flowsheet per step. (2) The margins of a single loop were reported as unlimited when the time constant was more than about 67,000 dead times. (3) The steps of the single loop are five times finer: the error of PID falls from 3 % to below 2 %. (4) The dead time of a sensor was rounded to whole steps. (5) A controlled value that comes back to its start was given an overshoot of thousands of per cent; it has none now.
 - **Not compared:** a measured response of a plant.
 
-## Large flowsheets and the solver (T513, T517, T518, T520, T535, T1024; T957 to T973; `engine/tests/test_large_flowsheets.py`, `test_val_solver.py`, `test_steady_states.py`, `test_val_optimize.py`)
+## Large flowsheets and the solver (T513, T517, T518, T520, T535, T1024, T1230; T957 to T973; `engine/tests/test_large_flowsheets.py`, `test_val_solver.py`, `test_steady_states.py`, `test_val_optimize.py`)
 
 `engine/scripts/large_flowsheets.py` draws a row of plant sections of ten units each (mixers, heater, reactor, splitters). Every section has a gas recycle of its own and exchanges gas and liquid with its neighbours, so the whole row is one loop. At fixed temperatures the component balances are linear; numpy solves them without the engine.
 
@@ -1433,10 +1433,14 @@ Wegstein's method, native Python, both versions run at the same time on one mach
 | Coupled hydrodealkylation loops with flashes and compressors | Wegstein, Broyden and the simultaneous solver against each other; carbon rings of the feed | flows 1e-5, rings 1e-6 |
 | Sparse solution of the balances, 48 to 25,000 units | a solution that was chosen beforehand | 1e-13; the time grows with the size (1 to 22 ms), LAPACK needs 190 ms at 2,000 unknowns |
 | Adiabatic stirred tank, ethylene in hydrogen | three states from separate enthalpy integrals and a grid | 0.5 K at the outlet |
+| Cooled tank, two reactions in series (T1230) | Fogler, example 12-6, open tutorial: five steady states; crossings of its two curves | five, within 0.001 K |
+| Adiabatic tank, acetylene to ethylene to ethane (T1230) | five, three and one state for three feeds from separate enthalpy integrals and a grid | 0.5 K at the outlet |
+| Column for methanol and propanol, given mass of reflux and heat (T1230; `test_column_states.py`) | Jacobsen and Skogestad (1991), table 2: five states at three refluxes, three of them at one reflux | D and L within 0.003, y_D within 0.002, x_B 0.1038 and 0.2339 against 0.104 and 0.233 |
+| Column for acetone, heptane and benzene at high reflux (T1230) | the curve turns where the azeotrope carries away all the acetone, D = 90/x_az (Bekiaris et al., 1993) | 0.02 % with 46 stages, 0.4 % with 20; three states below the turn, one above |
 | Adiabatic tube with 60 % returned | three states from a separate integration of the tube | 0.5 K; the search finds all three |
 | Optimiser: small and narrow allowed regions, almost an equation, curved valley, two valleys, objective times 1e-6 and 1e6 | solutions by hand | 1e-4 in general; Rosenbrock's valley ends at 2e-4 instead of 0 (before: 5e-3) |
 
-**Limits.** Newton's method on the tear streams needs one pass per unknown and is meant for small loops: 20 streams with four components are 120 passes for each step. The search for steady states starts from 13 temperatures of the tear streams and proves nothing about states that no start leads to; it does not look into columns or into tanks with several reactions (T1230). No published plant with several coupled recycles and every input was found.
+**Limits.** Newton's method on the tear streams needs one pass per unknown and is meant for small loops: 20 streams with four components are 120 passes for each step. The search for steady states starts from 13 temperatures of the tear streams and proves nothing about states that no start leads to. The search of a column follows one curve between half and one and a half times one specification: a state on a curve of its own is not found. A tank with several reactions is followed along its temperature; states that share one temperature (a reaction that its product speeds up) are not told apart. The columns of Bekiaris et al. could not be compared number by number, because their feed trays and their Van Laar constants are not legible in the open copy; no published reactive column with several states and every input was found. No published plant with several coupled recycles and every input was found.
 
 ## Density, viscosity, conductivity and surface tension (T374, T375, T376; `engine/tests/test_transport.py`)
 

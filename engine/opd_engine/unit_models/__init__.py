@@ -79,7 +79,7 @@ _LINES = tuple(f"out{k}" for k in range(1, 4))
 _SIDES = ("hot_1", "hot_2", "hot_3", "cold_1", "cold_2", "cold_3")
 _COLUMN_SPECS = {
     "number_of_stages": positive("1", high=200, required=True, whole=True), **{name: positive("1", high=200, whole=True) for name in ("feed_stage", "feed_stage_in2", "feed_stage_in3")},
-    "reflux_ratio": positive("1"), "boilup_ratio": positive("1"), "top_rate": positive("mol/s"), "bottom_rate": positive("mol/s"), "reboiler_duty": positive("W"),
+    "reflux_ratio": positive("1"), "reflux_mass_rate": positive("kg/s"), "boilup_ratio": positive("1"), "top_rate": positive("mol/s"), "bottom_rate": positive("mol/s"), "reboiler_duty": positive("W"),
     "murphree_efficiency": Spec("1", 1.0, 0.05, 1.0), "stage_heat_loss": Spec("W"), "temperature": positive("K"), "bottom_temperature": positive("K"),
     "pressure": positive("Pa"), "stage_pressure_drop": Spec("Pa", 0.0, 0.0), "column_diameter": positive("m"),
     "tray_spacing": Spec("m", 0.6, 0.15, 1.5), "weir_height": Spec("m", 0.05, 0.0, 0.15), "tray_hole_diameter": positive("m", 0.005, 0.0254),
@@ -88,6 +88,7 @@ _COLUMN_SPECS = {
     **{f"packing_c{k}": Spec("1", low=0.0, high=1000.0) for k in (1, 2, 3)}}
 _COLUMN = {"options": {"condenser": ("none", "partial", "total"), "reboiler": ("none", "kettle"), "pressure_profile": ("given", "trays", "packing")},
            "optional_ports": ("in2", "in3"), "verify": "stage_columns:verify"}
+_STATES = ("first", "cold", "hot")
 
 MODELS: dict[str, UnitModel] = {
     "fired_heater": UnitModel(
@@ -147,7 +148,7 @@ MODELS: dict[str, UnitModel] = {
          **{f"line_loss_{p}": Spec("1", 0.0, 0.0) for p in _LINES}, **{f"line_rise_{p}": Spec("m", 0.0) for p in _LINES}, "line_roughness": Spec("m", 4.6e-5, 0.0)},
         optional_ports=("in2", "in3", "out2", "out3")),
     "stage_column": UnitModel(("in", "in2", "in3"), ("top", "bottom"), "stage_columns:stage_column", _COLUMN_SPECS,
-                              **{**_COLUMN, "options": {**_COLUMN["options"], "liquid_phases": ("one", "two")}}),
+                              **{**_COLUMN, "options": {**_COLUMN["options"], "liquid_phases": ("one", "two"), "steady_state": _STATES}}),
     "rate_based_column": UnitModel(
         ("in", "in2", "in3"), ("top", "bottom"), "rate_columns:rate_based_column",
         {**{k: s for k, s in _COLUMN_SPECS.items() if k != "murphree_efficiency"}, "column_diameter": positive("m", required=True), "packing_size": positive("m", high=0.2),
@@ -158,7 +159,8 @@ MODELS: dict[str, UnitModel] = {
     "reactive_column": UnitModel(
         ("in", "in2", "in3"), ("top", "bottom"), "stage_columns:reactive_column",
         {**_COLUMN_SPECS, **{name: positive("1", high=200, required=True, whole=True) for name in ("first_reactive_stage", "last_reactive_stage")},
-         "stage_holdup": positive("m3", required=True), "catalyst_density": positive("kg/m3")}, other_options=("reactions", "phase"), reaction=True, **_COLUMN),
+         "stage_holdup": positive("m3", required=True), "catalyst_density": positive("kg/m3")}, other_options=("reactions", "phase"), reaction=True,
+        **{**_COLUMN, "options": {**_COLUMN["options"], "steady_state": _STATES}}),
     "gas_cyclone": UnitModel(
         ("in",), ("gas", "dust"), "dust:gas_cyclone",
         {"inlet_velocity": positive("m/s", 18.0, 60.0), "cyclone_diameter": positive("m"), "count": positive("1", 1, 1000, whole=True), "turns": positive("1", 6.0, 20.0)},

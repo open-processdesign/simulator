@@ -2413,6 +2413,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: states on a separate curve; no published reactive column with every input.
 - next / blockers: T1033.
 
+## 2026-12-25 · T1033 · Claude
+- done: ProSim's plant that dries ethanol with cyclohexane is solved as a closed flowsheet with its published heat duties and is a case in the Validation Center (D498). The old statement that the published streams do not close was a wrong reading and is corrected.
+- results that change: none at convergence; a loop with starting values for an inner stream is now cut there.
+- renumbered: the row on specifications that no solved test uses had the same number and is T1071 now.
+- not checked: the plant with *Two if they form* on all stages; loops of rate-based columns still start every pass anew.
+- next / blockers: none.
+
 ## 2026-12-24 · T617 to T626, T637 to T639, T645, T651, T652, T1320 to T1322, T1324 · Claude (Duet, thread K)
 - done: 156 of 191 planned cases of property data, phase diagrams, brines, component splitter and extraction linked; three new test files; references that the engine does not use (NASA TM-4513, NBS, NASA TN D-4496, Rogers and Pitzer).
 - found and fixed: heat capacities of hot gases (D740), viscosity of gas mixtures (D741), critical point of an envelope (D742), a bubble point that failed at random on some processors (T1321).

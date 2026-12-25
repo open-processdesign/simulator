@@ -17,7 +17,7 @@ Geri döngülü bir akış şeması ünite ünite çözülür. Döngüyü kapata
 
 $$x_{k+1} = q\,x_k + (1-q)\,g_k \qquad q = \frac{s}{s-1} \qquad s = \frac{g_k-g_{k-1}}{x_k-x_{k-1}}$$
 
-Bunun yerine doğrudan yerine koyma, Broyden veya Newton yöntemi seçilebilir.
+Bunun yerine doğrudan yerine koyma, Broyden veya Newton yöntemi seçilebilir. Döngünün içindeki bir akıma tam durum verirseniz döngü orada kesilir ve sizin değerlerinizden başlar.
 
 ## Akımlar ve basit üniteler
 

@@ -1,0 +1,449 @@
+{
+  "id": "ethanol-dehydration-cyclohexane",
+  "order": 176,
+  "group": "units",
+  "title": {
+    "en": "Ethanol dried with cyclohexane: two columns and a decanter",
+    "tr": "Etanolün sikloheksanla kurutulması: iki kolon ve bir dekantör"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "ProSimPlus application example, heterogeneous azeotropic distillation, modified (Dortmund) UNIFAC",
+    "url": "https://www.prosim.net/wp-content/uploads/2019/12/PSPS_EX_EN-Heterogeneous-Azeotropic-Distillation.pdf"
+  },
+  "note": {
+    "en": "The closed flowsheet: 330 kg/h of ethanol with 6.5 % water by mass, dehydration column of 45 stages with 420,000 kcal/h, half of the condensed overhead back to its top, the rest to a decanter at 45 °C, water-rich phase to a column of 25 stages with 1,000,000 kcal/h. The make-up of cyclohexane, 1 kg/h, is our choice. The loop starts from rounded values near its solution: the same column also has a wet steady state.",
+    "tr": "Kapalı akım şeması: kütlece % 6,5 su içeren 330 kg/h etanol, 420.000 kcal/h ısıtılan 45 kademeli kurutma kolonu, yoğuşan üst ürünün yarısı kolonun tepesine, kalanı 45 °C'de dekantöre, suca zengin faz 1.000.000 kcal/h ısıtılan 25 kademeli kolona. 1 kg/h sikloheksan takviyesi bizim seçimimizdir. Döngü çözümüne yakın yuvarlatılmış değerlerden başlar: aynı kolonun ıslak bir kararlı hali de vardır."
+  },
+  "kind": "flowsheet",
+  "checks": [
+    {
+      "label": {
+        "en": "Water in the dry ethanol, mass fraction",
+        "tr": "Susuz etanolde su, kütle kesri"
+      },
+      "path": "streams.C06.mass_fractions.water",
+      "reference": 3.6e-07,
+      "unit": "1",
+      "tolerance": 1e-06
+    },
+    {
+      "label": {
+        "en": "Water in the overhead, mass fraction",
+        "tr": "Üst üründe su, kütle kesri"
+      },
+      "path": "streams.C02.mass_fractions.water",
+      "reference": 0.02821,
+      "unit": "1",
+      "tolerance": 0.002
+    },
+    {
+      "label": {
+        "en": "Ethanol in the overhead, mass fraction",
+        "tr": "Üst üründe etanol, kütle kesri"
+      },
+      "path": "streams.C02.mass_fractions.ethanol",
+      "reference": 0.25856,
+      "unit": "1",
+      "tolerance": 0.005
+    },
+    {
+      "label": {
+        "en": "Cyclohexane in the overhead, mass fraction",
+        "tr": "Üst üründe sikloheksan, kütle kesri"
+      },
+      "path": "streams.C02.mass_fractions.cyclohexane",
+      "reference": 0.71323,
+      "unit": "1",
+      "tolerance": 0.005
+    },
+    {
+      "label": {
+        "en": "Overhead of the dehydration column",
+        "tr": "Kurutma kolonunun üst ürünü"
+      },
+      "path": "streams.C02.mass_flow",
+      "reference": 2919.67,
+      "unit": "kg/h",
+      "tolerance": 0.05,
+      "relative": true
+    },
+    {
+      "label": {
+        "en": "Entrainer recycled from the second column",
+        "tr": "İkinci kolondan dönen akım"
+      },
+      "path": "streams.C09.mass_flow",
+      "reference": 529.12,
+      "unit": "kg/h",
+      "tolerance": 0.05,
+      "relative": true
+    },
+    {
+      "label": {
+        "en": "Temperature of this recycle",
+        "tr": "Bu akımın sıcaklığı"
+      },
+      "path": "streams.C09.temperature",
+      "reference": 65.439,
+      "unit": "degC",
+      "tolerance": 0.5
+    },
+    {
+      "label": {
+        "en": "Water leaving the plant, mass fraction",
+        "tr": "Tesisten çıkan suda su, kütle kesri"
+      },
+      "path": "streams.C10.mass_fractions.water",
+      "reference": 0.9999,
+      "unit": "1",
+      "tolerance": 0.0005
+    }
+  ],
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "ethanol-dehydration-cyclohexane",
+    "components": [
+      {
+        "id": "water",
+        "name": "Water",
+        "cas": "7732-18-5"
+      },
+      {
+        "id": "ethanol",
+        "name": "Ethanol",
+        "cas": "64-17-5"
+      },
+      {
+        "id": "cyclohexane",
+        "name": "Cyclohexane",
+        "cas": "110-82-7"
+      }
+    ],
+    "thermo": {
+      "package": "UNIFAC_DORTMUND"
+    },
+    "units": [
+      {
+        "id": "WET",
+        "type": "feed",
+        "label": "Wet ethanol"
+      },
+      {
+        "id": "MAKEUP",
+        "type": "feed",
+        "label": "Cyclohexane make-up"
+      },
+      {
+        "id": "M-1",
+        "type": "mixer"
+      },
+      {
+        "id": "C-1",
+        "type": "stage_column",
+        "label": "Dehydration column",
+        "options": {
+          "condenser": "none",
+          "reboiler": "kettle",
+          "liquid_phases": "one"
+        },
+        "specs": {
+          "number_of_stages": {
+            "value": 45,
+            "unit": "1"
+          },
+          "feed_stage": {
+            "value": 1,
+            "unit": "1"
+          },
+          "feed_stage_in2": {
+            "value": 14,
+            "unit": "1"
+          },
+          "feed_stage_in3": {
+            "value": 17,
+            "unit": "1"
+          },
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "stage_pressure_drop": {
+            "value": 345.4261363636364,
+            "unit": "Pa"
+          },
+          "reboiler_duty": {
+            "value": 488133.0,
+            "unit": "W"
+          }
+        }
+      },
+      {
+        "id": "E-1",
+        "type": "heater",
+        "label": "Condenser",
+        "specs": {
+          "temperature": {
+            "value": 318.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "SP-1",
+        "type": "splitter",
+        "specs": {
+          "split_out1": {
+            "value": 0.5,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "D-1",
+        "type": "decanter",
+        "specs": {
+          "temperature": {
+            "value": 318.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          }
+        }
+      },
+      {
+        "id": "C-2",
+        "type": "stage_column",
+        "label": "Entrainer recovery",
+        "options": {
+          "condenser": "total",
+          "reboiler": "kettle"
+        },
+        "specs": {
+          "number_of_stages": {
+            "value": 25,
+            "unit": "1"
+          },
+          "feed_stage": {
+            "value": 7,
+            "unit": "1"
+          },
+          "pressure": {
+            "value": 102338,
+            "unit": "Pa"
+          },
+          "reboiler_duty": {
+            "value": 1162200.0,
+            "unit": "W"
+          },
+          "bottom_rate": {
+            "value": 0.33076859692932276,
+            "unit": "mol/s"
+          }
+        }
+      },
+      {
+        "id": "ETHANOL",
+        "type": "product"
+      },
+      {
+        "id": "WATER",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "C01",
+        "from": {
+          "unit": "WET",
+          "port": "out"
+        },
+        "to": {
+          "unit": "M-1",
+          "port": "in1"
+        },
+        "state": {
+          "temperature": {
+            "value": 293.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 106391,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 2.19119436,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "water": 0.15093948982252164,
+            "ethanol": 0.8490605101774784,
+            "cyclohexane": 0.0
+          }
+        }
+      },
+      {
+        "id": "FRESH",
+        "from": {
+          "unit": "MAKEUP",
+          "port": "out"
+        },
+        "to": {
+          "unit": "M-1",
+          "port": "in2"
+        },
+        "state": {
+          "temperature": {
+            "value": 293.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 106391,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 0.00330061,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "water": 0.0,
+            "ethanol": 0.0,
+            "cyclohexane": 1.0
+          }
+        }
+      },
+      {
+        "id": "C02",
+        "from": {
+          "unit": "C-1",
+          "port": "top"
+        },
+        "to": {
+          "unit": "E-1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "C03",
+        "from": {
+          "unit": "E-1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "SP-1",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 318.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 12.97900765,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "water": 0.10014806645343648,
+            "ethanol": 0.3557688062632205,
+            "cyclohexane": 0.5440831272833431
+          }
+        }
+      },
+      {
+        "id": "C04",
+        "from": {
+          "unit": "SP-1",
+          "port": "out1"
+        },
+        "to": {
+          "unit": "C-1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "C05",
+        "from": {
+          "unit": "SP-1",
+          "port": "out2"
+        },
+        "to": {
+          "unit": "D-1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "C07",
+        "from": {
+          "unit": "D-1",
+          "port": "light_liquid"
+        },
+        "to": {
+          "unit": "M-1",
+          "port": "in3"
+        }
+      },
+      {
+        "id": "C08",
+        "from": {
+          "unit": "D-1",
+          "port": "heavy_liquid"
+        },
+        "to": {
+          "unit": "C-2",
+          "port": "in"
+        }
+      },
+      {
+        "id": "MIX",
+        "from": {
+          "unit": "M-1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "C-1",
+          "port": "in2"
+        }
+      },
+      {
+        "id": "C09",
+        "from": {
+          "unit": "C-2",
+          "port": "top"
+        },
+        "to": {
+          "unit": "C-1",
+          "port": "in3"
+        }
+      },
+      {
+        "id": "C06",
+        "from": {
+          "unit": "C-1",
+          "port": "bottom"
+        },
+        "to": {
+          "unit": "ETHANOL",
+          "port": "in"
+        }
+      },
+      {
+        "id": "C10",
+        "from": {
+          "unit": "C-2",
+          "port": "bottom"
+        },
+        "to": {
+          "unit": "WATER",
+          "port": "in"
+        }
+      }
+    ]
+  }
+}

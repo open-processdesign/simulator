@@ -42,7 +42,9 @@ Two parts, both engine-independent:
 
 from __future__ import annotations
 
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass, field
+from typing import Any
 
 
 # ---------------------------------------------------------------------- solve plan
@@ -137,8 +139,13 @@ def _order_without(units: list[str], edges: list[Edge], removed: set[str]) -> li
     return order
 
 
-def solve_plan(units: list[str], edges: list[Edge]) -> list[Block]:
-    """Blocks in solve order. `units` keeps document order, used to break ties."""
+def with_start(streams: Iterable[Any]) -> set[str]:
+    """The streams whose state is given in full, which is a starting value where a unit makes the stream."""
+    return {s.id for s in streams if s.state and s.state.temperature and s.state.pressure and s.state.molar_flow and s.state.mole_fractions}
+
+
+def solve_plan(units: list[str], edges: list[Edge], guessed: Collection[str] = ()) -> list[Block]:
+    """Blocks in solve order. `units` keeps document order, used to break ties; `guessed` are the streams with starting values."""
     position = {u: k for k, u in enumerate(units)}
     succ: dict[str, list[str]] = {u: [] for u in units}
     for e in edges:
@@ -153,17 +160,17 @@ def solve_plan(units: list[str], edges: list[Edge]) -> list[Block]:
         if len(comp) == 1 and not internal:
             blocks.append(Block(comp))
             continue
-        blocks.append(_loop(comp, internal, edges))
+        blocks.append(_loop(comp, internal, edges, guessed))
     return blocks
 
 
-def _loop(comp: list[str], internal: list[Edge], edges: list[Edge]) -> Block:
+def _loop(comp: list[str], internal: list[Edge], edges: list[Edge], guessed: Collection[str] = ()) -> Block:
     """The plan of one loop: the search starts at each entry unit in turn and the best plan is kept.
 
     A tear stream is empty on the first pass. A search that starts at the second of two feeds can tear the
     stream that brings the first feed in, and then a column downstream gets nothing at all (T1041). So, after the
     number of tears, the plan in which the feeds reach the most units on the first pass wins; document order only
-    breaks ties."""
+    breaks ties. Streams with starting values are the tears if they open the loop and are not more than needed (D498)."""
     members = set(comp)
     fed: dict[str, set[str]] = {u: set() for u in comp}
     for e in edges:
@@ -183,6 +190,11 @@ def _loop(comp: list[str], internal: list[Edge], edges: list[Edge]) -> Block:
         if best is None or cost < best[0]:
             best = cost, Block(order, tears)
     assert best is not None
+    given = [e.stream for e in internal if e.stream in guessed]
+    if given and len(given) <= len(best[1].tears):
+        order = _order_without(comp, internal, set(given))
+        if len(order) == len(comp):
+            return Block(order, given)
     return best[1]
 
 

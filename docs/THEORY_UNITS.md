@@ -17,7 +17,7 @@ A flowsheet with recycles is solved unit by unit. The streams that close a loop 
 
 $$x_{k+1} = q\,x_k + (1-q)\,g_k \qquad q = \frac{s}{s-1} \qquad s = \frac{g_k-g_{k-1}}{x_k-x_{k-1}}$$
 
-Direct substitution, Broyden's and Newton's method can be chosen instead.
+Direct substitution, Broyden's and Newton's method can be chosen instead. If you give an inner stream of the loop a full state, the loop is cut there and starts from your values.
 
 ## Streams and simple units
 

@@ -81,20 +81,22 @@ class _Curve:
         raise ArithmeticError("no point on the curve")
 
 
-def follow(column: _Stages, X: Any, reach: tuple[float, float] = (0.5, 1.5), limit: int = 400) -> tuple[list[Any], list[Any]]:
+def follow(column: _Stages, X: Any, reach: tuple[float, float] = (0.5, 1.5), limit: int = 400, name: str = "", at: float = 1.0) -> tuple[list[Any], list[Any]]:
     """Steady states on the curve through X at the wanted specification, and the points of the curve (share of the specification, X).
 
-    `reach`: the shares of the wanted value between which the curve is followed, in both directions from X."""
+    `reach`: the shares of the wanted value between which the curve is followed, in both directions from X. If X belongs to another
+    share `at` of the specification `name`, the curve is followed only until it comes to the wanted value for the first time."""
     given = dict(column.specs.given)
-    name = next(n for n in PARAMETERS if n in given)
+    name = name or next(n for n in PARAMETERS if n in given)
     curve = _Curve(column, name, X)
-    found, points = [X], [(1.0, X)]
-    begin = np.append(X, 1.0)
+    arriving = at != 1.0
+    found, points = [] if arriving else [X], [(at, X)]
+    begin = np.append(X, at)
     signless = np.append(~column.kinds(len(X))[1], True)
     unit = np.zeros(len(begin))
     unit[-1] = 1.0
     try:
-        for way in (1.0, -1.0):
+        for way in (1.0, -1.0) if at <= 1 else (-1.0, 1.0):
             Y, t, h, path = begin, curve.tangent(curve.equations(begin)[2], way * unit), 0.05, []
             for _ in range(limit):
                 try:
@@ -104,19 +106,17 @@ def follow(column: _Stages, X: Any, reach: tuple[float, float] = (0.5, 1.5), lim
                     after = curve.tangent(J, t)
                     if (after * t) @ curve.weight**2 < 0.8:  # too sharp a bend: another branch may be near
                         raise ArithmeticError("bend")
-                except Exception:  # noqa: BLE001 - the property package fails outside its range
+                    if Y[-1] != 1 and (Y[-1] - 1) * (new[-1] - 1) <= 0:
+                        middle = Y + (1 - Y[-1]) / (new[-1] - Y[-1]) * (new - Y)
+                        middle[-1] = 1.0
+                        found.append(curve.correct(middle, unit, 30, 1e-9)[0][:-1])
+                except Exception:  # noqa: BLE001 - the property package fails outside its range; a crossing is met more closely with shorter steps
                     h /= 2
                     if h < 1e-6:
                         break
                     continue
-                if (Y[-1] - 1) * (new[-1] - 1) < 0 or (new[-1] == 1.0):
-                    share = (1 - Y[-1]) / (new[-1] - Y[-1])
-                    middle = Y + share * (new - Y)
-                    middle[-1] = 1.0
-                    try:
-                        found.append(curve.correct(middle, unit, 30, 1e-9)[0][:-1])
-                    except Exception:  # noqa: BLE001
-                        pass
+                if arriving and found:
+                    return found, points
                 Y, t = new, after
                 path.append((float(Y[-1]), Y[:-1]))
                 h = min(h * (1.6 if turns <= 3 else 1.0 if turns <= 5 else 0.6), 3.0)

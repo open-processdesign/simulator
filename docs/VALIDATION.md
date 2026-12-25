@@ -1294,7 +1294,26 @@ Limits and what is not checked:
 - **Sour water** was compared with the authors' program, not with measurements: the tables of measurements are not readable in the scan. The author's own averages are 11 % at low and 29 % at high temperature.
 - **TEG with little water:** the two series of boiling points contradict each other by more than 10 K below 0.45 mole fraction of water; our equation lies between them. No measured water content of dried gas was compared. The gas counts as methane, and water in methane from GERG-2008 was not compared with measurements here.
 - Dew points of charts hold for low pressure. At 41 bar the calculated ones are 1.5 to 2.7 K below them, because the fugacity of water in the gas changes with temperature.
-- **Dry ice from liquid methane** was not compared: the published solubilities were only found as figures or behind a supplement.
+- **Dry ice from liquid methane** is compared in the next section.
+## Gas, two liquids and solids together (T358, T665)
+
+Tests: `engine/tests/test_val_four_phases.py`, `test_solid_flash.py`; two cases in the Validation Center. Nothing was fitted.
+
+| Check | Reference | Result |
+|---|---|---|
+| Lauric acid that freezes from a liquid under CO₂, 0.7 to 5.2 MPa | Verónico-Sánchez et al. (2016), NIST ThermoML | PSRK: within 0.8 K, where the gas lowers the freezing point by up to 15 K |
+| The same line at 5.8 and 5.95 MPa | the same | 1.8 to 2.6 K too high |
+| Solid, two liquids and gas at one temperature | the same, 296.6 K | 298.4 K |
+| CO₂ in liquid methane, with nitrogen or ethane, beside dry ice and gas, 124 to 170 K | Shen et al. (2012), NIST ThermoML | Peng–Robinson: pressure within 5 %, dissolved CO₂ 20 to 60 % too much |
+| Seven states with one to three solids and up to two liquids | the lowest Gibbs energy on a grid of compositions, by linear programming | the same phases; energy 0 to 0.01 RT lower than on the grid |
+| 360 random states of six mixtures | material, equal fugacities, no solid left out | 1e-8 |
+| Heat at a eutectic | half of the melting, by hand | 0.1 % |
+| Sublimation pressure from 120 to 150 K | a fit of Mars data that is not used here | within 2 % after the correction below |
+
+- **CO₂ in cold liquid methane.** The k_ij of the data base (0.0978) comes from vapour and liquid at higher temperature. With 0.12 the four points of methane agree within 12 %, and the frost points of the gas do not move. The parameter was not changed; it can be entered under the binary parameters.
+- **Found and corrected.** The curve of the dry ice pressure ends at 154 K and was refused below. Extended as it is, it would be 8 % low at 124 K and 19 % low at 112 K. Below 154 K the polynomial of Fray and Schmitt (2009) is used. One solid that would not melt at the upper end of its curve no longer stops the calculation for the others.
+- **Not covered:** mixed crystals, hydrates and compounds, and more than two liquids.
+
 ## Electrolyte parameters, evaporation with heat and speciation (T346, T348 to T350)
 
 Tests: `engine/tests/test_electrolyte_fit.py`, `test_electrolyte_flash.py`, `test_speciation.py`; two cases in the Validation Center.

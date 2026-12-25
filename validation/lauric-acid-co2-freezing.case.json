@@ -1,0 +1,258 @@
+{
+  "id": "lauric-acid-co2-freezing",
+  "order": 39,
+  "group": "vle",
+  "title": {
+    "en": "Lauric acid freezing under CO₂",
+    "tr": "CO₂ altında donan laurik asit"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "F. J. Verónico-Sánchez et al., J. Chem. Eng. Data 61 (2016) 3448; values from NIST ThermoML",
+    "url": "https://doi.org/10.1021/acs.jced.6b00348"
+  },
+  "note": {
+    "en": "Solid, liquid and gas together. The gas dissolves in the liquid acid and lowers its freezing point by up to 20 K. PSRK, nothing fitted. Points: every eighth of the measured line and the last. The line ends where a second liquid appears, measured at 296.6 K and calculated at 298.4 K.",
+    "tr": "Katı, sıvı ve gaz birlikte. Gaz, sıvı asitte çözünür ve donma noktasını 20 K'e kadar düşürür. PSRK; hiçbir şey uydurulmadı. Noktalar: ölçülen çizginin her sekizinci noktası ve sonuncusu. Çizgi, ikinci sıvının belirdiği yerde biter: ölçülen 296,6 K, hesaplanan 298,4 K."
+  },
+  "kind": "calculation",
+  "calculation": "solid_flash",
+  "runs": [
+    {
+      "document": {
+        "components": [
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "l",
+            "name": "Lauric acid",
+            "cas": "143-07-7"
+          }
+        ],
+        "thermo": {
+          "package": "PSRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 330,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 720000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "c": 0.95,
+                "l": 0.05
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "all",
+        "temperature": 320
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "720 kPa: freezing temperature",
+            "tr": "720 kPa: donma sıcaklığı"
+          },
+          "path": "values.first_solid",
+          "reference": 315.43,
+          "unit": "K",
+          "tolerance": 1.5
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "l",
+            "name": "Lauric acid",
+            "cas": "143-07-7"
+          }
+        ],
+        "thermo": {
+          "package": "PSRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 330,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 3460000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "c": 0.95,
+                "l": 0.05
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "all",
+        "temperature": 320
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "3460 kPa: freezing temperature",
+            "tr": "3460 kPa: donma sıcaklığı"
+          },
+          "path": "values.first_solid",
+          "reference": 307.58,
+          "unit": "K",
+          "tolerance": 1.5
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "l",
+            "name": "Lauric acid",
+            "cas": "143-07-7"
+          }
+        ],
+        "thermo": {
+          "package": "PSRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 330,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 5190000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "c": 0.95,
+                "l": 0.05
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "all",
+        "temperature": 320
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "5190 kPa: freezing temperature",
+            "tr": "5190 kPa: donma sıcaklığı"
+          },
+          "path": "values.first_solid",
+          "reference": 301.55,
+          "unit": "K",
+          "tolerance": 1.5
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "c",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          },
+          {
+            "id": "l",
+            "name": "Lauric acid",
+            "cas": "143-07-7"
+          }
+        ],
+        "thermo": {
+          "package": "PSRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 330,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 5950000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "c": 0.95,
+                "l": 0.05
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S",
+        "solids": "all",
+        "temperature": 320
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "5950 kPa: freezing temperature",
+            "tr": "5950 kPa: donma sıcaklığı"
+          },
+          "path": "values.first_solid",
+          "reference": 297.33,
+          "unit": "K",
+          "tolerance": 1.5,
+          "gap": {
+            "en": "The second liquid ends this line. PSRK finds it 1.8 K higher than measured, so the end of the line lies too high as well.",
+            "tr": "Bu çizgi ikinci sıvının belirdiği yerde biter. PSRK bunu ölçülenden 1,8 K yüksekte bulur; çizginin sonu da bu yüzden yüksekte kalır."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -21,6 +21,12 @@ $$\ln W_i = \ln x_i + \ln\varphi_i(x) - \ln\varphi_i\!\left(\frac{W}{\sum_j W_j}
 
 - Two liquid phases are calculated by `decanter`, `three_phase_flash` and `liquid_liquid_extractor`. The other units calculate one liquid; the columns warn where that liquid would split.
 
+- Pure solids (`solid_flash`) join the same search. The solid of component $i$ sets a ceiling for its fugacity, $f_i \le f_i^S(T,P)$. With $E_i=\sum_j \beta_j/\varphi_{ij}$ over the fluid phases $j$, the amounts $\beta_j \ge 0$ make this convex function smallest (Michelsen, Comput. Chem. Eng. 18 (1994) 545, extended here by the solids):
+
+$$Q = \sum_j \beta_j + \sum_i q_i, \qquad q_i = \begin{cases} -z_i \ln E_i & E_i \ge z_i P/f_i^S \\ \text{its tangent, slope } -f_i^S/P & \text{below} \end{cases}$$
+
+  Solid present is $z_i - E_i f_i^S/P$. For dry ice $f^S$ comes from its sublimation pressure, for other solids from $\ln(f^S/f^L) = -\frac{\Delta h_{fus}}{R}\left(\frac1T-\frac1{T_m}\right)$.
+
 **Limits.** Activity models with an ideal gas neglect the pressure correction of the liquid (Poynting) and the nonideality of the vapour. Up to about 10 bar this is small for most mixtures. For acids whose vapour forms pairs (formic, acetic) it is not small even at 1 bar.
 
 ## Which method

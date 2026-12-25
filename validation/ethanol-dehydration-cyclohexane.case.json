@@ -194,7 +194,7 @@
         "id": "SP-1",
         "type": "splitter",
         "specs": {
-          "split_reflux": {
+          "split_out1": {
             "value": 0.5,
             "unit": "1"
           }
@@ -360,7 +360,7 @@
         "id": "C04",
         "from": {
           "unit": "SP-1",
-          "port": "reflux"
+          "port": "out1"
         },
         "to": {
           "unit": "C-1",
@@ -371,7 +371,7 @@
         "id": "C05",
         "from": {
           "unit": "SP-1",
-          "port": "rest"
+          "port": "out2"
         },
         "to": {
           "unit": "D-1",

@@ -102,6 +102,17 @@ def test_solve_plan_nested_loops_need_every_cycle_torn():
     assert loop.units == ["A", "B", "C"]
 
 
+def test_a_stream_with_starting_values_is_the_tear():
+    """D498: the user knows one stream of the loop, so the loop is opened there, if that is enough and not more than needed."""
+    units = ["X", "A", "B", "C"]
+    edges = [Edge("s0", "X", "A"), Edge("s1", "A", "B"), Edge("s2", "B", "C"), Edge("s3", "C", "A"), Edge("s4", "C", "B")]
+    plan = lambda *guessed: solve_plan(units, edges, set(guessed))[-1]
+    assert (plan("s2").tears, plan("s2").units) == (["s2"], ["C", "A", "B"])  # one tear for both loops
+    assert plan("s1").tears == plan().tears  # s1 leaves the loop of B and C closed
+    assert plan("s0").tears == plan().tears  # a feed
+    assert set(plan("s1", "s2", "s3").tears) == set(plan().tears)  # too many
+
+
 def test_self_loop_is_a_loop():
     plan = solve_plan(["A"], [Edge("s", "A", "A")])
     assert plan[0].tears == ["s"]

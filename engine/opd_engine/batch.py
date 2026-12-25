@@ -28,7 +28,7 @@ from typing import Any
 from . import semibatch
 from .adapter import Severity
 from .adapters.equilibrium import EquilibriumError
-from .adapters.kinetics import parse_rate_laws, rates
+from .adapters.kinetics import KineticsError, check_feed, parse_rate_laws, rates
 from .adapters.reference import _check_kinetics, _Thermo
 from .diagrams import DiagramError, _column, _issue, _number
 from .models import Flowsheet, Unit, load
@@ -89,6 +89,10 @@ def _reactor(fs: Flowsheet, request: dict[str, Any]) -> dict[str, Any]:
     if any(request.get(k) for k in semibatch.KEYS):
         volume = _number(request, "volume") if request.get("volume") is not None else None
         return semibatch.semibatch(th, ids, laws, request, n0, phase, constant, energy, catalyst, volume)
+    try:
+        check_feed(laws, ids, n0)
+    except KineticsError as exc:
+        raise DiagramError(exc.code, target="batch", **exc.params) from exc
     model = th.flasher.gas if phase == "gas" else th.flasher.liquid
     fixed_volume = constant == "volume" or phase == "liquid"
 

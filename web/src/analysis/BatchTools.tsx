@@ -2,6 +2,7 @@ import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
+import { rateUnit } from "@/flowsheet/rateUnit";
 import { Button } from "@/components/ui/button";
 import type { AnalysisResult } from "@/engine/bootstrap";
 import type { Component } from "@/opd/types";
@@ -33,7 +34,7 @@ function Charge({ components, value, onChange }: { components: Component[]; valu
 
 /** Batch reactor with the rate laws of a reactor on the flowsheet, or its own (T151B). */
 export function BatchReactor() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { doc } = useFlowsheet();
   const { outcome, run, ready } = useCalculation("batch");
   const source = doc.units.find((u) => (u.type === "cstr" || u.type === "pfr") && Array.isArray(u.options?.reactions) && u.options.reactions.length);
@@ -94,7 +95,7 @@ export function BatchReactor() {
                 </tr>
               ))}</tbody>
             </table>
-            <QuantityField label={t("flowsheet.k0")} name="rate_constant" value={law.k0} onCommit={(v) => update(k, { k0: v ?? 0 })} />
+            <QuantityField label={t("flowsheet.k0")} name="rate_constant" suffix={rateUnit(law, law.orders, i18n.resolvedLanguage)} value={law.k0} onCommit={(v) => update(k, { k0: v ?? 0 })} />
             <QuantityField label={t("flowsheet.Ea")} name="activation_energy" value={law.Ea ?? 0} onCommit={(v) => update(k, { Ea: v ?? 0 })} />
           </fieldset>
         ))}

@@ -142,13 +142,16 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
         return out
 
     wanted = v.get("steady_state") or "first"
-    kept = th.__dict__.setdefault("column_starts", {})  # while a recycle iterates, the state that the first pass chose is kept
+    kept = th.__dict__.setdefault("column_starts", {})  # while a recycle iterates, a pass starts from the last one and stays in the state that the first pass chose
     begin = kept.get(u.id) if th.in_loop else None
-    more = {} if wanted == "first" else {"states": wanted, "start": begin}
+    more = {"start": begin[0], "before": begin[1]} if begin and solver is solve_stages else {}
+    if wanted != "first":
+        more["states"] = wanted
     try:
-        profile, X = solver(th, entering(pressures), pressures, specs, react=react, nu=nu, **more)
+        entered = entering(pressures)
+        profile, X = solver(th, entered, pressures, specs, react=react, nu=nu, **more)
         found = profile.states
-        kept[u.id] = X
+        kept[u.id] = X, entered
         flooding = None
         if v["pressure_profile"] != "given":
             for turn in range(20):

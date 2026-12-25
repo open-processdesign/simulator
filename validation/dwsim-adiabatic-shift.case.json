@@ -1,0 +1,164 @@
+{
+  "id": "dwsim-adiabatic-shift",
+  "order": 48,
+  "group": "reaction",
+  "title": {
+    "en": "DWSIM: adiabatic water–gas shift at equilibrium",
+    "tr": "DWSIM: dengede adyabatik su–gaz kayması"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DWSIM 10.3.0, solved for this project on 2026-12-24 (case “adiabatic water-gas shift”), printed with five digits",
+    "url": "https://github.com/open-processdesign/simulator/actions/runs/51510166640",
+    "rights": "open"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "DWSIM: adiabatic water–gas shift at equilibrium",
+    "components": [
+      {
+        "id": "co",
+        "name": "carbon monoxide",
+        "cas": "630-08-0",
+        "formula": "CO"
+      },
+      {
+        "id": "h2o",
+        "name": "water",
+        "cas": "7732-18-5",
+        "formula": "H2O"
+      },
+      {
+        "id": "co2",
+        "name": "carbon dioxide",
+        "cas": "124-38-9",
+        "formula": "CO2"
+      },
+      {
+        "id": "h2",
+        "name": "hydrogen",
+        "cas": "1333-74-0",
+        "formula": "H2"
+      }
+    ],
+    "thermo": {
+      "package": "PR"
+    },
+    "units": [
+      {
+        "id": "FEED-1",
+        "type": "feed",
+        "label": "Syngas + steam"
+      },
+      {
+        "id": "R-1",
+        "type": "equilibrium_reactor",
+        "label": "HT shift",
+        "specs": {
+          "duty": {
+            "value": 0,
+            "unit": "W"
+          },
+          "pressure_drop": {
+            "value": 100000.0,
+            "unit": "Pa"
+          }
+        },
+        "options": {
+          "reactions": [
+            {
+              "stoichiometry": {
+                "co": -1,
+                "h2o": -1,
+                "co2": 1,
+                "h2": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PROD-1",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "S1",
+        "from": {
+          "unit": "FEED-1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "R-1",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 623.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 2500000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 100.0,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "co": 0.15,
+            "h2o": 0.35,
+            "co2": 0.1,
+            "h2": 0.4
+          }
+        }
+      },
+      {
+        "id": "S2",
+        "from": {
+          "unit": "R-1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "PROD-1",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Outlet, temperature",
+        "tr": "Çıkış, sıcaklık"
+      },
+      "path": "streams.S2.temperature",
+      "reference": 727.06,
+      "unit": "K",
+      "tolerance": 1.5
+    },
+    {
+      "label": {
+        "en": "Extent",
+        "tr": "İlerleme"
+      },
+      "path": "units.R-1.extent_1",
+      "reference": 9.7327,
+      "unit": "mol/s",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Carbon monoxide at the outlet",
+        "tr": "Çıkışta karbonmonoksit"
+      },
+      "path": "streams.S2.mole_fractions.co",
+      "reference": 0.05267,
+      "unit": "1",
+      "tolerance": 0.02
+    }
+  ]
+}

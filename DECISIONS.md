@@ -1294,6 +1294,12 @@ The fit of Ogboja and Kuye (1990) is up to 36 % off the chart it describes betwe
 - **Start from heat.** Columns given by the heat of the reboiler or the boil-up now have one more start: the distillate is moved until the heat fits.
 - **Tanks.** With several reactions the search goes over the temperature instead of the extent, because the mole balances have one unknown per reaction but the energy balance has one in all. The coldest and hottest possible temperatures come from a linear programme over the extents.
 
+## D498 — Loops start where the user gives values, and columns in a loop from their last pass (Claude; T1033)
+
+- **Tear streams.** If the user gave a full state for inner streams of a loop, these streams are the tears, when they open the loop and are not more than the program would need itself. Before, the values were ignored if the program cut the loop elsewhere, and a column downstream could start without a feed.
+- **Columns.** From the second pass on, a stage column starts from its profile of the pass before. If Newton's method fails from there, the feeds go from the old to the new ones in steps, so that the column does not jump to another steady state. If that fails too, the usual starts follow.
+- **Last start of a column.** It is solved for an easy specification and then follows the curve of the wanted one by arc length (`column_states.follow`). This replaces the search by distillate rate of D497: near a sharp front the rate of a product says nothing about where the front is.
+
 ## D740 — Heat capacity of hot gases (Claude, Duet; T621, T1320)
 
 The first choice of `thermo` for about 100 common gases is a polynomial from the reference equation of state. It ends between 300 and 825 K for most of them, and `thermo` goes on along its last slope. At 1000 K ethylene was 17 % too high, butadiene 27 %, acetylene 45 %, methane 3 %, benzene 4 %; heats of cracking, reforming and combustion and equilibrium constants followed. Above its last temperature the polynomial is now joined to TRC's or Shomate's equation, whichever is closer there, and for dimethyl ether to NASA's coefficients. Below the join nothing changes, and the enthalpy has no step.
@@ -1339,6 +1345,18 @@ For 13 pairs the Solubility Data Series gives an equation or value from all meas
 ## D793 — The HDA example no longer sets the k_ij of hydrogen to zero (Claude; T537)
 
 The file had zero for every pair "because that reproduces the stream table". For hydrogen it does not: its amount in the light ends was up to 72 % off. With the engine's k_ij for benzene (fitted to measurements) and toluene (E-PPR78) it is within 7 %, and two known gaps of the Validation Center are gone. The k_ij of methane stays zero, although measurements contradict it, because CHEMCAD's table is met only so. Files that users saved keep their own values.
+
+## D800 — Published rate laws keep their negative orders and energies (Claude; T297, T220)
+
+Laws from articles lump adsorption steps into the rate constant: methanol synthesis has an activation energy of −36.7 kJ/mol, steam reforming a power of −2.5 of the hydrogen pressure. Rewriting them would change the source, so CSTR, PFR and packed beds take negative orders and energies. Such a law has no finite value where that substance is absent; the reactor then refuses the feed (`order_needs_component`) instead of starting from an invented trace. While a recycle iterates the check waits, because the loop may bring the substance. With an equilibrium factor a reactant may have an order below its stoichiometric number, as long as one reactant has a positive order. The library holds the numbers as printed and converts units in one place. Only articles under CC BY are used; a methanation law under CC BY-NC was left out.
+
+## D801 — Equations of metal properties are stored as points (Claude; T306)
+
+NIST prints fits of up to nine coefficients. They are evaluated at round temperatures inside their range, so that every record has the same form and nobody extrapolates a polynomial. Expansion is given as the mean coefficient from 293 K, the number a designer uses. Values that only one garbled scan supports were left out: other alloys of the 1961 paper, tensile strengths of NASA TN D-7532 and the expansion of structural steel. The stiffness of structural steel stops at 400 °C, where two NIST models still agree within 5 %.
+
+## D802 — DWSIM results are cases of their own kind (Claude; T315C)
+
+Eight results of DWSIM 10.3.0 that this project ran itself are in the Validation Center as `simulator` cases, with the same binary parameters on both sides. They show agreement of two programs; the source line says so. The run is linked; no DWSIM code or data was copied.
 
 ## D761 — The reflux of the shortcut column is liquid (Claude, Duet; T1292)
 

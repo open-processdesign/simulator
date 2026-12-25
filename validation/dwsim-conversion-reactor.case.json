@@ -1,0 +1,175 @@
+{
+  "id": "dwsim-conversion-reactor",
+  "order": 47,
+  "group": "reaction",
+  "title": {
+    "en": "DWSIM: adiabatic conversion of carbon monoxide",
+    "tr": "DWSIM: karbonmonoksitin adyabatik dönüşümü"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DWSIM 10.3.0, solved for this project on 2026-12-24 (case “adiabatic conversion reactor”), printed with five digits",
+    "url": "https://github.com/open-processdesign/simulator/actions/runs/51510166640",
+    "rights": "open"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "DWSIM: adiabatic conversion of carbon monoxide",
+    "components": [
+      {
+        "id": "co",
+        "name": "Carbon monoxide",
+        "cas": "630-08-0",
+        "formula": "CO"
+      },
+      {
+        "id": "o2",
+        "name": "Oxygen",
+        "cas": "7782-44-7",
+        "formula": "O2"
+      },
+      {
+        "id": "co2",
+        "name": "Carbon dioxide",
+        "cas": "124-38-9",
+        "formula": "CO2"
+      }
+    ],
+    "thermo": {
+      "package": "PR"
+    },
+    "units": [
+      {
+        "id": "FEED",
+        "type": "feed"
+      },
+      {
+        "id": "R",
+        "type": "conversion_reactor",
+        "specs": {
+          "duty": {
+            "value": 0,
+            "unit": "W"
+          },
+          "pressure_drop": {
+            "value": 10000,
+            "unit": "Pa"
+          }
+        },
+        "options": {
+          "reactions": [
+            {
+              "stoichiometry": {
+                "co": -1.0,
+                "o2": -0.5,
+                "co2": 1.0
+              },
+              "key": "co",
+              "conversion": 0.05
+            },
+            {
+              "stoichiometry": {
+                "co": -1.0,
+                "o2": -0.5,
+                "co2": 1.0
+              },
+              "key": "co",
+              "conversion": 0.1
+            }
+          ]
+        }
+      },
+      {
+        "id": "PROD",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "S1",
+        "from": {
+          "unit": "FEED",
+          "port": "out"
+        },
+        "to": {
+          "unit": "R",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 450,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 200000,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 10,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "co": 0.2,
+            "o2": 0.2,
+            "co2": 0.6
+          }
+        }
+      },
+      {
+        "id": "S2",
+        "from": {
+          "unit": "R",
+          "port": "out"
+        },
+        "to": {
+          "unit": "PROD",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Outlet, temperature",
+        "tr": "Çıkış, sıcaklık"
+      },
+      "path": "streams.S2.temperature",
+      "reference": 655.61,
+      "unit": "K",
+      "tolerance": 1.5
+    },
+    {
+      "label": {
+        "en": "First reaction, extent",
+        "tr": "Birinci tepkime, ilerleme"
+      },
+      "path": "units.R.extent_1",
+      "reference": 0.1,
+      "unit": "mol/s",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Second reaction, extent",
+        "tr": "İkinci tepkime, ilerleme"
+      },
+      "path": "units.R.extent_2",
+      "reference": 0.19,
+      "unit": "mol/s",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Carbon dioxide at the outlet",
+        "tr": "Çıkışta karbondioksit"
+      },
+      "path": "streams.S2.mole_fractions.co2",
+      "reference": 0.63826,
+      "unit": "1",
+      "tolerance": 0.02
+    }
+  ]
+}

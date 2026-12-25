@@ -1118,7 +1118,7 @@ Which test answers which planned case is in `docs/validation_case_plan.csv`.
 
 ## Columns against plants, tests and other simulators (T395, T526 to T528, T676 to T712, T718, T719, T731 to T733; `engine/tests/test_val_columns.py`)
 
-Five cases are in the Validation Center, the rest in the tests. Nothing was fitted.
+Six cases are in the Validation Center, the rest in the tests. Nothing was fitted.
 
 | Column | Reference | Result |
 |---|---|---|
@@ -1127,12 +1127,15 @@ Five cases are in the Validation Center, the rest in the tests. Nothing was fitt
 | Isobutane and n-butane, 74 valve trays, 8 components | plant data of Ilme; ChemSep with Peng–Robinson | main products within 0.7 %, two tray temperatures within 0.7 K, one 1.7 K off; impurities 0.6 % where the plant has 0.2 and 0.3 %, because real trays of this size work better than ideal stages. ChemSep: within 0.15 percentage points and 0.7 K |
 | Depropanizer, 24 stages, partial condenser, 6 components | CHEMCAD with SRK (Chem. Eng. Educ. 55 (2021) 104) | key components within 2.4 %; condenser 0.9 K, reboiler 1.5 K; K-values of the feed within 6 % |
 | Decanter for ethanol, water and cyclohexane, 45 °C | ProSimPlus with Dortmund UNIFAC | water-rich phase within 1e-4 in mass fraction |
+| Plant that dries ethanol with cyclohexane: columns of 45 and 25 stages, decanter, two recycles | ProSimPlus with Dortmund UNIFAC | overhead within 0.003 in mass fraction and 2.4 % in flow; ethanol dry in both |
 | Sheet packings at total reflux, cyclohexane and n-heptane | HETP measured at FRI and SRP (Distillation & Absorption 2006, paper 22) | within 15 % with the whole surface wetted, Mellapak at 0.33 bar 20 to 25 % too low; 4 % too low to 28 % too tall with the choice "steel sheet" (T1291); 1.6 to 2.1 times too tall with the default for gauze |
 
 - **Inputs that the sources leave open.** The absorber tests give only a molar mass for the oil (223 and 207): it is n-hexadecane and n-pentadecane here. One ideal stage stands for three trays; propane and lighter components do not depend on that. The corrugations of the packings are right-angled, with a height that follows from 250 m²/m³. The splitter gets its measured reboiler duty, because its reflux is 29 K below the boiling point, which the column unit cannot take.
 - **Shortcut method, McCabe–Thiele and the column units** are compared with Fenske's, Underwood's, Gilliland's (Molokanov) and Kremser's equations written out in the test, for three mixtures, three feed conditions and several column sizes; stages of the four published columns are flashed again one by one.
 - **Stages with two liquids (T1290).** With *Two if they form* the general column splits the liquid of a stage. The split of a symmetric mixture agrees with the binodal found by bisection; for ethanol, benzene and water the decanter finds the same amounts of both liquids on a stage within 0.2 %, and the three-phase flash makes the first vapour within 0.1 K of the stage temperature.
-- **Open: ProSim's azeotropic column of 45 stages (T1033).** With its published streams as feeds and two liquids on the stages, our product holds about 20 mol% water; ProSim reports 0.36 ppm by mass. The start is not the reason: a column filled with dry ethanol and cyclohexane and followed through time also ends there. While its bottom is dry, the vapour leaves with 8.64 mol/s cyclohexane and the feeds bring 7.46, so the cyclohexane is lost and water reaches the bottom. The heat balance of the published streams also needs about 515,000 kcal/h here, where the document names 420,000. We could not find out which input differs.
+- **Dehydration plant with cyclohexane (T1033).** ProSim's whole flowsheet, closed: a column of 45 stages with a reboiler alone, half of its condensed overhead as reflux, a decanter and a second column that returns its overhead. With the published heat of both reboilers (420,000 and 1,000,000 kcal/h) the ethanol leaves dry, with 0.02 ppm of water by mass; ProSim reports 0.36 ppm. The overhead agrees within 0.003 in every mass fraction and is 2.4 % larger; the recycle from the second column is 1.2 % larger and its temperature agrees within 0.01 K; the water leaves with 99.98 % (99.99 %). An earlier note here said that the published streams cannot close the balance. That was a wrong reading: the stream on the first stage is only one half of the overhead, the other half goes to the decanter.
+- **What the source leaves open.** The make-up of cyclohexane, 1 kg/h here; it leaves with the ethanol (0.3 % by mass). A steady plant cannot do without it.
+- **Limit of this plant.** The dry column stands beside a wet one with about 12 mol% water in its product. The loop finds the dry one from starting values near it, with enough cyclohexane; from ProSim's smaller overhead it did not settle, with the column in its wet state. Direct substitution and Broyden's method stay in the dry state from farther away than Wegstein's.
 - **Two liquids elsewhere (T395).** The other column units calculate one liquid. The stage liquids are tested for stability (Michelsen's tangent plane) and the result carries a warning; the test itself agrees with the measured tie line of 1-butanol and water.
 - **Fixed (T1292).** The reflux of the shortcut column is liquid, also when the distillate is partly or wholly vapour.
 - **Not found with complete data:** a measured stripper, sieve-tray column, side-draw column, pumparound, reactive column or heteroazeotropic column. The sources we could open show such data only as plots.
@@ -1544,6 +1547,26 @@ Not checked: the parameters a user needs for Hayden–O'Connell in the app (T333
 **Differences that stay.** (1) Recorded DWSIM results put the mixer–splitter loop at 1 atm instead of the 3 bar of its feed. (2) The duty of the shift reactor at a given temperature is 1.2 % smaller than that of DWSIM; the extent accounts for 0.6 %, the rest is not explained. (3) The vapour fractions of the drums differ by up to 0.0192, and their duties with them.
 
 **Not checked.** The relief tool is tested for its arithmetic only; the independent safety review of T978 is open. The direct reuse target of Mann and Liu (2318 t/d, cited with an unclear basis) was not used: this tool and the linear programme give 2509 t/d. No new CHEMCAD case was added. T1005 waits for the equation-oriented solver.
+
+## Reactors and DWSIM results in the Validation Center, published rate laws, metals (T315C, T297, T220, T306)
+
+Eleven cases with 34 values were added to the Validation Center; all lie inside their limits.
+
+| Case | Reference | Largest difference |
+|---|---|---|
+| Hydrodemethylation of toluene with an adsorption term, stirred tank and packed tube, 65 % conversion | Fogler, worked example (course notes with all inputs) | 0.7 % |
+| Adiabatic isomerisation of liquid n-butane, 1.408 m³ | Fogler, worked example | 0.0004 in conversion, 0.02 K |
+| Methanol in a cooled packed bed, kinetics of Vanden Bussche and Froment | Entropy 21 (2019) 174, reference reactor | 0.13 % |
+| Heater, valve and drum; mixer, pump and splitter; compressor; exchanger with UA; methanol–water drum | DWSIM 10.3.0, solved for this project | 0.33 % in duties and power, 0.1 K, 0.011 in fractions |
+| Gibbs, conversion and adiabatic shift reactor | the same | 1.2 K, 0.22 % in duty |
+
+These DWSIM cases show that two programs agree with the same parameters, not that either is right.
+
+**Published rate laws** (`test_kinetics_library.py`): constants are compared with values recalculated by hand from the printed units, and equilibrium constants with those from formation data: water–gas shift 4 to 5 %, steam reforming 7 %, methanol 10 to 14 % (the constant of Graaf, as the authors used it). The laws themselves were not compared with measured conversions.
+
+**Metals** (`test_material_properties.py`): the equations give the printed numbers; type 304 and 316 steel agree between two independent sources, 2.5 % in conductivity and 4 % in specific heat. The stiffness of structural steel ends at 400 °C, because two models of NIST differ by a third at 700 °C.
+
+**Limits.** An adiabatic stirred tank with the two methanol reactions does not converge from a cold start; the reactor says so. Temperature ranges are missing for six laws, because their articles give none.
 
 ## Hydrate of gas mixtures (T355)
 

@@ -17,7 +17,7 @@ Geri döngülü bir akış şeması ünite ünite çözülür. Döngüyü kapata
 
 $$x_{k+1} = q\,x_k + (1-q)\,g_k \qquad q = \frac{s}{s-1} \qquad s = \frac{g_k-g_{k-1}}{x_k-x_{k-1}}$$
 
-Bunun yerine doğrudan yerine koyma, Broyden veya Newton yöntemi seçilebilir.
+Bunun yerine doğrudan yerine koyma, Broyden veya Newton yöntemi seçilebilir. Döngünün içindeki bir akıma tam durum verirseniz döngü orada kesilir ve sizin değerlerinizden başlar.
 
 ## Akımlar ve basit üniteler
 
@@ -93,6 +93,8 @@ $$\min_{n}\ \sum_i n_i\left(\frac{g_i^\circ}{RT} + \ln\frac{n_iP}{\sum_j n_j\,P^
 Üslü Arrhenius yasası; isteğe bağlı ters tepkime ve adsorpsiyon terimleri. $C_i$ yerine kısmi basınç da kullanılabilir:
 
 $$r = \frac{k_0e^{-E_a/RT}\prod_iC_i^{n_i} - k_0'e^{-E_a'/RT}\prod_iC_i^{n_i'}}{\left(1+\sum_jK_j\prod_iC_i^{n_{ij}}\right)^m}$$
+
+Denge sabiti $K$ verilirse pay $k\prod_iC_i^{n_i}\,(1-Q/K)$ olur. Mertebeler ve enerjiler negatif olabilir; adsorpsiyon adımlarını hız sabitinde toplayan yayımlanmış denklemlerde böyledir. Mertebesi negatif olan madde yoksa denklemin değeri de yoktur, bu yüzden beslemede bulunmalıdır.
 
 - **CSTR (sürekli karıştırmalı)** (`cstr`): çıkışın hâlinde $n_{i,out} = n_{i,in} + V\sum_r\nu_{ir}r_r$.
 - **Piston akışlı reaktör (PFR)** (`pfr`): $dn_i/dV = \sum_r\nu_{ir}r_r$; verilen ısı yükü hacme eşit dağıtılır.

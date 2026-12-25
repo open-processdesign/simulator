@@ -1,0 +1,156 @@
+{
+  "id": "methanol-packed-bed",
+  "order": 49,
+  "group": "reaction",
+  "title": {
+    "en": "Methanol from synthesis gas in a cooled packed bed, kinetics of Vanden Bussche and Froment",
+    "tr": "Soğutmalı dolgulu yatakta sentez gazından metanol, Vanden Bussche ve Froment kinetiği"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "P. Li, L. Chen, S. Xia, L. Zhang, Entropy 21 (2019) 174: reference reactor of Table 1, 26.7 g of catalyst at 85 bar, wall at 523 K",
+    "url": "https://doi.org/10.3390/e21020174",
+    "rights": "open"
+  },
+  "note": {
+    "en": "Rate constants as printed in Table 2 of the source. Heats of reaction and heat capacity follow from its Table 3 (at 523 K and at the inlet). The outlet flow of methanol belongs to the printed yield of 1.3139 mol per mole of carbon dioxide fed.",
+    "tr": "Hız sabitleri kaynağın 2. tablosundaki gibi. Tepkime ısıları ve ısı kapasitesi 3. tablosundan (523 K'de ve girişte). Çıkıştaki metanol akışı, beslenen karbondioksitin molü başına basılı 1,3139 mol verime karşılık gelir."
+  },
+  "kind": "calculation",
+  "calculation": "packed_bed",
+  "request": {
+    "length": 0.15,
+    "diameter": 0.016,
+    "particle_diameter": 0.0005,
+    "voidage": 0.5,
+    "temperature": 493.2,
+    "pressure": 8500000.0,
+    "mass_flow": 2.3578846e-05,
+    "viscosity": 2e-05,
+    "molar_cp": 30.0,
+    "catalyst_density": 885.29937,
+    "inlet_flows": {
+      "co2": 9.9e-05,
+      "h2": 0.002706,
+      "co": 0.000132,
+      "h2o": 1.65e-05,
+      "methanol": 1.65e-05,
+      "n2": 0.00033
+    },
+    "reactions": [
+      {
+        "basis": "partial_pressure",
+        "per": "catalyst_mass",
+        "stoichiometry": {
+          "co2": -1,
+          "h2": -3,
+          "methanol": 1,
+          "h2o": 1
+        },
+        "k0": 1.07e-10,
+        "Ea": -36696,
+        "orders": {
+          "co2": 1,
+          "h2": 1
+        },
+        "equilibrium": {
+          "ln_k": {
+            "a": -24.388981,
+            "b": 7059.7259
+          }
+        },
+        "adsorption": {
+          "terms": [
+            {
+              "K0": 3453.38,
+              "orders": {
+                "h2o": 1,
+                "h2": -1
+              }
+            },
+            {
+              "K0": 0.0015779766,
+              "dH": -17197,
+              "orders": {
+                "h2": 0.5
+              }
+            },
+            {
+              "K0": 6.62e-16,
+              "dH": -124119,
+              "orders": {
+                "h2o": 1
+              }
+            }
+          ],
+          "exponent": 3
+        },
+        "heat_of_reaction": -58930
+      },
+      {
+        "basis": "partial_pressure",
+        "per": "catalyst_mass",
+        "stoichiometry": {
+          "co2": -1,
+          "h2": -1,
+          "co": 1,
+          "h2o": 1
+        },
+        "k0": 122000,
+        "Ea": 94765,
+        "orders": {
+          "co2": 1
+        },
+        "equilibrium": {
+          "ln_k": {
+            "a": 4.6719452,
+            "b": -4773.2589
+          }
+        },
+        "adsorption": {
+          "terms": [
+            {
+              "K0": 3453.38,
+              "orders": {
+                "h2o": 1,
+                "h2": -1
+              }
+            },
+            {
+              "K0": 0.0015779766,
+              "dH": -17197,
+              "orders": {
+                "h2": 0.5
+              }
+            },
+            {
+              "K0": 6.62e-16,
+              "dH": -124119,
+              "orders": {
+                "h2o": 1
+              }
+            }
+          ],
+          "exponent": 1
+        },
+        "heat_of_reaction": 39650
+      }
+    ],
+    "coolant": {
+      "temperature": 523.0,
+      "ua_per_length": 3.0159289
+    }
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Methanol at the outlet",
+        "tr": "Çıkışta metanol"
+      },
+      "path": "profiles.flows.methanol.-1",
+      "reference": 0.0001465761,
+      "unit": "mol/s",
+      "tolerance": 0.02
+    }
+  ]
+}

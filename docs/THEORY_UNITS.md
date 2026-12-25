@@ -17,7 +17,7 @@ A flowsheet with recycles is solved unit by unit. The streams that close a loop 
 
 $$x_{k+1} = q\,x_k + (1-q)\,g_k \qquad q = \frac{s}{s-1} \qquad s = \frac{g_k-g_{k-1}}{x_k-x_{k-1}}$$
 
-Direct substitution, Broyden's and Newton's method can be chosen instead.
+Direct substitution, Broyden's and Newton's method can be chosen instead. If you give an inner stream of the loop a full state, the loop is cut there and starts from your values.
 
 ## Streams and simple units
 
@@ -93,6 +93,8 @@ $$\min_{n}\ \sum_i n_i\left(\frac{g_i^\circ}{RT} + \ln\frac{n_iP}{\sum_j n_j\,P^
 Arrhenius law with powers, and optional reverse reaction and adsorption terms; $C_i$ may be replaced by partial pressure:
 
 $$r = \frac{k_0e^{-E_a/RT}\prod_iC_i^{n_i} - k_0'e^{-E_a'/RT}\prod_iC_i^{n_i'}}{\left(1+\sum_jK_j\prod_iC_i^{n_{ij}}\right)^m}$$
+
+With an equilibrium constant $K$ the numerator is $k\prod_iC_i^{n_i}\,(1-Q/K)$ instead. Orders and energies may be negative, as in published laws that lump adsorption steps into the rate constant; where a substance with a negative order is absent such a law has no value, so the feed must contain it.
 
 - **CSTR** (`cstr`): $n_{i,out} = n_{i,in} + V\sum_r\nu_{ir}r_r$ at the state of the outlet.
 - **Plug-flow reactor (PFR)** (`pfr`): $dn_i/dV = \sum_r\nu_{ir}r_r$; a given duty is spread evenly over the volume.

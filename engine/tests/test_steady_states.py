@@ -177,3 +177,103 @@ def test_the_start_of_the_loop_decides_where_a_run_ends_and_the_search_finds_all
     found = r["simultaneous"]["states"]
     assert sorted(s["temperature"]["value"] for s in found) == pytest.approx(known, abs=0.5)
     assert {s["hottest"] for s in found} <= {"S3", "BACK"} and set(found[0]["streams"]) == {"BACK"}
+
+
+# ---------------------------------------------------------------- tanks with several reactions (T1230)
+
+def test_five_steady_states_of_reactions_in_series():
+    """Fogler, Elements of Chemical Reaction Engineering, 5th ed., example 12-6 (A -> B -> C in a cooled tank): the data and "5 steady states"
+    are in the open tutorial https://public.websites.umich.edu/~elements/5e/tutorials/Polymath_fooling_tutorial_Example-12-6.pdf.
+    The expected temperatures are the crossings of the curves G(T) and R(T) printed there."""
+    from types import SimpleNamespace
+
+    from scipy.optimize import brentq
+    from opd_engine.adapters.kinetics import RateLaw, solve_cstr
+
+    tau, cp, C0, H1, H2, kappa = 0.01, 200.0, 0.3, 55000.0, 71500.0, 40000 / (1000 * 0.3) / 200  # min, J/(mol K), mol/dm3, J/mol, J/mol, UA/(F Cp)
+    E1, E2 = 9900 / 1.987, 27000 / 1.987  # K
+
+    def expected(T0):
+        Tc = (T0 + kappa * 330.0) / (1 + kappa)
+
+        def gap(T):
+            a, b = tau * 3.3 * math.exp(E1 * (1 / 300 - 1 / T)), tau * 4.58 * math.exp(E2 * (1 / 500 - 1 / T))
+            return H1 * a / (1 + a) + H2 * a * b / (1 + a) / (1 + b) - cp * (1 + kappa) * (T - Tc)
+
+        grid = [Tc - 5 + 0.1 * k for k in range(8000)]
+        return Tc, [brentq(gap, a, b) for a, b in zip(grid, grid[1:]) if gap(a) * gap(b) < 0]
+
+    laws = [RateLaw([-1, 1, 0], 3.3 / 60 * math.exp(E1 / 300), E1 * R, [1, 0, 0]), RateLaw([0, -1, 1], 4.58 / 60 * math.exp(E2 / 500), E2 * R, [0, 1, 0])]
+    liquid = SimpleNamespace(to=lambda T, P, zs: SimpleNamespace(V=lambda: 1e-3 / C0))
+    th = SimpleNamespace(flasher=SimpleNamespace(liquid=liquid))
+    F = 1000 * C0 / 60  # mol/s
+    for T0, count in ((283.0, 5), (350.0, 1)):
+        Tc, known = expected(T0)
+        assert len(known) == count
+        warmed = lambda n: Tc + (H1 * (F - n[0]) + H2 * n[2]) / F / cp / (1 + kappa)
+        for hot in (False, True):
+            found = solve_cstr(th, laws, [F, 0.0, 0.0], 1e5, 0.01, "liquid", warmed, seek=True, hot=hot)  # 10 dm3
+            assert found.states == pytest.approx(known, abs=1e-3)
+            assert found.T == pytest.approx(known[-1 if hot else 0], abs=1e-3)
+
+
+ACETYLENE = {"id": "acetylene", "name": "Acetylene", "cas": "74-86-2"}
+SERIES = [{"stoichiometry": {"acetylene": -1, "hydrogen": -1, "ethylene": 1}, "k0": 20.0 * math.exp(EA / (R * 480.0)), "Ea": EA, "orders": {"acetylene": 1}},
+          {"stoichiometry": {"ethylene": -1, "hydrogen": -1, "ethane": 1}, "k0": 20.0 * math.exp(1.6 * EA / (R * 850.0)), "Ea": 1.6 * EA, "orders": {"ethylene": 1}}]
+
+
+def series_tank(T_in, **options):
+    doc = reactor_doc("cstr", {"volume": q(V, "m3"), "duty": q(0, "W")}, SERIES, [ACETYLENE, *COMPS], {"acetylene": 0.06, "hydrogen": 0.94, "ethylene": 0.0, "ethane": 0.0}, T=T_in, P=P)
+    doc["units"][1]["options"].update(options)
+    return doc
+
+
+def expected_series(T_in):
+    """At every temperature the two first-order balances give the composition, and the heat of formation that is left gives a temperature."""
+    from chemicals import Hfg
+    from chemicals.heat_capacity import Cp_data_Poling, Poling_integral
+    from scipy.optimize import brentq
+
+    cas = {**CAS, "acetylene": ACETYLENE["cas"]}
+    C = {c: [float(Cp_data_Poling.loc[n][f"a{k}"]) for k in range(5)] for c, n in cas.items()}
+    H = lambda n, T: sum(v * ((0.0 if c == "hydrogen" else Hfg(cas[c])) + Poling_integral(T, *C[c]) - Poling_integral(298.15, *C[c])) for c, v in n.items())
+    k = lambda law, T: law["k0"] * math.exp(-law["Ea"] / (R * T))
+    fed = H({"acetylene": 0.06, "hydrogen": 0.94}, T_in)
+
+    def excess(T):
+        total = 1.0
+        for _ in range(60):  # the volume flow follows from the moles that are left
+            tau = V * P / (total * R * T)
+            a = 0.06 / (1 + k(SERIES[0], T) * tau)
+            e = (0.06 - a) / (1 + k(SERIES[1], T) * tau)
+            full = 0.06 - a - e
+            total = 1 - (0.06 - a) - full
+        return fed - H({"acetylene": a, "ethylene": e, "ethane": full, "hydrogen": total - 0.06}, T)
+
+    grid = [T_in - 1 + 0.5 * j for j in range(1600)]
+    values = [excess(T) for T in grid]
+    return [brentq(excess, a, b) for a, b, u, w in zip(grid, grid[1:], values, values[1:]) if u * w < 0]
+
+
+@pytest.mark.parametrize(("T_in", "count"), [(250.0, 5), (330.0, 3), (400.0, 1)])
+def test_two_hydrogenations_in_one_tank(T_in, count):
+    known = expected_series(T_in)
+    assert len(known) == count
+    for state, wanted in (("cold", known[0]), ("hot", known[-1])):
+        T, warnings = run(series_tank(T_in, steady_state=state))
+        assert T == pytest.approx(wanted, abs=0.5)
+        assert [w.params["count"] for w in warnings] == ([count] if count > 1 else [])
+        if warnings:
+            assert [float(t.split()[0]) for t in warnings[0].params["temperatures"].split(", ")] == pytest.approx(known, abs=1.0)
+
+
+def test_reversible_reactions_and_feeds_that_cannot_react():
+    """The search bounds the temperature with a linear programme; a reaction that runs both ways and one without its reactant must not upset it."""
+    doc = series_tank(330.0, steady_state="hot")
+    doc["units"][1]["options"]["reactions"] = [SERIES[0], {**SERIES[1], "reverse": {"k0": SERIES[1]["k0"] * 1e-3, "Ea": 1.2 * SERIES[1]["Ea"], "orders": {"ethane": 1}}}]
+    T, _ = run(doc)
+    assert 330 < T < expected_series(330.0)[-1] + 0.5
+    doc = series_tank(330.0)
+    doc["streams"][0]["state"]["mole_fractions"] = {"acetylene": 0.0, "hydrogen": 1.0, "ethylene": 0.0, "ethane": 0.0}
+    T, warnings = run(doc)
+    assert T == pytest.approx(330.0, abs=1e-6) and not warnings

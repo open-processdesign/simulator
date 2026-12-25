@@ -1774,6 +1774,7 @@
     "stage_column_specs": ["The condenser and the reboiler need {{needed}} specifications together, {{given}} are given or they do not fit. Reflux ratio needs a condenser, boil-up ratio and duty need a reboiler, and only one product rate can be fixed.", "Yoğuşturucu ve kaynatıcı birlikte {{needed}} değer ister; {{given}} değer verilmiş ya da verilenler uymuyor. Geri akış oranı yoğuşturucu, buhar oranı ve kaynatıcı ısısı kaynatıcı gerektirir; ürün debilerinden yalnızca biri sabitlenebilir."],
     "stage_column_rate": ["The product rate must be between zero and the feed of {{feed}} mol/s.", "Ürün debisi sıfır ile {{feed}} mol/s olan besleme arasında olmalı."],
     "stage_column_limited": ["The product rate is not below the feed of {{feed}} mol/s, so 95 % of the feed was used.", "Ürün debisi {{feed}} mol/s olan beslemeden küçük değil; beslemenin %95'i kullanıldı."],
+    "column_steady_states": ["The column has {{count}} steady states with these values (temperature of the top and the bottom stage): {{states}}. The results show number {{shown}}.", "Bu değerlerle kolonun {{count}} kararlı hali var (en üst ve en alt kademenin sıcaklığı): {{states}}. Sonuçlar {{shown}} numaralı hali gösteriyor."],
     "stage_column_duty_sign": ["With these values the condenser heats or the reboiler cools. Change the reflux ratio, the boil-up or the feeds.", "Bu değerlerle yoğuşturucu ısıtıyor ya da kaynatıcı soğutuyor. Geri akış oranını, buhar oranını ya da beslemeleri değiştirin."],
     "column_two_liquids": ["The liquid would split into two phases on {{count}} stages (between {{first}} and {{last}}). The column calculates one liquid, so its result is not valid there. Choose two liquids in the settings of the general column.", "Sıvı, {{count}} kademede ({{first}} ile {{last}} arasında) iki faza ayrılırdı. Kolon tek sıvı hesaplar; sonuç orada geçerli değildir. Genel kolonda iki sıvıyı seçin."],
     "stage_column_dry": ["Stage {{stage}} runs dry: only one phase leaves it. Raise the reflux or the boil-up, or change the feeds.", "{{stage}}. kademe kuruyor: yalnızca tek faz çıkıyor. Geri akışı ya da buhar oranını artırın veya beslemeleri değiştirin."],
@@ -2122,6 +2123,7 @@
   },
   "flowsheet": {
     "specs": {
+      "reflux_mass_rate": ["Mass of the reflux", "Geri akışın kütlesel debisi"],
       "boilup_ratio": ["Boil-up ratio (vapour / bottoms)", "Buhar oranı (buhar / dip ürün)"],
       "top_rate": ["Top product rate", "Üst ürün debisi"],
       "bottom_rate": ["Bottom product rate", "Dip ürün debisi"],
@@ -2709,6 +2711,10 @@
     "liquid_phases": ["Liquids on a stage", "Kademedeki sıvılar"],
     "liquid_phases_one": ["One liquid", "Tek sıvı"],
     "liquid_phases_two": ["Two if they form", "Oluşursa iki sıvı"],
+    "steady_state": ["Several steady states", "Birden çok kararlı hal"],
+    "steady_state_first": ["Do not search", "Arama"],
+    "steady_state_cold": ["Search, show the coldest", "Ara, en soğuğunu göster"],
+    "steady_state_hot": ["Search, show the hottest", "Ara, en sıcağını göster"],
     "second_liquid": ["Second liquid, mol/mol", "İkinci sıvı, mol/mol"],
     "packing_surface": ["Surface of the packing", "Dolgunun yüzeyi"],
     "packing_surface_gauze": ["Metal gauze", "Metal tel örgü"],

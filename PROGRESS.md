@@ -2407,6 +2407,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1033.
 - next / blockers: no open source for a weep rate, valve and bubble-cap flooding, and pressure drop constants of structured packings.
 
+## 2026-12-25 · T1230 · Claude
+- done: search for several steady states of columns and of tanks with several reactions; mass of the reflux as a specification; one more start for columns given by heat (D497).
+- checked: table 2 of Jacobsen and Skogestad (three states at one reflux), Fogler's example with five states, the turning point of an azeotropic column.
+- open: states on a separate curve; no published reactive column with every input.
+- next / blockers: T1033.
+
 ## 2026-12-24 · T617 to T626, T637 to T639, T645, T651, T652, T1320 to T1322, T1324 · Claude (Duet, thread K)
 - done: 156 of 191 planned cases of property data, phase diagrams, brines, component splitter and extraction linked; three new test files; references that the engine does not use (NASA TM-4513, NBS, NASA TN D-4496, Rogers and Pitzer).
 - found and fixed: heat capacities of hot gases (D740), viscosity of gas mixtures (D741), critical point of an envelope (D742), a bubble point that failed at random on some processors (T1321).

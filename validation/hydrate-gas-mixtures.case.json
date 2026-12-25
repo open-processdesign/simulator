@@ -1,0 +1,1042 @@
+{
+  "id": "hydrate-gas-mixtures",
+  "order": 205,
+  "group": "vle",
+  "title": {
+    "en": "Hydrate of methane with nitrogen and CO₂",
+    "tr": "Azot ve CO₂ içeren metanın hidratı"
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "Sadeq et al., J. Nat. Gas Sci. Eng. 38 (2017) 59",
+    "url": "https://core.ac.uk/download/195662247.pdf"
+  },
+  "note": {
+    "en": "Constants of NeqSim, nothing fitted to these data. Points: the lowest and the highest pressure of each mixture. Feed gas with excess water.",
+    "tr": "NeqSim'in sabitleri; bu verilere hiçbir şey uydurulmadı. Noktalar: her karışımın en düşük ve en yüksek basıncı. Besleme gazı, bol su."
+  },
+  "kind": "calculation",
+  "calculation": "gas_hydrate",
+  "runs": [
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 278.65,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 5000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.9,
+                "nitrogen": 0.1
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "90 % CH₄ + 10 % N₂, 5 MPa: hydrate temperature",
+            "tr": "%90 CH₄ + %10 N₂, 5 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 278.65,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 292.75,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 25000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.9,
+                "nitrogen": 0.1
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "90 % CH₄ + 10 % N₂, 25 MPa: hydrate temperature",
+            "tr": "%90 CH₄ + %10 N₂, 25 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 292.75,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 282.15,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 7500000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.8,
+                "nitrogen": 0.2
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 % CH₄ + 20 % N₂, 7.5 MPa: hydrate temperature",
+            "tr": "%80 CH₄ + %20 N₂, 7,5 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 282.15,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 291.5,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 25000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.8,
+                "nitrogen": 0.2
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 % CH₄ + 20 % N₂, 25 MPa: hydrate temperature",
+            "tr": "%80 CH₄ + %20 N₂, 25 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 291.5,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 277.8,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 5000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.69,
+                "nitrogen": 0.31
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "69 % CH₄ + 31 % N₂, 5 MPa: hydrate temperature",
+            "tr": "%69 CH₄ + %31 N₂, 5 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 277.8,
+          "unit": "K",
+          "tolerance": 1.0,
+          "gap": {
+            "en": "Gas rich in nitrogen comes out 1.2 to 1.5 K low at 5 MPa and right at 20 to 25 MPa. The constants for nitrogen are the likely cause; this was not proven. Carbon dioxide lost to the water would act the other way.",
+            "tr": "Azotu bol gaz 5 MPa'da 1,2-1,5 K düşük, 20-25 MPa'da doğru çıkıyor. Olası neden azotun sabitleri; kanıtlanmadı. Suya geçen karbondioksit ters yönde etki ederdi."
+          }
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 291.25,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 25000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.69,
+                "nitrogen": 0.31
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "69 % CH₄ + 31 % N₂, 25 MPa: hydrate temperature",
+            "tr": "%69 CH₄ + %31 N₂, 25 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 291.25,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 276.75,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 5000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.64,
+                "nitrogen": 0.36
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "64 % CH₄ + 36 % N₂, 5 MPa: hydrate temperature",
+            "tr": "%64 CH₄ + %36 N₂, 5 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 276.75,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 290.15,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 25000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.64,
+                "nitrogen": 0.36
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "64 % CH₄ + 36 % N₂, 25 MPa: hydrate temperature",
+            "tr": "%64 CH₄ + %36 N₂, 25 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 290.15,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 280.55,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 5000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.9,
+                "co2": 0.1
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "90 % CH₄ + 10 % CO₂, 5 MPa: hydrate temperature",
+            "tr": "%90 CH₄ + %10 CO₂, 5 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 280.55,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 293.35,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 25000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.9,
+                "co2": 0.1
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "90 % CH₄ + 10 % CO₂, 25 MPa: hydrate temperature",
+            "tr": "%90 CH₄ + %10 CO₂, 25 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 293.35,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 281.45,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 5000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.84,
+                "co2": 0.16
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "84 % CH₄ + 16 % CO₂, 5 MPa: hydrate temperature",
+            "tr": "%84 CH₄ + %16 CO₂, 5 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 281.45,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 293.5,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 25000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.84,
+                "co2": 0.16
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "84 % CH₄ + 16 % CO₂, 25 MPa: hydrate temperature",
+            "tr": "%84 CH₄ + %16 CO₂, 25 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 293.5,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 282.05,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 5000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.8,
+                "co2": 0.2
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 % CH₄ + 20 % CO₂, 5 MPa: hydrate temperature",
+            "tr": "%80 CH₄ + %20 CO₂, 5 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 282.05,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "methane",
+            "name": "Methane",
+            "cas": "74-82-8"
+          },
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 293.95,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 25000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "methane": 0.8,
+                "co2": 0.2
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "80 % CH₄ + 20 % CO₂, 25 MPa: hydrate temperature",
+            "tr": "%80 CH₄ + %20 CO₂, 25 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 293.95,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          },
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 277.8,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 5000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "nitrogen": 0.64,
+                "co2": 0.36
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "64 % N₂ + 36 % CO₂, 5 MPa: hydrate temperature",
+            "tr": "%64 N₂ + %36 CO₂, 5 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 277.8,
+          "unit": "K",
+          "tolerance": 1.0,
+          "gap": {
+            "en": "Gas rich in nitrogen comes out 1.2 to 1.5 K low at 5 MPa and right at 20 to 25 MPa. The constants for nitrogen are the likely cause; this was not proven. Carbon dioxide lost to the water would act the other way.",
+            "tr": "Azotu bol gaz 5 MPa'da 1,2-1,5 K düşük, 20-25 MPa'da doğru çıkıyor. Olası neden azotun sabitleri; kanıtlanmadı. Suya geçen karbondioksit ters yönde etki ederdi."
+          }
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          },
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 284.45,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 20000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "nitrogen": 0.64,
+                "co2": 0.36
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "64 % N₂ + 36 % CO₂, 20 MPa: hydrate temperature",
+            "tr": "%64 N₂ + %36 CO₂, 20 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 284.45,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          },
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 275.75,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 5000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "nitrogen": 0.74,
+                "co2": 0.26
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "74 % N₂ + 26 % CO₂, 5 MPa: hydrate temperature",
+            "tr": "%74 N₂ + %26 CO₂, 5 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 275.75,
+          "unit": "K",
+          "tolerance": 1.0,
+          "gap": {
+            "en": "Gas rich in nitrogen comes out 1.2 to 1.5 K low at 5 MPa and right at 20 to 25 MPa. The constants for nitrogen are the likely cause; this was not proven. Carbon dioxide lost to the water would act the other way.",
+            "tr": "Azotu bol gaz 5 MPa'da 1,2-1,5 K düşük, 20-25 MPa'da doğru çıkıyor. Olası neden azotun sabitleri; kanıtlanmadı. Suya geçen karbondioksit ters yönde etki ederdi."
+          }
+        }
+      ]
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "id": "nitrogen",
+            "name": "Nitrogen",
+            "cas": "7727-37-9"
+          },
+          {
+            "id": "co2",
+            "name": "Carbon dioxide",
+            "cas": "124-38-9"
+          }
+        ],
+        "thermo": {
+          "package": "SRK"
+        },
+        "results": {
+          "streams": {
+            "S": {
+              "temperature": {
+                "value": 283.9,
+                "unit": "K"
+              },
+              "pressure": {
+                "value": 20000000.0,
+                "unit": "Pa"
+              },
+              "molar_flow": {
+                "value": 1,
+                "unit": "mol/s"
+              },
+              "mole_fractions": {
+                "nitrogen": 0.74,
+                "co2": 0.26
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "stream": "S"
+      },
+      "checks": [
+        {
+          "label": {
+            "en": "74 % N₂ + 26 % CO₂, 20 MPa: hydrate temperature",
+            "tr": "%74 N₂ + %26 CO₂, 20 MPa: hidrat sıcaklığı"
+          },
+          "path": "values.hydrate_temperature",
+          "reference": 283.9,
+          "unit": "K",
+          "tolerance": 1.0
+        }
+      ]
+    }
+  ]
+}

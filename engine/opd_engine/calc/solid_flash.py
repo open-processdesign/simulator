@@ -202,21 +202,15 @@ def _name(doc: dict[str, Any], cid: str) -> str:
     return next((c.get("name") or cid for c in doc.get("components", []) if c["id"] == cid), cid)
 
 
-def solid_flash(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+def frozen_components(fluid: Fluid, n: list[float], which: str) -> list[int]:
+    """Components that may freeze: "co2" or "all" for which there are data. Problem if the property method has no fugacities for them."""
     from ..adapters.reference import EOS_PACKAGES
 
-    known(request, ("stream", "solids", "given", "temperature", "duty", "pressure"))
-    state = ((doc.get("results") or {}).get("streams") or {}).get(request.get("stream"))
-    if not state or not state.get("mole_fractions"):
-        raise Problem("solve_first")
-    th = thermo_of(doc)
+    th = fluid.th
     if getattr(th, "package", "") not in ("PR", "SRK", "PRSV", "PSRK", "IDEAL", "NRTL", "WILSON", "UNIQUAC", "UNIFAC") or not hasattr(th.flasher, "liquids") or not th.flasher.liquids:
         raise Problem("solid_package")
-    fluid = Fluid(th, doc)
-    flow = float(state["molar_flow"]["value"])
-    n = [z * flow for z in mole_fractions(th, state)]
     dry_ice = [i for i, c in enumerate(th.cas) if c == CO2 and n[i] > 0]
-    if choice(request, "solids", ("co2", "all"), "co2") == "co2":
+    if which == "co2":
         solids = dry_ice
         if not solids:
             raise Problem("solid_no_co2")
@@ -224,9 +218,27 @@ def solid_flash(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         solids = [i for i, x in enumerate(n) if x > 0 and (th.cas[i] == CO2 or (th.constants.Tms[i] and th.constants.Hfus_Tms[i]))]
     if dry_ice and th.package not in EOS_PACKAGES:
         raise Problem("solid_package")
+    return solids
+
+
+def coldest(fluid: Fluid, solids: list[int]) -> float:
+    """Temperature down to which the data of the solids are used."""
+    return max([T_LOW if fluid.th.cas[i] == CO2 else 0.5 * fluid.melts_at(i) for i in solids] + [60.0])
+
+
+def solid_flash(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    known(request, ("stream", "solids", "given", "temperature", "duty", "pressure"))
+    state = ((doc.get("results") or {}).get("streams") or {}).get(request.get("stream"))
+    if not state or not state.get("mole_fractions"):
+        raise Problem("solve_first")
+    th = thermo_of(doc)
+    fluid = Fluid(th, doc)
+    flow = float(state["molar_flow"]["value"])
+    n = [z * flow for z in mole_fractions(th, state)]
+    solids = frozen_components(fluid, n, choice(request, "solids", ("co2", "all"), "co2"))
     P = number(request, "pressure", float(state["pressure"]["value"]))
     T_in, P_in = (float(state[k]["value"]) for k in ("temperature", "pressure"))
-    least = max([T_LOW if i in dry_ice else 0.5 * fluid.melts_at(i) for i in solids] + [60.0])
+    least = coldest(fluid, solids)
     H_in = flash(fluid, n, solids, T_in, P_in).enthalpy if T_in >= least else None
     if choice(request, "given", ("temperature", "duty"), "temperature") == "temperature":
         T = number(request, "temperature", low=least, high=2000.0, closed=True)
@@ -250,7 +262,7 @@ def solid_flash(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         issues.append(note("solid_none", low=round(least, 1)))
     if found.solids:
         issues.append(warning("solid_forms"))
-    if any(i not in dry_ice for i in found.solids):
+    if any(th.cas[i] != CO2 for i in found.solids):
         issues.append(note("solid_fusion_data"))
     if second_liquid:
         issues.append(note("solid_two_liquids"))

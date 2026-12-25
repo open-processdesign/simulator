@@ -1,0 +1,151 @@
+{
+  "id": "dwsim-gibbs-reactor",
+  "order": 46,
+  "group": "reaction",
+  "title": {
+    "en": "DWSIM: Gibbs reactor with shift gas at 623 K",
+    "tr": "DWSIM: 623 K'de kayma gazıyla Gibbs reaktörü"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DWSIM 10.3.0, solved for this project on 2026-12-24 (case “ideal Gibbs reactor (water-gas shift)”), printed with five digits",
+    "url": "https://github.com/open-processdesign/simulator/actions/runs/51510166640",
+    "rights": "open"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "DWSIM: Gibbs reactor with shift gas at 623 K",
+    "components": [
+      {
+        "id": "co",
+        "name": "carbon monoxide",
+        "cas": "630-08-0",
+        "formula": "CO"
+      },
+      {
+        "id": "h2o",
+        "name": "water",
+        "cas": "7732-18-5",
+        "formula": "H2O"
+      },
+      {
+        "id": "co2",
+        "name": "carbon dioxide",
+        "cas": "124-38-9",
+        "formula": "CO2"
+      },
+      {
+        "id": "h2",
+        "name": "hydrogen",
+        "cas": "1333-74-0",
+        "formula": "H2"
+      }
+    ],
+    "thermo": {
+      "package": "IDEAL"
+    },
+    "units": [
+      {
+        "id": "FEED-1",
+        "type": "feed",
+        "label": "Syngas + steam"
+      },
+      {
+        "id": "R-1",
+        "type": "gibbs_reactor",
+        "specs": {
+          "temperature": {
+            "value": 623.15,
+            "unit": "K"
+          },
+          "pressure_drop": {
+            "value": 100000.0,
+            "unit": "Pa"
+          }
+        }
+      },
+      {
+        "id": "PROD-1",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "S1",
+        "from": {
+          "unit": "FEED-1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "R-1",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 623.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 2500000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 100.0,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "co": 0.15,
+            "h2o": 0.35,
+            "co2": 0.1,
+            "h2": 0.4
+          }
+        }
+      },
+      {
+        "id": "S2",
+        "from": {
+          "unit": "R-1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "PROD-1",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Duty",
+        "tr": "Isı yükü"
+      },
+      "path": "units.R-1.duty",
+      "reference": -484.22,
+      "unit": "kW",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Carbon monoxide at the outlet",
+        "tr": "Çıkışta karbonmonoksit"
+      },
+      "path": "streams.S2.mole_fractions.co",
+      "reference": 0.024912,
+      "unit": "1",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "Hydrogen at the outlet",
+        "tr": "Çıkışta hidrojen"
+      },
+      "path": "streams.S2.mole_fractions.h2",
+      "reference": 0.52506,
+      "unit": "1",
+      "tolerance": 0.02
+    }
+  ]
+}

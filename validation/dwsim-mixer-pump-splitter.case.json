@@ -1,0 +1,253 @@
+{
+  "id": "dwsim-mixer-pump-splitter",
+  "order": 201,
+  "group": "units",
+  "title": {
+    "en": "DWSIM: mixer, pump and splitter",
+    "tr": "DWSIM: karıştırıcı, pompa ve ayırıcı"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DWSIM 10.3.0, solved for this project on 2026-12-24 (case “mixer → pump → splitter”), printed with five digits",
+    "url": "https://github.com/open-processdesign/simulator/actions/runs/51510166640",
+    "rights": "open"
+  },
+  "note": {
+    "en": "Both programs use the same binary parameters: k_ij = 0 for benzene and toluene.",
+    "tr": "İki program aynı ikili parametreyi kullanır: benzen ve toluen için k_ij = 0."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "DWSIM: mixer, pump and splitter",
+    "components": [
+      {
+        "id": "benzene",
+        "name": "Benzene",
+        "cas": "71-43-2",
+        "formula": "C6H6"
+      },
+      {
+        "id": "toluene",
+        "name": "Toluene",
+        "cas": "108-88-3",
+        "formula": "C7H8"
+      }
+    ],
+    "thermo": {
+      "package": "PR",
+      "binary_parameters": [
+        {
+          "i": "benzene",
+          "j": "toluene",
+          "name": "kij",
+          "value": 0.0,
+          "source": "user"
+        }
+      ]
+    },
+    "units": [
+      {
+        "id": "F1",
+        "type": "feed"
+      },
+      {
+        "id": "F2",
+        "type": "feed"
+      },
+      {
+        "id": "M-1",
+        "type": "mixer"
+      },
+      {
+        "id": "P-1",
+        "type": "pump",
+        "specs": {
+          "pressure": {
+            "value": 800000.0,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.7,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "T-1",
+        "type": "splitter",
+        "specs": {
+          "split_out1": {
+            "value": 0.25,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "A",
+        "type": "product"
+      },
+      {
+        "id": "B",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "S1",
+        "from": {
+          "unit": "F1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "M-1",
+          "port": "in1"
+        },
+        "state": {
+          "temperature": {
+            "value": 300.0,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 300000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 50.0,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "benzene": 0.4,
+            "toluene": 0.6
+          }
+        }
+      },
+      {
+        "id": "S2",
+        "from": {
+          "unit": "F2",
+          "port": "out"
+        },
+        "to": {
+          "unit": "M-1",
+          "port": "in2"
+        },
+        "state": {
+          "temperature": {
+            "value": 320.0,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 200000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 30.0,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "benzene": 0.7,
+            "toluene": 0.3
+          }
+        }
+      },
+      {
+        "id": "S3",
+        "from": {
+          "unit": "M-1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P-1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S4",
+        "from": {
+          "unit": "P-1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "T-1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S5",
+        "from": {
+          "unit": "T-1",
+          "port": "out1"
+        },
+        "to": {
+          "unit": "A",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S6",
+        "from": {
+          "unit": "T-1",
+          "port": "out2"
+        },
+        "to": {
+          "unit": "B",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "After the mixer, temperature",
+        "tr": "Karıştırıcıdan sonra, sıcaklık"
+      },
+      "path": "streams.S3.temperature",
+      "reference": 307.37,
+      "unit": "K",
+      "tolerance": 1.5
+    },
+    {
+      "label": {
+        "en": "Pump, power",
+        "tr": "Pompa, güç"
+      },
+      "path": "units.P-1.power",
+      "reference": 6.7758,
+      "unit": "kW",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "After the pump, temperature",
+        "tr": "Pompadan sonra, sıcaklık"
+      },
+      "path": "streams.S4.temperature",
+      "reference": 307.69,
+      "unit": "K",
+      "tolerance": 1.5
+    },
+    {
+      "label": {
+        "en": "Benzene after the mixer",
+        "tr": "Karıştırıcıdan sonra benzen"
+      },
+      "path": "streams.S3.mole_fractions.benzene",
+      "reference": 0.5125,
+      "unit": "1",
+      "tolerance": 0.001
+    },
+    {
+      "label": {
+        "en": "Small branch of the splitter, flow",
+        "tr": "Ayırıcının küçük kolu, debi"
+      },
+      "path": "streams.S5.molar_flow",
+      "reference": 20.0,
+      "unit": "mol/s",
+      "tolerance": 0.001
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "id": "toluene-hydrodemethylation",
+  "order": 44,
+  "group": "reaction",
+  "title": {
+    "en": "Hydrodemethylation of toluene with an adsorption term, stirred and tubular",
+    "tr": "Soğurma terimiyle toluenin hidrodemetilasyonu, karıştırmalı ve borusal"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "H. S. Fogler, Elements of Chemical Reaction Engineering, as worked in the lecture notes CHE-S402 of CSJM University, chapter 6: catalyst for 65 % conversion",
+    "url": "https://gyansanchay.csjmu.ac.in/wp-content/uploads/2021/11/CHE-S402-Chapter6-Heterogenous-Data-Analysis-Part2.pdf"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Hydrodemethylation of toluene with an adsorption term, stirred and tubular",
+    "components": [
+      {
+        "id": "toluene",
+        "name": "Toluene",
+        "cas": "108-88-3"
+      },
+      {
+        "id": "hydrogen",
+        "name": "Hydrogen",
+        "cas": "1333-74-0"
+      },
+      {
+        "id": "benzene",
+        "name": "Benzene",
+        "cas": "71-43-2"
+      },
+      {
+        "id": "methane",
+        "name": "Methane",
+        "cas": "74-82-8"
+      },
+      {
+        "id": "n2",
+        "name": "Nitrogen",
+        "cas": "7727-37-9"
+      }
+    ],
+    "thermo": {
+      "package": "IDEAL"
+    },
+    "units": [
+      {
+        "id": "FC",
+        "type": "feed"
+      },
+      {
+        "id": "RC",
+        "type": "cstr",
+        "specs": {
+          "catalyst_mass": {
+            "value": 14151,
+            "unit": "kg"
+          },
+          "temperature": {
+            "value": 913.15,
+            "unit": "K"
+          }
+        },
+        "options": {
+          "phase": "gas",
+          "reactions": [
+            {
+              "stoichiometry": {
+                "toluene": -1,
+                "hydrogen": -1,
+                "benzene": 1,
+                "methane": 1
+              },
+              "k0": 1.4100852e-15,
+              "basis": "partial_pressure",
+              "per": "catalyst_mass",
+              "orders": {
+                "toluene": 1,
+                "hydrogen": 1
+              },
+              "adsorption": {
+                "terms": [
+                  {
+                    "K0": 1.3723168e-05,
+                    "orders": {
+                      "benzene": 1
+                    }
+                  },
+                  {
+                    "K0": 1.0248211e-05,
+                    "orders": {
+                      "toluene": 1
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PC",
+        "type": "product"
+      },
+      {
+        "id": "FT",
+        "type": "feed"
+      },
+      {
+        "id": "RT",
+        "type": "pfr",
+        "specs": {
+          "catalyst_mass": {
+            "value": 5909.8,
+            "unit": "kg"
+          },
+          "temperature": {
+            "value": 913.15,
+            "unit": "K"
+          }
+        },
+        "options": {
+          "phase": "gas",
+          "reactions": [
+            {
+              "stoichiometry": {
+                "toluene": -1,
+                "hydrogen": -1,
+                "benzene": 1,
+                "methane": 1
+              },
+              "k0": 1.4100852e-15,
+              "basis": "partial_pressure",
+              "per": "catalyst_mass",
+              "orders": {
+                "toluene": 1,
+                "hydrogen": 1
+              },
+              "adsorption": {
+                "terms": [
+                  {
+                    "K0": 1.3723168e-05,
+                    "orders": {
+                      "benzene": 1
+                    }
+                  },
+                  {
+                    "K0": 1.0248211e-05,
+                    "orders": {
+                      "toluene": 1
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PT",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "AC",
+        "from": {
+          "unit": "FC",
+          "port": "out"
+        },
+        "to": {
+          "unit": "RC",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 913.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 4053000,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 2.7777778,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "toluene": 0.3,
+            "hydrogen": 0.45,
+            "benzene": 0.0,
+            "methane": 0.0,
+            "n2": 0.25
+          }
+        }
+      },
+      {
+        "id": "BC",
+        "from": {
+          "unit": "RC",
+          "port": "out"
+        },
+        "to": {
+          "unit": "PC",
+          "port": "in"
+        }
+      },
+      {
+        "id": "AT",
+        "from": {
+          "unit": "FT",
+          "port": "out"
+        },
+        "to": {
+          "unit": "RT",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 913.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 4053000,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 2.7777778,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "toluene": 0.3,
+            "hydrogen": 0.45,
+            "benzene": 0.0,
+            "methane": 0.0,
+            "n2": 0.25
+          }
+        }
+      },
+      {
+        "id": "BT",
+        "from": {
+          "unit": "RT",
+          "port": "out"
+        },
+        "to": {
+          "unit": "PT",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Stirred tank with 14 151 kg: conversion of toluene, mol/s of 0.8333",
+        "tr": "14.151 kg'lık karıştırmalı tank: dönüşen toluen, 0,8333 mol/s içinden"
+      },
+      "path": "units.RC.extent_1",
+      "reference": 0.54167,
+      "unit": "mol/s",
+      "tolerance": 0.005
+    },
+    {
+      "label": {
+        "en": "Tubular reactor with 5909.8 kg: conversion of toluene, mol/s of 0.8333",
+        "tr": "5909,8 kg'lık borusal reaktör: dönüşen toluen, 0,8333 mol/s içinden"
+      },
+      "path": "units.RT.extent_1",
+      "reference": 0.54167,
+      "unit": "mol/s",
+      "tolerance": 0.005
+    }
+  ]
+}

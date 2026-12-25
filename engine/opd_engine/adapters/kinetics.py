@@ -16,6 +16,11 @@ Optional parts of a rate law (T148):
 
 The forms follow Fogler, ch. 3 (reversible) and ch. 10 (catalysis and packed beds).
 
+Published laws lump adsorption steps into the rate constant (D800). So Ea may be negative, and the forward rate and
+the adsorption terms may have negative orders, for example p(H2O)/p(H2). Such a law has no value where that component
+is absent: an adsorption term then stops the reaction, and a forward order asks for the component in the feed
+(`check_feed`). The same holds for a reactant whose order is below |ν| in a law with an equilibrium factor.
+
 Eley–Rideal (T222), with one adsorbed reactant A and one fluid reactant B:
     r = k0 exp(-Ea/RT) b_A b_B / (1 + K_A(T)b_A + Σ K_I(T)b_I)
     K_j(T) = K0_j exp(-dH_j/RT).
@@ -160,13 +165,28 @@ def parse_rate_laws(reactions: list[dict[str, Any]], ids: list[str], th: Any = N
     return laws
 
 
+# Mole fraction at which a species whose concentration is not in the rate stops the reaction that uses it.
+_EXHAUSTED = 1e-9
+
+
 def _term(k0: float, energy: float, T: float, values: list[float], orders: list[float]) -> float:
-    """k0 · exp(−E/(R·T)) · Π_i values_i^orders_i"""
+    """k0 · exp(−E/(R·T)) · Π_i values_i^orders_i; for a negative order at least a trace of the component is assumed."""
     r = k0 * math.exp(-energy / (R_GAS * T))
     for c, n in zip(values, orders):
-        if n:
+        if n > 0:
             r *= max(c, 0.0) ** n
+        elif n < 0:
+            r *= max(c, _EXHAUSTED * math.fsum(values)) ** n
     return r
+
+
+def check_feed(laws: list[RateLaw], ids: list[str], flows: list[float]) -> None:
+    """Refuse a law whose rate has no finite value in this feed, because a component with a negative power is absent."""
+    for k, law in enumerate(laws, start=1):
+        back = [n + nu for n, nu in zip(law.orders, law.stoichiometry)] if law.ln_k is not None else law.orders
+        for cid, flow, n, m in zip(ids, flows, law.orders, back):
+            if min(n, m) < 0 and flow <= 0:
+                raise KineticsError("order_needs_component", component=cid, reaction=k)
 
 
 def _adsorption_factor(law: RateLaw, T: float, values: list[float]) -> float:
@@ -206,10 +226,6 @@ def eley_rideal(request: dict[str, Any]) -> dict[str, Any]:
     return {"ok": False, "issues": [asdict(issue)]}
 
 
-# Mole fraction at which a species whose concentration is not in the rate stops the reaction that uses it.
-_EXHAUSTED = 1e-9
-
-
 def _stop_when_exhausted(law: RateLaw, r: float, z: list[float]) -> float:
     """A zero-order step runs at full speed until its reactant is gone, and then stops.
 
@@ -234,8 +250,8 @@ def rates(laws: list[RateLaw], T: float, P: float, z: list[float], Vm: float, de
         values = pressures if law.pressure_basis else conc
         r = _term(law.k0, law.Ea, T, values, law.orders)
         if law.ln_k is not None:
-            # Forward · Q/K, with the reactants' powers combined (n_i − |ν_i| ≥ 0, checked before
-            # the run) so that the term stays finite when a reactant runs out.
+            # Forward · Q/K, with the reactants' powers combined (n_i − |ν_i|) so that the term
+            # stays finite when a reactant of order |ν_i| or more runs out.
             to_activity = (1.0 if law.pressure_basis else P * Vm) / P_REF  # y_i P/P° per unit of value
             combined = [n + nu for n, nu in zip(law.orders, law.stoichiometry)]
             r -= _term(law.k0, law.Ea, T, values, combined) * to_activity ** sum(law.stoichiometry) * math.exp(-law.ln_k(T))

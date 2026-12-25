@@ -1,0 +1,240 @@
+{
+  "id": "dwsim-heater-valve-drum",
+  "order": 200,
+  "group": "units",
+  "title": {
+    "en": "DWSIM: heater, valve and flash drum",
+    "tr": "DWSIM: ısıtıcı, vana ve flaş tamburu"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DWSIM 10.3.0, solved for this project on 2026-12-24 (case “heater → valve → flash”), printed with five digits",
+    "url": "https://github.com/open-processdesign/simulator/actions/runs/51510166640",
+    "rights": "open"
+  },
+  "note": {
+    "en": "Both programs use the same binary parameters: k_ij = 0 for benzene and toluene.",
+    "tr": "İki program aynı ikili parametreyi kullanır: benzen ve toluen için k_ij = 0."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "DWSIM: heater, valve and flash drum",
+    "components": [
+      {
+        "id": "benzene",
+        "name": "Benzene",
+        "cas": "71-43-2",
+        "formula": "C6H6"
+      },
+      {
+        "id": "toluene",
+        "name": "Toluene",
+        "cas": "108-88-3",
+        "formula": "C7H8"
+      }
+    ],
+    "thermo": {
+      "package": "PR",
+      "binary_parameters": [
+        {
+          "i": "benzene",
+          "j": "toluene",
+          "name": "kij",
+          "value": 0.0,
+          "source": "user"
+        }
+      ]
+    },
+    "units": [
+      {
+        "id": "FEED",
+        "type": "feed"
+      },
+      {
+        "id": "E-1",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 390.0,
+            "unit": "K"
+          },
+          "pressure_drop": {
+            "value": 20000.0,
+            "unit": "Pa"
+          }
+        }
+      },
+      {
+        "id": "V-1",
+        "type": "valve",
+        "specs": {
+          "pressure": {
+            "value": 120000.0,
+            "unit": "Pa"
+          }
+        }
+      },
+      {
+        "id": "F-1",
+        "type": "flash",
+        "specs": {
+          "temperature": {
+            "value": 375.0,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 120000.0,
+            "unit": "Pa"
+          }
+        }
+      },
+      {
+        "id": "VAP",
+        "type": "product"
+      },
+      {
+        "id": "LIQ",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "S1",
+        "from": {
+          "unit": "FEED",
+          "port": "out"
+        },
+        "to": {
+          "unit": "E-1",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 300.0,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 300000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 50.0,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "benzene": 0.4,
+            "toluene": 0.6
+          }
+        }
+      },
+      {
+        "id": "S2",
+        "from": {
+          "unit": "E-1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "V-1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S3",
+        "from": {
+          "unit": "V-1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "F-1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S4",
+        "from": {
+          "unit": "F-1",
+          "port": "vapor"
+        },
+        "to": {
+          "unit": "VAP",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S5",
+        "from": {
+          "unit": "F-1",
+          "port": "liquid"
+        },
+        "to": {
+          "unit": "LIQ",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Heater, duty",
+        "tr": "Isıtıcı, ısı yükü"
+      },
+      "path": "units.E-1.duty",
+      "reference": 685.12,
+      "unit": "kW",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "After the valve, temperature",
+        "tr": "Vanadan sonra, sıcaklık"
+      },
+      "path": "streams.S3.temperature",
+      "reference": 374.8,
+      "unit": "K",
+      "tolerance": 1.5
+    },
+    {
+      "label": {
+        "en": "After the valve, vapour fraction",
+        "tr": "Vanadan sonra, buhar kesri"
+      },
+      "path": "units.V-1.vapor_fraction",
+      "reference": 0.081835,
+      "unit": "1",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "Drum, vapour fraction",
+        "tr": "Tambur, buhar kesri"
+      },
+      "path": "units.F-1.vapor_fraction",
+      "reference": 0.1111,
+      "unit": "1",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "Benzene in the vapour",
+        "tr": "Buharda benzen"
+      },
+      "path": "streams.S4.mole_fractions.benzene",
+      "reference": 0.58579,
+      "unit": "1",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "Benzene in the liquid",
+        "tr": "Sıvıda benzen"
+      },
+      "path": "streams.S5.mole_fractions.benzene",
+      "reference": 0.37678,
+      "unit": "1",
+      "tolerance": 0.02
+    }
+  ]
+}

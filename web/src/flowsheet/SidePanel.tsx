@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fixedLayer } from "@/drawing/model";
 import type { TFunction } from "i18next";
@@ -647,8 +647,11 @@ function KeysEditor({ unit }: { unit: Unit }) {
   );
 }
 
+const PublishedLaws = lazy(() => import("./PublishedLaws"));
+
 function KineticsEditor({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
+  const [library, setLibrary] = useState(false); // asked for only when it is opened
   const { doc, dispatch } = useFlowsheet();
   const reactions = (unit.options?.reactions as RateLaw[] | undefined) ?? [];
   const phase = (unit.options?.phase as string | undefined) ?? "gas";
@@ -715,6 +718,16 @@ function KineticsEditor({ unit }: { unit: Unit }) {
       <Button variant="secondary" size="sm" onClick={() => save([...reactions, { stoichiometry: {}, k0: 1, Ea: 0, orders: {} }])}>
         {t("flowsheet.add_reaction")}
       </Button>
+      <details className="rounded-sm border border-border bg-surface-muted px-2 py-1.5" onToggle={(e) => e.currentTarget.open && setLibrary(true)}>
+        <summary className="cursor-pointer text-sm font-medium">{t("flowsheet.published.title")}</summary>
+        <div className="mt-2">
+          {library && <Suspense fallback={null}>
+            {/* A reaction that is still empty makes room for the published one. */}
+            <PublishedLaws components={doc.components} onAdd={(law, of) => dispatch({ type: "set_options", id: unit.id,
+              options: { phase: of, reactions: [...reactions.filter((r) => Object.keys(r.stoichiometry).length > 0), law] } })} />
+          </Suspense>}
+        </div>
+      </details>
     </fieldset>
   );
 }

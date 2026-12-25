@@ -14,7 +14,7 @@ Applies to Claude, ChatGPT and any other agent working on this repo. Humans deci
 - When done, remove `[WIP]` from the title and mark the PR "Ready for review".
 
 ## 3. One task per session
-- Take the **first `todo` task** in `TASKS.md` that is not blocked (respect the current phase order).
+- Take the **first `todo` task** in `TASKS.md` that is not blocked (respect the current phase order). Rows in its last section, *Archive*, are set aside: start them only when the maintainer asks.
 - If a task is too big for one session, split it in `TASKS.md`, do the first part only.
 - ChatGPT takes tasks tagged `[handoff-ok]` or explicitly assigned by the maintainer, and cross-reviews Claude's PRs.
 - Claude leads architecture and engine-core work (including T90, T91, thermodynamics, and solvers) and cross-reviews ChatGPT's PRs.

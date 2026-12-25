@@ -2490,6 +2490,14 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Next: T1281, T1283, T1282, T1273.
 - Blockers: none.
 
+## 2026-12-25 · Archive of open tasks · Claude
+
+- Done: the maintainer set every open task aside to concentrate on what exists. The 29 open and blocked rows of `TASKS.md`, and the demo video, are in its last section, *Archive*, with number, text and reason. None was deleted.
+- Half done: T1281 (amine plant), draft pull request #354, branch `agent/T1281-amine`; its last `PROGRESS.md` entry says what is left. It is not merged.
+- For T1282 and T1360 the rows name articles that may hold the missing data. Nobody has opened them yet.
+- Next: no new task until the maintainer asks.
+- Blockers: none.
+
 ## 2026-12-25 · T1280 · Claude (Duet)
 - done: the flowsheet warns when a component would freeze in a stream; dry ice agrees with four measured frost points within 2 K.
 - open: T1301 (solid outlet).

@@ -17,6 +17,8 @@ two liquids exist. This search adds one phase at a time and tests again after ea
   function stays convex with one unknown per fluid phase, so solids come and go without a choice of phases.
 
 `SplitFlash` uses the search for every stream of a mixture that can form two liquids; `split_pairs` finds them.
+A light gas such as nitrogen can form a liquid of its own beside another one only near its critical temperature or
+below it. Such pairs (`cold_pairs`) count there and not in warmer streams (T1070).
 Both liquids together are the liquid of the stream, as in the outlet of a drum without a boot. With P and H, S or
 the vapour fraction given, the temperature is searched. Two components with two liquids boil at one temperature,
 where H jumps: there the state is the mixture of both ends of the jump that has the H asked for, which is again an
@@ -33,10 +35,14 @@ import numpy as np
 from thermo import EquilibriumState, FlashVL
 from thermo.phase_identification import identify_sort_phases
 
+from .dense_phases import as_gas
+
 _UNSTABLE = 1e-9
 _SETTLED = 1e-13  # change of ln φ
 _ACCEPTED = 1e-8  # the same, when round-off of the model stops the iteration earlier
-_PASSES = 600
+_PASSES = 300
+_COLDEST = 60.0  # K, lowest temperature of a search
+_COLD = 1.05  # a liquid rich in a gas such as nitrogen ends a little above the critical temperature of that gas
 
 
 @dataclass
@@ -52,12 +58,11 @@ class NotSettled(ValueError):
 
 
 class _Mixture:
-    def __init__(self, gas: Any, liquid: Any, zs: list[float], T: float, P: float, critical: list[float] | None = None) -> None:
+    def __init__(self, gas: Any, liquid: Any, zs: list[float], T: float, P: float) -> None:
         self.models = {True: gas, False: liquid}
         self.T, self.P = T, P
         self.present = np.array([z > 0 for z in zs])
         self.z = np.array(zs, dtype=float)[self.present]
-        self.critical = None if critical is None else np.array(critical, dtype=float)[self.present]
 
     def full(self, x: Any) -> list[float]:
         out = np.zeros(len(self.present))
@@ -72,11 +77,13 @@ class _Mixture:
         a, b = self.ln_phi(True, x), self.ln_phi(False, x)
         if np.abs(a - b).max() > 1e-9:
             return gas
-        volume = float(self.phase(gas, x).V())
-        if self.P * volume / (8.31446 * self.T) <= 0.4:
+        z = self.P * float(self.phase(gas, x).V()) / (8.31446 * self.T)
+        if z <= 0.4:
             return False
-        # Large molecules under pressure pass 0.4 as a liquid. That is denser than its components at their critical points.
-        return bool(self.critical is None or volume > 0.6 * float(np.dot(x, self.critical)))
+        # A cold liquid or one of large molecules at high pressure has a z like that of a gas, but it can hardly be compressed.
+        step = 1e-4
+        denser = self.models[gas].to(T=self.T, P=self.P * (1.0 + step), zs=self.full(x))
+        return -math.log(self.P * (1.0 + step) * float(denser.V()) / (8.31446 * self.T * z * (1.0 + step))) / step > 0.05
 
     def ln_phi(self, gas: bool, x: Any) -> Any:
         return np.array(self.phase(gas, x).lnphis(), dtype=float)[self.present]
@@ -174,6 +181,8 @@ def _amounts(z: Any, ln_phi: Any, start: Any, ceiling: Any) -> Any:
             if value(np.maximum(b + tried * step, 0.0)) <= now + 1e-15 * abs(now):
                 break
             tried *= 0.5
+        if tried < length and np.all(np.abs(step) <= 1e-5 * b):
+            tried = length  # so near the minimum the function itself is round-off, and the full step is the better guide
         b = np.maximum(b + tried * step, 0.0)
         if leaves is not None and tried == length:
             b[leaves], active[leaves], left = 0.0, False, leaves
@@ -184,13 +193,28 @@ def _amounts(z: Any, ln_phi: Any, start: Any, ceiling: Any) -> Any:
     return b
 
 
-def _settle(mix: _Mixture, kinds: list[bool], xs: list[Any], start: Any, ceiling: Any) -> tuple[list[bool], list[Any], Any, Any]:
+def _compositions(z: Any, ln_phi: Any, b: Any, ceiling: Any) -> tuple[Any, Any]:
+    """Mole fractions in the phases for their amounts, and what is left for the solids."""
+    scale = ln_phi.min(axis=0)
+    a = np.exp(scale - ln_phi)
+    x = _share(z, b @ a, np.exp(np.minimum(ceiling - scale, 700.0))) * a
+    solid = np.where(np.isfinite(ceiling), np.maximum(z - b @ x, 0.0), 0.0)
+    return x / x.sum(axis=1, keepdims=True), solid
+
+
+def _energy(x: Any, b: Any, ln_phi: Any, solid: Any, ceiling: Any) -> float:
+    """Gibbs energy of the phases and the solids over RT."""
     frozen = np.isfinite(ceiling)
+    return float(b @ np.sum(x * (np.log(np.maximum(x, 1e-300)) + ln_phi), axis=1)) + float(np.sum(solid[frozen] * ceiling[frozen]))
+
+
+def _settle(mix: _Mixture, kinds: list[bool], xs: list[Any], start: Any, ceiling: Any) -> tuple[list[bool], list[Any], Any, Any]:
     ln_phi = np.array([mix.ln_phi(g, x) for g, x in zip(kinds, xs)])
     b, before, last, since = start, None, None, 0
     kept: tuple[Any, ...] | None = None  # the state before a long step, and its Gibbs energy
     lowest = math.inf
-    for _ in range(_PASSES):
+    share = 1.0  # of each change that is made
+    for count in range(_PASSES):
         b = _amounts(mix.z, ln_phi, b, ceiling)
         if np.any(b <= 0):
             if kept is not None:
@@ -200,11 +224,7 @@ def _settle(mix: _Mixture, kinds: list[bool], xs: list[Any], start: Any, ceiling
             if not len(keep):
                 return [], [], b[keep], ln_phi[keep]
             kinds, ln_phi, b, before, last = [kinds[j] for j in keep], ln_phi[keep], b[keep], None, None
-        scale = ln_phi.min(axis=0)
-        a = np.exp(scale - ln_phi)
-        x = _share(mix.z, b @ a, np.exp(np.minimum(ceiling - scale, 700.0))) * a
-        solid = np.where(frozen, np.maximum(mix.z - b @ x, 0.0), 0.0)
-        x = x / x.sum(axis=1, keepdims=True)
+        x, solid = _compositions(mix.z, ln_phi, b, ceiling)
         for j in range(len(kinds)):  # two phases that have become one
             for k in range(j):
                 if kinds[j] == kinds[k] and np.abs(x[j] - x[k]).max() < 1e-7:
@@ -214,23 +234,55 @@ def _settle(mix: _Mixture, kinds: list[bool], xs: list[Any], start: Any, ceiling
         size = float(np.abs(change).max())
         if not math.isfinite(size):
             raise NotSettled("fugacities")
-        energy = float(b @ np.sum(x * (np.log(np.maximum(x, 1e-300)) + new), axis=1)) + float(np.sum(solid[frozen] * ceiling[frozen]))
+        energy = _energy(x, b, new, solid, ceiling)
         if kept is not None and energy > lowest + 1e-13 * abs(lowest):  # the long step led away
             (ln_phi, b), kept, since = kept, None, 0
             continue
         lowest, kept = energy, None
         if size < _SETTLED or before is not None and before <= size < 100 * _SETTLED:  # settled, or as far as round-off allows
             return kinds, list(x), b, new
-        ln_phi, since = new, since + 1
+        old = ln_phi
+        ln_phi, since = old + share * change, since + 1
+        # Back and forth between two states, or slow with such a part in it: shorter steps meet in the middle.
+        if share > 0.1 and last is not None and since > 5 and np.sum(change * last) < -0.9 * np.sum(last * last) or count == _PASSES // 2:
+            share, since = 0.5 * share, 0
         if last is not None and since > 2 and size < 0.1:
             # One slow direction left: the changes are then a geometric series, which can be summed.
             ratio = float(np.sum(change * last) / np.sum(last * last))
             if 0 < ratio < 0.999 and np.abs(change - ratio * last).max() < 0.1 * size:
                 kept = new, b
-                ln_phi, since = new + change * ratio / (1.0 - ratio), 0
+                ln_phi, since = old + share * change / (1.0 - ratio), 0
         before, last = size, change
     if size < _ACCEPTED:
         return kinds, list(x), b, new
+    x, b, new, solid = _newton(mix, kinds, ln_phi, b, ceiling)
+    if _energy(x, b, new, solid, ceiling) > energy + 1e-10 * abs(energy):
+        raise NotSettled("the phases do not settle")  # another solution of the equations, not the equilibrium
+    return kinds, list(x), b, new
+
+
+def _newton(mix: _Mixture, kinds: list[bool], ln_phi: Any, b: Any, ceiling: Any) -> tuple[Any, Any, Any, Any]:
+    """The last steps where two liquids are close to mixing: the iteration then has several slow directions at once."""
+    shape = ln_phi.shape
+
+    def once(flat: Any) -> tuple[Any, Any, Any, Any]:
+        ln_phi = flat.reshape(shape)
+        amounts = _amounts(mix.z, ln_phi, b, ceiling)
+        x, solid = _compositions(mix.z, ln_phi, amounts, ceiling)
+        return x, amounts, np.array([mix.ln_phi(g, row) for g, row in zip(kinds, x)]), solid
+
+    at = ln_phi.ravel()
+    for _ in range(12):
+        x, amounts, new, solid = once(at)
+        rest = new.ravel() - at
+        size = np.abs(rest).max()
+        if np.any(amounts <= 0) or not math.isfinite(size) or size > 1.0:
+            break
+        if size < _ACCEPTED:
+            return x, amounts, new, solid
+        b, step = amounts, 1e-5
+        slopes = [(once(at + step * unit)[2].ravel() - once(at - step * unit)[2].ravel()) / (2 * step) for unit in np.eye(len(at))]
+        at = at + np.linalg.lstsq(np.eye(len(at)) - np.array(slopes).T, rest, rcond=1e-12)[0]
     raise NotSettled("the phases do not settle")
 
 
@@ -267,27 +319,20 @@ def _phases(mix: _Mixture, liquids: int, ceiling: Any) -> tuple[list[bool], list
     return kinds, xs, b, d
 
 
-def critical_volumes(constants: Any) -> list[float]:
-    """m³/mol of every component, from its critical temperature and pressure (Z_c = 0.28)."""
-    return [0.28 * 8.31446 * float(t) / float(p) for t, p in zip(constants.Tcs, constants.Pcs)]
-
-
-def equilibrium(gas: Any, liquid: Any, zs: list[float], T: float, P: float, liquids: int = 2, critical: list[float] | None = None) -> list[Part]:
-    """Vapour first, then the liquids. `gas` and `liquid` are phases of `thermo` or objects like them.
-
-    `critical`: critical volumes, which tell a liquid of large molecules under pressure from a gas."""
-    mix = _Mixture(gas, liquid, zs, T, P, critical)
+def equilibrium(gas: Any, liquid: Any, zs: list[float], T: float, P: float, liquids: int = 2) -> list[Part]:
+    """Vapour first, then the liquids. `gas` and `liquid` are phases of `thermo` or objects like them."""
+    mix = _Mixture(gas, liquid, zs, T, P)
     kinds, xs, b, _ = _phases(mix, liquids, np.full(len(mix.z), math.inf))
     order = sorted(range(len(kinds)), key=lambda j: not kinds[j])
     return [Part(kinds[j], float(b[j] / b.sum()), mix.full(xs[j]), mix.phase(kinds[j], xs[j])) for j in order]
 
 
 def with_solids(gas: Any, liquid: Any, zs: list[float], T: float, P: float, solids: dict[int, float],
-                liquids: int = 2, critical: list[float] | None = None) -> tuple[list[Part], dict[int, float], dict[int, float]]:
+                liquids: int = 2) -> tuple[list[Part], dict[int, float], dict[int, float]]:
     """As `equilibrium`, with pure solids: `solids` gives ln (f_solid / P) of the components that can freeze.
 
     Back come the fluid phases, the moles of each solid per mole of mixture and ln (f / P) of every component."""
-    mix = _Mixture(gas, liquid, zs, T, P, critical)
+    mix = _Mixture(gas, liquid, zs, T, P)
     ceiling = np.array([solids.get(int(i), math.inf) for i in np.flatnonzero(mix.present)])
     kinds, xs, b, d = _phases(mix, liquids, ceiling)
     order = sorted(range(len(kinds)), key=lambda j: not kinds[j])
@@ -301,10 +346,11 @@ def with_solids(gas: Any, liquid: Any, zs: list[float], T: float, P: float, soli
     return parts, found, potentials
 
 
-def split_pairs(liquid: Any, tcs: list[float], skip: list[bool]) -> list[tuple[int, int]]:
+def split_pairs(liquid: Any, tcs: list[float], skip: list[bool], shares: tuple[float, ...] = ()) -> list[tuple[int, int]]:
     """Pairs of components that can form two liquids: the fugacity of a component then falls
     somewhere while its share rises. Pairs with a component above its critical temperature do not count,
-    nor do those of `skip` (dissolved gases, for which the liquid model holds at high dilution only)."""
+    nor do those of `skip` (dissolved gases, for which the liquid model holds at high dilution only).
+    The pairs are tried at three temperatures, or at `shares` of the lower critical temperature."""
     n, P = len(tcs), 1e7  # a pressure at which each has a liquid root
     grid = np.concatenate([[1e-6, 1e-5, 1e-4, 1e-3], np.linspace(0.01, 0.99, 50), [1 - 1e-3, 1 - 1e-4, 1 - 1e-5, 1 - 1e-6]])
 
@@ -317,8 +363,9 @@ def split_pairs(liquid: Any, tcs: list[float], skip: list[bool]) -> list[tuple[i
     pairs = []
     for i in range(n):
         for j in range(i):
-            for T in (280.0, 330.0, 380.0):
-                if skip[i] or skip[j] or T > 0.95 * min(tcs[i], tcs[j]):
+            lower = min(tcs[i], tcs[j])
+            for T in [share * lower for share in shares] or (280.0, 330.0, 380.0):
+                if skip[i] or skip[j] or T > 0.95 * lower:
                     continue
                 try:
                     dilute_i, pure_j = activity(i, j, 1e-6, T)
@@ -334,6 +381,19 @@ def split_pairs(liquid: Any, tcs: list[float], skip: list[bool]) -> list[tuple[i
     return pairs
 
 
+def closes(state: Any) -> bool:
+    """Whether the phases of a flash result add up to the mixture."""
+    return bool(np.abs(np.dot(state.betas, [p.zs for p in state.phases]) - np.array(state.zs)).max() <= 1e-7)
+
+
+def cold_pairs(liquid: Any, tcs: list[float], skip: list[bool]) -> dict[tuple[int, int], float]:
+    """Pairs whose lighter component is above its critical temperature at the temperatures of `split_pairs`, and the
+    temperature up to which two liquids are possible. Hydrogen and helium are liquids only below all that is calculated here."""
+    light = [_COLDEST / _COLD < T < 280.0 / 0.95 for T in tcs]
+    found = split_pairs(liquid, tcs, skip, (0.6, 0.85)) if any(light) else []
+    return {(i, j): _COLD * min(tcs[i], tcs[j]) for i, j in found if (light[i] or light[j]) and _COLD * min(tcs[i], tcs[j]) > _COLDEST}
+
+
 class SplitFlash(FlashVL):
     """`usual` is the flasher for streams that hold no pair of `pairs`, and with one liquid only."""
 
@@ -341,6 +401,7 @@ class SplitFlash(FlashVL):
     usual: Any
     skip: list[bool]
     _pairs: list[tuple[int, int]] | None = None
+    _cold: dict[tuple[int, int], float] | None = None
 
     @property
     def pairs(self) -> list[tuple[int, int]]:
@@ -348,19 +409,34 @@ class SplitFlash(FlashVL):
             self._pairs = split_pairs(self.liquid, self.constants.Tcs, self.skip)
         return self._pairs
 
-    def concerns(self, zs: Any) -> bool:
-        return any(zs[i] > 0 and zs[j] > 0 for i, j in self.pairs)
+    def concerns(self, zs: Any, T: float = math.inf) -> bool:
+        return any(zs[i] > 0 and zs[j] > 0 for i, j in self.pairs) or T < self.cold_below(zs)
+
+    def cold_below(self, zs: Any) -> float:
+        """Temperature below which a light gas in the mixture can form a second liquid; 0 if none does."""
+        if self._cold is None:
+            self._cold = cold_pairs(self.liquid, self.constants.Tcs, self.skip)
+        return max((limit for (i, j), limit in self._cold.items() if zs[i] > 0 and zs[j] > 0), default=0.0)
 
     def flash(self, zs: Any = None, **spec: Any) -> Any:
         given = {k: float(v) for k, v in spec.items() if v is not None}
         names = set(given)
         if zs is None or names not in ({"T", "P"}, {"P", "VF"}, {"P", "H"}, {"P", "S"}):
             return self.usual.flash(zs=zs, **spec)
-        if not self.concerns(zs):
-            return self.usual.flash(zs=zs, **spec)
+        if not self.concerns(zs, given.get("T", math.inf)):
+            limit = 0.0 if "T" in names else self.cold_below(zs)
+            try:
+                found = self.usual.flash(zs=zs, **spec)
+                if not limit or found.T >= limit and closes(found) or self._holds(found):
+                    return found
+                self._near = min(max(found.T, 1.2 * _COLDEST), limit)
+            except Exception:
+                if not limit:
+                    raise
+                self._near = limit
         if names == {"T", "P"}:
             return self._at(zs, given["T"], given["P"])
-        if "VF" in names:
+        if "VF" in names and self.concerns(zs):
             try:
                 found = self.usual.flash(zs=zs, **spec)
                 if self._holds(found):
@@ -372,7 +448,7 @@ class SplitFlash(FlashVL):
 
     def _holds(self, found: Any) -> bool:
         """Whether an answer with one liquid is the equilibrium: its phases add up to the mixture and none is missing."""
-        if np.abs(np.dot(found.betas, [p.zs for p in found.phases]) - np.array(found.zs)).max() > 1e-7:
+        if not closes(found):
             return False  # `thermo` 0.6.1 can return the bubble point of water alone for water with a hydrocarbon
         known = [(found.gas is not None and k == 0, p) for k, p in enumerate(found.phases)]
         mix = _Mixture(self.gas, self.liquid, found.zs, found.T, found.P)
@@ -383,9 +459,9 @@ class SplitFlash(FlashVL):
 
     def _at(self, zs: Any, T: float, P: float) -> Any:
         try:
-            parts = equilibrium(self.gas, self.liquid, zs, T, P, critical=critical_volumes(self.constants))
+            parts = equilibrium(self.gas, self.liquid, zs, T, P)
         except (NotSettled, ArithmeticError):
-            return self.usual.flash(zs=zs, T=T, P=P)
+            return as_gas(self.usual.flash(zs=zs, T=T, P=P))
         return self._state(zs, T, P, [p.phase for p in parts], [p.amount for p in parts])
 
     def _state(self, zs: Any, T: float, P: float, phases: list[Any], amounts: list[float]) -> Any:
@@ -395,7 +471,7 @@ class SplitFlash(FlashVL):
             flash_convergence={"iterations": 0, "err": 0.0}, constants=self.constants, correlations=self.correlations, settings=self.settings, flasher=self)
         if len(liquids) > 1:
             state.liquid0 = state.liquid_bulk  # both together, for all that asks for "the liquid"
-        return state
+        return as_gas(state)
 
     def _search(self, zs: Any, P: float, name: str, value: float) -> Any:
         share = name == "VF"
@@ -413,10 +489,10 @@ class SplitFlash(FlashVL):
         low = high = self._at(zs, self._near, P)
         factor = 1.02
         while size(low) > goal:
-            high, low = low, self._at(zs, low.T / factor, P)
-            factor = min(factor**2, 1.5)
-            if low.T < 60.0:
+            if low.T <= _COLDEST:
                 raise ValueError(f"P–{name} flash: no temperature found")
+            high, low = low, self._at(zs, max(low.T / factor, _COLDEST), P)
+            factor = min(factor**2, 1.5)
         while size(high) < goal:
             low, high = high, self._at(zs, high.T * factor, P)
             factor = min(factor**2, 1.5)
@@ -467,4 +543,4 @@ class SplitFlash(FlashVL):
         return self._state(zs, T, P, [(self.gas if g else self.liquid).to(T=T, P=P, zs=xs) for g, _, xs in parts], [amount for _, amount, _ in parts])
 
 
-__all__ = ["NotSettled", "Part", "SplitFlash", "critical_volumes", "equilibrium", "split_pairs", "with_solids"]
+__all__ = ["NotSettled", "Part", "SplitFlash", "closes", "cold_pairs", "equilibrium", "split_pairs", "with_solids"]

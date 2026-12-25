@@ -20,7 +20,10 @@ class _Brine(_System):
         self.th, self.own, self.live = Salts(self.fs), {}, True
 
     def properties(self, state: Any) -> dict[str, Any]:
-        return self.th.properties(state)
+        try:
+            return self.th.properties(state)
+        except (ValueError, ArithmeticError) as exc:  # a step of the solver can leave what the model of the ions covers
+            raise _Failed(_failure(None, exc)) from exc
 
     def unit(self, uid: str, states: dict[str, Any], fs: Any) -> tuple[dict[str, Any], dict[str, Any]]:
         self.evaluations += 1
@@ -33,7 +36,7 @@ class _Brine(_System):
 
     def _open_solids(self, states: dict[str, Any]) -> None:
         """Every salt can settle in every stream, also where the first passes found no crystals."""
-        none = {self.th.ids[k]: {"mass_flow": 0.0} for k, *_ in self.th.salts}
+        none = {self.th.ids[k]: {"mass_flow": 0.0} for k in self.th.crystalline}
         super()._open_solids({sid: _laden(state, none) for sid, state in states.items()})
 
     def _solid_scale(self, states: dict[str, Any]) -> list[float]:

@@ -483,6 +483,9 @@
         "molar_entropy": { "$ref": "#/$defs/quantity" },
         "molar_heat_capacity": { "$ref": "#/$defs/quantity" },
         "viscosity": { "$ref": "#/$defs/quantity" },
+        "ph": { "$ref": "#/$defs/quantity", "description": "pH of the liquid of a salt solution (T359)." },
+        "ionic_strength": { "$ref": "#/$defs/quantity" },
+        "species": { "type": "object", "description": "Molality of the ions and molecules in the liquid of a salt solution (T359).", "additionalProperties": { "$ref": "#/$defs/quantity" } },
         "solids": { "$ref": "#/$defs/solids" },
         "mole_fractions": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
         "mass_fractions": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } }

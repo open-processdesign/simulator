@@ -152,7 +152,7 @@ Katılar bir tane boyutu tablosu taşır; ünite her boyut sınıfını ayrı i�
 - **Kristalizatör** (`solution_crystallizer`): ana çözelti, girdiğiniz çözünürlük tablosuna göre doygundur; hidratlar çözücü de alır. Karışan kapta boyutlar: $x = L/(G\tau)$ boyutundan ince olan pay $1-e^{-x}\left(1+x+\frac{x^2}{2}+\frac{x^3}{6}\right)$.
 - **Döner kurutucu** (`rotary_dryer`): aktarım birimleri $\ln\frac{T_{in}-T_s}{T_{out}-T_s}$, $U a = 237\,G^{0.67}/d$.
 - **Tünel kurutucu** (`tunnel_dryer`), **Kesikli kurutucu** (`batch_dryer`): kritik neme kadar sabit hız $h(T_g-T_s)/\lambda$, sonra denge nemine doğrusal azalma.
-- `evaporator`, `crystallizer`: `PITZER` ile tuz çözeltisi dengesi; tek sıcaklık ve verilen buharlaşan su; NaCl ve KCl kristalleri. Yalnız motorda vardır.
+- `evaporator`, `crystallizer`: `PITZER` ile tuz çözeltisi dengesi; tek sıcaklık ve verilen buharlaşan su; tuzların ve hidratlarının kristalleri, pH, ısı. Aynı yöntemde bir karıştırıcı, beslemelerinin entalpisinde nötrleştirir ve çökeltir.
 
 **Sınırlar.** Kuruma eğrileri sizin malzemenizin deneyinden gelir. İnce tane çözünmesi ve boyuta bağlı büyüme yoktur.
 

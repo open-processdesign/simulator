@@ -25,7 +25,7 @@ from typing import Any
 
 from scipy.optimize import brentq
 
-from ..adapters.phase_split import NotSettled, Part, critical_volumes, with_solids
+from ..adapters.phase_split import NotSettled, Part, with_solids
 from .core import Problem, answer, choice, known, note, number, q, warning
 from .solved import mole_fractions, thermo_of
 
@@ -111,7 +111,7 @@ def _equilibrium(fluid: Fluid, n: list[float], solids: list[int], T: float, P: f
     total, flasher = sum(n), fluid.th.flasher
     limits = {i: math.log(fluid.solid(i, T, P)[0] / P) for i in solids if n[i] > 0 and T < fluid.melts_at(i)}
     try:
-        return with_solids(flasher.gas, flasher.liquids[0], [x / total for x in n], T, P, limits, critical=critical_volumes(fluid.th.constants))
+        return with_solids(flasher.gas, flasher.liquids[0], [x / total for x in n], T, P, limits)
     except (NotSettled, ArithmeticError, ValueError) as exc:
         raise Problem("diagram_no_equilibrium") from exc
 

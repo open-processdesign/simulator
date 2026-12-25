@@ -869,15 +869,15 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T605 | Parity verification/coverage: Audit separate equilibrium and enthalpy model selection; validate consistent reference states. | T343 | VAL-TH-0713–VAL-TH-0724 (12) | done (Claude Duet): 10 of 12 cases linked |
 | T606 | Parity verification/coverage: Audit local unit-level thermodynamic model overrides and stream reflashing. | T344 | VAL-TH-0725–VAL-TH-0736 (12) | done (Claude Duet): 9 of 12 cases linked |
 | T607 | Parity verification/coverage: Audit multiple BIP sets and selection per model/unit. | T345 | VAL-TH-0737–VAL-TH-0748 (12) | done (Claude Duet): 7 of 12 cases linked |
-| T608 | Parity verification/coverage: Extend measured/regressed Peng-Robinson BIPs with source, temperature and applicable range. | T360 | VAL-TH-0749–VAL-TH-0760 (12) | todo (after/with source calculation; audit first) |
-| T609 | Parity verification/coverage: Extend measured/regressed SRK BIPs with source, temperature and applicable range. | T361 | VAL-TH-0761–VAL-TH-0772 (12) | todo (after/with source calculation; audit first) |
-| T610 | Parity verification/coverage: Expand NRTL interaction parameter pairs and distinguish estimated values. | T362 | VAL-TH-0773–VAL-TH-0784 (12) | todo (after/with source calculation; audit first) |
-| T611 | Parity verification/coverage: Expand Wilson parameter pairs and applicable temperature ranges. | T363 | VAL-TH-0785–VAL-TH-0796 (12) | todo (after/with source calculation; audit first) |
-| T612 | Parity verification/coverage: Expand UNIQUAC parameter pairs and ensure consistent r/q conventions. | T364 | VAL-TH-0797–VAL-TH-0808 (12) | todo (after/with source calculation; audit first) |
-| T613 | Parity verification/coverage: Expand original and Dortmund UNIFAC groups and interactions with documented provenance. | T365 | VAL-TH-0809–VAL-TH-0820 (12) | todo (after/with source calculation; audit first) |
-| T614 | Parity verification/coverage: Expand temperature-dependent interaction parameters and document equation conventions. | T366 | VAL-TH-0821–VAL-TH-0832 (12) | todo (after/with source calculation; audit first) |
-| T615 | Parity verification/coverage: Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T367 | VAL-TH-0833–VAL-TH-0844 (12) | todo (after/with source calculation; audit first) |
-| T616 | Parity verification/coverage: Extend experimental Henry constants for nonaqueous solvents and temperature ranges. | T368 | VAL-TH-0845–VAL-TH-0856 (12) | todo (after/with source calculation; audit first) |
+| T608 | Parity verification/coverage: Extend measured/regressed Peng-Robinson BIPs with source, temperature and applicable range. | T360 | VAL-TH-0749–VAL-TH-0760 (12) | done (Claude): 12 of 12 cases linked |
+| T609 | Parity verification/coverage: Extend measured/regressed SRK BIPs with source, temperature and applicable range. | T361 | VAL-TH-0761–VAL-TH-0772 (12) | done (Claude): 10 of 12 cases linked |
+| T610 | Parity verification/coverage: Expand NRTL interaction parameter pairs and distinguish estimated values. | T362 | VAL-TH-0773–VAL-TH-0784 (12) | done (Claude): 12 of 12 cases linked |
+| T611 | Parity verification/coverage: Expand Wilson parameter pairs and applicable temperature ranges. | T363 | VAL-TH-0785–VAL-TH-0796 (12) | done (Claude): 12 of 12 cases linked |
+| T612 | Parity verification/coverage: Expand UNIQUAC parameter pairs and ensure consistent r/q conventions. | T364 | VAL-TH-0797–VAL-TH-0808 (12) | done (Claude): 12 of 12 cases linked |
+| T613 | Parity verification/coverage: Expand original and Dortmund UNIFAC groups and interactions with documented provenance. | T365 | VAL-TH-0809–VAL-TH-0820 (12) | done (Claude): 12 of 12 cases linked |
+| T614 | Parity verification/coverage: Expand temperature-dependent interaction parameters and document equation conventions. | T366 | VAL-TH-0821–VAL-TH-0832 (12) | done (Claude): 11 of 12 cases linked |
+| T615 | Parity verification/coverage: Expand validated PC-SAFT/CPA cross-interaction parameters, accounting for association limitations. | T367 | VAL-TH-0833–VAL-TH-0844 (12) | done (Claude): 12 of 12 cases linked |
+| T616 | Parity verification/coverage: Extend experimental Henry constants for nonaqueous solvents and temperature ranges. | T368 | VAL-TH-0845–VAL-TH-0856 (12) | done (Claude): 12 of 12 cases linked |
 | T617 | Parity verification/coverage: Expand sourced standard formation enthalpy records. | T369 | VAL-TH-0857–VAL-TH-0868 (12) | done (Claude Duet): 12 of 12 cases linked |
 | T618 | Parity verification/coverage: Expand sourced Gibbs formation energy records. | T370 | VAL-TH-0869–VAL-TH-0880 (12) | done (Claude Duet): 11 of 12 cases linked |
 | T619 | Parity verification/coverage: Audit and extend pure-component property regression including residuals and uncertainty. | T371 | VAL-TH-0881–VAL-TH-0892 (12) | done (Claude Duet): 9 of 12 cases linked |
@@ -939,7 +939,7 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T670 | Parity verification/coverage: Integrate adsorption column with flowsheet stream states. | T453 | VAL-PH-0441–VAL-PH-0450 (10) | done (`test_adsorption.py`; sources and limits in `docs/VALIDATION.md`) |
 | T671 | Parity verification/coverage: Audit competitive multicomponent adsorption and extend where unsupported. | T454 | VAL-PH-0451–VAL-PH-0460 (10) | done (`test_adsorption.py`; sources and limits in `docs/VALIDATION.md`) |
 | T672 | Parity verification/coverage: Model adsorbent regeneration and cyclic recovery with energy balances. | T455 | VAL-PH-0461–VAL-PH-0470 (10) | done (`test_adsorption.py`; sources and limits in `docs/VALIDATION.md`) |
-| T673 | Parity verification/coverage: Benchmark multicomponent VLE against independent experimental data. | T522 | VAL-PH-0471–VAL-PH-0480 (10) | todo (after/with source calculation; audit first) |
+| T673 | Parity verification/coverage: Benchmark multicomponent VLE against independent experimental data. | T522 | VAL-PH-0471–VAL-PH-0480 (10) | done (Claude): 9 of 10 cases linked |
 | T674 | Parity verification/coverage: Benchmark multicomponent VLLE against independent experimental data. | T523 | VAL-PH-0481–VAL-PH-0490 (10) | done (Claude Duet): 7 of 10 cases linked |
 | T675 | Parity verification/coverage: Benchmark electrolyte speciation across documented conditions beyond initial cases. | T524 | VAL-PH-0491–VAL-PH-0500 (10) | done (Claude Duet): 7 of 10 cases linked |
 

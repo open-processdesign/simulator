@@ -13,8 +13,8 @@
   "data": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2005.12.003.html"
  },
  "note": {
-  "en": "The binary parameters come from binary measurements only; these ternary points took no part. Eight points, evenly spaced through the table of the article.",
-  "tr": "İkili parametreler yalnızca ikili ölçümlerden gelir; bu üçlü noktalar kullanılmadı. Makalenin tablosundan eşit aralıklarla alınmış sekiz nokta."
+  "en": "The binary parameters come from binary data only: measurements of the archive, ChemSep, and for the two pairs without either, PC-SAFT with its published k_ij (fitted to measurements of the pair). These ternary points took no part. Eight points, evenly spaced through the table of the article. The vapour compositions are the test; the boiling temperatures of the article contradict its own pure components.",
+  "tr": "İkili parametreler yalnızca ikili verilerden gelir: arşivdeki ölçümler, ChemSep ve ikisinin de olmadığı çiftlerde yayımlanmış k_ij değeriyle (çiftin ölçümlerine uydurulmuş) PC-SAFT. Bu üçlü noktalar kullanılmadı. Makalenin tablosundan eşit aralıklarla alınmış sekiz nokta. Asıl sınama buhar bileşimleridir; makalenin kaynama sıcaklıkları kendi saf bileşenleriyle çelişir."
  },
  "kind": "bubble",
  "components": [
@@ -60,96 +60,56 @@
    "model": "NRTL",
    "quantity": "temperature",
    "note": {
-    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
-    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
-   }
-  },
-  {
-   "model": "NRTL",
-   "quantity": "y",
-   "note": {
-    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
-    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+    "en": "The temperatures of the article do not belong to 101.3 kPa. Benzene with 3.2 % cyclohexane and no chlorobenzene is given at 354.88 K, 1.6 K above pure benzene in the same article (353.25 K), although this pair has an azeotrope that boils lower, at 350.66 K. PC-SAFT puts all 95 mixtures at one of three pressures, 103.5, 107.5 and 114.8 kPa, each within 0.5 %, with vapour compositions within 0.013. The measured boiling points are therefore 0.7 to 5 K too high.",
+    "tr": "Makaledeki sıcaklıklar 101,3 kPa'ya ait değil. Klorobenzensiz, %3,2 sikloheksanlı benzen 354,88 K'de veriliyor; aynı makaledeki saf benzenden (353,25 K) 1,6 K yüksek, oysa bu çiftin daha düşükte, 350,66 K'de kaynayan bir azeotropu var. PC-SAFT 95 karışımın hepsini üç basınçtan birine yerleştiriyor: 103,5, 107,5 ve 114,8 kPa; her biri %0,5 içinde, buhar bileşimleri 0,013 içinde. Yani ölçülen kaynama noktaları 0,7–5 K fazla yüksek."
    }
   },
   {
    "model": "WILSON",
    "quantity": "temperature",
    "note": {
-    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
-    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
-   }
-  },
-  {
-   "model": "WILSON",
-   "quantity": "y",
-   "note": {
-    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
-    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+    "en": "The temperatures of the article do not belong to 101.3 kPa. Benzene with 3.2 % cyclohexane and no chlorobenzene is given at 354.88 K, 1.6 K above pure benzene in the same article (353.25 K), although this pair has an azeotrope that boils lower, at 350.66 K. PC-SAFT puts all 95 mixtures at one of three pressures, 103.5, 107.5 and 114.8 kPa, each within 0.5 %, with vapour compositions within 0.013. The measured boiling points are therefore 0.7 to 5 K too high.",
+    "tr": "Makaledeki sıcaklıklar 101,3 kPa'ya ait değil. Klorobenzensiz, %3,2 sikloheksanlı benzen 354,88 K'de veriliyor; aynı makaledeki saf benzenden (353,25 K) 1,6 K yüksek, oysa bu çiftin daha düşükte, 350,66 K'de kaynayan bir azeotropu var. PC-SAFT 95 karışımın hepsini üç basınçtan birine yerleştiriyor: 103,5, 107,5 ve 114,8 kPa; her biri %0,5 içinde, buhar bileşimleri 0,013 içinde. Yani ölçülen kaynama noktaları 0,7–5 K fazla yüksek."
    }
   },
   {
    "model": "UNIQUAC",
    "quantity": "temperature",
    "note": {
-    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
-    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
-   }
-  },
-  {
-   "model": "UNIQUAC",
-   "quantity": "y",
-   "note": {
-    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
-    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+    "en": "The temperatures of the article do not belong to 101.3 kPa. Benzene with 3.2 % cyclohexane and no chlorobenzene is given at 354.88 K, 1.6 K above pure benzene in the same article (353.25 K), although this pair has an azeotrope that boils lower, at 350.66 K. PC-SAFT puts all 95 mixtures at one of three pressures, 103.5, 107.5 and 114.8 kPa, each within 0.5 %, with vapour compositions within 0.013. The measured boiling points are therefore 0.7 to 5 K too high.",
+    "tr": "Makaledeki sıcaklıklar 101,3 kPa'ya ait değil. Klorobenzensiz, %3,2 sikloheksanlı benzen 354,88 K'de veriliyor; aynı makaledeki saf benzenden (353,25 K) 1,6 K yüksek, oysa bu çiftin daha düşükte, 350,66 K'de kaynayan bir azeotropu var. PC-SAFT 95 karışımın hepsini üç basınçtan birine yerleştiriyor: 103,5, 107,5 ve 114,8 kPa; her biri %0,5 içinde, buhar bileşimleri 0,013 içinde. Yani ölçülen kaynama noktaları 0,7–5 K fazla yüksek."
    }
   },
   {
    "model": "UNIFAC_DORTMUND",
    "quantity": "temperature",
    "note": {
-    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
-    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
+    "en": "The temperatures of the article do not belong to 101.3 kPa. Benzene with 3.2 % cyclohexane and no chlorobenzene is given at 354.88 K, 1.6 K above pure benzene in the same article (353.25 K), although this pair has an azeotrope that boils lower, at 350.66 K. PC-SAFT puts all 95 mixtures at one of three pressures, 103.5, 107.5 and 114.8 kPa, each within 0.5 %, with vapour compositions within 0.013. The measured boiling points are therefore 0.7 to 5 K too high.",
+    "tr": "Makaledeki sıcaklıklar 101,3 kPa'ya ait değil. Klorobenzensiz, %3,2 sikloheksanlı benzen 354,88 K'de veriliyor; aynı makaledeki saf benzenden (353,25 K) 1,6 K yüksek, oysa bu çiftin daha düşükte, 350,66 K'de kaynayan bir azeotropu var. PC-SAFT 95 karışımın hepsini üç basınçtan birine yerleştiriyor: 103,5, 107,5 ve 114,8 kPa; her biri %0,5 içinde, buhar bileşimleri 0,013 içinde. Yani ölçülen kaynama noktaları 0,7–5 K fazla yüksek."
+   }
+  },
+  {
+   "model": "PR",
+   "quantity": "temperature",
+   "note": {
+    "en": "The temperatures of the article do not belong to 101.3 kPa. Benzene with 3.2 % cyclohexane and no chlorobenzene is given at 354.88 K, 1.6 K above pure benzene in the same article (353.25 K), although this pair has an azeotrope that boils lower, at 350.66 K. PC-SAFT puts all 95 mixtures at one of three pressures, 103.5, 107.5 and 114.8 kPa, each within 0.5 %, with vapour compositions within 0.013. The measured boiling points are therefore 0.7 to 5 K too high.",
+    "tr": "Makaledeki sıcaklıklar 101,3 kPa'ya ait değil. Klorobenzensiz, %3,2 sikloheksanlı benzen 354,88 K'de veriliyor; aynı makaledeki saf benzenden (353,25 K) 1,6 K yüksek, oysa bu çiftin daha düşükte, 350,66 K'de kaynayan bir azeotropu var. PC-SAFT 95 karışımın hepsini üç basınçtan birine yerleştiriyor: 103,5, 107,5 ve 114,8 kPa; her biri %0,5 içinde, buhar bileşimleri 0,013 içinde. Yani ölçülen kaynama noktaları 0,7–5 K fazla yüksek."
+   }
+  },
+  {
+   "model": "SRK",
+   "quantity": "temperature",
+   "note": {
+    "en": "The temperatures of the article do not belong to 101.3 kPa. Benzene with 3.2 % cyclohexane and no chlorobenzene is given at 354.88 K, 1.6 K above pure benzene in the same article (353.25 K), although this pair has an azeotrope that boils lower, at 350.66 K. PC-SAFT puts all 95 mixtures at one of three pressures, 103.5, 107.5 and 114.8 kPa, each within 0.5 %, with vapour compositions within 0.013. The measured boiling points are therefore 0.7 to 5 K too high.",
+    "tr": "Makaledeki sıcaklıklar 101,3 kPa'ya ait değil. Klorobenzensiz, %3,2 sikloheksanlı benzen 354,88 K'de veriliyor; aynı makaledeki saf benzenden (353,25 K) 1,6 K yüksek, oysa bu çiftin daha düşükte, 350,66 K'de kaynayan bir azeotropu var. PC-SAFT 95 karışımın hepsini üç basınçtan birine yerleştiriyor: 103,5, 107,5 ve 114,8 kPa; her biri %0,5 içinde, buhar bileşimleri 0,013 içinde. Yani ölçülen kaynama noktaları 0,7–5 K fazla yüksek."
    }
   },
   {
    "model": "UNIFAC_DORTMUND",
    "quantity": "y",
    "note": {
-    "en": "The archive has no vapour–liquid measurements of cyclohexane with chlorobenzene, so the pair is an estimate by Dortmund UNIFAC. It gives cyclohexane an activity coefficient of 1.8 at infinite dilution at 395 K; the points measured here imply about 1.2. The boiling points come out up to 8 K too low.",
-    "tr": "Arşivde sikloheksan–klorobenzen için buhar–sıvı ölçümü yok; bu çift Dortmund UNIFAC ile tahmindir. 395 K'de sikloheksana sonsuz seyreltide 1,8 aktiflik katsayısı veriyor; buradaki ölçümler yaklaşık 1,2 gösteriyor. Kaynama noktaları 8 K'e kadar düşük çıkıyor."
-   }
-  },
-  {
-   "model": "PR",
-   "quantity": "y",
-   "note": {
-    "en": "Neither ChemSep nor the archive has k_ij of chlorobenzene with benzene or cyclohexane; both are zero. The boiling points come out up to 3 K too low.",
-    "tr": "Klorobenzenin benzen ve sikloheksanla k_ij değeri ne ChemSep'te ne arşivde var; ikisi de sıfır. Kaynama noktaları 3 K'e kadar düşük çıkıyor."
-   }
-  },
-  {
-   "model": "PR",
-   "quantity": "temperature",
-   "note": {
-    "en": "Neither ChemSep nor the archive has k_ij of chlorobenzene with benzene or cyclohexane; both are zero. The boiling points come out up to 3 K too low.",
-    "tr": "Klorobenzenin benzen ve sikloheksanla k_ij değeri ne ChemSep'te ne arşivde var; ikisi de sıfır. Kaynama noktaları 3 K'e kadar düşük çıkıyor."
-   }
-  },
-  {
-   "model": "SRK",
-   "quantity": "y",
-   "note": {
-    "en": "Neither ChemSep nor the archive has k_ij of chlorobenzene with benzene or cyclohexane; both are zero. The boiling points come out up to 3 K too low.",
-    "tr": "Klorobenzenin benzen ve sikloheksanla k_ij değeri ne ChemSep'te ne arşivde var; ikisi de sıfır. Kaynama noktaları 3 K'e kadar düşük çıkıyor."
-   }
-  },
-  {
-   "model": "SRK",
-   "quantity": "temperature",
-   "note": {
-    "en": "Neither ChemSep nor the archive has k_ij of chlorobenzene with benzene or cyclohexane; both are zero. The boiling points come out up to 3 K too low.",
-    "tr": "Klorobenzenin benzen ve sikloheksanla k_ij değeri ne ChemSep'te ne arşivde var; ikisi de sıfır. Kaynama noktaları 3 K'e kadar düşük çıkıyor."
+    "en": "Dortmund UNIFAC gives cyclohexane in much chlorobenzene an activity coefficient of 1.75 at infinite dilution; PC-SAFT, fitted to measurements of the pair, gives 1.39 and the vapour compositions of the article.",
+    "tr": "Dortmund UNIFAC, bol klorobenzen içindeki sikloheksana sonsuz seyreltide 1,75 aktiflik katsayısı veriyor; çiftin ölçümlerine uydurulmuş PC-SAFT 1,39 veriyor ve makaledeki buhar bileşimlerini tutturuyor."
    }
   }
  ],

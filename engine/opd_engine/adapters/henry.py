@@ -3,11 +3,12 @@
 H_ij is the ratio of the partial pressure of solute i to its mole fraction in solvent j at infinite
 dilution. In water, in this order:
 
-1. ChemSep's correlations (shipped with `thermo`), because they cover the widest temperature range.
+1. The equations of IAPWS for 14 gases (`data/henry_iapws.py`, T1346): evaluated from the freezing point to above 200 °C.
+2. ChemSep's correlations (shipped with `thermo`), because they cover the widest temperature range.
    Some are wrong by orders of magnitude (N2, H2, Ne, isoprene), so an entry counts only if it
-   agrees with 2. at 298.15 K.
-2. Sander's compilation of 2023 (`data/henry_water.py`). It rests on data for most substances; its
-   predictions (QSPR) are marked as estimates.
+   agrees with 3. at 298.15 K.
+3. Sander's compilation of 2023 (`data/henry_water.py`). It rests on data for most substances; its
+   predictions (QSPR) are marked as estimates. It has one slope at 25 °C and no curvature.
 
 In other solvents the constants measured in the NIST ThermoML archive and, for a few pairs, evaluated by IUPAC come first
 (`data/henry_solvents.py`, T368, T616; they also replace predictions in water). Else the constant is an estimate: H = φ_i^∞ P of the
@@ -25,6 +26,7 @@ from thermo import PR, PRMIX
 from thermo.interaction_parameters import IPDB
 
 from ..data import henry_solvents
+from ..data.henry_iapws import IAPWS
 from ..data.henry_water import HENRY
 from .cubic_kij import kij
 
@@ -49,6 +51,8 @@ def _ln(coefficients: tuple[float, float, float, float], T: float) -> float:
 
 
 def _in_water(cas: str) -> Henry | None:
+    if cas in IAPWS:
+        return Henry(IAPWS[cas], "database", "IAPWS G7-04")
     sander = None
     if cas in HENRY:
         solubility, slope, kind = HENRY[cas]

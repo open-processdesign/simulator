@@ -3,7 +3,8 @@
 The activity coefficients of the pair come from the first of these that knows it:
 
 1. ChemSep's table of another of the three models, which was fitted to measurements;
-2. modified UNIFAC (Dortmund), then original UNIFAC, then the same two with the completed
+2. PC-SAFT with the k_ij that Rehner et al. fitted to measurements of the pair, without water (`pcsaft_pairs`, D811);
+3. modified UNIFAC (Dortmund), then original UNIFAC, then the same two with the completed
    interactions of UNIFAC 2.0 (see `group_models`).
 
 The model is fitted to ln γ of both components over the whole composition range at one
@@ -18,20 +19,20 @@ from functools import lru_cache
 from typing import Any, Callable, NamedTuple
 
 import numpy as np
-from chemicals import Tb
 from scipy.optimize import least_squares
 from thermo.interaction_parameters import IPDB
 
+from . import pcsaft_pairs
 from .group_models import binary_model
 
-_X = np.array([0.02, 0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9, 0.98])
+_X = pcsaft_pairs.X
 _ALPHAS = (0.3, 0.2)
 _LIMIT = 5000.0  # K, the bound of the regression too
 _STARTS = ((0.0, 0.0), (400.0, 400.0), (800.0, -100.0), (-100.0, 800.0))
 # Largest rms error of the fit in ln γ. Wilson cannot follow a mixture that splits into two liquids.
 _WORST_FIT = 0.5
 _WORST_WILSON = 0.15
-# A table that differs more than this from UNIFAC (rms of ln γ) is taken as wrong, e.g. UNIQUAC for
+# A table that differs more than this from PC-SAFT or UNIFAC (rms of ln γ) is taken as wrong, e.g. UNIQUAC for
 # acetaldehyde and water; 9 of 10 pairs of the NRTL table differ by less than 0.4.
 _LARGEST_DIFFERENCE = 1.0
 
@@ -98,15 +99,23 @@ def _measured(model: str, cas: tuple[str, str], size: Any, T: float) -> tuple[An
 def _target(model: str, cas: tuple[str, str], size: Any, T: float) -> tuple[Any, str] | None:
     """ln γ of i, then of j, at the compositions _X, and where they come from."""
     measured = _measured(model, cas, size, T)
+    predicted = _predicted(cas, T)
+    if predicted and (measured is None or math.sqrt(np.mean((measured[0] - predicted[0]) ** 2)) > _LARGEST_DIFFERENCE):
+        return predicted
+    return measured
+
+
+def _predicted(cas: tuple[str, str], T: float) -> tuple[Any, str] | None:
+    """The same from PC-SAFT, else from groups."""
+    if (liquid := pcsaft_pairs.ln_gammas(*cas, T)) is not None:
+        return np.array(liquid), pcsaft_pairs.REFERENCE
     found = [(m, name) for dortmund, name in ((True, "Dortmund UNIFAC"), (False, "UNIFAC"))
              if (m := binary_model(*cas, dortmund, T)) is not None]
-    if found:
-        (groups, completed), name = min(found, key=lambda f: f[0][1])  # published interactions first
-        gammas = [groups.to_T_xs(T, [float(x), float(1 - x)]).gammas() for x in _X]
-        predicted = np.log(np.array(gammas).T.reshape(-1))
-        if measured is None or math.sqrt(np.mean((measured[0] - predicted) ** 2)) > _LARGEST_DIFFERENCE:
-            return predicted, name.replace("UNIFAC", "UNIFAC 2.0") if completed else name
-    return measured
+    if not found:
+        return None
+    (groups, completed), name = min(found, key=lambda f: f[0][1])  # published interactions first
+    gammas = [groups.to_T_xs(T, [float(x), float(1 - x)]).gammas() for x in _X]
+    return np.log(np.array(gammas).T.reshape(-1)), name.replace("UNIFAC", "UNIFAC 2.0") if completed else name
 
 
 @lru_cache(maxsize=4096)
@@ -115,10 +124,9 @@ def estimate(model: str, cas_i: str, cas_j: str, size: tuple[tuple[float, float]
     """Parameters of `model` ("NRTL", "Wilson", "UNIQUAC") for a pair, or None.
 
     `size` holds r and q of both components, `volumes` their liquid molar volumes (Wilson)."""
-    boiling = [Tb(c) for c in (cas_i, cas_j)]
-    if any(t is None for t in boiling) or (model == "UNIQUAC" and size is None):
+    T = pcsaft_pairs.temperature(cas_i, cas_j)
+    if T is None or (model == "UNIQUAC" and size is None):
         return None
-    T = min(max(sum(boiling) / 2, 298.15), 423.15)
     found = _target(model, (cas_i, cas_j), size, T)
     if found is None or not np.all(np.isfinite(found[0])):
         return None

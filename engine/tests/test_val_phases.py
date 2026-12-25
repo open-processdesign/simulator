@@ -220,30 +220,32 @@ def test_activity_limits_and_consistency(package):
 
 
 @pytest.mark.parametrize("package", [*MODELS, "UNIFAC", "UNIFAC_DORTMUND"])
-def test_vapour_over_an_activity_model_is_that_of_modified_raoult(package):
+@pytest.mark.parametrize("P", [2e4, 1e6])
+def test_vapour_over_an_activity_model_is_that_of_modified_raoult(package, P):
     """At 20 kPa and at 1 MPa: y P = x γ Psat, with the vapour pressures of the pure components from the same method."""
     # With 600 K the UNIQUAC liquid would split, so a quarter of the parameters is used for it.
     th = activity_thermo(package, scale=0.25 if package == "UNIQUAC" else 1.0) if package in MODELS else thermo(package, *TERNARY)
     pure = [thermo("IDEAL", n) for n in TERNARY]
     x = [.2, .3, .5]
-    for P in (2e4, 1e6):
-        state = th.flash_raw(x, P=P, VF=0.0)
-        partial = np.array(x) * np.exp(ln_gamma(th, x, state.T)) * [p.flash_raw([1.0], T=state.T, VF=0.0).P for p in pure]
-        assert float(partial.sum()) == pytest.approx(P, rel=2e-3)
-        assert state.gas.zs == pytest.approx(partial / partial.sum(), abs=1e-3)
+    state = th.flash_raw(x, P=P, VF=0.0)
+    partial = np.array(x) * np.exp(ln_gamma(th, x, state.T)) * [p.flash_raw([1.0], T=state.T, VF=0.0).P for p in pure]
+    assert float(partial.sum()) == pytest.approx(P, rel=2e-3)
+    assert state.gas.zs == pytest.approx(partial / partial.sum(), abs=1e-3)
 
 
 # ------------------------------------------------------------------ two phases
 
 MIXTURES = [("PR", "propane butane pentane", (.3, .4, .3), 5e5), ("SRK", "methane propane", (.3, .7), 2e6), ("IDEAL", "benzene toluene", (.5, .5), ATM),
-            ("NRTL", "ethanol water", (.3, .7), ATM), ("UNIFAC", "acetone methanol water", (.2, .3, .5), ATM), ("PSRK", "acetone water", (.3, .7), 1e6)]
+            ("NRTL", "ethanol water", (.3, .7), ATM), ("UNIFAC", "acetone methanol water", (.2, .3, .5), ATM), ("PSRK", "acetone water", (.3, .7), 1e6),
+            ("UNIQUAC", " ".join(TERNARY), (.2, .3, .5), ATM), ("WILSON", " ".join(TERNARY), (.2, .3, .5), ATM)]
 IDS = [m[0] for m in MIXTURES]
 
 
 @pytest.fixture(params=MIXTURES, ids=IDS)
 def mixture(request):
     package, names, z, P = request.param
-    th = thermo(package, *names.split(), kij=None)
+    # both without open parameters for the pairs: those of the activity tests, a quarter of them for UNIQUAC, whose liquid would split
+    th = activity_thermo(package, scale=0.25 if package == "UNIQUAC" else 1.0) if package in ("UNIQUAC", "WILSON") else thermo(package, *names.split(), kij=None)
     return th, list(z), P, th.flash_raw(list(z), P=P, VF=0.0).T, th.flash_raw(list(z), P=P, VF=1.0).T
 
 

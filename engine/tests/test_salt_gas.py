@@ -7,6 +7,7 @@ import math
 import random
 
 import pytest
+from chemicals import heat_capacity
 
 from opd_engine.adapters.pitzer import MW_WATER, equilibrate, partial_pressures
 from opd_engine.adapters.reference import ReferenceAdapter
@@ -86,6 +87,10 @@ def test_enthalpies_of_the_gases():
     assert gas_enthalpy("NH3") / 1000 == pytest.approx(-45.94 + 133.26, abs=1.0)
     for gas, rise in (("CO2", 4.003), ("NH3", 3.819)):  # kJ/mol from 298.15 to 400 K
         assert (warm(gas, 400.0) - warm(gas, 298.15)) / 1000 == pytest.approx(rise, rel=0.07)
+    for gas, cas in (("CO2", "124-38-9"), ("NH3", "7664-41-7")):
+        row = heat_capacity.TRC_gas_data.loc[cas]  # another table than the one the engine uses
+        assert warm(gas, 299.15) - warm(gas, 298.15) == pytest.approx(heat_capacity.TRCCp(298.65, *(row[f"a{k}"] for k in range(8))), rel=0.02)
+        assert warm(gas, 298.15) == gas_enthalpy(gas)
 
 
 # ------------------------------------------------------------------ equilibrium between the outlets
@@ -252,6 +257,12 @@ def test_a_ph_target_with_all_streams(start, target, back):
 def test_limits_of_the_gas_are_said(doc, code, params):
     issue = next(issue for issue in solve(doc).issues if issue.code == code)
     assert params <= set(issue.params)
+
+
+@pytest.mark.parametrize("bar, said", [(4.9, False), (5.1, True)])
+def test_the_ideal_gas_is_doubted_above_5_bar(bar, said):
+    doc = vessel(["H2O", "CO2"], [(298.15, {"H2O": KG}), (298.15, {"CO2": 1.0})], temperature=q(298.15, "K"), pressure=q(bar * 1e5, "Pa"))
+    assert any(issue.code == "brine_gas_ideal" for issue in solve(doc).issues) is said
 
 
 def test_a_filter_does_not_take_gas():

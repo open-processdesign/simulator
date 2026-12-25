@@ -127,6 +127,12 @@ class Unit:
         if the right-hand side has changed."""
         return None
 
+    full_at = math.inf  #: share of the vessel at which the run ends
+
+    def fullness(self, view: View) -> float:
+        """How far the contents are above the end of the vessel, as a share of it; the time of the change of sign is located (T1271)."""
+        return view.values["filled"] - self.full_at if self.full_at < math.inf else -1.0
+
     def margins(self, y: np.ndarray, view: View) -> list[float]:
         """Values that change sign where a phase appears or vanishes; the step is cut there and `check` called."""
         return []
@@ -185,6 +191,8 @@ class Vessel(Unit):
     temperature; the vessel may also hold vapour only.
 
     Unknowns: n_i, U, coolant and wall | T, P, v_i (mol of each component in the vapour)."""
+
+    full_at = 0.999  # the relations of a gas space end with it
 
     supersaturation = 1e-4  # of a vapour before drops form
     trace = 1e-7  # share of the moles below which the liquid is gone
@@ -293,7 +301,7 @@ class Vessel(Unit):
     def check(self, y: np.ndarray, view: View) -> tuple[str, Any] | None:
         n, l, L, liquid, v, W, gas = view.parts
         T, P = view.values["temperature"], view.values["pressure"]
-        if view.values["filled"] > 0.999:
+        if self.fullness(view) > -1e-6:
             return "stop", "inventory_full"
         N = float(n.sum())
         if self.two and (y[:self.f.nc] - y[self.k + 2:]).sum() < 1.01 * self.trace * N:
@@ -331,6 +339,8 @@ class Tank(Unit):
     """Liquid at a fixed pressure with a free surface: storage tank and stirred reactor (T474, T475). The volume follows from the contents.
 
     Unknowns: n_i, H, coolant and wall | T."""
+
+    full_at = 1.0
 
     kind = "liquid"
 
@@ -380,7 +390,7 @@ class Tank(Unit):
         return d
 
     def check(self, y: np.ndarray, view: View) -> tuple[str, Any] | None:
-        if view.values["filled"] > 1:
+        if self.fullness(view) > -1e-6:
             return "stop", "inventory_full"
         if not self.warned and self.f.bubble_sum(view.values["temperature"], self.P, view.out["out"].z) > 1 + 1e-6:
             self.warned = True
@@ -739,7 +749,7 @@ class TransferVessel(Vessel):
         return []
 
     def check(self, y: np.ndarray, view: View) -> tuple[str, Any] | None:
-        if view.values["filled"] > 0.999:
+        if self.fullness(view) > -1e-6:
             return "stop", "inventory_full"
         return ("stop", "inventory_dry") if view.values["filled"] < 1e-6 else None
 

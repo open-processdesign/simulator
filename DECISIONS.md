@@ -1300,3 +1300,35 @@ Results of hot flowsheets change: nine kept files are listed in `test_saved_file
 ## D742 — Critical point of a phase envelope (Claude, Duet; T638, T1322)
 
 The point where the dew and the bubble curve meet was read from a straight line between two traced points, up to 0.9 K and 1.2 % off. It is now a cubic with the slopes at both points; the critical conditions of Heidemann and Khalil, solved elsewhere in the engine, agree within 0.05 K.
+
+## D701 — Density of liquids between 0.9 Tc and the critical point (Claude, Duet; T1300)
+
+The density correlations end at 0.9 Tc and were extrapolated: water 21 % too heavy at 640 K. Above the end the density now follows ρc + (ρ0 − ρc)·((Tc − T)/(Tc − T0))^β, with β from the slope of the correlation at its end. The volume of the equation of state was the alternative; cubic equations are 6 to 20 % off there.
+
+## D721 — Lee–Kesler–Plöcker in reduced temperature and pressure, with its pair parameters (Claude, Duet; T1310, T1311)
+
+Both fluids are taken at one Tr and Pr, as Lee and Kesler wrote it, no longer at one reduced volume as in `teqp`. Where one fluid has no liquid or gas at that state, its isotherm goes on from the spinodal with constant volume, which keeps ln φ, V and H consistent. The tests against `teqp` are gone with the form that they tested; the equation of 1975 written a second time takes their place. κij: the published table, read from ThermoPack (Apache-2.0, attribution in `data/lkp_pairs.py`); its value for propane with nonane does not fit its neighbours and is left out. Hydrocarbons outside the table get an estimate from the trend of the table with Tc·Vc, marked as such. Hydrogen uses effective constants (43.6 K, 20.5 bar, ω = 0). They were not read in a source; they are kept because GERG-2008 and measured solubilities lead to nearly the same values (44.2 K, 20.6 bar).
+
+## D722 — Bubble and dew points are tested for equilibrium (Claude, Duet; T1295)
+
+For the equations of state that `thermo` does not know, its answer at given T and vapour fraction 0 or 1 is accepted only if Σ K x = 1. Otherwise successive substitution follows the line from low pressure, and an error says that the mixture is above its critical point.
+
+## D743 — Own Wilson parameters for ethanol and water (Claude, Duet; T1323)
+
+ChemSep's set comes from one pressure and has the wrong slope with temperature. A fit of all four constants to 50 measured points from 13 to 101 kPa replaces it. A file with own values for the pair keeps the table against which they were entered.
+
+## D761 — The reflux of the shortcut column is liquid (Claude, Duet; T1292)
+
+With `condenser_temperature` the reflux had the state of the distillate; with a vapour distillate the duties were close to zero. The reflux is now the liquid of the drum, or the liquid in equilibrium with the distillate at its dew point. The benzene column of the HDA plant, whose distillate carries some gas, changes by 0.15 %.
+
+## D762 — The end of a full vessel is located (Claude, Duet; T1271)
+
+The share filled is an event of the integrator like the other limits; the run ends at the moment the vessel is full, whatever the accuracy.
+
+## D763 — Every stream is asked whether it freezes (Claude, Duet; T1280)
+
+After the flowsheet has converged each stream is tested with the fugacities of `calc/solid_flash.py`; a component whose solid would form gives a warning with its streams. The result itself does not change. Methods without fugacities of a liquid or with salts of their own (KVALUE, GRAYSON, IAPWS97, PITZER) are left out, and so are components without melting point or heat of fusion. A separate outlet for the solid is T1301.
+
+## D764 — Hydrate of gas mixtures (Claude, Duet; T355)
+
+Van der Waals and Platteeuw with the Langmuir constants and lattice data that NeqSim ships (Apache-2.0), SRK for the gas and Henry's constants for the gas in the water. Pressures agree within 4 % with measurements for methane (273 to 293 K) and carbon dioxide, and within 7 % for carbon dioxide with 10 % methane up to 282.6 K; at 285 K, close to the point where the gas condenses, the model is 20 % high. The nitrogen mixtures of the same article (Energies 11 (2018) 1984) were measured in a closed vessel with excess water, where the gas differs from the feed that is printed; they are not used as a reference. The table for pure methane (T195) stays.

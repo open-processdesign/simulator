@@ -582,14 +582,16 @@ One mixture in ten is off by 20 % or more: UNIFAC is an estimate. NRTL with fitt
 | Density of two natural gases, 1 to 200 bar, six equations | GERG-2008 mixture rules (CoolProp) | 3 %; SRK and PSRK 4 % at 450 K and 200 bar |
 | Residual enthalpy of the same gases with BWRS | the same | 5 % |
 | Liquid density of TCPR on the boiling curve | reference equations | 2.5 % at 0.7 Tc, 0.5 % at 0.8, 6 % at 0.9 |
-| GERG-2008 and Lee–Kesler–Plöcker, states of 5 and 3 components | `teqp` 0.23.2 (NIST) | 1e-5 |
+| GERG-2008, states of 5 components | `teqp` 0.23.2 (NIST) | 1e-5 |
+| Lee–Kesler–Plöcker, ln φ of propane and hexane | the equation of 1975, written a second time | 2e-4; vapour pressures within 1.5 % of the reference equations |
+| Hydrogen in benzene, toluene, cyclohexane and methylcyclohexane, 303 K, 35 bar (LKP) | measured, doi:10.1016/j.fluid.2004.07.013 | 8 % |
 | PRSV, TCPR, PSRK, Grayson–Streed, Margules, van Laar, regular solution | the published equations, written a second time | 1e-3 or less |
 | Drum of a hydrodealkylation plant, 322 K and 33 bar | Seader and Henley, example 2.6 | condensed aromatics 0.015 to 0.03; K of the aromatics 10 %, Grayson–Streed 20 % |
 | γ of heptane in toluene, regular solution and Flory–Huggins | the same, example 2.7 (1.212 and 1.179) | 0.003 |
 | Ethanol and hexane with published van Laar constants | measured azeotrope at 58 °C, Sinor and Weber | 1 K |
 
-- **Known gap (T1310).** Lee–Kesler–Plöcker boils propane and hexane at a pressure up to 7 % too high at 0.7 Tc and about 10 % at 0.6 Tc. The original equation of Lee and Kesler stays within 1.5 %; the difference is the form that takes both fluids at one reduced volume.
-- **Known gap (T1311).** Lee–Kesler–Plöcker has no pair parameters. Methane and hydrogen then dissolve far too little in heavy liquids: K of methane 333 instead of 17.4 in the drum above. Do not use it there without own parameters.
+- **Fixed (T1310, T1311).** Lee–Kesler–Plöcker boiled 5 to 7 % too high at 0.7 Tc and had no pair parameters. Vapour pressures of propane and hexane are now within 1 %, bubble pressures of propane and butane within 1.3 % of the measured ones (they were up to 9 % high). In the drum above K is 19 for methane (book: 17.4; it was 333), 0.0178 for benzene and 0.0068 for toluene. The k_ij of a hydrocarbon outside the published table are estimates.
+- **Not checked.** Hydrogen with LKP was compared with measurements at 303 K only.
 - **Known gap.** Grayson–Streed boils hexane and toluene at a pressure 6 % too high at 0.9 Tc.
 - Not checked: Grayson–Streed against measured K-values; API-SRK and modified SRK are not in the engine (D405).
 
@@ -1081,7 +1083,7 @@ Five cases are in the Validation Center, the rest in the tests. Nothing was fitt
 - **Stages with two liquids (T1290).** With *Two if they form* the general column splits the liquid of a stage. The split of a symmetric mixture agrees with the binodal found by bisection; for ethanol, benzene and water the decanter finds the same amounts of both liquids on a stage within 0.2 %, and the three-phase flash makes the first vapour within 0.1 K of the stage temperature.
 - **Open: ProSim's azeotropic column of 45 stages (T1033).** With its published streams as feeds and two liquids on the stages, our product holds about 20 mol% water; ProSim reports 0.36 ppm by mass. The start is not the reason: a column filled with dry ethanol and cyclohexane and followed through time also ends there. While its bottom is dry, the vapour leaves with 8.64 mol/s cyclohexane and the feeds bring 7.46, so the cyclohexane is lost and water reaches the bottom. The heat balance of the published streams also needs about 515,000 kcal/h here, where the document names 420,000. We could not find out which input differs.
 - **Two liquids elsewhere (T395).** The other column units calculate one liquid. The stage liquids are tested for stability (Michelsen's tangent plane) and the result carries a warning; the test itself agrees with the measured tie line of 1-butanol and water.
-- **Found, not changed.** Duties of the shortcut column with a vapour distillate (T1292).
+- **Fixed (T1292).** The reflux of the shortcut column is liquid, also when the distillate is partly or wholly vapour.
 - **Not found with complete data:** a measured stripper, sieve-tray column, side-draw column, pumparound, reactive column or heteroazeotropic column. The sources we could open show such data only as plots.
 
 ## Extractive columns, strippers and internals (T691, T702, T703, T705, T713 to T715, T717; `engine/tests/test_val_internals.py`)
@@ -1119,7 +1121,7 @@ Six cases are in the Validation Center, the rest in the tests. Nothing was fitte
 - **Diffusion (T575 to T578; `engine/tests/test_val_diffusion.py`).** Fuller from 200 to 1500 K and 0.1 to 1000 kPa, Chapman–Enskog over the same range, Wilke–Chang and Vignes from 275 to 350 K agree with the equations written out again; the two gas equations agree within 12 % for nitrogen and carbon dioxide.
 - **Fixed (T1293).** In a flash of carbon dioxide and water above about 10 MPa the dense gas was taken for a second liquid and vanished from the outlets, with only a balance warning. Two real liquids now leave together with a warning. PSRK also finds the pressure at a given temperature and vapour fraction.
 - **Fixed (T1294, T514).** A flash drum calculated one liquid and boiled hexane and water at 309 K instead of 335 K. Every stream is now searched for a second liquid; see the next section.
-- **Known gap (T1295).** Bubble pressures of PSRK above the critical point of the mixture (methane or CO₂ with methanol at 300 to 400 K) can be a state that is not in equilibrium.
+- **Fixed (T1295).** Bubble pressures at high pressure with PSRK, LKP, BWRS, GERG-2008, PC-SAFT and CPA are tested for equilibrium. Where the answer of `thermo` fails, the engine follows the bubble line from low pressure; above the critical point it says that there is no such state.
 - **Not found with complete data:** measurements of petroleum fractions with assay and properties together, and tables of measured ion concentrations in equilibrium. Both parts of T525 and T524 stay with one published example (ASTM conversion) and with pH.
 
 ## Two liquids in every stream (T514 to T516; `engine/tests/test_checked_flash.py`, `engine/tests/test_phase_split.py`)
@@ -1407,7 +1409,7 @@ A dense gas that `thermo` calls a liquid, such as methane at 200 bar, stopped th
 
 **Found and corrected.** Heat capacities of hot gases (D740), viscosity of gas mixtures (D741), critical point of an envelope (D742), a bubble point that failed at random (T1321).
 
-**Limits.** WILSON moves the azeotrope of ethanol and water the wrong way with pressure (T1323). Acetylene is 3.5 % high in heat capacity at 300 K, as in its reference equation of state. Two reactor results are outside the limit of the comparison with CHEMCAD: the outlet of the dimethyl ether reactor 3.03 K hotter (limit 3 K) and the duty of the HDA reactor 1.1 % smaller (limit 1 %); with NASA's data the first would be 2 K colder and the second is confirmed within 0.2 %. No openly readable measurements were found for the conductivity of liquid mixtures, the surface tension of hydrocarbon mixtures and quality lines. The packing catalogue (T716) has no data to test (D404).
+**Limits.** WILSON has its own parameters for ethanol and water, fitted to 50 measured points from 13 to 101 kPa (T1323); above 1 atm they are extrapolated. Acetylene is 3.5 % high in heat capacity at 300 K, as in its reference equation of state. Two reactor results are outside the limit of the comparison with CHEMCAD: the outlet of the dimethyl ether reactor 3.03 K hotter (limit 3 K) and the duty of the HDA reactor 1.1 % smaller (limit 1 %); with NASA's data the first would be 2 K colder and the second is confirmed within 0.2 %. No openly readable measurements were found for the conductivity of liquid mixtures, the surface tension of hydrocarbon mixtures and quality lines. The packing catalogue (T716) has no data to test (D404).
 
 ## Properties of streams and pure components (T563, T565 to T567, T570 to T573, T582, T587; `engine/tests/test_val_properties.py`)
 
@@ -1422,7 +1424,7 @@ A dense gas that `thermo` calls a liquid, such as methane at 200 bar, stopped th
 
 Closed forms: molar mass and flows by hand, cp = ∂H/∂T, Maxwell's relations, ideal gas and noble gas, entropy of mixing, Eucken's factor, ΔH = T ΔS at the boiling point.
 
-**Outside the limits, and left so.** Steam at 600 K and 50 bar with Peng–Robinson: heat capacity 16 % too low, viscosity 5 % too high (use IAPWS97). Propane at 340 K and 40 bar and ammonia at 360 K and 100 bar: heat capacity of the liquid 8.5 % too high, because the value of the saturated liquid is used at every pressure. Near freezing: viscosity of acetone 12 % and hexane 11 % too low, conductivity of ammonia 24 % and methanol 13 % too low. Densities of pure liquids are extrapolated above 0.9 Tc: water is 5 % too heavy at 620 K and 21 % at 640 K (T1300).
+**Outside the limits, and left so.** Steam at 600 K and 50 bar with Peng–Robinson: heat capacity 16 % too low, viscosity 5 % too high (use IAPWS97). Propane at 340 K and 40 bar and ammonia at 360 K and 100 bar: heat capacity of the liquid 8.5 % too high, because the value of the saturated liquid is used at every pressure. Near freezing: viscosity of acetone 12 % and hexane 11 % too low, conductivity of ammonia 24 % and methanol 13 % too low. Densities of saturated liquids above 0.9 Tc follow a curve to the critical density: within 1.2 % of the reference equations of ten fluids up to 0.97 Tc; it was 3 to 9 % (T1300).
 
 ## Fitted parameters, petroleum cuts, Hayden–O'Connell (T562, T581, T583 to T586; `engine/tests/test_val_fits.py`)
 
@@ -1463,3 +1465,13 @@ Not checked: the parameters a user needs for Hayden–O'Connell in the app (T333
 **Differences that stay.** (1) Recorded DWSIM results put the mixer–splitter loop at 1 atm instead of the 3 bar of its feed. (2) The duty of the shift reactor at a given temperature is 1.2 % smaller than that of DWSIM; the extent accounts for 0.6 %, the rest is not explained. (3) The vapour fractions of the drums differ by up to 0.0192, and their duties with them.
 
 **Not checked.** The relief tool is tested for its arithmetic only; the independent safety review of T978 is open. The direct reuse target of Mann and Liu (2318 t/d, cited with an unclear basis) was not used: this tool and the linear programme give 2509 t/d. No new CHEMCAD case was added. T1005 waits for the equation-oriented solver.
+
+## Hydrate of gas mixtures (T355)
+
+| Case | Reference | Largest difference in pressure |
+|---|---|---|
+| Methane, 273 to 293 K | five measured points (T195) | 4 % |
+| Carbon dioxide, 275 and 278 K | Kimura et al., Molecules 26 (2021) | 3 % |
+| Carbon dioxide with 10 % methane, 280.9 and 282.6 K | Energies 11 (2018) 1984 | 6 %, 0.5 K |
+
+**Limits.** The same mixture at 285.0 K comes out 20 % high. Mixtures with ethane, propane, butanes, nitrogen or H₂S were not compared with measurements. Only with liquid water, from 0 to 25 °C.

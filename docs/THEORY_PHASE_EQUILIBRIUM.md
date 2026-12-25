@@ -73,7 +73,7 @@ No binary data are needed, also for gases in polar liquids. **Limits.** Less cer
 
 $$P = \rho RT + \left(B_0RT - A_0 - \frac{C_0}{T^2} + \frac{D_0}{T^3} - \frac{E_0}{T^4}\right)\rho^2 + \left(bRT - a - \frac{d}{T}\right)\rho^3 + \alpha\left(a+\frac{d}{T}\right)\rho^6 + \frac{c\rho^3}{T^2}(1+\gamma\rho^2)e^{-\gamma\rho^2}$$
 
-- `LKP` (Plöcker, Knapp and Prausnitz, 1978): corresponding states between a simple fluid and n-octane, $Z = Z^{(0)} + \frac{\omega}{\omega^{(r)}}\left(Z^{(r)} - Z^{(0)}\right)$. Good enthalpies of light hydrocarbons and gases. $k_{ij}$ is 0 until entered.
+- `LKP` (Plöcker, Knapp and Prausnitz, 1978): corresponding states between a simple fluid and n-octane, $Z = Z^{(0)} + \frac{\omega}{\omega^{(r)}}\left(Z^{(r)} - Z^{(0)}\right)$. Both fluids are taken at the reduced temperature and pressure of the mixture. Good enthalpies of light hydrocarbons and gases. $k_{ij}$ comes from the published table; for a hydrocarbon outside it, it is estimated from $T_c V_c$.
 - `GERG2008` (Kunz and Wagner, 2012): the reference equation for natural gas, 21 components up to decane. Any other component is refused.
 - `IAPWS97`: the industrial formulation for water and steam. One component, water.
 

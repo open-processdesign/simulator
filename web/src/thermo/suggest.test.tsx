@@ -36,12 +36,16 @@ describe("property-method suggestion rules (T101)", () => {
     expect(suggestPackage([methanol, hydrogen])).toMatchObject({ package: "PR", reason: "polar_gases" }); // no constants outside water
     expect(suggestPackage([water, toluene])?.warnings).toContain("water_hydrocarbon");
     expect(suggestPackage([water, c("sodium chloride", "7647-14-5", "ClNa")])).toMatchObject({ package: "PITZER", reason: "salts", warnings: [] });
-    expect(suggestPackage([water, c("sodium sulfate", "7757-82-6", "Na2O4S")])?.warnings).toContain("electrolyte");
+    // Acids, bases, dissolved gases and crystals with water belong to the same method; anything else beside a salt does not.
+    const salts = [c("sodium sulfate", "7757-82-6"), c("sulfuric acid", "7664-93-9"), c("sodium hydroxide", "1310-73-2"), c("ammonia", "7664-41-7"), c("Sodium sulfate decahydrate", "7727-73-3")];
+    expect(suggestPackage([water, ...salts])).toMatchObject({ package: "PITZER", reason: "salts", warnings: [] });
+    expect(suggestPackage([water, methanol, salts[0]])?.warnings).toContain("electrolyte");
+    expect(suggestPackage([water, c("ammonia", "7664-41-7", "H3N")])?.package).not.toBe("PITZER"); // no salt: it boils
     expect(suggestPackage([])).toBeNull();
   });
 
   it("agrees with the activity-model / equation-of-state family of the validated examples", () => {
-    const family = (p: string) => (["NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"].includes(p) ? "activity" : "eos");
+    const family = (p: string) => (p === "PITZER" ? "salts" : ["NRTL", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND"].includes(p) ? "activity" : "eos");
     for (const { file, doc } of EXAMPLES) {
       if (doc.thermo.package === "IDEAL") continue; // utility-side water; any method is acceptable there
       const s = suggestPackage(doc.components, maxPressure(doc))!;

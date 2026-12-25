@@ -201,6 +201,11 @@ def in_masters(name: str) -> dict[str, float]:
 
 
 def solid_in_masters(name: str) -> dict[str, float]:
+    return dict(_solid_in_masters(name))
+
+
+@lru_cache(maxsize=256)
+def _solid_in_masters(name: str) -> dict[str, float]:
     out: dict[str, float] = {}
     for species, n in SOLIDS[name][1].items():
         for master, k in in_masters(species).items():
@@ -310,19 +315,20 @@ def _equilibrate(amounts: dict[str, float], water: float, T: float, precipitate:
 
 def _start(b, water, names, made, ln_formation, basis) -> np.ndarray:
     """First guess: pH by bisection for an ideal solution, where each ion shares out linearly."""
-    def at(pH: float) -> tuple[np.ndarray, float]:
+    shares = [[(float(made[j, 0]), float(ln_formation[j])) for j in range(len(names))
+               if made[j, i] and not any(made[j, k] for k in range(1, len(basis)) if k != i)] for i in range(1, len(basis))]
+    held = [math.log(max(float(n), 1e-30)) - math.log(water) for n in b[1:]]
+    ln_hydroxide = float(ln_formation[names.index("OH-")])
+    acid = float(b[0]) / water
+
+    def at(pH: float) -> tuple[list[float], float]:
         ln_h = -pH * math.log(10)
-        x = np.full(len(basis), -30.0)
-        x[0] = ln_h
-        used = math.exp(ln_h)
-        for i in range(1, len(basis)):
-            rows = [j for j in range(len(names)) if made[j, i] and not any(made[j, k] for k in range(1, len(basis)) if k != i)]
-            factor = np.array([math.exp(min(made[j, 0] * ln_h + ln_formation[j], 200)) for j in rows])
-            x[i] = math.log(max(b[i], 1e-30) / water / factor.sum())
-            used += float(sum(made[j, 0] * f for j, f in zip(rows, factor))) * math.exp(x[i])
-        hydroxide = names.index("OH-")
-        used -= math.exp(min(-ln_h + ln_formation[hydroxide], 200))
-        return x, used - b[0] / water
+        x, used = [ln_h], math.exp(ln_h)
+        for rows, amount in zip(shares, held):
+            factor = [math.exp(min(h * ln_h + k, 200)) for h, k in rows]
+            x.append(amount - math.log(sum(factor)))
+            used += sum(h * f for (h, _), f in zip(rows, factor)) * math.exp(x[-1])
+        return x, used - math.exp(min(-ln_h + ln_hydroxide, 200)) - acid
 
     low, high = -3.0, 17.0
     for _ in range(60):
@@ -331,7 +337,7 @@ def _start(b, water, names, made, ln_formation, basis) -> np.ndarray:
             low = middle
         else:
             high = middle
-    return at(0.5 * (low + high))[0]
+    return np.array(at(0.5 * (low + high))[0])
 
 
 def _solve(x, kg, amount, active, b, scale, n_water, model, species, made, hydration, vector, salts, salt_k):

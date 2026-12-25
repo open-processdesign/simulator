@@ -117,7 +117,7 @@ Ayrıntılı kolonlar her $j$ kademesinde bileşen denkliğini, Murphree verimiy
 $$l_{ij}+v_{ij} = l_{i,j-1}+v_{i,j+1}+f_{ij} \qquad y_{ij} = E\,K_{ij}x_{ij}+(1-E)\,y_{i,j+1} \qquad L_jh^L_j+V_jh^V_j = L_{j-1}h^L_{j-1}+V_{j+1}h^V_{j+1}+F_jh_{F,j}+Q_j$$
 
 - **Distilasyon kolonu** (`distillation_column`): Wang ve Henke'nin kabarcık noktası yöntemi (1966), tek basınç ve ideal kademeler.
-- **Genel kolon (kademeli)** (`stage_column`): bütün denklemler Newton yöntemiyle birlikte (Naphtali ve Sandholm, 1971); kondenser ve kaynatıcı isteğe bağlı, verim ve tepsi veya dolgu basınç düşüşüyle.
+- **Genel kolon (kademeli)** (`stage_column`): bütün denklemler Newton yöntemiyle birlikte (Naphtali ve Sandholm, 1971); kondenser ve kaynatıcı isteğe bağlı, verim ve tepsi veya dolgu basınç düşüşüyle. Aynı değerlerdeki birden çok kararlı hal, istenirse bir belirtimin eğrisi dönüm noktalarından geçirilerek bulunur (Keller, 1977).
 - **Reaktif damıtma** (`reactive_column`): aynısı, seçilen kademelerin sıvısında tepkimelerle.
 - **Hız esaslı kolon** (`rate_based_column`): gerçek tepsiler veya dolgu dilimleri. Kütle ve ısı iki filmden Maxwell–Stefan denklemleriyle geçer; yalnız ara yüzey dengededir. Katsayılar: elek tepside AIChE yöntemi, rastgele dolguda Onda, düzenli dolguda Bravo, Rocha ve Fair.
 
@@ -150,7 +150,7 @@ Katılar bir tane boyutu tablosu taşır; ünite her boyut sınıfını ayrı i�
 - **Kristalizatör** (`solution_crystallizer`): ana çözelti, girdiğiniz çözünürlük tablosuna göre doygundur; hidratlar çözücü de alır. Karışan kapta boyutlar: $x = L/(G\tau)$ boyutundan ince olan pay $1-e^{-x}\left(1+x+\frac{x^2}{2}+\frac{x^3}{6}\right)$.
 - **Döner kurutucu** (`rotary_dryer`): aktarım birimleri $\ln\frac{T_{in}-T_s}{T_{out}-T_s}$, $U a = 237\,G^{0.67}/d$.
 - **Tünel kurutucu** (`tunnel_dryer`), **Kesikli kurutucu** (`batch_dryer`): kritik neme kadar sabit hız $h(T_g-T_s)/\lambda$, sonra denge nemine doğrusal azalma.
-- `evaporator`, `crystallizer`: `PITZER` ile tuz çözeltisi dengesi; tek sıcaklık ve verilen buharlaşan su; NaCl ve KCl kristalleri. Yalnız motorda vardır.
+- `evaporator`, `crystallizer`: `PITZER` ile tuz çözeltisi dengesi; tek sıcaklık ve verilen buharlaşan su; tuzların ve hidratlarının kristalleri, pH, ısı. Aynı yöntemde bir karıştırıcı, beslemelerinin entalpisinde nötrleştirir ve çökeltir.
 
 **Sınırlar.** Kuruma eğrileri sizin malzemenizin deneyinden gelir. İnce tane çözünmesi ve boyuta bağlı büyüme yoktur.
 

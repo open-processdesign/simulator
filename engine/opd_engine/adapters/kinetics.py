@@ -49,6 +49,8 @@ import math
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+import numpy as np
+
 from .equilibrium import P_REF, correlation_ln_k, ln_k
 
 R_GAS = 8.314462618  # J/(mol·K)
@@ -269,8 +271,9 @@ def solve_cstr(th: Any, laws: list[RateLaw], flows_in: list[float], P: float, vo
 
     The solver starts without reaction and so ends at the coldest steady state. An exothermic reaction can have
     three (van Heerden, Ind. Eng. Chem. 45 (1953) 1242: the heat made follows an S-shaped curve, the heat taken
-    away a line). With `seek`, and for `hot`, the extent of a single reaction is searched for all of them;
-    `hot` returns the one with the largest extent."""
+    away a line), and every further reaction can add two. With `seek`, and for `hot`, all of them are searched: over the
+    extent of a single reaction, over the temperature of several (`_steady_temperatures`). `hot` returns the one
+    with the largest extent, of several reactions the hottest."""
     from scipy.optimize import brentq, root
 
     nc, nr = len(flows_in), len(laws)
@@ -302,24 +305,114 @@ def solve_cstr(th: Any, laws: list[RateLaw], flows_in: list[float], P: float, vo
         return [a if fa == 0 else float(brentq(lambda u: residual([u])[0], a, b, xtol=1e-14, rtol=1e-13))
                 for a, b, fa, fb in zip(grid, grid[1:], off, off[1:]) if fa * fb < 0 or fa == 0]
 
-    found = search() if (seek or hot) and nr == 1 else []
+    def every() -> list[list[float]]:
+        if nr == 1:
+            return [[u] for u in search()]
+        return [[x / scale for x in xi] for xi in _steady_temperatures(th, laws, flows_in, P, volume, phase, temperature_of, density)]
+
+    found = every() if seek or hot else []
     sol = None
     for method in ("hybr", "lm"):
         sol = root(residual, [0.0] * nr, method=method)
         if max(abs(v) for v in residual(sol.x)) < 1e-10:
             break
     else:  # a feed that lights by itself is far from the start without reaction
-        found = found or (search() if nr == 1 else [])
+        found = found or every()
         if not found:
             raise KineticsError("reactor_not_converged", detail=str(sol.message))
-        sol.x = found[:1]
-    xi = [float(v) * scale for v in (found[-1:] if hot and found else sol.x)]
+        sol.x = found[0]
+    xi = [float(v) * scale for v in (found[-1] if hot and found else sol.x)]
     flows = flows_of(xi)
     if min(flows) < -1e-9 * scale:
         raise KineticsError("reactor_not_converged", detail="negative outlet flow")
     flows = [max(f, 0.0) for f in flows]
     T, _ = state(flows)
-    return ReactorSolution(flows, T, xi, states=[state(flows_of([u * scale]))[0] for u in found])
+    return ReactorSolution(flows, T, xi, states=[state(flows_of([v * scale for v in u]))[0] for u in found])
+
+
+def _steady_temperatures(th: Any, laws: list[RateLaw], flows_in: list[float], P: float, volume: float, phase: str,
+                         temperature_of: Callable[[list[float]], float], density: float) -> list[list[float]]:
+    """The extents (mol/s) of every steady state of a stirred tank with several reactions, the coldest first.
+
+    At a given temperature the mole balances alone give the extents, and the energy balance turns those into a temperature.
+    A steady state is where the two agree. The difference is followed from the coldest to the hottest temperature that
+    the feed can reach at all, a linear programme over the extents; the extents of one step start those of the next.
+    A tank that has several states at one and the same temperature (a reaction that its product speeds up) is followed on one of them."""
+    from scipy.integrate import solve_ivp
+    from scipy.optimize import brentq, linprog, minimize_scalar
+
+    n0, nu = np.array(flows_in, float), np.array([law.stoichiometry for law in laws], float)
+    nr, scale = len(laws), max(float(n0.sum()), 1e-12)
+
+    def made(T: float, xi: Any) -> Any:
+        flows = np.maximum(n0 + xi @ nu, 0.0)
+        z = [float(f) for f in flows / flows.sum()]
+        return volume * np.array(rates(laws, T, P, z, molar_volume(th, phase, T, P, z), density))
+
+    def extents(T: float, xi: Any) -> Any:
+        """Mole balances at T by Newton's method, or by filling the tank in time where that fails."""
+        for _ in range(40):
+            r = xi - made(T, xi)
+            J = np.eye(nr)
+            for k in range(nr):
+                step = 1e-7 * scale * (1 if (n0 + xi @ nu + 1e-7 * scale * nu[k]).min() >= 0 else -1)
+                moved = xi.copy()
+                moved[k] += step
+                J[:, k] = (moved - made(T, moved) - r) / step
+            size = np.abs(J).max(axis=1)
+            if np.abs(r / size).max() < 1e-13 * scale and (n0 + xi @ nu).min() > -1e-9 * scale:
+                return xi
+            step = np.linalg.solve(J / size[:, None], -r / size)
+            flows, change = n0 + xi @ nu, step @ nu
+            falls = change < -1e-12 * scale
+            share = min(1.0, float((0.99 * np.maximum(flows[falls], 0.0) / -change[falls]).min())) if falls.any() else 1.0
+            xi = xi + max(share, 1e-6) * step
+        filled = solve_ivp(lambda t, x: made(T, x) - x, (0, 1e3), np.zeros(nr), method="BDF", rtol=1e-10, atol=1e-13 * scale).y[:, -1]
+        if np.abs(filled - made(T, filled)).max() > 1e-6 * scale:
+            raise ArithmeticError("no extents")
+        return filled
+
+    # how much every reaction warms the feed with a trace of everything, so that no reactant is missing
+    base = n0 + 1e-3 * scale
+    warm = np.array([temperature_of([float(f) for f in base + 2e-4 * scale * row]) for row in nu]) - temperature_of([float(f) for f in base])
+    bounds = [(-1e3 * scale if law.ln_k is not None or law.reverse is not None else 0.0, 1e3 * scale) for law in laws]
+    ends = [temperature_of(flows_in)]
+    for sign in (1.0, -1.0):
+        best = linprog(sign * warm / max(float(np.abs(warm).max()), 1e-12), A_ub=-nu.T, b_ub=n0, bounds=bounds)
+        if best.success:
+            ends.append(temperature_of([max(float(f), 0.0) for f in n0 + best.x @ nu]))
+    margin = 1.0 + 0.02 * (max(ends) - min(ends))
+    grid = np.linspace(max(min(ends) - margin, 50.0), max(ends) + margin, max(41, min(int((max(ends) - min(ends)) / 5), 300)))
+
+    known: dict[float, Any] = {}
+
+    def excess(T: float) -> float:
+        near = min(known, key=lambda t: abs(t - T), default=None)
+        known[T] = extents(T, known[near] if near is not None else np.zeros(nr))
+        return temperature_of([max(float(f), 0.0) for f in n0 + known[T] @ nu]) - T
+
+    T_at, off = [], []
+    for T in grid:
+        try:
+            off.append(excess(float(T)))
+            T_at.append(float(T))
+        except (ArithmeticError, ValueError, np.linalg.LinAlgError):  # the property package or the balances fail here
+            continue
+    for a, b, c, fa, fb, fc in list(zip(T_at, T_at[1:], T_at[2:], off, off[1:], off[2:])):
+        if fa * fb > 0 and fb * fc > 0 and abs(fb) < min(abs(fa), abs(fc)):  # a curve that turns near zero may cross it twice
+            turn = float(minimize_scalar(lambda T: abs(excess(float(T))), bounds=(a, c), method="bounded", options={"xatol": 1e-3}).x)
+            value = excess(turn)
+            if value * fb < 0:
+                T_at.append(turn)
+                off.append(value)
+    order = sorted(zip(T_at, off))
+    found = []
+    for (a, fa), (b, fb) in zip(order, order[1:]):
+        if fa == 0 or fa * fb < 0:
+            T = a if fa == 0 else float(brentq(lambda t: excess(float(t)), a, b, xtol=1e-10, rtol=1e-14))
+            excess(T)
+            found.append([float(x) for x in known[T]])
+    return found
 
 
 def solve_pfr(th: Any, laws: list[RateLaw], flows_in: list[float], P: float, volume: float,

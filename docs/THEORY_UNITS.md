@@ -117,7 +117,7 @@ The rigorous columns solve on every stage $j$ the balance of each component, equ
 $$l_{ij}+v_{ij} = l_{i,j-1}+v_{i,j+1}+f_{ij} \qquad y_{ij} = E\,K_{ij}x_{ij}+(1-E)\,y_{i,j+1} \qquad L_jh^L_j+V_jh^V_j = L_{j-1}h^L_{j-1}+V_{j+1}h^V_{j+1}+F_jh_{F,j}+Q_j$$
 
 - **Distillation column** (`distillation_column`): bubble-point method of Wang and Henke (1966), at one pressure and with ideal stages.
-- **Column, general (stages)** (`stage_column`): all equations together by Newton's method (Naphtali and Sandholm, 1971), with any combination of condenser and reboiler, efficiency and the pressure drop of trays or packing.
+- **Column, general (stages)** (`stage_column`): all equations together by Newton's method (Naphtali and Sandholm, 1971), with any combination of condenser and reboiler, efficiency and the pressure drop of trays or packing. Several steady states with the same values are found on request by following the curve of one specification through its turning points (Keller, 1977).
 - **Reactive distillation** (`reactive_column`): the same with reactions in the liquid holdup of chosen stages.
 - **Column, rate-based** (`rate_based_column`): real trays or slices of packing. Mass and heat cross two films by the Maxwell–Stefan equations; only the interface is in equilibrium. Coefficients: the AIChE method for sieve trays, Onda for random and Bravo, Rocha and Fair for structured packing.
 
@@ -150,7 +150,7 @@ Solids carry a table of particle sizes; a unit treats each size class by itself,
 - **Crystalliser** (`solution_crystallizer`): the mother liquor is saturated by your solubility table; hydrates take solvent with them. Sizes of a mixed vessel: share finer than $x = L/(G\tau)$ is $1-e^{-x}\left(1+x+\frac{x^2}{2}+\frac{x^3}{6}\right)$.
 - **Rotary dryer** (`rotary_dryer`): transfer units $\ln\frac{T_{in}-T_s}{T_{out}-T_s}$ with $U a = 237\,G^{0.67}/d$.
 - **Tunnel dryer** (`tunnel_dryer`), **Batch dryer** (`batch_dryer`): constant rate $h(T_g-T_s)/\lambda$ down to the critical moisture, then falling linearly to the equilibrium moisture.
-- `evaporator`, `crystallizer`: equilibrium of salt solutions with `PITZER` at one temperature and a given amount of evaporated water; crystals of NaCl and KCl. In the engine only.
+- `evaporator`, `crystallizer`: equilibrium of salt solutions with `PITZER` at one temperature and a given amount of evaporated water; crystals of salts and their hydrates, pH, heat duty. A mixer of the same method neutralises and precipitates at the enthalpy of its feeds.
 
 **Limits.** Drying curves come from a test with your material. No fines, no growth that depends on size.
 

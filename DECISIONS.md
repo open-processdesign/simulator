@@ -1287,6 +1287,13 @@ The fit of Ogboja and Kuye (1990) is up to 36 % off the chart it describes betwe
 
 `solid_flash` found the solids one after the other around a flash with one liquid. Solids are now a ceiling for the potential of their component in the search for vapour and two liquids (`adapters/phase_split.py`, `with_solids`), so all phases come out of one convex problem. The flash of the streams uses the same code without a ceiling and gives the same results; a phase that turns from liquid to gas while it settles is now named again, and a liquid of large molecules under pressure is told from a gas by its critical volume. The equation for the sublimation pressure of CO₂ ends at 154 K; below, the polynomial of Fray and Schmitt (2009) continues it, because liquefied natural gas is colder than that. The k_ij of methane and CO₂ was left alone although 0.12 fits the solubilities of dry ice better: it would change every flowsheet with these two.
 
+## D497 — Several steady states of columns and of tanks with several reactions (Claude; T1230)
+
+- **Columns.** The search follows the curve of one specification with the arc length as parameter (`column_states.py`), so it passes the turning points where Newton's method fails. Every crossing of the wanted value is solved again by the column itself. It is an option (`steady_state`: `first`, `cold`, `hot`), because it costs several solutions and most columns have one state; results of saved files do not change. The states are ordered by the mean temperature of the stages, as the tanks are by theirs. The middle one can be read in the warning but not shown: such a state is unstable in most columns. Inside a recycle only the first pass searches; the others start from its profile and stay in its state.
+- **Mass of the reflux** is a new specification of the columns. Real columns control mass or volume, and even an ideal mixture can then have several states.
+- **Start from heat.** Columns given by the heat of the reboiler or the boil-up now have one more start: the distillate is moved until the heat fits.
+- **Tanks.** With several reactions the search goes over the temperature instead of the extent, because the mole balances have one unknown per reaction but the energy balance has one in all. The coldest and hottest possible temperatures come from a linear programme over the extents.
+
 ## D740 — Heat capacity of hot gases (Claude, Duet; T621, T1320)
 
 The first choice of `thermo` for about 100 common gases is a polynomial from the reference equation of state. It ends between 300 and 825 K for most of them, and `thermo` goes on along its last slope. At 1000 K ethylene was 17 % too high, butadiene 27 %, acetylene 45 %, methane 3 %, benzene 4 %; heats of cracking, reforming and combustion and equilibrium constants followed. Above its last temperature the polynomial is now joined to TRC's or Shomate's equation, whichever is closer there, and for dimethyl ether to NASA's coefficients. Below the join nothing changes, and the enthalpy has no step.
@@ -1340,6 +1347,18 @@ With `condenser_temperature` the reflux had the state of the distillate; with a 
 ## D762 — The end of a full vessel is located (Claude, Duet; T1271)
 
 The share filled is an event of the integrator like the other limits; the run ends at the moment the vessel is full, whatever the accuracy.
+
+## D780 — Salts, acids and bases are components; the ions follow (Claude; T359)
+
+PITZER flowsheets take water with the salts, acids and bases of a list, and a stream keeps them as its components. The solution, its pH and all species are calculated from them. One solution can be written with several sets of components (HCl and NaOH, or NaCl and water), so every solution is written in one way: the set of flows that costs least, where free acids and bases cost most and salts least. Neutralisation and precipitation then show in the flows, streams can be added and compared, and both solvers can use them as unknowns. A crystal that could form but is not in the list stops the calculation with its name; leaving it out silently would give a supersaturated solution. Balances of a unit show what a reaction made beside what is missing.
+
+## D781 — Heats of crystals come from tables of enthalpies of formation (Claude; T359)
+
+Before, the heat of solution came from the slope of the solubility constant, which was 6 % off for KCl. It now comes from the enthalpies of formation of crystal and ions (CRC Handbook; hydrates from U.S. Geological Survey Bulletin 2131). Where the tables have no value the slope is still used and the result says that it is an estimate. The solubility constants follow their own data over temperature; both agree within 1 to 2.5 kJ/mol for the salts that have both.
+
+## D782 — A second liquid in cold mixtures (Claude; T1070)
+
+Nitrogen and similar gases can form a liquid of their own only near or below their critical temperature. The search for two liquids tried its pairs at 280 K and above and never saw them, so cold mixtures with ammonia or ethane lacked a phase. Such pairs are now tried at 0.6 and 0.85 of the lower critical temperature, and count only below 1.05 of it: warm natural gas keeps the fast flash. A phase with one volume root counts as gas only if it can also be compressed; cold liquid at 100 bar has a P V/RT like a gas. This replaces the critical volume of D496 as the criterion: it also holds for liquids of large molecules, and dense hydrogen stays a gas. A flash at a given vapour fraction whose phases do not add up to the mixture is rejected and solved again with flashes at given temperature. The vapour fraction can be the same over 50 K where one component is all liquid and the rest all gas; the flash may then return any of these temperatures.
 
 ## D763 — Every stream is asked whether it freezes (Claude, Duet; T1280)
 

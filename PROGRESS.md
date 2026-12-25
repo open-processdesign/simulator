@@ -2407,6 +2407,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1033.
 - next / blockers: no open source for a weep rate, valve and bubble-cap flooding, and pressure drop constants of structured packings.
 
+## 2026-12-25 · T1230 · Claude
+- done: search for several steady states of columns and of tanks with several reactions; mass of the reflux as a specification; one more start for columns given by heat (D497).
+- checked: table 2 of Jacobsen and Skogestad (three states at one reflux), Fogler's example with five states, the turning point of an azeotropic column.
+- open: states on a separate curve; no published reactive column with every input.
+- next / blockers: T1033.
+
 ## 2026-12-24 · T617 to T626, T637 to T639, T645, T651, T652, T1320 to T1322, T1324 · Claude (Duet, thread K)
 - done: 156 of 191 planned cases of property data, phase diagrams, brines, component splitter and extraction linked; three new test files; references that the engine does not use (NASA TM-4513, NBS, NASA TN D-4496, Rogers and Pitzer).
 - found and fixed: heat capacities of hot gases (D740), viscosity of gas mixtures (D741), critical point of an envelope (D742), a bubble point that failed at random on some processors (T1321).
@@ -2436,6 +2442,14 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: the flowsheet warns when a component would freeze in a stream; dry ice agrees with four measured frost points within 2 K.
 - open: T1301 (solid outlet).
 - next / blockers: T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.
+
+## 2026-12-25 · T359, T666, T654, T658, T1070 · Claude
+- done: PITZER flowsheets take 38 salts, acids, bases and crystals with water; pH, ionic strength and species of every stream; neutralisation, precipitation and recycles with heat (D780, D781). Example `glauber-salt-neutralisation`, tried with the engine in a browser. All 32 planned cases of the three suites are linked.
+- done: cold mixtures with nitrogen get their second liquid; a flash at a given vapour fraction at high pressure no longer returns phases that do not add up (D782).
+- checked against: OIML and NIST buffers, IAPWS, CODATA, handbook solubilities, PHREEQC 3.
+- results that change: heats of the salt works (KCl 6 %), cold streams with nitrogen below about 130 K.
+- not checked: a measured plant. Open: T1340 (gases that leave), T1341 (double salts), T1342 (pH target with all streams as unknowns).
+- next / blockers: none.
 
 ## 2026-12-25 · T355, T662 · Claude (Duet)
 - done: *Hydrate of a gas mixture* on the Analysis page; 8 of 10 planned cases linked.

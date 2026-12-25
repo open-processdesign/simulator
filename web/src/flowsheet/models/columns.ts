@@ -5,11 +5,13 @@ const when = (value: string, ...names: string[]): Setting[] => names.map((spec) 
 
 const inside = (value: string, ...names: string[]): Setting[] => names.map((spec) => ({ spec, when: ["internals", value] }));
 
+const STATES: Setting = { option: "steady_state", values: ["first", "cold", "hot"] };
+
 const COLUMN: Omit<UnitModelDef, "type" | "category" | "prefix" | "drawings" | "pictures"> = {
   inlets: ["in", "in2", "in3"], outlets: ["top", "bottom"], family: "column",
   groups: [{ key: "number_of_stages", options: ["number_of_stages"] }, { key: "feed_stage", options: ["feed_stage"] }],
   specs: {
-    feed_stage_in2: ["1", "number"], feed_stage_in3: ["1", "number"], boilup_ratio: ["1", "number"], top_rate: ["mol/s", "molar_flow"], bottom_rate: ["mol/s", "molar_flow"], reboiler_duty: ["W", "power"],
+    feed_stage_in2: ["1", "number"], feed_stage_in3: ["1", "number"], reflux_mass_rate: ["kg/s", "mass_flow"], boilup_ratio: ["1", "number"], top_rate: ["mol/s", "molar_flow"], bottom_rate: ["mol/s", "molar_flow"], reboiler_duty: ["W", "power"],
     murphree_efficiency: ["1", "fraction"], stage_heat_loss: ["W", "power"], bottom_temperature: ["K", "temperature"], stage_pressure_drop: ["Pa", "pressure_difference"], column_diameter: ["m", "diameter"],
     tray_spacing: ["m", "length"], weir_height: ["m", "length"], tray_hole_diameter: ["m", "diameter"], hole_area_fraction: ["1", "fraction"], downcomer_area_fraction: ["1", "fraction"],
     stage_packing_height: ["m", "length"], packing_area: ["1/m", "specific_area"], packing_c1: ["1", "number"], packing_c2: ["1", "number"], packing_c3: ["1", "number"],
@@ -17,7 +19,7 @@ const COLUMN: Omit<UnitModelDef, "type" | "category" | "prefix" | "drawings" | "
   settings: [
     ...numbers("feed_stage_in2", "feed_stage_in3"),
     { option: "condenser", values: ["none", "partial", "total"] }, { option: "reboiler", values: ["none", "kettle"] },
-    ...numbers("reflux_ratio", "top_rate", "bottom_rate", "boilup_ratio", "reboiler_duty", "murphree_efficiency", "temperature", "bottom_temperature", "stage_heat_loss", "pressure"),
+    ...numbers("reflux_ratio", "reflux_mass_rate", "top_rate", "bottom_rate", "boilup_ratio", "reboiler_duty", "murphree_efficiency", "temperature", "bottom_temperature", "stage_heat_loss", "pressure"),
     { option: "pressure_profile", values: ["given", "trays", "packing"] },
     ...when("given", "stage_pressure_drop"), ...when("trays", "column_diameter"), ...when("packing", "column_diameter"),
     ...when("trays", "tray_spacing", "weir_height", "tray_hole_diameter", "hole_area_fraction", "downcomer_area_fraction"),
@@ -31,7 +33,7 @@ const COLUMN: Omit<UnitModelDef, "type" | "category" | "prefix" | "drawings" | "
 export const COLUMN_MODELS: UnitModelDef[] = [
   {
     ...COLUMN, type: "stage_column", category: "separation", prefix: "C", drawings: { trays: "stages" }, pictures: { trays: "column_trays" },
-    settings: [...COLUMN.settings, { option: "liquid_phases", values: ["one", "two"] }],
+    settings: [...COLUMN.settings, { option: "liquid_phases", values: ["one", "two"] }, STATES],
   },
   {
     ...COLUMN, type: "rate_based_column", category: "separation", prefix: "C", drawings: { trays: "stages" }, pictures: { trays: "column_trays" },
@@ -52,6 +54,6 @@ export const COLUMN_MODELS: UnitModelDef[] = [
   {
     ...COLUMN, type: "reactive_column", category: "reaction", prefix: "RC", kinetics: true, drawings: { trays: "reactive_stages" }, pictures: { trays: "column_trays" },
     specs: { ...COLUMN.specs, first_reactive_stage: ["1", "number"], last_reactive_stage: ["1", "number"], stage_holdup: ["m3", "volume"] },
-    settings: [...numbers("first_reactive_stage", "last_reactive_stage", "stage_holdup", "catalyst_density"), ...COLUMN.settings],
+    settings: [...numbers("first_reactive_stage", "last_reactive_stage", "stage_holdup", "catalyst_density"), ...COLUMN.settings, STATES],
   },
 ];

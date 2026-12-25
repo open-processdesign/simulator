@@ -140,6 +140,10 @@ Their enthalpies come from another method (`IDEAL`, for `GRAYSON` `SRK`) or the 
 
 ## Salts in water
 
-`PITZER`: the ion-interaction model of Pitzer in the form of Harvie, Møller and Weare (1984) on the molality scale, with ion reactions and precipitating salts. The Debye–Hückel slope follows from the density and the dielectric constant of water. It calculates activity coefficients, osmotic coefficient, pH and which salts precipitate. **Limit:** only the ions of its table, and no vapour phase.
+`PITZER`: the ion-interaction model of Pitzer in the form of Harvie, Møller and Weare (1984) on the molality scale, with ion reactions and precipitating salts. The Debye–Hückel slope follows from the density and the dielectric constant of water. It calculates activity coefficients, osmotic coefficient, pH and which salts precipitate. **Limit:** only the ions of its table.
 
 In a flowsheet the components are salts, acids, bases and crystals with water, as they are weighed in; the ions follow from equilibrium. One solution can be written with several sets of components: HCl with NaOH is NaCl with water. The engine always takes the flows $n_k\ge 0$ that hold the same ions and make $\sum c_kn_k$ smallest, where free acids and bases cost most, dissolved gases less and salts least. So neutralisation and precipitation show as consumed and produced components. Enthalpies count from liquid water and ions at infinite dilution at 25 °C; the heat of a reaction is then part of the enthalpy of the streams and needs no term of its own.
+
+Gas over the solution holds steam, CO₂ and NH₃. Each has the partial pressure that the solution asks for, $p_i=m_i\gamma_i/K_i(T)$ with $K_i$ in mol/(kg Pa), and $p_w=a_wp_w^{sat}$. At a given gas volume $V$ the gas holds $n_i=p_iV/RT$ and the rest stays in the liquid; the total pressure falls as $V$ grows, so one $V$ gives the pressure of the stream. At a given duty the amount of steam is searched instead. **Limits:** the gas is ideal (a warning above 5 bar), and carbamate, which forms where much ammonia meets CO₂, is left out.
+
+A double salt such as carnallite, KMgCl₃·6H₂O, settles where the activity product of its ions reaches its constant, like any crystal. In the liquid it counts as the salts that it is made of. Crystals of varying composition (solid solutions) are not calculated.

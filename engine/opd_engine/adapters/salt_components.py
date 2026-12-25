@@ -11,6 +11,14 @@ Enthalpies of formation of the crystals at 298.15 K: CRC Handbook of Chemistry a
 at https://en.wikipedia.org/wiki/Calcium_chloride. Where the table has None the heat of solution comes from the slope of the solubility constant and is
 less certain (`Component.estimated`). Heat capacities of the crystals: CRC Handbook,
 Perry's Handbook (table 2-151); an estimate where a hydrate has none: the anhydrous salt and ice for its water.
+
+Double salts (T1341) are components of their own: a stream may hold their crystals, and in water they count as the salts they are made of. Enthalpies of
+formation: schoenite, D. D. Wagman et al., J. Phys. Chem. Ref. Data 11, suppl. 2 (1982), as quoted in Chem. Thermodyn. Therm. Anal. 8 (2022) 100085;
+leonite, S. K. Bhattacharia et al., Fluid Phase Equilib. 404 (2015) 141; bloedite, solution calorimetry, RSC Adv. (2021), doi 10.1039/D0RA09501J;
+syngenite with its heat capacity, B. Lothenbach and F. Winnefeld (2006) as in Cemdata07. The others are written as heats of solution at 298.15 K, from
+Thermoddem V1.10 (BRGM; P. Blanc et al., Appl. Geochem. 27 (2012) 2107), in `_DISSOLUTION`; trona too, whose 9.56 kJ/mol (with H⁺ to two HCO₃⁻) is
+in the table as an enthalpy of formation. CAS numbers of bloedite and leonite: no open list to compare
+with was found.
 """
 
 from __future__ import annotations
@@ -70,6 +78,16 @@ _TABLE: dict[str, tuple[str, str, float | None, float | None]] = {
     "7774-34-7": ("Calcium chloride hexahydrate", "CaCl2:6H2O", -2608010.0, None),
     "7791-18-6": ("Magnesium chloride hexahydrate", "MgCl2:6H2O", None, 322.6),
     "13477-34-4": ("Calcium nitrate tetrahydrate", "Ca(NO3)2:4H2O", None, None),
+    # Double salts.
+    "16349-83-0": ("Tripotassium sodium sulfate (glaserite)", "NaK3(SO4)2", None, None),
+    "15083-77-9": ("Magnesium sodium sulfate tetrahydrate (astrakanite)", "Na2Mg(SO4)2:4H2O", -3896400.0, None),
+    "15491-86-8": ("Magnesium potassium sulfate hexahydrate (schoenite)", "K2Mg(SO4)2:6H2O", -4540000.0, None),
+    "15226-80-9": ("Magnesium potassium sulfate tetrahydrate (leonite)", "K2Mg(SO4)2:4H2O", -3942550.0, None),
+    "1318-27-0": ("Magnesium potassium chloride hexahydrate (carnallite)", "KMgCl3:6H2O", None, None),
+    "1318-72-5": ("Magnesium potassium chloride sulfate trihydrate (kainite)", "KMgClSO4:3H2O", None, None),
+    "13780-13-7": ("Calcium potassium sulfate monohydrate (syngenite)", "K2Ca(SO4)2:H2O", -3172000.0, 272.8),
+    "13767-89-0": ("Calcium sodium sulfate (glauberite)", "Na2Ca(SO4)2", None, None),
+    "6106-20-3": ("Sodium sesquicarbonate dihydrate (trona)", "Na3H(CO3)2:2H2O", -2685500.0, None),
     # Gases, acids and bases: always dissolved.
     "124-38-9": ("Carbon dioxide", "CO2", None, None),
     "7664-41-7": ("Ammonia", "NH3", None, None),
@@ -79,6 +97,19 @@ _TABLE: dict[str, tuple[str, str, float | None, float | None]] = {
     "1310-73-2": ("Sodium hydroxide", "NaOH", None, 59.5),
     "1310-58-3": ("Potassium hydroxide", "KOH", None, 68.9),
 }
+# Double salts as ions, without their crystal water; and J/mol of their solution in much water where no enthalpy of formation is at hand.
+_DOUBLE: dict[str, dict[str, float]] = {
+    "NaK3(SO4)2": {"Na+": 1.0, "K+": 3.0, "SO4-2": 2.0},
+    "Na2Mg(SO4)2": {"Na+": 2.0, "Mg+2": 1.0, "SO4-2": 2.0},
+    "K2Mg(SO4)2": {"K+": 2.0, "Mg+2": 1.0, "SO4-2": 2.0},
+    "KMgCl3": {"K+": 1.0, "Mg+2": 1.0, "Cl-": 3.0},
+    "KMgClSO4": {"K+": 1.0, "Mg+2": 1.0, "Cl-": 1.0, "SO4-2": 1.0},
+    "K2Ca(SO4)2": {"K+": 2.0, "Ca+2": 1.0, "SO4-2": 2.0},
+    "Na2Ca(SO4)2": {"Na+": 2.0, "Ca+2": 1.0, "SO4-2": 2.0},
+    "Na3H(CO3)2": {"Na+": 3.0, "HCO3-": 1.0, "CO3-2": 1.0},
+}
+# Thermoddem counts glaserite as K6Na2(SO4)4 (78.36 kJ).
+_DISSOLUTION = {"NaK3(SO4)2": 39180.0, "KMgCl3:6H2O": 9340.0, "KMgClSO4:3H2O": -12950.0, "Na2Ca(SO4)2": -13160.0}
 GASES = {"CO2", "NH3"}
 _FREE = {"HCl", "HNO3", "H2SO4", "NaOH", "KOH", "Ca(OH)2", "Mg(OH)2"}
 
@@ -100,14 +131,14 @@ def _component(cas: str) -> Component:
         return Component(cas, "Water", "H2O", {"H2O": 1.0}, molar_mass("H2O"), (), None, False)
     name, formula, formation, cp = _TABLE[cas]
     salt, _, water = formula.partition(":")
-    ions = dict(SUBSTANCES.get(salt) or {"Ba(OH)2": {}, "Mg(OH)2": {"Mg+2": 1.0, "OH-": 2.0}, "BaSO4": {"Ba+2": 1.0, "SO4-2": 1.0}}[salt])
+    ions = dict(SUBSTANCES.get(salt) or _DOUBLE.get(salt) or {"Ba(OH)2": {}, "Mg(OH)2": {"Mg+2": 1.0, "OH-": 2.0}, "BaSO4": {"Ba+2": 1.0, "SO4-2": 1.0}}[salt])
     if water:
         ions["H2O"] = float(water.removesuffix("H2O") or 1)
     crystals = tuple(sorted((n for n, row in SOLIDS.items() if row[0] == formula and row[3]), key=lambda n: _solid_ln_k(n, T0)))
     if cp is None and crystals:
         anhydrous = next((row[3] for row in _TABLE.values() if row[1] == salt), None)
         cp = (anhydrous or 1000.0 * molar_mass(salt)) + ions.get("H2O", 0.0) * _CP_ICE
-    return Component(cas, name, formula, ions, molar_mass(formula), crystals, cp, bool(crystals) and formation is None)
+    return Component(cas, name, formula, ions, molar_mass(formula), crystals, cp, bool(crystals) and formation is None and formula not in _DISSOLUTION)
 
 
 def masters(ions: dict[str, float]) -> dict[str, float]:
@@ -127,6 +158,8 @@ def crystal_enthalpy(cas: str) -> float:
     part, formation = COMPONENTS[cas], _TABLE[cas][2]
     if formation is not None:
         return formation - sum(n * (_H_WATER if ion == "H2O" else IONS[ion][0]) for ion, n in solid_in_masters(part.crystals[0]).items())
+    if part.formula in _DISSOLUTION:
+        return -_DISSOLUTION[part.formula]
     d = 0.05
     return -R * T0 * T0 * (_solid_ln_k(part.crystals[0], T0 + d) - _solid_ln_k(part.crystals[0], T0 - d)) / (2 * d)
 
@@ -141,7 +174,9 @@ def _cost(part: Component) -> float:
     if part.formula in _FREE:
         return charge * 100.0
     place = list(_TABLE).index(part.cas)
-    return charge * (1.0 + 1e-3 * math.sqrt(place + 2)) + 0.05 * part.ions.get("H2O", 0.0)
+    # A double salt is dearer than the salts it is made of: in water there is no difference between them.
+    double = 0.5 if part.formula.partition(":")[0] in _DOUBLE else 0.0
+    return charge * (1.0 + 1e-3 * math.sqrt(place + 2)) + 0.05 * part.ions.get("H2O", 0.0) + double
 
 
 class Incomplete(ValueError):
@@ -205,7 +240,7 @@ def missing_component(parts: list[Component], ions: dict[str, float]) -> Compone
     """A component that, added to the list, lets it hold these ions; None if one is not enough."""
     listed = {p.cas for p in parts}
     for part in COMPONENTS.values():
-        if part.cas in listed or part.formula in _FREE or ":" in part.formula or not set(part.ions) <= {*ions, "OH-", "HCO3-", "H+", "H2O"}:
+        if part.cas in listed or part.formula in _FREE or part.formula in _DOUBLE or ":" in part.formula or not set(part.ions) <= {*ions, "OH-", "HCO3-", "H+", "H2O"}:
             continue
         reactions = Reactions([*parts, part])
         target = np.array([ions.get(m, 0.0) for m in reactions.names])

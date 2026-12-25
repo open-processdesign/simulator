@@ -140,6 +140,10 @@ Entalpileri başka bir yöntemden gelir (`IDEAL`, `GRAYSON` için `SRK`) ya da s
 
 ## Suda tuzlar
 
-`PITZER`: Pitzer'in iyon etkileşim modeli, Harvie, Møller ve Weare'in (1984) biçimiyle, molalite ölçeğinde; iyon tepkimeleri ve çöken tuzlarla. Debye–Hückel eğimi suyun yoğunluğundan ve dielektrik sabitinden gelir. Aktiflik katsayılarını, ozmotik katsayıyı, pH'ı ve hangi tuzların çöktüğünü hesaplar. **Sınır:** yalnız tablosundaki iyonlar; buhar fazı yoktur.
+`PITZER`: Pitzer'in iyon etkileşim modeli, Harvie, Møller ve Weare'in (1984) biçimiyle, molalite ölçeğinde; iyon tepkimeleri ve çöken tuzlarla. Debye–Hückel eğimi suyun yoğunluğundan ve dielektrik sabitinden gelir. Aktiflik katsayılarını, ozmotik katsayıyı, pH'ı ve hangi tuzların çöktüğünü hesaplar. **Sınır:** yalnız tablosundaki iyonlar.
 
 Akış şemasında bileşenler, tartılıp konduğu gibi tuzlar, asitler, bazlar ve sulu kristallerdir; iyonlar dengeden çıkar. Aynı çözelti birkaç bileşen takımıyla yazılabilir: HCl ile NaOH, NaCl ile sudur. Motor her zaman aynı iyonları taşıyan $n_k\ge 0$ akışlarından $\sum c_kn_k$ toplamını en küçük yapanı alır; serbest asit ve bazların katsayısı en büyük, çözünmüş gazlarınki daha küçük, tuzlarınki en küçüktür. Böylece nötrleşme ve çökelme, tüketilen ve üretilen bileşenler olarak görünür. Entalpi, 25 °C'deki sıvı sudan ve sonsuz seyreltik iyonlardan sayılır; tepkime ısısı akımların entalpisinin içindedir, ayrı bir terim gerekmez.
+
+Çözeltinin üstündeki gazda buhar, CO₂ ve NH₃ bulunur. Her birinin kısmi basıncı çözeltinin gerektirdiği kadardır: $p_i=m_i\gamma_i/K_i(T)$, $K_i$ mol/(kg Pa) cinsinden; su için $p_w=a_wp_w^{sat}$. Verilen bir gaz hacmi $V$ için gazda $n_i=p_iV/RT$ vardır, kalanı sıvıdadır; $V$ büyüdükçe toplam basınç düşer, bu yüzden akımın basıncını tek bir $V$ verir. Isı yükü verildiğinde bunun yerine buhar miktarı aranır. **Sınırlar:** gaz idealdir (5 bar üzerinde uyarı çıkar); çok amonyağın CO₂ ile karşılaştığı yerde oluşan karbamat hesapta yoktur.
+
+Karnalit (KMgCl₃·6H₂O) gibi bir çift tuz, her kristal gibi, iyonlarının aktiflik çarpımı kendi sabitine ulaşınca çöker. Sıvıda, onu oluşturan tuzlar olarak sayılır. Bileşimi değişen kristaller (katı çözeltiler) hesaplanmaz.

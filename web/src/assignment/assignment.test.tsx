@@ -38,7 +38,10 @@ const results: RunResults = {
 describe("assignment checks", () => {
   it("accepts results within the tolerance and never stores the value", async () => {
     const target = await makeTarget({ kind: "unit", id: "F-1", name: "duty" }, 1653369, "W", 0.02);
-    expect(JSON.stringify(target)).not.toMatch(/1653/);
+    const { salt, hash, ...readable } = target; // the random salt and the hash can hold any digits by chance
+    expect(JSON.stringify(readable)).not.toMatch(/1653/);
+    expect(salt).toMatch(/^[0-9a-f]{16}$/);
+    expect(hash).toMatch(/^[0-9a-f]{16}$/);
     expect(await checkTarget(target, 1653369)).toBe(true);
     expect(await checkTarget(target, 1653369 * 1.015)).toBe(true);
     expect(await checkTarget(target, 1653369 * 0.985)).toBe(true);

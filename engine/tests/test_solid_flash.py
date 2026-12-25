@@ -44,6 +44,16 @@ def test_sublimation_pressure():
         assert _slope(T) == pytest.approx((math.log(sublimation_pressure(T + 1e-3)) - math.log(sublimation_pressure(T - 1e-3))) / 2e-3, rel=1e-6)
 
 
+def test_sublimation_pressure_below_154_kelvin():
+    """Equation 3.12 ends at 154 K. The polynomial of Fray and Schmitt (2009) goes on from there without a step, and agrees with
+    ln (p / hPa) = 23.3494 − 3182.48/T (Mars, 1992, p. 959, for 120 to 160 K), which was not used."""
+    assert sublimation_pressure(153.999999) == pytest.approx(sublimation_pressure(154.0), rel=1e-6)
+    assert _slope(153.999) == pytest.approx(_slope(154.0), rel=0.01)
+    for T in (120, 130, 140, 150):
+        assert sublimation_pressure(T) == pytest.approx(100 * math.exp(23.3494 - 3182.48 / T), rel=0.02)
+        assert _slope(T) == pytest.approx((math.log(sublimation_pressure(T + 0.01)) - math.log(sublimation_pressure(T - 0.01))) / 0.02, rel=1e-6)
+
+
 def test_heat_of_sublimation():
     """25.2 kJ/mol at 195 K from Giauque and Egan's calorimeter. The 26.1 kJ/mol at 207 K of Stephenson and Malanowski (both in the NIST WebBook) come from
     vapour pressures with an ideal gas, and the slope of our curve gives the same; with the real gas volume the heat is 4.5 % lower."""
@@ -60,10 +70,9 @@ def test_equilibrium_material_and_order(z, T, P, phases):
     n = [10 * z["m"], 10 * z["c"]]
     found = flash(fluid, n, [1], T, P)
     s = found.solids.get(1, 0.0)
-    assert s > 0 and found.left[1] + s == pytest.approx(n[1], rel=1e-14)
-    phase = found.fluid.gas or found.fluid.liquid0
-    assert ("V" if found.fluid.gas else "L") == phases[1]
-    assert float(phase.fugacities()[1]) == pytest.approx(fluid.solid(1, T, P)[0], rel=1e-8)
+    assert s > 0 and sum(p.amount * p.xs[1] for p in found.fluids) + s == pytest.approx(n[1], rel=1e-14)
+    assert ("V" if found.gas else "L") == phases[1]
+    assert float(found.fluids[0].phase.fugacities()[1]) == pytest.approx(fluid.solid(1, T, P)[0], rel=1e-8)
 
 
 def test_three_phases_at_once():
@@ -72,13 +81,12 @@ def test_three_phases_at_once():
     found = None
     for T in [150 + 0.5 * k for k in range(10, 60)]:
         trial = flash(fluid, [6.0, 2.0, 2.0], [1], T, 3e6)
-        beta = trial.fluid.VF
-        if trial.solids and beta is not None and 0.02 < beta < 0.98:
+        if trial.solids and trial.gas and trial.liquids and 0.2 < trial.gas.amount < 9.8:
             found = trial
             break
     assert found is not None
     f_solid = fluid.solid(1, found.T, 3e6)[0]
-    assert float(found.fluid.gas.fugacities()[1]) == pytest.approx(f_solid, rel=1e-7) and float(found.fluid.liquid0.fugacities()[1]) == pytest.approx(f_solid, rel=1e-6)
+    assert float(found.gas.phase.fugacities()[1]) == pytest.approx(f_solid, rel=1e-7) and float(found.liquids[0].phase.fugacities()[1]) == pytest.approx(f_solid, rel=1e-6)
 
 
 def test_heat_gives_the_temperature_back_and_counts_the_solid():
@@ -135,16 +143,14 @@ def test_random_mixtures_close():
         T, P = rng.uniform(165, 214), rng.uniform(2e5, 4e6)
         found = flash(fluid, n, [1], T, P)
         s = found.solids.get(1, 0.0)
-        phase = found.fluid.gas or found.fluid.liquid0
-        gap = math.log(float(phase.fugacities()[1]) / fluid.solid(1, T, P)[0])
+        gap = math.log(float(found.fluids[0].phase.fugacities()[1]) / fluid.solid(1, T, P)[0])
         assert abs(gap) < 1e-7 if s else gap < 1e-9
 
 
 @pytest.mark.parametrize(("components", "z", "package", "request_", "code"), [
     ([METHANE, NITROGEN], {"m": 0.5, "n": 0.5}, "PR", {}, "solid_no_co2"),
-    ([METHANE, CO2], {"m": 0.0, "c": 1.0}, "PR", {}, "solid_everything"),
     ([METHANE, CO2], {"m": 0.5, "c": 0.5}, "IDEAL", {}, "solid_package"),
-    ([METHANE, CO2], {"m": 0.5, "c": 0.5}, "PR", {"temperature": 100.0}, "out_of_range"),
+    ([METHANE, CO2], {"m": 0.5, "c": 0.5}, "PR", {"temperature": 80.0}, "out_of_range"),
     ([METHANE, CO2], {"m": 0.5, "c": 0.5}, "PR", {"stream": "X"}, "solve_first"),
     ([METHANE, CO2], {"m": 0.5, "c": 0.5}, "PR", {"given": "duty", "duty": -1e9}, "solid_too_cold"),
 ])

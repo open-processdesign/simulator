@@ -2394,6 +2394,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1300 (density of a liquid above 0.9 Tc).
 - next / blockers: none.
 
+## 2026-12-24 · T358, T665 · Claude
+- done: gas, up to two liquids and several pure solids in one search (D496); ten planned cases linked (`test_val_four_phases.py`); two Validation Center cases; *Freezing out* shows the second liquid.
+- found and fixed: the sublimation pressure of dry ice below 154 K; one solid at the end of its curve stopped the whole calculation; the heat asked for at a eutectic gave one end of the jump instead of the mixture.
+- known differences: 20 to 60 % too much CO₂ in cold liquid methane with the k_ij of the data base.
+- next / blockers: none.
+
 ## 2026-12-24 · T691, T702, T703, T705, T713 to T715, T717 · Claude
 - done: 37 of 40 planned cases of extractive columns, strippers, tray limits and packings linked (`test_val_internals.py`); three Validation Center cases (ProSimPlus, Aspen Plus); a newer fit of the entrainment chart (D495).
 - found and fixed: the hydraulics of a packing with nearly no liquid ended in an unexplained error.

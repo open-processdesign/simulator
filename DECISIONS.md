@@ -1366,6 +1366,26 @@ With `condenser_temperature` the reflux had the state of the distillate; with a 
 
 The share filled is an event of the integrator like the other limits; the run ends at the moment the vessel is full, whatever the accuracy.
 
+## D820 — Gas over a salt solution is ideal and holds steam, CO₂ and NH₃ (Claude; T1340)
+
+Solution, crystals and gas are brought to equilibrium with Pitzer's activities and the Henry constants that belong to the same tables (PHREEQC), not those of `henry.py`. The gas is ideal: at 5 bar CO₂ is some 3 % away from that, and a warning says so above. The unknown is the volume of the gas, because the pressure then has one root. A gas leaves only if its component is in the list; otherwise a warning names it.
+
+## D821 — Ammonia gets interaction terms from a second source (Claude; T1340)
+
+The tables of PHREEQC have none for ammonia with itself, and the pressure over strong ammonia water came out up to 55 % too low. The terms of Clegg and Brimblecombe (1989), as listed by Marion et al. (Icarus 220 (2012) 932), bring 19 measured points within 10 %.
+
+## D822 — Double salts are components, and count in water as the salts they are made of (Claude; T1341)
+
+A crystal of carnallite is one component of the stream; dissolved it is KCl and MgCl₂. The cost of writing a solution with a double salt is a little higher than with its parts, so it appears only as a crystal. Only salts whose constant and heat both have an open source were taken.
+
+## D823 — Syngenite takes another constant than PHREEQC (Claude; T1341)
+
+PHREEQC gives log K = −6.43 at 25 °C; ColdChem −7.47, Thermoddem −7.44 and Cemdata −7.20 agree with each other. ColdChem's equation is used; it gives 4.1 % K₂SO₄ beside gypsum at 40 °C where a patent reports about 4 %.
+
+## D824 — A step past neutralisation is read as the opposite reagent (Claude; T1342)
+
+With every stream as an unknown, a step of the solver can give a negative flow of acid. Cutting it to zero lost ions and stopped the solution. Such a stream is now rewritten with the same ions first (less acid is more base). Streams without negative flows stay untouched, because a gas beside a solution must not be written as dissolved.
+
 ## D810 — Gases in water follow IAPWS (Claude; T1346)
 
 Tests over the whole temperature range showed Henry's constants in water up to 22 times too high at 200 °C, because fits near room temperature were extrapolated. For the 14 gases of the IAPWS guideline G7-04 its equation comes first (built by `scripts/build_henry_iapws.py`, own fit of the form the engine uses, within 0.22 %); Sander's compilation and ChemSep serve the rest. The limit of the PSRK test for nitrogen at 25 °C went from 25 to 26 %, because its reference value changed.

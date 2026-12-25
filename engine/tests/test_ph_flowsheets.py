@@ -354,7 +354,8 @@ def test_a_ph_target():
     (["H2O", "Na2SO4"], [(310.0, {"H2O": KG, "Na2SO4": 3.0})], at(10), "brine_missing_crystal", "Na2SO4:10H2O"),
     (["H2O", "HCl", "NaOH"], [(298.15, {"H2O": KG, "HCl": 1.0}), (298.15, {"H2O": KG, "NaOH": 1.0})], None, None, None),
     (["H2O", "CaCl2", "Na2CO3", "CaCO3"], [(298.15, {"H2O": KG, "CaCl2": 0.2}), (298.15, {"H2O": KG, "Na2CO3": 0.2})], None, "brine_incomplete", "NaCl"),
-    (["H2O", "Na2SO4", "MgSO4", "Na2SO4:10H2O", "MgSO4:7H2O"], [(320.0, {"H2O": KG, "Na2SO4": 2.5, "MgSO4": 2.5})], at(30), "brine_double_salt", "Na2Mg(SO4)2:4H2O"),
+    (["H2O", "Na2SO4", "MgSO4", "Na2SO4:10H2O", "MgSO4:7H2O"], [(320.0, {"H2O": KG, "Na2SO4": 2.5, "MgSO4": 2.5})], at(30), "brine_missing_crystal", "Na2Mg(SO4)2:4H2O"),
+    (["H2O", "NaNO3", "Na2SO4", "Na2SO4:10H2O"], [(330.0, {"H2O": KG, "NaNO3": 8.0, "Na2SO4": 2.0})], at(25), "brine_double_salt", "Na3SO4NO3.H2O"),
     (["H2O", "NaCl"], [(298.15, {"H2O": KG, "NaCl": 1.0})], ("heater", {"duty": q(1e6, "W")}), "brine_range", None)])
 def test_what_is_missing_is_named(names, feeds, then, code, component):
     result = ReferenceAdapter().simulate(plant(names, feeds, then))
@@ -367,7 +368,7 @@ def test_what_is_missing_is_named(names, feeds, then, code, component):
 
 
 @pytest.mark.parametrize("names, feeds, then, code", [
-    (["H2O", "NaHCO3", "HCl", "NaCl", "CO2"], [(298.15, {"H2O": KG, "NaHCO3": 0.5}), (298.15, {"H2O": KG, "HCl": 0.5})], None, "brine_gas_escapes"),
+    (["H2O", "NaHCO3", "HCl", "NaCl", "Na2CO3", "NaOH"], [(298.15, {"H2O": KG, "NaHCO3": 0.5})], at(80), "brine_gas_escapes"),
     (["H2O", "Mg(NO3)2"], [(298.15, {"H2O": KG, "Mg(NO3)2": 1.0})], None, "brine_no_crystals"),
     (["H2O", "KNO3"], [(298.15, {"H2O": KG, "KNO3": 1.0})], at(90), "brine_crystal_range"),
     (["H2O", "Na2CO3", "Na2CO3:10H2O", "NaHCO3"], [(298.15, {"H2O": KG, "Na2CO3": 2.0})], at(10), "brine_heat_estimated"),
@@ -401,7 +402,7 @@ def test_crystals_of_a_gas_cannot_be_fed():
 
 def test_water_alone_and_twice_the_flow():
     """Properties are per mole: twice the feeds give the same temperature, pH and composition."""
-    names, feeds = ["H2O", "NH3", "H2SO4", "(NH4)2SO4"], [(298.15, {"H2O": KG, "H2SO4": 3.0}), (298.15, {"H2O": 6.0, "NH3": 6.1})]
+    names, feeds = ["H2O", "NH3", "H2SO4", "(NH4)2SO4"], [(298.15, {"H2O": KG, "H2SO4": 3.0}), (298.15, {"H2O": 24.0, "NH3": 6.1})]
     one, two = (product(names, [(T, {f: n * k for f, n in amounts.items()}) for T, amounts in feeds]) for k in (1, 2))
     assert two["temperature"]["value"] == pytest.approx(one["temperature"]["value"], abs=1e-7) and two["ph"]["value"] == pytest.approx(one["ph"]["value"], abs=1e-6)
     assert two["mass_flow"]["value"] == pytest.approx(2 * one["mass_flow"]["value"])
@@ -415,7 +416,7 @@ def test_table_of_crystals_against_a_second_one():
     from chemicals.heat_capacity import CRC_standard_data
     from chemicals.reaction import Hfs
 
-    from opd_engine.adapters.salt_components import _H_WATER, _TABLE
+    from opd_engine.adapters.salt_components import _DOUBLE, _H_WATER, _TABLE
 
     dry = {formula: (cas, h, cp) for cas, (_, formula, h, cp) in _TABLE.items() if ":" not in formula}
     compared = 0
@@ -431,6 +432,8 @@ def test_table_of_crystals_against_a_second_one():
         if ":" not in formula:
             continue
         salt, water = formula.split(":")
+        if salt in _DOUBLE:
+            continue
         n = int(water.removesuffix("H2O") or 1)
         base, _, base_cp = dry[salt]
         if h is not None:

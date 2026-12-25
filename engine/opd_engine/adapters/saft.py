@@ -86,6 +86,12 @@ def _table(package: str) -> dict[frozenset[str], list[float]]:
     return _pcsaft_pairs() if package == "PCSAFT" else _cpa_pairs()
 
 
+def published_kij(cas_i: str, cas_j: str) -> float | None:
+    """k_ij of PC-SAFT by Rehner et al., fitted to vapour–liquid measurements of the pair."""
+    row = _pcsaft_pairs().get(frozenset((cas_i, cas_j)))
+    return row[0] if row else None
+
+
 @lru_cache(maxsize=256)
 def interaction(package: str, cas_i: str, cas_j: str) -> Found | None:
     """k_ij of a pair, or None where nothing is known (the engine then uses 0)."""

@@ -8,7 +8,8 @@ takes the place of that entry.
 Conventions: NRTL τ_ij = b_ij/T, or a_ij + b_ij/T for the pairs of `data/nrtl_temperature.py` (T366),
 which come first; Wilson Λ_ij = exp(a_ij + b_ij/T) with a_ij = ln(V_j/V_i) at 25 °C;
 UNIQUAC τ_ij = exp(b_ij/T) with the r and q of `reference._uniquac_size`; k_ij does not depend on
-temperature. The parameters hold in the range of the measurements, which the reference names.
+temperature. The parameters hold in the range of the measurements, which the reference names; the
+solver warns when a separation is more than `FAR` outside it.
 """
 
 from __future__ import annotations
@@ -19,11 +20,17 @@ from typing import NamedTuple
 from ..data import nrtl_temperature, vle_parameters as data
 
 
+# K. With b_ij alone, matched at one end of the 182 pairs of `nrtl_temperature` measured over 50 K or more, γ is off
+# by 5 % at 20 K, 10 % at 40 K, 13 % at 50 K and 23 % at 75 K from there (median of the rms error; D812).
+FAR = 50.0
+
+
 class Measured(NamedTuple):
     b: tuple[float, float]  # b_ij, b_ji in K
     a: tuple[float, float]  # a_ij, a_ji of Wilson and NRTL
     alpha: float
     reference: str
+    span: tuple[float, float]  # lowest and highest temperature of the measurements, K
 
 
 @lru_cache(maxsize=1)
@@ -67,7 +74,7 @@ def activity(model: str, cas_i: str | None, cas_j: str | None, wide: bool = True
         first, second, alpha, a12, a21, _, low, high, *_ = numbers.split()
         turn = 1 if cas_i <= cas_j else -1
         return Measured((float(first), float(second))[::turn], (float(a12), float(a21))[::turn], float(alpha),
-                        _reference(low, high, articles, _wide()[1]))
+                        _reference(low, high, articles, _wide()[1]), (float(low), float(high)))
     found = _find(model, cas_i, cas_j)
     if found is None:
         return None
@@ -75,7 +82,7 @@ def activity(model: str, cas_i: str | None, cas_j: str | None, wide: bool = True
     turn = 1 if cas_i <= cas_j else -1
     b = (float(first), float(second))[::turn]
     a = (float(third), -float(third))[::turn] if model == "Wilson" else (0.0, 0.0)
-    return Measured(b, a, float(third) if model == "NRTL" else 0.0, _reference(low, high, articles))
+    return Measured(b, a, float(third) if model == "NRTL" else 0.0, _reference(low, high, articles), (float(low), float(high)))
 
 
 @lru_cache(maxsize=4096)

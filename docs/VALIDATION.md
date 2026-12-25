@@ -1605,15 +1605,33 @@ These DWSIM cases show that two programs agree with the same parameters, not tha
 
 **Limits.** An adiabatic stirred tank with the two methanol reactions does not converge from a cold start; the reactor says so. Temperature ranges are missing for six laws, because their articles give none.
 
-## Hydrate of gas mixtures (T355)
+## Hydrate of gas mixtures (T355, T1302)
+
+The constants are those of NeqSim. None was changed for any of these data.
+
+| Case | Reference | Largest difference |
+|---|---|---|
+| Methane, 273 to 293 K | five measured points (T195) | 4 % in pressure |
+| Carbon dioxide, 275 and 278 K | Kimura et al., Molecules 26 (2021) | 3 % |
+| Carbon dioxide with 10 % methane, 280.9 and 282.6 K | Energies 11 (2018) 1984 | 6 %, 0.5 K |
+| Methane; with 10 or 20 % nitrogen; with 10 to 20 % CO₂, 5 to 25 MPa | Sadeq et al., J. Nat. Gas Sci. Eng. 38 (2017) 59 | 0.8 K |
+| Methane with 31 and 36 % nitrogen | the same | 1.4 K low |
+| Nitrogen with 26 and 36 % CO₂ | the same | 1.5 K low |
+| CO₂ with 0.2 to 7.6 % H₂S, 263 to 284 K | Chen et al., Ind. Eng. Chem. Res. (2015) | 9 %, 0.9 K |
+| Methane, ethane and propane, 36/54/10 and 45/46/9 % | Holder and Hand, AIChE J. 28 (1982) 440 | 4 % and 19 % (1.5 K high) |
+| The same with 17/71/12 % | the same | 27 %, 1.7 K low |
+
+**Beside ice.** The activity of water is that of ice, from the heat of fusion, the heat capacities and the volumes; it meets the IAPWS melting curve within 0.2 K up to 39 MPa.
 
 | Case | Reference | Largest difference in pressure |
 |---|---|---|
-| Methane, 273 to 293 K | five measured points (T195) | 4 % |
-| Carbon dioxide, 275 and 278 K | Kimura et al., Molecules 26 (2021) | 3 % |
-| Carbon dioxide with 10 % methane, 280.9 and 282.6 K | Energies 11 (2018) 1984 | 6 %, 0.5 K |
+| Methane, 263 to 273 K | literature values in Circone, Kirby and Stern, J. Phys. Chem. B 109 (2005) 9468 | 4 % |
+| CO₂ (with 0.1 % SO₂), 263 to 272 K | Chen et al. (2015) | 2 % |
+| Methane, ethane and propane at 0.1 MPa (−82, −34, −14 °C) | Melnikov et al., 8th Int. Conf. on Permafrost (2003) | 7 %, 5 %, 13 % |
 
-**Limits.** The same mixture at 285.0 K comes out 20 % high. Mixtures with ethane, propane, butanes, nitrogen or H₂S were not compared with measurements. Only with liquid water, from 0 to 25 °C.
+**Water per molecule of gas.** Methane: 6.1 to 6.5 against 5.99 ± 0.07 measured (Circone et al.), 2 to 9 % too high: the constants fill the small cage too little.
+
+**Limits.** CO₂ with 10 % methane at 285.0 K comes out 20 % high. Methane with H₂S and mixtures with butanes were not compared: no openly readable table was found (T1360). Range −83 to 25 °C.
 
 ## Planned cases that had no test (T1346; `engine/tests/test_val_method_ranges.py`, `test_val_phase_cases.py`, `test_val_unit_cases.py`)
 

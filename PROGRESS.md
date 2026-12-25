@@ -2463,6 +2463,15 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1347 (diffusion in liquids far from ideal); T595 and T716 as before.
 - next / blockers: none.
 
+## 2026-12-25 · T1301, T1302 · Claude
+
+- Done: freeze-out drum with an outlet for dry ice and other pure solids (`unit_models/freeze_out.py`, D840); hydrate beside ice down to −83 °C and with the number of water molecules per gas molecule (`calc/gas_hydrate.py`, D841); three cases in the Validation Center.
+- Results that change: none above 0 °C. Below, the hydrate tool answers instead of refusing.
+- Not checked: no measured drum; hydrate of methane with H₂S and of butanes (T1360, no open table).
+- Open: gas with much ethane or nitrogen comes out 1.5 to 1.7 K low.
+- Next: T1281, T1283, T1282, T1273.
+- Blockers: none.
+
 ## 2026-12-25 · T1280 · Claude (Duet)
 - done: the flowsheet warns when a component would freeze in a stream; dry ice agrees with four measured frost points within 2 K.
 - open: T1301 (solid outlet).

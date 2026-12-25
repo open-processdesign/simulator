@@ -1390,6 +1390,14 @@ Before, the heat of solution came from the slope of the solubility constant, whi
 
 Nitrogen and similar gases can form a liquid of their own only near or below their critical temperature. The search for two liquids tried its pairs at 280 K and above and never saw them, so cold mixtures with ammonia or ethane lacked a phase. Such pairs are now tried at 0.6 and 0.85 of the lower critical temperature, and count only below 1.05 of it: warm natural gas keeps the fast flash. A phase with one volume root counts as gas only if it can also be compressed; cold liquid at 100 bar has a P V/RT like a gas. This replaces the critical volume of D496 as the criterion: it also holds for liquids of large molecules, and dense hydrogen stays a gas. A flash at a given vapour fraction whose phases do not add up to the mixture is rejected and solved again with flashes at given temperature. The vapour fraction can be the same over 50 K where one component is all liquid and the rest all gas; the flash may then return any of these temperatures.
 
+## D840 — Frozen components leave a drum by an outlet of their own (Claude; T1301)
+
+The freeze-out drum solves gas, up to two liquids and pure solids (`calc/solid_flash.py`) at a given pressure and temperature or duty, and has an outlet for the solid. That stream is marked as frozen: its enthalpy, entropy and density are those of the solid. Only a product or a heater accepts it, since no other unit has an equation for a solid of a component; everything else is refused with a message instead of being calculated as a liquid. Other units keep the warning `stream_freezes`. Mixed crystals and frost on walls are left out.
+
+## D841 — Hydrate beside ice, and no refit to the new measurements (Claude; T1302)
+
+Below the point where water would freeze, the activity of the water is that of ice, from the heat of fusion, the heat capacities and the volumes; the Langmuir constants stay those of NeqSim. About ninety measured points were added. The largest differences (gas with 70 % ethane 1.7 K low, much nitrogen at 5 MPa 1.5 K low) are written down as gaps and not fitted away: the data are few and come from one laboratory per system.
+
 ## D763 — Every stream is asked whether it freezes (Claude, Duet; T1280)
 
 After the flowsheet has converged each stream is tested with the fugacities of `calc/solid_flash.py`; a component whose solid would form gives a warning with its streams. The result itself does not change. Methods without fugacities of a liquid or with salts of their own (KVALUE, GRAYSON, IAPWS97, PITZER) are left out, and so are components without melting point or heat of fusion. A separate outlet for the solid is T1301.

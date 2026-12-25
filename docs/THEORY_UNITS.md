@@ -94,6 +94,8 @@ Arrhenius law with powers, and optional reverse reaction and adsorption terms; $
 
 $$r = \frac{k_0e^{-E_a/RT}\prod_iC_i^{n_i} - k_0'e^{-E_a'/RT}\prod_iC_i^{n_i'}}{\left(1+\sum_jK_j\prod_iC_i^{n_{ij}}\right)^m}$$
 
+With an equilibrium constant $K$ the numerator is $k\prod_iC_i^{n_i}\,(1-Q/K)$ instead. Orders and energies may be negative, as in published laws that lump adsorption steps into the rate constant; where a substance with a negative order is absent such a law has no value, so the feed must contain it.
+
 - **CSTR** (`cstr`): $n_{i,out} = n_{i,in} + V\sum_r\nu_{ir}r_r$ at the state of the outlet.
 - **Plug-flow reactor (PFR)** (`pfr`): $dn_i/dV = \sum_r\nu_{ir}r_r$; a given duty is spread evenly over the volume.
 - **Packed-bed reactor** (`packed_bed_reactor`): plug flow through tubes with a coolant and the pressure drop of Ergun. For one reaction the film and the pores can be included, with the Thiele modulus $\phi$ and $\eta = \frac{1}{\phi}\left(\coth3\phi-\frac{1}{3\phi}\right)$:

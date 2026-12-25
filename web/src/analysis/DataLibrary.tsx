@@ -21,6 +21,8 @@ const GRID_REGIONS = ["AKGD", "AKMS", "AZNM", "CAMX", "ERCT", "FRCC", "HIMS", "H
 const COSTS = ["blast_gate_damper", "circular_canopy_hood", "duct_elbow", "high_energy_venturi", "low_energy_venturi", "manual_butterfly_damper", "manual_louvered_damper", "packaged_jet_venturi", "packed_tower_absorber",
   "pneumatic_butterfly_damper", "push_pull_hood", "rectangular_canopy_hood", "side_draft_hood", "slotted_backdraft_hood"];
 const SIZE_KIND: Record<string, string> = { "m3/s": "volumetric_flow", m: "length", m2: "area" };
+/** A quantity of the unit system, or a fixed unit and the factor from SI to it. */
+const METAL_UNITS: Record<string, string | [string, number]> = { thermal_conductivity: "conductivity", specific_heat: "specific_heat", elastic_modulus: ["GPa", 1e-9], thermal_expansion: ["10⁻⁶/K", 1e6], yield_strength_ratio: ["%", 100] };
 const METHANOL_WATER = "67-56-1 7732-18-5", NAPHTHALENE = "91-20-3";
 
 /** Names in the records are identifiers in English; they are shown as words, as the source has them. */
@@ -40,6 +42,7 @@ export function DataLibrary() {
   const [region, setRegion] = useState("US");
   const [pair, setPair] = useState(METHANOL_WATER);
   const [solute, setSolute] = useState(NAPHTHALENE);
+  const [substance, setSubstance] = useState("");
   const name = (key: string, values: Record<string, unknown> = {}) => t(`analysis.data_library.${key}`, values);
   const request: Record<Set, object> = {
     kinetics_library: {}, catalyst_data: {}, fouling: {}, list_tray_geometry: {}, structured_packings: {}, corrosion: {},
@@ -56,18 +59,27 @@ export function DataLibrary() {
   // The lists come with the first answer and do not depend on the choice.
   const pairs = result?.pairs ?? [{ a: "67-56-1", b: "7732-18-5", name: "methanol – water" }];
   const solutes = result?.solutes ?? [{ cas: NAPHTHALENE, name: "naphthalene" }];
-  const rows = current ? result?.records ?? result?.factors ?? [] : [];
+  const all = current ? result?.records ?? result?.factors ?? [] : [];
+  const substances = set === "kinetics_library" ? [...new Map(all.flatMap((r) => Object.entries(r.components as Record<string, string>)))].sort((a, b) => a[1].localeCompare(b[1])) : [];
+  const rows = substance && set === "kinetics_library" ? all.filter((r) => substance in (r.components as object)) : all;
   const unit = (kind: string) => (units.unit(kind) === "–" ? "" : ` [${units.unit(kind)}]`);
   const plain = (v: unknown, digits = 3) => (typeof v === "number" ? (v !== 0 && Math.abs(v) < 1e-3 ? v.toExponential(2).replace(".", lang === "tr" ? "," : ".") : Math.abs(v) < 1 ? v.toLocaleString(lang, { maximumSignificantDigits: 4 }) : formatNumber(v, lang, digits)) : "–");
   const range = (kind: string, r: Range) => (r ? (r[0] === r[1] ? show(kind, r[0]) : `${show(kind, r[0])} … ${show(kind, r[1])}`) : "–");
+  /** Values of a metal in the unit usual for the property. */
+  const metal = (r: Row, ...values: (number | null)[]) => {
+    const property = r.property as string, kind = METAL_UNITS[property];
+    if (values[0] === null) return "–";
+    const texts = typeof kind === "string" ? values.map((v) => show(kind, v!)) : values.map((v) => formatNumber(v! * kind[1], lang, 1));
+    return `${[...new Set(texts)].join(" … ")} ${typeof kind === "string" ? units.unit(kind) : kind[0]}`;
+  };
   const sizeKind = SIZE_KIND[String(rows[0]?.unit)] ?? "dimensionless";
 
   type Column = [label: string, cell: (r: Row) => ReactNode, number?: boolean];
   const columns: Record<Set, Column[]> = {
     kinetics_library: [
-      [name("reaction"), (r) => equation(r)],
+      [name("reaction"), (r) => <>{equation(r)}<span className="block text-xs text-subtle">{String(r.conditions ?? "")}</span></>],
       [name("catalyst"), (r) => String(r.catalyst ?? "–")],
-      [name("rate"), (r) => { const k = r.reaction as Kinetics, u = (r.si_units as { A: string }).A.replace("^6", "⁶").replace("^3", "³").replace("kg_cat", "kg").replace(/ (?=\w+\)?)/g, "·"); return <>{name("forward", { k: plain(k.k0, 6), unit: u, e: plain(k.Ea / 1000, 1) })}{k.reverse && <><br />{name("reverse", { k: plain(k.reverse.k0, 6), unit: u, e: plain(k.reverse.Ea / 1000, 1) })}</>}</>; }],
+      [name("rate"), (r) => <RateText row={r} lang={lang} />],
       [name("valid") + unit("temperature"), (r) => range("temperature", (r.validity as { temperature: Range }).temperature), true],
     ],
     catalyst_data: [
@@ -85,7 +97,8 @@ export function DataLibrary() {
     ],
     material_properties: [
       [name("material"), (r) => words(r.material)], [name("conditions"), (r) => String(r.conditions)],
-      [name("conductivity") + unit("conductivity"), (r) => (temperature === null ? range("conductivity", ends(r)) : show("conductivity", num(r.value))), true],
+      [name("property"), (r) => name(`properties.${r.property}`)],
+      [name("value"), (r) => (temperature === null ? metal(r, ...ends(r)!) : metal(r, r.value as number | null)), true],
       [name("valid") + unit("temperature"), (r) => range("temperature", r.temperature_range as Range), true],
     ],
     cost_correlations: [
@@ -135,6 +148,8 @@ export function DataLibrary() {
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-64 max-w-full"><SelectField label={name("set")} value={set} options={SETS.map((value) => ({ value, label: name(`sets.${value}`) }))} onChange={(v) => setSet(v as Set)} /></div>
         {(set === "material_properties" || set === "solubility_data") && <QuantityField label={name("temperature")} name="temperature" value={temperature ?? undefined} onCommit={setTemperature} />}
+        {set === "kinetics_library" && <div className="w-56 max-w-full"><SelectField label={name("find")} value={substance}
+          options={[{ value: "", label: name("all") }, ...substances.map(([value, label]) => ({ value, label: words(label) }))]} onChange={setSubstance} /></div>}
         {set === "cost_correlations" && <>
           <div className="w-56 max-w-full"><SelectField label={name("equipment")} value={equipment} options={COSTS.map((value) => ({ value, label: words(value) }))} onChange={(v) => { setEquipment(v); setSize(null); }} /></div>
           <QuantityField label={name("size")} name={sizeKind} value={size ?? undefined} onCommit={(v) => (v === null || v > 0) && setSize(v)} />
@@ -147,7 +162,8 @@ export function DataLibrary() {
           options={solutes.map((s) => ({ value: s.cas, label: words(s.name) }))} onChange={setSolute} /></div>}
       </div>
       <p className="max-w-3xl text-sm text-muted">{name(`about.${set}`)}</p>
-      {current && <CheckMessages answer={answer} />}
+      {/* A metal without a value at this temperature shows a dash beside its range; a warning for each would hide the table. */}
+      {current && !(set === "material_properties" && rows.length > 0) && <CheckMessages answer={answer} />}
       {rows.length > 0 && (
         <Card title={name(`sets.${set}`)}>
           <div className="overflow-x-auto">
@@ -170,7 +186,19 @@ export function DataLibrary() {
   );
 }
 
-interface Kinetics { stoichiometry: Record<string, number>; k0: number; Ea: number; reverse?: { k0: number; Ea: number } }
+interface Kinetics { stoichiometry: Record<string, number>; k0: number; Ea: number; reverse?: { k0: number; Ea: number }; equilibrium?: object; adsorption?: { terms: object[] } }
+
+/** Constants of a rate law, and which other terms it has. */
+function RateText({ row, lang }: { row: Row; lang?: string }) {
+  const { t } = useTranslation();
+  const name = (key: string, values: Record<string, unknown> = {}) => t(`analysis.data_library.${key}`, values);
+  const k = row.reaction as Kinetics;
+  const unit = (row.si_units as { A: string }).A.replace("kg_cat", "kg").replace(/\^(\d)(?![\d.])/g, (_, n: string) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(n)]).replace(/ (?=\w+[)^²³]?)/g, "·");
+  const constant = (key: "forward" | "reverse", r: { k0: number; Ea: number }) => name(key, { unit, e: formatNumber(r.Ea / 1000, lang, 1),
+    k: r.k0 >= 1e-3 && r.k0 < 1e6 ? r.k0.toLocaleString(lang, { maximumSignificantDigits: 4 }) : r.k0.toExponential(2).replace(".", lang === "tr" ? "," : ".") });
+  const terms = [k.equilibrium && name("equilibrium"), k.adsorption && name("adsorption", { count: k.adsorption.terms.length })].filter(Boolean);
+  return <>{constant("forward", k)}{k.reverse && <><br />{constant("reverse", k.reverse)}</>}{terms.length > 0 && <span className="block text-xs text-subtle">{name("terms", { list: terms.join(", ") })}</span>}</>;
+}
 
 const num = (v: unknown) => (typeof v === "number" ? v : undefined);
 const r0 = (rows: Row[]): Row | undefined => rows[0];
@@ -180,7 +208,7 @@ function equation(r: Row): string {
   const names = r.components as Record<string, string>;
   const side = (sign: number) => Object.entries(r.stoichiometry as Record<string, number>).filter(([, n]) => n * sign > 0)
     .map(([id, n]) => (Math.abs(n) === 1 ? "" : `${Math.abs(n)} `) + names[id]).join(" + ");
-  return `${side(-1)} ${(r.reaction as Kinetics).reverse ? "⇌" : "→"} ${side(1)}`;
+  return `${side(-1)} ${(r.reaction as Kinetics).reverse || (r.reaction as Kinetics).equilibrium ? "⇌" : "→"} ${side(1)}`;
 }
 
 /** Who published it and where it stands; the link opens the source itself. */

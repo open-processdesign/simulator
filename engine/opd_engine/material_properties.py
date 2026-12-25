@@ -1,10 +1,11 @@
-"""Look up thermal conductivities of stainless steels from NBS reports (T306).
+"""Look up properties of construction metals by temperature, from NBS and NIST publications (T306).
 
 `material_properties` accepts optional exact `material` and `property` filters,
 plus optional `temperature` in K. Values and ranges use SI. Interpolation is
 linear between tabulated points. A single reported point applies only at its
-temperature. These typical and specimen-specific values are unsuitable as
-design-code allowable stresses. Sources and test conditions accompany each row.
+temperature. A mean thermal expansion coefficient counts from 293 K. These
+typical and specimen-specific values are unsuitable as design-code allowable
+stresses. Sources and test conditions accompany each row.
 """
 
 from copy import deepcopy

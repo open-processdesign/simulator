@@ -94,6 +94,8 @@ $$\min_{n}\ \sum_i n_i\left(\frac{g_i^\circ}{RT} + \ln\frac{n_iP}{\sum_j n_j\,P^
 
 $$r = \frac{k_0e^{-E_a/RT}\prod_iC_i^{n_i} - k_0'e^{-E_a'/RT}\prod_iC_i^{n_i'}}{\left(1+\sum_jK_j\prod_iC_i^{n_{ij}}\right)^m}$$
 
+Denge sabiti $K$ verilirse pay $k\prod_iC_i^{n_i}\,(1-Q/K)$ olur. Mertebeler ve enerjiler negatif olabilir; adsorpsiyon adımlarını hız sabitinde toplayan yayımlanmış denklemlerde böyledir. Mertebesi negatif olan madde yoksa denklemin değeri de yoktur, bu yüzden beslemede bulunmalıdır.
+
 - **CSTR (sürekli karıştırmalı)** (`cstr`): çıkışın hâlinde $n_{i,out} = n_{i,in} + V\sum_r\nu_{ir}r_r$.
 - **Piston akışlı reaktör (PFR)** (`pfr`): $dn_i/dV = \sum_r\nu_{ir}r_r$; verilen ısı yükü hacme eşit dağıtılır.
 - **Dolgulu yataklı reaktör** (`packed_bed_reactor`): soğutuculu borularda piston akış ve Ergun basınç düşüşü. Tek tepkimede film ve gözenekler de hesaba katılabilir; Thiele modülü $\phi$ ile $\eta = \frac{1}{\phi}\left(\coth3\phi-\frac{1}{3\phi}\right)$:

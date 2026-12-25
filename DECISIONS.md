@@ -1313,6 +1313,18 @@ For the equations of state that `thermo` does not know, its answer at given T an
 
 ChemSep's set comes from one pressure and has the wrong slope with temperature. A fit of all four constants to 50 measured points from 13 to 101 kPa replaces it. A file with own values for the pair keeps the table against which they were entered.
 
+## D800 — Published rate laws keep their negative orders and energies (Claude; T297, T220)
+
+Laws from articles lump adsorption steps into the rate constant: methanol synthesis has an activation energy of −36.7 kJ/mol, steam reforming a power of −2.5 of the hydrogen pressure. Rewriting them would change the source, so CSTR, PFR and packed beds take negative orders and energies. Such a law has no finite value where that substance is absent; the reactor then refuses the feed (`order_needs_component`) instead of starting from an invented trace. While a recycle iterates the check waits, because the loop may bring the substance. With an equilibrium factor a reactant may have an order below its stoichiometric number, as long as one reactant has a positive order. The library holds the numbers as printed and converts units in one place. Only articles under CC BY are used; a methanation law under CC BY-NC was left out.
+
+## D801 — Equations of metal properties are stored as points (Claude; T306)
+
+NIST prints fits of up to nine coefficients. They are evaluated at round temperatures inside their range, so that every record has the same form and nobody extrapolates a polynomial. Expansion is given as the mean coefficient from 293 K, the number a designer uses. Values that only one garbled scan supports were left out: other alloys of the 1961 paper, tensile strengths of NASA TN D-7532 and the expansion of structural steel. The stiffness of structural steel stops at 400 °C, where two NIST models still agree within 5 %.
+
+## D802 — DWSIM results are cases of their own kind (Claude; T315C)
+
+Eight results of DWSIM 10.3.0 that this project ran itself are in the Validation Center as `simulator` cases, with the same binary parameters on both sides. They show agreement of two programs; the source line says so. The run is linked; no DWSIM code or data was copied.
+
 ## D761 — The reflux of the shortcut column is liquid (Claude, Duet; T1292)
 
 With `condenser_temperature` the reflux had the state of the distillate; with a vapour distillate the duties were close to zero. The reflux is now the liquid of the drum, or the liquid in equilibrium with the distillate at its dew point. The benzene column of the HDA plant, whose distillate carries some gas, changes by 0.15 %.

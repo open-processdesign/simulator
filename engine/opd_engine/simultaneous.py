@@ -250,6 +250,10 @@ class _System:
         """Unknowns of a stream that cannot be negative."""
         return [*range(self.n), *range(self.width - self.solid_width, self.width)]
 
+    def usual(self, x: list[float]) -> list[float]:
+        """The same point where a system has several ways to write it."""
+        return x
+
     # ---- start values and scales
 
     def start(self, passes: int) -> dict[str, Any]:
@@ -419,7 +423,7 @@ class _Solver:
             longest = min([1.0, *(0.5 / abs(d) for d in step[base:] if abs(d) > 0.5)])
             for halving in range(_HALVINGS + 1 if fresh else 1):
                 factor = longest * 0.5**halving
-                trial = [a + factor * d * c for a, d, c in zip(x, step, s.scale)]
+                trial = s.usual([a + factor * d * c for a, d, c in zip(x, step, s.scale)])
                 for k in range(len(s.tears)):
                     for j in s.positive():
                         trial[k * s.width + j] = max(trial[k * s.width + j], 0.0)

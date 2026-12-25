@@ -16,18 +16,19 @@ The tables are in `data/saft.py`, the equations in `association_eos.py`.
 from __future__ import annotations
 
 import math
+import re
 from functools import lru_cache
 from typing import Any
 
 import numpy as np
 
-from ..data import saft as data
+from ..data import lkp_pairs, saft as data
 from . import cubic_kij, henry, vle_data
 from .association_eos import Cpa, HelmholtzPhase, PcSaft
 
 from .bwrs import BWRS
 from .gerg_mixture import Gerg
-from .lkp import LKP
+from .lkp import LKP, LkpPhase
 
 PACKAGES = frozenset({"PCSAFT", "CPA"})
 HELMHOLTZ_PACKAGES = PACKAGES | {"LKP", "BWRS", "GERG2008", "PSRK"}
@@ -88,6 +89,8 @@ def _table(package: str) -> dict[frozenset[str], list[float]]:
 @lru_cache(maxsize=256)
 def interaction(package: str, cas_i: str, cas_j: str) -> Found | None:
     """k_ij of a pair, or None where nothing is known (the engine then uses 0)."""
+    if package == "LKP":
+        return _plocker(cas_i, cas_j)
     measured = vle_data.kij(package, cas_i, cas_j) if package in PACKAGES else None
     return (measured[0], "database", measured[1]) if measured else _without_measurements(package, cas_i, cas_j)
 
@@ -107,6 +110,37 @@ def _without_measurements(package: str, cas_i: str, cas_j: str) -> Found | None:
     return None
 
 
+def _plocker(cas_i: str, cas_j: str) -> Found | None:
+    """The published value; for a hydrocarbon that is not in the table the trend of the table with T_c V_c."""
+    from chemicals import Pc, Tc, omega, search_chemical
+
+    reference = "Plöcker et al. 1978"
+    published = lkp_pairs.PAIRS.get(frozenset((cas_i, cas_j)))
+    if published is not None:
+        return round(1 - published, 6), "database", reference
+    measured = lkp_pairs.MEASURED.get(frozenset((cas_i, cas_j)))
+    if measured is not None:
+        return round(1 - measured, 6), "database", "doi 10.1016/j.fluid.2004.07.013"
+    if cas_j in lkp_pairs.FITS:
+        cas_i, cas_j = cas_j, cas_i
+    key, others = (cas_i, [cas_j]) if cas_i in lkp_pairs.FITS else ("", [cas_i, cas_j])
+    try:
+        formulas = [search_chemical(c).formula for c in others]
+    except ValueError:
+        return None
+    if any(re.fullmatch(r"C\d*H\d*", f) is None for f in formulas):
+        return None
+    sizes = []
+    for c in (cas_i, cas_j):
+        T, P, w = lkp_pairs.HYDROGEN_CONSTANTS if c == lkp_pairs.HYDROGEN else (Tc(c), Pc(c), omega(c))
+        if None in (T, P, w):
+            return None
+        sizes.append(T * T / P * (.2905 - .085 * w))
+    a, b, largest = lkp_pairs.FITS[key]
+    x = abs(math.log(sizes[0] / sizes[1]))
+    return (round(-(a * x + b * x * x), 4), "estimated", reference) if x <= largest + .3 else None
+
+
 def model(package: str, cas: list[str | None], constants: Any, kij: list[list[float]]) -> PcSaft | Cpa | LKP | BWRS | Gerg:
     if package == "GERG2008":
         return Gerg(cas)
@@ -115,7 +149,9 @@ def model(package: str, cas: list[str | None], constants: Any, kij: list[list[fl
             raise ValueError(f"{package} failed validation for water, methanol and ethanol. Use an association model.")
         if package == "BWRS":
             return BWRS(constants.Tcs, constants.Vcs, constants.omegas, kij)
-        return LKP(constants.Tcs, constants.Pcs, constants.omegas, kij)
+        rows = [lkp_pairs.HYDROGEN_CONSTANTS if c == lkp_pairs.HYDROGEN else row
+                for c, row in zip(cas, zip(constants.Tcs, constants.Pcs, constants.omegas))]
+        return LKP(*zip(*rows), kij)
     cross = {}
     table = _table(package)
     for i, first in enumerate(cas):
@@ -175,4 +211,5 @@ class _Constants:
 def phases(package: str, cas: list[str | None], constants: Any, HeatCapacityGases: list[Any], kij: list[list[float]]) -> tuple[HelmholtzPhase, HelmholtzPhase]:
     """Gas and liquid phase for a flasher."""
     equation = model(package, cas, constants, kij)
-    return tuple(HelmholtzPhase(equation, HeatCapacityGases, liquid=liquid) for liquid in (False, True))
+    phase = LkpPhase if package == "LKP" else HelmholtzPhase
+    return tuple(phase(equation, HeatCapacityGases, liquid=liquid) for liquid in (False, True))

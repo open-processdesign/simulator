@@ -84,6 +84,29 @@
   ]
  },
  {
+  "tool": "gas_hydrate",
+  "from": {
+   "stream": "any"
+  },
+  "requests": [
+   {
+    "temperature": 278.15,
+    "water_activity": 1
+   }
+  ],
+  "values": [
+   "hydrate_temperature",
+   "margin",
+   "hydrate_pressure",
+   "structure"
+  ],
+  "sides": [],
+  "columns": [
+   "line_temperature",
+   "boundary"
+  ]
+ },
+ {
   "tool": "amine_sweetening",
   "from": null,
   "requests": [

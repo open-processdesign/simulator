@@ -304,3 +304,7 @@ catalogue entry. Source fields are omitted and floating-point values are rounded
 {"temperature": 278.15, "pressure": 6000000.0}
 {"ok": true, "values": {"hydrate_pressure": {"value": 4320000.000000001, "unit": "Pa"}, "hydrate_temperature": {"value": 281.58531224590917, "unit": "K"}, "margin": {"value": -3.435312245909188, "unit": "K"}}, "issues": [{"severity": "warning", "code": "hydrate_stable", "message_key": "issues.hydrate_stable", "target": null, "params": {"target": ""}}], "columns": {"temperature": {"unit": "K", "values": [273.15, 273.65]}, "boundary": {"unit": "Pa", "values": [2630000.0, 2766068.7512420826]}}}
 ```
+
+### Hydrate of a gas mixture (T355)
+
+`tool_json("gas_hydrate", document, {"stream": "S1", "temperature": 278.15, "pressure": 6e6, "water_activity": 1})`: values `hydrate_temperature`, `margin`, `hydrate_pressure`, `structure`; columns `line_temperature`, `boundary`.

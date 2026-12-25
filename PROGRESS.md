@@ -2403,3 +2403,22 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - not done: T716 has no packing table (D404, T299); conductivity of liquid mixtures and surface tension of hydrocarbon mixtures have no open measurements.
 - open: T1323.
 - next / blockers: none.
+
+## 2026-12-25 · T1271, T1292, T1295, T1300, T1310, T1311, T1323 · Claude (Duet)
+- done: the seven wrong results found by the tests are corrected; decisions D701, D721, D722, D743, D761, D762.
+- results that change: LKP throughout; shortcut columns with `condenser_temperature` and a partly vapour distillate (HDA benzene column +0.15 % in both duties); WILSON for ethanol and water; densities of liquids above 0.9 Tc.
+- kept files: three plants have new records in `saved_files/2026-12-24-3`.
+- not checked: hydrogen with LKP away from 303 K; WILSON for ethanol and water above 1 atm.
+- next / blockers: T1280, T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.
+
+## 2026-12-25 · T1280 · Claude (Duet)
+- done: the flowsheet warns when a component would freeze in a stream; dry ice agrees with four measured frost points within 2 K.
+- open: T1301 (solid outlet).
+- next / blockers: T333/T595, T355/T662, then T1273, T1275, T1281, T1282, T1283.
+
+## 2026-12-25 · T355, T662 · Claude (Duet)
+- done: *Hydrate of a gas mixture* on the Analysis page; 8 of 10 planned cases linked.
+- blocked: T333 and T595, no readable source of the full Hayden–O'Connell correlation (reason in `TASKS.md`).
+- open: T1302 (ice, measurements of more mixtures).
+- next / blockers: T1273, T1275, T1281, T1282, T1283 are not begun; the Claude Duet credit of this round is nearly used up.
+- end of Duet's round: every branch of it is in pull request #341, nothing half done is left elsewhere. The five tasks above, T1301 and T1302 are free for the project session.

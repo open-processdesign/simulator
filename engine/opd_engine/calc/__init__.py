@@ -32,6 +32,7 @@ TOOLS: dict[str, str] = {  # name: "module:function"
     "operating_cost": "operating_cost:operating_cost",
     "economic_risk": "economic_risk:economic_risk",
     "methane_hydrate": "methane_hydrate:methane_hydrate",
+    "gas_hydrate": "gas_hydrate:gas_hydrate",
     "batch_rectifier": "batch_rectifier:batch_rectifier",
     "batch_cycle": "batch_rectifier:batch_cycle",
     "relief_flow": "relief:relief_flow",

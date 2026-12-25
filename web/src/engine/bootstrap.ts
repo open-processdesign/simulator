@@ -73,6 +73,7 @@ export const TOOLS = [
   "operating_cost",
   "economic_risk",
   "methane_hydrate",
+  "gas_hydrate",
   "batch_rectifier",
   "batch_cycle",
   "relief_flow",

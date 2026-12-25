@@ -141,7 +141,7 @@ def test_requests_that_cannot_run(request_, code):
 def test_vessel_fills_up():
     r = ask(RECYCLE, units={"R": {"fill": 0.9}}, outlets={"r": {"kind": "flow"}}, duration=1e5, changes=[{"target": "feed:f:flow", "value": 20, "time": 0}])
     assert r["stopped"] == "inventory_full" and r["values"]["end_time"]["value"] < 1e4
-    assert ends(r, "unit:R:filled")[1] == pytest.approx(1, abs=0.02)
+    assert ends(r, "unit:R:filled")[1] == pytest.approx(1, abs=1e-5)  # T1271: the end of the step was up to 3 % above full
 
 
 REQUESTS = json.loads((Path(__file__).parent / "data" / "dynamic_plant_requests.json").read_text())

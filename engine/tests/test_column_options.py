@@ -53,6 +53,32 @@ def test_condenser_temperature_gives_a_two_phase_distillate():
     assert res["units"]["T-1"]["condenser_duty"]["value"] < 0
 
 
+def test_the_reflux_of_a_vapour_distillate_is_liquid():
+    """T1292: at the dew point of the distillate the condenser still has to condense the reflux. By hand from flashes: overhead = D + R D."""
+    from opd_engine.adapters.reference import _Thermo
+    from opd_engine.models import Flowsheet
+
+    x = {"benzene": 0.5, "toluene": 0.5}
+    total, _ = solve(column({}, BT, x, T=370.0, P=1.0e5))
+    boiling = total["streams"]["OUT0"]["temperature"]["value"]
+    duties = []
+    for above in (-5.0, 5.0):
+        doc = column({"condenser_temperature": q(boiling + above, "K")}, BT, x, T=370.0, P=1.0e5)
+        res, _ = solve(doc)
+        unit, d = res["units"]["T-1"], res["streams"]["OUT0"]
+        duties.append(unit["condenser_duty"]["value"])
+    assert d["vapor_fraction"]["value"] == 1
+    th = _Thermo(Flowsheet.model_validate(doc))
+    y = [d["mole_fractions"][c] for c in ("benzene", "toluene")]
+    R, D = unit["reflux_ratio"]["value"], d["molar_flow"]["value"]
+    liquid = list(th.flash_raw(y, P=1.0e5, VF=1.0).liquid0.zs)
+    overhead = [(a + R * b) / (R + 1) for a, b in zip(y, liquid)]
+    expected = D * d["molar_enthalpy"]["value"] + R * D * th.flash(liquid, P=1.0e5, VF=0.0).H - (R + 1) * D * th.flash(overhead, P=1.0e5, VF=1.0).H
+    assert duties[1] == pytest.approx(expected, rel=1e-6)
+    # the reflux alone against reflux and distillate: about R / (R + 1) of the duty of the total condenser
+    assert duties[1] / duties[0] == pytest.approx(R / (R + 1), abs=0.03)
+
+
 def test_pressure_drop_puts_bottoms_at_the_higher_pressure():
     x = {"benzene": 0.5, "toluene": 0.5}
     res0, _ = solve(column({}, BT, x, T=370.0, P=1.0e5))

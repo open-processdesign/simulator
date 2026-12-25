@@ -1,0 +1,139 @@
+{
+  "id": "dwsim-gas-compressor",
+  "order": 202,
+  "group": "units",
+  "title": {
+    "en": "DWSIM: compressor for benzene and toluene vapour",
+    "tr": "DWSIM: benzen ve toluen buharı için kompresör"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DWSIM 10.3.0, solved for this project on 2026-12-24 (case “gas compressor”), printed with five digits",
+    "url": "https://github.com/open-processdesign/simulator/actions/runs/51510166640",
+    "rights": "open"
+  },
+  "note": {
+    "en": "Both programs use the same binary parameters: k_ij = 0 for benzene and toluene.",
+    "tr": "İki program aynı ikili parametreyi kullanır: benzen ve toluen için k_ij = 0."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "DWSIM: compressor for benzene and toluene vapour",
+    "components": [
+      {
+        "id": "benzene",
+        "name": "Benzene",
+        "cas": "71-43-2",
+        "formula": "C6H6"
+      },
+      {
+        "id": "toluene",
+        "name": "Toluene",
+        "cas": "108-88-3",
+        "formula": "C7H8"
+      }
+    ],
+    "thermo": {
+      "package": "PR",
+      "binary_parameters": [
+        {
+          "i": "benzene",
+          "j": "toluene",
+          "name": "kij",
+          "value": 0.0,
+          "source": "user"
+        }
+      ]
+    },
+    "units": [
+      {
+        "id": "FEED",
+        "type": "feed"
+      },
+      {
+        "id": "C-1",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 300000.0,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.8,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "PROD",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "S1",
+        "from": {
+          "unit": "FEED",
+          "port": "out"
+        },
+        "to": {
+          "unit": "C-1",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 460.0,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 100000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 50.0,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "benzene": 0.4,
+            "toluene": 0.6
+          }
+        }
+      },
+      {
+        "id": "S2",
+        "from": {
+          "unit": "C-1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "PROD",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Compressor, power",
+        "tr": "Kompresör, güç"
+      },
+      "path": "units.C-1.power",
+      "reference": 263.31,
+      "unit": "kW",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Outlet, temperature",
+        "tr": "Çıkış, sıcaklık"
+      },
+      "path": "streams.S2.temperature",
+      "reference": 496.79,
+      "unit": "K",
+      "tolerance": 1.5
+    }
+  ]
+}

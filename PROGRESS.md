@@ -2443,6 +2443,14 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found: CHEMCAD's table of the HDA plant has a third more dissolved methane than measurements say.
 - results that change: flowsheets with the five pairs, gases in the solvents of D791 and D792, the example `hda-chemcad-validation`.
 - open: T1345; new CHEMCAD results need a person with a licence.
+
+## 2026-12-25 · T315C, T315, T297, T220, T306, T142, T159B2, T309, T1027B · Claude
+- done: the rows that were started and left open. Eleven new cases in the Validation Center (three reactors, eight DWSIM results), ten more published rate laws, *Published rate laws* in the settings of CSTR and PFR, 25 more records for metals; decisions D800–D802.
+- found and fixed: the constant of a rate law always showed 1/s; the field now shows the unit that follows from the orders, the pressure or concentration and the catalyst.
+- closed after a check in the code, because later work covers them: T142 (T142A, T142B), T159B2 (T433–T449, T519), T309 (T377), T1027B (T347).
+- blocked: T304 and T430. Read and rejected: TEMA's table (proprietary) and the articles and reports that repeat it (Panchal and Rabas 1999, Awad 2011: no open licence), a refinery series whose sides and temperatures are not clear (Ibrahim 2012), phosphoric acid (Sci. Rep. 2022: its largest value contradicts its own range), JPL 83-74 (tables unreadable).
+- known limit: an adiabatic CSTR with both methanol reactions does not converge from a cold start.
+- not checked: the rate laws against measured conversions.
 - next / blockers: none.
 
 ## 2026-12-25 · T1280 · Claude (Duet)

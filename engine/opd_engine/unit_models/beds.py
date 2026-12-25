@@ -44,7 +44,7 @@ class _Reactions:
     """The rate laws of a unit and its feed, on the formation-enthalpy basis."""
 
     def __init__(self, u, feeds: list, th) -> None:
-        from ..adapters.kinetics import KineticsError, parse_rate_laws
+        from ..adapters.kinetics import KineticsError, check_feed, parse_rate_laws
         from ..adapters.reference import _ZERO_FLOW
 
         self.th, self.n = th, len(th.ids)
@@ -60,6 +60,11 @@ class _Reactions:
             if abs(sum(terms)) > 1e-3 * sum(map(abs, terms)):
                 raise Problem("unbalanced_reaction", reaction=k, imbalance=round(sum(terms), 4))
         self.flows = [sum(f.F * f.zs[i] for f in feeds if f.zs) for i in range(self.n)]
+        if not th.in_loop:
+            try:
+                check_feed(self.laws, th.ids, self.flows)
+            except KineticsError as exc:
+                raise Problem(exc.code, **exc.params) from exc
         self.H_in = sum(f.F * (f.H + th.Hf(f.zs)) for f in feeds if f.zs)
 
     def single(self) -> Any:

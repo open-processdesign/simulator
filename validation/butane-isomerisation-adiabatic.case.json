@@ -1,0 +1,78 @@
+{
+  "id": "butane-isomerisation-adiabatic",
+  "order": 45,
+  "group": "reaction",
+  "title": {
+    "en": "Adiabatic isomerisation of liquid n-butane in plug flow",
+    "tr": "Sıvı n-bütanın piston akışta adyabatik izomerleşmesi"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "H. S. Fogler, Elements of Chemical Reaction Engineering, lecture 14: 1.408 m³ for 50 % conversion, T = 330 + 43.4 X",
+    "url": "https://websites.umich.edu/~elements/7e/powerpoints/2022lectures/Lecture%2014-Adiabatic%20reversible%20example.pdf"
+  },
+  "kind": "calculation",
+  "calculation": "packed_bed",
+  "request": {
+    "length": 2.816,
+    "diameter": 0.79788456,
+    "particle_diameter": 0.01,
+    "voidage": 0.5,
+    "temperature": 330,
+    "pressure": 1000000.0,
+    "phase": "liquid",
+    "density": 1000,
+    "mass_flow": 4.3817204,
+    "viscosity": 0.0001,
+    "molar_cp": 143.1,
+    "pressure_drop": false,
+    "inlet_flows": {
+      "n": 40.75,
+      "i": 0.0,
+      "c5": 4.5277778
+    },
+    "reactions": [
+      {
+        "stoichiometry": {
+          "n": -1,
+          "i": 1
+        },
+        "k0": 29450560.0,
+        "Ea": 65700.0,
+        "orders": {
+          "n": 1
+        },
+        "heat_of_reaction": -6900,
+        "reverse": {
+          "k0": 117481420.0,
+          "Ea": 72600.0,
+          "orders": {
+            "i": 1
+          }
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Conversion of n-butane in 1.408 m³",
+        "tr": "1,408 m³'te n-bütan dönüşümü"
+      },
+      "path": "conversion.n",
+      "reference": 0.5,
+      "unit": "1",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Outlet temperature at 50 % conversion",
+        "tr": "%50 dönüşümde çıkış sıcaklığı"
+      },
+      "path": "profiles.temperature.-1",
+      "reference": 351.7,
+      "unit": "K",
+      "tolerance": 0.5
+    }
+  ]
+}

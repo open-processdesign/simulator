@@ -1548,6 +1548,26 @@ Not checked: the parameters a user needs for Hayden–O'Connell in the app (T333
 
 **Not checked.** The relief tool is tested for its arithmetic only; the independent safety review of T978 is open. The direct reuse target of Mann and Liu (2318 t/d, cited with an unclear basis) was not used: this tool and the linear programme give 2509 t/d. No new CHEMCAD case was added. T1005 waits for the equation-oriented solver.
 
+## Reactors and DWSIM results in the Validation Center, published rate laws, metals (T315C, T297, T220, T306)
+
+Eleven cases with 34 values were added to the Validation Center; all lie inside their limits.
+
+| Case | Reference | Largest difference |
+|---|---|---|
+| Hydrodemethylation of toluene with an adsorption term, stirred tank and packed tube, 65 % conversion | Fogler, worked example (course notes with all inputs) | 0.7 % |
+| Adiabatic isomerisation of liquid n-butane, 1.408 m³ | Fogler, worked example | 0.0004 in conversion, 0.02 K |
+| Methanol in a cooled packed bed, kinetics of Vanden Bussche and Froment | Entropy 21 (2019) 174, reference reactor | 0.13 % |
+| Heater, valve and drum; mixer, pump and splitter; compressor; exchanger with UA; methanol–water drum | DWSIM 10.3.0, solved for this project | 0.33 % in duties and power, 0.1 K, 0.011 in fractions |
+| Gibbs, conversion and adiabatic shift reactor | the same | 1.2 K, 0.22 % in duty |
+
+These DWSIM cases show that two programs agree with the same parameters, not that either is right.
+
+**Published rate laws** (`test_kinetics_library.py`): constants are compared with values recalculated by hand from the printed units, and equilibrium constants with those from formation data: water–gas shift 4 to 5 %, steam reforming 7 %, methanol 10 to 14 % (the constant of Graaf, as the authors used it). The laws themselves were not compared with measured conversions.
+
+**Metals** (`test_material_properties.py`): the equations give the printed numbers; type 304 and 316 steel agree between two independent sources, 2.5 % in conductivity and 4 % in specific heat. The stiffness of structural steel ends at 400 °C, because two models of NIST differ by a third at 700 °C.
+
+**Limits.** An adiabatic stirred tank with the two methanol reactions does not converge from a cold start; the reactor says so. Temperature ranges are missing for six laws, because their articles give none.
+
 ## Hydrate of gas mixtures (T355)
 
 | Case | Reference | Largest difference in pressure |

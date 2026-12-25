@@ -113,7 +113,7 @@ from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, so
 from .gibbs import equilibrium_flows
 from .group_models import groups
 from .henry import NAMES as HENRY_NAMES, henry
-from .kinetics import KineticsError, _eley_rideal_terms, parse_rate_laws, solve_cstr, solve_pfr
+from .kinetics import KineticsError, _eley_rideal_terms, check_feed, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, falling, newton_step, solve_plan, with_start
 from .balance import METHOD_CHANGE, balance_issues as _balance_issues, flowsheet_balance
 from .pressure_equipment import polytropic_enthalpy
@@ -2336,10 +2336,11 @@ def _check_kinetics(u: Unit, comp_ids: list[str]) -> list[Issue]:
         k0, Ea = r.get("k0"), r.get("Ea", 0.0)
         if not isinstance(k0, (int, float)) or k0 <= 0:
             issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=f"k0 {k}", min=0, max=None))
-        if not isinstance(Ea, (int, float)) or Ea < 0:
-            issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=f"Ea {k}", min=0, max=None))
-        if any(not isinstance(v, (int, float)) or v < 0 for v in orders.values()):
-            issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=f"orders {k}", min=0, max=None))
+        # Lumped constants of published laws have negative energies and orders (D800).
+        if not isinstance(Ea, (int, float)) or not math.isfinite(Ea):
+            issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=f"Ea {k}", min=None, max=None))
+        if any(not isinstance(v, (int, float)) or not math.isfinite(v) for v in orders.values()):
+            issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=f"orders {k}", min=None, max=None))
         issues += _check_rate_law_options(u, k, r, orders, comp_ids)
     return issues
 
@@ -2355,10 +2356,10 @@ def _check_rate_law_options(u: Unit, k: int, r: dict[str, Any], orders: dict[str
     def number(v: Any, low: float | None = None) -> bool:
         return isinstance(v, (int, float)) and not isinstance(v, bool) and (low is None or v >= low)
 
-    def term(t: Any, constant: str, energy: str, low: float | None) -> bool:
-        return (isinstance(t, dict) and number(t.get(constant), 0) and number(t.get(energy, 0.0), low)
+    def term(t: Any, constant: str, energy: str, lowest_order: float | None) -> bool:
+        return (isinstance(t, dict) and number(t.get(constant), 0) and number(t.get(energy, 0.0))
                 and isinstance(t.get("orders") or {}, dict)
-                and all(c in comp_ids and number(v, 0) for c, v in (t.get("orders") or {}).items()))
+                and all(c in comp_ids and number(v, lowest_order) for c, v in (t.get("orders") or {}).items()))
 
     if r.get("basis", "concentration") not in ("concentration", "partial_pressure"):
         invalid("basis")
@@ -2373,8 +2374,8 @@ def _check_rate_law_options(u: Unit, k: int, r: dict[str, Any], orders: dict[str
     if equilibrium is not None:
         if not isinstance(equilibrium, dict) or not gas or r.get("reverse") is not None:
             invalid("equilibrium")
-        elif any(nu < 0 and orders.get(c, 0) < -nu for c, nu in r["stoichiometry"].items()):
-            # Forward · Q/K would grow without limit as this reactant runs out.
+        elif not any(nu < 0 and orders.get(c, 0) > 0 for c, nu in r["stoichiometry"].items()):
+            # Orders left out: the forward rate would not see its reactants at all.
             issues.append(_error("equilibrium_orders", "unit", u.id, target=u.id, reaction=k))
     adsorption = r.get("adsorption")
     if adsorption is not None:
@@ -3839,6 +3840,8 @@ def _solve_kinetic_reactor(u, inlets, outs, th, fs):
         return th.flash(z, P=P, H=H_total / F - th.Hf(z)).T
 
     try:
+        if not th.in_loop:  # the first passes of a recycle can lack what it brings back later
+            check_feed(laws, th.ids, flows_in)
         if u.type == "cstr":
             # Several steady states need a temperature that follows from the heat of reaction. While a recycle
             # iterates, only the wanted state counts, so the search is left out there (D643).

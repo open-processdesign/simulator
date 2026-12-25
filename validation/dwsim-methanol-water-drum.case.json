@@ -1,0 +1,178 @@
+{
+  "id": "dwsim-methanol-water-drum",
+  "order": 204,
+  "group": "vle",
+  "title": {
+    "en": "DWSIM: flash drum for methanol and water, NRTL",
+    "tr": "DWSIM: metanol ve su için flaş tamburu, NRTL"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DWSIM 10.3.0, solved for this project on 2026-12-24 (case “methanol–water flash (NRTL)”), printed with five digits",
+    "url": "https://github.com/open-processdesign/simulator/actions/runs/51510166640",
+    "rights": "open"
+  },
+  "note": {
+    "en": "Both programs use the same NRTL parameters. The measured mixtures above show which parameters are good; this case compares the equations.",
+    "tr": "İki program aynı NRTL parametrelerini kullanır. Hangi parametrelerin iyi olduğunu ölçülmüş karışımlar gösterir; bu örnek denklemleri karşılaştırır."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "DWSIM: flash drum for methanol and water, NRTL",
+    "components": [
+      {
+        "id": "methanol",
+        "name": "Methanol",
+        "cas": "67-56-1",
+        "formula": "CH4O"
+      },
+      {
+        "id": "water",
+        "name": "Water",
+        "cas": "7732-18-5",
+        "formula": "H2O"
+      }
+    ],
+    "thermo": {
+      "package": "NRTL",
+      "binary_parameters": [
+        {
+          "i": "methanol",
+          "j": "water",
+          "name": "nrtl_b",
+          "value": -95.13,
+          "source": "user"
+        },
+        {
+          "i": "water",
+          "j": "methanol",
+          "name": "nrtl_b",
+          "value": 398.95,
+          "source": "user"
+        },
+        {
+          "i": "methanol",
+          "j": "water",
+          "name": "nrtl_alpha",
+          "value": 0.2999,
+          "source": "user"
+        }
+      ]
+    },
+    "units": [
+      {
+        "id": "FEED",
+        "type": "feed"
+      },
+      {
+        "id": "F",
+        "type": "flash",
+        "specs": {
+          "temperature": {
+            "value": 356.0,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 101325.0,
+            "unit": "Pa"
+          }
+        }
+      },
+      {
+        "id": "VAP",
+        "type": "product"
+      },
+      {
+        "id": "LIQ",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "F1",
+        "from": {
+          "unit": "FEED",
+          "port": "out"
+        },
+        "to": {
+          "unit": "F",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 350.0,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 101325.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 10.0,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "methanol": 0.5,
+            "water": 0.5
+          }
+        }
+      },
+      {
+        "id": "V1",
+        "from": {
+          "unit": "F",
+          "port": "vapor"
+        },
+        "to": {
+          "unit": "VAP",
+          "port": "in"
+        }
+      },
+      {
+        "id": "L1",
+        "from": {
+          "unit": "F",
+          "port": "liquid"
+        },
+        "to": {
+          "unit": "LIQ",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Vapour fraction",
+        "tr": "Buhar kesri"
+      },
+      "path": "units.F.vapor_fraction",
+      "reference": 0.86169,
+      "unit": "1",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "Methanol in the vapour",
+        "tr": "Buharda metanol"
+      },
+      "path": "streams.V1.mole_fractions.methanol",
+      "reference": 0.55226,
+      "unit": "1",
+      "tolerance": 0.02
+    },
+    {
+      "label": {
+        "en": "Methanol in the liquid",
+        "tr": "Sıvıda metanol"
+      },
+      "path": "streams.L1.mole_fractions.methanol",
+      "reference": 0.17442,
+      "unit": "1",
+      "tolerance": 0.02
+    }
+  ]
+}

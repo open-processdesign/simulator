@@ -131,7 +131,7 @@ Visual redesign tasks are kept separately, from T160.
 | T140A | **Stream property results.** Mass and volumetric flow, mass fractions, molar mass, density, enthalpy, entropy, heat capacity and viscosity from the engine, in Results, CSV and the report. | – | done (Claude) |
 | T140B | **Mass-basis feeds.** Enter mass flow and mass fractions in the feed panel; choose which stream table rows to show. After the T161–T165 workspace redesign, which changes the same panel. | T140A | done |
 | T141 | **Study editor.** Set up Set, Adjust and sensitivity (T114) in the app instead of the file; sensitivity chart and CSV export. Also correct the outdated three-phase flash warning on the Thermodynamics view. | T114 | done (2026-12-23) |
-| T142 | **Canvas editing.** Split into T142A and T142B. | T104 | wip (Claude) |
+| T142 | **Canvas editing.** Split into T142A and T142B. | T104 | done (T142A and T142B) |
 | T142A | **Undo, redo, copy, paste, duplicate** with the usual shortcuts; Ctrl+click selects several units. | T104 | done (Claude) |
 | T142B | **Buttons and automatic layout.** The same commands in the command bar and an automatic layout. Visible change, so it needs the maintainer's approval. | T142A | done with T170; layout from PR #147 |
 | T143 | **Phase diagrams.** Split into T143A and T143B. | – | done (2026-12-23) |
@@ -192,7 +192,7 @@ Visual redesign tasks are kept separately, from T160.
 |---|---|---|---|
 | T159A | **Petroleum cuts in the app.** Assay entry screen for the T121 method. | T121 | done |
 | T159B | **Solids tools.** Crystalliser, filter, dryer and cyclone as tools of the Analysis view. | – | done |
-| T159B2 | **Solid phase in the format.** Solids in streams, so that these units can stand in a flowsheet. Format decision and engine: ChatGPT. Drawings and input screens: Claude, after that (look approval). | T159B | in progress (engine part 1 done 2026-12-24); screens done; remaining (ChatGPT): crystalliser, dryer, cyclone. Inert recycles in #273 |
+| T159B2 | **Solid phase in the format.** Solids in streams, so that these units can stand in a flowsheet. Format decision and engine: ChatGPT. Drawings and input screens: Claude, after that (look approval). | T159B | done: solids in streams, crystalliser, dryer and cyclone in the flowsheet (T433–T449, T519); inert recycles #273 |
 | T159C | **Membranes and adsorption.** Gas permeation module and fixed-bed breakthrough as tools of the Analysis view. Reverse osmosis and regeneration are not included. | – | done |
 | T159D | **More heat equipment.** Air cooler and fired heater as tools of the Analysis view; co-current flow in the heat exchanger (`options.flow`). | – | done |
 | T159D2 | **Flow direction in the app.** A choice for `options.flow` in the exchanger's properties; its look needs Berkay's approval. | T159D | done |
@@ -324,7 +324,7 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T220 | Searchable reaction kinetic data and applicability ranges. | T297 | in progress (engine; first records) |
+| T220 | Searchable reaction kinetic data and applicability ranges. | T297 | done (Claude): searchable in *Data library*, and a law goes into a reactor from its settings; 14 laws |
 | T221 | Langmuir–Hinshelwood rate laws (done in T148). What is left, benchmark parameter sets, is part of T220. | T148 | done |
 | T222 | Eley–Rideal kinetics with unit checks. | T148 | done (engine; 2026-12-24) |
 | T223 | Catalyst activity decay over time. Decay laws only; catalyst data stay with T298. | T298 | done (Claude; D215) |
@@ -437,19 +437,19 @@ The maintainer put the model comparison before the Validation Center in his list
 
 | ID | Scope | Depends on / tracked under | Status |
 |---|---|---|---|
-| T297 | Reaction kinetics including Arrhenius parameters, rate basis and reaction orders. | – | in progress (engine; first records) |
+| T297 | Reaction kinetics including Arrhenius parameters, rate basis and reaction orders. | – | done (Claude, D800): Arrhenius, power, reversible and Langmuir–Hinshelwood laws in published units; 14 laws of open articles. Methanation is left out (article CC BY-NC) |
 | T298 | Catalyst properties and provenance. | – | done (engine; 2026-12-24) |
 | T299 | Packing area, void fraction and packing factors. | – | blocked: the Stichlmair constants had only an uploaded book page as source, so the table was removed (D404); needs a source that can be opened |
 | T300 | Pump head, efficiency and NPSH data. | – | done (engine; ChatGPT, #280; screen open) |
 | T301 | Compressor maps and operating envelopes. | – | done (engine; ChatGPT, #281; screen open) |
 | T302 | Pipe sizes, schedules and roughness. | – | done (Claude; D146) |
 | T303 | Fitting loss coefficients and equivalent lengths. | – | done (Claude; D146) |
-| T304 | Fouling resistances by service. | – | in progress (engine; first records) |
+| T304 | Fouling resistances by service. | – | blocked (data): one open measurement series (six records). Design tables belong to TEMA; reports and articles that repeat them have no open licence; the tables of gas-side values in JPL 83-74 could not be read. Needs an openly licensed source |
 | T305 | Tray geometries and hydraulic correlations. | – | done (engine; 2026-12-24; weeping, flooding and entrainment equations open) |
-| T306 | Materials and mechanical property data by temperature. | – | in progress (engine; first records) |
+| T306 | Materials and mechanical property data by temperature. | – | done (Claude, D801): conductivity, specific heat, elastic modulus, expansion and retained yield strength of 11 metals, 28 records from NBS and NIST. Allowable stresses stay the user's (code tables are not free) |
 | T307 | Cost correlations, price indices and allowable ranges. | – | done (engine; 2026-12-24) |
 | T308 | Emissions factors by region, year and system boundary. | – | done (engine; 2026-12-24) |
-| T309 | Binary diffusion measurements and correlations. | – | in progress (engine; first records) |
+| T309 | Binary diffusion measurements and correlations. | – | done (T377: 100 pairs, D436; correlations T198) |
 | T310 | Mass transfer coefficients and validity ranges. | – | done (engine; 2026-12-24) |
 | T311 | Solid solubility data by solvent and temperature. | – | done (engine; ChatGPT, #283; screen open) |
 
@@ -460,10 +460,10 @@ The maintainer put the model comparison before the Validation Center in his list
 | T312 | Extend calculation traces from flash, heater, mixer and splitter (T130) to the other units. | T130 | done (2026-12-24) |
 | T313 | Side-by-side PR, SRK, NRTL, Wilson and UNIQUAC comparisons. | T199 | done |
 | T314 | Data quality indicators for measured, regressed, estimated and missing inputs. | T180, T181 | done |
-| T315 | Validation Center. Split into T315A–T315C. | T146 | wip (Claude) |
+| T315 | Validation Center. Split into T315A–T315C. | T146 | done (T315A–T315C) |
 | T315A | **Benchmark files and runner.** Cases with source, tolerance and known gaps as data files; `opd benchmark`; every case runs in the tests and is summarised in each pull request. | T315 | done (Claude) |
 | T315B | **Validation view.** The same cases solved live in the app, with the error of each value. In the Analysis layout. | T315A | done (Claude) |
-| T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | wip (Claude: electrolytes D246; gases, pipe friction, diffusion, melting curves, cooling tower, water, vessel and pump cost D251; reactors, columns and DWSIM are free) |
+| T315C | **More independent cases.** Electrolytes, reactors, hydraulics, costing and DWSIM results as benchmarks. | T315A | done (Claude): electrolytes D246; gases, pipe friction, diffusion, melting curves, cooling tower, water, vessel and pump cost D251; reactors and DWSIM (11 cases, D802); columns T526–T528, T691 |
 | T316 | Persistent process revision history and restore. | T171 | done (Claude) |
 | T317 | Compare two process documents including inputs, results and units. | T171 | done (Claude) |
 | T318 | Engineering assistant for trace-based result explanations and error diagnosis. | T312 | done (Claude, D473) |
@@ -621,7 +621,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T412 | Model polymerization kinetics using independently documented rate laws. | T17, T148 | done (Claude, 2026-12-24) |
 | T413 | Calculate polymer molecular-weight distribution and moments with a benchmark. | T17 | done (Claude, 2026-12-24) |
 | T414 | Extend kinetic parameter estimation to multiple coupled reactions with uncertainty and identifiability checks. | T293 | done (Claude, 2026-12-24) |
-| T415 | Extend sourced kinetic rate-constant data under the existing task. | T220, T297 | linked (existing task; do not duplicate) |
+| T415 | Extend sourced kinetic rate-constant data under the existing task. | T220, T297 | done with T297 |
 | T416 | Expand catalyst physical and kinetic records with provenance and applicable conditions. | T298 | linked (existing task; do not duplicate) |
 | T417 | Couple catalyst deactivation and changing reaction rates to the flowsheet. | T223, T229 | done (Claude, 2026-12-24) |
 
@@ -641,7 +641,7 @@ T325 records the complete 212-point gap review as individually trackable work it
 | T427 | Audit forced-circulation reboiler rating; add validated mode if absent. | T115E | done (Claude, 2026-12-24) |
 | T428 | Expand validated film-condensation heat transfer and pressure-loss correlations. | T22, T208 | done (Claude, 2026-12-24) |
 | T429 | Expand validated flow-boiling heat transfer and pressure-loss correlations. | T22, T208 | done (Claude, 2026-12-24) |
-| T430 | Expand fouling resistance data with service conditions and applicability under existing task. | T304 | linked (existing task; do not duplicate) |
+| T430 | Expand fouling resistance data with service conditions and applicability under existing task. | T304 | blocked with T304 |
 | T431 | Integrate fired-heater process heat, combustion and efficiency model as a flowsheet unit. | T159D | done (Claude, 2026-12-24) |
 | T432 | Integrate multiple-effect evaporator balances as a flowsheet unit. | T157, T217 | done (Claude, 2026-12-24) |
 
@@ -1349,7 +1349,7 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1025 | **Read stream data from Excel and CSV.** Feeds (flow, composition, temperature, pressure) with units, with a preview before anything changes. | – | done (Claude, D474) |
 | T1026 | **Open DWSIM files.** Read the XML of the user's own `.dwxmz`/`.dwxml` file: components, streams, connections and the units that exist here; list what was left out. No DWSIM code is copied. | – | done (Claude, D479) |
 | T1027 | **Screens for the engine work of #274–#283.** Evaporator, crystalliser, PITZER and LKP on the flowsheet; packing, pump and compressor records to choose from; Hayden–O'Connell, methane hydrate, corrosion and solubility data. Split when started. | T187B, T159H, T191, T195, T212, T266, T299–T301, T311 | done (Claude, D472; rest in T1027B, T1027C) |
-| T1027B | **Pitzer brines on the flowsheet** (#274): property method, evaporator and crystalliser with imposed water removal. The flowsheet has a multiple-effect evaporator and a solution crystalliser meanwhile (T431, T444). | T347 | blocked: T347 gives these units their duties and recycles first, so that the inputs are chosen once |
+| T1027B | **Pitzer brines on the flowsheet** (#274): property method, evaporator and crystalliser with imposed water removal. The flowsheet has a multiple-effect evaporator and a solution crystalliser meanwhile (T431, T444). | T347 | done by T347: *Salt solutions (Pitzer)* with evaporator and crystalliser, their duties and recycles (example `salt-works-recycle`) |
 | T1027C | **Hayden–O’Connell on a screen** (#276). The engine takes effective pair parameters, which users do not have. Needs the correlations from critical data and dipole moment, from a source that can be opened. | T191 | blocked: source |
 | T1028 | **JOSS paper draft** (`paper.md`, `paper.bib`): need, features, validation results. Submission is the maintainer's decision. | T1017, T1021 | draft done (Claude, D482): `paper/`; not submitted, open points for the maintainer in `paper/README.md` |
 | T1029 | **File compatibility.** The format is fixed at version 0.1. Keep a set of saved files from every release and test that each still opens and gives the same result; define how a version step is migrated. | – | done (Claude, D471) |

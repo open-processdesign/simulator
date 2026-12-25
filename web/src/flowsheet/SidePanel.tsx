@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fixedLayer } from "@/drawing/model";
 import type { TFunction } from "i18next";
@@ -27,6 +27,7 @@ import { unitModel } from "./models";
 import { ModelSettings } from "./models/ModelSettings";
 import { SolidsEditor } from "./SolidsEditor";
 import { SharesEditor } from "./SharesEditor";
+import { rateUnit } from "./rateUnit";
 import { massFractions, meanMolarMass, moleFractions, withoutMolarMass } from "@/opd/mass";
 import { GoalCard } from "@/goals/DesignGoals";
 import { goalFor } from "@/goals/goals";
@@ -647,8 +648,11 @@ function KeysEditor({ unit }: { unit: Unit }) {
   );
 }
 
+const PublishedLaws = lazy(() => import("./PublishedLaws"));
+
 function KineticsEditor({ unit }: { unit: Unit }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [library, setLibrary] = useState(false); // asked for only when it is opened
   const { doc, dispatch } = useFlowsheet();
   const reactions = (unit.options?.reactions as RateLaw[] | undefined) ?? [];
   const phase = (unit.options?.phase as string | undefined) ?? "gas";
@@ -703,7 +707,7 @@ function KineticsEditor({ unit }: { unit: Unit }) {
             <QuantityField key={`nu-${c.id}`} label={`ν ${c.name}`} name="number" value={r.stoichiometry[c.id]}
               onCommit={(v) => setMap(k, "stoichiometry", c.id, v)} />
           ))}
-          <QuantityField label={t("flowsheet.k0")} name="rate_constant" value={r.k0} onCommit={(v) => update(k, { k0: v ?? 0 })} />
+          <QuantityField label={t("flowsheet.k0")} name="rate_constant" suffix={rateUnit(r, r.orders, i18n.resolvedLanguage)} value={r.k0} onCommit={(v) => update(k, { k0: v ?? 0 })} />
           <QuantityField label={t("flowsheet.Ea")} name="activation_energy" value={r.Ea} onCommit={(v) => update(k, { Ea: v ?? 0 })} />
           {doc.components.map((c) => (
             <QuantityField key={`n-${c.id}`} label={t("flowsheet.order_of", { name: c.name })} name="order" value={r.orders[c.id]}
@@ -715,6 +719,16 @@ function KineticsEditor({ unit }: { unit: Unit }) {
       <Button variant="secondary" size="sm" onClick={() => save([...reactions, { stoichiometry: {}, k0: 1, Ea: 0, orders: {} }])}>
         {t("flowsheet.add_reaction")}
       </Button>
+      <details className="rounded-sm border border-border bg-surface-muted px-2 py-1.5" onToggle={(e) => e.currentTarget.open && setLibrary(true)}>
+        <summary className="cursor-pointer text-sm font-medium">{t("flowsheet.published.title")}</summary>
+        <div className="mt-2">
+          {library && <Suspense fallback={null}>
+            {/* A reaction that is still empty makes room for the published one. */}
+            <PublishedLaws components={doc.components} onAdd={(law, of) => dispatch({ type: "set_options", id: unit.id,
+              options: { phase: of, reactions: [...reactions.filter((r) => Object.keys(r.stoichiometry).length > 0), law] } })} />
+          </Suspense>}
+        </div>
+      </details>
     </fieldset>
   );
 }

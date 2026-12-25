@@ -1,0 +1,201 @@
+{
+  "id": "dwsim-exchanger-ua",
+  "order": 203,
+  "group": "units",
+  "title": {
+    "en": "DWSIM: heat exchanger with a given UA",
+    "tr": "DWSIM: UA değeri verilen ısı değiştirici"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DWSIM 10.3.0, solved for this project on 2026-12-24 (case “specified-UA heat exchanger”), printed with five digits",
+    "url": "https://github.com/open-processdesign/simulator/actions/runs/51510166640",
+    "rights": "open"
+  },
+  "note": {
+    "en": "Both programs use the same binary parameters: k_ij = 0 for benzene and toluene.",
+    "tr": "İki program aynı ikili parametreyi kullanır: benzen ve toluen için k_ij = 0."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "DWSIM: heat exchanger with a given UA",
+    "components": [
+      {
+        "id": "benzene",
+        "name": "Benzene",
+        "cas": "71-43-2",
+        "formula": "C6H6"
+      },
+      {
+        "id": "toluene",
+        "name": "Toluene",
+        "cas": "108-88-3",
+        "formula": "C7H8"
+      }
+    ],
+    "thermo": {
+      "package": "PR",
+      "binary_parameters": [
+        {
+          "i": "benzene",
+          "j": "toluene",
+          "name": "kij",
+          "value": 0.0,
+          "source": "user"
+        }
+      ]
+    },
+    "units": [
+      {
+        "id": "H",
+        "type": "feed"
+      },
+      {
+        "id": "C",
+        "type": "feed"
+      },
+      {
+        "id": "HX",
+        "type": "heat_exchanger",
+        "specs": {
+          "hot_pressure_drop": {
+            "value": 10000.0,
+            "unit": "Pa"
+          },
+          "cold_pressure_drop": {
+            "value": 5000.0,
+            "unit": "Pa"
+          },
+          "ua": {
+            "value": 250.0,
+            "unit": "W/K"
+          }
+        }
+      },
+      {
+        "id": "HP",
+        "type": "product"
+      },
+      {
+        "id": "CP",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "H1",
+        "from": {
+          "unit": "H",
+          "port": "out"
+        },
+        "to": {
+          "unit": "HX",
+          "port": "hot_in"
+        },
+        "state": {
+          "temperature": {
+            "value": 335.0,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 300000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 50.0,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "benzene": 0.4,
+            "toluene": 0.6
+          }
+        }
+      },
+      {
+        "id": "C1",
+        "from": {
+          "unit": "C",
+          "port": "out"
+        },
+        "to": {
+          "unit": "HX",
+          "port": "cold_in"
+        },
+        "state": {
+          "temperature": {
+            "value": 290.0,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 200000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 30.0,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "benzene": 0.7,
+            "toluene": 0.3
+          }
+        }
+      },
+      {
+        "id": "H2",
+        "from": {
+          "unit": "HX",
+          "port": "hot_out"
+        },
+        "to": {
+          "unit": "HP",
+          "port": "in"
+        }
+      },
+      {
+        "id": "C2",
+        "from": {
+          "unit": "HX",
+          "port": "cold_out"
+        },
+        "to": {
+          "unit": "CP",
+          "port": "in"
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Duty",
+        "tr": "Isı yükü"
+      },
+      "path": "units.HX.duty",
+      "reference": 10.713,
+      "unit": "kW",
+      "tolerance": 0.01
+    },
+    {
+      "label": {
+        "en": "Hot outlet, temperature",
+        "tr": "Sıcak çıkış, sıcaklık"
+      },
+      "path": "streams.H2.temperature",
+      "reference": 333.56,
+      "unit": "K",
+      "tolerance": 1.5
+    },
+    {
+      "label": {
+        "en": "Cold outlet, temperature",
+        "tr": "Soğuk çıkış, sıcaklık"
+      },
+      "path": "streams.C2.temperature",
+      "reference": 292.88,
+      "unit": "K",
+      "tolerance": 1.5
+    }
+  ]
+}

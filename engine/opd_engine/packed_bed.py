@@ -38,7 +38,7 @@ from dataclasses import asdict
 from typing import Any
 
 from .adapter import Severity
-from .adapters.kinetics import R_GAS, KineticsError, parse_rate_laws, rates
+from .adapters.kinetics import R_GAS, KineticsError, check_feed, parse_rate_laws, rates
 from .adapters.reference import _check_kinetics
 from .diagrams import DiagramError, _issue, _number
 from .models import Unit
@@ -122,6 +122,7 @@ def _solve(request: dict[str, Any]) -> dict[str, Any]:
         if problems:
             return {"ok": False, "issues": [asdict(issue) for issue in problems]}
     laws = parse_rate_laws(reactions, ids)
+    check_feed(laws, ids, flows)
     catalyst = _number(request, "catalyst_density") if any(law.per_mass for law in laws) else 1.0
     factor = _nonnegative(request.get("effectiveness", 1.0), "effectiveness", 1.0)
     diffusivity, pellet_k = None, 0.0

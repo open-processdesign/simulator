@@ -2479,7 +2479,15 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - Done in the engine: property method `AMINE` (`adapters/amine.py`): Kent and Eisenberg's species, fugacities and heats for water with one of MEA, DEA or MDEA, CO₂, H₂S and other gases, SRK gas, own flash. Unit `solvent_makeup` (`unit_models/makeup.py`): holds circulation and strength of a loop; it decides the flow of the feed at `makeup` (`unit_models.INLETS`).
 - Tried in scratch scripts only: absorber and regenerator with `stage_column` converge; a closed MEA plant (absorber, exchanger, regenerator, make-up) converges in 11 passes and 9 s. The heat of absorption from the enthalpies equals that from the slope of the pressures (74.2 kJ/mol at 40 °C, loading 0.45).
 - Not checked: no test exists yet, no comparison with a measured plant, the full test suite was not run, H₂S and DEA/MDEA columns were not tried.
-- Left: tests; web (method in `ThermoPage.tsx` and `types.ts`, unit description, drawing, texts of `amine_components`, `amine_range`, `amine_overloaded`, `makeup_components`, `makeup_feed`, contract snapshot, method suggestion); an example plant; guide, theory and validation; decision D842; speed (each dew point takes about 80 ms).
+- Left, in this order:
+  1. Merge `main`; run the tests of units, contracts and columns.
+  2. `engine/tests/test_amine.py`: heat of absorption against the slope of the pressures; pressures against `calc/acid_gas.py`; P–H, P–S, P–VF and T–P give the same state; balances of absorber, regenerator and loop; H₂S, DEA and MDEA; a stream without amine, pure water, pure CO₂; refused component lists.
+  3. `solvent_makeup`: bleed, own property method, both solvers. It has never been run with `simultaneous.py`.
+  4. A measured plant, such as the pilot runs with 30 % MEA (Dugas, University of Texas, 2006; not opened yet), then a case in `validation/`.
+  5. Web: `AMINE` in `opd/types.ts` and `ThermoPage.tsx`, its suggestion, the unit in `flowsheet/models`, drawing, texts (EN, TR) of the method, the unit and the issues `amine_components`, `amine_range`, `amine_overloaded`, `makeup_components`, `makeup_feed`; contract snapshot.
+  6. Example plant, guide, theory, validation page, decision D842.
+- To know: a loop needs start values for the lean solution and for the regenerator's bottom, otherwise the exchanger has an empty side. The column has no specification for the condenser temperature. Outside 25 to 140 °C the constants continue with a constant heat of reaction.
+- Speed: a dew point takes about 80 ms, which costs the exchanger most of its time.
 
 ## 2026-12-25 · T1301, T1302 · Claude
 

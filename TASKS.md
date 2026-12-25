@@ -965,7 +965,7 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T688 | Existing/in-flight calculation test: Product recovery adjustment and unreachable recovery behavior | T115F | VAL-DS-0071–VAL-DS-0075 (5) | done (Claude Duet): 4 of 5 cases linked |
 | T689 | Existing/in-flight calculation test: Isothermal multistage absorber | T116A | VAL-DS-0076–VAL-DS-0080 (5) | done (Claude Duet): 5 of 5 cases linked |
 | T690 | Existing/in-flight calculation test: Isothermal multistage stripper | T116A | VAL-DS-0081–VAL-DS-0085 (5) | done (Claude Duet): 5 of 5 cases linked |
-| T691 | Existing/in-flight calculation test: Solvent extractive distillation | T116B | VAL-DS-0086–VAL-DS-0090 (5) | todo (2 of 5 cases linked; the rest needs a published column with complete data) |
+| T691 | Existing/in-flight calculation test: Solvent extractive distillation | T116B | VAL-DS-0086–VAL-DS-0090 (5) | done (Claude): 5 of 5 cases linked |
 | T692 | Existing/in-flight calculation test: McCabe-Thiele construction including q-line, stages and minimum reflux | T144A | VAL-DS-0091–VAL-DS-0095 (5) | done (Claude Duet): 5 of 5 cases linked |
 | T693 | Existing/in-flight calculation test: Sieve tray flooding and pressure drop | T156,T211 | VAL-DS-0096–VAL-DS-0100 (5) | done (Claude Duet): 5 of 5 cases linked |
 | T694 | Existing/in-flight calculation test: Tray weeping and downcomer backup | T156,T211 | VAL-DS-0101–VAL-DS-0105 (5) | done (Claude Duet): 4 of 5 cases linked |
@@ -976,10 +976,10 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T699 | Existing/in-flight calculation test: Rate-based packed distillation with one feed | T159J2 | VAL-DS-0126–VAL-DS-0130 (5) | done (Claude Duet): 5 of 5 cases linked |
 | T700 | Existing/in-flight calculation test: Reactive distillation phase/reaction equilibrium | T227 | VAL-DS-0131–VAL-DS-0135 (5) | done (Claude Duet): 5 of 5 cases linked |
 | T701 | Existing/in-flight calculation test: Simple batch distillation and transient composition | T151A | VAL-DS-0136–VAL-DS-0140 (5) | done (Claude Duet): 4 of 5 cases linked |
-| T702 | Existing/in-flight calculation test: Packing catalog-to-hydraulic-calculation consistency | T212,T299 | VAL-DS-0141–VAL-DS-0145 (5) | todo (audit existing fixtures first) |
-| T703 | Parity verification/coverage: Support multiple independent feeds and corresponding energy balances in packed rate-based distillation. | T379 | VAL-DS-0146–VAL-DS-0150 (5) | todo (2 of 5 cases linked; the rest needs a published column with complete data) |
+| T702 | Existing/in-flight calculation test: Packing catalog-to-hydraulic-calculation consistency | T212,T299 | VAL-DS-0141–VAL-DS-0145 (5) | done (Claude): 5 of 5 cases linked |
+| T703 | Parity verification/coverage: Support multiple independent feeds and corresponding energy balances in packed rate-based distillation. | T379 | VAL-DS-0146–VAL-DS-0150 (5) | done (Claude): 4 of 5 cases linked |
 | T704 | Parity verification/coverage: Add rate-based absorption with coupled transfer and nonisothermal balance. | T380 | VAL-DS-0151–VAL-DS-0155 (5) | done (Claude Duet): 5 of 5 cases linked |
-| T705 | Parity verification/coverage: Add rate-based stripping with coupled transfer and nonisothermal balance. | T381 | VAL-DS-0156–VAL-DS-0160 (5) | todo (1 of 5 cases linked; the rest needs a published column with complete data) |
+| T705 | Parity verification/coverage: Add rate-based stripping with coupled transfer and nonisothermal balance. | T381 | VAL-DS-0156–VAL-DS-0160 (5) | done (Claude): 5 of 5 cases linked |
 | T706 | Parity verification/coverage: Extend isothermal absorber to adiabatic and specified nonisothermal conditions. | T382 | VAL-DS-0161–VAL-DS-0165 (5) | done (Claude Duet): 5 of 5 cases linked |
 | T707 | Parity verification/coverage: Audit reboiled absorbers and refluxed strippers; add coherent integrated modes if absent. | T383 | VAL-DS-0166–VAL-DS-0170 (5) | done (Claude Duet): 4 of 5 cases linked |
 | T708 | Parity verification/coverage: Add rate-based tray column with interfacial heat and mass transfer. | T384 | VAL-DS-0171–VAL-DS-0175 (5) | done (Claude Duet): 4 of 5 cases linked |
@@ -987,11 +987,11 @@ T538 records the requested 3,900-scenario target in [validation campaign](docs/V
 | T710 | Parity verification/coverage: Audit Murphree stage efficiency and validate the effect on column products and duty. | T386 | VAL-DS-0181–VAL-DS-0185 (5) | done (Claude Duet): 4 of 5 cases linked |
 | T711 | Parity verification/coverage: Audit multicomponent Maxwell-Stefan transport in rate-based models. | T387 | VAL-DS-0186–VAL-DS-0190 (5) | done (Claude Duet): 4 of 5 cases linked |
 | T712 | Parity verification/coverage: Couple hydraulic stage pressure profiles with rigorous separation calculation. | T388 | VAL-DS-0191–VAL-DS-0195 (5) | done (Claude Duet): 3 of 5 cases linked |
-| T713 | Parity verification/coverage: Expand tray-type-specific flooding correlations and verify validity ranges. | T389 | VAL-DS-0196–VAL-DS-0200 (5) | todo (after/with source calculation; audit first) |
-| T714 | Parity verification/coverage: Extend and validate entrainment correlations by tray type. | T390 | VAL-DS-0201–VAL-DS-0205 (5) | todo (after/with source calculation; audit first) |
-| T715 | Parity verification/coverage: Extend measured-calibrated weeping and dumping correlations; verify original coefficient sources. | T391 | VAL-DS-0206–VAL-DS-0210 (5) | todo (after/with source calculation; audit first) |
+| T713 | Parity verification/coverage: Expand tray-type-specific flooding correlations and verify validity ranges. | T389 | VAL-DS-0196–VAL-DS-0200 (5) | done (Claude): 5 of 5 cases linked |
+| T714 | Parity verification/coverage: Extend and validate entrainment correlations by tray type. | T390 | VAL-DS-0201–VAL-DS-0205 (5) | done (Claude): 5 of 5 cases linked |
+| T715 | Parity verification/coverage: Extend measured-calibrated weeping and dumping correlations; verify original coefficient sources. | T391 | VAL-DS-0206–VAL-DS-0210 (5) | done (Claude): 4 of 5 cases linked |
 | T716 | Parity verification/coverage: Expand random packing catalogue and integrate selection without duplicating the existing work. | T392 | VAL-DS-0211–VAL-DS-0215 (5) | blocked: no case can run; the packing table was removed for want of a source that can be opened (D404), waits for T299 and T392 |
-| T717 | Parity verification/coverage: Expand structured packing geometry and hydraulic/mass-transfer catalogue. | T393 | VAL-DS-0216–VAL-DS-0220 (5) | todo (after/with source calculation; audit first) |
+| T717 | Parity verification/coverage: Expand structured packing geometry and hydraulic/mass-transfer catalogue. | T393 | VAL-DS-0216–VAL-DS-0220 (5) | done (Claude): 4 of 5 cases linked |
 | T718 | Parity verification/coverage: Integrate the reactive distillation model into flowsheet material and energy balances. | T394 | VAL-DS-0221–VAL-DS-0225 (5) | done (Claude Duet): 4 of 5 cases linked |
 | T719 | Parity verification/coverage: Audit rigorous heteroazeotropic and three-phase column capability with independent benchmark. | T395 | VAL-DS-0226–VAL-DS-0230 (5) | done (Claude Duet): 4 of 5 cases linked |
 | T720 | Parity verification/coverage: Implement equilibrium-stage rigorous batch rectifier beyond simple batch distillation. | T396 | VAL-DS-0231–VAL-DS-0235 (5) | done (Claude Duet): 5 of 5 cases linked |

@@ -2394,6 +2394,13 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1300 (density of a liquid above 0.9 Tc).
 - next / blockers: none.
 
+## 2026-12-24 · T691, T702, T703, T705, T713 to T715, T717 · Claude
+- done: 37 of 40 planned cases of extractive columns, strippers, tray limits and packings linked (`test_val_internals.py`); three Validation Center cases (ProSimPlus, Aspen Plus); a newer fit of the entrainment chart (D495).
+- found and fixed: the hydraulics of a packing with nearly no liquid ended in an unexplained error.
+- known differences: Onda's equations give 14 to 33 % more than the stripping measured by Gossett.
+- open: T1033.
+- next / blockers: no open source for a weep rate, valve and bubble-cap flooding, and pressure drop constants of structured packings.
+
 ## 2026-12-24 · T617 to T626, T637 to T639, T645, T651, T652, T1320 to T1322, T1324 · Claude (Duet, thread K)
 - done: 156 of 191 planned cases of property data, phase diagrams, brines, component splitter and extraction linked; three new test files; references that the engine does not use (NASA TM-4513, NBS, NASA TN D-4496, Rogers and Pitzer).
 - found and fixed: heat capacities of hot gases (D740), viscosity of gas mixtures (D741), critical point of an envelope (D742), a bubble point that failed at random on some processors (T1321).

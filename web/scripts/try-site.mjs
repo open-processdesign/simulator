@@ -127,6 +127,12 @@ async function open(page, title, language = "en") {
   if (await skip.isVisible()) await skip.click();
 }
 
+/** Waits for what a page asks by itself when it opens, so that no late answer is taken for that of the button. */
+async function quiet(page) {
+  await page.waitForTimeout(300);
+  await page.waitForFunction(() => window.trial.open === 0, null, { timeout: 60_000, polling: 100 });
+}
+
 /** What the engine answers to `act`, once it has had nothing to do for half a second. */
 async function answersTo(page, act, timeout = 180_000, name = "") {
   const before = await page.evaluate(() => window.trial.answers.length);
@@ -444,6 +450,7 @@ const tools = (page, language = "en") => page.getByRole("navigation", { name: sa
 /** Presses the button of a tool with everything else as it stands. */
 async function tryTool(page, key, add) {
   const main = page.locator("main");
+  await quiet(page);
   if (NO_BUTTON.includes(key)) return { state: "opened" };
   if (key === "lessons") await main.getByRole("radio").first().check();
   if (key === "processes") await main.getByRole("combobox").first().selectOption({ label: example("benzene-toluene-column").title });

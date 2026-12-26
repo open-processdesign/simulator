@@ -336,6 +336,8 @@ export function issueText(t: TFunction, issue: EngineIssue): string {
       .map((s) => t([`flowsheet.specs.${s}`, `quantities.${s}`], { defaultValue: s.replace(/_/g, " ") }))
       .join(" / ");
   }
+  // A tool that names itself does so with its title, not with its key.
+  if (String(params.target).includes("_")) params.target = t(`analysis.${params.target}.title`, { defaultValue: params.target });
   // A tool has no unit to name in "{{target}}: the pressure…".
   return t(issue.message_key, params as Record<string, string>).replace(/^: (.)/, (_, first: string) => first.toLocaleUpperCase(i18n.resolvedLanguage));
 }

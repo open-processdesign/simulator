@@ -247,6 +247,7 @@
     "no_utility": "Listedeki hiçbir yardımcı akışkan {{load}} için yeterince sıcak ya da soğuk değil; bu yük maliyete ve CO₂'ye katılmadı.",
     "utility_temperature_cross": "Seçilen “{{utility}}”, {{load}} için en küçük sıcaklık farkını sağlamıyor.",
     "ternary_components": "Üçgen diyagram için üç farklı bileşen seçin.",
+    "above_melting": "En düşük sıcaklık, erime noktasının altında olmalı: {{celsius}} °C ({{kelvin}} K).",
     "ternary_method": "{{package}} özellik yöntemi bu diyagramda kullanılamaz. NRTL ya da UNIFAC gibi bir aktivite katsayısı yöntemi seçin.",
     "ternary_henry": "Çözünmüş gazlar (Henry yasası) bu diyagramda yer alamaz: {{components}}.",
     "ternary_no_split": "Bu bileşenlerin hiçbir çifti bu sıcaklıkta iki sıvı faz oluşturmuyor; çizilecek diyagram yok.",

@@ -1394,6 +1394,7 @@ Faster and simpler, no new features. Site: T1303–T1309.
 | T1332 | **Trial of the whole site**: a script opens and solves every example, the reboilers and every tool of the Analysis page in a browser, tries it offline, on a phone and in both languages, and sets every number beside an older version. | T1303, T1312 | Maintainer | done (Claude Duet, D768): `npm run try-site`, workflow *try site* |
 | T1333 | **Where a first-time user got stuck**: raw names in messages, a run with missing inputs called "not converged", *Next input* without effect, a chosen way to specify forgotten, −0.00, units on top of each other, the welcome card over the File menu on a phone. | – | Trial of the site as a new user | done (Claude Duet, D767) |
 | T1334 | **Two messages of the tools**: a sentence that began with ": " where there is no unit to name, and "PR is not available in the solid_liquid engine yet" where the tool needs an activity-coefficient method. | T1332 | Trial of the site | done (Claude Duet) |
+| T1335 | **Lowest temperature above the melting point**: the solid–liquid tool names the melting point instead of "solid_liquid: t min is outside the allowed range" | T1332 | Trial of the site | done (Claude Duet) |
 
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)
 

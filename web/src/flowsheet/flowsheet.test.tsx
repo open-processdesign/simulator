@@ -238,6 +238,12 @@ describe("side panel", () => {
     expect(issueText(i18n.t, issue)).toMatch(/^Basınç girişten/);
   });
 
+  it("names a tool by its title", () => {
+    const text = (id: string) => issueText(i18n.t, { severity: "error", code: "out_of_range", message_key: "issues.out_of_range", target: null, params: { target: id, spec: "temperature" } });
+    expect(text("shell_tube")).not.toContain("shell_tube");
+    expect(text("My_unit")).toMatch(/^My_unit: /);
+  });
+
   it("names a missing input in words", () => {
     const text = (spec: string) => issueText(i18n.t, { severity: "error", code: "missing_spec", message_key: "issues.missing_spec", target: { kind: "stream", id: "S1" }, params: { target: "S1", spec } });
     expect(text("mole_fractions")).toBe("S1: Composition is missing.");

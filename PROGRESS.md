@@ -2589,3 +2589,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - results that change: none; only texts and the drawing.
 - for the maintainer: component names in Turkish; whether the settings window should open on the inputs while some are missing.
 - next / blockers: none.
+
+## 2026-12-26 · T1334 · Claude (Duet)
+- done: two messages of the Analysis tools, found by the trial of the site: they start with a capital letter where there is no unit to name, and the solid–liquid tool says which methods it takes.
+- results that change: none.
+- next / blockers: none.

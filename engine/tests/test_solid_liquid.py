@@ -121,3 +121,9 @@ def test_nrtl_nonunit_activity_changes_solubility():
     x = result["columns"]["x"]["values"][0]
     assert 0 < x < math.exp(-10 / R)
     assert math.log(x) + 0.8 * (1 - x)**2 == pytest.approx(-10 / R)
+
+
+def test_equation_of_state_is_refused_with_the_method_to_use():
+    result = solid_liquid({**DOC, "thermo": {"package": "PR"}}, {**BASE, "type": "eutectic", "t_min": 200, "t_max": 400})
+    assert result["issues"][0]["code"] == "ternary_method"
+    assert result["issues"][0]["params"]["package"] == "PR"

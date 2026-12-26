@@ -231,6 +231,13 @@ describe("side panel", () => {
     expect(screen.queryByText(/port "vapor"/)).toBeNull();
   });
 
+  it("starts a message without a unit with a capital letter", async () => {
+    const issue: EngineIssue = { severity: "error", code: "pipe_pressure", message_key: "issues.pipe_pressure", target: null, params: { position: 5 } };
+    expect(issueText(i18n.t, issue)).toMatch(/^The pressure falls to zero about 5 m/);
+    await i18n.changeLanguage("tr");
+    expect(issueText(i18n.t, issue)).toMatch(/^Basınç girişten/);
+  });
+
   it("names a missing input in words", () => {
     const text = (spec: string) => issueText(i18n.t, { severity: "error", code: "missing_spec", message_key: "issues.missing_spec", target: { kind: "stream", id: "S1" }, params: { target: "S1", spec } });
     expect(text("mole_fractions")).toBe("S1: Composition is missing.");

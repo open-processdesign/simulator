@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 import { fixedLayer } from "@/drawing/model";
 import type { TFunction } from "i18next";
 import { Trash2, SlidersHorizontal } from "lucide-react";
@@ -335,7 +336,8 @@ export function issueText(t: TFunction, issue: EngineIssue): string {
       .map((s) => t([`flowsheet.specs.${s}`, `quantities.${s}`], { defaultValue: s.replace(/_/g, " ") }))
       .join(" / ");
   }
-  return t(issue.message_key, params as Record<string, string>);
+  // A tool has no unit to name in "{{target}}: the pressure…".
+  return t(issue.message_key, params as Record<string, string>).replace(/^: (.)/, (_, first: string) => first.toLocaleUpperCase(i18n.resolvedLanguage));
 }
 
 function ColumnTargetEditor({ unit }: { unit: Unit }) {

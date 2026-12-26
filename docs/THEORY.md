@@ -36,6 +36,12 @@ After that come the estimates (Joback, structure), which results name as such.
 
 Saturated volume from the correlation of the component, pressure from 10 bar on by the equation of Thomson, Brobst and Hankinson (AIChE J. 28 (1982) 671). Equations of state give the volume of their gas; for liquids the correlation is used.
 
+That equation ends at 0.95 $T_c$: its term $B + P^{sat}$ vanishes near 0.985 $T_c$. From there to $T_c$ (T1326)
+
+$$\frac{V(T,P)}{V^{sat}(T)} = r_{COSTALD}(0.95\,T_c,\ \Delta P)\cdot\frac{r_{LK}(T, \Delta P)}{r_{LK}(0.95\,T_c, \Delta P)} \qquad r = \frac{V(P^{sat}+\Delta P)}{V(P^{sat})}$$
+
+with $\Delta P$ the distance from the vapour pressure (from 10 bar if that is higher) and $r_{LK}$ from the equation of Lee and Kesler (AIChE J. 21 (1975) 510), linear in the acentric factor between its simple and its reference fluid, each at the distance $\Delta P/P_c$ from its own vapour pressure. The two ends join without a step: $r = 1$ at $\Delta P = 0$, and at 0.95 $T_c$ the second factor is 1.
+
 ## Viscosity
 
 - **Gas:** Brokaw's mixing rule (NASA TN D-4496, 1968) at low pressure, with the polar parameter $\delta = 1940\,\mu^2/(V_b T_b)$ of each component, zero for non-polar gases. Under pressure (Jossi, Stiel and Thodos, AIChE J. 8 (1962) 59):

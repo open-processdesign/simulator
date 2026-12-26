@@ -35,6 +35,7 @@ Surface tension
 Liquid density under pressure
     COSTALD for compressed liquids (Thomson, Brobst and Hankinson, AIChE J. 28 (1982) 671; `chemicals`) from 10 bar on.
     Below, the effect is under 0.2 % for liquids well below their critical temperature and is left out.
+    From 0.95 Tc up, where that equation ends, corresponding states after Lee and Kesler; see `compression`.
 """
 
 from __future__ import annotations
@@ -48,10 +49,12 @@ from chemicals.viscosity import Brokaw
 from chemicals.volume import COSTALD_compressed
 
 from .group_models import groups
+from .lkp import liquid_volume
 
 R = 8.31446261815324
 WATER = "7732-18-5"
 P_COMPRESSED = 1e6  # Pa
+COSTALD_END = 0.95  # of the critical temperature
 
 
 def jossi(rho_r: float, M: float, Tc: float, Pc: float) -> float:
@@ -231,12 +234,32 @@ def install(constants: Any, props: Any) -> None:
             setattr(props, name, model(base, constants, props))
 
 
+def _costald(T: float, P: float, psat: float, start: float, Tc: float, Pc: float, omega: float) -> float:
+    return float(COSTALD_compressed(T, P, psat, Tc, Pc, omega, 1.0) / COSTALD_compressed(T, start, psat, Tc, Pc, omega, 1.0))
+
+
 def compression(T: float, P: float, Tc: float, Pc: float, omega: float, vapor_pressure: Any) -> float:
-    """V(P)/V(10 bar) of a liquid; 1 below 10 bar, and above 0.95 Tc, where the equation ends."""
-    if P <= P_COMPRESSED or T >= 0.95 * Tc:
+    """V(P)/V(start) of a liquid, where `start` is 10 bar or the vapour pressure if that is higher; 1 below `start`
+    and from the critical temperature up, where there is no boiling liquid to start from.
+
+    COSTALD's equation ends at 0.95 Tc: its term B + Psat vanishes near 0.985 Tc and the volume runs away. Above, the ratio is COSTALD's at
+    0.95 Tc and the same distance from `start`, times what the equation of Lee and Kesler adds to it between 0.95 Tc and T (T1326, D745).
+    """
+    if P <= P_COMPRESSED or T >= Tc:
         return 1.0
-    psat = vapor_pressure.T_dependent_property(T)
+    end = COSTALD_END * Tc
+    psat, psat_end = vapor_pressure.T_dependent_property(T), vapor_pressure.T_dependent_property(end)
+    if T >= end and not (psat and psat_end):
+        return 1.0
     start = max(P_COMPRESSED, psat)
     if P <= start:
         return 1.0
-    return float(COSTALD_compressed(T, P, psat, Tc, Pc, omega, 1.0) / COSTALD_compressed(T, start, psat, Tc, Pc, omega, 1.0))
+    if T < end:
+        return _costald(T, P, psat, start, Tc, Pc, omega)
+    start_end = max(P_COMPRESSED, psat_end)
+
+    def ratio(t: float, boiling: float, begin: float) -> float:
+        first = (begin - boiling) / Pc
+        return liquid_volume(t / Tc, first + (P - start) / Pc, omega) / liquid_volume(t / Tc, first, omega)
+
+    return _costald(end, start_end + P - start, psat_end, start_end, Tc, Pc, omega) * ratio(T, psat, start) / ratio(end, psat_end, start_end)

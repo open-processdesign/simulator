@@ -90,6 +90,20 @@ def _density(t: float, p: float, fluid: int, liquid: bool) -> tuple[float, bool]
     return brentq(excess, low, high, xtol=1e-15, rtol=1e-14), True
 
 
+def liquid_volume(t: float, above: float, omega: float) -> float:
+    """P_c V/(R T_c) of a pure liquid by corresponding states, `above` critical pressures over its vapour pressure.
+
+    Each of the two fluids is taken at that distance from its own vapour pressure (equation of the same article), so both are liquids.
+    """
+    def volume(k: int) -> float:
+        psat = math.exp(5.92714 - 6.09648 / t - 1.28862 * math.log(t) + .169347 * t**6
+                        + (0., _OMEGA_REF)[k] * (15.2518 - 15.6875 / t - 13.4721 * math.log(t) + .43577 * t**6))
+        return 1 / _density(t, psat + above, k, True)[0]
+
+    simple = volume(0)
+    return simple + omega / _OMEGA_REF * (volume(1) - simple)
+
+
 def _fluid(t: float, p: float, fluid: int, y: float, found: bool, liquid: bool) -> tuple[float, float, float]:
     """ln φ, Z and ∂ln φ/∂ln t at constant pressure."""
     c = _coefficients(t, fluid)

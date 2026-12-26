@@ -1471,3 +1471,9 @@ The price: these functions depend on how `thermo` 0.6.1 calculates. `test_quick_
 ## D744 — CoolProp is not added to the engine (maintainer; written by Claude, Duet; T1325)
 
 Decided by the maintainer on 26 December 2026 after a trial on a branch that was not merged (#365). It would make every start of the site about 5 s longer and take 50 MiB more memory and 10.4 MB more download, while the accuracy gained matters for refrigerants only: the gases have GERG-2008 and water has IF97. 24 tests with 174 cases use its numbers as an independent reference and would no longer be one. CoolProp may be used for reference values in tests, written down as numbers; the engine must not import it, and it must not be installed beside it, because `thermo` then uses it unasked. Measurements and the list of tests: `docs/COOLPROP_TRIAL.md`.
+
+## D745 — Liquids under pressure above 0.95 Tc by Lee and Kesler (Claude, Duet; T1326)
+
+COSTALD's equation for pressure was dropped at 0.95 Tc, because it runs away near 0.985 Tc, and the liquid kept the density of the boiling liquid at every pressure: up to 39 % too light against measurements. Now the ratio of volumes is COSTALD's at 0.95 Tc times what the equation of Lee and Kesler adds between 0.95 Tc and T, at the same distance from the vapour pressure. It uses only an equation the engine has and no fitted constant, and nothing below 0.95 Tc changes.
+
+Tried and rejected: COSTALD itself further up (fails from 0.97 Tc); the ratio of Peng–Robinson (up to 40 % off close to Tc); both fluids of Lee and Kesler at one reduced pressure (one of them is then a gas for polar and heavy components, and the density falls with rising pressure); an additional correction to the volume of the boiling liquid that fades with pressure (1.9 instead of 2.5 % on average, for a constant that would have to be fitted). Errors of COSTALD just below 0.95 Tc carry over: water stays 7 to 12 % too light at 10 Pc; use IAPWS97.

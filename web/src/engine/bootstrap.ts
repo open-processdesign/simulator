@@ -5,7 +5,7 @@
  * (`engine.spike.test.ts`), so both measure the same steps. See DECISIONS.md D011, D014.
  */
 import type { PyodideAPI } from "pyodide";
-import { AFTER_START, writeFiles, type WheelFile } from "./wheels";
+import { AFTER_START, LATE_PACKAGE, writeFiles, type WheelFile } from "./wheels";
 import type { BinaryParameter, Component, Quantity, StudyVariable } from "@/opd/types";
 
 export interface Timing {
@@ -16,8 +16,11 @@ export interface Timing {
 export interface BootOptions {
   /** `opd_engine` sources: path relative to the package root (e.g. "adapters/reference.py") → text. */
   sources: Record<string, string>;
-  /** Files of all packages, from `unpackPackages`. */
+  /** Files of the packages for the start, from `unpackPackages`. */
   packages: Promise<WheelFile[]>;
+  /** The package that comes after the start (T1307): `files` when they are there; `fetch` gets its wheel at once, while Python waits, for a
+   * calculation that cannot wait for `files`. */
+  late: { files: () => Promise<{ packages: WheelFile[]; compiled: WheelFile[] | null }>; fetch: () => Uint8Array };
   onProgress?: (step: string) => void;
   /** Optional flowsheet solved once during boot, so the user's first run is fast
    * (`thermo` loads property data lazily on first use). */
@@ -421,9 +424,9 @@ export interface Engine {
   validate(doc: unknown): EngineIssue[];
   timings: Timing[];
   version: string;
-  /** Call after the start, until it answers false: each call loads one more module that calculations will need. The last one frees the
-   * memory of the compiled files. */
-  loadNext(): boolean;
+  /** Call after the start: puts the late package in place, loads what calculations will need and frees the memory of the compiled files.
+   * Between the steps it lets waiting calculations go first. */
+  finish(): Promise<void>;
 }
 
 export interface EngineIssue {
@@ -458,6 +461,28 @@ const NAMES_ON_DEMAND = `def _names_on_demand(fetch):
     ChemicalMetadataDB.autoload_main_db = autoload_main_db
 _names_on_demand`;
 
+/** Finds the late package when something imports it before its files are there. */
+const LATE_ON_DEMAND = `def _late(name, fetch):
+    import importlib, io, site, sys, zipfile
+    class Late:
+        def find_spec(self, wanted, path=None, target=None):
+            if wanted != name:
+                return None
+            with zipfile.ZipFile(io.BytesIO(fetch().to_bytes())) as archive:
+                archive.extractall(site.getsitepackages()[0], [n for n in archive.namelist() if "/tests/" not in n])
+            done()
+            return importlib.util.find_spec(name)
+    finder = Late()
+    def done():
+        waiting = finder in sys.meta_path
+        if waiting:
+            sys.meta_path.remove(finder)
+            importlib.invalidate_caches()
+        return waiting
+    sys.meta_path.insert(0, finder)
+    return lambda: finder in sys.meta_path, done
+_late`;
+
 export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Promise<Engine> {
   const timings: Timing[] = [];
   const step = async <T>(name: string, run: () => Promise<T> | T): Promise<T> => {
@@ -469,7 +494,8 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
   };
 
   const packages = await step("download and unpack packages", () => options.packages);
-  await step("install packages", () => writeFiles(pyodide, pyodide.runPython("import site; site.getsitepackages()[0]") as string, packages));
+  const site = pyodide.runPython("import site; site.getsitepackages()[0]") as string;
+  await step("install packages", () => writeFiles(pyodide, site, packages));
   await step("write opd_engine sources", () => {
     for (const [path, text] of Object.entries(options.sources)) {
       const full = `${PACKAGE_ROOT}/${path}`;
@@ -484,10 +510,12 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       pyodide.runPython(`import sys\nsys.pycache_prefix = "${COMPILED}"\nsys.dont_write_bytecode = True`);
     });
   }
+  let lateMissing!: () => boolean, lateThere!: () => void;
   const api = await step("import engine", () => {
     pyodide.runPython(`import importlib, sys\nimportlib.invalidate_caches()\nif "/home/pyodide" not in sys.path: sys.path.insert(0, "/home/pyodide")`);
     const runtime = pyodide.pyimport("opd_engine.runtime");
     pyodide.runPython("import opd_engine.adapters.reference");
+    [lateMissing, lateThere] = pyodide.runPython(LATE_ON_DEMAND)(LATE_PACKAGE, options.late.fetch) as [() => boolean, () => void];
     if (options.names) pyodide.runPython(NAMES_ON_DEMAND)(options.names);
     return {
       simulate: runtime.simulate_json as (doc: string) => string,
@@ -588,15 +616,17 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     "import opd_engine.adapter as a; a.get('reference').version()",
   ) as string;
 
-  let loaded = 0;
+  const pause = () => new Promise((next) => setTimeout(next));
   return {
     timings,
     version,
-    loadNext() {
-      const name = AFTER_START[loaded++];
-      if (name) { pyodide.runPython(`import ${name}`); return true; }
+    async finish() {
+      const { packages: files, compiled } = await options.late.files();
+      if (compiled) writeFiles(pyodide, COMPILED, compiled);
+      if (lateMissing()) { writeFiles(pyodide, site, files); lateThere(); }
+      for (const name of AFTER_START) { await pause(); pyodide.runPython(`import ${name}`); }
+      await pause();
       pyodide.runPython(`import shutil, sys\nsys.pycache_prefix = None\nshutil.rmtree("${COMPILED}", ignore_errors=True)`);
-      return false;
     },
     simulate(doc: unknown): EngineResult {
       return JSON.parse(api.simulate(JSON.stringify(doc))) as EngineResult;

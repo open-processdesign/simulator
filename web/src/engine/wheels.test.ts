@@ -42,7 +42,7 @@ describe("packages are unpacked by the browser (T1304)", () => {
     expect(lockedWheels(lock, ["pandas", "numpy"]).map((w) => w.file)).toEqual(["pandas.whl", "numpy.whl", "dateutil.whl"]);
     expect(() => lockedWheels(lock, ["nothing"])).toThrow("no package nothing");
     const get = vi.fn(async (url: string) => zip([{ path: `${url}.txt`, text: url }]));
-    const files = await unpackPackages("py/", Promise.resolve(lock), ["w/thermo.whl"], get);
+    const files = await unpackPackages("py/", Promise.resolve(lock), ["scipy", "pandas", "pydantic"], ["w/thermo.whl"], get);
     expect(files.map((f) => f.path).sort()).toEqual(["py/core.whl.txt", "py/dateutil.whl.txt", "py/numpy.whl.txt", "py/pandas.whl.txt", "py/pydantic.whl.txt", "py/scipy.whl.txt", "w/thermo.whl.txt"]);
     expect(get).toHaveBeenCalledWith("py/numpy.whl", "01");
   });

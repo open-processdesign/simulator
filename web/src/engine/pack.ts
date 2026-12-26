@@ -6,7 +6,7 @@ import type { Plugin } from "vite";
 import { PYODIDE_VERSION, PYPI_WHEELS } from "./versions.ts";
 
 /** Files made by `scripts/engine-pack.mjs`, by what they hold (T1305). */
-export interface EnginePack { python: string; engine: string; chemicals: string; names: string }
+export interface EnginePack { python: string; engine: string; late: string; chemicals: string; names: string }
 
 export const PACK_FOLDER = fileURLToPath(new URL("../../.engine-pack/", import.meta.url));
 const ENGINE = fileURLToPath(new URL("../../../engine/opd_engine/", import.meta.url));

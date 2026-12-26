@@ -86,7 +86,7 @@ function record() {
       super(url, options);
       this.addEventListener("message", ({ data }) => {
         if (data?.type === "ready") Object.assign(seen, { engine: performance.now(), timings: data.timings });
-        if (data?.type === "kept") seen.kept = true;
+        if (data?.type === "kept") seen.kept = performance.now();
         if (data?.type === "failed") seen.failed = data.error;
       });
     }
@@ -126,7 +126,8 @@ async function visit(profile, url, wait, proxy) {
         await page.waitForTimeout(3000);
       }
     }
-    return { "first paint, s": seen.paint / 1000, "page usable, s": usable / 1000, "engine ready, s": seen.engine / 1000,
+    const kept = proxy ? null : await page.waitForFunction(() => window.loadTime.kept, null, { timeout: 120_000 }).then((h) => h.jsonValue());
+    return { "first paint, s": seen.paint / 1000, "page usable, s": usable / 1000, "engine ready, s": seen.engine / 1000, ...(kept && { "all loaded and stored on the device, s": kept / 1000 }),
       ...Object.fromEntries(seen.timings.map((t) => [`  ${t.step}, s`, t.ms / 1000])),
       "app download, MB": app / 1e6, "engine download, MB": engine / 1e6 };
   } finally {

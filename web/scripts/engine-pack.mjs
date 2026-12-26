@@ -1,8 +1,8 @@
 /**
  * Prepares what the site would otherwise do on every first visit (T1305); part of `npm run build`. Writes to `.engine-pack/`:
  *
- * - `python-….zip`, `opd-….zip`: compiled files of the packages and of `opd_engine` that the start of the engine imports, and of the
- *   parts of SciPy that calculations load soon after (AFTER_START in `wheels.ts`). Wheels hold source text, and compiling it takes the browser longer than anything else. Python itself, in Pyodide, compiles here too.
+ * - `python-….zip`, `opd-….zip`: compiled files of the packages and of `opd_engine` that the start of the engine imports, and
+ *   `late-….zip`: those that calculations load soon after (AFTER_START in `wheels.ts`). Wheels hold source text, and compiling it takes the browser longer than anything else. Python itself, in Pyodide, compiles here too.
  * - `chemicals-….zip`: the `chemicals` wheel without its largest table of names, and `names-….zip`: that table, which the engine
  *   reads only for a component that is not in the smaller tables.
  *
@@ -17,9 +17,9 @@ import { crc32, deflateRawSync } from "node:zlib";
 import { loadPyodide } from "pyodide";
 import { PACK_FOLDER, sourcesKey } from "../src/engine/pack.ts";
 import { PYODIDE_CDN, PYODIDE_VERSION, PYPI_WHEELS } from "../src/engine/versions.ts";
-import { AFTER_START, download, unpackPackages, writeFiles } from "../src/engine/wheels.ts";
+import { AFTER_START, download, LATE_PACKAGE, START_PACKAGES, unpackPackages, writeFiles } from "../src/engine/wheels.ts";
 
-const FORMAT = 2;
+const FORMAT = 3;
 const NAMES = "chemicals/Identifiers/chemical identifiers pubchem large.tsv";
 const ENGINE = fileURLToPath(new URL("../../engine/opd_engine/", import.meta.url));
 const EXAMPLE = fileURLToPath(new URL("../../examples/flash-drum.opd.json", import.meta.url));
@@ -53,7 +53,7 @@ async function pack(key) {
   const get = async (url, sha256) => (url.includes("://") ? download(url, sha256) : new Uint8Array(readFileSync(url)));
   const wheels = PYPI_WHEELS.map((url) => (WHEEL_DIR ? join(WHEEL_DIR, url.slice(url.lastIndexOf("/") + 1)) : url));
   const lock = JSON.parse(new TextDecoder().decode(await get(`${base}pyodide-lock.json`)));
-  const files = await unpackPackages(base, Promise.resolve(lock), wheels, get);
+  const files = await unpackPackages(base, Promise.resolve(lock), [...START_PACKAGES, LATE_PACKAGE], wheels, get);
 
   const pyodide = await loadPyodide();
   const site = pyodide.runPython("import site; site.getsitepackages()[0]");
@@ -62,7 +62,7 @@ async function pack(key) {
     .map((path) => ({ path: path.replaceAll("\\", "/"), data: new Uint8Array(readFileSync(join(ENGINE, path))) })));
   pyodide.FS.writeFile("/example.json", readFileSync(EXAMPLE, "utf8"));
   // Files are marked as valid without a check, because installed files get a new date on every visit.
-  const compiled = JSON.parse(pyodide.runPython(`
+  const [compiled, late] = JSON.parse(pyodide.runPython(`
 import importlib, json, os, sys
 importlib.invalidate_caches()
 sys.path.insert(0, "/home/pyodide")
@@ -73,28 +73,32 @@ import opd_engine.adapters.reference
 from opd_engine import runtime
 if not json.loads(runtime.simulate_json(open("/example.json").read()))["converged"]:
     raise RuntimeError("the example did not converge")
+def finished():
+    found = []
+    for folder, _, names in os.walk("/pyc"):
+        for name in names:
+            path = os.path.join(folder, name)
+            with open(path, "rb") as file:
+                data = file.read()
+            with open(path, "wb") as file:
+                file.write(data[:4] + (1).to_bytes(4, "little") + bytes(8) + data[16:])
+            found.append(os.path.relpath(path, "/pyc"))
+    return found
+start = finished()
 for name in ${JSON.stringify(AFTER_START)}:
     importlib.import_module(name)
-found = []
-for folder, _, names in os.walk("/pyc"):
-    for name in names:
-        path = os.path.join(folder, name)
-        with open(path, "rb") as file:
-            data = file.read()
-        with open(path, "wb") as file:
-            file.write(data[:4] + (1).to_bytes(4, "little") + bytes(8) + data[16:])
-        found.append(os.path.relpath(path, "/pyc"))
-json.dumps(sorted(found))`));
+json.dumps([sorted(start), sorted(set(finished()) - set(start))])`));
 
   const names = files.filter((f) => f.path === NAMES);
   if (names.length !== 1) throw new Error("the large table of names is not where it was; update this script");
   const own = compiled.filter((path) => path.startsWith("home/pyodide/opd_engine/"));
   const libraries = compiled.filter((path) => !own.includes(path));
-  if (!own.length || !libraries.length) throw new Error("Python wrote no compiled files");
+  if (!own.length || !libraries.length || !late.length) throw new Error("Python wrote no compiled files");
   const read = (paths) => paths.map((path) => ({ path, data: pyodide.FS.readFile(`/pyc/${path}`) }));
   const versions = JSON.stringify([FORMAT, PYODIDE_VERSION, PYPI_WHEELS]);
   const out = {
     python: [`python-${hash(versions + libraries)}.zip`, read(libraries)],
+    late: [`late-${hash(versions + late)}.zip`, read(late)],
     engine: [`opd-${key}.zip`, read(own)],
     chemicals: [`chemicals-${hash(versions)}.zip`, files.filter((f) => /^chemicals[/-]/.test(f.path) && f.path !== NAMES)],
     names: [`names-${hash(versions)}.zip`, names],

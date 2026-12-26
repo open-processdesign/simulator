@@ -9,7 +9,7 @@ import { keepEngine } from "@/sw/engineCache";
 import { bootEngine, type Engine } from "./bootstrap";
 import { engineSource } from "./source";
 import { OPD_ENGINE_SOURCES } from "./sources";
-import { download, unpackPackages, unzip } from "./wheels";
+import { download, LATE_PACKAGE, lockedWheels, START_PACKAGES, unpackPackages, unzip, type Lock } from "./wheels";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 import warmup from "../../../examples/flash-drum.opd.json";
 
@@ -28,15 +28,18 @@ const CHEMICALS = /\/chemicals-[^/]*\.whl$/;
 /** The prepared `chemicals` comes without its large table of names; if it cannot be loaded, the whole wheel does. */
 const get = (url: string, sha256?: string) => (pack && CHEMICALS.test(url) ? download(PACK_URL + pack.chemicals).catch(() => download(url)) : download(url, sha256));
 
-/** Python waits for this file, so the request holds up the worker. */
-function names(): Uint8Array {
+/** For a file that Python waits for: the request holds up the worker. */
+function downloadNow(url: string): Uint8Array {
   const request = new XMLHttpRequest();
-  request.open("GET", PACK_URL + pack!.names, false);
+  request.open("GET", url, false);
   request.responseType = "arraybuffer";
   request.send();
-  if (request.status !== 200) throw new Error(`${PACK_URL + pack!.names}: ${request.status}`);
+  if (request.status !== 200) throw new Error(`${url}: ${request.status}`);
   return new Uint8Array(request.response as ArrayBuffer);
 }
+
+/** Compiled files from the pack. Without them Python compiles by itself, as in development. */
+const compiledFiles = (...names: string[]) => Promise.all(names.map((name) => download(PACK_URL + name).then(unzip))).then((all) => all.flat(), () => null);
 
 const ready: Promise<Engine> = (async () => {
   const start = performance.now();
@@ -45,30 +48,33 @@ const ready: Promise<Engine> = (async () => {
     if (!answer.ok) throw new Error(`${answer.url}: ${answer.status}`);
     return answer.json();
   });
-  const packages = unpackPackages(PYODIDE_URL, lock, WHEELS, get);
+  const packages = unpackPackages(PYODIDE_URL, lock, START_PACKAGES, WHEELS, get);
   packages.catch(() => {}); // reported by bootEngine, which waits for it
-  // Without the compiled files Python compiles by itself, as in development.
-  const compiled = pack ? Promise.all([pack.python, pack.engine].map((name) => download(PACK_URL + name).then(unzip))).then((all) => all.flat(), () => null) : undefined;
+  const compiled = pack ? compiledFiles(pack.python, pack.engine) : undefined;
+  // The late package has the line to itself once the others are there.
+  const late = packages.then(async () => ({ packages: await unpackPackages(PYODIDE_URL, lock, [LATE_PACKAGE], []), compiled: pack ? await compiledFiles(pack.late) : null }));
+  late.catch(() => {});
+  const lateUrl = lock.then((read: Lock) => PYODIDE_URL + lockedWheels(read, [LATE_PACKAGE])[0].file);
+  lateUrl.catch(() => {});
   const pyodide = await loadPyodide({ indexURL: PYODIDE_URL, lockFileContents: lock, packageBaseUrl: PYODIDE_URL });
   const runtimeMs = Math.round(performance.now() - start);
+  const address = await lateUrl;
   const engine = await bootEngine(pyodide, {
     sources: OPD_ENGINE_SOURCES,
     packages,
     warmup,
     compiled,
-    names: pack ? names : undefined,
+    names: pack ? () => downloadNow(PACK_URL + pack.names) : undefined,
+    late: { files: () => late, fetch: () => downloadNow(address) },
     onProgress: (step) => post({ type: "progress", step }),
   });
   engine.timings.unshift({ step: "load Python runtime", ms: runtimeMs });
   post({ type: "ready", version: engine.version, timings: engine.timings });
-  if (import.meta.env.PROD) {
-    // After the page has been told: none of this may delay the first calculation, or stop it.
-    setTimeout(() => void (async () => {
-      // One by one, so that a calculation asked for meanwhile waits for one module at most.
-      while (engine.loadNext()) await new Promise((next) => setTimeout(next));
-      if (await keepEngine(source.cache, [PYODIDE_URL, PACK_URL, ...WHEELS], pack ? [PACK_URL + pack.names] : [])) post({ type: "kept" });
-    })().catch(() => {}));
-  }
+  // After the page has been told: none of this may stop the first calculation.
+  setTimeout(() => void (async () => {
+    await engine.finish();
+    if (import.meta.env.PROD && await keepEngine(source.cache, [PYODIDE_URL, PACK_URL, ...WHEELS], pack ? [PACK_URL + pack.names] : [])) post({ type: "kept" });
+  })().catch(() => {}));
   return engine;
 })();
 

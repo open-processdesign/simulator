@@ -15,7 +15,7 @@ import { loadPyodide } from "pyodide";
 import { bootEngine } from "./bootstrap";
 import { PACK_FOLDER, type EnginePack } from "./pack";
 import { PYODIDE_VERSION } from "./versions";
-import { PYODIDE_PACKAGES, unpackPackages, unzip } from "./wheels";
+import { LATE_PACKAGE, lockedWheels, START_PACKAGES, unpackPackages, unzip, type Lock } from "./wheels";
 
 const DIST = process.env.PYODIDE_DIST;
 const WHEEL_DIR = process.env.WHEEL_DIR;
@@ -50,8 +50,12 @@ function packageBytes(dist: string, names: string[]): number {
 
 const read = async (path: string) => new Uint8Array(readFileSync(path));
 const wheelFiles = () => readdirSync(WHEEL_DIR!).filter((f) => f.endsWith(".whl"));
-const packages = (get = read) => unpackPackages(`${DIST}/`, Promise.resolve(JSON.parse(readFileSync(join(DIST!, "pyodide-lock.json"), "utf-8"))),
-  wheelFiles().map((f) => join(WHEEL_DIR!, f)), get);
+const lock = () => JSON.parse(readFileSync(join(DIST!, "pyodide-lock.json"), "utf-8")) as Lock;
+const packages = (get = read) => unpackPackages(`${DIST}/`, Promise.resolve(lock()), START_PACKAGES, wheelFiles().map((f) => join(WHEEL_DIR!, f)), get);
+const late = {
+  files: async () => ({ packages: await unpackPackages(`${DIST}/`, Promise.resolve(lock()), [LATE_PACKAGE], [], read), compiled: null }),
+  fetch: () => new Uint8Array(readFileSync(join(DIST!, lockedWheels(lock(), [LATE_PACKAGE])[0].file))),
+};
 
 const MB = (bytes: number) => Math.round((bytes / 1e6) * 10) / 10;
 
@@ -65,6 +69,7 @@ describe.skipIf(!DIST || !WHEEL_DIR)("engine in Pyodide (T03 spike)", () => {
     const engine = await bootEngine(pyodide, {
       sources: pythonSources(join(ROOT, "engine", "opd_engine")),
       packages: packages(),
+      late,
       warmup: process.env.NO_WARMUP ? undefined : example,
     });
 
@@ -96,7 +101,7 @@ describe.skipIf(!DIST || !WHEEL_DIR)("engine in Pyodide (T03 spike)", () => {
         { step: "first solve", ms: firstMs }, { step: "second solve", ms: secondMs }],
       download_MB: {
         core: MB(core),
-        packages: MB(packageBytes(DIST!, PYODIDE_PACKAGES)),
+        packages: MB(packageBytes(DIST!, [...START_PACKAGES, LATE_PACKAGE])),
         pypi_wheels: MB(wheels),
       },
       vapor_benzene: vapor.mole_fractions.benzene,
@@ -110,16 +115,24 @@ describe.skipIf(!DIST || !WHEEL_DIR)("engine in Pyodide (T03 spike)", () => {
     const packed = (name: keyof EnginePack) => new Uint8Array(readFileSync(join(PACK_FOLDER, files[name])));
     const boot = async (pack: boolean) => {
       const pyodide = await loadPyodide({ indexURL: DIST, packageCacheDir: DIST });
-      let asked = 0;
+      let asked = 0, hurried = 0;
       const engine = await bootEngine(pyodide, {
         sources: pythonSources(join(ROOT, "engine", "opd_engine")),
         packages: pack ? packages(async (path) => (path.includes("/chemicals-") ? packed("chemicals") : read(path))) : packages(),
+        late: {
+          files: async () => ({ ...(await late.files()), compiled: pack ? await unzip(packed("late")) : null }),
+          fetch: () => { hurried++; return late.fetch(); },
+        },
         ...(pack && { compiled: Promise.all([unzip(packed("python")), unzip(packed("engine"))]).then((all) => all.flat()), names: () => { asked++; return packed("names"); } }),
       });
       const result = engine.simulate(example);
       expect(asked).toBe(0);
       const compiled = pyodide.runPython("import thermo; thermo.__cached__.startswith('/pyc') and __import__('os').path.exists(thermo.__cached__)");
-      while (engine.loadNext());
+      // With the pack SciPy is there in time; without it, a calculation asks for it first.
+      if (!pack) pyodide.runPython("from scipy.optimize import brentq");
+      await engine.finish();
+      expect(pyodide.runPython("from scipy.optimize import brentq; brentq(lambda x: x * x - 2, 0, 2)")).toBeCloseTo(Math.SQRT2, 10);
+      expect(hurried).toBe(pack ? 0 : 1);
       expect(pyodide.runPython('import os; os.path.exists("/pyc")')).toBe(false);
       // A name that only the large table has.
       const rare = pyodide.runPython("from chemicals import CAS_from_any; CAS_from_any('2-furanacetic acid')");

@@ -57,15 +57,18 @@ export function writeFiles(pyodide: PyodideAPI, folder: string, files: WheelFile
   }
 }
 
-/** Packages built into the Pyodide distribution (compiled to WebAssembly). */
-export const PYODIDE_PACKAGES = ["numpy", "scipy", "pandas", "pydantic"];
+/** Packages of the Pyodide distribution (compiled to WebAssembly) that the start of the engine needs. */
+export const START_PACKAGES = ["numpy", "pandas", "pydantic"];
 
-/** Modules that many calculations use but not the start; loaded in this order once the engine is ready. */
+/** The largest package, needed by many calculations but not by the start (`engine/tests/test_start.py`): it comes afterwards (T1307). */
+export const LATE_PACKAGE = "scipy";
+
+/** Modules of the late package, loaded in this order as soon as it is there. */
 export const AFTER_START = ["scipy.special", "scipy.linalg", "scipy.integrate", "scipy.optimize", "scipy.interpolate"];
 
-/** Downloads and unpacks all packages; needs no Python, so it runs beside the start of Python (T1304). */
-export async function unpackPackages(pyodideUrl: string, lock: Promise<Lock>, wheels: string[], get = download): Promise<WheelFile[]> {
-  const own = lock.then((read) => Promise.all(lockedWheels(read, PYODIDE_PACKAGES).map(({ file, sha256 }) => get(pyodideUrl + file, sha256).then(unzip))));
+/** Downloads and unpacks packages; needs no Python, so it runs beside the start of Python (T1304). */
+export async function unpackPackages(pyodideUrl: string, lock: Promise<Lock>, names: string[], wheels: string[], get = download): Promise<WheelFile[]> {
+  const own = lock.then((read) => Promise.all(lockedWheels(read, names).map(({ file, sha256 }) => get(pyodideUrl + file, sha256).then(unzip))));
   const all = await Promise.all([own, Promise.all(wheels.map((url) => get(url).then(unzip)))]);
   return all.flat(2);
 }

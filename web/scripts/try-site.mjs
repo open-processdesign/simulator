@@ -128,10 +128,10 @@ async function open(page, title, language = "en") {
 }
 
 /** What the engine answers to `act`, once it has had nothing to do for half a second. */
-async function answersTo(page, act, timeout = 180_000) {
+async function answersTo(page, act, timeout = 180_000, name = "") {
   const before = await page.evaluate(() => window.trial.answers.length);
   await act();
-  await page.waitForFunction((n) => window.trial.answers.length > n && window.trial.open === 0 && performance.now() - window.trial.last > 500, before, { timeout, polling: 100 });
+  await page.waitForFunction(([n, wanted]) => window.trial.answers.slice(n).some((a) => a.name.includes(wanted)) && window.trial.open === 0 && performance.now() - window.trial.last > 500, [before, name], { timeout, polling: 100 });
   return page.evaluate((n) => window.trial.answers.slice(n), before);
 }
 
@@ -145,7 +145,8 @@ const short = (result) => ({ converged: result.converged, issues: result.issues,
 const messages = (issues, severity) => (issues ?? []).filter((i) => i.severity === severity).map((i) => i.message_key);
 
 async function solve(page, language = "en") {
-  const [answer] = await answersTo(page, () => page.getByRole("button", { name: say("actions.run", language), exact: true }).click());
+  // Views ask the engine for other things meanwhile; only the answer to Run counts.
+  const answer = (await answersTo(page, () => page.getByRole("button", { name: say("actions.run", language), exact: true }).click(), undefined, "simulate")).find((a) => a.name === "simulate");
   if (answer.error) throw new Error(answer.error);
   return { ...short(answer.result), ms: answer.ms };
 }

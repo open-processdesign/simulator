@@ -2547,21 +2547,17 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - not checked: a published thermosiphon with complete data, as before.
 - next / blockers: none.
 
-## 2026-12-26 · T1303 · Claude (Duet)
-- done: `npm run load-time` measures first and second visit of a build or of the live site in Chromium, also with a slower line; the workflow *load time* compares a pull request with main. Numbers and the five slowest places: `docs/LOAD_TIME.md`.
-- next / blockers: T1304 (unpack outside Python), T1305 (compiled files with the site).
-
 ## 2026-12-26 · T1304 · Claude (Duet)
 - done: the browser unpacks the packages while Python starts (`web/src/engine/wheels.ts`); all downloads start at once; extension modules are compiled when they are imported; micropip is gone.
 - measured (GitHub runner, 3 runs, engine ready): first visit 16.0 → 15.3 s, second 9.9 → 9.4 s. Unpacking costs 0.6 s instead of 4 s, but loading the extension modules moved from there into the import. T1306 takes most of them out of the start.
-- next / blockers: T1305, T1306.
+- next / blockers: none.
 
 ## 2026-12-26 · T1305 · Claude (Duet)
 - done: `npm run build` starts Pyodide in Node, imports the engine, and puts the compiled files into the site (`web/scripts/engine-pack.mjs`, about 25 s). The 12 MB table of names inside `chemicals` is a file of its own and is read only when a component is not in the smaller tables.
 - removed: the browser's own store of compiled files (`bytecode.ts`, `bytecodeStore.ts`).
 - measured (GitHub runner, 3 runs, engine ready): first visit 13.0 → 7.6 s, second 7.7 → 7.4 s.
 - results: the same with and without the pack (`engine.spike.test.ts`).
-- next / blockers: T1306.
+- next / blockers: none.
 
 ## 2026-12-26 · T1306, T1307 · Claude (Duet)
 - done: SciPy is imported in the functions that use it, so the start and a flash run without it (`tests/test_start.py`); the site downloads it after the engine is ready.

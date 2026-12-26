@@ -10,7 +10,7 @@
  * Parts: `examples` opens every example from the File menu, runs it and opens every section of its results;
  * `reboiler` rates a thermosiphon, a forced-circulation and a kettle reboiler; `tools` presses Calculate once in every tool of the
  * Analysis page as it stands (a tool that needs a flowsheet gets the first of BASES that it accepts); `offline` solves without a
- * network after one visit; `phone` and `languages` solve at 390 px and in Turkish and English and look for text that does not fit or is missing.
+ * network after one visit; `beginner` adds units by click and runs with a missing input, in Turkish; `phone` and `languages` solve at 390 px and in Turkish and English and look for text that does not fit or is missing.
  *
  * Reported as a problem: no convergence, an error message, anything the console calls an error, a failed request, and
  * NaN, undefined or a key of a missing translation on the screen. Exit 1 if there is one. A number that differs from
@@ -26,7 +26,7 @@ import { withPairs } from "../src/i18n/pairs.ts";
 import { serve } from "./serve.mjs";
 
 const LIVE = "https://open-processdesign.github.io/simulator/";
-const PARTS = ["examples", "reboiler", "tools", "offline", "phone", "languages"];
+const PARTS = ["examples", "reboiler", "tools", "offline", "phone", "languages", "beginner"];
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: { before: { type: "string" }, only: { type: "string", default: PARTS.join() }, match: { type: "string", default: "" }, share: { type: "string", default: "1/1" }, save: { type: "string" }, tolerance: { type: "string", default: "1e-9" } },
@@ -394,6 +394,51 @@ const TRY = {
   },
 };
 
+/** What a beginner does first (T1333), in Turkish. */
+TRY.beginner = async (browser, site) => {
+  const tr = (key) => say(key, "tr");
+  const guest = await visitor(browser, site, { locale: "tr-TR" });
+  const { page, at, add } = guest;
+  const out = {};
+  try {
+    at.name = "beginner";
+    page.setDefaultTimeout(8000);
+    await page.getByRole("combobox").filter({ has: page.getByRole("option", { name: "Türkçe" }) }).selectOption("tr");
+    await engineReady(page);
+    await open(page, example("flash-drum").title, "tr");
+    // Another way to specify the drum, without a value.
+    await page.getByRole("complementary", { name: tr("explorer.title") }).getByRole("button", { name: /F-1/ }).click();
+    const panel = page.getByRole("complementary", { name: `${tr("flowsheet.unit")} F-1` });
+    await panel.getByRole("radio", { name: tr("flowsheet.specs.duty"), exact: true }).check();
+    const state = page.getByTestId("run-state");
+    await page.getByRole("button", { name: tr("actions.run"), exact: true }).click();
+    await page.waitForFunction(() => window.trial.answers.some((a) => a.name === "simulate"));
+    await page.waitForTimeout(300);
+    out.state = await state.innerText();
+    if (out.state !== tr("status_bar.not_solved")) add(`the state says “${out.state}” although an input is missing`);
+    out.message = (await page.getByRole("region", { name: tr("dock.label") }).innerText()).match(/F-1:[^\n]*/)?.[0];
+    if (!out.message || /_/.test(out.message)) add(`the message is “${out.message}”`);
+    await page.getByRole("button", { name: tr("command.next"), exact: true }).click();
+    await page.waitForTimeout(400);
+    const focused = await page.evaluate(() => document.activeElement?.getAttribute("data-field"));
+    if (focused !== "duty") add(`the cursor is in “${focused}”, not in the missing duty`);
+    // Units added by click on an empty sheet.
+    await page.getByRole("button", { name: tr("documents.new"), exact: true }).click();
+    const palette = page.getByRole("complementary", { name: tr("flowsheet.palette") });
+    for (const unit of ["feed", "mixer", "flash", "product"]) await palette.getByRole("button", { name: tr(`units.${unit}`), exact: true }).click();
+    await page.waitForTimeout(500);
+    const boxes = await page.locator(".react-flow__node").evaluateAll((all) => all.map((n) => n.getBoundingClientRect()).map(({ x, y, width, height }) => ({ x, y, width, height })));
+    if (boxes.length !== 4) add(`${boxes.length} units on the sheet instead of 4`);
+    boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => { if (Math.abs(a.x - b.x) < 60 && Math.abs(a.y - b.y) < 60) add("two units added by click lie on each other"); }));
+    out.units = boxes.length;
+  } catch (error) {
+    add(String(error.message ?? error));
+  } finally {
+    await guest.close();
+  }
+  return out;
+};
+
 const tools = (page, language = "en") => page.getByRole("navigation", { name: say("analysis.tools_label", language) }).getByRole("button");
 
 /** Presses the button of a tool with everything else as it stands. */
@@ -478,6 +523,7 @@ if (now.tools) {
   for (const [key, r] of all) console.log(`| ${key} | ${r.base} | ${r.state} | ${r.seconds?.toFixed(1) ?? ""} | ${[...new Set([r.why ?? "", ...(r.errors ?? []), ...(r.warnings ?? [])])].filter(Boolean).join(", ")} |${beside("tools", key)}`);
 }
 for (const part of ["offline", "phone", "languages"]) if (now[part]) console.log(`\n${part}: ${Object.entries(now[part]).map(([key, r]) => `${key} ${r.converged ? "solved" : "NOT SOLVED"}`).join(", ") || "stopped"}`);
+if (now.beginner) console.log(`\nbeginner: ${now.beginner.state}; ${now.beginner.message}; ${now.beginner.units} units by click`);
 if (details.length) console.log(`\n## Against before, beyond ${tolerance}\n\n${details.join("\n")}`);
 console.log(`\n## Problems\n\n${[...new Set(problems.map((p) => `- ${p.site}, ${p.at}: ${p.text}`))].join("\n") || "none"}`);
 process.exit(problems.some((p) => p.site === "site") ? 1 : 0);

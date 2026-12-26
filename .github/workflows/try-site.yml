@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parts: ["examples", "reboiler,offline,phone,languages"]
+        parts: ["examples", "reboiler,offline,phone,languages,beginner"]
         share: ["1/1"]
         include:
           - { parts: tools, share: "1/3" }

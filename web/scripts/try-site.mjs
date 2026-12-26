@@ -88,7 +88,10 @@ const problems = [];
 /** Adds what the page complains about to `problems`, under the name of what is being tried. */
 function watch(page, site) {
   const at = { name: "opening the site" };
-  const add = (text) => problems.push({ site: site.name, at: at.name, text: text.slice(0, 600) });
+  const add = (text) => {
+    problems.push({ site: site.name, at: at.name, text: text.slice(0, 600) });
+    console.error(`  ${site.name}, ${at.name}: ${text.slice(0, 600)}`);
+  };
   page.on("pageerror", (error) => add(`uncaught: ${error.message}`));
   page.on("console", (message) => message.type() === "error" && add(`console: ${message.text()}`));
   page.on("requestfailed", (request) => !at.offline && request.failure()?.errorText !== "net::ERR_ABORTED" && add(`request failed: ${request.url()} ${request.failure()?.errorText}`));
@@ -112,6 +115,9 @@ async function engineReady(page) {
   const failed = await page.evaluate(() => window.trial.failed);
   if (failed) throw new Error(`the engine did not start: ${failed}`);
 }
+
+/** The list with this label; the label holds the list, so its text is more than the name. */
+const choice = (page, name) => page.locator("main label").filter({ hasText: name }).locator("select").first();
 
 async function open(page, title, language = "en") {
   await page.getByRole("button", { name: say("file.menu", language), exact: true }).click();
@@ -202,10 +208,10 @@ const TRY = {
       await engineReady(page);
       await page.evaluate(() => { location.hash = "#/analysis"; });
       await tools(page).filter({ hasText: say("analysis.reboiler.title") }).first().click();
-      await page.getByLabel(say("quantities.input_from"), { exact: true }).selectOption("typed");
+      await choice(page, say("quantities.input_from")).selectOption("typed");
       for (const service of ["thermosiphon", "forced", "kettle"]) {
         at.name = `reboiler, ${service}`;
-        await page.getByLabel(say("analysis.reboiler.service"), { exact: true }).selectOption(service);
+        await choice(page, say("analysis.reboiler.service")).selectOption(service);
         const [answer] = await answersTo(page, () => page.getByRole("button", { name: say("analysis.calculate"), exact: true }).click());
         out[service] = { answers: [answer] };
         if (answer.error || !answer.result?.ok) add(`no answer: ${answer.error ?? messages(answer.result.issues, "error").join(", ")}`);
@@ -345,7 +351,7 @@ const TRY = {
       const { page, at, add } = guest;
       try {
         at.name = `language ${language}`;
-        await page.getByLabel(say("shell.language"), { exact: true }).selectOption(language);
+        await page.getByRole("combobox").filter({ has: page.getByRole("option", { name: "Türkçe" }) }).selectOption(language);
         await page.locator(`html[lang=${language}]`).waitFor();
         await engineReady(page);
         await open(page, title, language);

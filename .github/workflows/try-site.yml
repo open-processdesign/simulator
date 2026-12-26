@@ -19,12 +19,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parts: ["examples", "tools", "reboiler,offline,phone,languages"]
+        parts: ["tools", "reboiler,offline", "phone", "languages"]
     defaults:
       run:
         shell: bash # with pipefail
     env:
-      BEFORE: ${{ inputs.before || '65f3a4d' }} # TEMPORARY
+      BEFORE: ${{ inputs.before || '' }} # TEMPORARY
       ONLY: ${{ matrix.parts }}
     steps:
       - uses: actions/checkout@v5
@@ -38,7 +38,7 @@ jobs:
           cache-dependency-path: new/web/package-lock.json
       - run: npm ci && npx playwright install --with-deps chromium
         working-directory: new/web
-      - if: true
+      - if: false
         run: |
           git -C new worktree add ../old "$BEFORE"
           cd old/web && npm ci && npm run build

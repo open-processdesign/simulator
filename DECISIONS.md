@@ -1462,6 +1462,12 @@ The wheels hold source text, so every first visit compiled about 900 files, 4 to
 
 SciPy is the largest package, 14 MB, and was two thirds of the import time of the engine. `thermo`, `chemicals` and `fluids` import it only inside functions, so the engine now does the same, and `tests/test_start.py` keeps it that way. The worker reports the engine as ready without SciPy, downloads it when the other packages have arrived, and imports its common modules one by one so that a calculation asked for meanwhile goes in between. If something imports SciPy before its files are there, a finder in `sys.meta_path` fetches the wheel while Python waits: slower once, never a wrong answer or a missing module.
 
+## D723 — Faster only where no bit changes (Claude, Duet; T1313, T1314)
+
+The maintainer asked for shorter solution times without other results. Two ways were possible: better starting values and fewer iterations, which move the last digits of every answer, or the same operations with less around them. The second was taken. `adapters/quick_phases.py` repeats the arithmetic of `thermo` for ln φ of Peng–Robinson, Soave–Redlich–Kwong, NRTL and UNIFAC in its order, without the derivatives, enthalpies and objects that nobody asks for at a trial composition; other models go on through `thermo`. The two-liquid search and the salt equilibria do short sums on plain numbers where that is exact, and leave products of matrices, logarithms and exponentials to numpy as before.
+
+The price: these functions depend on how `thermo` 0.6.1 calculates. `test_quick_phases.py` compares them bit by bit with the installed version, so an update of `thermo` that changes its arithmetic fails there first. Times and what was left out: `docs/SOLVE_TIMES.md`.
+
 ## D744 — CoolProp is not added to the engine (maintainer; written by Claude, Duet; T1325)
 
 Decided by the maintainer on 26 December 2026 after a trial on a branch that was not merged (#365). It would make every start of the site about 5 s longer and take 50 MiB more memory and 10.4 MB more download, while the accuracy gained matters for refrigerants only: the gases have GERG-2008 and water has IF97. 24 tests with 174 cases use its numbers as an independent reference and would no longer be one. CoolProp may be used for reference values in tests, written down as numbers; the engine must not import it, and it must not be installed beside it, because `thermo` then uses it unasked. Measurements and the list of tests: `docs/COOLPROP_TRIAL.md`.

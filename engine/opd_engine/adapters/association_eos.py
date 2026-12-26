@@ -21,8 +21,9 @@ from collections.abc import Callable
 from typing import Any
 
 import numpy as np
-from thermo import FlashVL
 from thermo.phases.phase import IdealGasDeparturePhase
+
+from .quick_phases import QuickFlash
 
 R = 8.31446261815324
 _NA = 6.02214076e23
@@ -577,7 +578,7 @@ class HelmholtzPhase(IdealGasDeparturePhase):
         return [(a - b) / (2 * h) for a, b in zip(high, low)]
 
 
-class BubbleDewFlash(FlashVL):
+class BubbleDewFlash(QuickFlash):
     """`FlashVL` without the search for further phases at each bubble and dew point. That search takes
     three quarters of the time with these equations. What it guards against, a "gas" that is the
     liquid itself, shows in the two densities. P–T flashes keep the full test."""

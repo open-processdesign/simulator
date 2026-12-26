@@ -21,7 +21,9 @@ import math
 from collections.abc import Callable
 from typing import Any
 
-from thermo import EquilibriumState, FlashVL
+from thermo import EquilibriumState
+
+from .quick_phases import QuickFlash
 
 _TINY = 1e-12  # relative; of ln K in the iterations
 _MARGIN = 1e-10  # a phase is unstable if its sum exceeds 1 by more than this
@@ -56,7 +58,7 @@ def _phases(zs: list[float], ks: list[float], v: float) -> tuple[list[float], li
     return [x / sx for x in xs], [y / sy for y in ys]
 
 
-class CheckedFlash(FlashVL):
+class CheckedFlash(QuickFlash):
     def flash(self, zs: Any = None, **spec: Any) -> Any:
         given = {k: float(v) for k, v in spec.items() if v is not None}
         names = set(given)

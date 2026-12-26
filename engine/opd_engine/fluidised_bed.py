@@ -32,6 +32,7 @@ from dataclasses import asdict
 from typing import Any
 
 from .adapter import Severity
+from .flow_correlations import ergun
 from .diagrams import DiagramError, _issue, _number
 
 _G = 9.80665
@@ -60,8 +61,9 @@ def _calculate(request: dict[str, Any]) -> dict[str, Any]:
     if rho_s <= rho_g:
         raise DiagramError("out_of_range", target="fluidised_bed", spec="particle_density", min=rho_g, max=None)
     weight = (rho_s - rho_g) * _G
-    a = 150 * mu * (1 - eps) / (eps**3 * dp**2)
-    b = 1.75 * rho_g / (eps**3 * dp)
+    # a u + b u² = (1 - eps) weight: the friction of the bed carries its solids
+    viscous, inertial = ergun(dp, eps)
+    a, b = viscous * mu / (1 - eps), inertial * rho_g / (1 - eps)
     umf = 2 * weight / (a + math.sqrt(a**2 + 4 * b * weight))
     ut = v_terminal(dp, rho_s, rho_g, mu, Method="Barati_high")
     result = {"minimum_fluidisation_velocity": umf, "terminal_velocity": ut}

@@ -1433,3 +1433,13 @@ After the flowsheet has converged each stream is tested with the fugacities of `
 ## D764 — Hydrate of gas mixtures (Claude, Duet; T355)
 
 Van der Waals and Platteeuw with the Langmuir constants and lattice data that NeqSim ships (Apache-2.0), SRK for the gas and Henry's constants for the gas in the water. Pressures agree within 4 % with measurements for methane (273 to 293 K) and carbon dioxide, and within 7 % for carbon dioxide with 10 % methane up to 282.6 K; at 285 K, close to the point where the gas condenses, the model is 20 % high. The nitrogen mixtures of the same article (Energies 11 (2018) 1984) were measured in a closed vessel with excess water, where the gas differs from the feed that is printed; they are not used as a reference. The table for pure methane (T195) stays.
+
+## D765 — One place for an equation, the choices stay with the caller (Claude, Duet; T1330)
+
+Gnielinski, Petukhov's friction factor and Ergun are in `flow_correlations.py`; the callers import them. What differs between the callers is not the equation but its use, and that was left as it is, because the results must not change:
+
+- shell and tube: from Re 2300 to 10⁴ with the friction of a smooth wall, laminar flow below, Dittus–Boelter above;
+- double pipe: smooth wall, from Re 4000, linear to the laminar value at 2300;
+- reboiler tubes: from Re 3000 with the friction of the rough wall, Nu = 4.36 below.
+
+So one fluid in one tube gets different coefficients: at Pr 5 the default roughness of the reboiler (0.046 mm in a 21 mm tube) gives 2 % more than the smooth wall at Re 5000 and 10 % more at 20 000. The equation was made for smooth walls. Whether the three should agree changes results and is the maintainer's decision.

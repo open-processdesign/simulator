@@ -2524,3 +2524,21 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - results that change: none beyond rounding.
 - found, not changed: the shell-and-tube, double-pipe and reboiler tools choose the friction factor and the lower limit of Gnielinski differently, so they disagree for the same tube (D765).
 - next / blockers: none.
+
+## 2026-12-26 · T1331 · Claude (Duet)
+- done: the liquid film in reboiler tubes takes the friction factor of a smooth wall; 80 steps instead of 40 along the tube (D766).
+- results that change (52 tubes of 25 mm and 2.4 m, n-butane, roughness 0.046 mm unless given):
+
+| Case | Duty before, kW | Film alone, kW | With 80 steps, kW | Change |
+|---|---|---|---|---|
+| Thermosiphon | 1171.9 | 1151.7 | 1159.7 | −1.0 % |
+| Thermosiphon, liquid head 3.5 m | 1154.5 | 1144.1 | 1144.2 | −0.9 % |
+| Thermosiphon, heating at 345 K | 241.8 | 235.0 | 236.2 | −2.3 % |
+| Thermosiphon, roughness 0.5 mm | 1173.4 | 1161.8 | 1161.9 | −1.0 % |
+| Forced, 20 kg/s | 1175.1 | 1167.1 | 1173.6 | −0.1 % |
+| Forced, 60 kg/s | 1267.7 | 1264.6 | 1265.9 | −0.1 % |
+
+  The film coefficient of the liquid itself falls by 10 % at Re 20 000 and by 30 % at Re 194 000 (21 mm tube). Circulation moves by less than 1 %.
+- published example: the kettle of Towler and Sinnott 12.11 gives the same values as before. It is the only one there is, and a kettle has no flow in tubes, so it does not test this change. Against Dittus and Boelter the liquid film is now closer (8 to 15 % instead of 20 to 47 % above).
+- not checked: a published thermosiphon with complete data, as before.
+- next / blockers: none.

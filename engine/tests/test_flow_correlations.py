@@ -1,7 +1,8 @@
 """Gnielinski and Ergun are written once (T1330), and every calculation that uses them gives what it gave before.
 
 `data/flow_correlations_before.json` holds the results of main at 65f3a4d, when each caller had its own copy. The file is
-a record, not a reference: whether the equations are right is tested by the tests of the calculations themselves.
+a record, not a reference; its `reboiler` part was renewed when the liquid film there went from the rough to the smooth
+wall (T1331, D766). Whether the equations are right is tested by the tests of the calculations themselves.
 """
 
 import json

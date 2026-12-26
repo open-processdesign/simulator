@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: try-site-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   try:
     runs-on: ubuntu-latest

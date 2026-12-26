@@ -14,42 +14,16 @@
  */
 import { createServer, request as ask } from "node:http";
 import { connect, setDefaultAutoSelectFamily } from "node:net";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { cpus, tmpdir } from "node:os";
-import { extname, join, normalize, resolve } from "node:path";
-import { gzipSync } from "node:zlib";
+import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
+import { serve } from "./serve.mjs";
 
 const RUNS = Number(process.env.RUNS ?? 3);
 const MBPS = Number(process.env.MBPS ?? 0);
 // Node gives each address of a host 250 ms to answer; while this process packs a large file, that is too short.
 setDefaultAutoSelectFamily(false);
-
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
-  ".svg": "image/svg+xml", ".wasm": "application/wasm", ".webmanifest": "application/manifest+json" };
-
-/** Serves a built site; returns its address. */
-async function serve(folder) {
-  const kept = new Map();
-  const server = createServer((request, response) => {
-    const path = normalize(decodeURIComponent(new URL(request.url, "http://x").pathname));
-    const file = join(folder, path.endsWith("/") ? `${path}index.html` : path);
-    try {
-      if (!kept.has(file)) {
-        const type = TYPES[extname(file)];
-        const data = readFileSync(file);
-        kept.set(file, { type: type ?? "application/octet-stream", data: type ? gzipSync(data) : data, packed: Boolean(type) });
-      }
-      const { type, data, packed } = kept.get(file);
-      response.writeHead(200, { "content-type": type, "content-length": data.length, "cache-control": "max-age=600", ...(packed && { "content-encoding": "gzip" }) });
-      response.end(data);
-    } catch {
-      response.writeHead(404).end();
-    }
-  });
-  await new Promise((done) => server.listen(0, "localhost", done));
-  return { url: `http://localhost:${server.address().port}/`, close: () => server.close() };
-}
 
 /** A proxy through which all connections together get `mbps`; returns its address. Latency is not added. */
 async function slowLine(mbps) {

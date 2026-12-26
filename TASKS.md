@@ -1374,6 +1374,14 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1311 | **Pair parameters of Lee–Kesler–Plöcker.** Without them light gases dissolve far too little: K of methane over benzene and toluene at 322 K and 33 bar is 333 instead of 17.4 (Seader and Henley, example 2.6), and hydrogen leaves the liquid completely. The app says only that a parameter is missing. A k_ij of −0.25 brings methane back. Find an openable source for Plöcker's table or its correlation with Tc·Vc, or fit to measured data; until then warn clearly for hydrogen and methane with heavy components. | T328 | done (Duet, D721) |
 | T1330 | **Equations written more than once.** Gnielinski's film coefficient (written out in two calculations, taken from `ht` in a third) and Ergun's pressure drop (three calculations) are each written once in `flow_correlations.py`. | T418, T425, T224, T225, T407 | done (Claude Duet, 2026-12-26, D765): 230 recorded results unchanged but for rounding |
 
+## Optimization round (26 Dec 2026)
+
+Faster and simpler, no new features. Site: T1303–T1309.
+
+| ID | Task | Depends / cases | From | Status |
+|---|---|---|---|---|
+| T1303 | **Measure the opening of the site**: first and second visit, time until the engine is ready, download; a script that can be run again. | T1023 | Maintainer | done (Claude Duet): `docs/LOAD_TIME.md` |
+
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)
 
 The maintainer put every open and blocked task aside to concentrate on what exists. **Do not start these**; they are resumed only when the maintainer asks. Nothing was deleted: number, text and reason are unchanged, and *From* names the section each row came from. To resume one, move its row back and set its status. Planned validation cases without a test keep their reasons in `docs/validation_case_plan.csv`.

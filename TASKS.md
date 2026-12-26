@@ -1386,6 +1386,7 @@ Faster and simpler, no new features. Site: T1303–T1309.
 | T1305 | **Compiled Python comes with the site** instead of being compiled in the browser; the large table of names is fetched when it is needed. | T1304 | Slowest places | done (Claude Duet) |
 | T1306 | **SciPy is loaded when a calculation needs it**, not by every start of the engine. | – | Slowest places | done (Claude Duet) |
 | T1307 | **SciPy is downloaded after the start**: 14 MB that neither the start nor a flash uses. | T1305, T1306 | Slowest places | done (Claude Duet) |
+| T1326 | **Density of liquids under pressure above 0.95 Tc.** The effect of pressure was left out there; up to 39 % too light. | T1300, T1325 | Found while testing | done (Claude Duet, D745): 19 → 2.5 % on average over 20 fluids |
 
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)
 

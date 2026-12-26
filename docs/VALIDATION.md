@@ -1567,6 +1567,59 @@ Closed forms: molar mass and flows by hand, cp = ∂H/∂T, Maxwell's relations,
 
 **Outside the limits, and left so.** Steam at 600 K and 50 bar with Peng–Robinson: heat capacity 16 % too low, viscosity 5 % too high (use IAPWS97). Propane at 340 K and 40 bar and ammonia at 360 K and 100 bar: heat capacity of the liquid 8.5 % too high, because the value of the saturated liquid is used at every pressure. Near freezing: viscosity of acetone 12 % and hexane 11 % too low, conductivity of ammonia 24 % and methanol 13 % too low. Densities of saturated liquids above 0.9 Tc follow a curve to the critical density: within 1.2 % of the reference equations of ten fluids up to 0.97 Tc; it was 3 to 9 % (T1300).
 
+## Liquids under pressure near the critical temperature (T1326; `engine/tests/test_compressed_near_critical.py`)
+
+Before, the density above 0.95 Tc was that of the boiling liquid at every pressure. Now it follows corresponding states (D745, `docs/THEORY.md`).
+
+**Against measurements**, every point read between 0.95 Tc and Tc, mean and largest deviation in per cent:
+
+| Fluid | Source | Points | Before | After |
+|---|---|---|---|---|
+| R134a, 363 K, 5 to 80 MPa | Jia et al., J. Chem. Thermodyn. 101 (2016) 54 | 6 | 25.0 / 35.8 | 1.9 / 2.9 |
+| R32, 343 K, 10 to 100 MPa | the same | 9 | 29.2 / 39.4 | 4.1 / 4.2 |
+| propane, 360 K, 4 to 7 MPa | Kayukawa et al., J. Chem. Eng. Data 50 (2005) 556 | 7 | 10.7 / 14.6 | 1.1 / 1.2 |
+| propane, 363 K, 4.2 MPa | Straty and Palavra, J. Res. NBS 89 (1984) 375 | 1 | 6.0 | 0.9 |
+
+No measured points were compared for carbon dioxide and water in this range.
+
+**Against the reference equations** (CoolProp 8.1), deviation of the density in per cent, before → after; below 0.95 Tc nothing changed:
+
+| Fluid | T/Tc | 1.1 Pc | 1.5 Pc | 2 Pc | 3 Pc | 5 Pc | 10 Pc |
+|---|---|---|---|---|---|---|---|
+| propane | 0.9 | −0.1 | 0.0 | 0.1 | 0.2 | 0.4 | 0.7 |
+| propane | 0.93 | −0.3 | −0.2 | −0.1 | 0.1 | 0.4 | 0.9 |
+| propane | 0.949 | −0.5 | −0.3 | −0.1 | 0.3 | 0.8 | 1.6 |
+| propane | 0.951 | −6.0 → −0.5 | −9.4 → −0.3 | −12.2 → −0.1 | −16.1 → 0.3 | −20.7 → 0.8 | −26.7 → 1.6 |
+| propane | 0.97 | −7.9 → −1.0 | −12.6 → −0.9 | −16.0 → −0.6 | −20.3 → −0.3 | −25.2 → 0.2 | −31.3 → 1.0 |
+| propane | 0.99 | −12.6 → −1.8 | −19.9 → −1.6 | −24.2 → −1.3 | −28.8 → −0.9 | −33.7 → −0.4 | −39.5 → 0.3 |
+| propane | 0.995 | −15.7 → −1.8 | −24.1 → −1.5 | −28.5 → −1.2 | −33.1 → −0.8 | −37.8 → −0.3 | −43.3 → 0.4 |
+| CO2 | 0.9 | −0.5 | −0.6 | −0.7 | −0.8 | −0.9 | −0.9 |
+| CO2 | 0.93 | −0.8 | −1.0 | −1.1 | −1.1 | −1.1 | −0.9 |
+| CO2 | 0.949 | −1.1 | −1.2 | −1.2 | −1.0 | −0.8 | −0.3 |
+| CO2 | 0.951 | −6.0 → −1.1 | −9.4 → −1.2 | −12.2 → −1.2 | −16.1 → −1.1 | −20.8 → −0.8 | −27.0 → −0.3 |
+| CO2 | 0.97 | −7.9 → −1.7 | −12.6 → −1.9 | −16.1 → −2.0 | −20.5 → −1.8 | −25.5 → −1.6 | −31.7 → −1.2 |
+| CO2 | 0.99 | −12.7 → −2.7 | −20.1 → −3.0 | −24.4 → −3.1 | −29.2 → −3.0 | −34.2 → −2.8 | −40.1 → −2.4 |
+| CO2 | 0.995 | −16.0 → −2.9 | −24.4 → −3.1 | −28.8 → −3.2 | −33.5 → −3.1 | −38.3 → −2.9 | −44.0 → −2.5 |
+| water | 0.9 | −1.9 | −2.6 | −3.2 | −4.1 | −5.2 | −6.6 |
+| water | 0.93 | −2.4 | −3.2 | −4.0 | −4.9 | −5.8 | −7.0 |
+| water | 0.949 | −2.8 | −3.8 | −4.5 | −5.2 | −6.0 | −6.9 |
+| water | 0.951 | −6.8 → −2.8 | −10.4 → −3.8 | −13.5 → −4.5 | −17.8 → −5.3 | −23.0 → −6.0 | −29.9 → −6.9 |
+| water | 0.97 | −8.7 → −3.4 | −13.7 → −4.8 | −17.6 → −5.7 | −22.3 → −6.5 | −27.8 → −7.4 | −34.7 → −8.3 |
+| water | 0.99 | −13.6 → −4.8 | −21.7 → −6.8 | −26.4 → −7.8 | −31.5 → −8.8 | −37.0 → −9.7 | −43.5 → −10.7 |
+| water | 0.995 | −17.1 → −5.5 | −26.3 → −7.6 | −31.1 → −8.7 | −36.2 → −9.7 | −41.4 → −10.7 | −47.5 → −11.6 |
+| R134a | 0.9 | −0.8 | −1.0 | −1.2 | −1.4 | −1.5 | −1.3 |
+| R134a | 0.93 | −1.2 | −1.5 | −1.7 | −1.8 | −1.8 | −1.4 |
+| R134a | 0.949 | −1.5 | −1.9 | −2.0 | −1.9 | −1.6 | −0.8 |
+| R134a | 0.951 | −5.7 → −1.6 | −8.8 → −1.9 | −11.5 → −2.0 | −15.1 → −2.0 | −19.6 → −1.6 | −25.6 → −0.8 |
+| R134a | 0.97 | −7.5 → −2.1 | −11.9 → −2.6 | −15.3 → −2.8 | −19.5 → −2.8 | −24.3 → −2.5 | −30.4 → −1.8 |
+| R134a | 0.99 | −12.3 → −3.2 | −19.4 → −3.9 | −23.7 → −4.2 | −28.4 → −4.2 | −33.3 → −4.0 | −39.1 → −3.3 |
+| R134a | 0.995 | −15.6 → −3.6 | −23.8 → −4.2 | −28.2 → −4.5 | −32.8 → −4.6 | −37.6 → −4.4 | −43.1 → −3.7 |
+
+Twenty fluids at 12 temperatures from 0.95 to 0.999 Tc and 13 pressures from the vapour pressure to 30 times that: 19 % off on average before, 2.5 % now. The largest are 13.7 % (water), 13.5 % (hydrogen) and 13.3 % (methanol) at the highest pressures; COSTALD is 8 to 14 % off for these three below 0.95 Tc already.
+Ten of the 3117 points moved away from the reference, by 0.05 to 0.45 percentage points: methanol at 1.02 times the vapour pressure and five points at 0.995 or 0.999 Tc on the boiling curve; each is still within 1.8 %.
+
+**Without a reference.** Eight fluids: no step at 0.95 Tc nor at the vapour pressure, and the density rises with pressure up to 100 Pc at every temperature.
+
 ## Fitted parameters, petroleum cuts, Hayden–O'Connell (T562, T581, T583 to T586; `engine/tests/test_val_fits.py`)
 
 | Check | Reference | Result |

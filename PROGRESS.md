@@ -2614,3 +2614,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - **Not tried:** the 19 tools that need the user's own values, a real phone, browsers other than Chromium.
 - **For the maintainer:** component names in Turkish in the search (a new feature); whether the settings window should open on the inputs while some are missing.
 - next / blockers: none.
+
+## 2026-12-26 · T1308 · Claude (Duet)
+- done: 150 components are found by their Turkish names in both languages, whatever the capitals and Turkish letters; in Turkish the lists of the Components page show the Turkish name with the English one beside it (D705). Sources and the names left out: `docs/TURKISH_NAMES.md`.
+- results that change: none; files keep English names and ids.
+- next / blockers: none.

@@ -1489,3 +1489,13 @@ Not changed, because it is a choice of the maintainer: the component search know
 `web/scripts/try-site.mjs` uses the published site as a visitor does and reads the engine's answers with every digit from the messages between page and worker. It is not part of the checks of a pull request: it takes about ten minutes of machine time, depends on the network, and tries what is live, not what a branch changes. `e2e/` stays the check of a change. The workflow is started by hand and accepts a commit to compare with; it builds that commit itself, so no stored numbers have to be kept up to date. A number that moved is listed but does not fail the run, because a correction moves numbers on purpose; an error on the screen or in the console does.
 
 A tool of the Analysis page is tried with its own starting values. Where these are empty because the app has no sensible value (prices, measurements, limits), the script notes the reason and enters nothing.
+
+## D705 — Turkish component names beside the English index (maintainer's request; written by Claude, Duet; T1308)
+
+The maintainer asked for Turkish names in the component search. They are a table of their own, `web/src/data/turkish_names.json`, by CAS number, and not part of `components.json`, which a script builds from `chemicals`. The Components page fetches the table when it opens, so the start of the site does not grow; until it is there, or if it cannot be fetched, the English search works as before.
+
+Only the lists of the Components page show the Turkish name, with the English one beside it. A component is added with the English name as before, because its id is made from the name and streams, reactions and parameters refer to that id; a file made in Turkish is the same as one made in English.
+
+The search levels I, İ, ı and i, the other accents, capitals, spaces, hyphens and the spellings *hekzan* and *heksan*. A name that was typed in full comes first. A test checks that every English name still finds the same component first.
+
+Every name has a source that gives it for that CAS number (`docs/TURKISH_NAMES.md`): Turkish regulations, the safety cards of ILO and WHO, a ministry's catalogue, and for everyday names two product lists. Names without one are listed there and left out.

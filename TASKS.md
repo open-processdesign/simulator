@@ -1373,6 +1373,14 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1310 | **Vapour pressures of Lee–Kesler–Plöcker.** The engine (like NIST's `teqp`) takes the simple and the reference fluid at one reduced volume. Lee and Kesler take them at one reduced temperature and pressure, and then propane and hexane boil within 1.5 % of the reference equations; ours are 5 to 7 % high at 0.7 Tc and 9 to 11 % at 0.6 Tc, and heats of vaporisation 3 to 4 % low. Write ln φ, H and V of both fluids at the same Tr and Pr, with a rule for the phase that one of them does not have there. `test_known_gap_of_lkp_vapour_pressures` holds the numbers. | T328 | done (Duet, D721) |
 | T1311 | **Pair parameters of Lee–Kesler–Plöcker.** Without them light gases dissolve far too little: K of methane over benzene and toluene at 322 K and 33 bar is 333 instead of 17.4 (Seader and Henley, example 2.6), and hydrogen leaves the liquid completely. The app says only that a parameter is missing. A k_ij of −0.25 brings methane back. Find an openable source for Plöcker's table or its correlation with Tc·Vc, or fit to measured data; until then warn clearly for hydrogen and methane with heavy components. | T328 | done (Duet, D721) |
 
+## Optimization round (26 Dec 2026)
+
+Faster and simpler, no new features. Site: T1303–T1309.
+
+| ID | Task | Depends / cases | From | Status |
+|---|---|---|---|---|
+| T1303 | **Measure the opening of the site**: first and second visit, time until the engine is ready, download; a script that can be run again. | T1023 | Maintainer | done (Claude Duet): `docs/LOAD_TIME.md` |
+
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)
 
 The maintainer put every open and blocked task aside to concentrate on what exists. **Do not start these**; they are resumed only when the maintainer asks. Nothing was deleted: number, text and reason are unchanged, and *From* names the section each row came from. To resume one, move its row back and set its status. Planned validation cases without a test keep their reasons in `docs/validation_case_plan.csv`.

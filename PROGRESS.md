@@ -2517,3 +2517,7 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - open: T1302 (ice, measurements of more mixtures).
 - next / blockers: T1273, T1275, T1281, T1282, T1283 are not begun; the Claude Duet credit of this round is nearly used up.
 - end of Duet's round: every branch of it is in pull request #341, nothing half done is left elsewhere. The five tasks above, T1301 and T1302 are free for the project session.
+
+## 2026-12-26 · T1303 · Claude (Duet)
+- done: `npm run load-time` measures first and second visit of a build or of the live site in Chromium, also with a slower line; the workflow *load time* compares a pull request with main. Numbers and the five slowest places: `docs/LOAD_TIME.md`.
+- next / blockers: T1304 (unpack outside Python), T1305 (compiled files with the site).

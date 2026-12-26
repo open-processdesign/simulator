@@ -31,7 +31,9 @@ jobs:
         working-directory: new/web
       - run: npx playwright install --with-deps chromium
         working-directory: new/web
-      - run: npm run load-time -- ../../main/web/dist dist https://open-processdesign.github.io/simulator/ | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: npm run load-time -- ../../main/web/dist dist | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: new/web
+      - run: npm run load-time -- ../../main/web/dist dist | tee -a "$GITHUB_STEP_SUMMARY"
         working-directory: new/web
         env:
-          RUNS: 3
+          MBPS: 50

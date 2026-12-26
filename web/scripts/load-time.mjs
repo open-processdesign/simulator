@@ -5,13 +5,15 @@
  *   npm run load-time -- ../old/web/dist dist                 # two builds, in turns on the same machine
  *   npm run load-time -- https://open-processdesign.github.io/simulator/
  *   RUNS=5 npm run load-time                                  # default 3
+ *   MBPS=50 npm run load-time                                 # with a line of 50 Mbit/s; default: as fast as it is
  *
  * Every run starts a browser with an empty profile: first visit, then the browser is closed and opened again for the
  * second visit, which finds everything in its caches. Prints the median of every number as a table and as JSON.
  * Needs Playwright's Chromium (`npx playwright install chromium`) or E2E_CHROME.
  * A folder is served from this machine with gzip, as GitHub Pages does; Python and its packages come from where the build says.
  */
-import { createServer } from "node:http";
+import { createServer, request as ask } from "node:http";
+import { connect } from "node:net";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { cpus, tmpdir } from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
@@ -19,6 +21,7 @@ import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 
 const RUNS = Number(process.env.RUNS ?? 3);
+const MBPS = Number(process.env.MBPS ?? 0);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".svg": "image/svg+xml", ".wasm": "application/wasm", ".webmanifest": "application/manifest+json" };
 
@@ -45,6 +48,34 @@ async function serve(folder) {
   return { url: `http://localhost:${server.address().port}/`, close: () => server.close() };
 }
 
+/** A proxy through which all connections together get `mbps`; returns its address. Latency is not added. */
+async function slowLine(mbps) {
+  let free = 0;
+  const pass = (from, to) => from.on("data", (chunk) => {
+    const now = performance.now();
+    free = Math.max(free, now) + (chunk.length * 8) / (mbps * 1000);
+    from.pause();
+    setTimeout(() => { to.write(chunk); from.resume(); }, free - now);
+  }).on("end", () => setTimeout(() => to.end(), Math.max(0, free - performance.now()) + 1)).on("error", () => to.destroy());
+  const proxy = createServer((request, response) => {
+    request.pipe(ask(request.url, { method: request.method, headers: request.headers }, (answer) => {
+      response.writeHead(answer.statusCode, answer.headers);
+      pass(answer, response);
+    }).on("error", () => response.destroy()));
+  });
+  proxy.on("connect", (request, client, head) => {
+    const [host, port] = request.url.split(":");
+    const server = connect(Number(port), host, () => {
+      client.write("HTTP/1.1 200 OK\r\n\r\n");
+      server.write(head);
+      client.on("error", () => server.destroy()).pipe(server);
+      pass(server, client);
+    }).on("error", () => client.destroy());
+  });
+  await new Promise((done) => proxy.listen(0, "localhost", done));
+  return { address: `http://localhost:${proxy.address().port}`, close: () => proxy.close() };
+}
+
 /** In the page: when the engine's messages arrive, on the clock of the page. */
 function record() {
   const seen = (window.loadTime = { steps: [], timings: [] });
@@ -61,12 +92,12 @@ function record() {
   };
 }
 
-async function visit(profile, url, wait) {
-  const context = await chromium.launchPersistentContext(profile, { executablePath: process.env.E2E_CHROME, viewport: { width: 1440, height: 900 }, locale: "en-US" });
+async function visit(profile, url, wait, proxy) {
+  const context = await chromium.launchPersistentContext(profile, { ...(proxy && { proxy: { server: proxy.address, bypass: "<-loopback>" } }), executablePath: process.env.E2E_CHROME, viewport: { width: 1440, height: 900 }, locale: "en-US" });
   try {
     const page = context.pages()[0] ?? await context.newPage();
     const loaded = [];
-    page.on("requestfinished", (request) => loaded.push(request));
+    context.on("requestfinished", (request) => loaded.push(request));
     await page.addInitScript(record);
     await page.goto(url);
     await page.getByRole("button", { name: "File", exact: true }).waitFor();
@@ -77,9 +108,11 @@ async function visit(profile, url, wait) {
     let app = 0, engine = 0;
     for (const request of loaded) {
       const response = await request.response();
-      if (request.serviceWorker() || response?.fromServiceWorker()) continue;
+      const python = /\.whl|pyodide|python_stdlib|engine[.-]/.test(request.url());
+      // What the service worker hands over was already counted when it came from the network. Its own copy of the app's files comes later.
+      if (response?.fromServiceWorker() || (request.serviceWorker() && !python)) continue;
       const { responseBodySize } = await request.sizes().catch(() => ({ responseBodySize: 0 }));
-      if (/\.whl|pyodide|python_stdlib|engine-/.test(request.url())) engine += responseBodySize; else app += responseBodySize;
+      if (python) engine += responseBodySize; else app += responseBodySize;
     }
     if (wait) {
       // The second visit is only a fair one when this one has put everything away.
@@ -105,13 +138,14 @@ const medians = (rows) => Object.fromEntries([...new Set(rows.flatMap(Object.key
 
 const targets = process.argv.slice(2).length ? process.argv.slice(2) : ["dist"];
 const sites = await Promise.all(targets.map(async (target) => (/^https?:/.test(target) ? { target, url: target, close() {} } : { target, ...(await serve(resolve(target))) })));
+const line = MBPS ? await slowLine(MBPS) : null;
 const rows = new Map(sites.map((site) => [site, { first: [], second: [] }]));
 for (let run = 0; run < RUNS; run++) {
   for (const site of sites) {
     const profile = mkdtempSync(join(tmpdir(), "load-time-"));
     try {
-      rows.get(site).first.push(await visit(profile, site.url, true));
-      rows.get(site).second.push(await visit(profile, site.url, false));
+      rows.get(site).first.push(await visit(profile, site.url, true, line));
+      rows.get(site).second.push(await visit(profile, site.url, false, line));
     } finally {
       rmSync(profile, { recursive: true, force: true });
     }
@@ -120,8 +154,9 @@ for (let run = 0; run < RUNS; run++) {
   }
 }
 sites.forEach((site) => site.close());
+line?.close();
 
-console.log(`${cpus()[0]?.model}, ${cpus().length} threads; median of ${RUNS} runs\n`);
+console.log(`${cpus()[0]?.model}, ${cpus().length} threads; median of ${RUNS} runs${MBPS ? `, line of ${MBPS} Mbit/s` : ""}\n`);
 const table = sites.flatMap((site) => ["first", "second"].map((which) => [`${site.target}, ${which} visit`, medians(rows.get(site)[which])]));
 const names = [...new Set(table.flatMap(([, values]) => Object.keys(values)))];
 console.log(`| | ${table.map(([name]) => name).join(" | ")} |\n|---|${table.map(() => "---:|").join("")}`);

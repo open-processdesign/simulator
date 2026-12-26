@@ -407,7 +407,7 @@ TRY.beginner = async (browser, site) => {
     await engineReady(page);
     await open(page, example("flash-drum").title, "tr");
     // Another way to specify the drum, without a value.
-    await page.getByRole("complementary", { name: tr("explorer.title") }).getByRole("button", { name: /F-101$/ }).first().click();
+    await page.getByRole("complementary", { name: tr("explorer.title") }).getByRole("button", { name: /F-101 Flash drum$/ }).click();
     const panel = page.getByRole("complementary", { name: `${tr("flowsheet.unit")} F-101` });
     await panel.getByRole("radio", { name: tr("flowsheet.specs.duty"), exact: true }).check();
     const state = page.getByTestId("run-state");

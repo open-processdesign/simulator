@@ -20,6 +20,8 @@ COOLPROP = {
     "test_val_phase_cases.py": {"LETDOWN", "BOILING_TOGETHER"},
     "test_val_properties.py": {"REFERENCE"},
 }
+# Takes only the starting point of a search from the table.
+STATE_ONLY = {"test_api_srk_would_give_nearly_the_numbers_of_srk"}
 
 
 def users(path, seeds):
@@ -32,12 +34,13 @@ def users(path, seeds):
             if names and any(isinstance(n, ast.Name) and n.id in found for n in ast.walk(node) if not (isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store))):
                 found.update(names)
         if len(found) == size:
-            return [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_") and n.name in found]
+            return [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_") and n.name in found - STATE_ONLY]
 
 
 def main():
     files = {name: users(TESTS / name, seeds) for name, seeds in COOLPROP.items()}
-    listing = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", *files], cwd=TESTS, capture_output=True, text=True).stdout
+    listing = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", *(f"tests/{f}" for f in files)],
+                             cwd=TESTS.parent, capture_output=True, text=True, check=True).stdout
     cases = Counter(m.groups() for m in re.finditer(r"([\w]+\.py)::(\w+)", listing))
     print("| File | Test | Cases |\n|---|---|---|")
     for name, tests in files.items():

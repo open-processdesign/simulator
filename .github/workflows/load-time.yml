@@ -1,0 +1,37 @@
+# How long the site takes to open, beside main, on the same machine (T1303). Only reports; no limit is checked.
+name: load time
+on:
+  pull_request:
+    paths: ["web/src/engine/**", "web/src/sw/**", "web/scripts/load-time.mjs", "web/vite.config.ts", ".github/workflows/load-time.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: new
+      - uses: actions/checkout@v5
+        with:
+          path: main
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: new/web/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: main/web
+      - run: npm ci && npm run build
+        working-directory: new/web
+      - run: npx playwright install --with-deps chromium
+        working-directory: new/web
+      - run: npm run load-time -- ../../main/web/dist dist https://open-processdesign.github.io/simulator/ | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: new/web
+        env:
+          RUNS: 3

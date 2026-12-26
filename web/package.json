@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "budget": "node scripts/budget.mjs",
+    "load-time": "node scripts/load-time.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",

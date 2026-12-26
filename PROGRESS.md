@@ -2619,3 +2619,9 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - done: 150 components are found by their Turkish names in both languages, whatever the capitals and Turkish letters; in Turkish the lists of the Components page show the Turkish name with the English one beside it (D705). Sources and the names left out: `docs/TURKISH_NAMES.md`.
 - results that change: none; files keep English names and ids.
 - next / blockers: none.
+
+## 2026-12-26 · T1309 · Claude (Duet)
+- done: the settings window of a unit opens on *Inputs* with the cursor in the first empty required input, and as before when nothing is missing (D706). *Next input* now also finds the shares of a splitter, the stages of a second feed and a side draw, and the mass flow of a feed.
+- checked: all 64 kinds of unit, new and connected, with the messages of the real engine; the cursor goes to the first empty field wherever the engine names a single value.
+- results that change: none.
+- next / blockers: none.

@@ -58,3 +58,14 @@ test("runs again after an input changes, and says when results are old", async (
   await expect(page.getByRole("contentinfo").getByText("Converged", { exact: true })).toBeHidden();
   await run(page);
 });
+
+test("opens the settings of a new unit on its first missing input", async ({ page }) => {
+  await page.goto("./");
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  if (await skip.isVisible()) await skip.click();
+  await page.getByRole("complementary", { name: "Units", exact: true }).getByRole("button", { name: "Flash", exact: true }).click();
+  await page.locator(".react-flow__node").first().dblclick();
+  const settings = page.getByRole("dialog", { name: /^Settings of/ });
+  await expect(settings.getByRole("tab", { name: "Inputs" })).toHaveAttribute("aria-selected", "true");
+  await expect(settings.locator('input[data-field="pressure"]')).toBeFocused();
+});

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
+import { emptyInput } from "@/components/nextInput";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { cn } from "@/lib/utils";
 import { usePhone } from "@/lib/useCompact";
@@ -10,15 +11,20 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import type { SettingsTab, SettingsTarget } from "@/state/SelectionProvider";
 import { UnitSymbol, symbolKey } from "./icons";
+import { isCommonInput, missingInputs } from "./missingInputs";
 import { pictureOf } from "./pictures";
 import { StreamInputs, StreamResults, UnitInputs, UnitIssues, UnitSpecific, hasSpecific } from "./SidePanel";
 import { SymbolChoice, currentSubtype } from "./SymbolPicker";
 
 const WIDTH = 460;
 
+/** A touch screen opens its keyboard with the cursor. */
+const touch = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+
 /**
  * Settings of one unit or stream in a window over the flowsheet (T169), opened with a double click
  * or from the right-click menu. It does not block the flowsheet and can be moved by its title.
+ * While a unit misses a required input it opens there, with the cursor in the first empty one (T1309).
  * On a phone it fills the screen (T172). Changes apply at once, as in the side panel, and can be undone.
  */
 export function SettingsWindow({ target, issues, onClose, onTab }: {
@@ -38,7 +44,18 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
   const stream = target.kind === "stream" ? doc.streams.find((s) => s.id === target.id) : undefined;
   const item = unit ?? stream;
 
+  // Read once, when the window opens for this unit: entering the last value must not turn the page.
+  const missingNow = () => (unit && !target.tab ? missingInputs(unit, doc, issues) : []);
+  const [opened, setOpened] = useState(() => ({ target, missing: missingNow() }));
+  if (opened.target !== target) setOpened({ target, missing: target.tab ? opened.missing : missingNow() });
+  const { missing } = opened;
+
   useEffect(() => { root.current?.focus(); }, [target.kind, target.id]);
+  useEffect(() => {
+    const input = root.current && missing.length ? emptyInput([root.current], missing) : undefined;
+    input?.scrollIntoView?.({ block: "center" });
+    if (!phone && !touch()) input?.focus({ preventScroll: true });
+  }, [missing]); // eslint-disable-line react-hooks/exhaustive-deps -- once per opening, not when the window is resized
   // The unit was deleted, or undone, while its window was open.
   useEffect(() => { if (!item) onClose(); }, [item, onClose]);
   if (!item) return null;
@@ -49,7 +66,8 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
   const tabs: SettingsTab[] = unit
     ? ["inputs", ...(hasSpecific(unit.type) ? ["specific" as const] : []), "results", "drawing"]
     : [...(isFeed ? ["inputs" as const] : []), "results"];
-  const wanted = target.tab ?? (unit && hasSpecific(unit.type) ? "specific" : tabs[0]);
+  // What is special to the equipment comes first (T169), unless one of the common inputs is missing.
+  const wanted = target.tab ?? (unit && hasSpecific(unit.type) && !missing.some((name) => isCommonInput(unit, name)) ? "specific" : tabs[0]);
   const tab = tabs.includes(wanted) ? wanted : tabs[0];
   const picture = unit && pictureOf(unit.type, currentSubtype(unit, doc.layout?.[unit.id]?.symbol));
   const none = <p className="text-sm text-muted">{stale ? t("results.stale") : t("dock.empty")}</p>;

@@ -1499,3 +1499,11 @@ Only the lists of the Components page show the Turkish name, with the English on
 The search levels I, İ, ı and i, the other accents, capitals, spaces, hyphens and the spellings *hekzan* and *heksan*. A name that was typed in full comes first. A test checks that every English name still finds the same component first.
 
 Every name has a source that gives it for that CAS number (`docs/TURKISH_NAMES.md`): Turkish regulations, the safety cards of ILO and WHO, a ministry's catalogue, and for everyday names two product lists. Names without one are listed there and left out.
+
+## D706 — The settings window opens on the inputs while one is missing (maintainer's decision; written by Claude, Duet; T1309)
+
+The settings window opened on what is special to the equipment (T169), so a new drum showed vessel sizing while its pressure was still empty. The maintainer decided: while a required input is missing it opens on *Inputs* with the cursor in the first empty one, and otherwise as before.
+
+What is missing is what the engine says. In the seconds before it is ready, the form answers with its own required groups. The tab is chosen once, when the window opens, so entering the last value does not turn the page. An input that stands on *Special settings* only (vessel sizing that was switched on, the bed of a packed bed reactor) keeps the window there, with the cursor in it. An outlet that is not connected is not an input and changes nothing.
+
+The cursor opens the keyboard on phones and tablets, so on a small or touch screen the field is only scrolled into view.

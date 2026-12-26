@@ -2571,6 +2571,12 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - not checked: times in a browser window (Pyodide ran in Node); solution times of other tools than the flowsheet.
 - next / blockers: none begun. Ideas that would move the last digits are listed in `docs/SOLVE_TIMES.md`.
 
+## 2026-12-26 · T1325 · Claude (Duet)
+- done: CoolProp 8.1.0 tried in the browser engine on a branch (#365, closed without merging). The maintainer decided not to add it (D744). Measurements, accuracy against 406 published points and the 24 tests that use it as a reference: `docs/COOLPROP_TRIAL.md`.
+- results that change: none, documents only.
+- found: liquids under pressure from 0.95 Tc up are up to 39 % too light in the engine; T1326 follows.
+- next / blockers: none.
+
 ## 2026-12-26 · T1326 · Claude (Duet)
 - done: a liquid under pressure above 0.95 Tc is compressed by corresponding states after Lee and Kesler, joined to COSTALD at 0.95 Tc (D745). Before, pressure was left out there.
 - measured: 23 published points of R134a, R32 and propane were 5 to 39 % too light and are now within 4.3 %; 20 fluids against the reference equations 19 → 2.5 % on average. Tables in `docs/VALIDATION.md`.

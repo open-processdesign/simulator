@@ -1468,6 +1468,10 @@ The maintainer asked for shorter solution times without other results. Two ways 
 
 The price: these functions depend on how `thermo` 0.6.1 calculates. `test_quick_phases.py` compares them bit by bit with the installed version, so an update of `thermo` that changes its arithmetic fails there first. Times and what was left out: `docs/SOLVE_TIMES.md`.
 
+## D744 — CoolProp is not added to the engine (maintainer; written by Claude, Duet; T1325)
+
+Decided by the maintainer on 26 December 2026 after a trial on a branch that was not merged (#365). It would make every start of the site about 5 s longer and take 50 MiB more memory and 10.4 MB more download, while the accuracy gained matters for refrigerants only: the gases have GERG-2008 and water has IF97. 24 tests with 174 cases use its numbers as an independent reference and would no longer be one. CoolProp may be used for reference values in tests, written down as numbers; the engine must not import it, and it must not be installed beside it, because `thermo` then uses it unasked. Measurements and the list of tests: `docs/COOLPROP_TRIAL.md`.
+
 ## D745 — Liquids under pressure above 0.95 Tc by Lee and Kesler (Claude, Duet; T1326)
 
 COSTALD's equation for pressure was dropped at 0.95 Tc, because it runs away near 0.985 Tc, and the liquid kept the density of the boiling liquid at every pressure: up to 39 % too light against measurements. Now the ratio of volumes is COSTALD's at 0.95 Tc times what the equation of Lee and Kesler adds between 0.95 Tc and T, at the same distance from the vapour pressure. It uses only an equation the engine has and no fitted constant, and nothing below 0.95 Tc changes.

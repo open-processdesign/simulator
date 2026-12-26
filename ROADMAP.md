@@ -46,7 +46,7 @@ Goal: the calculations users expect from commercial simulators, built from permi
 | `ht` | MIT | heat-exchanger correlations (Bell–Delaware, air coolers, boiling/condensing coefficients) |
 | BioSTEAM / Thermosteam | NCSA / MIT | equipment sizing and purchase/installed cost (Seider, Turton correlations, CEPCI), TEA (CAPEX, OPEX, NPV) — server side (needs `numba`, not Pyodide) |
 | Cantera | BSD-3 | Gibbs minimisation, detailed kinetics, combustion |
-| CoolProp | MIT | high-accuracy pure fluids and refrigerants |
+| CoolProp | MIT | high-accuracy pure fluids and refrigerants; tried and not added (D744, `docs/COOLPROP_TRIAL.md`), a reference in tests only |
 | Pyomo / IDAES | BSD-3 | equation-oriented optimisation and design specs (later) |
 | SciPy | BSD-3 | solvers (in use) |
 

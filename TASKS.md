@@ -1375,6 +1375,14 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1330 | **Equations written more than once.** Gnielinski's film coefficient (written out in two calculations, taken from `ht` in a third) and Ergun's pressure drop (three calculations) are each written once in `flow_correlations.py`. | T418, T425, T224, T225, T407 | done (Claude Duet, 2026-12-26, D765): 230 recorded results unchanged but for rounding |
 | T1331 | **Smooth wall for the liquid film of the reboiler tubes** (the maintainer's decision on D765), as in the shell-and-tube and double-pipe exchangers. Pressure drop keeps the roughness, the lower limits of Re stay. | T425, T1330 | done (Claude Duet, 2026-12-26, D766) |
 
+## Optimization round (26 Dec 2026)
+
+Faster and simpler, no new features. Site: T1303–T1309.
+
+| ID | Task | Depends / cases | From | Status |
+|---|---|---|---|---|
+| T1303 | **Measure the opening of the site**: first and second visit, time until the engine is ready, download; a script that can be run again. | T1023 | Maintainer | done (Claude Duet): `docs/LOAD_TIME.md` |
+
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)
 
 The maintainer put every open and blocked task aside to concentrate on what exists. **Do not start these**; they are resumed only when the maintainer asks. Nothing was deleted: number, text and reason are unchanged, and *From* names the section each row came from. To resume one, move its row back and set its status. Planned validation cases without a test keep their reasons in `docs/validation_case_plan.csv`.

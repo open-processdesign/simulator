@@ -2540,3 +2540,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - measured (GitHub runner, 3 runs, engine ready): first visit 13.0 → 7.6 s, second 7.7 → 7.4 s.
 - results: the same with and without the pack (`engine.spike.test.ts`).
 - next / blockers: T1306.
+
+## 2026-12-26 · T1306, T1307 · Claude (Duet)
+- done: SciPy is imported in the functions that use it, so the start and a flash run without it (`tests/test_start.py`); the site downloads it after the engine is ready.
+- measured (GitHub runner, 3 runs, engine ready, all of T1304–T1307): first visit 14.5 → 6.1 s, second 9.0 → 5.9 s, first at 50 Mbit/s 22.9 → 11.4 s; download until then 61 → 43 MB. More in `docs/LOAD_TIME.md`.
+- results that change: none; the 21 examples are the same digit by digit.
+- next / blockers: none.

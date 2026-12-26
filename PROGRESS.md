@@ -2567,7 +2567,7 @@ The session that worked on the night of 23–24 December has stopped. None of it
 
 ## 2026-12-26 · T1326 · Claude (Duet)
 - done: a liquid under pressure above 0.95 Tc is compressed by corresponding states after Lee and Kesler, joined to COSTALD at 0.95 Tc (D745). Before, pressure was left out there.
-- measured: 23 published points of R134a, R32 and propane were 6 to 39 % too light and are now within 4.3 %; 20 fluids against the reference equations 19 → 2.5 % on average. Tables in `docs/VALIDATION.md`.
+- measured: 23 published points of R134a, R32 and propane were 5 to 39 % too light and are now within 4.3 %; 20 fluids against the reference equations 19 → 2.5 % on average. Tables in `docs/VALIDATION.md`.
 - results that change: densities of liquids between 0.95 Tc and Tc above 10 bar and the vapour pressure, and what is calculated from them. Below 0.95 Tc none; the 21 examples are the same in every number.
 - known limits: water, hydrogen and methanol up to 14 % at the highest pressures, carried over from COSTALD below 0.95 Tc.
 - next / blockers: none.

@@ -44,7 +44,7 @@ const compiledFiles = (...names: string[]) => Promise.all(names.map((name) => do
 const ready: Promise<Engine> = (async () => {
   const start = performance.now();
   post({ type: "progress", step: "load Python runtime" });
-  const lock = fetch(`${PYODIDE_URL}pyodide-lock.json`).then((answer) => {
+  const lock: Promise<Lock> = fetch(`${PYODIDE_URL}pyodide-lock.json`).then((answer) => {
     if (!answer.ok) throw new Error(`${answer.url}: ${answer.status}`);
     return answer.json();
   });
@@ -54,18 +54,16 @@ const ready: Promise<Engine> = (async () => {
   // The late package has the line to itself once the others are there.
   const late = packages.then(async () => ({ packages: await unpackPackages(PYODIDE_URL, lock, [LATE_PACKAGE], []), compiled: pack ? await compiledFiles(pack.late) : null }));
   late.catch(() => {});
-  const lateUrl = lock.then((read: Lock) => PYODIDE_URL + lockedWheels(read, [LATE_PACKAGE])[0].file);
-  lateUrl.catch(() => {});
   const pyodide = await loadPyodide({ indexURL: PYODIDE_URL, lockFileContents: lock, packageBaseUrl: PYODIDE_URL });
   const runtimeMs = Math.round(performance.now() - start);
-  const address = await lateUrl;
+  const lateWheel = PYODIDE_URL + lockedWheels(await lock, [LATE_PACKAGE])[0].file;
   const engine = await bootEngine(pyodide, {
     sources: OPD_ENGINE_SOURCES,
     packages,
     warmup,
     compiled,
-    names: pack ? () => downloadNow(PACK_URL + pack.names) : undefined,
-    late: { files: () => late, fetch: () => downloadNow(address) },
+    names: pack ? () => downloadNow(PACK_URL + pack!.names) : undefined,
+    late: { files: () => late, fetch: () => downloadNow(lateWheel) },
     onProgress: (step) => post({ type: "progress", step }),
   });
   engine.timings.unshift({ step: "load Python runtime", ms: runtimeMs });

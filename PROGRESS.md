@@ -2591,6 +2591,6 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - next / blockers: none.
 
 ## 2026-12-26 · T1334 · Claude (Duet)
-- done: two messages of the Analysis tools, found by the trial of the site: they start with a capital letter where there is no unit to name, and the solid–liquid tool says which methods it takes.
+- done: two messages of the Analysis tools, found by the trial of the site: they start with a capital letter where there is no unit to name, and the solid–liquid tool says which methods it takes. The first step of the engine ("load Python runtime") has words in both languages too.
 - results that change: none.
 - next / blockers: none.

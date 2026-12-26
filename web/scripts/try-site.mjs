@@ -407,8 +407,8 @@ TRY.beginner = async (browser, site) => {
     await engineReady(page);
     await open(page, example("flash-drum").title, "tr");
     // Another way to specify the drum, without a value.
-    await page.getByRole("complementary", { name: tr("explorer.title") }).getByRole("button", { name: /F-1/ }).click();
-    const panel = page.getByRole("complementary", { name: `${tr("flowsheet.unit")} F-1` });
+    await page.getByRole("complementary", { name: tr("explorer.title") }).getByRole("button", { name: /F-101$/ }).first().click();
+    const panel = page.getByRole("complementary", { name: `${tr("flowsheet.unit")} F-101` });
     await panel.getByRole("radio", { name: tr("flowsheet.specs.duty"), exact: true }).check();
     const state = page.getByTestId("run-state");
     await page.getByRole("button", { name: tr("actions.run"), exact: true }).click();
@@ -416,7 +416,7 @@ TRY.beginner = async (browser, site) => {
     await page.waitForTimeout(300);
     out.state = await state.innerText();
     if (out.state !== tr("status_bar.not_solved")) add(`the state says “${out.state}” although an input is missing`);
-    out.message = (await page.getByRole("region", { name: tr("dock.label") }).innerText()).match(/F-1:[^\n]*/)?.[0];
+    out.message = (await page.getByRole("region", { name: tr("dock.label") }).innerText()).match(/F-101:[^\n]*/)?.[0];
     if (!out.message || /_/.test(out.message)) add(`the message is “${out.message}”`);
     await page.getByRole("button", { name: tr("command.next"), exact: true }).click();
     await page.waitForTimeout(400);

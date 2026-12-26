@@ -2564,3 +2564,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - measured (GitHub runner, 3 runs, engine ready, all of T1304–T1307): first visit 14.5 → 6.1 s, second 9.0 → 5.9 s, first at 50 Mbit/s 22.9 → 11.4 s; download until then 61 → 43 MB. More in `docs/LOAD_TIME.md`.
 - results that change: none; the 21 examples are the same digit by digit.
 - next / blockers: none.
+
+## 2026-12-26 · T1326 · Claude (Duet)
+- done: a liquid under pressure above 0.95 Tc is compressed by corresponding states after Lee and Kesler, joined to COSTALD at 0.95 Tc (D745). Before, pressure was left out there.
+- measured: 23 published points of R134a, R32 and propane were 6 to 39 % too light and are now within 4.3 %; 20 fluids against the reference equations 19 → 2.5 % on average. Tables in `docs/VALIDATION.md`.
+- results that change: densities of liquids between 0.95 Tc and Tc above 10 bar and the vapour pressure, and what is calculated from them. Below 0.95 Tc none; the 21 examples are the same in every number.
+- known limits: water, hydrogen and methanol up to 14 % at the highest pressures, carried over from COSTALD below 0.95 Tc.
+- next / blockers: none.

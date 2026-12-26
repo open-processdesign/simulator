@@ -64,7 +64,8 @@ const ready: Promise<Engine> = (async () => {
   if (import.meta.env.PROD) {
     // After the page has been told: none of this may delay the first calculation, or stop it.
     setTimeout(() => void (async () => {
-      engine.tidy();
+      // One by one, so that a calculation asked for meanwhile waits for one module at most.
+      while (engine.loadNext()) await new Promise((next) => setTimeout(next));
       if (await keepEngine(source.cache, [PYODIDE_URL, PACK_URL, ...WHEELS], pack ? [PACK_URL + pack.names] : [])) post({ type: "kept" });
     })().catch(() => {}));
   }

@@ -1,8 +1,8 @@
 /**
  * Prepares what the site would otherwise do on every first visit (T1305); part of `npm run build`. Writes to `.engine-pack/`:
  *
- * - `python-….zip`, `opd-….zip`: compiled files of the packages and of `opd_engine` that the start of the engine imports. Wheels hold
- *   source text, and compiling it takes the browser longer than anything else. Python itself, in Pyodide, compiles here too.
+ * - `python-….zip`, `opd-….zip`: compiled files of the packages and of `opd_engine` that the start of the engine imports, and of the
+ *   parts of SciPy that calculations load soon after (AFTER_START in `wheels.ts`). Wheels hold source text, and compiling it takes the browser longer than anything else. Python itself, in Pyodide, compiles here too.
  * - `chemicals-….zip`: the `chemicals` wheel without its largest table of names, and `names-….zip`: that table, which the engine
  *   reads only for a component that is not in the smaller tables.
  *
@@ -17,9 +17,9 @@ import { crc32, deflateRawSync } from "node:zlib";
 import { loadPyodide } from "pyodide";
 import { PACK_FOLDER, sourcesKey } from "../src/engine/pack.ts";
 import { PYODIDE_CDN, PYODIDE_VERSION, PYPI_WHEELS } from "../src/engine/versions.ts";
-import { download, PYODIDE_PACKAGES, unpackPackages, writeFiles } from "../src/engine/wheels.ts";
+import { AFTER_START, download, unpackPackages, writeFiles } from "../src/engine/wheels.ts";
 
-const FORMAT = 1;
+const FORMAT = 2;
 const NAMES = "chemicals/Identifiers/chemical identifiers pubchem large.tsv";
 const ENGINE = fileURLToPath(new URL("../../engine/opd_engine/", import.meta.url));
 const EXAMPLE = fileURLToPath(new URL("../../examples/flash-drum.opd.json", import.meta.url));
@@ -73,6 +73,8 @@ import opd_engine.adapters.reference
 from opd_engine import runtime
 if not json.loads(runtime.simulate_json(open("/example.json").read()))["converged"]:
     raise RuntimeError("the example did not converge")
+for name in ${JSON.stringify(AFTER_START)}:
+    importlib.import_module(name)
 found = []
 for folder, _, names in os.walk("/pyc"):
     for name in names:

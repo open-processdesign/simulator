@@ -119,7 +119,7 @@ describe.skipIf(!DIST || !WHEEL_DIR)("engine in Pyodide (T03 spike)", () => {
       const result = engine.simulate(example);
       expect(asked).toBe(0);
       const compiled = pyodide.runPython("import thermo; thermo.__cached__.startswith('/pyc') and __import__('os').path.exists(thermo.__cached__)");
-      engine.tidy();
+      while (engine.loadNext());
       expect(pyodide.runPython('import os; os.path.exists("/pyc")')).toBe(false);
       // A name that only the large table has.
       const rare = pyodide.runPython("from chemicals import CAS_from_any; CAS_from_any('2-furanacetic acid')");

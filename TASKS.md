@@ -1382,6 +1382,7 @@ Faster and simpler, no new features. Site: T1303–T1309.
 |---|---|---|---|---|
 | T1303 | **Measure the opening of the site**: first and second visit, time until the engine is ready, download; a script that can be run again. | T1023 | Maintainer | done (Claude Duet): `docs/LOAD_TIME.md` |
 | T1304 | **Unpack the Python packages in the browser**, beside the start of Python, and start all downloads at once. | T1303 | Slowest places | done (Claude Duet) |
+| T1305 | **Compiled Python comes with the site** instead of being compiled in the browser; the large table of names is fetched when it is needed. | T1304 | Slowest places | done (Claude Duet) |
 
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)
 

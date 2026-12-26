@@ -5,7 +5,7 @@
  * (`engine.spike.test.ts`), so both measure the same steps. See DECISIONS.md D011, D014.
  */
 import type { PyodideAPI } from "pyodide";
-import { writeFiles, type WheelFile } from "./wheels";
+import { AFTER_START, writeFiles, type WheelFile } from "./wheels";
 import type { BinaryParameter, Component, Quantity, StudyVariable } from "@/opd/types";
 
 export interface Timing {
@@ -421,8 +421,9 @@ export interface Engine {
   validate(doc: unknown): EngineIssue[];
   timings: Timing[];
   version: string;
-  /** Call once after the start: frees the memory of the compiled files. */
-  tidy(): void;
+  /** Call after the start, until it answers false: each call loads one more module that calculations will need. The last one frees the
+   * memory of the compiled files. */
+  loadNext(): boolean;
 }
 
 export interface EngineIssue {
@@ -587,10 +588,16 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     "import opd_engine.adapter as a; a.get('reference').version()",
   ) as string;
 
+  let loaded = 0;
   return {
     timings,
     version,
-    tidy: () => pyodide.runPython(`import shutil, sys\nsys.pycache_prefix = None\nshutil.rmtree("${COMPILED}", ignore_errors=True)`),
+    loadNext() {
+      const name = AFTER_START[loaded++];
+      if (name) { pyodide.runPython(`import ${name}`); return true; }
+      pyodide.runPython(`import shutil, sys\nsys.pycache_prefix = None\nshutil.rmtree("${COMPILED}", ignore_errors=True)`);
+      return false;
+    },
     simulate(doc: unknown): EngineResult {
       return JSON.parse(api.simulate(JSON.stringify(doc))) as EngineResult;
     },

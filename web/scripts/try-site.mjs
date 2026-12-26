@@ -405,7 +405,7 @@ async function tryTool(page, key, add) {
   if (key === "profiles") await main.getByRole("checkbox").first().check({ timeout: 2000 }).catch(() => {});
   const button = BUTTONS[key] ? main.getByRole("button", { name: say(BUTTONS[key]), exact: true }) : main.locator("form button[type=submit]").first();
   if (!(await button.count())) return { state: "no button" };
-  if (await button.isDisabled()) return { state: "blocked", why: (await main.locator("form > p, p").allInnerTexts()).at(BUTTONS[key] ? -1 : 1) ?? "" };
+  if (await button.isDisabled()) return { state: "blocked", why: (await main.locator("form > p:has(+ button[type=submit])").allInnerTexts())[0] ?? "" };
   const started = Date.now();
   const answers = await answersTo(page, () => button.click(), key === "validation" ? 600_000 : 180_000);
   await page.waitForTimeout(100);

@@ -1483,3 +1483,9 @@ Tried and rejected: COSTALD itself further up (fails from 0.97 Tc); the ratio of
 A new user who pressed Run too early read "Not converged" and looked for a numerical problem. When the engine refuses a flowsheet because an input, a connection or an outlet is missing, the state now says "Inputs missing"; "Not converged" stays for calculations that were tried. *Next input* and the count of missing inputs put the cursor into the first empty field that would do. A unit added by click takes the next free place instead of an offset of 24 px, and the view does not move to the first unit of an empty sheet, which made it jump away from where it was dropped. The way to specify that was chosen without a value (temperature, duty) is kept for the visit only: the file format has no place for a specification without a value.
 
 Not changed, because it is a choice of the maintainer: the component search knows English names only, and the settings window opens on what is special to the equipment (T169).
+
+## D768 — The trial of the site runs on GitHub, by hand (Claude, Duet; T1332)
+
+`web/scripts/try-site.mjs` uses the published site as a visitor does and reads the engine's answers with every digit from the messages between page and worker. It is not part of the checks of a pull request: it takes about ten minutes of machine time, depends on the network, and tries what is live, not what a branch changes. `e2e/` stays the check of a change. The workflow is started by hand and accepts a commit to compare with; it builds that commit itself, so no stored numbers have to be kept up to date. A number that moved is listed but does not fail the run, because a correction moves numbers on purpose; an error on the screen or in the console does.
+
+A tool of the Analysis page is tried with its own starting values. Where these are empty because the app has no sensible value (prices, measurements, limits), the script notes the reason and enters nothing.

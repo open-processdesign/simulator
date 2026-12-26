@@ -1,0 +1,35 @@
+# Trial T1325 only, not for main: start of the engine in Chrome without and with CoolProp.
+name: coolprop-trial
+on:
+  push:
+    branches: [duet/T1325-coolprop-trial]
+    paths: ["trials/coolprop/browser.mjs", "web/src/engine/bootstrap.ts", ".github/workflows/coolprop-trial.yml"]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build both
+        shell: bash
+        run: |
+          wheels=$(grep -o 'https://files[^"]*whl' src/engine/versions.ts | paste -sd,)
+          cp=https://files.pythonhosted.org/packages/46/b1/09f6ba4114e3545a56539c3ce69bfa00d6e46c10410bcb09235f63b3426d/coolprop-8.1.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl
+          npx vite build --outDir /tmp/today
+          VITE_WHEELS="$wheels,$cp" npx vite build --outDir /tmp/coolprop
+      - shell: bash
+        run: |
+          set -o pipefail
+          node ../trials/coolprop/browser.mjs /tmp/today /tmp/coolprop 5 | tee -a "$GITHUB_STEP_SUMMARY"

@@ -19,13 +19,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parts: ["reboiler"]
+        parts: ["examples", "reboiler,offline,phone,languages"]
+        share: ["1/1"]
+        include:
+          - { parts: tools, share: "1/3" }
+          - { parts: tools, share: "2/3" }
+          - { parts: tools, share: "3/3" }
     defaults:
       run:
         shell: bash # with pipefail
     env:
-      BEFORE: ${{ inputs.before || '' }} # TEMPORARY
+      BEFORE: ${{ inputs.before }} # TEMPORARY
       ONLY: ${{ matrix.parts }}
+      SHARE: ${{ matrix.share }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -38,11 +44,11 @@ jobs:
           cache-dependency-path: new/web/package-lock.json
       - run: npm ci && npx playwright install --with-deps chromium
         working-directory: new/web
-      - if: false
+      - if: ${{ inputs.before != '' }}
         run: |
           git -C new worktree add ../old "$BEFORE"
           cd old/web && npm ci && npm run build
-      - run: npm run try-site -- ${BEFORE:+--before ../../old/web/dist} --only "$ONLY" --save answers.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: npm run try-site -- ${BEFORE:+--before ../../old/web/dist} --only "$ONLY" --share "$SHARE" --save answers.json | tee -a "$GITHUB_STEP_SUMMARY"
         working-directory: new/web
       - if: ${{ always() }}
         uses: actions/upload-artifact@v4

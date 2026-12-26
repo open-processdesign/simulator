@@ -4,7 +4,8 @@
  *   npm run try-site                                                       # the live site
  *   npm run try-site -- dist                                               # a build of this folder
  *   npm run try-site -- https://… --before ../../old/web/dist              # every number beside those of an older build
- *   npm run try-site -- dist --only examples,tools --match column          # some parts, some examples
+ *   npm run try-site -- dist --only examples,tools --match column          # some parts, examples and tools with this in their name
+ *   npm run try-site -- --only tools --share 2/3                           # the second third of the tools, for machines side by side
  *
  * Parts: `examples` opens every example from the File menu, runs it and opens every section of its results;
  * `reboiler` rates a thermosiphon, a forced-circulation and a kettle reboiler; `tools` presses Calculate once in every tool of the
@@ -28,10 +29,11 @@ const LIVE = "https://open-processdesign.github.io/simulator/";
 const PARTS = ["examples", "reboiler", "tools", "offline", "phone", "languages"];
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
-  options: { before: { type: "string" }, only: { type: "string", default: PARTS.join() }, match: { type: "string", default: "" }, save: { type: "string" }, tolerance: { type: "string", default: "1e-9" } },
+  options: { before: { type: "string" }, only: { type: "string", default: PARTS.join() }, match: { type: "string", default: "" }, share: { type: "string", default: "1/1" }, save: { type: "string" }, tolerance: { type: "string", default: "1e-9" } },
 });
 const WORKERS = Number(process.env.WORKERS ?? 4);
 const parts = options.only.split(",");
+const [share, shares] = options.share.split("/").map(Number);
 if (parts.some((p) => !PARTS.includes(p))) throw new Error(`--only takes ${PARTS.join(", ")}`);
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -162,6 +164,16 @@ async function sections(page, add, language = "en") {
   return names.length;
 }
 
+/** Gives up on `work` after `ms`, also when the page itself no longer answers. */
+async function limit(ms, work) {
+  let timer;
+  try {
+    return await Promise.race([work(), new Promise((_, fail) => { timer = setTimeout(() => fail(new Error(`no answer within ${ms / 1000} s`)), ms); })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Shares `list` among a few pages, each with its own visitor. */
 async function together(browser, site, list, work, settings) {
   const queue = [...list];
@@ -236,45 +248,42 @@ const TRY = {
       // Every page opens and solves the flowsheet itself, then takes tools from one list.
       let queue = left && [...left];
       await Promise.all(Array.from({ length: Math.min(WORKERS, left?.length ?? WORKERS) }, async () => {
-        const guest = await visitor(browser, site);
-        const { page, at, add } = guest;
-        try {
-          await engineReady(page);
+        const prepare = async () => {
+          const guest = await visitor(browser, site);
+          const { page, at } = guest;
           at.name = `tools on ${base}`;
-          // A second process and a second version, for the tools that compare.
+          await engineReady(page);
+          // A second process, for the tools that compare.
           await open(page, example("benzene-toluene-column").title);
           await open(page, example(base).title);
-          const solved = await solve(page);
-          if (!solved.converged) throw new Error("not solved");
+          if (!(await solve(page)).converged) throw new Error(`${base} is not solved`);
           await page.evaluate(() => { location.hash = "#/analysis"; });
           await tools(page).first().waitFor();
-          names ??= (await tools(page).allInnerTexts()).map((n) => n.trim());
-          queue ??= [...names];
-          for (let name; (name = queue.shift()); ) {
-            const key = keyOf(name);
-            at.name = `tool ${key}, on ${base}`;
-            try {
+          return guest;
+        };
+        let guest = await prepare();
+        names ??= (await tools(guest.page).allInnerTexts()).map((n) => n.trim()).filter((n) => keyOf(n).includes(options.match)).filter((_, k) => k % shares === share - 1);
+        queue ??= [...names];
+        for (let name; (name = queue.shift()); ) {
+          const { page, at, add } = guest;
+          const key = keyOf(name);
+          at.name = `tool ${key}, on ${base}`;
+          try {
+            await limit(key === "validation" ? 600_000 : 120_000, async () => {
               await tools(page).filter({ hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }).click();
               await page.getByRole("heading", { level: 1, name, exact: true }).waitFor();
               out[key] = { base, ...(await tryTool(page, key, add)) };
               await wrongText(page, add, "answer");
-            } catch (error) {
-              out[key] = { base, state: "stopped" };
-              add(String(error.message ?? error));
-              const old = await page.evaluate(() => window.trial.open);
-              if (old) { // a calculation that does not end would hold up the tools after it
-                await page.reload();
-                await engineReady(page);
-                await solve(page);
-                await page.evaluate(() => { location.hash = "#/analysis"; });
-              }
-            }
+            });
+          } catch (error) {
+            out[key] = { base, state: "stopped" };
+            add(String(error.message ?? error));
+            await limit(5000, guest.close).catch(() => {}); // the calculation may still hold the page
+            guest = await prepare();
           }
-        } catch (error) {
-          add(String(error.message ?? error));
-        } finally {
-          await guest.close();
+          console.error(`  ${site.name}, ${key} on ${base}: ${out[key].state} ${out[key].seconds?.toFixed(1) ?? ""}`);
         }
+        await guest.close();
       }));
     }
     return out;

@@ -87,7 +87,7 @@ def _solve(doc: dict, request: dict) -> dict:
     fs = _subset(load(draft), ids)
     package = fs.thermo.package if activity == "document" else "IDEAL"
     if package in EOS_PACKAGES or package == "IAPWS97":
-        raise DiagramError("unsupported_thermo", package=package, engine="solid_liquid")
+        raise DiagramError("ternary_method", package=package)
     if package != "IDEAL" and fs.thermo.henry_components:
         raise DiagramError("invalid_option", option="henry_components")
 

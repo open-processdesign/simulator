@@ -247,6 +247,7 @@
     "no_utility": "No utility in the list is hot or cold enough for {{load}}, so it is missing from cost and CO₂.",
     "utility_temperature_cross": "The chosen utility “{{utility}}” does not keep the minimum temperature difference for {{load}}.",
     "ternary_components": "Choose three different components for a ternary diagram.",
+    "above_melting": "The lowest temperature must be below the melting point, {{celsius}} °C ({{kelvin}} K).",
     "ternary_method": "The property method {{package}} cannot be used for this diagram. Use an activity-coefficient method such as NRTL or UNIFAC.",
     "ternary_henry": "Dissolved gases (Henry's law) cannot be part of this diagram: {{components}}.",
     "ternary_no_split": "No pair of these components forms two liquids at this temperature, so there is no diagram to draw.",

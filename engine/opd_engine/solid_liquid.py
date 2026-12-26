@@ -157,6 +157,8 @@ def _solve(doc: dict, request: dict) -> dict:
     high = _value(request, "t_max", 0) if kind == "solubility" or (
         kind == "saturation" and "t_max" in request) else upper
     if high < low or (high == low and kind != "saturation"):
+        if high == upper:  # There is no solid above the lower melting point.
+            raise DiagramError("above_melting", kelvin=round(upper, 1), celsius=round(upper - 273.15, 1))
         raise DiagramError("out_of_range", spec="t_min", min=0, max=high)
 
     if kind == "saturation":

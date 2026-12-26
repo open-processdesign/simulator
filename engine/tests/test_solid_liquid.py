@@ -127,3 +127,10 @@ def test_equation_of_state_is_refused_with_the_method_to_use():
     result = solid_liquid({**DOC, "thermo": {"package": "PR"}}, {**BASE, "type": "eutectic", "t_min": 200, "t_max": 400})
     assert result["issues"][0]["code"] == "ternary_method"
     assert result["issues"][0]["params"]["package"] == "PR"
+
+
+def test_a_lowest_temperature_above_the_melting_point_names_that_point():
+    result = solid_liquid(DOC, {**BASE, "type": "eutectic", "t_min": 5000})
+    issue = result["issues"][0]
+    assert issue["code"] == "above_melting"
+    assert issue["params"]["kelvin"] == pytest.approx(issue["params"]["celsius"] + 273.15, abs=0.11)

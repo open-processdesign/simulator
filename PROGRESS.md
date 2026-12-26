@@ -2594,3 +2594,8 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - done: two messages of the Analysis tools, found by the trial of the site: they start with a capital letter where there is no unit to name, and the solid–liquid tool says which methods it takes. The first step of the engine ("load Python runtime") has words in both languages too.
 - results that change: none.
 - next / blockers: none.
+
+## 2026-12-26 · T1335 · Claude (Duet)
+- done: the solid–liquid tool answered "solid_liquid: t min is outside the allowed range" when its lowest temperature lay above the melting point, which its default of 200 K does for toluene, ethanol and acetone. It now names the melting point to stay below, and a tool that names itself in a message does so with its title.
+- results that change: none.
+- next / blockers: none.

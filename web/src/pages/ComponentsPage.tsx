@@ -1,8 +1,8 @@
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pencil, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { COMPONENT_SOURCE, componentByCas, searchComponents } from "@/components-db/search";
+import { COMPONENT_SOURCE, componentByCas, searchComponents, type TurkishNames } from "@/components-db/search";
 import { formatNumber } from "@/lib/format";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { OwnComponentForm } from "./OwnComponentForm";
@@ -13,13 +13,22 @@ export function ComponentsPage() {
   const { t, i18n } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
   const [query, setQuery] = useState("");
-  const results = useMemo(() => searchComponents(query, 12), [query]);
+  // Fetched with this page, not with the start of the app. Until then, or if it fails, the English names work.
+  const [turkish, setTurkish] = useState<TurkishNames>({});
+  useEffect(() => {
+    let open = true;
+    import("@/data/turkish_names.json").then((m) => { if (open) setTurkish(m.default.names); }, () => {});
+    return () => { open = false; };
+  }, []);
+  const results = useMemo(() => searchComponents(query, 12, turkish), [query, turkish]);
   const selectedCas = new Set(doc.components.map((c) => c.cas));
   /** The form for an own component: null closed, "" a new one, otherwise the id being edited. */
   const [form, setForm] = useState<string | null>(null);
   const inputId = useId();
   const lang = i18n.resolvedLanguage;
   const units = useUnits();
+  /** The Turkish name in the Turkish interface. Names and ids in the flowsheet stay English. */
+  const turkishName = (cas?: string) => (lang === "tr" && cas ? turkish[cas]?.[0] : undefined);
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8">
@@ -46,9 +55,10 @@ export function ComponentsPage() {
             {results.length === 0 && <li className="px-3 py-2 text-sm text-muted">{t("components.no_results", { query })}</li>}
             {results.map((c) => {
               const added = selectedCas.has(c.cas);
+              const own = turkishName(c.cas);
               return (
                 <li key={c.cas} className="flex items-center gap-3 px-3 py-1.5 text-sm">
-                  <span className="flex-1">{c.name}</span>
+                  <span className="min-w-0 flex-1">{own ? <>{own} <span lang="en" className="text-muted">{c.name}</span></> : c.name}</span>
                   <span className="num w-24 text-muted">{c.formula}</span>
                   <span className="num w-24 text-muted">{c.cas}</span>
                   {added ? (
@@ -58,7 +68,7 @@ export function ComponentsPage() {
                       variant="secondary"
                       size="sm"
                       className="w-20"
-                      aria-label={t("components.add", { name: c.name })}
+                      aria-label={t("components.add", { name: own ?? c.name })}
                       onClick={() => dispatch({ type: "add_component", name: c.name, cas: c.cas, formula: c.formula })}
                     >
                       <Plus aria-hidden />
@@ -97,9 +107,10 @@ export function ComponentsPage() {
                 const data = c.cas ? componentByCas(c.cas) : undefined;
                 const mw = (c.petroleum?.molar_mass_kg_mol ?? c.user?.molar_mass_kg_mol ?? NaN) * 1000 || data?.mw;
                 const tb = c.petroleum?.mean_boiling_point_K ?? c.user?.boiling_point_K ?? data?.tb;
+                const own = c.name === data?.name ? turkishName(c.cas) : undefined; // not over a name the user chose
                 return (
                   <tr key={c.id} className="border-t border-border">
-                    <td className="px-3 py-1.5">{c.name}</td>
+                    <td className="px-3 py-1.5">{own ? <>{own} <span lang="en" className="text-muted">{c.name}</span></> : c.name}</td>
                     <td className="num px-3 py-1.5">{c.formula ?? data?.formula ?? "–"}</td>
                     <td className="num px-3 py-1.5">{c.cas ?? t(c.user ? "components.user_defined" : "components.assay_cut")}</td>
                     <td className="num px-3 py-1.5 text-right">{mw !== undefined ? formatNumber(mw, lang, 2) : "–"}</td>

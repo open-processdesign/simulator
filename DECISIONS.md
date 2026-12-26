@@ -1490,6 +1490,16 @@ Not changed, because it is a choice of the maintainer: the component search know
 
 A tool of the Analysis page is tried with its own starting values. Where these are empty because the app has no sensible value (prices, measurements, limits), the script notes the reason and enters nothing.
 
+## D705 — Turkish component names beside the English index (maintainer's request; written by Claude, Duet; T1308)
+
+The maintainer asked for Turkish names in the component search. They are a table of their own, `web/src/data/turkish_names.json`, by CAS number, and not part of `components.json`, which a script builds from `chemicals`. The Components page fetches the table when it opens, so the start of the site does not grow; until it is there, or if it cannot be fetched, the English search works as before.
+
+Only the lists of the Components page show the Turkish name, with the English one beside it. A component is added with the English name as before, because its id is made from the name and streams, reactions and parameters refer to that id; a file made in Turkish is the same as one made in English.
+
+The search levels I, İ, ı and i, the other accents, capitals, spaces, hyphens and the spellings *hekzan* and *heksan*. A name that was typed in full comes first. A test checks that every English name still finds the same component first.
+
+Every name has a source that gives it for that CAS number (`docs/TURKISH_NAMES.md`): Turkish regulations, the safety cards of ILO and WHO, a ministry's catalogue, and for everyday names two product lists. Names without one are listed there and left out.
+
 ## D706 — The settings window opens on the inputs while one is missing (maintainer's decision; written by Claude, Duet; T1309)
 
 The settings window opened on what is special to the equipment (T169), so a new drum showed vessel sizing while its pressure was still empty. The maintainer decided: while a required input is missing it opens on *Inputs* with the cursor in the first empty one, and otherwise as before.

@@ -4,7 +4,7 @@ Open Process Design runs in your browser: https://open-processdesign.github.io/s
 Results are for education and preliminary design. Verify them before use.
 
 ## 1. Components
-Search by name, formula or CAS number and add the components of your process. The table shows molar mass and normal boiling point.
+Search by name, formula or CAS number and add the components of your process. 150 common components are also found by their Turkish names (*su*, *etanol*, *sirke asidi*), in both languages. The table shows molar mass and normal boiling point.
 
 **Not in the database?** *Add your own component* takes the constants you know, or builds the molecule from Joback groups, and shows every value the engine will use with its source.
 

@@ -204,15 +204,19 @@ def _trial(P: float, zs: list[float], fugacities: list[float], w: list[float], l
     for _ in range(passes):
         logs = ln_phi(w)
         error = 0.0
+        try:
+            phis = [exp(v) for v in logs]
+        except OverflowError:
+            phis = [trunc_exp(v) for v in logs]
         for i in range(N):
-            f = P * w[i] * trunc_exp(logs[i])
+            f = P * w[i] * phis[i]
             if f != 0.0:
                 c = fugacities[i] / f * inverse
                 Ks[i] *= c
                 error += (c - 1.0) * (c - 1.0)
         if error < tolerance:
             return total, Ks, w, logs, not isinf(error)
-        w = [Ks[i] * zs[i] for i in range(N)]
+        w = [K * z for K, z in zip(Ks, zs)]
         total = 0.0
         for x in w:
             total += x
@@ -220,9 +224,8 @@ def _trial(P: float, zs: list[float], fugacities: list[float], w: list[float], l
             return total, Ks, w, logs, not isinf(error)
         inverse = 1.0 / total
         w = [x * inverse for x in w]
-        for x in w:
-            if isnan(x):
-                return None
+        if not 1e-300 < total < 1e300 and any(isnan(x) for x in w):
+            return None
     return None
 
 

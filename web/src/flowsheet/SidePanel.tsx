@@ -17,7 +17,8 @@ import { UnitSymbol, symbolKey } from "./icons";
 import { Connections } from "./Connections";
 import { openFeedImport } from "@/feeds/FeedImport";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { specUnit, unitDef, type SpecGroup } from "./catalog";
+import { specUnit, type SpecGroup } from "./catalog";
+import { specGroups } from "./missingInputs";
 import { issuesForUnit } from "./useIssues";
 import { SymbolPicker } from "./SymbolPicker";
 import { UnitHints } from "./UnitHints";
@@ -172,13 +173,7 @@ function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null 
 export function UnitInputs({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
-  const def = unitDef(unit.type);
-  // Rates per kg of catalyst size the reactor by its catalyst mass; the volume is then optional.
-  const laws = unit.type === "cstr" || unit.type === "pfr" ? (unit.options?.reactions as RateLaw[] | undefined) ?? [] : [];
-  const byCatalyst = laws.length > 0 && laws.every((law) => law.per === "catalyst_mass");
   const assigned = !!doc.assignment;
-  const columnMetric = unit.type === "distillation_column" ? unit.options?.column_target_metric : undefined;
-  const adjusted = columnMetric === "purity" ? "reflux_ratio" : columnMetric === "recovery" ? "distillate_rate" : undefined;
 
   return (
     <>
@@ -198,13 +193,13 @@ export function UnitInputs({ unit }: { unit: Unit }) {
       <UnitHints type={unit.type} />
       {assigned && <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">{t("assignment.panel_note")}</p>}
 
-      {def?.groups.filter((g) => g.key !== adjusted).map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}-${byCatalyst}`} unit={unit} group={g.key === "volume" && byCatalyst ? { ...g, optional: true } : g}
+      {specGroups(unit).map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}-${!!g.optional}`} unit={unit} group={g}
         locked={assigned && !g.options.some((o) => isOpen(doc, "unit", unit.id, o))} />)}
       {unit.type === "distillation_column" && ["in2", "in3"]
         .filter((port) => doc.streams.some((stream) => stream.to.unit === unit.id && stream.to.port === port))
         .map((port) => {
           const name = `feed_stage_${port}`;
-          return <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)} name="feed_stage"
+          return <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)} name="feed_stage" field={name}
             value={unit.specs?.[name]?.value} disabled={assigned && !isOpen(doc, "unit", unit.id, name)}
             onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
               quantity: value === null ? null : { value, unit: "1" } })} />;
@@ -217,7 +212,7 @@ export function UnitInputs({ unit }: { unit: Unit }) {
             {(["stage", "rate"] as const).map((field) => {
               const name = `${port}_${field}`;
               return <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)}
-                name={field === "stage" ? "feed_stage" : "molar_flow"}
+                name={field === "stage" ? "feed_stage" : "molar_flow"} field={name}
                 value={unit.specs?.[name]?.value} disabled={assigned && !isOpen(doc, "unit", unit.id, name)}
                 onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
                   quantity: value === null ? null : { value, unit: field === "stage" ? "1" : "mol/s" } })} />;
@@ -266,7 +261,7 @@ export function UnitSpecific({ unit }: { unit: Unit }) {
           </select>
         </label>
         {unit.options?.reboiler_type === "thermosiphon" && (
-          <QuantityField label={t("flowsheet.specs.reboiler_vapor_fraction")} name="vapor_fraction"
+          <QuantityField label={t("flowsheet.specs.reboiler_vapor_fraction")} name="vapor_fraction" field="reboiler_vapor_fraction"
             value={unit.specs?.reboiler_vapor_fraction?.value}
             onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name: "reboiler_vapor_fraction",
               quantity: value === null ? null : { value, unit: "1" } })} />
@@ -421,7 +416,7 @@ function SpecGroupEditor({ unit, group, locked }: { unit: Unit; group: SpecGroup
           )}
           {group.options.map((o) => (
             <label key={o} className="flex items-center gap-1 text-sm">
-              <input type="radio" checked={active === o} className="accent-[var(--opd-accent)]"
+              <input type="radio" data-choice={o} checked={active === o} className="accent-[var(--opd-accent)]"
                 onChange={() => {
                   setChoice(o);
                   if (given && given !== o) dispatch({ type: "set_spec", id: unit.id, name: given, quantity: null });
@@ -462,6 +457,7 @@ function SplitterEditor({ unit }: { unit: Unit }) {
           key={port}
           label={t("flowsheet.split_to", { port: t(`flowsheet.ports.${port}`) })}
           name="fraction"
+          field={`split_${port}`}
           value={unit.specs?.[`split_${port}`]?.value}
           disabled={!isOpen(doc, "unit", unit.id, `split_${port}`)}
           onCommit={(v) => dispatch({ type: "set_spec", id: unit.id, name: `split_${port}`, quantity: v === null ? null : { value: v, unit: "1" } })}
@@ -521,7 +517,7 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
         onCommit={(v) => setField(thermal, v, [thermal === "temperature" ? "vapor_fraction" : "temperature"])} />
       <QuantityField label={t("flowsheet.specs.pressure")} name="pressure" value={st.pressure?.value} disabled={!open("pressure")} onCommit={(v) => setField("pressure", v)} />
       {mass ? (
-        <QuantityField label={t("properties.mass_flow")} name="mass_flow" value={st.molar_flow && mean ? st.molar_flow.value * mean : undefined}
+        <QuantityField label={t("properties.mass_flow")} name="mass_flow" field="molar_flow" value={st.molar_flow && mean ? st.molar_flow.value * mean : undefined}
           disabled={!open("molar_flow") || !mean} onCommit={(v) => setField("molar_flow", v === null ? null : v / mean!)} />
       ) : (
         <QuantityField label={t("flowsheet.specs.molar_flow")} name="molar_flow" value={st.molar_flow?.value} disabled={!open("molar_flow")} onCommit={(v) => setField("molar_flow", v)} />

@@ -22,11 +22,17 @@ export function goToNextInput(next: NextInput, setSelection: (s: Selection) => v
   }
 }
 
+/** The first empty one of these inputs on the page, or the choice that brings it, where the form shows none yet. */
+export function emptyInput(places: Element[], fields: string[]): HTMLInputElement | undefined {
+  const all = (selector: string) => places.flatMap((place) => [...place.querySelectorAll<HTMLInputElement>(selector)]);
+  return all("input[data-field]:enabled").find((input) => fields.includes(input.dataset.field!) && input.value.trim() === "")
+    ?? all("input[data-choice]:enabled").find((input) => fields.includes(input.dataset.choice!));
+}
+
 /** Puts the cursor into the first empty one of these inputs, in the settings window or the side panel; else shows what is missing. */
 function focusInput(fields: string[]) {
   const places = [...document.querySelectorAll<HTMLElement>(".settings-window, [data-inspector]")];
-  const inputs = places.flatMap((place) => [...place.querySelectorAll<HTMLInputElement>("input[data-field]:enabled")]);
-  const found = inputs.find((input) => fields.includes(input.dataset.field!) && input.value.trim() === "");
+  const found = emptyInput(places, fields);
   const shown = found ?? places.flatMap((place) => [...place.querySelectorAll<HTMLElement>("[data-issues]")])[0] ?? places[0];
   shown?.scrollIntoView?.({ block: "center" });
   (found ?? places[0])?.focus({ preventScroll: true });

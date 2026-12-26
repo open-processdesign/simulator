@@ -2614,3 +2614,9 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - **Not tried:** the 19 tools that need the user's own values, a real phone, browsers other than Chromium.
 - **For the maintainer:** component names in Turkish in the search (a new feature); whether the settings window should open on the inputs while some are missing.
 - next / blockers: none.
+
+## 2026-12-26 · T1309 · Claude (Duet)
+- done: the settings window of a unit opens on *Inputs* with the cursor in the first empty required input, and as before when nothing is missing (D706). *Next input* now also finds the shares of a splitter, the stages of a second feed and a side draw, and the mass flow of a feed.
+- checked: all 64 kinds of unit, new and connected, with the messages of the real engine; the cursor goes to the first empty field wherever the engine names a single value.
+- results that change: none.
+- next / blockers: none.

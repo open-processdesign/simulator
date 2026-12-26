@@ -1489,3 +1489,11 @@ Not changed, because it is a choice of the maintainer: the component search know
 `web/scripts/try-site.mjs` uses the published site as a visitor does and reads the engine's answers with every digit from the messages between page and worker. It is not part of the checks of a pull request: it takes about ten minutes of machine time, depends on the network, and tries what is live, not what a branch changes. `e2e/` stays the check of a change. The workflow is started by hand and accepts a commit to compare with; it builds that commit itself, so no stored numbers have to be kept up to date. A number that moved is listed but does not fail the run, because a correction moves numbers on purpose; an error on the screen or in the console does.
 
 A tool of the Analysis page is tried with its own starting values. Where these are empty because the app has no sensible value (prices, measurements, limits), the script notes the reason and enters nothing.
+
+## D706 — The settings window opens on the inputs while one is missing (maintainer's decision; written by Claude, Duet; T1309)
+
+The settings window opened on what is special to the equipment (T169), so a new drum showed vessel sizing while its pressure was still empty. The maintainer decided: while a required input is missing it opens on *Inputs* with the cursor in the first empty one, and otherwise as before.
+
+What is missing is what the engine says. In the seconds before it is ready, the form answers with its own required groups. The tab is chosen once, when the window opens, so entering the last value does not turn the page. An input that stands on *Special settings* only (vessel sizing that was switched on, the bed of a packed bed reactor) keeps the window there, with the cursor in it. An outlet that is not connected is not an input and changes nothing.
+
+The cursor opens the keyboard on phones and tablets, so on a small or touch screen the field is only scrolled into view.

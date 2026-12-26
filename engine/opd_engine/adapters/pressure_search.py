@@ -9,13 +9,13 @@ from __future__ import annotations
 import math
 from typing import Any, Callable
 
-from scipy.optimize import brentq
-
 _STEP = math.log(3.0)
 
 
 def at_temperature(flash: Callable[..., Any], zs: list[float], T: float, VF: float) -> Any:
     """`flash(zs, P=…, VF=…)` whose temperature is T; ValueError if no pressure up to 50 MPa gives it."""
+    from scipy.optimize import brentq
+
     low, high = math.log(1.0), math.log(50e6)
 
     def error(p: float) -> float:
@@ -59,6 +59,7 @@ def saturation(flasher: Any, zs: list[float], T: float, VF: float) -> Any:
     At each pressure the composition of the second phase follows by successive substitution, y_i ∝ x_i φ_i^L/φ_i^V. Its sum before
     normalising, S, is 1 at the saturation pressure: Σ K x falls and Σ y/K rises with P. From low pressure upwards the first crossing is taken.
     Where both phases become the same before that, the mixture is above its critical point: ValueError."""
+    from scipy.optimize import brentq
     from thermo import EquilibriumState
 
     given, other = (flasher.liquid, flasher.gas) if VF == 0 else (flasher.gas, flasher.liquid)

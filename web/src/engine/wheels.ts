@@ -3,7 +3,7 @@ import { openZip } from "@/lib/zip";
 
 /**
  * Downloads and unpacks Python packages outside Python (T1304). A wheel is a zip file. Pyodide's own loader unpacks it
- * with Python and then compiles every extension module in it, about 150, of which the engine uses about half. Here the
+ * with Python and then compiles every extension module in it, 165 in all, of which the start of the engine uses 115. Here the
  * browser unpacks, beside the start of Python, and an extension module is compiled when it is first imported.
  */
 export interface WheelFile { path: string; data: Uint8Array }

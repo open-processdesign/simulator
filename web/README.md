@@ -32,6 +32,7 @@ flash-drum example once during boot so the first real run is fast.
 - Self-hosting / offline: build with `VITE_PYODIDE_URL=/pyodide/` (absolute URL or root-relative path to an unpacked
   Pyodide release) and `VITE_WHEELS=/wheels/thermo-….whl,…` (comma-separated wheel URLs).
 - Load measurement in a browser: `npm run load-time` (`docs/LOAD_TIME.md`); under Node: `PYODIDE_DIST=<unpacked release> WHEEL_DIR=<wheels> npm run spike:engine`.
+- Solution times in Pyodide under Node 22.18 or later: `node scripts/measure-solve.mjs [names] [--save f.json] [--compare f.json]`; natively: `python engine/scripts/measure_solve.py`.
 
 ## End-to-end tests in a browser (T1017)
 

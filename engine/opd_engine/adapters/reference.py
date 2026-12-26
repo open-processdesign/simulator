@@ -78,10 +78,8 @@ from thermo import (
     UNIFAC,
     UNIQUAC,
     CEOSGas,
-    CEOSLiquid,
     ChemicalConstantsPackage,
     FlashPureVLS,
-    FlashVL,
     FlashVLN,
     GibbsExcessLiquid,
     IdealGas,
@@ -109,6 +107,7 @@ from . import trace as _tr
 from .association_eos import BubbleDewFlash, HelmholtzPhase
 from .checked_flash import CheckedFlash
 from .phase_split import SplitFlash, closes
+from .quick_phases import QuickFlash, QuickGas, QuickLiquid
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .gibbs import equilibrium_flows
 from .group_models import groups
@@ -355,8 +354,8 @@ class _Thermo:
                 kwargs["kappa1s"] = prsv_mix.kappa1s(self.constants, self.props)
             elif self.package == "TCPR":
                 kwargs.update(translated_pr.options(self.constants, self.props))
-            gas = CEOSGas(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
-            liquid = CEOSLiquid(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
+            gas = QuickGas(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
+            liquid = QuickLiquid(eos, kwargs, HeatCapacityGases=self.props.HeatCapacityGases)
 
         if self.package in ("NRTL", "WILSON", "UNIQUAC", *classic_activity.BINARY):
             self._report_estimates(fs)
@@ -370,7 +369,7 @@ class _Thermo:
             self.flasher = FlashPureVLS(self.constants, self.props, gas=gas,
                                         liquids=[liquid], solids=[])
         else:
-            flasher = CheckedFlash if activity else BubbleDewFlash if self._searched else FlashVL
+            flasher = CheckedFlash if activity else BubbleDewFlash if self._searched else QuickFlash
             self.flasher = flasher(self.constants, self.props, liquid=liquid, gas=gas)
             # GERG-2008 is fitted to gases: at high pressure its dense side can have a second root without meaning.
             if self.package not in ("IDEAL", "KVALUE", "GRAYSON", "GERG2008"):

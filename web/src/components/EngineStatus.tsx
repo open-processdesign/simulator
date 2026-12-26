@@ -9,7 +9,7 @@ export function EngineStatus() {
   const text =
     status.state === "ready" ? t("engine.ready")
     : status.state === "failed" ? t("engine.failed")
-    : status.step ? t("engine.loading_step", { step: status.step })
+    : status.step ? t("engine.loading_step", { step: t(`engine.steps.${status.step.replace(/[^a-z]+/g, "_")}`, { defaultValue: status.step }) })
     : t("engine.loading");
   const title = status.state === "failed" ? t("engine.failed_detail", { error: status.error })
     : status.state === "ready" ? status.version : text;

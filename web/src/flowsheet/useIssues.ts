@@ -35,7 +35,8 @@ export function useIssues(doc: Flowsheet, delayMs = 250): EngineIssue[] | null {
 
 export type UnitStatus = "ok" | "missing" | "error" | "unknown";
 
-const MISSING = new Set(["missing_spec", "unconnected_port", "too_few_outlets", "split_needs_one_open_outlet"]);
+/** Codes of issues that say an input is not there yet. */
+export const MISSING: ReadonlySet<string> = new Set(["missing_spec", "unconnected_port", "too_few_outlets", "split_needs_one_open_outlet"]);
 
 /** Issues that belong to a unit: its own, plus those on a feed's outgoing stream. */
 export function issuesForUnit(unitId: string, doc: Flowsheet, issues: EngineIssue[]): EngineIssue[] {

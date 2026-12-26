@@ -12,9 +12,11 @@ import { useUnits } from "@/units/UnitSetProvider";
  * and is shown and typed in the user's unit set. Accepts a decimal comma; commits on blur or
  * Enter; empty clears the value.
  */
-export function QuantityField({ label, name, value, onCommit, suffix, compact = false, disabled = false }: {
+export function QuantityField({ label, name, field = name, value, onCommit, suffix, compact = false, disabled = false }: {
   label: string;
   name: string;
+  /** What the engine calls this input when it is missing, where that is not `name`. */
+  field?: string;
   value: number | undefined;
   onCommit: (value: number | null) => void;
   /** Unit to show instead of the one of `name`, where it depends on other inputs. */
@@ -53,6 +55,7 @@ export function QuantityField({ label, name, value, onCommit, suffix, compact = 
       >
         <input
           id={id}
+          data-field={field}
           inputMode={NUMBER_KEYPAD}
           disabled={disabled}
           aria-invalid={invalid}

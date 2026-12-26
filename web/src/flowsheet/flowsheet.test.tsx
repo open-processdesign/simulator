@@ -7,7 +7,7 @@ import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { FlowsheetPage } from "./FlowsheetPage";
-import { SidePanel } from "./SidePanel";
+import { issueText, SidePanel } from "./SidePanel";
 
 const flashDrum = (): Flowsheet => ({
   ...emptyFlowsheet("t"),
@@ -188,6 +188,17 @@ describe("side panel", () => {
     expect(currentDoc().units[1].specs?.duty).toEqual({ value: 0, unit: "W" });
   });
 
+  it("keeps the chosen way to specify a unit until a value is entered", async () => {
+    const user = userEvent.setup();
+    const panel = <SidePanel selection={{ kind: "unit", id: "F-1" }} issues={null} onDeleted={() => {}} />;
+    const first = renderWithApp(panel, flashDrum());
+    await user.click(screen.getByRole("radio", { name: "Duty" }));
+    first.unmount();
+    renderWithApp(panel, flashDrum());
+    expect(screen.getByRole("radio", { name: "Duty" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "Temperature" }));
+  });
+
   it("edits feed conditions and normalizes the composition", async () => {
     const user = userEvent.setup();
     renderWithApp(<><SidePanel selection={{ kind: "unit", id: "FEED-1" }} issues={null} onDeleted={() => {}} /><DocProbe /></>, flashDrum());
@@ -218,6 +229,12 @@ describe("side panel", () => {
       () => fakeEngine(() => issues));
     expect(screen.getByText("S1: Temperature / Vapour fraction is missing.")).toBeInTheDocument();
     expect(screen.queryByText(/port "vapor"/)).toBeNull();
+  });
+
+  it("names a missing input in words", () => {
+    const text = (spec: string) => issueText(i18n.t, { severity: "error", code: "missing_spec", message_key: "issues.missing_spec", target: { kind: "stream", id: "S1" }, params: { target: "S1", spec } });
+    expect(text("mole_fractions")).toBe("S1: Composition is missing.");
+    expect(text("motor_output_required")).not.toContain("_");
   });
 
   it("asks to connect splitter outlets before fractions", () => {

@@ -18,7 +18,7 @@ Model, one tube in one pipe, single phase, no fins, no loss to the surroundings:
 
 - Tube and annulus use the correlations of a round tube with the hydraulic diameter (annulus: D − d),
   as in F. P. Incropera et al., Fundamentals of Heat and Mass Transfer, sections 8.5–8.7. Turbulent:
-  Gnielinski (1976) with Petukhov's friction factor, from `ht`. Laminar tube: Hausen's thermal entry
+  Gnielinski (1976) with Petukhov's friction factor. Laminar tube: Hausen's thermal entry
   at constant wall temperature, from `ht`. Between Re 2300 and 4000 the coefficient and the friction
   factor are interpolated between the laminar and the turbulent value.
 - Laminar annulus: fully developed flow with an isothermal inner wall and an insulated outer wall. Nu
@@ -38,6 +38,7 @@ from functools import lru_cache
 from typing import Any, Callable
 
 from ..adapters.hx_geometry import Fluid
+from ..flow_correlations import gnielinski, petukhov_friction
 from .core import Problem, answer, choice, known, number, optional, q, warning
 
 _LAMINAR, _TURBULENT = 2300.0, 4000.0
@@ -96,9 +97,7 @@ def _between(re: float, laminar: float, turbulent: Callable[[float], float]) -> 
 
 
 def _nusselt(re: float, pr: float, laminar: float) -> float:
-    from ht import turbulent_Gnielinski
-
-    return _between(re, laminar, lambda x: float(turbulent_Gnielinski(Re=x, Pr=pr, fd=(0.79 * math.log(x) - 1.64) ** -2)))
+    return _between(re, laminar, lambda x: gnielinski(x, pr, petukhov_friction(x)))
 
 
 def _friction(re: float, laminar: float, relative_roughness: float) -> float:

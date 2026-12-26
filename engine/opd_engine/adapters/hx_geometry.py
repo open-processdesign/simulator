@@ -23,6 +23,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from ..flow_correlations import gnielinski, petukhov_friction
+
 LAYOUTS = ("triangular", "square")
 FIELDS = ("tube_outer_diameter", "tube_inner_diameter", "tube_length", "tube_count", "tube_passes",
           "pitch", "shell_inner_diameter", "baffle_spacing")
@@ -160,8 +162,7 @@ def tube_side(fl: Fluid, g: Geometry, heating: bool) -> dict[str, float]:
     if re >= 1e4:
         nu = 0.023 * re ** 0.8 * pr ** (0.4 if heating else 0.3)
     elif re > 2300:
-        f = (0.790 * math.log(re) - 1.64) ** -2
-        nu = (f / 8) * (re - 1000) * pr / (1 + 12.7 * math.sqrt(f / 8) * (pr ** (2 / 3) - 1))
+        nu = gnielinski(re, pr, petukhov_friction(re))
     else:
         nu = max(1.86 * (re * pr * di / g.tube_length) ** (1 / 3), 3.66)
     h = nu * fl.k / di

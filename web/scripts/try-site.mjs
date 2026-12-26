@@ -49,12 +49,11 @@ const EXAMPLES = readdirSync(fileURLToPath(new URL("../../examples/", import.met
 const example = (id) => EXAMPLES.find((e) => e.id === id);
 
 /** Flowsheets for the tools that need one, in this order; the first that a tool accepts is used. */
-const BASES = ["benzene-toluene-rigorous-column", "hda-benzene-plant-template", "toluene-cooler-shell-and-tube", "ethanol-extractive-distillation", "butanol-water-decanter",
-  "two-stage-co2-membranes", "ethane-cracking-pfr", "cumene-unit-800-validation", "acetone-absorber-stripper", "salt-works-recycle"];
+const BASES = ["benzene-toluene-rigorous-column", "hda-benzene-plant-template", "toluene-cooler-shell-and-tube", "ethanol-extractive-distillation", "two-stage-co2-membranes"];
 /** Tools whose button is not the one of their form: what to press, after choosing something where the tool asks for it. */
 const BUTTONS = { quality: "analysis.quality.run", validation: "analysis.validation.run", hazop: "safety.hazop.prepare", processes: "analysis.processes.solve", profiles: "analysis.profiles.solve" };
-/** Lists and forms that calculate nothing when a button is pressed. */
-const NO_BUTTON = ["data_library", "tags", "material_schedule", "alarms", "sheets", "hazards", "compatibility", "safety_report", "class_check", "revisions"];
+/** Lists, and tools that show their numbers without a button. */
+const NO_BUTTON = ["film", "tray_equations", "data_library", "tags", "material_schedule", "alarms", "sheets", "hazards", "compatibility", "safety_report", "class_check", "revisions"];
 
 /** In the page: what the engine is asked and what it answers, with every digit. */
 function record() {
@@ -281,7 +280,7 @@ const TRY = {
             await limit(5000, guest.close).catch(() => {}); // the calculation may still hold the page
             guest = await prepare();
           }
-          console.error(`  ${site.name}, ${key} on ${base}: ${out[key].state} ${out[key].seconds?.toFixed(1) ?? ""}`);
+          console.error(`  ${site.name}, ${key} on ${base}: ${out[key].state} ${out[key].seconds?.toFixed(1) ?? ""} ${out[key].why ?? out[key].errors ?? ""}`);
         }
         await guest.close();
       }));
@@ -413,7 +412,9 @@ async function tryTool(page, key, add) {
   const refused = answers.filter((a) => a.error || a.result?.ok === false || a.result?.converged === false);
   for (const a of answers) if (a.error) add(`engine: ${a.error.trim().split("\n").at(-1)}`);
   const errors = answers.flatMap((a) => messages(a.result?.issues, "error"));
-  return { state: refused.length === answers.length ? "refused" : "calculated", seconds: (Date.now() - started) / 1000, errors, warnings: answers.flatMap((a) => messages(a.result?.issues, "warning")),
+  // The first messages on the screen, in words.
+  const why = refused.length === answers.length ? (await main.locator("section[aria-live] li").allInnerTexts()).slice(0, 2).join("; ") : undefined;
+  return { state: refused.length === answers.length ? "refused" : "calculated", seconds: (Date.now() - started) / 1000, why, errors, warnings: answers.flatMap((a) => messages(a.result?.issues, "warning")),
     answers: answers.map((a) => ({ name: a.name, error: a.error, result: a.result?.document ? short(a.result) : a.result })) };
 }
 

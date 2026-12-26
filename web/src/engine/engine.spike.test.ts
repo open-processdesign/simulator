@@ -12,7 +12,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadPyodide } from "pyodide";
-import { bootEngine, PYODIDE_PACKAGES } from "./bootstrap";
+import { bootEngine, PYODIDE_PACKAGES, unpackPackages } from "./bootstrap";
 import { PYODIDE_VERSION } from "./versions";
 
 const DIST = process.env.PYODIDE_DIST;
@@ -46,6 +46,11 @@ function packageBytes(dist: string, names: string[]): number {
   return [...seen].reduce((sum, key) => sum + statSync(join(dist, lock.packages[key].file_name)).size, 0);
 }
 
+const read = async (path: string) => new Uint8Array(readFileSync(path));
+const wheelFiles = () => readdirSync(WHEEL_DIR!).filter((f) => f.endsWith(".whl"));
+const packages = () => unpackPackages(`${DIST}/`, Promise.resolve(JSON.parse(readFileSync(join(DIST!, "pyodide-lock.json"), "utf-8"))),
+  wheelFiles().map((f) => join(WHEEL_DIR!, f)), read);
+
 const MB = (bytes: number) => Math.round((bytes / 1e6) * 10) / 10;
 
 describe.skipIf(!DIST || !WHEEL_DIR)("engine in Pyodide (T03 spike)", () => {
@@ -55,13 +60,9 @@ describe.skipIf(!DIST || !WHEEL_DIR)("engine in Pyodide (T03 spike)", () => {
     const pyodide = await loadPyodide({ indexURL: DIST, packageCacheDir: DIST });
     const runtimeMs = Math.round(performance.now() - start);
 
-    const wheelFiles = readdirSync(WHEEL_DIR!).filter((f) => f.endsWith(".whl"));
-    pyodide.FS.mkdirTree("/tmp/wheels");
-    for (const f of wheelFiles) pyodide.FS.writeFile(`/tmp/wheels/${f}`, readFileSync(join(WHEEL_DIR!, f)));
-
     const engine = await bootEngine(pyodide, {
       sources: pythonSources(join(ROOT, "engine", "opd_engine")),
-      wheels: wheelFiles.map((f) => `emfs:/tmp/wheels/${f}`),
+      packages: packages(),
       warmup: process.env.NO_WARMUP ? undefined : example,
     });
 
@@ -85,7 +86,7 @@ describe.skipIf(!DIST || !WHEEL_DIR)("engine in Pyodide (T03 spike)", () => {
 
     const core = ["pyodide.asm.wasm", "python_stdlib.zip", "pyodide.asm.mjs", "pyodide-lock.json"]
       .reduce((s, f) => s + statSync(join(DIST!, f)).size, 0);
-    const wheels = wheelFiles.reduce((s, f) => s + statSync(join(WHEEL_DIR!, f)).size, 0);
+    const wheels = wheelFiles().reduce((s, f) => s + statSync(join(WHEEL_DIR!, f)).size, 0);
     const report = {
       pyodide: PYODIDE_VERSION,
       engine: engine.version,
@@ -106,11 +107,8 @@ describe.skipIf(!DIST || !WHEEL_DIR)("engine in Pyodide (T03 spike)", () => {
     let kept: Uint8Array | null = null;
     const boot = async () => {
       const pyodide = await loadPyodide({ indexURL: DIST, packageCacheDir: DIST });
-      const wheels = readdirSync(WHEEL_DIR!).filter((f) => f.endsWith(".whl"));
-      pyodide.FS.mkdirTree("/tmp/wheels");
-      for (const f of wheels) pyodide.FS.writeFile(`/tmp/wheels/${f}`, readFileSync(join(WHEEL_DIR!, f)));
       const engine = await bootEngine(pyodide, {
-        sources: pythonSources(join(ROOT, "engine", "opd_engine")), wheels: wheels.map((f) => `emfs:/tmp/wheels/${f}`),
+        sources: pythonSources(join(ROOT, "engine", "opd_engine")), packages: packages(),
         bytecode: { load: async () => kept, save: async (data) => { kept = new Uint8Array(data); } },
       });
       const result = engine.simulate(example);

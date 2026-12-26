@@ -1,12 +1,12 @@
 /// <reference lib="webworker" />
 /**
  * Web Worker that runs the OPD engine (Python, via Pyodide) off the main thread.
- * Pyodide and its packages come from the jsDelivr CDN; thermo/chemicals/fluids from PyPI.
+ * Pyodide and its packages come from the jsDelivr CDN; thermo/chemicals/fluids from PyPI. All downloads start at once.
  */
 import { loadPyodide } from "pyodide";
 import { bytecodeStore } from "@/sw/bytecodeStore";
 import { keepEngine } from "@/sw/engineCache";
-import { bootEngine, type Engine } from "./bootstrap";
+import { bootEngine, unpackPackages, type Engine } from "./bootstrap";
 import { engineSource } from "./source";
 import { OPD_ENGINE_SOURCES } from "./sources";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
@@ -24,11 +24,17 @@ const WHEELS = source.wheels.map(absolute);
 const ready: Promise<Engine> = (async () => {
   const start = performance.now();
   post({ type: "progress", step: "load Python runtime" });
-  const pyodide = await loadPyodide({ indexURL: PYODIDE_URL });
+  const lock = fetch(`${PYODIDE_URL}pyodide-lock.json`).then((answer) => {
+    if (!answer.ok) throw new Error(`${answer.url}: ${answer.status}`);
+    return answer.json();
+  });
+  const packages = unpackPackages(PYODIDE_URL, lock, WHEELS);
+  packages.catch(() => {}); // reported by bootEngine, which waits for it
+  const pyodide = await loadPyodide({ indexURL: PYODIDE_URL, lockFileContents: lock, packageBaseUrl: PYODIDE_URL });
   const runtimeMs = Math.round(performance.now() - start);
   const engine = await bootEngine(pyodide, {
     sources: OPD_ENGINE_SOURCES,
-    wheels: WHEELS,
+    packages,
     warmup,
     bytecode: import.meta.env.PROD ? await bytecodeStore(source.cache, OPD_ENGINE_SOURCES).catch(() => undefined) : undefined,
     onProgress: (step) => post({ type: "progress", step }),

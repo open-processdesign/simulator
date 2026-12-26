@@ -36,7 +36,8 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: "jsdom",
     globals: true,
-    setupFiles: ["./src/test/setup.ts"],
+    // The measurement in Node (`npm run spike:engine`) has no page to set up.
+    setupFiles: process.env.PYODIDE_DIST ? [] : ["./src/test/setup.ts"],
     css: false,
     exclude: ["e2e/**", "**/node_modules/**", "**/dist/**", ...(process.env.PYODIDE_DIST ? [] : ["**/*.spike.test.ts"])],
   },

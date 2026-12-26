@@ -6,11 +6,18 @@
  */
 import type { PyodideAPI } from "pyodide";
 import { finishBytecode, restoreBytecode, type BytecodeStore } from "./bytecode";
-import { PYPI_WHEELS } from "./versions";
+import { download, lockedWheels, unzip, writeFiles, type Lock, type WheelFile } from "./wheels";
 import type { BinaryParameter, Component, Quantity, StudyVariable } from "@/opd/types";
 
 /** Packages built into the Pyodide distribution (compiled to WebAssembly). */
-export const PYODIDE_PACKAGES = ["micropip", "numpy", "scipy", "pandas", "pydantic"];
+export const PYODIDE_PACKAGES = ["numpy", "scipy", "pandas", "pydantic"];
+
+/** Downloads and unpacks all packages; needs no Python, so it runs beside the start of Python (T1304). */
+export async function unpackPackages(pyodideUrl: string, lock: Promise<Lock>, wheels: string[], get = download): Promise<WheelFile[]> {
+  const own = lock.then((read) => Promise.all(lockedWheels(read, PYODIDE_PACKAGES).map(({ file, sha256 }) => get(pyodideUrl + file, sha256).then(unzip))));
+  const all = await Promise.all([own, Promise.all(wheels.map((url) => get(url).then(unzip)))]);
+  return all.flat(2);
+}
 
 export interface Timing {
   step: string;
@@ -20,8 +27,8 @@ export interface Timing {
 export interface BootOptions {
   /** `opd_engine` sources: path relative to the package root (e.g. "adapters/reference.py") → text. */
   sources: Record<string, string>;
-  /** What to pass to micropip.install; defaults to PYPI_WHEELS. */
-  wheels?: string[];
+  /** Files of all packages, from `unpackPackages`. */
+  packages: Promise<WheelFile[]>;
   onProgress?: (step: string) => void;
   /** Optional flowsheet solved once during boot, so the user's first run is fast
    * (`thermo` loads property data lazily on first use). */
@@ -455,12 +462,8 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     return value;
   };
 
-  await step("load numpy/scipy/pandas/pydantic", () => pyodide.loadPackage(PYODIDE_PACKAGES));
-  await step("install thermo/chemicals/fluids", async () => {
-    const micropip = pyodide.pyimport("micropip");
-    await micropip.install(options.wheels ?? PYPI_WHEELS, { deps: false });
-    micropip.destroy();
-  });
+  const packages = await step("download and unpack packages", () => options.packages);
+  await step("install packages", () => writeFiles(pyodide, pyodide.runPython("import site; site.getsitepackages()[0]") as string, packages));
   await step("write opd_engine sources", () => {
     for (const [path, text] of Object.entries(options.sources)) {
       const full = `${PACKAGE_ROOT}/${path}`;
@@ -471,7 +474,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
   const store = options.bytecode;
   const restored = store ? await step("load compiled engine", () => restoreBytecode(pyodide, store)) : false;
   const api = await step("import engine", () => {
-    pyodide.runPython(`import sys\nif "/home/pyodide" not in sys.path: sys.path.insert(0, "/home/pyodide")`);
+    pyodide.runPython(`import importlib, sys\nimportlib.invalidate_caches()\nif "/home/pyodide" not in sys.path: sys.path.insert(0, "/home/pyodide")`);
     const runtime = pyodide.pyimport("opd_engine.runtime");
     pyodide.runPython("import opd_engine.adapters.reference");
     return {

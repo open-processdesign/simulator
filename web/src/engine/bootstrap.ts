@@ -6,7 +6,7 @@
  */
 import type { PyodideAPI } from "pyodide";
 import { finishBytecode, restoreBytecode, type BytecodeStore } from "./bytecode";
-import { download, lockedWheels, unzip, writeFiles, type Lock, type WheelFile } from "./wheels";
+import { download, lockedWheels, unzip, withModules, writeFiles, type Lock, type WheelFile } from "./wheels";
 import type { BinaryParameter, Component, Quantity, StudyVariable } from "@/opd/types";
 
 /** Packages built into the Pyodide distribution (compiled to WebAssembly). */
@@ -463,7 +463,8 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
   };
 
   const packages = await step("download and unpack packages", () => options.packages);
-  await step("install packages", () => writeFiles(pyodide, pyodide.runPython("import site; site.getsitepackages()[0]") as string, packages));
+  const site = pyodide.runPython("import site; site.getsitepackages()[0]") as string;
+  await step("install packages", () => writeFiles(pyodide, site, packages));
   await step("write opd_engine sources", () => {
     for (const [path, text] of Object.entries(options.sources)) {
       const full = `${PACKAGE_ROOT}/${path}`;
@@ -473,7 +474,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
   });
   const store = options.bytecode;
   const restored = store ? await step("load compiled engine", () => restoreBytecode(pyodide, store)) : false;
-  const api = await step("import engine", () => {
+  const api = await step("import engine", () => withModules(pyodide, site, packages, () => {
     pyodide.runPython(`import importlib, sys\nimportlib.invalidate_caches()\nif "/home/pyodide" not in sys.path: sys.path.insert(0, "/home/pyodide")`);
     const runtime = pyodide.pyimport("opd_engine.runtime");
     pyodide.runPython("import opd_engine.adapters.reference");
@@ -568,7 +569,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       cash_flow: runtime.cash_flow_json as (request: string) => string,
       assay: runtime.assay_json as (request: string) => string,
     };
-  });
+  }));
   if (options.warmup !== undefined) {
     await step("warm-up solve", () => api.simulate(JSON.stringify(options.warmup)));
   }

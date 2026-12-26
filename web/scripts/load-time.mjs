@@ -58,8 +58,7 @@ async function slowLine(mbps) {
     setTimeout(() => { to.write(chunk); from.resume(); }, free - now);
   }).on("end", () => setTimeout(() => to.end(), Math.max(0, free - performance.now()) + 1)).on("error", () => to.destroy());
   const proxy = createServer((request, response) => {
-    // A new connection each time: a kept one may be closed by the other side just when it is used again.
-    request.pipe(ask(request.url, { method: request.method, headers: request.headers, agent: false }, (answer) => {
+    request.pipe(ask(request.url, { method: request.method, headers: request.headers }, (answer) => {
       response.writeHead(answer.statusCode, answer.headers);
       pass(answer, response);
     }).on("error", () => response.destroy()));

@@ -3,15 +3,10 @@ import { openZip } from "@/lib/zip";
 
 /**
  * Downloads and unpacks Python packages outside Python (T1304). A wheel is a zip file. Pyodide's own loader unpacks it
- * with Python and then compiles the extension modules in it, one after the other, all while the engine waits. Here the
- * browser does both on other threads, while Python starts.
+ * with Python and then compiles every extension module in it, 165 in all, of which the start of the engine uses 115. Here the
+ * browser unpacks, beside the start of Python, and an extension module is compiled when it is first imported.
  */
-export interface WheelFile {
-  path: string;
-  data: Uint8Array;
-  /** The compiled form of an extension module; null if the browser could not compile it. */
-  module?: WebAssembly.Module | null;
-}
+export interface WheelFile { path: string; data: Uint8Array }
 
 /** What is read of `pyodide-lock.json`. */
 export interface Lock { packages: Record<string, { file_name: string; sha256: string; depends: string[] }> }
@@ -46,10 +41,9 @@ export async function download(url: string, sha256?: string): Promise<Uint8Array
 /** Files of a wheel, unpacked. */
 export const unzip = async (archive: Uint8Array): Promise<WheelFile[]> => Promise.all(
   [...openZip(archive)].filter(([path]) => !path.endsWith("/") && !TESTS.test(path)).map(async ([path, unpack]) => {
-    const unpacked = await unpack();
+    const data = await unpack();
     // A file that was stored as it is would keep the whole archive in memory.
-    const data = unpacked.buffer === archive.buffer ? unpacked.slice() : unpacked;
-    return path.endsWith(".so") ? { path, data, module: await WebAssembly.compile(data as BufferSource).catch(() => null) } : { path, data };
+    return { path, data: data.buffer === archive.buffer ? data.slice() : data };
   }));
 
 /** Puts unpacked files into a folder of Python's file system. The data is handed over, not copied. */
@@ -60,21 +54,5 @@ export function writeFiles(pyodide: PyodideAPI, folder: string, files: WheelFile
     const parent = full.slice(0, full.lastIndexOf("/"));
     if (!made.has(parent)) { pyodide.FS.mkdirTree(parent); made.add(parent); }
     pyodide.FS.writeFile(full, data, { canOwn: true });
-  }
-}
-
-/**
- * Has Python take the compiled extension modules while `run` imports. Pyodide reads such a file from its file system and would
- * compile it then; its loader accepts a compiled module in place of the bytes.
- */
-export function withModules<T>(pyodide: PyodideAPI, folder: string, files: WheelFile[], run: () => T): T {
-  const modules = new Map(files.flatMap(({ path, module }) => (module ? [[`${folder}/${path}`, module] as const] : [])));
-  const { FS } = pyodide;
-  const readFile = FS.readFile;
-  FS.readFile = (path: string, options?: object) => modules.get(path) ?? readFile.call(FS, path, options);
-  try {
-    return run();
-  } finally {
-    FS.readFile = readFile;
   }
 }

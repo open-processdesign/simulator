@@ -63,7 +63,7 @@ test("opens the settings of a new unit on its first missing input", async ({ pag
   await page.goto("./");
   const skip = page.getByRole("button", { name: "Skip", exact: true });
   if (await skip.isVisible()) await skip.click();
-  await page.getByRole("complementary", { name: "Units", exact: true }).getByRole("button", { name: "Flash drum", exact: true }).click();
+  await page.getByRole("complementary", { name: "Units", exact: true }).getByRole("button", { name: "Flash", exact: true }).click();
   await page.locator(".react-flow__node").first().dblclick();
   const settings = page.getByRole("dialog", { name: /^Settings of/ });
   await expect(settings.getByRole("tab", { name: "Inputs" })).toHaveAttribute("aria-selected", "true");

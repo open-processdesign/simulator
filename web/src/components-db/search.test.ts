@@ -57,8 +57,13 @@ describe("Turkish component names", () => {
     expect(searchComponents("ksilen", 12, names).map((c) => c.name)).toEqual(expect.arrayContaining(["o-xylene", "m-xylene", "p-xylene"]));
   });
 
-  it("keeps the English search as it was", () => {
-    for (const { name } of COMPONENTS) expect(first(name), name).toBe(searchComponents(name)[0]?.name);
+  // Every component, in four parts.
+  it.each([0, 1, 2, 3])("finds each component by its English name as before, part %i", (part) => {
+    const some = COMPONENTS.filter((_, i) => i % 4 === part).map((c) => c.name);
+    expect(some.map((name) => first(name))).toEqual(some.map((name) => searchComponents(name, 1)[0]?.name));
+  });
+
+  it("keeps the search by CAS number, formula and synonym", () => {
     for (const query of ["7732-18-5", "C7H8", "propylene"]) expect(first(query), query).toBe(searchComponents(query)[0].name);
   });
 

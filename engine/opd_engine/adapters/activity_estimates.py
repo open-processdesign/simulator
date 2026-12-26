@@ -19,7 +19,6 @@ from functools import lru_cache
 from typing import Any, Callable, NamedTuple
 
 import numpy as np
-from scipy.optimize import least_squares
 from thermo.interaction_parameters import IPDB
 
 from . import pcsaft_pairs
@@ -124,6 +123,8 @@ def estimate(model: str, cas_i: str, cas_j: str, size: tuple[tuple[float, float]
     """Parameters of `model` ("NRTL", "Wilson", "UNIQUAC") for a pair, or None.
 
     `size` holds r and q of both components, `volumes` their liquid molar volumes (Wilson)."""
+    from scipy.optimize import least_squares
+
     T = pcsaft_pairs.temperature(cas_i, cas_j)
     if T is None or (model == "UNIQUAC" and size is None):
         return None

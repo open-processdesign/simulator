@@ -49,7 +49,7 @@ const EXAMPLES = readdirSync(fileURLToPath(new URL("../../examples/", import.met
 const example = (id) => EXAMPLES.find((e) => e.id === id);
 
 /** Flowsheets for the tools that need one, in this order; the first that a tool accepts is used. */
-const BASES = ["benzene-toluene-rigorous-column", "hda-benzene-plant-template", "toluene-cooler-shell-and-tube", "ethanol-extractive-distillation", "two-stage-co2-membranes"];
+const BASES = ["benzene-toluene-rigorous-column", "hda-benzene-plant-template", "toluene-cooler-shell-and-tube", "ethanol-extractive-distillation", "two-stage-co2-membranes", "acetone-absorber-stripper"];
 /** Tools whose button is not the one of their form: what to press, after choosing something where the tool asks for it. */
 const BUTTONS = { quality: "analysis.quality.run", validation: "analysis.validation.run", hazop: "safety.hazop.prepare", processes: "analysis.processes.solve", profiles: "analysis.profiles.solve" };
 /** Lists, and tools that show their numbers without a button. */
@@ -412,6 +412,7 @@ async function tryTool(page, key, add) {
   for (const alert of await main.getByRole("alert").allInnerTexts()) add(`message: ${alert}`);
   const refused = answers.filter((a) => a.error || a.result?.ok === false || a.result?.converged === false);
   for (const a of answers) if (a.error) add(`engine: ${a.error.trim().split("\n").at(-1)}`);
+  for (const a of answers) if (a.result?.status === "fail") add(`a published case is outside its limits: ${JSON.stringify(a.result.rows?.filter((r) => r.status === "fail")).slice(0, 300)}`);
   const errors = answers.flatMap((a) => messages(a.result?.issues, "error"));
   // The first messages on the screen, in words.
   const why = refused.length === answers.length ? (await main.locator("section[aria-live] li").allInnerTexts()).slice(0, 2).join("; ") : undefined;

@@ -40,6 +40,7 @@ from typing import Any
 from .adapter import Severity
 from .adapters.kinetics import R_GAS, KineticsError, check_feed, parse_rate_laws, rates
 from .adapters.reference import _check_kinetics
+from .flow_correlations import ergun
 from .diagrams import DiagramError, _issue, _number
 from .models import Unit
 
@@ -138,8 +139,8 @@ def _solve(request: dict[str, Any]) -> dict[str, Any]:
         pellet_k = -law.stoichiometry[reactants[0]] * law.k0 * (catalyst if law.per_mass else 1.0) / (1 - eps)
 
     area = math.pi * diameter**2 / 4
-    viscous = 150 * mu * (1 - eps)**2 / (particle**2 * eps**3)
-    inertial = 1.75 * (1 - eps) / (particle * eps**3)
+    viscous, inertial = ergun(particle, eps)
+    friction = viscous * mu + inertial * mass / area  # Pa s/m²: -dP/dx = friction u
     nc = len(flows)
 
     def rhs(x: float, y: Any) -> list[float]:
@@ -153,7 +154,7 @@ def _solve(request: dict[str, Any]) -> dict[str, Any]:
         P = P0 * p_ratio
         # u_scaled = u * (P/P0) for a gas. rho*u is the constant mass flux.
         u_scaled = (total * R_GAS * T / P0 if gas else liquid_volume_flow) / area
-        dp = -(viscous + inertial * mass / area) * u_scaled / P0 * (2 if gas else 1) if loss else 0.0
+        dp = -friction * u_scaled / P0 * (2 if gas else 1) if loss else 0.0
         Vm = R_GAS * T / P if gas else liquid_volume_flow / total
         eta = factor
         if diffusivity is not None:

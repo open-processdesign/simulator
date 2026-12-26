@@ -12,6 +12,9 @@ jobs:
   measure:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash # with pipefail
     steps:
       - uses: actions/checkout@v5
         with:

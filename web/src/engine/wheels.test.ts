@@ -24,9 +24,9 @@ function zip(files: { path: string; text: string; stored?: boolean; method?: num
 const read = async (archive: Uint8Array) => Object.fromEntries((await unzip(archive)).map((f) => [f.path, new TextDecoder().decode(f.data)]));
 
 describe("packages are unpacked by the browser (T1304)", () => {
-  it("reads packed, stored and empty files, and skips folders and tests", async () => {
+  it("reads packed, stored and empty files, and skips folders, tests and type files", async () => {
     const files = [{ path: "a/b.py", text: "x = 1\n".repeat(500) }, { path: "a/ç.txt", text: "stored", stored: true }, { path: "a/__init__.py", text: "" },
-      { path: "a/", text: "", stored: true }, { path: "a/tests/test_b.py", text: "no" }];
+      { path: "a/", text: "", stored: true }, { path: "a/tests/test_b.py", text: "no" }, { path: "a/b.pyi", text: "no" }];
     expect(await read(zip(files, "a comment"))).toEqual({ "a/b.py": "x = 1\n".repeat(500), "a/ç.txt": "stored", "a/__init__.py": "" });
   });
 

@@ -6,7 +6,7 @@ the browser for the second. Median of 3 runs. The workflow *load time* compares 
 ```bash
 cd web && npm run build && npm run load-time                     # this build
 npm run load-time -- ../old/web/dist dist                        # two builds in turns
-MBPS=50 npm run load-time -- https://open-processdesign.github.io/simulator/   # the live site on a slower line
+MBPS=50 npm run load-time -- https://open-processdesign.github.io/simulator/   # first visit of the live site on a slower line
 ```
 
 ## Before the optimization round

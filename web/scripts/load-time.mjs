@@ -5,7 +5,7 @@
  *   npm run load-time -- ../old/web/dist dist                 # two builds, in turns on the same machine
  *   npm run load-time -- https://open-processdesign.github.io/simulator/
  *   RUNS=5 npm run load-time                                  # default 3
- *   MBPS=50 npm run load-time                                 # with a line of 50 Mbit/s; default: as fast as it is
+ *   MBPS=50 npm run load-time                                 # first visit with a line of 50 Mbit/s; default: both visits, as fast as it is
  *
  * Every run starts a browser with an empty profile: first visit, then the browser is closed and opened again for the
  * second visit, which finds everything in its caches. Prints the median of every number as a table and as JSON.
@@ -58,7 +58,8 @@ async function slowLine(mbps) {
     setTimeout(() => { to.write(chunk); from.resume(); }, free - now);
   }).on("end", () => setTimeout(() => to.end(), Math.max(0, free - performance.now()) + 1)).on("error", () => to.destroy());
   const proxy = createServer((request, response) => {
-    request.pipe(ask(request.url, { method: request.method, headers: request.headers }, (answer) => {
+    // A new connection each time: a kept one may be closed by the other side just when it is used again.
+    request.pipe(ask(request.url, { method: request.method, headers: request.headers, agent: false }, (answer) => {
       response.writeHead(answer.statusCode, answer.headers);
       pass(answer, response);
     }).on("error", () => response.destroy()));
@@ -108,7 +109,7 @@ async function visit(profile, url, wait, proxy) {
     let app = 0, engine = 0;
     for (const request of loaded) {
       const response = await request.response();
-      const python = /\.whl|pyodide|python_stdlib|engine[.-]/.test(request.url());
+      const python = /\.whl|pyodide|python_stdlib|engine[./-]/.test(request.url());
       // What the service worker hands over was already counted when it came from the network. Its own copy of the app's files comes later.
       if (response?.fromServiceWorker() || (request.serviceWorker() && !python)) continue;
       const { responseBodySize } = await request.sizes().catch(() => ({ responseBodySize: 0 }));
@@ -144,20 +145,20 @@ for (let run = 0; run < RUNS; run++) {
   for (const site of sites) {
     const profile = mkdtempSync(join(tmpdir(), "load-time-"));
     try {
-      rows.get(site).first.push(await visit(profile, site.url, true, line));
-      rows.get(site).second.push(await visit(profile, site.url, false, line));
+      rows.get(site).first.push(await visit(profile, site.url, !line, line));
+      if (!line) rows.get(site).second.push(await visit(profile, site.url, false));
     } finally {
       rmSync(profile, { recursive: true, force: true });
     }
     const last = rows.get(site);
-    console.error(`${site.target} run ${run + 1}: ${last.first.at(-1)["engine ready, s"].toFixed(1)} s, then ${last.second.at(-1)["engine ready, s"].toFixed(1)} s`);
+    console.error(`${site.target} run ${run + 1}: ${[...last.first.slice(-1), ...last.second.slice(-1)].map((r) => `${r["engine ready, s"].toFixed(1)} s`).join(", then ")}`);
   }
 }
 sites.forEach((site) => site.close());
 line?.close();
 
 console.log(`${cpus()[0]?.model}, ${cpus().length} threads; median of ${RUNS} runs${MBPS ? `, line of ${MBPS} Mbit/s` : ""}\n`);
-const table = sites.flatMap((site) => ["first", "second"].map((which) => [`${site.target}, ${which} visit`, medians(rows.get(site)[which])]));
+const table = sites.flatMap((site) => (line ? ["first"] : ["first", "second"]).map((which) => [`${site.target}, ${which} visit`, medians(rows.get(site)[which])]));
 const names = [...new Set(table.flatMap(([, values]) => Object.keys(values)))];
 console.log(`| | ${table.map(([name]) => name).join(" | ")} |\n|---|${table.map(() => "---:|").join("")}`);
 for (const name of names) console.log(`| ${name.trim()} | ${table.map(([, values]) => values[name] ?? "–").join(" | ")} |`);

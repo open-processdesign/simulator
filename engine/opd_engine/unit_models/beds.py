@@ -34,6 +34,7 @@ import math
 from typing import Any
 
 from ..calc.core import Problem, warning
+from ..flow_correlations import ergun
 from . import WARNINGS
 
 R = 8.314462618
@@ -153,7 +154,8 @@ def packed_bed_reactor(u, v: dict[str, Any], inlets, outs, th, fs):
     mws = [m / 1000 for m in th.constants.MWs]
     mass_flux = sum(f * m for f, m in zip(start, mws)) / area
     mu = _viscosity(th, feed)
-    viscous, inertial = 150 * mu * (1 - eps) ** 2 / (dp**2 * eps**3), 1.75 * (1 - eps) * mass_flux / (dp * eps**3)
+    viscous, inertial = ergun(dp, eps)
+    friction = viscous * mu + inertial * mass_flux  # Pa s/m²: -dP/dx = friction u
     isothermal, coolant = v["temperature"], v["coolant_temperature"]
     T0 = isothermal or feed.T
     formation = th.constants.Hfgs
@@ -216,7 +218,7 @@ def packed_bed_reactor(u, v: dict[str, Any], inlets, outs, th, fs):
             h = {i: pure_enthalpy(i, T, P) for i in used}
             heat = sum(rk * sum(law.stoichiometry[i] * h[i] for i in used) for law, rk in zip(laws, r))
             dT = (-area * heat - wall) / (F * fluid.Cp())
-        return [*dF, dT, -(viscous + inertial) * speed, *(area * rk for rk in r), wall]
+        return [*dF, dT, -friction * speed, *(area * rk for rk in r), wall]
 
     def empty(x: float, y: Any) -> float:
         return float(y[n + 1]) - 0.02 * feed.P

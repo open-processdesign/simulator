@@ -7,15 +7,16 @@ https://ntrs.nasa.gov/citations/19950013764
 import math
 
 import numpy as np
-from scipy.linalg import null_space
-from scipy.optimize import LinearConstraint, minimize
-from scipy.special import xlogy
 
 from .equilibrium import P_REF, R_GAS, EquilibriumError, standard_gibbs
 
 
 def equilibrium_flows(th, feed_moles, T: float, P: float) -> list[float]:
     """Equilibrium molar flows with preserved atom totals and the supplied species set."""
+    from scipy.linalg import null_space
+    from scipy.optimize import LinearConstraint, minimize
+    from scipy.special import xlogy
+
     counts = th.constants.atomss
     if any(not atoms for atoms in counts):
         raise EquilibriumError("gibbs_missing_formula")

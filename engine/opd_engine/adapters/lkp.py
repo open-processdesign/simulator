@@ -20,7 +20,6 @@ import math
 from typing import Any
 
 import numpy as np
-from scipy.optimize import brentq
 
 from .association_eos import HelmholtzPhase
 
@@ -59,6 +58,8 @@ def _slope(c: tuple[float, ...], y: Any) -> Any:
 @lru_cache(maxsize=4096)
 def _spinodals(t: float, fluid: int) -> tuple[float, float] | None:
     """Reduced densities at which the gas and the liquid end; None above the critical point."""
+    from scipy.optimize import brentq
+
     c = _coefficients(t, fluid)
     falls = np.flatnonzero(_slope(c, _GRID) < 0)
     if not falls.size:
@@ -72,6 +73,8 @@ def _spinodals(t: float, fluid: int) -> tuple[float, float] | None:
 
 def _density(t: float, p: float, fluid: int, liquid: bool) -> tuple[float, bool]:
     """Reduced density of the wanted phase and whether it exists; the density of the spinodal where it does not."""
+    from scipy.optimize import brentq
+
     c, edges = _coefficients(t, fluid), _spinodals(t, fluid)
 
     def excess(y: float) -> float:
@@ -165,9 +168,13 @@ class LkpPhase(HelmholtzPhase):
         return self.model.state(T, P, zs or self.zs, self.liquid)[1] * R * T / P
 
     def _at_volume(self, T: float, V: float, zs: list[float]) -> float:
+        from scipy.optimize import brentq
+
         return math.exp(brentq(lambda p: self._volume_at(T, math.exp(p), zs) - V, math.log(1e-3), math.log(5e8), xtol=1e-12))
 
     def to(self, zs: list[float], T: float | None = None, P: float | None = None, V: float | None = None) -> "LkpPhase":
+        from scipy.optimize import brentq
+
         if T is None:
             T = brentq(lambda t: self._volume_at(t, P, zs) - V, 50.0, 3000.0, xtol=1e-9)
         new = self._new()

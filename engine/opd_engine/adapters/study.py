@@ -9,8 +9,6 @@ from __future__ import annotations
 import copy
 import math
 
-from scipy.optimize import brentq, least_squares, minimize, minimize_scalar
-
 from ..adapter import OPDDocument, SimulationResult
 from ..models import Study, StudyVariable
 from .formula import FormulaError, compile_formula
@@ -214,6 +212,8 @@ class StudyRunner:
         return result, details
 
     def _solve(self, base, simulate):
+        from scipy.optimize import brentq, least_squares
+
         def evaluate(values):
             doc = copy.deepcopy(base)
             for spec, value in zip(self.study.adjust, values):
@@ -271,6 +271,8 @@ class StudyRunner:
         valley is not missed easily. More inputs: COBYLA (Powell, 1994), which needs no
         derivatives and treats the constraints directly, restarted once from its own result.
         A trial that cannot be solved counts as worse than any other."""
+        from scipy.optimize import minimize, minimize_scalar
+
         spec = self.study.optimize
         assert spec is not None
         sign = 1.0 if spec.goal == "minimize" else -1.0

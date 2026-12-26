@@ -23,8 +23,6 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
-from scipy.optimize import brentq
-
 from ..adapters.phase_split import NotSettled, Part, with_solids
 from .core import Problem, answer, choice, known, note, number, q, warning
 from .solved import mole_fractions, thermo_of
@@ -156,6 +154,8 @@ def _between(fluid: Fluid, low: Result, high: Result, share: float) -> Result:
 
 def heated(fluid: Fluid, n: list[float], solids: list[int], enthalpy: float, P: float, least: float, start: float) -> Result:
     """The state with the enthalpy (J) asked for."""
+    from scipy.optimize import brentq
+
     ends = [flash(fluid, n, solids, least, P), flash(fluid, n, solids, start, P)]
     if ends[0].enthalpy > enthalpy:
         raise Problem("solid_too_cold", low=round(least, 1))
@@ -183,6 +183,8 @@ def heated(fluid: Fluid, n: list[float], solids: list[int], enthalpy: float, P: 
 def freezing_point(fluid: Fluid, n: list[float], index: int, P: float, low: float, within: float = 1e-7) -> float | None:
     """Highest temperature at which the solid is in equilibrium with the whole mixture; None if it does not freeze above `low`.
     Dry ice above the pressure of the triple point melts up to 0.2 K/MPa later than its curve here ends: the end counts."""
+    from scipy.optimize import brentq
+
     if n[index] <= 0:
         return None
     high = fluid.melts_at(index)

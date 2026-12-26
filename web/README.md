@@ -44,6 +44,16 @@ npx playwright install chromium   # once
 npm run build && npm run test:e2e
 ```
 
+After a change to the engine or to several views, and after a round of releases, try the whole published site (T1332):
+
+```bash
+npm run try-site                                       # the live site: examples, reboilers, tools, offline, phone, both languages
+npm run try-site -- dist --before ../../old/web/dist   # a build, with every number beside those of an older one
+```
+
+The workflow *try site* does it on GitHub, started by hand (*Actions*, *try site*, *Run workflow*) with a commit to compare with.
+The head of `scripts/try-site.mjs` says what is tried and what counts as a problem.
+
 Without access to the CDN, build with `VITE_PYODIDE_URL` and `VITE_WHEELS` (above) and copy or link both folders into `dist/`.
 `E2E_CHROME=/usr/bin/google-chrome` uses an installed browser, `E2E_BROWSER=firefox` or `webkit` another one (weekly in CI). A new screen needs a test here only if it depends on the
 engine or on several views; the rest belongs in Vitest.

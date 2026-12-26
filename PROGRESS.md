@@ -2525,6 +2525,10 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - found, not changed: the shell-and-tube, double-pipe and reboiler tools choose the friction factor and the lower limit of Gnielinski differently, so they disagree for the same tube (D765).
 - next / blockers: none.
 
+## 2026-12-26 · T1303 · Claude (Duet)
+- done: `npm run load-time` measures first and second visit of a build or of the live site in Chromium, also with a slower line; the workflow *load time* compares a pull request with main. Numbers and the five slowest places: `docs/LOAD_TIME.md`.
+- next / blockers: T1304 (unpack outside Python), T1305 (compiled files with the site).
+
 ## 2026-12-26 · T1312 · Claude (Duet)
 - done: two scripts that measure how long flowsheets take to solve and compare every number of the answers with an earlier run: `engine/scripts/measure_solve.py` (native Python) and `web/scripts/measure-solve.mjs` (Pyodide in Node, with the package versions of the app).
 - results that change: none; the engine is untouched.

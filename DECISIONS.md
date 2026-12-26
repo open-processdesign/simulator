@@ -1449,3 +1449,15 @@ So one fluid in one tube gets different coefficients: at Pr 5 the default roughn
 Decided by the maintainer on 26 December 2026 on the finding in D765: in the tubes of thermosiphon and forced-circulation reboilers Gnielinski takes Petukhov's friction factor, as in the two exchangers. The equation was made for smooth walls. The pressure drop keeps the roughness, and the three lower limits of Re stay as they are.
 
 The liquid part of the tube now takes more of the length, and the start of boiling is located to one step only. With 40 steps the duty of the test case was then 1.04 % from that with 160, over the 1 % the test allows. The tolerance stays; the tubes are divided into 80 steps instead.
+
+## D702 — The browser unpacks the Python packages (Claude, Duet; T1304)
+
+Pyodide's `loadPackage` and micropip unpack with Python, after Python has started, and load every extension module of a package. The worker now reads the wheels itself with the zip reader of the app (`lib/zip.ts`) and writes the files into Python's file system before the first import. Versions and checksums still come from `pyodide-lock.json`. Pyodide does not know these packages as loaded, so `pyodide.loadPackage` must not be mixed in for the same ones. Tests, type stubs and headers of the packages are left out.
+
+## D703 — Compiled Python is made once, when the site is built (Claude, Duet; T1305)
+
+The wheels hold source text, so every first visit compiled about 900 files, 4 to 6 s on the machines measured. The build now does it with the same Pyodide and ships the result (12 MB). To keep the first download from growing, the largest table of `chemicals` (names of 70,000 rarer substances, 12 MB) is split off. The library reads it only when the smaller tables do not know a name; the worker then fetches it while Python waits, and otherwise it is stored after the start for use without a network. If it cannot be fetched, the calculation fails with an error instead of answering "not found". File names change with the versions of the packages and the text of the engine, so a new version of the site fetches only the 1 MB of the engine again. A build without a network still works, without the pack; CI refuses that.
+
+## D704 — SciPy follows after the start (Claude, Duet; T1306, T1307)
+
+SciPy is the largest package, 14 MB, and was two thirds of the import time of the engine. `thermo`, `chemicals` and `fluids` import it only inside functions, so the engine now does the same, and `tests/test_start.py` keeps it that way. The worker reports the engine as ready without SciPy, downloads it when the other packages have arrived, and imports its common modules one by one so that a calculation asked for meanwhile goes in between. If something imports SciPy before its files are there, a finder in `sys.meta_path` fetches the wheel while Python waits: slower once, never a wrong answer or a missing module.

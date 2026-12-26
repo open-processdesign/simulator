@@ -5,12 +5,8 @@
  * (`engine.spike.test.ts`), so both measure the same steps. See DECISIONS.md D011, D014.
  */
 import type { PyodideAPI } from "pyodide";
-import { finishBytecode, restoreBytecode, type BytecodeStore } from "./bytecode";
-import { PYPI_WHEELS } from "./versions";
+import { AFTER_START, LATE_PACKAGE, writeFiles, type WheelFile } from "./wheels";
 import type { BinaryParameter, Component, Quantity, StudyVariable } from "@/opd/types";
-
-/** Packages built into the Pyodide distribution (compiled to WebAssembly). */
-export const PYODIDE_PACKAGES = ["micropip", "numpy", "scipy", "pandas", "pydantic"];
 
 export interface Timing {
   step: string;
@@ -20,14 +16,19 @@ export interface Timing {
 export interface BootOptions {
   /** `opd_engine` sources: path relative to the package root (e.g. "adapters/reference.py") → text. */
   sources: Record<string, string>;
-  /** What to pass to micropip.install; defaults to PYPI_WHEELS. */
-  wheels?: string[];
+  /** Files of the packages for the start, from `unpackPackages`. */
+  packages: Promise<WheelFile[]>;
+  /** The package that comes after the start (T1307): `files` when they are there; `fetch` gets its wheel at once, while Python waits, for a
+   * calculation that cannot wait for `files`. */
+  late: { files: () => Promise<{ packages: WheelFile[]; compiled: WheelFile[] | null }>; fetch: () => Uint8Array };
   onProgress?: (step: string) => void;
   /** Optional flowsheet solved once during boot, so the user's first run is fast
    * (`thermo` loads property data lazily on first use). */
   warmup?: unknown;
-  /** Where compiled Python is kept between visits. */
-  bytecode?: BytecodeStore;
+  /** Compiled Python that the build prepared (T1305); null if there is none. */
+  compiled?: Promise<WheelFile[] | null>;
+  /** Fetches the zip archive with the large table of names, while Python waits. Only if it is not among the packages. */
+  names?: () => Uint8Array;
 }
 
 export interface BinaryParameterRow {
@@ -423,8 +424,9 @@ export interface Engine {
   validate(doc: unknown): EngineIssue[];
   timings: Timing[];
   version: string;
-  /** Call once after the start: keeps the compiled engine for the next visit. */
-  keepBytecode(): Promise<void>;
+  /** Call after the start: puts the late package in place, loads what calculations will need and frees the memory of the compiled files.
+   * Between the steps it lets waiting calculations go first. */
+  finish(): Promise<void>;
 }
 
 export interface EngineIssue {
@@ -444,6 +446,42 @@ export interface EngineResult {
 }
 
 const PACKAGE_ROOT = "/home/pyodide/opd_engine";
+const COMPILED = "/pyc";
+
+/** `chemicals` looks for a name in its small tables first. Only when they do not have it, the large one is fetched. */
+const NAMES_ON_DEMAND = `def _names_on_demand(fetch):
+    import io, os, site, zipfile
+    from chemicals.identifiers import ChemicalMetadataDB
+    load = ChemicalMetadataDB.autoload_main_db
+    def autoload_main_db(self):
+        if self.main_db is not None and not os.path.exists(self.main_db):
+            with zipfile.ZipFile(io.BytesIO(fetch().to_bytes())) as archive:
+                archive.extractall(site.getsitepackages()[0])
+        return load(self)
+    ChemicalMetadataDB.autoload_main_db = autoload_main_db
+_names_on_demand`;
+
+/** Finds the late package when something imports it before its files are there. */
+const LATE_ON_DEMAND = `def _late(name, fetch):
+    import importlib, io, site, sys, zipfile
+    class Late:
+        def find_spec(self, wanted, path=None, target=None):
+            if wanted != name:
+                return None
+            with zipfile.ZipFile(io.BytesIO(fetch().to_bytes())) as archive:
+                archive.extractall(site.getsitepackages()[0], [n for n in archive.namelist() if "/tests/" not in n])
+            done()
+            return importlib.util.find_spec(name)
+    finder = Late()
+    def done():
+        waiting = finder in sys.meta_path
+        if waiting:
+            sys.meta_path.remove(finder)
+            importlib.invalidate_caches()
+        return waiting
+    sys.meta_path.insert(0, finder)
+    return lambda: finder in sys.meta_path, done
+_late`;
 
 export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Promise<Engine> {
   const timings: Timing[] = [];
@@ -455,12 +493,9 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     return value;
   };
 
-  await step("load numpy/scipy/pandas/pydantic", () => pyodide.loadPackage(PYODIDE_PACKAGES));
-  await step("install thermo/chemicals/fluids", async () => {
-    const micropip = pyodide.pyimport("micropip");
-    await micropip.install(options.wheels ?? PYPI_WHEELS, { deps: false });
-    micropip.destroy();
-  });
+  const packages = await step("download and unpack packages", () => options.packages);
+  const site = pyodide.runPython("import site; site.getsitepackages()[0]") as string;
+  await step("install packages", () => writeFiles(pyodide, site, packages));
   await step("write opd_engine sources", () => {
     for (const [path, text] of Object.entries(options.sources)) {
       const full = `${PACKAGE_ROOT}/${path}`;
@@ -468,12 +503,20 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       pyodide.FS.writeFile(full, text);
     }
   });
-  const store = options.bytecode;
-  const restored = store ? await step("load compiled engine", () => restoreBytecode(pyodide, store)) : false;
+  if (options.compiled) {
+    await step("load compiled engine", async () => {
+      const files = await options.compiled;
+      if (files) writeFiles(pyodide, COMPILED, files);
+      pyodide.runPython(`import sys\nsys.pycache_prefix = "${COMPILED}"\nsys.dont_write_bytecode = True`);
+    });
+  }
+  let lateMissing!: () => boolean, lateThere!: () => void;
   const api = await step("import engine", () => {
-    pyodide.runPython(`import sys\nif "/home/pyodide" not in sys.path: sys.path.insert(0, "/home/pyodide")`);
+    pyodide.runPython(`import importlib, sys\nimportlib.invalidate_caches()\nif "/home/pyodide" not in sys.path: sys.path.insert(0, "/home/pyodide")`);
     const runtime = pyodide.pyimport("opd_engine.runtime");
     pyodide.runPython("import opd_engine.adapters.reference");
+    [lateMissing, lateThere] = pyodide.runPython(LATE_ON_DEMAND)(LATE_PACKAGE, options.late.fetch) as [() => boolean, () => void];
+    if (options.names) pyodide.runPython(NAMES_ON_DEMAND)(options.names);
     return {
       simulate: runtime.simulate_json as (doc: string) => string,
       tool: runtime.tool_json as (name: string, doc: string, request: string) => string,
@@ -573,10 +616,18 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     "import opd_engine.adapter as a; a.get('reference').version()",
   ) as string;
 
+  const pause = () => new Promise((next) => setTimeout(next));
   return {
     timings,
     version,
-    keepBytecode: async () => { if (store) await finishBytecode(pyodide, store, restored); },
+    async finish() {
+      const { packages: files, compiled } = await options.late.files();
+      if (compiled) writeFiles(pyodide, COMPILED, compiled);
+      if (lateMissing()) { writeFiles(pyodide, site, files); lateThere(); }
+      for (const name of AFTER_START) { await pause(); pyodide.runPython(`import ${name}`); }
+      await pause();
+      pyodide.runPython(`import shutil, sys\nsys.pycache_prefix = None\nshutil.rmtree("${COMPILED}", ignore_errors=True)`);
+    },
     simulate(doc: unknown): EngineResult {
       return JSON.parse(api.simulate(JSON.stringify(doc))) as EngineResult;
     },

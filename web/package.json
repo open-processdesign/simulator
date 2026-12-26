@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && node scripts/engine-pack.mjs && vite build",
     "budget": "node scripts/budget.mjs",
     "load-time": "node scripts/load-time.mjs",
     "preview": "vite preview",

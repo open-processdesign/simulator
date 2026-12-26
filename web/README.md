@@ -25,11 +25,13 @@ flash-drum example once during boot so the first real run is fast.
 - Pyodide comes from jsDelivr, and `thermo`, `chemicals`, `fluids`, `ht` as wheels from PyPI. Versions and addresses are pinned in
   `src/engine/versions.ts`; the Pyodide version must match the `pyodide` npm package.
 - Offline use (T173): the build writes `sw.js` from `src/sw/worker.js`. It keeps the app's files and the engine, named after their
-  versions. The compiled Python is kept as well (`src/engine/bytecode.ts`), which shortens later starts. `npm run dev` has no
-  service worker; use `npm run build` and `npm run preview`.
+  versions. `npm run dev` has no service worker; use `npm run build` and `npm run preview`.
+- Engine pack (T1305): `npm run build` first runs `scripts/engine-pack.mjs`, which compiles the Python files that the start needs and
+  writes them to `.engine-pack/`. It downloads the packages once and does nothing while the engine is unchanged.
+  `PYODIDE_DIST=<unpacked release> WHEEL_DIR=<wheels>` read them from folders. Without a pack the site works, but starts more slowly.
 - Self-hosting / offline: build with `VITE_PYODIDE_URL=/pyodide/` (absolute URL or root-relative path to an unpacked
   Pyodide release) and `VITE_WHEELS=/wheels/thermo-….whl,…` (comma-separated wheel URLs).
-- Load measurement under Node: `PYODIDE_DIST=<unpacked release> WHEEL_DIR=<wheels> npm run spike:engine`.
+- Load measurement in a browser: `npm run load-time` (`docs/LOAD_TIME.md`); under Node: `PYODIDE_DIST=<unpacked release> WHEEL_DIR=<wheels> npm run spike:engine`.
 
 ## End-to-end tests in a browser (T1017)
 

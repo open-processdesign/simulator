@@ -325,7 +325,13 @@ const TRY = {
     try {
       at.name = `phone, ${id}`;
       await engineReady(page);
-      await open(page, title);
+      page.setDefaultTimeout(8000);
+      await open(page, title).catch(async () => {
+        add("the example in the File menu cannot be pressed; tried again without the welcome card");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: say("tour.skip"), exact: true }).click();
+        await open(page, title);
+      });
       out[id] = await solve(page);
       if (!out[id].converged) add("not solved");
       const fits = async (where) => {

@@ -44,7 +44,7 @@ const compiledFiles = (...names: string[]) => Promise.all(names.map((name) => do
 const ready: Promise<Engine> = (async () => {
   const start = performance.now();
   post({ type: "progress", step: "load Python runtime" });
-  const lock: Promise<Lock> = fetch(`${PYODIDE_URL}pyodide-lock.json`).then((answer) => {
+  const lock = fetch(`${PYODIDE_URL}pyodide-lock.json`).then((answer) => {
     if (!answer.ok) throw new Error(`${answer.url}: ${answer.status}`);
     return answer.json();
   });
@@ -56,7 +56,7 @@ const ready: Promise<Engine> = (async () => {
   late.catch(() => {});
   const pyodide = await loadPyodide({ indexURL: PYODIDE_URL, lockFileContents: lock, packageBaseUrl: PYODIDE_URL });
   const runtimeMs = Math.round(performance.now() - start);
-  const lateWheel = PYODIDE_URL + lockedWheels(await lock, [LATE_PACKAGE])[0].file;
+  const lateWheel = PYODIDE_URL + lockedWheels(await lock as Lock, [LATE_PACKAGE])[0].file;
   const engine = await bootEngine(pyodide, {
     sources: OPD_ENGINE_SOURCES,
     packages,

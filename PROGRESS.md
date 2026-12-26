@@ -2564,3 +2564,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - measured (GitHub runner, 3 runs, engine ready, all of T1304–T1307): first visit 14.5 → 6.1 s, second 9.0 → 5.9 s, first at 50 Mbit/s 22.9 → 11.4 s; download until then 61 → 43 MB. More in `docs/LOAD_TIME.md`.
 - results that change: none; the 21 examples are the same digit by digit.
 - next / blockers: none.
+
+## 2026-12-26 · T1312, T1313, T1314 · Claude (Duet)
+- done: two scripts that measure how long flowsheets take to solve and compare every number of the answers with an earlier run (native Python, and Pyodide in Node); the search for further phases, the two-liquid search and the salt equilibria take a third to two thirds of the time in the flowsheets that needed more than 2 s in Pyodide (D723); the absorber with a stripper did not gain. Table and the five slowest places: `docs/SOLVE_TIMES.md`.
+- results that change: none. The examples and two larger flowsheets are identical to the last bit, natively and in Pyodide.
+- not checked: times in a browser window (Pyodide ran in Node); solution times of other tools than the flowsheet.
+- next / blockers: none begun. Ideas that would move the last digits are listed in `docs/SOLVE_TIMES.md`.

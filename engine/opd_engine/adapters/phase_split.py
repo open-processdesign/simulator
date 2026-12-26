@@ -32,15 +32,17 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from thermo import EquilibriumState, FlashVL
+from thermo import EquilibriumState, IdealGas
 from thermo.phase_identification import identify_sort_phases
 
 from .dense_phases import as_gas
+from .quick_phases import QuickActivity, QuickCubic, QuickFlash
 
 _UNSTABLE = 1e-9
 _SETTLED = 1e-13  # change of ln φ
 _ACCEPTED = 1e-8  # the same, when round-off of the model stops the iteration earlier
 _PASSES = 300
+_MOST = math.exp(700.0)  # largest share z/E, against overflow
 _COLDEST = 60.0  # K, lowest temperature of a search
 _COLD = 1.05  # a liquid rich in a gas such as nitrogen ends a little above the critical temperature of that gas
 
@@ -63,8 +65,19 @@ class _Mixture:
         self.T, self.P = T, P
         self.present = np.array([z > 0 for z in zs])
         self.z = np.array(zs, dtype=float)[self.present]
+        self.all = bool(self.present.all())
+        self.quick: dict[bool, Any] = {}  # ln φ of a composition at this T and P, where the phase offers a short way (T1313)
+
+    def logs(self, gas: bool, x: list[float]) -> list[float]:
+        """`ln_phi` from and to plain numbers."""
+        quick = self.quick.get(gas)
+        if quick is None or not self.all:
+            return self.ln_phi(gas, np.array(x)).tolist()
+        return [float(v) for v in quick(x)]
 
     def full(self, x: Any) -> list[float]:
+        if self.all:
+            return x.tolist()
         out = np.zeros(len(self.present))
         out[self.present] = x
         return [float(v) for v in out]
@@ -86,26 +99,46 @@ class _Mixture:
         return -math.log(self.P * (1.0 + step) * float(denser.V()) / (8.31446 * self.T * z * (1.0 + step))) / step > 0.05
 
     def ln_phi(self, gas: bool, x: Any) -> Any:
-        return np.array(self.phase(gas, x).lnphis(), dtype=float)[self.present]
+        quick = self.quick.get(gas)
+        if quick is None:
+            phase = self.phase(gas, x)
+            logs = phase.lnphis()
+            if type(phase) is IdealGas:
+                self.quick[gas] = lambda zs: logs
+            elif isinstance(phase, (QuickCubic, QuickActivity)):
+                self.quick[gas] = phase.lnphis_at_zs
+        else:
+            logs = quick(self.full(x))
+        logs = np.array(logs, dtype=float)
+        return logs if self.all else logs[self.present]
 
 
 def _stationary(mix: _Mixture, d: Any, known: list[tuple[bool, Any]], gas: bool, x: Any) -> tuple[float, Any]:
     """Successive substitution from x: how far the tangent plane lies above the phase that it ends at, for the best amount of it, and its composition."""
+    # Plain numbers wherever the operation is exact on them: most time went into calls on arrays of a few elements (T1314).
+    d, x = d.tolist(), x.tolist()
+    there = [y.tolist() for g, y in known if g == gas]
     for _ in range(60):
-        ln_phi = mix.ln_phi(gas, x)
-        if not np.all(np.isfinite(ln_phi)):
+        ln_phi = mix.logs(gas, x)
+        if not all(map(math.isfinite, ln_phi)):
             break
-        ln_w = d - ln_phi
-        w = np.exp(ln_w)
-        new = w / w.sum()
-        moved = np.abs(new - x).max()
+        w = np.exp([a - b for a, b in zip(d, ln_phi)])
+        total = float(w.sum())
+        new = [v / total for v in w.tolist()] if total else (w / total).tolist()
+        moved = _apart(new, x)
         x = new
-        if any(g == gas and np.abs(y - x).max() < 1e-6 for g, y in known):
+        if any(_apart(y, x) < 1e-6 for y in there):
             break  # back at a phase that is there already
         if moved < 1e-9:
             break
-    ln_phi = mix.ln_phi(gas, x)
+    ln_phi, d, x = np.array(mix.logs(gas, x)), np.array(d), np.array(x)
     return -float(np.sum(x * (np.log(np.maximum(x, 1e-300)) + ln_phi - d))), x
+
+
+def _apart(x: list[float], y: list[float]) -> float:
+    """Largest difference of two compositions; nan if there is one, as with arrays."""
+    apart = [abs(a - b) for a, b in zip(x, y)]
+    return math.nan if any(v != v for v in apart) else max(apart)
 
 
 def _missing_phase(mix: _Mixture, d: Any, known: list[tuple[bool, Any]], limit: float = _UNSTABLE) -> tuple[bool, Any] | None:
@@ -132,6 +165,8 @@ def _share(z: Any, e: Any, most: Any) -> Any:
 
 def _amounts(z: Any, ln_phi: Any, start: Any, ceiling: Any) -> Any:
     """β ≥ 0 for the rows of ln φ, one per phase (Newton's method with an active set)."""
+    if np.isinf(ceiling).all():
+        return _fluid_amounts(z, ln_phi, start)
     scale = ln_phi.min(axis=0)
     a = np.exp(scale - ln_phi)  # 1/φ over the largest 1/φ of the component: 0…1
     most = np.exp(np.minimum(ceiling - scale, 700.0))
@@ -191,6 +226,84 @@ def _amounts(z: Any, ln_phi: Any, start: Any, ceiling: Any) -> Any:
             break
         left = None
     return b
+
+
+def _fluid_amounts(z: Any, ln_phi: Any, start: Any) -> Any:
+    """`_amounts` without solids, the usual case: the same steps, without the terms that are zero then (T1313)."""
+    a = np.exp(ln_phi.min(axis=0) - ln_phi)
+    total = np.add.reduce
+
+    def value(b: Any) -> float:
+        e = b @ a
+        if e.min() <= 0:
+            return math.inf
+        return float(total(b) - total(z * np.log(e)))
+
+    b = np.maximum(start, 0.0)
+    if not (b @ a).min() > 0:
+        b = np.full(len(start), 1.0 / len(start))
+    count = len(start)
+    active, left, now = [v > 0 for v in b.tolist()], None, None  # `now`: the function at b, where it is known
+    for _ in range(200):
+        e = b @ a
+        inside = e.min() > 0
+        gradient = 1.0 - a @ (np.minimum(z / e, _MOST) if inside else _share(z, e, _MOST))
+        every = all(active)
+        if not every:
+            slopes = gradient.tolist()
+            waiting = [j for j in range(count) if not active[j] and slopes[j] < -1e-13 and j != left]
+            if waiting:
+                active[min(waiting, key=lambda j: slopes[j])] = True
+        k = [j for j in range(count) if active[j]]
+        rows = a if every else a[k]
+        if inside:
+            hessian = (rows * (z / e**2)) @ rows.T
+        else:
+            curved = e > 0
+            hessian = (rows[:, curved] * (z / np.where(curved, e, 1.0) ** 2)[curved]) @ rows[:, curved].T
+        try:
+            slopes = gradient.tolist()
+            curves = hessian.tolist()
+            size = [math.sqrt(row[n]) if row[n] > 0 else 1.0 for n, row in enumerate(curves)]
+            scaled = [[v / (p * q) for v, q in zip(row, size)] for row, p in zip(curves, size)]
+            for n, row in enumerate(scaled):
+                row[n] += 1e-14
+            found = np.linalg.solve(scaled, [slopes[j] / p for j, p in zip(k, size)]).tolist()
+        except np.linalg.LinAlgError as exc:
+            raise NotSettled("amounts of the phases") from exc
+        changes = [0.0] * count
+        for j, v, p in zip(k, found, size):
+            changes[j] = -v / p
+        amounts = b.tolist()
+        length, leaves = 1.0, None
+        for j in k:
+            if amounts[j] + length * changes[j] < 0:
+                length, leaves = -amounts[j] / changes[j] if changes[j] else 0.0, j
+        if now is None:
+            now = value(b)
+        tried, limit = length, now + 1e-15 * abs(now)
+        for _ in range(40):
+            there = _moved(amounts, tried, changes)
+            now = value(there)
+            if now <= limit:
+                break
+            tried *= 0.5
+        else:
+            there, now = _moved(amounts, tried, changes), None
+        if tried < length and all(abs(v) <= 1e-5 * at for v, at in zip(changes, amounts)):
+            tried, there, now = length, _moved(amounts, length, changes), None
+        b = there
+        if leaves is not None and tried == length:
+            b[leaves], active[leaves], left, now = 0.0, False, leaves, None
+            continue
+        if left is None and all(abs(v) <= 1e-11 * at for v, at in zip(changes, b.tolist())):
+            break
+        left = None
+    return b
+
+
+def _moved(amounts: list[float], length: float, changes: list[float]) -> Any:
+    return np.array([max(at + length * v, 0.0) for at, v in zip(amounts, changes)])
 
 
 def _compositions(z: Any, ln_phi: Any, b: Any, ceiling: Any) -> tuple[Any, Any]:
@@ -394,7 +507,7 @@ def cold_pairs(liquid: Any, tcs: list[float], skip: list[bool]) -> dict[tuple[in
     return {(i, j): _COLD * min(tcs[i], tcs[j]) for i, j in found if (light[i] or light[j]) and _COLD * min(tcs[i], tcs[j]) > _COLDEST}
 
 
-class SplitFlash(FlashVL):
+class SplitFlash(QuickFlash):
     """`usual` is the flasher for streams that hold no pair of `pairs`, and with one liquid only."""
 
     _near = 330.0  # temperature of the last search

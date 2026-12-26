@@ -87,7 +87,7 @@ export function Tour() {
   const last = step === TOUR_STEPS.length - 1;
   return (
     <section data-welcome={step === -1 && doc.units.length > 0} role="dialog" aria-modal="false" aria-labelledby="tour-title"
-      className="fixed bottom-12 right-4 z-50 flex w-80 flex-col gap-2 rounded-md border border-border bg-surface p-4 text-sm shadow-[var(--opd-shadow)]">
+      className="fixed bottom-12 right-4 z-40 flex w-80 flex-col gap-2 rounded-md border border-border bg-surface p-4 text-sm shadow-[var(--opd-shadow)]">
       {step === -1 ? (
         <>
           <h2 id="tour-title" className="font-semibold">{t("tour.welcome_title")}</h2>

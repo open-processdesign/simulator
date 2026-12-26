@@ -117,6 +117,27 @@ describe("workspace (T161–T165)", () => {
     expect(screen.getByRole("complementary", { name: "Unit F-1" })).toBeInTheDocument();
   });
 
+  it("puts the cursor into the missing input, also when its unit is selected already", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<App />, doc, engine([missing]));
+    await user.click(await screen.findByRole("button", { name: "1 missing input" }));
+    const field = within(screen.getByRole("complementary", { name: "Unit F-1" })).getByRole("textbox", { name: "Pressure" });
+    await waitFor(() => expect(field).toHaveFocus());
+    field.blur();
+    await user.click(screen.getByRole("button", { name: "1 missing input" }));
+    await waitFor(() => expect(field).toHaveFocus());
+  });
+
+  it("says that inputs are missing, not that the run did not converge", async () => {
+    const user = userEvent.setup();
+    const refused: EngineResult = { ...solved, converged: false, document: {}, issues: [missing] };
+    renderWithApp(<App />, doc, () => ({ ...fakeEngine(() => [missing]), simulate: async () => ({ result: refused, ms: 5 }) }));
+    const run = screen.getByRole("button", { name: "Run" });
+    await waitFor(() => expect(run).toBeEnabled());
+    await user.click(run);
+    await waitFor(() => expect(screen.getByTestId("run-state")).toHaveTextContent("Inputs missing"));
+  });
+
   it("lists the missing inputs under Messages before a run", async () => {
     const user = userEvent.setup();
     renderWithApp(<App />, doc, engine([missing]));

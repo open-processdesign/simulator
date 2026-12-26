@@ -308,7 +308,7 @@ export function UnitIssues({ unit, issues }: { unit: Unit; issues: EngineIssue[]
   const own = issues ? issuesForUnit(unit.id, doc, issues) : null;
   if (!own) return null;
   return (
-    <section className="flex flex-col gap-1">
+    <section data-issues className="flex flex-col gap-1">
       <h3 className="text-sm font-semibold">{t("flowsheet.issues")}</h3>
       {own.length === 0 ? (
         <p className="text-sm text-ok">{t("flowsheet.no_issues")}</p>
@@ -332,7 +332,7 @@ export function issueText(t: TFunction, issue: EngineIssue): string {
   if (typeof params.spec === "string") {
     params.spec = params.spec
       .split(" / ")
-      .map((s) => t(`flowsheet.specs.${s}`, { defaultValue: s }))
+      .map((s) => t([`flowsheet.specs.${s}`, `quantities.${s}`], { defaultValue: s.replace(/_/g, " ") }))
       .join(" / ");
   }
   return t(issue.message_key, params as Record<string, string>);
@@ -390,11 +390,16 @@ function ColumnTargetEditor({ unit }: { unit: Unit }) {
   );
 }
 
+/** The way to specify that was chosen last for a group without a value yet; the document has no place for it. */
+const chosenLast = new Map<string, string>();
+
 function SpecGroupEditor({ unit, group, locked }: { unit: Unit; group: SpecGroup; locked: boolean }) {
   const { t } = useTranslation();
-  const { dispatch } = useFlowsheet();
+  const { doc, dispatch } = useFlowsheet();
   const given = group.options.find((o) => unit.specs?.[o] !== undefined);
-  const [choice, setChoice] = useState<string>(given ?? (group.optional ? "" : group.options[0]));
+  const place = `${doc.name}/${unit.id}/${unit.type}/${group.key}`;
+  const [choice, choose] = useState<string>(given ?? chosenLast.get(place) ?? (group.optional ? "" : group.options[0]));
+  const setChoice = (next: string) => { chosenLast.set(place, next); choose(next); };
   const active = given ?? choice;
   const single = group.options.length === 1;
 
@@ -537,7 +542,7 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
       ) : (
         <>
           {doc.components.map((c) => (
-            <QuantityField key={c.id} label={c.name} name="fraction" value={shown[c.id]} disabled={!open("mole_fractions")}
+            <QuantityField key={c.id} label={c.name} name="fraction" field="mole_fractions" value={shown[c.id]} disabled={!open("mole_fractions")}
               onCommit={(v) => {
                 const next = { ...shown };
                 if (v === null) delete next[c.id];

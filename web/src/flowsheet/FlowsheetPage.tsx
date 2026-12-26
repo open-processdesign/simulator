@@ -3,7 +3,7 @@ import { PanelLeft, PanelRight, Maximize2, Network, X } from "lucide-react";
 import { PhoneTools } from "./PhoneTools";
 import { PanelGrip } from "./PanelGrip";
 import { QuickFind } from "./QuickFind";
-import { arrange } from "./arrange";
+import { arrange, besideOthers } from "./arrange";
 import { STEPS } from "@/steps";
 import {
   Background, Position, ViewportPortal, MiniMap, Controls, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow,
@@ -423,22 +423,26 @@ function FlowsheetEditor() {
     [doc],
   );
 
+  /** The process and sheet that the view was last fitted to. */
+  const shownAs = `${doc.name}/${sheet ?? ""}`;
+  const fitted = useRef<string | null>(null);
   const addUnit = useCallback(
     (unitType: string, position?: { x: number; y: number }, link: { after?: { unit: string; port: string }; into?: string } = {}) => {
       let pos = position;
       if (!pos) {
         const rect = wrapper.current?.getBoundingClientRect();
         const center = rect ? flow.screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }) : { x: 200, y: 150 };
-        const n = doc.units.length % 6;
-        pos = { x: center.x - 48 + n * 24, y: center.y - 32 + n * 24 };
+        pos = besideOthers({ x: center.x - 48, y: center.y - 32 }, view.units.map((u) => place(u.id)));
       }
+      // The first unit of an empty sheet stays where it was put; the view does not move to it.
+      if (!view.units.length && !view.subs.length) fitted.current = shownAs;
       // The palette names a subtype as `type.subtype`.
       const [type, symbol] = unitType.split(".");
       const at = (v: number) => (snap ? Math.round(v / 16) * 16 : Math.round(v));
       dispatch({ type: "add_unit", unitType: type, symbol, x: at(pos.x), y: at(pos.y), sheet, ...link });
       return nextId(unitDef(type)?.prefix ?? "U", doc.units.map((u) => u.id));
     },
-    [dispatch, doc.units, flow, snap, sheet],
+    [dispatch, doc.units, view, flow, snap, sheet, shownAs],
   );
 
   /** From the palette: a unit, or a saved block (T276). */
@@ -662,8 +666,6 @@ function FlowsheetEditor() {
   // Another process, or a return to this view, is shown whole once its units have been measured.
   const measured = nodes.length === view.units.length && nodes.every((n, i) => n.id === view.units[i].id && n.measured?.width)
     && subNodes.length === view.subs.length && subNodes.every((n, i) => n.data.sub.id === view.subs[i].id && n.measured?.width);
-  const shownAs = `${doc.name}/${sheet ?? ""}`;
-  const fitted = useRef<string | null>(null);
   useEffect(() => {
     if (!measured || fitted.current === shownAs || !(nodes.length + subNodes.length)) return;
     fitted.current = shownAs;

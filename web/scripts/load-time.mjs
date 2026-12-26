@@ -13,7 +13,7 @@
  * A folder is served from this machine with gzip, as GitHub Pages does; Python and its packages come from where the build says.
  */
 import { createServer, request as ask } from "node:http";
-import { connect } from "node:net";
+import { connect, setDefaultAutoSelectFamily } from "node:net";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { cpus, tmpdir } from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
@@ -22,6 +22,9 @@ import { chromium } from "@playwright/test";
 
 const RUNS = Number(process.env.RUNS ?? 3);
 const MBPS = Number(process.env.MBPS ?? 0);
+// Node gives each address of a host 250 ms to answer; while this process packs a large file, that is too short.
+setDefaultAutoSelectFamily(false);
+
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".svg": "image/svg+xml", ".wasm": "application/wasm", ".webmanifest": "application/manifest+json" };
 

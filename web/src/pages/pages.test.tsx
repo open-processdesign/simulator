@@ -3,6 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18n from "@/i18n";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
+import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { renderWithApp } from "@/test/render";
 import { ComponentsPage } from "./ComponentsPage";
 import { ThermoPage } from "./ThermoPage";
@@ -33,6 +34,28 @@ describe("Components page", () => {
 
     await user.click(screen.getByRole("button", { name: "Remove toluene" }));
     expect(screen.getByText(/No components yet/)).toBeInTheDocument();
+  });
+
+  it("shows Turkish names in Turkish and keeps the English name and id in the flowsheet", async () => {
+    await i18n.changeLanguage("tr");
+    const user = userEvent.setup();
+    let doc: Flowsheet | undefined;
+    const Doc = () => { doc = useFlowsheet().doc; return null; };
+    renderWithApp(<><ComponentsPage /><Doc /></>);
+    await user.type(screen.getByLabelText("Bileşen ara"), "SÜLFÜRİK ASİT");
+    await user.click(await screen.findByRole("button", { name: "Sülfürik asit ekle" }));
+    const list = screen.getByRole("list", { name: "Bileşen ara" });
+    expect(within(list).getAllByRole("listitem")[0]).toHaveTextContent("Sülfürik asit Sulfuric acidH2SO47664-93-9Eklendi");
+    expect(screen.getByRole("table")).toHaveTextContent("Sülfürik asit Sulfuric acid");
+    expect(doc!.components).toEqual([{ id: "Sulfuric_acid", name: "Sulfuric acid", cas: "7664-93-9", formula: "H2SO4" }]);
+  });
+
+  it("finds Turkish names in English too, and shows the English one", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<ComponentsPage />);
+    await user.type(screen.getByLabelText("Search components"), "su");
+    expect(await screen.findByRole("button", { name: "Add water" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Search components" })).getAllByRole("listitem")[0]).toHaveTextContent("waterH2O7732-18-5");
   });
 
   it("formats numbers with a decimal comma in Turkish", async () => {

@@ -4,7 +4,7 @@ Open Process Design tarayıcınızda çalışır: https://open-processdesign.git
 Sonuçlar eğitim ve ön tasarım içindir; kullanmadan önce doğrulayın.
 
 ## 1. Bileşenler
-Ad, formül veya CAS numarasıyla arayın ve prosesinizin bileşenlerini ekleyin. Tabloda mol kütlesi ve normal kaynama noktası görünür.
+Ad, formül veya CAS numarasıyla arayın ve prosesinizin bileşenlerini ekleyin. Derslerde sık geçen 150 bileşen Türkçe adıyla da bulunur (*su*, *etanol*, *sirke asidi*); büyük harf ve Türkçe karakter fark etmez. Tabloda mol kütlesi ve normal kaynama noktası görünür.
 
 **Veritabanında yok mu?** *Kendi bileşeninizi ekleyin* bölümü bildiğiniz sabitleri alır veya molekülü Joback gruplarından kurar; motorun kullanacağı her değeri kaynağıyla gösterir.
 

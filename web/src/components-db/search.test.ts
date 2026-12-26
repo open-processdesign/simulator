@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { COMPONENTS, SALT_CAS, SALT_SOLUTION, searchComponents } from "./search";
+import data from "@/data/turkish_names.json";
+import { COMPONENTS, SALT_CAS, SALT_SOLUTION, componentByCas, fold, searchComponents, type TurkishNames } from "./search";
 
 describe("component search", () => {
   it("has the engine-ready component index", () => {
@@ -29,5 +31,56 @@ describe("component search", () => {
   it("returns nothing for an empty query and respects the limit", () => {
     expect(searchComponents("  ")).toEqual([]);
     expect(searchComponents("a", 5)).toHaveLength(5);
+  });
+});
+
+describe("Turkish component names", () => {
+  const names: TurkishNames = data.names;
+  const first = (query: string) => searchComponents(query, 12, names)[0]?.name;
+
+  it("puts the component first whose Turkish name was typed", () => {
+    for (const [query, name] of [["su", "water"], ["etanol", "ethanol"], ["benzen", "benzene"], ["toluen", "toluene"], ["amonyak", "ammonia"],
+      ["karbondioksit", "carbon dioxide"], ["karbon dioksit", "carbon dioxide"], ["metil alkol", "methanol"], ["asetik asit", "acetic acid"], ["sirke asidi", "acetic acid"],
+      ["hekzan", "hexane"], ["heksan", "hexane"], ["n-hekzan", "hexane"]]) expect(first(query), query).toBe(name);
+  });
+
+  it("does not mind capitals, Turkish letters or the four letters I, İ, ı, i", () => {
+    for (const query of ["Su", "SU", " su "]) expect(first(query), query).toBe("water");
+    for (const query of ["sülfürik asit", "sulfurik asit", "SÜLFÜRİK ASİT", "SULFURIK ASIT", "Sülfürık Asıt", "SU\u0308LFU\u0308RI\u0307K ASI\u0307T"]) expect(first(query), query).toBe("Sulfuric acid");
+    for (const query of ["izobütan", "İzobütan", "IZOBUTAN", "ızobutan", "İZOBÜTAN"]) expect(first(query), query).toBe("isobutane");
+    for (const query of ["cıva", "civa", "CIVA", "CİVA"]) expect(first(query), query).toBe("mercury");
+    for (const query of ["nişadır", "NİŞADIR", "nisadir"]) expect(first(query), query).toBe("Ammonium chloride");
+  });
+
+  it("finds a beginning, and a later word", () => {
+    expect(searchComponents("sülf", 40, names).map((c) => c.name)).toContain("Sulfuric acid");
+    expect(searchComponents("ksilen", 12, names).map((c) => c.name)).toEqual(expect.arrayContaining(["o-xylene", "m-xylene", "p-xylene"]));
+  });
+
+  it("keeps the English search as it was", () => {
+    for (const { name } of COMPONENTS) expect(first(name), name).toBe(searchComponents(name)[0]?.name);
+    for (const query of ["7732-18-5", "C7H8", "propylene"]) expect(first(query), query).toBe(searchComponents(query)[0].name);
+  });
+
+  it("gives every name to one component of the index, which no other one has in English", () => {
+    const owner = new Map<string, string>();
+    const add = (name: string, cas: string) => { if (!owner.has(fold(name))) owner.set(fold(name), cas); };
+    for (const c of COMPONENTS) { add(c.name, c.cas); add(c.formula, c.cas); }
+    for (const c of COMPONENTS) for (const name of c.synonyms) add(name, c.cas); // a few synonyms are the name of another component
+    const rows = Object.entries(names);
+    expect(rows.length).toBeGreaterThanOrEqual(100);
+    for (const [cas, own] of rows) {
+      expect(componentByCas(cas), cas).toBeDefined();
+      for (const name of own) {
+        expect(owner.get(fold(name)) ?? cas, name).toBe(cas);
+        owner.set(fold(name), cas);
+        expect(searchComponents(name, 12, names)[0].cas, name).toBe(cas);
+      }
+    }
+  });
+
+  it("names a source for every row", () => {
+    const table = new Map([...readFileSync("../docs/TURKISH_NAMES.md", "utf8").matchAll(/^\| (\d+-\d\d-\d) \| .*? \| (.*?) \| ([A-J](?: [A-J])*) \|$/gm)].map((m) => [m[1], m[2].split("; ")]));
+    expect(Object.fromEntries(table)).toEqual(names);
   });
 });

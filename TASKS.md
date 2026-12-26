@@ -1395,6 +1395,7 @@ Faster and simpler, no new features. Site: T1303–T1309.
 | T1333 | **Where a first-time user got stuck**: raw names in messages, a run with missing inputs called "not converged", *Next input* without effect, a chosen way to specify forgotten, −0.00, units on top of each other, the welcome card over the File menu on a phone. | – | Trial of the site as a new user | done (Claude Duet, D767) |
 | T1334 | **Two messages of the tools**: a sentence that began with ": " where there is no unit to name, and "PR is not available in the solid_liquid engine yet" where the tool needs an activity-coefficient method. | T1332 | Trial of the site | done (Claude Duet) |
 | T1335 | **Lowest temperature above the melting point**: the solid–liquid tool names the melting point instead of "solid_liquid: t min is outside the allowed range" | T1332 | Trial of the site | done (Claude Duet) |
+| T1308 | **Turkish names in the component search**: 150 common components, matched by CAS number, each name with a source; found in both languages, shown first in Turkish. Files keep the English name and id. | T1333 | Maintainer | done (Claude Duet, D705): `docs/TURKISH_NAMES.md` |
 
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)
 

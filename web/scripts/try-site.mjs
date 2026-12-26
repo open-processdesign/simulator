@@ -116,8 +116,8 @@ async function engineReady(page) {
   if (failed) throw new Error(`the engine did not start: ${failed}`);
 }
 
-/** The list with this label; the label holds the list, so its text is more than the name. */
-const choice = (page, name) => page.locator("main label").filter({ hasText: name }).locator("select").first();
+/** The list with this label; the label holds the list, so its text goes on with the options. */
+const choice = (page, name) => page.locator("main label").filter({ hasText: new RegExp(`^\\s*${name}`) }).locator("select").first();
 
 async function open(page, title, language = "en") {
   await page.getByRole("button", { name: say("file.menu", language), exact: true }).click();

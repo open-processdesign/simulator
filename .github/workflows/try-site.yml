@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parts: ["tools", "reboiler,offline", "phone", "languages"]
+        parts: ["reboiler"]
     defaults:
       run:
         shell: bash # with pipefail

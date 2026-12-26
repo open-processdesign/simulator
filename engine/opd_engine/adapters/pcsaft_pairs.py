@@ -19,7 +19,6 @@ from typing import Any
 import numpy as np
 from chemicals import Pc, Tb, Tc, omega
 from fluids.constants import R
-from scipy.optimize import minimize_scalar
 
 from . import cubic_kij, saft
 from .association_eos import HelmholtzPhase
@@ -89,6 +88,8 @@ def _cubic_ln_gammas(package: str, cas: tuple[str, str], T: float, kij: float) -
 @lru_cache(maxsize=1024)
 def kij(package: str, cas_i: str, cas_j: str) -> float | None:
     """k_ij of "PR" or "SRK" whose liquid is nearest to that of PC-SAFT, or None."""
+    from scipy.optimize import minimize_scalar
+
     T = temperature(cas_i, cas_j)
     wanted = ln_gammas(cas_i, cas_j, T) if T else None
     if wanted is None:

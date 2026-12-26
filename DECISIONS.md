@@ -1462,6 +1462,12 @@ The wheels hold source text, so every first visit compiled about 900 files, 4 to
 
 SciPy is the largest package, 14 MB, and was two thirds of the import time of the engine. `thermo`, `chemicals` and `fluids` import it only inside functions, so the engine now does the same, and `tests/test_start.py` keeps it that way. The worker reports the engine as ready without SciPy, downloads it when the other packages have arrived, and imports its common modules one by one so that a calculation asked for meanwhile goes in between. If something imports SciPy before its files are there, a finder in `sys.meta_path` fetches the wheel while Python waits: slower once, never a wrong answer or a missing module.
 
+## D723 — Faster only where no bit changes (Claude, Duet; T1313, T1314)
+
+The maintainer asked for shorter solution times without other results. Two ways were possible: better starting values and fewer iterations, which move the last digits of every answer, or the same operations with less around them. The second was taken. `adapters/quick_phases.py` repeats the arithmetic of `thermo` for ln φ of Peng–Robinson, Soave–Redlich–Kwong, NRTL and UNIFAC in its order, without the derivatives, enthalpies and objects that nobody asks for at a trial composition; other models go on through `thermo`. The two-liquid search and the salt equilibria do short sums on plain numbers where that is exact, and leave products of matrices, logarithms and exponentials to numpy as before.
+
+The price: these functions depend on how `thermo` 0.6.1 calculates. `test_quick_phases.py` compares them bit by bit with the installed version, so an update of `thermo` that changes its arithmetic fails there first. Times and what was left out: `docs/SOLVE_TIMES.md`.
+
 ## D745 — Liquids under pressure above 0.95 Tc by Lee and Kesler (Claude, Duet; T1326)
 
 COSTALD's equation for pressure was dropped at 0.95 Tc, because it runs away near 0.985 Tc, and the liquid kept the density of the boiling liquid at every pressure: up to 39 % too light against measurements. Now the ratio of volumes is COSTALD's at 0.95 Tc times what the equation of Lee and Kesler adds between 0.95 Tc and T, at the same distance from the vapour pressure. It uses only an equation the engine has and no fitted constant, and nothing below 0.95 Tc changes.

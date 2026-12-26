@@ -32,6 +32,8 @@ from typing import Any
 
 from thermo import GibbsExcessLiquid
 
+from .quick_phases import QuickActivity
+
 R = 8.31446261815324
 P_REF = 101325.0
 _STEPS = 80  # from 0.25 Tc to 0.9 Tc
@@ -137,7 +139,7 @@ def curves(constants: Any, props: Any) -> list[LiquidCurve | None]:
                                        props.HeatCapacityGases, props.HeatCapacityLiquids)]
 
 
-class ActivityLiquid(GibbsExcessLiquid):
+class ActivityLiquid(QuickActivity, GibbsExcessLiquid):
     """`GibbsExcessLiquid` with the enthalpy, entropy and heat capacity of this module. Set `curves` after creating it."""
 
     curves: list[LiquidCurve | None] = []

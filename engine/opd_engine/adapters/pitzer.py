@@ -113,10 +113,11 @@ class Pitzer:
         I = 0.5 * float(m @ (z * z))
         root = math.sqrt(I)
         total = float(m.sum())
-        out = np.zeros(len(m))
         if I < 1e-14:
-            return out, -total * MW_WATER
+            return np.zeros(len(m)), -total * MW_WATER
         Z = float(m @ abs(z))
+        # Plain numbers from here on: reading single elements of an array takes several times as long (T1314).
+        charges, arrays, m, out = z.tolist(), z, m.tolist(), [0.0] * len(m)
         F = -A * (root / (1 + _B * root) + 2 / _B * math.log(1 + _B * root))
         osmotic = -A * I * root / (1 + _B * root)
         sum_c = 0.0
@@ -133,11 +134,11 @@ class Pitzer:
             sum_c += mm * C
         for i, j, theta in self.like:
             e_theta = e_prime = 0.0
-            if z[i] != z[j]:
+            if charges[i] != charges[j]:
                 f = 6 * A * root
-                xij, xii, xjj = f * z[i] * z[j], f * z[i] * z[i], f * z[j] * z[j]
+                xij, xii, xjj = f * charges[i] * charges[j], f * charges[i] * charges[i], f * charges[j] * charges[j]
                 (jij, dij), (jii, dii), (jjj, djj) = _j(xij), _j(xii), _j(xjj)
-                zz = z[i] * z[j]
+                zz = charges[i] * charges[j]
                 e_theta = zz / (4 * I) * (jij - 0.5 * jii - 0.5 * jjj)
                 e_prime = -e_theta / I + zz / (8 * I * I) * (xij * dij - 0.5 * xii * dii - 0.5 * xjj * djj)
             mm = m[i] * m[j]
@@ -156,8 +157,7 @@ class Pitzer:
             osmotic += same * m[i] * m[j] * p
             out[i] += 2 * same * m[j] * p
             out[j] += 2 * same * m[i] * p
-        out += z * z * F + abs(z) * sum_c
-        return out, -MW_WATER * (total + 2 * osmotic)
+        return np.array(out) + (arrays * arrays * F + abs(arrays) * sum_c), -MW_WATER * (total + 2 * osmotic)
 
     def ln_activity(self, m: np.ndarray) -> tuple[np.ndarray, float]:
         g, water = self.ln_gamma(m)
@@ -293,10 +293,9 @@ def _equilibrate(amounts: dict[str, float], water: float, T: float, precipitate:
     for n in salts:
         salt_k[n] -= sum(k * log_k(SPECIES[s][1], T) * math.log(10) for s, k in SOLIDS[n][1].items() if s in SPECIES)
 
-    def species(x: np.ndarray, gamma: np.ndarray, ln_w: float) -> np.ndarray:
-        """Molalities from ln m of the masters; mass action gives the others."""
-        ln_a = x + gamma[:len(basis)]
-        return np.exp(np.clip(made @ ln_a + hydration * ln_w + ln_formation - gamma, -300, 50)) if len(names) > len(basis) else np.exp(x)
+    def species(x: np.ndarray, ln_a: np.ndarray, gamma: np.ndarray, water_part: np.ndarray) -> np.ndarray:
+        """Molalities from ln m and ln a of the masters; mass action gives the others. `water_part` is hydration · ln a of water."""
+        return np.exp(np.minimum(np.maximum(made @ ln_a + water_part + ln_formation - gamma, -300), 50)) if len(names) > len(basis) else np.exp(x)
 
     active: list[str] = [n for n in (guess.solids if guess else {}) if n in salts]
     x = _start(b, water, names, made, ln_formation, basis)
@@ -376,50 +375,66 @@ def _solve(x, kg, amount, active, b, scale, n_water, model, species, made, hydra
     p_pure = Psat_IAPWS(model.T) if space else 0.0
     size_gas, steam, held = 0.0, 0.0, np.zeros(len(volatile))
     previous = math.inf
+    # Balances with a few terms are added up as plain numbers: an operation on a short array takes longer than all of them (T1314).
+    n = size + 1 + n_active
+    made_T, formula_T, up_T, per_kg = made.T, formula.T, up.T, scale[:, None]
+    wanted, scales, nothing = b.tolist(), scale.tolist(), [0.0] * size
+    J = np.zeros((n, n))
+    if n_active:  # these parts of the matrix stay
+        J[:size, size + 1:] = formula_T / per_kg
+        J[size, size + 1:] = bound / n_water
+        J[size + 1:, :size] = formula
+    head, water_part = gamma[:size], hydration * ln_w
     for round_ in range(200):
-        m = species(x, gamma, ln_w)
+        m = species(x, x + head, gamma, water_part)
         new_gamma, new_ln_w = model.ln_gamma(m)
-        shift = float(np.max(abs(new_gamma - gamma))) if len(gamma) else 0.0
+        shift = float(abs(new_gamma - gamma).max()) if len(gamma) else 0.0
         # Damped substitution of the activity coefficients outside, Newton inside.
         weight = 1.0 if shift < 0.3 else 0.3 / shift
         if round_ > 40:
             weight *= 0.5
         gamma = gamma + weight * (new_gamma - gamma)
         ln_w = ln_w + weight * (new_ln_w - ln_w)
+        head, water_part = gamma[:size], hydration * ln_w
         before = x
         for _ in range(60):
-            m = species(x, gamma, ln_w)
+            ln_a = x + head
+            m = species(x, ln_a, gamma, water_part)
             if space:
                 steam = space.steam if space.steam is not None else space.size * p_pure * math.exp(ln_w)
                 size_gas = steam / (p_pure * math.exp(ln_w))
                 held = size_gas * m[volatile] * np.exp(gamma[volatile]) / solubility
-            balance = (kg * (made.T @ m) + (formula.T @ amount if n_active else 0) + up.T @ held - b) / scale
-            hydrate = (kg * WATER + kg * float(hydration @ m) + float(bound @ amount) + float(up_water @ held) + steam - n_water) / n_water
-            saturation = formula @ (x + gamma[:size]) + bound * ln_w - constant if n_active else np.zeros(0)
-            residual = np.concatenate([balance, [hydrate], saturation])
-            J = np.zeros((size + 1 + n_active,) * 2)
-            J[:size, :size] = (kg * (made.T * m) @ made + (up.T * held) @ up) / scale[:, None]
-            J[:size, size] = kg * (made.T @ m) / scale
-            J[size, :size] = (kg * (hydration * m) @ made + (up_water * held) @ up) / n_water
-            J[size, size] = kg * (WATER + float(hydration @ m)) / n_water
+            dissolved, bound_water = (made_T @ m).tolist(), float(hydration @ m)
+            crystals = (formula_T @ amount).tolist() if n_active else nothing
+            above = (up_T @ held).tolist() if volatile else nothing
+            rest = [-((kg * d + c + g - w) / s) for d, c, g, w, s in zip(dissolved, crystals, above, wanted, scales)]
+            rest.append(-((kg * WATER + kg * bound_water + float(bound @ amount) + float(up_water @ held) + steam - n_water) / n_water))
             if n_active:
-                J[:size, size + 1:] = formula.T / scale[:, None]
-                J[size, size + 1:] = bound / n_water
-                J[size + 1:, :size] = formula
+                rest += (-(formula @ ln_a + bound * ln_w - constant)).tolist()
+            slope, slope_water = kg * (made_T * m) @ made, kg * (hydration * m) @ made
+            if volatile:
+                slope, slope_water = slope + (up_T * held) @ up, slope_water + (up_water * held) @ up
+            J[:size, :size] = slope / per_kg
+            J[:size, size] = [kg * d / s for d, s in zip(dissolved, scales)]
+            J[size, :size] = slope_water / n_water
+            J[size, size] = kg * (WATER + bound_water) / n_water
             try:
-                step = np.linalg.solve(J, -residual)
+                step = np.linalg.solve(J, rest)
             except np.linalg.LinAlgError:
-                step = np.linalg.lstsq(J, -residual, rcond=None)[0]
-            limit = min(1.0, 1.5 / max(1e-30, float(np.max(abs(step[:size + 1])))))
+                step = np.linalg.lstsq(J, rest, rcond=None)[0]
+            changes = step.tolist()
+            largest = max(map(abs, changes[:size + 1]))
+            limit = min(1.0, 1.5 / max(1e-30, largest))
             x = x + limit * step[:size]
-            kg *= math.exp(limit * step[size])
-            amount = amount + limit * step[size + 1:]
-            if limit == 1.0 and float(np.max(abs(step[:size + 1]))) < 1e-11:
+            kg *= math.exp(limit * changes[size])
+            if n_active:
+                amount = amount + limit * step[size + 1:]
+            if limit == 1.0 and largest < 1e-11:
                 break
         if not (np.all(np.isfinite(x)) and 0 < kg):
             break
         if shift < 1e-9 and abs(new_ln_w - ln_w) < 1e-11 and float(np.max(abs(x - before))) < 1e-8:
-            m = species(x, gamma, ln_w)
+            m = species(x, x + head, gamma, water_part)
             gas = {"H2O": steam, **{model.names[j]: float(size_gas * m[j] * math.exp(gamma[j]) / h) for j, h in zip(volatile, solubility)}} if space else {}
             return x, kg, amount, m, gamma, ln_w, gas
         previous = shift

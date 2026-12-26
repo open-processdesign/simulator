@@ -554,17 +554,24 @@ def test_boiling_film_in_the_liquid_limit():
     assert v["h"] == pytest.approx(0.023 * re**0.8 * pr**0.4 * 0.680 / D, rel=0.03)
 
 
-def test_liquid_film_in_the_tubes_of_a_reboiler():
-    g = {**{k: v for k, v in LOOP.items() if k != "fluid"}, "roughness": 0.0}
+@pytest.mark.parametrize("roughness", [0.0, 4.6e-5, 5e-4])
+def test_liquid_film_in_the_tubes_of_a_reboiler(roughness):
+    """The film is that of a smooth wall at any roughness, as in the two exchangers (D766)."""
+    g = {**{k: v for k, v in LOOP.items() if k != "fluid"}, "roughness": roughness}
     pr = 2510.0 * 1.2e-4 / 0.092
     for circulation, expected in ((20.0, None), (0.12, 4.36)):
         r = climb({**BUTANE, "saturation_temperature": 380.0}, {**g, "heating_temperature": 380.5, "liquid_head": 40.0}, circulation)
         re = r["mass_flux"] * 0.025 / 1.2e-4
         if expected is None:
-            from fluids.friction import friction_factor
-
-            expected = ht.turbulent_Gnielinski(Re=re, Pr=pr, fd=friction_factor(re, 0.0))
+            expected = ht.turbulent_Gnielinski(Re=re, Pr=pr, fd=(0.79 * math.log(re) - 1.64) ** -2)
         assert r["rows"][0][4] * 0.025 / 0.092 == pytest.approx(expected, rel=1e-6)
+
+
+def test_roughness_of_a_reboiler_acts_on_the_pressure_alone():
+    g = {k: v for k, v in LOOP.items() if k != "fluid"}
+    smooth, rough = (climb(BUTANE, {**g, "roughness": e}, 20.0) for e in (0.0, 5e-4))
+    assert rough["rows"][0][4] == smooth["rows"][0][4]
+    assert rough["friction"] > 1.5 * smooth["friction"] and rough["feed_loss"] > smooth["feed_loss"]
 
 
 def test_kettle_limit_of_a_triangular_bundle_and_with_fewer_tubes():

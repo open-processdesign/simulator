@@ -20,7 +20,7 @@ legs of U-tubes and `length` is one leg. Source: Towler and Sinnott, Chemical En
 Thermosiphon and forced circulation: boiling in vertical tubes, integrated upwards in `_STEPS` parts.
   enthalpy    m dh = q π d_i dz; vapour appears where the liquid reaches T_sat of the local pressure
               (Clausius and Clapeyron)
-  heat        Gnielinski (liquid), Liu and Winterton (1991) (boiling), in series with wall, fouling and heating side
+  heat        Gnielinski with the friction of a smooth wall (liquid), Liu and Winterton (1991) (boiling), in series with wall, fouling and heating side
   pressure    ρ g with the void fraction of Rouhani and Axelsson, friction of Friedel (Darcy and Clamond for liquid),
               acceleration of separated flow
 The feed line loses pressure as liquid and the return line as two-phase flow (Friedel); their lengths include
@@ -37,12 +37,12 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from ..flow_correlations import gnielinski
+from ..flow_correlations import gnielinski, petukhov_friction
 from .core import Problem, answer, choice, known, note, number, optional, q, warning
 from .phase_change import FLUID, saturated
 
 _G = 9.80665
-_STEPS = 40
+_STEPS = 80
 _COMMON = ("duty", "heating_temperature", "heating_coefficient", "fouling_heating", "fouling_process", "tubes", "outer_diameter",
            "inner_diameter", "length", "wall_conductivity")
 _FIELDS = {
@@ -143,7 +143,6 @@ def _momentum(x: float, void: float, G: float, f: dict[str, float]) -> float:
 def climb(f: dict[str, float], g: dict[str, Any], circulation: float) -> dict[str, Any]:
     """One pass up the tubes at a total `circulation`, kg/s; pressures are above that of the column."""
     import ht
-    from fluids.friction import friction_factor
     from scipy.optimize import brentq
 
     d_o, d_i, rough = g["outer_diameter"], g["inner_diameter"], g["roughness"]
@@ -155,7 +154,7 @@ def climb(f: dict[str, float], g: dict[str, Any], circulation: float) -> dict[st
     warming = f["saturation_temperature"] * (1 / f["density_vapor"] - 1 / rho) / latent  # dT_sat/dP
     re, pr = G * d_i / f["viscosity_liquid"], cp * f["viscosity_liquid"] / f["conductivity_liquid"]
     if re > 3000:
-        nu = gnielinski(re, pr, friction_factor(re, rough / d_i))
+        nu = gnielinski(re, pr, petukhov_friction(re))
     else:
         nu = 4.36
     h_liquid = nu * f["conductivity_liquid"] / d_i

@@ -1444,6 +1444,12 @@ Gnielinski, Petukhov's friction factor and Ergun are in `flow_correlations.py`; 
 
 So one fluid in one tube gets different coefficients: at Pr 5 the default roughness of the reboiler (0.046 mm in a 21 mm tube) gives 2 % more than the smooth wall at Re 5000 and 10 % more at 20 000. The equation was made for smooth walls. Whether the three should agree changes results and is the maintainer's decision.
 
+## D766 — The liquid film of the reboiler is that of a smooth wall (maintainer; written by Claude, Duet; T1331)
+
+Decided by the maintainer on 26 December 2026 on the finding in D765: in the tubes of thermosiphon and forced-circulation reboilers Gnielinski takes Petukhov's friction factor, as in the two exchangers. The equation was made for smooth walls. The pressure drop keeps the roughness, and the three lower limits of Re stay as they are.
+
+The liquid part of the tube now takes more of the length, and the start of boiling is located to one step only. With 40 steps the duty of the test case was then 1.04 % from that with 160, over the 1 % the test allows. The tolerance stays; the tubes are divided into 80 steps instead.
+
 ## D702 — The browser unpacks the Python packages (Claude, Duet; T1304)
 
 Pyodide's `loadPackage` and micropip unpack with Python, after Python has started, and load every extension module of a package. The worker now reads the wheels itself with the zip reader of the app (`lib/zip.ts`) and writes the files into Python's file system before the first import. Versions and checksums still come from `pyodide-lock.json`. Pyodide does not know these packages as loaded, so `pyodide.loadPackage` must not be mixed in for the same ones. Tests, type stubs and headers of the packages are left out.

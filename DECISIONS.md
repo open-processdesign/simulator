@@ -1443,3 +1443,9 @@ Gnielinski, Petukhov's friction factor and Ergun are in `flow_correlations.py`; 
 - reboiler tubes: from Re 3000 with the friction of the rough wall, Nu = 4.36 below.
 
 So one fluid in one tube gets different coefficients: at Pr 5 the default roughness of the reboiler (0.046 mm in a 21 mm tube) gives 2 % more than the smooth wall at Re 5000 and 10 % more at 20 000. The equation was made for smooth walls. Whether the three should agree changes results and is the maintainer's decision.
+
+## D723 — Faster only where no bit changes (Claude, Duet; T1313, T1314)
+
+The maintainer asked for shorter solution times without other results. Two ways were possible: better starting values and fewer iterations, which move the last digits of every answer, or the same operations with less around them. The second was taken. `adapters/quick_phases.py` repeats the arithmetic of `thermo` for ln φ of Peng–Robinson, Soave–Redlich–Kwong, NRTL and UNIFAC in its order, without the derivatives, enthalpies and objects that nobody asks for at a trial composition; other models go on through `thermo`. The two-liquid search and the salt equilibria do short sums on plain numbers where that is exact, and leave products of matrices, logarithms and exponentials to numpy as before.
+
+The price: these functions depend on how `thermo` 0.6.1 calculates. `test_quick_phases.py` compares them bit by bit with the installed version, so an update of `thermo` that changes its arithmetic fails there first. Times and what was left out: `docs/SOLVE_TIMES.md`.

@@ -1461,3 +1461,7 @@ The wheels hold source text, so every first visit compiled about 900 files, 4 to
 ## D704 — SciPy follows after the start (Claude, Duet; T1306, T1307)
 
 SciPy is the largest package, 14 MB, and was two thirds of the import time of the engine. `thermo`, `chemicals` and `fluids` import it only inside functions, so the engine now does the same, and `tests/test_start.py` keeps it that way. The worker reports the engine as ready without SciPy, downloads it when the other packages have arrived, and imports its common modules one by one so that a calculation asked for meanwhile goes in between. If something imports SciPy before its files are there, a finder in `sys.meta_path` fetches the wheel while Python waits: slower once, never a wrong answer or a missing module.
+
+## D744 — CoolProp is not added to the engine (maintainer; written by Claude, Duet; T1325)
+
+Decided by the maintainer on 26 December 2026 after a trial on a branch that was not merged (#365). It would make every start of the site about 5 s longer and take 50 MiB more memory and 10.4 MB more download, while the accuracy gained matters for refrigerants only: the gases have GERG-2008 and water has IF97. 24 tests with 174 cases use its numbers as an independent reference and would no longer be one. CoolProp may be used for reference values in tests, written down as numbers; the engine must not import it, and it must not be installed beside it, because `thermo` then uses it unasked. Measurements and the list of tests: `docs/COOLPROP_TRIAL.md`.

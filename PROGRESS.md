@@ -2564,3 +2564,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - measured (GitHub runner, 3 runs, engine ready, all of T1304–T1307): first visit 14.5 → 6.1 s, second 9.0 → 5.9 s, first at 50 Mbit/s 22.9 → 11.4 s; download until then 61 → 43 MB. More in `docs/LOAD_TIME.md`.
 - results that change: none; the 21 examples are the same digit by digit.
 - next / blockers: none.
+
+## 2026-12-26 · T1325 · Claude (Duet)
+- done: CoolProp 8.1.0 tried in the browser engine on a branch (#365, closed without merging). The maintainer decided not to add it (D744). Measurements, accuracy against 406 published points and the 24 tests that use it as a reference: `docs/COOLPROP_TRIAL.md`.
+- results that change: none, documents only.
+- found: liquids under pressure from 0.95 Tc up are up to 39 % too light in the engine; T1326 follows.
+- next / blockers: none.

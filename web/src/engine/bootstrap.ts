@@ -566,12 +566,23 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       assay: runtime.assay_json as (request: string) => string,
     };
   });
+  // Trial T1325, not for main: with a CoolProp wheel in the list its import and first call are timed, and the memory in use is reported.
+  const memory = () => Math.round((pyodide as unknown as { _module: { HEAP8: Int8Array } })._module.HEAP8.length / 1048576);
+  if ((options.wheels ?? PYPI_WHEELS).some((wheel) => /coolprop/i.test(wheel))) {
+    timings.push({ step: "memory before CoolProp (MiB)", ms: memory() });
+    // `thermo` finds an installed CoolProp by itself and asks it for the boiling points of all its fluids; one of them (MD3M) ends Python here.
+    pyodide.runPython("import thermo.coolprop\nthermo.coolprop._has_CoolProp = False");
+    await step("import CoolProp", () => pyodide.runPython("import CoolProp.CoolProp"));
+    await step("first CoolProp call", () => pyodide.runPython("CoolProp.CoolProp.PropsSI('D', 'T', 300, 'Q', 0, 'R134a')"));
+  }
   if (options.warmup !== undefined) {
     await step("warm-up solve", () => api.simulate(JSON.stringify(options.warmup)));
   }
   const version = pyodide.runPython(
     "import opd_engine.adapter as a; a.get('reference').version()",
   ) as string;
+
+  timings.push({ step: "memory (MiB)", ms: memory() });
 
   return {
     timings,

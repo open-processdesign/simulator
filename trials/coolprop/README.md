@@ -1,6 +1,6 @@
 # Trial: CoolProp 8.1.0 in the browser engine (T1325)
 
-**Recommendation: do not add it now.** This branch is not for `main`. Asked for by the maintainer on 26 December 2026.
+**Recommendation: do not add it now.** This branch is not for `main`, so `TASKS.md` and `PROGRESS.md` do not mention it. Asked for by the maintainer on 26 December 2026.
 
 - CoolProp loads in the site's Python (Pyodide 314.0.8) and is far more accurate for refrigerants and near the critical point.
 - For carbon dioxide, propane and the other gases of GERG-2008 the site already has a method as accurate; for water it has IF97.
@@ -132,7 +132,7 @@ no answer: BWRS R32 boiling pressure Converged to trivial solution 1
 The engine's density of a compressed liquid is that of the boiling liquid times a factor for pressure (COSTALD), and the factor is dropped above
 0.95 Tc (`transport.compression`). There every method except TCPR, BWRS, GERG-2008 and IAPWS97 gives the density at the boiling point for any
 pressure: R134a at 362.7 K is 9 % too light at 5 MPa and 36 % at 80 MPa, R32 at 343 K 17 % at 10 MPa, propane at 360 K 5 % at 4 MPa.
-At the points from 0.9 Tc up PC-SAFT's own volume is within 2.4 % (R134a 1.5, R32 2.4, propane 1.0 %). A repair needs no CoolProp. Not begun: proposed as a task.
+At the points from 0.9 Tc up PC-SAFT's own volume is within 2.4 % (R134a 1.5, R32 2.4, propane 1.0 %). A repair needs no CoolProp. Not begun: proposed as T1326.
 
 ## Faults of the package in the browser
 

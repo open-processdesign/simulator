@@ -1386,6 +1386,7 @@ Faster and simpler, no new features. Site: T1303–T1309.
 | T1305 | **Compiled Python comes with the site** instead of being compiled in the browser; the large table of names is fetched when it is needed. | T1304 | Slowest places | done (Claude Duet) |
 | T1306 | **SciPy is loaded when a calculation needs it**, not by every start of the engine. | – | Slowest places | done (Claude Duet) |
 | T1307 | **SciPy is downloaded after the start**: 14 MB that neither the start nor a flash uses. | T1305, T1306 | Slowest places | done (Claude Duet) |
+| T1325 | **Try CoolProp in the browser engine**: start, memory, accuracy, and the tests that use it as a reference. | – | Maintainer | done (Claude Duet): not added, the maintainer's decision (D744); `docs/COOLPROP_TRIAL.md` |
 
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)
 

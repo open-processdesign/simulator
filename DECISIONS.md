@@ -1444,6 +1444,12 @@ Gnielinski, Petukhov's friction factor and Ergun are in `flow_correlations.py`; 
 
 So one fluid in one tube gets different coefficients: at Pr 5 the default roughness of the reboiler (0.046 mm in a 21 mm tube) gives 2 % more than the smooth wall at Re 5000 and 10 % more at 20 000. The equation was made for smooth walls. Whether the three should agree changes results and is the maintainer's decision.
 
+## D766 — The liquid film of the reboiler is that of a smooth wall (maintainer; written by Claude, Duet; T1331)
+
+Decided by the maintainer on 26 December 2026 on the finding in D765: in the tubes of thermosiphon and forced-circulation reboilers Gnielinski takes Petukhov's friction factor, as in the two exchangers. The equation was made for smooth walls. The pressure drop keeps the roughness, and the three lower limits of Re stay as they are.
+
+The liquid part of the tube now takes more of the length, and the start of boiling is located to one step only. With 40 steps the duty of the test case was then 1.04 % from that with 160, over the 1 % the test allows. The tolerance stays; the tubes are divided into 80 steps instead.
+
 ## D723 — Faster only where no bit changes (Claude, Duet; T1313, T1314)
 
 The maintainer asked for shorter solution times without other results. Two ways were possible: better starting values and fewer iterations, which move the last digits of every answer, or the same operations with less around them. The second was taken. `adapters/quick_phases.py` repeats the arithmetic of `thermo` for ln φ of Peng–Robinson, Soave–Redlich–Kwong, NRTL and UNIFAC in its order, without the derivatives, enthalpies and objects that nobody asks for at a trial composition; other models go on through `thermo`. The two-liquid search and the salt equilibria do short sums on plain numbers where that is exact, and leave products of matrices, logarithms and exponentials to numpy as before.

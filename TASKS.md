@@ -1376,6 +1376,7 @@ Found when the maintainer asked what is missing beside the calculation backlogs.
 | T1312 | **Time to solve a flowsheet, measured.** Every example and two larger rows of loops, natively and in Pyodide, with a comparison of the answers before and after a change. | T513, T518 | done (Claude Duet, 2026-12-26): `engine/scripts/measure_solve.py`, `web/scripts/measure-solve.mjs`; times in `docs/SOLVE_TIMES.md` |
 | T1313 | **Search for a further phase.** The largest part of the time of flowsheets with cubic equations of state, UNIFAC and NRTL: only ln φ is calculated, and what depends on temperature is kept. | T1312 | done (Claude Duet, 2026-12-26, D723): same answers to the last bit |
 | T1314 | **Two liquids and salt solutions.** Short sums on plain numbers instead of arrays, no function calculated twice at one point. | T1312, T514, T359 | done (Claude Duet, 2026-12-26, D723): same answers to the last bit |
+| T1331 | **Smooth wall for the liquid film of the reboiler tubes** (the maintainer's decision on D765), as in the shell-and-tube and double-pipe exchangers. Pressure drop keeps the roughness, the lower limits of Re stay. | T425, T1330 | done (Claude Duet, 2026-12-26, D766) |
 
 ## Optimization round (26 Dec 2026)
 

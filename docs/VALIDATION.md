@@ -702,6 +702,7 @@ No measured data were compared. The methods differ from each other by 30 % and m
 | The same: U 1341 W/(m²·K) at 59.2 kW/m² | the same; ours is 1 % lower | 1.5 % |
 | Mostinski coefficient 4855 W/(m²·K) | the same; ours is 4 % lower, because the book prints 0.104 for bar and `ht` has 0.100 | 0.5 % after that ratio |
 | Thermosiphon: head = losses, duty = latent heat of the vapour, sum of the local fluxes | balances | 1e-5 / 0.5 % / 1e-6 |
+| Liquid film in the tubes, smooth wall at any roughness (D766), Re 24 000 to 104 000 at Pr 3.3 | Dittus and Boelter, 0.023 Re^0.8 Pr^0.4 | 8 to 15 % higher; with the friction of the rough wall it was 20 to 47 % higher |
 | Weight of a homogeneous boiling column | exact logarithmic mean, as in Kern's method | 2 % |
 | Four times as many steps | the same circulation and duty | 1 % |
 

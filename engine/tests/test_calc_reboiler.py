@@ -88,7 +88,7 @@ def test_weight_of_a_homogeneous_boiling_column(monkeypatch):
 def test_steps_are_fine_enough(monkeypatch):
     g = {**{k: v for k, v in LOOP.items() if k != "fluid"}, "duty": None, "roughness": 4.6e-5}
     coarse = balance(BUTANE, g)
-    monkeypatch.setattr(module, "_STEPS", 160)
+    monkeypatch.setattr(module, "_STEPS", 4 * module._STEPS)
     fine = balance(BUTANE, g)
     assert coarse["circulation"] == pytest.approx(fine["circulation"], rel=0.01)
     assert coarse["duty"] == pytest.approx(fine["duty"], rel=0.01)

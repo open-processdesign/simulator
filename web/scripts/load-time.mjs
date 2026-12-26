@@ -99,6 +99,10 @@ async function visit(profile, url, wait, proxy) {
     const loaded = [];
     context.on("requestfinished", (request) => loaded.push(request));
     await page.addInitScript(record);
+    const open = new Set();
+    context.on("request", (r) => open.add(r)); context.on("requestfinished", (r) => open.delete(r)); context.on("requestfailed", (r) => { open.delete(r); console.error("FAILED", r.url().slice(0, 120), r.failure()?.errorText); });
+    page.on("console", (m) => console.error("CONSOLE", m.text().slice(0, 300))); page.on("pageerror", (e) => console.error("ERROR", e.message.slice(0, 300)));
+    setTimeout(() => console.error("OPEN", [...open].map((r) => r.url().slice(0, 100))), 15000);
     await page.goto(url);
     await page.getByRole("button", { name: "File", exact: true }).waitFor();
     const usable = await page.evaluate(() => performance.now());

@@ -13,7 +13,7 @@ export function serviceWorker(source: EngineSource): Plugin {
     name: "opd-service-worker",
     apply: "build",
     generateBundle(_, bundle) {
-      const built = Object.keys(bundle).filter((file) => !/(^|\/)engine-test[^/]*$|\.map$/.test(file) && file !== "index.html").sort();
+      const built = Object.keys(bundle).filter((file) => !/(^|\/)engine-test[^/]*$|\.map$/.test(file) && file !== "index.html" && !file.startsWith("engine/")).sort();
       const files = ["./", ...built, ...PUBLIC];
       const code = readFileSync(fileURLToPath(new URL("./worker.js", import.meta.url)), "utf8");
       const hash = createHash("sha256").update(code).update(JSON.stringify(files));
@@ -22,7 +22,7 @@ export function serviceWorker(source: EngineSource): Plugin {
       const constants: Record<string, unknown> = {
         __VERSION__: hash.digest("hex").slice(0, 12),
         __FILES__: files,
-        __ENGINE__: { cache: source.cache, from: [source.pyodide, ...source.wheels] },
+        __ENGINE__: { cache: source.cache, from: [source.pyodide, ...source.wheels, "./engine/"] },
       };
       this.emitFile({
         type: "asset", fileName: "sw.js",

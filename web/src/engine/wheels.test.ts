@@ -1,7 +1,6 @@
 import { deflateRawSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
-import { unpackPackages } from "./bootstrap";
-import { integrity, lockedWheels, unzip, writeFiles, type Lock } from "./wheels";
+import { integrity, lockedWheels, unpackPackages, unzip, writeFiles, type Lock } from "./wheels";
 
 /** A small zip archive; `stored` files are not compressed. */
 function zip(files: { path: string; text: string; stored?: boolean; method?: number }[], comment = ""): Uint8Array {

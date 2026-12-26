@@ -5,19 +5,8 @@
  * (`engine.spike.test.ts`), so both measure the same steps. See DECISIONS.md D011, D014.
  */
 import type { PyodideAPI } from "pyodide";
-import { finishBytecode, restoreBytecode, type BytecodeStore } from "./bytecode";
-import { download, lockedWheels, unzip, writeFiles, type Lock, type WheelFile } from "./wheels";
+import { writeFiles, type WheelFile } from "./wheels";
 import type { BinaryParameter, Component, Quantity, StudyVariable } from "@/opd/types";
-
-/** Packages built into the Pyodide distribution (compiled to WebAssembly). */
-export const PYODIDE_PACKAGES = ["numpy", "scipy", "pandas", "pydantic"];
-
-/** Downloads and unpacks all packages; needs no Python, so it runs beside the start of Python (T1304). */
-export async function unpackPackages(pyodideUrl: string, lock: Promise<Lock>, wheels: string[], get = download): Promise<WheelFile[]> {
-  const own = lock.then((read) => Promise.all(lockedWheels(read, PYODIDE_PACKAGES).map(({ file, sha256 }) => get(pyodideUrl + file, sha256).then(unzip))));
-  const all = await Promise.all([own, Promise.all(wheels.map((url) => get(url).then(unzip)))]);
-  return all.flat(2);
-}
 
 export interface Timing {
   step: string;
@@ -33,8 +22,10 @@ export interface BootOptions {
   /** Optional flowsheet solved once during boot, so the user's first run is fast
    * (`thermo` loads property data lazily on first use). */
   warmup?: unknown;
-  /** Where compiled Python is kept between visits. */
-  bytecode?: BytecodeStore;
+  /** Compiled Python that the build prepared (T1305); null if there is none. */
+  compiled?: Promise<WheelFile[] | null>;
+  /** Fetches the zip archive with the large table of names, while Python waits. Only if it is not among the packages. */
+  names?: () => Uint8Array;
 }
 
 export interface BinaryParameterRow {
@@ -430,8 +421,8 @@ export interface Engine {
   validate(doc: unknown): EngineIssue[];
   timings: Timing[];
   version: string;
-  /** Call once after the start: keeps the compiled engine for the next visit. */
-  keepBytecode(): Promise<void>;
+  /** Call once after the start: frees the memory of the compiled files. */
+  tidy(): void;
 }
 
 export interface EngineIssue {
@@ -451,6 +442,20 @@ export interface EngineResult {
 }
 
 const PACKAGE_ROOT = "/home/pyodide/opd_engine";
+const COMPILED = "/pyc";
+
+/** `chemicals` looks for a name in its small tables first. Only when they do not have it, the large one is fetched. */
+const NAMES_ON_DEMAND = `def _names_on_demand(fetch):
+    import io, os, site, zipfile
+    from chemicals.identifiers import ChemicalMetadataDB
+    load = ChemicalMetadataDB.autoload_main_db
+    def autoload_main_db(self):
+        if self.main_db is not None and not os.path.exists(self.main_db):
+            with zipfile.ZipFile(io.BytesIO(fetch().to_bytes())) as archive:
+                archive.extractall(site.getsitepackages()[0])
+        return load(self)
+    ChemicalMetadataDB.autoload_main_db = autoload_main_db
+_names_on_demand`;
 
 export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Promise<Engine> {
   const timings: Timing[] = [];
@@ -471,12 +476,18 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       pyodide.FS.writeFile(full, text);
     }
   });
-  const store = options.bytecode;
-  const restored = store ? await step("load compiled engine", () => restoreBytecode(pyodide, store)) : false;
+  if (options.compiled) {
+    await step("load compiled engine", async () => {
+      const files = await options.compiled;
+      if (files) writeFiles(pyodide, COMPILED, files);
+      pyodide.runPython(`import sys\nsys.pycache_prefix = "${COMPILED}"\nsys.dont_write_bytecode = True`);
+    });
+  }
   const api = await step("import engine", () => {
     pyodide.runPython(`import importlib, sys\nimportlib.invalidate_caches()\nif "/home/pyodide" not in sys.path: sys.path.insert(0, "/home/pyodide")`);
     const runtime = pyodide.pyimport("opd_engine.runtime");
     pyodide.runPython("import opd_engine.adapters.reference");
+    if (options.names) pyodide.runPython(NAMES_ON_DEMAND)(options.names);
     return {
       simulate: runtime.simulate_json as (doc: string) => string,
       tool: runtime.tool_json as (name: string, doc: string, request: string) => string,
@@ -579,7 +590,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
   return {
     timings,
     version,
-    keepBytecode: async () => { if (store) await finishBytecode(pyodide, store, restored); },
+    tidy: () => pyodide.runPython(`import shutil, sys\nsys.pycache_prefix = None\nshutil.rmtree("${COMPILED}", ignore_errors=True)`),
     simulate(doc: unknown): EngineResult {
       return JSON.parse(api.simulate(JSON.stringify(doc))) as EngineResult;
     },

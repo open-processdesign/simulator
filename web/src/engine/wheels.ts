@@ -1,5 +1,5 @@
 import type { PyodideAPI } from "pyodide";
-import { openZip } from "@/lib/zip";
+import { openZip } from "../lib/zip.ts";
 
 /**
  * Downloads and unpacks Python packages outside Python (T1304). A wheel is a zip file. Pyodide's own loader unpacks it
@@ -55,4 +55,14 @@ export function writeFiles(pyodide: PyodideAPI, folder: string, files: WheelFile
     if (!made.has(parent)) { pyodide.FS.mkdirTree(parent); made.add(parent); }
     pyodide.FS.writeFile(full, data, { canOwn: true });
   }
+}
+
+/** Packages built into the Pyodide distribution (compiled to WebAssembly). */
+export const PYODIDE_PACKAGES = ["numpy", "scipy", "pandas", "pydantic"];
+
+/** Downloads and unpacks all packages; needs no Python, so it runs beside the start of Python (T1304). */
+export async function unpackPackages(pyodideUrl: string, lock: Promise<Lock>, wheels: string[], get = download): Promise<WheelFile[]> {
+  const own = lock.then((read) => Promise.all(lockedWheels(read, PYODIDE_PACKAGES).map(({ file, sha256 }) => get(pyodideUrl + file, sha256).then(unzip))));
+  const all = await Promise.all([own, Promise.all(wheels.map((url) => get(url).then(unzip)))]);
+  return all.flat(2);
 }

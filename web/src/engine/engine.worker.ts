@@ -4,11 +4,12 @@
  * Pyodide and its packages come from the jsDelivr CDN; thermo/chemicals/fluids from PyPI. All downloads start at once.
  */
 import { loadPyodide } from "pyodide";
-import { bytecodeStore } from "@/sw/bytecodeStore";
+import pack from "virtual:engine-pack";
 import { keepEngine } from "@/sw/engineCache";
-import { bootEngine, unpackPackages, type Engine } from "./bootstrap";
+import { bootEngine, type Engine } from "./bootstrap";
 import { engineSource } from "./source";
 import { OPD_ENGINE_SOURCES } from "./sources";
+import { download, unpackPackages, unzip } from "./wheels";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 import warmup from "../../../examples/flash-drum.opd.json";
 
@@ -20,6 +21,22 @@ const source = engineSource(import.meta.env);
 const absolute = (url: string) => new URL(url, self.location.href).href;
 const PYODIDE_URL = absolute(source.pyodide);
 const WHEELS = source.wheels.map(absolute);
+/** Files that the build prepared (T1305). */
+const PACK_URL = absolute("../engine/");
+const CHEMICALS = /\/chemicals-[^/]*\.whl$/;
+
+/** The prepared `chemicals` comes without its large table of names; if it cannot be loaded, the whole wheel does. */
+const get = (url: string, sha256?: string) => (pack && CHEMICALS.test(url) ? download(PACK_URL + pack.chemicals).catch(() => download(url)) : download(url, sha256));
+
+/** Python waits for this file, so the request holds up the worker. */
+function names(): Uint8Array {
+  const request = new XMLHttpRequest();
+  request.open("GET", PACK_URL + pack!.names, false);
+  request.responseType = "arraybuffer";
+  request.send();
+  if (request.status !== 200) throw new Error(`${PACK_URL + pack!.names}: ${request.status}`);
+  return new Uint8Array(request.response as ArrayBuffer);
+}
 
 const ready: Promise<Engine> = (async () => {
   const start = performance.now();
@@ -28,15 +45,18 @@ const ready: Promise<Engine> = (async () => {
     if (!answer.ok) throw new Error(`${answer.url}: ${answer.status}`);
     return answer.json();
   });
-  const packages = unpackPackages(PYODIDE_URL, lock, WHEELS);
+  const packages = unpackPackages(PYODIDE_URL, lock, WHEELS, get);
   packages.catch(() => {}); // reported by bootEngine, which waits for it
+  // Without the compiled files Python compiles by itself, as in development.
+  const compiled = pack ? Promise.all([pack.python, pack.engine].map((name) => download(PACK_URL + name).then(unzip))).then((all) => all.flat(), () => null) : undefined;
   const pyodide = await loadPyodide({ indexURL: PYODIDE_URL, lockFileContents: lock, packageBaseUrl: PYODIDE_URL });
   const runtimeMs = Math.round(performance.now() - start);
   const engine = await bootEngine(pyodide, {
     sources: OPD_ENGINE_SOURCES,
     packages,
     warmup,
-    bytecode: import.meta.env.PROD ? await bytecodeStore(source.cache, OPD_ENGINE_SOURCES).catch(() => undefined) : undefined,
+    compiled,
+    names: pack ? names : undefined,
     onProgress: (step) => post({ type: "progress", step }),
   });
   engine.timings.unshift({ step: "load Python runtime", ms: runtimeMs });
@@ -44,8 +64,8 @@ const ready: Promise<Engine> = (async () => {
   if (import.meta.env.PROD) {
     // After the page has been told: none of this may delay the first calculation, or stop it.
     setTimeout(() => void (async () => {
-      if (await keepEngine(source.cache, [PYODIDE_URL, ...WHEELS])) post({ type: "kept" });
-      await engine.keepBytecode();
+      engine.tidy();
+      if (await keepEngine(source.cache, [PYODIDE_URL, PACK_URL, ...WHEELS], pack ? [PACK_URL + pack.names] : [])) post({ type: "kept" });
     })().catch(() => {}));
   }
   return engine;

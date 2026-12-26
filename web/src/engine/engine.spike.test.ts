@@ -12,8 +12,10 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadPyodide } from "pyodide";
-import { bootEngine, PYODIDE_PACKAGES, unpackPackages } from "./bootstrap";
+import { bootEngine } from "./bootstrap";
+import { PACK_FOLDER, type EnginePack } from "./pack";
 import { PYODIDE_VERSION } from "./versions";
+import { PYODIDE_PACKAGES, unpackPackages, unzip } from "./wheels";
 
 const DIST = process.env.PYODIDE_DIST;
 const WHEEL_DIR = process.env.WHEEL_DIR;
@@ -48,8 +50,8 @@ function packageBytes(dist: string, names: string[]): number {
 
 const read = async (path: string) => new Uint8Array(readFileSync(path));
 const wheelFiles = () => readdirSync(WHEEL_DIR!).filter((f) => f.endsWith(".whl"));
-const packages = () => unpackPackages(`${DIST}/`, Promise.resolve(JSON.parse(readFileSync(join(DIST!, "pyodide-lock.json"), "utf-8"))),
-  wheelFiles().map((f) => join(WHEEL_DIR!, f)), read);
+const packages = (get = read) => unpackPackages(`${DIST}/`, Promise.resolve(JSON.parse(readFileSync(join(DIST!, "pyodide-lock.json"), "utf-8"))),
+  wheelFiles().map((f) => join(WHEEL_DIR!, f)), get);
 
 const MB = (bytes: number) => Math.round((bytes / 1e6) * 10) / 10;
 
@@ -102,28 +104,34 @@ describe.skipIf(!DIST || !WHEEL_DIR)("engine in Pyodide (T03 spike)", () => {
     console.log(JSON.stringify(report, null, 2));
   });
 
-  it("starts from kept compiled files with the same results (T173)", { timeout: 600_000 }, async () => {
+  it("starts from the files of the engine pack with the same results (T1305)", { timeout: 600_000 }, async () => {
     const example = JSON.parse(readFileSync(join(ROOT, "examples", "flash-drum.opd.json"), "utf-8"));
-    let kept: Uint8Array | null = null;
-    const boot = async () => {
+    const { files } = JSON.parse(readFileSync(join(PACK_FOLDER, "manifest.json"), "utf-8")) as { files: EnginePack };
+    const packed = (name: keyof EnginePack) => new Uint8Array(readFileSync(join(PACK_FOLDER, files[name])));
+    const boot = async (pack: boolean) => {
       const pyodide = await loadPyodide({ indexURL: DIST, packageCacheDir: DIST });
+      let asked = 0;
       const engine = await bootEngine(pyodide, {
-        sources: pythonSources(join(ROOT, "engine", "opd_engine")), packages: packages(),
-        bytecode: { load: async () => kept, save: async (data) => { kept = new Uint8Array(data); } },
+        sources: pythonSources(join(ROOT, "engine", "opd_engine")),
+        packages: pack ? packages(async (path) => (path.includes("/chemicals-") ? packed("chemicals") : read(path))) : packages(),
+        ...(pack && { compiled: Promise.all([unzip(packed("python")), unzip(packed("engine"))]).then((all) => all.flat()), names: () => { asked++; return packed("names"); } }),
       });
       const result = engine.simulate(example);
-      await engine.keepBytecode();
-      expect(pyodide.runPython('import os; os.path.exists("/pyc") or os.path.exists("/pyc.tar")')).toBe(false);
-      return { result, ms: engine.timings.find((s) => s.step === "import engine")!.ms };
+      expect(asked).toBe(0);
+      const compiled = pyodide.runPython("import thermo; thermo.__cached__.startswith('/pyc') and __import__('os').path.exists(thermo.__cached__)");
+      engine.tidy();
+      expect(pyodide.runPython('import os; os.path.exists("/pyc")')).toBe(false);
+      // A name that only the large table has.
+      const rare = pyodide.runPython("from chemicals import CAS_from_any; CAS_from_any('2-furanacetic acid')");
+      expect(asked).toBe(pack ? 1 : 0);
+      expect(() => pyodide.runPython("CAS_from_any('no such chemical')")).toThrow("not recognized");
+      return { result, compiled, rare, ms: engine.timings.find((s) => s.step === "import engine")!.ms };
     };
-    const first = await boot();
-    expect(kept).not.toBeNull();
-    const second = await boot();
-    const values = (r: typeof first) => ({ ...(r.result.document.results as object), timestamp: null });
-    expect(values(second)).toEqual(values(first));
-    expect(second.ms).toBeLessThan(first.ms);
-    kept = new Uint8Array([1, 2, 3]);
-    expect((await boot()).result.converged).toBe(true);
-    expect((kept as Uint8Array).length).toBeGreaterThan(1e6);
+    const without = await boot(false), prepared = await boot(true);
+    const values = (r: typeof without) => ({ ...(r.result.document.results as object), timestamp: null });
+    expect(values(prepared)).toEqual(values(without));
+    expect([without.rare, prepared.rare]).toEqual(["2745-26-8", "2745-26-8"]);
+    expect([without.compiled, prepared.compiled]).toEqual([false, true]);
+    expect(prepared.ms).toBeLessThan(without.ms);
   });
 });

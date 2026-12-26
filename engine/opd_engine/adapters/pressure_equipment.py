@@ -2,8 +2,6 @@
 
 import math
 
-from scipy.integrate import solve_ivp
-
 
 def polytropic_enthalpy(inlet_h, inlet_p, outlet_p, efficiency, vapor_volume):
     """Integrate ηₚ dh = V dp with constant differential efficiency.
@@ -11,6 +9,8 @@ def polytropic_enthalpy(inlet_h, inlet_p, outlet_p, efficiency, vapor_volume):
     Volumes follow the gas model at each pressure and enthalpy. See
     https://doi.org/10.3390/en17133260 for the differential efficiency definition.
     """
+    from scipy.integrate import solve_ivp
+
     log_ratio = math.log(outlet_p / inlet_p)
     if log_ratio == 0:
         return inlet_h

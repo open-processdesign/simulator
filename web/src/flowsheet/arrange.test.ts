@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { emptyFlowsheet } from "@/opd/types";
-import { arrange } from "./arrange";
+import { arrange, besideOthers } from "./arrange";
 import { clampPanel } from "@/state/workspace";
 
 it("places sources, branches, recycle loops and disconnected units once each", () => {
@@ -20,4 +20,12 @@ it("bounds both panel widths and rejects invalid preferences", () => {
   expect(clampPanel(-1, "left")).toBe(224);
   expect(clampPanel(1200, "right")).toBe(480);
   expect(clampPanel(NaN, "right")).toBe(336);
+});
+
+it("puts units added one after the other beside each other", () => {
+  const placed: { x: number; y: number }[] = [];
+  for (let n = 0; n < 20; n++) placed.push(besideOthers({ x: 200, y: 150 }, placed));
+  expect(placed[0]).toEqual({ x: 200, y: 150 });
+  expect(placed[1].x).toBeGreaterThan(290); // a symbol is 96 wide
+  placed.forEach((a, i) => placed.slice(i + 1).forEach((b) => expect(Math.abs(a.x - b.x) >= 128 || Math.abs(a.y - b.y) >= 112).toBe(true)));
 });

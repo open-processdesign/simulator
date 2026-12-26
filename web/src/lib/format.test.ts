@@ -7,6 +7,13 @@ describe("numbers", () => {
     expect(formatNumber(78.114, "tr", 2)).toBe("78,11");
   });
 
+  it("shows a small negative number that rounds to zero without a sign", () => {
+    expect(formatNumber(-0.004, "tr", 2)).toBe("0,00");
+    expect(formatNumber(-0, "en", 1)).toBe("0.0");
+    expect(formatNumber(-0.005, "en", 2)).toBe("-0.01");
+    expect(formatNumber(-12, "en", 0)).toBe("-12");
+  });
+
   it("parses decimal points and commas, rejects text", () => {
     expect(parseNumber("0.05")).toBe(0.05);
     expect(parseNumber("0,05")).toBe(0.05);

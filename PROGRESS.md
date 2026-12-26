@@ -2583,3 +2583,9 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - results that change: densities of liquids between 0.95 Tc and Tc above 10 bar and the vapour pressure, and what is calculated from them. Below 0.95 Tc none; the 21 examples are the same in every number.
 - known limits: water, hydrogen and methanol up to 14 % at the highest pressures, carried over from COSTALD below 0.95 Tc.
 - next / blockers: none.
+
+## 2026-12-26 · T1333 · Claude (Duet)
+- done: seven places where somebody who had never seen the app got stuck (D767), and the welcome card, which lay over the examples of the File menu on a phone.
+- results that change: none; only texts and the drawing.
+- for the maintainer: component names in Turkish; whether the settings window should open on the inputs while some are missing.
+- next / blockers: none.

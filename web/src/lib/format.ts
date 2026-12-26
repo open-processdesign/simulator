@@ -1,6 +1,8 @@
 /** Locale-aware number formatting (decimal comma in Turkish, DESIGN_SYSTEM.md → Language). */
 export function formatNumber(value: number, lang: string | undefined, digits = 2): string {
-  return value.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  // What rounds to zero is shown as 0.00, not as -0.00.
+  const shown = Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value;
+  return shown.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 /** Parse user input that may use a decimal comma. Returns null if it is not a number. */

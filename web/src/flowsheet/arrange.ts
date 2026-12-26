@@ -23,3 +23,14 @@ export function arrange(doc: Flowsheet) {
   }
   return positions;
 }
+
+const COLUMN = 144, ROW = 128;
+
+/** The free place for a new unit next to `at`: to the right, to the left, then in the rows below and above. */
+export function besideOthers(at: { x: number; y: number }, taken: { x: number; y: number }[]) {
+  const free = (x: number, y: number) => taken.every((t) => Math.abs(t.x - x) >= COLUMN - 16 || Math.abs(t.y - y) >= ROW - 16);
+  for (let ring = 0; ; ring++)
+    for (const row of ring ? [ring, -ring] : [0])
+      for (const column of [0, 1, 2, -1, -2])
+        if (free(at.x + column * COLUMN, at.y + row * ROW)) return { x: at.x + column * COLUMN, y: at.y + row * ROW };
+}

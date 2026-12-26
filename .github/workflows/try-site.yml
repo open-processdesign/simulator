@@ -1,0 +1,62 @@
+# Opens and solves everything on the site as a visitor would, beside an older version (T1332). Started by hand; on a pull request that changes the trial itself, too.
+name: try site
+on:
+  pull_request:
+    paths: ["web/scripts/try-site.mjs", ".github/workflows/try-site.yml"]
+  workflow_dispatch:
+    inputs:
+      before:
+        description: Commit to compare with (empty for none)
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: try-site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parts: ["examples", "reboiler,offline,phone,languages,beginner"]
+        share: ["1/1"]
+        include:
+          - { parts: tools, share: "1/3" }
+          - { parts: tools, share: "2/3" }
+          - { parts: tools, share: "3/3" }
+    defaults:
+      run:
+        shell: bash # with pipefail
+    env:
+      BEFORE: ${{ inputs.before }}
+      ONLY: ${{ matrix.parts }}
+      SHARE: ${{ matrix.share }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: new
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: new/web/package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: new/web
+      - if: ${{ inputs.before != '' }}
+        run: |
+          git -C new worktree add ../old "$BEFORE"
+          cd old/web && npm ci && npm run build
+      - run: npm run try-site -- ${BEFORE:+--before ../../old/web/dist} --only "$ONLY" --share "$SHARE" --save answers.json | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: new/web
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: answers ${{ strategy.job-index }}
+          path: new/web/answers.json
+          retention-days: 14

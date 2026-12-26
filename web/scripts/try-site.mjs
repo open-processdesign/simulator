@@ -1,0 +1,529 @@
+/**
+ * Tries the site the way a visitor does and compares its answers with those of another version (T1332).
+ *
+ *   npm run try-site                                                       # the live site
+ *   npm run try-site -- dist                                               # a build of this folder
+ *   npm run try-site -- https://… --before ../../old/web/dist              # every number beside those of an older build
+ *   npm run try-site -- dist --only examples,tools --match column          # some parts, examples and tools with this in their name
+ *   npm run try-site -- --only tools --share 2/3                           # the second third of the tools, for machines side by side
+ *
+ * Parts: `examples` opens every example from the File menu, runs it and opens every section of its results;
+ * `reboiler` rates a thermosiphon, a forced-circulation and a kettle reboiler; `tools` presses Calculate once in every tool of the
+ * Analysis page as it stands (a tool that needs a flowsheet gets the first of BASES that it accepts); `offline` solves without a
+ * network after one visit; `beginner` adds units by click and runs with a missing input, in Turkish; `phone` and `languages` solve at 390 px and in Turkish and English and look for text that does not fit or is missing.
+ *
+ * Reported as a problem: no convergence, an error message, anything the console calls an error, a failed request, and
+ * NaN, undefined or a key of a missing translation on the screen. Exit 1 if there is one. A number that differs from
+ * the older build by more than `--tolerance` (relative, default 1e-9) is listed, but is not a problem by itself.
+ * `--save f.json` keeps every answer. Needs Playwright's Chromium or E2E_CHROME. `WORKERS` pages work side by side (default 4).
+ */
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { chromium } from "@playwright/test";
+import { withPairs } from "../src/i18n/pairs.ts";
+import { serve } from "./serve.mjs";
+
+const LIVE = "https://open-processdesign.github.io/simulator/";
+const PARTS = ["examples", "reboiler", "tools", "offline", "phone", "languages", "beginner"];
+const { values: options, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { before: { type: "string" }, only: { type: "string", default: PARTS.join() }, match: { type: "string", default: "" }, share: { type: "string", default: "1/1" }, save: { type: "string" }, tolerance: { type: "string", default: "1e-9" } },
+});
+const WORKERS = Number(process.env.WORKERS ?? 4);
+const parts = options.only.split(",");
+const [share, shares] = options.share.split("/").map(Number);
+if (parts.some((p) => !PARTS.includes(p))) throw new Error(`--only takes ${PARTS.join(", ")}`);
+
+const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+const texts = Object.fromEntries(["en", "tr"].map((language, k) => [language, withPairs(read(`../locales/${language}.json`), read("../locales/tools.json"), k)]));
+/** The words on the screen for a key of the locales. */
+const say = (key, language = "en") => {
+  const found = key.split(".").reduce((node, part) => node?.[part], texts[language]);
+  if (typeof found !== "string") throw new Error(`No text ${key} (${language})`);
+  return found;
+};
+const EXAMPLES = readdirSync(fileURLToPath(new URL("../../examples/", import.meta.url))).filter((f) => f.endsWith(".opd.json")).sort()
+  .map((file) => ({ id: file.replace(".opd.json", ""), title: read(`../../examples/${file}`).name }));
+const example = (id) => EXAMPLES.find((e) => e.id === id);
+
+/** Flowsheets for the tools that need one, in this order; the first that a tool accepts is used. */
+const BASES = ["benzene-toluene-rigorous-column", "hda-benzene-plant-template", "toluene-cooler-shell-and-tube", "ethanol-extractive-distillation", "two-stage-co2-membranes", "acetone-absorber-stripper"];
+/** Tools whose button is not the one of their form: what to press, after choosing something where the tool asks for it. */
+const BUTTONS = { quality: "analysis.quality.run", validation: "analysis.validation.run", hazop: "safety.hazop.prepare", processes: "analysis.processes.solve", profiles: "analysis.profiles.solve" };
+/** Lists, and tools that show their numbers without a button. */
+const NO_BUTTON = ["film", "tray_equations", "data_library", "tags", "material_schedule", "alarms", "sheets", "hazards", "compatibility", "safety_report", "class_check", "revisions"];
+
+/** In the page: what the engine is asked and what it answers, with every digit. */
+function record() {
+  const seen = (window.trial = { ready: false, kept: false, failed: null, open: 0, last: 0, answers: [] });
+  const Original = window.Worker;
+  window.Worker = class extends Original {
+    asked = new Map();
+    constructor(url, options) {
+      super(url, options);
+      this.addEventListener("message", ({ data }) => {
+        seen.last = performance.now();
+        if (data?.type === "ready") seen.ready = true;
+        if (data?.type === "kept") seen.kept = true;
+        if (data?.type === "failed") seen.failed = data.error;
+        const name = this.asked.get(data?.id);
+        if (!name || data.type === "partial") return;
+        this.asked.delete(data.id);
+        seen.open--;
+        seen.answers.push({ name, ms: data.ms, error: data.type === "error" ? data.error : undefined, result: data.result });
+      });
+    }
+    postMessage(message, ...rest) {
+      if (message?.type === "simulate" || message?.type === "calculate") {
+        this.asked.set(message.id, message.name ?? "simulate");
+        seen.open++;
+      }
+      super.postMessage(message, ...rest);
+    }
+  };
+}
+
+const problems = [];
+/** Adds what the page complains about to `problems`, under the name of what is being tried. */
+function watch(page, site) {
+  const at = { name: "opening the site" };
+  const add = (text) => {
+    problems.push({ site: site.name, at: at.name, text: text.slice(0, 600) });
+    console.error(`  ${site.name}, ${at.name}: ${text.slice(0, 600)}`);
+  };
+  page.on("pageerror", (error) => add(`uncaught: ${error.message}`));
+  page.on("console", (message) => message.type() === "error" && add(`console: ${message.text()}`));
+  page.on("requestfailed", (request) => !at.offline && request.failure()?.errorText !== "net::ERR_ABORTED" && add(`request failed: ${request.url()} ${request.failure()?.errorText}`));
+  page.on("response", (response) => response.status() >= 400 && add(`HTTP ${response.status()}: ${response.url()}`));
+  return { at, add };
+}
+
+/** A new visitor. */
+async function visitor(browser, site, settings = {}) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "en-US", ...settings });
+  await context.addInitScript(record);
+  const page = await context.newPage();
+  page.setDefaultTimeout(30_000);
+  const watched = watch(page, site);
+  await page.goto(site.url);
+  return { context, page, ...watched, close: () => context.close() };
+}
+
+async function engineReady(page) {
+  await page.waitForFunction(() => window.trial.ready || window.trial.failed, null, { timeout: 180_000 });
+  const failed = await page.evaluate(() => window.trial.failed);
+  if (failed) throw new Error(`the engine did not start: ${failed}`);
+}
+
+/** The list with this label; the label holds the list, so its text goes on with the options. */
+const choice = (page, name) => page.locator("main label").filter({ hasText: new RegExp(`^\\s*${name}`) }).locator("select").first();
+
+async function open(page, title, language = "en") {
+  await page.getByRole("button", { name: say("file.menu", language), exact: true }).click();
+  await page.getByRole("menuitem", { name: title, exact: true }).click();
+  const skip = page.getByRole("button", { name: say("tour.skip", language), exact: true });
+  if (await skip.isVisible()) await skip.click();
+}
+
+/** What the engine answers to `act`, once it has had nothing to do for half a second. */
+async function answersTo(page, act, timeout = 180_000, name = "") {
+  const before = await page.evaluate(() => window.trial.answers.length);
+  await act();
+  await page.waitForFunction(([n, wanted]) => window.trial.answers.slice(n).some((a) => a.name.includes(wanted)) && window.trial.open === 0 && performance.now() - window.trial.last > 500, [before, name], { timeout, polling: 100 });
+  return page.evaluate((n) => window.trial.answers.slice(n), before);
+}
+
+/** Wrong text on the screen: numbers that are none, and keys of missing translations. */
+async function wrongText(page, add, where) {
+  const text = await page.locator("main").innerText();
+  for (const found of new Set(text.match(/\bNaN\b|\bundefined\b|\bInfinity\b|\[object \w+\]|\{\{\w+\}\}|\b(?:analysis|results|flowsheet|issues|safety|quantities|run|status_bar)\.[a-z_]+(?:\.[a-z_]+)*\b/g))) add(`${where}: “${found}” on the screen`);
+}
+
+const short = (result) => ({ converged: result.converged, issues: result.issues, results: Object.fromEntries(Object.entries(result.document?.results ?? {}).filter(([key]) => key !== "timestamp")) });
+const messages = (issues, severity) => (issues ?? []).filter((i) => i.severity === severity).map((i) => i.message_key);
+
+async function solve(page, language = "en") {
+  // Views ask the engine for other things meanwhile; only the answer to Run counts.
+  const answer = (await answersTo(page, () => page.getByRole("button", { name: say("actions.run", language), exact: true }).click(), undefined, "simulate")).find((a) => a.name === "simulate");
+  if (answer.error) throw new Error(answer.error);
+  return { ...short(answer.result), ms: answer.ms };
+}
+
+/** Opens every section of the results. */
+async function sections(page, add, language = "en") {
+  await page.evaluate(() => { location.hash = "#/results"; });
+  const items = page.getByRole("navigation", { name: say("results.sections_label", language) }).getByRole("button");
+  await items.first().waitFor();
+  const names = await items.allInnerTexts();
+  for (let k = 0; k < names.length; k++) {
+    await items.nth(k).click();
+    await wrongText(page, add, names[k].trim());
+  }
+  return names.length;
+}
+
+/** Gives up on `work` after `ms`, also when the page itself no longer answers. */
+async function limit(ms, work) {
+  let timer;
+  try {
+    return await Promise.race([work(), new Promise((_, fail) => { timer = setTimeout(() => fail(new Error(`no answer within ${ms / 1000} s`)), ms); })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Shares `list` among a few pages, each with its own visitor. */
+async function together(browser, site, list, work, settings) {
+  const queue = [...list];
+  await Promise.all(Array.from({ length: Math.min(WORKERS, queue.length) }, async () => {
+    const guest = await visitor(browser, site, settings);
+    try {
+      await engineReady(guest.page);
+      for (let item; (item = queue.shift()); ) await work(guest, item);
+    } finally {
+      await guest.close();
+    }
+  }));
+}
+
+const TRY = {
+  async examples(browser, site) {
+    const out = {};
+    await together(browser, site, EXAMPLES.filter((e) => e.id.includes(options.match)), async ({ page, at, add }, { id, title }) => {
+      at.name = id;
+      try {
+        await open(page, title);
+        out[id] = await solve(page);
+        const state = await page.getByTestId("run-state").innerText();
+        if (!out[id].converged || state !== say("status_bar.converged")) add(`not solved: ${state} ${messages(out[id].issues, "error").join(", ")}`);
+        await wrongText(page, add, "flowsheet");
+        out[id].sections = await sections(page, add);
+        for (const view of ["components", "thermo"]) {
+          await page.evaluate((v) => { location.hash = `#/${v}`; }, view);
+          await page.locator("main").getByRole("heading").first().waitFor();
+          await wrongText(page, add, view);
+        }
+      } catch (error) {
+        add(String(error.message ?? error));
+      }
+    });
+    return out;
+  },
+
+  async reboiler(browser, site) {
+    const out = {};
+    const guest = await visitor(browser, site);
+    const { page, at, add } = guest;
+    try {
+      await engineReady(page);
+      await page.evaluate(() => { location.hash = "#/analysis"; });
+      await tools(page).filter({ hasText: say("analysis.reboiler.title") }).first().click();
+      await choice(page, say("quantities.input_from")).selectOption("typed");
+      for (const service of ["thermosiphon", "forced", "kettle"]) {
+        at.name = `reboiler, ${service}`;
+        await choice(page, say("analysis.reboiler.service")).selectOption(service);
+        const [answer] = await answersTo(page, () => page.getByRole("button", { name: say("analysis.calculate"), exact: true }).click());
+        out[service] = { answers: [answer] };
+        if (answer.error || !answer.result?.ok) add(`no answer: ${answer.error ?? messages(answer.result.issues, "error").join(", ")}`);
+        await wrongText(page, add, "answer");
+      }
+    } catch (error) {
+      add(String(error.message ?? error));
+    } finally {
+      await guest.close();
+    }
+    return out;
+  },
+
+  async tools(browser, site) {
+    const out = {};
+    const keys = Object.entries(texts.en.analysis).filter(([, v]) => typeof v?.title === "string" && typeof v.intro === "string");
+    const keyOf = (title) => keys.find(([, v]) => v.title === title)?.[0] ?? title;
+    let names = null;
+    for (const base of BASES) {
+      const left = names && names.filter((n) => !["calculated", "opened"].includes(out[keyOf(n)]?.state));
+      if (left && !left.length) break;
+      // Every page opens and solves the flowsheet itself, then takes tools from one list.
+      let queue = left && [...left];
+      await Promise.all(Array.from({ length: Math.min(WORKERS, left?.length ?? WORKERS) }, async () => {
+        const prepare = async () => {
+          const guest = await visitor(browser, site);
+          const { page, at } = guest;
+          at.name = `tools on ${base}`;
+          await engineReady(page);
+          // A second process, for the tools that compare.
+          await open(page, example("benzene-toluene-column").title);
+          await open(page, example(base).title);
+          if (!(await solve(page)).converged) throw new Error(`${base} is not solved`);
+          await page.evaluate(() => { location.hash = "#/analysis"; });
+          await tools(page).first().waitFor();
+          return guest;
+        };
+        let guest = await prepare();
+        names ??= (await tools(guest.page).allInnerTexts()).map((n) => n.trim()).filter((n) => keyOf(n).includes(options.match)).filter((_, k) => k % shares === share - 1);
+        queue ??= [...names];
+        for (let name; (name = queue.shift()); ) {
+          const { page, at, add } = guest;
+          const key = keyOf(name);
+          at.name = `tool ${key}, on ${base}`;
+          try {
+            await limit(key === "validation" ? 600_000 : 120_000, async () => {
+              await tools(page).filter({ hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }).click();
+              await page.getByRole("heading", { level: 1, name, exact: true }).waitFor();
+              out[key] = { base, ...(await tryTool(page, key, add)) };
+              await wrongText(page, add, "answer");
+            });
+          } catch (error) {
+            out[key] = { base, state: "stopped" };
+            add(String(error.message ?? error));
+            await limit(5000, guest.close).catch(() => {}); // the calculation may still hold the page
+            guest = await prepare();
+          }
+          console.error(`  ${site.name}, ${key} on ${base}: ${out[key].state} ${out[key].seconds?.toFixed(1) ?? ""} ${out[key].why ?? out[key].errors ?? ""}`);
+        }
+        await guest.close();
+      }));
+    }
+    return out;
+  },
+
+  async offline(browser, site) {
+    const guest = await visitor(browser, site);
+    const { page, context, at, add } = guest;
+    const { id, title } = example("benzene-toluene-column");
+    const out = {};
+    try {
+      at.name = `offline, ${id}`;
+      await engineReady(page);
+      await open(page, title);
+      out.online = await solve(page);
+      await page.waitForFunction(() => window.trial.kept && navigator.serviceWorker.controller, null, { timeout: 120_000 });
+      at.offline = true;
+      await context.setOffline(true);
+      await page.reload();
+      await engineReady(page);
+      await open(page, title);
+      out.offline = await solve(page);
+      out.offline.sections = await sections(page, add);
+      const moved = differences(out.online.results, out.offline.results);
+      if (!out.offline.converged || moved.length) add(`another answer without a network: ${moved.slice(0, 3).map((d) => d.place).join("; ")}`);
+    } catch (error) {
+      add(String(error.message ?? error));
+    } finally {
+      await guest.close();
+    }
+    return out;
+  },
+
+  async phone(browser, site) {
+    const guest = await visitor(browser, site, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const { page, at, add } = guest;
+    const { id, title } = example("hda-recycle-loop");
+    const out = {};
+    try {
+      at.name = `phone, ${id}`;
+      await engineReady(page);
+      page.setDefaultTimeout(8000);
+      await open(page, title).catch(async () => {
+        add("the example in the File menu cannot be pressed; tried again without the welcome card");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: say("tour.skip"), exact: true }).click();
+        await open(page, title);
+      });
+      out[id] = await solve(page);
+      if (!out[id].converged) add("not solved");
+      const fits = async (where) => {
+        const width = await page.evaluate(() => document.documentElement.scrollWidth);
+        if (width > 390) add(`${where} is ${width} px wide on a phone of 390 px`);
+        await wrongText(page, add, where);
+      };
+      await fits("flowsheet");
+      for (const view of ["components", "thermo", "results", "analysis"]) {
+        await page.evaluate((v) => { location.hash = `#/${v}`; }, view);
+        await page.locator("main").getByRole("heading").first().waitFor();
+        await fits(view);
+        const list = page.locator("main nav select, main select").first();
+        if (view === "results") for (const value of await list.locator("option").evaluateAll((all) => all.map((o) => o.value))) {
+          await list.selectOption(value);
+          await fits(`results, ${value}`);
+        }
+      }
+    } catch (error) {
+      add(String(error.message ?? error));
+    } finally {
+      await guest.close();
+    }
+    return out;
+  },
+
+  async languages(browser, site) {
+    const { title } = example("benzene-toluene-rigorous-column");
+    const out = {};
+    for (const language of ["en", "tr"]) {
+      const guest = await visitor(browser, site);
+      const { page, at, add } = guest;
+      try {
+        at.name = `language ${language}`;
+        await page.getByRole("combobox").filter({ has: page.getByRole("option", { name: "Türkçe" }) }).selectOption(language);
+        await page.locator(`html[lang=${language}]`).waitFor();
+        await engineReady(page);
+        await open(page, title, language);
+        out[language] = await solve(page, language);
+        if (!out[language].converged) add("not solved");
+        out[language].sections = await sections(page, add, language);
+        for (const view of ["flowsheet", "components", "thermo", "analysis"]) {
+          await page.evaluate((v) => { location.hash = `#/${v}`; }, view);
+          await page.locator("main").getByRole("heading").first().waitFor();
+          await wrongText(page, add, view);
+        }
+        const all = tools(page, language);
+        for (let k = 0; k < await all.count(); k++) {
+          await all.nth(k).click();
+          await wrongText(page, add, `tool ${(await all.nth(k).innerText()).trim()}`);
+        }
+      } catch (error) {
+        add(String(error.message ?? error));
+      } finally {
+        await guest.close();
+      }
+    }
+    if (out.en && out.tr && differences(out.en.results, out.tr.results).length) problems.push({ site: site.name, at: "languages", text: "another answer in Turkish than in English" });
+    return out;
+  },
+};
+
+/** What a beginner does first (T1333), in Turkish. */
+TRY.beginner = async (browser, site) => {
+  const tr = (key) => say(key, "tr");
+  const guest = await visitor(browser, site, { locale: "tr-TR" });
+  const { page, at, add } = guest;
+  const out = {};
+  try {
+    at.name = "beginner";
+    page.setDefaultTimeout(8000);
+    await page.getByRole("combobox").filter({ has: page.getByRole("option", { name: "Türkçe" }) }).selectOption("tr");
+    await engineReady(page);
+    await open(page, example("flash-drum").title, "tr");
+    // Another way to specify the drum, without a value.
+    await page.getByRole("complementary", { name: tr("explorer.title") }).getByRole("button", { name: /F-101 Flash drum$/ }).click();
+    const panel = page.getByRole("complementary", { name: `${tr("flowsheet.unit")} F-101` });
+    await panel.getByRole("radio", { name: tr("flowsheet.specs.duty"), exact: true }).check();
+    const state = page.getByTestId("run-state");
+    await page.getByRole("button", { name: tr("actions.run"), exact: true }).click();
+    await page.waitForFunction(() => window.trial.answers.some((a) => a.name === "simulate"));
+    await page.waitForTimeout(300);
+    out.state = await state.innerText();
+    if (out.state !== tr("status_bar.not_solved")) add(`the state says “${out.state}” although an input is missing`);
+    out.message = (await page.getByRole("region", { name: tr("dock.label") }).innerText()).match(/F-101:[^\n]*/)?.[0];
+    if (!out.message || /_/.test(out.message)) add(`the message is “${out.message}”`);
+    await page.getByRole("button", { name: tr("command.next"), exact: true }).click();
+    await page.waitForTimeout(400);
+    const focused = await page.evaluate(() => document.activeElement?.getAttribute("data-field"));
+    if (focused !== "duty") add(`the cursor is in “${focused}”, not in the missing duty`);
+    // Units added by click on an empty sheet.
+    await page.getByRole("button", { name: tr("documents.new"), exact: true }).click();
+    const palette = page.getByRole("complementary", { name: tr("flowsheet.palette") });
+    for (const unit of ["feed", "mixer", "flash", "product"]) await palette.getByRole("button", { name: tr(`units.${unit}`), exact: true }).click();
+    await page.waitForTimeout(500);
+    const boxes = await page.locator(".react-flow__node").evaluateAll((all) => all.map((n) => n.getBoundingClientRect()).map(({ x, y, width, height }) => ({ x, y, width, height })));
+    if (boxes.length !== 4) add(`${boxes.length} units on the sheet instead of 4`);
+    boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => { if (Math.abs(a.x - b.x) < 60 && Math.abs(a.y - b.y) < 60) add("two units added by click lie on each other"); }));
+    out.units = boxes.length;
+  } catch (error) {
+    add(String(error.message ?? error));
+  } finally {
+    await guest.close();
+  }
+  return out;
+};
+
+const tools = (page, language = "en") => page.getByRole("navigation", { name: say("analysis.tools_label", language) }).getByRole("button");
+
+/** Presses the button of a tool with everything else as it stands. */
+async function tryTool(page, key, add) {
+  const main = page.locator("main");
+  if (NO_BUTTON.includes(key)) return { state: "opened" };
+  if (key === "lessons") await main.getByRole("radio").first().check();
+  if (key === "processes") await main.getByRole("combobox").first().selectOption({ label: example("benzene-toluene-column").title });
+  if (key === "profiles") await main.getByRole("checkbox").first().check({ timeout: 2000 }).catch(() => {});
+  const button = BUTTONS[key] ? main.getByRole("button", { name: say(BUTTONS[key]), exact: true }) : main.locator("form button[type=submit]").first();
+  if (!(await button.count())) return { state: "no button" };
+  if (await button.isDisabled()) return { state: "blocked", why: (await main.locator("form > p:has(+ button[type=submit])").allInnerTexts())[0] ?? "" };
+  const started = Date.now();
+  const answers = await answersTo(page, () => button.click(), key === "validation" ? 600_000 : 180_000);
+  await page.waitForTimeout(100);
+  for (const alert of await main.getByRole("alert").allInnerTexts()) add(`message: ${alert}`);
+  const refused = answers.filter((a) => a.error || a.result?.ok === false || a.result?.converged === false);
+  for (const a of answers) if (a.error) add(`engine: ${a.error.trim().split("\n").at(-1)}`);
+  for (const a of answers) if (a.result?.status === "fail") add(`a published case is outside its limits: ${JSON.stringify(a.result.rows?.filter((r) => r.status === "fail")).slice(0, 300)}`);
+  const errors = answers.flatMap((a) => messages(a.result?.issues, "error"));
+  // The first messages on the screen, in words.
+  const why = refused.length === answers.length ? (await main.locator("section[aria-live] li").allInnerTexts()).slice(0, 2).join("; ") : undefined;
+  return { state: refused.length === answers.length ? "refused" : "calculated", seconds: (Date.now() - started) / 1000, why, errors, warnings: answers.flatMap((a) => messages(a.result?.issues, "warning")),
+    answers: answers.map((a) => ({ name: a.name, error: a.error, result: a.result?.document ? short(a.result) : a.result })) };
+}
+
+/** Every number that moved, with the relative difference; anything else that differs counts as infinite. */
+function differences(old, now, place = "") {
+  if (typeof old === "number" && typeof now === "number") return old === now ? [] : [{ by: Math.abs(now - old) / Math.max(Math.abs(old), Math.abs(now)), place: `${place}: ${old} → ${now}` }];
+  if (old && now && typeof old === "object" && typeof now === "object") {
+    return [...new Set([...Object.keys(old), ...Object.keys(now)])].flatMap((key) => (key === "ms" || key === "seconds" ? [] : differences(old[key], now[key], `${place}/${key}`)));
+  }
+  return old === now ? [] : [{ by: Infinity, place: `${place}: ${JSON.stringify(old)?.slice(0, 80)} → ${JSON.stringify(now)?.slice(0, 80)}` }];
+}
+
+async function siteOf(target, name) {
+  return /^https?:/.test(target) ? { name, url: target, close() {} } : { name, ...(await serve(resolve(target))) };
+}
+
+const sites = [await siteOf(positionals[0] ?? LIVE, "site"), ...(options.before ? [await siteOf(options.before, "before")] : [])];
+const browser = await chromium.launch({ executablePath: process.env.E2E_CHROME });
+const found = {};
+for (const site of sites) {
+  found[site.name] = {};
+  for (const part of parts) {
+    const started = Date.now();
+    found[site.name][part] = await TRY[part](browser, site);
+    console.error(`${site.name}: ${part}, ${((Date.now() - started) / 1000).toFixed(0)} s`);
+  }
+}
+await browser.close();
+sites.forEach((site) => site.close());
+if (options.save) writeFileSync(options.save, JSON.stringify(found));
+
+const { site: now, before: old } = found;
+const tolerance = Number(options.tolerance);
+/** The last columns of a row: how far the answer is from the one before. */
+const beside = (part, key) => {
+  if (!old) return "";
+  if (!old[part]?.[key]) return " not there |";
+  const moved = differences(old[part][key], now[part][key]).filter((d) => d.by > tolerance).sort((a, b) => b.by - a.by);
+  if (moved.length) details.push(`- ${part}, ${key}: ${moved.length} numbers or texts\n${moved.slice(0, 8).map((d) => `  - ${d.by.toExponential(1)} ${d.place}`).join("\n")}`);
+  return ` ${moved.length ? `${moved.length}, largest ${moved[0].by.toExponential(1)}` : "same"} |`;
+};
+const details = [];
+const more = old ? " Against before |" : "", line = old ? "---|" : "";
+
+console.log(`Tried: ${positionals[0] ?? LIVE}${options.before ? `, beside ${options.before}` : ""}\n`);
+if (now.examples) {
+  console.log(`## Examples\n\n| Example | Converged | Engine, s | Errors | Warnings |${more}\n|---|---|---:|---|---|${line}`);
+  for (const [id, r] of Object.entries(now.examples).sort()) console.log(`| ${id} | ${r.converged ? "yes" : "NO"} | ${(r.ms / 1000).toFixed(1)} | ${messages(r.issues, "error").join(", ")} | ${messages(r.issues, "warning").join(", ")} |${beside("examples", id)}`);
+}
+if (now.reboiler) {
+  console.log(`\n## Reboilers, inputs as they stand\n\n| Kind | Duty, kW |${old ? " Before, kW |" : ""}${more}\n|---|---:|${old ? "---:|" : ""}${line}`);
+  const duty = (r) => { const w = r?.answers[0].result?.values?.available_duty?.value; return w === undefined ? "–" : (w / 1000).toFixed(1); };
+  for (const [kind, r] of Object.entries(now.reboiler)) console.log(`| ${kind} | ${duty(r)} |${old ? ` ${duty(old.reboiler[kind])} |` : ""}${beside("reboiler", kind)}`);
+}
+if (now.tools) {
+  const all = Object.entries(now.tools);
+  const count = (state) => all.filter(([, r]) => r.state === state).length;
+  console.log(`\n## Tools of the Analysis page\n\n${[...new Set(all.map(([, r]) => r.state))].map((s) => `${count(s)} ${s}`).join(", ")} of ${all.length}\n\n| Tool | Flowsheet | State | Seconds | Messages |${more}\n|---|---|---|---:|---|${line}`);
+  for (const [key, r] of all) console.log(`| ${key} | ${r.base} | ${r.state} | ${r.seconds?.toFixed(1) ?? ""} | ${[...new Set([r.why ?? "", ...(r.errors ?? []), ...(r.warnings ?? [])])].filter(Boolean).join(", ")} |${beside("tools", key)}`);
+}
+for (const part of ["offline", "phone", "languages"]) if (now[part]) console.log(`\n${part}: ${Object.entries(now[part]).map(([key, r]) => `${key} ${r.converged ? "solved" : "NOT SOLVED"}`).join(", ") || "stopped"}`);
+if (now.beginner) console.log(`\nbeginner: ${now.beginner.state}; ${now.beginner.message}; ${now.beginner.units} units by click`);
+if (details.length) console.log(`\n## Against before, beyond ${tolerance}\n\n${details.join("\n")}`);
+console.log(`\n## Problems\n\n${[...new Set(problems.map((p) => `- ${p.site}, ${p.at}: ${p.text}`))].join("\n") || "none"}`);
+process.exit(problems.some((p) => p.site === "site") ? 1 : 0);

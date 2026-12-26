@@ -2548,7 +2548,7 @@ The session that worked on the night of 23–24 December has stopped. None of it
 - next / blockers: none.
 
 ## 2026-12-26 · T1312, T1313, T1314 · Claude (Duet)
-- done: two scripts that measure how long flowsheets take to solve and compare every number of the answers with an earlier run (native Python, and Pyodide in Node); the search for further phases, the two-liquid search and the salt equilibria take a third to three quarters of the time they took (D723). Table and the five slowest places: `docs/SOLVE_TIMES.md`.
+- done: two scripts that measure how long flowsheets take to solve and compare every number of the answers with an earlier run (native Python, and Pyodide in Node); the search for further phases, the two-liquid search and the salt equilibria take a third to two thirds of the time in the flowsheets that needed more than 2 s in Pyodide (D723); the absorber with a stripper did not gain. Table and the five slowest places: `docs/SOLVE_TIMES.md`.
 - results that change: none. The examples and two larger flowsheets are identical to the last bit, natively and in Pyodide.
 - not checked: times in a browser window (Pyodide ran in Node); solution times of other tools than the flowsheet.
 - next / blockers: none begun. Ideas that would move the last digits are listed in `docs/SOLVE_TIMES.md`.

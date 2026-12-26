@@ -37,6 +37,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from ..flow_correlations import gnielinski
 from .core import Problem, answer, choice, known, note, number, optional, q, warning
 from .phase_change import FLUID, saturated
 
@@ -154,8 +155,7 @@ def climb(f: dict[str, float], g: dict[str, Any], circulation: float) -> dict[st
     warming = f["saturation_temperature"] * (1 / f["density_vapor"] - 1 / rho) / latent  # dT_sat/dP
     re, pr = G * d_i / f["viscosity_liquid"], cp * f["viscosity_liquid"] / f["conductivity_liquid"]
     if re > 3000:
-        fd = friction_factor(re, rough / d_i)
-        nu = fd / 8 * (re - 1000) * pr / (1 + 12.7 * math.sqrt(fd / 8) * (pr ** (2 / 3) - 1))
+        nu = gnielinski(re, pr, friction_factor(re, rough / d_i))
     else:
         nu = 4.36
     h_liquid = nu * f["conductivity_liquid"] / d_i

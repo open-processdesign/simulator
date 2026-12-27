@@ -12,6 +12,9 @@
  * Analysis page as it stands (a tool that needs a flowsheet gets the first of BASES that it accepts); `offline` solves without a
  * network after one visit; `beginner` adds units by click and runs with a missing input, in Turkish; `phone` and `languages` solve at 390 px and in Turkish and English and look for text that does not fit or is missing.
  *
+ * `sequences` compares the distillation sequences of three alkanes down to costs and verdicts, on a computer in English and on a phone in
+ * Turkish, then opens the best one, saves it, opens the file and solves both (T1376).
+ *
  * Reported as a problem: no convergence, an error message, anything the console calls an error, a failed request, and
  * NaN, undefined or a key of a missing translation on the screen. Exit 1 if there is one. A number that differs from
  * the older build by more than `--tolerance` (relative, default 1e-9) is listed, but is not a problem by itself.
@@ -26,7 +29,7 @@ import { withPairs } from "../src/i18n/pairs.ts";
 import { serve } from "./serve.mjs";
 
 const LIVE = "https://open-processdesign.github.io/simulator/";
-const PARTS = ["examples", "reboiler", "tools", "offline", "phone", "languages", "beginner"];
+const PARTS = ["examples", "reboiler", "tools", "offline", "phone", "languages", "beginner", "sequences"];
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: { before: { type: "string" }, only: { type: "string", default: PARTS.join() }, match: { type: "string", default: "" }, share: { type: "string", default: "1/1" }, save: { type: "string" }, tolerance: { type: "string", default: "1e-9" } },
@@ -445,6 +448,77 @@ TRY.beginner = async (browser, site) => {
   return out;
 };
 
+TRY.sequences = async (browser, site) => {
+  const q = (value, unit) => ({ value, unit });
+  const cas = { pentane: "109-66-0", hexane: "110-54-3", octane: "111-65-9" }, names = Object.keys(cas);
+  const feed = { format: "opd-flowsheet", version: "0.1", name: "Alkanes", thermo: { package: "PR" }, components: names.map((id) => ({ id, name: id, cas: cas[id] })),
+    units: [{ id: "FEED-1", type: "feed" }, { id: "PROD-1", type: "product" }],
+    streams: [{ id: "S1", from: { unit: "FEED-1", port: "out" }, to: { unit: "PROD-1", port: "in" },
+      state: { vapor_fraction: q(0, "1"), pressure: q(2e5, "Pa"), molar_flow: q(100, "mol/s"), mole_fractions: { pentane: 0.4, hexane: 0.3, octane: 0.3 } } }],
+    layout: { "FEED-1": { x: 0, y: 0 }, "PROD-1": { x: 200, y: 0 } } };
+  const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+  const out = {};
+  await Promise.all([["computer", "en", {}], ["phone", "tr", phone]].map(async ([device, language, settings]) => {
+    const guest = await visitor(browser, site, { acceptDownloads: true, locale: language === "tr" ? "tr-TR" : "en-US", ...settings });
+    const { page, at, add } = guest;
+    const load = (text) => page.locator('input[type="file"][accept*="json"]').first().setInputFiles({ name: "feed.opd.json", mimeType: "application/json", buffer: Buffer.from(text) });
+    const r = (out[`${device}, ${language}`] = {});
+    try {
+      at.name = `sequences, ${device}`;
+      await page.evaluate((l) => localStorage.setItem("opd.language", l), language);
+      await page.reload();
+      await engineReady(page);
+      const skip = page.getByRole("button", { name: say("tour.skip", language), exact: true });
+      if (await skip.isVisible()) await skip.click();
+      await load(JSON.stringify(feed));
+      await page.evaluate(() => { location.hash = "#/analysis"; });
+      const list = page.locator("main select").first();
+      if (device === "phone") await list.selectOption({ label: say("analysis.sequences.title", language) });
+      else await tools(page, language).filter({ hasText: say("analysis.sequences.title", language) }).first().click();
+      const targets = page.getByRole("textbox", { name: new RegExp(`(${say("analysis.sequences.purity", language)}|${say("analysis.sequences.recovery", language)})$`) });
+      await targets.first().waitFor();
+      for (const cell of await targets.all()) { await cell.fill(language === "tr" ? "0,95" : "0.95"); await cell.press("Tab"); }
+      const started = Date.now();
+      await page.getByRole("button", { name: say("analysis.sequences.compare", language), exact: true }).click();
+      // The last step is over when the search is offered.
+      await page.getByRole("region", { name: say("analysis.sequences.improve", language) }).waitFor({ timeout: 600_000 });
+      r.seconds = (Date.now() - started) / 1000;
+      const cards = page.getByRole("article");
+      r.cards = (await cards.allInnerTexts()).map((text) => text.replace(/\s*\n\s*/g, " | ").slice(0, 700));
+      await wrongText(page, add, "comparison");
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (wide > 0) add(`the comparison is ${wide} px wider than the screen`);
+      const { comparison, report } = await page.evaluate(() => window.trial.answers.filter((a) => a.name === "sequence_report").at(-1).result);
+      r.verdicts = report.candidates.map((c) => `${c.structure}: ${c.status}, ${c.reasons.map((x) => x.code).join(" + ")}`);
+      const best = comparison.candidates.find((c) => c.id === report.candidates[0].id);
+      if (report.candidates[0].status !== "accepted" || best.rigorous.status !== "solved" || comparison.origin !== "calculated") add(`no accepted sequence: ${r.verdicts.join("; ")}`);
+
+      const card = page.getByRole("article", { name: best.structure, exact: true });
+      const download = page.waitForEvent("download");
+      await card.getByRole("button", { name: say("file.save", language), exact: true }).click();
+      const saved = readFileSync(await (await download).path(), "utf8");
+      const apart = async () => {
+        const { converged, results } = await solve(page, language);
+        if (!converged) add("the opened sequence does not converge");
+        return Math.max(...best.rigorous.products.map((p) => Math.abs(results.streams[p.stream].mole_fractions[p.component] - p.purity.value)));
+      };
+      await card.getByRole("button", { name: say("analysis.sequences.open", language), exact: true }).click();
+      await page.locator(".react-flow__node").first().waitFor();
+      r.units = await page.locator(".react-flow__node").count();
+      r.opened = await apart();
+      await load(saved);
+      await page.waitForTimeout(1000);
+      r.reopened = await apart();
+      if (!(Math.max(r.opened, r.reopened) < 1e-6)) add(`other purities than in the comparison: ${r.opened}, ${r.reopened}`);
+    } catch (error) {
+      add(String(error.message ?? error));
+    } finally {
+      await guest.close();
+    }
+  }));
+  return out;
+};
+
 const tools = (page, language = "en") => page.getByRole("navigation", { name: say("analysis.tools_label", language) }).getByRole("button");
 
 /** Presses the button of a tool with everything else as it stands. */
@@ -530,6 +604,7 @@ if (now.tools) {
   for (const [key, r] of all) console.log(`| ${key} | ${r.base} | ${r.state} | ${r.seconds?.toFixed(1) ?? ""} | ${[...new Set([r.why ?? "", ...(r.errors ?? []), ...(r.warnings ?? [])])].filter(Boolean).join(", ")} |${beside("tools", key)}`);
 }
 for (const part of ["offline", "phone", "languages"]) if (now[part]) console.log(`\n${part}: ${Object.entries(now[part]).map(([key, r]) => `${key} ${r.converged ? "solved" : "NOT SOLVED"}`).join(", ") || "stopped"}`);
+for (const [where, r] of Object.entries(now.sequences ?? {})) console.log(`\n## Distillation sequences, ${where}\n\n${r.seconds?.toFixed(0) ?? "–"} s to costs and verdicts; purities differ by ${r.opened?.toExponential(1) ?? "–"} opened (${r.units ?? 0} units) and ${r.reopened?.toExponential(1) ?? "–"} from the saved file\n\n${[...(r.verdicts ?? []), ...(r.cards ?? [])].map((t) => `- ${t}`).join("\n")}`);
 if (now.beginner) console.log(`\nbeginner: ${now.beginner.state}; ${now.beginner.message}; ${now.beginner.units} units by click`);
 if (details.length) console.log(`\n## Against before, beyond ${tolerance}\n\n${details.join("\n")}`);
 console.log(`\n## Problems\n\n${[...new Set(problems.map((p) => `- ${p.site}, ${p.at}: ${p.text}`))].join("\n") || "none"}`);

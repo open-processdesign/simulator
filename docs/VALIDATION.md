@@ -1752,3 +1752,9 @@ Errors that this found: the density of liquids with cubic equations (D830), high
 | Solution of the generated flowsheets with the shortcut columns | purity and recovery of each product for three and four alkanes | not more than 0.002 below the targets, because the recoveries count the key components only |
 
 Nothing is said here about which sequence is best. Sequences of four components and more are labelled as not validated.
+
+### Screening (T1372; `engine/tests/test_screening.py`)
+
+Every sequence was also solved with rigorous columns (`adapters/column.py`) that make the same products: the stages of the shortcut method, the feed stage with the lowest duty, the reflux that the split needs. The duties are kept in `engine/tests/data/screening_feeds.json`; `engine/scripts/build_screening_feeds.py` makes them.
+
+@TABLE@

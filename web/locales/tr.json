@@ -250,10 +250,7 @@
     "sequence_feed": "Beslemede Pa cinsinden basınç, mol/s cinsinden debi, sıcaklık ya da buhar kesrinden biri ve seçilen bileşenlerin toplamı 1 olan mol kesirleri bulunmalı.",
     "sequence_absent": "{{component}} beslemede yok, bu yüzden hiçbir kolonun onu ayırması gerekmez. Listeden çıkarın.",
     "sequence_target": "{{component}} için 0 ile 1 arasında saflık ve geri kazanım içeren tek bir hedef gerekir.",
-<<<<<<< HEAD
     "sequence_order": "Burada {{heavy}}, {{light}} bileşeninden daha kolay kaynıyor. Bileşenleri en uçucudan en az uçucuya doğru sıralayın.",
-=======
->>>>>>> origin/main
     "ternary_components": "Üçgen diyagram için üç farklı bileşen seçin.",
     "above_melting": "En düşük sıcaklık, erime noktasının altında olmalı: {{celsius}} °C ({{kelvin}} K).",
     "ternary_method": "{{package}} özellik yöntemi bu diyagramda kullanılamaz. NRTL ya da UNIFAC gibi bir aktivite katsayısı yöntemi seçin.",

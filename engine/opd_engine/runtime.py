@@ -1006,7 +1006,6 @@ def distillation_sequences(doc: dict[str, Any], request: dict[str, Any]) -> dict
 
 def distillation_sequences_json(doc_json: str, request_json: str) -> str:
     return json.dumps(distillation_sequences(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
-<<<<<<< HEAD
 
 
 def screen_sequences(comparison: dict[str, Any]) -> dict[str, Any]:
@@ -1019,5 +1018,3 @@ def screen_sequences(comparison: dict[str, Any]) -> dict[str, Any]:
 
 def screen_sequences_json(comparison_json: str) -> str:
     return json.dumps(screen_sequences(json.loads(comparison_json)), allow_nan=False)
-=======
->>>>>>> origin/main

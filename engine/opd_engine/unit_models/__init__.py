@@ -324,4 +324,4 @@ def solve(u: Any, inlets: dict[str, Any], outs: dict[str, str], th: Any, fs: Any
     try:
         return getattr(import_module(f".{module}", __package__), function)(u, settings(u, th.ids), inlets, outs, th, fs, *([solids or {}] if MODELS[u.type].solids else []))
     except Problem as exc:
-        raise _InputError(_error(exc.code, "unit", u.id, **{"target": u.id, **exc.params})) from exc
+        raise _InputError(_error(exc.code, "unit", u.id, **{"target": u.id, **exc.params}), exc.trace) from exc

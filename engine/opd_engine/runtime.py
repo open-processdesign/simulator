@@ -46,6 +46,7 @@ def simulate(doc: dict[str, Any], engine: str = "reference", own_units: dict[str
         "engine_version": result.engine_version,
         "document": result.document,
         "issues": [_issue_dict(i) for i in result.issues],
+        **({"traces": result.traces} if result.traces else {}),  # what the solvers did in a run without results (T1408)
     }
 
 

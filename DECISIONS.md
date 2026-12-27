@@ -1641,3 +1641,13 @@ A source is named only for a number that comes from it: a price or a CO₂ facto
 
 The internal rate of return has no steps: it is a root found by bisection, and its check is the present value at that rate. A result without steps will say so (T1410).
 The search never starts by itself, because every flowsheet takes many seconds: the user says how many. Operating time, capital charge and uncertainty are inputs with starting values (8000 h/year, 20 % per year, 10 %), not properties of the plant. 8000 h/year is also that of the published comparison for T1377. The uncertainty is only what can differ between two sequences (whole stages, the reach of the search, cost correlations at different sizes): the full error of such an estimate, usually taken as about ±30 %, is mostly common to all and cancels in a difference (D772), and with it a sequence would have to cost 55 % more than the cheapest one to be rejected (at 10 % it is 15 %). That the differing part is 10 % is an assumption, not a measurement, so the screen says what it does and the user can change it. The report prints these inputs with every result.
+
+## D917 — Steps of the iterative solvers (Claude, Duet; T1408)
+
+A solver notes its starting values and the size of its residuals while it runs, a few numbers per iteration that it calculates anyway; `solver_traces.py` puts them into the format of the unit traces when the run is over. The steps of a column stand in the trace of the unit, those of a loop under `recycle/<stream at which it is cut>` and those of the optimiser under `study/optimiser` in `results.traces`. A slash cannot be part of the id of a unit.
+
+A run that fails has no results, and nothing is added to the flowsheet. Its steps come back beside the messages, in the field `traces` of the answer, and the app shows them under *Calculation steps* until the next run.
+
+**The optimiser is watched from outside.** `adapters/study.py` belongs to the other side (`docs/WORK_SPLIT.md`), so the recorder sees the flowsheets that it solves, not the answer of SciPy. It can say that every combination was tried, or that two trials in a row came within 10⁻⁵ of the range of the inputs; otherwise it says that the search ended and that the reason is not recorded. It never says that the limit of trials or the tolerance was the cause without knowing it.
+
+Not covered: the search for the temperature of a flash, the integration of a reactor and the simultaneous solution of a flowsheet, which has its own convergence chart.

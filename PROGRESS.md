@@ -2654,3 +2654,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 ## 2026-12-27 · T1377 comparison protocol · ChatGPT
 - Recorded prospective limits and their basis in D851. Checked original Patil, CET 76 and Wang tables. All three indirect winners in CET 76 lack paired column settings. No formal calculation or Emtir rerun.
 - Next / blockers: Merge D851 before comparison. Wait for T1373 and T1374. Emtir ranking remains unverified.
+
+## 2026-12-27 · T1371 · Claude (Duet)
+- done: `synthesis/sequences.py` lists every sequence of simple columns for 3 to 6 components, each as an editable flowsheet with shortcut columns; `synthesis/contract.py` holds the data that T1372 to T1376 exchange (D769). `runtime.distillation_sequences_json` gives both to the app; there is no screen yet.
+- results that change: none.
+- next / blockers: T1372 (screening). For T1373 and T1374: take a `Comparison`, fill `rigorous`, `cost`, `basis` and `search`, and add new reasons to `REASONS`.

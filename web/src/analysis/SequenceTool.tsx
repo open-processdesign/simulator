@@ -12,10 +12,10 @@ import { IssueList } from "@/results/IssueList";
 import { useDocuments } from "@/state/Documents";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun, type RunResults } from "@/state/RunProvider";
-import { compare, stop, useSession } from "@/synthesis/session";
-import { STEPS } from "@/synthesis/steps";
+import { compare, improve, stop, useSession } from "@/synthesis/session";
+import type { CostSettings } from "@/synthesis/steps";
 import { FieldHeading } from "./fields";
-import { SequenceComparison, StepList } from "./SequenceComparison";
+import { Improve, SequenceComparison, StepList } from "./SequenceComparison";
 import { Choice } from "./shared";
 
 /** As in the engine (synthesis/contract.py): fewer have nothing to compare, more have too many sequences. */
@@ -28,6 +28,7 @@ interface Inputs {
   rows: Row[]; thermal: Thermal; temperature: number | null; vapor_fraction: number | null; pressure: number | null; molar_flow: number | null;
   /** Empty: the pressure of the feed. */
   column_pressure: number | null; factor: number;
+  costs: CostSettings;
 }
 
 const boiling = (c: Component) => c.user?.boiling_point_K ?? c.petroleum?.mean_boiling_point_K ?? (c.cas ? componentByCas(c.cas)?.tb : undefined);
@@ -64,12 +65,14 @@ export function SequenceTool() {
   const [source, setSource] = useState(Object.keys(feeds)[0] ?? "");
   const [inputs, setInputs] = useState<Inputs>(() => {
     const blank: Inputs = { rows: lightFirst(doc.components).map((c) => ({ id: c.id, fraction: null, purity: 0.98, recovery: 0.98 })),
-      thermal: "vapor_fraction", temperature: null, vapor_fraction: 0, pressure: 101325, molar_flow: null, column_pressure: null, factor: 1.2 };
+      thermal: "vapor_fraction", temperature: null, vapor_fraction: 0, pressure: 101325, molar_flow: null, column_pressure: null, factor: 1.2,
+      costs: { operating_hours: 8000, capital_charge: 0.2, relative_uncertainty: 0.1 } };
     return feeds[source] ? fromStream(blank, feeds[source]) : blank;
   });
   const [left, setLeft] = useState<string[]>([]);
   const name = (key: string, o: Record<string, unknown> = {}) => t(`analysis.sequences.${key}`, o);
   const set = (part: Partial<Inputs>) => { setInputs({ ...inputs, ...part }); };
+  const cost = (part: Partial<CostSettings>) => set({ costs: { ...inputs.costs, ...part } });
   const known = new Map(doc.components.map((c) => [c.id, c.name]));
   const rows = inputs.rows.filter((r) => known.has(r.id));
   const chosen = rows.filter((r) => !left.includes(r.id));
@@ -97,7 +100,7 @@ export function SequenceTool() {
         molar_flow: q(inputs.molar_flow!, "mol/s"), mole_fractions: Object.fromEntries(chosen.map((r) => [r.id, r.fraction!])) },
       targets: chosen.map((r) => ({ component: r.id, purity: r.purity, recovery: r.recovery })),
       ...(inputs.column_pressure ? { pressure: inputs.column_pressure } : {}), reflux_ratio_factor: inputs.factor,
-    });
+    }, inputs.costs);
   };
   const cell = (r: Row, key: "fraction" | "purity" | "recovery") => (
     <NumberCell label={`${known.get(r.id)} ${name(key)}`} value={r[key]} className="px-1" onCommit={(v) => row(r.id, { [key]: v })} />
@@ -149,18 +152,26 @@ export function SequenceTool() {
           onCommit={(v) => set({ column_pressure: v !== null && v > 0 ? v : null })} />
         <QuantityField label={name("reflux_factor")} name="number" value={inputs.factor} onCommit={(v) => v !== null && v > 1 && set({ factor: v })} />
         <p className="text-xs text-subtle">{name("columns_help")}</p>
+        <FieldHeading>{name("costs")}</FieldHeading>
+        <QuantityField label={name("operating_hours")} name="number" suffix="h" value={inputs.costs.operating_hours} onCommit={(v) => v !== null && v > 0 && v <= 8784 && cost({ operating_hours: v })} />
+        <QuantityField label={name("capital_charge")} name="percent" value={inputs.costs.capital_charge * 100} onCommit={(v) => v !== null && v > 0 && cost({ capital_charge: v / 100 })} />
+        <QuantityField label={name("uncertainty")} name="percent" value={inputs.costs.relative_uncertainty * 100} onCommit={(v) => v !== null && v > 0 && cost({ relative_uncertainty: v / 100 })} />
+        <p className="text-xs text-subtle">{name("costs_help")}</p>
         {blocked && <p className="text-sm text-muted">{blocked}</p>}
         <div className="mt-1 flex justify-end gap-2">
-          {running && <Button type="button" variant="secondary" disabled={session.stopping} onClick={() => stop(id)}>{name(session.stopping ? "stopping" : "stop")}</Button>}
+          {running && session.step !== "search" && <Button type="button" variant="secondary" disabled={session.stopping} onClick={() => stop(id)}>{name(session.stopping ? "stopping" : "stop")}</Button>}
           <Button type="submit" disabled={status.state !== "ready" || running || !!blocked}>{name("compare")}</Button>
         </div>
       </form>
       <section aria-live="polite" className="flex w-full min-w-0 flex-1 flex-col gap-4">
         {session.state === "idle" && <p className="max-w-prose text-sm text-muted">{name("idle")}</p>}
-        {session.state !== "idle" && <StepList session={session} steps={STEPS} />}
+        {session.state !== "idle" && <StepList session={session} />}
         {session.state === "failed" && <p role="alert" className="text-sm text-error">{t("results.engine_error", { error: session.error })}</p>}
         {session.issues.length > 0 && <IssueList issues={session.issues} />}
         {session.comparison && session.report && <SequenceComparison comparison={session.comparison} report={session.report} />}
+        {session.finished.includes("cost") && session.comparison?.candidates.some((c) => c.cost.status === "costed") && client && (
+          <Improve session={session} onStart={(budget) => void improve(id, client, budget)} onStop={() => stop(id)} />
+        )}
       </section>
     </div>
   );

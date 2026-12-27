@@ -11,6 +11,7 @@ import { engineSource } from "./source";
 import { OPD_ENGINE_SOURCES } from "./sources";
 import { download, LATE_PACKAGE, lockedWheels, START_PACKAGES, unpackPackages, unzip, type Lock } from "./wheels";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
+import { stopped } from "./stopSignal";
 import warmup from "../../../examples/flash-drum.opd.json";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -88,7 +89,8 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       return;
     }
     if (request.type === "calculate") {
-      post({ id, type: "calculate", result: engine.calculate(request.name, doc, request.request, (partial) => post({ id, type: "partial", partial })) });
+      post({ id, type: "calculate", result: engine.calculate(request.name, doc, request.request, (partial) => post({ id, type: "partial", partial }),
+        request.stop ? () => stopped(request.stop!) : undefined) });
       return;
     }
     if (request.type === "component_properties") {

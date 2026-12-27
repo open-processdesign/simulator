@@ -28,12 +28,17 @@ setDefaultAutoSelectFamily(false);
 /** A proxy through which all connections together get `mbps`; returns its address. Latency is not added. */
 async function slowLine(mbps) {
   let free = 0;
-  const pass = (from, to) => from.on("data", (chunk) => {
-    const now = performance.now();
-    free = Math.max(free, now) + (chunk.length * 8) / (mbps * 1000);
-    from.pause();
-    setTimeout(() => { to.write(chunk); from.resume(); }, free - now);
-  }).on("end", () => setTimeout(() => to.end(), Math.max(0, free - performance.now()) + 1)).on("error", () => to.destroy());
+  const pass = (from, to) => {
+    // "end" can come while the last piece still waits; closing then would cut the file.
+    let waits = false, over = false;
+    from.on("data", (chunk) => {
+      const now = performance.now();
+      free = Math.max(free, now) + (chunk.length * 8) / (mbps * 1000);
+      from.pause();
+      waits = true;
+      setTimeout(() => { to.write(chunk); waits = false; if (over) to.end(); else from.resume(); }, free - now);
+    }).on("end", () => { over = true; if (!waits) to.end(); }).on("error", () => to.destroy());
+  };
   const proxy = createServer((request, response) => {
     // A new connection each time: a kept one may be closed by the other side just when it is used again.
     request.pipe(ask(request.url, { method: request.method, headers: request.headers, agent: false }, (answer) => {
@@ -76,9 +81,15 @@ async function visit(profile, url, wait, proxy) {
     const page = context.pages()[0] ?? await context.newPage();
     const loaded = [];
     context.on("requestfinished", (request) => loaded.push(request));
+    const trouble = [];
+    context.on("requestfailed", (request) => trouble.push(`${request.url()}: ${request.failure()?.errorText}`));
+    page.on("pageerror", (error) => trouble.push(String(error)));
+    page.on("console", (message) => { if (message.type() === "error") trouble.push(message.text()); });
     await page.addInitScript(record);
     await page.goto(url);
-    await page.getByRole("button", { name: "File", exact: true }).waitFor();
+    await page.getByRole("button", { name: "File", exact: true }).waitFor().catch(async () => {
+      throw new Error(`the page is not usable after 30 s; it says "${(await page.locator("body").innerText()).slice(0, 300)}"; ${trouble.join("; ") || "no request failed"}`);
+    });
     const usable = await page.evaluate(() => performance.now());
     await page.waitForFunction(() => window.loadTime.engine || window.loadTime.failed, null, { timeout: 240_000, polling: 50 });
     const seen = await page.evaluate(() => ({ ...window.loadTime, paint: performance.getEntriesByName("first-contentful-paint")[0]?.startTime }));

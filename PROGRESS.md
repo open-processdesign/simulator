@@ -2968,6 +2968,7 @@ A fold at every calculation step shows the range of use with its source, what el
 - Filtered dependent inputs in the optimiser. Explained known physical bounds and left unsupported limits explicit. Users supply ranges and may request an endpoint comparison using Study sensitivity on a copy (#405).
 - Eight Study tests passed, TypeScript passed, checked both layouts with the flash example. An endpoint difference measures a signed change over that interval only.
 - Next / blockers: T1502 after merge. G1 remains closed.
+
 ## 2026-12-27 · T1432 · Claude (Duet)
 - done: a hint at every number field, table cell and box for rows of data when a typed number has two readings (D921).
 - checked: tests in both languages, for what gives a hint and what does not; the reading itself has the same test as before.

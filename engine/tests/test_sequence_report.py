@@ -154,6 +154,11 @@ def test_test_data_say_so_first_and_calculated_data_do_not():
     assert "fixture" not in notes({**cases.generated(), "origin": "calculated"})
 
 
+def test_a_halted_comparison_says_why_once_for_the_whole():
+    found = judged(cases.CASES["halted"]())
+    assert [r["code"] for r in found["halted"]] == ["azeotrope"] and "best" not in notes(cases.CASES["halted"]())
+
+
 def test_the_input_is_not_changed_and_bad_input_is_an_issue():
     data = Comparison.model_validate(cases.CASES["indistinguishable"]())
     before = copy.deepcopy(data)

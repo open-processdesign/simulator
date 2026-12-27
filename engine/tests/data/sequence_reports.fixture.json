@@ -17,6 +17,7 @@
     "figures": []
    }
   ],
+  "halted": [],
   "components": [
    {
     "id": "isopentane",
@@ -544,6 +545,7 @@
     "figures": []
    }
   ],
+  "halted": [],
   "components": [
    {
     "id": "isopentane",
@@ -1085,6 +1087,7 @@
     "figures": []
    }
   ],
+  "halted": [],
   "components": [
    {
     "id": "isopentane",
@@ -1511,6 +1514,7 @@
     "figures": []
    }
   ],
+  "halted": [],
   "components": [
    {
     "id": "isopentane",
@@ -1961,6 +1965,7 @@
     "figures": []
    }
   ],
+  "halted": [],
   "components": [
    {
     "id": "isopentane",
@@ -2388,6 +2393,31 @@
     "figures": []
    }
   ],
+  "halted": [
+   {
+    "code": "azeotrope",
+    "params": {
+     "components": [
+      "pentane",
+      "hexane"
+     ]
+    },
+    "figures": [
+     {
+      "quantity": "temperature",
+      "value": 330.5,
+      "unit": "K",
+      "source": 1
+     },
+     {
+      "quantity": "pressure",
+      "value": 500000.0,
+      "unit": "Pa",
+      "source": 1
+     }
+    ]
+   }
+  ],
   "components": [
    {
     "id": "isopentane",
@@ -2410,94 +2440,94 @@
     "quantity": "molar_flow",
     "value": 100.0,
     "unit": "mol/s",
-    "source": 1
+    "source": 2
    },
    {
     "quantity": "vapor_fraction",
     "value": 0.0,
     "unit": "1",
-    "source": 1
+    "source": 2
    },
    {
     "quantity": "pressure",
     "value": 500000.0,
     "unit": "Pa",
-    "source": 1
+    "source": 2
    },
    {
     "quantity": "mole_fraction",
     "value": 0.3333333333333333,
     "unit": "1",
-    "source": 1,
+    "source": 2,
     "component": "isopentane"
    },
    {
     "quantity": "mole_fraction",
     "value": 0.3333333333333333,
     "unit": "1",
-    "source": 1,
+    "source": 2,
     "component": "pentane"
    },
    {
     "quantity": "mole_fraction",
     "value": 0.3333333333333333,
     "unit": "1",
-    "source": 1,
+    "source": 2,
     "component": "hexane"
    },
    {
     "quantity": "purity",
     "value": 0.98,
     "unit": "1",
-    "source": 2,
+    "source": 3,
     "component": "isopentane"
    },
    {
     "quantity": "recovery",
     "value": 0.97,
     "unit": "1",
-    "source": 2,
+    "source": 3,
     "component": "isopentane"
    },
    {
     "quantity": "purity",
     "value": 0.98,
     "unit": "1",
-    "source": 2,
+    "source": 3,
     "component": "pentane"
    },
    {
     "quantity": "recovery",
     "value": 0.97,
     "unit": "1",
-    "source": 2,
+    "source": 3,
     "component": "pentane"
    },
    {
     "quantity": "purity",
     "value": 0.98,
     "unit": "1",
-    "source": 2,
+    "source": 3,
     "component": "hexane"
    },
    {
     "quantity": "recovery",
     "value": 0.97,
     "unit": "1",
-    "source": 2,
+    "source": 3,
     "component": "hexane"
    },
    {
     "quantity": "column_pressure",
     "value": 500000.0,
     "unit": "Pa",
-    "source": 3
+    "source": 4
    },
    {
     "quantity": "reflux_ratio_factor",
     "value": 1.2,
     "unit": "1",
-    "source": 4
+    "source": 5
    }
   ],
   "basis": [],
@@ -2532,13 +2562,13 @@
         "quantity": "temperature",
         "value": 330.5,
         "unit": "K",
-        "source": 5
+        "source": 1
        },
        {
         "quantity": "pressure",
         "value": 500000.0,
         "unit": "Pa",
-        "source": 5
+        "source": 1
        }
       ]
      }
@@ -2575,13 +2605,13 @@
         "quantity": "temperature",
         "value": 330.5,
         "unit": "K",
-        "source": 5
+        "source": 1
        },
        {
         "quantity": "pressure",
         "value": 500000.0,
         "unit": "Pa",
-        "source": 5
+        "source": 1
        }
       ]
      }
@@ -2590,6 +2620,10 @@
    }
   ],
   "sources": [
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure"
+   },
    {
     "kind": "input",
     "ref": "feed"
@@ -2605,10 +2639,6 @@
    {
     "kind": "input",
     "ref": "reflux_ratio_factor"
-   },
-   {
-    "kind": "calculation",
-    "ref": "tests.sequence_cases:figure"
    }
   ]
  },
@@ -2644,6 +2674,7 @@
     "figures": []
    }
   ],
+  "halted": [],
   "components": [
    {
     "id": "isopentane",
@@ -3067,6 +3098,7 @@
     "figures": []
    }
   ],
+  "halted": [],
   "components": [
    {
     "id": "isopentane",
@@ -3255,6 +3287,7 @@
     "figures": []
    }
   ],
+  "halted": [],
   "components": [
    {
     "id": "butane",

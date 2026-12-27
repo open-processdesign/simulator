@@ -19,7 +19,7 @@ With C the annual cost and u its uncertainty, a candidate is `costlier` than the
 
 and otherwise the two cannot be distinguished and both are accepted. The root of the sum of squares is the
 propagation of uncorrelated uncertainties (JCGM 100:2008, eq. 10). Candidates share prices and cost
-correlations, so their errors are positively correlated and the true uncertainty of ΔC is smaller (eq. 16):
+correlations, so their errors are positively correlated and the true uncertainty of ΔC is smaller (eq. 13):
 the rule may call two candidates equal that differ, but does not claim a difference that is not there.
 
 The report holds no text and no language: codes, names and figures, like the issues of the engine.
@@ -28,6 +28,7 @@ The report holds no text and no language: codes, names and figures, like the iss
 
     {"version", "origin", "validation": "ternary" | "not_validated",
      "notes": [line],                       what to read first; codes of NOTES
+     "halted": [line],                      why the comparison stopped, if it did
      "components": [{"id", "name", "letter"}],   the letters of `structure`
      "problem": [figure], "basis": [figure],     feed, targets, settings; economic basis
      "currency"?, "cost_year"?,
@@ -207,7 +208,7 @@ def report(comparison: Comparison) -> dict[str, Any]:
     result = {
         "version": judged.version, "origin": judged.origin,
         "validation": "ternary" if all(c.validation == "ternary" for c in order) else "not_validated",
-        "notes": _notes(judged, order),
+        "notes": _notes(judged, order), "halted": sources.lines(judged.halted),
         "components": [{"id": c, "name": names.get(c, c), "letter": "ABCDEF"[k]} for k, c in enumerate(ids)],
         "problem": _problem(judged, sources),
         "basis": [sources.figure(f) for f in (basis.cost_index, basis.operating_hours, basis.capital_charge, *basis.utility_prices)] if basis else [],

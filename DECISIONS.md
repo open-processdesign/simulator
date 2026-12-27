@@ -1537,3 +1537,13 @@ Freeze this decision on main before any formal comparison. The exploratory outpu
 A candidate is a flowsheet with shortcut columns, not a drawing: it opens, solves and saves by itself, and the rigorous part replaces the columns in a copy. The key recoveries come from the targets. Every pair of neighbours is split once in every sequence, so the same allowed losses give the same products in all of them; purity and recovery share them equally between the two splits of a component. Only the keys are counted, which leaves the products up to 0.002 short in the tests; the solution at equal purity (T1373) closes that.
 
 All columns start at one pressure and at 1.2 times the minimum reflux. Both are inputs of the request and stay editable.
+
+## D772 — When two sequences cannot be distinguished (Claude, Duet; T1375)
+
+A sequence is rejected for its cost only if it costs more than the cheapest one by more than the uncertainty of the difference, √(u² + u_best²). Otherwise both are accepted and the report says that they cannot be distinguished; there is no score and no ranking inside that group. The formula is that of uncorrelated uncertainties (JCGM 100:2008, eq. 10). All candidates use the same prices and cost correlations, so a part of their errors is common and cancels in a difference. The rule therefore errs towards "cannot be distinguished". If T1374 can separate the common part, it should leave it out of `uncertainty`, and the rule gets sharper without a change here.
+
+A verdict comes from what is stored and never from a missing result: not converged, not solved, not costed and four components or more give `undecided`, with the reason, and the report names these candidates beside the best one, because a better one may be among them. A candidate that the screening left out but that was solved all the same is judged by its solution.
+
+## D773 — The engine reports codes, the app writes the sentences (Claude, Duet; T1375)
+
+`synthesis/report.py` returns codes, names and figures with numbered sources, as the engine does for its issues. The sentences are templates in `web/locales/tools.json`, English and Turkish side by side, and `web/src/report/sequences.ts` fills them in the units of the user. This keeps every visible text in one place (AGENTS.md §5) and the engine free of languages. A test compares the codes and the names inside each template with `REASONS` and `NOTES`, so a new reason without its two sentences fails.

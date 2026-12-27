@@ -209,7 +209,7 @@ def test_reasons_need_their_names_and_numbers():
 
 def test_comparison_as_a_whole():
     data = _comparison()
-    halted = {**data, "halted": _reason("azeotrope")}
+    halted = {**data, "halted": [_reason("azeotrope")]}
     Comparison.model_validate(halted)
     halted["candidates"] = [{**data["candidates"][0], "screening": {"status": "eliminated", "reasons": [_reason("clearly_worse")]}}]
     with pytest.raises(ValidationError, match="halted"):

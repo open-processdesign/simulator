@@ -283,7 +283,7 @@ class Comparison(_Part):
     origin: Literal["calculated", "fixture"] = "calculated"
     problem: Problem
     candidates: list[Candidate]
-    halted: Reason | None = None  # an azeotrope or a second liquid: nothing after the screening is run
+    halted: list[Reason] = Field(default_factory=list)  # azeotropes and second liquids: nothing after them is run
     basis: Basis | None = None
     search: Search | None = None
 

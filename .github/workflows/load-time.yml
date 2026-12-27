@@ -36,8 +36,10 @@ jobs:
         working-directory: new/web
       - run: npm run load-time -- ../../main/web/dist dist | tee -a "$GITHUB_STEP_SUMMARY"
         working-directory: new/web
+      - run: npm run load-time -- ../../main/web/dist dist | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: new/web
         env:
           MBPS: 50
-      - if: false
+      - if: ${{ github.event_name == 'workflow_dispatch' }}
         run: npm run load-time -- https://open-processdesign.github.io/simulator/ | tee -a "$GITHUB_STEP_SUMMARY"
         working-directory: new/web

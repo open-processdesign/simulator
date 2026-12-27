@@ -74,7 +74,8 @@ def _open_balance(plant: Plant, limits: Mapping[str, float]) -> Iterable[Candida
 def _uncertain_pair(plant: Plant, limits: Mapping[str, float]) -> Iterable[Candidate]:
     from ..evidence.origins import origins
 
-    states = plant.doc["results"]["streams"].values()
+    # The parameters describe how the two meet in a liquid; in a gas at the usual pressures they hardly count.
+    states = [s for s in plant.doc["results"]["streams"].values() if s.get("mole_fractions") and (s.get("vapor_fraction") or {}).get("value", 1.0) < 1e-6]
     for line in origins(plant.doc):
         if line["kind"] != "pair" or line["enters"] != "balance" or line["units"] or not (line["origin"] in ("estimate", "missing") or line["beyond"]):
             continue
@@ -87,6 +88,6 @@ def _uncertain_pair(plant: Plant, limits: Mapping[str, float]) -> Iterable[Candi
         now = value or 0.0
         other = now + limits["kij_step"] if name == "kij" else now * (1 + limits["energy_share"]) if now else limits["energy_step"]
         yield {"units": [], "about": "–".join(line["names"]),
-               "values": {"together": (max((min(s["mole_fractions"].get(i, 0.0), s["mole_fractions"].get(j, 0.0)) for s in states if s.get("mole_fractions")), default=0.0), "1"),
+               "values": {"together": (max((min(s["mole_fractions"].get(i, 0.0), s["mole_fractions"].get(j, 0.0)) for s in states), default=0.0), "1"),
                           "beyond": (sum((line["beyond"] or {}).values()), "K"), "value": (now, "1"), "tried_value": (other, "1")},
                "change": [{"op": "pair", "i": i, "j": j, "name": name, "value": other}], "estimate": {}}

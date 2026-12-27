@@ -17,7 +17,7 @@ from opd_engine.advice.rules import RULES, VERSION
 from opd_engine.runtime import advice_rules, advice_rules_json, advise, advise_json, simulate
 
 #: Version and fingerprint of what decides. When a condition, a limit or a proposal changes: raise VERSION in rules.py and write both here.
-KNOWN = (6, "055644")
+KNOWN = (7, "055644")
 
 
 EXAMPLE = json.loads((ROOT / "examples" / "benzene-toluene-column.opd.json").read_text(encoding="utf-8"))

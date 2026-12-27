@@ -4254,9 +4254,9 @@
       },
       "uncertain_pair": {
         "title": ["Do better data for {{about}} matter?", "{{about}} için daha iyi veri fark eder mi?"],
-        "found": ["The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same stream.", "Bu çiftin etkileşimi tahmin ya da eksik. Aynı akımda ikisinin de payı en az %{{together}}."],
+        "found": ["The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.", "Bu çiftin etkileşimi tahmin ya da eksik. Aynı sıvıda ikisinin de payı en az %{{together}}."],
         "change": ["The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.", "Akış şeması {{value}} yerine {{tried_value}} ile çözülür. Bu bir denemedir, daha iyi bir değer değildir."],
-        "found_beyond": ["The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same stream.", "Bu çiftin parametreleri verilerinin aralığından {{beyond}} uzakta kullanılıyor. Aynı akımda ikisinin de payı en az %{{together}}."]
+        "found_beyond": ["The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.", "Bu çiftin parametreleri verilerinin aralığından {{beyond}} uzakta kullanılıyor. Aynı sıvıda ikisinin de payı en az %{{together}}."]
       }
     }
   },

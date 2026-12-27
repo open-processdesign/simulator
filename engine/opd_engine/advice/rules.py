@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
-VERSION = 6
+VERSION = 7
 
 _PINCH = ("NPTEL, Process Integration (103107094), module 5, lecture 26: heat across the pinch raises the heating and the cooling by the same amount",
           "https://archive.nptel.ac.in/content/storage2/courses/103107094/module5/lecture1/lecture1.pdf")
@@ -267,8 +267,8 @@ RULES: list[dict[str, Any]] = [
         "reason": {"en": "The interaction of these two components is estimated, missing or used far outside the temperatures it was measured at. Before you look for better data, see whether the result depends on it.",
                    "tr": "Bu iki bileşenin etkileşimi tahmin, eksik ya da ölçüldüğü sıcaklıkların çok dışında kullanılıyor. Daha iyi veri aramadan önce sonucun ona bağlı olup olmadığına bakın."},
         "drawback": {"en": "None. The other value is only a trial and not a better one.", "tr": "Yok. Denenen değer yalnızca denemedir, daha doğru değildir."},
-        "range": {"en": "Pairs that meet in a stream with at least 5 % of each. One parameter is changed: k_ij by 0.03, an interaction energy by a fifth or, where it is missing, to 100 K.",
-                  "tr": "Bir akımda her biri en az %5 olan çiftler. Bir parametre değiştirilir: k_ij 0,03 kadar, etkileşim enerjisi beşte bir kadar, eksikse 100 K yapılır."},
+        "range": {"en": "Pairs that meet in a liquid stream with at least 5 % of each. One parameter is changed: k_ij by 0.03, an interaction energy by a fifth or, where it is missing, to 100 K.",
+                  "tr": "Bir sıvı akımda her biri en az %5 olan çiftler. Bir parametre değiştirilir: k_ij 0,03 kadar, etkileşim enerjisi beşte bir kadar, eksikse 100 K yapılır."},
         "sources": [],
         "own": {"en": "The rule, 25 K as far outside, and the size of the trial are ours.", "tr": "Kural, çok dışında sayılan 25 K ve denemenin büyüklüğü bizimdir."},
         "check": "other_value",

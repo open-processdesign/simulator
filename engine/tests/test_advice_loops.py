@@ -80,12 +80,9 @@ def test_an_open_balance_is_closed_or_named():
 
 def test_whether_an_uncertain_parameter_matters():
     doc = loop()
-    pairs = {a["about"]: a for a in advice(doc, "uncertain_pair")}
-    assert {"toluene–hydrogen", "hydrogen–methane"} <= set(pairs)  # estimated
-    step, = pairs["toluene–hydrogen"]["change"]
-    assert step["value"] == pytest.approx(pairs["toluene–hydrogen"]["values"]["value"]["value"] + 0.03)
+    assert advice(doc, "uncertain_pair") == []  # hydrogen and methane are hardly in the liquid
     before = copy.deepcopy(doc)
-    answer = tried(doc, pairs["toluene–hydrogen"])
+    answer = try_advice(doc, {"change": [{"op": "pair", "i": "toluene", "j": "hydrogen", "name": "kij", "value": 0.03}], "check": "other_value"})
     assert doc == before and answer["outcome"] == "does_not_matter" and max(answer["facts"]["moved"].values()) < 0.01
     # In a column the pair of the two products does matter.
     column = simulate(json.loads((ROOT / "examples" / "benzene-toluene-rigorous-column.opd.json").read_text(encoding="utf-8")))["document"]

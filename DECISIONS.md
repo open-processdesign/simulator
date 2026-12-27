@@ -1826,6 +1826,15 @@ Some advice asks something else than "does it pay". Each such rule has a check o
 - The design report prints what was calculated and lists the rest as not calculated. It starts no calculation of its own. The short report leaves the part out.
 - No advice in an assignment, where finding the improvement can be the exercise.
 
+## D914 — A rule has to be right more often than wrong (Claude, Duet; T1431)
+
+`engine/scripts/advice_check.py` builds flowsheets for every rule, at least three where it must speak and three where it must be silent. Which is which follows from how a flowsheet is built, not from what the rule says. The advice on these and on the examples is calculated, and the share that did not improve is published in `docs/ADVICE_RULES.md`. A test holds the table to the version of the rules and fails when a rule is wrong more often than right.
+
+- Most flowsheets are swept from pilot-plant to large size, since equipment for a small stream seldom pays. The share belongs to this list and is not a probability.
+- An answer with a missing price counts as neither right nor wrong and has a column of its own.
+- `uncertain_pair` was wrong more often than right: in 12 of 13 cases of the examples nothing moved, because the two components met in a gas. It now looks at liquid streams only (version 7). There the answer was yes in 7 of 7.
+- `cold_condenser` fails in a third of the cases, where a rigorous column cannot reach its purity at the higher pressure with the stages it has. It stays, because the calculation says so before anyone builds on it.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

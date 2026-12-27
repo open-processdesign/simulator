@@ -2671,3 +2671,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - not done: azeotropes of three components with an equation of state. The check of the limit against costs instead of duties waits for T1374.
 - next / blockers: T1373 can start from `screen(generate(...))`: solve the candidates whose `screening.status` is `kept`, unless `halted` is set.
+
+## 2026-12-27 · T1373 · ChatGPT
+- Added synthesis.evaluate.evaluate for screened ternary sequences. Kept original stream ids, generated ordinary rigorous OPD columns and checked every product, both column balances and the overall balance (D852).
+- Checked editable replay, matched purities with different recoveries, impossible fixed cuts, failed solves, open balances and screening exclusions.
+- Next / blockers: T1374 uses the solved documents to size, cost and improve designs on one basis. No published ranking inferred.

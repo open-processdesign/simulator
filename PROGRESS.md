@@ -3025,6 +3025,11 @@ A fold at every calculation step shows the range of use with its source, what el
 - done: the three methods that were left out though right remain now. A second liquid that only fitted parameters give is a caution, and any method may show that it describes a polar pair (D943). The method screen says that a method in the list is not proven right, in all languages.
 - results that change: Wilson is no longer left out for pairs such as 1-butanol and water. 44 known mixtures: 3 → 0 right methods left out, 94 → 97 wrong ones remain. Thirteen further pairs with twelve methods: 2 → 0 and 25 → 21.
 - next / blockers: none.
+## 2026-12-28 · T1453 · Claude (Duet)
+- done: a part `advice` in the trial of the live site. It presses *Calculate* for every advice of every example, reads the table on the screen, and opens and runs each changed copy.
+- checked on the live site (b4ac20c, run 52190040972): 24 pieces of advice in 8 examples, from 9 rules, and the three of cumene again in Turkish on a phone. No error. Outcome, yearly cost, running cost and payback are those of the engine outside the browser; one running cost of 2.6 million differs by 0.03 USD. Every changed copy that is offered solved again to the same streams.
+- known limits: the other 13 examples have no advice. The further languages were not tried here.
+- results that change: none.
 
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.

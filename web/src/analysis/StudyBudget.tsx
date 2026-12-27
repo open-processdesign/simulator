@@ -1,4 +1,4 @@
-import { StudyCheck, type CheckedPoint } from "./StudyCheck";
+import { StudyCheck, StudyConflicts, type Conflict, type CheckedPoint } from "./StudyCheck";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { useEngine } from "@/engine/EngineProvider";
 import type { AnalysisResult } from "@/engine/bootstrap";
 import type { Quantity } from "@/opd/types";
 
-type Step = AnalysisResult & { reason?: string; detail?: string; optimum?: CheckedPoint; solves: number; paused: boolean; best?: Quantity[]; accepted?: number; last?: Quantity[] };
+type Step = AnalysisResult & { reason?: string; conflicts?: Conflict[]; optimum?: CheckedPoint; solves: number; paused: boolean; best?: Quantity[]; accepted?: number; last?: Quantity[] };
 type Props = { mode: "optimize" | "uncertainty" | "pareto"; doc: unknown; request: unknown };
 
 const values = (list: Quantity[]) => list.map(q => `${q.value.toPrecision(6)} ${q.unit}`).join(", ");
@@ -61,10 +61,10 @@ function Preview({ mode, doc, request }: Props) {
     {step?.paused && step.best && <p>{t("studyCheck.provisional")}</p>}
     {(failed || step?.ok === false) && <p role="alert">
       {t(`studyCheck.${step?.reason}`, { defaultValue: t("studyBudget.failed") })}
-      {step?.detail && <> · {step.detail}</>}
     </p>}
+    {!!step?.conflicts?.length && <StudyConflicts conflicts={step.conflicts} />}
     {step?.optimum && <StudyCheck point={step.optimum} />}
-    {step?.best && <p>{t("studyBudget.best")}<br />{values(step.best.slice(0, -1))} → {values(step.best.slice(-1))}</p>}
+    {!failed && step?.best && <p>{t("studyBudget.best")}<br />{values(step.best.slice(0, -1))} → {values(step.best.slice(-1))}</p>}
     {!!step?.points?.length && <details><summary>{t("studyBudget.front")} ({step.points.length})</summary>
       {step.points.map((p, i) => <p key={i}>{values(p.variables)} → {values(p.objectives)}</p>)}</details>}
     {step?.last && <p>{t("studyBudget.last")}<br />{step.accepted} · {values(step.last)}</p>}

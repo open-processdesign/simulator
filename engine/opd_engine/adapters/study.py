@@ -16,9 +16,10 @@ from .formula import FormulaError, compile_formula
 
 
 class StudyError(ValueError):
-    def __init__(self, message, *, reason="invalid_study"):
+    def __init__(self, message, *, reason="invalid_study", conflicts=None):
         super().__init__(message)
         self.reason = reason
+        self.conflicts = conflicts or []
 
 
 #: Totals that a study can observe: module -> its results.
@@ -359,7 +360,6 @@ class StudyRunner:
                 self._input(doc, entry.variable)["value"] = round(value) if entry.integer else value
 
         incumbent = None
-
         observations = {}
 
         def trial(point):
@@ -459,7 +459,15 @@ class StudyRunner:
             missed = "" if closest is None else self._missed(spec.constraints, closest[1])
             message = ("no point within the bounds meets the constraints" if exhaustive and not failures
                        else "among solved trials, no point within the bounds meets the constraints")
-            raise StudyError(message + missed, reason="infeasible" if exhaustive and not failures else "no_feasible_trial")
+            conflicts = []
+            for constraint, actual in zip(spec.constraints, observations[best], strict=True):
+                scale = max(abs(constraint.lower or 0.0), abs(constraint.upper or 0.0)) or 1.0
+                for side, limit, sign in (("lower", constraint.lower, 1), ("upper", constraint.upper, -1)):
+                    if limit is not None and sign * (actual - limit) / scale < -1e-6:
+                        conflicts.append({"observe": constraint.observe.model_dump(), "side": side,
+                                          "limit": limit, "actual": actual})
+            raise StudyError(message + missed, reason="infeasible" if exhaustive and not failures else "no_feasible_trial",
+                             conflicts=conflicts)
         best = min(feasible, key=lambda p: seen[p][0])
         self.base = copy.deepcopy(self.base)  # it shares its parts with the caller's document
         self._selected_constraints = observations[best]

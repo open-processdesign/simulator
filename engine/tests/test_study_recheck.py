@@ -62,6 +62,7 @@ def test_rejected_result_is_never_presented(mode, reason):
     assert not reply["ok"] and reply["reason"] == reason
     assert "best" not in reply and "optimum" not in reply
     if mode == "conflict":
+        assert reply["conflicts"] == [{"observe": ref("limit"), "side": "lower", "limit": 3.5, "actual": 3}]
         assert "U limit" in reply["detail"] and "0.5" in reply["detail"]
 
 

@@ -61,7 +61,7 @@ class Steps:
             else:
                 raise ValueError("Unknown study")
         except StudyError as error:
-            result = {"ok": False, "issues": [], "reason": error.reason, "detail": str(error)}
+            result = {"ok": False, "issues": [], "reason": error.reason, "detail": str(error), "conflicts": error.conflicts}
         except Pause:
             return {"ok": True, "issues": [], "paused": True, "solves": self.cursor, **self.preview}
         return {**result, "paused": False, "solves": self.cursor}

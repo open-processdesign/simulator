@@ -4486,6 +4486,7 @@
     "failed": ["Could not solve both endpoints.", "Her iki uç için çözüm alınamadı."]
   },
   "studyCheck": {
+    "conflicts": ["Missed limits at the closest trial (SI)", "En yakın denemede sağlanamayan sınırlar (SI)"],
     "repeated": ["A fresh solve reproduced the objective and constraints.", "Yeni çözüm amaç değerini ve kısıtları yeniden üretti."],
     "margin": ["Constraint margins in SI units. A negative margin exceeds the limit.", "SI birimlerinde kısıt payları. Negatif pay sınırın aşıldığını gösterir."],
     "outside": ["Correlations outside their temperature range", "Sıcaklık aralığı dışındaki bağıntılar"],

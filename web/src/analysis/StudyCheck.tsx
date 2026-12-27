@@ -29,3 +29,16 @@ export function StudyCheck({ point }: { point: CheckedPoint }) {
     </>}
   </section>;
 }
+
+export type Conflict = { observe: StudyVariable; side: "lower" | "upper"; limit: number; actual: number };
+
+export function StudyConflicts({ conflicts }: { conflicts: Conflict[] }) {
+  const { t } = useTranslation();
+  return <section className="space-y-1 text-xs">
+    <p>{t("studyCheck.conflicts")}</p>
+    {conflicts.map(({ observe, side, limit, actual }, i) => <p key={i}>
+      {observe.id} · {t(`flowsheet.specs.${observe.field}`, { defaultValue: observe.field })} · {actual}
+      {" "}({t(`analysis.study.${side}`)} {limit})
+    </p>)}
+  </section>;
+}

@@ -1786,6 +1786,7 @@ A run that fails has no results, and nothing is added to the flowsheet. Its step
 **The optimiser is watched from outside.** `adapters/study.py` belongs to the other side (`docs/WORK_SPLIT.md`), so the recorder sees the flowsheets that it solves, not the answer of SciPy. It can say that every combination was tried, or that two trials in a row came within 10⁻⁵ of the range of the inputs; otherwise it says that the search ended and that the reason is not recorded. It never says that the limit of trials or the tolerance was the cause without knowing it.
 
 Not covered: the search for the temperature of a flash, the integration of a reactor and the simultaneous solution of a flowsheet, which has its own convergence chart.
+
 ## D918 — Steps of stream properties (Claude, Duet; T1409)
 
 `stream_properties` hands the phases and volumes that it has just used to `property_traces.py`, which shows them with the values of the stream table. The enthalpy of a phase is split into ideal gas and departure for every family of methods, because each phase object knows both. The steps say what is easily overlooked: the volume of a liquid and its heat capacity come from correlations of the pure liquids, whatever the property method.

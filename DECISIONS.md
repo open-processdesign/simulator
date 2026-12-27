@@ -1771,6 +1771,15 @@ The statistics are made from a run of the cases, in the Validation Center and in
 - **An estimate is an estimate.** It comes from the present solution and carries that name up to the screen; the result of the check never overwrites it.
 - The version goes up with every change of a condition, a limit or a proposal; a fingerprint in the test asks for it.
 
+## D908 — When a tried change counts as better (Claude, Duet; T1424)
+
+- **Two solutions, nothing else.** Duties, power, utility cost, CO2 and equipment cost come from the solved original and the solved copy, by `utilities.py` and `costing.py` as they are. The estimate of the rule is not used.
+- **A product comes first.** It is lost when the flow of its main component falls by more than 0.1 % or its impurities rise by more than 1 % of what they were. Then the outcome is "product lost", however much is saved.
+- **"Better" means a lower yearly cost with the capital in it.** The rate and the years are those of the economics inputs. Without them 10 % and 10 years are used, and the answer says that they were assumed.
+- **What cannot be priced is not zero.** A unit without a size makes the change of the capital unknown, unless the change does not reach that unit. Then only "lower running cost" is claimed.
+- A rigorous column without internals gets the diameter of its own rating (`hydraulics.py`), as in the comparison of distillation sequences.
+- The equipment cost is that of a new plant. Changing an existing one can cost more; the screen has to say so.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

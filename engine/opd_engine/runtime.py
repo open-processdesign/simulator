@@ -693,6 +693,24 @@ def advise_json(doc_json: str, request_json: str = "{}") -> str:
     return json.dumps(advise(json.loads(doc_json), json.loads(request_json)))
 
 
+def try_advice(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Apply `request["change"]` to a copy of a solved flowsheet, solve it and compare energy, cost, emissions and payback (see advice/compare.py)."""
+    from .advice.check import ChangeError
+    from .advice.compare import try_change
+
+    failed = {"ok": False, "outcome": None, "figures": {}, "payback": None, "products": [], "document": None}
+    if not (doc.get("results") or {}).get("converged"):
+        return {**failed, "issues": [_issue_dict(adapter.Issue(adapter.Severity.ERROR, "advice_need_results", "issues.advice_need_results"))]}
+    try:
+        return {"ok": True, **try_change(doc, request["change"])}
+    except ChangeError as error:
+        return {**failed, "issues": [_issue_dict(adapter.Issue(adapter.Severity.ERROR, "advice_change", "issues.advice_change", params={"reason": str(error)}))]}
+
+
+def try_advice_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(try_advice(json.loads(doc_json), json.loads(request_json)))
+
+
 def advice_rules(_request: dict[str, Any] | None = None) -> dict[str, Any]:
     """The register of rules with sources, limits and drawbacks."""
     from .advice.find import register

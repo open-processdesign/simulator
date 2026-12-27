@@ -2844,6 +2844,11 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: `test_advice_rules.py`: every rule has source or "own", check, limits, both languages; same flowsheet, same advice; the estimated saving of the reflux rule against the solved copy.
 - next / blockers: T1424 compares the copy with the original.
 
+## 2026-12-27 · T1424 · Claude (Duet)
+- done: `runtime.try_advice` changes a copy, solves it and compares duties, power, utility cost, CO2, equipment cost and payback; a copy that does not solve or loses a product says so (D908).
+- checked: `test_advice_try.py` recalculates the figures from the two solutions; the original stays byte for byte; the copy passes the validation.
+- next / blockers: the screen (T1430) opens the copy.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,9 @@ import { SelectField } from "@/analysis/SafetyFields";
 import { METHODS } from "@/thermo/methods";
 import { EnthalpyMethod, KValues } from "@/thermo/KValues";
 import { ThermoSuggestion } from "@/thermo/ThermoSuggestion";
+
+/** Loaded after the page: not part of what the first visit waits for. */
+const MethodScreen = lazy(() => import("@/thermo/MethodScreen").then((m) => ({ default: m.MethodScreen })));
 
 const SOURCE_STYLE: Record<string, string> = {
   database: "bg-surface-muted text-muted",
@@ -50,13 +53,13 @@ export function ThermoPage() {
           {unit && <p className="text-sm text-muted">{t(unit.thermo ? "thermo.scope.note" : "thermo.scope.same", { unit: unit.id })}</p>}
         </section>
       )}
-      {!unit ? <Method /> : unit.thermo && <UnitThermoScope key={unit.id} id={unit.id}><Method /></UnitThermoScope>}
+      {!unit ? <Method /> : unit.thermo && <UnitThermoScope key={unit.id} id={unit.id}><Method unit={unit.id} /></UnitThermoScope>}
     </div>
   );
 }
 
 /** The method, its parameters and the enthalpy method: of the flowsheet, or of a unit inside `UnitThermoScope`. */
-function Method() {
+function Method({ unit }: { unit?: string }) {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
   const pkg = doc.thermo.package;
@@ -69,6 +72,7 @@ function Method() {
     <>
       {suggestion && <ThermoSuggestion suggestion={suggestion} current={pkg} henry={doc.thermo.henry_components ?? []} missingPairs={missingPairs}
         onUse={(id, henry) => dispatch({ type: "set_package", package: id, ...(henry ? { henry } : {}) })} />}
+      {doc.components.length > 0 && <Suspense><MethodScreen unit={unit} /></Suspense>}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{t("thermo.package_label")}</legend>

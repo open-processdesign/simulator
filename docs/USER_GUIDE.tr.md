@@ -9,6 +9,8 @@ Ad, formül veya CAS numarasıyla arayın ve prosesinizin bileşenlerini ekleyin
 **Veritabanında yok mu?** *Kendi bileşeninizi ekleyin* bölümü bildiğiniz sabitleri alır veya molekülü Joback gruplarından kurar; motorun kullanacağı her değeri kaynağıyla gösterir.
 
 ## 2. Termodinamik
+**Yöntemleri bu karışım için karşılaştır** her yönteme parametrelerini, azeotroplarını ve ikinci sıvılarını sorar; karışımı anlatamayanları nedeni ve kaynağıyla eler. Bir çift hakkında bilinen, ölçümlere uydurulmuş parametrelerden ve yalnız bunların anlaştığı yerde gelir. Kalanlar sıralanmaz: bir yöntemin kalması doğru olduğu anlamına gelmez. Bir ile birkaç dakika sürer; *Durdur* o ana kadar bilineni saklar. *Kullan* düğmesine basana kadar hiçbir şey değişmez ve geri al ile eski yönteme dönülür.
+
 Bir özellik yöntemi seçin:
 - **İdeal (Raoult)**: düşük basınç, benzer moleküller.
 - **Peng–Robinson / SRK**: hidrokarbonlar ve gazlar, yüksek basınçta da.

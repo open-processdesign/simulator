@@ -2761,6 +2761,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: T1416 needs T1401; T1417 can start.
 
+## 2026-12-27 · T1416 · Claude (Duet)
+
+- done: *Compare the methods for this mixture* on the Thermodynamics page: parameters, azeotropes and second liquids, reasons with their source and published measurements for every method, the left-out ones folded; *Use* and undo; progress and stop (`thermo/methodSearch.ts`, `MethodScreen.tsx`, `methods/evidence.py`, D941).
+- tests: `methodScreen.test.tsx`, `test_method_evidence.py`; `web/e2e/methods.spec.ts` with the real engine, on a desktop and in Turkish on a phone.
+- next / blockers: T1418.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

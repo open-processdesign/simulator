@@ -1660,6 +1660,13 @@ A method is left out for a stated fact, never for a rank. `methods/elimination.p
 - **Pressure above 10 bar, estimated parameters, one k_ij for a polar pair** are cautions. So is Raoult's law for polar mixtures without an azeotrope: it is poor there, but no fact at hand forbids it.
 - If all methods are left out the answer is `none_remains`; if nothing is known of any pair it is `nothing_known`, and what remains was only checked against 1 and 2.
 
+## D941 — The methods side by side on the Thermodynamics page (Claude, Duet; T1416)
+
+- **The user chooses.** The search changes nothing; *Use* changes the method, with Henry's law for the gases with which the method was judged, and is one step of undo. The remaining methods stay in the order of the list and are not ranked.
+- **Order of the search.** First the methods whose parameters say what is known of a pair; PSRK, PC-SAFT and CPA last, because they take most of the time. *Stop* ends after the method that runs, judges with what is known by then, and says that this can still change. A method that is out for another reason (a missing component, a salt) is not searched.
+- **Evidence** is a published measurement of the mixture, or of a part of it, that the Validation Center compares with the method. The screen names it and does not say how good the method was; T1422 does that for a solved flowsheet. The rule of D901 is for solved flowsheets and is not used here, because the method is chosen before.
+- The search lives outside the page and goes on when the user leaves it. Changed components or parameters make the answer old; the choice of a method does not.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

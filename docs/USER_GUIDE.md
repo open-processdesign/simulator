@@ -9,6 +9,8 @@ Search by name, formula or CAS number and add the components of your process. 15
 **Not in the database?** *Add your own component* takes the constants you know, or builds the molecule from Joback groups, and shows every value the engine will use with its source.
 
 ## 2. Thermodynamics
+**Compare the methods for this mixture** asks every method for its parameters, azeotropes and second liquids and leaves out those that cannot describe the mixture, each with its reason and source. What is known of a pair comes from parameters that were fitted to measurements, and only where they agree. The rest stays without a ranking: that a method remains does not mean that it is right. It takes one to a few minutes; *Stop* keeps what is known by then. Nothing changes until you press *Use*, and undo takes it back.
+
 Choose a property method:
 - **Ideal (Raoult)** — low pressure, similar molecules.
 - **Peng–Robinson / SRK** — hydrocarbons and gases, also at high pressure.

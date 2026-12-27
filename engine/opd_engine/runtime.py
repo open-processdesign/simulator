@@ -1175,6 +1175,18 @@ def method_behaviour_json(doc_json: str, request_json: str) -> str:
     return json.dumps(method_behaviour(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
 
 
+def method_evidence(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Published measurements of the mixture and the methods compared with them (see methods/evidence.py)."""
+    from .methods import evidence as module
+
+    result = module.published(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_evidence_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_evidence(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
 def eliminate_methods(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Property methods that cannot describe the mixture, with their reasons (see methods/elimination.py)."""
     from .methods import elimination as module

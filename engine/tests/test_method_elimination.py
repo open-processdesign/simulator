@@ -1,6 +1,7 @@
 """Methods that are left out, and why (T1415)."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -124,3 +125,16 @@ def test_the_method_of_an_example_is_never_left_out():
 def test_bad_input_is_an_answer(flowsheet, request_):
     result = runtime.eliminate_methods(flowsheet, request_)
     assert not result["ok"] and result["issues"]
+
+
+def test_the_site_has_a_text_for_every_code():
+    root = Path(__file__).resolve().parents[2]
+    texts = json.loads((root / "web/locales/tools.json").read_text(encoding="utf-8"))["method_search"]
+    source = (root / "engine/opd_engine/methods/elimination.py").read_text(encoding="utf-8")
+    methods = catalogue()["methods"].values()
+    codes = {limit["code"] for m in methods for limit in m["limits"]} | set(re.findall(r'"code": "(\w+)"', source))
+    codes |= {"estimated_pair", "completed_pair"}
+    codes -= {"listed_components"}  # said as missing data
+    assert codes == set(texts["codes"])
+    assert {n for m in methods for n in m["needs"]} | {"solubility_parameter"} == set(texts["needs"])
+    assert set(re.findall(r'"why_open": "(\w+)"', source)) | {"gas", "unfinished", "failed"} == set(texts["why_open"])

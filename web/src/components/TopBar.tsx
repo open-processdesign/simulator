@@ -37,7 +37,7 @@ export function TopBar() {
 
       <label className="flex shrink-0 items-center">
         <span className="sr-only">{t("shell.language")}</span>
-        <LanguageSelect className="h-7 rounded-sm border border-chrome-raised bg-chrome px-1.5 text-xs text-chrome-text hover:bg-chrome-raised" />
+        <LanguageSelect className="h-7 w-36 rounded-sm border border-chrome-raised bg-chrome px-1.5 text-xs text-chrome-text hover:bg-chrome-raised" />
       </label>
     </header>
   );

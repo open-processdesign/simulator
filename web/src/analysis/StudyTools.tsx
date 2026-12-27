@@ -1,3 +1,4 @@
+import { StudyCheck } from "./StudyCheck";
 import { InputEffect } from "./InputEffect";
 import { domain, independentInputs, validRange } from "./studyLimits";
 import { StudyBudget } from "./StudyBudget";
@@ -371,6 +372,7 @@ export function Optimiser() {
         <>
           <KeyFigures items={[{ label: t("analysis.study.evaluations"), kind: "number", value: optimum.evaluations, digits: 0 },
             { label: t("analysis.study.active"), kind: "number", value: optimum.active_constraints, digits: 0 }]} />
+          <StudyCheck point={optimum} />
           <Card title={t("analysis.study.best")}>
             <Values names={names} rows={[{ variable: optimum.objective.output, note: t(`analysis.study.${optimum.goal}`),
               q: { value: optimum.objective.value, unit: outputs.find((o) => keyOf(o.variable) === keyOf(optimum.objective.output))?.unit ?? "1" } },

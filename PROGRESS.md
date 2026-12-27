@@ -2872,6 +2872,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none; the repeat runs only where there was an error.
 - checked: `test_trace_flash.py`.
 
+## 2026-12-27 · T1428 · Claude (Duet)
+- done: rules for a duty that one utility covers alone although a cheaper one could do a part, for heating followed by cooling, and for units without effect (D911).
+- tried on the examples: 7 pieces of advice; 6 lower the cost, 1 makes the plant simpler (a valve of the HDA plant without a pressure drop). The effluent coolers of the HDA examples are given to refrigeration for their last 2 K; cooling water for the first part saves most of the cost.
+- checked: `test_advice_steps.py`: saving by hand from duty and prices, state behind the units, references elsewhere in the file.
+- next / blockers: needs T1452. T1429 next.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

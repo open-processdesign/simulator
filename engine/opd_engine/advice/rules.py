@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
-VERSION = 4
+VERSION = 5
 
 _PINCH = ("NPTEL, Process Integration (103107094), module 5, lecture 26: heat across the pinch raises the heating and the cooling by the same amount",
           "https://archive.nptel.ac.in/content/storage2/courses/103107094/module5/lecture1/lecture1.pdf")
@@ -177,6 +177,49 @@ RULES: list[dict[str, Any]] = [
         "range": {"en": "Valves with gas only. The estimate takes an ideal gas.", "tr": "Yalnız gaz geçen vanalar. Tahmin ideal gaz içindir."},
         "sources": [("Rules of Thumb: Summary, after S. M. Walas, Chemical Process Equipment (1988), Universitas Diponegoro: gas expanders may be justified at several hundred horsepower", _THUMB)],
         "own": {"en": "300 horsepower stands for several hundred. The efficiency is the default of the expander here.", "tr": "Birkaç yüz beygir yerine 300 beygir alınmıştır. Verim, buradaki genleştiricinin varsayılan değeridir."},
+        "check": "solve_copy",
+    },
+    {
+        "id": "one_utility_level",
+        "group": "utilities",
+        "when": [("cheaper_share", "above", "smallest_share")],
+        "limits": {"smallest_share": (0.2, "1")},
+        "reason": {"en": "The whole duty is given to a utility that is only needed for the last few degrees. A cheaper one could do the first part in a unit of its own.",
+                   "tr": "Isı yükünün tümü, yalnız son birkaç derece için gereken bir yardımcı akışkana veriliyor. İlk kısmı ayrı bir ünitede daha ucuz biri yapabilir."},
+        "drawback": {"en": "One more exchanger and a connection to a second utility.", "tr": "Bir eşanjör daha ve ikinci bir yardımcı akışkan bağlantısı."},
+        "range": {"en": "Heaters and coolers with a given outlet temperature or vapour fraction. The estimate takes the heat capacity as constant.",
+                  "tr": "Çıkış sıcaklığı veya buhar kesri verilmiş ısıtıcı ve soğutucular. Tahminde ısı kapasitesi sabit alınır."},
+        "sources": [],
+        "own": {"en": "The rule is ours. Levels, prices and the 10 K between utility and stream are those of the utility calculation.",
+                "tr": "Kural bizimdir. Seviyeler, fiyatlar ve akışkanla akım arasındaki 10 K yardımcı akışkan hesabınınkidir."},
+        "check": "solve_copy",
+    },
+    {
+        "id": "heated_then_cooled",
+        "group": "utilities",
+        "when": [("wasted_share", "above", "smallest_share")],
+        "limits": {"smallest_share": (0.01, "1")},
+        "reason": {"en": "A stream is heated and cooled again right behind it, or the other way round. The second unit gives the same state without the first.",
+                   "tr": "Bir akım ısıtılıp hemen ardından soğutuluyor ya da tersi. İkinci ünite, birincisi olmadan da aynı durumu verir."},
+        "drawback": {"en": "Heating and cooling can have a purpose that the calculation does not see, such as melting crystals, killing germs or the start-up.",
+                     "tr": "Isıtıp soğutmanın hesabın göremediği bir amacı olabilir: kristalleri eritmek, mikropları öldürmek veya devreye alma gibi."},
+        "range": {"en": "Two heaters directly one after the other, the second with a given outlet temperature or vapour fraction.",
+                  "tr": "Art arda iki ısıtıcı; ikincisinin çıkış sıcaklığı veya buhar kesri verilmiş olmalı."},
+        "sources": [],
+        "own": {"en": "The rule is ours. It follows from the energy balance.", "tr": "Kural bizimdir. Enerji denkliğinden çıkar."},
+        "check": "solve_copy",
+    },
+    {
+        "id": "no_effect",
+        "group": "utilities",
+        "when": [("temperature_change", "below", "temperature"), ("pressure_change", "below", "pressure"), ("content_change", "below", "content")],
+        "limits": {"temperature": (0.01, "K"), "pressure": (1e-4, "1"), "content": (1e-5, "1")},
+        "reason": {"en": "The stream leaves this unit as it came in. The flowsheet gives the same results without it.", "tr": "Akım bu üniteden girdiği gibi çıkıyor. Akış şeması onsuz da aynı sonucu verir."},
+        "drawback": {"en": "The unit may be there for the start-up, for control or for another operating case. The calculation cannot see that; you can.",
+                     "tr": "Ünite devreye alma, kontrol veya başka bir çalışma durumu için konmuş olabilir. Hesap bunu göremez, siz görebilirsiniz."},
+        "range": {"en": "Units with one stream in and one out.", "tr": "Bir girişli ve bir çıkışlı üniteler."},
+        "sources": [],
+        "own": {"en": "The rule is ours.", "tr": "Kural bizimdir."},
         "check": "solve_copy",
     },
 ]

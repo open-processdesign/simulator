@@ -1797,6 +1797,14 @@ The statistics are made from a run of the cases, in the Validation Center and in
 - **Lower pressure is a rule of ours**, without a source for its limit. T1431 counts how often it helps.
 - Pumps or compressors for a feed at a new column pressure are named as a drawback and not calculated.
 
+## D911 — What "hotter steam than needed" means here (Claude, Duet; T1428)
+
+- The utility calculation gives each duty the cheapest utility that fits, so no duty gets steam that is too hot as a whole. What it cannot do is divide a duty: a stream that ends at 5 °C is cooled with refrigerant from 600 °C down. The rule divides it, for heating as for cooling, and the copy has both units.
+- **A unit is removed only when the file does not speak of it elsewhere**, for instance in a study or on the P&ID. Otherwise the advice says so and changes nothing.
+- **"Simpler" is an outcome of its own**: fewer units and the same cost. It is not called better.
+- That a unit serves the start-up, control or another operating case cannot be seen from a solution. The drawback of the rule says so.
+- Loops start from the present state after every change of the structure, as in D909.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

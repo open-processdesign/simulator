@@ -1647,6 +1647,16 @@ The statistics are made from a run of the cases, in the Validation Center and in
 - A value without an answer is counted and not averaged.
 - "Field" and "quantity" follow from the case file (`group`, path and unit); nothing is added to the files.
 
+## D904 — The evidence list states facts and gives no score (Claude, Duet; T1404)
+
+*Results → Evidence* has five lines in a fixed order: balances, ranges, parameters, published cases, gaps. A line says how many, and opens what is behind it.
+
+- **No score, no colour for "good".** Only what needs a look is marked. A single number would hide which of the five is weak.
+- **"No evidence" is a line of its own** and never folded into the cases. It says why there is none and what is nearest: the same mixture with another method, or the pairs that have a case.
+- **Another simulator is named "Simulator" beside each such case**, and the list says that only measurements show accuracy.
+- **The errors are not shown until asked.** They come from solving the named cases in the browser, so they belong to the engine that is running.
+- The sentences are made in one place (`web/src/evidence/words.ts`), so that screen and report cannot differ.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

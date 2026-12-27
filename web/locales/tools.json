@@ -1,5 +1,63 @@
 {
+  "results": {
+    "sections": {
+      "evidence": {
+        "title": ["Evidence", "Kanıtlar"],
+        "intro": ["What supports these results, and where nothing does: balances, ranges of the data, parameters and published cases.", "Bu sonuçları neyin desteklediği ve nerede hiçbir dayanak olmadığı: denklikler, veri aralıkları, parametreler ve yayımlanmış örnekler."]
+      }
+    }
+  },
   "evidence": {
+    "panel": {
+      "loading": ["Looking up the evidence…", "Kanıtlar aranıyor…"],
+      "failed": ["The evidence could not be looked up: {{error}}", "Kanıtlar aranamadı: {{error}}"],
+      "no_score": ["This list has no score on purpose: each line is a fact that you can check. Agreement with another simulator shows that two programs calculate alike; only measurements show accuracy.", "Bu listede bilerek puan yok: her satır kontrol edebileceğiniz bir olgudur. Başka bir simülatörle uyum, iki programın benzer hesapladığını gösterir; doğruluğu yalnızca ölçümler gösterir."],
+      "balances": ["Balances", "Denklikler"],
+      "balances_text": ["Mass closes within {{mass}} %, energy within {{energy}} % of the largest term.", "Kütle %{{mass}}, enerji en büyük terimin %{{energy}} kadarı içinde kapanıyor."],
+      "balances_open": ["Mass closes within {{mass}} %. The energy balance could not be checked.", "Kütle %{{mass}} içinde kapanıyor. Enerji denkliği kontrol edilemedi."],
+      "balances_none": ["This run has no balance check.", "Bu çözümde denklik kontrolü yok."],
+      "balances_link": ["Open the balance check", "Denklik kontrolünü aç"],
+      "ranges": ["Ranges", "Aralıklar"],
+      "ranges_text": ["Outside the range of their data: {{balance}} parameters of the balances, {{table}} of the stream table only.", "Verisinin aralığı dışında: denkliklere giren {{balance}}, yalnızca akım tablosuna giren {{table}} parametre."],
+      "ranges_ok": ["No parameter is used outside a stated range.", "Belirtilmiş aralığının dışında kullanılan parametre yok."],
+      "ranges_unknown": ["{{count}} have no stated range.", "{{count}} tanesinin aralığı belirtilmemiş."],
+      "parameters": ["Parameters", "Parametreler"],
+      "parameters_text": ["Of {{lines}} parameters {{estimate}} are estimated and {{missing}} are missing.", "{{lines}} parametrenin {{estimate}} tanesi tahmin, {{missing}} tanesi eksik."],
+      "cases": ["Published cases", "Yayımlanmış örnekler"],
+      "cases_text": ["Units: {{u_covered}} covered, {{u_partly}} partly, {{u_none}} without a case. Phase equilibria: {{e_covered}} covered, {{e_partly}} partly, {{e_none}} without a case.", "Üniteler: {{u_covered}} kapsanıyor, {{u_partly}} kısmen, {{u_none}} örneksiz. Faz dengeleri: {{e_covered}} kapsanıyor, {{e_partly}} kısmen, {{e_none}} örneksiz."],
+      "gaps": ["Gaps", "Boşluklar"],
+      "gaps_text": ["No evidence for {{count}} of {{all}}: {{list}}.", "{{all}} kalemden {{count}} tanesi için kanıt yok: {{list}}."],
+      "gaps_components": ["No published case contains {{names}}.", "Hiçbir yayımlanmış örnekte {{names}} yok."],
+      "gaps_ok": ["Every unit and phase equilibrium has at least a partly fitting case.", "Her ünite ve faz dengesi için en az kısmen uyan bir örnek var."],
+      "equilibrium_of": ["phase equilibrium", "faz dengesi"]
+    },
+    "match": {
+      "verdicts": {
+        "covered": ["Covered", "Kapsanıyor"],
+        "partly": ["Partly covered", "Kısmen kapsanıyor"],
+        "none": ["No evidence", "Kanıt yok"]
+      },
+      "own": ["This flowsheet is the case.", "Bu akış şeması örneğin kendisi."],
+      "same": ["Same components and method, inside its conditions.", "Aynı bileşenler ve yöntem, koşullarının içinde."],
+      "here_case": ["{{what}}: {{here}} here, {{case}} in the case", "{{what}}: burada {{here}}, örnekte {{case}}"],
+      "method": ["Method", "Yöntem"],
+      "temperature": ["Temperature", "Sıcaklık"],
+      "pressure": ["Pressure", "Basınç"],
+      "composition": ["Composition", "Bileşim"],
+      "fraction_of": ["Mole fraction of {{name}}", "{{name}} mol kesri"],
+      "parameters": ["Other pair parameters than in the case", "Çift parametreleri örnektekinden farklı"],
+      "unknown": ["Not stated in the case: {{list}}", "Örnekte belirtilmemiş: {{list}}"],
+      "more_cases": ["{{count}} more cases", "{{count}} örnek daha"],
+      "no_component": ["No case contains {{names}}.", "Hiçbir örnekte {{names}} yok."],
+      "no_unit": ["No case compares this kind of unit with these components.", "Bu tür bir üniteyi bu bileşenlerle karşılaştıran örnek yok."],
+      "no_mixture": ["No case compares this mixture.", "Bu karışımı karşılaştıran örnek yok."],
+      "other_methods": ["Cases of this mixture exist for: {{methods}}.", "Bu karışımın örnekleri şu yöntemler için var: {{methods}}."],
+      "pairs": ["Pairs with a case for this method: {{list}}.", "Bu yöntemle örneği olan çiftler: {{list}}."],
+      "pairs_open": ["Pairs without: {{list}}.", "Olmayanlar: {{list}}."],
+      "solve": ["Solve these cases here", "Bu örnekleri burada çöz"],
+      "solving": ["Case {{done}} of {{all}}: {{name}}", "Örnek {{done}} / {{all}}: {{name}}"],
+      "solve_help": ["Solves the {{count}} cases named here in your browser and shows how far this engine is from the published values. A large column can take minutes.", "Burada adı geçen {{count}} örneği tarayıcınızda çözer ve bu motorun yayımlanan değerlerden ne kadar saptığını gösterir. Büyük bir kolon dakikalar sürebilir."]
+    },
     "errors": {
       "title": ["Errors by kind of evidence", "Kanıt türüne göre hatalar"],
       "help": ["Error = this engine minus the published value: in K for temperatures, as a difference for fractions and pH, else relative. A positive bias means too high. Known gaps are included. Another simulator shows agreement of two programs, not accuracy.", "Hata = bu motor eksi yayımlanan değer: sıcaklıklarda K, kesirlerde ve pH'ta fark, diğerlerinde bağıl. Pozitif yanlılık, sonucun yüksek olduğunu gösterir. Bilinen sapmalar dahildir. Başka bir simülatör iki programın uyumunu gösterir, doğruluğu değil."],

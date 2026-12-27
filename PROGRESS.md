@@ -2752,6 +2752,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: T1404 puts T1401 to T1403 into the results.
 
+## 2026-12-27 · T1404 · Claude (Duet)
+- done: *Results → Evidence* lists balances, ranges, parameters, published cases and gaps of the solved flowsheet; each line opens what is behind it, and the named cases can be solved there to see the errors (D904).
+- results that change: none.
+- checked: `evidence.test.tsx` (sentences, links, failure), `e2e/evidence.spec.ts` (HDA example, Turkish, 390 px).
+- next / blockers: T1405 prints the same list.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

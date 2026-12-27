@@ -1566,6 +1566,14 @@ The middle cut is independent evidence. Carryover between the two outside produc
 
 Only a material bound proves infeasibility at fixed product rates. If a component enters at F mol/s and its product leaves at P mol/s, purity cannot exceed F/P and recovery cannot exceed P/F. The evidence labelled reached in that case is an upper bound, identified by its source. An unbracketed root or a failed iteration never eliminates a sequence.
 
+## D853 — A common costing basis and interruptible neighbourhood (T1374)
+
+Call `cost_and_search(evaluate(screen(generate(doc, request))), operating_hours=..., capital_charge=..., relative_uncertainty=..., budget=..., stop=...)` in synthesis.evaluate after importing the generator and screen. Hours per year, annual charge per dollar of capital and relative annual cost uncertainty are explicit scenario inputs. The last is supplied for the report's uncertainty propagation (D772). It is neither a fitted error nor a confidence score.
+
+Use the existing tray hydraulics at its default design fraction of flooding on the solved stage profiles. Record diameter, actual trays and active height. These estimates do not feed pressure drop back into a constant-pressure separation. Price the shell, trays and duty equipment by costing.py on its Turton 2001 USD basis (CEPCI 397). Use the same utilities.py catalogue for exchanger sizing and annual running costs. These are fixed scenario prices from the WVU design projects with no stated price year. They are not historical quotations for 2001. Show the catalogue in the shared Basis. Annual cost is total module cost times the annual charge plus the utility bill. An unpriced load or missing size prevents a cost comparison.
+
+The baseline costs require no further flowsheet solves. The improvement budget counts every attempted neighbouring OPD solution, including failures, in round-robin order. Try one stage more or less, then one feed position up or down, one column at a time around the initial designs. Retain only strict improvements at the same product specifications. This finite search gives no global optimum guarantee. Check cancellation between solves. Stopping retains the best solved document and cost together.
+
 ## D776 — The comparison screen shows only what the engine calculated (Claude, Duet; T1376)
 
 The screen runs the parts of the prototype as steps (`web/src/synthesis/steps.ts`); each takes the `Comparison` of the step before. A step that is not in the engine yet is listed as "not available yet" and leaves its places empty, so the tool can be on the site before the prototype is complete without an invented number. After every step the report (T1375) judges what is known so far; the verdicts, reasons and numbers on the screen are those of the report, in its words, so that screen and printed report cannot differ. Data marked `fixture` are refused when an answer arrives and again when it is drawn; a test keeps the fixtures out of the code of the app.

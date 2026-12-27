@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Rigorous duties of every sequence on many feeds, to judge the screening of T1372 against.
+
+    python engine/scripts/build_screening_feeds.py [-j 4]      writes engine/tests/data/screening_feeds.json
+
+Each column of a generated candidate is solved stage by stage (adapters/column.py) with the feed, the distillate rate and
+the distillate fraction of the light key that the shortcut solution gives, so every sequence makes the same products. The
+stages are those of the shortcut method, rounded up, with a condenser; the reflux is what the fraction needs; the
+feed stage is the one with the lowest duty, within a twentieth of the stages. This is a reference for tests, not the solution at equal purity of T1373.
+A column that does not solve is recorded with the reason and its sequence has no duty.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+from typing import Any
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")  # one process per core already
+
+from opd_engine import runtime
+from opd_engine.adapters.column import ColumnError, solve_column
+from opd_engine.adapters.reference import _Thermo
+from opd_engine.models import load
+from opd_engine.synthesis.sequences import generate
+
+OUT = Path(__file__).resolve().parents[1] / "tests" / "data" / "screening_feeds.json"
+CAS = {"benzene": "71-43-2", "toluene": "108-88-3", "p-xylene": "106-42-3", "cumene": "98-82-8",
+       "propane": "74-98-6", "butane": "106-97-8", "isopentane": "78-78-4", "pentane": "109-66-0", "hexane": "110-54-3",
+       "heptane": "142-82-5", "octane": "111-65-9", "ethanol": "64-17-5", "propanol": "71-23-8", "butanol": "71-36-3"}
+MIXTURES = [  # method, pressure in Pa, components from light to heavy
+    ("IDEAL", 101325.0, ("benzene", "toluene", "p-xylene")),
+    ("PR", 900000.0, ("propane", "butane", "pentane")),
+    ("IDEAL", 300000.0, ("butane", "isopentane", "pentane")),  # a difficult split
+    ("PR", 200000.0, ("pentane", "hexane", "heptane")),
+    ("IDEAL", 101325.0, ("ethanol", "propanol", "butanol")),
+]
+COMPOSITIONS = [(1 / 3, 1 / 3, 1 / 3), (0.8, 0.1, 0.1), (0.1, 0.8, 0.1), (0.1, 0.1, 0.8), (0.45, 0.1, 0.45)]
+FOUR = [("PR", 200000.0, ("pentane", "hexane", "heptane", "octane")), ("IDEAL", 101325.0, ("benzene", "toluene", "p-xylene", "cumene"))]
+FOUR_COMPOSITIONS = [(0.25, 0.25, 0.25, 0.25), (0.7, 0.1, 0.1, 0.1), (0.1, 0.1, 0.1, 0.7)]
+
+
+def q(value: float, unit: str) -> dict[str, Any]:
+    return {"value": value, "unit": unit}
+
+
+def cases() -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    found = []
+    for mixtures, compositions in ((MIXTURES, COMPOSITIONS), (FOUR, FOUR_COMPOSITIONS)):
+        for package, pressure, ids in mixtures:
+            for k, z in enumerate(compositions):
+                share = (0.98, 0.95, 0.99)[k % 3]
+                found.append((
+                    {"name": "/".join(ids), "thermo": {"package": package}, "components": [{"id": c, "name": c, "cas": CAS[c]} for c in ids]},
+                    {"feed": {"vapor_fraction": q(0, "1"), "pressure": q(pressure, "Pa"), "molar_flow": q(100, "mol/s"),
+                              "mole_fractions": dict(zip(ids, z))},
+                     "targets": [{"component": c, "purity": share, "recovery": share} for c in ids]}))
+    return found
+
+
+def column_duty(th: Any, feed: dict[str, Any], top: dict[str, Any], light: str, stages: float, guess: float, P: float) -> float:
+    """Reboiler duty (W) at the feed stage with the lowest duty."""
+    from scipy.optimize import brentq
+
+    z = [feed["mole_fractions"][c] for c in th.ids]
+    F, D = feed["molar_flow"]["value"], top["molar_flow"]["value"]
+    H = th.flash(z, P=P, VF=0.0).H
+    k, target, N = th.ids.index(light), top["mole_fractions"][light], math.ceil(stages) + 1
+
+    start = [guess]  # the last reflux that was found: the next feed stage needs nearly the same
+
+    def at(stage: int) -> float:
+        solved = {}
+
+        def miss(R: float) -> float:
+            if R not in solved:
+                solved[R] = solve_column(th, z, F, H, P, N, stage, R, D)
+            return math.log((1 - target) / (1 - solved[R].x[0][k]))
+
+        low = high = start[0]
+        while miss(high) < 0:
+            low, high = high, 1.06 * high
+            if high > 40 * guess:
+                raise ColumnError("column_target_unreachable")
+        while miss(low) > 0:
+            low, high = low / 1.06, low
+        R = brentq(miss, low, high, rtol=1e-3)
+        miss(R)
+        start[0] = R
+        return solved[R].Qr
+
+    best: dict[int, float] = {}
+    stage = N // 2
+
+    def duty(j: int) -> float:
+        if j not in best:
+            try:
+                best[j] = at(j) if 2 <= j <= N - 1 else math.inf
+            except ColumnError:
+                best[j] = math.inf
+        return best[j]
+
+    step = max(N // 8, 1)
+    while True:  # downhill over the feed stages, with a shrinking step
+        better = min((stage - step, stage, stage + step), key=duty)
+        if better == stage:
+            if step <= max(N // 20, 1):  # the duty is flat around the best stage
+                break
+            step //= 2
+        stage = better
+    if not math.isfinite(best[stage]):
+        raise ColumnError("column_target_unreachable")
+    return best[stage]
+
+
+def solve(case: tuple[dict[str, Any], dict[str, Any]]) -> dict[str, Any]:
+    doc, request = case
+    comparison = generate(doc, request)
+    duties: dict[str, Any] = {}
+    for candidate in comparison.candidates:
+        result = runtime.simulate(candidate.document)
+        try:
+            if not result["converged"]:
+                raise ColumnError(result["issues"][0]["code"])
+            th = _Thermo(load(candidate.document))
+            results, total = result["document"]["results"], 0.0
+            for column in candidate.columns:
+                own = results["units"][column.unit]
+                ends = {(s["to"]["unit"], "in"): s["id"] for s in candidate.document["streams"]} | {
+                    (s["from"]["unit"], s["from"]["port"]): s["id"] for s in candidate.document["streams"]}
+                feed, top = (results["streams"][ends[column.unit, port]] for port in ("in", "distillate"))
+                total += column_duty(th, feed, top, column.keys[0], own["stages"]["value"], own["reflux_ratio"]["value"], comparison.problem.pressure)
+            duties[candidate.structure] = round(total, 1)
+        except ColumnError as exc:
+            duties[candidate.structure] = exc.code
+    return {"document": doc, "request": request, "reboiler_duty": duties}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("-j", type=int, default=4)
+    parser.add_argument("--only", type=int, nargs="*")
+    args = parser.parse_args()
+    chosen = cases() if args.only is None else [cases()[k] for k in args.only]
+    with ProcessPoolExecutor(args.j) as pool:
+        rows = []
+        for row in pool.map(solve, chosen):
+            rows.append(row)
+            print(row["document"]["name"], list(row["request"]["feed"]["mole_fractions"].values()), row["reboiler_duty"], flush=True)
+    if args.only is None:
+        OUT.write_text("[\n" + ",\n".join(json.dumps(r) for r in rows) + "\n]\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

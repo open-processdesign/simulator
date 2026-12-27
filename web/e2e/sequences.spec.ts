@@ -36,7 +36,10 @@ test("every sequence opens as a flowsheet, and its file gives the same numbers i
   for (const structure of ["A/BC, B/C", "AB/C, A/B"]) {
     await page.getByRole("tab", { name: "Alkanes" }).click();
     await compare(page, "Distillation sequences", "Compare");
-    await page.getByRole("article", { name: structure }).getByRole("button", { name: "Open as flowsheet" }).click();
+    const card = page.getByRole("article", { name: structure });
+    await expect(card.getByText("kept", { exact: true })).toBeVisible({ timeout: 120_000 }); // the screening has judged it
+    await expect(card.getByText("not calculated")).toHaveCount(2); // the rigorous solution and the cost are not connected yet
+    await card.getByRole("button", { name: "Open as flowsheet" }).click();
     await expect(page.getByRole("tab", { name: `Sequence ${structure}` })).toHaveAttribute("aria-selected", "true");
     await run(page);
     await page.goto("./#/results/streams");
@@ -67,6 +70,7 @@ test("the comparison fits a phone, in Turkish", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "tr");
   await compare(page, "Damıtma dizileri", "Karşılaştır");
   const main = page.locator("main");
+  await expect(main.getByText("geçti", { exact: true }).first()).toBeVisible({ timeout: 120_000 });
   expect(await main.innerText()).not.toMatch(/\b[a-z_]+\.[a-z_]+\.[a-z_]+\b/);
   const tooWide = await main.evaluate((node) => [...node.querySelectorAll("article, form, section, svg, button")].filter((e) => e.getBoundingClientRect().right > 390.5).map((e) => e.outerHTML.slice(0, 120)));
   expect(tooWide).toEqual([]);

@@ -120,6 +120,7 @@ export type Calculation =
   | "exchanger_network"
   | "pareto"
   | "distillation_sequences"
+  | "screen_sequences"
   | "sequence_report"
   | "price_records"
   | "plant_data"
@@ -568,6 +569,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       sankey: runtime.sankey_json as (doc: string, request: string) => string,
       exchanger_network: runtime.exchanger_network_json as (doc: string, request: string) => string,
       distillation_sequences: runtime.distillation_sequences_json as (doc: string, request: string) => string,
+      screen_sequences: runtime.screen_sequences_json as (comparison: string) => string,
       sequence_report: runtime.sequence_report_json as (comparison: string) => string,
       pareto: runtime.pareto_json as (doc: string, request: string) => string,
       simultaneous: runtime.simultaneous_json as (doc: string, request: string) => string,
@@ -643,7 +645,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       if (isTool(name)) return JSON.parse(api.tool(name, JSON.stringify(doc ?? null), body)) as AnalysisResult;
       if (isLibrary(name)) return JSON.parse(api[name](body)) as AnalysisResult;
       if (name === "dynamics" && onPartial) return JSON.parse(api.dynamics(JSON.stringify(doc), body, (text) => onPartial(JSON.parse(text) as PartialResult))) as AnalysisResult;
-      return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" || name === "vacuum" || name === "water_pinch" || name === "packed_bed" || name === "fluidised_bed" || name === "trickle_bed" || name === "reactive_distillation" || name === "agitator" || name === "kinetic_regression" || name === "steam_network" || name === "optimise_steam_network" || name === "gerg2008" || name === "catalyst_life" || name === "sequence_report" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
+      return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" || name === "vacuum" || name === "water_pinch" || name === "packed_bed" || name === "fluidised_bed" || name === "trickle_bed" || name === "reactive_distillation" || name === "agitator" || name === "kinetic_regression" || name === "steam_network" || name === "optimise_steam_network" || name === "gerg2008" || name === "catalyst_life" || name === "screen_sequences" || name === "sequence_report" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {
       return JSON.parse(api.componentProperties(JSON.stringify(doc))) as OwnComponentRow[];

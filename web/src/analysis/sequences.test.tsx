@@ -63,7 +63,7 @@ it("asks for the sequences in SI, from light to heavy, with the feed of the flow
   mount(call);
   await compare();
   expect(await screen.findByRole("heading", { name: "2 sequences" })).toBeInTheDocument();
-  expect(call.mock.calls.map(([name]) => name)).toEqual(["distillation_sequences", "sequence_report"]); // the steps between them are not in the engine yet
+  expect(call.mock.calls.map(([name]) => name)).toEqual(["distillation_sequences", "sequence_report", "screen_sequences", "sequence_report"]); // the other steps are not in the engine yet
   expect(call.mock.calls[0][2]).toEqual({
     components: ["pentane", "hexane", "heptane"], reflux_ratio_factor: 1.2,
     feed: { temperature: { value: 330, unit: "K" }, pressure: { value: 2e5, unit: "Pa" }, molar_flow: { value: 100, unit: "mol/s" },
@@ -120,7 +120,7 @@ it("goes on while another page is open and shows the answer afterwards", async (
   answer({ ok: true, ...calculated(costlier), issues: [] });
   fireEvent.click(screen.getByRole("button", { name: "Other page" }));
   expect(await screen.findByRole("heading", { name: "2 sequences" })).toBeInTheDocument();
-  expect(call).toHaveBeenCalledTimes(2);
+  expect(call).toHaveBeenCalledTimes(4);
 });
 
 it("puts the accepted sequence first, with its cost, uncertainty, products and reasons", () => {

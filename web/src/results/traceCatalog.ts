@@ -6,10 +6,11 @@
  */
 import type { Kind } from "@/units/units";
 
-export type RowLabel = "component" | "iteration" | "stream" | "point" | "stage" | "reaction";
+export type RowLabel = "component" | "iteration" | "stream" | "point" | "stage" | "reaction" | "year" | "utility" | "equipment";
 
 export interface StepInfo {
-  equation: string;
+  /** Absent where a step states a choice and calculates nothing. */
+  equation?: string;
   rows?: RowLabel;
 }
 
@@ -84,17 +85,65 @@ export const TRACE_STEPS: Record<string, StepInfo> = {
   "column.bubble_point_stages": { equation: "y_i,j = K_i,j x_i,j;   Σ_i y_i,j = 1", rows: "stage" },
   "column.total_duties": { equation: "ΣF_in = ΣF_out;   Q_c = L_1 h_L,1 + D h_L,1 − V_2 h_V,2;   Q_r = Σ_out F h − Σ_in F h − Q_c", rows: "stream" },
   "column.partial_duties": { equation: "ΣF_in = ΣF_out;   Q_c = L_1 h_L,1 + D h_V,1 − V_2 h_V,2;   Q_r = Σ_out F h − Σ_in F h − Q_c", rows: "stream" },
+  // Costs, utilities and economics (T1407)
+  "cost.size_from_result": { equation: "A = result of the unit" },
+  "cost.utility_exchanger": { equation: "LMTD = (a − b)/ln(a/b);   A = Q/(U · LMTD)", rows: "utility" },
+  "cost.fired_duty": { equation: "A = Q" },
+  "cost.area_from_ua": { equation: "A = UA/U" },
+  "cost.vessel_volume": { equation: "A = π/4 · D² · H" },
+  "cost.reactor_vessel": { equation: "D = (4V/3π)^(1/3);   H = 3D" },
+  "cost.column_shell": { equation: "A = π/4 · D² · (H + H_added)" },
+  "cost.tray_area": { equation: "A = π/4 · D²;   N < 20:  log₁₀ f_q = 0.4771 + 0.08561 log₁₀ N − 0.3473 (log₁₀ N)²" },
+  "cost.packing_volume": { equation: "A = π/4 · D² · H" },
+  "cost.dryer_shell": { equation: "A = π · D · L" },
+  "cost.parallel_items": { equation: "n = ⌈A/A_max⌉;   A_each = A/n" },
+  "cost.base_curve": { equation: "log₁₀ C = K1 + K2 log₁₀ A + K3 (log₁₀ A)²" },
+  "cost.six_tenths": { equation: "C° = C(A_min) · (A/A_min)^0.6" },
+  "cost.pressure_curve": { equation: "log₁₀ F_P = C1 + C2 log₁₀ p + C3 (log₁₀ p)²;   F_P ≥ 1" },
+  "cost.vessel_wall": { equation: "t = (p + 1)D/[2(850 − 0.6(p + 1))] + 0.00315 m;   F_P = max(1, t/0.0063 m)" },
+  "cost.vessel_vacuum": { equation: "p < −0.5 bar:   F_P = 1.25" },
+  "cost.purchase": { equation: "C_p = C° · N · f_q · CEPCI/397" },
+  "cost.bare_module": { equation: "C_BM = C_p (B1 + B2 F_M F_P)" },
+  "cost.open_curve": { equation: "ln C between the printed points, linear in ln A" },
+  "cost.open_material": { equation: "ΔC = C (F_M − 1)" },
+  "cost.open_six_tenths": { equation: "f = (A/A_min)^0.6" },
+  "cost.open_total": { equation: "s = N · f · CEPCI/389.5;   C_p = s (C + ΔC);   C_BM = s (C_installed + ΔC)" },
+  "cost.sum": { equation: "Σ_k C_k", rows: "equipment" },
+  "cost.total_module": { equation: "C_TM = 1.18 Σ C_BM" },
+  "cost.grassroots": { equation: "C_GR = C_TM + 0.5 Σ C_BM,base" },
+  "utility.cheapest": { equation: "heating: T_supply ≥ T_high + ΔT,  T_return ≥ T_low + ΔT;   cooling: T_supply ≤ T_low − ΔT,  T_return ≤ T_high − ΔT", rows: "utility" },
+  "utility.chosen": { rows: "utility" },
+  "utility.motor": { equation: "E = W/η" },
+  "utility.generator": { equation: "E = −W · η" },
+  "utility.annual_cost": { equation: "cost = E · t · price" },
+  "utility.annual_co2": { equation: "m_CO₂ = E · t · factor" },
+  "utility.mass_flow": { equation: "ṁ = E/Δh" },
+  "utility.sum": { equation: "Σ_k cost_k,   Σ_k m_CO₂,k", rows: "utility" },
+  "economics.yearly_cash_flow": { equation: "CF_t = Σ (income − spending of year t)", rows: "year" },
+  "economics.discounting": { equation: "NPV = Σ_t CF_t/(1 + i)^t", rows: "year" },
+  "economics.roi": { equation: "ROI = [Σ(revenue − cost) − C_fixed + sale]/(n · investment)" },
+  "economics.payback": { equation: "Σ_(t ≤ T) (revenue − cost)_t = C_fixed", rows: "year" },
+  "economics.discounted_payback": { equation: "Σ_(t ≤ T) (revenue − cost)_t/(1 + i)^t = C_fixed,discounted", rows: "year" },
+  "economics.project_tax": { equation: "tax_t = rate · (income_t − carried losses);   CF_project = CF − tax", rows: "year" },
+  "economics.equity_tax": { equation: "CF_owners = CF − tax + loan − interest − repayment", rows: "year" },
+  "economics.purchase_update": { equation: "C_p = C_ref · CEPCI/CEPCI_ref" },
+  "economics.installed": { equation: "C_installed = C_p · f" },
+  "economics.total_capex": { equation: "CAPEX = C_installed + C_other" },
+  "economics.annual_net": { equation: "CF = revenue − cost" },
+  "economics.annuity": { equation: "a = [1 − (1 + i)^(−n)]/i" },
+  "economics.npv_level": { equation: "NPV = CF · a − CAPEX" },
 };
 
 const BY_UNIT: Record<string, Kind> = {
   K: "temperature", Pa: "pressure", "mol/s": "molar_flow", W: "power", "J/mol": "molar_energy", "m3/mol": "molar_volume",
   "J/mol/K": "molar_heat_capacity", "W/K": "ua", "W/m2/K": "htc", m: "length", m2: "area", m3: "volume", "m/s": "velocity",
-  "kg/s": "mass_flow", kg: "mass", s: "time",
+  "kg/s": "mass_flow", kg: "mass", s: "time", USD: "money", "USD/J": "energy_price", "J/kg": "specific_energy",
 };
 const BY_NAME: Record<string, Kind> = {
   lmtd: "temperature_difference", mean_temperature_difference: "temperature_difference", minimum_approach: "temperature_difference",
   pressure_increase: "pressure_difference", friction: "pressure_difference", elevation: "pressure_difference", fittings: "pressure_difference",
-  diameter: "diameter", roughness: "roughness",
+  diameter: "diameter", roughness: "roughness", approach: "temperature_difference", difference_a: "temperature_difference",
+  difference_b: "temperature_difference", utility_lmtd: "temperature_difference", annual_co2: "emission",
 };
 
 /** Display kind for a traced value, from its SI unit and name. */
@@ -105,5 +154,19 @@ export function traceKind(name: string, unit: string): Kind {
   return BY_UNIT[unit] ?? "fraction";
 }
 
+/** Shown in one unit whatever the unit set: factor from the unit of the engine and decimals. */
+const FIXED: Record<string, { unit: string; factor: number; digits: number }> = {
+  operating_time: { unit: "h", factor: 1 / 3600, digits: 0 }, co2_factor: { unit: "kg/GJ", factor: 1e9, digits: 2 },
+  wall_thickness: { unit: "mm", factor: 1000, digits: 2 },
+};
+
+/** The unit of a value that no unit set converts: the size in a price correlation, a gauge pressure in bar, or money in another currency. */
+export function fixedUnit(name: string, unit: string) {
+  if (FIXED[name]) return FIXED[name];
+  if (name.includes("capacity") || unit === "bar") return { unit: unit.replace(/(\D)([23])$/, (_, a: string, n: string) => a + (n === "2" ? "²" : "³")), factor: 1, digits: 2 };
+  return /^[A-Z]{3}$/.test(unit) && unit !== "USD" ? { unit, factor: 1, digits: 0 } : undefined;
+}
+
 /** Values without a unit that count something, shown without decimals when whole. */
-export const COUNTS = new Set(["zones", "segments", "profile_points", "iterations", "stages", "feed_stage", "stage"]);
+export const COUNTS = new Set(["zones", "segments", "profile_points", "iterations", "stages", "feed_stage", "stage", "items", "parallel_items", "trays", "cepci", "base_cepci",
+  "reference_cepci", "estimate_cepci", "operating_years", "payback", "discounted_payback"]);

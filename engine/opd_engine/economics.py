@@ -21,6 +21,10 @@ Processes, chapter 10. See break_even for the input and output conventions.
 Scenario comparison uses a common discount rate and currency. NPV alone can
 mislead for unequal project lives, so compare also reports equivalent annual
 value. See compare for the price-basis and annualization conventions.
+
+profitability and after_tax also return ``traces``, the calculation steps of
+their results in the format of adapters/trace.py (T1407, D916). The steps hold
+the rows and sums of the calculation. The rate of return has no steps yet.
 """
 
 from __future__ import annotations
@@ -33,6 +37,7 @@ from itertools import accumulate, zip_longest
 from sys import float_info
 
 from .adapter import Issue, Severity, Target
+from .adapters.trace import q, step, table, trace
 
 _DEFAULTS = {
     "currency": "USD", "construction": [1.0], "production": [], "land": 0,
@@ -312,6 +317,17 @@ def _irr(rows: list[dict]) -> dict:
     return _measure(rate, "1")
 
 
+def _money_trace(steps: list[dict]) -> dict:
+    return trace(steps, ["turton_economics"])
+
+
+def _discounting(rows: list[tuple[int, float, float, float]], rate: float, npv: float, currency: str) -> dict:
+    """Step for a present value; rows hold year, cash flow, factor and their product."""
+    return step("economics.discounting", {"discount_rate": q(rate, "1"), "npv": q(npv, currency)},
+                table([("net_cash_flow", currency), ("discount_factor", "1"), ("discounted_cash_flow", currency)],
+                      [(str(year), list(values)) for year, *values in rows]))
+
+
 def _payback(capital: Fraction, flows: list[Fraction]) -> dict:
     if capital == 0:
         return _measure(0.0, "a")
@@ -345,23 +361,23 @@ def profitability(request: dict) -> dict:
     ROI and paybacks follow Turton et al., Analysis, Synthesis, and Design of
     Chemical Processes, chapter 10, with ROI based on total capital.
     """
-    table = cash_flow(request)
-    if not table["ok"]:
+    flows = cash_flow(request)
+    if not flows["ok"]:
         return {"ok": False, "npv": None, "irr": _measure(None, "1", "invalid_input"),
                 "roi": _measure(None, "1", "invalid_input"),
                 "payback": _measure(None, "a", "invalid_input"),
-                "discounted_payback": _measure(None, "a", "invalid_input"), "issues": table["issues"]}
-    return _profitability(table, request)
+                "discounted_payback": _measure(None, "a", "invalid_input"), "issues": flows["issues"], "traces": {}}
+    return _profitability(flows, request)
 
 
-def _profitability(table: dict, request: dict) -> dict:
-    rows = table["years"]
+def _profitability(project: dict, request: dict) -> dict:
+    rows, currency = project["years"], project["currency"]
     operating = [row for row in rows if row["phase"] == "operation"]
     # Other columns can overflow when combined even if every net flow is finite.
     ocf = [sum(Fraction(row[key]) for key in ("revenue", "variable_opex", "fixed_opex"))
            for row in operating]
     capital = Fraction(float(request["fixed_capital"]))
-    salvage = Fraction(table["totals"]["salvage"])
+    salvage = Fraction(project["totals"]["salvage"])
     investment = capital + sum(Fraction(float(request.get(key, 0))) for key in ("working_capital", "land"))
     roi = _measure(None, "1", "no_investment")
     if investment:
@@ -372,9 +388,32 @@ def _profitability(table: dict, request: dict) -> dict:
     discounted_capital = -sum(Fraction(row["fixed_capital"]) * Fraction(row["discount_factor"])
                               for row in rows)
     discounted_ocf = [flow * Fraction(row["discount_factor"]) for flow, row in zip(ocf, operating)]
-    return {"ok": True, "npv": table["npv"], "irr": _irr(rows), "roi": roi,
-            "payback": _payback(capital, ocf),
-            "discounted_payback": _payback(discounted_capital, discounted_ocf), "issues": []}
+    payback, discounted_payback = _payback(capital, ocf), _payback(discounted_capital, discounted_ocf)
+
+    columns = ("revenue", "variable_opex", "fixed_opex", "fixed_capital", "land", "working_capital", "salvage", "net_cash_flow")
+    npv = project["npv"]["value"]
+    traces = {"npv": _money_trace([
+        step("economics.yearly_cash_flow", {"net_cash_flow": q(project["totals"]["net_cash_flow"], currency)},
+             table([(key, currency) for key in columns], [(str(row["year"]), [row[key] for key in columns]) for row in rows])),
+        _discounting([(row["year"], row["net_cash_flow"], row["discount_factor"], row["discounted_cash_flow"]) for row in rows],
+                     float(request["discount_rate"]), npv, currency)])}
+    try:
+        if roi["value"] is not None:
+            traces["roi"] = _money_trace([step("economics.roi", {
+                "operating_cash_flow": q(sum(ocf), currency), "fixed_capital": q(capital, currency), "salvage": q(salvage, currency),
+                "operating_years": q(len(ocf), "1"), "investment": q(investment, currency), "roi": q(roi["value"], "1")})])
+        for name, found, invested, flows in (("payback", payback, capital, ocf),
+                                             ("discounted_payback", discounted_payback, discounted_capital, discounted_ocf)):
+            if found["value"]:
+                covered = list(accumulate(flows))[:math.ceil(found["value"])]
+                traces[name] = _money_trace([step(f"economics.{name}", {
+                    "fixed_capital" if name == "payback" else "discounted_capital": q(invested, currency), name: q(found["value"], "a")},
+                    table([("operating_cash_flow", currency), ("covered", currency)],
+                          [(str(k), [flows[k - 1], total]) for k, total in enumerate(covered, 1)]))])
+    except OverflowError:  # a sum too large for a number; the measures say so themselves
+        pass
+    return {"ok": True, "npv": project["npv"], "irr": _irr(rows), "roi": roi, "payback": payback,
+            "discounted_payback": discounted_payback, "issues": [], "traces": traces}
 
 
 def _check_fields(value: object, field: str, allowed: set[str]) -> None:
@@ -524,7 +563,18 @@ def after_tax(request: dict) -> dict:
         equity = _tax_view(years, "equity", currency, equity_factors, "equity_discount_rate")
     except _InputError as exc:
         return {"ok": False, "years": [], "project": None, "equity": None, "issues": [asdict(exc.issue)]}
-    return {"ok": True, "currency": currency, "years": years, "project": project, "equity": equity, "issues": []}
+    traces = {}
+    for view, found, view_factors, discount in (("project", project, factors, request["discount_rate"]),
+                                                ("equity", equity, equity_factors, equity_rate)):
+        columns = ["net_cash_flow", "depreciation", f"{view}_taxable_income", f"{view}_tax",
+                   *(("drawdown", "interest", "principal") if view == "equity" else ()), f"{view}_cash_flow"]
+        traces[f"{view}_npv"] = _money_trace([
+            step(f"economics.{view}_tax", {"tax_rate": q(tax_rate, "1"), "total_tax": q(found["total_tax"]["value"], currency)},
+                 table([(key, currency) for key in columns], [(str(row["year"]), [row[key] for key in columns]) for row in years])),
+            _discounting([(row["year"], flow, factor, flow * factor)
+                          for row, flow, factor in zip(years, (row[f"{view}_cash_flow"] for row in years), view_factors)],
+                         float(discount), found["npv"]["value"], currency)])
+    return {"ok": True, "currency": currency, "years": years, "project": project, "equity": equity, "issues": [], "traces": traces}
 
 
 def minimum_price(request: dict) -> dict:

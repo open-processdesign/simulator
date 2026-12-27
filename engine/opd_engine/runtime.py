@@ -330,6 +330,7 @@ def cash_flow(request: dict[str, Any]) -> dict[str, Any]:
         return table
     found = module.profitability(request)
     table["measures"] = {k: found[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    table["traces"] = found["traces"]
     if taxes is not None:
         if not isinstance(taxes, dict):
             taxes = {"taxes": taxes}  # let after_tax name the bad option
@@ -337,6 +338,7 @@ def cash_flow(request: dict[str, Any]) -> dict[str, Any]:
         if not taxed["ok"]:
             return {**table, "ok": False, "issues": taxed["issues"]}
         table["after_tax"] = {k: taxed[k] for k in ("years", "project", "equity")}
+        table["traces"] |= taxed["traces"]
         dep = taxes.get("depreciation")
         schedule = module.depreciation({**dep, "basis": request["fixed_capital"], "currency": table["currency"]})
         table["depreciation"] = {k: schedule[k] for k in ("method", "years", "total")}

@@ -1597,3 +1597,11 @@ The cut follows the dependencies. Everything that needs the optimiser, the seque
 Three choices keep the sides apart: templates get a file beside the OPD file, so the format does not change; a missing text in a further language appears in English, so new texts never break the other side's checks; and a fault in a foreign file is corrected by whoever it stops.
 
 Not registered, with reasons: an automatic mode that changes the property method (the choice stays with the user), genetic algorithms and NSGA-II (thousands of solves of seconds each), a composite score of reliability, detailed plant layout. Languages and 3D are registered as asked, and come last.
+
+## D916 — Steps of costs and economics (Claude, Duet; T1407)
+
+`utilities`, `costing` and the cash flow return `traces` in the format of the unit traces (D050): one per load, per row of equipment, per total and per measure, under the same id as the number. Each step is written at the place where the calculation runs and holds its variables, so there is no second calculation that could differ. The answers of the tools are not saved in the flowsheet, so the file format does not change. The quick project economics in *Results* calculates in the browser and returns its steps in the same way.
+
+A source is named only for a number that comes from it: a price or a CO₂ factor of the user removes the source of the default. The size in a price correlation, the gauge pressure in bar and money in another currency keep their unit in every unit set, because the coefficients beside them hold for that unit only.
+
+The internal rate of return has no steps: it is a root found by bisection, and its check is the present value at that rate. A result without steps will say so (T1410).

@@ -1,7 +1,11 @@
 import type { EconomicsInputs } from "@/opd/types";
+import type { Trace } from "@/state/RunProvider";
 
 /** Constant annual, end-of-year, pre-tax cash flow with CAPEX at time zero. */
-export function calculateEconomics(input: EconomicsInputs) {
+export const calculateEconomics = (input: EconomicsInputs) => economicsWithSteps(input)?.results ?? null;
+
+/** The same calculation with its steps (T1407): the steps hold the variables of the calculation itself. */
+export function economicsWithSteps(input: EconomicsInputs) {
   const {
     currency = "", reference_purchase_cost = NaN, reference_cepci = NaN, estimate_cepci = NaN,
     installation_factor = NaN, other_capex = 0, annual_opex = NaN, annual_revenue = NaN,
@@ -22,5 +26,17 @@ export function calculateEconomics(input: EconomicsInputs) {
     : -Math.expm1(-operating_years * Math.log1p(discount_rate)) / discount_rate;
   const npv = annual_net_cash_flow * presentValueFactor - total_capex;
   const results = { purchase_cost, installed_cost, total_capex, annual_opex, annual_net_cash_flow, npv };
-  return Object.values(results).every(Number.isFinite) ? results : null;
+  if (!Object.values(results).every(Number.isFinite)) return null;
+
+  const money = (values: Record<string, number>) => Object.fromEntries(Object.entries(values).map(([k, value]) => [k, { value, unit: currency }]));
+  const plain = (values: Record<string, number>) => Object.fromEntries(Object.entries(values).map(([k, value]) => [k, { value, unit: "1" }]));
+  const trace: Trace = { references: ["turton_economics"], steps: [
+    { key: "economics.purchase_update", values: { ...money({ reference_purchase_cost }), ...plain({ reference_cepci, estimate_cepci }), ...money({ purchase_cost }) } },
+    { key: "economics.installed", values: { ...money({ purchase_cost }), ...plain({ installation_factor }), ...money({ installed_cost }) } },
+    { key: "economics.total_capex", values: money({ installed_cost, other_capex, total_capex }) },
+    { key: "economics.annual_net", values: money({ annual_revenue, annual_opex, annual_net_cash_flow }) },
+    { key: "economics.annuity", values: plain({ discount_rate, operating_years, annuity_factor: presentValueFactor }) },
+    { key: "economics.npv_level", values: { ...money({ annual_net_cash_flow }), ...plain({ annuity_factor: presentValueFactor }), ...money({ total_capex, npv }) } },
+  ] };
+  return { results, trace };
 }

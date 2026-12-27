@@ -2719,3 +2719,10 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - done: the remaining long-term vision as 104 tasks in two independent tracks (D899), with files, numbers and rules in `docs/WORK_SPLIT.md`. Documents only.
 - results that change: none.
 - next / blockers: Claude Duet goes on with T1400 after T1375 and T1376, ChatGPT with T1500 after T1377. Gate G1 is closed.
+
+## 2026-12-27 · T1407 · Claude (Duet)
+- done: *How these numbers were calculated* under the tables of utilities, equipment costs and cash flow and in the project economics: equation, inputs, result and source of each number, in English and Turkish (D916).
+- checked: each step of a price recalculated by hand in a test; the sums of the steps are the totals shown, on a solved column; a changed coefficient, price, operating time and discount rate changes its step.
+- results that change: none. The answers of `utilities`, `costing` and `cash_flow` have a new field `traces`.
+- not done: steps for the internal rate of return, the depreciation schedule and the minimum selling price.
+- next / blockers: T1408.

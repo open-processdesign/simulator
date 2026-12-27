@@ -1,4 +1,325 @@
 {
+  "trace": {
+    "how": ["How these numbers were calculated", "Bu sayılar nasıl hesaplandı"],
+    "which": ["Number", "Sayı"],
+    "total": ["Total", "Toplam"],
+    "rows": {
+      "year": ["Year", "Yıl"],
+      "utility": ["Utility", "Yardımcı akışkan"],
+      "equipment": ["Equipment", "Ekipman"]
+    },
+    "names": {
+      "npv": ["Net present value", "Net bugünkü değer"],
+      "roi": ["Return on investment", "Yatırım getirisi"],
+      "payback": ["Payback time", "Geri ödeme süresi"],
+      "discounted_payback": ["Discounted payback time", "İskontolu geri ödeme süresi"],
+      "project_npv": ["Net present value of the project after tax", "Vergi sonrası proje net bugünkü değeri"],
+      "equity_npv": ["Net present value of the owners", "Öz sermayenin net bugünkü değeri"]
+    },
+    "values": {
+      "capacity": ["Size A", "Boyut A"],
+      "capacity_each": ["Size of each item", "Tek ekipmanın boyutu"],
+      "capacity_on_curve": ["Size on the curve A", "Eğrideki boyut A"],
+      "largest_capacity": ["Largest size of the correlation", "Bağıntının en büyük boyutu"],
+      "smallest_capacity": ["Smallest size of the correlation", "Bağıntının en küçük boyutu"],
+      "parallel_items": ["Items in parallel n", "Paralel ekipman sayısı n"],
+      "items": ["Number of items N", "Ekipman sayısı N"],
+      "K1": ["K1", "K1"],
+      "K2": ["K2", "K2"],
+      "K3": ["K3", "K3"],
+      "C1": ["C1", "C1"],
+      "C2": ["C2", "C2"],
+      "C3": ["C3", "C3"],
+      "B1": ["B1", "B1"],
+      "B2": ["B2", "B2"],
+      "curve_cost": ["Cost on the curve", "Eğrideki maliyet"],
+      "base_cost": ["Base cost C°", "Temel maliyet C°"],
+      "curve_installed_cost": ["Installed cost on the curve", "Eğrideki kurulu maliyet"],
+      "gauge_pressure_bar": ["Gauge pressure p", "Gösterge basıncı p"],
+      "pressure_factor": ["Pressure factor F_P", "Basınç çarpanı F_P"],
+      "quantity_factor": ["Factor for few trays f_q", "Az raf çarpanı f_q"],
+      "cepci": ["Cost index of the estimate (CEPCI)", "Tahmin yılının maliyet endeksi (CEPCI)"],
+      "base_cepci": ["Cost index of the price data", "Fiyat verisinin maliyet endeksi"],
+      "purchase_cost": ["Purchase cost", "Satın alma maliyeti"],
+      "bare_module_cost": ["Installed cost (bare module)", "Kurulu maliyet (çıplak modül)"],
+      "base_module_cost": ["The same in carbon steel at ambient pressure", "Karbon çeliği ve ortam basıncında aynısı"],
+      "material_factor": ["Material factor F_M", "Malzeme çarpanı F_M"],
+      "base_material_factor": ["Material factor of carbon steel", "Karbon çeliğinin malzeme çarpanı"],
+      "material_extra": ["Extra cost of the material", "Malzemenin ek maliyeti"],
+      "low_temperature": ["Lowest process temperature", "En düşük proses sıcaklığı"],
+      "high_temperature": ["Highest process temperature", "En yüksek proses sıcaklığı"],
+      "difference_a": ["Difference at one end a", "Bir uçtaki fark a"],
+      "difference_b": ["Difference at the other end b", "Diğer uçtaki fark b"],
+      "utility_lmtd": ["Logarithmic mean difference", "Logaritmik ortalama fark"],
+      "assumed_u": ["Heat-transfer coefficient U (input)", "Isı aktarım katsayısı U (girdi)"],
+      "supply_temperature": ["Supply", "Gidiş"],
+      "return_temperature": ["Return", "Dönüş"],
+      "vessel_diameter": ["Diameter D", "Çap D"],
+      "vessel_height": ["Height H", "Yükseklik H"],
+      "active_height": ["Active height H", "Etkin yükseklik H"],
+      "extra_height": ["Added height", "Eklenen yükseklik"],
+      "shell_length": ["Length L", "Uzunluk L"],
+      "trays": ["Number of trays", "Raf sayısı"],
+      "wall_thickness": ["Wall thickness t", "Et kalınlığı t"],
+      "size_factor": ["Size factor", "Boyut çarpanı"],
+      "scale_factor": ["Factor for number, year and size", "Sayı, yıl ve boyut çarpanı"],
+      "total_module_cost": ["Total module cost", "Toplam modül maliyeti"],
+      "grassroots_cost": ["Cost on a new site", "Yeni sahadaki maliyet"],
+      "approach": ["Smallest temperature difference", "En küçük sıcaklık farkı"],
+      "price": ["Price", "Fiyat"],
+      "motor_efficiency": ["Motor efficiency", "Motor verimi"],
+      "consumption": ["Consumption", "Tüketim"],
+      "operating_time": ["Operating time per year", "Yıllık çalışma süresi"],
+      "annual_cost": ["Yearly cost", "Yıllık maliyet"],
+      "co2_factor": ["CO₂ per energy", "Enerji başına CO₂"],
+      "annual_co2": ["Yearly CO₂", "Yıllık CO₂"],
+      "heat_per_mass": ["Heat per mass", "Kütle başına ısı"],
+      "net_cash_flow": ["Net cash flow", "Net nakit akışı"],
+      "discount_rate": ["Discount rate i", "İskonto oranı i"],
+      "discount_factor": ["Discount factor", "İskonto çarpanı"],
+      "discounted_cash_flow": ["Discounted", "İskontolu"],
+      "npv": ["Net present value", "Net bugünkü değer"],
+      "revenue": ["Revenue", "Gelir"],
+      "variable_opex": ["Variable cost", "Değişken gider"],
+      "fixed_opex": ["Fixed cost", "Sabit gider"],
+      "fixed_capital": ["Fixed capital", "Sabit yatırım"],
+      "land": ["Land", "Arazi"],
+      "working_capital": ["Working capital", "İşletme sermayesi"],
+      "salvage": ["Sale at the end", "Sondaki satış"],
+      "operating_cash_flow": ["Revenue less cost", "Gelir eksi gider"],
+      "operating_years": ["Years of operation n", "İşletme yılı n"],
+      "investment": ["Fixed capital, land and working capital", "Sabit yatırım, arazi ve işletme sermayesi"],
+      "roi": ["Return on investment per year", "Yıllık yatırım getirisi"],
+      "payback": ["Payback time in years", "Yıl olarak geri ödeme süresi"],
+      "discounted_payback": ["Discounted payback time in years", "Yıl olarak iskontolu geri ödeme süresi"],
+      "discounted_capital": ["Discounted fixed capital", "İskontolu sabit yatırım"],
+      "covered": ["Sum so far", "O ana kadarki toplam"],
+      "tax_rate": ["Tax rate", "Vergi oranı"],
+      "total_tax": ["Tax over all years", "Bütün yılların vergisi"],
+      "depreciation": ["Depreciation", "Amortisman"],
+      "project_taxable_income": ["Taxable income", "Vergiye tabi gelir"],
+      "project_tax": ["Tax", "Vergi"],
+      "project_cash_flow": ["Cash flow of the project", "Projenin nakit akışı"],
+      "equity_taxable_income": ["Taxable income", "Vergiye tabi gelir"],
+      "equity_tax": ["Tax", "Vergi"],
+      "drawdown": ["Loan paid in", "Kullanılan kredi"],
+      "interest": ["Interest", "Faiz"],
+      "principal": ["Repayment", "Geri ödeme"],
+      "equity_cash_flow": ["Cash flow of the owners", "Öz sermayenin nakit akışı"],
+      "reference_purchase_cost": ["Purchase cost in its own year", "Kendi yılındaki satın alma maliyeti"],
+      "reference_cepci": ["Cost index of that year", "O yılın maliyet endeksi"],
+      "estimate_cepci": ["Cost index of the estimate", "Tahmin yılının maliyet endeksi"],
+      "installation_factor": ["Installation factor", "Kurulum çarpanı"],
+      "installed_cost": ["Installed cost", "Kurulu maliyet"],
+      "other_capex": ["Other capital expenditure", "Diğer yatırım harcamaları"],
+      "total_capex": ["Total capital expenditure", "Toplam yatırım harcaması"],
+      "annual_revenue": ["Yearly revenue", "Yıllık gelir"],
+      "annual_opex": ["Yearly operating cost", "Yıllık işletme gideri"],
+      "annual_net_cash_flow": ["Yearly net cash flow", "Yıllık net nakit akışı"],
+      "annuity_factor": ["Annuity factor", "Anüite çarpanı"]
+    },
+    "steps": {
+      "cost": {
+        "size_from_result": {
+          "title": ["Size from the solved flowsheet", "Çözülen akış şemasından boyut"],
+          "text": ["The size is a result of the unit: its power, area or volume.", "Boyut, ünitenin sonucudur: gücü, alanı ya da hacmi."]
+        },
+        "utility_exchanger": {
+          "title": ["Exchanger area from the duty and its utility", "Isı yükü ve yardımcı akışkandan eşanjör alanı"],
+          "text": ["The table names the utility. The two differences are those at the ends of a countercurrent exchanger; the coefficient is an input.", "Tablo yardımcı akışkanı gösterir. İki fark, ters akışlı bir eşanjörün uçlarındaki farklardır; katsayı bir girdidir."]
+        },
+        "fired_duty": {
+          "title": ["Fired heater from the duty", "Isı yükünden fırın"],
+          "text": ["No steam is hot enough, so the duty is met by a furnace.", "Hiçbir buhar yeterince sıcak olmadığından ısı yükünü bir fırın karşılar."]
+        },
+        "area_from_ua": {
+          "title": ["Area from the thermal conductance", "Isıl iletkenlikten alan"],
+          "text": ["The unit has UA but no area. The coefficient is an input.", "Ünitede UA var, alan yok. Katsayı bir girdidir."]
+        },
+        "vessel_volume": {
+          "title": ["Volume of the vessel", "Kabın hacmi"],
+          "text": ["A cylinder with the diameter and height of the unit.", "Ünitenin çapı ve yüksekliğiyle bir silindir."]
+        },
+        "reactor_vessel": {
+          "title": ["Vessel of the reactor", "Reaktör kabı"],
+          "text": ["Our assumption: the vessel is three diameters high.", "Bizim varsayımımız: kabın yüksekliği çapının üç katıdır."]
+        },
+        "column_shell": {
+          "title": ["Column shell", "Kolon gövdesi"],
+          "text": ["The active height plus an input for the ends of the column.", "Etkin yükseklik ile kolonun uçları için girilen ek yükseklik."]
+        },
+        "tray_area": {
+          "title": ["Area and number of the trays", "Rafların alanı ve sayısı"],
+          "text": ["Fewer than 20 trays cost more each.", "20'den az raf olduğunda raf başına maliyet artar."]
+        },
+        "packing_volume": {
+          "title": ["Volume of the packing", "Dolgu hacmi"],
+          "text": ["The bed fills the active height.", "Yatak etkin yüksekliği doldurur."]
+        },
+        "dryer_shell": {
+          "title": ["Shell surface of the dryer", "Kurutucunun gövde yüzeyi"],
+          "text": ["The price follows the surface of the drum.", "Fiyat, tamburun yüzeyine bağlıdır."]
+        },
+        "parallel_items": {
+          "title": ["Equal items in parallel", "Paralel eşit ekipman"],
+          "text": ["The size is above the range of the price correlation, so it is split.", "Boyut fiyat bağıntısının aralığını aştığı için bölünür."]
+        },
+        "base_curve": {
+          "title": ["Price curve", "Fiyat eğrisi"],
+          "text": ["Carbon steel at ambient pressure, in USD of 2001. A is in the unit shown.", "Karbon çeliği, ortam basıncı, 2001 yılı USD'si. A, gösterilen birimdedir."]
+        },
+        "six_tenths": {
+          "title": ["Below the price curve", "Fiyat eğrisinin altında"],
+          "text": ["The size is below the range: the smallest item is scaled with the six-tenths rule.", "Boyut aralığın altında: en küçük ekipman altı-onda kuralıyla ölçeklenir."]
+        },
+        "pressure_curve": {
+          "title": ["Pressure factor", "Basınç çarpanı"],
+          "text": ["p is the gauge pressure in bar, at the highest pressure of the unit.", "p, ünitedeki en yüksek basınçta bar cinsinden gösterge basıncıdır."]
+        },
+        "vessel_wall": {
+          "title": ["Pressure factor from the wall thickness", "Et kalınlığından basınç çarpanı"],
+          "text": ["Wall for the pressure with 3.15 mm of corrosion allowance, against the smallest wall of 6.3 mm. p is the gauge pressure in bar.", "3,15 mm korozyon payıyla basınca göre et kalınlığı, en küçük kalınlık olan 6,3 mm ile karşılaştırılır. p, bar cinsinden gösterge basıncıdır."]
+        },
+        "vessel_vacuum": {
+          "title": ["Pressure factor under vacuum", "Vakumda basınç çarpanı"],
+          "text": ["Below −0.5 bar gauge the factor is fixed.", "−0,5 bar gösterge basıncının altında çarpan sabittir."]
+        },
+        "purchase": {
+          "title": ["Purchase cost", "Satın alma maliyeti"],
+          "text": ["Price of all items, brought to the year of the estimate with the cost index.", "Bütün ekipmanın fiyatı, maliyet endeksiyle tahmin yılına taşınır."]
+        },
+        "bare_module": {
+          "title": ["Installed cost", "Kurulu maliyet"],
+          "text": ["Bare module cost with the material and the pressure, and the same for carbon steel at ambient pressure.", "Malzeme ve basınçla çıplak modül maliyeti; yanında karbon çeliği ve ortam basıncı için olanı."]
+        },
+        "open_curve": {
+          "title": ["Price from the printed curve", "Basılı eğriden fiyat"],
+          "text": ["Read between the points of the report, for one carbon steel item in USD of 1998.", "Raporun noktaları arasından okunur: karbon çeliği tek ekipman, 1998 yılı USD'si."]
+        },
+        "open_material": {
+          "title": ["Extra cost of the material", "Malzemenin ek maliyeti"],
+          "text": ["Only the purchased item is of stainless steel; the installation keeps its cost.", "Yalnızca satın alınan ekipman paslanmazdır; kurulumun maliyeti değişmez."]
+        },
+        "open_six_tenths": {
+          "title": ["Below the printed curve", "Basılı eğrinin altında"],
+          "text": ["The size is below the first point: the smallest item is scaled with the six-tenths rule.", "Boyut ilk noktanın altında: en küçük ekipman altı-onda kuralıyla ölçeklenir."]
+        },
+        "open_total": {
+          "title": ["Purchase and installed cost", "Satın alma ve kurulu maliyet"],
+          "text": ["All items, brought to the year of the estimate with the cost index.", "Bütün ekipman, maliyet endeksiyle tahmin yılına taşınır."]
+        },
+        "sum": {
+          "title": ["Sum over the equipment", "Ekipmanın toplamı"],
+          "text": ["Every row of the estimate.", "Tahminin bütün satırları."]
+        },
+        "total_module": {
+          "title": ["With contingency and fee", "Beklenmeyen gider ve ücretle"],
+          "text": ["15 % contingency and 3 % fee.", "%15 beklenmeyen gider ve %3 ücret."]
+        },
+        "grassroots": {
+          "title": ["On a new site", "Yeni sahada"],
+          "text": ["Auxiliary facilities are half of the installed cost in carbon steel at ambient pressure.", "Yardımcı tesisler, karbon çeliği ve ortam basıncındaki kurulu maliyetin yarısıdır."]
+        }
+      },
+      "utility": {
+        "cheapest": {
+          "title": ["Choice of the utility", "Yardımcı akışkanın seçimi"],
+          "text": ["Utilities that are hot or cold enough at both ends, the chosen one first: the cheapest, with fired heat only when no steam is hot enough.", "Her iki uçta da yeterince sıcak ya da soğuk olan yardımcı akışkanlar; seçilen başta: en ucuzu, fırın ise yalnızca hiçbir buhar yetmediğinde."]
+        },
+        "chosen": {
+          "title": ["Utility chosen by you", "Sizin seçtiğiniz yardımcı akışkan"],
+          "text": ["The choice of the user is not changed.", "Kullanıcının seçimi değiştirilmez."]
+        },
+        "motor": {
+          "title": ["Electricity of the motor", "Motorun elektriği"],
+          "text": ["Shaft power divided by the motor efficiency.", "Mil gücünün motor verimine bölümü."]
+        },
+        "generator": {
+          "title": ["Electricity from the generator", "Jeneratörden elektrik"],
+          "text": ["A negative consumption is electricity that is produced.", "Eksi tüketim, üretilen elektriktir."]
+        },
+        "annual_cost": {
+          "title": ["Yearly cost", "Yıllık maliyet"],
+          "text": ["Consumption over the operating hours at the price of the utility.", "Çalışma saatleri boyunca tüketim, yardımcı akışkanın fiyatıyla."]
+        },
+        "annual_co2": {
+          "title": ["Yearly CO₂", "Yıllık CO₂"],
+          "text": ["The factor counts the fuel or the electricity behind the utility.", "Çarpan, yardımcı akışkanın arkasındaki yakıtı ya da elektriği sayar."]
+        },
+        "mass_flow": {
+          "title": ["Flow of steam or water", "Buhar ya da su debisi"],
+          "text": ["Heat of condensation of the steam, or heat of the water between supply and return.", "Buharın yoğuşma ısısı ya da suyun gidiş ile dönüş arasındaki ısısı."]
+        },
+        "sum": {
+          "title": ["Sum over the utilities", "Yardımcı akışkanların toplamı"],
+          "text": ["Every utility of the flowsheet.", "Akış şemasının bütün yardımcı akışkanları."]
+        }
+      },
+      "economics": {
+        "yearly_cash_flow": {
+          "title": ["Cash flow of every year", "Her yılın nakit akışı"],
+          "text": ["Income is positive, spending negative; the net value is the sum of the row.", "Gelir artı, gider eksidir; net değer satırın toplamıdır."]
+        },
+        "discounting": {
+          "title": ["Net present value", "Net bugünkü değer"],
+          "text": ["Every cash flow is discounted to year 0; the sum is the result.", "Her nakit akışı 0. yıla indirgenir; toplamları sonuçtur."]
+        },
+        "roi": {
+          "title": ["Return on investment", "Yatırım getirisi"],
+          "text": ["Mean yearly gain after the fixed capital is recovered, over fixed capital, land and working capital.", "Sabit yatırım geri alındıktan sonraki ortalama yıllık kazancın sabit yatırım, arazi ve işletme sermayesine oranı."]
+        },
+        "payback": {
+          "title": ["Payback time", "Geri ödeme süresi"],
+          "text": ["Years of operation until the sum covers the fixed capital, interpolated in the last year.", "Toplamın sabit yatırımı karşılamasına kadar geçen işletme yılı; son yılda ara değer alınır."]
+        },
+        "discounted_payback": {
+          "title": ["Discounted payback time", "İskontolu geri ödeme süresi"],
+          "text": ["The same with cash flows and fixed capital discounted to year 0.", "Aynı hesap, nakit akışları ve sabit yatırım 0. yıla indirgenerek."]
+        },
+        "project_tax": {
+          "title": ["Tax and cash flow of the project", "Projenin vergisi ve nakit akışı"],
+          "text": ["Before financing. The taxable income leaves out the depreciation; losses follow the chosen rule.", "Finansman öncesi. Vergiye tabi gelirden amortisman düşülür; zararlar seçilen kurala uyar."]
+        },
+        "equity_tax": {
+          "title": ["Tax and cash flow of the owners", "Öz sermayenin vergisi ve nakit akışı"],
+          "text": ["After the loan: it is paid in, and interest and repayment are paid out.", "Kredi sonrası: kredi girer, faiz ve geri ödeme çıkar."]
+        },
+        "purchase_update": {
+          "title": ["Purchase cost in the year of the estimate", "Tahmin yılındaki satın alma maliyeti"],
+          "text": ["The cost index moves the price from its own year.", "Maliyet endeksi fiyatı kendi yılından taşır."]
+        },
+        "installed": {
+          "title": ["Installed cost", "Kurulu maliyet"],
+          "text": ["The installation factor is an input.", "Kurulum çarpanı bir girdidir."]
+        },
+        "total_capex": {
+          "title": ["Total capital expenditure", "Toplam yatırım harcaması"],
+          "text": ["Equipment and the other capital expenditure.", "Ekipman ve diğer yatırım harcamaları."]
+        },
+        "annual_net": {
+          "title": ["Net cash flow of a year", "Bir yılın net nakit akışı"],
+          "text": ["The same in every year, before tax.", "Her yıl aynı, vergi öncesi."]
+        },
+        "annuity": {
+          "title": ["Factor of equal yearly payments", "Eşit yıllık ödemelerin çarpanı"],
+          "text": ["Present value of 1 per year at year end. Without discounting it is the number of years.", "Her yıl sonunda 1'in bugünkü değeri. İskonto yoksa yıl sayısıdır."]
+        },
+        "npv_level": {
+          "title": ["Net present value", "Net bugünkü değer"],
+          "text": ["The capital is spent at the start.", "Yatırım başlangıçta harcanır."]
+        }
+      }
+    },
+    "refs": {
+      "turton": ["Turton et al., Analysis, Synthesis, and Design of Chemical Processes, appendix A (module costing, 2001, CEPCI 397)", "Turton et al., Analysis, Synthesis, and Design of Chemical Processes, appendix A (module costing, 2001, CEPCI 397)"],
+      "netl_costs": ["Loh, Lyons & White, Process Equipment Cost Estimation, DOE/NETL-2002/1169 (1998, index 389.5)", "Loh, Lyons & White, Process Equipment Cost Estimation, DOE/NETL-2002/1169 (1998, index 389.5)"],
+      "turton_economics": ["Turton et al., Analysis, Synthesis, and Design of Chemical Processes, ch. 10", "Turton et al., Analysis, Synthesis, and Design of Chemical Processes, ch. 10"],
+      "wvu_utilities": ["Default prices: West Virginia University design projects (ethylbenzene, appendix 1), year not stated", "Varsayılan fiyatlar: West Virginia University tasarım projeleri (etilbenzen, ek 1), yılı belirtilmemiş"],
+      "ipcc_2006": ["Natural gas 56.1 kg CO₂/GJ: IPCC 2006 Guidelines, vol. 2, table 2.2", "Doğal gaz 56,1 kg CO₂/GJ: IPCC 2006 Guidelines, cilt 2, tablo 2.2"],
+      "ember_2025": ["Electricity 473 g CO₂/kWh, world average of 2024: Ember, Global Electricity Review 2025", "Elektrik 473 g CO₂/kWh, 2024 dünya ortalaması: Ember, Global Electricity Review 2025"],
+      "iapws_if97": ["Steam and water: IAPWS-IF97", "Buhar ve su: IAPWS-IF97"]
+    }
+  },
   "quantities": {
     "hot": ["Hot", "Sıcak"],
     "cold": ["Cold", "Soğuk"],

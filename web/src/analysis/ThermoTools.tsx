@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NumberReadings } from "@/components/NumberReading";
 import { QuantityField } from "@/components/QuantityField";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { parseNumber } from "@/lib/format";
@@ -212,6 +213,7 @@ export function PrsvTool() {
           {name("data")}: T [{units.unit("temperature")}], P [{units.unit("pressure")}]
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={7} spellCheck={false} className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
         </label>
+        <NumberReadings text={text} />
         <label className="flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked={fit} onChange={(e) => setFit(e.target.checked)} />{name("fit")}</label>
         <QuantityField label={name(fit ? "start" : "kappa1")} name="number" value={kappa} onCommit={(v) => v !== null && setKappa(v)} />
         <p className="text-xs text-subtle">{name("help")}</p>

@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { NumberReading, useNumberReading } from "@/components/NumberReading";
 import { useDraftText } from "@/components/useDraftText";
 import { parseNumber } from "@/lib/format";
 import { NUMBER_KEYPAD } from "@/lib/inputMode";
@@ -34,6 +35,7 @@ export function QuantityField({ label, name, field = name, value, onCommit, suff
     : big ? display.toExponential(6).replace(/\.?0+e/, "e")
     : Number(display.toPrecision(12)).toLocaleString(i18n.resolvedLanguage, { maximumFractionDigits: 10, useGrouping: false });
   const [text, setText] = useDraftText(shown);
+  const { typed, setTyped } = useNumberReading(text);
   const invalid = text.trim() !== "" && parseNumber(text) === null;
 
   const commit = () => {
@@ -49,7 +51,7 @@ export function QuantityField({ label, name, field = name, value, onCommit, suff
       <label htmlFor={id} className="text-sm text-muted">{label}</label>
       <div
         className={cn(
-          "flex h-7 items-center rounded-sm border bg-surface focus-within:shadow-[var(--opd-focus)]",
+          "relative flex h-7 items-center rounded-sm border bg-surface focus-within:shadow-[var(--opd-focus)]",
           invalid ? "border-error" : "border-border-strong",
         )}
       >
@@ -60,12 +62,13 @@ export function QuantityField({ label, name, field = name, value, onCommit, suff
           disabled={disabled}
           aria-invalid={invalid}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => { setText(e.target.value); setTyped(e.target.value); }}
           onBlur={commit}
           onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
           className="num w-28 bg-transparent px-2 text-right text-sm outline-none focus-visible:shadow-none"
         />
         <span className="num min-w-12 whitespace-nowrap border-l border-border px-1.5 text-xs text-muted">{unit}</span>
+        <NumberReading typed={typed} />
       </div>
     </div>
   );

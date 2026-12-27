@@ -1496,7 +1496,7 @@ Module 10. Last on this side, one language after the other. Only this side touch
 
 | ID | Task | Depends | Acceptance criteria | Status |
 |---|---|---|---|---|
-| T1432 | **Numbers that can be read two ways.** When a typed number such as 1,234 can mean two values, show at the field how it was read. | – | How numbers are read does not change, so no saved input changes its meaning. No hint for a number that has one reading. | todo (Claude Duet) |
+| T1432 | **Numbers that can be read two ways.** When a typed number such as 1,234 can mean two values, show at the field how it was read. | – | How numbers are read does not change, so no saved input changes its meaning. No hint for a number that has one reading. | done (Claude Duet, D921) |
 | T1433 | **Tests of the languages.** Missing and unexpected texts, placeholders, formulas and units kept, overflow on a phone, PDF, Word and CSV, and the same results in every language. | – | A flowsheet solved in every language gives the same numbers and the same file. The tests run for each language that is added, without new test code. | todo (Claude Duet) |
 | T1434 | **A third language without work for others.** One file per language, loaded only when chosen; a missing text appears in English and is counted. | T1433 | A pull request that adds texts in English and Turkish only stays green. The start of the site does not get slower. Shown to work with a test language. | todo (Claude Duet) |
 | T1435 | **Glossary.** Terms of thermodynamics and equipment in every planned language, each with a source; symbols, formulas and units that stay as they are. | – | Used by a test: a protected term that was translated, or a glossary term translated differently, is reported. | todo (Claude Duet) |

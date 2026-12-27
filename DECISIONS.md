@@ -1805,6 +1805,16 @@ The statistics are made from a run of the cases, in the Validation Center and in
 - That a unit serves the start-up, control or another operating case cannot be seen from a solution. The drawback of the rule says so.
 - Loops start from the present state after every change of the structure, as in D909.
 
+## D912 — Advice whose question is not what it saves (Claude, Duet; T1429)
+
+Some advice asks something else than "does it pay". Each such rule has a check of its own, and still one that calculates.
+
+- **Slow recycle** (more than 30 passes, the limit of the diagnosis): the passes are counted from an empty start, from the present solution and with the other methods of the solver.
+- **Build-up**: only of a component that nothing consumes, since a reactant is meant to go round. A larger purge always takes product along, so the answer is not "better" but the price of the product up to which the change pays.
+- **Open balance**: the loops are closed 1000 times further. What stays open then is not a matter of the iteration.
+- **Uncertain pair**: the flowsheet is solved with another value of the parameter. If no flow, duty or power moves by 1 % and no fraction by 0.01, better data are not worth the search. The other value is a trial, not a better one. Only pairs that meet with 5 % of each and that are estimated, missing or used 25 K outside their data are named.
+- No second diagnosis: passes and balances come from `diagnostics.py`, origins from `evidence/origins.py`.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

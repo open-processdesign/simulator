@@ -2878,6 +2878,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: `test_advice_steps.py`: saving by hand from duty and prices, state behind the units, references elsewhere in the file.
 - next / blockers: needs T1452. T1429 next.
 
+## 2026-12-27 · T1429 · Claude (Duet)
+- done: rules for slow recycles, components that build up, open balances and uncertain pair parameters, each with a check of its own (D912).
+- found: from its own solution the HDA loop closes in 1 pass instead of 40 to 163. In the examples most uncertain pairs do not matter; benzene–toluene does, for the columns.
+- checked: `test_advice_loops.py`: passes against the diagnosis, turns of an inert against 1/purge, the price at which a purge pays by hand.
+- next / blockers: T1430.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

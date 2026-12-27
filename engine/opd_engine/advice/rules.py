@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
-VERSION = 5
+VERSION = 6
 
 _PINCH = ("NPTEL, Process Integration (103107094), module 5, lecture 26: heat across the pinch raises the heating and the cooling by the same amount",
           "https://archive.nptel.ac.in/content/storage2/courses/103107094/module5/lecture1/lecture1.pdf")
@@ -221,5 +221,56 @@ RULES: list[dict[str, Any]] = [
         "sources": [],
         "own": {"en": "The rule is ours.", "tr": "Kural bizimdir."},
         "check": "solve_copy",
+    },
+    {
+        "id": "slow_recycle",
+        "group": "recycles",
+        "when": [("passes", "above", "most_passes")],
+        "limits": {"most_passes": (30.0, "1")},
+        "reason": {"en": "The recycle needs many passes, so each run takes long.", "tr": "Geri döngü çok sayıda tur istiyor; bu yüzden her çalıştırma uzun sürüyor."},
+        "drawback": {"en": "None for the result. Starting values stay in the file and have to be renewed after large changes.", "tr": "Sonuç için yok. Başlangıç değerleri dosyada kalır, büyük değişikliklerden sonra yenilenmelidir."},
+        "range": {"en": "Recycles that close. Why one does not close is shown by the diagnosis.", "tr": "Kapanan geri döngüler. Kapanmayan bir döngünün nedenini tanılama gösterir."},
+        "sources": [],
+        "own": {"en": "The rule and its limit are those of the diagnosis of recycles.", "tr": "Kural ve sınırı geri döngü tanılamasınınkidir."},
+        "check": "loop_passes",
+    },
+    {
+        "id": "build_up",
+        "group": "recycles",
+        "when": [("turns", "above", "most_turns"), ("fraction", "above", "smallest_fraction")],
+        "limits": {"most_turns": (5.0, "1"), "smallest_fraction": (0.2, "1"), "wider": (1.5, "1")},
+        "reason": {"en": "A component that nothing consumes goes round many times before it leaves. It takes room, heat and compressor power on every turn. A larger purge lets it out sooner.",
+                   "tr": "Hiçbir tepkimenin harcamadığı bir bileşen çıkmadan önce defalarca dolaşıyor. Her turda yer, ısı ve kompresör gücü harcıyor. Daha büyük bir tasfiye akımı onu daha erken çıkarır."},
+        "drawback": {"en": "More of the useful components leaves with the purge. The calculation says at which price of the product the change still pays.", "tr": "Tasfiyeyle birlikte yararlı bileşenlerin de fazlası gider. Hesap, değişikliğin ürünün hangi fiyatına kadar kârlı olduğunu söyler."},
+        "range": {"en": "Loops with a splitter that has one outlet to the loop and one out of it.", "tr": "Bir çıkışı döngüye, bir çıkışı dışarıya giden bölücüsü olan döngüler."},
+        "sources": [],
+        "own": {"en": "The rule is ours: more than five turns, a fifth of the stream, and a purge one and a half times as large.", "tr": "Kural bizimdir: beşten çok tur, akımın beşte biri ve bir buçuk katı tasfiye."},
+        "check": "larger_purge",
+    },
+    {
+        "id": "open_balance",
+        "group": "recycles",
+        "when": [("share_of_limit", "above", "one")],
+        "limits": {"one": (1.0, "1"), "mass": (1e-5, "1"), "energy": (1e-4, "1")},
+        "reason": {"en": "The balance of this unit does not close as well as it should. Its results, and those behind it, are off by as much.", "tr": "Bu ünitenin denkliği yeterince kapanmıyor. Onun ve arkasındakilerin sonuçları o kadar yanlıştır."},
+        "drawback": {"en": "None.", "tr": "Yok."},
+        "range": {"en": "Units whose balance the solver reports.", "tr": "Çözücünün denkliğini verdiği üniteler."},
+        "sources": [],
+        "own": {"en": "The limits are ours: 0.001 % of the mass and 0.01 % of the energy.", "tr": "Sınırlar bizimdir: kütlenin %0,001'i ve enerjinin %0,01'i."},
+        "check": "tighter",
+    },
+    {
+        "id": "uncertain_pair",
+        "group": "recycles",
+        "when": [("together", "above", "smallest_fraction")],
+        "limits": {"smallest_fraction": (0.05, "1"), "far": (25.0, "K"), "kij_step": (0.03, "1"), "energy_share": (0.2, "1"), "energy_step": (100.0, "K")},
+        "reason": {"en": "The interaction of these two components is estimated, missing or used far outside the temperatures it was measured at. Before you look for better data, see whether the result depends on it.",
+                   "tr": "Bu iki bileşenin etkileşimi tahmin, eksik ya da ölçüldüğü sıcaklıkların çok dışında kullanılıyor. Daha iyi veri aramadan önce sonucun ona bağlı olup olmadığına bakın."},
+        "drawback": {"en": "None. The other value is only a trial and not a better one.", "tr": "Yok. Denenen değer yalnızca denemedir, daha doğru değildir."},
+        "range": {"en": "Pairs that meet in a stream with at least 5 % of each. One parameter is changed: k_ij by 0.03, an interaction energy by a fifth or, where it is missing, to 100 K.",
+                  "tr": "Bir akımda her biri en az %5 olan çiftler. Bir parametre değiştirilir: k_ij 0,03 kadar, etkileşim enerjisi beşte bir kadar, eksikse 100 K yapılır."},
+        "sources": [],
+        "own": {"en": "The rule, 25 K as far outside, and the size of the trial are ours.", "tr": "Kural, çok dışında sayılan 25 K ve denemenin büyüklüğü bizimdir."},
+        "check": "other_value",
     },
 ]

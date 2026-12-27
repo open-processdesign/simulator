@@ -162,6 +162,9 @@ def changed(doc: Mapping[str, Any], change: Iterable[Mapping[str, Any]]) -> dict
             units[step["unit"]] |= {"type": step["type"], "specs": copy.deepcopy(step["specs"])}
         elif step["op"] == "insert":
             _insert_unit(new, step)
+        elif step["op"] == "pair":
+            keep = [p for p in new["thermo"].get("binary_parameters", []) if not ({p["i"], p["j"]} == {step["i"], step["j"]} and p["name"] == step["name"])]
+            new["thermo"]["binary_parameters"] = [*keep, {**{k: step[k] for k in ("i", "j", "name", "value")}, "source": "user"}]
         elif step["op"] == "remove" and step["unit"] in units:
             _remove_unit(new, step["unit"])
         elif step["op"] == "unset" and step["unit"] in units:

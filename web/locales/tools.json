@@ -3076,6 +3076,9 @@
     "source": ["Source", "Kaynak"],
     "of": ["{{quantity}}, {{component}}", "{{quantity}}, {{component}}"],
     "per_year": ["{{unit}}/year", "{{unit}}/yıl"],
+    "equipment_cost": ["{{name}}, installed cost", "{{name}}, kurulu maliyet"],
+    "utility_cost": ["{{name}}, cost per year", "{{name}}, yıllık gider"],
+    "utility_price": ["{{name}}, price", "{{name}}, fiyat"],
     "structure_help": ["A is the lightest component. A/BC takes A off the top and B and C off the bottom.", "A en hafif bileşendir. A/BC, A'yı üstten, B ve C'yi alttan alır."],
     "uncertainty_help": ["A sequence is rejected for its cost only if the difference is larger than its uncertainty, which is the root of the sum of the squares of both uncertainties.", "Bir dizi maliyeti yüzünden ancak aradaki fark belirsizliğinden büyükse reddedilir. Farkın belirsizliği, iki belirsizliğin kareleri toplamının kareköküdür."],
     "notes": {
@@ -3101,8 +3104,8 @@
       "second_liquid": ["{{components}} form a second liquid at {{temperature}} and {{pressure}}. The columns of this comparison hold one liquid, so nothing was compared.", "{{components}}, {{temperature}} ve {{pressure}} koşullarında ikinci bir sıvı oluşturuyor. Bu karşılaştırmadaki kolonlar tek sıvı içindir, bu yüzden karşılaştırma yapılmadı."],
       "targets_met": ["All products reach their purity and recovery in the rigorous solution.", "Ayrıntılı çözümde bütün ürünler istenen saflığa ve geri kazanıma ulaşıyor."],
       "not_converged": ["The rigorous solution did not converge at {{unit}}: {{issue}}. This does not show that the targets are out of reach.", "Ayrıntılı çözüm {{unit}} için yakınsamadı: {{issue}}. Bu, hedeflere ulaşılamayacağını göstermez."],
-      "purity_not_reached": ["The product of {{component}} reaches a purity of {{reached}}, but {{required}} is required.", "{{component}} ürününün saflığı {{reached}} oluyor, istenen {{required}}."],
-      "recovery_not_reached": ["The product of {{component}} reaches a recovery of {{reached}}, but {{required}} is required.", "{{component}} ürününde geri kazanım {{reached}} oluyor, istenen {{required}}."],
+      "purity_not_reached": ["The product of {{component}} can reach a purity of at most {{reached}}, but {{required}} is required.", "{{component}} ürününün saflığı en çok {{reached}} olabiliyor, istenen {{required}}."],
+      "recovery_not_reached": ["The product of {{component}} can reach a recovery of at most {{reached}}, but {{required}} is required.", "{{component}} ürününde geri kazanım en çok {{reached}} olabiliyor, istenen {{required}}."],
       "balance_not_closed": ["The {{balance}} does not close: the error is {{error}}, and {{tolerance}} is allowed.", "{{balance}} kapanmıyor: hata {{error}}, izin verilen {{tolerance}}."],
       "outside_rigorous_scope": ["Mixtures of four components or more are not solved rigorously, so there is no verdict.", "Dört ve daha fazla bileşenli karışımlar ayrıntılı çözülmez, bu yüzden karar yok."],
       "lowest_cost": ["Lowest annual cost of the sequences that could be compared: {{annual_cost}}.", "Karşılaştırılabilen diziler içinde en düşük yıllık maliyet: {{annual_cost}}."],
@@ -3179,7 +3182,15 @@
       "cost_index": ["Cost index", "Maliyet endeksi"],
       "operating_hours": ["Operating hours", "Çalışma süresi"],
       "capital_charge": ["Capital charge", "Sermaye payı"],
-      "liquid_fraction": ["Mole fraction in the liquid", "Sıvıdaki mol kesri"]
+      "liquid_fraction": ["Mole fraction in the liquid", "Sıvıdaki mol kesri"],
+      "design_purity": ["Purity aimed at", "Hedeflenen saflık"],
+      "mass_error": ["Error of the mass balance", "Kütle denkliği hatası"],
+      "energy_error": ["Error of the energy balance", "Enerji denkliği hatası"],
+      "relative_uncertainty": ["Uncertainty of the annual cost", "Yıllık maliyetin belirsizliği"],
+      "utility_cost": ["Heating and cooling per year", "Yıllık ısıtma ve soğutma gideri"],
+      "total_module_cost": ["Capital with contingency and fee", "Beklenmeyen gider ve ücret dahil yatırım"],
+      "hydraulic_warnings": ["Warnings of the tray sizing", "Raf boyutlandırma uyarıları"],
+      "unsuccessful_trials": ["Trials without a solution", "Çözüm vermeyen denemeler"]
     }
   }
 }

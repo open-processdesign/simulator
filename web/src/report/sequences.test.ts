@@ -1,18 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import i18n from "@/i18n";
-import { conversion, kindOf } from "@/units/units";
+import { conversion, KIND_NAMES, kindOf, type Kind } from "@/units/units";
 import invented from "../../../engine/tests/data/sequence_reports.fixture.json";
 import type { Units } from "./model";
 import { reportDocx, reportHtml } from "./render";
-import { figureValue, lineText, sequenceReport, sourceText, type SequenceReport, type SequenceTexts } from "./sequences";
+import { figureText, figureValue, lineText, quantityName, sequenceReport, sourceText, type SequenceReport, type SequenceTexts } from "./sequences";
 
 // Written by engine/tests/sequence_cases.py: invented numbers, one case for every kind of verdict.
 const cases = invented as unknown as Record<string, SequenceReport>;
-const metric: Units = {
-  unit: (n) => conversion(kindOf(n), "METRIC").unit,
-  digits: (n) => conversion(kindOf(n), "METRIC").digits,
-  toDisplay: (n, v) => conversion(kindOf(n), "METRIC").toDisplay(v),
-};
+const of = (n: string) => conversion((KIND_NAMES as string[]).includes(n) ? (n as Kind) : kindOf(n), "METRIC"); // as in useUnits
+const metric: Units = { unit: (n) => of(n).unit, digits: (n) => of(n).digits, toDisplay: (n, v) => of(n).toDisplay(v) };
 const texts = (name: string, lang = "en"): SequenceTexts => ({ report: cases[name], t: i18n.t, units: metric, lang });
 const reasons = (name: string, id: string, lang?: string) => {
   const own = texts(name, lang);
@@ -46,7 +43,7 @@ describe("report of a comparison of sequences (T1375)", () => {
   });
 
   it("shows enough digits to tell what is required from what is reached", () => {
-    expect(reasons("infeasible", "SEQ-1")).toEqual(["The product of pentane reaches a purity of 0.97999, but 0.98000 is required."]);
+    expect(reasons("infeasible", "SEQ-1")).toEqual(["The product of pentane can reach a purity of at most 0.97999, but 0.98000 is required."]);
   });
 
   it("converts figures to the units of the user", () => {
@@ -78,6 +75,20 @@ describe("report of a comparison of sequences (T1375)", () => {
   it("adds the numbers for which the sentence has no place", () => {
     expect(reasons("halted", "SEQ-1")[0]).toMatch(/ Mole fraction in the liquid, pentane: 0\.4000; Mole fraction in the liquid, hexane: 0\.6000\.$/);
     expect(page("costlier")).toContain("<td>Reboiler duty, T-1</td>");
+  });
+
+  it("names the costs of equipment and utilities, and what was entered", async () => {
+    const own = texts("costlier");
+    const name = (quantity: string) => quantityName(own, { quantity, value: 1, unit: "USD", source: 1 });
+    expect(["kettle_reboiler", "lp_steam_cost", "lp_steam_price", "utility_cost", "mass_error"].map(name)).toEqual([
+      "Kettle reboiler, installed cost", "Low-pressure steam, cost per year", "Low-pressure steam, price", "Heating and cooling per year", "Error of the mass balance"]);
+    expect(figureText(own, { quantity: "relative_uncertainty", value: 0.05, unit: "1", source: 1 })).toBe("5%");
+    expect(figureText(own, { quantity: "column_diameter", value: 1.8851, unit: "m", source: 1 })).toBe("1.885 m");
+    expect(figureText(own, { quantity: "mass_error", value: 1.348e-16, unit: "1", source: 1 })).toBe("1.3e-16");
+    expect(sourceText(own, { kind: "input", ref: "cost_and_search.operating_hours" })).toBe("Input: Operating hours");
+    expect(sourceText(own, { kind: "input", ref: "problem.targets.purity" })).toBe("Input: Purity");
+    await i18n.changeLanguage("tr");
+    expect(name("fixed_tube_sheet")).toBe("Gövde-borulu eşanjör, kurulu maliyet");
   });
 
   it("falls back to readable words for a code without a text of its own", () => {

@@ -471,6 +471,7 @@ TRY.sequences = async (browser, site) => {
       const skip = page.getByRole("button", { name: say("tour.skip", language), exact: true });
       if (await skip.isVisible()) await skip.click();
       await load(JSON.stringify(feed));
+      await page.locator(".react-flow__node").filter({ hasText: "PROD-1" }).waitFor(); // opening a file shows its drawing
       await page.evaluate(() => { location.hash = "#/analysis"; });
       const list = page.locator("main select").first();
       if (device === "phone") await list.selectOption({ label: say("analysis.sequences.title", language) });

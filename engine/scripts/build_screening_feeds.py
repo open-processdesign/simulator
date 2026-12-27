@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rigorous duties of every sequence on many feeds, to judge the screening of T1372 against.
+"""Rigorous duties and costs of every sequence on many feeds, to judge the screening of T1372 against.
 
     python engine/scripts/build_screening_feeds.py [-j 4]      writes engine/tests/data/screening_feeds.json
 
@@ -8,6 +8,9 @@ the distillate fraction of the light key that the shortcut solution gives, so ev
 stages are those of the shortcut method, rounded up, with a condenser; the reflux is what the fraction needs; the
 feed stage is the one with the lowest duty, within a twentieth of the stages. This is a reference for tests, not the solution at equal purity of T1373.
 A column that does not solve is recorded with the reason and its sequence has no duty.
+
+For ternary mixtures the annual cost is that of the solutions at equal purity (synthesis/evaluate.py; T1373, T1374),
+8000 h/year and a capital charge of 0.2, without the search. The sequences that the screening leaves out are priced too.
 """
 
 from __future__ import annotations
@@ -26,6 +29,9 @@ from opd_engine import runtime
 from opd_engine.adapters.reference import _Thermo
 from opd_engine.models import load
 from opd_engine.stage_column import Specs, StageError, StageFeed, solve_stages
+from opd_engine.synthesis.contract import RIGOROUS_COMPONENTS, Reason, Screening
+from opd_engine.synthesis.evaluate import cost_and_search, evaluate
+from opd_engine.synthesis.screening import screen
 from opd_engine.synthesis.sequences import generate
 
 OUT = Path(__file__).resolve().parents[1] / "tests" / "data" / "screening_feeds.json"
@@ -122,6 +128,19 @@ def column_duty(th: Any, feed: dict[str, Any], top: dict[str, Any], light: str, 
     return best[stage]
 
 
+def costs(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """USD/year of every sequence, also of those that the screening leaves out, or why there is none."""
+    comparison = screen(generate(doc, request))
+    if len(comparison.problem.components) > RIGOROUS_COMPONENTS:
+        return {}
+    everything = [c.model_copy(update={"screening": Screening(status="kept", reasons=[
+        Reason(code="best_of_screening", figures=c.screening.figures[:1])], figures=c.screening.figures)}) for c in comparison.candidates]
+    priced = cost_and_search(evaluate(comparison.model_copy(update={"candidates": everything})),
+                             operating_hours=8000, capital_charge=0.2, relative_uncertainty=0.05)
+    return {c.structure: round(c.cost.annual_cost.value) * 1.0 if c.cost.annual_cost else (c.cost.reasons or c.rigorous.reasons)[0].code
+            for c in priced.candidates}
+
+
 def solve(case: tuple[dict[str, Any], dict[str, Any]]) -> dict[str, Any]:
     doc, request = case
     comparison = generate(doc, request)
@@ -142,7 +161,7 @@ def solve(case: tuple[dict[str, Any], dict[str, Any]]) -> dict[str, Any]:
             duties[candidate.structure] = round(total, 1)
         except StageError as exc:
             duties[candidate.structure] = exc.code
-    return {"document": doc, "request": request, "reboiler_duty": duties}
+    return {"document": doc, "request": request, "reboiler_duty": duties, "annual_cost": costs(doc, request)}
 
 
 def main() -> None:
@@ -156,7 +175,7 @@ def main() -> None:
     with ProcessPoolExecutor(args.j) as pool:
         for row in pool.map(solve, [case for key, case in wanted.items() if key not in rows]):
             rows[json.dumps([row["document"], row["request"]])] = row
-            print(row["document"]["name"], list(row["request"]["feed"]["mole_fractions"].values()), row["reboiler_duty"], flush=True)
+            print(row["document"]["name"], list(row["request"]["feed"]["mole_fractions"].values()), row["reboiler_duty"], row["annual_cost"], flush=True)
             OUT.write_text("[\n" + ",\n".join(json.dumps(rows[key]) for key in wanted if key in rows) + "\n]\n", encoding="utf-8")
 
 

@@ -8,20 +8,28 @@ import type { Flowsheet } from "@/opd/types";
 import { BOOK_KEY, Documents } from "@/state/Documents";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { parseDocument } from "@/state/persistence";
-import type { Comparison } from "@/synthesis/comparison";
-import { flowsheetOf, ranked } from "@/synthesis/comparison";
+import type { SequenceReport } from "@/report/sequences";
+import { flowsheetOf, type Comparison } from "@/synthesis/comparison";
 import { clearSessions } from "@/synthesis/session";
 import { fakeEngine } from "@/test/render";
 import { UnitSetProvider } from "@/units/UnitSetProvider";
-import failures from "../synthesis/fixtures/failures.json";
+import costlier from "../synthesis/fixtures/costlier.json";
+import equal from "../synthesis/fixtures/indistinguishable.json";
+import failed from "../synthesis/fixtures/not_converged.json";
+import four from "../synthesis/fixtures/four_components.json";
+import generated from "../synthesis/fixtures/generated.json";
 import halted from "../synthesis/fixtures/halted.json";
-import screened from "../synthesis/fixtures/screened.json";
-import ternary from "../synthesis/fixtures/ternary.json";
+import infeasible from "../synthesis/fixtures/infeasible.json";
+import eliminated from "../synthesis/fixtures/eliminated.json";
 import { SequenceComparison } from "./SequenceComparison";
 import { SequenceTool } from "./SequenceTool";
 
 /** The tests may treat invented data as calculated; the app refuses them (see the test of that). */
-const calculated = (data: unknown) => ({ ...structuredClone(data as Comparison), origin: "calculated" as const });
+interface Answer { comparison: Comparison; report: SequenceReport }
+function calculated(data: unknown): Answer {
+  const { comparison, report } = structuredClone(data as Answer);
+  return { comparison: { ...comparison, origin: "calculated" }, report: { ...report, origin: "calculated", notes: report.notes.filter((n) => n.code !== "fixture") } };
+}
 const ALKANES: Flowsheet = {
   format: "opd-flowsheet", version: "0.1", name: "Alkanes", thermo: { package: "PR" },
   // Not in the order of their boiling points.
@@ -40,24 +48,22 @@ function mount(calculate: EngineClient["calculate"], doc = ALKANES) {
   localStorage.setItem(BOOK_KEY, JSON.stringify({ docs: [doc], index: 0 }));
   return render(<EngineProvider create={() => ({ ...fakeEngine(), calculate })}><Documents><Page /></Documents></EngineProvider>);
 }
-const answering = (data: unknown) => vi.fn(async (..._: unknown[]) => ({ ok: true, comparison: data, issues: [] }) as never);
+const answering = (data: unknown) => vi.fn(async (..._: unknown[]) => ({ ok: true, ...(data as Answer), issues: [] }) as never);
 async function compare(name = "Compare") {
   const button = screen.getByRole("button", { name });
   await waitFor(() => expect(button).toBeEnabled());
   fireEvent.click(button);
 }
-const show = (data: unknown) => render(<EngineProvider create={() => fakeEngine()}><UnitSetProvider initial="METRIC"><SequenceComparison comparison={data as Comparison}
-  names={{ butane: "n-Butane", pentane: "n-Pentane", hexane: "n-Hexane", heptane: "n-Heptane" }} /></UnitSetProvider></EngineProvider>);
+const show = (data: unknown) => render(<EngineProvider create={() => fakeEngine()}><UnitSetProvider initial="METRIC"><SequenceComparison {...(data as Answer)} /></UnitSetProvider></EngineProvider>);
 
 beforeEach(async () => { await i18n.changeLanguage("en"); localStorage.clear(); clearSessions(); });
 
 it("asks for the sequences in SI, from light to heavy, with the feed of the flowsheet", async () => {
-  const call = answering(calculated(ternary));
+  const call = answering(calculated(costlier));
   mount(call);
   await compare();
   expect(await screen.findByRole("heading", { name: "2 sequences" })).toBeInTheDocument();
-  expect(call).toHaveBeenCalledTimes(1); // the steps after it are not in the engine yet
-  expect(call.mock.calls[0][0]).toBe("distillation_sequences");
+  expect(call.mock.calls.map(([name]) => name)).toEqual(["distillation_sequences", "sequence_report"]); // the steps between them are not in the engine yet
   expect(call.mock.calls[0][2]).toEqual({
     components: ["pentane", "hexane", "heptane"], reflux_ratio_factor: 1.2,
     feed: { temperature: { value: 330, unit: "K" }, pressure: { value: 2e5, unit: "Pa" }, molar_flow: { value: 100, unit: "mol/s" },
@@ -67,7 +73,7 @@ it("asks for the sequences in SI, from light to heavy, with the feed of the flow
 });
 
 it("says what is missing before it calculates", async () => {
-  mount(answering(calculated(ternary)));
+  mount(answering(calculated(costlier)));
   fireEvent.change(screen.getByLabelText("n-Pentane Feed"), { target: { value: "0,4" } });
   fireEvent.blur(screen.getByLabelText("n-Pentane Feed"));
   expect(screen.getByText("The composition must add up to 1.")).toBeInTheDocument();
@@ -79,16 +85,16 @@ it("says what is missing before it calculates", async () => {
 });
 
 it("never shows test data as a result", async () => {
-  mount(answering(ternary));
+  mount(answering(costlier));
   await compare();
   expect(await screen.findByRole("alert")).toHaveTextContent("test data, not a calculation");
   expect(screen.queryByRole("article")).not.toBeInTheDocument();
-  show(ternary);
+  show(costlier);
   expect(screen.queryByRole("article")).not.toBeInTheDocument();
 });
 
 it("opens any alternative as a process of its own and leaves the old one as it was", async () => {
-  mount(answering(calculated(failures)));
+  mount(answering(calculated(generated)));
   await compare();
   const cards = await screen.findAllByRole("article");
   expect(cards.map((c) => c.getAttribute("aria-label")).sort()).toEqual(["A/BC, B/C", "AB/C, A/B"]);
@@ -97,85 +103,101 @@ it("opens any alternative as a process of its own and leaves the old one as it w
   await waitFor(() => {
     const { docs } = JSON.parse(localStorage.getItem(BOOK_KEY)!);
     expect(docs[0]).toEqual(ALKANES);
-    expect(docs[1].units).toEqual(failures.candidates[1].document.units);
+    expect(docs[1].units).toEqual(generated.comparison.candidates[1].document.units);
     expect(parseDocument(JSON.stringify(docs[1])).ok).toBe(true);
   });
 });
 
 it("goes on while another page is open and shows the answer afterwards", async () => {
   let answer!: (data: unknown) => void;
-  const call = vi.fn(() => new Promise<never>((resolve) => { answer = resolve as typeof answer; }));
+  const first = new Promise<never>((resolve) => { answer = resolve as typeof answer; });
+  const call = vi.fn(() => first); // the report comes with the same answer
   mount(call);
   await compare();
   expect(await screen.findByRole("button", { name: "Stop" })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Other page" }));
   expect(screen.queryByRole("button", { name: "Stop" })).not.toBeInTheDocument();
-  answer({ ok: true, comparison: calculated(ternary), issues: [] });
+  answer({ ok: true, ...calculated(costlier), issues: [] });
   fireEvent.click(screen.getByRole("button", { name: "Other page" }));
   expect(await screen.findByRole("heading", { name: "2 sequences" })).toBeInTheDocument();
-  expect(call).toHaveBeenCalledTimes(1);
+  expect(call).toHaveBeenCalledTimes(2);
 });
 
-it("puts the accepted sequence first, with its cost, uncertainty and products", () => {
-  show(calculated(ternary));
+it("puts the accepted sequence first, with its cost, uncertainty, products and reasons", () => {
+  show(calculated(costlier));
   const [best, other] = screen.getAllByRole("article");
-  expect(best).toHaveAccessibleName("AB/C, A/B");
+  expect(best).toHaveAccessibleName("A/BC, B/C");
   expect(best).toHaveTextContent("Accepted");
-  expect(best).toHaveTextContent("1,100,000 ± 100,000 USD/year");
+  expect(best).toHaveTextContent("500,000 ± 30,000 USD/year");
+  expect(best).toHaveTextContent("1,200.00 kW"); // in the units of the user
+  expect(best).toHaveTextContent("Calculation tests.sequence_cases:figure"); // and with its source
   expect(within(best).getAllByRole("row")).toHaveLength(4);
   expect(other).toHaveTextContent("Rejected");
-  expect(screen.getByRole("region", { name: "Economic basis" })).toHaveTextContent("Costs in USD of 2024");
-  expect(best).toHaveTextContent("4,250 kW"); // in the units of the user, with its source
-  expect(best).toHaveTextContent("Calculated: invented for a test");
+  expect(within(other).getByRole("list", { name: "Why" })).toHaveTextContent(/A\/BC, B\/C costs 500,000 USD\/year/); // the name of the sequence, not its id
+  expect(screen.getByRole("region", { name: "Economic basis" })).toHaveTextContent("Cost year: 2020");
+  expect(screen.getByRole("region", { name: "Result" })).toHaveTextContent("Lowest annual cost of the sequences that could be compared: A/BC, B/C.");
+});
+
+it("says when two sequences cannot be distinguished", () => {
+  show(calculated(equal));
+  const cards = screen.getAllByRole("article");
+  for (const card of cards) expect(card).toHaveTextContent("Accepted");
+  expect(cards[1]).toHaveTextContent("Cannot be distinguished from AB/C, A/B");
 });
 
 it("keeps a failed solution apart from a target that cannot be met", () => {
-  show(calculated(failures));
-  const [undecided, rejected] = screen.getAllByRole("article");
-  expect(undecided).toHaveTextContent("Undecided");
-  expect(undecided).toHaveTextContent("did not converge");
-  expect(rejected).toHaveTextContent("Rejected");
-  expect(rejected).toHaveTextContent("target cannot be met");
+  const page = show(calculated(failed));
+  expect(screen.getByRole("article", { name: "AB/C, A/B" })).toHaveTextContent("No verdict");
+  expect(screen.getByRole("article", { name: "AB/C, A/B" })).toHaveTextContent("did not converge");
+  page.unmount();
+  show(calculated(infeasible));
+  expect(screen.getByRole("article", { name: "A/BC, B/C" })).toHaveTextContent("Rejected");
+  expect(screen.getByRole("article", { name: "A/BC, B/C" })).toHaveTextContent("targets out of reach");
 });
 
-it("marks four components as not validated and shows what the screening left out last", () => {
-  show(calculated(screened));
-  expect(screen.getByText(/four components and more are not validated/)).toBeInTheDocument();
-  const cards = screen.getAllByRole("article");
-  expect(cards).toHaveLength(5);
-  expect(cards[4]).toHaveTextContent("left out");
-  expect(cards[0]).toHaveTextContent("kept");
+it("says why the screening left a sequence out", () => {
+  show(calculated(eliminated));
+  const card = screen.getByRole("article", { name: "AB/C, A/B" });
+  expect(card).toHaveTextContent("left out");
+  expect(card).toHaveTextContent("by more than the error of the method");
 });
 
-it("stops at an azeotrope but still opens the flowsheets", () => {
+it("marks four components as not validated", () => {
+  show(calculated(four));
+  expect(screen.getByRole("region", { name: "Result" })).toHaveTextContent("It is not validated, and no sequence is accepted.");
+  expect(screen.getAllByRole("article")).toHaveLength(5);
+});
+
+it("says why it stopped at an azeotrope, and still opens the flowsheets", () => {
   show(calculated(halted));
-  expect(screen.getByRole("alert")).toHaveTextContent("Stopped before the comparison");
+  expect(screen.getByRole("region", { name: "Result" })).toHaveTextContent("form an azeotrope at 57.35 °C");
   expect(screen.getAllByRole("article")).toHaveLength(2);
 });
 
 it("shows forty-two sequences a dozen at a time", () => {
-  const data = calculated(screened), first = data.candidates[0];
-  show({ ...data, candidates: Array.from({ length: 42 }, (_, k) => ({ ...first, id: `SEQ-${k + 1}` })) });
+  const { comparison, report } = calculated(four);
+  const copies = <T extends { id: string }>(first: T) => Array.from({ length: 42 }, (_, k) => ({ ...first, id: `SEQ-${k + 1}` }));
+  show({ comparison: { ...comparison, candidates: copies(comparison.candidates[0]) }, report: { ...report, candidates: copies(report.candidates[0]) } });
   expect(screen.getAllByRole("article")).toHaveLength(12);
   fireEvent.click(screen.getByRole("button", { name: "Show all 42" }));
   expect(screen.getAllByRole("article")).toHaveLength(42);
 });
 
 it("opens the rigorous flowsheet once there is one, without its old results", () => {
-  const candidate = calculated(ternary).candidates[0];
-  candidate.rigorous.document!.results = { converged: true };
-  expect(flowsheetOf(candidate)).toEqual({ ...candidate.rigorous.document, results: undefined });
-  expect(flowsheetOf(candidate, true).units).toEqual(candidate.document.units);
-  expect(ranked([]).length).toBe(0);
+  const candidate = calculated(costlier).comparison.candidates[0];
+  candidate.rigorous.document = { ...candidate.document, name: "Rigorous", results: { converged: true } };
+  expect(flowsheetOf(candidate)).toEqual({ ...candidate.document, name: "Rigorous" });
+  expect(flowsheetOf(candidate, true).name).toBe(candidate.document.name);
 });
 
 it("speaks Turkish, with a decimal comma", async () => {
   await i18n.changeLanguage("tr");
-  mount(answering(calculated(ternary)));
+  mount(answering(calculated(costlier)));
   await compare("Karşılaştır");
   const best = (await screen.findAllByRole("article"))[0];
-  expect(best).toHaveTextContent("Kabul");
-  expect(best).toHaveTextContent("1.100.000 ± 100.000");
-  expect(best).toHaveTextContent("0,981");
+  expect(best).toHaveTextContent("Kabul edildi");
+  expect(best).toHaveTextContent("500.000 ± 30.000 USD/yıl");
+  expect(best).toHaveTextContent("0,9810");
   expect(best).toHaveTextContent("Akış şeması olarak aç");
+  expect(document.body.textContent).not.toMatch(/\b(analysis|sequence_report)\.\w+/);
 });

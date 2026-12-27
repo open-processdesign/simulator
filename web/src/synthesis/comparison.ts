@@ -4,6 +4,7 @@
  */
 import type { EngineIssue } from "@/engine/bootstrap";
 import type { Flowsheet, StreamState } from "@/opd/types";
+import type { SequenceReport } from "@/report/sequences";
 
 export interface Source { kind: "calculation" | "input" | "literature"; ref: string; unit?: string; stream?: string }
 export interface Figure { quantity: string; value: number; unit: string; source: Source }
@@ -58,19 +59,8 @@ export interface Comparison {
   search?: Search;
 }
 
-/** Answer of every step. */
-export interface ComparisonAnswer { ok: boolean; comparison: Comparison | null; issues: EngineIssue[] }
-
-const VERDICTS = ["accepted", "undecided", "pending", "rejected"];
-const last = Number.POSITIVE_INFINITY;
-
-/** Best first: by verdict, then what the screening kept, then the cost; otherwise in the order they were generated. */
-export function ranked(candidates: Candidate[]): Candidate[] {
-  const key = (c: Candidate) => [VERDICTS.indexOf(c.verdict.status), c.screening.status === "eliminated" ? 1 : 0, c.cost.annual_cost?.value ?? last];
-  return candidates.map((c, k) => ({ c, key: [...key(c), k] }))
-    .sort((a, b) => { const j = a.key.findIndex((v, i) => v !== b.key[i]); return j < 0 ? 0 : a.key[j] - b.key[j]; })
-    .map(({ c }) => c);
-}
+/** Answer of every step; the report comes with that of `sequence_report`. */
+export interface ComparisonAnswer { ok: boolean; comparison: Comparison | null; report?: SequenceReport; issues: EngineIssue[] }
 
 /** The flowsheet behind the numbers of a candidate: the rigorous one once there is one. Results stay behind; the user's own run gives them. */
 export function flowsheetOf(candidate: Candidate, shortcut = false): Flowsheet {

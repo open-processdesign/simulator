@@ -97,7 +97,7 @@ export function SequenceTool() {
         molar_flow: q(inputs.molar_flow!, "mol/s"), mole_fractions: Object.fromEntries(chosen.map((r) => [r.id, r.fraction!])) },
       targets: chosen.map((r) => ({ component: r.id, purity: r.purity, recovery: r.recovery })),
       ...(inputs.column_pressure ? { pressure: inputs.column_pressure } : {}), reflux_ratio_factor: inputs.factor,
-    }, Object.fromEntries(known));
+    });
   };
   const cell = (r: Row, key: "fraction" | "purity" | "recovery") => (
     <NumberCell label={`${known.get(r.id)} ${name(key)}`} value={r[key]} className="px-1" onCommit={(v) => row(r.id, { [key]: v })} />
@@ -160,7 +160,7 @@ export function SequenceTool() {
         {session.state !== "idle" && <StepList session={session} steps={STEPS} />}
         {session.state === "failed" && <p role="alert" className="text-sm text-error">{t("results.engine_error", { error: session.error })}</p>}
         {session.issues.length > 0 && <IssueList issues={session.issues} />}
-        {session.comparison && <SequenceComparison comparison={session.comparison} names={session.names} />}
+        {session.comparison && session.report && <SequenceComparison comparison={session.comparison} report={session.report} />}
       </section>
     </div>
   );

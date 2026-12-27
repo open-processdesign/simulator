@@ -1550,7 +1550,7 @@ A verdict comes from what is stored and never from a missing result: not converg
 
 ## D776 — The comparison screen shows only what the engine calculated (Claude, Duet; T1376)
 
-The screen runs the parts of the prototype as steps (`web/src/synthesis/steps.ts`); each takes the `Comparison` of the step before. A step that is not in the engine yet is listed as "not available yet" and leaves its places empty, so the tool can be on the site before the prototype is complete without an invented number. Data marked `fixture` are refused when an answer arrives and again when it is drawn; a test keeps the fixtures out of the code of the app.
+The screen runs the parts of the prototype as steps (`web/src/synthesis/steps.ts`); each takes the `Comparison` of the step before. A step that is not in the engine yet is listed as "not available yet" and leaves its places empty, so the tool can be on the site before the prototype is complete without an invented number. After every step the report (T1375) judges what is known so far; the verdicts, reasons and numbers on the screen are those of the report, in its words, so that screen and printed report cannot differ. Data marked `fixture` are refused when an answer arrives and again when it is drawn; a test keeps the fixtures out of the code of the app.
 
 The answer belongs to the open process, not to the page: opening an alternative leaves the page, and the calculation goes on meanwhile. An alternative opens in a tab of its own, so the user's flowsheet is never replaced. Once there is a rigorous solution, its flowsheet is the one that opens, because the numbers on the screen come from it; the shortcut version stays available.
 

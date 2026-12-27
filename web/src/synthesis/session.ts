@@ -4,10 +4,11 @@
  */
 import { useSyncExternalStore } from "react";
 import i18n from "@/i18n";
-import type { EngineIssue } from "@/engine/bootstrap";
+import type { Calculation, EngineIssue } from "@/engine/bootstrap";
 import type { EngineClient } from "@/engine/client";
 import type { Comparison, ComparisonAnswer } from "./comparison";
-import { STEPS, type Step } from "./steps";
+import type { SequenceReport } from "@/report/sequences";
+import { REPORT, STEPS, type Step } from "./steps";
 
 export interface Session {
   state: "idle" | "running" | "done" | "failed";
@@ -16,14 +17,14 @@ export interface Session {
   /** Steps with an answer. */
   finished: Step["key"][];
   comparison?: Comparison;
-  /** Names of the components when it was calculated. */
-  names: Record<string, string>;
+  /** Reasons and figures of `comparison`, for the texts. */
+  report?: SequenceReport;
   issues: EngineIssue[];
   error?: string;
   stopping: boolean;
 }
 
-const IDLE: Session = { state: "idle", finished: [], names: {}, issues: [], stopping: false };
+const IDLE: Session = { state: "idle", finished: [], issues: [], stopping: false };
 const sessions = new Map<string, Session>();
 const listeners = new Set<() => void>();
 
@@ -39,28 +40,35 @@ export function stop(id: string) {
   if (session?.state === "running") set(id, { ...session, stopping: true });
 }
 
-/** Runs the steps that the engine has. */
-export async function compare(id: string, client: EngineClient, doc: unknown, request: unknown, names: Record<string, string>, steps = STEPS) {
+/** Runs the steps that the engine has, each followed by the report on what is known by then. */
+export async function compare(id: string, client: EngineClient, doc: unknown, request: unknown, steps = STEPS) {
   if (sessions.get(id)?.state === "running") return;
-  let session: Session = { ...IDLE, state: "running", names };
+  let session: Session = { ...IDLE, state: "running" };
   const update = (part: Partial<Session>) => { session = { ...session, stopping: sessions.get(id)?.stopping ?? false, ...part }; set(id, session); };
+  /** One call; undefined if the engine refused it, which ends the comparison. */
+  const ask = async (call: Calculation, ...input: [unknown, unknown]) => {
+    const answer = await client.calculate(call, ...input) as unknown as ComparisonAnswer;
+    update({ issues: [...session.issues, ...answer.issues] });
+    if (!answer.ok || !answer.comparison) return undefined;
+    if (answer.comparison.origin !== "calculated") throw new TestData();
+    return answer as ComparisonAnswer & { comparison: Comparison };
+  };
   update({ stopping: false });
   try {
     for (const { key, call } of steps) {
       if (!call) continue;
-      // After an azeotrope or a second liquid only the report is left, which says why.
-      if (session.comparison?.halted.length && key !== "report") continue;
-      if (session.stopping && key !== "report") continue;
+      // Nothing is calculated after an azeotrope or a second liquid; the report already says why.
+      if (session.comparison?.halted.length || session.stopping) break;
       update({ step: key });
-      const answer = (key === "sequences" ? await client.calculate(call, doc, request)
-        : await client.calculate(call, null, session.comparison)) as unknown as ComparisonAnswer;
-      const issues = [...session.issues, ...answer.issues];
-      if (!answer.ok || !answer.comparison) return update({ state: "done", step: undefined, issues, stopping: false });
-      if (answer.comparison.origin !== "calculated") return update({ state: "failed", step: undefined, error: i18n.t("analysis.sequences.test_data"), stopping: false });
-      update({ comparison: answer.comparison, issues, finished: [...session.finished, key] });
+      const answer = key === "sequences" ? await ask(call, doc, request) : await ask(call, null, session.comparison);
+      const judged = answer && await ask(REPORT, null, answer.comparison);
+      if (!judged) break;
+      update({ comparison: judged.comparison, report: judged.report, finished: [...session.finished, key] });
     }
     update({ state: "done", step: undefined, stopping: false });
   } catch (error) {
-    update({ state: "failed", step: undefined, error: String(error), stopping: false });
+    update({ state: "failed", step: undefined, stopping: false, error: error instanceof TestData ? i18n.t("analysis.sequences.test_data") : String(error) });
   }
 }
+
+class TestData extends Error {}

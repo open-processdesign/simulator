@@ -1,18 +1,19 @@
-import { AlertTriangle, Check, CircleHelp, CircleX, Download, Loader2, Minus, Workflow } from "lucide-react";
+import { AlertTriangle, Check, CircleHelp, CircleX, Download, FileText, Loader2, Minus, Printer, Workflow } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { Flowsheet } from "@/opd/types";
+import { exportSequenceReport } from "@/report/export";
+import { figureText, figureValue, lineText, partText, quantityName, sourceText, statusText, type SequenceCandidate, type SequenceFigure, type SequenceReport, type SequenceTexts } from "@/report/sequences";
 import { useDocuments } from "@/state/Documents";
 import { downloadDocument } from "@/state/persistence";
-import { flowsheetOf, ranked, type Candidate, type Comparison, type Figure } from "@/synthesis/comparison";
+import { flowsheetOf, type Candidate, type Comparison } from "@/synthesis/comparison";
 import type { Session } from "@/synthesis/session";
 import type { Step } from "@/synthesis/steps";
-import { useComparisonText } from "@/synthesis/text";
+import { useUnits } from "@/units/UnitSetProvider";
 import { SequenceDrawing } from "./SequenceDrawing";
 import { Card } from "./shared";
 
-const LETTERS = "ABCDEF";
 /** So many are shown at first; six components give 42. */
 const FIRST = 12;
 
@@ -39,114 +40,123 @@ export function StepList({ session, steps }: { session: Session; steps: readonly
   );
 }
 
-export function SequenceComparison({ comparison, names }: { comparison: Comparison; names: Record<string, string> }) {
-  const { t } = useTranslation();
+/** The sequences side by side. Verdicts, reasons and numbers are those of the report (T1375), in the words of `report/sequences.ts`. */
+export function SequenceComparison({ comparison, report }: { comparison: Comparison; report: SequenceReport }) {
+  const { t, i18n } = useTranslation();
+  const units = useUnits();
   const [all, setAll] = useState(false);
   const name = (key: string, o: Record<string, unknown> = {}) => t(`analysis.sequences.${key}`, o);
-  const text = useComparisonText(names, Object.fromEntries(comparison.candidates.map((c) => [c.id, c.structure])));
+  const candidates = new Map(comparison.candidates.map((c) => [c.id, c]));
+  const texts: SequenceTexts = { report, t, units, lang: i18n.resolvedLanguage, sequence: (id) => candidates.get(id)?.structure ?? id };
   // The app checks this when an answer arrives; here once more, because invented numbers must never look like a result.
-  if (comparison.origin !== "calculated") return null;
-  const { problem, basis, search, halted } = comparison;
-  const list = ranked(comparison.candidates), shown = all ? list : list.slice(0, FIRST);
-  const label = (c: string) => names[c] ?? c;
+  if (comparison.origin !== "calculated" || report.origin !== "calculated") return null;
+  const shown = all ? report.candidates : report.candidates.slice(0, FIRST);
+  const given = (quantity: string, component: string) => { const f = report.problem.find((p) => p.quantity === quantity && p.component === component); return f ? figureText(texts, f) : "–"; };
   return (
     <>
-      {halted.length > 0 && (
-        <div role="alert" className="flex flex-col gap-1 rounded-md border border-border bg-surface p-4 text-sm">
-          <p className="flex items-center gap-2 font-semibold"><AlertTriangle aria-hidden className="size-4 shrink-0 text-warn-text" />{name("halted")}</p>
-          <ul className="flex list-disc flex-col gap-1 pl-10">{halted.map((r, k) => <li key={k}>{text.reason(r)}</li>)}</ul>
+      <Card title={name("result")}>
+        <ul className="flex max-w-prose flex-col gap-1.5 text-sm">
+          {report.notes.map((n, k) => (
+            <li key={k} className="flex items-start gap-2">
+              {(n.code === "halted" || n.code === "not_validated") && <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn-text" />}
+              <span>{lineText(texts, n, "notes")}</span>
+            </li>
+          ))}
+          {report.halted.map((r, k) => <li key={`h${k}`}>{lineText(texts, r, "reasons")}</li>)}
+        </ul>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" size="sm" variant="secondary" onClick={() => void exportSequenceReport("pdf", texts)}><Printer aria-hidden />{name("export_pdf")}</Button>
+          <Button type="button" size="sm" variant="secondary" onClick={() => void exportSequenceReport("docx", texts)}><FileText aria-hidden />{name("export_docx")}</Button>
         </div>
-      )}
-      {comparison.candidates.some((c) => c.validation === "not_validated") && (
-        <p className="flex max-w-prose items-start gap-2 text-sm text-warn-text"><AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />{name("not_validated")}</p>
-      )}
+      </Card>
       <Card title={name("mixture")}>
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          {problem.components.map((c, k) => {
-            const target = problem.targets[k], input = (value: number): Figure => ({ quantity: "", value, unit: "1", source: { kind: "input", ref: "" } });
-            return (
-              <li key={c}><span className="num mr-1.5 font-semibold">{LETTERS[k]}</span>{label(c)}
-                <span className="block text-xs text-muted">{name("target", { purity: text.number(input(target.purity)), recovery: text.number(input(target.recovery)) })}</span></li>
-            );
-          })}
+          {report.components.map((c) => (
+            <li key={c.id}><span className="num mr-1.5 font-semibold">{c.letter}</span>{c.name}
+              <span className="block text-xs text-muted">{name("target", { purity: given("purity", c.id), recovery: given("recovery", c.id) })}</span></li>
+          ))}
         </ul>
-        <p className="text-xs text-subtle">{name("letters")}</p>
+        <p className="text-xs text-subtle">{t("sequence_report.structure_help")}</p>
       </Card>
       <section aria-label={name("alternatives")} className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold">{name("count", { count: comparison.candidates.length })}</h2>
+        <h2 className="text-sm font-semibold">{name("count", { count: report.candidates.length })}</h2>
         <ul className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-          {shown.map((c) => <li key={c.id} className="min-w-0"><Alternative candidate={c} components={problem.components} label={label} text={text} /></li>)}
+          {shown.map((c) => { const candidate = candidates.get(c.id); return candidate && <li key={c.id} className="min-w-0"><Alternative candidate={candidate} found={c} texts={texts} /></li>; })}
         </ul>
-        {list.length > shown.length && <Button type="button" variant="secondary" className="self-start" onClick={() => setAll(true)}>{name("show_all", { count: list.length })}</Button>}
+        {report.candidates.length > shown.length && <Button type="button" variant="secondary" className="self-start" onClick={() => setAll(true)}>{name("show_all", { count: report.candidates.length })}</Button>}
       </section>
-      {basis && (
-        <Card title={name("basis")}>
-          <p className="text-sm">{name("basis_year", { currency: basis.currency, year: basis.cost_year })}</p>
-          <Figures figures={[basis.cost_index, basis.operating_hours, basis.capital_charge, ...basis.utility_prices]} text={text} />
-          {search && <p className="text-sm text-muted">{name("search", { used: search.used, budget: search.budget })} {name(`search_${search.stopped}`)}</p>}
+      {report.basis.length > 0 && (
+        <Card title={t("sequence_report.basis")}>
+          <p className="text-sm">{t("sequence_report.currency")}: {report.currency} · {t("sequence_report.cost_year")}: {report.cost_year}</p>
+          <Figures figures={report.basis} texts={texts} />
+          <p className="max-w-prose text-xs text-subtle">{t("sequence_report.uncertainty_help")}</p>
         </Card>
       )}
     </>
   );
 }
 
-type Text = ReturnType<typeof useComparisonText>;
-const BADGE = {
-  accepted: { Icon: Check, color: "text-ok" }, rejected: { Icon: CircleX, color: "text-error" }, undecided: { Icon: CircleHelp, color: "text-warn-text" },
-};
+const BADGE = { accepted: { Icon: Check, color: "text-ok" }, rejected: { Icon: CircleX, color: "text-error" }, undecided: { Icon: CircleHelp, color: "text-warn-text" } };
 
-/** One sequence: drawing, splits, what each step found and why, and the flowsheet itself. */
-function Alternative({ candidate: c, components, label, text }: { candidate: Candidate; components: string[]; label: (id: string) => string; text: Text }) {
+/** One sequence: drawing, splits, what each part found and why, and the flowsheet itself. */
+function Alternative({ candidate: c, found, texts }: { candidate: Candidate; found: SequenceCandidate; texts: SequenceTexts }) {
   const { t } = useTranslation();
   const desk = useDocuments();
+  const { components } = texts.report;
   const name = (key: string, o: Record<string, unknown> = {}) => t(`analysis.sequences.${key}`, o);
+  const label = (id: string) => components.find((x) => x.id === id)?.name ?? id;
   const named = (shortcut?: boolean): Flowsheet => ({ ...flowsheetOf(c, shortcut), name: name("document", { structure: c.structure }) });
-  const badge = c.verdict.status === "pending" ? null : BADGE[c.verdict.status];
-  // The verdict says the decisive reason; without one, those of the last step that has any.
-  const reasons = [c.verdict, c.cost, c.rigorous, c.screening].map((p) => p.reasons).find((r) => r.length) ?? [];
-  const figures = [...c.screening.figures, ...c.rigorous.figures, ...c.cost.figures, ...reasons.flatMap((r) => r.figures)]
-    .filter((f, k, every) => every.findIndex((o) => o.quantity === f.quantity && o.value === f.value && o.source.unit === f.source.unit && o.source.stream === f.source.stream) === k);
-  const rows: [string, string][] = [
-    ["screening", c.screening.status], ["rigorous", c.rigorous.status],
-  ];
-  const { annual_cost: cost, uncertainty } = c.cost;
+  const badge = found.status === "pending" ? null : BADGE[found.status];
+  const part = (key: SequenceCandidate["evidence"][number]["part"]) => found.evidence.find((e) => e.part === key);
+  const total = (quantity: string) => part("cost")?.figures.find((f) => f.quantity === quantity);
+  const cost = total("annual_cost"), uncertainty = total("uncertainty");
+  // What a part says and the verdict repeats is said once.
+  const verdict = found.reasons.map((r) => lineText(texts, r, "reasons"));
+  const more = found.evidence.flatMap((e) => e.reasons.map((r) => lineText(texts, r, "reasons"))).filter((text) => !verdict.includes(text));
+  const reached = (component: string, quantity: string) => { const f = part("rigorous")?.figures.find((x) => x.component === component && x.quantity === quantity); return f ? figureText(texts, f) : "–"; };
+  const solved = !!part("rigorous")?.figures.some((f) => f.component);
+  const figures = found.evidence.flatMap((e) => e.figures);
   return (
     <article aria-label={c.structure} className="flex h-full flex-col gap-3 rounded-md border border-border bg-surface p-4">
       <header className="flex items-start justify-between gap-2">
         <h3 className="num text-base font-semibold">{c.structure}</h3>
-        {badge && <span className={`flex items-center gap-1 text-sm font-medium ${badge.color}`}><badge.Icon size={15} aria-hidden />{name(`verdicts.${c.verdict.status}`)}</span>}
+        {badge && <span className={`flex shrink-0 items-center gap-1 text-sm font-medium ${badge.color}`}><badge.Icon size={15} aria-hidden />{statusText(t, found.status)}</span>}
       </header>
-      <SequenceDrawing candidate={c} components={components} title={name("drawing", { structure: c.structure })} />
+      <SequenceDrawing candidate={c} components={components.map((x) => x.id)} title={name("drawing", { structure: c.structure })} />
       <ol className="flex flex-col gap-0.5 text-sm">
         {c.columns.map((s) => (
           <li key={s.unit}><span className="num mr-2 text-xs text-muted">{s.unit}</span>{s.distillate.map(label).join(" + ")} <span className="text-subtle">/</span> {s.bottoms.map(label).join(" + ")}</li>
         ))}
       </ol>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-border pt-3 text-sm">
-        {rows.map(([key, status]) => (
-          <div key={key} className="contents"><dt className="text-muted">{name(`steps.${key}`)}</dt><dd className={status === "not_run" ? "text-right text-subtle" : "text-right"}>{name(`${key}_states.${status}`)}</dd></div>
-        ))}
-        <dt className="text-muted">{name("annual_cost")}</dt>
+        {(["screening", "rigorous"] as const).map((key) => {
+          const state = part(key);
+          return <div key={key} className="contents"><dt className="text-muted">{partText(t, key, "").part}</dt>
+            <dd className={state ? "text-right" : "text-right text-subtle"}>{state ? partText(t, key, state.status).status : name("not_run")}</dd></div>;
+        })}
+        <dt className="text-muted">{t("sequence_report.quantities.annual_cost")}</dt>
         <dd className={cost ? "num text-right" : "text-right text-subtle"}>
-          {cost ? <>{text.number(cost)} <span className="whitespace-nowrap">± {uncertainty && text.figure(uncertainty)}</span></> : name(`cost_states.${c.cost.status}`)}
+          {cost ? <>{figureValue(texts, cost).text} <span className="whitespace-nowrap">± {uncertainty && figureText(texts, uncertainty)}</span></> : part("cost") ? partText(t, "cost", part("cost")!.status).status : name("not_run")}
         </dd>
       </dl>
-      {reasons.length > 0 && <ul aria-label={name("why")} className="flex flex-col gap-1 text-sm">{reasons.map((r, k) => <li key={k}>{text.reason(r)}</li>)}</ul>}
-      {c.rigorous.products.length > 0 && (
+      {verdict.length + more.length > 0 && (
+        <ul aria-label={name("why")} className="flex flex-col gap-1 text-sm">
+          {verdict.map((text) => <li key={text}>{text}</li>)}{more.map((text) => <li key={text} className="text-muted">{text}</li>)}
+        </ul>
+      )}
+      {solved && (
         <table className="text-sm">
           <thead className="border-b border-border text-xs text-muted"><tr>
             <th className="py-1 text-left font-medium">{name("product")}</th><th className="py-1 text-right font-medium">{name("purity")}</th><th className="py-1 text-right font-medium">{name("recovery")}</th>
           </tr></thead>
-          <tbody>{c.rigorous.products.map((p) => (
-            <tr key={p.component} className="border-b border-border last:border-b-0">
-              <td className="py-1">{label(p.component)}</td><td className="num py-1 text-right">{text.number(p.purity)}</td><td className="num py-1 text-right">{text.number(p.recovery)}</td>
+          <tbody>{components.map(({ id }) => (
+            <tr key={id} className="border-b border-border last:border-b-0">
+              <td className="py-1">{label(id)}</td><td className="num py-1 text-right">{reached(id, "purity")}</td><td className="num py-1 text-right">{reached(id, "recovery")}</td>
             </tr>
           ))}</tbody>
         </table>
       )}
-      {figures.length > 0 && (
-        <details className="text-sm"><summary className="cursor-pointer text-muted">{name("numbers")}</summary><Figures figures={figures} text={text} /></details>
-      )}
+      {figures.length > 0 && <details className="text-sm"><summary className="cursor-pointer text-muted">{name("numbers")}</summary><Figures figures={figures} texts={texts} /></details>}
       <div className="mt-auto flex flex-wrap gap-2 pt-1">
         {desk && <Button type="button" size="sm" onClick={() => desk.open([named()])}><Workflow aria-hidden />{name("open")}</Button>}
         <Button type="button" size="sm" variant="secondary" onClick={() => downloadDocument(named())}><Download aria-hidden />{t("file.save")}</Button>
@@ -157,15 +167,13 @@ function Alternative({ candidate: c, components, label, text }: { candidate: Can
 }
 
 /** Numbers with the calculation, input or publication that each comes from. */
-function Figures({ figures, text }: { figures: Figure[]; text: Text }) {
-  const { t } = useTranslation();
+function Figures({ figures, texts }: { figures: SequenceFigure[]; texts: SequenceTexts }) {
   return (
     <ul className="mt-1 flex flex-col divide-y divide-border text-sm">
       {figures.map((f, k) => (
         <li key={k} className="flex flex-wrap items-baseline justify-between gap-x-3 py-1">
-          <span>{text.quantity(f.quantity)}{(f.source.unit ?? f.source.stream) && <span className="num ml-1.5 text-xs text-muted">{f.source.unit ?? f.source.stream}</span>}</span>
-          <span className="num">{text.figure(f)}</span>
-          <span className="w-full break-words text-xs text-subtle">{t(`analysis.sequences.sources.${f.source.kind}`)}: {f.source.ref}</span>
+          <span>{quantityName(texts, f)}</span><span className="num">{figureText(texts, f)}</span>
+          <span className="w-full break-words text-xs text-subtle">{texts.report.sources[f.source - 1] && sourceText(texts, texts.report.sources[f.source - 1])}</span>
         </li>
       ))}
     </ul>

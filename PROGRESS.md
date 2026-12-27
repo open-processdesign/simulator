@@ -2849,6 +2849,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: `test_advice_try.py` recalculates the figures from the two solutions; the original stays byte for byte; the copy passes the validation.
 - next / blockers: the screen (T1430) opens the copy.
 
+## 2026-12-27 · T1425 · Claude (Duet)
+- done: rules for heat recovery between a cooler and a heater and from a hot product, with a new exchanger that is solved in the plant, its area and cost (D909).
+- tried on the examples: 8 pieces of advice in 7 of the 21 flowsheets. All 8 copies solve and need less utility heat; 6 have a lower yearly cost, in 2 the plant has units without a price, so only the running cost is claimed.
+- checked: `test_advice_heat.py`: pinch figures against the network tool, heat balance of heater, cooler and exchanger, silence once the advice is followed.
+- known limit: a copy of a large plant with recycles takes 20 to 30 s natively, because the exchanger looks for bubble and dew points in each pass.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

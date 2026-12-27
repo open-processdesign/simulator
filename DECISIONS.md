@@ -1780,6 +1780,15 @@ The statistics are made from a run of the cases, in the Validation Center and in
 - A rigorous column without internals gets the diameter of its own rating (`hydraulics.py`), as in the comparison of distillation sequences.
 - The equipment cost is that of a new plant. Changing an existing one can cost more; the screen has to say so.
 
+## D909 — How heat recovery is proposed and checked (Claude, Duet; T1425)
+
+- **Two rules.** A cooler beside a heater speaks only when the pinch analysis of the network tool shows that the plant heats more than it has to; that excess is the heat that crosses the pinch. A hot product has no cooler, so it does not appear in that analysis and has a rule of its own, marked as ours.
+- **One exchanger per piece of advice**, put into the two inlet streams. Heater and cooler stay and take what is left, so every state behind them is the same as before.
+- **The duty is lowered until 10 K hold everywhere inside.** The estimate takes the streams as straight lines. Before the plant is solved, the exchanger is solved alone between the two inlets and its duty is narrowed down until its own zone analysis keeps the approach.
+- **Heat that goes back closes a loop.** The streams inside loops get their present state as starting values; the file format has these already. Without them the exchanger would start with an empty side.
+- Heaters with a given duty are left out: their outlet would change instead of their duty.
+- The area is that of `costing.py` (500 W/m²/K); pressure drop and a start-up heater are named as drawbacks and not calculated.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

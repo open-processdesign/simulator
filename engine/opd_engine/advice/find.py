@@ -27,6 +27,9 @@ class Plant:
     def result(self, unit: str, name: str) -> float | None:
         return (self.doc["results"]["units"].get(unit, {}).get(name) or {}).get("value")
 
+    def stream(self, stream: str, name: str) -> float | None:
+        return (self.doc["results"]["streams"].get(stream, {}).get(name) or {}).get("value")
+
     def of_type(self, *types: str) -> list[dict[str, Any]]:
         return [u for u in self.doc.get("units", []) if u["type"] in types]
 

@@ -60,7 +60,7 @@ def _sized(doc: Mapping[str, Any]) -> dict[str, Any]:
     return new
 
 
-def _totals(doc: Mapping[str, Any], charge: float) -> tuple[dict[str, float | None], dict[str, float], set[str]]:
+def _totals(doc: Mapping[str, Any], charge: float) -> tuple[dict[str, float], dict[str, float], set[str], list[dict[str, Any]]]:
     from ..costing import costing
     from ..utilities import utilities
 
@@ -75,7 +75,7 @@ def _totals(doc: Mapping[str, Any], charge: float) -> tuple[dict[str, float | No
     figures["annual_cost"] = figures["running_cost"] + charge * figures["capital"]
     open_loads = {load["id"]: load["duty"]["value"] for load in plan["loads"] if not load["utility"]}
     unpriced = {i.target.id for i in equipment["issues"] if i.code in ("cost_size_missing", "cost_pressure")}
-    return figures, open_loads, unpriced
+    return figures, open_loads, unpriced, equipment["equipment"]
 
 
 UNITS = {"heating": "W", "cooling": "W", "power": "W", "running_cost": "USD", "co2": "kg", "capital": "USD", "annual_cost": "USD"}
@@ -98,6 +98,18 @@ def _untouched(before: Mapping[str, Any], after: Mapping[str, Any], unit: str) -
     return a.keys() == b.keys() and all(abs(a[k] - b[k]) <= 1e-3 * max(abs(a[k]), abs(b[k])) for k in a)
 
 
+def _added(before: Mapping[str, Any], after: Mapping[str, Any], equipment: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The units that only the copy has, with duty, smallest temperature difference, size and installed cost."""
+    known = {u["id"] for u in before["units"]}
+    rows = []
+    for u in after["units"]:
+        if u["id"] not in known:
+            results = after["results"]["units"].get(u["id"], {})
+            priced = next((e for e in equipment if e["unit"] == u["id"]), {})
+            rows.append({"unit": u["id"], "type": u["type"], **{k: results.get(k) for k in ("duty", "minimum_approach")}, "size": priced.get("size"), "cost": priced.get("bare_module_cost")})
+    return rows
+
+
 def compare(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[str, Any]:
     """Both documents with converged results."""
     from ..calc.operating_cost import capital_recovery
@@ -108,7 +120,7 @@ def compare(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[str, An
     if assumed:
         rate, years = RATE, YEARS
     charge = capital_recovery(rate, years)
-    (old, loads, unpriced), (new, loads_after, unpriced_after) = _totals(before, charge), _totals(after, charge)
+    (old, loads, unpriced, _), (new, loads_after, unpriced_after, equipment) = _totals(before, charge), _totals(after, charge)
     # A load without a utility or a unit without a price is the same gap on both sides, unless the change reaches it.
     open_loads = sorted(k for k in {*loads, *loads_after} if abs(loads.get(k, 0.0) - loads_after.get(k, 0.0)) > 1e-3 * max(loads.get(k, 0.0), loads_after.get(k, 0.0)))
     open_units = sorted(u for u in unpriced | unpriced_after if not (u in unpriced and u in unpriced_after and _untouched(before, after, u)))
@@ -131,7 +143,7 @@ def compare(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[str, An
         outcome = "running_cost_lower" if lower("running_cost") else "no_gain"
     else:
         outcome = "better" if lower("annual_cost") else "no_gain"
-    return {"outcome": outcome, "figures": figures, "payback": payback, "products": rows, "missing": {"utilities": open_loads, "equipment": open_units},
+    return {"outcome": outcome, "figures": figures, "payback": payback, "products": rows, "missing": {"utilities": open_loads, "equipment": open_units}, "added": _added(before, after, equipment),
             "economics": {"discount_rate": rate, "operating_years": years, "assumed": assumed}}
 
 
@@ -141,6 +153,6 @@ def try_change(doc: Mapping[str, Any], change: list[Mapping[str, Any]]) -> dict[
 
     solved = solve_copy(doc, change)
     if not solved["converged"]:
-        return {"outcome": "not_solved", "figures": {}, "payback": None, "products": [], "missing": {"utilities": [], "equipment": []}, "economics": None,
+        return {"outcome": "not_solved", "figures": {}, "payback": None, "products": [], "missing": {"utilities": [], "equipment": []}, "added": [], "economics": None,
                 "document": None, "issues": solved["issues"]}
     return {**compare(doc, solved["document"]), "document": solved["document"], "issues": solved["issues"]}

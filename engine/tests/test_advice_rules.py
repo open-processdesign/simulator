@@ -17,7 +17,7 @@ from opd_engine.advice.rules import RULES, VERSION
 from opd_engine.runtime import advice_rules, advice_rules_json, advise, advise_json, simulate
 
 #: Version and fingerprint of what decides. When a condition, a limit or a proposal changes: raise VERSION in rules.py and write both here.
-KNOWN = (1, "3cd3d9")
+KNOWN = (2, "7168fd")
 
 
 EXAMPLE = json.loads((ROOT / "examples" / "benzene-toluene-column.opd.json").read_text(encoding="utf-8"))
@@ -36,7 +36,7 @@ def test_a_rule_is_complete(rule):
     assert rule["sources"] or rule["own"], "name the source, or say that the rule is our own"
     assert all(text and url.startswith("https://") for text, url in rule["sources"])
     assert rule["when"] and all(side in ("above", "below") and limit in rule["limits"] for _, side, limit in rule["when"])
-    for key in ("reason", "drawback", "range") + (("own",) if rule["own"] else ()):
+    for key in ("reason", "drawback", "range", *(("own",) if rule["own"] else ())):
         assert set(rule[key]) == {"en", "tr"} and all(rule[key].values())
 
 
@@ -68,9 +68,9 @@ def test_the_same_flowsheet_gives_the_same_advice_and_stays_as_it_is():
 
 
 def test_high_reflux_is_named_and_the_estimate_is_near_the_solved_copy():
-    assert advise(column(1.3))["advice"] == [] and advise(column(1.5))["advice"] == []
+    assert not [a for f in (1.3, 1.5) for a in advise(column(f))["advice"] if a["rule"] == "reflux_high"]
     doc = column(2.0)
-    advice, = advise(doc)["advice"]
+    advice, = [a for a in advise(doc)["advice"] if a["rule"] == "reflux_high"]
     assert (advice["id"], advice["units"]) == ("reflux_high/T-1", ["T-1"])
     assert advice["values"]["reflux_factor"]["value"] == pytest.approx(2.0)
     solved = CHECKS["solve_copy"](doc, advice["change"])

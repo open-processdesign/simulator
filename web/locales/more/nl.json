@@ -7662,7 +7662,13 @@
   "The flowsheet did not converge.": "Het processchema is niet geconvergeerd.",
   "No feasible trial found. Other points may still work.": "Geen toelaatbare poging gevonden. Andere punten kunnen nog werken.",
   "No point in the fully solved grid satisfies all constraints.": "Geen punt in het volledig opgeloste raster voldoet aan alle beperkingen.",
-  "The fresh solve gave a different result. The candidate was rejected.": "De nieuwe berekening gaf een ander resultaat. De kandidaat is verworpen."
+  "The fresh solve gave a different result. The candidate was rejected.": "De nieuwe berekening gaf een ander resultaat. De kandidaat is verworpen.",
+  "Product capacity": "Productcapaciteit",
+  "Annual waste mass if this outlet is discarded": "Jaarlijkse afvalmassa als deze uitlaat wordt weggegooid",
+  "Annual capacity · mass of all product outlets": "Jaarcapaciteit · massa van alle productuitlaten",
+  "Total utility demand (W)": "Totale vraag naar nutsvoorzieningen (W)",
+  "NPV · module cost and utilities only (USD)": "NCW · alleen modulekosten en nutsvoorzieningen (USD)",
+  "Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.": "Gebruikt de jaaropbrengst, de hele bedrijfsjaren en de disconteringsvoet van het economische deel. De opbrengst blijft vast. Alleen het totale modulekapitaal en de jaarlijkse nutsvoorzieningen tellen mee. Andere kapitaal- en bedrijfskosten zijn uitgesloten."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Niet uitgevoerd",

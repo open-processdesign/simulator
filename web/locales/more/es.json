@@ -7662,7 +7662,13 @@
   "The flowsheet did not converge.": "El diagrama de flujo no convergió.",
   "No feasible trial found. Other points may still work.": "No se encontró ningún ensayo factible. Otros puntos aún pueden servir.",
   "No point in the fully solved grid satisfies all constraints.": "Ningún punto de la malla completamente resuelta cumple todas las restricciones.",
-  "The fresh solve gave a different result. The candidate was rejected.": "El nuevo cálculo dio otro resultado. El candidato se rechazó."
+  "The fresh solve gave a different result. The candidate was rejected.": "El nuevo cálculo dio otro resultado. El candidato se rechazó.",
+  "Product capacity": "Capacidad de producto",
+  "Annual waste mass if this outlet is discarded": "Masa anual de residuos si se desecha esta salida",
+  "Annual capacity · mass of all product outlets": "Capacidad anual · masa de todas las salidas de producto",
+  "Total utility demand (W)": "Demanda total de servicios auxiliares (W)",
+  "NPV · module cost and utilities only (USD)": "VAN · solo costo de módulos y servicios auxiliares (USD)",
+  "Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.": "Usa los ingresos anuales, los años enteros de operación y la tasa de descuento de Economía. Los ingresos se mantienen fijos. Solo se cargan el capital total de módulos y los servicios auxiliares anuales. Se excluyen los demás costos de capital y de operación."
  },
  "plurals": {
   "Apply to {{count}} feeds": {

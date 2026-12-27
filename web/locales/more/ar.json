@@ -7662,7 +7662,13 @@
   "The flowsheet did not converge.": "لم يتقارب مخطط العملية.",
   "No feasible trial found. Other points may still work.": "لم توجد محاولة ممكنة. قد تنجح نقاط أخرى.",
   "No point in the fully solved grid satisfies all constraints.": "لا توجد نقطة في الشبكة المحسوبة بالكامل تحقق جميع القيود.",
-  "The fresh solve gave a different result. The candidate was rejected.": "أعطى الحساب الجديد نتيجة مختلفة. رُفض المرشح."
+  "The fresh solve gave a different result. The candidate was rejected.": "أعطى الحساب الجديد نتيجة مختلفة. رُفض المرشح.",
+  "Product capacity": "الطاقة الإنتاجية للمنتج",
+  "Annual waste mass if this outlet is discarded": "كتلة النفايات السنوية إذا أُهمل هذا المخرج",
+  "Annual capacity · mass of all product outlets": "الطاقة السنوية · كتلة جميع مخارج المنتجات",
+  "Total utility demand (W)": "إجمالي الطلب على المرافق (W)",
+  "NPV · module cost and utilities only (USD)": "NPV · تكلفة الوحدات والمرافق فقط (USD)",
+  "Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.": "يستخدم الإيراد السنوي وسنوات التشغيل الكاملة ومعدل الخصم من قسم الاقتصاد. يبقى الإيراد ثابتًا. لا يُحتسب إلا إجمالي رأس مال الوحدات والمرافق السنوية. لا تشمل تكاليف رأس المال والتشغيل الأخرى."
  },
  "plurals": {
   "Save {{count}} flowsheets": {

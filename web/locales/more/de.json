@@ -7662,7 +7662,13 @@
   "The flowsheet did not converge.": "Das Fließbild ist nicht konvergiert.",
   "No feasible trial found. Other points may still work.": "Kein zulässiger Versuch gefunden. Andere Punkte können noch funktionieren.",
   "No point in the fully solved grid satisfies all constraints.": "Kein Punkt des vollständig gelösten Rasters erfüllt alle Nebenbedingungen.",
-  "The fresh solve gave a different result. The candidate was rejected.": "Die neue Rechnung ergab ein anderes Ergebnis. Der Kandidat wurde verworfen."
+  "The fresh solve gave a different result. The candidate was rejected.": "Die neue Rechnung ergab ein anderes Ergebnis. Der Kandidat wurde verworfen.",
+  "Product capacity": "Produktkapazität",
+  "Annual waste mass if this outlet is discarded": "Jährliche Abfallmasse, wenn dieser Austritt verworfen wird",
+  "Annual capacity · mass of all product outlets": "Jahreskapazität · Masse aller Produktaustritte",
+  "Total utility demand (W)": "Gesamtbedarf an Betriebsmitteln (W)",
+  "NPV · module cost and utilities only (USD)": "Kapitalwert · nur Modulkosten und Betriebsmittel (USD)",
+  "Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.": "Verwendet den Jahreserlös, die ganzen Betriebsjahre und den Abzinsungssatz aus der Wirtschaftlichkeit. Der Erlös bleibt fest. Nur das gesamte Modulkapital und die jährlichen Betriebsmittel werden angesetzt. Andere Kapital- und Betriebskosten sind nicht enthalten."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Nicht ausgeführt",

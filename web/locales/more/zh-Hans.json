@@ -7662,7 +7662,13 @@
   "The flowsheet did not converge.": "流程图未收敛。",
   "No feasible trial found. Other points may still work.": "没有找到可行的试算。其他点仍可能可行。",
   "No point in the fully solved grid satisfies all constraints.": "完全求解的网格中没有满足全部约束的点。",
-  "The fresh solve gave a different result. The candidate was rejected.": "重新求解得到不同的结果。该候选已被拒绝。"
+  "The fresh solve gave a different result. The candidate was rejected.": "重新求解得到不同的结果。该候选已被拒绝。",
+  "Product capacity": "产品产能",
+  "Annual waste mass if this outlet is discarded": "若舍弃该出口，每年的废料质量",
+  "Annual capacity · mass of all product outlets": "年产能 · 所有产品出口的质量",
+  "Total utility demand (W)": "公用工程总需求（W）",
+  "NPV · module cost and utilities only (USD)": "NPV · 仅计模块成本和公用工程（USD）",
+  "Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.": "使用经济性中的年收入、整数运行年数和折现率。收入保持不变。只计入模块总投资和年公用工程费用。不包括其他投资和运行成本。"
  },
  "places": {
   "analysis.electrolyte_fit.kind": "拟合对象",

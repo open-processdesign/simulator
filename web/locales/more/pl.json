@@ -7662,7 +7662,13 @@
   "The flowsheet did not converge.": "Schemat nie osiągnął zbieżności.",
   "No feasible trial found. Other points may still work.": "Nie znaleziono dopuszczalnej próby. Inne punkty nadal mogą się nadawać.",
   "No point in the fully solved grid satisfies all constraints.": "Żaden punkt w pełni obliczonej siatki nie spełnia wszystkich ograniczeń.",
-  "The fresh solve gave a different result. The candidate was rejected.": "Nowe obliczenie dało inny wynik. Kandydat został odrzucony."
+  "The fresh solve gave a different result. The candidate was rejected.": "Nowe obliczenie dało inny wynik. Kandydat został odrzucony.",
+  "Product capacity": "Zdolność produkcyjna",
+  "Annual waste mass if this outlet is discarded": "Roczna masa odpadów, jeśli ten wylot zostanie odrzucony",
+  "Annual capacity · mass of all product outlets": "Roczna zdolność · masa wszystkich wylotów produktu",
+  "Total utility demand (W)": "Całkowite zapotrzebowanie na media pomocnicze (W)",
+  "NPV · module cost and utilities only (USD)": "NPV · tylko koszt modułów i media pomocnicze (USD)",
+  "Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.": "Używa rocznego przychodu, pełnych lat pracy i stopy dyskontowej z części ekonomicznej. Przychód pozostaje stały. Liczone są tylko całkowity kapitał modułów i roczne media. Inne koszty kapitałowe i operacyjne są pominięte."
  },
  "plurals": {
   "Save {{count}} flowsheets": {

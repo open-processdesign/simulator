@@ -7662,7 +7662,13 @@
   "The flowsheet did not converge.": "प्रवाह आरेख अभिसरित नहीं हुआ।",
   "No feasible trial found. Other points may still work.": "कोई संभव परीक्षण नहीं मिला। दूसरे बिंदु अब भी काम कर सकते हैं।",
   "No point in the fully solved grid satisfies all constraints.": "पूरी तरह हल किए गए ग्रिड का कोई बिंदु सभी प्रतिबंध पूरे नहीं करता।",
-  "The fresh solve gave a different result. The candidate was rejected.": "नई गणना का परिणाम अलग था। उम्मीदवार अस्वीकार किया गया।"
+  "The fresh solve gave a different result. The candidate was rejected.": "नई गणना का परिणाम अलग था। उम्मीदवार अस्वीकार किया गया।",
+  "Product capacity": "उत्पाद क्षमता",
+  "Annual waste mass if this outlet is discarded": "यह निकास फेंक दिया जाए तो अपशिष्ट का वार्षिक द्रव्यमान",
+  "Annual capacity · mass of all product outlets": "वार्षिक क्षमता · सभी उत्पाद निकासों का द्रव्यमान",
+  "Total utility demand (W)": "यूटिलिटी की कुल माँग (W)",
+  "NPV · module cost and utilities only (USD)": "NPV · केवल मॉड्यूल लागत और यूटिलिटी (USD)",
+  "Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.": "अर्थशास्त्र से वार्षिक आय, प्रचालन के पूर्ण वर्ष और छूट दर का उपयोग करता है। आय स्थिर रहती है। केवल कुल मॉड्यूल पूँजी और वार्षिक यूटिलिटी गिनी जाती हैं। अन्य पूँजी और प्रचालन लागतें शामिल नहीं हैं।"
  },
  "places": {
   "analysis.validation.coverage.not_run": "नहीं चलाए गए",

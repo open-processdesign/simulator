@@ -7662,7 +7662,13 @@
   "The flowsheet did not converge.": "Lo schema di processo non è arrivato a convergenza.",
   "No feasible trial found. Other points may still work.": "Nessuna prova ammissibile trovata. Altri punti possono ancora funzionare.",
   "No point in the fully solved grid satisfies all constraints.": "Nessun punto della griglia risolta per intero soddisfa tutti i vincoli.",
-  "The fresh solve gave a different result. The candidate was rejected.": "Il nuovo calcolo ha dato un risultato diverso. Il candidato è stato scartato."
+  "The fresh solve gave a different result. The candidate was rejected.": "Il nuovo calcolo ha dato un risultato diverso. Il candidato è stato scartato.",
+  "Product capacity": "Capacità di prodotto",
+  "Annual waste mass if this outlet is discarded": "Massa annua di rifiuti se questa uscita viene scartata",
+  "Annual capacity · mass of all product outlets": "Capacità annua · massa di tutte le uscite di prodotto",
+  "Total utility demand (W)": "Fabbisogno totale di servizi ausiliari (W)",
+  "NPV · module cost and utilities only (USD)": "VAN · solo costo dei moduli e servizi ausiliari (USD)",
+  "Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.": "Usa i ricavi annui, gli anni interi di esercizio e il tasso di sconto della sezione economica. I ricavi restano fissi. Si contano solo il capitale totale dei moduli e i servizi ausiliari annui. Gli altri costi di capitale e di esercizio sono esclusi."
  },
  "plurals": {
   "Save {{count}} flowsheets": {

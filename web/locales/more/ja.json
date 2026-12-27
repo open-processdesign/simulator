@@ -7662,7 +7662,13 @@
   "The flowsheet did not converge.": "フローシートは収束しませんでした。",
   "No feasible trial found. Other points may still work.": "実行可能な試行は見つかりませんでした。ほかの点では可能かもしれません。",
   "No point in the fully solved grid satisfies all constraints.": "すべて計算した格子に、すべての制約を満たす点はありません。",
-  "The fresh solve gave a different result. The candidate was rejected.": "新しい計算で異なる結果になりました。候補は却下されました。"
+  "The fresh solve gave a different result. The candidate was rejected.": "新しい計算で異なる結果になりました。候補は却下されました。",
+  "Product capacity": "製品の生産能力",
+  "Annual waste mass if this outlet is discarded": "この出口を廃棄する場合の年間廃棄物質量",
+  "Annual capacity · mass of all product outlets": "年間生産能力 · すべての製品出口の質量",
+  "Total utility demand (W)": "用役の総需要（W）",
+  "NPV · module cost and utilities only (USD)": "NPV · モジュール費と用役のみ（USD）",
+  "Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.": "経済性の年間収入、整数の運転年数、割引率を使います。収入は一定です。モジュールの総資本と年間用役費だけを計上します。ほかの資本費と運転費は含みません。"
  },
  "places": {
   "analysis.electrolyte_fit.kind": "フィッティング対象",

@@ -7662,7 +7662,13 @@
   "The flowsheet did not converge.": "공정흐름도가 수렴하지 않았습니다.",
   "No feasible trial found. Other points may still work.": "가능한 시도를 찾지 못했습니다. 다른 점은 가능할 수 있습니다.",
   "No point in the fully solved grid satisfies all constraints.": "모두 계산한 격자에 모든 제약을 만족하는 점이 없습니다.",
-  "The fresh solve gave a different result. The candidate was rejected.": "새 계산의 결과가 달랐습니다. 후보를 기각했습니다."
+  "The fresh solve gave a different result. The candidate was rejected.": "새 계산의 결과가 달랐습니다. 후보를 기각했습니다.",
+  "Product capacity": "제품 생산 능력",
+  "Annual waste mass if this outlet is discarded": "이 출구를 버릴 때의 연간 폐기물 질량",
+  "Annual capacity · mass of all product outlets": "연간 생산 능력 · 모든 제품 출구의 질량",
+  "Total utility demand (W)": "총 유틸리티 수요(W)",
+  "NPV · module cost and utilities only (USD)": "NPV · 모듈 비용과 유틸리티만(USD)",
+  "Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.": "경제성의 연간 수익, 정수 운전 연수, 할인율을 사용합니다. 수익은 고정됩니다. 총 모듈 자본과 연간 유틸리티만 계산합니다. 다른 자본비와 운전비는 제외됩니다."
  },
  "places": {
   "flowsheet.type": "형식",

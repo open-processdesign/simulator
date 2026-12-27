@@ -35,3 +35,5 @@ Answer (2026-11-21, Berkay): checked — keep.
 
 **Q10 · Unit specs: side panel or pop-up at the unit (T104).** The canvas is now the home view. Unit specifications stay in the right-side panel, as DESIGN_SYSTEM.md asks (no pop-up windows); a small pop-up next to the unit is the alternative from the roadmap.
 Default: keep the side panel; a pop-up mock-up can follow if you want to compare.
+
+**T1377 · G1 (ChatGPT).** Can you provide a documented comparison at matched recoveries and product purities? Both Patil benzene products miss the target and Emtir lacks recovery specifications (D851, #400). Default: keep G1 closed and continue independent work.

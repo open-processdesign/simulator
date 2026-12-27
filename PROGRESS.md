@@ -2719,3 +2719,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - done: the remaining long-term vision as 104 tasks in two independent tracks (D899), with files, numbers and rules in `docs/WORK_SPLIT.md`. Documents only.
 - results that change: none.
 - next / blockers: Claude Duet goes on with T1400 after T1375 and T1376, ChatGPT with T1500 after T1377. Gate G1 is closed.
+
+## 2026-12-27 · T1500 · ChatGPT
+- Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
+- 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.
+- Next / blockers: T1501 after merge. G1 remains closed under D851 (#400).

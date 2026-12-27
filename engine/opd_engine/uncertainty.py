@@ -146,6 +146,9 @@ def uncertainty(doc: dict[str, Any], request: dict[str, Any], engine: EngineAdap
             continue
         drawn.append(values)
         found.append(outputs)
+        if hasattr(engine, "preview"):
+            engine.preview["accepted"] = len(found)
+            engine.preview["last"] = outputs
     if len(found) < max(5, ask.samples // 2):
         return failed("uncertainty_failed", failed=len(problems), samples=ask.samples, detail=problems[0])
 

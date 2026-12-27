@@ -1,3 +1,4 @@
+import { StudyBudget } from "./StudyBudget";
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -336,6 +337,7 @@ export function Optimiser() {
   const parts = complete ? { optimize: { goal, objective, variables: variables as Required<Bounded>[], constraints: constraints as (Limit & { observe: StudyVariable })[] } } : undefined;
   return (
     <StudyTool owns={["optimize"]} parts={parts} saved={!!old} inputs={<>
+      <StudyBudget doc={doc} mode="optimize" request={parts?.optimize} />
       <NeedRun show={!solved} />
       <Choice label={t("analysis.study.goal")} value={goal} onChange={(v) => setGoal(v as "minimize")}
         options={["minimize", "maximize"].map((v) => ({ value: v, label: t(`analysis.study.${v}`) }))} />

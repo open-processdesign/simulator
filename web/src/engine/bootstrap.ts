@@ -118,6 +118,7 @@ export type Calculation =
   | "reactive_distillation"
   | "agitator"
   | "exchanger_network"
+  | "study_step"
   | "pareto"
   | "distillation_sequences"
   | "screen_sequences"
@@ -575,6 +576,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       evaluate_sequences: runtime.evaluate_sequences_json as (comparison: string, request: string) => string,
       cost_sequences: runtime.cost_sequences_json as (comparison: string, request: string, stop?: (done: number) => boolean) => string,
       sequence_report: runtime.sequence_report_json as (comparison: string) => string,
+      study_step: runtime.study_step_json as (doc: string, request: string) => string,
       pareto: runtime.pareto_json as (doc: string, request: string) => string,
       simultaneous: runtime.simultaneous_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,

@@ -2665,3 +2665,9 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked with invented comparisons only (`engine/tests/sequence_cases.py`, marked `fixture`): costlier, not distinguishable, not converged, out of reach, screened out, halted, stopped, not calculated, four components.
 - results that change: none.
 - next / blockers: T1375 stays open until T1373 and T1374 are on `main`. Then: run the report on a calculated comparison, add names for their quantities, cost items and issue codes to `sequence_report` in `web/locales/tools.json`, and check the criteria of #380 on it.
+
+## 2026-12-27 · T1372 · Claude (Duet)
+- done: `synthesis/screening.py` looks for azeotropes and second liquids, estimates every sequence with its shortcut columns and leaves out what is clearly worse; every candidate has its reason and numbers (D770). `runtime.screen_sequences_json` gives it to the app.
+- results that change: none.
+- not done: azeotropes of three components with an equation of state. The check of the limit against costs instead of duties waits for T1374.
+- next / blockers: T1373 can start from `screen(generate(...))`: solve the candidates whose `screening.status` is `kept`, unless `halted` is set.

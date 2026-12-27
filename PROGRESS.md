@@ -2672,6 +2672,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - not done: azeotropes of three components with an equation of state. The check of the limit against costs instead of duties waits for T1374.
 - next / blockers: T1373 can start from `screen(generate(...))`: solve the candidates whose `screening.status` is `kept`, unless `halted` is set.
 
+## 2026-12-27 · T1375, texts for the screening · Claude (Duet)
+- done: the report has words for the assumptions, issues and quantities of the screening (T1372). Numbers for which a sentence has no place, such as the composition of an azeotrope, follow it by name, so none of the evidence is lost; tables name the column that a number belongs to.
+- checked: reports of screened comparisons of benzene, toluene and p-xylene (one sequence left out), ethanol, water and propylene glycol (halted by the azeotrope) and four alkanes, read in English and Turkish.
+- results that change: none.
+- next / blockers: as in the entry above, T1373 and T1374.
+
 ## 2026-12-27 · T1373 · ChatGPT
 - Added synthesis.evaluate.evaluate for screened ternary sequences. Kept original stream ids, generated ordinary rigorous OPD columns and checked every product, both column balances and the overall balance (D852).
 - Checked editable replay, matched purities with different recoveries, impossible fixed cuts, failed solves, open balances and screening exclusions.

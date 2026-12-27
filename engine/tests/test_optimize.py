@@ -141,3 +141,58 @@ BOUNDS = [{"variable": HEATER_T, "lower": 310, "upper": 340}]
 ])
 def test_invalid_studies(parts, text):
     assert text in detail(study(heater_doc({"temperature": q(320, "K")}), **parts))
+
+
+def column_search(purity=0.99, recovery=0.952, feed_bounds=(9, 11)):
+    from test_unit_models import stage_column
+
+    doc = stage_column(number_of_stages=q(20, "1"), feed_stage=q(10, "1"),
+                       reflux_ratio=q(2, "1"), top_rate=q(48, "mol/s"))
+    return study(doc, optimize={
+        "goal": "minimize", "objective": ref("unit", "U", "reboiler_duty"),
+        "variables": [{"variable": ref("unit", "U", name), "lower": lo, "upper": hi, "integer": True}
+                      for name, (lo, hi) in [("number_of_stages", (19, 21)), ("feed_stage", feed_bounds)]],
+        "constraints": [{"observe": ref("stream", "OUT0", "mole_fraction.benzene"), "lower": purity},
+                        {"observe": ref("stream", "OUT0", "recovery.benzene"), "lower": recovery}],
+    })
+
+
+def test_integer_column_with_purity_and_recovery():
+    result = column_search()
+    optimum = ok(result)["optimum"]
+    assert optimum["evaluations"] == 9
+    assert optimum["failed"] == 0
+    assert all(type(v["value"]["value"]) is int for v in optimum["variables"])
+    top = result.document["results"]["streams"]["OUT0"]
+    purity = top["mole_fractions"]["benzene"]
+    assert purity >= 0.99
+    assert purity * top["molar_flow"]["value"] / 50 >= 0.952
+
+
+@pytest.mark.parametrize("kwargs,reason,field", [
+    ({"recovery": 0.97}, "infeasible", "recovery.benzene"),
+    ({"purity": 1.0, "recovery": 0}, "infeasible", "mole_fraction.benzene"),
+    ({"feed_bounds": (22, 23)}, "no_solved_trial", "did not converge"),
+])
+def test_column_search_failures(kwargs, reason, field):
+    result = column_search(**kwargs)
+    assert field in detail(result)
+    assert next(i for i in result.issues if i.code == "invalid_study").params["reason"] == reason
+
+
+def test_mixed_search_uses_integer_trials_and_continuous_inputs():
+    result = study(heater_doc({"temperature": q(310, "K"), "pressure": q(110000, "Pa")}), optimize={
+        "goal": "maximize", "objective": T_OUT,
+        "variables": [{"variable": HEATER_T, "lower": 300, "upper": 340, "integer": True},
+                      {"variable": HEATER_P, "lower": 100000, "upper": 200000}],
+        "constraints": [{"observe": T_OUT, "upper": 326.5}]})
+    optimum = ok(result)["optimum"]
+    assert optimum["objective"]["value"] == 326
+    assert type(optimum["variables"][0]["value"]["value"]) is int
+
+
+def test_unknown_component_is_not_zero_purity():
+    result = study(heater_doc({"temperature": q(310, "K")}), optimize={
+        "goal": "maximize", "objective": ref("stream", "S2", "mole_fraction.unknown"),
+        "variables": [{"variable": HEATER_T, "lower": 300, "upper": 340}]})
+    assert "unknown component" in detail(result)

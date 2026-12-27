@@ -1507,3 +1507,9 @@ The settings window opened on what is special to the equipment (T169), so a new 
 What is missing is what the engine says. In the seconds before it is ready, the form answers with its own required groups. The tab is chosen once, when the window opens, so entering the last value does not turn the page. An input that stands on *Special settings* only (vessel sizing that was switched on, the bed of a packed bed reactor) keeps the window there, with the cursor in it. An outlet that is not connected is not an input and changes nothing.
 
 The cursor opens the keyboard on phones and tablets, so on a small or touch screen the field is only scrolled into view.
+
+## D850 — Product limits and integer inputs in Study (T1370)
+
+A stream observer uses `mole_fraction.<component id>` or `recovery.<component id>` in its field. Both use fractions. Recovery divides component molar flow by its total in all external feed streams of the same trial. This excludes internal recycles. A zero denominator has no recovery.
+
+Set `integer: true` on a bounded variable with integral endpoints. StudyRunner evaluates whole settings and caches duplicates. With only discrete variables and at most 256 combinations it checks the full grid. Larger or mixed searches sample the existing bounded optimiser and cannot certify infeasibility. The cap bounds the cost of enumeration at roughly the existing two COBYLA passes. Only an entirely solved grid can return `infeasible` within those bounds. Other failures distinguish `no_solved_trial` from `no_feasible_trial` in the issue reason.

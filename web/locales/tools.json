@@ -4557,5 +4557,13 @@
     "missing": ["No cost correlation result", "Maliyet bağıntısından sonuç alınamadı"],
     "extrapolated": ["Cost correlation outside its range", "Maliyet bağıntısının aralığı aşıldı"],
     "open": ["Open editable copy", "Düzenlenebilir kopyayı aç"]
+  },
+  "studyDesigns": {
+    "compare": ["Compare up to three feasible designs after fresh solves", "Yeni çözümlerden sonra en fazla üç uygun tasarımı karşılaştır"],
+    "title": ["Designs", "Tasarımlar"],
+    "help": ["Ordered by objective. Scroll across to compare. Saved copies keep the selected settings and formulas. Optimisation and sensitivity scans are removed.", "Amaç değerine göre sıralıdır. Karşılaştırmak için yana kaydırın. Kayıtlı kopyalarda seçilen ayarlar ve formüller korunur. Optimizasyon ve duyarlılık taramaları kaldırılır."],
+    "project": ["Project", "Proje"],
+    "open": ["Open", "Aç"],
+    "save": ["Save", "Kaydet"]
   }
 }

@@ -2988,3 +2988,8 @@ A fold at every calculation step shows the range of use with its source, what el
 - Matched valve/expander, single/intercooled compressor and exchanger alternatives under Optimisation (#421). Results open as editable copies. D954 describes matching and limits.
 - Eight engine tests passed, including rejected mismatches and reopening both variants. Eleven interface tests and TypeScript passed. Checked the plate form in English and Turkish.
 - Next / blockers: T1506 is independent of this comparison. G1 stays closed.
+
+## 2026-12-27 · T1507 · ChatGPT
+- Compare up to three verified designs with objective, inputs and constraint values. Open or download a separate editable OPD file for each (#423).
+- Round-tripped heater projects through JSON and engine validation. Solving again reproduced objectives and constraints. Tested ranking in both directions and fewer feasible points. Inspected English and Turkish result tables at phone width.
+- Next / blockers: T1508 requires prospective comparison limits. G1 stays closed.

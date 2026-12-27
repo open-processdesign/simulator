@@ -1905,3 +1905,7 @@ The Study NPV is a before-tax comparison with fixed annual revenue. Use USD, who
 Solve two independent editable documents without an active Study. For pressure equipment, use the original outlet pressure and a separate trim heater or cooler to match temperature. Report shaft power, intercooling and trim duties separately. For exchangers use the original duty and pressure drops. Flow arrangements compare required UA, not installed area. Plate geometry must supply sufficient area with the entered plate count and angle and model defaults elsewhere.
 
 Compare inlet, outlet and process boundary temperature, pressure, molar flow, vapour fraction and mole fractions and exchanger duty. Relative 1e-7 and absolute 1e-9 in engine units are numerical identity checks for two solves with the same model, not validation tolerances. Reject a mismatch. A missing equipment correlation cannot contribute a zero capital cost.
+
+## D956 — Freeze and compare Study projects (T1507)
+
+An opt-in preview keeps up to three distinct feasible input tuples ordered by the selected objective. Exact tuples avoid arbitrary similarity thresholds. Adjacent trials may represent the same local minimum. Reuse the best point's final verification and spend additional budget on fresh solves of the other candidates. Drop any candidate failing exact observation replay. Project copies preserve formulas, Set and Adjust and omit optimisation, sensitivity and saved results. This holds the selected inputs fixed when the project is opened again.

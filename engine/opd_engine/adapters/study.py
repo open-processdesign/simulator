@@ -538,6 +538,19 @@ class StudyRunner:
             raise StudyError(message + missed, reason="infeasible" if exhaustive and not failures else "no_feasible_trial",
                              conflicts=conflicts)
         best = min(feasible, key=lambda p: seen[p][0])
+        if getattr(self, "compare_designs", False):
+            self.candidates = []
+            settings = set()
+            for point in sorted(feasible, key=lambda p: seen[p][0]):
+                candidate = copy.deepcopy(self.base)
+                place(candidate, point)
+                key = tuple(self._input(candidate, v.variable)["value"] for v in spec.variables)
+                if key in settings:
+                    continue
+                settings.add(key)
+                self.candidates.append((candidate, sign * seen[point][0], observations[point]))
+                if len(settings) == 3:
+                    break
         self.base = copy.deepcopy(self.base)  # it shares its parts with the caller's document
         self._selected_constraints = observations[best]
         place(self.base, best)

@@ -17,6 +17,7 @@
  *
  * `further` solves the same flowsheet in every further language, opens all views and sections, and looks at the direction and the font
  * of the page (T1451). `steps` opens the calculation of results with its range of use and published cases (T1409–T1411).
+ * `advice` presses Calculate for every advice on every example, holds the table on the screen against the engine's answer, and opens and runs each changed copy;
  * `--shots folder` keeps a picture of the page for each of them.
  *
  * Reported as a problem: no convergence, an error message, anything the console calls an error, a failed request, and
@@ -34,7 +35,7 @@ import { textsOf } from "../src/i18n/plugin.ts";
 import { serve } from "./serve.mjs";
 
 const LIVE = "https://open-processdesign.github.io/simulator/";
-const PARTS = ["examples", "reboiler", "tools", "offline", "phone", "languages", "beginner", "sequences", "steps", "further"];
+const PARTS = ["examples", "reboiler", "tools", "offline", "phone", "languages", "beginner", "sequences", "steps", "further", "advice"];
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: { before: { type: "string" }, only: { type: "string", default: PARTS.join() }, match: { type: "string", default: "" }, share: { type: "string", default: "1/1" }, save: { type: "string" }, shots: { type: "string" }, tolerance: { type: "string", default: "1e-9" } },
@@ -453,6 +454,90 @@ const TRY = {
     return out;
   },
 
+  async advice(browser, site) {
+    const out = {};
+    const figures = ["heating", "cooling", "power", "running_cost", "co2", "capital", "annual_cost"];
+    const work = (language) => async ({ page, at, add }, { id, title }) => {
+      const key = language === "en" ? id : `${id} ${language}`;
+      at.name = `advice, ${key}`;
+      const list = (name) => page.getByRole("list", { name: say(`advice.${name}`, language), exact: true }).getByRole("article");
+      const tries = [];
+      out[key] = { tries };
+      try {
+        await open(page, title, language);
+        const solved = await solve(page, language);
+        if (!solved.converged) return add("not solved");
+        const [found] = (await answersTo(page, () => page.evaluate(() => { location.hash = "#/results/advice"; }), 300_000, "advise")).filter((a) => a.name === "advise");
+        if (found.error || !found.result.ok) return add(`no advice: ${found.error ?? messages(found.result.issues).join(", ")}`);
+        await quiet(page);
+        const wanted = found.result.advice;
+        if (wanted.length && await list("open").count() !== wanted.length) add(`${await list("open").count()} pieces of advice on the screen, ${wanted.length} from the engine`);
+        for (let k = 0; k < wanted.length; k++) {
+          // The first of those that wait; the engine gives them in the same order.
+          const name = await list("open").first().getAttribute("aria-label");
+          const started = Date.now();
+          const answer = (await answersTo(page, () => list("open").first().getByRole("button", { name: say("advice.calculate", language), exact: true }).click(), 900_000, "try_advice")).find((a) => a.name === "try_advice");
+          const row = { id: wanted[k].id, name, seconds: (Date.now() - started) / 1000 };
+          tries.push(row);
+          if (answer.error) { add(`${row.id}: ${answer.error}`); break; }
+          const { outcome, payback, ok, document } = answer.result;
+          Object.assign(row, { outcome, payback, figures: answer.result.figures, copy: document?.results?.streams });
+          const card = list("calculated").filter({ has: page.getByRole("heading", { name, exact: true }) }).first();
+          const text = await card.innerText();
+          row.screen = text;
+          if (!ok || !text.includes(say(`advice.outcomes.${outcome}`, language))) add(`${row.id}: the engine says ${outcome}, the screen ${text.slice(0, 300)}`);
+          for (const f of figures) {
+            const value = answer.result.figures[f];
+            const cells = await card.locator("tr").filter({ has: page.getByRole("rowheader", { name: new RegExp(`^${say(`advice.figures.${f}`, language)} \\[`) }) }).locator("td").allInnerTexts();
+            if (!value || !(value.before || value.after)) { if (cells.length) add(`${row.id}: a row for ${f} that has no value`); continue; }
+            const scale = f === "co2" ? 1e-3 : 1;
+            const read = (cell) => (cell === "–" ? null : Number(language === "tr" ? cell.replaceAll(".", "").replace(",", ".") : cell.replaceAll(",", "")));
+            [value.before, value.after, value.difference].forEach((v, n) => {
+              const shown = read(cells[n] ?? "missing");
+              if (v === null ? shown !== null : !(Math.abs(shown - v * scale) <= 0.5001)) add(`${row.id}: ${f} is ${v === null ? "open" : v * scale}, on the screen ${cells[n]}`);
+            });
+          }
+          console.error(`  ${key}, ${row.id}: ${outcome}, ${row.seconds.toFixed(0)} s`);
+        }
+        await wrongText(page, add, "advice");
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        if (wide > 0) add(`the page is ${wide} px wider than the window`);
+        await shot(page, `advice-${key.replace(" ", "-")}`);
+        for (const row of tries.filter((r) => r.copy && language === "en")) {
+          await list("calculated").filter({ has: page.getByRole("heading", { name: row.name, exact: true }) }).first().getByRole("button", { name: say("advice.open_copy"), exact: true }).click();
+          await page.waitForTimeout(500);
+          const again = (await answersTo(page, () => page.getByRole("button", { name: say("actions.run"), exact: true }).click(), 600_000, "simulate")).find((a) => a.name === "simulate");
+          const streams = again.result?.document?.results?.streams ?? {};
+          row.reopened = !again.error && again.result.converged ? Math.max(...Object.entries(row.copy).flatMap(([s, state]) => ["temperature", "pressure", "molar_flow"].map((q) => {
+            const a = state[q]?.value ?? 0, b = streams[s]?.[q]?.value ?? 0;
+            return a === b ? 0 : Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b), 1e-3);
+          }))) : null;
+          if (row.reopened === null) add(`${row.id}: the opened copy did not solve`);
+          else if (row.reopened > 1e-3) add(`${row.id}: the opened copy differs by ${row.reopened.toExponential(1)}`);
+          await page.locator("[role=tab][aria-controls=process-editor]").filter({ hasText: title }).first().click();
+          await page.evaluate(() => { location.hash = "#/results/advice"; });
+          await list("calculated").first().waitFor();
+        }
+      } catch (error) {
+        add(String(error.message ?? error));
+        await shot(page, `advice-${key.replace(" ", "-")}-problem`);
+      }
+    };
+    await together(browser, site, EXAMPLES.filter((e) => e.id.includes(options.match)), work("en"));
+    if (!options.match) {
+      const guest = await visitor(browser, site, { viewport: { width: 390, height: 844 }, locale: "tr-TR" });
+      try {
+        await guest.page.evaluate(() => { localStorage.setItem("opd.language", "tr"); });
+        await guest.page.reload();
+        await engineReady(guest.page);
+        await work("tr")(guest, example("cumene-unit-800-validation"));
+      } finally {
+        await guest.close();
+      }
+    }
+    return out;
+  },
+
   async steps(browser, site) {
     const out = {};
     for (const [language, size] of [["en", undefined], ["tr", { width: 390, height: 844 }]]) {
@@ -702,6 +787,11 @@ if (now.tools) {
 }
 for (const part of ["offline", "phone", "languages", "further", "steps"]) if (now[part]) console.log(`\n${part}: ${Object.entries(now[part]).map(([key, r]) => `${key} ${r.converged ? "solved" : "NOT SOLVED"}`).join(", ") || "stopped"}`);
 for (const [where, r] of Object.entries(now.sequences ?? {})) console.log(`\n## Distillation sequences, ${where}\n\n${r.seconds?.toFixed(0) ?? "–"} s to costs and verdicts; purities differ by ${r.opened?.toExponential(1) ?? "–"} opened (${r.units ?? 0} units) and ${r.reopened?.toExponential(1) ?? "–"} from the saved file\n\n${[...(r.verdicts ?? []), ...(r.cards ?? [])].map((t) => `- ${t}`).join("\n")}`);
+if (now.advice) {
+  console.log("\n## Advice\n\n| Example | Advice | Answer | Yearly cost, USD | Running cost, USD | Payback, years | Seconds | Copy run again, largest difference |\n|---|---|---|---:|---:|---:|---:|---:|");
+  const money = (f) => (f?.difference === null || !f ? "–" : f.difference.toFixed(2));
+  for (const [id, r] of Object.entries(now.advice).sort()) for (const a of r.tries) console.log(`| ${id} | ${a.id} | ${a.outcome} | ${money(a.figures?.annual_cost)} | ${money(a.figures?.running_cost)} | ${a.payback?.toFixed(4) ?? "–"} | ${a.seconds.toFixed(0)} | ${a.reopened?.toExponential(1) ?? "–"} |`);
+}
 if (now.beginner) console.log(`\nbeginner: ${now.beginner.state}; ${now.beginner.message}; ${now.beginner.units} units by click`);
 if (details.length) console.log(`\n## Against before, beyond ${tolerance}\n\n${details.join("\n")}`);
 console.log(`\n## Problems\n\n${[...new Set(problems.map((p) => `- ${p.site}, ${p.at}: ${p.text}`))].join("\n") || "none"}`);

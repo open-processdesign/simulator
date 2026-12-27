@@ -2896,3 +2896,10 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none. The answer of a run has the field `traces` for these steps; it is not saved with the flowsheet.
 - not done: steps for entropy and viscosity; streams of salt solutions.
 - next / blockers: T1410.
+
+## 2026-12-27 · T1410 · Claude (Duet)
+- done: an information button beside the results in the stream table, unit results (Results, side panel and settings window), utilities, equipment costs, cash flow and project economics opens the step that gave the number (D919).
+- checked: tests by keyboard, for a chosen stream and for each case without a step; an end-to-end test with the real engine, by keyboard and at 390 px.
+- results that change: none.
+- not done: no button beside the figures of the other analysis tools, which have no steps.
+- next / blockers: T1411 needs T1401.

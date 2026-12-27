@@ -6,7 +6,8 @@ import { useRun, type Trace, type TraceStep } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { useExplanation, type Finding } from "./useExplanation";
 import { TRACE_STEPS } from "./traceCatalog";
-import { traceLabel, traceName, traceTable, traceValue } from "./traceValue";
+import { traceName } from "./traceName";
+import { traceLabel, traceTable, traceValue } from "./traceValue";
 
 const NO_ISSUES: EngineIssue[] = [];
 const picker = "h-7 max-w-full rounded-sm border border-border-strong bg-surface px-1.5 text-sm text-text";
@@ -102,7 +103,7 @@ export function TraceView({ id, trace, findings, tab }: { id: string; trace: Tra
   );
 }
 
-function TraceStepView({ step, n, findings }: { step: TraceStep; n: number; findings: Finding[] }) {
+export function TraceStepView({ step, n, findings }: { step: TraceStep; n: number; findings: Finding[] }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage;
   const units = useUnits();

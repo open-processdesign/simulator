@@ -1793,3 +1793,11 @@ Not covered: the search for the temperature of a flash, the integration of a rea
 **Not saved.** A plant with 200 streams would add about 400 kB to its file. The steps of the streams therefore come back beside the results and are gone when a file is opened again; the next run brings them back. Streams of salt solutions (Pitzer) have no enthalpy or density in the stream table and no steps either.
 
 The K-values of the user and of Grayson and Streed were described as those of an equation of state in the steps of a flash drum. They now have steps of their own.
+
+## D919 — From a result to its calculation (Claude, Duet; T1410)
+
+An information button opens a window with the one step that gave the number; all steps of the same unit, stream or cost are behind a fold. The stream table has one button for each row, not for each cell, and the stream is chosen in the window: a button in every cell of a plant with 100 streams would hide the numbers and add thousands of stops for the keyboard. Utilities and equipment work the same way, one button for each row.
+
+**How the step is found.** By the name of the result *and its value*: a step is shown only if it holds that number (to nine digits, as the engine sends it). A step that ends with the number comes before one that only uses it. So an earlier trial with another number is never shown as the origin of a result. Properties of a stream come from the steps of the stream; its temperature, pressure, flow and composition come from the unit it leaves.
+
+**Without a step** the window says which of three it is: the number was entered; it has no step of its own (internal rates of return, viscosity, entropy, results of rigorous columns that belong to all stages at once), with the steps of its unit below; or the file was opened and not run, since the steps of streams are not saved (D918).

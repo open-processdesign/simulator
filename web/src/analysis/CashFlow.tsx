@@ -5,7 +5,7 @@ import type { AnalysisResult } from "@/engine/bootstrap";
 import { calculateEconomics } from "@/results/economics";
 import { CalculationSteps } from "@/results/TraceView";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { Grid, useShow } from "./CostTools";
+import { Grid, keyFigure, useShow } from "./CostTools";
 import { XYChart } from "./charts";
 import { Card, Choice, KeyFigures, ToolLayout, useCalculation } from "./shared";
 
@@ -153,11 +153,13 @@ function Years({ result }: { result: AnalysisResult }) {
   return (
     <>
       <KeyFigures items={[
-        { label: t("economics.npv"), value: last.cumulative_discounted_cash_flow },
-        { label: t("analysis.cash_flow.total"), value: last.cumulative_cash_flow },
-        { label: t("analysis.cash_flow.exposure"), value: exposure },
-      ].map(({ label, value }) => ({ label: `${label} [${million}]`, value: value / MILLION, kind: "number", digits: 2 }) as { label: string; value: number | null; kind: string; digits: number }).concat(measures.map(([key, m]) => ({
-        label: t(`analysis.cash_flow.${key}`), value: m.value === null ? null : m.value * (m.unit === "1" ? 100 : 1), kind: "number", digits: 1 })))} />
+        ...([["npv", t("economics.npv"), last.cumulative_discounted_cash_flow], ["net_cash_flow", t("analysis.cash_flow.total"), last.cumulative_cash_flow],
+          ["exposure", t("analysis.cash_flow.exposure"), exposure]] as const).map(([key, label, value]) => (
+          { ...keyFigure(key, label, value, t("trace.names.npv"), result.traces?.npv), label: `${label} [${million}]`, value: value / MILLION, kind: "number", digits: 2 })),
+        ...measures.map(([key, { value, unit }]) => {
+          const label = t(`analysis.cash_flow.${key}`), kind = { label, kind: "number", digits: 1 };
+          return value === null ? { ...kind, value } : { ...keyFigure(key, label, value, label, result.traces?.[key]), ...kind, value: value * (unit === "1" ? 100 : 1) };
+        })]} />
       {missing.length > 0 && <p className="text-sm text-muted">{missing.map(([key, m]) => `${t(`analysis.cash_flow.${key}`)}: ${t(`analysis.cash_flow.status.${m.status}`)}`).join(" ")}</p>}
       <Card title={title}>
         <XYChart title={title} xLabel={t("analysis.cash_flow.year")} yLabel={million}
@@ -200,18 +202,23 @@ function AfterTax({ result }: { result: AnalysisResult }) {
   const show = useShow();
   const { years, project, equity } = result.after_tax!;
   const million = t("analysis.cash_flow.millions", { currency: result.currency });
-  const percent = (m: { value: number | null }) => (m.value === null ? null : m.value * 100);
+  const amount = (text: string, name: string, view: "project" | "equity", value: number) => {
+    const label = t(`analysis.cash_flow.${text}`);
+    return { ...keyFigure(name, label, value, t(`trace.names.${view}_npv`), result.traces?.[`${view}_npv`]), label: `${label} [${million}]`, value: value / MILLION, kind: "number", digits: 2 };
+  };
+  const rate = (text: string, value: number | null) => {
+    const label = t(`analysis.cash_flow.${text}`), shown = { label, value: value === null ? null : value * 100, kind: "number", digits: 1 };
+    return value === null ? shown : { ...keyFigure("irr", label, value, label), ...shown };
+  };
   const loan = years.some((y) => y.drawdown || y.interest || y.principal);
   const cell = (v: number) => (v ? show("number", v / MILLION, 3) : "–");
   return (
     <Card title={t("analysis.cash_flow.after_tax_title")}>
       <KeyFigures items={[
-        { label: `${t("analysis.cash_flow.project_npv")} [${million}]`, value: project.npv.value / MILLION, kind: "number", digits: 2 },
-        { label: t("analysis.cash_flow.project_irr"), value: percent(project.irr), kind: "number", digits: 1 },
-        { label: `${t("analysis.cash_flow.total_tax")} [${million}]`, value: project.total_tax.value / MILLION, kind: "number", digits: 2 },
-        ...(loan ? [
-          { label: `${t("analysis.cash_flow.equity_npv")} [${million}]`, value: equity.npv.value / MILLION, kind: "number", digits: 2 },
-          { label: t("analysis.cash_flow.equity_irr"), value: percent(equity.irr), kind: "number", digits: 1 }] : []),
+        amount("project_npv", "npv", "project", project.npv.value),
+        rate("project_irr", project.irr.value),
+        amount("total_tax", "total_tax", "project", project.total_tax.value),
+        ...(loan ? [amount("equity_npv", "npv", "equity", equity.npv.value), rate("equity_irr", equity.irr.value)] : []),
       ]} />
       {[project.irr, ...(loan ? [equity.irr] : [])].some((m) => m.value === null) && (
         <p className="text-sm text-muted">{t("analysis.cash_flow.irr")}: {t(`analysis.cash_flow.status.${(project.irr.value === null ? project.irr : equity.irr).status}`)}</p>)}

@@ -4,11 +4,13 @@ import { QuantityField } from "@/components/QuantityField";
 import { Button } from "@/components/ui/button";
 import type { AnalysisResult, EquipmentCost } from "@/engine/bootstrap";
 import { formatNumber } from "@/lib/format";
+import type { Asked } from "@/results/findStep";
+import { StepButton } from "@/results/StepButton";
 import { CalculationSteps } from "@/results/TraceView";
 import { rowLabel } from "@/results/traceValue";
 import type { EconomicsInputs } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { useRun } from "@/state/RunProvider";
+import { useRun, type Trace } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { Card, KeyFigures, ToolLayout, useCalculation } from "./shared";
 
@@ -61,6 +63,13 @@ export function useShow() {
     value === undefined ? "–" : formatNumber(units.toDisplay(kind, value), i18n.resolvedLanguage, digits ?? units.digits(kind));
 }
 
+/** One figure of a tool and the steps that give it (T1410). */
+const figure = (name: string, label: string, value: number, place: string, trace?: Trace): Asked => ({ id: name, name, label, value, sources: [{ label: place, trace }] });
+
+/** The same as an entry of the main figures, with the button to its calculation. */
+export const keyFigure = (name: string, label: string, value: number, place: string, trace?: Trace) =>
+  ({ label, value, step: <StepButton label={label} results={() => [figure(name, label, value, place, trace)]} /> });
+
 /** Utilities for every duty and power, with their yearly cost and CO₂ (T153B). */
 export function Utilities() {
   const { t } = useTranslation();
@@ -89,6 +98,7 @@ export function Utilities() {
     void calculate(next);
   };
   const name = (id: string) => t(`analysis.utilities.names.${id}`);
+  const loadName = (id: string) => { const [unit, result] = id.split("/"); return `${unit} · ${t(`flowsheet.specs.${result}`)}`; };
   return (
     <ToolLayout outcome={outcome} ready={ready} blocked={blocked} onRun={() => void calculate()}
       inputs={<>
@@ -107,34 +117,35 @@ export function Utilities() {
         </details>
         <p className="text-xs text-subtle">{t("analysis.utilities.help")}</p>
       </>}>
-      {(result) => (
-        <>
-          <KeyFigures items={[
-            { label: t("analysis.utilities.annual_cost"), kind: "money", value: result.totals!.annual_cost.value },
-            { label: t("analysis.utilities.annual_co2"), kind: "emission", value: result.totals!.annual_co2.value }]} />
-          <Card title={t("analysis.utilities.loads")}>
-            <Grid headers={[t("analysis.utilities.load"), t("analysis.utilities.utility"), `${t("flowsheet.specs.duty")} [${units.unit("power")}]`,
-              `${t("analysis.utilities.range")} [${units.unit("temperature")}]`, `${t("analysis.utilities.flow")} [${units.unit("mass_flow")}]`,
-              `${t("analysis.utilities.cost")} [${units.unit("money")}]`, `CO₂ [${units.unit("emission")}]`]}
-              rows={result.loads!.map((load) => ({ key: load.id, cells: [
-                `${load.unit} · ${t(`flowsheet.specs.${load.result}`)}`,
-                load.kind === "heating" || load.kind === "cooling" ? (
-                  <select aria-label={`${t("analysis.utilities.utility")} ${load.id}`} className={select} value={assignments[load.id] ?? ""} onChange={(e) => assign(load.id, e.target.value)}>
-                    <option value="">{t("analysis.utilities.automatic", { name: assignments[load.id] || !load.utility ? "" : `: ${name(load.utility)}` })}</option>
-                    {Object.entries(result.catalogue!).filter(([, u]) => u.kind === load.kind).map(([id]) => <option key={id} value={id}>{name(id)}</option>)}
-                  </select>
-                ) : load.utility ? name(load.utility) : t(`analysis.utilities.${load.kind}`),
-                show("power", load.duty.value),
-                load.low_temperature ? [load.low_temperature, load.high_temperature!].map((T) => show("temperature", T.value, 0)).filter((v, k, all) => !k || v !== all[0]).join(" … ") : "–",
-                show("mass_flow", load.mass_flow?.value), show("money", load.annual_cost?.value), show("emission", load.annual_co2?.value)] }))} />
-            <UseInEconomics label={t("analysis.utilities.use")} input={{ annual_opex: Math.round(result.totals!.annual_cost.value) }} />
-          </Card>
-          <CalculationSteps traces={result.traces} label={(id) => {
-            const [unit, name] = id.split("/");
-            return id === "total" ? t("trace.total") : `${unit} · ${t(`flowsheet.specs.${name}`)}`;
-          }} />
-        </>
-      )}
+      {(result) => {
+        const asked = (load: NonNullable<AnalysisResult["loads"]>[number]) => ([["annual_cost", t("analysis.utilities.cost")], ["annual_co2", "CO₂"], ["mass_flow", t("analysis.utilities.flow")]] as const)
+          .flatMap(([key, label]) => (load[key] ? [figure(key, label, load[key].value, loadName(load.id), result.traces?.[load.id])] : []));
+        return (
+          <>
+            <KeyFigures items={[
+              { key: "annual_cost", kind: "money" }, { key: "annual_co2", kind: "emission" }].map(({ key, kind }) =>
+                ({ kind, ...keyFigure(key, t(`analysis.utilities.${key}`), result.totals![key].value, t("trace.total"), result.traces?.total) }))} />
+            <Card title={t("analysis.utilities.loads")}>
+              <Grid headers={[t("analysis.utilities.load"), t("analysis.utilities.utility"), `${t("flowsheet.specs.duty")} [${units.unit("power")}]`,
+                `${t("analysis.utilities.range")} [${units.unit("temperature")}]`, `${t("analysis.utilities.flow")} [${units.unit("mass_flow")}]`,
+                `${t("analysis.utilities.cost")} [${units.unit("money")}]`, `CO₂ [${units.unit("emission")}]`]}
+                rows={result.loads!.map((load) => ({ key: load.id, cells: [
+                  <span className="flex items-center gap-1">{loadName(load.id)}{load.utility && <StepButton label={loadName(load.id)} results={() => asked(load)} />}</span>,
+                  load.kind === "heating" || load.kind === "cooling" ? (
+                    <select aria-label={`${t("analysis.utilities.utility")} ${load.id}`} className={select} value={assignments[load.id] ?? ""} onChange={(e) => assign(load.id, e.target.value)}>
+                      <option value="">{t("analysis.utilities.automatic", { name: assignments[load.id] || !load.utility ? "" : `: ${name(load.utility)}` })}</option>
+                      {Object.entries(result.catalogue!).filter(([, u]) => u.kind === load.kind).map(([id]) => <option key={id} value={id}>{name(id)}</option>)}
+                    </select>
+                  ) : load.utility ? name(load.utility) : t(`analysis.utilities.${load.kind}`),
+                  show("power", load.duty.value),
+                  load.low_temperature ? [load.low_temperature, load.high_temperature!].map((T) => show("temperature", T.value, 0)).filter((v, k, all) => !k || v !== all[0]).join(" … ") : "–",
+                  show("mass_flow", load.mass_flow?.value), show("money", load.annual_cost?.value), show("emission", load.annual_co2?.value)] }))} />
+              <UseInEconomics label={t("analysis.utilities.use")} input={{ annual_opex: Math.round(result.totals!.annual_cost.value) }} />
+            </Card>
+            <CalculationSteps traces={result.traces} label={(id) => (id === "total" ? t("trace.total") : loadName(id))} />
+          </>
+        );
+      }}
     </ToolLayout>
   );
 }
@@ -153,6 +164,7 @@ export function EquipmentCosts() {
   const field = (key: string, kind: string) => (
     <QuantityField label={t(`analysis.costs.${key}`)} name={kind} value={settings[key]} onCommit={(v) => v && setSettings({ ...settings, [key]: v })} />
   );
+  const itemName = (row: EquipmentCost) => rowLabel(t, "equipment", `${row.unit}/${row.equipment}`);
   const size = (row: EquipmentCost) => `${show("number", row.size.value)} ${row.size.unit.replace(/(\D)2$/, "$1²").replace(/(\D)3$/, "$1³")}`;
   return (
     <ToolLayout outcome={outcome} ready={ready} blocked={blocked} onRun={() => void calculate()}
@@ -165,14 +177,17 @@ export function EquipmentCosts() {
       </>}>
       {(result) => {
         const totals = result.totals!, purchase = totals.purchase_cost.value;
+        const asked = (row: EquipmentCost) => ([["purchase_cost", "purchase"], ["bare_module_cost", "installed"]] as const).map(([key, text]) =>
+          figure(key, t(`analysis.costs.${text}`), row[key].value, itemName(row), result.traces?.[`${row.unit}/${row.equipment}`]));
         return (
           <>
-            <KeyFigures items={["purchase_cost", "bare_module_cost", "total_module_cost", "grassroots_cost"].map((key) => (
-              { label: t(`analysis.costs.${key}`), kind: "money", value: totals[key].value }))} />
+            <KeyFigures items={["purchase_cost", "bare_module_cost", "total_module_cost", "grassroots_cost"].map((key) =>
+              ({ kind: "money", ...keyFigure(key, t(`analysis.costs.${key}`), totals[key].value, t("trace.total"), result.traces?.total) }))} />
             <Card title={t("analysis.costs.table")}>
               <Grid headers={[t("flowsheet.unit"), t("analysis.costs.item"), t("analysis.costs.count"), t("analysis.costs.size"), t("analysis.costs.material"),
                 `${t("analysis.costs.purchase")} [USD]`, `${t("analysis.costs.installed")} [USD]`]}
-                rows={result.equipment!.map((row, k) => ({ key: String(k), cells: [row.unit, t(`analysis.costs.names.${row.equipment}`), row.items, size(row),
+                rows={result.equipment!.map((row, k) => ({ key: String(k), cells: [row.unit,
+                  <span className="flex items-center gap-1">{t(`analysis.costs.names.${row.equipment}`)}<StepButton label={itemName(row)} results={() => asked(row)} /></span>, row.items, size(row),
                   result.equipment!.findIndex((r) => r.unit === row.unit) === k ? (
                     <select aria-label={`${t("analysis.costs.material")} ${row.unit}`} className={select} value={materials[row.unit] ?? "CS"}
                       onChange={(e) => { const next = { ...materials, [row.unit]: e.target.value }; setMaterials(next); void calculate(next); }}>

@@ -786,7 +786,13 @@
       "liquid": ["Liquid", "Sıvı"],
       "second_liquid": ["Second liquid", "İkinci sıvı"]
     },
-    "choose_stream": ["Properties of a stream", "Bir akımın özellikleri"]
+    "choose_stream": ["Properties of a stream", "Bir akımın özellikleri"],
+    "ask": ["How it was calculated: {{label}}", "Nasıl hesaplandı: {{label}}"],
+    "place": ["Step {{n}} of {{count}} · {{id}}", "Adım {{n}} / {{count}} · {{id}}"],
+    "entered": ["This number was entered, not calculated.", "Bu sayı hesaplanmadı, girdi olarak verildi."],
+    "no_step": ["This number has no calculation step of its own.", "Bu sayının kendi hesap adımı yok."],
+    "needs_run": ["The file does not hold the steps of streams. Run the flowsheet to see them.", "Akımların hesap adımları dosyada saklanmaz. Görmek için akış şemasını çalıştırın."],
+    "all_steps": ["All steps: {{id}}", "Bütün adımlar: {{id}}"]
   },
   "quantities": {
     "hot": ["Hot", "Sıcak"],

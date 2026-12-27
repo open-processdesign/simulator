@@ -15,24 +15,29 @@
  * `sequences` compares the distillation sequences of three alkanes down to costs and verdicts, on a computer in English and on a phone in
  * Turkish, then opens the best one, saves it, opens the file and solves both (T1376).
  *
+ * `further` solves the same flowsheet in every further language, opens all views and sections, and looks at the direction and the font
+ * of the page (T1451). `steps` opens the calculation of results with its range of use and published cases (T1409–T1411).
+ * `--shots folder` keeps a picture of the page for each of them.
+ *
  * Reported as a problem: no convergence, an error message, anything the console calls an error, a failed request, and
  * NaN, undefined or a key of a missing translation on the screen. Exit 1 if there is one. A number that differs from
  * the older build by more than `--tolerance` (relative, default 1e-9) is listed, but is not a problem by itself.
  * `--save f.json` keeps every answer. Needs Playwright's Chromium or E2E_CHROME. `WORKERS` pages work side by side (default 4).
  */
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
-import { withPairs } from "../src/i18n/pairs.ts";
+import { isFurther, LANGUAGES } from "../src/i18n/languages.ts";
+import { textsOf } from "../src/i18n/plugin.ts";
 import { serve } from "./serve.mjs";
 
 const LIVE = "https://open-processdesign.github.io/simulator/";
-const PARTS = ["examples", "reboiler", "tools", "offline", "phone", "languages", "beginner", "sequences"];
+const PARTS = ["examples", "reboiler", "tools", "offline", "phone", "languages", "beginner", "sequences", "steps", "further"];
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
-  options: { before: { type: "string" }, only: { type: "string", default: PARTS.join() }, match: { type: "string", default: "" }, share: { type: "string", default: "1/1" }, save: { type: "string" }, tolerance: { type: "string", default: "1e-9" } },
+  options: { before: { type: "string" }, only: { type: "string", default: PARTS.join() }, match: { type: "string", default: "" }, share: { type: "string", default: "1/1" }, save: { type: "string" }, shots: { type: "string" }, tolerance: { type: "string", default: "1e-9" } },
 });
 const WORKERS = Number(process.env.WORKERS ?? 4);
 const parts = options.only.split(",");
@@ -40,7 +45,7 @@ const [share, shares] = options.share.split("/").map(Number);
 if (parts.some((p) => !PARTS.includes(p))) throw new Error(`--only takes ${PARTS.join(", ")}`);
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
-const texts = Object.fromEntries(["en", "tr"].map((language, k) => [language, withPairs(read(`../locales/${language}.json`), read("../locales/tools.json"), k)]));
+const texts = Object.fromEntries(LANGUAGES.map((language) => [language, textsOf(language).all]));
 /** The words on the screen for a key of the locales. */
 const say = (key, language = "en") => {
   const found = key.split(".").reduce((node, part) => node?.[part], texts[language]);
@@ -147,7 +152,14 @@ async function answersTo(page, act, timeout = 180_000, name = "") {
 /** Wrong text on the screen: numbers that are none, and keys of missing translations. */
 async function wrongText(page, add, where) {
   const text = await page.locator("main").innerText();
-  for (const found of new Set(text.match(/\bNaN\b|\bundefined\b|\bInfinity\b|\[object \w+\]|\{\{\w+\}\}|\b(?:analysis|results|flowsheet|issues|safety|quantities|run|status_bar)\.[a-z_]+(?:\.[a-z_]+)*\b/g))) add(`${where}: “${found}” on the screen`);
+  for (const found of new Set(text.match(/\bNaN\b|\bundefined\b|\bInfinity\b|\[object \w+\]|\{\{\w+\}\}|\b(?:analysis|results|flowsheet|issues|safety|quantities|run|status_bar|trace|evidence|methods|advice|numbers|flowsheets)\.[a-z_]+(?:\.[a-z_]+)*\b/g))) add(`${where}: “${found}” on the screen`);
+}
+
+/** Keeps a picture of the window. */
+async function shot(page, name) {
+  if (!options.shots) return;
+  mkdirSync(options.shots, { recursive: true });
+  await page.screenshot({ path: `${options.shots}/${name}.png` });
 }
 
 const short = (result) => ({ converged: result.converged, issues: result.issues, results: Object.fromEntries(Object.entries(result.document?.results ?? {}).filter(([key]) => key !== "timestamp")) });
@@ -401,6 +413,90 @@ const TRY = {
     if (out.en && out.tr && differences(out.en.results, out.tr.results).length) problems.push({ site: site.name, at: "languages", text: "another answer in Turkish than in English" });
     return out;
   },
+
+  async further(browser, site) {
+    const { title } = example("benzene-toluene-rigorous-column");
+    const out = {}, queue = ["en", ...LANGUAGES.filter(isFurther)].filter((l) => l === "en" || l.includes(options.match));
+    await Promise.all(Array.from({ length: Math.min(WORKERS, queue.length) }, async () => {
+      for (let language; (language = queue.shift()); ) {
+        const guest = await visitor(browser, site);
+        const { page, at, add } = guest;
+        try {
+          at.name = `language ${language}`;
+          await page.getByRole("combobox").filter({ has: page.getByRole("option", { name: "Türkçe" }) }).selectOption(language);
+          await page.locator(`html[lang=${language}][dir=${language === "ar" ? "rtl" : "ltr"}]`).waitFor();
+          await engineReady(page);
+          await open(page, title, language);
+          out[language] = await solve(page, language);
+          if (!out[language].converged) add("not solved");
+          await shot(page, `${language}-flowsheet`);
+          out[language].sections = await sections(page, add, language);
+          for (const view of ["components", "thermo", "analysis"]) {
+            await page.evaluate((v) => { location.hash = `#/${v}`; }, view);
+            await page.locator("main").getByRole("heading").first().waitFor();
+            await wrongText(page, add, view);
+            await shot(page, `${language}-${view}`);
+          }
+          await page.evaluate(() => { location.hash = "#/results/streams"; });
+          await page.locator("main table").first().waitFor();
+          await shot(page, `${language}-streams`);
+          const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+          if (wide > 0) add(`the page is ${wide} px wider than the window`);
+        } catch (error) {
+          add(String(error.message ?? error));
+        } finally {
+          await guest.close();
+        }
+      }
+    }));
+    for (const [language, r] of Object.entries(out)) if (out.en && differences(out.en.results, r.results).length) problems.push({ site: site.name, at: "further", text: `another answer in ${language} than in English` });
+    return out;
+  },
+
+  async steps(browser, site) {
+    const out = {};
+    for (const [language, size] of [["en", undefined], ["tr", { width: 390, height: 844 }]]) {
+      const guest = await visitor(browser, site, size && { viewport: size });
+      const { page, at, add } = guest;
+      try {
+        at.name = `steps ${language}`;
+        await engineReady(page);
+        await open(page, example("benzene-toluene-rigorous-column").title);
+        out[language] = await solve(page);
+        await page.evaluate((l) => { localStorage.setItem("opd.language", l); location.hash = "#/results/streams"; }, language);
+        if (language !== "en") {
+          // A phone has the choice of the language in its menu; a visitor who comes back has it already.
+          await page.reload();
+          await engineReady(page);
+          out[language] = await solve(page, language);
+        }
+        const ask = (label) => page.getByRole("button", { name: say("trace.ask", language).replace("{{label}}", label), exact: true }).first();
+        await ask(say("properties.density", language)).click();
+        const window = page.getByRole("dialog");
+        await window.locator("ol li").first().waitFor();
+        await shot(page, `steps-${language}-density`);
+        await window.getByRole("button", { name: say("studio.close", language) }).click();
+        await page.evaluate(() => { location.hash = "#/results/units"; });
+        await ask(say("flowsheet.specs.condenser_duty", language)).click();
+        await window.locator("ol li").first().waitFor();
+        await window.getByText(say("trace.notes.title", language)).first().click();
+        const cases = window.locator("section").filter({ has: page.getByRole("heading", { name: say("trace.notes.cases", language) }) });
+        await cases.locator("li").first().waitFor({ timeout: 90_000 });
+        out[language].cases = await cases.innerText();
+        const text = await window.innerText();
+        for (const found of new Set(text.match(/\bNaN\b|\bundefined\b|\{\{\w+\}\}|\btrace\.[a-z_.]+/g))) add(`“${found}” in the window of the step`);
+        await cases.scrollIntoViewIfNeeded();
+        await shot(page, `steps-${language}-evidence`);
+        console.error(`${language}: ${text.slice(0, 1500)}`);
+      } catch (error) {
+        add(String(error.message ?? error));
+        await shot(page, `steps-${language}-problem`);
+      } finally {
+        await guest.close();
+      }
+    }
+    return out;
+  },
 };
 
 /** What a beginner does first (T1333), in Turkish. */
@@ -604,7 +700,7 @@ if (now.tools) {
   console.log(`\n## Tools of the Analysis page\n\n${[...new Set(all.map(([, r]) => r.state))].map((s) => `${count(s)} ${s}`).join(", ")} of ${all.length}\n\n| Tool | Flowsheet | State | Seconds | Messages |${more}\n|---|---|---|---:|---|${line}`);
   for (const [key, r] of all) console.log(`| ${key} | ${r.base} | ${r.state} | ${r.seconds?.toFixed(1) ?? ""} | ${[...new Set([r.why ?? "", ...(r.errors ?? []), ...(r.warnings ?? [])])].filter(Boolean).join(", ")} |${beside("tools", key)}`);
 }
-for (const part of ["offline", "phone", "languages"]) if (now[part]) console.log(`\n${part}: ${Object.entries(now[part]).map(([key, r]) => `${key} ${r.converged ? "solved" : "NOT SOLVED"}`).join(", ") || "stopped"}`);
+for (const part of ["offline", "phone", "languages", "further", "steps"]) if (now[part]) console.log(`\n${part}: ${Object.entries(now[part]).map(([key, r]) => `${key} ${r.converged ? "solved" : "NOT SOLVED"}`).join(", ") || "stopped"}`);
 for (const [where, r] of Object.entries(now.sequences ?? {})) console.log(`\n## Distillation sequences, ${where}\n\n${r.seconds?.toFixed(0) ?? "–"} s to costs and verdicts; purities differ by ${r.opened?.toExponential(1) ?? "–"} opened (${r.units ?? 0} units) and ${r.reopened?.toExponential(1) ?? "–"} from the saved file\n\n${[...(r.verdicts ?? []), ...(r.cards ?? [])].map((t) => `- ${t}`).join("\n")}`);
 if (now.beginner) console.log(`\nbeginner: ${now.beginner.state}; ${now.beginner.message}; ${now.beginner.units} units by click`);
 if (details.length) console.log(`\n## Against before, beyond ${tolerance}\n\n${details.join("\n")}`);

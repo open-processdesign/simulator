@@ -1751,10 +1751,18 @@ Errors that this found: the density of liquids with cubic equations (D830), high
 | Counting the sequences another way (every order of the cuts) | `synthesis/sequences.py` for 3 to 6 components | the same 2, 5, 14 and 42 sequences, none twice |
 | Solution of the generated flowsheets with the shortcut columns | purity and recovery of each product for three and four alkanes | not more than 0.002 below the targets, because the recoveries count the key components only |
 
-Nothing is said here about which sequence is best. Sequences of four components and more are labelled as not validated.
+The counting says nothing about which sequence is best. Sequences of four components and more are labelled as not validated.
 
 ### Screening (T1372; `engine/tests/test_screening.py`)
 
-Every sequence was also solved with rigorous columns (`adapters/column.py`) that make the same products: the stages of the shortcut method, the feed stage with the lowest duty, the reflux that the split needs. The duties are kept in `engine/tests/data/screening_feeds.json`; `engine/scripts/build_screening_feeds.py` makes them.
+Every sequence was also solved with rigorous columns (`stage_column.py`) that make the same products: the stages of the shortcut method, the feed stage with the lowest duty, the reflux that the split needs. The duties are kept in `engine/tests/data/screening_feeds.json`; `engine/scripts/build_screening_feeds.py` makes them.
 
-@TABLE@
+| Checked against | What | Result |
+|---|---|---|
+| Rigorous duties of 31 feeds: five ternary mixtures with five compositions, two of four components with three; 95 to 99 % purity and recovery | the best sequence by rigorous duty | never left out; 8 sequences of 80 are |
+| The same | ratio of the duties of two sequences, shortcut against rigorous | 12 % apart at most (butane, isopentane, pentane), 7 % in the other mixtures; the limit is 30 % |
+| The same | duty of one sequence | −14 to +3 % |
+| The other column solver (`adapters/column.py`) on the 25 ternary feeds | the rigorous duties themselves | the same within 0.03 % |
+| T-x-y diagram of ethanol and water at 1 atm | place of the azeotrope with UNIFAC | 351.3 K, 0.89 ethanol |
+
+The reference compares duties, not costs, and its columns have the stages of the shortcut method. It is repeated with costs when T1374 gives them.

@@ -3,7 +3,7 @@
 
     python engine/scripts/build_screening_feeds.py [-j 4]      writes engine/tests/data/screening_feeds.json
 
-Each column of a generated candidate is solved stage by stage (adapters/column.py) with the feed, the distillate rate and
+Each column of a generated candidate is solved stage by stage (stage_column.py) with the feed, the distillate rate and
 the distillate fraction of the light key that the shortcut solution gives, so every sequence makes the same products. The
 stages are those of the shortcut method, rounded up, with a condenser; the reflux is what the fraction needs; the
 feed stage is the one with the lowest duty, within a twentieth of the stages. This is a reference for tests, not the solution at equal purity of T1373.
@@ -23,9 +23,9 @@ from typing import Any
 os.environ.setdefault("OMP_NUM_THREADS", "1")  # one process per core already
 
 from opd_engine import runtime
-from opd_engine.adapters.column import ColumnError, solve_column
 from opd_engine.adapters.reference import _Thermo
 from opd_engine.models import load
+from opd_engine.stage_column import Specs, StageError, StageFeed, solve_stages
 from opd_engine.synthesis.sequences import generate
 
 OUT = Path(__file__).resolve().parents[1] / "tests" / "data" / "screening_feeds.json"
@@ -40,7 +40,7 @@ MIXTURES = [  # method, pressure in Pa, components from light to heavy
     ("IDEAL", 101325.0, ("ethanol", "propanol", "butanol")),
 ]
 COMPOSITIONS = [(1 / 3, 1 / 3, 1 / 3), (0.8, 0.1, 0.1), (0.1, 0.8, 0.1), (0.1, 0.1, 0.8), (0.45, 0.1, 0.45)]
-FOUR = [("PR", 200000.0, ("pentane", "hexane", "heptane", "octane")), ("IDEAL", 101325.0, ("benzene", "toluene", "p-xylene", "cumene"))]
+FOUR = [("IDEAL", 200000.0, ("pentane", "hexane", "heptane", "octane")), ("IDEAL", 101325.0, ("benzene", "toluene", "p-xylene", "cumene"))]
 FOUR_COMPOSITIONS = [(0.25, 0.25, 0.25, 0.25), (0.7, 0.1, 0.1, 0.1), (0.1, 0.1, 0.1, 0.7)]
 
 
@@ -68,30 +68,35 @@ def column_duty(th: Any, feed: dict[str, Any], top: dict[str, Any], light: str, 
 
     z = [feed["mole_fractions"][c] for c in th.ids]
     F, D = feed["molar_flow"]["value"], top["molar_flow"]["value"]
-    H = th.flash(z, P=P, VF=0.0).H
+    boiling = th.flash(z, P=P, VF=0.0)
     k, target, N = th.ids.index(light), top["mole_fractions"][light], math.ceil(stages) + 1
 
+    near: list[Any] = [None]  # the unknowns of the last solution, where the next one starts
     start = [guess]  # the last reflux that was found: the next feed stage needs nearly the same
 
     def at(stage: int) -> float:
-        solved = {}
+        solved: dict[float, tuple[float, float]] = {}
 
         def miss(R: float) -> float:
             if R not in solved:
-                solved[R] = solve_column(th, z, F, H, P, N, stage, R, D)
-            return math.log((1 - target) / (1 - solved[R].x[0][k]))
+                feeds = [StageFeed(stage, F, z, boiling.H, [0.0] * len(z), boiling.T)]
+                profile, near[0] = solve_stages(th, feeds, [P] * N, Specs(N, "total", True, {"reflux_ratio": R, "top_rate": D}), start=near[0])
+                liquid, vapour = profile.l.sum(axis=1), profile.v.sum(axis=1)
+                duty = vapour[-1] * profile.HV[-1] + liquid[-1] * profile.HL[-1] - liquid[-2] * profile.HL[-2]
+                solved[R] = float(profile.l[0][k] / liquid[0]), float(duty)
+            return math.log((1 - target) / (1 - solved[R][0]))
 
         low = high = start[0]
         while miss(high) < 0:
             low, high = high, 1.06 * high
             if high > 40 * guess:
-                raise ColumnError("column_target_unreachable")
+                raise StageError("column_target_unreachable")
         while miss(low) > 0:
             low, high = low / 1.06, low
         R = brentq(miss, low, high, rtol=1e-3)
         miss(R)
         start[0] = R
-        return solved[R].Qr
+        return solved[R][1]
 
     best: dict[int, float] = {}
     stage = N // 2
@@ -100,20 +105,20 @@ def column_duty(th: Any, feed: dict[str, Any], top: dict[str, Any], light: str, 
         if j not in best:
             try:
                 best[j] = at(j) if 2 <= j <= N - 1 else math.inf
-            except ColumnError:
+            except StageError:
                 best[j] = math.inf
         return best[j]
 
     step = max(N // 8, 1)
     while True:  # downhill over the feed stages, with a shrinking step
-        better = min((stage - step, stage, stage + step), key=duty)
+        better = min((stage, stage - step, stage + step), key=duty)  # stays where all of them fail
         if better == stage:
             if step <= max(N // 20, 1):  # the duty is flat around the best stage
                 break
             step //= 2
         stage = better
     if not math.isfinite(best[stage]):
-        raise ColumnError("column_target_unreachable")
+        raise StageError("column_target_unreachable")
     return best[stage]
 
 
@@ -125,7 +130,7 @@ def solve(case: tuple[dict[str, Any], dict[str, Any]]) -> dict[str, Any]:
         result = runtime.simulate(candidate.document)
         try:
             if not result["converged"]:
-                raise ColumnError(result["issues"][0]["code"])
+                raise StageError(result["issues"][0]["code"])
             th = _Thermo(load(candidate.document))
             results, total = result["document"]["results"], 0.0
             for column in candidate.columns:
@@ -135,21 +140,20 @@ def solve(case: tuple[dict[str, Any], dict[str, Any]]) -> dict[str, Any]:
                 feed, top = (results["streams"][ends[column.unit, port]] for port in ("in", "distillate"))
                 total += column_duty(th, feed, top, column.keys[0], own["stages"]["value"], own["reflux_ratio"]["value"], comparison.problem.pressure)
             duties[candidate.structure] = round(total, 1)
-        except ColumnError as exc:
+        except StageError as exc:
             duties[candidate.structure] = exc.code
     return {"document": doc, "request": request, "reboiler_duty": duties}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("-j", type=int, default=2, help="feeds at a time; each needs up to 4 GB")
+    parser.add_argument("-j", type=int, default=4, help="feeds at a time")
     parser.add_argument("--all", action="store_true", help="solve again what the file has already")
     args = parser.parse_args()
     known = [] if args.all or not OUT.exists() else json.loads(OUT.read_text(encoding="utf-8"))
     rows = {json.dumps([r["document"], r["request"]]): r for r in known}
     wanted = {json.dumps(case): case for case in cases()}
-    # A process for every feed: the property package keeps what it has calculated.
-    with ProcessPoolExecutor(args.j, max_tasks_per_child=1) as pool:
+    with ProcessPoolExecutor(args.j) as pool:
         for row in pool.map(solve, [case for key, case in wanted.items() if key not in rows]):
             rows[json.dumps([row["document"], row["request"]])] = row
             print(row["document"]["name"], list(row["request"]["feed"]["mole_fractions"].values()), row["reboiler_duty"], flush=True)

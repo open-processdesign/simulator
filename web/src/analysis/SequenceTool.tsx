@@ -116,11 +116,11 @@ export function SequenceTool() {
         <QuantityField label={t("flowsheet.specs.molar_flow")} name="molar_flow" value={inputs.molar_flow ?? undefined} onCommit={(v) => set({ molar_flow: v !== null && v > 0 ? v : null })} />
         <FieldHeading>{name("components")}</FieldHeading>
         {rows.length > 0 && (
-          <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,3.75rem)_3rem] items-center gap-x-1 gap-y-1.5 text-xs text-muted">
-            <span />{(["fraction", "purity", "recovery"] as const).map((k) => <span key={k} className="self-end text-right">{name(k)}</span>)}<span />
+          <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_3rem] items-center gap-x-1 gap-y-1.5 text-xs text-muted sm:grid-cols-[minmax(0,1fr)_repeat(3,3.75rem)_3rem]">
+            <span className="hidden sm:block" />{(["fraction", "purity", "recovery"] as const).map((k) => <span key={k} className="self-end text-right">{name(k)}</span>)}<span />
             {rows.map((r, k) => (
               <div key={r.id} className="contents">
-                <label className="flex min-w-0 items-center gap-1.5 text-sm text-text">
+                <label className="col-span-full flex min-w-0 items-center gap-1.5 text-sm text-text sm:col-span-1">
                   <input type="checkbox" className="shrink-0 accent-[var(--opd-accent)]" checked={!left.includes(r.id)}
                     onChange={(e) => setLeft(e.target.checked ? left.filter((x) => x !== r.id) : [...left, r.id])} />
                   <span className="min-w-0 break-words">{known.get(r.id)}</span>

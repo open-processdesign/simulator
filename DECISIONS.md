@@ -1588,6 +1588,16 @@ The answer belongs to the open process, not to the page: opening an alternative 
 
 **Stop** ends after the step that runs, because the worker takes no message while Python calculates. A long step has to come in pieces to be stopped earlier: a call that solves a few flowsheets, returns the comparison with what is known, and is called again until nothing is `not_run`.
 
+## D899 — The full vision in two independent tracks (maintainer, 27 December 2026)
+
+The maintainer asked for all remaining tasks of the long-term vision at once, divided so that neither agent approves, merges or waits for the work of the other. This replaces "no large task campaigns" of the same day. The 104 tasks are counted from the ten modules, not fitted to the earlier estimate of about 120; the eight prototype tasks come on top.
+
+The cut follows the dependencies. Everything that needs the optimiser, the sequences or gate G1 is on ChatGPT's side, which also has T1377, the task that can open the gate. Everything that reads a solved flowsheet and judges it is on Duet's side. Where a module of one side would profit from the other (evidence in the sequence report, optimiser in the advice), it uses what is on `main` today, and every candidate opens as an ordinary flowsheet, for which the evidence is shown anyway.
+
+Three choices keep the sides apart: templates get a file beside the OPD file, so the format does not change; a missing text in a further language appears in English, so new texts never break the other side's checks; and a fault in a foreign file is corrected by whoever it stops.
+
+Not registered, with reasons: an automatic mode that changes the property method (the choice stays with the user), genetic algorithms and NSGA-II (thousands of solves of seconds each), a composite score of reliability, detailed plant layout. Languages and 3D are registered as asked, and come last.
+
 ## D932 — One file says what every property method can do (Claude, Duet; T1412)
 
 `engine/opd_engine/methods/methods.json` holds kind, phases, needed data, binary parameters, range and limits of the 24 methods, each statement with its source. The engine and the site read the same file. It is JSON and not a Python table because the site needs it without the engine; the bundle of the engine now takes `*.json` too.

@@ -72,6 +72,13 @@ Goal: grow from a coursework simulator into a process simulation and engineering
 - Mechanical design and process safety stay preliminary and educational; results need review against the applicable standards.
 - Students remain the first audience, and the core keeps running without a server.
 
+## Autonomous process design (requested 27 Dec 2026)
+Long-term goal: a general-purpose simulator that can also propose, calculate and compare processes, and shows the evidence for every answer. Two independent tracks, tasks in `TASKS.md` (*Full vision in two tracks*), no dates.
+- **Track 1:** evidence for the user's own flowsheet, steps behind every number, leaving out unsuitable property methods, comparing methods over a whole process, checked advice; more languages last, one after the other.
+- **Track 2:** optimisation, distillation sequences beyond three components, process templates, from a goal to a process; the plant in three dimensions last.
+- Steps beyond three components start only after a published ranking is reproduced (gate G1). Arbitrary processes from a goal remain research: T1540 ends with a recommendation, not with a promise.
+- Unchanged: browser only, no paid service, no score of reliability, no new classroom features, the user decides.
+
 ## Phase 2 — after March 2027
 User accounts, MCP server (users' own Claude operates the site), process template library, parameter library with provenance, VLE regression wizard, first own engine modules in shadow mode.
 

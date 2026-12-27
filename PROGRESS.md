@@ -2665,3 +2665,9 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked with invented comparisons only (`engine/tests/sequence_cases.py`, marked `fixture`): costlier, not distinguishable, not converged, out of reach, screened out, halted, stopped, not calculated, four components.
 - results that change: none.
 - next / blockers: T1375 stays open until T1373 and T1374 are on `main`. Then: run the report on a calculated comparison, add names for their quantities, cost items and issue codes to `sequence_report` in `web/locales/tools.json`, and check the criteria of #380 on it.
+
+## 2026-12-27 · T1375, texts for the screening · Claude (Duet)
+- done: the report has words for the assumptions, issues and quantities of the screening (T1372). Numbers for which a sentence has no place, such as the composition of an azeotrope, follow it by name, so none of the evidence is lost; tables name the column that a number belongs to.
+- checked: reports of screened comparisons of benzene, toluene and p-xylene (one sequence left out), ethanol, water and propylene glycol (halted by the azeotrope) and four alkanes, read in English and Turkish.
+- results that change: none.
+- next / blockers: as in the entry above, T1373 and T1374.

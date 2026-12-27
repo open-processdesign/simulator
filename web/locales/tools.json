@@ -3091,9 +3091,9 @@
       "search_budget": ["The search used up its budget. These are the best results found within it.", "Arama bütçesi doldu. Bunlar bu bütçeyle bulunan en iyi sonuçlar."]
     },
     "reasons": {
-      "within_screening_error": ["Kept by the screening: its estimate ({{screening_measure}}) is not clearly worse than that of {{best}} ({{best_measure}}). The error of the method is {{screening_error}}.", "Kısa yolla elemeyi geçti: tahmini ({{screening_measure}}), {{best}} dizisininkinden ({{best_measure}}) açıkça kötü değil. Yöntemin hatası {{screening_error}}."],
-      "best_of_screening": ["Kept by the screening: it has the lowest estimate ({{screening_measure}}).", "Kısa yolla elemeyi geçti: en düşük tahmin onun ({{screening_measure}})."],
-      "clearly_worse": ["Left out by the screening: its estimate ({{screening_measure}}) is worse than that of {{best}} ({{best_measure}}) by more than the error of the method ({{screening_error}}).", "Kısa yolla elemede elendi: tahmini ({{screening_measure}}), {{best}} dizisininkinden ({{best_measure}}) yöntemin hatasını ({{screening_error}}) aşacak kadar kötü."],
+      "within_screening_error": ["Kept by the screening: its estimated reboiler duty ({{screening_measure}}) is not clearly higher than that of {{best}} ({{best_measure}}). The error of the method is {{screening_error}}.", "Kısa yolla elemeyi geçti: tahmini kazan yükü ({{screening_measure}}), {{best}} dizisininkinden ({{best_measure}}) açıkça yüksek değil. Yöntemin hatası {{screening_error}}."],
+      "best_of_screening": ["Kept by the screening: it has the lowest estimated reboiler duty ({{screening_measure}}).", "Kısa yolla elemeyi geçti: tahmini kazan yükü en düşük olan bu ({{screening_measure}})."],
+      "clearly_worse": ["Left out by the screening: its estimated reboiler duty ({{screening_measure}}) is higher than that of {{best}} ({{best_measure}}) by more than the error of the method ({{screening_error}}).", "Kısa yolla elemede elendi: tahmini kazan yükü ({{screening_measure}}), {{best}} dizisininkini ({{best_measure}}) yöntemin hatasından ({{screening_error}}) daha fazla aşıyor."],
       "shortcut_failed": ["Kept, because the shortcut method gave no estimate at {{unit}}: {{issue}}.", "Elenmedi, çünkü kısa yol yöntemi {{unit}} için tahmin vermedi: {{issue}}."],
       "assumption_not_met": ["Kept, because an assumption of the shortcut method does not hold at {{unit}}: {{assumption}}.", "Elenmedi, çünkü kısa yol yönteminin bir varsayımı {{unit}} için geçerli değil: {{assumption}}."],
       "screening_not_possible": ["Kept, because the screening was not possible: {{issue}}.", "Elenmedi, çünkü kısa yolla eleme yapılamadı: {{issue}}."],
@@ -3150,7 +3150,11 @@
       "energy": ["energy balance", "Enerji denkliği"]
     },
     "issues": {
-      "column_not_converged": ["the stages of the column could not be solved", "kolonun kademeleri çözülemedi"]
+      "column_not_converged": ["the stages of the column could not be solved", "kolonun kademeleri çözülemedi"],
+      "diagram_no_equilibrium": ["the boiling liquid is not known over the whole range, so an azeotrope may have been missed", "kaynayan sıvı bütün aralıkta hesaplanamadı, bu yüzden bir azeotrop gözden kaçmış olabilir"],
+      "key_volatility": ["the volatilities of the two key components are too close", "iki anahtar bileşenin uçuculukları birbirine çok yakın"],
+      "constant_volatility": ["the volatility of the key components changes too much between top and bottom", "anahtar bileşenlerin uçuculuğu üst ile alt arasında çok değişiyor"],
+      "sharp_split": ["a product falls short of its target", "bir ürün hedefinin altında kalıyor"]
     },
     "quantities": {
       "purity": ["Purity", "Saflık"],
@@ -3163,8 +3167,8 @@
       "reached": ["Reached", "Ulaşılan"],
       "error": ["Error", "Hata"],
       "tolerance": ["Tolerance", "İzin verilen hata"],
-      "screening_measure": ["Estimate of the screening", "Kısa yolla elemenin tahmini"],
-      "best_measure": ["Best estimate of the screening", "Kısa yolla elemenin en iyi tahmini"],
+      "screening_measure": ["Estimated reboiler duty of the sequence", "Dizinin tahmini kazan yükü"],
+      "best_measure": ["Lowest estimated reboiler duty", "En düşük tahmini kazan yükü"],
       "screening_error": ["Error of the screening", "Kısa yolla elemenin hatası"],
       "annual_cost": ["Annual cost", "Yıllık maliyet"],
       "best_cost": ["Lowest annual cost", "En düşük yıllık maliyet"],
@@ -3172,7 +3176,10 @@
       "uncertainty": ["Uncertainty", "Belirsizlik"],
       "cost_index": ["Cost index", "Maliyet endeksi"],
       "operating_hours": ["Operating hours", "Çalışma süresi"],
-      "capital_charge": ["Capital charge", "Sermaye payı"]
+      "capital_charge": ["Capital charge", "Sermaye payı"],
+      "volatility_top": ["Relative volatility at the top", "Üstteki bağıl uçuculuk"],
+      "volatility_bottom": ["Relative volatility at the bottom", "Alttaki bağıl uçuculuk"],
+      "liquid_fraction": ["Mole fraction in the liquid", "Sıvıdaki mol kesri"]
     }
   }
 }

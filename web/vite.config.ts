@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, loadEnv } from "vite";
+import { logicalSides } from "./src/css/logical.ts";
 import { enginePack } from "./src/engine/pack.ts";
 import { engineSource } from "./src/engine/source.ts";
 import { texts } from "./src/i18n/plugin.ts";
@@ -22,6 +23,7 @@ export default defineConfig(({ mode }) => ({
       "@locales": fileURLToPath(new URL("./locales", import.meta.url)),
     },
   },
+  css: { postcss: { plugins: [logicalSides()] } },
   server: { fs: { allow: [".."] } },
   // Pyodide ships its own loader; let it load its files at run time instead of pre-bundling.
   optimizeDeps: { exclude: ["pyodide"] },

@@ -2,6 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import TEXTS from "virtual:texts/all";
 import { LANGUAGES, type Language } from "./languages";
+import { isolated, isRtl, setPageLanguage } from "./scripts";
 
 export { LANGUAGES, type Language } from "./languages";
 
@@ -37,12 +38,11 @@ export const languageReady = i18n.use(initReactI18next).use({
   fallbackLng: false,
   load: "currentOnly", // not "pt" beside "pt-BR"
   partialBundledLanguages: true,
-  interpolation: { escapeValue: false },
+  // Values keep their own direction in a text from right to left (T1449).
+  interpolation: { escape: (value) => (isRtl(i18n.language) ? isolated(value) : value) },
 });
 
-i18n.on("languageChanged", (lng) => {
-  document.documentElement.lang = lng;
-});
-document.documentElement.lang = i18n.language;
+i18n.on("languageChanged", (lng) => setPageLanguage(lng));
+setPageLanguage(i18n.language);
 
 export default i18n;

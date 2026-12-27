@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { plain } from "@/i18n/scripts";
 import { decimalSign } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
 import { fileName } from "@/state/persistence";
@@ -74,10 +75,10 @@ export function resultsCsv(doc: Flowsheet, results: RunResults, o: CsvOptions): 
 }
 
 export function downloadText(text: string, fileName: string, type = "text/csv;charset=utf-8"): void {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+  const url = URL.createObjectURL(new Blob([plain(text)], { type }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = fileName;
+  a.download = plain(fileName);
   document.body.appendChild(a);
   a.click();
   a.remove();

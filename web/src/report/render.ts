@@ -1,3 +1,4 @@
+import { isRtl, scriptOf, scriptStyle } from "@/i18n/scripts";
 import type { ReportModel, Table } from "./model";
 import type { Block, Part } from "./parts";
 
@@ -29,15 +30,15 @@ function htmlBlock(b: Block): string {
 
 /** Self-contained page for the print dialog, which saves it as PDF. */
 export function htmlPage(title: string, lang: string, body: string, size = "A4"): string {
-  return `<!DOCTYPE html><html lang="${escapeHtml(lang)}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
+  return `<!DOCTYPE html><html lang="${escapeHtml(lang)}" dir="${isRtl(lang) ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
 @page { size: ${size}; margin: 16mm; }
 body { font: 10pt/1.4 Helvetica, Arial, sans-serif; color: #1F1D1A; }
 h1 { font-size: 18pt; margin: 0 0 4pt; } h2 { font-size: 12pt; margin: 14pt 0 4pt; border-bottom: 1px solid #D9733B; padding-bottom: 2pt; }
 @page wide { size: A4 landscape; } .wide { page: wide; } .wide table { font-size: 8.5pt; }
 h2, h3, h4 { break-after: avoid; } h3 { font-size: 10pt; margin: 8pt 0 2pt; } h4 { font-size: 9.5pt; font-weight: 600; margin: 6pt 0 1pt; } p { margin: 2pt 0 4pt; }
 table, tr { break-inside: avoid; } .eq { font-family: Cambria, Georgia, serif; }
-table { border-collapse: collapse; margin: 2pt 0 6pt; } th, td { border: 1px solid #E6E1D8; padding: 2pt 5pt; text-align: left; }
-th { background: #F6F3EE; font-weight: 600; } .n { text-align: right; font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; margin: 2pt 0 6pt; } th, td { border: 1px solid #E6E1D8; padding: 2pt 5pt; text-align: start; }
+th { background: #F6F3EE; font-weight: 600; } .n { text-align: right; font-variant-numeric: tabular-nums; } .n, .eq, .fig svg { direction: ltr; unicode-bidi: isolate; }
 dl { display: grid; grid-template-columns: max-content auto; gap: 1pt 10pt; margin: 4pt 0; } dt { color: #6B655C; } dd { margin: 0; }
 .fig svg { max-width: 100%; height: auto; } .note { color: #6B655C; font-size: 8.5pt; } .unit { break-inside: avoid; }
 </style></head><body>
@@ -63,36 +64,49 @@ export function printHtml(html: string): void {
   win.document.open();
   win.document.write(html);
   win.document.close();
-  const go = () => {
+  const style = win.document.createElement("style");
+  style.textContent = scriptStyle(win.document.documentElement.lang);
+  win.document.head.append(style);
+  const go = async () => {
+    await win.document.fonts?.ready; // a font that is still on its way would print as empty boxes
     win.focus();
     win.print();
     setTimeout(() => frame.remove(), 1000);
   };
-  if (win.document.readyState === "complete") setTimeout(go, 50);
-  else frame.onload = go;
+  if (win.document.readyState === "complete") setTimeout(() => void go(), 50);
+  else frame.onload = () => void go();
 }
 
-/** Word (.docx) report with the same content; `docx` is loaded only here. */
-export async function reportDocx(m: Head, parts: AnyPart[]): Promise<Blob> {
+/**
+ * Word (.docx) report with the same content; `docx` is loaded only here. The file names a font for the script of the language (T1444)
+ * and does not hold it: Word puts one of its own in place of a font that a computer does not have.
+ */
+export async function reportDocx(m: Head, parts: AnyPart[], lang = "en"): Promise<Blob> {
   const d = await import("docx");
+  const rtl = isRtl(lang);
   const border = { style: d.BorderStyle.SINGLE, size: 4, color: "E6E1D8" };
   const borders = { top: border, bottom: border, left: border, right: border };
+  /** One text; Arabic letters make a run from right to left, a formula or a number does not. */
+  const words = (text: string, opts: { bold?: boolean; italic?: boolean; color?: string; size?: number } = {}) =>
+    ({ bidirectional: rtl, children: [new d.TextRun({ text, rightToLeft: rtl && /\p{Script=Arabic}/u.test(text), ...opts })] });
   const table = (t: Table) => new d.Table({
+    visuallyRightToLeft: rtl,
     rows: [t.head, ...t.rows].map((row, r) => new d.TableRow({
       tableHeader: r === 0,
       children: row.map((c, i) => new d.TableCell({
         borders,
         shading: r === 0 ? { type: d.ShadingType.CLEAR, color: "auto", fill: "F6F3EE" } : undefined,
         children: [new d.Paragraph({
-          alignment: isNumeric(t, i, r === 0) ? d.AlignmentType.RIGHT : d.AlignmentType.LEFT,
-          children: [new d.TextRun({ text: c, bold: r === 0, size: 18 })],
+          // Numbers keep their direction; words go with the language (T1449).
+          alignment: isNumeric(t, i, r === 0) ? d.AlignmentType.RIGHT : d.AlignmentType.START,
+          ...(rtl && !isNumeric(t, i, false) ? words(c, { bold: r === 0, size: 18 }) : { children: [new d.TextRun({ text: c, bold: r === 0, size: 18 })] }),
         })],
       })),
     })),
   });
-  const h = (text: string, level: (typeof d.HeadingLevel)[keyof typeof d.HeadingLevel]) => new d.Paragraph({ text, heading: level });
+  const h = (text: string, level: (typeof d.HeadingLevel)[keyof typeof d.HeadingLevel]) => new d.Paragraph({ ...words(text), heading: level });
   const p = (text: string, opts: { italic?: boolean; color?: string } = {}) =>
-    new d.Paragraph({ children: [new d.TextRun({ text, size: 20, ...opts })] });
+    new d.Paragraph(words(text, { size: 20, ...opts }));
   const figure = ({ width, height, png }: Extract<Block, { kind: "figure" }>["figure"]) => {
     const scale = Math.min(1, 600 / width); // points on A4 with margins
     return png ? [new d.Paragraph({ children: [new d.ImageRun({ type: "png", data: png,
@@ -105,7 +119,7 @@ export async function reportDocx(m: Head, parts: AnyPart[]): Promise<Blob> {
       case "figure": return figure(b.figure);
       case "heading": return [h(`${b.text}${b.note ? ` · ${b.note}` : ""}`, d.HeadingLevel.HEADING_2)];
       case "step": return [h(b.text, d.HeadingLevel.HEADING_3)];
-      case "list": return b.items.map((text) => new d.Paragraph({ text, bullet: { level: 0 } }));
+      case "list": return b.items.map((text) => new d.Paragraph({ ...words(text), bullet: { level: 0 } }));
       case "note": return [p(b.text, { italic: true, color: "6B655C" })];
       default: return [p(b.text)];
     }
@@ -113,10 +127,10 @@ export async function reportDocx(m: Head, parts: AnyPart[]): Promise<Blob> {
 
   // Word sets the page direction per section, so parts of the same direction share one.
   const sections: { wide: boolean; children: Child[] }[] = [{ wide: false, children: [
-    new d.Paragraph({ text: m.title, heading: d.HeadingLevel.TITLE }),
+    new d.Paragraph({ ...words(m.title), heading: d.HeadingLevel.TITLE }),
     ...(m.subtitle ? [p(m.subtitle)] : []),
     ...(m.description ? [p(m.description)] : []),
-    ...m.meta.map(([k, v]) => new d.Paragraph({ children: [new d.TextRun({ text: `${k}: `, bold: true, size: 20 }), new d.TextRun({ text: v, size: 20 })] })),
+    ...m.meta.map(([k, v]) => new d.Paragraph({ bidirectional: rtl, children: [new d.TextRun({ text: `${k}: `, bold: true, size: 20, rightToLeft: rtl }), new d.TextRun({ text: v, size: 20 })] })),
     p(m.disclaimer, { italic: true, color: "6B655C" }),
   ] }];
   for (const part of parts) {
@@ -127,7 +141,7 @@ export async function reportDocx(m: Head, parts: AnyPart[]): Promise<Blob> {
   const doc = new d.Document({
     creator: "Open Process Design",
     title: m.title,
-    styles: { default: { document: { run: { font: "Calibri" } } } },
+    styles: { default: { document: { run: { font: { ascii: "Calibri", hAnsi: "Calibri", eastAsia: "Calibri", cs: "Calibri", ...scriptOf(lang)?.word } } } } },
     sections: sections.map(({ wide, children }) => ({
       properties: { page: { size: { orientation: wide ? d.PageOrientation.LANDSCAPE : d.PageOrientation.PORTRAIT } } },
       children,

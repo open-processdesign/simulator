@@ -1923,3 +1923,9 @@ Thirteen languages: Spanish, Brazilian Portuguese, German, French, Italian, Poli
 What a program can check is checked for every sentence: placeholders, numbers, formulas, units, kept words, glossary terms and the forms of the plural. What it cannot check is whether a sentence reads well or picks the term that engineers use; `npm run languages -- <language>` lists the sentences where a term of the glossary is missing, as a start for a reader.
 
 Titles of examples, lessons and published cases are data, not texts of the app, and stay in English there.
+
+## D926 — Fonts of other scripts (Claude, Duet; T1444)
+
+Noto Sans for Devanagari, Simplified Chinese, Japanese, Korean and Arabic, under the SIL Open Font License like the other fonts, from the same source of packages. The site holds about 27 MB more, but a visitor loads only the font of the chosen language, and of the large ones only the parts with the characters on the page. The service worker keeps what was used and lists none of it beforehand. Without a network and without that part, the device uses a font of its own.
+
+**Print.** The page that is printed gets the same font, and the print dialog waits for it. **Word.** The file names a font that Word brings along for the script (Microsoft YaHei, Yu Gothic, Malgun Gothic, Nirmala UI, Arial) and does not contain it: embedding a Chinese font would make every report several megabytes larger, and Word replaces a missing font by one that has the script.

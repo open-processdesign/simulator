@@ -2641,12 +2641,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: the maintainer decides whether the paper serves as a check of the ranking only; part 2 stays blocked.
 
-## 2026-12-27 · T1377 exploratory report · ChatGPT
-- Recorded both column sequences, original run logs and derived product purities and recoveries. No formal acceptance tolerance. Emtir was not rerun.
-- Checked extraction of 74 sequence records from saved logs.
-- Next / blockers: Ranking remains unverified at equal specifications. Formal validation still depends on T1373 and T1374.
-
 ## 2026-12-27 · T1370 · ChatGPT
 - Extended StudyRunner with stream composition and recovery observers and integral search variables (D850). Verified both limits on a benzene/toluene stage column and distinguished exhausted constraints from unsolved trials.
 - Checked optimiser, validation, model, Study and stage column suites.
 - Next / blockers: T1373 depends on the sequence and screening interfaces of T1371 and T1372.
+
+## 2026-12-27 · T1377 exploratory report · ChatGPT
+- Recorded both column sequences, original run logs and derived product purities and recoveries. No formal acceptance tolerance. Emtir was not rerun.
+- Checked extraction of 74 sequence records from saved logs.
+- Next / blockers: Ranking remains unverified at equal specifications. Formal validation still depends on T1373 and T1374.

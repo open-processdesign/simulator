@@ -2993,3 +2993,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - results that change: none.
 - known limits: the terms have a source for their meaning; the translations have none and wait for a person who knows the subject.
 - next / blockers: T1436.
+
+## 2026-12-27 · T1436–T1451 · Claude (Duet)
+- done: thirteen further languages with the texts of the app (D925), fonts for their scripts on the site, in print and in Word (D926), Arabic from right to left (D927), and the user guide in each (D928).
+- checked: no text missing and no mistake found by the tests of the texts; the fonts and the direction in the browser test, on the page and in the page that is printed; the Word file from right to left in a test. The start of the site stays within its limit, and a language that is not chosen loads nothing.
+- results that change: none; the flash drum gives the same file in all fifteen languages.
+- known limits: machine translations that nobody has reviewed. Titles of examples, lessons and published cases are English in the further languages.
+- next / blockers: a reader for each language.

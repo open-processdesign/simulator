@@ -27,7 +27,7 @@ conversion reactor, CSTR, PFR, equilibrium reactor, shortcut column (Fenske–Un
 column. Heat exchangers with zone analysis (phase change) and optional shell-and-tube geometry (Kern); equilibrium
 reactor in the gas or liquid phase. Property methods: Ideal, Peng–Robinson, SRK, NRTL, UNIQUAC. Recycle loops converge
 automatically (Wegstein).
-Unit sets SI / Metric / English; CSV export. Guides: [English](docs/USER_GUIDE.md) · [Türkçe](docs/USER_GUIDE.tr.md). Theory: [English](docs/THEORY.md) · [Türkçe](docs/THEORY.tr.md).
+Unit sets SI / Metric / English; CSV export. Guides: [English](docs/USER_GUIDE.md) · [Türkçe](docs/USER_GUIDE.tr.md) · machine translations, not reviewed: [Español](docs/USER_GUIDE.es.md) · [Português (Brasil)](docs/USER_GUIDE.pt-BR.md) · [Deutsch](docs/USER_GUIDE.de.md) · [Français](docs/USER_GUIDE.fr.md) · [Italiano](docs/USER_GUIDE.it.md) · [Polski](docs/USER_GUIDE.pl.md) · [Nederlands](docs/USER_GUIDE.nl.md) · [Bahasa Indonesia](docs/USER_GUIDE.id.md) · [हिन्दी](docs/USER_GUIDE.hi.md) · [简体中文](docs/USER_GUIDE.zh-Hans.md) · [日本語](docs/USER_GUIDE.ja.md) · [한국어](docs/USER_GUIDE.ko.md) · [العربية](docs/USER_GUIDE.ar.md). Theory: [English](docs/THEORY.md) · [Türkçe](docs/THEORY.tr.md).
 How each model is checked: [docs/VALIDATION.md](docs/VALIDATION.md). The **Validation Center** (Analysis view) solves published cases in your browser and shows the error of every value.
 
 | Components | Thermodynamics | Results |

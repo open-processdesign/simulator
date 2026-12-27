@@ -20,7 +20,7 @@ export function ThermoSuggestion({ suggestion, current, henry, missingPairs, onU
   const f = suggestion.families;
   const list = (xs?: string[]) => (xs ?? []).join(", ");
   const inUse = current === suggestion.package && (suggestion.henry ?? []).every((id) => henry.includes(id));
-  const guide = i18n.resolvedLanguage === "tr" ? `${GUIDE}USER_GUIDE.tr.md#2-termodinamik` : `${GUIDE}USER_GUIDE.md#2-thermodynamics`;
+  const guide = i18n.resolvedLanguage === "tr" ? `${GUIDE}USER_GUIDE.tr.md#2-termodinamik` : i18n.resolvedLanguage === "en" ? `${GUIDE}USER_GUIDE.md#2-thermodynamics` : `${GUIDE}USER_GUIDE.${i18n.resolvedLanguage}.md`;
   const warnings = [...suggestion.warnings.map((w) => t(`thermo.suggest.warnings.${w}`, { names: list(f.electrolyte) }))];
   if (inUse && missingPairs > 0) warnings.push(t("thermo.suggest.warnings.missing_pairs", { count: missingPairs }));
 

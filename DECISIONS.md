@@ -1937,3 +1937,7 @@ The page, its tables, windows and reports go from right to left in Arabic. The c
 - **No other class names.** The code has several hundred places that say left or right. The build turns them into start and end, which is the same in every language from left to right. So nobody has to learn new names, and a new screen is right in Arabic without a thought. The style sheet of the canvas package is left alone.
 - **Values inside a sentence** are held together by two invisible signs, because "−5 °C" would otherwise be turned around between Arabic words. They are taken out of every file that is saved.
 - **Word** gets paragraphs and tables from right to left; columns with numbers stay as they are.
+
+## D928 — User guide in the further languages (Claude, Duet; T1451)
+
+One file for each language beside the English guide, line for line, with the words of the app for buttons and tools, and a note at the top that nobody has reviewed it and that the English guide counts. The English and Turkish guides go on changing with every feature; the others do not have to, so no test compares them. The note covers the time in between.

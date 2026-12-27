@@ -11,6 +11,5 @@ declare const __APP_VERSION__: string;
 /** Names of the prepared engine files, or null when the site was built without them (engine/pack.ts). */
 declare module "virtual:engine-pack" { const pack: import("./engine/pack").EnginePack | null; export default pack; }
 
-/** All texts of one language (i18n/plugin.ts). */
-declare module "virtual:texts/en" { const texts: Record<string, unknown>; export default texts; }
-declare module "virtual:texts/tr" { const texts: Record<string, unknown>; export default texts; }
+/** How to load all texts of each language (i18n/plugin.ts). */
+declare module "virtual:texts/all" { const load: Record<import("./i18n/languages").Language, () => Promise<{ default: Record<string, unknown> }>>; export default load; }

@@ -70,5 +70,11 @@ self.addEventListener("fetch", (event) => {
     if (home) event.respondWith(page(request));
     return;
   }
-  event.respondWith(caches.match(request.url, { ignoreVary: true }).then((hit) => hit ?? fetch(request)));
+  event.respondWith(caches.match(request.url, { ignoreVary: true }).then(async (hit) => {
+    if (hit) return hit;
+    const answer = await fetch(request);
+    // Files of the app that are not in the list, such as the texts of a further language, are kept once they are used.
+    if (answer.status === 200 && url.pathname.startsWith(`${scope.pathname}assets/`)) await (await caches.open(SHELL)).put(request.url, answer.clone()).catch(() => {});
+    return answer;
+  }));
 });

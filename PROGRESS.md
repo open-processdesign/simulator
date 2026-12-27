@@ -2980,3 +2980,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - checked: the test of the texts finds each kind of mistake that is put into it; Turkish passes with 8423 texts.
 - results that change: none. In Turkish small numbers of the salt solution tool have a decimal comma.
 - next / blockers: T1434.
+
+## 2026-12-27 · T1434 · Claude (Duet)
+- done: a further language is one file and one line in the list of languages; missing texts appear in English and are counted by the build (D923).
+- checked: a site built with a nearly empty test language (8444 texts missing) passes the language tests; the start stays at 406 of 420 kB; the service worker lists only English and Turkish.
+- results that change: none.
+- next / blockers: T1435.

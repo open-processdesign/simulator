@@ -1898,3 +1898,12 @@ Refusing such numbers or asking about each was left out: most people who type 1,
 What a program cannot see is whether a sentence is right. That stays with a reader.
 
 The decimal sign, the separator of tables for a spreadsheet and small numbers such as 1.2e-5 now follow the language everywhere from one function; before, Turkish was named in seven places, and the salt solution tool showed a point in Turkish.
+
+## D923 — One file for each further language, by the English sentence (Claude, Duet; T1434)
+
+English and Turkish stay as they are. Every other language has one file, `web/locales/more/<language>.json`, that maps the English sentence to its translation.
+
+- **By sentence, not by key.** 8400 texts are 6850 different sentences, so each is translated once and a term keeps its translation. If somebody changes an English text, the old translation no longer fits and is not used: the app shows the new English text instead of a wrong sentence. The few places where the same English word means two things ("Unit" as equipment or as unit of measurement) go by their key.
+- **Who adds a text writes English and Turkish only.** The site is built with English wherever a translation is missing, and the build says how many there are; no test fails for it.
+- **Nobody downloads a language that is not chosen.** The service worker leaves the further languages out of its list and keeps one once it is used, so it also works without a network.
+- The menu names each language in that language and carries a note until a person has read the texts.

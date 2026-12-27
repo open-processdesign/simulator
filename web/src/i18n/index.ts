@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import TEXTS from "virtual:texts/all";
 import { LANGUAGES, type Language } from "./languages";
 
 export { LANGUAGES, type Language } from "./languages";
@@ -23,12 +24,7 @@ export function rememberLanguage(lng: Language): void {
   }
 }
 
-const TEXTS: Record<Language, () => Promise<{ default: Record<string, unknown> }>> = {
-  en: () => import("virtual:texts/en"),
-  tr: () => import("virtual:texts/tr"),
-};
-
-/** Ready when the texts of the visitor's language are here. The other language is loaded when it is chosen. */
+/** Ready when the texts of the visitor's language are here. Another language is loaded when it is chosen. */
 export const languageReady = i18n.use(initReactI18next).use({
   type: "backend" as const,
   init: () => {},
@@ -37,7 +33,7 @@ export const languageReady = i18n.use(initReactI18next).use({
   },
 }).init({
   lng: storedLanguage() ?? "en",
-  // No fallback: a test keeps the keys of both languages equal, and it would load both.
+  // No fallback, which would load a second language: every file of texts is complete when the site is built (further.ts).
   fallbackLng: false,
   partialBundledLanguages: true,
   interpolation: { escapeValue: false },

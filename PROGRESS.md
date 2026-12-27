@@ -2855,6 +2855,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: `test_advice_heat.py`: pinch figures against the network tool, heat balance of heater, cooler and exchanger, silence once the advice is followed.
 - known limit: a copy of a large plant with recycles takes 20 to 30 s natively, because the exchanger looks for bubble and dew points in each pass.
 
+## 2026-12-27 · T1426 · Claude (Duet)
+- done: five rules for columns: reflux, stages, feed stage, refrigerated condenser and high pressure (D910), each confirmed by a solved copy with the same products.
+- checked: `test_advice_columns.py`: both products to four figures, the estimated minimum reflux against the engine with many stages, silence for a sound and for an extractive column, a purity that the new pressure cannot give.
+- tried on the examples: only the pressure rule speaks (3 columns): lower yearly cost in one, lower running cost in one, no gain in one.
+- next / blockers: T1427 to T1431.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

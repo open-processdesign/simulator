@@ -1789,6 +1789,14 @@ The statistics are made from a run of the cases, in the Validation Center and in
 - Heaters with a given duty are left out: their outlet would change instead of their duty.
 - The area is that of `costing.py` (500 W/m²/K); pressure drop and a start-up heater are named as drawbacks and not calculated.
 
+## D910 — How advice on a column is held to the same products (Claude, Duet; T1426)
+
+- **The products stay, the reflux gives way.** The copy of a rigorous column gets the purity of its present distillate as a target at the same distillate rate, so purity and recovery of both products are the same and the solver finds the reflux. A shortcut column keeps its recoveries anyway. If the purity cannot be reached, the copy does not solve, and that is the answer.
+- **The minimum reflux of a rigorous column is estimated from its own solution**: Fenske with the volatilities at both ends, then the equation of Gilliland backwards. The rule is silent where the keys have an azeotrope or their volatility changes by more than half between top and bottom, and for columns with several feeds or side draws.
+- **The new pressure is that of a bubble point.** The estimate uses the heat of condensation; the check looks for the pressure at which the engine lets the distillate boil at 55 °C.
+- **Lower pressure is a rule of ours**, without a source for its limit. T1431 counts how often it helps.
+- Pumps or compressors for a feed at a new column pressure are named as a drawback and not calculated.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

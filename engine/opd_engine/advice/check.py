@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import math
 from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
@@ -93,6 +94,33 @@ def fitting_duty(doc: Mapping[str, Any], step: Mapping[str, Any]) -> float:
     return low
 
 
+def top_pressure(doc: Mapping[str, Any], step: Mapping[str, Any]) -> float:
+    """Pressure at which the distillate boils at the wanted temperature. The estimate takes the heat of condensation as constant; here the engine's own
+    bubble points are used, on the straight line of ln P against 1/T that goes through the last two of them."""
+    from ..runtime import simulate
+
+    fractions = doc["results"]["streams"][_stream(doc, step["stream"])["id"]]["mole_fractions"]
+    wanted, floor = 1 / step["temperature"]["value"], step["floor"]["value"]
+    alone = {**{k: doc[k] for k in ("format", "version", "name", "components", "thermo")}, "units": [{"id": "F", "type": "feed"}, {"id": "P", "type": "product"}],
+             "streams": [{"id": "S", "from": {"unit": "F", "port": "out"}, "to": {"unit": "P", "port": "in"}}]}
+
+    def bubble(ln_p: float) -> float:
+        alone["streams"][0]["state"] = {"pressure": {"value": math.exp(ln_p), "unit": "Pa"}, "molar_flow": {"value": 1.0, "unit": "mol/s"}, "vapor_fraction": {"value": 0.0, "unit": "1"}, "mole_fractions": fractions}
+        run = simulate(alone)
+        if not run["converged"]:
+            raise ChangeError("the distillate has no boiling point near this pressure")
+        return 1 / run["document"]["results"]["streams"]["S"]["temperature"]["value"]
+
+    p0, p1 = math.log(step["start"]["value"]), math.log(step["start"]["value"] * 1.05)
+    t0, t1 = bubble(p0), bubble(p1)
+    for _ in range(6):
+        if abs(1 / t1 - 1 / wanted) < 0.05 or t0 == t1:
+            break
+        p0, p1, t0 = p1, p1 + (wanted - t1) * (p1 - p0) / (t1 - t0), t1
+        t1 = bubble(p1)
+    return max(math.exp(p1), floor)
+
+
 def changed(doc: Mapping[str, Any], change: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     """A copy with the change and without results; the original is not touched."""
     new = copy.deepcopy({k: v for k, v in doc.items() if k != "results"})
@@ -100,10 +128,13 @@ def changed(doc: Mapping[str, Any], change: Iterable[Mapping[str, Any]]) -> dict
     for step in change:
         if step["op"] == "exchange":
             _insert_exchanger(new, step, fitting_duty(doc, step))
-        elif step["op"] == "spec":
+        elif step["op"] == "top" and step["unit"] in units:
+            units[step["unit"]]["specs"]["pressure"] = {"value": float(f"{top_pressure(doc, step):.4g}"), "unit": "Pa"}
+        elif step["op"] in ("spec", "option"):
             if step["unit"] not in units:
                 raise ChangeError(f"no unit {step['unit']}")
-            units[step["unit"]].setdefault("specs", {})[step["name"]] = dict(step["value"])
+            value = step["value"]
+            units[step["unit"]].setdefault(step["op"] + "s", {})[step["name"]] = dict(value) if step["op"] == "spec" else value
         else:
             raise ChangeError(f"unknown change {step['op']}")
     if any(step["op"] == "exchange" for step in change):

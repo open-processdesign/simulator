@@ -1537,3 +1537,11 @@ Freeze this decision on main before any formal comparison. The exploratory outpu
 A candidate is a flowsheet with shortcut columns, not a drawing: it opens, solves and saves by itself, and the rigorous part replaces the columns in a copy. The key recoveries come from the targets. Every pair of neighbours is split once in every sequence, so the same allowed losses give the same products in all of them; purity and recovery share them equally between the two splits of a component. Only the keys are counted, which leaves the products up to 0.002 short in the tests; the solution at equal purity (T1373) closes that.
 
 All columns start at one pressure and at 1.2 times the minimum reflux. Both are inputs of the request and stay editable.
+
+## D776 — The comparison screen shows only what the engine calculated (Claude, Duet; T1376)
+
+The screen runs the parts of the prototype as steps (`web/src/synthesis/steps.ts`); each takes the `Comparison` of the step before. A step that is not in the engine yet is listed as "not available yet" and leaves its places empty, so the tool can be on the site before the prototype is complete without an invented number. Data marked `fixture` are refused when an answer arrives and again when it is drawn; a test keeps the fixtures out of the code of the app.
+
+The answer belongs to the open process, not to the page: opening an alternative leaves the page, and the calculation goes on meanwhile. An alternative opens in a tab of its own, so the user's flowsheet is never replaced. Once there is a rigorous solution, its flowsheet is the one that opens, because the numbers on the screen come from it; the shortcut version stays available.
+
+**Stop** ends after the step that runs, because the worker takes no message while Python calculates. A long step has to come in pieces to be stopped earlier: a call that solves a few flowsheets, returns the comparison with what is known, and is called again until nothing is `not_run`.

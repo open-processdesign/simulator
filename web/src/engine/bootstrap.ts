@@ -119,6 +119,7 @@ export type Calculation =
   | "agitator"
   | "exchanger_network"
   | "pareto"
+  | "distillation_sequences"
   | "price_records"
   | "plant_data"
   | "compressor_map"
@@ -565,6 +566,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       compatibility: runtime.compatibility_json as (doc: string, request: string) => string,
       sankey: runtime.sankey_json as (doc: string, request: string) => string,
       exchanger_network: runtime.exchanger_network_json as (doc: string, request: string) => string,
+      distillation_sequences: runtime.distillation_sequences_json as (doc: string, request: string) => string,
       pareto: runtime.pareto_json as (doc: string, request: string) => string,
       simultaneous: runtime.simultaneous_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,

@@ -1,0 +1,1923 @@
+{
+ "version": "0.1",
+ "origin": "fixture",
+ "problem": {
+  "components": [
+   "butane",
+   "pentane",
+   "hexane",
+   "heptane"
+  ],
+  "feed": {
+   "pressure": {
+    "value": 200000.0,
+    "unit": "Pa"
+   },
+   "molar_flow": {
+    "value": 100.0,
+    "unit": "mol/s"
+   },
+   "vapor_fraction": {
+    "value": 0.0,
+    "unit": "1"
+   },
+   "mole_fractions": {
+    "butane": 0.25,
+    "pentane": 0.25,
+    "hexane": 0.25,
+    "heptane": 0.25
+   }
+  },
+  "targets": [
+   {
+    "component": "butane",
+    "purity": 0.98,
+    "recovery": 0.97
+   },
+   {
+    "component": "pentane",
+    "purity": 0.98,
+    "recovery": 0.97
+   },
+   {
+    "component": "hexane",
+    "purity": 0.98,
+    "recovery": 0.97
+   },
+   {
+    "component": "heptane",
+    "purity": 0.98,
+    "recovery": 0.97
+   }
+  ],
+  "pressure": 200000.0,
+  "reflux_ratio_factor": 1.2
+ },
+ "candidates": [
+  {
+   "id": "SEQ-1",
+   "structure": "A/BCD, B/CD, C/D",
+   "columns": [
+    {
+     "unit": "T-1",
+     "distillate": [
+      "butane"
+     ],
+     "bottoms": [
+      "pentane",
+      "hexane",
+      "heptane"
+     ]
+    },
+    {
+     "unit": "T-2",
+     "distillate": [
+      "pentane"
+     ],
+     "bottoms": [
+      "hexane",
+      "heptane"
+     ]
+    },
+    {
+     "unit": "T-3",
+     "distillate": [
+      "hexane"
+     ],
+     "bottoms": [
+      "heptane"
+     ]
+    }
+   ],
+   "products": {
+    "butane": "S2",
+    "pentane": "S4",
+    "hexane": "S6",
+    "heptane": "S7"
+   },
+   "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Sequence A/BCD, B/CD, C/D",
+    "description": "Generated sequence of simple columns, designed with the shortcut method. Results for four components and more are not validated.",
+    "components": [
+     {
+      "id": "butane",
+      "name": "n-Butane",
+      "cas": "106-97-8"
+     },
+     {
+      "id": "pentane",
+      "name": "n-Pentane",
+      "cas": "109-66-0"
+     },
+     {
+      "id": "hexane",
+      "name": "n-Hexane",
+      "cas": "110-54-3"
+     },
+     {
+      "id": "heptane",
+      "name": "n-Heptane",
+      "cas": "142-82-5"
+     }
+    ],
+    "thermo": {
+     "package": "PR",
+     "binary_parameters": [],
+     "henry_components": []
+    },
+    "units": [
+     {
+      "id": "FEED-1",
+      "type": "feed",
+      "label": "Feed"
+     },
+     {
+      "id": "T-1",
+      "type": "shortcut_column",
+      "label": "butane / pentane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.985,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "butane",
+       "heavy_key": "pentane"
+      }
+     },
+     {
+      "id": "PROD-1",
+      "type": "product",
+      "label": "n-Butane"
+     },
+     {
+      "id": "T-2",
+      "type": "shortcut_column",
+      "label": "pentane / hexane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.989951310473428,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "pentane",
+       "heavy_key": "hexane"
+      }
+     },
+     {
+      "id": "PROD-2",
+      "type": "product",
+      "label": "n-Pentane"
+     },
+     {
+      "id": "T-3",
+      "type": "shortcut_column",
+      "label": "hexane / heptane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.984850046377409,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "hexane",
+       "heavy_key": "heptane"
+      }
+     },
+     {
+      "id": "PROD-3",
+      "type": "product",
+      "label": "n-Hexane"
+     },
+     {
+      "id": "PROD-4",
+      "type": "product",
+      "label": "n-Heptane"
+     }
+    ],
+    "streams": [
+     {
+      "id": "S1",
+      "from": {
+       "unit": "FEED-1",
+       "port": "out"
+      },
+      "to": {
+       "unit": "T-1",
+       "port": "in"
+      },
+      "state": {
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       },
+       "molar_flow": {
+        "value": 100.0,
+        "unit": "mol/s"
+       },
+       "vapor_fraction": {
+        "value": 0.0,
+        "unit": "1"
+       },
+       "mole_fractions": {
+        "butane": 0.25,
+        "pentane": 0.25,
+        "hexane": 0.25,
+        "heptane": 0.25
+       }
+      }
+     },
+     {
+      "id": "S2",
+      "from": {
+       "unit": "T-1",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "PROD-1",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S3",
+      "from": {
+       "unit": "T-1",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "T-2",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S4",
+      "from": {
+       "unit": "T-2",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "PROD-2",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S5",
+      "from": {
+       "unit": "T-2",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "T-3",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S6",
+      "from": {
+       "unit": "T-3",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "PROD-3",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S7",
+      "from": {
+       "unit": "T-3",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "PROD-4",
+       "port": "in"
+      }
+     }
+    ],
+    "layout": {
+     "PROD-1": {
+      "x": 800,
+      "y": 0
+     },
+     "PROD-2": {
+      "x": 800,
+      "y": 210
+     },
+     "PROD-3": {
+      "x": 800,
+      "y": 420
+     },
+     "PROD-4": {
+      "x": 800,
+      "y": 630
+     },
+     "T-3": {
+      "x": 600,
+      "y": 525.0
+     },
+     "T-2": {
+      "x": 400,
+      "y": 367.5
+     },
+     "T-1": {
+      "x": 200,
+      "y": 183.75
+     },
+     "FEED-1": {
+      "x": 0,
+      "y": 183.75
+     }
+    }
+   },
+   "validation": "not_validated",
+   "screening": {
+    "status": "kept",
+    "reasons": [
+     {
+      "code": "within_screening_error",
+      "params": {
+       "best": "SEQ-1"
+      },
+      "figures": [
+       {
+        "quantity": "screening_measure",
+        "value": 5.0,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       },
+       {
+        "quantity": "best_measure",
+        "value": 5.0,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       },
+       {
+        "quantity": "screening_error",
+        "value": 0.3,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       }
+      ]
+     }
+    ],
+    "figures": []
+   },
+   "rigorous": {
+    "status": "not_run",
+    "reasons": [],
+    "figures": [],
+    "products": []
+   },
+   "cost": {
+    "status": "not_run",
+    "reasons": [],
+    "figures": []
+   },
+   "verdict": {
+    "status": "pending",
+    "reasons": []
+   }
+  },
+  {
+   "id": "SEQ-2",
+   "structure": "A/BCD, BC/D, B/C",
+   "columns": [
+    {
+     "unit": "T-1",
+     "distillate": [
+      "butane"
+     ],
+     "bottoms": [
+      "pentane",
+      "hexane",
+      "heptane"
+     ]
+    },
+    {
+     "unit": "T-2",
+     "distillate": [
+      "pentane",
+      "hexane"
+     ],
+     "bottoms": [
+      "heptane"
+     ]
+    },
+    {
+     "unit": "T-3",
+     "distillate": [
+      "pentane"
+     ],
+     "bottoms": [
+      "hexane"
+     ]
+    }
+   ],
+   "products": {
+    "butane": "S2",
+    "pentane": "S5",
+    "hexane": "S6",
+    "heptane": "S7"
+   },
+   "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Sequence A/BCD, BC/D, B/C",
+    "description": "Generated sequence of simple columns, designed with the shortcut method. Results for four components and more are not validated.",
+    "components": [
+     {
+      "id": "butane",
+      "name": "n-Butane",
+      "cas": "106-97-8"
+     },
+     {
+      "id": "pentane",
+      "name": "n-Pentane",
+      "cas": "109-66-0"
+     },
+     {
+      "id": "hexane",
+      "name": "n-Hexane",
+      "cas": "110-54-3"
+     },
+     {
+      "id": "heptane",
+      "name": "n-Heptane",
+      "cas": "142-82-5"
+     }
+    ],
+    "thermo": {
+     "package": "PR",
+     "binary_parameters": [],
+     "henry_components": []
+    },
+    "units": [
+     {
+      "id": "FEED-1",
+      "type": "feed",
+      "label": "Feed"
+     },
+     {
+      "id": "T-1",
+      "type": "shortcut_column",
+      "label": "butane / pentane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.985,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "butane",
+       "heavy_key": "pentane"
+      }
+     },
+     {
+      "id": "PROD-1",
+      "type": "product",
+      "label": "n-Butane"
+     },
+     {
+      "id": "T-2",
+      "type": "shortcut_column",
+      "label": "hexane / heptane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.985,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "hexane",
+       "heavy_key": "heptane"
+      }
+     },
+     {
+      "id": "T-3",
+      "type": "shortcut_column",
+      "label": "pentane / hexane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.989951310473428,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.989951310473428,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "pentane",
+       "heavy_key": "hexane"
+      }
+     },
+     {
+      "id": "PROD-2",
+      "type": "product",
+      "label": "n-Pentane"
+     },
+     {
+      "id": "PROD-3",
+      "type": "product",
+      "label": "n-Hexane"
+     },
+     {
+      "id": "PROD-4",
+      "type": "product",
+      "label": "n-Heptane"
+     }
+    ],
+    "streams": [
+     {
+      "id": "S1",
+      "from": {
+       "unit": "FEED-1",
+       "port": "out"
+      },
+      "to": {
+       "unit": "T-1",
+       "port": "in"
+      },
+      "state": {
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       },
+       "molar_flow": {
+        "value": 100.0,
+        "unit": "mol/s"
+       },
+       "vapor_fraction": {
+        "value": 0.0,
+        "unit": "1"
+       },
+       "mole_fractions": {
+        "butane": 0.25,
+        "pentane": 0.25,
+        "hexane": 0.25,
+        "heptane": 0.25
+       }
+      }
+     },
+     {
+      "id": "S2",
+      "from": {
+       "unit": "T-1",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "PROD-1",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S3",
+      "from": {
+       "unit": "T-1",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "T-2",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S4",
+      "from": {
+       "unit": "T-2",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "T-3",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S5",
+      "from": {
+       "unit": "T-3",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "PROD-2",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S6",
+      "from": {
+       "unit": "T-3",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "PROD-3",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S7",
+      "from": {
+       "unit": "T-2",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "PROD-4",
+       "port": "in"
+      }
+     }
+    ],
+    "layout": {
+     "PROD-1": {
+      "x": 800,
+      "y": 0
+     },
+     "PROD-2": {
+      "x": 800,
+      "y": 210
+     },
+     "PROD-3": {
+      "x": 800,
+      "y": 420
+     },
+     "T-3": {
+      "x": 600,
+      "y": 315.0
+     },
+     "PROD-4": {
+      "x": 800,
+      "y": 630
+     },
+     "T-2": {
+      "x": 400,
+      "y": 472.5
+     },
+     "T-1": {
+      "x": 200,
+      "y": 236.25
+     },
+     "FEED-1": {
+      "x": 0,
+      "y": 236.25
+     }
+    }
+   },
+   "validation": "not_validated",
+   "screening": {
+    "status": "eliminated",
+    "reasons": [
+     {
+      "code": "clearly_worse",
+      "params": {
+       "best": "SEQ-1"
+      },
+      "figures": [
+       {
+        "quantity": "screening_measure",
+        "value": 9.0,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       },
+       {
+        "quantity": "best_measure",
+        "value": 5.0,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       },
+       {
+        "quantity": "screening_error",
+        "value": 0.3,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       }
+      ]
+     }
+    ],
+    "figures": []
+   },
+   "rigorous": {
+    "status": "not_run",
+    "reasons": [],
+    "figures": [],
+    "products": []
+   },
+   "cost": {
+    "status": "not_run",
+    "reasons": [],
+    "figures": []
+   },
+   "verdict": {
+    "status": "pending",
+    "reasons": []
+   }
+  },
+  {
+   "id": "SEQ-3",
+   "structure": "AB/CD, A/B, C/D",
+   "columns": [
+    {
+     "unit": "T-1",
+     "distillate": [
+      "butane",
+      "pentane"
+     ],
+     "bottoms": [
+      "hexane",
+      "heptane"
+     ]
+    },
+    {
+     "unit": "T-2",
+     "distillate": [
+      "butane"
+     ],
+     "bottoms": [
+      "pentane"
+     ]
+    },
+    {
+     "unit": "T-3",
+     "distillate": [
+      "hexane"
+     ],
+     "bottoms": [
+      "heptane"
+     ]
+    }
+   ],
+   "products": {
+    "butane": "S3",
+    "pentane": "S4",
+    "hexane": "S6",
+    "heptane": "S7"
+   },
+   "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Sequence AB/CD, A/B, C/D",
+    "description": "Generated sequence of simple columns, designed with the shortcut method. Results for four components and more are not validated.",
+    "components": [
+     {
+      "id": "butane",
+      "name": "n-Butane",
+      "cas": "106-97-8"
+     },
+     {
+      "id": "pentane",
+      "name": "n-Pentane",
+      "cas": "109-66-0"
+     },
+     {
+      "id": "hexane",
+      "name": "n-Hexane",
+      "cas": "110-54-3"
+     },
+     {
+      "id": "heptane",
+      "name": "n-Heptane",
+      "cas": "142-82-5"
+     }
+    ],
+    "thermo": {
+     "package": "PR",
+     "binary_parameters": [],
+     "henry_components": []
+    },
+    "units": [
+     {
+      "id": "FEED-1",
+      "type": "feed",
+      "label": "Feed"
+     },
+     {
+      "id": "T-1",
+      "type": "shortcut_column",
+      "label": "pentane / hexane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "pentane",
+       "heavy_key": "hexane"
+      }
+     },
+     {
+      "id": "T-2",
+      "type": "shortcut_column",
+      "label": "butane / pentane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.984850046377409,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "butane",
+       "heavy_key": "pentane"
+      }
+     },
+     {
+      "id": "PROD-1",
+      "type": "product",
+      "label": "n-Butane"
+     },
+     {
+      "id": "PROD-2",
+      "type": "product",
+      "label": "n-Pentane"
+     },
+     {
+      "id": "T-3",
+      "type": "shortcut_column",
+      "label": "hexane / heptane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.984850046377409,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "hexane",
+       "heavy_key": "heptane"
+      }
+     },
+     {
+      "id": "PROD-3",
+      "type": "product",
+      "label": "n-Hexane"
+     },
+     {
+      "id": "PROD-4",
+      "type": "product",
+      "label": "n-Heptane"
+     }
+    ],
+    "streams": [
+     {
+      "id": "S1",
+      "from": {
+       "unit": "FEED-1",
+       "port": "out"
+      },
+      "to": {
+       "unit": "T-1",
+       "port": "in"
+      },
+      "state": {
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       },
+       "molar_flow": {
+        "value": 100.0,
+        "unit": "mol/s"
+       },
+       "vapor_fraction": {
+        "value": 0.0,
+        "unit": "1"
+       },
+       "mole_fractions": {
+        "butane": 0.25,
+        "pentane": 0.25,
+        "hexane": 0.25,
+        "heptane": 0.25
+       }
+      }
+     },
+     {
+      "id": "S2",
+      "from": {
+       "unit": "T-1",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "T-2",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S3",
+      "from": {
+       "unit": "T-2",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "PROD-1",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S4",
+      "from": {
+       "unit": "T-2",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "PROD-2",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S5",
+      "from": {
+       "unit": "T-1",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "T-3",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S6",
+      "from": {
+       "unit": "T-3",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "PROD-3",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S7",
+      "from": {
+       "unit": "T-3",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "PROD-4",
+       "port": "in"
+      }
+     }
+    ],
+    "layout": {
+     "PROD-1": {
+      "x": 600,
+      "y": 0
+     },
+     "PROD-2": {
+      "x": 600,
+      "y": 210
+     },
+     "T-2": {
+      "x": 400,
+      "y": 105.0
+     },
+     "PROD-3": {
+      "x": 600,
+      "y": 420
+     },
+     "PROD-4": {
+      "x": 600,
+      "y": 630
+     },
+     "T-3": {
+      "x": 400,
+      "y": 525.0
+     },
+     "T-1": {
+      "x": 200,
+      "y": 315.0
+     },
+     "FEED-1": {
+      "x": 0,
+      "y": 315.0
+     }
+    }
+   },
+   "validation": "not_validated",
+   "screening": {
+    "status": "kept",
+    "reasons": [
+     {
+      "code": "within_screening_error",
+      "params": {
+       "best": "SEQ-1"
+      },
+      "figures": [
+       {
+        "quantity": "screening_measure",
+        "value": 5.0,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       },
+       {
+        "quantity": "best_measure",
+        "value": 5.0,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       },
+       {
+        "quantity": "screening_error",
+        "value": 0.3,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       }
+      ]
+     }
+    ],
+    "figures": []
+   },
+   "rigorous": {
+    "status": "not_run",
+    "reasons": [],
+    "figures": [],
+    "products": []
+   },
+   "cost": {
+    "status": "not_run",
+    "reasons": [],
+    "figures": []
+   },
+   "verdict": {
+    "status": "pending",
+    "reasons": []
+   }
+  },
+  {
+   "id": "SEQ-4",
+   "structure": "ABC/D, A/BC, B/C",
+   "columns": [
+    {
+     "unit": "T-1",
+     "distillate": [
+      "butane",
+      "pentane",
+      "hexane"
+     ],
+     "bottoms": [
+      "heptane"
+     ]
+    },
+    {
+     "unit": "T-2",
+     "distillate": [
+      "butane"
+     ],
+     "bottoms": [
+      "pentane",
+      "hexane"
+     ]
+    },
+    {
+     "unit": "T-3",
+     "distillate": [
+      "pentane"
+     ],
+     "bottoms": [
+      "hexane"
+     ]
+    }
+   ],
+   "products": {
+    "butane": "S3",
+    "pentane": "S5",
+    "hexane": "S6",
+    "heptane": "S7"
+   },
+   "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Sequence ABC/D, A/BC, B/C",
+    "description": "Generated sequence of simple columns, designed with the shortcut method. Results for four components and more are not validated.",
+    "components": [
+     {
+      "id": "butane",
+      "name": "n-Butane",
+      "cas": "106-97-8"
+     },
+     {
+      "id": "pentane",
+      "name": "n-Pentane",
+      "cas": "109-66-0"
+     },
+     {
+      "id": "hexane",
+      "name": "n-Hexane",
+      "cas": "110-54-3"
+     },
+     {
+      "id": "heptane",
+      "name": "n-Heptane",
+      "cas": "142-82-5"
+     }
+    ],
+    "thermo": {
+     "package": "PR",
+     "binary_parameters": [],
+     "henry_components": []
+    },
+    "units": [
+     {
+      "id": "FEED-1",
+      "type": "feed",
+      "label": "Feed"
+     },
+     {
+      "id": "T-1",
+      "type": "shortcut_column",
+      "label": "hexane / heptane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.985,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "hexane",
+       "heavy_key": "heptane"
+      }
+     },
+     {
+      "id": "T-2",
+      "type": "shortcut_column",
+      "label": "butane / pentane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.985,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "butane",
+       "heavy_key": "pentane"
+      }
+     },
+     {
+      "id": "PROD-1",
+      "type": "product",
+      "label": "n-Butane"
+     },
+     {
+      "id": "T-3",
+      "type": "shortcut_column",
+      "label": "pentane / hexane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.989951310473428,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.989951310473428,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "pentane",
+       "heavy_key": "hexane"
+      }
+     },
+     {
+      "id": "PROD-2",
+      "type": "product",
+      "label": "n-Pentane"
+     },
+     {
+      "id": "PROD-3",
+      "type": "product",
+      "label": "n-Hexane"
+     },
+     {
+      "id": "PROD-4",
+      "type": "product",
+      "label": "n-Heptane"
+     }
+    ],
+    "streams": [
+     {
+      "id": "S1",
+      "from": {
+       "unit": "FEED-1",
+       "port": "out"
+      },
+      "to": {
+       "unit": "T-1",
+       "port": "in"
+      },
+      "state": {
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       },
+       "molar_flow": {
+        "value": 100.0,
+        "unit": "mol/s"
+       },
+       "vapor_fraction": {
+        "value": 0.0,
+        "unit": "1"
+       },
+       "mole_fractions": {
+        "butane": 0.25,
+        "pentane": 0.25,
+        "hexane": 0.25,
+        "heptane": 0.25
+       }
+      }
+     },
+     {
+      "id": "S2",
+      "from": {
+       "unit": "T-1",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "T-2",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S3",
+      "from": {
+       "unit": "T-2",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "PROD-1",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S4",
+      "from": {
+       "unit": "T-2",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "T-3",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S5",
+      "from": {
+       "unit": "T-3",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "PROD-2",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S6",
+      "from": {
+       "unit": "T-3",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "PROD-3",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S7",
+      "from": {
+       "unit": "T-1",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "PROD-4",
+       "port": "in"
+      }
+     }
+    ],
+    "layout": {
+     "PROD-1": {
+      "x": 800,
+      "y": 0
+     },
+     "PROD-2": {
+      "x": 800,
+      "y": 210
+     },
+     "PROD-3": {
+      "x": 800,
+      "y": 420
+     },
+     "T-3": {
+      "x": 600,
+      "y": 315.0
+     },
+     "T-2": {
+      "x": 400,
+      "y": 157.5
+     },
+     "PROD-4": {
+      "x": 800,
+      "y": 630
+     },
+     "T-1": {
+      "x": 200,
+      "y": 393.75
+     },
+     "FEED-1": {
+      "x": 0,
+      "y": 393.75
+     }
+    }
+   },
+   "validation": "not_validated",
+   "screening": {
+    "status": "kept",
+    "reasons": [
+     {
+      "code": "within_screening_error",
+      "params": {
+       "best": "SEQ-1"
+      },
+      "figures": [
+       {
+        "quantity": "screening_measure",
+        "value": 5.0,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       },
+       {
+        "quantity": "best_measure",
+        "value": 5.0,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       },
+       {
+        "quantity": "screening_error",
+        "value": 0.3,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       }
+      ]
+     }
+    ],
+    "figures": []
+   },
+   "rigorous": {
+    "status": "not_run",
+    "reasons": [],
+    "figures": [],
+    "products": []
+   },
+   "cost": {
+    "status": "not_run",
+    "reasons": [],
+    "figures": []
+   },
+   "verdict": {
+    "status": "pending",
+    "reasons": []
+   }
+  },
+  {
+   "id": "SEQ-5",
+   "structure": "ABC/D, AB/C, A/B",
+   "columns": [
+    {
+     "unit": "T-1",
+     "distillate": [
+      "butane",
+      "pentane",
+      "hexane"
+     ],
+     "bottoms": [
+      "heptane"
+     ]
+    },
+    {
+     "unit": "T-2",
+     "distillate": [
+      "butane",
+      "pentane"
+     ],
+     "bottoms": [
+      "hexane"
+     ]
+    },
+    {
+     "unit": "T-3",
+     "distillate": [
+      "butane"
+     ],
+     "bottoms": [
+      "pentane"
+     ]
+    }
+   ],
+   "products": {
+    "butane": "S4",
+    "pentane": "S5",
+    "hexane": "S6",
+    "heptane": "S7"
+   },
+   "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Sequence ABC/D, AB/C, A/B",
+    "description": "Generated sequence of simple columns, designed with the shortcut method. Results for four components and more are not validated.",
+    "components": [
+     {
+      "id": "butane",
+      "name": "n-Butane",
+      "cas": "106-97-8"
+     },
+     {
+      "id": "pentane",
+      "name": "n-Pentane",
+      "cas": "109-66-0"
+     },
+     {
+      "id": "hexane",
+      "name": "n-Hexane",
+      "cas": "110-54-3"
+     },
+     {
+      "id": "heptane",
+      "name": "n-Heptane",
+      "cas": "142-82-5"
+     }
+    ],
+    "thermo": {
+     "package": "PR",
+     "binary_parameters": [],
+     "henry_components": []
+    },
+    "units": [
+     {
+      "id": "FEED-1",
+      "type": "feed",
+      "label": "Feed"
+     },
+     {
+      "id": "T-1",
+      "type": "shortcut_column",
+      "label": "hexane / heptane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.985,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "hexane",
+       "heavy_key": "heptane"
+      }
+     },
+     {
+      "id": "T-2",
+      "type": "shortcut_column",
+      "label": "pentane / hexane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.989951310473428,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "pentane",
+       "heavy_key": "hexane"
+      }
+     },
+     {
+      "id": "T-3",
+      "type": "shortcut_column",
+      "label": "butane / pentane",
+      "specs": {
+       "lk_recovery": {
+        "value": 0.9901020408163265,
+        "unit": "1"
+       },
+       "hk_recovery": {
+        "value": 0.984850046377409,
+        "unit": "1"
+       },
+       "reflux_ratio_factor": {
+        "value": 1.2,
+        "unit": "1"
+       },
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       }
+      },
+      "options": {
+       "light_key": "butane",
+       "heavy_key": "pentane"
+      }
+     },
+     {
+      "id": "PROD-1",
+      "type": "product",
+      "label": "n-Butane"
+     },
+     {
+      "id": "PROD-2",
+      "type": "product",
+      "label": "n-Pentane"
+     },
+     {
+      "id": "PROD-3",
+      "type": "product",
+      "label": "n-Hexane"
+     },
+     {
+      "id": "PROD-4",
+      "type": "product",
+      "label": "n-Heptane"
+     }
+    ],
+    "streams": [
+     {
+      "id": "S1",
+      "from": {
+       "unit": "FEED-1",
+       "port": "out"
+      },
+      "to": {
+       "unit": "T-1",
+       "port": "in"
+      },
+      "state": {
+       "pressure": {
+        "value": 200000.0,
+        "unit": "Pa"
+       },
+       "molar_flow": {
+        "value": 100.0,
+        "unit": "mol/s"
+       },
+       "vapor_fraction": {
+        "value": 0.0,
+        "unit": "1"
+       },
+       "mole_fractions": {
+        "butane": 0.25,
+        "pentane": 0.25,
+        "hexane": 0.25,
+        "heptane": 0.25
+       }
+      }
+     },
+     {
+      "id": "S2",
+      "from": {
+       "unit": "T-1",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "T-2",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S3",
+      "from": {
+       "unit": "T-2",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "T-3",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S4",
+      "from": {
+       "unit": "T-3",
+       "port": "distillate"
+      },
+      "to": {
+       "unit": "PROD-1",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S5",
+      "from": {
+       "unit": "T-3",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "PROD-2",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S6",
+      "from": {
+       "unit": "T-2",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "PROD-3",
+       "port": "in"
+      }
+     },
+     {
+      "id": "S7",
+      "from": {
+       "unit": "T-1",
+       "port": "bottoms"
+      },
+      "to": {
+       "unit": "PROD-4",
+       "port": "in"
+      }
+     }
+    ],
+    "layout": {
+     "PROD-1": {
+      "x": 800,
+      "y": 0
+     },
+     "PROD-2": {
+      "x": 800,
+      "y": 210
+     },
+     "T-3": {
+      "x": 600,
+      "y": 105.0
+     },
+     "PROD-3": {
+      "x": 800,
+      "y": 420
+     },
+     "T-2": {
+      "x": 400,
+      "y": 262.5
+     },
+     "PROD-4": {
+      "x": 800,
+      "y": 630
+     },
+     "T-1": {
+      "x": 200,
+      "y": 446.25
+     },
+     "FEED-1": {
+      "x": 0,
+      "y": 446.25
+     }
+    }
+   },
+   "validation": "not_validated",
+   "screening": {
+    "status": "kept",
+    "reasons": [
+     {
+      "code": "within_screening_error",
+      "params": {
+       "best": "SEQ-1"
+      },
+      "figures": [
+       {
+        "quantity": "screening_measure",
+        "value": 5.0,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       },
+       {
+        "quantity": "best_measure",
+        "value": 5.0,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       },
+       {
+        "quantity": "screening_error",
+        "value": 0.3,
+        "unit": "1",
+        "source": {
+         "kind": "calculation",
+         "ref": "invented for a test"
+        }
+       }
+      ]
+     }
+    ],
+    "figures": []
+   },
+   "rigorous": {
+    "status": "not_run",
+    "reasons": [],
+    "figures": [],
+    "products": []
+   },
+   "cost": {
+    "status": "not_run",
+    "reasons": [],
+    "figures": []
+   },
+   "verdict": {
+    "status": "pending",
+    "reasons": []
+   }
+  }
+ ],
+ "halted": []
+}

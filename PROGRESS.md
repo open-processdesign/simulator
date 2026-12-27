@@ -2659,3 +2659,9 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - done: `synthesis/sequences.py` lists every sequence of simple columns for 3 to 6 components, each as an editable flowsheet with shortcut columns; `synthesis/contract.py` holds the data that T1372 to T1376 exchange (D769). `runtime.distillation_sequences_json` gives both to the app; there is no screen yet.
 - results that change: none.
 - next / blockers: T1372 (screening). For T1373 and T1374: take a `Comparison`, fill `rigorous`, `cost`, `basis` and `search`, and add new reasons to `REASONS`.
+
+## 2026-12-27 · T1376, part 1 · Claude (Duet)
+- done: *Analysis → Studies → Distillation sequences* lists the sequences of T1371 side by side, in English and Turkish and at phone width; every one opens as a flowsheet in a tab of its own or is saved as a file (D776). Verdicts, costs, products and stops are drawn from the shared data and tested with invented comparisons (`engine/tests/test_sequence_fixtures.py`), which the app refuses to show.
+- checked: a browser test opens both sequences of a ternary feed, solves them, saves them and gets the same numbers from the file in another browser.
+- results that change: none.
+- next / blockers: T1376 stays open until the real calculation is connected. To connect a step, add its call to `web/src/synthesis/steps.ts` and `web/src/engine/bootstrap.ts`: the screening (T1372), the report (T1375), then T1373 and T1374. For T1373 and T1374: a call that takes a comparison and returns `{ok, comparison, issues}`, in pieces short enough to stop in between (D776).

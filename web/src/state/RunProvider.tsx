@@ -47,6 +47,8 @@ export interface TraceStep {
   key: string;
   values?: Record<string, Quantity>;
   table?: { columns: { name: string; unit: string }[]; rows: { label: string; values: number[] }[] };
+  /** Lowest and highest number for which the source gives the equation, in the unit of the value (T1411). */
+  limits?: Record<string, [number, number]>;
 }
 
 export interface Trace {

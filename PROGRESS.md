@@ -2903,3 +2903,7 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - not done: no button beside the figures of the other analysis tools, which have no steps.
 - next / blockers: T1411 needs T1401.
+
+## 27 December 2026 — T1411: limits, other ways and evidence at the step (Claude, Duet)
+
+A fold at every calculation step shows the range of use with its source, what else the app offers, and the published cases of the unit (D920). Costs send the range of their correlation with the step, so the app prints it beside the size that was used. The limits of the property methods come from the data file of T1412 and the cases from T1401; nothing is copied. The tests cover the choice of limits, a unit with a method of its own, a size outside its range, and the published cases.

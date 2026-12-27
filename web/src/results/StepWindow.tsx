@@ -38,7 +38,7 @@ export function StepWindow({ label, results: list, choose, first, onClose }: Ste
         {found ? (
           <>
             {!asked.entered && <p className="text-muted">{t("trace.place", { n: found.index + 1, count: found.trace.steps.length, id: found.source.label })}</p>}
-            <ol><TraceStepView step={found.trace.steps[found.index]} n={found.index + 1} findings={[]} /></ol>
+            <ol><TraceStepView step={found.trace.steps[found.index]} n={found.index + 1} place={found.source.label} findings={[]} /></ol>
           </>
         ) : !asked.entered && <p>{t(asked.needsRun ? "trace.needs_run" : "trace.no_step")}</p>}
         {place?.trace && (found ? place.trace.steps.length > 1 : true) && (

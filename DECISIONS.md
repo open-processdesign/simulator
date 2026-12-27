@@ -1801,3 +1801,13 @@ An information button opens a window with the one step that gave the number; all
 **How the step is found.** By the name of the result *and its value*: a step is shown only if it holds that number (to nine digits, as the engine sends it). A step that ends with the number comes before one that only uses it. So an earlier trial with another number is never shown as the origin of a result. Properties of a stream come from the steps of the stream; its temperature, pressure, flow and composition come from the unit it leaves.
 
 **Without a step** the window says which of three it is: the number was entered; it has no step of its own (internal rates of return, viscosity, entropy, results of rigorous columns that belong to all stages at once), with the steps of its unit below; or the file was opened and not run, since the steps of streams are not saved (D918).
+
+## D920 — Limits, other ways and evidence at a calculation step (Claude, Duet; T1411)
+
+Every step has a fold with three parts. It is closed at first, because the equation and its numbers are what was asked for.
+
+- **Range of use.** Three origins, all with a source beside them: limits written in the theory manual for this equation (with the book named there), limits of the property method from the file of T1412, and the range of a correlation that the engine itself used, printed next to the number of this flowsheet. A balance, a definition or a choice of the user is called that and gets no limit. Where nothing states one, the step says that no range is known from the source; none is estimated.
+- **Other ways** are only those that the app offers today for the same task: other methods, a rigorous unit instead of a shortcut, an input instead of a rating. It is a list, not a recommendation; which one suits is the subject of T1413–T1422.
+- **Published cases** are those of the evidence list (T1401, D901) for the unit whose step it is. A case is compared with a unit or its phase equilibrium, never with one equation, so all steps of a unit show the same cases. Steps of costs, streams and solvers have no such comparison and say so. After a change of the flowsheet the cases are hidden until the next run, since they were matched to the old conditions.
+
+The table that joins steps with limits is `web/src/results/stepLimits.ts`. A test fails when a step has no rule or a rule fits no step, so a new step cannot arrive without this question being answered.

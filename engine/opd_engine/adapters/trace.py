@@ -61,12 +61,15 @@ def q(value: float, unit: str) -> dict[str, Any]:
 
 
 def step(key: str, values: dict[str, dict[str, Any]] | None = None,
-         table: dict[str, Any] | None = None) -> dict[str, Any]:
+         table: dict[str, Any] | None = None, limits: dict[str, tuple[float, float]] | None = None) -> dict[str, Any]:
+    """`limits`: lowest and highest number for which the source of the equation gives it, by the name of the value and in its unit (T1411)."""
     out: dict[str, Any] = {"key": key}
     if values:
         out["values"] = values
     if table:
         out["table"] = table
+    if limits:
+        out["limits"] = {name: [float(low), float(high)] for name, (low, high) in limits.items()}
     return out
 
 

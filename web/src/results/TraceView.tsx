@@ -5,6 +5,7 @@ import type { Flowsheet } from "@/opd/types";
 import { useRun, type Trace, type TraceStep } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { useExplanation, type Finding } from "./useExplanation";
+import { StepNotes } from "./StepNotes";
 import { TRACE_STEPS } from "./traceCatalog";
 import { traceName } from "./traceName";
 import { traceLabel, traceTable, traceValue } from "./traceValue";
@@ -51,7 +52,7 @@ export function TraceSection({ traces, streams = {}, doc }: { traces: Record<str
           </select>
         </label>
       )}
-      {current && <TraceView tab id={traceName(t, active)} trace={current} findings={explanation?.units[active]?.findings} />}
+      {current && <TraceView tab id={traceName(t, active)} place={active} trace={current} findings={explanation?.units[active]?.findings} />}
     </section>
   );
 }
@@ -82,13 +83,13 @@ export function CalculationSteps({ traces, label }: { traces?: Record<string, Tr
   );
 }
 
-export function TraceView({ id, trace, findings, tab }: { id: string; trace: Trace; /** Shown under a tab. */ tab?: boolean; /** What the numbers of a step say (T318). */ findings?: Finding[] }) {
+export function TraceView({ id, place, trace, findings, tab }: { id: string; /** Id of the trace, where `id` is a name for the reader. */ place?: string; trace: Trace; /** Shown under a tab. */ tab?: boolean; /** What the numbers of a step say (T318). */ findings?: Finding[] }) {
   const { t } = useTranslation();
   return (
     <div role={tab ? "tabpanel" : "group"} aria-label={t("trace.for_unit", { id })} className="rounded-md border border-border bg-surface p-4">
       <ol className="flex flex-col gap-4">
         {trace.steps.map((step, n) => (
-          <TraceStepView key={`${step.key}-${n}`} step={step} n={n + 1} findings={findings?.filter((f) => f.step === n) ?? []} />
+          <TraceStepView key={`${step.key}-${n}`} step={step} n={n + 1} place={place ?? id} findings={findings?.filter((f) => f.step === n) ?? []} />
         ))}
       </ol>
       {trace.references && trace.references.length > 0 && (
@@ -103,7 +104,7 @@ export function TraceView({ id, trace, findings, tab }: { id: string; trace: Tra
   );
 }
 
-export function TraceStepView({ step, n, findings }: { step: TraceStep; n: number; findings: Finding[] }) {
+export function TraceStepView({ step, n, place, findings }: { step: TraceStep; n: number; place?: string; findings: Finding[] }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage;
   const units = useUnits();
@@ -149,6 +150,7 @@ export function TraceStepView({ step, n, findings }: { step: TraceStep; n: numbe
           </table>
         </div>
       )}
+      <StepNotes step={step} place={place} />
     </li>
   );
 }

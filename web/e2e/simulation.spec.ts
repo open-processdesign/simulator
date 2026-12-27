@@ -93,6 +93,10 @@ test("a result opens the step that gave it, by keyboard and on a phone", async (
   await page.getByRole("button", { name: /^How it was calculated: .*[Dd]uty/ }).first().click();
   const step = page.getByRole("dialog");
   await expect(step).toContainText(/Step \d+ of \d+ · F-101/);
+  // Limits, other ways and the published cases of the unit (T1411).
+  await step.getByText("Range of use, other ways and evidence").first().click();
+  const cases = step.locator("section").filter({ has: page.getByRole("heading", { name: "Published cases" }) });
+  await expect(cases).toContainText("F-101", { timeout: 60_000 });
   const box = (await step.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(390);

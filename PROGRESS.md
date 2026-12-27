@@ -4,6 +4,7 @@ Append one entry per session, newest at the bottom. Keep it short.
 
 Template:
 ```
+
 ## YYYY-MM-DD — <agent> — <task id>
 - Done:
 - Tests:
@@ -2737,3 +2738,10 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.
 - results that change: none.
 - known limits: at the default targets of 98 % a sequence can take minutes in the browser. Mixtures with a wide boiling range (pentane, heptane, nonane) stop at `column_not_converged` ("negative flow") at once; they get no verdict.
+
+## 2026-12-27 · T1407 · Claude (Duet)
+- done: *How these numbers were calculated* under the tables of utilities, equipment costs and cash flow and in the project economics: equation, inputs, result and source of each number, in English and Turkish (D916).
+- checked: each step of a price recalculated by hand in a test; the sums of the steps are the totals shown, on a solved column; a changed coefficient, price, operating time and discount rate changes its step.
+- results that change: none. The answers of `utilities`, `costing` and `cash_flow` have a new field `traces`.
+- not done: steps for the internal rate of return, the depreciation schedule and the minimum selling price.
+- next / blockers: T1408.

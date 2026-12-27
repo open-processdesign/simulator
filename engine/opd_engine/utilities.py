@@ -18,6 +18,8 @@ electricity 473 g/kWh (world average 2024, Ember, Global Electricity Review 2025
 Assumptions of this module: boiler efficiency 85 % and fired-heater efficiency 90 % on the lower
 heating value; refrigeration rejects its heat at 40 °C with 60 % of the Carnot efficiency (used
 for its CO2 only); refrigerant at −20 °C; the power of cooling-water pumps and fans is neglected.
+
+`traces` holds the calculation steps of each load, under its id, and of the yearly totals, under "total" (T1407, D916).
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ import math
 from typing import Any
 
 from .adapter import Issue, Severity, Target
+from .adapters.trace import q, step, table, trace
 from .diagrams import DiagramError, _issue, _number
 
 GJ, KWH = 1e9, 3.6e6
@@ -34,6 +37,10 @@ _BOILER, _FURNACE = 0.85, 0.90
 _POWER_CO2 = 0.473 / KWH
 _REJECT_T, _CARNOT = 313.15, 0.6
 _WATER_P = 516e3
+#: Sources of the default prices and CO2 factors, as named in `trace.refs` of the app. Cooling water has a factor of zero by assumption.
+_PRICE_SOURCE = "wvu_utilities"
+_CO2_SOURCE = {**dict.fromkeys(("lp_steam", "mp_steam", "hp_steam", "fired_heat"), "ipcc_2006"),
+               **dict.fromkeys(("refrigerated_water", "refrigeration", "electricity"), "ember_2025")}
 _NEGLIGIBLE = 1.0  # W; what is left of the duty of an adiabatic flash after convergence
 
 
@@ -191,7 +198,8 @@ def _calculate(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         raise DiagramError("unknown_utility_load", loads=sorted(set(chosen) - set(by_id)) if isinstance(chosen, dict) else [])
 
     issues: list[Issue] = []
-    rows, totals = [], {}
+    rows, totals, traces = [], {}, {}
+    defaults = default_utilities()
     for load in loads:
         kind, amount = load["kind"], load["duty"]
         row = {"id": load["id"], "unit": load["unit"], "result": load["result"], "kind": kind,
@@ -210,6 +218,8 @@ def _calculate(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
                 raise DiagramError("unknown_utility", utility=given)
             name = "electricity"
             used = amount / settings["motor_efficiency"] if kind == "power" else -amount * settings["motor_efficiency"]
+            steps = [step("utility.motor" if kind == "power" else "utility.generator", {
+                "power": q(amount, "W"), "motor_efficiency": q(settings["motor_efficiency"], "1"), "consumption": q(used, "W")})]
         else:
             options = {k: v for k, v in catalogue.items() if v["kind"] == kind}
             if given is not None and given not in options:
@@ -223,19 +233,41 @@ def _calculate(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
             if given is not None and given not in fitting:
                 warn("utility_temperature_cross", utility=given)
             used = amount
+            listed = [name] if given is not None else sorted(fitting, key=lambda k: (k == "fired_heat", options[k]["price"]))
+            steps = [step("utility.chosen" if given is not None else "utility.cheapest", {
+                **({} if load["low"] is None else {"low_temperature": q(load["low"], "K"), "high_temperature": q(load["high"], "K")}),
+                "approach": q(settings["approach"], "K"), "duty": q(amount, "W"),
+            }, table([("supply_temperature", "K"), ("return_temperature", "K"), ("price", "USD/J")],
+                     [(k, [options[k]["supply_temperature"], options[k]["return_temperature"], options[k]["price"]]) for k in listed]))]
         utility = catalogue[name]
         heat = _water_heat(utility) if utility["medium"] else None
-        row |= {"utility": name, "consumption": _q(used, "W"), "annual_cost": _q(used * time * utility["price"], "USD"),
-                "annual_co2": _q(used * time * utility["co2"], "kg")}
+        cost, co2 = used * time * utility["price"], used * time * utility["co2"]
+        row |= {"utility": name, "consumption": _q(used, "W"), "annual_cost": _q(cost, "USD"), "annual_co2": _q(co2, "kg")}
+        steps += [
+            step("utility.annual_cost", {"consumption": q(used, "W"), "operating_time": q(time, "s"), "price": q(utility["price"], "USD/J"),
+                                         "annual_cost": q(cost, "USD")}),
+            step("utility.annual_co2", {"consumption": q(used, "W"), "operating_time": q(time, "s"), "co2_factor": q(utility["co2"], "kg/J"),
+                                        "annual_co2": q(co2, "kg")}),
+        ]
         if heat:
             row["mass_flow"] = _q(used / heat, "kg/s")
+            steps.append(step("utility.mass_flow", {"consumption": q(used, "W"), "heat_per_mass": q(heat, "J/kg"), "mass_flow": q(used / heat, "kg/s")}))
+        # A source is named only for a number that comes from it: a price or factor of the user has none.
+        sources = [ref for ref, own in ((_PRICE_SOURCE, utility["price"] == defaults[name]["price"]),
+                                        (_CO2_SOURCE.get(name), utility["co2"] == defaults[name]["co2"]), ("iapws_if97", heat)) if ref and own]
+        traces[load["id"]] = trace(steps, sources)
         total = totals.setdefault(name, {})
         for key in ("consumption", "mass_flow", "annual_cost", "annual_co2"):
             if key in row:
                 total[key] = _q(total.get(key, {"value": 0.0})["value"] + row[key]["value"], row[key]["unit"])
+    if totals:
+        columns = [("consumption", "W"), ("annual_cost", "USD"), ("annual_co2", "kg")]
+        traces["total"] = trace([step("utility.sum", {
+            k: q(math.fsum(t[k]["value"] for t in totals.values()), unit) for k, unit in columns[1:]
+        }, table(columns, [(name, [t[k]["value"] for k, _ in columns]) for name, t in totals.items()]))], [])
     units = {"supply_temperature": "K", "return_temperature": "K", "price": "USD/J", "co2": "kg/J"}
     return {
-        "ok": True, "loads": rows, "utilities": totals,
+        "ok": True, "loads": rows, "utilities": totals, "traces": traces,
         "totals": {k: _q(math.fsum(t[k]["value"] for t in totals.values()), unit)
                    for k, unit in (("annual_cost", "USD"), ("annual_co2", "kg"))},
         "complete": all(row["utility"] for row in rows),
@@ -252,5 +284,5 @@ def utilities(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     try:
         return _calculate(doc, request)
     except DiagramError as exc:
-        return {"ok": False, "loads": [], "utilities": {}, "totals": {}, "complete": False,
+        return {"ok": False, "loads": [], "utilities": {}, "totals": {}, "traces": {}, "complete": False,
                 "issues": [_issue(Severity.ERROR, exc.code, **exc.params)]}

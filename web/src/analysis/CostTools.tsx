@@ -4,6 +4,8 @@ import { QuantityField } from "@/components/QuantityField";
 import { Button } from "@/components/ui/button";
 import type { AnalysisResult, EquipmentCost } from "@/engine/bootstrap";
 import { formatNumber } from "@/lib/format";
+import { CalculationSteps } from "@/results/TraceView";
+import { rowLabel } from "@/results/traceValue";
 import type { EconomicsInputs } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
@@ -127,6 +129,10 @@ export function Utilities() {
                 show("mass_flow", load.mass_flow?.value), show("money", load.annual_cost?.value), show("emission", load.annual_co2?.value)] }))} />
             <UseInEconomics label={t("analysis.utilities.use")} input={{ annual_opex: Math.round(result.totals!.annual_cost.value) }} />
           </Card>
+          <CalculationSteps traces={result.traces} label={(id) => {
+            const [unit, name] = id.split("/");
+            return id === "total" ? t("trace.total") : `${unit} · ${t(`flowsheet.specs.${name}`)}`;
+          }} />
         </>
       )}
     </ToolLayout>
@@ -182,6 +188,7 @@ export function EquipmentCosts() {
                 </>
               )}
             </Card>
+            <CalculationSteps traces={result.traces} label={(id) => (id === "total" ? t("trace.total") : rowLabel(t, "equipment", id))} />
           </>
         );
       }}

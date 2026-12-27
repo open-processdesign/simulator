@@ -2677,3 +2677,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: reports of screened comparisons of benzene, toluene and p-xylene (one sequence left out), ethanol, water and propylene glycol (halted by the azeotrope) and four alkanes, read in English and Turkish.
 - results that change: none.
 - next / blockers: as in the entry above, T1373 and T1374.
+
+## 2026-12-27 · T1373 · ChatGPT
+- Added synthesis.evaluate.evaluate for screened ternary sequences. Kept original stream ids, generated ordinary rigorous OPD columns and checked every product, both column balances and the overall balance (D852).
+- Checked editable replay, matched purities with different recoveries, impossible fixed cuts, failed solves, open balances and screening exclusions.
+- Next / blockers: T1374 uses the solved documents to size, cost and improve designs on one basis. No published ranking inferred.

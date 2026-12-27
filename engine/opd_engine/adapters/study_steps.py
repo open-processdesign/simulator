@@ -49,8 +49,11 @@ class Steps:
                 result = uncertainty.uncertainty(doc, request, self)
                 result["issues"] = [_issue_dict(i) for i in result["issues"]]
             elif mode == "optimize":
+                request = dict(request)
+                starts = request.pop("starts", 1)
+                seed = request.pop("seed", 0)
                 study = Study.model_validate({**(doc.get("study") or {}), "optimize": request, "sensitivity": None})
-                runner = StudyRunner(doc, study)
+                runner = StudyRunner(doc, study, starts=starts, seed=seed)
                 runner.progress = self.preview
                 solved, details = runner.run(self.simulate)
                 result = {**self.preview, "ok": solved.converged, "issues": [_issue_dict(i) for i in solved.issues], **details}

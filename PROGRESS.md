@@ -2880,3 +2880,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none. `results.traces` has entries for loops and the optimiser; the answer of a failed run has a new field `traces`.
 - not done: why SciPy ended a search is not recorded, because `study.py` belongs to ChatGPT's track.
 - next / blockers: T1409.
+
+## 2026-12-27 · T1502 · ChatGPT
+- Seeded starts in the Study preview (#417). One start remains the default. Additional starts participate in the same solve budget.
+- In the analytic two-well tests with seed 0 the known minimum is zero. One start missed it in both dimensions (loss 0.0001). Four starts gave 0 in one dimension and 1.42e-13 in two. Repeated paths and paused heater results matched. 64 engine and six web tests passed, plus TypeScript and English/Turkish layout checks.
+- Next / blockers: T1503. G1 remains closed.

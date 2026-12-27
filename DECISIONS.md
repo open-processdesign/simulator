@@ -1821,3 +1821,7 @@ A run that fails has no results, and nothing is added to the flowsheet. Its step
 **The optimiser is watched from outside.** `adapters/study.py` belongs to the other side (`docs/WORK_SPLIT.md`), so the recorder sees the flowsheets that it solves, not the answer of SciPy. It can say that every combination was tried, or that two trials in a row came within 10⁻⁵ of the range of the inputs; otherwise it says that the search ended and that the reason is not recorded. It never says that the limit of trials or the tolerance was the cause without knowing it.
 
 Not covered: the search for the temperature of a flash, the integration of a reactor and the simultaneous solution of a flowsheet, which has its own convergence chart.
+
+## D951 — Seeded local searches in the Study preview (T1502)
+
+Keep the original scan and its scaling. The additional starts use a local seeded generator on the unit box. Each input uses its bound span, each constraint its largest absolute bound (one if zero), and the objective its existing scan scale. Retain all feasible trials in the shared search cache. Exhaustive integer searches need no additional starts. Limit interactive starts to 32 to bound repeated work per request. A preview reports the best point found and does not change saved Study settings.

@@ -31,8 +31,6 @@ class StudyRunner:
     def __init__(self, document: OPDDocument, study: Study):
         self.study = study
         self.base = {key: value for key, value in document.items() if key not in {"study", "results"}}
-        feeds = {u["id"] for u in self.base["units"] if u["type"] == "feed"}
-        self.feed_streams = [s["id"] for s in self.base["streams"] if s["from"]["unit"] in feeds]
         self.formulas = {}
         for spec in study.formulas:
             if spec.id in self.formulas:
@@ -148,7 +146,8 @@ class StudyRunner:
             if field == "mole_fraction":
                 value = streams[variable.id]["mole_fractions"].get(component, 0.0)
             else:
-                feed = math.fsum(amount(s) for s in self.feed_streams)
+                feeds = {u["id"] for u in self.base["units"] if u["type"] == "feed"}
+                feed = math.fsum(amount(s["id"]) for s in self.base["streams"] if s["from"]["unit"] in feeds)
                 if feed <= 0:
                     raise StudyError(f"recovery of {component} requires positive component feed")
                 value = amount(variable.id) / feed

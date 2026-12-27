@@ -12,7 +12,7 @@ from opd_engine.synthesis.contract import REASONS
 
 DATA = Path(__file__).parent / "data" / "sequence_reports.fixture.json"
 MIXTURE = [("butane", "106-97-8"), ("isopentane", "78-78-4"), ("pentane", "109-66-0"), ("hexane", "110-54-3")]
-UNITS = {"screening_measure": "W", "best_measure": "W", "temperature": "K", "pressure": "Pa", "annual_cost": "USD/year", "best_cost": "USD/year", "difference": "USD/year", "uncertainty": "USD/year"}
+UNITS = {"screening_measure": "USD/year", "best_measure": "USD/year", "temperature": "K", "pressure": "Pa", "annual_cost": "USD/year", "best_cost": "USD/year", "difference": "USD/year", "uncertainty": "USD/year"}
 
 
 def figure(quantity, value=0.5, si=None, **place):
@@ -37,7 +37,7 @@ def generated(n=3):
 
 
 def solve(candidate, cost=None, uncertainty=None):
-    candidate["screening"] = {"status": "kept", "reasons": [reason("within_screening_error", {"screening_measure": 1.05e6, "best_measure": 1e6, "screening_error": 0.3}, best="SEQ-1")]}
+    candidate["screening"] = {"status": "kept", "reasons": [reason("within_screening_error", {"screening_measure": 1.05e5, "best_measure": 1e5, "screening_error": 0.3}, best="SEQ-1")]}
     candidate["rigorous"] = {"status": "solved", "reasons": [reason("targets_met")], "document": candidate["document"], "products": [
         {"component": c, "stream": s, "purity": figure("purity", 0.981, stream=s), "recovery": figure("recovery", 0.972, stream=s)}
         for c, s in candidate["products"].items()], "figures": [figure("reboiler_duty", 1.2e6, "W", unit="T-1")]}
@@ -74,7 +74,7 @@ def _infeasible():
 def _eliminated():
     data = costed(5e5, 6e5)
     data["candidates"][1].update(rigorous={}, cost={}, screening={"status": "eliminated", "reasons": [
-        reason("clearly_worse", {"screening_measure": 1.8e6, "best_measure": 1e6, "screening_error": 0.3}, best="SEQ-1")]})
+        reason("clearly_worse", {"screening_measure": 1.8e5, "best_measure": 1e5, "screening_error": 0.3}, best="SEQ-1")]})
     return data
 
 

@@ -9,13 +9,16 @@ shortcut columns and leaves out only what is clearly worse. Whatever is inconclu
    Not looked for: azeotropes of three components with an equation of state, and of four or more.
    A pair whose order of volatility is the other way round than stated is an error of the request.
 2. **Estimate.** The candidate is solved as it stands (Fenske, Underwood, Gilliland; adapters/reference.py). The measure
-   is the sum of the reboiler duties, which stands for the energy and, through the vapour flow, for the size of the columns.
+   is the yearly cost of its utilities (utilities.py, default prices), which stands for the total cost: the size of the columns
+   follows the same vapour flow. Duties alone are not enough, because a condenser below ambient temperature costs more
+   than its reboiler. Without a utility for a duty the candidate is kept.
 3. **Judgement.** A candidate is left out if its measure exceeds the lowest one by more than `SCREENING_ERROR`.
    It is kept if a column fails, or if an assumption of the method does not hold: volatility of the keys between
    the two ends of a column within `VOLATILITY_RANGE`, volatility of the keys above `LOWEST_VOLATILITY`, products not more
    than `PRODUCT_TOLERANCE` below their targets. Such an estimate does not count as the best one either.
 
-The limits come from rigorous solutions of the sequences on many feeds (scripts/build_screening_feeds.py, docs/VALIDATION.md).
+The limits come from rigorous solutions of the sequences on many feeds and their costs (scripts/build_screening_feeds.py,
+docs/VALIDATION.md, D771).
 """
 
 from __future__ import annotations
@@ -32,9 +35,10 @@ from ..diagrams import DiagramError, _issue, _subset
 from ..liquid_stability import _CAN_SPLIT, splits
 from ..models import Flowsheet, load
 from ..runtime import _load_engine
+from ..utilities import utilities
 from .contract import Candidate, Comparison, Figure, Reason, Screening, Source
 
-SCREENING_ERROR = 0.30  # of the lowest measure
+SCREENING_ERROR = 0.30  # of the lowest measure (D770, D771)
 VOLATILITY_RANGE = 1.5  # highest over lowest volatility of the keys in one column
 LOWEST_VOLATILITY = 1.1
 PRODUCT_TOLERANCE = 0.01  # mole fraction and recovery
@@ -142,7 +146,11 @@ def _estimate(candidate: Candidate, comparison: Comparison, th: _Thermo) -> tupl
         unit = issue.target.id if issue.target is not None and issue.target.id else candidate.columns[0].unit
         return [], Reason(code="shortcut_failed", params={"unit": unit, "issue": issue.code})
     results = result.document["results"]
-    figures = [_figure("screening_measure", math.fsum(results["units"][c.unit]["reboiler_duty"]["value"] for c in candidate.columns), "W", ref)]
+    plan = utilities(result.document, {})
+    if not plan["complete"]:
+        return [], Reason(code="screening_not_possible", params={"issue": plan["issues"][0].code})
+    # The price list is per 8000 h; the ratio of two sequences does not depend on the hours.
+    figures = [_figure("screening_measure", plan["totals"]["annual_cost"]["value"], "USD/year", "utilities.utilities")]
     for column in candidate.columns:
         figures += [_figure(name, results["units"][column.unit][name]["value"], of, ref, unit=column.unit)
                     for name, of in (("reboiler_duty", "W"), ("stages", "1"), ("reflux_ratio", "1"))]

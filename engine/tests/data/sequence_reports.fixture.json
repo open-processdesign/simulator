@@ -202,14 +202,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1050000.0,
-          "unit": "W",
+          "value": 105000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
@@ -368,14 +368,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1050000.0,
-          "unit": "W",
+          "value": 105000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
@@ -750,14 +750,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1050000.0,
-          "unit": "W",
+          "value": 105000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
@@ -904,14 +904,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1050000.0,
-          "unit": "W",
+          "value": 105000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
@@ -1272,14 +1272,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1050000.0,
-          "unit": "W",
+          "value": 105000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
@@ -1414,14 +1414,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1050000.0,
-          "unit": "W",
+          "value": 105000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
@@ -1699,14 +1699,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1050000.0,
-          "unit": "W",
+          "value": 105000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
@@ -1853,14 +1853,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1050000.0,
-          "unit": "W",
+          "value": 105000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
@@ -2150,14 +2150,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1050000.0,
-          "unit": "W",
+          "value": 105000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
@@ -2278,14 +2278,14 @@
       "figures": [
        {
         "quantity": "screening_measure",
-        "value": 1800000.0,
-        "unit": "W",
+        "value": 180000.0,
+        "unit": "USD/year",
         "source": 5
        },
        {
         "quantity": "best_measure",
-        "value": 1000000.0,
-        "unit": "W",
+        "value": 100000.0,
+        "unit": "USD/year",
         "source": 5
        },
        {
@@ -2310,14 +2310,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1800000.0,
-          "unit": "W",
+          "value": 180000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
@@ -2895,14 +2895,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1050000.0,
-          "unit": "W",
+          "value": 105000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
@@ -3034,14 +3034,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1050000.0,
-          "unit": "W",
+          "value": 105000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1000000.0,
-          "unit": "W",
+          "value": 100000.0,
+          "unit": "USD/year",
           "source": 5
          },
          {

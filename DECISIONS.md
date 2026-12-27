@@ -1550,13 +1550,19 @@ A verdict comes from what is stored and never from a missing result: not converg
 
 ## D770 — What the shortcut screening may leave out (Claude, Duet; T1372)
 
-A sequence is left out only when the sum of its reboiler duties, by the shortcut columns, is more than 30 % above the lowest one. The duty stands for the energy cost and, through the vapour flow, for the size of the columns; costs come with T1374. The limit is not a tolerance of the method but a margin: over the feeds of `scripts/build_screening_feeds.py` the shortcut and the rigorous ratio of two sequences never differed by half as much (`docs/VALIDATION.md`), and the other half is left for the difference between duty and cost. When T1374 gives costs, the check is repeated with them.
+A sequence is left out only when the sum of its reboiler duties, by the shortcut columns, is more than 30 % above the lowest one. The duty stands for the energy cost and, through the vapour flow, for the size of the columns; costs come with T1374. The limit is not a tolerance of the method but a margin: over the feeds of `scripts/build_screening_feeds.py` the shortcut and the rigorous ratio of two sequences never differed by half as much (`docs/VALIDATION.md`), and the other half is left for the difference between duty and cost. When T1374 gives costs, the check is repeated with them. *Done: D771 changed the measure from the duty to the cost of the utilities.*
 
 An estimate counts only while the method's assumptions hold: relative volatility of the keys nearly constant between the ends of the column (a factor of 1.5), above 1.1, and products within 0.01 of their targets. Otherwise the candidate is kept, and it does not serve as the best one either, so a doubtful number can neither eliminate nor be eliminated.
 
 Azeotropes and second liquids are looked for in every pair over the whole composition range, not only at the feed, because a sequence makes every pair somewhere. Where the boiling liquid of a pair cannot be calculated (a component above its critical pressure), nothing is said to be absent: the screening is not possible and everything is kept. Azeotropes of three components are searched for with activity models only; with equations of state and for four or more components they are not, and the docstring says so.
 
 A list of components that does not follow the volatility is an error and not an azeotrope, because every sequence would be built on the wrong order.
+
+## D771 — Screening by the cost of the utilities, and dissolved gas in the hydraulics (Claude, Duet; T1372, T1374)
+
+**Screening.** D770 left 15 of its 30 % for the difference between duty and cost. The costs of T1374 show that this is not enough: between two sequences the ratio of the duties and that of the annual costs differ by up to 31 %, and for butane, isopentane and pentane at 0.1/0.1/0.8 the sequence with the lower duty costs 18 % more. The reason is the condenser: one sequence needs refrigerated water where the other gets by with cooling water, and cold costs more than low-pressure steam. No sequence of the test feeds was left out wrongly, but the margin was used up. The measure is now the yearly cost of the utilities of the shortcut columns, with the default prices of `utilities.py`. It follows the annual cost within 6 %. The limit of 30 % stays. If no utility fits a duty, the candidate is kept.
+
+**Dissolved gas.** A component near or above its critical temperature has no surface tension, so a millionth of propane in a hot pentane bottom stopped the tray sizing, and with it the cost of every sequence of propane, butane and pentane. `hydraulics.py` now leaves such components out of the surface tension while they are not more than 10 % of the liquid (mole fraction). The error is small, because the flooding velocity goes with the surface tension to the power 0.2: 10 % of a component without any surface tension lowers it by about 20 %, the velocity by 4 % and the diameter by 2 %. Above 10 % there is still no answer. A component that lacks data far below its critical temperature is not left out.
 
 ## D852 — Compare the same ternary products (T1373)
 

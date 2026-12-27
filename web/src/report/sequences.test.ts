@@ -28,7 +28,7 @@ describe("report of a comparison of sequences (T1375)", () => {
       "It costs 600,000 USD/year, SEQ-1 costs 500,000 USD/year. The difference of 100,000 USD/year is larger than its uncertainty of 50,000 USD/year."]);
     expect(reasons("costlier", "SEQ-1")).toEqual(["Lowest annual cost of the sequences that could be compared: 500,000 USD/year."]);
     expect(reasons("eliminated", "SEQ-2")[0]).toBe(
-      "Left out by the screening: its estimated reboiler duty (1,800.00 kW) is higher than that of SEQ-1 (1,000.00 kW) by more than the error of the method (30%).");
+      "Left out by the screening: its estimated utility cost (180,000 USD/year) is higher than that of SEQ-1 (100,000 USD/year) by more than the error of the method (30%).");
     expect(reasons("not_converged", "SEQ-2")).toEqual([
       "The rigorous solution did not converge at T-2: the stages of the column could not be solved. This does not show that the targets are out of reach."]);
   });

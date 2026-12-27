@@ -15,6 +15,8 @@ it("stops after the pending solve and continues for the selected budget", async 
     () => ({ ...fakeEngine(), calculate }) as never);
   const button = (name: string) => screen.getByRole("button", { name });
   await waitFor(() => expect(button("Run a preview")).toBeEnabled());
+  fireEvent.change(screen.getByLabelText("Starts (1–32)"), { target: { value: "3" } });
+  fireEvent.change(screen.getByLabelText("Random seed"), { target: { value: "42" } });
   fireEvent.click(button("Run a preview"));
   fireEvent.click(button("Stop after this solve"));
   finish();
@@ -23,4 +25,5 @@ it("stops after the pending solve and continues for the selected budget", async 
   fireEvent.click(button("Continue"));
   await screen.findByText("Solves 3 Paused");
   expect(calculate.mock.calls.map(call => call[2].offset)).toEqual([0, 1, 2]);
+  for (const call of calculate.mock.calls) expect(call[2].request).toMatchObject({ starts: 3, seed: 42 });
 });

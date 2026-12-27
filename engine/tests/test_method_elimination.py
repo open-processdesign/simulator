@@ -127,6 +127,15 @@ def test_bad_input_is_an_answer(flowsheet, request_):
     assert not result["ok"] and result["issues"]
 
 
+@pytest.mark.parametrize("call", ["method_parameters", "method_behaviour", "eliminate_methods"])
+def test_the_page_gets_the_same_answer_as_text(call):
+    request_ = {"methods": ["NRTL", "IDEAL"]}
+    flowsheet = doc("ethanol", "water", package="NRTL")
+    text = json.loads(getattr(runtime, f"{call}_json")(json.dumps(flowsheet), json.dumps(request_)))
+    answer_ = json.loads(json.dumps(getattr(runtime, call)(flowsheet, request_)))
+    assert text["ok"] and text == answer_
+
+
 def test_the_site_has_a_text_for_every_code():
     root = Path(__file__).resolve().parents[2]
     texts = json.loads((root / "web/locales/tools.json").read_text(encoding="utf-8"))["method_search"]

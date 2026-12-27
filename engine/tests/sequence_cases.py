@@ -12,7 +12,7 @@ from opd_engine.synthesis.contract import REASONS
 
 DATA = Path(__file__).parent / "data" / "sequence_reports.fixture.json"
 MIXTURE = [("butane", "106-97-8"), ("isopentane", "78-78-4"), ("pentane", "109-66-0"), ("hexane", "110-54-3")]
-UNITS = {"temperature": "K", "pressure": "Pa", "annual_cost": "USD/year", "best_cost": "USD/year", "difference": "USD/year", "uncertainty": "USD/year"}
+UNITS = {"screening_measure": "W", "best_measure": "W", "temperature": "K", "pressure": "Pa", "annual_cost": "USD/year", "best_cost": "USD/year", "difference": "USD/year", "uncertainty": "USD/year"}
 
 
 def figure(quantity, value=0.5, si=None, **place):
@@ -37,7 +37,7 @@ def generated(n=3):
 
 
 def solve(candidate, cost=None, uncertainty=None):
-    candidate["screening"] = {"status": "kept", "reasons": [reason("within_screening_error", {"screening_measure": 1.05, "best_measure": 1, "screening_error": 0.1}, best="SEQ-1")]}
+    candidate["screening"] = {"status": "kept", "reasons": [reason("within_screening_error", {"screening_measure": 1.05e6, "best_measure": 1e6, "screening_error": 0.3}, best="SEQ-1")]}
     candidate["rigorous"] = {"status": "solved", "reasons": [reason("targets_met")], "document": candidate["document"], "products": [
         {"component": c, "stream": s, "purity": figure("purity", 0.981, stream=s), "recovery": figure("recovery", 0.972, stream=s)}
         for c, s in candidate["products"].items()], "figures": [figure("reboiler_duty", 1.2e6, "W", unit="T-1")]}
@@ -74,12 +74,14 @@ def _infeasible():
 def _eliminated():
     data = costed(5e5, 6e5)
     data["candidates"][1].update(rigorous={}, cost={}, screening={"status": "eliminated", "reasons": [
-        reason("clearly_worse", {"screening_measure": 1.8, "best_measure": 1, "screening_error": 0.3}, best="SEQ-1")]})
+        reason("clearly_worse", {"screening_measure": 1.8e6, "best_measure": 1e6, "screening_error": 0.3}, best="SEQ-1")]})
     return data
 
 
 def _halted():
-    return {**generated(), "halted": [reason("azeotrope", {"temperature": 330.5, "pressure": 5e5}, components=["pentane", "hexane"])]}
+    azeotrope = reason("azeotrope", {"temperature": 330.5, "pressure": 5e5}, components=["pentane", "hexane"])
+    azeotrope["figures"] += [figure("x_pentane", 0.4), figure("x_hexane", 0.6)]  # more than the sentence has places for
+    return {**generated(), "halted": [azeotrope]}
 
 
 def _stopped():

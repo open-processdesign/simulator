@@ -1008,6 +1008,18 @@ def distillation_sequences_json(doc_json: str, request_json: str) -> str:
     return json.dumps(distillation_sequences(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
 
 
+def screen_sequences(comparison: dict[str, Any]) -> dict[str, Any]:
+    """The comparison of `distillation_sequences` with its screening (see synthesis/screening.py)."""
+    from .synthesis import screening as module
+
+    result = module.screening(comparison)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def screen_sequences_json(comparison_json: str) -> str:
+    return json.dumps(screen_sequences(json.loads(comparison_json)), allow_nan=False)
+
+
 def sequence_report(comparison: dict[str, Any]) -> dict[str, Any]:
     """The verdict on every candidate of a comparison and the report of its reasons (see synthesis/report.py)."""
     from .synthesis import report as module

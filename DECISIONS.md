@@ -1547,3 +1547,13 @@ A verdict comes from what is stored and never from a missing result: not converg
 ## D773 — The engine reports codes, the app writes the sentences (Claude, Duet; T1375)
 
 `synthesis/report.py` returns codes, names and figures with numbered sources, as the engine does for its issues. The sentences are templates in `web/locales/tools.json`, English and Turkish side by side, and `web/src/report/sequences.ts` fills them in the units of the user. This keeps every visible text in one place (AGENTS.md §5) and the engine free of languages. A test compares the codes and the names inside each template with `REASONS` and `NOTES`, so a new reason without its two sentences fails.
+
+## D770 — What the shortcut screening may leave out (Claude, Duet; T1372)
+
+A sequence is left out only when the sum of its reboiler duties, by the shortcut columns, is more than 30 % above the lowest one. The duty stands for the energy cost and, through the vapour flow, for the size of the columns; costs come with T1374. The limit is not a tolerance of the method but a margin: over the feeds of `scripts/build_screening_feeds.py` the shortcut and the rigorous ratio of two sequences never differed by half as much (`docs/VALIDATION.md`), and the other half is left for the difference between duty and cost. When T1374 gives costs, the check is repeated with them.
+
+An estimate counts only while the method's assumptions hold: relative volatility of the keys nearly constant between the ends of the column (a factor of 1.5), above 1.1, and products within 0.01 of their targets. Otherwise the candidate is kept, and it does not serve as the best one either, so a doubtful number can neither eliminate nor be eliminated.
+
+Azeotropes and second liquids are looked for in every pair over the whole composition range, not only at the feed, because a sequence makes every pair somewhere. Where the boiling liquid of a pair cannot be calculated (a component above its critical pressure), nothing is said to be absent: the screening is not possible and everything is kept. Azeotropes of three components are searched for with activity models only; with equations of state and for four or more components they are not, and the docstring says so.
+
+A list of components that does not follow the volatility is an error and not an azeotrope, because every sequence would be built on the wrong order.

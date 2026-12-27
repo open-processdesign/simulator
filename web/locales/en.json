@@ -250,6 +250,7 @@
     "sequence_feed": "The feed needs a pressure in Pa, a flow in mol/s, either a temperature or a vapour fraction, and mole fractions of the chosen components that add up to 1.",
     "sequence_absent": "{{component}} is not in the feed, so no column has to separate it. Leave it out.",
     "sequence_target": "{{component}} needs one target with a purity and a recovery between 0 and 1.",
+    "sequence_order": "{{heavy}} boils more easily than {{light}} here. List the components from the most to the least volatile.",
     "ternary_components": "Choose three different components for a ternary diagram.",
     "above_melting": "The lowest temperature must be below the melting point, {{celsius}} °C ({{kelvin}} K).",
     "ternary_method": "The property method {{package}} cannot be used for this diagram. Use an activity-coefficient method such as NRTL or UNIFAC.",

@@ -3150,13 +3150,15 @@
       "energy": ["energy balance", "Enerji denkliği"]
     },
     "issues": {
-      "column_not_converged": ["the stages of the column could not be solved", "kolonun kademeleri çözülemedi"],
-      "diagram_no_equilibrium": ["the boiling liquid is not known over the whole range, so an azeotrope may have been missed", "kaynayan sıvı bütün aralıkta hesaplanamadı, bu yüzden bir azeotrop gözden kaçmış olabilir"],
-      "key_volatility": ["the volatilities of the two key components are too close", "iki anahtar bileşenin uçuculukları birbirine çok yakın"],
-      "constant_volatility": ["the volatility of the key components changes too much between top and bottom", "anahtar bileşenlerin uçuculuğu üst ile alt arasında çok değişiyor"],
-      "sharp_split": ["a product falls short of its target", "bir ürün hedefinin altında kalıyor"]
+      "constant_volatility": ["the volatility of the key components changes too much along the column", "anahtar bileşenlerin uçuculuk oranı kolon boyunca çok değişiyor"],
+      "key_volatility": ["the key components are almost equally volatile", "anahtar bileşenlerin uçuculukları birbirine çok yakın"],
+      "sharp_split": ["a product misses its target, because other components go to both ends of the column", "başka bileşenler kolonun iki ucuna da gittiği için bir ürün hedefini tutturamıyor"],
+      "diagram_no_equilibrium": ["the boiling liquid of a pair of components could not be calculated at the column pressure", "bir bileşen çiftinin kaynayan sıvısı kolon basıncında hesaplanamadı"],
+      "column_not_converged": ["the stages of the column could not be solved", "kolonun kademeleri çözülemedi"]
     },
     "quantities": {
+      "volatility_top": ["Relative volatility of the keys at the top", "Anahtar bileşenlerin tepedeki bağıl uçuculuğu"],
+      "volatility_bottom": ["Relative volatility of the keys at the bottom", "Anahtar bileşenlerin dipteki bağıl uçuculuğu"],
       "purity": ["Purity", "Saflık"],
       "recovery": ["Recovery", "Geri kazanım"],
       "mole_fraction": ["Mole fraction in the feed", "Beslemedeki mol kesri"],
@@ -3177,8 +3179,6 @@
       "cost_index": ["Cost index", "Maliyet endeksi"],
       "operating_hours": ["Operating hours", "Çalışma süresi"],
       "capital_charge": ["Capital charge", "Sermaye payı"],
-      "volatility_top": ["Relative volatility at the top", "Üstteki bağıl uçuculuk"],
-      "volatility_bottom": ["Relative volatility at the bottom", "Alttaki bağıl uçuculuk"],
       "liquid_fraction": ["Mole fraction in the liquid", "Sıvıdaki mol kesri"]
     }
   }

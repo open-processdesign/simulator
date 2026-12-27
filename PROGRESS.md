@@ -2625,3 +2625,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: all 64 kinds of unit, new and connected, with the messages of the real engine; the cursor goes to the first empty field wherever the engine names a single value.
 - results that change: none.
 - next / blockers: none.
+
+## 2026-12-27 · T1370–T1377 · Claude
+- done: the eight tasks of the distillation sequence prototype are registered with the maintainer's acceptance criteria, each with an issue (#375–#382). No code.
+- results that change: none.
+- next / blockers: the literature search of T1377 (#382) may start; T1370–T1376 wait for the HDA–CHEMCAD comparison and the usability trial.

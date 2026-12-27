@@ -1,7 +1,7 @@
 # TASKS
 
 Status: `todo` · `wip` · `review` · `done` · `blocked`. Tag `[handoff-ok]` = ChatGPT may take it. The maintainer can also assign tasks directly (D037). Active statuses include the assigned agent.
-Agents take the **first unblocked `todo`** from top to bottom (see `AGENTS.md`). Rows in the last section, *Archive*, are set aside: do not start them unless the maintainer asks.
+Agents take the **first unblocked `todo`** from top to bottom (see `AGENTS.md`). In *Full vision in two tracks* each agent takes only the rows with its own name. Rows in the last section, *Archive*, are set aside: do not start them unless the maintainer asks.
 
 Work happens in manual sessions that Berkay starts; there are no scheduled night sessions (D034). No server: the demo runs fully in the browser (D011).
 
@@ -1414,6 +1414,198 @@ A first step towards autonomous process design; the simulator stays general-purp
 | T1375 | **Report of evidence and reasons** ([#380](https://github.com/open-processdesign/simulator/issues/380)). Explain the comparison: what was calculated, on which basis, and why each candidate was accepted or rejected. | T1372, T1373, T1374 | Every candidate has a stated reason for being accepted or rejected, including those left out by the screening and those that did not converge. Every number points to a calculation or a source; no reliability score. When the difference is smaller than the uncertainty it says "cannot be distinguished". | done (Claude, Duet; D772, D773): `synthesis/report.py`, `web/src/report/sequences.ts`; checked on calculated ternary comparisons |
 | T1376 | **Comparison screen** ([#381](https://github.com/open-processdesign/simulator/issues/381)). Show the sequences side by side and open any of them on the canvas. | T1371, T1374, T1375 | Works in Turkish, in English and on a phone. Any generated alternative, not only the best one, can be saved as an editable OPD project, opened again and solved with the same numbers. | wip (Claude, Duet; D776): the screen shows, screens and opens the sequences; waits for T1373 and T1374 |
 | T1377 | **Validation against a published example** ([#382](https://github.com/open-processdesign/simulator/issues/382)). **Part 1, literature search (done):** find a ternary example that compares the direct and the indirect sequence and publishes its inputs completely. **Part 2, calculation:** reproduce it. | literature search: – ; calculation: T1373, T1374 | Part 1: a source with feed rate and condition, composition, pressure, property method, stages and feed stages, reflux, purity or recovery and the duties of **both** sequences; the cost basis too if costs are compared. Each value is read in the original table, not in a summary, and what is missing is written down. Numerical tolerances for each quantity are justified (property data, rounding of the table, model differences) and recorded in `DECISIONS.md` **before** any of our results is compared with the published ones. Part 2: the same ranking as published; differences in stages, reflux and duty are stated. If no complete example is found, or the ranking is not reproduced and the reason stays unknown: stop and ask the maintainer. | review (ChatGPT, #400) [D851 comparison](validation/t1377/FORMAL.md). Ten duty checks within limits. Two flow gaps and two benzene purity misses. Ranking blocked pending matched recovery specifications. |
+
+## Full vision in two tracks (maintainer-requested 27 Dec 2026)
+
+The rest of the long-term vision (ten modules), after the eight tasks of the prototype. 104 tasks in two tracks: 52 for Claude Duet, 52 for ChatGPT. **The tracks are independent**: no task depends on one of the other track, nobody reviews or merges for the other, and each side owns its files (`docs/WORK_SPLIT.md`). Each side works from top to bottom through its own list, after its open prototype tasks (T1375 and T1376; T1377).
+
+Valid for every row: runs in the browser without a server, no paid service, no invented number, no score of reliability, no classroom features. English and Turkish texts. The user decides; nothing changes a flowsheet by itself. What exists is extended, not written again.
+
+### Track 1: evidence, methods, advice, languages (Claude Duet, T1400–T1451)
+
+#### Evidence for the user's own flowsheet
+
+Module 1. The Validation Center shows how well published cases are met; this shows which of them say something about the flowsheet that is open. Builds on `benchmark.py`, `validation/*.case.json` and *Data quality* (T315).
+
+| ID | Task | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|
+| T1400 | **Range of every published case.** Derive from each case what it covers: components, property method, kind of unit, temperature, pressure, composition, and the kind of evidence (measurement, textbook, standard, other simulator). | – | The index is built from the case files and never typed by hand; a test fails when a case is missing from it. What a case does not state is marked unknown, not guessed. | todo (Claude Duet) |
+| T1401 | **Match a solved flowsheet to the cases.** For every unit and phase equilibrium of the open flowsheet: covered, partly covered (and by what it differs), or no evidence. | T1400 | The rule is written down in `DECISIONS.md` and uses stated facts only (same components, same method, inside the range). No score and no percentage of trust. On the flowsheets of the Validation Center their own case is found; a flowsheet with a component that no case has says "no evidence". | todo (Claude Duet) |
+| T1402 | **Extrapolation and origin of parameters.** For the solved flowsheet: which correlations and pair parameters are used outside their range, by how much, and which are estimated or missing. | – | Extends *Data quality* instead of repeating it. Every line names the parameter, its source, its range and the value that was used. Checked on flowsheets with known gaps. | todo (Claude Duet) |
+| T1403 | **Error statistics of the cases.** Number of points, mean absolute error, root mean square error, bias and largest deviation, per quantity, method and kind of evidence. | T1400 | Calculated from the run of the cases, not stored by hand. Kinds of evidence are never pooled; relative errors only where the reference is not near zero. Two groups are recalculated independently in a test. | todo (Claude Duet) |
+| T1404 | **Evidence panel in the results.** A list for the solved flowsheet: balances, ranges, parameters, published cases, gaps. Each line opens what is behind it. | T1401, T1402, T1403 | English, Turkish and phone. "No evidence" is shown as clearly as evidence. Agreement with another simulator is never called proof of accuracy. | todo (Claude Duet) |
+| T1405 | **Evidence in the report.** The same list in the PDF and Word report, with references. | T1404 | The numbers in the report and on the screen are the same; the limits of the evidence are printed with it. | todo (Claude Duet) |
+| T1406 | **Evidence over time, and its gaps.** Keep the errors of each release and show how they changed; list the combinations in the examples that no case covers. | T1401, T1403 | A change of an error between two releases is visible with both values. The gap list is generated. A new case is added only where an open source has the inputs; the others stay on the list. | todo (Claude Duet) |
+
+#### How a number was calculated
+
+Module 2. Steps for the units exist (T130, T312, T318); costs, solvers and streams are missing. A step shows what the engine did and is never rebuilt for display.
+
+| ID | Task | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|
+| T1407 | **Steps of costs and economics.** Equipment price, utilities, annual cost, NPV: equation, inputs, result, source. | – | Every step comes from the executed calculation; a test changes an input and sees the step change with it. The sum of the steps is the number shown. | todo (Claude Duet) |
+| T1408 | **Steps of the iterative solvers.** Recycles, columns and optimiser: starting values, number of passes, tolerance, last residuals, and why it stopped. | – | The values are those of the run, for converged and failed runs. The time of a solve grows by less than 5 % on the solve-time tests. | todo (Claude Duet) |
+| T1409 | **Steps of stream properties.** Enthalpy, density, heat capacity, K-values and phase split of a stream. | – | At least one step per property and per family of methods; the numbers agree with the stream table. | todo (Claude Duet) |
+| T1410 | **From a result to its calculation.** An information button beside a result opens the step that produced it. | T1407, T1408, T1409 | Works in stream table, unit results and costs, by keyboard and on a phone. A result without a step says so. | todo (Claude Duet) |
+| T1411 | **Limits, alternatives and evidence at the step.** At each step: range of use, other methods the app offers for it, and the published cases. | T1410, T1401 | Limits come from the source of the equation, with its reference; where none is known it says so. | todo (Claude Duet) |
+
+#### Leaving out unsuitable property methods
+
+Module 3. Elimination, not automatic choice: without measurements no rule knows whether NRTL or UNIQUAC is right. The user's choice is never changed (T101 stays as it is).
+
+| ID | Task | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|
+| T1412 | **What each property method can do.** One data file: phases, kinds of components, pressure range, parameters needed, known limits, each with its source. | – | Covers every method the app offers. The suggestion (T101) and the comparison (T199) read it, and their answers for the examples stay the same or the difference is explained. | todo (Claude Duet) |
+| T1413 | **Parameters a method would have.** For the components of the flowsheet and every candidate method: which pairs have parameters, from where, in which range. | T1412 | Agrees with what the engine uses when it solves with that method; missing pairs are listed by name. | todo (Claude Duet) |
+| T1414 | **Phase behaviour under each candidate.** Look for azeotropes and second liquids at the flowsheet's conditions with each candidate, and show where the methods disagree. | T1412 | Uses the existing search (`synthesis/screening.py`, `liquid_stability.py`, `ternary.py`), imported and not copied. Within a stated time budget; an unfinished search is reported as unfinished. | todo (Claude Duet) |
+| T1415 | **Elimination with reasons.** Methods that cannot describe the mixture are left out, each with its reason; the rest are shown without an order of merit. | T1413, T1414 | Every elimination names a fact and its source. When nothing suitable remains, or nothing can be said, it says so. No confidence number. | todo (Claude Duet) |
+| T1416 | **Method screen on the Thermodynamics page.** Candidates side by side: parameters, phase behaviour, reasons, evidence. The user chooses. | T1415, T1401 | Nothing changes without a click, and undo restores it. English, Turkish, phone. | todo (Claude Duet) |
+| T1417 | **Check on known mixtures.** At least 20 mixtures whose azeotrope or second liquid is published. | T1415 | The wrong methods are left out and no method that describes the measurement within its tolerance is. Failures are listed in `docs/VALIDATION.md`, not tuned away. | todo (Claude Duet) |
+
+#### Comparing methods over a whole process
+
+Module 4. Extends T199, T313 and T317. A difference between methods does not say which one is right.
+
+| ID | Task | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|
+| T1418 | **All suitable methods at once.** Solve copies of the flowsheet with every method that was not left out; progress, stop, results kept. | T1415 | The original is untouched. Stopping keeps what is finished. A failed solve is shown as failed, with its reason. The same input is not solved twice. | todo (Claude Duet) |
+| T1419 | **Where the difference begins.** Find the unit at which two methods part, by solving each unit with the same inlets. | T1418 | On a flowsheet with a known cause that unit is named. Duties are compared as differences of enthalpy, so that different zero points do not count. | todo (Claude Duet) |
+| T1420 | **What the difference costs.** Sizes, utilities and annual cost per method, on one basis. | T1418 | Uses `costing.py` and `utilities.py` as they are. Same prices, year and hours for all methods. | todo (Claude Duet) |
+| T1421 | **Decisions that depend on the method.** Stages, purity, phases, equipment size and cost: which of them change with the method and which do not. | T1419, T1420 | The threshold for "changes" is stated for each quantity. Where the methods agree this is not presented as accuracy. | todo (Claude Duet) |
+| T1422 | **Comparison with measurements, and report.** Where a published case covers the point, show each method's error; export the comparison. | T1421, T1401 | An order by accuracy appears only for quantities with independent measurements, and names them. | todo (Claude Duet) |
+
+#### Advice on a running flowsheet
+
+Module 5. Rules find candidates, the calculation decides. No language model, no guaranteed improvement.
+
+| ID | Task | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|
+| T1423 | **Register of rules.** One versioned data file: condition, values used, reason, source, range of use, drawback, the calculation that checks it. | – | Every rule has a source or is marked as our own heuristic. The same flowsheet gives the same advice. A rule without a check calculation is refused by a test. | todo (Claude Duet) |
+| T1424 | **Try the advice.** Apply a change to a copy, solve it again and compare energy, cost, emissions and payback. | T1423 | Estimate and calculated value are labelled differently. If the copy does not solve or a product specification is lost, that is the answer. The copy opens as an editable flowsheet; the original is untouched. | todo (Claude Duet) |
+| T1425 | **Rules for heat recovery.** Hot outlets that could heat a feed; heating and cooling across the pinch. | T1424 | Uses the existing pinch and network tools. The saving is confirmed by solving the changed flowsheet, with exchanger area and its cost. | todo (Claude Duet) |
+| T1426 | **Rules for columns.** Reflux, feed stage, stages and pressure against the utility that is used. | T1424 | Each piece of advice is confirmed at the same purity and recovery as before. | todo (Claude Duet) |
+| T1427 | **Rules for pressure.** Throttling after a pump or compressor, stages with intercooling, expander instead of valve. | T1424 | Power before and after comes from the solved units. | todo (Claude Duet) |
+| T1428 | **Rules for utilities and unnecessary steps.** Hotter steam than needed, heating followed by cooling, units without effect. | T1424 | A unit that is needed for start-up or control cannot be recognised; the advice says so. | todo (Claude Duet) |
+| T1429 | **Rules for recycles, balances and data.** Slow recycles, build-up of a component, open balances, missing or extrapolated parameters. | T1423, T1402 | Uses `diagnostics.py`; no second diagnosis is written. | todo (Claude Duet) |
+| T1430 | **Advice screen and report.** List with reason, estimate, *Calculate* and result; sort by calculated benefit. | T1425, T1426, T1427, T1428, T1429 | English, Turkish, phone. Advice not yet calculated stands apart from calculated advice. The user can hide a rule. | todo (Claude Duet) |
+| T1431 | **Are the rules right?** For every rule at least three flowsheets where it must speak and three where it must stay silent. | T1425, T1426, T1427, T1428, T1429 | The share of advice that did not improve the flowsheet is published per rule. A rule that is wrong more often than right is removed. | todo (Claude Duet) |
+
+#### More languages
+
+Module 10. Last on this side, one language after the other. Only this side touches the language system; new texts of the other side stay in English and Turkish and appear in English elsewhere until they are translated.
+
+| ID | Task | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|
+| T1432 | **Numbers that can be read two ways.** When a typed number such as 1,234 can mean two values, show at the field how it was read. | – | How numbers are read does not change, so no saved input changes its meaning. No hint for a number that has one reading. | todo (Claude Duet) |
+| T1433 | **Tests of the languages.** Missing and unexpected texts, placeholders, formulas and units kept, overflow on a phone, PDF, Word and CSV, and the same results in every language. | – | A flowsheet solved in every language gives the same numbers and the same file. The tests run for each language that is added, without new test code. | todo (Claude Duet) |
+| T1434 | **A third language without work for others.** One file per language, loaded only when chosen; a missing text appears in English and is counted. | T1433 | A pull request that adds texts in English and Turkish only stays green. The start of the site does not get slower. Shown to work with a test language. | todo (Claude Duet) |
+| T1435 | **Glossary.** Terms of thermodynamics and equipment in every planned language, each with a source; symbols, formulas and units that stay as they are. | – | Used by a test: a protected term that was translated, or a glossary term translated differently, is reported. | todo (Claude Duet) |
+| T1436 | **Spanish.** Texts of the app, by the glossary. | T1434, T1435 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1437 | **Brazilian Portuguese.** Texts of the app, by the glossary. | T1434, T1435 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1438 | **German.** Texts of the app, by the glossary. | T1434, T1435 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1439 | **French.** Texts of the app, by the glossary. | T1434, T1435 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1440 | **Italian.** Texts of the app, by the glossary. | T1434, T1435 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1441 | **Polish.** Texts of the app, by the glossary. | T1434, T1435 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1442 | **Dutch.** Texts of the app, by the glossary. | T1434, T1435 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1443 | **Indonesian.** Texts of the app, by the glossary. | T1434, T1435 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1444 | **Other scripts.** Fonts for Devanagari, Chinese, Japanese and Korean on the site and in PDF and Word, loaded only for these languages. | T1434 | No empty boxes in any of the three; licences recorded; other languages download nothing more. | todo (Claude Duet) |
+| T1445 | **Hindi.** Texts of the app, by the glossary. | T1444 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1446 | **Simplified Chinese.** Texts of the app, by the glossary. | T1444 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1447 | **Japanese.** Texts of the app, by the glossary. | T1444 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1448 | **Korean.** Texts of the app, by the glossary. | T1444 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1449 | **Right to left.** Layout, tables, dialogs and reports from right to left; flowsheet, formulas and numbers stay left to right. | T1433, T1434 | Checked in the browser tests and in PDF and Word. | todo (Claude Duet) |
+| T1450 | **Arabic.** Texts of the app, by the glossary. | T1449 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | todo (Claude Duet) |
+| T1451 | **User guide in the further languages.** Translate `docs/USER_GUIDE.md` for the languages that exist by then. | T1436, T1437, T1438, T1439, T1440, T1441, T1442, T1443, T1445, T1446, T1447, T1448, T1450 | Same sections and pictures as the English guide; marked as not reviewed until a person has read it. | todo (Claude Duet) |
+
+### Track 2: optimisation, design, templates, 3D (ChatGPT, T1500–T1551)
+
+#### Optimisation
+
+Module 6. Extends the Study optimiser (T155, T294, T1370); no second optimiser.
+
+| ID | Task | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|
+| T1500 | **Stop, continue, budget.** For the optimiser, Pareto and uncertainty: progress, a limit of solves or time, stop between two solves, best result so far kept, continue later. | – | Stopping does not restart the engine and leaves the flowsheet as it was. Stopping and continuing gives the same result as one run. | todo (ChatGPT) |
+| T1501 | **Which inputs to vary.** List the inputs of the flowsheet that can be varied, with physical limits and the size of their effect. | T1500 | Each limit has a reason (phase, material, range of the method) that is shown. The user picks; nothing is varied without that. | todo (ChatGPT) |
+| T1502 | **Scaling and several starts.** Scale variables and constraints; start from several points. | T1500 | Same seed, same result. The answer is called the best found, never the optimum of all. On test problems with several optima the known best one is found, or the miss is reported. | todo (ChatGPT) |
+| T1503 | **Check of an optimum.** Solve the result again from a cold start; margins of the constraints, variables at a limit, values outside the range of the method; conflicts when nothing is feasible. | T1500 | A result that does not reproduce is not shown as an optimum. Infeasible, not converged and out of budget are three different answers. | todo (ChatGPT) |
+| T1504 | **More objectives.** Energy, utilities, emissions, waste, recovery, capacity, annual cost and NPV, ready to choose. | – | All come from the existing calculations (`costing.py`, `utilities.py`, `footprint.py`), imported and not copied. | todo (ChatGPT) |
+| T1505 | **Equipment alternatives.** Replace a unit by another that does the same task (valve or expander, one or several stages, kinds of exchanger) and compare. | T1503, T1504 | Same duty and products in every alternative. Each opens as an editable flowsheet. Alternatives without a cost correlation say so. | todo (ChatGPT) |
+| T1506 | **Optimisation under uncertainty.** For small flowsheets: the best design over the samples of T159I instead of at one point. | T1500, T1502 | Number of solves announced before the start. Shown on a case where the robust and the nominal design differ, checked by a full scan. | todo (ChatGPT) |
+| T1507 | **Compare several good designs.** The good results side by side, with their constraints; save each as a project. | T1503, T1504 | English, Turkish, phone. A saved design opens and solves to the same numbers. | todo (ChatGPT) |
+| T1508 | **Check against published optima.** At least three problems with complete published inputs, and full scans of small ones. | T1502, T1503 | Tolerances are justified in `DECISIONS.md` before the comparison. What is not reproduced is written down. | todo (ChatGPT) |
+
+#### Distillation sequences beyond three components
+
+Module 8. **Gate G1:** T1511–T1521 start when T1377 is done and a published ranking has been reproduced, or when the maintainer opens it. T1509 and T1510 are free: they can open the gate and prepare the speed. Every step needs a published example; without one its results are labelled as not validated.
+
+| ID | Task | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|
+| T1509 | **Open set of sequence examples.** Sequence problems with complete inputs that anyone can solve again; at least one published example in which the indirect sequence wins. | – | Each value read in the original table. Inputs that a source lacks are named. If one of them reproduces a published ranking within limits fixed before, gate G1 is open. | todo (ChatGPT) |
+| T1510 | **Solve each separation once.** The same separation occurs in many sequences; keep its result. | – | Same numbers as without the store. 4 components need 10 solves instead of 15 columns, 5 need 20 instead of 56. The first ranking of T1374 is measured again against its target of 5 s. | todo (ChatGPT) |
+| T1511 | **Four components, rigorous.** Solve and compare the five sequences at equal purity and recovery. | gate G1, T1510 | All products on specification, balances closed, a reason for every candidate. Compared with a published four-component example. | todo (ChatGPT) |
+| T1512 | **Five components, within a budget.** 14 sequences; screening, order of work and stop. Six components stay at the screening. | T1511 | The best sequence of a full rigorous run is never left out on the test feeds. Time and memory measured on a computer and a phone. | todo (ChatGPT) |
+| T1513 | **Pressure of every column.** Choose the pressure from the utilities at both ends, within the limits of the method. | T1511 | Shown on a mixture where the choice changes the ranking. Limits (vacuum, critical point, decomposition if known) are named. | todo (ChatGPT) |
+| T1514 | **Heat from one column to another.** Condenser of one column heats the reboiler of another. | T1513 | Balance closes over the pair; the temperature difference is kept everywhere; saving and extra cost against the same sequence without it. Compared with a published example. | todo (ChatGPT) |
+| T1515 | **Several feeds and mixed products.** More than one feed; products that are mixtures instead of pure components. | T1511 | The simple case gives the same candidates as before. Balances over the whole sequence close. | todo (ChatGPT) |
+| T1516 | **Flash before the column.** A flash or a partial condenser where light gases are present. | T1511 | Only offered where the phase split supports it; compared with the sequence without it at the same products. | todo (ChatGPT) |
+| T1517 | **Absorber and stripper as alternatives.** For gases that a column could only separate with refrigeration. | T1516 | The solvent is given by the user. Recovered solvent and its losses are part of the comparison. | todo (ChatGPT) |
+| T1518 | **Azeotropes: two pressures.** When the composition of the azeotrope moves with pressure, offer two columns at two pressures. | T1513 | Uses the azeotrope search of T1372. Compared with a published example; when the shift is too small it says so. | todo (ChatGPT) |
+| T1519 | **Azeotropes: solvent or decanter.** Extractive distillation with a solvent that the user names; decanter where two liquids form. | T1518 | Residue curves show that the split is possible before anything is solved. Compared with the ethanol examples of the repository and one published design. | todo (ChatGPT) |
+| T1520 | **How firm is the ranking?** Vary prices, feed and method; show at which value the order turns, and the trade-off between cost and emissions. | T1511 | The turning points are calculated, not interpolated from two solves. No order inside the uncertainty (D772). | todo (ChatGPT) |
+| T1521 | **Screen for more components.** Trees of up to 42 sequences, filter, comparison of selected ones. | T1512, T1514 | Readable on a phone. Every candidate can be opened and saved. Results without validation are marked. | todo (ChatGPT) |
+
+#### Process templates
+
+Module 7. For users, and as the building blocks of the design below. A process is only added when its inputs are published completely: fewer templates than named is an accepted result, and the row then says which are missing.
+
+| ID | Task | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|
+| T1522 | **Data of a template.** A file beside the OPD file: source, category, design variables, limits, assumptions, alternatives, state of validation. | – | The OPD format does not change, so every saved file stays readable. The existing examples get their data first. | todo (ChatGPT) |
+| T1523 | **Capacity and purity in, sized process out.** The user enters capacity, purity and a few design variables; the process is solved and sized. | T1522 | Works for the HDA template and one column. Outside the range of the template it refuses and says why. | todo (ChatGPT) |
+| T1524 | **Template library screen.** Category, search, source, limits, state of validation. | T1522 | Extends the design goals (T102). English, Turkish, phone. | todo (ChatGPT) |
+| T1525 | **Petrochemical processes.** Up to 6, among them the existing HDA, cumene and ethane cracking. | T1522 | Each template: complete published inputs with reference, result against the published values with tolerances set before, limits, known gaps. Existing calculations only. | todo (ChatGPT) |
+| T1526 | **Separation processes.** Up to 5, among them the existing extractive and rigorous columns. | T1522 | Each template: complete published inputs with reference, result against the published values with tolerances set before, limits, known gaps. Existing calculations only. | todo (ChatGPT) |
+| T1527 | **Energy systems.** Up to 4: steam cycle, heat recovery, gas turbine if the units allow it. | T1522 | Each template: complete published inputs with reference, result against the published values with tolerances set before, limits, known gaps. Existing calculations only. | todo (ChatGPT) |
+| T1528 | **Hydrogen production.** Up to 3: steam reforming, shift, purification. | T1522 | Each template: complete published inputs with reference, result against the published values with tolerances set before, limits, known gaps. Existing calculations only. | todo (ChatGPT) |
+| T1529 | **Carbon capture.** Up to 3: membranes (exists) and physical solvents. Amines only if T1281 is resumed; do not wait for it. | T1522 | Each template: complete published inputs with reference, result against the published values with tolerances set before, limits, known gaps. Existing calculations only. | todo (ChatGPT) |
+| T1530 | **Chemical production.** Up to 5, among them the existing DME and MTBE; methanol, ammonia. | T1522 | Each template: complete published inputs with reference, result against the published values with tolerances set before, limits, known gaps. Existing calculations only. | todo (ChatGPT) |
+| T1531 | **Refrigeration.** Up to 2 cycles. | T1522 | Each template: complete published inputs with reference, result against the published values with tolerances set before, limits, known gaps. Existing calculations only. | todo (ChatGPT) |
+| T1532 | **Water treatment.** Up to 2: reverse osmosis, evaporation. | T1522 | Each template: complete published inputs with reference, result against the published values with tolerances set before, limits, known gaps. Existing calculations only. | todo (ChatGPT) |
+| T1533 | **Keep the templates right.** Solve every template at its published point and at the ends of its range on each change. | T1523, T1525, T1526, T1527, T1528, T1529, T1530, T1531, T1532 | A template that no longer solves or leaves its tolerance fails the check. The time of the checks is stated. | todo (ChatGPT) |
+
+#### From a goal to a process
+
+Module 8, further. Limited to the processes of the library: the program says what it cannot design. T1534 and T1537 are free of the gate; the others also need gate G1.
+
+| ID | Task | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|
+| T1534 | **Controlled changes of a flowsheet.** Insert, remove, replace or reconnect units by written rules; recognise the same structure twice. | T1505 | Every result is a valid flowsheet with closed connections; the rule that made it is stored. A limit on the number of candidates. | todo (ChatGPT) |
+| T1535 | **Recycle structure of a reaction.** For a given reaction and conversion: recycle, purge and the separation behind the reactor. | gate G1, T1534, T1511 | Follows a published procedure (Douglas). On HDA the known structure is among the candidates. | todo (ChatGPT) |
+| T1536 | **Heat recovery for a candidate.** Heat exchanger network for a generated process, with the existing synthesis (T253). | gate G1, T1535 | The network is solved inside the flowsheet, not only on paper; cost with and without it. | todo (ChatGPT) |
+| T1537 | **Compare routes to a product.** Processes of the library that make the same product, on one basis. | T1523, T1524 | Same capacity, purity, prices and year. Where the library has one route only, it says so. | todo (ChatGPT) |
+| T1538 | **Design brief.** Product, capacity, purity, raw materials, hours, objective, limit of investment; answers which parts the library covers. | gate G1, T1537 | Missing or contradictory entries are named. Outside the covered processes nothing is generated. | todo (ChatGPT) |
+| T1539 | **One process family from brief to design.** Benzene from toluene: generate, solve, size, price, optimise, compare, explain. | gate G1, T1535, T1536, T1538 | The design is compared with the published one; differences are explained. Stop and budget work. Every candidate has a reason and opens as a project. | todo (ChatGPT) |
+| T1540 | **What general design would need.** A written study: which steps carry over to a second family, which do not, cost in solves. | T1539 | Measured numbers from T1539, and a recommendation to the maintainer to go on or to stop. No code. | todo (ChatGPT) |
+
+#### Plant in three dimensions
+
+Module 9. Last on this side. A concept drawing, marked as such on the screen and in every export: no layout, piping or safety design.
+
+| ID | Task | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|
+| T1541 | **Dimensions of the equipment.** Diameter, height, area and volume of every unit from the existing sizing. | – | Each dimension is marked calculated, entered or schematic. None is invented without the mark. | todo (ChatGPT) |
+| T1542 | **Viewer.** three.js (MIT), loaded only when the view is opened; camera, light, ground, scale. | – | The start of the site stays within its budget. Opening and closing ten times does not raise the memory. Without WebGL there is a message. | todo (ChatGPT) |
+| T1543 | **Vessels, columns, tanks, reactors.** Shapes drawn from the dimensions. | T1541, T1542 | Own geometry, no bought models. Dimensions on the screen agree with the table. | todo (ChatGPT) |
+| T1544 | **Exchangers, pumps, compressors, the rest.** Shapes for all other units; a neutral shape for units without one. | T1541, T1542 | All kinds of units of the format are covered by a test. | todo (ChatGPT) |
+| T1545 | **Placement.** Automatic arrangement along the flow; the user can move equipment. | T1543 | No overlaps on the examples. Same flowsheet, same arrangement. Positions stay with the project without changing the OPD format for older files. | todo (ChatGPT) |
+| T1546 | **Pipes.** Routes between the nozzles, diameter from the pipe sizing where it exists. | T1545 | No pipe through equipment on the examples; pipes without a calculated diameter are marked. | todo (ChatGPT) |
+| T1547 | **Move and inspect.** Orbit, walk, labels, selection with the results of the unit or stream. | T1544, T1545 | The same numbers as in the tables. Keyboard and touch. | todo (ChatGPT) |
+| T1548 | **Colours and flow.** Temperature, pressure or flow as colour with a scale; moving flow. | T1546, T1547 | The scale names unit and limits. Movement can be switched off and follows the setting of the system. | todo (ChatGPT) |
+| T1549 | **Look inside.** Sections, transparency, trays and tubes. | T1543, T1544 | The number of trays and tubes is the calculated one, otherwise marked as schematic. | todo (ChatGPT) |
+| T1550 | **Export and arrangements.** glTF file; two arrangements side by side. | T1546 | The file opens in an independent viewer. The mark "concept, not for construction" is inside it. | todo (ChatGPT) |
+| T1551 | **Large plants and phones.** Measure 50, 100 and 200 units and a phone. | T1546, T1547 | Frame rate and memory are recorded with the device; below a stated limit the detail is reduced. | todo (ChatGPT) |
+
 
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)
 

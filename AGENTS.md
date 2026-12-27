@@ -23,6 +23,8 @@ Applies to Claude, ChatGPT and any other agent working on this repo. Humans deci
 
 **Exception since 24 December 2026:** the maintainer asked two Claude sessions to work at the same time and without a pause between tasks. Ranges, branch names and number blocks are in `docs/WORK_SPLIT.md`; there the lock holds only inside a session's own range, and a session continues with its next task after a merge. All other rules stay.
 
+**Exception since 27 December 2026 (D899):** Claude Duet and ChatGPT work through two independent lists, *Full vision in two tracks* in `TASKS.md`. `docs/WORK_SPLIT.md` holds files, numbers and rules, and wins over §2, §3 and §6 for these tasks: no cross-review, each side merges its own pull requests, and a session goes on with its next task. It replaces the exception of 24 December.
+
 ## 4. Branches and PRs
 - Never push to `main`. Branch name: `agent/<task-id>-<short-name>` (e.g. `agent/T05-flash-api`).
 - One PR per task. PR description: what changed, how it was tested, open risks.

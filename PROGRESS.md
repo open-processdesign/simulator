@@ -2630,3 +2630,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - done: the eight tasks of the distillation sequence prototype are registered with the maintainer's acceptance criteria, each with an issue (#375–#382). No code.
 - results that change: none.
 - next / blockers: the literature search of T1377 (#382) may start; T1370–T1376 wait for the HDA–CHEMCAD comparison and the usability trial.
+
+## 2026-12-27 · T1377 part 1 · ChatGPT
+- Checked the [original tables](docs/DISTILLATION_SEQUENCE_SOURCES.md) for #382, including both CABEQ papers. Emtir et al. (2003) report both designs and sequence duties, but the tables do not establish feed trays, thermal condition or property method.
+- Verified table headings, units and page references against the PDFs. Documentation only.
+- Next / blockers: Can the maintainer provide the missing design inputs for Emtir et al. or another complete primary source? Part 2 remains blocked.

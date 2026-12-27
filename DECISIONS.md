@@ -1598,16 +1598,6 @@ Three choices keep the sides apart: templates get a file beside the OPD file, so
 
 Not registered, with reasons: an automatic mode that changes the property method (the choice stays with the user), genetic algorithms and NSGA-II (thousands of solves of seconds each), a composite score of reliability, detailed plant layout. Languages and 3D are registered as asked, and come last.
 
-## D950 — Study preview checkpoints (T1500)
-
-One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
-
-## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
-
-A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.
-
-The search never starts by itself, because every flowsheet takes many seconds: the user says how many. Operating time, capital charge and uncertainty are inputs with starting values (8000 h/year, 20 % per year, 10 %), not properties of the plant. 8000 h/year is also that of the published comparison for T1377. The uncertainty is only what can differ between two sequences (whole stages, the reach of the search, cost correlations at different sizes): the full error of such an estimate, usually taken as about ±30 %, is mostly common to all and cancels in a difference (D772), and with it a sequence would have to cost 55 % more than the cheapest one to be rejected (at 10 % it is 15 %). That the differing part is 10 % is an assumption, not a measurement, so the screen says what it does and the user can change it. The report prints these inputs with every result.
-
 ## D932 — One file says what every property method can do (Claude, Duet; T1412)
 
 `engine/opd_engine/methods/methods.json` holds kind, phases, needed data, binary parameters, range and limits of the 24 methods, each statement with its source. The engine and the site read the same file. It is JSON and not a Python table because the site needs it without the engine; the bundle of the engine now takes `*.json` too.
@@ -1617,3 +1607,13 @@ The search never starts by itself, because every flowsheet takes many seconds: t
 - **Unknown stays unknown.** Temperature and pressure ranges stand only where a source that can be opened states them: GERG-2008, IF97 and Pitzer. For Grayson–Streed and Lee–Kesler–Plöcker only vendor manuals or no open text were found, so the range is null.
 - **Not listed as limits of a method:** missing parameters. They depend on the components (T1413).
 - The suggestion (T101) and the comparison (T199) read the file; their answers for the 21 examples and the list of methods stay the same, which tests hold. On the Thermodynamics page the two UNIFAC methods now stand after UNIQUAC.
+
+## D950 — Study preview checkpoints (T1500)
+
+One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
+
+## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
+
+A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.
+
+The search never starts by itself, because every flowsheet takes many seconds: the user says how many. Operating time, capital charge and uncertainty are inputs with starting values (8000 h/year, 20 % per year, 10 %), not properties of the plant. 8000 h/year is also that of the published comparison for T1377. The uncertainty is only what can differ between two sequences (whole stages, the reach of the search, cost correlations at different sizes): the full error of such an estimate, usually taken as about ±30 %, is mostly common to all and cancels in a difference (D772), and with it a sequence would have to cost 55 % more than the cheapest one to be rejected (at 10 % it is 15 %). That the differing part is 10 % is an assumption, not a measurement, so the screen says what it does and the user can change it. The report prints these inputs with every result.

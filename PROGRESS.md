@@ -2720,6 +2720,13 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: Claude Duet goes on with T1400 after T1375 and T1376, ChatGPT with T1500 after T1377. Gate G1 is closed.
 
+## 2026-12-27 · T1412 · Claude (Duet)
+- done: one data file on what each of the 24 property methods can do, with a source for every statement (D932). The suggestion, the comparison, the Thermodynamics page and the engine read it.
+- checked: the statements against the engine that applies the methods (vapour, number of liquids, names of the parameters, refused components, ranges; `test_methods_catalogue.py`). The suggestion for the 21 examples is the same as before.
+- results that change: none. The two UNIFAC methods moved up in the list of methods.
+- not known: ranges of Grayson–Streed and Lee–Kesler–Plöcker, for want of a source that can be opened.
+- next / blockers: T1413.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.
@@ -2730,10 +2737,3 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.
 - results that change: none.
 - known limits: at the default targets of 98 % a sequence can take minutes in the browser. Mixtures with a wide boiling range (pentane, heptane, nonane) stop at `column_not_converged` ("negative flow") at once; they get no verdict.
-
-## 2026-12-27 · T1412 · Claude (Duet)
-- done: one data file on what each of the 24 property methods can do, with a source for every statement (D932). The suggestion, the comparison, the Thermodynamics page and the engine read it.
-- checked: the statements against the engine that applies the methods (vapour, number of liquids, names of the parameters, refused components, ranges; `test_methods_catalogue.py`). The suggestion for the 21 examples is the same as before.
-- results that change: none. The two UNIFAC methods moved up in the list of methods.
-- not known: ranges of Grayson–Streed and Lee–Kesler–Plöcker, for want of a source that can be opened.
-- next / blockers: T1413.

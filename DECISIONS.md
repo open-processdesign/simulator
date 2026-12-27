@@ -1705,6 +1705,13 @@ A result changes with the method if the solutions lie further apart than its thr
 
 That the methods agree is never shown as accuracy. The list of steady results is folded, and the text says that all methods can be wrong together. A method without a solution is named: whether the flowsheet can be solved depends on the method too.
 
+## D942 — Methods against measurements (Claude, Duet; T1422)
+
+- **Which measurements speak** is decided by the rule of T1401 (D901) for the phase equilibria of the solved flowsheet. Conditions outside the measured range are listed with both sides. Only measured equilibria of the Validation Center are used, and every method is calculated at the measured points anew, with its default parameters. A method with parameters entered by the user for these components is not compared, because its points were not calculated with them.
+- **Independent** means that the measurements took no part in the parameters. The parameters name their articles where they were fitted to the NIST archive, so the same article is found by its DOI. Points of three or more components are independent of parameters fitted to pairs, unless pairs of the same article were used. Tables that do not list their measurements (ChemSep, UNIFAC, PSRK) give *not known*.
+- **An order appears only** for one quantity of one named case, and only among at least two methods for which the measurements are independent and every point was found. The errors of the others stand in the table without a place in the order. There is no order over quantities, cases or the flowsheet.
+- **Report.** `report/methods.ts` prints every card in the words of the screen (`thermo/methodTexts.ts`), as PDF or Word.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

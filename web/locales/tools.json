@@ -1,4 +1,32 @@
 {
+  "method_accuracy": {
+    "title": ["Compared with measurements", "Ölçümlerle karşılaştırma"],
+    "none": ["No published measurement in this app covers an equilibrium of this flowsheet. Nothing can be said about which method is closer.", "Bu uygulamadaki yayımlanmış ölçümlerden hiçbiri bu akış şemasındaki bir dengeyi kapsamıyor. Hangi yöntemin daha yakın olduğu söylenemez."],
+    "where": ["Speaks about the equilibrium in {{units}}.", "{{units}} içindeki denge için geçerli."],
+    "outside": ["{{what}}: here {{here}}, measured {{there}}", "{{what}}: burada {{here}}, ölçülen {{there}}"],
+    "quantities": {
+      "temperature": ["boiling temperature", "kaynama sıcaklığı"],
+      "pressure": ["boiling pressure", "kaynama basıncı"],
+      "y": ["vapour mole fractions", "buhar mol kesirleri"]
+    },
+    "mean": ["Mean error, {{quantity}}", "Ortalama hata, {{quantity}}"],
+    "largest": ["largest", "en büyük"],
+    "independent": ["Independent of the parameters?", "Parametrelerden bağımsız mı?"],
+    "independence": {
+      "yes": ["yes", "evet"],
+      "no": ["no, the parameters were fitted to them", "hayır, parametreler bunlara uyduruldu"],
+      "same_article": ["pairs from the same article were used", "aynı makaledeki ikili ölçümler kullanıldı"],
+      "unknown": ["not known", "bilinmiyor"]
+    },
+    "own_parameters": ["not compared: you entered parameters", "karşılaştırılmadı: parametre girdiniz"],
+    "not_usable": ["not usable for these components", "bu bileşenler için kullanılamaz"],
+    "order": ["From the smallest mean error in the {{quantity}} of \"{{title}}\", only methods for which these measurements are independent: {{names}}", "\"{{title}}\" ölçümünde {{quantity}} için en küçük ortalama hatadan başlayarak, yalnız bu ölçümlerin bağımsız olduğu yöntemler: {{names}}"],
+    "help": ["The errors hold for the measured points, not for the whole flowsheet. An order stands only where at least two methods have measurements that took no part in their parameters; the others are in the table without a place in it.", "Hatalar ölçülen noktalar için geçerlidir, bütün akış şeması için değil. Sıra, yalnız ölçümleri parametrelerine girmemiş en az iki yöntem varsa verilir; ötekiler tabloda sırasız durur."],
+    "export_pdf": ["Report as PDF", "PDF rapor"],
+    "export_docx": ["Report as Word", "Word rapor"],
+    "report_title": ["Comparison of property methods", "Özellik yöntemlerinin karşılaştırması"],
+    "report_basis": ["Basis of the costs", "Maliyetlerin temeli"]
+  },
   "method_decisions": {
     "title": ["What depends on the method", "Yönteme bağlı olanlar"],
     "changing": ["Results that change with the method: {{count}} of {{total}}", "Yöntemle değişen sonuç: {{total}} içinden {{count}}"],

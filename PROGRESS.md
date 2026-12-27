@@ -2797,6 +2797,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: Raoult's law against NRTL and Wilson on methanol and water; PR, SRK and Raoult's law on benzene and toluene; one answer twice changes nothing.
 - next / blockers: T1422 needs T1401.
 
+## 2026-12-27 · T1422 · Claude (Duet)
+
+- done: *Model comparison* shows the error of every method at published measurements that cover the flowsheet, orders by accuracy only where the measurements are independent of the parameters, and exports the whole comparison as PDF or Word (`methods/accuracy.py`, `MethodAccuracy.tsx`, `report/methods.ts`, D942).
+- checked: errors against the Validation Center; a case whose article the parameters name is not independent; no case, own parameters and unusable methods are said.
+- next / blockers: none in T1412–T1422.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

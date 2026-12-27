@@ -2,8 +2,8 @@
  * The whole flowsheet solved with several property methods, on copies (T1418). It lives outside the page, so that it goes on
  * while the user looks at something else and the answers are there when he comes back. An input that was solved is not solved again.
  */
-import { useSyncExternalStore } from "react";
-import type { EngineIssue } from "@/engine/bootstrap";
+import { useEffect, useSyncExternalStore } from "react";
+import type { Calculation, EngineIssue } from "@/engine/bootstrap";
 import type { EngineClient } from "@/engine/client";
 import type { Flowsheet, Thermo, ThermoPackage } from "@/opd/types";
 import { runInput, type RunResults } from "@/state/RunProvider";
@@ -43,7 +43,7 @@ const set = (id: string, session: MethodSolutions) => { sessions.set(id, session
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
 export const useMethodSolutions = (id: string) => useSyncExternalStore(subscribe, () => sessions.get(id) ?? IDLE);
-export const clearMethodSolutions = () => { sessions.clear(); kept.clear(); listeners.forEach((l) => l()); };
+export const clearMethodSolutions = () => { sessions.clear(); kept.clear(); answers.clear(); listeners.forEach((l) => l()); };
 
 /** Everything that the solution depends on but the choice of the method. */
 export const processOf = (doc: Flowsheet) => runInput({ ...doc, thermo: { ...doc.thermo, package: "IDEAL" } });
@@ -58,7 +58,7 @@ export function stopSolving(id: string) {
 export async function solveMethods(id: string, client: EngineClient, doc: Flowsheet, methods: ThermoPackage[], own: RunResults | null) {
   if (sessions.get(id)?.state === "running") return;
   const process = processOf(doc);
-  if (sessions.get(id)?.process !== process) kept.delete(id);
+  if (sessions.get(id)?.process !== process) { kept.delete(id); answers.clear(); }
   // The flowsheet's own method comes first: the others are compared with it.
   const asked = [...methods].sort((a, b) => Number(b === doc.thermo.package) - Number(a === doc.thermo.package));
   let session: MethodSolutions = { ...IDLE, state: "running", process, asked };
@@ -121,3 +121,56 @@ export interface MethodDecisions {
   ok: boolean; issues: EngineIssue[]; methods: ThermoPackage[]; unsolved: ThermoPackage[]; rows: DecisionRow[]; changes: number;
   thresholds: Record<Exclude<DecisionRow["quantity"], "phase">, number>;
 }
+
+/** One question to the engine about the solutions; the same `key` is asked once. */
+export interface Ask { key: string; call: Calculation; input: () => [doc: unknown, request: unknown] }
+/** Answers about the solutions, kept like these while the user looks at something else; a string is the error of the engine. */
+const answers = new Map<string, object | string>();
+const asking = new Map<string, Promise<object | string>>();
+
+/** The answer, from before or from the engine. */
+export function askOnce<T extends object>(client: EngineClient, { key, call, input }: Ask): Promise<T | string> {
+  const known = answers.get(key) ?? asking.get(key);
+  if (known) return Promise.resolve(known) as Promise<T | string>;
+  const answer = client.calculate(call, ...input()).then((r) => r as unknown as object, String).then((r) => { asking.delete(key); answers.set(key, r); listeners.forEach((l) => l()); return r; });
+  asking.set(key, answer);
+  return answer as Promise<T | string>;
+}
+
+/** Asks one after the other and shows each answer as it comes; undefined while it is not there. */
+export function useAnswers<T extends object>(client: EngineClient | null | undefined, asks: Ask[]): (T | string | undefined)[] {
+  const keys = asks.map((a) => a.key).join("\n");
+  useSyncExternalStore(subscribe, () => asks.map((a) => (answers.has(a.key) ? 1 : 0)).join(""));
+  useEffect(() => {
+    if (!client) return;
+    let alive = true;
+    void (async () => { for (const ask of asks) { if (!alive) return; await askOnce(client, ask); } })();
+    return () => { alive = false; };
+    // `keys` stands for the questions.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [client, keys]);
+  return asks.map((a) => answers.get(a.key) as T | string | undefined);
+}
+
+const solved = (doc: Flowsheet, s: MethodSolution, profiles = true) => ({ ...doc, thermo: s.thermo, results: { ...s.results, traces: undefined, ...(profiles ? {} : { profiles: undefined }) } });
+/** The questions of the cards of *Model comparison*, and of its report. */
+export const ASK = {
+  difference: (doc: Flowsheet, a: MethodSolution, b: MethodSolution): Ask => ({ key: `difference|${a.input}|${b.input}`, call: "method_difference", input: () => [solved(doc, a, false), { thermo: b.thermo }] }),
+  cost: (doc: Flowsheet, s: MethodSolution, basis: CostRequest): Ask => ({ key: `cost|${JSON.stringify(basis)}|${s.input}`, call: "method_cost", input: () => [solved(doc, s), basis] }),
+  decisions: (doc: Flowsheet, all: MethodSolution[], basis: CostRequest): Ask => ({ key: `decisions|${JSON.stringify(basis)}|${all.map((s) => s.input).join("|")}`, call: "method_decisions",
+    input: () => [{ ...doc, results: undefined }, { basis, answers: all.map((s) => ({ method: s.method, thermo: s.thermo, results: s.results ? { ...s.results, traces: undefined } : null })) }] }),
+  accuracy: (doc: Flowsheet, all: MethodSolution[], cases: unknown[]): Ask => ({ key: `accuracy|${all.map((s) => s.input).join("|")}`, call: "method_accuracy",
+    input: () => [solved(doc, all[0]), { answers: all.map((s) => ({ method: s.method, thermo: s.thermo })), cases }] }),
+};
+
+/** Errors of a method at the points of a published case. */
+export interface MethodErrors {
+  method: ThermoPackage; status: "compared" | "own_parameters" | "not_usable"; independence: "yes" | "no" | "same_article" | "unknown" | null;
+  quantities: Record<string, { unit: string; points: number; failed: number; mean: number | null; bias: number | null; largest: number | null }>;
+}
+export interface AccuracyCase {
+  case: string; title: { en: string; tr: string }; source: { text: string; url?: string }; components: string[]; units: string[];
+  differences: { what: "temperature" | "pressure" | "composition"; name?: string; here: [number, number]; case: [number, number] }[];
+  methods: MethodErrors[]; order: Record<string, ThermoPackage[]>;
+}
+export interface MethodAccuracy { ok: boolean; issues: EngineIssue[]; cases: AccuracyCase[] }

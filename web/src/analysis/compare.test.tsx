@@ -50,8 +50,13 @@ it("compares streams and duties of the whole flowsheet", async () => {
     thresholds: { purity: 0.005, stages: 0.1, size: 0.1, duty: 0.05, capital: 0.1, utilities: 0.05, annual: 0.05 },
     rows: [{ quantity: "duty", name: "duty", unit: uid, measure: "W", values: { [own]: 1000, IDEAL: 1100 }, spread: 0.0909, changes: true },
       { quantity: "phase", name: "phase", stream: sid, values: { [own]: "liquid", IDEAL: "liquid" }, spread: null, changes: false }] }));
+  const errors = (mean: number) => ({ temperature: { unit: "K", points: 5, failed: 0, mean, bias: mean, largest: 2 * mean } });
+  const accuracy = vi.fn(async () => ({ ok: true, issues: [], cases: [{ case: "x", title: { en: "A mixture at 1 atm", tr: "1 atm'de bir karışım" }, source: { text: "A paper" }, components: [], units: [uid],
+    differences: [{ what: "temperature", here: [300, 400], case: [320, 380] }], order: {},
+    methods: [{ method: own, status: "compared", independence: "no", quantities: errors(0.5) }, { method: "IDEAL", status: "compared", independence: "yes", quantities: errors(3) }] }] }));
   const variants = vi.fn();
   const calculate = vi.fn(async (name: string, solved: unknown, { methods, ...request }: { methods: string[] }) => {
+    if (name === "method_accuracy") return accuracy();
     if (name === "method_decisions") return decisions(request as never);
     if (name === "method_cost") return costs(solved as Flowsheet, request as never);
     if (name === "method_difference") return difference(solved as Flowsheet, request as never);
@@ -94,6 +99,13 @@ it("compares streams and duties of the whole flowsheet", async () => {
   expect(within(within(depends).getByRole("table", { name: "Results that change" })).getByRole("row", { name: new RegExp(uid) })).toHaveTextContent(/9\.1 %5 %/);
   expect(within(depends).getByText(/^Whether the flowsheet can be solved/)).toHaveTextContent("Soave–Redlich–Kwong");
   expect(within(depends).getByText(/not proved right/)).toBeInTheDocument();
+
+  // Errors against measurements that cover the flowsheet; no order with one independent method (T1422).
+  const measured = await screen.findByRole("region", { name: "Compared with measurements" });
+  expect(await within(measured).findByText(/^temperature: here/i)).toHaveTextContent("Temperature: here 300.00 – 400.00 K, measured 320.00 – 380.00 K");
+  expect(within(measured).getByRole("row", { name: /Ideal/ })).toHaveTextContent("3.00 K6.00 Kyes");
+  expect(within(measured).queryByText(/smallest mean error/)).toBeNull();
+  expect(screen.getByRole("button", { name: "Report as PDF" })).toBeEnabled();
 
   // A second press solves nothing again, and another method is solved alone.
   await waitFor(() => expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled());

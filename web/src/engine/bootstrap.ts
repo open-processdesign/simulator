@@ -133,6 +133,7 @@ export type Calculation =
   | "method_difference"
   | "method_cost"
   | "method_decisions"
+  | "method_accuracy"
   | "method_evidence"
   | "price_records"
   | "plant_data"
@@ -596,6 +597,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       method_difference: runtime.method_difference_json as (doc: string, request: string) => string,
       method_cost: runtime.method_cost_json as (doc: string, request: string) => string,
       method_decisions: runtime.method_decisions_json as (doc: string, request: string) => string,
+      method_accuracy: runtime.method_accuracy_json as (doc: string, request: string) => string,
       method_evidence: runtime.method_evidence_json as (doc: string, request: string) => string,
       study_step: runtime.study_step_json as (doc: string, request: string) => string,
       pareto: runtime.pareto_json as (doc: string, request: string) => string,

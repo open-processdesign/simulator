@@ -1236,6 +1236,18 @@ def method_decisions_json(doc_json: str, request_json: str) -> str:
     return json.dumps(method_decisions(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
 
 
+def method_accuracy(solved: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Errors of each property method against published measurements that cover the flowsheet (see methods/accuracy.py)."""
+    from .methods import accuracy as module
+
+    result = module.accuracy(solved, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_accuracy_json(solved_json: str, request_json: str) -> str:
+    return json.dumps(method_accuracy(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
+
+
 def eliminate_methods(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Property methods that cannot describe the mixture, with their reasons (see methods/elimination.py)."""
     from .methods import elimination as module

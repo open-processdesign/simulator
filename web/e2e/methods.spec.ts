@@ -47,7 +47,9 @@ test("they fit a phone, in Turkish", async ({ page }) => {
   await page.getByText(/^Elenenler \(/).click();
   const main = page.locator("main");
   expect(await main.innerText()).not.toMatch(/\b[a-z_]+\.[a-z_]+\.[a-z_]+\b/);
-  const tooWide = await main.evaluate((node) => [...node.querySelectorAll("section, table, td, th, button, li")].filter((e) => e.getBoundingClientRect().right > 390.5).map((e) => e.outerHTML.slice(0, 120)));
+  // The row of headers is for screen readers only here: every cell shows its own name instead.
+  const tooWide = await main.evaluate((node) => [...node.querySelectorAll("section, table, td, th, button, li")].filter((e) => !e.closest("thead.sr-only")).filter((e) => e.getBoundingClientRect().right > 390.5).map((e) => e.outerHTML.slice(0, 120)));
   expect(tooWide).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   expect(errors).toEqual([]);
 });

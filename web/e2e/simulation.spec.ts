@@ -82,7 +82,7 @@ test("a result opens the step that gave it, by keyboard and on a phone", async (
   await page.keyboard.press("Enter");
   const window = page.getByRole("dialog", { name: "How it was calculated: Density" });
   await window.getByLabel("Stream").selectOption("S2");
-  const shown = await window.locator("dt", { hasText: /^Density$/ }).locator("xpath=following-sibling::dd[1]").innerText();
+  const shown = await window.locator("dt", { hasText: /^Density ρ$/ }).locator("xpath=following-sibling::dd[1]").innerText();
   expect(Number(shown.replaceAll(",", ""))).toBe(density[1]);
   await page.keyboard.press("Escape");
   await expect(window).toBeHidden();

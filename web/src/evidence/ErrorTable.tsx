@@ -6,7 +6,7 @@ import type { ErrorLine } from "./types";
 export function useErrorWords() {
   const { t, i18n } = useTranslation();
   const number = (v: number) => v.toLocaleString(i18n.resolvedLanguage, { maximumSignificantDigits: 2 });
-  const size = (x: ErrorLine, v: number | null | undefined) => (v === null || v === undefined ? "–"
+  const size = (x: Pick<ErrorLine, "scale">, v: number | null | undefined) => (v === null || v === undefined ? "–"
     : x.scale === "relative" ? `${number(100 * v)} %` : x.scale === "K" ? `${number(v)} K` : number(v));
   const method = (name: string) => (i18n.exists(`thermo.packages.${name}.name`) ? t(`thermo.packages.${name}.name`) : t(`evidence.errors.methods.${name}`));
   const points = (x: ErrorLine) => [String(x.points), x.without_value > 0 && t("evidence.errors.without_value", { count: x.without_value }),

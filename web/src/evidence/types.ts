@@ -39,3 +39,12 @@ export interface MatchItem {
 export interface MatchAnswer { ok: boolean; items: MatchItem[]; counts: Record<"unit" | "equilibrium", Record<Verdict, number>> | null }
 /** Everything the evidence list needs beside the results themselves. */
 export interface Evidences { items: MatchItem[]; counts: Record<"unit" | "equilibrium", Record<Verdict, number>>; lines: OriginLine[] }
+
+/** One line of a file in `validation/releases/`, and a change between two of them (T1406). */
+export type ReleaseLine = Pick<ErrorLine, "quantity" | "method" | "scale" | "points" | "mean_absolute" | "bias" | "without_value"> & { largest: number | null };
+export type ChangeKind = "smaller" | "larger" | "other" | "same" | "new" | "lost" | "reference";
+export interface ChangeLine {
+  case: string; title: { en: string; tr: string }; group: string; evidence: Evidence; quantity: string; method: string; change: ChangeKind;
+  before: ReleaseLine | null; after: ReleaseLine | null;
+}
+export interface ChangesAnswer { ok: boolean; counts: Record<ChangeKind, number>; lines: ChangeLine[] }

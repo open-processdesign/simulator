@@ -668,6 +668,17 @@ def evidence_errors_json(request_json: str) -> str:
     return json.dumps(evidence_errors(json.loads(request_json)))
 
 
+def evidence_changes(request: dict[str, Any]) -> dict[str, Any]:
+    """Errors of the cases that differ between two releases: `request` is {"older", "newer"}, two files of `validation/releases/` (see evidence/history.py)."""
+    from .evidence.history import changes
+
+    return {"ok": True, "issues": [], **changes(request["older"], request["newer"])}
+
+
+def evidence_changes_json(request_json: str) -> str:
+    return json.dumps(evidence_changes(json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

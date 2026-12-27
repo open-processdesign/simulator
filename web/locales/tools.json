@@ -4027,6 +4027,26 @@
       "parameters": ["Parameters outside their range, estimated or missing", "Aralığı dışında, tahmin veya eksik parametreler"],
       "sources": ["Sources of the cases", "Örneklerin kaynakları"]
     },
+    "releases": {
+      "title": ["Errors from release to release", "Sürümden sürüme hatalar"],
+      "older": ["From", "Şundan"],
+      "newer": ["to", "şuna"],
+      "state": ["Site on {{date}}", "{{date}} tarihli site"],
+      "case": ["Case", "Örnek"],
+      "change": ["Change", "Değişim"],
+      "all": ["Show all {{count}} changes", "{{count}} değişikliğin tümünü göster"],
+      "less": ["Show fewer", "Daha az göster"],
+      "help": ["Mean absolute error of the same published values in both states of the engine, with the comparison and the libraries of the newest one. A case that an older engine could not calculate shows a dash.", "Aynı yayımlanmış değerlerin motorun iki hâlindeki ortalama mutlak hatası; karşılaştırma ve kitaplıklar en yeni hâlinkidir. Eski motorun hesaplayamadığı örnekte çizgi görünür."],
+      "kinds": {
+        "smaller": ["Smaller error", "Hata küçüldü"],
+        "larger": ["Larger error", "Hata büyüdü"],
+        "other": ["Only bias, largest error or points", "Yalnız yanlılık, en büyük hata veya nokta sayısı"],
+        "new": ["Newly calculated", "Yeni hesaplanıyor"],
+        "lost": ["No answer any more", "Artık sonuç yok"],
+        "reference": ["Published values were edited", "Yayımlanan değerler düzenlendi"],
+        "same": ["Unchanged", "Değişmedi"]
+      }
+    },
     "origins": {
       "title": ["Parameters that this solution uses", "Bu çözümün kullandığı parametreler"],
       "help": ["Only what the property method needs is listed. The range is that of the data behind a parameter; outside it the engine extrapolates.", "Yalnızca özellik yönteminin kullandıkları listelenir. Aralık, parametrenin dayandığı verinin aralığıdır; dışında motor ekstrapolasyon yapar."],

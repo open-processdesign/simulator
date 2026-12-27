@@ -2746,6 +2746,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: known gaps of the HDA plant (hydrogen–benzene measured at 303 K only), estimated and missing pairs, dissolved gases with and without Henry's law, entered correlations, columns, K-values, GERG-2008 (`test_evidence_origins.py`); the values are those of the property table.
 - next / blockers: none.
 
+## 2026-12-27 · T1403 · Claude (Duet)
+- done: number of points, mean absolute error, root mean square error, bias and largest deviation per quantity, method, field and kind of evidence, from the run of the cases (D903). Shown in the Validation Center after a run and in the summary of `opd benchmark` in every pull request.
+- checked: two groups recalculated without the runner (bubble pressures of propane and butane from the fugacities of Peng–Robinson, hydrate temperatures) agree to 1e-6; kinds of evidence are never pooled; no compared value is lost (`test_evidence_errors.py`). All 96 cases: 1669 values.
+- results that change: none.
+- next / blockers: T1404 puts T1401 to T1403 into the results.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

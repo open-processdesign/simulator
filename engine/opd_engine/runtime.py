@@ -657,6 +657,17 @@ def evidence_origins_json(doc_json: str, request_json: str = "{}") -> str:
     return json.dumps(evidence_origins(json.loads(doc_json), json.loads(request_json)))
 
 
+def evidence_errors(request: dict[str, Any]) -> dict[str, Any]:
+    """Error statistics of cases that were solved: `request` is {"results": [{"case", "answer"}]} (see evidence/errors.py)."""
+    from .evidence.errors import statistics
+
+    return {"ok": True, "statistics": statistics(request["results"]), "issues": []}
+
+
+def evidence_errors_json(request_json: str) -> str:
+    return json.dumps(evidence_errors(json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

@@ -2694,8 +2694,10 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: T1376 stays open until the real calculation is connected. To connect a step, add its call to `web/src/synthesis/steps.ts` and `web/src/engine/bootstrap.ts`. For T1373 and T1374: a call that takes a comparison and returns `{ok, comparison, issues}`, in pieces short enough to stop in between (D776).
 
-## 2026-12-27 · T1375, words for the calculation and the costs · Claude (Duet)
+## 2026-12-27 · T1375 · Claude (Duet)
 - done: names in both languages for the figures of T1373 and T1374 (balances, sizes, equipment, utilities, prices, uncertainty), very small numbers as powers of ten, and "at most" where the reached purity or recovery is the upper bound of the material balance (D852).
-- checked: the whole chain with the code of #396 on benzene, toluene and p-xylene at 1 atm, 98 % purity and 97 % recovery. Equal parts with an uncertainty of 0.5 % reject the indirect sequence for its cost, with 30 % the two cannot be distinguished; with 90 % benzene the screening leaves the indirect one out. No name without words in the three reports, English and Turkish.
+- checked: the whole chain of T1371 to T1374 on benzene, toluene and p-xylene at 1 atm, 98 % purity and 97 % recovery. Equal parts with an uncertainty of 0.5 % reject the indirect sequence for its cost, with 30 % the two cannot be distinguished; with 90 % benzene the screening leaves the indirect one out. No name without words in the three reports, English and Turkish.
 - results that change: none.
-- next / blockers: #396 on `main`; then a test of the whole chain and the criteria of #380.
+- criteria of #380: every candidate of the calculated comparisons has its reason; every number in them leads to a source, and there is no score; "cannot be distinguished" follows from the uncertainty. A test runs the whole chain from the feed to the report (`test_sequence_report.py`). At 90 % p-xylene the indirect sequence wins, so the order is not fixed by the report.
+- not checked: a calculated case that does not converge or cannot reach its targets; both are covered with a failing engine and with invented numbers.
+- next / blockers: none here. The site shows calculated verdicts when T1376 calls T1373 and T1374. `relative_uncertainty` decides between "rejected" and "cannot be distinguished" and is an input: it must hold only the errors that the candidates do not share (D772).

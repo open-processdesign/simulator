@@ -2808,6 +2808,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.
 - Next / blockers: T1501 after merge. G1 remains closed under D851 (#400).
 
+## 2026-12-27 · T1402 · Claude (Duet)
+- done: `evidence_origins` lists every correlation and pair parameter that a solution uses with origin, source, range, use, distance outside the range and value (D902). *Data quality* shows it after a run and takes its "outside their range" from it.
+- results that change: none in the solver. *Data quality* now counts pairs outside their measurements and leaves out properties that the method does not read, so its number "Outside their range" changes.
+- checked: known gaps of the HDA plant (hydrogen–benzene measured at 303 K only), estimated and missing pairs, dissolved gases with and without Henry's law, entered correlations, columns, K-values, GERG-2008 (`test_evidence_origins.py`); the values are those of the property table.
+- next / blockers: none.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

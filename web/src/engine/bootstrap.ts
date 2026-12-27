@@ -177,6 +177,7 @@ export type Calculation =
   | "properties"
   | "electrolytes"
   | "benchmark"
+  | "evidence_origins"
   | "diagnose";
 
 /** `label` is set for columns whose name is not one of the engine's own. */
@@ -626,6 +627,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       uncertainty: runtime.uncertainty_json as (doc: string, request: string) => string,
       properties: runtime.properties_json as (doc: string, request: string) => string,
       diagnose: runtime.diagnose_json as (doc: string, request: string) => string,
+      evidence_origins: runtime.evidence_origins_json as (doc: string, request: string) => string,
       benchmark: runtime.benchmark_json as (doc: string, request: string) => string,
       safety: runtime.safety_json as (doc: string, request: string) => string,
       hazop_template: runtime.hazop_template_json as (doc: string, request: string) => string,

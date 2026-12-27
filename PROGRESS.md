@@ -2983,3 +2983,8 @@ A fold at every calculation step shows the range of use with its source, what el
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.
 - Next / blockers: T1505 needs T1503 and T1504. T1506 needs T1500 and T1502. G1 remains closed.
+
+## 2026-12-27 · T1506 · ChatGPT
+- Sampled Study preview with an announced solve count and resumable steps (#422). See validation/T1506.md and D955.
+- The independent 33-solve heater scan agreed at every point. The nominal and sampled settings differ, and a constraint moves the sampled choice. Tested failed scenarios, invalid budgets, input overlap and the count before starting. Checked English and Turkish forms.
+- Next / blockers: T1507 after the two open Study tasks. G1 stays closed.

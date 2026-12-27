@@ -1224,7 +1224,7 @@ def study_step_json(doc_json: str, request_json: str) -> str:
     if _study_checkpoint is None or _study_checkpoint[0] != identity:
         raise ValueError("Study inputs changed")
     steps = _study_checkpoint[1]
-    if len(steps.history) != ask["offset"]:
+    if steps.count != ask["offset"]:
         raise ValueError("Study checkpoint expired")
     result = steps.advance(json.loads(doc_json), ask["mode"], ask["request"])
     if not result["paused"]:

@@ -16,6 +16,11 @@ class Steps:
         self.validate = engine.validate
         self.history = []
         self.preview = {}
+        self.sample_grid = None
+
+    @property
+    def count(self):
+        return self.sample_grid.count if self.sample_grid is not None else len(self.history)
 
     def simulate(self, doc):
         key = json.dumps(doc, sort_keys=True, allow_nan=False)
@@ -43,6 +48,12 @@ class Steps:
         self.cursor = 0
         self.limit = len(self.history) + 1
         try:
+            if mode == "sample_grid":
+                from .study_samples import SampleGrid
+
+                if self.sample_grid is None:
+                    self.sample_grid = SampleGrid(doc, request)
+                return self.sample_grid.advance(self.engine.simulate)
             if mode == "pareto":
                 result = pareto._optimise(doc, pareto._Request.model_validate(request), self.simulate, self.preview)
             elif mode == "uncertainty":
@@ -64,6 +75,8 @@ class Steps:
             else:
                 raise ValueError("Unknown study")
         except StudyError as error:
+            if mode == "sample_grid":
+                self.cursor = self.count
             result = {"ok": False, "issues": [], "reason": error.reason, "detail": str(error), "conflicts": error.conflicts}
         except Pause:
             return {"ok": True, "issues": [], "paused": True, "solves": self.cursor, **self.preview}

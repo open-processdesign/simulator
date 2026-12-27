@@ -1899,3 +1899,9 @@ Use the existing final solve on the input document stripped of results, outside 
 Capacity counts the annual mass of all product outlets on the footprint report's operating basis. Missing feed carbon factors do not enter that mass. Utility emissions remain explicitly scoped to utilities. A selected waste outlet is evaluated as mixed waste by the waste report. Neither selection changes outlet classifications. Total utility demand sums utility consumption in watts.
 
 The Study NPV is a before-tax comparison with fixed annual revenue. Use USD, whole operating years and discount rate from Economics. Each trial supplies total module capital and annual utility costs to the cash flow calculation. Do not add a separate annual OPEX input that could already include the same utilities. The label and help state the limited scope. Missing economic inputs or incomplete costs prevent a value.
+
+## D955 — Sampled Study comparison (T1506)
+
+Enumerate one design input on an evenly spaced grid for a small flowsheet. Use the same seeded T159I Latin hypercube at each point. Report the best nominal point and the best arithmetic mean among designs satisfying every sampled constraint. Neither is a guarantee beyond the grid or draws. A failed simulation ends the comparison. Never average a reduced sample.
+
+Limit the interactive grid to 256 simulations including one nominal run per design, consistent with the existing exhaustive Study grid size. Exclude Adjust because it would make the count unpredictable. Each worker step runs one simulation and retains completed rows. The current design is eligible only after its last sample.

@@ -367,6 +367,7 @@ export function Optimiser() {
         </>}
       </List>
       <p className="text-xs text-subtle">{t("analysis.study.optimiser_help")}</p>
+      <SampledStudy optimize={parts?.optimize} />
     </>}>
       {({ optimum }) => optimum && (
         <>
@@ -383,4 +384,52 @@ export function Optimiser() {
       )}
     </StudyTool>
   );
+}
+
+type SampleInput = { variable?: StudyVariable; distribution: string; lower?: number; upper?: number };
+
+function SampledStudy({ optimize }: { optimize?: FlowsheetStudy["optimize"] }) {
+  const { doc } = useFlowsheet();
+  const { t } = useTranslation();
+  const [inputs, setInputs] = useState<SampleInput[]>([{ distribution: "uniform" }]);
+  const [points, setPoints] = useState("3");
+  const [samples, setSamples] = useState("10");
+  const [seed, setSeed] = useState("1");
+  const design = optimize?.variables[0];
+  const options = independentInputs(doc).filter(o => (!design || keyOf(o.variable) !== keyOf(design.variable))
+    && !["tray", "count"].includes(domain(doc, o.variable).reason));
+  const solves = Number(points) * (Number(samples) + 1);
+  const valid = optimize && design && optimize.variables.length === 1 && !doc.study?.adjust?.length
+    && Number.isInteger(Number(points)) && Number(points) >= 2 && Number.isInteger(Number(samples)) && Number(samples) >= 10
+    && solves <= 256 && seed !== "" && Number.isSafeInteger(Number(seed)) && inputs.length > 0
+    && new Set(inputs.map(i => i.variable && keyOf(i.variable))).size === inputs.length
+    && inputs.every(i => options.some(o => i.variable && keyOf(o.variable) === keyOf(i.variable))
+       && validRange(doc, i.variable, i.lower, i.upper));
+  const setting = (key: string, value: string, change: (v: string) => void) =>
+    <label className="flex justify-between text-sm">{t(`sampledStudy.${key}`)}
+      <input type="number" value={value} className="num w-20 border border-border-strong bg-surface text-right"
+        onChange={e => change(e.target.value)} />
+    </label>;
+  return <details className="rounded-sm border border-border p-2">
+    <summary className="cursor-pointer text-sm font-medium">{t("sampledStudy.title")}</summary>
+    <div className="mt-2 flex flex-col gap-2">
+      <p className="text-xs text-muted">{t("sampledStudy.help")}</p>
+      {setting("points", points, setPoints)}
+      {setting("samples", samples, setSamples)}
+      {setting("seed", seed, setSeed)}
+      <List items={inputs} onChange={setInputs} blank={{ distribution: "uniform" }} max={8} title={t("analysis.uncertainty.input")}>
+        {(item, set) => <>
+          <VariableChoice label={t("analysis.study.input")} options={options} value={item.variable}
+            onChange={o => set({ variable: o?.variable, lower: undefined, upper: undefined })} />
+          <Choice label={t("analysis.uncertainty.distribution")} value={item.distribution} onChange={distribution => set({ distribution })}
+            options={["uniform", "normal"].map(value => ({ value, label: t(`analysis.uncertainty.${value}`) }))} />
+          <Range variable={item.variable} item={item} set={set} />
+        </>}
+      </List>
+      <p className="text-xs text-muted">{t("analysis.uncertainty.help")}</p>
+      <p className="text-sm">{valid ? t("sampledStudy.total", { count: solves }) : t("sampledStudy.invalid")}</p>
+      <StudyBudget doc={doc} mode="sample_grid" request={valid ? { optimize, inputs, points: Number(points),
+        samples: Number(samples), seed: Number(seed) } : undefined} />
+    </div>
+  </details>;
 }

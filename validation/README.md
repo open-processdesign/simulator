@@ -6,6 +6,8 @@ Each `*.case.json` file is one published case. The engine solves it and every va
 - **Pull requests:** the summary of the `engine` workflow lists the errors. Locally: `opd benchmark validation`.
 - **App:** *Analysis → Validation Center* solves the cases in the user's browser. No result is stored.
 
+The app also reads from them what each case covers (`engine/opd_engine/evidence/ranges.py`, D900), so that a case can be found for a flowsheet. Nothing has to be added for it: state components with their CAS numbers, and the conditions that the source gives.
+
 ## Rules
 
 1. **Independent sources only:** measurements, another simulator, a textbook or a standard. A value that our own engine produced is not a reference, and neither are data that the model's parameters were fitted to in this repository. Formulas with an exact solution belong in the unit tests.

@@ -1597,3 +1597,13 @@ The cut follows the dependencies. Everything that needs the optimiser, the seque
 Three choices keep the sides apart: templates get a file beside the OPD file, so the format does not change; a missing text in a further language appears in English, so new texts never break the other side's checks; and a fault in a foreign file is corrected by whoever it stops.
 
 Not registered, with reasons: an automatic mode that changes the property method (the choice stays with the user), genetic algorithms and NSGA-II (thousands of solves of seconds each), a composite score of reliability, detailed plant layout. Languages and 3D are registered as asked, and come last.
+
+## D900 — What a published case covers is read from its file, not from its solution (Claude, Duet; T1400)
+
+The index of the cases holds only what a file states: feeds, specifications, conditions of a calculation and the reference values. Solving a case would give the temperatures and compositions inside a plant as well, but those are answers of our own engine and nobody published them. What is not stated is `None`, and later steps have to say "not stated". Five rules follow:
+
+- **One entry for each thing that is compared.** A plant with sixteen compared units has sixteen entries; a unit whose results are not compared has none.
+- **Components of a unit** are those that can reach it from the feeds and the reactions before it, because the file says which feeds there are.
+- **The equilibrium of a drum** is at the conditions of the drum, not of its feed.
+- **A calculation asked for a temperature** is at the printed temperature. The one in the request is a start value.
+- **Names are not substances.** Some calculations call a component "n2" without a registry number. Such names are kept as labels and never matched.

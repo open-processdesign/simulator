@@ -7649,7 +7649,20 @@
   "Starts (1–32)": "Startpunten (1–32)",
   "Random seed": "Startwaarde voor toeval",
   "Best found · inputs → objective": "Beste resultaat · invoer → doel",
-  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "De voorvertoning schaalt invoer naar 0–1 en beperkingen met hun grenzen. De eerste zoektocht gebruikt de gewone scan. Extra startpunten gebruiken de startwaarde en kunnen meer berekeningen vragen. Kleine rasters van gehele getallen worden volledig doorzocht."
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "De voorvertoning schaalt invoer naar 0–1 en beperkingen met hun grenzen. De eerste zoektocht gebruikt de gewone scan. Extra startpunten gebruiken de startwaarde en kunnen meer berekeningen vragen. Kleine rasters van gehele getallen worden volledig doorzocht.",
+  "Missed limits at the closest trial (SI)": "Niet gehaalde grenzen bij de dichtstbijzijnde poging (SI)",
+  "A fresh solve reproduced the objective and constraints.": "Een nieuwe berekening gaf hetzelfde doel en dezelfde beperkingen.",
+  "Constraint margins in SI units. A negative margin exceeds the limit.": "Marges van de beperkingen in SI-eenheden. Een negatieve marge overschrijdt de grens.",
+  "Correlations outside their temperature range": "Correlaties buiten hun temperatuurbereik",
+  "Without a reported range": "Zonder opgegeven bereik",
+  "Reported range": "Opgegeven bereik",
+  "Property ranges could not be checked.": "De bereiken van de eigenschappen konden niet worden gecontroleerd.",
+  "Solve budget reached. Continue to finish the search.": "Limiet van berekeningen bereikt. Ga door om de zoektocht af te ronden.",
+  "Trial only. A fresh solve is still required.": "Alleen een poging. Een nieuwe berekening is nog nodig.",
+  "The flowsheet did not converge.": "Het processchema is niet geconvergeerd.",
+  "No feasible trial found. Other points may still work.": "Geen toelaatbare poging gevonden. Andere punten kunnen nog werken.",
+  "No point in the fully solved grid satisfies all constraints.": "Geen punt in het volledig opgeloste raster voldoet aan alle beperkingen.",
+  "The fresh solve gave a different result. The candidate was rejected.": "De nieuwe berekening gaf een ander resultaat. De kandidaat is verworpen."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Niet uitgevoerd",

@@ -7649,7 +7649,20 @@
   "Starts (1–32)": "Punti di partenza (1–32)",
   "Random seed": "Seme casuale",
   "Best found · inputs → objective": "Miglior risultato · dati → obiettivo",
-  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "L’anteprima scala i dati a 0–1 e i vincoli secondo i loro limiti. La prima ricerca usa la scansione consueta. I punti di partenza aggiuntivi usano il seme e possono richiedere più calcoli. Le piccole griglie di interi vengono esplorate per intero."
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "L’anteprima scala i dati a 0–1 e i vincoli secondo i loro limiti. La prima ricerca usa la scansione consueta. I punti di partenza aggiuntivi usano il seme e possono richiedere più calcoli. Le piccole griglie di interi vengono esplorate per intero.",
+  "Missed limits at the closest trial (SI)": "Limiti non rispettati nella prova più vicina (SI)",
+  "A fresh solve reproduced the objective and constraints.": "Un nuovo calcolo ha riprodotto l’obiettivo e i vincoli.",
+  "Constraint margins in SI units. A negative margin exceeds the limit.": "Margini dei vincoli in unità SI. Un margine negativo supera il limite.",
+  "Correlations outside their temperature range": "Correlazioni fuori dal loro intervallo di temperatura",
+  "Without a reported range": "Senza intervallo indicato",
+  "Reported range": "Intervallo indicato",
+  "Property ranges could not be checked.": "Non è stato possibile verificare gli intervalli delle proprietà.",
+  "Solve budget reached. Continue to finish the search.": "Raggiunto il limite di calcoli. Continuare per terminare la ricerca.",
+  "Trial only. A fresh solve is still required.": "Solo una prova. Serve ancora un nuovo calcolo.",
+  "The flowsheet did not converge.": "Lo schema di processo non è arrivato a convergenza.",
+  "No feasible trial found. Other points may still work.": "Nessuna prova ammissibile trovata. Altri punti possono ancora funzionare.",
+  "No point in the fully solved grid satisfies all constraints.": "Nessun punto della griglia risolta per intero soddisfa tutti i vincoli.",
+  "The fresh solve gave a different result. The candidate was rejected.": "Il nuovo calcolo ha dato un risultato diverso. Il candidato è stato scartato."
  },
  "plurals": {
   "Save {{count}} flowsheets": {

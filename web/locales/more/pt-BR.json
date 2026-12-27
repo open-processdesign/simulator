@@ -7649,7 +7649,20 @@
   "Starts (1–32)": "Pontos de partida (1–32)",
   "Random seed": "Semente aleatória",
   "Best found · inputs → objective": "Melhor resultado · entradas → objetivo",
-  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "A prévia escala as entradas para 0–1 e as restrições por seus limites. A primeira busca usa a varredura usual. Pontos de partida adicionais usam a semente e podem exigir mais cálculos. Malhas pequenas de inteiros são percorridas por completo."
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "A prévia escala as entradas para 0–1 e as restrições por seus limites. A primeira busca usa a varredura usual. Pontos de partida adicionais usam a semente e podem exigir mais cálculos. Malhas pequenas de inteiros são percorridas por completo.",
+  "Missed limits at the closest trial (SI)": "Limites não cumpridos no ensaio mais próximo (SI)",
+  "A fresh solve reproduced the objective and constraints.": "Um novo cálculo reproduziu o objetivo e as restrições.",
+  "Constraint margins in SI units. A negative margin exceeds the limit.": "Margens das restrições em unidades SI. Uma margem negativa ultrapassa o limite.",
+  "Correlations outside their temperature range": "Correlações fora da sua faixa de temperatura",
+  "Without a reported range": "Sem faixa informada",
+  "Reported range": "Faixa informada",
+  "Property ranges could not be checked.": "Não foi possível verificar as faixas das propriedades.",
+  "Solve budget reached. Continue to finish the search.": "O limite de cálculos foi atingido. Continuar para terminar a busca.",
+  "Trial only. A fresh solve is still required.": "Apenas um ensaio. Ainda é necessário um novo cálculo.",
+  "The flowsheet did not converge.": "O fluxograma não convergiu.",
+  "No feasible trial found. Other points may still work.": "Nenhum ensaio viável encontrado. Outros pontos ainda podem servir.",
+  "No point in the fully solved grid satisfies all constraints.": "Nenhum ponto da malha totalmente resolvida satisfaz todas as restrições.",
+  "The fresh solve gave a different result. The candidate was rejected.": "O novo cálculo deu um resultado diferente. O candidato foi rejeitado."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Não executados",

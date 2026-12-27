@@ -7649,7 +7649,20 @@
   "Starts (1–32)": "Punkty startowe (1–32)",
   "Random seed": "Ziarno losowe",
   "Best found · inputs → objective": "Najlepszy wynik · dane → cel",
-  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "Podgląd skaluje dane do 0–1, a ograniczenia według ich granic. Pierwsze wyszukiwanie używa zwykłego przeglądu. Dodatkowe punkty startowe używają ziarna i mogą wymagać więcej obliczeń. Małe siatki liczb całkowitych są przeszukiwane w całości."
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "Podgląd skaluje dane do 0–1, a ograniczenia według ich granic. Pierwsze wyszukiwanie używa zwykłego przeglądu. Dodatkowe punkty startowe używają ziarna i mogą wymagać więcej obliczeń. Małe siatki liczb całkowitych są przeszukiwane w całości.",
+  "Missed limits at the closest trial (SI)": "Przekroczone granice w najbliższej próbie (SI)",
+  "A fresh solve reproduced the objective and constraints.": "Nowe obliczenie odtworzyło cel i ograniczenia.",
+  "Constraint margins in SI units. A negative margin exceeds the limit.": "Zapasy ograniczeń w jednostkach SI. Ujemny zapas przekracza granicę.",
+  "Correlations outside their temperature range": "Korelacje poza swoim zakresem temperatury",
+  "Without a reported range": "Bez podanego zakresu",
+  "Reported range": "Podany zakres",
+  "Property ranges could not be checked.": "Nie udało się sprawdzić zakresów właściwości.",
+  "Solve budget reached. Continue to finish the search.": "Osiągnięto limit obliczeń. Należy kontynuować, aby zakończyć wyszukiwanie.",
+  "Trial only. A fresh solve is still required.": "Tylko próba. Nadal potrzebne jest nowe obliczenie.",
+  "The flowsheet did not converge.": "Schemat nie osiągnął zbieżności.",
+  "No feasible trial found. Other points may still work.": "Nie znaleziono dopuszczalnej próby. Inne punkty nadal mogą się nadawać.",
+  "No point in the fully solved grid satisfies all constraints.": "Żaden punkt w pełni obliczonej siatki nie spełnia wszystkich ograniczeń.",
+  "The fresh solve gave a different result. The candidate was rejected.": "Nowe obliczenie dało inny wynik. Kandydat został odrzucony."
  },
  "plurals": {
   "Save {{count}} flowsheets": {

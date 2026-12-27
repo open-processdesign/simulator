@@ -7649,7 +7649,20 @@
   "Starts (1–32)": "Startpunkte (1–32)",
   "Random seed": "Startwert für Zufallszahlen",
   "Best found · inputs → objective": "Bestes Ergebnis · Eingaben → Ziel",
-  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "Die Vorschau skaliert Eingaben auf 0–1 und Nebenbedingungen mit ihren Grenzen. Die erste Suche nutzt das übliche Abtasten. Weitere Startpunkte nutzen den Startwert und können mehr Rechnungen brauchen. Kleine ganzzahlige Raster werden vollständig durchsucht."
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "Die Vorschau skaliert Eingaben auf 0–1 und Nebenbedingungen mit ihren Grenzen. Die erste Suche nutzt das übliche Abtasten. Weitere Startpunkte nutzen den Startwert und können mehr Rechnungen brauchen. Kleine ganzzahlige Raster werden vollständig durchsucht.",
+  "Missed limits at the closest trial (SI)": "Verfehlte Grenzen beim nächstliegenden Versuch (SI)",
+  "A fresh solve reproduced the objective and constraints.": "Eine neue Rechnung hat Ziel und Nebenbedingungen bestätigt.",
+  "Constraint margins in SI units. A negative margin exceeds the limit.": "Abstände zu den Nebenbedingungen in SI-Einheiten. Ein negativer Abstand überschreitet die Grenze.",
+  "Correlations outside their temperature range": "Korrelationen außerhalb ihres Temperaturbereichs",
+  "Without a reported range": "Ohne angegebenen Bereich",
+  "Reported range": "Angegebener Bereich",
+  "Property ranges could not be checked.": "Die Bereiche der Stoffdaten ließen sich nicht prüfen.",
+  "Solve budget reached. Continue to finish the search.": "Grenze der Rechnungen erreicht. Zum Beenden der Suche fortsetzen.",
+  "Trial only. A fresh solve is still required.": "Nur ein Versuch. Eine neue Rechnung ist noch nötig.",
+  "The flowsheet did not converge.": "Das Fließbild ist nicht konvergiert.",
+  "No feasible trial found. Other points may still work.": "Kein zulässiger Versuch gefunden. Andere Punkte können noch funktionieren.",
+  "No point in the fully solved grid satisfies all constraints.": "Kein Punkt des vollständig gelösten Rasters erfüllt alle Nebenbedingungen.",
+  "The fresh solve gave a different result. The candidate was rejected.": "Die neue Rechnung ergab ein anderes Ergebnis. Der Kandidat wurde verworfen."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Nicht ausgeführt",

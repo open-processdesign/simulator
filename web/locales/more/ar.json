@@ -7649,7 +7649,20 @@
   "Starts (1–32)": "نقاط البداية (1–32)",
   "Random seed": "بذرة عشوائية",
   "Best found · inputs → objective": "أفضل نتيجة · المدخلات → الهدف",
-  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "تحوّل المعاينة المدخلات إلى المجال 0–1 والقيود بحسب حدودها. يستخدم البحث الأول المسح المعتاد. تستخدم نقاط البداية الإضافية البذرة وقد تتطلب حسابات أكثر. تُفحص الشبكات الصغيرة من الأعداد الصحيحة كاملة."
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "تحوّل المعاينة المدخلات إلى المجال 0–1 والقيود بحسب حدودها. يستخدم البحث الأول المسح المعتاد. تستخدم نقاط البداية الإضافية البذرة وقد تتطلب حسابات أكثر. تُفحص الشبكات الصغيرة من الأعداد الصحيحة كاملة.",
+  "Missed limits at the closest trial (SI)": "الحدود غير المستوفاة في أقرب محاولة (SI)",
+  "A fresh solve reproduced the objective and constraints.": "أعاد حساب جديد الهدف والقيود نفسها.",
+  "Constraint margins in SI units. A negative margin exceeds the limit.": "هوامش القيود بوحدات SI. الهامش السالب يتجاوز الحد.",
+  "Correlations outside their temperature range": "علاقات خارج مجال درجات حرارتها",
+  "Without a reported range": "بلا مجال مذكور",
+  "Reported range": "المجال المذكور",
+  "Property ranges could not be checked.": "تعذر فحص مجالات الخواص.",
+  "Solve budget reached. Continue to finish the search.": "بلغ عدد الحسابات حده. تابع لإتمام البحث.",
+  "Trial only. A fresh solve is still required.": "محاولة فقط. ما زال حساب جديد لازمًا.",
+  "The flowsheet did not converge.": "لم يتقارب مخطط العملية.",
+  "No feasible trial found. Other points may still work.": "لم توجد محاولة ممكنة. قد تنجح نقاط أخرى.",
+  "No point in the fully solved grid satisfies all constraints.": "لا توجد نقطة في الشبكة المحسوبة بالكامل تحقق جميع القيود.",
+  "The fresh solve gave a different result. The candidate was rejected.": "أعطى الحساب الجديد نتيجة مختلفة. رُفض المرشح."
  },
  "plurals": {
   "Save {{count}} flowsheets": {

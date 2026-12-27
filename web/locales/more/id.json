@@ -7649,7 +7649,20 @@
   "Starts (1–32)": "Titik awal (1–32)",
   "Random seed": "Benih acak",
   "Best found · inputs → objective": "Hasil terbaik · masukan → sasaran",
-  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "Pratinjau menskalakan masukan ke 0–1 dan kendala menurut batasnya. Pencarian pertama memakai pemindaian biasa. Titik awal tambahan memakai benih dan mungkin memerlukan lebih banyak perhitungan. Kisi bilangan bulat yang kecil ditelusuri seluruhnya."
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "Pratinjau menskalakan masukan ke 0–1 dan kendala menurut batasnya. Pencarian pertama memakai pemindaian biasa. Titik awal tambahan memakai benih dan mungkin memerlukan lebih banyak perhitungan. Kisi bilangan bulat yang kecil ditelusuri seluruhnya.",
+  "Missed limits at the closest trial (SI)": "Batas yang tidak terpenuhi pada percobaan terdekat (SI)",
+  "A fresh solve reproduced the objective and constraints.": "Perhitungan baru menghasilkan sasaran dan kendala yang sama.",
+  "Constraint margins in SI units. A negative margin exceeds the limit.": "Margin kendala dalam satuan SI. Margin negatif melampaui batas.",
+  "Correlations outside their temperature range": "Korelasi di luar rentang suhunya",
+  "Without a reported range": "Tanpa rentang yang dilaporkan",
+  "Reported range": "Rentang yang dilaporkan",
+  "Property ranges could not be checked.": "Rentang sifat tidak dapat diperiksa.",
+  "Solve budget reached. Continue to finish the search.": "Batas jumlah perhitungan tercapai. Lanjutkan untuk menyelesaikan pencarian.",
+  "Trial only. A fresh solve is still required.": "Hanya percobaan. Perhitungan baru masih diperlukan.",
+  "The flowsheet did not converge.": "Diagram alir tidak konvergen.",
+  "No feasible trial found. Other points may still work.": "Tidak ada percobaan yang layak. Titik lain mungkin masih bisa.",
+  "No point in the fully solved grid satisfies all constraints.": "Tidak ada titik pada kisi yang diselesaikan penuh yang memenuhi semua kendala.",
+  "The fresh solve gave a different result. The candidate was rejected.": "Perhitungan baru memberi hasil yang berbeda. Kandidat ditolak."
  },
  "places": {
   "flowsheet.type": "Tipe",

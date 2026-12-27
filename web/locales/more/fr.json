@@ -7649,7 +7649,20 @@
   "Starts (1–32)": "Points de départ (1–32)",
   "Random seed": "Graine aléatoire",
   "Best found · inputs → objective": "Meilleur résultat · données → objectif",
-  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "L’aperçu ramène les données à 0–1 et les contraintes à leurs limites. La première recherche utilise le balayage habituel. Les départs supplémentaires utilisent la graine et peuvent demander plus de calculs. Les petites grilles d’entiers sont parcourues en entier."
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "L’aperçu ramène les données à 0–1 et les contraintes à leurs limites. La première recherche utilise le balayage habituel. Les départs supplémentaires utilisent la graine et peuvent demander plus de calculs. Les petites grilles d’entiers sont parcourues en entier.",
+  "Missed limits at the closest trial (SI)": "Limites non respectées à l’essai le plus proche (SI)",
+  "A fresh solve reproduced the objective and constraints.": "Un nouveau calcul a reproduit l’objectif et les contraintes.",
+  "Constraint margins in SI units. A negative margin exceeds the limit.": "Marges des contraintes en unités SI. Une marge négative dépasse la limite.",
+  "Correlations outside their temperature range": "Corrélations hors de leur plage de température",
+  "Without a reported range": "Sans plage indiquée",
+  "Reported range": "Plage indiquée",
+  "Property ranges could not be checked.": "Les plages des propriétés n’ont pas pu être vérifiées.",
+  "Solve budget reached. Continue to finish the search.": "Nombre maximal de calculs atteint. Continuez pour terminer la recherche.",
+  "Trial only. A fresh solve is still required.": "Essai seulement. Un nouveau calcul reste nécessaire.",
+  "The flowsheet did not converge.": "Le schéma de procédé n’a pas convergé.",
+  "No feasible trial found. Other points may still work.": "Aucun essai réalisable trouvé. D’autres points peuvent encore convenir.",
+  "No point in the fully solved grid satisfies all constraints.": "Aucun point de la grille entièrement résolue ne respecte toutes les contraintes.",
+  "The fresh solve gave a different result. The candidate was rejected.": "Le nouveau calcul a donné un résultat différent. Le candidat a été rejeté."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Non calculés",

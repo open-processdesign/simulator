@@ -7649,7 +7649,20 @@
   "Starts (1–32)": "आरंभ बिंदु (1–32)",
   "Random seed": "यादृच्छिक बीज",
   "Best found · inputs → objective": "सर्वोत्तम परिणाम · इनपुट → उद्देश्य",
-  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "पूर्वावलोकन इनपुट को 0–1 पर और प्रतिबंधों को उनकी सीमाओं से मापता है। पहली खोज सामान्य स्कैन का उपयोग करती है। अतिरिक्त आरंभ बिंदु बीज का उपयोग करते हैं और अधिक गणनाएँ माँग सकते हैं। पूर्णांकों के छोटे ग्रिड पूरे खोजे जाते हैं।"
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "पूर्वावलोकन इनपुट को 0–1 पर और प्रतिबंधों को उनकी सीमाओं से मापता है। पहली खोज सामान्य स्कैन का उपयोग करती है। अतिरिक्त आरंभ बिंदु बीज का उपयोग करते हैं और अधिक गणनाएँ माँग सकते हैं। पूर्णांकों के छोटे ग्रिड पूरे खोजे जाते हैं।",
+  "Missed limits at the closest trial (SI)": "निकटतम परीक्षण पर पूरी न हुई सीमाएँ (SI)",
+  "A fresh solve reproduced the objective and constraints.": "नई गणना से वही उद्देश्य और प्रतिबंध मिले।",
+  "Constraint margins in SI units. A negative margin exceeds the limit.": "SI इकाइयों में प्रतिबंधों का अंतर। ऋणात्मक अंतर सीमा को पार करता है।",
+  "Correlations outside their temperature range": "अपने तापमान परास से बाहर सहसंबंध",
+  "Without a reported range": "बिना बताए परास के",
+  "Reported range": "बताया गया परास",
+  "Property ranges could not be checked.": "गुणों के परास जाँचे नहीं जा सके।",
+  "Solve budget reached. Continue to finish the search.": "गणनाओं की सीमा पूरी हुई। खोज पूरी करने के लिए जारी रखें।",
+  "Trial only. A fresh solve is still required.": "केवल परीक्षण। नई गणना अभी भी आवश्यक है।",
+  "The flowsheet did not converge.": "प्रवाह आरेख अभिसरित नहीं हुआ।",
+  "No feasible trial found. Other points may still work.": "कोई संभव परीक्षण नहीं मिला। दूसरे बिंदु अब भी काम कर सकते हैं।",
+  "No point in the fully solved grid satisfies all constraints.": "पूरी तरह हल किए गए ग्रिड का कोई बिंदु सभी प्रतिबंध पूरे नहीं करता।",
+  "The fresh solve gave a different result. The candidate was rejected.": "नई गणना का परिणाम अलग था। उम्मीदवार अस्वीकार किया गया।"
  },
  "places": {
   "analysis.validation.coverage.not_run": "नहीं चलाए गए",

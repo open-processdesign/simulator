@@ -7649,7 +7649,20 @@
   "Starts (1–32)": "開始点の数（1–32）",
   "Random seed": "乱数の種",
   "Best found · inputs → objective": "最良の結果 · 入力 → 目的",
-  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "プレビューは入力を 0–1 に、制約をその限界で尺度化します。最初の探索は通常の走査を使います。追加の開始点は種を使い、計算回数が増えることがあります。小さな整数格子はすべて探索します。"
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "プレビューは入力を 0–1 に、制約をその限界で尺度化します。最初の探索は通常の走査を使います。追加の開始点は種を使い、計算回数が増えることがあります。小さな整数格子はすべて探索します。",
+  "Missed limits at the closest trial (SI)": "最も近い試行で満たされなかった限界（SI）",
+  "A fresh solve reproduced the objective and constraints.": "新しい計算で同じ目的と制約が得られました。",
+  "Constraint margins in SI units. A negative margin exceeds the limit.": "制約の余裕（SI 単位）。負の余裕は限界を超えています。",
+  "Correlations outside their temperature range": "温度範囲の外で使われた相関式",
+  "Without a reported range": "範囲の記載なし",
+  "Reported range": "記載された範囲",
+  "Property ranges could not be checked.": "物性の範囲を確認できませんでした。",
+  "Solve budget reached. Continue to finish the search.": "計算回数の上限に達しました。探索を終えるには続行してください。",
+  "Trial only. A fresh solve is still required.": "試行のみです。新しい計算がまだ必要です。",
+  "The flowsheet did not converge.": "フローシートは収束しませんでした。",
+  "No feasible trial found. Other points may still work.": "実行可能な試行は見つかりませんでした。ほかの点では可能かもしれません。",
+  "No point in the fully solved grid satisfies all constraints.": "すべて計算した格子に、すべての制約を満たす点はありません。",
+  "The fresh solve gave a different result. The candidate was rejected.": "新しい計算で異なる結果になりました。候補は却下されました。"
  },
  "places": {
   "analysis.electrolyte_fit.kind": "フィッティング対象",

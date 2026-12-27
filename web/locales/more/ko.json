@@ -7649,7 +7649,20 @@
   "Starts (1–32)": "시작점 수(1–32)",
   "Random seed": "난수 시드",
   "Best found · inputs → objective": "최선의 결과 · 입력 → 목표",
-  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "미리 보기는 입력을 0–1로, 제약을 그 한계로 스케일링합니다. 첫 탐색은 일반 스캔을 사용합니다. 추가 시작점은 시드를 사용하며 계산이 더 필요할 수 있습니다. 작은 정수 격자는 전부 탐색합니다."
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "미리 보기는 입력을 0–1로, 제약을 그 한계로 스케일링합니다. 첫 탐색은 일반 스캔을 사용합니다. 추가 시작점은 시드를 사용하며 계산이 더 필요할 수 있습니다. 작은 정수 격자는 전부 탐색합니다.",
+  "Missed limits at the closest trial (SI)": "가장 가까운 시도에서 지키지 못한 한계(SI)",
+  "A fresh solve reproduced the objective and constraints.": "새 계산에서 같은 목표와 제약이 나왔습니다.",
+  "Constraint margins in SI units. A negative margin exceeds the limit.": "SI 단위의 제약 여유. 음의 여유는 한계를 넘습니다.",
+  "Correlations outside their temperature range": "온도 범위를 벗어난 상관식",
+  "Without a reported range": "범위가 제시되지 않음",
+  "Reported range": "제시된 범위",
+  "Property ranges could not be checked.": "물성의 범위를 확인할 수 없었습니다.",
+  "Solve budget reached. Continue to finish the search.": "계산 횟수 한도에 도달했습니다. 탐색을 마치려면 계속하세요.",
+  "Trial only. A fresh solve is still required.": "시도일 뿐입니다. 새 계산이 아직 필요합니다.",
+  "The flowsheet did not converge.": "공정흐름도가 수렴하지 않았습니다.",
+  "No feasible trial found. Other points may still work.": "가능한 시도를 찾지 못했습니다. 다른 점은 가능할 수 있습니다.",
+  "No point in the fully solved grid satisfies all constraints.": "모두 계산한 격자에 모든 제약을 만족하는 점이 없습니다.",
+  "The fresh solve gave a different result. The candidate was rejected.": "새 계산의 결과가 달랐습니다. 후보를 기각했습니다."
  },
  "places": {
   "flowsheet.type": "형식",

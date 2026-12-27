@@ -3020,6 +3020,12 @@ A fold at every calculation step shows the range of use with its source, what el
 - done: three small faults seen on the live site after the languages went out: the closed language list took about a fifth of the header, an English process name was cut at its start in Arabic, and the count of units and streams in the status bar read in the wrong order in Arabic.
 - results that change: none.
 
+## 2026-12-28 · T1417 · Claude (Duet)
+
+- done: the three methods that were left out though right remain now. A second liquid that only fitted parameters give is a caution, and any method may show that it describes a polar pair (D943). The method screen says that a method in the list is not proven right, in all languages.
+- results that change: Wilson is no longer left out for pairs such as 1-butanol and water. 44 known mixtures: 3 → 0 right methods left out, 94 → 97 wrong ones remain. Thirteen further pairs with twelve methods: 2 → 0 and 25 → 21.
+- next / blockers: none.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

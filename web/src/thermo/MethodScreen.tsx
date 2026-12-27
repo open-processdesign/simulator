@@ -111,7 +111,7 @@ export function MethodScreen({ unit = "" }: { /** The unit whose own method is c
           {judgement.unclassed.length > 0 && <Warning>{name("unclassed", { names: texts.names(judgement.unclassed) })}</Warning>}
           {kij && <p className="text-sm text-muted">{name("user_kij")}</p>}
           <p className="text-xs text-subtle">{name("evidence_help")} <a href="#/analysis" className="text-accent-strong underline">{t("analysis.validation.title")}</a></p>
-          {remaining.length > 0 && <div><h3 className="mb-1 text-sm font-semibold">{name("remains")}</h3>{table(remaining, name("remains"))}</div>}
+          {remaining.length > 0 && <div><h3 className="mb-1 text-sm font-semibold">{name("remains")}</h3><Warning>{name("unproven")}</Warning>{table(remaining, name("remains"))}</div>}
           {out.length > 0 && (
             <details>
               <summary className="cursor-pointer text-sm font-semibold">{name("left_out", { count: out.length })}</summary>

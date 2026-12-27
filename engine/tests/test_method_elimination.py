@@ -33,14 +33,24 @@ def reasons(result):
 
 
 def test_water_and_butanol():
+    """All fitted methods give a second liquid, but no measured solubility says so: Wilson is warned of, Raoult's law has no azeotrope."""
     result = answer(doc("water", "butanol"))
     (fact,) = result["facts"]
-    assert fact["split"] is True and fact["methods"] == ["NRTL", "UNIQUAC", "UNIFAC_DORTMUND"]
+    assert fact["split"] is None and fact["azeotrope"] is True and fact["likely_split"] == ["NRTL", "UNIQUAC", "UNIFAC_DORTMUND"]
     why = reasons(result)
-    assert why["WILSON"] == ["one_liquid"] and "one_liquid" in why["IDEAL"] and not why["NRTL"] and not why["UNIQUAC"]
-    wilson = next(m for m in result["methods"] if m["method"] == "WILSON")
-    assert catalogue()["sources"][wilson["reasons"][0]["source"]]["text"].startswith("Wilson")
+    assert why["IDEAL"] == ["no_azeotrope"] and not why["WILSON"] and not why["NRTL"] and not why["UNIQUAC"]
+    cautions = {m["method"]: [c["code"] for c in m["cautions"]] for m in result["methods"]}
+    assert "second_liquid_likely" in cautions["WILSON"] and "second_liquid_likely" not in cautions["NRTL"]
     assert result["conclusion"] == "remaining" and result["open"] == []
+
+
+def test_a_measured_solubility_makes_the_second_liquid_a_fact():
+    result = answer(doc("water", "benzene"))
+    (fact,) = result["facts"]
+    assert fact["split"] is True and fact["solubility"]["x"] < module.SPARING
+    wilson = next(m for m in result["methods"] if m["method"] == "WILSON")
+    (reason,) = [r for r in wilson["reasons"] if r["code"] == "one_liquid"]
+    assert catalogue()["sources"][reason["source"]]["text"].startswith("Wilson")
 
 
 def test_ethanol_and_water():

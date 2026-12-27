@@ -77,6 +77,8 @@ def test_candidates_are_ordinary_flowsheets(n):
         places = [(p["x"], p["y"]) for p in candidate.document["layout"].values()]
         assert len(places) == len(set(places)) == 2 * n  # one feed, n − 1 columns, n products
         assert {u["id"] for u in candidate.document["units"]} == set(candidate.document["layout"])
+        for column in candidate.columns:
+            assert column.keys == (fs.unit(column.unit).options["light_key"], fs.unit(column.unit).options["heavy_key"])
 
 
 @pytest.mark.parametrize("n, purity, recovery", [(3, 0.98, 0.97), (3, 0.95, 0.999), (3, 0.999, 0.9), (4, 0.98, 0.97)])

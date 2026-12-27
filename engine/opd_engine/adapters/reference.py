@@ -1460,7 +1460,7 @@ class ReferenceAdapter:
         try:
             result, details = StudyRunner(doc, load(doc).study).run(self._simulate)
         except StudyError as exc:
-            return self._result(doc, False, issues + [_error("invalid_study", "thermo", None, detail=str(exc))])
+            return self._result(doc, False, issues + [_error("invalid_study", "thermo", None, detail=str(exc), reason=exc.reason)])
         if not result.converged:
             return self._result(doc, False, result.issues)
         solved = copy.deepcopy(doc)

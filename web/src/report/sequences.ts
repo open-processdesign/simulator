@@ -42,7 +42,7 @@ export interface SequenceReport {
 /** What every text needs: the language, the units and the names of the components. `sequence` names a candidate; without it that is its id. */
 export interface SequenceTexts { report: SequenceReport; t: TFunction; units: Units; lang: string | undefined; sequence?: (id: string) => string }
 
-const FRACTIONS = new Set(["purity", "recovery", "mole_fraction", "liquid_fraction", "vapor_fraction", "required", "reached"]);
+const FRACTIONS = new Set(["purity", "design_purity", "recovery", "mole_fraction", "liquid_fraction", "vapor_fraction", "required", "reached"]);
 const own = (t: TFunction, key: string, options: Record<string, unknown> = {}): string => t(`sequence_report.${key}`, options);
 const words = (code: string) => code.replace(/_/g, " ");
 
@@ -55,19 +55,29 @@ const listOf = (lang: string | undefined, items: string[]) => new Intl.ListForma
 const plainFigure = (f: SequenceFigure): SequenceFigure =>
   (f.quantity.startsWith("x_") ? { ...f, quantity: "liquid_fraction", component: f.quantity.slice(2) } : f);
 
+/** Costs are named after the equipment or the utility: `kettle_reboiler`, `lp_steam_cost`, `lp_steam_price`. */
+function costName(t: TFunction, quantity: string): string {
+  const equipment = t(`analysis.costs.names.${quantity}`, { defaultValue: "" });
+  if (equipment) return own(t, "equipment_cost", { name: equipment });
+  const [, id, kind] = /^(.+)_(cost|price)$/.exec(quantity) ?? [];
+  const utility = id && t(`analysis.utilities.names.${id}`, { defaultValue: "" });
+  return utility ? own(t, `utility_${kind}`, { name: utility }) : "";
+}
+
 export function quantityName({ t, ...rest }: SequenceTexts, figure: SequenceFigure): string {
   const f = plainFigure(figure);
-  const quantity = t([`sequence_report.quantities.${f.quantity}`, `flowsheet.specs.${f.quantity}`, `trace.values.${f.quantity}`], { defaultValue: words(f.quantity) });
+  const quantity = t([`sequence_report.quantities.${f.quantity}`, `flowsheet.specs.${f.quantity}`, `trace.values.${f.quantity}`], { defaultValue: "" })
+    || costName(t, f.quantity) || words(f.quantity);
   return f.component ? own(t, "of", { quantity, component: nameOf({ t, ...rest }, f.component) }) : quantity;
 }
 
 /** A figure in the unit set of the user; `extra` decimals tell apart two numbers that would read the same. */
 export function figureValue({ t, units, lang }: SequenceTexts, figure: SequenceFigure, extra = 0): { text: string; unit: string } {
   const f = plainFigure(figure);
-  const plain = (v: number) => (Math.abs(v) >= 1000 || (COUNTS.has(f.quantity) && Number.isInteger(v))
+  const plain = (v: number) => (v !== 0 && Math.abs(v) < 1e-4 ? v.toExponential(1 + extra).replace(".", lang === "tr" ? "," : ".") : Math.abs(v) >= 1000 || (COUNTS.has(f.quantity) && Number.isInteger(v))
     ? formatNumber(v, lang, extra) : v.toLocaleString(lang, { maximumSignificantDigits: 4 + extra }));
-  // The error of the screening is a share of the lowest estimate.
-  if (f.quantity === "screening_error" && f.unit === "1") return { text: f.value.toLocaleString(lang, { style: "percent", maximumFractionDigits: 1 + extra }), unit: "" };
+  // Shares: of the lowest estimate, and of the annual cost.
+  if (["screening_error", "relative_uncertainty"].includes(f.quantity) && f.unit === "1") return { text: f.value.toLocaleString(lang, { style: "percent", maximumFractionDigits: 1 + extra }), unit: "" };
   if (f.unit === "1") return { text: FRACTIONS.has(f.quantity) ? formatNumber(f.value, lang, 4 + extra) : plain(f.value), unit: "" };
   const price = /^([A-Z]{3})\/J$/.exec(f.unit); // of energy, per joule in the engine
   if (price) return { text: plain(f.value * 1e9), unit: `${price[1]}/GJ` };
@@ -133,15 +143,17 @@ export function lineText(texts: SequenceTexts, line: SequenceLine, group: "notes
   return more.length ? `${sentence} ${more.join("; ")}.` : sentence;
 }
 
-export function sourceText({ t }: SequenceTexts, s: SequenceSource): string {
-  const ref = s.kind === "input" ? own(t, `inputs.${s.ref}`, { defaultValue: words(s.ref) }) : s.ref;
+export function sourceText(texts: SequenceTexts, s: SequenceSource): string {
+  const { t } = texts;
+  const input = s.ref.split(".").pop()!; // "problem.targets.purity", "cost_and_search.operating_hours"
+  const ref = s.kind !== "input" ? s.ref : own(t, `inputs.${input}`, { defaultValue: "" }) || quantityName(texts, { quantity: input, value: 0, unit: "1", source: 0 });
   return [own(t, `source_kinds.${s.kind}`, { ref }), s.unit, s.stream].filter(Boolean).join(", ");
 }
 
-/** With several columns in a sequence, the name of a number says which one it belongs to. */
+/** The name of a number says which column or, without a component, which stream it belongs to. */
 function rowName(texts: SequenceTexts, f: SequenceFigure): string {
-  const unit = texts.report.sources[f.source - 1]?.unit;
-  return unit ? `${quantityName(texts, f)}, ${unit}` : quantityName(texts, f);
+  const source = texts.report.sources[f.source - 1];
+  return [quantityName(texts, f), source?.unit ?? (f.component ? undefined : source?.stream)].filter(Boolean).join(", ");
 }
 
 function figureTable(texts: SequenceTexts, figures: SequenceFigure[]): Table {

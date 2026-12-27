@@ -2700,3 +2700,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: the numbers and the outcome of the screening for mixtures that need cold; hydraulics of columns with up to 10 % of a component near or above its critical temperature (before: no answer).
 - not done: the search of T1374 tries the neighbours of the first design only and does not go on from a better one (review in #396).
 - next / blockers: report and screen can be connected to `cost_and_search`.
+
+## 2026-12-27 · T1375 · Claude (Duet)
+- done: names in both languages for the figures of T1373 and T1374 (balances, sizes, equipment, utilities, prices, uncertainty), very small numbers as powers of ten, and "at most" where the reached purity or recovery is the upper bound of the material balance (D852).
+- checked: the whole chain of T1371 to T1374 on benzene, toluene and p-xylene at 1 atm, 98 % purity and 97 % recovery. Equal parts with an uncertainty of 0.5 % reject the indirect sequence for its cost, with 30 % the two cannot be distinguished; with 90 % benzene the screening leaves the indirect one out. No name without words in the three reports, English and Turkish.
+- results that change: none.
+- criteria of #380: every candidate of the calculated comparisons has its reason; every number in them leads to a source, and there is no score; "cannot be distinguished" follows from the uncertainty. A test runs the whole chain from the feed to the report (`test_sequence_report.py`). At 90 % p-xylene the indirect sequence wins, so the order is not fixed by the report.
+- checked by hand, not in a test: on butane, isopentane and pentane and on pentane, hexane and heptane (`screening_feeds.json`) the rigorous solution of the indirect sequence does not converge; the report accepts the direct one, gives no verdict on the other and says that a better one is still possible there.
+- not checked: a calculated case that cannot reach its targets; it is covered with invented numbers.
+- next / blockers: none here. The site shows calculated verdicts when T1376 calls T1373 and T1374. `relative_uncertainty` decides between "rejected" and "cannot be distinguished" and is an input: it must hold only the errors that the candidates do not share (D772).

@@ -2683,6 +2683,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - Checked editable replay, matched purities with different recoveries, impossible fixed cuts, failed solves, open balances and screening exclusions.
 - Next / blockers: T1374 uses the solved documents to size, cost and improve designs on one basis. No published ranking inferred.
 
+## 2026-12-27 · T1376, part 1 · Claude (Duet)
+- done: *Analysis → Studies → Distillation sequences* lists the sequences of T1371 side by side with the screening of T1372, in English and Turkish and at phone width; every one opens as a flowsheet in a tab of its own or is saved as a file (D776). Verdicts, reasons, costs and products come from the report (T1375), which can also be printed or saved as a Word file from here. They are tested with the invented comparisons of `engine/tests/sequence_cases.py`, which the app refuses to show.
+- checked: a browser test opens both sequences of a ternary feed, solves them, saves them and gets the same numbers from the file in another browser.
+- results that change: none.
+- next / blockers: T1376 stays open until the real calculation is connected. To connect a step, add its call to `web/src/synthesis/steps.ts` and `web/src/engine/bootstrap.ts`. For T1373 and T1374: a call that takes a comparison and returns `{ok, comparison, issues}`, in pieces short enough to stop in between (D776).
+
 ## 2026-12-27 · T1375, words for the calculation and the costs · Claude (Duet)
 - done: names in both languages for the figures of T1373 and T1374 (balances, sizes, equipment, utilities, prices, uncertainty), very small numbers as powers of ten, and "at most" where the reached purity or recovery is the upper bound of the material balance (D852).
 - checked: the whole chain with the code of #396 on benzene, toluene and p-xylene at 1 atm, 98 % purity and 97 % recovery. Equal parts with an uncertainty of 0.5 % reject the indirect sequence for its cost, with 30 % the two cannot be distinguished; with 90 % benzene the screening leaves the indirect one out. No name without words in the three reports, English and Turkish.

@@ -1726,6 +1726,16 @@ One preview uses one in-memory worker checkpoint. Each message may run one new s
 
 Each line has source, range, use, distance and the value that was used. A range that the source does not state (ChemSep) is "not stated" and not counted as inside. Estimates have no range. Conductivity and surface tension enter no solution, only the sizing of equipment, and are not listed.
 
+## D903 — What an error statistic may pool (Claude, Duet; T1403)
+
+The statistics are made from a run of the cases, in the Validation Center and in `opd benchmark`. One line holds one quantity, one method, one field (the `group` of the case) and one kind of evidence. The kinds are never added up: agreement with CHEMCAD says that two programs do the same, a measurement says something about nature. The field stays apart because the temperature of a dew point and that of a plant stream are errors of different things.
+
+- **Scale.** Temperatures as a difference in K, fractions and pH as a difference, everything else relative to the reference.
+- **Near zero.** A flow, a duty, an adsorbed amount or an enthalpy below 1 % of the largest one of its case gives no relative error. It is counted and named, not dropped in silence. Densities and sizes are never near zero, however small the number is in its unit.
+- **Known gaps are included.** They are errors like all others; leaving them out would make the engine look better than it is.
+- A value without an answer is counted and not averaged.
+- "Field" and "quantity" follow from the case file (`group`, path and unit); nothing is added to the files.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

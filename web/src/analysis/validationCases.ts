@@ -3,7 +3,7 @@ import { EXAMPLES } from "@/examples";
 type Text = { en: string; tr: string };
 /** What the view needs of a case; the rest of the file goes to the engine as it is. */
 export interface ValidationCase {
-  id: string; order: number; group: string; title: Text; note?: Text; example?: string;
+  id: string; order: number; group: string; title: Text; note?: Text; example?: string; calculation?: string;
   source: { kind: "experiment" | "simulator" | "textbook" | "standard"; text: string; url?: string; data?: string };
 }
 

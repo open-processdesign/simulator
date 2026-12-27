@@ -2709,3 +2709,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked by hand, not in a test: on butane, isopentane and pentane and on pentane, hexane and heptane (`screening_feeds.json`) the rigorous solution of the indirect sequence does not converge; the report accepts the direct one, gives no verdict on the other and says that a better one is still possible there.
 - not checked: a calculated case that cannot reach its targets; it is covered with invented numbers.
 - next / blockers: none here. The site shows calculated verdicts when T1376 calls T1373 and T1374. `relative_uncertainty` decides between "rejected" and "cannot be distinguished" and is an input: it must hold only the errors that the candidates do not share (D772).
+
+## 2026-12-27 · T1400–T1451, T1500–T1551 registered · Claude
+- done: the remaining long-term vision as 104 tasks in two independent tracks (D899), with files, numbers and rules in `docs/WORK_SPLIT.md`. Documents only.
+- results that change: none.
+- next / blockers: Claude Duet goes on with T1400 after T1375 and T1376, ChatGPT with T1500 after T1377. Gate G1 is closed.

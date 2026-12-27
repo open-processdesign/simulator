@@ -2640,3 +2640,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - done: #384 reviewed; the values of Emtir et al. (2003), Table 3, agree. The text of the paper gives most of what the tables lack (UNIQUAC, saturated liquid feed, 8000 h/year, 10 years); feed trays and tray efficiency are still missing.
 - results that change: none.
 - next / blockers: the maintainer decides whether the paper serves as a check of the ranking only; part 2 stays blocked.
+
+## 2026-12-27 · T1377 exploratory report · ChatGPT
+- Recorded both column sequences, original run logs and derived product purities and recoveries. No formal acceptance tolerance. Emtir was not rerun.
+- Checked extraction of 74 sequence records from saved logs.
+- Next / blockers: Ranking remains unverified at equal specifications. Formal validation still depends on T1373 and T1374.

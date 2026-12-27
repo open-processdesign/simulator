@@ -3020,6 +3020,12 @@ A fold at every calculation step shows the range of use with its source, what el
 - done: three small faults seen on the live site after the languages went out: the closed language list took about a fifth of the header, an English process name was cut at its start in Arabic, and the count of units and streams in the status bar read in the wrong order in Arabic.
 - results that change: none.
 
+## 2026-12-28 · T1453 · Claude (Duet)
+- done: a part `advice` in the trial of the live site. It presses *Calculate* for every advice of every example, reads the table on the screen, and opens and runs each changed copy.
+- checked on the live site (b4ac20c, run 52190040972): 24 pieces of advice in 8 examples, from 9 rules, and the three of cumene again in Turkish on a phone. No error. Outcome, yearly cost, running cost and payback are those of the engine outside the browser; one running cost of 2.6 million differs by 0.03 USD. Every changed copy that is offered solved again to the same streams.
+- known limits: the other 13 examples have no advice. The further languages were not tried here.
+- results that change: none.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

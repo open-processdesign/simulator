@@ -452,6 +452,8 @@ export interface EngineResult {
   engine_version: string;
   document: Record<string, unknown>;
   issues: EngineIssue[];
+  /** What the solvers did in a run without results (T1408). */
+  traces?: Record<string, Trace>;
 }
 
 const PACKAGE_ROOT = "/home/pyodide/opd_engine";

@@ -6,7 +6,10 @@
     "rows": {
       "year": ["Year", "Yıl"],
       "utility": ["Utility", "Yardımcı akışkan"],
-      "equipment": ["Equipment", "Ekipman"]
+      "equipment": ["Equipment", "Ekipman"],
+      "run": ["Run", "Çalışma"],
+      "trial": ["Trial", "Deneme"],
+      "input": ["Input", "Girdi"]
     },
     "names": {
       "npv": ["Net present value", "Net bugünkü değer"],
@@ -14,7 +17,9 @@
       "payback": ["Payback time", "Geri ödeme süresi"],
       "discounted_payback": ["Discounted payback time", "İskontolu geri ödeme süresi"],
       "project_npv": ["Net present value of the project after tax", "Vergi sonrası proje net bugünkü değeri"],
-      "equity_npv": ["Net present value of the owners", "Öz sermayenin net bugünkü değeri"]
+      "equity_npv": ["Net present value of the owners", "Öz sermayenin net bugünkü değeri"],
+      "recycle": ["Recycle at {{id}}", "{{id}} geri dönüşü"],
+      "optimiser": ["Optimiser", "Optimizasyon"]
     },
     "values": {
       "capacity": ["Size A", "Boyut A"],
@@ -116,7 +121,37 @@
       "annual_revenue": ["Yearly revenue", "Yıllık gelir"],
       "annual_opex": ["Yearly operating cost", "Yıllık işletme gideri"],
       "annual_net_cash_flow": ["Yearly net cash flow", "Yıllık net nakit akışı"],
-      "annuity_factor": ["Annuity factor", "Anüite çarpanı"]
+      "annuity_factor": ["Annuity factor", "Anüite çarpanı"],
+      "tear_streams": ["Streams at which the loop is cut", "Döngünün kesildiği akım sayısı"],
+      "start_temperature": ["Temperature at the start", "Başlangıç sıcaklığı"],
+      "start_pressure": ["Pressure at the start", "Başlangıç basıncı"],
+      "start_flow": ["Flow at the start", "Başlangıç debisi"],
+      "passes": ["Passes through the loop", "Döngüden geçiş sayısı"],
+      "refused_passes": ["Passes from an accelerated start that a unit refused", "Hızlandırılmış başlangıcı bir ünitenin kabul etmediği geçişler"],
+      "recycle_change": ["Largest relative change", "En büyük göreli değişim"],
+      "flow_change": ["Largest change of a flow", "En büyük debi değişimi"],
+      "tolerance": ["Tolerance", "Tolerans"],
+      "iteration_limit": ["Limit of iterations", "Yineleme sınırı"],
+      "start_top_temperature": ["Top temperature at the start", "Başlangıçta üst sıcaklık"],
+      "start_bottom_temperature": ["Bottom temperature at the start", "Başlangıçta alt sıcaklık"],
+      "start_vapor_flow": ["Vapour flow at the start", "Başlangıç buhar debisi"],
+      "temperature_change": ["Largest change of temperature", "En büyük sıcaklık değişimi"],
+      "relative_flow_change": ["Largest relative change of flow", "En büyük göreli debi değişimi"],
+      "temperature_tolerance": ["Tolerance of the temperature", "Sıcaklık toleransı"],
+      "flow_tolerance": ["Tolerance of the flow", "Debi toleransı"],
+      "target_fraction": ["Target", "Hedef"],
+      "searched_value": ["Reflux ratio or distillate rate", "Geri akış oranı ya da distilat debisi"],
+      "achieved_fraction": ["Purity or recovery", "Saflık ya da geri kazanım"],
+      "runs": ["Number of runs", "Çalışma sayısı"],
+      "scaled_residual": ["Largest scaled residual", "En büyük ölçekli kalan"],
+      "lower_bound": ["Lower limit", "Alt sınır"],
+      "upper_bound": ["Upper limit", "Üst sınır"],
+      "start_value": ["Start", "Başlangıç"],
+      "found_value": ["Found", "Bulunan"],
+      "objective": ["Objective", "Amaç"],
+      "trials": ["Trials", "Deneme sayısı"],
+      "failed_trials": ["Trials without a solution", "Çözümü olmayan denemeler"],
+      "smallest_move": ["Smallest move between two trials, as a share of the range", "İki deneme arasındaki en küçük yer değiştirme, aralığa oranla"]
     },
     "steps": {
       "cost": {
@@ -308,6 +343,116 @@
           "title": ["Net present value", "Net bugünkü değer"],
           "text": ["The capital is spent at the start.", "Yatırım başlangıçta harcanır."]
         }
+      },
+      "recycle": {
+        "start": {
+          "title": ["Starting values of the recycle", "Geri dönüşün başlangıç değerleri"],
+          "text": ["The loop is cut at these streams. A stream without values starts empty.", "Döngü bu akımlarda kesilir. Değeri olmayan akım boş başlar."]
+        },
+        "wegstein": {
+          "title": ["Passes through the loop (Wegstein)", "Döngüden geçişler (Wegstein)"],
+          "text": ["g(x) is the stream that comes back when the loop starts from x. The first two passes are plain substitution. The table shows the largest relative change and the largest change of a flow in each pass.", "g(x), döngü x ile başladığında geri gelen akımdır. İlk iki geçiş düz yerine koymadır. Tablo her geçişteki en büyük göreli değişimi ve en büyük debi değişimini gösterir."]
+        },
+        "wegstein_broyden": {
+          "title": ["Passes through the loop (Wegstein, then Broyden)", "Döngüden geçişler (Wegstein, sonra Broyden)"],
+          "text": ["Wegstein's method was slow here, so Broyden's method went on. The table shows the largest relative change and the largest change of a flow in each pass.", "Wegstein yöntemi burada yavaş kaldığı için Broyden yöntemi devam etti. Tablo her geçişteki en büyük göreli değişimi ve en büyük debi değişimini gösterir."]
+        },
+        "broyden": {
+          "title": ["Passes through the loop (Broyden)", "Döngüden geçişler (Broyden)"],
+          "text": ["All variables of the cut streams together. The table shows the largest relative change and the largest change of a flow in each pass.", "Kesilen akımların bütün değişkenleri birlikte çözülür. Tablo her geçişteki en büyük göreli değişimi ve en büyük debi değişimini gösterir."]
+        },
+        "newton": {
+          "title": ["Iterations of the loop (Newton)", "Döngünün yinelemeleri (Newton)"],
+          "text": ["One more pass per variable gives the slopes, so there are more passes than rows.", "Eğimler için değişken başına bir geçiş daha yapılır; bu yüzden geçiş sayısı satır sayısından çoktur."]
+        },
+        "direct": {
+          "title": ["Passes through the loop (substitution)", "Döngüden geçişler (yerine koyma)"],
+          "text": ["Each pass starts from the stream that came back in the last one.", "Her geçiş, bir öncekinde geri gelen akımla başlar."]
+        },
+        "stop_converged": {
+          "title": ["Why it stopped: converged", "Neden durdu: yakınsadı"],
+          "text": ["The largest relative change of flows, temperature and pressure is within the tolerance.", "Debi, sıcaklık ve basınçtaki en büyük göreli değişim toleransın içinde."]
+        },
+        "stop_limit": {
+          "title": ["Why it stopped: limit of iterations", "Neden durdu: yineleme sınırı"],
+          "text": ["The loop did not come to rest, so there are no results.", "Döngü durulmadı; bu yüzden sonuç yok."]
+        },
+        "stop_pressure_falls": {
+          "title": ["Why it stopped: the pressure falls in every pass", "Neden durdu: basınç her geçişte düşüyor"],
+          "text": ["The stream comes back at a lower pressure each time. The loop needs a pump or a compressor.", "Akım her seferinde daha düşük basınçla geri geliyor. Döngüye pompa ya da kompresör gerekir."]
+        },
+        "stop_unit_failed": {
+          "title": ["Why it stopped: a unit could not be calculated", "Neden durdu: bir ünite hesaplanamadı"],
+          "text": ["The message of the run names the unit.", "Çalıştırmanın mesajı ünitenin adını verir."]
+        }
+      },
+      "column": {
+        "target_search": {
+          "title": ["Search for the specified purity or recovery", "İstenen saflık ya da geri kazanım için arama"],
+          "text": ["The column is solved for each value until the target is met.", "Kolon, hedef tutana kadar her değer için çözülür."]
+        },
+        "bubble_point_start": {
+          "title": ["Starting profile", "Başlangıç profili"],
+          "text": ["Temperatures between the bubble and the dew point of the feed, with constant molar flows.", "Beslemenin kabarcık ve çiy noktaları arasındaki sıcaklıklar, sabit molar debiler."]
+        },
+        "bubble_point_iterations": {
+          "title": ["Iterations of the bubble-point method", "Kabarcık noktası yönteminin yinelemeleri"],
+          "text": ["Largest change of a stage temperature and largest relative change of a vapour flow.", "Bir kademe sıcaklığındaki en büyük değişim ve bir buhar debisindeki en büyük göreli değişim."]
+        },
+        "stop_converged": {
+          "title": ["Why it stopped: converged", "Neden durdu: yakınsadı"],
+          "text": ["Both changes are below their tolerance.", "Her iki değişim de toleransının altında."]
+        },
+        "stop_limit": {
+          "title": ["Why it stopped: limit of iterations", "Neden durdu: yineleme sınırı"],
+          "text": ["The profile did not come to rest, so there are no results.", "Profil durulmadı; bu yüzden sonuç yok."]
+        },
+        "stop_negative_flow": {
+          "title": ["Why it stopped: a flow became negative", "Neden durdu: bir debi eksiye düştü"],
+          "text": ["With these specifications the energy balance leaves no vapour or liquid on a stage.", "Bu değerlerle enerji dengesi bir kademede buhar ya da sıvı bırakmıyor."]
+        },
+        "newton_runs": {
+          "title": ["Runs of Newton's method", "Newton yönteminin çalışmaları"],
+          "text": ["All stages together. A run that does not converge is followed by one from another start; a neighbouring problem, such as a new pressure profile, starts from the last solution. In a recycle these are the runs of the last pass.", "Bütün kademeler birlikte. Yakınsamayan bir çalışmayı başka bir başlangıç izler; yeni bir basınç profili gibi komşu bir problem son çözümden başlar. Geri dönüşlü akış şemasında bunlar son geçişin çalışmalarıdır."]
+        },
+        "newton_iterations": {
+          "title": ["Iterations of the last run", "Son çalışmanın yinelemeleri"],
+          "text": ["Largest scaled residual of the material, equilibrium and energy balances before each step.", "Her adımdan önce madde, denge ve enerji denkliklerinin en büyük ölçekli kalanı."]
+        },
+        "stop_newton": {
+          "title": ["Why it stopped: converged", "Neden durdu: yakınsadı"],
+          "text": ["The largest scaled residual is below the tolerance.", "En büyük ölçekli kalan toleransın altında."]
+        },
+        "stop_no_start": {
+          "title": ["Why it stopped: no start led to a solution", "Neden durdu: hiçbir başlangıç çözüme varmadı"],
+          "text": ["Every start was tried, so there are no results.", "Bütün başlangıçlar denendi; bu yüzden sonuç yok."]
+        }
+      },
+      "optimiser": {
+        "input": {
+          "title": ["Input that is varied", "Değiştirilen girdi"],
+          "text": ["Limits, starting value and the value that was found.", "Sınırlar, başlangıç değeri ve bulunan değer."]
+        },
+        "trials": {
+          "title": ["Trials that improved the result", "Sonucu iyileştiren denemeler"],
+          "text": ["Each trial solves the flowsheet once more. The table shows those that met the constraints and were better than all before.", "Her deneme akış şemasını yeniden çözer. Tablo, kısıtlara uyan ve öncekilerin hepsinden iyi olan denemeleri gösterir."]
+        },
+        "stop_every_combination": {
+          "title": ["Why it stopped: every combination was tried", "Neden durdu: bütün birleşimler denendi"],
+          "text": ["All inputs are whole numbers and their combinations are few.", "Bütün girdiler tam sayı ve birleşimleri az."]
+        },
+        "stop_settled": {
+          "title": ["The search closed in on one point", "Arama tek bir noktaya daraldı"],
+          "text": ["Two trials in a row differ by less than 0.00001 of the range of the inputs. This is the best result found, not a proof that there is no better one.", "Art arda iki deneme arasındaki fark girdi aralığının 0,00001'inden az. Bu, bulunan en iyi sonuçtur; daha iyisinin olmadığını kanıtlamaz."]
+        },
+        "stop_ended": {
+          "title": ["The search ended", "Arama bitti"],
+          "text": ["By its own tolerance or its limit of trials; the engine does not record which. This is the best result found, not a proof that there is no better one.", "Kendi toleransıyla ya da deneme sınırıyla bitti; hangisi olduğu kaydedilmez. Bu, bulunan en iyi sonuçtur; daha iyisinin olmadığını kanıtlamaz."]
+        },
+        "stop_no_result": {
+          "title": ["The search ended without a result", "Arama sonuçsuz bitti"],
+          "text": ["No trial could be solved and met the constraints.", "Çözülebilen ve kısıtlara uyan bir deneme yok."]
+        }
       }
     },
     "refs": {
@@ -317,7 +462,14 @@
       "wvu_utilities": ["Default prices: West Virginia University design projects (ethylbenzene, appendix 1), year not stated", "Varsayılan fiyatlar: West Virginia University tasarım projeleri (etilbenzen, ek 1), yılı belirtilmemiş"],
       "ipcc_2006": ["Natural gas 56.1 kg CO₂/GJ: IPCC 2006 Guidelines, vol. 2, table 2.2", "Doğal gaz 56,1 kg CO₂/GJ: IPCC 2006 Guidelines, cilt 2, tablo 2.2"],
       "ember_2025": ["Electricity 473 g CO₂/kWh, world average of 2024: Ember, Global Electricity Review 2025", "Elektrik 473 g CO₂/kWh, 2024 dünya ortalaması: Ember, Global Electricity Review 2025"],
-      "iapws_if97": ["Steam and water: IAPWS-IF97", "Buhar ve su: IAPWS-IF97"]
+      "iapws_if97": ["Steam and water: IAPWS-IF97", "Buhar ve su: IAPWS-IF97"],
+      "wegstein": ["Wegstein, Commun. ACM 1 (6) (1958) 9", "Wegstein, Commun. ACM 1 (6) (1958) 9"],
+      "broyden": ["Broyden, Math. Comput. 19 (1965) 577", "Broyden, Math. Comput. 19 (1965) 577"],
+      "process_flowsheeting": ["Westerberg, Hutchison, Motard & Winter, Process Flowsheeting, Cambridge University Press, 1979", "Westerberg, Hutchison, Motard & Winter, Process Flowsheeting, Cambridge University Press, 1979"],
+      "wang_henke": ["Wang & Henke, Hydrocarbon Process. 45 (8) (1966) 155", "Wang & Henke, Hydrocarbon Process. 45 (8) (1966) 155"],
+      "naphtali_sandholm": ["Naphtali & Sandholm, AIChE J. 17 (1971) 148", "Naphtali & Sandholm, AIChE J. 17 (1971) 148"],
+      "krishnamurthy_taylor": ["Krishnamurthy & Taylor, AIChE J. 31 (1985) 449", "Krishnamurthy & Taylor, AIChE J. 31 (1985) 449"],
+      "scipy_optimize": ["Search methods of SciPy (scipy.optimize): Brent for one input, COBYLA and SLSQP for several", "SciPy arama yöntemleri (scipy.optimize): tek girdide Brent, çok girdide COBYLA ve SLSQP"]
     }
   },
   "quantities": {

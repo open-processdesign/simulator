@@ -6,7 +6,7 @@ import { useRun, type Trace, type TraceStep } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { useExplanation, type Finding } from "./useExplanation";
 import { TRACE_STEPS } from "./traceCatalog";
-import { traceLabel, traceTable, traceValue } from "./traceValue";
+import { traceLabel, traceName, traceTable, traceValue } from "./traceValue";
 
 const NO_ISSUES: EngineIssue[] = [];
 
@@ -35,11 +35,11 @@ export function TraceSection({ traces, doc }: { traces: Record<string, Trace>; d
             onClick={() => setSelected(id)}
             className={`num rounded-md border px-2 py-1 text-sm ${id === active ? "border-accent bg-accent-soft text-text" : "border-border text-muted hover:text-text"}`}
           >
-            {id} <span className="font-sans text-xs text-subtle">{t(`units.${typeOf(id)}`, { defaultValue: "" })}</span>
+            {traceName(t, id)} <span className="font-sans text-xs text-subtle">{t(`units.${typeOf(id)}`, { defaultValue: "" })}</span>
           </button>
         ))}
       </div>
-      {current && <TraceView tab id={active} trace={current} findings={explanation?.units[active]?.findings} />}
+      {current && <TraceView tab id={traceName(t, active)} trace={current} findings={explanation?.units[active]?.findings} />}
     </section>
   );
 }

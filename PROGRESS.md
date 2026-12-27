@@ -2968,3 +2968,8 @@ A fold at every calculation step shows the range of use with its source, what el
 - Filtered dependent inputs in the optimiser. Explained known physical bounds and left unsupported limits explicit. Users supply ranges and may request an endpoint comparison using Study sensitivity on a copy (#405).
 - Eight Study tests passed, TypeScript passed, checked both layouts with the flash example. An endpoint difference measures a signed change over that interval only.
 - Next / blockers: T1502 after merge. G1 remains closed.
+
+## 2026-12-27 · T1502 · ChatGPT
+- Seeded starts in the Study preview (#417). One start remains the default. Additional starts participate in the same solve budget.
+- In the analytic two-well tests with seed 0 the known minimum is zero. One start missed it in both dimensions (loss 0.0001). Four starts gave 0 in one dimension and 1.42e-13 in two. Repeated paths and paused heater results matched. 64 engine and six web tests passed, plus TypeScript and English/Turkish layout checks.
+- Next / blockers: T1503. G1 remains closed.

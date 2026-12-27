@@ -1885,3 +1885,7 @@ Every step has a fold with three parts. It is closed at first, because the equat
 - **Published cases** are those of the evidence list (T1401, D901) for the unit whose step it is. A case is compared with a unit or its phase equilibrium, never with one equation, so all steps of a unit show the same cases. Steps of costs, streams and solvers have no such comparison and say so. After a change of the flowsheet the cases are hidden until the next run, since they were matched to the old conditions.
 
 The table that joins steps with limits is `web/src/results/stepLimits.ts`. A test fails when a step has no rule or a rule fits no step, so a new step cannot arrive without this question being answered.
+
+## D951 — Seeded local searches in the Study preview (T1502)
+
+Keep the original scan and its scaling. The additional starts use a local seeded generator on the unit box. Each input uses its bound span, each constraint its largest absolute bound (one if zero), and the objective its existing scan scale. Retain all feasible trials in the shared search cache. Exhaustive integer searches need no additional starts. Limit interactive starts to 32 to bound repeated work per request. A preview reports the best point found and does not change saved Study settings.

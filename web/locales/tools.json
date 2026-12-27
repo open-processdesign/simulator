@@ -4484,5 +4484,11 @@
     "delta": ["Objective change (upper − lower), other inputs fixed", "Diğer girdiler sabitken amaç değişimi (üst − alt)"],
     "busy": ["Solving…", "Çözülüyor…"],
     "failed": ["Could not solve both endpoints.", "Her iki uç için çözüm alınamadı."]
+  },
+  "studyStarts": {
+    "count": ["Starts (1–32)", "Başlangıç sayısı (1–32)"],
+    "seed": ["Random seed", "Rastgele sayı tohumu"],
+    "best": ["Best found · inputs → objective", "Bulunan en iyi sonuç · girdiler → amaç"],
+    "help": ["The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.", "Önizleme girdileri 0–1 aralığına, kısıtları sınırlarına göre ölçekler. İlk arama olağan taramayı kullanır. Ek başlangıçlar tohumu kullanır ve daha fazla çözüm gerektirebilir. Küçük tam sayı kümeleri tümüyle taranır."]
   }
 }

@@ -2986,3 +2986,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - checked: a site built with a nearly empty test language (8444 texts missing) passes the language tests; the start stays at 406 of 420 kB; the service worker lists only English and Turkish.
 - results that change: none.
 - next / blockers: T1435.
+
+## 2026-12-27 · T1435 · Claude (Duet)
+- done: a glossary with 65 terms in thirteen languages, the words that stay as they are, and the checks that use them (D924).
+- checked: a kept word that was translated and a term translated in another way are reported in a test.
+- results that change: none.
+- known limits: the terms have a source for their meaning; the translations have none and wait for a person who knows the subject.
+- next / blockers: T1436.

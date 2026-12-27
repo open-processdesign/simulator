@@ -1907,3 +1907,11 @@ English and Turkish stay as they are. Every other language has one file, `web/lo
 - **Who adds a text writes English and Turkish only.** The site is built with English wherever a translation is missing, and the build says how many there are; no test fails for it.
 - **Nobody downloads a language that is not chosen.** The service worker leaves the further languages out of its list and keeps one once it is used, so it also works without a network.
 - The menu names each language in that language and carries a note until a person has read the texts.
+
+## D924 — Glossary (Claude, Duet; T1435)
+
+`web/locales/glossary.json` holds 65 terms in the thirteen planned languages and the words that every language keeps: names of methods, people and standards, and short names such as NPSH. Formulas, numbers and units are kept by the test of the texts (D922).
+
+**What has a source and what has not.** Each term names the book that defines it. The translations come from a language model and have no source of their own: the open term banks that were tried cannot be read from here or hold only some of the languages, and a source that nobody has opened is not written down. They are as unreviewed as the texts, and the menu says so for each language.
+
+A term that stands alone in the app must have the translation of the glossary, and a kept word must stay; the test fails otherwise. Inside a sentence a term can be inflected or left out, so `looseTerms` gives a list to read and no error.

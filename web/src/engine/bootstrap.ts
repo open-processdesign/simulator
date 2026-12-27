@@ -121,6 +121,8 @@ export type Calculation =
   | "pareto"
   | "distillation_sequences"
   | "screen_sequences"
+  | "evaluate_sequences"
+  | "cost_sequences"
   | "sequence_report"
   | "price_records"
   | "plant_data"
@@ -413,11 +415,11 @@ export interface AnalysisResult {
   effects?: Record<string, number | { value: number; unit: string }>[];
 }
 
-/** New rows of a calculation that is still running; only the dynamic flowsheet sends them (T239). */
+/** How far a running calculation is, with its new rows: the dynamic flowsheet (T239) and the search among sequences (T1376), which has none. */
 export interface PartialResult { step: number; steps: number; columns: Record<string, Column> }
 
 export interface Engine {
-  calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void): AnalysisResult;
+  calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void, stop?: () => boolean): AnalysisResult;
   simulate(doc: unknown): EngineResult;
   /** k_ij per component pair and its source (reads only `components` and `thermo`). */
   binaryParameters(doc: unknown): BinaryParameterRow[];
@@ -570,6 +572,8 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       exchanger_network: runtime.exchanger_network_json as (doc: string, request: string) => string,
       distillation_sequences: runtime.distillation_sequences_json as (doc: string, request: string) => string,
       screen_sequences: runtime.screen_sequences_json as (comparison: string) => string,
+      evaluate_sequences: runtime.evaluate_sequences_json as (comparison: string, request: string) => string,
+      cost_sequences: runtime.cost_sequences_json as (comparison: string, request: string, stop?: (done: number) => boolean) => string,
       sequence_report: runtime.sequence_report_json as (comparison: string) => string,
       pareto: runtime.pareto_json as (doc: string, request: string) => string,
       simultaneous: runtime.simultaneous_json as (doc: string, request: string) => string,
@@ -640,11 +644,13 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     validate(doc: unknown): EngineIssue[] {
       return JSON.parse(api.validate(JSON.stringify(doc))) as EngineIssue[];
     },
-    calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void): AnalysisResult {
+    calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void, stop?: () => boolean): AnalysisResult {
       const body = JSON.stringify(request);
       if (isTool(name)) return JSON.parse(api.tool(name, JSON.stringify(doc ?? null), body)) as AnalysisResult;
       if (isLibrary(name)) return JSON.parse(api[name](body)) as AnalysisResult;
       if (name === "dynamics" && onPartial) return JSON.parse(api.dynamics(JSON.stringify(doc), body, (text) => onPartial(JSON.parse(text) as PartialResult))) as AnalysisResult;
+      // Asked before every further solution, which also tells how far the search is.
+      if (name === "cost_sequences" && stop) return JSON.parse(api.cost_sequences(JSON.stringify(doc), body, (step) => { onPartial?.({ step, steps: (request as { budget: number }).budget, columns: {} }); return stop(); })) as AnalysisResult;
       return JSON.parse(name === "evaporator" || name === "cooling_tower" || name === "cash_flow" || name === "assay" || name === "control" || name === "electrolytes" || name === "pressure_vessel" || name === "shell_tube" || name === "vacuum" || name === "water_pinch" || name === "packed_bed" || name === "fluidised_bed" || name === "trickle_bed" || name === "reactive_distillation" || name === "agitator" || name === "kinetic_regression" || name === "steam_network" || name === "optimise_steam_network" || name === "gerg2008" || name === "catalyst_life" || name === "screen_sequences" || name === "sequence_report" ? api[name](body) : api[name](JSON.stringify(doc), body)) as AnalysisResult;
     },
     componentProperties(doc: unknown): OwnComponentRow[] {

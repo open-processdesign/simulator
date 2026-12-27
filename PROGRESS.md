@@ -2693,3 +2693,9 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: a browser test opens both sequences of a ternary feed, solves them, saves them and gets the same numbers from the file in another browser.
 - results that change: none.
 - next / blockers: T1376 stays open until the real calculation is connected. To connect a step, add its call to `web/src/synthesis/steps.ts` and `web/src/engine/bootstrap.ts`. For T1373 and T1374: a call that takes a comparison and returns `{ok, comparison, issues}`, in pieces short enough to stop in between (D776).
+
+## 2026-12-27 · T1376 · Claude (Duet)
+- done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
+- checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.
+- results that change: none.
+- known limits: at the default targets of 98 % a sequence can take minutes in the browser. Mixtures with a wide boiling range (pentane, heptane, nonane) stop at `column_not_converged` ("negative flow") at once; they get no verdict.

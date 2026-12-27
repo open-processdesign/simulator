@@ -6,7 +6,7 @@ export type WorkerRequest =
   | { id: number; type: "binary_parameters"; doc: unknown }
   | { id: number; type: "component_properties"; doc: unknown }
   | { id: number; type: "validate"; doc: unknown }
-  | { id: number; type: "calculate"; name: Calculation; doc: unknown; request: unknown };
+  | { id: number; type: "calculate"; name: Calculation; doc: unknown; request: unknown; /** An address that stops answering when the user presses Stop (`stopSignal.ts`). */ stop?: string };
 
 /** Messages from the engine worker to the page. */
 export type WorkerResponse =

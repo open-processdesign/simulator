@@ -2672,6 +2672,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - not done: azeotropes of three components with an equation of state. The check of the limit against costs instead of duties waits for T1374.
 - next / blockers: T1373 can start from `screen(generate(...))`: solve the candidates whose `screening.status` is `kept`, unless `halted` is set.
 
+## 2026-12-27 · T1375, texts for the screening · Claude (Duet)
+- done: the report has words for the assumptions, issues and quantities of the screening (T1372). Numbers for which a sentence has no place, such as the composition of an azeotrope, follow it by name, so none of the evidence is lost; tables name the column that a number belongs to.
+- checked: reports of screened comparisons of benzene, toluene and p-xylene (one sequence left out), ethanol, water and propylene glycol (halted by the azeotrope) and four alkanes, read in English and Turkish.
+- results that change: none.
+- next / blockers: as in the entry above, T1373 and T1374.
+
 ## 2026-12-27 · T1376, part 1 · Claude (Duet)
 - done: *Analysis → Studies → Distillation sequences* lists the sequences of T1371 side by side with the screening of T1372, in English and Turkish and at phone width; every one opens as a flowsheet in a tab of its own or is saved as a file (D776). Verdicts, reasons, costs and products come from the report (T1375), which can also be printed or saved as a Word file from here. They are tested with the invented comparisons of `engine/tests/sequence_cases.py`, which the app refuses to show.
 - checked: a browser test opens both sequences of a ternary feed, solves them, saves them and gets the same numbers from the file in another browser.

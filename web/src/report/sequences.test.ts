@@ -30,7 +30,8 @@ describe("report of a comparison of sequences (T1375)", () => {
     expect(reasons("costlier", "SEQ-2")).toEqual([
       "It costs 600,000 USD/year, SEQ-1 costs 500,000 USD/year. The difference of 100,000 USD/year is larger than its uncertainty of 50,000 USD/year."]);
     expect(reasons("costlier", "SEQ-1")).toEqual(["Lowest annual cost of the sequences that could be compared: 500,000 USD/year."]);
-    expect(reasons("eliminated", "SEQ-2")[0]).toContain("Left out by the screening: its estimate (1.8) is worse than that of SEQ-1 (1)");
+    expect(reasons("eliminated", "SEQ-2")[0]).toBe(
+      "Left out by the screening: its estimated reboiler duty (1,800.00 kW) is higher than that of SEQ-1 (1,000.00 kW) by more than the error of the method (30%).");
     expect(reasons("not_converged", "SEQ-2")).toEqual([
       "The rigorous solution did not converge at T-2: the stages of the column could not be solved. This does not show that the targets are out of reach."]);
   });
@@ -74,11 +75,17 @@ describe("report of a comparison of sequences (T1375)", () => {
     expect(model.subtitle).toBeUndefined();
   });
 
+  it("adds the numbers for which the sentence has no place", () => {
+    expect(reasons("halted", "SEQ-1")[0]).toMatch(/ Mole fraction in the liquid, pentane: 0\.4000; Mole fraction in the liquid, hexane: 0\.6000\.$/);
+    expect(page("costlier")).toContain("<td>Reboiler duty, T-1</td>");
+  });
+
   it("falls back to readable words for a code without a text of its own", () => {
     const own = texts("costlier");
     const line = (issue: string) => lineText(own, { code: "shortcut_failed", params: { unit: "T-1", issue }, figures: [] }, "reasons");
     expect(line("some_new_code")).toBe("Kept, because the shortcut method gave no estimate at T-1: some new code.");
     expect(line("hx_geometry_not_converged")).toBe("Kept, because the shortcut method gave no estimate at T-1: the shell-and-tube rating did not converge. Check the geometry and the flows.");
+    expect(line("keys_not_volatile")).toBe("Kept, because the shortcut method gave no estimate at T-1: the light key is not more volatile than the heavy key.");
     expect(line("network_not_converged")).toContain("network not converged"); // its message needs a number that the reason does not have
   });
 

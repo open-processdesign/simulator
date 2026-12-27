@@ -184,3 +184,28 @@ def test_every_code_has_a_text_in_both_languages_with_its_names_and_numbers(grou
             assert set(re.findall(r"{{(\w+)}}", text)) == names, code
     quantities = {q for _, figures in REASONS.values() for q in figures}
     assert quantities <= set(TEXTS["quantities"])
+
+
+@pytest.mark.parametrize("feed, codes, statuses", [
+    ((0.9, 0.05, 0.05), {"best_of_screening", "clearly_worse"}, {"SEQ-1": "pending", "SEQ-2": "rejected"}),
+    ((1 / 3, 1 / 3, 1 / 3), {"best_of_screening", "within_screening_error"}, {"SEQ-1": "pending", "SEQ-2": "pending"}),
+])
+def test_a_screened_comparison_is_reported_with_its_numbers(feed, codes, statuses):
+    mixture = [("benzene", "71-43-2"), ("toluene", "108-88-3"), ("p-xylene", "106-42-3")]
+    doc = {"thermo": {"package": "PR"}, "components": [{"id": c, "name": c, "cas": cas} for c, cas in mixture]}
+    request = {"feed": {"vapor_fraction": {"value": 0, "unit": "1"}, "pressure": {"value": 101325, "unit": "Pa"}, "molar_flow": {"value": 100, "unit": "mol/s"},
+                        "mole_fractions": {c: x for (c, _), x in zip(mixture, feed)}},
+               "targets": [{"component": c, "purity": 0.98, "recovery": 0.97} for c, _ in mixture]}
+    found = judged(runtime.screen_sequences(runtime.distillation_sequences(doc, request)["comparison"])["comparison"])
+    assert "fixture" not in {n["code"] for n in found["notes"]}
+    assert {c["id"]: c["status"] for c in found["candidates"]} == statuses
+    parts = [part for c in found["candidates"] for part in c["evidence"]]
+    assert {r["code"] for part in parts for r in part["reasons"]} == codes
+    known = json.loads((Path(__file__).resolve().parents[2] / "web" / "locales" / "en.json").read_text(encoding="utf-8"))["flowsheet"]["specs"]
+    assert {f["quantity"] for part in parts for f in part["figures"]} <= {*TEXTS["quantities"], *known}
+
+
+def test_the_assumptions_of_the_screening_have_texts():
+    source = (Path(__file__).resolve().parents[1] / "opd_engine" / "synthesis" / "screening.py").read_text(encoding="utf-8")
+    codes = {code for code in ("key_volatility", "constant_volatility", "sharp_split", "diagram_no_equilibrium") if f'"{code}"' in source}
+    assert len(codes) == 4 and codes <= set(TEXTS["issues"])

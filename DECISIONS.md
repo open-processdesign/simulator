@@ -1815,6 +1815,17 @@ Some advice asks something else than "does it pay". Each such rule has a check o
 - **Uncertain pair**: the flowsheet is solved with another value of the parameter. If no flow, duty or power moves by 1 % and no fraction by 0.01, better data are not worth the search. The other value is a trial, not a better one. Only pairs that meet with 5 % of each and that are estimated, missing or used 25 K outside their data are named.
 - No second diagnosis: passes and balances come from `diagnostics.py`, origins from `evidence/origins.py`.
 
+## D913 — A suspicion and a result look different (Claude, Duet; T1430)
+
+*Results → Advice* has two lists. **Not calculated yet** has what a rule suspects, with a rough estimate that is called so. **Calculated** has what the check of the rule found by solving a changed copy, sorted by the answer and then by the yearly cost. The estimate disappears as soon as there is a result, so that the two are never compared by mistake.
+
+- Nothing is calculated by itself. A copy of a large plant can take a minute in a browser, and the user knows which advice is out of the question.
+- The answers belong to the solution, not to the page. Leaving the page keeps them; a new run drops them.
+- *Hide this rule* is a setting of the browser, not of the document. The report says how many rules are hidden.
+- The changed copy opens in a tab of its own, without results; the user's flowsheet is never replaced.
+- The design report prints what was calculated and lists the rest as not calculated. It starts no calculation of its own. The short report leaves the part out.
+- No advice in an assignment, where finding the improvement can be the exercise.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

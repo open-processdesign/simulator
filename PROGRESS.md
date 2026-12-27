@@ -2884,6 +2884,11 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: `test_advice_loops.py`: passes against the diagnosis, turns of an inert against 1/purge, the price at which a purge pays by hand.
 - next / blockers: T1430.
 
+## 2026-12-27 · T1430 · Claude (Duet)
+- done: *Results → Advice* with reason, change, rough estimate, *Calculate*, result, and the changed copy as a flowsheet; hidden rules; the same in the design report (D913). English and Turkish.
+- checked: `advice.test.tsx`; every sentence has the values it needs (`test_advice_rules.py`); 23 pieces of advice of seven examples calculated: 13 better, 4 with lower running cost, 5 pairs that do not matter, 1 that does.
+- next / blockers: `web/e2e/advice.spec.ts` runs in CI only. T1431.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

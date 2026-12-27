@@ -87,3 +87,14 @@ def test_a_change_that_no_longer_fits_is_refused():
         changed(doc, [{"op": "spec", "unit": "T-9", "name": "pressure", "value": {"value": 1e5, "unit": "Pa"}}])
     with pytest.raises(ChangeError):
         changed(doc, [{"op": "delete", "unit": "T-1"}])
+
+
+def test_every_rule_has_its_sentences_in_the_app():
+    """The screen fills the sentences with the values of the finders and the limits of the register (T1430)."""
+    texts = json.loads((ROOT / "web" / "locales" / "tools.json").read_text(encoding="utf-8"))["advice"]["rules"]
+    given = set(re.findall(r'"(\w+)": \(', "".join(p.read_text(encoding="utf-8") for p in (ROOT / "engine" / "opd_engine" / "advice").glob("*.py"))))
+    assert set(texts) == {r["id"] for r in RULES}
+    for rule in RULES:
+        for name, both in texts[rule["id"]].items():
+            used = [set(re.findall(r"{{(\w+)}}", text)) for text in both]
+            assert used[0] == used[1] and used[0] <= given | set(rule["limits"]) | {"first", "second", "about", "feed"}, (rule["id"], name)

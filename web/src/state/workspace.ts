@@ -40,6 +40,8 @@ export interface Workspace {
   margins: Margins;
   /** Parts left out of the design report (T285). */
   hiddenParts: string[];
+  /** Rules of the advice that stay silent (T1430). */
+  hiddenRules: string[];
   /** Equipment family colours the user changed (#rrggbb). */
   colors: Partial<Record<Family, string>>;
 }
@@ -52,7 +54,7 @@ export const DEFAULT_WORKSPACE: Workspace = {
   overlays: ["temperature", "pressure"], names: true, drawing: "pfd", grid: true,
   navOpen: true, sideTab: "inputs", dockTab: "streams", dockOpen: true, dockHeight: 210,
   symbolStyle: DEFAULT_STYLE, colors: {}, feedBasis: "mole", hiddenRows: [],
-  margins: DEFAULT_MARGINS, hiddenParts: [],
+  margins: DEFAULT_MARGINS, hiddenParts: [], hiddenRules: [],
 };
 
 export function clampPanel(value: number, side: "left" | "right") {
@@ -80,6 +82,7 @@ function stored(): Workspace {
         return [key, Number.isFinite(own) ? own : value];
       })) as unknown as Margins,
       hiddenParts: Array.isArray(next.hiddenParts) ? next.hiddenParts : [],
+      hiddenRules: Array.isArray(next.hiddenRules) ? next.hiddenRules : [],
       colors: next.colors && typeof next.colors === "object" ? next.colors : {},
     };
   } catch {

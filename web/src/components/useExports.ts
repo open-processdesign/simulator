@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { exportDatasheets, exportDrawing, exportReport, type DrawingFormat } from "@/report/export";
 import { useEngine } from "@/engine/EngineProvider";
+import { bookOf, loadAdvice } from "@/advice/load";
 import { loadEvidence } from "@/evidence/load";
 import { formatNumber } from "@/lib/format";
 import { downloadCsv } from "@/results/csv";
@@ -22,8 +23,9 @@ export function useExports() {
   if (run.state !== "done" || stale || !run.results) return null;
   const { results, issues } = run;
   const evidence = async () => { if (!client) throw new Error("no engine"); return loadEvidence(client, doc, results); };
+  const advice = async () => { if (!client) throw new Error("no engine"); return { found: await loadAdvice(client, doc, results), book: bookOf(results) }; };
   const design = (format: "pdf" | "docx", parts: readonly PartKey[]) => exportReport(format, doc, results, issues, t, units, lang, evidence,
-    { parts, margins: getWorkspace().margins, value: drawingValue(units, lang) });
+    { parts, margins: getWorkspace().margins, value: drawingValue(units, lang), advice });
   return {
     csv: () => downloadCsv(doc, results, t, units, lang),
     report: (format: "pdf" | "docx") => void exportReport(format, doc, results, issues, t, units, lang, evidence),

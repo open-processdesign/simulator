@@ -2694,6 +2694,13 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: T1376 stays open until the real calculation is connected. To connect a step, add its call to `web/src/synthesis/steps.ts` and `web/src/engine/bootstrap.ts`. For T1373 and T1374: a call that takes a comparison and returns `{ok, comparison, issues}`, in pieces short enough to stop in between (D776).
 
+## 2026-12-27 · T1372, screening checked with costs · Claude (Duet)
+- done: the check of D770 repeated with the annual costs of T1374. The reboiler duty is not a safe measure where one sequence needs cold, so the screening compares the cost of the utilities (D771). The tray sizing no longer stops at a trace of a component above its critical temperature, so propane, butane and pentane get costs.
+- checked: 25 ternary feeds with costs, 31 with duties; the best sequence is never left out, and the estimate follows the annual cost within 6 % (31 % with duties). Report texts in English and Turkish.
+- results that change: the numbers and the outcome of the screening for mixtures that need cold; hydraulics of columns with up to 10 % of a component near or above its critical temperature (before: no answer).
+- not done: the search of T1374 tries the neighbours of the first design only and does not go on from a better one (review in #396).
+- next / blockers: report and screen can be connected to `cost_and_search`.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

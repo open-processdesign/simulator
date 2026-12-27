@@ -1,6 +1,6 @@
 """Shortcut screening of the sequences (T1372; synthesis/screening.py).
 
-The rigorous duties in data/screening_feeds.json come from scripts/build_screening_feeds.py.
+The rigorous duties and costs in data/screening_feeds.json come from scripts/build_screening_feeds.py.
 """
 
 import json
@@ -35,33 +35,47 @@ def comparison(package, pressure, *ids, fractions=None, share=0.95):
          "targets": [{"component": c, "purity": share, "recovery": share} for c in ids]})
 
 
-def test_the_best_rigorous_sequence_is_never_eliminated():
+@pytest.fixture(scope="module")
+def screened():
+    return [(row, screening.screen(generate(row["document"], row["request"]))) for row in FEEDS]
+
+
+def _numbers(values):
+    return {k: v for k, v in values.items() if isinstance(v, float)}
+
+
+def test_the_best_rigorous_sequence_is_never_eliminated(screened):
     assert len(FEEDS) >= 20
-    eliminated = 0
-    for row in FEEDS:
-        result = screening.screen(generate(row["document"], row["request"]))
+    eliminated = priced = 0
+    for row, result in screened:
         assert not result.halted
-        duties = row["reboiler_duty"]
-        assert set(duties) == {c.structure for c in result.candidates}
-        assert all(isinstance(v, float) for v in duties.values()), "every sequence of the reference was solved"
-        best = min(duties, key=duties.get)
+        duties, costs = row["reboiler_duty"], _numbers(row["annual_cost"])
         status = {c.structure: c.screening.status for c in result.candidates}
-        assert status[best] == "kept", (row["document"]["name"], row["request"]["feed"], duties)
+        assert set(duties) == set(status)
+        assert all(isinstance(v, float) for v in duties.values()), "every sequence of the reference was solved"
+        for values in (duties, costs):  # the costs are known for ternary mixtures only
+            if len(values) == len(status):
+                assert status[min(values, key=values.get)] == "kept", (row["document"]["name"], row["request"]["feed"], values)
+        priced += len(costs) == len(status)
         eliminated += sum(s == "eliminated" for s in status.values())
+    assert priced >= 20
     assert eliminated >= 5  # it does leave something out
 
 
-def test_the_error_covers_the_difference_to_the_rigorous_duties():
-    """Between two sequences of one feed, the shortcut and the rigorous ratio of the duties differ by less than half the limit."""
-    worst = 0.0
-    for row in FEEDS:
-        result = screening.screen(generate(row["document"], row["request"]))
+def test_the_error_covers_the_difference_to_the_annual_cost(screened):
+    """Between two sequences of one feed, the ratio of the estimated utility costs and that of the costs of the rigorous
+    designs differ by less than half the limit. With reboiler duties it was more than all of it (D771)."""
+    worst = with_duties = 0.0
+    for row, result in screened:
+        costs = _numbers(row["annual_cost"])
         sure = {c.structure: c.screening.figures[0].value for c in result.candidates
-                if not {"shortcut_failed", "assumption_not_met"} & {r.code for r in c.screening.reasons}}
+                if c.structure in costs and not {"shortcut_failed", "assumption_not_met"} & {r.code for r in c.screening.reasons}}
         for a in sure:
             for b in sure:
-                worst = max(worst, (sure[a] / sure[b]) / (row["reboiler_duty"][a] / row["reboiler_duty"][b]) - 1)
-    assert worst < screening.SCREENING_ERROR / 2
+                cost = costs[a] / costs[b]
+                worst = max(worst, sure[a] / sure[b] / cost - 1)
+                with_duties = max(with_duties, row["reboiler_duty"][a] / row["reboiler_duty"][b] / cost - 1)
+    assert worst < screening.SCREENING_ERROR / 2 < screening.SCREENING_ERROR < with_duties
 
 
 def test_an_elimination_keeps_its_reason_and_numbers():
@@ -74,8 +88,17 @@ def test_an_elimination_keeps_its_reason_and_numbers():
     assert reason.code == "clearly_worse" and reason.params == {"best": best.id}
     assert numbers["best_measure"] == best.screening.figures[0].value
     assert numbers["screening_measure"] > (1 + numbers["screening_error"]) * numbers["best_measure"]
-    solved = runtime.simulate(next(c for c in result.candidates if c.screening is out).document)["document"]["results"]["units"]
-    assert numbers["screening_measure"] == pytest.approx(sum(u["reboiler_duty"]["value"] for u in solved.values() if "reboiler_duty" in u))
+    solved = runtime.simulate(next(c for c in result.candidates if c.screening is out).document)["document"]
+    bill = runtime.utilities(solved, {})
+    assert bill["complete"] and numbers["screening_measure"] == pytest.approx(bill["totals"]["annual_cost"]["value"])
+
+
+def test_kept_when_a_duty_has_no_utility():
+    """Methane condenses below the coldest utility of the list."""
+    result = screening.screen(comparison("PR", 1.5e6, "methane", "propane", "pentane", fractions=[0.05, 0.475, 0.475]))
+    codes = [(r.code, r.params.get("issue")) for c in result.candidates for r in c.screening.reasons]
+    assert ("screening_not_possible", "no_utility") in codes, codes
+    assert {c.screening.status for c in result.candidates} == {"kept"}
 
 
 @pytest.mark.parametrize("package, pressure, ids, code, pair", [
@@ -125,7 +148,7 @@ def test_kept_when_the_mixture_cannot_be_checked():
 
 
 def test_kept_when_a_shortcut_fails_or_its_assumptions_do_not_hold():
-    result = screening.screen(comparison("PR", 2e5, "propane", "hexane", "decane"))
+    result = screening.screen(comparison("PR", 3.5e5, "propane", "heptane", "decane"))
     codes = _codes(result)
     assert codes[0] == ["assumption_not_met"] and codes[1] == ["shortcut_failed"]
     assert result.candidates[0].screening.reasons[0].params["assumption"] == "constant_volatility"

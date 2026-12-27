@@ -3091,9 +3091,9 @@
       "search_budget": ["The search used up its budget. These are the best results found within it.", "Arama bütçesi doldu. Bunlar bu bütçeyle bulunan en iyi sonuçlar."]
     },
     "reasons": {
-      "within_screening_error": ["Kept by the screening: its estimated reboiler duty ({{screening_measure}}) is not clearly higher than that of {{best}} ({{best_measure}}). The error of the method is {{screening_error}}.", "Kısa yolla elemeyi geçti: tahmini kazan yükü ({{screening_measure}}), {{best}} dizisininkinden ({{best_measure}}) açıkça yüksek değil. Yöntemin hatası {{screening_error}}."],
-      "best_of_screening": ["Kept by the screening: it has the lowest estimated reboiler duty ({{screening_measure}}).", "Kısa yolla elemeyi geçti: tahmini kazan yükü en düşük olan bu ({{screening_measure}})."],
-      "clearly_worse": ["Left out by the screening: its estimated reboiler duty ({{screening_measure}}) is higher than that of {{best}} ({{best_measure}}) by more than the error of the method ({{screening_error}}).", "Kısa yolla elemede elendi: tahmini kazan yükü ({{screening_measure}}), {{best}} dizisininkini ({{best_measure}}) yöntemin hatasından ({{screening_error}}) daha fazla aşıyor."],
+      "within_screening_error": ["Kept by the screening: its estimated utility cost ({{screening_measure}}) is not clearly higher than that of {{best}} ({{best_measure}}). The error of the method is {{screening_error}}.", "Kısa yolla elemeyi geçti: tahmini yardımcı akışkan maliyeti ({{screening_measure}}), {{best}} dizisininkinden ({{best_measure}}) açıkça yüksek değil. Yöntemin hatası {{screening_error}}."],
+      "best_of_screening": ["Kept by the screening: it has the lowest estimated utility cost ({{screening_measure}}).", "Kısa yolla elemeyi geçti: tahmini yardımcı akışkan maliyeti en düşük olan bu ({{screening_measure}})."],
+      "clearly_worse": ["Left out by the screening: its estimated utility cost ({{screening_measure}}) is higher than that of {{best}} ({{best_measure}}) by more than the error of the method ({{screening_error}}).", "Kısa yolla elemede elendi: tahmini yardımcı akışkan maliyeti ({{screening_measure}}), {{best}} dizisininkini ({{best_measure}}) yöntemin hatasından ({{screening_error}}) daha fazla aşıyor."],
       "shortcut_failed": ["Kept, because the shortcut method gave no estimate at {{unit}}: {{issue}}.", "Elenmedi, çünkü kısa yol yöntemi {{unit}} için tahmin vermedi: {{issue}}."],
       "assumption_not_met": ["Kept, because an assumption of the shortcut method does not hold at {{unit}}: {{assumption}}.", "Elenmedi, çünkü kısa yol yönteminin bir varsayımı {{unit}} için geçerli değil: {{assumption}}."],
       "screening_not_possible": ["Kept, because the screening was not possible: {{issue}}.", "Elenmedi, çünkü kısa yolla eleme yapılamadı: {{issue}}."],
@@ -3154,6 +3154,7 @@
       "key_volatility": ["the key components are almost equally volatile", "anahtar bileşenlerin uçuculukları birbirine çok yakın"],
       "sharp_split": ["a product misses its target, because other components go to both ends of the column", "başka bileşenler kolonun iki ucuna da gittiği için bir ürün hedefini tutturamıyor"],
       "diagram_no_equilibrium": ["the boiling liquid of a pair of components could not be calculated at the column pressure", "bir bileşen çiftinin kaynayan sıvısı kolon basıncında hesaplanamadı"],
+      "no_utility": ["no utility in the list is hot or cold enough for a condenser or reboiler", "listedeki hiçbir yardımcı akışkan bir yoğuşturucu ya da kazan için yeterince sıcak veya soğuk değil"],
       "column_not_converged": ["the stages of the column could not be solved", "kolonun kademeleri çözülemedi"]
     },
     "quantities": {
@@ -3169,8 +3170,8 @@
       "reached": ["Reached", "Ulaşılan"],
       "error": ["Error", "Hata"],
       "tolerance": ["Tolerance", "İzin verilen hata"],
-      "screening_measure": ["Estimated reboiler duty of the sequence", "Dizinin tahmini kazan yükü"],
-      "best_measure": ["Lowest estimated reboiler duty", "En düşük tahmini kazan yükü"],
+      "screening_measure": ["Estimated utility cost of the sequence", "Dizinin tahmini yardımcı akışkan maliyeti"],
+      "best_measure": ["Lowest estimated utility cost", "En düşük tahmini yardımcı akışkan maliyeti"],
       "screening_error": ["Error of the screening", "Kısa yolla elemenin hatası"],
       "annual_cost": ["Annual cost", "Yıllık maliyet"],
       "best_cost": ["Lowest annual cost", "En düşük yıllık maliyet"],

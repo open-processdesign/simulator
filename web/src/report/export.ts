@@ -5,6 +5,8 @@ import type { Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
 import { fileName } from "@/state/persistence";
 import type { Margins } from "@/results/documents";
+import type { Book } from "@/advice/load";
+import type { Found } from "@/advice/types";
 import type { Evidences } from "@/evidence/types";
 import { buildReport, type Units } from "./model";
 import type { Figure, PartKey } from "./parts";
@@ -12,7 +14,7 @@ import type { MethodReport } from "./methods";
 import type { SequenceTexts } from "./sequences";
 
 /** What the design report adds to the run: the parts wanted, the margins and how values read on the P&ID. */
-export interface DesignOptions { parts: readonly PartKey[]; margins: Margins; value: DrawingValue }
+export interface DesignOptions { parts: readonly PartKey[]; margins: Margins; value: DrawingValue; advice: () => Promise<{ found: Found; book: Book }> }
 
 /** Build and hand over the report: print dialog (PDF) or a .docx download. With `design` it is the design report (T285). */
 export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results: RunResults, issues: EngineIssue[],
@@ -29,6 +31,10 @@ export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results
   if (wanted.includes("evidence")) {
     const found = await evidence().then((e) => ({ evidence: e }), (e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
     parts.push(evidencePart(found, results, !!design, t, units, lang));
+  }
+  if (design && wanted.includes("advice")) {
+    const [{ advicePart }, answer] = await Promise.all([import("./advice"), design.advice().catch((e: unknown) => ({ found: { error: e instanceof Error ? e.message : String(e) }, book: { tried: {}, failed: {} } }))]);
+    parts.push(advicePart(answer.found, answer.book, look.hiddenRules, t, units, lang));
   }
   if (design) {
     const pid = hasPid(doc) && wanted.includes("pid") ? await figure(flowsheetSvg(doc, results, look, { value: design.value })) : null;

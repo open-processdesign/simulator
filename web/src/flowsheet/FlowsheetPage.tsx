@@ -741,7 +741,7 @@ function FlowsheetEditor() {
       { label: t("drawing.panel"), run: openLayers },
       ...(!readOnly && !empty && !fixed.equipment ? [{ label: t("studio.arrange"), run: autoLayout }] : []),
       { label: t("studio.reset"), run: () => {
-        const { colors, symbolStyle, margins, hiddenParts, ...layout } = DEFAULT_WORKSPACE;
+        const { colors, symbolStyle, margins, hiddenParts, hiddenRules, ...layout } = DEFAULT_WORKSPACE;
         setWorkspace(layout); setZen(false); showLeft(false); showRight(!compact);
       } },
       ...STEPS.map(step => ({ label: t(`steps.${step}`), run: () => { location.hash = "/" + step; } })),

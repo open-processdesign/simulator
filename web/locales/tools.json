@@ -4090,9 +4090,173 @@
   },
   "results": {
     "sections": {
+      "advice": {
+        "title": ["Advice", "Öneriler"],
+        "intro": ["What simple design rules find in this solution. What a change really brings is calculated on a copy.", "Basit tasarım kurallarının bu çözümde bulduğu şeyler. Bir değişikliğin gerçekte ne getirdiği bir kopyada hesaplanır."]
+      },
       "evidence": {
         "title": ["Evidence", "Kanıtlar"],
         "intro": ["What supports these results, and where nothing does: balances, ranges of the data, parameters and published cases.", "Bu sonuçları neyin desteklediği ve nerede hiçbir dayanak olmadığı: denklikler, veri aralıkları, parametreler ve yayımlanmış örnekler."]
+      }
+    }
+  },
+  "advice": {
+    "loading": ["Reading the flowsheet…", "Akış şeması okunuyor…"],
+    "failed": ["The advice could not be looked up: {{error}}", "Öneriler aranamadı: {{error}}"],
+    "none": ["No rule found anything to improve. That does not mean that the design is the best one.", "Hiçbir kural iyileştirilecek bir şey bulmadı. Bu, tasarımın en iyisi olduğu anlamına gelmez."],
+    "calculated": ["Calculated", "Hesaplananlar"],
+    "open": ["Not calculated yet", "Henüz hesaplanmayanlar"],
+    "open_help": ["A rule only says where to look. Calculate solves a changed copy of the flowsheet; yours stays as it is.", "Kural yalnızca nereye bakılacağını söyler. Hesapla, akış şemasının değiştirilmiş bir kopyasını çözer; sizinki olduğu gibi kalır."],
+    "calculate": ["Calculate", "Hesapla"],
+    "calculating": ["Calculating…", "Hesaplanıyor…"],
+    "open_copy": ["Open the changed flowsheet", "Değiştirilmiş akış şemasını aç"],
+    "copy_name": ["{{name}} – {{advice}}", "{{name}} – {{advice}}"],
+    "hide": ["Hide this rule", "Bu kuralı gizle"],
+    "hidden": ["Hidden rules", "Gizlenen kurallar"],
+    "show": ["Show again", "Yeniden göster"],
+    "proposal": ["Change", "Değişiklik"],
+    "estimate": ["Rough estimate", "Kaba tahmin"],
+    "estimate_line": ["{{name}} {{value}}", "{{name}} {{value}}"],
+    "about_rule": ["About this rule", "Bu kural hakkında"],
+    "drawback": ["In return", "Karşılığında"],
+    "range": ["Where it applies", "Nerede geçerli"],
+    "sources": ["Sources", "Kaynaklar"],
+    "own": ["Our own choice", "Bizim seçimimiz"],
+    "before": ["Before", "Önce"],
+    "after": ["After", "Sonra"],
+    "difference": ["Difference", "Fark"],
+    "payback": ["The equipment pays for itself in {{years}} years.", "Ekipman {{years}} yılda kendini amorti eder."],
+    "new_plant": ["Equipment cost is that of a new plant, not of a change to an existing one. Yearly cost counts {{years}} years at {{rate}} % interest.", "Ekipman maliyeti yeni bir tesis içindir, var olanı değiştirmek için değil. Yıllık maliyet %{{rate}} faizle {{years}} yıla göredir."],
+    "assumed": ["These two are our assumption, because the flowsheet has no economics inputs.", "Akış şemasında ekonomi girdisi olmadığı için bu ikisi bizim varsayımımızdır."],
+    "missing_utilities": ["No utility covers a load that changes: {{items}}.", "Değişen bir yükü karşılayan yardımcı akışkan yok: {{items}}."],
+    "missing_equipment": ["No price for equipment that changes: {{items}}.", "Değişen ekipman için fiyat yok: {{items}}."],
+    "lost_product": ["{{product}}: {{component}} changes from {{flow_before}} to {{flow_after}}, its fraction from {{before}} to {{after}}.", "{{product}}: {{component}} {{flow_before}} değerinden {{flow_after}} değerine, payı {{before}} değerinden {{after}} değerine değişiyor."],
+    "break_even": ["It pays as long as the lost product is worth less than {{price}} USD/kg.", "Kaybedilen ürünün değeri {{price}} USD/kg altında kaldıkça kazandırır."],
+    "lost": ["Lost per year: {{items}}.", "Yılda kaybedilen: {{items}}."],
+    "passes": ["Passes: {{items}}.", "Geçiş sayısı: {{items}}."],
+    "passes_now": ["now", "şimdi"],
+    "passes_start": ["from the solution", "çözümden başlayınca"],
+    "passes_none": ["no solution", "çözüm yok"],
+    "still_open": ["Still open: {{items}}.", "Hâlâ açık: {{items}}."],
+    "largest": ["Largest change: {{name}}, {{value}} %.", "En büyük değişim: {{name}}, %{{value}}."],
+    "product_flow": ["product of {{unit}}", "{{unit}} ürünü"],
+    "product_fraction": ["purity of {{unit}}", "{{unit}} saflığı"],
+    "outcomes": {
+      "better": ["Costs less", "Daha ucuz"],
+      "simpler": ["Same plant with fewer units", "Daha az üniteyle aynı tesis"],
+      "running_cost_lower": ["Lower running cost; equipment price unknown", "İşletme gideri düşük; ekipman fiyatı bilinmiyor"],
+      "trade_off": ["Depends on the price of the product", "Ürünün fiyatına bağlı"],
+      "faster": ["Solves in fewer passes", "Daha az geçişte çözülür"],
+      "closes": ["The balance closes", "Denklik kapanıyor"],
+      "matters": ["It matters: look for better data", "Fark ediyor: daha iyi veri arayın"],
+      "does_not_matter": ["It does not matter here", "Burada fark etmiyor"],
+      "still_open": ["The balance stays open", "Denklik açık kalıyor"],
+      "cost_unknown": ["Solved; cost unknown", "Çözüldü; maliyeti bilinmiyor"],
+      "no_gain": ["No gain", "Kazanç yok"],
+      "product_lost": ["The products are no longer kept", "Ürünler korunmuyor"],
+      "not_solved": ["The changed flowsheet did not solve", "Değiştirilmiş akış şeması çözülmedi"]
+    },
+    "figures": {
+      "heating": ["Heating", "Isıtma"],
+      "cooling": ["Cooling", "Soğutma"],
+      "power": ["Power", "Güç"],
+      "running_cost": ["Utilities per year", "Yıllık yardımcı akışkan gideri"],
+      "co2": ["CO₂ per year", "Yıllık CO₂"],
+      "capital": ["Equipment", "Ekipman"],
+      "annual_cost": ["Yearly cost with equipment", "Ekipmanla yıllık maliyet"]
+    },
+    "report": {
+      "none_calculated": ["None of the advice has been calculated.", "Önerilerin hiçbiri hesaplanmadı."],
+      "hidden": ["Rules that are hidden on the screen are not listed: {{count}}.", "Ekranda gizlenen kurallar listelenmedi: {{count}}."],
+      "advice": ["Advice", "Öneri"],
+      "result": ["Result", "Sonuç"]
+    },
+    "rules": {
+      "cooler_and_heater": {
+        "title": ["Heat {{second}} with the heat that {{first}} removes", "{{second}} girişini {{first}} ile atılan ısıyla ısıtın"],
+        "found": ["{{first}} removes {{cooling_duty}} from a stream at {{hot_supply}}, while {{second}} adds {{heating_duty}} to one at {{cold_supply}}. The whole plant uses {{heating}} of heating; {{least_heating}} would be enough.", "{{first}} {{hot_supply}} sıcaklığındaki bir akımdan {{cooling_duty}} alırken {{second}} {{cold_supply}} sıcaklığındaki bir akıma {{heating_duty}} veriyor. Tesisin toplam ısıtması {{heating}}; {{least_heating}} yeterli olurdu."],
+        "change": ["An exchanger that moves {{recoverable_duty}} between the two streams, with at least {{approach}} between them.", "İki akım arasında {{recoverable_duty}} aktaran, akımlar arasında en az {{approach}} fark bırakan bir ısı değiştirici."]
+      },
+      "hot_product": {
+        "title": ["Heat {{second}} with the hot stream to {{first}}", "{{second}} girişini {{first}} çıkışına giden sıcak akımla ısıtın"],
+        "found": ["The stream to {{first}} leaves at {{hot_supply}}. {{second}} heats a stream from {{cold_supply}} with {{heating_duty}}.", "{{first}} çıkışına giden akım {{hot_supply}} sıcaklığında ayrılıyor. {{second}} bir akımı {{cold_supply}} sıcaklığından {{heating_duty}} ile ısıtıyor."],
+        "change": ["An exchanger that moves {{recoverable_duty}} from the leaving stream to the one that is heated.", "Ayrılan akımdan ısıtılan akıma {{recoverable_duty}} aktaran bir ısı değiştirici."]
+      },
+      "reflux_high": {
+        "title": ["Run {{first}} with less reflux", "{{first}} kolonunu daha az geri akmayla çalıştırın"],
+        "found": ["The reflux ratio is {{reflux_ratio}}, {{reflux_factor}} times the minimum of {{minimum_reflux_ratio}}.", "Geri akma oranı {{reflux_ratio}}; en küçük değer olan {{minimum_reflux_ratio}} değerinin {{reflux_factor}} katı."],
+        "change": ["A reflux of {{proposed_factor}} times the minimum, with the stages that this needs.", "En küçük değerin {{proposed_factor}} katı geri akma ve bunun gerektirdiği kademe sayısı."]
+      },
+      "few_stages": {
+        "title": ["Give {{first}} more stages and less reflux", "{{first}} kolonuna daha çok kademe, daha az geri akma verin"],
+        "found": ["The reflux ratio is {{reflux_ratio}}, {{reflux_factor}} times the estimated minimum, with {{number_of_stages}} stages.", "{{number_of_stages}} kademeyle geri akma oranı {{reflux_ratio}}; tahmin edilen en küçük değerin {{reflux_factor}} katı."],
+        "change": ["{{proposed_stages}} stages with the feed on stage {{feed}}, and the reflux that keeps the products.", "Besleme {{feed}}. kademede olmak üzere {{proposed_stages}} kademe ve ürünleri koruyan geri akma."]
+      },
+      "feed_stage": {
+        "title": ["Move the feed of {{first}} to another stage", "{{first}} beslemesini başka kademeye alın"],
+        "found": ["The feed enters on stage {{feed_stage}} of {{number_of_stages}}. Its composition fits near stage {{proposed_stage}}.", "Besleme {{number_of_stages}} kademenin {{feed_stage}}. kademesine giriyor. Bileşimi {{proposed_stage}}. kademe yakınına uyuyor."],
+        "change": ["The feed on stage {{proposed_stage}}, and the reflux that keeps the products.", "Besleme {{proposed_stage}}. kademede ve ürünleri koruyan geri akma."]
+      },
+      "cold_condenser": {
+        "title": ["Raise the pressure of {{first}}", "{{first}} basıncını yükseltin"],
+        "found": ["The top is at {{top_temperature}} and {{pressure}}, too cold for cooling water. The condenser removes {{condenser_duty}}.", "Tepe {{top_temperature}} ve {{pressure}} koşulunda; soğutma suyu için fazla soğuk. Yoğuşturucu {{condenser_duty}} alıyor."],
+        "change": ["About {{proposed_pressure}}, so that the top reaches {{proposed_top}}.", "Tepenin {{proposed_top}} sıcaklığına ulaşması için yaklaşık {{proposed_pressure}}."]
+      },
+      "high_pressure": {
+        "title": ["Lower the pressure of {{first}}", "{{first}} basıncını düşürün"],
+        "found": ["The top is at {{top_temperature}} and {{pressure}}, {{pressure_ratio}} times the pressure that cooling water needs.", "Tepe {{top_temperature}} ve {{pressure}} koşulunda; bu, soğutma suyunun gerektirdiği basıncın {{pressure_ratio}} katı."],
+        "change": ["About {{proposed_pressure}}, with the top not below {{proposed_top}} unless the pressure is atmospheric.", "Yaklaşık {{proposed_pressure}}; basınç atmosferik değilse tepe {{proposed_top}} altına inmez."]
+      },
+      "throttled_pressure": {
+        "title": ["Raise the pressure in {{first}} less", "{{first}} basıncını daha az yükseltsin"],
+        "found": ["{{first}} adds {{pressure_increase}} and {{second}} behind it takes {{valve_drop}} away. The machine uses {{power}}.", "{{first}} {{pressure_increase}} ekliyor, arkasındaki {{second}} {{valve_drop}} geri alıyor. Makine {{power}} harcıyor."],
+        "change": ["A lower outlet pressure that leaves {{kept_drop}} for the valve. The stream behind the valve stays as it is.", "Vanaya {{kept_drop}} bırakan daha düşük bir çıkış basıncı. Vanadan sonraki akım aynı kalır."]
+      },
+      "hot_compressor": {
+        "title": ["Compress in {{stages}} stages in {{first}}", "{{first}} sıkıştırmasını {{stages}} kademede yapın"],
+        "found": ["The gas leaves at {{outlet_temperature}} after a pressure ratio of {{pressure_ratio}}. The compressor uses {{power}}.", "Gaz {{pressure_ratio}} basınç oranından sonra {{outlet_temperature}} sıcaklığında çıkıyor. Kompresör {{power}} harcıyor."],
+        "change": ["{{stages}} stages with cooling to {{intercooling}} between them.", "Aralarında {{intercooling}} sıcaklığına soğutma olan {{stages}} kademe."]
+      },
+      "valve_with_power": {
+        "title": ["Replace the valve {{first}} by an expander", "{{first}} vanası yerine genişletici koyun"],
+        "found": ["Gas expands here by a pressure ratio of {{pressure_ratio}}. About {{power}} could be recovered.", "Gaz burada {{pressure_ratio}} basınç oranıyla genleşiyor. Yaklaşık {{power}} geri kazanılabilir."],
+        "change": ["An expander with an efficiency of {{efficiency}} %.", "Verimi %{{efficiency}} olan bir genişletici."]
+      },
+      "one_utility_level": {
+        "title": ["Split the duty of {{first}} between two utilities", "{{first}} yükünü iki yardımcı akışkan arasında bölün"],
+        "found": ["{{first}} takes a stream from {{inlet_temperature}} to {{outlet_temperature}} with {{duty}}. A cheaper utility reaches {{split_temperature}}, {{cheaper_share}} % of the way.", "{{first}} bir akımı {{duty}} ile {{inlet_temperature}} sıcaklığından {{outlet_temperature}} sıcaklığına getiriyor. Daha ucuz bir yardımcı akışkan {{split_temperature}} sıcaklığına, yolun %{{cheaper_share}} kadarına yetiyor."],
+        "change": ["A second unit in front of {{first}} that brings the stream to {{split_temperature}} with the cheaper utility.", "{{first}} önünde, akımı daha ucuz akışkanla {{split_temperature}} sıcaklığına getiren ikinci bir ünite."]
+      },
+      "heated_then_cooled": {
+        "title": ["Remove {{first}}, which {{second}} undoes", "{{second}} tarafından geri alınan {{first}} ünitesini kaldırın"],
+        "found": ["{{first}} has a duty of {{first_duty}}, and {{second}} right behind it one of {{second_duty}}.", "{{first}} yükü {{first_duty}}, hemen arkasındaki {{second}} yükü {{second_duty}}."],
+        "change": ["The flowsheet without {{first}}; {{second}} brings the stream to the same state.", "{{first}} olmadan akış şeması; {{second}} akımı aynı duruma getirir."]
+      },
+      "no_effect": {
+        "title": ["Remove {{first}}, which changes nothing", "Hiçbir şey değiştirmeyen {{first}} ünitesini kaldırın"],
+        "found": ["The stream leaves {{first}} as it came in.", "Akım {{first}} ünitesinden girdiği gibi çıkıyor."],
+        "change": ["The flowsheet without {{first}}.", "{{first}} olmadan akış şeması."]
+      },
+      "slow_recycle": {
+        "title": ["Let the recycle start from its solution", "Geri döngüyü bulunan çözümden başlatın"],
+        "found": ["The recycle needs {{passes}} passes.", "Geri döngü {{passes}} geçiş gerektiriyor."],
+        "change": ["The passes are counted from the present solution and with the other recycle methods.", "Geçişler şimdiki çözümden başlayarak ve diğer geri döngü yöntemleriyle sayılır."]
+      },
+      "build_up": {
+        "title": ["Purge more in {{first}}: {{about}} builds up", "{{first}} tahliyesini artırın: {{about}} birikiyor"],
+        "found": ["{{about}} makes up {{fraction}} % of a stream in the loop and goes round about {{turns}} times before it leaves. The purge is {{purge}} %.", "{{about}} döngüdeki bir akımın %{{fraction}} kadarını oluşturuyor ve çıkmadan önce yaklaşık {{turns}} kez dönüyor. Tahliye %{{purge}}."],
+        "change": ["A purge of {{proposed_purge}} %. A purge always takes some product along, so the result says at which price of the product it pays.", "%{{proposed_purge}} tahliye. Tahliye her zaman biraz ürün de götürür; bu yüzden sonuç, ürünün hangi fiyatında kazandırdığını söyler."]
+      },
+      "open_balance": {
+        "title": ["Close the balance of {{first}} better", "{{first}} denkliğini daha iyi kapatın"],
+        "found": ["The balance of {{first}} is open by {{share_of_limit}} times the limit.", "{{first}} denkliği sınırın {{share_of_limit}} katı kadar açık."],
+        "change": ["The loops are closed 1000 times further. What stays open then does not come from the iteration.", "Döngüler 1000 kat daha sıkı kapatılır. Bundan sonra açık kalan, yinelemeden gelmez."]
+      },
+      "uncertain_pair": {
+        "title": ["Do better data for {{about}} matter?", "{{about}} için daha iyi veri fark eder mi?"],
+        "found": ["The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.", "Bu çiftin etkileşimi tahmin ya da eksik. Aynı sıvıda ikisinin de payı en az %{{together}}."],
+        "change": ["The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.", "Akış şeması {{value}} yerine {{tried_value}} ile çözülür. Bu bir denemedir, daha iyi bir değer değildir."],
+        "found_beyond": ["The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.", "Bu çiftin parametreleri verilerinin aralığından {{beyond}} uzakta kullanılıyor. Aynı sıvıda ikisinin de payı en az %{{together}}."]
       }
     }
   },

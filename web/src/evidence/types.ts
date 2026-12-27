@@ -22,3 +22,20 @@ export interface ErrorLine {
   without_value: number; near_zero: number; cases: string[];
 }
 export type Evidence = "experiment" | "standard" | "textbook" | "simulator";
+
+export type Verdict = "covered" | "partly" | "none";
+export type Difference =
+  | { what: "method"; here: string[]; case: string[] } | { what: "parameters"; here: unknown[]; case: unknown[] }
+  | { what: "temperature" | "pressure"; here: Span; case: Span } | { what: "composition"; component: string; name: string; here: Span; case: Span };
+export interface CaseMatch {
+  case: string; title: { en: string; tr: string }; evidence: Evidence; source: { text: string; url?: string; data?: string }; units: string[]; methods: string[];
+  points: number; compared: string[]; differences: Difference[]; unknown: ("temperature" | "pressure" | "composition")[]; own: boolean;
+}
+/** A unit or a phase equilibrium of the flowsheet with the published cases that speak about it (T1401). */
+export interface MatchItem {
+  subject: "unit" | "equilibrium"; unit: string; label: string | null; type: string; phases: string[]; method: string; components: Record<string, string>;
+  verdict: Verdict; cases: CaseMatch[]; without_case: string[]; other_methods: string[]; pairs: { pair: string[]; names: string[]; cases: string[] }[];
+}
+export interface MatchAnswer { ok: boolean; items: MatchItem[]; counts: Record<"unit" | "equilibrium", Record<Verdict, number>> | null }
+/** Everything the evidence list needs beside the results themselves. */
+export interface Evidences { items: MatchItem[]; counts: Record<"unit" | "equilibrium", Record<Verdict, number>>; lines: OriginLine[] }

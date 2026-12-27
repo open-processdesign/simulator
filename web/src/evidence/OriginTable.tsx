@@ -30,11 +30,11 @@ export function useOriginWords() {
 }
 
 /** Origin, range and use of the parameters of a solution; first what is extrapolated, estimated or missing. */
-export function OriginTable({ lines }: { lines: OriginLine[] }) {
+export function OriginTable({ lines, all: everything = false }: { lines: OriginLine[]; /** The list holds only what matters already. */ all?: boolean }) {
   const { t } = useTranslation();
   const words = useOriginWords();
   const [all, setAll] = useState(false);
-  const shown = all ? lines : lines.filter(needsLook);
+  const shown = all || everything ? lines : lines.filter(needsLook);
   return (
     <>
       {shown.length === 0 ? <p className="text-sm">{t("evidence.origins.nothing")}</p> : (
@@ -48,7 +48,7 @@ export function OriginTable({ lines }: { lines: OriginLine[] }) {
             x.beyond ? <span key="b" className="text-accent-strong">{words.beyond(x)}{x.above_critical && `, ${t("evidence.origins.above_critical")}`}</span> : "–",
             words.value(x) || "–"] }))} />
       )}
-      {lines.some((x) => !needsLook(x)) && (
+      {!everything && lines.some((x) => !needsLook(x)) && (
         <button type="button" className="self-start text-sm text-accent-strong hover:underline" aria-expanded={all} onClick={() => setAll(!all)}>
           {all ? t("evidence.origins.less") : t("evidence.origins.all", { count: lines.length })}</button>
       )}

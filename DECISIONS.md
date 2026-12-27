@@ -1538,6 +1538,16 @@ A candidate is a flowsheet with shortcut columns, not a drawing: it opens, solve
 
 All columns start at one pressure and at 1.2 times the minimum reflux. Both are inputs of the request and stay editable.
 
+## D772 — When two sequences cannot be distinguished (Claude, Duet; T1375)
+
+A sequence is rejected for its cost only if it costs more than the cheapest one by more than the uncertainty of the difference, √(u² + u_best²). Otherwise both are accepted and the report says that they cannot be distinguished; there is no score and no ranking inside that group. The formula is that of uncorrelated uncertainties (JCGM 100:2008, eq. 10). All candidates use the same prices and cost correlations, so a part of their errors is common and cancels in a difference. The rule therefore errs towards "cannot be distinguished". If T1374 can separate the common part, it should leave it out of `uncertainty`, and the rule gets sharper without a change here.
+
+A verdict comes from what is stored and never from a missing result: not converged, not solved, not costed and four components or more give `undecided`, with the reason, and the report names these candidates beside the best one, because a better one may be among them. A candidate that the screening left out but that was solved all the same is judged by its solution.
+
+## D773 — The engine reports codes, the app writes the sentences (Claude, Duet; T1375)
+
+`synthesis/report.py` returns codes, names and figures with numbered sources, as the engine does for its issues. The sentences are templates in `web/locales/tools.json`, English and Turkish side by side, and `web/src/report/sequences.ts` fills them in the units of the user. This keeps every visible text in one place (AGENTS.md §5) and the engine free of languages. A test compares the codes and the names inside each template with `REASONS` and `NOTES`, so a new reason without its two sentences fails.
+
 ## D776 — The comparison screen shows only what the engine calculated (Claude, Duet; T1376)
 
 The screen runs the parts of the prototype as steps (`web/src/synthesis/steps.ts`); each takes the `Comparison` of the step before. A step that is not in the engine yet is listed as "not available yet" and leaves its places empty, so the tool can be on the site before the prototype is complete without an invented number. Data marked `fixture` are refused when an answer arrives and again when it is drawn; a test keeps the fixtures out of the code of the app.

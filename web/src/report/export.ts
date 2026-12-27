@@ -7,6 +7,7 @@ import { fileName } from "@/state/persistence";
 import type { Margins } from "@/results/documents";
 import { buildReport, type Units } from "./model";
 import type { Figure, PartKey } from "./parts";
+import type { SequenceTexts } from "./sequences";
 
 /** What the design report adds to the run: the parts wanted, the margins and how values read on the P&ID. */
 export interface DesignOptions { parts: readonly PartKey[]; margins: Margins; value: DrawingValue }
@@ -30,6 +31,14 @@ export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results
   const chosen = inOrder(parts, wanted);
   if (kind === "pdf") render.printHtml(render.reportHtml(model, chosen, lang ?? "en"));
   else save(await render.reportDocx(model, chosen), fileName(doc).replace(/\.opd\.json$/, design ? "-design-report.docx" : "-report.docx"));
+}
+
+/** The report of a comparison of distillation sequences (T1375), printed or as a Word file. */
+export async function exportSequenceReport(kind: "pdf" | "docx", texts: SequenceTexts, name = "sequences"): Promise<void> {
+  const [{ sequenceReport }, render] = await Promise.all([import("./sequences"), import("./render")]);
+  const { model, parts } = sequenceReport(texts);
+  if (kind === "pdf") render.printHtml(render.reportHtml(model, parts, texts.lang ?? "en"));
+  else save(await render.reportDocx(model, parts), `${name}-report.docx`);
 }
 
 function save(blob: Blob, name: string) {

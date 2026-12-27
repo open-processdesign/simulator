@@ -2660,6 +2660,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: T1372 (screening). For T1373 and T1374: take a `Comparison`, fill `rigorous`, `cost`, `basis` and `search`, and add new reasons to `REASONS`.
 
+## 2026-12-27 · T1375, prepared · Claude (Duet)
+- done: `synthesis/report.py` gives every candidate a verdict with its reasons and builds the report, in which every number leads to its source (D772, D773); `web/src/report/sequences.ts` puts it into English and Turkish, for the screen, for printing and as a Word file. `runtime.sequence_report_json` gives both to the app; nothing on the site calls it yet.
+- checked with invented comparisons only (`engine/tests/sequence_cases.py`, marked `fixture`): costlier, not distinguishable, not converged, out of reach, screened out, halted, stopped, not calculated, four components.
+- results that change: none.
+- next / blockers: T1375 stays open until T1373 and T1374 are on `main`. Then: run the report on a calculated comparison, add names for their quantities, cost items and issue codes to `sequence_report` in `web/locales/tools.json`, and check the criteria of #380 on it.
+
 ## 2026-12-27 · T1376, part 1 · Claude (Duet)
 - done: *Analysis → Studies → Distillation sequences* lists the sequences of T1371 side by side, in English and Turkish and at phone width; every one opens as a flowsheet in a tab of its own or is saved as a file (D776). Verdicts, costs, products and stops are drawn from the shared data and tested with invented comparisons (`engine/tests/test_sequence_fixtures.py`), which the app refuses to show.
 - checked: a browser test opens both sequences of a ternary feed, solves them, saves them and gets the same numbers from the file in another browser.

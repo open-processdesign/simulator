@@ -15,8 +15,7 @@ components has one line whose `source` is that of its weakest parameter:
 
 `temperature` is the range of the measurements behind a fit, where it is known.
 
-`with_method` is the flowsheet as another method sees it. A k_ij that the user entered belongs to the equation that it was
-fitted with, so it goes along only between Peng–Robinson, PRSV and tc-PR, which share their k_ij in the tables too (D933).
+The flowsheet of each method is that of `variant.py: candidate`.
 """
 
 from __future__ import annotations
@@ -31,29 +30,11 @@ from ..adapters.salt_components import COMPONENTS as SALTS
 from ..diagrams import _issue
 from ..models import Flowsheet, load
 from . import catalogue
+from .variant import candidate, conditions, draft
 
-_SHARED_KIJ = frozenset({"PR", "PRSV", "TCPR"})
 _WEAKEST = ("missing", "estimated", "database", "regression", "literature", "user")
 _SPAN = re.compile(r"([\d.]+)(?:–([\d.]+))? K")
 _WATER = "7732-18-5"
-
-
-def with_method(doc: dict[str, Any], method: str) -> dict[str, Any]:
-    """The same flowsheet with another property method and without results. Methods of single units stay."""
-    thermo = doc.get("thermo") or {}
-    own = thermo.get("package")
-    if own == method:
-        return {**doc, "results": None}
-    changed = {k: v for k, v in thermo.items() if k != "enthalpy"}  # chosen for the other method
-    if not {own, method} <= _SHARED_KIJ:
-        changed["binary_parameters"] = [p for p in thermo.get("binary_parameters") or [] if str(p.get("name", "")).lower() != "kij"]
-    return {**doc, "results": None, "thermo": {**changed, "package": method}}
-
-
-def draft(doc: dict[str, Any]) -> dict[str, Any]:
-    """Components and method only, so that an unfinished flowsheet can be read."""
-    return {"format": "opd-flowsheet", "version": "0.1", "name": doc.get("name") or "draft", "components": doc.get("components", []),
-            "thermo": doc.get("thermo") or {"package": "PR"}, "units": [], "streams": []}
 
 
 def _has(correlation: Any, T: float = 298.15) -> bool:
@@ -182,12 +163,12 @@ def parameters(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "issues": [wanted], "methods": []}
     try:
         base = load(draft(doc))
-        data = _Data(base)
+        data, at = _Data(base), conditions(doc)
         rows = []
         for method in wanted:
             needs = _needs(data, method)
-            fs = load(draft(with_method(doc, method)))
+            fs = load(draft(candidate(doc, method, at)))
             rows.append({"method": method, "components": needs, "pairs": [] if needs else _pairs(fs, method)})
-    except ValueError as exc:  # an invalid document, or a component without data
+    except (ValueError, TypeError, AttributeError, KeyError) as exc:  # an invalid document, or a component without data
         return {"ok": False, "issues": [_issue(Severity.ERROR, "unknown_component_data", detail=str(exc)[:200])], "methods": []}
     return {"ok": True, "issues": [], "methods": rows}

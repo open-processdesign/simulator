@@ -40,6 +40,7 @@
      "limits": [
        {"code": "no_azeotrope", "effect": "cannot", "source": "svna"},
        {"code": "one_liquid", "effect": "cannot", "source": "svna"},
+       {"code": "similar_molecules", "effect": "approximate", "families": ["water", "associating", "polar"], "source": "svna"},
        {"code": "low_pressure", "effect": "approximate", "pressure_max": 1000000.0, "source": "carlson"},
        {"code": "supercritical", "effect": "cannot", "source": "svna"},
        {"code": "acid_vapour", "effect": "approximate", "families": ["acid"], "source": "hayden_oconnell"},

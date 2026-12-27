@@ -1646,6 +1646,20 @@ All equations of state store their pair parameter under the name `kij`. Changing
 - **Time.** The budget holds per method and is looked at between the searches. What had no turn is `unfinished`.
 - **Not looked for:** azeotropes of three components with an equation of state or with a pair that splits, and of four and more.
 
+## D935 — What leaves a property method out (Claude, Duet; T1415)
+
+A method is left out for a stated fact, never for a rank. `methods/elimination.py` knows three kinds of facts:
+
+1. **Data and parameters.** A component without the data that the method needs; for an activity model also a pair without parameters, because the engine then counts the pair as ideal and the method says nothing about it. An equation of state with k_ij = 0 still says something, so there it is a caution.
+2. **Limits that are `cannot`** in `methods.json` and meet the components: salts, petroleum cuts, bonding molecules, components above their critical temperature.
+3. **What is known of the boiling pairs.** The app has no table of measured azeotropes, but parameters that were fitted to measurements. If the methods with such parameters agree that a pair splits, mixes or has an azeotrope, a method that gives the opposite is left out. The names of the methods that were asked stand in the reason.
+
+- **A second liquid needs a second witness.** NRTL and UNIQUAC with ChemSep's parameters split boiling hexane and ethanol, which mix; parameters fitted to boiling data do that. Modified UNIFAC (Dortmund), fitted to liquid–liquid equilibria too, must agree, else the question stays open and leaves nothing out.
+- **Too close to call.** An azeotrope within 0.05 of a pure component, or between components that boil within 2 K of each other and hardly below them, counts neither way.
+- **Gases.** NRTL and Wilson are judged with Henry's law for the gases if constants are known for every solvent, as the suggestion (T101) proposes them. The document is not changed.
+- **Pressure above 10 bar, estimated parameters, one k_ij for a polar pair** are cautions. So is Raoult's law for polar mixtures without an azeotrope: it is poor there, but no fact at hand forbids it.
+- If all methods are left out the answer is `none_remains`; if nothing is known of any pair it is `nothing_known`, and what remains was only checked against 1 and 2.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

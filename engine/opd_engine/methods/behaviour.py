@@ -5,9 +5,9 @@
 
 Per method `pairs` holds every pair at every pressure:
 
-    {"i", "j", "pressure", "status", "azeotropes": [{"kind", "x", "temperature"}], "liquids": [{"temperature", "x": [x', x''], "boiling"}]}
+    {"i", "j", "pressure", "status", "boiling": [T_i, T_j], "azeotropes": [{"kind", "x", "temperature"}], "liquids": [{"temperature", "x": [x', x''], "boiling"}]}
 
-with x the mole fraction of i. `status` is
+with x the mole fraction of i and `boiling` the boiling points of both components. `status` is
 - `searched`: both questions are answered for the pair;
 - `gas`: one component is above its critical point where the other boils, or follows Henry's law, so the liquid does not reach
   over all compositions. An azeotrope in a part of the range is not looked for;
@@ -20,8 +20,7 @@ methods and where no pair splits. The equations of state are asked for two liqui
 that would split they have azeotropes without meaning. A pair that splits when it boils gets its heterogeneous azeotrope only.
 Not looked for: azeotropes of four and more components, and of three with an equation of state (`triples` says so).
 
-The conditions are the pressures (lowest and highest) and liquid temperatures of the streams that leave the separators of a solved
-flowsheet; without results, the pressures that the user entered; else 1 atm. 25 °C is always added for the second liquid.
+The conditions are those of `variant.py`. 25 °C is always added for the second liquid.
 """
 
 from __future__ import annotations
@@ -32,42 +31,16 @@ import time
 from typing import Any
 
 from ..adapter import Issue, Severity
-from ..adapters.reference import _EQUILIBRIUM_UNITS, _Thermo
+from ..adapters.reference import _Thermo
 from ..diagrams import DiagramError, _issue, _subset
 from ..models import Flowsheet, load
 from ..synthesis.screening import _TERNARY_AZEOTROPES, obstacles
 from . import catalogue
-from .parameters import _Data, _needs, draft, requested, with_method
+from .parameters import _Data, _needs, requested
+from .variant import AMBIENT, candidate, conditions, draft
 
-ATM = 101325.0
-AMBIENT = 298.15
 BUDGET = 60.0  # s per method
 _MIXTURES = (.5, .2, .8, .05, .95)  # compositions tried for a second liquid
-_SAME = 1.02  # pressures closer than this are one
-
-
-def _values(streams: list[dict[str, Any]], name: str) -> list[float]:
-    values = ((s.get(name) or {}).get("value") for s in streams)
-    return [float(v) for v in values if isinstance(v, (int, float)) and math.isfinite(v) and v > 0]
-
-
-def _ends(values: list[float]) -> list[float]:
-    low, high = min(values), max(values)
-    return [low] if high <= _SAME * low else [low, high]
-
-
-def conditions(doc: dict[str, Any]) -> dict[str, Any]:
-    """Pressures and liquid temperatures at which the flowsheet separates its mixtures, and where they come from."""
-    separators = {u.get("id") for u in doc.get("units") or [] if u.get("type") in _EQUILIBRIUM_UNITS}
-    solved = ((doc.get("results") or {}).get("streams") or {})
-    products = [solved[s["id"]] for s in doc.get("streams") or [] if (s.get("from") or {}).get("unit") in separators and s.get("id") in solved]
-    pressures = _values(products, "pressure")
-    if pressures:
-        liquid = [s for s in products if ((s.get("vapor_fraction") or {}).get("value") or 0) < 1]
-        found = _values(liquid, "temperature")
-        return {"pressures": _ends(pressures), "temperatures": [min(found), max(found)] if found else [], "from": "results"}
-    entered = _values([s.get("state") or {} for s in doc.get("streams") or []] + [u.get("specs") or {} for u in doc.get("units") or []], "pressure")
-    return {"pressures": _ends(entered) if entered else [ATM], "temperatures": [], "from": "inputs" if entered else "default"}
 
 
 def _liquids(th: _Thermo, z: float, **spec: float) -> tuple[Any, list[float]] | None:
@@ -106,14 +79,16 @@ def _split(th: _Thermo, P: float, temperatures: list[float], over: Any) -> tuple
 
 
 def _pair(fs: Flowsheet, i: str, j: str, P: float, temperatures: list[float], split: bool, over: Any) -> dict[str, Any]:
-    row: dict[str, Any] = {"i": i, "j": j, "pressure": P, "status": "searched", "azeotropes": [], "liquids": []}
+    row: dict[str, Any] = {"i": i, "j": j, "pressure": P, "status": "searched", "boiling": None, "azeotropes": [], "liquids": []}
     pair = _subset(fs, [i, j])
     if pair.thermo.henry_components and fs.thermo.package in ("NRTL", "WILSON"):
         return {**row, "status": "gas"}
     th = _Thermo(pair)
     critical = list(zip(th.constants.Tcs, th.constants.Pcs, th.props.VaporPressures))
-    if any(P >= Pc for _, Pc, _ in critical) or min(Tc for Tc, _, _ in critical) <= max(float(vapor.solve_property(P) or 0) for *_, vapor in critical):
+    boiling = [float(vapor.solve_property(P) or 0) for *_, vapor in critical]
+    if any(P >= Pc for _, Pc, _ in critical) or min(Tc for Tc, _, _ in critical) <= max(boiling):
         return {**row, "status": "gas"}
+    row["boiling"] = boiling
     if split:
         row["liquids"], row["azeotropes"] = _split(th, P, temperatures, over)
         if any(liquid["boiling"] for liquid in row["liquids"]):
@@ -171,7 +146,7 @@ def _method(doc: dict[str, Any], data: _Data, method: str, at: dict[str, Any], b
     pairs = [(i, j, P) for P in at["pressures"] for i, j in itertools.combinations(ids, 2)]
     if "no_azeotrope" in limits:  # Raoult's law: one liquid, and K_i/K_j does not depend on the composition
         return {"method": method, "status": "by_definition", "pairs": [], "triples": None}
-    fs = load(draft(with_method(doc, method)))
+    fs = load(draft(candidate(doc, method, at)))
     end = time.perf_counter() + budget
 
     def over() -> bool:
@@ -181,12 +156,12 @@ def _method(doc: dict[str, Any], data: _Data, method: str, at: dict[str, Any], b
     rows = []
     for i, j, P in pairs:
         if over():
-            rows.append({"i": i, "j": j, "pressure": P, "status": "unfinished", "azeotropes": [], "liquids": []})
+            rows.append({"i": i, "j": j, "pressure": P, "status": "unfinished", "boiling": None, "azeotropes": [], "liquids": []})
             continue
         try:
             rows.append(_pair(fs, i, j, P, temperatures, "one_liquid" not in limits, over))
         except Exception:  # noqa: BLE001 — the method cannot be set up for this pair or stops: not known
-            rows.append({"i": i, "j": j, "pressure": P, "status": "failed", "azeotropes": [], "liquids": []})
+            rows.append({"i": i, "j": j, "pressure": P, "status": "failed", "boiling": None, "azeotropes": [], "liquids": []})
     triples = _triples(fs, rows, at["pressures"], over) if len(ids) > 2 else None
     unfinished = any(r["status"] == "unfinished" for r in rows) or bool(triples and triples["unfinished"])
     return {"method": method, "status": "unfinished" if unfinished else "finished", "pairs": rows, "triples": triples}

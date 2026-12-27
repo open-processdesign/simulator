@@ -2755,6 +2755,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: T1415. Published azeotropes are compared in T1417.
 
+## 2026-12-27 · T1415 · Claude (Duet)
+- done: property methods that cannot describe the mixture are left out, each with the fact and its source; the rest stay in the order of the list, with cautions and without a score (`methods/elimination.py`, `runtime.eliminate_methods`, D935). Gases follow Henry's law in the methods that have it.
+- checked: water and butanol, ethanol and water, hexane and ethanol, benzene and toluene, gases in water, salts; five examples keep the method they are validated with. Published mixtures follow in T1417.
+- results that change: none.
+- next / blockers: T1416 needs T1401; T1417 can start.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

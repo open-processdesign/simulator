@@ -10,7 +10,7 @@ pytest.importorskip("thermo")
 from test_method_parameters import doc
 
 from opd_engine import runtime
-from opd_engine.methods import behaviour as module
+from opd_engine.methods import behaviour as module, variant
 
 ACTIVITY = ["NRTL", "WILSON", "UNIQUAC", "UNIFAC_DORTMUND", "MARGULES"]
 
@@ -80,15 +80,15 @@ def test_conditions_come_from_the_flowsheet():
     path = Path(__file__).resolve().parents[2] / "examples" / "butanol-water-decanter.opd.json"
     flowsheet = json.loads(path.read_text(encoding="utf-8"))
     flowsheet["results"] = None
-    entered = module.conditions(flowsheet)
+    entered = variant.conditions(flowsheet)
     assert entered["from"] == "inputs"
     solved = runtime.simulate(flowsheet)["document"]
-    at = module.conditions(solved)
+    at = variant.conditions(solved)
     products = [s["id"] for s in solved["streams"] if s["from"]["unit"] in {u["id"] for u in solved["units"] if u["type"] in ("decanter", "distillation_column", "three_phase_flash")}]
     streams = solved["results"]["streams"]
     assert at["from"] == "results" and at["pressures"][0] == min(streams[s]["pressure"]["value"] for s in products)
     assert at["temperatures"] == [f(streams[s]["temperature"]["value"] for s in products) for f in (min, max)]
-    assert module.conditions(doc("water")) == {"pressures": [101325.0], "temperatures": [], "from": "default"}
+    assert variant.conditions(doc("water")) == {"pressures": [101325.0], "temperatures": [], "from": "default"}
 
 
 @pytest.mark.parametrize("request_", [{"methods": ["X"]}, {"pressures": [-1]}, {"pressures": []}, {"temperatures": "hot"}, {"budget": 0}, {"budget": None}])

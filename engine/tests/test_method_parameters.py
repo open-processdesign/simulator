@@ -6,7 +6,7 @@ pytest.importorskip("thermo")
 
 from opd_engine import runtime
 from opd_engine.adapters import reference
-from opd_engine.methods import catalogue, parameters as module
+from opd_engine.methods import catalogue, variant
 from opd_engine.models import load
 
 CAS = {"water": "7732-18-5", "ethanol": "64-17-5", "benzene": "71-43-2", "hexane": "110-54-3", "hydrogen": "1333-74-0", "methane": "74-82-8",
@@ -30,7 +30,7 @@ def answer(flowsheet, *methods):
 def test_agrees_with_the_engine_that_solves(names):
     """The same methods can be set up, and the pairs without parameters are those the solver warns about."""
     for method, row in answer(doc(*names)).items():
-        fs = load(module.draft(doc(*names, package=method)))
+        fs = load(variant.draft(variant.candidate(doc(*names), method, variant.conditions(doc(*names)))))
         issues = [i for i in reference.ReferenceAdapter()._check_method(fs, []) if i.severity.value == "error"] if method != "PITZER" else []
         works, thermo = not issues, None
         if works and method == "PITZER":
@@ -59,7 +59,7 @@ def test_groups_without_an_interaction_are_named():
         for pair in row["pairs"]:
             assert pair["source"] in ("published", "completed", "missing")
             assert pair["source"] != "missing" or pair["groups"]
-    fs = load(module.draft(doc("chloroform", "acetic_acid", "water", package="UNIFAC")))
+    fs = load(variant.draft(doc("chloroform", "acetic_acid", "water", package="UNIFAC")))
     completed = any(i.code in ("unifac_completed", "unifac_contradicted") for i in reference._Thermo(fs).issues)
     assert completed == any(p["source"] == "completed" for p in found["UNIFAC"]["pairs"])
 
@@ -76,9 +76,9 @@ def test_values_of_the_user_count_only_where_they_belong():
     found = answer(doc("ethanol", "benzene", binary_parameters=kij + nrtl))
     source = {m: row["pairs"][0]["source"] for m, row in found.items() if row["pairs"]}
     assert {m for m, s in source.items() if s == "user"} == {"PR", "PRSV", "TCPR"}
-    assert module.with_method(doc("ethanol", "benzene", binary_parameters=kij + nrtl), "NRTL")["thermo"]["binary_parameters"] == nrtl
-    assert module.with_method(doc("water", package="NRTL", enthalpy="SRK"), "PR")["thermo"] == {"package": "PR", "binary_parameters": []}
-    assert module.with_method(doc("water", package="NRTL", enthalpy="SRK"), "NRTL")["thermo"]["enthalpy"] == "SRK"
+    assert variant.with_method(doc("ethanol", "benzene", binary_parameters=kij + nrtl), "NRTL")["thermo"]["binary_parameters"] == nrtl
+    assert variant.with_method(doc("water", package="NRTL", enthalpy="SRK"), "PR")["thermo"] == {"package": "PR", "binary_parameters": []}
+    assert variant.with_method(doc("water", package="NRTL", enthalpy="SRK"), "NRTL")["thermo"]["enthalpy"] == "SRK"
 
 
 def test_gases_with_henrys_law_need_no_pair_between_them():

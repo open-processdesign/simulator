@@ -1173,3 +1173,15 @@ def method_behaviour(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, 
 
 def method_behaviour_json(doc_json: str, request_json: str) -> str:
     return json.dumps(method_behaviour(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def eliminate_methods(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Property methods that cannot describe the mixture, with their reasons (see methods/elimination.py)."""
+    from .methods import elimination as module
+
+    result = module.eliminate(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def eliminate_methods_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(eliminate_methods(json.loads(doc_json), json.loads(request_json)), allow_nan=False)

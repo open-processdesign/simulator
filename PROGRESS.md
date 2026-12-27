@@ -2745,3 +2745,10 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none. The answers of `utilities`, `costing` and `cash_flow` have a new field `traces`.
 - not done: steps for the internal rate of return, the depreciation schedule and the minimum selling price.
 - next / blockers: T1408.
+
+## 2026-12-27 · T1408 · Claude (Duet)
+- done: steps of recycle loops (all four methods), of the bubble-point column with its search for a purity or recovery, of the columns solved all at once (general, reactive, rate-based) and of the optimiser: starting values, iterations, tolerance, last residuals and why it stopped (D917). A run without results shows them too.
+- checked: the numbers are those of the run in converged and failed runs; the answers of the examples are unchanged; solve times below.
+- results that change: none. `results.traces` has entries for loops and the optimiser; the answer of a failed run has a new field `traces`.
+- not done: why SciPy ended a search is not recorded, because `study.py` belongs to ChatGPT's track.
+- next / blockers: T1409.

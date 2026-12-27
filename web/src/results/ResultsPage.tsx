@@ -71,6 +71,7 @@ export function ResultsPage() {
     if (doc.units.some((u) => u.type !== "feed" && u.type !== "product")) views.equipment = <DocumentsSection doc={doc} results={results} kind="equipment" />;
     if (some(results.streams)) views.lines = <DocumentsSection doc={doc} results={results} kind="lines" />;
   }
+  if (!results && some(done?.traces)) views.steps = <TraceSection traces={done!.traces!} doc={doc} />;
   if (current) views.report = <DesignReport doc={doc} results={current} />;
   if (doc.pid && doc.pid.instruments.length + doc.pid.valves.length > 0) views.instruments = <InstrumentList doc={doc} results={current} />;
   if (!doc.assignment) {

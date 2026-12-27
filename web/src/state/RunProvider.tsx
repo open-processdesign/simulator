@@ -62,7 +62,7 @@ export interface Profile {
 export type RunState =
   | { state: "idle" }
   | { state: "running" }
-  | { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; input: string }
+  | { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; input: string; /** Steps of the solvers when there are no results (T1408). */ traces?: Record<string, Trace> }
   | { state: "failed"; error: string };
 
 /** Process data used to identify the input to a simulation run. */
@@ -95,7 +95,7 @@ export function RunProvider({ children }: { children: ReactNode }) {
     try {
       const { result, ms } = await client.simulate(doc);
       const results = result.converged ? (result.document.results as RunResults) : null;
-      setRun({ state: "done", converged: result.converged, results, issues: result.issues, ms, input });
+      setRun({ state: "done", converged: result.converged, results, issues: result.issues, ms, input, traces: result.traces });
       return result.converged ? "solved" : "failed";
     } catch (error) {
       setRun({ state: "failed", error: String(error) });

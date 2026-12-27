@@ -6,7 +6,7 @@
  */
 import type { Kind } from "@/units/units";
 
-export type RowLabel = "component" | "iteration" | "stream" | "point" | "stage" | "reaction" | "year" | "utility" | "equipment";
+export type RowLabel = "component" | "iteration" | "stream" | "point" | "stage" | "reaction" | "year" | "utility" | "equipment" | "tear" | "run" | "trial" | "input";
 
 export interface StepInfo {
   /** Absent where a step states a choice and calculates nothing. */
@@ -132,6 +132,33 @@ export const TRACE_STEPS: Record<string, StepInfo> = {
   "economics.annual_net": { equation: "CF = revenue − cost" },
   "economics.annuity": { equation: "a = [1 − (1 + i)^(−n)]/i" },
   "economics.npv_level": { equation: "NPV = CF · a − CAPEX" },
+  // Iterative solvers (T1408)
+  "recycle.start": { equation: "x_0", rows: "tear" },
+  "recycle.wegstein": { equation: "s = (g_k − g_(k−1))/(x_k − x_(k−1));   q = s/(s − 1), −5 ≤ q ≤ 0;   x_(k+1) = q x_k + (1 − q) g_k", rows: "iteration" },
+  "recycle.wegstein_broyden": { equation: "x_(k+1) = q x_k + (1 − q) g_k;   then x_(k+1) = x_k − H_k (g_k − x_k)", rows: "iteration" },
+  "recycle.broyden": { equation: "x_(k+1) = x_k − H_k (g_k − x_k),   H_0 = −I", rows: "iteration" },
+  "recycle.newton": { equation: "(∂g/∂x − I) Δx = −(g_k − x_k);   x_(k+1) = x_k + Δx", rows: "iteration" },
+  "recycle.direct": { equation: "x_(k+1) = g(x_k)", rows: "iteration" },
+  "recycle.stop_converged": { equation: "max |g − x|/scale ≤ tolerance" },
+  "recycle.stop_limit": { equation: "k = k_max" },
+  "recycle.stop_pressure_falls": { equation: "P_k − P(g_k) = constant > 0" },
+  "recycle.stop_unit_failed": {},
+  "column.target_search": { equation: "f(R or D) − f_target = 0", rows: "trial" },
+  "column.bubble_point_start": { equation: "T_j linear from T_bubble − 5 K to T_dew + 5 K;   V_j = (R + 1) D" },
+  "column.bubble_point_iterations": { equation: "K_i,j → x_i,j (component balances) → T_j (Σ_i K_i,j x_i,j = 1) → V_j (energy balances)", rows: "iteration" },
+  "column.stop_converged": { equation: "max |ΔT_j| < tol_T   and   max |ΔV_j/V_j| < tol_V" },
+  "column.stop_limit": { equation: "k = k_max" },
+  "column.stop_negative_flow": { equation: "L_j ≤ 0   or   V_j ≤ 0" },
+  "column.newton_runs": { equation: "F(v, l, T) = 0;   J ΔX = −F;   X ← X + t ΔX,  t ≤ 1", rows: "run" },
+  "column.newton_iterations": { equation: "max |F|", rows: "iteration" },
+  "column.stop_newton": { equation: "max |F| < tolerance" },
+  "column.stop_no_start": {},
+  "optimiser.input": { rows: "input" },
+  "optimiser.trials": { equation: "min or max f(x),   x_low ≤ x ≤ x_high", rows: "trial" },
+  "optimiser.stop_every_combination": {},
+  "optimiser.stop_settled": { equation: "min_k |x_k − x_(k−1)|/(x_high − x_low) ≤ 10⁻⁵" },
+  "optimiser.stop_ended": {},
+  "optimiser.stop_no_result": {},
 };
 
 const BY_UNIT: Record<string, Kind> = {
@@ -143,7 +170,7 @@ const BY_NAME: Record<string, Kind> = {
   lmtd: "temperature_difference", mean_temperature_difference: "temperature_difference", minimum_approach: "temperature_difference",
   pressure_increase: "pressure_difference", friction: "pressure_difference", elevation: "pressure_difference", fittings: "pressure_difference",
   diameter: "diameter", roughness: "roughness", approach: "temperature_difference", difference_a: "temperature_difference",
-  difference_b: "temperature_difference", utility_lmtd: "temperature_difference", annual_co2: "emission",
+  difference_b: "temperature_difference", utility_lmtd: "temperature_difference", temperature_change: "temperature_difference", temperature_tolerance: "temperature_difference", annual_co2: "emission",
 };
 
 /** Display kind for a traced value, from its SI unit and name. */
@@ -169,4 +196,8 @@ export function fixedUnit(name: string, unit: string) {
 
 /** Values without a unit that count something, shown without decimals when whole. */
 export const COUNTS = new Set(["zones", "segments", "profile_points", "iterations", "stages", "feed_stage", "stage", "items", "parallel_items", "trays", "cepci", "base_cepci",
-  "reference_cepci", "estimate_cepci", "operating_years", "payback", "discounted_payback"]);
+  "reference_cepci", "estimate_cepci", "operating_years", "payback", "discounted_payback",
+  "tear_streams", "passes", "refused_passes", "iteration_limit", "runs", "trials", "failed_trials"]);
+
+/** What is left when a solver stops: small, and never shown as zero. */
+export const RESIDUALS = new Set(["temperature_change", "temperature_tolerance", "flow_change"]);

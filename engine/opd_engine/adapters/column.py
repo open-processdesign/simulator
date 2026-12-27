@@ -35,6 +35,7 @@ class ColumnError(Exception):
         super().__init__(code)
         self.code = code
         self.params = params
+        self.log: dict[str, Any] | None = None  # that of `ColumnResult`, up to the failure
 
 
 @dataclass
@@ -66,6 +67,8 @@ class ColumnResult:
     Qc: float  # condenser duty, W (negative: heat removed)
     Qr: float  # reboiler duty, W
     iterations: int
+    # Starting values, limits and the largest changes of temperature (K) and relative vapour flow of each iteration (T1408).
+    log: dict[str, Any] | None = None
 
 
 def _thomas(a: list[float], b: list[float], c: list[float], d: list[float]) -> list[float]:
@@ -126,6 +129,13 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
     D_v = D if partial_condenser else 0.0
     D_l = D - D_v
     V = [D_v] + [Lr + D] * (N - 1)
+    log = {"start": (T[0], T[-1], Lr + D), "rows": [], "tolerance": (tol_T, tol_V), "limit": max_iterations, "iterations": 0}
+
+    def failed(iterations: int, reason: str, code: str) -> ColumnError:
+        error = ColumnError("column_not_converged", iterations=iterations, reason=reason)
+        error.log = {**log, "iterations": iterations, "reason": code}
+        return error
+
     x = [list(z) for _ in range(N)]
     y = [list(z) for _ in range(N)]
 
@@ -142,7 +152,7 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
     for it in range(1, max_iterations + 1):
         L = totals(V)
         if min(L) <= 0 or min(V[1:]) <= 0:
-            raise ColumnError("column_not_converged", iterations=it, reason="negative flow")
+            raise failed(it, "negative flow", "negative_flow")
         # 1. K-values at the current profile.
         K = []
         for j in range(N):
@@ -210,11 +220,12 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
             V_new[j + 1] = (gamma - alpha * V_new[j]) / beta
         dV = max(abs(a - b) / max(abs(b), 1e-12) for a, b in zip(V_new[1:], V[1:]))
         V = V_new
+        log["rows"].append((dT, dV))
         if dT < tol_T and dV < tol_V:
             L = totals(V)
             distillate_energy = D_l * HL[0] + D_v * HV[0]
             Qc = -V[1] * HV[1] + L[0] * HL[0] + distillate_energy
             draw_energy = sum(ul * hl + uv * hv for ul, uv, hl, hv in zip(liquid_draw, vapor_draw, HL, HV))
             Qr = distillate_energy + B * HL[N - 1] + draw_energy - sum(feed_energy) - Qc
-            return ColumnResult(T, L, V, x, y, HL, HV, D, B, Qc, Qr, it)
-    raise ColumnError("column_not_converged", iterations=max_iterations, reason="iteration limit")
+            return ColumnResult(T, L, V, x, y, HL, HV, D, B, Qc, Qr, it, {**log, "iterations": it})
+    raise failed(max_iterations, "iteration limit", "limit")

@@ -215,6 +215,7 @@ _COLUMN_DRAW_PORTS = ("liquid_side_draw", "vapor_side_draw")
 _COLUMN_DRAW_STAGES = tuple(f"{port}_stage" for port in _COLUMN_DRAW_PORTS)
 _COLUMN_TARGET_BOUNDS = {"purity": ("target_reflux_min", "target_reflux_max"),
                          "recovery": ("target_distillate_min", "target_distillate_max")}
+_TRACE_X = 1e-10  # mole fraction; the least amount that a repeated flash works with
 _VESSEL_SIZING = ("vessel_k_factor", "vessel_retention_time", "vessel_height_ratio", "vessel_liquid_level")
 _COLUMN_SIZING = {"trays": ("column_vapor_velocity", "column_tray_spacing", "column_tray_efficiency"),
                   "packing": ("column_vapor_velocity", "column_hetp")}
@@ -674,6 +675,11 @@ class _Thermo:
                 return self._flash_PH_bisect(zs, spec["P"], spec["H"])
             if set(spec) == {"P", "S"} and len(zs) > 1:
                 return self._flash_energy(zs, spec["P"], "S", float(spec["S"]))
+            if set(spec) == {"T", "P"} and any(0 < z < _TRACE_X for z in zs):
+                # The substitution of `thermo` 0.6.1 can run in a circle when a component is only there as the rounding of a loop, 6e-17 say (T1452).
+                raised = [max(z, _TRACE_X) if z > 0 else 0.0 for z in zs]
+                total = sum(raised)
+                return as_gas(self.flasher.flash(**{**kwargs, "zs": [z / total for z in raised]}))
             raise
 
     def _flash_energy(self, zs: list[float], P: float, name: str, value: float) -> Any:

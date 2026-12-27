@@ -34,7 +34,7 @@ export interface Part {
 
 /** Parts of the design report in their order; the last one, the messages, always stays. */
 export const PARTS = ["components", "flowsheet", "pid", "streams", "units", "balance", "evidence", "equipment", "lines", "instruments",
-  "materials", "calculations", "issues"] as const;
+  "materials", "advice", "calculations", "issues"] as const;
 export type PartKey = (typeof PARTS)[number];
 
 /** Which parts this flowsheet and its results can fill. */
@@ -44,6 +44,7 @@ export function availableParts(doc: Flowsheet, results: RunResults): PartKey[] {
     balance: !!results.balance,
     equipment: doc.units.some((u) => u.type !== "feed" && u.type !== "product"),
     materials: !!doc.safety?.materials?.length,
+    advice: !doc.assignment,
     calculations: Object.keys(results.traces ?? {}).length > 0,
   };
   return PARTS.filter((key) => has[key] ?? true);

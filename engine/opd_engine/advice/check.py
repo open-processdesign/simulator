@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import math
 from collections.abc import Callable, Iterable, Mapping
 from typing import Any
@@ -56,6 +57,35 @@ def _insert_exchanger(doc: dict[str, Any], step: Mapping[str, Any], duty: float)
         stream["to"] = {"unit": uid, "port": f"{side}_in"}
     if all(places):
         doc["layout"][uid] = {"x": sum(p["x"] for p in places) / 2, "y": sum(p["y"] for p in places) / 2 - 80}
+
+
+def _insert_unit(doc: dict[str, Any], step: Mapping[str, Any]) -> None:
+    """A unit with one inlet and one outlet in the middle of a stream."""
+    stream = _stream(doc, step["stream"])
+    uid = _name((u["id"] for u in doc["units"]), "ADD-1")
+    doc["units"].append({"id": uid, "type": step["type"], "specs": copy.deepcopy(step["specs"])})
+    end = stream["to"]
+    doc["streams"].append({"id": _name((s["id"] for s in doc["streams"]), f"{stream['id']}-ADD"), "from": {"unit": uid, "port": "out"}, "to": end})
+    stream["to"] = {"unit": uid, "port": "in"}
+    places = [(doc.get("layout") or {}).get(u) for u in (stream["from"]["unit"], end["unit"])]
+    if all(places):
+        doc["layout"][uid] = {k: sum(p[k] for p in places) / 2 for k in ("x", "y")}
+
+
+def _remove_unit(doc: dict[str, Any], uid: str) -> None:
+    """The stream into the unit goes where the stream out of it went."""
+    into, out = [s for s in doc["streams"] if s["to"]["unit"] == uid], [s for s in doc["streams"] if s["from"]["unit"] == uid]
+    if len(into) != 1 or len(out) != 1:
+        raise ChangeError(f"{uid} has no single stream in and out")
+    into[0]["to"] = out[0]["to"]
+    doc["streams"].remove(out[0])
+    doc["units"] = [u for u in doc["units"] if u["id"] != uid]
+    (doc.get("layout") or {}).pop(uid, None)
+    # Study, P&ID or safety data can speak of what is gone; that is for the user to clear up.
+    rest = json.dumps({k: v for k, v in doc.items() if k not in ("units", "streams", "layout", "components", "thermo", "name", "description")})
+    used = [name for name in (uid, out[0]["id"]) if json.dumps(name) in rest]
+    if used:
+        raise ChangeError(f"{', '.join(used)} is also used outside the drawing, for instance in a study or on the P&ID")
 
 
 def _exchanger_alone(doc: Mapping[str, Any], step: Mapping[str, Any]) -> dict[str, Any]:
@@ -128,6 +158,17 @@ def changed(doc: Mapping[str, Any], change: Iterable[Mapping[str, Any]]) -> dict
     for step in change:
         if step["op"] == "exchange":
             _insert_exchanger(new, step, fitting_duty(doc, step))
+        elif step["op"] == "type" and step["unit"] in units:
+            units[step["unit"]] |= {"type": step["type"], "specs": copy.deepcopy(step["specs"])}
+        elif step["op"] == "insert":
+            _insert_unit(new, step)
+        elif step["op"] == "pair":
+            keep = [p for p in new["thermo"].get("binary_parameters", []) if not ({p["i"], p["j"]} == {step["i"], step["j"]} and p["name"] == step["name"])]
+            new["thermo"]["binary_parameters"] = [*keep, {**{k: step[k] for k in ("i", "j", "name", "value")}, "source": "user"}]
+        elif step["op"] == "remove" and step["unit"] in units:
+            _remove_unit(new, step["unit"])
+        elif step["op"] == "unset" and step["unit"] in units:
+            units[step["unit"]]["specs"].pop(step["name"], None)
         elif step["op"] == "top" and step["unit"] in units:
             units[step["unit"]]["specs"]["pressure"] = {"value": float(f"{top_pressure(doc, step):.4g}"), "unit": "Pa"}
         elif step["op"] in ("spec", "option"):
@@ -137,7 +178,7 @@ def changed(doc: Mapping[str, Any], change: Iterable[Mapping[str, Any]]) -> dict
             units[step["unit"]].setdefault(step["op"] + "s", {})[step["name"]] = dict(value) if step["op"] == "spec" else value
         else:
             raise ChangeError(f"unknown change {step['op']}")
-    if any(step["op"] == "exchange" for step in change):
+    if any(step["op"] in ("exchange", "insert", "remove") for step in change):
         _start_loops(new, doc)
     return new
 

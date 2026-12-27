@@ -20,13 +20,14 @@ import { Summary } from "./Summary";
 import { TraceSection } from "./TraceView";
 import { UnitResultCards } from "./UnitResults";
 
+const AdviceSection = lazy(() => import("@/advice/AdviceSection").then((m) => ({ default: m.AdviceSection })));
 const EvidenceSection = lazy(() => import("@/evidence/EvidenceSection").then((m) => ({ default: m.EvidenceSection })));
 
 /** Sections in the order of the list; a section without content is left out. */
 const GROUPS = [
   { key: "results", sections: ["summary", "streams", "units", "profiles"] },
   { key: "check", sections: ["balance", "evidence", "steps"] },
-  { key: "evaluation", sections: ["studies", "heat", "economics"] },
+  { key: "evaluation", sections: ["advice", "studies", "heat", "economics"] },
   { key: "documents", sections: ["report", "equipment", "lines", "instruments"] },
   { key: "course", sections: ["assignment"] },
 ] as const;
@@ -79,6 +80,7 @@ export function ResultsPage() {
   if (doc.pid && doc.pid.instruments.length + doc.pid.valves.length > 0) views.instruments = <InstrumentList doc={doc} results={current} />;
   if (!doc.assignment) {
     views.economics = <EconomicsSection unitResults={current?.units} />;
+    if (current && some(current.streams)) views.advice = <Suspense fallback={null}><AdviceSection doc={doc} results={current} /></Suspense>;
     if (current) views.assignment = <AssignmentBuilder doc={doc} results={current} />;
   }
   const active = (wanted in views ? wanted : "summary") as Section;

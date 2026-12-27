@@ -1,4 +1,46 @@
 {
+  "evidence": {
+    "origins": {
+      "title": ["Parameters that this solution uses", "Bu çözümün kullandığı parametreler"],
+      "help": ["Only what the property method needs is listed. The range is that of the data behind a parameter; outside it the engine extrapolates.", "Yalnızca özellik yönteminin kullandıkları listelenir. Aralık, parametrenin dayandığı verinin aralığıdır; dışında motor ekstrapolasyon yapar."],
+      "parameter": ["Parameter", "Parametre"],
+      "source": ["Origin", "Kaynak"],
+      "range": ["Range", "Aralık"],
+      "used": ["Used at", "Kullanıldığı yer"],
+      "beyond": ["Outside by", "Aşım"],
+      "value": ["Value used", "Kullanılan değer"],
+      "all": ["Show all {{count}}", "{{count}} parametrenin hepsini göster"],
+      "less": ["Show only what needs a look", "Yalnızca bakılması gerekenleri göster"],
+      "nothing": ["Nothing here is estimated, missing or used outside its range.", "Burada tahmin, eksik ya da aralık dışı kullanılan bir şey yok."],
+      "unknown_range": ["not stated", "belirtilmemiş"],
+      "below": ["{{value}} below", "{{value}} altında"],
+      "above": ["{{value}} above", "{{value}} üstünde"],
+      "above_critical": ["above the critical temperature", "kritik sıcaklığın üstünde"],
+      "stream_table": ["only in the stream table", "yalnızca akım tablosunda"],
+      "own_method": ["for {{units}}", "{{units}} için"],
+      "kinds": {
+        "data": ["Data", "Veri"],
+        "user": ["Entered", "Girilen"],
+        "estimate": ["Estimate", "Tahmin"],
+        "missing": ["Missing", "Eksik"],
+        "default": ["Default", "Varsayılan"]
+      },
+      "names": {
+        "kij": ["k_ij", "k_ij"],
+        "nrtl": ["NRTL parameters", "NRTL parametreleri"],
+        "wilson": ["Wilson parameters", "Wilson parametreleri"],
+        "uniquac": ["UNIQUAC parameters", "UNIQUAC parametreleri"],
+        "margules": ["Margules constants", "Margules sabitleri"],
+        "vanlaar": ["van Laar constants", "van Laar sabitleri"],
+        "henry": ["Henry's law constant", "Henry sabiti"],
+        "k_value": ["K-value", "K değeri"],
+        "GERG2008": ["Equation of GERG-2008", "GERG-2008 denklemi"],
+        "PITZER": ["Pitzer's equations", "Pitzer denklemleri"],
+        "IAPWS97": ["Steam tables IAPWS-IF97", "IAPWS-IF97 buhar tabloları"]
+      },
+      "outside": ["{{name}}: used at {{used}}, but its data cover {{range}}.", "{{name}}: {{used}} sıcaklıkta kullanılıyor, verisi {{range}} aralığını kapsıyor."]
+    }
+  },
   "trace": {
     "how": ["How these numbers were calculated", "Bu sayılar nasıl hesaplandı"],
     "which": ["Number", "Sayı"],

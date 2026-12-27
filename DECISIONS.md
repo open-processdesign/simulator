@@ -1627,6 +1627,16 @@ Not registered, with reasons: an automatic mode that changes the property method
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
 
+## D902 — A range counts only where the solution reads the parameter (Claude, Duet; T1402)
+
+*Data quality* compared the data range of every property with the temperatures of the streams, also of properties that the method never reads. Peng–Robinson takes no vapour pressure, so its range says nothing there; and the pairs, which decide a separation most, had no range at all. The list of T1402 is made by the engine from the places where it reads a correlation:
+
+- the ideal-gas heat capacity everywhere; vapour pressure, heat of vaporization and liquid heat capacity in the balances of activity models only;
+- viscosity and heat capacity of the stream table for streams of one phase; the density of a liquid as long as no component is above its critical temperature (D830). These lines are marked "only in the stream table", because they do not touch the balances;
+- a pair where its phases are in equilibrium and both components are present with more than 0.001, which is the rule of the solver's own warning (T1345). That warning starts 50 K outside the measurements; the list says it from half a kelvin on, with the distance.
+
+Each line has source, range, use, distance and the value that was used. A range that the source does not state (ChemSep) is "not stated" and not counted as inside. Estimates have no range. Conductivity and surface tension enter no solution, only the sizing of equipment, and are not listed.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

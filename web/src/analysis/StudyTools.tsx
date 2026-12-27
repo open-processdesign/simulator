@@ -1,3 +1,4 @@
+import { EquipmentAlternatives } from "./EquipmentAlternatives";
 import { StudyCheck } from "./StudyCheck";
 import { InputEffect } from "./InputEffect";
 import { domain, independentInputs, validRange } from "./studyLimits";
@@ -328,6 +329,10 @@ type Limit = { observe?: StudyVariable; lower?: number; upper?: number };
 
 /** Best values of up to five inputs (T155B). */
 export function Optimiser() {
+  return <><EquipmentAlternatives /><OptimiserForm /></>;
+}
+
+function OptimiserForm() {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
   const names = useNames();

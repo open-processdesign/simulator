@@ -120,6 +120,7 @@ export type Calculation =
   | "agitator"
   | "exchanger_network"
   | "study_step"
+  | "equipment_alternative"
   | "pareto"
   | "distillation_sequences"
   | "screen_sequences"
@@ -604,6 +605,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       method_accuracy: runtime.method_accuracy_json as (doc: string, request: string) => string,
       method_evidence: runtime.method_evidence_json as (doc: string, request: string) => string,
       study_step: runtime.study_step_json as (doc: string, request: string) => string,
+      equipment_alternative: runtime.equipment_alternative_json as (doc: string, request: string) => string,
       pareto: runtime.pareto_json as (doc: string, request: string) => string,
       simultaneous: runtime.simultaneous_json as (doc: string, request: string) => string,
       hydraulics: runtime.hydraulics_json as (doc: string, request: string) => string,

@@ -2791,6 +2791,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: the sums against the cost, utility and hydraulics tools; hours, charge and index change only their part; a flowsheet with units without a size has no annual cost.
 - next / blockers: T1421.
 
+## 2026-12-27 · T1421 · Claude (Duet)
+
+- done: stages, purity, phases, sizes, duties and costs under every solved method, each against a stated threshold: what changes with the method and what does not (`methods/decisions.py`, `MethodDecisions.tsx`, D940).
+- checked: Raoult's law against NRTL and Wilson on methanol and water; PR, SRK and Raoult's law on benzene and toluene; one answer twice changes nothing.
+- next / blockers: T1422 needs T1401.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

@@ -1,4 +1,35 @@
 {
+  "method_decisions": {
+    "title": ["What depends on the method", "Yönteme bağlı olanlar"],
+    "changing": ["Results that change with the method: {{count}} of {{total}}", "Yöntemle değişen sonuç: {{total}} içinden {{count}}"],
+    "changing_title": ["Results that change", "Değişen sonuçlar"],
+    "nothing": ["None of the {{total}} results changes by more than its threshold.", "{{total}} sonuçtan hiçbiri eşiğinden fazla değişmiyor."],
+    "steady": ["Results that do not change ({{count}})", "Değişmeyen sonuçlar ({{count}})"],
+    "unsolved": ["Whether the flowsheet can be solved depends on the method too. No solution with: {{names}}.", "Akış şemasının çözülüp çözülmemesi de yönteme bağlı. Çözüm vermeyen: {{names}}."],
+    "result": ["Result", "Sonuç"],
+    "spread": ["Largest difference", "En büyük fark"],
+    "threshold": ["Threshold", "Eşik"],
+    "limits": {
+      "phase": ["any change", "her değişiklik"],
+      "share": ["{{value}} %", "% {{value}}"],
+      "stages": ["1 and {{value}} %", "1 ve % {{value}}"]
+    },
+    "phases": {
+      "liquid": ["liquid", "sıvı"],
+      "vapour": ["vapour", "buhar"],
+      "both": ["liquid and vapour", "sıvı ve buhar"],
+      "none": ["no flow", "akış yok"]
+    },
+    "names": {
+      "annual": ["Annual cost [USD/year]", "Yıllık maliyet [USD/yıl]"],
+      "capital": ["Equipment with contingency and fee [USD]", "Beklenmeyen gider ve ücretle ekipman [USD]"],
+      "utilities": ["Utilities [USD/year]", "Yardımcı akışkanlar [USD/yıl]"],
+      "phase": ["phase", "faz"],
+      "stages": ["stages", "kademe sayısı"],
+      "column_actual_trays": ["trays", "raf sayısı"]
+    },
+    "help": ["The thresholds are conventions for what is worth a second look. A result that does not change is not proved right: all methods can be wrong together. Before a decision that rests on a changing result, look for measurements or fit parameters to them.", "Eşikler, neyin ikinci kez bakmaya değdiğini belirleyen kabullerdir. Değişmeyen bir sonuç doğrulanmış sayılmaz: bütün yöntemler birlikte yanılabilir. Değişen bir sonuca dayanan karardan önce ölçüm arayın ya da parametreleri ölçümlere uydurun."]
+  },
   "method_costs": {
     "title": ["What the difference costs", "Farkın maliyeti"],
     "operating_hours": ["Operating hours per year", "Yıllık çalışma saati"],

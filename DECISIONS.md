@@ -1699,6 +1699,12 @@ The rules of D935 were run against 44 published azeotropes and miscibility gaps.
 - One basis for all methods of a comparison: hours, capital charge, cost index and the default prices. It comes back with every answer.
 - A unit without a size or a duty without a utility gives no annual cost for that method. The units are named; the sums of what has a price are shown.
 
+## D940 — When a result depends on the method (Claude, Duet; T1421)
+
+A result changes with the method if the solutions lie further apart than its threshold: 0.005 in a product's mole fraction; one whole stage and more than 10 % of the stages; 10 % of a size or of the equipment cost; 5 % of a duty, of the utilities or of the annual cost; any change of the phase of a stream. An item of equipment or a duty that only some methods need changes too. The thresholds are conventions for what deserves a second look, chosen below the accuracy of the cost estimate; they stand beside every row.
+
+That the methods agree is never shown as accuracy. The list of steady results is folded, and the text says that all methods can be wrong together. A method without a solution is named: whether the flowsheet can be solved depends on the method too.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

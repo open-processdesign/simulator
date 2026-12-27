@@ -11,6 +11,8 @@ Search by name, formula or CAS number and add the components of your process. 15
 ## 2. Thermodynamics
 **Compare the methods for this mixture** asks every method for its parameters, azeotropes and second liquids and leaves out those that cannot describe the mixture, each with its reason and source. What is known of a pair comes from parameters that were fitted to measurements, and only where they agree. The rest stays without a ranking: that a method remains does not mean that it is right. It takes one to a few minutes; *Stop* keeps what is known by then. Nothing changes until you press *Use*, and undo takes it back.
 
+**Analysis → Model comparison → Whole flowsheet** solves copies of the flowsheet with every method that was not left out, or with those that you tick; the flowsheet itself stays as it is. It then shows the unit at which the methods part when it gets the same inlets, the sizes, utilities and annual cost with each method on one basis, and which results change with the method by more than a stated threshold. That the methods agree does not prove that they are right.
+
 Choose a property method:
 - **Ideal (Raoult)** — low pressure, similar molecules.
 - **Peng–Robinson / SRK** — hydrocarbons and gases, also at high pressure.

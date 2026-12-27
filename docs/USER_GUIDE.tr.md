@@ -11,6 +11,8 @@ Ad, formül veya CAS numarasıyla arayın ve prosesinizin bileşenlerini ekleyin
 ## 2. Termodinamik
 **Yöntemleri bu karışım için karşılaştır** her yönteme parametrelerini, azeotroplarını ve ikinci sıvılarını sorar; karışımı anlatamayanları nedeni ve kaynağıyla eler. Bir çift hakkında bilinen, ölçümlere uydurulmuş parametrelerden ve yalnız bunların anlaştığı yerde gelir. Kalanlar sıralanmaz: bir yöntemin kalması doğru olduğu anlamına gelmez. Bir ile birkaç dakika sürer; *Durdur* o ana kadar bilineni saklar. *Kullan* düğmesine basana kadar hiçbir şey değişmez ve geri al ile eski yönteme dönülür.
 
+**Analiz → Model karşılaştırma → Akış şemasının tamamı** akış şemasının kopyalarını elenmeyen her yöntemle ya da işaretlediklerinizle çözer; şemanın kendisi değişmez. Ardından aynı girişleri alan hangi ünitede yöntemlerin ayrıldığını, her yöntemle boyutları, yardımcı akışkanları ve yıllık maliyeti tek bir temelde, ve hangi sonuçların belirtilen eşikten fazla değiştiğini gösterir. Yöntemlerin anlaşması doğru olduklarını kanıtlamaz.
+
 Bir özellik yöntemi seçin:
 - **İdeal (Raoult)**: düşük basınç, benzer moleküller.
 - **Peng–Robinson / SRK**: hidrokarbonlar ve gazlar, yüksek basınçta da.

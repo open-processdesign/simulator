@@ -111,3 +111,13 @@ export interface MethodCost {
   loads: { id: string; unit: string; result: string; duty: { value: number }; utility: string | null; annual_cost?: { value: number } }[];
   totals: Partial<Record<"capital" | "utilities" | "annual", { value: number; unit: string }>>;
 }
+
+/** One result under every method, and whether it changes with them (`methods/decisions.py`). */
+export interface DecisionRow {
+  quantity: "annual" | "capital" | "utilities" | "purity" | "phase" | "stages" | "size" | "duty"; name: string; stream?: string; unit?: string; component?: string; measure?: string;
+  values: Partial<Record<ThermoPackage, number | string | null>>; spread: number | null; changes: boolean;
+}
+export interface MethodDecisions {
+  ok: boolean; issues: EngineIssue[]; methods: ThermoPackage[]; unsolved: ThermoPackage[]; rows: DecisionRow[]; changes: number;
+  thresholds: Record<Exclude<DecisionRow["quantity"], "phase">, number>;
+}

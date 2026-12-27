@@ -10,11 +10,10 @@ import { useUnits } from "@/units/UnitSetProvider";
 import { Card } from "./shared";
 
 /** Sizes, utilities and annual cost of each solution, all on one basis (T1420). */
-export function MethodCosts({ doc, solutions }: { doc: Flowsheet; solutions: MethodSolution[] }) {
+export function MethodCosts({ doc, solutions, basis, setBasis }: { doc: Flowsheet; solutions: MethodSolution[]; basis: CostRequest; setBasis: (basis: CostRequest) => void }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   const { client } = useEngine();
-  const [basis, setBasis] = useState<CostRequest>(() => ({ operating_hours: 8000, capital_charge: 0.2, cepci: doc.economics?.estimate_cepci ?? 397 }));
   const [answers, setAnswers] = useState<Record<string, MethodCost | string>>({});
   const keyOf = (s: MethodSolution) => `${JSON.stringify(basis)}|${s.input}`;
   const wanted = solutions.map(keyOf).join("\n");

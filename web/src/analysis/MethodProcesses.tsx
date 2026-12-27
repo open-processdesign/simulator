@@ -11,10 +11,11 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import { METHODS } from "@/thermo/methods";
 import { mixtureOf, searchMethods, stopSearch, useMethodSearch } from "@/thermo/methodSearch";
-import { processOf, solveMethods, stopSolving, useMethodSolutions, type MethodSolution } from "@/thermo/methodSolve";
+import { processOf, solveMethods, stopSolving, useMethodSolutions, type CostRequest, type MethodSolution } from "@/thermo/methodSolve";
 import { FlowsheetTables, MODELS, usualModels } from "./ModelComparison";
 import { Grid } from "./CostTools";
 import { MethodCosts } from "./MethodCosts";
+import { MethodDecisions } from "./MethodDecisions";
 import { MethodParting } from "./MethodParting";
 import { Card } from "./shared";
 
@@ -33,6 +34,7 @@ export function MethodProcesses({ children }: { /** The choice of what is compar
   const leftOut = new Set(judged?.filter((m) => m.verdict === "left_out").map((m) => m.method));
   const offered = judged ? METHODS.map((m) => m.id) : MODELS.includes(own) ? MODELS : [...MODELS, own];
   const [chosen, setChosen] = useState<ThermoPackage[] | null>(null);
+  const [basis, setBasis] = useState<CostRequest>(() => ({ operating_hours: 8000, capital_charge: 0.2, cepci: doc.economics?.estimate_cepci ?? 397 }));
   const models = (chosen ?? (judged ? offered.filter((m) => m === own || !leftOut.has(m)) : usualModels(own))).filter((m) => offered.includes(m));
   const name = (m: ThermoPackage) => t(`thermo.packages.${m}.name`);
   const text = (key: string, o: Record<string, unknown> = {}) => t(`method_processes.${key}`, o);
@@ -95,7 +97,8 @@ export function MethodProcesses({ children }: { /** The choice of what is compar
         )}
         {solved.length > 0 && <FlowsheetTables doc={doc} answers={solved.map((s) => [name(s.method), s.results!])} />}
         {session.state === "done" && !old && solved.length > 1 && doc.thermo.package === solved[0].method && <MethodParting doc={doc} solutions={solved} />}
-        {session.state === "done" && !old && solved.length > 0 && <MethodCosts doc={doc} solutions={solved} />}
+        {session.state === "done" && !old && solved.length > 0 && <MethodCosts doc={doc} solutions={solved} basis={basis} setBasis={setBasis} />}
+        {session.state === "done" && !old && solved.length > 1 && <MethodDecisions doc={doc} solutions={session.solutions} basis={basis} />}
         {session.solutions.length > 0 && <p className="text-xs text-subtle">{t("analysis.compare.help")}</p>}
       </section>
     </div>

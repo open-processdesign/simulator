@@ -46,8 +46,13 @@ it("compares streams and duties of the whole flowsheet", async () => {
       loads: [{ id: `${uid}/duty`, unit: uid, result: "duty", duty: { value: 1000 * k }, utility: "cooling_water" }],
       totals: { capital: usd(50000 * k), utilities: usd(2000 * k, "USD/year"), ...(k === 1 ? { annual: usd(12000, "USD/year") } : {}) } };
   });
+  const decisions = vi.fn(async (request: { answers: { method: string; results: unknown }[] }) => ({ ok: true, issues: [], methods: [own, "IDEAL"], unsolved: request.answers.filter((a) => !a.results).map((a) => a.method), changes: 1,
+    thresholds: { purity: 0.005, stages: 0.1, size: 0.1, duty: 0.05, capital: 0.1, utilities: 0.05, annual: 0.05 },
+    rows: [{ quantity: "duty", name: "duty", unit: uid, measure: "W", values: { [own]: 1000, IDEAL: 1100 }, spread: 0.0909, changes: true },
+      { quantity: "phase", name: "phase", stream: sid, values: { [own]: "liquid", IDEAL: "liquid" }, spread: null, changes: false }] }));
   const variants = vi.fn();
   const calculate = vi.fn(async (name: string, solved: unknown, { methods, ...request }: { methods: string[] }) => {
+    if (name === "method_decisions") return decisions(request as never);
     if (name === "method_cost") return costs(solved as Flowsheet, request as never);
     if (name === "method_difference") return difference(solved as Flowsheet, request as never);
     expect(name).toBe("method_variants");
@@ -82,6 +87,13 @@ it("compares streams and duties of the whole flowsheet", async () => {
   expect(within(cost).getByText(/^No size or no utility for/)).toHaveTextContent(uid);
   expect(new Set(costs.mock.calls.map(([, basis]) => JSON.stringify(basis))).size).toBe(1);
   expect(costs).toHaveBeenCalledTimes(2); // not the method that failed
+
+  // What depends on the method (T1421).
+  const depends = await screen.findByRole("region", { name: "What depends on the method" });
+  expect(await within(depends).findByText("Results that change with the method: 1 of 2")).toBeInTheDocument();
+  expect(within(within(depends).getByRole("table", { name: "Results that change" })).getByRole("row", { name: new RegExp(uid) })).toHaveTextContent(/9\.1 %5 %/);
+  expect(within(depends).getByText(/^Whether the flowsheet can be solved/)).toHaveTextContent("Soave–Redlich–Kwong");
+  expect(within(depends).getByText(/not proved right/)).toBeInTheDocument();
 
   // A second press solves nothing again, and another method is solved alone.
   await waitFor(() => expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled());

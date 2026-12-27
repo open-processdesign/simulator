@@ -7,7 +7,8 @@
      "calculation": name or None, "phases": ["vapour-liquid", "liquid-liquid"], "components": {key: name} or None,
      "labels": names without a registry number, "methods": [...] or None, "enthalpy": method or None, "parameters": [...],
      "temperature": [low, high] in K or None, "pressure": [low, high] in Pa or None,
-     "composition": {key: [low, high]} or None, "compared": [paths], "points": number of compared values}
+     "composition": {key: [low, high]} or None, "compared": [paths], "points": number of compared values,
+     "flowsheet": fingerprint of the flowsheet that the case solves, or None}
 
 Only what a file states goes in: feeds, specifications, conditions of a calculation, and the reference values. Nothing is solved,
 and `None` means that the case does not say it. The phase equilibrium of a drum is at the conditions of the drum and its outlets;
@@ -18,6 +19,7 @@ reactions before it. A component is known by its CAS number, or by its propertie
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Iterable, Mapping
 from typing import Any
@@ -39,16 +41,42 @@ def component_key(component: Mapping[str, Any]) -> str:
     return "own:" + json.dumps({k: component.get(k) for k in ("petroleum", "user")}, sort_keys=True)
 
 
+def _ordered(name: str, i: str, j: str) -> tuple[str, str]:
+    """A k_ij belongs to the pair; the parameters of activity models have a direction."""
+    return (min(i, j), max(i, j)) if name == "kij" else (i, j)
+
+
 def parameters(thermo: Mapping[str, Any], keys: Mapping[str, str], present: Iterable[str]) -> list[list[Any]]:
     """Parameters that the document itself brings, for the components that are present: pairs, K-values and Henry's law."""
     present = set(present)
     out: list[list[Any]] = [
-        ["pair", keys[p["i"]], keys[p["j"]], p["name"], float(p["value"])] for p in thermo.get("binary_parameters") or []
-        if {keys.get(p["i"]), keys.get(p["j"])} <= present]
+        ["pair", *_ordered(p["name"], keys[p["i"]], keys[p["j"]]), p["name"], float(p["value"])]
+        for p in thermo.get("binary_parameters") or []
+        if {keys.get(p["i"]), keys.get(p["j"])} <= present and p.get("source") not in ("database", "default")]
     out += [["k", keys[k["component"]], json.dumps({a: b for a, b in k.items() if a not in ("component", "reference")}, sort_keys=True)]
             for k in thermo.get("k_values") or [] if keys.get(k["component"]) in present]
     out += [["henry", keys[c]] for c in thermo.get("henry_components") or [] if keys.get(c) in present]
     return sorted(out, key=json.dumps)
+
+
+def _plain(value: Any) -> Any:
+    """The same numbers written alike, without what is empty."""
+    if isinstance(value, Mapping):
+        return {k: _plain(v) for k, v in value.items() if v not in (None, {}, [])}
+    if isinstance(value, list):
+        return [_plain(v) for v in value]
+    return float(value) if isinstance(value, int) and not isinstance(value, bool) else value
+
+
+def fingerprint(doc: Mapping[str, Any], package: str | None = None) -> str:
+    """What decides the solution of a flowsheet: components, method, units, specifications and feeds; not names, places or results."""
+    thermo = {**doc["thermo"], "package": package or doc["thermo"]["package"]}
+    thermo["binary_parameters"] = [{k: p[k] for k in ("i", "j", "name", "value")} for p in thermo.get("binary_parameters") or []]
+    said = {"components": [[c["id"], component_key(c), c.get("correlations")] for c in doc["components"]], "thermo": thermo,
+            "units": sorted(([u.get(k) for k in ("id", "type", "specs", "options", "thermo")] for u in doc["units"]), key=lambda u: u[0]),
+            "streams": sorted(([s.get(k) for k in ("id", "from", "to", "state")] for s in doc["streams"]), key=lambda s: s[0]),
+            "study": {k: v for k, v in (doc.get("study") or {}).items() if k in ("sets", "adjust")}}
+    return hashlib.sha256(json.dumps(_plain(said), sort_keys=True).encode()).hexdigest()
 
 
 def reaching(doc: Mapping[str, Any], keys: Mapping[str, str]) -> dict[str, set[str]]:
@@ -120,7 +148,7 @@ def _entry(case: Mapping[str, Any], subject: str, **values: Any) -> dict[str, An
             "source": {k: case["source"][k] for k in ("text", "url", "data") if k in case["source"]}, "subject": subject,
             "unit": None, "type": None, "calculation": None, "phases": [], "components": None, "labels": [], "methods": None,
             "enthalpy": None, "parameters": [], "temperature": None, "pressure": None, "composition": None, "compared": [],
-            "points": 0, **values}
+            "points": 0, "flowsheet": None, **values}
 
 
 def _bubble(case: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -165,7 +193,7 @@ def _flowsheet(case: Mapping[str, Any], doc: Mapping[str, Any]) -> list[dict[str
             checks.setdefault(("unit", streams[name]["from"]["unit"]), []).append(check)
         else:
             checks.setdefault(("unit", name), []).append(check)
-    out = []
+    out, mark = [], fingerprint(doc, case.get("package"))
     for (subject, name), rows in checks.items():
         if subject == "stream":
             unit, around, thermo = None, [streams[name]], doc["thermo"]
@@ -178,7 +206,7 @@ def _flowsheet(case: Mapping[str, Any], doc: Mapping[str, Any]) -> list[dict[str
         entry = _entry(case, subject, unit=name if unit else None, type=unit["type"] if unit else None,
                        components={k: names[k] for k in sorted(present)},
                        methods=[case.get("package") or thermo["package"]], enthalpy=thermo.get("enthalpy"),
-                       parameters=parameters(thermo, keys, present), compared=[c["path"] for c in rows], points=len(rows),
+                       parameters=parameters(thermo, keys, present), compared=[c["path"] for c in rows], points=len(rows), flowsheet=mark,
                        **_around(case["checks"], unit, around, around, keys).result(present))
         out.append(entry)
         if unit and unit["type"] in PHASES:

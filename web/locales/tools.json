@@ -4511,5 +4511,15 @@
     "no_feasible_trial": ["No feasible trial found. Other points may still work.", "Uygun deneme bulunamadı. Başka noktalar uygun olabilir."],
     "infeasible": ["No point in the fully solved grid satisfies all constraints.", "Tamamı çözülen kümede tüm kısıtları sağlayan nokta yok."],
     "not_reproduced": ["The fresh solve gave a different result. The candidate was rejected.", "Yeni çözüm farklı sonuç verdi. Aday reddedildi."]
+  },
+  "studyGoals": {
+    "economics": ["Economics", "Ekonomi"],
+    "footprint": ["Product capacity", "Ürün kapasitesi"],
+    "recovery": ["Component recovery", "Bileşen geri kazanımı"],
+    "waste_mass": ["Annual waste mass if this outlet is discarded", "Bu çıkış atılırsa yıllık atık kütlesi"],
+    "product_mass": ["Annual capacity · mass of all product outlets", "Yıllık kapasite · tüm ürün çıkışlarının kütlesi"],
+    "power": ["Total utility demand (W)", "Toplam yardımcı işletme ihtiyacı (W)"],
+    "npv": ["NPV · module cost and utilities only (USD)", "Net bugünkü değer · yalnız modül ve yardımcı işletme maliyeti (USD)"],
+    "basis": ["Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.", "Ekonomi bölümündeki yıllık geliri, tam yıl olarak işletme süresini ve iskonto oranını kullanır. Gelir sabittir. Yalnız toplam modül yatırımı ve yıllık yardımcı işletme gideri düşülür. Diğer yatırım ve işletme giderleri kapsam dışıdır."]
   }
 }

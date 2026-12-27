@@ -24,9 +24,10 @@ class StudyError(ValueError):
 
 
 #: Totals that a study can observe: module -> its results.
-_PLANT = {"utilities": ("annual_cost", "annual_co2"),
+_PLANT = {"utilities": ("annual_cost", "annual_co2", "power"),
+          "footprint": ("product_mass",),
           "equipment": ("purchase_cost", "bare_module_cost", "total_module_cost", "grassroots_cost"),
-          "economics": ("annualised_cost",)}
+          "economics": ("annualised_cost", "npv")}
 
 
 class StudyRunner:
@@ -134,10 +135,20 @@ class StudyRunner:
         if not any(entry["id"] == variable.id for entry in self.base[group]):
             raise StudyError(f"unknown result {variable.id}.{variable.field}")
 
+        if variable.kind == "stream" and variable.field == "waste_mass":
+            self._outlet(variable.id)
+
         if variable.kind == "stream" and variable.field.startswith(("mole_fraction.", "recovery.")):
             component = variable.field.split(".", 1)[1]
             if not any(c["id"] == component for c in self.base["components"]):
                 raise StudyError(f"unknown component {component}")
+
+    def _outlet(self, stream_id):
+        products = {u["id"] for u in self.base["units"] if u["type"] == "product"}
+        for stream in self.base["streams"]:
+            if stream["id"] == stream_id and stream["to"]["unit"] in products:
+                return stream["to"]["unit"]
+        raise StudyError("waste mass requires a product outlet")
 
     def _component(self, result, variable):
         # Use this trial's solved feeds, including changes made by Adjust or Set.
@@ -187,6 +198,15 @@ class StudyRunner:
         if variable.kind == "plant":
             return self._plant(result, variable)
         group = "units" if variable.kind == "unit" else "streams"
+        if variable.kind == "stream" and variable.field == "waste_mass":
+            from ..waste import waste
+
+            uid = self._outlet(variable.id)
+            report = waste(result.document, {"outlets": {uid: {"type": "mixed"}}})
+            mass = report["outlets"][0]["totals"]["annual_mass"] if report["ok"] and report["outlets"] else None
+            if mass is None:
+                raise StudyError(f"waste mass unavailable for {uid}")
+            return mass
         if variable.kind == "stream" and variable.field.startswith(("mole_fraction.", "recovery.")):
             return self._component(result, variable)
         field = result.document["results"][group].get(variable.id, {}).get(variable.field)
@@ -207,11 +227,35 @@ class StudyRunner:
     def _plant(cls, result: SimulationResult, variable: StudyVariable) -> dict:
         from .. import costing, utilities
 
+        if variable.id == "footprint":
+            from ..footprint import footprint
+
+            report = footprint(result.document, {})
+            # Product mass is independent of missing feed emission factors.
+            outlets = {u["id"] for u in result.document["units"] if u["type"] == "product"}
+            if not report["ok"] or not outlets or {p["id"] for p in report["products"]} != outlets:
+                raise StudyError("annual mass requires all product outlets")
+            return report["totals"]["product_mass"]
         if variable.id == "economics":  # yearly utilities and the capital recovered in equal yearly amounts (T509)
             from ..calc.operating_cost import capital_recovery
 
             given = result.document.get("economics") or {}
             rate, years = given.get("discount_rate"), given.get("operating_years")
+            if variable.field == "npv":
+                from ..economics import cash_flow
+
+                if given.get("currency") != "USD" or given.get("annual_revenue") is None:
+                    raise StudyError("Study NPV requires USD and annual revenue")
+                if not years or not float(years).is_integer() or rate is None:
+                    raise StudyError("Study NPV requires whole operating years and a discount rate")
+                capital = cls._plant(result, StudyVariable(kind="plant", id="equipment", field="total_module_cost"))
+                supply = cls._plant(result, StudyVariable(kind="plant", id="utilities", field="annual_cost"))
+                report = cash_flow({"currency": "USD", "fixed_capital": capital["value"],
+                                    "annual_revenue": given["annual_revenue"], "variable_opex": supply["value"],
+                                    "operating_years": int(years), "discount_rate": rate})
+                if not report["ok"]:
+                    raise StudyError("invalid Study NPV cash flow assumptions")
+                return report["npv"]
             if rate is None or not years or not 0 <= rate <= 1 or not 0 < years <= 100:
                 raise StudyError("the annualised cost needs the discount rate and the operating years of the economics inputs")
             parts = [cls._plant(result, StudyVariable(kind="plant", id=i, field=f))["value"] for i, f in (("utilities", "annual_cost"), ("equipment", "total_module_cost"))]
@@ -223,6 +267,11 @@ class StudyRunner:
         if not totals["ok"] or not totals["complete"]:
             missing = sorted({i.target.id for i in totals["issues"] if i.target is not None and i.target.id})
             raise StudyError(f"the total {variable.id}.{variable.field} is incomplete ({', '.join(missing) or 'no results'})")
+        if variable.id == "utilities" and variable.field == "power":
+            usage = [item["consumption"] for item in totals["utilities"].values()]
+            if any(item["unit"] != "W" for item in usage):
+                raise StudyError("utility consumption is not available in watts")
+            return {"value": math.fsum(item["value"] for item in usage), "unit": "W"}
         return totals["totals"][variable.field]
 
     def run(self, simulate):

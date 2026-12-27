@@ -19,15 +19,21 @@ export function inputOptions(doc: Flowsheet): StudyOption[] {
 
 const PLANT: [string, string, string][] = [["utilities", "annual_cost", "USD"], ["utilities", "annual_co2", "kg"],
   ["equipment", "purchase_cost", "USD"], ["equipment", "total_module_cost", "USD"], ["equipment", "grassroots_cost", "USD"],
-  ["economics", "annualised_cost", "USD"]];
+  ["economics", "annualised_cost", "USD"], ["economics", "npv", "USD"],
+  ["utilities", "power", "W"], ["footprint", "product_mass", "kg"]];
 
 /** Results of the last run, study formulas and plant totals. */
 export function outputOptions(doc: Flowsheet, results: RunResults | null): StudyOption[] {
   if (!results) return [];
+  const products = new Set(doc.units.filter(u => u.type === "product").map(u => u.id));
   return [
     ...doc.streams.flatMap((s) => quantities(s.id, "stream", results.streams[s.id])),
     ...doc.units.flatMap((u) => quantities(u.id, "unit", results.units[u.id])),
     ...(doc.study?.formulas ?? []).filter((f) => !f.destination).map((f) => ({ variable: { kind: "formula" as const, id: f.id, field: "value" }, group: "formula", unit: f.unit ?? "1" })),
+    ...doc.streams.filter(s => products.has(s.to.unit) && results.streams[s.id]).flatMap(s =>
+      ["waste_mass", ...doc.components.map(c => `recovery.${c.id}`)].map(field => ({
+        variable: { kind: "stream" as const, id: s.id, field }, group: s.id, unit: field === "waste_mass" ? "kg" : "1",
+      }))),
     ...PLANT.map(([id, field, unit]) => ({ variable: { kind: "plant" as const, id, field }, group: id, unit }))];
 }
 

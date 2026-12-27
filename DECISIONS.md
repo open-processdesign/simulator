@@ -1915,3 +1915,11 @@ English and Turkish stay as they are. Every other language has one file, `web/lo
 **What has a source and what has not.** Each term names the book that defines it. The translations come from a language model and have no source of their own: the open term banks that were tried cannot be read from here or hold only some of the languages, and a source that nobody has opened is not written down. They are as unreviewed as the texts, and the menu says so for each language.
 
 A term that stands alone in the app must have the translation of the glossary, and a kept word must stay; the test fails otherwise. Inside a sentence a term can be inflected or left out, so `looseTerms` gives a list to read and no error.
+
+## D925 — How the further languages were translated (Claude, Duet; T1436–T1443, T1445–T1448, T1450)
+
+Thirteen languages: Spanish, Brazilian Portuguese, German, French, Italian, Polish, Dutch, Indonesian, Hindi, Simplified Chinese, Japanese, Korean and Arabic. A language model translated the 7400 different sentences of each, by the glossary (D924), with the Turkish text as a hint where a short word is ambiguous. **Nobody who speaks these languages and knows the subject has read them.** The menu, the file and the guide say so in the language itself, until somebody has.
+
+What a program can check is checked for every sentence: placeholders, numbers, formulas, units, kept words, glossary terms and the forms of the plural. What it cannot check is whether a sentence reads well or picks the term that engineers use; `npm run languages -- <language>` lists the sentences where a term of the glossary is missing, as a start for a reader.
+
+Titles of examples, lessons and published cases are data, not texts of the app, and stay in English there.

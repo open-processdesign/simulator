@@ -23,7 +23,8 @@ export function englishKeys(english: Record<string, string>, language: string): 
 }
 
 const placeholders = (s: string) => [...new Set(s.match(/\{\{.*?\}\}/g))].sort().join(" ");
-const bare = (s: string) => s.replace(/\{\{.*?\}\}|https?:\/\/\S+/g, " ").replace(/[\u00a0\u202f]/g, " ");
+const bare = (s: string) => s.replace(/\{\{.*?\}\}|https?:\/\/\S+/g, " ").replace(/(\d)[\u00a0\u202f](?=\d{3}(?!\d))/g, "$1,") // 1 000 is 1,000
+  .replace(/[\u00a0\u202f]/g, " ");
 const point = (s: string) => s.replace(/(\d),(?=\d)/g, "$1.");
 const numbers = (s: string) => point(bare(s)).match(/(?<![\p{L}\d.])\d+(?:\.\d+)*/gu) ?? [];
 /** Signs that belong to formulas and units: indices, exponents, Greek letters, degrees and signs of mathematics. */

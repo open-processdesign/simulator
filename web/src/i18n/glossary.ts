@@ -1,5 +1,5 @@
-import data from "@locales/glossary.json";
-import type { Translation } from "./further";
+import data from "../../locales/glossary.json" with { type: "json" };
+import type { Translation } from "./further.ts";
 
 /** Terms with one translation in each planned language, and words that every language keeps as they are (T1435). */
 export type Term = { en: string; source: string } & Record<string, string>;

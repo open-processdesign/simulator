@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && node scripts/engine-pack.mjs && vite build",
     "budget": "node scripts/budget.mjs",
+    "languages": "node --experimental-strip-types --no-warnings scripts/languages.mjs",
     "load-time": "node scripts/load-time.mjs",
     "try-site": "node scripts/try-site.mjs",
     "preview": "vite preview",

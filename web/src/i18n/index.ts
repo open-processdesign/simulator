@@ -35,6 +35,7 @@ export const languageReady = i18n.use(initReactI18next).use({
   lng: storedLanguage() ?? "en",
   // No fallback, which would load a second language: every file of texts is complete when the site is built (further.ts).
   fallbackLng: false,
+  load: "currentOnly", // not "pt" beside "pt-BR"
   partialBundledLanguages: true,
   interpolation: { escapeValue: false },
 });

@@ -1942,6 +1942,7 @@ The page, its tables, windows and reports go from right to left in Arabic. The c
 ## D928 — User guide in the further languages (Claude, Duet; T1451)
 
 One file for each language beside the English guide, line for line, with the words of the app for buttons and tools, and a note at the top that nobody has reviewed it and that the English guide counts. The English and Turkish guides go on changing with every feature; the others do not have to, so no test compares them. The note covers the time in between.
+
 ## D951 — Seeded local searches in the Study preview (T1502)
 
 Keep the original scan and its scaling. The additional starts use a local seeded generator on the unit box. Each input uses its bound span, each constraint its largest absolute bound (one if zero), and the objective its existing scan scale. Retain all feasible trials in the shared search cache. Exhaustive integer searches need no additional starts. Limit interactive starts to 32 to bound repeated work per request. A preview reports the best point found and does not change saved Study settings.

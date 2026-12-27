@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import math
+from itertools import product
 
 from ..adapter import OPDDocument, SimulationResult
 from ..models import Study, StudyVariable
@@ -15,7 +16,9 @@ from .formula import FormulaError, compile_formula
 
 
 class StudyError(ValueError):
-    pass
+    def __init__(self, message, *, reason="invalid_study"):
+        super().__init__(message)
+        self.reason = reason
 
 
 #: Totals that a study can observe: module -> its results.
@@ -125,6 +128,33 @@ class StudyRunner:
         if not any(entry["id"] == variable.id for entry in self.base[group]):
             raise StudyError(f"unknown result {variable.id}.{variable.field}")
 
+        if variable.kind == "stream" and variable.field.startswith(("mole_fraction.", "recovery.")):
+            component = variable.field.split(".", 1)[1]
+            if not any(c["id"] == component for c in self.base["components"]):
+                raise StudyError(f"unknown component {component}")
+
+    def _component(self, result, variable):
+        # Use this trial's solved feeds, including changes made by Adjust or Set.
+        streams = result.document["results"]["streams"]
+        field, component = variable.field.split(".", 1)
+
+        def amount(stream):
+            state = streams[stream]
+            return state["molar_flow"]["value"] * state["mole_fractions"].get(component, 0.0)
+
+        try:
+            if field == "mole_fraction":
+                value = streams[variable.id]["mole_fractions"].get(component, 0.0)
+            else:
+                feeds = {u["id"] for u in self.base["units"] if u["type"] == "feed"}
+                feed = math.fsum(amount(s["id"]) for s in self.base["streams"] if s["from"]["unit"] in feeds)
+                if feed <= 0:
+                    raise StudyError(f"recovery of {component} requires positive component feed")
+                value = amount(variable.id) / feed
+        except KeyError as exc:
+            raise StudyError(f"result {variable.id}.{variable.field} is unavailable") from exc
+        return {"value": value, "unit": "1"}
+
     @staticmethod
     def _input(doc: OPDDocument, variable: StudyVariable) -> dict:
         if variable.kind not in ("unit", "stream"):
@@ -151,6 +181,8 @@ class StudyRunner:
         if variable.kind == "plant":
             return self._plant(result, variable)
         group = "units" if variable.kind == "unit" else "streams"
+        if variable.kind == "stream" and variable.field.startswith(("mole_fraction.", "recovery.")):
+            return self._component(result, variable)
         field = result.document["results"][group].get(variable.id, {}).get(variable.field)
         if not isinstance(field, dict) or not {"value", "unit"} <= field.keys():
             raise StudyError(f"result {variable.id}.{variable.field} is unavailable")
@@ -281,13 +313,20 @@ class StudyRunner:
         seen: dict[tuple[float, ...], tuple[float, list[float]] | None] = {}
         failures: list[str] = []
 
+        def canonical(point):
+            # Cache each physical integer setting only once, including mixed searches.
+            for entry, width, u in zip(spec.variables, span, point):
+                u = min(1.0, max(0.0, float(u)))
+                yield round(width * u) / width if entry.integer else u
+
         def place(doc, point):
             for entry, a, width, u in zip(spec.variables, low, span, point):
-                self._input(doc, entry.variable)["value"] = a + width * min(1.0, max(0.0, float(u)))
+                value = a + width * u
+                self._input(doc, entry.variable)["value"] = round(value) if entry.integer else value
 
         def trial(point):
             """(objective to minimise, slack of each constraint side: ≥ 0 is allowed) or None."""
-            key = tuple(min(1.0, max(0.0, float(u))) for u in point)
+            key = tuple(canonical(point))
             if key not in seen:
                 doc = copy.deepcopy(self.base)
                 place(doc, key)
@@ -316,9 +355,13 @@ class StudyRunner:
                  for v, a, width in zip(spec.variables, low, span)]
         scan = [[k / 10] for k in range(11)] if n == 1 else [
             start, [0.5] * n, *([0.5 + (d if j == i else 0.0) for j in range(n)] for i in range(n) for d in (-0.35, 0.35))]
+        # A small discrete domain can be checked completely, even with invalid feed stages.
+        exhaustive = all(v.integer for v in spec.variables) and math.prod(w + 1 for w in span) <= 256
+        if exhaustive:
+            scan = list(product(*([k / w for k in range(int(w) + 1)] for w in span)))
         solved = [trial(p) for p in scan if trial(p) is not None]
         if not solved:
-            raise StudyError(f"no trial of the optimiser could be solved ({failures[0]})")
+            raise StudyError(f"no trial of the optimiser could be solved ({failures[0]})", reason="no_solved_trial")
         values = [r[0] for r in solved]
         scale = max(max(values) - min(values), 1e-6 * max(map(abs, values)), 1e-12)
         worst = max(values)
@@ -330,11 +373,11 @@ class StudyRunner:
             return result[0] / scale + 1e3 * sum(max(0.0, -s) for s in result[1])
 
         best = min(scan, key=merit)
-        if n == 1:
+        if not exhaustive and n == 1:
             a, b = max(0.0, best[0] - 0.1), min(1.0, best[0] + 0.1)
             best = min([best, [a], [b], [float(minimize_scalar(lambda u: merit([u]), bounds=(a, b), method="bounded",
                                                                options={"xatol": 1e-6, "maxiter": 60}).x)]], key=merit)
-        else:
+        elif not exhaustive:
             sides = sum((c.lower is not None) + (c.upper is not None) for c in spec.constraints)
 
             def side(k):
@@ -362,10 +405,15 @@ class StudyRunner:
                 minimize(objective, best, method="SLSQP", bounds=[(0.0, 1.0)] * n, constraints=limits[:sides],
                          options={"eps": 1e-4, "maxiter": 60, "ftol": 1e-10})
                 best = min((list(p) for p in seen), key=merit)
-        if not allowed(best):
+        feasible = [p for p in seen if allowed(p)]
+        if not feasible:
+            best = min((p for p in seen if seen[p] is not None), key=merit)
             closest = trial(best)
             missed = "" if closest is None else self._missed(spec.constraints, closest[1])
-            raise StudyError("no point within the bounds meets the constraints" + missed)
+            message = ("no point within the bounds meets the constraints" if exhaustive and not failures
+                       else "among solved trials, no point within the bounds meets the constraints")
+            raise StudyError(message + missed, reason="infeasible" if exhaustive and not failures else "no_feasible_trial")
+        best = min(feasible, key=lambda p: seen[p][0])
         self.base = copy.deepcopy(self.base)  # it shares its parts with the caller's document
         place(self.base, best)
         value, slack = trial(best)

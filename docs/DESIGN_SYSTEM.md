@@ -43,7 +43,7 @@ Pictures of the real equipment (`web/src/flowsheet/pictures`) come from our own 
 - Unit ids sit in a rounded tag with the status dot, stream numbers in a square one.
 
 ## Typography
-All fonts are free (SIL Open Font License) and self-hosted.
+All fonts are free (SIL Open Font License) and self-hosted. Languages with another script add Noto Sans for that script behind these fonts.
 - **Geist** — UI text, labels, buttons. Base 14 px, line height 1.5.
 - **Geist Mono** — numbers in tables and inputs (`font-variant-numeric: tabular-nums`).
 - **Source Serif 4** — page titles and empty-state headings only; gives a calm, editorial feel.

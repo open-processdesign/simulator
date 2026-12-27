@@ -1868,6 +1868,63 @@ Not covered: the search for the temperature of a flash, the integration of a rea
 
 The K-values of the user and of Grayson and Streed were described as those of an equation of state in the steps of a flash drum. They now have steps of their own.
 
+## D921 — Numbers that can be read two ways (Claude, Duet; T1432)
+
+A comma and a point are both read as the decimal sign, as before. 1,234 typed in English can also mean 1234 with a thousands separator, so the field now says "Read as 1.234, not as 1234." The hint appears when one to three digits, the first not zero, stand before the sign, exactly three behind it, and the sign is not the decimal sign of the language of the app. It stays after the field is left, because the field then shows the number in its own way and the difference is easy to miss. Boxes for rows of data name the first such number and count the others.
+
+Refusing such numbers or asking about each was left out: most people who type 1,234 mean the decimal, and what was read does not change.
+
+## D922 — What the tests ask of every language (Claude, Duet; T1433)
+
+`web/src/i18n/languages.ts` lists the languages; the tests go through that list, so a new language is tested without new test code. `checkTexts` compares each text with the English one: nothing missing or unexpected, the same placeholders, every number, every sign of a formula (indices, exponents, Greek letters) and every unit in square brackets. The plural forms are those that the language has (`Intl.PluralRules`), not those of English. A language may write a few units in its own way ("sa" for h in Turkish); these stand in one list.
+
+What a program cannot see is whether a sentence is right. That stays with a reader.
+
+The decimal sign, the separator of tables for a spreadsheet and small numbers such as 1.2e-5 now follow the language everywhere from one function; before, Turkish was named in seven places, and the salt solution tool showed a point in Turkish.
+
+## D923 — One file for each further language, by the English sentence (Claude, Duet; T1434)
+
+English and Turkish stay as they are. Every other language has one file, `web/locales/more/<language>.json`, that maps the English sentence to its translation.
+
+- **By sentence, not by key.** 8400 texts are 6850 different sentences, so each is translated once and a term keeps its translation. If somebody changes an English text, the old translation no longer fits and is not used: the app shows the new English text instead of a wrong sentence. The few places where the same English word means two things ("Unit" as equipment or as unit of measurement) go by their key.
+- **Who adds a text writes English and Turkish only.** The site is built with English wherever a translation is missing, and the build says how many there are; no test fails for it.
+- **Nobody downloads a language that is not chosen.** The service worker leaves the further languages out of its list and keeps one once it is used, so it also works without a network.
+- The menu names each language in that language and carries a note until a person has read the texts.
+
+## D924 — Glossary (Claude, Duet; T1435)
+
+`web/locales/glossary.json` holds 65 terms in the thirteen planned languages and the words that every language keeps: names of methods, people and standards, and short names such as NPSH. Formulas, numbers and units are kept by the test of the texts (D922).
+
+**What has a source and what has not.** Each term names the book that defines it. The translations come from a language model and have no source of their own: the open term banks that were tried cannot be read from here or hold only some of the languages, and a source that nobody has opened is not written down. They are as unreviewed as the texts, and the menu says so for each language.
+
+A term that stands alone in the app must have the translation of the glossary, and a kept word must stay; the test fails otherwise. Inside a sentence a term can be inflected or left out, so `looseTerms` gives a list to read and no error.
+
+## D925 — How the further languages were translated (Claude, Duet; T1436–T1443, T1445–T1448, T1450)
+
+Thirteen languages: Spanish, Brazilian Portuguese, German, French, Italian, Polish, Dutch, Indonesian, Hindi, Simplified Chinese, Japanese, Korean and Arabic. A language model translated the 7400 different sentences of each, by the glossary (D924), with the Turkish text as a hint where a short word is ambiguous. **Nobody who speaks these languages and knows the subject has read them.** The menu, the file and the guide say so in the language itself, until somebody has.
+
+What a program can check is checked for every sentence: placeholders, numbers, formulas, units, kept words, glossary terms and the forms of the plural. What it cannot check is whether a sentence reads well or picks the term that engineers use; `npm run languages -- <language>` lists the sentences where a term of the glossary is missing, as a start for a reader.
+
+Titles of examples, lessons and published cases are data, not texts of the app, and stay in English there.
+
+## D926 — Fonts of other scripts (Claude, Duet; T1444)
+
+Noto Sans for Devanagari, Simplified Chinese, Japanese, Korean and Arabic, under the SIL Open Font License like the other fonts, from the same source of packages. The site holds about 27 MB more, but a visitor loads only the font of the chosen language, and of the large ones only the parts with the characters on the page. The service worker keeps what was used and lists none of it beforehand. Without a network and without that part, the device uses a font of its own.
+
+**Print.** The page that is printed gets the same font, and the print dialog waits for it. **Word.** The file names a font that Word brings along for the script (Microsoft YaHei, Yu Gothic, Malgun Gothic, Nirmala UI, Arial) and does not contain it: embedding a Chinese font would make every report several megabytes larger, and Word replaces a missing font by one that has the script.
+
+## D927 — Right to left (Claude, Duet; T1449)
+
+The page, its tables, windows and reports go from right to left in Arabic. The canvas of the flowsheet, drawings, charts, formulas, code and numbers keep their direction.
+
+- **No other class names.** The code has several hundred places that say left or right. The build turns them into start and end, which is the same in every language from left to right. So nobody has to learn new names, and a new screen is right in Arabic without a thought. The style sheet of the canvas package is left alone.
+- **Values inside a sentence** are held together by two invisible signs, because "−5 °C" would otherwise be turned around between Arabic words. They are taken out of every file that is saved.
+- **Word** gets paragraphs and tables from right to left; columns with numbers stay as they are.
+
+## D928 — User guide in the further languages (Claude, Duet; T1451)
+
+One file for each language beside the English guide, line for line, with the words of the app for buttons and tools, and a note at the top that nobody has reviewed it and that the English guide counts. The English and Turkish guides go on changing with every feature; the others do not have to, so no test compares them. The note covers the time in between.
+
 ## D919 — From a result to its calculation (Claude, Duet; T1410)
 
 An information button opens a window with the one step that gave the number; all steps of the same unit, stream or cost are behind a fold. The stream table has one button for each row, not for each cell, and the stream is chosen in the window: a button in every cell of a plant with 100 streams would hide the numbers and add thousands of stops for the keyboard. Utilities and equipment work the same way, one button for each row.

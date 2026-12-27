@@ -1,4 +1,10 @@
 {
+  "numbers": {
+    "read_as": ["Read as {{read}}, not as {{other}}.", "{{read}} olarak okunur, {{other}} olarak değil."],
+    "row_read_as": ["{{typed}} is read as {{read}}, not as {{other}}.", "{{typed}}, {{read}} olarak okunur, {{other}} olarak değil."],
+    "more_one": ["{{count}} more number is read this way.", "{{count}} sayı daha böyle okunur."],
+    "more_other": ["{{count}} more numbers are read this way.", "{{count}} sayı daha böyle okunur."]
+  },
   "method_accuracy": {
     "title": ["Compared with measurements", "Ölçümlerle karşılaştırma"],
     "none": ["No published measurement in this app covers an equilibrium of this flowsheet. Nothing can be said about which method is closer.", "Bu uygulamadaki yayımlanmış ölçümlerden hiçbiri bu akış şemasındaki bir dengeyi kapsamıyor. Hangi yöntemin daha yakın olduğu söylenemez."],

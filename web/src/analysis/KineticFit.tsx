@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NumberReadings } from "@/components/NumberReading";
 import { useUnits } from "@/units/UnitSetProvider";
 import { XYChart, type Line } from "./charts";
 import { Grid, useShow } from "./CostTools";
@@ -65,6 +66,7 @@ export function KineticFit() {
           {name("data")}
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={11} spellCheck={false} className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
         </label>
+        <NumberReadings text={text} />
         <p className="text-xs text-subtle">{name("data_help")}</p>
         <Choice label={name("mode")} value={mode} onChange={(v) => setMode(v as "batch")} options={["batch", "pfr"].map((value) => ({ value, label: name(`modes.${value}`) }))} />
         <FieldHeading>{name("reaction")}</FieldHeading>

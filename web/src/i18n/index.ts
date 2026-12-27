@@ -1,8 +1,10 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import TEXTS from "virtual:texts/all";
+import { LANGUAGES, type Language } from "./languages";
+import { isolated, isRtl, setPageLanguage } from "./scripts";
 
-export const LANGUAGES = ["en", "tr"] as const;
-export type Language = (typeof LANGUAGES)[number];
+export { LANGUAGES, type Language } from "./languages";
 
 const STORAGE_KEY = "opd.language";
 
@@ -23,12 +25,7 @@ export function rememberLanguage(lng: Language): void {
   }
 }
 
-const TEXTS: Record<Language, () => Promise<{ default: Record<string, unknown> }>> = {
-  en: () => import("virtual:texts/en"),
-  tr: () => import("virtual:texts/tr"),
-};
-
-/** Ready when the texts of the visitor's language are here. The other language is loaded when it is chosen. */
+/** Ready when the texts of the visitor's language are here. Another language is loaded when it is chosen. */
 export const languageReady = i18n.use(initReactI18next).use({
   type: "backend" as const,
   init: () => {},
@@ -37,15 +34,15 @@ export const languageReady = i18n.use(initReactI18next).use({
   },
 }).init({
   lng: storedLanguage() ?? "en",
-  // No fallback: a test keeps the keys of both languages equal, and it would load both.
+  // No fallback, which would load a second language: every file of texts is complete when the site is built (further.ts).
   fallbackLng: false,
+  load: "currentOnly", // not "pt" beside "pt-BR"
   partialBundledLanguages: true,
-  interpolation: { escapeValue: false },
+  // Values keep their own direction in a text from right to left (T1449).
+  interpolation: { escape: (value) => (isRtl(i18n.language) ? isolated(value) : value) },
 });
 
-i18n.on("languageChanged", (lng) => {
-  document.documentElement.lang = lng;
-});
-document.documentElement.lang = i18n.language;
+i18n.on("languageChanged", (lng) => setPageLanguage(lng));
+setPageLanguage(i18n.language);
 
 export default i18n;

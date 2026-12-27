@@ -163,7 +163,7 @@ Akış şemasının yanında yapılan hesaplar. Soldan bir araç seçin, formu d
 - **Flaş tamburu ve iki sıvı:** flaş tamburu tek sıvı hesaplar. Bu sıvı ikiye ayrılacaksa bir uyarı bunu söyler, çünkü sıcaklığı ve buharı yanlış olabilir; üç fazlı flaş kullanın. Su üzerinde sıvı karbondioksit gibi iki yoğun sıvı, sıvı çıkışından birlikte çıkar.
 
 ## Birimler ve dil
-Sağ üstte birim seti (SI, Metrik, İngiliz) ve dil (English, Türkçe) seçilir. Dosyalar her zaman SI birimiyle saklanır.
+Sağ üstte birim seti (SI, Metrik, İngiliz) ve dil seçilir. Dosyalar her zaman SI birimiyle saklanır; bir akış şeması her dilde aynı sayıları verir. English ve Türkçe uygulamayla birlikte yazılır. Öteki 13 dil, kimsenin gözden geçirmediği makine çevirisidir ve menü bunu söyler. Bir cümle yanlış görünüyorsa İngilizcesi geçerlidir. Arapça sağdan sola akar; akış şeması, formüller ve sayılar olduğu gibi kalır. Bu dillerde örneklerin, derslerin ve yayımlanmış örneklerin başlıkları İngilizce kalır.
 
 ## Tanıtım turu
 İlk ziyaretinizde kısa bir tur, bir flaş tamburu örneğinde akış şeması, bileşenler, özellik yöntemi, Çalıştır ve sonuçları gösterir. **Dosya → Tanıtım turunu başlat** turu yeniden açar.

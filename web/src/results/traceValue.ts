@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { formatNumber } from "@/lib/format";
+import { formatExponent, formatNumber } from "@/lib/format";
 import type { Units } from "@/report/model";
 import type { TraceStep } from "@/state/RunProvider";
 import { COUNTS, fixedUnit, RESIDUALS, TRACE_STEPS, traceKind } from "./traceCatalog";
@@ -12,7 +12,7 @@ export function traceValue(name: string, unit: string, value: number, units: Uni
   const kind = traceKind(name, unit);
   const v = units.toDisplay(kind, value);
   const text = (kind === "fraction" || RESIDUALS.has(name)) && v !== 0 && (Math.abs(v) < 1e-3 || Math.abs(v) >= 1e6)
-    ? v.toExponential(3).replace(".", lang === "tr" ? "," : ".")
+    ? formatExponent(v, lang, 3)
     : formatNumber(v, lang, units.digits(kind));
   return { text, unit: units.unit(kind) };
 }

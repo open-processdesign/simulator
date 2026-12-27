@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NumberReadings } from "@/components/NumberReading";
 import { QuantityField } from "@/components/QuantityField";
 import { Button } from "@/components/ui/button";
 import type { AnalysisResult } from "@/engine/bootstrap";
@@ -51,6 +52,7 @@ export function AssayTool() {
           <textarea value={text} onChange={(e) => setTyped(e.target.value)} rows={8} spellCheck={false}
             className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
         </label>
+        <NumberReadings text={text} />
         <p className="text-xs text-subtle">{t("analysis.assay.data_help")}</p>
         <Choice label={t("analysis.assay.cut_count")} value={count} onChange={setCount}
           options={Array.from({ length: 12 }, (_, k) => ({ value: String(k + 1), label: String(k + 1) }))} />

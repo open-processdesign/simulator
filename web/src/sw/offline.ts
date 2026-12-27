@@ -38,6 +38,9 @@ export function registerServiceWorker() {
 export function engineKept() {
   if (!worker) return;
   void navigator.serviceWorker.ready.then(() => {
+    // The first visit loads its texts before the service worker is there; asking again puts them into its cache.
+    const texts = performance.getEntriesByType("resource").find(({ name }) => name.includes(`/assets/${document.documentElement.lang}-`));
+    if (texts) void fetch(texts.name).catch(() => {});
     set({ ready: true });
     // An installed app may ask to be left out when the browser clears space; a page would show a question.
     if (isInstalled()) void navigator.storage?.persist?.();

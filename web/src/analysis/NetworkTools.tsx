@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NumberReadings } from "@/components/NumberReading";
 import { QuantityField } from "@/components/QuantityField";
 import { formatNumber, parseNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
@@ -83,11 +84,13 @@ export function PipeNetwork() {
           <textarea value={nodes} onChange={(e) => setNodes(e.target.value)} rows={6} spellCheck={false}
             className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
         </label>
+        <NumberReadings text={nodes} />
         <label className="flex flex-col gap-1 text-sm text-muted">
           {t("analysis.network.pipes", { length: u("length"), diameter: u("diameter"), roughness: u("roughness") })}
           <textarea value={pipes} onChange={(e) => setPipes(e.target.value)} rows={7} spellCheck={false}
             className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
         </label>
+        <NumberReadings text={pipes} />
         <p className="text-xs text-subtle">{t("analysis.network.help")}</p>
       </>}>
       {(r) => (

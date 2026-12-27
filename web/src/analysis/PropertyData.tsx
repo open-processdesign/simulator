@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NumberReadings } from "@/components/NumberReading";
 import { QuantityField } from "@/components/QuantityField";
 import { Button } from "@/components/ui/button";
 import type { AnalysisResult } from "@/engine/bootstrap";
@@ -103,6 +104,7 @@ function OwnEquation({ component, property, onSaved }: { component: string; prop
         <label className="flex flex-col gap-1 text-muted">{t("analysis.properties.coefficients")}
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} spellCheck={false} aria-invalid={text.trim() !== "" && !coefficients} className={`num py-1 ${field}`} />
         </label>
+        <NumberReadings text={text} />
         {!dimensionless && <Choice label={t("analysis.properties.unit")} value={factor} onChange={setFactor} options={options.map(([name, f]) => ({ value: String(f), label: name }))} />}
         <QuantityField label={t("analysis.properties.from")} name="temperature" value={range.T_min} onCommit={(v) => setRange({ ...range, T_min: v ?? undefined })} />
         <QuantityField label={t("analysis.properties.to")} name="temperature" value={range.T_max} onCommit={(v) => setRange({ ...range, T_max: v ?? undefined })} />

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NumberReadings } from "@/components/NumberReading";
 import { Button } from "@/components/ui/button";
 import { QuantityField } from "@/components/QuantityField";
 import { parseNumber } from "@/lib/format";
@@ -66,6 +67,7 @@ export function CompressorMap() {
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={10} spellCheck={false}
             className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
         </label>
+        <NumberReadings text={text} />
         <div>
           <Button type="button" variant="secondary" size="sm" onClick={() => file.current?.click()}>{t("analysis.compressor_map.open_file")}</Button>
           <input ref={file} type="file" hidden accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label={t("analysis.compressor_map.open_file")}

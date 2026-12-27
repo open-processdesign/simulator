@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
-VERSION = 3
+VERSION = 4
 
 _PINCH = ("NPTEL, Process Integration (103107094), module 5, lecture 26: heat across the pinch raises the heating and the cooling by the same amount",
           "https://archive.nptel.ac.in/content/storage2/courses/103107094/module5/lecture1/lecture1.pdf")
@@ -30,6 +30,8 @@ _REFLUX = [("A. Linninger et al., Distillation, Senior Design CHE 396, Universit
            ("D. Frey, ENCH 445, lecture 7, UMBC: total cost is least near 1.25 times the minimum reflux", "https://userpages.umbc.edu/~dfrey1/ench445/ench445-lecture7.html")]
 _PLAIN = {"en": "Rigorous columns with one feed and two products, whose keys have no azeotrope and whose relative volatility changes by less than half between top and bottom.",
           "tr": "Bir beslemeli, iki ürünlü, anahtar bileşenleri azeotrop yapmayan ve bağıl uçuculuğu tepe ile dip arasında yarıdan az değişen ayrıntılı kolonlar."}
+
+_THUMB = "https://eprints2.undip.ac.id/id/eprint/1460/1/RuleofThumbsoke.pdf"
 
 RULES: list[dict[str, Any]] = [
     {
@@ -129,9 +131,52 @@ RULES: list[dict[str, Any]] = [
         "drawback": {"en": "The vapour takes more room, so the column gets wider. A product that goes on to a higher pressure needs a larger pump.",
                      "tr": "Buhar daha çok yer kaplar, kolon genişler. Yüksek basınca giden ürün daha büyük pompa ister."},
         "range": {"en": "Columns with one feed and two products. Never below atmospheric pressure.", "tr": "Bir beslemeli ve iki ürünlü kolonlar. Atmosfer basıncının altına inilmez."},
-        "sources": [],
-        "own": {"en": "The rule is ours. The new pressure is estimated from the heat of condensation and keeps the top at 55 °C, warm enough for cooling water.",
-                "tr": "Kural bizimdir. Yeni basınç yoğuşma ısısından tahmin edilir ve tepeyi soğutma suyuna yetecek 55 °C'de tutar."},
+        "sources": [("Rules of Thumb: Summary, after S. M. Walas, Chemical Process Equipment (1988), Universitas Diponegoro: the pressure of a tower is mostly set by the temperature of the condensing medium", _THUMB)],
+        "own": {"en": "The limits are ours. The new pressure is estimated from the heat of condensation and keeps the top at 55 °C, warm enough for cooling water.",
+                "tr": "Sınırlar bizimdir. Yeni basınç yoğuşma ısısından tahmin edilir ve tepeyi soğutma suyuna yetecek 55 °C'de tutar."},
+        "check": "solve_copy",
+    },
+    {
+        "id": "throttled_pressure",
+        "group": "pressure",
+        "when": [("wasted_share", "above", "smallest_share")],
+        "limits": {"smallest_share": (0.1, "1"), "kept_drop": (68950.0, "Pa")},
+        "reason": {"en": "A machine raises the pressure and a valve behind it takes a part away again. The power for that part is lost.",
+                   "tr": "Bir makine basıncı yükseltiyor, arkasındaki vana bir kısmını geri alıyor. O kısmın gücü boşa gidiyor."},
+        "drawback": {"en": "Less room to control the flow with the valve. Less room for a later increase of the flow.", "tr": "Vanayla debiyi kontrol etmek için daha az pay kalır. Debi ileride artırılacaksa pay azalır."},
+        "range": {"en": "A pump or compressor whose stream reaches the valve undivided, through heaters or exchangers without a given pressure.",
+                  "tr": "Akımı bölünmeden, basıncı verilmemiş ısıtıcı veya eşanjörlerden geçerek vanaya ulaşan pompa veya kompresör."},
+        "sources": [("Rules of Thumb: Summary, after S. M. Walas, Chemical Process Equipment (1988), Universitas Diponegoro: a control valve needs at least 10 psi to control well", _THUMB),
+                    ("U.S. Department of Energy, Pumping Systems Tip Sheet 10: control valves that throttle much are an opportunity to save energy",
+                     "https://www.energy.gov/sites/prod/files/2014/05/f16/control_valves_pumping_ts10.pdf")],
+        "own": {"en": "The share from which the rule speaks is ours.", "tr": "Kuralın konuştuğu oran bizim seçimimizdir."},
+        "check": "solve_copy",
+    },
+    {
+        "id": "hot_compressor",
+        "group": "pressure",
+        "when": [("outlet_temperature", "above", "hottest")],
+        "limits": {"hottest": (450.0, "K"), "intercooling": (323.15, "K")},
+        "reason": {"en": "The gas leaves the compressor very hot, and hot gas takes more power to compress. Stages with cooling between them need less.",
+                   "tr": "Gaz kompresörden çok sıcak çıkıyor; sıcak gazı sıkıştırmak daha çok güç ister. Arası soğutulan kademeler daha az güç harcar."},
+        "drawback": {"en": "More machines and coolers, and cooling water. If the hot gas is wanted, for instance in front of a reactor, a heater has to replace the heat.",
+                     "tr": "Daha çok makine, soğutucu ve soğutma suyu. Sıcak gaz isteniyorsa, örneğin bir reaktörün önünde, ısıyı bir ısıtıcı karşılar."},
+        "range": {"en": "Compressors in one stage. A gas that condenses in the cooling between the stages stops the calculation.", "tr": "Tek kademeli kompresörler. Kademeler arasında yoğuşan gazda hesap durur."},
+        "sources": [("Rules of Thumb: Summary, after S. M. Walas, Chemical Process Equipment (1988), Universitas Diponegoro: exit temperature of at most 350 to 400 °F, about the same ratio in each stage", _THUMB)],
+        "own": {"en": "Cooling to 50 °C is ours: 10 K above the outlet of the cooling water.", "tr": "50 °C'ye soğutma bizim seçimimizdir: soğutma suyunun çıkışından 10 K sıcak."},
+        "check": "solve_copy",
+    },
+    {
+        "id": "valve_with_power",
+        "group": "pressure",
+        "when": [("power", "above", "smallest_power")],
+        "limits": {"smallest_power": (2.2e5, "W"), "efficiency": (0.75, "1")},
+        "reason": {"en": "A large flow of gas expands in a valve. An expander in its place could drive a machine or a generator.",
+                   "tr": "Büyük bir gaz akışı vanada genişliyor. Yerine konacak bir genleştirici, bir makineyi veya jeneratörü çevirebilir."},
+        "drawback": {"en": "A costly machine that needs care. The gas leaves much colder; liquid, ice or hydrate can form.", "tr": "Pahalı ve bakım isteyen bir makine. Gaz çok daha soğuk çıkar; sıvı, buz veya hidrat oluşabilir."},
+        "range": {"en": "Valves with gas only. The estimate takes an ideal gas.", "tr": "Yalnız gaz geçen vanalar. Tahmin ideal gaz içindir."},
+        "sources": [("Rules of Thumb: Summary, after S. M. Walas, Chemical Process Equipment (1988), Universitas Diponegoro: gas expanders may be justified at several hundred horsepower", _THUMB)],
+        "own": {"en": "300 horsepower stands for several hundred. The efficiency is the default of the expander here.", "tr": "Birkaç yüz beygir yerine 300 beygir alınmıştır. Verim, buradaki genleştiricinin varsayılan değeridir."},
         "check": "solve_copy",
     },
 ]

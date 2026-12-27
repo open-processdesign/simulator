@@ -128,6 +128,8 @@ def changed(doc: Mapping[str, Any], change: Iterable[Mapping[str, Any]]) -> dict
     for step in change:
         if step["op"] == "exchange":
             _insert_exchanger(new, step, fitting_duty(doc, step))
+        elif step["op"] == "type" and step["unit"] in units:
+            units[step["unit"]] |= {"type": step["type"], "specs": copy.deepcopy(step["specs"])}
         elif step["op"] == "top" and step["unit"] in units:
             units[step["unit"]]["specs"]["pressure"] = {"value": float(f"{top_pressure(doc, step):.4g}"), "unit": "Pa"}
         elif step["op"] in ("spec", "option"):

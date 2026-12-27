@@ -2861,6 +2861,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - tried on the examples: only the pressure rule speaks (3 columns): lower yearly cost in one, lower running cost in one, no gain in one.
 - next / blockers: T1427 to T1431.
 
+## 2026-12-27 · T1427 · Claude (Duet)
+- done: rules for pressure that a valve takes away again, for hot single-stage compressors and for gas valves that could drive an expander. Limits from Walas and a tip sheet of the U.S. Department of Energy.
+- checked: `test_advice_pressure.py`: power before and after against hand calculations with an ideal gas and an incompressible liquid; the outlet pressure of the valve stays.
+- tried on the examples: 4 pieces of advice; 3 lower the yearly cost, 1 does not: the hot gas of the HDA compressor goes to a furnace, which has to make up for the cooling.
+- next / blockers: T1428.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

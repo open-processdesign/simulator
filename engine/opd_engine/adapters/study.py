@@ -324,8 +324,11 @@ class StudyRunner:
                 value = a + width * u
                 self._input(doc, entry.variable)["value"] = round(value) if entry.integer else value
 
+        incumbent = None
+
         def trial(point):
             """(objective to minimise, slack of each constraint side: ≥ 0 is allowed) or None."""
+            nonlocal incumbent
             key = tuple(canonical(point))
             if key not in seen:
                 doc = copy.deepcopy(self.base)
@@ -341,6 +344,12 @@ class StudyRunner:
                         slack += [(value - c.lower) / size] if c.lower is not None else []
                         slack += [(c.upper - value) / size] if c.upper is not None else []
                     seen[key] = (sign * self._output(result, spec.objective)["value"], slack)
+                    if hasattr(self, "progress") and all(s >= -1e-6 for s in slack):
+                        score = seen[key][0]
+                        if incumbent is None or score < incumbent:
+                            incumbent = score
+                            self.progress["best"] = [dict(self._input(doc, v.variable)) for v in spec.variables]
+                            self.progress["best"].append(dict(self._output(result, spec.objective)))
                 except StudyError as exc:
                     failures.append(str(exc))
                     seen[key] = None

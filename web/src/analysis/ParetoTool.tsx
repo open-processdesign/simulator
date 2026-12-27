@@ -1,3 +1,4 @@
+import { StudyBudget } from "./StudyBudget";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
@@ -45,6 +46,7 @@ export function ParetoTool() {
     <ToolLayout outcome={outcome} ready={ready} blocked={complete ? undefined : t("analysis.study.incomplete")}
       onRun={() => void run(doc, { objectives: goals, variables, constraints, divisions, max_solutions: most })}
       inputs={<>
+      <StudyBudget doc={doc} mode="pareto" request={complete ? { objectives: goals, variables, constraints, divisions, max_solutions: most } : undefined} />
         <NeedRun show={!solved} />
         <List title={name("goal")} items={goals} onChange={setGoals} blank={{ goal: "minimize" }} max={3}>
           {(item, set) => <>

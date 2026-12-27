@@ -1597,3 +1597,7 @@ The cut follows the dependencies. Everything that needs the optimiser, the seque
 Three choices keep the sides apart: templates get a file beside the OPD file, so the format does not change; a missing text in a further language appears in English, so new texts never break the other side's checks; and a fault in a foreign file is corrected by whoever it stops.
 
 Not registered, with reasons: an automatic mode that changes the property method (the choice stays with the user), genetic algorithms and NSGA-II (thousands of solves of seconds each), a composite score of reliability, detailed plant layout. Languages and 3D are registered as asked, and come last.
+
+## D950 — Study preview checkpoints (T1500)
+
+One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

@@ -1664,6 +1664,15 @@ The statistics are made from a run of the cases, in the Validation Center and in
 - When the engine cannot answer, the report is still made and says that the evidence could not be looked up.
 - Errors of the cases are not printed. They exist only after the reader has solved the cases on the screen, and a report must not depend on that.
 
+## D906 — How errors are kept from release to release (Claude, Duet; T1406)
+
+- **One file per release** in `validation/releases/`, one line per case, quantity and method. A new version cannot pass the tests without its file.
+- **Only the engine differs between two files.** The releases 0.1.0 to 0.1.3 had no Validation Center. Their engines were unpacked from the tags and given today's cases, comparison and libraries. What an old engine cannot calculate has no line; that is "newly calculated" later, not an improvement.
+- **The published values have a fingerprint.** If a case was corrected, the line says so and does not show a change of the engine.
+- **A state between two releases** is kept under its date. The first one is 27 December 2026, because the last release is three weeks and many methods older.
+- A change below 0.001 K or 0.001 % is the last digit of an iteration and not shown.
+- **The gaps** are what the examples calculate and no case covers, made by solving every example. No case was added with this task: that needs an open source with the inputs.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

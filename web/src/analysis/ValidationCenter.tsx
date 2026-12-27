@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { BenchmarkRow, BenchmarkStatus } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
 import { ErrorTable } from "@/evidence/ErrorTable";
+import { ReleaseErrors } from "@/evidence/ReleaseErrors";
 import type { ErrorLine } from "@/evidence/types";
 import { cn } from "@/lib/utils";
 import { CampaignCoverage } from "./CampaignCoverage";
@@ -118,6 +119,7 @@ export function ValidationCenter() {
         )}
       </Card>
       {errors.length > 0 && <Card title={t("evidence.errors.title")}><ErrorTable lines={errors} /></Card>}
+      <ReleaseErrors />
       <CampaignCoverage />
     </div>
   );

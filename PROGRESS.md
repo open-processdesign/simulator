@@ -2764,6 +2764,13 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: `report/evidence.test.ts` compares the printed sentences with those of the screen in both languages.
 - next / blockers: none.
 
+## 2026-12-27 · T1406 · Claude (Duet)
+- done: errors of all cases for releases 0.1.0 to 0.1.3 and today's state (`validation/releases/`, D906); the Validation Center and `opd benchmark` show each change with both values; `docs/EVIDENCE_GAPS.md` lists what the examples calculate and no case covers.
+- found, 0.1.3 against today: 16 errors smaller, 7 larger, 224 newly calculated. Larger by more than a few percent: outlet temperature of `dwsim-adiabatic-shift` 0.35 → 1.17 K, `dme-reactor` 2.6 → 3.0 K, `dwsim-conversion-reactor` 0.21 → 0.24 K. The second is a known gap, the others are within their limits. The cause was not looked into.
+- gaps: 25 of 42 phase equilibria and 39 of 99 units of the examples have no case.
+- results that change: none.
+- next / blockers: no new case was added; each needs an open source with its inputs.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

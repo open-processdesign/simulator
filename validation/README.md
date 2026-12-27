@@ -29,3 +29,12 @@ Common fields: `id` (the file name), `order`, `group` (`vle`, `properties`, `rea
 | `bubble` | bubble points of a mixture with several property methods | measured vapour–liquid equilibrium |
 | `flowsheet` | a file of `examples/` or a document in the case | plants, units, single streams |
 | `calculation` | one of the Analysis tools | equipment from textbooks; `runs` holds several conditions of one calculation, each with its own `document` if needed |
+
+## Errors of each release
+
+`releases/` holds the errors of all cases for every release, and for dated states in between (D906). For a new release, with its engine and before the version is raised on `main`:
+
+    python engine/scripts/evidence_history.py save 0.1.4
+
+`opd benchmark` compares the present engine with the newest file; the Validation Center compares any two. What the examples calculate and no case
+covers is in [docs/EVIDENCE_GAPS.md](../docs/EVIDENCE_GAPS.md); after a new case or example: `python engine/scripts/evidence_history.py gaps`.

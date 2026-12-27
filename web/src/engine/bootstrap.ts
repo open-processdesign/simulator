@@ -52,7 +52,7 @@ export interface OwnComponentRow {
 /** Records with their sources that the data library reads (T323); they need no document. */
 export const LIBRARY = ["kinetics_library", "catalyst_data", "fouling", "material_properties", "cost_correlations", "find_emission_factors",
   "list_tray_geometry", "structured_packings", "diffusion_data", "solubility_data", "corrosion"] as const;
-const EQUATIONS = ["list_mass_transfer_correlations", "compare_mass_transfer_correlations", "evaluate_tray_correlation", "electrolyte_nrtl", "explain", "pump_catalog", "compressor_catalog", "evidence_index", "evidence_errors"] as const;
+const EQUATIONS = ["list_mass_transfer_correlations", "compare_mass_transfer_correlations", "evaluate_tray_correlation", "electrolyte_nrtl", "explain", "pump_catalog", "compressor_catalog", "evidence_index", "evidence_errors", "evidence_changes"] as const;
 type LibraryCall = (typeof LIBRARY)[number] | (typeof EQUATIONS)[number];
 const isLibrary = (name: string): name is LibraryCall => ([...LIBRARY, ...EQUATIONS] as string[]).includes(name);
 
@@ -613,6 +613,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       evidence_index: runtime.evidence_index_json as (request: string) => string,
       evidence_match: runtime.evidence_match_json as (doc: string, request: string) => string,
       evidence_errors: runtime.evidence_errors_json as (request: string) => string,
+      evidence_changes: runtime.evidence_changes_json as (request: string) => string,
       evidence_origins: runtime.evidence_origins_json as (doc: string, request: string) => string,
       benchmark: runtime.benchmark_json as (doc: string, request: string) => string,
       safety: runtime.safety_json as (doc: string, request: string) => string,

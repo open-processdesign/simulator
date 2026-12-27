@@ -24,6 +24,7 @@ from typing import Any, TextIO
 
 from . import __version__, compare_table, own_units, runtime
 from .evidence.errors import statistics
+from .evidence.history import changes, snapshot
 
 _FIRST = ("temperature", "pressure", "molar_flow", "vapor_fraction")
 
@@ -135,6 +136,28 @@ def errors_markdown(answers: list[tuple[dict[str, Any], dict[str, Any]]]) -> str
     return "\n".join(lines)
 
 
+def changes_markdown(folder: str, answers: list[tuple[dict[str, Any], dict[str, Any]]]) -> str:
+    """What the errors were in the last file of `releases/` and what they are now (T1406); empty without such a file."""
+    kept = [json.loads(path.read_text(encoding="utf-8")) for path in Path(folder).glob("releases/*.json")]
+    if not kept:
+        return ""
+    last = max(kept, key=lambda k: k["date"])
+    found = changes(last, snapshot([{"case": case, "answer": answer} for case, answer in answers], "now", ""))
+
+    def size(line: dict[str, Any] | None) -> str:
+        if line is None:
+            return "–"
+        value = line["mean_absolute"]
+        return f"{100 * value:.3g} %" if line["scale"] == "relative" else f"{value:.3g}{' K' if line['scale'] == 'K' else ''}"
+
+    counts = ", ".join(f"{n} {name}" for name, n in found["counts"].items() if n)
+    lines = [f"### Errors against {last['label']} ({last['date']})", "", f"Mean absolute errors per case, quantity and method: {counts}."]
+    if found["lines"]:
+        lines += ["", f"| Case | Quantity | Method | Evidence | {last['label']} | Now | Change |", "|---|---|---|---|---|---|---|"]
+        lines += [f"| {x['title']['en']} | {x['quantity'].replace('_', ' ')} | {x['method']} | {x['evidence']} | {size(x['before'])} | {size(x['after'])} | {x['change']} |" for x in found["lines"]]
+    return "\n".join(lines)
+
+
 def _change(text: str) -> tuple[str, float]:
     target, _, value = text.partition("=")
     try:
@@ -173,6 +196,7 @@ def main(argv: list[str] | None = None) -> int:
             answers = run_benchmarks(args.folder)
             print(benchmark_markdown(answers))
             print("\n### Errors by kind of evidence\n\n" + errors_markdown(answers))
+            print("\n" + changes_markdown(args.folder, answers))
             return int(any(answer["status"] == "fail" for _, answer in answers))
         doc = _read(args.file)
         if args.command == "compare":

@@ -339,6 +339,7 @@ class FormulaSpec(_Strict):
 
 
 class BoundedVariable(_Strict):
+    integer: bool = False
     variable: StudyVariable
     lower: FiniteFloat
     upper: FiniteFloat
@@ -347,6 +348,8 @@ class BoundedVariable(_Strict):
     def bounds_in_order(self):
         if self.lower >= self.upper:
             raise ValueError("optimiser lower bound must be below its upper bound")
+        if self.integer and not (self.lower.is_integer() and self.upper.is_integer()):
+            raise ValueError("integer optimiser inputs need whole-number bounds")
         return self
 
 

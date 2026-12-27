@@ -612,6 +612,17 @@ def benchmark_json(doc_json: str, case_json: str) -> str:
     return json.dumps(benchmark(json.loads(doc_json), json.loads(case_json)))
 
 
+def evidence_index(request: dict[str, Any]) -> dict[str, Any]:
+    """What every published case covers; `request` holds the "cases" and the "examples" they name (see evidence/ranges.py)."""
+    from .evidence.ranges import index
+
+    return {"ok": True, "entries": index(request["cases"], request.get("examples") or {}), "issues": []}
+
+
+def evidence_index_json(request_json: str) -> str:
+    return json.dumps(evidence_index(json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

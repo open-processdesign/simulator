@@ -1588,6 +1588,16 @@ The answer belongs to the open process, not to the page: opening an alternative 
 
 **Stop** ends after the piece that runs, because the worker takes no message while Python calculates. The rigorous solution of one sequence can take minutes in a browser, so the screen asks for one sequence at a time and shows each at once. The search is one call and is stopped through D777.
 
+## D900 — What a published case covers is read from its file, not from its solution (Claude, Duet; T1400)
+
+The index of the cases holds only what a file states: feeds, specifications, conditions of a calculation and the reference values. Solving a case would give the temperatures and compositions inside a plant as well, but those are answers of our own engine and nobody published them. What is not stated is `None`, and later steps have to say "not stated". Five rules follow:
+
+- **One entry for each thing that is compared.** A plant with sixteen compared units has sixteen entries; a unit whose results are not compared has none.
+- **Components of a unit** are those that can reach it from the feeds and the reactions before it, because the file says which feeds there are.
+- **The equilibrium of a drum** is at the conditions of the drum, not of its feed.
+- **A calculation asked for a temperature** is at the printed temperature. The one in the request is a start value.
+- **Names are not substances.** Some calculations call a component "n2" without a registry number. Such names are kept as labels and never matched.
+
 ## D899 — The full vision in two independent tracks (maintainer, 27 December 2026)
 
 The maintainer asked for all remaining tasks of the long-term vision at once, divided so that neither agent approves, merges or waits for the work of the other. This replaces "no large task campaigns" of the same day. The 104 tasks are counted from the ten modules, not fitted to the earlier estimate of about 120; the eight prototype tasks come on top.

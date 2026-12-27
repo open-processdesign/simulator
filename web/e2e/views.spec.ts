@@ -24,7 +24,7 @@ for (const language of LANGUAGES) {
 test("a flowsheet solved in any language gives the same file", async ({ page }) => {
   test.setTimeout(30_000 * LANGUAGES.length);
   await page.goto("./");
-  const files: unknown[] = [];
+  const files: unknown[] = [], results: string[] = [];
   for (const language of LANGUAGES) {
     await openExample(page, "Benzene-toluene flash drum");
     await chooseLanguage(page, language);
@@ -32,8 +32,12 @@ test("a flowsheet solved in any language gives the same file", async ({ page }) 
     await expect(page.getByTestId("run-state").locator("xpath=preceding-sibling::span")).toHaveClass(/bg-ok/, { timeout: 120_000 });
     await chooseLanguage(page, "en");
     files.push(await savedFile(page));
+    // A file is saved without its results, so they are read from the table.
+    await page.goto("./#/results/streams");
+    results.push(await page.getByRole("table", { name: "Stream table" }).first().innerText());
   }
-  expect((files[0] as { results: object }).results).toBeTruthy();
+  expect(results[0]).toMatch(/\d/);
+  for (const table of results) expect(table).toBe(results[0]);
   for (const file of files) expect(file).toEqual(files[0]);
 });
 
@@ -89,13 +93,14 @@ test("Arabic goes from right to left; the flowsheet, formulas and numbers do not
   await openExample(page, "Benzene-toluene flash drum");
   await page.goto("./#/flowsheet");
   const places = () => page.locator(".react-flow__node").evaluateAll((nodes) => nodes.map((n) => (n as HTMLElement).style.transform));
-  const at = async (step: string) => (await page.locator(`[data-tour="${step}"]:visible`).first().boundingBox())!.x;
+  const steps = async () => (await page.locator('[data-tour="components"]:visible').first().boundingBox())!.x;
   const before = await places();
-  expect(await at("components")).toBeLessThan(await at("results"));
+  expect(await steps()).toBeLessThan(720);
   await chooseLanguage(page, "ar");
   expect(await places()).toEqual(before);
   expect(await page.locator(".react-flow").first().evaluate((e) => getComputedStyle(e).direction)).toBe("ltr");
-  expect(await at("components")).toBeGreaterThan(await at("results"));
+  // The steps stand on the other side of the window.
+  expect(await steps()).toBeGreaterThan(720);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
   const num = page.locator(".num").first();
   if (await num.count()) expect(await num.evaluate((e) => getComputedStyle(e).direction)).toBe("ltr");

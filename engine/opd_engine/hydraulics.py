@@ -47,6 +47,8 @@ from .diagrams import DiagramError, _column, _issue, _number
 from .models import Flowsheet, load
 
 _G = 9.80665
+# Share of supercritical components, mol/mol, that the surface tension of a liquid leaves out (D771).
+_DISSOLVED = 0.10
 _TRAYS = {"tray_spacing": (0.6, 0.15, 1.5), "weir_height": (0.05, 0.0, 0.15), "hole_diameter": (0.005, 0.0, 0.0254),
           "hole_area_fraction": (0.10, 0.0, 0.2), "downcomer_area_fraction": (0.12, 0.0, 0.3), "tray_efficiency": (0.7, 0.0, 1.0),
           "foaming_factor": (1.0, 0.0, 1.0), "flooding_target": (0.8, 0.0, 1.0), "calming_zone": (0.05, 0.0, 0.2)}
@@ -92,6 +94,30 @@ def _settings(request: dict[str, Any], table: dict[str, tuple[float | None, floa
     return out
 
 
+def surface_tension(th: Any, T: float, P: float, x: list[float]) -> float | None:
+    """Surface tension of a liquid, N/m, leaving out up to _DISSOLVED of near- and supercritical components.
+
+    Surface tension vanishes at the critical temperature and its data end just below, so the mixing
+    rule gives no number even for a millionth of such a component, like propane in a hot pentane bottom.
+    A component that lacks data farther below its critical temperature is never left out.
+    """
+    mixture = th.props.SurfaceTensionMixture
+    kept = [i for i, (pure, Tc) in enumerate(zip(mixture.SurfaceTensions, th.constants.Tcs))
+            if T < 0.95 * Tc or T < Tc and pure(T) is not None]
+    left = sum(x[i] for i in kept)
+    if len(kept) < len(x) and 1 - left <= _DISSOLVED:
+        from thermo.interface import SurfaceTensionMixture
+
+        x = [x[i] / left for i in kept]
+        method = mixture.method
+        mixture = SurfaceTensionMixture(
+            load_data=False, **{name: [getattr(mixture, name)[i] for i in kept]
+                                for name in ("MWs", "Tbs", "Tcs", "CASs", "SurfaceTensions", "VolumeLiquids")})
+        mixture.method = method
+    masses = [z * m for z, m in zip(x, mixture.MWs)]
+    return mixture.mixture_property(T, P, x, [m / sum(masses) for m in masses])
+
+
 def phase_row(fs: Flowsheet, th: Any, T: float, P: float, x: list[float], y: list[float], liquid: float, vapor: float) -> dict[str, Any]:
     """Mass flows and properties of a liquid and a vapour that pass each other; flows in mol/s."""
     masses = [m / 1000 for m in th.constants.MWs]
@@ -100,7 +126,7 @@ def phase_row(fs: Flowsheet, th: Any, T: float, P: float, x: list[float], y: lis
     wx, wy = ([z * m / total for z, m in zip(zs, masses)] for zs, total in ((x, mx), (y, my)))
     row = {"liquid": liquid * mx, "vapor": vapor * my,
            "rho_l": density, "rho_v": my / th.flasher.gas.to(T=T, P=P, zs=y).V(),
-           "sigma": th.props.SurfaceTensionMixture.mixture_property(T, P, x, wx),
+           "sigma": surface_tension(th, T, P, x),
            "mu_v": th.props.ViscosityGasMixture.mixture_property(T, P, y, wy)}
     mu_l = th.props.ViscosityLiquidMixture.mixture_property(T, P, x, wx)
     if not all(math.isfinite(v) and v >= 0 for v in row.values()) or row["rho_l"] <= row["rho_v"] or not row["sigma"]:

@@ -187,3 +187,27 @@ def test_layout_values_come_with_the_tray_answer(solved):
     assert v["flow_path_length"]["value"] == pytest.approx(2.4 - 2 * v["downcomer_width"]["value"])
     assert v["hole_count"]["value"] > 1000 and v["downcomer_residence"]["unit"] == "s"
     assert "column_area" not in ask(solved, **{k: v for k, v in PACKING.items() if k != "unit"})["values"]
+
+
+def test_surface_tension_leaves_out_a_little_dissolved_gas():
+    """Propane has no surface tension above 370 K; a trace of it must not stop the sizing of a hot pentane bottom."""
+    from opd_engine.adapters.reference import _Thermo
+    from opd_engine.models import Flowsheet
+    from opd_engine.synthesis.sequences import generate
+
+    feed = json.loads((Path(__file__).parent / "data" / "screening_feeds.json").read_text())[5]
+    assert "propane" in feed["document"]["name"]
+    document = generate(feed["document"], feed["request"]).candidates[0].document
+    thermo = _Thermo(Flowsheet.model_validate(document))
+    T, P = 392.0, 9e5
+
+    def sigma(*x, T=T):
+        return module.surface_tension(thermo, T, P, list(x))
+
+    pure = sigma(0, 0.01, 0.99)
+    # A trace changes nothing, and much gas stops the calculation instead of a guess.
+    assert sigma(1e-9, 0.01, 0.99) == pytest.approx(pure, rel=1e-6)
+    assert sigma(0.05, 0.0095, 0.9405) == pytest.approx(pure, rel=1e-6)
+    assert sigma(0.2, 0.01, 0.79) is None
+    # Below 0.95 of the critical temperature every component counts.
+    assert sigma(0.05, 0.0095, 0.9405, T=330.0) != pytest.approx(sigma(0, 0.01, 0.99, T=330.0), rel=1e-3)

@@ -97,7 +97,7 @@ def test_only_kept_ternary_candidates_and_no_halted_runs(monkeypatch):
 
 
 def test_close_boilers_match_middle_purity_even_when_recoveries_differ():
-    data = evaluate.evaluate(case(10))
+    data = evaluate.evaluate(case(13))
     left, right = (c.rigorous for c in data.candidates)
     assert left.status == right.status == "solved"
     for a, b, t in zip(left.products, right.products, data.problem.targets):

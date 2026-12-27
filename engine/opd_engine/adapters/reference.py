@@ -92,7 +92,7 @@ from thermo import (
 from thermo.interaction_parameters import IPDB
 from thermo.unifac import UNIFAC_RQ
 
-from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, solver_traces as _st, unit_models, unit_traces as _ut
+from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, property_traces as _pt, solver_traces as _st, unit_models, unit_traces as _ut
 from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
@@ -277,6 +277,8 @@ class _Thermo:
         self._boiling: dict[float, tuple[float, tuple[float, float], tuple[float, float]] | None] = {}  # see _flash_pure
         self.two_liquids: list[_State] = []  # streams seen by `stream_properties` whose liquid is two liquids
         self.in_loop = False  # set while a recycle loop iterates (see ReferenceAdapter._converge)
+        self.enthalpy_package = fs.thermo.enthalpy or {"KVALUE": "IDEAL", "GRAYSON": "SRK"}.get(self.package, self.package)
+        self.liquid_volume_from = "method"  # or "correlation": what `liquid_molar_volume` took last
         self._fs = fs
         self._pure: dict[int, _Thermo] = {}
         self._vln: FlashVLN | None = None
@@ -562,9 +564,11 @@ class _Thermo:
             try:
                 V = self.liquid_volume(zs, T, P)
                 if math.isfinite(V) and V > 0:
+                    self.liquid_volume_from = "correlation"
                     return V
             except Exception:  # noqa: BLE001 — no correlation: use the property method
                 pass
+        self.liquid_volume_from = "method"
         if phase is None:
             phase = self.flasher.liquid.to(T=T, P=P, zs=zs) if hasattr(self.flasher, "liquid") else self.flash_raw(zs, T=T, P=P).liquid0
         return float(phase.V())
@@ -1473,7 +1477,7 @@ class ReferenceAdapter:
         solved["results"] = {**result.document["results"], "study": details}
         if search and (notes := _ut._build(search.build, (details["optimum"],))):
             solved["results"]["traces"] = {**solved["results"].get("traces", {}), "study/optimiser": notes}
-        return SimulationResult(True, solved, result.issues, self.name, self.version())
+        return SimulationResult(True, solved, result.issues, self.name, self.version(), result.traces)
 
     def _simulate(self, doc: OPDDocument) -> SimulationResult:
         issues = self.validate(doc)
@@ -1608,8 +1612,13 @@ class ReferenceAdapter:
                                  detail="The slurry balance is outside the finite numeric range."))
             return self._result(doc, False, issues)
         issues += _balance_issues(balance)
-        streams = {sid: {**_state_out(st, th.ids), **stream_properties(th, st), **({"solids": solids[sid]} if sid in solids else {})}
-                   for sid, st in states.items()}
+        streams, stream_traces = {}, {}
+        for sid, st in states.items():
+            notes: dict[str, Any] = {}
+            derived = stream_properties(th, st, notes)
+            streams[sid] = {**_state_out(st, th.ids), **derived, **({"solids": solids[sid]} if sid in solids else {})}
+            if derived and (built := _ut._build(_pt.stream, (th, st, notes, derived))):
+                stream_traces[f"stream/{sid}"] = built
         for s in freezing.frozen_streams(fs):
             if s.id in states:
                 streams[s.id] |= freezing.solid_properties(own[s.from_.unit][1] if s.from_.unit in own else th, states[s.id])
@@ -1631,7 +1640,7 @@ class ReferenceAdapter:
             **({"profiles": profiles} if profiles else {}),
             **({"traces": traces} if traces else {}),
         }
-        return SimulationResult(True, out, issues, self.name, self.version())
+        return SimulationResult(True, out, issues, self.name, self.version(), stream_traces)
 
     def _converge(self, block: Block, fs: Flowsheet, th: "_Thermo", states: dict[str, _State],
                   solve_unit: Callable[[str], Issue | None], issues: list[Issue], log: _st.LoopLog) -> Issue | None:
@@ -1784,12 +1793,14 @@ def _phase_volume(th: "_Thermo", phase: Any, liquid: bool, T: float, P: float) -
     return th.liquid_molar_volume(phase.zs, T, P, phase) if liquid else phase.V()
 
 
-def stream_properties(th: "_Thermo", st: _State) -> dict[str, Any]:
+def stream_properties(th: "_Thermo", st: _State, notes: dict[str, Any] | None = None) -> dict[str, Any]:
     """Derived properties of a solved stream (T140); a property that is unavailable is left out.
 
     Mass basis from molar masses. Density is total mass over total volume of the phases.
     Enthalpy and entropy are those of the property method (its reference state). Heat capacity
-    and viscosity are given for a single phase only: a mixture of phases has no unique value."""
+    and viscosity are given for a single phase only: a mixture of phases has no unique value.
+    `notes` takes the phases and volumes behind the values, for the calculation steps (T1409)."""
+    notes = {} if notes is None else notes
     if st.F <= _ZERO_FLOW or st.zs is None:
         return {}
     masses = [z * m / 1000 for z, m in zip(st.zs, th.constants.MWs)]
@@ -1812,10 +1823,15 @@ def stream_properties(th: "_Thermo", st: _State) -> dict[str, Any]:
             dense_gas = _supercritical(res)
             gas = res.liquid0 if dense_gas else res.gas
             props, single_gas, single_liquid = th.props, vf == 1.0, vf == 0.0 and not two_liquids
+            notes.update(found=res, gas=gas, vapor_fraction=vf, two_liquids=two_liquids)
 
             def volume() -> float:
-                total = vf * _phase_volume(th, gas, False, st.T, st.P) if vf > 0 else 0.0
-                return total + ((1 - vf) * _phase_volume(th, res.liquid0, True, st.T, st.P) if vf < 1 else 0.0)
+                parts = [("vapor", vf, _phase_volume(th, gas, False, st.T, st.P))] if vf > 0 else []
+                if vf < 1:
+                    parts.append(("liquid", 1 - vf, _phase_volume(th, res.liquid0, True, st.T, st.P)))
+                    notes["liquid_volume"] = th.liquid_volume_from
+                notes["volumes"] = parts
+                return sum((share * V for _, share, V in parts), 0.0)
 
             def heat_capacity() -> float | None:
                 if th.package == "IAPWS97":

@@ -243,7 +243,8 @@
       "equipment": ["Equipment", "Ekipman"],
       "run": ["Run", "Çalışma"],
       "trial": ["Trial", "Deneme"],
-      "input": ["Input", "Girdi"]
+      "input": ["Input", "Girdi"],
+      "phase": ["Phase", "Faz"]
     },
     "names": {
       "npv": ["Net present value", "Net bugünkü değer"],
@@ -253,7 +254,8 @@
       "project_npv": ["Net present value of the project after tax", "Vergi sonrası proje net bugünkü değeri"],
       "equity_npv": ["Net present value of the owners", "Öz sermayenin net bugünkü değeri"],
       "recycle": ["Recycle at {{id}}", "{{id}} geri dönüşü"],
-      "optimiser": ["Optimiser", "Optimizasyon"]
+      "optimiser": ["Optimiser", "Optimizasyon"],
+      "stream": ["Stream {{id}}", "{{id}} akımı"]
     },
     "values": {
       "capacity": ["Size A", "Boyut A"],
@@ -385,7 +387,19 @@
       "objective": ["Objective", "Amaç"],
       "trials": ["Trials", "Deneme sayısı"],
       "failed_trials": ["Trials without a solution", "Çözümü olmayan denemeler"],
-      "smallest_move": ["Smallest move between two trials, as a share of the range", "İki deneme arasındaki en küçük yer değiştirme, aralığa oranla"]
+      "smallest_move": ["Smallest move between two trials, as a share of the range", "İki deneme arasındaki en küçük yer değiştirme, aralığa oranla"],
+      "molar_mass": ["Molar mass M", "Molar kütle M"],
+      "component_molar_mass": ["Molar mass M_i", "Molar kütle M_i"],
+      "mass_fraction": ["Mass fraction w", "Kütle kesri w"],
+      "molar_enthalpy": ["Molar enthalpy h", "Molar entalpi h"],
+      "enthalpy_flow": ["Enthalpy flow", "Entalpi debisi"],
+      "ideal_gas_enthalpy": ["Ideal gas", "İdeal gaz"],
+      "enthalpy_departure": ["Departure", "Sapma"],
+      "molar_volume": ["Molar volume V", "Molar hacim V"],
+      "density": ["Density ρ", "Yoğunluk ρ"],
+      "volumetric_flow": ["Volumetric flow", "Hacimsel debi"],
+      "ideal_gas_heat_capacity": ["Heat capacity of the ideal gas", "İdeal gazın ısı kapasitesi"],
+      "molar_heat_capacity": ["Molar heat capacity Cp", "Molar ısı kapasitesi Cp"]
     },
     "steps": {
       "cost": {
@@ -687,6 +701,66 @@
           "title": ["The search ended without a result", "Arama sonuçsuz bitti"],
           "text": ["No trial could be solved and met the constraints.", "Çözülebilen ve kısıtlara uyan bir deneme yok."]
         }
+      },
+      "flash": {
+        "k_values_curve": {
+          "title": ["K-values (your own curves)", "K değerleri (kendi eğrileriniz)"],
+          "text": ["Each K-value comes from the coefficients entered for the component; one without coefficients uses its vapour pressure.", "Her K değeri bileşen için girilen katsayılardan gelir; katsayısı olmayan bileşende buhar basıncı kullanılır."]
+        },
+        "k_values_grayson": {
+          "title": ["K-values (Grayson–Streed)", "K değerleri (Grayson–Streed)"],
+          "text": ["Fugacity coefficient of the pure liquid, activity coefficient from the solubility parameters and fugacity coefficient of the gas from Redlich–Kwong.", "Saf sıvının fugasite katsayısı, çözünürlük parametrelerinden aktivite katsayısı ve Redlich–Kwong ile gazın fugasite katsayısı."]
+        }
+      },
+      "stream": {
+        "phases_single": {
+          "title": ["Phases of the stream", "Akımın fazları"],
+          "text": ["At its temperature and pressure the stream has one phase.", "Akım, kendi sıcaklığında ve basıncında tek fazlıdır."]
+        },
+        "phases_two": {
+          "title": ["Phases of the stream", "Akımın fazları"],
+          "text": ["Vapour and liquid in equilibrium; β is the molar share of the vapour.", "Buhar ve sıvı dengededir; β buharın molar payıdır."]
+        },
+        "phases_liquids": {
+          "title": ["Phases of the stream", "Akımın fazları"],
+          "text": ["The liquid splits into two liquids.", "Sıvı iki ayrı sıvıya ayrılır."]
+        },
+        "molar_mass": {
+          "title": ["Molar mass and mass flow", "Molar kütle ve kütle debisi"],
+          "text": ["From the composition and the molar masses of the components.", "Bileşimden ve bileşenlerin molar kütlelerinden."]
+        },
+        "enthalpy_eos": {
+          "title": ["Enthalpy (equation of state)", "Entalpi (hal denklemi)"],
+          "text": ["Ideal gas from 298.15 K, plus the departure of each phase from the equation of state.", "298,15 K'den ideal gaz ve her fazın hal denkleminden gelen sapması."]
+        },
+        "enthalpy_activity": {
+          "title": ["Enthalpy (ideal gas and liquid)", "Entalpi (ideal gaz ve sıvı)"],
+          "text": ["The vapour is an ideal gas. The departure of the liquid holds its heat of vaporisation and the excess enthalpy of the activity model.", "Buhar ideal gazdır. Sıvının sapması, buharlaşma ısısını ve aktivite modelinin fazlalık entalpisini içerir."]
+        },
+        "enthalpy_steam": {
+          "title": ["Enthalpy (steam tables)", "Entalpi (buhar tabloları)"],
+          "text": ["From IAPWS-IF97.", "IAPWS-IF97'den."]
+        },
+        "density_correlation": {
+          "title": ["Density (liquid volume from correlations)", "Yoğunluk (sıvı hacmi bağıntılardan)"],
+          "text": ["The liquid volume comes from the correlations of the components, not from the property method, because cubic equations of state are poor there. The volume of a vapour comes from the property method.", "Sıvı hacmi özellik yönteminden değil, bileşenlerin bağıntılarından gelir; çünkü kübik hal denklemleri burada zayıftır. Buharın hacmi özellik yönteminden gelir."]
+        },
+        "density_method": {
+          "title": ["Density (property method)", "Yoğunluk (özellik yöntemi)"],
+          "text": ["The volume of each phase comes from the property method.", "Her fazın hacmi özellik yönteminden gelir."]
+        },
+        "heat_capacity_gas": {
+          "title": ["Heat capacity of the gas", "Gazın ısı kapasitesi"],
+          "text": ["Ideal-gas heat capacity plus the departure from the property method.", "İdeal gaz ısı kapasitesi ve özellik yönteminden gelen sapma."]
+        },
+        "heat_capacity_liquid": {
+          "title": ["Heat capacity of the liquid", "Sıvının ısı kapasitesi"],
+          "text": ["From the correlations of the pure liquids, whatever the property method.", "Özellik yöntemi ne olursa olsun, saf sıvıların bağıntılarından."]
+        },
+        "heat_capacity_steam": {
+          "title": ["Heat capacity (steam tables)", "Isı kapasitesi (buhar tabloları)"],
+          "text": ["From IAPWS-IF97.", "IAPWS-IF97'den."]
+        }
       }
     },
     "refs": {
@@ -703,8 +777,16 @@
       "wang_henke": ["Wang & Henke, Hydrocarbon Process. 45 (8) (1966) 155", "Wang & Henke, Hydrocarbon Process. 45 (8) (1966) 155"],
       "naphtali_sandholm": ["Naphtali & Sandholm, AIChE J. 17 (1971) 148", "Naphtali & Sandholm, AIChE J. 17 (1971) 148"],
       "krishnamurthy_taylor": ["Krishnamurthy & Taylor, AIChE J. 31 (1985) 449", "Krishnamurthy & Taylor, AIChE J. 31 (1985) 449"],
-      "scipy_optimize": ["Search methods of SciPy (scipy.optimize): Brent for one input, COBYLA and SLSQP for several", "SciPy arama yöntemleri (scipy.optimize): tek girdide Brent, çok girdide COBYLA ve SLSQP"]
-    }
+      "scipy_optimize": ["Search methods of SciPy (scipy.optimize): Brent for one input, COBYLA and SLSQP for several", "SciPy arama yöntemleri (scipy.optimize): tek girdide Brent, çok girdide COBYLA ve SLSQP"],
+      "unifac": ["Fredenslund, Jones & Prausnitz, AIChE J. 21 (1975) 1086 (UNIFAC)", "Fredenslund, Jones & Prausnitz, AIChE J. 21 (1975) 1086 (UNIFAC)"],
+      "unifac_dortmund": ["Weidlich & Gmehling, Ind. Eng. Chem. Res. 26 (1987) 1372 (modified UNIFAC, Dortmund)", "Weidlich & Gmehling, Ind. Eng. Chem. Res. 26 (1987) 1372 (modified UNIFAC, Dortmund)"]
+    },
+    "phases": {
+      "vapor": ["Vapour", "Buhar"],
+      "liquid": ["Liquid", "Sıvı"],
+      "second_liquid": ["Second liquid", "İkinci sıvı"]
+    },
+    "choose_stream": ["Properties of a stream", "Bir akımın özellikleri"]
   },
   "quantities": {
     "hot": ["Hot", "Sıcak"],

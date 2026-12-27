@@ -50,6 +50,9 @@ PACKAGE_REFERENCES = {
     "PSRK": "psrk",
     "GRAYSON": "grayson_streed",
     "LKP": "lkp",
+    "UNIFAC": "unifac",
+    "UNIFAC_DORTMUND": "unifac_dortmund",
+    "IAPWS97": "iapws_if97",
 }
 
 
@@ -77,7 +80,11 @@ def trace(steps: list[dict[str, Any]], references: list[str]) -> dict[str, Any]:
 
 
 def k_value_family(package: str) -> str:
-    """Which K-value expression the package uses: ideal, activity or eos."""
+    """Which K-value expression the package uses: ideal, activity or eos, a curve of the user or that of Grayson and Streed."""
+    if package == "KVALUE":
+        return "curve"
+    if package == "GRAYSON":
+        return "grayson"
     if package == "IDEAL":
         return "ideal"
     if package in ("NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "MARGULES", "VANLAAR", "REGULAR", "FLORY"):

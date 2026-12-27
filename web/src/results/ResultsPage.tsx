@@ -67,7 +67,7 @@ export function ResultsPage() {
     if (some(results.units)) views.units = <UnitResultCards results={results} doc={doc} />;
     if (some(results.profiles)) views.profiles = Object.entries(results.profiles!).map(([id, profile]) => <ProfileCharts key={id} unitId={id} profile={profile} doc={doc} />);
     if (results.balance) views.balance = <BalanceSection balance={results.balance} doc={doc} />;
-    if (some(results.traces)) views.steps = <TraceSection traces={results.traces!} doc={doc} />;
+    if (some(results.traces) || some(done?.traces)) views.steps = <TraceSection traces={results.traces ?? {}} streams={done?.traces} doc={doc} />;
     if (results.study && (results.study.adjustments.length || results.study.sensitivity)) views.studies = <StudyTables study={results.study} />;
     if (loads.length) views.heat = <PinchSection loads={loads} />;
     if (doc.units.some((u) => u.type !== "feed" && u.type !== "product")) views.equipment = <DocumentsSection doc={doc} results={results} kind="equipment" />;

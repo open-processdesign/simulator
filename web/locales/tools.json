@@ -4490,5 +4490,15 @@
     "seed": ["Random seed", "Rastgele sayı tohumu"],
     "best": ["Best found · inputs → objective", "Bulunan en iyi sonuç · girdiler → amaç"],
     "help": ["The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.", "Önizleme girdileri 0–1 aralığına, kısıtları sınırlarına göre ölçekler. İlk arama olağan taramayı kullanır. Ek başlangıçlar tohumu kullanır ve daha fazla çözüm gerektirebilir. Küçük tam sayı kümeleri tümüyle taranır."]
+  },
+  "studyGoals": {
+    "economics": ["Economics", "Ekonomi"],
+    "footprint": ["Product capacity", "Ürün kapasitesi"],
+    "recovery": ["Component recovery", "Bileşen geri kazanımı"],
+    "waste_mass": ["Annual waste mass if this outlet is discarded", "Bu çıkış atılırsa yıllık atık kütlesi"],
+    "product_mass": ["Annual capacity · mass of all product outlets", "Yıllık kapasite · tüm ürün çıkışlarının kütlesi"],
+    "power": ["Total utility demand (W)", "Toplam yardımcı işletme ihtiyacı (W)"],
+    "npv": ["NPV · module cost and utilities only (USD)", "Net bugünkü değer · yalnız modül ve yardımcı işletme maliyeti (USD)"],
+    "basis": ["Uses the annual revenue, whole operating years and discount rate from Economics. Revenue stays fixed. Only total module capital and annual utilities are charged. Other capital and operating costs are excluded.", "Ekonomi bölümündeki yıllık geliri, tam yıl olarak işletme süresini ve iskonto oranını kullanır. Gelir sabittir. Yalnız toplam modül yatırımı ve yıllık yardımcı işletme gideri düşülür. Diğer yatırım ve işletme giderleri kapsam dışıdır."]
   }
 }

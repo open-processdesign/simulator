@@ -1889,3 +1889,9 @@ The table that joins steps with limits is `web/src/results/stepLimits.ts`. A tes
 ## D951 — Seeded local searches in the Study preview (T1502)
 
 Keep the original scan and its scaling. The additional starts use a local seeded generator on the unit box. Each input uses its bound span, each constraint its largest absolute bound (one if zero), and the objective its existing scan scale. Retain all feasible trials in the shared search cache. Exhaustive integer searches need no additional starts. Limit interactive starts to 32 to bound repeated work per request. A preview reports the best point found and does not change saved Study settings.
+
+## D953 — Scope of the additional Study objectives (T1504)
+
+Capacity counts the annual mass of all product outlets on the footprint report's operating basis. Missing feed carbon factors do not enter that mass. Utility emissions remain explicitly scoped to utilities. A selected waste outlet is evaluated as mixed waste by the waste report. Neither selection changes outlet classifications. Total utility demand sums utility consumption in watts.
+
+The Study NPV is a before-tax comparison with fixed annual revenue. Use USD, whole operating years and discount rate from Economics. Each trial supplies total module capital and annual utility costs to the cash flow calculation. Do not add a separate annual OPEX input that could already include the same utilities. The label and help state the limited scope. Missing economic inputs or incomplete costs prevent a value.

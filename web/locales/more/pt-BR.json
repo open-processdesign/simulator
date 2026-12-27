@@ -7645,7 +7645,11 @@
   "Test both endpoints": "Testar os dois extremos",
   "Objective change (upper − lower), other inputs fixed": "Variação do objetivo (superior − inferior), com as outras entradas fixas",
   "Solving…": "Resolvendo…",
-  "Could not solve both endpoints.": "Não foi possível resolver os dois extremos."
+  "Could not solve both endpoints.": "Não foi possível resolver os dois extremos.",
+  "Starts (1–32)": "Pontos de partida (1–32)",
+  "Random seed": "Semente aleatória",
+  "Best found · inputs → objective": "Melhor resultado · entradas → objetivo",
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "A prévia escala as entradas para 0–1 e as restrições por seus limites. A primeira busca usa a varredura usual. Pontos de partida adicionais usam a semente e podem exigir mais cálculos. Malhas pequenas de inteiros são percorridas por completo."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Não executados",

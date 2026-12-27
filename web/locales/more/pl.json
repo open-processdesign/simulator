@@ -7645,7 +7645,11 @@
   "Test both endpoints": "Sprawdź oba końce",
   "Objective change (upper − lower), other inputs fixed": "Zmiana celu (górna − dolna), pozostałe dane bez zmian",
   "Solving…": "Rozwiązywanie…",
-  "Could not solve both endpoints.": "Nie udało się rozwiązać obu końców."
+  "Could not solve both endpoints.": "Nie udało się rozwiązać obu końców.",
+  "Starts (1–32)": "Punkty startowe (1–32)",
+  "Random seed": "Ziarno losowe",
+  "Best found · inputs → objective": "Najlepszy wynik · dane → cel",
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "Podgląd skaluje dane do 0–1, a ograniczenia według ich granic. Pierwsze wyszukiwanie używa zwykłego przeglądu. Dodatkowe punkty startowe używają ziarna i mogą wymagać więcej obliczeń. Małe siatki liczb całkowitych są przeszukiwane w całości."
  },
  "plurals": {
   "Save {{count}} flowsheets": {

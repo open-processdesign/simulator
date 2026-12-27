@@ -7645,7 +7645,11 @@
   "Test both endpoints": "दोनों सिरे जाँचें",
   "Objective change (upper − lower), other inputs fixed": "उद्देश्य में बदलाव (ऊपरी − निचला), बाकी इनपुट स्थिर",
   "Solving…": "हल हो रहा है…",
-  "Could not solve both endpoints.": "दोनों सिरे हल नहीं हो सके।"
+  "Could not solve both endpoints.": "दोनों सिरे हल नहीं हो सके।",
+  "Starts (1–32)": "आरंभ बिंदु (1–32)",
+  "Random seed": "यादृच्छिक बीज",
+  "Best found · inputs → objective": "सर्वोत्तम परिणाम · इनपुट → उद्देश्य",
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "पूर्वावलोकन इनपुट को 0–1 पर और प्रतिबंधों को उनकी सीमाओं से मापता है। पहली खोज सामान्य स्कैन का उपयोग करती है। अतिरिक्त आरंभ बिंदु बीज का उपयोग करते हैं और अधिक गणनाएँ माँग सकते हैं। पूर्णांकों के छोटे ग्रिड पूरे खोजे जाते हैं।"
  },
  "places": {
   "analysis.validation.coverage.not_run": "नहीं चलाए गए",

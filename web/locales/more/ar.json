@@ -7645,7 +7645,11 @@
   "Test both endpoints": "تجربة الطرفين",
   "Objective change (upper − lower), other inputs fixed": "تغير الهدف (الأعلى − الأدنى) مع ثبات المدخلات الأخرى",
   "Solving…": "جارٍ الحل…",
-  "Could not solve both endpoints.": "تعذر حل الطرفين."
+  "Could not solve both endpoints.": "تعذر حل الطرفين.",
+  "Starts (1–32)": "نقاط البداية (1–32)",
+  "Random seed": "بذرة عشوائية",
+  "Best found · inputs → objective": "أفضل نتيجة · المدخلات → الهدف",
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "تحوّل المعاينة المدخلات إلى المجال 0–1 والقيود بحسب حدودها. يستخدم البحث الأول المسح المعتاد. تستخدم نقاط البداية الإضافية البذرة وقد تتطلب حسابات أكثر. تُفحص الشبكات الصغيرة من الأعداد الصحيحة كاملة."
  },
  "plurals": {
   "Save {{count}} flowsheets": {

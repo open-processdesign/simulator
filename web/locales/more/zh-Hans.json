@@ -7645,7 +7645,11 @@
   "Test both endpoints": "试算两个端点",
   "Objective change (upper − lower), other inputs fixed": "目标变化（上限 − 下限），其他输入不变",
   "Solving…": "正在求解…",
-  "Could not solve both endpoints.": "两个端点未能求解。"
+  "Could not solve both endpoints.": "两个端点未能求解。",
+  "Starts (1–32)": "起点数（1–32）",
+  "Random seed": "随机种子",
+  "Best found · inputs → objective": "最佳结果 · 输入 → 目标",
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "预览将输入缩放到 0–1，并按界限缩放约束。第一次搜索使用常规扫描。额外的起点使用该种子，可能需要更多次求解。小的整数网格会全部搜索。"
  },
  "places": {
   "analysis.electrolyte_fit.kind": "拟合对象",

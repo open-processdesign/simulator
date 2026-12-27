@@ -7645,7 +7645,11 @@
   "Test both endpoints": "Provare entrambi gli estremi",
   "Objective change (upper − lower), other inputs fixed": "Variazione dell’obiettivo (superiore − inferiore), altri dati fissi",
   "Solving…": "Risoluzione in corso…",
-  "Could not solve both endpoints.": "Non è stato possibile risolvere entrambi gli estremi."
+  "Could not solve both endpoints.": "Non è stato possibile risolvere entrambi gli estremi.",
+  "Starts (1–32)": "Punti di partenza (1–32)",
+  "Random seed": "Seme casuale",
+  "Best found · inputs → objective": "Miglior risultato · dati → obiettivo",
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "L’anteprima scala i dati a 0–1 e i vincoli secondo i loro limiti. La prima ricerca usa la scansione consueta. I punti di partenza aggiuntivi usano il seme e possono richiedere più calcoli. Le piccole griglie di interi vengono esplorate per intero."
  },
  "plurals": {
   "Save {{count}} flowsheets": {

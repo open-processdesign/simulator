@@ -7645,7 +7645,11 @@
   "Test both endpoints": "양 끝점 시험",
   "Objective change (upper − lower), other inputs fixed": "목표의 변화(상한 − 하한), 다른 입력은 고정",
   "Solving…": "계산 중…",
-  "Could not solve both endpoints.": "두 끝점을 풀 수 없었습니다."
+  "Could not solve both endpoints.": "두 끝점을 풀 수 없었습니다.",
+  "Starts (1–32)": "시작점 수(1–32)",
+  "Random seed": "난수 시드",
+  "Best found · inputs → objective": "최선의 결과 · 입력 → 목표",
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "미리 보기는 입력을 0–1로, 제약을 그 한계로 스케일링합니다. 첫 탐색은 일반 스캔을 사용합니다. 추가 시작점은 시드를 사용하며 계산이 더 필요할 수 있습니다. 작은 정수 격자는 전부 탐색합니다."
  },
  "places": {
   "flowsheet.type": "형식",

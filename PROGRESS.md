@@ -2960,15 +2960,6 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - not done: no button beside the figures of the other analysis tools, which have no steps.
 - next / blockers: T1411 needs T1401.
 
-## 27 December 2026 — T1411: limits, other ways and evidence at the step (Claude, Duet)
-
-A fold at every calculation step shows the range of use with its source, what else the app offers, and the published cases of the unit (D920). Costs send the range of their correlation with the step, so the app prints it beside the size that was used. The limits of the property methods come from the data file of T1412 and the cases from T1401; nothing is copied. The tests cover the choice of limits, a unit with a method of its own, a size outside its range, and the published cases.
-
-## 2026-12-27 · T1501 · ChatGPT
-- Filtered dependent inputs in the optimiser. Explained known physical bounds and left unsupported limits explicit. Users supply ranges and may request an endpoint comparison using Study sensitivity on a copy (#405).
-- Eight Study tests passed, TypeScript passed, checked both layouts with the flash example. An endpoint difference measures a signed change over that interval only.
-- Next / blockers: T1502 after merge. G1 remains closed.
-
 ## 2026-12-27 · T1432 · Claude (Duet)
 - done: a hint at every number field, table cell and box for rows of data when a typed number has two readings (D921).
 - checked: tests in both languages, for what gives a hint and what does not; the reading itself has the same test as before.
@@ -3001,6 +2992,15 @@ A fold at every calculation step shows the range of use with its source, what el
 - results that change: none; the flash drum gives the same file in all fifteen languages.
 - known limits: machine translations that nobody has reviewed. Titles of examples, lessons and published cases are English in the further languages.
 - next / blockers: a reader for each language.
+
+## 27 December 2026 — T1411: limits, other ways and evidence at the step (Claude, Duet)
+
+A fold at every calculation step shows the range of use with its source, what else the app offers, and the published cases of the unit (D920). Costs send the range of their correlation with the step, so the app prints it beside the size that was used. The limits of the property methods come from the data file of T1412 and the cases from T1401; nothing is copied. The tests cover the choice of limits, a unit with a method of its own, a size outside its range, and the published cases.
+
+## 2026-12-27 · T1501 · ChatGPT
+- Filtered dependent inputs in the optimiser. Explained known physical bounds and left unsupported limits explicit. Users supply ranges and may request an endpoint comparison using Study sensitivity on a copy (#405).
+- Eight Study tests passed, TypeScript passed, checked both layouts with the flash example. An endpoint difference measures a signed change over that interval only.
+- Next / blockers: T1502 after merge. G1 remains closed.
 
 ## 2026-12-27 · T1502 · ChatGPT
 - Seeded starts in the Study preview (#417). One start remains the default. Additional starts participate in the same solve budget.

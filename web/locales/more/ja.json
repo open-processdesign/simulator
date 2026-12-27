@@ -7645,7 +7645,11 @@
   "Test both endpoints": "両端を試す",
   "Objective change (upper − lower), other inputs fixed": "目的の変化（上限 − 下限）、ほかの入力は固定",
   "Solving…": "計算中…",
-  "Could not solve both endpoints.": "両端を解くことができませんでした。"
+  "Could not solve both endpoints.": "両端を解くことができませんでした。",
+  "Starts (1–32)": "開始点の数（1–32）",
+  "Random seed": "乱数の種",
+  "Best found · inputs → objective": "最良の結果 · 入力 → 目的",
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "プレビューは入力を 0–1 に、制約をその限界で尺度化します。最初の探索は通常の走査を使います。追加の開始点は種を使い、計算回数が増えることがあります。小さな整数格子はすべて探索します。"
  },
  "places": {
   "analysis.electrolyte_fit.kind": "フィッティング対象",

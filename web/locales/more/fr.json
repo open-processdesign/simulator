@@ -7645,7 +7645,11 @@
   "Test both endpoints": "Tester les deux extrémités",
   "Objective change (upper − lower), other inputs fixed": "Variation de l’objectif (haut − bas), autres données fixes",
   "Solving…": "Résolution…",
-  "Could not solve both endpoints.": "Impossible de résoudre les deux extrémités."
+  "Could not solve both endpoints.": "Impossible de résoudre les deux extrémités.",
+  "Starts (1–32)": "Points de départ (1–32)",
+  "Random seed": "Graine aléatoire",
+  "Best found · inputs → objective": "Meilleur résultat · données → objectif",
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "L’aperçu ramène les données à 0–1 et les contraintes à leurs limites. La première recherche utilise le balayage habituel. Les départs supplémentaires utilisent la graine et peuvent demander plus de calculs. Les petites grilles d’entiers sont parcourues en entier."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Non calculés",

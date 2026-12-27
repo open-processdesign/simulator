@@ -7645,7 +7645,11 @@
   "Test both endpoints": "Uji kedua ujung",
   "Objective change (upper − lower), other inputs fixed": "Perubahan sasaran (atas − bawah), masukan lain tetap",
   "Solving…": "Menyelesaikan…",
-  "Could not solve both endpoints.": "Kedua ujung tidak dapat diselesaikan."
+  "Could not solve both endpoints.": "Kedua ujung tidak dapat diselesaikan.",
+  "Starts (1–32)": "Titik awal (1–32)",
+  "Random seed": "Benih acak",
+  "Best found · inputs → objective": "Hasil terbaik · masukan → sasaran",
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "Pratinjau menskalakan masukan ke 0–1 dan kendala menurut batasnya. Pencarian pertama memakai pemindaian biasa. Titik awal tambahan memakai benih dan mungkin memerlukan lebih banyak perhitungan. Kisi bilangan bulat yang kecil ditelusuri seluruhnya."
  },
  "places": {
   "flowsheet.type": "Tipe",

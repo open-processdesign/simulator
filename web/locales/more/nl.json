@@ -7645,7 +7645,11 @@
   "Test both endpoints": "Beide uiteinden proberen",
   "Objective change (upper − lower), other inputs fixed": "Verandering van het doel (boven − onder), andere invoer vast",
   "Solving…": "Bezig met oplossen…",
-  "Could not solve both endpoints.": "Beide uiteinden konden niet worden opgelost."
+  "Could not solve both endpoints.": "Beide uiteinden konden niet worden opgelost.",
+  "Starts (1–32)": "Startpunten (1–32)",
+  "Random seed": "Startwaarde voor toeval",
+  "Best found · inputs → objective": "Beste resultaat · invoer → doel",
+  "The preview scales inputs to 0–1 and constraints by their bounds. The first search uses the usual scan. Extra starts use the seed and may require more solves. Small integer grids are searched in full.": "De voorvertoning schaalt invoer naar 0–1 en beperkingen met hun grenzen. De eerste zoektocht gebruikt de gewone scan. Extra startpunten gebruiken de startwaarde en kunnen meer berekeningen vragen. Kleine rasters van gehele getallen worden volledig doorzocht."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Niet uitgevoerd",

@@ -2683,6 +2683,11 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - Checked editable replay, matched purities with different recoveries, impossible fixed cuts, failed solves, open balances and screening exclusions.
 - Next / blockers: T1374 uses the solved documents to size, cost and improve designs on one basis. No published ranking inferred.
 
+## 2026-12-27 · T1374 · ChatGPT
+- Added synthesis.evaluate.cost_and_search for the solved comparison. Hydraulic sizing, equipment and utility costs use a single basis (D853). Search is optional and cancellable between trials. Failed moves consume budget without replacing the incumbent.
+- Checked repeatability, charge and uncertainty arithmetic, missing data, budget exhaustion, cancellation and retention of results. For a reproducible timing run see [the measurement](validation/sequence-search.md).
+- Next / blockers: The first complete engine ranking exceeded the 5 s target. Browser timing is unmeasured. Duet reviews after T1373. Emtir remains unverified.
+
 ## 2026-12-27 · T1376, part 1 · Claude (Duet)
 - done: *Analysis → Studies → Distillation sequences* lists the sequences of T1371 side by side with the screening of T1372, in English and Turkish and at phone width; every one opens as a flowsheet in a tab of its own or is saved as a file (D776). Verdicts, reasons, costs and products come from the report (T1375), which can also be printed or saved as a Word file from here. They are tested with the invented comparisons of `engine/tests/sequence_cases.py`, which the app refuses to show.
 - checked: a browser test opens both sequences of a ternary feed, solves them, saves them and gets the same numbers from the file in another browser.

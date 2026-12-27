@@ -2725,6 +2725,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.
 - Next / blockers: T1501 after merge. G1 remains closed under D851 (#400).
 
+## 2026-12-27 · T1376 · Claude (Duet)
+- done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
+- checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.
+- results that change: none.
+- known limits: at the default targets of 98 % a sequence can take minutes in the browser. Mixtures with a wide boiling range (pentane, heptane, nonane) stop at `column_not_converged` ("negative flow") at once; they get no verdict.
+
 ## 2026-12-27 · T1400 · Claude (Duet)
 - done: `evidence_index` lists what every case of `validation/` covers: components, methods, kind of unit, temperature, pressure, composition and kind of evidence, read from the case files (D900).
 - checked: every case file is in the index and every compared value is counted once (`test_evidence_ranges.py`). 96 cases give 209 entries in about 5 ms.

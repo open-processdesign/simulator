@@ -2858,6 +2858,7 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none. `results.traces` has entries for loops and the optimiser; the answer of a failed run has a new field `traces`.
 - not done: why SciPy ended a search is not recorded, because `study.py` belongs to ChatGPT's track.
 - next / blockers: T1409.
+
 ## 2026-12-27 · T1400 · Claude (Duet)
 - done: `evidence_index` lists what every case of `validation/` covers: components, methods, kind of unit, temperature, pressure, composition and kind of evidence, read from the case files (D900).
 - checked: every case file is in the index and every compared value is counted once (`test_evidence_ranges.py`). 96 cases give 209 entries in about 5 ms.

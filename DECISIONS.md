@@ -1598,6 +1598,10 @@ Three choices keep the sides apart: templates get a file beside the OPD file, so
 
 Not registered, with reasons: an automatic mode that changes the property method (the choice stays with the user), genetic algorithms and NSGA-II (thousands of solves of seconds each), a composite score of reliability, detailed plant layout. Languages and 3D are registered as asked, and come last.
 
+## D950 — Study preview checkpoints (T1500)
+
+One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
+
 ## D932 — One file says what every property method can do (Claude, Duet; T1412)
 
 `engine/opd_engine/methods/methods.json` holds kind, phases, needed data, binary parameters, range and limits of the 24 methods, each statement with its source. The engine and the site read the same file. It is JSON and not a Python table because the site needs it without the engine; the bundle of the engine now takes `*.json` too.

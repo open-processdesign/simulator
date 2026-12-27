@@ -1020,6 +1020,72 @@ def screen_sequences_json(comparison_json: str) -> str:
     return json.dumps(screen_sequences(json.loads(comparison_json)), allow_nan=False)
 
 
+def _with_comparison(comparison: dict[str, Any], run: Any) -> dict[str, Any]:
+    from pydantic import ValidationError
+
+    from .adapter import Severity
+    from .diagrams import _issue
+    from .synthesis.contract import Comparison
+
+    try:
+        return {"ok": True, "comparison": run(Comparison.model_validate(comparison)).to_dict(), "issues": []}
+    except (ValidationError, ValueError, TypeError) as exc:
+        issue = _issue(Severity.ERROR, "invalid_document", where="comparison", detail=str(exc)[:200])
+        return {"ok": False, "comparison": None, "issues": [_issue_dict(issue)]}
+
+
+def evaluate_sequences(comparison: dict[str, Any], request: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The screened comparison with its rigorous solutions at equal purity (see synthesis/evaluate.py).
+
+    request: {"candidate"?: id}. One candidate can take a minute, so the screen asks for them one by one; the others
+    keep what they have.
+    """
+    from .synthesis.contract import Comparison
+    from .synthesis.evaluate import evaluate
+
+    only = (request or {}).get("candidate")
+
+    def run(found: Comparison) -> Comparison:
+        if only is None:
+            return evaluate(found)
+        chosen = [c for c in found.candidates if c.id == only]
+        if not chosen:
+            raise ValueError(f"no candidate {only}")
+        answer = evaluate(found.model_copy(update={"candidates": chosen}))
+        return answer.model_copy(update={"candidates": [answer.candidates[0] if c.id == only else c for c in found.candidates]})
+
+    return _with_comparison(comparison, run)
+
+
+def evaluate_sequences_json(comparison_json: str, request_json: str = "{}") -> str:
+    return json.dumps(evaluate_sequences(json.loads(comparison_json), json.loads(request_json)), allow_nan=False)
+
+
+def cost_sequences(comparison: dict[str, Any], request: dict[str, Any], stop: Any = None) -> dict[str, Any]:
+    """The solved comparison with sizes and costs, improved within a budget (see synthesis/evaluate.py).
+
+    request: {"operating_hours": h/year, "capital_charge": 1/year, "relative_uncertainty": share, "budget"?: further
+    solutions of a flowsheet}. `stop(done)` is asked before each of them with their number so far; a true answer ends
+    the search with the best result.
+    """
+    from .synthesis.evaluate import cost_and_search
+
+    done = 0
+
+    def ask() -> bool:
+        nonlocal done
+        if stop(done):
+            return True
+        done += 1
+        return False
+
+    return _with_comparison(comparison, lambda c: cost_and_search(c, **request, stop=ask if stop is not None else None))
+
+
+def cost_sequences_json(comparison_json: str, request_json: str, stop: Any = None) -> str:
+    return json.dumps(cost_sequences(json.loads(comparison_json), json.loads(request_json), stop), allow_nan=False)
+
+
 def sequence_report(comparison: dict[str, Any]) -> dict[str, Any]:
     """The verdict on every candidate of a comparison and the report of its reasons (see synthesis/report.py)."""
     from .synthesis import report as module
@@ -1030,3 +1096,26 @@ def sequence_report(comparison: dict[str, Any]) -> dict[str, Any]:
 
 def sequence_report_json(comparison_json: str) -> str:
     return json.dumps(sequence_report(json.loads(comparison_json)), allow_nan=False)
+
+
+# A single bounded-lifetime study checkpoint per browser worker.
+_study_checkpoint = None
+
+
+def study_step_json(doc_json: str, request_json: str) -> str:
+    from .adapters.study_steps import Steps
+
+    global _study_checkpoint
+    ask = json.loads(request_json)
+    identity = (doc_json, ask["mode"], ask["request"])
+    if ask["offset"] == 0:
+        _study_checkpoint = (identity, Steps(_load_engine("reference")))
+    if _study_checkpoint is None or _study_checkpoint[0] != identity:
+        raise ValueError("Study inputs changed")
+    steps = _study_checkpoint[1]
+    if len(steps.history) != ask["offset"]:
+        raise ValueError("Study checkpoint expired")
+    result = steps.advance(json.loads(doc_json), ask["mode"], ask["request"])
+    if not result["paused"]:
+        _study_checkpoint = None
+    return json.dumps(result, allow_nan=False)

@@ -2720,6 +2720,11 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: Claude Duet goes on with T1400 after T1375 and T1376, ChatGPT with T1500 after T1377. Gate G1 is closed.
 
+## 2026-12-27 · T1500 · ChatGPT
+- Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
+- 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.
+- Next / blockers: T1501 after merge. G1 remains closed under D851 (#400).
+
 ## 2026-12-27 · T1412 · Claude (Duet)
 - done: one data file on what each of the 24 property methods can do, with a source for every statement (D932). The suggestion, the comparison, the Thermodynamics page and the engine read it.
 - checked: the statements against the engine that applies the methods (vapour, number of liquids, names of the parameters, refused components, ranges; `test_methods_catalogue.py`). The suggestion for the 21 examples is the same as before.

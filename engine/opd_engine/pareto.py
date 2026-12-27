@@ -83,7 +83,8 @@ class _ParetoRunner(StudyRunner):
         return result
 
 
-def _optimise(document, ask, simulate):
+def _optimise(document, ask, simulate, progress=None):
+    from .adapters.study_steps import Pause
     study = Study.model_validate(document.get("study") or {})
     spec = OptimizeSpec(variables=ask.variables, constraints=ask.constraints, **ask.objectives[0].model_dump())
     study = study.model_copy(update={"optimize": spec, "sensitivity": None})
@@ -156,6 +157,10 @@ def _optimise(document, ask, simulate):
                 # This is a result formula with no dependants or input writes.
                 runner.formulas[formula_id] = (formula, compile_formula(expression)[0])
                 run({"objective": objective, "goal": "minimize"}, {"weights": [w / d for w in weights]})
+    except Pause:
+        if progress is None:
+            raise
+        progress["paused"] = True
     except _BudgetReached:
         limited = True
 
@@ -181,6 +186,9 @@ def _optimise(document, ask, simulate):
         index = min(range(len(front)), key=lambda i: math.hypot(*(
             (v - b) / (w - b) for v, b, w in zip(front[i], best, worst) if w > b)))
         knee = points[index]
+    if progress is not None and progress.pop("paused", False):
+        progress["points"] = points
+        raise Pause
     return {"ok": bool(front), "objectives": [obj.model_dump() for obj in ask.objectives],
             "variables": [entry.variable.model_dump() for entry in ask.variables], "points": points,
             "ideal": ideal, "nadir": nadir, "knee": knee, "failed_points": list(runner.failed.values()),

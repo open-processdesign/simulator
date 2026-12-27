@@ -3,7 +3,8 @@
  * (`opd_engine/synthesis/report.py`, shape in its docstring) into sentences and tables, in the language and units of the
  * user. The sentences are fixed templates, `sequence_report` in `locales/tools.json`. Nothing is calculated here.
  *
- * A screen can use `lineText` for single reasons, or print the whole with `exportSequenceReport` (export.ts).
+ * For a screen: `lineText` for a note or reason, `figureText` and `quantityName` for a number, `statusText` and `partText` for the
+ * words of a verdict and of a part; `exportSequenceReport` (export.ts) prints the whole or saves it as a Word file.
  */
 import type { TFunction } from "i18next";
 import { issueText } from "@/flowsheet/SidePanel";
@@ -38,14 +39,16 @@ export interface SequenceReport {
   sources: SequenceSource[];
 }
 
-/** What every text needs: the language, the units and the names of the components. */
-export interface SequenceTexts { report: SequenceReport; t: TFunction; units: Units; lang: string | undefined }
+/** What every text needs: the language, the units and the names of the components. `sequence` names a candidate; without it that is its id. */
+export interface SequenceTexts { report: SequenceReport; t: TFunction; units: Units; lang: string | undefined; sequence?: (id: string) => string }
 
 const FRACTIONS = new Set(["purity", "recovery", "mole_fraction", "vapor_fraction", "required", "reached"]);
 const own = (t: TFunction, key: string, options: Record<string, unknown> = {}): string => t(`sequence_report.${key}`, options);
 const words = (code: string) => code.replace(/_/g, " ");
 
 const nameOf = ({ report }: SequenceTexts, id: string) => report.components.find((c) => c.id === id)?.name ?? id;
+/** Parameters that hold ids of candidates. */
+const SEQUENCES = new Set(["best", "other", "others", "candidates"]);
 const listOf = (lang: string | undefined, items: string[]) => new Intl.ListFormat(lang, { type: "conjunction" }).format(items);
 
 export function quantityName({ t, ...rest }: SequenceTexts, f: Pick<SequenceFigure, "quantity" | "component">): string {
@@ -68,6 +71,18 @@ export function figureValue({ t, units, lang }: SequenceTexts, f: SequenceFigure
   return { text: formatNumber(units.toDisplay(kind, f.value), lang, units.digits(kind) + extra), unit: units.unit(kind) };
 }
 
+/** A figure with its unit, for a sentence. */
+export function figureText(texts: SequenceTexts, f: SequenceFigure, extra = 0): string {
+  const { text, unit } = figureValue(texts, f, extra);
+  return unit && unit !== "–" ? `${text} ${unit}` : text;
+}
+
+export const statusText = (t: TFunction, status: SequenceCandidate["status"]) => own(t, `statuses.${status}`);
+
+/** The words for a part of the calculation and what became of it. */
+export const partText = (t: TFunction, part: string, status: string) =>
+  ({ part: own(t, `parts.${part}`), status: own(t, `part_statuses.${status}`, { defaultValue: words(status) }) });
+
 /** The text of an issue or assumption named in a reason, without its full stop. */
 function codeText(texts: SequenceTexts, code: string, unit: string): string {
   const { t } = texts;
@@ -85,19 +100,20 @@ export function lineText(texts: SequenceTexts, line: SequenceLine, group: "notes
   const { t, lang, report } = texts;
   const values: Record<string, string> = {};
   for (const [name, value] of Object.entries(line.params)) {
-    values[name] = Array.isArray(value) ? listOf(lang, value.map((v) => nameOf(texts, v)))
-      : name === "component" ? nameOf(texts, value)
+    const named = (id: string) => (SEQUENCES.has(name) ? texts.sequence?.(id) ?? id : nameOf(texts, id));
+    values[name] = Array.isArray(value) ? listOf(lang, value.map(named))
+      : name === "component" || SEQUENCES.has(name) ? named(value)
         : name === "balance" ? own(t, `balances.${value}`, { defaultValue: words(value) })
           : name === "issue" || name === "assumption" ? codeText(texts, value, String(line.params.unit ?? ""))
             : value;
   }
   let extra = 0;
-  const shown = () => line.figures.map((f) => ({ f, ...figureValue(texts, f, extra) }));
-  const alike = () => shown().some((a, i, all) => all.slice(i + 1).some((b) => a.text === b.text && a.unit === b.unit && a.f.value !== b.f.value));
+  const shown = () => line.figures.map((f) => ({ f, text: figureText(texts, f, extra) }));
+  const alike = () => shown().some((a, i, all) => all.slice(i + 1).some((b) => a.text === b.text && a.f.value !== b.f.value));
   while (extra < 6 && alike()) extra += 1;
-  for (const { f, text, unit } of shown()) {
+  for (const { f, text } of shown()) {
     const mark = marks && report.sources[f.source - 1] ? ` [${f.source}]` : "";
-    values[f.quantity] = `${text}${unit && unit !== "–" ? ` ${unit}` : ""}${mark}`;
+    values[f.quantity] = text + mark;
   }
   return own(t, `${group}.${line.code}`, { ...values, defaultValue: words(line.code) });
 }
@@ -123,13 +139,14 @@ function candidateBlocks(texts: SequenceTexts, c: SequenceCandidate): Block[] {
   const lines = (reasons: SequenceLine[]) => reasons.map((r) => lineText(texts, r, "reasons", true));
   const verdict = lines(c.reasons);
   return [
-    { kind: "heading", text: `${c.id}: ${own(t, `statuses.${c.status}`)}`, note: c.structure },
+    { kind: "heading", text: `${c.id}: ${statusText(t, c.status)}`, note: c.structure },
     ...(verdict.length ? [{ kind: "list" as const, items: verdict }] : []),
     { kind: "note", text: `${own(t, "columns")}: ${c.columns.map((s) => `${s.unit} ${nameOf(texts, s.light_key)} / ${nameOf(texts, s.heavy_key)}`).join("; ")}` },
     ...c.evidence.flatMap((e): Block[] => {
+      const { part, status } = partText(t, e.part, e.status);
       const more = lines(e.reasons).filter((text) => !verdict.includes(text)); // said once is enough
       return [
-        { kind: "step", text: `${own(t, `parts.${e.part}`)}: ${own(t, `part_statuses.${e.status}`, { defaultValue: words(e.status) })}` },
+        { kind: "step", text: `${part}: ${status}` },
         ...more.map((text) => ({ kind: "text" as const, text })),
         ...(e.figures.length ? [{ kind: "table" as const, table: figureTable(texts, e.figures) }] : []),
       ];

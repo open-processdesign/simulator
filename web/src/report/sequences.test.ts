@@ -82,6 +82,11 @@ describe("report of a comparison of sequences (T1375)", () => {
     expect(line("network_not_converged")).toContain("network not converged"); // its message needs a number that the reason does not have
   });
 
+  it("calls a sequence by the name that a screen gives it", () => {
+    const own = { ...texts("indistinguishable"), sequence: (id: string) => `<${id}>` };
+    expect(lineText(own, own.report.notes[1], "notes")).toBe("<SEQ-2> has the lowest annual cost, but cannot be distinguished from <SEQ-1>.");
+  });
+
   it("is a Word file too", async () => {
     const { model, parts } = sequenceReport(texts("costlier"));
     expect((await reportDocx(model, parts)).size).toBeGreaterThan(1000);

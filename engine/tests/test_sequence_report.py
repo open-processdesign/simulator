@@ -186,17 +186,21 @@ def test_every_code_has_a_text_in_both_languages_with_its_names_and_numbers(grou
     assert quantities <= set(TEXTS["quantities"])
 
 
-@pytest.mark.parametrize("feed, codes, statuses", [
-    ((0.9, 0.05, 0.05), {"best_of_screening", "clearly_worse"}, {"SEQ-1": "pending", "SEQ-2": "rejected"}),
-    ((1 / 3, 1 / 3, 1 / 3), {"best_of_screening", "within_screening_error"}, {"SEQ-1": "pending", "SEQ-2": "pending"}),
-])
-def test_a_screened_comparison_is_reported_with_its_numbers(feed, codes, statuses):
+def _screened(feed):
     mixture = [("benzene", "71-43-2"), ("toluene", "108-88-3"), ("p-xylene", "106-42-3")]
     doc = {"thermo": {"package": "PR"}, "components": [{"id": c, "name": c, "cas": cas} for c, cas in mixture]}
     request = {"feed": {"vapor_fraction": {"value": 0, "unit": "1"}, "pressure": {"value": 101325, "unit": "Pa"}, "molar_flow": {"value": 100, "unit": "mol/s"},
                         "mole_fractions": {c: x for (c, _), x in zip(mixture, feed)}},
                "targets": [{"component": c, "purity": 0.98, "recovery": 0.97} for c, _ in mixture]}
-    found = judged(runtime.screen_sequences(runtime.distillation_sequences(doc, request)["comparison"])["comparison"])
+    return runtime.screen_sequences(runtime.distillation_sequences(doc, request)["comparison"])["comparison"]
+
+
+@pytest.mark.parametrize("feed, codes, statuses", [
+    ((0.9, 0.05, 0.05), {"best_of_screening", "clearly_worse"}, {"SEQ-1": "pending", "SEQ-2": "rejected"}),
+    ((1 / 3, 1 / 3, 1 / 3), {"best_of_screening", "within_screening_error"}, {"SEQ-1": "pending", "SEQ-2": "pending"}),
+])
+def test_a_screened_comparison_is_reported_with_its_numbers(feed, codes, statuses):
+    found = judged(_screened(feed))
     assert "fixture" not in {n["code"] for n in found["notes"]}
     assert {c["id"]: c["status"] for c in found["candidates"]} == statuses
     parts = [part for c in found["candidates"] for part in c["evidence"]]
@@ -209,3 +213,30 @@ def test_the_assumptions_of_the_screening_have_texts():
     source = (Path(__file__).resolve().parents[1] / "opd_engine" / "synthesis" / "screening.py").read_text(encoding="utf-8")
     codes = {code for code in ("key_volatility", "constant_volatility", "sharp_split", "diagram_no_equilibrium") if f'"{code}"' in source}
     assert len(codes) == 4 and codes <= set(TEXTS["issues"])
+
+
+def test_the_whole_chain_ends_in_a_reasoned_report():
+    """Generated, screened, solved and costed: the same two sequences, judged with a small and with a large uncertainty (criteria of #380)."""
+    from opd_engine.synthesis.evaluate import cost_and_search, evaluate
+
+    solved = evaluate(Comparison.model_validate(_screened((1 / 3, 1 / 3, 1 / 3))))
+    texts = json.loads((Path(__file__).resolve().parents[2] / "web" / "locales" / "en.json").read_text(encoding="utf-8"))
+    tools = json.loads((Path(__file__).resolve().parents[2] / "web" / "locales" / "tools.json").read_text(encoding="utf-8"))
+    names = {**TEXTS["quantities"], **texts["flowsheet"]["specs"], **tools["analysis"].get("costs", {}).get("names", {}), **texts["analysis"]["costs"]["names"]}
+    utilities = texts["analysis"]["utilities"]["names"]
+    for uncertainty, second, code in ((0.001, "rejected", "costlier"), (0.5, "accepted", "cannot_be_distinguished")):
+        costed = cost_and_search(solved, operating_hours=8000, capital_charge=0.2, relative_uncertainty=uncertainty)
+        found = judged(costed.to_dict())
+        first, other = found["candidates"]
+        assert found["origin"] == "calculated" and "fixture" not in {n["code"] for n in found["notes"]}
+        assert first["status"] == "accepted" and first["reasons"][0]["code"] == "lowest_cost"
+        assert (other["status"], [r["code"] for r in other["reasons"]]) == (second, [code])
+        cost = {c.id: c.cost.annual_cost.value for c in costed.candidates}
+        figures = {f["quantity"]: f["value"] for f in other["reasons"][0]["figures"]}
+        assert figures["difference"] == pytest.approx(cost[other["id"]] - cost[first["id"]])
+        assert figures["uncertainty"] == pytest.approx(uncertainty * (cost["SEQ-1"] ** 2 + cost["SEQ-2"] ** 2) ** 0.5)
+        assert [p["part"] for p in other["evidence"]] == ["screening", "rigorous", "cost"]
+        for candidate in found["candidates"]:
+            for f in [*found["basis"], *(f for p in candidate["evidence"] for f in p["figures"])]:
+                assert found["sources"][f["source"] - 1]["ref"]
+                assert f["quantity"] in names or f["quantity"].rpartition("_")[0] in utilities, f["quantity"]

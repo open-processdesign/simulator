@@ -1768,3 +1768,14 @@ Every sequence was also solved with rigorous columns (`stage_column.py`) that ma
 | T-x-y diagram of ethanol and water at 1 atm | place of the azeotrope with UNIFAC | 351.3 K, 0.89 ethanol |
 
 On three feeds one sequence has no cost because its rigorous solution did not converge, so nothing is concluded from them. The costs are for 8000 h/year and a capital charge of 0.2, before the search for better stage counts. Mixtures of four components have duties only.
+
+## Verdicts on distillation sequences (T1375; `engine/tests/test_sequence_report.py`)
+
+The report calculates one thing itself, whether the difference of two annual costs is larger than its uncertainty √(u² + u_best²) (JCGM 100:2008, eq. 10; D772). Everything else in it is copied from the other parts with its source.
+
+| Checked against | What | Result |
+|---|---|---|
+| By hand: uncertainties of 30,000 and 40,000 USD/year give 50,000 | verdict at a difference of 49,999, 50,000 and 50,001 USD/year | not distinguishable, not distinguishable, rejected |
+| Costs of T1374 for benzene, toluene and p-xylene in equal parts | difference and uncertainty in the report | the same as calculated from the two costs |
+
+Not checked: whether the uncertainty that the user enters is right. It decides the verdict when the costs are close.

@@ -60,7 +60,7 @@ test("a whole flowsheet with several methods: where they part, costs, what depen
   await openExample(page, "Methanol–water column (NRTL)");
   await page.goto("./#/analysis");
   await page.locator("main nav").getByRole("button", { name: "Model comparison", exact: true }).click();
-  await page.getByLabel("Compare", { exact: true }).selectOption({ label: "Whole flowsheet" });
+  await page.locator("label", { hasText: /^Compare/ }).locator("select").selectOption({ label: "Whole flowsheet" });
   await page.getByRole("button", { name: "Compare", exact: true }).click({ timeout: 120_000 });
   const region = (name: string) => page.getByRole("region", { name, exact: true });
   await expect(region("Where the methods part").getByText(/^The two methods part at|^No unit differs/)).toBeVisible({ timeout: 120_000 });

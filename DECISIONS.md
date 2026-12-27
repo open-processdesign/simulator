@@ -1598,6 +1598,10 @@ Three choices keep the sides apart: templates get a file beside the OPD file, so
 
 Not registered, with reasons: an automatic mode that changes the property method (the choice stays with the user), genetic algorithms and NSGA-II (thousands of solves of seconds each), a composite score of reliability, detailed plant layout. Languages and 3D are registered as asked, and come last.
 
+## D950 — Study preview checkpoints (T1500)
+
+One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
+
 ## D900 — What a published case covers is read from its file, not from its solution (Claude, Duet; T1400)
 
 The index of the cases holds only what a file states: feeds, specifications, conditions of a calculation and the reference values. Solving a case would give the temperatures and compositions inside a plant as well, but those are answers of our own engine and nobody published them. What is not stated is `None`, and later steps have to say "not stated". Five rules follow:

@@ -1,0 +1,3601 @@
+{
+ "costlier": {
+  "version": "0.1",
+  "origin": "fixture",
+  "validation": "ternary",
+  "notes": [
+   {
+    "code": "fixture",
+    "params": {},
+    "figures": []
+   },
+   {
+    "code": "best",
+    "params": {
+     "best": "SEQ-1"
+    },
+    "figures": []
+   }
+  ],
+  "halted": [],
+  "components": [
+   {
+    "id": "isopentane",
+    "name": "isopentane",
+    "letter": "A"
+   },
+   {
+    "id": "pentane",
+    "name": "pentane",
+    "letter": "B"
+   },
+   {
+    "id": "hexane",
+    "name": "hexane",
+    "letter": "C"
+   }
+  ],
+  "problem": [
+   {
+    "quantity": "molar_flow",
+    "value": 100.0,
+    "unit": "mol/s",
+    "source": 1
+   },
+   {
+    "quantity": "vapor_fraction",
+    "value": 0.0,
+    "unit": "1",
+    "source": 1
+   },
+   {
+    "quantity": "pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 1
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "pentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "hexane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "column_pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 3
+   },
+   {
+    "quantity": "reflux_ratio_factor",
+    "value": 1.2,
+    "unit": "1",
+    "source": 4
+   }
+  ],
+  "basis": [
+   {
+    "quantity": "cost_index",
+    "value": 600.0,
+    "unit": "1",
+    "source": 5
+   },
+   {
+    "quantity": "operating_hours",
+    "value": 8000.0,
+    "unit": "h/year",
+    "source": 5
+   },
+   {
+    "quantity": "capital_charge",
+    "value": 0.2,
+    "unit": "1/year",
+    "source": 5
+   },
+   {
+    "quantity": "steam_price",
+    "value": 1e-08,
+    "unit": "USD/J",
+    "source": 5
+   }
+  ],
+  "currency": "USD",
+  "cost_year": "2020",
+  "candidates": [
+   {
+    "id": "SEQ-1",
+    "structure": "A/BC, B/C",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     }
+    ],
+    "status": "accepted",
+    "reasons": [
+     {
+      "code": "lowest_cost",
+      "params": {},
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 500000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "kept",
+      "reasons": [
+       {
+        "code": "within_screening_error",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.05,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.1,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     },
+     {
+      "part": "rigorous",
+      "status": "solved",
+      "reasons": [
+       {
+        "code": "targets_met",
+        "params": {},
+        "figures": []
+       }
+      ],
+      "figures": [
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 6,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 6,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "reboiler_duty",
+        "value": 1200000.0,
+        "unit": "W",
+        "source": 9
+       }
+      ]
+     },
+     {
+      "part": "cost",
+      "status": "costed",
+      "reasons": [],
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 500000.0,
+        "unit": "USD/year",
+        "source": 5
+       },
+       {
+        "quantity": "uncertainty",
+        "value": 30000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "SEQ-2",
+    "structure": "AB/C, A/B",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     }
+    ],
+    "status": "rejected",
+    "reasons": [
+     {
+      "code": "costlier",
+      "params": {
+       "best": "SEQ-1"
+      },
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 600000.0,
+        "unit": "USD/year",
+        "source": 5
+       },
+       {
+        "quantity": "best_cost",
+        "value": 500000.0,
+        "unit": "USD/year",
+        "source": 5
+       },
+       {
+        "quantity": "difference",
+        "value": 100000.0,
+        "unit": "USD/year",
+        "source": 10
+       },
+       {
+        "quantity": "uncertainty",
+        "value": 50000.0,
+        "unit": "USD/year",
+        "source": 10
+       }
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "kept",
+      "reasons": [
+       {
+        "code": "within_screening_error",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.05,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.1,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     },
+     {
+      "part": "rigorous",
+      "status": "solved",
+      "reasons": [
+       {
+        "code": "targets_met",
+        "params": {},
+        "figures": []
+       }
+      ],
+      "figures": [
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 11,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 11,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "reboiler_duty",
+        "value": 1200000.0,
+        "unit": "W",
+        "source": 9
+       }
+      ]
+     },
+     {
+      "part": "cost",
+      "status": "costed",
+      "reasons": [],
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 600000.0,
+        "unit": "USD/year",
+        "source": 5
+       },
+       {
+        "quantity": "uncertainty",
+        "value": 40000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "kind": "input",
+    "ref": "feed"
+   },
+   {
+    "kind": "input",
+    "ref": "targets"
+   },
+   {
+    "kind": "input",
+    "ref": "pressure"
+   },
+   {
+    "kind": "input",
+    "ref": "reflux_ratio_factor"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S2"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S4"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S5"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "unit": "T-1"
+   },
+   {
+    "kind": "calculation",
+    "ref": "synthesis.report:judge"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S3"
+   }
+  ]
+ },
+ "indistinguishable": {
+  "version": "0.1",
+  "origin": "fixture",
+  "validation": "ternary",
+  "notes": [
+   {
+    "code": "fixture",
+    "params": {},
+    "figures": []
+   },
+   {
+    "code": "best_shared",
+    "params": {
+     "best": "SEQ-2",
+     "others": [
+      "SEQ-1"
+     ]
+    },
+    "figures": []
+   }
+  ],
+  "halted": [],
+  "components": [
+   {
+    "id": "isopentane",
+    "name": "isopentane",
+    "letter": "A"
+   },
+   {
+    "id": "pentane",
+    "name": "pentane",
+    "letter": "B"
+   },
+   {
+    "id": "hexane",
+    "name": "hexane",
+    "letter": "C"
+   }
+  ],
+  "problem": [
+   {
+    "quantity": "molar_flow",
+    "value": 100.0,
+    "unit": "mol/s",
+    "source": 1
+   },
+   {
+    "quantity": "vapor_fraction",
+    "value": 0.0,
+    "unit": "1",
+    "source": 1
+   },
+   {
+    "quantity": "pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 1
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "pentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "hexane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "column_pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 3
+   },
+   {
+    "quantity": "reflux_ratio_factor",
+    "value": 1.2,
+    "unit": "1",
+    "source": 4
+   }
+  ],
+  "basis": [
+   {
+    "quantity": "cost_index",
+    "value": 600.0,
+    "unit": "1",
+    "source": 5
+   },
+   {
+    "quantity": "operating_hours",
+    "value": 8000.0,
+    "unit": "h/year",
+    "source": 5
+   },
+   {
+    "quantity": "capital_charge",
+    "value": 0.2,
+    "unit": "1/year",
+    "source": 5
+   },
+   {
+    "quantity": "steam_price",
+    "value": 1e-08,
+    "unit": "USD/J",
+    "source": 5
+   }
+  ],
+  "currency": "USD",
+  "cost_year": "2020",
+  "candidates": [
+   {
+    "id": "SEQ-2",
+    "structure": "AB/C, A/B",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     }
+    ],
+    "status": "accepted",
+    "reasons": [
+     {
+      "code": "lowest_cost",
+      "params": {},
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 500000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     },
+     {
+      "code": "cannot_be_distinguished",
+      "params": {
+       "other": "SEQ-1"
+      },
+      "figures": [
+       {
+        "quantity": "difference",
+        "value": 40000.0,
+        "unit": "USD/year",
+        "source": 6
+       },
+       {
+        "quantity": "uncertainty",
+        "value": 50000.0,
+        "unit": "USD/year",
+        "source": 6
+       }
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "kept",
+      "reasons": [
+       {
+        "code": "within_screening_error",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.05,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.1,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     },
+     {
+      "part": "rigorous",
+      "status": "solved",
+      "reasons": [
+       {
+        "code": "targets_met",
+        "params": {},
+        "figures": []
+       }
+      ],
+      "figures": [
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 7,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 7,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 8,
+        "component": "pentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 8,
+        "component": "pentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 9,
+        "component": "hexane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 9,
+        "component": "hexane"
+       },
+       {
+        "quantity": "reboiler_duty",
+        "value": 1200000.0,
+        "unit": "W",
+        "source": 10
+       }
+      ]
+     },
+     {
+      "part": "cost",
+      "status": "costed",
+      "reasons": [],
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 500000.0,
+        "unit": "USD/year",
+        "source": 5
+       },
+       {
+        "quantity": "uncertainty",
+        "value": 40000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "SEQ-1",
+    "structure": "A/BC, B/C",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     }
+    ],
+    "status": "accepted",
+    "reasons": [
+     {
+      "code": "cannot_be_distinguished",
+      "params": {
+       "other": "SEQ-2"
+      },
+      "figures": [
+       {
+        "quantity": "difference",
+        "value": 40000.0,
+        "unit": "USD/year",
+        "source": 6
+       },
+       {
+        "quantity": "uncertainty",
+        "value": 50000.0,
+        "unit": "USD/year",
+        "source": 6
+       }
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "kept",
+      "reasons": [
+       {
+        "code": "within_screening_error",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.05,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.1,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     },
+     {
+      "part": "rigorous",
+      "status": "solved",
+      "reasons": [
+       {
+        "code": "targets_met",
+        "params": {},
+        "figures": []
+       }
+      ],
+      "figures": [
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 11,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 11,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 8,
+        "component": "pentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 8,
+        "component": "pentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 9,
+        "component": "hexane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 9,
+        "component": "hexane"
+       },
+       {
+        "quantity": "reboiler_duty",
+        "value": 1200000.0,
+        "unit": "W",
+        "source": 10
+       }
+      ]
+     },
+     {
+      "part": "cost",
+      "status": "costed",
+      "reasons": [],
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 540000.0,
+        "unit": "USD/year",
+        "source": 5
+       },
+       {
+        "quantity": "uncertainty",
+        "value": 30000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "kind": "input",
+    "ref": "feed"
+   },
+   {
+    "kind": "input",
+    "ref": "targets"
+   },
+   {
+    "kind": "input",
+    "ref": "pressure"
+   },
+   {
+    "kind": "input",
+    "ref": "reflux_ratio_factor"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure"
+   },
+   {
+    "kind": "calculation",
+    "ref": "synthesis.report:judge"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S3"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S4"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S5"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "unit": "T-1"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S2"
+   }
+  ]
+ },
+ "not_converged": {
+  "version": "0.1",
+  "origin": "fixture",
+  "validation": "ternary",
+  "notes": [
+   {
+    "code": "fixture",
+    "params": {},
+    "figures": []
+   },
+   {
+    "code": "best",
+    "params": {
+     "best": "SEQ-1"
+    },
+    "figures": []
+   },
+   {
+    "code": "undecided",
+    "params": {
+     "candidates": [
+      "SEQ-2"
+     ]
+    },
+    "figures": []
+   }
+  ],
+  "halted": [],
+  "components": [
+   {
+    "id": "isopentane",
+    "name": "isopentane",
+    "letter": "A"
+   },
+   {
+    "id": "pentane",
+    "name": "pentane",
+    "letter": "B"
+   },
+   {
+    "id": "hexane",
+    "name": "hexane",
+    "letter": "C"
+   }
+  ],
+  "problem": [
+   {
+    "quantity": "molar_flow",
+    "value": 100.0,
+    "unit": "mol/s",
+    "source": 1
+   },
+   {
+    "quantity": "vapor_fraction",
+    "value": 0.0,
+    "unit": "1",
+    "source": 1
+   },
+   {
+    "quantity": "pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 1
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "pentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "hexane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "column_pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 3
+   },
+   {
+    "quantity": "reflux_ratio_factor",
+    "value": 1.2,
+    "unit": "1",
+    "source": 4
+   }
+  ],
+  "basis": [
+   {
+    "quantity": "cost_index",
+    "value": 600.0,
+    "unit": "1",
+    "source": 5
+   },
+   {
+    "quantity": "operating_hours",
+    "value": 8000.0,
+    "unit": "h/year",
+    "source": 5
+   },
+   {
+    "quantity": "capital_charge",
+    "value": 0.2,
+    "unit": "1/year",
+    "source": 5
+   },
+   {
+    "quantity": "steam_price",
+    "value": 1e-08,
+    "unit": "USD/J",
+    "source": 5
+   }
+  ],
+  "currency": "USD",
+  "cost_year": "2020",
+  "candidates": [
+   {
+    "id": "SEQ-1",
+    "structure": "A/BC, B/C",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     }
+    ],
+    "status": "accepted",
+    "reasons": [
+     {
+      "code": "lowest_cost",
+      "params": {},
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 500000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "kept",
+      "reasons": [
+       {
+        "code": "within_screening_error",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.05,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.1,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     },
+     {
+      "part": "rigorous",
+      "status": "solved",
+      "reasons": [
+       {
+        "code": "targets_met",
+        "params": {},
+        "figures": []
+       }
+      ],
+      "figures": [
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 6,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 6,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "reboiler_duty",
+        "value": 1200000.0,
+        "unit": "W",
+        "source": 9
+       }
+      ]
+     },
+     {
+      "part": "cost",
+      "status": "costed",
+      "reasons": [],
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 500000.0,
+        "unit": "USD/year",
+        "source": 5
+       },
+       {
+        "quantity": "uncertainty",
+        "value": 30000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "SEQ-2",
+    "structure": "AB/C, A/B",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     }
+    ],
+    "status": "undecided",
+    "reasons": [
+     {
+      "code": "not_converged",
+      "params": {
+       "unit": "T-2",
+       "issue": "column_not_converged"
+      },
+      "figures": []
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "kept",
+      "reasons": [
+       {
+        "code": "within_screening_error",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.05,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.1,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     },
+     {
+      "part": "rigorous",
+      "status": "not_converged",
+      "reasons": [
+       {
+        "code": "not_converged",
+        "params": {
+         "unit": "T-2",
+         "issue": "column_not_converged"
+        },
+        "figures": []
+       }
+      ],
+      "figures": []
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "kind": "input",
+    "ref": "feed"
+   },
+   {
+    "kind": "input",
+    "ref": "targets"
+   },
+   {
+    "kind": "input",
+    "ref": "pressure"
+   },
+   {
+    "kind": "input",
+    "ref": "reflux_ratio_factor"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S2"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S4"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S5"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "unit": "T-1"
+   }
+  ]
+ },
+ "infeasible": {
+  "version": "0.1",
+  "origin": "fixture",
+  "validation": "ternary",
+  "notes": [
+   {
+    "code": "fixture",
+    "params": {},
+    "figures": []
+   },
+   {
+    "code": "best",
+    "params": {
+     "best": "SEQ-2"
+    },
+    "figures": []
+   }
+  ],
+  "halted": [],
+  "components": [
+   {
+    "id": "isopentane",
+    "name": "isopentane",
+    "letter": "A"
+   },
+   {
+    "id": "pentane",
+    "name": "pentane",
+    "letter": "B"
+   },
+   {
+    "id": "hexane",
+    "name": "hexane",
+    "letter": "C"
+   }
+  ],
+  "problem": [
+   {
+    "quantity": "molar_flow",
+    "value": 100.0,
+    "unit": "mol/s",
+    "source": 1
+   },
+   {
+    "quantity": "vapor_fraction",
+    "value": 0.0,
+    "unit": "1",
+    "source": 1
+   },
+   {
+    "quantity": "pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 1
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "pentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "hexane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "column_pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 3
+   },
+   {
+    "quantity": "reflux_ratio_factor",
+    "value": 1.2,
+    "unit": "1",
+    "source": 4
+   }
+  ],
+  "basis": [
+   {
+    "quantity": "cost_index",
+    "value": 600.0,
+    "unit": "1",
+    "source": 5
+   },
+   {
+    "quantity": "operating_hours",
+    "value": 8000.0,
+    "unit": "h/year",
+    "source": 5
+   },
+   {
+    "quantity": "capital_charge",
+    "value": 0.2,
+    "unit": "1/year",
+    "source": 5
+   },
+   {
+    "quantity": "steam_price",
+    "value": 1e-08,
+    "unit": "USD/J",
+    "source": 5
+   }
+  ],
+  "currency": "USD",
+  "cost_year": "2020",
+  "candidates": [
+   {
+    "id": "SEQ-2",
+    "structure": "AB/C, A/B",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     }
+    ],
+    "status": "accepted",
+    "reasons": [
+     {
+      "code": "lowest_cost",
+      "params": {},
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 600000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "kept",
+      "reasons": [
+       {
+        "code": "within_screening_error",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.05,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.1,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     },
+     {
+      "part": "rigorous",
+      "status": "solved",
+      "reasons": [
+       {
+        "code": "targets_met",
+        "params": {},
+        "figures": []
+       }
+      ],
+      "figures": [
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 6,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 6,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "reboiler_duty",
+        "value": 1200000.0,
+        "unit": "W",
+        "source": 9
+       }
+      ]
+     },
+     {
+      "part": "cost",
+      "status": "costed",
+      "reasons": [],
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 600000.0,
+        "unit": "USD/year",
+        "source": 5
+       },
+       {
+        "quantity": "uncertainty",
+        "value": 40000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "SEQ-1",
+    "structure": "A/BC, B/C",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     }
+    ],
+    "status": "rejected",
+    "reasons": [
+     {
+      "code": "purity_not_reached",
+      "params": {
+       "component": "pentane"
+      },
+      "figures": [
+       {
+        "quantity": "required",
+        "value": 0.98,
+        "unit": "1",
+        "source": 5
+       },
+       {
+        "quantity": "reached",
+        "value": 0.97999,
+        "unit": "1",
+        "source": 5
+       }
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "kept",
+      "reasons": [
+       {
+        "code": "within_screening_error",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.05,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.1,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     },
+     {
+      "part": "rigorous",
+      "status": "infeasible",
+      "reasons": [
+       {
+        "code": "purity_not_reached",
+        "params": {
+         "component": "pentane"
+        },
+        "figures": [
+         {
+          "quantity": "required",
+          "value": 0.98,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "reached",
+          "value": 0.97999,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "kind": "input",
+    "ref": "feed"
+   },
+   {
+    "kind": "input",
+    "ref": "targets"
+   },
+   {
+    "kind": "input",
+    "ref": "pressure"
+   },
+   {
+    "kind": "input",
+    "ref": "reflux_ratio_factor"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S3"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S4"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S5"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "unit": "T-1"
+   }
+  ]
+ },
+ "eliminated": {
+  "version": "0.1",
+  "origin": "fixture",
+  "validation": "ternary",
+  "notes": [
+   {
+    "code": "fixture",
+    "params": {},
+    "figures": []
+   },
+   {
+    "code": "best",
+    "params": {
+     "best": "SEQ-1"
+    },
+    "figures": []
+   }
+  ],
+  "halted": [],
+  "components": [
+   {
+    "id": "isopentane",
+    "name": "isopentane",
+    "letter": "A"
+   },
+   {
+    "id": "pentane",
+    "name": "pentane",
+    "letter": "B"
+   },
+   {
+    "id": "hexane",
+    "name": "hexane",
+    "letter": "C"
+   }
+  ],
+  "problem": [
+   {
+    "quantity": "molar_flow",
+    "value": 100.0,
+    "unit": "mol/s",
+    "source": 1
+   },
+   {
+    "quantity": "vapor_fraction",
+    "value": 0.0,
+    "unit": "1",
+    "source": 1
+   },
+   {
+    "quantity": "pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 1
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "pentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "hexane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "column_pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 3
+   },
+   {
+    "quantity": "reflux_ratio_factor",
+    "value": 1.2,
+    "unit": "1",
+    "source": 4
+   }
+  ],
+  "basis": [
+   {
+    "quantity": "cost_index",
+    "value": 600.0,
+    "unit": "1",
+    "source": 5
+   },
+   {
+    "quantity": "operating_hours",
+    "value": 8000.0,
+    "unit": "h/year",
+    "source": 5
+   },
+   {
+    "quantity": "capital_charge",
+    "value": 0.2,
+    "unit": "1/year",
+    "source": 5
+   },
+   {
+    "quantity": "steam_price",
+    "value": 1e-08,
+    "unit": "USD/J",
+    "source": 5
+   }
+  ],
+  "currency": "USD",
+  "cost_year": "2020",
+  "candidates": [
+   {
+    "id": "SEQ-1",
+    "structure": "A/BC, B/C",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     }
+    ],
+    "status": "accepted",
+    "reasons": [
+     {
+      "code": "lowest_cost",
+      "params": {},
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 500000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "kept",
+      "reasons": [
+       {
+        "code": "within_screening_error",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.05,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.1,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     },
+     {
+      "part": "rigorous",
+      "status": "solved",
+      "reasons": [
+       {
+        "code": "targets_met",
+        "params": {},
+        "figures": []
+       }
+      ],
+      "figures": [
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 6,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 6,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "reboiler_duty",
+        "value": 1200000.0,
+        "unit": "W",
+        "source": 9
+       }
+      ]
+     },
+     {
+      "part": "cost",
+      "status": "costed",
+      "reasons": [],
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 500000.0,
+        "unit": "USD/year",
+        "source": 5
+       },
+       {
+        "quantity": "uncertainty",
+        "value": 30000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "SEQ-2",
+    "structure": "AB/C, A/B",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     }
+    ],
+    "status": "rejected",
+    "reasons": [
+     {
+      "code": "clearly_worse",
+      "params": {
+       "best": "SEQ-1"
+      },
+      "figures": [
+       {
+        "quantity": "screening_measure",
+        "value": 1.8,
+        "unit": "1",
+        "source": 5
+       },
+       {
+        "quantity": "best_measure",
+        "value": 1.0,
+        "unit": "1",
+        "source": 5
+       },
+       {
+        "quantity": "screening_error",
+        "value": 0.3,
+        "unit": "1",
+        "source": 5
+       }
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "eliminated",
+      "reasons": [
+       {
+        "code": "clearly_worse",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.8,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.3,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "kind": "input",
+    "ref": "feed"
+   },
+   {
+    "kind": "input",
+    "ref": "targets"
+   },
+   {
+    "kind": "input",
+    "ref": "pressure"
+   },
+   {
+    "kind": "input",
+    "ref": "reflux_ratio_factor"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S2"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S4"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S5"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "unit": "T-1"
+   }
+  ]
+ },
+ "halted": {
+  "version": "0.1",
+  "origin": "fixture",
+  "validation": "ternary",
+  "notes": [
+   {
+    "code": "fixture",
+    "params": {},
+    "figures": []
+   },
+   {
+    "code": "halted",
+    "params": {},
+    "figures": []
+   }
+  ],
+  "halted": [
+   {
+    "code": "azeotrope",
+    "params": {
+     "components": [
+      "pentane",
+      "hexane"
+     ]
+    },
+    "figures": [
+     {
+      "quantity": "temperature",
+      "value": 330.5,
+      "unit": "K",
+      "source": 1
+     },
+     {
+      "quantity": "pressure",
+      "value": 500000.0,
+      "unit": "Pa",
+      "source": 1
+     }
+    ]
+   }
+  ],
+  "components": [
+   {
+    "id": "isopentane",
+    "name": "isopentane",
+    "letter": "A"
+   },
+   {
+    "id": "pentane",
+    "name": "pentane",
+    "letter": "B"
+   },
+   {
+    "id": "hexane",
+    "name": "hexane",
+    "letter": "C"
+   }
+  ],
+  "problem": [
+   {
+    "quantity": "molar_flow",
+    "value": 100.0,
+    "unit": "mol/s",
+    "source": 2
+   },
+   {
+    "quantity": "vapor_fraction",
+    "value": 0.0,
+    "unit": "1",
+    "source": 2
+   },
+   {
+    "quantity": "pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 2
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 3,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 3,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 3,
+    "component": "pentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 3,
+    "component": "pentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 3,
+    "component": "hexane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 3,
+    "component": "hexane"
+   },
+   {
+    "quantity": "column_pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 4
+   },
+   {
+    "quantity": "reflux_ratio_factor",
+    "value": 1.2,
+    "unit": "1",
+    "source": 5
+   }
+  ],
+  "basis": [],
+  "candidates": [
+   {
+    "id": "SEQ-1",
+    "structure": "A/BC, B/C",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     }
+    ],
+    "status": "undecided",
+    "reasons": [
+     {
+      "code": "azeotrope",
+      "params": {
+       "components": [
+        "pentane",
+        "hexane"
+       ]
+      },
+      "figures": [
+       {
+        "quantity": "temperature",
+        "value": 330.5,
+        "unit": "K",
+        "source": 1
+       },
+       {
+        "quantity": "pressure",
+        "value": 500000.0,
+        "unit": "Pa",
+        "source": 1
+       }
+      ]
+     }
+    ],
+    "evidence": []
+   },
+   {
+    "id": "SEQ-2",
+    "structure": "AB/C, A/B",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     }
+    ],
+    "status": "undecided",
+    "reasons": [
+     {
+      "code": "azeotrope",
+      "params": {
+       "components": [
+        "pentane",
+        "hexane"
+       ]
+      },
+      "figures": [
+       {
+        "quantity": "temperature",
+        "value": 330.5,
+        "unit": "K",
+        "source": 1
+       },
+       {
+        "quantity": "pressure",
+        "value": 500000.0,
+        "unit": "Pa",
+        "source": 1
+       }
+      ]
+     }
+    ],
+    "evidence": []
+   }
+  ],
+  "sources": [
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure"
+   },
+   {
+    "kind": "input",
+    "ref": "feed"
+   },
+   {
+    "kind": "input",
+    "ref": "targets"
+   },
+   {
+    "kind": "input",
+    "ref": "pressure"
+   },
+   {
+    "kind": "input",
+    "ref": "reflux_ratio_factor"
+   }
+  ]
+ },
+ "stopped": {
+  "version": "0.1",
+  "origin": "fixture",
+  "validation": "ternary",
+  "notes": [
+   {
+    "code": "fixture",
+    "params": {},
+    "figures": []
+   },
+   {
+    "code": "best",
+    "params": {
+     "best": "SEQ-1"
+    },
+    "figures": []
+   },
+   {
+    "code": "undecided",
+    "params": {
+     "candidates": [
+      "SEQ-2"
+     ]
+    },
+    "figures": []
+   },
+   {
+    "code": "search_stopped",
+    "params": {},
+    "figures": []
+   }
+  ],
+  "halted": [],
+  "components": [
+   {
+    "id": "isopentane",
+    "name": "isopentane",
+    "letter": "A"
+   },
+   {
+    "id": "pentane",
+    "name": "pentane",
+    "letter": "B"
+   },
+   {
+    "id": "hexane",
+    "name": "hexane",
+    "letter": "C"
+   }
+  ],
+  "problem": [
+   {
+    "quantity": "molar_flow",
+    "value": 100.0,
+    "unit": "mol/s",
+    "source": 1
+   },
+   {
+    "quantity": "vapor_fraction",
+    "value": 0.0,
+    "unit": "1",
+    "source": 1
+   },
+   {
+    "quantity": "pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 1
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "pentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "hexane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "column_pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 3
+   },
+   {
+    "quantity": "reflux_ratio_factor",
+    "value": 1.2,
+    "unit": "1",
+    "source": 4
+   }
+  ],
+  "basis": [
+   {
+    "quantity": "cost_index",
+    "value": 600.0,
+    "unit": "1",
+    "source": 5
+   },
+   {
+    "quantity": "operating_hours",
+    "value": 8000.0,
+    "unit": "h/year",
+    "source": 5
+   },
+   {
+    "quantity": "capital_charge",
+    "value": 0.2,
+    "unit": "1/year",
+    "source": 5
+   },
+   {
+    "quantity": "steam_price",
+    "value": 1e-08,
+    "unit": "USD/J",
+    "source": 5
+   }
+  ],
+  "currency": "USD",
+  "cost_year": "2020",
+  "candidates": [
+   {
+    "id": "SEQ-1",
+    "structure": "A/BC, B/C",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     }
+    ],
+    "status": "accepted",
+    "reasons": [
+     {
+      "code": "lowest_cost",
+      "params": {},
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 500000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "kept",
+      "reasons": [
+       {
+        "code": "within_screening_error",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.05,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.1,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     },
+     {
+      "part": "rigorous",
+      "status": "solved",
+      "reasons": [
+       {
+        "code": "targets_met",
+        "params": {},
+        "figures": []
+       }
+      ],
+      "figures": [
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 6,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 6,
+        "component": "isopentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 7,
+        "component": "pentane"
+       },
+       {
+        "quantity": "purity",
+        "value": 0.981,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "recovery",
+        "value": 0.972,
+        "unit": "1",
+        "source": 8,
+        "component": "hexane"
+       },
+       {
+        "quantity": "reboiler_duty",
+        "value": 1200000.0,
+        "unit": "W",
+        "source": 9
+       }
+      ]
+     },
+     {
+      "part": "cost",
+      "status": "costed",
+      "reasons": [],
+      "figures": [
+       {
+        "quantity": "annual_cost",
+        "value": 500000.0,
+        "unit": "USD/year",
+        "source": 5
+       },
+       {
+        "quantity": "uncertainty",
+        "value": 30000.0,
+        "unit": "USD/year",
+        "source": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "SEQ-2",
+    "structure": "AB/C, A/B",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     }
+    ],
+    "status": "undecided",
+    "reasons": [
+     {
+      "code": "stopped_by_user",
+      "params": {},
+      "figures": []
+     }
+    ],
+    "evidence": [
+     {
+      "part": "screening",
+      "status": "kept",
+      "reasons": [
+       {
+        "code": "within_screening_error",
+        "params": {
+         "best": "SEQ-1"
+        },
+        "figures": [
+         {
+          "quantity": "screening_measure",
+          "value": 1.05,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "best_measure",
+          "value": 1.0,
+          "unit": "1",
+          "source": 5
+         },
+         {
+          "quantity": "screening_error",
+          "value": 0.1,
+          "unit": "1",
+          "source": 5
+         }
+        ]
+       }
+      ],
+      "figures": []
+     },
+     {
+      "part": "rigorous",
+      "status": "not_solved",
+      "reasons": [
+       {
+        "code": "stopped_by_user",
+        "params": {},
+        "figures": []
+       }
+      ],
+      "figures": []
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "kind": "input",
+    "ref": "feed"
+   },
+   {
+    "kind": "input",
+    "ref": "targets"
+   },
+   {
+    "kind": "input",
+    "ref": "pressure"
+   },
+   {
+    "kind": "input",
+    "ref": "reflux_ratio_factor"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S2"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S4"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "stream": "S5"
+   },
+   {
+    "kind": "calculation",
+    "ref": "tests.sequence_cases:figure",
+    "unit": "T-1"
+   }
+  ]
+ },
+ "generated": {
+  "version": "0.1",
+  "origin": "fixture",
+  "validation": "ternary",
+  "notes": [
+   {
+    "code": "fixture",
+    "params": {},
+    "figures": []
+   },
+   {
+    "code": "pending",
+    "params": {
+     "candidates": [
+      "SEQ-1",
+      "SEQ-2"
+     ]
+    },
+    "figures": []
+   }
+  ],
+  "halted": [],
+  "components": [
+   {
+    "id": "isopentane",
+    "name": "isopentane",
+    "letter": "A"
+   },
+   {
+    "id": "pentane",
+    "name": "pentane",
+    "letter": "B"
+   },
+   {
+    "id": "hexane",
+    "name": "hexane",
+    "letter": "C"
+   }
+  ],
+  "problem": [
+   {
+    "quantity": "molar_flow",
+    "value": 100.0,
+    "unit": "mol/s",
+    "source": 1
+   },
+   {
+    "quantity": "vapor_fraction",
+    "value": 0.0,
+    "unit": "1",
+    "source": 1
+   },
+   {
+    "quantity": "pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 1
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "pentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.3333333333333333,
+    "unit": "1",
+    "source": 1,
+    "component": "hexane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "column_pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 3
+   },
+   {
+    "quantity": "reflux_ratio_factor",
+    "value": 1.2,
+    "unit": "1",
+    "source": 4
+   }
+  ],
+  "basis": [],
+  "candidates": [
+   {
+    "id": "SEQ-1",
+    "structure": "A/BC, B/C",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     }
+    ],
+    "status": "pending",
+    "reasons": [],
+    "evidence": []
+   },
+   {
+    "id": "SEQ-2",
+    "structure": "AB/C, A/B",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     }
+    ],
+    "status": "pending",
+    "reasons": [],
+    "evidence": []
+   }
+  ],
+  "sources": [
+   {
+    "kind": "input",
+    "ref": "feed"
+   },
+   {
+    "kind": "input",
+    "ref": "targets"
+   },
+   {
+    "kind": "input",
+    "ref": "pressure"
+   },
+   {
+    "kind": "input",
+    "ref": "reflux_ratio_factor"
+   }
+  ]
+ },
+ "four_components": {
+  "version": "0.1",
+  "origin": "fixture",
+  "validation": "not_validated",
+  "notes": [
+   {
+    "code": "fixture",
+    "params": {},
+    "figures": []
+   },
+   {
+    "code": "not_validated",
+    "params": {},
+    "figures": []
+   }
+  ],
+  "halted": [],
+  "components": [
+   {
+    "id": "butane",
+    "name": "butane",
+    "letter": "A"
+   },
+   {
+    "id": "isopentane",
+    "name": "isopentane",
+    "letter": "B"
+   },
+   {
+    "id": "pentane",
+    "name": "pentane",
+    "letter": "C"
+   },
+   {
+    "id": "hexane",
+    "name": "hexane",
+    "letter": "D"
+   }
+  ],
+  "problem": [
+   {
+    "quantity": "molar_flow",
+    "value": 100.0,
+    "unit": "mol/s",
+    "source": 1
+   },
+   {
+    "quantity": "vapor_fraction",
+    "value": 0.0,
+    "unit": "1",
+    "source": 1
+   },
+   {
+    "quantity": "pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 1
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.25,
+    "unit": "1",
+    "source": 1,
+    "component": "butane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.25,
+    "unit": "1",
+    "source": 1,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.25,
+    "unit": "1",
+    "source": 1,
+    "component": "pentane"
+   },
+   {
+    "quantity": "mole_fraction",
+    "value": 0.25,
+    "unit": "1",
+    "source": 1,
+    "component": "hexane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "butane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "butane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "isopentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "pentane"
+   },
+   {
+    "quantity": "purity",
+    "value": 0.98,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "recovery",
+    "value": 0.97,
+    "unit": "1",
+    "source": 2,
+    "component": "hexane"
+   },
+   {
+    "quantity": "column_pressure",
+    "value": 500000.0,
+    "unit": "Pa",
+    "source": 3
+   },
+   {
+    "quantity": "reflux_ratio_factor",
+    "value": 1.2,
+    "unit": "1",
+    "source": 4
+   }
+  ],
+  "basis": [],
+  "candidates": [
+   {
+    "id": "SEQ-1",
+    "structure": "A/BCD, B/CD, C/D",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "butane",
+      "heavy_key": "isopentane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     },
+     {
+      "unit": "T-3",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     }
+    ],
+    "status": "undecided",
+    "reasons": [
+     {
+      "code": "outside_rigorous_scope",
+      "params": {},
+      "figures": []
+     }
+    ],
+    "evidence": []
+   },
+   {
+    "id": "SEQ-2",
+    "structure": "A/BCD, BC/D, B/C",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "butane",
+      "heavy_key": "isopentane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     },
+     {
+      "unit": "T-3",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     }
+    ],
+    "status": "undecided",
+    "reasons": [
+     {
+      "code": "outside_rigorous_scope",
+      "params": {},
+      "figures": []
+     }
+    ],
+    "evidence": []
+   },
+   {
+    "id": "SEQ-3",
+    "structure": "AB/CD, A/B, C/D",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "butane",
+      "heavy_key": "isopentane"
+     },
+     {
+      "unit": "T-3",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     }
+    ],
+    "status": "undecided",
+    "reasons": [
+     {
+      "code": "outside_rigorous_scope",
+      "params": {},
+      "figures": []
+     }
+    ],
+    "evidence": []
+   },
+   {
+    "id": "SEQ-4",
+    "structure": "ABC/D, A/BC, B/C",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "butane",
+      "heavy_key": "isopentane"
+     },
+     {
+      "unit": "T-3",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     }
+    ],
+    "status": "undecided",
+    "reasons": [
+     {
+      "code": "outside_rigorous_scope",
+      "params": {},
+      "figures": []
+     }
+    ],
+    "evidence": []
+   },
+   {
+    "id": "SEQ-5",
+    "structure": "ABC/D, AB/C, A/B",
+    "columns": [
+     {
+      "unit": "T-1",
+      "light_key": "pentane",
+      "heavy_key": "hexane"
+     },
+     {
+      "unit": "T-2",
+      "light_key": "isopentane",
+      "heavy_key": "pentane"
+     },
+     {
+      "unit": "T-3",
+      "light_key": "butane",
+      "heavy_key": "isopentane"
+     }
+    ],
+    "status": "undecided",
+    "reasons": [
+     {
+      "code": "outside_rigorous_scope",
+      "params": {},
+      "figures": []
+     }
+    ],
+    "evidence": []
+   }
+  ],
+  "sources": [
+   {
+    "kind": "input",
+    "ref": "feed"
+   },
+   {
+    "kind": "input",
+    "ref": "targets"
+   },
+   {
+    "kind": "input",
+    "ref": "pressure"
+   },
+   {
+    "kind": "input",
+    "ref": "reflux_ratio_factor"
+   }
+  ]
+ }
+}

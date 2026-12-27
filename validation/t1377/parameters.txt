@@ -1,0 +1,3 @@
+PR [('a', 'b', -0.002, 'database'), ('a', 'c', -0.0016, 'estimated'), ('b', 'c', -0.0004, 'estimated')]
+UNIQUAC [('a', 'b', 5.3, 'database'), ('b', 'a', -10.6, 'database'), ('a', 'c', -404.6, 'database'), ('c', 'a', 234.4, 'database'), ('b', 'c', 76.35, 'estimated'), ('c', 'b', -88.52, 'estimated')]
+NRTL [('a', 'b', -1.0, 'database'), ('b', 'a', 2.0, 'database'), ('a', 'b', 0.0, 'database'), ('b', 'a', 0.0, 'database'), ('a', 'b', 0.3, 'database'), ('a', 'c', 733.4, 'database'), ('c', 'a', -430.6, 'database'), ('a', 'c', 0.0, 'database'), ('c', 'a', 0.0, 'database'), ('a', 'c', 0.3, 'database'), ('b', 'c', 695.1, 'database'), ('c', 'b', -387.3, 'database'), ('b', 'c', 0.0, 'database'), ('c', 'b', 0.0, 'database'), ('b', 'c', 0.3, 'database')]

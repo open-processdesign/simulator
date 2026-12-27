@@ -2641,6 +2641,11 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: the maintainer decides whether the paper serves as a check of the ranking only; part 2 stays blocked.
 
+## 2026-12-27 · T1377 exploratory report · ChatGPT
+- Recorded both column sequences, original run logs and derived product purities and recoveries. No formal acceptance tolerance. Emtir was not rerun.
+- Checked extraction of 74 sequence records from saved logs.
+- Next / blockers: Ranking remains unverified at equal specifications. Formal validation still depends on T1373 and T1374.
+
 ## 2026-12-27 · T1377 comparison protocol · ChatGPT
 - Recorded prospective limits and their basis in D851. Checked original Patil, CET 76 and Wang tables. All three indirect winners in CET 76 lack paired column settings. No formal calculation or Emtir rerun.
 - Next / blockers: Merge D851 before comparison. Wait for T1373 and T1374. Emtir ranking remains unverified.

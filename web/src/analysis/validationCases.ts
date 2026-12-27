@@ -12,3 +12,5 @@ export const CASES = Object.values(import.meta.glob("../../../validation/*.case.
   .sort((a, b) => a.order - b.order);
 
 export const exampleOf = (c: ValidationCase) => EXAMPLES.find((e) => e.file === c.example)?.doc ?? null;
+/** Measured phase equilibria, which the engine can compare with any property method (T1422). */
+export const MEASURED = CASES.filter((c) => c.group === "vle" && c.source.kind === "experiment");

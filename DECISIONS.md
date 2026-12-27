@@ -1677,6 +1677,41 @@ The rules of D935 were run against 44 published azeotropes and miscibility gaps.
 - **What was not compared is said:** a method without an answer for a pair with a fact gets the caution `not_compared`.
 - **Remaining is not a recommendation.** Where nothing fitted to measurements is known, even Raoult's law remains, though the pair may have an azeotrope. The site must say so beside the result.
 
+## D937 — One flowsheet with every method (Claude, Duet; T1418)
+
+- **Copies.** `methods/variant.py` gives each copy its property method and parameters by the rules of the elimination (D933, D935): k_ij stay with their equation, and gases follow Henry's law where the method has it. The flowsheet's own method is taken exactly as the user has it. Methods of single units stay.
+- **Which methods.** The ones that the elimination did not leave out, plus the own one; without an elimination the usual family as before (T199). The user can tick any other, also one that was left out.
+- **Not solved twice.** The key is the whole input of a run (`runInput`) with the method in it. Solutions are kept while the process stays the same, whichever methods are shown; the last run of the flowsheet counts too. A solution that did not converge is kept as such; one where the engine broke off is asked for again.
+- **Stop** ends after the method that runs, because a solve in the browser cannot be broken off without starting Python again.
+
+## D938 — The unit at which two methods part (Claude, Duet; T1419)
+
+- **Same inlets.** Every unit is solved once more with the other method, alone, with the streams of the first solution. Comparing the two solved flowsheets would blame every unit behind the first difference.
+- **Order.** The first unit in the order of the calculation that differs is named. In a recycle that order begins where the loop is cut, and the answer says so.
+- **Heat** is compared as duty or power, each a difference of enthalpies inside one method. The enthalpies of a stream itself are never compared: their zero points differ by kilojoules per mole.
+- **A stream keeps its phase.** A boiling liquid at the temperature of the first method can be a wet vapour for the second. If the stream was one phase, it keeps phase and pressure, its temperature follows, and that shift is taken off the outlet difference.
+- **Thresholds**, by convention and shown on the screen: 1 % of the inlet flow for a component in an outlet, 1 K, 0.01 in the vapour fraction, 2 % of a duty and at least 100 J per mole of feed. They say what is worth looking at, not what is accurate.
+- Units with solids or with a method of their own, and salt solutions, are not compared.
+
+## D939 — Cost of the difference between methods (Claude, Duet; T1420)
+
+- `methods/cost.py` adds nothing of its own: equipment from `costing.py`, duties and powers from `utilities.py`, and the diameter of a rigorous column without one from `hydraulics.py`, as the comparison of distillation sequences does (T1374). Annual cost = total module cost × capital charge + utilities, with the same starting values (8000 h, 20 % per year).
+- One basis for all methods of a comparison: hours, capital charge, cost index and the default prices. It comes back with every answer.
+- A unit without a size or a duty without a utility gives no annual cost for that method. The units are named; the sums of what has a price are shown.
+
+## D940 — When a result depends on the method (Claude, Duet; T1421)
+
+A result changes with the method if the solutions lie further apart than its threshold: 0.005 in a product's mole fraction; one whole stage and more than 10 % of the stages; 10 % of a size or of the equipment cost; 5 % of a duty, of the utilities or of the annual cost; any change of the phase of a stream. An item of equipment or a duty that only some methods need changes too. The thresholds are conventions for what deserves a second look, chosen below the accuracy of the cost estimate; they stand beside every row.
+
+That the methods agree is never shown as accuracy. The list of steady results is folded, and the text says that all methods can be wrong together. A method without a solution is named: whether the flowsheet can be solved depends on the method too.
+
+## D942 — Methods against measurements (Claude, Duet; T1422)
+
+- **Which measurements speak** is decided by the rule of T1401 (D901) for the phase equilibria of the solved flowsheet. Conditions outside the measured range are listed with both sides. Only measured equilibria of the Validation Center are used, and every method is calculated at the measured points anew, with its default parameters. A method with parameters entered by the user for these components is not compared, because its points were not calculated with them.
+- **Independent** means that the measurements took no part in the parameters. The parameters name their articles where they were fitted to the NIST archive, so the same article is found by its DOI. Points of three or more components are independent of parameters fitted to pairs, unless pairs of the same article were used. Tables that do not list their measurements (ChemSep, UNIFAC, PSRK) give *not known*.
+- **An order appears only** for one quantity of one named case, and only among at least two methods for which the measurements are independent and every point was found. The errors of the others stand in the table without a place in the order. There is no order over quantities, cases or the flowsheet.
+- **Report.** `report/methods.ts` prints every card in the words of the screen (`thermo/methodTexts.ts`), as PDF or Word.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

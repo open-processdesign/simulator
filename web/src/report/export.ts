@@ -7,6 +7,7 @@ import { fileName } from "@/state/persistence";
 import type { Margins } from "@/results/documents";
 import { buildReport, type Units } from "./model";
 import type { Figure, PartKey } from "./parts";
+import type { MethodReport } from "./methods";
 import type { SequenceTexts } from "./sequences";
 
 /** What the design report adds to the run: the parts wanted, the margins and how values read on the P&ID. */
@@ -39,6 +40,14 @@ export async function exportSequenceReport(kind: "pdf" | "docx", texts: Sequence
   const { model, parts } = sequenceReport(texts);
   if (kind === "pdf") render.printHtml(render.reportHtml(model, parts, texts.lang ?? "en"));
   else save(await render.reportDocx(model, parts), `${name}-report.docx`);
+}
+
+/** The report of a comparison of property methods (T1422), printed or as a Word file. */
+export async function exportMethodReport(kind: "pdf" | "docx", report: MethodReport, t: TFunction, units: Units, lang: string | undefined): Promise<void> {
+  const [{ methodReport }, render] = await Promise.all([import("./methods"), import("./render")]);
+  const { model, parts } = methodReport(report, t, units, lang);
+  if (kind === "pdf") render.printHtml(render.reportHtml(model, parts, lang ?? "en"));
+  else save(await render.reportDocx(model, parts), fileName(report.doc).replace(/\.opd\.json$/, "-methods.docx"));
 }
 
 function save(blob: Blob, name: string) {

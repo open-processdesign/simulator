@@ -1175,6 +1175,18 @@ def method_behaviour_json(doc_json: str, request_json: str) -> str:
     return json.dumps(method_behaviour(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
 
 
+def method_variants(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Property method and parameters of the copies that are solved with each method (see methods/variant.py)."""
+    from .methods import variant as module
+
+    result = module.variants(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_variants_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_variants(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
 def method_evidence(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Published measurements of the mixture and the methods compared with them (see methods/evidence.py)."""
     from .methods import evidence as module
@@ -1185,6 +1197,55 @@ def method_evidence(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, A
 
 def method_evidence_json(doc_json: str, request_json: str) -> str:
     return json.dumps(method_evidence(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_difference(solved: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """The unit at which two property methods part (see methods/difference.py)."""
+    from .methods import difference as module
+
+    result = module.difference(solved, request)
+    units = [{**row, "issue": _issue_dict(row["issue"])} if "issue" in row else row for row in result["units"]]
+    return {**result, "units": units, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_difference_json(solved_json: str, request_json: str) -> str:
+    return json.dumps(method_difference(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_cost(solved: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Sizes, utilities and annual cost with the results of one property method (see methods/cost.py)."""
+    from .methods import cost as module
+
+    result = module.cost(solved, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_cost_json(solved_json: str, request_json: str) -> str:
+    return json.dumps(method_cost(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_decisions(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Which results change with the property method, and which do not (see methods/decisions.py)."""
+    from .methods import decisions as module
+
+    result = module.decisions(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_decisions_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_decisions(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_accuracy(solved: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Errors of each property method against published measurements that cover the flowsheet (see methods/accuracy.py)."""
+    from .methods import accuracy as module
+
+    result = module.accuracy(solved, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_accuracy_json(solved_json: str, request_json: str) -> str:
+    return json.dumps(method_accuracy(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
 
 
 def eliminate_methods(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:

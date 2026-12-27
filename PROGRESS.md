@@ -2773,6 +2773,36 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - tests: `engine/tests/test_known_mixtures.py`; all methods with `python scripts/check_method_elimination.py`.
 - next / blockers: T1416 needs T1401.
 
+## 2026-12-27 · T1418 · Claude (Duet)
+
+- done: *Model comparison* → *Whole flowsheet* solves copies with every method that was not left out; progress, stop, results kept outside the page, nothing solved twice, failures with their reason (`web/src/thermo/methodSolve.ts`, `MethodProcesses.tsx`, `runtime.method_variants`, D937).
+- tests: `engine/tests/test_method_solutions.py`, `web/src/analysis/compare.test.tsx`.
+- next / blockers: T1419.
+
+## 2026-12-27 · T1419 · Claude (Duet)
+
+- done: *Model comparison* names the unit at which another method parts from the flowsheet's own, by solving each unit with the same inlets (`methods/difference.py`, `MethodParting.tsx`, D938).
+- checked: flash where Raoult's law parts from NRTL; heater where Peng–Robinson's heat of liquid water does; a decanter; a recycle of hydrocarbons where PR and SRK agree on every unit.
+- next / blockers: T1420.
+
+## 2026-12-27 · T1420 · Claude (Duet)
+
+- done: sizes, utilities and annual cost of the solution with each method, side by side on one basis (`methods/cost.py`, `MethodCosts.tsx`, D939).
+- checked: the sums against the cost, utility and hydraulics tools; hours, charge and index change only their part; a flowsheet with units without a size has no annual cost.
+- next / blockers: T1421.
+
+## 2026-12-27 · T1421 · Claude (Duet)
+
+- done: stages, purity, phases, sizes, duties and costs under every solved method, each against a stated threshold: what changes with the method and what does not (`methods/decisions.py`, `MethodDecisions.tsx`, D940).
+- checked: Raoult's law against NRTL and Wilson on methanol and water; PR, SRK and Raoult's law on benzene and toluene; one answer twice changes nothing.
+- next / blockers: T1422 needs T1401.
+
+## 2026-12-27 · T1422 · Claude (Duet)
+
+- done: *Model comparison* shows the error of every method at published measurements that cover the flowsheet, orders by accuracy only where the measurements are independent of the parameters, and exports the whole comparison as PDF or Word (`methods/accuracy.py`, `MethodAccuracy.tsx`, `report/methods.ts`, D942).
+- checked: errors against the Validation Center; a case whose article the parameters name is not independent; no case, own parameters and unusable methods are said.
+- next / blockers: none in T1412–T1422.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

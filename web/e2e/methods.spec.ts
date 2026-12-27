@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { watchErrors } from "./app";
+import { openExample, watchErrors } from "./app";
 
 const MIXTURE = JSON.stringify({
   format: "opd-flowsheet", version: "0.1", name: "Butanol", thermo: { package: "PR" },
@@ -51,5 +51,25 @@ test("they fit a phone, in Turkish", async ({ page }) => {
   const tooWide = await main.evaluate((node) => [...node.querySelectorAll("section, table, td, th, button, li")].filter((e) => !e.closest("thead.sr-only")).filter((e) => e.getBoundingClientRect().right > 390.5).map((e) => e.outerHTML.slice(0, 120)));
   expect(tooWide).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(errors).toEqual([]);
+});
+
+test("a whole flowsheet with several methods: where they part, costs, what depends on them, measurements", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("./");
+  await openExample(page, "Methanol–water column (NRTL)");
+  await page.goto("./#/analysis");
+  await page.locator("main nav").getByRole("button", { name: "Model comparison", exact: true }).click();
+  await page.locator("label", { hasText: /^Compare/ }).locator("select").selectOption({ label: "Whole flowsheet" });
+  await page.getByRole("button", { name: "Compare", exact: true }).click({ timeout: 120_000 });
+  const region = (name: string) => page.getByRole("region", { name, exact: true });
+  await expect(region("Where the methods part").getByText(/^The two methods part at|^No unit differs/)).toBeVisible({ timeout: 120_000 });
+  await expect(region("What the difference costs").getByRole("row", { name: /^Utilities/ })).toContainText(/\d{3},\d{3}/, { timeout: 60_000 });
+  await expect(region("What depends on the method").getByText(/^Results that change with the method: \d+ of \d+/)).toBeVisible({ timeout: 60_000 });
+  await expect(region("Compared with measurements").getByRole("article").first()).toContainText("Resa, Goenaga", { timeout: 60_000 });
+  expect(await page.locator("main").innerText()).not.toMatch(/\bmethod_[a-z]+\.[a-z_]+/);
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Report as Word", exact: true }).click();
+  expect((await saved).suggestedFilename()).toMatch(/-methods\.docx$/);
   expect(errors).toEqual([]);
 });

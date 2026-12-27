@@ -15,13 +15,15 @@ import { kindOf } from "@/units/units";
 import { useUnits } from "@/units/UnitSetProvider";
 import { XYChart, type Line } from "./charts";
 import { Grid } from "./CostTools";
+import { MethodProcesses } from "./MethodProcesses";
 import { Card, Choice, pointsOf } from "./shared";
 
 /** Methods that can be compared for any mixture; the others need special components or your own data. */
 export const MODELS = METHODS.filter((m) => ["ideal", "cubic", "activity"].includes(m.kind)).map((m) => m.id);
 const CUBIC: ThermoPackage[] = ["PR", "SRK"];
-type Mode = "txy" | "pxy" | "flowsheet";
-type Answer = { diagram?: AnalysisResult; results?: RunResults; error?: string };
+type Diagram = "txy" | "pxy";
+type Mode = Diagram | "flowsheet";
+type Answer = { diagram?: AnalysisResult; error?: string };
 
 /** The flowsheet's own model and its usual alternatives. */
 export function usualModels(own: ThermoPackage): ThermoPackage[] {
@@ -41,33 +43,27 @@ export function ModelComparison() {
   const [pressure, setPressure] = useState(101325);
   const [temperature, setTemperature] = useState(350);
   const [running, setRunning] = useState<ThermoPackage | null>(null);
-  const [shown, setShown] = useState<{ mode: Mode; name: string; doc: Flowsheet; answers: [ThermoPackage, Answer][] } | null>(null);
+  const [shown, setShown] = useState<{ mode: Diagram; name: string; answers: [ThermoPackage, Answer][] } | null>(null);
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
   const options = doc.components.map((c) => ({ value: c.id, label: c.name }));
   const blocked = models.length < 2 ? t("analysis.compare.choose_two")
-    : mode === "flowsheet" ? (doc.units.length ? undefined : t("analysis.compare.no_units"))
     : options.length < 2 ? t("analysis.need_components", { count: 2 }) : pair[0] === pair[1] ? t("analysis.different") : undefined;
 
   const first = (issues: EngineIssue[]) => { const i = issues.find((x) => x.severity === "error") ?? issues[0]; return i ? issueText(t, i) : t("analysis.compare.no_result"); };
   const run = async () => {
-    if (!client) return;
+    if (!client || mode === "flowsheet") return;
     const answers: [ThermoPackage, Answer][] = [];
-    const base = { mode, name: doc.components.find((c) => c.id === pair[0])?.name ?? "", doc };
+    const base = { mode, name: doc.components.find((c) => c.id === pair[0])?.name ?? "" };
     // The flowsheet's own model comes first: the others are compared with it.
     for (const m of [...models].sort((a, b) => Number(b === own) - Number(a === own))) {
       setRunning(m);
       const variant = { ...doc, results: null, thermo: { ...doc.thermo, package: m } };
       let answer: Answer;
       try {
-        if (mode === "flowsheet") {
-          const { result } = await client.simulate(variant);
-          answer = result.converged ? { results: result.document.results as unknown as RunResults } : { error: first(result.issues) };
-        } else {
-          const diagram = await client.calculate("diagram", variant, { type: mode, i: pair[0], j: pair[1], ...(mode === "txy" ? { pressure } : { temperature }) });
-          answer = diagram.ok ? { diagram } : { error: first(diagram.issues) };
-        }
+        const diagram = await client.calculate("diagram", variant, { type: mode, i: pair[0], j: pair[1], ...(mode === "txy" ? { pressure } : { temperature }) });
+        answer = diagram.ok ? { diagram } : { error: first(diagram.issues) };
       } catch (error) {
         answer = { error: String(error) };
       }
@@ -80,19 +76,21 @@ export function ModelComparison() {
 
   const name = (m: ThermoPackage) => t(`thermo.packages.${m}.name`);
   const failed = shown?.answers.filter(([, a]) => a.error) ?? [];
+  const what = (
+    <Choice label={t("analysis.compare.what")} value={mode} onChange={(v) => setMode(v as Mode)}
+      options={(["txy", "pxy", "flowsheet"] as const).map((v) => ({ value: v, label: t(v === "flowsheet" ? "analysis.compare.flowsheet" : `analysis.phase.${v}`) }))} />
+  );
+  if (mode === "flowsheet") return <MethodProcesses>{what}</MethodProcesses>;
   return (
     <div className="flex flex-col items-start gap-5 xl:flex-row">
       <form className="flex w-full shrink-0 flex-col gap-2.5 rounded-md border border-border bg-surface p-4 sm:w-[23rem]"
         onSubmit={(e) => { e.preventDefault(); void run(); }}>
-        <Choice label={t("analysis.compare.what")} value={mode} onChange={(v) => setMode(v as Mode)}
-          options={(["txy", "pxy", "flowsheet"] as const).map((v) => ({ value: v, label: t(v === "flowsheet" ? "analysis.compare.flowsheet" : `analysis.phase.${v}`) }))} />
-        {mode !== "flowsheet" && <>
-          <Choice label={t("analysis.phase.first")} value={pair[0]} options={options} onChange={(v) => setPair([v, pair[1]])} />
-          <Choice label={t("analysis.phase.second")} value={pair[1]} options={options} onChange={(v) => setPair([pair[0], v])} />
-          {mode === "txy"
-            ? <QuantityField label={t("flowsheet.specs.pressure")} name="pressure" value={pressure} onCommit={(v) => v && setPressure(v)} />
-            : <QuantityField label={t("flowsheet.specs.temperature")} name="temperature" value={temperature} onCommit={(v) => v && setTemperature(v)} />}
-        </>}
+        {what}
+        <Choice label={t("analysis.phase.first")} value={pair[0]} options={options} onChange={(v) => setPair([v, pair[1]])} />
+        <Choice label={t("analysis.phase.second")} value={pair[1]} options={options} onChange={(v) => setPair([pair[0], v])} />
+        {mode === "txy"
+          ? <QuantityField label={t("flowsheet.specs.pressure")} name="pressure" value={pressure} onCommit={(v) => v && setPressure(v)} />
+          : <QuantityField label={t("flowsheet.specs.temperature")} name="temperature" value={temperature} onCommit={(v) => v && setTemperature(v)} />}
         <fieldset className="flex flex-col gap-1.5">
           <legend className="mb-1 text-sm font-medium">{t("analysis.compare.models")}</legend>
           {MODELS.map((m) => (
@@ -110,9 +108,8 @@ export function ModelComparison() {
         {!shown && !running && <p className="text-sm text-muted">{t("analysis.compare.idle")}</p>}
         {running && <p role="status" className="text-sm text-muted">{t("analysis.compare.running", { name: name(running) })}</p>}
         {failed.map(([m, a]) => <p key={m} className="border-l-2 border-accent pl-3 text-sm">{t("analysis.compare.failed", { name: name(m) })} {a.error}</p>)}
-        {shown && shown.answers.length > failed.length && (shown.mode === "flowsheet"
-          ? <FlowsheetTables doc={shown.doc} answers={shown.answers.flatMap(([m, a]) => (a.results ? [[name(m), a.results] as [string, RunResults]] : []))} />
-          : <Overlay type={shown.mode} name={shown.name} answers={shown.answers.flatMap(([m, a]) => (a.diagram ? [[m, a.diagram] as [ThermoPackage, AnalysisResult]] : []))} />)}
+        {shown && shown.answers.length > failed.length &&
+          <Overlay type={shown.mode} name={shown.name} answers={shown.answers.flatMap(([m, a]) => (a.diagram ? [[m, a.diagram] as [ThermoPackage, AnalysisResult]] : []))} />}
         {shown && <p className="text-xs text-subtle">{t("analysis.compare.help")}</p>}
       </section>
     </div>

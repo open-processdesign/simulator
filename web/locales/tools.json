@@ -1,4 +1,103 @@
 {
+  "method_accuracy": {
+    "title": ["Compared with measurements", "Ölçümlerle karşılaştırma"],
+    "none": ["No published measurement in this app covers an equilibrium of this flowsheet. Nothing can be said about which method is closer.", "Bu uygulamadaki yayımlanmış ölçümlerden hiçbiri bu akış şemasındaki bir dengeyi kapsamıyor. Hangi yöntemin daha yakın olduğu söylenemez."],
+    "where": ["Speaks about the equilibrium in {{units}}.", "{{units}} içindeki denge için geçerli."],
+    "outside": ["{{what}}: here {{here}}, measured {{there}}", "{{what}}: burada {{here}}, ölçülen {{there}}"],
+    "quantities": {
+      "temperature": ["boiling temperature", "kaynama sıcaklığı"],
+      "pressure": ["boiling pressure", "kaynama basıncı"],
+      "y": ["vapour mole fractions", "buhar mol kesirleri"]
+    },
+    "mean": ["Mean error, {{quantity}}", "Ortalama hata, {{quantity}}"],
+    "largest": ["largest", "en büyük"],
+    "independent": ["Independent of the parameters?", "Parametrelerden bağımsız mı?"],
+    "independence": {
+      "yes": ["yes", "evet"],
+      "no": ["no, the parameters were fitted to them", "hayır, parametreler bunlara uyduruldu"],
+      "same_article": ["pairs from the same article were used", "aynı makaledeki ikili ölçümler kullanıldı"],
+      "unknown": ["not known", "bilinmiyor"]
+    },
+    "own_parameters": ["not compared: you entered parameters", "karşılaştırılmadı: parametre girdiniz"],
+    "not_usable": ["not usable for these components", "bu bileşenler için kullanılamaz"],
+    "order": ["From the smallest mean error in the {{quantity}} of \"{{title}}\", only methods for which these measurements are independent: {{names}}", "\"{{title}}\" ölçümünde {{quantity}} için en küçük ortalama hatadan başlayarak, yalnız bu ölçümlerin bağımsız olduğu yöntemler: {{names}}"],
+    "help": ["The errors hold for the measured points, not for the whole flowsheet. An order stands only where at least two methods have measurements that took no part in their parameters; the others are in the table without a place in it.", "Hatalar ölçülen noktalar için geçerlidir, bütün akış şeması için değil. Sıra, yalnız ölçümleri parametrelerine girmemiş en az iki yöntem varsa verilir; ötekiler tabloda sırasız durur."],
+    "export_pdf": ["Report as PDF", "PDF rapor"],
+    "export_docx": ["Report as Word", "Word rapor"],
+    "report_title": ["Comparison of property methods", "Özellik yöntemlerinin karşılaştırması"],
+    "report_basis": ["Basis of the costs", "Maliyetlerin temeli"]
+  },
+  "method_decisions": {
+    "title": ["What depends on the method", "Yönteme bağlı olanlar"],
+    "changing": ["Results that change with the method: {{count}} of {{total}}", "Yöntemle değişen sonuç: {{total}} içinden {{count}}"],
+    "changing_title": ["Results that change", "Değişen sonuçlar"],
+    "nothing": ["None of the {{total}} results changes by more than its threshold.", "{{total}} sonuçtan hiçbiri eşiğinden fazla değişmiyor."],
+    "steady": ["Results that do not change ({{count}})", "Değişmeyen sonuçlar ({{count}})"],
+    "unsolved": ["Whether the flowsheet can be solved depends on the method too. No solution with: {{names}}.", "Akış şemasının çözülüp çözülmemesi de yönteme bağlı. Çözüm vermeyen: {{names}}."],
+    "result": ["Result", "Sonuç"],
+    "spread": ["Largest difference", "En büyük fark"],
+    "threshold": ["Threshold", "Eşik"],
+    "limits": {
+      "phase": ["any change", "her değişiklik"],
+      "share": ["{{value}} %", "% {{value}}"],
+      "stages": ["1 and {{value}} %", "1 ve % {{value}}"]
+    },
+    "phases": {
+      "liquid": ["liquid", "sıvı"],
+      "vapour": ["vapour", "buhar"],
+      "both": ["liquid and vapour", "sıvı ve buhar"],
+      "none": ["no flow", "akış yok"]
+    },
+    "names": {
+      "annual": ["Annual cost [USD/year]", "Yıllık maliyet [USD/yıl]"],
+      "capital": ["Equipment with contingency and fee [USD]", "Beklenmeyen gider ve ücretle ekipman [USD]"],
+      "utilities": ["Utilities [USD/year]", "Yardımcı akışkanlar [USD/yıl]"],
+      "phase": ["phase", "faz"],
+      "stages": ["stages", "kademe sayısı"],
+      "column_actual_trays": ["trays", "raf sayısı"]
+    },
+    "help": ["The thresholds are conventions for what is worth a second look. A result that does not change is not proved right: all methods can be wrong together. Before a decision that rests on a changing result, look for measurements or fit parameters to them.", "Eşikler, neyin ikinci kez bakmaya değdiğini belirleyen kabullerdir. Değişmeyen bir sonuç doğrulanmış sayılmaz: bütün yöntemler birlikte yanılabilir. Değişen bir sonuca dayanan karardan önce ölçüm arayın ya da parametreleri ölçümlere uydurun."]
+  },
+  "method_costs": {
+    "title": ["What the difference costs", "Farkın maliyeti"],
+    "operating_hours": ["Operating hours per year", "Yıllık çalışma saati"],
+    "capital_charge": ["Capital charge per year", "Yıllık sermaye payı"],
+    "annual": ["Annual cost [USD/year]", "Yıllık maliyet [USD/yıl]"],
+    "capital": ["Equipment with contingency and fee [USD]", "Beklenmeyen gider ve ücretle ekipman [USD]"],
+    "utilities": ["Utilities [USD/year]", "Yardımcı akışkanlar [USD/yıl]"],
+    "sizes": ["Sizes", "Boyutlar"],
+    "loads": ["Duties and powers", "Isı yükleri ve güçler"],
+    "incomplete": ["No size or no utility for {{units}}, so there is no annual cost. The equipment sum leaves these out.", "{{units}} için boyut ya da yardımcı akışkan yok, bu yüzden yıllık maliyet verilmiyor. Ekipman toplamında bunlar yok."],
+    "help": ["All methods share the prices, the year and the hours. Annual cost: equipment times the capital charge, plus utilities. Feeds, products, labour and maintenance are not in it. Such estimates are good to about +50/−30 %, so look at the difference between methods, not at the sum.", "Bütün yöntemler aynı fiyatları, yılı ve saatleri kullanır. Yıllık maliyet: ekipman çarpı sermaye payı, artı yardımcı akışkanlar. Hammadde, ürün, işçilik ve bakım dahil değildir. Böyle tahminlerin doğruluğu yaklaşık +%50/−%30'dur; toplama değil yöntemler arasındaki farka bakın."]
+  },
+  "method_parting": {
+    "title": ["Where the methods part", "Yöntemlerin ayrıldığı yer"],
+    "against": ["Compared with {{name}}", "{{name}} ile karşılaştırılan"],
+    "running": ["Solving each unit with the same inlets", "Her ünite aynı girişlerle çözülüyor"],
+    "first": ["The two methods part at {{unit}}.", "İki yöntem {{unit}} ünitesinde ayrılıyor."],
+    "first_loop": ["The two methods part at {{unit}}, which is in a recycle: there the order of the units starts where the loop is cut.", "İki yöntem {{unit}} ünitesinde ayrılıyor. Ünite bir geri döngüde: orada sıra, döngünün kesildiği yerden başlar."],
+    "first_failed": ["The two methods part at {{unit}}: the second one cannot solve it with the same inlets.", "İki yöntem {{unit}} ünitesinde ayrılıyor: ikincisi onu aynı girişlerle çözemiyor."],
+    "none": ["No unit differs by more than the thresholds when it gets the same inlets.", "Aynı girişleri aldığında hiçbir ünite eşiklerden fazla ayrılmıyor."],
+    "what": ["Difference with the same inlets", "Aynı girişlerle fark"],
+    "flow": ["outlet flows by {{value}} % of the inlet", "çıkış debileri girişin % {{value}} kadarı"],
+    "temperature": ["temperature of {{stream}} by {{value}}", "{{stream}} sıcaklığı {{value}}"],
+    "vapor_fraction": ["vapour fraction of {{stream}} by {{value}}", "{{stream}} buhar kesri {{value}}"],
+    "heat": ["{{name}} {{first}} against {{second}}", "{{name}} {{first}}, ötekinde {{second}}"],
+    "not_compared": ["not compared: solids or a method of its own", "karşılaştırılmadı: katı madde ya da kendi yöntemi"],
+    "help": ["Each unit is solved with the second method and the inlets of the first, so a difference that comes in with a stream does not count. Thresholds: {{flow}} % of the inlet flow, {{temperature}}, {{vapour}} in the vapour fraction, {{heat}} % of a duty. Duties are differences of enthalpy inside one method.", "Her ünite ikinci yöntemle, birincinin girişleriyle çözülür; bir akımla gelen fark sayılmaz. Eşikler: giriş debisinin % {{flow}} kadarı, {{temperature}}, buhar kesrinde {{vapour}}, ısı yükünün % {{heat}} kadarı. Isı yükleri tek yöntem içindeki entalpi farklarıdır."]
+  },
+  "method_processes": {
+    "leave_out": ["Leave out unsuitable methods first", "Önce uygun olmayan yöntemleri ele"],
+    "leave_out_help": ["Searches azeotropes and second liquids with every method, as on the Thermodynamics page. It takes one to a few minutes.", "Termodinamik sayfasındaki gibi her yöntemle azeotropları ve ikinci sıvıları arar. Bir ile birkaç dakika sürer."],
+    "judged": ["Left out as unsuitable: {{count}}. The reasons are on the Thermodynamics page.", "Uygun olmadığı için elenen: {{count}}. Nedenleri Termodinamik sayfasında."],
+    "progress": ["{{done}} of {{total}} methods solved", "{{total}} yöntemden {{done}} tanesi çözüldü"],
+    "old": ["The flowsheet changed. These solutions belong to the earlier one.", "Akış şeması değişti. Bu çözümler önceki haline ait."],
+    "stopped": ["Stopped after {{done}} of {{total}} methods. Not solved: {{names}}. Compare again to go on; what is solved is kept.", "{{total}} yöntemden {{done}} tanesinden sonra durduruldu. Çözülmeyenler: {{names}}. Sürdürmek için yeniden karşılaştırın; çözülenler saklanır."],
+    "runs": ["Solutions", "Çözümler"],
+    "outcome": ["Result", "Sonuç"],
+    "time": ["Time", "Süre"],
+    "solved": ["solved", "çözüldü"]
+  },
   "method_search": {
     "title": ["Compare the methods for this mixture", "Yöntemleri bu karışım için karşılaştır"],
     "intro": ["Every method is asked for its parameters, azeotropes and second liquids. What cannot describe the mixture is left out with the reason. The rest stays without a ranking, and nothing changes until you choose.", "Her yönteme parametreleri, azeotropları ve ikinci sıvıları sorulur. Karışımı anlatamayan yöntem nedeniyle birlikte elenir. Kalanlar sıralanmaz ve siz seçene kadar hiçbir şey değişmez."],

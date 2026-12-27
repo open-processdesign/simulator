@@ -1558,6 +1558,14 @@ Azeotropes and second liquids are looked for in every pair over the whole compos
 
 A list of components that does not follow the volatility is an error and not an azeotrope, because every sequence would be built on the wrong order.
 
+## D852 — Compare the same ternary products (T1373)
+
+Use the adjacent key losses from D769 for both trees. Reserve one part in a thousand of each allowed loss for numerical closure. The losses determine a common flow and mole fraction for each product. These design purities can exceed the requested minima when another product or a recovery is limiting. Use the existing rigorous purity specification to solve the reflux of each column for its outside product. Initial stage counts are rounded up from the shortcut with an added total condenser and a central feed stage. The reflux bracket is 0.6 to 2.5 times the estimate. If screening has no estimate, 30 stages and a reflux centre of 2 are starting choices only.
+
+The middle cut is independent evidence. Carryover between the two outside products can displace middle component. Correct the second cut once by its component balance if recovery permits and solve again. Require every purity within 0.000005 absolute of the common design (five times the column root check, at most 0.00001 between sequences). Do not relax the user's minima. Apply the engine mass and energy tolerances to the whole flowsheet and each column. Any remaining mismatch is unresolved.
+
+Only a material bound proves infeasibility at fixed product rates. If a component enters at F mol/s and its product leaves at P mol/s, purity cannot exceed F/P and recovery cannot exceed P/F. The evidence labelled reached in that case is an upper bound, identified by its source. An unbracketed root or a failed iteration never eliminates a sequence.
+
 ## D776 — The comparison screen shows only what the engine calculated (Claude, Duet; T1376)
 
 The screen runs the parts of the prototype as steps (`web/src/synthesis/steps.ts`); each takes the `Comparison` of the step before. A step that is not in the engine yet is listed as "not available yet" and leaves its places empty, so the tool can be on the site before the prototype is complete without an invented number. After every step the report (T1375) judges what is known so far; the verdicts, reasons and numbers on the screen are those of the report, in its words, so that screen and printed report cannot differ. Data marked `fixture` are refused when an answer arrives and again when it is drawn; a test keeps the fixtures out of the code of the app.

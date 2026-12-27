@@ -1,0 +1,107 @@
+"""T1373: generated cases, with the ordinary OPD solver as a replay check."""
+import pytest
+
+pytest.importorskip("thermo")
+
+from opd_engine import runtime
+from opd_engine.synthesis import evaluate
+from opd_engine.synthesis.contract import Comparison
+from opd_engine.synthesis.screening import screen
+from opd_engine.synthesis.sequences import generate
+from test_screening import FEEDS
+
+
+def case(index=0):
+    data = FEEDS[index]
+    return screen(generate(data["document"], data["request"]))
+
+
+def test_equal_separation_and_editable_columns():
+    before = case()
+    after = evaluate.evaluate(before)
+    assert all(c.rigorous.status == "not_run" for c in before.candidates)
+    assert len(after.candidates) == 2
+    Comparison.model_validate(after.to_dict())
+    purities = []
+    for c in after.candidates:
+        r = c.rigorous
+        assert r.status == "solved", r.reasons
+        doc = {k: v for k, v in r.document.items() if k != "results"}
+        replay = runtime.simulate(doc)
+        assert replay["converged"]
+        results = replay["document"]["results"]
+        for balance in [results["balance"]["overall"], *results["balance"]["units"].values()]:
+            for key in ("mass_error", "energy_error"):
+                assert abs(balance[key]["value"]) < 1e-5
+        assert len(r.products) == 3
+        for product in r.products:
+            assert product.stream == c.products[product.component]
+            stream = results["streams"][product.stream]
+            x = stream["mole_fractions"][product.component]
+            assert product.purity.value == pytest.approx(x)
+            assert product.recovery.value == pytest.approx(x * stream["molar_flow"]["value"] / (100/3))
+            assert x >= 0.98 and product.recovery.value >= 0.98
+        purities.append([p.purity.value for p in r.products])
+        # Even if specifications are met, an open balance prevents ranking.
+        replay["document"]["results"]["balance"]["overall"]["energy_error"]["value"] = 0.01
+        failed = evaluate._assess(c, after.problem, replay["document"])
+        assert failed.status == "not_converged"
+        assert failed.reasons[0].code == "balance_not_closed"
+    assert purities[0] == pytest.approx(purities[1], abs=1e-5)
+
+
+@pytest.mark.parametrize("flow,code", [(10, "recovery_not_reached"), (50, "purity_not_reached")])
+def test_component_balance_proves_impossible_at_fixed_product_flow(flow, code):
+    comparison = case().model_copy(update={"origin": "fixture"})
+    c = comparison.candidates[0]
+    doc = evaluate._design(c, comparison.problem)
+    next(u for u in doc["units"] if u["id"] == "T-1")["specs"]["distillate_rate"]["value"] = flow
+    result = evaluate._solve(c, comparison.problem, doc)
+    assert result.status == "infeasible"
+    reason = result.reasons[0]
+    assert reason.code == code
+    assert reason.figures[1].value == pytest.approx(min(100/3/flow, flow/(100/3)))
+
+
+def test_unsolved_never_eliminated(monkeypatch):
+    from opd_engine.adapter import Issue, Severity, SimulationResult
+    from opd_engine.synthesis.report import judge
+
+    data = case().model_copy(update={"origin": "fixture"})
+
+    class Failure:
+        def simulate(self, doc):
+            return SimulationResult(False, doc, [Issue(Severity.ERROR, "column_not_converged", "issues.column_not_converged")])
+
+    monkeypatch.setattr(evaluate, "_load_engine", lambda _: Failure())
+    after = judge(evaluate.evaluate(data))
+    assert len(after.candidates) == 2
+    for c in after.candidates:
+        assert c.rigorous.status == "not_converged" and c.verdict.status == "undecided"
+        assert c.rigorous.reasons[0].params["issue"] == "column_not_converged"
+
+
+def test_only_kept_ternary_candidates_and_no_halted_runs(monkeypatch):
+    from test_screening import comparison
+    from test_sequences import case as alkane
+    halted = screen(comparison("NRTL", 101325, "methanol", "ethanol", "water"))
+    assert halted.halted
+    big = screen(generate(*alkane(4)))
+    data = case(1)
+    data.candidates = [c for c in data.candidates if c.screening.status == "eliminated"]
+    assert data.candidates
+    monkeypatch.setattr(evaluate, "_load_engine", lambda _: pytest.fail("unexpected solve"))
+    assert evaluate.evaluate(halted) == halted
+    assert all(c.rigorous.status == "not_solved" for c in evaluate.evaluate(big).candidates)
+    assert evaluate.evaluate(data).candidates[0].rigorous.status == "not_solved"
+
+
+def test_close_boilers_match_middle_purity_even_when_recoveries_differ():
+    data = evaluate.evaluate(case(10))
+    left, right = (c.rigorous for c in data.candidates)
+    assert left.status == right.status == "solved"
+    for a, b, t in zip(left.products, right.products, data.problem.targets):
+        assert a.purity.value == pytest.approx(b.purity.value, abs=1e-5)
+        assert min(a.purity.value, b.purity.value) >= t.purity
+        assert min(a.recovery.value, b.recovery.value) >= t.recovery
+    assert abs(left.products[1].recovery.value - right.products[1].recovery.value) > 1e-5

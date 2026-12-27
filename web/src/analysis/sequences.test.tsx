@@ -63,7 +63,8 @@ it("asks for the sequences in SI, from light to heavy, with the feed of the flow
   mount(call);
   await compare();
   expect(await screen.findByRole("heading", { name: "2 sequences" })).toBeInTheDocument();
-  expect(call.mock.calls.map(([name]) => name)).toEqual(["distillation_sequences", "sequence_report", "screen_sequences", "sequence_report"]); // the other steps are not in the engine yet
+  expect(call.mock.calls.map(([name]) => name)).toEqual(["distillation_sequences", "screen_sequences", "evaluate_sequences", "evaluate_sequences", "cost_sequences"].flatMap((step) => [step, "sequence_report"]));
+  expect(call.mock.calls[8][2]).toEqual({ operating_hours: 8000, capital_charge: 0.2, relative_uncertainty: 0.1, budget: 0 });
   expect(call.mock.calls[0][2]).toEqual({
     components: ["pentane", "hexane", "heptane"], reflux_ratio_factor: 1.2,
     feed: { temperature: { value: 330, unit: "K" }, pressure: { value: 2e5, unit: "Pa" }, molar_flow: { value: 100, unit: "mol/s" },
@@ -120,7 +121,27 @@ it("goes on while another page is open and shows the answer afterwards", async (
   answer({ ok: true, ...calculated(costlier), issues: [] });
   fireEvent.click(screen.getByRole("button", { name: "Other page" }));
   expect(await screen.findByRole("heading", { name: "2 sequences" })).toBeInTheDocument();
-  expect(call).toHaveBeenCalledTimes(4);
+  expect(call).toHaveBeenCalledTimes(10);
+});
+
+it("offers a search once there are costs, and shows how far it is", async () => {
+  URL.createObjectURL = vi.fn(() => "blob:signal");
+  URL.revokeObjectURL = vi.fn();
+  const waiting = new Promise<never>(() => {});
+  const call = vi.fn(async (name: string, _doc: unknown, request: { budget?: number }, onPartial?: (p: { step: number }) => void) => {
+    if (name === "cost_sequences" && request.budget) { onPartial!({ step: 1 }); return waiting; }
+    return { ok: true, ...calculated(costlier), issues: [] };
+  });
+  mount(call as never);
+  expect(screen.queryByRole("button", { name: "Search" })).not.toBeInTheDocument();
+  await compare();
+  const card = await screen.findByRole("region", { name: "Improve the designs" });
+  await waitFor(() => expect(within(card).getByRole("button", { name: "Search" })).toBeEnabled());
+  fireEvent.click(within(card).getByRole("button", { name: "Search" }));
+  expect(await within(card).findByText("Run 2 of 8")).toBeInTheDocument();
+  fireEvent.click(within(card).getByRole("button", { name: "Stop" }));
+  expect(within(card).getByRole("button", { name: "Stopping…" })).toBeDisabled();
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:signal");
 });
 
 it("puts the accepted sequence first, with its cost, uncertainty, products and reasons", () => {

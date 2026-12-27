@@ -1598,6 +1598,10 @@ Three choices keep the sides apart: templates get a file beside the OPD file, so
 
 Not registered, with reasons: an automatic mode that changes the property method (the choice stays with the user), genetic algorithms and NSGA-II (thousands of solves of seconds each), a composite score of reliability, detailed plant layout. Languages and 3D are registered as asked, and come last.
 
+## D950 — Study preview checkpoints (T1500)
+
+One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
+
 ## D916 — Steps of costs and economics (Claude, Duet; T1407)
 
 `utilities`, `costing` and the cash flow return `traces` in the format of the unit traces (D050): one per load, per row of equipment, per total and per measure, under the same id as the number. Each step is written at the place where the calculation runs and holds its variables, so there is no second calculation that could differ. The answers of the tools are not saved in the flowsheet, so the file format does not change. The quick project economics in *Results* calculates in the browser and returns its steps in the same way.

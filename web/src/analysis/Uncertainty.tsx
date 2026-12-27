@@ -1,3 +1,4 @@
+import { StudyBudget } from "./StudyBudget";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AnalysisResult } from "@/engine/bootstrap";
@@ -49,6 +50,7 @@ export function Uncertainty() {
     })) } };
   return (
     <ToolLayout outcome={named} ready={ready} blocked={complete ? undefined : t("analysis.study.incomplete")} onRun={calculate} inputs={<>
+      <StudyBudget doc={doc} mode="uncertainty" request={complete ? { inputs, outputs: observe.map(o => o.variable), samples: Number(samples) } : undefined} />
       <List title={t("analysis.uncertainty.input")} items={inputs} onChange={setInputs} blank={{ distribution: "uniform" }} max={8}>
         {(item, set) => <>
           <VariableChoice label={t("analysis.study.input")} value={item.variable} options={options} onChange={(o) => set({ variable: o?.variable, ...around(o) })} />

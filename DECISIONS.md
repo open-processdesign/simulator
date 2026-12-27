@@ -1762,6 +1762,15 @@ The statistics are made from a run of the cases, in the Validation Center and in
 - A change below 0.001 K or 0.001 % is the last digit of an iteration and not shown.
 - **The gaps** are what the examples calculate and no case covers, made by solving every example. No case was added with this task: that needs an open source with the inputs.
 
+## D907 — What a rule of the advice is (Claude, Duet; T1423)
+
+- **Data and code are apart.** `advice/rules.py` holds only data: condition, limits, reason, drawback, range, sources and the calculation that checks it. The finder in `find.py` reads values from the solution and proposes a change; it contains no limit. It is a Python file because the browser gets only the Python files of the engine.
+- **A rule needs a check.** The register names a calculation in `check.CHECKS`; a test refuses a rule without one. There is no advice that can only be believed.
+- **Sources are open pages that were read**, with what was taken from them. A limit or proposal of our own is named as such.
+- **Texts stand in the register** in English and Turkish, as in the published cases, so that a rule is one thing in one place.
+- **An estimate is an estimate.** It comes from the present solution and carries that name up to the screen; the result of the check never overwrites it.
+- The version goes up with every change of a condition, a limit or a proposal; a fingerprint in the test asks for it.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

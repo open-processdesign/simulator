@@ -1480,7 +1480,7 @@ Module 5. Rules find candidates, the calculation decides. No language model, no 
 
 | ID | Task | Depends | Acceptance criteria | Status |
 |---|---|---|---|---|
-| T1423 | **Register of rules.** One versioned data file: condition, values used, reason, source, range of use, drawback, the calculation that checks it. | – | Every rule has a source or is marked as our own heuristic. The same flowsheet gives the same advice. A rule without a check calculation is refused by a test. | todo (Claude Duet) |
+| T1423 | **Register of rules.** One versioned data file: condition, values used, reason, source, range of use, drawback, the calculation that checks it. | – | Every rule has a source or is marked as our own heuristic. The same flowsheet gives the same advice. A rule without a check calculation is refused by a test. | done (Claude Duet, D907): `engine/opd_engine/advice/rules.py` |
 | T1424 | **Try the advice.** Apply a change to a copy, solve it again and compare energy, cost, emissions and payback. | T1423 | Estimate and calculated value are labelled differently. If the copy does not solve or a product specification is lost, that is the answer. The copy opens as an editable flowsheet; the original is untouched. | todo (Claude Duet) |
 | T1425 | **Rules for heat recovery.** Hot outlets that could heat a feed; heating and cooling across the pinch. | T1424 | Uses the existing pinch and network tools. The saving is confirmed by solving the changed flowsheet, with exchanger area and its cost. | todo (Claude Duet) |
 | T1426 | **Rules for columns.** Reflux, feed stage, stages and pressure against the utility that is used. | T1424 | Each piece of advice is confirmed at the same purity and recovery as before. | todo (Claude Duet) |

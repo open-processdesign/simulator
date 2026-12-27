@@ -2839,6 +2839,11 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: no new case was added; each needs an open source with its inputs.
 
+## 2026-12-27 · T1423 · Claude (Duet)
+- done: register of rules with its finders and checks (`engine/opd_engine/advice/`, D907), and a first rule: reflux of a shortcut column above 1.5 times the minimum.
+- checked: `test_advice_rules.py`: every rule has source or "own", check, limits, both languages; same flowsheet, same advice; the estimated saving of the reflux rule against the solved copy.
+- next / blockers: T1424 compares the copy with the original.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

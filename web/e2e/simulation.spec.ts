@@ -69,3 +69,39 @@ test("opens the settings of a new unit on its first missing input", async ({ pag
   await expect(settings.getByRole("tab", { name: "Inputs" })).toHaveAttribute("aria-selected", "true");
   await expect(settings.locator('input[data-field="pressure"]')).toBeFocused();
 });
+
+test("a result opens the step that gave it, by keyboard and on a phone", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("./");
+  await openExample(page, "Benzene-toluene flash drum");
+  await run(page);
+  await page.goto("./#/results/streams");
+  const density = await streamRow(page, "Density");
+
+  await page.getByRole("button", { name: "How it was calculated: Density" }).focus();
+  await page.keyboard.press("Enter");
+  const window = page.getByRole("dialog", { name: "How it was calculated: Density" });
+  await window.getByLabel("Stream").selectOption("S2");
+  const shown = await window.locator("dt", { hasText: /^Density ρ$/ }).locator("xpath=following-sibling::dd[1]").innerText();
+  expect(Number(shown.replaceAll(",", ""))).toBe(density[1]);
+  await page.keyboard.press("Escape");
+  await expect(window).toBeHidden();
+  await expect(page.getByRole("button", { name: "How it was calculated: Density" })).toBeFocused();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#/results/units");
+  await page.getByRole("button", { name: /^How it was calculated: .*[Dd]uty/ }).first().click();
+  const step = page.getByRole("dialog");
+  await expect(step).toContainText(/Step \d+ of \d+ · F-101/);
+  // Limits, other ways and the published cases of the unit (T1411).
+  await step.getByText("Range of use, other ways and evidence").first().click();
+  const cases = step.locator("section").filter({ has: page.getByRole("heading", { name: "Published cases" }) });
+  await expect(cases).toContainText("F-101", { timeout: 60_000 });
+  const box = (await step.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await step.getByRole("button", { name: "Close" }).click();
+  await expect(step).toBeHidden();
+  expect(errors).toEqual([]);
+});

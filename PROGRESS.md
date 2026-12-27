@@ -2914,6 +2914,56 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - not done: why SciPy ended a search is not recorded, because `study.py` belongs to ChatGPT's track.
 - next / blockers: T1409.
 
+## 2026-12-27 · T1400 · Claude (Duet)
+- done: `evidence_index` lists what every case of `validation/` covers: components, methods, kind of unit, temperature, pressure, composition and kind of evidence, read from the case files (D900).
+- checked: every case file is in the index and every compared value is counted once (`test_evidence_ranges.py`). 96 cases give 209 entries in about 5 ms.
+- results that change: none.
+- not visible on the site yet; the panel is T1404.
+- next / blockers: T1401 matches a solved flowsheet to this index.
+
+## 2026-12-27 · T1401 · Claude (Duet)
+- done: `evidence_match` gives for every unit and phase equilibrium of a solved flowsheet: covered, partly covered with the differences, or no evidence with the reason (D901).
+- checked: the flowsheets of the Validation Center find their own case, unchanged and after a change; a component without a case gives no evidence; an ethanol–water drum inside the measured range is covered (`test_evidence_match.py`). Run by hand over all examples of the site: 1 to 3 ms each. Most units of the examples are partly covered or have no evidence, which is the state of the cases.
+- results that change: none.
+- not visible on the site yet; the panel is T1404.
+- next / blockers: T1402 (ranges and origin of the parameters), T1403 (error statistics).
+
+## 2026-12-27 · T1402 · Claude (Duet)
+- done: `evidence_origins` lists every correlation and pair parameter that a solution uses with origin, source, range, use, distance outside the range and value (D902). *Data quality* shows it after a run and takes its "outside their range" from it.
+- results that change: none in the solver. *Data quality* now counts pairs outside their measurements and leaves out properties that the method does not read, so its number "Outside their range" changes.
+- checked: known gaps of the HDA plant (hydrogen–benzene measured at 303 K only), estimated and missing pairs, dissolved gases with and without Henry's law, entered correlations, columns, K-values, GERG-2008 (`test_evidence_origins.py`); the values are those of the property table.
+- next / blockers: none.
+
+## 2026-12-27 · T1403 · Claude (Duet)
+- done: number of points, mean absolute error, root mean square error, bias and largest deviation per quantity, method, field and kind of evidence, from the run of the cases (D903). Shown in the Validation Center after a run and in the summary of `opd benchmark` in every pull request.
+- checked: two groups recalculated without the runner (bubble pressures of propane and butane from the fugacities of Peng–Robinson, hydrate temperatures) agree to 1e-6; kinds of evidence are never pooled; no compared value is lost (`test_evidence_errors.py`). All 96 cases: 1669 values.
+- results that change: none.
+- next / blockers: T1404 puts T1401 to T1403 into the results.
+
+## 2026-12-27 · T1404 · Claude (Duet)
+- done: *Results → Evidence* lists balances, ranges, parameters, published cases and gaps of the solved flowsheet; each line opens what is behind it, and the named cases can be solved there to see the errors (D904).
+- results that change: none.
+- checked: `evidence.test.tsx` (sentences, links, failure), `e2e/evidence.spec.ts` (HDA example, Turkish, 390 px).
+- next / blockers: T1405 prints the same list.
+
+## 2026-12-27 · T1409 · Claude (Duet)
+- done: *Calculation steps* shows for each stream its phases, K-values, molar mass, enthalpy, density and heat capacity, by family of methods (D918). A flash with K-values of the user or of Grayson and Streed no longer shows the equation of an equation of state.
+- checked: the numbers of the steps are those of the stream table and add up, for ten combinations of methods, two liquids and steam.
+- results that change: none. The answer of a run has the field `traces` for these steps; it is not saved with the flowsheet.
+- not done: steps for entropy and viscosity; streams of salt solutions.
+- next / blockers: T1410.
+
+## 2026-12-27 · T1410 · Claude (Duet)
+- done: an information button beside the results in the stream table, unit results (Results, side panel and settings window), utilities, equipment costs, cash flow and project economics opens the step that gave the number (D919).
+- checked: tests by keyboard, for a chosen stream and for each case without a step; an end-to-end test with the real engine, by keyboard and at 390 px.
+- results that change: none.
+- not done: no button beside the figures of the other analysis tools, which have no steps.
+- next / blockers: T1411 needs T1401.
+
+## 27 December 2026 — T1411: limits, other ways and evidence at the step (Claude, Duet)
+
+A fold at every calculation step shows the range of use with its source, what else the app offers, and the published cases of the unit (D920). Costs send the range of their correlation with the step, so the app prints it beside the size that was used. The limits of the property methods come from the data file of T1412 and the cases from T1401; nothing is copied. The tests cover the choice of limits, a unit with a method of its own, a size outside its range, and the published cases.
+
 ## 2026-12-27 · T1501 · ChatGPT
 - Filtered dependent inputs in the optimiser. Explained known physical bounds and left unsupported limits explicit. Users supply ranges and may request an endpoint comparison using Study sensitivity on a copy (#405).
 - Eight Study tests passed, TypeScript passed, checked both layouts with the flash example. An endpoint difference measures a signed change over that interval only.

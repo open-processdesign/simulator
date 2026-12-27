@@ -5,21 +5,25 @@ import type { Flowsheet } from "@/opd/types";
 import { useRun, type Trace, type TraceStep } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { useExplanation, type Finding } from "./useExplanation";
+import { StepNotes } from "./StepNotes";
 import { TRACE_STEPS } from "./traceCatalog";
-import { traceLabel, traceName, traceTable, traceValue } from "./traceValue";
+import { traceName } from "./traceName";
+import { traceLabel, traceTable, traceValue } from "./traceValue";
 
 const NO_ISSUES: EngineIssue[] = [];
+const picker = "h-7 max-w-full rounded-sm border border-border-strong bg-surface px-1.5 text-sm text-text";
 
 /**
  * "Show the calculation" (T130): the steps the engine took for one unit, with the
  * equation, the numbers it used and the result. All numbers come from `results.traces`.
  */
-export function TraceSection({ traces, doc }: { traces: Record<string, Trace>; doc: Flowsheet }) {
+export function TraceSection({ traces, streams = {}, doc }: { traces: Record<string, Trace>; /** Steps of the streams (T1409), chosen from a list: there can be many. */ streams?: Record<string, Trace>; doc: Flowsheet }) {
   const { t } = useTranslation();
   const ids = Object.keys(traces);
   const [selected, setSelected] = useState(ids[0]);
-  const active = traces[selected] ? selected : ids[0];
-  const current = traces[active];
+  const listed = Object.keys(streams);
+  const active = traces[selected] || streams[selected] ? selected : ids[0] ?? listed[0];
+  const current = traces[active] ?? streams[active];
   const { run } = useRun();
   const explanation = useExplanation(NO_ISSUES, run.state === "done" ? run.results : null);
   const typeOf = (id: string) => doc.units.find((u) => u.id === id)?.type ?? "";
@@ -39,7 +43,16 @@ export function TraceSection({ traces, doc }: { traces: Record<string, Trace>; d
           </button>
         ))}
       </div>
-      {current && <TraceView tab id={traceName(t, active)} trace={current} findings={explanation?.units[active]?.findings} />}
+      {listed.length > 0 && (
+        <label className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          {t("trace.choose_stream")}
+          <select value={streams[active] ? active : ""} onChange={(e) => setSelected(e.target.value)} className={picker}>
+            {!streams[active] && <option value="">–</option>}
+            {listed.map((id) => <option key={id} value={id}>{id.slice("stream/".length)}</option>)}
+          </select>
+        </label>
+      )}
+      {current && <TraceView tab id={traceName(t, active)} place={active} trace={current} findings={explanation?.units[active]?.findings} />}
     </section>
   );
 }
@@ -59,7 +72,7 @@ export function CalculationSteps({ traces, label }: { traces?: Record<string, Tr
         <div className="mt-3 flex flex-col gap-3">
           <label className="flex flex-wrap items-center gap-2 text-sm text-muted">
             {t("trace.which")}
-            <select value={active} onChange={(e) => setSelected(e.target.value)} className="h-7 max-w-full rounded-sm border border-border-strong bg-surface px-1.5 text-sm text-text">
+            <select value={active} onChange={(e) => setSelected(e.target.value)} className={picker}>
               {ids.map((id) => <option key={id} value={id}>{label(id)}</option>)}
             </select>
           </label>
@@ -70,13 +83,13 @@ export function CalculationSteps({ traces, label }: { traces?: Record<string, Tr
   );
 }
 
-export function TraceView({ id, trace, findings, tab }: { id: string; trace: Trace; /** Shown under a tab. */ tab?: boolean; /** What the numbers of a step say (T318). */ findings?: Finding[] }) {
+export function TraceView({ id, place, trace, findings, tab }: { id: string; /** Id of the trace, where `id` is a name for the reader. */ place?: string; trace: Trace; /** Shown under a tab. */ tab?: boolean; /** What the numbers of a step say (T318). */ findings?: Finding[] }) {
   const { t } = useTranslation();
   return (
     <div role={tab ? "tabpanel" : "group"} aria-label={t("trace.for_unit", { id })} className="rounded-md border border-border bg-surface p-4">
       <ol className="flex flex-col gap-4">
         {trace.steps.map((step, n) => (
-          <TraceStepView key={`${step.key}-${n}`} step={step} n={n + 1} findings={findings?.filter((f) => f.step === n) ?? []} />
+          <TraceStepView key={`${step.key}-${n}`} step={step} n={n + 1} place={place ?? id} findings={findings?.filter((f) => f.step === n) ?? []} />
         ))}
       </ol>
       {trace.references && trace.references.length > 0 && (
@@ -91,7 +104,7 @@ export function TraceView({ id, trace, findings, tab }: { id: string; trace: Tra
   );
 }
 
-function TraceStepView({ step, n, findings }: { step: TraceStep; n: number; findings: Finding[] }) {
+export function TraceStepView({ step, n, place, findings }: { step: TraceStep; n: number; place?: string; findings: Finding[] }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage;
   const units = useUnits();
@@ -137,6 +150,7 @@ function TraceStepView({ step, n, findings }: { step: TraceStep; n: number; find
           </table>
         </div>
       )}
+      <StepNotes step={step} place={place} />
     </li>
   );
 }

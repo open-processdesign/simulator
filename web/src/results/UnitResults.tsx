@@ -7,6 +7,8 @@ import { openReport } from "@/reportIssue/openReport";
 import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
 import { useRun, type RunResults } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
+import type { Asked } from "./findStep";
+import { StepButton } from "./StepButton";
 
 /** Display name of a unit result. */
 export function resultName(t: TFunction, name: string): string {
@@ -16,17 +18,25 @@ export function resultName(t: TFunction, name: string): string {
   return t(`flowsheet.specs.${name}`, { defaultValue: name });
 }
 
-/** Name, value and unit of each result of one unit. */
-export function UnitResultList({ values }: { values: Record<string, Quantity> }) {
+/** Where the steps of the results of one unit stand (T1410). */
+export function unitSteps(doc: Flowsheet, results: RunResults | null | undefined, id: string) {
+  const specs = doc.units.find((u) => u.id === id)?.specs ?? {};
+  return (name: string, value: number): Omit<Asked, "id" | "label"> => ({
+    name, value, entered: (specs[name] as Quantity | undefined)?.value === value, sources: [{ label: id, trace: results?.traces?.[id] }] });
+}
+
+/** Name, value and unit of each result, with a button to its calculation. */
+export function UnitResultList({ values, steps }: { values: Record<string, Quantity>; steps: (name: string, value: number) => Omit<Asked, "id" | "label"> }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   return (
-    <dl className="grid grid-cols-[1fr_auto_auto] gap-x-2 text-sm">
+    <dl className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-2 text-sm">
       {Object.entries(values).map(([name, q]) => (
         <div key={name} className="contents">
           <dt className="text-muted">{resultName(t, name)}</dt>
           <dd className="num text-right">{formatNumber(units.toDisplay(name, q.value), i18n.resolvedLanguage, units.digits(name))}</dd>
           <dd className="num text-xs leading-5 text-muted">{units.unit(name)}</dd>
+          <dd className="flex"><StepButton label={resultName(t, name)} results={() => [{ id: name, label: resultName(t, name), ...steps(name, q.value) }]} /></dd>
         </div>
       ))}
     </dl>
@@ -52,7 +62,7 @@ export function UnitResultCards({ results, doc }: { results: RunResults; doc: Fl
                 onClick={() => void exportDatasheets(doc, results, issues, t, units, i18n.resolvedLanguage, id)}>{t("datasheet.one")}</button>
             )}
           </h3>
-          <UnitResultList values={values} />
+          <UnitResultList values={values} steps={unitSteps(doc, results, id)} />
           <button type="button" className="mt-2 text-xs text-muted hover:text-accent-strong" aria-label={t("report_issue.one_label", { id })} onClick={() => openReport(id)}>{t("report_issue.menu")}</button>
         </div>
       ))}

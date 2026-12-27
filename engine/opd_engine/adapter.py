@@ -49,7 +49,8 @@ class SimulationResult:
     issues: list[Issue] = field(default_factory=list)
     engine: str = ""
     engine_version: str = ""
-    # Steps of the solvers of a run without results (T1408); those of a converged run are in results.traces.
+    # Calculation steps that are not saved with the flowsheet: the properties of the streams (T1409) or, in a run without results,
+    # what the solvers did (T1408).
     traces: dict[str, Any] = field(default_factory=dict)
 
 

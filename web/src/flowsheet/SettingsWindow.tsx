@@ -6,7 +6,7 @@ import { emptyInput } from "@/components/nextInput";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { cn } from "@/lib/utils";
 import { usePhone } from "@/lib/useCompact";
-import { UnitResultList } from "@/results/UnitResults";
+import { UnitResultList, unitSteps } from "@/results/UnitResults";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import type { SettingsTab, SettingsTarget } from "@/state/SelectionProvider";
@@ -116,8 +116,8 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
       </div>
       <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
         {tab === "results"
-          ? unit ? (unitValues && Object.keys(unitValues).length > 0 ? <div className="rounded-md border border-border bg-surface p-3"><UnitResultList values={unitValues} /></div> : none)
-            : state ? <StreamResults state={state} doc={doc} /> : none
+          ? unit ? (unitValues && Object.keys(unitValues).length > 0 ? <div className="rounded-md border border-border bg-surface p-3"><UnitResultList values={unitValues} steps={unitSteps(doc, results, unit.id)} /></div> : none)
+            : state ? <StreamResults id={stream!.id} results={results!} doc={doc} /> : none
           : (
             <fieldset key={`${item.id}-${tab}`} disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
               {stream ? <StreamInputs stream={stream} />

@@ -2714,9 +2714,3 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - Replayed Patil and Jadhav System 1 under D851, merged before the formal run. Added linked Validation Center cases and [reported every check](validation/t1377/FORMAL.md). All ten duty comparisons are within limits. Both indirect bottoms have published flow gaps. Both benzene purities miss their minimum.
 - Checked the benchmark and T1377 suites. No engine changes, tolerance changes or Emtir rerun.
 - Next / blockers: Keep #382 open for ranking. Emtir still lacks matched recovery specifications. No reversal was observed.
-
-## 2026-12-27 · T1376 · Claude (Duet)
-- done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
-- checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.
-- results that change: none.
-- known limits: at the default targets of 98 % a sequence can take minutes in the browser. Mixtures with a wide boiling range (pentane, heptane, nonane) stop at `column_not_converged` ("negative flow") at once; they get no verdict.

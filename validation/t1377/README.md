@@ -1,5 +1,7 @@
 # T1377 exploratory calculation
 
+See the [formal D851 comparison](FORMAL.md) for the subsequent fixed-column replay.
+
 Run against open-processdesign/simulator at 210af3a, thermo 0.6.1. No engine modifications. The local DECISIONS.md notes were written before calculation and committed later. The 2% duty threshold was an investigation trigger only. No formal acceptance tolerance was set before the runs. No pass is claimed. These are simulation comparisons only.
 
 ## Patil and Jadhav, 2016

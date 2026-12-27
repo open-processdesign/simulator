@@ -1929,3 +1929,11 @@ Titles of examples, lessons and published cases are data, not texts of the app, 
 Noto Sans for Devanagari, Simplified Chinese, Japanese, Korean and Arabic, under the SIL Open Font License like the other fonts, from the same source of packages. The site holds about 27 MB more, but a visitor loads only the font of the chosen language, and of the large ones only the parts with the characters on the page. The service worker keeps what was used and lists none of it beforehand. Without a network and without that part, the device uses a font of its own.
 
 **Print.** The page that is printed gets the same font, and the print dialog waits for it. **Word.** The file names a font that Word brings along for the script (Microsoft YaHei, Yu Gothic, Malgun Gothic, Nirmala UI, Arial) and does not contain it: embedding a Chinese font would make every report several megabytes larger, and Word replaces a missing font by one that has the script.
+
+## D927 — Right to left (Claude, Duet; T1449)
+
+The page, its tables, windows and reports go from right to left in Arabic. The canvas of the flowsheet, drawings, charts, formulas, code and numbers keep their direction.
+
+- **No other class names.** The code has several hundred places that say left or right. The build turns them into start and end, which is the same in every language from left to right. So nobody has to learn new names, and a new screen is right in Arabic without a thought. The style sheet of the canvas package is left alone.
+- **Values inside a sentence** are held together by two invisible signs, because "−5 °C" would otherwise be turned around between Arabic words. They are taken out of every file that is saved.
+- **Word** gets paragraphs and tables from right to left; columns with numbers stay as they are.

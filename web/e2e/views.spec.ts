@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { LANGUAGES } from "../src/i18n/languages";
+import { isRtl, scriptOf } from "../src/i18n/scripts";
 import { chooseLanguage, openExample, savedFile, watchErrors } from "./app";
 
 const VIEWS = ["flowsheet", "components", "thermo", "results", "analysis"];
@@ -21,6 +22,7 @@ for (const language of LANGUAGES) {
 }
 
 test("a flowsheet solved in any language gives the same file", async ({ page }) => {
+  test.setTimeout(30_000 * LANGUAGES.length);
   await page.goto("./");
   const files: unknown[] = [];
   for (const language of LANGUAGES) {
@@ -49,4 +51,52 @@ for (const language of LANGUAGES) test(`a phone shows the flowsheet and the main
     expect(width, `${view} is wider than the phone`).toBeLessThanOrEqual(390);
   }
   expect(errors).toEqual([]);
+});
+
+test("other scripts load their font for the page and for print; other languages load none (T1444, T1449)", async ({ page }) => {
+  const errors = watchErrors(page), fonts: string[] = [];
+  page.on("request", (r) => { if (/noto-sans/.test(r.url()) && r.resourceType() === "font") fonts.push(r.url()); });
+  // The page that is printed says what it holds instead of opening the dialog.
+  await page.addInitScript(() => {
+    window.print = () => {
+      const { documentElement: html, fonts: own } = document;
+      (window.top as unknown as { printed: object }).printed = { dir: html.dir, lang: html.lang, fonts: [...own].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, "")) };
+    };
+  });
+  await page.goto("./");
+  await openExample(page, "Benzene-toluene flash drum");
+  await page.locator('[data-tour="run"]').first().click({ timeout: 120_000 });
+  await expect(page.getByTestId("run-state").locator("xpath=preceding-sibling::span")).toHaveClass(/bg-ok/, { timeout: 120_000 });
+  await chooseLanguage(page, "de");
+  await page.goto("./#/results");
+  expect(fonts).toEqual([]);
+  for (const language of LANGUAGES.filter(scriptOf)) {
+    const { family } = scriptOf(language)!;
+    await chooseLanguage(page, language);
+    await expect.poll(() => page.evaluate((name) => [...document.fonts].some((f) => f.family.replace(/"/g, "") === name && f.status === "loaded"), family), { message: `${language}: font on the page` }).toBe(true);
+    await expect(page.locator("html")).toHaveAttribute("dir", isRtl(language) ? "rtl" : "ltr");
+    await page.getByRole("button", { name: "PDF" }).first().click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { printed?: { lang: string } }).printed?.lang)).toBe(language);
+    const printed = await page.evaluate(() => (window as unknown as { printed: { dir: string; fonts: string[] } }).printed);
+    expect(printed.fonts, `${language}: font in print`).toContain(family);
+    expect(printed.dir).toBe(isRtl(language) ? "rtl" : "ltr");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("Arabic goes from right to left; the flowsheet, formulas and numbers do not (T1449)", async ({ page }) => {
+  await page.goto("./");
+  await openExample(page, "Benzene-toluene flash drum");
+  await page.goto("./#/flowsheet");
+  const places = () => page.locator(".react-flow__node").evaluateAll((nodes) => nodes.map((n) => (n as HTMLElement).style.transform));
+  const at = async (step: string) => (await page.locator(`[data-tour="${step}"]:visible`).first().boundingBox())!.x;
+  const before = await places();
+  expect(await at("components")).toBeLessThan(await at("results"));
+  await chooseLanguage(page, "ar");
+  expect(await places()).toEqual(before);
+  expect(await page.locator(".react-flow").first().evaluate((e) => getComputedStyle(e).direction)).toBe("ltr");
+  expect(await at("components")).toBeGreaterThan(await at("results"));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+  const num = page.locator(".num").first();
+  if (await num.count()) expect(await num.evaluate((e) => getComputedStyle(e).direction)).toBe("ltr");
 });

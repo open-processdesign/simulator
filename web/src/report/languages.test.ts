@@ -30,7 +30,7 @@ describe.each(LANGUAGES)("report and table in %s (T1433)", (language) => {
     expect(numbers(report, language)).toEqual(numbers(english, "en"));
     const parts = standardParts(report, flowsheetSvg(doc));
     const html = reportHtml(report, parts, language);
-    expect(html).toContain(`<html lang="${language}">`);
+    expect(html).toContain(`<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">`);
     expect(html.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]*>/g, "\n")).not.toMatch(/\b[a-z_]+\.[a-z_]+\.[a-z_]+\b/);
     expect((await reportDocx(report, parts)).size).toBeGreaterThan(1000);
   });

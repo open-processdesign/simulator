@@ -2839,6 +2839,28 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: no new case was added; each needs an open source with its inputs.
 
+## 2026-12-27 · T1423 · Claude (Duet)
+- done: register of rules with its finders and checks (`engine/opd_engine/advice/`, D907), and a first rule: reflux of a shortcut column above 1.5 times the minimum.
+- checked: `test_advice_rules.py`: every rule has source or "own", check, limits, both languages; same flowsheet, same advice; the estimated saving of the reflux rule against the solved copy.
+- next / blockers: T1424 compares the copy with the original.
+
+## 2026-12-27 · T1424 · Claude (Duet)
+- done: `runtime.try_advice` changes a copy, solves it and compares duties, power, utility cost, CO2, equipment cost and payback; a copy that does not solve or loses a product says so (D908).
+- checked: `test_advice_try.py` recalculates the figures from the two solutions; the original stays byte for byte; the copy passes the validation.
+- next / blockers: the screen (T1430) opens the copy.
+
+## 2026-12-27 · T1425 · Claude (Duet)
+- done: rules for heat recovery between a cooler and a heater and from a hot product, with a new exchanger that is solved in the plant, its area and cost (D909).
+- tried on the examples: 8 pieces of advice in 7 of the 21 flowsheets. All 8 copies solve and need less utility heat; 6 have a lower yearly cost, in 2 the plant has units without a price, so only the running cost is claimed.
+- checked: `test_advice_heat.py`: pinch figures against the network tool, heat balance of heater, cooler and exchanger, silence once the advice is followed.
+- known limit: a copy of a large plant with recycles takes 20 to 30 s natively, because the exchanger looks for bubble and dew points in each pass.
+
+## 2026-12-27 · T1426 · Claude (Duet)
+- done: five rules for columns: reflux, stages, feed stage, refrigerated condenser and high pressure (D910), each confirmed by a solved copy with the same products.
+- checked: `test_advice_columns.py`: both products to four figures, the estimated minimum reflux against the engine with many stages, silence for a sound and for an extractive column, a purity that the new pressure cannot give.
+- tried on the examples: only the pressure rule speaks (3 columns): lower yearly cost in one, lower running cost in one, no gain in one.
+- next / blockers: T1427 to T1431.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

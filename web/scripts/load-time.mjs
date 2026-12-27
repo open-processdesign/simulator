@@ -76,9 +76,15 @@ async function visit(profile, url, wait, proxy) {
     const page = context.pages()[0] ?? await context.newPage();
     const loaded = [];
     context.on("requestfinished", (request) => loaded.push(request));
+    const trouble = [];
+    context.on("requestfailed", (request) => trouble.push(`${request.url()}: ${request.failure()?.errorText}`));
+    page.on("pageerror", (error) => trouble.push(String(error)));
+    page.on("console", (message) => { if (message.type() === "error") trouble.push(message.text()); });
     await page.addInitScript(record);
     await page.goto(url);
-    await page.getByRole("button", { name: "File", exact: true }).waitFor();
+    await page.getByRole("button", { name: "File", exact: true }).waitFor().catch(async () => {
+      throw new Error(`the page is not usable after 30 s; it says "${(await page.locator("body").innerText()).slice(0, 300)}"; ${trouble.join("; ") || "no request failed"}`);
+    });
     const usable = await page.evaluate(() => performance.now());
     await page.waitForFunction(() => window.loadTime.engine || window.loadTime.failed, null, { timeout: 240_000, polling: 50 });
     const seen = await page.evaluate(() => ({ ...window.loadTime, paint: performance.getEntriesByName("first-contentful-paint")[0]?.startTime }));

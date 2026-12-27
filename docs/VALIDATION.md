@@ -1743,3 +1743,12 @@ The coverage record showed about 100 optional specifications that no converged t
 | Direction only, no reference | recovery of a bag filter with a housing drop, drying time with a heat loss, conversion with a lower tray efficiency | |
 
 Errors that this found: the density of liquids with cubic equations (D830), high slices of packing (D831), and an outlet pressure that the app offers for the air cooler and the engine refused. `python scripts/campaign.py inventory` fails in CI when a specification is not solved by any test.
+
+## Distillation sequences (T1371; `engine/tests/test_sequences.py`)
+
+| Checked against | What | Result |
+|---|---|---|
+| Counting the sequences another way (every order of the cuts) | `synthesis/sequences.py` for 3 to 6 components | the same 2, 5, 14 and 42 sequences, none twice |
+| Solution of the generated flowsheets with the shortcut columns | purity and recovery of each product for three and four alkanes | not more than 0.002 below the targets, because the recoveries count the key components only |
+
+Nothing is said here about which sequence is best. Sequences of four components and more are labelled as not validated.

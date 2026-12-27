@@ -1507,3 +1507,11 @@ The settings window opened on what is special to the equipment (T169), so a new 
 What is missing is what the engine says. In the seconds before it is ready, the form answers with its own required groups. The tab is chosen once, when the window opens, so entering the last value does not turn the page. An input that stands on *Special settings* only (vessel sizing that was switched on, the bed of a packed bed reactor) keeps the window there, with the cursor in it. An outlet that is not connected is not an input and changes nothing.
 
 The cursor opens the keyboard on phones and tablets, so on a small or touch screen the field is only scrolled into view.
+
+## D769 — What the parts of the sequence prototype exchange (Claude, Duet; T1371)
+
+`synthesis/contract.py` holds one structure, `Comparison`, that every part takes and returns: the problem, all candidates, and for each of them the screening, the rigorous solution, the cost and the verdict. The models refuse what the maintainer's criteria rule out, so no part can break them by accident: a number without a source, an elimination without a reason and its numbers, a candidate rejected because its solution did not converge, costs without their common basis, a rigorous result for four components or more. Reasons are codes with names; the numbers behind them are separate figures, and the texts come from templates in the report. Invented test data are marked `fixture`, so that the app can refuse to show them as a result.
+
+A candidate is a flowsheet with shortcut columns, not a drawing: it opens, solves and saves by itself, and the rigorous part replaces the columns in a copy. The key recoveries come from the targets. Every pair of neighbours is split once in every sequence, so the same allowed losses give the same products in all of them; purity and recovery share them equally between the two splits of a component. Only the keys are counted, which leaves the products up to 0.002 short in the tests; the solution at equal purity (T1373) closes that.
+
+All columns start at one pressure and at 1.2 times the minimum reflux. Both are inputs of the request and stay editable.

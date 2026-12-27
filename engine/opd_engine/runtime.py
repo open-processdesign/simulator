@@ -994,3 +994,15 @@ def solubility_data_json(request_json: str) -> str:
     from .solubility_data import solubility_data
 
     return json.dumps(solubility_data(json.loads(request_json)), allow_nan=False)
+
+
+def distillation_sequences(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Every sequence of simple columns for a mixture, not yet calculated (see synthesis/sequences.py)."""
+    from .synthesis import sequences as module
+
+    result = module.sequences(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def distillation_sequences_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(distillation_sequences(json.loads(doc_json), json.loads(request_json)), allow_nan=False)

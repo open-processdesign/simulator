@@ -2640,3 +2640,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - done: #384 reviewed; the values of Emtir et al. (2003), Table 3, agree. The text of the paper gives most of what the tables lack (UNIQUAC, saturated liquid feed, 8000 h/year, 10 years); feed trays and tray efficiency are still missing.
 - results that change: none.
 - next / blockers: the maintainer decides whether the paper serves as a check of the ranking only; part 2 stays blocked.
+
+## 2026-12-27 · T1371 · Claude (Duet)
+- done: `synthesis/sequences.py` lists every sequence of simple columns for 3 to 6 components, each as an editable flowsheet with shortcut columns; `synthesis/contract.py` holds the data that T1372 to T1376 exchange (D769). `runtime.distillation_sequences_json` gives both to the app; there is no screen yet.
+- results that change: none.
+- next / blockers: T1372 (screening). For T1373 and T1374: take a `Comparison`, fill `rigorous`, `cost`, `basis` and `search`, and add new reasons to `REASONS`.

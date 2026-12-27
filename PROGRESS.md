@@ -2715,6 +2715,13 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - Checked the benchmark and T1377 suites. No engine changes, tolerance changes or Emtir rerun.
 - Next / blockers: Keep #382 open for ranking. Emtir still lacks matched recovery specifications. No reversal was observed.
 
+## 2026-12-27 · T1400 · Claude (Duet)
+- done: `evidence_index` lists what every case of `validation/` covers: components, methods, kind of unit, temperature, pressure, composition and kind of evidence, read from the case files (D900).
+- checked: every case file is in the index and every compared value is counted once (`test_evidence_ranges.py`). 96 cases give 209 entries in about 5 ms.
+- results that change: none.
+- not visible on the site yet; the panel is T1404.
+- next / blockers: T1401 matches a solved flowsheet to this index.
+
 ## 2026-12-27 · T1400–T1451, T1500–T1551 registered · Claude
 - done: the remaining long-term vision as 104 tasks in two independent tracks (D899), with files, numbers and rules in `docs/WORK_SPLIT.md`. Documents only.
 - results that change: none.

@@ -7,12 +7,16 @@ from __future__ import annotations
 
 import copy
 import math
+from collections.abc import Callable
 
 from ..adapter import Severity
 from ..adapters.balance import ENERGY_TOLERANCE, MASS_TOLERANCE
+from ..costing import BASE_CEPCI, costing
+from ..hydraulics import hydraulics
 from ..runtime import _load_engine
-from .contract import (Candidate, Comparison, Cost, Figure, Problem, Product, Reason,
-                       Rigorous, RIGOROUS_COMPONENTS, Source, Verdict)
+from ..utilities import default_utilities, utilities
+from .contract import (Basis, Candidate, Comparison, Cost, Figure, Problem, Product, Reason,
+                       Rigorous, RIGOROUS_COMPONENTS, Search, Source, Verdict)
 from .sequences import key_losses
 
 
@@ -185,3 +189,138 @@ def evaluate(comparison: Comparison) -> Comparison:
             result = _match(c, problem)
         evaluated.append(c.model_copy(update={"rigorous": result, "cost": Cost(), "verdict": Verdict()}))
     return comparison.model_copy(update={"candidates": evaluated, "basis": None, "search": None})
+
+
+def _input(name, value, unit):
+    return Figure(quantity=name, value=value, unit=unit, source=Source(kind="input", ref="cost_and_search." + name))
+
+
+def _basis(hours, charge):
+    # Keep the same catalogue used for exchanger sizing by costing._Costing.
+    prices = [_figure(name + "_price", utility["price"], "USD/J", "utilities.default_utilities")
+              for name, utility in sorted(default_utilities().items())]
+    return Basis(currency="USD", cost_year=2001, cost_index=_figure("cost_index", BASE_CEPCI, ref="costing.BASE_CEPCI"),
+                 operating_hours=_input("operating_hours", hours, "h/year"),
+                 capital_charge=_input("capital_charge", charge, "1/year"), utility_prices=prices)
+
+
+def _price(candidate: Candidate, basis: Basis, uncertainty: float) -> Cost:
+    result = candidate.rigorous
+    if result.status != "solved":
+        return Cost(status="not_costed", reasons=result.reasons) if result.reasons else Cost()
+
+    # Supply hydraulic sizes to module costing on a private copy. They are
+    # derived from the stage profiles, not additional OPD solver outputs.
+    doc = copy.deepcopy(result.document)
+    figures = [_input("relative_uncertainty", uncertainty, "1")]
+
+    def incomplete(unit):
+        return Cost(status="incomplete", reasons=[Reason(code="cost_incomplete", params={"unit": unit})], figures=figures)
+
+    for col in candidate.columns:
+        size = hydraulics(doc, {"unit": col.unit})
+        if not size["ok"]:
+            return incomplete(col.unit)
+        for name, key in [("column_diameter", "diameter"), ("column_active_height", "height"),
+                          ("column_actual_trays", "actual_trays")]:
+            q = size["values"][key]
+            doc["results"]["units"][col.unit][name] = q
+            figures.append(_figure(name, q["value"], q["unit"], "hydraulics.hydraulics", unit=col.unit))
+        if size["issues"]:
+            warnings = ", ".join(issue.code for issue in size["issues"])
+            figures.append(_figure("hydraulic_warnings", len(size["issues"]), ref="hydraulics: " + warnings, unit=col.unit))
+
+    plan = utilities(doc, {"operating_time": basis.operating_hours.value * 3600})
+    if not plan["complete"]:
+        return incomplete(next((row["unit"] for row in plan["loads"] if not row["utility"]), "flowsheet"))
+    equipment = costing(doc, {"cepci": basis.cost_index.value})
+    if not equipment["complete"]:
+        return incomplete(next((i.target.id for i in equipment["issues"] if i.target and i.target.id), "flowsheet"))
+    for row in equipment["equipment"]:
+        method = "costing.costing: bare_module_cost" + (" (extrapolated)" if row["extrapolated"] else "")
+        figures.append(_figure(row["equipment"], row["bare_module_cost"]["value"], "USD", method, unit=row["unit"]))
+    for name, row in plan["utilities"].items():
+        figures.append(_figure(name + "_cost", row["annual_cost"]["value"], "USD/year", "utilities.utilities"))
+    capital = equipment["totals"]["total_module_cost"]["value"]
+    running = plan["totals"]["annual_cost"]["value"]
+    annual = running + capital * basis.capital_charge.value
+    figures.extend([_figure("total_module_cost", capital, "USD", "costing.costing"),
+                    _figure("utility_cost", running, "USD/year", "utilities.utilities")])
+    return Cost(status="costed", figures=figures,
+                annual_cost=_figure("annual_cost", annual, "USD/year", "synthesis.evaluate:_price"),
+                uncertainty=_figure("uncertainty", uncertainty * annual, "USD/year", "synthesis.evaluate:_price"))
+
+
+def _neighbours(candidate):
+    """One integer change per trial. Preserve cuts, pressures and purity constraints."""
+    original = candidate.rigorous.document
+    for field in ("number_of_stages", "feed_stage"):
+        for step in (1, -1):
+            for i, unit in enumerate(original["units"]):
+                if unit["type"] != "distillation_column":
+                    continue
+                doc = copy.deepcopy({k: v for k, v in original.items() if k != "results"})
+                specs = doc["units"][i]["specs"]
+                specs[field]["value"] += step
+                if 2 <= specs["feed_stage"]["value"] < specs["number_of_stages"]["value"]:
+                    yield doc
+
+
+def cost_and_search(comparison: Comparison, *, operating_hours: float, capital_charge: float,
+                    relative_uncertainty: float, budget: int = 0,
+                    stop: Callable[[], bool] | None = None) -> Comparison:
+    """Price the results of evaluate(). Optionally improve each in round-robin order.
+
+    The budget counts additional flowsheet solves, including failures. Stop is
+    checked between trials. The initial sizing and costing need no new solves.
+    Relative annual cost uncertainty is supplied by the caller, not inferred.
+    """
+    if comparison.halted:
+        return comparison.model_copy(deep=True)
+    if type(budget) is not int or budget < 0:
+        raise ValueError("budget must be a nonnegative integer")
+    for value in (operating_hours, capital_charge, relative_uncertainty):
+        if isinstance(value, bool) or not math.isfinite(value) or value <= 0:
+            raise ValueError("hours, capital charge and relative uncertainty must be positive and finite")
+    if operating_hours > 366 * 24:
+        raise ValueError("operating hours exceed one year")
+
+    basis = _basis(operating_hours, capital_charge)
+    best = [c.model_copy(update={"cost": _price(c, basis, relative_uncertainty), "verdict": Verdict()})
+            for c in comparison.candidates]
+    trials = [(i, _neighbours(c)) for i, c in enumerate(best) if c.cost.status == "costed"]
+    used = 0
+    failed = [0] * len(best)
+
+    def finish(reason):
+        for candidate, count in zip(best, failed):
+            if count:
+                candidate.cost.figures.append(_figure("unsuccessful_trials", count, ref="synthesis.evaluate:cost_and_search"))
+        search = Search(budget=budget, used=used, stopped=reason)
+        return comparison.model_copy(update={"candidates": best, "basis": basis, "search": search})
+
+    while trials:
+        remaining = []
+        for i, neighbours in trials:
+            doc = next(neighbours, None)
+            if doc is None:
+                continue
+            if used == budget:
+                return finish("budget" if budget else "finished")
+            if stop is not None and stop():
+                return finish("user")
+            remaining.append((i, neighbours))
+            current = best[i]
+            used += 1
+            result = _solve(current, comparison.problem, doc)
+            if result.status != "solved":
+                failed[i] += 1
+                continue
+            trial = current.model_copy(update={"rigorous": result, "cost": Cost()})
+            price = _price(trial, basis, relative_uncertainty)
+            if price.status != "costed":
+                failed[i] += 1
+            elif price.annual_cost.value < current.cost.annual_cost.value:
+                best[i] = trial.model_copy(update={"cost": price})
+        trials = remaining
+    return finish("finished")

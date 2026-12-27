@@ -2682,3 +2682,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - Added synthesis.evaluate.evaluate for screened ternary sequences. Kept original stream ids, generated ordinary rigorous OPD columns and checked every product, both column balances and the overall balance (D852).
 - Checked editable replay, matched purities with different recoveries, impossible fixed cuts, failed solves, open balances and screening exclusions.
 - Next / blockers: T1374 uses the solved documents to size, cost and improve designs on one basis. No published ranking inferred.
+
+## 2026-12-27 · T1374 · ChatGPT
+- Added synthesis.evaluate.cost_and_search for the solved comparison. Hydraulic sizing, equipment and utility costs use a single basis (D853). Search is optional and cancellable between trials. Failed moves consume budget without replacing the incumbent.
+- Checked repeatability, charge and uncertainty arithmetic, missing data, budget exhaustion, cancellation and retention of results. For a reproducible timing run see [the measurement](validation/sequence-search.md).
+- Next / blockers: The first complete engine ranking exceeded the 5 s target. Browser timing is unmeasured. Duet reviews after T1373. Emtir remains unverified.

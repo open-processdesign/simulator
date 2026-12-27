@@ -62,7 +62,7 @@ it("lists balances, ranges, parameters, cases and gaps with what is behind them 
   expect(list.getByRole("link", { name: "Measured drum" })).toHaveAttribute("href", "https://doi.org/10.1/x");
   expect(list.getByText(/Method: Peng–Robinson here, Soave.* in the case/)).toHaveTextContent("(Simulator)");
   expect(list.getByText(/No case compares this mixture\. Cases of this mixture exist for: NRTL\. Pairs with a case for this method: Benzene–Toluene\. Pairs without: Benzene–Styrene\./)).toBeInTheDocument();
-  fireEvent.click(list.getByRole("button", { name: "1 more cases" }));
+  fireEvent.click(list.getByRole("button", { name: "1 more" }));
   expect(list.getAllByRole("link", { name: "Another program" })).toHaveLength(2);
   expect(screen.getByText(/only measurements show accuracy/)).toBeInTheDocument();
   const [, solved, request] = calculate.mock.calls.find((c) => (c as unknown[])[0] === "evidence_match") as unknown as [string, Flowsheet, unknown];

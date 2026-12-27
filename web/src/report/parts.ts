@@ -32,7 +32,7 @@ export interface Part {
 }
 
 /** Parts of the design report in their order; the last one, the messages, always stays. */
-export const PARTS = ["components", "flowsheet", "pid", "streams", "units", "balance", "equipment", "lines", "instruments",
+export const PARTS = ["components", "flowsheet", "pid", "streams", "units", "balance", "evidence", "equipment", "lines", "instruments",
   "materials", "calculations", "issues"] as const;
 export type PartKey = (typeof PARTS)[number];
 

@@ -1538,6 +1538,16 @@ A candidate is a flowsheet with shortcut columns, not a drawing: it opens, solve
 
 All columns start at one pressure and at 1.2 times the minimum reflux. Both are inputs of the request and stay editable.
 
+## D772 — When two sequences cannot be distinguished (Claude, Duet; T1375)
+
+A sequence is rejected for its cost only if it costs more than the cheapest one by more than the uncertainty of the difference, √(u² + u_best²). Otherwise both are accepted and the report says that they cannot be distinguished; there is no score and no ranking inside that group. The formula is that of uncorrelated uncertainties (JCGM 100:2008, eq. 10). All candidates use the same prices and cost correlations, so a part of their errors is common and cancels in a difference. The rule therefore errs towards "cannot be distinguished". If T1374 can separate the common part, it should leave it out of `uncertainty`, and the rule gets sharper without a change here.
+
+A verdict comes from what is stored and never from a missing result: not converged, not solved, not costed and four components or more give `undecided`, with the reason, and the report names these candidates beside the best one, because a better one may be among them. A candidate that the screening left out but that was solved all the same is judged by its solution.
+
+## D773 — The engine reports codes, the app writes the sentences (Claude, Duet; T1375)
+
+`synthesis/report.py` returns codes, names and figures with numbered sources, as the engine does for its issues. The sentences are templates in `web/locales/tools.json`, English and Turkish side by side, and `web/src/report/sequences.ts` fills them in the units of the user. This keeps every visible text in one place (AGENTS.md §5) and the engine free of languages. A test compares the codes and the names inside each template with `REASONS` and `NOTES`, so a new reason without its two sentences fails.
+
 ## D770 — What the shortcut screening may leave out (Claude, Duet; T1372)
 
 A sequence is left out only when the sum of its reboiler duties, by the shortcut columns, is more than 30 % above the lowest one. The duty stands for the energy cost and, through the vapour flow, for the size of the columns; costs come with T1374. The limit is not a tolerance of the method but a margin: over the feeds of `scripts/build_screening_feeds.py` the shortcut and the rigorous ratio of two sequences never differed by half as much (`docs/VALIDATION.md`), and the other half is left for the difference between duty and cost. When T1374 gives costs, the check is repeated with them.

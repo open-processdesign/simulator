@@ -1,6 +1,10 @@
 import type { ReportModel, Table } from "./model";
 import type { Block, Part } from "./parts";
 
+/** What the renderers need of a report: its head and its parts, whatever they are about. */
+type Head = Pick<ReportModel, "title" | "subtitle" | "description" | "meta" | "disclaimer">;
+type AnyPart = Omit<Part, "key">;
+
 export const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function htmlTable(t: Table): string {
@@ -42,7 +46,7 @@ ${body}
 }
 
 /** Report, print-ready (A4; parts with wide tables on landscape pages). */
-export function reportHtml(m: ReportModel, parts: Part[], lang: string): string {
+export function reportHtml(m: Head, parts: AnyPart[], lang: string): string {
   return htmlPage(m.title, lang, `<h1>${escapeHtml(m.title)}</h1>${m.subtitle ? `<p>${escapeHtml(m.subtitle)}</p>` : ""}${m.description ? `<p>${escapeHtml(m.description)}</p>` : ""}
 <dl>${m.meta.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl>
 <p class="note">${escapeHtml(m.disclaimer)}</p>
@@ -69,7 +73,7 @@ export function printHtml(html: string): void {
 }
 
 /** Word (.docx) report with the same content; `docx` is loaded only here. */
-export async function reportDocx(m: ReportModel, parts: Part[]): Promise<Blob> {
+export async function reportDocx(m: Head, parts: AnyPart[]): Promise<Blob> {
   const d = await import("docx");
   const border = { style: d.BorderStyle.SINGLE, size: 4, color: "E6E1D8" };
   const borders = { top: border, bottom: border, left: border, right: border };

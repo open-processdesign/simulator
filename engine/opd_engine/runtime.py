@@ -1018,3 +1018,15 @@ def screen_sequences(comparison: dict[str, Any]) -> dict[str, Any]:
 
 def screen_sequences_json(comparison_json: str) -> str:
     return json.dumps(screen_sequences(json.loads(comparison_json)), allow_nan=False)
+
+
+def sequence_report(comparison: dict[str, Any]) -> dict[str, Any]:
+    """The verdict on every candidate of a comparison and the report of its reasons (see synthesis/report.py)."""
+    from .synthesis import report as module
+
+    result = module.sequence_report(comparison)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def sequence_report_json(comparison_json: str) -> str:
+    return json.dumps(sequence_report(json.loads(comparison_json)), allow_nan=False)

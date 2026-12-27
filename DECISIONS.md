@@ -1762,6 +1762,41 @@ The statistics are made from a run of the cases, in the Validation Center and in
 - A change below 0.001 K or 0.001 % is the last digit of an iteration and not shown.
 - **The gaps** are what the examples calculate and no case covers, made by solving every example. No case was added with this task: that needs an open source with the inputs.
 
+## D907 — What a rule of the advice is (Claude, Duet; T1423)
+
+- **Data and code are apart.** `advice/rules.py` holds only data: condition, limits, reason, drawback, range, sources and the calculation that checks it. The finder in `find.py` reads values from the solution and proposes a change; it contains no limit. It is a Python file because the browser gets only the Python files of the engine.
+- **A rule needs a check.** The register names a calculation in `check.CHECKS`; a test refuses a rule without one. There is no advice that can only be believed.
+- **Sources are open pages that were read**, with what was taken from them. A limit or proposal of our own is named as such.
+- **Texts stand in the register** in English and Turkish, as in the published cases, so that a rule is one thing in one place.
+- **An estimate is an estimate.** It comes from the present solution and carries that name up to the screen; the result of the check never overwrites it.
+- The version goes up with every change of a condition, a limit or a proposal; a fingerprint in the test asks for it.
+
+## D908 — When a tried change counts as better (Claude, Duet; T1424)
+
+- **Two solutions, nothing else.** Duties, power, utility cost, CO2 and equipment cost come from the solved original and the solved copy, by `utilities.py` and `costing.py` as they are. The estimate of the rule is not used.
+- **A product comes first.** It is lost when the flow of its main component falls by more than 0.1 % or its impurities rise by more than 1 % of what they were. Then the outcome is "product lost", however much is saved.
+- **"Better" means a lower yearly cost with the capital in it.** The rate and the years are those of the economics inputs. Without them 10 % and 10 years are used, and the answer says that they were assumed.
+- **What cannot be priced is not zero.** A unit without a size makes the change of the capital unknown, unless the change does not reach that unit. Then only "lower running cost" is claimed.
+- A rigorous column without internals gets the diameter of its own rating (`hydraulics.py`), as in the comparison of distillation sequences.
+- The equipment cost is that of a new plant. Changing an existing one can cost more; the screen has to say so.
+
+## D909 — How heat recovery is proposed and checked (Claude, Duet; T1425)
+
+- **Two rules.** A cooler beside a heater speaks only when the pinch analysis of the network tool shows that the plant heats more than it has to; that excess is the heat that crosses the pinch. A hot product has no cooler, so it does not appear in that analysis and has a rule of its own, marked as ours.
+- **One exchanger per piece of advice**, put into the two inlet streams. Heater and cooler stay and take what is left, so every state behind them is the same as before.
+- **The duty is lowered until 10 K hold everywhere inside.** The estimate takes the streams as straight lines. Before the plant is solved, the exchanger is solved alone between the two inlets and its duty is narrowed down until its own zone analysis keeps the approach.
+- **Heat that goes back closes a loop.** The streams inside loops get their present state as starting values; the file format has these already. Without them the exchanger would start with an empty side.
+- Heaters with a given duty are left out: their outlet would change instead of their duty.
+- The area is that of `costing.py` (500 W/m²/K); pressure drop and a start-up heater are named as drawbacks and not calculated.
+
+## D910 — How advice on a column is held to the same products (Claude, Duet; T1426)
+
+- **The products stay, the reflux gives way.** The copy of a rigorous column gets the purity of its present distillate as a target at the same distillate rate, so purity and recovery of both products are the same and the solver finds the reflux. A shortcut column keeps its recoveries anyway. If the purity cannot be reached, the copy does not solve, and that is the answer.
+- **The minimum reflux of a rigorous column is estimated from its own solution**: Fenske with the volatilities at both ends, then the equation of Gilliland backwards. The rule is silent where the keys have an azeotrope or their volatility changes by more than half between top and bottom, and for columns with several feeds or side draws.
+- **The new pressure is that of a bubble point.** The estimate uses the heat of condensation; the check looks for the pressure at which the engine lets the distillate boil at 55 °C.
+- **Lower pressure is a rule of ours**, without a source for its limit. T1431 counts how often it helps.
+- Pumps or compressors for a feed at a new column pressure are named as a drawback and not calculated.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

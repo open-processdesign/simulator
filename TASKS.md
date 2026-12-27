@@ -1443,7 +1443,7 @@ Module 2. Steps for the units exist (T130, T312, T318); costs, solvers and strea
 
 | ID | Task | Depends | Acceptance criteria | Status |
 |---|---|---|---|---|
-| T1407 | **Steps of costs and economics.** Equipment price, utilities, annual cost, NPV: equation, inputs, result, source. | – | Every step comes from the executed calculation; a test changes an input and sees the step change with it. The sum of the steps is the number shown. | todo (Claude Duet) |
+| T1407 | **Steps of costs and economics.** Equipment price, utilities, annual cost, NPV: equation, inputs, result, source. | – | Every step comes from the executed calculation; a test changes an input and sees the step change with it. The sum of the steps is the number shown. | done (Claude Duet, D916) |
 | T1408 | **Steps of the iterative solvers.** Recycles, columns and optimiser: starting values, number of passes, tolerance, last residuals, and why it stopped. | – | The values are those of the run, for converged and failed runs. The time of a solve grows by less than 5 % on the solve-time tests. | todo (Claude Duet) |
 | T1409 | **Steps of stream properties.** Enthalpy, density, heat capacity, K-values and phase split of a stream. | – | At least one step per property and per family of methods; the numbers agree with the stream table. | todo (Claude Duet) |
 | T1410 | **From a result to its calculation.** An information button beside a result opens the step that produced it. | T1407, T1408, T1409 | Works in stream table, unit results and costs, by keyboard and on a phone. A result without a step says so. | todo (Claude Duet) |

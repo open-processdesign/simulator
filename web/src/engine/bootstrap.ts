@@ -7,6 +7,7 @@
 import type { PyodideAPI } from "pyodide";
 import { AFTER_START, LATE_PACKAGE, writeFiles, type WheelFile } from "./wheels";
 import type { BinaryParameter, Component, Quantity, StudyVariable } from "@/opd/types";
+import type { Trace } from "@/state/RunProvider";
 
 export interface Timing {
   step: string;
@@ -267,6 +268,8 @@ export type ReconciledValue = { kind: "stream" | "unit"; id: string; measured: Q
 export interface AnalysisResult {
   ok: boolean;
   issues: EngineIssue[];
+  /** Steps of the numbers of costs, utilities and cash flow (T1407), by the number they lead to. */
+  traces?: Record<string, Trace>;
   /** Safety records (T264–T270): checked rows, findings and the status of the report. */
   rows?: CheckedAlarm[];
   findings?: SafetyFinding[];

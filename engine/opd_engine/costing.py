@@ -23,6 +23,9 @@ active height. Vessels stand upright.
 Equipment that the book's table here lacks (T502) is priced from DOE/NETL-2002/1169 (`calc/equipment_price.py`): crushers, ball mills,
 bag filters, rotary and tray dryers and evaporators, with the installed cost printed there as the bare module cost. A rotary dryer is sized
 by the surface of its shell. Packed, trickle and stirred gas-liquid reactors are vessels of the bed or liquid volume, without catalyst.
+
+`traces` holds the calculation steps of each row, under "<unit>/<equipment>", and of the totals, under "total", in the format of
+`adapters/trace.py` (T1407, D916). The numbers are the variables of the calculation, noted where it uses them.
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ import math
 from typing import Any
 
 from .adapter import Issue, Severity, Target
+from .adapters.trace import q, step, table, trace
 from .diagrams import DiagramError, _issue, _number
 
 BASE_CEPCI = 397.0
@@ -75,14 +79,19 @@ def _base_cost(data: dict[str, Any], size: float) -> float:
     return 10 ** (k1 + k2 * s + k3 * s * s)
 
 
-def vessel_pressure_factor(gauge: float, diameter: float) -> float:
-    """Wall thickness against the 6.3 mm minimum (ASME, carbon steel); gauge pressure in bar."""
+def _vessel_wall(gauge: float, diameter: float) -> tuple[float, float | None]:
+    """Pressure factor and the wall thickness (m) that it comes from; no thickness under vacuum."""
     if gauge < -0.5:
-        return 1.25
+        return 1.25, None
     if gauge + 1 >= 850 / 0.6:
         raise DiagramError("cost_pressure", pressure=gauge)
     thickness = (gauge + 1) * diameter / (2 * (850 - 0.6 * (gauge + 1))) + 0.00315
-    return max(1.0, thickness / 0.0063)
+    return max(1.0, thickness / 0.0063), thickness
+
+
+def vessel_pressure_factor(gauge: float, diameter: float) -> float:
+    """Wall thickness against the 6.3 mm minimum (ASME, carbon steel); gauge pressure in bar."""
+    return _vessel_wall(gauge, diameter)[0]
 
 
 def _tray_factor(trays: float) -> float:
@@ -127,22 +136,38 @@ class _Costing:
         self.loads = {load["id"]: load for load in plan["loads"]}
         self.catalogue = _catalogue({})
         self.rows: list[dict[str, Any]] = []
+        self.traces: dict[str, dict[str, Any]] = {}
         self.issues: list[Issue] = []
 
     def warn(self, code: str, unit: str, **params: Any) -> None:
         self.issues.append(Issue(Severity.WARNING, code, f"issues.{code}", Target("unit", unit), {"target": unit, **params}))
 
     def add(self, unit: str, kind: str, size: float, count: int = 1, pressure_factor: float | None = None,
-            quantity_factor: float = 1.0) -> None:
-        """One line of the estimate; `count` items of `size`."""
+            quantity_factor: float = 1.0, steps: list[dict[str, Any]] | None = None) -> None:
+        """One line of the estimate; `count` items of `size`. `steps` say where the size and the factors come from."""
         if size <= 0:
             return
         data = _DATA[kind]
         smallest, largest = data["range"]
         parallel = max(1, math.ceil(size / largest - 1e-9))
         each, extrapolated = size / parallel, size < smallest
-        cost = _base_cost(data, max(each, smallest)) * (each / smallest) ** 0.6 if extrapolated else _base_cost(data, each)
+        on_curve = max(each, smallest)
+        curve = _base_cost(data, on_curve)
+        cost = curve * (each / smallest) ** 0.6 if extrapolated else curve
         items = count * parallel
+        dimension = data["unit"]
+        steps = [*(steps or [step("cost.size_from_result", {"capacity": q(size, dimension)})])]
+        if parallel > 1:
+            steps.append(step("cost.parallel_items", {
+                "capacity": q(size, dimension), "largest_capacity": q(largest, dimension), "parallel_items": q(parallel, "1"),
+                "capacity_each": q(each, dimension)}))
+        steps.append(step("cost.base_curve", {
+            "capacity_on_curve": q(on_curve, dimension), **{f"K{i}": q(k, "1") for i, k in enumerate(data["K"], 1)},
+            "curve_cost": q(curve, "USD")}))
+        if extrapolated:
+            steps.append(step("cost.six_tenths", {
+                "capacity_each": q(each, dimension), "smallest_capacity": q(smallest, dimension), "curve_cost": q(curve, "USD"),
+                "base_cost": q(cost, "USD")}))
         gauge = self.pressures.get(unit, 0.0) / 1e5 - 1.01325
         factor = pressure_factor or 1.0
         if "C" in data and gauge > data["from"]:
@@ -152,17 +177,31 @@ class _Costing:
             c1, c2, c3 = data["C"]
             s = math.log10(gauge)
             factor = max(1.0, 10 ** (c1 + c2 * s + c3 * s * s))
+            steps.append(step("cost.pressure_curve", {
+                "gauge_pressure_bar": q(gauge, "bar"), "C1": q(c1, "1"), "C2": q(c2, "1"), "C3": q(c3, "1"),
+                "pressure_factor": q(factor, "1")}))
         b1, b2 = data["B"]
         material = self.materials.get(unit, "CS")
         base_material = data["materials"]["CS"] if b1 == 0 else 1.0
         index = self.cepci / BASE_CEPCI
         purchase = cost * items * quantity_factor * index
+        installed = purchase * (b1 + b2 * data["materials"][material] * factor)
+        base_module = purchase * (b1 + b2 * base_material)
         self.rows.append({
             "unit": unit, "equipment": kind, "items": items, "size": _q(each, data["unit"]), "material": material,
             "extrapolated": extrapolated, "pressure_factor": _q(factor, "1"), "purchase_cost": _q(purchase, "USD"),
-            "bare_module_cost": _q(purchase * (b1 + b2 * data["materials"][material] * factor), "USD"),
-            "base_module_cost": _q(purchase * (b1 + b2 * base_material), "USD"),
+            "bare_module_cost": _q(installed, "USD"), "base_module_cost": _q(base_module, "USD"),
         })
+        steps += [
+            step("cost.purchase", {
+                "base_cost": q(cost, "USD"), "items": q(items, "1"), "quantity_factor": q(quantity_factor, "1"),
+                "cepci": q(self.cepci, "1"), "base_cepci": q(BASE_CEPCI, "1"), "purchase_cost": q(purchase, "USD")}),
+            step("cost.bare_module", {
+                "purchase_cost": q(purchase, "USD"), "B1": q(b1, "1"), "B2": q(b2, "1"),
+                "material_factor": q(data["materials"][material], "1"), "base_material_factor": q(base_material, "1"),
+                "pressure_factor": q(factor, "1"), "bare_module_cost": q(installed, "USD"), "base_module_cost": q(base_module, "USD")}),
+        ]
+        self.traces[f"{unit}/{kind}"] = trace(steps, ["turton"])
         if extrapolated:
             self.warn("cost_extrapolated", unit, equipment=kind, size=float(f"{size:.3g}"), min=smallest,
                       dimension=data["unit"])
@@ -176,14 +215,21 @@ class _Costing:
         if name is None:
             return self.warn("cost_size_missing", unit)
         if name == "fired_heat":
-            return self.add(unit, "fired_heater", load["duty"]["value"] / 1000)
+            return self.add(unit, "fired_heater", load["duty"]["value"] / 1000, steps=[step("cost.fired_duty", {
+                "duty": load["duty"], "capacity": q(load["duty"]["value"] / 1000, "kW")})])
         utility = self.catalogue[name]
         low, high = load["low_temperature"]["value"], load["high_temperature"]["value"]
         supply, back = utility["supply_temperature"], utility["return_temperature"]
         ends = (abs(supply - high), abs(back - low)) if load["kind"] == "heating" else (abs(high - back), abs(low - supply))
-        self.add(unit, kind, load["duty"]["value"] / (self.coefficient * _log_mean(*ends)))
+        mean = _log_mean(*ends)
+        area = load["duty"]["value"] / (self.coefficient * mean)
+        self.add(unit, kind, area, steps=[step("cost.utility_exchanger", {
+            "duty": load["duty"], "low_temperature": load["low_temperature"], "high_temperature": load["high_temperature"],
+            "difference_a": q(ends[0], "K"), "difference_b": q(ends[1], "K"), "utility_lmtd": q(mean, "K"),
+            "assumed_u": q(self.coefficient, "W/m2/K"), "capacity": q(area, "m2"),
+        }, table([("supply_temperature", "K"), ("return_temperature", "K")], [(name, [supply, back])]))])
 
-    def price(self, unit: str, kind: str, size: float, count: int = 1) -> None:
+    def price(self, unit: str, kind: str, size: float, count: int = 1, steps: list[dict[str, Any]] | None = None) -> None:
         """One line from the open tables of 1998; `size` in the SI unit of the table."""
         from .calc.equipment_price import base_costs, limits
         from .data.netl_costs import BASE_INDEX, CURVES, MATERIALS
@@ -193,22 +239,53 @@ class _Costing:
         each, extrapolated = size / parallel, size < smallest
         purchase, installed, _ = base_costs(kind, max(each, smallest))
         scale = count * parallel * self.cepci / BASE_INDEX * ((each / smallest) ** 0.6 if extrapolated else 1.0)
-        table = MATERIALS.get(CURVES[kind][2] or "", {})
+        factors = MATERIALS.get(CURVES[kind][2] or "", {})
         chosen = self.materials.get(unit, "CS")
-        extra = purchase * (table.get("ss304", 1.0) - 1) if chosen == "SS" else 0.0
+        extra = purchase * (factors.get("ss304", 1.0) - 1) if chosen == "SS" else 0.0
         shown = 1000.0 if si == "W" else 1.0
+        dimension = "kW" if si == "W" else si
+        bought, module, base_module = (purchase + extra) * scale, (installed + extra) * scale, installed * scale
         self.rows.append({
-            "unit": unit, "equipment": kind, "items": count * parallel, "size": _q(each / shown, "kW" if si == "W" else si), "material": chosen if table else "CS",
-            "extrapolated": extrapolated, "pressure_factor": _q(1.0, "1"), "purchase_cost": _q((purchase + extra) * scale, "USD"),
-            "bare_module_cost": _q((installed + extra) * scale, "USD"), "base_module_cost": _q(installed * scale, "USD")})
+            "unit": unit, "equipment": kind, "items": count * parallel, "size": _q(each / shown, dimension), "material": chosen if factors else "CS",
+            "extrapolated": extrapolated, "pressure_factor": _q(1.0, "1"), "purchase_cost": _q(bought, "USD"),
+            "bare_module_cost": _q(module, "USD"), "base_module_cost": _q(base_module, "USD")})
+        steps = [*(steps or [step("cost.size_from_result", {"capacity": q(size / shown, dimension)})])]
+        if parallel > 1:
+            steps.append(step("cost.parallel_items", {
+                "capacity": q(size / shown, dimension), "largest_capacity": q(largest / shown, dimension),
+                "parallel_items": q(parallel, "1"), "capacity_each": q(each / shown, dimension)}))
+        steps.append(step("cost.open_curve", {
+            "capacity_on_curve": q(max(each, smallest) / shown, dimension), "curve_cost": q(purchase, "USD"),
+            "curve_installed_cost": q(installed, "USD")}))
+        if extra:
+            steps.append(step("cost.open_material", {
+                "curve_cost": q(purchase, "USD"), "material_factor": q(factors["ss304"], "1"), "material_extra": q(extra, "USD")}))
+        if extrapolated:
+            steps.append(step("cost.open_six_tenths", {
+                "capacity_each": q(each / shown, dimension), "smallest_capacity": q(smallest / shown, dimension),
+                "size_factor": q((each / smallest) ** 0.6, "1")}))
+        steps.append(step("cost.open_total", {
+            "items": q(count * parallel, "1"), "cepci": q(self.cepci, "1"), "base_cepci": q(BASE_INDEX, "1"),
+            "scale_factor": q(scale, "1"), "purchase_cost": q(bought, "USD"), "bare_module_cost": q(module, "USD"),
+            "base_module_cost": q(base_module, "USD")}))
+        self.traces[f"{unit}/{kind}"] = trace(steps, ["netl_costs"])
         if extrapolated:
             self.warn("cost_extrapolated", unit, equipment=kind, size=float(f"{size / shown:.3g}"), min=float(f"{smallest / shown:.3g}"), dimension="kW" if si == "W" else si)
 
-    def vessel(self, unit: str, volume: float, diameter: float) -> None:
+    def vessel(self, unit: str, volume: float, diameter: float, sizing: dict[str, Any]) -> None:
         gauge = self.pressures.get(unit, 0.0) / 1e5 - 1.01325
         parallel = max(1, math.ceil(volume / _DATA["vertical_vessel"]["range"][1] - 1e-9))
-        self.add(unit, "vertical_vessel", volume,
-                 pressure_factor=vessel_pressure_factor(gauge, diameter / parallel ** (1 / 3)))
+        each = diameter / parallel ** (1 / 3)
+        factor, thickness = _vessel_wall(gauge, each)
+        wall = step("cost.vessel_vacuum", {"gauge_pressure_bar": q(gauge, "bar"), "pressure_factor": q(factor, "1")}) if thickness is None else step(
+            "cost.vessel_wall", {"gauge_pressure_bar": q(gauge, "bar"), "vessel_diameter": q(each, "m"),
+                                 "wall_thickness": q(thickness, "m"), "pressure_factor": q(factor, "1")})
+        self.add(unit, "vertical_vessel", volume, pressure_factor=factor, steps=[sizing, wall])
+
+    def reactor(self, unit: str, volume: float) -> None:
+        """A vessel three diameters high."""
+        diameter = (4 * volume / (3 * math.pi)) ** (1 / 3)
+        self.vessel(unit, volume, diameter, step("cost.reactor_vessel", {"capacity": q(volume, "m3"), "vessel_diameter": q(diameter, "m")}))
 
     def unit(self, u: dict[str, Any]) -> None:
         uid, kind, res = u["id"], u["type"], self.results.get(u["id"], {})
@@ -230,18 +307,22 @@ class _Costing:
             if value("area"):
                 self.add(uid, "fixed_tube_sheet", value("area"))
             elif value("ua"):
-                self.add(uid, "fixed_tube_sheet", value("ua") / self.coefficient)
+                area = value("ua") / self.coefficient
+                self.add(uid, "fixed_tube_sheet", area, steps=[step("cost.area_from_ua", {
+                    "ua": q(value("ua"), "W/K"), "assumed_u": q(self.coefficient, "W/m2/K"), "capacity": q(area, "m2")})])
             else:
                 self.warn("cost_size_missing", uid)
         elif kind == "heater":
             self.exchanger(uid, "duty")
         elif value("vessel_diameter"):
-            D = value("vessel_diameter")
-            self.vessel(uid, math.pi / 4 * D * D * value("vessel_height"), D)
+            D, H = value("vessel_diameter"), value("vessel_height")
+            volume = math.pi / 4 * D * D * H
+            self.vessel(uid, volume, D, step("cost.vessel_volume", {
+                "vessel_diameter": q(D, "m"), "vessel_height": q(H, "m"), "capacity": q(volume, "m3")}))
         elif kind in _REACTORS:
             volume = value("volume") or ((u.get("specs") or {}).get("volume") or {}).get("value")
             if volume:
-                self.vessel(uid, volume, (4 * volume / (3 * math.pi)) ** (1 / 3))
+                self.reactor(uid, volume)
             else:
                 self.warn("cost_size_missing", uid)
         elif kind in ("distillation_column", "shortcut_column"):
@@ -251,26 +332,36 @@ class _Costing:
             if not D:
                 return self.warn("cost_size_missing", uid)
             area, height = math.pi / 4 * D * D, value("column_active_height")
-            self.vessel(uid, area * (height + self.extra_height), D)
+            volume = area * (height + self.extra_height)
+            self.vessel(uid, volume, D, step("cost.column_shell", {
+                "vessel_diameter": q(D, "m"), "active_height": q(height, "m"), "extra_height": q(self.extra_height, "m"),
+                "capacity": q(volume, "m3")}))
             trays = value("column_actual_trays")
             if trays:
-                self.add(uid, "sieve_trays", area, count=round(trays), quantity_factor=_tray_factor(trays))
+                factor = _tray_factor(trays)
+                self.add(uid, "sieve_trays", area, count=round(trays), quantity_factor=factor, steps=[step("cost.tray_area", {
+                    "vessel_diameter": q(D, "m"), "capacity": q(area, "m2"), "trays": q(trays, "1"), "quantity_factor": q(factor, "1")})])
             else:
-                self.add(uid, "loose_packing", area * height)
+                self.add(uid, "loose_packing", area * height, steps=[step("cost.packing_volume", {
+                    "vessel_diameter": q(D, "m"), "active_height": q(height, "m"), "capacity": q(area * height, "m3")})])
         elif kind == "fired_heater":
             self.add(uid, "fired_heater", (value("duty") or 0.0) / 1000)
         elif kind in _OPEN and value(_OPEN[kind][1]):
             self.price(uid, _OPEN[kind][0], value(_OPEN[kind][1]))
         elif kind == "rotary_dryer":
-            self.price(uid, "direct_rotary_dryer", math.pi * value("equipment_diameter") * value("equipment_length"))
+            D, L = value("equipment_diameter"), value("equipment_length")
+            surface = math.pi * D * L
+            self.price(uid, "direct_rotary_dryer", surface, steps=[step("cost.dryer_shell", {
+                "vessel_diameter": q(D, "m"), "shell_length": q(L, "m"), "capacity": q(surface, "m2")})])
         elif kind == "multi_effect_evaporator":
             self.price(uid, "vertical_tube_evaporator", value("effect_area"), count=max(1, round(value("total_area") / value("effect_area"))))
         elif kind in ("packed_bed_reactor", "trickle_bed_reactor") and "bed_diameter" in specs and "bed_length" in specs:
-            D = specs["bed_diameter"]["value"]
-            self.vessel(uid, math.pi / 4 * D * D * specs["bed_length"]["value"], D)
+            D, L = specs["bed_diameter"]["value"], specs["bed_length"]["value"]
+            volume = math.pi / 4 * D * D * L
+            self.vessel(uid, volume, D, step("cost.vessel_volume", {
+                "vessel_diameter": q(D, "m"), "vessel_height": q(L, "m"), "capacity": q(volume, "m3")}))
         elif kind == "gas_liquid_reactor" and "liquid_volume" in specs:
-            volume = specs["liquid_volume"]["value"]
-            self.vessel(uid, volume, (4 * volume / (3 * math.pi)) ** (1 / 3))
+            self.reactor(uid, specs["liquid_volume"]["value"])
         elif kind not in ("feed", "product", "mixer", "splitter", "valve", "pipe", "rated_valve", "line_manifold"):
             self.warn("cost_size_missing", uid)
 
@@ -280,11 +371,24 @@ class _Costing:
         total = lambda key: math.fsum(row[key]["value"] for row in self.rows)
         installed = total("bare_module_cost")
         module = 1.18 * installed
+        purchase, base_module = total("purchase_cost"), total("base_module_cost")
+        grassroots = module + 0.5 * base_module
+        if self.rows:
+            self.traces["total"] = trace([
+                step("cost.sum", {"purchase_cost": q(purchase, "USD"), "bare_module_cost": q(installed, "USD"), "base_module_cost": q(base_module, "USD")},
+                     table([(key, "USD") for key in ("purchase_cost", "bare_module_cost", "base_module_cost")],
+                           [(f"{row['unit']}/{row['equipment']}", [row[key]["value"] for key in ("purchase_cost", "bare_module_cost", "base_module_cost")])
+                            for row in self.rows])),
+                step("cost.total_module", {"bare_module_cost": q(installed, "USD"), "total_module_cost": q(module, "USD")}),
+                step("cost.grassroots", {"total_module_cost": q(module, "USD"), "base_module_cost": q(base_module, "USD"),
+                                         "grassroots_cost": q(grassroots, "USD")}),
+            ], ["turton"])
         return {
             "ok": True, "equipment": self.rows,
-            "totals": {"purchase_cost": _q(total("purchase_cost"), "USD"), "bare_module_cost": _q(installed, "USD"),
+            "traces": self.traces,
+            "totals": {"purchase_cost": _q(purchase, "USD"), "bare_module_cost": _q(installed, "USD"),
                        "total_module_cost": _q(module, "USD"),
-                       "grassroots_cost": _q(module + 0.5 * total("base_module_cost"), "USD")},
+                       "grassroots_cost": _q(grassroots, "USD")},
             "complete": not any(i.code in ("cost_size_missing", "cost_pressure") for i in self.issues),
             "cepci": self.cepci, "issues": self.issues}
 
@@ -294,5 +398,5 @@ def costing(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     try:
         return _Costing(doc, request).run()
     except DiagramError as exc:
-        return {"ok": False, "equipment": [], "totals": {}, "complete": False,
+        return {"ok": False, "equipment": [], "totals": {}, "traces": {}, "complete": False,
                 "issues": [_issue(Severity.ERROR, exc.code, **exc.params)]}

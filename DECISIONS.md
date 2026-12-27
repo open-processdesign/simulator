@@ -1623,6 +1623,60 @@ Three choices keep the sides apart: templates get a file beside the OPD file, so
 
 Not registered, with reasons: an automatic mode that changes the property method (the choice stays with the user), genetic algorithms and NSGA-II (thousands of solves of seconds each), a composite score of reliability, detailed plant layout. Languages and 3D are registered as asked, and come last.
 
+## D932 — One file says what every property method can do (Claude, Duet; T1412)
+
+`engine/opd_engine/methods/methods.json` holds kind, phases, needed data, binary parameters, range and limits of the 24 methods, each statement with its source. The engine and the site read the same file. It is JSON and not a Python table because the site needs it without the engine; the bundle of the engine now takes `*.json` too.
+
+- **Two effects.** `cannot` is something a method is unable to describe whatever its parameters are, such as two liquids with Wilson; `approximate` is something it describes poorly. Only the first can leave a method out later.
+- **The limit of 10 bar** for an ideal-gas vapour is a rule of thumb (Carlson; the authors of UNIFAC 2.0 chose the same limit for their data and call it a compromise), so it is `approximate`. A component above its critical temperature has no vapour pressure, so there an activity model without Henry's law is `cannot`.
+- **Unknown stays unknown.** Temperature and pressure ranges stand only where a source that can be opened states them: GERG-2008, IF97 and Pitzer. For Grayson–Streed and Lee–Kesler–Plöcker only vendor manuals or no open text were found, so the range is null.
+- **Not listed as limits of a method:** missing parameters. They depend on the components (T1413).
+- The suggestion (T101) and the comparison (T199) read the file; their answers for the 21 examples and the list of methods stay the same, which tests hold. On the Thermodynamics page the two UNIFAC methods now stand after UNIQUAC.
+
+## D933 — A k_ij of the user stays with the equation it was fitted with (Claude, Duet; T1413)
+
+All equations of state store their pair parameter under the name `kij`. Changing the method of a flowsheet therefore carries a k_ij fitted for Peng–Robinson over to PC-SAFT or SRK, where the same number means something else. When methods are compared (`methods/parameters.py: with_method`), an entered k_ij goes along only between Peng–Robinson, PRSV and tc-PR, which share their k_ij in the engine's own tables; every other method takes its own table or estimate. A separate enthalpy method, chosen for the first method, is left behind as well. The flowsheet itself is not changed, and neither is the behaviour when the user changes the method by hand.
+
+## D934 — Phase behaviour of every method at the conditions of the flowsheet (Claude, Duet; T1414)
+
+`methods/behaviour.py` asks every usable method for the azeotropes and second liquids of each pair, at the lowest and highest pressure of the separators, and for second liquids also at 25 °C and at the temperatures of the separators. It uses the searches that exist: the flash with two liquids, `synthesis/screening.py: obstacles` and `ternary.py`.
+
+- **Two liquids first.** On the boiling line of one liquid that would split, equations of state have azeotropes without meaning (Peng–Robinson: four for hexane and water, near 160 K) and take 20 s to find them. A pair that splits when it boils therefore gets its heterogeneous azeotrope only.
+- **Gases.** A pair with a component above its critical point where the other boils is reported as `gas`, not as "no azeotrope".
+- **Time.** The budget holds per method and is looked at between the searches. What had no turn is `unfinished`.
+- **Not looked for:** azeotropes of three components with an equation of state or with a pair that splits, and of four and more.
+
+## D935 — What leaves a property method out (Claude, Duet; T1415)
+
+A method is left out for a stated fact, never for a rank. `methods/elimination.py` knows three kinds of facts:
+
+1. **Data and parameters.** A component without the data that the method needs; for an activity model also a pair without parameters, because the engine then counts the pair as ideal and the method says nothing about it. An equation of state with k_ij = 0 still says something, so there it is a caution.
+2. **Limits that are `cannot`** in `methods.json` and meet the components: salts, petroleum cuts, bonding molecules, components above their critical temperature.
+3. **What is known of the boiling pairs.** The app has no table of measured azeotropes, but parameters that were fitted to measurements. If the methods with such parameters agree that a pair splits, mixes or has an azeotrope, a method that gives the opposite is left out. The names of the methods that were asked stand in the reason.
+
+- **A second liquid needs a second witness.** NRTL and UNIQUAC with ChemSep's parameters split boiling hexane and ethanol, which mix; parameters fitted to boiling data do that. Modified UNIFAC (Dortmund), fitted to liquid–liquid equilibria too, must agree, else the question stays open and leaves nothing out.
+- **Too close to call.** An azeotrope within 0.05 of a pure component, or between components that boil within 2 K of each other and hardly below them, counts neither way.
+- **Gases.** NRTL and Wilson are judged with Henry's law for the gases if constants are known for every solvent, as the suggestion (T101) proposes them. The document is not changed.
+- **Pressure above 10 bar, estimated parameters, one k_ij for a polar pair** are cautions. So is Raoult's law for polar mixtures without an azeotrope: it is poor there, but no fact at hand forbids it.
+- If all methods are left out the answer is `none_remains`; if nothing is known of any pair it is `nothing_known`, and what remains was only checked against 1 and 2.
+
+## D941 — The methods side by side on the Thermodynamics page (Claude, Duet; T1416)
+
+- **The user chooses.** The search changes nothing; *Use* changes the method, with Henry's law for the gases with which the method was judged, and is one step of undo. The remaining methods stay in the order of the list and are not ranked.
+- **Order of the search.** First the methods whose parameters say what is known of a pair; PSRK, PC-SAFT and CPA last, because they take most of the time. *Stop* ends after the method that runs, judges with what is known by then, and says that this can still change. A method that is out for another reason (a missing component, a salt) is not searched.
+- **Evidence** is a published measurement of the mixture, or of a part of it, that the Validation Center compares with the method. The screen names it and does not say how good the method was; T1422 does that for a solved flowsheet. The rule of D901 is for solved flowsheets and is not used here, because the method is chosen before.
+- The search lives outside the page and goes on when the user leaves it. Changed components or parameters make the answer old; the choice of a method does not.
+
+## D936 — What the known mixtures changed in the elimination (Claude, Duet; T1417)
+
+The rules of D935 were run against 44 published azeotropes and miscibility gaps. The rules changed, the list did not: a mixture on which the app fails stays in it and is named in `docs/VALIDATION.md`.
+
+- **An azeotrope in another place counts as wrong**, if it is more than 0.1 mole fraction or 3 K outside the range of the known ones. Before, any azeotrope at all was enough.
+- **A second liquid without fitted parameters:** the solubility in water that follows from a measured Henry's constant and the vapour pressure at 25 °C counts as a witness if it is below 0.01, together with modified UNIFAC (Dortmund). Without it nothing was known of heptane or chloroform with water.
+- **The general rule yields to the special fact.** Regular solution and Flory–Huggins are for nonpolar mixtures; where they agree with what is known of every pair of the polar components, that limit becomes a caution. Grayson–Streed, which is no plain activity model here, keeps the limit.
+- **What was not compared is said:** a method without an answer for a pair with a fact gets the caution `not_compared`.
+- **Remaining is not a recommendation.** Where nothing fitted to measurements is known, even Raoult's law remains, though the pair may have an azeotrope. The site must say so beside the result.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

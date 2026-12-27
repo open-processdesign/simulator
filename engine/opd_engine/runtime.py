@@ -1149,3 +1149,51 @@ def study_step_json(doc_json: str, request_json: str) -> str:
     if not result["paused"]:
         _study_checkpoint = None
     return json.dumps(result, allow_nan=False)
+
+
+def method_parameters(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Which data and binary parameters each property method would have (see methods/parameters.py)."""
+    from .methods import parameters as module
+
+    result = module.parameters(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_parameters_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_parameters(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_behaviour(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Azeotropes and second liquids under each property method (see methods/behaviour.py)."""
+    from .methods import behaviour as module
+
+    result = module.behaviour(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_behaviour_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_behaviour(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_evidence(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Published measurements of the mixture and the methods compared with them (see methods/evidence.py)."""
+    from .methods import evidence as module
+
+    result = module.published(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_evidence_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_evidence(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def eliminate_methods(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Property methods that cannot describe the mixture, with their reasons (see methods/elimination.py)."""
+    from .methods import elimination as module
+
+    result = module.eliminate(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def eliminate_methods_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(eliminate_methods(json.loads(doc_json), json.loads(request_json)), allow_nan=False)

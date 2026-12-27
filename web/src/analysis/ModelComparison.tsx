@@ -9,6 +9,7 @@ import { formatNumber } from "@/lib/format";
 import type { Flowsheet, ThermoPackage } from "@/opd/types";
 import { resultName } from "@/results/UnitResults";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { METHODS } from "@/thermo/methods";
 import type { RunResults } from "@/state/RunProvider";
 import { kindOf } from "@/units/units";
 import { useUnits } from "@/units/UnitSetProvider";
@@ -16,7 +17,8 @@ import { XYChart, type Line } from "./charts";
 import { Grid } from "./CostTools";
 import { Card, Choice, pointsOf } from "./shared";
 
-export const MODELS: ThermoPackage[] = ["IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "MARGULES", "VANLAAR", "REGULAR", "FLORY"];
+/** Methods that can be compared for any mixture; the others need special components or your own data. */
+export const MODELS = METHODS.filter((m) => ["ideal", "cubic", "activity"].includes(m.kind)).map((m) => m.id);
 const CUBIC: ThermoPackage[] = ["PR", "SRK"];
 type Mode = "txy" | "pxy" | "flowsheet";
 type Answer = { diagram?: AnalysisResult; results?: RunResults; error?: string };

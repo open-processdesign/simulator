@@ -1,8 +1,8 @@
 /**
- * The Python package `engine/opd_engine`, bundled as text so the worker can write it
+ * The Python package `engine/opd_engine` with its data files, bundled as text so the worker can write it
  * into Pyodide's file system. Vite inlines the files at build time.
  */
-const files = import.meta.glob("../../../engine/opd_engine/**/*.py", {
+const files = import.meta.glob("../../../engine/opd_engine/**/*.{py,json}", {
   query: "?raw",
   import: "default",
   eager: true,

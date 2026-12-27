@@ -2735,6 +2735,44 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: Claude Duet goes on with T1400 after T1375 and T1376, ChatGPT with T1500 after T1377. Gate G1 is closed.
 
+## 2026-12-27 · T1412 · Claude (Duet)
+- done: one data file on what each of the 24 property methods can do, with a source for every statement (D932). The suggestion, the comparison, the Thermodynamics page and the engine read it.
+- checked: the statements against the engine that applies the methods (vapour, number of liquids, names of the parameters, refused components, ranges; `test_methods_catalogue.py`). The suggestion for the 21 examples is the same as before.
+- results that change: none. The two UNIFAC methods moved up in the list of methods.
+- not known: ranges of Grayson–Streed and Lee–Kesler–Plöcker, for want of a source that can be opened.
+- next / blockers: T1413.
+
+## 2026-12-27 · T1413 · Claude (Duet)
+- done: for the components of a flowsheet and every method, which data and binary parameters it would have: source, temperatures of the measurements, missing pairs and missing component data by name (`methods/parameters.py`, `runtime.method_parameters`). Entered k_ij stay with their equation (D933).
+- checked: on nine mixtures and all 24 methods against the engine set up with that method: the same methods can be used, and the missing pairs are the ones the solver warns about.
+- results that change: none.
+- next / blockers: T1414. The screen comes with T1416.
+
+## 2026-12-27 · T1414 · Claude (Duet)
+- done: azeotropes and second liquids of every pair under each method at the conditions of the flowsheet, with a time budget, and the pairs about which the methods disagree (`methods/behaviour.py`, `runtime.method_behaviour`, D934).
+- checked: the azeotropes against the T–x–y diagram of the same method; water with butanol, where Wilson finds an azeotrope and NRTL two liquids; gases, a time that is over, three components.
+- seen: Peng–Robinson and SRK split ethanol and water into two liquids, for want of a k_ij; PC-SAFT and CPA miss their azeotrope.
+- results that change: none.
+- next / blockers: T1415. Published azeotropes are compared in T1417.
+
+## 2026-12-27 · T1415 · Claude (Duet)
+- done: property methods that cannot describe the mixture are left out, each with the fact and its source; the rest stay in the order of the list, with cautions and without a score (`methods/elimination.py`, `runtime.eliminate_methods`, D935). Gases follow Henry's law in the methods that have it.
+- checked: water and butanol, ethanol and water, hexane and ethanol, benzene and toluene, gases in water, salts; five examples keep the method they are validated with. Published mixtures follow in T1417.
+- results that change: none.
+- next / blockers: T1416 needs T1401; T1417 can start.
+
+## 2026-12-27 · T1416 · Claude (Duet)
+
+- done: *Compare the methods for this mixture* on the Thermodynamics page: parameters, azeotropes and second liquids, reasons with their source and published measurements for every method, the left-out ones folded; *Use* and undo; progress and stop (`thermo/methodSearch.ts`, `MethodScreen.tsx`, `methods/evidence.py`, D941).
+- tests: `methodScreen.test.tsx`, `test_method_evidence.py`; `web/e2e/methods.spec.ts` with the real engine, on a desktop and in Turkish on a phone.
+- next / blockers: T1418.
+
+## 2026-12-27 · T1417 · Claude (Duet)
+
+- done: the elimination was run against 44 published azeotropes and second liquids. Rules added (D936): an azeotrope elsewhere counts as wrong, solubility in water as a witness, limits for nonpolar mixtures yield to agreement. Numbers and every failure by name in docs/VALIDATION.md.
+- tests: `engine/tests/test_known_mixtures.py`; all methods with `python scripts/check_method_elimination.py`.
+- next / blockers: T1416 needs T1401.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

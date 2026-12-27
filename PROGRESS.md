@@ -2748,6 +2748,13 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none.
 - next / blockers: T1414. The screen comes with T1416.
 
+## 2026-12-27 · T1414 · Claude (Duet)
+- done: azeotropes and second liquids of every pair under each method at the conditions of the flowsheet, with a time budget, and the pairs about which the methods disagree (`methods/behaviour.py`, `runtime.method_behaviour`, D934).
+- checked: the azeotropes against the T–x–y diagram of the same method; water with butanol, where Wilson finds an azeotrope and NRTL two liquids; gases, a time that is over, three components.
+- seen: Peng–Robinson and SRK split ethanol and water into two liquids, for want of a k_ij; PC-SAFT and CPA miss their azeotrope.
+- results that change: none.
+- next / blockers: T1415. Published azeotropes are compared in T1417.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

@@ -1637,6 +1637,15 @@ Not registered, with reasons: an automatic mode that changes the property method
 
 All equations of state store their pair parameter under the name `kij`. Changing the method of a flowsheet therefore carries a k_ij fitted for Peng–Robinson over to PC-SAFT or SRK, where the same number means something else. When methods are compared (`methods/parameters.py: with_method`), an entered k_ij goes along only between Peng–Robinson, PRSV and tc-PR, which share their k_ij in the engine's own tables; every other method takes its own table or estimate. A separate enthalpy method, chosen for the first method, is left behind as well. The flowsheet itself is not changed, and neither is the behaviour when the user changes the method by hand.
 
+## D934 — Phase behaviour of every method at the conditions of the flowsheet (Claude, Duet; T1414)
+
+`methods/behaviour.py` asks every usable method for the azeotropes and second liquids of each pair, at the lowest and highest pressure of the separators, and for second liquids also at 25 °C and at the temperatures of the separators. It uses the searches that exist: the flash with two liquids, `synthesis/screening.py: obstacles` and `ternary.py`.
+
+- **Two liquids first.** On the boiling line of one liquid that would split, equations of state have azeotropes without meaning (Peng–Robinson: four for hexane and water, near 160 K) and take 20 s to find them. A pair that splits when it boils therefore gets its heterogeneous azeotrope only.
+- **Gases.** A pair with a component above its critical point where the other boils is reported as `gas`, not as "no azeotrope".
+- **Time.** The budget holds per method and is looked at between the searches. What had no turn is `unfinished`.
+- **Not looked for:** azeotropes of three components with an equation of state or with a pair that splits, and of four and more.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

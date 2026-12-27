@@ -1161,3 +1161,15 @@ def method_parameters(doc: dict[str, Any], request: dict[str, Any]) -> dict[str,
 
 def method_parameters_json(doc_json: str, request_json: str) -> str:
     return json.dumps(method_parameters(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_behaviour(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Azeotropes and second liquids under each property method (see methods/behaviour.py)."""
+    from .methods import behaviour as module
+
+    result = module.behaviour(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_behaviour_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_behaviour(json.loads(doc_json), json.loads(request_json)), allow_nan=False)

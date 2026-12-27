@@ -1893,3 +1893,9 @@ Keep the original scan and its scaling. The additional starts use a local seeded
 ## D952 — Recheck the selected Study point (T1503)
 
 Use the existing final solve on the input document stripped of results, outside the optimiser's trial cache. A deterministic replay must return the same finite objective and raw constraint values exactly. Reject any mismatch. Report signed distances from the limits in original SI units. This does not change feasibility tolerances. Only a completely solved exhaustive search can establish infeasibility. Other searches report missed constraints at the closest trial, a convergence failure or an unfinished search. Read property correlation ranges at the repeated point, leaving unavailable ranges explicit.
+
+## D953 — Scope of the additional Study objectives (T1504)
+
+Capacity counts the annual mass of all product outlets on the footprint report's operating basis. Missing feed carbon factors do not enter that mass. Utility emissions remain explicitly scoped to utilities. A selected waste outlet is evaluated as mixed waste by the waste report. Neither selection changes outlet classifications. Total utility demand sums utility consumption in watts.
+
+The Study NPV is a before-tax comparison with fixed annual revenue. Use USD, whole operating years and discount rate from Economics. Each trial supplies total module capital and annual utility costs to the cash flow calculation. Do not add a separate annual OPEX input that could already include the same utilities. The label and help state the limited scope. Missing economic inputs or incomplete costs prevent a value.

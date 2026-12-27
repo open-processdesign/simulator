@@ -22,7 +22,10 @@ const field = "h-7 w-full rounded-sm border border-border-strong bg-surface px-1
 export function useNames() {
   const { t } = useTranslation();
   const units = useUnits();
-  const short = (v: StudyVariable) => v.kind === "formula" ? v.id : v.kind === "plant" ? t(`analysis.study.plant.${v.id}.${v.field}`)
+  const short = (v: StudyVariable) => v.kind === "stream" && v.field.startsWith("recovery.") ? `${t("studyGoals.recovery")} · ${v.field.slice(9)}`
+    : v.kind === "stream" && v.field === "waste_mass" ? t("studyGoals.waste_mass")
+    : v.kind === "plant" && ["product_mass", "power", "npv"].includes(v.field) ? t(`studyGoals.${v.field}`)
+    : v.kind === "formula" ? v.id : v.kind === "plant" ? t(`analysis.study.plant.${v.id}.${v.field}`)
     : t(`flowsheet.specs.${v.field}`, { defaultValue: t(`properties.${v.field}`, { defaultValue: v.field }) });
   return {
     short,
@@ -48,7 +51,7 @@ export function VariableChoice({ label, value, options, onChange }: {
         <option value="">{t("analysis.study.choose")}</option>
         {value && !options.some((o) => keyOf(o.variable) === current) && <option value={current}>{names.label(value)}</option>}
         {groups.map((g) => (
-          <optgroup key={g} label={t(`analysis.study.groups.${g}`, { defaultValue: g })}>
+          <optgroup key={g} label={["economics", "footprint"].includes(g) && options.some(o => o.group === g && o.variable.kind === "plant") ? t(`studyGoals.${g}`) : t(`analysis.study.groups.${g}`, { defaultValue: g })}>
             {options.filter((o) => o.group === g).map((o) => <option key={keyOf(o.variable)} value={keyOf(o.variable)}>{names.label(o.variable)}</option>)}
           </optgroup>
         ))}
@@ -346,6 +349,7 @@ export function Optimiser() {
       <Choice label={t("analysis.study.goal")} value={goal} onChange={(v) => setGoal(v as "minimize")}
         options={["minimize", "maximize"].map((v) => ({ value: v, label: t(`analysis.study.${v}`) }))} />
       <VariableChoice label={t("analysis.study.objective")} value={objective} options={outputs} onChange={(o) => setObjective(o?.variable)} />
+      {objective?.kind === "plant" && objective.field === "npv" && <p className="text-xs text-muted">{t("studyGoals.basis")}</p>}
       <List title={t("analysis.study.input")} items={variables} onChange={setVariables} blank={{}} max={5}>
         {(item, set) => <>
           <VariableChoice label={t("analysis.study.by_changing")} value={item.variable} options={inputs}

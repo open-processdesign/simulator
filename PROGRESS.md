@@ -2913,3 +2913,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none. `results.traces` has entries for loops and the optimiser; the answer of a failed run has a new field `traces`.
 - not done: why SciPy ended a search is not recorded, because `study.py` belongs to ChatGPT's track.
 - next / blockers: T1409.
+
+## 2026-12-27 · T1501 · ChatGPT
+- Filtered dependent inputs in the optimiser. Explained known physical bounds and left unsupported limits explicit. Users supply ranges and may request an endpoint comparison using Study sensitivity on a copy (#405).
+- Eight Study tests passed, TypeScript passed, checked both layouts with the flash example. An endpoint difference measures a signed change over that interval only.
+- Next / blockers: T1502 after merge. G1 remains closed.

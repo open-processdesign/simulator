@@ -1030,3 +1030,26 @@ def sequence_report(comparison: dict[str, Any]) -> dict[str, Any]:
 
 def sequence_report_json(comparison_json: str) -> str:
     return json.dumps(sequence_report(json.loads(comparison_json)), allow_nan=False)
+
+
+# A single bounded-lifetime study checkpoint per browser worker.
+_study_checkpoint = None
+
+
+def study_step_json(doc_json: str, request_json: str) -> str:
+    from .adapters.study_steps import Steps
+
+    global _study_checkpoint
+    ask = json.loads(request_json)
+    identity = (doc_json, ask["mode"], ask["request"])
+    if ask["offset"] == 0:
+        _study_checkpoint = (identity, Steps(_load_engine("reference")))
+    if _study_checkpoint is None or _study_checkpoint[0] != identity:
+        raise ValueError("Study inputs changed")
+    steps = _study_checkpoint[1]
+    if len(steps.history) != ask["offset"]:
+        raise ValueError("Study checkpoint expired")
+    result = steps.advance(json.loads(doc_json), ask["mode"], ask["request"])
+    if not result["paused"]:
+        _study_checkpoint = None
+    return json.dumps(result, allow_nan=False)

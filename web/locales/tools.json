@@ -3193,5 +3193,20 @@
       "hydraulic_warnings": ["Warnings of the tray sizing", "Raf boyutlandırma uyarıları"],
       "unsuccessful_trials": ["Trials without a solution", "Çözüm vermeyen denemeler"]
     }
+  },
+  "studyBudget": {
+    "limit": ["Solves per run", "Çalıştırma başına çözüm"],
+    "start": ["Run a preview", "Önizlemeyi çalıştır"],
+    "stop": ["Stop after this solve", "Bu çözümden sonra dur"],
+    "resume": ["Continue", "Devam et"],
+    "help": ["Preview leaves the flowsheet unchanged. Continue here before editing inputs or leaving this tool.", "Önizleme akış şemasını değiştirmez. Girdileri düzenlemeden veya araçtan çıkmadan burada devam edin."],
+    "progress": ["Solves", "Çözüm sayısı"],
+    "done": ["Finished", "Tamamlandı"],
+    "paused": ["Paused", "Duraklatıldı"],
+    "best": ["Best feasible inputs → objective", "En iyi uygun girdiler → amaç"],
+    "front": ["Pareto inputs → objectives", "Pareto girdileri → amaçlar"],
+    "last": ["Accepted samples · last outputs", "Kabul edilen örnekler · son çıktılar"],
+    "mean": ["Output means", "Çıktı ortalamaları"],
+    "failed": ["Preview failed. Check inputs and start again.", "Önizleme başarısız. Girdileri kontrol edip yeniden başlatın."]
   }
 }

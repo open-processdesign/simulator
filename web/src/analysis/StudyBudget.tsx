@@ -1,0 +1,66 @@
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { useEngine } from "@/engine/EngineProvider";
+import type { AnalysisResult } from "@/engine/bootstrap";
+import type { Quantity } from "@/opd/types";
+
+type Step = AnalysisResult & { solves: number; paused: boolean; best?: Quantity[]; accepted?: number; last?: Quantity[] };
+type Props = { mode: "optimize" | "uncertainty" | "pareto"; doc: unknown; request: unknown };
+
+const values = (list: Quantity[]) => list.map(q => `${q.value.toPrecision(6)} ${q.unit}`).join(", ");
+
+export function StudyBudget(props: Props) {
+  return <Preview key={JSON.stringify(props)} {...props} />;
+}
+
+function Preview({ mode, doc, request }: Props) {
+  const { t } = useTranslation();
+  const { client, status } = useEngine();
+  const [limit, setLimit] = useState("10");
+  const [step, setStep] = useState<Step>();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const stop = useRef(false);
+  useEffect(() => () => { stop.current = true; }, []);
+  const resume = step?.paused && !failed;
+  async function start() {
+    if (!client || busy) return;
+    let offset = resume ? step.solves : 0;
+    if (!resume) setStep(undefined);
+    stop.current = false;
+    setBusy(true);
+    setFailed(false);
+    try {
+      for (let i = 0; i < Number(limit) && !stop.current; i++) {
+        const next = await client.calculate("study_step", doc, { mode, request, offset }) as Step;
+        setStep(next);
+        if (!next.paused) break;
+        offset = next.solves;
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <section className="space-y-2 rounded-sm border border-border p-2 text-xs text-muted">
+    <p>{t("studyBudget.help")}</p>
+    <label className="flex items-center justify-between">{t("studyBudget.limit")}
+      <input className="num w-20 border border-border-strong bg-surface text-right" type="number" min="1"
+        disabled={busy} value={limit} onChange={e => setLimit(e.target.value)} />
+    </label>
+    {busy ? <Button type="button" size="sm" variant="secondary" onClick={() => { stop.current = true; }}>{t("studyBudget.stop")}</Button>
+      : <Button type="button" size="sm" variant="secondary" onClick={start}
+          disabled={!request || status.state !== "ready" || !Number.isSafeInteger(Number(limit)) || Number(limit) < 1}>
+          {t(resume ? "studyBudget.resume" : "studyBudget.start")}
+        </Button>}
+    {step && <p role="status">{t("studyBudget.progress")} {step.solves} {!busy && step.ok && !failed && t(step.paused ? "studyBudget.paused" : "studyBudget.done")}</p>}
+    {(failed || step?.ok === false) && <p role="alert">{t("studyBudget.failed")}</p>}
+    {step?.best && <p>{t("studyBudget.best")}<br />{values(step.best.slice(0, -1))} → {values(step.best.slice(-1))}</p>}
+    {!!step?.points?.length && <details><summary>{t("studyBudget.front")} ({step.points.length})</summary>
+      {step.points.map((p, i) => <p key={i}>{values(p.variables)} → {values(p.objectives)}</p>)}</details>}
+    {step?.last && <p>{t("studyBudget.last")}<br />{step.accepted} · {values(step.last)}</p>}
+    {step?.statistics && <p>{t("studyBudget.mean")}<br />{values(step.statistics.map(s => ({ value: s.mean, unit: s.unit })))}</p>}
+  </section>;
+}

@@ -2635,3 +2635,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - Checked the [original tables](docs/DISTILLATION_SEQUENCE_SOURCES.md) for #382, including both CABEQ papers. Emtir et al. (2003) report both designs and sequence duties, but the tables do not establish feed trays, thermal condition or property method.
 - Verified table headings, units and page references against the PDFs. Documentation only.
 - Next / blockers: Can the maintainer provide the missing design inputs for Emtir et al. or another complete primary source? Part 2 remains blocked.
+
+## 2026-12-27 · T1377 part 1, review · Claude
+- done: #384 reviewed; the values of Emtir et al. (2003), Table 3, agree. The text of the paper gives most of what the tables lack (UNIQUAC, saturated liquid feed, 8000 h/year, 10 years); feed trays and tray efficiency are still missing.
+- results that change: none.
+- next / blockers: the maintainer decides whether the paper serves as a check of the ranking only; part 2 stays blocked.

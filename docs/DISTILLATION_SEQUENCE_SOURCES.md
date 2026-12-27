@@ -1,6 +1,6 @@
 # T1377 part 1 — Direct and indirect distillation sequences
 
-**Stop here.** No table set checked for [#382](https://github.com/open-processdesign/simulator/issues/382) supports reproducing both conventional sequences for the same ternary feed. Ask the maintainer for a matching column design table or another primary source before proceeding.
+**No complete example found** for [#382](https://github.com/open-processdesign/simulator/issues/382), so the maintainer decides the next step. The closest source, Emtir et al. (2003), lacks only the feed trays and the tray efficiency; it could serve as a check of the ranking (see *What the text adds*). The search read tables only, so **okunmadı** below can also mean that the value stands in the text of the paper.
 
 ## Closest match — Emtir, Mizsey, Rev and Fonyo (2003)
 
@@ -19,13 +19,38 @@ Table 1 (p. 32) lists a total feed of 100 kmol/h and mole fractions of 0.333/0.3
 
 Table 2 (p. 32) prices low- and middle-pressure steam at 17.7 and 21.8 $/ton, cooling water at 0.0272 $/ton and electricity at 0.1 $/kWh. Annual operating hours and capital annualization basis are **okunmadı** in the tables.
 
+### What the text adds (Claude, review of #384)
+
+Read through an automatic transcript of the PDF, not on the page itself: check against the original before use.
+
+| Input | Value | Place |
+|---|---|---|
+| Property method | UNIQUAC; its parameters are not given | p. 32, assumption a |
+| Feed and products | saturated liquids at the column pressure | p. 32, assumption b |
+| Pressure drop | ignored | p. 32, assumption c |
+| Product purity | 99 mol %; the impurity of the middle product is split equally | p. 32 |
+| Optimised by the authors | theoretical trays, reflux ratio, feed tray | p. 33 |
+| Operating hours; plant life | 8000 h/year; 10 years, straight line without interest | p. 41, Appendix A3 |
+| Cost index | Marshall and Swift 1056.8 | p. 41, Appendix A1 |
+
+**Still missing:** the feed trays, the number of theoretical trays and the overall efficiency E₀ that links them to the actual trays (its equation A.1, p. 41, was garbled in the transcript), and the UNIQUAC parameters.
+
+The later paper of the same group (Emtir and Etoumi, PRES 2007) gives 2.23 MW (direct) and 2.50 MW (indirect) for the same equimolar alcohol feed, with NRTL. The reboiler duties of Table 3 are 2.23 and 2.50 MW after conversion, so its "energy consumption" is very probably the reboiler duty. The two papers are not independent of each other.
+
+**Use as a ranking check, if the maintainer agrees:**
+
+- Vary what is missing (feed trays, efficiency, UNIQUAC or NRTL parameters) over a range fixed in advance. The check passes only if the direct sequence needs less heat over the whole range, not at a chosen point.
+- Calculate the reflux from the purity. With the printed reflux ratios the duties, and so the ranking, would follow almost by themselves.
+- It does not validate stages, feed trays or cost.
+- One case in which the direct sequence wins cannot show that the program also finds the opposite. That needs a second case with the indirect sequence ahead; CET 76 has such mixtures, but with more inputs missing.
+
 ## Original tables checked
 
 Pages are printed pages except where marked PDF. Each row identifies the source of every value in it. **okunmadı** means unread or unverified in an original table. It does not imply that the authors omitted the information. No inputs were taken from summaries, narrative text or diagrams.
 
 | Source and location | Evidence | Gaps for reproduction | Licence |
 |---|---|---|---|
-| Emtir et al. (2003), p. 32 Tables 1–2 and p. 35 Table 3 | See paired data above. | Feed thermal state, feed pressure, property method and feed trays **okunmadı**. Actual trays cannot be used as equilibrium stages without justification. | Historical licence okunmadı. |
+| Emtir et al. (2003), p. 32 Tables 1–2 and p. 35 Table 3 | See paired data above. | Feed thermal state, feed pressure, property method and feed trays **okunmadı** in the tables; all but the feed trays are in the text (above). Actual trays cannot be used as equilibrium stages without justification. | Historical licence okunmadı. |
 | [Hernández-Gaona and Hernández (2004)](http://silverstripe.fkit.hr/cabeq/assets/Uploads/CABEQ-2004-2-6.pdf), p. 138 Table 1, p. 141 Tables 6–7 and p. 142 Table 8 | F1 fractions A/B/C are 0.33/0.33/0.34 (Table 1). For mixture I, F1, conventional DS columns C1/C2 have reflux ratios 2.59/3.18 and reboiler duties 410.6/481.2 kW (Table 8). | Tables 6–7 report savings. Table 8 covers direct designs only. Matching conventional indirect duties and design, feed stages and total stages okunmadı. | Historical licence okunmadı. |
 | [CET 76, 134](https://www.aidic.it/cet/19/76/134.pdf), p. 801 Table 3 (direct), p. 802 Table 4 (indirect) | n-pentane/n-hexane/n-heptane at 10.00/10.00/80.00 mol %. Reboiler duty in kW, baseline then optimized, is 29.21 then 29.00 direct and 26.00 then 24.60 indirect. | Only sequence totals. See missing inputs below. | © 2019 AIDIC Servizi S.r.l. Reuse terms okunmadı. |
 | Same paper, p. 802 Tables 5 (direct) and 6 (indirect) | Benzene/toluene/xylene at 20.00/60.00/20.00 mol %. Reboiler duty in kW, baseline then optimized, is 3,962.4 then 3,781.4 direct and 4,393.3 then 4,087.4 indirect. | Same gaps. Xylene isomer okunmadı. | Same as above |
@@ -38,7 +63,7 @@ Pages are printed pages except where marked PDF. Each row identifies the source 
 
 ## Recommendation
 
-Request the missing Emtir et al. (2003) inputs and clarification of Table 1 first. CET 76 is a fallback if the authors can provide the simulation inputs. For both CET 76 and PRES, the following remain **okunmadı** in tables for the paired cases: feed rate and condition, feed and column pressures, property method, total stages, feed stages, reflux and product purity or recovery. Keep baseline and optimized cases separate. Bashir's alcohol feed cannot fill these gaps for another study.
+Use Emtir et al. (2003) as a ranking check only, or request its feed trays and clarification of Table 1 from the authors. CET 76 is a fallback if the authors can provide the simulation inputs. For both CET 76 and PRES, the following remain **okunmadı** in tables for the paired cases: feed rate and condition, feed and column pressures, property method, total stages, feed stages, reflux and product purity or recovery. Keep baseline and optimized cases separate. Bashir's alcohol feed cannot fill these gaps for another study.
 
 The [Emtir and Etoumi journal version](https://doi.org/10.1007/s10098-008-0174-3) and [Khalifa and Emtir](https://doi.org/10.1007/s10098-008-0171-6) returned publisher pages without readable PDF tables. Original tables, pages and licences for these and the remaining issue leads are **okunmadı**. These include Fang et al. (CIESC Journal, 2017), Kumar et al. (Separation Science and Technology, 2017), Annakou and Mizsey and Lin et al. The CET 76 duties above come from that paper's own simulations. They have not been attributed to Fang or Kumar.
 

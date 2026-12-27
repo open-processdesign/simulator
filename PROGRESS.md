@@ -2630,3 +2630,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - done: the eight tasks of the distillation sequence prototype are registered with the maintainer's acceptance criteria, each with an issue (#375–#382). No code.
 - results that change: none.
 - next / blockers: the literature search of T1377 (#382) may start; T1370–T1376 wait for the HDA–CHEMCAD comparison and the usability trial.
+
+## 2026-12-27 · T1377 part 1 · ChatGPT
+- Checked the original tables linked in #382 and recorded [source evidence and gaps](docs/DISTILLATION_SEQUENCE_SOURCES.md). CET 76 gives paired reboiler duties. Bashir gives an indirect design without a matching direct case.
+- Checked page and table references against the PDFs. Documentation only.
+- Next / blockers: Can the maintainer supply paired column designs for CET 76 or another complete primary source? Part 2 remains blocked.

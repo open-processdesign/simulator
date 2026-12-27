@@ -163,7 +163,7 @@ class _Costing:
                 "capacity_each": q(each, dimension)}))
         steps.append(step("cost.base_curve", {
             "capacity_on_curve": q(on_curve, dimension), **{f"K{i}": q(k, "1") for i, k in enumerate(data["K"], 1)},
-            "curve_cost": q(curve, "USD")}))
+            "curve_cost": q(curve, "USD")}, limits={"capacity_on_curve": (smallest, largest)}))
         if extrapolated:
             steps.append(step("cost.six_tenths", {
                 "capacity_each": q(each, dimension), "smallest_capacity": q(smallest, dimension), "curve_cost": q(curve, "USD"),
@@ -179,7 +179,7 @@ class _Costing:
             factor = max(1.0, 10 ** (c1 + c2 * s + c3 * s * s))
             steps.append(step("cost.pressure_curve", {
                 "gauge_pressure_bar": q(gauge, "bar"), "C1": q(c1, "1"), "C2": q(c2, "1"), "C3": q(c3, "1"),
-                "pressure_factor": q(factor, "1")}))
+                "pressure_factor": q(factor, "1")}, limits={"gauge_pressure_bar": (data["from"], data["to"])}))
         b1, b2 = data["B"]
         material = self.materials.get(unit, "CS")
         base_material = data["materials"]["CS"] if b1 == 0 else 1.0
@@ -256,7 +256,7 @@ class _Costing:
                 "parallel_items": q(parallel, "1"), "capacity_each": q(each / shown, dimension)}))
         steps.append(step("cost.open_curve", {
             "capacity_on_curve": q(max(each, smallest) / shown, dimension), "curve_cost": q(purchase, "USD"),
-            "curve_installed_cost": q(installed, "USD")}))
+            "curve_installed_cost": q(installed, "USD")}, limits={"capacity_on_curve": (smallest / shown, largest / shown)}))
         if extra:
             steps.append(step("cost.open_material", {
                 "curve_cost": q(purchase, "USD"), "material_factor": q(factors["ss304"], "1"), "material_extra": q(extra, "USD")}))

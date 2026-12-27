@@ -168,3 +168,12 @@ def test_a_refused_request_has_no_steps(plant):
     assert costing({**copy.deepcopy(plant), "results": {}}, {})["traces"] == {}
     assert utilities({**plant, "results": {}}, {})["traces"] == {}
     assert not cash_flow({**PROJECT, "discount_rate": -2})["ok"]
+
+
+def test_a_price_curve_brings_the_range_of_its_source(plant):
+    answer = costing(plant, {})
+    curves = [s for trace in answer["traces"].values() for s in trace["steps"] if s["key"] in ("cost.base_curve", "cost.open_curve")]
+    assert curves
+    for s in curves:
+        low, high = s["limits"]["capacity_on_curve"]
+        assert low <= s["values"]["capacity_on_curve"]["value"] <= high  # a size outside is split or scaled in a step of its own

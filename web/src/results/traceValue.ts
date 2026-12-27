@@ -21,16 +21,11 @@ export function traceValue(name: string, unit: string, value: number, units: Uni
 export const traceLabel = (t: TFunction, name: string) =>
   t(`trace.values.${name.replace(/^ν_\d+$/, "ν_i")}`, { defaultValue: name, i: name.slice(2) });
 
-/** Name of a trace: a unit by its id, a recycle loop by the stream at which it is cut, and the optimiser (T1408). */
-export function traceName(t: TFunction, id: string) {
-  const [group, stream] = id.split("/");
-  return group === "recycle" && stream ? t("trace.names.recycle", { id: stream }) : id === "study/optimiser" ? t("trace.names.optimiser") : id;
-}
-
 /** Name of a row: ports, utilities and equipment are named in the language of the user; "U-1/pump" is the pump of U-1. */
 export function rowLabel(t: TFunction, rows: string, label: string) {
   if (rows === "stream") return t(`flowsheet.ports.${label}`, { defaultValue: label });
   if (rows === "utility") return t(`analysis.utilities.names.${label}`, { defaultValue: label });
+  if (rows === "phase") return t(`trace.phases.${label}`, { defaultValue: label });
   if (rows !== "equipment") return label;
   const [unit, ...rest] = label.split("/");
   return `${unit} · ${t(`analysis.costs.names.${rest.join("/")}`, { defaultValue: rest.join("/") })}`;

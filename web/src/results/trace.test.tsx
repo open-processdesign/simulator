@@ -116,8 +116,8 @@ describe("show the calculation (T130)", () => {
   });
 
   it("knows every step, value and source that the engine writes (T312)", () => {
-    const python = ["unit_traces.py", "adapters/trace.py", "costing.py", "utilities.py", "economics.py", "solver_traces.py"].map((f) => readFileSync(resolve(__dirname, "../../../engine/opd_engine", f), "utf8")).join("\n");
-    const keys = [...python.matchAll(/"((?:common|valve|machine|pump|exchanger|separator|pipe|reactor|column|flash|mixer|splitter|cost|utility|economics|recycle|optimiser)\.[a-z_]+)"/g)].map((m) => m[1]);
+    const python = ["unit_traces.py", "adapters/trace.py", "costing.py", "utilities.py", "economics.py", "solver_traces.py", "property_traces.py"].map((f) => readFileSync(resolve(__dirname, "../../../engine/opd_engine", f), "utf8")).join("\n");
+    const keys = [...python.matchAll(/"((?:common|valve|machine|pump|exchanger|separator|pipe|reactor|column|flash|mixer|splitter|cost|utility|economics|recycle|optimiser|stream)\.[a-z_]+)"/g)].map((m) => m[1]);
     expect(new Set(keys).size).toBeGreaterThan(85);
     for (const key of keys) expect(TRACE_STEPS[key], key).toBeTruthy();
     const names = [...python.matchAll(/"(\w+)": q\(/g), ...python.matchAll(/(?<!get)\("(\w+)", "(?:[A-Z][\w/]*|1|[a-z0-9]{1,3}(?:\/\w+)*)"\)/g)].map((m) => m[1]);
@@ -178,6 +178,22 @@ describe("steps of costs and economics (T1407)", () => {
     expect(within(panel).getByRole("heading", { name: "3. Why it stopped: limit of iterations" })).toBeInTheDocument();
     expect(within(panel).getByText("1.000e-8")).toBeInTheDocument();
     expect(within(panel).getByText("4.000e-6")).toBeInTheDocument(); // a small residual is not shown as zero
+  });
+
+  it("shows the steps of a stream that is chosen (T1409)", async () => {
+    const user = userEvent.setup();
+    const traces = Object.fromEntries(["S1", "S2"].map((id, k) => [`stream/${id}`, { steps: [
+      { key: "stream.density_method", values: { density: q(2.5 + k, "kg/m3") }, table: { columns: [{ name: "molar_volume", unit: "m3/mol" }], rows: [{ label: "vapor", values: [0.03] }] } }] }]));
+    renderWithApp(<><RunButton /><ResultsPage /></>, doc, () => ({ ...fakeEngine(), simulate: async () => ({ result: { ...solved, traces }, ms: 5 }) }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    await user.click(await screen.findByRole("button", { name: "Calculation steps" }));
+    await user.selectOptions(screen.getByLabelText("Properties of a stream"), "S2");
+    const panel = screen.getByRole("tabpanel", { name: "Calculation of Stream S2" });
+    expect(within(panel).getByText("3.500")).toBeInTheDocument();
+    expect(within(panel).getByRole("rowheader", { name: "Vapour" })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: /F-1/ }));
+    expect(screen.getByRole("tabpanel", { name: "Calculation of F-1" })).toBeInTheDocument();
   });
 
   it("takes the steps of the quick economics from its own calculation", () => {

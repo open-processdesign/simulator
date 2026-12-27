@@ -9,9 +9,10 @@ import { QuantityField } from "@/components/QuantityField";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { Flowsheet, Stream, StreamState, Unit } from "@/opd/types";
-import { UnitResultList } from "@/results/UnitResults";
-import { useRun } from "@/state/RunProvider";
+import type { Flowsheet, Stream, Unit } from "@/opd/types";
+import { streamAsked, streamTraces } from "@/results/streamSteps";
+import { UnitResultList, unitSteps } from "@/results/UnitResults";
+import { useRun, type RunResults } from "@/state/RunProvider";
 import { setWorkspace, useWorkspace } from "@/state/workspace";
 import { UnitSymbol, symbolKey } from "./icons";
 import { Connections } from "./Connections";
@@ -78,8 +79,8 @@ export function SidePanel({ selection, issues, onDeleted }: {
           ))}
         </div>
       )}
-      {showResults && stream ? <StreamResults state={results!.streams[stream.id]} doc={doc} />
-        : showResults && unit ? <div className="rounded-md border border-border bg-surface p-3"><UnitResultList values={results!.units[unit.id]} /></div>
+      {showResults && stream ? <StreamResults id={stream.id} results={results!} doc={doc} />
+        : showResults && unit ? <div className="rounded-md border border-border bg-surface p-3"><UnitResultList values={results!.units[unit.id]} steps={unitSteps(doc, results, unit.id)} /></div>
         : null}
       <fieldset disabled={readOnly} hidden={showResults} className={cn("m-0 min-w-0 flex-col gap-4 border-0 p-0", showResults ? "hidden" : "flex")}>
       {unit ? (
@@ -139,13 +140,15 @@ function PanelHeader({ unit, stream, onDeleted }: { unit?: Unit; stream?: Stream
 }
 
 /** State and composition of a solved stream. */
-export function StreamResults({ state, doc }: { state: StreamState; doc: Flowsheet }) {
-  const { i18n } = useTranslation();
+export function StreamResults({ id, results, doc }: { id: string; results: RunResults; doc: Flowsheet }) {
+  const { t, i18n } = useTranslation();
+  const { run } = useRun();
+  const state = results.streams[id];
   const quantities = Object.fromEntries((["temperature", "pressure", "molar_flow", "vapor_fraction"] as const)
     .flatMap((name) => (state[name] ? [[name, state[name]!]] : [])));
   return (
     <div className="flex flex-col gap-3 rounded-md border border-border bg-surface p-3">
-      <UnitResultList values={quantities} />
+      <UnitResultList values={quantities} steps={(name, value) => streamAsked(t, doc, results, streamTraces(run), id, name, value)} />
       <dl className="grid grid-cols-[1fr_auto] gap-x-2 border-t border-border pt-2 text-sm">
         {doc.components.map((c) => (
           <div key={c.id} className="contents">

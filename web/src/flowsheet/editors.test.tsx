@@ -141,9 +141,9 @@ describe("rows of the stream table (T140B)", () => {
     const results = { engine: "x", engine_version: "x", converged: true, units: {},
       streams: { [doc.streams[0].id]: { temperature: q(300, "K"), pressure: q(1e5, "Pa"), molar_flow: q(1, "mol/s"), mass_flow: q(1, "kg/s") } } } as unknown as RunResults;
     renderWithApp(<><StreamRowChoice results={results} doc={doc} /><StreamTable results={results} doc={doc} /><StreamTable results={results} doc={doc} compact /></>, doc);
-    fireEvent.click(screen.getByLabelText("Pressure"));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Pressure" }));
     expect(screen.getAllByRole("rowheader", { name: "Pressure" })).toHaveLength(1);
-    fireEvent.click(screen.getByLabelText("Mass flow"));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Mass flow" }));
     expect(screen.queryByRole("rowheader", { name: "Mass flow" })).toBeNull();
   });
 });

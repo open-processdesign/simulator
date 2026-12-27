@@ -104,14 +104,14 @@ export function Choice({ label, value, options, onChange }: {
 }
 
 /** The main numbers of an answer; `kind` is a unit kind or OPD name. */
-export function KeyFigures({ items }: { items: { label: string; kind: string; value: number | null; digits?: number }[] }) {
+export function KeyFigures({ items }: { items: { label: string; kind: string; value: number | null; digits?: number; /** The button to its calculation. */ step?: ReactNode }[] }) {
   const { i18n } = useTranslation();
   const units = useUnits();
   return (
     <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-surface lg:grid-cols-4">
       {items.map((f) => (
         <div key={f.label} className="px-4 py-3 shadow-[0_0_0_1px_var(--opd-border)]">
-          <dt className="text-xs text-muted">{f.label}</dt>
+          <dt className="text-xs text-muted">{f.label}{f.step}</dt>
           <dd className="num mt-0.5 text-lg">
             {f.value === null ? "–" : formatNumber(units.toDisplay(f.kind, f.value), i18n.resolvedLanguage, f.digits ?? units.digits(f.kind))}
             {f.value !== null && units.unit(f.kind) !== "–" && <span className="ml-1 text-xs text-muted">{units.unit(f.kind)}</span>}

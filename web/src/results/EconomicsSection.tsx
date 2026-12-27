@@ -3,6 +3,7 @@ import { QuantityField } from "@/components/QuantityField";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import type { RunResults } from "@/state/RunProvider";
 import { economicsWithSteps } from "./economics";
+import { StepButton } from "./StepButton";
 import { CalculationSteps } from "./TraceView";
 import { equipmentPurchaseCost, TURTON_BASE_CEPCI } from "./equipmentCost";
 
@@ -103,7 +104,9 @@ export function EconomicsSection({ unitResults }: { unitResults?: RunResults["un
         <dl className="mt-4 grid gap-x-8 gap-y-2 border-t border-border pt-4 text-sm md:grid-cols-2">
           {Object.entries(result).map(([name, value]) => (
             <div key={name} className="flex justify-between gap-4">
-              <dt>{t(`economics.${name}`)}</dt>
+              <dt className="flex items-center gap-1">{t(`economics.${name}`)}
+                <StepButton label={t(`economics.${name}`)} results={() => [{ id: name, label: t(`economics.${name}`), name, value, entered: name === "annual_opex",
+                  sources: [{ label: t("trace.names.npv"), trace: calculated?.trace }] }]} /></dt>
               <dd className="num text-right">{money.format(value)}</dd>
             </div>
           ))}

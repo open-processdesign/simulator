@@ -465,7 +465,7 @@ export interface EngineResult {
   engine_version: string;
   document: Record<string, unknown>;
   issues: EngineIssue[];
-  /** What the solvers did in a run without results (T1408). */
+  /** Steps that are not saved with the flowsheet: of the streams (T1409) or, in a run without results, of the solvers (T1408). */
   traces?: Record<string, Trace>;
 }
 

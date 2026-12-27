@@ -1,9 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { formatNumber } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
-import type { RunResults } from "@/state/RunProvider";
+import type { Asked } from "./findStep";
+import { useRun, type RunResults } from "@/state/RunProvider";
 import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
+import { StepButton } from "./StepButton";
 import { propertyRows } from "./streamProperties";
+import { streamAsked, streamTraces } from "./streamSteps";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/state/workspace";
 import { useUnits } from "@/units/UnitSetProvider";
@@ -28,17 +31,23 @@ export function StreamTable({ results, doc, compact = false }: { results: RunRes
 
   const { hiddenRows } = useWorkspace();
 
-  const all: { key?: string; label: string; unit?: string; cell: (id: string) => string }[] = [
+  const traces = streamTraces(useRun().run);
+  const ask = (name: string, value: (id: string) => number | undefined, component?: string) => () => ids.filter((id) => value(id) !== undefined)
+    .map((id) => streamAsked(t, doc, results, traces, id, name, value(id), component));
+  const state = (name: "temperature" | "pressure" | "molar_flow" | "vapor_fraction") => ask(name, (id) => results.streams[id][name]?.value);
+
+  const all: { key?: string; label: string; unit?: string; cell: (id: string) => string; ask?: () => Asked[] }[] = [
     { label: t("results.from_to"), cell: (id) => { const s = doc.streams.find((x) => x.id === id)!; return `${s.from.unit} → ${s.to.unit}`; } },
-    { key: "temperature", label: t("flowsheet.specs.temperature"), unit: units.unit("temperature"), cell: (id) => q("temperature", results.streams[id].temperature?.value) },
-    { key: "pressure", label: t("flowsheet.specs.pressure"), unit: units.unit("pressure"), cell: (id) => q("pressure", results.streams[id].pressure?.value) },
-    { key: "molar_flow", label: t("flowsheet.specs.molar_flow"), unit: units.unit("molar_flow"), cell: (id) => q("molar_flow", results.streams[id].molar_flow?.value) },
-    { key: "vapor_fraction", label: t("flowsheet.specs.vapor_fraction"), unit: "–", cell: (id) => fmt(results.streams[id].vapor_fraction?.value, 4) },
+    { key: "temperature", label: t("flowsheet.specs.temperature"), unit: units.unit("temperature"), cell: (id) => q("temperature", results.streams[id].temperature?.value), ask: state("temperature") },
+    { key: "pressure", label: t("flowsheet.specs.pressure"), unit: units.unit("pressure"), cell: (id) => q("pressure", results.streams[id].pressure?.value), ask: state("pressure") },
+    { key: "molar_flow", label: t("flowsheet.specs.molar_flow"), unit: units.unit("molar_flow"), cell: (id) => q("molar_flow", results.streams[id].molar_flow?.value), ask: state("molar_flow") },
+    { key: "vapor_fraction", label: t("flowsheet.specs.vapor_fraction"), unit: "–", cell: (id) => fmt(results.streams[id].vapor_fraction?.value, 4), ask: state("vapor_fraction") },
     ...doc.components.map((c) => ({
       key: "mole_fractions",
       label: `x ${c.name}`,
       unit: "–",
       cell: (id: string) => fmt(results.streams[id].mole_fractions?.[c.id], 4),
+      ask: ask("mole_fraction", (id) => results.streams[id].mole_fractions?.[c.id], c.id),
     })),
     // The strip under the canvas stays short; the Results view has every property.
     ...(compact ? [] : propertyRows(results.streams, doc.components).map((r) => ({
@@ -46,6 +55,7 @@ export function StreamTable({ results, doc, compact = false }: { results: RunRes
       label: t(`properties.${r.key}`, { name: r.component?.name }),
       unit: r.quantity ? units.unit(r.quantity) : "–",
       cell: (id: string) => (r.quantity ? q(r.quantity, r.value(id)) : fmt(r.value(id), 4)),
+      ask: ask(r.key, r.value),
     }))),
   ];
   const rows = compact ? all : all.filter((r) => !r.key || !hiddenRows.includes(r.key));
@@ -72,7 +82,10 @@ export function StreamTable({ results, doc, compact = false }: { results: RunRes
       <tbody>
         {rows.map((r) => (
           <tr key={r.label} className="border-t border-border">
-            <th scope="row" className="whitespace-nowrap px-3 py-1 text-left font-normal">{r.label}</th>
+            <th scope="row" aria-label={r.label} className="whitespace-nowrap px-3 py-1 text-left font-normal">
+              {r.label}
+              {r.ask && <StepButton label={r.label} results={r.ask} choose={t("flowsheet.stream")} first={selection?.kind === "stream" ? selection.id : undefined} />}
+            </th>
             <td className="num px-2 py-1 text-muted">{r.unit ?? ""}</td>
             {ids.map((id) => (
               <td key={id} className="num whitespace-nowrap px-3 py-1 text-right">{r.cell(id)}</td>

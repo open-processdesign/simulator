@@ -1339,3 +1339,9 @@ def eliminate_methods(doc: dict[str, Any], request: dict[str, Any]) -> dict[str,
 
 def eliminate_methods_json(doc_json: str, request_json: str) -> str:
     return json.dumps(eliminate_methods(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def equipment_alternative_json(doc_json: str, request_json: str) -> str:
+    from .design.equipment import compare
+
+    return json.dumps(compare(json.loads(doc_json), json.loads(request_json)), allow_nan=False)

@@ -3208,5 +3208,22 @@
     "last": ["Accepted samples · last outputs", "Kabul edilen örnekler · son çıktılar"],
     "mean": ["Output means", "Çıktı ortalamaları"],
     "failed": ["Preview failed. Check inputs and start again.", "Önizleme başarısız. Girdileri kontrol edip yeniden başlatın."]
+  },
+  "studyLimits": {
+    "temperature": ["Absolute temperature must exceed absolute zero.", "Mutlak sıcaklık mutlak sıfırın üzerinde olmalıdır."],
+    "pressure": ["Absolute pressure must be positive.", "Mutlak basınç pozitif olmalıdır."],
+    "flow": ["A feed cannot supply a negative amount.", "Besleme miktarı negatif olamaz."],
+    "fraction": ["Vapour ranges from none to the whole stream.", "Buhar payı sıfır ile akımın tamamı arasındadır."],
+    "efficiency": ["Efficiency must be positive and cannot exceed unity.", "Verim pozitif olmalı ve biri aşmamalıdır."],
+    "factor": ["Reflux must exceed minimum reflux.", "Geri akış en düşük geri akıştan fazla olmalıdır."],
+    "tray": ["Whole stages between condenser and reboiler at the current stage count.", "Mevcut raf sayısında yoğuşturucu ile kaynatıcı arasındaki tam sayı raflar."],
+    "count": ["Whole stages including both ends and the current feed and draw stages.", "İki uç ile mevcut besleme ve çekiş raflarını içeren tam sayı raflar."],
+    "column": ["This column model requires a positive product rate and reflux ratio.", "Bu kolon modeli pozitif ürün debisi ve geri akış oranı gerektirir."],
+    "unknown": ["No general bound is known. Check equipment and method limits.", "Genel sınır bilinmiyor. Ekipman ve yöntem sınırlarını kontrol edin."],
+    "invalid": ["Check the order and physical limits of the range.", "Aralığın sırasını ve fiziksel sınırlarını kontrol edin."],
+    "measure": ["Test both endpoints", "İki ucu dene"],
+    "delta": ["Objective change (upper − lower), other inputs fixed", "Diğer girdiler sabitken amaç değişimi (üst − alt)"],
+    "busy": ["Solving…", "Çözülüyor…"],
+    "failed": ["Could not solve both endpoints.", "Her iki uç için çözüm alınamadı."]
   }
 }

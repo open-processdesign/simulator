@@ -2724,3 +2724,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.
 - Next / blockers: T1501 after merge. G1 remains closed under D851 (#400).
+
+## 2026-12-27 · T1501 · ChatGPT
+- Filtered dependent inputs in the optimiser. Explained known physical bounds and left unsupported limits explicit. Users supply ranges and may request an endpoint comparison using Study sensitivity on a copy (#405).
+- Eight Study tests passed, TypeScript passed, checked both layouts with the flash example. An endpoint difference measures a signed change over that interval only.
+- Next / blockers: T1502 after merge. G1 remains closed.

@@ -1598,6 +1598,21 @@ The index of the cases holds only what a file states: feeds, specifications, con
 - **A calculation asked for a temperature** is at the printed temperature. The one in the request is a start value.
 - **Names are not substances.** Some calculations call a component "n2" without a registry number. Such names are kept as labels and never matched.
 
+## D901 — When a published case speaks about a flowsheet (Claude, Duet; T1401)
+
+Each unit, and each phase equilibrium, of a solved flowsheet is held against the index of the cases (D900). The rule uses stated facts only:
+
+1. A case **counts** if it compares the same thing (a unit of the same type, or an equilibrium of the same phases) and contains every component that is present, from a mole fraction of 1e-6 as in *Data quality*. For an equilibrium the method must be the same, because the method is what the measurement tests. For a unit another method is a difference.
+2. Then **differences** are listed with both sides: method, parameters entered by hand, temperature, pressure, and composition of each component. A component that only the case has counts as absent here, so it differs if the case never came near zero. Conditions that the case does not state are listed as **unknown**.
+3. **Covered** means a case without a difference and without an unknown. **Partly covered** means there is a case, with a difference or an unknown. **No evidence** means no case. A component that no case has therefore always gives no evidence.
+4. Whoever opens the flowsheet of a case itself gets **covered** for the units that the case compares: this solution is the one that was compared. A fingerprint of everything that decides the solution recognises it; one changed value ends it.
+
+Rounded values need room at the edges: 0.5 K, 1 % of the pressure, 0.005 in mole fraction. That is room for digits, not a judgement of what is near enough. Several units of a case with the same components, method and parameters form one series, as the points of a measured mixture do. The range is that of temperature, pressure and composition each for itself; that every combination inside was tested is not claimed.
+
+For a mixture of three or more the pairs that a case with the same method contains are listed as well, because activity models are built from pairs. That does not change the verdict. There is no score and no percentage, and the counts are kept apart for units and equilibria.
+
+"Covered" says that a published value was compared under these conditions, not that the engine agreed with it. How far it was off is T1403.
+
 ## D899 — The full vision in two independent tracks (maintainer, 27 December 2026)
 
 The maintainer asked for all remaining tasks of the long-term vision at once, divided so that neither agent approves, merges or waits for the work of the other. This replaces "no large task campaigns" of the same day. The 104 tasks are counted from the ten modules, not fitted to the earlier estimate of about 120; the eight prototype tasks come on top.

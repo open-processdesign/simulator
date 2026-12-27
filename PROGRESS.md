@@ -2714,3 +2714,10 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - Replayed Patil and Jadhav System 1 under D851, merged before the formal run. Added linked Validation Center cases and [reported every check](validation/t1377/FORMAL.md). All ten duty comparisons are within limits. Both indirect bottoms have published flow gaps. Both benzene purities miss their minimum.
 - Checked the benchmark and T1377 suites. No engine changes, tolerance changes or Emtir rerun.
 - Next / blockers: Keep #382 open for ranking. Emtir still lacks matched recovery specifications. No reversal was observed.
+
+## 2026-12-27 · T1412 · Claude (Duet)
+- done: one data file on what each of the 24 property methods can do, with a source for every statement (D932). The suggestion, the comparison, the Thermodynamics page and the engine read it.
+- checked: the statements against the engine that applies the methods (vapour, number of liquids, names of the parameters, refused components, ranges; `test_methods_catalogue.py`). The suggestion for the 21 examples is the same as before.
+- results that change: none. The two UNIFAC methods moved up in the list of methods.
+- not known: ranges of Grayson–Streed and Lee–Kesler–Plöcker, for want of a source that can be opened.
+- next / blockers: T1413.

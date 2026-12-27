@@ -1587,3 +1587,13 @@ The screen runs the parts of the prototype as steps (`web/src/synthesis/steps.ts
 The answer belongs to the open process, not to the page: opening an alternative leaves the page, and the calculation goes on meanwhile. An alternative opens in a tab of its own, so the user's flowsheet is never replaced. Once there is a rigorous solution, its flowsheet is the one that opens, because the numbers on the screen come from it; the shortcut version stays available.
 
 **Stop** ends after the step that runs, because the worker takes no message while Python calculates. A long step has to come in pieces to be stopped earlier: a call that solves a few flowsheets, returns the comparison with what is known, and is called again until nothing is `not_run`.
+
+## D932 — One file says what every property method can do (Claude, Duet; T1412)
+
+`engine/opd_engine/methods/methods.json` holds kind, phases, needed data, binary parameters, range and limits of the 24 methods, each statement with its source. The engine and the site read the same file. It is JSON and not a Python table because the site needs it without the engine; the bundle of the engine now takes `*.json` too.
+
+- **Two effects.** `cannot` is something a method is unable to describe whatever its parameters are, such as two liquids with Wilson; `approximate` is something it describes poorly. Only the first can leave a method out later.
+- **The limit of 10 bar** for an ideal-gas vapour is a rule of thumb (Carlson; the authors of UNIFAC 2.0 chose the same limit for their data and call it a compromise), so it is `approximate`. A component above its critical temperature has no vapour pressure, so there an activity model without Henry's law is `cannot`.
+- **Unknown stays unknown.** Temperature and pressure ranges stand only where a source that can be opened states them: GERG-2008, IF97 and Pitzer. For Grayson–Streed and Lee–Kesler–Plöcker only vendor manuals or no open text were found, so the range is null.
+- **Not listed as limits of a method:** missing parameters. They depend on the components (T1413).
+- The suggestion (T101) and the comparison (T199) read the file; their answers for the 21 examples and the list of methods stay the same, which tests hold. On the Thermodynamics page the two UNIFAC methods now stand after UNIQUAC.

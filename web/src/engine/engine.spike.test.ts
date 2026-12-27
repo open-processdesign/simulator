@@ -27,7 +27,7 @@ function pythonSources(dir: string): Record<string, string> {
     for (const name of readdirSync(d)) {
       const path = join(d, name);
       if (statSync(path).isDirectory()) walk(path);
-      else if (name.endsWith(".py")) out[relative(dir, path)] = readFileSync(path, "utf-8");
+      else if (/\.(py|json)$/.test(name)) out[relative(dir, path)] = readFileSync(path, "utf-8");
     }
   };
   walk(dir);

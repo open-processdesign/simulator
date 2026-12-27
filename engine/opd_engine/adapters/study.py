@@ -17,9 +17,10 @@ from .formula import FormulaError, compile_formula
 
 
 class StudyError(ValueError):
-    def __init__(self, message, *, reason="invalid_study"):
+    def __init__(self, message, *, reason="invalid_study", conflicts=None):
         super().__init__(message)
         self.reason = reason
+        self.conflicts = conflicts or []
 
 
 #: Totals that a study can observe: module -> its results.
@@ -239,6 +240,22 @@ class StudyRunner:
             ],
         }
         if optimum is not None:
+            # The final solve above starts from the clean base, outside trial().
+            # Retain a result only when the same inputs reproduce the measurements.
+            spec = self.study.optimize
+            measured = self._output(result, spec.objective)["value"]
+            if measured != optimum["objective"]["value"] or not math.isfinite(measured):
+                raise StudyError("The cold solve did not reproduce the objective", reason="not_reproduced")
+            margins = []
+            for c, expected in zip(spec.constraints, self._selected_constraints, strict=True):
+                actual = self._output(result, c.observe)
+                if actual["value"] != expected or not math.isfinite(expected):
+                    raise StudyError("The cold solve did not reproduce a constraint", reason="not_reproduced")
+                margins.append({"observe": c.observe.model_dump(), "unit": actual["unit"],
+                                "lower": None if c.lower is None else expected - c.lower,
+                                "upper": None if c.upper is None else c.upper - expected})
+            optimum["margins"] = margins
+            optimum["range_check"] = self._ranges(result.document)
             details["optimum"] = optimum
         indicators = [spec for spec, _ in self.formulas.values() if spec.destination is None]
         if indicators:
@@ -247,6 +264,24 @@ class StudyRunner:
         if self.study.sensitivity is not None:
             details["sensitivity"] = self._sweep(simulate)
         return result, details
+
+    @staticmethod
+    def _ranges(document):
+        """Apply the existing property range report to the re-solved point."""
+        from ..runtime import evidence_origins
+
+        if not document.get("components") or not document.get("results", {}).get("streams"):
+            return None
+        try:
+            report = evidence_origins(document)
+            counts = report.get("counts")
+            if not counts or not counts["lines"]:
+                return None
+            return {"unknown": counts["without_range"],
+                    "outside": [{key: row[key] for key in ("name", "names", "used", "range")}
+                                for row in report["lines"] if row.get("beyond")]}
+        except (KeyError, ValueError, TypeError, ArithmeticError, ImportError):
+            return None
 
     def _solve(self, base, simulate):
         from scipy.optimize import brentq, least_squares
@@ -330,6 +365,7 @@ class StudyRunner:
                 self._input(doc, entry.variable)["value"] = round(value) if entry.integer else value
 
         incumbent = None
+        observations = {}
 
         def trial(point):
             """(objective to minimise, slack of each constraint side: ≥ 0 is allowed) or None."""
@@ -343,8 +379,10 @@ class StudyRunner:
                     if not result.converged:
                         raise StudyError("the flowsheet did not converge")
                     slack = []
+                    observations[key] = []
                     for c in spec.constraints:
                         value = self._output(result, c.observe)["value"]
+                        observations[key].append(value)
                         size = max(abs(c.lower or 0.0), abs(c.upper or 0.0)) or 1.0
                         slack += [(value - c.lower) / size] if c.lower is not None else []
                         slack += [(c.upper - value) / size] if c.upper is not None else []
@@ -441,9 +479,18 @@ class StudyRunner:
             missed = "" if closest is None else self._missed(spec.constraints, closest[1])
             message = ("no point within the bounds meets the constraints" if exhaustive and not failures
                        else "among solved trials, no point within the bounds meets the constraints")
-            raise StudyError(message + missed, reason="infeasible" if exhaustive and not failures else "no_feasible_trial")
+            conflicts = []
+            for constraint, actual in zip(spec.constraints, observations[best], strict=True):
+                scale = max(abs(constraint.lower or 0.0), abs(constraint.upper or 0.0)) or 1.0
+                for side, limit, sign in (("lower", constraint.lower, 1), ("upper", constraint.upper, -1)):
+                    if limit is not None and sign * (actual - limit) / scale < -1e-6:
+                        conflicts.append({"observe": constraint.observe.model_dump(), "side": side,
+                                          "limit": limit, "actual": actual})
+            raise StudyError(message + missed, reason="infeasible" if exhaustive and not failures else "no_feasible_trial",
+                             conflicts=conflicts)
         best = min(feasible, key=lambda p: seen[p][0])
         self.base = copy.deepcopy(self.base)  # it shares its parts with the caller's document
+        self._selected_constraints = observations[best]
         place(self.base, best)
         value, slack = trial(best)
         return {

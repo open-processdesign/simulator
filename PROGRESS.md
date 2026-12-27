@@ -2973,3 +2973,8 @@ A fold at every calculation step shows the range of use with its source, what el
 - Seeded starts in the Study preview (#417). One start remains the default. Additional starts participate in the same solve budget.
 - In the analytic two-well tests with seed 0 the known minimum is zero. One start missed it in both dimensions (loss 0.0001). Four starts gave 0 in one dimension and 1.42e-13 in two. Repeated paths and paused heater results matched. 64 engine and six web tests passed, plus TypeScript and English/Turkish layout checks.
 - Next / blockers: T1503. G1 remains closed.
+
+## 2026-12-27 · T1503 · ChatGPT
+- Verify objective and constraints independently at the selected point. Show margins, active bounds and correlation range gaps. A budget stop leaves only a provisional trial (#419).
+- Tested changed objective, changed constraint, failure on the repeat, failed trials, exhaustive conflicts and a heater above reported ranges. Nine Study UI tests passed. Checked the result panel in English and Turkish with calculated heater data.
+- Next / blockers: T1504. G1 stays closed.

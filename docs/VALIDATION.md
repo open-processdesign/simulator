@@ -1779,3 +1779,15 @@ The report calculates one thing itself, whether the difference of two annual cos
 | Costs of T1374 for benzene, toluene and p-xylene in equal parts | difference and uncertainty in the report | the same as calculated from the two costs |
 
 Not checked: whether the uncertainty that the user enters is right. It decides the verdict when the costs are close.
+
+### Published fixed columns (T1377, D851)
+
+[Formal comparison and reproduction](../validation/t1377/FORMAL.md) · [direct case](../validation/patil-direct.case.json) · [indirect case](../validation/patil-indirect.case.json)
+
+| Reference | Check | Outcome |
+|---|---|---|
+| Patil and Jadhav (2016), Table 3 p. 1629, System 1, Aspen Plus | Signed condenser and reboiler duties and total reboiler loads, 2% plus half the final digit | All ten within limits. Largest absolute relative difference 0.648%. |
+| Same table | Bottoms at fixed distillate, ±0.005 kmol/h | Direct within limits. Indirect B1 and B2 differ by +0.02 and +0.01 kmol/h while the computed balances close. |
+| Table 1 p. 1626 | Unrounded mole fractions against minima | Both benzene products below 99.5%. Both toluene and p-xylene products meet their targets. |
+
+The Validation Center checks the individual duties and bottoms. `engine/tests/test_t1377.py` also checks the sequence totals, fixed specifications, flow closure and product results. No equal-recovery ranking follows from these data. The Emtir ranking remains unverified under D851.

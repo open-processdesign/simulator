@@ -8,3 +8,4 @@ export { withPairs, type Pair, type Pairs } from "./pairs";
 /** Both languages at once, for the tests; the app loads one (index.ts). */
 export const en = withPairs(baseEn, tools as unknown as Pairs, 0) as typeof baseEn;
 export const tr = withPairs(baseTr, tools as unknown as Pairs, 1) as typeof baseTr;
+export const LOCALES = { en, tr };

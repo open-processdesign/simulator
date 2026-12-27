@@ -13,7 +13,7 @@ export function parseNumber(text: string): number | null {
 }
 
 /** The decimal sign of a language. */
-const decimalSign = (lang: string | undefined) => (1.5).toLocaleString(lang).replace(/\d/g, "").trim();
+export const decimalSign = (lang: string | undefined) => (1.5).toLocaleString(lang).replace(/\d/g, "").trim();
 
 /**
  * What a typed number could also mean (T1432): 1,234 is read as 1.234, but in English it can be 1234 with a thousands separator.
@@ -30,3 +30,6 @@ export function otherReadings(text: string, lang: string | undefined): string[] 
   const words = text.split("\n").map((line) => line.trim().split(/[\s;]+/)).filter((line) => line.length > 1).flat();
   return [...new Set(words)].filter((word) => otherReading(word, lang));
 }
+
+/** A very small or large number as 1.23e-4, with the decimal sign of the language. */
+export const formatExponent = (value: number, lang: string | undefined, digits: number) => value.toExponential(digits).replace(".", decimalSign(lang));

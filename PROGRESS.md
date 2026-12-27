@@ -2974,3 +2974,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - results that change: none.
 - not done: fields of type "number" (a few counts and tolerances), where the browser reads the number.
 - next / blockers: T1433.
+
+## 2026-12-27 · T1433 · Claude (Duet)
+- done: tests for each language of the list: texts, placeholders, numbers, formulas and units; print, Word and table with the same numbers as in English; every view without an error and within the width of a phone; the flash drum solved in each language gives the same file (D922).
+- checked: the test of the texts finds each kind of mistake that is put into it; Turkish passes with 8423 texts.
+- results that change: none. In Turkish small numbers of the salt solution tool have a decimal comma.
+- next / blockers: T1434.

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
 import type { AnalysisResult } from "@/engine/bootstrap";
-import { formatNumber } from "@/lib/format";
+import { formatExponent, formatNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
 import { useShow } from "./CostTools";
 import { CheckMessages, SelectField, useCheck } from "./SafetyFields";
@@ -11,7 +11,7 @@ import { Card } from "./shared";
 /** A small number keeps its digits: 0.0383, 2.41e-5. */
 const useNumber = () => {
   const { i18n } = useTranslation();
-  return (v: number | null | undefined) => (v == null ? "–" : v !== 0 && Math.abs(v) < 1e-3 ? v.toExponential(3).replace(".", i18n.resolvedLanguage === "tr" ? "," : ".")
+  return (v: number | null | undefined) => (v == null ? "–" : v !== 0 && Math.abs(v) < 1e-3 ? formatExponent(v, i18n.resolvedLanguage, 3)
     : v.toLocaleString(i18n.resolvedLanguage, { maximumSignificantDigits: 4 }));
 };
 

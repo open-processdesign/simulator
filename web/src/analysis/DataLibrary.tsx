@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
 import type { LIBRARY } from "@/engine/bootstrap";
-import { formatNumber } from "@/lib/format";
+import { formatExponent, formatNumber } from "@/lib/format";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { useShow } from "./CostTools";
@@ -64,7 +64,7 @@ export function DataLibrary() {
   const rows = substance && set === "kinetics_library" ? all.filter((r) => substance in (r.components as object))
     : set === "material_properties" ? [...all].sort((a, b) => Number(a.value === null) - Number(b.value === null)) : all; // metals with a value first
   const unit = (kind: string) => (units.unit(kind) === "–" ? "" : ` [${units.unit(kind)}]`);
-  const plain = (v: unknown, digits = 3) => (typeof v === "number" ? (v !== 0 && Math.abs(v) < 1e-3 ? v.toExponential(2).replace(".", lang === "tr" ? "," : ".") : Math.abs(v) < 1 ? v.toLocaleString(lang, { maximumSignificantDigits: 4 }) : formatNumber(v, lang, digits)) : "–");
+  const plain = (v: unknown, digits = 3) => (typeof v === "number" ? (v !== 0 && Math.abs(v) < 1e-3 ? formatExponent(v, lang, 2) : Math.abs(v) < 1 ? v.toLocaleString(lang, { maximumSignificantDigits: 4 }) : formatNumber(v, lang, digits)) : "–");
   const range = (kind: string, r: Range) => (r ? (r[0] === r[1] ? show(kind, r[0]) : `${show(kind, r[0])} … ${show(kind, r[1])}`) : "–");
   /** Values of a metal in the unit usual for the property. */
   const metal = (r: Row, ...values: (number | null)[]) => {
@@ -196,7 +196,7 @@ function RateText({ row, lang }: { row: Row; lang?: string }) {
   const k = row.reaction as Kinetics;
   const unit = (row.si_units as { A: string }).A.replace("kg_cat", "kg").replace(/\^(\d)(?![\d.])/g, (_, n: string) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(n)]).replace(/ (?=\w+[)^²³]?)/g, "·");
   const constant = (key: "forward" | "reverse", r: { k0: number; Ea: number }) => name(key, { unit, e: formatNumber(r.Ea / 1000, lang, 1),
-    k: r.k0 >= 1e-3 && r.k0 < 1e6 ? r.k0.toLocaleString(lang, { maximumSignificantDigits: 4 }) : r.k0.toExponential(2).replace(".", lang === "tr" ? "," : ".") })
+    k: r.k0 >= 1e-3 && r.k0 < 1e6 ? r.k0.toLocaleString(lang, { maximumSignificantDigits: 4 }) : formatExponent(r.k0, lang, 2) })
     .replace(/(?<!,) /g, "\u00a0"); // a number stays beside its unit
   const terms = [k.equilibrium && name("equilibrium"), k.adsorption && name("adsorption", { count: k.adsorption.terms.length })].filter(Boolean);
   return <>{constant("forward", k)}{k.reverse && <><br />{constant("reverse", k.reverse)}</>}{terms.length > 0 && <span className="block text-xs text-subtle">{name("terms", { list: terms.join(", ") })}</span>}</>;

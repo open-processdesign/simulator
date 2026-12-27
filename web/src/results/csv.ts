@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { decimalSign } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
 import { fileName } from "@/state/persistence";
 import type { RunResults } from "@/state/RunProvider";
@@ -83,9 +84,12 @@ export function downloadText(text: string, fileName: string, type = "text/csv;ch
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
+/** A spreadsheet expects semicolons between the cells where the comma is the decimal sign. */
+export const csvSigns = (lang: string | undefined) => (decimalSign(lang) === "," ? { separator: ";", decimal: "," } as const : { separator: ",", decimal: "." } as const);
+
 /** Tables below each other, with the separator and decimal mark of the language. */
 export function tableCsv(tables: { headers: string[]; rows: (number | string | null)[][] }[], lang: string | undefined): string {
-  const [sep, decimal] = lang === "tr" ? [";", ","] as const : [",", "."] as const;
+  const { separator: sep, decimal } = csvSigns(lang);
   const blocks = tables.map(({ headers, rows }) =>
     [headers.map((h) => cell(h, sep)), ...rows.map((row) => row.map((v) => (typeof v === "string" ? cell(v, sep) : num(v ?? undefined, decimal))))].map((r) => r.join(sep)).join("\r\n"));
   return "\ufeff" + blocks.join("\r\n\r\n") + "\r\n";
@@ -94,8 +98,7 @@ export function tableCsv(tables: { headers: string[]; rows: (number | string | n
 /** Download the last run as CSV in the current language and unit set. */
 export function downloadCsv(doc: Flowsheet, results: RunResults, t: TFunction,
   units: Pick<CsvOptions, "unit" | "toDisplay">, lang: string | undefined): void {
-  const tr = lang === "tr";
-  const csv = resultsCsv(doc, results, { separator: tr ? ";" : ",", decimal: tr ? "," : ".", label: (k) => t(k),
+  const csv = resultsCsv(doc, results, { ...csvSigns(lang), label: (k) => t(k),
     unit: units.unit, toDisplay: units.toDisplay });
   downloadText(csv, fileName(doc).replace(/\.opd\.json$/, "-results.csv"));
 }

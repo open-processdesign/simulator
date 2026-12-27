@@ -1890,3 +1890,11 @@ The table that joins steps with limits is `web/src/results/stepLimits.ts`. A tes
 A comma and a point are both read as the decimal sign, as before. 1,234 typed in English can also mean 1234 with a thousands separator, so the field now says "Read as 1.234, not as 1234." The hint appears when one to three digits, the first not zero, stand before the sign, exactly three behind it, and the sign is not the decimal sign of the language of the app. It stays after the field is left, because the field then shows the number in its own way and the difference is easy to miss. Boxes for rows of data name the first such number and count the others.
 
 Refusing such numbers or asking about each was left out: most people who type 1,234 mean the decimal, and what was read does not change.
+
+## D922 — What the tests ask of every language (Claude, Duet; T1433)
+
+`web/src/i18n/languages.ts` lists the languages; the tests go through that list, so a new language is tested without new test code. `checkTexts` compares each text with the English one: nothing missing or unexpected, the same placeholders, every number, every sign of a formula (indices, exponents, Greek letters) and every unit in square brackets. The plural forms are those that the language has (`Intl.PluralRules`), not those of English. A language may write a few units in its own way ("sa" for h in Turkish); these stand in one list.
+
+What a program cannot see is whether a sentence is right. That stays with a reader.
+
+The decimal sign, the separator of tables for a spreadsheet and small numbers such as 1.2e-5 now follow the language everywhere from one function; before, Turkish was named in seven places, and the salt solution tool showed a point in Turkish.

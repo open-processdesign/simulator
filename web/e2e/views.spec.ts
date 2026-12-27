@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { openExample, watchErrors } from "./app";
+import { LANGUAGES } from "../src/i18n/languages";
+import { chooseLanguage, openExample, savedFile, watchErrors } from "./app";
 
 const VIEWS = ["flowsheet", "components", "thermo", "results", "analysis"];
 
-for (const [language, option] of [["en", "English"], ["tr", "Türkçe"]]) {
+for (const language of LANGUAGES) {
   test(`every view opens without an error (${language})`, async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("./");
     await openExample(page, "HDA benzene plant — CHEMCAD-validated case");
-    await page.getByRole("combobox").filter({ has: page.getByRole("option", { name: "Türkçe" }) }).selectOption({ label: option });
-    await expect(page.locator("html")).toHaveAttribute("lang", language);
+    await chooseLanguage(page, language);
     for (const view of VIEWS) {
       await page.goto(`./#/${view}`);
       await expect(page.locator("main").getByRole("heading").first()).toBeVisible();
@@ -20,11 +20,28 @@ for (const [language, option] of [["en", "English"], ["tr", "Türkçe"]]) {
   });
 }
 
-test("a phone shows the flowsheet and the main views", async ({ page }) => {
+test("a flowsheet solved in any language gives the same file", async ({ page }) => {
+  await page.goto("./");
+  const files: unknown[] = [];
+  for (const language of LANGUAGES) {
+    await openExample(page, "Benzene-toluene flash drum");
+    await chooseLanguage(page, language);
+    await page.locator('[data-tour="run"]').first().click({ timeout: 120_000 });
+    await expect(page.getByTestId("run-state").locator("xpath=preceding-sibling::span")).toHaveClass(/bg-ok/, { timeout: 120_000 });
+    await chooseLanguage(page, "en");
+    files.push(await savedFile(page));
+  }
+  expect((files[0] as { results: object }).results).toBeTruthy();
+  for (const file of files) expect(file).toEqual(files[0]);
+});
+
+for (const language of LANGUAGES) test(`a phone shows the flowsheet and the main views (${language})`, async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript((l) => window.localStorage.setItem("opd.language", l), language);
   await page.goto("./");
   await expect(page.locator("[data-phone=true]")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", language);
   for (const view of VIEWS) {
     await page.goto(`./#/${view}`);
     await expect(page.locator("main")).toBeVisible();

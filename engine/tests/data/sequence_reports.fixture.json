@@ -202,19 +202,19 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.05,
-          "unit": "1",
+          "value": 1050000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "screening_error",
-          "value": 0.1,
+          "value": 0.3,
           "unit": "1",
           "source": 5
          }
@@ -368,19 +368,19 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.05,
-          "unit": "1",
+          "value": 1050000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "screening_error",
-          "value": 0.1,
+          "value": 0.3,
           "unit": "1",
           "source": 5
          }
@@ -750,19 +750,19 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.05,
-          "unit": "1",
+          "value": 1050000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "screening_error",
-          "value": 0.1,
+          "value": 0.3,
           "unit": "1",
           "source": 5
          }
@@ -904,19 +904,19 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.05,
-          "unit": "1",
+          "value": 1050000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "screening_error",
-          "value": 0.1,
+          "value": 0.3,
           "unit": "1",
           "source": 5
          }
@@ -1272,19 +1272,19 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.05,
-          "unit": "1",
+          "value": 1050000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "screening_error",
-          "value": 0.1,
+          "value": 0.3,
           "unit": "1",
           "source": 5
          }
@@ -1414,19 +1414,19 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.05,
-          "unit": "1",
+          "value": 1050000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "screening_error",
-          "value": 0.1,
+          "value": 0.3,
           "unit": "1",
           "source": 5
          }
@@ -1699,19 +1699,19 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.05,
-          "unit": "1",
+          "value": 1050000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "screening_error",
-          "value": 0.1,
+          "value": 0.3,
           "unit": "1",
           "source": 5
          }
@@ -1853,19 +1853,19 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.05,
-          "unit": "1",
+          "value": 1050000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "screening_error",
-          "value": 0.1,
+          "value": 0.3,
           "unit": "1",
           "source": 5
          }
@@ -2150,19 +2150,19 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.05,
-          "unit": "1",
+          "value": 1050000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "screening_error",
-          "value": 0.1,
+          "value": 0.3,
           "unit": "1",
           "source": 5
          }
@@ -2278,14 +2278,14 @@
       "figures": [
        {
         "quantity": "screening_measure",
-        "value": 1.8,
-        "unit": "1",
+        "value": 1800000.0,
+        "unit": "W",
         "source": 5
        },
        {
         "quantity": "best_measure",
-        "value": 1.0,
-        "unit": "1",
+        "value": 1000000.0,
+        "unit": "W",
         "source": 5
        },
        {
@@ -2310,14 +2310,14 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.8,
-          "unit": "1",
+          "value": 1800000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
@@ -2413,6 +2413,18 @@
       "quantity": "pressure",
       "value": 500000.0,
       "unit": "Pa",
+      "source": 1
+     },
+     {
+      "quantity": "x_pentane",
+      "value": 0.4,
+      "unit": "1",
+      "source": 1
+     },
+     {
+      "quantity": "x_hexane",
+      "value": 0.6,
+      "unit": "1",
       "source": 1
      }
     ]
@@ -2569,6 +2581,18 @@
         "value": 500000.0,
         "unit": "Pa",
         "source": 1
+       },
+       {
+        "quantity": "x_pentane",
+        "value": 0.4,
+        "unit": "1",
+        "source": 1
+       },
+       {
+        "quantity": "x_hexane",
+        "value": 0.6,
+        "unit": "1",
+        "source": 1
        }
       ]
      }
@@ -2611,6 +2635,18 @@
         "quantity": "pressure",
         "value": 500000.0,
         "unit": "Pa",
+        "source": 1
+       },
+       {
+        "quantity": "x_pentane",
+        "value": 0.4,
+        "unit": "1",
+        "source": 1
+       },
+       {
+        "quantity": "x_hexane",
+        "value": 0.6,
+        "unit": "1",
         "source": 1
        }
       ]
@@ -2859,19 +2895,19 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.05,
-          "unit": "1",
+          "value": 1050000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "screening_error",
-          "value": 0.1,
+          "value": 0.3,
           "unit": "1",
           "source": 5
          }
@@ -2998,19 +3034,19 @@
         "figures": [
          {
           "quantity": "screening_measure",
-          "value": 1.05,
-          "unit": "1",
+          "value": 1050000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "best_measure",
-          "value": 1.0,
-          "unit": "1",
+          "value": 1000000.0,
+          "unit": "W",
           "source": 5
          },
          {
           "quantity": "screening_error",
-          "value": 0.1,
+          "value": 0.3,
           "unit": "1",
           "source": 5
          }

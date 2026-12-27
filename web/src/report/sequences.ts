@@ -42,7 +42,7 @@ export interface SequenceReport {
 /** What every text needs: the language, the units and the names of the components. `sequence` names a candidate; without it that is its id. */
 export interface SequenceTexts { report: SequenceReport; t: TFunction; units: Units; lang: string | undefined; sequence?: (id: string) => string }
 
-const FRACTIONS = new Set(["purity", "recovery", "mole_fraction", "vapor_fraction", "required", "reached"]);
+const FRACTIONS = new Set(["purity", "recovery", "mole_fraction", "liquid_fraction", "vapor_fraction", "required", "reached"]);
 const own = (t: TFunction, key: string, options: Record<string, unknown> = {}): string => t(`sequence_report.${key}`, options);
 const words = (code: string) => code.replace(/_/g, " ");
 
@@ -51,15 +51,23 @@ const nameOf = ({ report }: SequenceTexts, id: string) => report.components.find
 const SEQUENCES = new Set(["best", "other", "others", "candidates"]);
 const listOf = (lang: string | undefined, items: string[]) => new Intl.ListFormat(lang, { type: "conjunction" }).format(items);
 
-export function quantityName({ t, ...rest }: SequenceTexts, f: Pick<SequenceFigure, "quantity" | "component">): string {
+/** The engine names the composition of an azeotrope or a second liquid `x_<component id>`. */
+const plainFigure = (f: SequenceFigure): SequenceFigure =>
+  (f.quantity.startsWith("x_") ? { ...f, quantity: "liquid_fraction", component: f.quantity.slice(2) } : f);
+
+export function quantityName({ t, ...rest }: SequenceTexts, figure: SequenceFigure): string {
+  const f = plainFigure(figure);
   const quantity = t([`sequence_report.quantities.${f.quantity}`, `flowsheet.specs.${f.quantity}`, `trace.values.${f.quantity}`], { defaultValue: words(f.quantity) });
   return f.component ? own(t, "of", { quantity, component: nameOf({ t, ...rest }, f.component) }) : quantity;
 }
 
 /** A figure in the unit set of the user; `extra` decimals tell apart two numbers that would read the same. */
-export function figureValue({ t, units, lang }: SequenceTexts, f: SequenceFigure, extra = 0): { text: string; unit: string } {
+export function figureValue({ t, units, lang }: SequenceTexts, figure: SequenceFigure, extra = 0): { text: string; unit: string } {
+  const f = plainFigure(figure);
   const plain = (v: number) => (Math.abs(v) >= 1000 || (COUNTS.has(f.quantity) && Number.isInteger(v))
     ? formatNumber(v, lang, extra) : v.toLocaleString(lang, { maximumSignificantDigits: 4 + extra }));
+  // The error of the screening is a share of the lowest estimate.
+  if (f.quantity === "screening_error" && f.unit === "1") return { text: f.value.toLocaleString(lang, { style: "percent", maximumFractionDigits: 1 + extra }), unit: "" };
   if (f.unit === "1") return { text: FRACTIONS.has(f.quantity) ? formatNumber(f.value, lang, 4 + extra) : plain(f.value), unit: "" };
   const price = /^([A-Z]{3})\/J$/.exec(f.unit); // of energy, per joule in the engine
   if (price) return { text: plain(f.value * 1e9), unit: `${price[1]}/GJ` };
@@ -95,10 +103,15 @@ function codeText(texts: SequenceTexts, code: string, unit: string): string {
   return (complete ? issueText(t, issue).replace(`${unit}: `, "") : words(code)).replace(/\.$/, "");
 }
 
-/** The sentence of a note or reason. With `marks`, every number is followed by the number of its source. */
+/**
+ * The sentence of a note or reason. With `marks`, every number is followed by the number of its source. Numbers for which
+ * the sentence has no place, such as the composition of an azeotrope, follow it by name.
+ */
 export function lineText(texts: SequenceTexts, line: SequenceLine, group: "notes" | "reasons", marks = false): string {
   const { t, lang, report } = texts;
   const values: Record<string, string> = {};
+  const template = own(t, `${group}.${line.code}`, { defaultValue: "", skipInterpolation: true });
+  const more: string[] = [];
   for (const [name, value] of Object.entries(line.params)) {
     const named = (id: string) => (SEQUENCES.has(name) ? texts.sequence?.(id) ?? id : nameOf(texts, id));
     values[name] = Array.isArray(value) ? listOf(lang, value.map(named))
@@ -113,14 +126,22 @@ export function lineText(texts: SequenceTexts, line: SequenceLine, group: "notes
   while (extra < 6 && alike()) extra += 1;
   for (const { f, text } of shown()) {
     const mark = marks && report.sources[f.source - 1] ? ` [${f.source}]` : "";
-    values[f.quantity] = text + mark;
+    if (template.includes(`{{${f.quantity}}}`)) values[f.quantity] = text + mark;
+    else more.push(`${quantityName(texts, f)}: ${text}${mark}`);
   }
-  return own(t, `${group}.${line.code}`, { ...values, defaultValue: words(line.code) });
+  const sentence = own(t, `${group}.${line.code}`, { ...values, defaultValue: words(line.code) });
+  return more.length ? `${sentence} ${more.join("; ")}.` : sentence;
 }
 
 export function sourceText({ t }: SequenceTexts, s: SequenceSource): string {
   const ref = s.kind === "input" ? own(t, `inputs.${s.ref}`, { defaultValue: words(s.ref) }) : s.ref;
   return [own(t, `source_kinds.${s.kind}`, { ref }), s.unit, s.stream].filter(Boolean).join(", ");
+}
+
+/** With several columns in a sequence, the name of a number says which one it belongs to. */
+function rowName(texts: SequenceTexts, f: SequenceFigure): string {
+  const unit = texts.report.sources[f.source - 1]?.unit;
+  return unit ? `${quantityName(texts, f)}, ${unit}` : quantityName(texts, f);
 }
 
 function figureTable(texts: SequenceTexts, figures: SequenceFigure[]): Table {
@@ -129,7 +150,7 @@ function figureTable(texts: SequenceTexts, figures: SequenceFigure[]): Table {
     head: ["quantity", "value", "unit", "source"].map((key) => own(t, key)), numeric: [false, true, false, false],
     rows: figures.map((f) => {
       const { text, unit } = figureValue(texts, f);
-      return [quantityName(texts, f), text, unit || "–", `[${f.source}]`];
+      return [rowName(texts, f), text, unit || "–", `[${f.source}]`];
     }),
   };
 }

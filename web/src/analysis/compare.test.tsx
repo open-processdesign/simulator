@@ -39,8 +39,16 @@ it("compares streams and duties of the whole flowsheet", async () => {
   const difference = vi.fn(async (_solved: Flowsheet, _request: { thermo: { package: string } }) => ({ ok: true, issues: [], first: uid, failed: [], thresholds: { flow: 0.01, temperature: 1, vapor_fraction: 0.01, heat: 0.02, heat_floor: 100 },
     units: [{ unit: "FEED", type: "feed", status: "same", why: [], loop: false },
       { unit: uid, type: "flash", status: "differs", why: ["flow", "heat"], loop: false, flow: 0.031, heat: { name: "duty", first: 1000, second: 1100 } }] }));
+  const costs = vi.fn(async (solved: Flowsheet, basis: { operating_hours: number; capital_charge: number; cepci: number }) => {
+    const k = solved.thermo.package === own ? 1 : 1.5, usd = (value: number, unit = "USD") => ({ value, unit });
+    return { ok: true, issues: [], complete: k === 1, missing: k === 1 ? [] : [uid], basis: { ...basis, currency: "USD", prices: {} },
+      equipment: [{ unit: uid, equipment: "vertical_vessel", items: 1, size: { value: 10 * k, unit: "m3" }, bare_module_cost: usd(1000) }],
+      loads: [{ id: `${uid}/duty`, unit: uid, result: "duty", duty: { value: 1000 * k }, utility: "cooling_water" }],
+      totals: { capital: usd(50000 * k), utilities: usd(2000 * k, "USD/year"), ...(k === 1 ? { annual: usd(12000, "USD/year") } : {}) } };
+  });
   const variants = vi.fn();
   const calculate = vi.fn(async (name: string, solved: unknown, { methods, ...request }: { methods: string[] }) => {
+    if (name === "method_cost") return costs(solved as Flowsheet, request as never);
     if (name === "method_difference") return difference(solved as Flowsheet, request as never);
     expect(name).toBe("method_variants");
     variants();
@@ -66,6 +74,14 @@ it("compares streams and duties of the whole flowsheet", async () => {
   expect(difference.mock.calls[0][0].thermo.package).toBe(own);
   expect(difference.mock.calls[0][0].results).toMatchObject({ converged: true });
   expect(difference.mock.calls[0][1].thermo.package).toBe("IDEAL");
+
+  // Sizes, utilities and annual cost, on one basis (T1420).
+  const cost = await screen.findByRole("region", { name: "What the difference costs" });
+  await waitFor(() => expect(within(cost).getByRole("row", { name: /^Annual cost/ })).toHaveTextContent("12,000–"));
+  expect(within(cost).getByRole("row", { name: /\[m³\]/ })).toHaveTextContent("10.015.0");
+  expect(within(cost).getByText(/^No size or no utility for/)).toHaveTextContent(uid);
+  expect(new Set(costs.mock.calls.map(([, basis]) => JSON.stringify(basis))).size).toBe(1);
+  expect(costs).toHaveBeenCalledTimes(2); // not the method that failed
 
   // A second press solves nothing again, and another method is solved alone.
   await waitFor(() => expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled());

@@ -1693,6 +1693,12 @@ The rules of D935 were run against 44 published azeotropes and miscibility gaps.
 - **Thresholds**, by convention and shown on the screen: 1 % of the inlet flow for a component in an outlet, 1 K, 0.01 in the vapour fraction, 2 % of a duty and at least 100 J per mole of feed. They say what is worth looking at, not what is accurate.
 - Units with solids or with a method of their own, and salt solutions, are not compared.
 
+## D939 — Cost of the difference between methods (Claude, Duet; T1420)
+
+- `methods/cost.py` adds nothing of its own: equipment from `costing.py`, duties and powers from `utilities.py`, and the diameter of a rigorous column without one from `hydraulics.py`, as the comparison of distillation sequences does (T1374). Annual cost = total module cost × capital charge + utilities, with the same starting values (8000 h, 20 % per year).
+- One basis for all methods of a comparison: hours, capital charge, cost index and the default prices. It comes back with every answer.
+- A unit without a size or a duty without a utility gives no annual cost for that method. The units are named; the sums of what has a price are shown.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

@@ -1,4 +1,16 @@
 {
+  "method_costs": {
+    "title": ["What the difference costs", "Farkın maliyeti"],
+    "operating_hours": ["Operating hours per year", "Yıllık çalışma saati"],
+    "capital_charge": ["Capital charge per year", "Yıllık sermaye payı"],
+    "annual": ["Annual cost [USD/year]", "Yıllık maliyet [USD/yıl]"],
+    "capital": ["Equipment with contingency and fee [USD]", "Beklenmeyen gider ve ücretle ekipman [USD]"],
+    "utilities": ["Utilities [USD/year]", "Yardımcı akışkanlar [USD/yıl]"],
+    "sizes": ["Sizes", "Boyutlar"],
+    "loads": ["Duties and powers", "Isı yükleri ve güçler"],
+    "incomplete": ["No size or no utility for {{units}}, so there is no annual cost. The equipment sum leaves these out.", "{{units}} için boyut ya da yardımcı akışkan yok, bu yüzden yıllık maliyet verilmiyor. Ekipman toplamında bunlar yok."],
+    "help": ["All methods share the prices, the year and the hours. Annual cost: equipment times the capital charge, plus utilities. Feeds, products, labour and maintenance are not in it. Such estimates are good to about +50/−30 %, so look at the difference between methods, not at the sum.", "Bütün yöntemler aynı fiyatları, yılı ve saatleri kullanır. Yıllık maliyet: ekipman çarpı sermaye payı, artı yardımcı akışkanlar. Hammadde, ürün, işçilik ve bakım dahil değildir. Böyle tahminlerin doğruluğu yaklaşık +%50/−%30'dur; toplama değil yöntemler arasındaki farka bakın."]
+  },
   "method_parting": {
     "title": ["Where the methods part", "Yöntemlerin ayrıldığı yer"],
     "against": ["Compared with {{name}}", "{{name}} ile karşılaştırılan"],

@@ -1212,6 +1212,18 @@ def method_difference_json(solved_json: str, request_json: str) -> str:
     return json.dumps(method_difference(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
 
 
+def method_cost(solved: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Sizes, utilities and annual cost with the results of one property method (see methods/cost.py)."""
+    from .methods import cost as module
+
+    result = module.cost(solved, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_cost_json(solved_json: str, request_json: str) -> str:
+    return json.dumps(method_cost(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
+
+
 def eliminate_methods(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Property methods that cannot describe the mixture, with their reasons (see methods/elimination.py)."""
     from .methods import elimination as module

@@ -14,6 +14,7 @@ import { mixtureOf, searchMethods, stopSearch, useMethodSearch } from "@/thermo/
 import { processOf, solveMethods, stopSolving, useMethodSolutions, type MethodSolution } from "@/thermo/methodSolve";
 import { FlowsheetTables, MODELS, usualModels } from "./ModelComparison";
 import { Grid } from "./CostTools";
+import { MethodCosts } from "./MethodCosts";
 import { MethodParting } from "./MethodParting";
 import { Card } from "./shared";
 
@@ -94,6 +95,7 @@ export function MethodProcesses({ children }: { /** The choice of what is compar
         )}
         {solved.length > 0 && <FlowsheetTables doc={doc} answers={solved.map((s) => [name(s.method), s.results!])} />}
         {session.state === "done" && !old && solved.length > 1 && doc.thermo.package === solved[0].method && <MethodParting doc={doc} solutions={solved} />}
+        {session.state === "done" && !old && solved.length > 0 && <MethodCosts doc={doc} solutions={solved} />}
         {session.solutions.length > 0 && <p className="text-xs text-subtle">{t("analysis.compare.help")}</p>}
       </section>
     </div>

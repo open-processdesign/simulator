@@ -2785,6 +2785,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - checked: flash where Raoult's law parts from NRTL; heater where Peng–Robinson's heat of liquid water does; a decanter; a recycle of hydrocarbons where PR and SRK agree on every unit.
 - next / blockers: T1420.
 
+## 2026-12-27 · T1420 · Claude (Duet)
+
+- done: sizes, utilities and annual cost of the solution with each method, side by side on one basis (`methods/cost.py`, `MethodCosts.tsx`, D939).
+- checked: the sums against the cost, utility and hydraulics tools; hours, charge and index change only their part; a flowsheet with units without a size has no annual cost.
+- next / blockers: T1421.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

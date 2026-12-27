@@ -101,3 +101,13 @@ export interface MethodDifference {
   ok: boolean; issues: EngineIssue[]; units: UnitDifference[]; first: string | null; failed: string[];
   thresholds: { flow: number; temperature: number; vapor_fraction: number; heat: number; heat_floor: number };
 }
+
+export interface CostRequest { operating_hours: number; capital_charge: number; cepci: number }
+/** Sizes, utilities and annual cost with the results of one method (`methods/cost.py`). */
+export interface MethodCost {
+  ok: boolean; issues: EngineIssue[]; complete: boolean; missing: string[];
+  basis: { operating_hours: number; capital_charge: number; cepci: number; currency: string; prices: Record<string, number> } | null;
+  equipment: { unit: string; equipment: string; items: number; size: { value: number; unit: string }; bare_module_cost: { value: number; unit: string } }[];
+  loads: { id: string; unit: string; result: string; duty: { value: number }; utility: string | null; annual_cost?: { value: number } }[];
+  totals: Partial<Record<"capital" | "utilities" | "annual", { value: number; unit: string }>>;
+}

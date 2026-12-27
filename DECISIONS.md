@@ -1667,6 +1667,16 @@ A method is left out for a stated fact, never for a rank. `methods/elimination.p
 - **Evidence** is a published measurement of the mixture, or of a part of it, that the Validation Center compares with the method. The screen names it and does not say how good the method was; T1422 does that for a solved flowsheet. The rule of D901 is for solved flowsheets and is not used here, because the method is chosen before.
 - The search lives outside the page and goes on when the user leaves it. Changed components or parameters make the answer old; the choice of a method does not.
 
+## D936 — What the known mixtures changed in the elimination (Claude, Duet; T1417)
+
+The rules of D935 were run against 44 published azeotropes and miscibility gaps. The rules changed, the list did not: a mixture on which the app fails stays in it and is named in `docs/VALIDATION.md`.
+
+- **An azeotrope in another place counts as wrong**, if it is more than 0.1 mole fraction or 3 K outside the range of the known ones. Before, any azeotrope at all was enough.
+- **A second liquid without fitted parameters:** the solubility in water that follows from a measured Henry's constant and the vapour pressure at 25 °C counts as a witness if it is below 0.01, together with modified UNIFAC (Dortmund). Without it nothing was known of heptane or chloroform with water.
+- **The general rule yields to the special fact.** Regular solution and Flory–Huggins are for nonpolar mixtures; where they agree with what is known of every pair of the polar components, that limit becomes a caution. Grayson–Streed, which is no plain activity model here, keeps the limit.
+- **What was not compared is said:** a method without an answer for a pair with a fact gets the caution `not_compared`.
+- **Remaining is not a recommendation.** Where nothing fitted to measurements is known, even Raoult's law remains, though the pair may have an azeotrope. The site must say so beside the result.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

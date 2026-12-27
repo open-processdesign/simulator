@@ -2767,6 +2767,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - tests: `methodScreen.test.tsx`, `test_method_evidence.py`; `web/e2e/methods.spec.ts` with the real engine, on a desktop and in Turkish on a phone.
 - next / blockers: T1418.
 
+## 2026-12-27 · T1417 · Claude (Duet)
+
+- done: the elimination was run against 44 published azeotropes and second liquids. Rules added (D936): an azeotrope elsewhere counts as wrong, solubility in water as a witness, limits for nonpolar mixtures yield to agreement. Numbers and every failure by name in docs/VALIDATION.md.
+- tests: `engine/tests/test_known_mixtures.py`; all methods with `python scripts/check_method_elimination.py`.
+- next / blockers: T1416 needs T1401.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

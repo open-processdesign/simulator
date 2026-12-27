@@ -11,10 +11,14 @@ Without measurements nobody can say which of the remaining methods is right, so 
 - `missing_pair`: an activity model has no parameters for a pair and would count it as ideal;
 - a limit of the method that is `cannot` in `methods.json` and meets this mixture, such as `nonpolar_only` or `supercritical`;
 - `one_liquid`, `no_azeotrope`: the method is unable to give what is known of a pair (a fact, below);
-- `misses_second_liquid`, `false_second_liquid`, `misses_azeotrope`, `false_azeotrope`: with its parameters it gives the opposite.
+- `misses_second_liquid`, `false_second_liquid`, `misses_azeotrope`, `false_azeotrope`: with its parameters it gives the opposite;
+- `azeotrope_elsewhere`: its azeotrope lies more than `FAR_X` or `FAR_T` outside the range of those that are known.
 
 `cautions` are the limits that are only `approximate`, estimated or completed parameters, and pairs of an equation of state
 without k_ij. They leave nothing out.
+
+A `nonpolar_only` limit is a general rule. Where an activity model agrees with what is known of every pair of the polar components,
+second liquid and azeotrope both, that counts more, and the limit becomes a caution.
 
 A **fact** is what is known of a pair at its boiling point. It comes from the methods whose parameters for this pair were fitted to
 measurements, and only if they agree:
@@ -22,7 +26,8 @@ measurements, and only if they agree:
 1. `split`, a second liquid: asked are NRTL and UNIQUAC with such parameters, and always modified UNIFAC (Dortmund) with published
    interactions, which was fitted to liquid–liquid equilibria too. Parameters fitted to boiling data alone can give a false second
    liquid or miss a real one, so one voice against leaves the question open. A pair for which only equations of state have
-   such parameters is asked of PC-SAFT and CPA.
+   such parameters is asked of PC-SAFT and CPA. For water and a component without any, the measured Henry's constant at 25 °C
+   gives the solubility; below `SPARING` it speaks for two liquids.
 2. `azeotrope`: asked are NRTL, UNIQUAC and Wilson with such parameters; for hydrocarbons and gases the equations of state too. An
    azeotrope is too close to call, and is neither, if it lies within `EDGE` of a pure component, or if the two boil within
    `ALIKE` of each other and the azeotrope within `SMALL` of one of them: there a small error makes or removes it.
@@ -39,6 +44,7 @@ from typing import Any
 
 from ..adapter import Issue, Severity
 from ..adapters import group_models, saft, vle_data
+from ..adapters.henry import henry
 from ..data import saft as saft_data
 from ..diagrams import DiagramError, _issue
 from ..models import load
@@ -49,11 +55,14 @@ from .variant import AMBIENT, candidate, conditions, draft, gases, is_light_gas
 
 EDGE = 0.05  # mole fraction
 ALIKE, SMALL = 2.0, 0.5  # K
+FAR_X, FAR_T = 0.1, 3.0  # mole fraction, K
+SPARING = 0.01  # mole fraction in water at 25 °C
 _MEASURED = ("database", "regression", "literature", "user")
 _ACTIVITY = ("NRTL", "UNIQUAC", "WILSON")
 _ASSOCIATION = ("PCSAFT", "CPA")
 _EQUATIONS = ("PR", "SRK", "PCSAFT", "CPA", "LKP", "GERG2008")
 _LOW_PRESSURE = next(limit["pressure_max"] for limit in catalogue()["methods"]["NRTL"]["limits"] if limit["code"] == "low_pressure")
+_WATER = "7732-18-5"
 _ACID_GROUPS = {42, 43}  # COOH and HCOOH of UNIFAC
 
 
@@ -117,8 +126,26 @@ def _measured(method: str, pair: dict[str, Any] | None, T: float, P: float) -> b
     return span[0] - vle_data.FAR <= T <= span[1] + vle_data.FAR
 
 
-def _fact(key: tuple[str, str, float], rows: dict[str, dict[str, Any]], pairs: dict[str, dict[str, Any]], simple: bool) -> dict[str, Any]:
-    """What is known of one pair. `rows` and `pairs`: behaviour and parameters by method; `simple`: only hydrocarbons and gases."""
+def solubility(data: _Data, i: str, j: str) -> dict[str, Any] | None:
+    """Mole fraction of a component in water at 25 °C and its own vapour pressure, from a measured Henry's constant."""
+    known = {c.id: (k, c.cas) for k, c in enumerate(data.fs.components)}
+    for one, other in ((i, j), (j, i)):
+        if known[other][1] == _WATER:
+            k, cas = known[one]
+            found = henry(cas, _WATER) if cas else None
+            own = data.props.VaporPressures[k].T_dependent_property(AMBIENT)
+            if found is None or found.source != "database" or not own or data.constants.Tcs[k] < AMBIENT:
+                return None
+            a, b, c, d = found.coefficients
+            x = own / math.exp(a + b / AMBIENT + c * math.log(AMBIENT) + d * AMBIENT)
+            return {"component": one, "x": x, "temperature": AMBIENT, "reference": found.reference}
+    return None
+
+
+def _fact(key: tuple[str, str, float], rows: dict[str, dict[str, Any]], pairs: dict[str, dict[str, Any]], simple: bool,
+          dissolved: dict[str, Any] | None) -> dict[str, Any]:
+    """What is known of one pair. `rows` and `pairs`: behaviour and parameters by method; `simple`: only hydrocarbons and gases;
+    `dissolved`: the solubility in water."""
     i, j, P = key
     fact: dict[str, Any] = {"i": i, "j": j, "pressure": P, "split": None, "azeotrope": None, "methods": [], "why_open": None}
     words = {m: w for m, row in rows.items() if (w := _word(row)) is not None}
@@ -133,6 +160,8 @@ def _fact(key: tuple[str, str, float], rows: dict[str, dict[str, Any]], pairs: d
     dortmund = pairs.get("UNIFAC_DORTMUND")
     if splitting and dortmund and dortmund["source"] == "published" and "UNIFAC_DORTMUND" in words:
         splitting = [*splitting, "UNIFAC_DORTMUND"]
+    if not splitting and not voices and dissolved and dissolved["x"] < SPARING and words.get("UNIFAC_DORTMUND") == "two_liquids":
+        return {**fact, "split": True, "methods": ["UNIFAC_DORTMUND"], "solubility": dissolved}
     if not splitting and not voices:
         return {**fact, "why_open": "no_measurements"}
     answers = {words[m] == "two_liquids" for m in splitting}
@@ -141,24 +170,29 @@ def _fact(key: tuple[str, str, float], rows: dict[str, dict[str, Any]], pairs: d
     if fact["split"] is True:
         fact["methods"] = splitting
     else:
-        heard = {words[m] for m in voices}
-        if heard and heard <= {"azeotrope", "two_liquids"} and all(rows[m]["azeotropes"] for m in voices):
+        # A method that splits the pair and has no azeotrope there says nothing about the azeotrope of one liquid.
+        heard = {words[m] for m in voices if words[m] != "two_liquids" or rows[m]["azeotropes"]}
+        if heard and heard <= {"azeotrope", "two_liquids"}:
             fact["azeotrope"] = True
         elif heard == {"none"}:
             fact["azeotrope"] = False
         fact["methods"] = list(dict.fromkeys([*voices, *(splitting if fact["split"] is not None else [])]))
     if fact["split"] is None and fact["azeotrope"] is None:
         return {**fact, "methods": list(dict.fromkeys([*splitting, *voices])), "why_open": "measurements_disagree"}
-    seen = [a for m in fact["methods"] if m in voices or fact["split"] for a in rows[m]["azeotropes"]]
+    seen = [a for m in fact["methods"] if m in voices or fact["split"] for a in rows[m]["azeotropes"] if EDGE < a["x"] < 1 - EDGE]
     if seen:
         fact |= {name: [min(a[name] for a in seen), max(a[name] for a in seen)] for name in ("x", "temperature")}
     return fact
 
 
+def _near(azeotrope: dict[str, Any], fact: dict[str, Any]) -> bool:
+    return all(fact[name][0] - far <= azeotrope[name] <= fact[name][1] + far for name, far in (("x", FAR_X), ("temperature", FAR_T)))
+
+
 def _against(row: dict[str, Any], fact: dict[str, Any], unable: dict[str, str]) -> list[dict[str, Any]]:
     """Reasons from the comparison of a method with a fact. `unable`: limits of the method, with their source."""
     word = _word(row)
-    what = {k: fact[k] for k in ("i", "j", "pressure", "methods", "x", "temperature") if k in fact}
+    what = {k: fact[k] for k in ("i", "j", "pressure", "methods", "x", "temperature", "solubility") if k in fact}
     if word is None:
         return []
     if fact["split"] is True and word != "two_liquids":
@@ -171,6 +205,9 @@ def _against(row: dict[str, Any], fact: dict[str, Any], unable: dict[str, str]) 
                 else {"code": "misses_azeotrope", "source": "opd_engine", **what}]
     if fact["azeotrope"] is False and word in ("azeotrope", "two_liquids"):
         return [{"code": "false_azeotrope", "source": "opd_engine", **what}]
+    if "x" in fact and row["azeotropes"] and not any(_near(a, fact) for a in row["azeotropes"]):
+        own = min(row["azeotropes"], key=lambda a: abs(a["x"] - fact["x"][0]))
+        return [{"code": "azeotrope_elsewhere", "source": "opd_engine", **what, "own": {"x": own["x"], "temperature": own["temperature"]}}]
     return []
 
 
@@ -262,7 +299,8 @@ def eliminate(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
         facts = []
         for key, seen in by_pair.items():
             both = {m: p for m, listed in pairs.items() for p in listed if (p["i"], p["j"]) == key[:2]}
-            facts.append(_fact(key, seen, both, all(of[c] and of[c] <= {"hydrocarbon", "light_gas"} for c in key[:2])))
+            facts.append(_fact(key, seen, both, all(of[c] and of[c] <= {"hydrocarbon", "light_gas"} for c in key[:2]),
+                               solubility(data, *key[:2])))
         answers = [_judge(method, doc, data, of, at, flowsheets[method], needs[method], pairs[method], facts, by_pair) for method in wanted]
     except DiagramError as exc:
         return {**nothing, "issues": [_issue(Severity.ERROR, exc.code, **exc.params)]}
@@ -287,11 +325,26 @@ def _judge(method: str, doc: dict[str, Any], data: _Data, of: dict[str, set[str]
     reasons += lacking
     cautions += estimates
     unable = {limit["code"]: limit["source"] for limit in row["limits"] if limit["effect"] == "cannot"}
+    agreed, silent = set(), []
     for fact in facts:
-        if "no_azeotrope" in unable and not needs:  # Raoult's law needs no calculation
-            seen: dict[str, Any] | None = {"status": "searched", "boiling": [0.0], "liquids": [], "azeotropes": []}
+        if needs or fact["why_open"] is not None:
+            continue
+        if "no_azeotrope" in unable:  # Raoult's law needs no calculation
+            seen: dict[str, Any] | None = {"status": "searched", "boiling": [0.0, 0.0], "liquids": [], "azeotropes": []}
         else:
             seen = by_pair[fact["i"], fact["j"], fact["pressure"]].get(method)
-        if seen is not None and fact["why_open"] is None:
-            reasons += _against(seen, fact, unable)
+        if seen is None or _word(seen) is None:
+            silent.append([fact["i"], fact["j"]])
+            continue
+        against = _against(seen, fact, unable)
+        reasons += against
+        if not against and (fact["split"] or None not in (fact["split"], fact["azeotrope"])):
+            agreed.add((frozenset((fact["i"], fact["j"])), fact["pressure"]))
+    if silent and not reasons:
+        cautions.append({"code": "not_compared", "source": "opd_engine", "pairs": silent})
+    for reason in [r for r in reasons if r["code"] == "nonpolar_only" and row["kind"] == "activity"]:
+        ids = [c.id for c in data.fs.components]
+        if len(ids) > 1 and all((frozenset((c, other)), P) in agreed for c in reason["components"] for other in ids if other != c for P in at["pressures"]):
+            reasons.remove(reason)
+            cautions = [reason, *(c for c in cautions if c["code"] != "nonpolar_only")]
     return {"method": method, "verdict": "left_out" if reasons else "remains", "reasons": reasons, "cautions": cautions}

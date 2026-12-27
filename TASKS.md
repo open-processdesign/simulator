@@ -1460,7 +1460,7 @@ Module 3. Elimination, not automatic choice: without measurements no rule knows 
 | T1414 | **Phase behaviour under each candidate.** Look for azeotropes and second liquids at the flowsheet's conditions with each candidate, and show where the methods disagree. | T1412 | Uses the existing search (`synthesis/screening.py`, `liquid_stability.py`, `ternary.py`), imported and not copied. Within a stated time budget; an unfinished search is reported as unfinished. | done (Claude Duet, D934) |
 | T1415 | **Elimination with reasons.** Methods that cannot describe the mixture are left out, each with its reason; the rest are shown without an order of merit. | T1413, T1414 | Every elimination names a fact and its source. When nothing suitable remains, or nothing can be said, it says so. No confidence number. | done (Claude Duet, D935) |
 | T1416 | **Method screen on the Thermodynamics page.** Candidates side by side: parameters, phase behaviour, reasons, evidence. The user chooses. | T1415, T1401 | Nothing changes without a click, and undo restores it. English, Turkish, phone. | done (Claude Duet, D941) |
-| T1417 | **Check on known mixtures.** At least 20 mixtures whose azeotrope or second liquid is published. | T1415 | The wrong methods are left out and no method that describes the measurement within its tolerance is. Failures are listed in `docs/VALIDATION.md`, not tuned away. | todo (Claude Duet) |
+| T1417 | **Check on known mixtures.** At least 20 mixtures whose azeotrope or second liquid is published. | T1415 | The wrong methods are left out and no method that describes the measurement within its tolerance is. Failures are listed in `docs/VALIDATION.md`, not tuned away. | done (Claude Duet, D936) |
 
 #### Comparing methods over a whole process
 

@@ -3001,6 +3001,7 @@ A fold at every calculation step shows the range of use with its source, what el
 - results that change: none; the flash drum gives the same file in all fifteen languages.
 - known limits: machine translations that nobody has reviewed. Titles of examples, lessons and published cases are English in the further languages.
 - next / blockers: a reader for each language.
+
 ## 2026-12-27 · T1502 · ChatGPT
 - Seeded starts in the Study preview (#417). One start remains the default. Additional starts participate in the same solve budget.
 - In the analytic two-well tests with seed 0 the known minimum is zero. One start missed it in both dimensions (loss 0.0001). Four starts gave 0 in one dimension and 1.42e-13 in two. Repeated paths and paused heater results matched. 64 engine and six web tests passed, plus TypeScript and English/Turkish layout checks.

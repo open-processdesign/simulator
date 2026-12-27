@@ -27,3 +27,21 @@ it("stops after the pending solve and continues for the selected budget", async 
   expect(calculate.mock.calls.map(call => call[2].offset)).toEqual([0, 1, 2]);
   for (const call of calculate.mock.calls) expect(call[2].request).toMatchObject({ starts: 3, seed: 42 });
 });
+
+it("distinguishes a budget stop from a failed repeat", async () => {
+  const doc = structuredClone(EXAMPLES[0].doc);
+  const calculate = vi.fn(async (_name, _doc, { offset }) => offset === 0
+    ? { ok: true, issues: [], paused: true, solves: 1, best: [{ value: 2, unit: "W" }] }
+    : { ok: false, issues: [], paused: false, solves: 2, reason: "not_reproduced" });
+  renderWithApp(<StudyBudget mode="optimize" doc={doc} request={{}} />, doc,
+    () => ({ ...fakeEngine(), calculate }) as never);
+  const start = screen.getByRole("button", { name: "Run a preview" });
+  await waitFor(() => expect(start).toBeEnabled());
+  fireEvent.change(screen.getByLabelText("Solves per run"), { target: { value: "1" } });
+  fireEvent.click(start);
+  await screen.findByText(/Solve budget reached/);
+  expect(screen.getByText(/Trial only/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(/candidate was rejected/);
+  expect(screen.queryByText(/2.00000 W/)).toBeNull();
+});

@@ -2742,6 +2742,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - not known: ranges of Grayson–Streed and Lee–Kesler–Plöcker, for want of a source that can be opened.
 - next / blockers: T1413.
 
+## 2026-12-27 · T1413 · Claude (Duet)
+- done: for the components of a flowsheet and every method, which data and binary parameters it would have: source, temperatures of the measurements, missing pairs and missing component data by name (`methods/parameters.py`, `runtime.method_parameters`). Entered k_ij stay with their equation (D933).
+- checked: on nine mixtures and all 24 methods against the engine set up with that method: the same methods can be used, and the missing pairs are the ones the solver warns about.
+- results that change: none.
+- next / blockers: T1414. The screen comes with T1416.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

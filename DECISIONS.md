@@ -1633,6 +1633,10 @@ Not registered, with reasons: an automatic mode that changes the property method
 - **Not listed as limits of a method:** missing parameters. They depend on the components (T1413).
 - The suggestion (T101) and the comparison (T199) read the file; their answers for the 21 examples and the list of methods stay the same, which tests hold. On the Thermodynamics page the two UNIFAC methods now stand after UNIQUAC.
 
+## D933 — A k_ij of the user stays with the equation it was fitted with (Claude, Duet; T1413)
+
+All equations of state store their pair parameter under the name `kij`. Changing the method of a flowsheet therefore carries a k_ij fitted for Peng–Robinson over to PC-SAFT or SRK, where the same number means something else. When methods are compared (`methods/parameters.py: with_method`), an entered k_ij goes along only between Peng–Robinson, PRSV and tc-PR, which share their k_ij in the engine's own tables; every other method takes its own table or estimate. A separate enthalpy method, chosen for the first method, is left behind as well. The flowsheet itself is not changed, and neither is the behaviour when the user changes the method by hand.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

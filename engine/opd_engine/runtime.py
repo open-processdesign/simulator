@@ -1149,3 +1149,15 @@ def study_step_json(doc_json: str, request_json: str) -> str:
     if not result["paused"]:
         _study_checkpoint = None
     return json.dumps(result, allow_nan=False)
+
+
+def method_parameters(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Which data and binary parameters each property method would have (see methods/parameters.py)."""
+    from .methods import parameters as module
+
+    result = module.parameters(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_parameters_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_parameters(json.loads(doc_json), json.loads(request_json)), allow_nan=False)

@@ -68,3 +68,15 @@ Use Emtir et al. (2003) as a ranking check only, or request its feed trays and c
 The [Emtir and Etoumi journal version](https://doi.org/10.1007/s10098-008-0174-3) and [Khalifa and Emtir](https://doi.org/10.1007/s10098-008-0171-6) returned publisher pages without readable PDF tables. Original tables, pages and licences for these and the remaining issue leads are **okunmadı**. These include Fang et al. (CIESC Journal, 2017), Kumar et al. (Separation Science and Technology, 2017), Annakou and Mizsey and Lin et al. The CET 76 duties above come from that paper's own simulations. They have not been attributed to Fang or Kumar.
 
 The [current CABEQ policy](https://hrcak.srce.hr/en/cabeq) lists CC BY 4.0. Its applicability to the archived editions was not independently confirmed.
+
+## Follow-up search for an indirect winner (#382)
+
+**No complete indirect winner verified.** Lower reported reboiler demand alone does not establish equal separation. The comparisons below are between published columns only. Unread data are marked **okunmadı**. See D851 for the separate comparison protocol.
+
+| Source and licence | Original table evidence | Decision |
+|---|---|---|
+| [CET 76, 134](https://www.aidic.it/cet/19/76/134.pdf), © AIDIC, reuse terms okunmadı | Table 3 p. 801 (direct) and Table 4 p. 802 (indirect), unoptimized reboiler kW. At 10.00/10.00/80.00 mol % each, n-pentane/n-hexane/n-heptane gives 29.21 vs 26.00, benzene/toluene/ethylbenzene 44.11 vs 30.55 and isopentane/n-pentane/n-hexane 103.03 vs 32.60. | All favour indirect. No paired stage counts, feed trays, reflux, feed state and flow, pressure, property method or achieved product recoveries verified in the tables. Do not import a design from another feed. |
+| [Patil and Jadhav](https://www.tsijournals.com/articles/simulation-analysis-of-fully-thermally-coupled-distillation-column.pdf), licence okunmadı | Feed specifications in Table 1 p. 1626. Total reboiler kW, direct vs indirect, are 2564.54 vs 2708.9 (Table 3 p. 1629), 1716.5 vs 1745.88 (Table 4 pp. 1629–1630) and 9936.66 vs 10024.50 (Table 5 p. 1630). | None favours indirect. Use System 1 for duties only. Pressure drops, binary parameters and achieved purities okunmadı. |
+| [Wang et al., Processes 7, 323](https://doi.org/10.3390/pr7060323), CC BY 4.0 (p. 17) | Table 5 p. 10 and Table 6 p. 11 cover a four-component alkane feed and sharp sequence costs. Table 11 p. 14 covers refinery costs. | No matching ternary conventional pair. |
+
+Further leads checked for full text were [Kumar et al.](https://doi.org/10.1080/01496395.2016.1250775), [Annakou and Mizsey](https://doi.org/10.1021/ie950445+) and [Improved direct and indirect systems of columns for ternary distillation](https://doi.org/10.1002/aic.690440407). Original tables, pages and licences **okunmadı**. The Fang et al. CIESC archive also denied access. The strongest next lead remains the underlying input files for the CET 76 cases.

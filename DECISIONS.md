@@ -1886,6 +1886,10 @@ Every step has a fold with three parts. It is closed at first, because the equat
 
 The table that joins steps with limits is `web/src/results/stepLimits.ts`. A test fails when a step has no rule or a rule fits no step, so a new step cannot arrive without this question being answered.
 
+## D951 — Seeded local searches in the Study preview (T1502)
+
+Keep the original scan and its scaling. The additional starts use a local seeded generator on the unit box. Each input uses its bound span, each constraint its largest absolute bound (one if zero), and the objective its existing scan scale. Retain all feasible trials in the shared search cache. Exhaustive integer searches need no additional starts. Limit interactive starts to 32 to bound repeated work per request. A preview reports the best point found and does not change saved Study settings.
+
 ## D952 — Recheck the selected Study point (T1503)
 
 Use the existing final solve on the input document stripped of results, outside the optimiser's trial cache. A deterministic replay must return the same finite objective and raw constraint values exactly. Reject any mismatch. Report signed distances from the limits in original SI units. This does not change feasibility tolerances. Only a completely solved exhaustive search can establish infeasibility. Other searches report missed constraints at the closest trial, a convergence failure or an unfinished search. Read property correlation ranges at the repeated point, leaving unavailable ranges explicit.

@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import math
 from itertools import product
+from random import Random
 
 from ..adapter import OPDDocument, SimulationResult
 from ..models import Study, StudyVariable
@@ -29,7 +30,11 @@ _PLANT = {"utilities": ("annual_cost", "annual_co2"),
 
 
 class StudyRunner:
-    def __init__(self, document: OPDDocument, study: Study):
+    def __init__(self, document: OPDDocument, study: Study, *, starts=1, seed=0):
+        if type(starts) is not int or not 1 <= starts <= 32 or type(seed) is not int:
+            raise StudyError("Expected 1 to 32 starts and an integer seed")
+        self.starts = starts
+        self.seed = seed
         self.study = study
         self.base = {key: value for key, value in document.items() if key not in {"study", "results"}}
         self.formulas = {}
@@ -406,7 +411,14 @@ class StudyRunner:
         exhaustive = all(v.integer for v in spec.variables) and math.prod(w + 1 for w in span) <= 256
         if exhaustive:
             scan = list(product(*([k / w for k in range(int(w) + 1)] for w in span)))
+        # The first search remains the normal Study scan. Additional starts
+        # share its cache, objective scale and dimensionless constraint slacks.
+        rng = Random(self.seed)
+        extra = [] if exhaustive else [[rng.random() for _ in low] for _ in range(self.starts - 1)]
         solved = [trial(p) for p in scan if trial(p) is not None]
+        if not solved and extra:
+            scan.extend(extra)
+            solved = [trial(p) for p in extra if trial(p) is not None]
         if not solved:
             raise StudyError(f"no trial of the optimiser could be solved ({failures[0]})", reason="no_solved_trial")
         values = [r[0] for r in solved]
@@ -424,6 +436,11 @@ class StudyRunner:
             a, b = max(0.0, best[0] - 0.1), min(1.0, best[0] + 0.1)
             best = min([best, [a], [b], [float(minimize_scalar(lambda u: merit([u]), bounds=(a, b), method="bounded",
                                                                options={"xatol": 1e-6, "maxiter": 60}).x)]], key=merit)
+            for point in extra:
+                trial(point)
+                left, right = max(0.0, point[0] - 0.1), min(1.0, point[0] + 0.1)
+                minimize_scalar(lambda u: merit([u]), bounds=(left, right), method="bounded",
+                                options={"xatol": 1e-6, "maxiter": 60})
         elif not exhaustive:
             sides = sum((c.lower is not None) + (c.upper is not None) for c in spec.constraints)
 
@@ -452,6 +469,9 @@ class StudyRunner:
                 minimize(objective, best, method="SLSQP", bounds=[(0.0, 1.0)] * n, constraints=limits[:sides],
                          options={"eps": 1e-4, "maxiter": 60, "ftol": 1e-10})
                 best = min((list(p) for p in seen), key=merit)
+            for point in extra:
+                minimize(objective, point, method="COBYLA", constraints=limits,
+                         options={"rhobeg": 0.15, "maxiter": 150, "tol": 1e-6})
         feasible = [p for p in seen if allowed(p)]
         if not feasible:
             best = min((p for p in seen if seen[p] is not None), key=merit)

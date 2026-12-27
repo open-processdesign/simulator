@@ -12,7 +12,27 @@ type Props = { mode: "optimize" | "uncertainty" | "pareto"; doc: unknown; reques
 const values = (list: Quantity[]) => list.map(q => `${q.value.toPrecision(6)} ${q.unit}`).join(", ");
 
 export function StudyBudget(props: Props) {
-  return <Preview key={JSON.stringify(props)} {...props} />;
+  const { t } = useTranslation();
+  const [starts, setStarts] = useState("1");
+  const [seed, setSeed] = useState("0");
+  if (props.mode !== "optimize") return <Preview key={JSON.stringify(props)} {...props} />;
+  const valid = Number.isInteger(Number(starts)) && Number(starts) >= 1 && Number(starts) <= 32
+    && seed !== "" && Number.isSafeInteger(Number(seed));
+  const request = props.request && valid ? { ...props.request, starts: Number(starts), seed: Number(seed) } : undefined;
+  return <>
+    <div className="space-y-1 text-xs text-muted">
+      <p>{t("studyStarts.help")}</p>
+      <label className="flex items-center justify-between">{t("studyStarts.count")}
+        <input className="num w-20 border border-border-strong bg-surface text-right" type="number" min="1" max="32"
+          value={starts} onChange={e => setStarts(e.target.value)} />
+      </label>
+      <label className="flex items-center justify-between">{t("studyStarts.seed")}
+        <input className="num w-28 border border-border-strong bg-surface text-right" type="number"
+          value={seed} onChange={e => setSeed(e.target.value)} />
+      </label>
+    </div>
+    <Preview key={JSON.stringify([props, starts, seed])} {...props} request={request} />
+  </>;
 }
 
 function Preview({ mode, doc, request }: Props) {
@@ -64,7 +84,7 @@ function Preview({ mode, doc, request }: Props) {
     </p>}
     {!!step?.conflicts?.length && <StudyConflicts conflicts={step.conflicts} />}
     {step?.optimum && <StudyCheck point={step.optimum} />}
-    {!failed && step?.best && <p>{t("studyBudget.best")}<br />{values(step.best.slice(0, -1))} → {values(step.best.slice(-1))}</p>}
+    {!failed && step?.best && <p>{t("studyStarts.best")}<br />{values(step.best.slice(0, -1))} → {values(step.best.slice(-1))}</p>}
     {!!step?.points?.length && <details><summary>{t("studyBudget.front")} ({step.points.length})</summary>
       {step.points.map((p, i) => <p key={i}>{values(p.variables)} → {values(p.objectives)}</p>)}</details>}
     {step?.last && <p>{t("studyBudget.last")}<br />{step.accepted} · {values(step.last)}</p>}

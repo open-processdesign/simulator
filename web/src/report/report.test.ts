@@ -5,6 +5,7 @@ import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
 import { conversion, kindOf } from "@/units/units";
 import { flowsheetSvg } from "./figure";
+import { evidencePart } from "./evidence";
 import { buildReport, type Units } from "./model";
 import { availableParts, designParts, inOrder, splitTable, standardParts } from "./parts";
 import { reportDocx, reportHtml } from "./render";
@@ -90,14 +91,14 @@ describe("design report (T285)", () => {
 
   it("offers only the parts this process can fill", async () => {
     await i18n.changeLanguage("en");
-    expect(availableParts(doc, results)).toEqual(["components", "flowsheet", "streams", "units", "equipment", "lines", "issues"]);
+    expect(availableParts(doc, results)).toEqual(["components", "flowsheet", "streams", "units", "evidence", "equipment", "lines", "issues"]);
     expect(availableParts(full, traced)).toEqual(expect.arrayContaining(["pid", "instruments", "materials", "calculations"]));
   });
 
   it("puts lists, materials and calculations in order, and leaves out what is not wanted", async () => {
     await i18n.changeLanguage("en");
     const m = buildReport(full, traced, [issue], i18n.t, metric, "en");
-    const parts = [...standardParts(m, flowsheetSvg(full)), ...designParts(full, traced, DEFAULT_MARGINS, flowsheetSvg(full), i18n.t, metric, "en")];
+    const parts = [...standardParts(m, flowsheetSvg(full)), ...designParts(full, traced, DEFAULT_MARGINS, flowsheetSvg(full), i18n.t, metric, "en"), evidencePart({ error: "not solved here" }, traced, true, i18n.t, metric, "en")];
     expect(inOrder(parts, availableParts(full, traced)).map((p) => p.key)).toEqual(availableParts(full, traced));
     const html = reportHtml(m, inOrder(parts, ["equipment", "instruments", "materials", "calculations"]), "en");
     expect(html).not.toContain("<h2>Stream table</h2>");

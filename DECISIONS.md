@@ -1716,6 +1716,52 @@ That the methods agree is never shown as accuracy. The list of steady results is
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
 
+## D902 — A range counts only where the solution reads the parameter (Claude, Duet; T1402)
+
+*Data quality* compared the data range of every property with the temperatures of the streams, also of properties that the method never reads. Peng–Robinson takes no vapour pressure, so its range says nothing there; and the pairs, which decide a separation most, had no range at all. The list of T1402 is made by the engine from the places where it reads a correlation:
+
+- the ideal-gas heat capacity everywhere; vapour pressure, heat of vaporization and liquid heat capacity in the balances of activity models only;
+- viscosity and heat capacity of the stream table for streams of one phase; the density of a liquid as long as no component is above its critical temperature (D830). These lines are marked "only in the stream table", because they do not touch the balances;
+- a pair where its phases are in equilibrium and both components are present with more than 0.001, which is the rule of the solver's own warning (T1345). That warning starts 50 K outside the measurements; the list says it from half a kelvin on, with the distance.
+
+Each line has source, range, use, distance and the value that was used. A range that the source does not state (ChemSep) is "not stated" and not counted as inside. Estimates have no range. Conductivity and surface tension enter no solution, only the sizing of equipment, and are not listed.
+
+## D903 — What an error statistic may pool (Claude, Duet; T1403)
+
+The statistics are made from a run of the cases, in the Validation Center and in `opd benchmark`. One line holds one quantity, one method, one field (the `group` of the case) and one kind of evidence. The kinds are never added up: agreement with CHEMCAD says that two programs do the same, a measurement says something about nature. The field stays apart because the temperature of a dew point and that of a plant stream are errors of different things.
+
+- **Scale.** Temperatures as a difference in K, fractions and pH as a difference, everything else relative to the reference.
+- **Near zero.** A flow, a duty, an adsorbed amount or an enthalpy below 1 % of the largest one of its case gives no relative error. It is counted and named, not dropped in silence. Densities and sizes are never near zero, however small the number is in its unit.
+- **Known gaps are included.** They are errors like all others; leaving them out would make the engine look better than it is.
+- A value without an answer is counted and not averaged.
+- "Field" and "quantity" follow from the case file (`group`, path and unit); nothing is added to the files.
+
+## D904 — The evidence list states facts and gives no score (Claude, Duet; T1404)
+
+*Results → Evidence* has five lines in a fixed order: balances, ranges, parameters, published cases, gaps. A line says how many, and opens what is behind it.
+
+- **No score, no colour for "good".** Only what needs a look is marked. A single number would hide which of the five is weak.
+- **"No evidence" is a line of its own** and never folded into the cases. It says why there is none and what is nearest: the same mixture with another method, or the pairs that have a case.
+- **Another simulator is named "Simulator" beside each such case**, and the list says that only measurements show accuracy.
+- **The errors are not shown until asked.** They come from solving the named cases in the browser, so they belong to the engine that is running.
+- The sentences are made in one place (`web/src/evidence/words.ts`), so that screen and report cannot differ.
+
+## D905 — How much of the evidence is printed (Claude, Duet; T1405)
+
+- **The short report** gets the five lines and the sentence on their limits. **The design report** adds a table of units and equilibria with up to two cases each, a table of the parameters that are outside their range, estimated or missing, and the numbered sources of the cases named.
+- The part can be left out of the design report like any other. When it is in, its limits are in: they are one part.
+- When the engine cannot answer, the report is still made and says that the evidence could not be looked up.
+- Errors of the cases are not printed. They exist only after the reader has solved the cases on the screen, and a report must not depend on that.
+
+## D906 — How errors are kept from release to release (Claude, Duet; T1406)
+
+- **One file per release** in `validation/releases/`, one line per case, quantity and method. A new version cannot pass the tests without its file.
+- **Only the engine differs between two files.** The releases 0.1.0 to 0.1.3 had no Validation Center. Their engines were unpacked from the tags and given today's cases, comparison and libraries. What an old engine cannot calculate has no line; that is "newly calculated" later, not an improvement.
+- **The published values have a fingerprint.** If a case was corrected, the line says so and does not show a change of the engine.
+- **A state between two releases** is kept under its date. The first one is 27 December 2026, because the last release is three weeks and many methods older.
+- A change below 0.001 K or 0.001 % is the last digit of an iteration and not shown.
+- **The gaps** are what the examples calculate and no case covers, made by solving every example. No case was added with this task: that needs an open source with the inputs.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

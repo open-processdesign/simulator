@@ -642,6 +642,43 @@ def evidence_match_json(doc_json: str, request_json: str) -> str:
     return json.dumps(evidence_match(json.loads(doc_json), json.loads(request_json)))
 
 
+def evidence_origins(doc: dict[str, Any], _request: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Origin and range of every correlation and pair parameter that a solved flowsheet uses (see evidence/origins.py)."""
+    from .evidence.origins import origins, summary
+
+    if not (doc.get("results") or {}).get("streams"):
+        return {"ok": False, "lines": [], "counts": None, "issues": [
+            _issue_dict(adapter.Issue(adapter.Severity.ERROR, "evidence_need_results", "issues.evidence_need_results"))]}
+    lines = origins(doc)
+    return {"ok": True, "lines": lines, "counts": summary(lines), "issues": []}
+
+
+def evidence_origins_json(doc_json: str, request_json: str = "{}") -> str:
+    return json.dumps(evidence_origins(json.loads(doc_json), json.loads(request_json)))
+
+
+def evidence_errors(request: dict[str, Any]) -> dict[str, Any]:
+    """Error statistics of cases that were solved: `request` is {"results": [{"case", "answer"}]} (see evidence/errors.py)."""
+    from .evidence.errors import statistics
+
+    return {"ok": True, "statistics": statistics(request["results"]), "issues": []}
+
+
+def evidence_errors_json(request_json: str) -> str:
+    return json.dumps(evidence_errors(json.loads(request_json)))
+
+
+def evidence_changes(request: dict[str, Any]) -> dict[str, Any]:
+    """Errors of the cases that differ between two releases: `request` is {"older", "newer"}, two files of `validation/releases/` (see evidence/history.py)."""
+    from .evidence.history import changes
+
+    return {"ok": True, "issues": [], **changes(request["older"], request["newer"])}
+
+
+def evidence_changes_json(request_json: str) -> str:
+    return json.dumps(evidence_changes(json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

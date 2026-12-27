@@ -2808,6 +2808,37 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.
 - Next / blockers: T1501 after merge. G1 remains closed under D851 (#400).
 
+## 2026-12-27 · T1402 · Claude (Duet)
+- done: `evidence_origins` lists every correlation and pair parameter that a solution uses with origin, source, range, use, distance outside the range and value (D902). *Data quality* shows it after a run and takes its "outside their range" from it.
+- results that change: none in the solver. *Data quality* now counts pairs outside their measurements and leaves out properties that the method does not read, so its number "Outside their range" changes.
+- checked: known gaps of the HDA plant (hydrogen–benzene measured at 303 K only), estimated and missing pairs, dissolved gases with and without Henry's law, entered correlations, columns, K-values, GERG-2008 (`test_evidence_origins.py`); the values are those of the property table.
+- next / blockers: none.
+
+## 2026-12-27 · T1403 · Claude (Duet)
+- done: number of points, mean absolute error, root mean square error, bias and largest deviation per quantity, method, field and kind of evidence, from the run of the cases (D903). Shown in the Validation Center after a run and in the summary of `opd benchmark` in every pull request.
+- checked: two groups recalculated without the runner (bubble pressures of propane and butane from the fugacities of Peng–Robinson, hydrate temperatures) agree to 1e-6; kinds of evidence are never pooled; no compared value is lost (`test_evidence_errors.py`). All 96 cases: 1669 values.
+- results that change: none.
+- next / blockers: T1404 puts T1401 to T1403 into the results.
+
+## 2026-12-27 · T1404 · Claude (Duet)
+- done: *Results → Evidence* lists balances, ranges, parameters, published cases and gaps of the solved flowsheet; each line opens what is behind it, and the named cases can be solved there to see the errors (D904).
+- results that change: none.
+- checked: `evidence.test.tsx` (sentences, links, failure), `e2e/evidence.spec.ts` (HDA example, Turkish, 390 px).
+- next / blockers: T1405 prints the same list.
+
+## 2026-12-27 · T1405 · Claude (Duet)
+- done: part *Evidence* in both reports (PDF and Word): the sentences of the screen, their limits, and in the design report the cases, the parameters to look at and the numbered sources (D905).
+- results that change: none.
+- checked: `report/evidence.test.ts` compares the printed sentences with those of the screen in both languages.
+- next / blockers: none.
+
+## 2026-12-27 · T1406 · Claude (Duet)
+- done: errors of all cases for releases 0.1.0 to 0.1.3 and today's state (`validation/releases/`, D906); the Validation Center and `opd benchmark` show each change with both values; `docs/EVIDENCE_GAPS.md` lists what the examples calculate and no case covers.
+- found, 0.1.3 against today: 16 errors smaller, 7 larger, 224 newly calculated. Larger by more than a few percent: outlet temperature of `dwsim-adiabatic-shift` 0.35 → 1.17 K, `dme-reactor` 2.6 → 3.0 K, `dwsim-conversion-reactor` 0.21 → 0.24 K. The second is a known gap, the others are within their limits. The cause was not looked into.
+- gaps: 25 of 42 phase equilibria and 39 of 99 units of the examples have no case.
+- results that change: none.
+- next / blockers: no new case was added; each needs an open source with its inputs.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.

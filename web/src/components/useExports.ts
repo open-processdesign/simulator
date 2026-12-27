@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { exportDatasheets, exportDrawing, exportReport, type DrawingFormat } from "@/report/export";
+import { useEngine } from "@/engine/EngineProvider";
+import { loadEvidence } from "@/evidence/load";
 import { formatNumber } from "@/lib/format";
 import { downloadCsv } from "@/results/csv";
 import type { Units } from "@/report/model";
@@ -15,14 +17,16 @@ export function useExports() {
   const { doc } = useFlowsheet();
   const { run, stale } = useRun();
   const units = useUnits();
+  const { client } = useEngine();
   const lang = i18n.resolvedLanguage;
   if (run.state !== "done" || stale || !run.results) return null;
   const { results, issues } = run;
-  const design = (format: "pdf" | "docx", parts: readonly PartKey[]) => exportReport(format, doc, results, issues, t, units, lang,
+  const evidence = async () => { if (!client) throw new Error("no engine"); return loadEvidence(client, doc, results); };
+  const design = (format: "pdf" | "docx", parts: readonly PartKey[]) => exportReport(format, doc, results, issues, t, units, lang, evidence,
     { parts, margins: getWorkspace().margins, value: drawingValue(units, lang) });
   return {
     csv: () => downloadCsv(doc, results, t, units, lang),
-    report: (format: "pdf" | "docx") => void exportReport(format, doc, results, issues, t, units, lang),
+    report: (format: "pdf" | "docx") => void exportReport(format, doc, results, issues, t, units, lang, evidence),
     design,
     datasheets: () => void exportDatasheets(doc, results, issues, t, units, lang),
   };

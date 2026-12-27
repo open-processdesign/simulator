@@ -1657,6 +1657,13 @@ The statistics are made from a run of the cases, in the Validation Center and in
 - **The errors are not shown until asked.** They come from solving the named cases in the browser, so they belong to the engine that is running.
 - The sentences are made in one place (`web/src/evidence/words.ts`), so that screen and report cannot differ.
 
+## D905 — How much of the evidence is printed (Claude, Duet; T1405)
+
+- **The short report** gets the five lines and the sentence on their limits. **The design report** adds a table of units and equilibria with up to two cases each, a table of the parameters that are outside their range, estimated or missing, and the numbered sources of the cases named.
+- The part can be left out of the design report like any other. When it is in, its limits are in: they are one part.
+- When the engine cannot answer, the report is still made and says that the evidence could not be looked up.
+- Errors of the cases are not printed. They exist only after the reader has solved the cases on the screen, and a report must not depend on that.
+
 ## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
 
 A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.

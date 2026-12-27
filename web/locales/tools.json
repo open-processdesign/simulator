@@ -8,6 +8,15 @@
     }
   },
   "evidence": {
+    "report": {
+      "cases": ["Units and phase equilibria with their cases", "Üniteler, faz dengeleri ve örnekleri"],
+      "item": ["Unit or equilibrium", "Ünite veya denge"],
+      "verdict": ["Evidence", "Kanıt"],
+      "case": ["Published case", "Yayımlanmış örnek"],
+      "differs": ["Where the case differs, or why there is none", "Örneğin farkı veya neden örnek olmadığı"],
+      "parameters": ["Parameters outside their range, estimated or missing", "Aralığı dışında, tahmin veya eksik parametreler"],
+      "sources": ["Sources of the cases", "Örneklerin kaynakları"]
+    },
     "panel": {
       "loading": ["Looking up the evidence…", "Kanıtlar aranıyor…"],
       "failed": ["The evidence could not be looked up: {{error}}", "Kanıtlar aranamadı: {{error}}"],
@@ -47,7 +56,7 @@
       "fraction_of": ["Mole fraction of {{name}}", "{{name}} mol kesri"],
       "parameters": ["Other pair parameters than in the case", "Çift parametreleri örnektekinden farklı"],
       "unknown": ["Not stated in the case: {{list}}", "Örnekte belirtilmemiş: {{list}}"],
-      "more_cases": ["{{count}} more cases", "{{count}} örnek daha"],
+      "more_cases": ["{{count}} more", "{{count}} örnek daha"],
       "no_component": ["No case contains {{names}}.", "Hiçbir örnekte {{names}} yok."],
       "no_unit": ["No case compares this kind of unit with these components.", "Bu tür bir üniteyi bu bileşenlerle karşılaştıran örnek yok."],
       "no_mixture": ["No case compares this mixture.", "Bu karışımı karşılaştıran örnek yok."],

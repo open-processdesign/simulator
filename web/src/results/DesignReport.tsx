@@ -12,7 +12,7 @@ import { MarginFields } from "./DocumentsSection";
 /** Where the name of each part already stands in the app. */
 const TITLES: Record<PartKey, string> = {
   components: "report.components", flowsheet: "report.flowsheet", pid: "report.pid", streams: "results.stream_table", units: "results.unit_results",
-  balance: "balance.title", equipment: "results.sections.equipment.title", lines: "results.sections.lines.title",
+  balance: "balance.title", evidence: "results.sections.evidence.title", equipment: "results.sections.equipment.title", lines: "results.sections.lines.title",
   instruments: "results.sections.instruments.title", materials: "analysis.material_schedule.title", calculations: "results.sections.steps.title",
   issues: "results.messages",
 };

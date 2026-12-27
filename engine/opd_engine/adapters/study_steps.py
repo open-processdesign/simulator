@@ -3,7 +3,7 @@
 import json
 
 from ..models import Study
-from .study import StudyRunner
+from .study import StudyError, StudyRunner
 
 
 class Pause(BaseException):
@@ -53,9 +53,15 @@ class Steps:
                 runner = StudyRunner(doc, study)
                 runner.progress = self.preview
                 solved, details = runner.run(self.simulate)
-                result = {**self.preview, "ok": solved.converged, "issues": [_issue_dict(i) for i in solved.issues], **details}
+                result = {"ok": solved.converged, "issues": [_issue_dict(i) for i in solved.issues], **details}
+                if solved.converged:
+                    result.update(self.preview)
+                else:
+                    result["reason"] = "no_solved_trial"
             else:
                 raise ValueError("Unknown study")
+        except StudyError as error:
+            result = {"ok": False, "issues": [], "reason": error.reason, "detail": str(error)}
         except Pause:
             return {"ok": True, "issues": [], "paused": True, "solves": self.cursor, **self.preview}
         return {**result, "paused": False, "solves": self.cursor}

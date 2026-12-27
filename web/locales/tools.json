@@ -4291,5 +4291,19 @@
     "delta": ["Objective change (upper − lower), other inputs fixed", "Diğer girdiler sabitken amaç değişimi (üst − alt)"],
     "busy": ["Solving…", "Çözülüyor…"],
     "failed": ["Could not solve both endpoints.", "Her iki uç için çözüm alınamadı."]
+  },
+  "studyCheck": {
+    "repeated": ["A fresh solve reproduced the objective and constraints.", "Yeni çözüm amaç değerini ve kısıtları yeniden üretti."],
+    "margin": ["Constraint margins in SI units. A negative margin exceeds the limit.", "SI birimlerinde kısıt payları. Negatif pay sınırın aşıldığını gösterir."],
+    "outside": ["Correlations outside their temperature range", "Sıcaklık aralığı dışındaki bağıntılar"],
+    "unknown": ["Without a reported range", "Aralığı belirtilmeyen"],
+    "range": ["Reported range", "Bildirilen aralık"],
+    "unavailable": ["Property ranges could not be checked.", "Özellik aralıkları denetlenemedi."],
+    "budget": ["Solve budget reached. Continue to finish the search.", "Çözüm sınırına ulaşıldı. Aramayı tamamlamak için devam edin."],
+    "provisional": ["Trial only. A fresh solve is still required.", "Deneme sonucu. Yeni bir çözümle denetlenmesi gerekiyor."],
+    "no_solved_trial": ["The flowsheet did not converge.", "Akış şeması yakınsamadı."],
+    "no_feasible_trial": ["No feasible trial found. Other points may still work.", "Uygun deneme bulunamadı. Başka noktalar uygun olabilir."],
+    "infeasible": ["No point in the fully solved grid satisfies all constraints.", "Tamamı çözülen kümede tüm kısıtları sağlayan nokta yok."],
+    "not_reproduced": ["The fresh solve gave a different result. The candidate was rejected.", "Yeni çözüm farklı sonuç verdi. Aday reddedildi."]
   }
 }

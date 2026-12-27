@@ -2918,3 +2918,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - Filtered dependent inputs in the optimiser. Explained known physical bounds and left unsupported limits explicit. Users supply ranges and may request an endpoint comparison using Study sensitivity on a copy (#405).
 - Eight Study tests passed, TypeScript passed, checked both layouts with the flash example. An endpoint difference measures a signed change over that interval only.
 - Next / blockers: T1502 after merge. G1 remains closed.
+
+## 2026-12-27 · T1503 · ChatGPT
+- Verify objective and constraints independently at the selected point. Show margins, active bounds and correlation range gaps. A budget stop leaves only a provisional trial (#419).
+- Tested changed objective, changed constraint, failure on the repeat, failed trials, exhaustive conflicts and a heater above reported ranges. Nine Study UI tests passed. Checked the result panel in English and Turkish with calculated heater data.
+- Next / blockers: T1504. G1 stays closed.

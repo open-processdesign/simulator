@@ -1859,3 +1859,7 @@ A run that fails has no results, and nothing is added to the flowsheet. Its step
 **The optimiser is watched from outside.** `adapters/study.py` belongs to the other side (`docs/WORK_SPLIT.md`), so the recorder sees the flowsheets that it solves, not the answer of SciPy. It can say that every combination was tried, or that two trials in a row came within 10⁻⁵ of the range of the inputs; otherwise it says that the search ended and that the reason is not recorded. It never says that the limit of trials or the tolerance was the cause without knowing it.
 
 Not covered: the search for the temperature of a flash, the integration of a reactor and the simultaneous solution of a flowsheet, which has its own convergence chart.
+
+## D952 — Recheck the selected Study point (T1503)
+
+Use the existing final solve on the input document stripped of results, outside the optimiser's trial cache. A deterministic replay must return the same finite objective and raw constraint values exactly. Reject any mismatch. Report signed distances from the limits in original SI units. This does not change feasibility tolerances. Only a completely solved exhaustive search can establish infeasibility. Other searches report missed constraints at the closest trial, a convergence failure or an unfinished search. Read property correlation ranges at the repeated point, leaving unavailable ranges explicit.

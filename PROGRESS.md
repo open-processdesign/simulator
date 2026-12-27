@@ -4,6 +4,7 @@ Append one entry per session, newest at the bottom. Keep it short.
 
 Template:
 ```
+
 ## YYYY-MM-DD — <agent> — <task id>
 - Done:
 - Tests:
